@@ -103,7 +103,7 @@ Schema limit_linear (T : OperatorSequence K E F) (l : AllLinearOperators K E F T
     (h : IsPointwiseLimit K E F T S) : IsLinear K E F S :=
   (both
     (Forall (x y : Vec E) -> S (x +_E y) =_F S x +_F S y)
-    (Forall (c : Scalar) (x : Vec E) -> S (c *_E x) =_F c *_F S x)
+    (Forall (c : Scalar) (x : Vec E) -> S (c x) =_F c \Scaling_F S x)
     (fn (x y : Vec E) =>
       (limit_is_unique K F (fn (n : Nat) => (T n) x +_F (T n) y) (S (x +_E y)) (S x +_F S y)
         (limit_same_values K F (valuesAt K E F T (x +_E y)) (fn (n : Nat) => (T n) x +_F (T n) y)
@@ -112,10 +112,10 @@ Schema limit_linear (T : OperatorSequence K E F) (l : AllLinearOperators K E F T
           (h (x +_E y)))
         (limit_of_sum K F (valuesAt K E F T x) (valuesAt K E F T y) (S x) (S y) (h x) (h y))))
     (fn (c : Scalar) (x : Vec E) =>
-      (limit_is_unique K F (fn (n : Nat) => c *_F (T n) x) (S (c *_E x)) (c *_F S x)
-        (limit_same_values K F (valuesAt K E F T (c *_E x)) (fn (n : Nat) => c *_F (T n) x) (S (c *_E x))
+      (limit_is_unique K F (fn (n : Nat) => c \Scaling_F (T n) x) (S (c x)) (c \Scaling_F S x)
+        (limit_same_values K F (valuesAt K E F T (c x)) (fn (n : Nat) => c \Scaling_F (T n) x) (S (c x))
           (n. ((snd (l n)) c) x)
-          (h (c *_E x)))
+          (h (c x)))
         (limit_of_scaled K F c (valuesAt K E F T x) (S x) (h x))))) ;
 
 # |T(N + k) x - S x| <= |T(N + k) x - T(n) x| + |T(n) x - S x| <= e |x| + d, for large n and every d > 0

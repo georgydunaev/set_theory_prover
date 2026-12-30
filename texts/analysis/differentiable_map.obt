@@ -67,13 +67,13 @@ abbrevFm SmallWithin (E F : NormedSpace K) (D : Fun K E F) (e d : Scalar) :=
 abbrevFm SmallMap (E F : NormedSpace K) (D : Fun K E F) :=
   (Forall (e : Scalar) (h : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (SmallWithin K E F D e d))) ;
 abbrevFm IsHomogeneous (E F : NormedSpace K) (D : Fun K E F) :=
-  (Forall (c : Scalar) (x : Vec E) -> D (c *_E x) =_F c *_F D x) ;
+  (Forall (c : Scalar) (x : Vec E) -> D (c x) =_F c \Scaling_F D x) ;
 
 abbrevTerm normPlus (E : NormedSpace K) (x : Vec E) : Scalar := |x|_E + 1 ;
 
 # |t x| = t |x| for t > 0
-Schema norm_scaled_pos (E : NormedSpace K) (t : Scalar) (x : Vec E) (h : 0 < t) : |t *_E x|_E = t * |x|_E :=
-  calc |t *_E x|_E
+Schema norm_scaled_pos (E : NormedSpace K) (t : Scalar) (x : Vec E) (h : 0 < t) : |t x|_E = t * |x|_E :=
+  calc |t x|_E
     = |t| * |x|_E  by norm_scaled K E t x
     = t * |x|_E    by fabs_of_nonneg K t (fst h) ;
 
@@ -94,20 +94,20 @@ Schema small_not_positive (E F : NormedSpace K) (D : Fun K E F) (hom : IsHomogen
             n
             (fabove K (|x|_E) 1 (fzero_lt_one K))))
         (fle_eq K
-          (|D (inv (normPlus K E x) * d *_E x)|_F)
+          (|D (inv (normPlus K E x) * d \Scaling_E x)|_F)
           (inv (normPlus K E x) * d * |D x|_F)
-          (inv (normPlus K E x) * |D x|_F * |inv (normPlus K E x) * d *_E x|_E)
+          (inv (normPlus K E x) * |D x|_F * |inv (normPlus K E x) * d \Scaling_E x|_E)
           (inv (normPlus K E x) * d * (inv (normPlus K E x) * |D x|_F * |x|_E))
-          (calc |D (inv (normPlus K E x) * d *_E x)|_F
-            = |inv (normPlus K E x) * d *_F D x|_F
-                by (norm_eq K F (D (inv (normPlus K E x) * d *_E x)) (inv (normPlus K E x) * d *_F D x)
-                  ((hom (inv (normPlus K E x) * d)) x)) at |D (inv (normPlus K E x) * d *_E x)|_F
+          (calc |D (inv (normPlus K E x) * d \Scaling_E x)|_F
+            = |inv (normPlus K E x) * d \Scaling_F D x|_F
+                by (norm_eq K F (D (inv (normPlus K E x) * d \Scaling_E x)) (inv (normPlus K E x) * d \Scaling_F D x)
+                  ((hom (inv (normPlus K E x) * d)) x)) at |D (inv (normPlus K E x) * d \Scaling_E x)|_F
             = inv (normPlus K E x) * d * |D x|_F
                 by (norm_scaled_pos K F (inv (normPlus K E x) * d) (D x)
                   (fquotient_pos K (normPlus K E x) d
                     (fsuccessor_pos K (|x|_E) (norm_nonneg K E x))
                     (fst i))))
-          (calc inv (normPlus K E x) * |D x|_F * |inv (normPlus K E x) * d *_E x|_E
+          (calc inv (normPlus K E x) * |D x|_F * |inv (normPlus K E x) * d \Scaling_E x|_E
             = inv (normPlus K E x) * |D x|_F * (inv (normPlus K E x) * d * |x|_E)
                 by (norm_scaled_pos K E (inv (normPlus K E x) * d) x
                   (fquotient_pos K (normPlus K E x) d
@@ -115,9 +115,9 @@ Schema small_not_positive (E F : NormedSpace K) (D : Fun K E F) (hom : IsHomogen
                     (fst i)))
             = inv (normPlus K E x) * d * (inv (normPlus K E x) * |D x|_F * |x|_E)
                 by ring_mul_left_comm Ring (inv (normPlus K E x) * |D x|_F) (inv (normPlus K E x) * d) (|x|_E))
-          (((snd i) (inv (normPlus K E x) * d *_E x))
-            (flt_eq K (inv (normPlus K E x) * d * |x|_E) (|inv (normPlus K E x) * d *_E x|_E) d d
-              (eq_sym Scalar (|inv (normPlus K E x) * d *_E x|_E) (inv (normPlus K E x) * d * |x|_E)
+          (((snd i) (inv (normPlus K E x) * d \Scaling_E x))
+            (flt_eq K (inv (normPlus K E x) * d * |x|_E) (|inv (normPlus K E x) * d \Scaling_E x|_E) d d
+              (eq_sym Scalar (|inv (normPlus K E x) * d \Scaling_E x|_E) (inv (normPlus K E x) * d * |x|_E)
                 (norm_scaled_pos K E (inv (normPlus K E x) * d) x
                   (fquotient_pos K (normPlus K E x) d
                     (fsuccessor_pos K (|x|_E) (norm_nonneg K E x))
@@ -209,13 +209,13 @@ Schema derivatives_difference_small (E F : NormedSpace K) (f : Fun K E F) (a : V
 Schema difference_homogeneous (E F : NormedSpace K) (M L : Fun K E F) (hM : IsLinear K E F M)
     (hL : IsLinear K E F L) : IsHomogeneous K E F (mapDifference K E F M L) :=
   (fn (c : Scalar) (x : Vec E) =>
-    (calc M (c *_E x) -_F L (c *_E x)
-      =_F c *_F M x -_F c *_F L x
-          by (group_add_eq (vecs F) (M (c *_E x)) (c *_F M x) (-_F L (c *_E x)) (-_F (c *_F L x))
+    (calc M (c x) -_F L (c x)
+      =_F c \Scaling_F M x -_F c \Scaling_F L x
+          by (group_add_eq (vecs F) (M (c x)) (c \Scaling_F M x) (-_F L (c x)) (-_F (c \Scaling_F L x))
             (((snd hM) c) x)
-            (group_neg_eq (vecs F) (L (c *_E x)) (c *_F L x) (((snd hL) c) x)))
-      =_F c *_F (M x -_F L x)
-          by sym group_hom_sub (vecs F) (vecs F) (z. c *_F z) (z. w. scaled_add K F c z w) (M x) (L x))) ;
+            (group_neg_eq (vecs F) (L (c x)) (c \Scaling_F L x) (((snd hL) c) x)))
+      =_F c \Scaling_F (M x -_F L x)
+          by sym group_hom_sub (vecs F) (vecs F) (z. c \Scaling_F z) (z. w. scaled_add K F c z w) (M x) (L x))) ;
 
 # A map has at most one derivative at a point.
 Schema map_derivative_unique (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L M : Fun K E F)
@@ -522,9 +522,9 @@ abbrevTerm zeroMap (E F : NormedSpace K) : Fun K E F := (fn (x : Vec E) => 0_F) 
 Schema zero_linear (E F : NormedSpace K) : IsLinear K E F (zeroMap K E F) :=
   (both
     (Forall (x y : Vec E) -> 0_F =_F 0_F +_F 0_F)
-    (Forall (c : Scalar) (x : Vec E) -> 0_F =_F c *_F 0_F)
+    (Forall (c : Scalar) (x : Vec E) -> 0_F =_F c \Scaling_F 0_F)
     (fn (x y : Vec E) => eq_sym (Vec F) (0_F +_F 0_F) 0_F (gzero_left (vecs F) 0_F))
-    (fn (c : Scalar) (x : Vec E) => eq_sym (Vec F) (c *_F 0_F) 0_F (scaled_zero K F c))) ;
+    (fn (c : Scalar) (x : Vec E) => eq_sym (Vec F) (c \Scaling_F 0_F) 0_F (scaled_zero K F c))) ;
 Schema map_derivative_constant (E F : NormedSpace K) (b : Vec F) (a : Vec E)
     : IsDerivative K E F (fn (x : Vec E) => b) a (zeroMap K E F) :=
   (both (IsLinear K E F (zeroMap K E F))
@@ -540,7 +540,7 @@ Schema sum_linear (E F : NormedSpace K) (L M : Fun K E F) (h : IsLinear K E F L)
     : IsLinear K E F (mapSum K E F L M) :=
   (both
     (Forall (x y : Vec E) -> L (x +_E y) +_F M (x +_E y) =_F L x +_F M x +_F (L y +_F M y))
-    (Forall (c : Scalar) (x : Vec E) -> L (c *_E x) +_F M (c *_E x) =_F c *_F (L x +_F M x))
+    (Forall (c : Scalar) (x : Vec E) -> L (c x) +_F M (c x) =_F c \Scaling_F (L x +_F M x))
     (fn (x y : Vec E) =>
       (calc L (x +_E y) +_F M (x +_E y)
         =_F L x +_F L y +_F (M x +_F M y)
@@ -548,11 +548,11 @@ Schema sum_linear (E F : NormedSpace K) (L M : Fun K E F) (h : IsLinear K E F L)
               (((fst k) x) y))
         =_F L x +_F M x +_F (L y +_F M y)  by group_medial (vecs F) (L x) (L y) (M x) (M y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc L (c *_E x) +_F M (c *_E x)
-        =_F c *_F L x +_F c *_F M x
-            by (group_add_eq (vecs F) (L (c *_E x)) (c *_F L x) (M (c *_E x)) (c *_F M x) (((snd h) c) x)
+      (calc L (c x) +_F M (c x)
+        =_F c \Scaling_F L x +_F c \Scaling_F M x
+            by (group_add_eq (vecs F) (L (c x)) (c \Scaling_F L x) (M (c x)) (c \Scaling_F M x) (((snd h) c) x)
               (((snd k) c) x))
-        =_F c *_F (L x +_F M x)      by sym scaled_add K F c (L x) (M x)))) ;
+        =_F c \Scaling_F (L x +_F M x)      by sym scaled_add K F c (L x) (M x)))) ;
 
 Schema sum_remainder (E F : NormedSpace K) (f g : Fun K E F) (a : Vec E) (L M : Fun K E F) (y : Vec E)
     : remainder K E F (mapSum K E F f g) a (mapSum K E F L M) y =_F remainder K E F f a L y +_F remainder K E F g a M y :=

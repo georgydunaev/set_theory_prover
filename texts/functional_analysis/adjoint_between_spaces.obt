@@ -74,14 +74,14 @@ abbrevTerm adjointFunctional (F : SpaceOver (field_of E)) (S : MapInto E F) (x :
 Schema adjoint_functional_linear (F : SpaceOver (field_of E)) (S : MapInto E F) (l : LinearInto E F S)
     (x : VectorOver E F) : IsFunctional E (adjointFunctional E F S x) :=
   (pair
-    (a. (Forall (c : Complex) (y : Vec) -> ipOver E F x (S (c * y)) =_C c *_C ipOver E F x (S y)))
+    (a. (Forall (c : Complex) (y : Vec) -> ipOver E F x (S (c y)) =_C c *_C ipOver E F x (S y)))
     (fn (y y' : Vec) =>
       (calc ipOver E F x (S (y + y'))
         =_C ipOver E F x (gadd (vectorsOver F) (S y) (S y'))  by ((fst l) y) y' in VectorOver E F
         =_C ipOver E F x (S y) +_C ipOver E F x (S y')
             by ip_add_right (asSpace (field_of E) F) x (S y) (S y')))
     (fn (c : Complex) (y : Vec) =>
-      (calc ipOver E F x (S (c * y))
+      (calc ipOver E F x (S (c y))
         =_C ipOver E F x (smulOver E F c (S y))  by ((snd l) c) y in VectorOver E F
         =_C c *_C ipOver E F x (S y)             by ip_scale_right (asSpace (field_of E) F) c x (S y)))) ;
 
@@ -168,9 +168,9 @@ Schema adjoint_map_additive (F : SpaceOver (field_of E)) (S : MapInto E F) (T : 
 Schema adjoint_map_multiples (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F)
     (t : AdjointMap E F S T) : KeepsMultiples C (vectorsOver F) (vectors E) (scaleOver F) (scale_of E) T :=
   (fn (c : Complex) (x : VectorOver E F) =>
-    (adjoint_between_unique E F S (smulOver E F c x) (T (smulOver E F c x)) (c * T x) (t (smulOver E F c x))
+    (adjoint_between_unique E F S (smulOver E F c x) (T (smulOver E F c x)) (c \Scaling T x) (t (smulOver E F c x))
       (fn (y : Vec) =>
-        (calc inner (c * T x) y
+        (calc inner (c \Scaling T x) y
           =_C conj c *_C inner (T x) y             by ip_scale_left E c (T x) y
           =_C conj c *_C ipOver E F x (S y)        by (t x) y
           =_C ipOver E F (smulOver E F c x) (S y)  by sym ip_scale_left (asSpace (field_of E) F) c x (S y))))) ;

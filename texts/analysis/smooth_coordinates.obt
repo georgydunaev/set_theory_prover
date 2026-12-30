@@ -208,9 +208,9 @@ Schema class_from_partials (n m : Nat) (W : Sets (Coordinates K n)) (o : IsNormO
 Schema identity_linear (E : NormedSpace K) : IsLinear K E E (fn (x : Vec E) => x) :=
   (both
     (Forall (x y : Vec E) -> x +_E y =_E x +_E y)
-    (Forall (c : Scalar) (x : Vec E) -> c *_E x =_E c *_E x)
+    (Forall (c : Scalar) (x : Vec E) -> c x =_E c x)
     (fn (x y : Vec E) => refl (x +_E y))
-    (fn (c : Scalar) (x : Vec E) => refl (c *_E x))) ;
+    (fn (c : Scalar) (x : Vec E) => refl (c x))) ;
 
 abbrevFm SmoothCoordinates (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m) :=
   IsSmooth K (normedPower K n) (normedPower K m) W f ;

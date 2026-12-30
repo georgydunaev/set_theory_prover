@@ -28,20 +28,20 @@ Schema pairing_right (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (p : IsPairing
     : (b v) (x -_F y) = (b v) x - (b v) y :=
   linear_sub K F (fieldNormed K) (fn (w : Vec F) => (b v) w) ((snd p) v) x y ;
 Schema pairing_left_error (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (p : IsPairing K E F b) (x y : Vec E)
-    (d : Scalar) (z : Vec E) (w : Vec F) : (b (x -_E y -_E d *_E z)) w = (b x) w - (b y) w - d * (b z) w :=
-  calc (b (x -_E y -_E d *_E z)) w
-    = (b (x -_E y)) w - (b (d *_E z)) w  by pairing_left K E F b p (x -_E y) (d *_E z) w
+    (d : Scalar) (z : Vec E) (w : Vec F) : (b (x -_E y -_E d z)) w = (b x) w - (b y) w - d * (b z) w :=
+  calc (b (x -_E y -_E d z)) w
+    = (b (x -_E y)) w - (b (d z)) w  by pairing_left K E F b p (x -_E y) (d z) w
     = (b x) w - (b y) w - d * (b z) w
-        by (eq_map2 Scalar Scalar Scalar (r. s. r - s) ((b (x -_E y)) w) ((b x) w - (b y) w) ((b (d *_E z)) w)
+        by (eq_map2 Scalar Scalar Scalar (r. s. r - s) ((b (x -_E y)) w) ((b x) w - (b y) w) ((b (d z)) w)
           (d * (b z) w)
           (pairing_left K E F b p x y w)
           (((snd ((fst p) w)) d) z)) ;
 Schema pairing_right_error (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (p : IsPairing K E F b) (v : Vec E)
-    (x y : Vec F) (d : Scalar) (z : Vec F) : (b v) (x -_F y -_F d *_F z) = (b v) x - (b v) y - d * (b v) z :=
-  calc (b v) (x -_F y -_F d *_F z)
-    = (b v) (x -_F y) - (b v) (d *_F z)  by pairing_right K E F b p v (x -_F y) (d *_F z)
+    (x y : Vec F) (d : Scalar) (z : Vec F) : (b v) (x -_F y -_F d z) = (b v) x - (b v) y - d * (b v) z :=
+  calc (b v) (x -_F y -_F d z)
+    = (b v) (x -_F y) - (b v) (d z)  by pairing_right K E F b p v (x -_F y) (d z)
     = (b v) x - (b v) y - d * (b v) z
-        by (eq_map2 Scalar Scalar Scalar (r. s. r - s) ((b v) (x -_F y)) ((b v) x - (b v) y) ((b v) (d *_F z))
+        by (eq_map2 Scalar Scalar Scalar (r. s. r - s) ((b v) (x -_F y)) ((b v) x - (b v) y) ((b v) (d z))
           (d * (b v) z)
           (pairing_right K E F b p v x y)
           (((snd ((snd p) v)) d) z)) ;

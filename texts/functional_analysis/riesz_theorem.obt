@@ -53,16 +53,16 @@ Schema functional_shift (f : Map (vectors E) C) (l : IsFunctional E f) (x y : Ve
 Schema kernel_subspace (f : Map (vectors E) C) (l : IsFunctional E f) : SubspaceOf E (KernelOf E f) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (KernelOf E f)) *
-        (Forall (c : Complex) (x : Vec) (p : (KernelOf E f) x) -> (KernelOf E f) (c * x))))
+        (Forall (c : Complex) (x : Vec) (p : (KernelOf E f) x) -> (KernelOf E f) (c x))))
     (group_hom_zero (vectors E) C (r. f r) (r. s. ((fst l) r) s))
     (pair
-      (d. (Forall (c : Complex) (x : Vec) (p : (KernelOf E f) x) -> (KernelOf E f) (c * x)))
+      (d. (Forall (c : Complex) (x : Vec) (p : (KernelOf E f) x) -> (KernelOf E f) (c x)))
       (fn (x y : Vec) (p : (KernelOf E f) x) (k : (KernelOf E f) y) =>
         (calc f (vsub E x y)
           =_C f x  by functional_shift E f l x y k at f (vsub E x y)
           =_C 0_C  by p))
       (fn (c : Complex) (x : Vec) (p : (KernelOf E f) x) =>
-        (calc f (c * x)
+        (calc f (c x)
           =_C c *_C f x  by ((snd l) c) x
           =_C c *_C 0_C  by p
           =_C 0_C        by ring_mul_zero (cf_ring (field_of E)) c)))) ;
@@ -70,7 +70,7 @@ Schema kernel_subspace (f : Map (vectors E) C) (l : IsFunctional E f) : Subspace
 # 1 (f x) = f x, for the real number 1; so |f x|^2 = 0 gives f x = 0
 Schema functional_one (f : Map (vectors E) C) (l : IsFunctional E f) (x : Vec) : complex 1_R *_C f x =_C f x :=
   calc complex 1_R *_C f x
-    =_C f (complex 1_R * x)  by sym ((snd l) (complex 1_R)) x
+    =_C f (complex 1_R \Scaling x)  by sym ((snd l) (complex 1_R)) x
     =_C f x                  by scale_one E x in Vec ;
 
 Schema functional_zero (f : Map (vectors E) C) (l : IsFunctional E f) (x : Vec) (q : sqabs (f x) =_R 0_R)
@@ -148,11 +148,11 @@ abbrevTerm inverseSquare (z : Vec) : Complex := complex (finv Reals (sqnorm z)) 
 # f(z) z / |z|^4, the vector b that makes <b, z> = conj(f z)/|z|^2.
 # Example: for f(x1, x2) = x1 + 2 x2 and z = (1, 2) it is 5 z/25 = z/5.
 abbrevTerm normalMultiple (f : Map (vectors E) C) (z : Vec) : Vec :=
-  inverseSquare E z * (inverseSquare E z * (f z * z)) ;
+  inverseSquare E z \Scaling (inverseSquare E z \Scaling (f z \Scaling z)) ;
 
 # <b, z> z for this b: the vector that represents f, if z is as in NormalOf.
 # Example: for the same f and z, <z/5, z> z = z = (1, 2).
-abbrevTerm normalVector (f : Map (vectors E) C) (z : Vec) : Vec := inner (normalMultiple E f z) z * z ;
+abbrevTerm normalVector (f : Map (vectors E) C) (z : Vec) : Vec := inner (normalMultiple E f z) z \Scaling z ;
 
 # (1/|z|^2) <z, z> = 1
 Schema inverse_square (z : Vec) (d : sqnorm z ≠_R 0_R)
@@ -180,19 +180,19 @@ Schema normal_represents (f : Map (vectors E) C) (l : IsFunctional E f) (z : Vec
   (fn (x : Vec) =>
     (eq_sym Complex (inner (normalVector E f z) x) (f x)
       (calc inner (normalVector E f z) x
-        =_C conj (inner (complex (finv Reals (sqnorm z)) * (complex (finv Reals (sqnorm z)) * (f z * z))) z) *_C inner z x
+        =_C conj (inner (complex (finv Reals (sqnorm z)) \Scaling (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z))) z) *_C inner z x
             by (ip_scale_left E
-              (inner (complex (finv Reals (sqnorm z)) * (complex (finv Reals (sqnorm z)) * (f z * z))) z)
+              (inner (complex (finv Reals (sqnorm z)) \Scaling (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z))) z)
               z
               x)
-        =_C inner z (complex (finv Reals (sqnorm z)) * (complex (finv Reals (sqnorm z)) * (f z * z))) *_C inner z x
+        =_C inner z (complex (finv Reals (sqnorm z)) \Scaling (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z))) *_C inner z x
             by sym (ip_hermitian E z
-              (complex (finv Reals (sqnorm z)) * (complex (finv Reals (sqnorm z)) * (f z * z))))
-        =_C complex (finv Reals (sqnorm z)) *_C inner z (complex (finv Reals (sqnorm z)) * (f z * z)) *_C inner z x
+              (complex (finv Reals (sqnorm z)) \Scaling (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z))))
+        =_C complex (finv Reals (sqnorm z)) *_C inner z (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z)) *_C inner z x
             by (ip_scale_right E (complex (finv Reals (sqnorm z))) z
-              (complex (finv Reals (sqnorm z)) * (f z * z)))
-        =_C complex (finv Reals (sqnorm z)) *_C (complex (finv Reals (sqnorm z)) *_C inner z (f z * z)) *_C inner z x
-            by ip_scale_right E (complex (finv Reals (sqnorm z))) z (f z * z)
+              (complex (finv Reals (sqnorm z)) \Scaling (f z \Scaling z)))
+        =_C complex (finv Reals (sqnorm z)) *_C (complex (finv Reals (sqnorm z)) *_C inner z (f z \Scaling z)) *_C inner z x
+            by ip_scale_right E (complex (finv Reals (sqnorm z))) z (f z \Scaling z)
         =_C complex (finv Reals (sqnorm z)) *_C (complex (finv Reals (sqnorm z)) *_C (f z *_C inner z z)) *_C inner z x  by ip_scale_right E (f z) z z
         =_C complex (finv Reals (sqnorm z)) *_C f z *_C inner z x         by functional_inverse_square E f l z d z
         =_C complex (finv Reals (sqnorm z)) *_C (f z *_C inner z x)

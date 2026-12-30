@@ -148,14 +148,14 @@ open normed_signs K ;
 
 Schema norm_of_double (d : Vec E) : |d +_E d|_E = |d|_E + |d|_E :=
   calc |d +_E d|_E
-    = |(1 + 1) *_E d|_E
-        by (norm_eq K E (d +_E d) ((1 + 1) *_E d)
+    = |(1 + 1) d|_E
+        by (norm_eq K E (d +_E d) ((1 + 1) d)
           (calc d +_E d
-            =_E 1 *_E d +_E 1 *_E d
-                by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) d (1 *_E d) d (1 *_E d)
-                  (eq_sym (Vec E) (1 *_E d) d (one_scaled K E d))
-                  (eq_sym (Vec E) (1 *_E d) d (one_scaled K E d)))
-            =_E (1 + 1) *_E d        by sym add_scaled K E 1 1 d)) at |d +_E d|_E
+            =_E 1 d +_E 1 d
+                by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) d (1 d) d (1 d)
+                  (eq_sym (Vec E) (1 d) d (one_scaled K E d))
+                  (eq_sym (Vec E) (1 d) d (one_scaled K E d)))
+            =_E (1 + 1) d        by sym add_scaled K E 1 1 d)) at |d +_E d|_E
     = (1 + 1) * |d|_E    by norm_scaled_nonneg K E (1 + 1) d (fst (ftwo_pos K))
     = |d|_E + |d|_E      by ring_double Ring (|d|_E) ;
 
@@ -383,7 +383,7 @@ open complex_signs Z ;
 
 Schema real_one_turns (m : ScalingOn Z E) (l : ComplexScaling Z E m) (x : Vec E) : (m (complex 1)) x =_E x :=
   calc (m (complex 1)) x
-    =_E 1 *_E x  by ((fst (snd (snd l))) 1) x
+    =_E 1 x  by ((fst (snd (snd l))) 1) x
     =_E x        by one_scaled (cf_reals Z) E x ;
 
 End ;
@@ -497,28 +497,28 @@ open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
 Schema complex_applied (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (a b : Scalar) (w : Vec E)
-    : (m (complexOf Z i a b)) w =_E a *_E w +_E (m i) (b *_E w) :=
+    : (m (complexOf Z i a b)) w =_E a w +_E (m i) (b w) :=
   calc (m (complexOf Z i a b)) w
     =_E (m (complex a)) w +_E (m (i *_Z complex b)) w  by (((snd (fst l)) (complex a)) (i *_Z complex b)) w
-    =_E a *_E w +_E (m i) (b *_E w)
-        by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) ((m (complex a)) w) (a *_E w)
+    =_E a w +_E (m i) (b w)
+        by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) ((m (complex a)) w) (a w)
           ((m (i *_Z complex b)) w)
-          ((m i) (b *_E w))
+          ((m i) (b w))
           (((fst (snd (snd l))) a) w)
           (calc (m (i *_Z complex b)) w
             =_E (m i) ((m (complex b)) w)  by (((fst (snd l)) i) (complex b)) w
-            =_E (m i) (b *_E w)            by ((fst (snd (snd l))) b) w)) ;
+            =_E (m i) (b w)            by ((fst (snd (snd l))) b) w)) ;
 
 End ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema scaled_norm_below (a t : Scalar) (h : |a| <= t) (w : Vec E) : |a *_E w|_E <= t * |w|_E :=
-  (fle_eq K (|w|_E * |a|) (|a *_E w|_E) (|w|_E * t) (t * |w|_E)
+Schema scaled_norm_below (a t : Scalar) (h : |a| <= t) (w : Vec E) : |a w|_E <= t * |w|_E :=
+  (fle_eq K (|w|_E * |a|) (|a w|_E) (|w|_E * t) (t * |w|_E)
     (calc |w|_E * |a|
       = |a| * |w|_E  by rmul_comm Ring (|w|_E) (|a|)
-      = |a *_E w|_E  by sym norm_scaled K E a w)
+      = |a w|_E  by sym norm_scaled K E a w)
     (rmul_comm Ring (|w|_E) t)
     (fmul_le K (|a|) t (|w|_E) (norm_nonneg K E w) h)) ;
 
@@ -549,23 +549,23 @@ open complex_signs Z ;
 
 Schema complex_of_bound (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (a b t : Scalar) (h : |a| <= t)
     (j : |b| <= t) (w : Vec E) : |(m (complexOf Z i a b)) w|_E <= t * (turnBound Z i * |w|_E) :=
-  (fle_eq (cf_reals Z) (|a *_E w +_E (m i) (b *_E w)|_E) (|(m (complexOf Z i a b)) w|_E)
+  (fle_eq (cf_reals Z) (|a w +_E (m i) (b w)|_E) (|(m (complexOf Z i a b)) w|_E)
     (t * |w|_E + (sqabs i + 1) * (t * |w|_E))
     (t * (turnBound Z i * |w|_E))
-    (norm_eq (cf_reals Z) E (a *_E w +_E (m i) (b *_E w)) ((m (complexOf Z i a b)) w)
-      (eq_sym (Vec E) ((m (complexOf Z i a b)) w) (a *_E w +_E (m i) (b *_E w))
+    (norm_eq (cf_reals Z) E (a w +_E (m i) (b w)) ((m (complexOf Z i a b)) w)
+      (eq_sym (Vec E) ((m (complexOf Z i a b)) w) (a w +_E (m i) (b w))
         (complex_applied Z E m l i a b w)))
     (factor_out Ring t (|w|_E) (sqabs i + 1))
-    (fle_trans (cf_reals Z) (|a *_E w +_E (m i) (b *_E w)|_E) (|a *_E w|_E + |(m i) (b *_E w)|_E)
+    (fle_trans (cf_reals Z) (|a w +_E (m i) (b w)|_E) (|a w|_E + |(m i) (b w)|_E)
       (t * |w|_E + (sqabs i + 1) * (t * |w|_E))
-      (norm_triangle (cf_reals Z) E (a *_E w) ((m i) (b *_E w)))
-      (fle_add_both (cf_reals Z) (|a *_E w|_E) (t * |w|_E) (|(m i) (b *_E w)|_E)
+      (norm_triangle (cf_reals Z) E (a w) ((m i) (b w)))
+      (fle_add_both (cf_reals Z) (|a w|_E) (t * |w|_E) (|(m i) (b w)|_E)
         ((sqabs i + 1) * (t * |w|_E))
         (scaled_norm_below (cf_reals Z) E a t h w)
-        (fle_trans (cf_reals Z) (|(m i) (b *_E w)|_E) ((sqabs i + 1) * |b *_E w|_E)
+        (fle_trans (cf_reals Z) (|(m i) (b w)|_E) ((sqabs i + 1) * |b w|_E)
           ((sqabs i + 1) * (t * |w|_E))
-          (complex_scaled_bound Z E m l i (b *_E w))
-          (fmul_le (cf_reals Z) (|b *_E w|_E) (t * |w|_E) (sqabs i + 1) (modulus_bound_pos Z i)
+          (complex_scaled_bound Z E m l i (b w))
+          (fmul_le (cf_reals Z) (|b w|_E) (t * |w|_E) (sqabs i + 1) (modulus_bound_pos Z i)
             (scaled_norm_below (cf_reals Z) E b t j w)))))) ;
 # |(a + i b) T v - (a' + i b') T v| <= t N M |v| if |a - a'| <= t and |b - b'| <= t
 Schema points_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (T : Fun (cf_reals Z) E E)
@@ -1130,8 +1130,8 @@ Schema bounded_below_at_zero (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T :
                   (norm_eq (cf_reals Z) E (J ((shifted Z E m T (complex 0)) v)) v ((snd (fst j)) v))
                   (eq_sym Scalar (|(radiusMultiple Z E m T C) v|_E) (C * |T v|_E)
                     (calc |(radiusMultiple Z E m T C) v|_E
-                      = |C *_E T v|_E
-                          by (norm_eq (cf_reals Z) E ((radiusMultiple Z E m T C) v) (C *_E T v)
+                      = |C \Scaling_E T v|_E
+                          by (norm_eq (cf_reals Z) E ((radiusMultiple Z E m T C) v) (C \Scaling_E T v)
                             (((fst (snd (snd l))) C) (T v))) at |(radiusMultiple Z E m T C) v|_E
                       = C * |T v|_E    by norm_scaled_nonneg (cf_reals Z) E C (T v) (fst (snd j))))
                   (fle_eq (cf_reals Z)

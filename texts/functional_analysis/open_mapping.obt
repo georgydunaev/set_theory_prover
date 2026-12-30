@@ -34,7 +34,7 @@ open normed_signs K ;
 abbrevFm IsLinearlyClosed (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) :=
   (Both
     (Forall (x x' : Vec E) (y y' : Vec F) (g : G x y) (g' : G x' y') -> G (x +_E x') (y +_F y'))
-    (Forall (c : Scalar) (x : Vec E) (y : Vec F) (g : G x y) -> G (c *_E x) (c *_F y))) ;
+    (Forall (c : Scalar) (x : Vec E) (y : Vec F) (g : G x y) -> G (c x) (c y))) ;
 
 # Each y of F has an x of E with G x y.
 # Example: G x y = (y = 2 x).
@@ -67,17 +67,17 @@ Schema near_image (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (r R : 
       (both (G x z) (Both (|x|_E <= R) (IsNear K F r y z)) g (both (|x|_E <= R) (IsNear K F r y z) h k)))) ;
 Schema image_scaled (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (l : IsLinearlyClosed K E F (x. y. G x y)) (c : Scalar) (c0 : 0 <= c) (r R : Scalar) (y : Vec F)
-    (i : NearImage K E F (x. y. G x y) r R y) : NearImage K E F (x. y. G x y) (c * r) (c * R) (c *_F y) :=
+    (i : NearImage K E F (x. y. G x y) r R y) : NearImage K E F (x. y. G x y) (c * r) (c * R) (c y) :=
   (exists_elim
     (x. j. (exists_elim
-        (z. h. (near_image K E F (x. y. G x y) (c * r) (c * R) (c *_F y) (c *_E x) (c *_F z)
+        (z. h. (near_image K E F (x. y. G x y) (c * r) (c * R) (c y) (c \Scaling_E x) (c \Scaling_F z)
             (((((snd l) c) x) z) (fst h))
-            (fle_eq K (c * |x|_E) (|c *_E x|_E) (c * R) (c * R)
-              (eq_sym Scalar (|c *_E x|_E) (c * |x|_E) (norm_scaled_nonneg K E c x c0))
+            (fle_eq K (c * |x|_E) (|c \Scaling_E x|_E) (c * R) (c * R)
+              (eq_sym Scalar (|c \Scaling_E x|_E) (c * |x|_E) (norm_scaled_nonneg K E c x c0))
               (refl (c * R))
               (fmul_le K (|x|_E) R c c0 (fst (snd h))))
-            (fle_eq K (|c *_F y -_F c *_F z|_F) (|c *_F y -_F c *_F z|_F) (|c| * r) (c * r)
-              (refl (|c *_F y -_F c *_F z|_F))
+            (fle_eq K (|c y -_F c \Scaling_F z|_F) (|c y -_F c \Scaling_F z|_F) (|c| * r) (c * r)
+              (refl (|c y -_F c \Scaling_F z|_F))
               (eq_map (el Group) (el Group) (d. d * r) (|c|) c (fabs_of_nonneg K c c0))
               (near_scaled K F c r y z (snd (snd h))))))
         j))
@@ -103,21 +103,21 @@ Schema image_neg (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (l : IsL
     : NearImage K E F (x. y. G x y) r R (-_F y) :=
   (exists_elim
     (x. j. (exists_elim
-        (z. h. (near_image K E F (x. y. G x y) r R (-_F y) ((-1) *_E x) ((-1) *_F z)
+        (z. h. (near_image K E F (x. y. G x y) r R (-_F y) ((-1) \Scaling_E x) ((-1) \Scaling_F z)
             (((((snd l) (-1)) x) z) (fst h))
-            (fle_eq K (|x|_E) (|(-1) *_E x|_E) R R
+            (fle_eq K (|x|_E) (|(-1) \Scaling_E x|_E) R R
               (calc |x|_E
                 = | -_E x|_E      by sym norm_neg K E x at |x|_E
-                = |(-1) *_E x|_E
-                    by (norm_eq K E (-_E x) ((-1) *_E x)
-                      (eq_sym (Vec E) ((-1) *_E x) (-_E x) (scaled_minus_one K E x))) at | -_E x|_E)
+                = |(-1) \Scaling_E x|_E
+                    by (norm_eq K E (-_E x) ((-1) \Scaling_E x)
+                      (eq_sym (Vec E) ((-1) \Scaling_E x) (-_E x) (scaled_minus_one K E x))) at | -_E x|_E)
               (refl R)
               (fst (snd h)))
-            (fle_eq K (|y -_F z|_F) (| -_F y -_F (-1) *_F z|_F) r r
+            (fle_eq K (|y -_F z|_F) (| -_F y -_F (-1) \Scaling_F z|_F) r r
               (calc |y -_F z|_F
                 = | -_F (y -_F z)|_F         by sym norm_neg K F (y -_F z) at |y -_F z|_F
-                = | -_F y -_F (-1) *_F z|_F
-                    by (norm_eq K F (-_F (y -_F z)) (-_F y -_F (-1) *_F z)
+                = | -_F y -_F (-1) \Scaling_F z|_F
+                    by (norm_eq K F (-_F (y -_F z)) (-_F y -_F (-1) \Scaling_F z)
                       (calc -_F (y -_F z)
                         =_F -_F y -_F (-_F z)
                             by (calc -_F (y +_F (-_F z))
@@ -128,7 +128,7 @@ Schema image_neg (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (l : IsL
                               =_F -_F y +_F (-_F (-_F z))
                                   by sym (eq_map (Vec F) (Vec F) (z. -_F y +_F z) (-_F (-_F z)) z
                                     (group_neg_neg (vecs F) z)) at -_F y +_F z)
-                        =_F -_F y -_F (-1) *_F z  by sym scaled_minus_one K F z)) at | -_F (y -_F z)|_F)
+                        =_F -_F y -_F (-1) \Scaling_F z  by sym scaled_minus_one K F z)) at | -_F (y -_F z)|_F)
               (refl r)
               (snd (snd h)))))
         j))
@@ -147,11 +147,11 @@ Schema image_eq (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (r r' : S
       R'
       e'
       (transport Scalar (z. NearImage K E F (x. y. G x y) z R y) r r' e i))) ;
-Schema halved_double (F : NormedSpace K) (h : Vec F) : half *_F (h +_F h) =_F h :=
-  calc half *_F (h +_F h)
-    =_F half *_F h +_F half *_F h  by scaled_add K F half h h
-    =_F (half + half) *_F h        by sym add_scaled K F half half h
-    =_F 1 *_F h                    by fhalf_and_half K in Scalar
+Schema halved_double (F : NormedSpace K) (h : Vec F) : half \Scaling_F (h +_F h) =_F h :=
+  calc half \Scaling_F (h +_F h)
+    =_F half \Scaling_F h +_F half \Scaling_F h  by scaled_add K F half h h
+    =_F (half + half) \Scaling_F h        by sym add_scaled K F half half h
+    =_F 1 h                    by fhalf_and_half K in Scalar
     =_F h                          by one_scaled K F h ;
 # if y + h and y - h are near values, so is h
 Schema image_middle (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
@@ -159,10 +159,10 @@ Schema image_middle (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (i : NearImage K E F (x. y. G x y) r R (y +_F h)) (i' : NearImage K E F (x. y. G x y) r R (y -_F h))
     : NearImage K E F (x. y. G x y) r R h :=
   (image_eq K E F (x. y. G x y) (half * (r + r)) r (fhalf_double K r) (half * (R + R)) R (fhalf_double K R)
-    (half *_F (y +_F h +_F (-_F (y -_F h))))
+    (half \Scaling_F (y +_F h +_F (-_F (y -_F h))))
     h
-    (calc half *_F (y +_F h +_F (-_F (y -_F h)))
-      =_F half *_F (h +_F h)
+    (calc half \Scaling_F (y +_F h +_F (-_F (y -_F h)))
+      =_F half \Scaling_F (h +_F h)
           by (calc y +_F h +_F (-_F (y +_F (-_F h)))
             =_F h +_F y +_F (h +_F (-_F y))
                 by (calc y +_F h +_F (-_F (y +_F (-_F h)))
@@ -248,9 +248,9 @@ Schema image_of_zero (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (l : IsLinearlyClosed K E F (x. y. G x y)) (t : IsOnto K E F (x. y. G x y)) (q C : Scalar) (y : Vec F)
     (e : |y|_F = 0) : NearImage K E F (x. y. G x y) (q * |y|_F) (C * |y|_F) y :=
   (exists_elim
-    (x. g. (near_image K E F (x. y. G x y) (q * |y|_F) (C * |y|_F) y (0 *_E x) (0 *_F y) (((((snd l) 0) x) y) g)
-        (fle_of_eq K (|0 *_E x|_E) (C * |y|_F)
-          (calc |0 *_E x|_E
+    (x. g. (near_image K E F (x. y. G x y) (q * |y|_F) (C * |y|_F) y (0 \Scaling_E x) (0 y) (((((snd l) 0) x) y) g)
+        (fle_of_eq K (|0 \Scaling_E x|_E) (C * |y|_F)
+          (calc |0 \Scaling_E x|_E
             = 0 * |x|_E  by norm_scaled_nonneg K E 0 x (fle_refl K 0)
             = C * 0
                 by (calc 0 * |x|_E
@@ -258,16 +258,16 @@ Schema image_of_zero (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
                   = C * 0  by sym ring_mul_zero Ring C)
             = C * |y|_F
                 by eq_map (el Group) (el Group) (z. C * z) 0 (|y|_F) (eq_sym (el Group) (|y|_F) 0 e) at C * 0))
-        (fle_of_eq K (|y -_F 0 *_F y|_F) (q * |y|_F)
-          (calc |y -_F 0 *_F y|_F
+        (fle_of_eq K (|y -_F 0 y|_F) (q * |y|_F)
+          (calc |y -_F 0 y|_F
             = |y|_F
-                by (norm_eq K F (y -_F 0 *_F y) y
-                  (calc y -_F 0 *_F y
+                by (norm_eq K F (y -_F 0 y) y
+                  (calc y -_F 0 y
                     =_F y -_F 0_F  by zero_scaled K F y
                     =_F y
                         by (calc y +_F (-_F 0_F)
                           =_F y +_F 0_F  by group_neg_zero (vecs F)
-                          =_F y          by group_zero_right (vecs F) y))) at |y -_F 0 *_F y|_F
+                          =_F y          by group_zero_right (vecs F) y))) at |y -_F 0 y|_F
             = 0          by e
             = q * 0      by sym ring_mul_zero Ring q
             = q * |y|_F
@@ -289,8 +289,8 @@ Schema two_inverses (a i r j : Scalar) (e : a * i = 1) (d : r * j = 1) : a * j *
     = 1 * 1            by eq_map2 (el Group) (el Group) (el Group) (y. z. y * z) (a * i) 1 (r * j) 1 e d
     = 1                by rone_left Ring 1 ;
 Schema shrunk_norm (F : NormedSpace K) (y : Vec F) (p : 0 < |y|_F) (r : Scalar) (r0 : 0 < r)
-    : |r * inv (|y|_F) *_F y|_F = r :=
-  calc |r * inv (|y|_F) *_F y|_F
+    : |(r * inv (|y|_F)) y|_F = r :=
+  calc |(r * inv (|y|_F)) y|_F
     = r * inv (|y|_F) * |y|_F
         by (norm_scaled_nonneg K F (r * inv (|y|_F)) y
           (fmul_nonneg K r (inv (|y|_F)) (fst r0) (fst (finv_pos K (|y|_F) p))))
@@ -300,10 +300,10 @@ Schema shrunk_norm (F : NormedSpace K) (y : Vec F) (p : 0 < |y|_F) (r : Scalar) 
           (finv_left K (|y|_F) (fpos_ne_zero K (|y|_F) p))) at r * (inv (|y|_F) * |y|_F)
     = r                          by ring_one_right Ring r ;
 Schema shrunk_back (F : NormedSpace K) (y : Vec F) (p : 0 < |y|_F) (r : Scalar) (r0 : 0 < r)
-    : |y|_F * inv r *_F (r * inv (|y|_F) *_F y) =_F y :=
-  calc |y|_F * inv r *_F (r * inv (|y|_F) *_F y)
-    =_F |y|_F * inv r * (r * inv (|y|_F)) *_F y  by sym mul_scaled K F (|y|_F * inv r) (r * inv (|y|_F)) y
-    =_F 1 *_F y
+    : |y|_F * inv r \Scaling_F ((r * inv (|y|_F)) y) =_F y :=
+  calc |y|_F * inv r \Scaling_F ((r * inv (|y|_F)) y)
+    =_F (|y|_F * inv r * (r * inv (|y|_F))) y  by sym mul_scaled K F (|y|_F * inv r) (r * inv (|y|_F)) y
+    =_F 1 y
         by (two_inverses K (|y|_F) (inv (|y|_F)) r (inv r)
           (finv_right K (|y|_F) (fpos_ne_zero K (|y|_F) p))
           (finv_right K r (fpos_ne_zero K r r0))) in Scalar
@@ -330,7 +330,7 @@ Schema first_radius (a r : Scalar) (r0 : 0 < r) : a * inv r * (half * r) = half 
     = half * a                by ring_one_right Ring a ;
 Schema image_of_shrunk (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (l : IsLinearlyClosed K E F (x. y. G x y)) (y : Vec F) (p : 0 < |y|_F) (r : Scalar) (r0 : 0 < r)
-    (i : NearImage K E F (x. y. G x y) (half * r) (inv r) (r * inv (|y|_F) *_F y))
+    (i : NearImage K E F (x. y. G x y) (half * r) (inv r) ((r * inv (|y|_F)) y))
     : NearImage K E F (x. y. G x y) (half * |y|_F) (inv r * inv r * |y|_F) y :=
   (image_eq K E F (x. y. G x y) (|y|_F * inv r * (half * r)) (half * |y|_F) (first_radius K (|y|_F) r r0)
     (|y|_F * inv r * inv r)
@@ -342,14 +342,14 @@ Schema image_of_shrunk (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
             = inv r * (|y|_F * inv r)  by rmul_assoc Ring (inv r) (|y|_F) (inv r)
             = inv r * (inv r * |y|_F)  by rmul_comm Ring (|y|_F) (inv r))
       = inv r * inv r * |y|_F    by sym rmul_assoc Ring (inv r) (inv r) (|y|_F))
-    (|y|_F * inv r *_F (r * inv (|y|_F) *_F y))
+    (|y|_F * inv r \Scaling_F ((r * inv (|y|_F)) y))
     y
     (shrunk_back K F y p r r0)
     (image_scaled K E F (x. y. G x y) l (|y|_F * inv r)
       (fmul_nonneg K (|y|_F) (inv r) (fst p) (fst (finv_pos K r r0)))
       (half * r)
       (inv r)
-      (r * inv (|y|_F) *_F y)
+      ((r * inv (|y|_F)) y)
       i)) ;
 
 End ;
@@ -374,7 +374,7 @@ Schema far_vector (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (l : Is
               (or_elim (|y|_F = 0) (|y|_F ≠ 0)
                 (NearImage K E F (x. y. G x y) (half * |y|_F) (inv r * inv r * |y|_F) y)
                 (e. image_of_zero K E F (x. y. G x y) l t half (inv r * inv r) y e)
-                (d. ((fn (p : 0 < |y|_F) => image_of_shrunk K E F (x. y. G x y) l y p r r0 (by_contradiction em (NearImage K E F (x. y. G x y) (half * r) (inv r) (r * inv (|y|_F) *_F y)) (m. n (exists_intro (h. Both (|h|_F <= r) (Not (NearImage K E F (x. y. G x y) (half * r) (inv r) h))) (r * inv (|y|_F) *_F y) (both (|r * inv (|y|_F) *_F y|_F <= r) (Not (NearImage K E F (x. y. G x y) (half * r) (inv r) (r * inv (|y|_F) *_F y))) (fle_of_eq K (|r * inv (|y|_F) *_F y|_F) r (shrunk_norm K F y p r r0)) m)))))
+                (d. ((fn (p : 0 < |y|_F) => image_of_shrunk K E F (x. y. G x y) l y p r r0 (by_contradiction em (NearImage K E F (x. y. G x y) (half * r) (inv r) ((r * inv (|y|_F)) y)) (m. n (exists_intro (h. Both (|h|_F <= r) (Not (NearImage K E F (x. y. G x y) (half * r) (inv r) h))) ((r * inv (|y|_F)) y) (both (|(r * inv (|y|_F)) y|_F <= r) (Not (NearImage K E F (x. y. G x y) (half * r) (inv r) ((r * inv (|y|_F)) y))) (fle_of_eq K (|(r * inv (|y|_F)) y|_F) r (shrunk_norm K F y p r r0)) m)))))
                     (both (0 <= |y|_F) (0 ≠ |y|_F) (norm_nonneg K F y)
                       (fn (e : 0 = |y|_F) => d (eq_sym Scalar 0 (|y|_F) e)))))
                 (feq_or_ne K (|y|_F) 0)))))))) ;
@@ -627,8 +627,8 @@ open normed_signs K ;
 Schema zero_related (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (l : IsLinearlyClosed K E F (x. y. G x y)) (t : IsOnto K E F (x. y. G x y)) : G 0_E 0_F :=
   (exists_elim
-    (x. g. (transport (Vec E) (z. G z 0_F) (0 *_E x) 0_E (zero_scaled K E x)
-        (transport (Vec F) (z. G (0 *_E x) z) (0 *_F 0_F) 0_F (scaled_zero K F 0) (((((snd l) 0) x) 0_F) g))))
+    (x. g. (transport (Vec E) (z. G z 0_F) (0 \Scaling_E x) 0_E (zero_scaled K E x)
+        (transport (Vec F) (z. G (0 \Scaling_E x) z) (0 \Scaling_F 0_F) 0_F (scaled_zero K F 0) (((((snd l) 0) x) 0_F) g))))
     (t 0_F)) ;
 
 # The pair a is in G, and its second part is at most r away from y.
@@ -764,15 +764,15 @@ Schema graph_linear (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T)
     : IsLinearlyClosed K E F (x. y. T x =_F y) :=
   (both
     (Forall (x x' : Vec E) (y y' : Vec F) (g : T x =_F y) (g' : T x' =_F y') -> T (x +_E x') =_F y +_F y')
-    (Forall (c : Scalar) (x : Vec E) (y : Vec F) (g : T x =_F y) -> T (c *_E x) =_F c *_F y)
+    (Forall (c : Scalar) (x : Vec E) (y : Vec F) (g : T x =_F y) -> T (c x) =_F c y)
     (fn (x x' : Vec E) (y y' : Vec F) (g : T x =_F y) (g' : T x' =_F y') =>
       (calc T (x +_E x')
         =_F T x +_F T x'  by ((fst l) x) x'
         =_F y +_F y'      by eq_map2 (Vec F) (Vec F) (Vec F) (a. b. a +_F b) (T x) y (T x') y' g g'))
     (fn (c : Scalar) (x : Vec E) (y : Vec F) (g : T x =_F y) =>
-      (calc T (c *_E x)
-        =_F c *_F T x  by ((snd l) c) x
-        =_F c *_F y    by g))) ;
+      (calc T (c x)
+        =_F c \Scaling_F T x  by ((snd l) c) x
+        =_F c y    by g))) ;
 Schema values_converge (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (b : Bounded K E F T)
     (u : NormSequence K E) (x : Vec E) (h : HasLimit K E u x) : HasLimit K F (fn (n : Nat) => T (u n)) (T x) :=
   (exists_elim
@@ -872,7 +872,7 @@ open normed_signs K ;
 Schema onto_near_zero (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (e : Scalar) (e0 : 0 < e)
     (h : (Forall (y : Vec F) (i : |y|_F < e) -> (Exists (x : Vec E) * T x =_F y))) (y : Vec F) (p : 0 < |y|_F)
     : (Exists (x : Vec E) * T x =_F y) :=
-  ((fn (m0 : 0 < half * e) => exists_elim (x. g. exists_intro (x. T x =_F y) (|y|_F * inv (half * e) *_E x) (calc T (|y|_F * inv (half * e) *_E x) =_F |y|_F * inv (half * e) *_F T x by ((snd l) (|y|_F * inv (half * e))) x =_F |y|_F * inv (half * e) *_F (half * e * inv (|y|_F) *_F y) by g =_F y by shrunk_back K F y p (half * e) m0)) ((h (half * e * inv (|y|_F) *_F y)) (fle_lt_trans K (|half * e * inv (|y|_F) *_F y|_F) (half * e) e (fle_of_eq K (|half * e * inv (|y|_F) *_F y|_F) (half * e) (shrunk_norm K F y p (half * e) m0)) (flt_eq K (gadd Group (gzero Group) (half * e)) (half * e) (half * e + half * e) e (gzero_left Group (half * e)) (fhalf_sum K e) (flt_add K (gzero Group) (half * e) (half * e) m0)))))
+  ((fn (m0 : 0 < half * e) => exists_elim (x. g. exists_intro (x. T x =_F y) (|y|_F * inv (half * e) \Scaling_E x) (calc T (|y|_F * inv (half * e) \Scaling_E x) =_F |y|_F * inv (half * e) \Scaling_F T x by ((snd l) (|y|_F * inv (half * e))) x =_F |y|_F * inv (half * e) \Scaling_F ((half * e * inv (|y|_F)) y) by g =_F y by shrunk_back K F y p (half * e) m0)) ((h ((half * e * inv (|y|_F)) y)) (fle_lt_trans K (|(half * e * inv (|y|_F)) y|_F) (half * e) e (fle_of_eq K (|(half * e * inv (|y|_F)) y|_F) (half * e) (shrunk_norm K F y p (half * e) m0)) (flt_eq K (gadd Group (gzero Group) (half * e)) (half * e) (half * e + half * e) e (gzero_left Group (half * e)) (fhalf_sum K e) (flt_add K (gzero Group) (half * e) (half * e) m0)))))
     (fhalf_of_pos K e e0)) ;
 Schema open_is_onto (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h : MapsOpenSets K E F T)
     : (Forall (y : Vec F) -> (Exists (x : Vec E) * T x =_F y)) :=

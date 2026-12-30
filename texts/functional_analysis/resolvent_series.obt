@@ -170,7 +170,7 @@ Schema scalar_power_acts (m : ScalingOn Z E) (l : ComplexScaling Z E m) (w : Com
     (eq_sym (Vec E) ((m (scalarPower Z w zero)) y)
       ((iterates (cf_reals Z) E (m w) y) zero)
       (calc (m (scalarPower Z w zero)) y
-        =_E 1 *_E y                                 by ((fst (snd (snd l))) 1) y
+        =_E 1 y                                 by ((fst (snd (snd l))) 1) y
         =_E (iterates (cf_reals Z) E (m w) y) zero  by one_scaled (cf_reals Z) E y))
     (n. h. (calc (iterates (cf_reals Z) E (m w) y) (succ n)
         =_E (m w) ((m (scalarPower Z w n)) y)

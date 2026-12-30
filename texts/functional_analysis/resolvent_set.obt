@@ -202,7 +202,7 @@ Schema scalar_inverse_scales (m : ScalingOn Z E) (l : ComplexScaling Z E m) (s :
     =_E (m (complex 1)) x
         by (eq_map Complex (Vec E) (z. (m z) x) (scalarInverse Z s *_Z s) (complex 1)
           (scalar_inverse_left Z s n))
-    =_E 1 *_E x                          by ((fst (snd (snd l))) 1) x
+    =_E 1 x                          by ((fst (snd (snd l))) 1) x
     =_E x                                by one_scaled (cf_reals Z) E x ;
 # |x / s| = |x| / |s|
 Schema scaling_inverse (m : ScalingOn Z E) (l : ComplexScaling Z E m) (s : Complex) (a : Scalar)

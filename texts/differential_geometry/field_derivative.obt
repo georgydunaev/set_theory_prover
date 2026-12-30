@@ -19,17 +19,17 @@ Schema equal_map_linear (L L' : Fun K E F) (e : (Forall (u : Vec E) -> L u =_F L
     : IsLinear K E F L' :=
   (both
     (Forall (x y : Vec E) -> L' (x +_E y) =_F L' x +_F L' y)
-    (Forall (c : Scalar) (x : Vec E) -> L' (c *_E x) =_F c *_F L' x)
+    (Forall (c : Scalar) (x : Vec E) -> L' (c x) =_F c \Scaling_F L' x)
     (fn (a b : Vec E) =>
       (calc L' (a +_E b)
         =_F L (a +_E b)    by sym e (a +_E b)
         =_F L a +_F L b    by ((fst l) a) b
         =_F L' a +_F L' b  by eq_map2 (Vec F) (Vec F) (Vec F) (p. q. p +_F q) (L a) (L' a) (L b) (L' b) (e a) (e b)))
     (fn (c : Scalar) (a : Vec E) =>
-      (calc L' (c *_E a)
-        =_F L (c *_E a)  by sym e (c *_E a)
-        =_F c *_F L a    by ((snd l) c) a
-        =_F c *_F L' a   by e a))) ;
+      (calc L' (c a)
+        =_F L (c a)  by sym e (c a)
+        =_F c \Scaling_F L a    by ((snd l) c) a
+        =_F c \Scaling_F L' a   by e a))) ;
 Schema equal_map_remainder (f : Fun K E F) (x : Vec E) (L L' : Fun K E F) (e : (Forall (u : Vec E) -> L u =_F L' u))
     (y : Vec E) (r : Scalar) (c : |remainder K E F f x L y|_F <= r) : |remainder K E F f x L' y|_F <= r :=
   transport (Vec F) (z. |f y -_F f x -_F z|_F <= r) (L (y -_E x)) (L' (y -_E x)) (e (y -_E x)) c ;
@@ -290,7 +290,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 abbrevTerm timesVector (E : NormedSpace K) (DD : (Pi (x u : Vec E) -> Fun K E (fieldNormed K))) (e : Vec E)
-    : ConnectionMap K E := (fn (x u v : Vec E) => ((DD x) u) v *_E e) ;
+    : ConnectionMap K E := (fn (x u v : Vec E) => ((DD x) u) v \Scaling_E e) ;
 Schema multiples_bounded_map (E : NormedSpace K) (e : Vec E) : BoundedLinear K (fieldNormed K) E (multiples K E e) :=
   (both
     (IsLinear K (fieldNormed K) E (multiples K E e))
@@ -319,7 +319,7 @@ Schema vector_along_same (E : NormedSpace K) (D : MapField K E E (fieldNormed K)
     : Id (Fun K E E) (vectorMap K E (along K E E (fieldNormed K) D v) e) (along K E E E (vectorField K E D e) v) :=
   refl (along K E E E (vectorField K E D e) v) ;
 abbrevTerm fieldTimesVector (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e : Vec E)
-    : MapField K E E E := (fn (x u : Vec E) => (D x) u *_E e) ;
+    : MapField K E E E := (fn (x u : Vec E) => (D x) u \Scaling_E e) ;
 Schema vector_field_values (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e : Vec E)
     : Id (MapField K E E E) (vectorField K E D e) (fieldTimesVector K E D e) :=
   refl (fieldTimesVector K E D e) ;
@@ -370,7 +370,7 @@ open normed_signs K ;
 Schema symmetric_times_vector (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E)
     (W : Sets (Vec E)) (o : IsNormOpen K E W) (f : Fun K E (fieldNormed K)) (D : MapField K E E (fieldNormed K))
     (DD : (Pi (x u : Vec E) -> Fun K E (fieldNormed K))) (t : TwiceOn K E (fieldNormed K) W f D DD) (x : Vec E)
-    (i : W x) (e u v : Vec E) : ((DD x) u) v *_E e =_E ((DD x) v) u *_E e :=
+    (i : W x) (e u v : Vec E) : ((DD x) u) v \Scaling_E e =_E ((DD x) v) u \Scaling_E e :=
   (second_derivative_symmetric em K complete E hE W o (vectorMap K E f e) (vectorField K E D e)
     (timesVector K E DD e)
     (vector_field_first K E W f D DD t e)
@@ -388,20 +388,20 @@ Schema minus_self (G : AbelianGroup) (a : (el G)) : (Id (el G) (gadd G a (gneg G
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema difference_kills (E : NormedSpace K) (a b : Scalar) (e : Vec E) (h : a *_E e =_E b *_E e)
-    : (a - b) *_E e =_E 0_E :=
-  calc (a - b) *_E e
+Schema difference_kills (E : NormedSpace K) (a b : Scalar) (e : Vec E) (h : a e =_E b e)
+    : (a - b) e =_E 0_E :=
+  calc (a - b) e
     =_E (multiples K E e) a -_E (multiples K E e) b
         by linear_sub K (fieldNormed K) E (multiples K E e) (multiples_linear K E e) a b
-    =_E b *_E e -_E b *_E e
-        by eq_map (Vec E) (Vec E) (z. z -_E b *_E e) ((multiples K E e) a) (b *_E e) h
-    =_E 0_E                                          by minus_self (vecs E) (b *_E e) ;
-Schema killed_by_number (E : NormedSpace K) (c : Scalar) (n : c ≠ 0) (e : Vec E) (h : c *_E e =_E 0_E) : e =_E 0_E :=
+    =_E b e -_E b e
+        by eq_map (Vec E) (Vec E) (z. z -_E b e) ((multiples K E e) a) (b e) h
+    =_E 0_E                                          by minus_self (vecs E) (b e) ;
+Schema killed_by_number (E : NormedSpace K) (c : Scalar) (n : c ≠ 0) (e : Vec E) (h : c e =_E 0_E) : e =_E 0_E :=
   calc e
-    =_E 1 *_E e              by sym one_scaled K E e
-    =_E inv c * c *_E e      by sym finv_left K c n in Scalar
-    =_E inv c *_E (c *_E e)  by mul_scaled K E (inv c) c e
-    =_E inv c *_E 0_E        by h
+    =_E 1 e              by sym one_scaled K E e
+    =_E (inv c * c) e      by sym finv_left K c n in Scalar
+    =_E inv c \Scaling_E (c e)  by mul_scaled K E (inv c) c e
+    =_E inv c \Scaling_E 0_E        by h
     =_E 0_E                  by scaled_zero K E (inv c) ;
 
 End ;
@@ -409,8 +409,8 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema equal_from_vectors (E : NormedSpace K) (a b : Scalar) (u v : Vec E) (hu : a *_E u =_E b *_E u)
-    (hv : a *_E v =_E b *_E v) (h : (Forall (e : u =_E v) -> a = b)) : a = b :=
+Schema equal_from_vectors (E : NormedSpace K) (a b : Scalar) (u v : Vec E) (hu : a u =_E b u)
+    (hv : a v =_E b v) (h : (Forall (e : u =_E v) -> a = b)) : a = b :=
   (by_contradiction em (a = b)
     (n. ((fn (m : a - b ≠ 0) => n (h (calc u =_E 0_E by killed_by_number K E (a - b) m u (difference_kills K E a b u hu) =_E v by sym killed_by_number K E (a - b) m v (difference_kills K E a b v hv))))
         (fn (z : a - b = 0) => n (group_sub_zero Group a b z))))) ;

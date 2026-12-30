@@ -193,11 +193,11 @@ Schema image_multiple (t : Scalar) (v : TangentFamily K M E A c m) (w : TangentF
     (i : IsImage K M E A c N F B d phi m v w)
     : IsImage K M E A c N F B d phi m (familyMultiple K M E A c m t v) (familyMultiple K N F B d (phi m) t w) :=
   (fn (p : ChartAt K M E A c m) (q : ChartAt K N F B d (phi m)) (L : Fun K E F) (l : IsReading K M E A c N F B d phi m p q L) =>
-    (calc L (t *_E v p)
-      =_F t *_F L (v p)
+    (calc L (t \Scaling_E v p)
+      =_F t \Scaling_F L (v p)
           by (((snd (derivative_at_linear K M E (c (fst p)) N F (d (fst q)) phi (pointIn K M E A c m p) L l)) t)
             (v p))
-      =_F t *_F w q      by (((i p) q) L) l)) ;
+      =_F t \Scaling_F w q      by (((i p) q) L) l)) ;
 
 End ;
 

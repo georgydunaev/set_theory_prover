@@ -76,7 +76,7 @@ Schema linear_of_first (E : NormedSpace K) (L : Fun K E (fieldNormed K)) (h : Is
     : IsLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) (fn (p : PairOf K E (fieldNormed K)) => L (fst p)) :=
   (both
     (Forall (p q : PairOf K E (fieldNormed K)) -> L (fst p +_E fst q) = L (fst p) + L (fst q))
-    (Forall (c : Scalar) (p : PairOf K E (fieldNormed K)) -> L (c *_E fst p) = c * L (fst p))
+    (Forall (c : Scalar) (p : PairOf K E (fieldNormed K)) -> L (c \Scaling_E fst p) = c * L (fst p))
     (fn (p q : PairOf K E (fieldNormed K)) => ((fst h) (fst p)) (fst q))
     (fn (c : Scalar) (p : PairOf K E (fieldNormed K)) => ((snd h) c) (fst p))) ;
 
@@ -110,14 +110,14 @@ open normed_signs K ;
 
 # L(t) = t L(1)
 Schema linear_at_one (G : NormedSpace K) (L : Fun K (fieldNormed K) G) (h : IsLinear K (fieldNormed K) G L)
-    (t : Scalar) : L t =_G t *_G L 1 :=
+    (t : Scalar) : L t =_G t \Scaling_G L 1 :=
   calc L t
     =_G L (t * 1)  by sym ring_one_right Ring t in Scalar
-    =_G t *_G L 1  by ((snd h) t) 1 ;
+    =_G t \Scaling_G L 1  by ((snd h) t) 1 ;
 
 # the sum of the x_i L(e_i); r gives the coordinates and u the unit vectors
 abbrevTerm expansionBy (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E) (L : Fun K E G) (x : Vec E)
-    : Vec G := sumOver (vecs G) n (fn (i : Nat) => (r i) x *_G L (u i)) ;
+    : Vec G := sumOver (vecs G) n (fn (i : Nat) => (r i) x \Scaling_G L (u i)) ;
 abbrevTerm expansion (n : Nat) (G : NormedSpace K) (L : Fun K (normedPower K n) G) (x : Coordinates K n) : Vec G :=
   expansionBy K (normedPower K n) G n (coordinates K n) (axes K n) L x ;
 abbrevFm ExpandsBy (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E) :=
@@ -137,20 +137,20 @@ abbrevTerm onLast (E G : NormedSpace K) (L : PairFun K E (fieldNormed K) G) : Fu
 Schema expansion_step (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E)
     (L : PairFun K E (fieldNormed K) G) (h : PairLinear K E (fieldNormed K) G L) (x : PairOf K E (fieldNormed K))
     (i : (onFirst K E G L) (fst x) =_G expansionBy K E G n r u (onFirst K E G L) (fst x))
-    : L x =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x *_G (onLast K E G L) 1 :=
+    : L x =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x \Scaling_G (onLast K E G L) 1 :=
   calc L x
     =_G (onFirst K E G L) (fst x) +_G (onLast K E G L) (snd x)        by linear_split K E (fieldNormed K) G L h x
-    =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x *_G (onLast K E G L) 1
+    =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x \Scaling_G (onLast K E G L) 1
         by (group_add_eq (vecs G) ((onFirst K E G L) (fst x))
           (expansionBy K E G n r u (onFirst K E G L) (fst x))
           ((onLast K E G L) (snd x))
-          (snd x *_G (onLast K E G L) 1)
+          (snd x \Scaling_G (onLast K E G L) 1)
           i
           (linear_at_one K G (onLast K E G L) (linear_on_second K E (fieldNormed K) G L h) (snd x))) ;
 # the sum over E x K, with its last term split off
 Schema expansion_next (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E)
     (L : Fun K (normedProduct K E (fieldNormed K)) G) (x : PairOf K E (fieldNormed K))
-    (h : L x =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x *_G (onLast K E G L) 1)
+    (h : L x =_G expansionBy K E G n r u (onFirst K E G L) (fst x) +_G snd x \Scaling_G (onLast K E G L) 1)
     : L x =_G expansionBy K (normedProduct K E (fieldNormed K)) G (succ n) (nextReader K E r) (nextFamily K E u) L x :=
   h ;
 Schema expands_product (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E) (i : ExpandsBy K E G n r u)
@@ -175,28 +175,28 @@ Schema linear_expansion (n : Nat) (G : NormedSpace K) (L : Fun K (normedPower K 
 
 # t |-> t v   and   t |-> a + t v
 abbrevTerm multiples (E : NormedSpace K) (v : Vec E) : Fun K (fieldNormed K) E :=
-  (fn (t : Scalar) => t *_E v) ;
+  (fn (t : Scalar) => t v) ;
 abbrevTerm lineThrough (E : NormedSpace K) (a v : Vec E) : Fun K (fieldNormed K) E :=
-  (fn (t : Scalar) => a +_E t *_E v) ;
+  (fn (t : Scalar) => a +_E t v) ;
 
 Schema multiples_linear (E : NormedSpace K) (v : Vec E) : IsLinear K (fieldNormed K) E (multiples K E v) :=
   (both
-    (Forall (s t : Scalar) -> (s + t) *_E v =_E s *_E v +_E t *_E v)
-    (Forall (c t : Scalar) -> c * t *_E v =_E c *_E (t *_E v))
+    (Forall (s t : Scalar) -> (s + t) v =_E s v +_E t v)
+    (Forall (c t : Scalar) -> (c * t) v =_E c (t v))
     (fn (s t : Scalar) => add_scaled K E s t v)
     (fn (c t : Scalar) => mul_scaled K E c t v)) ;
 
 # (a + t v) - (a + s v) = (t - s) v
 Schema line_difference (E : NormedSpace K) (a v : Vec E) (s t : Scalar)
-    : (lineThrough K E a v) t -_E (lineThrough K E a v) s =_E (t - s) *_E v :=
+    : (lineThrough K E a v) t -_E (lineThrough K E a v) s =_E (t - s) v :=
   calc (lineThrough K E a v) t -_E (lineThrough K E a v) s
-    =_E a -_E a +_E (t *_E v -_E s *_E v)  by group_sum_sub (vecs E) a (t *_E v) a (s *_E v)
-    =_E 0_E +_E (t - s) *_E v
-        by (group_add_eq (vecs E) (a -_E a) 0_E (t *_E v -_E s *_E v) ((t - s) *_E v)
+    =_E a -_E a +_E (t v -_E s v)  by group_sum_sub (vecs E) a (t v) a (s v)
+    =_E 0_E +_E (t - s) v
+        by (group_add_eq (vecs E) (a -_E a) 0_E (t v -_E s v) ((t - s) v)
           (group_neg_right (vecs E) a)
-          (eq_sym (Vec E) ((t - s) *_E v) (t *_E v -_E s *_E v)
+          (eq_sym (Vec E) ((t - s) v) (t v -_E s v)
             (linear_sub K (fieldNormed K) E (multiples K E v) (multiples_linear K E v) t s)))
-    =_E (t - s) *_E v                      by gzero_left (vecs E) ((t - s) *_E v) ;
+    =_E (t - s) v                      by gzero_left (vecs E) ((t - s) v) ;
 
 Schema line_derivative (E : NormedSpace K) (a v : Vec E) (s : Scalar)
     : IsDerivative K (fieldNormed K) E (lineThrough K E a v) s (multiples K E v) :=
@@ -205,13 +205,13 @@ Schema line_derivative (E : NormedSpace K) (a v : Vec E) (s : Scalar)
     (SmallRemainder K (fieldNormed K) E (lineThrough K E a v) s (multiples K E v))
     (multiples_linear K E v)
     (small_of_zero K (fieldNormed K) E (lineThrough K E a v) s (multiples K E v)
-      (t. (calc (lineThrough K E a v) t -_E (lineThrough K E a v) s -_E (t - s) *_E v
-          =_E (t - s) *_E v -_E (t - s) *_E v  by line_difference K E a v s t
-          =_E 0_E                              by group_neg_right (vecs E) ((t - s) *_E v))))) ;
+      (t. (calc (lineThrough K E a v) t -_E (lineThrough K E a v) s -_E (t - s) v
+          =_E (t - s) v -_E (t - s) v  by line_difference K E a v s t
+          =_E 0_E                              by group_neg_right (vecs E) ((t - s) v))))) ;
 
 # a + 0 v = a
 Schema line_start (E : NormedSpace K) (a v : Vec E) : (lineThrough K E a v) 0 =_E a :=
-  calc a +_E 0 *_E v
+  calc a +_E 0 v
     =_E a +_E 0_E  by zero_scaled K E v
     =_E a          by group_zero_right (vecs E) a ;
 

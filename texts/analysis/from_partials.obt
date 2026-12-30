@@ -84,17 +84,17 @@ Schema derivative_of_same (E F : NormedSpace K) (f g : Fun K E F) (same(x : Vec 
 # (x, w) + t (u, 0) = (x + t u, w)
 # [WHY] The type checker gives up if it must unfold E x K inside a longer proof. So each unfolding is a lemma with the proof refl.
 Schema line_of_pairs (E : NormedSpace K) (x : Vec E) (w : Scalar) (u : Vec E) (s t : Scalar)
-    : Id (PairOf K E (fieldNormed K)) ((lineThrough K (normedProduct K E (fieldNormed K)) (vpair K E (fieldNormed K) x w) (vpair K E (fieldNormed K) u s)) t) (vpair K E (fieldNormed K) (x +_E t *_E u) (w + t * s)) :=
-  refl (vpair K E (fieldNormed K) (x +_E t *_E u) (w + t * s)) ;
+    : Id (PairOf K E (fieldNormed K)) ((lineThrough K (normedProduct K E (fieldNormed K)) (vpair K E (fieldNormed K) x w) (vpair K E (fieldNormed K) u s)) t) (vpair K E (fieldNormed K) (x +_E t u) (w + t * s)) :=
+  refl (vpair K E (fieldNormed K) (x +_E t u) (w + t * s)) ;
 Schema first_axis_point (E : NormedSpace K) (x : Vec E) (w : Scalar) (u : Vec E) (t : Scalar)
     : Id (PairOf K E (fieldNormed K)) ((lineThrough K (normedProduct K E (fieldNormed K)) (vpair K E (fieldNormed K) x w) (firstAxis K E u)) t) (vpair K E (fieldNormed K) ((lineThrough K E x u) t) w) :=
   (eq_trans (PairOf K E (fieldNormed K))
     ((lineThrough K (normedProduct K E (fieldNormed K)) (vpair K E (fieldNormed K) x w) (firstAxis K E u)) t)
-    (vpair K E (fieldNormed K) (x +_E t *_E u) (w + t * 0))
+    (vpair K E (fieldNormed K) (x +_E t u) (w + t * 0))
     (vpair K E (fieldNormed K) ((lineThrough K E x u) t) w)
     (line_of_pairs K E x w u 0 t)
     (eq_map Scalar (PairOf K E (fieldNormed K))
-      (z. vpair K E (fieldNormed K) (x +_E t *_E u) z)
+      (z. vpair K E (fieldNormed K) (x +_E t u) z)
       (w + t * 0)
       w
       (calc w + t * 0
@@ -135,15 +135,15 @@ Schema last_axis_point (E : NormedSpace K) (x : Vec E) (w z : Scalar)
   (eq_trans (PairOf K E (fieldNormed K))
     ((lineThrough K (normedProduct K E (fieldNormed K)) (vpair K E (fieldNormed K) x w) (lastAxis K E))
       (z - w))
-    (vpair K E (fieldNormed K) (x +_E (z - w) *_E 0_E) (w + (z - w) * 1))
+    (vpair K E (fieldNormed K) (x +_E (z - w) \Scaling_E 0_E) (w + (z - w) * 1))
     (vpair K E (fieldNormed K) x z)
     (line_of_pairs K E x w 0_E 1 (z - w))
     (eq_map2 (Vec E) Scalar (PairOf K E (fieldNormed K)) (v. s. vpair K E (fieldNormed K) v s)
-      (x +_E (z - w) *_E 0_E)
+      (x +_E (z - w) \Scaling_E 0_E)
       x
       (w + (z - w) * 1)
       z
-      (calc x +_E (z - w) *_E 0_E
+      (calc x +_E (z - w) \Scaling_E 0_E
         =_E x +_E 0_E  by scaled_zero K E (z - w)
         =_E x          by group_zero_right (vecs E) x)
       (calc w + (z - w) * 1
@@ -245,12 +245,12 @@ Schema near_on_last_axis (E G : NormedSpace K) (f : Fun K (normedProduct K E (fi
 Schema close_multiples (G : NormedSpace K) (c' c : Vec G) (C : Scalar) (h : |c' -_G c|_G < half * C)
     : CloseMaps K (fieldNormed K) G (multiples K G c') (multiples K G c) C :=
   (fn (t : Scalar) =>
-    (fle_eq K (|c' -_G c|_G * |t|) (|t *_G c' -_G t *_G c|_G) (half * C * |t|) (half * C * |t|)
+    (fle_eq K (|c' -_G c|_G * |t|) (|t c' -_G t c|_G) (half * C * |t|) (half * C * |t|)
       (calc |c' -_G c|_G * |t|
         = |t| * |c' -_G c|_G        by rmul_comm Ring (|c' -_G c|_G) (|t|)
-        = |t *_G (c' -_G c)|_G      by sym norm_scaled K G t (c' -_G c)
-        = |t *_G c' -_G t *_G c|_G
-            by norm_eq K G (t *_G (c' -_G c)) (t *_G c' -_G t *_G c) (scaled_sub K G t c' c) at |t *_G (c' -_G c)|_G)
+        = |t (c' -_G c)|_G      by sym norm_scaled K G t (c' -_G c)
+        = |t c' -_G t c|_G
+            by norm_eq K G (t (c' -_G c)) (t c' -_G t c) (scaled_sub K G t c' c) at |t (c' -_G c)|_G)
       (refl (half * C * |t|))
       (fmul_le_right K (|c' -_G c|_G) (half * C) (|t|) (fabs_nonneg K t) (fst h)))) ;
 
@@ -267,12 +267,12 @@ abbrevFm LastNear (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNorm
 
 abbrevTerm splitDerivative (E G : NormedSpace K) (L : Fun K E G) (c : Vec G)
     : Fun K (normedProduct K E (fieldNormed K)) G :=
-  (fn (p : PairOf K E (fieldNormed K)) => L (fst p) +_G snd p *_G c) ;
+  (fn (p : PairOf K E (fieldNormed K)) => L (fst p) +_G snd p \Scaling_G c) ;
 Schema split_linear (E G : NormedSpace K) (L : Fun K E G) (l : IsLinear K E G L) (c : Vec G)
     : IsLinear K (normedProduct K E (fieldNormed K)) G (splitDerivative K E G L c) :=
   (sum_linear K (normedProduct K E (fieldNormed K)) G
     (fn (p : PairOf K E (fieldNormed K)) => L (fst p))
-    (fn (p : PairOf K E (fieldNormed K)) => snd p *_G c)
+    (fn (p : PairOf K E (fieldNormed K)) => snd p \Scaling_G c)
     (linear_compose K (normedProduct K E (fieldNormed K)) E G L (firstMap K E (fieldNormed K)) l
       (first_linear K E (fieldNormed K)))
     (linear_compose K (normedProduct K E (fieldNormed K)) (fieldNormed K) G (multiples K G c)
@@ -286,11 +286,11 @@ Schema segment_nearer (E : NormedSpace K) (x v : Vec E) (s : Scalar) (h : 0 <= s
   (fle_eq K (s * |v|_E) (|(lineThrough K E x v) s -_E x|_E) (1 * |v|_E) (|v|_E)
     (calc s * |v|_E
       = |s| * |v|_E                        by sym fabs_of_nonneg K s h
-      = |s *_E v|_E                        by sym norm_scaled K E s v
+      = |s v|_E                        by sym norm_scaled K E s v
       = |(lineThrough K E x v) s -_E x|_E
-          by (norm_eq K E (s *_E v) ((lineThrough K E x v) s -_E x)
-            (eq_sym (Vec E) ((lineThrough K E x v) s -_E x) (s *_E v) (vector_shift K E x (s *_E v))))
-          at |s *_E v|_E)
+          by (norm_eq K E (s v) ((lineThrough K E x v) s -_E x)
+            (eq_sym (Vec E) ((lineThrough K E x v) s -_E x) (s v) (vector_shift K E x (s v))))
+          at |s v|_E)
     (rone_left Ring (|v|_E))
     (fmul_le_right K s 1 (|v|_E) (norm_nonneg K E v) k)) ;
 Schema pair_nearer (E : NormedSpace K) (a p : PairOf K E (fieldNormed K)) (t d : Scalar)
@@ -368,41 +368,41 @@ open normed_signs K ;
 
 # r(p) is the sum of the remainder of x |-> f(x, a2) and that of t |-> f(p1, t)
 Schema split_at_pair (E G : NormedSpace K) (L : Fun K E G) (c : Vec G) (x : Vec E) (t : Scalar)
-    : (splitDerivative K E G L c) (vpair K E (fieldNormed K) x t) =_G L x +_G t *_G c :=
-  refl (L x +_G t *_G c) ;
+    : (splitDerivative K E G L c) (vpair K E (fieldNormed K) x t) =_G L x +_G t c :=
+  refl (L x +_G t c) ;
 Schema split_at_difference (E G : NormedSpace K) (L : Fun K E G) (c : Vec G) (a p : PairOf K E (fieldNormed K))
-    : (splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a) =_G L (fst p -_E fst a) +_G (snd p - snd a) *_G c :=
+    : (splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a) =_G L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c :=
   calc (splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a)
     =_G (splitDerivative K E G L c) (vpair K E (fieldNormed K) (fst p -_E fst a) (snd p - snd a))
         by product_difference_is K E (fieldNormed K) a p in PairOf K E (fieldNormed K)
-    =_G L (fst p -_E fst a) +_G (snd p - snd a) *_G c
+    =_G L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c
         by split_at_pair K E G L c (fst p -_E fst a) (snd p - snd a) ;
 Schema split_value (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (c : Vec G) (p : PairOf K E (fieldNormed K))
-    : f p -_G f a -_G (L (fst p -_E fst a) +_G (snd p - snd a) *_G c) =_G remainder K (normedProduct K E (fieldNormed K)) G f a (splitDerivative K E G L c) p :=
+    : f p -_G f a -_G (L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c) =_G remainder K (normedProduct K E (fieldNormed K)) G f a (splitDerivative K E G L c) p :=
   (eq_map (Vec G) (Vec G) (z. f p -_G f a -_G z)
-    (L (fst p -_E fst a) +_G (snd p - snd a) *_G c)
+    (L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c)
     ((splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a))
     (eq_sym (Vec G)
       ((splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a))
-      (L (fst p -_E fst a) +_G (snd p - snd a) *_G c)
+      (L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c)
       (split_at_difference K E G L c a p))) ;
 Schema second_part (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (c : Vec G) (p : PairOf K E (fieldNormed K))
-    : remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c :=
-  refl (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c) ;
+    : remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) \Scaling_G c :=
+  refl (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) \Scaling_G c) ;
 Schema first_part (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (p : PairOf K E (fieldNormed K))
     : remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) :=
   refl (f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a)) ;
 Schema split_parts (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (c : Vec G) (p : PairOf K E (fieldNormed K))
-    : remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) +_G remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) +_G (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c) :=
+    : remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) +_G remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) +_G (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) \Scaling_G c) :=
   (group_add_eq (vecs G)
     (remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p))
     (f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a))
     (remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p))
-    (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c)
+    (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) \Scaling_G c)
     (first_part K E G f a L p)
     (second_part K E G f a c p)) ;
 
@@ -421,13 +421,13 @@ Schema split_remainder (E G : NormedSpace K) (f : Fun K (normedProduct K E (fiel
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (c : Vec G) (p : PairOf K E (fieldNormed K))
     : remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) +_G remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G remainder K (normedProduct K E (fieldNormed K)) G f a (splitDerivative K E G L c) p :=
   calc remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) +_G remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p)
-    =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) +_G (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c)  by split_parts K E G f a L c p
-    =_G f p -_G f a -_G (L (fst p -_E fst a) +_G (snd p - snd a) *_G c)
+    =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) +_G (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) \Scaling_G c)  by split_parts K E G f a L c p
+    =_G f p -_G f a -_G (L (fst p -_E fst a) +_G (snd p - snd a) \Scaling_G c)
         by (group_split_change (vecs G) (f p)
           (f (vpair K E (fieldNormed K) (fst p) (snd a)))
           (f a)
           (L (fst p -_E fst a))
-          ((snd p - snd a) *_G c))
+          ((snd p - snd a) \Scaling_G c))
     =_G remainder K (normedProduct K E (fieldNormed K)) G f a (splitDerivative K E G L c) p  by split_value K E G f a L c p ;
 Schema split_estimate (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (c : Vec G) (C : Scalar) (p : PairOf K E (fieldNormed K))

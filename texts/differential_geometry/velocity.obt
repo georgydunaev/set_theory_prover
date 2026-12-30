@@ -292,11 +292,11 @@ open normed_signs K ;
 
 # ---- each tangent vector is a velocity ----
 
-abbrevTerm lineMap (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E := (fn (t : Scalar) => t *_E u) ;
+abbrevTerm lineMap (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E := (fn (t : Scalar) => t u) ;
 Schema line_linear (E : NormedSpace K) (u : Vec E) : IsLinear K (fieldNormed K) E (lineMap K E u) :=
   (both
-    (Forall (x y : Scalar) -> (x + y) *_E u =_E x *_E u +_E y *_E u)
-    (Forall (r x : Scalar) -> r * x *_E u =_E r *_E (x *_E u))
+    (Forall (x y : Scalar) -> (x + y) u =_E x u +_E y u)
+    (Forall (r x : Scalar) -> (r * x) u =_E r (x u))
     (fn (x y : Scalar) => add_scaled K E x y u)
     (fn (r x : Scalar) => mul_scaled K E r x u)) ;
 Schema line_bounded_linear (E : NormedSpace K) (u : Vec E) : BoundedLinear K (fieldNormed K) E (lineMap K E u) :=
@@ -330,11 +330,11 @@ Schema straight_derivative (E : NormedSpace K) (b u : Vec E) (t : Scalar)
         (zero_linear K (fieldNormed K) E)
         (line_linear K E u)))) ;
 Schema straight_slope_one (E : NormedSpace K) (u : Vec E) : (straightSlope K E u) 1 =_E u :=
-  calc 0_E +_E 1 *_E u
-    =_E 1 *_E u  by gzero_left (vecs E) (1 *_E u)
+  calc 0_E +_E 1 u
+    =_E 1 u  by gzero_left (vecs E) (1 u)
     =_E u        by one_scaled K E u ;
 Schema straight_at_zero (E : NormedSpace K) (b u : Vec E) : (straightLine K E b u) 0 =_E b :=
-  calc b +_E 0 *_E u
+  calc b +_E 0 u
     =_E b +_E 0_E  by zero_scaled K E u
     =_E b          by group_zero_right (vecs E) b ;
 

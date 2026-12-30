@@ -105,19 +105,19 @@ Schema multiple_of_linear (E : NormedSpace K) (d : Scalar) (L : Fun K E E) (l : 
     (Forall (x y : Vec E) ->
       (mapAfter K E E E (homothety K E d) L) (x +_E y) =_E (mapAfter K E E E (homothety K E d) L) x +_E (mapAfter K E E E (homothety K E d) L) y)
     (Forall (c : Scalar) (x : Vec E) ->
-      (mapAfter K E E E (homothety K E d) L) (c *_E x) =_E c *_E (mapAfter K E E E (homothety K E d) L) x)
+      (mapAfter K E E E (homothety K E d) L) (c x) =_E c \Scaling_E (mapAfter K E E E (homothety K E d) L) x)
     (fn (x y : Vec E) =>
       (calc (mapAfter K E E E (homothety K E d) L) (x +_E y)
-        =_E d *_E (L x +_E L y)
-            by eq_map (Vec E) (Vec E) (z. d *_E z) (L (x +_E y)) (L x +_E L y) (((fst l) x) y)
+        =_E d \Scaling_E (L x +_E L y)
+            by eq_map (Vec E) (Vec E) (z. d \Scaling_E z) (L (x +_E y)) (L x +_E L y) (((fst l) x) y)
         =_E (mapAfter K E E E (homothety K E d) L) x +_E (mapAfter K E E E (homothety K E d) L) y  by scaled_add K E d (L x) (L y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc (mapAfter K E E E (homothety K E d) L) (c *_E x)
-        =_E d *_E (c *_E L x)
-            by eq_map (Vec E) (Vec E) (z. d *_E z) (L (c *_E x)) (c *_E L x) (((snd l) c) x)
-        =_E d * c *_E L x                                   by sym mul_scaled K E d c (L x)
-        =_E c * d *_E L x                                   by rmul_comm Ring d c in Scalar
-        =_E c *_E (mapAfter K E E E (homothety K E d) L) x  by mul_scaled K E c d (L x)))) ;
+      (calc (mapAfter K E E E (homothety K E d) L) (c x)
+        =_E d \Scaling_E (c \Scaling_E L x)
+            by eq_map (Vec E) (Vec E) (z. d \Scaling_E z) (L (c x)) (c \Scaling_E L x) (((snd l) c) x)
+        =_E d * c \Scaling_E L x                                   by sym mul_scaled K E d c (L x)
+        =_E c * d \Scaling_E L x                                   by rmul_comm Ring d c in Scalar
+        =_E c \Scaling_E (mapAfter K E E E (homothety K E d) L) x  by mul_scaled K E c d (L x)))) ;
 Schema change_error_linear (E : NormedSpace K) (M M' : TimeMaps K E) (s t : Scalar) (l : IsLinear K E E (M s))
     (l' : IsLinear K E E (M t)) (l'' : IsLinear K E E (M' s)) : IsLinear K E E (changeError K E M M' s t) :=
   (difference_linear K E E (mapDifference K E E (M t) (M s))
@@ -184,7 +184,7 @@ Schema change_velocity (complete : SupremumLaw K) (E : NormedSpace K) (M M' : Ti
     (v : Vec E)
     : HasVelocity K E (fn (u : Scalar) => (M u) v) (fn (u : Scalar) => (M' u) v) a b (aboveTwice K N * |v|_E) :=
   (fn (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
-    ((fn (d0 : 0 <= t - s) => (fn (Q0 : 0 <= aboveTwice K N) => (fn (c0 : 0 <= (t - s) * (aboveTwice K N * (t - s))) => fle_eq K (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) *_E (fn (u : Scalar) => (M' u) v) s|_E) (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) *_E (fn (u : Scalar) => (M' u) v) s|_E) ((t - s) * (aboveTwice K N * (t - s)) * |v|_E) ((t - s) * (aboveTwice K N * |v|_E * (t - s) + 0)) (refl (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) *_E (fn (u : Scalar) => (M' u) v) s|_E)) (velocity_rate K (t - s) (aboveTwice K N) (|v|_E)) ((bounded_from_ball K E E (changeError K E M M' s t) (change_error_linear K E M M' s t (fst ((((snd m') s) i) (fle_trans K s t b j l))) (fst ((((snd m') t) (fle_trans K a s t i j)) l)) (fst ((((snd m) s) i) (fle_trans K s t b j l)))) 1 (fzero_lt_one K) ((t - s) * (aboveTwice K N * (t - s))) c0 (fn (w : Vec E) (n : |w|_E <= 1) => fle_eq K (|(changeError K E M M' s t) w|_E) (|(changeError K E M M' s t) w|_E) ((t - s) * (aboveTwice K N * (t - s) + 0)) ((t - s) * (aboveTwice K N * (t - s)) * 1) (refl (|(changeError K E M M' s t) w|_E)) (unit_rate K (t - s) (aboveTwice K N)) ((((((velocity_from_slope em K E complete (fn (u : Scalar) => (M u) w) (fn (u : Scalar) => (M' u) w) a b (fn (u : Scalar) (p : a <= u) (q : u <= b) => (((h u) p) q) w) N (snd (fst m)) (unit_speed K E M' a b L N m w n)) s) t) i) j) l))) v)) (fmul_nonneg K (t - s) (aboveTwice K N * (t - s)) d0 (fmul_nonneg K (aboveTwice K N) (t - s) Q0 d0))) (fst (above_twice_pos K N (snd (fst m)))))
+    ((fn (d0 : 0 <= t - s) => (fn (Q0 : 0 <= aboveTwice K N) => (fn (c0 : 0 <= (t - s) * (aboveTwice K N * (t - s))) => fle_eq K (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) \Scaling_E (fn (u : Scalar) => (M' u) v) s|_E) (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) \Scaling_E (fn (u : Scalar) => (M' u) v) s|_E) ((t - s) * (aboveTwice K N * (t - s)) * |v|_E) ((t - s) * (aboveTwice K N * |v|_E * (t - s) + 0)) (refl (|(fn (u : Scalar) => (M u) v) t -_E (fn (u : Scalar) => (M u) v) s -_E (t - s) \Scaling_E (fn (u : Scalar) => (M' u) v) s|_E)) (velocity_rate K (t - s) (aboveTwice K N) (|v|_E)) ((bounded_from_ball K E E (changeError K E M M' s t) (change_error_linear K E M M' s t (fst ((((snd m') s) i) (fle_trans K s t b j l))) (fst ((((snd m') t) (fle_trans K a s t i j)) l)) (fst ((((snd m) s) i) (fle_trans K s t b j l)))) 1 (fzero_lt_one K) ((t - s) * (aboveTwice K N * (t - s))) c0 (fn (w : Vec E) (n : |w|_E <= 1) => fle_eq K (|(changeError K E M M' s t) w|_E) (|(changeError K E M M' s t) w|_E) ((t - s) * (aboveTwice K N * (t - s) + 0)) ((t - s) * (aboveTwice K N * (t - s)) * 1) (refl (|(changeError K E M M' s t) w|_E)) (unit_rate K (t - s) (aboveTwice K N)) ((((((velocity_from_slope em K E complete (fn (u : Scalar) => (M u) w) (fn (u : Scalar) => (M' u) w) a b (fn (u : Scalar) (p : a <= u) (q : u <= b) => (((h u) p) q) w) N (snd (fst m)) (unit_speed K E M' a b L N m w n)) s) t) i) j) l))) v)) (fmul_nonneg K (t - s) (aboveTwice K N * (t - s)) d0 (fmul_nonneg K (aboveTwice K N) (t - s) Q0 d0))) (fst (above_twice_pos K N (snd (fst m)))))
       (fsub_nonneg K s t j))) ;
 
 End ;
@@ -201,7 +201,7 @@ Schema weaker_bound (E : NormedSpace K) (F : Fun K E E) (l : IsLinear K E E F) (
 Schema weaker_velocity (E : NormedSpace K) (Z A : Path K E) (a b C C' : Scalar) (h : HasVelocity K E Z A a b C)
     (i : C <= C') : HasVelocity K E Z A a b C' :=
   (fn (s t : Scalar) (p : a <= s) (q : s <= t) (r : t <= b) =>
-    (fle_trans K (|Z t -_E Z s -_E (t - s) *_E A s|_E) ((t - s) * (C * (t - s) + 0))
+    (fle_trans K (|Z t -_E Z s -_E (t - s) \Scaling_E A s|_E) ((t - s) * (C * (t - s) + 0))
       ((t - s) * (C' * (t - s) + 0))
       (((((h s) t) p) q) r)
       (fmul_le K (C * (t - s) + 0) (C' * (t - s) + 0) (t - s) (fsub_nonneg K s t q)

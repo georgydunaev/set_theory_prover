@@ -350,10 +350,10 @@ open normed_signs K ;
 # ---- near a common point both curves are integral curves in one chart ----
 
 Schema linear_on_field (E : NormedSpace K) (L : Fun K (fieldNormed K) E) (h : IsLinear K (fieldNormed K) E L)
-    (w : Scalar) : L w =_E w *_E L 1 :=
+    (w : Scalar) : L w =_E w \Scaling_E L 1 :=
   calc L w
     =_E L (w * 1)  by sym ring_one_right Ring w in Scalar
-    =_E w *_E L 1  by ((snd h) w) 1 ;
+    =_E w \Scaling_E L 1  by ((snd h) w) 1 ;
 Schema derivative_from_slope (E : NormedSpace K) (X : Path K E) (u : Scalar) (L : Fun K (fieldNormed K) E)
     (h : IsDerivative K (fieldNormed K) E X u L) (y : Vec E) (e : L 1 =_E y)
     : IsDerivative K (fieldNormed K) E X u (multiples K E y) :=
@@ -363,8 +363,8 @@ Schema derivative_from_slope (E : NormedSpace K) (X : Path K E) (u : Scalar) (L 
     (multiples_linear K E y)
     (small_remainder_same K (fieldNormed K) E X u L (multiples K E y)
       (w. (calc L w
-          =_E w *_E L 1  by linear_on_field K E L (fst h) w
-          =_E w *_E y    by e))
+          =_E w \Scaling_E L 1  by linear_on_field K E L (fst h) w
+          =_E w \Scaling_E y    by e))
       (snd h))) ;
 
 End ;

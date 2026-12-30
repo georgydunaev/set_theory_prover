@@ -107,7 +107,7 @@ Schema variation_linear (complete : SupremumLaw K) (F : Fun K E E) (D : MapField
         (C. j. (exists_elim
             (q. f. (both
                 (Forall (x y : Vec E) -> M (x +_E y) =_E M x +_E M y)
-                (Forall (c : Scalar) (x : Vec E) -> M (c *_E x) =_E c *_E M x)
+                (Forall (c : Scalar) (x : Vec E) -> M (c x) =_E c \Scaling_E M x)
                 (fn (x y : Vec E) =>
                   (variation_sum em K E complete D S L L0 b b0 l (snd r) X (fst (snd (fst f))) x y (M x)
                     (M y)
@@ -118,12 +118,12 @@ Schema variation_linear (complete : SupremumLaw K) (F : Fun K E E) (D : MapField
                       (M (x +_E y))
                       (h (x +_E y)))))
                 (fn (c : Scalar) (x : Vec E) =>
-                  (variation_unique em K E complete D S L L0 b b0 l (snd r) X (fst (snd (fst f))) (c *_E x)
-                    (M (c *_E x))
-                    (c *_E M x)
-                    (variation_along em K E complete F D S L L0 b b0 l (fst r) p X C q (fst f) (c *_E x)
-                      (M (c *_E x))
-                      (h (c *_E x)))
+                  (variation_unique em K E complete D S L L0 b b0 l (snd r) X (fst (snd (fst f))) (c x)
+                    (M (c x))
+                    (c \Scaling_E M x)
+                    (variation_along em K E complete F D S L L0 b b0 l (fst r) p X C q (fst f) (c x)
+                      (M (c x))
+                      (h (c x)))
                     (variation_multiple K E D S L (snd r) X b (fst (snd (fst f))) c x (M x)
                       (variation_along em K E complete F D S L L0 b b0 l (fst r) p X C q (fst f) x (M x)
                         (h x)))))))

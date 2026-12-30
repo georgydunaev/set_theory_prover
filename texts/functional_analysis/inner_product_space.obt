@@ -40,7 +40,8 @@ Type InnerProductSpace
 End ;
 
 # The signs for an inner product space E. Without a subscript they are for its vectors. C is the group of the complex numbers and
-# R that of the real numbers, so a *_C b and a *_R b are products of numbers; c * x is a multiple of a vector.
+# R that of the real numbers, so a *_C b and a *_R b are products of numbers; c x is a multiple of a vector, written c \Scaling x
+# where the declared types do not show that c is a number.
 Notation inner_signs (E : InnerProductSpace) ;
   open groups_signs ;
   let C := (Cx E) ;
@@ -54,7 +55,7 @@ Notation inner_signs (E : InnerProductSpace) ;
   let x + y := (gadd (vectors E) x y) ;
   let - x := (gneg (vectors E) x) ;
   let x - y := (gadd (vectors E) x (gneg (vectors E) y)) ;
-  let c * x := (smul E c x) ;
+  let (c : Complex) \Scaling (x : Vec) := (smul E c x) ;
   let x = y := (Id Vec x y) ;
   let x ≠ y := (Not (x = y)) ;
   # the numbers once more, as elements of the ordered field and not of its group: a *_Reals b and a *_R b are equal by computation
@@ -141,9 +142,9 @@ Schema ip_add_left (x y z : Vec) : inner (x + y) z =_C inner x z +_C inner y z :
   (((fst (fst (space_laws E))) x) y) z ;
 Schema ip_add_right (x y z : Vec) : inner x (y + z) =_C inner x y +_C inner x z :=
   (((fst (snd (fst (space_laws E)))) x) y) z ;
-Schema ip_scale_left (c : Complex) (x y : Vec) : inner (c * x) y =_C conj c *_C inner x y :=
+Schema ip_scale_left (c : Complex) (x y : Vec) : inner (c x) y =_C conj c *_C inner x y :=
   (((fst (snd (snd (fst (space_laws E))))) c) x) y ;
-Schema ip_scale_right (c : Complex) (x y : Vec) : inner x (c * y) =_C c *_C inner x y :=
+Schema ip_scale_right (c : Complex) (x y : Vec) : inner x (c y) =_C c *_C inner x y :=
   (((fst (snd (snd (snd (fst (space_laws E)))))) c) x) y ;
 Schema ip_hermitian (x y : Vec) : inner x y =_C conj (inner y x) :=
   ((fst (snd (snd (snd (snd (fst (space_laws E))))))) x) y ;

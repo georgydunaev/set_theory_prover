@@ -51,7 +51,7 @@ abbrevTerm PairOf (E F : NormedSpace K) : Large := SumPairs (vecs E) (vecs F) ;
 abbrevTerm vpair (E F : NormedSpace K) (x : Vec E) (y : Vec F) : PairOf K E F :=
   sumPair (vecs E) (vecs F) x y ;
 abbrevTerm pairScale (E F : NormedSpace K) (c : Scalar) (p : PairOf K E F) : PairOf K E F :=
-  vpair K E F (c *_E fst p) (c *_F snd p) ;
+  vpair K E F (c \Scaling_E fst p) (c \Scaling_F snd p) ;
 abbrevTerm pairNorm (E F : NormedSpace K) (p : PairOf K E F) : Scalar := |fst p|_E + |snd p|_F ;
 
 Schema product_vector_laws (E F : NormedSpace K)
@@ -108,7 +108,7 @@ Schema product_norm_multiple (E F : NormedSpace K)
   (fn (c : Scalar) (p : PairOf K E F) =>
     (calc pairNorm K E F (pairScale K E F c p)
       = |c| * |fst p|_E + |c| * |snd p|_F
-          by (group_add_eq Group (|c *_E fst p|_E) (|c| * |fst p|_E) (|c *_F snd p|_F) (|c| * |snd p|_F)
+          by (group_add_eq Group (|c \Scaling_E fst p|_E) (|c| * |fst p|_E) (|c \Scaling_F snd p|_F) (|c| * |snd p|_F)
             (norm_scaled K E c (fst p))
             (norm_scaled K F c (snd p)))
       = |c| * pairNorm K E F p             by sym rdistrib Ring (|c|) (|fst p|_E) (|snd p|_F))) ;
@@ -197,7 +197,7 @@ abbrevTerm normedPower (n : Nat) : NormedSpace K :=
 abbrevFm IsLinear (E F : NormedSpace K) (L : Fun K E F) :=
   (Both
     (Forall (x y : Vec E) -> L (x +_E y) =_F L x +_F L y)
-    (Forall (c : Scalar) (x : Vec E) -> L (c *_E x) =_F c *_F L x)) ;
+    (Forall (c : Scalar) (x : Vec E) -> L (c x) =_F c \Scaling_F L x)) ;
 
 Schema linear_zero (E F : NormedSpace K) (L : Fun K E F) (h : IsLinear K E F L) : L 0_E =_F 0_F :=
   group_hom_zero (vecs E) (vecs F) (x. L x) (x. y. ((fst h) x) y) ;
@@ -208,15 +208,15 @@ Schema linear_compose (E F G : NormedSpace K) (M : Fun K F G) (L : Fun K E F) (h
     (hL : IsLinear K E F L) : IsLinear K E G (fn (x : Vec E) => M (L x)) :=
   (both
     (Forall (x y : Vec E) -> M (L (x +_E y)) =_G M (L x) +_G M (L y))
-    (Forall (c : Scalar) (x : Vec E) -> M (L (c *_E x)) =_G c *_G M (L x))
+    (Forall (c : Scalar) (x : Vec E) -> M (L (c x)) =_G c \Scaling_G M (L x))
     (fn (x y : Vec E) =>
       (calc M (L (x +_E y))
         =_G M (L x +_F L y)      by ((fst hL) x) y in Vec F
         =_G M (L x) +_G M (L y)  by ((fst hM) (L x)) (L y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc M (L (c *_E x))
-        =_G M (c *_F L x)  by ((snd hL) c) x in Vec F
-        =_G c *_G M (L x)  by ((snd hM) c) (L x)))) ;
+      (calc M (L (c x))
+        =_G M (c \Scaling_F L x)  by ((snd hL) c) x in Vec F
+        =_G c \Scaling_G M (L x)  by ((snd hM) c) (L x)))) ;
 
 # ---- bounded maps ----
 
@@ -261,11 +261,11 @@ Schema bounded_on_field (F : NormedSpace K) (L : Fun K (fieldNormed K) F) (h : I
     (fn (t : Scalar) =>
       (fle_of_eq K (|L t|_F) (|L 1|_F * |t|)
         (calc |L t|_F
-          = |t *_F L 1|_F
-              by (norm_eq K F (L t) (t *_F L 1)
+          = |t \Scaling_F L 1|_F
+              by (norm_eq K F (L t) (t \Scaling_F L 1)
                 (calc L t
                   =_F L (t * 1)  by sym ring_one_right Ring t in Scalar
-                  =_F t *_F L 1  by ((snd h) t) 1)) at |L t|_F
+                  =_F t \Scaling_F L 1  by ((snd h) t) 1)) at |L t|_F
           = |t| * |L 1|_F  by norm_scaled K F t (L 1)
           = |L 1|_F * |t|  by rmul_comm Ring (|t|) (|L 1|_F))))) ;
 
@@ -275,7 +275,7 @@ abbrevTerm PairFun (E F G : NormedSpace K) : Large := (Pi (p : PairOf K E F) -> 
 abbrevFm PairAdditive (E F G : NormedSpace K) (L : PairFun K E F G) :=
   (Forall (p q : PairOf K E F) -> L (sumAdd (vecs E) (vecs F) p q) =_G L p +_G L q) ;
 abbrevFm PairHomogeneous (E F G : NormedSpace K) (L : PairFun K E F G) :=
-  (Forall (c : Scalar) (p : PairOf K E F) -> L (pairScale K E F c p) =_G c *_G L p) ;
+  (Forall (c : Scalar) (p : PairOf K E F) -> L (pairScale K E F c p) =_G c \Scaling_G L p) ;
 abbrevFm PairLinear (E F G : NormedSpace K) (L : PairFun K E F G) :=
   Both (PairAdditive K E F G L) (PairHomogeneous K E F G L) ;
 
@@ -285,30 +285,30 @@ Schema linear_on_first (E F G : NormedSpace K) (L : PairFun K E F G) (h : PairLi
   (both
     (Forall (x y : Vec E) ->
       L (vpair K E F (x +_E y) 0_F) =_G L (vpair K E F x 0_F) +_G L (vpair K E F y 0_F))
-    (Forall (c : Scalar) (x : Vec E) -> L (vpair K E F (c *_E x) 0_F) =_G c *_G L (vpair K E F x 0_F))
+    (Forall (c : Scalar) (x : Vec E) -> L (vpair K E F (c x) 0_F) =_G c \Scaling_G L (vpair K E F x 0_F))
     (fn (x y : Vec E) =>
       (calc L (vpair K E F (x +_E y) 0_F)
         =_G L (vpair K E F (x +_E y) (0_F +_F 0_F))          by sym gzero_left (vecs F) 0_F in Vec F
         =_G L (vpair K E F x 0_F) +_G L (vpair K E F y 0_F)  by ((fst h) (vpair K E F x 0_F)) (vpair K E F y 0_F)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc L (vpair K E F (c *_E x) 0_F)
-        =_G L (vpair K E F (c *_E x) (c *_F 0_F))  by sym scaled_zero K F c in Vec F
-        =_G c *_G L (vpair K E F x 0_F)            by ((snd h) c) (vpair K E F x 0_F)))) ;
+      (calc L (vpair K E F (c x) 0_F)
+        =_G L (vpair K E F (c x) (c \Scaling_F 0_F))  by sym scaled_zero K F c in Vec F
+        =_G c \Scaling_G L (vpair K E F x 0_F)            by ((snd h) c) (vpair K E F x 0_F)))) ;
 
 Schema linear_on_second (E F G : NormedSpace K) (L : PairFun K E F G) (h : PairLinear K E F G L)
     : IsLinear K F G (fn (y : Vec F) => L (vpair K E F 0_E y)) :=
   (both
     (Forall (x y : Vec F) ->
       L (vpair K E F 0_E (x +_F y)) =_G L (vpair K E F 0_E x) +_G L (vpair K E F 0_E y))
-    (Forall (c : Scalar) (x : Vec F) -> L (vpair K E F 0_E (c *_F x)) =_G c *_G L (vpair K E F 0_E x))
+    (Forall (c : Scalar) (x : Vec F) -> L (vpair K E F 0_E (c x)) =_G c \Scaling_G L (vpair K E F 0_E x))
     (fn (x y : Vec F) =>
       (calc L (vpair K E F 0_E (x +_F y))
         =_G L (vpair K E F (0_E +_E 0_E) (x +_F y))          by sym gzero_left (vecs E) 0_E in Vec E
         =_G L (vpair K E F 0_E x) +_G L (vpair K E F 0_E y)  by ((fst h) (vpair K E F 0_E x)) (vpair K E F 0_E y)))
     (fn (c : Scalar) (x : Vec F) =>
-      (calc L (vpair K E F 0_E (c *_F x))
-        =_G L (vpair K E F (c *_E 0_E) (c *_F x))  by sym scaled_zero K E c in Vec E
-        =_G c *_G L (vpair K E F 0_E x)            by ((snd h) c) (vpair K E F 0_E x)))) ;
+      (calc L (vpair K E F 0_E (c x))
+        =_G L (vpair K E F (c \Scaling_E 0_E) (c x))  by sym scaled_zero K E c in Vec E
+        =_G c \Scaling_G L (vpair K E F 0_E x)            by ((snd h) c) (vpair K E F 0_E x)))) ;
 
 # L(x, y) = L(x, 0) + L(0, y)
 Schema linear_split (E F G : NormedSpace K) (L : PairFun K E F G) (h : PairLinear K E F G L) (p : PairOf K E F)

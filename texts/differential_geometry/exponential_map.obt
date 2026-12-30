@@ -36,9 +36,9 @@ Schema slower_velocity_linear (c : Scalar)
     (first_linear K E E)
     (linear_compose K (normedProduct K E E) E E (homothety K E c) (secondMap K E E) (homothety_linear K E c)
       (second_linear K E E))) ;
-Schema slower_norm (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (x v : Vec E) : |x|_E + |c *_E v|_E <= |x|_E + |v|_E :=
-  (transport Scalar (z. |x|_E + z <= |x|_E + |v|_E) (|c| * |v|_E) (|c *_E v|_E)
-    (eq_sym Scalar (|c *_E v|_E) (|c| * |v|_E) (norm_scaled K E c v))
+Schema slower_norm (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (x v : Vec E) : |x|_E + |c v|_E <= |x|_E + |v|_E :=
+  (transport Scalar (z. |x|_E + z <= |x|_E + |v|_E) (|c| * |v|_E) (|c v|_E)
+    (eq_sym Scalar (|c v|_E) (|c| * |v|_E) (norm_scaled K E c v))
     (transport Scalar (z. |x|_E + z * |v|_E <= |x|_E + |v|_E) c (|c|)
       (eq_sym Scalar (|c|) c (fabs_of_nonneg K c c0))
       (fle_eq K (|x|_E + c * |v|_E) (|x|_E + c * |v|_E) (|x|_E + c * |v|_E + (1 - c) * |v|_E)
@@ -80,27 +80,27 @@ Schema slower_velocity_shortens (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1)
   (fn (z : PairOf K E E) => slower_norm K E c c0 c1 (fst z) (snd z)) ;
 Schema slower_field_at (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (c : Scalar)
     (x : Vec E) (w : W x) (v : Vec E)
-    : Id (PairOf K E E) (vpair K E E (c *_E v) (A (vpair K E E x (c *_E v)))) (vpair K E E (c *_E v) (c *_E (c *_E A (vpair K E E x v)))) :=
-  (eq_map (Vec E) (PairOf K E E) (z. vpair K E E (c *_E v) z) (A (vpair K E E x (c *_E v)))
-    (c *_E (c *_E A (vpair K E E x v)))
+    : Id (PairOf K E E) (vpair K E E (c v) (A (vpair K E E x (c v)))) (vpair K E E (c v) (c \Scaling_E (c \Scaling_E A (vpair K E E x v)))) :=
+  (eq_map (Vec E) (PairOf K E E) (z. vpair K E E (c v) z) (A (vpair K E E x (c v)))
+    (c \Scaling_E (c \Scaling_E A (vpair K E E x v)))
     ((((s x) w) v) c)) ;
 Schema slower_field_is (A : Fun K (normedProduct K E E) E) (c : Scalar) (z : PairOf K E E)
-    : Id (PairOf K E E) ((sprayField K E A) ((slowerVelocity K E c) z)) (vpair K E E (c *_E snd z) (A (vpair K E E (fst z) (c *_E snd z)))) :=
-  refl (vpair K E E (c *_E snd z) (A (vpair K E E (fst z) (c *_E snd z)))) ;
+    : Id (PairOf K E E) ((sprayField K E A) ((slowerVelocity K E c) z)) (vpair K E E (c \Scaling_E snd z) (A (vpair K E E (fst z) (c \Scaling_E snd z)))) :=
+  refl (vpair K E E (c \Scaling_E snd z) (A (vpair K E E (fst z) (c \Scaling_E snd z)))) ;
 Schema scaled_pair (c : Scalar) (x y : Vec E)
-    : Id (PairOf K E E) (vpair K E E (c *_E x) (c *_E y)) (scaled (normedProduct K E E) c (vpair K E E x y)) :=
-  refl (vpair K E E (c *_E x) (c *_E y)) ;
+    : Id (PairOf K E E) (vpair K E E (c x) (c y)) (scaled (normedProduct K E E) c (vpair K E E x y)) :=
+  refl (vpair K E E (c x) (c y)) ;
 Schema slower_of_pair (c : Scalar) (x y : Vec E)
-    : Id (PairOf K E E) (vpair K E E x (c *_E y)) ((slowerVelocity K E c) (vpair K E E x y)) :=
-  refl (vpair K E E x (c *_E y)) ;
+    : Id (PairOf K E E) (vpair K E E x (c y)) ((slowerVelocity K E c) (vpair K E E x y)) :=
+  refl (vpair K E E x (c y)) ;
 Schema slower_pair_is (c : Scalar) (v a : Vec E)
-    : Id (PairOf K E E) (vpair K E E (c *_E v) (c *_E (c *_E a))) (scaled (normedProduct K E E) c ((slowerVelocity K E c) (vpair K E E v a))) :=
+    : Id (PairOf K E E) (vpair K E E (c v) (c (c a))) (scaled (normedProduct K E E) c ((slowerVelocity K E c) (vpair K E E v a))) :=
   (eq_trans (PairOf K E E)
-    (vpair K E E (c *_E v) (c *_E (c *_E a)))
-    (scaled (normedProduct K E E) c (vpair K E E v (c *_E a)))
+    (vpair K E E (c v) (c (c a)))
+    (scaled (normedProduct K E E) c (vpair K E E v (c a)))
     (scaled (normedProduct K E E) c ((slowerVelocity K E c) (vpair K E E v a)))
-    (scaled_pair K E c v (c *_E a))
-    (eq_map (PairOf K E E) (PairOf K E E) (y. scaled (normedProduct K E E) c y) (vpair K E E v (c *_E a))
+    (scaled_pair K E c v (c a))
+    (eq_map (PairOf K E E) (PairOf K E E) (y. scaled (normedProduct K E E) c y) (vpair K E E v (c a))
       ((slowerVelocity K E c) (vpair K E E v a))
       (slower_of_pair K E c v a))) ;
 Schema slower_inside (W : Sets (Vec E)) (c : Scalar) (z : PairOf K E E) (w : (cylinder K E E W) z)
@@ -110,16 +110,16 @@ Schema slower_field (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : 
     : Id (PairOf K E E) ((sprayField K E A) ((slowerVelocity K E c) z)) (scaled (normedProduct K E E) c ((slowerVelocity K E c) ((sprayField K E A) z))) :=
   (eq_trans (PairOf K E E)
     ((sprayField K E A) ((slowerVelocity K E c) z))
-    (vpair K E E (c *_E snd z) (A (vpair K E E (fst z) (c *_E snd z))))
+    (vpair K E E (c \Scaling_E snd z) (A (vpair K E E (fst z) (c \Scaling_E snd z))))
     (scaled (normedProduct K E E) c ((slowerVelocity K E c) ((sprayField K E A) z)))
     (slower_field_is K E A c z)
     (eq_trans (PairOf K E E)
-      (vpair K E E (c *_E snd z) (A (vpair K E E (fst z) (c *_E snd z))))
-      (vpair K E E (c *_E snd z) (c *_E (c *_E A (vpair K E E (fst z) (snd z)))))
+      (vpair K E E (c \Scaling_E snd z) (A (vpair K E E (fst z) (c \Scaling_E snd z))))
+      (vpair K E E (c \Scaling_E snd z) (c \Scaling_E (c \Scaling_E A (vpair K E E (fst z) (snd z)))))
       (scaled (normedProduct K E E) c ((slowerVelocity K E c) ((sprayField K E A) z)))
       (slower_field_at K E W A s c (fst z) w (snd z))
       (eq_trans (PairOf K E E)
-        (vpair K E E (c *_E snd z) (c *_E (c *_E A (vpair K E E (fst z) (snd z)))))
+        (vpair K E E (c \Scaling_E snd z) (c \Scaling_E (c \Scaling_E A (vpair K E E (fst z) (snd z)))))
         (scaled (normedProduct K E E) c
           ((slowerVelocity K E c) (vpair K E E (snd z) (A (vpair K E E (fst z) (snd z))))))
         (scaled (normedProduct K E E) c ((slowerVelocity K E c) ((sprayField K E A) z)))
@@ -133,12 +133,12 @@ Schema slower_field (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : 
             (spray_field_at K E A z)))))) ;
 Schema slows_down (W : Sets (Vec E)) (F L : Fun K E E) (c : Scalar) (l : IsLinear K E E L) (n : Shortens K E E L)
     (i : (Forall (z : Vec E) (w : W z) -> W (L z)))
-    (e : (Forall (z : Vec E) (w : W z) -> F (L z) =_E c *_E L (F z))) : SlowsDown K E W F L c :=
+    (e : (Forall (z : Vec E) (w : W z) -> F (L z) =_E c \Scaling_E L (F z))) : SlowsDown K E W F L c :=
   (both
     (Both (IsLinear K E E L) (Shortens K E E L))
-    (Forall (z : Vec E) (w : W z) -> Both (W (L z)) (F (L z) =_E c *_E L (F z)))
+    (Forall (z : Vec E) (w : W z) -> Both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)))
     (both (IsLinear K E E L) (Shortens K E E L) l n)
-    (fn (z : Vec E) (w : W z) => both (W (L z)) (F (L z) =_E c *_E L (F z)) ((i z) w) ((e z) w))) ;
+    (fn (z : Vec E) (w : W z) => both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)) ((i z) w) ((e z) w))) ;
 Schema spray_slows (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (c : Scalar)
     (c0 : 0 <= c) (c1 : c <= 1)
     : SlowsDown K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) (slowerVelocity K E c) c :=
@@ -164,9 +164,9 @@ Schema zero_velocity (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s :
     (w : W p) : Id (PairOf K E E) ((sprayField K E A) (vpair K E E p 0_E)) (vpair K E E 0_E 0_E) :=
   (eq_map (Vec E) (PairOf K E E) (z. vpair K E E 0_E z) (A (vpair K E E p 0_E)) 0_E
     (calc A (vpair K E E p 0_E)
-      =_E A (vpair K E E p (0 *_E 0_E))        by sym zero_scaled K E 0_E
-      =_E 0 *_E (0 *_E A (vpair K E E p 0_E))  by (((s p) w) 0_E) 0
-      =_E 0_E                                  by zero_scaled K E (0 *_E A (vpair K E E p 0_E)))) ;
+      =_E A (vpair K E E p (0 \Scaling_E 0_E))        by sym zero_scaled K E 0_E
+      =_E 0 \Scaling_E (0 \Scaling_E A (vpair K E E p 0_E))  by (((s p) w) 0_E) 0
+      =_E 0_E                                  by zero_scaled K E (0 \Scaling_E A (vpair K E E p 0_E)))) ;
 Schema zero_lands (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (p : Vec E) (w : W p)
     : Lands K E W A p 0_E (vpair K E E p 0_E) :=
   (run_at_rest K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) (vpair K E E p 0_E) w
@@ -334,8 +334,8 @@ open normed_signs K ;
 Schema lands_on_ray (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (p v : Vec E)
     (q : PairOf K E E) (Z : Path K (normedProduct K E E)) (C N : Scalar)
     (r : IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q Z C N)
-    (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : Lands K E W A p (c *_E v) ((slowerVelocity K E c) (Z c)) :=
-  (runs_by K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p (c *_E v))
+    (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : Lands K E W A p (c v) ((slowerVelocity K E c) (Z c)) :=
+  (runs_by K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p (c v))
     ((slowerVelocity K E c) (Z c))
     (slowed K (normedProduct K E E) (slowerVelocity K E c) Z c)
     C
@@ -350,12 +350,12 @@ Schema lands_on_ray (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : 
       r)) ;
 # the domain contains with v the segment from 0 to v
 Schema exp_set_star (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (p v : Vec E)
-    (m : (ExpSet K E W A p) v) (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : (ExpSet K E W A p) (c *_E v) :=
+    (m : (ExpSet K E W A p) v) (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : (ExpSet K E W A p) (c v) :=
   (exists_elim
     (q. l. (exists_elim
         (Z. i. (exists_elim
             (C. j. (exists_elim
-                (N. r. (exists_intro (q. Lands K E W A p (c *_E v) q) ((slowerVelocity K E c) (Z c))
+                (N. r. (exists_intro (q. Lands K E W A p (c v) q) ((slowerVelocity K E c) (Z c))
                     (lands_on_ray K E W A s p v q Z C N r c c0 c1)))
                 j))
             i))
@@ -373,8 +373,8 @@ Schema exponential_on_ray (E : NormedSpace K) (complete : SupremumLaw K) (W : Se
     (p v : Vec E) (q : PairOf K E E) (Z : Path K (normedProduct K E E)) (C N : Scalar)
     (r : IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q Z C N)
     (e : Fun K E E) (x : IsExpMap K E W A p e) (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1)
-    : e (c *_E v) =_E fst (Z c) :=
-  (landing_unique em K E complete W A tame p (c *_E v) ((slowerVelocity K E c) (Z c)) e x
+    : e (c v) =_E fst (Z c) :=
+  (landing_unique em K E complete W A tame p (c v) ((slowerVelocity K E c) (Z c)) e x
     (lands_on_ray K E W A s p v q Z C N r c c0 c1)) ;
 
 End ;
@@ -388,7 +388,7 @@ Schema place_drift (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p v :
     (Z : Path K (normedProduct K E E)) (C N : Scalar)
     (r : IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q Z C N)
     (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1)
-    : |fst (Z c) -_E fst (Z 0) -_E (c - 0) *_E snd (Z 0)|_E <= (c - 0) * (C * (c - 0) + 0) :=
+    : |fst (Z c) -_E fst (Z 0) -_E (c - 0) \Scaling_E snd (Z 0)|_E <= (c - 0) * (C * (c - 0) + 0) :=
   ((((((velocity_first K E E Z
          (alongPath K (normedProduct K E E) (sprayField K E A) Z)
          0
@@ -401,29 +401,29 @@ Schema place_drift (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p v :
      c0)
     c1) ;
 Schema drift_moved (x y a x' y' a' : Vec E) (e : x =_E x') (f : y =_E y') (g : a =_E a') (c : Scalar)
-    : x -_E y -_E (c - 0) *_E a =_E x' -_E y' -_E c *_E a' :=
-  calc x -_E y -_E (c - 0) *_E a
-    =_E x' -_E y -_E (c - 0) *_E a            by e
-    =_E x' -_E y' -_E (c - 0) *_E a           by f
-    =_E x' -_E y' -_E (c - 0) *_E a'          by g
-    =_E -_E (c *_E a') +_E (x' +_E (-_E y'))
-        by (calc x' -_E y' +_E (-_E ((c - 0) *_E a'))
-          =_E x' +_E (-_E y') +_E (-_E (c *_E a'))
-              by (eq_map (Vec E) (Vec E) (hole. x' +_E (-_E y') +_E hole) (-_E ((c - 0) *_E a'))
-                (-_E (c *_E a'))
-                (eq_map (Vec E) (Vec E) (hole. -_E hole) ((c - 0) *_E a') (c *_E a')
-                  (eq_map Scalar (Vec E) (hole. hole *_E a') (c - 0) c
+    : x -_E y -_E (c - 0) a =_E x' -_E y' -_E c a' :=
+  calc x -_E y -_E (c - 0) a
+    =_E x' -_E y -_E (c - 0) a            by e
+    =_E x' -_E y' -_E (c - 0) a           by f
+    =_E x' -_E y' -_E (c - 0) a'          by g
+    =_E -_E (c a') +_E (x' +_E (-_E y'))
+        by (calc x' -_E y' +_E (-_E ((c - 0) a'))
+          =_E x' +_E (-_E y') +_E (-_E (c a'))
+              by (eq_map (Vec E) (Vec E) (hole. x' +_E (-_E y') +_E hole) (-_E ((c - 0) a'))
+                (-_E (c a'))
+                (eq_map (Vec E) (Vec E) (hole. -_E hole) ((c - 0) a') (c a')
+                  (eq_map Scalar (Vec E) (hole. hole \Scaling_E a') (c - 0) c
                     (calc c + (-0)
                       = c + 0  by ring_neg_zero Ring
                       = c      by group_zero_right Group c))))
-          =_E x' +_E (-_E y' +_E (-_E (c *_E a')))  by gassoc (vecs E) x' (-_E y') (-_E (c *_E a'))
-          =_E x' +_E (-_E (c *_E a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c *_E a'))
-          =_E -_E (c *_E a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c *_E a')) (-_E y'))
-    =_E x' -_E y' -_E c *_E a'
-        by sym (calc x' +_E (-_E y') +_E (-_E (c *_E a'))
-          =_E x' +_E (-_E y' +_E (-_E (c *_E a')))  by gassoc (vecs E) x' (-_E y') (-_E (c *_E a'))
-          =_E x' +_E (-_E (c *_E a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c *_E a'))
-          =_E -_E (c *_E a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c *_E a')) (-_E y')) ;
+          =_E x' +_E (-_E y' +_E (-_E (c a')))  by gassoc (vecs E) x' (-_E y') (-_E (c a'))
+          =_E x' +_E (-_E (c a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c a'))
+          =_E -_E (c a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c a')) (-_E y'))
+    =_E x' -_E y' -_E c a'
+        by sym (calc x' +_E (-_E y') +_E (-_E (c a'))
+          =_E x' +_E (-_E y' +_E (-_E (c a')))  by gassoc (vecs E) x' (-_E y') (-_E (c a'))
+          =_E x' +_E (-_E (c a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c a'))
+          =_E -_E (c a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c a')) (-_E y')) ;
 Schema run_starts (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p v : Vec E) (q : PairOf K E E)
     (Z : Path K (normedProduct K E E)) (C N : Scalar)
     (r : IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q Z C N)
@@ -442,12 +442,12 @@ Schema exponential_straight (E : NormedSpace K) (complete : SupremumLaw K) (W : 
     (w : W p) (e : Fun K E E) (x : IsExpMap K E W A p e) : NearlyStraight K E e v C :=
   (fn (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) =>
     (norm_same_below K E
-      (fst (Z c) -_E fst (Z 0) -_E (c - 0) *_E snd (Z 0))
-      (e (c *_E v) -_E e 0_E -_E c *_E v)
+      (fst (Z c) -_E fst (Z 0) -_E (c - 0) \Scaling_E snd (Z 0))
+      (e (c v) -_E e 0_E -_E c v)
       ((c - 0) * (C * (c - 0) + 0))
       (c * (C * c + 0))
-      (drift_moved K E (fst (Z c)) (fst (Z 0)) (snd (Z 0)) (e (c *_E v)) (e 0_E) v
-        (eq_sym (Vec E) (e (c *_E v)) (fst (Z c))
+      (drift_moved K E (fst (Z c)) (fst (Z 0)) (snd (Z 0)) (e (c v)) (e 0_E) v
+        (eq_sym (Vec E) (e (c v)) (fst (Z c))
           (exponential_on_ray em K E complete W A tame s p v q Z C N r e x c c0 c1))
         (calc fst (Z 0)
           =_E p      by first_start K E Z p v (run_starts K E W A p v q Z C N r)
@@ -497,23 +497,23 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema scaled_apart (c : Scalar) (c0 : 0 < c) (x y : Vec E) (e : c *_E x =_E c *_E y) : x =_E y :=
+Schema scaled_apart (c : Scalar) (c0 : 0 < c) (x y : Vec E) (e : c x =_E c y) : x =_E y :=
   calc x
-    =_E inv c *_E (c *_E x)  by scaled_back K E x (inv c) c (finv_left K c (fpos_ne_zero K c c0))
-    =_E inv c *_E (c *_E y)  by e at c *_E x
+    =_E inv c \Scaling_E (c x)  by scaled_back K E x (inv c) c (finv_left K c (fpos_ne_zero K c c0))
+    =_E inv c \Scaling_E (c y)  by e at c x
     =_E y                    by sym scaled_back K E y (inv c) c (finv_left K c (fpos_ne_zero K c c0)) ;
 Schema identity_near_zero (S : Sets (Vec E)) (o : IsNormOpen K E S) (z : S 0_E) (D : Fun K E E)
     (l : IsLinear K E E D) (h : (Forall (v : Vec E) (m : S v) -> D v =_E v)) (v : Vec E) : D v =_E v :=
   (exists_elim
     (r. i. (exists_elim
         (c. g. (scaled_apart K E c (fst (fst g)) (D v) v
-            (calc c *_E D v
-              =_E D (c *_E v)  by sym ((snd l) c) v
-              =_E c *_E v
-                  by ((h (c *_E v))
-                    (((snd i) (c *_E v))
-                      (transport Scalar (z. z < r) (c * |v|_E) (|c *_E v -_E 0_E|_E)
-                        (eq_sym Scalar (|c *_E v -_E 0_E|_E) (c * |v|_E) (ray_length K E v c (fst (fst g))))
+            (calc c \Scaling_E D v
+              =_E D (c \Scaling_E v)  by sym ((snd l) c) v
+              =_E c \Scaling_E v
+                  by ((h (c \Scaling_E v))
+                    (((snd i) (c \Scaling_E v))
+                      (transport Scalar (z. z < r) (c * |v|_E) (|c \Scaling_E v -_E 0_E|_E)
+                        (eq_sym Scalar (|c \Scaling_E v -_E 0_E|_E) (c * |v|_E) (ray_length K E v c (fst (fst g))))
                         (snd (snd g))))))))
         (ray_step K E v 0 (fle_refl K 0) 1 (fzero_lt_one K) r (fst i))))
     ((o 0_E) z)) ;

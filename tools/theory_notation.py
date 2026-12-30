@@ -7,6 +7,7 @@ r"""Local notation in theory files (.obt): written out here, before the type che
   let R := (ring K) ;                           a local name; let inv x := (finv K x) ; has a parameter
   let x + y := (radd R x y) ;                   an infix sign: = ≠ < <= + - * /, or - x, or |x|
   let x +_E y := (gadd (vecs E) x y) ;          a sign with a subscript, which is a parameter: a +_F b, |a|_F, 0_F
+  let (c : S) \Scaling_E (x : (V E)) := t ;     a number times a vector: c \Scaling_E x, or c x where the declared types show it
   Schema NAME (x y : F) ... := PROOF where a := t and b := u ;     names for this block alone
   calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason; also with =_E
   End ;
@@ -23,9 +24,10 @@ import re
 import sys
 
 TOKEN = re.compile(r'(?P<skip>\s+|#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")'
-                   r"|(?P<name>\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
-                   r"|(?P<mark>(?:≠|/=|<=|[=<+\-*/|])_[A-Za-z0-9']+|:=|->|=>|=COMP=|\|-|≠|/=|<=|[():;.*|\-<=+/])")
-LEVELS = [("=", "≠", "<", "<="), ("+", "-"), ("*", "/")]       # the loosest first; the first level is not repeated
+                   r"|(?P<name>(?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
+                   r"|(?P<mark>(?:\\Scaling|≠|/=|<=|[=<+\-*/|])_[A-Za-z0-9']+|\\Scaling|:=|->|=>|=COMP=|\|-|≠|/=|<=|[():;.*|\-<=+/])")
+SCALING = "\\Scaling"                                           # shown as a dot; decision mktd3/scaling
+LEVELS = [("=", "≠", "<", "<="), ("+", "-"), ("*", "/", SCALING)]       # the loosest first; the first level is not repeated
 SIGNS = {sign for level in LEVELS for sign in level}
 BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf", "discouraged", "checked"}
 WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
@@ -121,32 +123,89 @@ def same(t, u):
 # ---- names in scope ----
 
 class Scope:
-    """bound: name -> a number for its binder. lets: name or sign -> (parameters, term, the binders of its free names)."""
+    """bound: name -> a number for its binder. lets: name or sign -> (parameters, term, the binders of its free names, sides);
+    sides: the types of the two sides of a scaling, or None. types: a bound name -> (its type written out, the binders of the
+    free names of this type), where the text gives a type."""
 
-    def __init__(self, bound=None, lets=None):
-        self.bound, self.lets = bound or {}, lets or {}
+    def __init__(self, bound=None, lets=None, types=None):
+        self.bound, self.lets, self.types = bound or {}, lets or {}, types or {}
 
     count = itertools.count()
 
-    def binding(self, *names):
-        return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets)
+    def binding(self, *names, of=None):
+        """The scope with these names bound; of: the type of each of them, written out."""
+        types = {x: t for x, t in self.types.items() if x not in names}
+        if of is not None:
+            types.update({x: (of, {y: self.bound.get(y) for y in free(of)}) for x in names})
+        return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets, types)
 
-    def letting(self, name, parameters, term):
+    def letting(self, name, parameters, term, sides=None):
         """The scope with one more local name; `term` is written out."""
         if name in self.bound:
             raise NotationError(f"{name} is a parameter here, so it cannot be a local name too")
-        binders = {x: self.bound.get(x) for x in free(term) - set(parameters)}
+        binders = {x: self.bound.get(x) for x in free(term).union(*map(free, sides or ())) - set(parameters)}
         subscript = split(name.removeprefix("prefix ").removeprefix("|x"))[1]
         if subscript:
             binders[subscript] = self.bound.get(subscript)
-        return Scope(self.bound, {**self.lets, name: (parameters, term, binders)})
+        return Scope(self.bound, {**self.lets, name: (parameters, term, binders, sides)}, self.types)
+
+    def type_of(self, t):
+        """The type of a term, written out, where the declarations show it; NUMBER for a numeral or a norm; else None."""
+        kind = t[0]
+        if kind == "atom":
+            if t[1] in self.bound:
+                a, binders = self.types.get(t[1], (None, {}))
+                return a if all(self.bound.get(x) == b for x, b in binders.items()) else None
+            return NUMBER if re.fullmatch(r"[0-9]+(_[A-Za-z0-9']+)?", t[1]) else None
+        if kind == "app" and len(t[1]) == 2:
+            a = self.type_of(t[1][0])
+            if a and a[0] == "bind" and a[1] == "Pi":
+                return a[5] if a[2] not in free(a[5]) else None
+            # a multiple, c x; a T of the type (Fun K E F) is no number, though its type is not written as a Pi
+            return self.type_of(t[1][1]) if a and any(self.is_number(a, value) for value in self.lets.values()) else None
+        if kind != "sign" or t[1].rstrip("_") in LEVELS[0]:
+            return None
+        if t[1].startswith("|"):
+            return NUMBER
+        sides = t[2][:-1] if t[1].endswith("_") else t[2]
+        if t[1].rstrip("_") == SCALING:
+            return self.type_of(sides[1])
+        found = [a for a in map(self.type_of, sides) if a]
+        return next((a for a in found if a != NUMBER), NUMBER if len(found) == len(sides) else None)
+
+    def is_number(self, a, value):
+        """Whether a is the type of the left side of this scaling."""
+        parameters, _, binders, sides = value
+        return bool(sides) and all(self.bound.get(y) == binder for y, binder in binders.items()) and (
+            a == NUMBER or matches(sides[0], a, parameters[2:], {}))
+
+    def scaling(self, c, x):
+        """c x as a scaling, or None: then c is applied to x.
+        [WHY] A number is no function, so where c is one, c x has one meaning only. What the declared types do not show is
+        not guessed: a c of unknown type stays a function, and for an x of unknown type the text must name the space."""
+        a = self.type_of(c)
+        if not a:
+            return None
+        b, found, number = self.type_of(x), [], False
+        for name, value in self.lets.items():
+            if not self.is_number(a, value):
+                continue
+            (parameters, _, _, sides), put, number = value, {}, True
+            if b and b != NUMBER and matches(sides[1], b, parameters[2:], put) and len(put) == len(parameters) - 2:
+                found.append((name, [put[y] for y in parameters[2:]]))
+        if len(found) == 1:
+            return self.use(found[0][0], [expand(c, self), expand(x, self), *found[0][1]])
+        if number:
+            raise NotationError(f"the space after a number is a scaling, but the declared types show "
+                                f"{'more than one space' if found else 'no space'} for what follows: write {SCALING}, with its subscript")
+        return None
 
     def local(self, name):
         return None if name in self.bound else self.lets.get(name)
 
     def use(self, name, arguments):
         """What the local name stands for, with these arguments."""
-        parameters, term, binders = self.lets[name]
+        parameters, term, binders, _ = self.lets[name]
         for x, binder in binders.items():
             # [WHY] A name of the definition must mean here what it meant there.
             if self.bound.get(x) != binder:
@@ -169,6 +228,18 @@ class Scope:
         return self.use(name, arguments)
 
 
+NUMBER = ("number",)      # the type of a numeral, before one knows of which field
+
+
+def matches(pattern, t, holes, put):
+    """Whether t is the pattern with terms for the holes, which `put` receives."""
+    if pattern[0] == "atom" and pattern[1] in holes:
+        return same(put.setdefault(pattern[1], t), t)
+    if pattern[0] == t[0] == "app" and len(pattern[1]) == len(t[1]):
+        return all(matches(p, u, holes, put) for p, u in zip(pattern[1], t[1]))
+    return same(pattern, t)
+
+
 def expand(t, scope):
     kind = t[0]
     if kind == "atom":
@@ -178,6 +249,12 @@ def expand(t, scope):
         return scope.use(number[1], [expand(("atom", number[2]), scope)]) if number and number[1] in scope.lets else t
     if kind == "app":
         head, arguments = t[1][0], [expand(u, scope) for u in t[1][1:]]
+        # [WHY] Before the local names, because 1 is one: 1 x is a scaling too.
+        scaled = scope.scaling(head, t[1][1]) if any(value[3] for value in scope.lets.values()) else None
+        if scaled and len(arguments) > 1:
+            raise NotationError("a number stands before two terms: write parentheses around the scaling")
+        if scaled:
+            return scaled
         if head[0] == "atom" and scope.local(head[1]):
             return scope.use(head[1], arguments)
         return ("app", [expand(head, scope), *arguments])
@@ -187,7 +264,8 @@ def expand(t, scope):
         _, head, x, a, separator, body = t
         if scope.local(head):
             raise NotationError(f"{head} is a local name, so it binds no variable")
-        return ("bind", head, x, expand(a, scope), separator, expand(body, scope.binding(x)))
+        a = expand(a, scope)
+        return ("bind", head, x, a, separator, expand(body, scope.binding(x, of=a)))
     if kind == "sign":
         subscript = t[2][-1][1] if t[1].endswith("_") else ""
         return scope.sign(t[1].rstrip("_"), [expand(u, scope) for u in (t[2][:-1] if subscript else t[2])], subscript)
@@ -419,8 +497,13 @@ class Reader:
         return found
 
     def definition(self):
-        """x + y := t, - x := t, |x| := t or NAME x ... := t, as (name, parameters, t). A subscript is the last parameter."""
-        if base(self.word()) == "-":
+        """x + y := t, - x := t, |x| := t, (c : A) \\Scaling (x : B) := t or NAME x ... := t, as (name, parameters, t, sides).
+        A subscript is the last parameter. sides: the types of the sides of a scaling, or None."""
+        sides = None
+        if self.word() == "(":
+            (left, a), (name, subscript), (right, b) = self.side(), split(self.take(*self.scaling_sign())), self.side()
+            parameters, sides = [left, right], (a, b)
+        elif base(self.word()) == "-":
             name, subscript = split(self.take())
             name, parameters = "prefix " + name, [self.name()]
         elif self.word() == "|":
@@ -443,16 +526,29 @@ class Reader:
         if len(set(parameters)) < len(parameters):
             raise NotationError(f"two parameters of {name} have one name")
         self.take(":=")
-        return name, parameters, self.expression()
+        return name, parameters, self.expression(), sides
+
+    def scaling_sign(self):
+        return [self.word()] if base(self.word()) == SCALING else [SCALING]
+
+    def side(self):
+        """(x : A)"""
+        self.take("(")
+        x = self.name()
+        self.take(":")
+        a = self.expression()
+        self.take(")")
+        return x, a
 
 
 def let(scope, definition):
     """[WHY] With C declared, let x +_C y defines the sign for this C only: then the numbers, the complex numbers and the
     vectors of any space can all have their +."""
-    name, parameters, term = definition
+    name, parameters, term, sides = definition
     if name.endswith("_") and (parameters[-1] in scope.bound or parameters[-1] in scope.lets):
         name, parameters = name + parameters[-1], parameters[:-1]
-    return scope.letting(name, parameters, expand(term, scope.binding(*parameters)))
+    inside = scope.binding(*parameters)
+    return scope.letting(name, parameters, expand(term, inside), sides and tuple(expand(a, inside) for a in sides))
 
 
 def declared(parameters, scope):
@@ -464,9 +560,10 @@ def declared(parameters, scope):
         inside, written = scope, []
         for x, b in own:
             written.append(f"({x} : {shown(expand(b, inside))})")
-            inside = inside.binding(x)
-        found.append(f"({name}{''.join(written)} : {shown(expand(a, inside))})")
-        scope = scope.binding(name)
+            inside = inside.binding(x, of=expand(b, inside))
+        a = expand(a, inside)
+        found.append(f"({name}{''.join(written)} : {shown(a)})")
+        scope = scope.binding(name, of=None if own else a)
     return found, scope
 
 
@@ -490,17 +587,18 @@ def block(r, above, scope):
     lets = whole
     for definition in names:
         lets = let(lets, definition)
-    own, at = [], Scope(scope.bound, lets.lets)
+    own, at = [], Scope(scope.bound, lets.lets, scope.types)
     for parameter in parameters:
         if parameter[0] in at.bound:
             raise NotationError(f"the parameter {parameter[0]} is declared twice")
-        own += declared([parameter], at)[0]
-        at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets)
+        written, after = declared([parameter], at)
+        own += written
+        at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets, after.types)
     written = ["Schema" if word == "Thm" and above + own else word, name, *above, *own]
     if statement is not None:
-        written += [":", shown(expand(statement, lets))]
+        written += [":", shown(expand(statement, at))]
     if body is not None:
-        written += [":=", shown(expand(body, lets))]
+        written += [":=", shown(expand(body, at))]
     return " ".join(written) + " ;"
 
 
@@ -516,11 +614,12 @@ def opened(r, scope, notations):
     parameters, lets = notations[name]
     if len(parameters) != len(arguments):
         raise NotationError(f"open {name} takes {len(parameters)} argument(s)")
-    for key, (own, term, _) in lets.items():
+    for key, (own, term, _, sides) in lets.items():
         put = dict(zip(parameters, arguments))
         fresh = [new_name(x, free(term) | set(put).union(*map(free, arguments))) if x in put or any(x in free(u) for u in arguments) else x for x in own]
-        term = substitute(term, {x: ("atom", y) for x, y in zip(own, fresh)})
-        scope = scope.letting(key, fresh, substitute(term, put))
+        renamed = {x: ("atom", y) for x, y in zip(own, fresh)}
+        moved = lambda t: substitute(substitute(t, renamed), put)
+        scope = scope.letting(key, fresh, moved(term), sides and tuple(map(moved, sides)))
     return scope
 
 

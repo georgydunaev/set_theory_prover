@@ -138,23 +138,23 @@ Schema range_differences (F : SpaceOver (field_of E)) (S : MapInto E F) (T : Map
         b))
     a) ;
 Schema range_multiples (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F) (t : AdjointMap E F S T)
-    (c : Complex) (z : Vec) (a : (MapRange E F T) z) : (MapRange E F T) (c * z) :=
+    (c : Complex) (z : Vec) (a : (MapRange E F T) z) : (MapRange E F T) (c z) :=
   (exists_elim
-    (x. d. (exists_intro (w. c * z = T w) (smulOver E F c x)
-        (calc c * z
-          = c * T x               by d
+    (x. d. (exists_intro (w. c z = T w) (smulOver E F c x)
+        (calc c z
+          = c \Scaling T x               by d
           = T (smulOver E F c x)  by sym ((adjoint_map_multiples E F S T t) c) x)))
     a) ;
 Schema range_subspace (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F) (t : AdjointMap E F S T)
     : SubspaceOf E (MapRange E F T) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (MapRange E F T)) *
-        (Forall (c : Complex) (x : Vec) (p : (MapRange E F T) x) -> (MapRange E F T) (c * x))))
+        (Forall (c : Complex) (x : Vec) (p : (MapRange E F T) x) -> (MapRange E F T) (c x))))
     (exists_intro (w. 0 = T w) (gzero (vectorsOver F))
       (eq_sym Vec (T (gzero (vectorsOver F))) 0
         (group_hom_zero (vectorsOver F) (vectors E) (r. T r) (r. s. ((adjoint_map_additive E F S T t) r) s))))
     (pair
-      (d. (Forall (c : Complex) (x : Vec) (p : (MapRange E F T) x) -> (MapRange E F T) (c * x)))
+      (d. (Forall (c : Complex) (x : Vec) (p : (MapRange E F T) x) -> (MapRange E F T) (c x)))
       (fn (z z' : Vec) (a : (MapRange E F T) z) (b : (MapRange E F T) z') =>
         range_differences E F S T t z z' a b)
       (fn (c : Complex) (z : Vec) (a : (MapRange E F T) z) => range_multiples E F S T t c z a))) ;

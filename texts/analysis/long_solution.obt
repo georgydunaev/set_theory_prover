@@ -276,15 +276,15 @@ Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 Schema speed_over (x y w : Vec E) (C : Scalar) (C0 : 0 <= C) (c : Scalar) (n : |w|_E <= c) (s t u v : Scalar)
-    (i : s <= u) (j : u <= v) (l : v <= t) (h : |y -_E x -_E (v - u) *_E w|_E <= (v - u) * (C * (v - u) + 0))
+    (i : s <= u) (j : u <= v) (l : v <= t) (h : |y -_E x -_E (v - u) w|_E <= (v - u) * (C * (v - u) + 0))
     : |y -_E x|_E <= (C * (t - s) + c) * (v - u) :=
   (norm_same_below K E
-    (y -_E x -_E (v - u) *_E w +_E (v - u) *_E w)
+    (y -_E x -_E (v - u) w +_E (v - u) w)
     (y -_E x)
     ((v - u) * (C * (v - u) + 0) + (v - u) * c)
     ((C * (t - s) + c) * (v - u))
-    (vector_sub_add K E (y -_E x) ((v - u) *_E w))
-    (norm_sum_below K E (y -_E x -_E (v - u) *_E w) ((v - u) *_E w) ((v - u) * (C * (v - u) + 0))
+    (vector_sub_add K E (y -_E x) ((v - u) w))
+    (norm_sum_below K E (y -_E x -_E (v - u) w) ((v - u) w) ((v - u) * (C * (v - u) + 0))
       ((v - u) * c)
       h
       (multiple_below K E (v - u) (fsub_nonneg K u v j) w c n))

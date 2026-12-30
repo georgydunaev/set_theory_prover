@@ -26,7 +26,7 @@ abbrevFm KeepsDifferences (G : Relation E) :=
 # Example: G x z = (z = 2 x).
 # Counterexample: G x z = (z = x + a) with a ≠ 0.
 abbrevFm KeepsMultiples (G : Relation E) :=
-  (Forall (c : Complex) (x z : Vec) (a : (G x) z) -> (G (c * x)) (c * z)) ;
+  (Forall (c : Complex) (x z : Vec) (a : (G x) z) -> (G (c x)) (c z)) ;
 
 # Each x has a value.
 # Example: G x z = (z = 2 x).
@@ -102,10 +102,10 @@ Schema relation_zero (G : Relation E) (l : IsLinearRelation E G) : (G 0) 0 :=
 Schema values_subspace (G : Relation E) (l : IsLinearRelation E G) : SubspaceOf E (ValuesOf E G) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (ValuesOf E G)) *
-        (Forall (c : Complex) (x : Vec) (p : (ValuesOf E G) x) -> (ValuesOf E G) (c * x))))
+        (Forall (c : Complex) (x : Vec) (p : (ValuesOf E G) x) -> (ValuesOf E G) (c x))))
     (exists_intro (w'. (G w') 0) 0 (relation_zero E G l))
     (pair
-      (d. (Forall (c : Complex) (x : Vec) (p : (ValuesOf E G) x) -> (ValuesOf E G) (c * x)))
+      (d. (Forall (c : Complex) (x : Vec) (p : (ValuesOf E G) x) -> (ValuesOf E G) (c x)))
       (fn (z z' : Vec) (a : (ValuesOf E G) z) (b : (ValuesOf E G) z') =>
         (exists_elim
           (x. u. (exists_elim
@@ -113,7 +113,7 @@ Schema values_subspace (G : Relation E) (l : IsLinearRelation E G) : SubspaceOf 
               b))
           a))
       (fn (c : Complex) (z : Vec) (a : (ValuesOf E G) z) =>
-        exists_elim (x. u. exists_intro (w'. (G w') (c * z)) (c * x) (((((fst (snd l)) c) x) z) u)) a))) ;
+        exists_elim (x. u. exists_intro (w'. (G w') (c z)) (c \Scaling x) (((((fst (snd l)) c) x) z) u)) a))) ;
 
 # ---- the values are closed ----
 # the x with a value z such that |z - y|^2 <= e

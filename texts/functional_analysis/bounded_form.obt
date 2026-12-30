@@ -50,7 +50,7 @@ abbrevFm FormOf (T : Operator E) (B : Form (vectors E) C) :=
 # y -> B(x, y) is a linear functional, bounded by c |x|^2
 Schema form_functional (B : Form (vectors E) C) (s : IsSesquilinear E B) (x : Vec) : IsFunctional E (B x) :=
   (pair
-    (a. (Forall (c : Complex) (y : Vec) -> (B x) (c * y) =_C c *_C (B x) y))
+    (a. (Forall (c : Complex) (y : Vec) -> (B x) (c y) =_C c *_C (B x) y))
     ((fst (snd s)) x)
     (fn (c : Complex) (y : Vec) => (((snd (snd (snd s))) c) x) y)) ;
 

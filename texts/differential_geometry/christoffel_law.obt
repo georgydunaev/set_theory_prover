@@ -29,7 +29,7 @@ open normed_signs K ;
 Schema slope_unique (E : NormedSpace K) (X : Path K E) (u : Scalar) (a b : Vec E) (h : HasSlopeAt K E X u a)
     (h' : HasSlopeAt K E X u b) : a =_E b :=
   calc a
-    =_E 1 *_E a              by sym one_scaled K E a
+    =_E 1 a              by sym one_scaled K E a
     =_E (multiples K E b) 1
         by map_derivative_unique K (fieldNormed K) E X u (multiples K E a) (multiples K E b) h h' 1
     =_E b                    by one_scaled K E b ;
