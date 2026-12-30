@@ -391,7 +391,7 @@ Schema steps_orthogonal (P : Family) (f : IsProjectionFamily E P) (q r s : Real)
   (kept_perp_killed E (P r) ((fst f) r) ((stepOf E P q r) x) ((stepOf E P r s) x)
      (step_kept E P f q r r l (fle_refl Reals r) x) (step_killed E P f r s m x)) ;
 
-Schema error_step (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat) -> Real)) (e : Real) (b : StepsBelow Reals t e) (x z : Vec)
+Schema error_step (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat) -> Real)) (d e : Real) (b : StepsBelow Reals t d) (x z : Vec)
     (j : StepErrorsSmall E P t a e x z) (N : Nat) (i : ErrorSmall E P t a e x z N) : ErrorSmall E P t a e x z (succ N) :=
   (error_moved E P t a e x z N
     (sum_kept E P f (t N) (t (succ N)) (fst (b N)) (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z) (fst i)
@@ -400,12 +400,12 @@ Schema error_step (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat)
        ((stepOf E P (t zero) (t N)) x) ((stepOf E P (t N) (t (succ N))) x) (e *_R e)
       (kept_perp_killed E (P (t N)) ((fst f) (t N)) (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z) (fst i)
         (step_error_killed E P f (t N) (t (succ N)) (a N) (fst (b N)) x z))
-      (steps_orthogonal E P f (t zero) (t N) (t (succ N)) (first_is_least Reals t e b N) (fst (b N)) x) (snd i) (j N))) ;
+      (steps_orthogonal E P f (t zero) (t N) (t (succ N)) (first_is_least Reals t d b N) (fst (b N)) x) (snd i) (j N))) ;
 
 # |P(t(N)) z - P(t(0)) z - sum| <= e |P(t(N)) x - P(t(0)) x|, if the errors of the steps are small
-Schema errors_small (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat) -> Real)) (e : Real) (b : StepsBelow Reals t e) (x z : Vec)
+Schema errors_small (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat) -> Real)) (d e : Real) (b : StepsBelow Reals t d) (x z : Vec)
     (j : StepErrorsSmall E P t a e x z) (N : Nat) : ErrorSmall E P t a e x z N :=
-  nat_rec (n. ErrorSmall E P t a e x z n) (error_start E P f t a e x z) (n. i. error_step E P f t a e b x z j n i) N ;
+  nat_rec (n. ErrorSmall E P t a e x z n) (error_start E P f t a e x z) (n. i. error_step E P f t a d e b x z j n i) N ;
 
 # T(P(s) x - P(r) x) = P(s)(T x) - P(r)(T x), so step_small bounds the errors of the steps for z = T x
 Schema operator_step_errors (T : Op) (h : SymmetricOperator E T) (P : Family) (p : IsSpectralFamily E T P) (t a : (Pi (n : Nat) -> Real)) (e : Real)
@@ -425,7 +425,7 @@ Schema spectral_sum_near (T : Op) (h : SymmetricOperator E T) (P : Family) (p : 
   (transport Vec (v. dsq E v ((spectralSum E P t a N) x) <=_R e *_R e *_R sqnorm ((stepOf E P (t zero) (t N)) x)) ((stepOf E P (t zero) (t N)) (T x))
     (T ((stepOf E P (t zero) (t N)) x))
     (eq_sym Vec (T ((stepOf E P (t zero) (t N)) x)) ((stepOf E P (t zero) (t N)) (T x)) ((step_commutes E T h P (fst (snd p)) (t zero) (t N)) x))
-    (snd (errors_small E P (fst (fst p)) t a e b x (T x) (operator_step_errors E T h P p t a e b g x) N))) ;
+    (snd (errors_small E P (fst (fst p)) t a e e b x (T x) (operator_step_errors E T h P p t a e b g x) N))) ;
 
 # T is the integral of r with respect to P(r): |T x - sum| <= e |x| for all sums with steps of at most e from a number below -c to one above c,
 # where |<x, T x>| <= c |x|^2.
