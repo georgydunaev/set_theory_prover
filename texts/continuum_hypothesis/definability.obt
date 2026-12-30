@@ -7176,6 +7176,16 @@ Thm definable_in
   : (Definable2 (x. y. (In x y)))
   := (all (a. (all (g. (all (f. (assume (And (IsConstructible a) (And (IsMap g a) (IsMap f a))) (h. (separable_in a g
   f (left h) (left (right h)) (right (right h))))))))))) ;
+Thm definable_false 
+  : (Definable1 (x. False))
+  := (all (a. (all (g. (assume (And (IsConstructible a) (IsMap g a)) (h. (mp (assume (IsSeparable (x. (Eq x x)) a)
+  (h1. (mp (assume (IsSeparable (x. (Not (Eq x x))) a) (h2. (mp (assume (AllIn a (x. (Iff (Not (Eq x x)) (Ex (y. (And
+  (OPairIn x y g) False)))))) (e. (separable_same (x. (Not (Eq x x))) (x. (Ex (y. (And (OPairIn x y g) False)))) a h2
+  e))) (all (a_20. (assume (In a_20 a) (h_21. (both (assume (Not (Eq a_20 a_20)) (h_22. (classical (Ex (x. (And
+  (OPairIn a_20 x g) False))) (assume (Not (Ex (x. (And (OPairIn a_20 x g) False)))) (n_23. (mp h_22 (refl
+  a_20))))))) (assume (Ex (x. (And (OPairIn a_20 x g) False))) (h_27. (classical (Not (Eq a_20 a_20)) (assume (Not
+  (Not (Eq a_20 a_20))) (n_28. (open h_27 (c_32. h_33. (right h_33)))))))))))))))) (separable_not (x. (Eq x x)) a
+  (left h) h1)))) (separable_true a (left h))))))))) ;
 Thm definable_eq 
   : (Definable2 (x. y. (Eq x y)))
   := (all (a. (all (g. (all (f. (assume (And (IsConstructible a) (And (IsMap g a) (IsMap f a))) (h. (separable_eq a g
