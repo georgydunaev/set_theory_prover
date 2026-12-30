@@ -88,7 +88,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
 | Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a (so also with finitely many); "u is a proof of c in T" is "u is a proof of a ⟶ c in PA"; ZF: section 6 |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
-| the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_scheme`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
+| the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_instances`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
 | Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |

@@ -427,4 +427,4 @@ quoted_s(a, b) is the code of the expression s(t, u), where a and b are the code
 mktds/mktds_coded_mktds | The axioms of MKTDS as a coded theory
 coded_theory(g, d) has the axioms and rules of MKTDS for the language with the signs in g, and the definitions in d.
 mktds/mktds_own_consistency | MKTDS seen from inside
-coded_mktds is MKTDS with the definitions that its axioms use. extended_mktds has besides the definitions that the formula "x is no proof of falsity in coded_mktds" needs. own_consistency_scheme has this formula for each tree x.
+coded_mktds is MKTDS with the definitions that its axioms use. extended_mktds has besides the definitions that the formula "x is no proof of falsity in coded_mktds" needs. own_consistency_instances has this formula for each tree x.

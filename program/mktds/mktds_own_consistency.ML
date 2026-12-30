@@ -92,7 +92,7 @@ struct
     val x_name = name_of x
     fun no_proof_at q = case code_of no_proof of
         Node (s, _, [Node (f, _, [_, falsity, theory_]), bot_]) => Node (s, [], [Node (f, [], [q, falsity, theory_]), bot_]) | _ => raise MKTDS "no_proof_at"
-    val () = define_term ("own_consistency_scheme", [], class z (ex u (ex q (conjs [mem vu M.trees, set vq, is_name vq vu, eq (Var z) (no_proof_at vq)]))))
+    val () = define_term ("own_consistency_instances", [], class z (ex u (ex q (conjs [mem vu M.trees, set vq, is_name vq vu, eq (Var z) (no_proof_at vq)]))))
     val open_consistency = no_proof_at (A.variable x_name)          (* the one formula with the variable x *)
     (* its instance for a tree is the member of the scheme *)
     val language_ = "code_imp" :: "code_bot" :: "implication_sign" :: List.mapPartial (fn {name, ...} : definition => if String.isPrefix "quoted_" name then SOME name else NONE) (definitions ())
@@ -158,7 +158,7 @@ struct
         val h' = move (fn t => proves t open_consistency) def h
         val x_known = x_in_names x_name
         val every = impEs (at_with [] (parts_ @ [open_consistency, x_name]) (MKTDSArithmeticLaws.renamed coded_generalisation)) [h', x_known]
-        val hz = assume (mem (Var z) (sy "own_consistency_scheme" []))
+        val hz = assume (mem (Var z) (sy "own_consistency_instances" []))
         val th = obtain (A.out_of hz) (fn (u, th) => obtain th (fn (q, th) =>
           let
             val [hu, sq, hn, e] = parts 4 th
@@ -179,7 +179,7 @@ struct
             val ax = impE (at_with [is_set [sq] body] [whole, body] (MKTDSArithmeticLaws.renamed proves_axiom)) m
             val proved_ = impE (impI (theory whole) (derive [sq] whole instance (App (Known ax, Known every)))) (at_with [] parts_ coded_theory_is_theory)
           in move (fn w => proves extended w) (sym e) (move (fn t => proves t instance) (sym def) proved_) end))
-      in impI (concl h) (allInI z (sy "own_consistency_scheme" []) th) end
+      in impI (concl h) (allInI z (sy "own_consistency_instances" []) th) end
 
     (* ---- the theorems of the paper for this scheme ----
        b stands for "is provable in extended_mktds". That a formula of MKTDS is such an operator, and that extended_mktds recognises proofs in coded_mktds, are hypotheses:
