@@ -16,24 +16,24 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/thm_store.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/members_are_sets.ML";
-val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/union_from_tarski.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/conditional_from_comprehension.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_equality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/eq_subst.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/numerals.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/class_injections.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/checked_twice.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/class_definitions.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/singleton_models.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/unique_members.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/meta_necessitation.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
-(* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
-   mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
-   their lemmas with Mktd1Reader.theorem. The reader stands as early as its own libraries allow. *)
 val _ = CheckSelection.useIfNeeded "shared/libs/display_name.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/union_from_tarski.mktd1";
+val _ = CheckSelection.useIfNeeded "mktd1/library/class_injections.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/checked_twice.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/class_definitions.ML";
+(* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
+   mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
+   their lemmas with Mktd1Reader.theorem. The reader stands as early as its own libraries allow. *)
+val _ = CheckSelection.useIfNeeded "mktd1/library/singleton_models.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/unique_members.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/meta_necessitation.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_closure.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_projections.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/definition_theorems.ML";
