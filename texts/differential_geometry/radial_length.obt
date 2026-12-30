@@ -21,28 +21,28 @@ open normed_signs K ;
 
 # ---- the slope of b(C, C) for a constant metric b ----
 
-Schema whole_space_is_open (E : NormedSpace K) : IsNormOpen K E (wholeSpace K E) :=
-  (fn (x : Vec E) (i : (wholeSpace K E) x) =>
+Schema whole_space_is_open (E : NormedSpace K) : IsNormOpen K E (allPoints K E) :=
+  (fn (x : Vec E) (i : (allPoints K E) x) =>
     (exists_intro
-      (e. Both (0 < e) (Within (Vec E) (normBall K E x e) (wholeSpace K E)))
+      (e. Both (0 < e) (Within (Vec E) (normBall K E x e) (allPoints K E)))
       1
       (both (0 < 1)
-        (Within (Vec E) (normBall K E x 1) (wholeSpace K E))
+        (Within (Vec E) (normBall K E x 1) (allPoints K E))
         (fzero_lt_one K)
         (fn (y : Vec E) (j : (normBall K E x 1) y) => refl y)))) ;
 Schema metric_at_point (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
-    (m : IsMetric K E W g) (p : Vec E) (i : W p) : IsMetric K E (wholeSpace K E) (fn (x : Vec E) => g p) :=
+    (m : IsMetric K E W g) (p : Vec E) (i : W p) : IsMetric K E (allPoints K E) (fn (x : Vec E) => g p) :=
   (both
     (Both
-      (FormLinear K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (FormSmooth K E (wholeSpace K E) (fn (x : Vec E) => g p)))
+      (FormLinear K E (allPoints K E) (fn (x : Vec E) => g p))
+      (FormSmooth K E (allPoints K E) (fn (x : Vec E) => g p)))
     (Both
-      (FormSymmetric K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (FormSeparates K E (wholeSpace K E) (fn (x : Vec E) => g p)))
+      (FormSymmetric K E (allPoints K E) (fn (x : Vec E) => g p))
+      (FormSeparates K E (allPoints K E) (fn (x : Vec E) => g p)))
     (both
-      (FormLinear K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (FormSmooth K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (fn (x : Vec E) (j : (wholeSpace K E) x) =>
+      (FormLinear K E (allPoints K E) (fn (x : Vec E) => g p))
+      (FormSmooth K E (allPoints K E) (fn (x : Vec E) => g p))
+      (fn (x : Vec E) (j : (allPoints K E) x) =>
         (both
           (Forall (w : Vec E) ->
             IsLinear K E (fieldNormed K) (fn (v : Vec E) => (((fn (x : Vec E) => g p) x) v) w))
@@ -50,21 +50,21 @@ Schema metric_at_point (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
             IsLinear K E (fieldNormed K) (fn (w : Vec E) => (((fn (x : Vec E) => g p) x) v) w))
           (fn (w : Vec E) => metric_linear_left K E W g m p i w)
           (fn (v : Vec E) => metric_linear_right K E W g m p i v)))
-      (fn (v w : Vec E) => smooth_constant K E (fieldNormed K) (wholeSpace K E) (((g p) v) w)))
+      (fn (v w : Vec E) => smooth_constant K E (fieldNormed K) (allPoints K E) (((g p) v) w)))
     (both
-      (FormSymmetric K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (FormSeparates K E (wholeSpace K E) (fn (x : Vec E) => g p))
-      (fn (x : Vec E) (j : (wholeSpace K E) x) (v w : Vec E) => metric_symmetric K E W g m p i v w)
-      (fn (x : Vec E) (j : (wholeSpace K E) x) (a b : Vec E) (h : (Forall (w : Vec E) -> (((fn (x : Vec E) => g p) x) a) w = (((fn (x : Vec E) => g p) x) b) w)) =>
+      (FormSymmetric K E (allPoints K E) (fn (x : Vec E) => g p))
+      (FormSeparates K E (allPoints K E) (fn (x : Vec E) => g p))
+      (fn (x : Vec E) (j : (allPoints K E) x) (v w : Vec E) => metric_symmetric K E W g m p i v w)
+      (fn (x : Vec E) (j : (allPoints K E) x) (a b : Vec E) (h : (Forall (w : Vec E) -> (((fn (x : Vec E) => g p) x) a) w = (((fn (x : Vec E) => g p) x) b) w)) =>
         (((((snd (snd m)) p) i) a) b) h))) ;
 Schema square_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Vec E) -> Scalar))
-    (m : IsMetric K E (wholeSpace K E) (fn (x : Vec E) => b)) (C : Path K E) (t : Scalar) (u : Vec E)
+    (m : IsMetric K E (allPoints K E) (fn (x : Vec E) => b)) (C : Path K E) (t : Scalar) (u : Vec E)
     (h : HasSlopeAt K E C t u)
     : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => (b (C r)) (C r)) t ((b u) (C t) + (b (C t)) u) :=
-  ((fn (q : IsDerivativeField K E (fieldNormed K) (wholeSpace K E) (squareOf K E b) (squareRate K E b)) => slope_through K E (fieldNormed K) (squareOf K E b) C t ((squareRate K E b) (C t)) (fst ((q (C t)) (refl (C t)))) (snd ((q (C t)) (refl (C t)))) u h)
-    (square_field K E hE (wholeSpace K E) b m (whole_space_is_open K E))) ;
-Schema product_linear : FormLinear K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
-  (fn (x : Vec (fieldNormed K)) (j : (wholeSpace K (fieldNormed K)) x) =>
+  ((fn (q : IsDerivativeField K E (fieldNormed K) (allPoints K E) (squareOf K E b) (squareRate K E b)) => slope_through K E (fieldNormed K) (squareOf K E b) C t ((squareRate K E b) (C t)) (fst ((q (C t)) (refl (C t)))) (snd ((q (C t)) (refl (C t)))) u h)
+    (square_field K E hE (allPoints K E) b m (whole_space_is_open K E))) ;
+Schema product_linear : FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
+  (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) =>
     (both
       (Forall (w : Vec (fieldNormed K)) ->
         (IsLinear K (fieldNormed K) (fieldNormed K)
@@ -80,29 +80,29 @@ Schema product_separates (a b : Scalar) (h : (Forall (w : Scalar) -> a * w = b *
     = b * 1  by h 1 at a * 1
     = b      by ring_one_right Ring b ;
 Schema product_is_metric
-    : IsMetric K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
+    : IsMetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
   (both
     (Both
-      (FormLinear K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSmooth K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
+      (FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (FormSmooth K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
     (Both
-      (FormSymmetric K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSeparates K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
+      (FormSymmetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (FormSeparates K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
     (both
-      (FormLinear K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSmooth K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (FormSmooth K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
       (product_linear K)
       (fn (v w : Vec (fieldNormed K)) =>
-        smooth_constant K (fieldNormed K) (fieldNormed K) (wholeSpace K (fieldNormed K)) (v * w)))
+        smooth_constant K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) (v * w)))
     (both
-      (FormSymmetric K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSeparates K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (fn (x : Vec (fieldNormed K)) (j : (wholeSpace K (fieldNormed K)) x) (v w : Vec (fieldNormed K)) =>
+      (FormSymmetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (FormSeparates K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
+      (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (v w : Vec (fieldNormed K)) =>
         eq_sym Scalar (w * v) (v * w) (rmul_comm Ring w v))
-      (fn (x : Vec (fieldNormed K)) (j : (wholeSpace K (fieldNormed K)) x) (a b : Vec (fieldNormed K)) (h : (Forall (w : Vec (fieldNormed K)) -> (((fn (x a b : Scalar) => a * b) x) a) w = (((fn (x a b : Scalar) => a * b) x) b) w)) =>
+      (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (a b : Vec (fieldNormed K)) (h : (Forall (w : Vec (fieldNormed K)) -> (((fn (x a b : Scalar) => a * b) x) a) w = (((fn (x a b : Scalar) => a * b) x) b) w)) =>
         product_separates K a b h))) ;
 Schema radius_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Vec E) -> Scalar))
-    (m : IsMetric K E (wholeSpace K E) (fn (x : Vec E) => b)) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T)
+    (m : IsMetric K E (allPoints K E) (fn (x : Vec E) => b)) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T)
     (C : Path K E) (r : Path K (fieldNormed K)) (e : (Forall (t : Scalar) (i : T t) -> r t * r t = (b (C t)) (C t)))
     (t : Scalar) (i : T t) (u : Vec E) (r1 : Scalar) (h : HasSlopeAt K E C t u)
     (l : HasSlopeAt K (fieldNormed K) r t r1) : r t * r1 = (b u) (C t) :=
@@ -129,7 +129,7 @@ Schema radius_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Ve
             (square_slope K E hE b m C t u h))
       = (b u) (C t) + (b u) (C t)
           by (eq_map Scalar Scalar (z. (b u) (C t) + z) ((b (C t)) u) ((b u) (C t))
-            (metric_symmetric K E (wholeSpace K E) (fn (x : Vec E) => b) m (C t) (refl (C t)) (C t) u))
+            (metric_symmetric K E (allPoints K E) (fn (x : Vec E) => b) m (C t) (refl (C t)) (C t) u))
           at (b u) (C t) + (b (C t)) u)) ;
 
 # ---- the inequality of Cauchy and Schwarz ----

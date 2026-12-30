@@ -6,7 +6,7 @@
 # How to read the names:
 #   Functional K E              the maps from E to the field K; a functional here is linear with a bound, IsLinear and BoundedBy with F = fieldNormed K
 #   IsVectorSubspace K E U      U is a linear subspace of E
-#   IsDense K E U               for each w and each e > 0 there is a u in U with |u - w| <= e
+#   MeetsEachBall K E U               for each w and each e > 0 there is a u in U with |u - w| <= e
 #   FarFrom K E U w d           d <= |u + w| for each u in U
 #
 # [WHY] All corollaries follow from one lemma, distance_functional: if FarFrom U w d with d >= 0, then some functional L with |L x| <= |x| is 0 on U and has the
@@ -269,12 +269,6 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-# Each vector w of E has elements of U as near as one likes.
-# Example: the rational numbers in R; the finite sequences in l^2.
-# Counterexample: the first axis in R^2.
-abbrevFm IsDense (U : (Pi (x : Vec E) -> prop)) :=
-  (Forall (w : Vec E) (e : Scalar) (p : 0 < e) -> (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))) ;
-
 # A bounded functional L that is 0 on U is 0 everywhere. For a subspace U this says that U is dense.
 # Example: U = the rational numbers in R; U = {1} in R, which is no subspace and not dense.
 # Counterexample: U = the first axis in R^2, for L(x) = x2.
@@ -289,7 +283,7 @@ open normed_signs K ;
 
 Schema dense_when_functionals_vanish (complete : SupremumLaw K) (E : NormedSpace K)
     (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueChoice (Vec E) Scalar) (U : (Pi (x : Vec E) -> prop))
-    (u : IsVectorSubspace K E U) (o : OnlyZeroVanishes K E U) : IsDense K E U :=
+    (u : IsVectorSubspace K E U) (o : OnlyZeroVanishes K E U) : MeetsEachBall K E U :=
   (fn (w : Vec E) (e : Scalar) (p : 0 < e) =>
     (by_contradiction em
       (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))
@@ -312,7 +306,7 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema functionals_vanish_on_dense (U : (Pi (x : Vec E) -> prop)) (h : IsDense K E U) : OnlyZeroVanishes K E U :=
+Schema functionals_vanish_on_dense (U : (Pi (x : Vec E) -> prop)) (h : MeetsEachBall K E U) : OnlyZeroVanishes K E U :=
   (fn (L : Functional K E) (C : Scalar) (b : BoundedFunctional K E L C) (z : (Forall (x : Vec E) (i : U x) -> L x = 0)) (w : Vec E) =>
     ((fn (c0 : 0 <= |C|) => fabs_definite K (L w) (fle_antisym K (|L w|) 0 (fle_with_room K (|L w|) 0 (fn (d : Scalar) (d0 : 0 < d) => exists_elim (u. i. fle_eq K (norm (fieldNormed K) (L (w -_E u))) (|L w|) d (0 + d) (norm_eq K (fieldNormed K) (L (w -_E u)) (L w) (eq_trans (Vec (fieldNormed K)) (L (w -_E u)) (nsub K (fieldNormed K) (L w) (L u)) (L w) (linear_sub K E (fieldNormed K) L (fst b) w u) (eq_trans (Vec (fieldNormed K)) (nsub K (fieldNormed K) (L w) (L u)) (L w - 0) (L w) (eq_map Scalar Scalar (a. L w - a) (L u) 0 ((z u) (fst i))) (calc L w + (-0) = L w  by algebra)))) (eq_sym Scalar (0 + d) d (gzero_left Group d)) (fle_trans K (norm (fieldNormed K) (L (w -_E u))) (C * |w -_E u|_E) d ((snd b) (w -_E u)) (fle_trans K (C * |w -_E u|_E) (|C| * |w -_E u|_E) d (fmul_le_right K C (|C|) (|w -_E u|_E) (norm_nonneg K E (w -_E u)) (fle_abs K C)) (fle_trans K (|C| * |w -_E u|_E) (|C| * shareOf K (|C|) d) d (fmul_le K (|w -_E u|_E) (shareOf K (|C|) d) (|C|) c0 (near_flip K E (shareOf K (|C|) d) u w (snd i))) (fle_eq K (shareOf K (|C|) d * |C|) (|C| * shareOf K (|C|) d) d d (rmul_comm Ring (shareOf K (|C|) d) (|C|)) (refl d) (share_times K (|C|) d c0 d0)))))) (((h w) (shareOf K (|C|) d)) (share_pos K (|C|) d c0 d0)))) (fabs_nonneg K (L w))))
       (fabs_nonneg K C))) ;

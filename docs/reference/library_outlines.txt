@@ -30,6 +30,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/natural_successor | The successor of a natural number
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
@@ -87,6 +88,7 @@ analysis/quotient_rule | The quotient rule
 analysis/differentiable_map | Differentiable maps between normed spaces
 analysis/derivative_as_linear_map | The two notions of derivative agree
 analysis/partial_derivative | Partial derivatives and the Jacobian matrix
+analysis/finite_sums | Finite sums of numbers
 analysis/map_pair | Pairs of continuous maps
 analysis/mean_value | The mean value inequality
 analysis/smooth_map | Maps of class C^k and smooth maps

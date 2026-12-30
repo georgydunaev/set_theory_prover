@@ -307,20 +307,20 @@ Schema apart_locally (X Y : Path K E) (a b S : Scalar) (S0 : 0 <= S) (sX : Speed
     (sY : SpeedBelow K E Y a b S) (s : Scalar) (n : X s ≠_E Y s)
     : LocallyRelated K (s. t. KeepsEqual K E X Y a b s t) s :=
   (equal_locally K E X Y a b s
-    (shareOf K S (quarter K (|X s -_E Y s|_E)))
-    (share_pos K S (quarter K (|X s -_E Y s|_E)) S0
+    (shareOf K S (fquarter K (|X s -_E Y s|_E)))
+    (share_pos K S (fquarter K (|X s -_E Y s|_E)) S0
       (fhalf_of_pos K (half * |X s -_E Y s|_E)
         (fhalf_of_pos K (|X s -_E Y s|_E) (apart_pos K E (X s) (Y s) n))))
-    (fn (t : Scalar) (l : s <= t) (k : t - s <= shareOf K S (quarter K (|X s -_E Y s|_E))) =>
+    (fn (t : Scalar) (l : s <= t) (k : t - s <= shareOf K S (fquarter K (|X s -_E Y s|_E))) =>
       (keeps_equal K E X Y a b s t l
         (fn (i : a <= s) (j : t <= b) (e' : X s =_E Y s) => false_elim (X t =_E Y t) (n e'))))
-    (fn (t : Scalar) (l : t <= s) (k : s - t <= shareOf K S (quarter K (|X s -_E Y s|_E))) =>
+    (fn (t : Scalar) (l : t <= s) (k : s - t <= shareOf K S (fquarter K (|X s -_E Y s|_E))) =>
       (keeps_equal K E X Y a b t s l
         (fn (i : a <= t) (j : s <= b) (e' : X t =_E Y t) =>
           (false_elim (X s =_E Y s)
             (no_common_point K E (X s) (Y s) (X t) (apart_pos K E (X s) (Y s) n)
-              (near_flip K E (quarter K (|X s -_E Y s|_E)) (X s) (X t)
-                (speed_close K E X a b S S0 sX (quarter K (|X s -_E Y s|_E))
+              (near_flip K E (fquarter K (|X s -_E Y s|_E)) (X s) (X t)
+                (speed_close K E X a b S S0 sX (fquarter K (|X s -_E Y s|_E))
                   (fhalf_of_pos K (half * |X s -_E Y s|_E)
                     (fhalf_of_pos K (|X s -_E Y s|_E) (apart_pos K E (X s) (Y s) n)))
                   t
@@ -330,12 +330,12 @@ Schema apart_locally (X Y : Path K E) (a b S : Scalar) (S0 : 0 <= S) (sX : Speed
                   j
                   k))
               (transport (Vec E)
-                (z. |z -_E Y s|_E <= quarter K (|X s -_E Y s|_E))
+                (z. |z -_E Y s|_E <= fquarter K (|X s -_E Y s|_E))
                 (Y t)
                 (X t)
                 (eq_sym (Vec E) (X t) (Y t) e')
-                (near_flip K E (quarter K (|X s -_E Y s|_E)) (Y s) (Y t)
-                  (speed_close K E Y a b S S0 sY (quarter K (|X s -_E Y s|_E))
+                (near_flip K E (fquarter K (|X s -_E Y s|_E)) (Y s) (Y t)
+                  (speed_close K E Y a b S S0 sY (fquarter K (|X s -_E Y s|_E))
                     (fhalf_of_pos K (half * |X s -_E Y s|_E)
                       (fhalf_of_pos K (|X s -_E Y s|_E) (apart_pos K E (X s) (Y s) n)))
                     t
