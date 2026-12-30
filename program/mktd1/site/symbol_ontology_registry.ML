@@ -219,7 +219,7 @@ struct
      constructor = "HP (TpIn of 'Class_EXPRESSION * 'Class_EXPRESSION)  [in datatype Truth_p, typetheory.ML]",
      arguments = "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
      binder = "No " ^ g_em_dash ^ " Primitive Binary Infix Predicate Symbol",
-     laws = ["thm_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "thm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"]},
+     laws = ["thm_class_comprehension", "thm_extensionality"]},
     {slug = "notin-pred.html", form = "FormBinaryClassPred",
      rule = relation (HPNeg o EInject o HPIn) ("x", "Y"),
      constructor = "HP (TpNeg (EInject (HP (TpIn (x, Y)))))  [TpNeg, TpIn in datatype Truth_p, typetheory.ML]",

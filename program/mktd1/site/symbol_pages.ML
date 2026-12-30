@@ -1046,6 +1046,16 @@ fun render_formation_rule_page (r : SymbolOntologyRegistry.formation_rule) =
     hdr ^ body ^ html_footer_sub
   end;
 
+(* The axioms that define a symbol, by the page of the symbol and by the name of its definition: as in the outline, which
+   write_outline (mktd1_outline.ML) fills in before the symbol pages are written. *)
+val defining_axioms : (string * string list) list ref = ref [];
+fun laws_with_axioms slug laws =
+  let
+    val axioms = List.concat (List.mapPartial (fn (symbol, names) =>
+      if (symbol = slug orelse List.exists (fn l => l = symbol) laws) andalso List.length names <= DefiningAxioms.most
+      then SOME names else NONE) (!defining_axioms))
+  in laws @ List.filter (fn a => not (List.exists (fn l => l = a) laws)) axioms end;
+
 fun render_detailed_symbol_page (row : SymbolOntologyRegistry.row) (slug, sym_uni, raw_title, category, sig_str, summary, body_html, example_uni, related_links) =
   let
     val title = clean_symbol_page_title raw_title
@@ -1055,7 +1065,7 @@ fun render_detailed_symbol_page (row : SymbolOntologyRegistry.row) (slug, sym_un
     val {unicode = form_uni_linked, ascii = form_ansii} = rule_forms (#rule row)
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = page_start (html_escape sym_uni ^ " &mdash; " ^ title, "../")
-    val (ast_ctor, ctor_args, binder_status, wanted_titles) = (#constructor row, #arguments row, #binder row, #laws row)
+    val (ast_ctor, ctor_args, binder_status, wanted_titles) = (#constructor row, #arguments row, #binder row, laws_with_axioms slug (#laws row))
     val effective_titles =
       case wanted_titles of
           _ :: _ => wanted_titles

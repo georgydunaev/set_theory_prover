@@ -104,22 +104,27 @@ abbrevTerm smul (c : Complex) (x : Vec) : Vec := ((scale_of E) c) x ;
 
 # The inner product <x, y>, a scalar of E. It is linear in y and conjugate linear in x.
 # Example: in C^2, <(1, i), (i, 1)> = i - i = 0.
+# Defining ip: ip_add_left, ip_add_right, ip_scale_left, ip_scale_right, ip_hermitian, ip_definite
 abbrevTerm ip (x y : Vec) : Complex := ((form_of E) x) y ;
 
 # |x|^2 = <x, x> as a real number.
 # Example: |(1, i)|^2 = 2 in C^2.
+# Defining nsq: square_real, square_nonneg
 abbrevTerm nsq (x : Vec) : Real := (square_of E) x ;
 
 # The conjugate of the scalar z.
 # Example: cbar(2 + 3 i) = 2 - 3 i; it is z itself in a real space.
+# Defining cbar: cbar_real, cbar_add
 abbrevTerm cbar (z : Complex) : Complex := (cf_conj (field_of E)) z ;
 
 # |z|^2 for a scalar z, as a real number.
 # Example: csq(3 + 4 i) = 25.
+# Defining csq: modulus_product, modulus_nonneg
 abbrevTerm csq (z : Complex) : Real := (cf_square (field_of E)) z ;
 
 # The real number a as a scalar of E.
 # Example: in a complex space, 5 as 5 + 0 i.
+# Defining creal: creal_add, creal_mul, creal_injective
 abbrevTerm creal (a : Real) : Complex := (cf_real (field_of E)) a ;
 
 # The product of two scalars of E.

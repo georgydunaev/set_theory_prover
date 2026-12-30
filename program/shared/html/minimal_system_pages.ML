@@ -8,6 +8,7 @@
 use "shared/libs/entry_names.ML";
 use "shared/html/displayed_names.ML";
 use "shared/html/marked_signs.ML";
+use "shared/html/defining_axioms.ML";
 use "shared/html/discouraged_fields.ML";
 
 structure MinimalSystemPages =
@@ -211,7 +212,8 @@ struct
                   val (others, rest) = section_tree (level, rest)
               in (OlSection {title = title, expanded = true, mark = Unmarked,
                              children = List.map (fn rc => OlItem (row rc)) rs @ inner} :: others, rest) end
-      val tree = #1 (section_tree (1, ListPair.zip (upto (List.length sections), sections)))
+      val tree = DefiningAxioms.with_comments system
+        (#1 (section_tree (1, ListPair.zip (upto (List.length sections), sections))))
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),

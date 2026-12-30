@@ -26,6 +26,7 @@ use "mktd1/site/derivations.ML";
 use "mktd1/site/mktd1_used_by.ML";
 use "mktd1/site/mktd1_entry_rows.ML";
 use "mktd1/site/mktd1_index_formats.ML";
+use "shared/html/defining_axioms.ML";
 use "mktd1/site/mktd1_symbol_index.ML";
 use "mktd1/site/mktd1_outline.ML";
 
@@ -45,8 +46,6 @@ val _ =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/glossary") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/decisions") handle _ => ())
-    val _ = generate_all_personal_symbol_pages ()
-    val _ = stage_done "symbol pages"
     val _ = write_both (system_index_page nameMKTD1A) (make_html_header (nameMKTD1A, "Reference index", "", false) ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd1_stem ^ ".html", "Outline"), (entries_page, "Index entries"),
@@ -89,6 +88,9 @@ val _ =
     val _ = stage_done "entries and JSON"
     val _ = write_outline ()
     val _ = stage_done "outline, derivations and lemmas"
+    (* after the outline, which finds the defining axioms of the symbols *)
+    val _ = generate_all_personal_symbol_pages ()
+    val _ = stage_done "symbol pages"
     val _ = List.app remove_generated retired_outputs
     val _ =
       let
