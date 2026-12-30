@@ -3,7 +3,7 @@
 # if V_n u -> V u for each u, where the V_n and V are symmetric and bounded by M, then
 #   e^(-t(A + V_n)) x -> e^(-t(A + V)) x for each x and t >= 0          semigroups_converge
 #
-# How to read the names: T n and T' are the semigroups of A + V n and A + V' (IsSymmetricGrowing, bounded_below_semigroup.obt), d(t) = e^(-Mt).
+# How to read the names: T n and T' are the semigroups of A + V n and A + V' (IsGrowingSemigroup, growing_semigroup.obt), d(t) = e^(-Mt).
 # Proof: Duhamel's formula bounds the difference by an integral of |(V' - V_n) T'(s) x| over 0 <= s <= t. This goes to 0 uniformly in s (small_up_to): the
 # interval has finitely many pieces on which T'(s) x moves little, and at the ends of the pieces the premise is used.
 # [WHY] In the thesis the integral goes to 0 by dominated convergence. The uniform limit needs only flat_bound for curve integrals (curve_integral.obt).
@@ -146,8 +146,7 @@ Schema bound_positive (M : Scalar) (m : 0 <= M) : 0 < M + M + 1 :=
 Schema difference_bounded (V V' : Fun K E E) (M : Scalar) (v : BoundedBy K E E V M) (v' : BoundedBy K E E V' M) : BoundedBy K E E (fn (x : Vec E) => V' x -_E V x) (M + M + 1) :=
   (fn (x : Vec E) =>
     (calc |V' x -_E V x|_E
-      <= |V' x|_E + | -_E (V x)|_E by norm_triangle K E (V' x) (-_E (V x))
-      = |V' x|_E + |V x|_E by norm_neg K E (V x)
+      <= |V' x|_E + |V x|_E by transport Scalar (a. |V' x -_E V x|_E <= |V' x|_E + a) (| -_E (V x)|_E) (|V x|_E) (norm_neg K E (V x)) (norm_triangle K E (V' x) (-_E (V x)))
       <= M * |x|_E + M * |x|_E by fle_add_both K (|V' x|_E) (M * |x|_E) (|V x|_E) (M * |x|_E) (v' x) (v x)
       <= M * |x|_E + M * |x|_E + |x|_E by fle_add_nonneg K (M * |x|_E + M * |x|_E) (|x|_E) (norm_nonneg K E x)
       = (M + M + 1) * |x|_E by algebra)) ;
@@ -185,8 +184,8 @@ Schema growing_semigroups_converge (t : Scalar) (t0 : 0 <= t) (x : Vec E) : HasL
       (k. small. exists_elim (J. a. fle_trans K (|((T k) t) x -_E (T' t) x|_E) (inv (d t) * (t * roomFor K (d t) t e)) e
           (growing_near_along em K E complete (x. y. G x y) (V k) V' (lV k) lV' M m d i (T k) T' (g k) g' J a (dense k) (M + M + 1) (fst (bound_positive K E M m)) (difference_bounded K E (V k) V' M (v k) v')
             ban cc uv t t0 x (roomFor K (d t) t e) small)
-          (room_enough K (d t) t e ((fst (snd i)) t t0) t0 e0)) (u k))
-      (differences_small em K E complete (x. y. G x y) M m d i V lV v V' lV' v' T T' g g' u dense z ban cc uv t x (roomFor K (d t) t e) (room_positive K (d t) t e ((fst (snd i)) t t0) t0 e0))) ;
+          (room_enough K (d t) t e (fst ((fst (snd i)) t t0)) t0 e0)) (u k))
+      (differences_small em K E complete (x. y. G x y) M m d i V lV v V' lV' v' T T' g g' u dense z ban cc uv t x (roomFor K (d t) t e) (room_positive K (d t) t e (fst ((fst (snd i)) t t0)) t0 e0))) ;
 End ;
 End ;
 
@@ -201,7 +200,7 @@ Section (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (G : Relation E) (s : S
     (V : (Pi (k : Nat) -> Operator E)) (sV : (Forall (k : Nat) -> SymmetricOperator E (V k))) (v : (Forall (k : Nat) -> BoundedBy Reals N N (V k) M))
     (V' : Operator E) (sV' : SymmetricOperator E V') (v' : BoundedBy Reals N N V' M)
     (T : (Pi (k : Nat) (t : Real) -> Operator E)) (T' : (Pi (t : Real) -> Operator E))
-    (gT : (Forall (k : Nat) -> IsSymmetricGrowing E n nq (SumWith E G (V k)) d (T k))) (gT' : IsSymmetricGrowing E n nq (SumWith E G V') d T')
+    (gT : (Forall (k : Nat) -> IsGrowingSemigroup Reals N (x. y. (SumWith E G (V k)) x y) d (T k))) (gT' : IsGrowingSemigroup Reals N (x. y. (SumWith E G V') x y) d T')
     (z : (Forall (u : Vec) -> HasLimit Reals N (fn (k : Nat) => (V k) u) (V' u))) (cc : CountableChoice (Path Reals N)) (uv : UniqueChoice Real Vec) ;
 let Raised k := (RaisedBy E (SumWith E G (V k)) M) ;
 
@@ -212,7 +211,7 @@ Schema raised_resolvents (k : Nat) : (Exists (J : Operator E) * IsUnitResolvent 
 # e^(-t(A + V_k)) x -> e^(-t(A + V')) x
 Schema semigroups_converge (t : Real) (t0 : 0_R <=_R t) (x : Vec) : HasLimit Reals N (fn (k : Nat) => ((T k) t) x) ((T' t) x) :=
   (growing_semigroups_converge em Reals N (fst h) (x. y. G x y) M M0 d i V (fn (k : Nat) => symmetric_linear E n nq (V k) (sV k)) v V' (symmetric_linear E n nq V' sV') v' T T'
-    (fn (k : Nat) => fst (gT k)) (fst gT') (raised_resolvents em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' T T' gT gT' z cc uv)
+    gT gT' (fn (k : Nat) => raised_resolvents em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' T T' gT gT' z cc uv k)
     (fn (k : Nat) => dense_domain_in_norm E n nq (Raised k) (raised_dense E (SumWith E G (V k)) M (sum_dense E G dense (V k)))) z (hilbert_is_banach E n nq h) cc uv t t0 x) ;
 End ;
 End ;
