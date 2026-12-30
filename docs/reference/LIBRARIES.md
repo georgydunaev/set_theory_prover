@@ -15,7 +15,7 @@ use "mktds/mktds_proof_codes.ML";
 - A proof step that a second library needs is moved to a shared structure, not copied. MKTDS: `MKTDSSteps`, `MKTDSArithmeticEquations.Numbers`, `MKTDSExtensionTuples.Words`.
   MKTD1A: `SeqKit.Steps` (its first part in `SeqKitBase`), `DefGen.SequentSteps`, `CodeDefinitions` in `syntax_code_terms.ML`.
 - One library, one subject, and its name says it. Split a library that takes more than about ten seconds, or that others use only in part: each
-  change then reaches less. How to cut and what is left: `docs/want/plans/PLAN_14_SMALL_LIBRARIES.md`. `python3 tools/library_uses.py mktd1` (or `mktds`; minutes) shows
+  change then reaches less. How to cut and what is left: `docs/want/plans/archive/PLAN_14_SMALL_LIBRARIES.md`. `python3 tools/library_uses.py mktd1` (or `mktds`; minutes) shows
   what each library takes from the others and finds a missing `use`; run it after a split.
 - A theorem that is a Standard ML value gets the name under which `.mktd1` files cite it in its own library: `DefGen.cite_as`.
 - Formulas for the index are in `definition_formulas.ML`, which no other library uses.

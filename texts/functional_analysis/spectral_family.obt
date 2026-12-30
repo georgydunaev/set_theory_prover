@@ -4,165 +4,40 @@
 #
 # How to read the names:
 #   lessMultiple T r          x -> T x - r x
-#   IsProjectionFamily P      each P(r) is symmetric, and P(s) P(r) = P(r) for r <= s
+#   IsProjectionFamily P      each P(r) is symmetric, and P(s) P(r) = P(r) for r <= s (spectral_parts.obt)
 #   IsSpectralFamily T P      the family belongs to T; the laws are at the definition
 # Proved:
 # - spectral_family_exists: each bounded symmetric T has a spectral family, and it commutes with each symmetric operator that commutes with T;
 # - spectral_family_unique: there is only one;
 # - family_below_zero, family_above_one: if |<x, T x>| <= c |x|^2, then P(r) = 0 for r < -c and P(r) = 1 for c < r.
 # That T is the integral of r with respect to P(r) is in spectral_sums.obt.
-# [WHY] P(r) is the projection onto the part of T - r (operator_sign.obt), so no function of T other than |T - r| is needed.
+# [WHY] P(r) is the family of the pair T and B = 1 in spectral_parts.obt, so the work is done there.
 # Premises: the existence needs excluded middle, completeness and unique choice, as P(r) x is a function of r and x.
-use "operator_sign.obt";
-
-Section (K : OrderedField) ;
-open scalar_signs K ;
-let x - y := (rsub Ring x y) ;
-
-# r < s, s u <= v <= r u and u >= 0 give u = 0
-Schema squeezed_square (r s u v : Scalar) (l : r < s) (u0 : 0 <= u) (h : s * u <= v) (k : v <= r * u) : u = 0 :=
-  (or_elim (u <= 0) (0 < u) (u = 0) (i. fle_antisym K u 0 i u0)
-    (i. (false_elim (u = 0)
-        (flt_not_le K 0 ((s - r) * u) (fmul_pos K (s - r) u (fsub_pos K r s l) i)
-          (fle_eq K (s * u + (- (r * u))) ((s - r) * u) (r * u + (- (r * u))) 0 (calc s * u + (- (r * u)) = (s - r) * u by algebra)
-            (calc r * u + (- (r * u)) = 0 by algebra) (fle_add K (s * u) (r * u) (- (r * u)) (fle_trans K (s * u) v (r * u) h k))))))
-    (fle_or_lt K u 0)) ;
-
-Schema shifted_below (v r u : Scalar) (h : v - r * u <= 0) : v <= r * u :=
-  fle_eq K (v - r * u + r * u) v (0 + r * u) (r * u) (calc v - r * u + r * u = v by algebra) (calc 0 + r * u = r * u by algebra) (fle_add K (v - r * u) 0 (r * u) h) ;
-Schema shifted_above (v r u : Scalar) (h : 0 <= v - r * u) : r * u <= v :=
-  fle_eq K (0 + r * u) (r * u) (v - r * u + r * u) v (calc 0 + r * u = r * u by algebra) (calc v - r * u + r * u = v by algebra) (fle_add K 0 (v - r * u) (r * u) h) ;
-Schema shifted_below_back (v r u : Scalar) (h : v <= r * u) : v - r * u <= 0 :=
-  fle_eq K (v + (- (r * u))) (v - r * u) (r * u + (- (r * u))) 0 (calc v + (- (r * u)) = v - r * u by algebra) (calc r * u + (- (r * u)) = 0 by algebra)
-    (fle_add K v (r * u) (- (r * u)) h) ;
-
-# |v| <= c u gives v <= c u and -c u <= v
-Schema value_from_bound (v c u : Scalar) (h : |v| <= c * u) : v <= c * u := fle_trans K v (|v|) (c * u) (fle_abs K v) h ;
-Schema value_from_bound_below (v c u : Scalar) (h : |v| <= c * u) : (- c) * u <= v :=
-  fle_eq K (- (c * u)) ((- c) * u) v v (calc - (c * u) = (- c) * u by algebra) (refl v)
-    (negated_bound_below K v (c * u) (fle_trans K (- v) (|v|) (c * u) (fneg_le_abs K v) h)) ;
-
-# |v| <= c u gives |v - r u| <= (c + |r|) u
-Schema shifted_bound (v c r u : Scalar) (u0 : 0 <= u) (h : |v| <= c * u) : |v - r * u| <= (c + |r|) * u :=
-  (fabs_le K (v - r * u) ((c + |r|) * u)
-    (fle_eq K (v + (- r) * u) (v - r * u) (c * u + |r| * u) ((c + |r|) * u) (calc v + (- r) * u = v - r * u by algebra) (calc c * u + |r| * u = (c + |r|) * u by algebra)
-      (fle_add_both K v (c * u) ((- r) * u) (|r| * u) (value_from_bound K v c u h)
-        (fle_eq K (u * (- r)) ((- r) * u) (u * |r|) (|r| * u) (calc u * (- r) = (- r) * u by algebra) (calc u * |r| = |r| * u by algebra)
-          (fmul_le K (- r) (|r|) u u0 (fneg_le_abs K r)))))
-    (fle_eq K (- v + r * u) (- (v - r * u)) (c * u + |r| * u) ((c + |r|) * u) (calc - v + r * u = - (v - r * u) by algebra) (calc c * u + |r| * u = (c + |r|) * u by algebra)
-      (fle_add_both K (- v) (c * u) (r * u) (|r| * u) (fle_trans K (- v) (|v|) (c * u) (fneg_le_abs K v) h)
-        (fle_eq K (u * r) (r * u) (u * |r|) (|r| * u) (calc u * r = r * u by algebra) (calc u * |r| = |r| * u by algebra)
-          (fmul_le K r (|r|) u u0 (fle_abs K r)))))) ;
-
-# d = v - r u > 0 and s = r + e with u e <= d/2 give d <= d/2, so d/2 <= 0
-Schema half_step_too_small (v r u : Scalar) (u0 : 0 <= u) (i : r * u < v) (h : (Forall (s : Scalar) (l : r < s) -> v <= s * u)) : half * (v - r * u) <= 0 :=
-  (exists_elim
-    (e. k. (fle_eq K (v + (- (r * u + half * (v - r * u)))) (half * (v - r * u)) (r * u + half * (v - r * u) + (- (r * u + half * (v - r * u)))) 0
-        (calc v + (- (r * u + half * (v - r * u)))
-          = 1 * (v - r * u) - half * (v - r * u)              by algebra
-          = (half + half) * (v - r * u) - half * (v - r * u)  by sym fhalf_and_half K
-          = half * (v - r * u)                                by algebra)
-        (calc r * u + half * (v - r * u) + (- (r * u + half * (v - r * u))) = 0 by algebra)
-        (fle_add K v (r * u + half * (v - r * u)) (- (r * u + half * (v - r * u)))
-          (fle_trans K v (r * u + u * e) (r * u + half * (v - r * u))
-            (fle_eq K v v ((r + e) * u) (r * u + u * e) (refl v) (calc (r + e) * u = r * u + u * e by algebra)
-              (h (r + e) (flt_eq K (0 + r) r (e + r) (r + e) (calc 0 + r = r by algebra) (calc e + r = r + e by algebra) (flt_add K 0 e r (fst k)))))
-            (fle_eq K (u * e + r * u) (r * u + u * e) (half * (v - r * u) + r * u) (r * u + half * (v - r * u))
-              (calc u * e + r * u = r * u + u * e by algebra) (calc half * (v - r * u) + r * u = r * u + half * (v - r * u) by algebra)
-              (fle_add K (u * e) (half * (v - r * u)) (r * u) (snd k)))))))
-    (short_enough K u u0 (half * (v - r * u)) (fhalf_of_pos K (v - r * u) (fsub_pos K (r * u) v i)))) ;
-
-# v <= s u for all s > r gives v <= r u, for u >= 0
-Schema below_from_above (v r u : Scalar) (u0 : 0 <= u) (h : (Forall (s : Scalar) (l : r < s) -> v <= s * u)) : v <= r * u :=
-  (or_elim (v <= r * u) (r * u < v) (v <= r * u) (i. i)
-    (i. (false_elim (v <= r * u)
-        (flt_not_le K 0 (half * (v - r * u)) (fhalf_of_pos K (v - r * u) (fsub_pos K (r * u) v i))
-          (half_step_too_small K v r u u0 i h))))
-    (fle_or_lt K v (r * u))) ;
-
-End ;
+use "spectral_parts.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
-# <u, a - b> = 0 gives <u, a> = <u, b>
-Schema equal_right_products (u a b : Vec) (h : inner u (vsub E a b) =_C 0_C) : inner u a =_C inner u b :=
-  group_sub_zero C (inner u a) (inner u b) (calc inner u a -_C inner u b =_C inner u (vsub E a b) by sym inner_sub_right E u a b =_C 0_C by h) ;
-Schema equal_left_products (a b u : Vec) (h : inner (vsub E a b) u =_C 0_C) : inner a u =_C inner b u :=
-  group_sub_zero C (inner a u) (inner b u) (calc inner a u -_C inner b u =_C inner (vsub E a b) u by sym inner_sub_left E a b u =_C 0_C by h) ;
-
-Schema less_nothing (x : Vec) : vsub E x 0 = x := (calc x - 0 = x by algebra) ;
-
-# the projection onto a subset that has parts is symmetric
-Schema parts_operator_symmetric (M : Subset (vectors E)) (P : Op) (g : GivesParts E M P) : SymmetricOperator E P :=
-  (fn (x y : Vec) =>
-    (eq_trans Complex (inner (P x) y) (inner (P x) (P y)) (inner x (P y))
-      (equal_right_products E (P x) y (P y)
-        (orthogonal_flip (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E))
-          (vsub E y (P y)) (P x) ((snd (g y)) (P x) (fst (g x)))))
-      (eq_sym Complex (inner x (P y)) (inner (P x) (P y)) (equal_left_products E x (P x) (P y) ((snd (g x)) (P y) (fst (g y))))))) ;
-
-# <y, W y> <= 0 gives W y = 0, for the modulus W of X
-Schema modulus_zero_value (X : Op) (b : IsBoundedSymmetric E X) (W : Op) (i : IsOperatorModulus E X W) (y : Vec) (h : formValue E W y <=_R 0_R) : W y = 0 :=
-  (exists_elim
-    (c. k. (square_definite E (W y)
-        (squeezed_to_zero Reals (sqnorm (W y)) (c *_R c +_R 1_R) (formValue E W y) 0_R (square_nonneg E (W y))
-          (fst (next_pos Reals (c *_R c) (fmul_nonneg Reals c c (fst k) (fst k)))) (fle_refl Reals 0_R)
-          (positive_square_small E W (fst (fst i)) (c *_R c +_R 1_R) (fst (next_pos Reals (c *_R c) (fmul_nonneg Reals c c (fst k) (fst k))))
-            (fn (x : Vec) => root_bounded E (fn (x : Vec) => X (X x)) W (fst i) (c *_R c) (fn (x : Vec) => square_bounded E X (fst b) c (fst k) (snd k) x) x) y)
-          (calc formValue E W y +_R 0_R
-            =_R 0_R +_R 0_R  by fle_antisym Reals (formValue E W y) 0_R h (form_value_nonneg E W (fst (fst i)) y) in Real
-            =_R 0_R          by gzero_left R 0_R))))
-    (snd b)) ;
-
 # x -> T x - r x
 # Example: T(x1, x2) = (2 x1, 3 x2) on R^2 and r = 2: (x1, x2) -> (0, x2).
 abbrevTerm lessMultiple (T : Op) (r : Real) : Op := (fn (x : Vec) => vsub E (T x) (complex r \Scaling x)) ;
 
 Schema less_symmetric (T : Op) (t : SymmetricOperator E T) (r : Real) : SymmetricOperator E (lessMultiple E T r) :=
-  symmetric_minus E T (fn (x : Vec) => complex r \Scaling x) t (symmetric_real_multiple E r (fn (x : Vec) => x) (fst (positive_identity E))) ;
+  weighted_symmetric E T (fn (x : Vec) => x) t (fst (positive_identity E)) r ;
 
 # <x, T x - r x> = <x, T x> - r |x|^2
 Schema less_value (T : Op) (t : SymmetricOperator E T) (r : Real) (x : Vec) : formValue E (lessMultiple E T r) x =_R formValue E T x -_R r *_R sqnorm x :=
   calc formValue E (lessMultiple E T r) x
-    =_R formValue E T x -_R formValue E (fn (x : Vec) => complex r \Scaling x) x
-        by form_value_minus E T (fn (x : Vec) => complex r \Scaling x) t (symmetric_real_multiple E r (fn (x : Vec) => x) (fst (positive_identity E))) x
-    =_R formValue E T x -_R r *_R formValue E (fn (x : Vec) => x) x  by form_value_multiple E r (fn (x : Vec) => x) (fst (positive_identity E)) x
+    =_R formValue E T x -_R r *_R formValue E (fn (x : Vec) => x) x  by weighted_value E T (fn (x : Vec) => x) t (fst (positive_identity E)) r x
     =_R formValue E T x -_R r *_R sqnorm x                           by form_value_identity E x ;
-
-Schema less_bounded (T : Op) (b : IsBoundedSymmetric E T) (r : Real) : IsBoundedSymmetric E (lessMultiple E T r) :=
-  (both (SymmetricOperator E (lessMultiple E T r)) (Exists (c : Real) * Both (0_R <=_R c) (FormWithin E (lessMultiple E T r) c)) (less_symmetric E T (fst b) r)
-    (exists_elim
-      (c. k. (exists_intro (c. Both (0_R <=_R c) (FormWithin E (lessMultiple E T r) c)) (c +_R fabs Reals r)
-          (both (0_R <=_R c +_R fabs Reals r) (FormWithin E (lessMultiple E T r) (c +_R fabs Reals r)) (fadd_nonneg Reals c (fabs Reals r) (fst k) (fabs_nonneg Reals r))
-            (fn (x : Vec) =>
-              (transport Real (v. fabs Reals v <=_R (c +_R fabs Reals r) *_R sqnorm x) (formValue E T x -_R r *_R sqnorm x) (formValue E (lessMultiple E T r) x)
-                (eq_sym Real (formValue E (lessMultiple E T r) x) (formValue E T x -_R r *_R sqnorm x) (less_value E T (fst b) r x))
-                (shifted_bound Reals (formValue E T x) c r (sqnorm x) (square_nonneg E x) ((snd k) x)))))))
-      (snd b))) ;
 
 # an operator that commutes with T commutes with T - r
 Schema less_commutes (T S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S T) (r : Real) : Commute (vectors E) S (lessMultiple E T r) :=
-  (fn (x : Vec) =>
-    (calc S (vsub E (T x) (complex r \Scaling x))
-      = vsub E (S (T x)) (S (complex r \Scaling x))  by symmetric_sub E S s (T x) (complex r \Scaling x)
-      = vsub E (T (S x)) (S (complex r \Scaling x))  by c x
-      = vsub E (T (S x)) (complex r \Scaling S x)    by symmetric_multiples E S s (complex r) x)) ;
+  weighted_commutes E T (fn (x : Vec) => x) S s c (fn (x : Vec) => refl (S x)) r ;
 
-# ---- families of projections ----
-
-# Each P(r) is symmetric, and P(s)(P(r) x) = P(r) x for r <= s. With r = s this says that P(r) is a projection.
-# Example: on R^2, P(r) = 0 for r < 2, P(r)(x1, x2) = (x1, 0) for 2 <= r < 3 and P(r) = 1 for 3 <= r.
-# Counterexample: P(r) = 1 for r < 0 and P(r) = 0 for r >= 0, as the ranges do not grow.
-abbrevFm IsProjectionFamily (P : Family) :=
-  Both (Forall (r : Real) -> SymmetricOperator E (P r)) (Forall (r s : Real) (l : r <=_R s) (x : Vec) -> (P s) ((P r) x) = (P r) x) ;
-
-# If P(s) x = x for all s > r, then P(r) x = x: the family is continuous from the right.
-# Example: the family of IsProjectionFamily.
-# Counterexample: P(r) = 0 for r <= 0 and P(r) = 1 for r > 0.
-abbrevFm IsRightContinuous (P : Family) := (Forall (r : Real) (x : Vec) (h : (Forall (s : Real) (l : r <_Reals s) -> (P s) x = x)) -> (P r) x = x) ;
+# ---- the definition ----
 
 # <x, T x> <= r |x|^2 where P(r) x = x, and r |x|^2 <= <x, T x> where P(r) x = 0.
 # Example: T(x1, x2) = (2 x1, 3 x2) and the family of IsProjectionFamily.
@@ -175,23 +50,6 @@ abbrevFm SplitsValues (T : Op) (P : Family) :=
 # Example: T(x1, x2) = (2 x1, 3 x2) on R^2 and the family of IsProjectionFamily.
 abbrevFm IsSpectralFamily (T : Op) (P : Family) :=
   Both (Both (IsProjectionFamily E P) (IsRightContinuous E P)) (Both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P)) ;
-
-# P(r)(P(s) x) = P(r) x for r <= s
-Schema family_absorbs (P : Family) (f : IsProjectionFamily E P) (r s : Real) (l : r <=_R s) (x : Vec) : (P r) ((P s) x) = (P r) x :=
-  (equal_from_products E ((P r) ((P s) x)) ((P r) x)
-    (fn (z : Vec) =>
-      (calc inner ((P r) ((P s) x)) z
-        =_C inner ((P s) x) ((P r) z)  by (((fst f) r) ((P s) x)) z
-        =_C inner x ((P s) ((P r) z))  by (((fst f) s) x) ((P r) z)
-        =_C inner x ((P r) z)          by (snd f) r s l z in Vec
-        =_C inner ((P r) x) z          by sym (((fst f) r) x) z))) ;
-
-# P(r) x - P(s)(P(r) x) and x - P(r) x are in the kernels
-Schema rest_in_kernel (P : Family) (f : IsProjectionFamily E P) (r : Real) (x : Vec) : (P r) (vsub E x ((P r) x)) = 0 :=
-  calc (P r) (vsub E x ((P r) x))
-    = vsub E ((P r) x) ((P r) ((P r) x))  by symmetric_sub E (P r) ((fst f) r) x ((P r) x)
-    = vsub E ((P r) x) ((P r) x)          by (snd f) r r (fle_refl Reals r) x at (P r) ((P r) x)
-    = 0                                   by group_neg_right (vectors E) ((P r) x) ;
 
 # y with P(r) y = y and P'(s) y = 0 is 0 for r < s, also for two families
 Schema between_is_zero (T : Op) (P P' : Family) (v : SplitsValues E T P) (v' : SplitsValues E T P') (r s : Real) (l : r <_Reals s) (y : Vec)
@@ -234,11 +92,6 @@ Schema range_in_range (T : Op) (P Q : Family) (p : IsSpectralFamily E T P) (q : 
               = vsub E x ((Q s) x)                  by e)
             (rest_in_kernel E Q (fst (fst q)) s x)))))) ;
 
-Schema commutes_back (S U : Op) (c : Commute (vectors E) S U) : Commute (vectors E) U S := (fn (x : Vec) => eq_sym Vec (S (U x)) (U (S x)) (c x)) ;
-
-# P(r)(P(r) x) = P(r) x
-Schema family_twice (P : Family) (f : IsProjectionFamily E P) (r : Real) (x : Vec) : (P r) ((P r) x) = (P r) x := (snd f) r r (fle_refl Reals r) x ;
-
 Schema other_commutes (T : Op) (P Q : Family) (a : (Forall (r : Real) -> CommutesAlong E T (P r))) (q : IsSpectralFamily E T Q) (r s : Real)
     : Commute (vectors E) (Q s) (P r) :=
   (a r) (Q s) ((fst (fst (fst q))) s) (commutes_back E T (Q s) ((fst (snd q)) s)) ;
@@ -256,134 +109,38 @@ Schema spectral_family_unique (T : Op) (P Q : Family) (p : IsSpectralFamily E T 
 
 # ---- the family of T ----
 
-# P(r) is the projection onto the part of T - r.
-# Example: T(x1, x2) = (2 x1, 3 x2) on R^2 and the family of IsProjectionFamily.
-abbrevFm GivesSpectralParts (T : Op) (P : Family) := (Forall (r : Real) -> GivesParts E (NonpositivePart E (lessMultiple E T r)) (P r)) ;
+# T and the identity are a weighted pair
+Schema identity_pair (T : Op) (b : IsBoundedSymmetric E T) : IsWeightedPair E T (fn (x : Vec) => x) :=
+  (both (Both (IsBoundedSymmetric E T) (IsBoundedSymmetric E (fn (x : Vec) => x)))
+    (Both (Commute (vectors E) T (fn (x : Vec) => x)) (Both (IsPositive E (fn (x : Vec) => x)) (Forall (y : Vec) (h : formValue E (fn (x : Vec) => x) y <=_R 0_R) -> y = 0)))
+    (both (IsBoundedSymmetric E T) (IsBoundedSymmetric E (fn (x : Vec) => x)) b
+      (both (SymmetricOperator E (fn (x : Vec) => x)) (Exists (c : Real) * Both (0_R <=_R c) (FormWithin E (fn (x : Vec) => x) c)) (fst (positive_identity E))
+        (exists_intro (c. Both (0_R <=_R c) (FormWithin E (fn (x : Vec) => x) c)) 1_R
+          (both (0_R <=_R 1_R) (FormWithin E (fn (x : Vec) => x) 1_R) (fst (fzero_lt_one Reals)) (identity_within_one E)))))
+    (both (Commute (vectors E) T (fn (x : Vec) => x)) (Both (IsPositive E (fn (x : Vec) => x)) (Forall (y : Vec) (h : formValue E (fn (x : Vec) => x) y <=_R 0_R) -> y = 0))
+      (fn (x : Vec) => refl (T x))
+      (both (IsPositive E (fn (x : Vec) => x)) (Forall (y : Vec) (h : formValue E (fn (x : Vec) => x) y <=_R 0_R) -> y = 0) (positive_identity E)
+        (fn (y : Vec) (h : formValue E (fn (x : Vec) => x) y <=_R 0_R) =>
+          (square_definite E y
+            (fle_antisym Reals (sqnorm y) 0_R
+              (transport Real (r. r <=_R 0_R) (formValue E (fn (x : Vec) => x) y) (sqnorm y) (form_value_identity E y) h) (square_nonneg E y))))))) ;
 
-# T - r has a modulus for each r.
-# Example: each bounded symmetric T on a Hilbert space (modulus_exists).
-abbrevFm HasModuli (T : Op) := (Forall (r : Real) -> (Exists (W : Op) * IsOperatorModulus E (lessMultiple E T r) W)) ;
-
-Schema less_part_subspace (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (r : Real) : SubspaceOf E (NonpositivePart E (lessMultiple E T r)) :=
-  exists_elim (W. i. part_subspace E (lessMultiple E T r) (less_bounded E T b r) W i) (m r) ;
-
-# P(r) x = x says that x is in the part, and P(r) x = 0 that x is orthogonal to it
-Schema fixed_in_part (T : Op) (P : Family) (g : GivesSpectralParts E T P) (r : Real) (x : Vec) (e : (P r) x = x) : (NonpositivePart E (lessMultiple E T r)) x :=
-  transport Vec (v. (NonpositivePart E (lessMultiple E T r)) v) ((P r) x) x e (fst ((g r) x)) ;
-
-Schema part_is_fixed (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) (x : Vec)
-    (p : (NonpositivePart E (lessMultiple E T r)) x) : (P r) x = x :=
-  (part_unique E (NonpositivePart E (lessMultiple E T r)) (less_part_subspace E T b m r) x x ((P r) x)
-    (part_of_member E (NonpositivePart E (lessMultiple E T r)) x p) (g r x)) ;
-
-Schema killed_is_perp (T : Op) (P : Family) (g : GivesSpectralParts E T P) (r : Real) (x : Vec) (e : (P r) x = 0)
-    : (PerpOf E (NonpositivePart E (lessMultiple E T r))) x :=
-  (transport Vec (v. (PerpOf E (NonpositivePart E (lessMultiple E T r))) v) (vsub E x ((P r) x)) x
-    (calc vsub E x ((P r) x) = vsub E x 0 by e = x by less_nothing E x) (snd ((g r) x))) ;
-
-Schema parts_split_values (T : Op) (t : SymmetricOperator E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) : SplitsValues E T P :=
+Schema pair_family_splits (T : Op) (P : Family) (v : SplitsWeighted E T (fn (x : Vec) => x) P) : SplitsValues E T P :=
   (both (Forall (r : Real) (x : Vec) (e : (P r) x = x) -> formValue E T x <=_R r *_R sqnorm x)
     (Forall (r : Real) (x : Vec) (e : (P r) x = 0) -> r *_R sqnorm x <=_R formValue E T x)
     (fn (r : Real) (x : Vec) (e : (P r) x = x) =>
-      (shifted_below Reals (formValue E T x) r (sqnorm x)
-        (transport Real (v. v <=_R 0_R) (formValue E (lessMultiple E T r) x) (formValue E T x -_R r *_R sqnorm x) (less_value E T t r x)
-          (part_value_below E (lessMultiple E T r) (less_symmetric E T t r) x (fixed_in_part E T P g r x e)))))
+      transport Real (u. formValue E T x <=_R r *_R u) (formValue E (fn (x : Vec) => x) x) (sqnorm x) (form_value_identity E x) ((fst v) r x e))
     (fn (r : Real) (x : Vec) (e : (P r) x = 0) =>
-      (exists_elim
-        (W. i. (shifted_above Reals (formValue E T x) r (sqnorm x)
-            (transport Real (v. 0_R <=_R v) (formValue E (lessMultiple E T r) x) (formValue E T x -_R r *_R sqnorm x) (less_value E T t r x)
-              (part_perp_value_above E (lessMultiple E T r) (less_symmetric E T t r) W i x (killed_is_perp E T P g r x e)))))
-        (m r)))) ;
+      transport Real (u. r *_R u <=_R formValue E T x) (formValue E (fn (x : Vec) => x) x) (sqnorm x) (form_value_identity E x) ((snd v) r x e))) ;
 
-Schema parts_commute_along (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) : CommutesAlong E T (P r) :=
-  (fn (S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S T) =>
-    (projection_commutes E (NonpositivePart E (lessMultiple E T r)) (less_part_subspace E T b m r) (P r) (g r) S s
-      (fn (x : Vec) (p : (NonpositivePart E (lessMultiple E T r)) x) => part_invariant E (lessMultiple E T r) S s (less_commutes E T S s c r) x p))) ;
+Schema pair_family_along (T : Op) (P : Family) (a : (Forall (r : Real) -> CommutesWithPair E T (fn (x : Vec) => x) (P r))) (r : Real) : CommutesAlong E T (P r) :=
+  (fn (S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S T) => (a r) S s c (fn (x : Vec) => refl (S x))) ;
 
-Schema parts_symmetric (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) : SymmetricOperator E (P r) :=
-  (parts_operator_symmetric E (NonpositivePart E (lessMultiple E T r)) (P r) (g r)) ;
-
-# P(r) maps into the part of T - r, so P(r)(P(r) x) = P(r) x
-Schema parts_twice (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) (x : Vec)
-    : (P r) ((P r) x) = (P r) x := part_is_fixed E T b m P g r ((P r) x) (fst ((g r) x)) ;
-
-Schema parts_rest_killed (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) (x : Vec)
-    : (P r) (vsub E x ((P r) x)) = 0 :=
-  calc (P r) (vsub E x ((P r) x))
-    = vsub E ((P r) x) ((P r) ((P r) x))  by symmetric_sub E (P r) (parts_symmetric E T b m P g r) x ((P r) x)
-    = vsub E ((P r) x) ((P r) x)          by parts_twice E T b m P g r x at (P r) ((P r) x)
-    = 0                                   by group_neg_right (vectors E) ((P r) x) ;
-
-Schema parts_commute (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r : Real) : Commute (vectors E) T (P r) :=
-  (parts_commute_along E T b m P g r) T (fst b) (fn (x : Vec) => refl (T (T x))) ;
-
-Schema twice_in_both (P Q : Op) (h : (Forall (x : Vec) -> P (P x) = P x)) (x : Vec) : vsub E (P (P x)) (Q (P (P x))) = vsub E (P x) (Q (P x)) :=
-  eq_map Vec Vec (v. vsub E v (Q v)) (P (P x)) (P x) (h x) ;
-
-# for r < s the vector y = P(r) x - P(s)(P(r) x) has P(r) y = y and P(s) y = 0, so it is 0
-Schema parts_grow_strictly (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r s : Real)
-    (l : r <_Reals s) (x : Vec) : (P s) ((P r) x) = (P r) x :=
-  (eq_sym Vec ((P r) x) ((P s) ((P r) x))
-    (group_sub_zero (vectors E) ((P r) x) ((P s) ((P r) x))
-      (between_is_zero E T P P (parts_split_values E T (fst b) m P g) (parts_split_values E T (fst b) m P g) r s l (vsub E ((P r) x) ((P s) ((P r) x)))
-        (calc (P r) (vsub E ((P r) x) ((P s) ((P r) x)))
-          = vsub E ((P r) ((P r) x)) ((P r) ((P s) ((P r) x)))  by symmetric_sub E (P r) (parts_symmetric E T b m P g r) ((P r) x) ((P s) ((P r) x))
-          = vsub E ((P r) ((P r) x)) ((P s) ((P r) ((P r) x)))
-              by (parts_commute_along E T b m P g s) (P r) (parts_symmetric E T b m P g r) (commutes_back E T (P r) (parts_commute E T b m P g r)) ((P r) x)
-          = vsub E ((P r) x) ((P s) ((P r) x))                  by twice_in_both E (P r) (P s) (fn (x : Vec) => parts_twice E T b m P g r x) x)
-        (parts_rest_killed E T b m P g s ((P r) x))))) ;
-
-Schema parts_grow (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) (r s : Real)
-    (l : r <=_R s) (x : Vec) : (P s) ((P r) x) = (P r) x :=
-  (or_elim (r =_R s) (r ≠_R s) ((P s) ((P r) x) = (P r) x)
-    (e. transport Real (t. (P t) ((P r) x) = (P r) x) r s e (parts_twice E T b m P g r x))
-    (n. parts_grow_strictly E T b m P g r s (both (r <=_R s) (r ≠_R s) l n) x)
-    (feq_or_ne Reals r s)) ;
-
-# y orthogonal to the part of X with <y, X y> <= 0 is 0
-Schema perp_part_zero (X : Op) (b : IsBoundedSymmetric E X) (W : Op) (i : IsOperatorModulus E X W) (y : Vec) (q : (PerpOf E (NonpositivePart E X)) y)
-    (h : formValue E X y <=_R 0_R) : y = 0 :=
-  proof
-    have e : W y = X y by part_perp_same E X (fst b) W i y q
-    have z : formValue E W y <=_R 0_R by transport Vec (v. fhalf Reals *_R Cross E y v <=_R 0_R) (X y) (W y) (eq_sym Vec (W y) (X y) e) h
-    have o : W y = 0 by modulus_zero_value E X b W i y z
-    have d : W y + X y = 0 by (calc W y + X y = W y + W y by sym e at X y = 0 + W y by o = 0 + 0 by o = 0 by gzero_left (vectors E) 0)
-    show y = 0 by ip_definite E y ((q y) (part_member E X W i y d))
-  qed ;
-
-Schema parts_right_continuous (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) : IsRightContinuous E P :=
-  (fn (r : Real) (x : Vec) (h : (Forall (s : Real) (l : r <_Reals s) -> (P s) x = x)) =>
-    (eq_sym Vec x ((P r) x)
-      (group_sub_zero (vectors E) x ((P r) x)
-        (exists_elim
-          (W. i. (perp_part_zero E (lessMultiple E T r) (less_bounded E T b r) W i (vsub E x ((P r) x)) (snd ((g r) x))
-              (transport Real (v. v <=_R 0_R) (formValue E T (vsub E x ((P r) x)) -_R r *_R sqnorm (vsub E x ((P r) x)))
-                (formValue E (lessMultiple E T r) (vsub E x ((P r) x)))
-                (eq_sym Real (formValue E (lessMultiple E T r) (vsub E x ((P r) x))) (formValue E T (vsub E x ((P r) x)) -_R r *_R sqnorm (vsub E x ((P r) x)))
-                  (less_value E T (fst b) r (vsub E x ((P r) x))))
-                (shifted_below_back Reals (formValue E T (vsub E x ((P r) x))) r (sqnorm (vsub E x ((P r) x)))
-                  (below_from_above Reals (formValue E T (vsub E x ((P r) x))) r (sqnorm (vsub E x ((P r) x))) (square_nonneg E (vsub E x ((P r) x)))
-                    (fn (s : Real) (l : r <_Reals s) =>
-                      ((fst (parts_split_values E T (fst b) m P g)) s (vsub E x ((P r) x))
-                        (calc (P s) (vsub E x ((P r) x))
-                          = vsub E ((P s) x) ((P s) ((P r) x))  by symmetric_sub E (P s) (parts_symmetric E T b m P g s) x ((P r) x)
-                          = vsub E x ((P s) ((P r) x))          by h s l
-                          = vsub E x ((P r) x)                  by parts_grow_strictly E T b m P g r s l x))))))))
-          (m r))))) ;
-
-Schema parts_are_spectral (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (P : Family) (g : GivesSpectralParts E T P) : IsSpectralFamily E T P :=
-  proof
-    have f : IsProjectionFamily E P by
-      (both (Forall (r : Real) -> SymmetricOperator E (P r)) (Forall (r s : Real) (l : r <=_R s) (x : Vec) -> (P s) ((P r) x) = (P r) x)
-        (fn (r : Real) => parts_symmetric E T b m P g r) (fn (r s : Real) (l : r <=_R s) (x : Vec) => parts_grow E T b m P g r s l x))
-    have fc : Both (IsProjectionFamily E P) (IsRightContinuous E P) by
-      both (IsProjectionFamily E P) (IsRightContinuous E P) f (parts_right_continuous E T b m P g)
-    have cv : Both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P) by
-      (both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P) (fn (r : Real) => parts_commute E T b m P g r)
-        (parts_split_values E T (fst b) m P g))
-    show IsSpectralFamily E T P by
-      both (Both (IsProjectionFamily E P) (IsRightContinuous E P)) (Both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P)) fc cv
-  qed ;
+Schema pair_family_is_spectral (T : Op) (t : SymmetricOperator E T) (P : Family) (f : IsWeightedFamily E T (fn (x : Vec) => x) P) : IsSpectralFamily E T P :=
+  (both (Both (IsProjectionFamily E P) (IsRightContinuous E P)) (Both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P)) (fst f)
+    (both (Forall (r : Real) -> Commute (vectors E) T (P r)) (SplitsValues E T P)
+      (fn (r : Real) => (pair_family_along E T P (snd (snd f)) r) T t (fn (x : Vec) => refl (T (T x))))
+      (pair_family_splits E T P (fst (snd f))))) ;
 
 End ;
 
@@ -392,38 +149,13 @@ open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
-Schema choice_for_vectors (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) : UniqueChoice Vec Vec :=
-  (fn (U : (Pi (x : Vec) -> (Pi (y : Vec) -> prop))) (h : (Forall (x : Vec) -> (Exists (y : Vec) * Both ((U x) y) (Forall (z : Vec) (k : (U x) z) -> z = y)))) =>
-    (exists_elim
-      (F. f. (exists_intro (g. (Forall (x : Vec) -> (U x) (g x))) (fn (x : Vec) => F (pair (r. Vec) 0_R x)) (fn (x : Vec) => f (pair (r. Vec) 0_R x))))
-      ((uc (fn (q : (Sigma (r : Real) * Vec)) (y : Vec) => (U (snd q)) y)) (fn (q : (Sigma (r : Real) * Vec)) => h (snd q))))) ;
-
-Schema moduli_exist (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T) : HasModuli E T :=
-  (fn (r : Real) => modulus_exists em E uc h (lessMultiple E T r) (less_bounded E T b r)) ;
-
-Schema spectral_part_exists (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T) (r : Real) (x : Vec)
-    : (Exists (u : Vec) * Both (PartIn E (NonpositivePart E (lessMultiple E T r)) x u) (Forall (z : Vec) (k : PartIn E (NonpositivePart E (lessMultiple E T r)) x z) -> z = u)) :=
-  (exists_elim
-    (W. i. (orthogonal_decomposition em E h (NonpositivePart E (lessMultiple E T r)) (part_closed E (lessMultiple E T r) (less_bounded E T b r) W i)
-        (part_subspace E (lessMultiple E T r) (less_bounded E T b r) W i) x))
-    (m r)) ;
-
-Schema spectral_parts_exist (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T) (m : HasModuli E T)
-    : (Exists (P : Family) * GivesSpectralParts E T P) :=
-  (exists_elim
-    (F. f. (exists_intro (P. GivesSpectralParts E T P) (fn (r : Real) (x : Vec) => F (pair (r. Vec) r x)) (fn (r : Real) (x : Vec) => f (pair (r. Vec) r x))))
-    ((uc (fn (q : (Sigma (r : Real) * Vec)) (u : Vec) => PartIn E (NonpositivePart E (lessMultiple E T (fst q))) (snd q) u))
-      (fn (q : (Sigma (r : Real) * Vec)) => spectral_part_exists em E h T b m (fst q) (snd q)))) ;
-
 # Each bounded symmetric operator T on a Hilbert space has a spectral family that commutes along T.
 Schema spectral_family_exists (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T)
     : (Exists (P : Family) * Both (IsSpectralFamily E T P) (Forall (r : Real) -> CommutesAlong E T (P r))) :=
-  ((fn (m : HasModuli E T) =>
-     (exists_elim
-       (P. g. (exists_intro (P. Both (IsSpectralFamily E T P) (Forall (r : Real) -> CommutesAlong E T (P r))) P
-           (both (IsSpectralFamily E T P) (Forall (r : Real) -> CommutesAlong E T (P r)) (parts_are_spectral E T b m P g)
-             (fn (r : Real) => parts_commute_along E T b m P g r))))
-       (spectral_parts_exist em E uc h T b m)))
-    (moduli_exist em E (choice_for_vectors em E uc) h T b)) ;
+  (exists_elim
+    (P. f. (exists_intro (P. Both (IsSpectralFamily E T P) (Forall (r : Real) -> CommutesAlong E T (P r))) P
+        (both (IsSpectralFamily E T P) (Forall (r : Real) -> CommutesAlong E T (P r)) (pair_family_is_spectral E T (fst b) P f)
+          (fn (r : Real) => pair_family_along E T P (snd (snd f)) r))))
+    (weighted_family_exists em E uc h T (fn (x : Vec) => x) (identity_pair E T b))) ;
 
 End ;

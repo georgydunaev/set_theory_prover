@@ -80,7 +80,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- squares ----
-Schema square_of_product (v y : Scalar) : v * v * (y * y) = v * y * (v * y) :=
+Schema product_squared (v y : Scalar) : v * v * (y * y) = v * y * (v * y) :=
   calc v * v * (y * y) = v * y * (v * y) by algebra ;
 Schema bounded_square (v M : Scalar) (h : |v| <= M) : v * v <= M * M :=
   fle_trans K (v * v) (|v * v|) (M * M) (fle_abs K (v * v)) (product_abs_below K v v M M h h) ;

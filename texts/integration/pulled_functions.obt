@@ -111,7 +111,7 @@ Schema back_translated (E : NormedSpace K) (c x : Vec E) : x +_E (-_E c) +_E c =
 Schema translated_twice (E : NormedSpace K) (c d x : Vec E) : x +_E c +_E d =_E x +_E (c +_E d) :=
   calc x +_E c +_E d =_E x +_E (c +_E d) by algebra ;
 Schema translated_by_zero (E : NormedSpace K) (x : Vec E) : x +_E 0_E =_E x := group_zero_right (vecs E) x ;
-Schema turned_twice (E : NormedSpace K) (x : Vec E) : -_E (-_E x) =_E x := group_neg_neg (vecs E) x ;
+Schema reflected_twice (E : NormedSpace K) (x : Vec E) : -_E (-_E x) =_E x := group_neg_neg (vecs E) x ;
 
 End ;
 
@@ -201,7 +201,7 @@ Schema reflected_measurable (t : ReflectionInvariant K E I) (f : NumFun K (Vec E
     t
     (fn (x : Vec E) => -_E x)
     t
-    (fn (x : Vec E) => turned_twice K E x)
+    (fn (x : Vec E) => reflected_twice K E x)
     f
     m) ;
 Schema reflected_square_integrable (t : ReflectionInvariant K E I) (f : NumFun K (Vec E))
@@ -218,7 +218,7 @@ Schema reflected_square_integrable (t : ReflectionInvariant K E I) (f : NumFun K
     t
     (fn (x : Vec E) => -_E x)
     t
-    (fn (x : Vec E) => turned_twice K E x)
+    (fn (x : Vec E) => reflected_twice K E x)
     f
     s) ;
 Schema reflected_product_integral (t : ReflectionInvariant K E I) (f g : NumFun K (Vec E)) (R : Scalar)
@@ -250,7 +250,7 @@ Schema reflected_inner_moved (t : ReflectionInvariant K E I) (f g : NumFun K (Ve
     (fn (x : Vec E) => -_E x)
     (fn (x : Vec E) => -_E x)
     t
-    (fn (x : Vec E) => turned_twice K E x)
+    (fn (x : Vec E) => reflected_twice K E x)
     f
     g
     R

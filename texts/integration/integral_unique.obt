@@ -181,7 +181,7 @@ Schema weave_bounded (u v : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) ->
 
 End ;
 
-Schema doubled_split (N : Nat) (k : Nat) : (Id Nat (nadd N (nadd k (nadd N k))) (nadd (nadd N k) (nadd N k))) :=
+Schema doubled_integral_split (N : Nat) (k : Nat) : (Id Nat (nadd N (nadd k (nadd N k))) (nadd (nadd N k) (nadd N k))) :=
   (eq_sym Nat (nadd (nadd N k) (nadd N k)) (nadd N (nadd k (nadd N k))) (nadd_assoc N k (nadd N k))) ;
 
 Section (K : OrderedField) ;
@@ -196,7 +196,7 @@ Schema tends_doubled (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : TendsTo K 
           N
           (fn (k : Nat) =>
             (transport Nat (z. |v z - a| <= e) (nadd N (nadd k (nadd N k))) (nadd (nadd N k) (nadd N k))
-              (doubled_split N k)
+              (doubled_integral_split N k)
               (j (nadd k (nadd N k)))))))
       ((h e) e0))) ;
 

@@ -1,6 +1,6 @@
 # program/mktds/mktds_set_theory.ML, mktds_added_axioms.ML, mktds_extension_derivations.ML, mktds_extension_set_proofs.ML, mktds_set_provability.ML, mktds_set_consistency.ML
 
-ZF as a coded theory that proves its own consistency scheme: the ZF part of item 6 of issue #39. Plan, with the choice between ways to code ZF: `docs/want/plans/PLAN_18_CODED_ZF.md`.
+ZF as a coded theory that proves its own consistency scheme: the ZF part of item 6 of issue #39. Plan, with the choice between ways to code ZF: `docs/want/plans/archive/PLAN_18_CODED_ZF.md`.
 
 ## The theory
 
