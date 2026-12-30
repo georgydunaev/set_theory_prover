@@ -187,12 +187,12 @@ local
       val inImg = belowElim r alpha m (fn a => fn _ => fn aA => fn eq =>
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI aA eq))))
     in subI K (img F alpha) uv inImg end
-  (* aOn, bOn : a, b in ON;  novel x : ~(F(x) in below(F|x,V));  F(a) = F(b)  ==>  a = b *)
+  (* novel x : ~(F(x) in below(F|x,V)): a new value differs from the earlier ones *)
   fun novel F x = Neg (In (app F x) (below (eRestrict (F,x)) eSets))
-  val lem_new_values_distinct = lawUnder "lem_new_values_distinct" [vF,vx,vy]
-    (fn [F,a,b] => [EInject (HPClassFunc F),Eq (dom F) on,In a on,In b on,novel F a,novel F b,Eq (app F a) (app F b)]
+  val lem_new_value_distinct = lawUnder "lem_new_value_distinct" [vF,vx,vy]
+    (fn [F,a,b] => [EInject (HPClassFunc F),Eq (dom F) on,In a on,In b a,novel F a,Eq (app F b) (app F a)]
       | _ => err "novelty")
-    (fn [F,a,b] => (fn [cf,domain,aOn,bOn,novelA,novelB,same] =>
+    (fn [F,a,b] => (fn [cf,domain,aOn,bIn,novelA,same] =>
         let
           fun valueSet m =
             let val t = #1 (dest_in (concl m))
@@ -200,24 +200,24 @@ local
                  [lift (ctxOf m) cf,rw (eqSym (lift (ctxOf m) domain)) (In t (dom F)) m] end
           val r = {F=F,cf=cf,dom=domain,valueSet=valueSet,step=fn _ => fn _ => err "novelty",ctx=ctxOf same,
                    exists=fn _ => err "novelty"}
-          val target = Eq a b
-          fun lower gl inner outer outerOn novelOuter eq =
-            let val gi = In inner outer :: gl
-                val m = hyp gi (In inner outer)
-                val v = belowIntro r (inV m) m (lift gi outerOn)
-                val moved = rw (lift gi eq) (In (app F outer) (below (eRestrict (F,outer)) eSets)) v
-            in botE (negE (lift gi novelOuter) moved) target end
-          val tri = trichotomy aOn bOn
-          val gl = ctxOf tri
-          val rest = #2 (dest_or (concl tri))
-          val g2 = rest :: gl
-        in orE tri (lower gl a b bOn novelB same)
-             (orE (hyp g2 rest) (hyp (target :: g2) target)
-                  (lower g2 b a aOn novelA (eqSym (lift g2 same)))) end
+        in negE novelA (rw same (In (app F a) (below (eRestrict (F,a)) eSets)) (belowIntro r (inV bIn) bIn aOn)) end
       | _ => err "novelty") | _ => err "novelty")
+  (* aOn, bOn : a, b in ON;  novelA, novelB : F(a), F(b) are new;  same : F(a) = F(b)  ==>  a = b *)
   fun distinctByNovelty (r : recursion) aOn bOn novelA novelB same =
-    citeLaw lem_new_values_distinct [#F r,#1 (dest_in (concl aOn)),#1 (dest_in (concl bOn))]
-      [#cf r,#dom r,aOn,bOn,novelA,novelB,same]
+    let
+      val a = #1 (dest_in (concl aOn)) and b = #1 (dest_in (concl bOn))
+      val tri = trichotomy aOn bOn
+      val gl = ctxOf tri
+      val (less,rest) = dest_or (concl tri)
+      val g2 = rest :: gl
+      val (equal,more) = dest_or rest
+      fun clash h outer inner outerOn novelOuter eq =
+        let fun up th = lift (gl_of h) th
+        in botE (citeLaw lem_new_value_distinct [#F r,outer,inner]
+                   [up (#cf r),up (#dom r),up outerOn,h,up novelOuter,up eq]) (Eq a b) end
+    in orE tri (clash (hyp (less :: gl) less) b a bOn novelB same)
+         (orE (hyp g2 rest) (hyp (equal :: g2) equal)
+              (clash (hyp (more :: g2) more) a b aOn novelA (eqSym (lift g2 same)))) end
 
   (* |X| c= ON and each alpha in |X| lies in every ordinal that X injects into. *)
   fun cardParts X m =

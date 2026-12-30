@@ -88,7 +88,7 @@ proof
 qed;
 
 abbrevTerm Rank (H) := {p | exists y. (exists a. a in ON /\ y c= (H)(a)) /\ p = (y, Least(H, y))};
-lemma lem_least_stage_function : forall H. Rank(H) class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x))
+lemma lem_least_stage_function : forall H. (exists R. R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(R) /\ R(x) = Least(H, x)))
 proof
   take H;
   have o : forall x. (exists a. a in ON /\ x c= (H)(a)) --> Least(H, x) set proof
@@ -118,7 +118,7 @@ proof
     note m = bwd (compr [Rank(H)] [(x, Least(H, x))]) (andI (lem_dunaev_pair_set [x, Least(H, x)] (andI k (o [x] h))) (exI {exists y. (exists a. a in ON /\ y c= (H)(a)) /\ (x, Least(H, x)) = (y, Least(H, y))} [x] (andI h (refl [(x, Least(H, x))]))));
     show by andI (lem_first_component_in_domain [Rank(H), x, Least(H, x)] m) (lem_single_valued_graph_value [Rank(H), x, Least(H, x)] s m);
   qed;
-  show Rank(H) class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x)) by andI (lem_class_function_from_graph [Rank(H)] (bwd (unfold def_pure_graph [Rank(H)]) p) s) r;
+  show by exI [Rank(H)] (andI (lem_class_function_from_graph [Rank(H)] (bwd (unfold def_pure_graph [Rank(H)]) p) s) r);
 qed;
 
 lemma lem_member_of_stage_function : forall H a b x. Stages(H) --> a in ON --> b in a --> x set --> x c= (H)(b) --> x in (H)(a)
@@ -143,40 +143,41 @@ qed;
 
 # Epsilon-induction. For a set x of sets y in stages, the union of the least a(y) is an ordinal S, and x c= H(S u+ {S}).
 abbrevTerm Covered (H) := {x | exists a. a in ON /\ x c= (H)(a)};
-abbrevTerm Ranks (H x) := (Rank(H))[x];
-abbrevTerm S (H x) := Union(Ranks(H, x));
+abbrevTerm Ranks (R x) := (R)[x];
+abbrevTerm S (R x) := Union(Ranks(R, x));
 lemma lem_stage_function_covers : forall H. Stages(H) --> (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)))
 proof
   take H; assume h;
+  obtain R where g : R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(R) /\ R(x) = Least(H, x)) by lem_least_stage_function [H];
+  note f = andE2 g;
   have s : forall x. x in Power(Covered(H)) --> x in Covered(H) proof
     take x; assume m;
     note p = fwd (elem def_power_class [Covered(H)] [x]) m;
-    note f = andE2 (lem_least_stage_function [H]);
     have c : forall y. y in x --> (exists a. a in ON /\ y c= (H)(a)) proof
       take y; assume n;
       show by andE2 (fwd (compr [Covered(H)] [y]) (subE (andE2 p) n));
     qed;
-    have t : forall z. z in Ranks(H, x) --> z in ON proof
+    have t : forall z. z in Ranks(R, x) --> z in ON proof
       take z; assume n;
-      obtain y where q : y in x /\ (Rank(H))(y) = z by andE2 (fwd (elem def_relational_image [Rank(H), x] [z]) n);
+      obtain y where q : y in x /\ R(y) = z by andE2 (fwd (elem def_relational_image [R, x] [z]) n);
       note e = c [y] (andE1 q);
       show by rewrite [eqTrans (eqSym (andE2 q)) (andE2 (f [y] (in_set (andE1 q)) e))] (andE1 (andE1 (lem_least_stage [H, y] e)));
     qed;
-    note o = lem_union_of_ordinal_set_in_on [Ranks(H, x)] (andI (thm_set_image [Rank(H), x] (andE1 p)) (subI t));
-    note S = use (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [S(H, x)] o;
-    have i : forall y. y in x --> y in (H)(S(H, x) u+ {S(H, x)}) proof
+    note o = lem_union_of_ordinal_set_in_on [Ranks(R, x)] (andI (thm_set_image [R, x] (andE1 p)) (subI t));
+    note S = use (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [S(R, x)] o;
+    have i : forall y. y in x --> y in (H)(S(R, x) u+ {S(R, x)}) proof
       take y; assume n;
       note e = c [y] n;
       note l = andE1 (lem_least_stage [H, y] e);
-      note r = bwd (elem def_relational_image [Rank(H), x] [Least(H, y)]) (andI (in_set (andE1 l)) (exI {exists a. a in x /\ (Rank(H))(a) = Least(H, y)} [y] (andI n (andE2 (f [y] (in_set n) e)))));
-      note g = lem_stage_function_monotone [H, Least(H, y), S(H, x)] h (andE1 l) o (thm_member_subclass_of_union [Ranks(H, x), Least(H, y)] r);
-      have k : forall z. z in y --> z in (H)(S(H, x)) proof
+      note r = bwd (elem def_relational_image [R, x] [Least(H, y)]) (andI (in_set (andE1 l)) (exI {exists a. a in x /\ R(a) = Least(H, y)} [y] (andI n (andE2 (f [y] (in_set n) e)))));
+      note g = lem_stage_function_monotone [H, Least(H, y), S(R, x)] h (andE1 l) o (thm_member_subclass_of_union [Ranks(R, x), Least(H, y)] r);
+      have k : forall z. z in y --> z in (H)(S(R, x)) proof
         take z; assume w;
         show by subE g (subE (andE2 l) w);
       qed;
-      show by lem_member_of_stage_function [H, S(H, x) u+ {S(H, x)}, S(H, x), y] h S (thm_in_own_successor [S(H, x)] (in_set o)) (in_set n) (subI k);
+      show by lem_member_of_stage_function [H, S(R, x) u+ {S(R, x)}, S(R, x), y] h S (thm_in_own_successor [S(R, x)] (in_set o)) (in_set n) (subI k);
     qed;
-    show x in Covered(H) by bwd (compr [Covered(H)] [x]) (andI (andE1 p) (exI [S(H, x) u+ {S(H, x)}] (andI S (subI i))));
+    show x in Covered(H) by bwd (compr [Covered(H)] [x]) (andI (andE1 p) (exI [S(R, x) u+ {S(R, x)}] (andI S (subI i))));
   qed;
   show forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) proof
     take x; assume m;

@@ -18,7 +18,7 @@ qed;
 
 lemma lem_set_rank_function_exists : exists R. (R class-function /\ Dom(R) = V) /\ Ranks(R)
 proof
-  obtain R where h : R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x)) by exI {exists R. R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x))} [{p | exists y. (exists a. a in ON /\ y c= (VStageGraph)(a)) /\ p = (y, Least(y))}] (lem_least_stage_function [VStageGraph]);
+  obtain R where h : R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x)) by lem_least_stage_function [VStageGraph];
   have g : forall x. x set --> x in Dom(R) /\ R(x) = Least(x) proof
     take x; assume s;
     show by use (andE2 h) [x] s (thm_every_set_in_von_neumann_stage [x] s);

@@ -58,7 +58,7 @@ proof
 qed;
 
 abbrevTerm Steps (S a) := {p | exists f. f set /\ p = (f, OrdIterationStep(S, a, f))};
-lemma lem_ordinal_iteration_step_function : forall S a. a set --> (Steps(S, a) class-function /\ Dom(Steps(S, a)) = V) /\ (forall f. f set --> (Steps(S, a))(f) = OrdIterationStep(S, a, f))
+lemma lem_ordinal_iteration_step_function : forall S a. a set --> (exists G. (G class-function /\ Dom(G) = V) /\ (forall f. f set --> G(f) = OrdIterationStep(S, a, f)))
 proof
   take S a; assume h;
   have m : forall g. g set --> (g, OrdIterationStep(S, a, g)) in Steps(S, a) proof
@@ -93,15 +93,15 @@ proof
     take f; assume k;
     show by lem_single_valued_graph_value [Steps(S, a), f, OrdIterationStep(S, a, f)] s (m [f] k);
   qed;
-  show (Steps(S, a) class-function /\ Dom(Steps(S, a)) = V) /\ (forall f. f set --> (Steps(S, a))(f) = OrdIterationStep(S, a, f)) by andI (andI (lem_class_function_from_graph [Steps(S, a)] (bwd (unfold def_pure_graph [Steps(S, a)]) p) s) (eqI (subI l) (subI r))) e;
+  show by exI [Steps(S, a)] (andI (andI (lem_class_function_from_graph [Steps(S, a)] (bwd (unfold def_pure_graph [Steps(S, a)]) p) s) (eqI (subI l) (subI r))) e);
 qed;
 
 lemma lem_ordinal_iteration_solution_exists : forall S a. a set --> (exists F. OrdIterationSolution(S, a, F))
 proof
   take S a; assume h;
-  note t = lem_ordinal_iteration_step_function [S, a] h;
-  obtain F where f : RecSolution(Steps(S, a), F) by andE1 (uniqueE (thm_transfinite_recursion [Steps(S, a)] (andE1 t)));
-  note d = fwd (unfold def_recursion_solution [Steps(S, a), F]) f;
+  obtain G where t : (G class-function /\ Dom(G) = V) /\ (forall f. f set --> G(f) = OrdIterationStep(S, a, f)) by lem_ordinal_iteration_step_function [S, a] h;
+  obtain F where f : RecSolution(G, F) by andE1 (uniqueE (thm_transfinite_recursion [G] (andE1 t)));
+  note d = fwd (unfold def_recursion_solution [G, F]) f;
   note c = andE1 (andE1 d);
   have s : forall b. b in ON --> F(b) = a u+ Union(Values(S, F, b)) proof
     take b; assume m;
@@ -110,7 +110,7 @@ proof
       take c; assume n;
       show by lem_restriction_value [F, b, c] (andI c (andI n (subE k n)));
     qed;
-    note g = use (fwd (lem_recursion_law_values [F, Steps(S, a), ON]) (andE2 d)) [b] m;
+    note g = use (fwd (lem_recursion_law_values [F, G, ON]) (andE2 d)) [b] m;
     note i = use (andE2 t) [Restrict(F, b)] (thm_set_restriction [F, b] c (in_set m));
     note j = unfold def_ordinal_iteration_step [S, a, Restrict(F, b)];
     have w : OrdIterationStep(S, a, Restrict(F, b)) = a u+ Union(Values(S, Restrict(F, b), b)) by rewrite [lem_restriction_domain [F, b] (andI c k)] j;

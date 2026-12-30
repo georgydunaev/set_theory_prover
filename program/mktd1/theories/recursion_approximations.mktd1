@@ -127,7 +127,7 @@ qed;
 abbrevFm Stage (G f b) := ApproxOn(G, f, b u+ {b});
 abbrevTerm Glue (G A) := {p | exists b. exists f. b in A /\ (Stage(G, f, b) /\ p in f)};
 abbrevFm Cover (G A) := isTransClass(A) /\ (forall x. x in A --> (exists f. Stage(G, f, x)));
-lemma lem_glued_function : forall G A. Cover(G, A) --> (Glue(G, A) class-function /\ Dom(Glue(G, A)) = A) /\ (forall b. forall f. b in A --> Stage(G, f, b) --> f c= Glue(G, A))
+lemma lem_glued_function : forall G A. Cover(G, A) --> (exists F. (F class-function /\ Dom(F) = A) /\ (forall b. forall f. b in A --> Stage(G, f, b) --> f c= F))
 proof
   take G A; assume h;
   have i : forall b f. b in A --> Stage(G, f, b) --> f c= Glue(G, A) proof
@@ -176,7 +176,7 @@ proof
     show by lem_first_component_in_domain [Glue(G, A), x, f(x)] (subE (i [x, f] n s) (thm_class_function_graph_pair [f, x] (andE1 a) d));
   qed;
   note c = lem_class_function_from_graph [Glue(G, A)] (bwd (unfold def_pure_graph [Glue(G, A)]) p) (bwd (unfold def_single_valued [Glue(G, A)]) u);
-  show (Glue(G, A) class-function /\ Dom(Glue(G, A)) = A) /\ (forall b. forall f. b in A --> Stage(G, f, b) --> f c= Glue(G, A)) by andI (andI c (eqI (subI l) (subI r))) i;
+  show by exI [Glue(G, A)] (andI (andI c (eqI (subI l) (subI r))) i);
 qed;
 
 # A class function that contains an approximation satisfies the recursion law on its domain.
@@ -191,14 +191,13 @@ proof
   show by rewrite [eqSym r] (eqTrans (eqSym v) (use (andE2 (andE2 a)) [B] m));
 qed;
 
-lemma lem_glued_law : forall G A. Cover(G, A) --> Law(Glue(G, A), G, A)
+lemma lem_glued_law : forall G A F. Cover(G, A) --> F class-function --> (forall b. forall f. b in A --> Stage(G, f, b) --> f c= F) --> Law(F, G, A)
 proof
-  take G A; assume h;
-  note g = lem_glued_function [G, A] h;
+  take G A F; assume h g i;
   show proof
     take B; assume m : B in A;
     obtain f where s : Stage(G, f, B) by use (andE2 h) [B] m;
-    show (Glue(G, A))(B) = G(Restrict(Glue(G, A), B)) by lem_law_of_larger_function [G, f, Glue(G, A), B u+ {B}, B] s (andE1 (andE1 g)) (use (andE2 g) [B, f] m s) (thm_in_own_successor [B] (in_set m));
+    show by lem_law_of_larger_function [G, f, F, B u+ {B}, B] s g (i [B, f] m s) (thm_in_own_successor [B] (in_set m));
   qed;
 qed;
 
@@ -206,10 +205,10 @@ lemma lem_recursion_approximation_glue : forall G A. A in ON --> (forall x. x in
 proof
   take G A; assume o c;
   note t = andE1 (fwd (unfold def_ordinal_class [A]) (lem_member_of_ordinals_is_ordinal [A] o));
-  note g = lem_glued_function [G, A] (andI t c);
-  have r : forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(Glue(G, A), x) = f) proof
+  obtain F where g : (F class-function /\ Dom(F) = A) /\ (forall b. forall f. b in A --> Stage(G, f, b) --> f c= F) by lem_glued_function [G, A] (andI t c);
+  have r : forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(F, x) = f) proof
     take x; assume m;
-    show forall f. ApproxOn(G, f, x) --> Restrict(Glue(G, A), x) = f proof
+    show forall f. ApproxOn(G, f, x) --> Restrict(F, x) = f proof
       take f; assume s;
       obtain k where q : Stage(G, k, x) by c [x] m;
       note a = andE1 (fwd (lem_approximation_expanded [G, f, x]) s);
@@ -220,15 +219,15 @@ proof
       qed;
       note i = lem_class_function_sub [f, k, x] (andE1 a) (andE1 b) (andE2 a) v;
       note j = use (andE2 g) [x, k] m q;
-      have w : forall p. p in f --> p in Glue(G, A) proof
+      have w : forall p. p in f --> p in F proof
         take p; assume n;
         show by subE j (subE i n);
       qed;
-      show Restrict(Glue(G, A), x) = f by lem_restriction_of_larger_graph [f, Glue(G, A), x] (andE1 a) (andE1 (andE1 g)) (subI w) (andE2 a);
+      show Restrict(F, x) = f by lem_restriction_of_larger_graph [f, F, x] (andE1 a) (andE1 (andE1 g)) (subI w) (andE2 a);
     qed;
   qed;
-  note l = bwd (lem_approximation_expanded [G, Glue(G, A), A]) (andI (andE1 g) (andI o (lem_glued_law [G, A] (andI t c))));
-  show exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f)) by exI [Glue(G, A)] (andI l r);
+  note l = bwd (lem_approximation_expanded [G, F, A]) (andI (andE1 g) (andI o (lem_glued_law [G, A, F] (andI t c) (andE1 (andE1 g)) (andE2 g))));
+  show exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f)) by exI [F] (andI l r);
 qed;
 
 # On the successor of A the approximation g gets one new pair, (A, G(g)).
@@ -375,13 +374,14 @@ proof
     show by lem_ordinal_recursion_approximation [G] (andE1 h) (andE2 h) [x u+ {x}] (use (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [x] m);
   qed;
   note k = andI lem_ordinals_transitive c;
-  note l = bwd (lem_recursion_law_values [Glue(G, ON), G, ON]) (lem_glued_law [G, ON] k);
-  note s = bwd (unfold def_recursion_solution [G, Glue(G, ON)]) (andI (andE1 (lem_glued_function [G, ON] k)) l);
+  obtain H where g : (H class-function /\ Dom(H) = ON) /\ (forall b. forall f. b in ON --> Stage(G, f, b) --> f c= H) by lem_glued_function [G, ON] k;
+  note l = bwd (lem_recursion_law_values [H, G, ON]) (lem_glued_law [G, ON, H] k (andE1 (andE1 g)) (andE2 g));
+  note s = bwd (unfold def_recursion_solution [G, H]) (andI (andE1 g) l);
   have u : forall F z. RecSolution(G, F) /\ RecSolution(G, z) --> F = z proof
     take F z; assume m;
     note a = fwd (unfold def_recursion_solution [G, F]) (andE1 m);
     note b = fwd (unfold def_recursion_solution [G, z]) (andE2 m);
     show by lem_recursion_graph_unique [G, F, z] (andE1 (andE1 a)) (andE1 (andE1 b)) (andE2 (andE1 a)) (andE2 (andE1 b)) (andI (andE2 a) (andE2 b));
   qed;
-  show exists! F. RecSolution(G, F) by uniqueI {exists! F. RecSolution(G, F)} (exI {exists F. RecSolution(G, F)} [Glue(G, ON)] s) u;
+  show exists! F. RecSolution(G, F) by uniqueI {exists! F. RecSolution(G, F)} (exI {exists F. RecSolution(G, F)} [H] s) u;
 qed;

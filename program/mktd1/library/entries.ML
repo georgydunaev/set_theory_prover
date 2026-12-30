@@ -4722,7 +4722,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),
   ("def_ordinal_successor_map", named_definition "The successor map on the ordinals" def_ordinal_successor_map_cert),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_sum_in_on", "thm_ordinal_sum_members"],
-    allowed = ["lem_ordinal_sum_congruence"] }
+    allowed = ["lem_ordinal_sum_one_step", "lem_ordinal_sum_congruence"] }
   ("def_ordinal_sum", named_definition "The sum of two ordinals" def_ordinal_sum_cert),
   ("def_ordinal_product_map", named_definition "The map that adds a to an ordinal" def_ordinal_product_map_cert),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_ordinal_product_in_on", "thm_ordinal_product_members"],
