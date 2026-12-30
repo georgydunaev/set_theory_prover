@@ -62,7 +62,17 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_reflection.ML` | PA proves each rule, as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_rules_provable.ML` | the rules lead from reflected numbers to reflected numbers (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_conditions.ML` | each true number is reflected, and the third derivability condition (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_numerals.ML` | numerals for all numbers there, also those that no numeral of PA names (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_numeral_sums.ML` | each number there has one numeral, and PA proves sums, products and differences of numerals (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_named.ML` | closed terms there as names of numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_tuples.ML` | PA decides for each numeral if it is the number of a tuple (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_refutation.ML` | PA refutes each step of a rule to a number that is not true (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_search.ML` | PA refutes each number that is not true, at its numeral (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_instances.ML` | PA proves true numbers and refutes others at each name, and generalises there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_open_formulas.ML` | the formula 'a is provable at the numeral of n', for a formula a with the free variable n (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |

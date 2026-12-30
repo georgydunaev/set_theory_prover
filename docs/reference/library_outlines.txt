@@ -274,6 +274,10 @@ differential_geometry/lie_bracket | The Lie bracket of vector fields
 differential_geometry/chart_curvature | The curvature tensor in a chart
 differential_geometry/curvature_in_charts | The curvature does not depend on the chart
 differential_geometry/chart_sectional | Sectional curvature in a chart
+differential_geometry/trace | The trace of a linear map
+differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
+differential_geometry/ricci | The Ricci and scalar curvature in a chart
+differential_geometry/flat_metric | Flat metrics
 differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
@@ -358,8 +362,18 @@ If Peano arithmetic proves a, it proves the formula "a is provable".
 mktds/mktds_fresh_names | Names that a code does not use
 mktds/mktds_complete_extensions | Complete extensions of Peano arithmetic
 A completeness theorem: what is in each complete extension is provable. So a proof in Peano arithmetic can be found by reasoning about such an extension.
+mktds/mktds_extension_truth | What a formula says in such an extension
+mktds/mktds_extension_arithmetic | Arithmetic in such an extension
 mktds/mktds_extension_provability | The second condition of Hilbert, Bernays and Löb
+mktds/mktds_extension_reflection | A formula said of a term
 mktds/mktds_extension_conditions | The third condition of Hilbert, Bernays and Löb
 Peano arithmetic proves: if a is provable, then it is provable that a is provable.
 mktds/mktds_provability_conditions | The theorems of Löb and Gödel for Peano arithmetic
 arithmetic_provability takes a set a to the formula "a is provable". It is a provability operator with fixed points, and no hypothesis is left.
+# The consistency of Peano arithmetic, number by number
+mktds/mktds_extension_numerals | The numeral of a number
+mktds/mktds_extension_open_formulas | Formulas about the numeral of a number
+mktds/mktds_open_provability | Provable at each numeral
+open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
+mktds/mktds_consistency_selector | The consistency scheme and its selector
+Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
