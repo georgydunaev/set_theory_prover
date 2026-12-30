@@ -88,3 +88,53 @@ Schema mean_four (t : Scalar) (g1 g2 g3 g4 : NumFun K (Vec Line)) (b1 : IsBump K
     (fn (t : Scalar) (g : NumFun K (Vec Line)) (b : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s))) => (mean_multiple K J w d t g b))
     t g1 g2 g3 g4 b1 b2 b3 b4) ;
 End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (w : BumpIntegral K (fieldNormed K) J) (m : SameWhenMoved K J) (a : (el (vecs E))) (d : (rel (ring K))) (f g : NumFun K (el (vecs E))) (p : IsBump K E f) (q : IsBump K E g) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let OnLine := (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) ;
+let T s := (wideTent K d s) ;
+Schema shifts_swapped (x u v : Vec E) : (x +_E u) +_E v =_E (x +_E v) +_E u := (calc (x +_E u) +_E v =_E (x +_E v) +_E u by algebra) ;
+Schema mean_moved (x u : Vec E) : (tentMean K E J a d f) (x +_E u) = J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u)) :=
+  (snd (simple_same K (Vec Line) OnLine J w (fn (s : Scalar) => (wideTent K d s) * f ((x +_E u) +_E s \Scaling_E a)) (ray_weighted K E J w m a d f p d (x +_E u)) (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u))
+    (fn (s : Scalar) => (eq_map (Vec E) Scalar (z. (wideTent K d s) * f z) ((x +_E u) +_E s \Scaling_E a) ((x +_E s \Scaling_E a) +_E u) (shifts_swapped K E J w m a d f g p q x u (s \Scaling_E a)))))) ;
+Schema mean_gap (x u v : Vec E) (t : Scalar)
+    : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a))))
+       (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a)))
+         = (((tentMean K E J a d f) (x +_E u) + (tentMean K E J a d f) (x +_E v)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x) :=
+  ((fn (z : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a))))
+       (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a)))
+         = ((J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u)) + J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E v))) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x)) =>
+      (both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a))))
+       (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a)))
+         = (((tentMean K E J a d f) (x +_E u) + (tentMean K E J a d f) (x +_E v)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x)
+        (fst z)
+        (eq_trans Scalar (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E u) + f ((x +_E s \Scaling_E a) +_E v)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - t * g (x +_E s \Scaling_E a))))
+          (((J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u)) + J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E v))) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x)
+          ((((tentMean K E J a d f) (x +_E u) + (tentMean K E J a d f) (x +_E v)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x)
+          (snd z)
+          (eq_map2 Scalar Scalar Scalar (h. k. ((h + k) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - t * (tentMean K E J a d g) x) (J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u))) ((tentMean K E J a d f) (x +_E u)) (J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E v))) ((tentMean K E J a d f) (x +_E v))
+            (eq_sym Scalar ((tentMean K E J a d f) (x +_E u)) (J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E u))) (mean_moved K E J w m a d f g p q x u))
+            (eq_sym Scalar ((tentMean K E J a d f) (x +_E v)) (J (fn (s : Scalar) => (wideTent K d s) * f ((x +_E s \Scaling_E a) +_E v))) (mean_moved K E J w m a d f g p q x v))))))
+    (mean_four K J w d t (fn (s : Scalar) => f ((x +_E s \Scaling_E a) +_E u)) (fn (s : Scalar) => f ((x +_E s \Scaling_E a) +_E v)) (fn (s : Scalar) => f (x +_E s \Scaling_E a)) (fn (s : Scalar) => g (x +_E s \Scaling_E a))
+      (ray_weighted K E J w m a d (fn (z : Vec E) => f (z +_E u)) (bump_translated K E f p u) d x) (ray_weighted K E J w m a d (fn (z : Vec E) => f (z +_E v)) (bump_translated K E f p v) d x) (ray_weighted K E J w m a d f p d x) (ray_weighted K E J w m a d g q d x))) ;
+Schema scaled_error (c c' y r : Scalar) (e : c' * r <= c) : (c' * (y * y)) * r <= c * (y * y) :=
+  (fle_eq K ((y * y) * (c' * r)) ((c' * (y * y)) * r) ((y * y) * c) (c * (y * y)) (calc (y * y) * (c' * r) = (c' * (y * y)) * r by algebra) (calc (y * y) * c = c * (y * y) by algebra) (fmul_le K (c' * r) c (y * y) (fsquare_nonneg K y) e)) ;
+# If g is the second derivative of f in the direction b, then the mean of g is that of the mean of f.
+Schema mean_keeps_second (i : J (fn (s : Scalar) => (wideTent K d s)) = d * d + d * d) (b : Vec E) (h : IsSecondDerivativeAlong K E b f g) : IsSecondDerivativeAlong K E b (tentMean K E J a d f) (tentMean K E J a d g) :=
+  (fn (c : Scalar) (c0 : 0 < c) =>
+    (exists_elim (c'. k. (exists_elim (r. t.
+          (exists_intro (r. Both (0 < r) (Forall (y : Scalar) (l : |y| < r) (x : Vec E) -> |(((tentMean K E J a d f) (x +_E y \Scaling_E b) + (tentMean K E J a d f) (x +_E (-y) \Scaling_E b)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - (y * y) * (tentMean K E J a d g) x| <= c * (y * y))) r
+            (both (0 < r) (Forall (y : Scalar) (l : |y| < r) (x : Vec E) -> |(((tentMean K E J a d f) (x +_E y \Scaling_E b) + (tentMean K E J a d f) (x +_E (-y) \Scaling_E b)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - (y * y) * (tentMean K E J a d g) x| <= c * (y * y)) (fst t)
+              (fn (y : Scalar) (l : |y| < r) (x : Vec E) =>
+                (fle_trans K (|(((tentMean K E J a d f) (x +_E y \Scaling_E b) + (tentMean K E J a d f) (x +_E (-y) \Scaling_E b)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - (y * y) * (tentMean K E J a d g) x|) ((c' * (y * y)) * (d * d + d * d)) (c * (y * y))
+                  (transport Scalar (z. |z| <= (c' * (y * y)) * (d * d + d * d))
+                    (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E y \Scaling_E b) + f ((x +_E s \Scaling_E a) +_E (-y) \Scaling_E b)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - (y * y) * g (x +_E s \Scaling_E a))))
+                    ((((tentMean K E J a d f) (x +_E y \Scaling_E b) + (tentMean K E J a d f) (x +_E (-y) \Scaling_E b)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - (y * y) * (tentMean K E J a d g) x)
+                    (snd (mean_gap K E J w m a d f g p q x (y \Scaling_E b) ((-y) \Scaling_E b) (y * y)))
+                    (mean_below K J w d i (fn (s : Scalar) => ((f ((x +_E s \Scaling_E a) +_E y \Scaling_E b) + f ((x +_E s \Scaling_E a) +_E (-y) \Scaling_E b)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - (y * y) * g (x +_E s \Scaling_E a))
+                      (fst (mean_gap K E J w m a d f g p q x (y \Scaling_E b) ((-y) \Scaling_E b) (y * y))) (c' * (y * y)) (fn (s : Scalar) (j : |s| <= |d|) => ((((snd t) y) l) (x +_E s \Scaling_E a)))))
+                  (scaled_error K E J w m a d f g p q c c' y (d * d + d * d) (snd (snd k))))))))
+        ((h c') (fst k))))
+      (small_factor K (d * d + d * d) c (fadd_nonneg K (d * d) (d * d) (fsquare_nonneg K d) (fsquare_nonneg K d)) c0))) ;
+End ;
