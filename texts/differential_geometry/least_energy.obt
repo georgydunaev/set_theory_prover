@@ -6,6 +6,7 @@
 #   moves_rescaled         a curve on [0, 1], run over the times [a, b]
 #   least_energy_shortest  a curve of least energy has constant speed, and its length is the distance of its end points
 #   shortest_least_energy  a curve of constant speed whose length is the distance of its end points has the least energy
+#   power_least_energy     both on an open set of K^n, where the premises on the space are proved
 #
 # Idea. For a curve on [a, b] with the length L and the energy En, L^2 <= 2 (b - a) En, with equality only for constant speed (energy_equality). The shortest
 # geodesic between the end points, run over [a, b] with constant speed, has 2 (b - a) En = d^2. So a curve of least energy has L^2 <= d^2.
@@ -100,6 +101,36 @@ Schema joined_by_curve_of (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)
         (both (a <= b) (IsCurve K E W g c c' s a b) ab h)
         (both (Both (c a =_E c a) (c b =_E c b)) (IsLength K s a b L) (both (c a =_E c a) (c b =_E c b) (refl (c a)) (refl (c b))) l)))) ;
 
+# a curve on [0, 1] with the constant speed d, run over [a, b]
+Schema run_evenly (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (X V : Path K E) (moves : CurveMoves K E W X V 0 1)
+    (d : Scalar) (d0 : 0 <= d) (speed : (Forall (u : Scalar) (i : 0 <= u) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q)
+    (a b k' : Scalar) (k0 : 0 <= k') (one' : k' * (b - a) = 1) : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k' * d) a b) (Both (c a =_E p) (c b =_E q))) :=
+  proof
+    have run : Both (IsCurve K E W g (fn (t : Scalar) => X (runTime K k' a t)) (fn (t : Scalar) => k' \Scaling_E V (runTime K k' a t)) (fn (u : Scalar) => k' * d) a b) (Both ((fn (t : Scalar) => X (runTime K k' a t)) a =_E p) ((fn (t : Scalar) => X (runTime K k' a t)) b =_E q)) by
+      (both (IsCurve K E W g (fn (t : Scalar) => X (runTime K k' a t)) (fn (t : Scalar) => k' \Scaling_E V (runTime K k' a t)) (fn (u : Scalar) => k' * d) a b)
+        (Both (X (runTime K k' a a) =_E p) (X (runTime K k' a b) =_E q))
+        (constant_speed_curve K E W g (fn (t : Scalar) => X (runTime K k' a t)) (fn (t : Scalar) => k' \Scaling_E V (runTime K k' a t)) (k' * d)
+          (fmul_nonneg K k' d k0 d0) a b (moves_rescaled K E W X V moves k' a b k0 one')
+          (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+            (eq_trans Scalar (k' * d * (k' * d)) (k' * (k' * (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))))
+              (((g (X (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u)))
+              (eq_trans Scalar (k' * d * (k' * d)) (k' * (k' * (d * d))) (k' * (k' * (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))))
+                (calc k' * d * (k' * d) = k' * (k' * (d * d)) by algebra)
+                (eq_map Scalar Scalar (z. k' * (k' * z)) (d * d) (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))
+                  ((speed (runTime K k' a u)) (run_time_start K k' a u k0 i))))
+              (eq_sym Scalar (((g (X (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u)))
+                (k' * (k' * (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))))
+                (scaled_square K E W g m (X (runTime K k' a u)) (((fst moves) (runTime K k' a u)) (run_time_start K k' a u k0 i) (run_time_end K E k' a b u k0 one' j)) k' (V (runTime K k' a u)))))))
+        (both (X (runTime K k' a a) =_E p) (X (runTime K k' a b) =_E q)
+          (eq_trans (Vec E) (X (runTime K k' a a)) (X 0) p
+            (eq_map Scalar (Vec E) (z. X z) (runTime K k' a a) 0 (calc k' * (a - a) = 0 by algebra)) start)
+          (eq_trans (Vec E) (X (runTime K k' a b)) (X 1) q (eq_map Scalar (Vec E) (z. X z) (runTime K k' a b) 1 one')
+            e)))
+    show (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k' * d) a b) (Both (c a =_E p) (c b =_E q))) by
+      (exists_intro (c. (Exists (c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k' * d) a b) (Both (c a =_E p) (c b =_E q)))) (fn (t : Scalar) => X (runTime K k' a t))
+        (exists_intro (c'. Both (IsCurve K E W g (fn (t : Scalar) => X (runTime K k' a t)) c' (fn (u : Scalar) => k' * d) a b) (Both ((fn (t : Scalar) => X (runTime K k' a t)) a =_E p) ((fn (t : Scalar) => X (runTime K k' a t)) b =_E q))) (fn (t : Scalar) => k' \Scaling_E V (runTime K k' a t)) run))
+  qed ;
+
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E)))
@@ -135,6 +166,30 @@ Schema least_energy_below (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : 
       (both (L = r * (b - a)) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) same
         (energy_equality em K complete E W g c c' s a b ab h L l En e equal))
   qed ;
+# the same with a curve of constant speed whose length is the distance d
+Schema least_energy_compared (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
+    (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
+    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (d : Scalar) (d0 : 0 <= d) (di : RiemannianDistance K E W g (c a) (c b) d) (c2 c2' : Path K E)
+    (h2 : IsCurve K E W g c2 c2' (fn (u : Scalar) => inv (b - a) * d) a b) (x : c2 a =_E c a) (y : c2 b =_E c b)
+    : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
+  proof
+    have gap : 0 < b - a by fsub_pos K a b ab
+    have one' : inv (b - a) * (b - a) = 1 by finv_left K (b - a) (fpos_ne_zero K (b - a) gap)
+    have long : inv (b - a) * d * (b - a) = d by
+      (eq_trans Scalar (inv (b - a) * d * (b - a)) (inv (b - a) * (b - a) * d) d (calc inv (b - a) * d * (b - a) = inv (b - a) * (b - a) * d by algebra)
+        (eq_trans Scalar (inv (b - a) * (b - a) * d) (1 * d) d (eq_map Scalar Scalar (z. z * d) (inv (b - a) * (b - a)) 1 one') (calc 1 * d = d by algebra)))
+    have result : Both (L = inv (b - a) * d * (b - a)) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) by
+      (least_energy_below em K complete E W g c c' s a b ab h L l En e least uc
+        c2 c2' (inv (b - a) * d) (fmul_nonneg K (inv (b - a)) d (fst (finv_pos K (b - a) gap)) d0) h2 x y
+        (fle_eq K d (inv (b - a) * d * (b - a)) L L (eq_sym Scalar (inv (b - a) * d * (b - a)) d long) (refl L)
+          ((fst di) L (joined_by_curve_of K E W g c c' s a b (fst ab) h L l))))
+    show Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) by
+      (both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))
+        (transport Scalar (z. RiemannianDistance K E W g (c a) (c b) z) d L
+          (eq_sym Scalar L d (eq_trans Scalar L (inv (b - a) * d * (b - a)) d (fst result) long)) di)
+        (snd result))
+  qed ;
 # the other direction: constant speed and the length of the distance
 Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
@@ -148,5 +203,111 @@ Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (P
             (transport (Vec E) (z. JoinedByCurve K E W g (c a) z L2) (c2 b) (c b) y
               (transport (Vec E) (z. JoinedByCurve K E W g z (c2 b) L2) (c2 a) (c a) x (joined_by_curve_of K E W g c2 c2' s2 a b (fst ab) h2 L2 l2))))))
       (length_exists em K complete E W g uc c2 c2' s2 a b (fst ab) h2))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
+    (uc : AllUniqueChoice K) (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g)
+    (xp : Fun K (normedProduct K E E) E) (ie : IsExponential K E W (acceleration K E G) xp)
+    (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)
+    (all : (Forall (p : (el (vecs E))) (ip : (W p)) (v : (el (vecs E))) -> ((ExpSet K E W (acceleration K E G) p) v)))
+    (cm : ComparedOn K E W g) (bb : (Forall (p : (el (vecs E))) (ip : (W p)) -> (BoundedBelowNear K E W g p))) (cl : AlwaysClusters K E) ;
+open normed_signs K ;
+
+# ---- for a complete metric ----
+
+# on an endless geodesic the square of the speed is the one at the time 0
+Schema endless_same_speed (X V : Path K E) (h : EndlessGeodesic K E W (acceleration K E G) X V) (p v : Vec E) (start : X 0 =_E p) (y : V 0 =_E v)
+    (d : Scalar) (dd : d * d = ((g p) v) v) (u : Scalar) (i : 0 <= u) : d * d = ((g (X u)) (V u)) (V u) :=
+  (eq_trans Scalar (d * d) (((g p) v) v) (((g (X u)) (V u)) (V u)) dd
+    (eq_sym Scalar (((g (X u)) (V u)) (V u)) (((g p) v) v)
+      (eq_trans Scalar ((speedSquare K E g X V) u) ((speedSquare K E g X V) 0) (((g p) v) v)
+        (endless_speed em K E complete hE W o G g (fst lc) (snd (snd lc)) X V h u i)
+        (eq_map2 (Vec E) (Vec E) Scalar (p. v. ((g p) v) v) (X 0) p (V 0) v start y)))) ;
+Schema endless_unit_moves (X V : Path K E) (h : EndlessGeodesic K E W (acceleration K E G) X V) : CurveMoves K E W X V 0 1 :=
+  (unit_part_moves em K E complete hE W (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) X V (0 - 1) (1 + 1)
+    (fn (u : Scalar) (i : 0 - 1 < u) (j : u < 1 + 1) => h u) (below_zero_one K E)
+    (flt_eq K (1 + 0) 1 (1 + 1) (1 + 1) (calc 1 + 0 = 1 by algebra) (refl (1 + 1)) (flt_add_left K 0 1 1 (fzero_lt_one K)))) ;
+Schema exponential_start (p : Vec E) (ip : W p) (v : Vec E) : (rayPath K E (fromPoint K E xp p) v) 0 =_E p :=
+  (ray_start em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) (acceleration_spray K E W G k) p ip
+    (fromPoint K E xp p) (ie p) v) ;
+Schema exponential_velocity (p : Vec E) (ip : W p) (v : Vec E)
+    : (Exists (V : Path K E) * Both (EndlessGeodesic K E W (acceleration K E G) (rayPath K E (fromPoint K E xp p) v) V) (V 0 =_E v)) :=
+  (exponential_endless em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)
+    (acceleration_spray K E W G k) p ip (fromPoint K E xp p) (ie p)
+    (from_point_smooth em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) xp sx p)
+    ((all p) ip) v) ;
+# the geodesic t -> exp_p(t v), run over [a, b] with r (b - a) = 1, has the constant speed r |v|
+Schema geodesic_over (p : Vec E) (ip : W p) (q : Vec E) (v : Vec E) (d : Scalar) (d0 : 0 <= d) (dd : d * d = ((g p) v) v) (e : (fromPoint K E xp p) v =_E q)
+    (a b r : Scalar) (r0 : 0 <= r) (one' : r * (b - a) = 1)
+    : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => r * d) a b) (Both (c a =_E p) (c b =_E q))) :=
+  (exists_elim
+    (V. z. (run_evenly K E W g (fst lc) (rayPath K E (fromPoint K E xp p) v) V (endless_unit_moves em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z)) d d0
+        (endless_same_speed em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z) p v (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v) (snd z) d dd)
+        p q (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v)
+        (eq_trans (Vec E) ((rayPath K E (fromPoint K E xp p) v) 1) ((fromPoint K E xp p) v) q (eq_map (Vec E) (Vec E) (z. (fromPoint K E xp p) z) (1 \Scaling_E v) v (one_scaled K E v)) e)
+        a b r r0 one'))
+    (exponential_velocity em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v)) ;
+Schema least_energy_with (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
+    (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En) (ia : W (c a))
+    (v : Vec E) (d : Scalar) (d0 : 0 <= d) (dd : d * d = ((g (c a)) v) v) (y : (fromPoint K E xp (c a)) v =_E c b)
+    (di : RiemannianDistance K E W g (c a) (c b) d)
+    : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
+  (exists_elim
+    (c2. y1. (exists_elim
+        (c2'. y. (least_energy_compared em K complete E W g c c' s a b ab h L l En e least
+            ((uc (normedProduct K (fieldNormed K) (fieldNormed K))) (fieldNormed K)) d d0 di c2 c2' (fst y) (fst (snd y)) (snd (snd y))))
+        y1))
+    (geodesic_over em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (c a) ia (c b) v d d0 dd y a b (inv (b - a)) (fst (finv_pos K (b - a) (fsub_pos K a b ab)))
+      (finv_left K (b - a) (fpos_ne_zero K (b - a) (fsub_pos K a b ab))))) ;
+Schema curve_starts_inside (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' s a b) : W (c a) :=
+  (((fst (fst h)) a) (fle_refl K a)) ab ;
+# Corollary 5.1.17. The length of c is the distance of its end points, and its speed is L / (b - a) at each time.
+Schema least_energy_shortest (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
+    (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
+    : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
+  (exists_elim
+    (v. x1. (exists_elim
+        (d. x. (least_energy_with em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl c c' s a b ab h L l En e least
+            (curve_starts_inside em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl c c' s a b (fst ab) h)
+            v d (fst (fst x)) (snd (fst x)) (fst (snd x)) (fst (snd (snd x)))))
+        x1))
+    (shortest_geodesic em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (c a) (curve_starts_inside em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl c c' s a b (fst ab) h) (c b) L
+      (joined_by_curve_of K E W g c c' s a b (fst ab) h L l))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- an open set of K^n with a complete metric ----
+# Both directions of 5.1.17: a curve has the least energy exactly if its length is the distance of its end points and its speed is constant.
+# Example: a part of a great circle that is at most half of it has the least energy, in a chart that contains it.
+# Counterexample: a great circle run once: its speed is constant, but the constant curve joins the same points with the energy 0.
+Schema power_least_energy (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueChoice K) (W : Sets (Vec (normedPower K n)))
+    (G : ConnectionMap K (normedPower K n)) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar))
+    (S : CompleteChart K (normedPower K n) W G g) (lc : LeviCivitaIn K (normedPower K n) W g G)
+    (xp : Fun K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n))
+    (ie : IsExponential K (normedPower K n) W (acceleration K (normedPower K n) G) xp)
+    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n) (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
+    (c c' : Path K (normedPower K n)) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K (normedPower K n) W g c c' s a b)
+    (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K (normedPower K n) g c c' a b En)
+    : (Both (Forall (least : HasLeastEnergy K (normedPower K n) W g c a b En) -> Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)))
+        (Forall (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) -> HasLeastEnergy K (normedPower K n) W g c a b En)) :=
+  (both (Forall (least : HasLeastEnergy K (normedPower K n) W g c a b En) -> Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)))
+    (Forall (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) -> HasLeastEnergy K (normedPower K n) W g c a b En)
+    (fn (least : HasLeastEnergy K (normedPower K n) W g c a b En) =>
+      (least_energy_shortest em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W (fst (fst (fst S))) G (snd (fst (fst S))) g lc
+        (fst (snd S)) xp ie sx
+        (fn (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n)) =>
+          exponential_from_complete em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W G g S p ip v)
+        (fst (snd (snd S)))
+        (fn (p : Vec (normedPower K n)) (ip : W p) =>
+          power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W (fst (fst (fst S))) g (fst lc) (fst (snd S)) p ip)
+        (clusters_power em K complete n) c c' s a b ab h L l En e least))
+    (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
+      (shortest_least_energy em K complete (normedPower K n) W g (fst lc) ((uc (normedProduct K (fieldNormed K) (fieldNormed K))) (fieldNormed K))
+        c c' s a b ab h L l En e (meanValue K L (b - a)) (snd x) (fst x)))) ;
 
 End ;
