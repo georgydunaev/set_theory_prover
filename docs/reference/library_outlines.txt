@@ -360,6 +360,8 @@ functional_analysis/function_exists | Functions of a bounded self-adjoint operat
 functional_analysis/continuous_functions | The functional calculus for continuous functions
 functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
 functional_analysis/spectral_mapping | The spectral mapping theorem
+functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
+functional_analysis/complex_functions | The functional calculus for complex functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
