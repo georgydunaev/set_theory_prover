@@ -103,7 +103,7 @@ in
       val pairsInduction = law1 (name "pairs_induction") vR (fn W => suppose [] (listClosed c W) (leastInduction elemIff P W))
       fun ruleAt i ts facts = apply closure pairsClosed P i ts facts
       (* what <l,u> in P says: l is a list, u a formula, and one of the two rules gives the pair *)
-      val [q,g,w] = List.tabulate (3,fn _ => DefGen.fresh_var ())
+      val (q,g,w) = (vari "p",vari "g",vari "v")
       fun step (l,u) (q,g,w) = conjAll [Eq l (pr (q,g)),Eq u (more (q,w)),In (pr (g,w)) P]
       fun someStep (l,u) = Ex q (Ex g (Ex w (step (l,u) (EVar q,EVar g,EVar w))))
       fun read (l,u) = conjAll [In l contextCodes,In u formulaCodes,In (pr (l,u)) P,Or (And (Eq l emp) (Eq u none)) (someStep (l,u))]

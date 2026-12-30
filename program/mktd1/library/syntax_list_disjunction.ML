@@ -2,6 +2,7 @@
 
    thm_derivable_list_disjunction          it follows from each member,
    thm_derivable_from_list_disjunction     q follows from it iff q follows from each member: the use by cases,
+   thm_derivable_from_empty_list_disjunction   from the disjunction of the empty list follows every formula,
    thm_derivable_from_longer_list_disjunction, thm_derivable_one_member_disjunction   the list with one formula more, and with one formula,
    thm_derivable_larger_list_disjunction   a list that has all members of another one. *)
 use "mktd1/library/syntax_list_derivations.ML";
@@ -11,6 +12,7 @@ local
   val (vD,vg,vl,vk,vp,vq) = (vari "D",vari "g",vari "l",vari "k",vari "p",vari "q")
   fun subject m = #1 (dest_in (concl m))
   val [firstAxiom,secondAxiom,casesAxiom,emptyAxiom] = List.tabulate (4,fn i => ("DisjunctionAxiom",i))
+  fun member m = #1 (DunaevPairRules.pairParts (subject m))
   fun codeFact lC = use (allE thm_list_disjunction_code_is_formula [subject lC]) lC
   fun longer pF lC = use (allE thm_list_disjunction_code_longer [subject pF,subject lC]) (both pF lC)
   fun derivesList D g l = derives D (g,listDisjunctionCode l)
@@ -23,10 +25,10 @@ local
     in rw (eqSym (longer pF lC)) (derivesList D (subject gC) (subject (longerContext pF lC))) th end
   (* by cases on the last theorem of lem_context_member_cases *)
   fun byCases m (q,l) first later =
-    let val cases = use (allE lem_context_member_cases [#1 (DunaevPairRules.pairParts (subject m)),q,l]) m
+    let val cases = use (allE lem_context_member_cases [member m,q,l]) m
         val (a,b) = dest_or (concl cases)
     in orE cases (first (hyp (a :: gl_of m) a)) (later (hyp (b :: gl_of m) b)) end
-  fun noMember m goal = botE (negE (at (allE lem_empty_context_no_member [#1 (DunaevPairRules.pairParts (subject m))]) m) m) goal
+  fun noMember m goal = botE (negE (at (allE lem_empty_context_no_member [member m]) m) m) goal
 in
   val thm_derivable_list_disjunction = law "thm_derivable_list_disjunction" [vD,vg,vl,vp] (fn [D,g,l,p] =>
       suppose [] (conjAll [In g contextCodes,inContext p l,derives D (g,p)]) (fn a =>
@@ -34,13 +36,13 @@ in
           val [gC,m,d] = splitAnd 3 a
           val lC = andE2 (use (allE lem_context_member_parts [p,l]) m)
           fun P l = allIn l (fn p => Impl (derives D (g,p)) (derivesList D g l))
-          fun goal l m = Impl (derives D (g,#1 (DunaevPairRules.pairParts (subject m)))) (derivesList D g l)
+          fun goal l m = Impl (derives D (g,member m)) (derivesList D g l)
           val all = forContexts (gl_of a) P
             (allInI (gl_of a) emp (fn p => Impl (derives D (g,p)) (derivesList D g emp)) (fn m => noMember m (goal emp m)))
             (fn pF => fn lC => fn th =>
               let val l' = subject (longerContext pF lC)
               in allInI (gl_of th) l' (fn p => Impl (derives D (g,p)) (derivesList D g l')) (fn m =>
-                   let val p = #1 (DunaevPairRules.pairParts (subject m))
+                   let val p = member m
                    in suppose (gl_of m) (derives D (g,p)) (fn d => byCases (at m d) (subject pF,subject lC)
                         (fn e => extend D (at gC e) (at pF e) (at lC e) 0 (rw e (derives D (g,subject pF)) (at d e)))
                         (fn n => extend D (at gC n) (at pF n) (at lC n) 1 (use (allInE (at th n) n) (at d n)))) end) end) lC
@@ -48,7 +50,7 @@ in
     | _ => err "thm_derivable_list_disjunction")
 
   fun fromMember D gC m d = use (allE thm_derivable_list_disjunction [D,subject gC,#2 (DunaevPairRules.pairParts (subject m)),
-                                                                      #1 (DunaevPairRules.pairParts (subject m))]) (joinAnd [gC,m,d])
+                                                                      member m]) (joinAnd [gC,m,d])
   (* from rF, g |- q and p, g |- r to p, g |- q *)
   fun through D gC pF rF qF whole step =
     let val hC = longerContext pF gC
@@ -93,6 +95,11 @@ in
 
   fun casesOf D gC lC qF = use (allE thm_derivable_from_list_disjunction [D,subject gC,subject lC,subject qF]) (joinAnd [gC,lC,qF])
 
+  val thm_derivable_from_empty_list_disjunction = law3 "thm_derivable_from_empty_list_disjunction" (vD,vg,vq) (fn D => fn g => fn q =>
+    suppose [] (And (In g contextCodes) (In q formulaCodes)) (fn a =>
+      bwd (casesOf D (andE1 a) (lift (gl_of a) emptyContextFact) (andE2 a))
+        (allInI (gl_of a) emp (fn p => derives D (pr (p,g),q)) (fn m => noMember m (derives D (pr (member m,g),q))))))
+
   val thm_derivable_from_longer_list_disjunction = law "thm_derivable_from_longer_list_disjunction" [vD,vg,vp,vl,vq] (fn [D,g,p,l,q] =>
       suppose [] (conjAll [In g contextCodes,In p formulaCodes,In l contextCodes,In q formulaCodes]) (fn a =>
         let
@@ -107,7 +114,7 @@ in
                      (bwd (at rest d) (allInI (gl_of d) l each (fn m => allInE (at members m) (laterInContext (formulaOf m) (at pF m) (at lC m) m)))) end))
              (suppose (gl_of a) (And (each p) (fromList l)) (fn d =>
                 bwd (at whole d) (allInI (gl_of d) (pr (p,l)) each (fn m => byCases m (p,l)
-                  (fn e => rw (eqSym e) (each (#1 (DunaevPairRules.pairParts (subject m)))) (at (andE1 d) e))
+                  (fn e => rw (eqSym e) (each (member m)) (at (andE1 d) e))
                   (fn n => allInE (fwd (at rest n) (at (andE2 d) n)) n))))) end)
     | _ => err "thm_derivable_from_longer_list_disjunction")
 
@@ -119,8 +126,8 @@ in
         val each = fn r => derives D (pr (r,g),p)
         val same = assume D (longerContext pF gC) pF (firstInContext pF gC)
         val cases = bwd (casesOf D gC one pF) (allInI (gl_of a) (subject one) each (fn m => byCases m (p,emp)
-          (fn e => rw (eqSym e) (each (#1 (DunaevPairRules.pairParts (subject m)))) (at same e))
-          (fn n => noMember n (each (#1 (DunaevPairRules.pairParts (subject m)))))))
+          (fn e => rw (eqSym e) (each (member m)) (at same e))
+          (fn n => noMember n (each (member m)))))
         val implied = discharge D gC (codeFact one) pF cases
       in DefGen.iff_intro (suppose (gl_of a) (derivesList D g (subject one)) (fn d => detach D (at gC d) (codeFact (at one d)) (at pF d) (at implied d) d))
                   (suppose (gl_of a) (derives D (g,p)) (fn d => fromMember D (at gC d) (firstInContext (at pF d) (lift (gl_of d) emptyContextFact)) d)) end))
@@ -139,5 +146,5 @@ in
     | _ => err "thm_derivable_larger_list_disjunction")
 end;
 val _ = List.app (ignore o ThmWithPrf.InT)
-  [thm_derivable_list_disjunction,thm_derivable_from_list_disjunction,thm_derivable_from_longer_list_disjunction,
+  [thm_derivable_list_disjunction,thm_derivable_from_list_disjunction,thm_derivable_from_empty_list_disjunction,thm_derivable_from_longer_list_disjunction,
    thm_derivable_one_member_disjunction,thm_derivable_larger_list_disjunction];

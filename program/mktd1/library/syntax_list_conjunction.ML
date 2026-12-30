@@ -2,6 +2,7 @@
 
    thm_derivable_list_conjunction          g derives the conjunction iff it derives each member,
    thm_derivable_from_list_conjunction     q follows from the list iff it follows from its conjunction,
+   thm_derivable_empty_list_conjunction    every context derives the conjunction of the empty list,
    thm_derivable_longer_list_conjunction, thm_derivable_one_member_conjunction   the list with one formula more, and with one formula,
    thm_derivable_smaller_list_conjunction  a list whose members are all in another one: also another order, repetitions, a part of a list. *)
 use "mktd1/library/syntax_list_derivations.ML";
@@ -90,6 +91,12 @@ in
                        (botE (negE (at (allE lem_empty_context_no_member [p]) n) n) (derives D (l,p))) end)
               in cutList D one lC qF each d end)) end))
 
+  val thm_derivable_empty_list_conjunction = law2 "thm_derivable_empty_list_conjunction" (vD,vg) (fn D => fn g =>
+    suppose [] (In g contextCodes) (fn gC => fromMembers D gC (lift (gl_of gC) emptyContextFact)
+      (allInI (gl_of gC) emp (fn p => derives D (g,p)) (fn m =>
+        let val p = #1 (DunaevPairRules.pairParts (subject m))
+        in botE (negE (at (allE lem_empty_context_no_member [p]) m) m) (derives D (g,p)) end))))
+
   val thm_derivable_longer_list_conjunction = law "thm_derivable_longer_list_conjunction" [vD,vg,vp,vl] (fn [D,g,p,l] =>
       suppose [] (conjAll [In g contextCodes,In p formulaCodes,In l contextCodes]) (fn a =>
         let val [gC,pF,lC] = splitAnd 3 a
@@ -103,9 +110,7 @@ in
       let
         val emptyC = lift (gl_of a) emptyContextFact
         val iff = use (allE thm_derivable_longer_list_conjunction [D,g,p,emp]) (joinAnd [andE1 a,andE2 a,emptyC])
-        fun none d = fromMembers D (at (andE1 a) d) (at emptyC d) (allInI (gl_of d) emp (fn p => derives D (g,p)) (fn m =>
-          let val q = #1 (DunaevPairRules.pairParts (subject m))
-          in botE (negE (at (allE lem_empty_context_no_member [q]) m) m) (derives D (g,q)) end))
+        fun none d = use (allE thm_derivable_empty_list_conjunction [D,g]) (at (andE1 a) d)
       in DefGen.iff_intro (suppose (gl_of a) (derivesList D g (pr (p,emp))) (fn d => andE1 (fwd (at iff d) d)))
                   (suppose (gl_of a) (derives D (g,p)) (fn d => bwd (at iff d) (andI d (none d)))) end))
 
@@ -119,5 +124,5 @@ in
     | _ => err "thm_derivable_smaller_list_conjunction")
 end;
 val _ = List.app (ignore o ThmWithPrf.InT)
-  [thm_derivable_list_conjunction,thm_derivable_from_list_conjunction,thm_derivable_longer_list_conjunction,
+  [thm_derivable_list_conjunction,thm_derivable_from_list_conjunction,thm_derivable_empty_list_conjunction,thm_derivable_longer_list_conjunction,
    thm_derivable_one_member_conjunction,thm_derivable_smaller_list_conjunction];
