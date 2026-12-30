@@ -1,5 +1,5 @@
 (* program/obt/checkers/proof_words.ML: proofs as text for the checkers of this directory (format: base_checker.obt.dev.md).
-   Used by program/base/base_proof_words.ML and program/mktd3/mktd3_proof_words.ML. Untrusted: the checkers check the proofs. *)
+   Used by program/base/base_proof_words.ML, program/mktd3/mktd3_proof_words.ML and program/mktd1/mktd1a_proof_words.ML. Untrusted: the checkers check the proofs. *)
 
 structure ProofWords =
 struct
@@ -37,6 +37,17 @@ struct
       if x = "" orelse CharVector.exists (fn c => Char.ord c < 33) x then raise PROOF_WORDS ("a name with a blank: " ^ x)
       else number ("'" ^ x) []
     fun digits n = number (IntInf.toString n) []
+
+    (* the instruction of a node and the nodes that stand before it *)
+    fun wordOf i = case Array.sub (!nodes, i) of Node {word, ...} => word
+    fun partsOf i = case Array.sub (!nodes, i) of Node {parts, ...} => parts
+    (* what f says of each node of which one of the nodes is consists, that node among them *)
+    fun collect f is =
+      let
+        val seen = Array.array (!count, false)
+        val found = ref []
+        fun visit i = if Array.sub (seen, i) then () else (Array.update (seen, i, true); List.app visit (partsOf i); case f i of SOME x => found := x :: !found | NONE => ())
+      in List.app visit is; List.rev (!found) end
 
     (* Write the entries (nodes, text): the nodes, then the text that ends the line. A node that is used more than once is kept
        under its number when it is written first. (kind w): the instructions that keep and recall what the instruction w makes. *)
