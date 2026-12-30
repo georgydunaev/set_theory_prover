@@ -19,4 +19,4 @@ description: What is done and left for MKTDS; read before changing program/mktds
 - Fast loop: save a Poly/ML state before the file in work and load only that file on it.
 - New theorem schemes go into program/mktds/library.mktds. A new file needs rows in tools/program_inventory.py (run after `git add`), mktds_pedestal.ML.dev.md and docs/reference/library_outlines.txt. Try the outline: `python3 tools/library_outlines.py DIR SelectorProofs`.
 - Size check: tools/check_statement_sizes.py sees only the system entries. Over 160 in the library: `meaning_step`, and internal abbreviations of the mktds_extension files, which the outline leaves out.
-- After the first PDF build that publishes the MKTDS articles: delete docs/want/plans/mktds_articles_site.patch, its step in tools/build_models.sh and its mention in CLOUD_HANDOVER.md.
+- The MKTDS articles are on the site and its index pages link them (2026-12-30).
