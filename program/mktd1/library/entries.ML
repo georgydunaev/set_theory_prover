@@ -3828,7 +3828,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
-    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
+    allowed = ["lem_m_root", "lem_m_branch", "lem_m_type_tree", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
@@ -4801,7 +4801,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" (Mktd1Reader.theorem "thm_m_bisimulation")),
   ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" (Mktd1Reader.theorem "thm_w_type_recursion")),
   ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" (Mktd1Reader.theorem "thm_w_type_recursion_unique")),
-  ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" thm_m_corecursion),
+  ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" (Mktd1Reader.theorem "thm_m_corecursion")),
   ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" (Mktd1Reader.theorem "thm_m_corecursion_unique")),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),
   ("thm_set2_pair", checked_class_law "The ordinal two is the pair of zero and one" thm_set2_pair),

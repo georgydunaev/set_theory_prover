@@ -10,7 +10,8 @@ use "mktd1/theories/binary_unions.mktd1";
 section "Dependent products of sets";
 
 abbrevTerm W (A B) := Union(A) u+ Union(B);
-lemma lem_class_of_pairs_is_set : forall A B X. A set --> B set --> (forall z. z in X --> (exists a. exists b. a in A /\ (b in B /\ z = (a, b)))) --> X set
+# [WHY] av and bv: an instance may have a or b as a free variable.
+lemma lem_class_of_pairs_is_set : forall A B X. A set --> B set --> (forall z. z in X --> (exists av. exists bv. av in A /\ (bv in B /\ z = (av, bv)))) --> X set
 proof
   take A B X; assume s t h;
   have i : forall z. z in X --> z in Power(Power(Power(Power(Power(W(A, B)))))) proof
