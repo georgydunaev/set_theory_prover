@@ -56,7 +56,7 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "ordinal_products": 9974 + 16597,
                "ordinal_powers": 16698,
                "ordinal_limits": 6816,
-               "alephs": 12006,
+               "alephs": 12006 + 1173,
                "class_injection_bounds": 10126,
                "cardinal_cantor": 9380,
                "cardinal_products": 12201,
@@ -69,7 +69,12 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "cardinal_cofinality_laws": 19580,
                "size_induction": 17171,
                "closed_classes": 13150 + 16907,
-               "inaccessible_cardinals": 22388}
+               "inaccessible_cardinals": 22388,
+               "sizes_by_global_choice": 35295,
+               "universal_class_closure": 4428,
+               "power_and_union_members": 3948,
+               "union_from_tarski": 3680,
+               "family_evaluation": 3182}
 # [WHY] Files that share one budget: the SML files of ordinal arithmetic had their common steps in the files on sums and products,
 # which the files on powers and limits opened, so only the four together can be compared.
 # cardinal_powers.ML had the steps on classes of functions and the inequality of Koenig, now function_classes.mktd1 and koenig_inequality.mktd1,
