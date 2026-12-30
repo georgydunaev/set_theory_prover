@@ -547,7 +547,7 @@ open normed_signs K ;
 
 # ---- the second derivative of the energy ----
 Schema undo_minus (d x : Scalar) : d - x + x = d :=
-  calc d + (-x) + x = d by algebra ;
+  calc d - x + x = d by algebra ;
 Schema near_inside (s0 y z d : Scalar) (h : |z - y| < d - |y - s0|) : |z - s0| < d :=
   (fle_lt_trans K (|z - s0|) (|z - y| + |y - s0|) d
     (fle_eq K (|z - y + (y - s0)|) (|z - s0|) (|z - y| + |y - s0|) (|z - y| + |y - s0|)

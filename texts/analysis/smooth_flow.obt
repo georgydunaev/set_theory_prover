@@ -52,8 +52,7 @@ open normed_signs K ;
 # ---- joining ----
 
 Schema sum_minus_first (d e : Scalar) : e = d + e - d :=
-  (eq_sym Scalar (d + e - d) e
-    (calc d + e + (-d) = e by algebra)) ;
+  calc e = d + e - d by algebra ;
 
 End ;
 
@@ -486,7 +485,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema from_time_zero (d : Scalar) : d - 0 = d :=
-  calc d + (-0) = d by algebra ;
+  calc d - 0 = d by algebra ;
 
 End ;
 

@@ -82,8 +82,7 @@ open group_signs G ;
 # ---- sequences with small steps ----
 
 Schema sum_moved (a t : E) : a + (t + t) = t + a + t :=
-  (eq_sym E (t + a + t) (a + (t + t))
-    (calc t + a + t = a + (t + t) by algebra)) ;
+  calc a + (t + t) = t + a + t by algebra ;
 
 End ;
 

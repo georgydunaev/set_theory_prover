@@ -98,7 +98,7 @@ Schema grows_inside_on (F : Path K (fieldNormed K)) (e a b r s t : Scalar) (h : 
         (((snd h) i) (fle_trans K s t b (fst k) j))
         (((snd k) (fle_trans K a r s i (fst h))) j)))) ;
 Schema first_error (x y d m : Scalar) : -(y - x - d * m) = x - y + d * m :=
-  calc -(y + (-x) + (-(d * m))) = x + (-y) + d * m by algebra ;
+  calc -(y - x - d * m) = x - y + d * m by algebra ;
 Schema error_numbers (C d e : Scalar) : d * (C * d + 0) = d * (C * d) :=
   calc d * (C * d + 0) = d * (C * d) by algebra ;
 Schema step_grows (x y d m C e : Scalar) (d0 : 0 <= d) (m0 : 0 <= m) (s : C * d <= e)
@@ -235,7 +235,7 @@ Schema primitive_part (f F : Path K (fieldNormed K)) (a b s t : Scalar) (i : a <
           (velocity_part K (fieldNormed K) F f a b C (snd x) s t i j))))
     p) ;
 Schema line_error (c s t : Scalar) : c * t - c * s - (t - s) * c = 0 :=
-  calc c * t + (-(c * s)) + (-((t + (-s)) * c)) = 0 by algebra ;
+  calc c * t - c * s - (t - s) * c = 0 by algebra ;
 Schema primitive_line (c a b : Scalar) : IsPrimitive K (fn (u : Scalar) => c) (fn (u : Scalar) => c * u) a b :=
   (exists_intro
     (C. Both (0 <= C) (HasVelocity K (fieldNormed K) (fn (u : Scalar) => c * u) (fn (u : Scalar) => c) a b C))
@@ -306,7 +306,7 @@ Schema integral_same (f h : Path K (fieldNormed K)) (a b : Scalar)
         (both (IsPrimitive K h F a b) (J = F b - F a) (primitive_same K f h F a b e (fst x)) (snd x))))
     p) ;
 Schema difference_of_growths (x y z w : Scalar) : y - x - (w - z) = y - w - (x - z) :=
-  calc y + (-x) + (-(w + (-z))) = y + (-w) + (-(x + (-z))) by algebra ;
+  calc y - x - (w - z) = y - w - (x - z) by algebra ;
 Schema integral_difference (f h : Path K (fieldNormed K)) (a b J I : Scalar) (p : IsIntegral K f a b J)
     (q : IsIntegral K h a b I) : IsIntegral K (fn (u : Scalar) => h u - f u) a b (I - J) :=
   (exists_elim
@@ -326,7 +326,7 @@ Schema integral_difference (f h : Path K (fieldNormed K)) (a b J I : Scalar) (p 
         q))
     p) ;
 Schema multiple_of_growth (c x y : Scalar) : c * (y - x) = c * y - c * x :=
-  calc c * (y + (-x)) = c * y + (-(c * x)) by algebra ;
+  calc c * (y - x) = c * y - c * x by algebra ;
 Schema integral_multiple (c : Scalar) (f : Path K (fieldNormed K)) (a b J : Scalar) (p : IsIntegral K f a b J)
     : IsIntegral K (fn (u : Scalar) => c * f u) a b (c * J) :=
   (exists_elim
@@ -343,7 +343,7 @@ Schema integral_multiple (c : Scalar) (f : Path K (fieldNormed K)) (a b J : Scal
             = (fn (u : Scalar) => c * F u) b - (fn (u : Scalar) => c * F u) a  by multiple_of_growth K c (F a) (F b)))))
     p) ;
 Schema sum_as_difference (x y : Scalar) : y - (-1) * x = x + y :=
-  calc y + (-((-1) * x)) = x + y by algebra ;
+  calc y - (-1) * x = x + y by algebra ;
 Schema integral_sum (f h : Path K (fieldNormed K)) (a b J I : Scalar) (p : IsIntegral K f a b J)
     (q : IsIntegral K h a b I) : IsIntegral K (fn (u : Scalar) => f u + h u) a b (J + I) :=
   (transport Scalar

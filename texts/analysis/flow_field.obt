@@ -63,7 +63,7 @@ Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 Schema add_then_subtract (v w : Vec E) : v +_E w -_E v =_E w :=
-  calc v +_E w +_E (-_E v) =_E w by algebra ;
+  calc v +_E w -_E v =_E w by algebra ;
 
 End ;
 
@@ -141,8 +141,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema two_times (x : Scalar) : x + x = (1 + 1) * x :=
-  (eq_sym Scalar ((1 + 1) * x) (x + x)
-    (calc (1 + 1) * x = x + x by algebra)) ;
+  calc x + x = (1 + 1) * x by algebra ;
 
 End ;
 

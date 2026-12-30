@@ -394,7 +394,7 @@ abbrevTerm metricRate (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (
 # Example: If all five numbers are 1, it is 3.
 abbrevTerm fitConstant (J R D M H : Scalar) : Scalar := J * (R * R) + (D * (M * H) + D * (M * H)) ;
 Schema fit_error (F a b : Scalar) : F - a + (a - b) = F - b :=
-  calc F + (-a) + (a + (-b)) = F + (-b) by algebra ;
+  calc F - a + (a - b) = F - b by algebra ;
 Schema fit_first (J R d : Scalar) : J * (R * d * (R * d)) = d * (J * (R * R) * d) :=
   calc J * (R * d * (R * d)) = d * (J * (R * R) * d) by algebra ;
 Schema fit_second (D M H d : Scalar) : D * (M * (d * (H * d + 0))) = d * (D * (M * H) * d) :=

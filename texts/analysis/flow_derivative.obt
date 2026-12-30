@@ -224,7 +224,7 @@ abbrevFm QuadraticOn (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (
     |remainder K E E F x (D x) y|_E <= Q * (|y -_E x|_E * |y -_E x|_E)) ;
 # m = M(y - x), n = M(v), a = F(y) - F(x)
 Schema error_velocity (a m n : Vec E) : a -_E m +_E (m -_E n) =_E a -_E n :=
-  calc a +_E (-_E m) +_E (m +_E (-_E n)) =_E a +_E (-_E n) by algebra ;
+  calc a -_E m +_E (m -_E n) =_E a -_E n by algebra ;
 Schema error_velocity_below (F M : Fun K E E) (l : IsLinear K E E M) (L : Scalar) (bd : BoundedBy K E E M L)
     (x y v : Vec E) (g : Scalar) (r : |remainder K E E F x M y|_E <= g)
     : |F y -_E F x -_E M v|_E <= L * |y -_E x -_E v|_E + g :=

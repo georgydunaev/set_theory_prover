@@ -634,7 +634,7 @@ open ring_signs R ;
 let x - y := (rsub R x y) ;
 
 Schema inverse_real_part (x y q : F) : x * q * x - (-(y * q)) * y = q * (x * x + y * y) :=
-  calc x * q * x + (-((-(y * q)) * y)) = q * (x * x + y * y) by algebra ;
+  calc x * q * x - (-(y * q)) * y = q * (x * x + y * y) by algebra ;
 Schema inverse_imaginary_part (x y q : F) : x * q * y + (-(y * q)) * x = 0 :=
   calc x * q * y + (-(y * q)) * x = 0 by algebra ;
 

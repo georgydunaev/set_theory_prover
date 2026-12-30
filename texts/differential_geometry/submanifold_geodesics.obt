@@ -315,8 +315,7 @@ Section (B : AbelianGroup) ;
 open group_signs B ;
 
 Schema polar_order (a b c : E) : b + b = a + b + (b + c) - (a + c) :=
-  (eq_sym E (a + b + (b + c) - (a + c)) (b + b)
-    (calc a + b + (b + c) - (a + c) = b + b by algebra)) ;
+  calc b + b = a + b + (b + c) - (a + c) by algebra ;
 
 End ;
 

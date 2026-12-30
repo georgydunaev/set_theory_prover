@@ -140,7 +140,7 @@ open ring_signs R ;
 let x - y := (rsub R x y) ;
 
 Schema difference_of_sums (i a b c d : F) : a + i * b - (c + i * d) = a + (-c) + i * (b + (-d)) :=
-  calc a + i * b + (-(c + i * d)) = a + (-c) + i * (b + (-d)) by algebra ;
+  calc a + i * b - (c + i * d) = a + (-c) + i * (b + (-d)) by algebra ;
 
 End ;
 

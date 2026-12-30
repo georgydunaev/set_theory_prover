@@ -154,8 +154,7 @@ Section (B : AbelianGroup) ;
 open group_signs B ;
 
 Schema jacobi_sum_first (y x : E) : y = y + x - x :=
-  (eq_sym E (y + x - x) y
-    (calc y + x - x = y by algebra)) ;
+  calc y = y + x - x by algebra ;
 
 End ;
 

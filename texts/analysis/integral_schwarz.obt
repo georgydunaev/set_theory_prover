@@ -17,7 +17,7 @@ open normed_signs K ;
 
 # ---- products of tame functions ----
 Schema product_change (x y p q : Scalar) : (x - y) * p + y * (p - q) = x * p - y * q :=
-  calc (x + (-y)) * p + y * (p + (-q)) = x * p + (-(y * q)) by algebra ;
+  calc (x - y) * p + y * (p - q) = x * p - y * q by algebra ;
 Schema abs_product_below (x y p q : Scalar) (h : |x| <= p) (l : |y| <= q) : |x * y| <= p * q :=
   (fle_eq K (|x| * |y|) (|x * y|) (p * q) (p * q)
     (eq_sym Scalar (|x * y|) (|x| * |y|) (fabs_mul K x y))
@@ -94,7 +94,7 @@ Schema tame_product (f h : Path K (fieldNormed K)) (a b : Scalar) (p : IsTameFun
 
 # ---- the integral of (f - m)^2 ----
 Schema square_expanded (x m : Scalar) : x * x + m * m - (m + m) * x = (x - m) * (x - m) :=
-  calc x * x + m * m + (-((m + m) * x)) = (x + (-m)) * (x + (-m)) by algebra ;
+  calc x * x + m * m - (m + m) * x = (x - m) * (x - m) by algebra ;
 Schema deviation_integral (f : Path K (fieldNormed K)) (a b m J S : Scalar) (p : IsIntegral K f a b J)
     (q : IsIntegral K (fn (u : Scalar) => f u * f u) a b S)
     : IsIntegral K (fn (u : Scalar) => (f u - m) * (f u - m)) a b (S + m * m * (b - a) - (m + m) * J) :=
@@ -146,7 +146,7 @@ Schema mean_times (J l : Scalar) (l0 : 0 < l) : l * meanValue K J l = J :=
         at l * inv l * J
     = J              by rone_left Ring J ;
 Schema deviation_numbers (S m l : Scalar) : l * (S + m * m * l - (m + m) * (l * m)) = l * S - l * m * (l * m) :=
-  calc l * (S + m * m * l + (-((m + m) * (l * m)))) = l * S + (-(l * m * (l * m))) by algebra ;
+  calc l * (S + m * m * l - (m + m) * (l * m)) = l * S - l * m * (l * m) by algebra ;
 Schema deviation_total (S J m l : Scalar) (e : l * m = J) : l * (S + m * m * l - (m + m) * J) = l * S - J * J :=
   (transport Scalar
     (z. l * (S + m * m * l - (m + m) * z) = l * S - z * z)
@@ -232,7 +232,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema step_length (s c : Scalar) : s + c - s = c :=
-  calc s + c + (-s) = c by algebra ;
+  calc s + c - s = c by algebra ;
 Schema step_low (s c : Scalar) (c0 : 0 <= c) : s <= s + c := fle_add_nonneg K s c c0 ;
 Schema step_high (s c b : Scalar) (h : c <= b - s) : s + c <= b :=
   (fle_eq K (c + s) (s + c) (b - s + s) b
@@ -269,7 +269,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema end_length (b c : Scalar) : b - (b - c) = c :=
-  calc b + (-(b + (-c))) = c by algebra ;
+  calc b - (b - c) = c by algebra ;
 Schema end_low (a b c : Scalar) (h : c <= b - a) : a <= b - c :=
   (fle_of_sub K a (b - c)
     (fle_eq K 0 0 (b - a - c) (b - c + (-a)) (refl 0)

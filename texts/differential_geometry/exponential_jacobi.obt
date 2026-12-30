@@ -486,8 +486,7 @@ Section (B : AbelianGroup) ;
 open group_signs B ;
 
 Schema split_back (x y : E) : x = x - y + y :=
-  (eq_sym E (x - y + y) x
-    (calc x - y + y = x by algebra)) ;
+  calc x = x - y + y by algebra ;
 
 End ;
 

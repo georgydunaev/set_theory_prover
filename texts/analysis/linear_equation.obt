@@ -528,8 +528,7 @@ abbrevTerm timeItself : Path K (fieldNormed K) := (fn (u : Scalar) => u) ;
 # Example: at the time 3 it is at 1.
 abbrevTerm alwaysOne : Path K (fieldNormed K) := (fn (u : Scalar) => 1) ;
 Schema no_drift (d : Scalar) : 0 = d - d * 1 :=
-  (eq_sym Scalar (d - d * 1) 0
-    (calc d + (-(d * 1)) = 0 by algebra)) ;
+  calc 0 = d - d * 1 by algebra ;
 Schema field_zero_norm (x : Scalar) (e : 0 = x) : 0 = |x| :=
   calc 0
     = |0|  by sym fabs_zero K

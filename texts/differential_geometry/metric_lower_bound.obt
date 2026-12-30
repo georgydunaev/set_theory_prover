@@ -32,7 +32,7 @@ abbrevFm SizeFromFunctionals (E : NormedSpace K) :=
   (Forall (H : NormedSpace K) (nu q : (Pi (h : Vec H) -> Scalar)) (A : (Pi (h : Vec H) -> Vec E)) (s : (Forall (f : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) f) -> SquaresBelow K (Vec H) nu q (fn (h : Vec H) => f (A h)))) ->
     SquaresBelow K (Vec H) nu q (fn (h : Vec H) => |A h|_E)) ;
 Schema two_squares (a b : Scalar) : a * a + a * a + (b * b + b * b) - (a + b) * (a + b) = (a - b) * (a - b) :=
-  calc a * a + a * a + (b * b + b * b) + (-((a + b) * (a + b))) = (a + (-b)) * (a + (-b)) by algebra ;
+  calc a * a + a * a + (b * b + b * b) - (a + b) * (a + b) = (a - b) * (a - b) by algebra ;
 Schema sum_square (a b C D q : Scalar) (h : a * a <= C * q) (l : b * b <= D * q)
     : (a + b) * (a + b) <= (C + C + (D + D)) * q :=
   (fle_trans K ((a + b) * (a + b)) (a * a + a * a + (b * b + b * b)) ((C + C + (D + D)) * q)
@@ -244,7 +244,7 @@ Schema square_of_combination (E : NormedSpace K) (b : (Pi (v w : Vec E) -> Scala
           (functional_combined K E (b v) ((snd l) v) x y w v)) ;
 Schema schwarz_square_numbers (a b c : Scalar)
     : a * (a * c + (-b) * b) + (-b) * (a * b + (-b) * a) = a * (c * a - b * b) :=
-  calc a * (a * c + (-b) * b) + (-b) * (a * b + (-b) * a) = a * (c * a + (-(b * b))) by algebra ;
+  calc a * (a * c + (-b) * b) + (-b) * (a * b + (-b) * a) = a * (c * a - b * b) by algebra ;
 Schema positive_factor (a : Scalar) (a0 : 0 < a) (x : Scalar) (h : 0 <= a * x) : 0 <= x :=
   (fle_of_not_lt K 0 x
     (fn (l : x < 0) =>

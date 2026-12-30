@@ -471,19 +471,19 @@ Schema same_half3 (a b c a' b' c' : Scalar) (p : a = a') (q : b = b') (r : c = c
     = half3 K a' b' c'  by r ;
 Schema halves_add (h a b c a' b' c' : Scalar)
     : h * (a + a' + (b + b') + (0 - (c + c'))) = h * (a + b + (0 - c)) + h * (a' + b' + (0 - c')) :=
-  calc h * (a + a' + (b + b') + (0 + (-(c + c')))) = h * (a + b + (0 + (-c))) + h * (a' + b' + (0 + (-c'))) by algebra ;
+  calc h * (a + a' + (b + b') + (0 - (c + c'))) = h * (a + b + (0 - c)) + h * (a' + b' + (0 - c')) by algebra ;
 Schema half3_adds (a b c a' b' c' : Scalar)
     : half3 K (a + a') (b + b') (c + c') = half3 K a b c + half3 K a' b' c' :=
   halves_add K half a b c a' b' c' ;
 Schema halves_scale (h t a b c : Scalar) : h * (t * a + t * b + (0 - t * c)) = t * (h * (a + b + (0 - c))) :=
-  calc h * (t * a + t * b + (0 + (-(t * c)))) = t * (h * (a + b + (0 + (-c)))) by algebra ;
+  calc h * (t * a + t * b + (0 - t * c)) = t * (h * (a + b + (0 - c))) by algebra ;
 Schema half3_scales (t a b c : Scalar) : half3 K (t * a) (t * b) (t * c) = t * half3 K a b c :=
   halves_scale K half t a b c ;
 Schema halves_swap (h a b c : Scalar) : h * (a + b + (0 - c)) = h * (b + a + (0 - c)) :=
-  calc h * (a + b + (0 + (-c))) = h * (b + a + (0 + (-c))) by algebra ;
+  calc h * (a + b + (0 - c)) = h * (b + a + (0 - c)) by algebra ;
 Schema half3_swaps (a b c : Scalar) : half3 K a b c = half3 K b a c := halves_swap K half a b c ;
 Schema halves_together (h a b c : Scalar) : h * (a + b + (0 - c)) + h * (a + c + (0 - b)) = h * (a + a) :=
-  calc h * (a + b + (0 + (-c))) + h * (a + c + (0 + (-b))) = h * (a + a) by algebra ;
+  calc h * (a + b + (0 - c)) + h * (a + c + (0 - b)) = h * (a + a) by algebra ;
 Schema half3_together (a b c : Scalar) : half3 K a b c + half3 K a c b = a :=
   calc half3 K a b c + half3 K a c b
     = half * (a + a)  by halves_together K half a b c

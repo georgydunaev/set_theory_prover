@@ -760,7 +760,7 @@ Schema between_difference (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N :
       (between_clamped K E A a b p q t)
       (between_clamped K E A a b p' q' t'))) ;
 Schema sum_minus_second (x y : Vec E) : x +_E y -_E y =_E x :=
-  calc x +_E y +_E (-_E y) =_E x by algebra ;
+  calc x +_E y -_E y =_E x by algebra ;
 Schema sum_from_difference (z y x : Vec E) (e : z -_E y =_E x) : z =_E x +_E y :=
   calc z
     =_E z -_E y +_E y  by algebra

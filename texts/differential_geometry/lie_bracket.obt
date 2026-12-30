@@ -37,8 +37,7 @@ Section (G : AbelianGroup) ;
 open group_signs G ;
 
 Schema skew_parts (a b : E) : a - b = -(b - a) :=
-  (eq_sym E (-(b - a)) (a - b)
-    (calc -(b - a) = a - b by algebra)) ;
+  calc a - b = -(b - a) by algebra ;
 
 End ;
 

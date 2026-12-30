@@ -257,7 +257,7 @@ open normed_signs K ;
 # ---- Corollary 4.2.15 ----
 
 Schema quotient_order (a n m r : Scalar) : (a + n + (-m)) * r = a * r + (n - m) * r :=
-  calc (a + n + (-m)) * r = a * r + (n + (-m)) * r by algebra ;
+  calc (a + n + (-m)) * r = a * r + (n - m) * r by algebra ;
 
 End ;
 

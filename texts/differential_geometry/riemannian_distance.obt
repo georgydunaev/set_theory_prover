@@ -124,7 +124,7 @@ abbrevFm RadiusBelow (E : NormedSpace K) (p : Vec E) (r D e : Scalar) (c : Path 
       cappedRadius K E p r (c t) <= cappedRadius K E p r (c s) + (D * (l t - l s) + e * (t - s)))) ;
 Schema growths_add (x D e lr ls lt r s t : Scalar)
     : x + (D * (ls - lr) + e * (s - r)) + (D * (lt - ls) + e * (t - s)) = x + (D * (lt - lr) + e * (t - r)) :=
-  calc x + (D * (ls + (-lr)) + e * (s + (-r))) + (D * (lt + (-ls)) + e * (t + (-s))) = x + (D * (lt + (-lr)) + e * (t + (-r))) by algebra ;
+  calc x + (D * (ls - lr) + e * (s - r)) + (D * (lt - ls) + e * (t - s)) = x + (D * (lt - lr) + e * (t - r)) by algebra ;
 Schema radius_below_on (E : NormedSpace K) (p : Vec E) (r D e : Scalar) (c : Path K E) (l : Path K (fieldNormed K))
     (a b q s t : Scalar) (h : RadiusBelow K E p r D e c l a b q s) (k : RadiusBelow K E p r D e c l a b s t)
     : RadiusBelow K E p r D e c l a b q t :=
@@ -209,7 +209,7 @@ Schema moves_any_order (E : NormedSpace K) (c : Path K E) (a b M : Scalar) (M0 :
         (((((mv t1) s1) i') l) j)))
     (fle_total K s1 t1)) ;
 Schema undo_difference (d x : Scalar) : d - x + x = d :=
-  calc d + (-x) + x = d by algebra ;
+  calc d - x + x = d by algebra ;
 Schema stays_inside (E : NormedSpace K) (p : Vec E) (c : Path K E) (a b M : Scalar) (M0 : 0 <= M)
     (mv : SpeedBelow K E c a b M) (s1 t1 : Scalar) (i : a <= s1) (j : s1 <= b) (i' : a <= t1) (j' : t1 <= b)
     (q : Scalar) (h : |t1 - s1| < inv (M + 1) * q) (d : Scalar) (e : q = d - |c s1 -_E p|_E) : |c t1 -_E p|_E < d :=
@@ -402,7 +402,7 @@ abbrevFm DominatesNorm (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
   (Forall (x : Vec E) (n : |x -_E p|_E < d) (v : Vec E) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g x) v) v) ->
     |v|_E <= D * r) ;
 Schema square_of_next (C q : Scalar) : (C + 1) * q * ((C + 1) * q) - C * (q * q) = (C * C + C + 1) * (q * q) :=
-  calc (C + 1) * q * ((C + 1) * q) + (-(C * (q * q))) = (C * C + C + 1) * (q * q) by algebra ;
+  calc (C + 1) * q * ((C + 1) * q) - C * (q * q) = (C * C + C + 1) * (q * q) by algebra ;
 Schema below_next_square (C : Scalar) (C0 : 0 <= C) (r : Scalar) : C * (r * r) <= (C + 1) * r * ((C + 1) * r) :=
   (fle_of_sub K (C * (r * r)) ((C + 1) * r * ((C + 1) * r))
     (fle_eq K 0 0 ((C * C + C + 1) * (r * r))

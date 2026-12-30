@@ -214,8 +214,7 @@ Schema pairs_distance (E : NormedSpace K) (x y v w : Vec E)
         at norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E x v) (vpair K E E y w))
     = |x -_E y|_E + |v -_E w|_E                                     by pair_norm_is K E (x -_E y) (v -_E w) ;
 Schema sub_zero_norm (E : NormedSpace K) (v : Vec E) : |v -_E 0_E|_E = |v|_E :=
-  (norm_eq K E (v -_E 0_E) v
-    (calc v +_E (-_E 0_E) =_E v by algebra)) ;
+  calc |v -_E 0_E|_E = |v|_E by algebra ;
 Schema pair_in_ball (E : NormedSpace K) (a : Vec E) (r : Scalar) (x : Vec E) (n : (normBall K E a (half * r)) x)
     (v : Vec E) (m : |v|_E <= half * r) : (normBall K (normedProduct K E E) (pairPoint K E a) r) (vpair K E E x v) :=
   (transport Scalar (z. z < r) (|x -_E a|_E + |v -_E 0_E|_E)

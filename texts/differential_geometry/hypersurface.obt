@@ -330,7 +330,7 @@ open normed_signs K ;
 # ---- the Gauss formula for hypersurfaces ----
 
 Schema take_factor (a r p q : Scalar) : a + r * p + (-(r * q)) = a + r * (p - q) :=
-  calc a + r * p + (-(r * q)) = a + r * (p + (-q)) by algebra ;
+  calc a + r * p + (-(r * q)) = a + r * (p - q) by algebra ;
 
 End ;
 
@@ -341,7 +341,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema quotient_factor (a r p q j : Scalar) : a * j + (r * p - r * q) * j = a * j + r * ((p - q) * j) :=
-  calc a * j + (r * p + (-(r * q))) * j = a * j + r * ((p + (-q)) * j) by algebra ;
+  calc a * j + (r * p - r * q) * j = a * j + r * ((p - q) * j) by algebra ;
 
 End ;
 
@@ -398,7 +398,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema quadric_order (r a b c d : Scalar) : 0 + r * ((-a) * (-b) - (-c) * (-d)) = r * (b * a - c * d) :=
-  calc 0 + r * ((-a) * (-b) + (-((-c) * (-d)))) = r * (b * a + (-(c * d))) by algebra ;
+  calc 0 + r * ((-a) * (-b) - (-c) * (-d)) = r * (b * a - c * d) by algebra ;
 
 End ;
 

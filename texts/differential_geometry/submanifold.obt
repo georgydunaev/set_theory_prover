@@ -602,8 +602,7 @@ Section (B : AbelianGroup) ;
 open group_signs B ;
 
 Schema put_back (a b : E) : a = b + (a - b) :=
-  (eq_sym E (b + (a - b)) a
-    (calc b + (a - b) = a by algebra)) ;
+  calc a = b + (a - b) by algebra ;
 
 End ;
 

@@ -32,7 +32,7 @@ Schema scaled_below (E : NormedSpace K) (d : Scalar) (d0 : 0 <= d) (x : Vec E) (
     (refl (d * M))
     (fmul_le K (|x|_E) M d d0 h)) ;
 Schema step_sum (E : NormedSpace K) (x y z : Vec E) : x -_E y -_E z +_E z =_E x -_E y :=
-  calc x +_E (-_E y) +_E (-_E z) +_E z =_E x +_E (-_E y) by algebra ;
+  calc x -_E y -_E z +_E z =_E x -_E y by algebra ;
 
 End ;
 
@@ -447,7 +447,7 @@ Schema right_parts (E : NormedSpace K) (p q x x' a1 a0 : Vec E) (d : Scalar)
 Schema right_numbers (e d r l m : Scalar) : e * d + r * d * d + d * (l * (m * d)) = e * d + (r + l * m) * d * d :=
   calc e * d + r * d * d + d * (l * (m * d)) = e * d + (r + l * m) * d * d by algebra ;
 Schema step_from_x (E : NormedSpace K) (p q x : Vec E) : q -_E x -_E (q -_E p) =_E p -_E x :=
-  calc q +_E (-_E x) +_E (-_E (q +_E (-_E p))) =_E p +_E (-_E x) by algebra ;
+  calc q -_E x -_E (q -_E p) =_E p -_E x by algebra ;
 Schema sum_steps (a b d : Scalar) : a * d + b * d = (a + b) * d :=
   eq_sym Scalar ((a + b) * d) (a * d + b * d) (ring_distrib_right Ring a b d) ;
 

@@ -236,7 +236,7 @@ Schema close_error (L b : Scalar) (l : L * b <= half) (b0 : 0 <= b) (e : Scalar)
         (fle_refl K (d + (e + e) * b))
         (fmul_le_right K (L * b) half m m0 l)))) ;
 Schema vector_sub_add (E : NormedSpace K) (x y : Vec E) : x -_E y +_E y =_E x :=
-  calc x +_E (-_E y) +_E y =_E x by algebra ;
+  calc x -_E y +_E y =_E x by algebra ;
 
 End ;
 

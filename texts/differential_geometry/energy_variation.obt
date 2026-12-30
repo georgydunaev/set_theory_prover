@@ -321,7 +321,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema remove_right (x y : Scalar) : x + y - y = x :=
-  calc x + y + (-y) = x by algebra ;
+  calc x + y - y = x by algebra ;
 
 End ;
 

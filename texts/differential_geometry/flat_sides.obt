@@ -13,7 +13,7 @@ Schema product_value (A P Q U s r : Scalar)
   calc 1 * (1 * A + r * Q) + s * (1 * P + r * U) = A + (s * P + r * Q + s * r * U) by algebra ;
 Schema gap_numbers (A a b u w m : Scalar)
     : A + (a + a + u) + (A + (b + b + w)) - (A + (a + b + m) + (A + (a + b + m))) = u + w - (m + m) :=
-  calc A + (a + a + u) + (A + (b + b + w)) + (-(A + (a + b + m) + (A + (a + b + m)))) = u + w + (-(m + m)) by algebra ;
+  calc A + (a + a + u) + (A + (b + b + w)) - (A + (a + b + m) + (A + (a + b + m))) = u + w - (m + m) by algebra ;
 Schema one_plus_product (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : SymmetricBilinear K F q)
     (x u w : Vec F) (s r : Scalar)
     : (q (1 \Scaling_F x +_F s \Scaling_F u)) (1 \Scaling_F x +_F r \Scaling_F w) = (q x) x + (s * (q x) u + r * (q x) w + s * r * (q u) w) :=

@@ -11,19 +11,26 @@ Schema moved_inner (c s d r X P Q U : Scalar)
   calc c * (d * X + r * Q) + s * (d * P + r * U) = d * (c * X + s * P) + r * (c * Q + s * U) by algebra ;
 Schema moved_outer (kap M d r y t' A B : Scalar)
     : M * (d * y - kap * (r * t')) + kap * (d * A + r * B) = d * (M * y + kap * A) + r * (kap * (B - M * t')) :=
-  calc M * (d * y + (-(kap * (r * t')))) + kap * (d * A + r * B) = d * (M * y + kap * A) + r * (kap * (B + (-(M * t')))) by algebra ;
+  calc M * (d * y - kap * (r * t')) + kap * (d * A + r * B) = d * (M * y + kap * A) + r * (kap * (B - M * t')) by algebra ;
 Schema moved_first (kap c s y t X : Scalar)
     : (c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t)) = c * (y * y + kap * X) :=
-  calc (c * y + (-(kap * (s * t)))) * y + kap * (c * X + s * (y * t)) = c * (y * y + kap * X) by algebra ;
+  calc (c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t)) = c * (y * y + kap * X) by algebra ;
 Schema moved_second (kap c s y t t' U : Scalar)
     : c * (y * t') + s * U - (c * y - kap * (s * t)) * t' = s * (U + kap * (t * t')) :=
-  calc c * (y * t') + s * U + (-((c * y + (-(kap * (s * t)))) * t')) = s * (U + kap * (t * t')) by algebra ;
+  calc c * (y * t') + s * U - (c * y - kap * (s * t)) * t' = s * (U + kap * (t * t')) by algebra ;
 Schema moved_last (kap c s d r V : Scalar) : d * (c * 1) + r * (kap * (s * V)) = c * d + kap * (s * r) * V :=
   calc d * (c * 1) + r * (kap * (s * V)) = c * d + kap * (s * r) * V by algebra ;
+# the same number, sorted by d and r
+Schema numbers_moved_sorted (kap c s d r y t t' X U : Scalar)
+    : (c * y - kap * (s * t)) * (d * y - kap * (r * t')) + kap * (c * (d * X + r * (y * t')) + s * (d * (y * t) + r * U))
+      = d * ((c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t))) + r * (kap * (c * (y * t') + s * U - (c * y - kap * (s * t)) * t')) :=
+  calc (c * y - kap * (s * t)) * (d * y - kap * (r * t')) + kap * (c * (d * X + r * (y * t')) + s * (d * (y * t) + r * U))
+    = d * ((c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t))) + r * (kap * (c * (y * t') + s * U - (c * y - kap * (s * t)) * t'))  by algebra ;
 Schema numbers_moved (kap c s d r y t t' X U : Scalar) (m : y * y + kap * X = 1)
     : (c * y - kap * (s * t)) * (d * y - kap * (r * t')) + kap * (c * (d * X + r * (y * t')) + s * (d * (y * t) + r * U)) = c * d + kap * (s * r) * (U + kap * (t * t')) :=
   calc (c * y - kap * (s * t)) * (d * y - kap * (r * t')) + kap * (c * (d * X + r * (y * t')) + s * (d * (y * t) + r * U))
-    = d * ((c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t))) + r * (kap * (c * (y * t') + s * U - (c * y - kap * (s * t)) * t'))  by algebra
+    = d * ((c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t))) + r * (kap * (c * (y * t') + s * U - (c * y - kap * (s * t)) * t'))
+        by numbers_moved_sorted K kap c s d r y t t' X U
     = d * (c * 1) + r * (kap * (s * (U + kap * (t * t'))))
         by (eq_map2 Scalar Scalar Scalar (a. b. d * a + r * (kap * b))
           ((c * y - kap * (s * t)) * y + kap * (c * X + s * (y * t)))

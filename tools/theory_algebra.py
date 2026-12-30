@@ -134,9 +134,25 @@ class Laws:
     def key(m):
         return len(m[1]), [k for k, _ in m[1]]
 
-    def normal(self, t):
+    def unfolded(self, t):
+        """t with x + (-y) for x - y, and with x * x for a square, where squares are no letters.
+        [WHY] By definition these are the same. Done once for the whole side and not at each difference, it leaves the type checker one
+        comparison: with one at each difference it gave up on long identities."""
         found = operation(t)
         if not found or found[1] != self.structure or found[0] == "^2" and not self.squares:
+            return t
+        sign, _, arguments = found
+        arguments = [self.unfolded(u) for u in arguments]
+        if sign == "- -":
+            return self.plus(arguments[0], self.minus(arguments[1]))
+        if sign == "^2":
+            return self.times(arguments[0], arguments[0])
+        return ("app", [*t[1][:len(t[1]) - len(arguments)], *arguments])
+
+    def normal(self, t):
+        """t is unfolded"""
+        found = operation(t)
+        if not found or found[1] != self.structure or found[0] == "^2":
             return [(False, [(self.shown(t), t)])], self.same(t)
         sign, _, arguments = found
         if sign == "0":
@@ -147,12 +163,6 @@ class Laws:
             a, p = self.normal(arguments[0])
             b, q = self.negated(a)
             return b, self.then(self.inside_minus(p), q)
-        if sign in ("- -", "^2"):
-            # [WHY] By definition x - y is x + (-y), and the square of x is x * x: the type checker unfolds these names.
-            x = arguments[0]
-            written = self.plus(x, self.minus(arguments[1])) if sign == "- -" else self.times(x, x)
-            a, (_, right, p) = self.normal(written)
-            return a, (t, right, p)
         (a, p), (b, q) = map(self.normal, arguments)
         c, r = (self.added if sign == "+" else self.multiplied)(a, b)
         return c, self.then((self.add if sign == "+" else self.multiply)(p, q), r)
@@ -194,7 +204,7 @@ class Laws:
             x, rest = self.summand(a[0]), self.sum(a[1:])
             c, p = self.added(a[1:], b)
             d, q = self.put(a[0], c)
-            return d, self.then((whole, self.plus(x, self.plus(rest, t)), self.law("gassoc", x, rest, t)), self.add(self.same(x), p), q)
+            return d, self.then(self.under(p, whole, self.plus, x, self.law, "gassoc", "group_put_rest", (x, rest, t)), q)
         return self.put(a[0], b)
 
     def put(self, m, b):
@@ -215,13 +225,15 @@ class Laws:
             return [b[0], m], (whole, self.plus(y, x), self.law("gcomm", x, y))
         t = self.sum(rest)
         c, p = self.put(m, rest)
-        return [b[0], *c], self.then((whole, self.plus(y, self.plus(x, t)), self.law("group_left_comm", x, y, t)), self.settle(b[0], c, p))
+        q = self.under(p, whole, self.plus, y, self.law, "group_left_comm", "group_put_second", (x, y, t))
+        return [b[0], *c], q if c else self.then(q, (self.plus(y, self.zero), y, self.law("group_zero_right", y)))
 
-    def settle(self, m, c, p):
-        """m + (what p is about) = m + c, where c may have become 0"""
-        x = self.summand(m)
-        q = self.add(self.same(x), p)
-        return q if c else self.then(q, (self.plus(x, self.zero), x, self.law("group_zero_right", x)))
+    @staticmethod
+    def under(p, whole, build, first, law, plain, name, terms):
+        """whole = build(first, c), where p says that what is left of the whole without `first` is c. By the theorem `name`, or by the law `plain`.
+        [WHY] One theorem for a law and a step inside a sum: the proof names each term once, so it is about a third shorter."""
+        _, c, e = p
+        return whole, build(first, c), law(name, *terms, c, e) if e else law(plain, *terms)
 
     def multiplied(self, a, b):
         """a * b as a sum"""
@@ -269,7 +281,7 @@ class Laws:
         x, rest = a[0][1], self.product(a[1:])
         c, p = self.joined(a[1:], b)
         d, q = self.put_factor(a[0], c)
-        return d, self.then((whole, self.times(x, self.times(rest, t)), self.ring_law("rmul_assoc", x, rest, t)), self.multiply(self.same(x), p), q)
+        return d, self.then(self.under(p, whole, self.times, x, self.ring_law, "rmul_assoc", "ring_put_rest", (x, rest, t)), q)
 
     def put_factor(self, f, b):
         x, y = f[1], b[0][1]
@@ -280,7 +292,7 @@ class Laws:
             return [b[0], f], (whole, self.times(y, x), self.ring_law("rmul_comm", x, y))
         t = self.product(b[1:])
         c, p = self.put_factor(f, b[1:])
-        return [b[0], *c], self.then((whole, self.times(y, self.times(x, t)), self.ring_law("ring_mul_left_comm", x, y, t)), self.multiply(self.same(y), p))
+        return [b[0], *c], self.under(p, whole, self.times, y, self.ring_law, "ring_mul_left_comm", "ring_put_second", (x, y, t))
 
 
 def settled(t, name):
@@ -302,7 +314,7 @@ def equal(a, b, shown, name):
     for squares in (False, True):
         # [WHY] A square is first tried as a letter: most identities do not need x * x, and the proof is much shorter then.
         laws = Laws(found[1], shown, squares)
-        (s, p), (t, q) = laws.normal(a), laws.normal(b)
+        (s, p), (t, q) = laws.normal(laws.unfolded(a)), laws.normal(laws.unfolded(b))
         if [(m, [k for k, _ in f]) for m, f in s] == [(m, [k for k, _ in f]) for m, f in t]:
             break
     else:

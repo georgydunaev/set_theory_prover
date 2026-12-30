@@ -7,17 +7,15 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema isolated (a b : Scalar) : a = a + b - b :=
-  (eq_sym Scalar (a + b + (-b)) a
-    (calc a + b + (-b) = a by algebra)) ;
+  calc a = a + b - b by algebra ;
 Schema isolated_right (a b : Scalar) : b = a + b - a :=
-  (eq_sym Scalar (a + b + (-a)) b
-    (calc a + b + (-a) = b by algebra)) ;
+  calc b = a + b - a by algebra ;
 Schema circle_of_sum (kap cb cc sc w : Scalar)
     : (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) + kap * ((sc * cb - cc * w) * (sc * cb - cc * w)) = (cc * cc + kap * (sc * sc)) * (cb * cb + kap * (w * w)) :=
-  calc (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) + kap * ((sc * cb + (-(cc * w))) * (sc * cb + (-(cc * w))))
+  calc (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) + kap * ((sc * cb - cc * w) * (sc * cb - cc * w))
     = (cc * cc + kap * (sc * sc)) * (cb * cb + kap * (w * w))  by algebra ;
 Schema curved_last (kap g w b c : Scalar) : c + kap * b - (c + kap * w - kap * g) = kap * (g + (b - w)) :=
-  calc c + kap * b + (-(c + kap * w + (-(kap * g)))) = kap * (g + (b + (-w))) by algebra ;
+  calc c + kap * b - (c + kap * w - kap * g) = kap * (g + (b - w)) by algebra ;
 Schema cosine_square (kap cb sb cc sc w : Scalar) (ec : cc * cc + kap * (sc * sc) = 1)
     : (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) = cb * cb + kap * (w * w) - kap * ((sc * cb - cc * w) * (sc * cb - cc * w)) :=
   calc (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w))
@@ -49,6 +47,12 @@ Schema curved_scaled (kap ca sa cb sb cc sc w : Scalar) (ea : ca * ca + kap * (s
           = cb * cb + kap * (w * w) - kap * ((sc * cb - cc * w) * (sc * cb - cc * w))  by cosine_square K kap cb sb cc sc w ec)
     = kap * ((sc * cb - cc * w) * (sc * cb - cc * w) + (sb * sb - w * w))
         by curved_last K kap ((sc * cb - cc * w) * (sc * cb - cc * w)) (w * w) (sb * sb) (cb * cb) ;
+# the last step of curved_square
+Schema curved_square_sorted (cb sb cc sc X : Scalar)
+    : (sc * cb - cc * (sb * X)) * (sc * cb - cc * (sb * X)) + (sb * sb - sb * X * (sb * X))
+      = (sc * cb - cc * sb * X) * (sc * cb - cc * sb * X) + sb * sb * (1 - X * X) :=
+  calc (sc * cb - cc * (sb * X)) * (sc * cb - cc * (sb * X)) + (sb * sb - sb * X * (sb * X))
+    = (sc * cb - cc * sb * X) * (sc * cb - cc * sb * X) + sb * sb * (1 - X * X)  by algebra ;
 Schema curved_square (kap ca sa cb sb cc sc X : Scalar) (ea : ca * ca + kap * (sa * sa) = 1)
     (eb : cb * cb + kap * (sb * sb) = 1) (ec : cc * cc + kap * (sc * sc) = 1)
     (law : ca = cc * cb + kap * (sc * sb) * X) (n : kap ≠ 0)
@@ -62,6 +66,7 @@ Schema curved_square (kap ca sa cb sb cc sc X : Scalar) (ea : ca * ca + kap * (s
             (calc ca
               = cc * cb + kap * (sc * sb) * X    by law
               = cc * cb + kap * (sc * (sb * X))  by algebra)))
-    = (sc * cb - cc * sb * X) * (sc * cb - cc * sb * X) + sb * sb * (1 - X * X)  by algebra ;
+    = (sc * cb - cc * sb * X) * (sc * cb - cc * sb * X) + sb * sb * (1 - X * X)
+        by curved_square_sorted K cb sb cc sc X ;
 
 End ;

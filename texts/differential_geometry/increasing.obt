@@ -18,9 +18,9 @@ Schema below_abs (x d e : Scalar) (d0 : 0 <= d) (c : Scalar) (ec : |c| = |d|) (h
       (eq_trans (el Group) (|c|) (|d|) d ec (fabs_of_nonneg K d d0)))
     h) ;
 Schema first_order (x y t s m : Scalar) : -(y - x - (t - s) * m) = x - y + (t - s) * m :=
-  calc -(y + (-x) + (-((t + (-s)) * m))) = x + (-y) + (t + (-s)) * m by algebra ;
+  calc -(y - x - (t - s) * m) = x - y + (t - s) * m by algebra ;
 Schema second_order (x y t s m : Scalar) : y - x - (t - s) * m = y - x + (s - t) * m :=
-  calc y + (-x) + (-((t + (-s)) * m)) = y + (-x) + (s + (-t)) * m by algebra ;
+  calc y - x - (t - s) * m = y - x + (s - t) * m by algebra ;
 Schema grows_after (f : Path K (fieldNormed K)) (e m : Scalar) (m0 : 0 <= m) (s t : Scalar)
     (r : |f t - f s - (t - s) * m| <= e * |t - s|) (l : s <= t) : NearlyGrows K f e s t :=
   (grows_numbers K (f s) (f t) (t - s) m (e * (t - s))
