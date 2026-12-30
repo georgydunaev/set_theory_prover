@@ -160,3 +160,87 @@ Schema bound_line (R : Kernel) (b : GaussBound K d (m + m) R) : GaussBound K d m
         (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (line_absorbed em K complete d i m m0 C ((R h) y) y (fst p) ((snd p) h h0 h1 y)))))) b) ;
 End ;
 End ;
+
+# ---- the errors of the two derivatives ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema bell_error_split (u v k y h : Scalar) : v - u - h * ((-(k + k)) * (y * u)) = (v - u + (k * ((y + h) * (y + h)) - k * (y * y)) * u) - h * (h * (k * u)) := (calc v - u - h * ((-(k + k)) * (y * u)) = (v - u + (k * ((y + h) * (y + h)) - k * (y * y)) * u) - h * (h * (k * u)) by algebra) ;
+Schema square_step (k y h : Scalar) : k * ((y + h) * (y + h)) - k * (y * y) = h * (k * (y + y + h)) := (calc k * ((y + h) * (y + h)) - k * (y * y) = h * (k * (y + y + h)) by algebra) ;
+Schema step_factors (w p x h : Scalar) : w * ((h * p) * (h * p)) + h * (h * x) = h * (h * (p * (p * w) + x)) := (calc w * ((h * p) * (h * p)) + h * (h * x) = h * (h * (p * (p * w) + x)) by algebra) ;
+Schema bell_error_total (u v k y h : Scalar) : (u + v) * ((k * ((y + h) * (y + h)) - k * (y * y)) * (k * ((y + h) * (y + h)) - k * (y * y))) + h * (h * (k * u)) = h * (h * ((k * (y + y + h)) * ((k * (y + y + h)) * (u + v)) + k * u)) :=
+  (eq_trans Scalar ((u + v) * ((k * ((y + h) * (y + h)) - k * (y * y)) * (k * ((y + h) * (y + h)) - k * (y * y))) + h * (h * (k * u))) ((u + v) * ((h * (k * (y + y + h))) * (h * (k * (y + y + h)))) + h * (h * (k * u))) (h * (h * ((k * (y + y + h)) * ((k * (y + y + h)) * (u + v)) + k * u)))
+    (eq_map Scalar Scalar (z. (u + v) * (z * z) + h * (h * (k * u))) (k * ((y + h) * (y + h)) - k * (y * y)) (h * (k * (y + y + h))) (square_step K k y h)) (step_factors K (u + v) (k * (y + y + h)) (k * u) h)) ;
+Schema line_error_split (u v g y h : Scalar) : (y + h) * v - y * u - h * (u + y * g) = y * (v - u - h * g) + (h * (v - u - h * g) + h * (h * g)) := (calc (y + h) * v - y * u - h * (u + y * g) = y * (v - u - h * g) + (h * (v - u - h * g) + h * (h * g)) by algebra) ;
+Schema three_below (a b c a' b' c' : Scalar) (p : |a| <= a') (q : |b| <= b') (r : |c| <= c') : |a + (b + c)| <= a' + (b' + c') :=
+  (fle_trans K (|a + (b + c)|) (|a| + |b + c|) (a' + (b' + c')) (fabs_triangle K a (b + c))
+    (fle_add_both K (|a|) a' (|b + c|) (b' + c') p (fle_trans K (|b + c|) (|b| + |c|) (b' + c') (fabs_triangle K b c) (fle_add_both K (|b|) b' (|c|) c' q r)))) ;
+Schema step_twice_below (h r c : Scalar) (h0 : 0 < h) (l : |r| <= c) : |h * (h * r)| <= h * (h * c) :=
+  (abs_of_product_below K h (h * r) (h * c) (fst h0) (abs_of_product_below K h r c (fst h0) l)) ;
+Schema step_dropped (h c : Scalar) (h0 : 0 < h) (h1 : h <= 1) (c0 : 0 <= c) : h * c <= c :=
+  (fle_eq K (c * h) (h * c) (c * 1) c (rmul_comm (ring K) c h) (ring_one_right (ring K) c) (fmul_le K h 1 c c0 h1)) ;
+Schema nonneg_from_abs (a b : Scalar) (l : |a| <= b) : 0 <= b := (fle_trans K 0 (|a|) b (fabs_nonneg K a) l) ;
+Schema line_part_below (y h r B D : Scalar) (h0 : 0 < h) (l : |r| <= h * (h * B)) (q : |y * B| <= D) (B0 : 0 <= B) : |y * r| <= h * (h * D) :=
+  (fle_trans K (|y * r|) (|y| * (h * (h * B))) (h * (h * D))
+    (fle_eq K (|y| * |r|) (|y * r|) (|y| * (h * (h * B))) (|y| * (h * (h * B))) (eq_sym Scalar (|y * r|) (|y| * |r|) (fabs_mul K y r)) (refl (|y| * (h * (h * B)))) (fmul_le K (|r|) (h * (h * B)) (|y|) (fabs_nonneg K y) l))
+    (fle_eq K (h * (h * (|y| * B))) (|y| * (h * (h * B))) (h * (h * D)) (h * (h * D)) (calc h * (h * (|y| * B)) = |y| * (h * (h * B)) by algebra) (refl (h * (h * D)))
+      (fmul_le K (h * (|y| * B)) (h * D) h (fst h0) (fmul_le K (|y| * B) D h (fst h0)
+        (transport Scalar (z. z <= D) (|y * B|) (|y| * B) (eq_trans Scalar (|y * B|) (|y| * |B|) (|y| * B) (fabs_mul K y B) (eq_map Scalar Scalar (z. |y| * z) (|B|) B (fabs_of_nonneg K B B0))) q))))) ;
+Schema errors_on_bell (h x a b c : Scalar) : h * (h * (a * x)) + (h * (h * (b * x)) + h * (h * (c * x))) = h * (h * ((a + (b + c)) * x)) := (calc h * (h * (a * x)) + (h * (h * (b * x)) + h * (h * (c * x))) = h * (h * ((a + (b + c)) * x)) by algebra) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (k : (rel (ring K))) ;
+open normed_signs K ;
+let Kernel := (Pi (h : Scalar) -> NumFun K Scalar) ;
+let e := (bell K d k) ;
+let twoBells := (fn (h y : Scalar) => e y + e (y + h)) ;
+let slopes := (fn (h y : Scalar) => (k * (y + y + h)) * ((k * (y + y + h)) * (e y + e (y + h))) + k * e y) ;
+Schema bell_error (k0 : 0 <= k) (h : Scalar) (h0 : 0 < h) (y : Scalar) : |e (y + h) - e y - h * ((-(k + k)) * (y * e y))| <= h * (h * (slopes h) y) :=
+  (fle_eq K (|(e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y) - h * (h * (k * e y))|) (|e (y + h) - e y - h * ((-(k + k)) * (y * e y))|)
+    ((e y + e (y + h)) * ((k * ((y + h) * (y + h)) - k * (y * y)) * (k * ((y + h) * (y + h)) - k * (y * y))) + h * (h * (k * e y))) (h * (h * (slopes h) y))
+    (eq_map Scalar Scalar (z. |z|) ((e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y) - h * (h * (k * e y))) (e (y + h) - e y - h * ((-(k + k)) * (y * e y)))
+      (eq_sym Scalar (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) ((e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y) - h * (h * (k * e y))) (bell_error_split K (e y) (e (y + h)) k y h)))
+    (bell_error_total K (e y) (e (y + h)) k y h)
+    (fle_trans K (|(e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y) - h * (h * (k * e y))|) (|e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y| + |h * (h * (k * e y))|)
+      ((e y + e (y + h)) * ((k * ((y + h) * (y + h)) - k * (y * y)) * (k * ((y + h) * (y + h)) - k * (y * y))) + h * (h * (k * e y)))
+      (abs_gap_below K (e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y) (h * (h * (k * e y))))
+      (fle_add_both K (|e (y + h) - e y + (k * ((y + h) * (y + h)) - k * (y * y)) * e y|) ((e y + e (y + h)) * ((k * ((y + h) * (y + h)) - k * (y * y)) * (k * ((y + h) * (y + h)) - k * (y * y)))) (|h * (h * (k * e y))|) (h * (h * (k * e y)))
+        (decay_second_order em K complete d i (k * (y * y)) (k * ((y + h) * (y + h))) (bell_argument_nonneg K d i k y k0) (bell_argument_nonneg K d i k (y + h) k0))
+        (step_twice_below K h (k * e y) (k * e y) h0 (fle_eq K (k * e y) (|k * e y|) (k * e y) (k * e y) (eq_sym Scalar (|k * e y|) (k * e y) (fabs_of_nonneg K (k * e y) (fmul_nonneg K k (e y) k0 (bell_nonneg K d i k y k0)))) (refl (k * e y)) (fle_refl K (k * e y))))))) ;
+Schema bound_weaker (m : Scalar) (m0 : 0 < m) (R : Kernel) (b : GaussBound K d (m + m) R) : GaussBound K d m R :=
+  (exists_elim (C. p. (exists_intro (C. Both (0 <= C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |(R h) y| <= C * (bell K d m) y)) C
+      (both (0 <= C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |(R h) y| <= C * (bell K d m) y) (fst p)
+        (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (fle_trans K (|(R h) y|) (C * (bell K d (m + m)) y) (C * (bell K d m) y) ((snd p) h h0 h1 y)
+          (fmul_le K ((bell K d (m + m)) y) ((bell K d m) y) C (fst p) (fle_eq K ((bell K d m) y * (bell K d m) y) ((bell K d (m + m)) y) ((bell K d m) y * 1) ((bell K d m) y) (eq_sym Scalar ((bell K d (m + m)) y) ((bell K d m) y * (bell K d m) y) (bell_doubled em K complete d i m m0 y)) (ring_one_right (ring K) ((bell K d m) y))
+            (fmul_le K ((bell K d m) y) 1 ((bell K d m) y) (bell_nonneg K d i m y (fst m0)) (bell_le_one K d i m y (fst m0)))))))))) b) ;
+Schema bound_slope (m : Scalar) (m0 : 0 < m) (R : Kernel) (b : GaussBound K d (m + m) R) : GaussBound K d m (fn (h y : Scalar) => (k * (y + y + h)) * (R h) y) :=
+  (bound_below K d i m (fn (h y : Scalar) => k * ((y * (R h) y + y * (R h) y) + h * (R h) y)) (fn (h y : Scalar) => (k * (y + y + h)) * (R h) y)
+    (bound_multiple K d i m (fn (h y : Scalar) => (y * (R h) y + y * (R h) y) + h * (R h) y) k
+      (bound_sum K d i m (fn (h y : Scalar) => y * (R h) y + y * (R h) y) (fn (h y : Scalar) => h * (R h) y)
+        (bound_sum K d i m (fn (h y : Scalar) => y * (R h) y) (fn (h y : Scalar) => y * (R h) y) (bound_line em K complete d i m m0 R b) (bound_line em K complete d i m m0 R b))
+        (bound_step K d i m R (bound_weaker em K complete d i k m m0 R b))))
+    (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (fle_eq K (|(k * (y + y + h)) * (R h) y|) (|(k * (y + y + h)) * (R h) y|) (|(k * (y + y + h)) * (R h) y|) (|k * ((y * (R h) y + y * (R h) y) + h * (R h) y)|) (refl (|(k * (y + y + h)) * (R h) y|))
+      (eq_map Scalar Scalar (z. |z|) ((k * (y + y + h)) * (R h) y) (k * ((y * (R h) y + y * (R h) y) + h * (R h) y)) (calc (k * (y + y + h)) * (R h) y = k * ((y * (R h) y + y * (R h) y) + h * (R h) y) by algebra)) (fle_refl K (|(k * (y + y + h)) * (R h) y|))))) ;
+Section (m : (rel (ring K))) (m0 : 0 < m) (l : ((m + m) + (m + m)) + ((m + m) + (m + m)) <= k) ;
+Schema doubled_positive (x : Scalar) (x0 : 0 < x) : 0 < x + x := (fadd_pos_right K x x (fst x0) x0) ;
+Schema first_level_below : m <= k :=
+  (fle_trans K m (m + m) k (fle_add_nonneg K m m (fst m0)) (fle_trans K (m + m) ((m + m) + (m + m)) k (fle_add_nonneg K (m + m) (m + m) (fst (doubled_positive em K complete d i k m m0 l m m0)))
+    (fle_trans K ((m + m) + (m + m)) (((m + m) + (m + m)) + ((m + m) + (m + m))) k (fle_add_nonneg K ((m + m) + (m + m)) ((m + m) + (m + m)) (fst (doubled_positive em K complete d i k m m0 l (m + m) (doubled_positive em K complete d i k m m0 l m m0)))) l))) ;
+Schema second_level_below : (m + m) + (m + m) <= k :=
+  (fle_trans K ((m + m) + (m + m)) (((m + m) + (m + m)) + ((m + m) + (m + m))) k (fle_add_nonneg K ((m + m) + (m + m)) ((m + m) + (m + m)) (fst (doubled_positive em K complete d i k m m0 l (m + m) (doubled_positive em K complete d i k m m0 l m m0)))) l) ;
+Schema two_bells_bound : GaussBound K d ((m + m) + (m + m)) twoBells :=
+  (bound_sum K d i ((m + m) + (m + m)) (fn (h y : Scalar) => e y) (fn (h y : Scalar) => e (y + h))
+    (bound_bell K d i ((m + m) + (m + m)) k (fst (doubled_positive em K complete d i k m m0 l (m + m) (doubled_positive em K complete d i k m m0 l m m0))) (second_level_below em K complete d i k m m0 l))
+    (bound_shifted K d i ((m + m) + (m + m)) k (fst (doubled_positive em K complete d i k m m0 l (m + m) (doubled_positive em K complete d i k m m0 l m m0))) l)) ;
+Schema slopes_bound : GaussBound K d m slopes :=
+  (bound_sum K d i m (fn (h y : Scalar) => (k * (y + y + h)) * ((k * (y + y + h)) * (e y + e (y + h)))) (fn (h y : Scalar) => k * e y)
+    (bound_slope em K complete d i k m m0 (fn (h y : Scalar) => (k * (y + y + h)) * (e y + e (y + h)))
+      (bound_slope em K complete d i k (m + m) (doubled_positive em K complete d i k m m0 l m m0) twoBells (two_bells_bound em K complete d i k m m0 l)))
+    (bound_multiple K d i m (fn (h y : Scalar) => e y) k (bound_bell K d i m k (fst m0) (first_level_below em K complete d i k m m0 l)))) ;
+# |f(y + h) - f(y) - h f'(y)| <= h^2 C e^(-m y^2) for f(y) = e^(-k y^2)
+Schema bell_error_bound (k0 : 0 <= k) : (Exists (C : Scalar) * Both (0 <= C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |e (y + h) - e y - h * ((-(k + k)) * (y * e y))| <= h * (h * (C * (bell K d m) y)))) :=
+  (exists_elim (C. p. (exists_intro (C. Both (0 <= C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |e (y + h) - e y - h * ((-(k + k)) * (y * e y))| <= h * (h * (C * (bell K d m) y)))) C
+      (both (0 <= C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |e (y + h) - e y - h * ((-(k + k)) * (y * e y))| <= h * (h * (C * (bell K d m) y))) (fst p)
+        (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (fle_trans K (|e (y + h) - e y - h * ((-(k + k)) * (y * e y))|) (h * (h * (slopes h) y)) (h * (h * (C * (bell K d m) y))) (bell_error em K complete d i k k0 h h0 y)
+          (fmul_le K (h * (slopes h) y) (h * (C * (bell K d m) y)) h (fst h0) (fmul_le K ((slopes h) y) (C * (bell K d m) y) h (fst h0) (fle_trans K ((slopes h) y) (|(slopes h) y|) (C * (bell K d m) y) (fle_abs K ((slopes h) y)) ((snd p) h h0 h1 y))))))))) (slopes_bound em K complete d i k m m0 l)) ;
+End ;
+End ;
