@@ -547,10 +547,8 @@ thm_exhaustion_by_rank
 thm_product_injects_into_ordinal_product
 thm_omega_closed_under_sum
 thm_omega_closed_under_product
-lem_omega_finite_sub
 lem_on_omega_compare
 lem_omega_pigeonhole
-lem_omega_lesseq_self
 lem_omega_card_eq
 thm_union_injects_into_sum
 thm_infinite_ordinal_square

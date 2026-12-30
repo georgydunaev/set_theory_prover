@@ -11,6 +11,7 @@
    K c= A(c), and either K = A(c) or K in A(c).  Every a is a subclass of A(a), so K in A(succ K). *)
 use "mktd1/library/cardinal_powers.ML";
 use "mktd1/theories/cardinal_induction_cases.mktd1";
+use "mktd1/theories/ordinal_iteration.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
@@ -98,8 +99,8 @@ local
             val mk = hyp (In (EVar kv) K :: g) (In (EVar kv) K)
             val inOnK = subI K on kv (choose (TermRangeKit.unpack K mk) (fn c => fn info =>
               rw (andE2 info) (In (EVar kv) on) (nextOn (andE1 info))))
-            val unionOn = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
-            val total = use (allE lem_ordinal_binary_union [om,cup K]) (both (lift g omOn) unionOn)
+            val unionOn = use (allE (Mktd1Reader.theorem "lem_union_of_ordinal_set_in_on") [K]) (andI setK inOnK)
+            val total = use (allE (Mktd1Reader.theorem "lem_ordinal_binary_union") [om,cup K]) (both (lift g omOn) unionOn)
             fun there m = elim A seq onB m (inLeft (cup K)) (fn _ => fn cIn => fn zIn =>
               inRight om (unionIntro (TermRangeKit.valueInRange K (in_set (nextOn cIn)) cIn) zIn))
             fun back m = binCases (om,cup K) m (fromOmega A seq onB) (fn r =>
@@ -128,7 +129,7 @@ in
         val omL = omegaSub A seq onB
         val same = subCases onC onL (cardSub onL)
           (fn less => elim A seq onB less
-            (fn inOm => botE (noSmaller om thm_3_65_omega_cardinal inOm (omToOn inOm)
+            (fn inOm => botE (noSmaller om (Mktd1Reader.theorem "thm_omega_cardinal") inOm (omToOn inOm)
                                (leTrans (leSub (at omL inOm)) (at large inOm))) goal)
             (fn c => fn cIn => fn m =>
               let
@@ -187,7 +188,7 @@ in
       val (hMap,_) = dest_impl r
       val (mv,_) = dest_fora hMap
       val onJ = use (use closed omOn) (allI mv (allE mapOn [EVar mv]))
-      val core = OrdinalIterationLaws.solutionFacts (use (allE thm_ordinal_iteration_solution [graph,om]) (in_set omOn))
+      val core = OrdinalIterationLaws.solutionFacts (use (allE (Mktd1Reader.theorem "thm_ordinal_iteration_solution") [graph,om]) (in_set omOn))
       val goal = unf def_aleph_sequence_cert [J]
       val (bv,_) = dest_fora (rhsOf goal)
       val all = generalize bv (fn b => suppose [] (In b on) (fn onB =>

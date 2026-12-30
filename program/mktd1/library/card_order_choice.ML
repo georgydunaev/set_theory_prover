@@ -3,11 +3,13 @@
    and enumerates V by all ordinals with a breadth-first choice (so V <~ ON).
    Together with X <~ |X| this gives |X| <~ |Y| --> X <~ Y and the cardinal order
    theorem thm_card_less_order. *)
+use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/universal_class_closure.ML";
 use "mktd1/theories/universal_class_tightness.mktd1";
-use "mktd1/library/omega_cardinal.ML";
+use "mktd1/theories/omega_cardinal.mktd1";
 use "mktd1/library/class_injection_bounds.ML";
 use "mktd1/library/von_neumann_stages.ML";
+use "mktd1/theories/recursion_approximations.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
@@ -76,7 +78,7 @@ local
       val dv = DefGen.fresh_var ()
       fun inclusion A B move = subI A B dv (move (hyp (In (EVar dv) A :: b0) (In (EVar dv) A)))
       val domEq = eqI (inclusion (dom graph) eSets fromDomain) (inclusion eSets (dom graph) inDomain)
-      val recursion = use (allE thm_transfinite_recursion [graph]) (andI cf domEq)
+      val recursion = use (allE (Mktd1Reader.theorem "thm_transfinite_recursion") [graph]) (andI cf domEq)
       val (existsF,_) = TypeFormerModels.eu_parts recursion
       val fv = DefGen.fresh_var ()
       val built = exE_as fv existsF (fn h =>
@@ -93,14 +95,14 @@ local
         val mq = hyp gq (In q on)
         val Rq = eRestrict (F,q)
         val eq1 = use (allE (lift gq law) [q,Rq]) (andI mq (eqRefl gq Rq))
-        val Rset = use (use (allE thm_set_restriction [F,q]) (lift gq Fcf)) (in_set mq)
+        val Rset = use (use (allE (Mktd1Reader.theorem "thm_set_restriction") [F,q]) (lift gq Fcf)) (in_set mq)
         val valFm = Fa qv (Impl (In q on) (Eq (app F q) (term Rq)))
         val valAll = allI qv (impI (eqTrans eq1 (value (setInV Rset))))
         val gk = valFm :: gh
         fun valueAt m = use (allE (hyp gk valFm) [#1 (dest_in (concl m))]) m
         fun chosenAt m =
           let val (b,_) = dest_in (concl m)
-          in selectedAt (use (use (allE thm_set_restriction [F,b]) (lift (ctxOf m) Fcf)) (in_set m)) end
+          in selectedAt (use (use (allE (Mktd1Reader.theorem "thm_set_restriction") [F,b]) (lift (ctxOf m) Fcf)) (in_set m)) end
         fun valueSet m =
           let val (b,_) = dest_in (concl m)
           in rw (eqSym (valueAt m)) (Set (app F b)) (in_set (chosenAt m)) end
@@ -136,7 +138,7 @@ local
       val aOn = inOn aA alphaOn
       val aDom = rw (eqSym (lift gl (#dom r))) (In a (dom F)) aOn
       val reps = andE2 (fwd (elem def_big_domain_cert [F] a) aDom)
-      val pairs = use (allE classFunctionMemberPair [F]) (lift gl (#cf r))
+      val pairs = use (allE (Mktd1Reader.theorem "lem_class_function_member_pair") [F]) (lift gl (#cf r))
       val pF = choose reps (fn b => fn pab =>
         let
           val pe = use (allE pairs [pr (a,b)]) pab
@@ -165,7 +167,7 @@ local
         val parts = andE2 (fwd (elem def_domain_restriction_cert [F,alpha] p) (andE2 info))
         val p1 = lift gl (firstOf (a,u))
         val aA = rw p1 (In a alpha) (andE2 parts)
-        val pe = use (allE (use (allE classFunctionMemberPair [F]) (lift gl (#cf r))) [p]) (andE1 parts)
+        val pe = use (allE (use (allE (Mktd1Reader.theorem "lem_class_function_member_pair") [F]) (lift gl (#cf r))) [p]) (andE1 parts)
         val pe' = rw p1 (Eq p (pr (a,app F a))) pe
         val comps = equalParts pe'
       in k a (andE1 info) aA (eqSym (andE2 comps)) end)
@@ -193,7 +195,7 @@ local
         let
           fun valueSet m =
             let val t = #1 (dest_in (concl m))
-            in citeLaw VonNeumannStageKit.thm_class_function_value_is_set [F,t]
+            in citeLaw (Mktd1Reader.theorem "thm_class_function_value_is_set") [F,t]
                  [lift (ctxOf m) cf,rw (eqSym (lift (ctxOf m) domain)) (In t (dom F)) m] end
           val r = {F=F,cf=cf,dom=domain,valueSet=valueSet,step=fn _ => fn _ => err "novelty",ctx=ctxOf same,
                    exists=fn _ => err "novelty"}
