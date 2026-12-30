@@ -55,6 +55,14 @@ Schema smooth_pair_moved (c : X) (W : (Map G G)) (jW : (MapsVectors Values (IsL2
         (opposite_sum_mapped G G (u. (W u)) (u. v. (add u v)) y r)))) d2)) d1)) h) ;
 End ;
 
+Section (T : (LargeType 0)) (t0 : T) (A : (LargeType 0)) ;
+# Countable choice for functions with values in A gives it for A itself.
+Schema choice_from_functions (c : (CountableChoice (Pi (t : T) -> A))) : (CountableChoice A) :=
+  (fn (S : (Pi (n : Nat) -> (Pi (x : A) -> prop))) (h : (Forall (n : Nat) -> (Exists (x : A) * ((S n) x)))) =>
+    (exists_elim (u. k. (exists_intro (u. (Forall (n : Nat) -> ((S n) (u n)))) (fn (n : Nat) => ((u n) t0)) k))
+      ((c (fn (n : Nat) => (fn (u : (Pi (t : T) -> A)) => ((S n) (u t0))))) (fn (n : Nat) => (exists_elim (x. p. (exists_intro (u. ((S n) (u t0))) (fn (t : T) => x) p)) (h n)))))) ;
+End ;
+
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E I)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
@@ -72,7 +80,7 @@ Schema smooth_real_near (f : (NumFun K X)) (b : (IsBump K E f)) (e : Real) (e0 :
   (exists_elim (h. t. (exists_elim (g. c. (exists_intro (h. (Exists (g : (Pi (j : Nat) -> (NumFun K X))) * (Both (Forall (j : Nat) -> (BumpSecond K E (a j) h (g j))) (SquareNear K X Bump I f h e)))) h (exists_intro (g. (Both (Forall (j : Nat) -> (BumpSecond K E (a j) h (g j))) (SquareNear K X Bump I f h e))) g
       (both (Forall (j : Nat) -> (BumpSecond K E (a j) h (g j))) (SquareNear K X Bump I f h e)
         (fn (j : Nat) => (both (Both (IsBump K E h) (IsBump K E (g j))) (IsSecondDerivativeAlong K E (a j) h (g j)) (both (IsBump K E h) (IsBump K E (g j)) (fst (fst t)) (fst (c j))) (snd (c j)))) (snd t)))))
-      ((cp (fn (j : Nat) => (fn (g : (NumFun K X)) => (Both (IsBump K E g) (IsSecondDerivativeAlong K E (a j) h g))))) (fn (j : Nat) => (all_directions K E a r cover h (fst (fst t)) (snd (fst t)) j)))))
+      (((choice_from_functions Nat 0 (NumFun K X) cp) (fn (j : Nat) => (fn (g : (NumFun K X)) => (Both (IsBump K E g) (IsSecondDerivativeAlong K E (a j) h g))))) (fn (j : Nat) => (all_directions K E a r cover h (fst (fst t)) (snd (fst t)) j)))))
     (smooth_square_near em K complete E I w J v mv ti a r f b e e0)) ;
 Schema smooth_parts_near (f : Values) (b : (HasSimpleParts Z X Bump rpart ipart f)) (e : Real) (e0 : (Positive K e)) : (Exists (h : Values) (g : (Pi (j : Nat) -> Values)) * (Both (Forall (j : Nat) -> (PartsSecondDerivative Z E rpart ipart (a j) h (g j))) (PartsNear Z X Bump I rpart ipart f h e))) :=
   (exists_elim (h. d1. (exists_elim (g. t. (exists_elim (h'. d1'. (exists_elim (g'. t'.
