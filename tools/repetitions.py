@@ -9,7 +9,8 @@
                                                 # the proof expressions with their .mktd3 counterparts
   python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1A_PROOF_REPETITIONS.txt, from the state
                                                 # of tools/heap_debug.sh if current, else from the sources
-                                                # (minutes: run detached)
+                                                # (minutes: run detached). The first rows only; with --every-row all
+                                                # of them, in build/
 
 program/shared/libs/repetitions.ML lists every pattern of 6 or more symbols that occurs twice or more,
 in the terms as the files write them (an abbreviation used by its name is an instance, no repetition);
@@ -46,6 +47,7 @@ SOURCES_MODULES = ["shared/libs/repetitions.ML",
                    "mktd3/theories/nbg_repetitions.ML", "mktd3/theories/fact_sources.ML"]
 MKTD1A_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
 OBT_MODULES = ["obt/obt_type_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]
+MKTD1A_ROWS = 300    # of each of the two lists
 THEORIES_OBT = os.path.join(REPO, "build", "MKTD3_THEORIES.obt")
 
 
@@ -89,7 +91,7 @@ def obt(path):
         f"The repeated patterns of the theory file {shown} (decision mktd3/no-repetition).")
 
 
-def mktd1():
+def mktd1(every_row):
     # [WHY] the MKTD1A library takes minutes to load: from the state saved by tools/heap_debug.sh when it
     # is current, else from the sources as heap_debug.sh save loads them
     state = subprocess.run(["bash", os.path.join(REPO, "tools", "heap_debug.sh"), "status"],
@@ -103,11 +105,11 @@ def mktd1():
         [polyml.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
         ["--eval", f"val () = ({uses} ());",
          "--eval", f"""val () = (List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
-                         (Mktd1ProofRepetitions.report ()); OS.Process.exit OS.Process.success)
+                         (Mktd1ProofRepetitions.report {"NONE" if every_row else f"(SOME {MKTD1A_ROWS})"}); OS.Process.exit OS.Process.success)
                    handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
         cwd=polyml.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     write(proc.returncode, proc.stdout, proc.stderr,
-          os.path.join(REPO, "docs", "generated", "MKTD1A_PROOF_REPETITIONS.txt"),
+          os.path.join(REPO, *(["build"] if every_row else ["docs", "generated"]), "MKTD1A_PROOF_REPETITIONS.txt"),
           "The repeated proof fragments of the named theorems of the MKTD1A library (#8450).")
 
 
@@ -132,9 +134,10 @@ def main():
     parser.add_argument("--obt", metavar="FILE", help="a theory file")
     parser.add_argument("--sources", action="store_true", help="the facts MKTD3 proves outside its .mktd3 library")
     parser.add_argument("--mktd1", action="store_true", help="the named theorems of the MKTD1A library")
+    parser.add_argument("--every-row", action="store_true", help="with --mktd1: all rows, into build/ (8 MB, not for git)")
     args = parser.parse_args()
     if args.mktd1:
-        mktd1()
+        mktd1(args.every_row)
         return
     if args.sources:
         sources()

@@ -103,6 +103,8 @@ checked directly after Formation, because the introduction rules of a universe m
 - A universe has two rules, `(Sort u) : type` and `(Sort u) : (Sort (succ u))`. Inference takes the second: no premise
   can ask for an element of `type`.
 - A name never has both rules and a theorem, nor two theorems.
+- `typingsOf` and `equationsOf` of a `Theory` hold the rules of `typings` and `equations` by symbol, in the same order. Whatever adds a rule adds it
+  to both. `obt_type_checker.obt` has the lists only: it goes through them, with the same verdicts and steps.
 - `type` is no name: with `abbrevFm type := (Forall (P : prop) -> P)`, `Nat : type` would prove every proposition
   (`test_type_is_no_name`).
 - Opened binders get names with `%`, which a file cannot write.
