@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""./obelisk: commands on one source file. What they report comes from the type checker that reads the file.
+"""./obelisk: commands on one source file, and the checks of what has changed. What they report about a file comes from
+the type checker that reads it.
 
+  ./obelisk check                     without a file: the checks that the changes since main need (tools/check_changes.py)
   ./obelisk check FILE.obt|FILE.mktd3|FILE.odl|FILE.ML [--json]
   ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
   ./obelisk run FILE.obt              run its main
@@ -488,14 +490,14 @@ def cmd_compile(
 
 
 def argument_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="obelisk", description="Commands on one source file.")
+    parser = argparse.ArgumentParser(prog="obelisk", description="Commands on one source file; check without a file checks what has changed.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def check_options(p):
         p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
         p.add_argument("--json", action="store_true", help="print JSON")
 
-    p = sub.add_parser("check", help="check a .obt, .mktd3 or .odl file, or run a .ML file")
+    p = sub.add_parser("check", help="check a .obt, .mktd3 or .odl file, or run a .ML file; without a file, check what has changed since main (--list, --base COMMIT)")
     p.add_argument("target")
     check_options(p)
 
@@ -536,6 +538,9 @@ def main(argv=None) -> int:
     # [WHY] The viewer reads its own options, so they are written once, in tools/view_obt.py.
     if argv[:1] == ["view"]:
         return subprocess.call([sys.executable, os.path.join(REPO_DIR, "tools", "view_obt.py")] + argv[1:])
+    # The same for the checks of the changes, in tools/check_changes.py: no file is named.
+    if argv[:1] == ["check"] and (len(argv) == 1 or argv[1] in ("--list", "--base")):
+        return subprocess.call([sys.executable, "-B", os.path.join(REPO_DIR, "tools", "check_changes.py")] + argv[1:])
     parser = argument_parser()
     args = parser.parse_args(argv)
     if args.command == "run":

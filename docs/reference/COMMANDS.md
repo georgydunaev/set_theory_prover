@@ -10,6 +10,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 
 | Task | Command |
 |---|---|
+| Check what has changed since `main`: it chooses among the commands below, calls them, and says what it did not check | `./obelisk check [--list] [--base COMMIT]` (`tools/check_changes.py`) |
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
 | The smallest checks that fit the files changed since a commit, without the gate's memory; GitHub runs them for every pull request (`CHECKS_AND_RUNS.md`, "What runs again") | `python3 tools/changed_checks.py origin/main [--list]` |
 | Check before the merge of pedestal or library changes: only the steps that read a changed file (`CHECKS_AND_RUNS.md`, "What runs again") | `bash tools/verify_pedestals.sh --changed` |
