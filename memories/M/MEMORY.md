@@ -37,7 +37,7 @@ in [memories/G](../G/README.md). The rest of this file is the index of the memor
 - #22 and #14 solved and closed 2026-12-28 (PR 99). #107 (slow MKTD1A derivation pages): page generator only. #38, #33, #6 closed (PR 108). Foundations #2 is closed. The cost work is finished (PR 76; the full run was never tried as a complete run).
 - MKTD1A library (all finished except #21), how to translate files to .mktd1: see [mktd1a-library-work.md](mktd1a-library-work.md)
 - Outline header button is merged and published (site PR 2).
-- #60 and #64 for .obt, NBGT, BASE, MKTD2, MKTD3 are finished (PR 79, 88, 90; #64 closed, #60 open only for more MKTD1A labels): see [other-systems-issues.md](other-systems-issues.md)
+- #60 and #64 for .obt, NBGT, BASE, MKTD2, MKTD3 are finished (PR 79, 88, 90; #60 and #64 closed): see [other-systems-issues.md](other-systems-issues.md)
 - MKTDS issues: #30 and #31 closed, MKTDS part of #60 and #64 done, #39 left open: see [mktds-issues.md](mktds-issues.md)
 - #39: items 4, 7 and 6 for PA merged (PR 276, 280, 284); left, claimed by us 2026-12-30: item 3 (PLAN_15_PARTIAL_TRUTH.md) and ZF of item 6.
 - Article texts (#17 closed, #18 and #15 advanced, new #93 to #95), state and method: see [article-texts.md](article-texts.md)

@@ -8,7 +8,7 @@
 
 ## Definition identity and origin
 
-- Predicate-head identity includes `TpEq` independently of its parameter names. Equality's
+- Predicate-head identity includes `TpSymbol "Eq"` independently of its parameter names. Equality's
   existing definition must not be replaced by a second definition with renamed parameters.
 - Definition certificates retain `unchecked_assumption : string option` inside the opaque
   store. Ordinary certificates have `NONE`; GeneralDef certificates have their original name.
