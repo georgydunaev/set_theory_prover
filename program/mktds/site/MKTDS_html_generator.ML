@@ -204,8 +204,16 @@ local
     htP ("The formalisation of selector proofs, after S. Artemov, with coded Peano arithmetic, is a library over " ^ nameMKTDS ^ " with an outline of its own: " ^
          htAA [htAttr "href" "../SelectorProofs/outline.html"] "Selector proofs" ^ ".") ^
     htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
+  (* where the signs lead (shared/html/sign_links.ML) *)
+  val signs =
+    let val {signs, quantifiers, exists} = SignLinks.class_signs {connective = MarkedSigns.Entry, forall_in = "forall_in", forall_sets = "forall_sets", exists_in = "exists_in"}
+    in SignLinks.link
+         {signs = signs, quantifiers = quantifiers, exists = exists,
+          names = SOME,
+          constants = [], brackets = {class = "class_term", pair = "upair", single = "singleton", image = "image"}}
+    end
 in
-  val _ = publish_labelled labels {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
+  val _ = publish_labelled signs labels {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.system_entries,
                    sections = [("Inference rules", rule_records), ("Side conditions", condition_records),

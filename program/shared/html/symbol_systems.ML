@@ -40,7 +40,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("formula-metavariables.html", [RoleVariable], InMKTD1A),
   ("mktd3-application.html", [RoleLogic], InMKTD3),
   ("stored-type-brackets.html", [RoleAnnotation], InMKTD1A),
-  ("variables.html", [RoleVariable, RoleOverview], InBoth),
+  ("variables.html", [RoleVariable], InBoth),
   ("class-comprehension.html", [RoleTheory], InMKTD1A),
   ("impl-conn.html", [RoleLogic], InMKTD1A),
   ("func-arrow.html", [RoleLogic], InMKTD3),
