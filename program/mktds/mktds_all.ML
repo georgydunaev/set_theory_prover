@@ -123,4 +123,8 @@ use "mktds/mktds_extension_assignments.ML";
 use "mktds/mktds_extension_term_values.ML";
 use "mktds/mktds_extension_matching.ML";
 use "mktds/mktds_extension_sentences.ML";
+use "mktds/mktds_truth_definitions.ML";
+use "mktds/mktds_extension_truth_clauses.ML";
+use "mktds/mktds_extension_definable_truth.ML";
+use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_theorems.ML";

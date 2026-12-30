@@ -180,4 +180,8 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    and from the tree of this proof a bound for its number. If n is a proof of ⊥, each formula has a proof that is a term in n. Below the bound it searches. PA proves
    for each n that the result is the least proof: `selector_gives_least_proofs`.
 
+12. Partial truth definitions, the method of Section 3 of the paper: for each n a formula of PA says which sentences of level n are true, and PA proves for each such
+   sentence c that c is true exactly if c, and that ⊥ is not true: done, `truth_definition_is_correct` and `falsity_is_never_true`. The selector from them is not built:
+   `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`.
+
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

@@ -1,5 +1,6 @@
 (* program/mktds/mktds_iteration.ML: A(0) = a and A(n + 1) = f(A(n)) for each n in omega, where f is an operation on classes. Untrusted: every theorem
    is a value of MKTDSPedestal.thm. Choices: mktds_added_axiom.ML.dev.md, "The tower". *)
+use "mktds/mktds_arithmetic_laws.ML";
 use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_theory_towers.ML";
 structure MKTDSIteration =

@@ -77,7 +77,15 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_instances.ML` | PA proves true numbers and refutes others at each name, and generalises there (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_open_formulas.ML` | the formula 'a is provable at the numeral of n', for a formula a with the free variable n (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_sets.ML` | a formula describes a finite set there, up to any bound (`mktds_partial_truth.ML.dev.md`) | no |
-| `mktds_extension_term_values.ML` | the value of a closed term, as a formula of PA (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_assignments.ML` | a number there gives values to variables (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_term_values.ML` | the value of a term at a coded assignment, as a formula of PA (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_matching.ML` | coded and given assignments, and the terms that have the same value at both (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_sentences.ML` | sentences mean the same there at each assignment (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_iteration.ML` | A(0) = a and A(n + 1) = f(A(n)), for an operation f on classes (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_truth_definitions.ML` | the formula 'the formula of level n with the number f is true at the assignment e' (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_truth_clauses.ML` | Tarski's conditions for the truth definitions, there (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_definable_truth.ML` | the truth definition n is the truth of the formulas of level n, there (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_partial_truth.ML` | PA proves that truth definition n is right for the sentences of level n (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |

@@ -8,6 +8,7 @@ use "mktds/mktds_provability_conditions.ML";
 use "mktds/mktds_open_provability.ML";
 use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
+use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
@@ -155,6 +156,9 @@ struct
            ("instances_are_primitive_recursive", "for each code c one program computes c(n) from the numeral n", instances_are_primitive_recursive),
            ("strong_proof_gives_primitive_recursive_selector", "if PA proves 'for all x, c', the instances of c have a primitive recursive selector",
             strong_proof_gives_primitive_recursive_selector),
+           ("truth_definition_is_correct", "PA proves for each sentence c of level n that c is equivalent to: truth_definition(n) says that c is true",
+            MKTDSPartialTruth.truth_definition_is_correct),
+           ("falsity_is_never_true", "PA proves for each n that truth_definition(n) does not say that falsity is true", MKTDSPartialTruth.falsity_is_never_true),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
