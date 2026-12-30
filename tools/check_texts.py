@@ -83,9 +83,11 @@ def check(texts, fresh, lane):
         proved = [b["block"] for b in blocks or [] if b["kind"] == "theorem" and not b["problem"]]
         axioms = [b["block"] for b in blocks or [] if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]]
         real = os.path.realpath(path)
+        constants = theory_files.assumed_constants(files.texts[real]) if blocks and not problems else []
         spent = f"{files.seconds[real]:.1f} s" if real in files.checked else "not changed"
         rows.append(f"{'FAIL' if problems else 'PASS'} {shown}: {len(proved)} theorems, "
-                    f"{len(axioms)} axioms{' (' + ', '.join(axioms) + ')' if axioms else ''}; {spent}")
+                    f"{len(axioms)} axioms{' (' + ', '.join(axioms) + ')' if axioms else ''}"
+                    f"{', assumed constants: ' + ', '.join(constants) if constants else ''}; {spent}")
         rows += [f"     {p}" for p in problems]
         failures += bool(problems)
         print(rows[-1 - len(problems)], flush=True)

@@ -24,6 +24,7 @@ from tools.polyml import poly_version  # noqa: E402
 STORE = os.path.join(REPO, "build", "obt_verdicts")
 CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_files.ML")]
 DRIVER = os.path.join(REPO, "tools", "theory_check.py")
+CONST = re.compile(r"(?<!\S)Const(?!\S)(.*?)(?<!\S)End(?!\S)", re.S)
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')
 
 
@@ -52,6 +53,21 @@ def split(text, shown):
         else:
             head = False
     return paths, "\n".join(lines)
+
+
+def assumed_constants(text):
+    """The constants of a text that no computation rule of their Const block mentions on its left side.
+    [WHY] Such a constant is an assumption as an axiom is: Const c c : False ; End ; proves False. The type checker calls it a
+    rule, like the rules of a type, so its verdict alone does not tell. A left side only has to mention the constant, as the type
+    checker asks: (In x c) =COMP= ... says what c is."""
+    found = []
+    text = re.sub(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*', " ", text)
+    for block in CONST.findall(re.sub(r"([();])", r" \1 ", text)):
+        typings, *rules = re.split(r"\sComputation\s", block + " ", maxsplit=1)
+        names = [statement.split()[1 if i else 0] for i, statement in enumerate(typings.split(";")) if statement.strip()]
+        left = {word for rule in "".join(rules).split(";") for word in rule.split("=COMP=")[0].rpartition("|-")[2].split()}
+        found += [name for name in names if name not in left]
+    return found
 
 
 class Files:
@@ -121,12 +137,13 @@ class Files:
         return self.checked[path] if path in self.checked else None if fresh else remembered(self.key(path))
 
     def rules_of_used(self, path):
-        """For each file that `path` uses: the number of its rules and the names of its axioms.
+        """For each file that `path` uses: the number of its rules, the names of its axioms and of its assumed constants.
         The files were checked before."""
         found = []
         for used in self.closure(path)[:-1]:
             rules = [b for b in remembered(self.key(used)) if b["kind"] == "rule"]
-            found.append({"file": used, "rules": len(rules), "axioms": [b["block"] for b in rules if b["part"] == "Axiom"]})
+            found.append({"file": used, "rules": len(rules), "axioms": [b["block"] for b in rules if b["part"] == "Axiom"],
+                          "constants": assumed_constants(self.texts[used])})
         return found
 
 
