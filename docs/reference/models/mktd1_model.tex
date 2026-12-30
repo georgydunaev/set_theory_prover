@@ -112,8 +112,8 @@ the base theory $\T$:
       \begin{itemize}[nosep]
       \item For $T=\T$, $\Holds(\T,C\vdash u)=1$ iff there exists a plain derivation of
             $(\T,[\q{\gamma_1},\dots,\q{\gamma_n}]\vdash\q{\varphi})$ in the calculus of $\T$
-            (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked postulates; the calculus is
-            fixed precisely before Lemma~\ref{lem:instances}).
+            (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked postulates, and with every
+            statement in $\mathcal L_R$; the calculus is fixed precisely before Lemma~\ref{lem:instances}).
       \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
             $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
       \end{itemize}
@@ -403,8 +403,10 @@ Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
 \item \emph{Equal classes are members of the same classes} ($\proofctor{EqElemAx}$,
       \indexentry{axm_equal_elements}): mutual inclusion
       $X\subseteq Y\wedge Y\subseteq X$ on subsets of $V_\kappa$ is set-theoretic equality.
-\item \emph{Heredity, power set, pairing, union} (\indexentry{axm_heredity},
-      \indexentry{axm_exponent}, \indexentry{axm_pair_set}, \indexentry{thm_union}): immediate from~(a).
+\item \emph{Heredity, power set, pairing, union} ($\proofctor{HeredityAx}$, \indexentry{axm_heredity};
+      $\proofctor{PowSetAx}$, \indexentry{axm_exponent}; $\proofctor{PairSetAx}$, \indexentry{axm_pair_set}; \indexentry{thm_union}): by~(a),
+      $V_\kappa$ is closed under subsets, power sets, unordered pairs and unions. The value of $\mathcal P(X)$ for $X\in V_\kappa$ is
+      the class of all $Y\in V_\kappa$ with $Y\subseteq X$, which is the power set of ZFC.
 \item \emph{$\in$-induction} ($\proofctor{EpsIndAx}$, \indexentry{axm_regularity}): if every
       $x\in V_\kappa$ with $x\subseteq K$ satisfies $x\in K$, an element of $V_\kappa\setminus K$
       of minimal rank cannot exist, so $V_\kappa\subseteq K$.
@@ -508,13 +510,17 @@ defines $V(e,\cdot)$.
 \end{itemize}
 \end{proof}
 
+The same proof gives the lemma for a class-expression variable with $f\in\Classp$, and for a context variable whose value is a list
+of codes $\q{f_i}$ with $f_i\in\Fmp$. It is used below for these too.
 A variable instance $\psi$ of $\varphi$ is the case $f=\aq{\psi}$, up to the identification of
 $\q{\aq{\psi}}$ with $\psi$. Without the hypothesis of~(b) the lemma fails: replacing $\varphi$ by
 $\q{\aq{\psi}}$ in $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\varphi})$ gives the valid formula
 $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\psi})$, but the original at $\rho(\varphi)=\bot$ is false.
 
 \paragraph{The calculus consulted by $\Holds(\T,\cdot)$.}
-It has the plain rules of the rules paper with exact freeness and substitution: variables of
+Every statement of a derivation lies in $\mathcal L_R$; this is a condition on each rule, as it is in the pedestal. Without it a
+derivation could pass through a cut formula that $V$ does not evaluate, and the first induction in the soundness theorem would not apply to it.
+The calculus has the plain rules of the rules paper with exact freeness and substitution: variables of
 different sorts are different even when they have the same name; an object variable inside a
 quotation is a literal name, so it is no occurrence, and a substitution for an object variable
 leaves the quotation unchanged; a code replaces every free occurrence of its code variable, also
@@ -543,6 +549,7 @@ code $\q{\sigma(v)}$, the context $\sigma(v)$ or the theory $\sigma(v)$. Then $S
 derivation.
 \end{lemma}
 \begin{proof}
+The values of $\sigma$ are object-level trees and lists of their codes, so $\sigma$ maps $\mathcal L_R$ to $\mathcal L_R$.
 Expand citations and aliases, and translate $\proofctor{InT}$ by relabelling the theory of its
 premise. Then use induction on the height of the derivation, for all $\sigma$. Rename the
 eigenvariables first, so that none of them is a variable of $\sigma$. A code variable that is free in
@@ -639,9 +646,10 @@ $V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since t
 $\sem{\Class}$ of an admissible structure is non-empty.
 
 First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked
-postulates) establishes validity of every plain derivation. The structural rules
-$\proofctor{Ident}$, $\proofctor{InCtx}$, $\proofctor{Weak}$, $\proofctor{Weakening}$ and
-$\proofctor{Cut}$ shrink or preserve the set of satisfying R-assignments. The propositional rules
+postulates) establishes validity of every plain derivation. For $\proofctor{Ident}$ and $\proofctor{InCtx}$ the conclusion is a member of the
+context. $\proofctor{Weak}$ and $\proofctor{Weakening}$ enlarge the context, so fewer R-assignments satisfy it. In $\proofctor{Cut}$, an
+R-assignment that satisfies the context of the conclusion makes the cut formula true by the first premise, so it satisfies the context of
+the second premise and makes its conclusion true. $\proofctor{InT}$ changes the theory of the sequent only, on which validity does not depend. The propositional rules
 $\proofctor{NegL}$, $\proofctor{NegR}$, $\proofctor{ImplL}$, $\proofctor{ImplR}$, $\proofctor{MP}$,
 $\proofctor{ConjL}$, $\proofctor{ConjR}$, $\proofctor{DisjL}$ and $\proofctor{DisjR}$ hold by two-valued truth tables:
 $\bigwedge$ of a list is true when every member is true, $\bigvee$ when some member is, so $\bigwedge[\,]$ is true and $\bigvee[\,]$ is false. The logical axioms hold
@@ -653,7 +661,10 @@ guards, the substitution lemma (for a formula code, Lemma~\ref{lem:splice}), and
 vary the fresh eigenvariable across the semantic carrier of its bound annotation (for an
 eigenvariable of sort $\mathsf{Theory}$ this is $\{\T,\F\}$, and freshness includes the theory place of
 the sequent); axioms and
-checked definitions hold in $M$ by definition of an admissible structure; and expanding
+checked definitions ($\proofctor{PedestalDef}$, $\proofctor{BinderDef}$) hold in $M$ by definition of an admissible structure. $\proofctor{IfDef}$ says
+$(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=\{z\mid(\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}$ with $z$ free in none of
+$\varphi$, $A$, $B$. So the value of $z$ changes none of their values. If $\varphi$ is true, the right side has exactly the members of $A$,
+which are sets, otherwise those of $B$; by \indexentry{thm_extensionality} it is that class, which is also the value of the left side. Finally, expanding
 $\proofctor{Thm}$ citations preserves plainness.
 
 Second, induction on general $\mathcal L_R$-derivations handles the remaining rules:
