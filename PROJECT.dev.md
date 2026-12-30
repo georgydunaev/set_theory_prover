@@ -39,9 +39,9 @@ What each system is: `FACTBOOK.md`.
 | To | Command |
 |---|---|
 | check one file | `./obelisk check FILE` |
-| check what you changed | `python3 tools/changed_checks.py origin/main` |
+| check what you changed; it chooses the checks and says what it left out | `./obelisk check` (`--list`: only say which) |
 | check single theorems of MKTD1A or MKTD3 | `bash tools/check_selected.sh --mktd1 NAME...` or `--mktd3 NAME...` |
-| check a change of a pedestal or library before its merge | `bash tools/verify_pedestals.sh --changed` |
+| check a change of a pedestal or library before its merge; `./obelisk check` does it too, where the gate has a memory | `bash tools/verify_pedestals.sh --changed` |
 | look at the pages of one system | `bash tools/export_site.sh --only SYSTEM` |
 
 They need Poly/ML (`apt-get install -y polyml libpolyml-dev strace`). Run one large Poly/ML job at a time. All other commands: `docs/reference/COMMANDS.md`.

@@ -664,7 +664,7 @@ cannot make a wrong statement accepted.
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
-- the files of `program/mktd3/pedestal/`, in load order: `dependent_syntax.ML`, `dependent_substitution.ML`,
+- the files of `program/mktd3/pedestal/`, in load order (`mktd3_pedestal.ML` loads them): `dependent_syntax.ML`, `dependent_substitution.ML`,
   `dependent_reduction.ML`, `dependent_definitions.ML` (with the `definitionTable`), `dependent_eval.ML`
   (definitional equality) and `dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is

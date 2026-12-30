@@ -84,7 +84,8 @@ FAST = set(gate_tests())
 
 def run(command, seconds):
     """(exit status, output); None for the status if it did not end in the time."""
-    with subprocess.Popen(command, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+    # [WHY] No input: poly --use FILE reads commands from it when the file has ended, and would wait.
+    with subprocess.Popen(command, cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                           start_new_session=True) as process:
         try:
             output, _ = process.communicate(timeout=seconds)

@@ -7,7 +7,7 @@
   V is tight when every proper class admits an injection from V (thm_universal_tightness_iff_
   proper_class_injections): this is limitation of size in von Neumann's form.  The proof uses
   comprehension, extensionality, heredity and the pair set.  It uses neither Tarski's axiom nor the
-  power set, choice or regularity.
+  power set or choice; regularity is used only by lemmas that it cites.
 
   (1) Replacement.  Let B be the class of the values on a set s of a functional relation phi, and
       suppose B is proper.  Take an injection j : V -> B and the set

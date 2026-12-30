@@ -106,7 +106,9 @@ type of numbers with a theorem about all such programs ([explanation](docs/expla
 server that is proved to answer each request in time ([explanation](docs/explain/LATER.md)). The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
-### Check one file
+### Check one file, or what has changed
+
+`./obelisk check` without a file runs the checks that the changes since `main` need.
 
 `./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
 `inspect` and `interpret` (`./obelisk --help`).
