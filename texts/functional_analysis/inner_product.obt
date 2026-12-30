@@ -101,6 +101,9 @@ Schema pythagoras (g : Form H K) (g_add_left : AdditiveLeft H K g) (g_add_right 
             =_K (g y) y          by gzero_left K ((g y) y))) ;
 
 # x is orthogonal to every element of A
+# g is the inner product of H with values in K, A a property of the elements of H.
+# Example: x = (0, 1) in R^2 is orthogonal to the first axis; 0 is orthogonal to every A.
+# Counterexample: x = (1, 1) is not orthogonal to the first axis.
 abbrevFm perp (g : Form H K) (A(x : el H) : prop) (x : el H) :=
   (Forall (a : el H) (h : A a) -> (g x) a =_K 0_K) ;
 

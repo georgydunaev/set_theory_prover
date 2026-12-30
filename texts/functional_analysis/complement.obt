@@ -17,13 +17,33 @@ use "operators.obt";
 Section (H : AbelianGroup) ;
 open groups_signs ;
 
+# Each element of A is in B; A and B are subsets of H.
+# Example: the first axis is included in the plane.
+# Counterexample: the plane is not included in the first axis.
 abbrevFm Included (A B : Subset H) := (Forall (x : el H) (h : A x) -> B x) ;
+
+# A and B have the same elements.
+# Example: in R, the solutions of x^2 = 0 and the set with the one element 0.
 abbrevFm SameSet (A B : Subset H) := (And (i : Included H A B) * Included H B A) ;
+
+# The subset of all x of H that are orthogonal to every element of A; g is the inner product with values in K.
+# Example: in R^2 the complement of the first axis is the second axis; that of the subset with the one element 0 is the plane.
 abbrevTerm Perp (K : AbelianGroup) (g : Form H K) (A : Subset H) : Subset H :=
   (fn (x : el H) => perp H K g (r. A r) x) ;
+
+# With x and y also x - y is in N; so N, if it has an element, is a subgroup of H. "Closed" is meant for differences, not for limits.
+# Example: the integers in R.
+# Counterexample: the numbers x >= 0 in R, as 0 - 1 is not one of them.
 abbrevFm ClosedSub (N : Subset H) := (Forall (x y : el H) (p : N x) (q : N y) -> N (x -_H y)) ;
+
+# N contains 0, differences and multiples by scalars; scale is the multiplication of vectors of H by scalars of K.
+# Example: a line through 0 in R^2.
+# Counterexample: a line that does not go through 0; the integers in R, as half of 1 is no integer.
 abbrevFm Subspace (K : AbelianGroup) (scale : Scaling K H) (N : Subset H) :=
   (And (z : N 0_H) (d : ClosedSub H N) * (Forall (c : el K) (x : el H) (p : N x) -> N ((scale c) x))) ;
+
+# The smallest subspace that contains A: x is in it if x is in every subspace N that contains A.
+# Example: in R^3 the span of (1, 0, 0) and (0, 1, 0) is the plane x3 = 0.
 abbrevTerm Span (K : AbelianGroup) (scale : Scaling K H) (A : Subset H) : Subset H :=
   (fn (x : el H) => (Forall (N : Subset H) (s : Subspace H K scale N) (i : Included H A N) -> N x)) ;
 
@@ -98,6 +118,9 @@ Schema span_subspace (K : AbelianGroup) (scale : Scaling K H) (A : Subset H)
         ((((fst (snd s)) x) y) (((p N) s) i)) (((q N) s) i))
       (fn (c : el K) (x : el H) (p : (Span H K scale A) x) (N : Subset H) (s : Subspace H K scale N) (i : Included H A N) =>
         (((snd (snd s)) c) x) (((p N) s) i)))) ;
+
+# The subset with the one element x.
+# Example: Singleton(0) is the smallest subspace.
 abbrevTerm Singleton (x : el H) : Subset H := (fn (y : el H) => y =_H x) ;
 Schema in_singleton_perp (K : AbelianGroup) (conj : Map K K) (scale : Scaling K H) (mul : Scaling K K)
     (g : Form H K) (ip : InnerProduct H K conj scale mul g) (A : Subset H) (x : el H) (p : (Perp H K g A) x)
@@ -121,6 +144,9 @@ Schema perp_span (K : AbelianGroup) (conj : Map K K) (scale : Scaling K H) (mul 
       (fn (x : el H) (h : A x) (N : Subset H) (s : Subspace H K scale N) (i : Included H A N) => (i x) h))) ;
 
 # Remark 7.2.5 (a): if X and Y have only 0 in common, x + y = x' + y' gives x = x'; the same with X and Y exchanged gives y = y'.
+# X and Y are subsets of H.
+# Example: two different lines through 0 in the plane.
+# Counterexample: two different planes through 0 in R^3, which have a line in common.
 abbrevFm MeetInZero (X Y : Subset H) := (Forall (x : el H) (p : X x) (q : Y x) -> x =_H 0_H) ;
 Schema direct_sum_unique (X : Subset H) (Xd : ClosedSub H X) (Y : Subset H) (Yd : ClosedSub H Y)
     (m : MeetInZero H X Y) (x y x' y' : el H) (p : X x) (q : Y y) (p' : X x') (q' : Y y')
@@ -137,6 +163,9 @@ Schema perp_meets_zero (K : AbelianGroup) (conj : Map K K) (scale : Scaling K H)
   (fn (x : el H) (p : A x) (q : (Perp H K g A) x) => ((snd (snd (snd (snd (snd ip))))) x) ((q x) p)) ;
 
 # Theorem 7.2.4 (b) as a premise: P x is in M and x - P x is orthogonal to M.
+# g is the inner product of H with values in K, M a subset of H, P a map from H to H.
+# Example: in R^2, M = the first axis and P(x1, x2) = (x1, 0).
+# Counterexample: the same M and P(x1, x2) = (x1 + x2, 0), as x - P x = (-x2, x2) is not orthogonal to M.
 abbrevFm Splits (K : AbelianGroup) (g : Form H K) (M : Subset H) (P : Map H H) :=
   (Forall (x : el H) -> (And (p : M (P x)) * (Perp H K g M) (x -_H P x))) ;
 

@@ -19,9 +19,19 @@ use "normal.obt";
 Section (K : AbelianGroup) ;
 open groups_signs ;
 
+# iK is a map from K to K, the multiplication by i: it is additive, and applied twice it gives -a.
+# Example: a -> i a on the complex numbers; a -> -i a also has this property.
+# Counterexample: no map a -> r a with a real number r on K = R, as r^2 is not -1.
 abbrevFm ImaginaryUnit (iK : Map K K) :=
   (And (add : Additive K K iK) * (Forall (a : el K) -> iK (iK a) =_K -_K a)) ;
+
+# a + a = b + b gives a = b in the group K, so half of an element is determined.
+# Example: the real and the complex numbers.
+# Counterexample: the integers modulo 2, where 0 + 0 = 1 + 1.
 abbrevFm Halving := (Forall (a b : el K) (e : a +_K a =_K b +_K b) -> a =_K b) ;
+
+# What this file uses of the complex numbers K: iK is the multiplication by i, and halves are determined.
+# Example: K = C with iK a = i a.
 abbrevFm ComplexScalars (iK : Map K K) := (And (iu : ImaginaryUnit K iK) * Halving K) ;
 
 End ;
@@ -29,27 +39,54 @@ End ;
 Section (H : AbelianGroup) ;
 open groups_signs ;
 
+# T is a map from H to H2 that keeps sums and the multiplication by i; iH and iH2 are the multiplications by i in H and in H2. Other scalars are not
+# mentioned.
+# Example: T(x) = c x on C, for a complex number c.
+# Counterexample: the complex conjugation on C, as conj(i x) = -i conj(x).
 abbrevFm ComplexLinear (H2 : AbelianGroup) (iH : Map H H) (iH2 : Map H2 H2) (T : Map H H2) :=
   (And (add : Additive H H2 T) * (Forall (x : el H) -> T (iH x) =_H2 iH2 (T x))) ;
+
+# The same for a map T from H to H itself.
+# Example: the identity.
 abbrevFm Linear (iH T : Map H H) := ComplexLinear H H iH iH T ;
+
+# <i x, y> = -i <x, y>; iH and iK are the multiplications by i in H and in K, g is the form.
+# Example: g x y = conj(x) y on C.
+# Counterexample: g x y = x y on C.
 abbrevFm TurnsLeft (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) :=
   (Forall (x y : el H) -> (g (iH x)) y =_K -_K iK ((g x) y)) ;
+
+# <x, i y> = i <x, y>, with iH, iK and g as in TurnsLeft.
+# Example: g x y = conj(x) y on C.
+# Counterexample: g x y = x conj(y) on C.
 abbrevFm TurnsRight (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) :=
   (Forall (x y : el H) -> (g x) (iH y) =_K iK ((g x) y)) ;
+
+# g is additive in both arguments, linear for i in the second and conjugate linear for i in the first.
+# Example: g x y = conj(x) y on C; also g x y = 0.
+# Counterexample: g x y = x y on C, which is bilinear.
 abbrevFm Sesquilinear (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) :=
   (And (l : AdditiveLeft H K g) (r : AdditiveRight H K g) (tl : TurnsLeft H K iH iK g) *
     TurnsRight H K iH iK g) ;
+
+# A sesquilinear form g for which only x = 0 has <x, x> = 0.
+# Example: g x y = conj(x) y on C.
+# Counterexample: g x y = 0 on C, which is sesquilinear, but not definite.
 abbrevFm DefiniteForm (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) :=
   (And (s : Sesquilinear H K iH iK g) * Definite H K g) ;
 
 End ;
 
+# a + a, for an element a of the group K.
+# Example: double(3) = 6 in the real numbers.
 abbrevTerm double (K : AbelianGroup) (a : (el K)) : (el K) := (gadd K a a) ;
 
 Section (H : AbelianGroup) ;
 open groups_signs ;
 
 # |x + y|^2 - |x - y|^2
+# g is the inner product of H with values in K. For real scalars this is 4 <x, y>, for complex ones 4 times the real part of <x, y>.
+# Example: on R^2 it is 4 <x, y>, so it is 0 for x = (1, 0) and y = (0, 1).
 abbrevTerm Polar (K : AbelianGroup) (g : Form H K) (x y : el H) : el K :=
   (g (x +_H y)) (x +_H y) -_K (g (x -_H y)) (x -_H y) ;
 
@@ -234,6 +271,8 @@ Schema form_determined (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (ks : Co
             by polarisation H K iH iK (fst ks) g gs x y))) ;
 
 # the form <S x, T y> for complex linear S and T, and its laws
+# S and T are maps from H to H2, and g is a form on H2; the result is a form on H.
+# Example: with S = T = the inclusion of a subspace H of H2, the inner product of H2 restricted to H.
 abbrevTerm Pulled (H2 K : AbelianGroup) (g : Form H2 K) (S T : Map H H2) : Form H K :=
   (fn (x y : el H) => (g (S x)) (T y)) ;
 Schema pulled_sesquilinear (H2 K : AbelianGroup) (iH : Map H H) (iH2 : Map H2 H2) (iK : Map K K) (g : Form H2 K)
@@ -266,6 +305,8 @@ Schema pulled_sesquilinear (H2 K : AbelianGroup) (iH : Map H H) (iH2 : Map H2 H2
             =_K iK ((g (S x)) (T y))   by ((snd (snd (snd gs))) (S x)) (T y)))))) ;
 
 # the identity is complex linear
+# x -> x on H, for an abelian group H.
+# Example: it takes (1, 2) in R^2 to (1, 2).
 abbrevTerm identityOperator : Map H H := (fn (x : el H) => x) ;
 Schema identity_is_linear_operator (iH : Map H H) : ComplexLinear H H iH iH (identityOperator H) :=
   (pair
@@ -313,8 +354,15 @@ Schema symmetric_from_real_form (K : AbelianGroup) (iH : Map H H) (iK : Map K K)
       y)) ;
 
 # T keeps inner products, and |T x| = |S x|
+# <T x, T y> = <x, y>; T is a map from H to H2, g is the inner product of H and g2 that of H2, with values in K.
+# Example: a rotation of the plane.
+# Counterexample: x -> 2 x on R.
 abbrevFm KeepsProducts (H2 K : AbelianGroup) (g : Form H K) (g2 : Form H2 K) (T : Map H H2) :=
   (Forall (x y : el H) -> (g2 (T x)) (T y) =_K (g x) y) ;
+
+# |T x| = |S x| for all x, written with squares; S and T are maps from H to H, g is the inner product.
+# Example: S = the identity and T = a rotation of the plane; S = T* and T normal.
+# Counterexample: S x = x and T x = 2 x on R.
 abbrevFm SameNorms (K : AbelianGroup) (g : Form H K) (S T : Map H H) :=
   (Forall (x : el H) -> (g (T x)) (T x) =_K (g (S x)) (S x)) ;
 
@@ -366,6 +414,9 @@ Schema cross_terms (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H 
       =_K (g x) x +_K (g y) y +_K 0_K                    by sym group_zero_right K ((g x) x +_K (g y) y))) ;
 
 # Remark 7.2.5 (a): if |x + y|^2 = |x|^2 + |y|^2 for all x in X and y in Y, and Y contains i y with y, then X and Y are orthogonal.
+# X and Y are subsets of H, g is the inner product.
+# Example: the two axes of the plane.
+# Counterexample: X = Y = R, as |1 + 1|^2 = 4, but |1|^2 + |1|^2 = 2.
 abbrevFm Pythagorean (K : AbelianGroup) (g : Form H K) (X Y : Subset H) :=
   (Forall (x y : el H) (h : X x) (k : Y y) -> (g (x +_H y)) (x +_H y) =_K (g x) x +_K (g y) y) ;
 Schema orthogonal_from_pythagoras (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (ks : ComplexScalars K iK)
