@@ -188,6 +188,9 @@ BY_HAND = {
     "tests/test_program_layout.py": [('"mktd1": {"shared"},', '"mktd1a": {"shared"},'), ('"base", "mktd1", "mktd2"', '"base", "mktd1a", "mktd2"'),
                                      ('    "": None, ', '    "cakeml": {"shared", "obt", "experiments"},\n    "": None, ')],
     "tests/test_defining_axioms.py": [('{"MKTD1A": ["mktd1"]', '{"MKTD1A": ["mktd1a"]')],
+    # The published site may still come from a commit before the move.
+    "tests/test_cakeml_compatibility.py": [('commit, "program/mktd1/library/")',
+                                            'commit, *("program/" + system + "/library/" for system in ("mktd1", "mktd1a")))')],
     "tests/test_check_changes.py": [('slices(["mktd1"])', 'slices(["mktd1a"])')],
     "tests/test_codec.py": [('os.path.join(ROOT, "tools", tool)', 'os.path.join(ROOT, "tools", "sml", tool)')],
     "tests/test_cakeml_subset.py": [('os.path.join(TOOLS_DIR, "check_cakeml_subset.py")', 'os.path.join(TOOLS_DIR, "checks", "check_cakeml_subset.py")')],
