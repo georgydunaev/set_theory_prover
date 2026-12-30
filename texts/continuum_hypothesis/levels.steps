@@ -1,0 +1,191 @@
+# The levels of the hierarchy of constructible sets, without ordinals and without recursion: a history is a set in which each
+# element is the union of the steps from the elements before it, and a level is the union of the steps from the elements of a history.
+# Levels are transitive and linearly ordered by ∈. After T. Button, Level theory, for the step of the cumulative hierarchy.
+# Nothing here depends on the formula Phi.
+use operations.steps
+
+# t is the set of the z in u with Phi(z,a,b)
+def Arises(t, u, a, b) := ∀z. z ∈ t ↔ z ∈ u ∧ Phi(z, a, b)
+# t is in the step from u: an element of u, or u, or a set that arises from two elements of u
+def InStep(t, u) := t ∈ u ∨ t = u ∨ ∃a b. a ∈ u ∧ b ∈ u ∧ Arises(t, u, a, b)
+# v is the union of the steps from the elements of h
+def isAcc(v, h) := ∀t. t ∈ v ↔ ∃y∈h. InStep(t, y)
+def isHistory(h) := ∀x∈h. ∀t. t ∈ x ↔ ∃y∈h. y ∈ x ∧ InStep(t, y)
+def IsLevel(v) := ∃h. isHistory(h) ∧ isAcc(v, h)
+
+lemma step_element (s t u) h: InStep(t, u); k: s ∈ t; m: ∀x∈u. ∀y∈x. y ∈ u |- s ∈ u
+  by InStep Arises
+
+lemma acc_is (h) |- ∃v. isAcc(v, h)
+  obtain u hu: isUnion(u, h) by union_is
+  obtain p hp: isPower(p, u) by power_is
+  obtain j hj: isJoin(j, u, h) by join_is
+  obtain w hw: isJoin(w, j, p) by join_is
+  have k: ∀y∈h. ∀t. InStep(t, y) → t ∈ w
+    { take y assume hy take t assume ht
+      have c: t ∈ y ∨ t = y ∨ t ⊆ y by only ht InStep Arises
+      have k1: y ⊆ u by only hy hu isUnion
+      have k2: t ∈ u ∨ t ∈ h ∨ t ⊆ u by only c hy k1
+      by only k2 hp hj hw isPower isJoin }
+  sep v hv: t∈w. ∃y∈h. InStep(t, y)
+  have m: ∀t. t ∈ v ↔ ∃y∈h. InStep(t, y) by only hv k
+  by only m isAcc
+
+# ==== levels are transitive ====
+
+lemma history_transitive (h x) hh: isHistory(h); hx: x ∈ h |- ∀t∈x. ∀s∈t. s ∈ x
+  contra no
+  obtain u hu: u ∈ h ∧ ¬ (∀t∈u. ∀s∈t. s ∈ u) ∧ ∀v∈u. v ∈ h → ¬ ¬ (∀t∈v. ∀s∈t. s ∈ v) by only hx no minimal[x. ¬ ∀t∈x. ∀s∈t. s ∈ x]
+  have k: ∀t∈u. ∀s∈t. s ∈ u
+    { take t assume ht take s assume hs
+      obtain y hy: y ∈ h ∧ y ∈ u ∧ InStep(t, y) by only hu hh ht isHistory
+      have m: s ∈ y by only hy hu hs step_element
+      have m2: InStep(s, y) by only m InStep
+      by only hy hu hh m2 isHistory }
+  by only k hu
+
+lemma acc_transitive (h v) hh: isHistory(h); hv: isAcc(v, h) |- ∀t∈v. ∀s∈t. s ∈ v
+  take t assume ht take s assume hs
+  obtain y hy: y ∈ h ∧ InStep(t, y) by only hv ht isAcc
+  have m: s ∈ y by only hy hh hs step_element history_transitive
+  have m2: InStep(s, y) by only m InStep
+  by only hy hv m2 isAcc
+
+lemma level_transitive (v t s) hv: IsLevel(v); ht: t ∈ v; hs: s ∈ t |- s ∈ v
+  by IsLevel acc_transitive
+
+# an element of a history is a level
+lemma history_level (h x) hh: isHistory(h); hx: x ∈ h |- IsLevel(x)
+  sep k hk: y∈h. y ∈ x
+  have tr: ∀t∈x. ∀s∈t. s ∈ x by only hh hx history_transitive
+  have k1: isHistory(k)
+    { have m: ∀y∈k. ∀t. t ∈ y ↔ ∃z∈k. z ∈ y ∧ InStep(t, z)
+        { take y assume hy
+          have m1: ∀t. t ∈ y ↔ ∃z∈h. z ∈ y ∧ InStep(t, z) by only hy hk hh isHistory
+          have m2: ∀z∈h. z ∈ y → z ∈ k by only hy hk tr
+          by only m1 m2 hk }
+      by only m isHistory }
+  have k2: isAcc(x, k)
+    { have m1: ∀t. t ∈ x ↔ ∃z∈h. z ∈ x ∧ InStep(t, z) by only hx hh isHistory
+      by only m1 hk isAcc }
+  by only k1 k2 IsLevel
+
+lemma level_members (v) hv: IsLevel(v) |- ∃h. (∀y∈h. IsLevel(y) ∧ y ∈ v) ∧ isAcc(v, h)
+  obtain h hh: isHistory(h) ∧ isAcc(v, h) by IsLevel
+  have k: ∀y∈h. y ∈ v { take y assume hy have m: InStep(y, y) by only InStep by only m hy hh isAcc }
+  have k2: ∀y∈h. IsLevel(y) by only hh history_level
+  by only hh k k2
+
+# ==== levels are linearly ordered ====
+
+lemma level_induction (P/1; v) h: ∀v. IsLevel(v) → (∀w∈v. IsLevel(w) → P(w)) → P(v); hv: IsLevel(v) |- P(v)
+  contra no
+  have c: ¬ ∀w∈v. IsLevel(w) → P(w) by
+  obtain w hw: w ∈ v ∧ IsLevel(w) ∧ ¬ P(w) by only c
+  obtain u hu: u ∈ v ∧ (IsLevel(u) ∧ ¬ P(u)) ∧ ∀y∈u. y ∈ v → ¬ (IsLevel(y) ∧ ¬ P(y)) by only hw minimal[y. IsLevel(y) ∧ ¬ P(y)]
+  have m: ∀y∈u. y ∈ v by only hu hv level_transitive
+  have m2: ∀y∈u. IsLevel(y) → P(y) by only hu m
+  by only hu m2 h
+
+def Comparable(a, b) := a ∈ b ∨ a = b ∨ b ∈ a
+
+lemma step_inside_if (b) hb: IsLevel(b) |- ∀y∈b. IsLevel(y) → (∀z∈b. IsLevel(z) → Comparable(z, y)) → ∀t. InStep(t, y) → t ∈ b
+  have k: ∀b. IsLevel(b) → (∀w∈b. IsLevel(w) → ∀y∈w. IsLevel(y) → (∀z∈w. IsLevel(z) → Comparable(z, y)) → ∀t. InStep(t, y) → t ∈ w)
+      → ∀y∈b. IsLevel(y) → (∀z∈b. IsLevel(z) → Comparable(z, y)) → ∀t. InStep(t, y) → t ∈ b
+    { take b assume hb ih take y assume hy ly c take t assume ht
+      obtain h hh: (∀y∈h. IsLevel(y) ∧ y ∈ b) ∧ isAcc(b, h) by only hb level_members
+      obtain z hz: z ∈ h ∧ InStep(y, z) by only hh hy isAcc
+      have c2: Comparable(z, y) by only c hz hh
+      cases c3: y ∈ z ∨ ¬ y ∈ z by
+        { have m: t ∈ z by only ih c3 hz hh c ly ht hb level_transitive
+          by only m hz hh hb level_transitive }
+        { have m: z = y ∨ z ∈ y by only c3 c2 Comparable
+          have m2: z ∉ y by only c3 hz InStep Arises not_in_itself
+          have m3: InStep(t, z) by only m m2 ht
+          by only m3 hz hh isAcc } }
+  by only k hb level_induction[b. ∀y∈b. IsLevel(y) → (∀z∈b. IsLevel(z) → Comparable(z, y)) → ∀t. InStep(t, y) → t ∈ b]
+
+lemma level_below (a b) ha: IsLevel(a); hb: IsLevel(b); k: ∀y∈a. IsLevel(y) → y ∈ b; c: ∀y∈a. ∀z∈b. IsLevel(y) → IsLevel(z) → Comparable(z, y) |- a ⊆ b
+  take t assume ht
+  obtain h hh: (∀y∈h. IsLevel(y) ∧ y ∈ a) ∧ isAcc(a, h) by only ha level_members
+  obtain y hy: y ∈ h ∧ InStep(t, y) by only hh ht isAcc
+  by only hy hh hb k c step_inside_if
+
+lemma comparable_turn (a b) h: Comparable(a, b) |- Comparable(b, a)
+  by Comparable
+
+lemma level_linear (a b) ha: IsLevel(a); hb: IsLevel(b) |- Comparable(a, b)
+  have k: ∀a. IsLevel(a) → (∀w∈a. IsLevel(w) → ∀b. IsLevel(b) → Comparable(w, b)) → ∀b. IsLevel(b) → Comparable(a, b)
+    { take a assume ha iha take b assume hb
+      have k2: ∀b. IsLevel(b) → (∀w∈b. IsLevel(w) → Comparable(a, w)) → Comparable(a, b)
+        { take b assume hb ihb
+          contra no
+          have n: a ∉ b ∧ a ≠ b ∧ b ∉ a by only no Comparable
+          have c1: ∀y∈a. IsLevel(y) → y ∈ b
+            { take y assume hy ly
+              have m: Comparable(y, b) by only iha hy ly hb
+              by only m n hy ha level_transitive Comparable }
+          have c2: ∀y∈b. IsLevel(y) → y ∈ a
+            { take y assume hy ly
+              have m: Comparable(a, y) by only ihb hy ly
+              by only m n hy hb level_transitive Comparable }
+          have s1: a ⊆ b { have c: ∀y∈a. ∀z∈b. IsLevel(y) → IsLevel(z) → Comparable(z, y) by only iha comparable_turn
+              by only ha hb c1 c level_below }
+          have s2: b ⊆ a { have c: ∀y∈b. ∀z∈a. IsLevel(y) → IsLevel(z) → Comparable(z, y) by only iha
+              have hb': ∀y∈b. IsLevel(y) → IsLevel(y) by
+              by only ha hb c2 c level_below }
+          have e: a = b by only s1 s2 eq_ext(a, b)
+          by only e n }
+      by only k2 hb level_induction[b. Comparable(a, b)] }
+  by only k ha hb level_induction[a. ∀b. IsLevel(b) → Comparable(a, b)]
+
+lemma level_step (b y t) hb: IsLevel(b); hy: y ∈ b; ly: IsLevel(y); ht: InStep(t, y) |- t ∈ b
+  by step_inside_if level_linear
+
+# a level is the union of the steps from the levels in it
+lemma level_unfolds (v) hv: IsLevel(v) |- ∀t. t ∈ v ↔ ∃w∈v. IsLevel(w) ∧ InStep(t, w)
+  obtain h hh: (∀y∈h. IsLevel(y) ∧ y ∈ v) ∧ isAcc(v, h) by only hv level_members
+  take t
+  have k1: t ∈ v → ∃w∈v. IsLevel(w) ∧ InStep(t, w) by only hh isAcc
+  have k2: (∃w∈v. IsLevel(w) ∧ InStep(t, w)) → t ∈ v by only hv level_step
+  by only k1 k2
+
+# the union of the steps from any set of levels is a level
+lemma acc_level (a v) ha: ∀y∈a. IsLevel(y); hv: isAcc(v, a) |- IsLevel(v)
+  sep h hh: y∈v. IsLevel(y)
+  have dn: ∀y∈a. ∀t∈y. t ∈ v { take y assume hy take t assume ht have m: InStep(t, y) by only ht InStep by only m hy hv isAcc }
+  have below: ∀x∈h. ∀y∈x. IsLevel(y) → y ∈ h
+    { take x assume hx take y assume hy ly
+      obtain b hb: b ∈ a ∧ InStep(x, b) by only hx hh hv isAcc
+      have m: y ∈ b by only hb hy ha step_element level_transitive
+      by only m hb dn hh ly }
+  have k1: isHistory(h)
+    { have m: ∀x∈h. ∀t. t ∈ x ↔ ∃y∈h. y ∈ x ∧ InStep(t, y)
+        { take x assume hx
+          have m1: ∀t. t ∈ x ↔ ∃w∈x. IsLevel(w) ∧ InStep(t, w) by only hx hh level_unfolds
+          have m2: ∀y∈x. y ∈ h ↔ IsLevel(y) by only below hx hh
+          by only m1 m2 }
+      by only m isHistory }
+  have k2: ∀y∈h. ∀t. InStep(t, y) → t ∈ v
+    { take y assume hy take t assume ht
+      obtain b hb: b ∈ a ∧ InStep(y, b) by only hy hh hv isAcc
+      have ly: IsLevel(y) by only hy hh
+      have lb: IsLevel(b) by only hb ha
+      cases c: y ∈ b ∨ y = b by only ly lb hb level_linear Comparable InStep Arises not_in_itself no_circle
+        { have m: t ∈ b by only c ly lb ht level_step
+          by only m hb dn }
+        { by only c hb hv ht isAcc } }
+  have k3: ∀y∈a. y ∈ h { take y assume hy have m: InStep(y, y) by only InStep by only m hy hv ha hh isAcc }
+  have k4: isAcc(v, h)
+    { have m: ∀t. t ∈ v ↔ ∃y∈h. InStep(t, y) by only k2 k3 hv isAcc
+      by only m isAcc }
+  by only k1 k4 IsLevel
+
+# after each level v comes the level of the t in the step from v
+lemma next_level (v) hv: IsLevel(v) |- ∃w. IsLevel(w) ∧ ∀t. t ∈ w ↔ InStep(t, v)
+  obtain a ha: isPair(a, v, v) by pair_is
+  obtain w hw: isAcc(w, a) by acc_is
+  have k: ∀y. y ∈ a ↔ y = v by only ha isPair
+  have k2: IsLevel(w) by only hw k hv acc_level
+  have k3: ∀t. t ∈ w ↔ InStep(t, v) by only hw k isAcc
+  by only k2 k3
