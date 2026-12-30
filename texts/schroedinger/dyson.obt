@@ -45,5 +45,46 @@ Schema moved_integrals_near (r t : Scalar) (r0 : 0 <= r) (rt : r <= t) (tb : t <
           (fn (s : Scalar) (s0 : 0 <= s) (sr : s <= r) => (moved_values_near em K E complete P lP sP cP c g b G f d m n r t s s0 sr rt tb h))))))
     (integral_mirrored em K E (movedCurve em K E complete P lP sP cP c g t) t y i)) ;
 End ;
+
+Schema swapped_distance (t r d : Scalar) (h : |t - r| < d) : |r - t| < d :=
+  (flt_eq K (|t - r|) (|r - t|) d d
+    (eq_trans Scalar (|t - r|) (| -(t - r)|) (|r - t|) (eq_sym Scalar (| -(t - r)|) (|t - r|) (fabs_neg K (t - r))) (eq_map Scalar Scalar (z. |z|) (-(t - r)) (r - t) (calc -(t - r) = r - t by algebra)))
+    (refl d) h) ;
+abbrevFm MovedIntegral (g : Path K E) (b : Scalar) (W : Path K E) :=
+  (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> IsCurveIntegral K E (fn (s : Scalar) => (P (t - s)) (g s)) 0 t (W t)) ;
+Schema small_sum_near (t r b G f d e : Scalar) (r0 : 0 <= r) (rb : r <= b) (rt : r <= t) (G0 : 0 <= G) (f0 : 0 <= f) (h : t - r <= d) (k : G * d <= half * e) (l : b * f <= half * e)
+    : (t - r) * G + (r - 0) * f <= e :=
+  (fle_eq K ((t - r) * G + (r - 0) * f) ((t - r) * G + (r - 0) * f) (half * e + half * e) e (refl ((t - r) * G + (r - 0) * f)) (fhalf_sum K e)
+    (fle_add_both K ((t - r) * G) (half * e) ((r - 0) * f) (half * e)
+      (fle_trans K ((t - r) * G) (G * d) (half * e) (fle_eq K (G * (t - r)) ((t - r) * G) (G * d) (G * d) (calc G * (t - r) = (t - r) * G by algebra) (refl (G * d)) (fmul_le K (t - r) d G G0 h)) k)
+      (fle_trans K ((r - 0) * f) (b * f) (half * e) (fle_eq K (r * f) ((r - 0) * f) (b * f) (b * f) (calc r * f = (r - 0) * f by algebra) (refl (b * f)) (fmul_le_right K r b f f0 rb)) l))) ;
+Schema moved_integral_continuous (g : Path K E) (b : Scalar) (b0 : 0 <= b) (k : CurveContinuous K E g 0 b) (W : Path K E) (w : MovedIntegral em K E complete P lP sP cP c g b W) : CurveContinuous K E W 0 b :=
+  (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (G. m. (exists_elim
+        (f. l. (exists_elim
+          (d1. n. (exists_elim
+            (d2. i. (exists_elim
+              (d. j. ((fn (G0 : 0 <= G) =>
+                (exists_intro (d. Both (0 < d) (CurveNear K E W 0 b r e d)) d
+                  (both (0 < d) (CurveNear K E W 0 b r e d) (fst j)
+                    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (h : |t - r| < d) =>
+                      (or_elim (r <= t) (t <= r) (IsNear K E e (W t) (W r))
+                        (x. (near_less K E ((t - r) * G + (r - 0) * f) e
+                          (small_sum_near em K E complete P lP sP cP c t r b G f d2 e r0 rb x G0 (fst (fst l)) (fle_trans K (t - r) d d2 (fle_trans K (t - r) (|t - r|) d (fle_abs K (t - r)) (fst h)) (snd (snd j))) (fle_trans K (G * d2) (max G 0 * d2) (half * e) (fmul_le_right K G (max G 0) d2 (fst (fst i)) (fle_max_left K G 0)) (snd i)) (snd l))
+                          (W t) (W r)
+                          (moved_integrals_near em K E complete P lP sP cP c g b G f d1 m (snd n) r t r0 x tb (flt_le_trans K (|t - r|) d d1 h (fst (snd j))) (W r) (W t) (w t t0 tb) (w r r0 rb))))
+                        (x. (near_flip K E e (W r) (W t) (near_less K E ((r - t) * G + (t - 0) * f) e
+                          (small_sum_near em K E complete P lP sP cP c r t b G f d2 e t0 tb x G0 (fst (fst l))
+                            (fle_trans K (r - t) d d2 (fle_trans K (r - t) (|r - t|) d (fle_abs K (r - t)) (fst (swapped_distance em K E complete P lP sP cP c t r d h))) (snd (snd j))) (fle_trans K (G * d2) (max G 0 * d2) (half * e) (fmul_le_right K G (max G 0) d2 (fst (fst i)) (fle_max_left K G 0)) (snd i)) (snd l))
+                          (W r) (W t)
+                          (moved_integrals_near em K E complete P lP sP cP c g b G f d1 m (snd n) t r t0 x rb (flt_le_trans K (|r - t|) d d1 (swapped_distance em K E complete P lP sP cP c t r d h) (fst (snd j))) (W t) (W r) (w r r0 rb) (w t t0 tb)))))
+                        (fle_total K r t))))))
+                (fle_trans K 0 (|g 0|_E) G (norm_nonneg K E (g 0)) (m 0 (fle_refl K 0) b0))))
+              (smaller_above K d1 d2 0 (fst n) (fst i))))
+            (short_enough K (max G 0) (fle_max_right K G 0) (half * e) (fmul_pos K half e (fhalf_pos K) e0))))
+          (evenly_continuous em K E complete g 0 b b0 k f (fst l))))
+        (short_enough K b b0 (half * e) (fmul_pos K half e (fhalf_pos K) e0))))
+      (continuous_curve_bounded em K E complete g 0 b b0 k))) ;
 End ;
 End ;
