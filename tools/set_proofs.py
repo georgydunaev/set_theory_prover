@@ -248,6 +248,8 @@ class Reader:
 
     def name(self):
         n = self.next()
+        if n in TERMS - {"h"} or n == "all":
+            raise Problem(f"{n} is a symbol of zfct.obt, so it can name nothing here")
         if not re.match(r"[A-Za-z_]", n):
             raise Problem(f"expected a name, found {' '.join(self.t[max(0, self.i - 12):self.i + 6])!r}")
         return n
@@ -630,6 +632,8 @@ def provide(f):
 
 
 LOOK_AHEAD = 12
+MOST_STEPS = 4
+LONG_STEP = 1500     # characters
 ANY = "any set"   # a need that every set of the search fulfils; no proof mentions it
 
 
@@ -841,6 +845,9 @@ class State:
                     return
         self.match_fact(f, p, k)
 
+    def holds(self, f):
+        return f in self.known or (f[0] == "eq" and f[1] == f[2])
+
     def remember(self, f, k):
         self.index.setdefault(k, []).append(f)
 
@@ -896,7 +903,7 @@ class State:
             if any(isinstance(t, tuple) for t in free(n)):
                 continue
             new = negation(n)
-            if new in self.known:
+            if self.holds(new):
                 continue
             self.derive(new, self.conclusion(clause, s, n))
 
@@ -914,13 +921,15 @@ class State:
                 best, cost = i, c
         n, rest = put(needs[best], sigma), needs[:best] + needs[best + 1:]
         if cost == -1:
-            if n in self.known or (n[0] == "eq" and n[1] == n[2]):
+            if self.holds(n):
                 yield from self.join(rest, sigma, missing)
-            elif missing and negation(n) not in self.known:
+            elif missing and not self.holds(negation(n)):
                 for s, left in self.join(rest, sigma, missing - 1):
                     yield s, left + [n]
             return
-        if n[0] == "eq" and n[1] != n[2]:
+        if n[0] == "eq" and n[1] == n[2]:
+            yield from self.join(rest, sigma, missing)
+        elif n[0] == "eq":
             a, b = (n[1], n[2]) if isinstance(n[1], tuple) else (n[2], n[1])
             s = {k: (b if v == a else v) for k, v in sigma.items()}
             s[a] = b
@@ -934,7 +943,7 @@ class State:
             for s, left in self.join(rest, sigma, missing - 1):
                 m = put(n, s)
                 if not any(isinstance(t, tuple) for t in free(m)):
-                    if m not in self.known and negation(m) not in self.known:
+                    if not self.holds(m) and not self.holds(negation(m)):
                         yield s, left + [m]
 
     # -- proofs from clauses
@@ -1044,7 +1053,7 @@ class State:
                 for s, left in self.join(list(clause[0]), {}, missing):
                     if len(left) < 2 or any(isinstance(t, tuple) for m in left for t in free(m)):
                         continue
-                    if any(negation(m) in self.known for m in left):
+                    if any(self.holds(negation(m)) for m in left):
                         continue
                     cost = (len(left), max(self.generation(m) for m in left), sum(size(m) for m in left), len(out))
                     out.append((cost, ("clause", clause, s, left)))
@@ -1617,7 +1626,8 @@ def _lift(f, by, k):
 class Proof:
     """The steps of one lemma, read and proved in one pass."""
 
-    def __init__(self, reader, world, seconds, log, pending):
+    def __init__(self, reader, world, seconds, log, pending, name, sets, lifted):
+        self.name, self.sets, self.lifted, self.depth = name, list(sets), lifted, 0
         self.r, self.w, self.seconds, self.log, self.pending = reader, world, seconds, log, pending
 
     def hints(self):
@@ -1702,8 +1712,49 @@ class Proof:
             self.log(f"    {what}: {t:.1f} s")
         return p
 
+    def own_lemma(self, label, f, ctx, q, least=None):
+        """[WHY] The type checker gives up a theorem after a number of steps, and a reader does so too. So a long proof q of a step
+        `label: f` becomes a lemma of its own, about the sets, formulas and facts that it mentions."""
+        printer = Printer()
+        if len(printer.term(q)) < (LONG_STEP if least is None else least):
+            return q
+        used = {}
+        hypotheses(q, used)
+        premises = [(h, g) for h, g in ctx.items() if h in used]
+        text = " ".join([printer.term(q), printer.formula(f)] + [printer.formula(g) for _, g in premises])
+        words = set(re.findall(r"[A-Za-z_][A-Za-z0-9_']*", text))
+        formulas = [(x, k) for x, k in self.r.local.items() if x in words]
+        sets = [x for x in dict.fromkeys(self.sets) if x in words]
+        name = f"{self.name}_{label}"
+        while name in self.w.lemmas:
+            name += "'"
+        lemma = Lemma(name, formulas, sets, premises, f)
+        if not formulas and not sets and not premises:
+            return q
+        self.w.lemmas[name] = lemma
+        self.lifted(lemma, q)
+        p = ("lemma", lemma, tuple(("lam", k, ("p", x, tuple(range(k - 1, -1, -1)))) for x, k in formulas))
+        for x in sets:
+            p = ("at", p, x)
+        for h, _ in premises:
+            p = ("mp", p, ("h", h))
+        return p
+
     def steps(self, goal, ctx, closing):
         """Proves goal; reads up to and with the closing brace, or to the last `by`."""
+        saved, depth = list(self.sets), self.depth
+        self.depth = depth + 1 if self.r.peek() in ("have", "obtain", "sep", "cases") else depth
+        cut = self.depth > MOST_STEPS and self.depth > depth
+        if cut:
+            self.depth = 1
+        try:
+            p = self.step(goal, ctx, closing)
+        finally:
+            self.sets, self.depth = saved, depth       # the sets that a block introduces are unknown after it
+        # [WHY] The type checker's work doubles with each step inside a step, so what follows many steps is a lemma of its own.
+        return self.own_lemma("rest", goal, ctx, p, 0) if cut else p
+
+    def step(self, goal, ctx, closing):
         r, w = self.r, self.w
         word = r.next()
         if word == "by":
@@ -1715,6 +1766,7 @@ class Proof:
             names = []
             while r.peek() not in STEP_WORDS:
                 names.append(r.name())
+            self.sets += names
             for x in names:
                 goal = self.head(goal, "all")
                 goal = inst(goal[1], [x])
@@ -1740,10 +1792,13 @@ class Proof:
             r.want(":")
             f = r.formula()
             if r.took("{"):
+                self.depth, kept = 0, self.depth
                 q = self.steps(f, ctx, True)
+                self.depth = kept
             else:
                 r.want("by")
                 q = self.auto(f, ctx, h)
+            q = self.own_lemma(h, f, ctx, q)
             p = self.steps(goal, {**ctx, h: f}, closing)
             return ("mp", ("assume", f, h, p), q)
         if word == "obtain":
@@ -1759,10 +1814,14 @@ class Proof:
                 g = ("ex", abstract(g, [x]))
                 chain.append(g)
             if r.took("{"):
+                self.depth, kept = 0, self.depth
                 q = self.steps(g, ctx, True)
+                self.depth = kept
             else:
                 r.want("by")
                 q = self.auto(g, ctx, h)
+            q = self.own_lemma(h, g, ctx, q)
+            self.sets += names
             p = self.steps(goal, {**ctx, h: f}, closing)
             marks = [h] + [new_name("h") for _ in names[1:]]     # the innermost first
             for i, x in enumerate(reversed(names)):
@@ -1774,6 +1833,7 @@ class Proof:
             x = r.name()
             r.want("∈")
             a = r.name()
+            self.sets.append(b)
             r.want(".")
             body = r.formula((x,))
             lemma = w.lemmas["separation"]
@@ -1835,6 +1895,14 @@ def read_file(path, world, out, only=None, seconds=20, log=print):
     world.files.add(path)
     with open(path, encoding="utf-8") as f:
         read_parts(f.read(), path, world, out, only, seconds, log)
+
+
+def printed(lemma, p):
+    """The text of a lemma with the proof p."""
+    binders = [binder(x, k) if k else f"({x} : prop)" for x, k in lemma.formulas] + [f"({x} : Set)" for x in lemma.sets]
+    binders += [f"({h} : {Printer().formula(f)})" for h, f in lemma.premises]
+    head = f"{'Schema' if binders else 'Thm'} {lemma.name} {' '.join(binders)}"
+    return wrap(f"{head}\n  : {Printer().formula(lemma.goal)}\n  := {Printer().term(p)} ;")
 
 
 def derived_text(kind, name, world):
@@ -1943,16 +2011,11 @@ def read_parts(text, path, world, out, only, seconds, log):
                 raise Problem("the name is taken")
             if kind == "lemma" and out is not None and (only is None or name in only):
                 start = time.time()
-                p = Proof(r, world, seconds, log, pending).steps(goal, dict(premises), False)
+                p = Proof(r, world, seconds, log, pending, name, sets, lambda l, q: out.append(printed(l, q))).steps(goal, dict(premises), False)
                 if r.peek():
                     raise Problem(f"text after the proof: {r.peek()!r}")
-                shown = Printer().term(p)
-                log(f"  {name}: {time.time() - start:.1f} s, {len(shown)} characters")
-                binders = [binder(x, k) if k else f"({x} : prop)" for x, k in formulas] + [f"({x} : Set)" for x in sets]
-                binders += [f"({h} : {Printer().formula(f)})" for h, f in premises]
-                word = "Schema" if binders else "Thm"
-                head = f"{word} {name} {' '.join(binders)}"
-                out.append(wrap(f"{head}\n  : {Printer().formula(goal)}\n  := {shown} ;"))
+                log(f"  {name}: {time.time() - start:.1f} s, {len(Printer().term(p))} characters")
+                out.append(printed(lemma, p))
             world.lemmas[name] = lemma
         except Problem as e:
             log(f"{os.path.basename(path)}: {name}: {e}")

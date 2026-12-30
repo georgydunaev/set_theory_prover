@@ -1,0 +1,120 @@
+# Recursion along a well-founded relation R on a set a: there is one function f on a whose value at x is the y with G(x,f,y), if G asks f
+# only at the z in a with R(z,x). It is used for the order of L, for the injection of CH, for the hull and for its collapse.
+use sets.steps
+
+def IsWellFounded(R/2, a) := ∀b. b ⊆ a ∧ (∃x. x ∈ b) → ∃x∈b. ∀y∈b. ¬ R(y, x)
+
+def IsFunctional(f) := ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z
+
+# f and f' have the same values at the z in a with R(z,x)
+def AgreeBelow(R/2, a, x, f, f') := ∀z∈a. R(z, x) → ∀v. OPairIn(z, v, f) ↔ OPairIn(z, v, f')
+
+# f is a part of the function that is looked for, defined below each point where it is defined
+def IsAttempt(G/3, R/2, a, f) := IsFunctional(f) ∧ (∀x y. OPairIn(x, y, f) → x ∈ a ∧ G(x, f, y)) ∧ ∀x y. OPairIn(x, y, f) → ∀z∈a. R(z, x) → ∃v. OPairIn(z, v, f)
+
+def IsRecursive(G/3, a, f) := IsFunctional(f) ∧ (∀x∈a. ∃y. OPairIn(x, y, f)) ∧ ∀x y. OPairIn(x, y, f) → x ∈ a ∧ G(x, f, y)
+
+lemma well_founded_minimal (R/2 P/1; a x) h: IsWellFounded(R, a); hx: x ∈ a; hp: P(x) |- ∃u∈a. P(u) ∧ ∀v∈a. R(v, u) → ¬ P(v)
+  sep b hb: v∈a. P(v)
+  have k: b ⊆ a ∧ x ∈ b by only hb hx hp
+  obtain u hu: u ∈ b ∧ ∀v∈b. ¬ R(v, u) by only h k IsWellFounded
+  by only hu hb
+
+lemma attempts_agree (G/3 R/2; a f f') wf: IsWellFounded(R, a); un: ∀x f y z. G(x, f, y) ∧ G(x, f, z) → y = z; loc: ∀x f f' y. AgreeBelow(R, a, x, f, f') ∧ G(x, f, y) → G(x, f', y);
+    hf: IsAttempt(G, R, a, f); hf': IsAttempt(G, R, a, f') |- ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f') → y = z
+  contra no
+  obtain x hx: ∃y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f') ∧ y ≠ z by only no
+  have xa: x ∈ a by only hx hf IsAttempt
+  obtain u hu: u ∈ a ∧ (∃y z. OPairIn(u, y, f) ∧ OPairIn(u, z, f') ∧ y ≠ z) ∧ ∀v∈a. R(v, u) → ¬ (∃y z. OPairIn(v, y, f) ∧ OPairIn(v, z, f') ∧ y ≠ z)
+    by only wf xa hx well_founded_minimal[R][x. ∃y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f') ∧ y ≠ z]
+  obtain y z hy: OPairIn(u, y, f) ∧ OPairIn(u, z, f') ∧ y ≠ z by only hu
+  have ag: AgreeBelow(R, a, u, f, f')
+    { have m: ∀v∈a. R(v, u) → ∀w. OPairIn(v, w, f) ↔ OPairIn(v, w, f')
+        { take v assume hv assume r
+          obtain w1 h1: OPairIn(v, w1, f) by only hv r hy hf IsAttempt
+          obtain w2 h2: OPairIn(v, w2, f') by only hv r hy hf' IsAttempt
+          have e: w1 = w2 by only h1 h2 hu hv r
+          have f1: ∀w. OPairIn(v, w, f) → w = w1 by only h1 hf IsAttempt IsFunctional
+          have f2: ∀w. OPairIn(v, w, f') → w = w2 by only h2 hf' IsAttempt IsFunctional
+          by only e f1 f2 h1 h2 }
+      by only m AgreeBelow }
+  have g1: G(u, f, y) ∧ G(u, f', z) by only hy hf hf' IsAttempt
+  have g2: G(u, f', y) by only g1 ag loc
+  by only g1 g2 un hy
+
+# an attempt that is defined below x, and not at x, has a longer one
+lemma attempt_extends (G/3 R/2; a f x y) loc: ∀x f f' y. AgreeBelow(R, a, x, f, f') ∧ G(x, f, y) → G(x, f', y);
+    fn: IsFunctional(f); gv: ∀x y. OPairIn(x, y, f) → x ∈ a ∧ G(x, f, y); cl: ∀x y. OPairIn(x, y, f) → ∀z∈a. R(z, x) → ∃v. OPairIn(z, v, f);
+    hx: x ∈ a ∧ (¬ ∃y. OPairIn(x, y, f)) ∧ ∀v∈a. R(v, x) → ¬ ¬ ∃y. OPairIn(v, y, f); hy: G(x, f, y) |- ∃g. IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g)
+  obtain p hp: isOPair(p, x, y) by opair_is
+  obtain s hs: isPair(s, p, p) by pair_is
+  obtain g hg0: isJoin(g, f, s) by join_is
+  have hg: ∀q. q ∈ g ↔ q ∈ f ∨ q = p by only hg0 hs isJoin isPair
+  have g1: ∀u v. OPairIn(u, v, g) ↔ OPairIn(u, v, f) ∨ (u = x ∧ v = y)
+    { take u v
+      have a1: OPairIn(u, v, g) → OPairIn(u, v, f) ∨ (u = x ∧ v = y) by only hg hp OPairIn opair_injective
+      have a2: OPairIn(u, v, f) ∨ (u = x ∧ v = y) → OPairIn(u, v, g) by only hg hp OPairIn
+      by only a1 a2 }
+  have irr: ∀z∈a. R(z, x) → z ≠ x by only hx
+  have ag: ∀u∈a. u = x ∨ (∃v. OPairIn(u, v, f)) → AgreeBelow(R, a, u, f, g)
+    { take u assume ua assume hu
+      have m: ∀z∈a. R(z, u) → z ≠ x by only irr hu cl hx
+      by only m g1 AgreeBelow }
+  have fg: IsFunctional(g) by only g1 fn hx IsFunctional
+  have gg: ∀u v. OPairIn(u, v, g) → u ∈ a ∧ G(u, g, v)
+    { take u v assume h
+      have c: (OPairIn(u, v, f) ∧ u ∈ a ∧ G(u, f, v)) ∨ (u = x ∧ v = y) by only h g1 gv
+      have ua: u ∈ a by only c hx
+      have ga: G(u, f, v) by only c hy
+      have ag2: AgreeBelow(R, a, u, f, g) by only c ua ag
+      by only ua ga ag2 loc }
+  have cg: ∀u v. OPairIn(u, v, g) → ∀z∈a. R(z, u) → ∃w. OPairIn(z, w, g)
+    { take u v assume h take z assume hz assume r
+      have c: OPairIn(u, v, f) ∨ u = x by only h g1
+      have m: ∃w. OPairIn(z, w, f) by only c cl hx hz r
+      by only m g1 }
+  have att: IsAttempt(G, R, a, g) by only fg gg cg IsAttempt
+  have xy: OPairIn(x, y, g) by only g1
+  by only att xy
+
+lemma recursion (G/3 R/2; a) wf: IsWellFounded(R, a); ex: ∀x∈a. ∀f. ∃y. G(x, f, y); un: ∀x f y z. G(x, f, y) ∧ G(x, f, z) → y = z;
+    loc: ∀x f f' y. AgreeBelow(R, a, x, f, f') ∧ G(x, f, y) → G(x, f', y) |- ∃f. IsRecursive(G, a, f)
+  have val: ∀x y z. (∃f. IsAttempt(G, R, a, f) ∧ OPairIn(x, y, f)) ∧ (∃f. IsAttempt(G, R, a, f) ∧ OPairIn(x, z, f)) → y = z
+    { take x y z assume h
+      obtain f hf: IsAttempt(G, R, a, f) ∧ OPairIn(x, y, f) by only h
+      obtain g hg: IsAttempt(G, R, a, g) ∧ OPairIn(x, z, g) by only h
+      by only hf hg wf un loc attempts_agree[G][R](a, f, g) }
+  obtain b hb: ∀y. y ∈ b ↔ ∃x∈a. ∃f. IsAttempt(G, R, a, f) ∧ OPairIn(x, y, f) by only val image_is[x y. ∃f. IsAttempt(G, R, a, f) ∧ OPairIn(x, y, f)]
+  obtain f hf0: (∀x y. OPairIn(x, y, f) ↔ x ∈ a ∧ y ∈ b ∧ ∃g. IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g)) ∧ ∀p∈f. ∃x y. isOPair(p, x, y) by relation_is[x y. ∃f. IsAttempt(G, R, a, f) ∧ OPairIn(x, y, f)]
+  have hf: ∀x y. OPairIn(x, y, f) ↔ ∃g. IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g) by only hf0 hb IsAttempt
+  have fn: IsFunctional(f) by only hf val IsFunctional
+  have same: ∀g x y. IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g) → ∀z∈a. R(z, x) → ∀v. OPairIn(z, v, g) ↔ OPairIn(z, v, f)
+    { take g x y assume h take z assume hz assume r take v
+      obtain w hw: OPairIn(z, w, g) by only h hz r IsAttempt
+      have k1: OPairIn(z, w, f) by only hw h hf
+      by only k1 hw h hf fn IsFunctional }
+  have gv: ∀x y. OPairIn(x, y, f) → x ∈ a ∧ G(x, f, y)
+    { take x y assume h
+      obtain g hg: IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g) by only h hf
+      have ag: AgreeBelow(R, a, x, g, f) by only same hg AgreeBelow
+      by only hg ag loc IsAttempt }
+  have cl: ∀x y. OPairIn(x, y, f) → ∀z∈a. R(z, x) → ∃v. OPairIn(z, v, f) by only hf same IsAttempt
+  have tot: ∀x∈a. ∃y. OPairIn(x, y, f)
+    { contra no
+      obtain x0 h0: x0 ∈ a ∧ ¬ ∃y. OPairIn(x0, y, f) by only no
+      obtain x hx: x ∈ a ∧ (¬ ∃y. OPairIn(x, y, f)) ∧ ∀v∈a. R(v, x) → ¬ ¬ ∃y. OPairIn(v, y, f) by only wf h0 well_founded_minimal[R][x. ¬ ∃y. OPairIn(x, y, f)]
+      obtain y hy: G(x, f, y) by only ex hx
+      obtain g hg: IsAttempt(G, R, a, g) ∧ OPairIn(x, y, g) by use attempt_extends[G][R](a, f, x, y) only loc fn gv cl hx hy
+      by only hg hf hx }
+  by only fn tot gv IsRecursive
+
+lemma recursive_same (G/3 R/2; a f f') wf: IsWellFounded(R, a); un: ∀x f y z. G(x, f, y) ∧ G(x, f, z) → y = z; loc: ∀x f f' y. AgreeBelow(R, a, x, f, f') ∧ G(x, f, y) → G(x, f', y);
+    hf: IsRecursive(G, a, f); hf': IsRecursive(G, a, f') |- ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f') → y = z
+  have k: IsAttempt(G, R, a, f) by only hf IsRecursive IsAttempt
+  have k': IsAttempt(G, R, a, f') by only hf' IsRecursive IsAttempt
+  by only wf un loc k k' attempts_agree[G][R](a, f, f')
+
+# ∈ is well-founded on each set
+lemma in_well_founded (a) |- IsWellFounded([x y. x ∈ y], a)
+  have k: ∀b. b ⊆ a ∧ (∃x. x ∈ b) → ∃x∈b. ∀y∈b. y ∉ x by foundation
+  by only k IsWellFounded
