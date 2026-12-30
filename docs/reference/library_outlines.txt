@@ -412,6 +412,9 @@ differential_geometry/angle_functions | The number pi in the sum of the angles
 differential_geometry/parallel_fields | Parallel fields and frames
 differential_geometry/field_variation | The variation of a curve in the direction of a field
 differential_geometry/cosine_smooth | Cosine and sine are smooth
+differential_geometry/short_variation | Variations of a shortest geodesic
+differential_geometry/index_form | The second variation of a shortest geodesic
+differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
 differential_geometry/gauss_lemma | The Gauss lemma
 differential_geometry/increasing | Functions with a slope that is not negative
 differential_geometry/radial_length | Lengths of curves near a point
