@@ -117,7 +117,7 @@ Schema decay_cut_integral (n : Nat) : I (cutAt K (fieldNormed K) g n) <= 1 + 1 :
             (eq_map Scalar Scalar (z. d (|u|) * z) (plateau K (fieldNormed K) (psum K (fn (i : Nat) => 1) n) u) 0
               ((plateau_vanishes K (fieldNormed K) (psum K (fn (i : Nat) => 1) n)) u (beyond_abs K ((psum K (fn (i : Nat) => 1) n) + 1) u h)))
             (ring_mul_zero (ring K) (d (|u|))))))))
-    (fadd_nonneg K (psum K (fn (i : Nat) => 1) n) 1 (count_nonneg K (fieldNormed K) n) (fst (fzero_lt_one K)))) ;
+    (fadd_nonneg K (psum K (fn (i : Nat) => 1) n) 1 (ones_nonneg K (fieldNormed K) n) (fst (fzero_lt_one K)))) ;
 Schema decay_abs_integrable : (Exists (J : Scalar) * (IntegralIs K Scalar Bump I (fn (x : Scalar) => d (|x|)) J)) :=
   (integrable_by_cuts em K complete (fieldNormed K) I w cc g 1 (fst (fzero_lt_one K)) 1 (decay_abs_slope em K complete d i) (fn (x : Scalar) => (decay_abs_bounded em K complete d i x))
     (fn (x : Scalar) => (decay_nonneg K d i (|x|) (fabs_nonneg K x))) (1 + 1) (fn (n : Nat) => (decay_cut_integral em K complete d i I v cc n))) ;
