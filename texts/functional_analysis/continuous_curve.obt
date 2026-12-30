@@ -140,6 +140,13 @@ Schema constant_curve_continuous (x : Vec E) (a b : Scalar) : CurveContinuous K 
     (exists_intro (d. Both (0 < d) (CurveNear K E (fn (t : Scalar) => x) a b r e d)) 1
       (both (0 < 1) (CurveNear K E (fn (t : Scalar) => x) a b r e 1) (fzero_lt_one K)
         (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < 1) => (near_itself K E e (fst e0) x x (refl x)))))) ;
+Schema curve_same_continuous (u v : Path K E) (a b : Scalar) (e : (Forall (s : Scalar) -> u s =_E v s)) (h : CurveContinuous K E u a b) : CurveContinuous K E v a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (f : Scalar) (f0 : 0 < f) =>
+    (exists_elim
+      (d. i. (exists_intro (d. Both (0 < d) (CurveNear K E v a b r f d)) d
+        (both (0 < d) (CurveNear K E v a b r f d) (fst i)
+          (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) => (near_replaced K E f (u s) (v s) (u r) (v r) (e s) (e r) ((snd i) s as sb l))))))
+      (h r ar rb f f0))) ;
 Schema integral_same (u v : Path K E) (a b : Scalar) (w : Vec E) (e : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> u r =_E v r)) (h : IsCurveIntegral K E u a b w) : IsCurveIntegral K E v a b w :=
   (exists_elim
     (F. i. (exists_intro (F. Both (IsCurvePrimitive K E v F a b) (w =_E F b -_E F a)) F
