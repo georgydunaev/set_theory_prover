@@ -285,7 +285,8 @@ with an unknown or later symbol, and a body that fails the conditions below. Whe
 free variables outside formal parameters, bodies of the right type, acyclic direct definitions (\code{DefPred},
 \code{DefType}, \code{DefOperator}, \code{DefClass}, \code{DefTerm}), and an explicit sethood guard
 on every membership rewrite (\code{DefMember}, \code{DefMemberTyped}, \code{DefPairMember}) via
-\code{membershipGuardViolation}. The single exception is the least inductive class, the $\omega$ of the library: it is
+\code{membershipGuardViolation}, which reads the body with all bound variables renamed apart, so that none is taken for the
+member. The single exception is the least inductive class, the $\omega$ of the library: it is
 recognised by its body and by the definitions of \code{isIndClass} and \code{Succ}, not by its name. With membership
 rewrites enabled, unrestricted reduction does not terminate: for
 $K = \modellink{MKTD3/symbols/Kappa.html}{\code{Kappa}}(\lambda x{:}\Class.\,\code{In}\,x\,x)$,

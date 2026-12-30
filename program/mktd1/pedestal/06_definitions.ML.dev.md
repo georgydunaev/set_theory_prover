@@ -4,7 +4,8 @@
   - `PedestalDefinitions :> PEDESTAL_DEFINITIONS` validates that definitions have no unbound RHS variables, only symbols that have a definition already, and exact parameter matching before emitting `PPedestalDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
 
 - `enter` is the only writer of the list of definitions and of its three indexes (by name, by predicate symbol, by class symbol); the comment there says why an index cannot
-  admit a wrong definition.
+  admit a wrong definition. It tests that the name and the symbol are new and enters them in one step, for one thread at a time (GitHub #317;
+  slice q). Binder definitions and named theorems (`Thm.name_theorem`) do the same in their own tables. A new function that registers something must, too.
 
 ## Definition identity and origin
 
@@ -20,7 +21,7 @@
 ## Immutable ordinary definitions
 
 - PredDef, ClassDef, and MembershipClassDef store the validated lhs/rhs syntax, never caller
-  callbacks. Callbacks run once at registration; name/head freshness is rechecked afterward
+  callbacks. Callbacks run once at registration; `enter` tests name and head afterward,
   because a callback can re-enter the store. Aliases share the same immutable syntax.
 - Instantiation applies an injective simultaneous renaming to occurrences and binders. It
   rejects collision with unlisted internal names. Noncanonical renaming supports the admitted
