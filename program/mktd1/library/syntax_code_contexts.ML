@@ -11,7 +11,20 @@
    formulas say how they pass from a list to the list with one formula more, and the proofs are by induction on the list. *)
 use "mktd1/library/derives_not_free_codes.ML";
 use "mktd1/library/syntax_premise_proofs.ML";
-use "mktd1/library/syntax_context_members.ML";
+use "mktd1/theories/context_members.mktd1";
+(* Contexts and their members in the form of functions on facts; the laws are in context_members.mktd1. *)
+structure ContextMemberKit =
+struct
+local
+  fun byName name facts more = SeqKit.citeLaw (Mktd1Reader.theorem name) (map (#1 o SeqKit.dest_in o SeqKit.concl) facts) more
+in
+  fun longerContext pF gC = byName "lem_longer_context" [pF,gC] [pF,gC]
+  fun firstInContext pF gC = byName "lem_first_in_context" [pF,gC] [pF,gC]
+  (* m : p is a member of g *)
+  fun laterInContext pF qF gC m = byName "lem_later_in_context" [pF,qF,gC] [qF,m]
+end
+end;
+
 structure SyntaxContextCodeKit =
 struct
 local
@@ -98,7 +111,7 @@ val def_context_members_cert = SyntaxContextCodeKit.contextMembersDef;
 
 (* ---- T derives the true facts about contexts ---- *)
 local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit ContextMemberKit
        SyntaxQuantifierKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit SyntaxInstanceKit SyntaxMemberKit
        SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationStepKit SyntaxRelationMemberKit SyntaxContextCodeKit
   val (vc,vg,vh,vl,vp,vt,vs,vy) = (vari "c",vari "g",vari "h",vari "l",vari "p",vari "t",vari "s",vari "y")
@@ -233,7 +246,7 @@ in
             val shorter =
               let val iff = unf def_not_free_in_context_cert [y,g] val (x,_) = dest_fora (rhsOf iff)
               in bwd iff (generalize x (fn q => suppose (gl_of sub) (inContext q g) (fn m =>
-                   freeOf (laterInContext (andE1 (use (allE lem_context_member_parts [q,g]) m)) (at pF m) (at gC m) m)))) end
+                   freeOf (laterInContext (andE1 (use (allE (Mktd1Reader.theorem "lem_context_member_parts") [q,g]) m)) (at pF m) (at gC m) m)))) end
             val rest = use ih shorter
           in forTermsI (gl_of sub) (iff list) (y,list) (fn yT => fn second => takeApart second (fn (pT,gT,eq) =>
                let
@@ -246,24 +259,24 @@ in
 end;
 
 val _ = List.app (ignore o ThmWithPrf.InT)
-  [lem_context_member_parts,thm_empty_context_inclusion,thm_longer_context_inclusion,thm_derives_context_codes,thm_derives_context_member_pairs,
+  [Mktd1Reader.theorem "lem_context_member_parts",Mktd1Reader.theorem "thm_empty_context_inclusion",Mktd1Reader.theorem "thm_longer_context_inclusion",thm_derives_context_codes,thm_derives_context_member_pairs,
    thm_derives_context_members,thm_derives_context_inclusion,thm_derives_not_free_in_context];
 
 (* [WHY] As in syntax_relation_premises.ML: the formulas of DerivesContextSteps(D) are proved in T, and their codes are the codes in the premise. *)
 local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxCodeTermKit
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxCodeTermKit ContextMemberKit
        SyntaxSortKit SyntaxImageKit SyntaxInstanceKit SyntaxStepShapeKit SyntaxPremiseKit SyntaxContextCodeKit
   fun byLaw law ts [] = allE law ts
     | byLaw law ts facts = use (allE law ts) (ClosureKit.joinAnd facts)
   fun prove kind ts facts = case (kind,ts,facts) of
       (FirstMember,_,[p,g]) => firstInContext p g
     | (LaterMember,_,[p,q,g,m]) => laterInContext p q g m
-    | (EmptyInclusion,_,_) => byLaw thm_empty_context_inclusion ts facts
-    | (LongerInclusion,_,_) => byLaw thm_longer_context_inclusion ts facts
+    | (EmptyInclusion,_,_) => byLaw (Mktd1Reader.theorem "thm_empty_context_inclusion") ts facts
+    | (LongerInclusion,_,_) => byLaw (Mktd1Reader.theorem "thm_longer_context_inclusion") ts facts
     | (EmptyNotFree,_,_) => byLaw thm_not_free_in_empty_context ts facts
     | (LongerNotFree,[x,p,g],_) => byLaw thm_not_free_in_longer_context [x,p,g] facts
     | (MemberOf,[p,g],[m]) =>
-        let val set = in_set (andE1 (use (allE lem_context_member_parts [p,g]) m)) in bwd (elem def_context_members_cert [g] p) (andI set m) end
+        let val set = in_set (andE1 (use (allE (Mktd1Reader.theorem "lem_context_member_parts") [p,g]) m)) in bwd (elem def_context_members_cert [g] p) (andI set m) end
     | _ => err "a step for contexts"
   fun stepTheorem kind =
     let val letters = contextLetters kind

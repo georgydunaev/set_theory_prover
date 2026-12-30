@@ -14,7 +14,7 @@
    does not disturb them.  Only the two rules that put a context behind another one (PInCtx and PCut)
    can leave H inside the context; arrange then derives the same formula in the wanted context, through
    implications.  A node that does not depend on the theorem is kept, with H added by PInCtx. *)
-use "mktd1/library/union_from_tightness.ML";
+use "mktd1/theories/union_from_tightness.mktd1";
 use "mktd1/theories/sizes_by_global_choice.mktd1";
 structure HypothesisForTheorem =
 struct
@@ -143,7 +143,7 @@ local
   val tight = HypothesisForTheorem.relative "lem_union_set_from_tarski" rename "thm_universal_class_is_tight"
 in
   val thm_union_iff_tightness = DefGen.verify "thm_union_iff_tightness"
-    (DefGen.iff_intro tight thm_tightness_implies_union)
+    (DefGen.iff_intro tight (Mktd1Reader.theorem "thm_tightness_implies_union"))
   (* the point of the theorem: its proof does not use Tarski's axiom *)
   val _ = if List.exists (fn a => a = "axm_tarski_universes") (axioms_used (prf thm_union_iff_tightness))
           then err "thm_union_iff_tightness uses axm_tarski_universes" else ()

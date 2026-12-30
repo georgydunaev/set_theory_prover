@@ -3,7 +3,7 @@
      a * b = OrdIteration(x |-> x + a, 0)(b),
      a ^ b = OrdIteration(x |-> x * a, 1)(b).
    The laws are in mktd1/theories/ordinal_sums.mktd1, ordinal_products.mktd1, ordinal_powers.mktd1 and
-   ordinal_limits.mktd1; the steps for library files written in SML are in ordinal_arithmetic_steps.ML. *)
+   ordinal_limits.mktd1. *)
 use "mktd1/library/ordinal_arithmetic_iteration.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit

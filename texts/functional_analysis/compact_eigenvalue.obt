@@ -123,6 +123,15 @@ End ;
 End ;
 End ;
 
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+# r x has length 1, with r^2 = 1/|x|^2
+Schema unit_multiple (sup : SupremumLaw Reals) (x : Vec) (p : pos E (sqnorm x)) : (Exists (r : Real) * Both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R)) :=
+  (exists_elim (r. i. (exists_intro (r. Both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R)) r (both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R) (snd i)
+    (calc sqnorm (complex r \Scaling x) =_R r *_R r *_R sqnorm x by square_real_multiple E r x =_R finv Reals (sqnorm x) *_R sqnorm x by snd i =_R 1_R by finv_left Reals (sqnorm x) (fpos_ne_zero Reals (sqnorm x) p)))))
+    (square_root_exists (mkCompleteOrderedField Reals sup) (finv Reals (sqnorm x)) (fst (finv_pos Reals (sqnorm x) p)))) ;
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (T : Operator E) (t : SymmetricOperator E T) (W : Subset (vectors E)) (l : SubspaceOf E W) ;
 open inner_signs E ;
 Schema eigenvector_of_opposite (r : Real) (y : Vec) (n : Not (y = 0)) (e : T y + complex r \Scaling y = 0) : IsRealEigenvector E T (gneg R r) y :=
@@ -152,10 +161,6 @@ Schema compact_eigenvector (sup : SupremumLaw Reals) (k : KeepsSubset E T W) (c 
 
 # ---- the least square bound ----
 
-Schema unit_multiple (sup : SupremumLaw Reals) (x : Vec) (p : pos E (sqnorm x)) : (Exists (r : Real) * Both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R)) :=
-  (exists_elim (r. i. (exists_intro (r. Both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R)) r (both (r *_R r =_R finv Reals (sqnorm x)) (sqnorm (complex r \Scaling x) =_R 1_R) (snd i)
-    (calc sqnorm (complex r \Scaling x) =_R r *_R r *_R sqnorm x by square_real_multiple E r x =_R finv Reals (sqnorm x) *_R sqnorm x by snd i =_R 1_R by finv_left Reals (sqnorm x) (fpos_ne_zero Reals (sqnorm x) p)))))
-    (square_root_exists (mkCompleteOrderedField Reals sup) (finv Reals (sqnorm x)) (fst (finv_pos Reals (sqnorm x) p)))) ;
 Schema bound_at_zero (s : Real) (x : Vec) (q : sqnorm x =_R 0_R) : sqnorm (T x) <=_R s *_R sqnorm x :=
   (fle_eq Reals 0_R (sqnorm (T x)) 0_R (s *_R sqnorm x)
     (eq_sym Real (sqnorm (T x)) 0_R (eq_trans Real (sqnorm (T x)) (sqnorm 0) 0_R (eq_map Vec Real (z. sqnorm z) (T x) 0 (eq_trans Vec (T x) (T 0) 0 (eq_map Vec Vec (z. T z) x 0 (square_definite E x q)) (group_hom_zero (vectors E) (vectors E) (x. T x) (x. y. symmetric_additive E T t x y)))) (square_zero E)))
@@ -164,7 +169,7 @@ Schema bound_from_unit_vectors (sup : SupremumLaw Reals) (s : Real) (h : (Forall
   (fn (x : Vec) (w : W x) => or_elim (sqnorm x =_R 0_R) (pos E (sqnorm x)) (sqnorm (T x) <=_R s *_R sqnorm x) (q. bound_at_zero em E T t W l s x q)
     (p. (exists_elim (r. i. bound_of_unit Reals r (sqnorm x) (sqnorm (T x)) s p (fst i) (fle_eq Reals (sqnorm (T (complex r \Scaling x))) (r *_R r *_R sqnorm (T x)) s s
         (eq_trans Real (sqnorm (T (complex r \Scaling x))) (sqnorm (complex r \Scaling T x)) (r *_R r *_R sqnorm (T x)) (eq_map Vec Real (z. sqnorm z) (T (complex r \Scaling x)) (complex r \Scaling T x) (symmetric_multiples E T t (complex r) x)) (square_real_multiple E r (T x))) (refl s)
-        (h (complex r \Scaling x) (((snd (snd l)) (complex r)) x w) (fle_of_eq Reals (sqnorm (complex r \Scaling x)) 1_R (snd i))))) (unit_multiple em E T t W l sup x p)))
+        (h (complex r \Scaling x) (((snd (snd l)) (complex r)) x w) (fle_of_eq Reals (sqnorm (complex r \Scaling x)) 1_R (snd i))))) (unit_multiple E sup x p)))
     (fzero_or_pos Reals (sqnorm x) (square_nonneg E x))) ;
 # r = |T x|^2 for some x in W with |x| <= 1
 # Example: T x = 3 x on R and W = R: the numbers from 0 to 9.

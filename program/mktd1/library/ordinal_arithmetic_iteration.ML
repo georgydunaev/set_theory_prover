@@ -12,6 +12,8 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
 in
+  fun cup t = EInject (CHUnion t)
+  fun classFn f = EInject (HPClassFunc f)
   fun binCup (s,t) = EInject (CHBinUnion (s,t))
   fun classSymbol (name,args) = EInject (HC (CpSymbol (name,false,map lo args)))
   fun predSymbol (name,args) = EInject (HP (TpSymbol (name,false,map lo args)))
@@ -25,21 +27,6 @@ in
   fun isSolution (S,a,F) = predSymbol ("OrdIterationSolution",[S,a,F])
   fun iterationStep (S,a,f) = classSymbol ("OrdIterationStep",[S,a,f])
   fun iteration (S,a) = classSymbol ("OrdIteration",[S,a])
-
-  fun inLeft b m =        (* m : x in a ==> x in a U b *)
-    into (citeLaw (Mktd1Reader.theorem "thm_left_subclass_of_binary_union") [#2 (dest_in (concl m)),b] []) m
-  fun inRight a m =       (* m : x in b ==> x in a U b *)
-    into (citeLaw (Mktd1Reader.theorem "thm_right_subclass_of_binary_union") [a,#2 (dest_in (concl m))] []) m
-  fun binCases (a,b) m left right =
-    let val (x,_) = dest_in (concl m)
-        val either = citeLaw (Mktd1Reader.theorem "thm_binary_union_member_cases") [a,b,x] [m]
-        val g = gl_of m
-    in orE either (left (hyp (In x a :: g) (In x a))) (right (hyp (In x b :: g) (In x b))) end
-  (* Extensionality: both directions as maps on membership proofs. *)
-  fun extensional g A B there back =
-    let val v = DefGen.fresh_var ()
-        fun side X Y move = subI X Y v (move (hyp (In (EVar v) X :: g) (In (EVar v) X)))
-    in eqI (side A B there) (side B A back) end
 end
 end;
 

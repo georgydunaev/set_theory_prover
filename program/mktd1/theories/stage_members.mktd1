@@ -1,7 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/set_rank.mktd1";
 use "mktd1/theories/omega_ordinal.mktd1";
-use "mktd1/library/ordinal_induction.ML";
+use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/ordinal_order.mktd1";
 # Members of the stages of the cumulative hierarchy, at ordinals of ON.
 section "Members of the stages";

@@ -18,9 +18,6 @@ use "unbounded_selfadjoint.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 
-Schema factor_le (a b u : Scalar) (u0 : 0 <= u) (h : a <= b) : a * u <= b * u :=
-  fle_eq K (u * a) (a * u) (u * b) (b * u) (calc u * a = a * u by algebra) (calc u * b = b * u by algebra) (fmul_le K a b u u0 h) ;
-
 # v <= d u and c >= 0 give c v <= c d u
 Schema two_factors_le (c d u v : Scalar) (c0 : 0 <= c) (h : v <= d * u) : c * v <= c * d * u :=
   fle_eq K (c * v) (c * v) (c * (d * u)) (c * d * u) (refl (c * v)) (calc c * (d * u) = c * d * u by algebra) (fmul_le K v (d * u) c c0 h) ;

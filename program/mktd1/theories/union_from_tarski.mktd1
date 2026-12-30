@@ -2,7 +2,7 @@ theory MKTD1A;
 use "mktd1/library/members_are_sets.ML";
 # The union of a set is a set.
 # [WHY] The cardinal form of limitation of size (thm_size_limitation) does not give unions without Tarski's axiom
-# (docs/explain/papers/math/union_and_size.tex); the form of mktd1/library/union_from_tightness.ML does. Tarski's axiom gives the
+# (docs/explain/papers/math/union_and_size.tex); the form of mktd1/theories/union_from_tightness.mktd1 does. Tarski's axiom gives the
 # short proof used here: x is a member of a transitive set u, so every y in x is a subclass of u, and so is Union(x).
 section "Unions of sets";
 
