@@ -157,6 +157,15 @@ integration/order_of_integration | Both orders of integration for simple functio
 integration/line_orders | Both orders for the integral on the line
 integration/fubini_major | Slices of integrable functions
 integration/fubini | The theorem of Fubini
+integration/power_translation | Translations and reflection of K^n
+integration/power_orders | Both orders of integration on K^m x K^l
+integration/measurable | Measurable functions
+integration/exhaustion | Integrability by growing cut-offs
+integration/tonelli | The theorem of Tonelli
+integration/measurable_products | Products of measurable functions
+integration/square_integrable | Square-integrable functions
+integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
+integration/l2_dense | Simple functions are dense in the square-integrable ones
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -252,6 +261,13 @@ functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space
+# Spaces of classes of functions
+functional_analysis/classes | Classes of an equivalence relation
+functional_analysis/class_group | The group of the classes
+functional_analysis/semi_inner_space | Inner products up to an equivalence
+functional_analysis/class_space | The inner product space of the classes
+functional_analysis/class_space_complete | Completeness of the space of the classes
+functional_analysis/semi_inner_example | Every inner product space has these laws
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records

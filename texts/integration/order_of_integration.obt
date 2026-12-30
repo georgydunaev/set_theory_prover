@@ -13,10 +13,15 @@
 #   |G(t, y) - G(s, y) - (t - s) f(s, y)| <= N (t - s)^2 h(y)
 # for a fixed bump h. Its growth on [a, b] is J(G(b, .)), and there is one integral only.
 # Premises: excluded middle, the supremum law, and unique choice twice: for the integrals on intervals (integral_exists), and for the function G.
+#
+# Letters: K is an ordered field, and tent(x) = max(0, 1 - |x|) in the examples.
 use "bump_product.obt";
 use "../analysis/integral_schwarz.obt";
 
 # ---- the function with swapped arguments ----
+
+# The function (y, x) -> f(x, y) on Y x X, for a function f on X x Y.
+# Example: f(x, y) = x - 2 y on R^2: its value at (3, 1) is f(1, 3) = -5.
 abbrevTerm swapped (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (f : (NumFun K (XYPairs X Y))) : (NumFun K (XYPairs Y X)) :=
   (fn (p : (XYPairs Y X)) => (f (xyPair X Y (snd p) (fst p)))) ;
 Schema swapped_norm (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (p : (XYPairs (el (vecs F)) (el (vecs E)))) : (Id (rel (ring K)) (norm (normedProduct K F E) p) (norm (normedProduct K E F) (xyPair (el (vecs E)) (el (vecs F)) (snd p) (fst p)))) :=
@@ -50,8 +55,17 @@ Schema integral_at_point (em : ExcludedMiddle) (K : OrderedField) (complete : (S
   (exists_elim (F. h. (eq_trans (rel (ring K)) Z (rsub (ring K) (F a) (F a)) (rzero (ring K)) (snd h) (group_neg_right (additive (ring K)) (F a)))) p) ;
 
 # ---- the function G ----
+
+# For each bump g on K and all s <= t such that g is 0 outside of [s, t], I g is the integral of g from s to t.
+# Example: K = R and the usual integral I.
+# Counterexample: K = R and I g = g(0): for g(u) = tent(2 u) this is 1, and its integral is 1/2.
 abbrevFm IntegratesIntervals (K : OrderedField) (I : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) :=
   (Forall (g : (NumFun K (rel (ring K)))) -> (Forall (b : (IsBump K (fieldNormed K) g)) -> (Forall (s : (rel (ring K))) -> (Forall (t : (rel (ring K))) -> (Forall (st : (fle K s t)) -> (Forall (z : (Forall (u : (rel (ring K))) -> (Forall (n : (Not (Both (fle K s u) (fle K u t)))) -> (Id (rel (ring K)) (g u) (rzero (ring K)))))) -> (IsIntegral K g s t (I g)))))))) ;
+
+# For the point p = (t, y) of K x F, where F is a normed space: if a <= t <= b, then z is the integral of x -> f(x, y) from a to t; for each other t,
+# z = 0. Here f is a function on K x F.
+# Example: K = F = R, f(x, y) = 2 x y, a = 0 and b = 3: z = 20 at p = (2, 5), and z = 0 at p = (4, 5).
+# Counterexample: the same at p = (4, 5) with z = 80, because 4 > b.
 abbrevFm IsIntegralUpTo (K : OrderedField) (F : (NormedSpace K)) (f : (NumFun K (XYPairs (rel (ring K)) (el (vecs F))))) (a : (rel (ring K))) (b : (rel (ring K))) (p : (XYPairs (rel (ring K)) (el (vecs F)))) (z : (rel (ring K))) :=
   (Both (Forall (i : (Both (fle K a (fst p)) (fle K (fst p) b))) -> (IsIntegral K (slice K (el (vecs F)) (rel (ring K)) (swapped K (rel (ring K)) (el (vecs F)) f) (snd p)) a (fst p) z)) (Forall (n : (Not (Both (fle K a (fst p)) (fle K (fst p) b)))) -> (Id (rel (ring K)) z (rzero (ring K))))) ;
 Schema column_is_bump (K : OrderedField) (F : (NormedSpace K)) (f : (NumFun K (XYPairs (rel (ring K)) (el (vecs F))))) (bf : (IsBump K (normedProduct K (fieldNormed K) F) f)) (y : (el (vecs F))) : (IsBump K (fieldNormed K) (slice K (el (vecs F)) (rel (ring K)) (swapped K (rel (ring K)) (el (vecs F)) f) y)) :=
