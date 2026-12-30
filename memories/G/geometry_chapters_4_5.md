@@ -12,6 +12,7 @@ here may stand in a file beside the one given.
 | 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
 | 4.2.2, 4.2.4, 4.2.5, 4.2.15, 4.2.16 | `submanifold_curvature.obt` |
 | 4.3.2, 4.3.3 | `submanifold_geodesics.obt` |
+| Examples 4.3.4, 4.3.5 (2) and (3) | `geodesic_submanifolds.obt` |
 | 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
 | 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |
 | 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
