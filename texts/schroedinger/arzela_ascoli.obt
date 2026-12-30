@@ -146,6 +146,10 @@ open normed_signs K ;
 # Example: f_n(x) = |x - n| on the line, with r = e.
 # Counterexample: f_n(x) = n x on the line.
 abbrevFm HaveOneModulus := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (n : Nat) (x y : Vec E) (l : |x -_E y|_E <= r) -> |(f n) x - (f n) y| <= e))) ;
+# For each ball around 0, e > 0 and N there is an n >= N with |f_n - g| <= e on the ball.
+# Example: f_n(x) = (-1)^n and g = 1.
+# Counterexample: f_n(x) = n and any g.
+abbrevFm IsClusterFunction (g : (Pi (x : Vec E) -> Scalar)) := (Forall (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) (N : Nat) -> (Exists (k : Nat) * (Forall (x : Vec E) (a : |x|_E <= R) -> |(f (nadd N k)) x - g x| <= e))) ;
 # f_i and f_j differ by at most 2^(-n) on the ball with the radius 2^n around 0.
 # Example: i = j.
 # Counterexample: f_i(x) = i, i = 0, j = 1 and n = 1.
@@ -209,5 +213,30 @@ Schema chain_limit_exists (uc : UniqueChoice (Vec E) Scalar) : (Exists (g : (Pi 
       (fn (x : Vec E) => (exists_elim (y. h. (exists_intro (y. Both (IsSupremum K (t. IsLateBound em K complete m f o M M0 bound s ch x t) y) (Forall (z : Scalar) (k : IsSupremum K (t. IsLateBound em K complete m f o M M0 bound s ch x t) z) -> z = y)) y
           (both (IsSupremum K (t. IsLateBound em K complete m f o M M0 bound s ch x t) y) (Forall (z : Scalar) (k : IsSupremum K (t. IsLateBound em K complete m f o M M0 bound s ch x t) z) -> z = y) h (fn (z : Scalar) (k : IsSupremum K (t. IsLateBound em K complete m f o M M0 bound s ch x t) z) => (supremum_unique K (t. IsLateBound em K complete m f o M M0 bound s ch x t) z y k h)))))
         (late_supremum_exists em K complete m f o M M0 bound s ch x))))) ;
+End ;
+End ;
+
+# ---- the theorem ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+# there is an n with 2^(-n) <= e and 2^n >= R
+Schema step_exists (e R : Scalar) (e0 : 0 < e) (R0 : 0 <= R) : (Exists (n : Nat) * Both (halvings K n <= e) (R * halvings K n <= 1)) :=
+  (exists_elim (N. a. (exists_elim (L. b. (exists_intro (n. Both (halvings K n <= e) (R * halvings K n <= 1)) (nadd N L)
+      (both (halvings K (nadd N L) <= e) (R * halvings K (nadd N L) <= 1)
+        (fle_eq K (halvings K (nadd N L) * 1) (halvings K (nadd N L)) e e (calc halvings K (nadd N L) * 1 = halvings K (nadd N L) by algebra) (refl e) (a L))
+        (transport Nat (z. R * halvings K z <= 1) (nadd L N) (nadd N L) (nadd_comm L N) (fle_eq K (halvings K (nadd L N) * R) (R * halvings K (nadd L N)) 1 1 (rmul_comm (ring K) (halvings K (nadd L N)) R) (refl 1) (b N))))))
+    (halvings_tend_to_zero em K complete R R0 1 (fzero_lt_one K)))) (halvings_tend_to_zero em K complete 1 (fst (fzero_lt_one K)) e e0)) ;
+Section (m : Nat) (f : (Pi (n : Nat) (x : (el (vecs (normedPower K m)))) -> (rel (ring K)))) (o : HaveOneModulus K (normedPower K m) f)
+    (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (bound : (Forall (n : Nat) (x : (el (vecs (normedPower K m)))) -> (fle K (fabs K ((f n) x)) M))) ;
+let E := (normedPower K m) ;
+Schema limit_is_cluster (s : (Pi (n : Nat) -> (Pi (i : Nat) -> prop))) (q : (Forall (n : Nat) -> IsFrequent (s n))) (g : (Pi (x : Vec E) -> Scalar))
+    (h : (Forall (n i : Nat) (a : (s (succ n)) i) (x : Vec E) (l : |x|_E * halvings K n <= 1) -> |(f i) x - g x| <= halvings K n)) : IsClusterFunction K E f g :=
+  (fn (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) (N : Nat) => (exists_elim (n. c. (exists_elim (k. a. (exists_intro (k. (Forall (x : Vec E) (a : |x|_E <= R) -> |(f (nadd N k)) x - g x| <= e)) k
+      (fn (x : Vec E) (l : |x|_E <= R) => (fle_trans K (|(f (nadd N k)) x - g x|) (halvings K n) e
+        (h n (nadd N k) a x (fle_trans K (|x|_E * halvings K n) (R * halvings K n) 1 (fle_eq K (halvings K n * |x|_E) (|x|_E * halvings K n) (halvings K n * R) (R * halvings K n) (rmul_comm (ring K) (halvings K n) (|x|_E)) (rmul_comm (ring K) (halvings K n) R) (fmul_le K (|x|_E) R (halvings K n) (fst (halving_positive K n)) l)) (snd c))) (fst c))))) (q (succ n) N)))
+    (step_exists em K complete e R e0 R0))) ;
+# A sequence of functions on K^m with one bound and one modulus of continuity has a cluster function.
+Schema cluster_function (dc : (DependentChoice (NumberedOf (Pi (n : Nat) -> prop)))) (uc : UniqueChoice (Vec E) Scalar) : (Exists (g : (Pi (x : Vec E) -> Scalar)) * IsClusterFunction K E f g) :=
+  (exists_elim (s. c. (exists_elim (g. h. (exists_intro (g. IsClusterFunction K E f g) g (limit_is_cluster em K complete m f o M M0 bound s (fst c) g h))) (chain_limit_exists em K complete m f o M M0 bound s c uc))) (chain_exists em K complete m f o M M0 bound dc)) ;
 End ;
 End ;

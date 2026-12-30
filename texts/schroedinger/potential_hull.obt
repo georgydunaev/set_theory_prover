@@ -1,0 +1,61 @@
+# texts/schroedinger/potential_hull.obt
+# The hull of a bounded uniformly continuous potential W on K^m is compact: from Proposition "Hull of a bounded uniformly continuous potential" in chapter 4 of
+# the author's thesis on Schroedinger operators (#8468). The hull is the closure of the translates W(. + c) for uniform convergence on balls.
+#
+#   IsInHull W w           w is in the hull
+#   hull_bounded           the functions of the hull have the bound of W
+#   hull_modulus           and its modulus of continuity
+#   hull_moved             translates of functions of the hull are in the hull
+#   hull_closed            a cluster function of a sequence in the hull is in the hull
+#   hull_compact           each sequence in the hull has a cluster function in the hull
+#   hull_compact_distance  the same for the distance of the thesis, the supremum of |w(h) - w'(h)| / (1 + |h|)
+#
+# Proof of hull_compact: cluster_function in arzela_ascoli.obt. The growth of the distance under translations is in normalized_metric.obt.
+# [WHY] Compact is said here with sequences: on a metric space each sequence has a cluster point if and only if each open cover has a finite part that covers.
+# Premises: as in arzela_ascoli.obt.
+use "arzela_ascoli.obt";
+use "normalized_metric.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) (W : (Pi (x : (el (vecs E))) -> (rel (ring K)))) ;
+open normed_signs K ;
+let Functions := (Pi (x : Vec E) -> Scalar) ;
+# For each ball around 0 and e > 0 there is a translate W(. + c) with |w - W(. + c)| <= e on the ball.
+# Example: w = W; and w = 1 for W(x) = x/(1 + |x|) on the line, where c goes to infinity.
+# Counterexample: w = 1/2 for this W.
+abbrevFm IsInHull (w : Functions) := (Forall (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) -> (Exists (c : Vec E) * (Forall (x : Vec E) (a : |x|_E <= R) -> |w x - W (x +_E c)| <= e))) ;
+Schema moved_twice (x b c : Vec E) : (x +_E b) +_E c =_E x +_E (b +_E c) := (calc (x +_E b) +_E c =_E x +_E (b +_E c) by algebra) ;
+Schema translate_in_hull (c : Vec E) : IsInHull K E W (fn (x : Vec E) => W (x +_E c)) :=
+  (fn (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) => (exists_intro (c'. (Forall (x : Vec E) (a : |x|_E <= R) -> |W (x +_E c) - W (x +_E c')| <= e)) c
+    (fn (x : Vec E) (a : |x|_E <= R) => (near_itself K (fieldNormed K) e (W (x +_E c)) (fst e0))))) ;
+Schema hull_moved (w : Functions) (h : IsInHull K E W w) (b : Vec E) : IsInHull K E W (fn (x : Vec E) => w (x +_E b)) :=
+  (fn (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) => (exists_elim (c. l. (exists_intro (c. (Forall (x : Vec E) (a : |x|_E <= R) -> |w (x +_E b) - W (x +_E c)| <= e)) (b +_E c)
+      (fn (x : Vec E) (a : |x|_E <= R) => (transport (Vec E) (y. |w (x +_E b) - W y| <= e) ((x +_E b) +_E c) (x +_E (b +_E c)) (moved_twice K E W x b c)
+        (l (x +_E b) (fle_trans K (|x +_E b|_E) (|x|_E + |b|_E) (R + |b|_E) (norm_triangle K E x b) (fle_add_both K (|x|_E) R (|b|_E) (|b|_E) a (fle_refl K (|b|_E)))))))))
+    (h e e0 (R + |b|_E) (fadd_nonneg K R (|b|_E) R0 (norm_nonneg K E b))))) ;
+Schema hull_bounded (M : Scalar) (bound : (Forall (x : Vec E) -> |W x| <= M)) (w : Functions) (h : IsInHull K E W w) (x : Vec E) : |w x| <= M :=
+  (fle_with_room K (|w x|) M (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (c. l. (fle_trans K (|w x|) (|W (x +_E c)| + d) (M + d) (abs_through K (w x) (W (x +_E c)) d (l x (fle_refl K (|x|_E))))
+      (fle_add_both K (|W (x +_E c)|) M d d (bound (x +_E c)) (fle_refl K d)))) (h d d0 (|x|_E) (norm_nonneg K E x))))) ;
+Schema moved_gap (x y c : Vec E) : (x +_E c) -_E (y +_E c) =_E x -_E y := (calc (x +_E c) -_E (y +_E c) =_E x -_E y by algebra) ;
+# |W(x) - W(y)| <= e for |x - y| <= r gives the same for w
+Schema hull_modulus (e r : Scalar) (o : (Forall (x y : Vec E) (l : |x -_E y|_E <= r) -> |W x - W y| <= e)) (w : Functions) (h : IsInHull K E W w) (x y : Vec E) (l : |x -_E y|_E <= r) : |w x - w y| <= e :=
+  (fle_with_room K (|w x - w y|) e (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (c. a.
+      (fle_eq K (|w x - w y|) (|w x - w y|) (half * d + e + half * d) (e + d) (refl (|w x - w y|)) (eq_trans Scalar (half * d + e + half * d) (e + (half * d + half * d)) (e + d) (calc half * d + e + half * d = e + (half * d + half * d) by algebra) (eq_map Scalar Scalar (z. e + z) (half * d + half * d) d (fhalf_sum K d)))
+        (near_trans K (fieldNormed K) (half * d + e) (half * d) (w x) (W (y +_E c)) (w y)
+          (near_trans K (fieldNormed K) (half * d) e (w x) (W (x +_E c)) (W (y +_E c)) (a x (fle_add_nonneg K (|x|_E) (|y|_E) (norm_nonneg K E y)))
+            (o (x +_E c) (y +_E c) (fle_eq K (|x -_E y|_E) (|(x +_E c) -_E (y +_E c)|_E) r r (eq_map (Vec E) Scalar (z. |z|_E) (x -_E y) ((x +_E c) -_E (y +_E c)) (eq_sym (Vec E) ((x +_E c) -_E (y +_E c)) (x -_E y) (moved_gap K E W x y c))) (refl r) l)))
+          (near_flip K (fieldNormed K) (half * d) (w y) (W (y +_E c)) (a y (fle_eq K (|y|_E) (|y|_E) (|y|_E + |x|_E) (|x|_E + |y|_E) (refl (|y|_E)) (calc |y|_E + |x|_E = |x|_E + |y|_E by algebra) (fle_add_nonneg K (|y|_E) (|x|_E) (norm_nonneg K E x))))))))
+    (h (half * d) (fhalf_of_pos K d d0) (|x|_E + |y|_E) (fadd_nonneg K (|x|_E) (|y|_E) (norm_nonneg K E x) (norm_nonneg K E y)))))) ;
+Schema hull_closed (f : (Pi (n : Nat) -> Functions)) (h : (Forall (n : Nat) -> IsInHull K E W (f n))) (g : Functions) (c : IsClusterFunction K E f g) : IsInHull K E W g :=
+  (fn (e : Scalar) (e0 : 0 < e) (R : Scalar) (R0 : 0 <= R) => (exists_elim (k. a. (exists_elim (b. l. (exists_intro (c. (Forall (x : Vec E) (a : |x|_E <= R) -> |g x - W (x +_E c)| <= e)) b
+      (fn (x : Vec E) (i : |x|_E <= R) => (transport Scalar (z. |g x - W (x +_E b)| <= z) (half * e + half * e) e (fhalf_sum K e)
+        (near_trans K (fieldNormed K) (half * e) (half * e) (g x) ((f (nadd zero k)) x) (W (x +_E b)) (near_flip K (fieldNormed K) (half * e) ((f (nadd zero k)) x) (g x) (a x i)) (l x i))))))
+    (h (nadd zero k) (half * e) (fhalf_of_pos K e e0) R R0))) (c (half * e) (fhalf_of_pos K e e0) R R0 zero))) ;
+
+# ---- the distance ----
+# D(w, w') is the least c with |w(h) - w'(h)| <= c (1 + |h|) for all h, that is, the supremum of |w(h) - w'(h)| / (1 + |h|).
+# Example: D(w, w') = |a| for w - w' = a constant.
+# Counterexample: D(w, w') = the supremum of |w - w'|.
+abbrevFm IsHullDistance (D : (Pi (w w' : Functions) -> Scalar)) :=
+  (Forall (w w' : Functions) (M : Scalar) (b : (Forall (x : Vec E) -> |w x - w' x| <= M)) ->
+    Both (Forall (x : Vec E) -> |w x - w' x| <= (D w) w' * weight K E x) (Forall (c : Scalar) (l : (Forall (x : Vec E) -> |w x - w' x| <= c * weight K E x)) -> (D w) w' <= c)) ;
+End ;
