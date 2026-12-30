@@ -33,38 +33,36 @@ proof
   show {a, a} = {a} by eqI (subI l) (subI r);
 qed;
 
-lemma lem_ordinal_plus_one : forall b. isOrdClass(b) --> isOrdClass(b u+ {b})
-proof
-  take b; assume h : isOrdClass(b);
-  note o = fwd (unfold def_ordinal_class [b]) h;
-  note p = use (thm_transitive_successor_sub_power [b]) (andE1 o);
-  have i : forall z. z in b --> z in (b u+ {b}) proof
-    take z; assume m : z in b;
-    show z in (b u+ {b}) by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 {z in {b}} m));
-  qed;
-  have t : forall B. B in (b u+ {b}) --> B c= (b u+ {b}) proof
-    take B; assume m : B in (b u+ {b});
-    note c = andE2 (fwd (elem def_power_class [b] [B]) (subE p m));
-    have s : forall z. z in B --> z in (b u+ {b}) proof
-      take z; assume k : z in B;
-      show z in (b u+ {b}) by use (inst i [z]) (subE c k);
-    qed;
-    show B c= (b u+ {b}) by subI s;
-  qed;
-  have e : forall B. B in (b u+ {b}) --> isTransClass(B) proof
-    take B; assume m : B in (b u+ {b});
-    have l : B in b --> isTransClass(B) by inst (andE2 o) [B];
-    have r : B in {b} --> isTransClass(B) proof
-      assume k : B in {b};
-      show isTransClass(B) by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
-    qed;
-    show isTransClass(B) by orE (andE2 (fwd (elem def_binary_union [b, {b}] [B]) m)) l r;
-  qed;
-  show isOrdClass(b u+ {b}) by bwd (unfold def_ordinal_class [b u+ {b}]) (andI (bwd (unfold def_transitive_class [b u+ {b}]) t) e);
-qed;
-
 lemma lem_successor_of_ordinal_is_ordinal : forall B. isOrdClass(B) --> isOrdClass(B u+ {B})
 proof
   take B;
-  show isOrdClass(B) --> isOrdClass(B u+ {B}) by lem_ordinal_plus_one [B];
+  have p : forall b. isOrdClass(b) --> isOrdClass(b u+ {b}) proof
+    take b; assume h : isOrdClass(b);
+    note o = fwd (unfold def_ordinal_class [b]) h;
+    note p = use (thm_transitive_successor_sub_power [b]) (andE1 o);
+    have i : forall z. z in b --> z in (b u+ {b}) proof
+      take z; assume m : z in b;
+      show z in (b u+ {b}) by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 {z in {b}} m));
+    qed;
+    have t : forall B. B in (b u+ {b}) --> B c= (b u+ {b}) proof
+      take B; assume m : B in (b u+ {b});
+      note c = andE2 (fwd (elem def_power_class [b] [B]) (subE p m));
+      have s : forall z. z in B --> z in (b u+ {b}) proof
+        take z; assume k : z in B;
+        show z in (b u+ {b}) by use (inst i [z]) (subE c k);
+      qed;
+      show B c= (b u+ {b}) by subI s;
+    qed;
+    have e : forall B. B in (b u+ {b}) --> isTransClass(B) proof
+      take B; assume m : B in (b u+ {b});
+      have l : B in b --> isTransClass(B) by inst (andE2 o) [B];
+      have r : B in {b} --> isTransClass(B) proof
+        assume k : B in {b};
+        show isTransClass(B) by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
+      qed;
+      show isTransClass(B) by orE (andE2 (fwd (elem def_binary_union [b, {b}] [B]) m)) l r;
+    qed;
+    show isOrdClass(b u+ {b}) by bwd (unfold def_ordinal_class [b u+ {b}]) (andI (bwd (unfold def_transitive_class [b u+ {b}]) t) e);
+  qed;
+  show isOrdClass(B) --> isOrdClass(B u+ {B}) by inst p [B];
 qed;

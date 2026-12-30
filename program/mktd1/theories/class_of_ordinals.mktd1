@@ -21,22 +21,20 @@ proof
   show x in ON by bwd (elem def_class_of_ordinals [] [x]) h;
 qed;
 
-lemma lem_members_of_ordinal_are_ordinals : forall b a. isOrdClass(b) /\ a in b --> isOrdClass(a)
-proof
-  take b a; assume h : isOrdClass(b) /\ a in b;
-  note o = fwd (unfold def_ordinal_class [b]) (andE1 h);
-  note s = use (inst (fwd (unfold def_transitive_class [b]) (andE1 o)) [a]) (andE2 h);
-  have e : forall B. B in a --> isTransClass(B) proof
-    take B; assume m : B in a;
-    show isTransClass(B) by use (inst (andE2 o) [B]) (subE s m);
-  qed;
-  show isOrdClass(a) by bwd (unfold def_ordinal_class [a]) (andI (use (inst (andE2 o) [a]) (andE2 h)) e);
-qed;
-
 lemma lem_member_of_ordinal_is_ordinal : forall B a. isOrdClass(B) /\ a in B --> isOrdClass(a)
 proof
   take B a;
-  show isOrdClass(B) /\ a in B --> isOrdClass(a) by lem_members_of_ordinal_are_ordinals [B, a];
+  have p : forall b a. isOrdClass(b) /\ a in b --> isOrdClass(a) proof
+    take b a; assume h : isOrdClass(b) /\ a in b;
+    note o = fwd (unfold def_ordinal_class [b]) (andE1 h);
+    note s = use (inst (fwd (unfold def_transitive_class [b]) (andE1 o)) [a]) (andE2 h);
+    have e : forall B. B in a --> isTransClass(B) proof
+      take B; assume m : B in a;
+      show isTransClass(B) by use (inst (andE2 o) [B]) (subE s m);
+    qed;
+    show isOrdClass(a) by bwd (unfold def_ordinal_class [a]) (andI (use (inst (andE2 o) [a]) (andE2 h)) e);
+  qed;
+  show isOrdClass(B) /\ a in B --> isOrdClass(a) by inst p [B, a];
 qed;
 
 lemma lem_ordinals_transitive : isTransClass(ON)

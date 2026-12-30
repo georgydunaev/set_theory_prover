@@ -1,4 +1,5 @@
 (* The graphs of the stages and of the rank; each function with the laws includes them. *)
+use "mktd1/library/stage_laws.ML";
 use "mktd1/library/eq_subst.ML";
 
 val eVStageGraph : Class.Expression =
