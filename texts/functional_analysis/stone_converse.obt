@@ -19,10 +19,17 @@ use "group_from_semigroups.obt";
 Section (R : CommutativeRing) ;
 open ring_signs R ;
 let x - y := (rsub R x y) ;
+Schema opposite_turns (c k j a : F) (m : j = -k) : j * (c * (j * a)) + j * (c * (k * a)) = 0 := (calc j * (c * (j * a)) + j * (c * (k * a)) = (j * c * a) * (j + k) by algebra = (j * c * a) * (-k + k) by m = 0 by algebra) ;
 Schema doubled_turn (c k j a : F) (m : j = -k) (u : j * k = 1) (e : c * (j * a) = c * (k * a)) : c * a + c * a = 0 :=
-  (calc c * a + c * a = 1 * (c * a + c * a) by algebra = (j * k) * (c * a + c * a) by sym u = j * (c * (k * a)) + j * (c * (k * a)) by algebra = j * (c * (j * a)) + j * (c * (k * a)) by sym e = (j * c * a) * (j + k) by algebra = (j * c * a) * (-k + k) by m = 0 by algebra) ;
+  (eq_trans F (c * a + c * a) (j * (c * (k * a)) + j * (c * (k * a))) 0 (calc c * a + c * a = 1 * (c * a + c * a) by algebra = (j * k) * (c * a + c * a) by sym u = j * (c * (k * a)) + j * (c * (k * a)) by algebra)
+    (transport F (z. j * z + j * (c * (k * a)) = 0) (c * (j * a)) (c * (k * a)) e (opposite_turns R c k j a m))) ;
 Schema turned_scalar (c k j : F) (a : k = -j) : j * c = -(c * k) := (calc j * c = -(c * (-j)) by algebra = -(c * k) by sym a) ;
 Schema skew_solved (j k a b : F) (m : k = -j) (u : k * j = 1) (e : j * a = k * b) : a + b = 0 := (calc a + b = 1 * (a + b) by algebra = (k * j) * (a + b) by sym u = k * (j * a) + (k * j) * b by algebra = k * (k * b) + (k * j) * b by e = k * ((k + j) * b) by algebra = k * ((-j + j) * b) by m = 0 by algebra) ;
+End ;
+
+Section (V : AbelianGroup) ;
+open group_signs V ;
+Schema minus_difference (a b : E) : a - b = - (b - a) := (calc a - b = - (b - a) by algebra) ;
 End ;
 
 Section (K : OrderedField) ;
@@ -40,21 +47,24 @@ Schema conj_imaginary (i : Complex) (u : IsImaginaryNumber E i) : conj (conj i) 
 Schema other_imaginary (i : Complex) (u : IsImaginaryNumber E i) : IsImaginaryNumber E (conj i) :=
   (both (conj (conj i) =_C -_C (conj i)) (conj (conj i) *_C conj i =_C complex 1_R) (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i)
     (calc conj (conj i) *_C conj i =_C i *_C conj i by conj_imaginary E i u =_C conj i *_C i by rmul_comm (cf_ring (field_of E)) i (conj i) =_C complex 1_R by snd u)) ;
+Section (k : Complex) (c : Real) (w : Vec) ;
+Schema turned_left : inner (conj (complex c *_C k) \Scaling w) w =_C complex c *_C (k *_C complex (sqnorm w)) :=
+  (calc inner (conj (complex c *_C k) \Scaling w) w =_C inner w ((complex c *_C k) \Scaling w) by conj_scale_moves E (complex c *_C k) w w =_C (complex c *_C k) *_C inner w w by ip_scale_right E (complex c *_C k) w w
+    =_C (complex c *_C k) *_C complex (sqnorm w) by sym square_real E w =_C complex c *_C (k *_C complex (sqnorm w)) by rmul_assoc (cf_ring (field_of E)) (complex c) k (complex (sqnorm w))) ;
+Schema turned_right : inner ((complex c *_C k) \Scaling w) w =_C complex c *_C (conj k *_C complex (sqnorm w)) :=
+  (calc inner ((complex c *_C k) \Scaling w) w =_C inner (complex c \Scaling (k \Scaling w)) w by sym scale_product E (complex c) k w in Vec =_C conj (complex c) *_C inner (k \Scaling w) w by ip_scale_left E (complex c) (k \Scaling w) w
+    =_C complex c *_C inner (k \Scaling w) w by cbar_real E c =_C complex c *_C (conj k *_C inner w w) by ip_scale_left E k w w =_C complex c *_C (conj k *_C complex (sqnorm w)) by sym square_real E w) ;
+Schema turned_same (e : imaginarySquare E (complex c *_C k) =_R 0_R) : complex c *_C (conj k *_C complex (sqnorm w)) =_C complex c *_C (k *_C complex (sqnorm w)) :=
+  (eq_trans Complex (complex c *_C (conj k *_C complex (sqnorm w))) (inner ((complex c *_C k) \Scaling w) w) (complex c *_C (k *_C complex (sqnorm w))) (eq_sym Complex (inner ((complex c *_C k) \Scaling w) w) (complex c *_C (conj k *_C complex (sqnorm w))) (turned_right E k c w))
+    (eq_trans Complex (inner ((complex c *_C k) \Scaling w) w) (inner (conj (complex c *_C k) \Scaling w) w) (complex c *_C (k *_C complex (sqnorm w))) (eq_map Vec Complex (z. inner z w) ((complex c *_C k) \Scaling w) (conj (complex c *_C k) \Scaling w) (eq_sym Vec (conj (complex c *_C k) \Scaling w) ((complex c *_C k) \Scaling w) (real_scalar_acts E (complex c *_C k) e w))) (turned_left E k c w))) ;
+Schema real_twice (a : Real) (e : complex c *_C complex a +_C complex c *_C complex a =_C 0_C) : c *_R a +_R c *_R a =_R 0_R :=
+  (creal_injective E (c *_R a +_R c *_R a) 0_R (eq_trans Complex (complex (c *_R a +_R c *_R a)) (complex (c *_R a) +_C complex (c *_R a)) (complex 0_R) (creal_add E (c *_R a) (c *_R a))
+    (eq_trans Complex (complex (c *_R a) +_C complex (c *_R a)) (complex c *_C complex a +_C complex c *_C complex a) (complex 0_R) (eq_map Complex Complex (z. z +_C z) (complex (c *_R a)) (complex c *_C complex a) (creal_mul E c a)) (eq_trans Complex (complex c *_C complex a +_C complex c *_C complex a) 0_C (complex 0_R) e (eq_sym Complex (complex 0_R) 0_C (creal_zero E)))))) ;
 # c k is not real, if k is imaginary, c > 0, and w is a vector other than 0
-Schema imaginary_multiple (k : Complex) (u : IsImaginaryNumber E k) (c : Real) (c0 : pos E c) (w : Vec) (w0 : pos E (sqnorm w)) (one : complex 1_R =_C rone (cf_ring (field_of E))) : imaginarySquare E (complex c *_C k) ≠_R 0_R :=
-  proof
-    take (e : imaginarySquare E (complex c *_C k) =_R 0_R)
-    let N := (complex (sqnorm w))
-    have left : inner (conj (complex c *_C k) \Scaling w) w =_C complex c *_C (k *_C N) by (calc inner (conj (complex c *_C k) \Scaling w) w =_C inner w ((complex c *_C k) \Scaling w) by conj_scale_moves E (complex c *_C k) w w =_C (complex c *_C k) *_C inner w w by ip_scale_right E (complex c *_C k) w w
-      =_C (complex c *_C k) *_C N by sym square_real E w =_C complex c *_C (k *_C N) by rmul_assoc (cf_ring (field_of E)) (complex c) k N)
-    have right : inner ((complex c *_C k) \Scaling w) w =_C complex c *_C (conj k *_C N) by (calc inner ((complex c *_C k) \Scaling w) w =_C inner (complex c \Scaling (k w)) w by scale_product E (complex c) k w in Vec =_C conj (complex c) *_C inner (k w) w by ip_scale_left E (complex c) (k w) w
-      =_C complex c *_C inner (k w) w by cbar_real E c =_C complex c *_C (conj k *_C inner w w) by ip_scale_left E k w w =_C complex c *_C (conj k *_C N) by sym square_real E w)
-    have same : complex c *_C (conj k *_C N) =_C complex c *_C (k *_C N) by (calc complex c *_C (conj k *_C N) =_C inner ((complex c *_C k) \Scaling w) w by sym right =_C inner (conj (complex c *_C k) \Scaling w) w by sym real_scalar_acts E (complex c *_C k) e w in Vec =_C complex c *_C (k *_C N) by left)
-    have twice : complex c *_C N +_C complex c *_C N =_C 0_C by doubled_turn (cf_ring (field_of E)) (complex c) k (conj k) N (fst u) (eq_trans Complex (conj k *_C k) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one) same
-    have real : complex (c *_R sqnorm w +_R c *_R sqnorm w) =_C complex 0_R by (calc complex (c *_R sqnorm w +_R c *_R sqnorm w) =_C complex (c *_R sqnorm w) +_C complex (c *_R sqnorm w) by creal_add E (c *_R sqnorm w) (c *_R sqnorm w)
-      =_C (complex c *_C N) +_C complex (c *_R sqnorm w) by creal_mul E c (sqnorm w) =_C complex c *_C N +_C complex c *_C N by creal_mul E c (sqnorm w) =_C 0_C by twice =_C complex 0_R by sym creal_zero E)
-    show False by (positive_doubled Reals (c *_R sqnorm w) (fmul_pos Reals c (sqnorm w) c0 w0)) (creal_injective E (c *_R sqnorm w +_R c *_R sqnorm w) 0_R real)
-  qed ;
+Schema imaginary_multiple (u : IsImaginaryNumber E k) (c0 : pos E c) (w0 : pos E (sqnorm w)) (one : complex 1_R =_C rone (cf_ring (field_of E))) : imaginarySquare E (complex c *_C k) ≠_R 0_R :=
+  (fn (e : imaginarySquare E (complex c *_C k) =_R 0_R) => (positive_doubled Reals (c *_R sqnorm w) (fmul_pos Reals c (sqnorm w) c0 w0)) (real_twice E k c w (sqnorm w)
+    (doubled_turn (cf_ring (field_of E)) (complex c) k (conj k) (complex (sqnorm w)) (fst u) (eq_trans Complex (conj k *_C k) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one) (turned_same E k c w e)))) ;
+End ;
 Section (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
 
 # P x y holds exactly if A x = j y.
@@ -84,6 +94,43 @@ Schema turned_grows (h : Real) (x y : Vec) (r : P x y) : n x <=_R n (x + complex
   (transport Real (z. n x <=_R z) (1_R *_R n (x + complex h \Scaling y)) (n (x + complex h \Scaling y)) (rone_left (ring Reals) (n (x + complex h \Scaling y))) (norm_from_squares E n nq x (x + complex h \Scaling y)
     (transport Real (z. sqnorm x <=_R z) (sqnorm x +_R sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) (eq_sym Real (sqnorm (x + complex h \Scaling y)) (sqnorm x +_R sqnorm (complex h \Scaling y)) (turned_square E one A s j u (x. y. P x y) t n nq h x y r))
       (fle_add_nonneg Reals (sqnorm x) (sqnorm (complex h \Scaling y)) (square_nonneg E (complex h \Scaling y)))))) ;
+
+# ---- each equation x + h y = w has a solution ----
+
+# [WHY] With c = 1/h and s = c conj j the equation (s - A) x = s w gives A x = s (x - w) = j (c (w - x)), so y = c (w - x), and x + h y = w.
+Schema turned_value (c : Real) (x w : Vec) : vsub E ((complex c *_C conj j) \Scaling x) ((complex c *_C conj j) \Scaling w) = j \Scaling (complex c \Scaling (w - x)) :=
+  (eq_trans Vec (vsub E ((complex c *_C conj j) \Scaling x) ((complex c *_C conj j) \Scaling w)) (- ((complex c *_C conj j) \Scaling (w - x))) (j \Scaling (complex c \Scaling (w - x)))
+    (eq_trans Vec (vsub E ((complex c *_C conj j) \Scaling x) ((complex c *_C conj j) \Scaling w)) (- (vsub E ((complex c *_C conj j) \Scaling w) ((complex c *_C conj j) \Scaling x))) (- ((complex c *_C conj j) \Scaling (w - x))) (minus_difference (vectors E) ((complex c *_C conj j) \Scaling x) ((complex c *_C conj j) \Scaling w))
+      (eq_map Vec Vec (z. - z) (vsub E ((complex c *_C conj j) \Scaling w) ((complex c *_C conj j) \Scaling x)) ((complex c *_C conj j) \Scaling (w - x)) (eq_sym Vec ((complex c *_C conj j) \Scaling (w - x)) (vsub E ((complex c *_C conj j) \Scaling w) ((complex c *_C conj j) \Scaling x)) (scale_difference_of_vectors E (complex c *_C conj j) w x))))
+    (eq_sym Vec (j \Scaling (complex c \Scaling (w - x))) (- ((complex c *_C conj j) \Scaling (w - x))) (calc j \Scaling (complex c \Scaling (w - x)) = (j *_C complex c) \Scaling (w - x) by scale_product E j (complex c) (w - x)
+      = (-_C (complex c *_C conj j)) \Scaling (w - x) by turned_scalar (cf_ring (field_of E)) (complex c) (conj j) j (fst u) in Complex
+      = - ((complex c *_C conj j) \Scaling (w - x)) by group_hom_neg C (vectors E) (r. r \Scaling (w - x)) (r. t. scale_sum_of_scalars E r t (w - x)) (complex c *_C conj j)))) ;
+Schema step_reached (h c : Real) (e : h *_R c =_R 1_R) (x w : Vec) : x + complex h \Scaling (complex c \Scaling (w - x)) = w :=
+  (calc x + complex h \Scaling (complex c \Scaling (w - x)) = x + (complex h *_C complex c) \Scaling (w - x) by scale_product E (complex h) (complex c) (w - x) = x + complex (h *_R c) \Scaling (w - x) by sym creal_mul E h c in Complex = x + complex 1_R \Scaling (w - x) by e in Real
+    = x + (w - x) by scale_one E (w - x) = w by algebra) ;
+Section (em : ExcludedMiddle) (hs : HilbertSpace E) ;
+Schema solved_from_shift (h : Real) (h0 : pos E h) (w x : Vec) (a : (ShiftedGraph E A (complex (finv Reals h) *_C conj j)) x ((complex (finv Reals h) *_C conj j) \Scaling w)) : (Exists (x : Vec) * (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) :=
+  (exists_intro (x. (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) x (exists_intro (y. Both (P x y) (x + complex h \Scaling y = w)) (complex (finv Reals h) \Scaling (w - x)) (both (P x (complex (finv Reals h) \Scaling (w - x))) (x + complex h \Scaling (complex (finv Reals h) \Scaling (w - x)) = w)
+    ((snd t) x (complex (finv Reals h) \Scaling (w - x)) (transport Vec (z. A x z) (vsub E ((complex (finv Reals h) *_C conj j) \Scaling x) ((complex (finv Reals h) *_C conj j) \Scaling w)) (j \Scaling (complex (finv Reals h) \Scaling (w - x))) (turned_value E one A s j u (x. y. P x y) t n nq (finv Reals h) x w) a))
+    (step_reached E one A s j u (x. y. P x y) t n nq h (finv Reals h) (finv_right Reals h (fpos_ne_zero Reals h h0)) x w)))) ;
+Schema turned_solves_other (h : Real) (h0 : pos E h) (w : Vec) (w0 : pos E (sqnorm w)) : (Exists (x : Vec) * (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) :=
+  (exists_elim (x. a. solved_from_shift E one A s j u (x. y. P x y) t n nq em hs h h0 w x a)
+    (selfadjoint_shift_onto em E hs A s (complex (finv Reals h) *_C conj j) (imaginary_multiple E (conj j) (finv Reals h) w (other_imaginary E j u) (finv_pos Reals h h0) w0 one) ((complex (finv Reals h) *_C conj j) \Scaling w))) ;
+Schema turned_zero : P 0 0 := ((snd t) 0 0 (transport Vec (z. A 0 z) 0 (j \Scaling 0) (eq_sym Vec (j \Scaling 0) 0 (group_hom_zero (vectors E) (vectors E) (r. j \Scaling r) (r. t. scale_sum_of_vectors E j r t))) (fst (selfadjoint_graph_linear E A s)))) ;
+Schema turned_solves_zero (h : Real) (w : Vec) (e : w = 0) : (Exists (x : Vec) * (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) :=
+  (exists_intro (x. (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) 0 (exists_intro (y. Both (P 0 y) (0 + complex h \Scaling y = w)) 0 (both (P 0 0) (0 + complex h \Scaling 0 = w) (turned_zero E one A s j u (x. y. P x y) t n nq em hs)
+    (calc 0 + complex h \Scaling 0 = 0 + 0 by group_hom_zero (vectors E) (vectors E) (r. complex h \Scaling r) (r. t. scale_sum_of_vectors E (complex h) r t) = 0 by algebra = w by sym e)))) ;
+Schema turned_solves : SolvesAllSteps em Reals N (x. y. P x y) (turned_combinations E one A s j u (x. y. P x y) t n nq) :=
+  (fn (h : Real) (h0 : pos E h) (w : Vec) => or_elim (sqnorm w =_R 0_R) (pos E (sqnorm w)) (Exists (x : Vec) * (Exists (y : Vec) * Both (P x y) (x + complex h \Scaling y = w))) (e. turned_solves_zero E one A s j u (x. y. P x y) t n nq em hs h w (square_definite E w e))
+    (w0. turned_solves_other E one A s j u (x. y. P x y) t n nq em hs h h0 w w0) (fzero_or_pos Reals (sqnorm w) (square_nonneg E w))) ;
+Schema turned_dense (d : DenseDomain E A) : MeetsEachBall Reals N (domainOf Reals N (x. y. P x y)) :=
+  (fn (w : Vec) (e : Real) (e0 : pos E e) => (exists_elim (x. a. (exists_elim (z. b. (exists_intro (x. Both (Exists (y : Vec) * P x y) (IsNear Reals N e x w)) x (both (Exists (y : Vec) * P x y) (IsNear Reals N e x w)
+    (exists_intro (y. P x y) (conj j \Scaling z) ((snd t) x (conj j \Scaling z) (transport Vec (z. A x z) z (j \Scaling (conj j \Scaling z)) (eq_sym Vec (j \Scaling (conj j \Scaling z)) z (imaginary_back E j u z)) b))) (snd a)))) (fst a))) ((dense_domain_in_norm E n nq A d) w e e0))) ;
+Schema turned_steps (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) : (Exists (J : TimeFamily Reals N) * IsStepFamily Reals N (x. y. P x y) J) :=
+  (inverses_exist em Reals N (x. y. P x y) (turned_combinations E one A s j u (x. y. P x y) t n nq) uc (fn (h : Real) (h0 : pos E h) (x y : Vec) (g : P x y) => turned_grows E one A s j u (x. y. P x y) t n nq h x y g) (turned_solves E one A s j u (x. y. P x y) t n nq em hs)) ;
+Schema turned_generates (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (d : DenseDomain E A) (J : TimeFamily Reals N) (k : IsStepFamily Reals N (x. y. P x y) J) : (Exists (T : TimeFamily Reals N) * Both (IsGeneratedBy Reals N (x. y. P x y) T) (IsStepLimit Reals N J T)) :=
+  (hille_yosida em Reals N (fst hs) (hilbert_is_banach E n nq hs) uc (x. y. P x y) J k (turned_dense E one A s j u (x. y. P x y) t n nq em hs d)) ;
+End ;
 End ;
 End ;
 End ;
