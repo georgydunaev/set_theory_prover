@@ -41,8 +41,9 @@ abbrevFm JoinedWithEnergy (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w
 abbrevFm LeastWithCorners (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c : Path K E) (a b En : Scalar) := (Forall (E2 : Scalar) (h : JoinedWithEnergy K E W g (c a) a (c b) b E2) -> En <= E2) ;
 # For each speed r > 0 and each start a, a curve with corners of the length l and the constant speed r leads from x to y: over the time l / r, with the energy r l / 2.
 # Example: R^2, two points x and y and l = |y - x|.
+# For l = 0 the points must be the same.
 # Counterexample: the same with a smaller l.
-abbrevFm EvenReach (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (l : Scalar) := Both (0 <= l) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * l) (half * (r * l))) ;
+abbrevFm EvenReach (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (l : Scalar) := Both (Both (0 <= l) (Forall (z : l = 0) -> x =_E y)) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * l) (half * (r * l))) ;
 # The same for some length m <= L.
 # Example: R^2 with |y - x| <= L.
 # Counterexample: R without 0, x = -1 and y = 1, for each L.
@@ -69,6 +70,25 @@ Schema even_energy (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec 
       (both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En) (both (c a =_E x) (c b =_E y) e e')
         (integral_same K (fn (u : Scalar) => r * r) (fn (u : Scalar) => ((g (c u)) (c' u)) (c' u)) a b (fn (u : Scalar) (i : a <= u) (j : u <= b) => (snd ((((snd (snd h)) u) i) j))) (En + En)
           (transport Scalar (z. IsIntegral K (fn (u : Scalar) => r * r) a b z) (r * r * (b - a)) (En + En) q (integral_constant K (r * r) a b)))))) ;
+Schema standing_moves (E : NormedSpace K) (W : Sets (Vec E)) (x : Vec E) (i : W x) (a b : Scalar) : CurveMoves K E W (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b :=
+  (both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> W x)
+    (Exists (C N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b C) (SpeedBelow K E (fn (u : Scalar) => 0_E) a b N)))
+    (fn (u : Scalar) (k : a <= u) (j : u <= b) => i)
+    (exists_intro (C. (Exists (N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b C) (SpeedBelow K E (fn (u : Scalar) => 0_E) a b N)))) 0
+      (exists_intro (N. Both (Both (0 <= 0) (0 <= N)) (Both (HasVelocity K E (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b 0) (SpeedBelow K E (fn (u : Scalar) => 0_E) a b N))) 0
+        (both (Both (0 <= 0) (0 <= 0)) (Both (HasVelocity K E (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b 0) (SpeedBelow K E (fn (u : Scalar) => 0_E) a b 0)) (both (0 <= 0) (0 <= 0) (fle_refl K 0) (fle_refl K 0))
+          (both (HasVelocity K E (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) a b 0) (SpeedBelow K E (fn (u : Scalar) => 0_E) a b 0)
+            (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
+              (zero_bound K E (x -_E x -_E (t - s) \Scaling_E 0_E)
+                (eq_trans (Vec E) (x -_E x -_E (t - s) \Scaling_E 0_E) (x -_E x -_E 0_E) 0_E (eq_map (Vec E) (Vec E) (z. x -_E x -_E z) ((t - s) \Scaling_E 0_E) 0_E (scaled_zero K E (t - s))) (calc x -_E x -_E 0_E = 0_E by algebra))
+                ((t - s) * (0 * (t - s) + 0)) (calc 0 = (t - s) * (0 * (t - s) + 0) by algebra)))
+            (constant_speed K E 0_E a b)))))) ;
+# a point of W, over a time from a to b, with the energy 0
+Schema standing_energy (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (x : Vec E) (i : W x) (a b : Scalar) (ab : a <= b) : JoinedWithEnergy K E W g x a x b 0 :=
+  (even_energy K E W g (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) 0 x a x b 0 ab
+    (constant_speed_curve K E W g (fn (u : Scalar) => x) (fn (u : Scalar) => 0_E) 0 (fle_refl K 0) a b (standing_moves K E W x i a b)
+      (fn (u : Scalar) (k : a <= u) (j : u <= b) => (eq_trans Scalar (0 * 0) 0 (((g x) 0_E) 0_E) (calc 0 * 0 = 0 by algebra) (eq_sym Scalar (((g x) 0_E) 0_E) 0 (linear_zero K E (fieldNormed K) (fn (q : Vec E) => ((g x) q) 0_E) ((fst (metric_rules K E W g m x i)) 0_E))))))
+    (refl x) (refl x) (calc 0 * 0 * (b - a) = 0 + 0 by algebra)) ;
 Schema curve_turned (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (k : Scalar) (x y : Vec E) (a b : Scalar) (h : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) (-b) (-a)) (Both (c (-b) =_E x) (c (-a) =_E y)))) : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) a b) (Both (c a =_E y) (c b =_E x))) :=
   (exists_elim (c. h1. (exists_elim (c'. q.
       (exists_intro (c. (Exists (c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) a b) (Both (c a =_E y) (c b =_E x)))) (reversed K E c)
@@ -81,19 +101,21 @@ Schema curve_turned (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec
 
 # ---- even curves ----
 Schema even_from_runs (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (d : Scalar) (d0 : 0 < d) (run : (Forall (a b k : Scalar) (k0 : 0 <= k) (one' : k * (b - a) = 1) -> (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => (k * d)) a b) (Both (c a =_E x) (c b =_E y))))) : EvenReach K E W g x y d :=
-  (both (0 <= d) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * d) (half * (r * d))) (fst d0)
+  (both (Both (0 <= d) (Forall (z : d = 0) -> x =_E y)) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * d) (half * (r * d))) (both (0 <= d) (Forall (z : d = 0) -> x =_E y) (fst d0) (fn (z : d = 0) => false_elim (x =_E y) ((fpos_ne_zero K d d0) z)))
     (fn (r a : Scalar) (r0 : 0 < r) =>
       (exists_elim (c. h1. (exists_elim (c'. q.
           (even_energy K E W g c c' (r * inv d * d) x a y (a + inv r * d) (half * (r * d)) (fle_add_nonneg K a (inv r * d) (fmul_nonneg K (inv r) d (fst (finv_pos K r r0)) (fst d0))) (fst q) (fst (snd q)) (snd (snd q))
             (run_energy K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0)))) h1))
         ((((((run a) (a + inv r * d)) (r * inv d)) (fmul_nonneg K r (inv d) (fst r0) (fst (finv_pos K d d0)))) (run_over_rate K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0))))))) ;
 Schema even_zero (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x : Vec E) : EvenReach K E W g x x 0 :=
-  (both (0 <= 0) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a x (a + inv r * 0) (half * (r * 0))) (fle_refl K 0)
+  (both (Both (0 <= 0) (Forall (z : 0 = 0) -> x =_E x)) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a x (a + inv r * 0) (half * (r * 0))) (both (0 <= 0) (Forall (z : 0 = 0) -> x =_E x) (fle_refl K 0) (fn (z : 0 = 0) => refl x))
     (fn (r a : Scalar) (r0 : 0 < r) =>
       (transport Scalar (z. JoinedWithEnergy K E W g x a x z (half * (r * 0))) a (a + inv r * 0) (calc a = a + inv r * 0 by algebra)
         (transport Scalar (z. JoinedWithEnergy K E W g x a x a z) 0 (half * (r * 0)) (calc 0 = half * (r * 0) by algebra) (chain_empty K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (vpair K E (fieldNormed K) x a)))))) ;
 Schema even_joined (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y z : Vec E) (l m : Scalar) (h : EvenReach K E W g x y l) (k : EvenReach K E W g y z m) : EvenReach K E W g x z (l + m) :=
-  (both (0 <= l + m) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a z (a + inv r * (l + m)) (half * (r * (l + m)))) (fadd_nonneg K l m (fst h) (fst k))
+  (both (Both (0 <= l + m) (Forall (e : l + m = 0) -> x =_E z)) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a z (a + inv r * (l + m)) (half * (r * (l + m)))) (both (0 <= l + m) (Forall (e : l + m = 0) -> x =_E z) (fadd_nonneg K l m (fst (fst h)) (fst (fst k)))
+      (fn (e : l + m = 0) => eq_trans (Vec E) x y z ((snd (fst h)) (fsum_zero K l m (fst (fst h)) (fst (fst k)) e))
+        ((snd (fst k)) (fsum_zero K m l (fst (fst k)) (fst (fst h)) (eq_trans Scalar (m + l) (l + m) 0 (gcomm Group m l) e)))))
     (fn (r a : Scalar) (r0 : 0 < r) =>
       (transport Scalar (t. JoinedWithEnergy K E W g x a z t (half * (r * (l + m)))) (a + inv r * l + inv r * m) (a + inv r * (l + m)) (calc a + inv r * l + inv r * m = a + inv r * (l + m) by algebra)
         (transport Scalar (t. JoinedWithEnergy K E W g x a z (a + inv r * l + inv r * m) t) (half * (r * l) + half * (r * m)) (half * (r * (l + m))) (calc half * (r * l) + half * (r * m) = half * (r * (l + m)) by algebra)
