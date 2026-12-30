@@ -29,6 +29,10 @@ Schema slope_through (H : NormedSpace K) (g : Fun K E H) (Z : Path K E) (u : Sca
       (snd
         (map_derivative_chain K (fieldNormed K) E H g Z u L (multiples K E z) d h b
           (bounded_on_field K E (multiples K E z) (multiples_linear K E z)))))) ;
+
+# DD is the derivative of the maps D x on W: for each v, the map x to D x v has the derivative u to DD x u v. If D = Dh, then DD = DDh.
+# Example: E = R, D x v = x v and DD x u v = u v, for h(x) = x^2/2.
+# Counterexample: D x v = |x| v on W = R.
 abbrevFm SecondDerivative (W : Sets (Vec E)) (D : MapField K E E E) (DD : ConnectionMap K E) :=
   (Forall (v : Vec E) -> IsDerivativeField K E E W (along K E E E D v) (ofDirection K E DD v)) ;
 Schema value_on_first (D : MapField K E E E) (DD : ConnectionMap K E) (x v : Vec E)
@@ -62,6 +66,10 @@ Schema total_value (D : MapField K E E E) (DD : ConnectionMap K E) (x v : Vec E)
         by (group_add_eq (vecs E) (N (vpair K E E p 0_E)) (((DD x) p) v) (N (vpair K E E 0_E q)) ((D x) q)
           (value_on_first K E D DD x v d N n b p)
           ((evaluated_restricts_at K E E D (vpair K E E x v) l N n b) q)) ;
+
+# The map (x, v) to D x v, of both variables, has a bounded derivative at (x, v).
+# Example: E = R and D x v = x v: the derivative at (x, v) sends (r, s) to r v + x s.
+# Counterexample: D x v = |x| v at (0, 1).
 abbrevFm HasTotal (D : MapField K E E E) (x v : Vec E) :=
   (Exists (N : Fun K (normedProduct K E E) E) *
     (Both
@@ -113,6 +121,10 @@ Schema applied_slope (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K 
         (slope_along_pair K E D c V u N (fst n) (snd n) x y h h')))
     (evaluated_derivative K E hE W o D l m (c u) (V u) i)) ;
 
+# h is a change of charts on the open set W, with the first derivative D and the second DD, all smooth, and the Christoffel symbols G and G' of the two
+# charts satisfy ChristoffelLaw.
+# Example: The numbers above 0 with h(x) = x^2/2, D x v = x v, DD x u v = u v, G x u v = u v / x and G' = 0.
+# Counterexample: The same h with G = G' = 0.
 abbrevFm IsChartChange (W : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E) (DD G G' : ConnectionMap K E) :=
   (Both
     (Both (IsNormOpen K E W) (Both (IsDerivativeField K E E W h D) (SecondDerivative K E W D DD)))
@@ -140,9 +152,17 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The curve c in the other chart: u to h(c(u)).
+# Example: h(x) = x^2/2 and c(u) = sqrt(1 + 2 u): u to 1/2 + u.
 abbrevTerm readBy (h : Fun K E E) (c : Path K E) : Path K E := (fn (u : Scalar) => h (c u)) ;
+
+# The velocity of the curve in the other chart: u to D(c(u))(c'(u)), for the velocity c' in the first chart.
+# Example: D x v = x v, c(u) = sqrt(1 + 2 u) and c'(u) = 1/c(u): it is 1 at each time.
 abbrevTerm velocityBy (D : MapField K E E E) (c c' : Path K E) : Path K E :=
   (fn (u : Scalar) => (D (c u)) (c' u)) ;
+
+# The derivatives of the change of charts along the curve c: at the time u the linear map D(c(u)).
+# Example: D x v = x v and c(u) = e^u: v to e^u v.
 abbrevTerm changeAlong (D : MapField K E E E) (c : Path K E) : TimeMaps K E := (fn (u : Scalar) => D (c u)) ;
 
 End ;
@@ -179,6 +199,9 @@ open normed_signs K ;
 
 # ---- a geodesic in the other chart ----
 
+# At the time u the curve c lies in W, has the velocity c', and satisfies the equation c'' = -G(c)(c', c').
+# Example: G x v w = v w / x on the numbers above 0, c(t) = sqrt(1 + 2 t) and c' = 1/c, at u = 0.
+# Counterexample: c(t) = 1 + t with the same G: c'' = 0, but the right side is -1 at u = 0.
 abbrevFm GeodesicAt (W : Sets (Vec E)) (G : ConnectionMap K E) (c c' : Path K E) (u : Scalar) :=
   Both (W (c u)) (Both (HasSlopeAt K E c u (c' u)) (HasSlopeAt K E c' u (-_E ((G (c u)) (c' u)) (c' u)))) ;
 
@@ -240,6 +263,9 @@ Schema geodesic_in_other_chart (hE : FiniteLike K E) (W : Sets (Vec E)) (h : Fun
 
 # ---- parallel transport: the change of charts along the curve is smooth ----
 
+# c'(u) is the derivative of the path c at each time u in T.
+# Example: c(u) = (cos u, sin u) and c'(u) = (-sin u, cos u) on T = R.
+# Counterexample: c(u) = |u|, for each T that contains 0.
 abbrevFm HasVelocityOn (T : Sets Scalar) (c c' : Path K E) :=
   (Forall (u : Scalar) (i : T u) -> HasSlopeAt K E c u (c' u)) ;
 
