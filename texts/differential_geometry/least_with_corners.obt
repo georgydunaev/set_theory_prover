@@ -284,19 +284,19 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- the converse: numbers ----
-Schema four_products (u v : Scalar) : u * v + u * v + (u * v + u * v) <= (u + v) * (u + v) :=
+Schema four_times_product (u v : Scalar) : u * v + u * v + (u * v + u * v) <= (u + v) * (u + v) :=
   (fle_eq K (u * v + u * v + (u * v + u * v)) (u * v + u * v + (u * v + u * v)) (u * v + u * v + (u * v + u * v) + (u - v) * (u - v)) ((u + v) * (u + v)) (refl (u * v + u * v + (u * v + u * v)))
     (calc u * v + u * v + (u * v + u * v) + (u - v) * (u - v) = (u + v) * (u + v) by algebra) (fle_add_nonneg K (u * v + u * v + (u * v + u * v)) ((u - v) * (u - v)) (fsquare_nonneg K (u - v)))) ;
+Schema four_times_order (z w : Scalar) (h : z <= w) : z + z + (z + z) <= w + w + (w + w) := (fle_add_both K (z + z) (w + w) (z + z) (w + w) (fle_add_both K z w z w h h) (fle_add_both K z w z w h h)) ;
+Schema product_of_doubles (x y : Scalar) : (x * y + x * y) * (x * y + x * y) = x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y)) := (calc (x * y + x * y) * (x * y + x * y) = x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y)) by algebra) ;
+Schema factors_exchanged (p q e f : Scalar) : p * e * (q * f) = p * f * (q * e) := (calc p * e * (q * f) = p * f * (q * e) by algebra) ;
+Schema product_of_bounds (x y p q e f : Scalar) (h : x * x <= p * e) (k : y * y <= q * f) : x * x * (y * y) <= p * f * (q * e) :=
+  (transport Scalar (z. x * x * (y * y) <= z) (p * e * (q * f)) (p * f * (q * e)) (factors_exchanged K p q e f) (fmul_le_both K (x * x) (p * e) (y * y) (q * f) (fsquare_nonneg K x) h (fsquare_nonneg K y) k)) ;
 Schema mixed_products (x y p q e f : Scalar) (p0 : 0 <= p) (q0 : 0 <= q) (e0 : 0 <= e) (f0 : 0 <= f) (h : x * x <= p * e) (k : y * y <= q * f) : x * y + x * y <= p * f + q * e :=
   (fle_of_square_le K (x * y + x * y) (p * f + q * e) (fadd_nonneg K (p * f) (q * e) (fmul_nonneg K p f p0 f0) (fmul_nonneg K q e q0 e0))
-    (fle_trans K ((x * y + x * y) * (x * y + x * y)) (p * f * (q * e) + p * f * (q * e) + (p * f * (q * e) + p * f * (q * e))) ((p * f + q * e) * (p * f + q * e))
-      (fle_eq K (x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y))) ((x * y + x * y) * (x * y + x * y)) (p * e * (q * f) + p * e * (q * f) + (p * e * (q * f) + p * e * (q * f))) (p * f * (q * e) + p * f * (q * e) + (p * f * (q * e) + p * f * (q * e)))
-        (calc x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y)) = (x * y + x * y) * (x * y + x * y) by algebra)
-        (calc p * e * (q * f) + p * e * (q * f) + (p * e * (q * f) + p * e * (q * f)) = p * f * (q * e) + p * f * (q * e) + (p * f * (q * e) + p * f * (q * e)) by algebra)
-        ((fn (z : x * x * (y * y) <= p * e * (q * f)) => (fle_add_both K (x * x * (y * y) + x * x * (y * y)) (p * e * (q * f) + p * e * (q * f)) (x * x * (y * y) + x * x * (y * y)) (p * e * (q * f) + p * e * (q * f))
-            (fle_add_both K (x * x * (y * y)) (p * e * (q * f)) (x * x * (y * y)) (p * e * (q * f)) z z) (fle_add_both K (x * x * (y * y)) (p * e * (q * f)) (x * x * (y * y)) (p * e * (q * f)) z z)))
-          (fmul_le_both K (x * x) (p * e) (y * y) (q * f) (fsquare_nonneg K x) h (fsquare_nonneg K y) k)))
-      (four_products K (p * f) (q * e)))) ;
+    (transport Scalar (z. z <= (p * f + q * e) * (p * f + q * e)) (x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y))) ((x * y + x * y) * (x * y + x * y)) (eq_sym Scalar ((x * y + x * y) * (x * y + x * y)) (x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y))) (product_of_doubles K x y))
+      (fle_trans K (x * x * (y * y) + x * x * (y * y) + (x * x * (y * y) + x * x * (y * y))) (p * f * (q * e) + p * f * (q * e) + (p * f * (q * e) + p * f * (q * e))) ((p * f + q * e) * (p * f + q * e))
+        (four_times_order K (x * x * (y * y)) (p * f * (q * e)) (product_of_bounds K x y p q e f h k)) (four_times_product K (p * f) (q * e))))) ;
 # the inequality of Cauchy and Schwarz for two terms: (x + y)^2 <= (p + q) (e + f) if x^2 <= p e and y^2 <= q f
 Schema squares_of_sums (x y p q e f : Scalar) (p0 : 0 <= p) (q0 : 0 <= q) (e0 : 0 <= e) (f0 : 0 <= f) (h : x * x <= p * e) (k : y * y <= q * f) : (x + y) * (x + y) <= (p + q) * (e + f) :=
   (fle_eq K (x * x + y * y + (x * y + x * y)) ((x + y) * (x + y)) (p * e + q * f + (p * f + q * e)) ((p + q) * (e + f)) (calc x * x + y * y + (x * y + x * y) = (x + y) * (x + y) by algebra) (calc p * e + q * f + (p * f + q * e) = (p + q) * (e + f) by algebra)
@@ -307,15 +307,42 @@ Schema length_at_once (s : Path K (fieldNormed K)) (a L : Scalar) (l : IsLength 
 
 End ;
 
+Section (K : OrderedField) (V : type) (Q J : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (time : (Pi (x : V) -> (rel (ring K)))) ;
+open normed_signs K ;
+
+# ---- the converse: a chain with a time ----
+
+# V stands for pairs of a point and a time, Q for the curves with their energy and J for the curves with corners with their length.
+# The time does not run backwards from X to Y, En is not negative, and some L with J X Y L has L^2 <= 2 En times the time.
+# Example: R^2, X = ((0, 0), 0), Y = ((1, 0), 1) and En = 1/2: the segment has the length 1.
+# Counterexample: the same with En = 1/3.
+abbrevFm ShortFor (X Y : V) (En : Scalar) := Both (Both (time X <= time Y) (0 <= En)) (Exists (L : Scalar) * Both (Both (0 <= L) (((J X) Y) L)) (L * L <= (time Y - time X) * (En + En))) ;
+Schema short_for_of (X Y : V) (En : Scalar) (ab : time X <= time Y) (e0 : 0 <= En) (L : Scalar) (L0 : 0 <= L) (j : ((J X) Y) L) (q : L * L <= (time Y - time X) * (En + En)) : ShortFor K V Q J time X Y En :=
+  (both (Both (time X <= time Y) (0 <= En)) (Exists (L : Scalar) * Both (Both (0 <= L) (((J X) Y) L)) (L * L <= (time Y - time X) * (En + En))) (both (time X <= time Y) (0 <= En) ab e0)
+    (exists_intro (L. Both (Both (0 <= L) (((J X) Y) L)) (L * L <= (time Y - time X) * (En + En))) L (both (Both (0 <= L) (((J X) Y) L)) (L * L <= (time Y - time X) * (En + En)) (both (0 <= L) (((J X) Y) L) L0 j) q))) ;
+Schema times_and_energies (a b c D F : Scalar) : (b - a + (c - b)) * (D + D + (F + F)) = (c - a) * (D + F + (D + F)) := (calc (b - a + (c - b)) * (D + D + (F + F)) = (c - a) * (D + F + (D + F)) by algebra) ;
+Schema squares_added (a b c D F L N : Scalar) (ab : a <= b) (bc : b <= c) (D0 : 0 <= D) (F0 : 0 <= F) (h : L * L <= (b - a) * (D + D)) (k : N * N <= (c - b) * (F + F)) : (L + N) * (L + N) <= (c - a) * (D + F + (D + F)) :=
+  (transport Scalar (z. (L + N) * (L + N) <= z) ((b - a + (c - b)) * (D + D + (F + F))) ((c - a) * (D + F + (D + F))) (times_and_energies K V Q J time a b c D F)
+    (squares_of_sums K L N (b - a) (c - b) (D + D) (F + F) (fsub_nonneg K a b ab) (fsub_nonneg K b c bc) (fadd_nonneg K D D D0 D0) (fadd_nonneg K F F F0 F0) h k)) ;
+Schema short_for_added (add : AddsPieces K V J J) (X Y Z : V) (D F : Scalar) (h : ShortFor K V Q J time X Y D) (k : ShortFor K V Q J time Y Z F) : ShortFor K V Q J time X Z (D + F) :=
+  (exists_elim (L. u. (exists_elim (N. v.
+      (short_for_of K V Q J time X Z (D + F) (fle_trans K (time X) (time Y) (time Z) (fst (fst h)) (fst (fst k))) (fadd_nonneg K D F (snd (fst h)) (snd (fst k))) (L + N) (fadd_nonneg K L N (fst (fst u)) (fst (fst v)))
+        (((((((add X) Y) Z) L) N) (snd (fst u))) (snd (fst v))) (squares_added K V Q J time (time X) (time Y) (time Z) D F L N (fst (fst h)) (fst (fst k)) (snd (fst h)) (snd (fst k)) (snd u) (snd v)))) (snd k))) (snd h)) ;
+Schema short_for_nothing (stand : KeepsStart K V J) (X : V) : ShortFor K V Q J time X X 0 :=
+  (short_for_of K V Q J time X X 0 (fle_refl K (time X)) (fle_refl K 0) 0 (fle_refl K 0) (stand X)
+    (fle_eq K 0 (0 * 0) 0 ((time X - time X) * (0 + 0)) (calc 0 = 0 * 0 by algebra) (calc 0 = (time X - time X) * (0 + 0) by algebra) (fle_refl K 0))) ;
+# if each piece is short for its energy, so is each chain
+Schema short_for_chain (stand : KeepsStart K V J) (add : AddsPieces K V J J) (each : (Forall (X Y : V) (En : Scalar) (v : ((Q X) Y) En) -> ShortFor K V Q J time X Y En)) (X Y : V) (En : Scalar) (h : ChainLength K V Q X Y En) : ShortFor K V Q J time X Y En :=
+  (((h (fn (X Y : V) (En : Scalar) => ShortFor K V Q J time X Y En)) (fn (X : V) => short_for_nothing K V Q J time stand X))
+    (fn (X Y Z : V) (D En : Scalar) (u : ((((fn (X Y : V) (En : Scalar) => ShortFor K V Q J time X Y En) X) Y) D)) (v : ((Q Y) Z) En) => short_for_added K V Q J time add X Y Z D En u ((((each Y) Z) En) v))) ;
+
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (m : IsMetric K E W g) ;
 open normed_signs K ;
 
 # ---- the converse: a shortest curve with constant speed has the least energy ----
 
-# The time does not run backwards from X to Y, En is not negative, and curves of a length L with L^2 <= 2 En times the time lead from fst X to fst Y.
-# Example: R^2, X = ((0, 0), 0), Y = ((1, 0), 1) and En = 1/2: the segment has the length 1.
-# Counterexample: the same with En = 1/3.
-abbrevFm ShortFor (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) := Both (Both (snd X <= snd Y) (0 <= En)) (Exists (L : Scalar) * Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Y) L)) (L * L <= (snd Y - snd X) * (En + En))) ;
 Schema energy_not_negative (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' s a b) (En : Scalar) (e : IsEnergy K E g c c' a b En) : 0 <= En :=
   (halves_nonneg K En (integral_nonneg em K complete (fn (u : Scalar) => ((g (c u)) (c' u)) (c' u)) a b ab
     (fn (u : Scalar) (i : a <= u) (j : u <= b) => (transport Scalar (z. 0 <= z) (s u * s u) (((g (c u)) (c' u)) (c' u)) (snd ((((snd (snd h)) u) i) j)) (fsquare_nonneg K (s u)))) (En + En) e)) ;
@@ -323,48 +350,31 @@ Schema square_by_energy (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Sc
   (or_elim (b - a = 0) (0 < b - a) (L * L <= (b - a) * (En + En))
     (z. (fle_eq K 0 (L * L) 0 ((b - a) * (En + En))
       ((fn (q : L = 0) => (eq_trans Scalar 0 (0 * 0) (L * L) (calc 0 = 0 * 0 by algebra) (eq_map Scalar Scalar (z. z * z) 0 L (eq_sym Scalar L 0 q))))
-        (length_at_once K s a L (transport Scalar (z. IsLength K s a z L) b a (gsub_zero Group b a z) l)))
+        (length_at_once K s a L (transport Scalar (z. IsLength K s a z L) b a (group_sub_zero Group b a z) l)))
       (eq_trans Scalar 0 (0 * (En + En)) ((b - a) * (En + En)) (calc 0 = 0 * (En + En) by algebra) (eq_map Scalar Scalar (z. z * (En + En)) 0 (b - a) (eq_sym Scalar (b - a) 0 z))) (fle_refl K 0)))
-    (z. (length_and_energy em K complete E W g c c' s a b (transport Scalar (t. t < b) (0 + a) a (gzero_left Group a) (flt_add_of_sub K 0 b a z)) h L l En e))
+    (z. (length_and_energy em K complete E W g c c' s a b (flt_eq K (0 + a) a (b - a + a) b (gzero_left Group a) (calc b - a + a = b by algebra) (flt_add K 0 (b - a) a z)) h L l En e))
     (fzero_or_pos K (b - a) (fsub_nonneg K a b ab))) ;
-Schema short_for_curve (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (c c' : Path K E) (s : Path K (fieldNormed K)) (q : Both (Both ((snd X) <= (snd Y)) (IsCurve K E W g c c' s (snd X) (snd Y))) (Both (Both (c (snd X) =_E (fst X)) (c (snd Y) =_E (fst Y))) (IsEnergy K E g c c' (snd X) (snd Y) En))) : ShortFor em K complete E W g m X Y En :=
-  (both (Both (snd X <= snd Y) (0 <= En)) (Exists (L : Scalar) * Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Y) L)) (L * L <= (snd Y - snd X) * (En + En)))
-    (both (snd X <= snd Y) (0 <= En) (fst (fst q)) (energy_not_negative em K complete E W g m c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) En (snd (snd q))))
-    (exists_elim (L. l. (exists_intro (L. Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Y) L)) (L * L <= (snd Y - snd X) * (En + En))) L
-        (both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Y) L)) (L * L <= (snd Y - snd X) * (En + En))
-          (both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Y) L) (length_nonneg em K complete E W g c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) L l)
-            (transport (Vec E) (z. JoinedByCurve K E W g z (fst Y) L) (c (snd X)) (fst X) (fst (fst (snd q)))
-              (transport (Vec E) (z. JoinedByCurve K E W g (c (snd X)) z L) (c (snd Y)) (fst Y) (snd (fst (snd q))) (joined_by_curve_of K E W g c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) L l))))
-          (square_by_energy em K complete E W g m c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) L l En (snd (snd q))))))
-      (length_exists em K complete E W g uc c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q))))) ;
-Schema short_for_added (X Y Z : (PairOf K E (fieldNormed K))) (D En : Scalar) (h : ShortFor em K complete E W g m X Y D) (k : ShortFor em K complete E W g m Y Z En) : ShortFor em K complete E W g m X Z (D + En) :=
-  (both (Both (snd X <= snd Z) (0 <= D + En)) (Exists (L : Scalar) * Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Z) L)) (L * L <= (snd Z - snd X) * (D + En + (D + En))))
-    (both (snd X <= snd Z) (0 <= D + En) (fle_trans K (snd X) (snd Y) (snd Z) (fst (fst h)) (fst (fst k))) (fadd_nonneg K D En (snd (fst h)) (snd (fst k))))
-    (exists_elim (L. x. (exists_elim (N. y. (exists_intro (L. Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst Z) L)) (L * L <= (snd Z - snd X) * (D + En + (D + En)))) (L + N)
-        (both (Both (0 <= L + N) (JoinedByCurve K E W g (fst X) (fst Z) (L + N))) ((L + N) * (L + N) <= (snd Z - snd X) * (D + En + (D + En)))
-          (both (0 <= L + N) (JoinedByCurve K E W g (fst X) (fst Z) (L + N)) (fadd_nonneg K L N (fst (fst x)) (fst (fst y))) (chain_joined K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fst X) (fst Y) (fst Z) L N (snd (fst x)) (snd (fst y))))
-          (fle_eq K ((L + N) * (L + N)) ((L + N) * (L + N)) ((snd Y - snd X + (snd Z - snd Y)) * (D + D + (En + En))) ((snd Z - snd X) * (D + En + (D + En))) (refl ((L + N) * (L + N)))
-            (calc (snd Y - snd X + (snd Z - snd Y)) * (D + D + (En + En)) = (snd Z - snd X) * (D + En + (D + En)) by algebra)
-            (squares_of_sums K L N (snd Y - snd X) (snd Z - snd Y) (D + D) (En + En) (fsub_nonneg K (snd X) (snd Y) (fst (fst h))) (fsub_nonneg K (snd Y) (snd Z) (fst (fst k)))
-              (fadd_nonneg K D D (snd (fst h)) (snd (fst h))) (fadd_nonneg K En En (snd (fst k)) (snd (fst k))) (snd x) (snd y)))))) (snd k))) (snd h))) ;
-Schema short_for_nothing (X : (PairOf K E (fieldNormed K))) : ShortFor em K complete E W g m X X 0 :=
-  (both (Both (snd X <= snd X) (0 <= 0)) (Exists (L : Scalar) * Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst X) L)) (L * L <= (snd X - snd X) * (0 + 0)))
-    (both (snd X <= snd X) (0 <= 0) (fle_refl K (snd X)) (fle_refl K 0))
-    (exists_intro (L. Both (Both (0 <= L) (JoinedByCurve K E W g (fst X) (fst X) L)) (L * L <= (snd X - snd X) * (0 + 0))) 0
-      (both (Both (0 <= 0) (JoinedByCurve K E W g (fst X) (fst X) 0)) (0 * 0 <= (snd X - snd X) * (0 + 0)) (both (0 <= 0) (JoinedByCurve K E W g (fst X) (fst X) 0) (fle_refl K 0) (chain_empty K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fst X)))
-        (fle_eq K 0 (0 * 0) 0 ((snd X - snd X) * (0 + 0)) (calc 0 = 0 * 0 by algebra) (calc 0 = (snd X - snd X) * (0 + 0) by algebra) (fle_refl K 0))))) ;
-Schema short_for_chain (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (h : ChainLength K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) X Y En) : ShortFor em K complete E W g m X Y En :=
-  (((h (fn (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) => ShortFor em K complete E W g m X Y En)) (fn (X : (PairOf K E (fieldNormed K))) => short_for_nothing em K complete E W g m X))
-    (fn (X Y Z : (PairOf K E (fieldNormed K))) (D En : Scalar) (u : (((fn (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) => ShortFor em K complete E W g m X Y En) X) Y) D) (v : (((fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) Y) Z) En) =>
-      (short_for_added em K complete E W g m X Y Z D En u
-        (exists_elim (c. v1. (exists_elim (c'. v2. (exists_elim (s. v3. (short_for_curve em K complete E W g m uc Y Z En c c' s v3)) v2)) v1)) v)))) ;
+Schema curve_with_ends (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (x y : Vec E) (ab : a <= b) (h : IsCurve K E W g c c' s a b) (e : c a =_E x) (e' : c b =_E y) (L : Scalar) (l : IsLength K s a b L) : JoinedByCurve K E W g x y L :=
+  (transport (Vec E) (z. JoinedByCurve K E W g z y L) (c a) x e (transport (Vec E) (z. JoinedByCurve K E W g (c a) z L) (c b) y e' (joined_by_curve_of K E W g c c' s a b ab h L l))) ;
+Schema short_for_curve (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (c c' : Path K E) (s : Path K (fieldNormed K)) (q : Both (Both ((snd X) <= (snd Y)) (IsCurve K E W g c c' s (snd X) (snd Y))) (Both (Both (c (snd X) =_E (fst X)) (c (snd Y) =_E (fst Y))) (IsEnergy K E g c c' (snd X) (snd Y) En))) : ShortFor K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (fn (X Y : (PairOf K E (fieldNormed K))) (L : Scalar) => JoinedByCurve K E W g (fst X) (fst Y) L) (fn (X : (PairOf K E (fieldNormed K))) => snd X) X Y En :=
+  (exists_elim (L. l. (short_for_of K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (fn (X Y : (PairOf K E (fieldNormed K))) (L : Scalar) => JoinedByCurve K E W g (fst X) (fst Y) L) (fn (X : (PairOf K E (fieldNormed K))) => snd X) X Y En (fst (fst q)) (energy_not_negative em K complete E W g m c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) En (snd (snd q))) L
+      (length_nonneg em K complete E W g c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) L l)
+      (curve_with_ends em K complete E W g m c c' s (snd X) (snd Y) (fst X) (fst Y) (fst (fst q)) (snd (fst q)) (fst (fst (snd q))) (snd (fst (snd q))) L l)
+      (square_by_energy em K complete E W g m c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)) L l En (snd (snd q)))))
+    (length_exists em K complete E W g uc c c' s (snd X) (snd Y) (fst (fst q)) (snd (fst q)))) ;
+Schema curves_short_for (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (h : ChainLength K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) X Y En) : ShortFor K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (fn (X Y : (PairOf K E (fieldNormed K))) (L : Scalar) => JoinedByCurve K E W g (fst X) (fst Y) L) (fn (X : (PairOf K E (fieldNormed K))) => snd X) X Y En :=
+  (short_for_chain K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (fn (X Y : (PairOf K E (fieldNormed K))) (L : Scalar) => JoinedByCurve K E W g (fst X) (fst Y) L) (fn (X : (PairOf K E (fieldNormed K))) => snd X) (fn (X : (PairOf K E (fieldNormed K))) => chain_empty K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fst X))
+    (fn (X Y Z : (PairOf K E (fieldNormed K))) (L N : Scalar) (u : JoinedByCurve K E W g (fst X) (fst Y) L) (v : JoinedByCurve K E W g (fst Y) (fst Z) N) => chain_joined K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fst X) (fst Y) (fst Z) L N u v)
+    (fn (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (v : EnergyPiece K E W g X Y En) =>
+      (exists_elim (c. v1. (exists_elim (c'. v2. (exists_elim (s. v3. (short_for_curve em K complete E W g m uc X Y En c c' s v3)) v2)) v1)) v))
+    X Y En h) ;
 Schema corners_shortest_least (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (di : RiemannianDistance K E W g (c a) (c b) L) (r : Scalar) (q : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = r)) : LeastWithCorners K E W g c a b En :=
   (fn (E2 : Scalar) (k : JoinedWithEnergy K E W g (c a) a (c b) b E2) =>
     (exists_elim (N. x. (halves_ordered K (b - a) (fsub_pos K a b ab) En E2
         (fle_trans K ((b - a) * (En + En)) (N * N) ((b - a) * (E2 + E2))
           (fle_eq K (L * L) ((b - a) * (En + En)) (N * N) (N * N) (energy_constant em K complete E W g c c' s a b (fst ab) h L l En e r q) (refl (N * N))
             (fsquare_le K L N (length_nonneg em K complete E W g c c' s a b (fst ab) h L l) ((fst di) N (snd (fst x))))) (snd x))))
-      (snd (short_for_chain em K complete E W g m uc (vpair K E (fieldNormed K) (c a) a) (vpair K E (fieldNormed K) (c b) b) E2 k)))) ;
+      (snd (curves_short_for em K complete E W g m uc (vpair K E (fieldNormed K) (c a) a) (vpair K E (fieldNormed K) (c b) b) E2 k)))) ;
 
 End ;
 
