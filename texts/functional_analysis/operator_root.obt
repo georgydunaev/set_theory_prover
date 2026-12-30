@@ -419,15 +419,16 @@ Schema root_bounded (A W : Op) (i : IsPositiveRoot E A W) (c : Real) (k : (Foral
 Schema root_commutes_with_own_square (A V : Op) (j : IsPositiveRoot E A V) : Commute (vectors E) V A :=
   (fn (x : Vec) => (calc V (A x) = V (V (V x)) by sym (snd j) x = A (V x) by (snd j) (V x))) ;
 
-# y = W x - V x satisfies W y + V y = 0
-Schema roots_cancel (A W V : Op) (i : IsPositiveRoot E A W) (j : IsPositiveRoot E A V) (c : Commute (vectors E) V W) (x : Vec)
+# y = W x - V x satisfies W y + V y = 0, for a positive root W of A and a symmetric V with V^2 = A
+Schema roots_cancel (A W V : Op) (i : IsPositiveRoot E A W) (v : SymmetricOperator E V) (j : (Forall (x : Vec) -> V (V x) = A x))
+    (c : Commute (vectors E) V W) (x : Vec)
     : W (vsub E (W x) (V x)) + V (vsub E (W x) (V x)) = 0 :=
   calc W (vsub E (W x) (V x)) + V (vsub E (W x) (V x))
     = vsub E (W (W x)) (W (V x)) + V (vsub E (W x) (V x))      by symmetric_sub E W (fst (fst i)) (W x) (V x)
-    = vsub E (W (W x)) (W (V x)) + vsub E (V (W x)) (V (V x))  by symmetric_sub E V (fst (fst j)) (W x) (V x)
+    = vsub E (W (W x)) (W (V x)) + vsub E (V (W x)) (V (V x))  by symmetric_sub E V v (W x) (V x)
     = vsub E (A x) (W (V x)) + vsub E (V (W x)) (V (V x))      by (snd i) x
     = vsub E (A x) (W (V x)) + vsub E (W (V x)) (V (V x))      by c x
-    = vsub E (A x) (W (V x)) + vsub E (W (V x)) (A x)          by (snd j) x
+    = vsub E (A x) (W (V x)) + vsub E (W (V x)) (A x)          by j x
     = 0                                                        by round_trip E (A x) (W (V x)) ;
 
 # <y, y> = <x, W y> - <x, V y> for this y
@@ -448,11 +449,11 @@ Schema positive_root_unique (A W V : Op) (i : IsPositiveRoot E A W) (a : Commute
     (k : (Forall (x : Vec) -> formValue E A x <=_R c *_R sqnorm x)) (x : Vec) : W x = V x :=
   (difference_vanishes E W V (fst (fst i)) (fst (fst j)) x
     (positive_sum_zero E W V (fst i) (fst j) (c +_R 1_R) (fst (next_pos Reals c c0)) (fn (x : Vec) => root_bounded E A W i c k x) (vsub E (W x) (V x))
-      (roots_cancel E A W V i j (a V (fst (fst j)) (root_commutes_with_own_square E A V j)) x))
+      (roots_cancel E A W V i (fst (fst j)) (snd j) (a V (fst (fst j)) (root_commutes_with_own_square E A V j)) x))
     (positive_sum_zero E V W (fst j) (fst i) (c +_R 1_R) (fst (next_pos Reals c c0)) (fn (x : Vec) => root_bounded E A V j c k x) (vsub E (W x) (V x))
       (calc V (vsub E (W x) (V x)) + W (vsub E (W x) (V x))
         = W (vsub E (W x) (V x)) + V (vsub E (W x) (V x))  by algebra
-        = 0  by roots_cancel E A W V i j (a V (fst (fst j)) (root_commutes_with_own_square E A V j)) x))) ;
+        = 0  by roots_cancel E A W V i (fst (fst j)) (snd j) (a V (fst (fst j)) (root_commutes_with_own_square E A V j)) x))) ;
 
 End ;
 
