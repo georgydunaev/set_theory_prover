@@ -2,6 +2,7 @@
    logic, modus ponens, generalisation) and of the natural deduction derived from it
    (NBGTDeduction in program/nbgt/nbgt_theorems.ML).
    Run by tests/test_nbgt_pedestal.py, after the three files of program/nbgt/. *)
+val _ = PolyML.use "shared/libs/entry_names.ML";
 local
   structure K = NBGTPedestal
   open NBGTLanguage NBGTDeduction

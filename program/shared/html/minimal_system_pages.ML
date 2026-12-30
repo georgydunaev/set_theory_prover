@@ -5,6 +5,7 @@
    record pages are written at their published addresses <system>/<kind>/<name>.html
    (tools/publish_pages.py). *)
 
+use "shared/libs/entry_names.ML";
 use "shared/html/displayed_names.ML";
 use "shared/html/marked_signs.ML";
 use "shared/html/discouraged_fields.ML";

@@ -1,5 +1,6 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. The schemes, and the theorems that use them, are
    read from library.mktds; the other theorems have their proofs in Standard ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
+use "shared/libs/entry_names.ML";
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";

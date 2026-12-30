@@ -163,7 +163,9 @@ class Outlines:
         self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
         self.ids = {}       # path -> {name of a row: (folder of the library, id of its row)}
         self.symbols = {}   # path -> {symbol: the same of the row that gives it a type}
-        separate_names("the libraries over MKTD3", {row for path in self.paths.values() for kind, row, *_ in self.rows[path] if kind != "Def"},
+        # [WHY] A file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs: those are the symbols, no other theorems.
+        separate_names("the libraries over MKTD3",
+                       {row for path in self.paths.values() if not path.endswith("_model.obt") for kind, row, *_ in self.rows[path] if kind != "Def"},
                        {symbol for path in self.paths.values() for kind, _, _, symbol, _ in self.rows[path] if kind in ("Def", "Rul") and symbol})
         for library in self.libraries:
             taken = set()

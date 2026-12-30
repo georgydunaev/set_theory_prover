@@ -1,5 +1,6 @@
 (* The labels "discouraged" of BASE (decision systems/discouraged-usage). The pedestal keeps no proofs, so a citation is a lemma
    given to the proof of a theorem of the library (BaseLibrary.citations). Run by tests/test_base_pedestal.py. *)
+val _ = PolyML.use "shared/libs/entry_names.ML";
 local
   open DiscouragedUsage
   val labels = BaseTheorems.discouraged

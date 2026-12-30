@@ -24,7 +24,12 @@ def theory_names(paths):
         source = re.sub(r"#.*", "", text(path))
         for word, name in re.findall(r"^(Type|Const|Axm|Thm|Schema|abbrev\w+|axiom|definition|(?:term )?theorem)\s+([^\s:({]+)", source, re.M):
             to = symbols if word in ("Type", "Const", "definition") or (word.startswith("abbrev") and word != "abbrevPrf") else statements
-            to.setdefault(name, path.name)
+            # a file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs
+            if to is symbols or not path.name.endswith("_model.obt"):
+                to.setdefault(name, path.name)
+        for block in re.findall(r"^(?:Type|Const)\s.*?^\s*End\s*;", source, re.M | re.S):
+            for name in re.findall(r"\|-\s*\(*([^\s():;]+)", block):     # the symbols that the rules are about
+                symbols.setdefault(name, path.name)
     return statements, symbols
 
 
