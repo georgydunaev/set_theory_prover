@@ -79,7 +79,7 @@ Let \MKT{} be Morse--Kelley class theory \cite{Kelley,Morse65} with global choic
 \code{extensionality}, the two schemas of comprehension (\code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$ and \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, where $\forall_S$ quantifies over sets),
 \code{set\_exists} $\exists x.\,\ab{isSet}(x)$, \code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
 
-Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$, no less and no more. The following example is the axiom
+Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$. The following example is the axiom
 \code{set\_exists}. Let $\MKT^-$ be \MKT{} without it.
 
 \begin{proposition}[Some set exists]\label{prop:noset}
@@ -91,8 +91,8 @@ Take the structure with one element $e$ and $e\notin e$. Every term has the valu
 \code{regularity}: $\exists u\,(u\in a)$ is false. The rules preserve truth under all assignments. Hence all theorems of $\MKT^-$ hold in this structure, and $\exists x.\,\ab{isSet}(x)$ does not.
 \end{proof}
 
-So a constant $c$ with the axiom $\ab{isSet}(c)$ is \emph{not} a conservative extension of $\MKT^-$. By Theorem~\ref{thm:main} it is the same as the axiom
-$\exists x.\,\ab{isSet}(x)$ for formulas without $c$. In \MKT{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
+So the extension of $\MKT^-$ by a constant $c$ with the axiom $\ab{isSet}(c)$ is \emph{not} conservative. By Theorem~\ref{thm:main} it proves the same formulas without $c$ as $\MKT^-$ with the axiom
+$\exists x.\,\ab{isSet}(x)$. In \MKT{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
 proves $\ab{isSet}(\omega)$; conversely the axiom follows from $\ab{isSet}(\omega)$. A theory with the axiom $\ab{isSet}(\omega)$ does not need \code{set\_exists}.
 
 If the constant is also unique, it is a \emph{definition}, which can be eliminated from every formula and not only from derivations; see
@@ -149,7 +149,7 @@ axioms of logic for the language with $f$, is conservative over $T$.
 Let $\psi$ be a sentence of $L$ that $T$ does not prove, and $M$ a model of $T$ and $\neg\psi$ in which $=$ is identity. By the axiom of choice there is a function $f^M$ on $M$ with
 $M\models\varphi(m,f^M(m))$ for all $m$. So $T$ with the new axiom does not prove $\psi$.
 \end{proof}
-Here the axioms of $T$ are fixed. If $T$ has comprehension and $f$ may be used in it, the proof fails, as $f^M$ need not be definable, and so does the claim in general. Let $x$ range over sets and $y$ over classes. From
+Here the axioms of $T$ are fixed. If $T$ has comprehension and $f$ may be used in it, the proof fails, because $f^M$ need not be definable. The claim fails in general too. Let $x$ range over sets and $y$ over classes. From
 $\forall_S x\,\exists Y\,\varphi(x,Y)$ and the function symbol $f$, comprehension gives the class $Z=\{\pair xz\mid z\in f(x)\}$, and with it
 \[
 \forall_S x\,\exists Y\,\varphi(x,Y)\;\to\;\exists Z\,\forall_S x\,\varphi(x,\{z\mid\pair xz\in Z\}),

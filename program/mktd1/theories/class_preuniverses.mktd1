@@ -3,6 +3,7 @@ use "mktd1/library/limit_ordinals.ML";
 use "mktd1/library/indexed_unions.ML";
 use "mktd1/library/omega_ordinal.ML";
 use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/union_closure.mktd1";
 # Ordinal boundary cases and the closure conditions of class-preuniverses.
 section "Class-preuniverses";
 
@@ -10,9 +11,9 @@ lemma thm_empty_limit_ordinal : isLimitOrd(EmptySet)
 proof
   have c : forall B. B in EmptySet --> B u+ {B} in EmptySet proof
     take B; assume h : B in EmptySet;
-    show B u+ {B} in EmptySet by botE (negE (thm_not_in_emptyset [B]) h);
+    show B u+ {B} in EmptySet by botE (negE (lem_empty_set_has_no_member [B]) h);
   qed;
-  show isLimitOrd(EmptySet) by bwd (unfold def_limit_ordinal [EmptySet]) (andI thm_emptyset_is_ordinal c);
+  show isLimitOrd(EmptySet) by bwd (unfold def_limit_ordinal [EmptySet]) (andI lem_empty_set_is_ordinal c);
 qed;
 
 # Pair closure at 1 would put {1, 1} in omega; that ordinal would hold 0, but its only member is 1.
@@ -25,12 +26,12 @@ proof
   have s : EmptySet in One by bwd (elem def_binary_union [EmptySet, {EmptySet}] [EmptySet]) (andI (in_set z) (orI2 {EmptySet in EmptySet} (bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set z) (refl [EmptySet])))));
   have n : EmptySet = One --> Bot proof
     assume e : EmptySet = One;
-    show Bot by negE (thm_not_in_emptyset [EmptySet]) (subE (eqSub2 e) s);
+    show Bot by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 e) s);
   qed;
   have b : omega class-preuniverse --> Bot proof
     assume h : omega class-preuniverse;
     have p : {One, One} in omega by use (inst (fwd (unfold def_pairful_class [omega]) (andE2 (fwd (unfold def_class_preuniverse [omega]) h))) [One, One]) (andI o o);
-    note t = andE1 (fwd (unfold def_ordinal_class [{One, One}]) (use (thm_elem_of_ordinal_is_ordinal [omega, {One, One}]) (andI thm_omega_ordinal p)));
+    note t = andE1 (fwd (unfold def_ordinal_class [{One, One}]) (use (lem_member_of_ordinal_is_ordinal [omega, {One, One}]) (andI thm_omega_ordinal p)));
     note c = use (inst (fwd (unfold def_transitive_class [{One, One}]) t) [One]) (use (lem_upair_member_left [One, One]) (in_set o));
     show Bot by orE (use (lem_upair_member_cases [One, One, EmptySet]) (subE c s)) n n;
   qed;

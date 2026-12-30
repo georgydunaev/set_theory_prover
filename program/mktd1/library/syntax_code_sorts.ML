@@ -289,7 +289,7 @@ in
         let val a = num (k - 1)
             val m = rw (Thm.PedestalDef (List.nth (numeral_certs,k)) []) (In b (ord_succ_of a)) m
             val m = rw (allE (Thm.PedestalDef def_successor_cert [va]) [a]) (In b (succ a)) m
-            fun none m = botE (negE (at (allE thm_not_in_emptyset [b]) m) (rw zero (In b emp) m)) goal
+            fun none m = botE (negE (at (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [b]) m) (rw zero (In b emp) m)) goal
         in VonNeumannStageKit.succCases a m (if k = 1 then none else go (k - 1)) (prove (k - 1)) end
     in go 2 m end))
   (* m : b in 2 ==> goal, from  prove i (b = seti)  for i = 0, 1 *)

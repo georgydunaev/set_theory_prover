@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/proper_classes.ML";
+use "mktd1/theories/proper_classes.mktd1";
 use "mktd1/theories/mktd1_reader.ML";
 # A class map G : A -> B is a class function with dom(G) = A and ran(G) c= B. Its values are sets, so dom(G) = Dom(G),
 # and the definition says the same as Dom(G) = A and G[A] c= B.
