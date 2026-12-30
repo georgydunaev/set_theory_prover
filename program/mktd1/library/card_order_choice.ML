@@ -3,6 +3,7 @@
    and enumerates V by all ordinals with a breadth-first choice (so V <~ ON).
    Together with X <~ |X| this gives |X| <~ |Y| --> X <~ Y and the cardinal order
    theorem thm_card_less_order. *)
+use "mktd1/library/universal_class_closure.ML";
 use "mktd1/theories/universal_class_tightness.mktd1";
 use "mktd1/library/omega_cardinal.ML";
 use "mktd1/library/class_injection_bounds.ML";
@@ -595,7 +596,7 @@ local
     in allI vB (impI (leTrans (eSets,on,B) (lift gl thm_universe_injects_into_ordinals) onB)) end
   val thm_universal_class_is_tight = DefGen.verify "thm_universal_class_is_tight"
     (bwd (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections") properInjections)
-  (* [WHY] assembled here, not with the other closure facts in universe_definitions.ML:
+  (* [WHY] assembled here, not with the other closure facts in universal_class_closure.ML:
      tightness needs V <~ ON, which needs the choice-driven enumeration above. *)
   val thm_universal_class_is_class_universe = DefGen.verify "thm_universal_class_is_class_universe"
     (bwd (unf def_class_universe_cert [eSets])

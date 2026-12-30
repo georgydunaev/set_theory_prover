@@ -8,11 +8,9 @@
   from def_class_eq, def_subclass (with LeftInSound) and axm_equal_elements (with RightInSound).
 
   [WHY] Definitions such as Succ occur inside other definitions: the derived
-  equality substitution mktd1/library/eq_subst.ML needs these three lemmas, and definitions in
-  mktd1/library/universe_definitions.ML (isLimitOrd, isVStageSequence, SetRankLaws) now need equality
-  substitution to give their proofs the expanded form of a definiens. The proofs were in the
-  hierarchy block of universe_definitions.ML (steps 1, 2 and 7); they moved here unchanged so
-  that eq_subst.ML can be loaded before universe_definitions.ML.
+  equality substitution mktd1/library/eq_subst.ML needs these three lemmas, and other definitions
+  (isLimitOrd, isVStageSequence, SetRankLaws) need equality substitution to give their proofs
+  the expanded form of a definiens.
 **)
 use "mktd1/library/def_generators.ML";
 val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
@@ -91,3 +89,5 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
 val thm_eq_refl = DefGen.verify "lem_class_equality_reflexive" thm_eq_refl;
 val thm_eq_sym = DefGen.verify "lem_class_equality_symmetric" thm_eq_sym;
 val thm_eq_trans = DefGen.verify "lem_class_equality_transitive" thm_eq_trans;
+val () = List.app (fn (name, th) => DefGen.cite_as name th)
+  [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans)];

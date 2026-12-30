@@ -1709,13 +1709,53 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/thm_store.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/union_from_tarski.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/conditional_from_comprehension.ML";
-(* [WHY] eq_subst.ML before universe_definitions.ML (2026-12-10): definitions there use Succ,
-   and their proofs get the expanded definiens by equality substitution (DefGen.unfold). *)
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_equality.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/eq_subst.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/numerals.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_injections.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/universe_definitions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/checked_twice.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/class_definitions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/singleton_models.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/unique_members.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/meta_necessitation.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/members_are_sets.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_closure.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universe_projections.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/definition_theorems.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/limit_ordinals.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/normal_functions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_arithmetic_definitions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/empty_set.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/class_of_ordinals.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/binary_intersection.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_successor.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universe_ordinals.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/maps_into.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/power_and_union_members.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/indexed_unions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/stage_laws.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/stage_and_rank_graphs.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universe_is_a_stage.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/pair_projections.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/recursion_definitions.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/family_equality.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/domain_restriction.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/recursion_approximations.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/power_class_congruence.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/recursion_coherence.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/recursion_uniqueness.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/von_neumann_step.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/reduced_substitution.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/intensionality.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/omega_inductive.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/omega_ordinal.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/ordinals_inductive.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_not_cardinal.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/class_induction.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/proper_classes.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_inductive.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/family_evaluation.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/definition_formulas.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/guarded_definitions.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/let_subst.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
@@ -1827,7 +1867,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 val use = PolyML.use;
 
 (** All 52 conservative definitions in entries.ML are certified and registered
-    in program/mktd1/pedestal/06_definitions.ML and program/mktd1/library/universe_definitions.ML
+    in program/mktd1/pedestal/06_definitions.ML and in the libraries
     via PedestalDefinitions :> PEDESTAL_DEFINITIONS. **)
 
 

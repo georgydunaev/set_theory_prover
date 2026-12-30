@@ -30,8 +30,6 @@
   (ESubst, CpEps, CpBinder, metalevel reflection, non-Class binders) raise EqSubstError instead
   of guessing.
 
-  Loaded by mktd1/library/foundations.ML after mktd1/library/class_equality.ML (thm_eq_refl, thm_eq_sym,
-  thm_eq_trans) and before mktd1/library/universe_definitions.ML.
 **)
 use "mktd1/library/conditional_from_comprehension.ML";
 use "mktd1/library/class_equality.ML";
@@ -1091,3 +1089,8 @@ struct
       then SOME (expanded_inst cert args) else NONE)
   end
 end;
+
+(* [WHY] Proofs work with a u {a}; the definitions say Succ(a). DefGen.unfold and EqSubst.expanded_cached give the unfolding with
+   Succ expanded. It stands here, not in a library of its own, because a library that forgot it would unfold differently. *)
+val () = EqSubst.register_abbreviation def_successor_cert;
+val () = EqSubst.expand_on_unfold def_inductive_class_cert;

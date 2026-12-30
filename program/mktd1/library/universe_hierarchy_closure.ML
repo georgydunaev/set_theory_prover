@@ -1,6 +1,9 @@
 (* Stage and rank bounds from indexed unions inside a class.  The two bounds need only a
    transitive class closed under power classes and indexed unions, not a class-universe:
    mktd1/library/grothendieck_universe.ML derives tightness from them. *)
+use "mktd1/library/indexed_unions.ML";
+use "mktd1/library/stage_laws.ML";
+use "mktd1/library/universe_is_a_stage.ML";
 use "mktd1/library/set_images.ML";
 local
   open GlobVar ThmWithPrf SeqKit SeqKit.Steps

@@ -1,4 +1,7 @@
 theory MKTD1A;
+use "mktd1/library/limit_ordinals.ML";
+use "mktd1/library/indexed_unions.ML";
+use "mktd1/library/omega_ordinal.ML";
 use "mktd1/theories/class_function_graphs.mktd1";
 # Ordinal boundary cases and the closure conditions of class-preuniverses.
 section "Class-preuniverses";

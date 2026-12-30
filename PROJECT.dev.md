@@ -191,7 +191,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
   stay relative to `program/` (`use "experiments/lcf.ML"`).
 - Sidecars: `program/mktd1/pedestal/06_definitions.ML.dev.md`, `program/mktd3/pedestal/dependent_typechecker.ML.dev.md`,
   `program/mktd1/pedestal/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
-  `program/mktd1/library/universe_definitions.ML.dev.md`.
+  `program/mktd1/library/library.dev.md`.
 
 ## Libraries
 
@@ -209,7 +209,11 @@ use "mktds/mktds_proof_codes.ML";
   `tools/program_inventory.py`.
 - A proof step that a second library needs is moved to a shared structure, not copied. MKTDS: `MKTDSSteps`, `MKTDSArithmeticEquations.Numbers`, `MKTDSExtensionTuples.Words`.
   MKTD1A: `SeqKit.Steps` (its first part in `SeqKitBase`), `DefGen.SequentSteps`, `CodeDefinitions` in `syntax_code_terms.ML`.
-- Split a library that takes more than about ten seconds, or that others use only in part: each change then reaches less.
+- One library, one subject, and its name says it. Split a library that takes more than about ten seconds, or that others use only in part: each
+  change then reaches less. How to cut and what is left: `docs/want/plans/PLAN_14_SMALL_LIBRARIES.md`. `python3 tools/library_uses.py mktd1` (or `mktds`; minutes) shows
+  what each library takes from the others and finds a missing `use`; run it after a split.
+- A theorem that is a Standard ML value gets the name under which `.mktd1` files cite it in its own library: `DefGen.cite_as`.
+- Formulas for the index are in `definition_formulas.ML`, which no other library uses.
 - A `.mktd1` file names its libraries after `theory MKTD1A;`. The files that use it are checked again only if one of its
   statements or definitions has changed, not for a new proof.
 - `tools/libraries.py` checks a changed library and all that use it, and nothing else; how it knows is in its first
