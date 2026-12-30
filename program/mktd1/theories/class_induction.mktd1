@@ -1,0 +1,31 @@
+theory MKTD1A;
+use "mktd1/library/power_and_union_members.ML";
+use "mktd1/library/binary_intersection.ML";
+# Induction on a transitive class: epsilon-induction for the class of all x with x in K --> x in A.
+section "Class induction";
+abbrevTerm W (K A) := {x | x in K --> x in A};
+
+lemma thm_transitive_class_induction : forall K A. isTransClass(K) /\ (K n+ Power(A)) c= A --> K c= A
+proof
+  take K A; assume h : isTransClass(K) /\ (K n+ Power(A)) c= A;
+  have s : forall x. x in Power(W(K, A)) --> x in (W(K, A)) proof
+    take x; assume p : x in Power(W(K, A));
+    have g : x in K --> x in A proof
+      assume k : x in K;
+      note t = use (inst (fwd (unfold def_transitive_class [K]) (andE1 h)) [x]) k;
+      have b : forall y. y in x --> y in A proof
+        take y; assume m : y in x;
+        show y in A by use (andE2 (fwd (compr [W(K, A)] [y]) (subE (andE2 (fwd (elem def_power_class [W(K, A)] [x]) p)) m))) (subE t m);
+      qed;
+      note q = bwd (elem def_power_class [A] [x]) (andI (in_set k) (subI b));
+      show x in A by subE (andE2 h) (bwd (lem_member_of_intersection [K, Power(A), x]) (andI k q));
+    qed;
+    show x in (W(K, A)) by bwd (compr [W(K, A)] [x]) (andI (in_set p) g);
+  qed;
+  note v = use (inst EpsIndAx [W(K, A)]) (subI s);
+  have c : forall x. x in K --> x in A proof
+    take x; assume k : x in K;
+    show x in A by use (andE2 (fwd (compr [W(K, A)] [x]) (subE v (use (thm_set_in_universal_class [x]) (in_set k))))) k;
+  qed;
+  show K c= A by subI c;
+qed;

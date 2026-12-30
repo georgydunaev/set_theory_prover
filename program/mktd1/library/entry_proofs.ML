@@ -95,7 +95,7 @@ struct
     | "thm_w_type_introduction"         => SOME thm_w_intro
     | "thm_w_type_induction"            => SOME thm_w_induction
     | "thm_w_type_inversion"            => SOME thm_w_inversion
-    | "thm_universal_class_inductive"   => SOME thm_3_58_v_inductive
+    | "thm_universal_class_inductive"   => SOME (Mktd1Reader.theorem "thm_universal_class_inductive")
     | "thm_omega_inductive"            => SOME thm_3_59_omega_inductive
     | "thm_ordinals_inductive"         => SOME thm_3_60_on_inductive
     | "thm_omega_transitive"           => SOME thm_3_61_omega_transitive
@@ -103,13 +103,13 @@ struct
     | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
     | "thm_card_le_implies_cardinal_le" => SOME lem_card_le_implies_cardinal_le
-    | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
-    | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
-    | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
-    | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
-    | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
-    | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
+    | "thm_universal_class_not_cardinal" => SOME (Mktd1Reader.theorem "thm_universal_class_not_cardinal")
+    | "thm_transitive_class_induction"  => SOME (Mktd1Reader.theorem "thm_transitive_class_induction")
+    | "thm_universe_inter_on_is_ordinal"  => SOME (Mktd1Reader.theorem "thm_universe_inter_on_is_ordinal")
+    | "thm_universe_inter_on_is_limit_ordinal" => SOME (Mktd1Reader.theorem "thm_universe_inter_on_is_limit_ordinal")
+    | "thm_von_neumann_stage_sub_universe" => SOME (Mktd1Reader.theorem "thm_von_neumann_stage_sub_universe")
+    | "thm_universe_sub_von_neumann_stage" => SOME (Mktd1Reader.theorem "thm_universe_sub_von_neumann_stage")
+    | "thm_universe_eq_von_neumann_stage_inter_on" => SOME (Mktd1Reader.theorem "thm_universe_eq_von_neumann_stage_inter_on")
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
       | _ => NONE
 

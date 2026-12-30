@@ -207,7 +207,7 @@ in
         bwd df (negI (let val g = le Y X :: gl_of m
                           val sub = fwd iffSub (hyp g (le Y X))
                           val self = subE sub (lift g m)
-                      in negE (lift g (allE thm_not_in_self [a])) self end)))
+                      in negE (lift g (allE (Mktd1Reader.theorem "thm_not_in_self") [a])) self end)))
     in DefGen.iff_intro ahead back end)
 
   (* Only sets are smaller than some class. *)

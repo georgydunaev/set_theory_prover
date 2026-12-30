@@ -28,6 +28,54 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the SML files, file by file, in the order of the file
 RECORDED = {
+    "universe_is_a_stage.mktd1": [
+        ("lem_stage_of_universe",
+         TODO),
+        ("thm_von_neumann_stage_sub_universe",
+         '(forall (V:Class)forall (U:Class)((isVStageSequence(V) /\\ (isTransClass(U) /\\ (isNonemptyLimitOrd((U n+ ON)) /\\ MapsInto(V,(U n+ ON),U)))) --> (V((U n+ ON)) c= U)))'),
+        ("thm_universe_sub_von_neumann_stage",
+         '(forall (V:Class)forall (R:Class)forall (U:Class)((isVStageSequence(V) /\\ (SetRankLaws(R,V) /\\ (isNonemptyLimitOrd((U n+ ON)) /\\ (MapsInto(V,(U n+ ON),U) /\\ MapsInto(R,U,U))))) --> (U c= V((U n+ ON)))))'),
+        ("lem_universe_eq_stage",
+         TODO),
+        ("thm_universe_eq_von_neumann_stage_inter_on",
+         '(forall (U:Class)((isVStageSequence(VStageGraph) /\\ (SetRankLaws(SetRankGraph,VStageGraph) /\\ ((U class-universe) /\\ (MapsInto(VStageGraph,(U n+ ON),U) /\\ MapsInto(SetRankGraph,U,U))))) --> (isNonemptyLimitOrd((U n+ ON)) /\\ (U=VStageGraph((U n+ ON))))))'),
+    ],
+    "universe_ordinals.mktd1": [
+        ("lem_transitive_inter_ordinals_is_ordinal",
+         '(forall (U:Class)(isTransClass(U) --> isOrdClass((U n+ ON))))'),
+        ("lem_universe_contains_subclasses",
+         TODO),
+        ("lem_universe_contains_empty_set",
+         TODO),
+        ("lem_universe_contains_ordinal_successor",
+         TODO),
+        ("thm_universe_inter_on_is_ordinal",
+         '(forall (U:Class)((U class-universe) --> isOrdClass((U n+ ON))))'),
+        ("thm_universe_inter_on_is_limit_ordinal",
+         '(forall (U:Class)((U class-universe) --> isNonemptyLimitOrd((U n+ ON))))'),
+    ],
+    "universal_class_inductive.mktd1": [
+        ("thm_universal_class_inductive",
+         'isIndClass(V)'),
+    ],
+    "universal_class_not_cardinal.mktd1": [
+        ("lem_singleton_of_set_is_set",
+         TODO),
+        ("thm_universal_class_not_cardinal",
+         '(~isCard(V))'),
+    ],
+    "class_induction.mktd1": [
+        ("thm_transitive_class_induction",
+         '(forall (K:Class)forall (A:Class)((isTransClass(K) /\\ ((K n+ Power(A)) c= A)) --> (K c= A)))'),
+    ],
+    "proper_classes.mktd1": [
+        ("thm_not_in_self",
+         '(forall (x:Class)(x notin x))'),
+        ("thm_burali_forti_on_proper",
+         '(ON proper)'),
+        ("thm_v_is_proper_class",
+         '(V proper)'),
+    ],
     "ordinal_comparison.mktd1": [
         ("lem_ordinal_induction",
          '(forall (P:Class)((forall (k in ON)((forall (z in k)(z in P)) --> (k in P))) --> (ON c= P)))'),

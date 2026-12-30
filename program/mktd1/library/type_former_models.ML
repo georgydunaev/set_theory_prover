@@ -708,7 +708,7 @@ in
       val eqV = eqTrans (lift g unfolding)
         (use (CondFromCompr.if_false condition yes no) (hyp g noFibre))
       val setV = rw eqV (EInject (HPSet eSets)) (lift g setYa)
-      val notSetV = fwd (properIff eSets) thm_v_is_proper_class
+      val notSetV = fwd (properIff eSets) (Mktd1Reader.theorem "thm_v_is_proper_class")
     in cases gl condition (hyp (condition :: gl) condition)
          (botE (negE (lift g notSetV) setV) condition)
     end
