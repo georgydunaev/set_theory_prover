@@ -1,0 +1,114 @@
+# There is a limit level: the least level that contains ω as a subset. It is an inductive set, and it is in L.
+use constructible.steps
+
+def IsLimit(u) := IsLevel(u) ∧ (∃x. x ∈ u) ∧ ∀x∈u. ∃w∈u. IsLevel(w) ∧ x ∈ w
+
+lemma omega_is |- ∃w. isOmega(w)
+  obtain w hw: isInductive(w) by infinity
+  sep u hu: x∈w. ∀v. isInductive(v) → x ∈ v
+  have k1: ∃e∈u. isEmpty(e)
+    { obtain e he: isEmpty(e) by empty_is
+      have m: ∀v. isInductive(v) → e ∈ v { take v assume hv obtain d hd: d ∈ v ∧ isEmpty(d) by only hv isInductive have q: e = d by only he hd isEmpty eq_ext(e, d) by only q hd }
+      by only he m hw hu }
+  have k2: ∀x∈u. ∃s∈u. isSucc(s, x)
+    { take x assume hx
+      obtain s hs: isSucc(s, x) by succ_is
+      have m: ∀v. isInductive(v) → s ∈ v
+        { take v assume hv
+          obtain t ht: t ∈ v ∧ isSucc(t, x) by only hv hx hu isInductive
+          have q: s = t by only hs ht isSucc eq_ext(s, t)
+          by only q ht }
+      by only hs m hw hu }
+  have k3: isInductive(u) by only k1 k2 isInductive
+  by only k3 hu isOmega
+
+lemma succ_same (s t x) h: isSucc(s, x); k: isSucc(t, x) |- s = t
+  by isSucc eq_ext(s, t)
+
+lemma omega_succ (w x s) hw: isOmega(w); hx: x ∈ w; hs: isSucc(s, x) |- s ∈ w
+  by isOmega isInductive succ_same
+
+# induction on ω
+lemma omega_induction (P/1; w) hw: isOmega(w); h0: ∀e. isEmpty(e) → P(e); hs: ∀x s. x ∈ w ∧ P(x) ∧ isSucc(s, x) → P(s) |- ∀x∈w. P(x)
+  sep u hu: x∈w. P(x)
+  have k1: ∃e∈u. isEmpty(e) by only hw isOmega isInductive h0 hu
+  have k2: ∀x∈u. ∃s∈u. isSucc(s, x) { take x assume hx have m: ∃s∈w. isSucc(s, x) by only hw isOmega isInductive hx hu by only m hx hu hs }
+  have k: isInductive(u) by only k1 k2 isInductive
+  have m: w ⊆ u by only hw k isOmega
+  by only m hu
+
+# ==== closure under the successor ====
+
+lemma rich_succ (C/1; x s) hc: IsRich(C); hx: C(x); hs: isSucc(s, x) |- C(s)
+  obtain i hi: IsNum7(i) ∧ C(i) by only hc hx rich_num7[C]
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ ∀t. InStep(t, v) → C(t) by only hc hx IsRich
+  have m0: InStep(v, v) by only InStep
+  have cv: C(v) by only m0 hv
+  have m1: s ⊆ v by only hs hv isSucc level_transitive
+  have m2: ∀z. C(z) → (z ∈ s ↔ Op(i, z, x, x)) by only hs isSucc hi op_succ OpSucc
+  by only hc hi hx hv cv m1 m2 rich_op[C]
+
+lemma constructible_empty (e) he: isEmpty(e) |- IsConstructible(e)
+  obtain a ha: isAcc(a, e) by acc_is
+  have k: IsLevel(a) by only ha he isEmpty acc_level
+  have m: a = e by only ha he isEmpty isAcc eq_ext(a, e)
+  by only k m level_constructible
+
+lemma omega_constructible (w) hw: isOmega(w) |- ∀x∈w. IsConstructible(x)
+  have k: ∀x s. x ∈ w ∧ IsConstructible(x) ∧ isSucc(s, x) → IsConstructible(s) by constructible_rich rich_succ[IsConstructible]
+  by only hw k constructible_empty omega_induction[IsConstructible]
+
+lemma limit_rich (u) hu: IsLimit(u) |- IsRich([x. x ∈ u])
+  have k1: ∀x y. x ∈ u ∧ y ∈ x → y ∈ u by only hu IsLimit level_transitive
+  have k2: ∀x y. x ∈ u ∧ y ∈ u → ∃v. IsLevel(v) ∧ x ∈ v ∧ y ∈ v ∧ ∀t. InStep(t, v) → t ∈ u
+    { take x y assume h
+      obtain v hv: v ∈ u ∧ IsLevel(v) ∧ x ∈ v by only h hu IsLimit
+      obtain w hw: w ∈ u ∧ IsLevel(w) ∧ y ∈ w by only h hu IsLimit
+      have c: Comparable(v, w) by only hv hw level_linear
+      have m: ∃z∈u. IsLevel(z) ∧ x ∈ z ∧ y ∈ z by only c hv hw Comparable level_transitive
+      by only m hu IsLimit level_step }
+  by only k1 k2 IsRich
+
+lemma limit_inductive (u) hu: IsLimit(u) |- isInductive(u)
+  have r: IsRich([x. x ∈ u]) by limit_rich
+  obtain x hx: x ∈ u by IsLimit
+  obtain e he: isEmpty(e) by empty_is
+  have k1: e ∈ u by only r hx he rich_empty[x. x ∈ u]
+  have k2: ∀x∈u. ∃s∈u. isSucc(s, x) by only r succ_is rich_succ[x. x ∈ u]
+  by only he k1 k2 isInductive
+
+# ==== the least level above ω is a limit ====
+
+lemma least_above_omega (w u) hw: isOmega(w); hu: IsLevel(u) ∧ w ⊆ u ∧ ∀v∈u. IsLevel(v) → ¬ w ⊆ v |- IsLimit(u)
+  have k1: ∃x. x ∈ u by only hu hw isOmega isInductive
+  have k2: ∀x∈u. ∃v∈u. IsLevel(v) ∧ x ∈ v
+    { take x assume hx
+      contra no
+      obtain v hv: v ∈ u ∧ IsLevel(v) ∧ InStep(x, v) by only hu hx level_unfolds
+      have below: ∀t∈u. InStep(t, v)
+        { obtain n hn: IsLevel(n) ∧ ∀t. t ∈ n ↔ InStep(t, v) by only hv next_level
+          have c: Comparable(n, u) by only hn hu level_linear
+          have c1: n ∉ u by only hn hv no
+          have c2: n = u ∨ u ∈ n by only c c1 Comparable
+          have c3: u ∉ n by only hn hv InStep Arises not_in_itself no_circle
+          by only c2 c3 hn }
+      obtain m hm: m ∈ w ∧ m ∉ v by only hu hv
+      obtain s hs: isSucc(s, m) by succ_is
+      have q: s ∈ w by only hw hm hs omega_succ
+      have q2: InStep(m, v) ∧ InStep(s, v) by only below hu hm q
+      have q3: m ∈ s by only hs isSucc
+      by only q2 q3 hm hv step_element level_transitive }
+  by only hu k1 k2 IsLimit
+
+def IsFirstLimit(u) := IsLimit(u) ∧ ∀v∈u. ¬ IsLimit(v)
+
+lemma first_limit_is |- ∃u. IsFirstLimit(u)
+  obtain w hw: isOmega(w) by omega_is
+  obtain v hv: IsLevel(v) ∧ w ⊆ v by omega_constructible level_cover
+  obtain u hu: IsLevel(u) ∧ w ⊆ u ∧ ∀v∈u. IsLevel(v) → ¬ w ⊆ v by only hv least_level[v. w ⊆ v]
+  have k: IsLimit(u) by only hw hu least_above_omega
+  have m: ∀v∈u. ¬ IsLimit(v)
+    { take v assume hx assume l
+      have i: isInductive(v) by only l limit_inductive
+      by only i l hw hx hu isOmega IsLimit }
+  by only k m IsFirstLimit

@@ -1,0 +1,218 @@
+# The formulas of the hierarchy relativised to a class M (X_in is X with each quantifier restricted to M; the program writes them),
+# their definability over L, and that they mean the same in L as in the universe.
+use definability.steps
+
+relative Subset isEmpty isPair isOPair OPairIn
+relative isSucc isInductive isOmega isPower Injects CH
+relative IsNum0 IsNum1 IsNum2 IsNum3 IsNum4 IsNum5 IsNum6 IsNum7 OpMinus OpProduct OpMember OpDomain OpLift OpLast OpSame OpSucc
+relative IsCode Op Phi Arises InStep isAcc isHistory IsLevel IsConstructible
+definable Subset isEmpty isPair isOPair OPairIn isSucc isInductive isOmega isPower Injects
+definable IsNum0 IsNum1 IsNum2 IsNum3 IsNum4 IsNum5 IsNum6 IsNum7 OpMinus OpProduct OpMember OpDomain OpLift OpLast OpSame OpSucc
+definable IsCode Op Phi Arises InStep isAcc isHistory IsLevel IsConstructible
+
+# ==== the same in L as in the universe ====
+
+lemma isEmpty_same (e) h: IsConstructible(e) |- isEmpty_in(IsConstructible, e) ↔ isEmpty(e)
+  by constructible_transitive isEmpty isEmpty_in
+
+lemma isPair_same (p x y) h: IsConstructible(p) ∧ IsConstructible(x) ∧ IsConstructible(y) |- isPair_in(IsConstructible, p, x, y) ↔ isPair(p, x, y)
+  by constructible_transitive isPair isPair_in
+
+lemma isOPair_same (p x y) h: IsConstructible(p) ∧ IsConstructible(x) ∧ IsConstructible(y) |- isOPair_in(IsConstructible, p, x, y) ↔ isOPair(p, x, y)
+  have k1: isOPair_in(IsConstructible, p, x, y) → isOPair(p, x, y) by only h isOPair isOPair_in isPair_same
+  have k2: isOPair(p, x, y) → isOPair_in(IsConstructible, p, x, y) by only h isOPair isOPair_in isPair_same constructible_pair
+  by only k1 k2
+
+lemma OPairIn_same (x y g) h: IsConstructible(x) ∧ IsConstructible(y) ∧ IsConstructible(g) |- OPairIn_in(IsConstructible, x, y, g) ↔ OPairIn(x, y, g)
+  have k1: OPairIn_in(IsConstructible, x, y, g) → OPairIn(x, y, g) by only h OPairIn OPairIn_in isOPair_same constructible_transitive
+  have k2: OPairIn(x, y, g) → OPairIn_in(IsConstructible, x, y, g) by only h OPairIn OPairIn_in isOPair_same constructible_transitive
+  by only k1 k2
+
+lemma isSucc_same (s x) h: IsConstructible(s) ∧ IsConstructible(x) |- isSucc_in(IsConstructible, s, x) ↔ isSucc(s, x)
+  by constructible_transitive isSucc isSucc_in
+
+lemma IsNum0_same (i) h: IsConstructible(i) |- IsNum0_in(IsConstructible, i) ↔ IsNum0(i)
+  by IsNum0 IsNum0_in isEmpty_same
+
+lemma IsNum1_same (i) h: IsConstructible(i) |- IsNum1_in(IsConstructible, i) ↔ IsNum1(i)
+  have k1: IsNum1_in(IsConstructible, i) → IsNum1(i) by only h IsNum1 IsNum1_in IsNum0_same isPair_same
+  have k2: IsNum1(i) → IsNum1_in(IsConstructible, i) by only h IsNum1 IsNum1_in IsNum0_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum2_same (i) h: IsConstructible(i) |- IsNum2_in(IsConstructible, i) ↔ IsNum2(i)
+  have k1: IsNum2_in(IsConstructible, i) → IsNum2(i) by only h IsNum2 IsNum2_in IsNum1_same isPair_same
+  have k2: IsNum2(i) → IsNum2_in(IsConstructible, i) by only h IsNum2 IsNum2_in IsNum1_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum3_same (i) h: IsConstructible(i) |- IsNum3_in(IsConstructible, i) ↔ IsNum3(i)
+  have k1: IsNum3_in(IsConstructible, i) → IsNum3(i) by only h IsNum3 IsNum3_in IsNum2_same isPair_same
+  have k2: IsNum3(i) → IsNum3_in(IsConstructible, i) by only h IsNum3 IsNum3_in IsNum2_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum4_same (i) h: IsConstructible(i) |- IsNum4_in(IsConstructible, i) ↔ IsNum4(i)
+  have k1: IsNum4_in(IsConstructible, i) → IsNum4(i) by only h IsNum4 IsNum4_in IsNum3_same isPair_same
+  have k2: IsNum4(i) → IsNum4_in(IsConstructible, i) by only h IsNum4 IsNum4_in IsNum3_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum5_same (i) h: IsConstructible(i) |- IsNum5_in(IsConstructible, i) ↔ IsNum5(i)
+  have k1: IsNum5_in(IsConstructible, i) → IsNum5(i) by only h IsNum5 IsNum5_in IsNum4_same isPair_same
+  have k2: IsNum5(i) → IsNum5_in(IsConstructible, i) by only h IsNum5 IsNum5_in IsNum4_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum6_same (i) h: IsConstructible(i) |- IsNum6_in(IsConstructible, i) ↔ IsNum6(i)
+  have k1: IsNum6_in(IsConstructible, i) → IsNum6(i) by only h IsNum6 IsNum6_in IsNum5_same isPair_same
+  have k2: IsNum6(i) → IsNum6_in(IsConstructible, i) by only h IsNum6 IsNum6_in IsNum5_same isPair_same pair_elements
+  by only k1 k2
+
+lemma IsNum7_same (i) h: IsConstructible(i) |- IsNum7_in(IsConstructible, i) ↔ IsNum7(i)
+  have k1: IsNum7_in(IsConstructible, i) → IsNum7(i) by only h IsNum7 IsNum7_in IsNum6_same isPair_same
+  have k2: IsNum7(i) → IsNum7_in(IsConstructible, i) by only h IsNum7 IsNum7_in IsNum6_same isPair_same pair_elements
+  by only k1 k2
+
+lemma OpMinus_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpMinus_in(IsConstructible, z, q, r) ↔ OpMinus(z, q, r)
+  by OpMinus OpMinus_in
+
+lemma OpSucc_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpSucc_in(IsConstructible, z, q, r) ↔ OpSucc(z, q, r)
+  by OpSucc OpSucc_in
+
+lemma OpProduct_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpProduct_in(IsConstructible, z, q, r) ↔ OpProduct(z, q, r)
+  have k1: OpProduct_in(IsConstructible, z, q, r) → OpProduct(z, q, r) by only h OpProduct OpProduct_in isOPair_same OPairIn_same
+  have k2: OpProduct(z, q, r) → OpProduct_in(IsConstructible, z, q, r) by only h OpProduct OpProduct_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma OpMember_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpMember_in(IsConstructible, z, q, r) ↔ OpMember(z, q, r)
+  have k1: OpMember_in(IsConstructible, z, q, r) → OpMember(z, q, r) by only h OpMember OpMember_in isOPair_same OPairIn_same
+  have k2: OpMember(z, q, r) → OpMember_in(IsConstructible, z, q, r) by only h OpMember OpMember_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma OpDomain_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpDomain_in(IsConstructible, z, q, r) ↔ OpDomain(z, q, r)
+  have k1: OpDomain_in(IsConstructible, z, q, r) → OpDomain(z, q, r) by only h OpDomain OpDomain_in isOPair_same OPairIn_same
+  have k2: OpDomain(z, q, r) → OpDomain_in(IsConstructible, z, q, r) by only h OpDomain OpDomain_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma OpLift_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpLift_in(IsConstructible, z, q, r) ↔ OpLift(z, q, r)
+  have k1: OpLift_in(IsConstructible, z, q, r) → OpLift(z, q, r) by only h OpLift OpLift_in isOPair_same OPairIn_same
+  have k2: OpLift(z, q, r) → OpLift_in(IsConstructible, z, q, r) by only h OpLift OpLift_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma OpLast_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpLast_in(IsConstructible, z, q, r) ↔ OpLast(z, q, r)
+  have k1: OpLast_in(IsConstructible, z, q, r) → OpLast(z, q, r) by only h OpLast OpLast_in isOPair_same OPairIn_same
+  have k2: OpLast(z, q, r) → OpLast_in(IsConstructible, z, q, r) by only h OpLast OpLast_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma OpSame_same (z q r) h: IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- OpSame_in(IsConstructible, z, q, r) ↔ OpSame(z, q, r)
+  have k1: OpSame_in(IsConstructible, z, q, r) → OpSame(z, q, r) by only h OpSame OpSame_in isOPair_same OPairIn_same
+  have k2: OpSame(z, q, r) → OpSame_in(IsConstructible, z, q, r) by only h OpSame OpSame_in opair_elements opair_in_elements isOPair_same OPairIn_same constructible_transitive
+  by only k1 k2
+
+lemma IsCode_same (b i q r) h: IsConstructible(b) ∧ IsConstructible(i) ∧ IsConstructible(q) ∧ IsConstructible(r) |- IsCode_in(IsConstructible, b, i, q, r) ↔ IsCode(b, i, q, r)
+  have k1: IsCode_in(IsConstructible, b, i, q, r) → IsCode(b, i, q, r) by only h IsCode IsCode_in isOPair_same
+  have k2: IsCode(b, i, q, r) → IsCode_in(IsConstructible, b, i, q, r) by only h IsCode IsCode_in isOPair_same opair_elements
+  by only k1 k2
+
+lemma or_same (P/0 P'/0 Q/0 Q'/0) h: P ↔ P'; k: Q ↔ Q' |- P ∨ Q ↔ P' ∨ Q'
+  by
+
+lemma Op_same (i z q r) h: IsConstructible(i) ∧ IsConstructible(z) ∧ IsConstructible(q) ∧ IsConstructible(r) |- Op_in(IsConstructible, i, z, q, r) ↔ Op(i, z, q, r)
+  have m0: (IsNum0_in(IsConstructible, i) ∧ OpMinus_in(IsConstructible, z, q, r)) ↔ (IsNum0(i) ∧ OpMinus(z, q, r)) by only h IsNum0_same OpMinus_same
+  have m1: (IsNum1_in(IsConstructible, i) ∧ OpProduct_in(IsConstructible, z, q, r)) ↔ (IsNum1(i) ∧ OpProduct(z, q, r)) by only h IsNum1_same OpProduct_same
+  have m2: (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ↔ (IsNum2(i) ∧ OpMember(z, q, r)) by only h IsNum2_same OpMember_same
+  have m3: (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ↔ (IsNum3(i) ∧ OpDomain(z, q, r)) by only h IsNum3_same OpDomain_same
+  have m4: (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ↔ (IsNum4(i) ∧ OpLift(z, q, r)) by only h IsNum4_same OpLift_same
+  have m5: (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ↔ (IsNum5(i) ∧ OpLast(z, q, r)) by only h IsNum5_same OpLast_same
+  have m6: (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ↔ (IsNum6(i) ∧ OpSame(z, q, r)) by only h IsNum6_same OpSame_same
+  have m7: (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum7(i) ∧ OpSucc(z, q, r)) by only h IsNum7_same OpSucc_same
+  have n6: (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r))][. (IsNum6(i) ∧ OpSame(z, q, r))][. (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum7(i) ∧ OpSucc(z, q, r))] only m6 m7
+  have n5: (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r))][. (IsNum5(i) ∧ OpLast(z, q, r))][. (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m5 n6
+  have n4: (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r))][. (IsNum4(i) ∧ OpLift(z, q, r))][. (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m4 n5
+  have n3: (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r))][. (IsNum3(i) ∧ OpDomain(z, q, r))][. (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m3 n4
+  have n2: (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ∨ (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum2(i) ∧ OpMember(z, q, r)) ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r))][. (IsNum2(i) ∧ OpMember(z, q, r))][. (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m2 n3
+  have n1: (IsNum1_in(IsConstructible, i) ∧ OpProduct_in(IsConstructible, z, q, r)) ∨ (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ∨ (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum1(i) ∧ OpProduct(z, q, r)) ∨ (IsNum2(i) ∧ OpMember(z, q, r)) ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum1_in(IsConstructible, i) ∧ OpProduct_in(IsConstructible, z, q, r))][. (IsNum1(i) ∧ OpProduct(z, q, r))][. (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ∨ (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum2(i) ∧ OpMember(z, q, r)) ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m1 n2
+  have n0: (IsNum0_in(IsConstructible, i) ∧ OpMinus_in(IsConstructible, z, q, r)) ∨ (IsNum1_in(IsConstructible, i) ∧ OpProduct_in(IsConstructible, z, q, r)) ∨ (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ∨ (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r)) ↔ (IsNum0(i) ∧ OpMinus(z, q, r)) ∨ (IsNum1(i) ∧ OpProduct(z, q, r)) ∨ (IsNum2(i) ∧ OpMember(z, q, r)) ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r)) by use or_same[. (IsNum0_in(IsConstructible, i) ∧ OpMinus_in(IsConstructible, z, q, r))][. (IsNum0(i) ∧ OpMinus(z, q, r))][. (IsNum1_in(IsConstructible, i) ∧ OpProduct_in(IsConstructible, z, q, r)) ∨ (IsNum2_in(IsConstructible, i) ∧ OpMember_in(IsConstructible, z, q, r)) ∨ (IsNum3_in(IsConstructible, i) ∧ OpDomain_in(IsConstructible, z, q, r)) ∨ (IsNum4_in(IsConstructible, i) ∧ OpLift_in(IsConstructible, z, q, r)) ∨ (IsNum5_in(IsConstructible, i) ∧ OpLast_in(IsConstructible, z, q, r)) ∨ (IsNum6_in(IsConstructible, i) ∧ OpSame_in(IsConstructible, z, q, r)) ∨ (IsNum7_in(IsConstructible, i) ∧ OpSucc_in(IsConstructible, z, q, r))][. (IsNum1(i) ∧ OpProduct(z, q, r)) ∨ (IsNum2(i) ∧ OpMember(z, q, r)) ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r)) ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))] only m0 n1
+  by prop only n0 Op Op_in
+
+lemma Phi_same (z a b) h: IsConstructible(z) ∧ IsConstructible(a) ∧ IsConstructible(b) |- Phi_in(IsConstructible, z, a, b) ↔ Phi(z, a, b)
+  have k1: Phi_in(IsConstructible, z, a, b) → Phi(z, a, b) by only h Phi Phi_in Op_same IsCode_same
+  have k2: Phi(z, a, b) → Phi_in(IsConstructible, z, a, b) by only h Phi Phi_in Op_same IsCode_same IsCode opair_elements constructible_transitive
+  by only k1 k2
+
+lemma Arises_same (t u a b) h: IsConstructible(t) ∧ IsConstructible(u) ∧ IsConstructible(a) ∧ IsConstructible(b) |- Arises_in(IsConstructible, t, u, a, b) ↔ Arises(t, u, a, b)
+  by Arises Arises_in Phi_same constructible_transitive
+
+lemma InStep_same (t u) h: IsConstructible(t) ∧ IsConstructible(u) |- InStep_in(IsConstructible, t, u) ↔ InStep(t, u)
+  have k1: InStep_in(IsConstructible, t, u) → InStep(t, u) by only h InStep InStep_in Arises_same
+  have k2: InStep(t, u) → InStep_in(IsConstructible, t, u) by only h InStep InStep_in Arises_same constructible_transitive
+  by only k1 k2
+
+lemma arises_constructible (t u a b) h: IsConstructible(u) ∧ IsConstructible(a) ∧ IsConstructible(b); k: Arises(t, u, a, b) |- IsConstructible(t)
+  have m: IsSeparable([s. Phi_in(IsConstructible, s, a, b)], u) by only h Phi_definable separate3[x y z. Phi_in(IsConstructible, x, y, z)]
+  obtain c hc: IsConstructible(c) ∧ ∀s. s ∈ c ↔ s ∈ u ∧ Phi_in(IsConstructible, s, a, b) by only m IsSeparable
+  have m2: ∀s. s ∈ u → (Phi_in(IsConstructible, s, a, b) ↔ Phi(s, a, b)) by only h Phi_same constructible_transitive
+  have e: c = t by only hc m2 k Arises eq_ext(c, t)
+  by only hc e
+
+lemma in_step_constructible (t u) h: IsConstructible(u); k: InStep(t, u) |- IsConstructible(t)
+  by InStep arises_constructible constructible_transitive
+
+lemma isAcc_same (v h) k: IsConstructible(v) ∧ IsConstructible(h) |- isAcc_in(IsConstructible, v, h) ↔ isAcc(v, h)
+  have m: ∀t. (∃y. IsConstructible(y) ∧ y ∈ h ∧ IsConstructible(t) ∧ InStep_in(IsConstructible, t, y)) ↔ ∃y∈h. InStep(t, y) by only k InStep_same in_step_constructible constructible_transitive
+  by only k m isAcc isAcc_in constructible_transitive
+
+lemma isHistory_same (h) k: IsConstructible(h) |- isHistory_in(IsConstructible, h) ↔ isHistory(h)
+  have m: ∀x t. (∃y. IsConstructible(y) ∧ y ∈ h ∧ y ∈ x ∧ IsConstructible(t) ∧ InStep_in(IsConstructible, t, y)) ↔ ∃y∈h. y ∈ x ∧ InStep(t, y) by only k InStep_same in_step_constructible constructible_transitive
+  by only k m isHistory isHistory_in constructible_transitive
+
+# ==== the levels in a level form a constructible history, so each constructible set is constructible in L ====
+
+lemma own_history (v h) hv: IsLevel(v); hh: ∀w. w ∈ h ↔ w ∈ v ∧ IsLevel(w) |- isHistory(h) ∧ isAcc(v, h)
+  have k1: isAcc(v, h) by only hv hh level_unfolds isAcc
+  have m: ∀x∈h. ∀t. t ∈ x ↔ ∃y∈h. y ∈ x ∧ InStep(t, y)
+    { take x assume hx
+      have m1: ∀t. t ∈ x ↔ ∃w∈x. IsLevel(w) ∧ InStep(t, w) by only hx hh level_unfolds
+      have m2: ∀y∈x. IsLevel(y) ↔ y ∈ h by only hx hh hv level_transitive
+      by only m1 m2 }
+  by only k1 m isHistory
+
+def IsRecordOf(h, v) := isHistory(h) ∧ isAcc(v, h)
+relative IsRecordOf
+definable IsRecordOf
+
+lemma history_constructible (v) hv: IsLevel(v) |- ∀h. (∀w. w ∈ h ↔ w ∈ v ∧ IsLevel(w)) → IsConstructible(h)
+  have k: ∀v. IsLevel(v) → (∀u∈v. IsLevel(u) → ∀h. (∀w. w ∈ h ↔ w ∈ u ∧ IsLevel(w)) → IsConstructible(h)) → ∀h. (∀w. w ∈ h ↔ w ∈ v ∧ IsLevel(w)) → IsConstructible(h)
+    { take v assume hv ih take h assume hh
+      obtain b hb: IsLevel(b) ∧ ∀u∈h. (∃g. IsConstructible(g) ∧ IsRecordOf(g, u)) → ∃g∈b. IsRecordOf(g, u) by collect[u g. IsRecordOf(g, u)]
+      have m1: ∀u∈h. ∃g∈b. IsRecordOf(g, u)
+        { take u assume hu
+          sep g hg: w∈u. IsLevel(w)
+          have c1: IsConstructible(g) by only hu hh hg ih
+          have c2: IsRecordOf(g, u) by only hu hh hg own_history IsRecordOf
+          by only hb hu c1 c2 }
+      have cv: IsConstructible(v) ∧ IsConstructible(b) by only hv hb level_constructible
+      have d: Definable3([w b v. ∃g. IsConstructible(g) ∧ g ∈ b ∧ IsRecordOf_in(IsConstructible, g, w)]) by definable
+      have m2: IsSeparable([w. ∃g. IsConstructible(g) ∧ g ∈ b ∧ IsRecordOf_in(IsConstructible, g, w)], v) by use separate3[w b v. ∃g. IsConstructible(g) ∧ g ∈ b ∧ IsRecordOf_in(IsConstructible, g, w)](v, b, v) only d cv
+      obtain c hc: IsConstructible(c) ∧ ∀w. w ∈ c ↔ w ∈ v ∧ ∃g. IsConstructible(g) ∧ g ∈ b ∧ IsRecordOf_in(IsConstructible, g, w) by only m2 IsSeparable
+      have s: ∀g w. IsConstructible(g) ∧ IsConstructible(w) → (IsRecordOf_in(IsConstructible, g, w) ↔ IsRecordOf(g, w)) by isHistory_same isAcc_same IsRecordOf IsRecordOf_in
+      have k1: ∀w. w ∈ c → w ∈ h
+        { take w assume hw
+          obtain g hg: IsConstructible(g) ∧ g ∈ b ∧ IsRecordOf_in(IsConstructible, g, w) by only hw hc
+          have r: IsRecordOf(g, w) by only hg hw hc cv s constructible_transitive
+          have l: IsLevel(w) by only r IsRecordOf IsLevel
+          by only l hw hc hh }
+      have k2: ∀w. w ∈ h → w ∈ c
+        { take w assume hw
+          obtain g hg: g ∈ b ∧ IsRecordOf(g, w) by only hw m1
+          have c1: IsConstructible(g) ∧ IsConstructible(w) by only hg cv hw hh constructible_transitive
+          by only c1 hg s hc hw hh }
+      have e: c = h by only k1 k2 eq_ext(c, h)
+      by only e hc }
+  by only hv k level_induction[v. ∀h. (∀w. w ∈ h ↔ w ∈ v ∧ IsLevel(w)) → IsConstructible(h)]
+
+lemma level_in_l (v) hv: IsLevel(v) |- IsLevel_in(IsConstructible, v)
+  sep h hh: w∈v. IsLevel(w)
+  have c: IsConstructible(h) ∧ IsConstructible(v) by only hh hv history_constructible level_constructible
+  have r: isHistory(h) ∧ isAcc(v, h) by only hh hv own_history
+  by only c r isHistory_same isAcc_same IsLevel_in
+
+# V = L holds in L
+lemma constructible_in_l |- ∀x. IsConstructible(x) → IsConstructible_in(IsConstructible, x)
+  by level_in_l level_constructible IsConstructible IsConstructible_in
