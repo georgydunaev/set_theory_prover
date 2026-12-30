@@ -79,9 +79,14 @@ struct
          all_in y names (all_in a vr (mem (for_all_sets vy va) vr))]))
     val () = define_term ("set_axioms", [], class x (all r (imp (sy "isSetAxiomClosed" [vr]) (mem vx vr))))
     val set_axioms = sy "set_axioms" []
-    val () = define_term ("set_theory", [], AA.with_axioms A.pa set_axioms)
+    (* [WHY] trees only: then a proof can be coded together with the axioms that it uses. A class of all sets as in PA would need tree parts here too
+       (mktds_tree_proofs.ML). A formula of ZF is a tree, so no axiom is lost. *)
+    val () = define_term ("coded_set_axioms", [], class x (conj (mem vx MKTDSArithmeticNumbers.trees) (mem vx set_axioms)))
+    val coded_axioms = sy "coded_set_axioms" []
+    fun coded_member ht h = let val u = A.element h in A.into_class (u, coded_axioms) (A.member_set h) (by [ht, h]) end
+    val () = define_term ("set_theory", [], AA.with_axioms A.pa coded_axioms)
     val set_theory = sy "set_theory" []
-    val set_theory_is_theory = move theory (sym (unfold [] set_theory)) (impE (allE set_axioms (allE A.pa AA.theory_with_axioms_is_theory)) A.arithmetic_is_theory)
+    val set_theory_is_theory = move theory (sym (unfold [] set_theory)) (impE (allE coded_axioms (allE A.pa AA.theory_with_axioms_is_theory)) A.arithmetic_is_theory)
 
     (* ---- membership ---- *)
     val count = length scheme_names
@@ -135,7 +140,7 @@ struct
       in allInI x set_axioms (andE2 (out vx (A.least_in m closed_))) end
 
     (* ---- the conjunctions of these axioms ---- *)
-    val assumptions = AA.conjunctions set_axioms
+    val assumptions = AA.conjunctions coded_axioms
     val assumption_rules =
       let
         val own = AA.conjunctions vz
@@ -146,11 +151,11 @@ struct
              let val u = AA.both (A.element ha) (A.element hb)
                  val some = exInI s (ex_in e own (eq u (AA.both vs ve))) ha (exInI e (eq u (AA.both (A.element ha) ve)) hb (refl u))
              in by [some] (forms u) end)
-      in allE set_axioms (allI z th) end
+      in allE coded_axioms (allI z th) end
     val true_code = AA.code_true
-    val true_assumption = allE set_axioms AA.nothing_is_conjunction
-    val axiom_assumption = allE set_axioms AA.axiom_is_conjunction
-    val two_assumptions = allE set_axioms AA.two_are_conjunction
+    val true_assumption = allE coded_axioms AA.nothing_is_conjunction
+    val axiom_assumption = allE coded_axioms AA.axiom_is_conjunction
+    val two_assumptions = allE coded_axioms AA.two_are_conjunction
 
     (* ---- proofs ----
        A proof w of c from the set axioms is a pair of a conjunction k of them and a proof of k --> c in PA (deduction_theorem). *)

@@ -346,7 +346,7 @@ struct
           rule "set_single" 0 (fn _ => sx ST.set_axiom) none (fn _ => [ST.single_member]),
           general "set_general_numbers" false, general "set_general" true,
           rule "assumption_true" 0 (fn _ => as_ ST.true_code) none (fn _ => [ST.true_assumption]),
-          rule "assumption_axiom" 1 (fn us => as_ (hd us)) (fn us => [sx (hd us)]) (fn (_, _, hs) => [allInE ST.axiom_assumption (hd hs)]),
+          rule "assumption_axiom" 1 (fn us => as_ (hd us)) (fn us => [sx (hd us)]) (fn (_, ts, hs) => [allInE ST.axiom_assumption (ST.coded_member (hd ts) (hd hs))]),
           rule "assumption_two" 2 (fn [a, b] => as_ (ST.both_ a b) | _ => bad ()) (fn us => List.map as_ us)
             (fn (_, _, [ha, hb]) => [allInE (allInE ST.two_assumptions ha) hb] | _ => bad ()),
           rule "set_proof" 3 (fn [u, k, c] => ("says_set_proof", [pair u k, c]) | _ => bad ()) (fn [u, k, c] => [as_ k, pr_ (u, oimp k c)] | _ => bad ())

@@ -247,7 +247,7 @@ struct
                    fun at e th = at_1 (fn w => [w]) e th
                  in alternatives whole (allInE ST.assumption_rules mu)
                    [fn e => at e (finish "assumption_true" [] [] [] []),
-                    fn h => finish "assumption_axiom" [] [u] [tu] [J "says_set_axiom" [u] [tu] [h]],
+                    fn h => finish "assumption_axiom" [] [u] [tu] [J "says_set_axiom" [u] [tu] [andE2 (A.out_of h)]],
                     fn h => member_form h (fn (ha, h) => member_form h (fn (hb, e) =>
                       let val ts = tree_parts (List.map A.member_set [ha, hb]) (move tr e tu)
                       in at e (finish "assumption_two" [] (els [ha, hb]) ts (List.map (fn h => J "says_assumption" (els [h]) ts [h]) [ha, hb])) end))] end
