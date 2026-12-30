@@ -1,6 +1,8 @@
 theory MKTD1A;
 use "mktd1/theories/tree_branches.mktd1";
 use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/theories/family_extensionality.mktd1";
+use "mktd1/theories/w_types.mktd1";
 # Programs are trees of a W-type; Sem(S) sends each program to a relation on the class S of states: the pairs (s, t)
 # such that the program, started in s, can end in t (decision mktd1/program-semantics).
 section "Programs as trees";

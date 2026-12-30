@@ -931,7 +931,7 @@ HeredityAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
-  Library: dunaev_pair_laws.ML, size_steps.ML, type_former_models.ML, union_from_tightness.ML, von_neumann_stages.ML
+  Library: dunaev_pair_laws.ML, size_steps.ML, union_from_tightness.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1021,7 +1021,7 @@ BinderDef  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, y
-  Library: class_injections.ML, entry_proofs.ML, eq_subst.ML, type_former_models.ML
+  Library: class_injections.ML, entry_proofs.ML, eq_subst.ML
 IfDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))

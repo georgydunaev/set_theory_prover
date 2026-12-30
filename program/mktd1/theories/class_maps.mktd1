@@ -1,26 +1,10 @@
 theory MKTD1A;
 use "mktd1/theories/proper_classes.mktd1";
 use "mktd1/theories/mktd1_reader.ML";
+use "mktd1/theories/class_function_values.mktd1";
 # A class map G : A -> B is a class function with dom(G) = A and ran(G) c= B. Its values are sets, so dom(G) = Dom(G),
 # and the definition says the same as Dom(G) = A and G[A] c= B.
 section "Class maps";
-
-lemma lem_set_value_in_domain : forall F x. x set --> F(x) set --> x in Dom(F)
-proof
-  take F x; assume xs fs;
-  have a : (exists s. (x, s) in F) --> x in Dom(F) proof
-    assume e;
-    obtain y where m : (x, y) in F by e;
-    show by bwd (elem def_big_domain [F] [x]) (andI xs (exI [y] m));
-  qed;
-  have b : ~ (exists s. (x, s) in F) --> x in Dom(F) proof
-    assume n;
-    have v : F(x) = V by eqTrans (unfold def_value_at_arg [F, x]) (use (if_false {exists s. (x, s) in F} [Union({s | (x, s) in F}), V]) n);
-    have i : V set by rewrite [v] fs;
-    show by botE (negE (fwd (unfold def_is_proper_class [V]) thm_v_is_proper_class) i);
-  qed;
-  show by cases a b;
-qed;
 
 lemma thm_set_valued_domain : forall F. F set-valued --> dom(F) = Dom(F)
 proof

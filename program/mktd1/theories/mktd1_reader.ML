@@ -518,6 +518,12 @@ struct
                    bwd (Thm.BinderDef "def_exists_unique_binder" y phi [])
                        (andI (p a) (bwd (Thm.BinderDef "def_at_most_one_binder" y phi [w]) (p b)))
                | _ => fail where_ "uniqueI {exists! y. phi} J1 J2, with J2 : forall y w. phi /\\ phi[w/y] --> y = w")
+        (* atMostI {! y. phi} J: the second part alone *)
+        | ("atMostI", [fm, b]) =>
+            (case (f fm, DefGen.strip_fora (concl (p b))) of
+                 (EInject (HP (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (y, _), phi))))), ([_, w], _)) =>
+                   bwd (Thm.BinderDef "def_at_most_one_binder" y phi [w]) (p b)
+               | _ => fail where_ "atMostI {! y. phi} J, with J : forall y w. phi /\\ phi[w/y] --> y = w")
         | ("if_true", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_true (f phi) a b | _ => fail where_ "if_true {phi} [A, B]")
         | ("if_false", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_false (f phi) a b | _ => fail where_ "if_false {phi} [A, B]")
         | _ =>

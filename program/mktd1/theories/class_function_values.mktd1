@@ -1,5 +1,7 @@
 theory MKTD1A;
-use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/pure_graphs.mktd1";
+use "mktd1/theories/single_valued_graphs.mktd1";
+use "mktd1/theories/proper_classes.mktd1";
 use "mktd1/theories/recursion_coherence.mktd1";
 use "mktd1/theories/dunaev_pair_parts.mktd1";
 # The values of a class function, the members of its graph, and its restriction to a part of its domain.
@@ -63,6 +65,50 @@ proof
   show by s;
 qed;
 
+# [WHY] Outside its domain a class has the value V, which is no set.
+# The premise x set also follows from F(x) set, but by the union axiom, and thm_union_iff_tightness needs a proof without it.
+lemma lem_set_value_in_domain : forall F x. x set --> F(x) set --> x in Dom(F)
+proof
+  take F x; assume xs fs;
+  have a : (exists s. (x, s) in F) --> x in Dom(F) proof
+    assume e;
+    obtain y where m : (x, y) in F by e;
+    show by bwd (elem def_big_domain [F] [x]) (andI xs (exI [y] m));
+  qed;
+  have b : ~ (exists s. (x, s) in F) --> x in Dom(F) proof
+    assume n;
+    have v : F(x) = V by eqTrans (unfold def_value_at_arg [F, x]) (use (if_false {exists s. (x, s) in F} [Union({s | (x, s) in F}), V]) n);
+    have i : V set by rewrite [v] fs;
+    show by botE (negE (fwd (unfold def_is_proper_class [V]) thm_v_is_proper_class) i);
+  qed;
+  show by cases a b;
+qed;
+
+# Two class functions with the same value at pr1(z) contain z both or not at all.
+lemma lem_class_functions_agree : forall G H. G class-function --> H class-function --> (forall z. G(pr1(z)) = H(pr1(z)) --> (z in G <--> z in H))
+proof
+  take G H; assume g h;
+  have s : forall F K z. F class-function --> K class-function --> F(pr1(z)) = K(pr1(z)) --> z in F --> z in K proof
+    take F K z; assume f k e m;
+    note p = lem_class_function_member_pair [F] f [z] m;
+    have n : (pr1(z), F(pr1(z))) in F by rewrite [eqSym p] m;
+    note d = lem_first_component_in_domain [F, pr1(z), F(pr1(z))] n;
+    note v = thm_class_function_value_is_set [F, pr1(z)] f d;
+    have w : K(pr1(z)) set by rewrite [eqSym e] v;
+    have q : z = (pr1(z), K(pr1(z))) by rewrite [eqSym e] p;
+    have r : (pr1(z), K(pr1(z))) in K by thm_class_function_graph_pair [K, pr1(z)] k (lem_set_value_in_domain [K, pr1(z)] (in_set d) w);
+    show by subE (eqSub1 (refl [K])) (rewrite [q] r);
+  qed;
+  show forall z. G(pr1(z)) = H(pr1(z)) --> (z in G <--> z in H) proof
+    take z; assume e; parts;
+    part by (s [G, H, z] g h e);
+    part by (s [H, G, z] h g (eqSym e));
+  qed;
+qed;
+
+lemma thm_class_function_agreement : forall G H. G class-function --> H class-function --> GraphAgree(G, H)
+proof take G H; assume g h; show by bwd (unfold def_graph_agreement [G, H]) (lem_class_functions_agree [G, H] g h); qed;
+
 lemma lem_class_function_sub : forall H F D. H class-function --> F class-function --> Dom(H) = D --> (forall u. u in D --> H(u) = F(u)) --> H c= F
 proof
   take H F D; assume h f d e;
@@ -72,8 +118,15 @@ proof
     note q = lem_class_function_member_pair [H] h [p] m;
     have n : (pr1(p), H(pr1(p))) in H by rewrite [q] m;
     note k = lem_first_component_in_domain [H, pr1(p), H(pr1(p))] n;
-    show by fwd (lem_class_function_agreement [H, F] h f [p] (e [pr1(p)] (subE (eqSub1 d) k))) m;
+    show by fwd (lem_class_functions_agree [H, F] h f [p] (e [pr1(p)] (subE (eqSub1 d) k))) m;
   qed;
+qed;
+
+lemma lem_class_function_ext : forall F H D. F class-function --> H class-function --> Dom(F) = D --> Dom(H) = D --> (forall u. u in D --> F(u) = H(u)) --> F = H
+proof
+  take F H D; assume f h d c e;
+  have r : forall u. u in D --> H(u) = F(u) proof take u; assume m; show by eqSym (e [u] m); qed;
+  show by eqI (lem_class_function_sub [F, H, D] f h d e) (lem_class_function_sub [H, F, D] h f c r);
 qed;
 
 lemma lem_restriction_graph_pair : forall F a x. F class-function --> x in a --> x in Dom(F) --> (x, F(x)) in Restrict(F, a)

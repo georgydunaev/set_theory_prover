@@ -840,7 +840,7 @@ fun projections_of_pair_thm_entry () : Entry =
 {
   field_title       = "Projections of a Dunaev pair: pr1((A, B)) = A and pr2((A, B)) = B",
   field_yty         = YThm,
-  field_data        = DFm (projections_of_pair_thm_entry_fm),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_projections_of_pair")),
   field_opt_comment = SOME "Conjoin thm_dunaev_first_projection and thm_dunaev_second_projection for the same classes A and B.",
   field_cmd         = Unit_id
 };
@@ -850,8 +850,8 @@ fun dependent_sum_def_entry () : Entry =
 {
   field_title       = "Dependent sum Sigma(B): the class model of the Sigma-type",
   field_yty         = YDef,
-  field_data        = DFm (dependent_sum_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_sum, mktd1/library/type_former_models.ML). Sigma(F) is the class of pairs (a, b) with a in Dom(F) and b in F(a); it names the class of thm_sigma_model. F is an arbitrary class; for a family F it reads as the sum of the classes F(a) over a in Dom(F)."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_dependent_sum")),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_sum, mktd1/theories/dependent_sums.mktd1). Sigma(F) is the class of pairs (a, b) with a in Dom(F) and b in F(a); it names the class of thm_sigma_model. F is an arbitrary class; for a family F it reads as the sum of the classes F(a) over a in Dom(F)."),
   field_cmd         = Unit_id
 };
 
@@ -860,8 +860,8 @@ fun dependent_sum_pairs_thm_entry () : Entry =
 {
   field_title       = "Pairs in Sigma(B): introduction of the Sigma-type and its converse",
   field_yty         = YThm,
-  field_data        = DFm (dependent_sum_pairs_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_sigma_pair")),
+  field_opt_comment = SOME ("Pedestal proof lem_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
   field_cmd         = Unit_id
 };
 
@@ -870,8 +870,8 @@ fun dependent_sum_projections_thm_entry () : Entry =
 {
   field_title       = "Projections out of Sigma(B): elimination and eta of the Sigma-type",
   field_yty         = YThm,
-  field_data        = DFm (dependent_sum_projections_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_sigma_proj")),
+  field_opt_comment = SOME ("Pedestal proof lem_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
   field_cmd         = Unit_id
 };
 
@@ -880,8 +880,8 @@ fun evaluation_at_unique_pair_thm_entry () : Entry =
 {
   field_title       = "Value f(x) when (x, y) is the only pair in f with first coordinate x",
   field_yty         = YThm,
-  field_data        = DFm (evaluation_at_unique_pair_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_eval_unique_pair. The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_eval_unique_pair")),
+  field_opt_comment = SOME ("Pedestal proof lem_eval_unique_pair. The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
   field_cmd         = Unit_id
 };
 
@@ -890,8 +890,8 @@ fun dependent_product_def_entry () : Entry =
 {
   field_title       = "Dependent product Pi(B): the class model of the Pi-type",
   field_yty         = YDef,
-  field_data        = DFm (dependent_product_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_product, mktd1/library/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with FamIn(f, F)."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_dependent_product")),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_product, mktd1/theories/function_types.mktd1). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with FamIn(f, F)."),
   field_cmd         = Unit_id
 };
 
@@ -900,8 +900,8 @@ fun dependent_product_application_thm_entry () : Entry =
 {
   field_title       = "Application of an element of Pi(B): elimination of the Pi-type",
   field_yty         = YThm,
-  field_data        = DFm (dependent_product_application_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_pi_app")),
+  field_opt_comment = SOME ("Pedestal proof lem_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
   field_cmd         = Unit_id
 };
 
@@ -910,7 +910,7 @@ fun dependent_product_lambda_thm_entry () : Entry =
 {
   field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
   field_yty         = YThm,
-  field_data        = DFm (dependent_product_lambda_thm_entry_fm),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_pi_lambda")),
   field_opt_comment = SOME ("Let L = t " ^ g_intersection ^ " Sigma(F). TotalOn(L, Dom(F)) supplies a pair (x, y) in L at every index x. Membership in Sigma(F) gives y in F(x). Since t is single-valued and contains L, both L(x) and t(x) equal y. Thus L belongs to Pi(F) and FamEqOver(L, t, Dom(F)) holds."),
   field_cmd         = Unit_id
 };
@@ -920,8 +920,8 @@ fun function_space_def_entry () : Entry =
 {
   field_title       = "Function space Arrow(A, X): set functions from A to X",
   field_yty         = YDef,
-  field_data        = DFm (function_space_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_function_space, mktd1/library/type_former_models.ML). The non-dependent case of Pi: sets of pairs (u, v) with u in A and v in X, giving every element of A exactly one value. Used for the subtrees of a W-type node."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_function_space")),
+  field_opt_comment = SOME ("Conservative definition (def_function_space, mktd1/theories/function_types.mktd1). The non-dependent case of Pi: sets of pairs (u, v) with u in A and v in X, giving every element of A exactly one value. Used for the subtrees of a W-type node."),
   field_cmd         = Unit_id
 };
 
@@ -930,33 +930,33 @@ fun w_closed_def_entry () : Entry =
 {
   field_title       = "WClosed(B, X): X is closed under forming trees (r, s)",
   field_yty         = YDef,
-  field_data        = DFm (w_closed_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_w_closed, mktd1/library/type_former_models.ML). For every label r in Dom(B) and every set function s from the branch class B(r) into X, the tree (r, s) is in X."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_closed")),
+  field_opt_comment = SOME ("Conservative definition (def_w_closed, mktd1/theories/w_types.mktd1). For every label r in Dom(B) and every set function s from the branch class B(r) into X, the tree (r, s) is in X."),
   field_cmd         = Unit_id
 };
 
 
 fun def_m_paths_entry () : Entry = {field_title="Finite address words built from nil and cons", field_yty=YDef,
-  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_paths")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_tail_entry () : Entry = {field_title="Restrict a tree to a first letter", field_yty=YDef,
-  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_tail")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_keys_enabled_entry () : Entry = {field_title="Trees whose nonempty keys start with an enabled letter", field_yty=YDef,
-  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_keys_enabled),
+  field_data=DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_keys_enabled")),
   field_opt_comment=SOME "Conservative definition (def_m_keys_enabled, PPedestalDef_prf): MKeysEnabled(F, t) holds iff every key of t is a finite word that is empty or starts with a letter (t(empty), i) with i in F(t(empty)). Used in def_m_invariant.", field_cmd=Unit_id};
 fun def_m_invariant_entry () : Entry = {field_title="Collections of valid polynomial trees closed under branch observation", field_yty=YDef,
-  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_invariant")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun def_m_type_entry () : Entry = {field_title="MType(B): coinductive polynomial trees", field_yty=YDef,
-  field_data=DFm (fn () => PedestalDefinitions.def_formula TypeFormerModels.def_m_type), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_type")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun thm_m_root_entry () : Entry = {field_title="The root of an M-tree has an admissible label", field_yty=YThm,
-  field_data=DFm (thm_to_entry_fm thm_m_root), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_m_root")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun thm_m_branch_entry () : Entry = {field_title="Every enabled branch of an M-tree is an M-tree", field_yty=YThm,
-  field_data=DFm (thm_to_entry_fm thm_m_branch), field_opt_comment=NONE, field_cmd=Unit_id};
+  field_data=DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_m_branch")), field_opt_comment=NONE, field_cmd=Unit_id};
 fun w_type_def_entry () : Entry =
 {
   field_title       = "W-type WType(B): the class model of well-founded trees",
   field_yty         = YDef,
-  field_data        = DFm (w_type_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_w_type, mktd1/library/type_former_models.ML). WType(F) is the intersection of all WClosed classes, defined like def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches F(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_type")),
+  field_opt_comment = SOME ("Conservative definition (def_w_type, mktd1/theories/w_types.mktd1). WType(F) is the intersection of all WClosed classes, defined like def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches F(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
   field_cmd         = Unit_id
 };
 
@@ -965,8 +965,8 @@ fun w_type_introduction_thm_entry () : Entry =
 {
   field_title       = "Trees (a, f) are in WType(B): introduction of the W-type (sup)",
   field_yty         = YThm,
-  field_data        = DFm (w_type_introduction_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_intro")),
+  field_opt_comment = SOME ("Pedestal proof lem_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
   field_cmd         = Unit_id
 };
 
@@ -975,8 +975,8 @@ fun w_type_induction_thm_entry () : Entry =
 {
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
-  field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_induction")),
+  field_opt_comment = SOME ("Pedestal proof lem_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
   field_cmd         = Unit_id
 };
 
@@ -985,8 +985,8 @@ fun w_type_inversion_thm_entry () : Entry =
 {
   field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
   field_yty         = YThm,
-  field_data        = DFm (w_type_inversion_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_inversion")),
+  field_opt_comment = SOME ("Pedestal proof lem_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
   field_cmd         = Unit_id
 };
 
@@ -1264,7 +1264,7 @@ fun total_on_def_entry () : Entry =
 {
   field_title       = "A class of pairs has a value at every point of a class",
   field_yty         = YDef,
-  field_data        = DFm (total_on_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_total_on")),
   field_opt_comment = SOME "Conservative definition (def_total_on, PPedestalDef_prf): TotalOn(f, A) holds iff for every x in A some pair (x, y) is in f. Used in def_dependent_product and def_function_space.",
   field_cmd         = Unit_id
 };
@@ -1274,7 +1274,7 @@ fun single_valued_def_entry () : Entry =
 {
   field_title       = "A class of pairs has at most one value at each point",
   field_yty         = YDef,
-  field_data        = DFm (single_valued_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_single_valued")),
   field_opt_comment = SOME "Conservative definition (def_single_valued, PPedestalDef_prf): isSingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
   field_cmd         = Unit_id
 };
@@ -3980,9 +3980,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
      "thm_subclass_of_successor"),
   ("thm_successor_member_cases", named_class_law "A member of the successor of a is a member of a or is a"
      "thm_successor_member_cases"),
-  ("thm_inter_of_equals_left", checked_class_law "The intersection of two equal classes is the first" thm_inter_of_equals_left),
-  ("thm_inter_of_equals_right", checked_class_law "The intersection of two equal classes is the second" thm_inter_of_equals_right),
-  ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
+  ("thm_inter_of_equals_left", checked_class_law "The intersection of two equal classes is the first" (Mktd1Reader.theorem "thm_inter_of_equals_left")),
+  ("thm_inter_of_equals_right", checked_class_law "The intersection of two equal classes is the second" (Mktd1Reader.theorem "thm_inter_of_equals_right")),
+  ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" (Mktd1Reader.theorem "thm_class_function_agreement")),
   ("thm_pure_graph_components", named_class_law "The components of a pair in a class of pairs are sets"
      "thm_pure_graph_components"),
   ("thm_class_function_value_is_set", named_class_law "The values of a class function are sets"
@@ -3997,9 +3997,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
      "thm_function_space_value"),
   ("thm_function_space_domain_is_set", named_class_law "The domain of a set function is a set"
      "thm_function_space_domain_is_set"),
-  ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
-  ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),
-  ("thm_recursion_graph_unique", checked_class_law "At most one global recursion solution on the ordinals" thm_recursion_graph_unique),
+  ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" (Mktd1Reader.theorem "thm_approx_coherence_on_overlap")),
+  ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" (Mktd1Reader.theorem "thm_approximation_unique")),
+  ("thm_recursion_graph_unique", checked_class_law "At most one global recursion solution on the ordinals" (Mktd1Reader.theorem "thm_recursion_graph_unique")),
   ("thm_set_by_ordinal_injection_bounds", checked_class_law "Sethood from ordinal injection bounds" (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")),
   ("thm_set_image", checked_class_law "Set images under class evaluation" (Mktd1Reader.theorem "thm_set_image")),
   ("thm_set_restriction", checked_class_law "Restricting a class function to a set" (Mktd1Reader.theorem "thm_set_restriction")),

@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/m_types.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
 use "mktd1/theories/set_rank.mktd1";
 # Coinduction on an M-type: a bisimulation relates only equal trees. So a coalgebra has at most one homomorphism into MType(F).

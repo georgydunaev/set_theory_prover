@@ -1,6 +1,8 @@
 theory MKTD1A;
 use "mktd1/theories/program_semantics.mktd1";
 use "mktd1/theories/cardinal_infinite_squares.mktd1";
+use "mktd1/theories/family_extensionality.mktd1";
+use "mktd1/theories/w_types.mktd1";
 # Expressions with variables, conditions and assignments (decision mktd1/program-expressions). Expressions and conditions are
 # trees of a W-type; their values in a state are functions given by recursion. A condition gives the set of the states in
 # which it is true, and an assignment gives a relation on states, so both are parts of the programs of program_semantics.mktd1.

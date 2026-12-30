@@ -2,6 +2,7 @@ theory MKTD1A;
 use "mktd1/theories/least_classes.mktd1";
 use "mktd1/theories/function_spaces.mktd1";
 use "mktd1/library/maps_into.ML";
+use "mktd1/theories/w_types.mktd1";
 # Recursion on a W-type: every algebra a on a class X, a((x, k)) in X for x in Dom(F) and k in Arrow(F(x), X), has exactly one
 # homomorphism H from WType(F). The computation law H((x, f)) = a((x, k)) is stated for every k with k(b) = H(f(b)) for b in F(x).
 # [WHY] The composition of H and f is the only such k, so no new symbol is needed. No hypothesis says that F(x) is a set: if it

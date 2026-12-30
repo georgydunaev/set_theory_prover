@@ -1,19 +1,9 @@
 theory MKTD1A;
-use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/single_valued_graphs.mktd1";
 use "mktd1/theories/class_function_values.mktd1";
 # A class of pairs of sets that gives each first component one second component is a class function,
 # and its value there is that second component.
 section "Class functions from their graphs";
-
-lemma lem_single_valued_graph_value : forall F x y. isSingleValued(F) --> (x, y) in F --> F(x) = y
-proof
-  take F x y; assume s m;
-  have u : forall z. (x, z) in F --> z = y proof
-    take z; assume n;
-    show by eqSym (use (fwd (unfold def_single_valued [F]) s) [x, y, z] (andI m n));
-  qed;
-  show by lem_eval_unique_pair [F, x, y] (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
-qed;
 
 lemma lem_class_function_from_graph : forall F. isPureGraph(F) --> isSingleValued(F) --> F class-function
 proof

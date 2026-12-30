@@ -233,7 +233,7 @@ struct
 
     (* [WHY] #8082: Precompute the (tag, cert) table once rather than scanning all registered
        definitions and reconstructing their formula ASTs on every recursive unfold_pair call.
-       Library files loaded after this one (mktd1/library/type_former_models.ML) register further
+       Library files loaded after this one (mktd1/theories/pure_graphs.mktd1) register further
        definitions, so a tag with no entry triggers one rebuild from the pedestal registry.
        Only certificates already admitted by PedestalDefinitions enter the table. *)
     fun compute_plain_certs_table () : (string * PedestalDefinitions.def_cert) list =

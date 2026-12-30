@@ -128,7 +128,7 @@ in
           let
             val (t,S) = (#2 (pairParts (#1 (dest_in (concl term)))),fn t => substitutionPairs (y,t))
             val image' = rw (sameTerm term' (at term image')) (In (pr (c,e)) (S t)) image'
-            val single = fwd (unf TypeFormerModels.def_single_valued_cert [S t]) (allE thm_substitution_pairs_unique [y,t])
+            val single = fwd (unf (PedestalDefinitions.lookup_cert "def_single_valued") [S t]) (allE thm_substitution_pairs_unique [y,t])
           in use (allE single [c,d,e]) (both (at image image') image') end)))
     | _ => err "thm_diagonal_unique")
 end;
