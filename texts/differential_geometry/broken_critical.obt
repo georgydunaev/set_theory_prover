@@ -115,3 +115,58 @@ Schema nonneg_terms (m : Nat) : NonnegTerms K m :=
     (m. r. nonneg_terms_next K m r) m) ;
 
 End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# ---- the slope of the energy of one piece ----
+
+# The number psi(t) g(c(t))(w, c'(t)): the product of the field psi w along c with the velocity.
+# Example: R^2 with the scalar product, c(t) = (t, 0), psi(t) = t and w = (1, 0): it is t.
+abbrevTerm endTerm (g : (Pi (x v w : Vec E) -> Scalar)) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
+    (psi : Path K (fieldNormed K)) (w : Vec E) (t : Scalar) : Scalar := psi t * ((g (c t)) w) ((c1 t) 1) ;
+# The number psi(t) g(c(t))(w, A(t)), where A is the covariant acceleration of c.
+# Example: the same c, with G = 0: it is 0.
+abbrevTerm insideTerm (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
+    (c2 : (Pi (x u : Scalar) -> Fun K (fieldNormed K) E)) (psi : Path K (fieldNormed K)) (w : Vec E) : Path K (fieldNormed K) :=
+  (fn (t : Scalar) => psi t * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : NormedSpace K) (E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
+    (T : Sets (rel (ring K))) (W : Sets (el (vecs E))) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
+    (c2 : (Pi (x u : (rel (ring K))) -> (Fun K (fieldNormed K) E))) (pa0 : IsPatch K (fieldNormed K) E T W c c1 c2)
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt)
+    (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau) (psi : Path K (fieldNormed K)) (w : (el (vecs E)))
+    (D : MapField K H H E) (DD : (Pi (x u : (el (vecs H))) -> (Fun K H E)))
+    (pa : IsPatch K H E (pushedSet K H E sigma tau T W c psi w) W (pushedCurve K H E sigma tau c psi w) D DD)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) ;
+open normed_signs K ;
+
+Schema pushed_end (t : Scalar) (i : T t)
+    : ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) ((D ((p 0) t)) dt) = endTerm K E g c c1 psi w t :=
+  (eq_trans Scalar (((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) ((D ((p 0) t)) dt)) (((g (c t)) (psi t \Scaling_E w)) ((c1 t) 1)) (endTerm K E g c c1 psi w t)
+    (eq_trans Scalar (((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) ((D ((p 0) t)) dt)) (((g (c t)) (psi t \Scaling_E w)) ((D ((p 0) t)) dt))
+      (((g (c t)) (psi t \Scaling_E w)) ((c1 t) 1))
+      (eq_map2 (Vec E) (Vec E) Scalar (x. y. ((g x) y) ((D ((p 0) t)) dt)) ((pushedCurve K H E sigma tau c psi w) ((p 0) t)) (c t) ((D ((p 0) t)) ds) (psi t \Scaling_E w)
+        (pushed_start K H E p sigma tau r c psi w t) (pushed_field em K H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa t i))
+      (eq_map (Vec E) Scalar (y. ((g (c t)) (psi t \Scaling_E w)) y) ((D ((p 0) t)) dt) ((c1 t) 1) (pushed_velocity em K H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa t i)))
+    (((snd (metric_linear_left K E W g (fst lc) (c t) (((fst (snd pa0)) t) i) ((c1 t) 1))) (psi t)) w)) ;
+Schema pushed_slope (a b : Scalar) (ab : a <= b) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t)) (En : Path K (fieldNormed K))
+    (e : EnergiesOf K H E (pushedCurve K H E sigma tau c psi w) D g p dt 0 a b En) (J : Scalar) (q : IsIntegral K (insideTerm K E g G c c1 c2 psi w) a b J)
+    : HasSlopeAt K (fieldNormed K) En 0 (endTerm K E g c c1 psi w b - endTerm K E g c c1 psi w a - J) :=
+  (slope_value K (fieldNormed K) En 0
+    (((g ((pushedCurve K H E sigma tau c psi w) ((p 0) b))) ((D ((p 0) b)) ds)) ((D ((p 0) b)) dt) - ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) a))) ((D ((p 0) a)) ds)) ((D ((p 0) a)) dt) - J)
+    (endTerm K E g c c1 psi w b - endTerm K E g c c1 psi w a - J)
+    (first_variation em K complete H E hH hE (pushedSet K H E sigma tau T W c psi w) W (pushedCurve K H E sigma tau c psi w) D DD pa g G lc p ds dt gr 0 a b ab
+      (fn (t : Scalar) (i : a <= t) (j : t <= b) => (pushed_start_inside em K H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa t ((ins t) i j))) En e J
+      (integral_same K (insideTerm K E g G c c1 c2 psi w) (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt)) a b
+        (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+          (eq_sym Scalar ((fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt)) t) ((insideTerm K E g G c c1 c2 psi w) t)
+            (pushed_pairing em K H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa g G lc t ((ins t) i j)))) J q))
+    (eq_map2 Scalar Scalar Scalar (x. y. x - y - J)
+      (((g ((pushedCurve K H E sigma tau c psi w) ((p 0) b))) ((D ((p 0) b)) ds)) ((D ((p 0) b)) dt)) (endTerm K E g c c1 psi w b)
+      (((g ((pushedCurve K H E sigma tau c psi w) ((p 0) a))) ((D ((p 0) a)) ds)) ((D ((p 0) a)) dt)) (endTerm K E g c c1 psi w a)
+      (pushed_end em K complete H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa g G lc b ((ins b) ab (fle_refl K b))) (pushed_end em K complete H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa g G lc a ((ins a) (fle_refl K a) ab)))) ;
+
+End ;
