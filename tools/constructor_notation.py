@@ -67,7 +67,7 @@ GROUPS = {
     "class-preuniverse-pred": "class-preuniverse isClassPreuniverse",
     "class-universe-pred": "class-universe isClassUniverse",
     "class-if-then-else": "if then else CIF THEN ELSE FI",
-    "let-binder": "let in", "eq-pred": "=", "in-pred": "∈", "sub-pred": "⊆",
+    "let-binder": "let in", "eq-pred": "=", "neq-pred": "≠", "in-pred": "∈", "sub-pred": "⊆",
     "universal-class-const": "V", "omega-const": "ω", "on-const": "ON",
     "power-op": "𝒫", "emptyset-const": "∅", "bigunion-op": "⋃",
     "card-leq-pred": "≼", "card-lt-pred": "< ≺", "card-op": "|",
