@@ -10,12 +10,26 @@
 # Proved:
 # - base_from_metric: the balls around 0 of a compatible distance give a countable base;
 # - gauges_same_topology: the Minkowski functionals of the hulls of the U n give the same open sets as the family p;
+# - reciprocal_weights: 1/(n + 1) can be taken for the numbers w n that countable_seminorms.obt asks for;
 # - base_gauges_exist: there are such functionals (premises: excluded middle, the supremum law and unique choice).
 #
 # [WHY] The notes choose a convex set in each U n. The hull of U n needs no choice: if U n lies in a convex and balanced set, so does its hull.
 use "countable_seminorms.obt";
 use "continuous_seminorms.obt";
 use "vector_topology.obt";
+use "hilbert_space.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open scalar_signs K ;
+Schema reciprocal_at_most_one (n : Nat) : freciprocal K n <= 1 :=
+  (fle_eq K (freciprocal K n * 1) (freciprocal K n) (freciprocal K n * fnat K (succ n)) 1 (calc freciprocal K n * 1 = freciprocal K n by algebra) (finv_left K (fnat K (succ n)) (fpos_ne_zero K (fnat K (succ n)) (fnat_succ_pos K n)))
+    (fmul_le K 1 (fnat K (succ n)) (freciprocal K n) (fst (freciprocal_pos K n)) (fle_eq K 1 1 (1 + fnat K n) (fnat K n + 1) (refl 1) (calc 1 + fnat K n = fnat K n + 1 by algebra) (fle_add_nonneg K 1 (fnat K n) (fnat_nonneg K n))))) ;
+# the numbers 1/(n + 1) can be taken for w n
+Schema reciprocal_weights : IsNullWeights K (fn (n : Nat) => freciprocal K n) :=
+  (both (Forall (n : Nat) -> Both (0 < freciprocal K n) (freciprocal K n <= 1)) (Forall (d : Scalar) (d0 : 0 < d) -> (Exists (N : Nat) * (Forall (k : Nat) -> freciprocal K (nadd N k) <= d)))
+    (fn (n : Nat) => both (0 < freciprocal K n) (freciprocal K n <= 1) (freciprocal_pos K n) (reciprocal_at_most_one em K complete n)) (fn (d : Scalar) (d0 : 0 < d) => freciprocals_vanish em K complete d d0)) ;
+
+End ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) ;
 open scalar_signs K ;
