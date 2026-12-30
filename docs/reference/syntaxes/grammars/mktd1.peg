@@ -1,7 +1,7 @@
 %lexemes
 skip    [ \t\n\v\f\r]+
 skip    #[^\n]*
-MARK    :=|<-->|<->|-->|->|=<=|<=|!=|c=|u\+|n\+|/\\|\\/|exists!|[()\[\]{}|,:.;=<~!]
+MARK    :=|=>|<-->|<->|-->|->|=<=|<=|!=|c=|u\+|n\+|/\\|\\/|exists!|[()\[\]{}|,:.;=<~!]
 STRING  "[^"\n]*"
 NAME    (\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'{])|[A-Za-z_](-[A-Za-z]|[A-Za-z0-9_'])*|[0-9]+
 %syntax
@@ -14,16 +14,21 @@ declaration <- 'use' STRING ';'
              / 'definition' NAME names? ':' (atomic '<-->' formula / class '=' class) ';'
              / 'defAlias' NAME ':=' NAME ';'
              / 'discouraged' NAME ':' NAME ('use' (!'allowed' NAME)+)? ('allowed' NAME+)? ';'
-             / 'rule' NAME ('[' NAME* ']')? ('(' NAME ':' formula ')')* ':' formula block ';'
+             / 'rule' NAME ('[' (NAME names?)* ']')? ('(' NAME ':' formula ')')* ':' formula block ';'
              / 'lemma' NAME ':' formula block ';'
 names       <- '(' NAME* ')'
-block       <- 'proof' (opening / fact)* (obtain (fact / obtain)*)? show 'qed'
-opening     <- 'take' NAME+ ';' / 'assume' NAME ':' formula ';'
-fact        <- 'have' NAME ':' formula ('by' reason / block) ';' / 'note' NAME '=' reason ';'
-obtain      <- 'obtain' (!'where' NAME)+ 'where' NAME ':' formula 'by' reason ';'
-show        <- 'show' formula ('by' reason / block) ';'
+block       <- 'proof' steps 'qed'
+steps       <- (opening / fact)* (obtain (fact / obtain)*)? (show / 'parts' ';' part+ / 'cases' reason ';' case+)
+part        <- 'part' ('by' reason / ';' steps 'qed') ';'
+case        <- 'case' NAME ('by' reason / ';' steps 'qed') ';'
+opening     <- 'take' NAME+ ';' / 'assume' (NAME ':' formula / NAME+) ';'
+fact        <- 'have' NAME ':' formula given / 'note' NAME '=' reason ';'
+obtain      <- 'obtain' (!'where' NAME)+ 'where' NAME (':' formula)? 'by' reason ';'
+show        <- 'show' (given / formula given)
+given       <- ('by' reason / block) ';'
 reason      <- '(' reason ')' / 'rewrite' '[' reason (',' reason)* ']' evidence / NAME evidence*
-evidence    <- '(' reason ')' / '[' (class (',' class)*)? ']' / '{' formula '}' / NAME
+evidence    <- '(' reason ')' / '[' (instance (',' instance)*)? ']' / '{' formula '}' / NAME
+instance    <- NAME+ '=>' class / class
 formula     <- implication (('<-->' / '<->') formula)?
 implication <- disjunct (('-->' / '->') implication)?
 disjunct    <- conjunct ('\/' conjunct)*

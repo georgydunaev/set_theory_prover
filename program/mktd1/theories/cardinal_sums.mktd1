@@ -1,0 +1,350 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/theories/injections.mktd1";
+use "mktd1/theories/class_injection_bounds.mktd1";
+use "mktd1/theories/dunaev_pair_parts.mktd1";
+# The disjoint sum of two classes; its size is the sum of the cardinalities. The laws of addition and distributivity hold
+# for all classes. Nearly all of them follow from lem_union_into_disjoint_parts.
+section "Sums of classes";
+abbrevTerm X (A B) := ClassProduct(A, B);
+
+definition def_class_sum (A B) : ClassSum(A, B) = ClassProduct(A, {set0}) u+ ClassProduct(B, {set1});
+
+# Members of P go to U, the other members of Q to W.
+lemma lem_union_into_disjoint_parts : forall P Q U W C. P <= U --> Q <= W --> U c= C --> W c= C --> (forall x. ~(x in U /\ x in W)) --> P u+ Q <= C
+proof
+  take P Q U W C; assume k l s t d;
+  obtain f where u : f class-function /\ (P c= Dom(f) /\ ((forall x. x in P --> f(x) in U) /\ (forall x y. x in P --> y in P --> f(x) = f(y) --> x = y))) by lem_injection_values [P, U] k;
+  obtain h where v : h class-function /\ (Q c= Dom(h) /\ ((forall x. x in Q --> h(x) in W) /\ (forall x y. x in Q --> y in Q --> h(x) = h(y) --> x = y))) by lem_injection_values [Q, W] l;
+  note p = andE2 (andE2 u);
+  note q = andE2 (andE2 v);
+  # the two places of x, with the value of the term there
+  have c : forall x. x in P u+ Q --> x in P /\ (CIF x in P THEN f(x) ELSE h(x) FI) = f(x) \/ x in Q /\ (CIF x in P THEN f(x) ELSE h(x) FI) = h(x) proof
+    take x; assume m;
+    have a : x in P --> x in P /\ (CIF x in P THEN f(x) ELSE h(x) FI) = f(x) \/ x in Q /\ (CIF x in P THEN f(x) ELSE h(x) FI) = h(x) proof
+      assume n;
+      show by orI1 (andI n (use (if_true {x in P} [f(x), h(x)]) n));
+    qed;
+    have b : ~(x in P) --> x in P /\ (CIF x in P THEN f(x) ELSE h(x) FI) = f(x) \/ x in Q /\ (CIF x in P THEN f(x) ELSE h(x) FI) = h(x) proof
+      assume n;
+      cases andE2 (fwd (elem def_binary_union [P, Q] [x]) m);
+      case i by botE (negE n i);
+      case i by orI2 (andI i (use (if_false {x in P} [f(x), h(x)]) n));
+    qed;
+    show by cases a b;
+  qed;
+  have r : forall x. x in P u+ Q --> (CIF x in P THEN f(x) ELSE h(x) FI) in C proof
+    take x; assume m;
+    cases c [x] m;
+    case i by rewrite [andE2 i] (subE s (use (andE1 p) [x] (andE1 i)));
+    case i by rewrite [andE2 i] (subE t (use (andE1 q) [x] (andE1 i)));
+  qed;
+  have n : forall x y. x in P --> y in Q --> f(x) = h(y) --> x = y proof
+    take x y; assume m n e;
+    have w : f(x) in W by rewrite [e] (use (andE1 q) [y] n);
+    show by botE (negE (d [f(x)]) (andI (use (andE1 p) [x] m) w));
+  qed;
+  have i : forall x y. x in P u+ Q --> y in P u+ Q --> (CIF x in P THEN f(x) ELSE h(x) FI) = (CIF y in P THEN f(y) ELSE h(y) FI) --> x = y proof
+    take x y; assume a b e;
+    cases c [x] a;
+    case g;
+      cases c [y] b;
+      case j by use (andE2 p) [x, y] (andE1 g) (andE1 j) (eqTrans (eqSym (andE2 g)) (eqTrans e (andE2 j)));
+      case j by n [x, y] (andE1 g) (andE1 j) (eqTrans (eqSym (andE2 g)) (eqTrans e (andE2 j)));
+    qed;
+    case g;
+      cases c [y] b;
+      case j by eqSym (n [y, x] (andE1 j) (andE1 g) (eqSym (eqTrans (eqSym (andE2 g)) (eqTrans e (andE2 j)))));
+      case j by use (andE2 q) [x, y] (andE1 g) (andE1 j) (eqTrans (eqSym (andE2 g)) (eqTrans e (andE2 j)));
+    qed;
+  qed;
+  show by injection [P u+ Q, C, x => (CIF x in P THEN f(x) ELSE h(x) FI)] r i;
+qed;
+
+lemma lem_sum_tags_differ : ~(set0 = set1)
+proof
+  have n : set0 = set1 --> Bot proof
+    assume e;
+    have m : set0 in {set0} by bwd (elem def_singleton [set0] [set0]) (andI (andE1 (andE1 lem_tag_members)) (refl [set0]));
+    show by negE (lem_empty_set_has_no_member [set0]) (subE (eqSub1 (eqTrans (eqTrans (eqSym thm_set1_singleton) (eqSym e)) (unfold def_set0 []))) m);
+  qed;
+  show by negI n;
+qed;
+
+# K x {t} has the size of K.
+lemma lem_tagged_copies : forall K. (K <= ClassProduct(K, {set0}) /\ ClassProduct(K, {set0}) <= K) /\ (K <= ClassProduct(K, {set1}) /\ ClassProduct(K, {set1}) <= K)
+proof
+  take K;
+  have c : forall t. t set --> K <= X(K, {t}) /\ X(K, {t}) <= K proof
+    take t; assume s;
+    note h = fwd (thm_cardinality_eq_iff [X(K, {t}), K]) (thm_class_product_singleton [K, t] s);
+    show by andI (andE2 h) (andE1 h);
+  qed;
+  show by andI (c [set0] (andE1 (andE1 lem_tag_members))) (c [set1] (andE2 (andE1 lem_tag_members)));
+qed;
+
+lemma lem_tagged_parts_disjoint : forall A B. (forall x. ~(x in ClassProduct(A, {set0}) /\ x in ClassProduct(B, {set1})))
+proof
+  take A B x;
+  have n : x in X(A, {set0}) /\ x in X(B, {set1}) --> Bot proof
+    assume h;
+    show by negE lem_sum_tags_differ (eqTrans (eqSym (thm_product_with_singleton_tag [A, set0, x] (andE1 h))) (thm_product_with_singleton_tag [B, set1, x] (andE2 h)));
+  qed;
+  show by negI n;
+qed;
+
+lemma lem_class_sum_members : forall A B z. z in ClassSum(A, B) <--> z in ClassProduct(A, {set0}) \/ z in ClassProduct(B, {set1})
+proof
+  take A B z;
+  note d = unfold def_class_sum [A, B];
+  note u = elem def_binary_union [X(A, {set0}), X(B, {set1})] [z];
+  parts;
+  part;
+    assume m;
+    show by andE2 (fwd u (subE (eqSub1 d) m));
+  qed;
+  part;
+    assume h;
+    have s : z set proof
+      cases h;
+      case i by in_set i;
+      case i by in_set i;
+    qed;
+    show by subE (eqSub2 d) (bwd u (andI s h));
+  qed;
+qed;
+
+lemma lem_class_sum_parts : forall A B. ClassProduct(A, {set0}) c= ClassSum(A, B) /\ ClassProduct(B, {set1}) c= ClassSum(A, B)
+proof
+  take A B;
+  have p : X(A, {set0}) c= ClassSum(A, B) proof
+    parts;
+    part;
+      take z; assume m;
+      show by bwd (lem_class_sum_members [A, B, z]) (orI1 {z in X(B, {set1})} m);
+    qed;
+  qed;
+  have q : X(B, {set1}) c= ClassSum(A, B) proof
+    parts;
+    part;
+      take z; assume m;
+      show by bwd (lem_class_sum_members [A, B, z]) (orI2 {z in X(A, {set0})} m);
+    qed;
+  qed;
+  show by andI p q;
+qed;
+
+lemma lem_tagged_in : forall K t x. x in K --> t set --> (x, t) in ClassProduct(K, {t})
+proof
+  take K t x; assume m s;
+  show by lem_pair_in_class_product [K, {t}, x, t] m (bwd (elem def_singleton [t] [t]) (andI s (refl [t])));
+qed;
+
+lemma thm_class_sum_left_member : forall A B x. x in A --> (x, set0) in ClassSum(A, B)
+proof
+  take A B x; assume m;
+  show by subE (andE1 (lem_class_sum_parts [A, B])) (lem_tagged_in [A, set0, x] m (andE1 (andE1 lem_tag_members)));
+qed;
+
+lemma thm_class_sum_right_member : forall A B x. x in B --> (x, set1) in ClassSum(A, B)
+proof
+  take A B x; assume m;
+  show by subE (andE2 (lem_class_sum_parts [A, B])) (lem_tagged_in [B, set1, x] m (andE2 (andE1 lem_tag_members)));
+qed;
+
+# Disjoint subclasses U, W of C of at least the sizes of A and B leave room for A + B.
+lemma lem_class_sum_into_disjoint_parts : forall A B U W C. A <= U --> B <= W --> U c= C --> W c= C --> (forall x. ~(x in U /\ x in W)) --> ClassSum(A, B) <= C
+proof
+  take A B U W C; assume k l s t d;
+  note a = thm_card_less_eq_transitive [X(A, {set0}), A, U] (andE2 (andE1 (lem_tagged_copies [A]))) k;
+  note b = thm_card_less_eq_transitive [X(B, {set1}), B, W] (andE2 (andE2 (lem_tagged_copies [B]))) l;
+  show by rewrite [unfold def_class_sum [A, B]] (lem_union_into_disjoint_parts [X(A, {set0}), X(B, {set1}), U, W, C] a b s t d);
+qed;
+
+lemma thm_union_injects_into_sum : forall A B. A u+ B <= ClassSum(A, B)
+proof
+  take A B;
+  note s = lem_class_sum_parts [A, B];
+  show by lem_union_into_disjoint_parts [A, B, X(A, {set0}), X(B, {set1}), ClassSum(A, B)] (andE1 (andE1 (lem_tagged_copies [A]))) (andE1 (andE2 (lem_tagged_copies [B]))) (andE1 s) (andE2 s) (lem_tagged_parts_disjoint [A, B]);
+qed;
+
+lemma thm_class_injects_into_sum : forall A B. A <= ClassSum(A, B)
+proof
+  take A B;
+  show by thm_card_less_eq_transitive [A, X(A, {set0}), ClassSum(A, B)] (andE1 (andE1 (lem_tagged_copies [A]))) (thm_subclass_implies_card_less_eq [X(A, {set0}), ClassSum(A, B)] (andE1 (lem_class_sum_parts [A, B])));
+qed;
+
+lemma thm_class_sum_monotone : forall A B C D. A <= C --> B <= D --> ClassSum(A, B) <= ClassSum(C, D)
+proof
+  take A B C D; assume k l;
+  note s = lem_class_sum_parts [C, D];
+  note a = thm_card_less_eq_transitive [A, C, X(C, {set0})] k (andE1 (andE1 (lem_tagged_copies [C])));
+  note b = thm_card_less_eq_transitive [B, D, X(D, {set1})] l (andE1 (andE2 (lem_tagged_copies [D])));
+  show by lem_class_sum_into_disjoint_parts [A, B, X(C, {set0}), X(D, {set1}), ClassSum(C, D)] a b (andE1 s) (andE2 s) (lem_tagged_parts_disjoint [C, D]);
+qed;
+
+lemma thm_class_sum_cardinality_cong : forall A B C D. |A| = |C| --> |B| = |D| --> |ClassSum(A, B)| = |ClassSum(C, D)|
+proof
+  take A B C D; assume k l;
+  note a = fwd (thm_cardinality_eq_iff [A, C]) k;
+  note b = fwd (thm_cardinality_eq_iff [B, D]) l;
+  show by thm_cantor_bernstein [ClassSum(A, B), ClassSum(C, D)] (thm_class_sum_monotone [A, B, C, D] (andE1 a) (andE1 b)) (thm_class_sum_monotone [C, D, A, B] (andE2 a) (andE2 b));
+qed;
+
+lemma lem_disjoint_symmetric : forall U W. (forall x. ~(x in U /\ x in W)) --> (forall x. ~(x in W /\ x in U))
+proof
+  take U W; assume d;
+  show proof
+    take x;
+    have n : x in W /\ x in U --> Bot proof
+      assume h;
+      show by negE (d [x]) (andI (andE2 h) (andE1 h));
+    qed;
+    show by negI n;
+  qed;
+qed;
+
+lemma lem_class_sum_swap : forall A B. ClassSum(A, B) <= ClassSum(B, A)
+proof
+  take A B;
+  note s = lem_class_sum_parts [B, A];
+  show by lem_class_sum_into_disjoint_parts [A, B, X(A, {set1}), X(B, {set0}), ClassSum(B, A)] (andE1 (andE2 (lem_tagged_copies [A]))) (andE1 (andE1 (lem_tagged_copies [B]))) (andE2 s) (andE1 s) (lem_disjoint_symmetric [X(B, {set0}), X(A, {set1})] (lem_tagged_parts_disjoint [B, A]));
+qed;
+
+lemma thm_class_sum_commutative : forall A B. |ClassSum(A, B)| = |ClassSum(B, A)|
+proof
+  take A B;
+  show by thm_cantor_bernstein [ClassSum(A, B), ClassSum(B, A)] (lem_class_sum_swap [A, B]) (lem_class_sum_swap [B, A]);
+qed;
+
+lemma thm_class_sum_empty : forall A. |ClassSum(A, EmptySet)| = |A|
+proof
+  take A;
+  have d : forall x. ~(x in A /\ x in EmptySet) proof
+    take x;
+    have n : x in A /\ x in EmptySet --> Bot proof
+      assume h;
+      show by negE (lem_empty_set_has_no_member [x]) (andE2 h);
+    qed;
+    show by negI n;
+  qed;
+  note i = lem_class_sum_into_disjoint_parts [A, EmptySet, A, EmptySet, A] (lem_card_less_eq_reflexive [A]) (lem_card_less_eq_reflexive [EmptySet]) (eqSub1 (refl [A])) (thm_empty_set_is_subclass [A]) d;
+  show by thm_cantor_bernstein [ClassSum(A, EmptySet), A] i (thm_class_injects_into_sum [A, EmptySet]);
+qed;
+
+# Products with disjoint factors on the right are disjoint.
+lemma lem_products_disjoint : forall A P Q. (forall x. ~(x in P /\ x in Q)) --> (forall x. ~(x in ClassProduct(A, P) /\ x in ClassProduct(A, Q)))
+proof
+  take A P Q; assume d;
+  show proof
+    take x;
+    have n : x in X(A, P) /\ x in X(A, Q) --> Bot proof
+      assume h;
+      show by negE (d [pr2(x)]) (andI (andE1 (andE2 (lem_class_product_projections [A, P, x] (andE1 h)))) (andE1 (andE2 (lem_class_product_projections [A, Q, x] (andE2 h)))));
+    qed;
+    show by negI n;
+  qed;
+qed;
+
+lemma lem_class_product_right_subclass : forall A P Q. P c= Q --> ClassProduct(A, P) c= ClassProduct(A, Q)
+proof
+  take A P Q; assume s;
+  parts;
+  part;
+    take z; assume m;
+    note j = lem_class_product_projections [A, P, z] m;
+    show by rewrite [andE2 (andE2 j)] (lem_pair_in_class_product [A, Q, pr1(z), pr2(z)] (andE1 j) (subE s (andE1 (andE2 j))));
+  qed;
+qed;
+
+# A x B, A x C <= A x (B x {set0}), A x (C x {set1})
+lemma lem_class_product_sum_join : forall A B C. ClassSum(ClassProduct(A, B), ClassProduct(A, C)) <= ClassProduct(A, ClassSum(B, C))
+proof
+  take A B C;
+  note s = lem_class_sum_parts [B, C];
+  note r = lem_card_less_eq_reflexive [A];
+  note k = thm_class_product_monotone [A, B, A, X(B, {set0})] r (andE1 (andE1 (lem_tagged_copies [B])));
+  note l = thm_class_product_monotone [A, C, A, X(C, {set1})] r (andE1 (andE2 (lem_tagged_copies [C])));
+  note t = lem_class_product_right_subclass [A, X(B, {set0}), ClassSum(B, C)] (andE1 s);
+  note u = lem_class_product_right_subclass [A, X(C, {set1}), ClassSum(B, C)] (andE2 s);
+  show by lem_class_sum_into_disjoint_parts [X(A, B), X(A, C), X(A, X(B, {set0})), X(A, X(C, {set1})), X(A, ClassSum(B, C))] k l t u (lem_products_disjoint [A, X(B, {set0}), X(C, {set1})] (lem_tagged_parts_disjoint [B, C]));
+qed;
+
+lemma lem_class_product_sum_split : forall A B C. ClassProduct(A, ClassSum(B, C)) <= ClassSum(ClassProduct(A, B), ClassProduct(A, C))
+proof
+  take A B C;
+  have s : forall z. z in X(A, ClassSum(B, C)) --> z in X(A, X(B, {set0})) u+ X(A, X(C, {set1})) proof
+    take z; assume m;
+    note j = lem_class_product_projections [A, ClassSum(B, C), z] m;
+    have h : z in X(A, X(B, {set0})) \/ z in X(A, X(C, {set1})) proof
+      cases fwd (lem_class_sum_members [B, C, pr2(z)]) (andE1 (andE2 j));
+      case i by orI1 (rewrite [andE2 (andE2 j)] (lem_pair_in_class_product [A, X(B, {set0}), pr1(z), pr2(z)] (andE1 j) i));
+      case i by orI2 (rewrite [andE2 (andE2 j)] (lem_pair_in_class_product [A, X(C, {set1}), pr1(z), pr2(z)] (andE1 j) i));
+    qed;
+    show by bwd (elem def_binary_union [X(A, X(B, {set0})), X(A, X(C, {set1}))] [z]) (andI (in_set m) h);
+  qed;
+  note r = lem_card_less_eq_reflexive [A];
+  note k = thm_class_product_monotone [A, X(B, {set0}), A, B] r (andE2 (andE1 (lem_tagged_copies [B])));
+  note l = thm_class_product_monotone [A, X(C, {set1}), A, C] r (andE2 (andE2 (lem_tagged_copies [C])));
+  note u = thm_card_less_eq_transitive [X(A, X(B, {set0})) u+ X(A, X(C, {set1})), ClassSum(X(A, X(B, {set0})), X(A, X(C, {set1}))), ClassSum(X(A, B), X(A, C))] (thm_union_injects_into_sum [X(A, X(B, {set0})), X(A, X(C, {set1}))]) (thm_class_sum_monotone [X(A, X(B, {set0})), X(A, X(C, {set1})), X(A, B), X(A, C)] k l);
+  show by thm_card_less_eq_transitive [X(A, ClassSum(B, C)), X(A, X(B, {set0})) u+ X(A, X(C, {set1})), ClassSum(X(A, B), X(A, C))] (thm_subclass_implies_card_less_eq [X(A, ClassSum(B, C)), X(A, X(B, {set0})) u+ X(A, X(C, {set1}))] (subI s)) u;
+qed;
+
+lemma thm_class_product_distributive : forall A B C. |ClassProduct(A, ClassSum(B, C))| = |ClassSum(ClassProduct(A, B), ClassProduct(A, C))|
+proof
+  take A B C;
+  show by thm_cantor_bernstein [X(A, ClassSum(B, C)), ClassSum(X(A, B), X(A, C))] (lem_class_product_sum_split [A, B, C]) (lem_class_product_sum_join [A, B, C]);
+qed;
+
+# (A + B) + C goes to A + (B x {set0}) and (C x {set1}) x {set1}.
+lemma lem_class_sum_associate : forall A B C. ClassSum(ClassSum(A, B), C) <= ClassSum(A, ClassSum(B, C))
+proof
+  take A B C;
+  note s = lem_class_sum_parts [A, ClassSum(B, C)];
+  note t = lem_class_sum_parts [B, C];
+  have m : forall P Q x. P c= Q --> x in X(P, {set1}) --> x in X(Q, {set1}) proof
+    take P Q x; assume h m;
+    note j = lem_class_product_projections [P, {set1}, x] m;
+    show by rewrite [andE2 (andE2 j)] (lem_pair_in_class_product [Q, {set1}, pr1(x), pr2(x)] (subE h (andE1 j)) (andE1 (andE2 j)));
+  qed;
+  have u : forall x. x in ClassSum(A, X(B, {set0})) --> x in ClassSum(A, ClassSum(B, C)) proof
+    take x; assume h;
+    cases fwd (lem_class_sum_members [A, X(B, {set0}), x]) h;
+    case i by subE (andE1 s) i;
+    case i by subE (andE2 s) (m [X(B, {set0}), ClassSum(B, C), x] (andE1 t) i);
+  qed;
+  have w : forall x. x in X(X(C, {set1}), {set1}) --> x in ClassSum(A, ClassSum(B, C)) proof
+    take x; assume h;
+    show by subE (andE2 s) (m [X(C, {set1}), ClassSum(B, C), x] (andE2 t) h);
+  qed;
+  have d : forall x. ~(x in ClassSum(A, X(B, {set0})) /\ x in X(X(C, {set1}), {set1})) proof
+    take x;
+    have n : x in ClassSum(A, X(B, {set0})) /\ x in X(X(C, {set1}), {set1}) --> Bot proof
+      assume h;
+      cases fwd (lem_class_sum_members [A, X(B, {set0}), x]) (andE1 h);
+      case i by negE (lem_tagged_parts_disjoint [A, X(C, {set1}), x]) (andI i (andE2 h));
+      case i by negE (lem_tagged_parts_disjoint [B, C, pr1(x)]) (andI (andE1 (lem_class_product_projections [X(B, {set0}), {set1}, x] i)) (andE1 (lem_class_product_projections [X(C, {set1}), {set1}, x] (andE2 h))));
+    qed;
+    show by negI n;
+  qed;
+  note a = thm_class_sum_monotone [A, B, A, X(B, {set0})] (lem_card_less_eq_reflexive [A]) (andE1 (andE1 (lem_tagged_copies [B])));
+  note c = thm_card_less_eq_transitive [C, X(C, {set1}), X(X(C, {set1}), {set1})] (andE1 (andE2 (lem_tagged_copies [C]))) (andE1 (andE2 (lem_tagged_copies [X(C, {set1})])));
+  show by lem_class_sum_into_disjoint_parts [ClassSum(A, B), C, ClassSum(A, X(B, {set0})), X(X(C, {set1}), {set1}), ClassSum(A, ClassSum(B, C))] a c (subI u) (subI w) d;
+qed;
+
+# The second injection goes through the first one and three exchanges of terms.
+lemma thm_class_sum_associative : forall A B C. |ClassSum(ClassSum(A, B), C)| = |ClassSum(A, ClassSum(B, C))|
+proof
+  take A B C;
+  note a = thm_card_less_eq_transitive [ClassSum(A, ClassSum(B, C)), ClassSum(ClassSum(B, C), A), ClassSum(B, ClassSum(C, A))] (lem_class_sum_swap [A, ClassSum(B, C)]) (lem_class_sum_associate [B, C, A]);
+  note b = thm_card_less_eq_transitive [ClassSum(B, ClassSum(C, A)), ClassSum(ClassSum(C, A), B), ClassSum(C, ClassSum(A, B))] (lem_class_sum_swap [B, ClassSum(C, A)]) (lem_class_sum_associate [C, A, B]);
+  note c = thm_card_less_eq_transitive [ClassSum(A, ClassSum(B, C)), ClassSum(B, ClassSum(C, A)), ClassSum(C, ClassSum(A, B))] a b;
+  show by thm_cantor_bernstein [ClassSum(ClassSum(A, B), C), ClassSum(A, ClassSum(B, C))] (lem_class_sum_associate [A, B, C]) (thm_card_less_eq_transitive [ClassSum(A, ClassSum(B, C)), ClassSum(C, ClassSum(A, B)), ClassSum(ClassSum(A, B), C)] c (lem_class_sum_swap [C, ClassSum(A, B)]));
+qed;
+
+lemma thm_class_sum_set : forall A B. A set --> B set --> ClassSum(A, B) set
+proof
+  take A B; assume a b;
+  note t = andE1 lem_tag_members;
+  show by rewrite [unfold def_class_sum [A, B]] (lem_binary_union_set [X(A, {set0}), X(B, {set1})] (andI (thm_class_product_set [A, {set0}] a (thm_singleton_is_set [set0] (andE1 t))) (thm_class_product_set [B, {set1}] b (thm_singleton_is_set [set1] (andE2 t)))));
+qed;

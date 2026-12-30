@@ -1,0 +1,55 @@
+theory MKTD1A;
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/class_maps.mktd1";
+use "mktd1/library/class_injections.ML";
+# A <= B says that a class function maps A into B one to one. Here it is made from a term, x |-> T(x), and taken apart again.
+section "Injections";
+
+lemma lem_card_less_eq_from_injection : forall G A B. G class-function --> Dom(G) = A --> G[A] c= B --> G injective --> A <= B
+proof
+  take G A B; assume f d r i;
+  show by bwd (unfold def_card_less_eq [A, B]) (exI [G] (andI (bwd (thm_class_map_by_image [G, A, B]) (andI (andI f d) r)) i));
+qed;
+
+# A is mapped into B by x |-> T(x).
+rule injection [A B T(x)] (r : forall xv. xv in A --> T(xv) in B) (i : forall xv yv. xv in A --> yv in A --> T(xv) = T(yv) --> xv = yv) : A <= B
+proof
+  have s : forall xv. xv in A --> T(xv) set proof
+    take xv; assume m;
+    show by in_set (r [xv] m);
+  qed;
+  obtain fv where g : fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv))) by class_function [A, xv => T(xv)] s;
+  note v = andE2 (andE2 g);
+  have c : forall yv. yv in fv[A] --> yv in B proof
+    take yv; assume m;
+    obtain av where h : av in A /\ fv(av) = yv by andE2 (fwd (elem def_relational_image [fv, A] [yv]) m);
+    show by rewrite [eqTrans (eqSym (andE2 h)) (v [av] (andE1 h))] (r [av] (andE1 h));
+  qed;
+  have o : forall x y. (x in Dom(fv) /\ y in Dom(fv)) /\ fv(x) = fv(y) --> x = y proof
+    take xv yv; assume m;
+    note mx = subE (eqSub1 (andE1 (andE2 g))) (andE1 (andE1 m));
+    note my = subE (eqSub1 (andE1 (andE2 g))) (andE2 (andE1 m));
+    show by i [xv, yv] mx my (eqTrans (eqSym (v [xv] mx)) (eqTrans (andE2 m) (v [yv] my)));
+  qed;
+  show by lem_card_less_eq_from_injection [fv, A, B] (andE1 g) (andE1 (andE2 g)) (subI c) (lem_injective_from_values [fv] o);
+qed;
+
+# An injection is used through its values.
+lemma lem_injection_values : forall A B. A <= B --> (exists f. f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> f(x) in B) /\ (forall x y. x in A --> y in A --> f(x) = f(y) --> x = y))))
+proof
+  take A B; assume l;
+  obtain g where w : g:A -> B /\ g injective by fwd (unfold def_card_less_eq [A, B]) l;
+  note k = fwd (thm_class_map_by_image [g, A, B]) (andE1 w);
+  note cf = andE1 (andE1 k);
+  note dom = eqSub2 (andE2 (andE1 k));
+  have v : forall x. x in A --> g(x) in B proof
+    take x; assume h;
+    show by subE (andE2 k) (lem_value_in_image [g, A, x] h (thm_class_function_value_is_set [g, x] cf (subE dom h)));
+  qed;
+  have i : forall x y. x in A --> y in A --> g(x) = g(y) --> x = y proof
+    take x y; assume hx hy h;
+    show by lem_injective_values [g] (andE2 w) [x, y] (andI (andI (subE dom hx) (subE dom hy)) h);
+  qed;
+  show by exI [g] (andI cf (andI dom (andI v i)));
+qed;

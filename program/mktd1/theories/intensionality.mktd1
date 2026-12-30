@@ -7,6 +7,6 @@ abbrevTerm S (X) := {u | u = X};
 
 lemma thm_intensionality : forall X Y. X set /\ Y set --> (forall W. X in W <--> Y in W) --> X = Y
 proof
-  take X Y; assume s : X set /\ Y set; assume h : forall W. X in W <--> Y in W;
-  show X = Y by eqSym (andE2 (fwd (compr [S(X)] [Y]) (fwd (inst h [S(X)]) (bwd (compr [S(X)] [X]) (andI (andE1 s) (refl [X]))))));
+  take X Y; assume s h;
+  show by eqSym (andE2 (fwd (compr [S(X)] [Y]) (fwd (h [S(X)]) (bwd (compr [S(X)] [X]) (andI (andE1 s) (refl [X]))))));
 qed;

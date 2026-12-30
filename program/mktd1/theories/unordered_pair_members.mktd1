@@ -5,18 +5,18 @@ section "Members of unordered pairs";
 
 lemma lem_upair_member_left : forall a b. a set --> a in {a,b}
 proof
-  take a b; assume h : a set;
-  show a in {a,b} by bwd (elem def_unordered_pair [a, b] [a]) (andI h (orI1 {a = b} (refl [a])));
+  take a b; assume h;
+  show by bwd (elem def_unordered_pair [a, b] [a]) (andI h (orI1 (refl [a])));
 qed;
 
 lemma lem_upair_member_right : forall a b. b set --> b in {a,b}
 proof
-  take a b; assume h : b set;
-  show b in {a,b} by bwd (elem def_unordered_pair [a, b] [b]) (andI h (orI2 {b = a} (refl [b])));
+  take a b; assume h;
+  show by bwd (elem def_unordered_pair [a, b] [b]) (andI h (orI2 (refl [b])));
 qed;
 
 lemma lem_upair_member_cases : forall a b z. z in {a,b} --> z = a \/ z = b
 proof
-  take a b z; assume m : z in {a,b};
-  show z = a \/ z = b by andE2 (fwd (elem def_unordered_pair [a, b] [z]) m);
+  take a b z; assume m;
+  show by andE2 (fwd (elem def_unordered_pair [a, b] [z]) m);
 qed;

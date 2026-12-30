@@ -10,11 +10,11 @@ lemma thm_ordinals_inductive : isIndClass(ON)
 proof
   note w = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
   have s : forall a. a in ON --> a u+ {a} in ON proof
-    take a; assume m : a in ON;
-    note o = use (lem_member_of_ordinals_is_ordinal [a]) m;
-    note p = use (thm_transitive_successor_sub_power [a]) (andE1 (fwd (unfold def_ordinal_class [a]) o));
-    note t = use (inst HeredityAx [a u+ {a}, Power(a)]) (andI p (use (inst PowSetAx [a]) (in_set m)));
-    show a u+ {a} in ON by use (lem_set_ordinal_in_ordinals [a u+ {a}]) (andI t (use (lem_successor_of_ordinal_is_ordinal [a]) o));
+    take a; assume m;
+    note o = lem_member_of_ordinals_is_ordinal [a] m;
+    note p = thm_transitive_successor_sub_power [a] (andE1 (fwd (unfold def_ordinal_class [a]) o));
+    note t = HeredityAx [a u+ {a}, Power(a)] (andI p (PowSetAx [a] (in_set m)));
+    show by lem_set_ordinal_in_ordinals [a u+ {a}] (andI t (lem_successor_of_ordinal_is_ordinal [a] o));
   qed;
-  show isIndClass(ON) by bwd (unfold def_inductive_class [ON]) (andI (use (lem_set_ordinal_in_ordinals [EmptySet]) (andI (in_set (andE1 w)) lem_empty_set_is_ordinal)) s);
+  show by bwd (unfold def_inductive_class [ON]) (andI (lem_set_ordinal_in_ordinals [EmptySet] (andI (in_set (andE1 w)) lem_empty_set_is_ordinal)) s);
 qed;

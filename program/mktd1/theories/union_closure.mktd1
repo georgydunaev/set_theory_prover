@@ -6,32 +6,32 @@ section "Closure under unions";
 
 lemma lem_union_closed_from_identity_witness : forall U f. (isTransClass(U) /\ isIndexedUnionClosed(U)) /\ (f class-function /\ (V c= Dom(f) /\ (forall a. a in V --> f(a) = a))) --> (forall x. x in U --> Union(x) in U)
 proof
-  take U f; assume h : (isTransClass(U) /\ isIndexedUnionClosed(U)) /\ (f class-function /\ (V c= Dom(f) /\ (forall a. a in V --> f(a) = a)));
+  take U f; assume h;
   show forall x. x in U --> Union(x) in U proof
-  take x; assume m : x in U;
-  note t = use (inst (fwd (unfold def_transitive_class [U]) (andE1 (andE1 h))) [x]) m;
+  take x; assume m;
+  note t = use (fwd (unfold def_transitive_class [U]) (andE1 (andE1 h))) [x] m;
   note k = andE2 (andE2 h);
   have v : forall a. a in x --> a in V /\ f(a) = a proof
-    take a; assume n : a in x;
-    note w = use (thm_set_in_universal_class [a]) (in_set n);
-    show a in V /\ f(a) = a by andI w (use (inst (andE2 k) [a]) w);
+    take a; assume n;
+    note w = thm_set_in_universal_class [a] (in_set n);
+    show by andI w (use (andE2 k) [a] w);
   qed;
   have d : forall a. a in x --> a in Dom(f) proof
-    take a; assume n : a in x;
-    show a in Dom(f) by subE (andE1 k) (andE1 (use (inst v [a]) n));
+    take a; assume n;
+    show by subE (andE1 k) (andE1 (v [a] n));
   qed;
   have l : forall b. b in f[x] --> b in x proof
-    take b; assume n : b in f[x];
+    take b; assume n;
     obtain a where q : a in x /\ f(a) = b by andE2 (fwd (elem def_relational_image [f, x] [b]) n);
-    show b in x by rewrite [eqTrans (eqSym (andE2 q)) (andE2 (use (inst v [a]) (andE1 q)))] (andE1 q);
+    show by rewrite [eqTrans (eqSym (andE2 q)) (andE2 (v [a] (andE1 q)))] (andE1 q);
   qed;
   have r : forall b. b in x --> b in f[x] proof
-    take b; assume n : b in x;
-    show b in f[x] by bwd (elem def_relational_image [f, x] [b]) (andI (in_set n) (exI {exists a. a in x /\ f(a) = b} [b] (andI n (andE2 (use (inst v [b]) n)))));
+    take b; assume n;
+    show by bwd (elem def_relational_image [f, x] [b]) (andI (in_set n) (exI [b] (andI n (andE2 (v [b] n)))));
   qed;
   note e = eqI (subI l) (subI r);
   have c : f[x] c= U by rewrite [e] t;
-  note u = use (inst (fwd (unfold def_indexed_union_closed [U]) (andE2 (andE1 h))) [x, f]) (andI m (andI (andE1 (andE2 h)) (andI (subI d) c)));
+  note u = use (fwd (unfold def_indexed_union_closed [U]) (andE2 (andE1 h))) [x, f] (andI m (andI (andE1 (andE2 h)) (andI (subI d) c)));
   show Union(x) in U by rewrite [eqSym e] u;
   qed;
 qed;

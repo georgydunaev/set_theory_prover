@@ -1,0 +1,129 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_cantor.mktd1";
+use "mktd1/theories/choice_along_ordinals.mktd1";
+# Let every member w of W have an ordinal rank R(w), and let K inject into no initial segment {v in W | R(v) c= R(w)}.
+# Then W <= K.
+section "Exhaustion by rank";
+
+lemma lem_least_rank_member : forall W R. (forall x. x in W --> R(x) in ON) --> (exists x. x in W) --> (exists x. x in W /\ (forall y. y in W --> R(x) c= R(y)))
+proof
+  take W R; assume r e;
+  have o : forall c. c in R[W] --> c in ON proof
+    take c; assume m;
+    obtain x where h : x in W /\ R(x) = c by andE2 (fwd (elem def_relational_image [R, W] [c]) m);
+    show by rewrite [eqSym (andE2 h)] (r [x] (andE1 h));
+  qed;
+  have i : forall x. x in W --> R(x) in R[W] proof
+    take x; assume m;
+    show by lem_value_in_image [R, W, x] m (in_set (r [x] m));
+  qed;
+  obtain w where a : w in W by e;
+  obtain c where l : c in R[W] /\ (forall y. y in R[W] --> c = y \/ c in y) by lem_nonempty_ordinal_subclass_has_least_element [R[W]] (subI o) (exI {exists z. z in R[W]} [R(w)] (i [w] a));
+  obtain x where h : x in W /\ R(x) = c by andE2 (fwd (elem def_relational_image [R, W] [c]) (andE1 l));
+  have b : forall y. y in W --> R(x) c= R(y) proof
+    take y; assume m;
+    cases use (andE2 l) [R(y)] (i [y] m);
+    case k by eqSub1 (eqTrans (andE2 h) k);
+    case k by rewrite [andE2 h] (lem_ordinal_member_is_subclass [R(y), c] (r [y] m) k);
+  qed;
+  show by exI [x] (andI (andE1 h) b);
+qed;
+
+# A chosen argument for each value.
+lemma lem_image_injects : forall F A. F[A] <= A
+proof
+  take F A;
+  have c : forall y. y in F[A] --> (eps t. (t in A /\ F(t) = y)) in A /\ F(eps t. (t in A /\ F(t) = y)) = y proof
+    take y; assume m;
+    obtain x where h : x in A /\ F(x) = y by andE2 (fwd (elem def_relational_image [F, A] [y]) m);
+    show by andE2 (fwd (compr [{t | t in A /\ F(t) = y}] [eps t. (t in A /\ F(t) = y)]) (use (choice [{t | t in A /\ F(t) = y}]) (exI {exists t. t set /\ (t in A /\ F(t) = y)} [x] (andI (in_set (andE1 h)) h))));
+  qed;
+  have r : forall y. y in F[A] --> (eps t. (t in A /\ F(t) = y)) in A proof
+    take y; assume m;
+    show by andE1 (c [y] m);
+  qed;
+  have i : forall y z. y in F[A] --> z in F[A] --> (eps t. (t in A /\ F(t) = y)) = (eps t. (t in A /\ F(t) = z)) --> y = z proof
+    take y z; assume m n e;
+    have t : F(eps t. (t in A /\ F(t) = y)) = z by rewrite [e] (andE2 (c [z] n));
+    show by eqTrans (eqSym (andE2 (c [y] m))) t;
+  qed;
+  show by injection [F[A], A, y => (eps t. (t in A /\ F(t) = y))] r i;
+qed;
+
+# F(a) is a member of least rank outside F[a]. If W does not inject into K, then F is one to one on K, and F(K), too, exists.
+# Then K injects into the initial segment of F(K).
+abbrevTerm Rest (s) := {x | x in W /\ ~(x in s)};
+abbrevTerm Next (s) := {x | x in Rest(s) /\ (forall y. y in Rest(s) --> R(x) c= R(y))};
+abbrevTerm Segment (w) := {v | v in W /\ R(v) c= R(w)};
+lemma thm_exhaustion_by_rank : forall K W R. K in ON --> (forall w. w in W --> R(w) in ON) --> (forall w. w in W --> ~(K <= {v | v in W /\ R(v) c= R(w)})) --> W <= K
+proof
+  take K W R; assume o r s;
+  obtain F where f : F class-function /\ (Dom(F) = ON /\ (forall a. a in ON --> (exists t. t in Next(F[a])) --> F(a) in Next(F[a]))) by choice_along_ordinals [z => Next(z)];
+  have p : forall a x. x in Rest(F[a]) --> x in W /\ ~(x in F[a]) proof
+    take a x; assume m;
+    show by andE2 (fwd (compr [Rest(F[a])] [x]) m);
+  qed;
+  have g : forall a. (exists x. x in Rest(F[a])) --> (exists x. x in Next(F[a])) proof
+    take a; assume e;
+    have k : forall x. x in Rest(F[a]) --> R(x) in ON proof
+      take x; assume m;
+      show by r [x] (andE1 (p [a, x] m));
+    qed;
+    obtain x where l : x in Rest(F[a]) /\ (forall y. y in Rest(F[a]) --> R(x) c= R(y)) by lem_least_rank_member [Rest(F[a]), R] k e;
+    show by exI [x] (bwd (compr [Next(F[a])] [x]) (andI (in_set (andE1 l)) l));
+  qed;
+  have n : ~(W <= K) --> W <= K proof
+    assume h;
+    have e : forall a. a in ON --> a c= K --> F(a) in Rest(F[a]) /\ (forall y. y in Rest(F[a]) --> R(F(a)) c= R(y)) proof
+      take a; assume m i;
+      have j : ~(exists x. x in Rest(F[a])) --> (exists x. x in Rest(F[a])) proof
+        assume u;
+        have t : forall x. x in W --> x in F[a] proof
+          take x; assume c;
+          have d : ~(x in F[a]) --> x in F[a] proof
+            assume d;
+            show by botE (negE u (exI {exists x. x in Rest(F[a])} [x] (bwd (compr [Rest(F[a])] [x]) (andI (in_set c) (andI c d)))));
+          qed;
+          show by classical d;
+        qed;
+        note l = thm_card_less_eq_transitive [F[a], a, K] (lem_image_injects [F, a]) (thm_subclass_implies_card_less_eq [a, K] i);
+        show by botE (negE h (thm_card_less_eq_transitive [W, F[a], K] (thm_subclass_implies_card_less_eq [W, F[a]] (subI t)) l));
+      qed;
+      show by andE2 (fwd (compr [Next(F[a])] [F(a)]) (use (andE2 (andE2 f)) [a] m (g [a] (classical j))));
+    qed;
+    have b : forall a. a in K --> F(a) in Rest(F[a]) /\ (forall y. y in Rest(F[a]) --> R(F(a)) c= R(y)) proof
+      take a; assume m;
+      show by e [a] (subE (thm_on_member_subclass [K] o) m) (lem_ordinal_member_is_subclass [K, a] o m);
+    qed;
+    have d : forall a b. a in K --> b in K --> a in b --> F(a) = F(b) --> Bot proof
+      take a c; assume m n l t;
+      note j = andE1 (b [c] n);
+      have v : F(c) in F[c] by rewrite [eqSym t] (lem_value_in_image [F, c, a] l (in_set (andE1 (b [a] m))));
+      show by negE (andE2 (p [c, F(c)] j)) v;
+    qed;
+    note z = p [K, F(K)] (andE1 (e [K] o (eqSub1 (refl [K]))));
+    have u : forall a. a in K --> F(a) in Segment(F(K)) proof
+      take a; assume m;
+      note j = b [a] m;
+      have y : F(K) in F[a] --> Bot proof
+        assume l;
+        show by negE (andE2 z) (subE (lem_image_monotone [F, a, K] (lem_ordinal_member_is_subclass [K, a] o m)) l);
+      qed;
+      note l = use (andE2 j) [F(K)] (bwd (compr [Rest(F[a])] [F(K)]) (andI (in_set (andE1 z)) (andI (andE1 z) (negI y))));
+      show by bwd (compr [Segment(F(K))] [F(a)]) (andI (in_set (andE1 j)) (andI (andE1 (p [a, F(a)] (andE1 j))) l));
+    qed;
+    have i : forall a b. a in K --> b in K --> F(a) = F(b) --> a = b proof
+      take a c; assume m n t;
+      note y = subE (thm_on_member_subclass [K] o) m;
+      cases use (lem_ordinal_trichotomy [a] y) [c] (subE (thm_on_member_subclass [K] o) n);
+      case l by botE (d [a, c] m n l t);
+      case l;
+        cases l;
+        case l by l;
+        case l by botE (d [c, a] n m l (eqSym t));
+      qed;
+    qed;
+    show by botE (negE (s [F(K)] (andE1 z)) (injection [K, Segment(F(K)), a => F(a)] u i));
+  qed;
+  show by classical n;
+qed;
