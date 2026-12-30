@@ -9,7 +9,7 @@
 #
 # Idea. The curves of a variation of c near c have a speed that is never 0, so L^2 <= 2 E for them. As c is shortest and has constant speed, E(c) = L(c)^2 / 2 is the
 # least energy, and its slope is 0.
-# The times run through [0, 1]. That each curve whose velocity is never 0 can be run with constant speed is not used here and not proved here.
+# The times run through [0, 1]. The first sentence of the corollary, for a curve whose speed is not constant, is in constant_speed.obt.
 # Premises: excluded middle, the supremum law, and unique choice.
 use "short_variation.obt";
 use "index_form.obt";
