@@ -128,7 +128,7 @@ Schema value_near_nested (G : Relation E) (y : Vec) : Nested E (ValueNear E G y)
       a)) ;
 
 # if two values are near y, they are near each other, and so are the x
-Schema value_near_small (G : Relation E) (l : IsLinearRelation E G) (m : Real) (m0 : ValuesLarge E G m) (y : Vec)
+Schema differences_near_small (G : Relation E) (k : KeepsDifferences E G) (m : Real) (m0 : ValuesLarge E G m) (y : Vec)
     : SmallMembers E (ValueNear E G y) :=
   (fn (e : Real) (p : pos E e) =>
     (exists_intro
@@ -143,11 +143,15 @@ Schema value_near_small (G : Relation E) (l : IsLinearRelation E G) (m : Real) (
                 (z'. v. (fcancel_le Reals m (dsq E x x') e (fst m0)
                     (fle_trans Reals (m *_R dsq E x x') (dsq E z z') (m *_R e)
                       ((((snd m0) (vsub E x x')) (vsub E z z'))
-                        (((((((fst l) x) x') z) z') (fst u)) (fst v)))
+                        (k x x' z z' (fst u) (fst v)))
                       (dsq_near_trans E z y z' (m *_R e) (snd u)
                         (dsq_near_flip E z' y (quarter E (m *_R e)) (snd v))))))
                 b))
             a))))) ;
+
+Schema value_near_small (G : Relation E) (l : IsLinearRelation E G) (m : Real) (m0 : ValuesLarge E G m) (y : Vec)
+    : SmallMembers E (ValueNear E G y) :=
+  differences_near_small E G (fst l) m m0 y ;
 
 # near x have near values
 Schema value_continuous (G : Relation E) (l : IsLinearRelation E G) (c : Real) (b : ValuesBounded E G c)
@@ -216,7 +220,7 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # one value for one x only
-Schema value_injective (G : Relation E) (l : IsLinearRelation E G) (m : Real) (m0 : ValuesLarge E G m)
+Schema differences_injective (G : Relation E) (k : KeepsDifferences E G) (m : Real) (m0 : ValuesLarge E G m)
     (x x' y : Vec) (u : (G x) y) (v : (G x') y) : x = x' :=
   (dsq_definite E x x'
     (fle_antisym Reals (dsq E x x') 0_R
@@ -226,8 +230,12 @@ Schema value_injective (G : Relation E) (l : IsLinearRelation E G) (m : Real) (m
           (calc dsq E y y
             =_R 0_R        by dsq_self E y
             =_R m *_R 0_R  by sym ring_mul_zero (ring Reals) m)
-          ((((snd m0) (vsub E x x')) (vsub E y y)) (((((((fst l) x) x') y) y) u) v))))
+          ((((snd m0) (vsub E x x')) (vsub E y y)) (k x x' y y u v))))
       (square_nonneg E (vsub E x x')))) ;
+
+Schema value_injective (G : Relation E) (l : IsLinearRelation E G) (m : Real) (m0 : ValuesLarge E G m)
+    (x x' y : Vec) (u : (G x) y) (v : (G x') y) : x = x' :=
+  differences_injective E G (fst l) m m0 x x' y u v ;
 
 End ;
 
