@@ -338,6 +338,9 @@ proof
   show s in IsZero(N, x) <--> s(x) = set0 by iff a b;
 qed;
 
+abbrevTerm Result (N y n) := (Sem(States(N)))(SetTo(N, y, n));
+abbrevTerm Choice (N x y) := RelationChoice(IsZero(N, x), Result(N, y, set1), Result(N, y, set2));
+
 # From every start state s the program ends in exactly one state.
 lemma thm_if_zero_example : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)))
 proof
@@ -347,56 +350,41 @@ proof
   note b = use (thm_true_states_power [N, EqualityCondition(VariableExpression(x), NumeralExpression(set0))]) g;
   note c1 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set1)]) g) j) (use (thm_numeral_expression [N, set1]) (andE2 n));
   note c2 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set2)]) g) j) (use (thm_numeral_expression [N, set2]) (andE3 n));
-  have m : (Sem(States(N)))(IfZeroProgram(N, x, y)) = RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by rewrite [eqSym (unfold def_if_zero_program [N, x, y])] (use (use (use (use (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)]) o) b) c1) c2);
+  have m : (Sem(States(N)))(IfZeroProgram(N, x, y)) = Choice(N, x, y) by rewrite [eqSym (unfold def_if_zero_program [N, x, y])] (use (use (use (use (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)]) o) b) c1) c2);
   note a1 = use (use (use (use (lem_numeral_assignment [N, y, set1, s, t]) g) j) (andE2 n)) h;
   note a2 = use (use (use (use (lem_numeral_assignment [N, y, set2, s, t]) g) j) (andE3 n)) h;
   note z = use (use (lem_is_zero [N, x, s]) i) h;
-  note r = lem_relation_choice_pair [IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2)), s, t];
   have yes : s(x) = set0 --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
     assume e : s(x) = set0;
-    note q = use (if_true {s(x) = set0} [set1, set2]) e;
-    have k : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) --> t = Updated(s, y, set1) proof
-      assume u : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2)));
-      have k1 : s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1)) --> t = Updated(s, y, set1) proof
-        assume v : s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1));
-        show t = Updated(s, y, set1) by fwd a1 (andE2 v);
-      qed;
-      have k2 : ~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2)) --> t = Updated(s, y, set1) proof
-        assume v : ~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2));
-        show t = Updated(s, y, set1) by botE (negE (andE1 v) (bwd z e));
-      qed;
-      show t = Updated(s, y, set1) by orE (fwd r u) k1 k2;
+    note d = bwd z e;
+    note c = use (lem_choice_where_true [IsZero(N, x), Result(N, y, set1), Result(N, y, set2), s, t]) d;
+    have k : (s, t) in Choice(N, x, y) --> t = Updated(s, y, set1) proof
+      assume u : (s, t) in Choice(N, x, y);
+      show t = Updated(s, y, set1) by fwd a1 (fwd c u);
     qed;
-    have l : t = Updated(s, y, set1) --> (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) proof
+    have l : t = Updated(s, y, set1) --> (s, t) in Choice(N, x, y) proof
       assume u : t = Updated(s, y, set1);
-      show (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by bwd r (orI1 {~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2))} (andI (bwd z e) (bwd a1 u)));
+      show (s, t) in Choice(N, x, y) by bwd c (bwd a1 u);
     qed;
-    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym (use (if_true {s(x) = set0} [set1, set2]) e)] (iff k l);
   qed;
   have no : ~(s(x) = set0) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
     assume e : ~(s(x) = set0);
-    note q = use (if_false {s(x) = set0} [set1, set2]) e;
     have f : s in IsZero(N, x) --> Bot proof
       assume v : s in IsZero(N, x);
       show Bot by negE e (fwd z v);
     qed;
-    have k : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) --> t = Updated(s, y, set2) proof
-      assume u : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2)));
-      have k1 : s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1)) --> t = Updated(s, y, set2) proof
-        assume v : s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1));
-        show t = Updated(s, y, set2) by botE (use f (andE1 v));
-      qed;
-      have k2 : ~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2)) --> t = Updated(s, y, set2) proof
-        assume v : ~(s in IsZero(N, x)) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set2));
-        show t = Updated(s, y, set2) by fwd a2 (andE2 v);
-      qed;
-      show t = Updated(s, y, set2) by orE (fwd r u) k1 k2;
+    note d = negI f;
+    note c = use (lem_choice_where_false [IsZero(N, x), Result(N, y, set1), Result(N, y, set2), s, t]) d;
+    have k : (s, t) in Choice(N, x, y) --> t = Updated(s, y, set2) proof
+      assume u : (s, t) in Choice(N, x, y);
+      show t = Updated(s, y, set2) by fwd a2 (fwd c u);
     qed;
-    have l : t = Updated(s, y, set2) --> (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) proof
+    have l : t = Updated(s, y, set2) --> (s, t) in Choice(N, x, y) proof
       assume u : t = Updated(s, y, set2);
-      show (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by bwd r (orI2 {s in IsZero(N, x) /\ (s, t) in (Sem(States(N)))(SetTo(N, y, set1))} (andI (negI f) (bwd a2 u)));
+      show (s, t) in Choice(N, x, y) by bwd c (bwd a2 u);
     qed;
-    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym (use (if_false {s(x) = set0} [set1, set2]) e)] (iff k l);
   qed;
   show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by cases yes no;
 qed;

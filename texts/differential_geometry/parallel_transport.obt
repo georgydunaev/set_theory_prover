@@ -758,160 +758,69 @@ Schema paired_constant (E : NormedSpace K) (complete : SupremumLaw K) (g : (Pi (
     (Y : Path K E) (CY : Scalar) (CY0 : 0 <= CY)
     (z : HasVelocity K E Y (appliedTo K E (alongCurve K E G c c') Y) a b CY)
     : ((g (c b)) (X b)) (Y b) = ((g (c a)) (X a)) (Y a) :=
-  ((fn (th : TameBetween K E (alongCurve K E G c c') a b (M * R) (M * R * R + M * P)) =>
-      (fn (D20 : 0 <= D * (M * R) + D * (M * R)) =>
-         (fn (F0 : 0 <= fitConstant K J R D M H) =>
-            (fn (DD0 : 0 <= D + (D * (M * R) + D * (M * R))) =>
-               (fn (DU : D + (D * (M * R) + D * (M * R)) <= D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                  =>
-                  (fn (U0 : 0 <= D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H) =>
-                     (fn
-                        (wx : Both
-                           (0 <= sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                              (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)))
-                           (PathWithin K E X (appliedTo K E (alongCurve K E G c c') X) a b
-                              (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                 (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E))) CX)) =>
-                        (fn
-                           (wy : Both
-                              (0 <= sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                 (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))
-                              (PathWithin K E Y (appliedTo K E (alongCurve K E G c c') Y) a b
-                                 (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                    (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))) CY)) =>
-                           (fn
-                              (R'0 : 0 <= sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                 (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                 (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                    (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) =>
-                              (fn (C'0 : 0 <= CX + CY) =>
-                                 zero_velocity_constant em K complete (pairedPath K E E (metricAlong K E g c) X Y) a b
-                                   ab
-                                   (productRate K (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                      (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                         (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                         (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                            (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) (CX + CY))
-                                   (product_rate_nonneg K (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                      U0
-                                      (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                         (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                         (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                            (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) R'0 (CX + CY) C'0)
-                                   (velocity_becomes_zero K (pairedPath K E E (metricAlong K E g c) X Y)
-                                      (pairedVelocity K E E (metricAlong K E g c) (metricRate K E g G c c') X
-                                         (appliedTo K E (alongCurve K E G c c') X) Y
-                                         (appliedTo K E (alongCurve K E G c c') Y)) a b
-                                      (productRate K (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                         (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                            (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                            (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                               (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) (CX + CY))
-                                      (product_velocity K E E (metricAlong K E g c) (metricRate K E g G c c') a b
-                                         (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H) U0
-                                         (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-                                            (fn (pu : W (c u)) =>
-                                               both (IsPairing K E E ((metricAlong K E g c) u))
-                                                 (PairingBelow K E E ((metricAlong K E g c) u)
-                                                    (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H))
-                                                 (fst ((h (c u)) pu))
-                                                 (below_more K E (g (c u)) D (snd ((h (c u)) pu))
-                                                    (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                                    (fle_trans K D (D + (D * (M * R) + D * (M * R)))
-                                                       (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                                       (fle_add_nonneg K D (D * (M * R) + D * (M * R)) D20) DU)))
-                                              (fst ((((fst q) u) i) j)))
-                                         (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-                                            (fn (pu : W (c u)) =>
-                                               both (IsPairing K E E ((metricRate K E g G c c') u))
-                                                 (PairingBelow K E E ((metricRate K E g G c c') u)
-                                                    (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H))
-                                                 (change_pairing K E g G W M M0 k D D0 h (c u) pu (c' u))
-                                                 (below_more K E
-                                                    (fn (v w : Vec E) => metricChange K E g G (c u) (c' u) v w)
-                                                    (D * (M * R) + D * (M * R))
-                                                    (fn (v w : Vec E) =>
-                                                       change_below K E g G W M M0 k D D0 h (c u) pu (c' u) R
-                                                         (snd ((((fst q) u) i) j)) v w)
-                                                    (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                                    (fle_trans K (D * (M * R) + D * (M * R))
-                                                       (D + (D * (M * R) + D * (M * R)))
-                                                       (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                                       (second_below K D D0 (D * (M * R) + D * (M * R))) DU)))
-                                              (fst ((((fst q) u) i) j)))
-                                         (fn (v w : Vec E) =>
-                                            velocity_larger K (fieldNormed K)
-                                              (fn (t : Scalar) => (((metricAlong K E g c) t) v) w)
-                                              (fn (t : Scalar) => (((metricRate K E g G c c') t) v) w) a b
-                                              (fitConstant K J R D M H * |v|_E * |w|_E)
-                                              ((D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H) * |v|_E *
-                                                 |w|_E)
-                                              (fmul_le_right K (fitConstant K J R D M H * |v|_E)
-                                                 ((D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H) * |v|_E)
-                                                 (|w|_E) (norm_nonneg K E w)
-                                                 (fmul_le_right K (fitConstant K J R D M H)
-                                                    (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H)
-                                                    (|v|_E) (norm_nonneg K E v)
-                                                    (second_below K (D + (D * (M * R) + D * (M * R))) DD0
-                                                       (fitConstant K J R D M H))))
-                                              (((metric_velocity K E g G c c' W M M0 k D D0 h a b R R0 P q H y J J0 f)
-                                                  v) w))
-                                         (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                            (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                            (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                               (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) R'0 (CX + CY) X
-                                         (appliedTo K E (alongCurve K E G c c') X)
-                                         (within_more K E X (appliedTo K E (alongCurve K E G c c') X) a b
-                                            (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                               (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E))) CX (snd wx)
-                                            (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                               (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                               (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                                  (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))))
-                                            (fle_add_nonneg K
-                                               (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                                  (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)))
-                                               (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                                  (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))) (fst wy))
-                                            (CX + CY) (fle_add_nonneg K CX CY CY0)) Y
-                                         (appliedTo K E (alongCurve K E G c c') Y)
-                                         (within_more K E Y (appliedTo K E (alongCurve K E G c c') Y) a b
-                                            (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                               (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))) CY (snd wy)
-                                            (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                               (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)) +
-                                               (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                                  (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))))
-                                            (second_below K
-                                               (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                                  (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E))) (fst wx)
-                                               (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                                  (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E)))) (CX + CY)
-                                            (second_below K CX CX0 CY)))
-                                      (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-                                         parallel_rate_zero K E g G c c' W M M0 k D D0 h a b R P q X Y u i j)))
-                                (fadd_nonneg K CX CY CX0 CY0))
-                             (fadd_nonneg K
-                                (sizeBound K (b - a) CX (M * R) (|X a|_E) + stepRate K (b - a) CX
-                                   (M * R * sizeBound K (b - a) CX (M * R) (|X a|_E)))
-                                (sizeBound K (b - a) CY (M * R) (|Y a|_E) + stepRate K (b - a) CY
-                                   (M * R * sizeBound K (b - a) CY (M * R) (|Y a|_E))) (fst wx) (fst wy)))
-                          (transported_within K E (alongCurve K E G c c') a b ab (M * R) (M * R * R + M * P) th Y CY
-                             CY0 z))
-                       (transported_within K E (alongCurve K E G c c') a b ab (M * R) (M * R * R + M * P) th X CX CX0
-                          x))
-                    (fle_trans K 0 (D + (D * (M * R) + D * (M * R)))
-                       (D + (D * (M * R) + D * (M * R)) + fitConstant K J R D M H) DD0 DU))
-                 (fle_add_nonneg K (D + (D * (M * R) + D * (M * R))) (fitConstant K J R D M H) F0))
-              (fadd_nonneg K D (D * (M * R) + D * (M * R)) D0 D20))
-           ((fn (e : 0 <= D * (M * H)) =>
-               fadd_nonneg K (J * (R * R)) (D * (M * H) + D * (M * H))
-                 (fmul_nonneg K J (R * R) J0 (fmul_nonneg K R R R0 R0))
-                 (fadd_nonneg K (D * (M * H)) (D * (M * H)) e e))
-              (fmul_nonneg K D (M * H) D0 (fmul_nonneg K M H M0 H0))))
-        ((fn (e : 0 <= D * (M * R)) => fadd_nonneg K (D * (M * R)) (D * (M * R)) e e)
-           (fmul_nonneg K D (M * R) D0 (fmul_nonneg K M R M0 R0))))
-    (along_tame K E G c c' W M M0 k a b R R0 P P0 q)) ;
+  proof
+    let l := (b - a)
+    let L := (M * R)
+    let N := (M * R * R + M * P)
+    let A := (alongCurve K E G c c')
+    let metric := (metricAlong K E g c)
+    let metric' := (metricRate K E g G c c')
+    # U bounds the metric, its rate and the error of the rate; B and Q are the bounds of X and Y, and of their errors
+    let D2 := (D * L + D * L)
+    let F := (fitConstant K J R D M H)
+    let U := (D + D2 + F)
+    let RX := (sizeBound K l CX L (|X a|_E) + stepRate K l CX (L * sizeBound K l CX L (|X a|_E)))
+    let RY := (sizeBound K l CY L (|Y a|_E) + stepRate K l CY (L * sizeBound K l CY L (|Y a|_E)))
+    let B := (RX + RY)
+    let Q := (CX + CY)
+    have tame : TameBetween K E A a b L N by along_tame K E G c c' W M M0 k a b R R0 P P0 q
+    have one0 : 0 <= D * L by fmul_nonneg K D L D0 (fmul_nonneg K M R M0 R0)
+    have two0 : 0 <= D2 by fadd_nonneg K (D * L) (D * L) one0 one0
+    have fit0 : 0 <= D * (M * H) by fmul_nonneg K D (M * H) D0 (fmul_nonneg K M H M0 H0)
+    have F0 : 0 <= F
+      by fadd_nonneg K (J * (R * R)) (D * (M * H) + D * (M * H)) (fmul_nonneg K J (R * R) J0 (fmul_nonneg K R R R0 R0))
+        (fadd_nonneg K (D * (M * H)) (D * (M * H)) fit0 fit0)
+    have sum0 : 0 <= D + D2 by fadd_nonneg K D D2 D0 two0
+    have below : D + D2 <= U by fle_add_nonneg K (D + D2) F F0
+    have U0 : 0 <= U by fle_trans K 0 (D + D2) U sum0 below
+    have wx : Both (0 <= RX) (PathWithin K E X (appliedTo K E A X) a b RX CX) by transported_within K E A a b ab L N tame X CX CX0 x
+    have wy : Both (0 <= RY) (PathWithin K E Y (appliedTo K E A Y) a b RY CY) by transported_within K E A a b ab L N tame Y CY CY0 z
+    have B0 : 0 <= B by fadd_nonneg K RX RY (fst wx) (fst wy)
+    have Q0 : 0 <= Q by fadd_nonneg K CX CY CX0 CY0
+    have inside : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> W (c u))
+      by (fn (u : Scalar) (i : a <= u) (j : u <= b) => fst ((((fst q) u) i) j))
+    have tm : TamePairings K E E metric a b U
+      by (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+        both (IsPairing K E E (metric u)) (PairingBelow K E E (metric u) U) (fst ((h (c u)) (((inside u) i) j)))
+          (below_more K E (g (c u)) D (snd ((h (c u)) (((inside u) i) j))) U (fle_trans K D (D + D2) U (fle_add_nonneg K D D2 two0) below)))
+    have tr : TamePairings K E E metric' a b U
+      by (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+        both (IsPairing K E E (metric' u)) (PairingBelow K E E (metric' u) U)
+          (change_pairing K E g G W M M0 k D D0 h (c u) (((inside u) i) j) (c' u))
+          (below_more K E (fn (v w : Vec E) => metricChange K E g G (c u) (c' u) v w) D2
+            (fn (v w : Vec E) => change_below K E g G W M M0 k D D0 h (c u) (((inside u) i) j) (c' u) R (snd ((((fst q) u) i) j)) v w)
+            U (fle_trans K D2 (D + D2) U (second_below K D D0 D2) below)))
+    have velocity : PairingVelocity K E E metric metric' a b U
+      by (fn (v w : Vec E) =>
+        velocity_larger K (fieldNormed K) (fn (t : Scalar) => ((metric t) v) w) (fn (t : Scalar) => ((metric' t) v) w) a b
+          (F * |v|_E * |w|_E) (U * |v|_E * |w|_E)
+          (fmul_le_right K (F * |v|_E) (U * |v|_E) (|w|_E) (norm_nonneg K E w)
+            (fmul_le_right K F U (|v|_E) (norm_nonneg K E v) (second_below K (D + D2) sum0 F)))
+          (((metric_velocity K E g G c c' W M M0 k D D0 h a b R R0 P q H y J J0 f) v) w))
+    have product : HasVelocity K (fieldNormed K) (pairedPath K E E metric X Y)
+        (pairedVelocity K E E metric metric' X (appliedTo K E A X) Y (appliedTo K E A Y)) a b (productRate K U B Q)
+      by product_velocity K E E metric metric' a b U U0 tm tr velocity B B0 Q
+        X (appliedTo K E A X)
+        (within_more K E X (appliedTo K E A X) a b RX CX (snd wx) B (fle_add_nonneg K RX RY (fst wy)) Q (fle_add_nonneg K CX CY CY0))
+        Y (appliedTo K E A Y)
+        (within_more K E Y (appliedTo K E A Y) a b RY CY (snd wy) B (second_below K RX (fst wx) RY) Q (second_below K CX CX0 CY))
+    show ((g (c b)) (X b)) (Y b) = ((g (c a)) (X a)) (Y a)
+      by zero_velocity_constant em K complete (pairedPath K E E metric X Y) a b ab (productRate K U B Q)
+        (product_rate_nonneg K U U0 B B0 Q Q0)
+        (velocity_becomes_zero K (pairedPath K E E metric X Y)
+          (pairedVelocity K E E metric metric' X (appliedTo K E A X) Y (appliedTo K E A Y)) a b (productRate K U B Q) product
+          (fn (u : Scalar) (i : a <= u) (j : u <= b) => parallel_rate_zero K E g G c c' W M M0 k D D0 h a b R P q X Y u i j))
+  qed ;
 Schema parallel_isometry (E : NormedSpace K) (complete : SupremumLaw K) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) (c c' : Path K E) (W : Sets (Vec E)) (M : Scalar) (M0 : 0 <= M)
     (k : ConnectionWithin K E W G M) (D : Scalar) (D0 : 0 <= D) (h : MetricWithin K E W g D) (a b R : Scalar)

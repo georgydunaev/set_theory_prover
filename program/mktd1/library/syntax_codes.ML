@@ -55,9 +55,26 @@ in
   val numeralSets = List.tabulate (length numeral_certs,fn k =>
     DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_is_set") (in_set (numeralInOmega k)))
   fun numeralSet k = List.nth (numeralSets,k)
+  (* |- A1 /\ ... /\ An  ==>  |- Ai, counted from 0 *)
+  fun conjunct 1 _ th = th
+    | conjunct _ 0 th = andE1 th
+    | conjunct n i th = conjunct (n - 1) (i - 1) (andE2 th)
+  (* |- set0 in setk /\ ... /\ set(k-1) in setk, for k > 0
+     [WHY] Named: a proof that two tags differ showed the way from the smaller one up to the larger one each time. *)
+  val numeralMembers =
+    let
+      fun lemmas k previous =
+        if k = length numeral_certs then []
+        else
+          let
+            fun member i = toNumeral k (In (num i) (num k))
+              (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (conjunct (k - 1) i (valOf previous)))
+            fun all i = if i = k - 1 then member i else andI (member i) (all (i + 1))
+            val th = DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_members") (all 0)
+          in th :: lemmas (k + 1) (SOME th) end
+    in lemmas 1 NONE end
   (* |- seti in setk, for i < k *)
-  fun memberOfNumeral i k = toNumeral k (In (num i) (num k))
-    (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (memberOfNumeral i (k - 1)))
+  fun memberOfNumeral i k = conjunct k i (List.nth (numeralMembers,k - 1))
   val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                (* set0 = the empty set *)
   val lem_containing_empty_is_no_pair = SeqKit.lawUnder "lem_containing_empty_is_no_pair" [vn,va,vb]
     (fn [n,_,_] => [In emp n] | _ => err "lem_containing_empty_is_no_pair")

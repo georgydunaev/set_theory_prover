@@ -180,6 +180,9 @@ name of an entry becomes a link by itself.
 
 A comment is green, with its `#`. The formulas, the symbols and the links in it are not: they have the colours that they have elsewhere (Morty, 2026-12-30).
 
+The statements of an outline have one colour for each role: variable, type, function, binder, relation. In MKTD1A the printer sets it
+(`program/shared/libs/colors.ML`); in MKTD3 and the libraries over it `js/formula_display.js` of the site does (`signRole`).
+
 The comment of a rule has one sentence, or one condition, on each line (Morty, 2026-12-30). Its first line gives the sorts of the letters:
 `Γ, Δ : Ctx;  φ : Fm`. Formulas may stand in it, and their signs are links as in the rule itself. A letter leads to its sort, a word that
 names a sort, a notion or a rule leads to its page at its first occurrence in the comment. For MKTD1A the texts are in

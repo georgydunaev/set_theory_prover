@@ -86,8 +86,9 @@ struct
         val h = Ident Fau fm_body
         val th_eq = and_elim1_I h
         val th_phi = and_elim2_I h
-        val th_iff = EqSubst.eq_subst_fm [th_eq] phi phi'
-        val th_phi' = MP th_phi (iff_elim_right_I th_iff)
+        (* the alias "rewrite" of seq_kit.ML *)
+        val th_phi' = Thm.alias "rewrite" (fn [e, a] => MP a (iff_elim_right_I (EqSubst.eq_subst_fm [e] phi phi'))
+                                            | _ => raise LetSubstError "rewrite: two premises") [th_eq, th_phi]
         val th_fwd = ImplR (ExisL (Fm_EQuote fm_body) x x TClass th_phi')
         (* <- : [phi[t/x]] |- exists x, (x = t /\ phi) with witness t *)
         val th_refl = Weak (ctx1 phi') (inst (lo t) thm_eq_refl)

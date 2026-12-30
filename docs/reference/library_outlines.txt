@@ -448,6 +448,10 @@ differential_geometry/pushed_curve | A curve pushed in one direction
 differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/distance_topology | The distance and the open sets
 differential_geometry/broken_critical | Critical curves with corners
+differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
+differential_geometry/arc_length | The arc length as a parameter
+differential_geometry/even_time | A time in which the speed is constant
+differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
