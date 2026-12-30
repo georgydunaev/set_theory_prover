@@ -23,14 +23,18 @@ FIRST = ["base_axioms", "base_rules", "base_proofs"]        # each needs those b
 OTHERS = ["base_library_proofs", "base_inference_proofs"]   # both need FIRST only
 
 
-def export(folder):
-    """Write base_rules.v and the files of base_rocq_files.ML."""
-    code = "".join('val _ = PolyML.use "%s";\n' % f for f in FILES) + (
-        'val _ = BaseRocq.write "%s" (BaseRocqFiles.all ());\n' % os.path.abspath(folder))
+def run_with_proofs(code, files=()):
+    """Run SML code after BASE with all its recorded proofs, and after the files."""
+    code = "".join('val _ = PolyML.use "%s";\n' % f for f in [*FILES, *files]) + code
     r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3000"], input=code,
                        cwd=os.path.join(ROOT, "program"), capture_output=True, text=True, timeout=400)
     if r.returncode != 0:
         raise RuntimeError((r.stdout + r.stderr)[-2000:])
+
+
+def export(folder):
+    """Write base_rules.v and the files of base_rocq_files.ML."""
+    run_with_proofs('val _ = BaseRocq.write "%s" (BaseRocqFiles.all ());\n' % os.path.abspath(folder))
     shutil.copy(os.path.join(ROOT, "program", "base", "base_rules.v"), folder)
 
 

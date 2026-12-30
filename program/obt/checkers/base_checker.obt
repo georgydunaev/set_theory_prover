@@ -775,5 +775,9 @@ Const run (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List
 End ;
 
 # the text that is typed and the text that is printed (program/obt/obt_console.ML)
-abbrevTerm main (input : String) : String
-  := (run (wordsOf false false (nil Nat) (codes input)) (nil String) (nil Term) (nil Form) (nil Sequent) (emptyStore Term) (emptyStore Form) (emptyStore Sequent)) ;
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String)
+      |- (main input)
+         =COMP= (run (wordsOf false false (nil Nat) (codes input)) (nil String) (nil Term) (nil Form) (nil Sequent) (emptyStore Term) (emptyStore Form) (emptyStore Sequent)) : String ;
+End ;
