@@ -258,15 +258,21 @@ Theorem~\ref{thm:inner} & \raw{extensionality_holds}, \raw{foundation_holds}, \r
 \end{tabular}
 \end{center}
 
+The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps. They follow another definition of $L$, which needs no codes of formulas and no ordinals: \sourcefile{docs/want/plans/PLAN_17_CONSTRUCTIBLE_SETS.md}{plan 17}. $L$ is given by the formula \raw{IsConstructible}. Proved for it:
+\begin{enumerate}[nosep]
+\item separation in $L$, a schema for each number of parameters up to 8: \raw{separate1} to \raw{separate8} in \obt{definability};
+\item $V=L$ holds in $L$: \raw{constructible_in_l} in \obt{relative};
+\item $V=L$ gives the axiom of choice: \raw{choice_from_l} in \obt{choice_from_l}, by the order \raw{Less} in \obt{order}.
+\end{enumerate}
+
 The relativised formulas are written by hand. A mistake there would make the theorems say something else. For $\CH$ there is a check: \raw{ch_in_everything} in \obt{relativisation_check} proves $\CH^M\leftrightarrow\CH$ when every set is in $M$.
 
 Not in the files, in the order of the proof:
 \begin{enumerate}[nosep]
 \item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains.
 \item Theorem~\ref{thm:refl}. It is a schema, proved by induction on formulas. A theory file can contain instances of it, for given formulas.
-\item The definition of $\Def$, $L_\alpha$ and $L$, with recursion on $\omega$ and on $\On$, and Lemma~\ref{lem:L}.
-\item Separation in $L$ (Theorem~\ref{thm:LZF}), Theorem~\ref{thm:abs} and Corollary~\ref{cor:VL}.
-\item Theorem~\ref{thm:AC}, Lemmas~\ref{lem:count} and~\ref{lem:most}, Theorem~\ref{thm:cond}, and $\CH$ in $L$.
+\item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class.
+\item Lemmas~\ref{lem:count} and~\ref{lem:most}, Theorem~\ref{thm:cond}, $\CH$ from $V=L$, and choice and $\CH$ inside $L$.
 \item Theorem~\ref{thm:tarski}.
 \end{enumerate}
 So the proof by $L$, which is finitary and starts from ZF, is on paper, with Theorem~\ref{thm:abs} cited. No program of the project verifies it.

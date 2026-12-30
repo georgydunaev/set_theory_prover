@@ -1,0 +1,4 @@
+# Which formulas are definable over L: those made from ∈ and = by connectives and quantifiers over L. For such a formula P, a set
+# of L is separated by P into a set of L. `definability 8` writes the lemmas for formulas of up to 8 variables.
+use separation.steps
+definability 8

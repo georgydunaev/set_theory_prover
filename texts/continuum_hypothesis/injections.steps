@@ -1,0 +1,93 @@
+# Injections, and the map that takes the elements of a in their order to the least elements of s that are not yet values: either it is an
+# injection of a into s, or it stops, and then s has an injection into what is before some element of a.
+use order.steps
+use recursion.steps
+
+lemma injection_from (R/2; a b) t: ∀x∈a. ∃y∈b. R(x, y); u: ∀x∈a. ∀y z. R(x, y) ∧ R(x, z) → y = z; i: ∀x∈a. ∀y∈a. ∀z. R(x, z) ∧ R(y, z) → x = y |- Injects(a, b)
+  obtain g hg: (∀x y. OPairIn(x, y, g) ↔ x ∈ a ∧ y ∈ b ∧ R(x, y)) ∧ ∀p∈g. ∃x y. isOPair(p, x, y) by relation_is[R]
+  have k1: ∀x∈a. ∃y∈b. OPairIn(x, y, g) by only t hg
+  have k2: ∀x y z. OPairIn(x, y, g) ∧ OPairIn(x, z, g) → y = z by only u hg
+  have k3: ∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y by only i hg
+  by only k1 k2 k3 Injects
+
+lemma injects_subset (a b) h: a ⊆ b |- Injects(a, b)
+  by injection_from[x y. x = y]
+
+lemma injects_transitive (a b c) h: Injects(a, b); k: Injects(b, c) |- Injects(a, c)
+  obtain f hf: (∀x∈a. ∃y∈b. OPairIn(x, y, f)) ∧ (∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z) ∧ (∀x y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) → x = y) by only h Injects
+  obtain g hg: (∀x∈b. ∃y∈c. OPairIn(x, y, g)) ∧ (∀x y z. OPairIn(x, y, g) ∧ OPairIn(x, z, g) → y = z) ∧ (∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y) by only k Injects
+  have t: ∀x∈a. ∃z∈c. ∃y. OPairIn(x, y, f) ∧ OPairIn(y, z, g) by only hf hg
+  have u: ∀x∈a. ∀v w. (∃y. OPairIn(x, y, f) ∧ OPairIn(y, v, g)) ∧ (∃y. OPairIn(x, y, f) ∧ OPairIn(y, w, g)) → v = w
+    { take x assume hx take v w assume m
+      obtain y h1: OPairIn(x, y, f) ∧ OPairIn(y, v, g) by only m
+      obtain y' h2: OPairIn(x, y', f) ∧ OPairIn(y', w, g) by only m
+      have e: y = y' by only h1 h2 hf
+      by only e h1 h2 hg }
+  have i: ∀x∈a. ∀x'∈a. ∀z. (∃y. OPairIn(x, y, f) ∧ OPairIn(y, z, g)) ∧ (∃y. OPairIn(x', y, f) ∧ OPairIn(y, z, g)) → x = x'
+    { take x assume hx take x' assume hx' take z assume m
+      obtain y h1: OPairIn(x, y, f) ∧ OPairIn(y, z, g) by only m
+      obtain y' h2: OPairIn(x', y', f) ∧ OPairIn(y', z, g) by only m
+      have e: y = y' by only h1 h2 hg
+      by only e h1 h2 hf }
+  by use injection_from[x z. ∃y. OPairIn(x, y, f) ∧ OPairIn(y, z, g)](a, c) only t u i
+
+lemma less_well_founded (a) vl: ∀x. IsConstructible(x) |- IsWellFounded(Less, a)
+  have k: ∀b. b ⊆ a ∧ (∃x. x ∈ b) → ∃x∈b. ∀y∈b. ¬ Less(y, x)
+    { take b assume h
+      obtain x hx: x ∈ b by only h
+      obtain m hm: m ∈ b ∧ ∀y. Less(y, m) → y ∉ b by only vl hx less_least[x. x ∈ b]
+      by only hm }
+  by only k IsWellFounded
+
+# y is in s and not the value of an element of a before x
+def IsNew(a, s, x, f, y) := y ∈ s ∧ ∀z∈a. Less(z, x) → ¬ OPairIn(z, y, f)
+# y is the least new element, or s if there is none
+def IsNext(a, s, x, f, y) := (IsNew(a, s, x, f, y) ∧ ∀z. Less(z, y) → ¬ IsNew(a, s, x, f, z)) ∨ (y = s ∧ ¬ ∃z. IsNew(a, s, x, f, z))
+
+lemma next_is (a s x f) vl: ∀x. IsConstructible(x) |- ∃y. IsNext(a, s, x, f, y)
+  cases c: (∃z. IsNew(a, s, x, f, z)) ∨ ¬ ∃z. IsNew(a, s, x, f, z) by only
+    { obtain z hz: IsNew(a, s, x, f, z) by only c
+      by only vl hz IsNext less_least[z. IsNew(a, s, x, f, z)] }
+    { by only c IsNext }
+
+lemma next_unique (a s x f y z) vl: ∀x. IsConstructible(x); h: IsNext(a, s, x, f, y); k: IsNext(a, s, x, f, z) |- y = z
+  by IsNext less_total
+
+lemma new_agree (a s x f g y) h: AgreeBelow(Less, a, x, f, g); k: IsNew(a, s, x, f, y) |- IsNew(a, s, x, g, y)
+  by AgreeBelow IsNew
+
+lemma next_agree (a s x f g y) h: AgreeBelow(Less, a, x, f, g); k: IsNext(a, s, x, f, y) |- IsNext(a, s, x, g, y)
+  have t: AgreeBelow(Less, a, x, g, f) by only h AgreeBelow
+  have m: ∀z. IsNew(a, s, x, f, z) ↔ IsNew(a, s, x, g, z) by only h t new_agree
+  by only m k IsNext
+
+lemma greedy (a s) vl: ∀x. IsConstructible(x) |- Injects(a, s) ∨ ∃x∈a. ∃i. (∀y. y ∈ i ↔ y ∈ a ∧ Less(y, x)) ∧ Injects(s, i)
+  have wf: IsWellFounded(Less, a) by less_well_founded
+  have ex: ∀x∈a. ∀f. ∃y. IsNext(a, s, x, f, y) by next_is
+  have un: ∀x f y z. IsNext(a, s, x, f, y) ∧ IsNext(a, s, x, f, z) → y = z by next_unique
+  have loc: ∀x f f' y. AgreeBelow(Less, a, x, f, f') ∧ IsNext(a, s, x, f, y) → IsNext(a, s, x, f', y) by only next_agree
+  obtain f hf0: IsRecursive([x f y. IsNext(a, s, x, f, y)], a, f) by use recursion[x f y. IsNext(a, s, x, f, y)][Less](a) only wf ex un loc
+  have hf: IsFunctional(f) ∧ (∀x∈a. ∃y. OPairIn(x, y, f)) ∧ ∀x y. OPairIn(x, y, f) → x ∈ a ∧ IsNext(a, s, x, f, y) by only hf0 IsRecursive
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only hf IsFunctional
+  have new: ∀x y. OPairIn(x, y, f) ∧ y ≠ s → y ∈ s ∧ ∀z∈a. Less(z, x) → ¬ OPairIn(z, y, f) by only hf IsNext IsNew
+  have inj: ∀x x' y. OPairIn(x, y, f) ∧ OPairIn(x', y, f) ∧ y ≠ s → x = x'
+    { take x x' y assume h
+      contra n
+      have l: Less(x, x') ∨ Less(x', x) by only n vl less_total
+      by only l h new hf }
+  cases c: (∃x∈a. OPairIn(x, s, f)) ∨ ¬ ∃x∈a. OPairIn(x, s, f) by only
+    { obtain x hx: x ∈ a ∧ OPairIn(x, s, f) ∧ ∀y. Less(y, x) → ¬ (y ∈ a ∧ OPairIn(y, s, f)) by only c vl less_least[x. x ∈ a ∧ OPairIn(x, s, f)]
+      sep i hi: y∈a. Less(y, x)
+      have none: ¬ ∃z. IsNew(a, s, x, f, z)
+        { have m: IsNext(a, s, x, f, s) by only hx hf
+          by only m IsNext IsNew not_in_itself }
+      have t: ∀z∈s. ∃y∈i. OPairIn(y, z, f) by only none hi IsNew
+      have u: ∀z∈s. ∀y y'. OPairIn(y, z, f) ∧ OPairIn(y', z, f) → y = y' by only inj not_in_itself
+      have j: ∀z∈s. ∀z'∈s. ∀y. OPairIn(y, z, f) ∧ OPairIn(y, z', f) → z = z' by only fn
+      have q: Injects(s, i) by use injection_from[z y. OPairIn(y, z, f)](s, i) only t u j
+      by only q hi hx }
+    { have t: ∀x∈a. ∃y∈s. OPairIn(x, y, f) by only c hf new
+      have u: ∀x∈a. ∀y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only fn
+      have j: ∀x∈a. ∀y∈a. ∀z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) → x = y by only c inj
+      have q: Injects(a, s) by use injection_from[x y. OPairIn(x, y, f)](a, s) only t u j
+      by only q }
