@@ -77,17 +77,17 @@ Schema half_rest_sum (c : Scalar) : c + (halfRest K c + halfRest K c) = 1 :=
   (calc c + (fhalf K * (1 - c) + fhalf K * (1 - c))
     = c + (1 - c)  by fhalf_sum K (1 - c)
     = 1            by algebra) ;
-Schema one_more_pos (e : Scalar) (e0 : 0 < e) : 0 < 1 + e := (fadd_pos_right K 1 e (fst (fzero_lt_one K)) e0) ;
+Schema one_plus_pos (e : Scalar) (e0 : 0 < e) : 0 < 1 + e := (fadd_pos_right K 1 e (fst (fzero_lt_one K)) e0) ;
 Schema lower_bound_pos (c : Scalar) (c1 : c < 1) : 0 < lowerBound K c :=
   (fmul_pos K (inv (1 + halfRest K c)) (halfRest K c * halfRest K c)
-    (finv_pos K (1 + halfRest K c) (one_more_pos K (halfRest K c) (half_rest_pos K c c1)))
+    (finv_pos K (1 + halfRest K c) (one_plus_pos K (halfRest K c) (half_rest_pos K c c1)))
     (fmul_pos K (halfRest K c) (halfRest K c) (half_rest_pos K c c1) (half_rest_pos K c c1))) ;
 Schema lower_bound_law (c : Scalar) (c1 : c < 1) (t n : Scalar) (h : halfRest K c * halfRest K c * t <= (1 + halfRest K c) * n)
     : lowerBound K c * t <= n :=
   (fle_eq K (inv (1 + halfRest K c) * (halfRest K c * halfRest K c * t)) (lowerBound K c * t) n n
     (eq_sym Scalar (lowerBound K c * t) (inv (1 + halfRest K c) * (halfRest K c * halfRest K c * t))
       (rmul_assoc Ring (inv (1 + halfRest K c)) (halfRest K c * halfRest K c) t)) (refl n)
-    (divide_bound_left K (1 + halfRest K c) (halfRest K c * halfRest K c * t) n (one_more_pos K (halfRest K c) (half_rest_pos K c c1)) h)) ;
+    (divide_bound_left K (1 + halfRest K c) (halfRest K c * halfRest K c * t) n (one_plus_pos K (halfRest K c) (half_rest_pos K c c1)) h)) ;
 
 # (1 - c) n <= 0 from n <= c n
 Schema rest_multiple (c n : Scalar) (h : n <= c * n) : (1 - c) * n <= 0 :=
