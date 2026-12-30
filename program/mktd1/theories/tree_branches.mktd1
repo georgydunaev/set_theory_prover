@@ -1,4 +1,6 @@
 theory MKTD1A;
+use "mktd1/library/w_type_recursion.ML";
+use "mktd1/library/syntax_codes.ML";
 # Trees of a W-type whose label has no, one or two branches, and the law of recursion for them:
 # H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d)))).
 section "Branches of a tree";

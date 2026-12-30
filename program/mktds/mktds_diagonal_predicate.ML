@@ -6,7 +6,7 @@ use "mktds/mktds_proof_predicate.ML";
 functor MKTDSDiagonalNumbers (val w : MKTDSLanguage.expr) =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements MKTDSCertificateLaws
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements MKTDSCertificateLaws
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -15,8 +15,6 @@ struct
     structure C = MKTDSTreeCodes
     structure D = MKTDSTrueNumbers
     val closed = E.closed_numeral
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     val [vc, vd, vi, vk] = List.map (Var o V) ["c'", "d'", "i", "k'"]            (* [WHY] the definitions bind the usual names *)
     val d' = (case vd of Var x => x | _ => raise MKTDS "d'")
     val h_name = assume (M.has vc vi)

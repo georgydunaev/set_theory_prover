@@ -1,5 +1,6 @@
 (* The limit clauses of the three operations, and limits among their values.
    Together with the zero and successor laws they are the usual recursion clauses. *)
+use "mktd1/library/ordinal_arithmetic_power.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit OrdinalProductKit OrdinalPowerKit
   val verify = DefGen.verify
@@ -14,7 +15,7 @@ local
   fun makeLimit mt step =
     let val t = subject mt val g = gl_of mt
         val rule = unf def_limit_ord_cert [t]
-        val (v,_) = dest_fora (#2 (conj (rhsOf rule)))
+        val (v,_) = dest_fora (#2 (dest_and (rhsOf rule)))
     in bwd rule (andI (ordOf mt) (generalize v (fn z => impI (step (hyp (In z t :: g) (In z t)))))) end
   fun values operation a b = CKappa (ClassBound vy
     (Ex vc (And (In (EVar vc) b) (Eq (EVar vy) (operation (a,EVar vc))))))
@@ -25,7 +26,7 @@ local
         fun enter cIn zIn =
           let val gg = longest [cIn,zIn] val cIn = lift gg cIn val zIn = lift gg zIn
               val t = operation (a,subject cIn) val rule = kappa_iff K t
-              val ex = #2 (conj (rhsOf rule))
+              val ex = #2 (dest_and (rhsOf rule))
           in unionIntro (bwd rule (andI (in_set (valueOn cIn)) (exI ex (subject cIn) (andI cIn (eqRefl gg t))))) zIn end
         fun back m = unionElim m (fn y => fn info =>
           choose (andE2 (fwd (kappa_iff K y) (andE1 info))) (fn c => fn cInfo =>

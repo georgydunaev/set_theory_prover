@@ -4,6 +4,8 @@
    [WHY] A code such as MembershipCode(PairCode(s,t),r) is short; written out down to the bits of the names it is long. The image of f(a1,...,an)
    is f(b1,...,bn), by one lemma for each symbol f, so a proof about a written code has one step for each symbol. Before, each substitution
    went through the code written out, and the instance of a formula with eight quantifiers had about 15000 inferences. *)
+use "mktd1/library/syntax_code_substitution.ML";
+use "mktd1/library/syntax_calculus.ML";
 structure SyntaxImageKit =
 struct
 local
@@ -92,7 +94,7 @@ in
                        rw (eqSym eqB) (In (pr (a,b)) R) (rw (eqSym eqA) (In (pr (a,sideOf eqB)) R) pair)) end
   (* any class term s, about which nothing is known *)
   fun anyValue s : value = {isTerm = Ident Fau (In s termCodes),notFree = fn _ => NONE}
-  fun snake symbol = String.translate (fn c => if Char.isUpper c then "_" ^ str (Char.toLower c) else str c) symbol
+  val snake = CodeDefinitions.snake
   (* the laws below for one symbol.  [WHY] Named lemmas: the instance of a formula with eight quantifiers uses them some hundred times, and
      the pedestal reads the proof of an unnamed law again at each use.  Only the law of a symbol with more than four arguments has no name:
      its statement would exceed the limit of 160 symbols. *)

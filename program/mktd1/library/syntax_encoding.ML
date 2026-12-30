@@ -7,6 +7,7 @@
    syntax_codes.ML; termMember likewise.  [WHY] One proof for each formula: forall (phi : Fm). Enc(phi) in FormulaCodes
    would need an induction over the sort Fm, which the calculus does not have.
    Statements of F only: Enc is reflective. *)
+use "mktd1/library/syntax_axioms.ML";
 val lem_dunaev_pair_equal =
   let open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit
   in DefGen.verify "lem_dunaev_pair_equal"

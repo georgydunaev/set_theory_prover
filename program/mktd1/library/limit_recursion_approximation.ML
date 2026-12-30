@@ -3,23 +3,23 @@
      forall G b. (exists f. ApproxOn(G, f, b)) --> ApproxOn(G, Union({f | ApproxOn(G, f, b)}), b)
    [WHY] #8603: both gluing proofs below took eps f. ApproxOn(G, f, succ(b)) here, which needs
    axm_global_choice; the union needs comprehension only. *)
+use "mktd1/library/successor_recursion_approximation.ML";
 fun approximationsOn (G,b) =
   let open GlobVar SeqKit in CKappa (ClassBound vf (fmApproxOn (G,EVar vf,b))) end
 fun approximationUnion (G,b) = EInject (CHUnion (approximationsOn (G,b)))
 val lem_union_of_approximations =
   let
-    open GlobVar ThmWithPrf SeqKit
+    open GlobVar ThmWithPrf SeqKit SeqKit.Steps
     val G = EVar vG and b = EVar vb and f = EVar vf
     val K = approximationsOn (G,b)
     val t = approximationUnion (G,b)
     val some = Ex vf (fmApproxOn (G,f,b))
     val w = DefGen.fresh_var () and other = DefGen.fresh_var () and zv = DefGen.fresh_var ()
     val z = EVar zv
-    fun iffRight th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
     val unique = fwd (Thm.BinderDef "def_at_most_one_binder" vf (fmApproxOn (G,f,b)) [other])
                      (allE thm_approximation_unique [G,b])
     val union = elem def_unary_union_cert [K] z
-    val ex = case iffRight union of
+    val ex = case rhsOf union of
         EInject (HP (TpConj [_,e])) => e | _ => err "union"
     val body = exE_as w (hyp [some] some) (fn a =>
       let
@@ -48,9 +48,7 @@ val lem_union_of_approximations =
 (* Glue the local values. At x take the approximation on succ(x); coherence
    makes its value independent of the graph. *)
 local
-  open GlobVar ThmWithPrf SeqKit
-  fun conjunct (EInject (HP (TpConj [a,b]))) = (a,b) | conjunct _ = err "conjunction"
-  fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   fun dom f = EInject (CHDom f)
   fun value f x = EInject (CHValOf (f,x))
   val G = EVar vG and L = EVar vA and h = EVar vh
@@ -72,7 +70,7 @@ local
   fun mkStage t b ap dm = bwd (unf def_approximation_on_cert [G,t,b]) (andI ap dm)
   val earlier = Fa i (Impl (In x L) (Ex j (atStage x f)))
   val limitRule = unf def_limit_ord_cert [L]
-  val limit = #1 (iff (concl limitRule))
+  val limit = #1 (dest_iff (concl limitRule))
   val cover = Fa i (Impl (In x L) (Ex j (atStage (succ x) f)))
   val base = [cover,In L on]
   fun trans b ordinal = fwd (unf def_transitive_class_cert [b])
@@ -129,7 +127,7 @@ local
                (andI (in_set m) (andI pc kb))) end
     in eqI (direction h t fwd) (direction t h bwd) end
   val rule = unf def_transfinite_approx_cert [G,h]
-  val law = #2 (conjunct (#2 (conjunct (#2 (iff (concl rule))))))
+  val law = #2 (dest_and (#2 (dest_and (#2 (dest_iff (concl rule))))))
   val (bv,zquant) = dest_fora law
   val (zv,body) = dest_fora zquant
   (* The local approximation contains its index free. Use a fresh index
@@ -167,7 +165,7 @@ local
                  (andE1 (fwd (unf def_class_function_cert [f]) cf))))
   val kd = TypeFormerModels.pure_comps pure pair (fn g => fn small => fn _ =>
     let val dr = elem def_big_domain_cert [f] k
-        val ex = #2 (conjunct (#2 (iff (concl dr))))
+        val ex = #2 (dest_and (#2 (dest_iff (concl dr))))
     in bwd dr (andI small (exI ex (value f k) (lift g pair))) end)
   val full = eqI (lift gl (allE thm_restrict_subclass [f,x]))
     (subI f (eRestrict (f,x)) pv (bwd (elem def_domain_restriction_cert [f,x] p)
@@ -202,7 +200,7 @@ local
   fun existsAt a = Ex j (atStage a f)
   val stages = CKappa (ClassBound i (existsAt x))
   val induction = allE thm_3_71_transitive_class_induction [on,stages]
-  val (inter,_) = dest_sub (#2 (conjunct (#1 (dest_impl (concl induction)))))
+  val (inter,_) = dest_sub (#2 (dest_and (#1 (dest_impl (concl induction)))))
   val power = EInject (CHPower stages)
   val gl = In L inter :: assumptions
   val components = andE2 (fwd (elem def_bininter_cert [on,power] L) (hyp gl (hd gl)))
@@ -241,7 +239,7 @@ local
       val amoP = fwd (Thm.BinderDef "def_at_most_one_binder" vf approx [wv])
                      (lift limCtx (allE thm_approximation_unique [G, L]))
       val amoDefPQ = Thm.BinderDef "def_at_most_one_binder" hv phi [wv]
-      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
+      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (dest_iff (concl amoDefPQ))))))))
       val gb = hboth :: limCtx
       val hb = hyp gb hboth
       val eqHW = use (allE (lift gb amoP) [EVar hv, EVar wv]) (andI (andE1 (andE1 hb)) (andE1 (andE2 hb)))
@@ -271,9 +269,7 @@ end;
      forall G. ((G class-function /\ Dom(G) = V) -> exists! F. RecSolution(G, F)) *)
 val thm_transfinite_recursion =
   let
-    open GlobVar ThmWithPrf SeqKit
-    fun conjunct (EInject (HP (TpConj [a,b]))) = (a,b) | conjunct _ = err "conjunction"
-    fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
+    open GlobVar ThmWithPrf SeqKit SeqKit.Steps
     fun dom f = EInject (CHDom f)
     fun value f x = EInject (CHValOf (f, x))
     val G = EVar vG and F = EVar vF
@@ -350,7 +346,7 @@ val thm_transfinite_recursion =
         eqI (direction graph t fwd) (direction t graph bwd)
       end
     val lawRule = unf def_recursion_law_cert [graph, G, on]
-    val (_, lawFm) = iff (concl lawRule)
+    val (_, lawFm) = dest_iff (concl lawRule)
     val (bv, zquant) = dest_fora lawFm
     val (zv, body) = dest_fora zquant
     val point = DefGen.fresh_var ()
@@ -381,7 +377,7 @@ val thm_transfinite_recursion =
 
 (* At omega only the earlier-stage existence premise remains. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   val inductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
   val sz = EVar vB
   val closed = allI vB (impI (use (allE (andE2 inductive) [sz]) (hyp [In sz om] (In sz om))))
@@ -398,7 +394,7 @@ in end;
 
 (* At omega the induction theorem has only the generator premises. *)
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   val G = EVar vG
   val cf = EInject (HPClassFunc G)
   val total = Eq (EInject (CHDom G)) eSets

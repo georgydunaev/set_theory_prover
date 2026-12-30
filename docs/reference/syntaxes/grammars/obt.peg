@@ -1,7 +1,14 @@
 %lexemes
 skip    [ \t\n\v\f\r]+
 skip    #[^\n]*
-MARK    :=|->|=>|=COMP=|\|-|/=|<=|[():;.*|<=+/-]
+NOTEQ   /=|\xe2\x89\xa0
+RELSUB  (/=|\xe2\x89\xa0|<=|<)_[A-Za-z0-9']+
+EQSUB   =_[A-Za-z0-9']+
+PLUSSUB \+_[A-Za-z0-9']+
+NEGSUB  -_[A-Za-z0-9']+
+MULSUB  [*/]_[A-Za-z0-9']+
+BARSUB  \|_[A-Za-z0-9']+
+MARK    :=|->|=>|=COMP=|\|-|<=|[():;.*|<=+/-]
 STRING  "([^"\\\n]|\\["\\n])*"
 NUM     [0-9]+
 REASON  [a-z]+(-[a-z]+)+
@@ -40,14 +47,15 @@ local     <- 'Axm' NAME group* ':' expr
 names     <- 'where' meaning ('and' meaning)*
 let       <- 'let' meaning ';'
 open      <- 'open' NAME atom* ';'
-meaning   <- '-' NAME ':=' expr / '|' NAME '|' ':=' expr
-           / NAME ('=' / '/=' / '<=' / '<' / '+' / '-' / '*' / '/') NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
+meaning   <- ('-' / NEGSUB) NAME ':=' expr / '|' NAME ('|' / BARSUB) ':=' expr
+           / NAME ('=' / relation / '+' / PLUSSUB / '-' / NEGSUB / EQSUB / '*' / '/' / MULSUB) NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
 group     <- '(' NAME+ ':' expr ')' / '(' NAME ('(' NAME ':' expr ')')+ ':' expr ')'
-expr      <- 'calc' sum step+ / sum (('=' / '/=' / '<=' / '<') sum)?
-step      <- '=' sum 'by' 'sym'? apply ('at' sum)?
-sum       <- ('-' apply / product) (('+' / '-') product)*
-product   <- apply (('*' / '/') apply)*
-apply     <- ('|' sum '|' / atom) operand*
+relation  <- NOTEQ / '<=' / '<' / RELSUB
+expr      <- 'calc' sum step+ / sum (('=' / EQSUB / relation) sum)?
+step      <- ('=' / EQSUB) sum 'by' 'sym'? apply ('at' sum)? ('in' apply)?
+sum       <- (('-' / NEGSUB) apply / product) (('+' / PLUSSUB / '-' / NEGSUB) product)*
+product   <- apply (('*' / '/' / MULSUB) apply)*
+apply     <- ('|' sum ('|' / BARSUB) / atom) operand*
 operand   <- '(' (NAME '.')+ expr ')' / atom
-atom      <- NUM / STRING / !('where' / 'and' / 'by' / 'at') NAME / '(' (quantifier / expr) ')'
-quantifier <- NAME '(' NAME ':' expr ')' ('->' / '=>' / '*' / '|') expr
+atom      <- NUM / STRING / !('where' / 'and' / 'by' / 'at' / 'in') NAME / '(' (quantifier / expr) ')'
+quantifier <- NAME ('(' NAME+ ':' expr ')')+ ('->' / '=>' / '*' / '|') expr

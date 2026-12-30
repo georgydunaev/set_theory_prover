@@ -6,6 +6,7 @@
    below a.  If W does not inject into K, then F is defined and injective on K, and it misses
    some w in W; all values F(a), a in K, have rank at most R(w), so K injects into the initial
    segment of w. *)
+use "mktd1/library/cardinal_cantor.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
   fun app f x = EInject (CHValOf (f,x))
@@ -83,7 +84,7 @@ in
               val u = EVar uv
               val m = hyp (In u B :: gl) (In u B)
               val rule = elem def_relational_image_cert [F,a] u
-              val ex = #2 (conj (rhsOf rule))
+              val ex = #2 (dest_and (rhsOf rule))
             in subI B (img F a) uv (belowElim r a m (fn t => fn _ => fn tA => fn eq =>
                  bwd rule (andI (at (in_set m) eq) (exI ex t (andI (at tA eq) eq))))) end
           (* gl |- a c= K  ==>  gl |- exists x in W outside F[a] *)
@@ -180,7 +181,7 @@ in
                           val inA = subE (belowImage a gh) (hyp gh h)
                           val rule = elem def_relational_image_cert [F,a] w
                           val ruleK = elem def_relational_image_cert [F,K] w
-                          val ex = #2 (conj (rhsOf ruleK))
+                          val ex = #2 (dest_and (rhsOf ruleK))
                           val inK = choose (andE2 (fwd rule inA)) (fn t => fn ti =>
                             bwd ruleK (andI (at (in_set mw) ti) (exI ex t (andI
                               (into (ordinalSub (hyp (gl_of ma) kOn) ma) (andE1 ti)) (andE2 ti)))))

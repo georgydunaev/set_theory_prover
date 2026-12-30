@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/mktd1_reader.ML";
 # The conjunction of no formulas holds and the disjunction of no formulas does not.
 section "Conjunction and disjunction of the empty list";
 

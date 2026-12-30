@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/program_assignments.mktd1";
 # Hoare triples {P} c {Q} for partial correctness: every state in which c, started in P, can end is in Q (decision
 # mktd1/program-expressions). A program that never ends satisfies every triple. The rules are proved from the meaning Sem(S).
 section "Hoare triples";

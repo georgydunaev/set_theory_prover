@@ -13,17 +13,15 @@
    [WHY] These are theorems of T about codes: T proves Löb's theorem for each list l that satisfies the premises, and no axiom about Holds is used.
    [WHY] The formula p has neither x nor y free: x is the letter of the diagonal lemma here, and y the one inside it. A formula with these letters
    has to be renamed first; for closed formulas, where the theorem is used, this is no restriction. *)
+use "mktd1/library/syntax_code_provability.ML";
+use "mktd1/library/syntax_code_diagonal.ML";
 structure SyntaxLoebKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit SyntaxMemberKit SyntaxStepShapeKit
        SyntaxRelationCodeKit SyntaxContextCodeKit SyntaxProvabilityCodeKit SyntaxDiagonalKit
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = "def" ^ snake symbol, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
+  val {define, defined, ...} = CodeDefinitions.table ()
   val (vl,vk,vn,vm) = (vari "l",vari "k",vari "n",vari "m")
 in
   fun derivesClosureCode t = codeSymbol "DerivesClosureCode" [t]
@@ -69,7 +67,7 @@ in
   fun reflectionStepCode (n,m) = codeSymbol "ReflectionStepCode" [n,m]
   val reflectionStepDef = define "ReflectionStepCode" [vn,vm]
     (fn [n,m] => closed codes reflectionLetters (reflectionRule codes codesOfLoeb (n,m) (map letterCode reflectionLetters)) | _ => err "ReflectionStepCode")
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () = uniform [("DerivesClosureCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Formula))]
 
   (* ---- the premise ---- *)

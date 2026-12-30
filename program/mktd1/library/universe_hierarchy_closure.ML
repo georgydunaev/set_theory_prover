@@ -1,8 +1,9 @@
 (* Stage and rank bounds from indexed unions inside a class.  The two bounds need only a
    transitive class closed under power classes and indexed unions, not a class-universe:
    mktd1/library/grothendieck_universe.ML derives tightness from them. *)
+use "mktd1/library/set_images.ML";
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   fun pow t = EInject (CHPower t)
   fun inter a b = EInject (CHBinInter (a,b))
   fun app f t = EInject (CHValOf (f,t))
@@ -12,10 +13,6 @@ local
   fun closure u = EInject (HP (TpSymbol ("isIndexedUnionClosed",false,[lo u])))
   fun stageLaws f = EInject (HP (TpSymbol ("isVStageSequence",false,[lo f])))
   fun rankLaws r f = EInject (HP (TpSymbol ("SetRankLaws",false,[lo r,lo f])))
-  fun iffBody th = case concl th of EInject (HP (TpIff (_,q))) => q | _ => err "equivalence"
-  fun parts fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
-  fun choose th k = let val i = DefGen.fresh_var ()
-    in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
   fun closedClass u = And (EInject (HPTrans u)) (And (EInject (HPPowerful u)) (closure u))
   fun powerIn u powerful member =
     use (allE (fwd (unf def_powerful_class_cert [u]) (lift (gl_of member) powerful))
@@ -48,12 +45,12 @@ local
       val memberRule = kappa_iff family y
       val imageRule = elem def_relational_image_cert [graph,d] y
       val imageToFamily = choose imageReps (fn z => fn info =>
-        exI (#2 (parts (iffBody memberRule))) z (andI (andE1 info) (eqSym (between info))))
+        exI (#2 (dest_and (rhsOf memberRule))) z (andI (andE1 info) (eqSym (between info))))
       val forward = subI image family i (bwd memberRule (andI imageSet imageToFamily))
       val yf = In y family
       val familyParts = fwd memberRule (hyp (yf :: g) yf)
       val familyToImage = choose (andE2 familyParts) (fn z => fn info =>
-        exI (#2 (parts (iffBody imageRule))) z
+        exI (#2 (dest_and (rhsOf imageRule))) z
           (andI (andE1 info) (eqTrans (evaluate (andE1 info)) (eqSym (andE2 info)))))
       val reverse = subI family image i (bwd imageRule (andI (andE1 familyParts) familyToImage))
       val familyUnion = rw (eqI forward reverse) (In unionFamily u) imageUnion
@@ -81,7 +78,7 @@ local
       val all = use (allE thm_3_71_transitive_class_induction [k,pred])
                     (andI trans closed)
       val mapDef = unf def_maps_into_cert [f,k,u]
-      val (v,body) = dest_fora (iffBody mapDef)
+      val (v,body) = dest_fora (rhsOf mapDef)
       val h = #1 (dest_impl body)
       val member = subE (lift (h :: base) all) (hyp (h :: base) h)
     in bwd mapDef (allI v (impI (andE2 (fwd (kappa_iff pred (EVar v)) member)))) end
@@ -151,7 +148,7 @@ local
 
   val universalClosure = let
     val rule = unf def_indexed_union_closed_cert [eSets]
-    val (di,body) = dest_fora (iffBody rule)
+    val (di,body) = dest_fora (rhsOf rule)
     val (fi,imp) = dest_fora body
     val d = EVar di and f = EVar fi
     val h = #1 (dest_impl imp)

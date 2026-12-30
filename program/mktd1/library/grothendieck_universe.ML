@@ -22,6 +22,8 @@
       P(B) c= U does not (Cantor).
   U is any class here, so the theorem also covers V.
 **)
+use "mktd1/library/class_universe_stages.ML";
+use "mktd1/library/cardinal_squares.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit
   val R = eSetRankGraph
@@ -108,14 +110,14 @@ in
             val mb = hyp gb (In b B)
             val eb = e b
             val ruleD = kappa_iff D eb
-            val ex = #2 (conj (rhsOf ruleD))
+            val ex = #2 (dest_and (rhsOf ruleD))
             val inD = bwd ruleD (andI (in_set (valueIn mb)) (exI ex b (andI mb (eqRefl gb eb))))
             val back = fact inD
             val same = cancel mb (andE1 back) (eqSym (andE2 back))
             val inPair = bwd (elem def_upair_cert [source eb,source eb] b)
                              (andI (in_set mb) (orI1 (Eq b (source eb)) same))
             val ruleI = elem def_relational_image_cert [graph,D] (app graph eb)
-            val exI' = #2 (conj (rhsOf ruleI))
+            val exI' = #2 (dest_and (rhsOf ruleI))
             val evaluate = value inD
             val setPair = in_set (single inD)
             val inImage = bwd ruleI (andI (rw (eqSym evaluate) (Set (app graph eb)) setPair)

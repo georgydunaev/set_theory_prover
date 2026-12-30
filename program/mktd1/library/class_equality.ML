@@ -14,33 +14,12 @@
   hierarchy block of universe_definitions.ML (steps 1, 2 and 7); they moved here unchanged so
   that eq_subst.ML can be loaded before universe_definitions.ML.
 **)
-
+use "mktd1/library/def_generators.ML";
 val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
   let
     open GlobVar
     open ThmWithPrf
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm = impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
+    open DefGen.SequentSteps
 
     (* Symmetry *)
     val fm_X_eq_Z_sym = Eq ctX ctZ

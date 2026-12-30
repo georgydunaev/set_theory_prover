@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/cubical_shift.mktd1";
 # A family d of paths on a box, a cube x at the start and a cube y at the end are the walls of a box with one more direction: a tube.
 section "Walls around a path";
 abbrevTerm Then (s t) := RelationComposition(s, t);

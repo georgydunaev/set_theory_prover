@@ -14,6 +14,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_proof_steps.ML` | proof steps and terms that many of the files below use, in groups (nested structures); a step that a second file needs is moved here, not copied | no |
 | `mktds_explicit_selectors.ML` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -41,6 +42,37 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_diagonal_predicate.ML` | PA decides which numbers are diagonal pairs of a given formula (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_diagonal_lemma.ML` | formulas of PA have fixed points (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_provability.ML` | the provability formula of PA, and the first derivability condition (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_fresh_names.ML` | names that a code does not use (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_complete_extensions.ML` | what is in each complete extension of PA is a theorem of PA (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_values.ML` | codes with values put for their variables (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_points.ML` | the numbers of a complete extension form a model of PA (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_truth.ML` | what a formula of PA says about these numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_arithmetic.ML` | arithmetic and induction for these numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_steps.ML` | what 'a rule leads to n' says there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_certificates.ML` | certificates there: they exist for each number and agree (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_truths.ML` | the true numbers there, and the rules that lead to them (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_order.ML` | the number of a part is smaller, there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_rules.ML` | the 50 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_inversion.ML` | induction along the rules (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_proofs.ML` | true statements about trees, substitutions and proofs (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_quotations.ML` | each number of a tree has one quotation there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_trees.ML` | the numbers of true statements about given trees are true there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_provability.ML` | what the provability formula says there, and the second derivability condition (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_substitution.ML` | substitutions and quotations of given terms, there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_reflection.ML` | PA proves each rule, as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_rules_provable.ML` | the rules lead from reflected numbers to reflected numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_conditions.ML` | each true number is reflected, and the third derivability condition (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_numerals.ML` | numerals for all numbers there, also those that no numeral of PA names (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_numeral_sums.ML` | each number there has one numeral, and PA proves sums, products and differences of numerals (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_named.ML` | closed terms there as names of numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_tuples.ML` | PA decides for each numeral if it is the number of a tuple (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_refutation.ML` | PA refutes each step of a rule to a number that is not true (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_search.ML` | PA refutes each number that is not true, at its numeral (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_instances.ML` | PA proves true numbers and refutes others at each name, and generalises there (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_open_formulas.ML` | the formula 'a is provable at the numeral of n', for a formula a with the free variable n (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |

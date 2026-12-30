@@ -12,6 +12,6 @@ The sequent-calculus system over MK + Tarski with typed syntax and quotation; de
 - `main/`: `all.ML` (loads pedestal, tactics and library), entries, main.
 - `site/`: the MKTD1A pages and the PDF extraction; `outline.txt`: the outline of the pages.
 - `ansii_parser.ML`: the ASCII formula parser.
-- Check: `bash tools/check_selected.sh --mktd1 NAME...`; full load:
+- Check what has changed: `python3 tools/libraries.py check mktd1` (`../../PROJECT.dev.md`, "Libraries"). Single theorems: `bash tools/check_selected.sh --mktd1 NAME...`; full load:
   `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null`.
 - May load: `shared/`.

@@ -4,7 +4,8 @@
    H(A) = U {P(H(b)) | b in A}.  Every set is a subclass of some H(a), so the
    same equation holds at the proper class ON.  H agrees with every class
    function satisfying isVStageSequence, hence H is the graph VStageGraph. *)
-
+use "mktd1/theories/class_preuniverses.mktd1";
+use "mktd1/library/limit_recursion_approximation.ML";
 (* A member of ON is a subclass of ON: ON is transitive. *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules
@@ -32,34 +33,15 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
+  open SeqKit.Steps
   val stageGraph = eVStageGraph
   fun app f x = EInject (CHValOf (f,x))
   fun dom f = EInject (CHDom f)
   fun pow t = EInject (CHPower t)
   fun cup t = EInject (CHUnion t)
   fun classFn f = EInject (HPClassFunc f)
-  fun conj fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
-  fun rhsOf th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-  fun choose thEx k =
-    let val v = DefGen.fresh_var ()
-    in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
-  (* Give the leading universal quantifiers of a closed theorem stable names (#8211). *)
-  fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
-  (* forall v. P(v) from a proof k of P(w) at a fresh w: v may be spelled like a binder of the
-     definitions unfolded in k. *)
-  fun generalize v k =
-    let val w = DefGen.fresh_var ()
-    in allI v (allE (allI w (k (EVar w))) [EVar v]) end
-  (* Conjunction of two facts, one context being a suffix of the other. *)
-  fun both a b =
-    let val ga = gl_of a and gb = gl_of b
-        val g = if length ga >= length gb then ga else gb
-    in andI (lift g a) (lift g b) end
   (* sub : A c= B,  m : t in A  ==>  t in B  in the context of m *)
   fun into sub m = subE (lift (gl_of m) sub) m
-  fun setInV s =
-    let val t = valOf (setPart (concl s))
-    in use (allE thm_set_in_universal_class [t]) s end
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)
@@ -73,14 +55,6 @@ in
         val nonempty = choose ex (fn w => fn fact =>
           exI wanted w (andI (in_set (andE1 fact)) fact))
     in andE2 (fwd (kappa_iff (CKappa pred) (CEps pred)) (use choice nonempty)) end
-  (* Equality of set parameters transports any formula through its comprehension. *)
-  fun transport property eq setLeft fact =
-    let val (left,right) = dest_eq (concl eq)
-        val v = DefGen.fresh_var ()
-        val carrier = CKappa (ClassBound v (property (EVar v)))
-        val member = bwd (kappa_iff carrier left) (andI setLeft fact)
-        val moved = rw eq (In right carrier) member
-    in andE2 (fwd (kappa_iff carrier right) moved) end
 
   (* Powers and unions. *)
   fun powSet setX = use (allE lem_power_set_from_tarski [valOf (setPart (concl setX))]) setX
@@ -98,7 +72,7 @@ in
             val g = In x y :: gl_of m val n = hyp g (In x y)
             val rule = elem def_unary_union_cert [K] x
         in subI y (EInject (CHUnion K)) v
-             (bwd rule (andI (in_set n) (exI (#2 (conj (rhsOf rule))) y (andI (lift g m) n)))) end
+             (bwd rule (andI (in_set n) (exI (#2 (dest_and (rhsOf rule))) y (andI (lift g m) n)))) end
       | _ => err "union") | _ => err "union")
   (* sub : A c= B,  m : t in A  ==>  t in B  in the longer context *)
   fun intoLonger sub m = let val h = both sub m in subE (andE1 h) (andE2 h) end
@@ -208,7 +182,7 @@ in
         val pure = andE2 (andE2 (fwd (unf def_family_cert [F])
                      (andE1 (fwd (unf def_class_function_cert [F]) (lift (gl_of m) cf)))))
         val rule = elem def_big_domain_cert [F] k
-        val ex = #2 (conj (rhsOf rule))
+        val ex = #2 (dest_and (rhsOf rule))
     in TypeFormerModels.pure_comps pure pair (fn g => fn small => fn _ =>
          bwd rule (andI small (exI ex (app F k) (lift g pair)))) end
   (* [WHY] #8448: proved once; classFnSub built this derivation again for each of its uses
@@ -343,7 +317,7 @@ local
       val g2 = In t a :: g
       val m = hyp g2 (In t a)
       val member = inRestriction (lift g2 (andE1 facts)) m (into (andE2 facts) m)
-      val ex = #2 (conj (rhsOf rule))
+      val ex = #2 (dest_and (rhsOf rule))
       val up = bwd rule (andI (in_set m) (exI ex (app F t) member))
     in renamed [vF,va] (allI fv (allI av (impI
          (eqI (subI (dom R) a tv down) (subI a (dom R) tv up))))) end
@@ -416,7 +390,7 @@ local
               val zy = into (inside (andE2 info) yOn) (hyp gz (In z t))
           in subI t S zv (unionIntro (lift gz (andE1 info)) zy) end))))
       val rule = unf def_ordinal_class_cert [S]
-      val (bv,_) = dest_fora (#2 (conj (rhsOf rule)))
+      val (bv,_) = dest_fora (#2 (dest_and (rhsOf rule)))
       val memberTransitive = generalize bv (fn b =>
         impI (unionElim (hyp (In b S :: g) (In b S)) (fn _ => fn info =>
           let val bOn = inOn (andE2 info) (into (andE2 facts) (andE1 info))
@@ -464,7 +438,7 @@ local
       val qDom = rw (eqSym Fdom) (Sub q (dom F)) (onSub mq)
       val domR = use (allE lem_restriction_domain [F,q]) (both Fcf qDom)
       val onStage = allE thm_von_neumann_step_g_on_stage [Rq,F,q]
-      val (bv,body) = dest_fora (#2 (conj (#1 (dest_impl (concl onStage)))))
+      val (bv,body) = dest_fora (#2 (dest_and (#1 (dest_impl (concl onStage)))))
       val values = generalize bv (fn b =>
         let val mb = hyp (In b q :: gq) (In b q)
         in impI (use (allE lem_restriction_value [F,q,b])
@@ -521,7 +495,7 @@ local
       val at = chosenAt my
       val c = chosen y
       val rule = kappa_iff T (succ c)
-      val ex = #2 (conj (rhsOf rule))
+      val ex = #2 (dest_and (rhsOf rule))
       val inT = bwd rule (andI (in_set (succOn (andE1 at)))
                   (exI ex y (andI my (eqRefl gy (succ c)))))
       val inS = unionIntro inT (selfInSucc (in_set (andE1 at)))
@@ -616,7 +590,7 @@ local
       val gz = In z H :: g
       val mz = hyp gz (In z H)
       val rule = elem def_v_stage_graph_cert [] z
-      val (Vv,_) = dest_fora (#2 (conj (rhsOf rule)))
+      val (Vv,_) = dest_fora (#2 (dest_and (rhsOf rule)))
       val inEvery = generalize Vv (fn V =>
         let val premise = And (classFn V) (stageLaws V)
             val gp = premise :: gz

@@ -3,6 +3,7 @@
      F(b) = a U U{S(F(c)) | c in b}      for every ordinal b,
    for any set a and any S.  Existence comes from thm_transfinite_recursion;
    the canonical graph is the intersection of all solutions, as for VStageGraph. *)
+use "mktd1/library/von_neumann_stages.ML";
 structure OrdinalIterationKit =
 struct
 local
@@ -145,7 +146,7 @@ in
         val g = gl_of zIn
         val t = app S (app F c)
         val rule = kappa_iff K t
-        val ex = #2 (conj (rhsOf rule))
+        val ex = #2 (dest_and (rhsOf rule))
     in unionIntro (bwd rule (andI (lift g set) (exI ex c (andI (lift g cIn) (eqRefl g t))))) zIn end
   (* m : z in U K ==> k c (c in D) (z in S(F(c))) (S(F(c)) set) *)
   fun famElim K (S,F) m k =
@@ -240,7 +241,7 @@ local
       val Fdom = andE2 (andE1 facts)
       val law = fwd (unf def_recursion_law_cert [F,graph,on]) (andE2 facts)
       val goal = unf def_ordinal_iteration_solution_cert [S,a,F]
-      val (bv,_) = dest_fora (#2 (conj (rhsOf goal)))
+      val (bv,_) = dest_fora (#2 (dest_and (rhsOf goal)))
       val equation = generalize bv (fn q =>
         let
           val gq = In q on :: g
@@ -312,7 +313,7 @@ local
         (use (allE (andE2 (fwd rule (hyp (In z J :: g) (In z J)))) [H]) (lift (In z J :: g) solH))
       val gz = In z H :: g
       val mz = hyp gz (In z H)
-      val (Vv,_) = dest_fora (#2 (conj (rhsOf rule)))
+      val (Vv,_) = dest_fora (#2 (dest_and (rhsOf rule)))
       val inEvery = generalize Vv (fn V =>
         let val p = isSolution (S,a,V)
             val gp = p :: gz

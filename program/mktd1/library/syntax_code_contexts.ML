@@ -9,6 +9,7 @@
                                 for all code terms s, t of the two sets the formula ContextInclusion(s,t), or NotFreeInContext(s,t), is provable from D.
    [WHY] ContextInclusion and NotFreeInContext have a universal quantifier, so T does not derive them by one rule for a member. The closed
    formulas say how they pass from a list to the list with one formula more, and the proofs are by induction on the list. *)
+use "mktd1/library/syntax_code_relations.ML";
 structure SyntaxContextCodeKit =
 struct
 local
@@ -16,12 +17,8 @@ local
        SyntaxQuantifierKit SyntaxAxiomKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit SyntaxImageKit
        SyntaxStepShapeKit SyntaxRelationCodeKit
   val (vs,vt,vl) = (vari "s",vari "t",vari "l")
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define name symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = name, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
-  fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
+  val {defineAs = define, defined, ...} = CodeDefinitions.table ()
+  val relation = CodeDefinitions.relation
 in
   fun contextMembers g = EInject (HC (CpSymbol ("ContextMembers",false,[lo g])))
   val contextMembersDef = PedestalDefinitions.new_class_definition {
@@ -76,7 +73,7 @@ in
         step LongerNotFree "def_longer_not_free_step_code" "LongerNotFreeStepCode",
         step MemberOf "def_member_of_step_code" "MemberOfStepCode"] end
   fun contextStepCode kind = #1 (#2 (valOf (List.find (fn (k,_) => k = kind) contextSteps)))
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () = uniform [("ContextMembersCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Term)),
                     ("ContextInclusionCode",([SyntaxCodeKit.Term,SyntaxCodeKit.Term],SyntaxCodeKit.Formula)),
                     ("NotFreeInContextCode",([SyntaxCodeKit.Term,SyntaxCodeKit.Term],SyntaxCodeKit.Formula))]

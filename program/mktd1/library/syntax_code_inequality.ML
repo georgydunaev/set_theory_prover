@@ -8,15 +8,14 @@
    the names (thm_name_codes_are_bit_lists).
    [WHY] The formula for the first parts and the one for the second parts are two formulas: T derives the inequality of one of the parts,
    and which one depends on the names. *)
+use "mktd1/library/syntax_code_sorts.ML";
 structure SyntaxInequalityKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
   val (vc,vd,vs,vt,vR) = (vari "c",vari "d",vari "s",vari "t",vari "R")
-  fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
-  fun condition name symbol params bound body = PedestalDefinitions.new_pred_definition {
-    name = name, params = params, extra_bound = bound, lhs = relation symbol, rhs = body }
+  open CodeDefinitions
 in
   val bitLists = classConstant "BitLists"
   val bitListRules : rule list =

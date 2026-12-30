@@ -8,17 +8,13 @@ use "mktds/mktds_selector_proofs.ML";
 structure MKTDSTruthClasses =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure S = MKTDSSelectorProofs
-    fun swap p z e th = impE (replace z p e) th
-    fun value f a = sy "value" [f, a]
-    fun trans_class t = sy "isTransClass" [t]
     fun truth t w = sy "isTruthClass" [t, w]
     fun implication t = sy "isImplication" [t]
     val w = V "w" val vw = Var w
     val t = V "t" val vt = Var t
     val bot_set = is_set [] code_bot
-    fun prove xs hs th = allIs xs (impIs hs th)
   in
     val () = List.app define_form
       [("isImplication", ["c"], ex a (ex b (conjs [set va, set vb, eq vc (oimp va vb)]))),

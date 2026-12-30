@@ -9,7 +9,7 @@ use "mktds/mktds_substitution_values.ML";
 structure MKTDSTreePrograms =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure S = MKTDSSelectorProofs
@@ -20,10 +20,6 @@ struct
     val [e, f, g, i, j, k, n, p, t, y', z1, z2] = List.map V ["e", "f", "g", "i", "j", "k", "n", "p", "t", "y'", "z1", "z2"]
     val [ve, vf, vg, vi, vj, vk, vn, vp, vt, vy', vz1, vz2] = List.map Var [e, f, g, i, j, k, n, p, t, y', z1, z2]
     val (trees, tree, numerals, sign_one, element, member_set) = (M.trees, M.tree, A.numerals, M.sign_one, A.element, A.member_set)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun inr t = mem t vr
-    fun least closed = class x (all r (imp (sy closed [vr]) (mem vx vr)))
   in
     (* ---- the programs ---- *)
     val tags =      (* seven different trees *)
@@ -398,7 +394,7 @@ struct
           in exInI j (body c vj) hj (allInI n numerals (allSetI e (impI (concl h) th))) end
         fun equal_to e_ (hj, th) = (hj, move (fn w => computes (element hj) vn w) (sym e_) th)
         fun absent hc no = pack [member_set hc] (element hc) (fn ps =>
-          equal_to (impE (hd ps) no) (program_for tn ([], [allInE M.codes_are_trees hc], []) (element hc)))
+          equal_to (impE (hd ps) no) (program_for tn ([], [M.code_tree hc], []) (element hc)))
         fun not_free facts sets c = #not_free (MKTDSSideConditions.prover (facts @ sets)) zero c
         (* |- the code of the kind i is in codes; facts: |- in names or in codes for its parts *)
         fun code i us = sy (List.nth (["code_var", "code_const", "code_app", "code_bind"], i)) us
@@ -470,12 +466,12 @@ struct
             val at_n = impE (allSetE (allInE th hn) sf) (allInE are hn)
             val tn = allInE numerals_are_trees hn
             val whole = by_mp (by_axiom (oimp (code_all vc) fn_)) vu
-            val constant = [allInE M.codes_are_trees hc, hu]
+            val constant = [M.code_tree hc, hu]
             val (hj', th') = program_for tn ([(hj, at_n)], constant, [sf]) whole
             val s_is = A.instance_selector_value [member_set hn, sf, member_set hu, member_set hc] (vf, vu, vc) vn
             val th' = move (fn w => computes (element hj') vn w) (sym s_is) th'
           in close_def_with [j, n] (sy "isPrimitiveRecursive" [chosen, numerals])
                (exInI j (all_in n numerals (computes vj vn (sy "value" [chosen, vn]))) hj' (allInI n numerals th')) end)
-      in S.prove [c, u, f] hs (andI2 selects recursive) end
+      in prove [c, u, f] hs (andI2 selects recursive) end
   end
 end;

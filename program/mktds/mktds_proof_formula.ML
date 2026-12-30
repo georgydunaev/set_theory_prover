@@ -17,7 +17,7 @@ end;
 structure MKTDSCertificates =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure N = MKTDSArithmeticSets
@@ -30,8 +30,6 @@ struct
     structure Q = MKTDSArithmeticSearch
     structure V' = MKTDSMetalemmaVerifier
     val (numerals, variable) = (A.numerals, A.variable)
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun holds c s = sy "holds" [c, s]
     val vp = Var (V "p")
   in
     val (x_, y_, z_, u_, n_, a_, b_, c_, q_) = (F.x_, F.y_, F.z_, F.u_, F.n_, F.a_, F.b_, F.c_, F.q_)
@@ -102,10 +100,9 @@ end;
 functor MKTDSJudgementFormula (K : MKTDS_JUDGEMENT) =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure F = MKTDSArithmeticFormulas
     structure V' = MKTDSMetalemmaVerifier
-    fun not_free x c = sy "NotFreeIn" [x, c]
   in
     open MKTDSCertificates
     val (inputs, names) = (K.inputs, K.names)

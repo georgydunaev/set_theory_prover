@@ -25,7 +25,7 @@ Schema flt_add_left (x y z : F) (h : x < y) : z + x < z + y :=
 
 # 0 < z and x < y give z x < z y
 Schema fmul_lt_left (x y z : F) (h : 0 < z) (k : x < y) : z * x < z * y :=
-  (both (z * x <= z * y) (z * x /= z * y) (fmul_le K x y z (fst h) (fst k))
+  (both (z * x <= z * y) (z * x ≠ z * y) (fmul_le K x y z (fst h) (fst k))
     (fn (e : z * x = z * y) => ((snd k) (fmul_cancel K z x y (fpos_ne_zero K z h) e)))) ;
 
 # x <= y + z gives x - y <= z
@@ -180,7 +180,7 @@ Schema product_difference (x y u v : F) : u * v - x * y = u * (v - y) + y * (u -
 
 # ---- elements that are not 0 ----
 
-abbrevFm Nonzero (r : F) := r /= 0 ;
+abbrevFm Nonzero (r : F) := r ≠ 0 ;
 
 Schema fabs_pos (a : F) (n : (Nonzero K a)) : 0 < |a| :=
   (fpos_of_nonneg K (|a|) (fabs_nonneg K a) (fn (e : |a| = 0) => (n (fabs_definite K a e)))) ;

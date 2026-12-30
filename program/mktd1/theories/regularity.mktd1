@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/mktd1_reader.ML";
 # Regularity for classes is equivalent to epsilon-induction over V, and follows from EpsIndAx.
 section "Regularity";
 abbrevFm IndAx := forall X. Pow(X) c= X --> V c= X;

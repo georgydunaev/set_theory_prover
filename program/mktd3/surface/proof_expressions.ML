@@ -534,6 +534,12 @@ struct
       []
       ctx
 
+  (* ========================================================================= *)
+  (* NBG Predicativity Checker (Stage I vs Stage II)                           *)
+  (* ========================================================================= *)
+
+  (* In pure NBG (Stage I), a comprehension formula phi(x) is predicative iff  *)
+  (* all quantified variables inside phi(x) have type SetSort (no ClassSort).  *)
   fun isPredicativeTerm (t: Term) : bool =
     case t of
       Const _ => true
@@ -568,7 +574,7 @@ struct
     | TEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | TSet a => isPredicativeTerm a
     | TSub (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TProper _ => false
+    | TProper _ => false (* isProper(X) unfolds to ~isSet(X) which quantifies over ClassSort *)
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
     | TLimitOrd a => isPredicativeTerm a
@@ -580,7 +586,7 @@ struct
     | TPowerful _ => false
     | TPairful _ => false
     | TTight _ => false
-    | TCardLess _ => false
+    | TCardLess _ => false (* so do these two: some function g: X -> Y is injective *)
     | TCardLessEq _ => false
     | TClassUniverse _ => false
     | TUniverse _ => false
@@ -977,76 +983,6 @@ struct
   (* Syntactic / Alpha equality for types (fixing the bound-variable bug) *)
   fun eqType (t1: Type, t2: Type) : bool =
     alphaEqType (t1, t2)
-
-  (* ========================================================================= *)
-  (* NBG Predicativity Checker (Stage I vs Stage II)                           *)
-  (* ========================================================================= *)
-
-  (* In pure NBG (Stage I), a comprehension formula phi(x) is predicative iff  *)
-  (* all quantified variables inside phi(x) have type SetSort (no ClassSort).  *)
-  fun isPredicativeTerm (t: Term) : bool =
-    case t of
-      Const _ => true
-    | BVar _ => true
-    | FVar _ => true
-    | Fn (_, args) => List.all isPredicativeTerm args
-    | CKappa (_, phi) => isPredicativeFormula phi
-    | CEps (_, phi) => isPredicativeFormula phi
-    | CIota (_, phi) => isPredicativeFormula phi
-    | CEmpty => true
-    | CUniv => true
-    | CSingleton a => isPredicativeTerm a
-    | CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | COPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CDOPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CPr1 p => isPredicativeTerm p
-    | CPr2 p => isPredicativeTerm p
-    | CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CBinInter (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CDiff (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CUnion a => isPredicativeTerm a
-    | CInter a => isPredicativeTerm a
-    | CPower a => isPredicativeTerm a
-    | CSucc a => isPredicativeTerm a
-    | COmega => true
-    | COn => true
-
-  and isPredicativeFormula (ty: Type) : bool =
-    case ty of
-      TProp => true
-    | TIn (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TSet a => isPredicativeTerm a
-    | TSub (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TProper _ => false (* isProper(X) unfolds to ~isSet(X) which quantifies over ClassSort *)
-    | TTrans a => isPredicativeTerm a
-    | TOrd a => isPredicativeTerm a
-    | TLimitOrd a => isPredicativeTerm a
-    | TNonemptyLimitOrd a => isPredicativeTerm a
-    | TClassPreuniverse _ => false
-    | TFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
-    | TInd a => isPredicativeTerm a
-    | THereditary _ => false
-    | TPowerful _ => false
-    | TPairful _ => false
-    | TTight _ => false
-    | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TClassUniverse _ => false
-    | TUniverse _ => false
-    | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
-    | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
-    | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TProd (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TOr (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TBottom => true
-    | TTop => true
-    | TNeg a => isPredicativeFormula a
-    | TIff (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TPi (_, SetSort, body) => isPredicativeFormula body
-    | TPi (_, ClassSort, _) => false
-    | TSigma (_, SetSort, body) => isPredicativeFormula body
-    | TSigma (_, ClassSort, _) => false
 
   (* Context lookup *)
   fun lookup (ctx: Context, x: string) : Type option =

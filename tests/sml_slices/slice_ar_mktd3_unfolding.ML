@@ -44,6 +44,8 @@ struct
   val unfolded = formulas @ List.concat (List.map (fn k => [TIn (c, k), TIn (k, c), TEq (k, c)]) classes)
 
   fun refused proof = (ignore (typeCheckWithTheory MK_Impredicative [] proof); false) handle TypeError _ => true
+  (* what NBG says of the class {x | phi}: phi must quantify over sets only *)
+  fun predicative phi = (ignore (typeCheckWithTheory NBG_Predicative [] (EAxCompr ("x", phi, CEmpty))); true) handle TypeError _ => false
   fun accepted proof = ProofExpressionToPedestal.elaborateAndCheck ("test", MK_Impredicative, proof) = NONE
   fun under (h, ty) body =
     ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort), ("c", ClassSort)] (ELam (h, ty, body))
@@ -65,6 +67,8 @@ struct
             ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxGlobalChoice ("x", TIn (FVar "x", a))),
             ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort)]
               (EAxGlobalChoiceExt ("x", TIn (FVar "x", a), TIn (FVar "x", b)))]),
+       ("NBG has {x | x c= a}, but no comprehension over a comparison of sizes, which says that some class is a function",
+          predicative (TSub (FVar "x", a)) andalso not (predicative (TCardLessEq (FVar "x", a))) andalso not (predicative (TCardLess (FVar "x", a)))),
        ("compr on a named class operation is refused", refused (under ("h", inUnion) asComprehension)),
        ("a named class operation is unfolded",
           accepted (under ("h", inUnion) (ProofExpressionTactics.elimMember (c, CBinUnion (a, b)) (EVar "h")))),

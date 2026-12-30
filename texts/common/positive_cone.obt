@@ -19,7 +19,7 @@ abbrevFm ConeOfSums :=
 abbrevFm ConeOfProducts :=
   (Forall (x : F) -> (Forall (y : F) -> (Forall (h : (P x)) -> (Forall (k : (P y)) -> (P (x * y)))))) ;
 abbrevFm ConePointed := (Forall (x : F) -> (Forall (h : (P x)) -> (Forall (k : (P (-x))) -> x = 0))) ;
-abbrevFm ConeTotal := (Forall (x : F) -> (Or (P x) (Both (P (-x)) (x /= 0)))) ;
+abbrevFm ConeTotal := (Forall (x : F) -> (Or (P x) (Both (P (-x)) (x ≠ 0)))) ;
 abbrevFm PositiveCone :=
   (Both (Both (ConeOfSums R P) (ConeOfProducts R P)) (Both (ConePointed R P) (ConeTotal R P))) ;
 
@@ -40,10 +40,10 @@ Schema cone_le_trans (c : (PositiveCone R P)) (x y z : F) (h : x <= y) (k : y <=
 
 # x <= y or y < x
 Schema cone_le_total (c : (PositiveCone R P)) (x y : F) : (Or (x <= y) (y < x)) :=
-  (or_elim (x <= y) (Both (P (-(y - x))) (y - x /= 0)) (Or (x <= y) (y < x))
+  (or_elim (x <= y) (Both (P (-(y - x))) (y - x ≠ 0)) (Or (x <= y) (y < x))
     (h. (or_left (x <= y) (y < x) h))
     (h. (or_right (x <= y) (y < x)
-        (both (y <= x) (y /= x)
+        (both (y <= x) (y ≠ x)
           (transport F (u. (P u)) (-(y - x)) (x - y) (group_neg_sub G y x) (fst h))
           (fn (e : y = x) => ((snd h)
               (calc y - x

@@ -6,16 +6,17 @@
      X <~ Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.
    The cardinals that are sets are therefore well-ordered by membership, which gives induction on
    cardinals and induction on the size of sets. *)
+use "mktd1/library/card_order_choice.ML";
 structure CardinalKit = struct
 local
   open GlobVar ThmWithPrf SeqKit
 in
+  open SeqKit.Steps
   fun le a b = EInject (HPLessEq (a,b))
   fun lt a b = EInject (HPLess (a,b))
   fun isCard a = EInject (HPCard a)
   fun eSuccCard X = EInject (HC (CpSymbol ("SuccCard",false,[lo X])))   (* def_successor_cardinal, cardinal_successor.mktd1 *)
   fun proper a = EInject (HPProper a)
-  fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
   (* Prove P(X1,..,Xn) at fresh variables, then quantify under the given names: the names may
      be spelled like binders of the definitions unfolded in the proof. *)
   fun law name names prove =
@@ -26,22 +27,9 @@ in
   fun law1 name v prove = law name [v] (fn [a] => prove a | _ => err "law1")
   fun law2 name (v,w) prove = law name [v,w] (fn [a,b] => prove a b | _ => err "law2")
   fun law3 name (v,w,u) prove = law name [v,w,u] (fn [a,b,c] => prove a b c | _ => err "law3")
-  fun generalize v k =
-    let val w = DefGen.fresh_var ()
-    in allI v (allE (allI w (k (EVar w))) [EVar v]) end
   fun suppose gl h k = impI (k (hyp (h :: gl) h))
   fun at th m = lift (gl_of m) th
-  fun both a b =
-    let val ga = gl_of a and gb = gl_of b
-        val g = if length ga >= length gb then ga else gb
-    in andI (lift g a) (lift g b) end
   fun into sub m = subE (at sub m) m
-  fun rhsOf th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "rhsOf"
-  fun conj f = case f of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conj"
-  fun choose thEx k =
-    let val (v,_) = dest_ex (concl thEx)
-        val w = DefGen.fresh_var ()
-    in exE_as w thEx (fn h => k (EVar w) (hyp (h :: gl_of thEx) h)) end
   (* setY : Y set,  sub : A c= Y  ==>  A set *)
   fun subsetSet sub setY =
     let val (A,Y) = dest_sub (concl sub)

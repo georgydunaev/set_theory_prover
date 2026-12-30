@@ -1,5 +1,6 @@
 (* The disjoint sum of two classes, A + B = (A x {set0}) u (B x {set1}); its size is the sum of the
    cardinalities.  The laws of addition and distributivity hold for all classes. *)
+use "mktd1/library/cardinal_products.ML";
 structure ClassSum = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct
@@ -338,7 +339,7 @@ in
         fun finish K h setK pick =
           let val gk = h :: gz
               val mk = hyp gk h
-          in bwd rule (andI (in_set mk) (exI (#2 (conj (rhsOf rule))) K (andI (lift gk (inF setK K pick)) mk))) end
+          in bwd rule (andI (in_set mk) (exI (#2 (dest_and (rhsOf rule))) K (andI (lift gk (inF setK K pick)) mk))) end
         val sub = subI S (EInject (CHUnion F)) zv (orE either
           (finish L l (small setA A tag0 tag0Set) (orI1 (Eq L R)))
           (finish R r (small setB B tag1 tag1Set) (orI2 (Eq R L))))

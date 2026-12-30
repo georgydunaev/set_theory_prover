@@ -9,7 +9,7 @@ use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticModel =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure S = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
@@ -18,35 +18,17 @@ struct
     val [e, i, j, k, m, n, q, t, w] = List.map V ["e", "i", "j", "k", "m", "n", "q", "t", "w"]
     val [ve, vi, vj, vk, vm, vn, vq, vt, vw] = List.map Var [e, i, j, k, m, n, q, t, w]
     val omega = W.omega
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
     fun set_of h = A.member_set h
-    fun trans_class k = sy "isTransClass" [k]
     (* u in {w | p}, the class given by itself or by the name that a definition gives it *)
     fun out th = case concl th of
         Node ("In", _, [u, Node ("Class", [w], [p])]) => impE (class_elim w p u) th | _ => A.out_of th
     fun into (u, t) su prove = case t of
         Node ("Class", [w], [p]) => impEs (class_intro w p u) [su, prove (put [] u w p)] | _ => A.into_class (u, t) su prove
-    (* |- t = u from  h: z in t |- z in u  and the converse *)
-    fun same_class t u f g =
-      let
-        val b = V "@e"
-        fun way (t, u, f) = let val z = fresh () val h = mem (Var z) t in allI b (allE (Var b) (allI z (impI h (f (assume h))))) end
-      in impEs (at [t, u] extensional) [way (t, u, f), way (u, t, g)] end
-    fun set_name th = case concl th of Node (_, _, [u]) => u | _ => raise MKTDS "set_name"
     fun below t u f = let val z = fresh () in close_def_with [z] (sub t u) (allInI z t (f (assume (mem (Var z) t)))) end
     fun by_sub hs h = allInE (open_def hs) h
     (* k is transitive: from c in k and d in c, d in k *)
     fun by_trans hk hc hd = by_sub (allInE (open_def hk) hc) hd
     fun transitive t f = let val z = fresh () in close_def_with [z] (trans_class t) (allInI z t (below (Var z) t (f (assume (mem (Var z) t))))) end
-    (* |- goal from facts, with the witnesses ws of its outer quantifiers "for some" *)
-    fun give facts ws goal = case (goal, ws) of
-        (Node ("Ex", [y], [p]), w :: ws) => exI y p w (give facts ws (put [] w y p))
-      | (Node ("ExIn", [y], [t, p]), w :: ws) => exInI y p (by facts (mem w t)) (give facts ws (put [] w y p))
-      | _ => by facts goal
-    (* |- goal, from a proof of its member i *)
-    fun choose i prove goal = case goal of
-        Node ("Or", _, ps) => MKTDSDeduction.into i ps (prove (List.nth (ps, i - 1))) | _ => raise MKTDS "choose"
   in
     (* ---- classes of pairs as functions ----
        row(r, a) is the class of all z with (a, z) in r. So a class of pairs is a function whose values are classes: graph x t is the

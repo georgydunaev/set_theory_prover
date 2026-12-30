@@ -1,4 +1,5 @@
 theory MKTD1A;
+use "mktd1/theories/relation_injections.mktd1";
 # Unions of few small sets are small, and the successor of an infinite cardinal is regular.
 section "Unions of few small sets";
 # H(x) is an injective function from x to X, and u in x with x in I goes to the pair of x and H(x)(u). So the union injects into I x X.

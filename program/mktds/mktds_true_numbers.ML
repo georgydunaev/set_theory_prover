@@ -7,7 +7,7 @@ use "mktds/mktds_rule_formulas.ML";
 structure MKTDSTrueNumbers =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSJudgements
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -22,16 +22,11 @@ struct
     structure G = MKTDSRuleFormulas
     val [j, k, l, n, p, q, t] = List.map V ["j", "k", "l", "n", "p", "q", "t"]
     val [vj, vk, vl, vn, vp, vq, vt] = List.map Var [j, k, l, n, p, q, t]
-    val (succ, plus, times, numerals, shows, closed_terms, has, trees) = (A.succ, A.plus, A.times, A.numerals, E.shows, E.closed_terms, M.has, M.trees)
+    open E.Numbers
+    val (has, trees) = (M.has, M.trees)
     val p0 = A.pa_zero
     val hc = N.hc
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun is s t = shows (A.equal s t)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     val is_number = C.is_number
-    fun holds c s = sy "holds" [c, s]
-    fun decided c s = sy "decided" [c, s]
-    val number_closed = E.closed_numeral
     fun ends h = case concl h of Node (_, _, [c, t]) => (c, t) | _ => raise MKTDS "ends"
   in
     (* ---- numbers of trees ---- *)

@@ -6,6 +6,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
 the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
 primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`; fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
+the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
@@ -70,17 +71,20 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
 | the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS, not in PA |
 | PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
-| Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis, not a theorem |
+| Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis about d; for PA the theorem `provability_is_operator` |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
 | Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
-| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses |
+| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses about d |
+| the same for PA | `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | the same in the form (7), "s(x) is a proof of ¬ x:⊥" | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
+| both forms for PA, by its own proof predicate | `consistency_scheme_provable_in_arithmetic`, `consistency_selector_is_total` | no hypotheses; the selector is a formula of PA, "the least proof"; that it is primitive recursive is not proved |
 | ... as a selector proof ⟨s, v⟩ | `consistency_scheme_has_selector_proof` | hypothesis: s(n) and f(n) are what the selector and the scheme name at n (`isVerifier`) |
 | (7) gives (6), Section 4 | `explicit_gives_provable` | hypothesis: d proves b(a) from "t is a proof of a" |
 | {¬ x:□⊥} has no selector | `inconsistency_scheme_has_no_selector` | no term at all, primitive recursive or not |
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
+| the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
 | Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |
@@ -97,9 +101,9 @@ what the short proof of Section 5.2 needs: d is a theory, each theorem of d has 
 is so, and h decides between two terms by the question whether r is a proof of b. The selector is `consistency_selector`: if x is a proof of ⊥, apply a proof of
 "⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
 
-For PA these are hypotheses still. PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So a
-selector is a formula there and not a term, and q(x, ⊥) needs that PA proves its own Σ₁-completeness, which belongs to the conditions of Hilbert,
-Bernays and Löb.
+PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So for PA the selector is a formula and not a
+term: section 7, step 10. That the formula `isProofFormula(e, a, b, d)` fits PA needs a map b that puts the numeral of the free variable into the formula:
+`open_provability`, and not `arithmetic_provability`, where b(e) says that the closure of e is provable.
 
 A primitive recursive function is given by a program on trees (`tree_programs`). Each program has exactly one result for each tree:
 `programs_have_one_result`, `programs_are_total`.
@@ -120,8 +124,8 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The second and the third condition of Hilbert, Bernays and Löb for the proof predicate of Peano arithmetic; the selector of Section 3; the
-selector of the consistency scheme as a formula of PA, and that it is primitive recursive; the coded theory MKTDS itself and its own consistency scheme.
+The selector of Section 3; that the selector of the consistency scheme of PA is primitive recursive; fixed points of `open_provability`, and with them
+{¬ x:□⊥} for PA; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
 
@@ -150,6 +154,15 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    `substitution_is_unique`.
 6. The first derivability condition: done, `theorems_are_provable`. If PA proves a, it proves `provability_of(a)`, the formula "a is provable".
 7. Fixed points: done, `fixed_points_exist`. The same method as in step 4 gives a formula for "w is the number of a diagonal pair of the formula with the number x".
-8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Not done.
+8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Done:
+   `second_derivability_condition`, `third_derivability_condition`. No proof in PA is written down. By a completeness theorem,
+   `in_complete_extensions_is_provable`, it is enough to show that the formula is in each complete extension of PA, and the numbers of such an extension are a model of
+   PA in which MKTDS can reason. The third condition is an induction along the 50 rules there: PA proves each rule as a formula, so from
+   "PA proves the premises" follows "PA proves the conclusion".
+9. All conditions together: `provability_is_operator`, `operator_has_fixed_points`.
+10. The consistency scheme. The third condition speaks of true statements "x is a proof of a". The scheme needs the same for the others: if x is no proof of a, PA proves
+   so for the numeral of x. This is an induction along the numbers in the same way, where PA refutes each step of a rule that would lead to x. Then the
+   formula "n is a proof of ⊥" satisfies `isProofFormula`: `falsity_proof_formula`. So PA proves that for each n the formula "n is no proof of ⊥" is provable:
+   `consistency_scheme_provable_in_arithmetic`. The selector takes the least proof: `consistency_selector_is_total`.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

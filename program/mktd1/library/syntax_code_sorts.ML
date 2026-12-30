@@ -10,20 +10,16 @@
    [WHY] The formation steps are premises: they are theorems of T, but that T proves them is the work of D1 (steps 4.5 and 4.10).
    [WHY] The parts of a step are put in one after the other: "if p in a, then if q in b, then ..." needs no rule for conjunctions.
    [WHY] A name is made longer by one bit eight times, as in isNameClosed: one formula for eight bits would have nine quantifiers. *)
+use "mktd1/library/syntax_code_images.ML";
 structure SyntaxSortKit =
 struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit ClosureKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit
        SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit
   val (va,vb,vc,vk,vr,vt) = (vari "a",vari "b",vari "c",vari "k",vari "r",vari "t")
-  fun symbolString t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
-  fun operatorCode name ts = pr (num (tagOf "operator"),pr (name,listOf ts))
-  fun define name symbol vs body = PedestalDefinitions.new_class_definition {
-    name = name, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
+  open CodeDefinitions
+  val define = defineClass
   fun constant name symbol K = define name symbol [] (fn _ => operatorCode (nameTerm (symbolString K)) [])
-  fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
-  fun condition name symbol params bound body = PedestalDefinitions.new_pred_definition {
-    name = name, params = params, extra_bound = bound, lhs = relation symbol, rhs = body }
 in
   val nameClass = codeSymbol "NameCodesCode" []
   val variableClass = codeSymbol "VariableCodesCode" []

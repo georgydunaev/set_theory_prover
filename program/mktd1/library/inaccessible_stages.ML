@@ -10,6 +10,8 @@
      and unions of families indexed by its members, hence a universe (thm_class_universe_iff_grothendieck).
      For the last closure, a family indexed by i in V(k) has fewer than k ranks, so they have a bound in k.
    thm_class_universe_cardinality_inaccessible:  |U| is inaccessible for every universe U that is a set. *)
+use "mktd1/theories/cardinal_regular.mktd1";
+use "mktd1/theories/universe_height.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
@@ -300,7 +302,7 @@ in
                     val i = subject iIn
                     val t = app f i
                     val rule = elem def_relational_image_cert [f,I] t
-                    val ex = #2 (conj (rhsOf rule))
+                    val ex = #2 (dest_and (rhsOf rule))
                   in bwd rule (andI (valueIsSet f (at cf iIn) (into inDom iIn))
                        (exI ex i (andI iIn (eqRefl (gl_of iIn) t)))) end
                 fun least m = use (allE thm_set_rank_is_least_stage [subject m]) (in_set m)
@@ -351,8 +353,8 @@ in
         val omIn = rw (eqSym height) (In om k)
           (bwd (elem def_bininter_cert [U,on] om) (andI (in_set omU) (andI omU (at omOn h))))
         val rule = unf def_inaccessible_cert [k]
-        val (_,laws) = conj (rhsOf rule)
-        val (strong,_) = conj laws
+        val (_,laws) = dest_and (rhsOf rule)
+        val (strong,_) = dest_and laws
         val strongLimit = generalize (#1 (dest_fora strong)) (fn a => suppose (gl_of h) (In a k) (fn m =>
           let
             val aU = andE1 (andE2 (fwd (elem def_bininter_cert [U,on] a) (rw (at height m) (In a H) m)))

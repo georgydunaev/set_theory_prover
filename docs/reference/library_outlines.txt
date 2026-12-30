@@ -123,6 +123,7 @@ analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/flow_smooth | The flow is smooth for short times
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
+analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
 analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
@@ -266,6 +267,25 @@ differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/geodesics_in_charts | Geodesics under a change of charts
 differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
 differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
+differential_geometry/metric_inverse | The inverse of a metric
+differential_geometry/christoffel_exists | A metric has smooth Christoffel symbols
+differential_geometry/field_derivative | Second derivatives and derivatives along a field
+differential_geometry/lie_bracket | The Lie bracket of vector fields
+differential_geometry/chart_curvature | The curvature tensor in a chart
+differential_geometry/curvature_in_charts | The curvature does not depend on the chart
+differential_geometry/chart_sectional | Sectional curvature in a chart
+differential_geometry/trace | The trace of a linear map
+differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
+differential_geometry/ricci | The Ricci and scalar curvature in a chart
+differential_geometry/orthonormal_basis | Orthonormal bases
+differential_geometry/flat_metric | Flat metrics
+differential_geometry/jacobi_fields | Jacobi fields along a geodesic
+differential_geometry/mixed_derivatives | Mixed derivatives
+differential_geometry/geodesic_variation | Geodesic variations
+differential_geometry/conjugate_points | Conjugate points
+differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
+differential_geometry/coordinate_factors | A smooth function near a point of K^n
+differential_geometry/derivations | Derivations are directional derivatives
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
@@ -286,7 +306,7 @@ differential_geometry/chart_model | Charts as records
 A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
 One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
-A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. It has the first condition of Hilbert, Bernays and Löb (theorems_are_provable), and formulas have fixed points (fixed_points_exist). Not formalised yet: the second and the third condition. So the theorems about provability operators have their properties as hypotheses.
+A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. The formula "a is provable" made from it satisfies the three conditions of Hilbert, Bernays and Löb and has fixed points (provability_is_operator, operator_has_fixed_points). So the theorems of Löb and Gödel hold for Peano arithmetic without hypotheses (loeb_for_arithmetic, arithmetic_does_not_prove_consistency).
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
 The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
 # Selector proofs
@@ -343,3 +363,22 @@ mktds/mktds_diagonal_lemma | Fixed points
 The diagonal lemma: for a formula f and a sentence a some g is, provably in Peano arithmetic, equivalent to "f of the number of g and its quotation, implies a".
 mktds/mktds_provability | The provability formula
 If Peano arithmetic proves a, it proves the formula "a is provable".
+# The conditions of Hilbert, Bernays and Löb
+mktds/mktds_fresh_names | Names that a code does not use
+mktds/mktds_complete_extensions | Complete extensions of Peano arithmetic
+A completeness theorem: what is in each complete extension is provable. So a proof in Peano arithmetic can be found by reasoning about such an extension.
+mktds/mktds_extension_truth | What a formula says in such an extension
+mktds/mktds_extension_arithmetic | Arithmetic in such an extension
+mktds/mktds_extension_provability | The second condition of Hilbert, Bernays and Löb
+mktds/mktds_extension_reflection | A formula said of a term
+mktds/mktds_extension_conditions | The third condition of Hilbert, Bernays and Löb
+Peano arithmetic proves: if a is provable, then it is provable that a is provable.
+mktds/mktds_provability_conditions | The theorems of Löb and Gödel for Peano arithmetic
+arithmetic_provability takes a set a to the formula "a is provable". It is a provability operator with fixed points, and no hypothesis is left.
+# The consistency of Peano arithmetic, number by number
+mktds/mktds_extension_numerals | The numeral of a number
+mktds/mktds_extension_open_formulas | Formulas about the numeral of a number
+mktds/mktds_open_provability | Provable at each numeral
+open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
+mktds/mktds_consistency_selector | The consistency scheme and its selector
+Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.

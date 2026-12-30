@@ -25,13 +25,14 @@
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
 **)
-
+use "mktd1/library/ordered_pairs.ML";
 structure TypeFormerModels =
 struct
 local
   open GlobVar
   open ThmWithPrf
   open SeqKit
+  open SeqKit.Steps
   open DunaevPairRules
 
   exception TypeFormerModelsError of string
@@ -43,12 +44,6 @@ local
   fun Sub a b = EInject (HPSub (a, b))
   fun funcP t = EInject (HPFunc t)
 
-  fun substv w v phi =
-    case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
-        SOME h => h
-      | NONE => err "substv"
-  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
 in
 
   (* MKTD1A families include isPureGraph as an explicit conjunct. *)

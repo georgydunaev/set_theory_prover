@@ -18,7 +18,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
-| Check the libraries of MKTDS that have changed and those that use them ("Libraries" below) | `python3 tools/libraries.py check mktds` (`list`: who uses whom; `run mktds FILE.ML`: with all libraries loaded) |
+| Check the libraries of MKTD1A or MKTDS that have changed and those that use them ("Libraries" below) | `python3 tools/libraries.py check mktd1`, or `mktds` (`list`: who uses whom; `run mktd1 FILE.ML`: with all libraries loaded) |
 | Test BASE | `python3 tests/test_base_pedestal.py` |
 | Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `DIHoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `SimplexTT/`, `ISABELLE/`, `Metamath/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
 | Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTDS\|MKTD1A\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN3\|LEAN4\|HoTT\|DIHoTT\|AnTT\|HiObTT\|CuAgda\|SimplexTT\|ISABELLE\|Metamath` (several: `--only "ROCQ LEAN4"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
@@ -205,15 +205,19 @@ use "mktds/mktds_proof_codes.ML";
 - A library is loaded once, also when several others use it. It must not use itself, not even through others.
 - Name what the file itself needs. What those libraries use comes with them. `tools/libraries.py` refuses a circle, and
   a structure of a library that is not used.
-- A new library also gets a line in the file that loads all of them (`mktds_all.ML`), after those that it uses, and a row in
-  `ROLES` of `tools/program_inventory.py`.
+- A new library also gets a line in the file that loads all of them (`mktds_all.ML`, `mktd1/library/foundations.ML`), after those that it uses; one of MKTDS also a row in `ROLES` of
+  `tools/program_inventory.py`.
+- A proof step that a second library needs is moved to a shared structure, not copied. MKTDS: `MKTDSSteps`, `MKTDSArithmeticEquations.Numbers`, `MKTDSExtensionTuples.Words`.
+  MKTD1A: `SeqKit.Steps` (its first part in `SeqKitBase`), `DefGen.SequentSteps`, `CodeDefinitions` in `syntax_code_terms.ML`.
 - Split a library that takes more than about ten seconds, or that others use only in part: each change then reaches less.
+- A `.mktd1` file names its libraries after `theory MKTD1A;`. The files that use it are checked again only if one of its
+  statements or definitions has changed, not for a new proof.
 - `tools/libraries.py` checks a changed library and all that use it, and nothing else; how it knows is in its first
   comment. A changed comment is no change. The loader is `program/shared/libs/libraries.ML`.
-- The first change of a library that few others use may load all others once (MKTDS: a minute), because a saved state
+- The first change of a library that few others use may load all others once (MKTDS: a minute, MKTD1A: three), because a saved state
   holds libraries in one order; each further change of the same library takes seconds.
 
-So far MKTDS has its libraries in this form.
+MKTD1A and MKTDS have their libraries in this form; the files of MKTD3 name theirs too, but are checked together.
 
 ## SML conventions
 

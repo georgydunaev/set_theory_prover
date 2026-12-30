@@ -1,6 +1,7 @@
 (* Ordinal products.  a * b = OrdIteration(x |-> x + a, 0)(b), so
      a * b = U{(a * c) + a | c in b},
    and the members of a * b are the ordinals (a * c) + r with c in b and r in a. *)
+use "mktd1/library/ordinal_arithmetic_sum_laws.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalIterationLaws
   open OrdinalArithmeticKit OrdinalSumKit

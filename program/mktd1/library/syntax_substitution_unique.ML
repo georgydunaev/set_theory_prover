@@ -12,6 +12,7 @@
    [WHY] A lemma for each kind of shape, and not one lemma with a case for each rule: that statement had 2778 symbols.
    The lemmas do not name the sorts of the parts: two rules for one shape (the value of a let is a term or a formula)
    are then one, and no theorem is needed that a term is not a formula. *)
+use "mktd1/library/syntax_code_substitution.ML";
 structure SyntaxSubstitutionUniqueKit =
 struct
 local

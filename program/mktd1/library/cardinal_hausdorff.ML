@@ -6,6 +6,8 @@
      by a chosen j(d).  Then f |-> (y |-> j(d(f))(f(y)), d(f)) is an injection.
    thm_hausdorff_formula:  omega <~ X, omega <~ Y, X and Y sets
                                    -->  |Functions(Y,K)| = |Functions(Y,X) x K|  *)
+use "mktd1/theories/cardinal_regular.mktd1";
+use "mktd1/library/cardinal_power_laws.ML";
 local
   val sameFunction = extensional   (* of cardinal_powers.ML; OrdinalIterationKit has another one *)
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit

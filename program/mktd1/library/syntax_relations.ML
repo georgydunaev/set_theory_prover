@@ -10,6 +10,7 @@
    except the inequality of names, and a derivation of "x is not free in c" follows the code c.
    [WHY] A name is bound and free without regard to its sort, as in the pedestal (free_vars_truth), and a substitution
    that would capture has no result, as in the pedestal (Variable_simSubst): nothing is renamed. *)
+use "mktd1/library/syntax_codes.ML";
 structure LeastClassKit =
 struct
 local
@@ -582,7 +583,7 @@ in
       let
         val z = pr (g,c)
         val rule = elem def_sequent_codes_cert [] z
-        val ex = #2 (conj (rhsOf rule))
+        val ex = #2 (dest_and (rhsOf rule))
         val (p,inner) = dest_ex ex
         val fact = andI h (eqRefl (gl_of h) z)
         val atG = case Truth_Expression_subst (lo g) Nat.zero p inner of SOME f => f | NONE => err "lem_sequent_code"

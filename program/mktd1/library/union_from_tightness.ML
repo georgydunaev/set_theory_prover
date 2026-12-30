@@ -24,20 +24,18 @@
   |V| = ON when V injects into no ordinal.  In that form it does not give the union axiom without
   axm_tarski_universes (docs/explain/papers/math/union_and_size.tex); the tightness of V does.
 **)
+use "mktd1/theories/universal_class_tightness.mktd1";
+use "mktd1/library/ordered_pairs.ML";
 local
-  open GlobVar ThmWithPrf SeqKit
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   val V = eSets
   fun kpair a b = KuratowskiPair.pair (a,b)
   fun app f x = EInject (CHValOf (f,x))
-  fun choose thEx callback =
-    let val v = DefGen.fresh_var ()
-    in exE_as v thEx (fn h => callback (EVar v) (hyp (h :: gl_of thEx) h)) end
-  fun rhs th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
   fun second fm = case fm of EInject (HP (TpConj [_,b])) => b | _ => err "conjunction"
   (* t in {v | body}: from (t set) and the body at t, and back *)
   fun into K t setT body = bwd (kappa_iff K t) (andI setT body)
   fun outof K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)
-  fun wanted K t = second (rhs (kappa_iff K t))
+  fun wanted K t = second (rhsOf (kappa_iff K t))
   fun inV setT = use (allE thm_set_in_universal_class [case concl setT of EInject e => valOf (destHPSet e)
                                                         | _ => err "sethood"]) setT
   (* eq : a = b, setA : a set, fact : P(a)  ==>  P(b) *)
@@ -72,7 +70,7 @@ local
               val (v,_) = dest_in (concl m)
               val rule = elem def_relational_image_cert [f,V] (app f v)
               val setValue = use (allE setValues [v]) (inDom m)
-              val ex = second (rhs rule)
+              val ex = second (rhsOf rule)
             in subE (lift (gl_of m) range)
                  (bwd rule (andI setValue (exI ex v (andI m (eqRefl (gl_of m) (app f v)))))) end
           fun cancel p q eq =

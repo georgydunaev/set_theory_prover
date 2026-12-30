@@ -9,7 +9,7 @@ use "mktds/mktds_arithmetic_sets.ML";
 structure MKTDSArithmeticNumbers =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -18,16 +18,9 @@ struct
     structure K = MKTDSArithmeticBounds
     val [k, l, m, n, w] = List.map V ["k", "l", "m", "n", "w"]
     val [vk, vl, vm, vn, vw] = List.map Var [k, l, m, n, w]
-    val (succ, plus, times, equal, shows, closed_terms, numerals) = (A.succ, A.plus, A.times, A.equal, E.shows, E.closed_terms, A.numerals)
+    open E.Numbers
     val p0 = A.pa_zero
-    val number_closed = E.closed_numeral
-    fun is s t = shows (equal s t)
-    fun closed_ x = assume (mem (Var x) closed_terms)
-    fun number x = assume (mem (Var x) numerals)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end        (* f s, s = t: f t *)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
     fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
-    val (bit0, bit1) = (fn t => sy "bit0" [t], fn t => sy "bit1" [t])
     val hc = N.hc
     val absurd = N.absurd
   in
@@ -92,8 +85,6 @@ struct
     val sign_one = one zero
     val trees = sy "trees" []
     val tree_numbers = sy "tree_numbers" []
-    fun inr t = mem t vr
-    fun least closed = class x (all r (imp (sy closed [vr]) (mem vx vr)))
     val () = define_form ("isTreeClosed", ["r"], conjs [inr zero, inr sign_one, all_in a vr (all_in b vr (inr (pair va vb)))])
     val () = define_term ("trees", [], least "isTreeClosed")
     fun step i u sets hs = A.in_least (u, trees) (is_set sets u) (fn (cs, lift) =>
@@ -122,6 +113,7 @@ struct
        fn hs => tree [name_tree (#1 (hd hs))] (sy "code_const" [A.element (#1 (hd hs))]),
        K.binary (fn (h1, p1) => fn (h2, p2) => tree [p1, p2] (code_app (A.element h1) (A.element h2))),
        K.binder (fn h => fn (ha, p) => tree [name_tree h, p] (code_bind (A.element h) (A.element ha)))]
+    fun code_tree hc = allInE codes_are_trees hc                 (* |- c is a tree, from |- c is a code *)
     (* a proof of a coded formula, if its axioms are trees *)
     val proofs_are_trees =
       let val [hu, hv, ha] = List.map (fn v => assume (mem v trees)) [vu, vv, va]

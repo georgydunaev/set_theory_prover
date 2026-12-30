@@ -7,7 +7,7 @@
   use the same helpers; SeqKit opens it, so SeqKit.f keeps working for every f defined here.
   Conventions: see mktd1/library/seq_kit.ML.
 **)
-
+use "mktd1/library/def_generators.ML";
 local
   open GlobVar
   open ThmWithPrf
@@ -59,6 +59,8 @@ struct
     end
 
   fun dest_or f = case f of EInject (HP (TpDisj [a, b])) => (a, b) | _ => err "dest_or"
+  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
+  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_neg f = case f of EInject (HP (TpNeg a)) => a | _ => err "dest_neg"
   fun dest_eq f = case eqParts f of SOME (a, b) => (a, b) | NONE => err "dest_eq"
   fun dest_in f = case f of EInject (HP (TpIn (a, b))) => (a, b) | _ => err "dest_in"
@@ -173,5 +175,42 @@ struct
   fun eqI thAB thBA = let val (A, B) = dest_sub (concl thAB) in bwd (eq_iff A B) (andI thAB thBA) end
   fun eq_sub1 thEq = let val (A, B) = dest_eq (concl thEq) in andE1 (fwd (eq_iff A B) thEq) end
   fun eq_sub2 thEq = let val (A, B) = dest_eq (concl thEq) in andE2 (fwd (eq_iff A B) thEq) end
+
+  (* Steps that several files of the library use, on top of the rules above. A file opens them with  open SeqKit.Steps  (SeqKitBase.Steps
+     in the files loaded before SeqKit). A step that a second file needs is moved here, not copied. *)
+  structure Steps =
+  struct
+    (* the right side of  gl |- A <-> B *)
+    fun rhsOf th = #2 (dest_iff (concl th))
+    (* Conjunction of two facts, one context being a suffix of the other. *)
+    fun both a b =
+      let val ga = gl_of a and gb = gl_of b
+          val g = if length ga >= length gb then ga else gb
+      in andI (lift g a) (lift g b) end
+    (* gl |- exists v. phi,  k w (phi[w/v] |- phi[w/v]) : phi[w/v] :: gl |- C  (w fresh)  ==>  gl |- C *)
+    fun choose thEx k =
+      let val v = DefGen.fresh_var ()
+      in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
+    (* phi[w/v] *)
+    fun substv w v phi =
+      case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of SOME h => h | NONE => err "substv"
+    (* the formula of an existential after instantiating its binder with t *)
+    fun witnessed fm t =
+      let val (v, body) = dest_ex fm
+      in case Truth_Expression_subst (lo t) Nat.zero v body of SOME f => f | NONE => err "witnessed" end
+    (* exI for n nested existentials: exIn fm [t1, ..., tn] th *)
+    fun exIn fm [] th = th
+      | exIn fm (t :: ts) th = exI fm t (exIn (witnessed fm t) ts th)
+    (* exE for n nested existentials; k receives the eigenvariables and the body *)
+    fun exEn 0 th k = k [] th
+      | exEn n th k = choose th (fn w => fn body => exEn (n - 1) body (fn ws => k (w :: ws)))
+    (* Give the leading universal quantifiers of a closed theorem stable names (#8211). *)
+    fun renamed names th = List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names
+    (* forall v. P(v) from a proof k of P(w) at a fresh w: v may be spelled like a binder of the
+       definitions unfolded in k. *)
+    fun generalize v k =
+      let val w = DefGen.fresh_var ()
+      in allI v (allE (allI w (k (EVar w))) [EVar v]) end
+  end
 end
 end;

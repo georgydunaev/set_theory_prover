@@ -17,7 +17,7 @@
   mktd1/library/universe_definitions.ML (which uses it for thm_union and the closure of V under union), so it
   uses only SeqKitBase.
 **)
-
+use "mktd1/library/seq_kit_base.ML";
 structure UnionFromTarski =
 struct
 local

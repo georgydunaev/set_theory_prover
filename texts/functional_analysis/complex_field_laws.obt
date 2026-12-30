@@ -9,14 +9,21 @@ abbrevTerm Reals (F : OrderedField) : AbelianGroup := (additive (ring F)) ;
 abbrevTerm RingMul (C : CommutativeRing) : (Scaling (additive C) (additive C)) :=
   (fn (a : (rel C)) => (fn (b : (rel C)) => (rmul C a b))) ;
 
-abbrevFm RealProducts (F : OrderedField) (C : CommutativeRing) (real : (Map (Reals F) (additive C))) :=
-  (Forall (a : (el (Reals F))) -> (Forall (b : (el (Reals F))) -> (Id (rel C) (real (rmul (ring F) a b)) (rmul C (real a) (real b))))) ;
-abbrevFm RealInjective (F : OrderedField) (C : CommutativeRing) (real : (Map (Reals F) (additive C))) :=
-  (Forall (a : (el (Reals F))) -> (Forall (b : (el (Reals F))) -> (Forall (e : (Id (rel C) (real a) (real b))) -> (Id (el (Reals F)) a b)))) ;
-abbrevFm RealFixed (F : OrderedField) (C : CommutativeRing) (conj : (Map (additive C) (additive C))) (real : (Map (Reals F) (additive C))) :=
-  (Forall (a : (el (Reals F))) -> (Id (rel C) (conj (real a)) (real a))) ;
-abbrevFm SquareModulus (F : OrderedField) (C : CommutativeRing) (conj : (Map (additive C) (additive C))) (real : (Map (Reals F) (additive C))) (sq : (Map (additive C) (Reals F))) :=
-  (Forall (z : (rel C)) -> (And (e : (Id (rel C) (real (sq z)) (rmul C (conj z) z))) * (fle F (rzero (ring F)) (sq z)))) ;
-abbrevFm ComplexFieldLaws (F : OrderedField) (C : CommutativeRing) (conj : (Map (additive C) (additive C))) (real : (Map (Reals F) (additive C))) (sq : (Map (additive C) (Reals F))) :=
-  (And (a : (Additive (Reals F) (additive C) real)) * (And (m : (RealProducts F C real)) * (And (i : (RealInjective F C real)) *
-    (And (f : (RealFixed F C conj real)) * (And (c : (Additive (additive C) (additive C) conj)) * (SquareModulus F C conj real sq)))))) ;
+Section (F : OrderedField) ;
+open scalar_signs F ;
+
+abbrevFm RealProducts (C : CommutativeRing) (real : Map (Reals F) (additive C)) :=
+  (Forall (a b : el (Reals F)) -> Id (rel C) (real (a * b)) (rmul C (real a) (real b))) ;
+abbrevFm RealInjective (C : CommutativeRing) (real : Map (Reals F) (additive C)) :=
+  (Forall (a b : el (Reals F)) (e : Id (rel C) (real a) (real b)) -> Id (el (Reals F)) a b) ;
+abbrevFm RealFixed (C : CommutativeRing) (conj : Map (additive C) (additive C)) (real : Map (Reals F) (additive C)) :=
+  (Forall (a : el (Reals F)) -> Id (rel C) (conj (real a)) (real a)) ;
+abbrevFm SquareModulus (C : CommutativeRing) (conj : Map (additive C) (additive C))
+    (real : Map (Reals F) (additive C)) (sq : Map (additive C) (Reals F)) :=
+  (Forall (z : rel C) -> (And (e : Id (rel C) (real (sq z)) (rmul C (conj z) z)) * 0 <= sq z)) ;
+abbrevFm ComplexFieldLaws (C : CommutativeRing) (conj : Map (additive C) (additive C))
+    (real : Map (Reals F) (additive C)) (sq : Map (additive C) (Reals F)) :=
+  (And (a : Additive (Reals F) (additive C) real) (m : RealProducts F C real) (i : RealInjective F C real) (f : RealFixed F C conj real) (c : Additive (additive C) (additive C) conj) *
+    SquareModulus F C conj real sq) ;
+
+End ;

@@ -8,6 +8,7 @@
    freshCodeInstance gives FreshInstance(x,y,c,d), the premise of the rules with a new name; it refuses a name y that would be captured.
    [WHY] One proof for each formula, by its formation steps: the code of a formula is a closed term, and an induction over all
    codes would prove only that some d exists.  Two names are compared bit by bit (namesDiffer). *)
+use "mktd1/library/syntax_code_terms.ML";
 structure SyntaxCodeSubstitutionKit =
 struct
   (* prove, where the result for each key is computed once.

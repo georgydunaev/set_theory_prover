@@ -1,13 +1,17 @@
 (* program/shared/libs/libraries.ML: libraries that name at their beginning the libraries that they need:
      use "mktds/mktds_deduction.ML";
    Rules (operator, 2026-12-29): a library is loaded once, also when several libraries use it; it never uses itself, not even through others.
-   From here on `use` has this meaning. tools/libraries.py checks the libraries of a system by it, only those that a change can affect. *)
+   `use` has this meaning after the declaration  val use = Libraries.load;  which the file that loads the libraries of a system makes first.
+   tools/libraries.py checks the libraries of a system by it, only those that a change can affect. *)
 structure Libraries =
 struct
   exception Circular of string
-  val loaded : string list ref = ref ["shared/libs/libraries.ML"]    (* loading this file again would forget the others *)
+  val loaded : string list ref = ref []
   val open_now : string list ref = ref []                (* the libraries that are being loaded, the innermost first *)
   val after : (string -> unit) ref = ref (fn _ => ())    (* called with each library as soon as it is loaded *)
+
+  (* loads a library that is no Standard ML; mktd1_reader.ML sets it for .mktd1 files *)
+  val read : (string -> unit) ref = ref (fn file => raise Fail ("no reader is loaded for the library " ^ file))
 
   fun member (x : string) xs = List.exists (fn y => y = x) xs
 
@@ -18,10 +22,9 @@ struct
     else
       let val outer = !open_now
       in open_now := file :: outer;
-         PolyML.use file handle e => (open_now := outer; raise e);
+         (if String.isSuffix ".ML" file then PolyML.use file else !read file) handle e => (open_now := outer; raise e);
          open_now := outer;
          loaded := file :: !loaded;
          !after file
       end
 end;
-val use = Libraries.load;
