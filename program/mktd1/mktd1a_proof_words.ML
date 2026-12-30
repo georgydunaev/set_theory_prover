@@ -375,10 +375,30 @@ struct
 
   fun write out entries = ProofWords.write out (fn _ => ("keep", "ref")) (List.map (fn (is, text, _) => (is, text)) entries)
 
-  fun export folder (entries : entry list) =
-    let fun file name f = let val out = TextIO.openOut (folder ^ "/" ^ name) in f out; TextIO.closeOut out end
+  (* The theorems with the names, for one run of the checker: proofsK.txt is what the checker reads, theoremsK.txt what it has to print.
+     The definitions and axioms come first, then as axioms the theorems that are cited and not among the names. [WHY] So the library can be
+     checked in parts at the same time; that each such axiom is proved in an earlier part is seen from the output
+     (tools/check_mktd1a_in_obt.py). *)
+  fun export folder k names =
+    let
+      val theorems = List.map theoremEntry names
+      val cited = ProofWords.collect (fn i => if ProofWords.wordOf i = "cite" then SOME (String.extract (ProofWords.wordOf (hd (ProofWords.partsOf i)), 1, NONE)) else NONE)
+                    (List.concat (List.map #1 theorems))
+      fun isIn l n = List.exists (fn m => m = n) l
+      val assumed = List.filter (fn n => isIn cited n andalso not (isIn names n)) (ThmWithPrf.named_theorems ())
+      val entries = signature_ () @ List.map (fn n => axiom (n, closedFormula n)) assumed @ theorems
+      fun file name f = let val out = TextIO.openOut (folder ^ "/" ^ name ^ Int.toString k ^ ".txt") in f out; TextIO.closeOut out end
     in
-      file "proofs.txt" (fn out => write out entries);
-      file "theorems.txt" (fn out => (List.app (fn (_, _, l) => TextIO.output (out, l ^ "\n")) (firstEntries () @ entries); TextIO.output (out, "end\n")))
+      file "proofs" (fn out => write out entries);
+      file "theorems" (fn out => (List.app (fn (_, _, l) => TextIO.output (out, l ^ "\n")) (firstEntries () @ entries); TextIO.output (out, "end\n")))
     end
+
+  (* [WHY] Not translated: they speak of the codes of formulas, and the checker has no codes. *)
+  val aboutCodes = ["thm_code_of_variable_x", "thm_code_of_no_self_member", "thm_code_of_no_self_member_is_formula_code"]
+  fun library () = List.filter (fn n => not (List.exists (fn m => m = n) aboutCodes)) (ThmWithPrf.named_theorems ())
+  (* the part k of n of the library, counted from 0 *)
+  fun exportPart folder n k =
+    let val names = library () val size = length names
+        fun first i = i * size div n
+    in export folder k (List.take (List.drop (names, first k), first (k + 1) - first k)) end
 end;

@@ -41,6 +41,13 @@ struct
     (* the instruction of a node and the nodes that stand before it *)
     fun wordOf i = case Array.sub (!nodes, i) of Node {word, ...} => word
     fun partsOf i = case Array.sub (!nodes, i) of Node {parts, ...} => parts
+    (* what f says of each node of which one of the nodes is consists, that node among them *)
+    fun collect f is =
+      let
+        val seen = Array.array (!count, false)
+        val found = ref []
+        fun visit i = if Array.sub (seen, i) then () else (Array.update (seen, i, true); List.app visit (partsOf i); case f i of SOME x => found := x :: !found | NONE => ())
+      in List.app visit is; List.rev (!found) end
 
     (* Write the entries (nodes, text): the nodes, then the text that ends the line. A node that is used more than once is kept
        under its number when it is written first. (kind w): the instructions that keep and recall what the instruction w makes. *)
