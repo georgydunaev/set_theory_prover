@@ -16,13 +16,15 @@ An element of L² is a class of functions, a padded predicate as in `texts/numbe
 
 ## Steps
 
+State of 2026-12-30: steps 1 to 4 are proved, except the part of Tonelli in step 4.
+
 | Step | Statements | Main point |
 |---|---|---|
 | 1 | The integral does not depend on the series; it is linear and monotone; \|f\| is integrable with f | if Σ s_n(x) >= 0 where the series converges absolutely, then Σ I(s_n) >= 0: the negative part of s_1 + ... + s_N + \|s_(N+1)\| + ... + \|s_(N+k)\| falls to 0 |
 | 2 | Null sets; Beppo Levi, Fatou, dominated convergence (2.3.6 to 2.3.8); L¹ is complete | one series from countably many, by the numbering of pairs in `countable_basis.obt` |
 | 3 | L for d = 1 has the laws; agreement with `integral.obt`; translations | falling Lipschitz functions tend to 0 uniformly on [a, b] |
 | 4 | Both orders of integration agree on L; Fubini and Tonelli (2.3.9); K^d | t ↦ ∫ (∫ from a to t of f(u, y) du) dy is a primitive of t ↦ ∫ f(t, y) dy |
-| 5 | Measurable functions; L²(K^d), real and complex, is a Hilbert space; L is dense | "measurable" is: a limit almost everywhere of functions in L |
+| 5 | Measurable functions; L²(K^d), real and complex, is a Hilbert space; L is dense | "f is measurable" is: max(-g, min(f, g)) is integrable for each integrable g >= 0. Then a limit of measurable functions is measurable by dominated convergence |
 | 6 | Multiplication by a bounded measurable V is bounded and self-adjoint; translations are unitary; `bounded_perturbation.obt` applies | |
 
 Premises: excluded middle, the supremum law, unique choice (from step 3), countable choice (limit theorems, completeness), the equality premises (L²). No axiom is added.
