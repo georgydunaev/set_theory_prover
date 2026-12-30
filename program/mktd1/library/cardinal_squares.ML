@@ -6,7 +6,7 @@
    below a.  If W does not inject into K, then F is defined and injective on K, and it misses
    some w in W; all values F(a), a in K, have rank at most R(w), so K injects into the initial
    segment of w. *)
-use "mktd1/library/cardinal_cantor.ML";
+use "mktd1/theories/cardinal_cantor.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit CardinalMaps
   fun app f x = EInject (CHValOf (f,x))

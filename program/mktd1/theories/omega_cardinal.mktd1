@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/theories/class_injection_bounds.mktd1";
 use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/class_function_values.mktd1";

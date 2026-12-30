@@ -169,7 +169,7 @@ in
           (let
              val h = hyp (case1 :: g) case1
              val g1 = gl_of h
-             val toPower = leTrans h (lift g1 (allE thm_class_injects_into_power_class [Y]))
+             val toPower = leTrans h (lift g1 (allE (Mktd1Reader.theorem "thm_class_injects_into_power_class") [Y]))
              val size = use (use (use (allE thm_infinite_functions_cardinality [Y,K,zero,one]) (at hY h))
                           (at (andI (andI zeroK oneK) differ) h)) toPower
              val two = withClassInjection om X (at infX h) (fn g2 => fn e => fn eIn => fn eCancel =>

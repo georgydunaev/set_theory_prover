@@ -12,8 +12,9 @@ proof
   show by bwd (unfold def_card_less_eq [A, B]) (exI [G] (andI (bwd (thm_class_map_by_image [G, A, B]) (andI (andI f d) r)) i));
 qed;
 
+# [WHY] The names xv, yv, ...: a bound name that occurs in an instance stops the instance.
 # A class of pairs that is one to one, with all members of A on the left and members of B on the right.
-lemma lem_card_less_eq_by_graph : forall G A B. (forall p. p in G --> (exists a. exists b. p = (a, b) /\ (a in A /\ b in B))) --> (forall x. x in A --> (exists y. (x, y) in G)) --> (forall x y z. (x, y) in G --> (x, z) in G --> y = z) --> (forall x y z. (x, z) in G --> (y, z) in G --> x = y) --> A <= B
+lemma lem_card_less_eq_by_graph : forall G A B. (forall pv. pv in G --> (exists av. exists bv. pv = (av, bv) /\ (av in A /\ bv in B))) --> (forall xv. xv in A --> (exists yv. (xv, yv) in G)) --> (forall xv yv zv. (xv, yv) in G --> (xv, zv) in G --> yv = zv) --> (forall xv yv zv. (xv, zv) in G --> (yv, zv) in G --> xv = yv) --> A <= B
 proof
   take G A B; assume p e s i;
   have q : forall x y. (x, y) in G --> x in A /\ y in B proof
@@ -54,38 +55,38 @@ proof
   show by lem_card_less_eq_from_injection [G, A, B] f (eqI (subI d) (subI c)) (subI r) (lem_injective_from_values [G] o);
 qed;
 
-# A is mapped into B by x |-> T(x). [WHY] sv is a name that no term T uses: T must not bind it.
+# A is mapped into B by x |-> T(x). [WHY] The names xv, yv, ...: they must not occur in the terms A, B, T of an instance.
 rule injection [A B T(x)] (r : forall x. x in A --> T(x) in B) (i : forall x. forall y. x in A --> y in A --> T(x) = T(y) --> x = y) : A <= B
 proof
-  have q : forall x y. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> x in A /\ y = T(x) proof
-    take x y; assume m;
-    obtain a where h : a in A /\ (x, y) = (a, T(a)) by andE2 (fwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [(x, y)]) m);
-    note j = thm_dunaev_opair_injective [x, y, a, T(a)] (andE2 h);
-    have m : x in A by rewrite [andE1 j] (andE1 h);
-    # [WHY] T may bind variables, where no equation is rewritten: a = x acts on the member of a class instead.
-    have k : x in {sv | T(sv) = T(a)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(a)}] [a]) (andI (in_set (andE1 h)) (refl [T(a)])));
-    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(a)}] [x]) k))));
+  have q : forall xv yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv in A /\ yv = T(xv) proof
+    take xv yv; assume m;
+    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, yv)]) m);
+    note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
+    have m : xv in A by rewrite [andE1 j] (andE1 h);
+    # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
+    have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
+    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
   qed;
-  have p : forall p. p in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (exists a. exists b. p = (a, b) /\ (a in A /\ b in B)) proof
-    take p; assume m;
-    obtain a where h : a in A /\ p = (a, T(a)) by andE2 (fwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [p]) m);
-    show by exI [a] (exI [T(a)] (andI (andE2 h) (andI (andE1 h) (r [a] (andE1 h)))));
+  have p : forall pv. pv in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (exists av. exists bv. pv = (av, bv) /\ (av in A /\ bv in B)) proof
+    take pv; assume m;
+    obtain av where h : av in A /\ pv = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [pv]) m);
+    show by exI [av] (exI [T(av)] (andI (andE2 h) (andI (andE1 h) (r [av] (andE1 h)))));
   qed;
-  have e : forall x. x in A --> (exists y. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))}) proof
-    take x; assume m;
-    show by exI [T(x)] (bwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [(x, T(x))]) (andI (lem_dunaev_pair_set [x, T(x)] (andI (in_set m) (in_set (r [x] m)))) (exI [x] (andI m (refl [(x, T(x))])))));
+  have e : forall xv. xv in A --> (exists yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))}) proof
+    take xv; assume m;
+    show by exI [T(xv)] (bwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (in_set (r [xv] m)))) (exI [xv] (andI m (refl [(xv, T(xv))])))));
   qed;
-  have s : forall x y z. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (x, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> y = z proof
-    take x y z; assume m n;
-    show by eqTrans (andE2 (q [x, y] m)) (eqSym (andE2 (q [x, z] n)));
+  have s : forall xv yv zv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> yv = zv proof
+    take xv yv zv; assume m n;
+    show by eqTrans (andE2 (q [xv, yv] m)) (eqSym (andE2 (q [xv, zv] n)));
   qed;
-  have o : forall x y z. (x, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (y, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> x = y proof
-    take x y z; assume m n;
-    note a = q [x, z] m;
-    note b = q [y, z] n;
-    show by i [x, y] (andE1 a) (andE1 b) (eqTrans (eqSym (andE2 a)) (andE2 b));
+  have o : forall xv yv zv. (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (yv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv = yv proof
+    take xv yv zv; assume m n;
+    note a = q [xv, zv] m;
+    note b = q [yv, zv] n;
+    show by i [xv, yv] (andE1 a) (andE1 b) (eqTrans (eqSym (andE2 a)) (andE2 b));
   qed;
-  show by lem_card_less_eq_by_graph [{p | exists sv. sv in A /\ p = (sv, T(sv))}, A, B] p e s o;
+  show by lem_card_less_eq_by_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, A, B] p e s o;
 qed;
 
 # An injection is used through its values.

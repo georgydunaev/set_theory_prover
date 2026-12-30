@@ -395,11 +395,26 @@ struct
             else case List.find (fn (n, _) => n = w) (!DefGen.cited) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w
-      (* [WHY] the lemmas of class_injections.ML bind generated names, which a text cannot write: a fact forall x. P that a rule wants
-         with other names of the leading variables is generalized again over those names *)
+      (* A fact in the words of the premise: the same formula, with the names that the premise gives to the variables of its
+         quantifiers. [WHY] A rule compares formulas literally, and some lemmas bind generated names, which a text cannot
+         write. Names bound by a class stay: no rule renames them. *)
       fun rebind premise fact =
-        let val (v, body) = SeqKitBase.dest_fora premise in allI v (rebind body (allE fact [EVar v])) end
-        handle _ => fact
+        if concl fact = premise then fact
+        else let
+          open SeqKitBase
+          fun hypOf th h = hyp (h :: gl_of th) h
+        in case premise of
+            EInject (HP (TpFora _)) =>
+              let val (v, body) = dest_fora premise
+                  val w = DefGen.fresh_var ()
+              in Steps.renamed [v] (allI w (rebind (Steps.substv w v body) (allE fact [EVar w]))) end
+          | EInject (HP (TpExis _)) =>
+              Steps.choose fact (fn w => fn h => exI premise w (rebind (Steps.witnessed premise w) h))
+          | EInject (HP (TpImpl (a, b))) =>
+              impI (rebind b (use (lift (a :: gl_of fact) fact) (rebind (#1 (dest_impl (concl fact))) (hypOf fact a))))
+          | EInject (HP (TpConj ps)) => conjI (ListPair.map (fn (p, k) => rebind p (conjE k fact)) (ps, List.tabulate (length ps, fn i => i + 1)))
+          | _ => fact
+        end
       (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
          name or in an unfolded definition: both are shown *)
       fun applied step rule fact = step rule fact

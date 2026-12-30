@@ -246,7 +246,7 @@ in
           val setX = lift g (andE2 inf)
           val up = use (use (allE thm_functions_inject_into_power_of_square [X,A]) setX) small
           val square = squareLe (at (andE1 inf) small)
-          val upper = leTrans up (use (allE thm_power_class_monotone [prod (X,X),X]) square)
+          val upper = leTrans up (use (allE (Mktd1Reader.theorem "thm_power_class_monotone") [prod (X,X),X]) square)
           val lower = use (use (allE thm_power_class_injects_into_functions [X,A,p,q]) setX) (lift g pq)
         in sameSize upper lower end))) | _ => err "functions cardinality")
 

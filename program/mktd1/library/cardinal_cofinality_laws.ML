@@ -221,7 +221,7 @@ in
         val P = Power X val L = CCard P
         val onL = sizeOn (powSet setX)
         val cardL = lift g (allE thm_cardinality_is_cardinal [P])
-        val infP = leTrans inf (lift g (allE thm_class_injects_into_power_class [X]))
+        val infP = leTrans inf (lift g (allE (Mktd1Reader.theorem "thm_class_injects_into_power_class") [X]))
         val omL = rw (lift g (Mktd1Reader.theorem "lem_omega_card_eq")) (Sub om L) (sizeSub infP)
         val large = citeLaw thm_cardinal_less_cofinal_power [L] [onL,cardL,omL]
         val c = cf L

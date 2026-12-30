@@ -339,3 +339,41 @@ in
     in andE2 (fwd (kappa_iff (CKappa pred) (CEps pred)) (use choice nonempty)) end
 end
 end;
+
+(* k g f valueIn cancel, for an injection f of source into target: valueIn from u in source to f(u) in target, cancel from
+   two members of source with the same value to their equality. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  fun app f x = EInject (CHValOf (f,x))
+in
+  fun withClassInjection source target comparison derive =
+    let
+      val existence = fwd (unf def_card_lesseq_cert [source,target]) comparison
+      val fv = DefGen.fresh_var ()
+      val f = EVar fv
+    in exE_as fv existence (fn h =>
+         let
+           val g = h :: gl_of comparison
+           val witness = hyp g h
+           val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,source,target]) (andE1 witness)
+           val domain = eq_sub2 (andE2 (andE1 mapping))
+           val setValue = fwd (unf def_set_valued_cert [f])
+             (andE2 (fwd (unf def_class_function_cert [f]) (andE1 (andE1 mapping))))
+           val single = injective_values f (andE2 witness)
+           fun inDomain m = subE (lift (gl_of m) domain) m
+           fun valueIn m =
+             let
+               val u = #1 (dest_in (concl m))
+               val result = app f u
+               val ims = elem def_relational_image_cert [f,source] result
+               val ex = case concl ims of EInject (HP (TpIff (_,EInject (HP (TpConj [_,e]))))) => e
+                                        | _ => err "image membership"
+               val valueSet = use (allE setValue [u]) (inDomain m)
+               val member = bwd ims (andI valueSet (exI ex u (andI m (eqRefl (gl_of m) result))))
+             in subE (lift (gl_of m) (andE2 mapping)) member end
+           fun cancel u v same =
+             use (allE single [#1 (dest_in (concl u)),#1 (dest_in (concl v))])
+                 (andI (andI (inDomain u) (inDomain v)) same)
+         in derive g (app f) valueIn cancel end)
+    end
+end;

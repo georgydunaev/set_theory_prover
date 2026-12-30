@@ -229,7 +229,7 @@ in
                 val gh = gl_of h
                 val none = fwd lessRule h
                 val setB = use (allE thm_smaller_class_is_set [B,U]) h
-                val both' = use (allE lem_set_injects_into_ordinal_cardinal [B]) setB
+                val both' = use (allE (Mktd1Reader.theorem "lem_set_injects_into_ordinal_cardinal") [B]) setB
                 val cardOn = andE1 both'
                 val card = CCard B
                 val goal = In card k
@@ -256,7 +256,7 @@ in
                 val h = le U B
                 val gh = h :: gl_of m
                 val inj = leTrans (leSub (#sub ff (#power ff (lift gh m)))) (hyp gh h)
-                val cantor = use (allE thm_cantor_no_injection [B]) (in_set (lift gh m))
+                val cantor = use (allE (Mktd1Reader.theorem "thm_cantor_no_injection") [B]) (in_set (lift gh m))
               in bwd lessRule (negI (negE cantor inj)) end)
           in DefGen.iff_intro ahead back end))
       in bwd rule law end))

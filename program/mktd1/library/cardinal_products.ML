@@ -1,7 +1,7 @@
 (* The product of two classes, A x B = { z | exists a in A, b in B, z = (a, b) }, with Dunaev
    pairs; its size is the product of the cardinalities.  The laws of multiplication hold for all
    classes; equality of cardinal numbers is |X| = |Y|. *)
-use "mktd1/library/cardinal_cantor.ML";
+use "mktd1/theories/cardinal_cantor.mktd1";
 structure ClassProduct = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps
@@ -215,7 +215,7 @@ in
         val P = prod (A,B)
         val g = Set P :: gl_of some
         val inj = use (allE thm_class_injects_into_product [A,B]) some
-        val setA = use (use (allE thm_set_from_injection_into_set [A,P]) (lift g inj)) (hyp g (Set P))
+        val setA = use (use (allE (Mktd1Reader.theorem "thm_set_from_injection_into_set") [A,P]) (lift g inj)) (hyp g (Set P))
         fun properIff K = allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [K]
       in bwd (properIff P) (negI (negE (lift g (fwd (properIff A) p)) setA)) end)))
 end;

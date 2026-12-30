@@ -182,7 +182,7 @@ in
               let
                 val less = use (at (earlier cIn) cIn) (#inK ff cIn bIn)
                 val X = stage (subject cIn)
-                val up = use (allE thm_power_class_monotone [X,CCard X])
+                val up = use (allE (Mktd1Reader.theorem "thm_power_class_monotone") [X,CCard X])
                              (at (allE lem_class_injects_into_cardinality [X]) cIn)
               in smaller up (k,#power ff (#cardIn ff less)) end
             val (C,few) = rangeSmall g b size

@@ -7,9 +7,10 @@ use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/universal_class_closure.ML";
 use "mktd1/theories/universal_class_tightness.mktd1";
 use "mktd1/theories/omega_cardinal.mktd1";
-use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/theories/class_injection_bounds.mktd1";
 use "mktd1/library/von_neumann_stages.ML";
 use "mktd1/theories/recursion_approximations.mktd1";
+use "mktd1/theories/cardinality_of_sets.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
@@ -450,7 +451,7 @@ local
         fun jParts m = andE2 (fwd (kappa_iff J (#1 (dest_in (concl m)))) m)
         val JtoW = classInjectionGraph gn J w (app F) (fn m => andE2 (jParts m))
                      (fn u => fn v => fn same => distinctOn (andE1 (jParts u)) (andE1 (jParts v)) same)
-        val Jset = use (use (allE thm_set_from_injection_into_set [J,w]) JtoW) (lift gn wSet)
+        val Jset = use (use (allE (Mktd1Reader.theorem "thm_set_from_injection_into_set") [J,w]) JtoW) (lift gn wSet)
         val U = union J
         val PU = pw U
         val PUset = powSet (use (allE thm_union_set_from_tarski [J]) Jset)
@@ -573,7 +574,7 @@ local
             val valAll = allI av (impI (powIntro FaSub (#valueSet r ma)))
             fun range m = use (allE (lift (ctxOf m) valAll) [#1 (dest_in (concl m))]) m
             val onInj = classInjectionGraph g2 on (pw (img F b)) (app F) range distinctOn
-            val onSet = use (use (allE thm_set_from_injection_into_set [on, pw (img F b)]) onInj) (powSet FbSet)
+            val onSet = use (use (allE (Mktd1Reader.theorem "thm_set_from_injection_into_set") [on, pw (img F b)]) onInj) (powSet FbSet)
           in notProper (Mktd1Reader.theorem "thm_burali_forti_on_proper") onSet end)
         val wInK = cases gw (In w K) (hyp (In w K :: gw) (In w K)) (botE bot (In w K))
         val vSubK = use (EpsIndAx K) (subI (pw K) K wv wInK)
@@ -584,7 +585,7 @@ local
     DefGen.verify "thm_universe_injects_into_ordinals" universeInjects
 
   fun lt a b = EInject (HPLess (a,b))
-  fun leTrans (a,b,c) ab bc = use (use (allE thm_card_less_eq_transitive [a,b,c]) ab) bc
+  fun leTrans (a,b,c) ab bc = use (use (allE (Mktd1Reader.theorem "thm_card_less_eq_transitive") [a,b,c]) ab) bc
   fun injectsCard t gl = lift gl (allE thm_cardinality_injects [t])
   fun intoV gl X = classInjectionGraph gl X eSets (fn u => u) inV (fn _ => fn _ => fn same => same)
 
@@ -593,7 +594,7 @@ local
     let
       val B = EVar vB
       val gl = [proper B]
-      val cardOn = fwd (allE thm_proper_class_iff_cardinality_ordinals [B]) (hyp gl (proper B))
+      val cardOn = fwd (allE (Mktd1Reader.theorem "thm_proper_class_iff_cardinality_ordinals") [B]) (hyp gl (proper B))
       val onB = rw cardOn (le on B) (injectsCard B gl)
     in allI vB (impI (leTrans (eSets,on,B) (lift gl thm_universe_injects_into_ordinals) onB)) end
   val thm_universal_class_is_tight = DefGen.verify "thm_universal_class_is_tight"
@@ -613,10 +614,10 @@ local
     let
       val X = EVar vX
       val sX = Set X
-      val setCase = andE2 (use (allE lem_set_injects_into_ordinal_cardinal [X]) (hyp [sX] sX))
+      val setCase = andE2 (use (allE (Mktd1Reader.theorem "lem_set_injects_into_ordinal_cardinal") [X]) (hyp [sX] sX))
       val gp = [Neg sX]
       val isProper = bwd (allE properDef [X]) (hyp gp (Neg sX))
-      val cardOn = fwd (allE thm_proper_class_iff_cardinality_ordinals [X]) isProper
+      val cardOn = fwd (allE (Mktd1Reader.theorem "thm_proper_class_iff_cardinality_ordinals") [X]) isProper
       val intoOn = leTrans (X,eSets,on) (intoV gp X) (lift gp thm_universe_injects_into_ordinals)
     in allI vX (cases [] sX setCase (rw (eqSym cardOn) (le X (CCard X)) intoOn)) end
   val lem_class_injects_into_cardinality =
@@ -628,7 +629,7 @@ local
       val X = EVar vX and Y = EVar vY
       val strictCard = unf def_card_less_cert [CCard X, CCard Y]
       val strict = unf def_card_less_cert [X,Y]
-      val forward = allE lem_strict_cardinal_comparison_implies_class_comparison [X,Y]
+      val forward = allE (Mktd1Reader.theorem "lem_strict_cardinal_comparison_implies_class_comparison") [X,Y]
       val g2 = [lt X Y]
       val h2 = le (CCard Y) (CCard X) :: g2
       val back = leTrans (Y,CCard X,X) (leTrans (Y,CCard Y,CCard X) (lift h2 (allE lem_class_injects_into_cardinality [Y])) (hyp h2 (le (CCard Y) (CCard X))))

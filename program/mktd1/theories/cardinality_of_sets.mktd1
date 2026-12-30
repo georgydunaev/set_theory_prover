@@ -1,0 +1,89 @@
+theory MKTD1A;
+use "mktd1/theories/class_injection_bounds.mktd1";
+use "mktd1/theories/binary_intersection.mktd1";
+use "mktd1/theories/ordinal_comparison.mktd1";
+# |X| is the intersection of ON with all ordinals into which X injects. A proper class injects into none, so its
+# cardinality is ON; a set injects into one, and then |X| is the least of them.
+section "Cardinalities of sets and of proper classes";
+abbrevTerm Above (X) := {a | a in ON /\ X <= a};
+
+lemma lem_cardinality_without_bound : forall X. ~(exists a. a in Above(X)) --> |X| = ON
+proof
+  take X; assume n;
+  note d = unfold def_cardinality [X];
+  parts;
+  part;
+    take z; assume m;
+    show by andE1 (fwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (subE (eqSub1 d) m));
+  qed;
+  part;
+    take z; assume m;
+    have a : forall y. y in Above(X) --> z in y proof
+      take y; assume h;
+      show by botE (negE n (exI {exists a. a in Above(X)} [y] h));
+    qed;
+    show by subE (eqSub2 d) (bwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (andI m (bwd (elem def_unary_intersection [Above(X)] [z]) (andI (in_set m) a))));
+  qed;
+qed;
+
+lemma lem_proper_class_without_bound : forall X. X proper --> |X| = ON
+proof
+  take X; assume p;
+  have n : (exists a. a in Above(X)) --> Bot proof
+    assume e;
+    obtain a where h : a in Above(X) by e;
+    note k = fwd (compr [Above(X)] [a]) h;
+    show by negE (fwd (unfold def_is_proper_class [X]) p) (thm_set_from_injection_into_set [X, a] (andE2 (andE2 k)) (andE1 k));
+  qed;
+  show by lem_cardinality_without_bound [X] (negI n);
+qed;
+
+# A set has |X| < |V| = ON, by the axiom of limitation of size.
+lemma lem_class_of_cardinality_ordinals_is_proper : forall X. |X| = ON --> X proper
+proof
+  take X; assume e;
+  have n : X set --> Bot proof
+    assume s;
+    note l = fwd (SizeLimIff [X]) (thm_set_in_universal_class [X] s);
+    have k : |V| <= |X| by rewrite [eqTrans (lem_proper_class_without_bound [V] thm_v_is_proper_class) (eqSym e)] (lem_card_less_eq_reflexive [|X|]);
+    show by negE (fwd (unfold def_card_less [|X|, |V|]) l) k;
+  qed;
+  show by bwd (unfold def_is_proper_class [X]) (negI n);
+qed;
+
+lemma thm_proper_class_iff_cardinality_ordinals : forall X. X proper <--> |X| = ON
+proof
+  take X;
+  parts;
+  part by (lem_proper_class_without_bound [X]);
+  part by (lem_class_of_cardinality_ordinals_is_proper [X]);
+qed;
+
+lemma lem_set_injects_into_ordinal_cardinal : forall X. X set --> |X| in ON /\ X <= |X|
+proof
+  take X; assume s;
+  have n : ~(exists a. a in Above(X)) --> exists a. a in Above(X) proof
+    assume h;
+    show by botE (negE (fwd (unfold def_is_proper_class [X]) (lem_class_of_cardinality_ordinals_is_proper [X] (lem_cardinality_without_bound [X] h))) s);
+  qed;
+  have o : forall a. a in Above(X) --> a in ON proof
+    take a; assume h;
+    show by andE1 (andE2 (fwd (compr [Above(X)] [a]) h));
+  qed;
+  obtain a where e : a in Above(X) by classical n;
+  note m = andE2 (fwd (compr [Above(X)] [Inter(Above(X))]) (lem_nonempty_ordinal_subclass_contains_intersection [Above(X)] (subI o) (exI {exists z. z in Above(X)} [a] e)));
+  have i : Inter(Above(X)) = |X| proof
+    note d = unfold def_cardinality [X];
+    parts;
+    part;
+      take z; assume h;
+      note t = subE (use (fwd (unfold def_transitive_class [ON]) lem_ordinals_transitive) [Inter(Above(X))] (andE1 m)) h;
+      show by subE (eqSub2 d) (bwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (andI t h));
+    qed;
+    part;
+      take z; assume h;
+      show by andE2 (fwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (subE (eqSub1 d) h));
+    qed;
+  qed;
+  show by rewrite [eqSym i] m;
+qed;

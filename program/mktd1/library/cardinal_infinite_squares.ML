@@ -220,7 +220,7 @@ in
             let
               val g = gl_of omB
               val onB = lift g onB
-              val inC = use (allE lem_set_injects_into_ordinal_cardinal [b]) (in_set onB)
+              val inC = use (allE (Mktd1Reader.theorem "lem_set_injects_into_ordinal_cardinal") [b]) (in_set onB)
               val onC = andE1 inC
               val toC = lift g (allE lem_class_injects_into_cardinality [b])
               val back = lift g (allE thm_cardinality_injects [b])
@@ -263,7 +263,7 @@ in
           in same down (nonempty (allE thm_class_injects_into_product [X,X]) inf) end)
         (fn properX =>
           let val productProper = nonempty (use (allE thm_class_product_proper [X,X]) properX) (at inf properX)
-          in use (use (allE thm_proper_classes_same_cardinality [square X,X]) productProper) properX end)))
+          in use (use (allE (Mktd1Reader.theorem "thm_proper_classes_same_cardinality") [square X,X]) productProper) properX end)))
 
   (* X infinite ==> X x X <~ X *)
   fun squareLe inf =

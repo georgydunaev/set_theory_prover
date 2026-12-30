@@ -1,7 +1,7 @@
 theory MKTD1A;
 use "mktd1/library/universal_class_closure.ML";
 use "mktd1/theories/universe_ordinals.mktd1";
-use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/theories/class_injection_bounds.mktd1";
 # Every set-sized subclass of a proper tight class belongs to it; induction equates the class to V.
 section "Proper tight classes and universes";
 
