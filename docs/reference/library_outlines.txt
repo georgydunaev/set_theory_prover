@@ -179,6 +179,9 @@ integration/l2_hilbert | L^2 is a Hilbert space
 integration/l2_multiplier | Multiplication by a bounded function on L^2
 integration/l2_pulled | Unitary operators from maps that keep integrals
 integration/l2_power_space | L^2(K^n) for complex and real functions
+integration/l2_unbounded_multiplier | Multiplication by an unbounded function on L^2
+integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
+integration/power_multiplier | Multiplication operators on L^2(K^n)
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -273,6 +276,7 @@ functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/closed_operator | Closed operators and their resolvent set
 functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
+functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adjoint operator
 functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida

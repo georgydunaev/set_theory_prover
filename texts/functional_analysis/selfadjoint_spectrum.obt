@@ -419,7 +419,7 @@ Schema graph_inverse (A : Operator E) (l : IsLinearOperator E A) (m : Real) (k :
           (r (A x))
           (refl (A x)))))
     (both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m))
-      (operator_inverse_linear E A l S
+      (inverse_operator_linear E A l S
         (both (Forall (y : Vec) -> A (S y) = y) (Forall (x : Vec) -> S (A x) = x) r
           (fn (x : Vec) =>
             (value_injective E (GraphOf E A) (graph_linear E A l) m (graph_large E A m k) (S (A x)) x (A x)
