@@ -112,6 +112,9 @@ End ;
 Section (F : AbelianGroup) ;
 open group_signs F ;
 
+# The curvature R(x, y) u = D_x D_y u - D_y D_x u - D_[x, y] u, for a connection D on the group V of fields and a bracket.
+# Example: The vector fields of R^n with the usual derivative and the Lie bracket: it is 0.
+# Counterexample: With 0 in place of the bracket the same connection does not give 0, for example for the fields x = d/ds and y = s d/ds of the line.
 abbrevTerm curvature (V : AbelianGroup) (D(x : E)(u : el V) : el V) (bracket(x : E)(y : E) : E) (x y : E) (u : el V)
     : el V := gadd V (gadd V (D x (D y u)) (gneg V (D y (D x u)))) (gneg V (D (bracket x y) u)) ;
 

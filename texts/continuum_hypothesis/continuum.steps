@@ -178,10 +178,8 @@ lemma omega_transitive (w) hw: isOmega(w) |- ∀m∈w. ∀z∈m. z ∈ w
 
 # ==== a set of numbers is in a countable level ====
 
-lemma in_countable_level (w x) vl: ∀x. IsConstructible(x); hw: isOmega(w); hx: x ⊆ w |- ∃v. IsLevel(v) ∧ x ∈ v ∧ Injects(v, w)
-  obtain u hu: IsFirstLimit(u) by first_limit_is
-  have lu: IsLimit(u) by only hu IsFirstLimit
-  obtain n hn: IsHull(Want, u, x, n) ∧ Injects(n, u) by only vl lu hull[Want]
+# x is in a level that is no larger than u, if the hull n of it contains x and a transitive set w with x as a subset
+lemma hull_level (u n w x) vl: ∀x. IsConstructible(x); lu: IsLimit(u); hn: IsHull(Want, u, x, n) ∧ Injects(n, u); wn: ∀y∈w. y ∈ n ∧ ∀z∈y. z ∈ w; hx: x ⊆ w |- ∃v. IsLevel(v) ∧ x ∈ v ∧ Injects(v, u)
   have c1: HasPairs(n) by only lu hn hull_pairs
   have c2: TellsApart(n) by only lu hn hull_apart
   have c3: HasValues(n) by only lu hn c1 hull_values
@@ -191,7 +189,6 @@ lemma in_countable_level (w x) vl: ∀x. IsConstructible(x); hw: isOmega(w); hx:
   have i: IsIso(f, n, m) by only hf c2 collapse_iso
   have lm: IsLevel(m) by only i cl image_level
   have xn: x ∈ n by only hn IsHull
-  have wn: ∀y∈w. y ∈ n ∧ ∀z∈y. z ∈ w by only hw lu hn c1 hull_omega omega_transitive
   have fx: OPairIn(x, x, f) by only i wn hx xn not_moved
   have xm: x ∈ m by only fx i IsIso
   have back: Injects(m, n)
@@ -199,9 +196,18 @@ lemma in_countable_level (w x) vl: ∀x. IsConstructible(x); hw: isOmega(w); hx:
       have fn: ∀y∈m. ∀z z'. OPairIn(z, y, f) ∧ OPairIn(z', y, f) → z = z' by only i IsIso
       have inj: ∀y∈m. ∀y'∈m. ∀z. OPairIn(z, y, f) ∧ OPairIn(z, y', f) → y = y' by only i IsIso
       by use injection_from[y z. OPairIn(z, y, f)](m, n) only t fn inj }
+  have j: Injects(m, u) by only back hn injects_transitive
+  by only lm xm j
+
+lemma in_countable_level (w x) vl: ∀x. IsConstructible(x); hw: isOmega(w); hx: x ⊆ w |- ∃v. IsLevel(v) ∧ x ∈ v ∧ Injects(v, w)
+  obtain u hu: IsFirstLimit(u) by first_limit_is
+  have lu: IsLimit(u) by only hu IsFirstLimit
+  obtain n hn: IsHull(Want, u, x, n) ∧ Injects(n, u) by only vl lu hull[Want]
+  have c1: HasPairs(n) by only lu hn hull_pairs
+  have wn: ∀y∈w. y ∈ n ∧ ∀z∈y. z ∈ w by only hw lu hn c1 hull_omega omega_transitive
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ Injects(v, u) by only vl lu hn wn hx hull_level
   have j: Injects(u, w) by only vl hu hw first_limit_countable
-  have j2: Injects(m, w) by only back hn j injects_transitive
-  by only lm xm j2
+  by only hv j injects_transitive
 
 lemma continuum_in_words (w p s) vl: ∀x. IsConstructible(x); hw: isOmega(w); hp: isPower(p, w); hs: s ⊆ p |- Injects(s, w) ∨ Injects(p, s)
   cases c: Injects(p, s) ∨ ∃x∈p. ∃i. (∀y. y ∈ i ↔ y ∈ p ∧ Less(y, x)) ∧ Injects(s, i) by only vl greedy

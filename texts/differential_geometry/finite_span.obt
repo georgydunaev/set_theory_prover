@@ -7,8 +7,14 @@ use "ricci.obt";
 
 # ---- the span of finitely many vectors ----
 
+# The linear combination c(0) f(0) + ... + c(m-1) f(m-1) of m vectors.
+# Example: f(0) = (1, 0), f(1) = (1, 1), c(0) = 2 and c(1) = 3 in R^2: (5, 3).
 abbrevTerm combination (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (c : (Pi (i : Nat) -> (rel (ring K)))) : (el (vecs E)) :=
   (sumOver (vecs E) m (fn (i : Nat) => (scaled E (c i) (f i)))) ;
+
+# x is a linear combination of the vectors f(0), ..., f(m-1).
+# Example: (5, 3) for (1, 0) and (1, 1) in R^2.
+# Counterexample: (0, 1) for (1, 0) alone.
 abbrevFm InSpan (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (x : (el (vecs E))) :=
   (Exists (c : (Pi (i : Nat) -> (rel (ring K)))) * (Id (el (vecs E)) x (combination K E m f c))) ;
 Schema zero_not_next (n : Nat) (e : (Id Nat 0 (succ n))) : False := ((next_not_zero n) (eq_sym Nat 0 (succ n) e)) ;
@@ -16,6 +22,9 @@ Schema none_below (i : Nat) (l : (IndexBelow i 0)) : False :=
   (exists_elim (k. e. ((nat_rec (i. (Forall (e : (Id Nat 0 (beyond i k))) -> False)) (fn (e : (Id Nat 0 (beyond 0 k))) => (zero_not_next k e)) (i. r. (fn (e : (Id Nat 0 (beyond (succ i) k))) => (zero_not_next (beyond i k) e))) i) e)) l) ;
 Schema below_before (i : Nat) (n : Nat) (l : (IndexBelow (succ i) (succ n))) : (IndexBelow i n) :=
   (exists_elim (k. e. (exists_intro (k. (Id Nat n (beyond i k))) k (eq_map Nat Nat (u. (numberBefore u)) (succ n) (succ (beyond i k)) e))) l) ;
+
+# The sequence that begins with a and goes on with h: a, h(0), h(1), ...
+# Example: a = 7 and h the numbers 0, 1, 2, ...: 7, 0, 1, 2, ...
 abbrevTerm firstThen (A : type) (a : A) (h : (Pi (i : Nat) -> A)) : (Pi (i : Nat) -> A) := (fn (i : Nat) => (nat_rec (j. A) a (j. r. (h j)) i)) ;
 Schema combination_zero (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) : (Id (el (vecs E)) (combination K E m f (fn (i : Nat) => (rzero (ring K)))) (gzero (vecs E))) :=
   ((nat_rec (m. (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (Id (el (vecs E)) (combination K E m f (fn (i : Nat) => (rzero (ring K)))) (gzero (vecs E))))) (fn (f : (Pi (i : Nat) -> (el (vecs E)))) => (refl (gzero (vecs E)))) (m. r. (fn (f : (Pi (i : Nat) -> (el (vecs E)))) => (eq_trans (el (vecs E)) (combination K E (succ m) f (fn (i : Nat) => (rzero (ring K)))) (gadd (vecs E) (gzero (vecs E)) (gzero (vecs E))) (gzero (vecs E)) (eq_map2 (el (vecs E)) (el (vecs E)) (el (vecs E)) (x. y. (gadd (vecs E) x y)) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (vecs E)))) -> (el (vecs E)))) (fn (c : (Pi (i : Nat) -> (el (vecs E)))) => (gzero (vecs E))) (k. r. (fn (c : (Pi (i : Nat) -> (el (vecs E)))) => (gadd (vecs E) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => ((fn (i : Nat) => (scaled E ((fn (i : Nat) => (rzero (ring K))) i) (f i))) (succ i)))) (gzero (vecs E)) ((fn (i : Nat) => (scaled E ((fn (i : Nat) => (rzero (ring K))) i) (f i))) 0) (gzero (vecs E)) (r (fn (i : Nat) => (f (succ i)))) (zero_scaled K E (f 0))) (gzero_left (vecs E) (gzero (vecs E)))))) m) f) ;
@@ -27,6 +36,9 @@ Schema span_split (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i
   (exists_elim (c. e. (exists_intro (y. (Exists (t : (rel (ring K))) * (Both (InSpan K E m (fn (i : Nat) => (f (succ i))) y) (Id (el (vecs E)) x (gadd (vecs E) y (scaled E t (f 0))))))) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (exists_intro (t. (Both (InSpan K E m (fn (i : Nat) => (f (succ i))) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))) (Id (el (vecs E)) x (gadd (vecs E) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E t (f 0)))))) (c 0) (both (InSpan K E m (fn (i : Nat) => (f (succ i))) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))) (Id (el (vecs E)) x (gadd (vecs E) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0)))) (exists_intro (c'. (Id (el (vecs E)) (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (combination K E m (fn (i : Nat) => (f (succ i))) c'))) (fn (i : Nat) => (c (succ i))) (refl (combination K E m (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))))) e)))) h) ;
 Schema span_eq (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (x : (el (vecs E))) (y : (el (vecs E))) (h : (InSpan K E m f x)) (e : (Id (el (vecs E)) x y)) : (InSpan K E m f y) :=
   (transport (el (vecs E)) (z. (InSpan K E m f z)) x y e h) ;
+
+# The sum of two vectors of the span of f(0), ..., f(m-1) lies in this span, for each f. This is the statement for one m, for the induction.
+# Example: m = 1: 2 f(0) + 3 f(0) = 5 f(0).
 abbrevFm SpanAdds (K : OrderedField) (E : (NormedSpace K)) (m : Nat) :=
   (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Forall (h : (InSpan K E m f x)) -> (Forall (h' : (InSpan K E m f y)) -> (InSpan K E m f (gadd (vecs E) x y))))))) ;
 Schema add_steps (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (b : (el (vecs E))) (s : (rel (ring K))) (t : (rel (ring K))) (w : (el (vecs E))) : (Id (el (vecs E)) (gadd (vecs E) (gadd (vecs E) a b) (scaled E (radd (ring K) s t) w)) (gadd (vecs E) (gadd (vecs E) a (scaled E s w)) (gadd (vecs E) b (scaled E t w)))) :=
@@ -39,10 +51,18 @@ Schema span_first (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i
   (span_eq K E (succ m) f (gadd (vecs E) (gzero (vecs E)) (scaled E (rone (ring K)) (f 0))) (f 0) (span_step K E m f (gzero (vecs E)) (rone (ring K)) (span_zero K E m (fn (i : Nat) => (f (succ i))))) (eq_trans (el (vecs E)) (gadd (vecs E) (gzero (vecs E)) (scaled E (rone (ring K)) (f 0))) (scaled E (rone (ring K)) (f 0)) (f 0) (gzero_left (vecs E) (scaled E (rone (ring K)) (f 0))) (one_scaled K E (f 0)))) ;
 Schema span_later (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (x : (el (vecs E))) (h : (InSpan K E m (fn (i : Nat) => (f (succ i))) x)) : (InSpan K E (succ m) f x) :=
   (span_eq K E (succ m) f (gadd (vecs E) x (scaled E (rzero (ring K)) (f 0))) x (span_step K E m f x (rzero (ring K)) h) (eq_trans (el (vecs E)) (gadd (vecs E) x (scaled E (rzero (ring K)) (f 0))) (gadd (vecs E) x (gzero (vecs E))) x (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) x z)) (scaled E (rzero (ring K)) (f 0)) (gzero (vecs E)) (zero_scaled K E (f 0))) (group_zero_right (vecs E) x))) ;
+
+# The vectors f(0), ..., f(m-1) lie in the set U.
+# Example: f(i) = (i, 0) in R^2 and U the first axis.
+# Counterexample: The same U with f(1) = (0, 1) and m = 2.
 abbrevFm AllIn (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (U : (Sets (el (vecs E)))) :=
   (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (U (f i)))) ;
 Schema span_member (K : OrderedField) (E : (NormedSpace K)) (m : Nat) : (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (AllIn K E m f (fn (x : (el (vecs E))) => (InSpan K E m f x)))) :=
   (nat_rec (m. (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (AllIn K E m f (fn (x : (el (vecs E))) => (InSpan K E m f x))))) (fn (f : (Pi (i : Nat) -> (el (vecs E)))) => (fn (i : Nat) => (fn (l : (IndexBelow i 0)) => (false_elim (InSpan K E 0 f (f i)) (none_below i l))))) (m. r. (fn (f : (Pi (i : Nat) -> (el (vecs E)))) => (fn (i : Nat) => (nat_rec (i. (Forall (l : (IndexBelow i (succ m))) -> (InSpan K E (succ m) f (f i)))) (fn (l : (IndexBelow 0 (succ m))) => (span_first K E m f)) (i. q. (fn (l : (IndexBelow (succ i) (succ m))) => (span_later K E m f (f (succ i)) (((r (fn (i : Nat) => (f (succ i)))) i) (below_before i m l))))) i)))) m) ;
+
+# U is a linear subspace: it contains 0, and with x and y it contains x + y and all multiples c x.
+# Example: A line through 0 in R^2.
+# Counterexample: The two axes of R^2 together: (1, 0) + (0, 1) is not in them.
 abbrevFm ClosedUnderSums (K : OrderedField) (E : (NormedSpace K)) (U : (Sets (el (vecs E)))) :=
   (Both (U (gzero (vecs E))) (Both (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Forall (h : (U x)) -> (Forall (h' : (U y)) -> (U (gadd (vecs E) x y)))))) (Forall (c : (rel (ring K))) -> (Forall (x : (el (vecs E))) -> (Forall (h : (U x)) -> (U (scaled E c x))))))) ;
 Schema span_closed (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) : (ClosedUnderSums K E (fn (x : (el (vecs E))) => (InSpan K E m f x))) :=
@@ -53,14 +73,25 @@ Schema span_inside (K : OrderedField) (E : (NormedSpace K)) (U : (Sets (el (vecs
 
 # ---- one of r + 1 dependent vectors can be dropped ----
 
+# The numbers c(0), ..., c(m-1) are 0.
+# Example: c = 0, 0, 5 with m = 2.
+# Counterexample: The same c with m = 3.
 abbrevFm AllZero (K : OrderedField) (m : Nat) (c : (Pi (i : Nat) -> (rel (ring K)))) :=
   (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Id (rel (ring K)) (c i) (rzero (ring K))))) ;
+
+# There are r vectors with the same span as the r + 1 vectors f(0), ..., f(r).
+# Example: (1, 0), (0, 1), (1, 1) in R^2 with r = 2: the first two are enough.
+# Counterexample: (1, 0), (0, 1) in R^2 with r = 1.
 abbrevFm FewerVectors (K : OrderedField) (E : (NormedSpace K)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Exists (h : (Pi (i : Nat) -> (el (vecs E)))) * (Both (Forall (x : (el (vecs E))) -> (Forall (p : (InSpan K E (succ r) f x)) -> (InSpan K E r h x))) (AllIn K E r h (fn (x : (el (vecs E))) => (InSpan K E (succ r) f x))))) ;
 Schema first_from_rest (K : OrderedField) (E : (NormedSpace K)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (c : (Pi (i : Nat) -> (rel (ring K)))) (e : (Id (el (vecs E)) (combination K E (succ r) f c) (gzero (vecs E)))) (n : (Not (Id (rel (ring K)) (c 0) (rzero (ring K))))) : (InSpan K E r (fn (i : Nat) => (f (succ i))) (f 0)) :=
   (span_eq K E r (fn (i : Nat) => (f (succ i))) (scaled E (rneg (ring K) (finv K (c 0))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))) (f 0) ((((span_scales K E (rneg (ring K) (finv K (c 0))) r) (fn (i : Nat) => (f (succ i)))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))) (exists_intro (c'. (Id (el (vecs E)) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (combination K E r (fn (i : Nat) => (f (succ i))) c'))) (fn (i : Nat) => (c (succ i))) (refl (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))))) (eq_trans (el (vecs E)) (scaled E (rneg (ring K) (finv K (c 0))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i))))) (scaled E (rneg (ring K) (finv K (c 0))) (scaled E (rneg (ring K) (c 0)) (f 0))) (f 0) (eq_map (el (vecs E)) (el (vecs E)) (z. (scaled E (rneg (ring K) (finv K (c 0))) z)) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (rneg (ring K) (c 0)) (f 0)) (eq_trans (el (vecs E)) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (gadd (vecs E) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0))) (gneg (vecs E) (scaled E (c 0) (f 0)))) (scaled E (rneg (ring K) (c 0)) (f 0)) (eq_sym (el (vecs E)) (gadd (vecs E) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0))) (gneg (vecs E) (scaled E (c 0) (f 0)))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (eq_trans (el (vecs E)) (gadd (vecs E) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0))) (gneg (vecs E) (scaled E (c 0) (f 0)))) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (gadd (vecs E) (scaled E (c 0) (f 0)) (gneg (vecs E) (scaled E (c 0) (f 0))))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (gassoc (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0)) (gneg (vecs E) (scaled E (c 0) (f 0)))) (eq_trans (el (vecs E)) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (gadd (vecs E) (scaled E (c 0) (f 0)) (gneg (vecs E) (scaled E (c 0) (f 0))))) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (gzero (vecs E))) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) z)) (gadd (vecs E) (scaled E (c 0) (f 0)) (gneg (vecs E) (scaled E (c 0) (f 0)))) (gzero (vecs E)) (group_neg_right (vecs E) (scaled E (c 0) (f 0)))) (group_zero_right (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))))))) (eq_trans (el (vecs E)) (gadd (vecs E) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0))) (gneg (vecs E) (scaled E (c 0) (f 0)))) (gadd (vecs E) (gzero (vecs E)) (gneg (vecs E) (scaled E (c 0) (f 0)))) (scaled E (rneg (ring K) (c 0)) (f 0)) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) z (gneg (vecs E) (scaled E (c 0) (f 0))))) (gadd (vecs E) (combination K E r (fn (i : Nat) => (f (succ i))) (fn (i : Nat) => (c (succ i)))) (scaled E (c 0) (f 0))) (gzero (vecs E)) e) (eq_trans (el (vecs E)) (gadd (vecs E) (gzero (vecs E)) (gneg (vecs E) (scaled E (c 0) (f 0)))) (gneg (vecs E) (scaled E (c 0) (f 0))) (scaled E (rneg (ring K) (c 0)) (f 0)) (gzero_left (vecs E) (gneg (vecs E) (scaled E (c 0) (f 0)))) (eq_sym (el (vecs E)) (scaled E (rneg (ring K) (c 0)) (f 0)) (gneg (vecs E) (scaled E (c 0) (f 0))) (neg_scaled K E (c 0) (f 0))))))) (eq_trans (el (vecs E)) (scaled E (rneg (ring K) (finv K (c 0))) (scaled E (rneg (ring K) (c 0)) (f 0))) (scaled E (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (f 0)) (f 0) (eq_sym (el (vecs E)) (scaled E (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (f 0)) (scaled E (rneg (ring K) (finv K (c 0))) (scaled E (rneg (ring K) (c 0)) (f 0))) (mul_scaled K E (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0)) (f 0))) (eq_trans (el (vecs E)) (scaled E (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (f 0)) (scaled E (rone (ring K)) (f 0)) (f 0) (eq_map (rel (ring K)) (el (vecs E)) (z. (scaled E z (f 0))) (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (rone (ring K)) (eq_trans (rel (ring K)) (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (rmul (ring K) (c 0) (finv K (c 0))) (rone (ring K)) (eq_trans (rel (ring K)) (rmul (ring K) (rneg (ring K) (finv K (c 0))) (rneg (ring K) (c 0))) (rmul (ring K) (finv K (c 0)) (c 0)) (rmul (ring K) (c 0) (finv K (c 0))) (ring_neg_mul_neg (ring K) (finv K (c 0)) (c 0)) (rmul_comm (ring K) (finv K (c 0)) (c 0))) (finv_right K (c 0) n))) (one_scaled K E (f 0)))))) ;
 Schema drop_first (K : OrderedField) (E : (NormedSpace K)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (h : (InSpan K E r (fn (i : Nat) => (f (succ i))) (f 0))) : (FewerVectors K E r f) :=
   (exists_intro (h. (Both (Forall (x : (el (vecs E))) -> (Forall (p : (InSpan K E (succ r) f x)) -> (InSpan K E r h x))) (AllIn K E r h (fn (x : (el (vecs E))) => (InSpan K E (succ r) f x))))) (fn (i : Nat) => (f (succ i))) (both (Forall (x : (el (vecs E))) -> (Forall (p : (InSpan K E (succ r) f x)) -> (InSpan K E r (fn (i : Nat) => (f (succ i))) x))) (AllIn K E r (fn (i : Nat) => (f (succ i))) (fn (x : (el (vecs E))) => (InSpan K E (succ r) f x))) (fn (x : (el (vecs E))) => (fn (p : (InSpan K E (succ r) f x)) => (exists_elim (y. a. (exists_elim (t. q. (span_eq K E r (fn (i : Nat) => (f (succ i))) (gadd (vecs E) y (scaled E t (f 0))) x ((((((span_adds K E r) (fn (i : Nat) => (f (succ i)))) y) (scaled E t (f 0))) (fst q)) ((((span_scales K E t r) (fn (i : Nat) => (f (succ i)))) (f 0)) h)) (eq_sym (el (vecs E)) x (gadd (vecs E) y (scaled E t (f 0))) (snd q)))) a)) (span_split K E r f x p)))) (fn (i : Nat) => (fn (l : (IndexBelow i r)) => ((((span_member K E (succ r)) f) (succ i)) (below_next i r l)))))) ;
+
+# If r + 1 vectors have a combination that is 0 and whose numbers are not all 0, then r vectors have the same span. This is the statement for one r, for
+# the induction.
+# Example: r = 1: from 2 f(0) - f(1) = 0 it follows that f(0) alone has the same span as f(0) and f(1).
 abbrevFm CanDrop (K : OrderedField) (E : (NormedSpace K)) (r : Nat) :=
   (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (Forall (c : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (e : (Id (el (vecs E)) (combination K E (succ r) f c) (gzero (vecs E)))) -> (Forall (n : (Not (AllZero K (succ r) c))) -> (FewerVectors K E r f))))) ;
 Schema all_zero_from (K : OrderedField) (r : Nat) (c : (Pi (i : Nat) -> (rel (ring K)))) (z : (Id (rel (ring K)) (c 0) (rzero (ring K)))) (t : (AllZero K r (fn (i : Nat) => (c (succ i))))) : (AllZero K (succ r) c) :=
@@ -74,8 +105,14 @@ Schema can_drop (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (
 
 # ---- the part of a vector orthogonal to v ----
 
+# The number g(v, v) g(x, v): the coordinate of x along v, if g(v, v) is 1 or -1.
+# Example: R^2 with the scalar product, v = (1, 0) and x = (3, 4): 3.
+# Counterexample: For v = (2, 0), with g(v, v) = 4, it is 24 and not the coordinate 3/2.
 abbrevTerm partAlong (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (v : (el (vecs E))) (x : (el (vecs E))) : (rel (ring K)) :=
   (rmul (ring K) ((g v) v) ((g x) v)) ;
+
+# The vector x minus its part along v. It is orthogonal to v if g(v, v) is 1 or -1.
+# Example: R^2 with the scalar product, v = (1, 0) and x = (3, 4): (0, 4).
 abbrevTerm restOf (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (v : (el (vecs E))) : (Fun K E E) :=
   (fn (x : (el (vecs E))) => (nsub K E x (scaled E (partAlong K E g v x) v))) ;
 Schema rest_linear (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g)) (v : (el (vecs E))) : (IsLinear K E E (restOf K E g v)) :=

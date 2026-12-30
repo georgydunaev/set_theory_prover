@@ -13,16 +13,24 @@ use "../analysis/partial_derivative.obt";
 
 # ---- finite sums ----
 
+# Two sums with m terms are equal if their terms a(i) and b(i) are. This is the statement for one m, for the induction.
+# Example: m = 2: a(0) + a(1) = b(0) + b(1).
 abbrevFm EqualSums (K : OrderedField) (m : Nat) :=
   (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (b : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (e : (Forall (i : Nat) -> (Id (rel (ring K)) (a i) (b i)))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) m a) (sumOver (additive (ring K)) m b))))) ;
 Schema equal_sums (K : OrderedField) (m : Nat) : (EqualSums K m) :=
   (nat_rec (m. (EqualSums K m)) (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (fn (b : (Pi (i : Nat) -> (rel (ring K)))) => (fn (e : (Forall (i : Nat) -> (Id (rel (ring K)) (a i) (b i)))) => (refl (rzero (ring K)))))) (m. r. (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (fn (b : (Pi (i : Nat) -> (rel (ring K)))) => (fn (e : (Forall (i : Nat) -> (Id (rel (ring K)) (a i) (b i)))) => (eq_map2 (rel (ring K)) (rel (ring K)) (rel (ring K)) (x. y. (radd (ring K) x y)) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => (a (succ i)))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => (b (succ i)))) (a 0) (b 0) (((r (fn (i : Nat) => (a (succ i)))) (fn (i : Nat) => (b (succ i)))) (fn (i : Nat) => (e (succ i)))) (e 0)))))) m) ;
+
+# The sum of the numbers a(i) + b(i) is the sum of the a(i) plus the sum of the b(i), with m terms each.
+# Example: m = 2: (a(0) + b(0)) + (a(1) + b(1)) = (a(0) + a(1)) + (b(0) + b(1)).
 abbrevFm AddedSums (K : OrderedField) (m : Nat) :=
   (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (b : (Pi (i : Nat) -> (rel (ring K)))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (radd (ring K) (a i) (b i)))) (radd (ring K) (sumOver (additive (ring K)) m a) (sumOver (additive (ring K)) m b))))) ;
 Schema four_numbers (K : OrderedField) (p : (rel (ring K))) (q : (rel (ring K))) (x : (rel (ring K))) (y : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (radd (ring K) p q) (radd (ring K) x y)) (radd (ring K) (radd (ring K) p x) (radd (ring K) q y))) :=
   (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) p q) (radd (ring K) x y)) (radd (ring K) p (radd (ring K) q (radd (ring K) x y))) (radd (ring K) (radd (ring K) p x) (radd (ring K) q y)) (gassoc (additive (ring K)) p q (radd (ring K) x y)) (eq_sym (rel (ring K)) (radd (ring K) (radd (ring K) p x) (radd (ring K) q y)) (radd (ring K) p (radd (ring K) q (radd (ring K) x y))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) p x) (radd (ring K) q y)) (radd (ring K) p (radd (ring K) x (radd (ring K) q y))) (radd (ring K) p (radd (ring K) q (radd (ring K) x y))) (gassoc (additive (ring K)) p x (radd (ring K) q y)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) p z)) (radd (ring K) x (radd (ring K) q y)) (radd (ring K) q (radd (ring K) x y)) (group_left_comm (additive (ring K)) x q y))))) ;
 Schema added_sums (K : OrderedField) (m : Nat) : (AddedSums K m) :=
   (nat_rec (m. (AddedSums K m)) (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (fn (b : (Pi (i : Nat) -> (rel (ring K)))) => (eq_sym (rel (ring K)) (radd (ring K) (rzero (ring K)) (rzero (ring K))) (rzero (ring K)) (gzero_left (additive (ring K)) (rzero (ring K)))))) (m. r. (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (fn (b : (Pi (i : Nat) -> (rel (ring K)))) => (eq_trans (rel (ring K)) (sumOver (additive (ring K)) (succ m) (fn (i : Nat) => (radd (ring K) (a i) (b i)))) (radd (ring K) (radd (ring K) (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i)))) (sumOver (additive (ring K)) m (fn (i : Nat) => (b (succ i))))) (radd (ring K) (a 0) (b 0))) (radd (ring K) (sumOver (additive (ring K)) (succ m) a) (sumOver (additive (ring K)) (succ m) b)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (radd (ring K) (a 0) (b 0)))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => ((fn (i : Nat) => (radd (ring K) (a i) (b i))) (succ i)))) (radd (ring K) (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i)))) (sumOver (additive (ring K)) m (fn (i : Nat) => (b (succ i))))) ((r (fn (i : Nat) => (a (succ i)))) (fn (i : Nat) => (b (succ i))))) (four_numbers K (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i)))) (sumOver (additive (ring K)) m (fn (i : Nat) => (b (succ i)))) (a 0) (b 0)))))) m) ;
+
+# The sum of the numbers c a(i) is c times the sum of the a(i), with m terms.
+# Example: m = 2 and c = 3: 3 a(0) + 3 a(1) = 3 (a(0) + a(1)).
 abbrevFm ScaledSums (K : OrderedField) (m : Nat) :=
   (Forall (c : (rel (ring K))) -> (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) c (a i)))) (rmul (ring K) c (sumOver (additive (ring K)) m a))))) ;
 Schema times_sum (K : OrderedField) (c : (rel (ring K))) (x : (rel (ring K))) (y : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) c x) (rmul (ring K) c y)) (rmul (ring K) c (radd (ring K) x y))) :=
@@ -31,6 +39,9 @@ Schema scaled_sums (K : OrderedField) (m : Nat) : (ScaledSums K m) :=
   (nat_rec (m. (ScaledSums K m)) (fn (c : (rel (ring K))) => (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (eq_sym (rel (ring K)) (rmul (ring K) c (rzero (ring K))) (rzero (ring K)) (ring_mul_zero (ring K) c)))) (m. r. (fn (c : (rel (ring K))) => (fn (a : (Pi (i : Nat) -> (rel (ring K)))) => (eq_trans (rel (ring K)) (sumOver (additive (ring K)) (succ m) (fn (i : Nat) => (rmul (ring K) c (a i)))) (radd (ring K) (rmul (ring K) c (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i))))) (rmul (ring K) c (a 0))) (rmul (ring K) c (sumOver (additive (ring K)) (succ m) a)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) c (a 0)))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => ((fn (i : Nat) => (rmul (ring K) c (a i))) (succ i)))) (rmul (ring K) c (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i))))) ((r c) (fn (i : Nat) => (a (succ i))))) (times_sum K c (sumOver (additive (ring K)) m (fn (i : Nat) => (a (succ i)))) (a 0)))))) m) ;
 Schema zero_sums (K : OrderedField) (m : Nat) : (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (rzero (ring K)))) (rzero (ring K))) :=
   (nat_rec (m. (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (rzero (ring K)))) (rzero (ring K)))) (refl (rzero (ring K))) (m. r. (eq_trans (rel (ring K)) (sumOver (additive (ring K)) (succ m) (fn (i : Nat) => (rzero (ring K)))) (radd (ring K) (rzero (ring K)) (rzero (ring K))) (rzero (ring K)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rzero (ring K)))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => ((fn (i : Nat) => (rzero (ring K))) (succ i)))) (rzero (ring K)) r) (gzero_left (additive (ring K)) (rzero (ring K))))) m) ;
+
+# For a table of numbers a(j)(i) with n rows and m columns, the sum by rows is the sum by columns.
+# Example: The rows (1, 2) and (3, 4): 3 + 7 = 4 + 6.
 abbrevFm SwappedSums (K : OrderedField) (m : Nat) (n : Nat) :=
   (Forall (a : (Pi (j : Nat) -> (Pi (i : Nat) -> (rel (ring K))))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) n (fn (j : Nat) => (sumOver (additive (ring K)) m (fn (i : Nat) => ((a j) i))))) (sumOver (additive (ring K)) m (fn (i : Nat) => (sumOver (additive (ring K)) n (fn (j : Nat) => ((a j) i))))))) ;
 Schema swapped_sums (K : OrderedField) (m : Nat) (n : Nat) : (SwappedSums K m n) :=
@@ -38,15 +49,27 @@ Schema swapped_sums (K : OrderedField) (m : Nat) (n : Nat) : (SwappedSums K m n)
 
 # ---- frames ----
 
+# L of a sum of m vectors of E is the sum of the numbers L(c(i)).
+# Example: L(x, y) = x + 2 y on R^2, for each m.
+# Counterexample: L(x) = x + 1 on R for m = 2: L(0 + 0) = 1, but L(0) + L(0) = 2.
 abbrevFm SumMoved (K : OrderedField) (E : (NormedSpace K)) (L : (Fun K E (fieldNormed K))) (m : Nat) :=
   (Forall (c : (Pi (i : Nat) -> (el (vecs E)))) -> (Id (rel (ring K)) (L (sumOver (vecs E) m c)) (sumOver (additive (ring K)) m (fn (i : Nat) => (L (c i)))))) ;
 Schema linear_of_sum (K : OrderedField) (E : (NormedSpace K)) (L : (Fun K E (fieldNormed K))) (l : (IsLinear K E (fieldNormed K) L)) (m : Nat) : (SumMoved K E L m) :=
   (nat_rec (m. (SumMoved K E L m)) (fn (c : (Pi (i : Nat) -> (el (vecs E)))) => (linear_zero K E (fieldNormed K) L l)) (m. r. (fn (c : (Pi (i : Nat) -> (el (vecs E)))) => (eq_trans (rel (ring K)) (L (sumOver (vecs E) (succ m) c)) (gadd (vecs (fieldNormed K)) (L (sumOver (vecs E) m (fn (i : Nat) => (c (succ i))))) (L (c 0))) (sumOver (additive (ring K)) (succ m) (fn (i : Nat) => (L (c i)))) (((fst l) (sumOver (vecs E) m (fn (i : Nat) => (c (succ i))))) (c 0)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (L (c 0)))) (L (sumOver (vecs E) m (fn (i : Nat) => (c (succ i))))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el (additive (ring K))))) -> (el (additive (ring K))))) (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gzero (additive (ring K)))) (k. r. (fn (c : (Pi (i : Nat) -> (el (additive (ring K))))) => (gadd (additive (ring K)) (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => ((fn (i : Nat) => (L (c i))) (succ i)))) (r (fn (i : Nat) => (c (succ i)))))))) m) ;
+
+# The vector sum_i w(i)(x) e(i) with m terms, for vectors e(i) and functionals w(i).
+# Example: R^2 with the unit vectors e(0), e(1) and the coordinates w(0), w(1): x itself.
 abbrevTerm frameSum (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (x : (el (vecs E))) : (el (vecs E)) :=
   (sumOver (vecs E) m (fn (i : Nat) => (scaled E ((w i) x) (e i)))) ;
-# the vectors e(0), ..., e(m-1) and the linear forms w(i) with x = sum_i w(i)(x) e(i) for each x
+
+# The vectors e(0), ..., e(m-1) and the linear functionals w(i) form a frame of E: x = sum_i w(i)(x) e(i) for each vector x. The e(i) may be dependent.
+# Example: The unit vectors of R^2 with the coordinates; also the three vectors (1, 0), (0, 1), (1, 1) with x, y and 0.
+# Counterexample: The vector (1, 0) of R^2 alone.
 abbrevFm IsFrame (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) :=
   (Both (Forall (i : Nat) -> (IsLinear K E (fieldNormed K) (w i))) (Forall (x : (el (vecs E))) -> (Id (el (vecs E)) x (frameSum K E m e w x)))) ;
+
+# The trace of the map A, computed with the frame e, w: sum_i w(i)(A e(i)). Each frame gives the same number, if A is linear.
+# Example: A(x, y) = (2 x + y, 3 y) on R^2: 2 + 3 = 5.
 abbrevTerm frameTrace (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (A : (Fun K E E)) : (rel (ring K)) :=
   (sumOver (additive (ring K)) m (fn (i : Nat) => ((w i) (A (e i))))) ;
 Schema linear_by_frame (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (h : (IsFrame K E m e w)) (L : (Fun K E (fieldNormed K))) (l : (IsLinear K E (fieldNormed K) L)) (x : (el (vecs E))) : (Id (rel (ring K)) (L x) (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) ((w i) x) (L (e i)))))) :=
@@ -58,9 +81,16 @@ Schema trace_same_frames (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e :
   (eq_trans (rel (ring K)) (frameTrace K E n f z A) (sumOver (additive (ring K)) n (fn (j : Nat) => (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))))) (frameTrace K E m e w A) ((((equal_sums K n) (fn (j : Nat) => ((z j) (A (f j))))) (fn (j : Nat) => (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))))) (fn (j : Nat) => (linear_by_frame K E m e w h (fn (x : (el (vecs E))) => ((z j) (A x))) (linear_compose K E E (fieldNormed K) (z j) A ((fst h') j) a) (f j)))) (eq_trans (rel (ring K)) (sumOver (additive (ring K)) n (fn (j : Nat) => (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))))) (sumOver (additive (ring K)) m (fn (i : Nat) => (sumOver (additive (ring K)) n (fn (j : Nat) => (((fn (j : Nat) => (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))) j) i))))) (frameTrace K E m e w A) ((swapped_sums K m n) (fn (j : Nat) => (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i))))))) (eq_sym (rel (ring K)) (frameTrace K E m e w A) (sumOver (additive (ring K)) m (fn (i : Nat) => (sumOver (additive (ring K)) n (fn (j : Nat) => (((fn (j : Nat) => (fn (i : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))) j) i))))) ((((equal_sums K m) (fn (i : Nat) => ((w i) (A (e i))))) (fn (i : Nat) => (sumOver (additive (ring K)) n (fn (j : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))))) (fn (i : Nat) => (eq_trans (rel (ring K)) ((fn (i : Nat) => ((w i) (A (e i)))) i) (sumOver (additive (ring K)) n (fn (i' : Nat) => (rmul (ring K) ((z i') (A (e i))) ((w i) (f i'))))) ((fn (i : Nat) => (sumOver (additive (ring K)) n (fn (j : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i))))))) i) (linear_by_frame K E n f z h' (w i) ((fst h) i) (A (e i))) ((((equal_sums K n) (fn (j : Nat) => (rmul (ring K) ((z j) (A (e i))) ((w i) (f j))))) (fn (j : Nat) => (rmul (ring K) ((w i) (f j)) ((z j) (A (e i)))))) (fn (j : Nat) => (swap_factors K ((z j) (A (e i))) ((w i) (f j))))))))))) ;
 Schema standard_frame (K : OrderedField) (n : Nat) : (IsFrame K (normedPower K n) n (axes K n) (coordinates K n)) :=
   (both (Forall (i : Nat) -> (IsLinear K (normedPower K n) (fieldNormed K) ((coordinates K n) i))) (Forall (x : (el (vecs (normedPower K n)))) -> (Id (el (vecs (normedPower K n))) x (frameSum K (normedPower K n) n (axes K n) (coordinates K n) x))) (fn (i : Nat) => (coordinate_linear K n i)) (fn (x : (el (vecs (normedPower K n)))) => (linear_expansion K n (normedPower K n) (fn (x : (el (vecs (normedPower K n)))) => x) (both (Forall (x : (el (vecs (normedPower K n)))) -> (Forall (y : (el (vecs (normedPower K n)))) -> (Id (el (vecs (normedPower K n))) ((fn (x : (el (vecs (normedPower K n)))) => x) (gadd (vecs (normedPower K n)) x y)) (gadd (vecs (normedPower K n)) ((fn (x : (el (vecs (normedPower K n)))) => x) x) ((fn (x : (el (vecs (normedPower K n)))) => x) y))))) (Forall (c : (rel (ring K))) -> (Forall (x : (el (vecs (normedPower K n)))) -> (Id (el (vecs (normedPower K n))) ((fn (x : (el (vecs (normedPower K n)))) => x) (scaled (normedPower K n) c x)) (scaled (normedPower K n) c ((fn (x : (el (vecs (normedPower K n)))) => x) x))))) (fn (x : (el (vecs (normedPower K n)))) => (fn (y : (el (vecs (normedPower K n)))) => (refl ((fn (x : (el (vecs (normedPower K n)))) => x) (gadd (vecs (normedPower K n)) x y))))) (fn (c : (rel (ring K))) => (fn (x : (el (vecs (normedPower K n)))) => (refl ((fn (x : (el (vecs (normedPower K n)))) => x) (scaled (normedPower K n) c x)))))) x))) ;
-# the trace of a linear map of K^n
+
+# The trace of the linear map A of K^n, computed with the unit vectors: the sum of the entries on the diagonal of its matrix.
+# Example: A(x, y) = (2 x + y, 3 y) on R^2: 5.
+# Counterexample: A rotation of R^2 by a right angle has the trace 0, but is not 0.
 abbrevTerm traceOnPower (K : OrderedField) (n : Nat) (A : (Fun K (normedPower K n) (normedPower K n))) : (rel (ring K)) :=
   (frameTrace K (normedPower K n) n (axes K n) (coordinates K n) A) ;
+
+# M of a linear combination of m vectors is the combination of their images: M(sum_i c(i) e(i)) = sum_i c(i) M(e(i)).
+# Example: M(x, y) = x + y from R^2 to R, for each m.
+# Counterexample: M(x) = x^2 on R for m = 1: M(2 e) = 4 M(e).
 abbrevFm MapOfSum (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (M : (Fun K E F)) (m : Nat) :=
   (Forall (c : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (e : (Pi (i : Nat) -> (el (vecs E)))) -> (Id (el (vecs F)) (M (sumOver (vecs E) m (fn (i : Nat) => (scaled E (c i) (e i))))) (sumOver (vecs F) m (fn (i : Nat) => (scaled F (c i) (M (e i)))))))) ;
 Schema map_of_sum (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (M : (Fun K E F)) (lM : (IsLinear K E F M)) (m : Nat) : (MapOfSum K E F M m) :=
@@ -79,17 +109,33 @@ Schema trace_equal_maps (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : 
 
 # ---- generalized orthonormal bases (Remark 3.3.2) ----
 
+# i < n for natural numbers: n = i + k + 1 for some k.
+# Example: i = 2 and n = 5, with k = 2.
+# Counterexample: i = n.
 abbrevFm IndexBelow (i : Nat) (n : Nat) := (Exists (k : Nat) * (Id Nat n (beyond i k))) ;
 Schema below_next (i : Nat) (n : Nat) (h : (IndexBelow i n)) : (IndexBelow (succ i) (succ n)) :=
   (exists_elim (k. e. (exists_intro (k. (Id Nat (succ n) (beyond (succ i) k))) k (eq_map Nat Nat (z. (succ z)) n (nat_rec (j. Nat) (succ k) (j. h. (succ h)) i) e))) h) ;
 Schema below_first (n : Nat) : (IndexBelow 0 (succ n)) := (exists_intro (k. (Id Nat (succ n) (beyond 0 k))) n (refl (succ n))) ;
+
+# Two sums with m terms in the group G are equal if a(i) = b(i) for each i < m. The later values play no part.
+# Example: m = 1, a = 1, 2, ... and b = 1, 3, ...: both sums are 1.
 abbrevFm SumsBelow (G : AbelianGroup) (m : Nat) :=
   (Forall (a : (Pi (i : Nat) -> (el G))) -> (Forall (b : (Pi (i : Nat) -> (el G))) -> (Forall (e : (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Id (el G) (a i) (b i))))) -> (Id (el G) (sumOver G m a) (sumOver G m b))))) ;
 Schema sums_below (G : AbelianGroup) (m : Nat) : (SumsBelow G m) :=
   (nat_rec (m. (SumsBelow G m)) (fn (a : (Pi (i : Nat) -> (el G))) => (fn (b : (Pi (i : Nat) -> (el G))) => (fn (e : (Forall (i : Nat) -> (Forall (l : (IndexBelow i 0)) -> (Id (el G) (a i) (b i))))) => (refl (gzero G))))) (m. r. (fn (a : (Pi (i : Nat) -> (el G))) => (fn (b : (Pi (i : Nat) -> (el G))) => (fn (e : (Forall (i : Nat) -> (Forall (l : (IndexBelow i (succ m))) -> (Id (el G) (a i) (b i))))) => (eq_map2 (el G) (el G) (el G) (x. y. (gadd G x y)) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el G))) -> (el G))) (fn (c : (Pi (i : Nat) -> (el G))) => (gzero G)) (k. r. (fn (c : (Pi (i : Nat) -> (el G))) => (gadd G (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => (a (succ i)))) ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el G))) -> (el G))) (fn (c : (Pi (i : Nat) -> (el G))) => (gzero G)) (k. r. (fn (c : (Pi (i : Nat) -> (el G))) => (gadd G (r (fn (i : Nat) => (c (succ i)))) (c 0)))) m) (fn (i : Nat) => (b (succ i)))) (a 0) (b 0) (((r (fn (i : Nat) => (a (succ i)))) (fn (i : Nat) => (b (succ i)))) (fn (i : Nat) => (fn (l : (IndexBelow i m)) => ((e (succ i)) (below_next i m l))))) ((e 0) (below_first m))))))) m) ;
+
+# A sum with j + k + 1 terms, of which only a(j) is different from 0, is a(j), for each k.
+# Example: j = 1 and k = 1: 0 + 5 + 0 = 5.
 abbrevFm SingleTerm (K : OrderedField) (j : Nat) :=
   (Forall (k : Nat) -> (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (z : (Forall (i : Nat) -> (Forall (l : (IndexBelow i (beyond j k))) -> (Forall (n : (Not (Id Nat i j))) -> (Id (rel (ring K)) (a i) (rzero (ring K))))))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) (beyond j k) a) (a j))))) ;
+
+# The number before n, and 0 for n = 0.
+# Example: 5 goes to 4, and 0 to 0.
 abbrevTerm numberBefore (n : Nat) : Nat := (nat_rec (k. Nat) 0 (k. h. k) n) ;
+
+# The number n is not 0, so it is the next number after some number.
+# Example: n = 3.
+# Counterexample: n = 0.
 abbrevFm IsNextNumber (n : Nat) := (nat_rec (k. prop) False (k. h. (Not False)) n) ;
 Schema next_not_zero (n : Nat) : (Not (Id Nat (succ n) 0)) :=
   (fn (e : (Id Nat (succ n) 0)) => (transport Nat (u. (IsNextNumber u)) (succ n) 0 e (fn (f : False) => f))) ;
@@ -105,11 +151,22 @@ Schema one_term (K : OrderedField) (n : Nat) (j : Nat) (b : (IndexBelow j n)) (a
 # ---- traces and dimension ----
 Schema trace_of_identity (K : OrderedField) (n : Nat) : (Id (rel (ring K)) (traceOnPower K n (fn (x : (el (vecs (normedPower K n)))) => x)) (sumOver (additive (ring K)) n (fn (i : Nat) => (rone (ring K))))) :=
   ((((sums_below (additive (ring K)) n) (fn (i : Nat) => (coordinate K n i (axis K n i)))) (fn (i : Nat) => (rone (ring K)))) (fn (i : Nat) => (fn (l : (IndexBelow i n)) => (exists_elim (k. e. (transport Nat (m. (OwnCoordinate K m i)) (beyond i k) n (eq_sym Nat n (beyond i k) e) (axis_own_coordinate K i k))) l)))) ;
+
+# The form g is linear in the first vector and symmetric, so linear in both. It may be degenerate.
+# Example: On R^2, g(u, w) = u_1 w_1 - u_2 w_2, and also g = 0.
+# Counterexample: g(u, w) = u_1 w_2.
 abbrevFm SymmetricBilinear (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) :=
   (Both (Forall (w : (el (vecs E))) -> (IsLinear K E (fieldNormed K) (fn (u : (el (vecs E))) => ((g u) w)))) (Forall (u : (el (vecs E))) -> (Forall (w : (el (vecs E))) -> (Id (rel (ring K)) ((g u) w) ((g w) u))))) ;
-# e(0), ..., e(m-1) span E, they are orthogonal to one another, and g(e(i), e(i)) is not 0; a generalized orthonormal basis is the case g(e(i), e(i)) = 1 or -1
+
+# The vectors e(0), ..., e(m-1) span E, they are orthogonal to one another for g, and g(e(i), e(i)) is not 0. A generalized orthonormal basis is the
+# case g(e(i), e(i)) = 1 or -1.
+# Example: (1, 1) and (1, -1) in R^2 with the scalar product.
+# Counterexample: (1, 1) and (1, -1) for g(u, w) = u_1 w_1 - u_2 w_2: both have g(e, e) = 0.
 abbrevFm IsOrthogonalBasis (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Both (Forall (x : (el (vecs E))) -> (Exists (c : (Pi (i : Nat) -> (rel (ring K)))) * (Id (el (vecs E)) x (sumOver (vecs E) m (fn (i : Nat) => (scaled E (c i) (e i))))))) (Both (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Not (Id (rel (ring K)) ((g (e i)) (e i)) (rzero (ring K)))))) (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Forall (j : Nat) -> (Forall (l' : (IndexBelow j m)) -> (Forall (d : (Not (Id Nat i j))) -> (Id (rel (ring K)) ((g (e i)) (e j)) (rzero (ring K)))))))))) ;
+
+# The functional w(i) for a vector e(i) of an orthogonal basis: x to g(x, e(i)) / g(e(i), e(i)), the coordinate of x with respect to e(i).
+# Example: e(0) = (1, 1) and e(1) = (1, -1) in R^2: x = (3, 1) has the coordinates 2 and 1.
 abbrevTerm orthogonalForms (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (e : (Pi (i : Nat) -> (el (vecs E)))) : (Pi (i : Nat) -> (Fun K E (fieldNormed K))) :=
   (fn (i : Nat) => (fn (x : (el (vecs E))) => (rmul (ring K) (finv K ((g (e i)) (e i))) ((g x) (e i))))) ;
 Schema scaled_form_linear (K : OrderedField) (E : (NormedSpace K)) (c : (rel (ring K))) (L : (Fun K E (fieldNormed K))) (l : (IsLinear K E (fieldNormed K) L)) : (IsLinear K E (fieldNormed K) (fn (x : (el (vecs E))) => (rmul (ring K) c (L x)))) :=
@@ -127,6 +184,10 @@ Schema trace_orthogonal (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (
   (trace_same_frames K E m e (orthogonalForms K E g e) (orthogonal_frame K E g s m e b) n f z h A a) ;
 Schema sign_inverse (K : OrderedField) (s : (rel (ring K))) (e : (Id (rel (ring K)) (rmul (ring K) s s) (rone (ring K)))) (n : (Not (Id (rel (ring K)) s (rzero (ring K))))) : (Id (rel (ring K)) (finv K s) s) :=
   (eq_trans (rel (ring K)) (finv K s) (rmul (ring K) (finv K s) (rone (ring K))) s (eq_sym (rel (ring K)) (rmul (ring K) (finv K s) (rone (ring K))) (finv K s) (ring_one_right (ring K) (finv K s))) (eq_trans (rel (ring K)) (rmul (ring K) (finv K s) (rone (ring K))) (rmul (ring K) (finv K s) (rmul (ring K) s s)) s (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) (finv K s) z)) (rone (ring K)) (rmul (ring K) s s) (eq_sym (el (additive (ring K))) (rmul (ring K) s s) (rone (ring K)) e)) (eq_trans (rel (ring K)) (rmul (ring K) (finv K s) (rmul (ring K) s s)) (rmul (ring K) (rmul (ring K) s (finv K s)) s) s (eq_sym (rel (ring K)) (rmul (ring K) (rmul (ring K) s (finv K s)) s) (rmul (ring K) (finv K s) (rmul (ring K) s s)) (eq_trans (rel (ring K)) (rmul (ring K) (rmul (ring K) s (finv K s)) s) (rmul (ring K) (rmul (ring K) (finv K s) s) s) (rmul (ring K) (finv K s) (rmul (ring K) s s)) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) z s)) (rmul (ring K) s (finv K s)) (rmul (ring K) (finv K s) s) (rmul_comm (ring K) s (finv K s))) (rmul_assoc (ring K) (finv K s) s s))) (eq_trans (rel (ring K)) (rmul (ring K) (rmul (ring K) s (finv K s)) s) (rmul (ring K) (rone (ring K)) s) s (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) z s)) (rmul (ring K) s (finv K s)) (rone (ring K)) (finv_right K s n)) (rone_left (ring K) s))))) ;
+
+# An orthogonal basis e with g(e(i), e(i))^2 = 1. So g(e(i), e(i)) is 1 or -1: these are the generalized orthonormal bases of the notes.
+# Example: The unit vectors of R^2, for the scalar product and for u_1 w_1 - u_2 w_2.
+# Counterexample: (1, 1) and (1, -1) in R^2 with the scalar product: g(e(i), e(i)) = 2.
 abbrevFm IsOrthonormalBasis (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Both (IsOrthogonalBasis K E g m e) (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Id (rel (ring K)) (rmul (ring K) ((g (e i)) (e i)) ((g (e i)) (e i))) (rone (ring K)))))) ;
 Schema orthonormal_sum (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (b : (IsOrthonormalBasis K E g m e)) (a : (Pi (i : Nat) -> (rel (ring K)))) : (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) (finv K ((g (e i)) (e i))) (a i)))) (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) ((g (e i)) (e i)) (a i))))) :=

@@ -34,8 +34,16 @@ Schema induced_symmetric (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSp
   (fn (x : (el (vecs H))) => (fn (i : (Q x)) => (fn (v : (el (vecs H))) => (fn (w : (el (vecs H))) => (metric_symmetric K E W g m (f x) (((fst (snd p)) x) i) ((D x) v) ((D x) w)))))) ;
 Schema induced_is_metric (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (s : (FormSeparates K H Q (inducedForm K H E f D g))) : (IsMetric K H Q (inducedForm K H E f D g)) :=
   (both (Both (FormLinear K H Q (inducedForm K H E f D g)) (FormSmooth K H Q (inducedForm K H E f D g))) (Both (FormSymmetric K H Q (inducedForm K H E f D g)) (FormSeparates K H Q (inducedForm K H E f D g))) (both (FormLinear K H Q (inducedForm K H E f D g)) (FormSmooth K H Q (inducedForm K H E f D g)) (induced_linear K H E Q W f D DD p g m) (fn (v : (el (vecs H))) => (fn (w : (el (vecs H))) => (induced_smooth K H E hH hE Q W f D DD p g m v w)))) (both (FormSymmetric K H Q (inducedForm K H E f D g)) (FormSeparates K H Q (inducedForm K H E f D g)) (induced_symmetric K H E Q W f D DD p g m) s)) ;
+
+# The derivative D x of the map f is one-to-one for each x of Q, so f is an immersion.
+# Example: f(x) = (cos x, sin x) from R to R^2.
+# Counterexample: f(x) = (x^2, x^3): at x = 0 the derivative is 0.
 abbrevFm Immersed (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (D : (MapField K H H E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Forall (v : (el (vecs H))) -> (Forall (z : (Id (el (vecs E)) ((D x) v) (gzero (vecs E)))) -> (Id (el (vecs H)) v (gzero (vecs H))))))) ;
+
+# g x v v = 0 only for v = 0, at each point x of W. A metric with this property is definite, so up to its sign Riemannian.
+# Example: The scalar product of R^n.
+# Counterexample: g(v, w) = v_1 w_1 - v_2 w_2 on R^2 with v = (1, 1).
 abbrevFm PositiveOn (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) :=
   (Forall (x : (el (vecs E))) -> (Forall (i : (W x)) -> (Forall (v : (el (vecs E))) -> (Forall (z : (Id (rel (ring K)) (((g x) v) v) (rzero (ring K)))) -> (Id (el (vecs E)) v (gzero (vecs E))))))) ;
 Schema equal_of_difference (B : AbelianGroup) (a : (el B)) (b : (el B)) (e : (Id (el B) (gadd B a (gneg B b)) (gzero B))) : (Id (el B) a b) :=
@@ -49,6 +57,9 @@ Schema induced_of_positive (K : OrderedField) (H : (NormedSpace K)) (E : (Normed
 
 # ---- 4.2.4 and 4.2.5 ----
 
+# The vector n is orthogonal to the submanifold at the point f(x): g(n, D x w) = 0 for each w (Definition 4.2.4).
+# Example: The unit circle f(x) = (cos x, sin x): the vector f(x) itself.
+# Counterexample: The tangent vector (-sin x, cos x).
 abbrevFm IsNormal (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (f : (Fun K H E)) (D : (MapField K H H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (x : (el (vecs H))) (n : (el (vecs E))) :=
   (Forall (w : (el (vecs H))) -> (Id (rel (ring K)) (((g (f x)) n) ((D x) w)) (rzero (ring K)))) ;
 Schema numbers_equal (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (e : (Id (rel (ring K)) (radd (ring K) a (rneg (ring K) b)) (rzero (ring K)))) : (Id (rel (ring K)) a b) :=

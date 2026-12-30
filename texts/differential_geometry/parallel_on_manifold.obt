@@ -22,19 +22,35 @@ Section (K : OrderedField) (M : (LargeType 0)) (n : Nat) (I : type) (c(i : I) : 
 open normed_signs K ;
 let Kn := (normedPower K n) ;
 
+# The relation "gamma(u) lies in the domain of the chart c(i)". It is the D of parallel_across_charts.obt.
+# Example: gamma(u) = (cos u, sin u) and the chart of the circle by the angle: it holds unless u is a multiple of 2 pi.
 abbrevTerm seenIn : (Pi (i : I) (u : Scalar) -> prop) :=
   (fn (i : I) (u : Scalar) => (domainOf (c i)) (gamma u)) ;
+
+# The chart c(i) as a chart around the point gamma(u); h is the proof that this point lies in its domain.
+# Example: gamma(u) = (cos u, sin u) at u = 1 with the chart by the angle.
 abbrevTerm around (u : Scalar) (i : I) (h : (domainOf (c i)) (gamma u)) : ChartAt K M Kn I (i. c i) (gamma u) :=
   pair (a. (domainOf (c a)) (gamma u)) i h ;
+
+# L gives the changes of charts along the curve gamma: for charts i and j around gamma(u), L i j u is the derivative at gamma(u) of the change from c(i)
+# to c(j).
+# Example: gamma(u) = e^u in the positive numbers with the charts t and log t: L from the first to the second is v to e^(-u) v.
+# Counterexample: L i j u = the identity in the same place.
 abbrevFm ChangesAlong (L : (Pi (i j : I) -> TimeMaps K Kn)) :=
   (Forall (u : Scalar) (i j : I) (h : (domainOf (c i)) (gamma u)) (h' : (domainOf (c j)) (gamma u)) (L' : Fun K Kn Kn) (l : IsChange K M Kn I (i. c i) (gamma u) (around K M n I (i. c i) (u. gamma u) u i h) (around K M n I (i. c i) (u. gamma u) u j h') L') (x : Vec Kn) ->
     (((L i) j) u) x =_Kn L' x) ;
+
+# The coordinates X(u)(i), given for all charts i, as a family over the charts around gamma(u). So IsTangent can speak of X(u).
+# Example: On the circle X(0) has a value also for the chart that does not contain gamma(0) = (1, 0); the family leaves it out.
 abbrevTerm asFamily (X : (Pi (u : Scalar) (i : I) -> Vec Kn)) (u : Scalar)
     : TangentFamily K M Kn I (i. c i) (gamma u) :=
   (fn (p : ChartAt K M Kn I (i. c i) (gamma u)) => (X u) (fst p)) ;
 
 # ---- the changes of charts along the curve ----
 
+# If gamma(u) lies in the charts i and j, the tangent vector with the coordinates x in i has the coordinates y in j.
+# Example: gamma(u) = e^u with the charts t and log t: x = 1 and y = e^(-u).
+# Counterexample: x = y = 1 at u = 1.
 abbrevFm CarriedAlong (u : Scalar) (i j : I) (x y : Vec Kn) :=
   (Forall (h : (domainOf (c i)) (gamma u)) (h' : (domainOf (c j)) (gamma u)) ->
     (IsCarried K M Kn I (i. c i) (gamma u)
@@ -220,6 +236,9 @@ Schema tangent_from_coordinates (L : (Pi (i j : I) -> TimeMaps K Kn))
       =_Kn (((L (fst p)) (fst q)) u) ((X u) (fst p))
           by sym (((((((l u) (fst p)) (fst q)) (snd p)) (snd q)) L') g) ((X u) (fst p))
       =_Kn (asFamily K M n I (i. c i) (u. gamma u) X u) q  by sym (((w (fst p)) (fst q)) (snd p)) (snd q))) ;
+
+# w gives the coordinates of the tangent vector v at gamma(u): w(i) is v in the chart c(i), for each chart around gamma(u).
+# Example: gamma(u) = e^u, v the velocity, with the charts t and log t: w is e^u and 1.
 abbrevFm HasCoordinatesOf (u : Scalar) (v : TangentFamily K M Kn I (i. c i) (gamma u)) (w : (Pi (i : I) -> Vec Kn)) :=
   (Forall (i : I) (h : (domainOf (c i)) (gamma u)) ->
     w i =_Kn v (around K M n I (i. c i) (u. gamma u) u i h)) ;
@@ -290,6 +309,10 @@ Schema coordinates_are_vector (h : SmoothChartAtlas K M Kn I (i. c i)) (L : (Pi 
 
 # ---- Proposition 2.5.4 ----
 
+# X is a parallel field along the curve gamma from a to b, for the equations with the maps A: it solves them in the charts (ParallelOn), and X(u) is a
+# tangent vector of the manifold at gamma(u) for each u.
+# Example: The velocity of a great circle on the sphere.
+# Counterexample: The velocity of another circle of latitude: it turns against the parallel fields.
 abbrevFm ParallelAlong (A : (Pi (i : I) -> TimeMaps K Kn)) (L : (Pi (i j : I) -> TimeMaps K Kn)) (a b : Scalar)
     (X : (Pi (u : Scalar) (i : I) -> Vec Kn)) :=
   (Both

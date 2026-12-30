@@ -40,8 +40,7 @@ if [ "${1:-}" != --now ] && [ -n "$(find "${DONE}" -mtime -13 2>/dev/null)" ]; t
   echo "not due: the last full run was on $(cat "${DONE}")"; exit 4
 fi
 
-# coq: tests/test_base_rocq.py checks the theorems of BASE in Rocq. No package has CakeML: the gate names the tests that
-# did not run without it, and --wait prints their names.
+# coq: tests/test_base_rocq.py checks the theorems of BASE in Rocq.
 PACKAGES=(polyml libpolyml-dev strace gcc coq biber lmodern texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
           texlive-science texlive-bibtex-extra texlive-plain-generic)
 if ! dpkg -s "${PACKAGES[@]}" >/dev/null 2>&1; then
@@ -53,6 +52,8 @@ fi
 python3 -c "import reportlab, playwright" 2>/dev/null \
   || pip install -q reportlab "playwright==$(node -p "require('playwright/package.json').version")" >> /tmp/full_run_packages.log 2>&1 \
   || { echo "the Python packages could not be installed:"; tail -5 /tmp/full_run_packages.log; exit 1; }
+# No package has CakeML. Without it the run goes on: the gate names the tests that did not run, and --wait prints their names.
+bash "${REPO}/tools/install_cakeml.sh" >> /tmp/full_run_packages.log 2>&1 || echo "CakeML was not installed: see /tmp/full_run_packages.log"
 for r in set_theory_prover foundations obeliskproofassistant.github.io; do
   url="$(git -C "${OBELISK_WS}/${r}" remote get-url origin)" || { echo "no repository ${OBELISK_WS}/${r}"; exit 1; }
   git -C "${OBELISK_WS}/${r}" remote get-url gitlab >/dev/null 2>&1 || git -C "${OBELISK_WS}/${r}" remote add gitlab "${url}"

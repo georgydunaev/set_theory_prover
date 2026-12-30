@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Carries proofs from V = L over into L (plan 17, step 9; Lemma 2.1 of docs/explain/papers/zfct/ch_consistent.tex, carried out for these proofs).
+"""Carries proofs from V = L over into L (plan 17, steps 9 and 10; Lemma 2.1 of docs/explain/papers/zfct/ch_consistent.tex, carried out for these proofs).
 
     python3 tools/proofs_in_l.py
 
@@ -18,8 +18,8 @@ from set_proofs import L, Definability, Lemma, Printer, Problem, World, derived_
 
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "texts", "continuum_hypothesis")
 FILES = ["sets", "operations", "levels", "constructible", "limit", "recursion", "order", "choice_from_l", "injections", "countable", "hull", "collapse",
-         "continuum"]
-GOALS = ["choice_from_l", "continuum_from_l"]
+         "continuum", "condensation"]
+GOALS = ["choice_from_l", "continuum_from_l", "omega_is", "subset_level", "small_or_full"]
 AXIOMS = {"extensionality": (), "foundation": (), "pairing": (), "union": (), "power_set": (), "infinity": (), "separation": ("P",),
           "replacement": ()}
 

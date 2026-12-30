@@ -16,6 +16,11 @@
 # Premises: excluded middle and the supremum law.
 use "submanifold_geodesics.obt";
 use "flat_metric.obt";
+
+# phi is a smooth map from W to V with the derivative L and the second derivative LL. Each L(x) reaches all vectors, and g2(phi(x))(L(x) v, L(x) w) =
+# g(x)(v, w).
+# Example: The logarithm, from the numbers above 0 with g(x)(v, w) = v w / x^2 to R with g2(v, w) = v w.
+# Counterexample: x to 2 x on R with g(v, w) = g2(v, w) = v w: it doubles the lengths.
 abbrevFm IsLocalIsometry (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (g2 : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) :=
   (Both (IsPatch K E E W V phi L LL) (Both (ReachesAll K E W L) (KeepsMetric K E W phi L g g2))) ;
 Schema isometry_law (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (g2 : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (r : (IsLocalIsometry K E W V phi L LL g g2)) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (G2 : (ConnectionMap K E)) (lc2 : (LeviCivitaIn K E V g2 G2)) : (ChristoffelLaw K E W phi L LL G G2) :=
@@ -68,6 +73,10 @@ Schema affine_part_keeps (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el
 
 # ---- Theorem 4.3.7 ----
 
+# If the derivative L of a map does not move the vector n at the point f(x), then n is tangent to the submanifold with the patch f: n = D(x) y for some
+# y.
+# Example: The patch f(x) = (x, 0) in R^2 and the reflection (x, y) to (x, -y): the vectors that stay fixed are (n, 0).
+# Counterexample: The same patch and the identity of R^2: (0, 1) stays fixed and is not tangent.
 abbrevFm FixedAreTangent (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (D : (MapField K H H E)) (L : (MapField K E E E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Forall (n : (el (vecs E))) -> (Forall (z : (Id (el (vecs E)) ((L (f x)) n) n)) -> (Exists (y : (el (vecs H))) * (Id (el (vecs E)) n ((D x) y))))))) ;
 Schema tangent_normal_zero (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (S : (ConnectionMap K H)) (ls : (LeviCivitaIn K H Q (inducedForm K H E f D g) S)) (x : (el (vecs H))) (i : (Q x)) (u : (el (vecs H))) (v : (el (vecs H))) (y : (el (vecs H))) (e : (Id (el (vecs E)) (secondForm K H E G f D DD S x u v) ((D x) y))) : (Id (el (vecs E)) (secondForm K H E G f D DD S x u v) (gzero (vecs E))) :=

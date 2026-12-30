@@ -109,26 +109,57 @@ Schema applied_derivative (G : NormedSpace K) (D : MapField K E F G) (x : Vec E)
 
 # ---- the second derivative of a smooth map ----
 
+# The map x to D x u from E to F, for a family D of maps and a fixed vector u.
+# Example: D x u = 2 x u on R and u = 3: x to 6 x.
 abbrevTerm atVector (D : MapField K E E F) (u : Vec E) : Fun K E F := (fn (x : Vec E) => (D x) u) ;
+
+# The family x, u to M (P x) (m u) of maps from E to F: the derivative of a map after P by the chain rule, if M is the derivative of the map and m that
+# of P.
+# Example: M y s = 2 y s, P x = x + 1 and m u = u on R: 2 (x + 1) u.
 abbrevTerm fieldThrough (S : NormedSpace K) (M : MapField K S S F) (P m : Fun K E S) : MapField K E E F :=
   (fn (x u : Vec E) => (M (P x)) (m u)) ;
+
+# The map x to M (P x) (m u), for a fixed vector u.
+# Example: M y s = 2 y s, P x = x + 1, m u = u and u = 1 on R: 2 (x + 1).
 abbrevTerm valueThrough (S : NormedSpace K) (M : MapField K S S F) (P m : Fun K E S) (u : Vec E) : Fun K E F :=
   atVector K E F (fieldThrough K E F S M P m) u ;
 Schema value_through (S : NormedSpace K) (M : MapField K S S F) (P m : Fun K E S) (u : Vec E)
     : Id (Fun K E F) (mapAfter K E S F (along K S S F M (m u)) P) (valueThrough K E F S M P m u) :=
   refl (valueThrough K E F S M P m u) ;
+
+# For a fixed vector v, the family x, u to DD x u v. If DD is the second derivative of f, it is the derivative of x to Df(x) v.
+# Example: DD x u v = 6 x u v (for f(x) = x^3) and v = 1: at x the map u to 6 x u.
 abbrevTerm inDirection (DD : (Pi (x u : Vec E) -> Fun K E F)) (v : Vec E) : MapField K E E F :=
   (fn (x u : Vec E) => ((DD x) u) v) ;
+
+# The map x to DD x u v, for fixed vectors u and v.
+# Example: DD x u v = 6 x u v on R with u = v = 1: 6 x.
 abbrevTerm secondValue (DD : (Pi (x u : Vec E) -> Fun K E F)) (u v : Vec E) : Fun K E F :=
   atVector K E F (inDirection K E F DD v) u ;
+
+# D is the derivative of the map f on W, and for each vector v the map x to D x v is smooth on W.
+# Example: f(x) = x^3 and D x v = 3 x^2 v on R.
+# Counterexample: f(x) = x |x| and D x v = 2 |x| v on W = R: D is not smooth.
 abbrevFm FirstPart (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) :=
   Both (IsDerivativeField K E F W f D) (Forall (v : Vec E) -> IsSmooth K E F W (along K E E F D v)) ;
+
+# DD is the derivative of D on W, in the sense that for each v the map x to D x v has the derivative u to DD x u v, and DD x u v is smooth in x.
+# Example: D x v = 3 x^2 v and DD x u v = 6 x u v on R.
+# Counterexample: D x v = 2 |x| v on W = R.
 abbrevFm SecondPart (W : Sets (Vec E)) (D : MapField K E E F) (DD : (Pi (x u : Vec E) -> Fun K E F)) :=
   (Both
     (Forall (v : Vec E) -> IsDerivativeField K E F W (along K E E F D v) (inDirection K E F DD v))
     (Forall (u v : Vec E) -> IsSmooth K E F W (secondValue K E F DD u v))) ;
+
+# f is a smooth map from E to F on W with the first derivative D and the second derivative DD, both smooth: DD x u v is the derivative of x to D x v in
+# the direction u.
+# Example: f(x) = x^3, D x v = 3 x^2 v and DD x u v = 6 x u v on R.
+# Counterexample: f(x) = x |x| on W = R.
 abbrevFm TwiceOn (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (DD : (Pi (x u : Vec E) -> Fun K E F)) :=
   Both (IsSmooth K E F W f) (Both (FirstPart K E F W f D) (SecondPart K E F W D DD)) ;
+
+# The second derivative, taken from the derivative M of the map (x, v) to D x v: DD x u v = M (x, v) (u, 0).
+# Example: D x v = 3 x^2 v on R, so M (x, v) (r, s) = 6 x r v + 3 x^2 s: it gives 6 x u v.
 abbrevTerm secondFrom (M : MapField K (normedProduct K E E) (normedProduct K E E) F)
     : (Pi (x u : Vec E) -> Fun K E F) :=
   (fn (x u v : Vec E) =>
@@ -150,6 +181,9 @@ Schema total_first_smooth (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOp
   (fn (k : Nat) =>
     (evaluated_class K E E F (snd (snd hE)) (snd (snd hE)) W o k D (first_linear_field K E F W f D h)
       (fn (v : Vec E) => ((snd h) v) k))) ;
+
+# The map x to M (x, v) (u, 0), for fixed u and v, written as a composition of maps. So its smoothness follows from that of M.
+# Example: M (x, v) (r, s) = 6 x r v + 3 x^2 s with u = v = 1: 6 x.
 abbrevTerm valueInTotal (M : MapField K (normedProduct K E E) (normedProduct K E E) F) (u v : Vec E) : Fun K E F :=
   (mapAfter K E (normedProduct K E E) F
     (along K (normedProduct K E E) (normedProduct K E E) F M ((onFirstSlot K E E) u))
@@ -192,6 +226,9 @@ Schema second_value_class (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOp
       (second_value_moved K E F M u v)
       (second_value_same K E F M u v))
     (total_value_class K E F hE W o M u v k c)) ;
+
+# For a fixed vector v, the family of the maps u to M (x, v) (u, 0), written as a composition of maps.
+# Example: M (x, v) (r, s) = 6 x r v + 3 x^2 s with v = 1: at x the map u to 6 x u.
 abbrevTerm fieldInTotal (M : MapField K (normedProduct K E E) (normedProduct K E E) F) (v : Vec E)
     : MapField K E E F :=
   (fn (x : Vec E) =>
@@ -281,6 +318,9 @@ Schema twice_exists (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E
 
 # ---- symmetry ----
 
+# DD x u v = DD x v u for all vectors u and v, at the point x.
+# Example: The second derivative of f(x, y) = x y on R^2: u_1 v_2 + u_2 v_1.
+# Counterexample: DD x u v = u_1 v_2.
 abbrevFm SymmetricAt (DD : (Pi (x u : Vec E) -> Fun K E F)) (x : Vec E) :=
   (Forall (u v : Vec E) -> ((DD x) u) v =_F ((DD x) v) u) ;
 
@@ -289,6 +329,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The map x, u, v to the multiple of the vector e by the number DD x u v. It makes a second derivative with values in K one with values in E.
+# Example: DD x u v = 6 x u v on R and e = 2: 12 x u v.
 abbrevTerm timesVector (E : NormedSpace K) (DD : (Pi (x u : Vec E) -> Fun K E (fieldNormed K))) (e : Vec E)
     : ConnectionMap K E := (fn (x u v : Vec E) => ((DD x) u) v \Scaling_E e) ;
 Schema multiples_bounded_map (E : NormedSpace K) (e : Vec E) : BoundedLinear K (fieldNormed K) E (multiples K E e) :=
@@ -297,8 +339,14 @@ Schema multiples_bounded_map (E : NormedSpace K) (e : Vec E) : BoundedLinear K (
     (Bounded K (fieldNormed K) E (multiples K E e))
     (multiples_linear K E e)
     (((linear_bounded_field K E) (multiples K E e)) (multiples_linear K E e))) ;
+
+# The map x to f(x) e, for a function f with values in K and a vector e.
+# Example: f(x, y) = x y and e = (1, 0) on R^2: (x, y) to (x y, 0).
 abbrevTerm vectorMap (E : NormedSpace K) (f : Fun K E (fieldNormed K)) (e : Vec E) : Fun K E E :=
   mapAfter K E (fieldNormed K) E (multiples K E e) f ;
+
+# The derivative of x to f(x) e, as a composition: at x the map u to D x u, followed by the multiples of e. D is the derivative of f.
+# Example: f(x) = x^3, D x u = 3 x^2 u and e = 2 on R: at x the map u to 6 x^2 u.
 abbrevTerm vectorField (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e : Vec E) : MapField K E E E :=
   fieldAfter K E (fieldNormed K) E (fn (x : Vec E) => multiples K E e) D ;
 Schema vector_field_first (E : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E (fieldNormed K))
@@ -318,6 +366,9 @@ Schema vector_field_along (E : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E (f
 Schema vector_along_same (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e v : Vec E)
     : Id (Fun K E E) (vectorMap K E (along K E E (fieldNormed K) D v) e) (along K E E E (vectorField K E D e) v) :=
   refl (along K E E E (vectorField K E D e) v) ;
+
+# The same family, written by its values: x, u to (D x u) e.
+# Example: D x u = 3 x^2 u and e = 2 on R: 6 x^2 u.
 abbrevTerm fieldTimesVector (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e : Vec E)
     : MapField K E E E := (fn (x u : Vec E) => (D x) u \Scaling_E e) ;
 Schema vector_field_values (E : NormedSpace K) (D : MapField K E E (fieldNormed K)) (e : Vec E)
