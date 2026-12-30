@@ -98,11 +98,6 @@ abbrevFm GraphValuesWithin (H : Relation E) (e : Real) := (Forall (x z : Vec) (g
 # Counterexample: a domain that contains only 0, and w ≠ 0.
 abbrevFm DomainNear (H : Relation E) (w : Vec) := (Forall (e : Real) (p : pos E e) -> (Exists (v : Vec) * (Exists (u : Vec) * Both (H v u) (dsq E v w <=_R e)))) ;
 
-# |r x|^2 = r^2 |x|^2
-Schema square_real_multiple_of (r : Real) (x : Vec) : sqnorm (complex r \Scaling x) =_R r *_R r *_R sqnorm x :=
-  (eq_trans Real (sqnorm (complex r \Scaling x)) (sqabs (complex r) *_R sqnorm x) (r *_R r *_R sqnorm x) (square_scale E (complex r) x)
-    (eq_map Real Real (a. a *_R sqnorm x) (sqabs (complex r)) (r *_R r) (modulus_of_real E r))) ;
-
 Schema cross_sub_right (x y z : Vec) : Cross E x (y - z) =_R Cross E x y -_R Cross E x z :=
   group_hom_sub (vectors E) R (r. Cross E x r) (r. t. cross_add_right E x r t) y z ;
 
@@ -171,7 +166,7 @@ Schema limit_not_longer (H : Relation E) (y q : Vec) (near : (Forall (v u : Vec)
 Schema value_not_longer (H : Relation E) (h : SymmetricGraph E H) (m : GraphKeepsSums E H) (n : KeepsDifferences E H) (e : Real) (e0 : 0_R <_Reals e)
     (b : GraphValuesWithin E H e) (y w : Vec) (g : H y w) (d : DomainNear E H (dividedBy E e w)) : sqnorm w <=_R e *_R e *_R sqnorm y :=
   (multiplied_back Reals e (sqnorm w) (sqnorm y) e0
-    (transport Real (r. r <=_R sqnorm y) (sqnorm (dividedBy E e w)) (finv Reals e *_R finv Reals e *_R sqnorm w) (square_real_multiple_of E (finv Reals e) w)
+    (transport Real (r. r <=_R sqnorm y) (sqnorm (dividedBy E e w)) (finv Reals e *_R finv Reals e *_R sqnorm w) (square_real_multiple E (finv Reals e) w)
       (limit_not_longer E H y (dividedBy E e w) (fn (v u : Vec) (k : H v u) => cross_divided E e e0 v w y (cross_between E H h m n e b y w v u g k)) d))) ;
 
 End ;
