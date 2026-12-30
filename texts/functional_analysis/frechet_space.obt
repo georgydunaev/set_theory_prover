@@ -15,23 +15,14 @@
 #   multiple C s of a finite sum s of the family;
 # - uniform_map_bound: the same for continuous linear maps T j into a space with a seminorm q, with q (T j x) for R j x (Theorem 3.31).
 # Premises of the last two: excluded middle, the supremum law and dependent choice.
+use "../common/later_numbers.obt";
 use "countable_seminorms.obt";
 use "continuous_seminorms.obt";
 
 Section ;
-# k = n + j for some j.
-# Example: 5 is after 3, and 3 is after 3.
-# Counterexample: 2 is not after 3.
-abbrevFm IsAfter (n k : Nat) := (Exists (j : Nat) * Id Nat k (nadd n j)) ;
 # The same as a relation on the type Nat.
 # Example: 5 is after 3.
 abbrevTerm afterOrder : (Pi (n : Nat) (k : Nat) -> prop) := (fn (n k : Nat) => IsAfter n k) ;
-Schema after_start (n j : Nat) : IsAfter n (nadd n j) := (exists_intro (i. Id Nat (nadd n j) (nadd n i)) j (refl (nadd n j))) ;
-Schema after_after (a b c : Nat) (h : IsAfter a b) (k : IsAfter b c) : IsAfter a c :=
-  (exists_elim (i. e. (exists_elim (j. e'. (exists_intro (i. Id Nat c (nadd a i)) (nadd i j)
-    (eq_trans Nat c (nadd b j) (nadd a (nadd i j)) e' (eq_trans Nat (nadd b j) (nadd (nadd a i) j) (nadd a (nadd i j)) (eq_map Nat Nat (u. nadd u j) b (nadd a i) e) (nadd_assoc a i j))))) k)) h) ;
-Schema after_both_numbers (a b : Nat) : (Exists (c : Nat) * Both (IsAfter a c) (IsAfter b c)) :=
-  (exists_intro (c. Both (IsAfter a c) (IsAfter b c)) (nadd a b) (both (IsAfter a (nadd a b)) (IsAfter b (nadd a b)) (after_start a b) (exists_intro (i. Id Nat (nadd a b) (nadd b i)) a (nadd_comm a b)))) ;
 Thm numbers_directed : IsDirected Nat afterOrder :=
   (both (Exists (a : Nat) * IsAfter a a) (Both (Forall (a : Nat) -> IsAfter a a) (Both (Forall (a b c : Nat) (h : IsAfter a b) (k : IsAfter b c) -> IsAfter a c) (Forall (a b : Nat) -> (Exists (c : Nat) * Both (IsAfter a c) (IsAfter b c)))))
     (exists_intro (a. IsAfter a a) 0 (after_start 0 0))

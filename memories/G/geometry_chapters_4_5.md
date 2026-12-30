@@ -6,6 +6,8 @@ here may stand in a file beside the one given.
 | Numbers | File |
 |---|---|
 | 3.1.12 | `taylor_second.obt`, `normal_metric.obt`, for coordinates in which the lines through 0 are geodesics (`RaysAreGeodesics`); that the exponential map gives such coordinates is still a premise |
+| 4.4.22 | `joined_spaces.obt` for the spheres and the hyperbolic spaces (with `turn_functions.obt`, `intermediate_value.obt`). For mixed signatures the lemma of the notes is false: `not_joined.obt`, and in R^3 `sum_form.obt` |
+| 4.4.23 | `isometry_linear.obt`, `sphere_isometries.obt`, for the spheres and the hyperbolic spaces; an isometry is there a map onto the surface that keeps geodesics and their speed |
 | 4.1.3, 4.1.9, 4.1.18, 4.4.4 | `level_sets.obt`, `level_normal.obt` (`quadric_exists` gives the premises of the `quadric_*` theorems) |
 | 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
 | 4.2.2, 4.2.4, 4.2.5, 4.2.15, 4.2.16 | `submanifold_curvature.obt` |
@@ -38,5 +40,5 @@ here may stand in a file beside the one given.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
 
-Open: 4.4.22, 4.4.23, 5.1.17 without completeness, the compactness in 5.4.4, and the examples.
+Open: 4.4.23 for mixed signatures (4.4.22 is false there, so the proof of the notes fails), and that a Riemannian isometry, given by charts, keeps the geodesics of the surface, 5.1.17 without completeness, the compactness in 5.4.4, and the examples.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
