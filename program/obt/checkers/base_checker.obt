@@ -373,33 +373,35 @@ abbrevTerm mR : Form := (meta "R" (nil Term)) ;
 abbrevTerm mF (t : Term) : Form := (meta "F" (cons Term t (nil Term))) ;
 
 # name after name, as in logic_axioms and axioms of base_pedestal.ML
-abbrevTerm axiomNamed (x : String) : (Answer Form)
-  := (ite (Answer Form) (eqString x "weakening") (done Form (imp mP (imp mQ mP)))
-     (ite (Answer Form) (eqString x "frege") (done Form (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR))))
-     (ite (Answer Form) (eqString x "double_negation") (done Form (imp (neg (neg mP)) mP))
-     (ite (Answer Form) (eqString x "instantiation") (done Form (imp (forAll "x" (mF (free "x"))) (mF (free "y"))))
-     (ite (Answer Form) (eqString x "quantified_implication")
-       (done Form (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))))
-     (ite (Answer Form) (eqString x "refl") (done Form (equals (free "x") (free "x")))
-     (ite (Answer Form) (eqString x "leibniz") (done Form (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y")))))
-     (ite (Answer Form) (eqString x "extensionality")
-       (done Form (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))))))
-     (ite (Answer Form) (eqString x "comprehension_elim")
-       (done Form (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x")))))
-     (ite (Answer Form) (eqString x "comprehension_intro")
-       (done Form (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y")))))))
-     (ite (Answer Form) (eqString x "set_exists") (done Form (exists "x" (isSet (free "x"))))
-     (ite (Answer Form) (eqString x "replacement")
-       (done Form (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a")))))))
-     (ite (Answer Form) (eqString x "union_set") (done Form (allSet "a" (isSet (unionOf (free "a")))))
-     (ite (Answer Form) (eqString x "regularity")
-       (done Form (forAll "a" (imp (exists "u" (isin (free "u") (free "a")))
-         (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))))))
-     (ite (Answer Form) (eqString x "global_choice")
-       (done Form (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x")))))
-     (ite (Answer Form) (eqString x "tarski")
-       (done Form (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u"))))))
-     (wrong Form (cat "no axiom " x)))))))))))))))))) ;
+abbrevTerm axioms : (Table Form)
+  := (entry Form "weakening" (imp mP (imp mQ mP))
+     (entry Form "frege" (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR)))
+     (entry Form "double_negation" (imp (neg (neg mP)) mP)
+     (entry Form "instantiation" (imp (forAll "x" (mF (free "x"))) (mF (free "y")))
+     (entry Form "quantified_implication"
+       (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))
+     (entry Form "refl" (equals (free "x") (free "x"))
+     (entry Form "leibniz" (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y"))))
+     (entry Form "extensionality"
+       (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))))
+     (entry Form "comprehension_elim"
+       (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x"))))
+     (entry Form "comprehension_intro"
+       (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y"))))))
+     (entry Form "set_exists" (exists "x" (isSet (free "x")))
+     (entry Form "replacement"
+       (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a"))))))
+     (entry Form "union_set" (allSet "a" (isSet (unionOf (free "a"))))
+     (entry Form "regularity"
+       (forAll "a" (imp (exists "u" (isin (free "u") (free "a")))
+         (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))))
+     (entry Form "global_choice"
+       (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x"))))
+     (entry Form "tarski"
+       (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u")))))
+     (noEntry Form))))))))))))))))) ;
+
+abbrevTerm axiomNamed (x : String) : (Answer Form) := (lookUp Form x axioms (cat "no axiom " x)) ;
 
 # ==== the rules ====
 

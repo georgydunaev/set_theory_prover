@@ -19,6 +19,32 @@ Type Answer (A : type)
     # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
+# ==== tables ====
+
+# elements of A with their names
+Type Table (A : type)
+  Formation
+    (Table A) : type ;
+  Introduction
+    (noEntry A) : (Table A) ;
+    (x : String) (a : A) (rest : (Table A)) |- (entry A x a rest) : (Table A) ;
+  Elimination
+    (P(t : (Table A)) : type) (n : (P (noEntry A))) (e(x : String) (a : A) (rest : (Table A)) (i : (P rest)) : (P (entry A x a rest))) (t : (Table A))
+      |- (table_rec P n e t) : (P t) ;
+  Computation
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
+  Uniqueness
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;
+
+# the first element with the name x, or the message m
+Const lookUp (A : type) (x : String) (t : (Table A)) (m : String) |- (lookUp A x t m) : (Answer A) ;
+  Computation
+    (A : type) (x : String) (m : String) |- (lookUp A x (noEntry A) m) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (x : String) (y : String) (a : A) (rest : (Table A)) (m : String)
+      |- (lookUp A x (entry A y a rest) m) =COMP= (ite (Answer A) (eqString x y) (done A a) (lookUp A x rest m)) : (Answer A) ;
+End ;
+
 # ==== the words of a proof ====
 
 # (argument x): the name or the number x, for the instruction that follows; (instruction w): any other word
