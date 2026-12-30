@@ -15,7 +15,7 @@ from check_base_in_rocq import ROOT, run_with_proofs  # noqa: E402
 
 CHECKER = os.path.join(ROOT, "program", "obt", "checkers", "base_checker.obt")
 # [WHY] base_deduction.ML a second time: see base_proof_words.ML
-WORDS = ["base/base_deduction.ML", "base/base_proof_words.ML"]
+WORDS = ["obt/checkers/proof_words.ML", "base/base_deduction.ML", "base/base_proof_words.ML"]
 
 
 def compile_checker(folder):
