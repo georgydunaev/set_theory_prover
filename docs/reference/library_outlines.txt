@@ -452,6 +452,8 @@ differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
 differential_geometry/arc_length | The arc length as a parameter
 differential_geometry/even_time | A time in which the speed is constant
 differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
+differential_geometry/taylor_second | Taylor's formula of the second order
+differential_geometry/normal_metric | The metric in normal coordinates
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
