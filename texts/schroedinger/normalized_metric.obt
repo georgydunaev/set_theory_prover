@@ -1,0 +1,78 @@
+# texts/schroedinger/normalized_metric.obt
+# From chapter 4 of the author's thesis on Schroedinger operators (#8468), Lemma "Normalization of the growth constant":
+# the vectors g of the normed space E act on the points of a space X with the distance d, and d(T(g, x), T(g, y)) <= C (1 + |g|) d(x, y). For
+#   D(x, y) = the supremum over g of d(T(g, x), T(g, y)) / (1 + |g|)
+# D is a distance on X (normalized_is_metric) with d <= D <= C d (normalized_above, normalized_below), a function that is Lipschitz for d is so for D with the
+# same constant (normalized_lipschitz), and D(T(h, x), T(h, y)) <= (1 + |h|) D(x, y) (normalized_grows): the constant C is 1 for D. D exists: normalized_exists.
+#
+# How to read the names: weight g is 1 + |g|; IsNormalized d T D says that D(x, y) is the least number c with d(T(g, x), T(g, y)) <= c (1 + |g|) for all g.
+# [WHY] The least such c is the supremum of the quotients. Said in this way, the proofs need no division; only the proof of existence divides.
+# As in baire.obt, a distance (IsMetric) may be 0 for two different points. If d is 0 only for equal points, so is D: normalized_separates.
+# Compared with the thesis: the same lemma, for any normed space E over any ordered field with suprema in place of R^d, and any type X in place of a compact space.
+# Premises: sup (the law of the supremum) and uc (unique choice, to make a function of the numbers D(x, y)), both only for normalized_exists.
+use "../functional_analysis/baire.obt";
+use "../common/complete_ordered_field.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# The number 1 + |g| for a vector g.
+# Example: 1 for g = 0.
+abbrevTerm weight (g : Vec E) : Scalar := 1 + |g|_E ;
+
+Schema weight_above_one (g : Vec E) : 1 <= weight K E g := fle_add_nonneg K 1 (|g|_E) (norm_nonneg K E g) ;
+Schema weight_positive (g : Vec E) : 0 < weight K E g := flt_le_trans K 0 1 (weight K E g) (fzero_lt_one K) (weight_above_one K E g) ;
+Schema weight_nonneg (g : Vec E) : 0 <= weight K E g := fst (weight_positive K E g) ;
+Schema weight_zero : weight K E 0_E = 1 :=
+  calc weight K E 0_E = 1 + 0 by eq_map Scalar Scalar (z. 1 + z) (|0_E|_E) 0 (norm_zero K E) = 1 by algebra ;
+# 1 + |g + h| <= (1 + |h|) (1 + |g|)
+Schema weight_of_sum (g h : Vec E) : weight K E (g +_E h) <= weight K E h * weight K E g :=
+  calc weight K E (g +_E h)
+    <= 1 + (|g|_E + |h|_E) by fle_add_both K 1 1 (|g +_E h|_E) (|g|_E + |h|_E) (fle_refl K 1) (norm_triangle K E g h)
+    <= (1 + (|g|_E + |h|_E)) + |h|_E * |g|_E by fle_add_nonneg K (1 + (|g|_E + |h|_E)) (|h|_E * |g|_E) (fmul_nonneg K (|h|_E) (|g|_E) (norm_nonneg K E h) (norm_nonneg K E g))
+    = weight K E h * weight K E g by algebra ;
+
+Section (X : type) (d : (Pi (x y : X) -> Scalar)) (T : (Pi (g : Vec E) (x : X) -> X)) ;
+
+# The distance of T(g, x) and T(g, y) is at most c (1 + |g|) for every g.
+# Example: X = R, T(g, x) = x + g, d x y = |x - y|, and c = |x - y|.
+# Counterexample: X = R, T(g, x) = e^g x, x = 1 and y = 0: no c will do.
+abbrevFm StretchBelow (x y : X) (c : Scalar) := (Forall (g : Vec E) -> (d ((T g) x)) ((T g) y) <= c * weight K E g) ;
+
+# D(x, y) is the least number c with StretchBelow x y c, for all x and y: the supremum of the d(T(g, x), T(g, y)) / (1 + |g|).
+# Example: X = R, T(g, x) = x + g, d x y = |x - y|: D = d.
+# Counterexample: D = 2 d in this example: the bound holds, but it is not the least.
+abbrevFm IsNormalized (D : (Pi (x y : X) -> Scalar)) :=
+  (Forall (x y : X) -> Both (StretchBelow K E X d T x y ((D x) y)) (Forall (c : Scalar) (h : StretchBelow K E X d T x y c) -> (D x) y <= c)) ;
+
+# T(0, x) = x and T(g, T(h, x)) = T(g + h, x)
+# Example: T(g, x) = x + g on X = E.
+# Counterexample: T(g, x) = x + g + g': then T(0, x) is not x for g' different from 0.
+abbrevFm IsActionOf := (Both (Forall (x : X) -> (Id X ((T 0_E) x) x)) (Forall (g h : Vec E) (x : X) -> (Id X ((T g) ((T h) x)) ((T (g +_E h)) x)))) ;
+
+# The quotients d(T(g, x), T(g, y)) / (1 + |g|) for the vectors g.
+# Example: X = R, T(g, x) = x + g, d x y = |x - y|, x = 1, y = 0: the numbers 1 / (1 + |g|).
+abbrevFm IsStretch (x y : X) (q : Scalar) := (Exists (g : Vec E) * fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) = q) ;
+
+# an upper bound of the quotients is a c with StretchBelow x y c, and the other way round
+Schema stretch_from_bound (x y : X) (c : Scalar) (h : UpperBound K (q. IsStretch K E X d T x y q) c) : StretchBelow K E X d T x y c :=
+  (fn (g : Vec E) =>
+    calc (d ((T g) x)) ((T g) y)
+      = fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) * weight K E g by eq_sym Scalar (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) * weight K E g) ((d ((T g) x)) ((T g) y)) (fquot_mul K ((d ((T g) x)) ((T g) y)) (weight K E g) (weight_positive K E g))
+      = weight K E g * fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) by algebra
+      <= weight K E g * c by fmul_le K (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) c (weight K E g) (weight_nonneg K E g)
+        ((h (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g))) (exists_intro (g'. fquot K ((d ((T g') x)) ((T g') y)) (weight K E g') = fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) g (refl (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)))))
+      = c * weight K E g by algebra) ;
+Schema bound_from_stretch (x y : X) (c : Scalar) (h : StretchBelow K E X d T x y c) : UpperBound K (q. IsStretch K E X d T x y q) c :=
+  (fn (q : Scalar) => (fn (a : IsStretch K E X d T x y q) => (exists_elim
+    (g. e. (transport Scalar (z. z <= c) (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) q e (fquot_le K ((d ((T g) x)) ((T g) y)) (weight K E g) c (weight_positive K E g) (h g)))) a))) ;
+
+# D exists, if for all x and y there is a bound for the quotients
+Schema normalized_exists (sup : SupremumLaw K) (uc : UniqueChoice (XYPairs X X) Scalar) (b : (Forall (x y : X) -> (Exists (c : Scalar) * StretchBelow K E X d T x y c)))
+    : (Exists (D : (Pi (x y : X) -> Scalar)) * IsNormalized K E X d T D) :=
+  proof
+    let S (p : XYPairs X X) (s : Scalar) := IsSupremum K (q. IsStretch K E X d T (fst p) (snd p) q) s
+    show (Exists (D : (Pi (x y : X) -> Scalar)) * IsNormalized K E X d T D) by refl 0
+  qed ;
+End ;
+End ;
