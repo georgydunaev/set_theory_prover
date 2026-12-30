@@ -161,7 +161,7 @@ Schema cut_size_exists (complete : SupremumLaw K) (un : UniqueChoice (el V) Scal
 
 End ;
 
-Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (p : (Pi (n : Nat) -> SizeOn K V m)) (f : IsSeminormFamily K V m Nat p) (w : (Pi (n : Nat) -> rel (ring K))) (wt : IsNullWeights K w) (g : SizeOn K V m) (cs : IsCutSize K V m vl p f w wt g) (D : Large) (le : (Pi (a : D) (b : D) -> prop)) (dir : IsDirected D le) (x : (Pi (a : D) -> el V)) ;
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (p : (Pi (n : Nat) -> SizeOn K V m)) (f : IsSeminormFamily K V m Nat p) (w : (Pi (n : Nat) -> rel (ring K))) (wt : IsNullWeights K w) (g : SizeOn K V m) (cs : IsCutSize K V m vl p f w wt g) (D : (LargeType 0)) (le : (Pi (a : D) (b : D) -> prop)) (dir : IsDirected D le) (x : (Pi (a : D) -> el V)) ;
 open scalar_signs K ;
 open groups_signs ;
 let x - y := (rsub Ring x y) ;
@@ -184,6 +184,6 @@ Schema cauchy_sums (h : IsCauchyNet K V m vl Nat p f D le x) (q : SizeOn K V m) 
 Schema cut_cauchy (h : IsCauchyNet K V m vl Nat p f D le x) (e : Scalar) (e0 : 0 < e) : (Exists (a : D) * (Forall (b c : D) (h : le a b) (k : le a c) -> g (x b -_V x c) < e)) :=
   (exists_elim (q. i. (exists_elim (a. j. (exists_intro (a. (Forall (b c : D) (h : le a b) (k : le a c) -> g (x b -_V x c) < e)) a
       (fn (b c : D) (l : le a b) (l' : le a c) => fle_lt_trans K (g (x b -_V x c)) (half * e) e (((snd i) (x b -_V x c)) (fst ((((j b) c) l) l'))) (fhalf_less K e e0))))
-    ((cauchy_sums K V m vl p f w wt g cs D le dir x h q (fst i) (half * e)) (fhalf_of_pos K e e0)))) (cut_below_sum K V m vl p f w wt g cs (half * e) (fhalf_of_pos K e e0))) ;
+    (((cauchy_sums K V m vl p f w wt g cs D le dir x h q (fst i)) (half * e)) (fhalf_of_pos K e e0)))) (cut_below_sum K V m vl p f w wt g cs (half * e) (fhalf_of_pos K e e0))) ;
 
 End ;
