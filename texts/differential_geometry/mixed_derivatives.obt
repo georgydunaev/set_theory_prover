@@ -1,3 +1,7 @@
+# The second derivative of a map f from H to F is symmetric (H. A. Schwarz): DD x u v = DD x v u (mixed_derivatives).
+# second_derivative_symmetric.obt has this for maps from a space to itself. Idea: apply it to the map (x, y) -> (0, f x) of the product H x F (liftedMap).
+# The notes of C. Bär use this without proof. Here H and F are normed spaces that are like spaces of finite dimension.
+# Premises: excluded middle and the supremum law.
 use "field_derivative.obt";
 
 # ---- a map f from H to F as the map (x, y) -> (0, f x) of the product to itself ----

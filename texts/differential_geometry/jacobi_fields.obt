@@ -11,7 +11,7 @@
 # Idea: the equation is a linear system of first order for the pair (J, P). Its coefficients are smooth in the time, so linear_transport.obt solves it.
 # Compared with the notes: one chart. They write the equation in a parallel basis; here it stays an equation for vectors, so no basis is needed.
 # In 3.4.11 the generalized sine and cosine enter as functions f, f' with f'' = -(n e) f, where e = g(c', c').
-# Not proved: that the variational field of a geodesic variation is a Jacobi field (before 3.4.2), and the dimension 2n as a number.
+# Not proved: the dimension 2n as a number. That a geodesic variation gives a Jacobi field is in geodesic_variation.obt.
 # Premises: excluded middle, the supremum law, that E is like a space of finite dimension; for existence also that E is complete, and unique choice.
 use "smooth_bounds.obt";
 use "flat_metric.obt";
