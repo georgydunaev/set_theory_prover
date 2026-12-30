@@ -1,0 +1,14 @@
+# texts/schroedinger/l2_covariance.obt
+# From chapter 4 of the author's thesis on Schroedinger operators (#8468), Proposition "Unitary translation covariance", the part on operators, on the space L^2:
+#   e^(-t(A + V o chi)) U = U e^(-t(A + V)),   where (U f)(x) = f(chi(x))          l2_covariant
+# Here chi is a map of X with the inverse psi, both keep the integral, V is a bounded measurable real function, and A >= 0 is self-adjoint with a dense domain and
+# commutes with U. In the thesis X = R^d, chi(x) = x + a and A is minus the Laplacian. If V is the function u -> v(T(u, z)) of a point z of a system with the
+# action T, then V o chi is the function of the point T(a, z) (covariance.obt).
+#
+# How to read the names: G with m, B, Q is the space L^2, R f v says that v is the class of f (l2_classes.obt); W and W' are the multiplications by V and by
+# V o chi; S and S' are the semigroups of A + W and A + W' (IsSymmetricGrowing, bounded_below_semigroup.obt), d(t) = e^(-Mt).
+# Proof: schroedinger_covariant of semigroup_compare.obt. That U is unitary, that its adjoint belongs to psi, and that U W = W' U are in ../integration/l2_pulled.obt.
+# NOT formalised: that minus the Laplacian is such an A, and the kernels.
+# Letters and premises: as in ../integration/l2_multiplier.obt and semigroup_compare.obt.
+use "semigroup_compare.obt";
+use "../integration/l2_pulled.obt";
