@@ -31,24 +31,18 @@ abbrevTerm intOne : Int := (intNat 1) ;
 # ---- pairs of natural numbers ----
 
 # The pairs d = (a, b) and e = (a', b') of natural numbers stand for the same difference: a + b' = a' + b, which says a - b = a' - b'.
-# Example: (2, 5) and (0, 3), as 2 + 3 = 0 + 5.
-# Counterexample: (2, 5) and (5, 2), as 2 + 2 is not 5 + 5.
 abbrevFm SameDifference (d : NaturalPair) (e : NaturalPair) := (Id Nat (plus (fst d) (snd e)) (plus (fst e) (snd d))) ;
 
 # The sum (a, b) + (c, d) = (a + c, b + d) of pairs of natural numbers that stand for differences.
-# Example: (0, 3) + (2, 0) = (2, 3), which is -3 + 2 = -1.
 abbrevTerm pairAdd (d : NaturalPair) (e : NaturalPair) : NaturalPair := (naturalPair (plus (fst d) (fst e)) (plus (snd d) (snd e))) ;
 
 # The negative (b, a) of the pair (a, b) that stands for the difference a - b.
-# Example: (0, 3) stands for -3, and (3, 0) for 3.
 abbrevTerm pairNeg (d : NaturalPair) : NaturalPair := (naturalPair (snd d) (fst d)) ;
 
 # crossSum(a, b, c, d) = a c + b d for natural numbers. The product of differences uses it: (a - b) (c - d) = (a c + b d) - (a d + b c).
-# Example: crossSum(1, 2, 3, 4) = 3 + 8 = 11.
 abbrevTerm crossSum (a : Nat) (b : Nat) (c : Nat) (d : Nat) : Nat := (plus (times a c) (times b d)) ;
 
 # The product (a, b) (c, d) = (a c + b d, a d + b c) of pairs of natural numbers that stand for differences.
-# Example: (0, 3) (0, 2) = (6, 0), which is (-3) (-2) = 6.
 abbrevTerm pairMul (d : NaturalPair) (e : NaturalPair) : NaturalPair :=
   (naturalPair (crossSum (fst d) (snd d) (fst e) (snd e)) (crossSum (fst d) (snd d) (snd e) (fst e))) ;
 
