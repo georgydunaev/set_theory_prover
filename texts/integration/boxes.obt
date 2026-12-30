@@ -12,11 +12,22 @@
 #
 # [WHY] The numbering of pairs by a walk (countable_basis.obt) would need that no pair is reached twice. The squares need no numbering. That several F(i, j)
 # are in one term does no harm, since the bound P is summed in the same way.
+#
+# K is an ordered field, and F is a table of numbers F(i, j) for all i and j = 0, 1, 2, ...: row i consists of the F(i, j).
 use "series.obt";
+
+# The sum of the F(i, j) with max(i, j) = n.
+# Example: F(i, j) = 1 for all i and j: the terms are 1, 3, 5, ...
 abbrevTerm boxTerm (K : OrderedField) (F : (Pi (i : Nat) -> (Pi (n : Nat) -> (rel (ring K))))) (n : Nat) : (rel (ring K)) :=
   (radd (ring K) (psum K (fn (i : Nat) => ((F i) n)) n) (psum K (F n) (succ n))) ;
+
+# The sum of the F(i, j) with i < m and j < n: the first n numbers of each of the first m rows.
+# Example: F(i, j) = i, m = 3 and n = 2: (0 + 0) + (1 + 1) + (2 + 2) = 6.
 abbrevTerm rowSums (K : OrderedField) (F : (Pi (i : Nat) -> (Pi (n : Nat) -> (rel (ring K))))) (m : Nat) (n : Nat) : (rel (ring K)) :=
   (psum K (fn (i : Nat) => (psum K (F i) n)) m) ;
+
+# The sum of the F(i, j) with i < n and j < n.
+# Example: F(i, j) = 1 for all i and j: n^2.
 abbrevTerm boxSum (K : OrderedField) (F : (Pi (i : Nat) -> (Pi (n : Nat) -> (rel (ring K))))) (n : Nat) : (rel (ring K)) := (rowSums K F n n) ;
 Schema rows_step (K : OrderedField) (F : (Pi (i : Nat) -> (Pi (n : Nat) -> (rel (ring K))))) (m : Nat) (n : Nat) : (Id (rel (ring K)) (rowSums K F m (succ n)) (radd (ring K) (rowSums K F m n) (psum K (fn (i : Nat) => ((F i) n)) m))) :=
   (psum_sum K (fn (i : Nat) => (psum K (F i) n)) (fn (i : Nat) => ((F i) n)) m) ;

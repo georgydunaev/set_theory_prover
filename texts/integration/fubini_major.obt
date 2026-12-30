@@ -16,6 +16,11 @@
 # The class of simple functions on X x Y is any class with slices (HasSlices, product_integral.obt). Its other laws are not used.
 use "product_integral.obt";
 use "major.obt";
+
+# At the point x of X the sums of the numbers J(y -> V(n)(x, y)) are bounded, where V is a sequence of functions on X x Y with values in the ordered
+# field K, and J is an integral for functions on Y.
+# Example: K = X = Y = R, J the usual integral, V(n)(x, y) = x^n max(0, 1 - |y|) and x = 1/2.
+# Counterexample: the same with x = 1.
 abbrevFm SliceBounded (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (V : (Pi (n : Nat) -> (NumFun K (XYPairs X Y)))) (x : X) :=
   (SumsBounded K (fn (n : Nat) => ((partialIntegral K X Y J (V n)) x))) ;
 Schema slice_major (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) (f : (NumFun K (XYPairs X Y))) (W : (Pi (n : Nat) -> (NumFun K (XYPairs X Y)))) (V : (Pi (n : Nat) -> (NumFun K (XYPairs X Y)))) (a : (MajorSeries K (XYPairs X Y) P (fn (f : (NumFun K (XYPairs X Y))) => (iterated K X Y I J f)) f W V)) (x : X) (b : (SliceBounded K X Y J V x)) : (MajorSeries K Y M J (slice K X Y f x) (fn (n : Nat) => (slice K X Y (W n) x)) (fn (n : Nat) => (slice K X Y (V n) x))) :=
