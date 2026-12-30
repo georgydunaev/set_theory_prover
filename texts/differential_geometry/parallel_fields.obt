@@ -322,4 +322,143 @@ abbrevFm ChosenBelow (m : Nat) :=
   (Forall (P : (Pi (i : Nat) (x : A) -> prop)) (h : (Forall (i : Nat) -> (Exists (x : A) * (P i) x))) ->
     (Exists (e : (Pi (i : Nat) -> A)) * (Forall (i : Nat) (l : IndexBelow i m) -> (P i) (e i)))) ;
 
+Schema chosen_below (m : Nat) : ChosenBelow A m :=
+  (nat_rec (m. ChosenBelow A m)
+    (fn (P : (Pi (i : Nat) (x : A) -> prop)) (h : (Forall (i : Nat) -> (Exists (x : A) * (P i) x))) =>
+      (exists_elim
+        (x. px. (exists_intro (e. (Forall (i : Nat) (l : IndexBelow i 0) -> (P i) (e i))) (fn (i : Nat) => x)
+            (fn (i : Nat) (l : IndexBelow i 0) => false_elim ((P i) x) (none_below i l))))
+        (h 0)))
+    (m. r. (fn (P : (Pi (i : Nat) (x : A) -> prop)) (h : (Forall (i : Nat) -> (Exists (x : A) * (P i) x))) =>
+      (exists_elim
+        (x. px. (exists_elim
+            (e. pe. (exists_intro (e. (Forall (i : Nat) (l : IndexBelow i (succ m)) -> (P i) (e i))) (firstThen A x e)
+                (fn (i : Nat) =>
+                  (nat_rec (i. (Forall (l : IndexBelow i (succ m)) -> (P i) ((firstThen A x e) i)))
+                    (fn (l : IndexBelow zero (succ m)) => px)
+                    (i. u. (fn (l : IndexBelow (succ i) (succ m)) => (pe i) (below_before i m l)))
+                    i))))
+            ((r (fn (i : Nat) => P (succ i))) (fn (i : Nat) => h (succ i)))))
+        (h 0))))
+    m) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
+    (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
+    (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
+    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
+open normed_signs K ;
+
+Schema products_same (V U : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c') V)
+    (hU : FollowsMaps K E (interval K a b) (alongCurve K E G c c') U) (s t : Scalar) (i : (interval K a b) s) (j : (interval K a b) t)
+    : ((g (c s)) (V s)) (U s) = ((g (c t)) (V t)) (U t) :=
+  (products_constant em K E complete hE W o G g lc c c' a b
+    (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins u i))
+    (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins u i))
+    V U hV hU s t i j) ;
+Schema frame_stays_basis (m : Nat) (e : (Pi (i : Nat) -> Path K E))
+    (h : (Forall (i : Nat) (l : IndexBelow i m) -> FollowsMaps K E (interval K a b) (alongCurve K E G c c') (e i))) (s t : Scalar)
+    (i : (interval K a b) s) (j : (interval K a b) t) (ob : IsOrthonormalBasis K E (g (c s)) m (fn (i : Nat) => (e i) s))
+    : IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t) :=
+  proof
+    have same : (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) ->
+        ((g (c s)) ((e n) s)) ((e n') s) = ((g (c t)) ((e n) t)) ((e n') t)) by
+      (fn (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) =>
+        products_same em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins (e n) (e n') ((h n) l) ((h n') l') s t i j)
+    show IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t) by
+      (both (IsOrthogonalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t))
+        (Forall (n : Nat) (l : IndexBelow n m) -> ((g (c t)) ((e n) t)) ((e n) t) * ((g (c t)) ((e n) t)) ((e n) t) = 1)
+        (both (Forall (x : Vec E) -> InSpan K E m (fn (i : Nat) => (e i) t) x)
+          (Both (Forall (n : Nat) (l : IndexBelow n m) -> ((g (c t)) ((e n) t)) ((e n) t) ≠ 0)
+            (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) -> ((g (c t)) ((e n) t)) ((e n') t) = 0))
+          (fn (x : Vec E) => frame_spans em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins m e h s t i j (fst (fst ob)) x)
+          (both (Forall (n : Nat) (l : IndexBelow n m) -> ((g (c t)) ((e n) t)) ((e n) t) ≠ 0)
+            (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) -> ((g (c t)) ((e n) t)) ((e n') t) = 0)
+            (fn (n : Nat) (l : IndexBelow n m) =>
+              (transport Scalar (z. z ≠ 0) (((g (c s)) ((e n) s)) ((e n) s)) (((g (c t)) ((e n) t)) ((e n) t)) ((((same n) l) n) l)
+                (((fst (snd (fst ob))) n) l)))
+            (fn (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) =>
+              (transport Scalar (z. z = 0) (((g (c s)) ((e n) s)) ((e n') s)) (((g (c t)) ((e n) t)) ((e n') t)) ((((same n) l) n') l')
+                (((((snd (snd (fst ob))) n) l) n') l' d)))))
+        (fn (n : Nat) (l : IndexBelow n m) =>
+          (transport Scalar (z. z * z = 1) (((g (c s)) ((e n) s)) ((e n) s)) (((g (c t)) ((e n) t)) ((e n) t)) ((((same n) l) n) l)
+            (((snd ob) n) l))))
+  qed ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# e(0), ..., e(m-1) are parallel along c between the times a and b, and at each of these times they are an orthonormal basis.
+# Example: R^n with G = 0: the constant unit vectors.
+# Counterexample: G = 0 on R^2 with e(0)(t) = (cos t, sin t) and e(1)(t) = (-sin t, cos t): a basis at each time, but not parallel.
+abbrevFm IsParallelBasis (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' : Path K E) (a b : Scalar) (m : Nat)
+    (e : (Pi (i : Nat) -> Path K E)) :=
+  (Both (Forall (i : Nat) (l : IndexBelow i m) -> FollowsMaps K E (interval K a b) (alongCurve K E G c c') (e i))
+    (Forall (t : Scalar) (j : (interval K a b) t) -> IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# an orthonormal basis f, written with equal vectors: f(i) = h(i) for i < m
+Schema basis_of_same (g : (Pi (v w : Vec E) -> Scalar)) (m : Nat) (f h : (Pi (i : Nat) -> Vec E))
+    (q : (Forall (i : Nat) (l : IndexBelow i m) -> f i =_E h i)) (b : IsOrthonormalBasis K E g m f) : IsOrthonormalBasis K E g m h :=
+  proof
+    have same : (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) -> (g (f n)) (f n') = (g (h n)) (h n')) by
+      (fn (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) =>
+        eq_map2 (Vec E) (Vec E) Scalar (x. y. (g x) y) (f n) (h n) (f n') (h n') ((q n) l) ((q n') l'))
+    show IsOrthonormalBasis K E g m h by
+      (both (IsOrthogonalBasis K E g m h)
+        (Forall (n : Nat) (l : IndexBelow n m) -> (g (h n)) (h n) * (g (h n)) (h n) = 1)
+        (both (Forall (x : Vec E) -> InSpan K E m h x)
+          (Both (Forall (n : Nat) (l : IndexBelow n m) -> (g (h n)) (h n) ≠ 0)
+            (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) -> (g (h n)) (h n') = 0))
+          (fn (x : Vec E) =>
+            (exists_elim
+              (r. z. (exists_intro (r. x =_E combination K E m h r) r
+                  (eq_trans (Vec E) x (combination K E m f r) (combination K E m h r) z
+                    (((((sums_below (vecs E)) m) (fn (i : Nat) => r i \Scaling_E f i)) (fn (i : Nat) => r i \Scaling_E h i))
+                      (fn (i : Nat) (l : IndexBelow i m) => eq_map (Vec E) (Vec E) (y. r i \Scaling_E y) (f i) (h i) ((q i) l))))))
+              ((fst (fst b)) x)))
+          (both (Forall (n : Nat) (l : IndexBelow n m) -> (g (h n)) (h n) ≠ 0)
+            (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) -> (g (h n)) (h n') = 0)
+            (fn (n : Nat) (l : IndexBelow n m) =>
+              (transport Scalar (z. z ≠ 0) ((g (f n)) (f n)) ((g (h n)) (h n)) ((((same n) l) n) l) (((fst (snd (fst b))) n) l)))
+            (fn (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) (d : Not (Id Nat n n')) =>
+              (transport Scalar (z. z = 0) ((g (f n)) (f n')) ((g (h n)) (h n')) ((((same n) l) n') l')
+                (((((snd (snd (fst b))) n) l) n') l' d)))))
+        (fn (n : Nat) (l : IndexBelow n m) =>
+          (transport Scalar (z. z * z = 1) ((g (f n)) (f n)) ((g (h n)) (h n)) ((((same n) l) n) l) (((snd b) n) l))))
+  qed ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
+    (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
+    (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
+    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
+open normed_signs K ;
+
+Schema parallel_basis_exists (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
+    : (Exists (e : (Pi (i : Nat) -> Path K E)) * IsParallelBasis K E G g c c' a b m e) :=
+  (exists_elim
+    (e. h. (exists_intro (e. IsParallelBasis K E G g c c' a b m e) e
+        (both (Forall (i : Nat) (l : IndexBelow i m) -> FollowsMaps K E (interval K a b) (alongCurve K E G c c') (e i))
+          (Forall (t : Scalar) (j : (interval K a b) t) -> IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t))
+          (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l))
+          (fn (t : Scalar) (j : (interval K a b) t) =>
+            (frame_stays_basis em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins m e
+              (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l)) s t i j
+              (basis_of_same K E (g (c s)) m f (fn (i : Nat) => (e i) s)
+                (fn (i : Nat) (l : IndexBelow i m) => eq_sym (Vec E) ((e i) s) (f i) (snd ((h i) l)))
+                ob))))))
+    (((chosen_below (Path K E) m) (fn (n : Nat) (V : Path K E) => Both (FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (V s =_E f n)))
+      (fn (n : Nat) => parallel_exists_at em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins s i (f n)))) ;
+
 End ;
