@@ -9,7 +9,14 @@ r"""Local notation in theory files (.obt): written out here, before the type che
   let x +_E y := (gadd (vecs E) x y) ;          a sign with a subscript, which is a parameter: a +_F b, |a|_F, 0_F
   let (c : S) \Scaling_E (x : (V E)) := t ;     a number times a vector: c \Scaling_E x, or c x where the declared types show it
   Schema NAME (x y : F) ... := PROOF where a := t and b := u ;     names for this block alone
-  calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason; also with =_E
+  calc a = b by p = c by sym q = d by r at t    a chain of equalities, each step with its reason; also with =_E,
+                                                and with <= and < beside =: calc a <= b by p < c by q proves a < c
+  proof STEP ... show A by t qed                a proof in named steps, each with its reason:
+      take (x y : A) (h : B)   assume h : B     what follows is proved for any x and y, and under h
+      have h : B by t                           a fact, checked as it is stated
+      obtain x where h : B and k : C by t       from t, a proof of (Exists (x : A) * (And B C)); also (x : A), and h without : B
+      let a := t                                a local name for the steps below
+      show (Exists (x : A) * (Both B C)) with t by p and q       the element t, and a reason for each part; also in have
   End ;
   (Forall (x y : A) (h : B) -> C)               a binder with several variables
   Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
@@ -33,6 +40,7 @@ BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "ab
 WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
 # These words end a term. Outside of the new forms they are names like any other.
 ENDS = {"where", "and", "by", "at", "in"}
+STEPS = {"take", "assume", "have", "obtain", "let", "show"}      # these too, between proof and qed
 NUMBERED = re.compile(r"([0-9]+_)([A-Za-z0-9']+)")             # 0_E
 
 
@@ -52,8 +60,8 @@ class NotationError(Exception):
 
 # ---- terms ----
 # ("atom", w): a name, a numeral or a string. ("app", [t, ...]). ("abs", [x, ...], t): an argument (x. y. t).
-# ("bind", h, x, A, separator, t): (h (x : A) -> t). Only before `expand`: ("sign", s, [t, ...]) and ("calc", t, [step, ...], s).
-# A sign with a subscript is s = "+_", and the subscript is its last argument. In calc, s is the subscript of =, or "".
+# ("bind", h, x, A, separator, t): (h (x : A) -> t). Only before `expand`: ("sign", s, [t, ...]) ("calc", t, [step, ...], s)
+# and ("proof", [step, ...]), see Reader.proof. A sign with a subscript is s = "+_", and the subscript is its last argument. In calc, s is the subscript of =, or "".
 
 def shown(t):
     if t[0] == "atom":
@@ -269,8 +277,124 @@ def expand(t, scope):
     if kind == "sign":
         subscript = t[2][-1][1] if t[1].endswith("_") else ""
         return scope.sign(t[1].rstrip("_"), [expand(u, scope) for u in (t[2][:-1] if subscript else t[2])], subscript)
-    steps = [(expand(u, scope), back, expand(p, scope), place and expand(place, scope), a and expand(a, scope)) for u, back, p, place, a in t[2]]
-    return chain(expand(t[1], scope), steps, scope, t[3])
+    if kind == "proof":
+        return in_steps(t[1], scope)
+    steps = [(relation, (expand(u, scope), back, expand(p, scope), place and expand(place, scope), a and expand(a, scope)))
+             for relation, u, back, p, place, a in t[2]]
+    return ordered(expand(t[1], scope), steps, scope, t[3])
+
+
+def stated(h, a, proof, rest):
+    """rest, which may cite h, with this proof of a for h. [WHY] An applied fn, so the type checker compares the proof with a."""
+    return ("app", [("bind", "fn", h, a, "=>", rest), proof])
+
+
+def in_steps(steps, scope):
+    """proof ... qed: the steps from here on, as one term."""
+    (word, *step), rest = steps[0], steps[1:]
+    if word == "show":
+        a = expand(step[0], scope)
+        return stated("this", a, reason(a, *step[1], scope), ("atom", "this"))
+    if word == "take":
+        x, a = step[0], expand(step[1], scope)
+        return ("bind", "fn", x, a, "=>", in_steps(rest, scope.binding(x, of=a)))
+    if word == "have":
+        h, a = step[0], expand(step[1], scope)
+        return stated(h, a, reason(a, *step[2], scope), in_steps(rest, scope.binding(h, of=a)))
+    if word == "let":
+        return in_steps(rest, let(scope, step[0]))
+    x, of, facts, proof = step
+    names = [x, *(h for h, _ in facts)]
+    if len(set(names)) < len(names):
+        raise NotationError(f"obtain {x}: two of the names are the same")
+    of, proof = of and expand(of, scope), expand(proof, scope)
+    inside = scope.binding(x, of=of)
+    # [WHY] A name with a dot is no name of the format, so it is no name of the text either; `settled` replaces it.
+    whole = facts[0][0] if len(facts) == 1 else "p."
+    inside = inside.binding(whole)
+    parts, left = [], ("atom", whole)
+    for i, (h, a) in enumerate(facts):
+        last = i == len(facts) - 1
+        parts.append((h, a, left if last else ("app", [("atom", "fst"), left])))
+        left = ("app", [("atom", "snd"), left])
+    found = []
+    for h, a, part_of in parts:
+        if a is not None:
+            a = expand(a, inside)
+            found.append((h, a, part_of))
+            inside = inside.binding(h, of=a)
+        elif h != whole:
+            inside = inside.letting(h, [], part_of)
+    body = in_steps(rest, inside)
+    for h, a, part_of in reversed(found):
+        body = stated(h, a, part_of, body)
+    if of:
+        body = stated("_", of, ("atom", x), body)
+    if whole == "p.":
+        whole = new_name("p", every_name(body) | {x})
+        body = substitute(body, {"p.": ("atom", whole)})
+    return ("app", [("atom", "exists_elim"), ("abs", [x, whole], body), proof])
+
+
+def reason(a, elements, proofs, scope):
+    """with t ... by p and q ...: a proof of a, which is written out. [WHY] exists_intro, both and pair repeat what they prove; here it is
+    read from the statement, so the statement has to show the quantifier or the conjunction and not only a name for it."""
+    use = lambda name, *rest: ("app", [("atom", name), *rest])
+    if elements:
+        if a[0] != "bind" or a[1] != "Exists":
+            raise NotationError(f"with: {shown(a)} is not written as (Exists (x : A) * B)")
+        t = expand(elements[0], scope)
+        return use("exists_intro", ("abs", [a[2]], a[5]), t, reason(substitute(a[5], {a[2]: t}), elements[1:], proofs, scope))
+    p = expand(proofs[0], scope)
+    if len(proofs) == 1:
+        return p
+    if a[0] == "app" and a[1][0] == ("atom", "Both") and len(a[1]) == 3:
+        return use("both", a[1][1], a[1][2], p, reason(a[1][2], [], proofs[1:], scope))
+    if a[0] == "bind" and a[1] == "And":
+        return use("pair", ("abs", [a[2]], a[5]), p, reason(substitute(a[5], {a[2]: p}), [], proofs[1:], scope))
+    raise NotationError(f"by ... and ...: {shown(a)} is not written as (Both A B) or (And (h : A) * B)")
+
+
+def every_name(t):
+    """The free and the bound names of a term."""
+    if t[0] == "atom":
+        return {t[1]}
+    if t[0] == "app":
+        return set().union(*map(every_name, t[1]))
+    return set(t[1]) | every_name(t[2]) if t[0] == "abs" else {t[1], t[2]} | every_name(t[3]) | every_name(t[5])
+
+
+# relation -> the theorems that join its steps, of texts/common/ordered_field.obt: <= with <=, < with <=, <= with <, and = as <=
+ORDERS = {"fle": ("fle_trans", "flt_le_trans", "fle_lt_trans", "fle_of_eq")}
+
+
+def ordered(first, steps, scope, subscript):
+    """calc with = and, if there are any, <= and <. The result is < if one step is."""
+    if all(relation == "=" for relation, _ in steps):
+        return chain(first, [step for _, step in steps], scope, subscript)
+    order = scope.sign("<=", [first, first], subscript)
+    if order[0] != "app" or order[1][0][0] != "atom" or order[1][0][1] not in ORDERS or not same(("app", order[1][-2:]), ("app", [first, first])):
+        raise NotationError(f"calc has no theorems for the order {shown(order)}")
+    trans, lt_le, le_lt, of_eq = ORDERS[order[1][0][1]]
+    use = lambda name, *rest: ("app", [("atom", name), *order[1][1:-2], *rest])
+    joined, left = [], first                  # (relation, left side, right side, proof); neighbouring equalities are one step
+    for strict_or_equal, group in itertools.groupby(steps, key=lambda s: s[0] if s[0] == "=" else object()):
+        group = [step for _, step in group]
+        right = group[-1][0]
+        if strict_or_equal == "=":
+            joined.append(("<=", left, right, use(of_eq, left, right, chain(left, group, scope, subscript))))
+        else:
+            joined.append((None, left, right, group[0][2]))
+        left = right
+    kinds = iter([r for r, _ in steps if r != "="])
+    joined = [(relation or next(kinds), *step) for relation, *step in joined]
+    relation, a, b, proof = joined[-1]
+    for before, a, middle, p in reversed(joined[:-1]):
+        if before == "<" and relation == "<":
+            proof = ("app", [("atom", "fst"), proof])      # x < y is x <= y and x ≠ y
+        name = lt_le if before == "<" else le_lt if relation == "<" else trans
+        proof, relation = use(name, a, middle, b, p, proof), "<" if "<" in (before, relation) else "<="
+    return proof
 
 
 def chain(first, steps, scope, subscript):
@@ -341,7 +465,7 @@ class Reader:
                 # /= is another way to write ≠, for a keyboard without this sign
                 self.tokens.append((m.lastgroup, "≠" if m.group() == "/=" else m.group(), line, m.start(), m.end()))
             line, at = line + m.group().count("\n"), m.end()
-        self.i = 0
+        self.i, self.ends = 0, ENDS
 
     def word(self, k=0):
         return self.tokens[self.i + k][1] if self.i + k < len(self.tokens) else ""
@@ -368,6 +492,8 @@ class Reader:
     def expression(self, level=0):
         if self.word() == "calc" and self.named():
             return self.calc()
+        if self.word() == "proof" and self.named():
+            return self.proof()
         if level == len(LEVELS):
             return self.application()
         if level == 1 and base(self.word()) == "-":
@@ -392,7 +518,7 @@ class Reader:
 
     def begins_term(self):
         """[WHY] | is not here: in |f x| it closes, so the argument |x| is written (|x|). |- is one sign, so | -x| has a space."""
-        return self.word() == "(" or self.i < len(self.tokens) and self.tokens[self.i][0] in ("name", "string") and self.word() not in ENDS
+        return self.word() == "(" or self.i < len(self.tokens) and self.tokens[self.i][0] in ("name", "string") and self.word() not in self.ends
 
     def application(self):
         found = [self.term()]
@@ -455,26 +581,83 @@ class Reader:
         return t
 
     def calc(self):
-        """calc t = u by p = v by sym q at w in A"""
+        """calc t = u by p = v by sym q at w in A, also with <= and <"""
         self.take("calc")
         first, steps = self.expression(1), []
-        equals = self.word() if base(self.word()) == "=" else "="
-        while self.word() == equals or not steps:
-            self.take(equals)
+        subscript = split(self.word())[1]
+        signs = [sign + ("_" + subscript if subscript else "") for sign in ("=", "<=", "<")]
+        while self.word() in signs or not steps:
+            relation = base(self.take(*signs))
             right = self.expression(1)
             self.take("by")
             back = self.word() == "sym"
+            if back and relation != "=":
+                raise NotationError(f"calc: sym turns an equality around, and this step has {relation}")
             if back:
                 self.take()
             proof, place, of = self.application(), None, None
-            if self.word() == "at":
+            if relation == "=" and self.word() == "at":
                 self.take()
                 place = self.expression(1)
-            if self.word() == "in":
+            if relation == "=" and self.word() == "in":
                 self.take()
                 of = self.application()
-            steps.append((right, back, proof, place, of))
-        return ("calc", first, steps, split(equals)[1])
+            steps.append((relation, right, back, proof, place, of))
+        return ("calc", first, steps, subscript)
+
+    def proof(self):
+        """proof ... qed as ("proof", [step, ...]): ("take", x, A), ("have", h, A, reason), ("let", definition), ("show", A, reason) and
+        ("obtain", x, A or None, [(h, B or None), ...], t). [WHY] No semicolon stands between the steps, as in calc: a semicolon ends a declaration."""
+        self.take("proof")
+        outside, self.ends = self.ends, ENDS | STEPS | {"with", "qed"}
+        steps = []
+        while not steps or steps[-1][0] != "show":
+            word = self.take(*sorted(STEPS))
+            if word == "take":
+                if self.word() != "(":
+                    self.fail("(x : A)")
+                for x, own, a in self.parameters():
+                    if own:
+                        raise NotationError(f"take: the type of {x} is written with Pi or Forall")
+                    steps.append(("take", x, a))
+            elif word == "assume":
+                h = self.name()
+                self.take(":")
+                steps.append(("take", h, self.expression()))
+            elif word == "have":
+                h = self.name()
+                self.take(":")
+                a = self.expression()
+                steps.append(("have", h, a, self.reason()))
+            elif word == "let":
+                steps.append(("let", self.definition()))
+            elif word == "obtain":
+                (x, a), facts = self.side() if self.word() == "(" else (self.name(), None), []
+                while self.word() == ("and" if facts else "where") or not facts:
+                    self.take("and" if facts else "where")
+                    h = self.name()
+                    facts.append((h, self.expression() if self.word() == ":" and self.take() else None))
+                self.take("by")
+                steps.append(("obtain", x, a, facts, self.expression()))
+            else:
+                a = self.expression()
+                steps.append(("show", a, self.reason()))
+        self.take("qed")
+        self.ends = outside
+        return ("proof", steps)
+
+    def reason(self):
+        """with t ... by p and q ... as ([t, ...], [p, q, ...])"""
+        elements, proofs = [], []
+        if self.word() == "with":
+            self.take()
+            elements.append(self.term())
+            while self.begins_term():
+                elements.append(self.term())
+        while not proofs or self.word() == "and":
+            self.take("and" if proofs else "by")
+            proofs.append(self.expression())
+        return elements, proofs
 
     def parameters(self):
         """(x y : A) (f (x : A) : B) ... as (name, its own parameters, type); (x y : A) gives two."""
@@ -635,19 +818,20 @@ def raw_end(r):
     r.fail(";")
 
 
-def has_where(r):
-    """[WHY] Outside of a Section, `where` may be a name of the file; the word that begins local names stands in no parentheses."""
+def has_forms(r):
+    """Whether the declaration has local names or is proved in steps. [WHY] Outside of a Section, `where` and `proof` may be names of
+    the file; the word that begins local names stands in no parentheses, and `proof` stands first behind := and before a step."""
     k = depth = 0
     while r.word(k) not in (";", ""):
         depth += {"(": 1, ")": -1}.get(r.word(k), 0)
-        if r.word(k) == "where" and not depth and r.word(k + 1) != ";":
+        if r.word(k) == "where" and not depth and r.word(k + 1) != ";" or r.word(k) == ":=" and r.word(k + 1) == "proof" and r.word(k + 2) in STEPS:
             return True
         k += 1
     return False
 
 
 # [WHY] Nearly all files use none of the forms; they are not read here.
-USED = re.compile(r"^\s*(?:Section|Notation)\b|\bwhere\b", re.M)
+USED = re.compile(r"^\s*(?:Section|Notation)\b|\bwhere\b|:=\s*proof\b", re.M)
 
 
 def written_out(text, notations, shown_path):
@@ -703,7 +887,7 @@ def written_out(text, notations, shown_path):
                 written = ""
             elif notation is not None:
                 r.fail("let, open or End")
-            elif word in WITH_TERMS and (inside or has_where(r)):
+            elif word in WITH_TERMS and (inside or has_forms(r)):
                 written = block(r, above, scope)
             elif word in BLOCKS and not (inside and word in ("Type", "Const")):
                 raw_end(r)

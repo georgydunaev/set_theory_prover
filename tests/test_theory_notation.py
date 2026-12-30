@@ -177,6 +177,64 @@ class TestTheoryNotation(unittest.TestCase):
         self.assertEqual(words(written(text, notations)), words(
             "Schema a (Z : Cx) (E : (Space (re Z))) (c : (num (re Z))) (x : (vec E)) : (P (sc E c x)) := q ;"))
 
+    def test_calc_with_an_order(self):
+        head = "Section (K : type) ; let x = y := (Id S x y) ; let x <= y := (fle K x y) ; let x < y := (flt K x y) ; Thm t : A := calc "
+        for steps, expected in {
+                "a <= b by p": "p", "a <= b by p <= c by q": "(fle_trans K a b c p q)", "a < b by p <= c by q": "(flt_le_trans K a b c p q)",
+                "a <= b by p < c by q": "(fle_lt_trans K a b c p q)", "a < b by p < c by q": "(flt_le_trans K a b c p (fst q))",
+                "a = b by p < c by q": "(fle_lt_trans K a b c (fle_of_eq K a b p) q)",
+                "a = b by p = c by q <= d by r": "(fle_trans K a c d (fle_of_eq K a c (eq_trans S a b c p q)) r)",
+                "a < b by p = c by sym q": "(flt_le_trans K a b c p (fle_of_eq K b c (eq_sym S c b q)))"}.items():
+            with self.subTest(steps=steps):
+                self.gives(f"{head} {steps} ; End ;", f"Schema t (K : type) : A := {expected} ;")
+        self.refuses("Section (K : type) ; let x <= y := (cut K x y) ; Thm t : A := calc a <= b by p ; End ;", "no theorems for the order")
+        self.refuses(f"{head} a <= b by sym p ; End ;", "sym turns an equality around")
+
+    def test_steps(self):
+        for steps, expected in {
+                "show A by t": "((fn (this : A) => this) t)",
+                "take (x y : A) (h : (P x)) show B by t": "(fn (x : A) => (fn (y : A) => (fn (h : (P x)) => ((fn (this : B) => this) t))))",
+                "assume h : A have k : B by f h show C by g k": "(fn (h : A) => ((fn (k : B) => ((fn (this : C) => this) (g k))) (f h)))",
+                "let a := (f b) show (P a) by a": "((fn (this : (P (f b))) => this) (f b))",
+                "obtain x where h by e show A by (g x h)": "(exists_elim (x. h. ((fn (this : A) => this) (g x h))) e)",
+                "obtain (x : X) where h : (P x) by e show A by h":
+                    "(exists_elim (x. h. ((fn (_ : X) => ((fn (h : (P x)) => ((fn (this : A) => this) h)) h)) x)) e)",
+                "obtain x where h : (P x) and k and l by e show A by (g h k l p)":
+                    "(exists_elim (x. p1. ((fn (h : (P x)) => ((fn (this : A) => this) (g h (fst (snd p1)) (snd (snd p1)) p))) (fst p1))) e)",
+                "show (Both A (Both B C)) by p and q and r": "((fn (this : (Both A (Both B C))) => this) (both A (Both B C) p (both B C q r)))",
+                "show (And (h : A) * (P h)) by p and q": "((fn (this : (And (h : A) * (P h))) => this) (pair (h. (P h)) p q))",
+                "show (Exists (x : X) * (Both (P x) A)) with t by p and q":
+                    "((fn (this : (Exists (x : X) * (Both (P x) A))) => this) (exists_intro (x. (Both (P x) A)) t (both (P t) A p q)))"}.items():
+            with self.subTest(steps=steps):
+                self.gives(f"Thm a : Z := proof {steps} qed ;", f"Thm a : Z := {expected} ;")
+        self.gives("Thm a : A := proof have h : B by proof assume k : C show B by k qed show A by h qed ;",
+                   "Thm a : A := ((fn (h : B) => ((fn (this : A) => this) h)) (fn (k : C) => ((fn (this : B) => this) k))) ;")
+
+    def test_steps_that_are_refused(self):
+        for steps, message in {
+                "have h : A by t": "expected assume or have", "show A by p and q": "is not written as (Both A B)", "show A with t by p": "is not written as (Exists",
+                "take x show A by t": "expected (x : A)", "obtain x where x by e show A by t": "two of the names", "show A by t show A by t": "expected qed"}.items():
+            with self.subTest(steps=steps):
+                self.refuses(f"Thm a : Z := proof {steps} qed ;", message)
+
+    def test_step_words_are_names_elsewhere(self):
+        text = "Thm a : (take proof) := (show qed) ;\nThm b : A := proof ;\n"
+        self.assertEqual(written(text), text)
+        self.gives("Section (A : type) ; Thm a : A := (have take with) ; End ;", "Schema a (A : type) : A := (have take with) ;")
+
+    def test_the_type_checker_reads_the_formula_of_a_step(self):
+        """A formula that its reason does not prove is refused, in each kind of step."""
+        head = (f'use "{FIELD}";\nSection (K : OrderedField) (P Q : (Pi (x : (rel (ring K))) -> prop)) (e : (Exists (x : (rel (ring K))) * (Both (P x) (Q x)))) ;\n'
+                "open field_signs K ;\nSchema new (x y : F) (l : x < y) : (Exists (x : F) * (Q x)) := proof ")
+        good = "obtain (z : F) where p : (P z) and q : (Q z) by e have m : x < y by calc x < y by l <= y by fle_refl K y show (Exists (x : F) * (Q x)) with z by q qed ;\nEnd ;\n"
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "t.obt")
+            for old, new in (("", ""), ("p : (P z)", "p : (Q z)"), ("(z : F)", "(z : Nat)"), ("m : x < y", "m : y < x"), ("with z by q", "with z by p"), ("with z", "with y")):
+                with self.subTest(new=new), open(path, "w", encoding="utf-8") as f:
+                    f.write(head + good.replace(old, new, 1))
+                problems = [b["problem"] for b in obt_verdicts(path)]
+                (self.assertEqual if not old else self.assertNotEqual)(problems, [None])
+
     def test_errors_name_the_place(self):
         self.refuses("Section (A : type) ;\nThm a : A := ;\nEnd ;", "t.obt, line 2: expected a term")
         self.refuses("Section (A : type) ;\nThm a : A := b ;", "expected End ;")

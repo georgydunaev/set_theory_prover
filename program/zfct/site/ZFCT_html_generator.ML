@@ -172,11 +172,13 @@ local
           if is_logic_axiom b then [] else [axiom_record "Axiom schema" name (rule_text (axiom_rule a))]
       | _ => []) blocks)
 
+  val used_axioms = ObtLabels.axiomsUsed (fn name => not (List.exists (fn a => a = name) logic_axioms)) blocks
   fun theorem_record (name, st) num =
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (shown_term st)),
                ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                          ", accepted the proof when this page was generated. ZFCT has no pedestal."),
+               axioms_used (used_axioms name),
                in_file],
      text = shown_term st}
   val theorem_records = List.mapPartial

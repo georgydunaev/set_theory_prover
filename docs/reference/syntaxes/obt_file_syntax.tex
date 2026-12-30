@@ -51,6 +51,20 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.
  Where that part has another type than \code{a}, the step ends with \code{in A}, which names it. All steps have the same sign, \code{=} or \code{=\_E}.
  The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that this local sign names.
+\item A \code{calc} may have steps with \code{<=} and \code{<} beside those with \code{=}. The reason of such a step proves the step as it stands. The result is \code{a < c} if one
+ step has \code{<}, and otherwise \code{a <= c}. The steps are joined by the theorems of \code{texts/common/ordered\_field.obt}, so this is for the order of an ordered field.
+\item \code{proof \dots\ show A by t qed} is a proof of \code{A} in named steps. No semicolon stands between them. The steps before \code{show} are:
+ \begin{itemize}
+ \item \code{take (x y : A) (h : B)} and \code{assume h : B}: what follows is proved for all \code{x} and \code{y}, and under the assumption \code{h}. The two words mean the same.
+ \item \code{have h : B by t}: the fact \code{B}, which later steps cite as \code{h}.
+ \item \code{obtain x where h : B and k : C by t}, where \code{t} proves \code{(Exists (x : A) * (Both B C))}: such an \code{x}, with the facts about it. The last fact is all that is
+ left of the conjunction. \code{(x : A)} says the type of \code{x}, which a scaling by a space needs; a fact may stand without its formula.
+ \item \code{let a := t}: a local name for the steps below.
+ \end{itemize}
+ The type checker compares each formula with what its reason proves, so a formula written here is never only a comment.
+ Behind \code{show} and \code{have}, \code{by p and q} gives one reason for each part of \code{(Both A B)} or \code{(And (h : A) * B)}, and \code{with t by p} proves
+ \code{(Exists (x : A) * B)} by the element \code{t}. The formula has to be written with these words, or with a local name for them; a definition is not unfolded.
+ The words of the steps, \code{with} and \code{qed} are no names between \code{proof} and \code{qed}.
 \end{itemize}
 A definition that uses a name $x$ is refused where $x$ is bound anew, and bound variables of a definition are renamed where an argument contains them. So a local name
 means the same everywhere. A variable with the name of a local name hides it.

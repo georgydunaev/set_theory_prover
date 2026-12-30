@@ -105,11 +105,16 @@ local
                ("Example premises", String.concatWith htBr (List.map (formula_cell o NBGTPrint.theorem) premises)),
                ("Example result", formula_cell (NBGTPrint.theorem result)), checked_by name],
      text = schema}) inference_rules)
+  (* in the order of the pages *)
+  fun theory_axioms_of name =
+    let val used = NBGTProof.axioms_of (#2 (valOf (List.find (fn (n, _) => n = name) NBGTTheorems.proofs)))
+    in List.filter (fn a => List.exists (fn u => u = a) used) (List.map #1 axioms) end
   val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (NBGTPrint.theorem th)),
                ("Pedestal check", "A value of the abstract type " ^ shown "NBGTPedestal.thm" ^
                                 ", built only by modus ponens and generalisation from the axioms when this page was generated."),
+               axioms_used (theory_axioms_of name),
                ("Proof", shown "program/nbgt/nbgt_theorems.ML")],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
   val sections =

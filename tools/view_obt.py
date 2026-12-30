@@ -29,6 +29,7 @@ BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm"
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
 # local notation (tools/theory_notation.py): words that are names in a block without `calc` or `where`
 PROOF_WORDS = {"calc", "by", "sym", "at", "where", "and"}
+STEP_WORDS = {"proof", "take", "assume", "have", "obtain", "let", "show", "with", "qed"}        # names in a block without `proof` and `qed`
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡",
            "<=": "≤", "/=": "≠", "\\Scaling": "⋅"}
 
@@ -82,6 +83,9 @@ def read_tokens(text):
     for block in blocks:
         first = block[0][1] if block else ""
         bound = {block[i][1] for i in range(len(block) - 1) if block[i][0] == "word" and block[i][2] is None and block[i + 1][1] == "."}
+        if {"proof", "qed"} <= {t[1] for t in block}:      # the names of the steps
+            bound |= {block[i][1] for i in range(1, len(block) - 1) if block[i][0] == "word" and (
+                block[i - 1][1] in ("assume", "have", "obtain", "let") or block[i - 1][1] in ("where", "and") and block[i + 1][1] == ":")}
         for i in range(len(block)):
             if is_premise(block, i):
                 i += 1
@@ -97,7 +101,10 @@ def read_tokens(text):
         bound |= parameters[-1]
         words = {t[1] for t in block}
         for i, token in enumerate(block):
-            if token[2] is None and token[1] in PROOF_WORDS and {"calc", "where"} & words and (token[1] == "calc" or block[i - 1][1] != "("):
+            if token[2] is None and token[1] in PROOF_WORDS and {"calc", "where", "qed"} & words and (token[1] == "calc" or block[i - 1][1] != "("):
+                token[2] = "keyword"
+        for i, token in enumerate(block):
+            if token[2] is None and token[1] in STEP_WORDS and {"proof", "qed"} <= words and block[i - 1][1] != "(":
                 token[2] = "keyword"
         for token in block:
             if token[2] is None:

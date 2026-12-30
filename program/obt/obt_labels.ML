@@ -69,19 +69,16 @@ in
       | AbbrevBlock ("abbrevPrf", name, _, _, proof) => SOME (name, namesIn proof)
       | _ => NONE) blocks
 
-  (* The faults of the labels "checked", each in one line: names without a block, and axioms that are not those that the proofs of the
-     file show. [WHY] Stage 2 finds the axioms itself, from what the checked proofs cite, so a page does not repeat a claim that
-     its file contradicts. *)
-  fun originFaults (blocks : Block list) (found : (string * origin) list) : string list =
+  (* name -> the axioms that its proof uses, directly or through what it cites, each once, in the order of the file.
+     is_axiom: which of the names that an Axm or a Const block declares are axioms; the others are rules. *)
+  fun axiomsUsed (is_axiom : string -> bool) (blocks : Block list) : string -> string list =
     let
       val table = HashArray.hash 4096 : (bool * string list) HashArray.hash   (* is an axiom; what the block cites *)
-      fun declare (name, is_axiom, cited) = HashArray.update (table, name, (is_axiom, cited))
-      val () = List.app (fn AxiomBlock (name, _, _) => declare (name, true, [])
+      fun declare (name, axiom, cited) = HashArray.update (table, name, (axiom, cited))
+      val () = List.app (fn AxiomBlock (name, _, _) => declare (name, is_axiom name, [])
                           | AbbrevBlock (_, name, _, _, body) => declare (name, false, namesIn body)
-                          | ConstBlock (typings, _) => List.app (fn (name, _) => declare (name, false, [])) typings
-                          | TypeBlock (name, _) => declare (name, false, [])
-                          | TheoremBlock (name, _, _) => declare (name, false, [])
-                          | SchemaBlock (name, _, _, _) => declare (name, false, [])) blocks
+                          | ConstBlock (typings, _) => List.app (fn (name, _) => declare (name, is_axiom name, [])) typings
+                          | _ => ()) blocks
       val () = List.app (fn (name, cited) => declare (name, false, cited)) (citations blocks)
       val known = HashArray.hash 4096 : string list HashArray.hash
       fun union (xs, ys) = List.foldl (fn (x, acc) => if List.exists (fn y => y = x) acc then acc else x :: acc) ys xs
@@ -95,6 +92,24 @@ in
                                  | SOME (_, cited) => List.foldl (fn (c, acc) => union (axiomsOf c, acc)) [] cited
                                  | NONE => []
               in HashArray.update (known, name, axioms); axioms end
+      val declared = List.concat (List.map (fn AxiomBlock (name, _, _) => [name] | ConstBlock (typings, _) => List.map #1 typings | _ => []) blocks)
+    in fn name => let val used = axiomsOf name in List.filter (fn a => List.exists (fn u => u = a) used) declared end end
+
+  (* The faults of the labels "checked", each in one line: names without a block, and axioms that are not those that the proofs of the
+     file show. [WHY] Stage 2 finds the axioms itself, from what the checked proofs cite, so a page does not repeat a claim that
+     its file contradicts. *)
+  fun originFaults (blocks : Block list) (found : (string * origin) list) : string list =
+    let
+      val table = HashArray.hash 4096 : unit HashArray.hash      (* the names that a block declares *)
+      val assumed = HashArray.hash 4096 : unit HashArray.hash    (* those of the Axm blocks *)
+      fun declare name = HashArray.update (table, name, ())
+      val () = List.app (fn AxiomBlock (name, _, _) => (declare name; HashArray.update (assumed, name, ()))
+                          | AbbrevBlock (_, name, _, _, _) => declare name
+                          | ConstBlock (typings, _) => List.app (declare o #1) typings
+                          | TypeBlock (name, _) => declare name
+                          | TheoremBlock (name, _, _) => declare name
+                          | SchemaBlock (name, _, _, _) => declare name) blocks
+      val axiomsOf = axiomsUsed (fn name => isSome (HashArray.sub (assumed, name))) blocks
       fun without xs ys = List.filter (fn x => not (List.exists (fn y => y = x) ys)) xs
       fun faults (name, { axioms, ... } : origin) =
         if not (isSome (HashArray.sub (table, name))) then [name ^ ": there is no such entry"]

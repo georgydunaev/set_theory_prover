@@ -38,6 +38,9 @@ local
   val () = check "right axioms" (originFaultsOf (proofs ^ "checked a : MKTD3 axioms a ; checked d : MKTD3 axioms b a ; checked e : MKTD3 ;") = [])
   val () = check "wrong axioms" (originFaultsOf (proofs ^ "checked d : MKTD3 axioms b ; checked e : MKTD3 axioms a ; checked z : MKTD3 ;") =
     ["d uses a, which its label does not name", "e does not use a, which its label names", "z: there is no such entry"])
+  val () = check "an axiom that is no system axiom is a rule, and a definition passes its axioms on"
+    (let val uses = ObtLabels.axiomsUsed (fn n => n <> "b") (read (proofs ^ "abbrevPrf g : A := a ; Thm h : A := (f b g) ; Thm i : A := b ; Axm k : A ; Thm j : A := (f k a) ;"))
+     in List.map uses ["d", "h", "i", "a", "j"] = [["a"], ["a"], [], ["a"], ["a", "k"]] end)
   val () = List.app (fn text => check ("refused: " ^ text) ((ignore (ObtLabels.origins text); false) handle ObtLabels.LabelError _ => true))
     ["checked a : MKTD3 axioms ;", "checked a : ;", "checked a : MKTD3 a ;"]
 
