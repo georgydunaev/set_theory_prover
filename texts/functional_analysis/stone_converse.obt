@@ -97,11 +97,11 @@ Schema turned_skew (x y : Vec) (r : P x y) : inner x y +_C inner y x =_C 0_C :=
     (calc j *_C inner x y =_C inner x (j y) by sym ip_scale_right E j x y =_C inner (j y) x by (fst s) x (j y) ((fst t) x y r) x (j y) ((fst t) x y r) =_C conj j *_C inner y x by ip_scale_left E j y x)) ;
 Schema turned_real_part (x y : Vec) (r : P x y) : Cross E x y =_R 0_R :=
   (creal_injective E (Cross E x y) 0_R (calc complex (Cross E x y) =_C inner x y +_C inner y x by cross_real E x y =_C 0_C by turned_skew E one A s j u (x. y. P x y) t n nq x y r =_C complex 0_R by sym creal_zero E)) ;
-Schema turned_square (h : Real) (x y : Vec) (r : P x y) : sqnorm (x + complex h \Scaling y) =_R sqnorm x +_R sqnorm (complex h \Scaling y) :=
+Schema turned_norm_square (h : Real) (x y : Vec) (r : P x y) : sqnorm (x + complex h \Scaling y) =_R sqnorm x +_R sqnorm (complex h \Scaling y) :=
   (square_of_step Reals (sqnorm x) (sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) h (calc Cross E x (complex h \Scaling y) =_R h *_R Cross E x y by cross_scale E x y h =_R h *_R 0_R by turned_real_part E one A s j u (x. y. P x y) t n nq x y r =_R 0_R by ring_mul_zero (ring Reals) h)) ;
 Schema turned_grows (h : Real) (x y : Vec) (r : P x y) : n x <=_R n (x + complex h \Scaling y) :=
   (transport Real (z. n x <=_R z) (1_R *_R n (x + complex h \Scaling y)) (n (x + complex h \Scaling y)) (rone_left (ring Reals) (n (x + complex h \Scaling y))) (norm_from_squares E n nq x (x + complex h \Scaling y)
-    (transport Real (z. sqnorm x <=_R z) (sqnorm x +_R sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) (eq_sym Real (sqnorm (x + complex h \Scaling y)) (sqnorm x +_R sqnorm (complex h \Scaling y)) (turned_square E one A s j u (x. y. P x y) t n nq h x y r))
+    (transport Real (z. sqnorm x <=_R z) (sqnorm x +_R sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) (eq_sym Real (sqnorm (x + complex h \Scaling y)) (sqnorm x +_R sqnorm (complex h \Scaling y)) (turned_norm_square E one A s j u (x. y. P x y) t n nq h x y r))
       (fle_add_nonneg Reals (sqnorm x) (sqnorm (complex h \Scaling y)) (square_nonneg E (complex h \Scaling y)))))) ;
 
 # ---- each equation x + h y = w has a solution ----

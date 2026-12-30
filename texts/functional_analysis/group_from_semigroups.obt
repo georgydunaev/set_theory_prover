@@ -18,7 +18,7 @@ use "isometric_flow.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
-Schema minus_minus (y : Vec E) : -_E (-_E y) =_E y := (calc -_E (-_E y) =_E y by algebra) ;
+Schema twice_negated (y : Vec E) : -_E (-_E y) =_E y := (calc -_E (-_E y) =_E y by algebra) ;
 Schema halves_give (t e : Scalar) (x y z : Vec E) (a : IsNear K E (half * t * e) x y) (b : IsNear K E (half * t * e) y z) : IsNear K E (t * e) x z :=
   (near_less K E (half * t * e + half * t * e) (t * e) (fle_of_eq K (half * t * e + half * t * e) (t * e) (calc half * t * e + half * t * e = half * (t * e) + half * (t * e) by algebra = t * e by fhalf_sum K (t * e))) x z (near_trans K E (half * t * e) (half * t * e) x y z a b)) ;
 Schema linear_replaced (A B : Fun K E E) (s : (Forall (x : Vec E) -> A x =_E B x)) (l : IsLinear K E E B) : IsLinear K E E A :=
@@ -34,8 +34,8 @@ Section (J J' : TimeFamily K E) (o : IsOppositePair K E (x. y. G x y) J J') ;
 Schema opposite_keeps (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) : G ((J' t) x) ((J' t) y) :=
   (transport (Vec E) (z. G ((J' t) x) z) (-_E (J' t) (-_E y)) ((J' t) y)
     (eq_trans (Vec E) (-_E (J' t) (-_E y)) ((J' t) (-_E (-_E y))) ((J' t) y) (eq_sym (Vec E) ((J' t) (-_E (-_E y))) (-_E (J' t) (-_E y)) (group_hom_neg (vecs E) (vecs E) (r. (J' t) r) (r. s. (fst (steps_linear K E (x. y. G x (-_E y)) J' (snd o) t t0)) r s) (-_E y)))
-      (eq_map (Vec E) (Vec E) (z. (J' t) z) (-_E (-_E y)) y (minus_minus K E y)))
-    (step_keeps_graph K E (x. y. G x (-_E y)) J' (snd o) t t0 x (-_E y) (transport (Vec E) (z. G x z) y (-_E (-_E y)) (eq_sym (Vec E) (-_E (-_E y)) y (minus_minus K E y)) g))) ;
+      (eq_map (Vec E) (Vec E) (z. (J' t) z) (-_E (-_E y)) y (twice_negated K E y)))
+    (step_keeps_graph K E (x. y. G x (-_E y)) J' (snd o) t t0 x (-_E y) (transport (Vec E) (z. G x z) y (-_E (-_E y)) (eq_sym (Vec E) (-_E (-_E y)) y (twice_negated K E y)) g))) ;
 Schema steps_cross_positive (s t : Scalar) (s0 : 0 < s) (t0 : 0 <= t) (w : Vec E) : (J' t) ((J s) w) =_E (J s) ((J' t) w) :=
   (exists_elim (y. a. (eq_trans (Vec E) ((J' t) ((J s) w)) ((J s) ((J' t) ((J s) w) +_E s \Scaling_E (J' t) y)) ((J s) ((J' t) w))
       (eq_sym (Vec E) ((J s) ((J' t) ((J s) w) +_E s \Scaling_E (J' t) y)) ((J' t) ((J s) w)) (step_back K E (x. y. G x y) J (fst o) s (fst s0) ((J' t) ((J s) w)) ((J' t) y) (opposite_keeps K E (x. y. G x y) J J' o t t0 ((J s) w) y (fst a))))
@@ -94,7 +94,7 @@ Schema round_trip_slope (x y : Vec E) (g : G x y) (e : Scalar) (e0 : 0 < e) : (E
     let r := (half * (half * e))
     have r0 : 0 < r by fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)
     have sS : HasSlope0 K E S x y by (fst (snd (snd (snd (snd gS))))) x y g
-    have sT : HasSlope0 K E T x (-_E y) by (fst (snd (snd (snd (snd gT))))) x (-_E y) (transport (Vec E) (z. G x z) y (-_E (-_E y)) (eq_sym (Vec E) (-_E (-_E y)) y (minus_minus K E y)) g)
+    have sT : HasSlope0 K E T x (-_E y) by (fst (snd (snd (snd (snd gT))))) x (-_E y) (transport (Vec E) (z. G x z) y (-_E (-_E y)) (eq_sym (Vec E) (-_E (-_E y)) y (twice_negated K E y)) g)
     obtain (d1 : Scalar) where p1 : 0 < d1 and a : (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d1) -> IsNear K E (h * r) ((S h) x) (x -_E h y)) by sS r r0
     obtain (d2 : Scalar) where p2 : 0 < d2 and b : (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d2) -> IsNear K E (h * r) ((T h) x) (x -_E h \Scaling_E (-_E y))) by sT r r0
     obtain (d3 : Scalar) where p3 : 0 < d3 and q : (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d3) -> IsNear K E r ((S h) y) y) by (fst (snd (snd (snd gS)))) y r r0
