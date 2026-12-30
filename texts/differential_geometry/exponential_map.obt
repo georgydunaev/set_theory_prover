@@ -244,7 +244,7 @@ open normed_signs K ;
 
 abbrevTerm endPlace (g : Fun K (normedProduct K E E) (normedProduct K E E)) (p : Vec E) : Fun K E E :=
   (fn (v : Vec E) => fst (g (vpair K E E p v))) ;
-Schema product_applies (hE : FiniteLike K E) : AlwaysApplies K (normedProduct K E E) :=
+Schema start_pairs_apply (hE : FiniteLike K E) : AlwaysApplies K (normedProduct K E E) :=
   snd (snd (finite_like_product K E E hE hE)) ;
 Schema end_place_smooth (hE : FiniteLike K E) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E)
     (g : Fun K (normedProduct K E E) (normedProduct K E E))
@@ -254,7 +254,7 @@ Schema end_place_smooth (hE : FiniteLike K E) (W : Sets (Vec E)) (A : Fun K (nor
     (class_first K E E E (ExpSet K E W A p) k
       (mapAfter K E (normedProduct K E E) (normedProduct K E E) g (withFirstPoint K E E p))
       (class_compose K E (normedProduct K E E) (normedProduct K E E) (ExpSet K E W A p) (FlowSet K E W A)
-        (((((product_applies K E hE) E) (normedProduct K E E)) (ExpSet K E W A p)) o)
+        (((((start_pairs_apply K E hE) E) (normedProduct K E E)) (ExpSet K E W A p)) o)
         k
         g
         (withFirstPoint K E E p)
