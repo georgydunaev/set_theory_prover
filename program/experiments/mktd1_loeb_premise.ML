@@ -64,16 +64,33 @@ in
              SOME (code,th) => rw (eqTrans (writtenOut code) (eqSym eq)) (provable (D,p)) th
            | NONE => err "a closed formula without a proof" end)
   (* |- (s,t) in CodeTermPairs, for a term s written with pairs, the empty set and tags, and the constant t for its code *)
-  (* [WHY] Each one is named, and its proof released: a code has thousands of parts, and each formula inside cites them again. *)
+  (* [WHY] Each one is named, and its proof released: a code has thousands of parts, and each formula inside cites them again. The tree of a pair is
+     made from the trees of its parts, and the constant is put in by a lemma: treeOfTerm and rw read the whole code for each of its parts. *)
   val factCount = ref 0
+  local
+    val treesOfFacts = Array.array (65536,[])
+    fun place c = case c of
+        EInject (HC (CpSymbol (s,_,_))) => (CharVector.foldl (fn (x,h) => (h * 31 + ord x) mod 65536) 0 s,s) | _ => err "a code without a constant"
+    fun treeAt fact = let val (i,s) = place (codeTermOf fact) in
+      case List.find (fn (z,_) => z = s) (Array.sub (treesOfFacts,i)) of SOME (_,t) => t | NONE => err "a code term without a tree" end
+    val sameCodeTerm = ThmWithPrf.name_theorem "lem_code_term_of_same_code" (generalize (vari "s") (fn s => generalize (vari "t") (fn t => generalize (vari "c") (fn c =>
+      impI (suppose [Eq t c] (isCodeTerm (s,t)) (fn h => rw (hyp [Eq t c] (Eq t c)) (isCodeTerm (s,c)) h))))))
+    fun atTree s stops tree fact =
+      let val c = treeCode tree val (i,name) = place c
+      in Array.update (treesOfFacts,i,(name,tree) :: Array.sub (treesOfFacts,i));
+         use (use (allE sameCodeTerm [s,codeTermOf fact,c]) (sameCode stops (codeTermOf fact,c))) fact end
+  in
   val termFact = tabulated (fn go => fn s =>
-    let
-      fun ofTerm stops fact = let val c = treeCode (treeOfTerm s) in rw (sameCode stops (codeTermOf fact,c)) (isCodeTerm (s,c)) fact end
-    in if s = emp then ofTerm [] (ruleAt 0 [] []) else case List.find (fn i => s = num i) (List.tabulate (lastTag,fn i => i + 1)) of
-         SOME i => ofTerm [] (tagTerm i)
-       | NONE => let val (a,b) = pairParts s val (fa,fb) = (go a,go b)
-                 in factCount := !factCount + 1;
-                    finished ("lem_inside_term_" ^ Int.toString (!factCount)) (ofTerm [codeTermOf fa,codeTermOf fb] (pairTerm fa fb)) end end)
+    if s = emp then atTree s [] (treeOfTerm s) (ruleAt 0 [] []) else case List.find (fn i => s = num i) (List.tabulate (lastTag,fn i => i + 1)) of
+         SOME i => atTree s [] (treeOfTerm s) (tagTerm i)
+       | NONE =>
+           let
+             val (a,b) = pairParts s val (fa,fb) = (go a,go b)
+             val symbol = case s of EInject (HC (CpSymbol (z,_,_))) => z | _ => err "a pair without a symbol"
+           in factCount := !factCount + 1;
+              finished ("lem_inside_term_" ^ Int.toString (!factCount))
+                (atTree s [codeTermOf fa,codeTermOf fb] (operatorTree symbol [treeAt fa,treeAt fb]) (pairTerm fa fb)) end)
+  end
   (* |- z in DerivedCodeTermPairs(D), for the code term z of the empty set or of a tag, by the theorem that z, written out, is in CodeTermPairs *)
   val derivedPair = remembered (fn z => z) (fn z =>
     let
@@ -107,12 +124,14 @@ in
   val kTree = termWithCode (k,use (allE thm_code_term_is_term [list,k]) kTerm)
   val membersTree = operatorTree "ContextMembers" [kTree]
   fun insideTheorem s i = #instance translation membersTree (#named translation (s ^ Int.toString i))
-  (* the derivation of the formula number i "c is provable" inside; its premise, that c' is provable, by D3 *)
+  (* the derivation of the formula number i "c is provable" inside; its premise, that c is provable, by D3 *)
   fun insideCode closure i =
     let
-      val c = List.nth (codes,i) val eq = writtenOut c val c' = sideOf eq val fact = termFact c' val t = codeTermOf fact
-      val h = forList (provable (X,c')) (rw eq (provable (D,c')) (closedFormula c))
-      val d3 = use (use (use (allE thm_provable_is_provable [list,k,c',t]) closure) (both kTerm fact)) h
+      val c = List.nth (codes,i) val eq = writtenOut c val written = termFact (sideOf eq) val t = codeTermOf written
+      (* [WHY] D3 at c, not at the code written out: that one has up to millions of symbols, and each step would copy it. *)
+      val fact = finished ("lem_inside_code_term_" ^ Int.toString i) (rw (eqSym eq) (isCodeTerm (c,t)) written)
+      val h = forList (provable (X,c)) (closedFormula c)
+      val d3 = use (use (use (allE thm_provable_is_provable [list,k,c,t]) closure) (both kTerm fact)) h
       val step = insideTheorem "lem_inside_code_" i
       val (p,_) = implicationParts (formulaOf step)
       val given = provableCode (membersCode k,t)
