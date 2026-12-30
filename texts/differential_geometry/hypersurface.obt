@@ -499,183 +499,106 @@ Schema quotient_factor (a r p q j : Scalar) : a * j + (r * p - r * q) * j = a * 
 
 End ;
 
-Schema hypersurface_sectional (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K))
-  (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E))
-  (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E))
-  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (S : (ConnectionMap K H))
-  (ls : (LeviCivitaIn K H Q (inducedForm K H E f D g) S)) (N : (Fun K H E)) (one : (OneNormal K H E Q f D g N))
-  (c : (rel (ring K)))
-  (len : (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Id (rel (ring K)) (((g (f x)) (N x)) (N x)) c))))
-  (c2 : (rel (ring K))) (inv : (Id (rel (ring K)) (rmul (ring K) c c2) (rone (ring K))))
-  (SS :
-     (Pi (x : (el (vecs H))) ->
-        (Pi (t : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Pi (v : (el (vecs H))) -> (el (vecs H)))))))
-  (hS : (IsConnectionMap K H Q S)) (dS : (IsSymbolDerivative K H Q S SS))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (hG : (IsConnectionMap K E W G)) (dG : (IsSymbolDerivative K E W G GG)) (x : (el (vecs H))) (i : (Q x))
-  (u : (el (vecs H))) (v : (el (vecs H))) :
-  (Id (rel (ring K)) (sectionalAt K H S SS (inducedForm K H E f D g) x u v)
-     (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-        (rmul (ring K) c2
-           (rmul (ring K)
-              (rsub (ring K)
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v))
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v)))
-              (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))) :=
-  (eq_trans (rel (ring K)) (sectionalAt K H S SS (inducedForm K H E f D g) x u v)
-     (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-        (rmul (ring K)
-           (rsub (ring K) (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v))
-              (((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
-           (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-     (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-        (rmul (ring K) c2
-           (rmul (ring K)
-              (rsub (ring K)
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v))
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v)))
-              (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-     (submanifold_sectional em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v)
-     (eq_trans (rel (ring K))
-        (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-           (rmul (ring K)
-              (rsub (ring K) (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v))
-                 (((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
-              (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-        (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-           (rmul (ring K)
-              (rsub (ring K)
-                 (rmul (ring K) c2
-                    (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v)))
-                 (rmul (ring K) c2
-                    (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v))))
-              (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-        (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-           (rmul (ring K) c2
-              (rmul (ring K)
-                 (rsub (ring K)
-                    (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v))
-                    (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v)))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-        (eq_map2 (rel (ring K)) (rel (ring K)) (rel (ring K))
-           (a. b.
-              (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-                 (rmul (ring K) (rsub (ring K) a b)
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-           (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v))
-           (rmul (ring K) c2
-              (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v)))
-           (((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v))
-           (rmul (ring K) c2
-              (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v)))
-           (second_forms_product em K complete H E hH hE Q W f D DD p g G lc S ls N one c len c2 inv x i u u v v)
-           (second_forms_product em K complete H E hH hE Q W f D DD p g G lc S ls N one c len c2 inv x i u v u v))
-        (eq_trans (rel (ring K))
-           (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-              (rmul (ring K)
-                 (rsub (ring K)
-                    (rmul (ring K) c2
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                          (normalForm K H E G f D DD S g N x v v)))
-                    (rmul (ring K) c2
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                          (normalForm K H E G f D DD S g N x u v))))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-           (radd (ring K)
-              (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-              (rmul (ring K)
-                 (rsub (ring K)
-                    (rmul (ring K) c2
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                          (normalForm K H E G f D DD S g N x v v)))
-                    (rmul (ring K) c2
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                          (normalForm K H E G f D DD S g N x u v))))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-           (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-              (rmul (ring K) c2
-                 (rmul (ring K)
-                    (rsub (ring K)
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v))
-                       (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                          (normalForm K H E G f D DD S g N x u v)))
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-           (eq_map (rel (ring K)) (rel (ring K))
-              (z.
-                 (radd (ring K) z
-                    (rmul (ring K)
-                       (rsub (ring K)
-                          (rmul (ring K) c2
-                             (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                                (normalForm K H E G f D DD S g N x v v)))
-                          (rmul (ring K) c2
-                             (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                                (normalForm K H E G f D DD S g N x u v))))
-                       (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-              (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-              (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-              (sectional_value K E G GG g (f x) ((D x) u) ((D x) v)))
-           (eq_trans (rel (ring K))
-              (radd (ring K)
-                 (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-                 (rmul (ring K)
-                    (rsub (ring K)
-                       (rmul (ring K) c2
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                             (normalForm K H E G f D DD S g N x v v)))
-                       (rmul (ring K) c2
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                             (normalForm K H E G f D DD S g N x u v))))
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))
-              (radd (ring K)
-                 (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-                 (rmul (ring K) c2
-                    (rmul (ring K)
-                       (rsub (ring K)
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                             (normalForm K H E G f D DD S g N x v v))
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                             (normalForm K H E G f D DD S g N x u v)))
-                       (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-              (radd (ring K) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-                 (rmul (ring K) c2
-                    (rmul (ring K)
-                       (rsub (ring K)
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                             (normalForm K H E G f D DD S g N x v v))
-                          (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                             (normalForm K H E G f D DD S g N x u v)))
-                       (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))))
-              (quotient_factor K (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u)) c2
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u u) (normalForm K H E G f D DD S g N x v v))
-                 (rmul (ring K) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x u v))
-                 (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-              (eq_map (rel (ring K)) (rel (ring K))
-                 (z.
-                    (radd (ring K) z
-                       (rmul (ring K) c2
-                          (rmul (ring K)
-                             (rsub (ring K)
-                                (rmul (ring K) (normalForm K H E G f D DD S g N x u u)
-                                   (normalForm K H E G f D DD S g N x v v))
-                                (rmul (ring K) (normalForm K H E G f D DD S g N x u v)
-                                   (normalForm K H E G f D DD S g N x u v)))
-                             (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v)))))))
-                 (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                    (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-                 (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-                 (eq_sym (rel (ring K)) (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-                    (rmul (ring K) (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u))
-                       (finv K (areaForm (ring K) (vecs E) (a. b. (((g (f x)) a) b)) ((D x) u) ((D x) v))))
-                    (sectional_value K E G GG g (f x) ((D x) u) ((D x) v)))))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema hypersurface_sectional (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
+    (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
+    (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar))
+    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H)
+    (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (N : Fun K H E) (one : OneNormal K H E Q f D g N)
+    (c : Scalar) (len : (Forall (x : Vec H) (i : Q x) -> ((g (f x)) (N x)) (N x) = c)) (c2 : Scalar)
+    (invertible : c * c2 = 1) (SS : (Pi (x t u v : Vec H) -> Vec H)) (hS : IsConnectionMap K H Q S)
+    (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
+    (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v : Vec H)
+    : sectionalAt K H S SS (inducedForm K H E f D g) x u v = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) + c2 *
+      ((normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v - normalForm K H E G f D DD S g
+          N x u v * normalForm K H E G f D DD S g N x u v) * inv
+         (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))) :=
+  calc sectionalAt K H S SS (inducedForm K H E f D g) x u v
+    = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+        by submanifold_sectional em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v
+    = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+      (c2 * (normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v) - c2 *
+         (normalForm K H E G f D DD S g N x u v * normalForm K H E G f D DD S g N x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+        by (eq_map2 Scalar Scalar Scalar
+          (a. b.
+             sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) + (a - b) * inv
+               (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v))
+          (c2 * (normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v))
+          (((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v))
+          (c2 * (normalForm K H E G f D DD S g N x u v * normalForm K H E G f D DD S g N x u v))
+          (second_forms_product em K complete H E hH hE Q W f D DD p g G lc S ls N one c len c2 invertible x
+            i
+            u
+            u
+            v
+            v)
+          (second_forms_product em K complete H E hH hE Q W f D DD p g G lc S ls N one c len c2 invertible x
+            i
+            u
+            v
+            u
+            v))
+        at sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+          (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+             ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+          (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) +
+      (c2 * (normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v) - c2 *
+         (normalForm K H E G f D DD S g N x u v * normalForm K H E G f D DD S g N x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+        by (eq_map Scalar Scalar
+          (z.
+             z +
+               (c2 * (normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v) - c2 *
+                  (normalForm K H E G f D DD S g N x u v * normalForm K H E G f D DD S g N x u v)) * inv
+               (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
+          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+             (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (sectional_value K E G GG g (f x) ((D x) u) ((D x) v)))
+        at sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+          (c2 * (normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v) - c2 *
+             (normalForm K H E G f D DD S g N x u v * normalForm K H E G f D DD S g N x u v)) * inv
+          (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) + c2 *
+      ((normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v - normalForm K H E G f D DD S g
+          N x u v * normalForm K H E G f D DD S g N x u v) * inv
+         (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+        by algebra
+    = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) + c2 *
+      ((normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v - normalForm K H E G f D DD S g
+          N x u v * normalForm K H E G f D DD S g N x u v) * inv
+         (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+        by (eq_map Scalar Scalar
+          (z.
+             z + c2 *
+               ((normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v - normalForm K H E G f
+                   D DD S g N x u v * normalForm K H E G f D DD S g N x u v) * inv
+                  (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))))
+          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+             (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
+          (eq_sym Scalar
+            (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
+            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+               (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+            (sectional_value K E G GG g (f x) ((D x) u) ((D x) v))))
+        at ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+          (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) + c2 *
+          ((normalForm K H E G f D DD S g N x u u * normalForm K H E G f D DD S g N x v v - normalForm K H E G f D DD
+              S g N x u v * normalForm K H E G f D DD S g N x u v) * inv
+             (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))) ;
+
+End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
@@ -844,161 +767,76 @@ Schema area_value (V : AbelianGroup) (q : (Pi (a b : el V) -> Scalar)) (u v : el
 
 End ;
 
-Schema quadric_sectional (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
-  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
-  (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E))
-  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (S : (ConnectionMap K H))
-  (ls : (LeviCivitaIn K H Q (inducedForm K H E f D g) S)) (flat : (IsConstantForm K E W g))
-  (one : (OneNormal K H E Q f D g f)) (c : (rel (ring K)))
-  (len : (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Id (rel (ring K)) (((g (f x)) (f x)) (f x)) c))))
-  (c2 : (rel (ring K))) (inv : (Id (rel (ring K)) (rmul (ring K) c c2) (rone (ring K))))
-  (SS :
-     (Pi (x : (el (vecs H))) ->
-        (Pi (t : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Pi (v : (el (vecs H))) -> (el (vecs H)))))))
-  (hS : (IsConnectionMap K H Q S)) (dS : (IsSymbolDerivative K H Q S SS))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (hG : (IsConnectionMap K E W G)) (dG : (IsSymbolDerivative K E W G GG)) (x : (el (vecs H))) (i : (Q x))
-  (u : (el (vecs H))) (v : (el (vecs H)))
-  (n : (NonDegeneratePlane K (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) :
-  (Id (rel (ring K)) (sectionalAt K H S SS (inducedForm K H E f D g) x u v) c2) :=
-  (eq_trans (rel (ring K)) (sectionalAt K H S SS (inducedForm K H E f D g) x u v)
-     (rmul (ring K) ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-        (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))) c2
-     (sectional_value K H S SS (inducedForm K H E f D g) x u v)
-     (eq_trans (rel (ring K))
-        (rmul (ring K) ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-           (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-        (rmul (ring K)
-           (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-           (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))) c2
-        (eq_map (el (additive (ring K))) (el (additive (ring K)))
-           (z.
-              (rmul (ring K) z
-                 (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-           ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-           (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-           (eq_trans (el (additive (ring K))) ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-              (rmul (ring K) c2
-                 (rsub (ring K)
-                    (rmul (ring K) ((((inducedForm K H E f D g) x) u) u) ((((inducedForm K H E f D g) x) v) v))
-                    (rmul (ring K) ((((inducedForm K H E f D g) x) u) v) ((((inducedForm K H E f D g) x) v) u))))
-              (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-              (quadric_curvature em K complete H E hH hE Q W f D DD p g G lc S ls flat one c len c2 inv SS hS dS GG hG
-                 dG x i u v v u)
-              (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) c2 z))
-                 (rsub (ring K)
-                    (rmul (ring K) ((((inducedForm K H E f D g) x) u) u) ((((inducedForm K H E f D g) x) v) v))
-                    (rmul (ring K) ((((inducedForm K H E f D g) x) u) v) ((((inducedForm K H E f D g) x) v) u)))
-                 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                 (eq_sym (el (additive (ring K)))
-                    (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (rsub (ring K)
-                       (rmul (ring K) ((((inducedForm K H E f D g) x) u) u) ((((inducedForm K H E f D g) x) v) v))
-                       (rmul (ring K) ((((inducedForm K H E f D g) x) u) v) ((((inducedForm K H E f D g) x) v) u)))
-                    (area_value K (vecs H) ((inducedForm K H E f D g) x) u v)))))
-        (eq_trans (rel (ring K))
-           (rmul (ring K)
-              (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-              (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-           (rmul (ring K) c2
-              (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                 (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))) c2
-           (eq_trans (rel (ring K))
-              (rmul (ring K)
-                 (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-                 (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-              (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                 (rmul (ring K)
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2))
-              (rmul (ring K) c2
-                 (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-              (eq_trans (rel (ring K))
-                 (rmul (ring K)
-                    (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                 (rmul (ring K)
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) c2)
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                 (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (rmul (ring K)
-                       (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2))
-                 (eq_map (rel (ring K)) (rel (ring K))
-                    (z.
-                       (rmul (ring K) z
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-                    (rmul (ring K) c2 (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) c2)
-                    (rmul_comm (ring K) c2
-                       (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                 (eq_trans (rel (ring K))
-                    (rmul (ring K)
-                       (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                          c2) (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (rmul (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (rmul (ring K)
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2))
-                    (rmul_assoc (ring K)
-                       (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) c2
-                       (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                    (eq_map (rel (ring K)) (rel (ring K))
-                       (z.
-                          (rmul (ring K)
-                             (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) z))
-                       (rmul (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                       (rmul (ring K)
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2)
-                       (rmul_comm (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))))
-              (eq_sym (rel (ring K))
-                 (rmul (ring K) c2
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-                 (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (rmul (ring K)
-                       (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2))
-                 (eq_trans (rel (ring K))
-                    (rmul (ring K) c2
-                       (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (rmul (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-                    (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (rmul (ring K)
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2))
-                    (ring_mul_left_comm (ring K) c2
-                       (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                       (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                    (eq_map (rel (ring K)) (rel (ring K))
-                       (z.
-                          (rmul (ring K)
-                             (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) z))
-                       (rmul (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                       (rmul (ring K)
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)) c2)
-                       (rmul_comm (ring K) c2
-                          (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))))))
-           (eq_trans (rel (ring K))
-              (rmul (ring K) c2
-                 (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v))))
-              (rmul (ring K) c2 (rone (ring K))) c2
-              (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) c2 z))
-                 (rmul (ring K) (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)
-                    (finv K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v)))
-                 (rone (ring K))
-                 (finv_right K (areaForm (ring K) (vecs H) (a. b. ((((inducedForm K H E f D g) x) a) b)) u v) n))
-              (ring_one_right (ring K) c2))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema quadric_sectional (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
+    (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
+    (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar))
+    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H)
+    (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (flat : IsConstantForm K E W g)
+    (one : OneNormal K H E Q f D g f) (c : Scalar)
+    (len : (Forall (x : Vec H) (i : Q x) -> ((g (f x)) (f x)) (f x) = c)) (c2 : Scalar) (invertible : c * c2 = 1)
+    (SS : (Pi (x t u v : Vec H) -> Vec H)) (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG)
+    (x : Vec H) (i : Q x) (u v : Vec H)
+    (n : NonDegeneratePlane K (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+    : sectionalAt K H S SS (inducedForm K H E f D g) x u v = c2 :=
+  calc sectionalAt K H S SS (inducedForm K H E f D g) x u v
+    = (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * inv (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+        by sectional_value K H S SS (inducedForm K H E f D g) x u v
+    = c2 * areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v * inv
+      (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+        by (eq_map (el Group) (el Group)
+          (z. z * inv (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v))
+          ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
+          (c2 * areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+          (eq_trans (el Group)
+            ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
+            (c2 *
+               ((((inducedForm K H E f D g) x) u) u * (((inducedForm K H E f D g) x) v) v -
+                  (((inducedForm K H E f D g) x) u) v * (((inducedForm K H E f D g) x) v) u))
+            (c2 * areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+            (quadric_curvature em K complete H E hH hE Q W f D DD p g G lc S ls flat one c len c2 invertible
+              SS
+              hS
+              dS
+              GG
+              hG
+              dG
+              x
+              i
+              u
+              v
+              v
+              u)
+            (eq_map (el Group) (el Group) (z. c2 * z)
+              ((((inducedForm K H E f D g) x) u) u * (((inducedForm K H E f D g) x) v) v -
+                 (((inducedForm K H E f D g) x) u) v * (((inducedForm K H E f D g) x) v) u)
+              (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+              (eq_sym (el Group)
+                (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+                ((((inducedForm K H E f D g) x) u) u * (((inducedForm K H E f D g) x) v) v -
+                   (((inducedForm K H E f D g) x) u) v * (((inducedForm K H E f D g) x) v) u)
+                (area_value K (vecs H) ((inducedForm K H E f D g) x) u v)))))
+        at (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * inv
+          (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+    = c2 *
+      (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v * inv
+         (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v))
+        by algebra
+    = c2 * 1
+        by (eq_map (el Group) (el Group) (z. c2 * z)
+          (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v * inv
+             (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v))
+          1
+          (finv_right K (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v) n))
+        at c2 *
+          (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v * inv
+             (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v))
+    = c2                                                              by ring_one_right Ring c2 ;
+
+End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
