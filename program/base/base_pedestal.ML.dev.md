@@ -12,7 +12,7 @@ metavariables allowed, no antiquotation. The export to Rocq: `base_rocq.ML.dev.m
 | `base_pedestal.ML` | language, abbreviations, axioms (`BaseLanguage`), the abstract type `thm` and the four rules (`BasePedestal`) | yes, all of it; it loads nothing |
 | `base_deduction.ML` | natural deduction derived from the pedestal | no |
 | `base_theorems.ML` | a few theorems | no |
-| `base_recorder.ML`, `base_rocq.ML`, `base_rules.v` | export of `base_theorems.ML` to the proof checker Rocq (`base_rocq.ML.dev.md`) | no |
+| `base_recorder.ML`, `base_rocq.ML`, `base_rocq_files.ML`, `base_rules.v` | export of all theorems to the proof checker Rocq (`base_rocq.ML.dev.md`) | no |
 | `base_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
 | `site/BASE_html_generator.ML`, `site/export_BASE.ML` | the BASE pages; layout shared with NBGT in `../shared/html/minimal_system_pages.ML` | no |
 

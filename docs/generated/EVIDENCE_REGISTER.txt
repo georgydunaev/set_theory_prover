@@ -338,7 +338,7 @@ weakening  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -347,7 +347,7 @@ frege  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -356,7 +356,7 @@ double_negation  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -365,7 +365,7 @@ instantiation  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -374,7 +374,7 @@ quantified_implication  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -383,7 +383,7 @@ refl  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -392,7 +392,7 @@ leibniz  [axiom of logic]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -401,7 +401,7 @@ extensionality  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -410,7 +410,7 @@ comprehension_elim  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -419,7 +419,7 @@ comprehension_intro  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -428,7 +428,7 @@ set_exists  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -437,7 +437,7 @@ replacement  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -446,7 +446,7 @@ union_set  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -455,7 +455,7 @@ regularity  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -473,7 +473,7 @@ tarski  [axiom]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -482,7 +482,7 @@ mp  [rule]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -491,7 +491,7 @@ gen  [rule]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it
   Self:    none yet
   Tests:   slices g
   Library: none
@@ -500,7 +500,7 @@ inst_term  [rule]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: there an instance is the application of a function, not a declared rule
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -509,12 +509,12 @@ inst_meta  [rule]
   Model:   Soundness
   Soundness: Soundness
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_base_in_rocq.py: there an instance is the application of a function, not a declared rule
   Self:    none yet
   Tests:   none yet
   Library: none
 
-Rows: 20; with Lean 0, Recheck 0, Self 0, Tests 1, Library 0.
+Rows: 20; with Lean 0, Recheck 19, Self 0, Tests 1, Library 0.
 
 MKTD1A pedestal rules (Thm.rule_principle)
 ==========================================

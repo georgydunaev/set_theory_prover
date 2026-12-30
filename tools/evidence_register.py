@@ -8,7 +8,7 @@ Rows are taken from the pedestals themselves, so a new rule gets a row without e
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
-  2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
+  2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker; BASE: Rocq);
   3 Self   - a statement about the rule proved inside Obelisk;
   4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
              library files whose checked proofs call it (MKTD1A: program/mktd1/library/*.ML, checked by
@@ -81,6 +81,15 @@ RECHECK = {
     ("MKTD1A", "A2"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
     ("MKTD1A", "MP"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
 }
+
+# BASE: Rocq checks all theorems again (program/base/base_rocq.ML.dev.md). The axioms and rules that they rest on;
+# global_choice is used by none of them.
+RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it"
+                for n in ("weakening frege double_negation instantiation quantified_implication refl leibniz "
+                          "extensionality comprehension_elim comprehension_intro set_exists replacement union_set "
+                          "regularity tarski mp gen").split()})
+RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: there an instance is the application of a function, "
+                             "not a declared rule" for n in ("inst_term", "inst_meta")})
 
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
@@ -249,8 +258,9 @@ def render():
     for n in LEAN_MKTD3:
         if n not in known2:
             errors.append("LEAN_MKTD3 names no MKTD3 constructor: " + n)
+    known = {"MKTD1A": known1, "MKTD3": known2, "BASE": {n for n, _ in hilbert_rows("BASE", BASE_PEDESTAL)}}
     for (sys_, n) in list(RECHECK) + list(SELF):
-        if n not in (known1 if sys_ == "MKTD1A" else known2):
+        if n not in known[sys_]:
             errors.append("RECHECK/SELF names no %s rule: %s" % (sys_, n))
 
     lines = [
@@ -316,7 +326,7 @@ def render():
     for system, path in (("NBGT", NBGT_PEDESTAL), ("BASE", BASE_PEDESTAL)):
         title = "%s pedestal axioms and rules (%s)" % (system, path.relative_to(ROOT))
         system_of[title] = system
-        block(title, [(n, kind, "", "", "", slices_naming(call_patterns(n), texts), [],
+        block(title, [(n, kind, "", RECHECK.get((system, n), ""), "", slices_naming(call_patterns(n), texts), [],
                        paper_columns(n, system, kind.startswith("axiom"))) for n, kind in hilbert_rows(system, path)])
 
     rows1 = []
