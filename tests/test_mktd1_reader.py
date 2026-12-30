@@ -28,6 +28,32 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the SML files, file by file, in the order of the file
 RECORDED = {
+    "alephs.mktd1": [
+        ("lem_successor_cardinal_map_value",
+         '(forall (x in ON)({p|exists (x in ON)(p=(x,SuccCard(x)))}(x)=SuccCard(x)))'),
+        ("lem_iterated_successor_cardinals",
+         '(isAlephSequence(OrdIteration({p|exists (x in ON)(p=(x,SuccCard(x)))},omega)) /\\ forall (b in ON)(OrdIteration({p|exists (x in ON)(p=(x,SuccCard(x)))},omega)(b) in ON))'),
+        ("thm_aleph_sequence_exists",
+         '(exists (F:Class)isAlephSequence(F))'),
+        ("lem_aleph_member",
+         '(forall (F:Class)forall (b:Class)forall (z:Class)(isAlephSequence(F) --> ((b in ON) --> ((z in F(b)) <--> ((z in omega) \\/ exists (c in b)(z in SuccCard(F(c))))))))'),
+        ("lem_aleph_contains_omega",
+         '(forall (F:Class)forall (b:Class)(isAlephSequence(F) --> ((b in ON) --> (omega c= F(b)))))'),
+        ("lem_aleph_contains_step",
+         '(forall (F:Class)forall (b:Class)forall (d:Class)(isAlephSequence(F) --> ((b in ON) --> ((d in b) --> (SuccCard(F(d)) c= F(b))))))'),
+        ("lem_aleph_in_on",
+         '(forall (F:Class)forall (b:Class)(isAlephSequence(F) --> ((b in ON) --> (F(b) in ON))))'),
+        ("thm_aleph_strictly_increasing",
+         '(forall (F:Class)forall (b:Class)forall (c:Class)(isAlephSequence(F) --> ((b in ON) --> ((c in b) --> (F(c) in F(b))))))'),
+        ("lem_cardinal_not_below_member",
+         '(forall (K:Class)forall (x:Class)(isCard(K) --> ((x in K) --> ((x in ON) --> ~(K <= x)))))'),
+        ("thm_aleph_is_cardinal",
+         '(forall (F:Class)forall (b:Class)(isAlephSequence(F) --> ((b in ON) --> (((F(b) in ON) /\\ isCard(F(b))) /\\ (omega c= F(b))))))'),
+        ("lem_ordinal_sub_aleph",
+         '(forall (F:Class)forall (a:Class)(isAlephSequence(F) --> ((a in ON) --> (a c= F(a)))))'),
+        ("thm_infinite_cardinal_is_aleph",
+         '(forall (F:Class)forall (K:Class)(isAlephSequence(F) --> ((((K in ON) /\\ isCard(K)) /\\ (omega c= K)) --> exists (b in ON)(K=F(b)))))'),
+    ],
     "ordinal_limits.mktd1": [
         ("lem_equal_to_union",
          '(forall (K:Class)forall (T:Class)((forall (y in K)(y c= T)) --> ((forall (z in T)exists (y in K)(z in y)) --> (T=UnionK))))'),
@@ -74,7 +100,7 @@ RECORDED = {
     ],
     "ordinal_powers.mktd1": [
         ("lem_ordinal_power_map_value",
-         '(forall (a in ON)forall (b in ON)(OrdPowerMap(a)(b)=OrdProd(b,a)))'),
+         '(forall (a in ON)forall (x in ON)(OrdPowerMap(a)(x)=OrdProd(x,a)))'),
         ("lem_ordinal_power_map_closed",
          '(forall (a in ON)forall (x in ON)(OrdPowerMap(a)(x) in ON))'),
         ("thm_ordinal_power_in_on",
@@ -116,7 +142,7 @@ RECORDED = {
     ],
     "ordinal_products.mktd1": [
         ("lem_ordinal_product_map_value",
-         '(forall (a in ON)forall (b in ON)(OrdProductMap(a)(b)=OrdSum(b,a)))'),
+         '(forall (a in ON)forall (x in ON)(OrdProductMap(a)(x)=OrdSum(x,a)))'),
         ("lem_ordinal_product_map_closed",
          '(forall (a in ON)forall (x in ON)(OrdProductMap(a)(x) in ON))'),
         ("thm_ordinal_product_in_on",
@@ -178,7 +204,7 @@ RECORDED = {
     ],
     "ordinal_sums.mktd1": [
         ("lem_ordinal_successor_map_value",
-         '(forall (a in ON)(OrdSuccessorMap(a)=(a u+ {a})))'),
+         '(forall (x in ON)(OrdSuccessorMap(x)=(x u+ {x})))'),
         ("lem_ordinal_successor_map_closed",
          '(forall (x in ON)(OrdSuccessorMap(x) in ON))'),
         ("thm_ordinal_sum_in_on",

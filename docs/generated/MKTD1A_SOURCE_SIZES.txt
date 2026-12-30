@@ -4,6 +4,7 @@ Budget: the .mktd1 file is not longer than the SML file; for a deleted SML file,
 The files ordinal_sums, ordinal_products, ordinal_powers, ordinal_limits share one budget.
 A shared file of general lemmas has no budget of its own; it is counted in the total, with the files citing it.
 
+alephs.mktd1                                8802 of   12006 ( 73%)  within budget (SML file deleted)
 binary_intersection.mktd1                   1123 of    5350 ( 20%)  within budget (SML file deleted)
 binary_unions.mktd1                         2039   shared, cited by dependent_products.mktd1, omega_cardinal.mktd1, ordinal_iteration.mktd1, recursion_approximations.mktd1, set_rank.mktd1, stage_functions.mktd1
 cardinal_aleph_powers.mktd1                 4405 of    4966 ( 88%)  within budget (SML file deleted)
@@ -40,9 +41,9 @@ omega_cardinal.mktd1                        7828 of   37458 ( 20%)  within budge
 omega_inductive.mktd1                        943 of    3184 ( 29%)  within budget (SML file deleted)
 omega_ordinal.mktd1                         1907 of   10362 ( 18%)  within budget (SML file deleted)
 ordinal_comparison.mktd1                    6178 of    8913 ( 69%)  within budget (SML file deleted)
-ordinal_iteration.mktd1                    15540   shared, cited by ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, stage_functions.mktd1
+ordinal_iteration.mktd1                    15540   shared, cited by alephs.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, stage_functions.mktd1
 ordinal_limits.mktd1                        9535 of    6816 (139%)  within a shared budget (SML file deleted)
-ordinal_order.mktd1                         3438   shared, cited by ordinal_limits.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1
+ordinal_order.mktd1                         3438   shared, cited by alephs.mktd1, ordinal_limits.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1
 ordinal_powers.mktd1                       19113 of   16698 (114%)  within a shared budget (SML file deleted)
 ordinal_products.mktd1                     25101 of   26571 ( 94%)  within budget (SML file deleted)
 ordinal_successor.mktd1                     2606 of   26776 (  9%)  within budget (SML file deleted)
@@ -77,4 +78,4 @@ unordered_pair_members.mktd1                 682   shared, cited by binary_union
 unordered_set_pair.mktd1                    1131 of    1703 ( 66%)  within budget (SML file deleted)
 von_neumann_hierarchy.mktd1                 3231 of   16382 ( 19%)  within budget (SML file deleted)
 
-total                                     725692 of  507137 (143%)
+total                                     734494 of  519143 (141%)
