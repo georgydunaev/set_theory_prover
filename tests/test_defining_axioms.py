@@ -22,8 +22,8 @@ class DefiningAxioms(unittest.TestCase):
         self.assertTrue(systems)
         for system, part in zip(systems[::2], systems[1::2]):
             folders = [REPO / "program" / f for f in FOLDERS.get(system, [system.lower()])]
-            text = "\n".join(p.read_text(encoding="utf-8") for folder in folders for p in sorted(folder.rglob("*"))
-                             if p.suffix in (".ML", ".mktd1", ".mktd3", ".obt"))
+            text = "\n".join(p.read_text(encoding="utf-8") for folder in folders for p in [*sorted(folder.rglob("*")), REPO / f"program/obt/{system.lower()}.obt"]
+                             if p.exists() and p.suffix in (".ML", ".mktd1", ".mktd3", ".obt"))
             for line in part.splitlines():
                 if line and not line.startswith(("#", "background:")):
                     rows, symbol = line.split("|")[0].split(":")
