@@ -2,6 +2,7 @@
      a * b = U{(a * c) + a | c in b},
    and the members of a * b are the ordinals (a * c) + r with c in b and r in a. *)
 use "mktd1/library/ordinal_arithmetic_sum_laws.ML";
+use "mktd1/theories/ordinal_iteration.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalIterationLaws
   open OrdinalArithmeticKit OrdinalSumKit
@@ -12,7 +13,7 @@ local
   val onA = hyp g (In a on) and onB = hyp g (In b on) and closed = hyp g closedS
   val J = iteration (S,a)
   val inOnJ = use (use (allE thm_ordinal_iteration_in_on [S,a]) onA) closed
-  val eq = equationAt (solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set onA))) onB
+  val eq = equationAt (solutionFacts (use (allE (Mktd1Reader.theorem "thm_ordinal_iteration_solution") [S,a]) (in_set onA))) onB
   val K = familyOf eq
   val members = generalize vz (fn z =>
     let

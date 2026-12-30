@@ -28,7 +28,7 @@ ADDRESS = re.compile(r"[a-z][a-z+.\-]*:|/")   # https:, mailto: and paths from t
 SKIPPED = re.compile(r"(^|/)(REMOVED_|CHANGELOG)|^(archive|generated|docs/generated|docs/decided)/")
 # Written by a build or a program, so absent in a fresh checkout; or not a path of ours.
 NOT_IN_GIT = {"build/PEDESTAL_PASS.json", "generated/PEDESTAL_PASS.json"}
-FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/order_secN.txt"}
+FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/order_secN.txt", "generated/latex/NAME.tex"}
 
 # [WHY] Folders of the operator's workspace outside the three repositories. A cloud session has only the
 # repositories, so a document that names a file there is not wrong. The names are written out: a missing folder

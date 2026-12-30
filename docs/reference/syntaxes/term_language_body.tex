@@ -25,7 +25,7 @@ $\sem{\cdot}_B$ is the partial function given by
  \code{Sigma} with \code{*} and \code{fn} with \code{=>} are $\Sigma$ and $\lambda$ in the same way.
 \item \code{let val $x$ : $A$ = $e_1$ in $e_2$ end} binds $x$ in $e_2$ only.
 \item a \code{form} is the constructor of its first word applied to its arguments, if that word is not in $B$.
-\item \code{($e_1$, $e_2$)} is the pair. \code{($e_1\;e_2\dots e_n$)} is $e_1$ applied to $e_2$, then to $e_3$, and so on, for $n\ge2$. If $e_1$ is the word of a form and not in $B$, it is undefined.
+\item \code{($e_1$, $e_2$)} is the pair. \code{($e_1\;e_2\dots e_n$)} is $e_1$ applied to $e_2$, then to $e_3$, and so on, for $n\ge2$. If $e_1$ is the word of a form and not in $B$, the meaning is undefined.
 \end{enumerate}
 A nonterminal \code{open} stands for the same term as with one pair of parentheses around it.
 \end{definition}

@@ -28,7 +28,7 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The typing and computation rules of ROCQ, the type theory of the proof assistant Rocq: functions, an impredicative
+This article states the typing and computation rules of ROCQ, the type theory of the proof assistant Rocq: functions, an impredicative
 universe of propositions, a cumulative hierarchy of predicative universes, and inductive types. The theory file
 \sitelink{generated/ROCQ.obt}{\code{program/obt/rocq.obt}} states the rules with the names given here. The project has no
 pedestal for ROCQ. Terms and judgements: \sitelink{syntaxes/rocq_syntax.pdf}{\emph{Syntax of ROCQ}}.
@@ -78,7 +78,7 @@ constructor, and by $\ab{fix}$, recursion on structurally smaller elements.
 
 \paragraph{Elimination of propositions.} An inductive proposition is eliminated only into propositions, unless it has no
 constructor, or one constructor whose arguments (apart from the parameters) are proofs. So $\ab{False}$ and $\ab{eq}$ are eliminated into every
-sort, and $\ab{ex}$ only into $\ab{Prop}$: a proof of $\exists x{:}A.\,P$ does not give out an element of $A$.
+sort, and $\ab{ex}$ only into $\ab{Prop}$: a proof of $\exists x{:}A.\,P$ does not give an element of $A$.
 
 \paragraph{The instances in the file.} $C$ is the family into which the type is eliminated. It may
 depend on the eliminated element; in the library of Rocq the $C$ of $\ab{eq\_rect}$ and $\ab{ex\_ind}$ does not depend on the proof.
@@ -111,8 +111,8 @@ extensionality, or that two proofs of a proposition are equal; all four hold in 
 
 \section{What the file leaves out}
 
-The general scheme of inductive types, with $\ab{match}$ and $\ab{fix}$; coinductive types; the universe $\ab{SProp}$;
-primitive records; $\ab{let}$; modules; universe polymorphism and the inference of universe levels. The file compares levels with
+The file leaves out the general scheme of inductive types, with $\ab{match}$ and $\ab{fix}$; coinductive types; the universe $\ab{SProp}$;
+primitive records; $\ab{let}$; modules; universe polymorphism; and the inference of universe levels. It compares levels with
 variables by the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there. Levels without variables always compute to a number.
 \paragraph{Sources.} The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.
 

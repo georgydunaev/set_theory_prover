@@ -51,7 +51,7 @@ hypotheses, $\vdash\varphi$. The only ways to obtain one are to take an axiom by
 \]
 \textsc{mp} requires the two formulas $\varphi$ to be identical. \textsc{gen} has no side condition,
 because a theorem has no hypotheses. \textsc{inst\_term} takes every term $t$, also
-one with free variables; bound variables are numbers, so none of $t$ is captured and the condition
+one with free variables; bound variables are numbers, so no variable of $t$ is captured and the condition
 that $t$ is free for $x$ in $\varphi$ is not needed. \textsc{inst\_meta} checks that $\psi$ is well formed, that the $x_i$ are
 distinct, and that $F$ occurs in $\varphi$ only with $n$ arguments.
 
@@ -93,7 +93,7 @@ $P$ has no argument, so no formula put for it can refer to the bound $x$.
 \bottomrule
 \end{tabular}
 \end{center}
-The two axioms of comprehension are the comprehension of Morse and Kelley: the formula put for $F$ may quantify
+The two axioms of comprehension are together the comprehension of Morse and Kelley: the formula put for $F$ may quantify
 over all classes. They are the only axioms of class theory with a metavariable. Together they give
 $\forall x.\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$, the theorem \code{comprehension};
 that every element of a class is a set is the definition of $\ab{isSet}$. No axiom is a conjunction: several short axioms are stated in place of a long one. The conjunction in \code{tarski} speaks about one $u$ and cannot be split.
@@ -102,9 +102,9 @@ that every element of a class is a set is the definition of $\ab{isSet}$. No axi
 There is no axiom of separation, pairing, power set or infinity. \code{set\_exists} is needed: every other
 axiom that speaks about sets starts with a set that is already there, so a structure whose only class is empty
 satisfies all the others. \code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
-$\mathcal{P}x$, $\{x\}$ and $\omega$. So $\emptyset$ and $\omega$ are sets. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is thus a set (it lies in the $u$ of $x$),
-and so is $\langle 1,y\rangle$. So $\{\langle 0,x\rangle,\langle 1,y\rangle\}$ is a single-valued class, and \code{replacement} on $\{0,1\}$
-gives the set $\{x,y\}$. Pairing, power set and separation are proved in this way in \code{base\_pairs.ML}, and also that $\emptyset$ and $\omega$ are sets. We do not claim that the
+$\mathcal{P}x$, $\{x\}$ and $\omega$. So $\emptyset$ and $\omega$ are sets. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is a set, because it lies in the $u$ of $x$,
+and so is $\langle 1,y\rangle$. Hence $\{\langle 0,x\rangle,\langle 1,y\rangle\}$ is a single-valued class, and \code{replacement} on $\{0,1\}$
+gives the set $\{x,y\}$. The file \code{base\_pairs.ML} proves pairing, power set and separation in this way, and also that $\emptyset$ and $\omega$ are sets. We do not claim that the
 remaining axioms are independent of each other.
 \end{remark}
 

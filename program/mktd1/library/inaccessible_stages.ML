@@ -36,8 +36,8 @@ local
   val subject = OrdinalArithmeticKit.subject
 in
   fun stage a = app V a
-  fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
-  fun stageSet m = use (allE lem_von_neumann_stage_set [subject m]) m
+  fun stageLaw m = lawAt V (at (Mktd1Reader.theorem "thm_von_neumann_stage_graph_laws") m) (ordOf m)
+  fun stageSet m = use (allE (Mktd1Reader.theorem "lem_von_neumann_stage_set") [subject m]) m
   val thm_subclass_of_earlier_stage = lawUnder "thm_subclass_of_earlier_stage" [va,vb,vx]
     (fn [a,b,x] => [In a on,In b a,Sub x (stage b),EInject (HPSet x)] | _ => err "stage")
     (fn _ => (fn [onA,bIn,sub,setX] =>
@@ -305,7 +305,7 @@ in
                     val ex = #2 (dest_and (rhsOf rule))
                   in bwd rule (andI (valueIsSet f (at cf iIn) (into inDom iIn))
                        (exI ex i (andI iIn (eqRefl (gl_of iIn) t)))) end
-                fun least m = use (allE thm_set_rank_is_least_stage [subject m]) (in_set m)
+                fun least m = use (allE (Mktd1Reader.theorem "thm_set_rank_is_least_stage") [subject m]) (in_set m)
                 fun heightIn iIn =
                   let val m = into values (value iIn) val l = least m
                   in out m (fn c => fn cIn => fn yc =>

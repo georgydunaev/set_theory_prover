@@ -9,15 +9,8 @@
   The records are loaded, and so checked by the pedestal, before anything is printed.
 **)
 
-val _ = use "shared/libs/unicodedefs.ML";
-val _ = use "shared/libs/system_names.ML";
+val _ = use "shared/libs/unicodedefs.ML"; val _ = use "shared/libs/system_names.ML"; val _ = use "mktd3/pedestal/mktd3_pedestal.ML";
 val _ = use "shared/libs/check_selection.ML";
-val _ = use "mktd3/pedestal/dependent_syntax.ML";
-val _ = use "mktd3/pedestal/dependent_substitution.ML";
-val _ = use "mktd3/pedestal/dependent_reduction.ML";
-val _ = use "mktd3/pedestal/dependent_definitions.ML";
-val _ = use "mktd3/pedestal/dependent_eval.ML";
-val _ = use "mktd3/pedestal/dependent_typechecker.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
 
 structure TheoryFileExport =

@@ -7,12 +7,7 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/pedestal/dependent_syntax.ML";
-val _ = PolyML.use "mktd3/pedestal/dependent_substitution.ML";
-val _ = PolyML.use "mktd3/pedestal/dependent_reduction.ML";
-val _ = PolyML.use "mktd3/pedestal/dependent_definitions.ML";
-val _ = PolyML.use "mktd3/pedestal/dependent_eval.ML";
-val _ = PolyML.use "mktd3/pedestal/dependent_typechecker.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; val _ = PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
 val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 

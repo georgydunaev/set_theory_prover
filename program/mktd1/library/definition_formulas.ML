@@ -1,4 +1,5 @@
 (* The formulas of definitions and theorems for the entries of the index (entries.ML). No other library uses this one. *)
+use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/pair_projections.ML";
 use "mktd1/library/singleton_models.ML";
 use "mktd1/library/unique_members.ML";

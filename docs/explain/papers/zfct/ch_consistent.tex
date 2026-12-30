@@ -28,7 +28,7 @@ ZF has the axioms extensionality, foundation, pairing, union, power set, infinit
 if there is an injection from $a$ to $b$.
 
 \begin{definition}\label{def:ch}
-$\CH$ is the sentence: every set $S$ of subsets of $\omega$ satisfies $S\preccurlyeq\omega$ or $\Pow(\omega)\preccurlyeq S$.
+$\CH$ is the sentence $\forall S\,(S\subseteq\Pow(\omega)\to S\preccurlyeq\omega\vee\Pow(\omega)\preccurlyeq S)$.
 \end{definition}
 
 This is the formula $\ab{CH}$ of \emph{Axioms of ZFCT} and of \sitelink{generated/ZFCT.obt}{\code{program/obt/zfct.obt}}, where $\omega$ and $\Pow(\omega)$
@@ -65,12 +65,12 @@ $\bot^M=\bot$: a contradiction in $T'$ gives one in $T$. This argument transform
 \end{proof}
 
 \begin{definition}
-$M$ is \emph{transitive} if $x\in y$ and $y\in M$ imply $x\in M$. $M$ is \emph{almost universal} if every set $a\subseteq M$ is a subset of some
+$M$ is \emph{transitive} if $\forall x\,\forall y\,(x\in y\wedge y\in M\to x\in M)$. $M$ is \emph{almost universal} if every set $a\subseteq M$ is a subset of some
 $b\in M$. A formula $\varphi$ is \emph{absolute} for $M$ if $\varphi^M\leftrightarrow\varphi$ for all arguments in $M$.
 \end{definition}
 
 \begin{lemma}[ZF]\label{lem:delta}
-Formulas with bounded quantifiers $\forall x{\in}a$, $\exists x{\in}a$ only are absolute for transitive $M$. So are: $a\subseteq b$, $a=\emptyset$, $p=\{x,y\}$,
+Formulas whose quantifiers are all bounded, $\forall x{\in}a$ or $\exists x{\in}a$, are absolute for transitive $M$. So are the statements $a\subseteq b$, $a=\emptyset$, $p=\{x,y\}$,
 $p=\langle x,y\rangle$, $\langle x,y\rangle\in g$, $s=x\cup\{x\}$, that $w$ is inductive, that $\alpha$ is an ordinal.
 \end{lemma}
 \begin{proof}
@@ -89,7 +89,7 @@ ZF.
 \emph{Pairing, union, power set:} the sets $\{x,y\}$, $\bigcup a$ and $\Pow(a)\cap M$ are subsets of $M$, so each is a subset of some
 $b\in M$. The axioms of \emph{Axioms of ZFCT} ask for no more; for power set, $(x\subseteq a)^M$ is $x\subseteq a$ by Lemma~\ref{lem:delta}.
 \emph{Replacement:} let $a\in M$ and suppose that for every $x\in a$ there is exactly one $y\in M$ with $\varphi^M(x,y)$. By replacement the
-set $c$ of these $y$ exists. $c\subseteq M$, so $c\subseteq b\in M$.
+set $c$ of these $y$ exists. $c\subseteq M$, so $c\subseteq b$ for some $b\in M$.
 \emph{Infinity:} $\omega\in M$ is inductive, and this is absolute.
 \end{proof}
 
@@ -138,7 +138,7 @@ formula with bounded quantifiers, so this formula is absolute for $L_\alpha$, an
 $L$ is a model of ZF.
 \end{theorem}
 \begin{proof}
-$L$ is transitive, and $\omega\in L$, by Lemma~\ref{lem:L}. It is almost universal: let $a\subseteq L$ be a set. By replacement there is $\beta$ such that every $x\in a$ is in $L_\beta$,
+$L$ is transitive, and $\omega\in L$, by Lemma~\ref{lem:L}. It is almost universal: let $a\subseteq L$ be a set. By replacement there is $\beta$ with $a\subseteq L_\beta$,
 and $L_\beta\in L$. By Theorem~\ref{thm:inner} separation is left. Let $a,\vec p\in L$ and let $\varphi(x,a,\vec p)$ be a formula. By Theorem~\ref{thm:refl} there is $\beta$ with
 $a,\vec p\in L_\beta$ such that $x\in a\wedge\varphi$ has the same truth value in $L_\beta$ as in $L$, for $x\in L_\beta$. So
 \[
@@ -147,7 +147,7 @@ $a,\vec p\in L_\beta$ such that $x\in a\wedge\varphi$ has the same truth value i
 \end{proof}
 
 \begin{theorem}[Absoluteness of $L$; cited]\label{thm:abs}
-There is a finite conjunction $\theta$ of theorems of ZF, from which it follows that there is no greatest ordinal, with this property. If $M$ is a transitive set or class that satisfies $\theta$, then for every ordinal $\alpha\in M$:
+There is a finite conjunction $\theta$ of theorems of ZF with two properties. It follows from $\theta$ that there is no greatest ordinal. If $M$ is a transitive set or class that satisfies $\theta$, then for every ordinal $\alpha\in M$:
 $L_\alpha\in M$ and $(L_\alpha)^M=L_\alpha$.
 \end{theorem}
 
@@ -258,7 +258,7 @@ Theorem~\ref{thm:inner} & \raw{extensionality_holds}, \raw{foundation_holds}, \r
 \end{tabular}
 \end{center}
 
-\paragraph{The model.} Two kinds of files prove from the axioms of ZF, without \emph{choice} and \emph{tarski}, that $L$ is a model of ZFC $+\,\CH$; the last row of the table also uses \emph{tarski}. The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps, the files \code{*\_in\_l.obt} by \code{tools/proofs\_in\_l.py}. Neither program is trusted: the checker reads the files. They
+\paragraph{The model.} Two kinds of files prove from the axioms of ZF, without \emph{choice} and \emph{tarski}, that $L$ is a model of ZFC $+\,\CH$; the last row of the table also uses \emph{tarski}. The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps, the files \code{*\_in\_l.obt} by \code{tools/proofs\_in\_l.py}. Neither program is trusted: the checker reads the files. The files
 follow another definition of $L$, which needs no codes of formulas, no ordinals and no reflection: \sourcefile{docs/want/plans/PLAN_17_CONSTRUCTIBLE_SETS.md}{plan 17}. $L$ is the formula \raw{IsConstructible}, and \raw{X_in} is \raw{X} with its quantifiers restricted to a class.
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
@@ -286,7 +286,7 @@ Not in the files:
 \item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains. For the same reason separation in $L$ is proved for each given formula, and not for all formulas in one theorem.
 \item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class. The proof in the files does not need it.
 \end{enumerate}
-So two steps are on paper: the induction on derivations of Lemma~\ref{lem:interpret}, and the induction on formulas which shows that each formula, with its quantifiers restricted to $L$, is definable over $L$. The files have the lemmas for the second one for formulas with up to 8 variables; the program can write them for more.
+So two steps are on paper: the induction on derivations of Lemma~\ref{lem:interpret}, and the induction on formulas which shows that each formula, with its quantifiers restricted to $L$, is definable over $L$. The files have the lemmas for the second induction for formulas with up to 8 variables; the program can write them for more.
 
 \section{A second proof, checked by Lean}\label{sec:lean}
 

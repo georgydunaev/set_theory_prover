@@ -67,13 +67,13 @@ together with a proof that the value is right. Its compiled form returns the num
 \paragraph{What is rejected.} The compiler stops with an error if a definition needs a polymorphic function as
 an argument, a type that is computed from a value, a type as a component of a pair, a transport between data types, $\mathsf{Set}$,
 $\mathsf{Class}$, W-types, or a constant without a definition. It also rejects a type parameter that is replaced
-by a proposition. The reason is instructive. Let $f=\lambda(R:\mathsf{Type}).\lambda(x:R).\,x$. Inside $f$
+by a proposition. An example shows the reason. Let $f=\lambda(R:\mathsf{Type}).\lambda(x:R).\,x$. Inside $f$
 the argument $x$ is data. At the call $f\,P\,p$ with a proposition $P$, the argument $p$ is a proof and
 would be erased. The function would wait for an argument that never comes.
 
 \section{The core language and its meaning}\label{sec:source}
 
-We prove the correctness of the translation for a core of ODL: no universes or type parameters, no sums
+We prove the correctness of the translation for a core of ODL without universes, type parameters, sums
 and trees. The reader can treat a polymorphic definition as one definition for each instance.
 All statements about meaning are statements of ordinary set theory.
 
@@ -91,7 +91,7 @@ $\mathsf{nil}$, $\mathsf{cons}\,t\,u$, $\letin xut$, the recursors
 \]
 $\mathsf{refl}\,t$, and the transport of a proof of $P[t/x]$ to $P[u/x]$ along a proof of $\Id_A(t,u)$. The typing rules are the usual ones. In
 particular $\natrec$ has a motive $x.T$ and the type $T[t/x]$, if $t:\Nat$, $t_0:T[\mathsf0/x]$ and, for
-$k:\Nat$ and $i:T[k/x]$, $t_1:T[\mathsf S\,k/x]$. A term of type $T$ has also every type
+$k:\Nat$ and $i:T[k/x]$, $t_1:T[\mathsf S\,k/x]$. A term of type $T$ also has every type
 convertible to $T$ by $\beta$ and the rules of the pairs, recursors and $\mathsf{let}$.
 \end{definition}
 
@@ -105,8 +105,9 @@ set of finite sequences in $\den A\gamma$; $\den{\Pi(x:T).T'}\gamma$ is the set 
 with $f(a)\in\den{T'}(\gamma,x{:}a)$; $\den{\Sigma(x:T).T'}\gamma$ is the set of pairs $\pair ab$ with
 $a\in\den T\gamma$, $b\in\den{T'}(\gamma,x{:}a)$, if $T$ or $T'$ is data. A proposition has at most one
 element, $\bullet$: $\den{\Id_A(t,u)}\gamma$ is $\set\bullet$ if
-$\den t\gamma=\den u\gamma$ and $\emptyset$ otherwise; the other propositions are $\set\bullet$ if for all
-$a\in\den T\gamma$ (for $\Pi$), or for $T$ and for $P'$ (for $\Sigma$), the proposition is true, and $\emptyset$ otherwise.
+$\den t\gamma=\den u\gamma$ and $\emptyset$ otherwise. A proposition is \emph{true} at $\gamma$ if its meaning is $\set\bullet$.
+$\Pi(x:T).P$ is true at $\gamma$ iff $P$ is true at $(\gamma,x{:}a)$ for all $a\in\den T\gamma$; $\Sigma(p:P).P'$ is true at $\gamma$ iff $P$ is true at $\gamma$ and
+$P'$ at $(\gamma,p{:}\bullet)$. Propositions that are not true have the meaning $\emptyset$.
 Every term that is a proof has the value $\bullet$. The other terms have the obvious values;
 $\den{\natrec(t_0;k.i.t_1;t)}\gamma=r(\den t\gamma)$, where
 \[
@@ -348,7 +349,7 @@ CakeML code has been compiled and run & no: there is no CakeML compiler in the w
 \paragraph{Why CakeML.} The CakeML project \cite{CakeML14,CakeML19} has a compiler from its source language to machine code that is verified in the
 proof assistant HOL4 with respect to a formal semantics of the source. So a proof about the
 translation to CakeML could be joined to a proof about the machine code. For Standard ML \cite{SML97} with Poly/ML this last part has to
-be trusted. To join them, Theorem~\ref{thm:main} would have to be stated with the semantics of CakeML, and
+be trusted. To join the two proofs, Theorem~\ref{thm:main} would have to be stated with the semantics of CakeML, and
 formalised.
 
 \paragraph{Limits of the statement.} The relation $v\sim_\nat n$ needs unbounded integers, which CakeML has and which the Standard ML

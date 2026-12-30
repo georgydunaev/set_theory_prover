@@ -24,7 +24,7 @@
 MKTD2 is the part of MKTD3 in which every type is a predicate on classes
 (\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
 terms live when they are read in MKTD1A, and shows where rule R1, that a data function has
-a set-elemented domain, is needed. Claims that are not proved here are marked as obligations.
+a set-elemented domain (a type whose elements are all sets), is needed. Claims that are not proved here are marked as obligations.
 
 \section{The syntactic category of strict contexts}
 Categories with families (CwF) are Definition 3 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
@@ -68,7 +68,7 @@ $C=(x_1:A_1,\ldots,x_n:A_n)$ is read as the predicate on nested Dunaev pairs
 \]
 and the extension $C.A$ by the predicate of pairs $(\gamma,a)$ with $\sem{C}(\gamma)$ and
 $\sem A(\gamma;a)$. The projection $p$ is the first projection $\mathrm{pr}_1$ and the last
-variable $q$ is $\mathrm{pr}_2$ (entry \texttt{thm\_projections\_of\_pair}). Because a Dunaev pair pairs arbitrary classes,
+variable $q$ is $\mathrm{pr}_2$ (entry \texttt{thm\_projections\_of\_pair}). Because the Dunaev pair exists for arbitrary classes,
 extension works for every type, also $\Class$: no size condition is needed here.
 
 \paragraph{Terms are sections.} A strict term $C\vdash t:A$ is read as a class term
@@ -85,7 +85,7 @@ MKTD2 differs from MKTD3. In MKTD2 its interpretation at $\gamma$ is
  &\forall a\,\bigl(\sem A(\gamma;a)\to\sem B(\gamma,a;f[a])\bigr),
  \end{aligned}
 \]
-where $f[a]=\{y\mid(a,y)\in f\}$ is the value at $a$ (the coding of the model paper). Such an $f$ is a class, so this is again a
+where $f[a]=\{y\mid(a,y)\in f\}$ is the value at $a$ (the coding of \emph{Models of MKTD2}). Such an $f$ is a class, so this is again a
 predicate on classes. It needs $\{a\mid\sem A(\gamma;a)\}$ to be a class of \emph{sets}: a class
 contains only sets, and a pair $(a,y)$ is a set only when $a$ is. Hence rule R1. For $A=\Class$ the would-be elements of
 $\Class\to\Class$ are definable operations, that is, arrows of the semantic category, and no
@@ -106,8 +106,8 @@ The construction of sections~1 and~2 is the MKTD3 construction restricted, toget
 reading of each strict type as a predicate. Three things remain to be written out: obligation
 (S); that conversion is sound in the semantic category (definitionally equal strict terms
 denote provably equal classes); and the interpretation of W-types with small arities by class
-recursion along a set-like order, listed with the other soundness obligations in the MKTD2
-reference calculus.
+recursion along a set-like order, listed with the other soundness obligations in
+\emph{Models of MKTD2}.
 
 \paragraph{Further reading.}
 \href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}

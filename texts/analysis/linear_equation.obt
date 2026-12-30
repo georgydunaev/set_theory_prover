@@ -235,7 +235,7 @@ Schema transport_joined (A : TimeMaps K E) (s m t : Scalar) (i : s <= m) (j : m 
       (fst (snd (snd k)))
       (snd (snd (snd h))))
     (speed_join K E (appliedTo K E A Z) N s m t i j (snd (snd (snd h))) (snd (snd (snd k))))) ;
-Schema shifted_back (W : Path K E) (m t : Scalar) : SamePath K E W (shifted K E (startedAt K E m W) m) m t :=
+Schema shifted_back (W : Path K E) (m t : Scalar) : SamePath K E W (laterPath K E (startedAt K E m W) m) m t :=
   (fn (u : Scalar) (i : m <= u) (j : u <= t) =>
     eq_map Scalar (Vec E) (z. W z) u (m + (u - m)) (eq_sym Scalar (m + (u - m)) u (started_last K m u))) ;
 Schema same_path_trans (X Y Z : Path K E) (a b : Scalar) (h : SamePath K E X Y a b) (k : SamePath K E Y Z a b)
@@ -246,7 +246,7 @@ Schema same_path_trans (X Y Z : Path K E) (a b : Scalar) (h : SamePath K E X Y a
       =_E Z u  by ((k u) i) j)) ;
 Schema second_glued (V W : Path K E) (m t : Scalar) (e : W m =_E V m)
     : SamePath K E W (joined K E m V (startedAt K E m W)) m t :=
-  (same_path_trans K E W (shifted K E (startedAt K E m W) m) (joined K E m V (startedAt K E m W)) m t
+  (same_path_trans K E W (laterPath K E (startedAt K E m W) m) (joined K E m V (startedAt K E m W)) m t
     (shifted_back K E W m t)
     (joined_is_second K E m V (startedAt K E m W)
       (calc W (m + 0)
@@ -902,46 +902,46 @@ Schema later_tame (s : Scalar) (A : TimeMaps K E) (L N : Scalar) (tm : TameFamil
             (calc s + t + (-(s + u)) = t + (-u) by algebra)
             ((((snd (snd (snd tm))) (s + u)) (s + t)) v)))))) ;
 Schema shifted_velocity (X B : Path K E) (s t C : Scalar) (h : HasVelocity K E X B 0 (t - s) C)
-    : HasVelocity K E (shifted K E X s) (shifted K E B s) s t C :=
+    : HasVelocity K E (laterPath K E X s) (laterPath K E B s) s t C :=
   (transport Scalar
-    (z. HasVelocity K E (shifted K E X s) (shifted K E B s) s z C)
+    (z. HasVelocity K E (laterPath K E X s) (laterPath K E B s) s z C)
     (s + (t - s))
     t
     (started_last K s t)
     (shifted_times K (d. u. v. |X v -_E X u -_E d \Scaling_E B u|_E <= d * (C * d + 0)) s (t - s) h)) ;
 Schema shifted_speed (X : Path K E) (s t M : Scalar) (h : SpeedBelow K E X 0 (t - s) M)
-    : SpeedBelow K E (shifted K E X s) s t M :=
+    : SpeedBelow K E (laterPath K E X s) s t M :=
   (transport Scalar
-    (z. SpeedBelow K E (shifted K E X s) s z M)
+    (z. SpeedBelow K E (laterPath K E X s) s z M)
     (s + (t - s))
     t
     (started_last K s t)
     (speed_shifted K E X M s (t - s) h)) ;
 Schema shifted_applied (A : TimeMaps K E) (V : Path K E) (s t : Scalar)
-    : SamePath K E (shifted K E (appliedTo K E (laterMaps K E s A) V) s) (appliedTo K E A (shifted K E V s)) s t :=
+    : SamePath K E (laterPath K E (appliedTo K E (laterMaps K E s A) V) s) (appliedTo K E A (laterPath K E V s)) s t :=
   (fn (u : Scalar) (i : s <= u) (j : u <= t) =>
     eq_map Scalar (Vec E) (z. (A z) (V (u - s))) (s + (u - s)) u (started_last K s u)) ;
 Schema later_transport (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C M : Scalar)
     (h : IsTransport K E (laterMaps K E s A) 0 (t - s) p q V C M)
-    : IsTransport K E A s t p q (shifted K E V s) C M :=
-  (is_transport K E A s t p q (shifted K E V s) C M
+    : IsTransport K E A s t p q (laterPath K E V s) C M :=
+  (is_transport K E A s t p q (laterPath K E V s) C M
     (calc V (s - s)
       =_E V 0  by group_neg_right Group s in Scalar
       =_E p    by fst (fst h))
     (snd (fst h))
     (fst (fst (snd h)))
     (snd (fst (snd h)))
-    (velocity_same K E (shifted K E V s)
-      (shifted K E (appliedTo K E (laterMaps K E s A) V) s)
-      (appliedTo K E A (shifted K E V s))
+    (velocity_same K E (laterPath K E V s)
+      (laterPath K E (appliedTo K E (laterMaps K E s A) V) s)
+      (appliedTo K E A (laterPath K E V s))
       s
       t
       C
       (shifted_applied K E A V s t)
       (shifted_velocity K E V (appliedTo K E (laterMaps K E s A) V) s t C (fst (snd (snd h)))))
     (speed_same K E
-      (shifted K E (appliedTo K E (laterMaps K E s A) V) s)
-      (appliedTo K E A (shifted K E V s))
+      (laterPath K E (appliedTo K E (laterMaps K E s A) V) s)
+      (appliedTo K E A (laterPath K E V s))
       s
       t
       (shifted_applied K E A V s t)
@@ -962,7 +962,7 @@ Schema short_transport (complete : SupremumLaw K) (B : IsBanach K E)
           (exists_elim
             (V. i. (exists_elim
                 (C. j. (exists_elim
-                    (M. k. (transports_by K E A s t p q (shifted K E V s) C M
+                    (M. k. (transports_by K E A s t p q (laterPath K E V s) C M
                         (later_transport K E A s t p q V C M k)))
                     j))
                 i))

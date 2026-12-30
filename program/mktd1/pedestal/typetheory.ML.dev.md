@@ -1,6 +1,6 @@
 # Local Development Context for `program/mktd1/pedestal/typetheory.ML`
 
-> **Parent Ruleset**: Read `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `PROJECT.dev.md` first.
+> **Parent Ruleset**: Read `FACTBOOK.md` and `PROJECT.dev.md` first.
 
 ## Epistemic & Type-Level Rationale
 - **`[WHY:OFF_BY_ONE_EXPRESSION_STORAGE]`**:

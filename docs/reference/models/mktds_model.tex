@@ -264,13 +264,15 @@ $\mathcal T$ proves every ground formula, by \emph{falsity} and weakening; the c
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) A theorem has no side condition, and $H$, $p$ are ground, so $H^\sigma=H$ and $p^\sigma=p$ for every $\sigma$; use Theorem~\ref{thm:schemes}. (b) By (a), $\mathcal T$ proves the statement of the side condition. If this does not hold, $\mathcal T$ refutes it by Theorem~\ref{thm:statement}. (c) By (a) and Theorem~\ref{thm:T}, $\mathcal T$ is consistent if $M$ exists; use (b).
+(a) A theorem has no side condition, and $H$, $p$ are ground, so $H^\sigma=H$ and $p^\sigma=p$ for every $\sigma$; use Theorem~\ref{thm:schemes}. (b) By (a), $\mathcal T$ proves the statement of the side condition. If this does not hold, $\mathcal T$ refutes it by Theorem~\ref{thm:statement}. (c) The first sentence follows from (a) and Theorem~\ref{thm:T}.
+For the second, ZFC with $\kappa$ proves that $M$ exists, so by Theorem~\ref{thm:T} it proves that $\bot$ has no derivation in $\mathcal T$. If there were such a derivation, ZFC would prove
+that it exists, because a derivation is a finite object that can be checked step by step. Then ZFC with $\kappa$ would be inconsistent. So $\mathcal T$ is consistent; use (a) and (b).
 \end{proof}
 
 \begin{remark}[\code{rest} can leave more than is needed]\label{rem:exact}
 Lemma~\ref{lem:rest}(a) has one direction, and the other one is false for schemes. Let $x$ and $y$ be two \code{MV}, and let $K$ say that $y$ is not free in $T$. Of the side condition ``$T$ is free for $x$ in $\forall y.\,P$'', \code{rest} leaves ``$T$ is
 free for $x$ in $P$''. Put the name $v$ for both $x$ and $y$, the variable $w$ for $T$, and $\forall w.\,v\in v$ for $P$. Then $K$ holds, and the first side condition holds, because $x$ is not free in $\forall v.\,P$; the second does not hold. So the scheme lacks an instance that it could have. This does no harm to
-soundness, and a comment in the pedestal that calls the side conditions that are left exact is wrong in this case. For a ground side condition with nothing known, \code{rest} decides exactly.
+soundness. For a ground side condition with nothing known, \code{rest} decides exactly.
 \end{remark}
 
 \begin{remark}[Definitions]

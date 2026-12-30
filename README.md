@@ -1,5 +1,7 @@
 # set_theory_prover (Obelisk)
 
+To work on the code, begin with the one-page guide [`PROJECT.dev.md`](PROJECT.dev.md).
+
 Obelisk is a proof assistant for **MKTD1A, MKTD2 and MKTD3**. These systems formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
 `docs/reference/extensions.txt`. Obelisk is written in Standard ML and runs with Poly/ML. A linter
@@ -104,7 +106,9 @@ type of numbers with a theorem about all such programs ([explanation](docs/expla
 server that is proved to answer each request in time ([explanation](docs/explain/LATER.md)). The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
-### Check one file
+### Check one file, or what has changed
+
+`./obelisk check` without a file runs the checks that the changes since `main` need.
 
 `./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
 `inspect` and `interpret` (`./obelisk --help`).
@@ -172,7 +176,7 @@ use "../examples/guarded_definitions.ML";
 |---|---|
 | `program/` | the SML sources, one folder per system (`nbgt/`, `mktds/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
-| `tools/` | `verify_pedestals.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
+| `tools/` | programs that check, generate and publish: `docs/reference/COMMANDS.md` |
 | `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
@@ -183,6 +187,5 @@ use "../examples/guarded_definitions.ML";
 - `docs/want/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
 - `docs/reference/glossary.txt`, `docs/decided/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/mktd1/site/glossary_page.ML`).
 - `docs/explain/`: design rationale, papers and tutorials.
-- `PROJECT.dev.md`: workflow and commands for contributors and agents.
 
-Issues are tracked in the local GitLab (project id 3).
+Issues are tracked on [GitHub](https://github.com/georgydunaev/set_theory_prover/issues).
