@@ -26,9 +26,9 @@ abbrevFm AdjointAt (S : Operator E) (x z : Vec) := (Forall (y : Vec) -> inner z 
 # ---- the adjoint at one vector ----
 
 # linear as a map from E to E over the scalars of E
-Schema linear_into_own (S : Operator E) (l : IsLinear E S) : LinearInto E (overOwn E) S :=
+Schema linear_into_own (S : Operator E) (l : IsLinearOperator E S) : LinearInto E (overOwn E) S :=
   (both (Additive (vectors E) (vectors E) S)
-    (KeepsMultiples C (vectors E) (vectors E) (scale_of E) (scale_of E) S)
+    (MapKeepsMultiples C (vectors E) (vectors E) (scale_of E) (scale_of E) S)
     (fst l)
     (snd l)) ;
 
@@ -41,7 +41,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # S* x exists, for every x, and only once
-Schema adjoint_vector (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S) (c : Real)
+Schema adjoint_vector (h : HilbertSpace E) (S : Operator E) (l : IsLinearOperator E S) (c : Real)
     (b : OperatorBoundedBy E S c) (x : Vec) : (Exists (z : Vec) * OnlyOne E (y. AdjointAt E S x y) z) :=
   adjoint_between_vector em E (overOwn E) S h (linear_into_own E S l) c b x ;
 
@@ -119,12 +119,12 @@ open inner_signs E ;
 # Example: the S and T of the example of IsAdjoint with c = 1.
 # Counterexample: the same with c = 1/2, as T(1, 0) has the length 1.
 abbrevFm AdjointOperator (S : Operator E) (c : Real) (T : Operator E) :=
-  Both (IsAdjoint E S T) (Both (IsLinear E T) (OperatorBoundedBy E T c)) ;
+  Both (IsAdjoint E S T) (Both (IsLinearOperator E T) (OperatorBoundedBy E T c)) ;
 
 # (g) every bound of S is one of S*, and every bound of S* is one of S: |S*| = |S|
-Schema adjoint_linear (S T : Operator E) (t : IsAdjoint E S T) : IsLinear E T :=
+Schema adjoint_linear (S T : Operator E) (t : IsAdjoint E S T) : IsLinearOperator E T :=
   (pair
-    (a. KeepsMultiples C (vectors E) (vectors E) (scale_of E) (scale_of E) T)
+    (a. MapKeepsMultiples C (vectors E) (vectors E) (scale_of E) (scale_of E) T)
     (adjoint_map_additive E (overOwn E) S T t)
     (adjoint_map_multiples E (overOwn E) S T t)) ;
 
@@ -140,14 +140,14 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # Definition 7.4.5: S has an adjoint
-Schema adjoint_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S)
+Schema adjoint_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (S : Operator E) (l : IsLinearOperator E S)
     (c : Real) (b : OperatorBoundedBy E S c) : (Exists (T : Operator E) * AdjointOperator E S c T) :=
   (exists_elim
     (T. a. (exists_intro (T. AdjointOperator E S c T) T
         (both (IsAdjoint E S T)
-          (Both (IsLinear E T) (OperatorBoundedBy E T c))
+          (Both (IsLinearOperator E T) (OperatorBoundedBy E T c))
           a
-          (both (IsLinear E T) (OperatorBoundedBy E T c) (adjoint_linear E S T a)
+          (both (IsLinearOperator E T) (OperatorBoundedBy E T c) (adjoint_linear E S T a)
             (adjoint_bound E S c b T a)))))
     ((uc (fn (x z : Vec) => AdjointAt E S x z)) (fn (x : Vec) => adjoint_vector em E h S l c b x))) ;
 
@@ -194,7 +194,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # ker S = (ran S*)^perp and ker S* = (ran S)^perp
-Schema kernel_is_perp (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S) (c : Real)
+Schema kernel_is_perp (h : HilbertSpace E) (S : Operator E) (l : IsLinearOperator E S) (c : Real)
     (b : OperatorBoundedBy E S c) : SameSet (vectors E) (KernelSet E S) (PerpOf E (AdjointRange E S)) :=
   (pair
     (i. Included (vectors E) (PerpOf E (AdjointRange E S)) (KernelSet E S))
@@ -287,7 +287,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # S is injective if and only if the range of S* is dense
-Schema injective_dense (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S) (c : Real)
+Schema injective_dense (h : HilbertSpace E) (S : Operator E) (l : IsLinearOperator E S) (c : Real)
     (b : OperatorBoundedBy E S c) (i : IsInjective E S) : IsDense E (AdjointRange E S) :=
   (fn (x : Vec) =>
     (((snd (closure_double_perp em E h (AdjointRange E S) (adjoint_range_subspace E S))) x)
@@ -301,7 +301,7 @@ Schema injective_dense (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S) 
               in Vec
           =_C 0_C        by group_hom_zero (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s))))) ;
 
-Schema dense_injective (h : HilbertSpace E) (S : Operator E) (l : IsLinear E S) (c : Real)
+Schema dense_injective (h : HilbertSpace E) (S : Operator E) (l : IsLinearOperator E S) (c : Real)
     (b : OperatorBoundedBy E S c) (d : IsDense E (AdjointRange E S)) : IsInjective E S :=
   (fn (x y : Vec) (e : S x = S y) =>
     (group_sub_zero (vectors E) x y

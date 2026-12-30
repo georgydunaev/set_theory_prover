@@ -115,7 +115,8 @@ struct
     else raise TypeError (name ^ ": the name is already used")
   fun projectionSignature ctx = List.app declared ctx
 
-  (* The names that assume and checkDecl have declared, in any signature. define refuses them.
+  (* The names that assume and checkDecl have declared, in any signature. define refuses them. extend and define each test
+     a name and enter it in one step (DependentDefinitions.alone).
      [WHY] GitHub #207: conversion unfolds a definition by its name in every signature. With P declared in one signature
      and defined in another, the definition changed what was already checked in the first one, and two such
      definitions made a cycle P == Q == (P -> False), which proves False. So a name is declared or defined, never both. *)
@@ -124,7 +125,10 @@ struct
   in
     fun wasDeclared name = List.exists (fn n => n = name) (!names)
     fun extend (ctx : Context) (name, ty) : Context =
-      (if wasDeclared name then () else names := name :: !names; ctx @ [(name, ty)])
+      (alone (fn () =>
+         if not (List.null (definitionsOf name)) then raise TypeError (name ^ ": the name is already used")
+         else if wasDeclared name then () else names := name :: !names);
+       ctx @ [(name, ty)])
   end
 
   (* Every free variable of a type in ctx and of the terms is the name of an entry of ctx.
@@ -939,16 +943,16 @@ struct
   in
     (* A caller-supplied context is the signature for this invocation. Recursion
        below binders cannot promote local variables into constants. *)
-    fun infer ctx t = (projectionSignature ctx; scoped ctx [t]; inferIn ctx ctx t)
-    fun check ctx t expectedTy = (projectionSignature ctx; scoped ctx [t, expectedTy]; checkIn ctx ctx t expectedTy)
-    fun sortOf ctx a = (projectionSignature ctx; scoped ctx [a]; sortOfIn ctx ctx a)
-    fun setElemented ctx a = (scoped ctx [a]; setElementedIn ctx ctx a)
+    fun infer ctx t = withOneTable (fn () => (projectionSignature ctx; scoped ctx [t]; inferIn ctx ctx t))
+    fun check ctx t expectedTy = withOneTable (fn () => (projectionSignature ctx; scoped ctx [t, expectedTy]; checkIn ctx ctx t expectedTy))
+    fun sortOf ctx a = withOneTable (fn () => (projectionSignature ctx; scoped ctx [a]; sortOfIn ctx ctx a))
+    fun setElemented ctx a = withOneTable (fn () => (scoped ctx [a]; setElementedIn ctx ctx a))
     (* strict MKTD2 (#8231): violations of a term already accepted by check/infer in ctx *)
-    fun strictViolations ctx t = (scoped ctx [t]; strictViolationsIn ctx ctx t)
+    fun strictViolations ctx t = withOneTable (fn () => (scoped ctx [t]; strictViolationsIn ctx ctx t))
     (* the same for a schema: returns its type and symbol parameters and the violations *)
-    fun strictSchema ctx t = (scoped ctx [t]; strictSchemaIn ctx ctx t)
+    fun strictSchema ctx t = withOneTable (fn () => (scoped ctx [t]; strictSchemaIn ctx ctx t))
     (* R7: the type of an MKTD1A symbol (a constant with class arguments, used only applied) *)
-    fun symbolType ctx t = (scoped ctx [t]; symbolTypeIn ctx ctx t)
+    fun symbolType ctx t = withOneTable (fn () => (scoped ctx [t]; symbolTypeIn ctx ctx t))
   end
 
   (* Check declaration and return new context entry *)
@@ -1052,13 +1056,17 @@ struct
           else case List.find mentions (definitionTable ()) of
                  NONE => ()
                | SOME d' => raise TypeError ("definition " ^ c ^ ": the name is already used in the definition of " ^ definitionHead d')
+        val state = List.length (definitionTable ())
         val _ = checkDefinition ctx d
+        (* false: another thread has added a definition since the check, which then does not count (withOneTable) *)
+        fun enter () =
+          List.length (definitionTable ()) = state andalso
+          (case definitionsOf c of
+             [] => (unused (); recordTypesUsed ctx d; appendDefinition d; true)
+           | [d'] => d = d' orelse raise TypeError ("definition " ^ c ^ ": there is another definition of it")
+           | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"))
       in
-        (case definitionsOf c of
-           [] => (unused (); recordTypesUsed ctx d; appendDefinition d)
-         | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
-         | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
-        ctx @ [(c, ty)]
+        if alone enter then ctx @ [(c, ty)] else define ctx d
       end
   end
 
