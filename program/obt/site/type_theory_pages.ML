@@ -1,12 +1,13 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a theory file: of MKTD3 (mktd3_pages.ML), and of a type theory without a pedestal
    (ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
-   record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
+   record for each Type block with its rules (type_declarations.ML) and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.
    Loaded by the generators of these systems, after html_common.ML,
    minimal_system_pages.ML and obt_type_checker.ML. *)
 
 use "obt/obt_labels.ML";
+use "obt/site/type_declarations.ML";
 
 structure TypeTheoryPages =
 struct
@@ -129,25 +130,55 @@ local
   fun under N premises said =
     if List.null premises then said []
     else let val (shown, scope) = declared (premise N) [] premises in shown ^ " " ^ judgement "follows from the premises before it" (s_derives, "|-") ^ " " ^ said scope end
-  fun rule_text (N : notation) ({ premises, subject, other, ty } : Rule) =
-    under N premises (fn scope =>
-      typing N scope (#operand N scope subject ^ (case other of NONE => "" | SOME u =>
-        " " ^ judgement "is equal by definition to" (s_def_eqv, "=COMP=") ^ " " ^ #operand N scope u)) ty)
+  fun judged (N : notation) ({ subject, other, ty, ... } : Rule) scope =
+    typing N scope (#operand N scope subject ^ (case other of NONE => "" | SOME u =>
+      " " ^ judgement "is equal by definition to" (s_def_eqv, "=COMP=") ^ " " ^ #operand N scope u)) ty
+  fun rule_text (N : notation) (rule as { premises, ... } : Rule) = under N premises (judged N rule)
 
-  (* A rule is named by the symbol it is about and its section, as in eq_formation: a rule never has the name of a symbol (decision
-     systems/rule-and-symbol-names). (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
-  fun rule_name (section, rule as { subject, ... } : Rule) =
-    case subject of
-        Sym _ => about rule ^ "_" ^ String.map Char.toLower section
-      | _ => if section = "Introduction" then "inclusion" else "element_is_type"
-  (* the second and later rules of one name get a number *)
-  fun distinct names =
+  structure D = TypeDeclarations
+  (* A Type block as an entry: the line of its name, which has the parameters, and its rules without them.
+     [WHY] The parameters are the first premises of each rule. They are declared once, so in every rule a sign of a parameter leads to
+     the line of the name. *)
+  fun declaration (N : notation) (b, sections : (string * Rule list) list, written : D.written) : string * MinimalSystemPages.part list =
     let
-      fun go (_, []) = []
-        | go (earlier, n :: rest) =
-            let val k = List.length (List.filter (fn m => m = n) earlier)
-            in (if k = 0 then n else n ^ "_" ^ Int.toString (k + 1)) :: go (n :: earlier, rest) end
-    in go ([], names) end
+      val count = #parameters written
+      val parameters = case List.concat (List.map #2 sections) of [] => [] | { premises, ... } :: _ => List.take (premises, count)
+      val (shown, scope) = List.foldl (fn (p, (shown, scope)) => let val (s, scope) = premise N scope p in ("(" ^ s ^ ")" :: shown, scope) end) ([], []) parameters
+      fun text (rule as { premises, ... } : Rule) =
+        case List.drop (premises, count) of
+            [] => judged N rule scope
+          | own => let val (premises, inner) = declared (premise N) scope own
+                   in premises ^ " " ^ judgement "follows from the premises before it" (s_derives, "|-") ^ " " ^ judged N rule inner end
+      (* the comments and the rules in the order of the file; a section without a rule is named with the comment that says why *)
+      fun section (_, [], [], done) = List.rev done
+        | section (s, D.Remark line :: rest, rules, done) = section (s, rest, rules, RemarkPart line :: done)
+        | section (s, D.Rule :: rest, rule :: rules, done) = section (s, rest, rules, RulePart rule :: done)
+        | section (s, _, _, _) = raise Fail ("type_theory_pages.ML: the rules of " ^ b ^ ", " ^ s ^ " were not found in the text")
+      fun until (item as D.Section _) = false | until _ = true
+      fun front (x :: xs) = if until x then let val (a, rest) = front xs in (x :: a, rest) end else ([], x :: xs) | front [] = ([], [])
+      fun parts (D.Section s :: items, (s', rules) :: sections) =
+            let
+              val (own, rest) = front items
+              val () = if s = s' then () else raise Fail ("type_theory_pages.ML: the sections of " ^ b ^ " were not found in the text")
+              val named = ListPair.zip (D.names (b, s, rules), List.map text rules)
+            in
+              (if null rules then [EmptyPart (b ^ "." ^ D.short s, List.mapPartial (fn D.Remark line => SOME line | _ => NONE) own)]
+               else section (s, own, named, [])) @ parts (rest, sections)
+            end
+        | parts ([], []) = []
+        | parts _ = raise Fail ("type_theory_pages.ML: the sections of " ^ b ^ " were not found in the text")
+    in (String.concatWith " " (List.rev shown), List.map RemarkPart (#above written) @ parts (#items written, sections)) end
+
+  (* The rules of a Const block that are rules of the system: each belongs to a constant of the block, as in wn.typing. *)
+  fun constant_rules (typings : (string * Rule) list, computations : Rule list) =
+    let
+      val first = #1 (hd typings)
+      fun owner rule = case #subject rule of Sym (f, _) => if List.exists (fn (n, _) => n = f) typings then f else first | _ => first
+      fun of_constant (name, typing) =
+        let val own = List.filter (fn r => owner r = name) computations
+        in (hd (D.names (name, "Typing", [typing])), "Typing", typing) ::
+           ListPair.map (fn (n, r) => (n, "Computation", r)) (D.names (name, "Computation", own), own) end
+    in List.concat (List.map of_constant typings) end
 
   fun badge_of section =
     case section of
@@ -169,7 +200,7 @@ local
 in
   type notation = notation
   (* for library_rows.ML *)
-  val (under, rule_text, rule_name, distinct) = (under, rule_text, rule_name, distinct)
+  val (under, rule_text, declaration) = (under, rule_text, declaration)
   (* The pages of a theory file. source: how the pages name the file; path: from program/, or an absolute path; source_text: see
      MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
@@ -247,15 +278,21 @@ in
       val assumed = "Assumed. The type checker of theory files accepted it as well formed when this page was generated."
       fun is_operation ((name, _) :: _) = List.exists (fn c => c = name) operations
         | is_operation [] = false
-      val rules = List.concat (List.map
-        (fn TypeBlock (b, sections) => List.concat (List.map (fn (s, rs) => List.map (fn r => (b, s, r)) rs) sections)
-          | ConstBlock (typings, computations) =>
-              if is_operation typings
-              then List.map (fn (_, r) => (#1 (hd typings), "Typing", r)) typings @
-                   List.map (fn r => (#1 (hd typings), "Computation", r)) computations
-              else []
+      (* the rules with their names: (name, (block, section, rule)) *)
+      val named = List.concat (List.map
+        (fn TypeBlock (b, sections) => List.concat (List.map (fn (s, rs) =>
+              ListPair.map (fn (n, r) => (n, (b, s, r))) (D.names (b, s, rs), rs)) sections)
+          | ConstBlock (block as (typings, _)) =>
+              if is_operation typings then List.map (fn (n, s, r) => (n, (#1 (hd typings), s, r))) (constant_rules block) else []
           | _ => []) blocks)
-      val named = ListPair.zip (distinct (List.map (fn (_, s, r) => rule_name (s, r)) rules), rules)
+      (* the comments of the Type and Const blocks *)
+      val written : D.written HashArray.hash = HashArray.hash 1024
+      val () = List.app (fn (_, name, w) => HashArray.update (written, name, w)) (D.read ["Type", "Const"] whole)
+      fun written_of name = case HashArray.sub (written, name) of SOME w => w | NONE => raise Fail (source ^ ": the block " ^ name ^ " does not begin a line")
+      val declarations : (string * part list) HashArray.hash = HashArray.hash 256
+      val () = List.app (fn TypeBlock (b, sections) => HashArray.update (declarations, b, declaration N (b, sections, written_of b)) | _ => ()) blocks
+      fun parts_of b = case HashArray.sub (declarations, b) of SOME (_, parts) => parts | NONE => []
+      fun remarks name = if isSome (HashArray.sub (declarations, name)) then [] else case HashArray.sub (written, name) of SOME w => #above w | NONE => []
 
       (* a symbol -> the first rule that gives it a type *)
       val introduced : string HashArray.hash = HashArray.hash 1024
@@ -265,8 +302,12 @@ in
           | (Sym (f, _), _) => if isSome (HashArray.sub (introduced, f)) then () else HashArray.update (introduced, f, name)
           | _ => ()) named
       fun entry_of symbol = HashArray.sub (introduced, symbol)
-      (* [WHY] The page of a rule lists the proofs that cite it, and a proof names the symbol. *)
-      val citations = List.map (fn (user, cited) => (user, List.map (fn n => Option.getOpt (entry_of n, n)) cited)) (ObtLabels.citations blocks)
+      (* [WHY] The page of a type or a rule lists the proofs that cite it, and a proof names the symbol. *)
+      fun cited_entry n = case entry_of n of
+          NONE => n
+        | SOME rule => (case List.find (fn (name, _) => name = rule) named of
+              SOME (_, (b, _, _)) => if isSome (HashArray.sub (declarations, b)) then b else rule | NONE => rule)
+      val citations = List.map (fn (user, cited) => (user, List.map cited_entry cited)) (ObtLabels.citations blocks)
 
       (* an axiom that gives a symbol a type and is no statement, such as choice of LEAN4, is a Const block that is named in axioms *)
       fun rule_record (name, (b, section, rule)) num =
@@ -279,6 +320,11 @@ in
          fields = [("Rule", formula_cell (rule_text rule)), ("Block of the file", shown b), ("Status", assumed),
                    ("Source", in_file)],
          text = rule_text rule}
+      fun type_record b num =
+        {kind = type_declaration, folder = "types", badge = ("badge-def", "Type declaration"), num = num, name = b,
+         fields = (case #1 (valOf (HashArray.sub (declarations, b))) of "" => [] | parameters => [("Parameters", formula_cell parameters)]) @
+                  [("Status", assumed), ("Source", in_file)],
+         text = #1 (valOf (HashArray.sub (declarations, b)))}
       (* [WHY] An axiom with parameters is cited with all of them, as the type checker declares it. *)
       fun axiom_record (name, premises, st) num =
         let
@@ -345,7 +391,7 @@ in
       fun merge ((t, rs) :: (t', rs') :: rest) = if t = t' then merge ((t, rs @ rs') :: rest) else (t, rs) :: merge ((t', rs') :: rest)
         | merge groups = groups
       fun rules_of b = List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named)
-      fun rule_records (TypeBlock (b, _)) = SOME (b, rules_of b)
+      fun rule_records (TypeBlock (b, _)) = SOME (b, [type_record b])
         | rule_records (ConstBlock (typings as (b, _) :: _, _)) = if is_operation typings then SOME (b, rules_of b) else NONE
         | rule_records (AxiomBlock (a as (name, _, _))) = SOME (name, [axiom_record a])
         | rule_records _ = NONE
@@ -391,7 +437,10 @@ in
       val sections = if headings then sections_by_headings (lines_of whole) else sections_by_kind ()
       val levels = Vector.fromList (List.map #1 sections)
       fun json_texts names = "[" ^ commas (List.map (fn n => "\"" ^ json_escape n ^ "\"") names) ^ "]"
+      fun json_rule (RulePart (name, rule)) = SOME ("{\"name\": \"" ^ json_escape name ^ "\", \"statement\": \"" ^ json_escape (M.plain rule) ^ "\"}")
+        | json_rule _ = NONE
       fun json ({ name, ... } : record) =
+        (case List.mapPartial json_rule (parts_of name) of [] => [] | rules => [("rules", "[" ^ commas rules ^ "]")]) @
         (case below name of [] => [] | lines => [("where", json_texts (List.map MarkedSigns.plain lines))]) @
         (case origins_of name of
             [] => []
@@ -400,7 +449,8 @@ in
       publish_with
         {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
          below = List.map (fn line => "where " ^ line) o below, json = json,
-         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries, signs = fn s => s}
+         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries, signs = fn s => s,
+         remarks = remarks, parts = parts_of}
         {system = system, generator = generator, source = source, source_text = source_text,
          subtitle = subtitle, articles = articles, citations = citations,
          about = about_html ^
