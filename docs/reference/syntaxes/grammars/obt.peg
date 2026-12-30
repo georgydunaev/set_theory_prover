@@ -41,7 +41,7 @@ binder    <- ('W' / 'M') '(' NAME ':' term ')' '|' term
 argument  <- '(' (NAME '.')+ body ')' / term
 body      <- &NAME inside / term
 notation  <- 'Notation' NAME group* ';' (let / open)* 'End' ';'
-section   <- 'Section' group+ ';' (let / open / section / discouraged / checked / local names? ';')* 'End' ';'
+section   <- 'Section' group* ';' (let / open / section / discouraged / checked / local names? ';')* 'End' ';'
 local     <- 'Axm' NAME group* ':' expr
            / ('Schema' / 'Thm' / 'abbrevTerm' / 'abbrevPrf') NAME group* ':' expr ':=' expr
            / ('abbrevType' / 'abbrevFm') NAME group* ':=' expr
