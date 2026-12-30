@@ -210,32 +210,28 @@ abbrevFm SameQuotient (d : (Fraction intRing)) (e : (Fraction intRing)) := (Same
 # Example: d = 2/4: the rational number 1/2 with its proof.
 abbrevType RatOf (d : (Fraction intRing)) := (Sigma (q : Rat) * (SameQuotient (ratFraction q) d)) ;
 
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+let x - y := (rsub R x y) ;
+
 # ---- every fraction has a rational number ----
 
 # c - q/m = z/n if q/m = p/n and z + p = c n
-Schema ceiling_value (R : CommutativeRing) (c : (rel R)) (z : (rel R)) (p : (rel R)) (q : (rel R)) (m : (rel R)) (n : (rel R)) (h : (Id (rel R) (rmul R q n) (rmul R p m))) (k : (Id (rel R) (radd R z p) (rmul R c n)))
-    : (Id (rel R) (rmul R (rsub R (rmul R c m) q) n) (rmul R z m)) :=
-  (eq_trans (rel R) (rmul R (rsub R (rmul R c m) q) n) (radd R (rmul R (rmul R c m) n) (rmul R (rneg R q) n)) (rmul R z m)
-    (ring_distrib_right R (rmul R c m) (rneg R q) n)
-    (eq_trans (rel R) (radd R (rmul R (rmul R c m) n) (rmul R (rneg R q) n)) (rsub R (rmul R (rmul R c m) n) (rmul R q n)) (rmul R z m)
-      (eq_map (rel R) (rel R) (u. (radd R (rmul R (rmul R c m) n) u)) (rmul R (rneg R q) n) (rneg R (rmul R q n)) (ring_neg_mul R q n))
-      (eq_trans (rel R) (rsub R (rmul R (rmul R c m) n) (rmul R q n)) (rsub R (rmul R (rmul R c m) n) (rmul R p m)) (rmul R z m)
-        (eq_map (rel R) (rel R) (u. (rsub R (rmul R (rmul R c m) n) u)) (rmul R q n) (rmul R p m) h)
-        (eq_trans (rel R) (rsub R (rmul R (rmul R c m) n) (rmul R p m)) (rsub R (rmul R c (rmul R m n)) (rmul R p m)) (rmul R z m)
-          (eq_map (rel R) (rel R) (u. (rsub R u (rmul R p m))) (rmul R (rmul R c m) n) (rmul R c (rmul R m n)) (rmul_assoc R c m n))
-          (eq_trans (rel R) (rsub R (rmul R c (rmul R m n)) (rmul R p m)) (rsub R (rmul R c (rmul R n m)) (rmul R p m)) (rmul R z m)
-            (eq_map (rel R) (rel R) (u. (rsub R (rmul R c u) (rmul R p m))) (rmul R m n) (rmul R n m) (rmul_comm R m n))
-            (eq_trans (rel R) (rsub R (rmul R c (rmul R n m)) (rmul R p m)) (rsub R (rmul R (rmul R c n) m) (rmul R p m)) (rmul R z m)
-              (eq_map (rel R) (rel R) (u. (rsub R u (rmul R p m))) (rmul R c (rmul R n m)) (rmul R (rmul R c n) m) (eq_sym (rel R) (rmul R (rmul R c n) m) (rmul R c (rmul R n m)) (rmul_assoc R c n m)))
-              (eq_trans (rel R) (rsub R (rmul R (rmul R c n) m) (rmul R p m)) (rsub R (rmul R (radd R z p) m) (rmul R p m)) (rmul R z m)
-                (eq_map (rel R) (rel R) (u. (rsub R (rmul R u m) (rmul R p m))) (rmul R c n) (radd R z p) (eq_sym (rel R) (radd R z p) (rmul R c n) k))
-                (eq_trans (rel R) (rsub R (rmul R (radd R z p) m) (rmul R p m)) (rsub R (radd R (rmul R z m) (rmul R p m)) (rmul R p m)) (rmul R z m)
-                  (eq_map (rel R) (rel R) (u. (rsub R u (rmul R p m))) (rmul R (radd R z p) m) (radd R (rmul R z m) (rmul R p m)) (ring_distrib_right R z p m))
-                  (eq_trans (rel R) (rsub R (radd R (rmul R z m) (rmul R p m)) (rmul R p m)) (radd R (rmul R z m) (rsub R (rmul R p m) (rmul R p m))) (rmul R z m)
-                    (gassoc (additive R) (rmul R z m) (rmul R p m) (rneg R (rmul R p m)))
-                    (eq_trans (rel R) (radd R (rmul R z m) (rsub R (rmul R p m) (rmul R p m))) (radd R (rmul R z m) (rzero R)) (rmul R z m)
-                      (eq_map (rel R) (rel R) (u. (radd R (rmul R z m) u)) (rsub R (rmul R p m) (rmul R p m)) (rzero R) (group_neg_right (additive R) (rmul R p m)))
-                      (group_zero_right (additive R) (rmul R z m)))))))))))) ;
+Schema ceiling_value (c z p q m n : F) (h : q * n = p * m) (k : z + p = c * n) : (c * m - q) * n = z * m :=
+  calc (c * m - q) * n
+    = c * m * n + (-q) * n     by ring_distrib_right R (c * m) (-q) n
+    = c * m * n - q * n        by eq_map F F (u. c * m * n + u) ((-q) * n) (-(q * n)) (ring_neg_mul R q n)
+    = c * m * n - p * m        by h
+    = c * (m * n) - p * m      by rmul_assoc R c m n
+    = c * (n * m) - p * m      by rmul_comm R m n
+    = c * n * m - p * m        by sym rmul_assoc R c n m
+    = (z + p) * m - p * m      by sym k
+    = z * m + p * m - p * m    by ring_distrib_right R z p m
+    = z * m + (p * m - p * m)  by gassoc G (z * m) (p * m) (-(p * m))
+    = z * m + 0                by group_neg_right G (p * m)
+    = z * m                    by group_zero_right G (z * m) ;
+
+End ;
 
 # the same ratio, with the denominators p + r + 1 and q + s + 1
 Schema code_cross (p : Nat) (r : Nat) (q : Nat) (s : Nat) (h : (Id Nat (times p (succ s)) (times q (succ r))))
@@ -276,26 +272,31 @@ Schema rat_exists (d : (Fraction intRing))
   (rat_of_parts d (ceiling_exists (fst d) (snd d))
     (code_exists (fst (snd (ceiling_exists (fst d) (snd d)))) (fst (snd (snd (ceiling_exists (fst d) (snd d))))))) ;
 
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+let x - y := (rsub R x y) ;
+
 # ---- only one ----
 
 # c - p/m = d - q/n, without quotients
-Schema ceiling_difference (R : CommutativeRing) (c : (rel R)) (d : (rel R)) (p : (rel R)) (q : (rel R)) (m : (rel R)) (n : (rel R)) (h : (Id (rel R) (rmul R (rsub R (rmul R c m) p) n) (rmul R (rsub R (rmul R d n) q) m)))
-    : (Id (rel R) (radd R (rmul R (rsub R c d) (rmul R m n)) (rmul R q m)) (rmul R p n)) :=
-  (eq_trans (rel R) (radd R (rmul R (radd R c (rneg R d)) (rmul R m n)) (rmul R q m)) (radd R (radd R (rmul R c (rmul R m n)) (rneg R (rmul R d (rmul R m n)))) (rmul R q m)) (rmul R p n)
-      (eq_map (rel R) (rel R) (u. (radd R u (rmul R q m))) (rmul R (radd R c (rneg R d)) (rmul R m n)) (radd R (rmul R c (rmul R m n)) (rneg R (rmul R d (rmul R m n)))) (ring_sub_mul R c d (rmul R m n)))
-      (group_sub_solve (additive R) (rmul R c (rmul R m n)) (rmul R p n) (rmul R d (rmul R m n)) (rmul R q m)
-        # c (m n) - p n = (c m - p) n = (d n - q) m = d (m n) - q m
-        (eq_trans (rel R) (radd R (rmul R c (rmul R m n)) (rneg R (rmul R p n))) (radd R (rmul R (rmul R c m) n) (rneg R (rmul R p n))) (radd R (rmul R d (rmul R m n)) (rneg R (rmul R q m)))
-      (eq_map (rel R) (rel R) (u. (radd R u (rneg R (rmul R p n)))) (rmul R c (rmul R m n)) (rmul R (rmul R c m) n) (eq_sym (rel R) (rmul R (rmul R c m) n) (rmul R c (rmul R m n)) (rmul_assoc R c m n)))
-      (eq_trans (rel R) (radd R (rmul R (rmul R c m) n) (rneg R (rmul R p n))) (rmul R (radd R (rmul R c m) (rneg R p)) n) (radd R (rmul R d (rmul R m n)) (rneg R (rmul R q m)))
-      (eq_sym (rel R) (rmul R (radd R (rmul R c m) (rneg R p)) n) (radd R (rmul R (rmul R c m) n) (rneg R (rmul R p n))) (ring_sub_mul R (rmul R c m) p n))
-      (eq_trans (rel R) (rmul R (radd R (rmul R c m) (rneg R p)) n) (rmul R (radd R (rmul R d n) (rneg R q)) m) (radd R (rmul R d (rmul R m n)) (rneg R (rmul R q m)))
-      h
-      (eq_trans (rel R) (rmul R (radd R (rmul R d n) (rneg R q)) m) (radd R (rmul R (rmul R d n) m) (rneg R (rmul R q m))) (radd R (rmul R d (rmul R m n)) (rneg R (rmul R q m)))
-      (ring_sub_mul R (rmul R d n) q m)
-      (eq_map (rel R) (rel R) (u. (radd R u (rneg R (rmul R q m)))) (rmul R (rmul R d n) m) (rmul R d (rmul R m n)) (eq_trans (rel R) (rmul R (rmul R d n) m) (rmul R d (rmul R n m)) (rmul R d (rmul R m n))
-      (rmul_assoc R d n m)
-      (eq_map (rel R) (rel R) (u. (rmul R d u)) (rmul R n m) (rmul R m n) (rmul_comm R n m)))))))))) ;
+# In the proof: c (m n) - p n = (c m - p) n = (d n - q) m = d (m n) - q m
+Schema ceiling_difference (c d p q m n : F) (h : (c * m - p) * n = (d * n - q) * m)
+    : (c - d) * (m * n) + q * m = p * n :=
+  calc (c + (-d)) * (m * n) + q * m
+    = c * (m * n) + (-(d * (m * n))) + q * m  by ring_sub_mul R c d (m * n)
+    = p * n
+        by (group_sub_solve G (c * (m * n)) (p * n) (d * (m * n)) (q * m)
+          (calc c * (m * n) + (-(p * n))
+            = c * m * n + (-(p * n))    by sym rmul_assoc R c m n
+            = (c * m + (-p)) * n        by sym ring_sub_mul R (c * m) p n
+            = (d * n + (-q)) * m        by h
+            = d * n * m + (-(q * m))    by ring_sub_mul R (d * n) q m
+            = d * (m * n) + (-(q * m))
+                by (calc d * n * m
+                  = d * (n * m)  by rmul_assoc R d n m
+                  = d * (m * n)  by rmul_comm R n m))) ;
+
+End ;
 
 # k K + v = u among the integers
 Schema nat_multiple (k : Nat) (K : Nat) (u : Nat) (v : Nat) (h : (Id (rel intRing) (radd intRing (rmul intRing (zNat k) (zNat K)) (zNat v)) (zNat u)))

@@ -53,7 +53,14 @@ abbrevFm ProductAbove (E : InnerProductSpace) (z : (Vector E)) (x : (Vector E)) 
   (Exists (r : (el (Rx E))) * (Both (Id (el (Cx E)) (creal E r) (ip E z x)) (le E (rtimes E m (nsq E x)) r))) ;
 abbrevFm IsBoundedBelow (E : InnerProductSpace) (A : (PartialOperator E)) (m : (el (Rx E))) :=
   (Forall (x : (Vector E)) -> (Forall (z : (Vector E)) -> (Forall (a : ((A x) z)) -> (ProductAbove E z x m)))) ;
-Schema bounds_add (K : OrderedField) (a : (rel (ring K))) (m : (rel (ring K))) (n : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) a n) (rmul (ring K) m n)) (rmul (ring K) (radd (ring K) a m) n)) :=
-  (eq_sym (rel (ring K)) (rmul (ring K) (radd (ring K) a m) n) (radd (ring K) (rmul (ring K) a n) (rmul (ring K) m n)) (ring_distrib_right (ring K) a m n)) ;
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+
+Schema bounds_add (a m n : Scalar) : a * n + m * n = (a + m) * n :=
+  eq_sym Scalar ((a + m) * n) (a * n + m * n) (ring_distrib_right Ring a m n) ;
+
+End ;
+
 Schema perturbed_lower_bound (E : InnerProductSpace) (A : (PartialOperator E)) (B : (Operator E)) (a : (el (Rx E))) (h : (IsBoundedBelow E A a)) (m : (el (Rx E))) (g : (Forall (x : (Vector E)) -> (ProductAbove E (B x) x m))) : (IsBoundedBelow E (perturbedGraph E A B) (gadd (Rx E) a m)) :=
   (fn (x : (Vector E)) => (fn (z : (Vector E)) => (fn (i : (((perturbedGraph E A B) x) z)) => (exists_elim (y. j. (exists_elim (r. k. (exists_elim (s. l. (exists_intro (r. (Both (Id (el (Cx E)) (creal E r) (ip E z x)) (le E (rtimes E (gadd (Rx E) a m) (nsq E x)) r))) (gadd (Rx E) r s) (both (Id (el (Cx E)) (creal E (gadd (Rx E) r s)) (ip E z x)) (le E (rtimes E (gadd (Rx E) a m) (nsq E x)) (gadd (Rx E) r s)) (eq_trans (el (Cx E)) (creal E (gadd (Rx E) r s)) (gadd (Cx E) (creal E r) (creal E s)) (ip E z x) (creal_add E r s) (eq_trans (el (Cx E)) (gadd (Cx E) (creal E r) (creal E s)) (gadd (Cx E) (ip E y x) (ip E (B x) x)) (ip E z x) (eq_map2 (el (Cx E)) (el (Cx E)) (el (Cx E)) (p. q. (gadd (Cx E) p q)) (creal E r) (ip E y x) (creal E s) (ip E (B x) x) (fst k) (fst l)) (eq_trans (el (Cx E)) (gadd (Cx E) (ip E y x) (ip E (B x) x)) (ip E (gadd (vectors E) y (B x)) x) (ip E z x) (eq_sym (el (Cx E)) (ip E (gadd (vectors E) y (B x)) x) (gadd (Cx E) (ip E y x) (ip E (B x) x)) (ip_add_left E y (B x) x)) (eq_map (Vector E) (el (Cx E)) (p. (ip E p x)) (gadd (vectors E) y (B x)) z (snd j))))) (fle_eq (RealField E) (radd (ring (RealField E)) (rmul (ring (RealField E)) a (nsq E x)) (rmul (ring (RealField E)) m (nsq E x))) (rtimes E (gadd (Rx E) a m) (nsq E x)) (gadd (Rx E) r s) (gadd (Rx E) r s) (bounds_add (RealField E) a m (nsq E x)) (refl (gadd (Rx E) r s)) (fle_add_both (RealField E) (rmul (ring (RealField E)) a (nsq E x)) r (rmul (ring (RealField E)) m (nsq E x)) s (snd k) (snd l)))))) (g x))) (((h x) y) (fst j)))) i)))) ;
