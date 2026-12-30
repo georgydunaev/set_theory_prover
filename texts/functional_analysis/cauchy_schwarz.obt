@@ -57,19 +57,19 @@ open inner_signs E ;
 # |x|^2 y - <x, y> x, a multiple of the part of y that is orthogonal to x
 # x and y are vectors of E.
 # Example: in R^2 for x = (2, 0) and y = (1, 1) it is 4 (1, 1) - 2 (2, 0) = (0, 4).
-abbrevTerm Residual (x y : Vec) : Vec := complex (sqnorm x) * y - inner x y * x ;
+abbrevTerm Residual (x y : Vec) : Vec := complex (sqnorm x) \Scaling y - inner x y \Scaling x ;
 Schema residual_orthogonal (x y : Vec) : inner x (Residual E x y) =_C 0_C :=
-  calc inner x (complex (sqnorm x) * y - inner x y * x)
-    =_C inner x (complex (sqnorm x) * y) -_C inner x (inner x y * x)
-        by (group_hom_sub (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s) (complex (sqnorm x) * y)
-          (inner x y * x))
+  calc inner x (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+    =_C inner x (complex (sqnorm x) \Scaling y) -_C inner x (inner x y \Scaling x)
+        by (group_hom_sub (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s) (complex (sqnorm x) \Scaling y)
+          (inner x y \Scaling x))
     =_C complex (sqnorm x) *_C inner x y -_C complex (sqnorm x) *_C inner x y
-        by (group_add_eq C (inner x (complex (sqnorm x) * y)) (complex (sqnorm x) *_C inner x y)
-          (-_C inner x (inner x y * x))
+        by (group_add_eq C (inner x (complex (sqnorm x) \Scaling y)) (complex (sqnorm x) *_C inner x y)
+          (-_C inner x (inner x y \Scaling x))
           (-_C (complex (sqnorm x) *_C inner x y))
           (ip_scale_right E (complex (sqnorm x)) x y)
-          (eq_map Complex Complex (t. -_C t) (inner x (inner x y * x)) (complex (sqnorm x) *_C inner x y)
-            (calc inner x (inner x y * x)
+          (eq_map Complex Complex (t. -_C t) (inner x (inner x y \Scaling x)) (complex (sqnorm x) *_C inner x y)
+            (calc inner x (inner x y \Scaling x)
               =_C inner x y *_C inner x x           by ip_scale_right E (inner x y) x x
               =_C inner x y *_C complex (sqnorm x)  by sym square_real E x
               =_C complex (sqnorm x) *_C inner x y
@@ -87,45 +87,45 @@ Schema ip_product (x y : Vec) : inner y x *_C inner x y =_C complex (sqabs (inne
 Schema residual_square (x y : Vec)
     : sqnorm (Residual E x y) =_R sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y)) :=
   (creal_injective E
-    (sqnorm (complex (sqnorm x) * y - inner x y * x))
+    (sqnorm (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
     (sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y)))
-    (calc complex (sqnorm (complex (sqnorm x) * y - inner x y * x))
-      =_C inner (complex (sqnorm x) * y - inner x y * x) (complex (sqnorm x) * y - inner x y * x)
-          by square_real E (complex (sqnorm x) * y - inner x y * x)
-      =_C inner (complex (sqnorm x) * y) (complex (sqnorm x) * y - inner x y * x) -_C inner (inner x y * x) (complex (sqnorm x) * y - inner x y * x)
+    (calc complex (sqnorm (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
+      =_C inner (complex (sqnorm x) \Scaling y - inner x y \Scaling x) (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+          by square_real E (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+      =_C inner (complex (sqnorm x) \Scaling y) (complex (sqnorm x) \Scaling y - inner x y \Scaling x) -_C inner (inner x y \Scaling x) (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
           by (group_hom_sub (vectors E) C
-            (r. inner r (complex (sqnorm x) * y - inner x y * x))
-            (r. s. ip_add_left E r s (complex (sqnorm x) * y - inner x y * x))
-            (complex (sqnorm x) * y)
-            (inner x y * x))
+            (r. inner r (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
+            (r. s. ip_add_left E r s (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
+            (complex (sqnorm x) \Scaling y)
+            (inner x y \Scaling x))
       =_C complex (sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y))) -_C 0_C
           by (group_add_eq C
-            (inner (complex (sqnorm x) * y) (complex (sqnorm x) * y - inner x y * x))
+            (inner (complex (sqnorm x) \Scaling y) (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
             (complex (sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y))))
-            (-_C inner (inner x y * x) (complex (sqnorm x) * y - inner x y * x))
+            (-_C inner (inner x y \Scaling x) (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
             (-_C 0_C)
-            (calc inner (complex (sqnorm x) * y) (complex (sqnorm x) * y - inner x y * x)
-              =_C conj (complex (sqnorm x)) *_C inner y (complex (sqnorm x) * y - inner x y * x)
-                  by ip_scale_left E (complex (sqnorm x)) y (complex (sqnorm x) * y - inner x y * x)
-              =_C complex (sqnorm x) *_C inner y (complex (sqnorm x) * y - inner x y * x)  by cbar_real E (sqnorm x)
+            (calc inner (complex (sqnorm x) \Scaling y) (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+              =_C conj (complex (sqnorm x)) *_C inner y (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+                  by ip_scale_left E (complex (sqnorm x)) y (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+              =_C complex (sqnorm x) *_C inner y (complex (sqnorm x) \Scaling y - inner x y \Scaling x)  by cbar_real E (sqnorm x)
               =_C complex (sqnorm x) *_C complex (sqnorm x *_R sqnorm y -_R sqabs (inner x y))
-                  by (calc inner y (complex (sqnorm x) * y - inner x y * x)
-                    =_C inner y (complex (sqnorm x) * y) -_C inner y (inner x y * x)
+                  by (calc inner y (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+                    =_C inner y (complex (sqnorm x) \Scaling y) -_C inner y (inner x y \Scaling x)
                         by (group_hom_sub (vectors E) C (r. inner y r) (r. s. ip_add_right E y r s)
-                          (complex (sqnorm x) * y)
-                          (inner x y * x))
+                          (complex (sqnorm x) \Scaling y)
+                          (inner x y \Scaling x))
                     =_C complex (sqnorm x *_R sqnorm y) -_C complex (sqabs (inner x y))
-                        by (group_add_eq C (inner y (complex (sqnorm x) * y)) (complex (sqnorm x *_R sqnorm y))
-                          (-_C inner y (inner x y * x))
+                        by (group_add_eq C (inner y (complex (sqnorm x) \Scaling y)) (complex (sqnorm x *_R sqnorm y))
+                          (-_C inner y (inner x y \Scaling x))
                           (-_C complex (sqabs (inner x y)))
-                          (calc inner y (complex (sqnorm x) * y)
+                          (calc inner y (complex (sqnorm x) \Scaling y)
                             =_C complex (sqnorm x) *_C inner y y
                                 by ip_scale_right E (complex (sqnorm x)) y y
                             =_C complex (sqnorm x) *_C complex (sqnorm y)  by sym square_real E y
                             =_C complex (sqnorm x *_R sqnorm y)            by sym creal_mul E (sqnorm x) (sqnorm y))
-                          (eq_map Complex Complex (t. -_C t) (inner y (inner x y * x))
+                          (eq_map Complex Complex (t. -_C t) (inner y (inner x y \Scaling x))
                             (complex (sqabs (inner x y)))
-                            (calc inner y (inner x y * x)
+                            (calc inner y (inner x y \Scaling x)
                               =_C inner x y *_C inner y x      by ip_scale_right E (inner x y) y x
                               =_C inner y x *_C inner x y
                                   by rmul_comm (cf_ring (field_of E)) (inner x y) (inner y x)
@@ -136,11 +136,11 @@ Schema residual_square (x y : Vec)
               =_C complex (sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y)))
                   by sym creal_mul E (sqnorm x) (sqnorm x *_R sqnorm y -_R sqabs (inner x y)))
             (eq_map Complex Complex (t. -_C t)
-              (inner (inner x y * x) (complex (sqnorm x) * y - inner x y * x))
+              (inner (inner x y \Scaling x) (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
               0_C
-              (calc inner (inner x y * x) (complex (sqnorm x) * y - inner x y * x)
-                =_C conj (inner x y) *_C inner x (complex (sqnorm x) * y - inner x y * x)
-                    by ip_scale_left E (inner x y) x (complex (sqnorm x) * y - inner x y * x)
+              (calc inner (inner x y \Scaling x) (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+                =_C conj (inner x y) *_C inner x (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+                    by ip_scale_left E (inner x y) x (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
                 =_C conj (inner x y) *_C 0_C                                      by residual_orthogonal E x y
                 =_C 0_C
                     by ring_mul_zero (cf_ring (field_of E)) (conj (inner x y)))))
@@ -179,11 +179,11 @@ Schema cauchy_schwarz (x y : Vec) : sqabs (inner x y) <=_R sqnorm x *_R sqnorm y
           (square_nonneg E x)
           n
           (fle_eq Reals 0_R 0_R
-            (sqnorm (complex (sqnorm x) * y - inner x y * x))
+            (sqnorm (complex (sqnorm x) \Scaling y - inner x y \Scaling x))
             (sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y)))
             (refl 0_R)
             (residual_square E x y)
-            (square_nonneg E (complex (sqnorm x) * y - inner x y * x))))))
+            (square_nonneg E (complex (sqnorm x) \Scaling y - inner x y \Scaling x))))))
     (feq_or_ne Reals (sqnorm x) 0_R)) ;
 
 # the same with norms: |<x, y>|^2 is at most (|x| |y|)^2
@@ -202,11 +202,11 @@ Schema cauchy_schwarz_norms (n : Map (vectors E) R) (nq : NormOf E n) (x y : Vec
 
 # Equality gives |x|^2 y = <x, y> x, so x and y are linearly dependent; and it holds if y = a x.
 Schema cauchy_schwarz_equality (x y : Vec) (e : sqabs (inner x y) =_R sqnorm x *_R sqnorm y)
-    : Id (el (vectors E)) (complex (sqnorm x) * y) (inner x y * x) :=
-  (group_sub_zero (vectors E) (complex (sqnorm x) * y) (inner x y * x)
+    : Id (el (vectors E)) (complex (sqnorm x) \Scaling y) (inner x y \Scaling x) :=
+  (group_sub_zero (vectors E) (complex (sqnorm x) \Scaling y) (inner x y \Scaling x)
     (square_definite E
-      (complex (sqnorm x) * y - inner x y * x)
-      (calc sqnorm (complex (sqnorm x) * y - inner x y * x)
+      (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
+      (calc sqnorm (complex (sqnorm x) \Scaling y - inner x y \Scaling x)
         =_R sqnorm x *_R (sqnorm x *_R sqnorm y -_R sqabs (inner x y))  by residual_square E x y
         =_R sqnorm x *_R 0_R
             by (calc sqnorm x *_R sqnorm y -_R sqabs (inner x y)
@@ -214,7 +214,7 @@ Schema cauchy_schwarz_equality (x y : Vec) (e : sqabs (inner x y) =_R sqnorm x *
                   by eq_map Real Real (t. -_R t) (sqabs (inner x y)) (sqnorm x *_R sqnorm y) e at -_R sqabs (inner x y)
               =_R 0_R                                              by group_neg_right R (sqnorm x *_R sqnorm y))
         =_R 0_R                                                         by ring_mul_zero (ring Reals) (sqnorm x)))) ;
-Schema cauchy_schwarz_dependent (x y : Vec) (a : Complex) (e : Id (el (vectors E)) y (a * x))
+Schema cauchy_schwarz_dependent (x y : Vec) (a : Complex) (e : Id (el (vectors E)) y (a x))
     : sqabs (inner x y) =_R sqnorm x *_R sqnorm y :=
   (creal_injective E (sqabs (inner x y)) (sqnorm x *_R sqnorm y)
     (calc complex (sqabs (inner x y))
@@ -222,16 +222,16 @@ Schema cauchy_schwarz_dependent (x y : Vec) (a : Complex) (e : Id (el (vectors E
       =_C inner y x *_C inner x y                    by sym ip_hermitian E y x
       =_C inner y x *_C (a *_C inner x x)
           by (calc inner x y
-            =_C inner x (a * x)  by e in el (vectors E)
+            =_C inner x (a x)  by e in el (vectors E)
             =_C a *_C inner x x  by ip_scale_right E a x x)
       =_C inner y x *_C a *_C inner x x
           by sym rmul_assoc (cf_ring (field_of E)) (inner y x) a (inner x x)
       =_C inner y y *_C inner x x
           by (calc inner y x *_C a
             =_C a *_C inner y x  by rmul_comm (cf_ring (field_of E)) (inner y x) a
-            =_C inner y (a * x)  by sym ip_scale_right E a y x
+            =_C inner y (a x)  by sym ip_scale_right E a y x
             =_C inner y y
-                by sym eq_map (el (vectors E)) Complex (t. inner y t) y (a * x) e at inner y (a * x))
+                by sym eq_map (el (vectors E)) Complex (t. inner y t) y (a x) e at inner y (a x))
       =_C inner x x *_C inner y y                    by rmul_comm (cf_ring (field_of E)) (inner y y) (inner x x)
       =_C complex (sqnorm x) *_C complex (sqnorm y)
           by (ring_mul_eq (cf_ring (field_of E)) (inner x x) (complex (sqnorm x)) (inner y y)
@@ -241,11 +241,11 @@ Schema cauchy_schwarz_dependent (x y : Vec) (a : Complex) (e : Id (el (vectors E
       =_C complex (sqnorm x *_R sqnorm y)            by sym creal_mul E (sqnorm x) (sqnorm y))) ;
 
 # Proposition 7.1.6: |a x|^2 = |a|^2 |x|^2, |x| = 0 only for x = 0, and |x + y| <= |x| + |y|
-Schema square_scale (a : Complex) (x : Vec) : sqnorm (a * x) =_R sqabs a *_R sqnorm x :=
-  (creal_injective E (sqnorm (a * x)) (sqabs a *_R sqnorm x)
-    (calc complex (sqnorm (a * x))
-      =_C inner (a * x) (a * x)                     by square_real E (a * x)
-      =_C conj a *_C inner x (a * x)                by ip_scale_left E a x (a * x)
+Schema square_scale (a : Complex) (x : Vec) : sqnorm (a x) =_R sqabs a *_R sqnorm x :=
+  (creal_injective E (sqnorm (a x)) (sqabs a *_R sqnorm x)
+    (calc complex (sqnorm (a x))
+      =_C inner (a x) (a x)                     by square_real E (a x)
+      =_C conj a *_C inner x (a x)                by ip_scale_left E a x (a x)
       =_C conj a *_C (a *_C inner x x)              by ip_scale_right E a x x
       =_C conj a *_C a *_C inner x x                by sym rmul_assoc (cf_ring (field_of E)) (conj a) a (inner x x)
       =_C complex (sqabs a) *_C complex (sqnorm x)

@@ -31,6 +31,9 @@ use "{REPO}/program/mktd3/theories/mktd3_types.obt";
 abbrevFm Same (A : type) (x : A) (y : A) := (Id A x y) ;
 Schema same (A : type) (x : A) : (Same A x x) :=
   (refl A x) ;
+abbrevTerm scaled (E : type) (c : E) (x : E) : E := x ;
+abbrevTerm gzero (E : type) (e : E) : E := e ;
+Schema twice (E : type) (c : E) (x : E) : (Id E (scaled E c (scaled E c x)) x) := (refl E x) ;
 '''
 USES = '''use "../base/pairs.obt";
 Schema again (A : type) (x : A) : (Same A x x) := (same A x) ;
@@ -47,7 +50,7 @@ class LibraryOutlines(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
             made = library_outlines.Outlines(SPEC, texts, folder)
             one, two = [made.page(library) for library in made.libraries]
-        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("again", "2.1")])
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("scaled", "1.3"), ("gzero", "1.4"), ("twice", "1.5"), ("again", "2.1")])
         self.assertIn(library_outlines.REST + " (1)", one)
         self.assertIn("# Said of the file.", one)
         self.assertNotIn("Not on the page", one)
@@ -57,6 +60,10 @@ class LibraryOutlines(unittest.TestCase):
         self.assertIn('<a class="ol-name" href="../texts/base/pairs.html#L12">same</a>', one)
         self.assertIn('href="../texts/base/pairs.html#L13" data-last="L13"', one)
         self.assertIn('href="#Same"', one)
+        # the sign of an operation leads to it and names the structure; its definition and a use without a sign show the name
+        self.assertIn('<a href="#scaled" class="sym-link" title="a number times a vector of E">⋅</a>', one)
+        self.assertIn("(c ⋅ (c ⋅ x)) = x", re.sub(r"<[^>]+>", "", one))
+        self.assertIn("scaled(E, c, x) := x", re.sub(r"<[^>]+>", "", one))
         self.assertIn('href="../MKTD3/outline.html"', one)
         self.assertIn('href="../One/outline.html#Same"', two)
         self.assertNotIn('href="@', one + two)

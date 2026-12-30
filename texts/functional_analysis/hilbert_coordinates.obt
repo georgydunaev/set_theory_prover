@@ -40,7 +40,7 @@ abbrevFm LinkLinear (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E :
     (f : IntoNormed K H E) :=
   (Both
     (Forall (x y : el H) -> f (gadd H x y) =_E f x +_E f y)
-    (Forall (c : Scalar) (x : el H) -> f ((s c) x) =_E c *_E f x)) ;
+    (Forall (c : Scalar) (x : el H) -> f ((s c) x) =_E c \Scaling_E f x)) ;
 
 # f maps H to E, and g maps E back to H; each undoes the other.
 # Example: f x = 2 x and g y = y/2 on R.
@@ -453,7 +453,7 @@ Schema step_scale (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : N
   (eq_map (Vec E) (PairOf K E (fieldNormed K))
     (z. vpair K E (fieldNormed K) z (c * snd x))
     (f ((s c) (fst x)))
-    (c *_E f (fst x))
+    (c \Scaling_E f (fst x))
     (((snd l) c) (fst x))) ;
 Schema step_linear (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) (l : LinkLinear K H s q E f)
@@ -818,10 +818,10 @@ Schema root_with_factor (u v : Scalar) (v0 : 0 <= v) (C : Scalar) (c : 1 <= C) (
 
 # D is a normed space with the group H, and q(x) is the square of its norm
 Schema link_to_linear (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f) : IsLinear K D E f := l ;
+    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f) : IsLinear K D E f := l ;
 Schema link_from_add (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f)
-    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f g) (y z : Vec E)
+    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f)
+    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f g) (y z : Vec E)
     : g (y +_E z) =_D g y +_D g z :=
   calc g (y +_E z)
     =_D g (f (g y +_D g z))
@@ -831,21 +831,21 @@ Schema link_from_add (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K 
         in Vec E
     =_D g y +_D g z          by (fst i) (g y +_D g z) ;
 Schema link_from_scale (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f)
-    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f g) (c : Scalar) (y : Vec E)
-    : g (c *_E y) =_D c *_D g y :=
-  calc g (c *_E y)
-    =_D g (f (c *_D g y))
-        by sym (calc f (c *_D g y)
-          =_E c *_E f (g y)  by ((snd l) c) (g y)
-          =_E c *_E y        by (snd i) y) in Vec E
-    =_D c *_D g y          by (fst i) (c *_D g y) ;
+    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f)
+    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f g) (c : Scalar) (y : Vec E)
+    : g (c y) =_D c \Scaling_D g y :=
+  calc g (c y)
+    =_D g (f (c \Scaling_D g y))
+        by sym (calc f (c \Scaling_D g y)
+          =_E c \Scaling_E f (g y)  by ((snd l) c) (g y)
+          =_E c y        by (snd i) y) in Vec E
+    =_D c \Scaling_D g y          by (fst i) (c \Scaling_D g y) ;
 Schema link_from_linear (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f)
-    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f g) : IsLinear K E D g :=
+    (l : LinkLinear K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f)
+    (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f g) : IsLinear K E D g :=
   (both
     (Forall (y z : Vec E) -> g (y +_E z) =_D g y +_D g z)
-    (Forall (c : Scalar) (y : Vec E) -> g (c *_E y) =_D c *_D g y)
+    (Forall (c : Scalar) (y : Vec E) -> g (c y) =_D c \Scaling_D g y)
     (fn (y z : Vec E) => link_from_add K D E q f g l i y z)
     (fn (c : Scalar) (y : Vec E) => link_from_scale K D E q f g l i c y)) ;
 
@@ -856,22 +856,22 @@ abbrevFm SquareOfNorm (D : NormedSpace K) (q : SquareOn K (vecs D)) :=
   (Forall (x : Vec D) -> |x|_D * |x|_D = q x) ;
 Schema link_to_bound (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
     (e : SquareOfNorm K D q) (C : Scalar)
-    (b : LinkBounds K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f C) (x : Vec D)
+    (b : LinkBounds K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f C) (x : Vec D)
     : |f x|_E <= C * |x|_D :=
   (root_with_factor K (|f x|_E) (|x|_D) (norm_nonneg K D x) C (fst b)
     (transport Scalar (z. |f x|_E * |f x|_E <= C * z) (q x) (|x|_D * |x|_D)
       (eq_sym Scalar (|x|_D * |x|_D) (q x) (e x))
       (snd ((snd b) x)))) ;
 Schema link_from_bound (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (e : SquareOfNorm K D q) (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f g)
-    (C : Scalar) (b : LinkBounds K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f C) (y : Vec E)
+    (e : SquareOfNorm K D q) (i : LinkInverse K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f g)
+    (C : Scalar) (b : LinkBounds K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f C) (y : Vec E)
     : |g y|_D <= |y|_E :=
   (fle_of_square_le K (|g y|_D) (|y|_E) (norm_nonneg K E y)
     (transport Scalar (z. z <= |y|_E * |y|_E) (q (g y)) (|g y|_D * |g y|_D)
       (eq_sym Scalar (|g y|_D * |g y|_D) (q (g y)) (e (g y)))
       (transport (Vec E) (z. q (g y) <= |z|_E * |z|_E) (f (g y)) y ((snd i) y) (fst ((snd b) (g y)))))) ;
 Schema link_bounded (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
-    (e : SquareOfNorm K D q) (h : HasLink K (vecs D) (fn (c : Scalar) (x : Vec D) => c *_D x) q E f g)
+    (e : SquareOfNorm K D q) (h : HasLink K (vecs D) (fn (c : Scalar) (x : Vec D) => c x) q E f g)
     : Both (BoundedLinear K D E f) (BoundedLinear K E D g) :=
   (exists_elim
     (C. i. (both (BoundedLinear K D E f) (BoundedLinear K E D g)

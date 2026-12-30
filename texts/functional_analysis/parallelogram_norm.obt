@@ -467,36 +467,36 @@ open normed_signs K ;
 # c is a number, x and y are vectors of E. If the norm comes from an inner product, it is 0 for all c.
 # Example: 0 for all x, y and c in R^2 with the usual norm.
 abbrevTerm scaleDefect (x y : Vec E) (c : Scalar) : Scalar :=
-  normPolar K E (c *_E x) y - c * normPolar K E x y ;
+  normPolar K E (c x) y - c * normPolar K E x y ;
 Schema scale_defect_add (par : ParallelogramLaw K E) (x y : Vec E) (c d : Scalar)
     : scaleDefect K E x y (c + d) = scaleDefect K E x y c + scaleDefect K E x y d :=
   calc scaleDefect K E x y (c + d)
-    = normPolar K E (c *_E x) y + normPolar K E (d *_E x) y - (c * normPolar K E x y + d * normPolar K E x y)
-        by (group_add_eq Group (normPolar K E ((c + d) *_E x) y)
-          (normPolar K E (c *_E x) y + normPolar K E (d *_E x) y)
+    = normPolar K E (c x) y + normPolar K E (d x) y - (c * normPolar K E x y + d * normPolar K E x y)
+        by (group_add_eq Group (normPolar K E ((c + d) x) y)
+          (normPolar K E (c x) y + normPolar K E (d x) y)
           (-((c + d) * normPolar K E x y))
           (-(c * normPolar K E x y + d * normPolar K E x y))
-          (calc normPolar K E ((c + d) *_E x) y
-            = normPolar K E (c *_E x +_E d *_E x) y                  by add_scaled K E c d x in Vec E
-            = normPolar K E (c *_E x) y + normPolar K E (d *_E x) y
+          (calc normPolar K E ((c + d) x) y
+            = normPolar K E (c x +_E d x) y                  by add_scaled K E c d x in Vec E
+            = normPolar K E (c x) y + normPolar K E (d x) y
                 by (polar_additive (vecs E) K (u. normSquare K E u) (u. v. (par u) v)
                   (u. norm_square_even K E u)
-                  (c *_E x)
-                  (d *_E x)
+                  (c x)
+                  (d x)
                   y))
           (group_neg_eq Group ((c + d) * normPolar K E x y)
             (c * normPolar K E x y + d * normPolar K E x y)
             (ring_distrib_right Ring c d (normPolar K E x y))))
     = scaleDefect K E x y c + scaleDefect K E x y d
-        by (ring_sub_sum Ring (normPolar K E (c *_E x) y) (normPolar K E (d *_E x) y) (c * normPolar K E x y)
+        by (ring_sub_sum Ring (normPolar K E (c x) y) (normPolar K E (d x) y) (c * normPolar K E x y)
           (d * normPolar K E x y)) ;
 
 Schema scale_defect_one (x y : Vec E) : scaleDefect K E x y 1 = 0 :=
   calc scaleDefect K E x y 1
     = normPolar K E x y - normPolar K E x y
-        by (group_add_eq Group (normPolar K E (1 *_E x) y) (normPolar K E x y) (-(1 * normPolar K E x y))
+        by (group_add_eq Group (normPolar K E (1 x) y) (normPolar K E x y) (-(1 * normPolar K E x y))
           (-normPolar K E x y)
-          (eq_map (Vec E) Scalar (u. normPolar K E u y) (1 *_E x) x (one_scaled K E x))
+          (eq_map (Vec E) Scalar (u. normPolar K E u y) (1 x) x (one_scaled K E x))
           (group_neg_eq Group (1 * normPolar K E x y) (normPolar K E x y)
             (rone_left Ring (normPolar K E x y))))
     = 0                                      by group_neg_right Group (normPolar K E x y) ;
@@ -504,15 +504,15 @@ Schema scale_defect_one (x y : Vec E) : scaleDefect K E x y 1 = 0 :=
 Schema scale_defect_bound (x y : Vec E) (c : Scalar) (i : InUnit K c)
     : |scaleDefect K E x y c| <= (|x|_E + |y|_E) * (|x|_E + |y|_E) + (|x|_E + |y|_E) * (|x|_E + |y|_E) :=
   (fle_trans K (|scaleDefect K E x y c|)
-    (|normPolar K E (c *_E x) y| + | -(c * normPolar K E x y)|)
+    (|normPolar K E (c x) y| + | -(c * normPolar K E x y)|)
     ((|x|_E + |y|_E) * (|x|_E + |y|_E) + (|x|_E + |y|_E) * (|x|_E + |y|_E))
-    (fabs_triangle K (normPolar K E (c *_E x) y) (-(c * normPolar K E x y)))
-    (fle_add_both K (|normPolar K E (c *_E x) y|) ((|x|_E + |y|_E) * (|x|_E + |y|_E))
+    (fabs_triangle K (normPolar K E (c x) y) (-(c * normPolar K E x y)))
+    (fle_add_both K (|normPolar K E (c x) y|) ((|x|_E + |y|_E) * (|x|_E + |y|_E))
       (| -(c * normPolar K E x y)|)
       ((|x|_E + |y|_E) * (|x|_E + |y|_E))
-      (norm_polar_bound K E (c *_E x) y (|x|_E)
-        (fle_eq K (|c| * |x|_E) (|c *_E x|_E) (|x|_E) (|x|_E)
-          (eq_sym Scalar (|c *_E x|_E) (|c| * |x|_E) (norm_scaled K E c x))
+      (norm_polar_bound K E (c x) y (|x|_E)
+        (fle_eq K (|c| * |x|_E) (|c x|_E) (|x|_E) (|x|_E)
+          (eq_sym Scalar (|c x|_E) (|c| * |x|_E) (norm_scaled K E c x))
           (refl (|x|_E))
           (fscaled_le K c i (|x|_E) (norm_nonneg K E x))))
       (fle_trans K (| -(c * normPolar K E x y)|) (|normPolar K E x y|) ((|x|_E + |y|_E) * (|x|_E + |y|_E))
@@ -527,8 +527,8 @@ Schema scale_defect_bound (x y : Vec E) (c : Scalar) (i : InUnit K c)
 
 # <c x, y> = c <x, y>, without the division by 4: for c in [0, 1], for 0 <= c, and for every c
 Schema polar_scaled_unit (sup : SupremumLaw K) (par : ParallelogramLaw K E) (x y : Vec E) (c : Scalar)
-    (i : InUnit K c) : normPolar K E (c *_E x) y = c * normPolar K E x y :=
-  (group_sub_zero Group (normPolar K E (c *_E x) y) (c * normPolar K E x y)
+    (i : InUnit K c) : normPolar K E (c x) y = c * normPolar K E x y :=
+  (group_sub_zero Group (normPolar K E (c x) y) (c * normPolar K E x y)
     (additive_bounded_zero K sup (c. scaleDefect K E x y c)
       (c. d. scale_defect_add K E par x y c d)
       (scale_defect_one K E x y)
@@ -539,52 +539,52 @@ Schema polar_scaled_unit (sup : SupremumLaw K) (par : ParallelogramLaw K E) (x y
 
 # for 1 < c the vector x is (1/c) (c x), and 1/c is in [0, 1]
 Schema polar_scaled_above_one (sup : SupremumLaw K) (par : ParallelogramLaw K E) (x y : Vec E) (c : Scalar)
-    (l : 1 < c) (p : 0 < c) : normPolar K E (c *_E x) y = c * normPolar K E x y :=
-  (eq_sym Scalar (c * normPolar K E x y) (normPolar K E (c *_E x) y)
+    (l : 1 < c) (p : 0 < c) : normPolar K E (c x) y = c * normPolar K E x y :=
+  (eq_sym Scalar (c * normPolar K E x y) (normPolar K E (c x) y)
     (calc c * normPolar K E x y
-      = c * (inv c * normPolar K E (c *_E x) y)
+      = c * (inv c * normPolar K E (c x) y)
           by (calc normPolar K E x y
-            = normPolar K E (inv c *_E (c *_E x)) y
+            = normPolar K E (inv c \Scaling_E (c x)) y
                 by (calc x
-                  =_E 1 *_E x              by sym one_scaled K E x
-                  =_E inv c * c *_E x      by sym finv_left K c (fpos_ne_zero K c p) in Scalar
-                  =_E inv c *_E (c *_E x)  by mul_scaled K E (inv c) c x) in Vec E
-            = inv c * normPolar K E (c *_E x) y
-                by (polar_scaled_unit K E sup par (c *_E x) y (inv c)
+                  =_E 1 x              by sym one_scaled K E x
+                  =_E (inv c * c) x      by sym finv_left K c (fpos_ne_zero K c p) in Scalar
+                  =_E inv c \Scaling_E (c x)  by mul_scaled K E (inv c) c x) in Vec E
+            = inv c * normPolar K E (c x) y
+                by (polar_scaled_unit K E sup par (c x) y (inv c)
                   (both (0 <= inv c) (inv c <= 1) (fst (finv_pos K c p))
                     (fle_eq K (inv c * 1) (inv c) (inv c * c) 1 (ring_one_right Ring (inv c))
                       (finv_left K c (fpos_ne_zero K c p))
                       (fmul_le K 1 c (inv c) (fst (finv_pos K c p)) (fst l))))))
-      = c * inv c * normPolar K E (c *_E x) y    by sym rmul_assoc Ring c (inv c) (normPolar K E (c *_E x) y)
-      = 1 * normPolar K E (c *_E x) y            by finv_right K c (fpos_ne_zero K c p)
-      = normPolar K E (c *_E x) y                by rone_left Ring (normPolar K E (c *_E x) y))) ;
+      = c * inv c * normPolar K E (c x) y    by sym rmul_assoc Ring c (inv c) (normPolar K E (c x) y)
+      = 1 * normPolar K E (c x) y            by finv_right K c (fpos_ne_zero K c p)
+      = normPolar K E (c x) y                by rone_left Ring (normPolar K E (c x) y))) ;
 
 Schema polar_scaled_nonneg (sup : SupremumLaw K) (par : ParallelogramLaw K E) (x y : Vec E) (c : Scalar)
-    (h : 0 <= c) : normPolar K E (c *_E x) y = c * normPolar K E x y :=
+    (h : 0 <= c) : normPolar K E (c x) y = c * normPolar K E x y :=
   (or_elim (c <= 1) (1 < c)
-    (normPolar K E (c *_E x) y = c * normPolar K E x y)
+    (normPolar K E (c x) y = c * normPolar K E x y)
     (l. polar_scaled_unit K E sup par x y c (both (0 <= c) (c <= 1) h l))
     (l. polar_scaled_above_one K E sup par x y c l (fle_lt_trans K 0 1 c (fst (fzero_lt_one K)) l))
     (fle_or_lt K c 1)) ;
 
-Schema polar_scaled_neg (x y : Vec E) (c : Scalar) (e : normPolar K E (c *_E x) y = c * normPolar K E x y)
-    : normPolar K E ((-c) *_E x) y = (-c) * normPolar K E x y :=
-  calc normPolar K E ((-c) *_E x) y
-    = normPolar K E (-_E (c *_E x)) y
-        by group_hom_neg Group (vecs E) (c. c *_E x) (c. d. add_scaled K E c d x) c in Vec E
-    = -normPolar K E (c *_E x) y
-        by polar_neg_left (vecs E) K (u. normSquare K E u) (u. norm_square_even K E u) (c *_E x) y
+Schema polar_scaled_neg (x y : Vec E) (c : Scalar) (e : normPolar K E (c x) y = c * normPolar K E x y)
+    : normPolar K E ((-c) x) y = (-c) * normPolar K E x y :=
+  calc normPolar K E ((-c) x) y
+    = normPolar K E (-_E (c x)) y
+        by group_hom_neg Group (vecs E) (c. c \Scaling_E x) (c. d. add_scaled K E c d x) c in Vec E
+    = -normPolar K E (c x) y
+        by polar_neg_left (vecs E) K (u. normSquare K E u) (u. norm_square_even K E u) (c x) y
     = -(c * normPolar K E x y)
-        by group_neg_eq Group (normPolar K E (c *_E x) y) (c * normPolar K E x y) e at -normPolar K E (c *_E x) y
+        by group_neg_eq Group (normPolar K E (c x) y) (c * normPolar K E x y) e at -normPolar K E (c x) y
     = (-c) * normPolar K E x y         by sym ring_neg_mul Ring c (normPolar K E x y) ;
 
 Schema polar_scaled (sup : SupremumLaw K) (par : ParallelogramLaw K E) (x y : Vec E) (c : Scalar)
-    : normPolar K E (c *_E x) y = c * normPolar K E x y :=
+    : normPolar K E (c x) y = c * normPolar K E x y :=
   (or_elim (0 <= c) (c < 0)
-    (normPolar K E (c *_E x) y = c * normPolar K E x y)
+    (normPolar K E (c x) y = c * normPolar K E x y)
     (h. polar_scaled_nonneg K E sup par x y c h)
     (l. (transport Scalar
-        (u. normPolar K E (u *_E x) y = u * normPolar K E x y)
+        (u. normPolar K E (u \Scaling_E x) y = u * normPolar K E x y)
         (-(-c))
         c
         (group_neg_neg Group c)
@@ -635,7 +635,7 @@ abbrevFm FormAdditive (g(x : Vec E)(y : Vec E) : Scalar) :=
 # Example: g(x, y) = x1 y1 + x2 y2 on R^2.
 # Counterexample: g(x, y) = |x1| y1, as c = -1 gives no change of sign.
 abbrevFm FormHomogeneous (g(x : Vec E)(y : Vec E) : Scalar) :=
-  (Forall (c : Scalar) (x y : Vec E) -> g (c *_E x) y = c * g x y) ;
+  (Forall (c : Scalar) (x y : Vec E) -> g (c x) y = c * g x y) ;
 
 # g(x, x) = |x|^2, so the norm of E comes from g.
 # Example: g(x, y) = x1 y1 + x2 y2 on R^2 with the usual norm.
@@ -667,10 +667,10 @@ Schema norm_form_additive (par : ParallelogramLaw K E) (x x' y : Vec E)
         by rdistrib Ring half (half * normPolar K E x y) (half * normPolar K E x' y) ;
 
 Schema norm_form_scaled (sup : SupremumLaw K) (par : ParallelogramLaw K E) (c : Scalar) (x y : Vec E)
-    : normForm K E (c *_E x) y = c * normForm K E x y :=
-  calc normForm K E (c *_E x) y
+    : normForm K E (c x) y = c * normForm K E x y :=
+  calc normForm K E (c x) y
     = half * (half * (c * normPolar K E x y))
-        by (eq_map Scalar Scalar (u. half * (half * u)) (normPolar K E (c *_E x) y) (c * normPolar K E x y)
+        by (eq_map Scalar Scalar (u. half * (half * u)) (normPolar K E (c x) y) (c * normPolar K E x y)
           (polar_scaled K E sup par x y c))
     = half * (c * (half * normPolar K E x y))  by ring_mul_left_comm Ring half c (normPolar K E x y)
     = c * normForm K E x y                     by ring_mul_left_comm Ring half c (half * normPolar K E x y) ;

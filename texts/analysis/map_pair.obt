@@ -133,7 +133,7 @@ Schema pair_linear (E F G : NormedSpace K) (L : Fun K E F) (M : Fun K E G) (h : 
         (sumAdd (vecs F) (vecs G) (vpair K F G (L x) (M x)) (vpair K F G (L y) (M y)))))
     (Forall (c : Scalar) (x : Vec E) ->
       (Id (PairOf K F G)
-        (vpair K F G (L (c *_E x)) (M (c *_E x)))
+        (vpair K F G (L (c x)) (M (c x)))
         (pairScale K F G c (vpair K F G (L x) (M x)))))
     (fn (x y : Vec E) =>
       (sum_pair_eq (vecs F) (vecs G)
@@ -143,7 +143,7 @@ Schema pair_linear (E F G : NormedSpace K) (L : Fun K E F) (M : Fun K E G) (h : 
         (((fst k) x) y)))
     (fn (c : Scalar) (x : Vec E) =>
       (sum_pair_eq (vecs F) (vecs G)
-        (vpair K F G (L (c *_E x)) (M (c *_E x)))
+        (vpair K F G (L (c x)) (M (c x)))
         (pairScale K F G c (vpair K F G (L x) (M x)))
         (((snd h) c) x)
         (((snd k) c) x)))) ;
@@ -288,23 +288,23 @@ abbrevTerm addMap (F : NormedSpace K) : Fun K (normedProduct K F F) F :=
 Schema first_linear (E F : NormedSpace K) : IsLinear K (normedProduct K E F) E (firstMap K E F) :=
   (both
     (Forall (p q : PairOf K E F) -> fst p +_E fst q =_E fst p +_E fst q)
-    (Forall (c : Scalar) (p : PairOf K E F) -> c *_E fst p =_E c *_E fst p)
+    (Forall (c : Scalar) (p : PairOf K E F) -> c \Scaling_E fst p =_E c \Scaling_E fst p)
     (fn (p q : PairOf K E F) => refl (fst p +_E fst q))
-    (fn (c : Scalar) (p : PairOf K E F) => refl (c *_E fst p))) ;
+    (fn (c : Scalar) (p : PairOf K E F) => refl (c \Scaling_E fst p))) ;
 Schema second_linear (E F : NormedSpace K) : IsLinear K (normedProduct K E F) F (secondMap K E F) :=
   (both
     (Forall (p q : PairOf K E F) -> snd p +_F snd q =_F snd p +_F snd q)
-    (Forall (c : Scalar) (p : PairOf K E F) -> c *_F snd p =_F c *_F snd p)
+    (Forall (c : Scalar) (p : PairOf K E F) -> c \Scaling_F snd p =_F c \Scaling_F snd p)
     (fn (p q : PairOf K E F) => refl (snd p +_F snd q))
-    (fn (c : Scalar) (p : PairOf K E F) => refl (c *_F snd p))) ;
+    (fn (c : Scalar) (p : PairOf K E F) => refl (c \Scaling_F snd p))) ;
 Schema add_linear (F : NormedSpace K) : IsLinear K (normedProduct K F F) F (addMap K F) :=
   (both
     (Forall (p q : PairOf K F F) ->
       fst p +_F fst q +_F (snd p +_F snd q) =_F fst p +_F snd p +_F (fst q +_F snd q))
-    (Forall (c : Scalar) (p : PairOf K F F) -> c *_F fst p +_F c *_F snd p =_F c *_F (fst p +_F snd p))
+    (Forall (c : Scalar) (p : PairOf K F F) -> c \Scaling_F fst p +_F c \Scaling_F snd p =_F c \Scaling_F (fst p +_F snd p))
     (fn (p q : PairOf K F F) => group_medial (vecs F) (fst p) (fst q) (snd p) (snd q))
     (fn (c : Scalar) (p : PairOf K F F) =>
-      (eq_sym (Vec F) (c *_F (fst p +_F snd p)) (c *_F fst p +_F c *_F snd p)
+      (eq_sym (Vec F) (c \Scaling_F (fst p +_F snd p)) (c \Scaling_F fst p +_F c \Scaling_F snd p)
         (scaled_add K F c (fst p) (snd p))))) ;
 
 # u <= x + y gives u <= 1 (x + y)
@@ -342,50 +342,50 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # a (b v) = b (a v),   c (v - w) = c v - c w,   (c - d) v = c v - d v
-Schema scaled_exchange (F : NormedSpace K) (a b : Scalar) (v : Vec F) : a *_F (b *_F v) =_F b *_F (a *_F v) :=
-  calc a *_F (b *_F v)
-    =_F a * b *_F v      by sym mul_scaled K F a b v
-    =_F b * a *_F v      by rmul_comm Ring a b in Scalar
-    =_F b *_F (a *_F v)  by mul_scaled K F b a v ;
-Schema scaled_sub (F : NormedSpace K) (c : Scalar) (v w : Vec F) : c *_F (v -_F w) =_F c *_F v -_F c *_F w :=
-  group_hom_sub (vecs F) (vecs F) (z. c *_F z) (z. z'. scaled_add K F c z z') v w ;
-Schema sub_scaled (F : NormedSpace K) (c d : Scalar) (v : Vec F) : (c - d) *_F v =_F c *_F v -_F d *_F v :=
-  group_hom_sub Group (vecs F) (t. t *_F v) (s. t. add_scaled K F s t v) c d ;
+Schema scaled_exchange (F : NormedSpace K) (a b : Scalar) (v : Vec F) : a (b v) =_F b (a v) :=
+  calc a (b v)
+    =_F (a * b) v      by sym mul_scaled K F a b v
+    =_F (b * a) v      by rmul_comm Ring a b in Scalar
+    =_F b (a v)  by mul_scaled K F b a v ;
+Schema scaled_sub (F : NormedSpace K) (c : Scalar) (v w : Vec F) : c (v -_F w) =_F c v -_F c w :=
+  group_hom_sub (vecs F) (vecs F) (z. c \Scaling_F z) (z. z'. scaled_add K F c z z') v w ;
+Schema sub_scaled (F : NormedSpace K) (c d : Scalar) (v : Vec F) : (c - d) v =_F c v -_F d v :=
+  group_hom_sub Group (vecs F) (t. t \Scaling_F v) (s. t. add_scaled K F s t v) c d ;
 
 abbrevTerm ScalarPair (F : NormedSpace K) : Large := PairOf K (fieldNormed K) F ;
 abbrevTerm scalarProduct (F : NormedSpace K) : NormedSpace K := normedProduct K (fieldNormed K) F ;
 abbrevTerm scaleMap (F : NormedSpace K) : Fun K (scalarProduct K F) F :=
-  (fn (p : ScalarPair K F) => fst p *_F snd p) ;
+  (fn (p : ScalarPair K F) => fst p \Scaling_F snd p) ;
 # (s, w) |-> s v + t w
 abbrevTerm scaleDerivative (F : NormedSpace K) (p : ScalarPair K F) : Fun K (scalarProduct K F) F :=
-  (fn (q : ScalarPair K F) => fst q *_F snd p +_F fst p *_F snd q) ;
+  (fn (q : ScalarPair K F) => fst q \Scaling_F snd p +_F fst p \Scaling_F snd q) ;
 
 Schema scale_derivative_linear (F : NormedSpace K) (p : ScalarPair K F)
     : IsLinear K (scalarProduct K F) F (scaleDerivative K F p) :=
   (both
     (Forall (q r : ScalarPair K F) ->
-      (fst q + fst r) *_F snd p +_F fst p *_F (snd q +_F snd r) =_F (scaleDerivative K F p) q +_F (scaleDerivative K F p) r)
+      (fst q + fst r) \Scaling_F snd p +_F fst p \Scaling_F (snd q +_F snd r) =_F (scaleDerivative K F p) q +_F (scaleDerivative K F p) r)
     (Forall (c : Scalar) (q : ScalarPair K F) ->
-      c * fst q *_F snd p +_F fst p *_F (c *_F snd q) =_F c *_F (scaleDerivative K F p) q)
+      c * fst q \Scaling_F snd p +_F fst p \Scaling_F (c \Scaling_F snd q) =_F c \Scaling_F (scaleDerivative K F p) q)
     (fn (q r : ScalarPair K F) =>
-      (calc (fst q + fst r) *_F snd p +_F fst p *_F (snd q +_F snd r)
-        =_F fst q *_F snd p +_F fst r *_F snd p +_F (fst p *_F snd q +_F fst p *_F snd r)
-            by (group_add_eq (vecs F) ((fst q + fst r) *_F snd p) (fst q *_F snd p +_F fst r *_F snd p)
-              (fst p *_F (snd q +_F snd r))
-              (fst p *_F snd q +_F fst p *_F snd r)
+      (calc (fst q + fst r) \Scaling_F snd p +_F fst p \Scaling_F (snd q +_F snd r)
+        =_F fst q \Scaling_F snd p +_F fst r \Scaling_F snd p +_F (fst p \Scaling_F snd q +_F fst p \Scaling_F snd r)
+            by (group_add_eq (vecs F) ((fst q + fst r) \Scaling_F snd p) (fst q \Scaling_F snd p +_F fst r \Scaling_F snd p)
+              (fst p \Scaling_F (snd q +_F snd r))
+              (fst p \Scaling_F snd q +_F fst p \Scaling_F snd r)
               (add_scaled K F (fst q) (fst r) (snd p))
               (scaled_add K F (fst p) (snd q) (snd r)))
         =_F (scaleDerivative K F p) q +_F (scaleDerivative K F p) r
-            by group_medial (vecs F) (fst q *_F snd p) (fst r *_F snd p) (fst p *_F snd q) (fst p *_F snd r)))
+            by group_medial (vecs F) (fst q \Scaling_F snd p) (fst r \Scaling_F snd p) (fst p \Scaling_F snd q) (fst p \Scaling_F snd r)))
     (fn (c : Scalar) (q : ScalarPair K F) =>
-      (calc c * fst q *_F snd p +_F fst p *_F (c *_F snd q)
-        =_F c *_F (fst q *_F snd p) +_F c *_F (fst p *_F snd q)
-            by (group_add_eq (vecs F) (c * fst q *_F snd p) (c *_F (fst q *_F snd p)) (fst p *_F (c *_F snd q))
-              (c *_F (fst p *_F snd q))
+      (calc c * fst q \Scaling_F snd p +_F fst p \Scaling_F (c \Scaling_F snd q)
+        =_F c \Scaling_F (fst q \Scaling_F snd p) +_F c \Scaling_F (fst p \Scaling_F snd q)
+            by (group_add_eq (vecs F) (c * fst q \Scaling_F snd p) (c \Scaling_F (fst q \Scaling_F snd p)) (fst p \Scaling_F (c \Scaling_F snd q))
+              (c \Scaling_F (fst p \Scaling_F snd q))
               (mul_scaled K F c (fst q) (snd p))
               (scaled_exchange K F (fst p) c (snd q)))
-        =_F c *_F (scaleDerivative K F p) q
-            by sym scaled_add K F c (fst q *_F snd p) (fst p *_F snd q)))) ;
+        =_F c \Scaling_F (scaleDerivative K F p) q
+            by sym scaled_add K F c (fst q \Scaling_F snd p) (fst p \Scaling_F snd q)))) ;
 
 # |s v + t w| <= |v| |s| + |t| |w| <= (|v| + |t|) (|s| + |w|)
 Schema scale_derivative_bounded (F : NormedSpace K) (p : ScalarPair K F)
@@ -396,16 +396,16 @@ Schema scale_derivative_bounded (F : NormedSpace K) (p : ScalarPair K F)
         (|snd p|_F * |fst q| + |fst p| * |snd q|_F)
         ((|snd p|_F + |fst p|) * (|fst q| + |snd q|_F))
         (fle_eq K (|(scaleDerivative K F p) q|_F) (|(scaleDerivative K F p) q|_F)
-          (|fst q *_F snd p|_F + |fst p *_F snd q|_F)
+          (|fst q \Scaling_F snd p|_F + |fst p \Scaling_F snd q|_F)
           (|snd p|_F * |fst q| + |fst p| * |snd q|_F)
           (refl (|(scaleDerivative K F p) q|_F))
-          (group_add_eq Group (|fst q *_F snd p|_F) (|snd p|_F * |fst q|) (|fst p *_F snd q|_F)
+          (group_add_eq Group (|fst q \Scaling_F snd p|_F) (|snd p|_F * |fst q|) (|fst p \Scaling_F snd q|_F)
             (|fst p| * |snd q|_F)
-            (calc |fst q *_F snd p|_F
+            (calc |fst q \Scaling_F snd p|_F
               = |fst q| * |snd p|_F  by norm_scaled K F (fst q) (snd p)
               = |snd p|_F * |fst q|  by rmul_comm Ring (|fst q|) (|snd p|_F))
             (norm_scaled K F (fst p) (snd q)))
-          (norm_triangle K F (fst q *_F snd p) (fst p *_F snd q)))
+          (norm_triangle K F (fst q \Scaling_F snd p) (fst p \Scaling_F snd q)))
         (fproducts_le K (|snd p|_F) (|fst p|) (|fst q|) (|snd q|_F)
           (both (NonNegative K (|snd p|_F)) (NonNegative K (|fst p|)) (norm_nonneg K F (snd p))
             (fabs_nonneg K (fst p)))
@@ -427,29 +427,29 @@ open normed_signs K ;
 
 # t' v' - t v - ((t' - t) v + t (v' - v)) = (t' - t) (v' - v)
 Schema scale_remainder (F : NormedSpace K) (p q : ScalarPair K F)
-    : remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q =_F (fst q - fst p) *_F (snd q -_F snd p) :=
-  calc fst q *_F snd q -_F fst p *_F snd p -_F (scaleDerivative K F p) (nsub K (scalarProduct K F) q p)
-    =_F fst q *_F snd q -_F fst p *_F snd p -_F ((fst q - fst p) *_F snd p +_F fst p *_F (snd q -_F snd p))
+    : remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q =_F (fst q - fst p) \Scaling_F (snd q -_F snd p) :=
+  calc fst q \Scaling_F snd q -_F fst p \Scaling_F snd p -_F (scaleDerivative K F p) (nsub K (scalarProduct K F) q p)
+    =_F fst q \Scaling_F snd q -_F fst p \Scaling_F snd p -_F ((fst q - fst p) \Scaling_F snd p +_F fst p \Scaling_F (snd q -_F snd p))
         by (eq_map (ScalarPair K F) (Vec F)
-          (z. fst q *_F snd q -_F fst p *_F snd p -_F (scaleDerivative K F p) z)
+          (z. fst q \Scaling_F snd q -_F fst p \Scaling_F snd p -_F (scaleDerivative K F p) z)
           (nsub K (scalarProduct K F) q p)
           (vpair K (fieldNormed K) F (fst q - fst p) (snd q -_F snd p))
           (product_difference_is K (fieldNormed K) F p q))
-        at fst q *_F snd q -_F fst p *_F snd p -_F (scaleDerivative K F p) (nsub K (scalarProduct K F) q p)
-    =_F fst q *_F snd q -_F fst p *_F snd p -_F ((fst q - fst p) *_F snd p +_F (fst p *_F snd q -_F fst p *_F snd p))  by scaled_sub K F (fst p) (snd q) (snd p)
-    =_F fst q *_F snd q -_F fst p *_F snd q -_F (fst q - fst p) *_F snd p
-        by (group_product_remainder (vecs F) (fst q *_F snd q) (fst p *_F snd q) (fst p *_F snd p)
-          ((fst q - fst p) *_F snd p))
-    =_F (fst q - fst p) *_F snd q -_F (fst q - fst p) *_F snd p       by sym sub_scaled K F (fst q) (fst p) (snd q)
-    =_F (fst q - fst p) *_F (snd q -_F snd p)
+        at fst q \Scaling_F snd q -_F fst p \Scaling_F snd p -_F (scaleDerivative K F p) (nsub K (scalarProduct K F) q p)
+    =_F fst q \Scaling_F snd q -_F fst p \Scaling_F snd p -_F ((fst q - fst p) \Scaling_F snd p +_F (fst p \Scaling_F snd q -_F fst p \Scaling_F snd p))  by scaled_sub K F (fst p) (snd q) (snd p)
+    =_F fst q \Scaling_F snd q -_F fst p \Scaling_F snd q -_F (fst q - fst p) \Scaling_F snd p
+        by (group_product_remainder (vecs F) (fst q \Scaling_F snd q) (fst p \Scaling_F snd q) (fst p \Scaling_F snd p)
+          ((fst q - fst p) \Scaling_F snd p))
+    =_F (fst q - fst p) \Scaling_F snd q -_F (fst q - fst p) \Scaling_F snd p       by sym sub_scaled K F (fst q) (fst p) (snd q)
+    =_F (fst q - fst p) \Scaling_F (snd q -_F snd p)
         by sym scaled_sub K F (fst q - fst p) (snd q) (snd p) ;
 
 # |s w| = |s| |w| <= e |w| <= e (|s| + |w|) if |s| + |w| < e
 Schema scale_small (F : NormedSpace K) (r : ScalarPair K F) (e : Scalar) (l : pairNorm K (fieldNormed K) F r < e)
-    : |fst r *_F snd r|_F <= e * pairNorm K (fieldNormed K) F r :=
-  (fle_eq K (|fst r| * |snd r|_F) (|fst r *_F snd r|_F) (e * pairNorm K (fieldNormed K) F r)
+    : |fst r \Scaling_F snd r|_F <= e * pairNorm K (fieldNormed K) F r :=
+  (fle_eq K (|fst r| * |snd r|_F) (|fst r \Scaling_F snd r|_F) (e * pairNorm K (fieldNormed K) F r)
     (e * pairNorm K (fieldNormed K) F r)
-    (eq_sym Scalar (|fst r *_F snd r|_F) (|fst r| * |snd r|_F) (norm_scaled K F (fst r) (snd r)))
+    (eq_sym Scalar (|fst r \Scaling_F snd r|_F) (|fst r| * |snd r|_F) (norm_scaled K F (fst r) (snd r)))
     (refl (e * pairNorm K (fieldNormed K) F r))
     (fmul_le_both K (|fst r|) e (|snd r|_F) (pairNorm K (fieldNormed K) F r) (fabs_nonneg K (fst r))
       (fst
@@ -473,15 +473,15 @@ Schema scale_has_derivative (F : NormedSpace K) (p : ScalarPair K F)
           i
           (fn (q : ScalarPair K F) (l : norm (scalarProduct K F) (nsub K (scalarProduct K F) q p) < e) =>
             (fle_eq K
-              (|(fst q - fst p) *_F (snd q -_F snd p)|_F)
+              (|(fst q - fst p) \Scaling_F (snd q -_F snd p)|_F)
               (|remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q|_F)
               (e * pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (fst q - fst p) (snd q -_F snd p)))
               (e * norm (scalarProduct K F) (nsub K (scalarProduct K F) q p))
-              (norm_eq K F ((fst q - fst p) *_F (snd q -_F snd p))
+              (norm_eq K F ((fst q - fst p) \Scaling_F (snd q -_F snd p))
                 (remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q)
                 (eq_sym (Vec F)
                   (remainder K (scalarProduct K F) F (scaleMap K F) p (scaleDerivative K F p) q)
-                  ((fst q - fst p) *_F (snd q -_F snd p))
+                  ((fst q - fst p) \Scaling_F (snd q -_F snd p))
                   (scale_remainder K F p q)))
               (eq_map Scalar Scalar (t. e * t)
                 (pairNorm K (fieldNormed K) F (vpair K (fieldNormed K) F (fst q - fst p) (snd q -_F snd p)))
@@ -507,7 +507,7 @@ Schema scale_has_derivative (F : NormedSpace K) (p : ScalarPair K F)
 # ---- the product rule for s(x) f(x) ----
 
 abbrevTerm timesMap (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) : Fun K E F :=
-  (fn (x : Vec E) => s x *_F f x) ;
+  (fn (x : Vec E) => s x \Scaling_F f x) ;
 
 Schema times_continuous (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) (a : Vec E)
     (h : NormContinuousAt K E (fieldNormed K) s a) (k : NormContinuousAt K E F f a)
@@ -523,7 +523,7 @@ Schema times_continuous (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f :
 # v |-> S(v) f(a) + s(a) L(v)
 abbrevTerm timesDerivative (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) (a : Vec E)
     (S : Fun K E (fieldNormed K)) (L : Fun K E F) : Fun K E F :=
-  (fn (v : Vec E) => S v *_F f a +_F s a *_F L v) ;
+  (fn (v : Vec E) => S v \Scaling_F f a +_F s a \Scaling_F L v) ;
 Schema times_derivative (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) (a : Vec E)
     (S : Fun K E (fieldNormed K)) (L : Fun K E F) (h : IsDerivative K E (fieldNormed K) s a S)
     (k : IsDerivative K E F f a L) (b : Bounded K E (fieldNormed K) S) (c : Bounded K E F L)

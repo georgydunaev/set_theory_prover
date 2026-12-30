@@ -181,16 +181,16 @@ Schema symmetric_additive (T : Operator E) (s : SymmetricOperator E T) (x y : Ve
         =_C inner w (T x + T y)              by sym ip_add_right E w (T x) (T y)))) ;
 
 Schema symmetric_multiples (T : Operator E) (s : SymmetricOperator E T) (c : Complex) (x : Vec)
-    : T (c * x) = c * T x :=
+    : T (c x) = c \Scaling T x :=
   (separates_right (vectors E) C (form_of E) (fst (snd (fst (space_laws E))))
     (snd (snd (snd (snd (snd (fst (space_laws E)))))))
-    (T (c * x))
-    (c * T x)
-    (w. (calc inner w (T (c * x))
-        =_C inner (T w) (c * x)  by sym (s w) (c * x)
+    (T (c x))
+    (c \Scaling T x)
+    (w. (calc inner w (T (c x))
+        =_C inner (T w) (c x)  by sym (s w) (c x)
         =_C c *_C inner (T w) x  by ip_scale_right E c (T w) x
         =_C c *_C inner w (T x)  by (s w) x
-        =_C inner w (c * T x)    by sym ip_scale_right E c w (T x)))) ;
+        =_C inner w (c \Scaling T x)    by sym ip_scale_right E c w (T x)))) ;
 
 # the real form 2 Re <x, T y>; it is symmetric too
 # T is a map of E into itself.
@@ -328,18 +328,18 @@ Schema symmetric_polar_bound (T : Operator E) (s : SymmetricOperator E T) (c : R
 Schema symmetric_estimate (T : Operator E) (s : SymmetricOperator E T) (c : Real) (p : 0_R <=_R c)
     (b : FormSquaresBelow E T c) (y : Vec)
     : c *_R (sqnorm (T y) +_R sqnorm (T y)) <=_R c *_R (sqnorm (T y) +_R c *_R c *_R sqnorm y) :=
-  (fle_eq Reals (Cross E (T y) (T (complex c * y))) (c *_R (sqnorm (T y) +_R sqnorm (T y)))
-    (c *_R (sqnorm (T y) +_R sqnorm (complex c * y)))
+  (fle_eq Reals (Cross E (T y) (T (complex c \Scaling y))) (c *_R (sqnorm (T y) +_R sqnorm (T y)))
+    (c *_R (sqnorm (T y) +_R sqnorm (complex c \Scaling y)))
     (c *_R (sqnorm (T y) +_R c *_R c *_R sqnorm y))
-    (calc Cross E (T y) (T (complex c * y))
-      =_R Cross E (T y) (complex c * T y)        by symmetric_multiples E T s (complex c) y in Vec
+    (calc Cross E (T y) (T (complex c \Scaling y))
+      =_R Cross E (T y) (complex c \Scaling T y)        by symmetric_multiples E T s (complex c) y in Vec
       =_R c *_R Cross E (T y) (T y)              by cross_scale E (T y) (T y) c
       =_R c *_R (sqnorm (T y) +_R sqnorm (T y))  by cross_self E (T y))
-    (eq_map Real Real (u'. c *_R (sqnorm (T y) +_R u')) (sqnorm (complex c * y)) (c *_R c *_R sqnorm y)
-      (calc sqnorm (complex c * y)
+    (eq_map Real Real (u'. c *_R (sqnorm (T y) +_R u')) (sqnorm (complex c \Scaling y)) (c *_R c *_R sqnorm y)
+      (calc sqnorm (complex c \Scaling y)
         =_R sqabs (complex c) *_R sqnorm y  by square_scale E (complex c) y
         =_R c *_R c *_R sqnorm y            by modulus_of_real E c))
-    (symmetric_polar_bound E T s c p b (T y) (complex c * y))) ;
+    (symmetric_polar_bound E T s c p b (T y) (complex c \Scaling y))) ;
 
 # If T is symmetric and |<x, T x>| <= c |x|^2 for all x, then |T x| <= c |x| for all x.
 Schema operator_below_form (T : Operator E) (s : SymmetricOperator E T) (c : Real) (p : 0_R <=_R c)
@@ -431,7 +431,7 @@ Schema symmetric_linear (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator 
     : IsLinear Reals (normedFrom E n nq) (normedFrom E n nq) T :=
   (both
     (Forall (x y : Vec) -> T (x + y) = T x + T y)
-    (Forall (r : Real) (x : Vec) -> T (complex r * x) = complex r * T x)
+    (Forall (r : Real) (x : Vec) -> T (complex r \Scaling x) = complex r \Scaling T x)
     (fn (x y : Vec) => symmetric_additive E T s x y)
     (fn (r : Real) (x : Vec) => symmetric_multiples E T s (complex r) x)) ;
 
@@ -518,19 +518,19 @@ Schema modulus_flip (x y : Vec) : sqabs (inner x y) =_R sqabs (inner y x) :=
 
 # <c x, T (d y)> = conj(c) (d <x, T y>)
 Schema form_of_multiples (T : Operator E) (s : SymmetricOperator E T) (c d : Complex) (x y : Vec)
-    : inner (c * x) (T (d * y)) =_C conj c *_C (d *_C inner x (T y)) :=
-  calc inner (c * x) (T (d * y))
-    =_C inner (c * x) (d * T y)           by symmetric_multiples E T s d y in Vec
-    =_C conj c *_C inner x (d * T y)      by ip_scale_left E c x (d * T y)
+    : inner (c x) (T (d y)) =_C conj c *_C (d *_C inner x (T y)) :=
+  calc inner (c x) (T (d y))
+    =_C inner (c x) (d \Scaling T y)           by symmetric_multiples E T s d y in Vec
+    =_C conj c *_C inner x (d \Scaling T y)      by ip_scale_left E c x (d \Scaling T y)
     =_C conj c *_C (d *_C inner x (T y))  by ip_scale_right E d x (T y) ;
 
 # the four products of t y and z x for z = <x, T y> and a real number t, with p = <x, T x> and r = <y, T y>
 Schema value_of_multiple (T : Operator E) (s : SymmetricOperator E T) (y : Vec) (t r : Real)
-    (j : QuadraticValue E T y r) : complex (t *_R (t *_R r)) =_C inner (complex t * y) (T (complex t * y)) :=
+    (j : QuadraticValue E T y r) : complex (t *_R (t *_R r)) =_C inner (complex t \Scaling y) (T (complex t \Scaling y)) :=
   (eq_sym Complex
-    (inner (complex t * y) (T (complex t * y)))
+    (inner (complex t \Scaling y) (T (complex t \Scaling y)))
     (complex (t *_R (t *_R r)))
-    (calc inner (complex t * y) (T (complex t * y))
+    (calc inner (complex t \Scaling y) (T (complex t \Scaling y))
       =_C conj (complex t) *_C (complex t *_C inner y (T y))  by form_of_multiples E T s (complex t) (complex t) y y
       =_C complex t *_C (complex t *_C inner y (T y))         by cbar_real E t
       =_C complex t *_C (complex t *_C complex r)             by sym j
@@ -539,11 +539,11 @@ Schema value_of_multiple (T : Operator E) (s : SymmetricOperator E T) (y : Vec) 
 
 Schema value_of_projection (T : Operator E) (s : SymmetricOperator E T) (x y : Vec) (p : Real)
     (i : QuadraticValue E T x p)
-    : complex (sqabs (inner x (T y)) *_R p) =_C inner (inner x (T y) * x) (T (inner x (T y) * x)) :=
+    : complex (sqabs (inner x (T y)) *_R p) =_C inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)) :=
   (eq_sym Complex
-    (inner (inner x (T y) * x) (T (inner x (T y) * x)))
+    (inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)))
     (complex (sqabs (inner x (T y)) *_R p))
-    (calc inner (inner x (T y) * x) (T (inner x (T y) * x))
+    (calc inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x))
       =_C conj (inner x (T y)) *_C (inner x (T y) *_C inner x (T x))
           by form_of_multiples E T s (inner x (T y)) (inner x (T y)) x x
       =_C complex (sqabs (inner x (T y)) *_R p)
@@ -573,11 +573,11 @@ Schema value_of_projection (T : Operator E) (s : SymmetricOperator E T) (x y : V
                 (creal_mul E (sqabs (inner x (T y))) p)))))) ;
 
 Schema mixed_value_right (T : Operator E) (s : SymmetricOperator E T) (x y : Vec) (t : Real)
-    : complex (t *_R sqabs (inner x (T y))) =_C inner (complex t * y) (T (inner x (T y) * x)) :=
+    : complex (t *_R sqabs (inner x (T y))) =_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)) :=
   (eq_sym Complex
-    (inner (complex t * y) (T (inner x (T y) * x)))
+    (inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)))
     (complex (t *_R sqabs (inner x (T y))))
-    (calc inner (complex t * y) (T (inner x (T y) * x))
+    (calc inner (complex t \Scaling y) (T (inner x (T y) \Scaling x))
       =_C conj (complex t) *_C (inner x (T y) *_C inner y (T x))
           by form_of_multiples E T s (complex t) (inner x (T y)) y x
       =_C complex t *_C (inner x (T y) *_C inner y (T x))         by cbar_real E t
@@ -589,11 +589,11 @@ Schema mixed_value_right (T : Operator E) (s : SymmetricOperator E T) (x y : Vec
       =_C complex (t *_R sqabs (inner x (T y)))                   by sym creal_mul E t (sqabs (inner x (T y))))) ;
 
 Schema mixed_value_left (T : Operator E) (s : SymmetricOperator E T) (x y : Vec) (t : Real)
-    : complex (t *_R sqabs (inner x (T y))) =_C inner (inner x (T y) * x) (T (complex t * y)) :=
+    : complex (t *_R sqabs (inner x (T y))) =_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)) :=
   (eq_sym Complex
-    (inner (inner x (T y) * x) (T (complex t * y)))
+    (inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)))
     (complex (t *_R sqabs (inner x (T y))))
-    (calc inner (inner x (T y) * x) (T (complex t * y))
+    (calc inner (inner x (T y) \Scaling x) (T (complex t \Scaling y))
       =_C conj (inner x (T y)) *_C (complex t *_C inner x (T y))
           by form_of_multiples E T s (inner x (T y)) (complex t) x y
       =_C complex (t *_R sqabs (inner x (T y)))
@@ -624,39 +624,39 @@ open inner_signs E ;
 # so <v, T v> is this number for v = t y - z x and m = |z|^2
 Schema value_of_difference (T : Operator E) (s : SymmetricOperator E T) (x y : Vec) (t p r : Real)
     (i : QuadraticValue E T x p) (j : QuadraticValue E T y r)
-    : QuadraticValue E T (complex t * y - inner x (T y) * x) (fsquareValue Reals p r (sqabs (inner x (T y))) t) :=
+    : QuadraticValue E T (complex t \Scaling y - inner x (T y) \Scaling x) (fsquareValue Reals p r (sqabs (inner x (T y))) t) :=
   calc complex (fsquareValue Reals p r (sqabs (inner x (T y))) t)
-    =_C inner (complex t * y) (T (complex t * y)) -_C inner (complex t * y) (T (inner x (T y) * x)) +_C (-_C inner (inner x (T y) * x) (T (complex t * y)) +_C inner (inner x (T y) * x) (T (inner x (T y) * x)))
+    =_C inner (complex t \Scaling y) (T (complex t \Scaling y)) -_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)) +_C (-_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)) +_C inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)))
         by (real_sum E
           (t *_R (t *_R r) -_R t *_R sqabs (inner x (T y)))
           (-_R (t *_R sqabs (inner x (T y))) +_R sqabs (inner x (T y)) *_R p)
-          (inner (complex t * y) (T (complex t * y)) -_C inner (complex t * y) (T (inner x (T y) * x)))
-          (-_C inner (inner x (T y) * x) (T (complex t * y)) +_C inner (inner x (T y) * x) (T (inner x (T y) * x)))
+          (inner (complex t \Scaling y) (T (complex t \Scaling y)) -_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)))
+          (-_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)) +_C inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)))
           (real_sum E (t *_R (t *_R r)) (-_R (t *_R sqabs (inner x (T y))))
-            (inner (complex t * y) (T (complex t * y)))
-            (-_C inner (complex t * y) (T (inner x (T y) * x)))
+            (inner (complex t \Scaling y) (T (complex t \Scaling y)))
+            (-_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)))
             (value_of_multiple E T s y t r j)
             (calc complex (-_R (t *_R sqabs (inner x (T y))))
               =_C -_C complex (t *_R sqabs (inner x (T y)))
                   by group_hom_neg R C (u. complex u) (u. w. creal_add E u w) (t *_R sqabs (inner x (T y)))
-              =_C -_C inner (complex t * y) (T (inner x (T y) * x))  by mixed_value_right E T s x y t))
+              =_C -_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x))  by mixed_value_right E T s x y t))
           (real_sum E (-_R (t *_R sqabs (inner x (T y)))) (sqabs (inner x (T y)) *_R p)
-            (-_C inner (inner x (T y) * x) (T (complex t * y)))
-            (inner (inner x (T y) * x) (T (inner x (T y) * x)))
+            (-_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)))
+            (inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)))
             (calc complex (-_R (t *_R sqabs (inner x (T y))))
               =_C -_C complex (t *_R sqabs (inner x (T y)))
                   by group_hom_neg R C (u. complex u) (u. w. creal_add E u w) (t *_R sqabs (inner x (T y)))
-              =_C -_C inner (inner x (T y) * x) (T (complex t * y))  by mixed_value_left E T s x y t)
+              =_C -_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y))  by mixed_value_left E T s x y t)
             (value_of_projection E T s x y p i)))
-    =_C inner (complex t * y - inner x (T y) * x) (T (complex t * y - inner x (T y) * x))
+    =_C inner (complex t \Scaling y - inner x (T y) \Scaling x) (T (complex t \Scaling y - inner x (T y) \Scaling x))
         by sym (square_of_difference (vectors E) C (fn (x y : Vec) => inner x (T y))
           (fn (x y z : Vec) => ip_add_left E x y (T z))
           (fn (x y z : Vec) =>
             (calc inner x (T (y + z))
               =_C inner x (T y + T z)              by symmetric_additive E T s y z in Vec
               =_C inner x (T y) +_C inner x (T z)  by ip_add_right E x (T y) (T z)))
-          (complex t * y)
-          (inner x (T y) * x)) ;
+          (complex t \Scaling y)
+          (inner x (T y) \Scaling x)) ;
 
 End ;
 
@@ -724,7 +724,7 @@ open inner_signs E ;
 Schema positive_schwarz_step (T : Operator E) (h : IsPositive E T) (x y : Vec) (p r : Real)
     (i : QuadraticValue E T x p) (j : QuadraticValue E T y r) (n : p ≠_R 0_R) : sqabs (inner x (T y)) <=_R p *_R r :=
   (product_from_value Reals p r (sqabs (inner x (T y))) (positive_value E T h x p i) n
-    (positive_value E T h (complex p * y - inner x (T y) * x)
+    (positive_value E T h (complex p \Scaling y - inner x (T y) \Scaling x)
       (fsquareValue Reals p r (sqabs (inner x (T y))) p)
       (value_of_difference E T (fst h) x y p p r i j))) ;
 
@@ -734,7 +734,7 @@ Schema positive_cauchy_schwarz (T : Operator E) (h : IsPositive E T) (x y : Vec)
   (or_elim (p =_R 0_R) (p ≠_R 0_R) (sqabs (inner x (T y)) <=_R p *_R r)
     (e. (or_elim (r =_R 0_R) (r ≠_R 0_R) (sqabs (inner x (T y)) <=_R p *_R r)
         (f. (zero_from_value Reals p r (sqabs (inner x (T y))) (modulus_nonneg E (inner x (T y))) e f
-            (positive_value E T h (complex 1_R * y - inner x (T y) * x)
+            (positive_value E T h (complex 1_R \Scaling y - inner x (T y) \Scaling x)
               (fsquareValue Reals p r (sqabs (inner x (T y))) 1_R)
               (value_of_difference E T (fst h) x y 1_R p r i j))))
         (d. (fle_eq Reals (sqabs (inner y (T x))) (sqabs (inner x (T y))) (r *_R p) (p *_R r)

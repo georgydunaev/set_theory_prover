@@ -98,6 +98,26 @@ class TestTheoryNotation(unittest.TestCase):
                    "Schema a (K : type) : (f (plus a (minus b)) (add B a (zero B)) (nil (cx K))) := (eq_trans (cx K) a b c p q) ;")
         self.refuses(head + "Thm a : (All (C : B) -> (P (x +_C y))) := p ; End ;", "C has another meaning here")
 
+    def test_scaling(self):
+        """c x is a multiple where the declared types show it, and an application everywhere else."""
+        head = "Section (K : type) (E D : (Space K)) (c d : (num K)) (x y : (vec E)) (z : (vec D)) (f : (Pi (t : (num K)) -> (vec E))) (T : (Fun E D)) ;" \
+               "let 1 := (one K) ; let a + b := (p a b) ; let a * b := (m a b) ; let v +_F w := (add F v w) ; let |v|_F := (norm F v) ; let -_F v := (neg F v) ;" \
+               "let (a : (num K)) \\Scaling_F (v : (vec F)) := (sc F a v) ; "
+        parameters = "(K : type) (E : (Space K)) (D : (Space K)) (c : (num K)) (d : (num K)) (x : (vec E)) (y : (vec E)) (z : (vec D)) (f : (Pi (t : (num K)) -> (vec E))) (T : (Fun E D))"
+        for term, expected in {
+                "c x": "(sc E c x)", "c z": "(sc D c z)", "c \\Scaling_E g c": "(sc E c (g c))", "(c + d) x +_E y": "(add E (sc E (p c d) x) y)",
+                "c * d \\Scaling_E x": "(sc E (m c d) x)", "c (d x)": "(sc E c (sc E d x))", "1 x": "(sc E (one K) x)", "|x|_E z": "(sc D (norm E x) z)",
+                "c (x +_E y)": "(sc E c (add E x y))", "-_E (c x)": "(neg E (sc E c x))", "f c": "(f c)", "g c x": "(g c x)", "g (c x)": "(g (sc E c x))", "c (f d)": "(sc E c (f d))",
+                "(All (u : (vec D)) -> (P (c u)))": "(All (u : (vec D)) -> (P (sc D c u)))", "c \\Scaling_E (T x)": "(sc E c (T x))", "(g (c. c x))": "(g (c. (c x)))"}.items():
+            with self.subTest(term=term):
+                self.gives(f"{head} Thm a : {term} := q ; End ;", f"Schema a {parameters} : {expected} := q ;")
+        for term in ("c (g d)", "c (T x)", "c d", "1 (g d)", "(g (v. c v))"):
+            with self.subTest(term=term):
+                self.refuses(f"{head} Thm a : {term} := q ; End ;", "write \\Scaling")
+        self.refuses(f"{head} Thm a : c x y := q ; End ;", "before two terms")
+        # the type of x names the outer E, so an inner E is not taken for it
+        self.refuses(f"{head} Thm a : (All (E : (Space K)) -> (P (c x))) := q ; End ;", "write \\Scaling")
+
     def test_a_binder_with_several_variables(self):
         self.gives("Section (A : type) ; Thm a : (All (x y : A) (h : (P x)) -> (Q h y)) := (fn (x y : A) => f (x y) (z. z)) ; End ;",
                    "Schema a (A : type) : (All (x : A) -> (All (y : A) -> (All (h : (P x)) -> (Q h y))))\n"
@@ -149,6 +169,13 @@ class TestTheoryNotation(unittest.TestCase):
         self.refuses(self.chain("x = x by e"), "same term")
         self.refuses(self.chain("x * z = y * z by e at z"), "does not change a part")
         self.refuses("Section (A : type) ; Thm a : A := calc x = y by e ; End ;", "calc needs")
+
+    def test_scaling_in_a_notation_block(self):
+        _, notations = theory_notation.written_out(
+            "Notation s (K : Field) ; let S := (num K) ; let (c : S) \\Scaling_E (x : (vec E)) := (sc E c x) ; End ;", {}, "s.obt")
+        text = "Section (Z : Cx) (E : (Space (re Z))) ; open s (re Z) ; Schema a (c : S) (x : (vec E)) : (P (c x)) := q ; End ;"
+        self.assertEqual(words(written(text, notations)), words(
+            "Schema a (Z : Cx) (E : (Space (re Z))) (c : (num (re Z))) (x : (vec E)) : (P (sc E c x)) := q ;"))
 
     def test_errors_name_the_place(self):
         self.refuses("Section (A : type) ;\nThm a : A := ;\nEnd ;", "t.obt, line 2: expected a term")

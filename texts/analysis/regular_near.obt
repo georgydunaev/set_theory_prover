@@ -26,22 +26,22 @@ Schema parts_undo (n : Scalar) (p : 0 < n) (h : Scalar) (q : 0 < h) : partOf K h
     = inv h * (n * partOf K n h)  by rmul_assoc Ring (inv h) n (partOf K n h)
     = inv h * h                   by fmul_quotient K n h p
     = 1                           by finv_left K h (fpos_ne_zero K h q) ;
-Schema scaled_back (E : NormedSpace K) (v : Vec E) (a b : Scalar) (e : a * b = 1) : v =_E a *_E (b *_E v) :=
-  (eq_sym (Vec E) (a *_E (b *_E v)) v
-    (calc a *_E (b *_E v)
-      =_E a * b *_E v  by sym mul_scaled K E a b v
-      =_E 1 *_E v      by e in Scalar
+Schema scaled_back (E : NormedSpace K) (v : Vec E) (a b : Scalar) (e : a * b = 1) : v =_E a (b v) :=
+  (eq_sym (Vec E) (a (b v)) v
+    (calc a (b v)
+      =_E (a * b) v  by sym mul_scaled K E a b v
+      =_E 1 v      by e in Scalar
       =_E v            by one_scaled K E v)) ;
 Schema scaled_to_radius (E : NormedSpace K) (v : Vec E) (h : Scalar) (q : 0 < h) (p : 0 < |v|_E)
-    : |partOf K (|v|_E) h *_E v|_E = h :=
-  calc |partOf K (|v|_E) h *_E v|_E
+    : |partOf K (|v|_E) h \Scaling_E v|_E = h :=
+  calc |partOf K (|v|_E) h \Scaling_E v|_E
     = partOf K (|v|_E) h * |v|_E  by norm_scaled_pos K E (partOf K (|v|_E) h) v (fquotient_pos K (|v|_E) h p q)
     = |v|_E * partOf K (|v|_E) h  by rmul_comm Ring (partOf K (|v|_E) h) (|v|_E)
     = h                           by fmul_quotient K (|v|_E) h p ;
 Schema homogeneous_norm (E F : NormedSpace K) (M : Fun K E F) (l : IsLinear K E F M) (a : Scalar) (p : 0 < a)
-    (w : Vec E) : |M (a *_E w)|_F = a * |M w|_F :=
-  calc |M (a *_E w)|_F
-    = |a *_F M w|_F  by norm_eq K F (M (a *_E w)) (a *_F M w) (((snd l) a) w) at |M (a *_E w)|_F
+    (w : Vec E) : |M (a w)|_F = a * |M w|_F :=
+  calc |M (a w)|_F
+    = |a \Scaling_F M w|_F  by norm_eq K F (M (a w)) (a \Scaling_F M w) (((snd l) a) w) at |M (a w)|_F
     = a * |M w|_F    by norm_scaled_pos K F a (M w) p ;
 Schema radius_moved (a c h n : Scalar) (e : h * a = n) : a * (c * h) = c * n :=
   calc a * (c * h)
@@ -61,24 +61,24 @@ Schema bounded_from_ball (E F : NormedSpace K) (M : Fun K E F) (l : IsLinear K E
           (refl (c * |v|_E))
           (fmul_nonneg K c (|v|_E) c0 (norm_nonneg K E v))))
       (p. (fle_eq K
-          (partOf K h (|v|_E) * |M (partOf K (|v|_E) h *_E v)|_F)
+          (partOf K h (|v|_E) * |M (partOf K (|v|_E) h \Scaling_E v)|_F)
           (|M v|_F)
           (partOf K h (|v|_E) * (c * h))
           (c * |v|_E)
-          (calc partOf K h (|v|_E) * |M (partOf K (|v|_E) h *_E v)|_F
-            = |M (partOf K h (|v|_E) *_E (partOf K (|v|_E) h *_E v))|_F
+          (calc partOf K h (|v|_E) * |M (partOf K (|v|_E) h \Scaling_E v)|_F
+            = |M (partOf K h (|v|_E) \Scaling_E (partOf K (|v|_E) h \Scaling_E v))|_F
                 by sym (homogeneous_norm K E F M l (partOf K h (|v|_E)) (fquotient_pos K h (|v|_E) q p)
-                  (partOf K (|v|_E) h *_E v))
+                  (partOf K (|v|_E) h \Scaling_E v))
             = |M v|_F
                 by sym (eq_map (Vec E) Scalar (z. |M z|_F) v
-                  (partOf K h (|v|_E) *_E (partOf K (|v|_E) h *_E v))
+                  (partOf K h (|v|_E) \Scaling_E (partOf K (|v|_E) h \Scaling_E v))
                   (scaled_back K E v (partOf K h (|v|_E)) (partOf K (|v|_E) h) (parts_undo K (|v|_E) p h q)))
-                at |M (partOf K h (|v|_E) *_E (partOf K (|v|_E) h *_E v))|_F)
+                at |M (partOf K h (|v|_E) \Scaling_E (partOf K (|v|_E) h \Scaling_E v))|_F)
           (radius_moved K (partOf K h (|v|_E)) c h (|v|_E) (fmul_quotient K h (|v|_E) q))
-          (fmul_le K (|M (partOf K (|v|_E) h *_E v)|_F) (c * h) (partOf K h (|v|_E))
+          (fmul_le K (|M (partOf K (|v|_E) h \Scaling_E v)|_F) (c * h) (partOf K h (|v|_E))
             (fst (fquotient_pos K h (|v|_E) q p))
-            ((b (partOf K (|v|_E) h *_E v))
-              (fle_of_eq K (|partOf K (|v|_E) h *_E v|_E) h (scaled_to_radius K E v h q p))))))
+            ((b (partOf K (|v|_E) h \Scaling_E v))
+              (fle_of_eq K (|partOf K (|v|_E) h \Scaling_E v|_E) h (scaled_to_radius K E v h q p))))))
       (fle_or_lt K (|v|_E) 0))) ;
 
 # ---- a common bound near a point ----

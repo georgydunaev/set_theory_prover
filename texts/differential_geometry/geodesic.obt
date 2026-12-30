@@ -26,16 +26,16 @@ open normed_signs K ;
 
 # ---- multiplication by a number is a bounded linear map ----
 
-abbrevTerm homothety (c : Scalar) : Fun K E E := (fn (v : Vec E) => c *_E v) ;
+abbrevTerm homothety (c : Scalar) : Fun K E E := (fn (v : Vec E) => c v) ;
 Schema homothety_linear (c : Scalar) : IsLinear K E E (homothety K E c) :=
   (both
-    (Forall (x y : Vec E) -> c *_E (x +_E y) =_E c *_E x +_E c *_E y)
-    (Forall (d : Scalar) (x : Vec E) -> c *_E (d *_E x) =_E d *_E (c *_E x))
+    (Forall (x y : Vec E) -> c (x +_E y) =_E c x +_E c y)
+    (Forall (d : Scalar) (x : Vec E) -> c (d x) =_E d (c x))
     (fn (x y : Vec E) => scaled_add K E c x y)
     (fn (d : Scalar) (x : Vec E) => scaled_exchange K E c d x)) ;
 Schema homothety_bounded (c : Scalar) : Bounded K E E (homothety K E c) :=
   (bounded K E E (homothety K E c) (|c|)
-    (fn (x : Vec E) => fle_of_eq K (|c *_E x|_E) (|c| * |x|_E) (norm_scaled K E c x))) ;
+    (fn (x : Vec E) => fle_of_eq K (|c x|_E) (|c| * |x|_E) (norm_scaled K E c x))) ;
 Schema homothety_bounded_linear (c : Scalar) : BoundedLinear K E E (homothety K E c) :=
   (both (IsLinear K E E (homothety K E c)) (Bounded K E E (homothety K E c)) (homothety_linear K E c)
     (homothety_bounded K E c)) ;
@@ -94,20 +94,20 @@ Schema acceleration_smooth (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNo
 
 abbrevFm IsSpray (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) :=
   (Forall (x : Vec E) (w : W x) (v : Vec E) (c : Scalar) ->
-    A (vpair K E E x (c *_E v)) =_E c *_E (c *_E A (vpair K E E x v))) ;
+    A (vpair K E E x (c v)) =_E c \Scaling_E (c \Scaling_E A (vpair K E E x v))) ;
 Schema square_out (L : (Pi (v : Vec E) -> Fun K E E)) (c : Scalar) (v : Vec E)
-    (h : (Forall (w : Vec E) -> (L (c *_E v)) w =_E c *_E (L v) w)) (k : (L v) (c *_E v) =_E c *_E (L v) v)
-    : -_E (L (c *_E v)) (c *_E v) =_E c *_E (c *_E (-_E (L v) v)) :=
-  calc -_E (L (c *_E v)) (c *_E v)
-    =_E -_E (c *_E (c *_E (L v) v))
-        by (group_neg_eq (vecs E) ((L (c *_E v)) (c *_E v)) (c *_E (c *_E (L v) v))
-          (calc (L (c *_E v)) (c *_E v)
-            =_E c *_E (L v) (c *_E v)  by h (c *_E v)
-            =_E c *_E (c *_E (L v) v)  by k)) at -_E (L (c *_E v)) (c *_E v)
-    =_E c *_E (c *_E (-_E (L v) v))
-        by sym (calc c *_E (c *_E (-_E (L v) v))
-          =_E c *_E (-_E (c *_E (L v) v))  by scaled_neg K E c ((L v) v)
-          =_E -_E (c *_E (c *_E (L v) v))  by scaled_neg K E c (c *_E (L v) v)) ;
+    (h : (Forall (w : Vec E) -> (L (c v)) w =_E c \Scaling_E (L v) w)) (k : (L v) (c v) =_E c \Scaling_E (L v) v)
+    : -_E (L (c v)) (c v) =_E c \Scaling_E (c \Scaling_E (-_E (L v) v)) :=
+  calc -_E (L (c v)) (c v)
+    =_E -_E (c \Scaling_E (c \Scaling_E (L v) v))
+        by (group_neg_eq (vecs E) ((L (c v)) (c v)) (c \Scaling_E (c \Scaling_E (L v) v))
+          (calc (L (c v)) (c v)
+            =_E c \Scaling_E (L v) (c v)  by h (c v)
+            =_E c \Scaling_E (c \Scaling_E (L v) v)  by k)) at -_E (L (c v)) (c v)
+    =_E c \Scaling_E (c \Scaling_E (-_E (L v) v))
+        by sym (calc c \Scaling_E (c \Scaling_E (-_E (L v) v))
+          =_E c \Scaling_E (-_E (c \Scaling_E (L v) v))  by scaled_neg K E c ((L v) v)
+          =_E -_E (c \Scaling_E (c \Scaling_E (L v) v))  by scaled_neg K E c (c \Scaling_E (L v) v)) ;
 Schema acceleration_spray (W : Sets (Vec E)) (G : ConnectionMap K E) (h : IsConnectionMap K E W G)
     : IsSpray K E W (acceleration K E G) :=
   (fn (x : Vec E) (w : W x) (v : Vec E) (c : Scalar) =>
@@ -353,20 +353,20 @@ abbrevTerm timesBy (K : OrderedField) (c : (rel (ring K))) : (Fun K (fieldNormed
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema multiple_moved (c t : Scalar) (v : Vec E) : c * t *_E v =_E t *_E (c *_E v) :=
-  (eq_sym (Vec E) (t *_E (c *_E v)) (c * t *_E v)
-    (calc t *_E (c *_E v)
-      =_E t * c *_E v  by sym mul_scaled K E t c v
-      =_E c * t *_E v  by rmul_comm Ring t c in Scalar)) ;
+Schema multiple_moved (c t : Scalar) (v : Vec E) : (c * t) v =_E t (c v) :=
+  (eq_sym (Vec E) (t (c v)) ((c * t) v)
+    (calc t (c v)
+      =_E (t * c) v  by sym mul_scaled K E t c v
+      =_E (c * t) v  by rmul_comm Ring t c in Scalar)) ;
 Schema rescaled_slope (X : Path K E) (c u : Scalar) (v : Vec E) (h : HasSlopeAt K E X (c * u) v)
-    : HasSlopeAt K E (rescaled K E X c) u (c *_E v) :=
+    : HasSlopeAt K E (rescaled K E X c) u (c v) :=
   (both
-    (IsLinear K (fieldNormed K) E (multiples K E (c *_E v)))
-    (SmallRemainder K (fieldNormed K) E (rescaled K E X c) u (multiples K E (c *_E v)))
-    (multiples_linear K E (c *_E v))
+    (IsLinear K (fieldNormed K) E (multiples K E (c v)))
+    (SmallRemainder K (fieldNormed K) E (rescaled K E X c) u (multiples K E (c v)))
+    (multiples_linear K E (c v))
     (small_remainder_same K (fieldNormed K) E (rescaled K E X c) u
       (mapAfter K (fieldNormed K) (fieldNormed K) E (multiples K E v) (timesBy K c))
-      (multiples K E (c *_E v))
+      (multiples K E (c v))
       (t. multiple_moved K E c t v)
       (snd
         (map_derivative_chain K (fieldNormed K) (fieldNormed K) E X (timesBy K c) u (multiples K E v)
@@ -378,8 +378,8 @@ Schema rescaled_slope (X : Path K E) (c u : Scalar) (v : Vec E) (h : HasSlopeAt 
           (bounded_on_field K E (multiples K E v) (multiples_linear K E v))
           (homothety_bounded K (fieldNormed K) c))))) ;
 Schema velocity_slope (V : Path K E) (c u : Scalar) (a : Vec E) (h : HasSlopeAt K E V (c * u) a)
-    : HasSlopeAt K E (rescaledVelocity K E V c) u (c *_E (c *_E a)) :=
-  (linear_slope K E E (homothety K E c) (homothety_bounded_linear K E c) (rescaled K E V c) u (c *_E a)
+    : HasSlopeAt K E (rescaledVelocity K E V c) u (c (c a)) :=
+  (linear_slope K E E (homothety K E c) (homothety_bounded_linear K E c) (rescaled K E V c) u (c a)
     (rescaled_slope K E V c u a h)) ;
 
 End ;
@@ -398,16 +398,16 @@ open normed_signs K ;
 Schema rescaled_at (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A) (X V : Path K E)
     (c u : Scalar) (x : Vec E) (w : W x) (v : Vec E) (h : HasSlopeAt K E X (c * u) v)
     (k : HasSlopeAt K E V (c * u) (A (vpair K E E x v)))
-    : Both (HasSlopeAt K E (rescaled K E X c) u (c *_E v)) (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E x (c *_E v)))) :=
+    : Both (HasSlopeAt K E (rescaled K E X c) u (c v)) (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E x (c v)))) :=
   (both
-    (HasSlopeAt K E (rescaled K E X c) u (c *_E v))
-    (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E x (c *_E v))))
+    (HasSlopeAt K E (rescaled K E X c) u (c v))
+    (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E x (c v))))
     (rescaled_slope K E X c u v h)
     (transport (Vec E)
       (z. HasSlopeAt K E (rescaledVelocity K E V c) u z)
-      (c *_E (c *_E A (vpair K E E x v)))
-      (A (vpair K E E x (c *_E v)))
-      (eq_sym (Vec E) (A (vpair K E E x (c *_E v))) (c *_E (c *_E A (vpair K E E x v))) ((((s x) w) v) c))
+      (c \Scaling_E (c \Scaling_E A (vpair K E E x v)))
+      (A (vpair K E E x (c v)))
+      (eq_sym (Vec E) (A (vpair K E E x (c v))) (c \Scaling_E (c \Scaling_E A (vpair K E E x v))) ((((s x) w) v) c))
       (velocity_slope K E V c u (A (vpair K E E x v)) k))) ;
 Schema geodesic_rescaled (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : IsSpray K E W A)
     (X V : Path K E) (a b : Scalar) (h : IsGeodesic K E W A X V a b) (c a' b' : Scalar)
@@ -415,8 +415,8 @@ Schema geodesic_rescaled (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) 
   (fn (u : Scalar) (i : a' < u) (j : u < b') =>
     (both (W (X (c * u)))
       (Both
-        (HasSlopeAt K E (rescaled K E X c) u (c *_E V (c * u)))
-        (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E (X (c * u)) (c *_E V (c * u))))))
+        (HasSlopeAt K E (rescaled K E X c) u (c \Scaling_E V (c * u)))
+        (HasSlopeAt K E (rescaledVelocity K E V c) u (A (vpair K E E (X (c * u)) (c \Scaling_E V (c * u))))))
       (fst (((h (c * u)) (fst (((m u) i) j))) (snd (((m u) i) j))))
       (rescaled_at K E W A s X V c u (X (c * u))
         (fst (((h (c * u)) (fst (((m u) i) j))) (snd (((m u) i) j))))

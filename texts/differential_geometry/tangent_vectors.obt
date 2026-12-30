@@ -201,7 +201,7 @@ open normed_signs K ;
 abbrevTerm familySum (v w : TangentFamily K M E A c m) : TangentFamily K M E A c m :=
   (fn (p : ChartAt K M E A c m) => v p +_E w p) ;
 abbrevTerm familyMultiple (t : Scalar) (v : TangentFamily K M E A c m) : TangentFamily K M E A c m :=
-  (fn (p : ChartAt K M E A c m) => t *_E v p) ;
+  (fn (p : ChartAt K M E A c m) => t \Scaling_E v p) ;
 abbrevTerm familyZero : TangentFamily K M E A c m := (fn (p : ChartAt K M E A c m) => 0_E) ;
 
 End ;
@@ -233,12 +233,12 @@ Schema tangent_sum (v w : TangentFamily K M E A c m) (hv : IsTangent K M E A c m
 Schema tangent_multiple (t : Scalar) (v : TangentFamily K M E A c m) (hv : IsTangent K M E A c m v)
     : IsTangent K M E A c m (familyMultiple K M E A c m t v) :=
   (fn (p q : ChartAt K M E A c m) (L : Fun K E E) (l : IsChange K M E A c m p q L) =>
-    (calc L (t *_E v p)
-      =_E t *_E L (v p)
+    (calc L (t \Scaling_E v p)
+      =_E t \Scaling_E L (v p)
           by (((snd (derivative_at_linear K M E (c (fst p)) M E (c (fst q)) (x. x) (pointIn K M E A c m p) L l))
              t)
             (v p))
-      =_E t *_E v q      by (((hv p) q) L) l)) ;
+      =_E t \Scaling_E v q      by (((hv p) q) L) l)) ;
 Schema tangent_zero : IsTangent K M E A c m (familyZero K M E A c m) :=
   (fn (p q : ChartAt K M E A c m) (L : Fun K E E) (l : IsChange K M E A c m p q L) =>
     (linear_zero K E E L

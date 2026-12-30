@@ -286,7 +286,7 @@ Schema extended_add_right
 Schema extended_scales_left (k : ConjugationLaws (field_of E))
     : ScalesLeft (Extended (field_of E) (vectors E)) (Scalars (field_of E)) (cf_conj (field_of E)) (extendScale (field_of E) (vectors E) (scale_of E)) (RingMul (cf_ring (field_of E))) (extendForm (field_of E) (vectors E) (form_of E)) :=
   (fn (d : Complex) (x y : el (Extended (field_of E) (vectors E))) =>
-    (sum_of_multiples (cf_ring (field_of E)) (inner (d * fst x) (fst y))
+    (sum_of_multiples (cf_ring (field_of E)) (inner (d \Scaling fst x) (fst y))
       (((scalarForm (field_of E)) (d *_C snd x)) (snd y))
       (conj d)
       (inner (fst x) (fst y))
@@ -297,7 +297,7 @@ Schema extended_scales_left (k : ConjugationLaws (field_of E))
 Schema extended_scales_right
     : ScalesRight (Extended (field_of E) (vectors E)) (Scalars (field_of E)) (extendScale (field_of E) (vectors E) (scale_of E)) (RingMul (cf_ring (field_of E))) (extendForm (field_of E) (vectors E) (form_of E)) :=
   (fn (d : Complex) (x y : el (Extended (field_of E) (vectors E))) =>
-    (sum_of_multiples (cf_ring (field_of E)) (inner (fst x) (d * fst y))
+    (sum_of_multiples (cf_ring (field_of E)) (inner (fst x) (d \Scaling fst y))
       (((scalarForm (field_of E)) (snd x)) (d *_C snd y))
       d
       (inner (fst x) (fst y))

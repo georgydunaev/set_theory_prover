@@ -109,13 +109,13 @@ Schema closure_difference (U : Subset (vectors E)) (d : ClosedSub (vectors E) U)
 
 # |c y - c x|^2 = |c|^2 |y - x|^2
 Schema multiple_near (c : Complex) (x y : Vec) (d e : Real) (h : dsq E y x <=_R d) (k : d *_R sqabs c <=_R e)
-    : dsq E (c * y) (c * x) <=_R e :=
-  (fle_trans Reals (dsq E (c * y) (c * x)) (sqabs c *_R d) e
-    (fle_eq Reals (sqabs c *_R dsq E y x) (dsq E (c * y) (c * x)) (sqabs c *_R d) (sqabs c *_R d)
+    : dsq E (c y) (c x) <=_R e :=
+  (fle_trans Reals (dsq E (c y) (c x)) (sqabs c *_R d) e
+    (fle_eq Reals (sqabs c *_R dsq E y x) (dsq E (c y) (c x)) (sqabs c *_R d) (sqabs c *_R d)
       (calc sqabs c *_R dsq E y x
-        =_R sqnorm (c * vsub E y x)  by sym square_scale E c (vsub E y x)
-        =_R dsq E (c * y) (c * x)
-            by (eq_map Vec Real (u. sqnorm u) (c * vsub E y x) (vsub E (c * y) (c * x))
+        =_R sqnorm (c \Scaling vsub E y x)  by sym square_scale E c (vsub E y x)
+        =_R dsq E (c y) (c x)
+            by (eq_map Vec Real (u. sqnorm u) (c \Scaling vsub E y x) (vsub E (c y) (c x))
               (scale_difference_of_vectors E c y x)))
       (refl (sqabs c *_R d))
       (fmul_le Reals (dsq E y x) d (sqabs c) (modulus_nonneg E c) h))
@@ -125,16 +125,16 @@ Schema multiple_near (c : Complex) (x y : Vec) (d e : Real) (h : dsq E y x <=_R 
 Schema closure_subspace (U : Subset (vectors E)) (s : SubspaceOf E U) : SubspaceOf E (Closure E U) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (Closure E U)) *
-        (Forall (c : Complex) (x : Vec) (p : (Closure E U) x) -> (Closure E U) (c * x))))
+        (Forall (c : Complex) (x : Vec) (p : (Closure E U) x) -> (Closure E U) (c x))))
     (((closure_contains E U) 0) (fst s))
     (pair
-      (d. (Forall (c : Complex) (x : Vec) (p : (Closure E U) x) -> (Closure E U) (c * x)))
+      (d. (Forall (c : Complex) (x : Vec) (p : (Closure E U) x) -> (Closure E U) (c x)))
       (closure_difference E U (fst (snd s)))
       (fn (c : Complex) (x : Vec) (a : (Closure E U) x) (e : Real) (p : pos E e) =>
         (exists_elim
           (d. r. (exists_elim
-              (y. b. (exists_intro (y'. PointNear E U (c * x) e y') (c * y)
-                  (both (U (c * y)) (dsq E (c * y) (c * x) <=_R e) ((((snd (snd s)) c) y) (fst b))
+              (y. b. (exists_intro (y'. PointNear E U (c x) e y') (c \Scaling y)
+                  (both (U (c \Scaling y)) (dsq E (c \Scaling y) (c x) <=_R e) ((((snd (snd s)) c) y) (fst b))
                     (multiple_near E c x y d e (snd b) (snd (snd r))))))
               ((a d) (fst r))))
           (small_factor Reals (sqabs c) e (modulus_nonneg E c) p))))) ;

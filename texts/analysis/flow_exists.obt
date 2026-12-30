@@ -188,13 +188,13 @@ Schema variation_difference (D : MapField K E E E) (S : Sets (Vec E)) (L : Scala
     h) ;
 Schema variation_multiple (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar) (d : LinearBelow K E D S L)
     (X : Path K E) (b : Scalar) (i : StaysIn K E S X b) (c : Scalar) (v w : Vec E) (h : HasVariation K E D X b v w)
-    : HasVariation K E D X b (c *_E v) (c *_E w) :=
+    : HasVariation K E D X b (c v) (c w) :=
   (exists_elim
     (V. j. (exists_elim
-        (A. f. (has_variation K E D X b (c *_E v) (c *_E w) (pathMultiple K E c V) (|c| * A)
-            (is_variation K E D X (pathMultiple K E c V) b (|c| * A) (c *_E v) (c *_E w)
-              (eq_map (Vec E) (Vec E) (z. c *_E z) (V 0) v (fst (fst f)))
-              (eq_map (Vec E) (Vec E) (z. c *_E z) (V b) w (snd (fst f)))
+        (A. f. (has_variation K E D X b (c v) (c w) (pathMultiple K E c V) (|c| * A)
+            (is_variation K E D X (pathMultiple K E c V) b (|c| * A) (c v) (c w)
+              (eq_map (Vec E) (Vec E) (z. c \Scaling_E z) (V 0) v (fst (fst f)))
+              (eq_map (Vec E) (Vec E) (z. c \Scaling_E z) (V b) w (snd (fst f)))
               (fmul_nonneg K (|c|) A (fabs_nonneg K c) (fst (snd f)))
               (linear_multiple K E D S L d X b i c V A (snd (snd f))))))
         j))

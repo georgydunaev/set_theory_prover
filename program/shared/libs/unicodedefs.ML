@@ -123,6 +123,7 @@ val g_colon_equals                               = "\226\137\148"; (* U+2254 COL
 val g_not_equal_to                               = "\226\137\160"; (* U+2260 NOT EQUAL TO *)
 val g_identical_to                               = "\226\137\161"; (* U+2261 IDENTICAL TO *)
 val g_less_than_or_equal_to                      = "\226\137\164"; (* U+2264 LESS-THAN OR EQUAL TO *)
+val g_dot_operator                                = "\226\139\133"; (* U+22C5 DOT OPERATOR *)
 val g_greater_than_or_equal_to                   = "\226\137\165"; (* U+2265 GREATER-THAN OR EQUAL TO *)
 val g_precedes                                   = "\226\137\186"; (* U+227A PRECEDES *)
 val g_precedes_or_equal_to                       = "\226\137\188"; (* U+227C PRECEDES OR EQUAL TO *)

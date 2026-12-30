@@ -1011,8 +1011,8 @@ Schema real_scales (m : ScalingOn Z E) (l : ComplexScaling Z E m) (b : Scalar) (
     : ScalesNorms Z E m (complex b) b :=
   (fn (y : Vec E) =>
     (calc |(m (complex b)) y|_E
-      = |b *_E y|_E
-          by norm_eq (cf_reals Z) E ((m (complex b)) y) (b *_E y) (((fst (snd (snd l))) b) y) at |(m (complex b)) y|_E
+      = |b y|_E
+          by norm_eq (cf_reals Z) E ((m (complex b)) y) (b y) (((fst (snd (snd l))) b) y) at |(m (complex b)) y|_E
       = b * |y|_E    by norm_scaled_nonneg (cf_reals Z) E b y b0)) ;
 Schema small_power_contradicts (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T : Fun (cf_reals Z) E E)
     (k : IsComplexLinear Z E m E m T) (r : Scalar) (r0 : 0 < r) (h : IsSpectralRadius (cf_reals Z) E T r) (n : Nat)

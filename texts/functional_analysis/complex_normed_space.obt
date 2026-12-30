@@ -51,7 +51,7 @@ abbrevFm ScalingByProducts (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) :=
 # Example: the product of complex numbers.
 # Counterexample: (m c) x = 2 c x on C, as (m 1) x = 2 x.
 abbrevFm ScalingByReals (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) :=
-  (Forall (r : Scalar) (x : Vec E) -> (m (complex r)) x =_E r *_E x) ;
+  (Forall (r : Scalar) (x : Vec E) -> (m (complex r)) x =_E r x) ;
 
 # |c x|^2 = |c|^2 |x|^2
 # (sqabs c) is |c|^2 as a real number.
@@ -140,13 +140,13 @@ Schema complex_is_linear (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (l :
     (F : NormedSpace (cf_reals Z)) (m' : ScalingOn Z F) (l' : ComplexScaling Z F m') (T : Fun (cf_reals Z) E F)
     (h : IsComplexLinear Z E m F m' T) : IsLinear (cf_reals Z) E F T :=
   (both (KeepsSums (cf_reals Z) E F T)
-    (Forall (r : Scalar) (x : Vec E) -> T (r *_E x) =_F r *_F T x)
+    (Forall (r : Scalar) (x : Vec E) -> T (r x) =_F r \Scaling_F T x)
     (fst h)
     (fn (r : Scalar) (x : Vec E) =>
-      (calc T (r *_E x)
+      (calc T (r x)
         =_F T ((m (complex r)) x)   by sym ((fst (snd (snd l))) r) x in Vec E
         =_F (m' (complex r)) (T x)  by ((snd h) (complex r)) x
-        =_F r *_F T x               by ((fst (snd (snd l'))) r) (T x)))) ;
+        =_F r \Scaling_F T x               by ((fst (snd (snd l'))) r) (T x)))) ;
 
 # S T
 Schema complex_product_linear (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (F : NormedSpace (cf_reals Z))
@@ -243,7 +243,7 @@ open complex_signs Z ;
 Schema multiple_same (E F : NormedSpace (cf_reals Z)) (m' : ScalingOn Z F) (l' : ComplexScaling Z F m')
     (c : Complex) (a : Scalar) (i : IsModulus Z c a) (T : Fun (cf_reals Z) E F) (x : Vec E)
     : |(operatorMultiple (cf_reals Z) E F a T) x|_F = |(complexMultiple Z E F m' c T) x|_F :=
-  calc |a *_F T x|_F
+  calc |a \Scaling_F T x|_F
     = a * |T x|_F       by norm_scaled_nonneg (cf_reals Z) F a (T x) (fst i)
     = |(m' c) (T x)|_F  by sym complex_scaled_norm Z F m' l' c a i (T x) ;
 Schema complex_multiple_norm (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (l : ComplexScaling Z E m)

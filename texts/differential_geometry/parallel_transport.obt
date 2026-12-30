@@ -44,25 +44,25 @@ abbrevFm CurveWithin (E : NormedSpace K) (c c' : Path K E) (a b : Scalar) (W : S
       Both (|c t -_E c s|_E <= R * |t - s|) (|c' t -_E c' s|_E <= P * |t - s|))) ;
 abbrevTerm alongCurve (E : NormedSpace K) (G : ConnectionMap K E) (c c' : Path K E) : TimeMaps K E :=
   (fn (u : Scalar) (w : Vec E) => -_E ((G (c u)) (c' u)) w) ;
-Schema neg_scaled_vector (E : NormedSpace K) (r : Scalar) (x : Vec E) : -_E (r *_E x) =_E r *_E (-_E x) :=
-  eq_sym (Vec E) (r *_E (-_E x)) (-_E (r *_E x)) (scaled_neg K E r x) ;
+Schema neg_scaled_vector (E : NormedSpace K) (r : Scalar) (x : Vec E) : -_E (r x) =_E r (-_E x) :=
+  eq_sym (Vec E) (r (-_E x)) (-_E (r x)) (scaled_neg K E r x) ;
 Schema neg_linear (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L)
     : IsLinear K E E (fn (w : Vec E) => -_E L w) :=
   (both
     (Forall (x y : Vec E) ->
       (fn (w : Vec E) => -_E L w) (x +_E y) =_E (fn (w : Vec E) => -_E L w) x +_E (fn (w : Vec E) => -_E L w) y)
     (Forall (c : Scalar) (x : Vec E) ->
-      (fn (w : Vec E) => -_E L w) (c *_E x) =_E c *_E (fn (w : Vec E) => -_E L w) x)
+      (fn (w : Vec E) => -_E L w) (c x) =_E c \Scaling_E (fn (w : Vec E) => -_E L w) x)
     (fn (x y : Vec E) =>
       (calc (fn (w : Vec E) => -_E L w) (x +_E y)
         =_E -_E (L x +_E L y)
             by eq_map (Vec E) (Vec E) (z. -_E z) (L (x +_E y)) (L x +_E L y) (((fst l) x) y)
         =_E (fn (w : Vec E) => -_E L w) x +_E (fn (w : Vec E) => -_E L w) y  by group_neg_add (vecs E) (L x) (L y)))
     (fn (r : Scalar) (x : Vec E) =>
-      (calc (fn (w : Vec E) => -_E L w) (r *_E x)
-        =_E -_E (r *_E L x)
-            by eq_map (Vec E) (Vec E) (z. -_E z) (L (r *_E x)) (r *_E L x) (((snd l) r) x)
-        =_E r *_E (fn (w : Vec E) => -_E L w) x  by neg_scaled_vector K E r (L x)))) ;
+      (calc (fn (w : Vec E) => -_E L w) (r x)
+        =_E -_E (r \Scaling_E L x)
+            by eq_map (Vec E) (Vec E) (z. -_E z) (L (r x)) (r \Scaling_E L x) (((snd l) r) x)
+        =_E r \Scaling_E (fn (w : Vec E) => -_E L w) x  by neg_scaled_vector K E r (L x)))) ;
 Schema neg_difference (E : NormedSpace K) (x y : Vec E) : | -_E x -_E (-_E y)|_E = |x -_E y|_E :=
   calc | -_E x -_E (-_E y)|_E
     = |y -_E x|_E
@@ -254,16 +254,16 @@ Schema step_size (E : NormedSpace K) (V Z : Path K E) (a b C : Scalar) (h : HasV
     (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) (r : Scalar) (z : |Z s|_E <= r)
     : |V t -_E V s|_E <= (t - s) * r + (t - s) * (C * (t - s) + 0) :=
   (fle_trans K (|V t -_E V s|_E)
-    (|(t - s) *_E Z s|_E + |(t - s) *_E Z s -_E (V t -_E V s)|_E)
+    (|(t - s) \Scaling_E Z s|_E + |(t - s) \Scaling_E Z s -_E (V t -_E V s)|_E)
     ((t - s) * r + (t - s) * (C * (t - s) + 0))
-    (norm_from_difference K E ((t - s) *_E Z s) (V t -_E V s))
-    (fle_add_both K (|(t - s) *_E Z s|_E) ((t - s) * r) (|(t - s) *_E Z s -_E (V t -_E V s)|_E)
+    (norm_from_difference K E ((t - s) \Scaling_E Z s) (V t -_E V s))
+    (fle_add_both K (|(t - s) \Scaling_E Z s|_E) ((t - s) * r) (|(t - s) \Scaling_E Z s -_E (V t -_E V s)|_E)
       ((t - s) * (C * (t - s) + 0))
       (norm_scaled_below K E (t - s) (Z s) r (fsub_nonneg K s t j) z)
-      (fle_eq K (|V t -_E V s -_E (t - s) *_E Z s|_E) (|(t - s) *_E Z s -_E (V t -_E V s)|_E)
+      (fle_eq K (|V t -_E V s -_E (t - s) \Scaling_E Z s|_E) (|(t - s) \Scaling_E Z s -_E (V t -_E V s)|_E)
         ((t - s) * (C * (t - s) + 0))
         ((t - s) * (C * (t - s) + 0))
-        (norm_sub_flip K E (V t -_E V s) ((t - s) *_E Z s))
+        (norm_sub_flip K E (V t -_E V s) ((t - s) \Scaling_E Z s))
         (refl ((t - s) * (C * (t - s) + 0)))
         (((((h s) t) i) j) l)))) ;
 abbrevTerm stepRate (l C r : Scalar) : Scalar := r + (C * l + 0) ;
@@ -325,7 +325,7 @@ Schema within_more (E : NormedSpace K) (X Z : Path K E) (a b R C : Scalar) (h : 
         (fle_trans K (|X t -_E X s|_E) (R * (t - s)) (R' * (t - s)) ((((((fst (snd h)) s) t) i) j) k)
           (fmul_le_right K R R' (t - s) (fsub_nonneg K s t j) r)))
       (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
-        ((fn (d0 : 0 <= t - s) => fle_trans K (|X t -_E X s -_E (t - s) *_E Z s|_E) ((t - s) * (C * (t - s) + 0)) ((t - s) * (C' * (t - s) + 0)) ((((((snd (snd h)) s) t) i) j) k) (fmul_le K (C * (t - s) + 0) (C' * (t - s) + 0) (t - s) d0 (fle_add_both K (C * (t - s)) (C' * (t - s)) 0 0 (fmul_le_right K C C' (t - s) d0 c) (fle_refl K 0))))
+        ((fn (d0 : 0 <= t - s) => fle_trans K (|X t -_E X s -_E (t - s) \Scaling_E Z s|_E) ((t - s) * (C * (t - s) + 0)) ((t - s) * (C' * (t - s) + 0)) ((((((snd (snd h)) s) t) i) j) k) (fmul_le K (C * (t - s) + 0) (C' * (t - s) + 0) (t - s) d0 (fle_add_both K (C * (t - s)) (C' * (t - s)) 0 0 (fmul_le_right K C C' (t - s) d0 c) (fle_refl K 0))))
           (fsub_nonneg K s t j))))) ;
 Schema below_end (s t a b : Scalar) (i : a <= s) (j : t <= b) : t - s <= b - a :=
   (fle_add_both K t b (-s) (-a) j
@@ -368,11 +368,11 @@ abbrevFm MetricFits (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec
   (Forall (x y : Vec E) (i : W x) (j : W y) (v w : Vec E) ->
     |((g y) v) w - ((g x) v) w - metricChange K E g G x (y -_E x) v w| <= J * (|y -_E x|_E * |y -_E x|_E) * |v|_E * |w|_E) ;
 Schema linear_error (E F : NormedSpace K) (L : Fun K E F) (l : IsLinear K E F L) (u : Vec E) (d : Scalar)
-    (z : Vec E) : L (u -_E d *_E z) =_F L u -_F d *_F L z :=
-  calc L (u -_E d *_E z)
-    =_F L u -_F L (d *_E z)  by linear_sub K E F L l u (d *_E z)
-    =_F L u -_F d *_F L z
-        by eq_map (Vec F) (Vec F) (y. L u -_F y) (L (d *_E z)) (d *_F L z) (((snd l) d) z) at L u -_F L (d *_E z) ;
+    (z : Vec E) : L (u -_E d z) =_F L u -_F d \Scaling_F L z :=
+  calc L (u -_E d z)
+    =_F L u -_F L (d z)  by linear_sub K E F L l u (d z)
+    =_F L u -_F d \Scaling_F L z
+        by eq_map (Vec F) (Vec F) (y. L u -_F y) (L (d z)) (d \Scaling_F L z) (((snd l) d) z) at L u -_F L (d z) ;
 Schema linear_negative (E F : NormedSpace K) (L : Fun K E F) (l : IsLinear K E F L) (x : Vec E)
     : L (-_E x) =_F -_F L x := group_hom_neg (vecs E) (vecs F) (z. L z) (x. y. ((fst l) x) y) x ;
 Schema linear_through (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L) (T : Fun K E (fieldNormed K))
@@ -382,7 +382,7 @@ Schema linear_through (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L)
       (Id (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (x +_E y))
         (gadd (vecs (fieldNormed K)) ((fn (v : Vec E) => T (L v)) x) ((fn (v : Vec E) => T (L v)) y))))
     (Forall (c : Scalar) (x : Vec E) ->
-      (Id (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (c *_E x))
+      (Id (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (c x))
         (scaled (fieldNormed K) c ((fn (v : Vec E) => T (L v)) x))))
     (fn (x y : Vec E) =>
       (eq_trans (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (x +_E y)) (T (L x +_E L y))
@@ -390,9 +390,9 @@ Schema linear_through (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L)
         (eq_map (Vec E) (Vec (fieldNormed K)) (z. T z) (L (x +_E y)) (L x +_E L y) (((fst l) x) y))
         (((fst t) (L x)) (L y))))
     (fn (r : Scalar) (x : Vec E) =>
-      (eq_trans (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (r *_E x)) (T (r *_E L x))
+      (eq_trans (Vec (fieldNormed K)) ((fn (v : Vec E) => T (L v)) (r x)) (T (r \Scaling_E L x))
         (scaled (fieldNormed K) r ((fn (v : Vec E) => T (L v)) x))
-        (eq_map (Vec E) (Vec (fieldNormed K)) (z. T z) (L (r *_E x)) (r *_E L x) (((snd l) r) x))
+        (eq_map (Vec E) (Vec (fieldNormed K)) (z. T z) (L (r x)) (r \Scaling_E L x) (((snd l) r) x))
         (((snd t) r) (L x))))) ;
 Schema linear_sum (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (s : IsLinear K E (fieldNormed K) S)
     (T : Fun K E (fieldNormed K)) (t : IsLinear K E (fieldNormed K) T)
@@ -404,7 +404,7 @@ Schema linear_sum (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (s : IsLinea
         (gadd (vecs (fieldNormed K)) ((fn (v : Vec E) => S v + T v) x) ((fn (v : Vec E) => S v + T v) y))))
     (Forall (c : Scalar) (x : Vec E) ->
       (Id (Vec (fieldNormed K))
-        ((fn (v : Vec E) => S v + T v) (c *_E x))
+        ((fn (v : Vec E) => S v + T v) (c x))
         (scaled (fieldNormed K) c ((fn (v : Vec E) => S v + T v) x))))
     (fn (x y : Vec E) =>
       (eq_trans (Vec (fieldNormed K))
@@ -425,11 +425,11 @@ Schema linear_sum (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (s : IsLinea
                 = S x + (S y + (T x + T y))  by group_left_comm Group (T x) (S y) (T y)))))
     (fn (r : Scalar) (x : Vec E) =>
       (eq_trans (Vec (fieldNormed K))
-        ((fn (v : Vec E) => S v + T v) (r *_E x))
+        ((fn (v : Vec E) => S v + T v) (r x))
         (scaled (fieldNormed K) r (S x) + scaled (fieldNormed K) r (T x))
         (scaled (fieldNormed K) r ((fn (v : Vec E) => S v + T v) x))
-        (eq_map2 Scalar Scalar Scalar (y. z. y + z) (S (r *_E x)) (scaled (fieldNormed K) r (S x))
-          (T (r *_E x))
+        (eq_map2 Scalar Scalar Scalar (y. z. y + z) (S (r x)) (scaled (fieldNormed K) r (S x))
+          (T (r x))
           (scaled (fieldNormed K) r (T x))
           (((snd s) r) x)
           (((snd t) r) x))
@@ -747,7 +747,7 @@ Schema product_rate_nonneg (U : Scalar) (U0 : 0 <= U) (R : Scalar) (R0 : 0 <= R)
 Schema velocity_more (E : NormedSpace K) (g Z : Path K E) (a b C C' : Scalar) (c : C <= C')
     (h : HasVelocity K E g Z a b C) : HasVelocity K E g Z a b C' :=
   (fn (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
-    ((fn (d0 : 0 <= t - s) => fle_trans K (|g t -_E g s -_E (t - s) *_E Z s|_E) ((t - s) * (C * (t - s) + 0)) ((t - s) * (C' * (t - s) + 0)) (((((h s) t) i) j) l) (fmul_le K (C * (t - s) + 0) (C' * (t - s) + 0) (t - s) d0 (fle_add_both K (C * (t - s)) (C' * (t - s)) 0 0 (fmul_le_right K C C' (t - s) d0 c) (fle_refl K 0))))
+    ((fn (d0 : 0 <= t - s) => fle_trans K (|g t -_E g s -_E (t - s) \Scaling_E Z s|_E) ((t - s) * (C * (t - s) + 0)) ((t - s) * (C' * (t - s) + 0)) (((((h s) t) i) j) l) (fmul_le K (C * (t - s) + 0) (C' * (t - s) + 0) (t - s) d0 (fle_add_both K (C * (t - s)) (C' * (t - s)) 0 0 (fmul_le_right K C C' (t - s) d0 c) (fle_refl K 0))))
       (fsub_nonneg K s t j))) ;
 
 End ;

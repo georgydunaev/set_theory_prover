@@ -34,41 +34,41 @@ abbrevFm HasMiddles (A : Subset (vectors E)) :=
   (Forall (x y : Vec) (a : A x) (b : A y) -> (Exists (m : Vec) * MiddleOf E A x y m)) ;
 
 # (1/2) x + (1/2) x = x
-Schema half_and_half (x : Vec) : complex (fhalf Reals) * x + complex (fhalf Reals) * x = x :=
-  calc complex (fhalf Reals) * x + complex (fhalf Reals) * x
-    = complex (fhalf Reals +_R fhalf Reals) * x
-        by sym (calc complex (fhalf Reals +_R fhalf Reals) * x
-          = (complex (fhalf Reals) +_C complex (fhalf Reals)) * x
+Schema half_and_half (x : Vec) : complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x = x :=
+  calc complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x
+    = complex (fhalf Reals +_R fhalf Reals) \Scaling x
+        by sym (calc complex (fhalf Reals +_R fhalf Reals) \Scaling x
+          = (complex (fhalf Reals) +_C complex (fhalf Reals)) \Scaling x
               by creal_add E (fhalf Reals) (fhalf Reals) in Complex
-          = complex (fhalf Reals) * x + complex (fhalf Reals) * x
+          = complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x
               by scale_sum_of_scalars E (complex (fhalf Reals)) (complex (fhalf Reals)) x)
-    = complex 1_R * x                            by fhalf_and_half Reals in Real
+    = complex 1_R \Scaling x                            by fhalf_and_half Reals in Real
     = x                                          by scale_one E x ;
 
 Schema middle_between (x y : Vec) : between E (fhalf Reals) x y + between E (fhalf Reals) x y = x + y :=
   (eq_trans (el (vectors E))
-    (complex (fhalf Reals) * x + complex (1_R -_R fhalf Reals) * y + (complex (fhalf Reals) * x + complex (1_R -_R fhalf Reals) * y))
-    (complex (fhalf Reals) * x + complex (fhalf Reals) * y + (complex (fhalf Reals) * x + complex (fhalf Reals) * y))
+    (complex (fhalf Reals) \Scaling x + complex (1_R -_R fhalf Reals) \Scaling y + (complex (fhalf Reals) \Scaling x + complex (1_R -_R fhalf Reals) \Scaling y))
+    (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling y + (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling y))
     (x + y)
     (eq_map (el (vectors E)) (el (vectors E))
-      (u. complex (fhalf Reals) * x + u + (complex (fhalf Reals) * x + u))
-      (complex (1_R -_R fhalf Reals) * y)
-      (complex (fhalf Reals) * y)
-      (eq_map Real Vec (u. complex u * y) (1_R -_R fhalf Reals) (fhalf Reals)
+      (u. complex (fhalf Reals) \Scaling x + u + (complex (fhalf Reals) \Scaling x + u))
+      (complex (1_R -_R fhalf Reals) \Scaling y)
+      (complex (fhalf Reals) \Scaling y)
+      (eq_map Real Vec (u. complex u \Scaling y) (1_R -_R fhalf Reals) (fhalf Reals)
         (calc 1_R -_R fhalf Reals
           =_R fhalf Reals +_R fhalf Reals -_R fhalf Reals  by sym fhalf_and_half Reals
           =_R fhalf Reals                                  by group_sum_minus_first R (fhalf Reals) (fhalf Reals))))
     (eq_trans (el (vectors E))
-      (complex (fhalf Reals) * x + complex (fhalf Reals) * y + (complex (fhalf Reals) * x + complex (fhalf Reals) * y))
-      (complex (fhalf Reals) * x + complex (fhalf Reals) * x + (complex (fhalf Reals) * y + complex (fhalf Reals) * y))
+      (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling y + (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling y))
+      (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x + (complex (fhalf Reals) \Scaling y + complex (fhalf Reals) \Scaling y))
       (x + y)
-      (group_medial (vectors E) (complex (fhalf Reals) * x) (complex (fhalf Reals) * y)
-        (complex (fhalf Reals) * x)
-        (complex (fhalf Reals) * y))
+      (group_medial (vectors E) (complex (fhalf Reals) \Scaling x) (complex (fhalf Reals) \Scaling y)
+        (complex (fhalf Reals) \Scaling x)
+        (complex (fhalf Reals) \Scaling y))
       (group_add_eq (vectors E)
-        (complex (fhalf Reals) * x + complex (fhalf Reals) * x)
+        (complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x)
         x
-        (complex (fhalf Reals) * y + complex (fhalf Reals) * y)
+        (complex (fhalf Reals) \Scaling y + complex (fhalf Reals) \Scaling y)
         y
         (half_and_half E x)
         (half_and_half E y)))) ;
@@ -88,7 +88,7 @@ Schema convex_middles (A : Subset (vectors E)) (c : Convex E A) : HasMiddles E A
 # a subspace is convex
 Schema subspace_convex (M : Subset (vectors E)) (s : Subspace (vectors E) C (scale_of E) M) : Convex E M :=
   (fn (x y : Vec) (a : M x) (b : M y) (t : Real) (p : 0_R <=_R t) (q : t <=_R 1_R) =>
-    (subspace_add (vectors E) M (fst s) (fst (snd s)) (complex t * x) (complex (1_R -_R t) * y)
+    (subspace_add (vectors E) M (fst s) (fst (snd s)) (complex t \Scaling x) (complex (1_R -_R t) \Scaling y)
       ((((snd (snd s)) (complex t)) x) a)
       ((((snd (snd s)) (complex (1_R -_R t))) y) b))) ;
 
@@ -456,22 +456,22 @@ Schema nearest_orthogonal (M : Subset (vectors E)) (s : SubspaceOf E M) (x u : V
       (vsub E x u)
       (orthogonal_from_norms E y (vsub E x u)
         (fn (a : Complex) =>
-          (fle_eq Reals (sqnorm (vsub E x u)) (sqnorm (vsub E x u)) (sqnorm (vsub E x (vsub E u (a * y))))
-            (sqnorm (a * y + vsub E x u))
+          (fle_eq Reals (sqnorm (vsub E x u)) (sqnorm (vsub E x u)) (sqnorm (vsub E x (vsub E u (a y))))
+            (sqnorm (a y + vsub E x u))
             (refl (sqnorm (vsub E x u)))
-            (eq_map Vec Real (u. sqnorm u) (vsub E x (vsub E u (a * y))) (a * y + vsub E x u)
-              (eq_trans (el (vectors E)) (x - (u - a * y)) (a * y + (-u + x)) (a * y + (x - u))
-                (eq_trans (el (vectors E)) (x - (u - a * y)) (x + (a * y - u)) (a * y + (-u + x))
-                  (eq_map (el (vectors E)) (el (vectors E)) (h'. x + h') (-(u - a * y)) (a * y - u)
-                    (group_neg_sub (vectors E) u (a * y)))
-                  (eq_trans (el (vectors E)) (x + (a * y - u)) (a * y + (x - u)) (a * y + (-u + x))
-                    (group_left_comm (vectors E) x (a * y) (-u))
-                    (eq_map (el (vectors E)) (el (vectors E)) (h'. a * y + h') (x - u) (-u + x)
+            (eq_map Vec Real (u. sqnorm u) (vsub E x (vsub E u (a y))) (a y + vsub E x u)
+              (eq_trans (el (vectors E)) (x - (u - a y)) (a y + (-u + x)) (a y + (x - u))
+                (eq_trans (el (vectors E)) (x - (u - a y)) (x + (a y - u)) (a y + (-u + x))
+                  (eq_map (el (vectors E)) (el (vectors E)) (h'. x + h') (-(u - a y)) (a y - u)
+                    (group_neg_sub (vectors E) u (a y)))
+                  (eq_trans (el (vectors E)) (x + (a y - u)) (a y + (x - u)) (a y + (-u + x))
+                    (group_left_comm (vectors E) x (a y) (-u))
+                    (eq_map (el (vectors E)) (el (vectors E)) (h'. a y + h') (x - u) (-u + x)
                       (gcomm (vectors E) x (-u)))))
-                (eq_sym (el (vectors E)) (a * y + (x - u)) (a * y + (-u + x))
-                  (eq_map (el (vectors E)) (el (vectors E)) (h'. a * y + h') (x - u) (-u + x)
+                (eq_sym (el (vectors E)) (a y + (x - u)) (a y + (-u + x))
+                  (eq_map (el (vectors E)) (el (vectors E)) (h'. a y + h') (x - u) (-u + x)
                     (gcomm (vectors E) x (-u))))))
-            (((snd n) (vsub E u (a * y))) (((((fst (snd s)) u) (a * y)) (fst n)) ((((snd (snd s)) a) y) b)))))))) ;
+            (((snd n) (vsub E u (a y))) (((((fst (snd s)) u) (a y)) (fst n)) ((((snd (snd s)) a) y) b)))))))) ;
 
 Schema part_unique (M : Subset (vectors E)) (s : SubspaceOf E M) (x u v : Vec) (a : PartIn E M x u)
     (b : PartIn E M x v) : v = u :=

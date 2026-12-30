@@ -248,55 +248,55 @@ Schema has_norm_unique (T : Operator E) (m k : Real) (i : HasOperatorNorm E T m)
 # ---- (-m - T)(m - T) x = T (T x) - m^2 x ----
 
 # (-a) w = -(a w)
-Schema negative_scalar (a : Real) (w : Vec) : complex (-_R a) * w = -(complex a * w) :=
-  (group_hom_neg R (vectors E) (r. complex r * w)
-    (r. z. (calc complex (r +_R z) * w
-        = (complex r +_C complex z) * w  by creal_add E r z in Complex
-        = complex r * w + complex z * w  by scale_sum_of_scalars E (complex r) (complex z) w))
+Schema negative_scalar (a : Real) (w : Vec) : complex (-_R a) \Scaling w = -(complex a \Scaling w) :=
+  (group_hom_neg R (vectors E) (r. complex r \Scaling w)
+    (r. z. (calc complex (r +_R z) \Scaling w
+        = (complex r +_C complex z) \Scaling w  by creal_add E r z in Complex
+        = complex r \Scaling w + complex z \Scaling w  by scale_sum_of_scalars E (complex r) (complex z) w))
     a) ;
 
 Schema two_shifts (T : Operator E) (l : IsLinear E T) (m : Real) (x : Vec)
-    : (shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x) = T (T x) + complex (-_R (m *_R m)) * x :=
-  calc vsub E (complex (-_R m) * vsub E (complex m * x) (T x)) (T (vsub E (complex m * x) (T x)))
-    = vsub E (vsub E (complex (-_R (m *_R m)) * x) (-(complex m * T x))) (T (vsub E (complex m * x) (T x)))
-        by (calc complex (-_R m) * vsub E (complex m * x) (T x)
-          = vsub E (complex (-_R m) * (complex m * x)) (complex (-_R m) * T x)
-              by (group_hom_sub (vectors E) (vectors E) (r. complex (-_R m) * r)
+    : (shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x) = T (T x) + complex (-_R (m *_R m)) \Scaling x :=
+  calc vsub E (complex (-_R m) \Scaling vsub E (complex m \Scaling x) (T x)) (T (vsub E (complex m \Scaling x) (T x)))
+    = vsub E (vsub E (complex (-_R (m *_R m)) \Scaling x) (-(complex m \Scaling T x))) (T (vsub E (complex m \Scaling x) (T x)))
+        by (calc complex (-_R m) \Scaling vsub E (complex m \Scaling x) (T x)
+          = vsub E (complex (-_R m) \Scaling (complex m \Scaling x)) (complex (-_R m) \Scaling T x)
+              by (group_hom_sub (vectors E) (vectors E) (r. complex (-_R m) \Scaling r)
                 (r. z. scale_sum_of_vectors E (complex (-_R m)) r z)
-                (complex m * x)
+                (complex m \Scaling x)
                 (T x))
-          = vsub E (complex (-_R m) * (complex m * x)) (-(complex m * T x))  by negative_scalar E m (T x)
-          = vsub E (complex (-_R (m *_R m)) * x) (-(complex m * T x))
-              by (calc complex (-_R m) * (complex m * x)
-                = complex (-_R m) *_C complex m * x  by scale_product E (complex (-_R m)) (complex m) x
-                = complex (-_R (m *_R m)) * x
+          = vsub E (complex (-_R m) \Scaling (complex m \Scaling x)) (-(complex m \Scaling T x))  by negative_scalar E m (T x)
+          = vsub E (complex (-_R (m *_R m)) \Scaling x) (-(complex m \Scaling T x))
+              by (calc complex (-_R m) \Scaling (complex m \Scaling x)
+                = complex (-_R m) *_C complex m \Scaling x  by scale_product E (complex (-_R m)) (complex m) x
+                = complex (-_R (m *_R m)) \Scaling x
                     by (calc complex (-_R m) *_C complex m
                       =_C complex ((-_R m) *_R m)  by sym creal_mul E (-_R m) m
                       =_C complex (-_R (m *_R m))  by ring_neg_mul (ring Reals) m m in Real) in Complex))
-    = vsub E (vsub E (complex (-_R (m *_R m)) * x) (-(complex m * T x))) (vsub E (complex m * T x) (T (T x)))
-        by (calc T (vsub E (complex m * x) (T x))
-          = vsub E (T (complex m * x)) (T (T x))
-              by group_hom_sub (vectors E) (vectors E) (r. T r) (r. z. ((fst l) r) z) (complex m * x) (T x)
-          = vsub E (complex m * T x) (T (T x))    by ((snd l) (complex m)) x)
-    = T (T x) + complex (-_R (m *_R m)) * x
-        by group_two_shifts (vectors E) (complex (-_R (m *_R m)) * x) (complex m * T x) (T (T x)) ;
+    = vsub E (vsub E (complex (-_R (m *_R m)) \Scaling x) (-(complex m \Scaling T x))) (vsub E (complex m \Scaling T x) (T (T x)))
+        by (calc T (vsub E (complex m \Scaling x) (T x))
+          = vsub E (T (complex m \Scaling x)) (T (T x))
+              by group_hom_sub (vectors E) (vectors E) (r. T r) (r. z. ((fst l) r) z) (complex m \Scaling x) (T x)
+          = vsub E (complex m \Scaling T x) (T (T x))    by ((snd l) (complex m)) x)
+    = T (T x) + complex (-_R (m *_R m)) \Scaling x
+        by group_two_shifts (vectors E) (complex (-_R (m *_R m)) \Scaling x) (complex m \Scaling T x) (T (T x)) ;
 
 # If <y, x> is the real number p and c is real, then 2 Re <y, c x> = 2 c p,
 Schema cross_real_multiple (y x : Vec) (c p : Real) (e : inner y x =_C complex p)
-    : Cross E y (complex c * x) =_R c *_R p +_R c *_R p :=
-  (creal_injective E (Cross E y (complex c * x)) (c *_R p +_R c *_R p)
-    (calc complex (Cross E y (complex c * x))
-      =_C inner y (complex c * x) +_C inner (complex c * x) y  by cross_real E y (complex c * x)
+    : Cross E y (complex c \Scaling x) =_R c *_R p +_R c *_R p :=
+  (creal_injective E (Cross E y (complex c \Scaling x)) (c *_R p +_R c *_R p)
+    (calc complex (Cross E y (complex c \Scaling x))
+      =_C inner y (complex c \Scaling x) +_C inner (complex c \Scaling x) y  by cross_real E y (complex c \Scaling x)
       =_C complex (c *_R p) +_C complex (c *_R p)
-          by (group_add_eq C (inner y (complex c * x)) (complex (c *_R p)) (inner (complex c * x) y)
+          by (group_add_eq C (inner y (complex c \Scaling x)) (complex (c *_R p)) (inner (complex c \Scaling x) y)
             (complex (c *_R p))
-            (calc inner y (complex c * x)
+            (calc inner y (complex c \Scaling x)
               =_C complex c *_C complex p
-                  by (calc inner y (complex c * x)
+                  by (calc inner y (complex c \Scaling x)
                     =_C complex c *_C inner y x  by ip_scale_right E (complex c) y x
                     =_C complex c *_C complex p  by e)
               =_C complex (c *_R p)        by sym creal_mul E c p)
-            (calc inner (complex c * x) y
+            (calc inner (complex c \Scaling x) y
               =_C conj (complex c) *_C inner x y  by ip_scale_left E (complex c) x y
               =_C complex c *_C inner x y         by cbar_real E c
               =_C complex c *_C complex p
@@ -309,16 +309,16 @@ Schema cross_real_multiple (y x : Vec) (c p : Real) (e : inner y x =_C complex p
 
 # and |y + c x|^2 = |y|^2 + c^2 |x|^2 + 2 c p
 Schema square_plus_multiple (y x : Vec) (c p : Real) (e : inner y x =_C complex p)
-    : sqnorm (y + complex c * x) =_R sqnorm y +_R c *_R c *_R sqnorm x +_R (c *_R p +_R c *_R p) :=
-  calc sqnorm (y + complex c * x)
-    =_R sqnorm y +_R sqnorm (complex c * x) +_R Cross E y (complex c * x)
+    : sqnorm (y + complex c \Scaling x) =_R sqnorm y +_R c *_R c *_R sqnorm x +_R (c *_R p +_R c *_R p) :=
+  calc sqnorm (y + complex c \Scaling x)
+    =_R sqnorm y +_R sqnorm (complex c \Scaling x) +_R Cross E y (complex c \Scaling x)
         by (eq_sym Real
-          (sqnorm y +_R sqnorm (complex c * x) +_R (sqnorm (y + complex c * x) -_R (sqnorm y +_R sqnorm (complex c * x))))
-          (sqnorm (y + complex c * x))
-          (group_add_sub R (sqnorm y +_R sqnorm (complex c * x)) (sqnorm (y + complex c * x))))
-    =_R sqnorm y +_R sqnorm (complex c * x) +_R (c *_R p +_R c *_R p)  by cross_real_multiple E y x c p e
+          (sqnorm y +_R sqnorm (complex c \Scaling x) +_R (sqnorm (y + complex c \Scaling x) -_R (sqnorm y +_R sqnorm (complex c \Scaling x))))
+          (sqnorm (y + complex c \Scaling x))
+          (group_add_sub R (sqnorm y +_R sqnorm (complex c \Scaling x)) (sqnorm (y + complex c \Scaling x))))
+    =_R sqnorm y +_R sqnorm (complex c \Scaling x) +_R (c *_R p +_R c *_R p)  by cross_real_multiple E y x c p e
     =_R sqnorm y +_R c *_R c *_R sqnorm x +_R (c *_R p +_R c *_R p)
-        by (calc sqnorm (complex c * x)
+        by (calc sqnorm (complex c \Scaling x)
           =_R sqabs (complex c) *_R sqnorm x  by square_scale E (complex c) x
           =_R c *_R c *_R sqnorm x            by modulus_of_real E c) ;
 
@@ -334,7 +334,7 @@ Schema spectral_gap (T : Operator E) (l : IsLinear E T) (t : SelfAdjoint E T) (m
       (sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x)))
       (refl (b *_R a *_R sqnorm x))
       (calc sqnorm ((shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x))
-        =_R sqnorm (T (T x) + complex (-_R (m *_R m)) * x)                by two_shifts E T l m x in Vec
+        =_R sqnorm (T (T x) + complex (-_R (m *_R m)) \Scaling x)                by two_shifts E T l m x in Vec
         =_R sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x))
             by (square_plus_multiple E (T (T x)) x (-_R (m *_R m)) (sqnorm (T x))
               (calc inner (T (T x)) x

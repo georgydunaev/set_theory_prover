@@ -36,9 +36,14 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  \code{|a|\_G} and a numeral \code{0\_G}. No blank stands between the sign and the subscript.
  Where the subscript is a name declared before, as in \code{let C := (cf\_ring Z) ; let x +\_C y := (radd C x y) ;}, the definition is for \code{+\_C} only, and goes before
  the one for any subscript.
+\item \code{let (c : A) \textbackslash Scaling\_E (x : B) := t ;} declares the sign for a number times a vector, with the types of its sides. It is used as
+ \code{c \textbackslash Scaling\_E x} and stands with \code{*}. A space does the same: \code{c x} is this scaling where the text shows that \code{c} has the type $A$ and
+ \code{x} the type $B$, which also gives $E$. The type of a variable is the one that its binder gives; a sum, a product and a multiple have the type of their parts, and a
+ numeral or a norm is a number. An abstraction \code{(x. t)} gives no type. If \code{c} is a number and the type of \code{x} is not shown, the file is refused, and the sign is
+ written. In every other case \code{c x} is an application. \code{f c x} applies \code{f} to two arguments; a multiple as an argument is \code{(c x)}.
 \item \code{Notation N (K : A) ; \dots\ End ;} collects such definitions, and \code{open N t ;} makes them in a section, with $t$ for \code{K}, also in a file that uses this one.
 \item \code{where b := t and c := u}, behind a declaration, makes definitions for this declaration alone. They may use its parameters.
-\item Application binds more strongly than \code{*} and \code{/}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{NOTEQ}, \code{<=} and \code{<},
+\item Application binds more strongly than \code{*}, \code{/} and \code{\textbackslash Scaling}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{NOTEQ}, \code{<=} and \code{<},
  which are not repeated. \code{a - b + c} is \code{(a - b) + c}. In \code{- a * b} parentheses are required. As \code{|-} is one mark, \code{| -a|} is written with a space.
  \code{NOTEQ} is the sign $\neq$, given in the grammar by its three bytes, or \code{/=}, which means the same. The files of this repository write $\neq$.
 \item \code{(Forall (x y : A) (h : B) -> C)} stands for \code{(Forall (x : A) -> (Forall (y : A) -> (Forall (h : B) -> C)))}, and likewise with every binder.

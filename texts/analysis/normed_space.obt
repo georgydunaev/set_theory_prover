@@ -42,7 +42,8 @@ Notation normed_signs (K : OrderedField) ;
   let x +_E y := (gadd (vecs E) x y) ;
   let -_E x := (gneg (vecs E) x) ;
   let x -_E y := (nsub K E x y) ;
-  let c *_E x := (scaled E c x) ;
+  # c x, with a space, is the same where the declared types show that c is a number and which space x is in
+  let (c : Scalar) \Scaling_E (x : Vec E) := (scaled E c x) ;
   let |x|_E := (norm E x) ;
   let x =_E y := (Id (Vec E) x y) ;
   let x ≠_E y := (Not (x =_E y)) ;
@@ -57,43 +58,43 @@ abbrevTerm Fun (F : NormedSpace K) : Large := (Pi (x : Vec E) -> Vec F) ;
 
 # ---- the laws, by name ----
 
-Schema scaled_add (c : Scalar) (x y : Vec E) : c *_E (x +_E y) =_E c *_E x +_E c *_E y :=
+Schema scaled_add (c : Scalar) (x y : Vec E) : c (x +_E y) =_E c x +_E c y :=
   (((fst (fst (fst (norm_laws E)))) c) x) y ;
-Schema add_scaled (c d : Scalar) (x : Vec E) : (c + d) *_E x =_E c *_E x +_E d *_E x :=
+Schema add_scaled (c d : Scalar) (x : Vec E) : (c + d) x =_E c x +_E d x :=
   (((snd (fst (fst (norm_laws E)))) c) d) x ;
-Schema mul_scaled (c d : Scalar) (x : Vec E) : c * d *_E x =_E c *_E (d *_E x) :=
+Schema mul_scaled (c d : Scalar) (x : Vec E) : (c * d) x =_E c (d x) :=
   (((fst (snd (fst (norm_laws E)))) c) d) x ;
-Schema one_scaled (x : Vec E) : 1 *_E x =_E x := (snd (snd (fst (norm_laws E)))) x ;
+Schema one_scaled (x : Vec E) : 1 x =_E x := (snd (snd (fst (norm_laws E)))) x ;
 Schema norm_triangle (x y : Vec E) : |x +_E y|_E <= |x|_E + |y|_E := ((fst (snd (norm_laws E))) x) y ;
-Schema norm_scaled (c : Scalar) (x : Vec E) : |c *_E x|_E = |c| * |x|_E :=
+Schema norm_scaled (c : Scalar) (x : Vec E) : |c x|_E = |c| * |x|_E :=
   ((fst (snd (snd (norm_laws E)))) c) x ;
 Schema norm_definite (x : Vec E) (e : |x|_E = 0) : x =_E 0_E := ((snd (snd (snd (norm_laws E)))) x) e ;
 
 # ---- consequences ----
 
 # 0 x = 0, c 0 = 0, (-1) x = -x
-Schema zero_scaled (x : Vec E) : 0 *_E x =_E 0_E :=
-  group_hom_zero Group (vecs E) (c. c *_E x) (c. d. add_scaled K E c d x) ;
-Schema scaled_zero (c : Scalar) : c *_E 0_E =_E 0_E :=
-  group_hom_zero (vecs E) (vecs E) (x. c *_E x) (x. y. scaled_add K E c x y) ;
-Schema scaled_minus_one (x : Vec E) : (-1) *_E x =_E -_E x :=
-  calc (-1) *_E x
-    =_E -_E (1 *_E x)  by group_hom_neg Group (vecs E) (c. c *_E x) (c. d. add_scaled K E c d x) 1
-    =_E -_E x          by group_neg_eq (vecs E) (1 *_E x) x (one_scaled K E x) at -_E (1 *_E x) ;
+Schema zero_scaled (x : Vec E) : 0 x =_E 0_E :=
+  group_hom_zero Group (vecs E) (c. c \Scaling_E x) (c. d. add_scaled K E c d x) ;
+Schema scaled_zero (c : Scalar) : c \Scaling_E 0_E =_E 0_E :=
+  group_hom_zero (vecs E) (vecs E) (x. c \Scaling_E x) (x. y. scaled_add K E c x y) ;
+Schema scaled_minus_one (x : Vec E) : (-1) x =_E -_E x :=
+  calc (-1) x
+    =_E -_E (1 x)  by group_hom_neg Group (vecs E) (c. c \Scaling_E x) (c. d. add_scaled K E c d x) 1
+    =_E -_E x          by group_neg_eq (vecs E) (1 x) x (one_scaled K E x) at -_E (1 x) ;
 
 Schema norm_eq (x y : Vec E) (e : x =_E y) : |x|_E = |y|_E := eq_map (Vec E) Scalar (z. |z|_E) x y e ;
 
 Schema norm_zero : |0_E|_E = 0 :=
   calc |0_E|_E
-    = |0 *_E 0_E|_E
-        by norm_eq K E 0_E (0 *_E 0_E) (eq_sym (Vec E) (0 *_E 0_E) 0_E (zero_scaled K E 0_E)) at |0_E|_E
+    = |0 \Scaling_E 0_E|_E
+        by norm_eq K E 0_E (0 \Scaling_E 0_E) (eq_sym (Vec E) (0 \Scaling_E 0_E) 0_E (zero_scaled K E 0_E)) at |0_E|_E
     = |0| * |0_E|_E  by norm_scaled K E 0 0_E
     = 0              by ring_zero_factor Ring (|0|) (|0_E|_E) (fabs_zero K) ;
 
 Schema norm_neg (x : Vec E) : | -_E x|_E = |x|_E :=
   calc | -_E x|_E
-    = |(-1) *_E x|_E
-        by norm_eq K E (-_E x) ((-1) *_E x) (eq_sym (Vec E) ((-1) *_E x) (-_E x) (scaled_minus_one K E x))
+    = |(-1) x|_E
+        by norm_eq K E (-_E x) ((-1) x) (eq_sym (Vec E) ((-1) x) (-_E x) (scaled_minus_one K E x))
         at | -_E x|_E
     = | -1| * |x|_E   by norm_scaled K E (-1) x
     = 1 * |x|_E

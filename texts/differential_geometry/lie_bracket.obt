@@ -115,23 +115,23 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema scaled_minus (E : NormedSpace K) (c : Scalar) (a b : Vec E) : c *_E a -_E c *_E b =_E c *_E (a -_E b) :=
-  (eq_sym (Vec E) (c *_E (a -_E b)) (c *_E a -_E c *_E b)
+Schema scaled_minus (E : NormedSpace K) (c : Scalar) (a b : Vec E) : c a -_E c b =_E c (a -_E b) :=
+  (eq_sym (Vec E) (c (a -_E b)) (c a -_E c b)
     (linear_sub K E E (multiplyBy K E c) (fst (multiply_bounded_linear K E c)) a b)) ;
 Schema bracket_product (E : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E E) (A : MapField K E E E)
     (a : IsDerivativeField K E E W X A) (r : Fun K E (fieldNormed K)) (S : MapField K E E (fieldNormed K))
     (Y : Fun K E E) (B : MapField K E E E) (x : Vec E) (i : W x)
-    : (bracketOf K E X A (timesMap K E E r Y) (derivativeProduct K E r S Y B)) x =_E r x *_E (bracketOf K E X A Y B) x +_E (S x) (X x) *_E Y x :=
+    : (bracketOf K E X A (timesMap K E E r Y) (derivativeProduct K E r S Y B)) x =_E r x \Scaling_E (bracketOf K E X A Y B) x +_E (S x) (X x) \Scaling_E Y x :=
   calc (bracketOf K E X A (timesMap K E E r Y) (derivativeProduct K E r S Y B)) x
-    =_E (S x) (X x) *_E Y x +_E r x *_E (B x) (X x) -_E r x *_E (A x) (Y x)
+    =_E (S x) (X x) \Scaling_E Y x +_E r x \Scaling_E (B x) (X x) -_E r x \Scaling_E (A x) (Y x)
         by (same_minus K E
-          ((S x) (X x) *_E Y x +_E r x *_E (B x) (X x))
-          ((A x) (r x *_E Y x))
-          (r x *_E (A x) (Y x))
+          ((S x) (X x) \Scaling_E Y x +_E r x \Scaling_E (B x) (X x))
+          ((A x) (r x \Scaling_E Y x))
+          (r x \Scaling_E (A x) (Y x))
           (((snd (field_linear K E E W X A a x i)) (r x)) (Y x)))
-    =_E r x *_E (B x) (X x) +_E (-_E (r x *_E (A x) (Y x))) +_E (S x) (X x) *_E Y x
-        by product_parts (vecs E) ((S x) (X x) *_E Y x) (r x *_E (B x) (X x)) (r x *_E (A x) (Y x))
-    =_E r x *_E (bracketOf K E X A Y B) x +_E (S x) (X x) *_E Y x
+    =_E r x \Scaling_E (B x) (X x) +_E (-_E (r x \Scaling_E (A x) (Y x))) +_E (S x) (X x) \Scaling_E Y x
+        by product_parts (vecs E) ((S x) (X x) \Scaling_E Y x) (r x \Scaling_E (B x) (X x)) (r x \Scaling_E (A x) (Y x))
+    =_E r x \Scaling_E (bracketOf K E X A Y B) x +_E (S x) (X x) \Scaling_E Y x
         by scaled_minus K E (r x) ((B x) (X x)) ((A x) (Y x)) ;
 
 # ---- connections ----

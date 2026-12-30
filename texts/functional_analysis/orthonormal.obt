@@ -49,7 +49,7 @@ abbrevFm Orthonormal (I : type) (e : VectorFamily E I) :=
 # The sum of the c_j e_j over the indices j in the list l.
 # Example: 3 e(1) + 4 e(2) = (3, 4) for the unit vectors of R^2 and l = [1, 2].
 abbrevTerm Combination (I : type) (e : VectorFamily E I) (c : Coefficients E I) (l : List I) : Vec :=
-  ListSum I (vectors E) (fn (i : I) => c i * e i) l ;
+  ListSum I (vectors E) (fn (i : I) => c i \Scaling e i) l ;
 
 # The sum of the |c_j|^2 over the indices j in the list l, a real number.
 # Example: 25 for c(1) = 3, c(2) = 4 and l = [1, 2].
@@ -69,12 +69,12 @@ Schema combination_orthogonal (I : type) (e : VectorFamily E I) (o : Orthonormal
     (fn (d : Absent I a (nil I)) =>
       group_hom_zero (vectors E) C (r. inner (e a) r) (r. s. ip_add_right E (e a) r s))
     (b. t. h. (fn (d : Absent I a (cons I b t)) =>
-        (calc inner (e a) (c b * e b + Combination E I e c t)
-          =_C inner (e a) (c b * e b) +_C inner (e a) (Combination E I e c t)
-              by ip_add_right E (e a) (c b * e b) (Combination E I e c t)
+        (calc inner (e a) (c b \Scaling e b + Combination E I e c t)
+          =_C inner (e a) (c b \Scaling e b) +_C inner (e a) (Combination E I e c t)
+              by ip_add_right E (e a) (c b \Scaling e b) (Combination E I e c t)
           =_C 0_C +_C 0_C
-              by (group_add_eq C (inner (e a) (c b * e b)) 0_C (inner (e a) (Combination E I e c t)) 0_C
-                (calc inner (e a) (c b * e b)
+              by (group_add_eq C (inner (e a) (c b \Scaling e b)) 0_C (inner (e a) (Combination E I e c t)) 0_C
+                (calc inner (e a) (c b \Scaling e b)
                   =_C c b *_C inner (e a) (e b)  by ip_scale_right E (c b) (e a) (e b)
                   =_C c b *_C 0_C                by (((snd o) a) b) (fst d)
                   =_C 0_C                        by ring_mul_zero (cf_ring (field_of E)) (c b))
@@ -94,10 +94,10 @@ Schema combination_square (I : type) (e : VectorFamily E I) (o : Orthonormal E I
           =_C 0_C          by group_hom_zero (vectors E) C (r. inner r 0) (r. s. ip_add_left E r s 0)
           =_C complex 0_R  by sym creal_zero E)))
     (b. t. h. (fn (d : Distinct I (cons I b t)) =>
-        (calc sqnorm (c b * e b + Combination E I e c t)
-          =_R sqnorm (c b * e b) +_R sqnorm (Combination E I e c t)
-              by (square_pythagoras E (c b * e b) (Combination E I e c t)
-                (calc inner (c b * e b) (Combination E I e c t)
+        (calc sqnorm (c b \Scaling e b + Combination E I e c t)
+          =_R sqnorm (c b \Scaling e b) +_R sqnorm (Combination E I e c t)
+              by (square_pythagoras E (c b \Scaling e b) (Combination E I e c t)
+                (calc inner (c b \Scaling e b) (Combination E I e c t)
                   =_C conj (c b) *_C inner (e b) (Combination E I e c t)
                       by ip_scale_left E (c b) (e b) (Combination E I e c t)
                   =_C conj (c b) *_C 0_C
@@ -105,9 +105,9 @@ Schema combination_square (I : type) (e : VectorFamily E I) (o : Orthonormal E I
                   =_C 0_C
                       by ring_mul_zero (cf_ring (field_of E)) (conj (c b))))
           =_R sqabs (c b) +_R SquareSum E I c t
-              by (group_add_eq R (sqnorm (c b * e b)) (sqabs (c b)) (sqnorm (Combination E I e c t))
+              by (group_add_eq R (sqnorm (c b \Scaling e b)) (sqabs (c b)) (sqnorm (Combination E I e c t))
                 (SquareSum E I c t)
-                (calc sqnorm (c b * e b)
+                (calc sqnorm (c b \Scaling e b)
                   =_R sqabs (c b) *_R sqnorm (e b)  by square_scale E (c b) (e b)
                   =_R sqabs (c b) *_R 1_R           by (fst o) b
                   =_R sqabs (c b)                   by ring_one_right (ring Reals) (sqabs (c b)))
@@ -122,14 +122,14 @@ Schema combination_form (I : type) (e : VectorFamily E I) (x : Vec) (l : List I)
     (calc inner 0 x
       =_C 0_C          by group_hom_zero (vectors E) C (r. inner r x) (r. s. ip_add_left E r s x)
       =_C complex 0_R  by sym creal_zero E)
-    (b. t. h. (calc inner (inner (e b) x * e b + Combination E I e (Coordinates E I e x) t) x
-        =_C inner (inner (e b) x * e b) x +_C inner (Combination E I e (Coordinates E I e x) t) x
-            by ip_add_left E (inner (e b) x * e b) (Combination E I e (Coordinates E I e x) t) x
+    (b. t. h. (calc inner (inner (e b) x \Scaling e b + Combination E I e (Coordinates E I e x) t) x
+        =_C inner (inner (e b) x \Scaling e b) x +_C inner (Combination E I e (Coordinates E I e x) t) x
+            by ip_add_left E (inner (e b) x \Scaling e b) (Combination E I e (Coordinates E I e x) t) x
         =_C complex (sqabs (inner (e b) x)) +_C complex (SquareSum E I (Coordinates E I e x) t)
-            by (group_add_eq C (inner (inner (e b) x * e b) x) (complex (sqabs (inner (e b) x)))
+            by (group_add_eq C (inner (inner (e b) x \Scaling e b) x) (complex (sqabs (inner (e b) x)))
               (inner (Combination E I e (Coordinates E I e x) t) x)
               (complex (SquareSum E I (Coordinates E I e x) t))
-              (calc inner (inner (e b) x * e b) x
+              (calc inner (inner (e b) x \Scaling e b) x
                 =_C conj (inner (e b) x) *_C inner (e b) x  by ip_scale_left E (inner (e b) x) (e b) x
                 =_C complex (sqabs (inner (e b) x))         by sym modulus_product E (inner (e b) x))
               h)
