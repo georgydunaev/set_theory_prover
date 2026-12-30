@@ -283,6 +283,8 @@ differential_geometry/jacobi_fields | Jacobi fields along a geodesic
 differential_geometry/mixed_derivatives | Mixed derivatives
 differential_geometry/geodesic_variation | Geodesic variations
 differential_geometry/conjugate_points | Conjugate points
+differential_geometry/exponential_variation | Geodesics from varied starting data
+differential_geometry/exponential_jacobi | The exponential map and Jacobi fields
 differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
@@ -292,6 +294,9 @@ differential_geometry/exponential_map | The exponential map in a chart
 differential_geometry/second_fundamental_form | The second fundamental form
 differential_geometry/gauss_formula | The Gauss formula
 differential_geometry/sectional_curvature | The sectional curvature of a submanifold
+differential_geometry/submanifold | Submanifolds and the Gauss formula
+differential_geometry/submanifold_curvature | Normal vectors and curvature of a submanifold
+differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
 differential_geometry/curvature_tensor | The symmetries of the curvature tensor
