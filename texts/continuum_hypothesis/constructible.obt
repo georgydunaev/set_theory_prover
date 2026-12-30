@@ -405,13 +405,13 @@ Schema graph_is (R(x : Set)(y : Set) : prop) (a : Set) (b : Set)
   z) (And (In y a) (And (In z b) (R y z)))) (In x g)))))))) (k2. (classical (Ex (x. (All (y. (Iff (In y x) (Ex (z.
   (Ex (u. (And (isOPair y z u) (And (In z a) (And (In u b) (R z u))))))))))))) (assume (Not (Ex (x. (All (y. (Iff (In
   y x) (Ex (z. (Ex (u. (And (isOPair y z u) (And (In z a) (And (In u b) (R z u)))))))))))))) (n_147. (mp (assume (All
-  (x. (Iff (In x g) (Ex (y. (Ex (z. (And (isOPair x y z) (And (In y a) (And (In z b) (R y z))))))))))) (h_1064. (mp
+  (x. (Iff (In x g) (Ex (y. (Ex (z. (And (isOPair x y z) (And (In y a) (And (In z b) (R y z))))))))))) (h_1004. (mp
   n_147 (some (x. (All (y. (Iff (In y x) (Ex (z. (Ex (u. (And (isOPair y z u) (And (In z a) (And (In u b) (R z
-  u)))))))))))) g h_1064)))) (all (c_1073. (both (assume (In c_1073 g) (h_1172. (mp (at k1 c_1073) h_1172))) (assume
-  (Ex (x. (Ex (y. (And (isOPair c_1073 x y) (And (In x a) (And (In y b) (R x y)))))))) (h_1181. (classical (In c_1073
-  g) (assume (Not (In c_1073 g)) (h_1182. (open h_1181 (c_1185. h_1186. (open h_1186 (c_1191. h_1192. (mp h_1182 (mp
-  (at (at (at k2 c_1073) c_1185) c_1191) (both (left h_1192) (both (left (right h_1192)) (both (left (right (right
-  h_1192))) (right (right (right h_1192)))))))))))))))))))))))))) (all (a_112. (all (a_113. (all (a_114. (assume (And
+  u)))))))))))) g h_1004)))) (all (c_1013. (both (assume (In c_1013 g) (h_1074. (mp (at k1 c_1013) h_1074))) (assume
+  (Ex (x. (Ex (y. (And (isOPair c_1013 x y) (And (In x a) (And (In y b) (R x y)))))))) (h_1083. (classical (In c_1013
+  g) (assume (Not (In c_1013 g)) (h_1084. (open h_1083 (c_1087. h_1088. (open h_1088 (c_1093. h_1094. (mp h_1084 (mp
+  (at (at (at k2 c_1013) c_1087) c_1093) (both (left h_1094) (both (left (right h_1094)) (both (left (right (right
+  h_1094))) (right (right (right h_1094)))))))))))))))))))))))))) (all (a_112. (all (a_113. (all (a_114. (assume (And
   (isOPair a_112 a_113 a_114) (And (In a_113 a) (And (In a_114 b) (R a_113 a_114)))) (h_115. (classical (In a_112 g)
   (assume (Not (In a_112 g)) (n_116. (mp (assume (OPairIn a_113 a_114 g) (h_137. (mp n_116 (opair_in g a_112 a_113
   a_114 (left h_115) h_137)))) (mp (right (at (at (left hg) a_113) a_114)) (both (left (right h_115)) (both (left

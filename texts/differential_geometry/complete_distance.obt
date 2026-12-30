@@ -1,0 +1,102 @@
+# Completeness of a distance: the metric part of the theorem of Hopf and Rinow, Bär, Differential Geometry, section 5.3.
+#
+#   the letters: K is the field of the real numbers, V a type of points, X a set of points, Q(x, y, l) says that a piece of length l leads from x to y,
+#   and the distance is the infimum of the lengths of the chains of pieces (../analysis/chain_distance.obt)
+#
+# Main statements:
+#   compact_balls_everywhere  (3) => (4) in Theorem 5.3.2: compact balls around one point give compact balls around each point
+#   compact_balls_complete    (4) => (5): if the closed balls around some point are compact, then the distance is complete
+#   compact_space_complete    Corollary 5.3.6: a compact space is complete
+#
+# Compared with the notes: they hold for each distance made of pieces, so they are proved without manifolds; riemannian_hopf_rinow is the case of a metric
+# in a chart. Compact means here that each sequence in the set has an accumulation point in the set, which is what the proofs use.
+# Premises: excluded middle, the supremum law.
+use "distance_topology.obt";
+
+# ---- near points ----
+# x and y have a distance, and it is less than e.
+# Example: 0 and 1 on R with e = 2.
+# Counterexample: 0 and 1 with e = 1.
+abbrevFm IsWithin (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (x : V) (y : V) (e : (rel (ring K))) :=
+  (Exists (d : (rel (ring K))) * (Both (IsDistance K V Q x y d) (flt K d e))) ;
+Schema within_flip (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (x : V) (y : V) (e : (rel (ring K))) (h : (IsWithin K V Q x y e)) : (IsWithin K V Q y x e) :=
+  (exists_elim (d. a. (exists_elim (L. c. (exists_elim (d2. b. (exists_intro (d. (Both (IsDistance K V Q y x d) (flt K d e))) d2 (both (IsDistance K V Q y x d2) (flt K d2 e) b (flt_eq K d d2 e e (distance_symmetric K V Q f x y d (fst a) d2 b) (refl e) (snd a))))) (distance_exists em K V Q complete f y x L (chain_reversed K V Q f x y L c)))) (distance_has_chain K V Q x y d (fst a)))) h) ;
+Schema distance_through (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (x : V) (y : V) (z : V) (a : (rel (ring K))) (h : (IsDistance K V Q x y a)) (b : (rel (ring K))) (i : (IsDistance K V Q y z b)) : (Exists (d : (rel (ring K))) * (Both (IsDistance K V Q x z d) (fle K d (radd (ring K) a b)))) :=
+  (exists_elim (L. c. (exists_elim (M. m. (exists_elim (d. j. (exists_intro (d. (Both (IsDistance K V Q x z d) (fle K d (radd (ring K) a b)))) d (both (IsDistance K V Q x z d) (fle K d (radd (ring K) a b)) j (distance_triangle K V Q x y z a h b i d j)))) (distance_exists em K V Q complete f x z (radd (ring K) L M) (chain_joined K V Q x y z L M c m)))) (distance_has_chain K V Q y z b i))) (distance_has_chain K V Q x y a h)) ;
+Schema within_through (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (x : V) (y : V) (z : V) (a : (rel (ring K))) (h : (IsWithin K V Q x y a)) (b : (rel (ring K))) (i : (IsWithin K V Q y z b)) : (IsWithin K V Q x z (radd (ring K) a b)) :=
+  (exists_elim (d1. x1. (exists_elim (d2. y1. (exists_elim (d. j. (exists_intro (d. (Both (IsDistance K V Q x z d) (flt K d (radd (ring K) a b)))) d (both (IsDistance K V Q x z d) (flt K d (radd (ring K) a b)) (fst j) (fle_lt_trans K d (radd (ring K) d1 d2) (radd (ring K) a b) (snd j) (flt_add_both K d1 a d2 b (snd x1) (snd y1)))))) (distance_through em K complete V Q f x y z d1 (fst x1) d2 (fst y1)))) i)) h) ;
+Schema within_halves (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (x : V) (y : V) (z : V) (e : (rel (ring K))) (h : (IsWithin K V Q x y (rmul (ring K) (fhalf K) e))) (i : (IsWithin K V Q y z (rmul (ring K) (fhalf K) e))) : (IsWithin K V Q x z e) :=
+  (transport (rel (ring K)) (q. (IsWithin K V Q x z q)) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e (fhalf_sum K e) (within_through em K complete V Q f x y z (rmul (ring K) (fhalf K) e) h (rmul (ring K) (fhalf K) e) i)) ;
+
+# ---- complete and compact ----
+# The points s(N), s(N + 1), ... are at distances < e from each other, for some N, for each e > 0.
+# Example: s(n) = 1/(n + 1) on the line.
+# Counterexample: s(n) = n.
+abbrevFm IsCauchyIn (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (s : (Pi (n : Nat) -> V)) :=
+  (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (Forall (l : Nat) -> (IsWithin K V Q (s (nadd N k)) (s (nadd N l)) e)))))) ;
+# s(n) tends to q in the distance.
+# Example: s(n) = 1/(n + 1) and q = 0.
+# Counterexample: the same with q = 1.
+abbrevFm TendsIn (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (s : (Pi (n : Nat) -> V)) (q : V) :=
+  (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (IsWithin K V Q (s (nadd N k)) q e))))) ;
+# q is an accumulation point: after each N some s(N + k) is at a distance < e from q.
+# Example: s(n) = 0 for even n and 1 for odd n, with q = 0 and with q = 1.
+# Counterexample: the same with q = 1/2.
+abbrevFm IsClusterOf (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (s : (Pi (n : Nat) -> V)) (q : V) :=
+  (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (Forall (N : Nat) -> (Exists (k : Nat) * (IsWithin K V Q (s (nadd N k)) q e))))) ;
+# Each Cauchy sequence in X tends to a point of X.
+# Example: X = R with the usual distance.
+# Counterexample: X = the numbers between 0 and 1: 1/(n + 2) has no limit in X.
+abbrevFm IsCompleteSpace (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (X : (Pi (x : V) -> prop)) :=
+  (Forall (s : (Pi (n : Nat) -> V)) -> (Forall (i : (Forall (n : Nat) -> (X (s n)))) -> (Forall (c : (IsCauchyIn K V Q s)) -> (Exists (q : V) * (Both (X q) (TendsIn K V Q s q)))))) ;
+# Each sequence in B has an accumulation point in B.
+# Example: the numbers from 0 to 1.
+# Counterexample: the numbers >= 0: s(n) = n has none.
+abbrevFm SequencesCluster (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (B : (Pi (x : V) -> prop)) :=
+  (Forall (s : (Pi (n : Nat) -> V)) -> (Forall (i : (Forall (n : Nat) -> (B (s n)))) -> (Exists (q : V) * (Both (B q) (IsClusterOf K V Q s q))))) ;
+# The points x of X with d(p, x) <= r.
+# Example: X = R, p = 0 and r = 1: the numbers from -1 to 1.
+abbrevTerm closedDisc (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (X : (Pi (x : V) -> prop)) (p : V) (r : (rel (ring K))) : (Pi (x : V) -> prop) :=
+  (fn (x : V) => (Both (X x) (Exists (d : (rel (ring K))) * (Both (IsDistance K V Q p x d) (fle K d r))))) ;
+# The closed balls around p are compact.
+# Example: X = R^n with the Euclidean distance, for each p.
+# Counterexample: X = the points of R^n with |x| < 1: the ball of radius 1 around 0 is X.
+abbrevFm BallsCompact (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (X : (Pi (x : V) -> prop)) (p : V) :=
+  (Forall (r : (rel (ring K))) -> (SequencesCluster K V Q (closedDisc K V Q X p r))) ;
+# Each two points of X are joined by a chain.
+# Example: a connected manifold with the piecewise smooth curves.
+# Counterexample: two separate lines.
+abbrevFm IsJoined (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (X : (Pi (x : V) -> prop)) :=
+  (Forall (x : V) -> (Forall (i : (X x)) -> (Forall (y : V) -> (Forall (j : (X y)) -> (Exists (L : (rel (ring K))) * (ChainLength K V Q x y L)))))) ;
+
+# ---- (3) => (4) ----
+Schema below_with_room (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (h : (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (fle K x (radd (ring K) y e))))) : (fle K x y) :=
+  (below_by_small K x y (rone (ring K)) (fst (fzero_lt_one K)) (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (fle_eq K x x (radd (ring K) y e) (radd (ring K) y (rmul (ring K) e (rone (ring K)))) (refl x) (eq_trans (rel (ring K)) (radd (ring K) y e) (radd (ring K) e y) (radd (ring K) y (rmul (ring K) e (rone (ring K)))) (gcomm (additive (ring K)) y e) (eq_sym (rel (ring K)) (radd (ring K) y (rmul (ring K) e (rone (ring K)))) (radd (ring K) e y) (eq_trans (rel (ring K)) (radd (ring K) y (rmul (ring K) e (rone (ring K)))) (radd (ring K) y e) (radd (ring K) e y) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) y z)) (rmul (ring K) e (rone (ring K))) e (ring_one_right (ring K) e)) (gcomm (additive (ring K)) y e)))) ((h e) e0))))) ;
+Schema cluster_in_disc (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (p : V) (r : (rel (ring K))) (s : (Pi (n : Nat) -> V)) (i : (Forall (n : Nat) -> ((closedDisc K V Q X p r) (s n)))) (q : V) (iq : (X q)) (c : (IsClusterOf K V Q s q)) : ((closedDisc K V Q X p r) q) :=
+  (both (X q) (Exists (d : (rel (ring K))) * (Both (IsDistance K V Q p q d) (fle K d r))) iq (exists_elim (k. w. (exists_elim (d1. x. (exists_elim (d2. y. (exists_elim (d. z. (exists_intro (d. (Both (IsDistance K V Q p q d) (fle K d r))) d (both (IsDistance K V Q p q d) (fle K d r) (fst z) (below_with_room K d r (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (exists_elim (k'. w'. (exists_elim (a. x'. (exists_elim (b. y'. (fle_trans K d (radd (ring K) a b) (radd (ring K) r e) (distance_triangle K V Q p (s (nadd 0 k')) q a (fst x') b (fst y') d (fst z)) (fle_add_both K a r b e (snd x') (fst (snd y'))))) w')) (snd (i (nadd 0 k'))))) (((c e) e0) 0)))))))) (distance_through em K complete V Q f p (s (nadd 0 k)) q d1 (fst x) d2 (fst y)))) w)) (snd (i (nadd 0 k))))) (((c (rone (ring K))) (fzero_lt_one K)) 0))) ;
+Schema compact_balls_everywhere (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (j : (IsJoined K V Q X)) (p : V) (ip : (X p)) (h : (BallsCompact K V Q X p)) (q : V) (iq : (X q)) : (BallsCompact K V Q X q) :=
+  (fn (r : (rel (ring K))) => (fn (s : (Pi (n : Nat) -> V)) => (fn (i : (Forall (n : Nat) -> ((closedDisc K V Q X q r) (s n)))) => (exists_elim (L. c. (exists_elim (d. a. (exists_elim (x. y. (exists_intro (q'. (Both ((closedDisc K V Q X q r) q') (IsClusterOf K V Q s q'))) x (both ((closedDisc K V Q X q r) x) (IsClusterOf K V Q s x) (cluster_in_disc em K complete V Q f X q r s i x (fst (fst y)) (snd y)) (snd y)))) (((h (radd (ring K) d r)) s) (fn (n : Nat) => (both (X (s n)) (Exists (d' : (rel (ring K))) * (Both (IsDistance K V Q p (s n) d') (fle K d' (radd (ring K) d r)))) (fst (i n)) (exists_elim (b. z. (exists_elim (m. w. (exists_intro (d'. (Both (IsDistance K V Q p (s n) d') (fle K d' (radd (ring K) d r)))) m (both (IsDistance K V Q p (s n) m) (fle K m (radd (ring K) d r)) (fst w) (fle_trans K m (radd (ring K) d b) (radd (ring K) d r) (snd w) (fle_add_both K d d b r (fle_refl K d) (snd z)))))) (distance_through em K complete V Q f p q (s n) d a b (fst z)))) (snd (i n)))))))) (distance_exists em K V Q complete f p q L c))) ((((j p) ip) q) iq))))) ;
+
+# ---- (4) => (5) ----
+Schema cauchy_with_cluster (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (s : (Pi (n : Nat) -> V)) (c : (IsCauchyIn K V Q s)) (q : V) (l : (IsClusterOf K V Q s q)) : (TendsIn K V Q s q) :=
+  (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (exists_elim (N. n. (exists_intro (N. (Forall (k : Nat) -> (IsWithin K V Q (s (nadd N k)) q e))) N (fn (k : Nat) => (exists_elim (m. w. (within_halves em K complete V Q f (s (nadd N k)) (s (nadd N m)) q e ((n k) m) w)) (((l (rmul (ring K) (fhalf K) e)) (fhalf_of_pos K e e0)) N))))) ((c (rmul (ring K) (fhalf K) e)) (fhalf_of_pos K e e0))))) ;
+Schema tail_index (N : Nat) (M : Nat) (k : Nat) : (Id Nat (nadd N (nadd M k)) (nadd M (nadd N k))) := (nadd_exchange N M k) ;
+Schema cluster_of_tail (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (s : (Pi (n : Nat) -> V)) (c : (IsCauchyIn K V Q s)) (N : Nat) (q : V) (l : (IsClusterOf K V Q (fn (n : Nat) => (s (nadd N n))) q)) : (TendsIn K V Q s q) :=
+  (cauchy_with_cluster em K complete V Q f s c q (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (fn (M : Nat) => (exists_elim (k. w. (exists_intro (k. (IsWithin K V Q (s (nadd M k)) q e)) (nadd N k) (transport Nat (n. (IsWithin K V Q (s n) q e)) (nadd N (nadd M k)) (nadd M (nadd N k)) (tail_index N M k) w))) (((l e) e0) M)))))) ;
+Schema tail_in_disc (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (j : (IsJoined K V Q X)) (p : V) (ip : (X p)) (s : (Pi (n : Nat) -> V)) (i : (Forall (n : Nat) -> (X (s n)))) (N : Nat) (n : (Forall (k : Nat) -> (Forall (l : Nat) -> (IsWithin K V Q (s (nadd N k)) (s (nadd N l)) (rone (ring K)))))) : (Exists (r : (rel (ring K))) * (Forall (k : Nat) -> ((closedDisc K V Q X p r) (s (nadd N k))))) :=
+  (exists_elim (L. c. (exists_elim (d. a. (exists_intro (r. (Forall (k : Nat) -> ((closedDisc K V Q X p r) (s (nadd N k))))) (radd (ring K) d (rone (ring K))) (fn (k : Nat) => (both (X (s (nadd N k))) (Exists (d' : (rel (ring K))) * (Both (IsDistance K V Q p (s (nadd N k)) d') (fle K d' (radd (ring K) d (rone (ring K)))))) (i (nadd N k)) (exists_elim (b. z. (exists_elim (m. w. (exists_intro (d'. (Both (IsDistance K V Q p (s (nadd N k)) d') (fle K d' (radd (ring K) d (rone (ring K)))))) m (both (IsDistance K V Q p (s (nadd N k)) m) (fle K m (radd (ring K) d (rone (ring K)))) (fst w) (fle_trans K m (radd (ring K) d b) (radd (ring K) d (rone (ring K))) (snd w) (fle_add_both K d d b (rone (ring K)) (fle_refl K d) (fst (snd z))))))) (distance_through em K complete V Q f p (s (nadd N 0)) (s (nadd N k)) d a b (fst z)))) ((n 0) k)))))) (distance_exists em K V Q complete f p (s (nadd N 0)) L c))) ((((j p) ip) (s (nadd N 0))) (i (nadd N 0)))) ;
+Schema compact_balls_complete (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (j : (IsJoined K V Q X)) (p : V) (ip : (X p)) (h : (BallsCompact K V Q X p)) : (IsCompleteSpace K V Q X) :=
+  (fn (s : (Pi (n : Nat) -> V)) => (fn (i : (Forall (n : Nat) -> (X (s n)))) => (fn (c : (IsCauchyIn K V Q s)) => (exists_elim (N. n. (exists_elim (r. b. (exists_elim (q. y. (exists_intro (q. (Both (X q) (TendsIn K V Q s q))) q (both (X q) (TendsIn K V Q s q) (fst (fst y)) (cluster_of_tail em K complete V Q f s c N q (snd y))))) (((h r) (fn (n : Nat) => (s (nadd N n)))) b))) (tail_in_disc em K complete V Q f X j p ip s i N n))) ((c (rone (ring K))) (fzero_lt_one K)))))) ;
+Schema compact_space_balls (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (h : (SequencesCluster K V Q X)) (p : V) : (BallsCompact K V Q X p) :=
+  (fn (r : (rel (ring K))) => (fn (s : (Pi (n : Nat) -> V)) => (fn (i : (Forall (n : Nat) -> ((closedDisc K V Q X p r) (s n)))) => (exists_elim (q. y. (exists_intro (q. (Both ((closedDisc K V Q X p r) q) (IsClusterOf K V Q s q))) q (both ((closedDisc K V Q X p r) q) (IsClusterOf K V Q s q) (cluster_in_disc em K complete V Q f X p r s i q (fst y) (snd y)) (snd y)))) ((h s) (fn (n : Nat) => (fst (i n)))))))) ;
+Schema compact_space_complete (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) (X : (Pi (x : V) -> prop)) (h : (SequencesCluster K V Q X)) : (IsCompleteSpace K V Q X) :=
+  (fn (s : (Pi (n : Nat) -> V)) => (fn (i : (Forall (n : Nat) -> (X (s n)))) => (fn (c : (IsCauchyIn K V Q s)) => (exists_elim (q. y. (exists_intro (q. (Both (X q) (TendsIn K V Q s q))) q (both (X q) (TendsIn K V Q s q) (fst y) (cauchy_with_cluster em K complete V Q f s c q (snd y))))) ((h s) i))))) ;
+
+# ---- a metric in a chart ----
+# The metric g makes W a complete Riemannian manifold: each Cauchy sequence of the Riemannian distance has a limit in W.
+# Example: W = R^n with the Euclidean metric.
+# Counterexample: W = the points of R^n with |x| < 1 with the same metric (Example 5.3.4).
+abbrevFm IsCompleteMetric (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) :=
+  (IsCompleteSpace K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) W) ;
+Schema riemannian_hopf_rinow (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (j : (IsJoined K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) W)) (p : (el (vecs E))) (ip : (W p)) (h : (BallsCompact K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) W p)) : (Both (Forall (q : (el (vecs E))) -> (Forall (iq : (W q)) -> (BallsCompact K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) W q))) (IsCompleteMetric K E W g)) :=
+  (both (Forall (q : (el (vecs E))) -> (Forall (iq : (W q)) -> (BallsCompact K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) W q))) (IsCompleteMetric K E W g) (fn (q : (el (vecs E))) => (fn (iq : (W q)) => (compact_balls_everywhere em K complete (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) (pieces_are_fair em K complete E W g m) W j p ip h q iq))) (compact_balls_complete em K complete (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) (pieces_are_fair em K complete E W g m) W j p ip h)) ;

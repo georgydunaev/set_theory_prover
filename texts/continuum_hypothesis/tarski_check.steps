@@ -1,0 +1,51 @@
+# A check of the relativised formulas in Tarski's axiom, as in relative_check.steps: if every set is in M, then X_in(M, ...) says the
+# same as X.
+use relative_check.steps
+use tarski_in_l.steps
+
+lemma isTransitive_everywhere (M/1; u) every: ∀x. M(x) |- isTransitive_in(M, u) ↔ isTransitive(u)
+  have k1: isTransitive_in(M, u) → isTransitive(u) by only every isTransitive isTransitive_in Subset_everywhere[M]
+  have k2: isTransitive(u) → isTransitive_in(M, u) by only every isTransitive isTransitive_in Subset_everywhere[M]
+  by only k1 k2
+
+lemma isHereditary_everywhere (M/1; u) every: ∀x. M(x) |- isHereditary_in(M, u) ↔ isHereditary(u)
+  have k1: isHereditary_in(M, u) → isHereditary(u) by only every isHereditary isHereditary_in Subset_everywhere[M]
+  have k2: isHereditary(u) → isHereditary_in(M, u) by only every isHereditary isHereditary_in Subset_everywhere[M]
+  by only k1 k2
+
+lemma isPowerful_everywhere (M/1; u) every: ∀x. M(x) |- isPowerful_in(M, u) ↔ isPowerful(u)
+  have k1: isPowerful_in(M, u) → isPowerful(u) by only every isPowerful isPowerful_in isPower_everywhere[M]
+  have k2: isPowerful(u) → isPowerful_in(M, u) by only every isPowerful isPowerful_in isPower_everywhere[M]
+  by only k1 k2
+
+lemma isPairful_everywhere (M/1; u) every: ∀x. M(x) |- isPairful_in(M, u) ↔ isPairful(u)
+  have k1: isPairful_in(M, u) → isPairful(u) by only every isPairful isPairful_in isPair_everywhere[M]
+  have k2: isPairful(u) → isPairful_in(M, u) by only every isPairful isPairful_in isPair_everywhere[M]
+  by only k1 k2
+
+lemma isTight_everywhere (M/1; u) every: ∀x. M(x) |- isTight_in(M, u) ↔ isTight(u)
+  have k1: isTight_in(M, u) → isTight(u) by only every isTight isTight_in Subset_everywhere[M] Injects_everywhere[M]
+  have k2: isTight(u) → isTight_in(M, u) by only every isTight isTight_in Subset_everywhere[M] Injects_everywhere[M]
+  by only k1 k2
+
+lemma hasOmega_everywhere (M/1; u) every: ∀x. M(x) |- hasOmega_in(M, u) ↔ hasOmega(u)
+  have k1: hasOmega_in(M, u) → hasOmega(u) by only every hasOmega hasOmega_in isOmega_everywhere[M]
+  have k2: hasOmega(u) → hasOmega_in(M, u) by only every hasOmega hasOmega_in isOmega_everywhere[M]
+  by only k1 k2
+
+lemma isUniverse_everywhere (M/1; u) every: ∀x. M(x) |- isUniverse_in(M, u) ↔ isUniverse(u)
+  have k1: isUniverse_in(M, u) → isUniverse(u) by only every isUniverse isUniverse_in isTransitive_everywhere[M] isHereditary_everywhere[M] isPowerful_everywhere[M] isPairful_everywhere[M] isTight_everywhere[M] hasOmega_everywhere[M]
+  have k2: isUniverse(u) → isUniverse_in(M, u) by only every isUniverse isUniverse_in isTransitive_everywhere[M] isHereditary_everywhere[M] isPowerful_everywhere[M] isPairful_everywhere[M] isTight_everywhere[M] hasOmega_everywhere[M]
+  by only k1 k2
+
+lemma Tarski_everywhere (M/1) every: ∀x. M(x) |- Tarski_in(M) ↔ Tarski
+  have e: ∀u. isUniverse_in(M, u) ↔ isUniverse(u) by only every isUniverse_everywhere[M]
+  have k1: Tarski_in(M) → Tarski
+    { assume h
+      have k: ∀x. ∃u. x ∈ u ∧ isUniverse(u)
+        { take x
+          obtain u hu: M(u) ∧ x ∈ u ∧ isUniverse_in(M, u) by only every h Tarski_in
+          by only hu e }
+      by only k Tarski }
+  have k2: Tarski → Tarski_in(M) by only every e Tarski Tarski_in
+  by only k1 k2

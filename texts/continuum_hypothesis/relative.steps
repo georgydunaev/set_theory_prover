@@ -4,6 +4,9 @@ use definability.steps
 
 relative Subset isEmpty isPair isOPair OPairIn
 relative isSucc isInductive isOmega isPower Injects CH
+# the axiom of choice of program/obt/zfct.obt as a definition, so that it can be relativised
+def Choice() := ∀a. (∀x∈a. ∃z. z ∈ x) ∧ (∀x∈a. ∀y∈a. x ≠ y → ¬ ∃z. z ∈ x ∧ z ∈ y) → ∃c. ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z
+relative Choice
 relative IsNum0 IsNum1 IsNum2 IsNum3 IsNum4 IsNum5 IsNum6 IsNum7 OpMinus OpProduct OpMember OpDomain OpLift OpLast OpSame OpSucc
 relative IsCode Op Phi Arises InStep isAcc isHistory IsLevel IsConstructible
 definable Subset isEmpty isPair isOPair OPairIn isSucc isInductive isOmega isPower Injects
