@@ -84,7 +84,7 @@ Schema growth_joins (G : Path K E) (H(t : Scalar) : Scalar) (p q r : Scalar) (h 
 
 
 # ---- the rules ----
-Schema near_times (c : Scalar) (c0 : 0 <= c) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E (c * e) (c x) (c y) :=
+Schema near_scaled_number (c : Scalar) (c0 : 0 <= c) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E (c * e) (c x) (c y) :=
   (transport Scalar (z. IsNear K E (z * e) (c x) (c y)) (|c|) c (fabs_of_nonneg K c c0) (near_scaled K E c e x y h)) ;
 
 Schema sub_falls (c p q : Scalar) (h : p <= q) : c - q <= c - p :=
