@@ -32,8 +32,22 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 6. CakeML, whose compiler is proved correct, as the target (#8523). Done: the type checker and the extractor, compiled by CakeML,
    check their own files and write themselves again, the same text. How, and what is still trusted:
    `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile` still uses Poly/ML.
+7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).
+
+## The proof checkers of the provers
+
+Each prover gets a checker in `program/obt/checkers/`: a theory file that states the language, the axioms and the rules, and is a program
+that reads recorded proofs and prints the theorems. The SML provers stay as they are, as the reference and as the place where proofs are
+found. A checker is done when it accepts every recorded theorem of its system, prints the same statements as the prover, and
+refuses broken proofs; a differential test with random steps compares the rules one by one.
+
+| System | State |
+|---|---|
+| BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds |
+| MKTD3 | next |
+| MKTD1A | after MKTD3 |
 
 ## The route through ODL (proposal of 2026-12-03)
 
