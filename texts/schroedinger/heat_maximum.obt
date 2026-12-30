@@ -13,6 +13,7 @@ use "square_barrier.obt";
 Section (K : OrderedField) (E : NormedSpace K) (a : (Pi (j : Nat) -> (el (vecs E)))) (r : Nat) ;
 open normed_signs K ;
 let P := (normedProduct K E (fieldNormed K)) ;
+let place x t := (vpair K E (fieldNormed K) x t) ;
 let Motion := (Pi (x : Vec E) (t : Scalar) -> Scalar) ;
 Section (D : (Pi (x : Vec E) (t : Scalar) -> prop)) ;
 # D contains with (x, t) also (x, t - h) and (x + h a(j), t), (x - h a(j), t) for all small h > 0 and all j.
