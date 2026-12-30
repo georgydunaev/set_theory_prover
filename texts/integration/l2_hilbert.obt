@@ -12,20 +12,6 @@ use "l2_classes.obt";
 use "l2_limits.obt";
 use "../functional_analysis/hilbert_of_classes.obt";
 
-# names for the parts of L^2 in the premises of the theorems on classes
-Notation l2_signs (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) ;
-let Number := (rel (cf_ring Z)) ;
-let Real := (rel (ring (cf_reals Z))) ;
-let Fun := (ComplexFun Z X) ;
-let InL2 := (IsL2 Z X L I rpart ipart) ;
-let Same := (SameOutside Z X L I) ;
-let Inner := (InnerIntegral Z X L I rpart ipart) ;
-let Sum := (funSum Z X) ;
-let Zero := (funZero Z X) ;
-let Neg := (funNeg Z X) ;
-let Scale := (funScale Z X) ;
-End ;
-
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) ;
 open l2_signs Z X L I rpart ipart ;
 let NearBy f g e := (IsNearBy Z Fun Sum Neg Inner f g e) ;

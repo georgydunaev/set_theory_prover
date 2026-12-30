@@ -126,3 +126,17 @@ Schema inner_square_definite (em : ExcludedMiddle) (Z : ComplexField) (complete 
 # ---- the laws of the inner product ----
 Schema l2_semi_inner (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))) (p : (HasRealParts Z rpart ipart join)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) : (IsSemiInner Z (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funSum Z X) (funZero Z X) (funNeg Z X) (funScale Z X) (InnerIntegral Z X L I rpart ipart)) :=
   (semi_inner_intro Z (ComplexFun Z X) (f. ((IsL2 Z X L I rpart ipart) f)) (f. g. (((SameOutside Z X L I) f) g)) (f. g. (((funSum Z X) f) g)) (funZero Z X) (f. ((funNeg Z X) f)) (c. f. (((funScale Z X) c) f)) (f. g. c. ((((InnerIntegral Z X L I rpart ipart) f) g) c)) (c. f. a. (l2_scale em Z complete X L I w rpart ipart join p cc un uc pr c f a)) (c. f. g. a. b. e. (same_from_one Z X L I w f g e (((funScale Z X) c) f) (((funScale Z X) c) g) (fn (x : X) => (fn (i : (Id (rel (cf_ring Z)) (f x) (g x))) => (eq_map (el (additive (cf_ring Z))) (el (additive (cf_ring Z))) (z. (rmul (cf_ring Z) c z)) (f x) (g x) i))))) (f. g. a. b. (inner_integral_exists em Z complete X L I w rpart ipart join p cc un uc pr f a g b)) (f. g. a. b. c. d. u. v. (complex_integral_determined em Z complete X L I w rpart ipart join p (fn (x : X) => (rmul (cf_ring Z) ((cf_conj Z) (f x)) (g x))) c u d v)) (f. f'. g. a. b. s. c. e. u. (inner_integral_same_left em Z complete X L I w rpart ipart join p f f' g c e u)) (f. g. h. a. b. s. c. d. u. v. (inner_integral_add em Z complete X L I w rpart ipart join p f g h c d u v)) (f. g. a. b. c. d. u. (inner_integral_scale_left em Z complete X L I w rpart ipart join p f g c d u)) (f. g. a. b. c. d. u. (inner_integral_scale_right em Z complete X L I w rpart ipart join p f g c d u)) (f. g. a. b. c. u. (inner_integral_conj em Z complete X L I w rpart ipart join p f g c u)) (f. a. (inner_square_exists em Z complete X L I w rpart ipart join p f a)) (f. a. u. (inner_square_definite em Z complete X L I w rpart ipart join p cc f u))) ;
+
+# Short names for the parts of L^2, as the theorems on classes take them.
+Notation l2_signs (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) ;
+  let Number := (rel (cf_ring Z)) ;
+  let Real := (rel (ring (cf_reals Z))) ;
+  let Fun := (ComplexFun Z X) ;
+  let InL2 := (IsL2 Z X L I rpart ipart) ;
+  let Same := (SameOutside Z X L I) ;
+  let Inner := (InnerIntegral Z X L I rpart ipart) ;
+  let Sum := (funSum Z X) ;
+  let Zero := (funZero Z X) ;
+  let Neg := (funNeg Z X) ;
+  let Scale := (funScale Z X) ;
+End ;
