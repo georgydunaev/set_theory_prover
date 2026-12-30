@@ -38,10 +38,10 @@ $\varphi$ is a formula, and $\varphi(x)$ says that it holds of $x$. Such a symbo
 This applies to unordered pairs, the membership relation, intersection, complement, domain,
 product by $V$, the two permutations of triples, image, union and power class. Where
 an axiom speaks about the components of a pair (the membership relation, the permutations of triples), one
-also uses that equal pairs of sets have equal components.
+also uses that $\pair xy=\pair{x'}{y'}\to x=x'\wedge y=y'$ for sets.
 
 The symbol for $\omega$ becomes $\classof{x}{x\text{ is in every inductive class}}$, which is least by definition. It is
-inductive: the successor of a set is a set by pairing and union. The \emph{sets}: pairs, power sets and $\omega$ are sets by Tarski's axiom. A set $x$ is an
+inductive: the successor of a set is a set by pairing and union. Pairs and power sets of sets, and $\omega$, are sets by Tarski's axiom. A set $x$ is an
 element of a universe $u$, and $\Pow(x)\in u$. The pair $\set{x,y}$ is the image of the set
 $\Pow(\Pow(\emptyset))=\set{\emptyset,\set\emptyset}$ under the function that maps $\emptyset$ to $x$ and
 $\set\emptyset$ to $y$; this is an instance of replacement, once one knows that pairs of sets are injective. And $\omega$ is an
@@ -49,7 +49,7 @@ element of every universe by definition. Union, replacement, regularity and exte
 \MKT{}. The choice symbol is the choice operator of \MKT{}.
 
 It remains to translate $\ab{universe}(x)$, which in \NBG{} is the \emph{least} universe that contains the set $x$.
-Let it be the intersection of all universes that contain $x$. By Tarski's axiom there is one. By
+Its translation is the intersection of all universes that contain $x$. By Tarski's axiom there is such a universe. By
 the last section of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}} the universes are the stages $V_\kappa$ for strongly
 inaccessible $\kappa$. Let $\kappa$ be the least of these with $x\in V_\kappa$. The stages increase, so the
 intersection is $V_\kappa$. So it is a universe, contains $x$, and is included in all others.
