@@ -4,6 +4,7 @@
 #   (LastsUntil K E W F x t)   some solution in W starts at x and lasts until the time t
 #   (lasts_forever)            if a solution that lasts for all times t < T always lasts longer than T, then it lasts forever
 #   (lasting_path)             if there are solutions until each t < T, one path Z is all of them
+#   (lasting_curve)            this path Z is an integral curve
 #   (run_rescaled)             L is linear with |L(z)| <= B |z| and F(L(z)) = c L(F(z)), and c b = 1. If V runs from p to q during the time 1, then
 #                              t |-> L(V(ct)) runs from L(p) to L(q) during the time b. For b < 1 this is a faster run (slower_run.obt has c <= 1).
 #
@@ -270,6 +271,50 @@ Schema run_rescaled (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (c0 : 0 
         (rescaled_runs K E W F L c B c0 S b cb V (snd r) C N (fst (fst (snd (fst r)))) (snd (fst (snd (fst r))))
           (run_velocity K E W F 0 1 p q V C N r)
           (snd (snd (snd (fst r))))))
+  qed ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+Schema changes_speed (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (l : IsLinear K E E L) (B0 : 0 <= B)
+    (n : (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)) (i : (Forall (z : Vec E) (w : W z) -> W (L z)))
+    (e : (Forall (z : Vec E) (w : W z) -> F (L z) =_E c \Scaling_E L (F z))) : ChangesSpeed K E W F L c B :=
+  (both
+    (Both (IsLinear K E E L) (Both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)))
+    (Forall (z : Vec E) (w : W z) -> Both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)))
+    (both (IsLinear K E E L) (Both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)) l
+      (both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E) B0 n))
+    (fn (z : Vec E) (w : W z) => both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)) ((i z) w) ((e z) w))) ;
+Schema lasts_rescaled (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (c0 : 0 <= c)
+    (S : ChangesSpeed K E W F L c B) (b : Scalar) (cb : c * b = 1) (p : Vec E) (h : LastsUntil K E W F p 1)
+    (p' : Vec E) (e : L p =_E p') : LastsUntil K E W F p' b :=
+  proof
+    obtain (q : Vec E) where r by h
+    show (Exists (q : Vec E) * Runs K E W F 0 b p' q) with (L q) by
+      runs_moved K E W F b (L p) (L q) p' (L q) e (refl (L q)) (run_rescaled K E W F L c B c0 S b cb p q r)
+  qed ;
+
+# ---- the path of all runs before T is an integral curve ----
+
+Schema lasting_curve (W : Sets (Vec E)) (F : Fun K E E) (x : Vec E) (T : Scalar) (Z : Path K E)
+    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K E W F 0 t x (Z t) Z C N)))
+    : IsIntegralCurve K E W F Z 0 T :=
+  proof
+    take (u : Scalar) (i : 0 < u) (j : u < T)
+    let t := (fmid K u T)
+    have ut : u < t by fmid_above K u T j
+    obtain (C : Scalar) where h1 by ((h t) (fle_trans K 0 u t (fst i) (fst ut))) (fmid_below K u T j)
+    obtain (N : Scalar) where r by h1
+    show Both (W (Z u)) (IsDerivative K (fieldNormed K) E Z u (multiples K E (F (Z u))))
+      by (((snd r) u) (fst i)) (fst ut)
+      and (velocity_derivative K E Z (alongPath K E F Z) 0 t C (fst (snd (snd (fst r)))) N (snd (fst (snd (fst r))))
+        (snd (snd (snd (fst r))))
+        (fst (fst (snd (fst r))))
+        u
+        i
+        ut)
   qed ;
 
 End ;
