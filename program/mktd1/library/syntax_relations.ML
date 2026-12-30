@@ -424,7 +424,7 @@ end;
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRelationClosureKit
   val vR = vari "R" and vs = vari "s"
-  val pairInHf = thm_hf_pair_closed
+  val pairInHf = Mktd1Reader.theorem "thm_hf_pair_closed"
   (* the shape at ts is a set, when the ts are *)
   fun shapeSet sets shape =
     case shape of Part i => List.nth (sets,i) | Tag k => numeralSet k | Empty => emptySet
@@ -594,7 +594,7 @@ in
        val formulasInHf = andE2 (andE1 thm_syntax_codes_in_hf)
        fun pairIn ma mb = use (allE pairInHf [#1 (dest_in (concl ma)),#1 (dest_in (concl mb))]) (both ma mb)
        val closed = closedI (List.take (letterNames,2)) contextRules (closedOf contexts) [] hf (fn i => fn _ => fn facts =>
-         if i = 0 then thm_hf_empty_member else pairIn (into formulasInHf (hd facts)) (List.nth (facts,1)))
+         if i = 0 then (Mktd1Reader.theorem "thm_hf_empty_member") else pairIn (into formulasInHf (hd facts)) (List.nth (facts,1)))
        val contextsInHf = use (allE thm_context_codes_induction [hf]) closed
        val v = DefGen.fresh_var ()
        val m = Ident Fau (In (EVar v) sequentCodes)

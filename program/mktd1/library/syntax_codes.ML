@@ -7,7 +7,7 @@
    (and_empty,0); a disjunction likewise. [WHY] So formulas need no class of the lists of formulas beside them. A pair
    (and,(p,q)) in which q is no code of a conjunction is a member of FormulaCodes too: it is read as "p and q".
 
-   V_omega contains the empty set and every numeral and is closed under successor and pairs.
+   V_omega contains the empty set and every numeral and is closed under successor and pairs (hereditarily_finite_sets.mktd1).
    VariableCodes, TermCodes and FormulaCodes: the last two are defined together with the class
    ArgumentCodes of the lists of terms, as the least classes closed under the formation steps
    (SyntaxClosed).  [WHY] Least classes, not a recursion on omega: the induction principle is then the
@@ -17,8 +17,11 @@
    Unique reading is thm_dunaev_opair_injective with lem_dunaev_pair_not_empty and, for two tags,
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
+use "mktd1/theories/hereditarily_finite_sets.mktd1";
 use "mktd1/library/stage_member_steps.ML";
 use "mktd1/library/ordinal_arithmetic_steps.ML";
+use "mktd1/theories/omega_successors.mktd1";
+use "mktd1/theories/hereditarily_finite_sets.mktd1";
 structure SyntaxCodeKit =
 struct
 local
@@ -28,15 +31,8 @@ in
   val hf = EInject (CHValOf (eVStageGraph, om))
   fun num k = set_numeral (IntInf.fromInt k)                                             (* k is a place in numeral_certs *)
   val omegaClosed = fwd (allE (Thm.PedestalDef def_inductive_class_cert [vX,va]) [om]) (Mktd1Reader.theorem "thm_omega_inductive")
-  val successorDef = Thm.PedestalDef def_successor_cert [va]
-  fun toSuccessor a goal th = rw (eqSym (allE successorDef [a])) goal th             (* a u {a} becomes Succ(a) in goal *)
-  val lem_member_of_successor = DefGen.verify "lem_member_of_successor"
-    (allI va (impI (toSuccessor (EVar va) (In (EVar va) (ord_succ_of (EVar va))) (selfInSucc (Ident Fau (Set (EVar va)))))))
-  val lem_member_in_successor = DefGen.verify "lem_member_in_successor"
-    (allI vb (allI va (impI (toSuccessor (EVar va) (In (EVar vb) (ord_succ_of (EVar va)))
-      (oldInSucc (Ident Fau (In (EVar vb) (EVar va))))))))
-  fun selfInSuccessor s = use (allE lem_member_of_successor [valOf (setPart (concl s))]) s         (* a set ==> a in Succ(a) *)
-  fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (allE lem_member_in_successor [x,a]) m end
+  fun selfInSuccessor s = use (allE (Mktd1Reader.theorem "lem_member_of_successor") [valOf (setPart (concl s))]) s         (* a set ==> a in Succ(a) *)
+  fun oldInSuccessor m = let val (x,a) = dest_in (concl m) in use (allE (Mktd1Reader.theorem "lem_member_in_successor") [x,a]) m end
   fun succIn m = use (allE (andE2 omegaClosed) [#1 (dest_in (concl m))]) m               (* n in omega ==> succ n in omega *)
   (* th says goal with the right side of the definition of setk instead of setk *)
   fun toNumeral k goal th = rw (eqSym (Thm.PedestalDef (List.nth (numeral_certs,k)) [])) goal th
@@ -396,72 +392,6 @@ in
   val def_argument_codes_cert = leastSyntaxClass ("def_argument_codes",argumentCodes,Arguments)
 end;
 
-(* ---- V_omega ---- *)
-local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit VonNeumannStageKit OrdinalIterationKit StageMemberKit SyntaxCodeKit
-  val subject = OrdinalArithmeticKit.subject
-  val omOn = OrdinalArithmeticKit.omOn
-  fun onOf nIn = inOn nIn (at omOn nIn)
-  (* m : x in V_omega ==> k (n in omega) (x c= V(n)) *)
-  fun bounded m k = leave omOn m (fn _ => k)
-  (* n in omega, x c= V(n), x set ==> x in V(succ n) *)
-  fun nextStage nIn sub setX = enter (onOf (succIn nIn)) (selfInSuccessor (in_set nIn)) sub setX
-  fun intoHf nIn sub setX = enter omOn nIn sub setX
-  (* one stage for two members *)
-  fun common ma mb k =
-    bounded ma (fn nIn => fn subA =>
-      bounded (at mb subA) (fn mIn => fn subB =>
-        let val nIn = at nIn subB and subA = at subA subB
-            val onN = onOf nIn and onM = onOf mIn
-        in byCases (trichotomy onN onM)
-             (fn lt => k (at mIn lt) (subTrans (at subA lt) (monotone (at onN lt) (at onM lt) (inside lt (at onM lt)))) (at subB lt))
-             (fn e => k (at mIn e) (subTrans (at subA e) (monotone (at onN e) (at onM e) (eq_sub1 e))) (at subB e))
-             (fn gt => k (at nIn gt) (at subA gt) (subTrans (at subB gt) (monotone (at onM gt) (at onN gt) (inside gt (at onN gt)))))
-        end))
-  val lem_power_class_in_next_stage = law2 "lem_power_class_in_next_stage" (vX,vn) (fn S => fn n =>
-    suppose [] (In n om) (fn nIn => suppose (gl_of nIn) (Sub S (stage n)) (fn sub =>
-      let val v = DefGen.fresh_var ()
-          val g = In (EVar v) (pow S) :: gl_of sub
-          val m = hyp g (In (EVar v) (pow S))
-      in subI (pow S) (stage (ord_succ_of n)) v (nextStage (lift g nIn) (subTrans (powSub m) (lift g sub)) (in_set m)) end)))
-  (* nIn : n in omega,  sub : S c= V(n)  ==>  succ n in omega, P(S) c= V(succ n) *)
-  fun climb (nIn,sub) =
-    (succIn nIn,use (use (allE lem_power_class_in_next_stage [#1 (dest_sub (concl sub)),subject nIn]) nIn) sub)
-in
-  val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (allE (Mktd1Reader.theorem "lem_ordinal_sub_stage") [om]) omOn)
-
-  val thm_hf_empty_member = DefGen.verify "thm_hf_empty_member" (into thm_omega_sub_hf (andE1 omegaClosed))
-
-  val thm_hf_succ_closed = law1 "thm_hf_succ_closed" va (fn a => suppose [] (In a hf) (fn ma =>
-    bounded ma (fn nIn => fn sub =>
-      let val onS = onOf (succIn nIn)
-          val nIn = at nIn sub and sa = at (in_set ma) sub
-          val old = monotone (at (onOf nIn) sub) (at onS sub) (at (inside (selfInSuccessor (in_set nIn)) (at onS nIn)) sub)
-          val self = nextStage nIn sub sa
-          val v = DefGen.fresh_var ()
-          val m = hyp (In (EVar v) (succ a) :: gl_of sub) (In (EVar v) (succ a))
-          val S = stage (ord_succ_of (subject nIn))
-          val whole = subI (succ a) S v (succCases a m (fn l => into old (into sub l))
-                        (fn e => rw (eqSym e) (In (EVar v) S) (at self e)))
-      in toSuccessor a (In (ord_succ_of a) hf) (intoHf (succIn nIn) whole (hereditary whole (stageSet (at onS sub)))) end)))
-
-  val thm_hf_pair_closed = law2 "thm_hf_pair_closed" (va,vb) (fn a => fn b =>
-    suppose [] (And (In a hf) (In b hf)) (fn h =>
-      common (andE1 h) (andE2 h) (fn nIn => fn subA => fn subB =>
-        let val nIn = at nIn subB
-            val (_,S) = dest_sub (concl subB)
-            val setPair = pairIsSet (at (in_set (andE1 h)) subB) (at (in_set (andE2 h)) subB)
-            val low = use (allE DunaevPair.in_powers [a,b,S]) (both (at subA subB) subB)
-            val (nIn,high) = climb (climb (climb (climb (nIn,subRefl (gl_of subB) S))))
-        in intoHf nIn (subTrans low high) setPair end)))
-
-  (* a member differs from the set that contains it, so smaller numerals differ from larger ones *)
-  val lem_member_not_equal = law2 "lem_member_not_equal" (va,vb) (fn a => fn b =>
-    suppose [] (In a b) (fn m =>
-      let val h = Eq a b val g = h :: gl_of m
-      in negI (absurdSelf (rw (hyp g h) (In b b) (lift g m))) end))
-end;
-
 (* ---- isNameClosed(N): a name n in N with 8 more bits is in N ---- *)
 structure NameClosureKit =
 struct
@@ -517,7 +447,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit SyntaxCodeKit NameClosureKit ClosureKit SyntaxClosureKit
   fun parts th = case concl th of EInject (HP (TpConj [_,_])) => andE1 th :: parts (andE2 th) | _ => [th]
   fun allAnd [] = err "allAnd" | allAnd [t] = t | allAnd (t :: ts) = both t (allAnd ts)
-  fun numeralInHf k = into thm_omega_sub_hf (numeralInOmega k)
+  fun numeralInHf k = into (Mktd1Reader.theorem "thm_omega_sub_hf") (numeralInOmega k)
   (* the shape at the given parts is in V_omega, or is a set, when the parts are *)
   fun build pairLaw (tag,empty) facts shape =
     let fun go (Part i) = List.nth (facts,i)
@@ -529,7 +459,7 @@ local
         and shapeOf s = fill (map (fn f => #1 (part (concl f))) facts) s
         and part f = case f of EInject (HP (TpIn ab)) => ab | _ => (valOf (setPart f),emp)
     in go shape end
-  val inHf = build thm_hf_pair_closed (numeralInHf,thm_hf_empty_member)
+  val inHf = build (Mktd1Reader.theorem "thm_hf_pair_closed") (numeralInHf,Mktd1Reader.theorem "thm_hf_empty_member")
   val isSet = build DunaevPair.pair_set (numeralSet,emptySet)
   (* prove a formation step at the classes classOf, from the facts x_i in classOf(domain i) *)
   fun proveStep gl names classOf ({domain,...} : step) k =
@@ -554,7 +484,7 @@ local
   val names3 = [va,vb,vd]
   (* the bits 0 and 1 are members of 2, a member of omega *)
   val bitSub = inside (numeralInOmega 2) OrdinalArithmeticKit.omOn
-  val numeralSub = thm_omega_sub_hf
+  val numeralSub = Mktd1Reader.theorem "thm_omega_sub_hf"
 in
   val thm_name_codes_closed = DefGen.verify "thm_name_codes_closed"
     (let
@@ -575,7 +505,7 @@ in
 
   val lem_name_codes_in_hf = DefGen.verify "lem_name_codes_in_hf"
     (use (allE thm_name_codes_induction [hf])
-       (nameClosedI [] hf thm_hf_empty_member (fn facts =>
+       (nameClosedI [] hf (Mktd1Reader.theorem "thm_hf_empty_member") (fn facts =>
           inHf (hd facts :: map (fn b => into numeralSub (into bitSub b)) (tl facts)) nameShape)))
 
   (* n in NameCodes ==> the code of the variable named n is in VariableCodes *)
@@ -712,7 +642,7 @@ end;
 (* [WHY] Prov_T is to be a formula of T, so the facts about codes must hold in T: InT refuses a proof that uses
    Omnis, Credo or an axiom of F only. *)
 val _ = List.app (ignore o ThmWithPrf.InT)
-  [thm_omega_sub_hf,thm_hf_empty_member,thm_hf_succ_closed,thm_hf_pair_closed,
+  [Mktd1Reader.theorem "thm_omega_sub_hf",Mktd1Reader.theorem "thm_hf_empty_member",Mktd1Reader.theorem "thm_hf_succ_closed",Mktd1Reader.theorem "thm_hf_pair_closed",
    DunaevPair.not_empty,DunaevPair.injective,
    NameClosureKit.lem_one_bit_longer_member,thm_name_codes_closed,thm_name_codes_induction,
    lem_variable_code,lem_variable_codes_in_hf,

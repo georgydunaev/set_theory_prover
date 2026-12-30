@@ -43,7 +43,7 @@ in
   val differentTags =
     let
       val tags = 1 + List.foldl Int.max 0 (List.mapPartial (fn {shape = Pair (Tag k,_),...} => SOME k | _ => NONE) (syntaxSteps : step list))
-      fun differ i j = use (allE lem_member_not_equal [num i,num j]) (memberOfNumeral i j)
+      fun differ i j = use (allE (Mktd1Reader.theorem "lem_member_not_equal") [num i,num j]) (memberOfNumeral i j)
       fun different k i =
         if i < k then differ i k
         else let val e = hyp [Eq (num i) (num k)] (Eq (num i) (num k)) in negI (negE (at (differ k i) e) (eqSym e)) end
