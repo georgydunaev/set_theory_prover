@@ -8,7 +8,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | Number | Subject | Where, and what is missing |
 |---|---|---|
 | 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
-| 1.2, 1.11 | functional calculus | open; only positive roots (`operator_root.obt`) and the family below |
+| 1.2, 1.11 | functional calculus | `operator_functions.obt`: what f(A) is for real f, only one, sums, products, norm bound; `function_exists.obt`, `continuous_functions.obt`: f(A) exists for each continuous f; open: complex f, the norm of f(A) as the largest value of f on the spectrum, the spectrum of f(A), and 1.11 |
 | 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; part: finite multiplicity only as "no orthonormal sequence of eigenvectors has eigenvalues that stay away from 0" |
 | 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`, `compact_deflation.obt`, `compact_sum.obt`; formula (1.10) with convergence in the operator norm; open: an orthonormal basis of the kernel (1.4), and (1.11) with the projections on the whole eigenspaces |
 | 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
@@ -16,7 +16,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |
 | 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
 | 1.20 | the spectrum is the support of the projections | `resolvent_and_projections.obt`, also for unbounded operators: a real a is in the resolvent set exactly if P(a + e) = P(a - e) for some e > 0 |
-| 1.21 to 1.31 | multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
+| 1.29 to 1.31 | discrete and essential spectrum | `discrete_spectrum.obt`, also for unbounded operators; finite dimension means: no orthonormal sequence |
+| 1.21 to 1.28 | cyclic vectors, multiplication form | open; multiplication operators are in `texts/integration` |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
 | 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |

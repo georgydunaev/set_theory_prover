@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_shift.mktd1";
+use "mktd1/theories/omega_successors.mktd1";
 # A family d of paths on a box, a cube x at the start and a cube y at the end are the walls of a box with one more direction: a tube.
 section "Walls around a path";
 abbrevTerm Then (s t) := RelationComposition(s, t);
@@ -30,7 +31,7 @@ qed;
 lemma lem_successor_not_two : forall j. j in omega --> ~(j in set2) --> Succ(j) = set2 --> Bot
 proof
   take j; assume o : j in omega; assume h : ~(j in set2); assume e : Succ(j) = set2;
-  have m : j in set2 by rewrite [eqSym e] (use (lem_successor_member [j]) (in_set o));
+  have m : j in set2 by rewrite [eqSym e] (use (lem_member_of_successor [j]) (in_set o));
   show Bot by negE h m;
 qed;
 
@@ -55,7 +56,7 @@ proof
   note b = use (andE1 (use (lem_successor_monotone [j, n]) o)) (andE1 (andE2 r));
   have ntq : Succ(j) in set2 --> Bot proof
     assume x : Succ(j) in set2;
-    show Bot by negE (andE2 (andE2 r)) (use (use (use (lem_omega_member_transitive [j, Succ(j), set2]) (andE3 lem_two_members)) x) (use (lem_successor_member [j]) (in_set jo)));
+    show Bot by negE (andE2 (andE2 r)) (use (use (use (lem_omega_member_transitive [j, Succ(j), set2]) (andE3 lem_two_members)) x) (use (lem_member_of_successor [j]) (in_set jo)));
   qed;
   note nt = negI ntq;
   have nwq : (Succ(j), c) = q0 --> Bot proof
@@ -148,7 +149,7 @@ proof
   have e : LiftedWall(w) = (Succ(a), b) by rewrite [andE1 r] (lem_lifted_wall_pair [a, b]);
   have ntq : Succ(a) in set2 --> Bot proof
     assume x : Succ(a) in set2;
-    show Bot by negE (andE2 (andE2 r)) (use (use (use (lem_omega_member_transitive [a, Succ(a), set2]) (andE3 lem_two_members)) x) (use (lem_successor_member [a]) (in_set ao)));
+    show Bot by negE (andE2 (andE2 r)) (use (use (use (lem_omega_member_transitive [a, Succ(a), set2]) (andE3 lem_two_members)) x) (use (lem_member_of_successor [a]) (in_set ao)));
   qed;
   note nt = negI ntq;
   have p1 : LiftedWall(w) in Walls(Succ(n)) by rewrite [e] (use (use (use (lem_wall_from_parts [Succ(n), Succ(a), b]) (use (andE1 (use (lem_successor_monotone [a, n]) o)) (andE1 (andE2 r)))) nt) (andE3 (andE2 r)));

@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_spheres.mktd1";
+use "mktd1/theories/omega_successors.mktd1";
 # The infinite chain of paths 0 -> 1 -> 2 -> ... contracts in its free Kan complex. All composites of paths of the chain, their
 # associators, pentagons and higher cells live there, so all of them exist.
 abbrevTerm Then (s t) := RelationComposition(s, t);
@@ -481,7 +482,7 @@ qed;
 lemma lem_successor_not_zero : forall l. l in omega --> Succ(l) = set0 --> Bot
 proof
   take l; assume h e;
-  have m : l in EmptySet by rewrite [eqSym (unfold def_set0 [])] (subE (eqSub1 e) (lem_successor_member [l] (in_set h)));
+  have m : l in EmptySet by rewrite [eqSym (unfold def_set0 [])] (subE (eqSub1 e) (lem_member_of_successor [l] (in_set h)));
   show by negE (lem_empty_set_has_no_member [l]) m;
 qed;
 

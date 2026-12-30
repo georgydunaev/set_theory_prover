@@ -33,7 +33,7 @@ local
   fun string t = case nibble t of
       NONE => ""
     | SOME (high,t) => (case nibble t of SOME (low,rest) => str (chr (16 * high + low)) ^ string rest | NONE => raise NoMatch)
-  val differentBits = use (allE lem_member_not_equal [num 0,num 1]) (memberOfNumeral 0 1)                 (* |- ~ set0 = set1 *)
+  val differentBits = use (allE (Mktd1Reader.theorem "lem_member_not_equal") [num 0,num 1]) (memberOfNumeral 0 1)                 (* |- ~ set0 = set1 *)
   (* e : one name = another name ==> Bot *)
   fun absurdNames e =
     let

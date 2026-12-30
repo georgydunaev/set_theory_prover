@@ -12,6 +12,9 @@ here may stand in a file beside the one given.
 | 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
 | 4.2.2, 4.2.4, 4.2.5, 4.2.15, 4.2.16 | `submanifold_curvature.obt` |
 | 4.3.2, 4.3.3 | `submanifold_geodesics.obt` |
+| 4.1.4, Examples 4.1.5 to 4.1.7, 4.1.10, 4.1.13 | `critical_points.obt` |
+| Example 4.2.3 | `minkowski_lines.obt`, in numbers |
+| Examples 4.2.12, 4.3.8 | `great_subspheres.obt`; 4.2.8 and 4.3.1 are `quadric_geodesic` in `hypersurface.obt` |
 | Examples 4.3.4, 4.3.5 (2) and (3) | `geodesic_submanifolds.obt` |
 | 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
 | 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |

@@ -7,6 +7,8 @@
    Statements of F only: Enc is reflective. *)
 use "mktd1/library/syntax_encoding.ML";
 use "mktd1/library/syntax_list_connectives.ML";
+use "mktd1/theories/list_conjunction.mktd1";
+use "mktd1/theories/list_disjunction.mktd1";
 structure SyntaxListEncodingKit =
 struct
 local
@@ -58,3 +60,10 @@ val thm_code_of_written_conjunction = DefGen.verify "thm_code_of_written_conjunc
   (SyntaxListEncodingKit.agreement SyntaxListEncodingKit.conjunctions 2);
 val thm_code_of_written_disjunction = DefGen.verify "thm_code_of_written_disjunction"
   (SyntaxListEncodingKit.agreement SyntaxListEncodingKit.disjunctions 2);
+
+(* [WHY] As in syntax_codes.ML: what a context derives about a list must hold in T. *)
+val _ = List.app (ignore o ThmWithPrf.InT o Mktd1Reader.theorem)
+  ["thm_derivable_list_cut","thm_derivable_list_conjunction","thm_derivable_from_list_conjunction","thm_derivable_empty_list_conjunction",
+   "thm_derivable_longer_list_conjunction","thm_derivable_one_member_conjunction","thm_derivable_smaller_list_conjunction",
+   "thm_derivable_list_disjunction","thm_derivable_from_list_disjunction","thm_derivable_from_empty_list_disjunction",
+   "thm_derivable_from_longer_list_disjunction","thm_derivable_one_member_disjunction","thm_derivable_larger_list_disjunction"];

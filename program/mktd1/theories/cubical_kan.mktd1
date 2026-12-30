@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_substitutions.mktd1";
+use "mktd1/theories/omega_successors.mktd1";
 # Cubical sets and Kan complexes. A cubical set is one class X whose elements are the cubes of all dimensions, with an action
 # A of the substitutions: A((x, s)) is the cube x moved by s. A point is a cube that no substitution changes.
 section "Cubical sets and Kan complexes";
@@ -169,17 +170,11 @@ definition def_join_law (A n w b x y s z) : JoinLaw(A, n, w, b, x, y, s, z) <-->
 definition def_two_fillers (X A n w b x y) : TwoFillers(X, A, n, w, b, x, y) <--> CubicalSet(X, A) /\ n in CubeSizes /\ BoxContents(X, A, n, w, b) /\ Filler(X, A, n, w, b, x) /\ Filler(X, A, n, w, b, y);
 definition def_join (A n w b x y) : Join(A, n, w, b, x, y) = {p | exists s g. p = (s, g) /\ (s in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, s, g))};
 
-lemma lem_below_successor : forall i n. i in n --> i in Succ(n)
-proof
-  take i n; assume h;
-  show by lem_member_in_successor [i, n] h;
-qed;
-
 lemma lem_wall_successor : forall n v. v in Walls(n) --> v in Walls(Succ(n))
 proof
   take n v; assume h;
   obtain a c where r : v = (a, c) /\ (a in n /\ ~(a in set2) /\ c in set2) by lem_wall_parts [n, v] h;
-  show by rewrite [eqSym (andE1 r)] (lem_wall_from_parts [Succ(n), a, c] (lem_below_successor [a, n] (andE1 (andE2 r))) (andE2 (andE2 r)) (andE3 (andE2 r)));
+  show by rewrite [eqSym (andE1 r)] (lem_wall_from_parts [Succ(n), a, c] (lem_member_in_successor [a, n] (andE1 (andE2 r))) (andE2 (andE2 r)) (andE3 (andE2 r)));
 qed;
 
 lemma lem_box_successor : forall n w s. s in OpenBox(n, w) --> s in OpenBox(Succ(n), w)
@@ -262,7 +257,7 @@ proof
     note q = lem_cut_cases [n, x, y] m;
     have d1 : x in n /\ y = x --> (y, y) in Cut(Succ(n)) proof
       assume k;
-      show by rewrite [andE2 k] (lem_cut_below [Succ(n), x] (andE1 q) (lem_below_successor [x, n] (andE1 k)));
+      show by rewrite [andE2 k] (lem_cut_below [Succ(n), x] (andE1 q) (lem_member_in_successor [x, n] (andE1 k)));
     qed;
     have d2 : ~(x in n) /\ y = set0 --> (y, y) in Cut(Succ(n)) proof
       assume k;
@@ -281,7 +276,7 @@ proof
   obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in s by andE2 p;
   obtain a c where r : v = (a, c) /\ (a in n /\ ~(a in set2) /\ c in set2) by lem_wall_parts [n, v] (andE1 q);
   have g : (a, c) in s by rewrite [andE1 r] (andE3 q);
-  have g2 : v in Then(Cut(Succ(n)), s) by rewrite [eqSym (andE1 r)] (lem_cut_then_below [Succ(n), s, a, c] (andE1 p) (lem_below_successor [a, n] (andE1 (andE2 r))) g);
+  have g2 : v in Then(Cut(Succ(n)), s) by rewrite [eqSym (andE1 r)] (lem_cut_then_below [Succ(n), s, a, c] (andE1 p) (lem_member_in_successor [a, n] (andE1 (andE2 r))) g);
   show by lem_box_from_wall [n, w, Then(Cut(Succ(n)), s), v] (thm_substitution_composition [Cut(Succ(n)), s] d (andE1 p)) (andE1 q) (andE2 q) g2;
 qed;
 

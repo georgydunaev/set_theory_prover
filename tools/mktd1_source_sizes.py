@@ -21,7 +21,8 @@ OUT = os.path.join(ROOT, "docs", "generated", "MKTD1A_SOURCE_SIZES.txt")
 
 # bytes of the SML library files when they were deleted (each deletion approved by the operator),
 # or of the SML proof block moved out of a larger file (MOVED_FROM below)
-DELETED_SML = {"w_type_recursion": 25407, "m_type_bisimulation": 25286, "m_type_corecursion": 42905, "function_types": 67743, "pure_graphs": 0, "single_valued_graphs": 0,
+DELETED_SML = {"w_type_recursion": 25407, "m_type_bisimulation": 25286, "m_type_corecursion": 42905, "function_types": 67743, "union_from_tightness": 10328, "context_members": 3847,
+               "list_derivations": 7180, "list_conjunction": 9188, "list_disjunction": 10637, "pure_graphs": 0, "single_valued_graphs": 0,
                "dependent_sums": 0, "w_types": 0, "m_types": 0, "recursion_uniqueness": 0, "family_extensionality": 0,
                "set_images": 19460, "closed_class_stages": 9128,
                "type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
@@ -89,7 +90,8 @@ ONE_BUDGET = [("ordinal_sums", "ordinal_products", "ordinal_powers", "ordinal_li
               ("cardinal_order", "size_induction"),
               # type_former_models.ML; its size stands under function_types
               ("pure_graphs", "single_valued_graphs", "dependent_sums", "function_types", "w_types", "m_types",
-               "recursion_uniqueness", "family_extensionality")]
+               "recursion_uniqueness", "family_extensionality"),
+              ("context_members", "list_derivations", "list_conjunction", "list_disjunction")]
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

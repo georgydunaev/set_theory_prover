@@ -322,6 +322,9 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
+functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
+functional_analysis/constant_projections | Spectral projections that are constant on an interval
+functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
@@ -351,6 +354,10 @@ functional_analysis/unbounded_spectral_family | The spectral family of a self-ad
 functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
+functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
+functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
+functional_analysis/function_exists | Functions of a bounded self-adjoint operator: existence
+functional_analysis/continuous_functions | The functional calculus for continuous functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
@@ -452,6 +459,7 @@ differential_geometry/coordinate_tuple | A point with given coordinates
 differential_geometry/segment_field | The integral along a segment
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
+differential_geometry/manifold_derivations | Derivations on a manifold
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
@@ -463,8 +471,11 @@ differential_geometry/submanifold_curvature | Normal vectors and curvature of a 
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
+differential_geometry/great_subspheres | Great subspheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
+differential_geometry/critical_points | Regular and critical points
+differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
 differential_geometry/model_space_forms | Spaces of constant curvature
 differential_geometry/model_space_numbers | Numbers for the geodesics of a space of constant curvature
 differential_geometry/model_space_geodesics | Geodesics of a space of constant curvature

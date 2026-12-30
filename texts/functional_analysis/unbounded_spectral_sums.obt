@@ -217,7 +217,7 @@ Schema graph_step_small (G : Relation E) (h : SymmetricGraph E G) (l : IsGraphSu
 Schema graph_sum_near (G : Relation E) (h : SymmetricGraph E G) (l : IsGraphSubspace E G) (o : DenseDomain E G) (P : Family) (p : IsSpectralFamilyOf E G P)
     (t a : (Pi (n : Nat) -> Real)) (e : Real) (e0 : 0_R <_Reals e) (b : StepsBelow Reals t e) (g : TagsBetween Reals t a) (N : Nat) (x z : Vec) (k : G x z)
     : dsq E ((stepOf E P (t zero) (t N)) z) ((spectralSum E P t a N) x) <=_R e *_R e *_R sqnorm ((stepOf E P (t zero) (t N)) x) :=
-  (snd (errors_small E P (fst (fst p)) t a e b x z
+  (snd (errors_small E P (fst (fst p)) t a e e b x z
     (fn (n : Nat) => graph_step_small E G h l o P p (t n) (t (succ n)) (a n) e (fst (g n)) (snd (g n)) (snd (b n)) e0 x z k) N)) ;
 
 End ;

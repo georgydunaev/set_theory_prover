@@ -1,0 +1,62 @@
+theory MKTD1A;
+use "mktd1/theories/omega_ordinal.mktd1";
+use "mktd1/theories/ordinal_unions.mktd1";
+# Succ(a) = a u+ {a}, its members, and the members of omega.
+section "Successors and omega";
+
+lemma lem_member_of_successor : forall a. a set --> a in Succ(a)
+proof
+  take a; assume s;
+  show by rewrite [unfold def_successor [a]] (thm_in_own_successor [a] s);
+qed;
+
+lemma lem_member_in_successor : forall b a. b in a --> b in Succ(a)
+proof
+  take b a; assume m;
+  show by rewrite [unfold def_successor [a]] (subE (thm_subclass_of_successor [a]) m);
+qed;
+
+lemma lem_successor_cases : forall x a. x in Succ(a) --> x in a \/ x = a
+proof
+  take x a; assume h;
+  have m : x in a u+ {a} by rewrite [unfold def_successor [a]] h;
+  note q = andE2 (fwd (elem def_binary_union [a, {a}] [x]) m);
+  cases q;
+  case k by orI1 k;
+  case k by orI2 (andE2 (fwd (elem def_singleton [a] [x]) k));
+qed;
+
+lemma lem_successor_in_omega : forall n. n in omega --> Succ(n) in omega
+proof
+  take n; assume h;
+  show by rewrite [eqSym (unfold def_successor [n])] (use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [n] h);
+qed;
+
+lemma lem_omega_member : forall m n. n in omega --> m in n --> m in omega
+proof
+  take m n; assume h k;
+  show by subE (use (fwd (unfold def_transitive_class [omega]) thm_omega_transitive) [n] h) k;
+qed;
+
+lemma lem_omega_member_transitive : forall k m n. n in omega --> m in n --> k in m --> k in n
+proof
+  take k m n; assume h a b;
+  note t = use (andE2 (fwd (unfold def_ordinal_class [omega]) thm_omega_ordinal)) [n] h;
+  show by subE (use (fwd (unfold def_transitive_class [n]) t) [m] a) b;
+qed;
+
+lemma lem_omega_induction : forall Q. set0 in Q --> (forall n. n in Q --> Succ(n) in Q) --> omega c= Q
+proof
+  take Q; assume z s;
+  have z2 : EmptySet in Q by rewrite [unfold def_set0 []] z;
+  have s2 : forall a. a in Q --> a u+ {a} in Q proof
+    take a; assume h;
+    show by rewrite [unfold def_successor [a]] (s [a] h);
+  qed;
+  have i : isIndClass(Q) by bwd (unfold def_inductive_class [Q]) (andI z2 s2);
+  parts;
+  part;
+    take x; assume h;
+    show by use (fwd (unfold def_omega [x]) h) [Q] i;
+  qed;
+qed;

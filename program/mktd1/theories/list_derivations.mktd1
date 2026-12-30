@@ -1,0 +1,94 @@
+theory MKTD1A;
+use "mktd1/theories/context_members.mktd1";
+use "mktd1/library/syntax_calculus.ML";
+# Steps in DerivableSequents(D) under a context that is any code of a context: the connectives, and the cut with a list of formulas.
+section "Derivations from a list of formulas";
+abbrevFm Member (p g) := (p, g) in ContextMemberPairs;
+abbrevFm Derives (g p) := (g, p) in DerivableSequents(D);
+abbrevFm Formulas (p q) := p in FormulaCodes /\ q in FormulaCodes;
+
+lemma lem_derivable_propositional_rules : forall D. PropositionalRules(DerivableSequents(D))
+proof take D; show by andE1 (andE2 (fwd (unfold def_derivation_rules [D, DerivableSequents(D)]) (thm_derivable_sequents_closed [D]))); qed;
+
+lemma lem_derivable_member : forall D g p. Member(p, g) --> Derives(g, p)
+proof
+  take D g p; assume m;
+  note s = lem_context_member_parts [p, g] m;
+  show by lem_derivable_by_assumption [D, g, p] (andI (andE2 s) (andI (andE1 s) m));
+qed;
+
+lemma lem_derivable_from_longer_context : forall D g p q. g in ContextCodes --> Formulas(p, q) --> Derives(g, q) --> Derives((p, g), q)
+proof
+  take D g p q; assume c f d;
+  show by lem_derivable_by_inclusion [D, g, (p, g), q] (andI c (andI (lem_longer_context [p, g] (andE1 f) c) (andI (andE2 f) (andI (thm_context_inclusion_cons [p, g] (andI (andE1 f) c)) d))));
+qed;
+
+lemma lem_derivable_implication : forall D g p q. g in ContextCodes --> Formulas(p, q) --> (Derives(g, ImplicationCode(p, q)) <--> Derives((p, g), q))
+proof
+  take D g p q; assume c f;
+  parts;
+  part;
+    assume d;
+    show by thm_derivable_undischarge [DerivableSequents(D), g, p, q] (andI (lem_derivable_propositional_rules [D]) (andI c (andI (andE1 f) (andI (andE2 f) d))));
+  qed;
+  part;
+    assume d;
+    show by lem_derivable_by_discharge [D, g, p, q] (andI c (andI (andE1 f) (andI (andE2 f) d)));
+  qed;
+qed;
+
+lemma lem_derivable_cut : forall D g p q. g in ContextCodes --> Formulas(p, q) --> Derives(g, p) --> Derives((p, g), q) --> Derives(g, q)
+proof
+  take D g p q; assume c f d e;
+  show by thm_derivable_cut [DerivableSequents(D), g, p, q] (andI (lem_derivable_propositional_rules [D]) (andI c (andI (andE1 f) (andI (andE2 f) (andI d e)))));
+qed;
+
+# From a proof of q from r: whatever gives r gives q.
+lemma lem_derivable_through : forall D g p r q. g in ContextCodes --> Formulas(p, r) --> q in FormulaCodes --> Derives((r, g), q) --> Derives((p, g), r) --> Derives((p, g), q)
+proof
+  take D g p r q; assume c f h d e;
+  note i = thm_implication_code_is_formula [r, q] (andI (andE2 f) h);
+  note k = lem_derivable_from_longer_context [D, g, p, ImplicationCode(r, q)] c (andI (andE1 f) i) (bwd (lem_derivable_implication [D, g, r, q] c (andI (andE2 f) h)) d);
+  show by lem_derivable_by_detachment [D, (p, g), r, q] (andI (lem_longer_context [p, g] (andE1 f) c) (andI (andE2 f) (andI h (andI k e))));
+qed;
+
+lemma lem_derivable_propositional_axiom : forall D g z. g in ContextCodes --> PropositionalAxiom(z) --> Derives(g, z)
+proof
+  take D g z; assume c a;
+  have l : LogicalAxiom(z) by bwd (unfold def_logical_axiom [z]) (orI1 a);
+  have k : LogicalAxiom(z) \/ z in D by orI1 l;
+  show by lem_derivable_by_axiom [D, g, z] (andI c (andI (thm_propositional_axiom_is_formula [z] a) k));
+qed;
+
+abbrevTerm Passed := {k | (forall p. Member(p, k) --> Derives(h, p)) --> (forall r. r in FormulaCodes --> Derives(k, r) --> Derives(h, r))};
+lemma thm_derivable_list_cut : forall D l h q. l in ContextCodes /\ (h in ContextCodes /\ q in FormulaCodes) --> (forall p. Member(p, l) --> Derives(h, p)) --> Derives(l, q) --> Derives(h, q)
+proof
+  take D l h q; assume c;
+  have z : EmptySet in Passed proof
+    have a : (forall p. Member(p, EmptySet) --> Derives(h, p)) --> (forall r. r in FormulaCodes --> Derives(EmptySet, r) --> Derives(h, r)) proof
+      assume e; show proof
+        take r; assume f d;
+        show by lem_derivable_by_inclusion [D, EmptySet, h, r] (andI lem_empty_context (andI (andE1 (andE2 c)) (andI f (andI (thm_empty_context_inclusion [h]) d))));
+      qed;
+    qed;
+    show by bwd (compr [Passed] [EmptySet]) (andI (in_set lem_empty_context) a);
+  qed;
+  have s : forall pv gv. pv in FormulaCodes --> gv in ContextCodes --> gv in Passed --> (pv, gv) in Passed proof
+    take a g; assume f o i;
+    note ih = andE2 (fwd (compr [Passed] [g]) i);
+    have j : (forall p. Member(p, (a, g)) --> Derives(h, p)) --> (forall r. r in FormulaCodes --> Derives((a, g), r) --> Derives(h, r)) proof
+      assume e;
+      have e2 : forall p. Member(p, g) --> Derives(h, p) proof
+        take p; assume m; show by e [p] (lem_later_in_context [p, a, g] f m); qed;
+      show proof
+        take r; assume fr d;
+        note k = ih e2 [ImplicationCode(a, r)] (thm_implication_code_is_formula [a, r] (andI f fr)) (bwd (lem_derivable_implication [D, g, a, r] o (andI f fr)) d);
+        show by lem_derivable_by_detachment [D, h, a, r] (andI (andE1 (andE2 c)) (andI f (andI fr (andI k (e [a] (lem_first_in_context [a, g] f o))))));
+      qed;
+    qed;
+    show by bwd (compr [Passed] [(a, g)]) (andI (in_set (lem_longer_context [a, g] f o)) j);
+  qed;
+  note w = andE2 (fwd (compr [Passed] [l]) (subE (lem_context_induction [Passed] z s) (andE1 c)));
+  assume e d;
+  show by w e [q] (andE2 (andE2 c)) d;
+qed;
