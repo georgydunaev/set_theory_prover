@@ -17,6 +17,7 @@ r"""Local notation in theory files (.obt): written out here, before the type che
       obtain x where h : B and k : C by t       from t, a proof of (Exists (x : A) * (And B C)); also (x : A), and h without : B
       let a := t                                a local name for the steps below
       show (Exists (x : A) * (Both B C)) with t by p and q       the element t, and a reason for each part; also in have
+  calc a = b by algebra                         a = b by the laws of a commutative ring or an abelian group; also have h : a = b by algebra
   End ;
   (Forall (x y : A) (h : B) -> C)               a binder with several variables
   Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
@@ -27,8 +28,12 @@ number, and a block that uses none of the forms stays as it is written.
 The language: docs/reference/syntaxes/obt_file_syntax.tex, "Local notation". tools/theory_files.py calls `written_out`.
 """
 import itertools
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tools import theory_algebra  # noqa: E402
 
 TOKEN = re.compile(r'(?P<skip>\s+|#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")'
                    r"|(?P<name>(?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(?:_(?:\{\w+\}|[A-Za-z0-9]))?|[A-Za-z]_\{\w+\}|[A-Za-z0-9_']+)"
@@ -345,6 +350,10 @@ def reason(a, elements, proofs, scope):
             raise NotationError(f"with: {shown(a)} is not written as (Exists (x : A) * B)")
         t = expand(elements[0], scope)
         return use("exists_intro", ("abs", [a[2]], a[5]), t, reason(substitute(a[5], {a[2]: t}), elements[1:], proofs, scope))
+    if proofs == [ALGEBRA] and "algebra" not in scope.bound:
+        if a[0] != "app" or a[1][0] != ("atom", "Id") or len(a[1]) != 4:
+            raise NotationError(f"by algebra: {shown(a)} is no equality")
+        return algebra(*a[1][2:])[1]
     p = expand(proofs[0], scope)
     if len(proofs) == 1:
         return p
@@ -353,6 +362,28 @@ def reason(a, elements, proofs, scope):
     if a[0] == "bind" and a[1] == "And":
         return use("pair", ("abs", [a[2]], a[5]), p, reason(substitute(a[5], {a[2]: p}), [], proofs[1:], scope))
     raise NotationError(f"by ... and ...: {shown(a)} is not written as (Both A B) or (And (h : A) * B)")
+
+
+ALGEBRA = ("atom", "algebra")
+
+
+def algebra(a, b):
+    """(the type of a and b, a proof of a = b by the laws of a ring or a group), see theory_algebra.py"""
+    try:
+        return theory_algebra.equal(a, b, shown, new_name("u", free(a) | free(b)))
+    except theory_algebra.AlgebraError as error:
+        raise NotationError(f"by algebra: {error}") from error
+
+
+def algebra_at(left, right, path):
+    """(path, type, proof) for the smallest part along the path where the laws give the equality.
+    [WHY] 0 * a = 0 * b holds though a = b does not, so a larger part is tried where a smaller one fails."""
+    for k in range(len(path), -1, -1):
+        try:
+            return path[:k], *algebra(part(left, path[:k]), part(right, path[:k]))
+        except NotationError as error:
+            failed = error
+    raise failed
 
 
 def every_name(t):
@@ -414,6 +445,10 @@ def chain(first, steps, scope, subscript):
             path = next((path[:k] for k in range(len(path), -1, -1) if same(part(left, path[:k]), place)), None)
             if path is None:
                 raise NotationError(f"calc: the step from {shown(left)} to {shown(right)} does not change a part {shown(place)}")
+        if proof == ALGEBRA and "algebra" not in scope.bound:
+            if back or place is not None:
+                raise NotationError("calc: by algebra stands without sym and at")
+            path, of, proof = algebra_at(left, right, path)
         a, b = part(left, path), part(right, path)
         if back:
             proof = eq("eq_sym", of or kind, b, a, proof)
@@ -904,8 +939,6 @@ def written_out(text, notations, shown_path):
 
 
 if __name__ == "__main__":
-    import os
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from tools.theory_files import Files, UseError
     if len(sys.argv) != 2:
         sys.exit("usage: theory_notation.py FILE.obt")
