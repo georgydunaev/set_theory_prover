@@ -35,6 +35,28 @@ local
       | "CardLess" => SOME ("has fewer elements than", (g_precedes, "<"))
       | "In" => SOME ("is an element of", (g_element_of, "in")) | _ => NONE
 
+  (* The operations of the libraries (texts/), whose first argument is the structure: the sign, what it says and the forms.
+     [WHY] The sign leaves the structure out, as mathematics does; the tooltip of the sign names it, and its link leads to the operation.
+     \Scaling is a dot here and may be a space in a theory file: decision mktd3/scaling. *)
+  val dot = (g_dot_operator, "\\Scaling")
+  fun structure_sign c =
+    case c of
+        "scaled" => SOME ("a number times a vector of", dot) | "smul" => SOME ("a number times a vector of", dot)
+      | "gadd" => SOME ("sum in", ("+", "+")) | "radd" => SOME ("sum in", ("+", "+"))
+      | "gneg" => SOME ("the negative in", ("-", "-")) | "rneg" => SOME ("the negative in", ("-", "-"))
+      | "rsub" => SOME ("difference in", ("-", "-")) | "nsub" => SOME ("difference in", ("-", "-"))
+      | "rmul" => SOME ("product in", ("*", "*")) | "rtimes" => SOME ("product of real numbers of", ("*", "*"))
+      | "ctimes" => SOME ("product of complex numbers of", ("*", "*"))
+      | "fle" => SOME ("less than or equal in", (g_less_than_or_equal_to, "<=")) | "le" => SOME ("less than or equal in the real numbers of", (g_less_than_or_equal_to, "<="))
+      | "flt" => SOME ("less than in", ("<", "<"))
+      | "norm" => SOME ("norm in", ("|", "|")) | "fabs" => SOME ("absolute value in", ("|", "|"))
+      | "gzero" => SOME ("the zero of", ("0", "0")) | "rzero" => SOME ("the zero of", ("0", "0")) | "rone" => SOME ("the one of", ("1", "1"))
+      | _ => NONE
+  (* the arguments behind the structure; nsub K E x y has the field before the space *)
+  fun operands ("nsub", _ :: ([], e) :: rest) = SOME (e, rest)
+    | operands (_, ([], g) :: rest) = SOME (g, rest)
+    | operands _ = NONE
+
   fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
     | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
     | numeral _ = NONE
@@ -135,17 +157,33 @@ local
         | Sym ("ClassMap", [([], f), ([], a), ([], b)]) =>
             let val sign = sign "ClassMap" "is a function from one class to another"
             in "(" ^ sub f ^ " " ^ sign (":", ":") ^ " " ^ sub a ^ " " ^ sign (g_rightwards_arrow, "->") ^ " " ^ sub b ^ ")" end
-        | Sym (c, [([], n)]) =>
+        | Sym (c, args) =>
+      case (structure_sign c, operands (c, args)) of
+          (SOME (meaning, forms), SOME (g, rest)) =>
+            let val shown = sign c (html_escape (meaning ^ " " ^ M.plain (sub g))) forms
+            in case rest of
+                   [] => if List.exists (fn z => z = c) ["gzero", "rzero", "rone"] then shown else applied c args
+                 | [([], a)] => if c = "norm" orelse c = "fabs" then shown ^ sub a ^ shown
+                                else if c = "gneg" orelse c = "rneg" then "(" ^ shown ^ sub a ^ ")" else applied c args
+                 | [([], a), ([], b)] => infix_of (sub a) shown (sub b)
+                 | _ => applied c args end
+        | _ =>
+      case t of
+          Sym (c, [([], n)]) =>
             if c = "LargeType" orelse c = "SmallType"
             then (case numeral n of SOME k => word c "" (c ^ "_" ^ IntInf.toString k) | NONE => word c "" (c ^ "_") ^ sub n) else applied c [([], n)]
         | Sym (c, args as [([], a), ([], b)]) =>
             (case infix_sign c of SOME (title, forms) => infix_of (sub a) (sign c title forms) (sub b) | NONE => applied c args)
         | Sym (c, args) => applied c args
+        | _ => raise Fail "mktd3_pages.ML: a variable or a premise is printed above"
     end
   val term = term_in []
 
   fun definition (name, premises : Premise list, body) =
-    term (Sym (name, List.map (fn { name = p, params, ... } => (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)) ^
+    (* [WHY] The definition of a sign shows its name, or it would read x + y := x + y. *)
+    (if Option.isSome (structure_sign name)
+     then word name "" name ^ "(" ^ commas (List.map (fn { name = p, ... } : Premise => term (Meta (p, []))) premises) ^ ")"
+     else term (Sym (name, List.map (fn { name = p, params, ... } => (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises))) ^
     " := " ^ term body
 
   (* The records of the pedestal that characterise a symbol are called def_..., the assumptions that are no axioms of class theory pst_... *)
