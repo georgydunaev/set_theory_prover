@@ -51,7 +51,6 @@ struct
       | _ => h
     fun by_values n c prove = sentence n c (fn (hs, eqs) => fn q => intro_at q (fn q => prove (hs, List.map (elim_at (hs @ List.map point_theorem R.closed_variables)) eqs) q))
     val [xw, xt, xu, xy, xx] = List.map v (first_names 5)
-    fun shown_as q th = renamed_to q th
 
     (* ---- the number of a numeral ---- *)
     val first_numeral = by_values 2 (oimp (value_is [xt] N.zero_numeral xw) (numeral_is xw zero_)) (fn (hs, [e]) => (fn q =>
@@ -108,7 +107,6 @@ struct
           (fn (hs as [hw, ht, hu, hy, _], [h1, h2, e]) => (fn q =>
              renamed_to q (move (fn z => at_most (R.point_pair (element hw) (element hu)) z) e (impEs (at_points O.both_grow [hw, hu, ht, hy]) [h1, h2]))) | _ => wrong)
     (* s is a closed term. a proof s at n that is at most t *)
-    fun of_closed t = proof_is same xw t
     val proof_is_bounded = by_values 2 (oimp (code_most s xt) (oimp (proof_is same xw s) (proof_up_to xw xt))) (fn (hs, [h, k]) => (fn q => case q of
           Node (_, [x], [_, p]) => renamed_to q (exInI x p (point_theorem s_term) (renamed_to (put [] (P.point s) x p) (andI2 h k))) | _ => wrong ()) | _ => wrong)
     (* r' is the number of falsity, and r that of "n_ is no proof of falsity" *)

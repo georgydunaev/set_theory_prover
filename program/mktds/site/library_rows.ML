@@ -23,7 +23,7 @@ local
     in row ["Def", file_of i, name, P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d)))] end
   val first = length MKTDSProofCodes.system_definitions
   val all = MKTDSPedestal.definitions ()
-  (* [WHY] The proofs inside a complete extension define hundreds of abbreviations, many by a program. The outline shows those that a theorem of the
+  (* [WHY] The proofs inside a complete extension and the programs of mktds_decision_programs.ML.dev.md define hundreds of abbreviations, many by a program. The outline shows those that a theorem of the
      library leads to. *)
   val reached : string list ref = ref []
   fun reach (MKTDSLanguage.Var _) = ()
@@ -34,8 +34,10 @@ local
              SOME d => (reached := name :: !reached; reach (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))
            | NONE => ())
   val () = List.app (fn {theorem, ...} : MKTDSTheorems.entry => reach (MKTDSPedestal.concl theorem)) MKTDSTheorems.library_entries
+  val hidden = ["extension_", "program_steps", "proof_contexts", "decision_programs", "numeral_programs", "comparison_programs", "quantifier_programs",
+        "layer_programs", "truth_tables", "recursive_selector"]
   fun shown (i, {name, ...} : MKTDSLanguage.definition) =
-    not (String.isPrefix "mktds/mktds_extension_" (file_of i)) orelse List.exists (fn s => s = name) (!reached)
+    not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached)
 in
   val () = List.app definition (List.filter shown (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first)))
   val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, P.theorem theorem]) MKTDSTheorems.library_entries

@@ -10,7 +10,6 @@ struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
-    structure E = MKTDSArithmeticEquations
     structure M = MKTDSArithmeticNumbers
     structure T = MKTDSTreePrograms
     val (element, member_set, trees, numerals, programs) = (A.element, A.member_set, M.trees, A.numerals, T.programs)

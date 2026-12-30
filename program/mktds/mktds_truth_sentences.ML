@@ -13,7 +13,6 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure G = MKTDSRuleFormulas
     structure K = MKTDSArithmeticBounds
-    structure M = MKTDSArithmeticNumbers
     structure X = MKTDSExtensionArithmetic
     structure Y = MKTDSExtensionNumeralSums
     open MKTDSExtensionArithmetic MKTDSExtensionSteps MKTDSExtensionCertificates MKTDSExtensionTruths

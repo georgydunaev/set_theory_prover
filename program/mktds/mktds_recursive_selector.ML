@@ -203,6 +203,12 @@ struct
         val e = move (fn w => eq (sy "value" [w, vn]) t) (sym (unfold (MKTDSArithmeticModel.own_names selector) selector)) e
       in use (sym e, c, andI2 (andE1 h) (shown_at t (andE2 h))) end)
     fun value_ n = sy "value" [selector, n]
+    val least_consistency_proof_is_unique =     (* n, t, w numerals: if PA proves t and w to be the least proof at n, t = w *)
+      let val hw = assume (mem vw numerals)
+          val hts = [assume (shows (least_proof vn vt)), assume (shows (least_proof vn vw))]
+          fun opened_ u h = move shows (unfold (body_variables (least_proof vn u)) (least_proof vn u)) h
+          val th = impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed unique_) [hn, ht, hw]) (ListPair.map (fn (u, h) => opened_ u h) ([vt, vw], hts))
+      in allInI n' numerals (allInI t' numerals (allInI w numerals (impIs (List.map concl hts) th))) end
     val selector_is_primitive_recursive =
       let val (j, n) = (V "j", V "n1")
           fun goal p = all_in n numerals (computes p (Var n) (value_ (Var n)))

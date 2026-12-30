@@ -11,7 +11,6 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
-    structure R = MKTDSExtensionTruth
     structure T = MKTDSTreePrograms
     structure X = MKTDSExtensionArithmetic
     structure Y = MKTDSExtensionNumeralSums

@@ -406,3 +406,5 @@ mktds/mktds_open_provability | Provable at each numeral
 open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
+mktds/mktds_recursive_selector | The selector is primitive recursive
+least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.

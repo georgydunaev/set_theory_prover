@@ -8,7 +8,6 @@ struct
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure M = MKTDSArithmeticNumbers
-    structure N = MKTDSExtensionNumerals
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionReflection MKTDSExtensionTrees MKTDSExtensionProvability MKTDSOpenProvability MKTDSTruthSentences MKTDSSearchSentences MKTDSClosedInstances

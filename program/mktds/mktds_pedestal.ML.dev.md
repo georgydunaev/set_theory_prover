@@ -73,6 +73,23 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_program_steps.ML` | primitive recursive programs put together from parts, with choices and recursion on numerals (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_proof_contexts.ML` | programs that build proofs in PA under assumptions (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_decision_programs.ML` | programs that prove or refute formulas of PA, for all inputs of a class (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_numeral_programs.ML` | programs that calculate with numerals and prove what they calculate (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_comparison_programs.ML` | programs that decide equations of terms and compare numerals (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_quantifier_programs.ML` | programs that decide formulas with bounded quantifiers (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_layer_programs.ML` | programs under one more assumption about a variable (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_step_programs.ML` | one program decides 'a rule leads to n from the smaller numbers in the set' (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_truth_sentences.ML` | theorems of PA about the answers for the numbers below n (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_truth_tables.ML` | one program decides a step from a table of the answers below n (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_truth_programs.ML` | one program proves or refutes in PA, for each n, that n is a true number (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_function_programs.ML` | programs for the values of terms of PA at numerals (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_search_sentences.ML` | theorems of PA about the search for the least proof (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_closed_instances.ML` | theorems of PA with closed terms for their variables (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_proof_bounds.ML` | PA recognises a proof that is given as a tree (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_search_programs.ML` | one program decides 't is a proof at n' and searches for the least one (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |

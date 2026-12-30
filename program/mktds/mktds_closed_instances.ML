@@ -9,8 +9,6 @@ struct
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
-    structure J = MKTDSJudgements
-    structure M = MKTDSArithmeticNumbers
     structure R = MKTDSExtensionTruth
     val (element, member_set) = (A.element, A.member_set)
     fun no_ x c = sy "NotFreeIn" [x, c]
@@ -20,7 +18,6 @@ struct
     fun raw_open u = case #1 (opened open_names (eq u u)) of Node (_, _, [_, v]) => v | _ => wrong ()
     (* [WHY] all other symbols stay as they are. The names that a sentence binds first are not free in them; each such fact is proved once *)
     val absences_ = ref [] : (expr * thm) list ref
-    fun is_closed h = case h of Var x => Option.map (fn h => h) (List.find (fn h => element h = Var x) R.closed_variables) | _ => NONE
     fun absent_symbol x u =
       let val q = no_ x u in case List.find (fn (p, _) => p = q) (!absences_) of
           SOME (_, th) => SOME th

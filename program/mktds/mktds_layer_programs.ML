@@ -13,7 +13,6 @@ struct
     structure G = MKTDSRuleFormulas
     structure M = MKTDSArithmeticNumbers
     structure T = MKTDSTreePrograms
-    structure V' = MKTDSMetalemmaVerifier
     val (element, member_set, trees, pa, programs, numerals) = (A.element, A.member_set, M.trees, A.pa, T.programs, A.numerals)
     val (plus, times, succ, equal, zero_) = (A.plus, A.times, A.succ, A.equal, A.pa_zero)
     fun no_ x c = sy "NotFreeIn" [x, c]

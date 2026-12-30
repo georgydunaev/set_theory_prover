@@ -5,6 +5,7 @@ use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
 use "mktds/mktds_provability_conditions.ML";
 use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_open_provability.ML";
 structure MKTDSTheorems =
 struct
@@ -221,6 +222,12 @@ struct
             MKTDSConsistencySelector.provable_has_least_proof),
            ("consistency_selector_is_total", "the selector of the consistency scheme: PA proves that for each n exactly one number is the least proof of 'n is no proof of Bot'",
             MKTDSConsistencySelector.consistency_selector_is_total),
+           ("least_consistency_proof_is_unique", "at most one numeral is, provably in PA, the least proof of 'n is no proof of Bot'",
+            MKTDSRecursiveSelector.least_consistency_proof_is_unique),
+           ("selector_gives_least_proofs", "the selector gives for each numeral n a numeral that is, provably in PA, the least proof of 'n is no proof of Bot'",
+            MKTDSRecursiveSelector.selector_gives_least_proofs),
+           ("selector_is_primitive_recursive", "the selector of the consistency scheme of PA is primitive recursive",
+            MKTDSRecursiveSelector.selector_is_primitive_recursive),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
