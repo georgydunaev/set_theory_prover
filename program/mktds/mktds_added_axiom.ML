@@ -24,6 +24,8 @@ struct
           val m = allInE (open_def (open_def h_theory)) h
       in close_def_with [] (theory whole) (close_def_with [x] (sub propositional whole) (allInI x propositional (member_by (A.member_set h) [m] vx))) end
 
+    val theory_with_axiom_is_theory = allIs [d, a] (impI (theory vd) still_a_theory)
+
     (* ---- the deduction theorem ----
        the class of pairs (u, c) of sets with "d proves a --> c" is closed under the axioms and modus ponens *)
     fun shows p = proves vd (oimp va p)

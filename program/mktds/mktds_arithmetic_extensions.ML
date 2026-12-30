@@ -14,7 +14,6 @@ struct
     structure S = MKTDSConsistencySelector
     val pa = A.pa
     val plain_tree = MKTDSExtensionReflection.plain_tree
-    val theory_with_axiom_is_theory = allIs [d, a] (impI (theory vd) still_a_theory)
   in
     fun operator_with b = sy "provability_with_axiom" [b, va]
     val extension = with_axiom pa va
