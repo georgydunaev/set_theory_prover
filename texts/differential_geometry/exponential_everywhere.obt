@@ -8,8 +8,15 @@ use "exponential_map.obt";
 
 # ---- the exponential maps of all points ----
 
+# The exponential map of the point p: v to ex(p, v), if ex is the exponential map of all points at once.
+# Example: ex(p, v) = p + v on R^n: v to p + v.
 abbrevTerm fromPoint (K : OrderedField) (E : (NormedSpace K)) (ex : (Fun K (normedProduct K E E) E)) (p : (el (vecs E))) : (Fun K E E) :=
   (fn (v : (el (vecs E))) => (ex (vpair K E E p v))) ;
+
+# ex(p, v) = exp_p(v) for all points p of the chart: the point that the geodesic with the start p and the velocity v reaches at the time 1. Nothing is
+# said for the v whose geodesic ends before.
+# Example: R^n with A = 0: ex(p, v) = p + v. For A(x, v) = -v^2/x on the numbers above 0: sqrt(p^2 + 2 p v), if v > -p/2.
+# Counterexample: ex(p, v) = p + v for the second A.
 abbrevFm IsExponential (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (A : (Fun K (normedProduct K E E) E)) (ex : (Fun K (normedProduct K E E) E)) :=
   (Forall (p : (el (vecs E))) -> (IsExpMap K E W A p (fromPoint K E ex p))) ;
 Schema flow_set_from (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (A : (Fun K (normedProduct K E E) E)) (x : (el (vecs E))) (y : (el (vecs E))) (m : ((ExpSet K E W A x) y)) : ((FlowSet K E W A) (vpair K E E x y)) :=

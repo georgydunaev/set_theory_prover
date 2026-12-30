@@ -15,6 +15,8 @@
 use "pushed_curve.obt";
 
 # ---- the test function psi(t) = (t - a)(b - t) g(w, nabla c') ----
+# The function t to (t - a)(b - t). It is 0 at a and at b and positive between them.
+# Example: a = 0 and b = 2: at t = 1 it is 1.
 abbrevTerm bump (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) : (Path K (fieldNormed K)) :=
   (timesMap K (fieldNormed K) (fieldNormed K) (mapSum K (fieldNormed K) (fieldNormed K) (identityMap K (fieldNormed K)) (constantMap K (fieldNormed K) (fieldNormed K) (rneg (ring K) a))) (mapSum K (fieldNormed K) (fieldNormed K) (constantMap K (fieldNormed K) (fieldNormed K) b) (homothety K (fieldNormed K) (rneg (ring K) (rone (ring K)))))) ;
 Schema bump_is (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (t : (rel (ring K))) : (Id (rel (ring K)) ((bump K a b) t) (rmul (ring K) (rsub (ring K) t a) (rsub (ring K) b t))) :=
@@ -29,6 +31,9 @@ Schema bump_nonneg (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) 
   (fle_eq K (rzero (ring K)) (rzero (ring K)) (rmul (ring K) (rsub (ring K) t a) (rsub (ring K) b t)) ((bump K a b) t) (refl (rzero (ring K))) (eq_sym (rel (ring K)) ((bump K a b) t) (rmul (ring K) (rsub (ring K) t a) (rsub (ring K) b t)) (bump_is K a b t)) (fmul_nonneg K (rsub (ring K) t a) (rsub (ring K) b t) (fsub_nonneg K a t i) (fsub_nonneg K t b j))) ;
 Schema bump_pos (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (t : (rel (ring K))) (i : (flt K a t)) (j : (flt K t b)) : (flt K (rzero (ring K)) ((bump K a b) t)) :=
   (flt_eq K (rzero (ring K)) (rzero (ring K)) (rmul (ring K) (rsub (ring K) t a) (rsub (ring K) b t)) ((bump K a b) t) (refl (rzero (ring K))) (eq_sym (rel (ring K)) ((bump K a b) t) (rmul (ring K) (rsub (ring K) t a) (rsub (ring K) b t)) (bump_is K a b t)) (fmul_pos K (rsub (ring K) t a) (rsub (ring K) b t) (fsub_pos K a t i) (fsub_pos K t b j))) ;
+
+# The function t to (t - a)(b - t) g(c(t))(w, A(t)), where A is the covariant acceleration of the curve c. It is 0 if c is a geodesic.
+# Example: R^2 with the scalar product, G = 0, c(t) = (t, t^2) and w = (0, 1) on [0, 1]: it is 2 t (1 - t).
 abbrevTerm testFunction (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (c : (Path K E)) (c1 : (MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (x : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (Fun K (fieldNormed K) E)))) (w : (el (vecs E))) (a : (rel (ring K))) (b : (rel (ring K))) : (Path K (fieldNormed K)) :=
   (timesMap K (fieldNormed K) (fieldNormed K) (bump K a b) (fn (t : (rel (ring K))) => (((g (c t)) w) ((accelerationOf K E G c c1 c2) t)))) ;
 Schema test_smooth (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (T : (Sets (rel (ring K)))) (W : (Sets (el (vecs E)))) (c : (Path K E)) (c1 : (MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (x : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (Fun K (fieldNormed K) E)))) (pa0 : (IsPatch K (fieldNormed K) E T W c c1 c2)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (hG : (IsConnectionMap K E W G)) (w : (el (vecs E))) (a : (rel (ring K))) (b : (rel (ring K))) : (IsSmooth K (fieldNormed K) (fieldNormed K) T (testFunction K E g G c c1 c2 w a b)) :=
@@ -43,10 +48,18 @@ Schema test_end (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs
   (eq_trans (rel (ring K)) ((testFunction K E g G c c1 c2 w a b) b) (rmul (ring K) ((bump K a b) b) (((g (c b)) w) ((accelerationOf K E G c c1 c2) b))) (rzero (ring K)) (test_value K E g G c c1 c2 w a b b) (zero_factor K ((bump K a b) b) (((g (c b)) w) ((accelerationOf K E G c c1 c2) b)) (bump_end K a b))) ;
 
 # ---- critical curves ----
+# The curve c on [a, b] is a critical point of the energy: for each smooth variation C of c in W with fixed end points, with the energies En, the slope
+# of En at 0 is 0. The points of the variation are named by the grid p.
+# Example: R^2 with the scalar product: c(t) = (t, 0) on [0, 1].
+# Counterexample: c(t) = (t, t^2) on [0, 1]: the variation (t, t^2 + s t (1 - t)) has the slope -1/3 at 0.
 abbrevFm IsCritical (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (p : (Pi (r : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (el (vecs H))))) (dt : (el (vecs H))) (c : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Forall (Q : (Sets (el (vecs H)))) -> (Forall (C : (Fun K H E)) -> (Forall (D : (MapField K H H E)) -> (Forall (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) -> (Forall (pa : (IsPatch K H E Q W C D DD)) -> (Forall (sg : (SegmentIn K (fn (r : (rel (ring K))) => (fn (u : (rel (ring K))) => (Q ((p r) u)))) (rzero (ring K)) a b)) -> (Forall (st : (Forall (t : (rel (ring K))) -> (Forall (i : (fle K a t)) -> (Forall (j : (fle K t b)) -> (Id (el (vecs E)) (C ((p (rzero (ring K))) t)) (c t)))))) -> (Forall (fx : (EndsStay K H E C p (rzero (ring K)) a b)) -> (Forall (En : (Path K (fieldNormed K))) -> (Forall (e : (EnergiesOf K H E C D g p dt (rzero (ring K)) a b En)) -> (HasSlopeAt K (fieldNormed K) En (rzero (ring K)) (rzero (ring K))))))))))))) ;
 Schema halves_same (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (h : (Id (rel (ring K)) (radd (ring K) x x) (radd (ring K) y y))) : (Id (rel (ring K)) x y) :=
   (eq_trans (rel (ring K)) x (rmul (ring K) (fhalf K) (radd (ring K) x x)) y (eq_sym (rel (ring K)) (rmul (ring K) (fhalf K) (radd (ring K) x x)) x (fhalf_double K x)) (eq_trans (rel (ring K)) (rmul (ring K) (fhalf K) (radd (ring K) x x)) (rmul (ring K) (fhalf K) (radd (ring K) y y)) y (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) (fhalf K) z)) (radd (ring K) x x) (radd (ring K) y y) h) (fhalf_double K y))) ;
+
+# The relation R between y and e where N(y) holds, and e = 0 where N(y) does not hold. So a function that is given only for y in N becomes a function of
+# all numbers.
+# Example: N(y): |y| < 1, and R(y, e): e is the energy of the curve for y. At y = 5 it says e = 0.
 abbrevFm RelationOrZero (K : OrderedField) (N : (Pi (y : (rel (ring K))) -> prop)) (R : (Pi (y : (rel (ring K))) -> (Pi (e : (rel (ring K))) -> prop))) (y : (rel (ring K))) (e : (rel (ring K))) :=
   (Or (Both (N y) ((R y) e)) (Both (Not (N y)) (Id (rel (ring K)) e (rzero (ring K))))) ;
 Schema relation_when (K : OrderedField) (N : (Pi (y : (rel (ring K))) -> prop)) (R : (Pi (y : (rel (ring K))) -> (Pi (e : (rel (ring K))) -> prop))) (y : (rel (ring K))) (e : (rel (ring K))) (n : (N y)) (h : (RelationOrZero K N R y e)) : ((R y) e) :=

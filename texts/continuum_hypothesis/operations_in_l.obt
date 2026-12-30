@@ -1,0 +1,286 @@
+# Written by tools/proofs_in_l.py from operations.steps. Change that file, not this one.
+# The lemmas of operations.obt with their quantifiers restricted to L.
+use "sets_in_l.obt";
+Schema num_not_empty_in_l (i : Set) (j : Set) (l_i : (IsConstructible i)) (l_j : (IsConstructible j)) (h : (isPair_in
+  (x. (IsConstructible x)) i j j)) (k : (isEmpty_in (x. (IsConstructible x)) i))
+  : False
+  := (mp (mp (at k j) l_j) (mp (right (mp (at h j) l_j)) (inl (Eq j j) (refl j)))) ;
+Schema num_before_in_l (i : Set) (j : Set) (m : Set) (l_i : (IsConstructible i)) (l_j : (IsConstructible j)) (l_m :
+  (IsConstructible m)) (h : (isPair_in (x. (IsConstructible x)) i j j)) (k : (isPair_in (x. (IsConstructible x)) i m
+  m))
+  : (Eq j m)
+  := (classical (Eq j m) (assume (Not (Eq j m)) (n_1. (cases (mp (left (mp (at k j) l_j)) (mp (right (mp (at h j)
+  l_j)) (inl (Eq j j) (refl j)))) (h_17. (mp n_1 h_17)) (h_18. (mp n_1 h_18)))))) ;
+Schema num01_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum1_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num02_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum2_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num12_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum2_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum0_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num01_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum0_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema num03_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum3_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num13_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum3_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num02_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum2_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num23_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum2_in (x. (IsConstructible x)) i)) (k : (IsNum3_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum1_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num12_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum1_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema num04_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum4_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num14_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum4_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num03_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum3_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num24_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum2_in (x. (IsConstructible x)) i)) (k : (IsNum4_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num13_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum3_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num34_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum3_in (x. (IsConstructible x)) i)) (k : (IsNum4_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum2_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num23_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum2_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema num05_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum5_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num15_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum5_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num04_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum4_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num25_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum2_in (x. (IsConstructible x)) i)) (k : (IsNum5_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num14_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum4_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num35_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum3_in (x. (IsConstructible x)) i)) (k : (IsNum5_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num24_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum4_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num45_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum4_in (x. (IsConstructible x)) i)) (k : (IsNum5_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum3_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num34_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum3_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema num06_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num16_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num05_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum5_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num26_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum2_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num15_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum5_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num36_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum3_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num25_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum5_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num46_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum4_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num35_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum5_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num56_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum5_in (x. (IsConstructible x)) i)) (k : (IsNum6_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum4_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num45_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum4_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema num07_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum0_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty_in_l i c_5 l_i (left h_6) (right (right h_6)) h))) ;
+Schema num17_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum1_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num06_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum6_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num27_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum2_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num16_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum6_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num37_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum3_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num26_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum6_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num47_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum4_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num36_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum6_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num57_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum5_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num46_in_l c_6 (left h_7) (left (right h_7)) (replace (x. (IsNum6_in (y.
+  (IsConstructible y)) x)) (num_before_in_l i c_9 c_6 l_i (left h_10) (left h_7) (right (right h_10)) (right (right
+  h_7))) (left (right h_10)))))))) ;
+Schema num67_in_l (i : Set) (l_i : (IsConstructible i)) (h : (IsNum6_in (x. (IsConstructible x)) i)) (k : (IsNum7_in
+  (x. (IsConstructible x)) i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsConstructible y) (And
+  (IsNum5_in (z. (IsConstructible z)) y) (isPair_in (z. (IsConstructible z)) x y y)))))) (num_before_in_l i c_198
+  c_195 l_i (left h_199) (left h_196) (right (right h_199)) (right (right h_196))) (left (right h_199))) (c_254.
+  h_255. (num56_in_l c_195 (left h_196) (left (right h_196)) (some (x. (And (IsConstructible x) (And (IsNum5_in (y.
+  (IsConstructible y)) x) (isPair_in (y. (IsConstructible y)) c_195 x x)))) c_254 (both (left h_255) (both (left
+  (right h_255)) (right (right h_255)))))))))))) ;
+Schema op_succ_in_l (i : Set) (z : Set) (q : Set) (r : Set) (l_i : (IsConstructible i)) (l_z : (IsConstructible z))
+  (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (h : (IsNum7_in (x. (IsConstructible x)) i))
+  : (Iff (Op_in (x. (IsConstructible x)) i z q r) (OpSucc_in (x. (IsConstructible x)) z q r))
+  := (both (assume (Or (And (IsNum0_in (x. (IsConstructible x)) i) (OpMinus_in (x. (IsConstructible x)) z q r)) (Or
+  (And (IsNum1_in (x. (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum2_in (x.
+  (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum3_in (x. (IsConstructible x))
+  i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x.
+  (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z
+  q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in
+  (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r))))))))) (h_1. (classical (OpSucc_in (x.
+  (IsConstructible x)) z q r) (assume (Not (OpSucc_in (x. (IsConstructible x)) z q r)) (n_2. (cases h_1 (h_62. (mp
+  (assume (IsNum0_in (x. (IsConstructible x)) i) (h_14. (num07_in_l i l_i h_14 h))) (left h_62))) (h_63. (cases h_63
+  (h_64. (mp (assume (IsNum1_in (x. (IsConstructible x)) i) (h_18. (num17_in_l i l_i h_18 h))) (left h_64))) (h_65.
+  (cases h_65 (h_66. (mp (assume (IsNum2_in (x. (IsConstructible x)) i) (h_22. (num27_in_l i l_i h_22 h))) (left
+  h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3_in (x. (IsConstructible x)) i) (h_26. (num37_in_l i l_i h_26
+  h))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4_in (x. (IsConstructible x)) i) (h_30. (num47_in_l
+  i l_i h_30 h))) (left h_50))) (h_51. (cases h_51 (h_52. (mp (assume (IsNum5_in (x. (IsConstructible x)) i) (h_34.
+  (num57_in_l i l_i h_34 h))) (left h_52))) (h_53. (cases h_53 (h_54. (mp (assume (IsNum6_in (x. (IsConstructible x))
+  i) (h_38. (num67_in_l i l_i h_38 h))) (left h_54))) (h_55. (mp n_2 (right h_55))))))))))))))))))))) (assume
+  (OpSucc_in (x. (IsConstructible x)) z q r) (h_70. (inr (And (IsNum0_in (x. (IsConstructible x)) i) (OpMinus_in (x.
+  (IsConstructible x)) z q r)) (inr (And (IsNum1_in (x. (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible
+  x)) z q r)) (inr (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (inr
+  (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum4_in (x.
+  (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum5_in (x. (IsConstructible x))
+  i) (OpLast_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
+  (IsConstructible x)) z q r)) (both h h_70))))))))))) ;
+Schema code_is_in_l (i : Set) (q : Set) (r : Set) (l_i : (IsConstructible i)) (l_q : (IsConstructible q)) (l_r :
+  (IsConstructible r))
+  : (Ex (x. (And (IsConstructible x) (IsCode_in (y. (IsConstructible y)) x i q r))))
+  := (classical (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z.
+  (IsConstructible z)) x i y) (isOPair_in (z. (IsConstructible z)) y q r)))))))) (assume (Not (Ex (x. (And
+  (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) x i y) (isOPair_in
+  (z. (IsConstructible z)) y q r))))))))) (n_1. (open (opair_is_in_l q r l_q l_r) (c_1103. h_1104. (open
+  (opair_is_in_l i c_1103 l_i (left h_1104)) (c_1526. h_1527. (mp n_1 (some (x. (And (IsConstructible x) (Ex (y. (And
+  (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) x i y) (isOPair_in (z. (IsConstructible z)) y q
+  r))))))) c_1526 (both (left h_1527) (some (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y))
+  c_1526 i x) (isOPair_in (y. (IsConstructible y)) x q r)))) c_1103 (both (left h_1104) (both (right h_1527) (right
+  h_1104)))))))))))))) ;
+Schema code_injective_in_l (b : Set) (i : Set) (q : Set) (r : Set) (i' : Set) (q' : Set) (r' : Set) (l_b :
+  (IsConstructible b)) (l_i : (IsConstructible i)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_i' :
+  (IsConstructible i')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (h : (IsCode_in (x.
+  (IsConstructible x)) b i q r)) (k : (IsCode_in (x. (IsConstructible x)) b i' q' r'))
+  : (And (Eq i i') (And (Eq q q') (Eq r r')))
+  := (both (classical (Eq i i') (assume (Not (Eq i i')) (n_1. (open h (c_7. h_8. (open k (c_10. h_11. (mp (assume (Eq
+  i' i) (h_6. (mp n_1 (replace (x. (Eq x i')) h_6 (refl i'))))) (left (opair_injective_in_l b i' c_10 i c_7 l_b l_i'
+  (left h_11) l_i (left h_8) (left (right h_11)) (left (right h_8)))))))))))) (both (classical (Eq q q') (assume (Not
+  (Eq q q')) (n_26. (open h (c_32. h_33. (open k (c_35. h_36. (mp (assume (Eq q' q) (h_101. (mp n_26 (replace (x. (Eq
+  x q')) h_101 (refl q'))))) (left (opair_injective_in_l c_32 q' r' q r (left h_33) l_q' l_r' l_q l_r (replace (x.
+  (isOPair_in (y. (IsConstructible y)) x q' r')) (replace (x. (Eq x c_32)) (right (opair_injective_in_l b i c_32 i'
+  c_35 l_b l_i (left h_33) l_i' (left h_36) (left (right h_33)) (left (right h_36)))) (refl c_32)) (right (right
+  h_36))) (right (right h_33)))))))))))) (classical (Eq r r') (assume (Not (Eq r r')) (n_107. (open h (c_113. h_114.
+  (open k (c_116. h_117. (mp (assume (Eq r' r) (h_182. (mp n_107 (replace (x. (Eq x r')) h_182 (refl r'))))) (right
+  (opair_injective_in_l c_113 q' r' q r (left h_114) l_q' l_r' l_q l_r (replace (x. (isOPair_in (y. (IsConstructible
+  y)) x q' r')) (replace (x. (Eq x c_113)) (right (opair_injective_in_l b i c_113 i' c_116 l_b l_i (left h_114) l_i'
+  (left h_117) (left (right h_114)) (left (right h_117)))) (refl c_113)) (right (right h_117))) (right (right
+  h_114)))))))))))))) ;
+Schema phi_pair_in_l (z : Set) (a : Set) (b : Set) (l_z : (IsConstructible z)) (l_a : (IsConstructible a)) (l_b :
+  (IsConstructible b)) (h : (Not (In b a)))
+  : (Iff (Phi_in (x. (IsConstructible x)) z a b) (Or (Eq z a) (Eq z b)))
+  := (both (assume (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (And (IsConstructible x) (Ex
+  (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v. (IsConstructible v)) b x y u)
+  (Op_in (v. (IsConstructible v)) x z y u))))))))))))) (h_1. (classical (Or (Eq z a) (Eq z b)) (assume (Not (Or (Eq z
+  a) (Eq z b))) (n_2. (cases h_1 (h_14. (cases (right h_14) (h_16. (mp (assume (Eq z a) (h_6. (mp n_2 (inl (Eq z b)
+  h_6)))) h_16)) (h_17. (mp (assume (Eq z b) (h_9. (mp n_2 (inr (Eq z a) h_9)))) h_17)))) (h_15. (mp h (left
+  h_15))))))))) (assume (Or (Eq z a) (Eq z b)) (h_18. (classical (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And
+  (In b a) (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And
+  (IsCode_in (v. (IsConstructible v)) b x y u) (Op_in (v. (IsConstructible v)) x z y u))))))))))))) (assume (Not (Or
+  (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (And (IsConstructible x) (Ex (y. (And
+  (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v. (IsConstructible v)) b x y u) (Op_in (v.
+  (IsConstructible v)) x z y u)))))))))))))) (n_19. (mp (replace (x. (Not (Eq x b))) (cases h_18 (h_33. (classical
+  (Eq z b) (assume (Not (Eq z b)) (n_35. (mp (assume (Eq z a) (h_26. (mp n_19 (inl (And (In b a) (Ex (x. (And
+  (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v.
+  (IsConstructible v)) b x y u) (Op_in (v. (IsConstructible v)) x z y u)))))))))))) (both h (inl (Eq z b) h_26))))))
+  h_33))))) (h_34. h_34)) (assume (Eq z b) (h_29. (mp n_19 (inl (And (In b a) (Ex (x. (And (IsConstructible x) (Ex
+  (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v. (IsConstructible v)) b x y u)
+  (Op_in (v. (IsConstructible v)) x z y u)))))))))))) (both h (inr (Eq z a) h_29))))))) (refl b)))))))) ;
+Schema phi_op_in_l (z : Set) (a : Set) (b : Set) (i : Set) (q : Set) (r : Set) (l_z : (IsConstructible z)) (l_a :
+  (IsConstructible a)) (l_b : (IsConstructible b)) (l_i : (IsConstructible i)) (l_q : (IsConstructible q)) (l_r :
+  (IsConstructible r)) (h : (In b a)) (k : (IsCode_in (x. (IsConstructible x)) b i q r))
+  : (Iff (Phi_in (x. (IsConstructible x)) z a b) (Op_in (x. (IsConstructible x)) i z q r))
+  := (both (assume (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (And (IsConstructible x) (Ex
+  (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v. (IsConstructible v)) b x y u)
+  (Op_in (v. (IsConstructible v)) x z y u))))))))))))) (h_1. (classical (Op_in (x. (IsConstructible x)) i z q r)
+  (assume (Not (Op_in (x. (IsConstructible x)) i z q r)) (n_2. (open (cases h_1 (h_114. (classical (Ex (x. (And
+  (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v.
+  (IsConstructible v)) b x y u) (Op_in (v. (IsConstructible v)) x z y u))))))))))) (assume (Not (Ex (x. (And
+  (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v.
+  (IsConstructible v)) b x y u) (Op_in (v. (IsConstructible v)) x z y u)))))))))))) (n_116. (mp (left h_114) h)))))
+  (h_115. (right h_115))) (c_119. h_120. (open (right h_120) (c_129. h_130. (open (right h_130) (c_132. h_133. (mp
+  n_2 (replace (x. (Op_in (y. (IsConstructible y)) i z q x)) (right (right (code_injective_in_l b c_119 c_129 c_132 i
+  q r l_b (left h_120) (left h_130) (left h_133) l_i l_q l_r (left (right h_133)) k))) (replace (x. (Op_in (y.
+  (IsConstructible y)) i z x c_132)) (left (right (code_injective_in_l b c_119 c_129 c_132 i q r l_b (left h_120)
+  (left h_130) (left h_133) l_i l_q l_r (left (right h_133)) k))) (replace (x. (Op_in (y. (IsConstructible y)) x z
+  c_129 c_132)) (left (code_injective_in_l b c_119 c_129 c_132 i q r l_b (left h_120) (left h_130) (left h_133) l_i
+  l_q l_r (left (right h_133)) k)) (right (right h_133))))))))))))))))) (assume (Op_in (x. (IsConstructible x)) i z q
+  r) (h_219. (inr (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (both h (some (x. (And (IsConstructible x) (Ex (y. (And
+  (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (IsCode_in (v. (IsConstructible v)) b x y u) (Op_in (v.
+  (IsConstructible v)) x z y u)))))))))) i (both l_i (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible
+  y) (And (IsCode_in (u. (IsConstructible u)) b i x y) (Op_in (u. (IsConstructible u)) i z x y))))))) q (both l_q
+  (some (x. (And (IsConstructible x) (And (IsCode_in (y. (IsConstructible y)) b i q x) (Op_in (y. (IsConstructible
+  y)) i z q x)))) r (both l_r (both k h_219)))))))))))) ;

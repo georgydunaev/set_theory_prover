@@ -1,0 +1,48 @@
+# The axioms of ZF hold in L: each axiom with its quantifiers restricted to L. Separation holds for each formula that is definable
+# over L, and `by definable` proves this for each given formula.
+use relative.steps
+use limit.steps
+
+lemma extensionality_in_l |- ∀a. IsConstructible(a) → ∀b. IsConstructible(b) → (∀x. IsConstructible(x) → (x ∈ a ↔ x ∈ b)) → a = b
+  by constructible_transitive eq_ext
+
+lemma foundation_in_l |- ∀a. IsConstructible(a) → (∃u. IsConstructible(u) ∧ u ∈ a) → ∃u. IsConstructible(u) ∧ u ∈ a ∧ ¬ ∃x. IsConstructible(x) ∧ x ∈ u ∧ x ∈ a
+  by constructible_transitive foundation
+
+lemma pairing_in_l |- ∀x. IsConstructible(x) → ∀y. IsConstructible(y) → ∃p. IsConstructible(p) ∧ x ∈ p ∧ y ∈ p
+  by pair_is constructible_pair isPair
+
+lemma union_in_l |- ∀a. IsConstructible(a) → ∃w. IsConstructible(w) ∧ ∀y. IsConstructible(y) → y ∈ a → ∀x. IsConstructible(x) → x ∈ y → x ∈ w
+  take a assume ha
+  obtain u hu: isUnion(u, a) by union_is
+  have k: ∀x∈u. IsConstructible(x) by only hu ha isUnion constructible_transitive
+  obtain v hv: IsLevel(v) ∧ u ⊆ v by only k level_cover
+  have c: IsConstructible(v) by only hv level_constructible
+  by only c hv hu isUnion
+
+lemma power_set_in_l |- ∀a. IsConstructible(a) → ∃p. IsConstructible(p) ∧ ∀x. IsConstructible(x) → Subset_in(IsConstructible, x, a) → x ∈ p
+  take a assume ha
+  obtain p hp: isPower(p, a) by power_is
+  sep q hq: x∈p. IsConstructible(x)
+  have k: ∀x∈q. IsConstructible(x) by only hq
+  obtain v hv: IsLevel(v) ∧ q ⊆ v by only k level_cover
+  have c: IsConstructible(v) by only hv level_constructible
+  have m: ∀x. IsConstructible(x) → Subset_in(IsConstructible, x, a) → x ⊆ a by only Subset_in constructible_transitive
+  by only c hv hq hp m isPower
+
+lemma infinity_in_l |- ∃w. IsConstructible(w) ∧ isInductive_in(IsConstructible, w)
+  obtain u hu: IsFirstLimit(u) by first_limit_is
+  have i: isInductive(u) by only hu IsFirstLimit limit_inductive
+  have c: IsConstructible(u) by only hu IsFirstLimit IsLimit level_constructible
+  by only i c constructible_transitive isInductive isInductive_in isEmpty_same isSucc_same
+
+lemma separation_in_l (P/1; a) dP: Definable1(P); la: IsConstructible(a) |- ∃b. IsConstructible(b) ∧ ∀x. IsConstructible(x) → (x ∈ b ↔ x ∈ a ∧ P(x))
+  have k: IsSeparable([s. P(s)], a) by use separate1[P](a) only dP la
+  by only k IsSeparable
+
+lemma replacement_in_l (P/2; a) la: IsConstructible(a) |- (∀x. IsConstructible(x) → x ∈ a → ∃y. IsConstructible(y) ∧ ∀z. IsConstructible(z) → (P(x, z) ↔ z = y)) → ∃b. IsConstructible(b) ∧ ∀x. IsConstructible(x) → x ∈ a → ∃y. IsConstructible(y) ∧ y ∈ b ∧ P(x, y)
+  assume h
+  obtain v hv: IsLevel(v) ∧ ∀s∈a. (∃y. IsConstructible(y) ∧ P(s, y)) → ∃y∈v. P(s, y) by collect[s y. P(s, y)]
+  have c: IsConstructible(v) by only hv level_constructible
+  have t: ∀s∈a. ∃y. IsConstructible(y) ∧ P(s, y) by only h la constructible_transitive
+  by only c hv t constructible_transitive

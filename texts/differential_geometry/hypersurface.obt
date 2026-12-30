@@ -34,12 +34,26 @@ Schema gradient_is_normal (K : OrderedField) (H : (NormedSpace K)) (E : (NormedS
 
 # ---- the normal field and the Weingarten map ----
 
+# N(x) is orthogonal to the hypersurface at each point f(x), for x in Q.
+# Example: The unit sphere in R^3 with N(x) = f(x).
+# Counterexample: A constant vector N different from 0 on the whole sphere.
 abbrevFm IsNormalField (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (D : (MapField K H H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (N : (Fun K H E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (IsNormal K H E f D g x (N x)))) ;
+
+# At each point the normal vectors are the multiples of N(x). So the submanifold has codimension 1, and N(x) is not 0 unless there is no other normal
+# vector.
+# Example: The unit sphere in R^3 with N(x) = f(x).
+# Counterexample: A curve in R^3: its normal vectors form a plane.
 abbrevFm OneNormal (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (D : (MapField K H H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (N : (Fun K H E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Forall (n : (el (vecs E))) -> (Forall (z : (IsNormal K H E f D g x n)) -> (Exists (m : (rel (ring K))) * (Id (el (vecs E)) n (scaled E m (N x)))))))) ;
+
+# The number g(II(u, v), N(x)). For g(N, N) = 1 or -1 it is the form g(S(u), v) of the Weingarten map S (Definition 4.4.5).
+# Example: The unit circle f(x) = (cos x, sin x) with N(x) = f(x): -u v.
 abbrevTerm normalForm (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (S : (ConnectionMap K H)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (N : (Fun K H E)) (x : (el (vecs H))) (u : (el (vecs H))) (v : (el (vecs H))) : (rel (ring K)) :=
   (((g (f x)) (secondForm K H E G f D DD S x u v)) (N x)) ;
+
+# The covariant derivative of the normal field N in the direction u in the surrounding space: L x u + G(D x u, N x), where L is the derivative of N.
+# Example: The unit circle in R^2 with N(x) = f(x): u (-sin x, cos x), a tangent vector.
 abbrevTerm normalRate (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (f : (Fun K H E)) (D : (MapField K H H E)) (N : (Fun K H E)) (L : (MapField K H H E)) (x : (el (vecs H))) (u : (el (vecs H))) : (el (vecs E)) :=
   (gadd (vecs E) ((L x) u) (((G (f x)) ((D x) u)) (N x))) ;
 Schema normal_form_symmetric (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (S : (ConnectionMap K H)) (ls : (LeviCivitaIn K H Q (inducedForm K H E f D g) S)) (N : (Fun K H E)) (x : (el (vecs H))) (i : (Q x)) (u : (el (vecs H))) (v : (el (vecs H))) : (Id (rel (ring K)) (normalForm K H E G f D DD S g N x u v) (normalForm K H E G f D DD S g N x v u)) :=

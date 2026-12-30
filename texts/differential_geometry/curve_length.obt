@@ -18,14 +18,31 @@
 use "metric_inverse.obt";
 use "../analysis/integral_schwarz.obt";
 use "../analysis/chain_distance.obt";
+
+# On [a, b] the curve c stays in W and has the velocity c'. One constant bounds the error of the velocity, and one constant bounds the size of c'.
+# Example: c(t) = (t, t^2) in R^2 with c'(t) = (1, 2 t) on [0, 1].
+# Counterexample: c(t) = |t| in R on [-1, 1]: at 0 there is no velocity.
 abbrevFm CurveMoves (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (c : (Path K E)) (c' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Both (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (W (c u))))) (Exists (C : (rel (ring K))) * (Exists (N : (rel (ring K))) * (Both (Both (fle K (rzero (ring K)) C) (fle K (rzero (ring K)) N)) (Both (HasVelocity K E c c' a b C) (SpeedBelow K E c' a b N)))))) ;
+
+# s(u) is the length of the velocity c'(u) in the metric g: s(u) >= 0 and s(u)^2 = g(c(u))(c'(u), c'(u)) on [a, b].
+# Example: R^2 with the scalar product and c(t) = (3 t, 4 t): s = 5.
+# Counterexample: The same curve with s = -5: the square is right, but the sign is not.
 abbrevFm IsSpeed (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (c : (Path K E)) (c' : (Path K E)) (s : (Path K (fieldNormed K))) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (Both (fle K (rzero (ring K)) (s u)) (Id (rel (ring K)) (rmul (ring K) (s u) (s u)) (((g (c u)) (c' u)) (c' u))))))) ;
+
+# c is a curve in W with the velocity c' and the speed s on [a, b], and s is a Lipschitz function.
+# Example: R^2 with the scalar product: c(t) = (t, t^2), c'(t) = (1, 2 t) and s(t) = sqrt(1 + 4 t^2) on [0, 1].
 abbrevFm IsCurve (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (c : (Path K E)) (c' : (Path K E)) (s : (Path K (fieldNormed K))) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Both (CurveMoves K E W c c' a b) (Both (IsTameFunction K s a b) (IsSpeed K E W g c c' s a b))) ;
+
+# L is the length of a curve with the speed s on [a, b]: the integral of s.
+# Example: The speed 5 on [0, 2]: L = 10.
 abbrevFm IsLength (K : OrderedField) (s : (Path K (fieldNormed K))) (a : (rel (ring K))) (b : (rel (ring K))) (L : (rel (ring K))) :=
   (IsIntegral K s a b L) ;
+
+# En is the energy of the curve c with the velocity c' on [a, b]: 2 En is the integral of g(c', c').
+# Example: R^2 with the scalar product and c(t) = (3 t, 4 t) on [0, 2]: the integral is 50, so En = 25.
 abbrevFm IsEnergy (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (c : (Path K E)) (c' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) (En : (rel (ring K))) :=
   (IsIntegral K (fn (u : (rel (ring K))) => (((g (c u)) (c' u)) (c' u))) a b (radd (ring K) En En)) ;
 
@@ -62,6 +79,9 @@ Schema curve_backwards (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (
   (both (CurveMoves K E W (reversed K E c) (backwards K E c') (rneg (ring K) b) (rneg (ring K) a)) (Both (IsTameFunction K (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a)) (IsSpeed K E W g (reversed K E c) (backwards K E c') (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a))) (moves_backwards K E W c c' a b (fst h)) (both (IsTameFunction K (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a)) (IsSpeed K E W g (reversed K E c) (backwards K E c') (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a)) (tame_backwards K s a b (fst (snd h))) (fn (u : (rel (ring K))) => (fn (i : (fle K (rneg (ring K) b) u)) => (fn (j : (fle K u (rneg (ring K) a))) => (both (fle K (rzero (ring K)) ((fn (u : (rel (ring K))) => (s (rneg (ring K) u))) u)) (Id (rel (ring K)) (rmul (ring K) ((fn (u : (rel (ring K))) => (s (rneg (ring K) u))) u) ((fn (u : (rel (ring K))) => (s (rneg (ring K) u))) u)) (((g ((reversed K E c) u)) ((backwards K E c') u)) ((backwards K E c') u))) (fst ((((snd (snd h)) (rneg (ring K) u)) (flip_first K a (rneg (ring K) a) (neg_neg_is K a) u j)) (flip_last K b (rneg (ring K) b) (neg_neg_is K b) u i))) (eq_trans (rel (ring K)) (rmul (ring K) ((fn (u : (rel (ring K))) => (s (rneg (ring K) u))) u) ((fn (u : (rel (ring K))) => (s (rneg (ring K) u))) u)) (((g (c (rneg (ring K) u))) (c' (rneg (ring K) u))) (c' (rneg (ring K) u))) (((g ((reversed K E c) u)) ((backwards K E c') u)) ((backwards K E c') u)) (snd ((((snd (snd h)) (rneg (ring K) u)) (flip_first K a (rneg (ring K) a) (neg_neg_is K a) u j)) (flip_last K b (rneg (ring K) b) (neg_neg_is K b) u i))) (metric_of_negative K E W g m (c (rneg (ring K) u)) ((((fst (fst h)) (rneg (ring K) u)) (flip_first K a (rneg (ring K) a) (neg_neg_is K a) u j)) (flip_last K b (rneg (ring K) b) (neg_neg_is K b) u i)) (c' (rneg (ring K) u)))))))))) ;
 
 # ---- the distance ----
+# Some curve in W leads from x to y and has the length l.
+# Example: R^2 with the scalar product, x = (0, 0) and y = (3, 4): l = 5 with the segment. A longer way gives a larger l.
+# Counterexample: The same points with l = 4: no curve is shorter than the segment.
 abbrevFm CurvePiece (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (x : (el (vecs E))) (y : (el (vecs E))) (l : (rel (ring K))) :=
   (Exists (c : (Path K E)) * (Exists (c' : (Path K E)) * (Exists (s : (Path K (fieldNormed K))) * (Exists (a : (rel (ring K))) * (Exists (b : (rel (ring K))) * (Both (Both (fle K a b) (IsCurve K E W g c c' s a b)) (Both (Both (Id (el (vecs E)) (c a) x) (Id (el (vecs E)) (c b) y)) (IsLength K s a b l)))))))) ;
 Schema piece_of (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (c : (Path K E)) (c' : (Path K E)) (s : (Path K (fieldNormed K))) (a : (rel (ring K))) (b : (rel (ring K))) (x : (el (vecs E))) (y : (el (vecs E))) (l : (rel (ring K))) (h : (Both (Both (fle K a b) (IsCurve K E W g c c' s a b)) (Both (Both (Id (el (vecs E)) (c a) x) (Id (el (vecs E)) (c b) y)) (IsLength K s a b l)))) : (CurvePiece K E W g x y l) :=
@@ -70,8 +90,17 @@ Schema piece_reversed (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (v
   (piece_of K E W g (reversed K E c) (backwards K E c') (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a) y x l (both (Both (fle K (rneg (ring K) b) (rneg (ring K) a)) (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a))) (Both (Both (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) b)) y) (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) a)) x)) (IsLength K (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a) l)) (both (fle K (rneg (ring K) b) (rneg (ring K) a)) (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a)) (fle_neg K a b (fst (fst h))) (curve_backwards K E W g m c c' s a b (snd (fst h)))) (both (Both (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) b)) y) (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) a)) x)) (IsLength K (fn (u : (rel (ring K))) => (s (rneg (ring K) u))) (rneg (ring K) b) (rneg (ring K) a) l) (both (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) b)) y) (Id (el (vecs E)) ((reversed K E c) (rneg (ring K) a)) x) (eq_trans (el (vecs E)) ((reversed K E c) (rneg (ring K) b)) (c b) y (eq_map (rel (ring K)) (el (vecs E)) (z. (c z)) (rneg (ring K) (rneg (ring K) b)) b (neg_neg_is K b)) (snd (fst (snd h)))) (eq_trans (el (vecs E)) ((reversed K E c) (rneg (ring K) a)) (c a) x (eq_map (rel (ring K)) (el (vecs E)) (z. (c z)) (rneg (ring K) (rneg (ring K) a)) a (neg_neg_is K a)) (fst (fst (snd h))))) (exists_elim (M. x1. (exists_elim (N. x. (integral_backwards K s a b N (snd (fst x)) (snd (snd x)) l (snd (snd h)))) x1)) (fst (snd (snd (fst h)))))))) ;
 Schema pieces_are_fair (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) : (PiecesAreFair K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l))))) :=
   (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (fn (h : ((((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) x) y) l)) => (exists_elim (c. h1. (exists_elim (c'. h2. (exists_elim (s. h3. (exists_elim (a. h4. (exists_elim (b. q. (both ((((fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) y) x) l) (fle K (rzero (ring K)) l) (piece_reversed K E W g m c c' s a b x y l q) (length_nonneg em K complete E W g c c' s a b (fst (fst q)) (snd (fst q)) l (snd (snd q))))) h4)) h3)) h2)) h1)) h))))) ;
+
+# d is the distance of p and q: the greatest lower bound of the lengths of all chains of curves in W from p to q.
+# Example: The numbers above 0 with g(x)(v, w) = v w / x^2: d = |log(q / p)|.
+# Counterexample: R^2 without the point 0, p = (-1, 0) and q = (1, 0): d = 2, but no chain of curves has the length 2. So the distance need not be the
+# length of a curve.
 abbrevFm RiemannianDistance (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (p : (el (vecs E))) (q : (el (vecs E))) (d : (rel (ring K))) :=
   (IsDistance K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) p q d) ;
+
+# A chain of curves in W leads from p to q, and its pieces have together the length l.
+# Example: R^2 with the scalar product: from (0, 0) along the axis to (3, 0), then up to (3, 4): l = 7.
+# Counterexample: R without the point 0: no chain leads from -1 to 1.
 abbrevFm JoinedByCurve (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (p : (el (vecs E))) (q : (el (vecs E))) (l : (rel (ring K))) :=
   (ChainLength K (el (vecs E)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) p q l) ;
 Schema riemannian_distance_exists (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (p : (el (vecs E))) (q : (el (vecs E))) (l : (rel (ring K))) (h : (JoinedByCurve K E W g p q l)) : (Exists (d : (rel (ring K))) * (RiemannianDistance K E W g p q d)) :=

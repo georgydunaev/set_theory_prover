@@ -1,6 +1,8 @@
 # The square of the length of a side for kap = 0: it is q(z - y, z - y). For the law of sines in trigonometry.obt; Bär, Differential Geometry, section 4.5.
 use "triangle_sides.obt";
 
+# The number q(y, y) + q(z, z) - 2 q(y, z), which is q(z - y, z - y) for a symmetric bilinear form q.
+# Example: The scalar product of R^2, y = (1, 0) and z = (4, 4): 1 + 32 - 8 = 25, the square of the distance 5.
 abbrevTerm gapOf (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (y : (el (vecs F))) (z : (el (vecs F))) : (rel (ring K)) :=
   (rsub (ring K) (radd (ring K) ((q y) y) ((q z) z)) (radd (ring K) ((q y) z) ((q y) z))) ;
 Schema product_value (K : OrderedField) (A : (rel (ring K))) (P : (rel (ring K))) (Q : (rel (ring K))) (U : (rel (ring K))) (s : (rel (ring K))) (r : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (rone (ring K)) (radd (ring K) (rmul (ring K) (rone (ring K)) A) (rmul (ring K) r Q))) (rmul (ring K) s (radd (ring K) (rmul (ring K) (rone (ring K)) P) (rmul (ring K) r U)))) (radd (ring K) A (radd (ring K) (radd (ring K) (rmul (ring K) s P) (rmul (ring K) r Q)) (rmul (ring K) (rmul (ring K) s r) U)))) :=

@@ -6,6 +6,8 @@ use "exponential_variation.obt";
 
 # ---- a geodesic on an open interval around [0, 1] gives a run ----
 
+# For each time u the linear map (r, x) to (0, r f(u)) of K x E. So an integral of the path f becomes a linear equation.
+# Example: E = R and f(u) = u^2: at u = 2 the pair (3, 5) goes to (0, 12).
 abbrevTerm carriedPath (K : OrderedField) (E : (NormedSpace K)) (f : (Path K E)) : (TimeMaps K (normedProduct K (fieldNormed K) E)) :=
   (fn (u : (rel (ring K))) => (fn (z : (PairOf K (fieldNormed K) E)) => (vpair K (fieldNormed K) E (rzero (ring K)) (scaled E (fst z) (f u))))) ;
 Schema carried_linear (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) : (IsLinear K (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E) (fn (z : (PairOf K (fieldNormed K) E)) => (vpair K (fieldNormed K) E (rzero (ring K)) (scaled E (fst z) q)))) :=
@@ -16,6 +18,9 @@ Schema carried_family (K : OrderedField) (E : (NormedSpace K)) (T : (Sets (rel (
   (both (AllLinear K (fieldNormed K) (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E) T (carriedPath K E f)) (Forall (v : (el (vecs (normedProduct K (fieldNormed K) E)))) -> (IsSmooth K (fieldNormed K) (normedProduct K (fieldNormed K) E) T (along K (fieldNormed K) (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E) (carriedPath K E f) v))) (fn (u : (el (vecs (fieldNormed K)))) => (fn (i : (T u)) => (carried_linear K E (f u)))) (fn (z : (el (vecs (normedProduct K (fieldNormed K) E)))) => (carried_values_smooth K E T f s (fst z)))) ;
 Schema unit_pair_norm (K : OrderedField) (E : (NormedSpace K)) : (fle K (norm (normedProduct K (fieldNormed K) E) (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (rone (ring K))) :=
   (fle_eq K (rone (ring K)) (norm (normedProduct K (fieldNormed K) E) (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (rone (ring K)) (rone (ring K)) (eq_sym (rel (ring K)) (norm (normedProduct K (fieldNormed K) E) (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (rone (ring K)) (eq_trans (rel (ring K)) (norm (normedProduct K (fieldNormed K) E) (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (pairNorm K (fieldNormed K) E (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (rone (ring K)) (product_norm_is K (fieldNormed K) E (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (eq_trans (rel (ring K)) (pairNorm K (fieldNormed K) E (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E)))) (radd (ring K) (rone (ring K)) (rzero (ring K))) (rone (ring K)) (eq_map2 (rel (ring K)) (rel (ring K)) (rel (ring K)) (a. b. (radd (ring K) a b)) (norm (fieldNormed K) (fst (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E))))) (rone (ring K)) (norm E (snd (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E))))) (rzero (ring K)) (fabs_of_nonneg K (rone (ring K)) (fst (fzero_lt_one K))) (norm_zero K E)) (group_zero_right (additive (ring K)) (rone (ring K)))))) (refl (rone (ring K))) (fle_refl K (rone (ring K)))) ;
+
+# The path u to (0, f(u)) in K x E: the value of carriedPath at the pair (1, 0).
+# Example: E = R and f(u) = u^2: at u = 2 the pair (0, 4).
 abbrevTerm carriedOne (K : OrderedField) (E : (NormedSpace K)) (f : (Path K E)) : (Path K (normedProduct K (fieldNormed K) E)) :=
   (fn (u : (rel (ring K))) => (((carriedPath K E f) u) (vpair K (fieldNormed K) E (rone (ring K)) (gzero (vecs E))))) ;
 Schema second_of_minus (K : OrderedField) (F : (NormedSpace K)) (E : (NormedSpace K)) (p : (PairOf K F E)) (q : (PairOf K F E)) : (Id (el (vecs E)) (snd (nsub K (normedProduct K F E) p q)) (nsub K E (snd p) (snd q))) :=
@@ -42,6 +47,10 @@ Schema geodesic_lands (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace
   (curve_is_run em K (normedProduct K E E) complete (finite_like_product K E E hE hE) (cylinder K E E W) (sprayField K E A) (spray_field_smooth K E W A h) (pathPair K E c c') a b (geodesic_is_curve K E W A c c' a b g) a0 b1 (vpair K E E (c (rzero (ring K))) (c' (rzero (ring K)))) (vpair K E E (c (rone (ring K))) (c' (rone (ring K)))) (pair_path_at K E c c' (rzero (ring K))) (pair_path_at K E c c' (rone (ring K)))) ;
 # ---- curves of the form c(u) = exp_p(u v) ----
 
+# The curve c is the geodesic u to exp_p(u v) for the times from 0 to 1: at each such time c(u) = ex(p, u v), c has the velocity c', and c' has a
+# derivative too.
+# Example: R^n with ex(p, v) = p + v: c(u) = p + u v and c' = v.
+# Counterexample: c(u) = p + u^2 v in the same space, for v different from 0: it runs on the same line, but not with constant speed.
 abbrevFm FollowsExponential (K : OrderedField) (E : (NormedSpace K)) (ex : (Fun K (normedProduct K E E) E)) (p : (el (vecs E))) (v : (el (vecs E))) (c : (Path K E)) (c' : (Path K E)) :=
   (Forall (u : (rel (ring K))) -> (Forall (l : (fle K (rzero (ring K)) u)) -> (Forall (l' : (fle K u (rone (ring K)))) -> (Both (Id (el (vecs E)) (c u) (ex (vpair K E E p (scaled E u v)))) (Both (HasSlopeAt K E c u (c' u)) (Exists (a : (el (vecs E))) * (HasSlopeAt K E c' u a))))))) ;
 Schema pair_first_at (K : OrderedField) (E : (NormedSpace K)) (c : (Path K E)) (c' : (Path K E)) (u : (rel (ring K))) : (Id (el (vecs E)) (fst ((pathPair K E c c') u)) (c u)) :=
