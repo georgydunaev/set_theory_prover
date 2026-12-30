@@ -46,13 +46,13 @@ abbrevTerm adjointTimes (G : Relation E) : Relation E := (fn (x y : Vec) => (Exi
 # ---- the projection ----
 
 let PV := (el (vectors (PairSpace E))) ;
-Schema distance_of_pairs (p q : PV) : dsq (PairSpace E) q p =_R dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p) := (refl (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p))) ;
+Schema pair_distance_by_parts (p q : PV) : dsq (PairSpace E) q p =_R dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p) := (refl (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p))) ;
 Schema near_pairs (G : Relation E) (p q : PV) (e : Real) (a : G (fst q) (snd q)) (h : dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p) <=_R e) : PairNear E G (fst p) (snd p) e :=
   (pair_near_by E G (fst p) (snd p) (fst q) (snd q) e a
     (fle_trans Reals (dsq E (fst q) (fst p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (part_below_sum Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (snd q - snd p))) h)
     (fle_trans Reals (dsq E (snd q) (snd p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (other_below_sum Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (fst q - fst p))) h)) ;
 Schema near_pair_from_point (G : Relation E) (p : PV) (e : Real) (h : (Exists (q : PV) * PointNear (PairSpace E) (graphPairs E G) p e q)) : PairNear E G (fst p) (snd p) e :=
-  (exists_elim (q. a. near_pairs E G p q e (fst a) (transport Real (r. r <=_R e) (dsq (PairSpace E) q p) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) (distance_of_pairs E p q) (snd a))) h) ;
+  (exists_elim (q. a. near_pairs E G p q e (fst a) (transport Real (r. r <=_R e) (dsq (PairSpace E) q p) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) (pair_distance_by_parts E p q) (snd a))) h) ;
 Schema graph_pairs_closed (G : Relation E) (c : GraphIsClosed E G) : ClosedSet (PairSpace E) (graphPairs E G) :=
   (fn (p : PV) (h : (Closure (PairSpace E) (graphPairs E G)) p) => c (fst p) (snd p) (fn (e : Real) (e0 : pos E e) => near_pair_from_point E G p e (h e e0))) ;
 Schema graph_pairs_differences (G : Relation E) (l : KeepsDifferences E G) : ClosedSub (vectors (PairSpace E)) (graphPairs E G) := (fn (p q : PV) (a : G (fst p) (snd p)) (b : G (fst q) (snd q)) => l (fst p) (fst q) (snd p) (snd q) a b) ;
