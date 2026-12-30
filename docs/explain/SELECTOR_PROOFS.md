@@ -128,7 +128,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The selector of Section 3; fixed points of `open_provability`, and with them
+The selector of Section 3 (plan: `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, and with them
 {¬ x:□⊥} for PA.
 
 ZF, which Section 4.1 has besides PA: there is no coded ZF here, and its proof predicate would be another formula, in another language.
