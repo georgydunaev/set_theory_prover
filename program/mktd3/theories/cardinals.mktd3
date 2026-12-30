@@ -16,10 +16,9 @@ abbrevTerm relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) : Class
       (And (In x A) (edge_from B R p x))))));
 
 # For an injection f from omega into n + 1: v + 1 goes to w, or, when v + 1 goes to n, 0 goes to w.
-abbrevFm shrink_kept (f n v w : Class) := (And (In (DOPair (Succ v) w) f) (Not (Id Class w n)));
-abbrevFm shrink_moved (f n v w : Class) := (And (In (DOPair (Succ v) n) f) (In (DOPair EmptySet w) f));
-abbrevFm shrink_case (f n v w : Class) := (Or (shrink_kept f n v w) (shrink_moved f n v w));
-abbrevFm shrink_relation (f n v w : Class) := (And (In v omega) (shrink_case f n v w));
+abbrevFm shrink_kept (f n v w : Class) := (And (In v omega) (And (In (DOPair (Succ v) w) f) (Not (Id Class w n))));
+abbrevFm shrink_moved (f n v w : Class) := (And (In v omega) (And (In (DOPair (Succ v) n) f) (In (DOPair EmptySet w) f)));
+abbrevFm shrink_relation (f n v w : Class) := (Or (shrink_kept f n v w) (shrink_moved f n v w));
 
 term theorem thm_relation_graph_edge :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) ->
@@ -781,79 +780,62 @@ term theorem thm_cardinality_of_universe :
                                        (thm_card_bound_on U y hb)
                                        (thm_card_bound_le U y hb)))))) z hz)))))));
 
+# If P and Q each hold of at most one class and never of two at once, then P or Q holds of at most one class.
+term theorem thm_at_most_one_of_two_cases :
+  (Pi (P Q : (Pi (_ : Class) -> Prop)) (_ : (AtMostOne P)) (_ : (AtMostOne Q)) (_ : (Pi (x u : Class) (_ : (P x)) (_ : (Q u)) -> False)) -> (AtMostOne (fn (x : Class) => (Or (P x) (Q x)))))
+  := (fn (P Q : (Pi (_ : Class) -> Prop)) (oneP : (AtMostOne P)) (oneQ : (AtMostOne Q)) (dis : (Pi (x u : Class) (_ : (P x)) (_ : (Q u)) -> False)) =>
+       (typed (AtMostOne (fn (x : Class) => (Or (P x) (Q x))))
+         (fn (x u : Class) (hx : (Or (P x) (Q x))) (hu : (Or (P u) (Q u))) =>
+           (or_elim (P x) (Q x) hx (Id Class x u)
+             (fn (px : (P x)) =>
+               (or_elim (P u) (Q u) hu (Id Class x u) (fn (pu : (P u)) => ((typed (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u)) oneP) x u px pu))
+                 (fn (qu : (Q u)) => (false_elim (Id Class x u) (dis x u px qu)))))
+             (fn (qx : (Q x)) =>
+               (or_elim (P u) (Q u) hu (Id Class x u) (fn (pu : (P u)) => (false_elim (Id Class x u) (dis u x pu qx)))
+                 (fn (qu : (Q u)) => ((typed (Pi (x u : Class) (_ : (Q x)) (_ : (Q u)) -> (Id Class x u)) oneQ) x u qx qu))))))));
+
 term theorem thm_omega_injection_shrinks :
   (Pi (n : Class) (_ : (CardLessEq omega (Succ n))) -> (CardLessEq omega n))
   := (fn (n : Class) (h : (CardLessEq omega (Succ n))) =>
        ((typed (Exists Class (fn (x : Class) => (And (ClassMap x omega (Succ n)) (isInjective x)))) h)
          (CardLessEq omega n)
          (fn (f : Class) (mf : (And (ClassMap f omega (Succ n)) (isInjective f))) =>
-           (thm_card_less_eq_by_relation omega n (fn (v w : Class) => (shrink_relation f n v w))
-             (fn (x : Class) (hx : (In x omega)) =>
-               ((thm_class_map_total f omega (Succ n) (fst mf)) (Succ x)
-                 (thm_successor_in_omega x hx)
-                 (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
-                 (fn (y : Class) (hy : (And (In y (Succ n)) (In (DOPair (Succ x) y) f))) =>
-                   (or_elim (In y n) (Id Class y n) (thm_successor_member_cases y n (fst hy)) (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1)))) (fn (s1 : (In y n)) =>
-                       (ex_intro Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))) y
-                         (typed (And (In y n) (shrink_relation f n x y))
-                           (s1,
-                             (typed (shrink_relation f n x y)
-                               (hx,
-                                 (or_inl (shrink_kept f n x y)
-                                   (shrink_moved f n x y)
-                                   (typed (shrink_kept f n x y)
-                                     ((snd hy),
-                                       (fn (e : (Id Class y n)) =>
-                                         (thm_no_class_in_itself n (transport Class (fn (q : Class) => (In q n)) y n e s1)))))))))))) (fn (s2 : (Id Class y n)) => ((thm_class_map_total f omega (Succ n) (fst mf)) EmptySet
-                         thm_emptyset_in_omega
-                         (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
-                         (fn (z : Class) (hz : (And (In z (Succ n)) (In (DOPair EmptySet z) f))) =>
-                           (or_elim (In z n) (Id Class z n) (thm_successor_member_cases z n (fst hz)) (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1)))) (fn (t1 : (In z n)) =>
-                               (ex_intro Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))) z
-                                 (typed (And (In z n) (shrink_relation f n x z))
-                                   (t1,
-                                     (typed (shrink_relation f n x z)
-                                       (hx,
-                                         (or_inr (shrink_kept f n x z)
-                                           (shrink_moved f n x z)
-                                           (typed (shrink_moved f n x z)
-                                             ((transport Class (fn (q : Class) => (In (DOPair (Succ x) q) f)) y n s2 (snd hy)),
-                                               (snd hz)))))))))) (fn (t2 : (Id Class z n)) => (false_elim (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
-                                 (dp_not_empty x (Succ x)
-                                   (thm_member_of_successor x (thm_member_is_set x omega hx))
-                                   (thm_injective_unique f (snd mf) n (Succ x) EmptySet (transport Class (fn (q : Class) => (In (DOPair (Succ x) q) f)) y n s2 (snd hy)) (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n t2 (snd hz))))))))))))))
-             (fn (x y z : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n x z)) =>
-               (or_elim (shrink_kept f n x y) (shrink_moved f n x y) (snd e1) (Id Class y z) (fn (l1 : (shrink_kept f n x y)) =>
-                   (or_elim (shrink_kept f n x z) (shrink_moved f n x z) (snd e2) (Id Class y z) (fn (l2 : (shrink_kept f n x z)) =>
-                       (thm_func_unique f (thm_class_map_func f omega (Succ n) (fst mf)) (Succ x) y z (typed (And (In (DOPair (Succ x) y) f) (In (DOPair (Succ x) z) f)) ((fst l1), (fst l2))))) (fn (r2 : (shrink_moved f n x z)) =>
-                       (false_elim (Id Class y z)
-                         ((snd l1)
-                           (thm_func_unique f (thm_class_map_func f omega (Succ n) (fst mf)) (Succ x) y n (typed (And (In (DOPair (Succ x) y) f) (In (DOPair (Succ x) n) f)) ((fst l1), (fst r2))))))))) (fn (r1 : (shrink_moved f n x y)) =>
-                   (or_elim (shrink_kept f n x z) (shrink_moved f n x z) (snd e2) (Id Class y z) (fn (l2 : (shrink_kept f n x z)) =>
-                       (false_elim (Id Class y z)
-                         ((snd l2)
-                           (thm_func_unique f (thm_class_map_func f omega (Succ n) (fst mf)) (Succ x) z n (typed (And (In (DOPair (Succ x) z) f) (In (DOPair (Succ x) n) f)) ((fst l2), (fst r1))))))) (fn (r2 : (shrink_moved f n x z)) =>
-                       (thm_func_unique f (thm_class_map_func f omega (Succ n) (fst mf)) EmptySet y z (typed (And (In (DOPair EmptySet y) f) (In (DOPair EmptySet z) f)) ((snd r1), (snd r2)))))))))
-             (fn (y x u : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n u y)) =>
-               (or_elim (shrink_kept f n x y) (shrink_moved f n x y) (snd e1) (Id Class x u) (fn (l1 : (shrink_kept f n x y)) =>
-                   (or_elim (shrink_kept f n u y) (shrink_moved f n u y) (snd e2) (Id Class x u) (fn (l2 : (shrink_kept f n u y)) =>
-                       (thm_successor_injective x u
-                         (thm_member_is_set x omega (fst e1))
-                         (thm_member_is_set u omega (fst e2))
-                         (thm_injective_unique f (snd mf) y (Succ x) (Succ u) (fst l1) (fst l2)))) (fn (r2 : (shrink_moved f n u y)) =>
-                       (false_elim (Id Class x u)
-                         (dp_not_empty x (Succ x)
-                           (thm_member_of_successor x (thm_member_is_set x omega (fst e1)))
-                           (thm_injective_unique f (snd mf) y (Succ x) EmptySet (fst l1) (snd r2))))))) (fn (r1 : (shrink_moved f n x y)) =>
-                   (or_elim (shrink_kept f n u y) (shrink_moved f n u y) (snd e2) (Id Class x u) (fn (l2 : (shrink_kept f n u y)) =>
-                       (false_elim (Id Class x u)
-                         (dp_not_empty u (Succ u)
-                           (thm_member_of_successor u (thm_member_is_set u omega (fst e2)))
-                           (thm_injective_unique f (snd mf) y (Succ u) EmptySet (fst l2) (snd r1))))) (fn (r2 : (shrink_moved f n u y)) =>
-                       (thm_successor_injective x u
-                         (thm_member_is_set x omega (fst e1))
-                         (thm_member_is_set u omega (fst e2))
-                         (thm_injective_unique f (snd mf) n (Succ x) (Succ u) (fst r1) (fst r2))))))))))));
+           ((fn (func : (isFunc f)) (inj : (isInjective f)) (total : (Pi (x : Class) (_ : (In x omega)) -> (Exists Class (fn (y : Class) => (And (In y (Succ n)) (In (DOPair x y) f))))))
+                (not_zero : (Pi (x y : Class) (_ : (In x omega)) (_ : (In (DOPair (Succ x) y) f)) (_ : (In (DOPair EmptySet y) f)) -> False))
+                (same : (Pi (x u y : Class) (_ : (In x omega)) (_ : (In u omega)) (_ : (In (DOPair (Succ x) y) f)) (_ : (In (DOPair (Succ u) y) f)) -> (Id Class x u))) =>
+              (thm_card_less_eq_by_relation omega n (fn (v w : Class) => (shrink_relation f n v w))
+                (fn (x : Class) (hx : (In x omega)) =>
+                  (total (Succ x) (thm_successor_in_omega x hx) (Exists Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))))
+                    (fn (y : Class) (hy : (And (In y (Succ n)) (In (DOPair (Succ x) y) f))) =>
+                      (or_elim (In y n) (Id Class y n) (thm_successor_member_cases y n (fst hy)) (Exists Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))))
+                        (fn (below : (In y n)) =>
+                          (ex_intro Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))) y
+                            (below, (or_inl (shrink_kept f n x y) (shrink_moved f n x y)
+                              (hx, ((snd hy), (fn (e : (Id Class y n)) => (thm_no_class_in_itself n (transport Class (fn (q : Class) => (In q n)) y n e below)))))))))
+                        (fn (last : (Id Class y n)) =>
+                          ((fn (at_n : (In (DOPair (Succ x) n) f)) =>
+                             (total EmptySet thm_emptyset_in_omega (Exists Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))))
+                               (fn (z : Class) (hz : (And (In z (Succ n)) (In (DOPair EmptySet z) f))) =>
+                                 (or_elim (In z n) (Id Class z n) (thm_successor_member_cases z n (fst hz)) (Exists Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))))
+                                   (fn (below : (In z n)) =>
+                                     (ex_intro Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w))) z (below, (or_inr (shrink_kept f n x z) (shrink_moved f n x z) (hx, (at_n, (snd hz)))))))
+                                   (fn (e : (Id Class z n)) => (false_elim (Exists Class (fn (w : Class) => (And (In w n) (shrink_relation f n x w)))) (not_zero x n hx at_n (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n e (snd hz)))))))))
+                            (transport Class (fn (q : Class) => (In (DOPair (Succ x) q) f)) y n last (snd hy))))))))
+                (fn (x : Class) =>
+                  (thm_at_most_one_of_two_cases (fn (y : Class) => (shrink_kept f n x y)) (fn (y : Class) => (shrink_moved f n x y))
+                    (fn (y z : Class) (p : (shrink_kept f n x y)) (q : (shrink_kept f n x z)) => (thm_func_unique f func (Succ x) y z ((fst (snd p)), (fst (snd q)))))
+                    (fn (y z : Class) (p : (shrink_moved f n x y)) (q : (shrink_moved f n x z)) => (thm_func_unique f func EmptySet y z ((snd (snd p)), (snd (snd q)))))
+                    (fn (y z : Class) (p : (shrink_kept f n x y)) (q : (shrink_moved f n x z)) => ((snd (snd p)) (thm_func_unique f func (Succ x) y n ((fst (snd p)), (fst (snd q))))))))
+                (fn (y : Class) =>
+                  (thm_at_most_one_of_two_cases (fn (x : Class) => (shrink_kept f n x y)) (fn (x : Class) => (shrink_moved f n x y))
+                    (fn (x u : Class) (p : (shrink_kept f n x y)) (q : (shrink_kept f n u y)) => (same x u y (fst p) (fst q) (fst (snd p)) (fst (snd q))))
+                    (fn (x u : Class) (p : (shrink_moved f n x y)) (q : (shrink_moved f n u y)) => (same x u n (fst p) (fst q) (fst (snd p)) (fst (snd q))))
+                    (fn (x u : Class) (p : (shrink_kept f n x y)) (q : (shrink_moved f n u y)) => (not_zero x y (fst p) (fst (snd p)) (snd (snd q))))))))
+             (thm_class_map_func f omega (Succ n) (fst mf)) (snd mf) (thm_class_map_total f omega (Succ n) (fst mf))
+             (fn (x y : Class) (hx : (In x omega)) (p : (In (DOPair (Succ x) y) f)) (q : (In (DOPair EmptySet y) f)) =>
+               (dp_not_empty x (Succ x) (thm_member_of_successor x (thm_member_is_set x omega hx)) (thm_injective_unique f (snd mf) y (Succ x) EmptySet p q)))
+             (fn (x u y : Class) (hx : (In x omega)) (hu : (In u omega)) (p : (In (DOPair (Succ x) y) f)) (q : (In (DOPair (Succ u) y) f)) =>
+               (thm_successor_injective x u (thm_member_is_set x omega hx) (thm_member_is_set u omega hu) (thm_injective_unique f (snd mf) y (Succ x) (Succ u) p q)))))));
 
 abbrevFm below_omega (n : Class) := (And (In n omega) (Not (CardLessEq omega n)));
 term theorem thm_omega_not_card_less_eq_member :
