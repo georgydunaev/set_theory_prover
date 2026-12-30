@@ -33,7 +33,7 @@ End ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
-Schema factor_out (q a b : F) : q * a + q * b = q * (a + b) := (calc q * a + q * b = q * (a + b) by algebra) ;
+Schema factor_taken_out (q a b : F) : q * a + q * b = q * (a + b) := (calc q * a + q * b = q * (a + b) by algebra) ;
 Schema factor_past (c q a : F) : c * (q * a) = q * (c * a) := (calc c * (q * a) = q * (c * a) by algebra) ;
 End ;
 
@@ -113,7 +113,7 @@ Schema value_sum (f k l : Vec) (a b : Complex) (ha : Value f k a) (hb : Value f 
     (complex_integral_sum em (field_of E) (fst hE) X L I w rpart ipart join p (fn (x : X) => complex (q x) *_C inner ((W x) f) k) a ha (fn (x : X) => complex (q x) *_C inner ((W x) f) l) b hb)
     (fn (x : X) => complex (q x) *_C inner ((W x) f) (k + l))
     (fn (x : X) => (eq_trans Complex (complex (q x) *_C inner ((W x) f) k +_C complex (q x) *_C inner ((W x) f) l) (complex (q x) *_C (inner ((W x) f) k +_C inner ((W x) f) l)) (complex (q x) *_C inner ((W x) f) (k + l))
-      (factor_out (cf_ring (field_of E)) (complex (q x)) (inner ((W x) f) k) (inner ((W x) f) l))
+      (factor_taken_out (cf_ring (field_of E)) (complex (q x)) (inner ((W x) f) k) (inner ((W x) f) l))
       (eq_map Complex Complex (z. complex (q x) *_C z) (inner ((W x) f) k +_C inner ((W x) f) l) (inner ((W x) f) (k + l)) (eq_sym Complex (inner ((W x) f) (k + l)) (inner ((W x) f) k +_C inner ((W x) f) l) (ip_add_right E ((W x) f) k l)))))) ;
 Schema value_multiple (f k : Vec) (c a : Complex) (ha : Value f k a) : Value f (c k) (c *_C a) :=
   (complex_integral_same em (field_of E) (fst hE) X L I w rpart ipart join p (fn (x : X) => c *_C (complex (q x) *_C inner ((W x) f) k)) (c *_C a)

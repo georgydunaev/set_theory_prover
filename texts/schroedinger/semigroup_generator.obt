@@ -17,7 +17,7 @@ use "../functional_analysis/operator_limits.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 # From s <= 2 p + 2 q with p <= (e m)^2 and q <= (k e)^2 the factor e^2 is taken out.
-Schema squares_collected (e m k s p q : Scalar) (b : s <= p + p + (q + q)) (b1 : p <= e * m * (e * m)) (b2 : q <= k * e * (k * e)) : s <= e * e * (m * m + m * m + (k * k + k * k)) :=
+Schema slope_squares_collected (e m k s p q : Scalar) (b : s <= p + p + (q + q)) (b1 : p <= e * m * (e * m)) (b2 : q <= k * e * (k * e)) : s <= e * e * (m * m + m * m + (k * k + k * k)) :=
   (fle_eq K s s (e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e))) (e * e * (m * m + m * m + (k * k + k * k))) (refl s)
     (calc e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e)) = e * e * (m * m + m * m + (k * k + k * k)) by algebra)
     (fle_trans K s (p + p + (q + q)) (e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e))) b
@@ -117,7 +117,7 @@ Schema difference_unscaled : d =_C inner (complex (finv Reals h) \Scaling a) x +
           (scaled_left_factor E n nq h h0 d a x w b q o) (ip_scale_right E (complex (finv Reals h)) w b))))) ;
 # |d|^2 <= 2 e^2 (|x|^2 + |w|^2), if h d = <a, x> + <w, b> and |a|, |b| <= h e
 Schema difference_small (e : Real) (i : n a <=_R h *_R e) (j : n b <=_R h *_R e) : sqabs d <=_R e *_R e *_R (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) :=
-  (squares_collected Reals e (n x) (n w) (sqabs d) (sqabs (inner (complex (finv Reals h) \Scaling a) x)) (sqabs (inner w (complex (finv Reals h) \Scaling b)))
+  (slope_squares_collected Reals e (n x) (n w) (sqabs d) (sqabs (inner (complex (finv Reals h) \Scaling a) x)) (sqabs (inner w (complex (finv Reals h) \Scaling b)))
     (transport Complex (r. sqabs r <=_R sqabs (inner (complex (finv Reals h) \Scaling a) x) +_R sqabs (inner (complex (finv Reals h) \Scaling a) x)
         +_R (sqabs (inner w (complex (finv Reals h) \Scaling b)) +_R sqabs (inner w (complex (finv Reals h) \Scaling b))))
       (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b)) d

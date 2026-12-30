@@ -137,7 +137,7 @@ Schema primitive_same_curve (u v F : Path K E) (a b : Scalar) (e : (Forall (t : 
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (z : Scalar) (z0 : 0 < z) =>
     (transport (Vec E) (y. (Exists (d : Scalar) * Both (0 < d) (SlopeNear K E F a b y z r d))) (u r) (v r) (e r) (h r ar rb z z0))) ;
 
-Schema primitive_difference (u v F G : Path K E) (a b : Scalar) (h : IsCurvePrimitive K E u F a b) (k : IsCurvePrimitive K E v G a b)
+Schema curve_primitive_difference (u v F G : Path K E) (a b : Scalar) (h : IsCurvePrimitive K E u F a b) (k : IsCurvePrimitive K E v G a b)
     : IsCurvePrimitive K E (fn (t : Scalar) => u t -_E v t) (fn (t : Scalar) => F t -_E G t) a b :=
   (primitive_sum K E u (fn (t : Scalar) => -_E (v t)) F (fn (t : Scalar) => -_E (G t)) a b h (primitive_minus em K E v G a b k)) ;
 
@@ -149,13 +149,13 @@ Schema orbit_primitive_difference (T : TimeFamily K E) (l : FamilyLinear K E T) 
   (both (IsCurvePrimitive K E (fn (t : Scalar) => (T t) (w -_E w')) (fn (t : Scalar) => F t -_E F' t) 0 b) (F 0 -_E F' 0 =_E 0_E)
     (primitive_same_curve em K E (fn (t : Scalar) => (T t) w -_E (T t) w') (fn (t : Scalar) => (T t) (w -_E w')) (fn (t : Scalar) => F t -_E F' t) 0 b
       (fn (t : Scalar) => eq_sym (Vec E) ((T t) (w -_E w')) ((T t) w -_E (T t) w') (linear_sub K E E (T t) (l t) w w'))
-      (primitive_difference em K E (fn (t : Scalar) => (T t) w) (fn (t : Scalar) => (T t) w') F F' 0 b (fst f) (fst f')))
+      (curve_primitive_difference em K E (fn (t : Scalar) => (T t) w) (fn (t : Scalar) => (T t) w') F F' 0 b (fst f) (fst f')))
     (zero_difference em K E (F 0) (F' 0) (snd f) (snd f'))) ;
 
 Schema twice_primitive_difference (b : Scalar) (F F' M M' : Path K E) (m : IsTwicePrimitive K E F b M) (m' : IsTwicePrimitive K E F' b M')
     : IsTwicePrimitive K E (fn (t : Scalar) => F t -_E F' t) b (fn (t : Scalar) => M t -_E M' t) :=
   (both (IsCurvePrimitive K E (fn (t : Scalar) => F t -_E F' t) (fn (t : Scalar) => M t -_E M' t) 0 b) (M 0 -_E M' 0 =_E 0_E)
-    (primitive_difference em K E F F' M M' 0 b (fst m) (fst m')) (zero_difference em K E (M 0) (M' 0) (snd m) (snd m'))) ;
+    (curve_primitive_difference em K E F F' M M' 0 b (fst m) (fst m')) (zero_difference em K E (M 0) (M' 0) (snd m) (snd m'))) ;
 
 # ---- the solution of x + h A x = w ----
 
