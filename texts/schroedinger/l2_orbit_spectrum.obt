@@ -10,9 +10,10 @@
 #   moved_potentials_converge    so U_k V U_k' u -> V' u for each u in L^2, if V(chi_k(x)) -> V'(x)
 #   l2_orbit_spectrum            the inclusion of the spectra, for maps chi_k that keep the integral
 #   translation_orbit_spectrum   the case chi_k(x) = x + c_k on K^n
+#   l2_operator_orbit_spectrum, translation_operator_orbit_spectrum   the same for the spectra of A + V' and A + V themselves
 #
-# Proof: l2_potentials_converge.obt gives the convergence of the operators, orbit_spectrum.obt the rest.
-# That minus the Laplacian is such an A is proved in laplacian_translations.obt and used in laplace_schroedinger.obt. NOT formalised: the step from the spectrum of e^(-t(A + V)) to that of A + V.
+# Proof: l2_potentials_converge.obt gives the convergence of the operators, orbit_spectrum.obt the rest, and operator_orbit_spectrum.obt for A + V itself.
+# That minus the Laplacian is such an A is proved in laplacian_translations.obt and used in laplace_schroedinger.obt.
 # How to read the names: as in l2_covariance.obt.
 use "l2_potentials_converge.obt";
 use "orbit_spectrum.obt";
@@ -155,7 +156,7 @@ Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (Uniq
     (W : (Map G G)) (jW : (MapsVectors Fun InL2 G R (mulReal Z Points V) W)) (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z Points V') W'))
     (U : (Pi (k : Nat) -> (Map G G))) (jU : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (c k)))) (U k))))
     (U' : (Pi (k : Nat) -> (Map G G))) (jU' : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (-_P (c k))))) (U' k))))
-    (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (up : (UniqueChoice (Sigma (t : Real) * (el G)) (el G)))
+    (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q)))
     (ux : (UniqueChoice (el G) (el G))) (A : (Relation (mkInnerProductSpace Z G m B Q q))) (sA : (SelfAdjointGraph (mkInnerProductSpace Z G m B Q q) A))
     (keeps : (Forall (k : Nat) (x z : (el G)) (g : (A x z)) -> (A ((U k) x) ((U k) z)))) ;
 # The same for the spectrum of A + V itself, where A need not be >= 0
