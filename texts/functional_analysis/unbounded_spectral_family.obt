@@ -28,18 +28,6 @@ open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
-# Half of 2 Re <x, z>. For z = A x with A symmetric it is <x, A x>.
-# Example: x = (1, 1) and z = (2, 3) in R^2: 5.
-abbrevTerm graphValue (x z : Vec) : Real := fhalf Reals *_R Cross E x z ;
-
-# <x, z> is real, so it is the graph value
-Schema graph_value_real (x z : Vec) (h : inner z x =_C inner x z) : complex (graphValue E x z) =_C inner x z :=
-  calc complex (fhalf Reals *_R Cross E x z)
-    =_C complex (fhalf Reals) *_C complex (Cross E x z)      by creal_mul E (fhalf Reals) (Cross E x z)
-    =_C complex (fhalf Reals) *_C (inner x z +_C inner z x)  by cross_real E x z
-    =_C complex (fhalf Reals) *_C (inner x z +_C inner x z)  by h
-    =_C inner x z                                            by half_doubled E x z ;
-
 # If A x = z, then A(Q x) = Q z.
 # Example: A(x1, x2, ...) = (x1, 2 x2, 3 x3, ...) on l^2 with the domain where this is in l^2, and Q x = (x1, 0, 0, ...).
 # Counterexample: A(x1, x2) = (2 x1, 3 x2) on R^2 and Q(x1, x2) = (x2, x1).

@@ -12,6 +12,7 @@ use "../functional_analysis/selfadjoint_semigroup.obt";
 use "../functional_analysis/hille_yosida_converse.obt";
 use "../functional_analysis/real_form.obt";
 use "../functional_analysis/vector_space_laws.obt";
+use "../functional_analysis/operator_limits.obt";
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -37,6 +38,18 @@ Schema zero_of_squares (s c : Scalar) (s0 : 0 <= s) (c0 : 0 <= c) (b : (Forall (
     (small_factor K c e c0 e0)))) ;
 Schema double_squares_nonneg (m k : Scalar) : 0 <= m * m + m * m + (k * k + k * k) :=
   (fadd_nonneg K (m * m + m * m) (k * k + k * k) (fadd_nonneg K (m * m) (m * m) (fsquare_nonneg K m) (fsquare_nonneg K m)) (fadd_nonneg K (k * k) (k * k) (fsquare_nonneg K k) (fsquare_nonneg K k))) ;
+# From 0 <= 2 h a + h^2 q for all h > 0 follows 0 <= a.
+Schema grows_rest (s c r : Scalar) (b : s <= s + c + (c + r)) : 0 <= c + c + r :=
+  (fle_eq K 0 0 (s + c + (c + r) + (-(s))) (c + c + r) (refl 0) (calc s + c + (c + r) + (-(s)) = c + c + r by algebra) (fsub_nonneg K s (s + c + (c + r)) b)) ;
+Schema nonneg_of_steps (a q : Scalar) (q0 : 0 <= q) (b : (Forall (h : Scalar) (h0 : 0 < h) -> 0 <= h * a + h * a + h * h * q)) : 0 <= a :=
+  (fle_of_all_above K 0 a (e. e0. (exists_elim
+    (d. i. (positive_cancel K (d + d) 0 (a + e) (fadd_pos_right K d d (fst (fst i)) (fst i))
+      (fle_eq K 0 ((d + d) * 0) (d * a + d * a + d * (e + e)) ((d + d) * (a + e)) (calc 0 = (d + d) * 0 by algebra) (calc d * a + d * a + d * (e + e) = (d + d) * (a + e) by algebra)
+        (fle_trans K 0 (d * a + d * a + d * d * q) (d * a + d * a + d * (e + e)) (b d (fst i))
+          (fle_add_both K (d * a + d * a) (d * a + d * a) (d * d * q) (d * (e + e)) (fle_refl K (d * a + d * a))
+            (fle_eq K (d * (d * q)) (d * d * q) (d * (e + e)) (d * (e + e)) (calc d * (d * q) = d * d * q by algebra) (refl (d * (e + e)))
+              (fmul_le K (d * q) (e + e) d (fst (fst i)) (snd (snd i)))))))))
+    (small_factor K q (e + e) q0 (fadd_pos_right K e e (fst e0) e0))))) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -98,7 +111,7 @@ Schema difference_unscaled : d =_C inner (complex (finv Reals h) \Scaling a) x +
     (eq_trans Complex d (complex (finv Reals h) *_C (complex h *_C d)) (complex (finv Reals h) *_C (inner a x +_C inner w b)) (eq_sym Complex (complex (finv Reals h) *_C (complex h *_C d)) d (complex_undone E n nq h h0 d a x w b q o))
       (eq_map Complex Complex (r. complex (finv Reals h) *_C r) (complex h *_C d) (inner a x +_C inner w b) q))
     (eq_trans Complex (complex (finv Reals h) *_C (inner a x +_C inner w b)) (complex (finv Reals h) *_C inner a x +_C complex (finv Reals h) *_C inner w b) (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b))
-      (rdistrib_left (cf_ring (field_of E)) (complex (finv Reals h)) (inner a x) (inner w b))
+      (rdistrib (cf_ring (field_of E)) (complex (finv Reals h)) (inner a x) (inner w b))
       (eq_sym Complex (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b)) (complex (finv Reals h) *_C inner a x +_C complex (finv Reals h) *_C inner w b)
         (group_add_eq C (inner (complex (finv Reals h) \Scaling a) x) (complex (finv Reals h) *_C inner a x) (inner w (complex (finv Reals h) \Scaling b)) (complex (finv Reals h) *_C inner w b)
           (scaled_left_factor E n nq h h0 d a x w b q o) (ip_scale_right E (complex (finv Reals h)) w b))))) ;
@@ -122,6 +135,62 @@ Schema symmetric_slopes (S : Operator E) (y : SymmetricOperator E S) (h e : Real
     (i : n (vsub E (S w) (vsub E w (complex h \Scaling v))) <=_R h *_R e) (j : n (vsub E (S x) (vsub E x (complex h \Scaling z))) <=_R h *_R e)
     : sqabs (inner v x -_C inner w z) <=_R e *_R e *_R (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) :=
   (difference_small E n nq h h0 (inner v x -_C inner w z) (vsub E (S w) (vsub E w (complex h \Scaling v))) x w (vsub E (vsub E x (complex h \Scaling z)) (S x)) (symmetric_errors E S y h w v x z) (one_acts_difference E n nq w v x z) e i
-    (transport Real (r. r <=_R h *_R e) (n (vsub E (S x) (vsub E x (complex h \Scaling z)))) (n (vsub E (vsub E x (complex h \Scaling z)) (S x)))
-      (norm_swap_change Reals (normedFrom E n nq) (vsub E x (complex h \Scaling z)) (S x)) j)) ;
+    (near_flip Reals (normedFrom E n nq) (h *_R e) (S x) (vsub E x (complex h \Scaling z)) j)) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (T : (Pi (t : (el (Rx E))) -> Operator E)) ;
+open inner_signs E ;
+# The operator A of the family T: A x = z, if T(t) x = x - t z + o(t).
+# Example: T(t) x = e^(-2 t) x on R gives A x = 2 x.
+# Counterexample: with the same T the value A x = -2 x for x ≠ 0: the sign is that of T(t) = e^(-t A).
+abbrevTerm slopeGraph : Relation E := (fn (x z : Vec) => HasSlope0 Reals (normedFrom E n nq) T x z) ;
+Section (sy : (Forall (t : Real) (t0 : 0_R <=_R t) -> SymmetricOperator E (T t))) ;
+Schema slope_pair_small (w v x z : Vec) (g : (slopeGraph E n nq T) w v) (g' : (slopeGraph E n nq T) x z) (e : Real) (e0 : pos E e)
+    : sqabs (inner v x -_C inner w z) <=_R e *_R e *_R (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) :=
+  (exists_elim
+    (d1. i1. (exists_elim
+      (d2. i2. (exists_elim
+        (h. j. (symmetric_slopes E n nq (T h) (sy h (fst (fst j))) h e (fst j) w v x z
+          ((snd i1) h (fst (fst j)) (fst (snd j))) ((snd i2) h (fst (fst j)) (snd (snd j)))))
+        (smaller_above Reals d1 d2 0_R (fst i1) (fst i2))))
+      (g' e e0)))
+    (g e e0)) ;
+Schema slope_products (w v x z : Vec) (g : (slopeGraph E n nq T) w v) (g' : (slopeGraph E n nq T) x z) : inner v x =_C inner w z :=
+  (products_equal E v x w z
+    (zero_of_squares Reals (sqabs (inner v x -_C inner w z)) (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) (modulus_nonneg E (inner v x -_C inner w z))
+      (double_squares_nonneg Reals (n x) (n w)) (fn (e : Real) (e0 : pos E e) => (slope_pair_small E n nq T sy w v x z g g' e e0)))) ;
+# <x, A y> = <A x, y>
+Schema slope_symmetric : SymmetricGraph E (slopeGraph E n nq T) :=
+  (fn (x z : Vec) (g : (slopeGraph E n nq T) x z) => (fn (x' z' : Vec) (g' : (slopeGraph E n nq T) x' z') =>
+    (eq_sym Complex (inner z x') (inner x z') (slope_products E n nq T sy x z x' z' g g')))) ;
+End ;
+Section (c : IsContraction Reals (normedFrom E n nq) T) (x z : Vec) (g : (slopeGraph E n nq T) x z) ;
+Schema step_square_grows (h : Real) (h0 : pos E h) : sqnorm x <=_R sqnorm (x + complex h \Scaling z) :=
+  (fle_eq Reals (n x *_R n x) (sqnorm x) (n (x + complex h \Scaling z) *_R n (x + complex h \Scaling z)) (sqnorm (x + complex h \Scaling z)) (fst (nq x)) (fst (nq (x + complex h \Scaling z)))
+    (fsquare_le Reals (n x) (n (x + complex h \Scaling z)) (snd (nq x)) (slope0_grows Reals (normedFrom E n nq) T c h h0 x z g))) ;
+Section (a : Real) (e : complex a =_C inner x z) ;
+Schema scaled_value (h : Real) : complex (h *_R a) =_C inner x (complex h \Scaling z) :=
+  (eq_trans Complex (complex (h *_R a)) (complex h *_C complex a) (inner x (complex h \Scaling z)) (creal_mul E h a)
+    (eq_trans Complex (complex h *_C complex a) (complex h *_C inner x z) (inner x (complex h \Scaling z)) (eq_map Complex Complex (r. complex h *_C r) (complex a) (inner x z) e)
+      (eq_sym Complex (inner x (complex h \Scaling z)) (complex h *_C inner x z) (ip_scale_right E (complex h) x z)))) ;
+Schema scaled_square (h : Real) : sqnorm (complex h \Scaling z) =_R h *_R h *_R sqnorm z :=
+  (eq_trans Real (sqnorm (complex h \Scaling z)) (sqabs (complex h) *_R sqnorm z) (h *_R h *_R sqnorm z) (square_scale E (complex h) z)
+    (eq_map Real Real (r. r *_R sqnorm z) (sqabs (complex h)) (h *_R h) (modulus_of_real E h))) ;
+Schema step_value_nonneg (h : Real) (h0 : pos E h) : 0_R <=_R h *_R a +_R h *_R a +_R h *_R h *_R sqnorm z :=
+  (transport Real (r. 0_R <=_R h *_R a +_R h *_R a +_R r) (sqnorm (complex h \Scaling z)) (h *_R h *_R sqnorm z) (scaled_square E n nq T c x z g a e h)
+    (grows_rest Reals (sqnorm x) (h *_R a) (sqnorm (complex h \Scaling z))
+      (transport Real (r. sqnorm x <=_R r) (sqnorm (x + complex h \Scaling z)) (sqnorm x +_R h *_R a +_R (h *_R a +_R sqnorm (complex h \Scaling z)))
+        (square_with_product E x (complex h \Scaling z) (h *_R a) (scaled_value E n nq T c x z g a e h)) (step_square_grows E n nq T c x z g h h0)))) ;
+Schema slope_value_nonneg : 0_R <=_R a :=
+  (nonneg_of_steps Reals a (sqnorm z) (square_nonneg E z) (fn (h : Real) (h0 : pos E h) => (step_value_nonneg E n nq T c x z g a e h h0))) ;
+End ;
+End ;
+# <x, A x> >= 0
+Schema slope_positive (c : IsContraction Reals (normedFrom E n nq) T) (sy : (Forall (t : Real) (t0 : 0_R <=_R t) -> SymmetricOperator E (T t))) : PositiveGraph E (slopeGraph E n nq T) :=
+  (both (SymmetricGraph E (slopeGraph E n nq T)) (Forall (x z : Vec) (g : (slopeGraph E n nq T) x z) -> (Exists (a : Real) * Both (0_R <=_R a) (complex a =_C inner x z)))
+    (slope_symmetric E n nq T sy)
+    (fn (x z : Vec) (g : (slopeGraph E n nq T) x z) =>
+      ((fn (v : complex (graphValue E x z) =_C inner x z) => (exists_intro (a. Both (0_R <=_R a) (complex a =_C inner x z)) (graphValue E x z)
+        (both (0_R <=_R graphValue E x z) (complex (graphValue E x z) =_C inner x z) (slope_value_nonneg E n nq T c x z g (graphValue E x z) v) v)))
+        (graph_value_real E x z (symmetric_value_real E (slopeGraph E n nq T) (slope_symmetric E n nq T sy) x z g))))) ;
 End ;
