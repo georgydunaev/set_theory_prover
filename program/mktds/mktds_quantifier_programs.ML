@@ -21,17 +21,18 @@ struct
     fun no_ x c = sy "NotFreeIn" [x, c]
   in
     (* ---- names ----
-       isInnerName(y): y is none of the names that the theorems here use. isInnerFormula(p): p is a code without these names. *)
+       isInnerName(y): y is none of the names that the theorems here use, or that code_checked has. isInnerFormula(p): p is a code without these names. *)
     val used_names = sentence_names @ [F.z_]
+    val outer_names = [F.n_, F.a_, F.b_, F.d_, F.q_]
     val [p, t'] = List.map V ["p", "t'"]
     val [vp, vt'] = List.map Var [p, t']
     val () = List.app define_form
-      [("isInnerName", ["y"], conjs (mem vy A.names :: List.map (fn x => neg (eq vy x)) used_names)),
+      [("isInnerName", ["y"], conjs (mem vy A.names :: List.map (fn x => neg (eq vy x)) (used_names @ outer_names))),
        ("isInnerFormula", ["p"], conjs (mem vp V'.codes :: List.map (fn x => no_ x vp) used_names))]
     fun inner_name y = sy "isInnerName" [y]
     fun inner_formula p = sy "isInnerFormula" [p]
     val (h_name, h_formula, h_term) = (assume (inner_name vy), assume (inner_formula vp), assume (inner_term vt'))
-    val hy :: y_apart = parts 8 (open_def h_name)
+    val hy :: y_apart = parts (1 + length (used_names @ outer_names)) (open_def h_name)
     val hp :: p_absent = parts 8 (open_def h_formula)
     val sets = List.map member_set [hy, hp]
     fun turned no = let val (s, t) = case concl no of Node (_, _, [Node (_, _, [s, t])]) => (s, t) | _ => wrong () in notI (eq t s) (notE no (sym (assume (eq t s)))) end

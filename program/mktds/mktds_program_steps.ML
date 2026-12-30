@@ -36,9 +36,18 @@ struct
           val hs = [#program r1, #program r2, hx, #result r1, #result r2]
       in {program = T.program 4 [#program r1, #program r2], result = M.tree [#result r1, #result r2] (pair u v),
           computes = T.compute 6 (T.form 4 [p, q], x, pair u v) (List.map member_set hs) [p, q, x, u, v] [#computes r1, #computes r2]} end
+    (* |- y = z, for two results of one program for one input *)
+    fun unique sets (c1, c2) = case (concl c1, concl c2) of
+        (Node (_, _, [Node (_, _, [j, Node (_, _, [x, y])]), _]), Node (_, _, [Node (_, _, [_, Node (_, _, [_, z])]), _])) =>
+          sym (impEs (at_with (List.map (is_set sets) [j, x, y, z]) [j, x, y, z] T.programs_have_one_result) [c1, c2])
+      | _ => raise MKTDS "unique"
     (* the program of (hj, hy, c) after the run r: c says that it has the result y for the result of r. After the identity nothing is put *)
     fun after hx (r : run) (hj, hy, c) : run =
-      if program_of r = T.form 1 [] then {program = hj, result = hy, computes = c} else
+      if program_of r = T.form 1 [] then
+        let val (x, u) = (element hx, result_of r)
+            val c' = if x = u then c
+                     else move (fn w => computes (element hj) w (element hy)) (unique (List.map member_set [T.program 1 [], hx, #result r]) (#computes r, #computes (input hx))) c
+        in {program = hj, result = hy, computes = c'} end else
       let val (x, u, y) = (element hx, result_of r, element hy)
           val (p, q) = (element hj, program_of r)
           val hs = [hj, #program r, hx, #result r, hy]
@@ -188,12 +197,6 @@ struct
     (* a run with another name for its result, from |- result = u *)
     fun renamed_result e (r : run) : run = let val x = case concl (#computes r) of Node (_, _, [Node (_, _, [_, Node (_, _, [x, _])]), _]) => x | _ => raise MKTDS "renamed_result"
       in {program = #program r, result = move is_tree e (#result r), computes = move (computes (program_of r) x) e (#computes r)} end
-
-    (* |- y = z, for two results of one program for one input *)
-    fun unique sets (c1, c2) = case (concl c1, concl c2) of
-        (Node (_, _, [Node (_, _, [j, Node (_, _, [x, y])]), _]), Node (_, _, [Node (_, _, [_, Node (_, _, [_, z])]), _])) =>
-          sym (impEs (at_with (List.map (is_set sets) [j, x, y, z]) [j, x, y, z] T.programs_have_one_result) [c1, c2])
-      | _ => raise MKTDS "unique"
 
     (* ---- recursion on numerals ----
        For programs j and k there is a program p with p(q, 0) = j(q) and p(q, S(n)) = k((q, n), p(q, n)).
