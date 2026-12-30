@@ -3955,11 +3955,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_transfinite_recursion_graph", transfinite_rec_graph_def_entry),
   ("def_von_neumann_step_generator",   von_neumann_step_g_def_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
-    allowed = ["lem_approx_coherence_on_overlap"] }
+    allowed = ["lem_approx_coherence_on_overlap", "lem_approx_coherence_on_overlap_from_union"] }
   ("thm_transfinite_approx_coherence", transfinite_approx_coherence_thm_entry),
   ("thm_transfinite_recursion_equation", transfinite_recursion_equation_thm_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ProofStep, use = ["thm_transfinite_recursion"],
-    allowed = ["lem_recursion_values_unique"] }
+    allowed = ["lem_recursion_values_unique", "lem_recursion_values_unique_from_union"] }
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),

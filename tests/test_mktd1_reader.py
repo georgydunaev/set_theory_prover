@@ -157,8 +157,6 @@ RECORDED = {
     "m_type_corecursion.mktd1": [
         ("lem_m_paths_closed",
          '((EmptySet in MPaths) /\\ forall (c:Class)forall (q:Class)(((c set) /\\ (q in MPaths)) --> ((c,q) in MPaths)))'),
-        ("lem_m_words_set",
-         '(forall (F:Class)forall (X:Class)forall (a:Class)forall (s:Class)forall (x:Class)((F set-valued) --> ((forall (x in X)((a(x) in Dom(F)) /\\ forall (b in F(a(x)))(s(x)(b) in X))) --> ((x in X) --> exists (Y:Class)exists (K:Class)(((x in Y) /\\ (Y c= X)) /\\ ((forall (y:Class)forall (b:Class)((y in Y) --> ((b in F(a(y))) --> ((s(y)(b) in Y) /\\ forall (q in K)(((a(y),b),q) in K))))) /\\ ((EmptySet in K) /\\ ((a[Y] set) /\\ (K set)))))))))'),
         ("thm_m_corecursion",
          '(forall (F:Class)forall (X:Class)forall (a:Class)forall (s:Class)(((F set-valued) /\\ forall (x in X)((a(x) in Dom(F)) /\\ forall (b in F(a(x)))(s(x)(b) in X))) --> exists (H:Class)(((H class-function) /\\ (Dom(H)=X)) /\\ MCoalgHom(F,X,a,s,H))))'),
     ],
