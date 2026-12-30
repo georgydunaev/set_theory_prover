@@ -386,4 +386,33 @@ Schema square_reached (uc : AllUniqueChoice K) (S c : Scalar) (S0 : 0 <= S) (c0 
                 (flt_eq K (S + 0) S (S + e) (B * B) (calc S + 0 = S by algebra) (eq_sym Scalar (B * B) (S + e) (snd b)) (flt_add_left K 0 e S e0))))))
         (vector_length em K E complete uc (S + e) (fadd_nonneg K S e S0 (fst e0)))))) ;
 
+Schema no_corner (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
+    (pos : IsPositive K E W g) (uc : AllUniqueChoice K) (q : Vec E) (iq : W q) (cm : ComparedNear K E W g q)
+    (X Y : Path K E) (t : Scalar) (a w : Vec E) (hx : HasSlopeAt K E X t a) (hy : HasSlopeAt K E Y 0 w) (z : X t =_E q) (z' : Y 0 =_E q)
+    (a1 : ((g q) a) a = 1) (w1 : ((g q) w) w = 1)
+    (b : Scalar) (b0 : 0 < b) (far : (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) -> s + s <= L))
+    : a =_E w :=
+  (or_elim (a -_E w =_E 0_E) (a -_E w ≠_E 0_E) (a =_E w) (e. (group_sub_zero (vecs E) a w e))
+    (n. (false_elim (a =_E w)
+        (flt_not_le K 0 (((g q) (a -_E w)) (a -_E w)) ((((pos q) iq) (a -_E w)) n)
+          (fle_eq K ((1 + 1) * (1 + 1) - ((g q) (a +_E w)) (a +_E w)) (((g q) (a -_E w)) (a -_E w))
+            (((g q) (a +_E w)) (a +_E w) - ((g q) (a +_E w)) (a +_E w)) 0
+            (eq_trans Scalar ((1 + 1) * (1 + 1) - ((g q) (a +_E w)) (a +_E w))
+              (((g q) a) a + ((g q) a) a + (((g q) w) w + ((g q) w) w) - ((g q) (a +_E w)) (a +_E w)) (((g q) (a -_E w)) (a -_E w))
+              (eq_trans Scalar ((1 + 1) * (1 + 1) - ((g q) (a +_E w)) (a +_E w)) (1 + 1 + (1 + 1) - ((g q) (a +_E w)) (a +_E w))
+                (((g q) a) a + ((g q) a) a + (((g q) w) w + ((g q) w) w) - ((g q) (a +_E w)) (a +_E w))
+                (calc (1 + 1) * (1 + 1) - ((g q) (a +_E w)) (a +_E w) = 1 + 1 + (1 + 1) - ((g q) (a +_E w)) (a +_E w) by algebra)
+                (eq_map2 Scalar Scalar Scalar (x. y. x + x + (y + y) - ((g q) (a +_E w)) (a +_E w)) 1 (((g q) a) a) 1 (((g q) w) w)
+                  (eq_sym Scalar (((g q) a) a) 1 a1) (eq_sym Scalar (((g q) w) w) 1 w1)))
+              (eq_sym Scalar (((g q) (a -_E w)) (a -_E w))
+                (((g q) a) a + ((g q) a) a + (((g q) w) w + ((g q) w) w) - ((g q) (a +_E w)) (a +_E w))
+                (sum_and_difference em K E complete hE W g m q iq a w)))
+            (calc ((g q) (a +_E w)) (a +_E w) - ((g q) (a +_E w)) (a +_E w) = 0 by algebra)
+            (fle_add K ((1 + 1) * (1 + 1)) (((g q) (a +_E w)) (a +_E w)) (-((g q) (a +_E w)) (a +_E w))
+              (square_reached em K E complete hE uc (((g q) (a +_E w)) (a +_E w)) (1 + 1)
+                ((((positive_nonneg em K E W g m pos) q) iq) (a +_E w)) (fadd_nonneg K 1 1 (fst (fzero_lt_one K)) (fst (fzero_lt_one K)))
+                (fn (B : Scalar) (B0 : 0 <= B) (l : ((g q) (a +_E w)) (a +_E w) < B * B) =>
+                  corner_estimate em K E complete hE W o g m pos uc q iq cm X Y t a w hx hy z z' b b0 far B B0 l)))))))
+    (em (a -_E w =_E 0_E))) ;
+
 End ;
