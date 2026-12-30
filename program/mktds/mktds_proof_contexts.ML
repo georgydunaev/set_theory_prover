@@ -94,11 +94,6 @@ struct
       in some_ q run (close_def_with names (q (program_of run)) (all_trees hs (impIs premises th))) end
     fun under_intro (m, x, c, u) (hf, h1, h2) = close_def_with [f] (under m x c u) (exInI f (conj (computes m (pair x c) vf) (proof u vf pa)) hf (andI2 h1 h2))
     fun with_formula h use = members (open_def h, fn (hf, h) => use (hf, andE1 h, andE2 h))
-    (* |- y = z, for two results of one program for one input *)
-    fun unique sets (c1, c2) = case (concl c1, concl c2) of
-        (Node (_, _, [Node (_, _, [j, Node (_, _, [x, y])]), _]), Node (_, _, [Node (_, _, [_, Node (_, _, [_, z])]), _])) =>
-          sym (impEs (at_with (List.map (is_set sets) [j, x, y, z]) [j, x, y, z] T.programs_have_one_result) [c1, c2])
-      | _ => raise MKTDS "unique"
     val [hx, ha, hb, hc, hh, hu, hv, hz] = List.map (assume o is_tree) [vx, va, vb, vc, vh, vu, vv, vz]
     val hm = assume (is_program vm)
 
