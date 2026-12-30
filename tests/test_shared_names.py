@@ -47,7 +47,7 @@ class TestSharedNames(unittest.TestCase):
         symbols = {s for p in files for s in re.findall(r'\b(?:TpSymbol|CpSymbol|TpBinder|CpBinder)[ (]*"([^"]+)"', text(p))}
         self.assertGreater(len(symbols), 50)
         self.assertEqual([s for s in sorted(symbols) if re.match(r"(axm|rul|thm|lem|stm|def)_", s)], [])
-        rules = {line.split("\t")[0] for line in text(ROOT / "docs/reference/proof_constructors.tsv").splitlines() if not line.startswith("#")}
+        rules = {line.split("\t")[0] for line in text(ROOT / "docs/reference/proof_constructors.tsv").splitlines() if line[:1] not in ("#", "\t", "")}
         self.separate(rules, symbols)
 
 
