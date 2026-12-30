@@ -6,7 +6,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions
 `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`; coded Peano arithmetic: `program/mktds/mktds_arithmetic.ML`;
 the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
 primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`; fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
-the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`;
+the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`, `program/mktds/mktds_recursive_selector.ML`;
 towers of theories: `program/mktds/mktds_theory_towers.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
@@ -79,7 +79,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | the same for PA | `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | the same in the form (7), "s(x) is a proof of ¬ x:⊥" | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
-| both forms for PA, by its own proof predicate | `consistency_scheme_provable_in_arithmetic`, `consistency_selector_is_total` | no hypotheses; the selector is a formula of PA, "the least proof"; that it is primitive recursive is not proved |
+| both forms for PA, by its own proof predicate | `consistency_scheme_provable_in_arithmetic`, `consistency_selector_is_total`, `selector_gives_least_proofs`, `selector_is_primitive_recursive` | no hypotheses; the selector is a formula of PA, "the least proof", and the function that it describes is primitive recursive |
 | ... as a selector proof ⟨s, v⟩ | `consistency_scheme_has_selector_proof` | hypothesis: s(n) and f(n) are what the selector and the scheme name at n (`isVerifier`) |
 | (7) gives (6), Section 4 | `explicit_gives_provable` | hypothesis: d proves b(a) from "t is a proof of a" |
 | {¬ x:□⊥} has no selector | `inconsistency_scheme_has_no_selector` | no term at all, primitive recursive or not |
@@ -102,7 +102,7 @@ is so, and h decides between two terms by the question whether r is a proof of b
 "⊥ ⟶ x is no proof of ⊥" to x, else q(x, ⊥).
 
 PA has only the terms of 0, S, + and ·, and the number of the numeral n as a code grows exponentially with n. So for PA the selector is a formula and not a
-term: section 7, step 10. That the formula `isProofFormula(e, a, b, d)` fits PA needs a map b that puts the numeral of the free variable into the formula:
+term: section 7, steps 10 and 11. That the formula `isProofFormula(e, a, b, d)` fits PA needs a map b that puts the numeral of the free variable into the formula:
 `open_provability`, and not `arithmetic_provability`, where b(e) says that the closure of e is provable.
 
 A primitive recursive function is given by a program on trees (`tree_programs`). Each program has exactly one result for each tree:
@@ -124,7 +124,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The selector of Section 3; that the selector of the consistency scheme of PA is primitive recursive; fixed points of `open_provability`, and with them
+The selector of Section 3; fixed points of `open_provability`, and with them
 {¬ x:□⊥} for PA; the coded theory MKTDS itself and its own consistency scheme.
 
 ## 7. The way to the proof predicate of PA
@@ -164,5 +164,9 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    so for the numeral of x. This is an induction along the numbers in the same way, where PA refutes each step of a rule that would lead to x. Then the
    formula "n is a proof of ⊥" satisfies `isProofFormula`: `falsity_proof_formula`. So PA proves that for each n the formula "n is no proof of ⊥" is provable:
    `consistency_scheme_provable_in_arithmetic`. The selector takes the least proof: `consistency_selector_is_total`.
+11. The selector is primitive recursive: done, `selector_is_primitive_recursive`. A least number need not be primitive recursive in general; here a bound is known. A
+   program decides in PA, number after number, which numbers are the numbers of true judgements, and gives the proofs. If n is no proof of ⊥, it so gets a proof in PA of this fact,
+   and from the tree of this proof a bound for its number. If n is a proof of ⊥, each formula has a proof that is a term in n. Below the bound it searches. PA proves
+   for each n that the result is the least proof: `selector_gives_least_proofs`.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

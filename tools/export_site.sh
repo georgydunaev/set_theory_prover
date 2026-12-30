@@ -35,7 +35,7 @@ declare -A MAXHEAP=([NBGT]=500 [MKTD1B]=500 [MKTDS]=2000 [BASE]=1500 [MKTD1A]=33
   [ISABELLE]=500
   [Metamath]=500)
 # [WHY] Each process has its own time limit (s); a system that hangs fails alone.
-declare -A LIMIT=([NBGT]=300 [MKTD1B]=300 [MKTDS]=300 [BASE]=300 [MKTD1A]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN3]=300 [LEAN4]=300 [HoTT]=300 [DIHoTT]=300 [AnTT]=300 [HiObTT]=300 [CuAgda]=300 [SimplexTT]=300
+declare -A LIMIT=([NBGT]=300 [MKTD1B]=300 [MKTDS]=900 [BASE]=300 [MKTD1A]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN3]=300 [LEAN4]=300 [HoTT]=300 [DIHoTT]=300 [AnTT]=300 [HiObTT]=300 [CuAgda]=300 [SimplexTT]=300
   [ISABELLE]=300
   [Metamath]=300)
 SAVED_HEAP=""

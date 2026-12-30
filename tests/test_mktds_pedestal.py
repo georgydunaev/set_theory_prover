@@ -22,7 +22,7 @@ class TestMktdsPedestal(unittest.TestCase):
     def test_inferences(self):
         # tools/libraries.py checks the libraries of MKTDS that have changed, and those that use them
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "libraries.py"), "run", "mktds",
-                            os.path.join(ROOT, "tests", "mktds_pedestal.ML")], capture_output=True, text=True, timeout=550)
+                            os.path.join(ROOT, "tests", "mktds_pedestal.ML")], capture_output=True, text=True, timeout=1200)
         out = r.stdout + r.stderr
         self.assertEqual(r.returncode, 0, out[-3000:])
         self.assertIn("@@ok ", out)

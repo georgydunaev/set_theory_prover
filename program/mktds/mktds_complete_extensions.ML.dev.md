@@ -68,7 +68,7 @@ numeral of x. The way, one file for each step:
 - `isProofFormula(e, a, open_provability, peano_arithmetic)` holds for a = ⊥ and a = "⊥ is provable". The last condition of the definition needs: if a is provable at one
   numeral, a is provable. That holds for these two, because no value of n_ matters, and not for each a.
 - `[WHY]` The selector is a formula: PA has no term for it. `code_least_proof(r, y)` says that y is the least proof of the formula with the number r at the numeral of n_.
-  `consistency_selector_is_total`: PA proves that for each n_ there is exactly one such y. That the function is primitive recursive is not proved.
+  `consistency_selector_is_total`: PA proves that for each n_ there is exactly one such y. That the function is primitive recursive: `mktds_decision_programs.ML.dev.md`.
 - The fixed points of `open_provability` are not proved. `consistency_scheme_not_strongly_provable_in_arithmetic` does not need them.
 
 ## Fixed points
