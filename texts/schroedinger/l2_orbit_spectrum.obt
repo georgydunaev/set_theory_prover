@@ -12,7 +12,7 @@
 #   translation_orbit_spectrum   the case chi_k(x) = x + c_k on K^n
 #
 # Proof: l2_potentials_converge.obt gives the convergence of the operators, orbit_spectrum.obt the rest.
-# NOT formalised: that minus the Laplacian is such an A, and the step from the spectrum of e^(-t(A + V)) to that of A + V.
+# That minus the Laplacian is such an A is proved in laplacian_translations.obt and used in laplace_schroedinger.obt. NOT formalised: the step from the spectrum of e^(-t(A + V)) to that of A + V.
 # How to read the names: as in l2_covariance.obt.
 use "l2_potentials_converge.obt";
 use "orbit_spectrum.obt";

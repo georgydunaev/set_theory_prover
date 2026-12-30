@@ -9,7 +9,7 @@
 # How to read the names: G with m, B, Q is the space L^2, R f v says that v is the class of f (l2_classes.obt); W and W' are the multiplications by V and by
 # V o chi; S and S' are the semigroups of A + W and A + W' (IsSymmetricGrowing, bounded_below_semigroup.obt), d(t) = e^(-Mt).
 # Proof: schroedinger_covariant of semigroup_compare.obt. That U is unitary, that its adjoint belongs to psi, and that U W = W' U are in ../integration/l2_pulled.obt.
-# NOT formalised: that minus the Laplacian is such an A, and the kernels.
+# That minus the Laplacian is such an A is proved in laplacian_translations.obt and used in laplace_schroedinger.obt. NOT formalised: the kernels.
 # Letters and premises: as in ../integration/l2_multiplier.obt and semigroup_compare.obt.
 use "semigroup_compare.obt";
 use "../integration/l2_power_space.obt";

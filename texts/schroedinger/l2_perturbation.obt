@@ -10,7 +10,7 @@
 # bounded_perturbation.obt proves this for any inner product space and any symmetric operator that is defined everywhere. Here the operator is found from V
 # (../integration/l2_multiplier.obt). L^2 is any space of the classes of square-integrable functions, for example L^2(K^n) with complex values
 # (../integration/l2_power_space.obt).
-# NOT formalised: that minus the Laplacian is a self-adjoint A on L^2(K^n). For such an A the semigroup e^(-t (A + V)) is in schroedinger_semigroup.obt.
+# For a self-adjoint A >= 0 the semigroup e^(-t (A + V)) is in schroedinger_semigroup.obt, and for A = minus the Laplacian on L^2(K^n) in laplace_schroedinger.obt.
 # Letters and premises: as in l2_multiplier.obt.
 use "bounded_perturbation.obt";
 use "../integration/l2_multiplier.obt";
