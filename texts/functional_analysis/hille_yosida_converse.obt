@@ -8,9 +8,12 @@
 # - slope0_grows: |x| <= |x + h A x|, so 1 + h A has at most one inverse, and it is a contraction;
 # - rest_close: w -> z is a contraction of E with the factor theta;
 # - exact_solution: x + h A x = w has a solution for each w. By the fixed point theorem of Banach there is u with u = w + z(u), and x = M(h)/h^2 for u solves it.
-# - generated_has_steps, generated_domain_dense: the theorem.
+# - inverses_exist: a linear A with |x| <= |x + h A x|, for which x + h A x = w can always be solved, has a family of inverses as in hille_yosida.obt;
+# - generated_has_steps, generated_domain_dense: the converse, and hille_yosida_both: both directions in one statement.
 #
 # [WHY] With the fixed point no limit of vectors in the domain is needed, so it is not used that the graph of A is closed.
+# Premises: E is complete, em (excluded middle), complete (the law of the supremum), cc (countable choice, for the integral of a continuous curve) and
+# uc (unique choice).
 use "generator_resolvents.obt";
 use "hille_yosida.obt";
 
@@ -465,5 +468,83 @@ Schema inverses_exist (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (
       (values_are_steps em K E (x. y. G x y) k a (fn (t : Scalar) (w : Vec E) => F (pair (t. Vec E) t w)) (fn (t : Scalar) (w : Vec E) => f (pair (t. Vec E) t w)))))
     ((uc (fn (p : (Sigma (t : Scalar) * Vec E)) (x : Vec E) => InverseValue em K E (x. y. G x y) k (fst p) (snd p) x))
       (fn (p : (Sigma (t : Scalar) * Vec E)) => (inverse_value_chosen em K E (x. y. G x y) k a s (fst p) (snd p))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (B : IsBanach K E) (cc : CountableChoice (Path K E))
+    (uc : UniqueChoice (Sigma (t : rel (ring K)) * el (vecs E)) (el (vecs E))) ;
+open normed_signs K ;
+
+# ---- the theorem ----
+
+# [WHY] Only one form of unique choice is a premise, the one of hille_yosida.obt; the two that are used above follow from it.
+Schema choice_for_numbers : UniqueChoice Scalar (Vec E) :=
+  (fn (R : (Pi (t : Scalar) -> (Pi (y : Vec E) -> prop))) (h : (Forall (t : Scalar) -> (Exists (y : Vec E) * Both ((R t) y) (Forall (z : Vec E) (k : (R t) z) -> z =_E y)))) =>
+    (exists_elim
+      (F. f. (exists_intro (F. (Forall (t : Scalar) -> (R t) (F t))) (fn (t : Scalar) => F (pair (t. Vec E) t 0_E)) (fn (t : Scalar) => f (pair (t. Vec E) t 0_E))))
+      ((uc (fn (p : (Sigma (t : Scalar) * Vec E)) (y : Vec E) => (R (fst p)) y)) (fn (p : (Sigma (t : Scalar) * Vec E)) => h (fst p))))) ;
+Schema choice_for_vectors : UniqueChoice (Vec E) (Vec E) :=
+  (fn (R : (Pi (x : Vec E) -> (Pi (y : Vec E) -> prop))) (h : (Forall (x : Vec E) -> (Exists (y : Vec E) * Both ((R x) y) (Forall (z : Vec E) (k : (R x) z) -> z =_E y)))) =>
+    (exists_elim
+      (F. f. (exists_intro (F. (Forall (x : Vec E) -> (R x) (F x))) (fn (x : Vec E) => F (pair (t. Vec E) 0 x)) (fn (x : Vec E) => f (pair (t. Vec E) 0 x))))
+      ((uc (fn (p : (Sigma (t : Scalar) * Vec E)) (y : Vec E) => (R (snd p)) y)) (fn (p : (Sigma (t : Scalar) * Vec E)) => h (snd p))))) ;
+
+Schema generated_combinations (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : KeepsCombinations K E (x. y. G x y) :=
+  proof
+    have to : (Forall (x y : Vec E) (h : G x y) -> HasSlope0 K E T x y) by fst (snd (snd (snd (snd g))))
+    have back : (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y) by snd (snd (snd (snd (snd g))))
+    show KeepsCombinations K E (x. y. G x y) by
+      (both (Forall (x x' y y' : Vec E) (g : G x y) (g' : G x' y') -> G (x +_E x') (y +_E y')) (Forall (c : Scalar) (x y : Vec E) (g : G x y) -> G (c x) (c y))
+        (fn (x x' y y' : Vec E) (h : G x y) (h' : G x' y') => (back (x +_E x') (y +_E y') (slope0_sum K E T (fst g) x y x' y' (to x y h) (to x' y' h'))))
+        (fn (c : Scalar) (x y : Vec E) (h : G x y) => (back (c x) (c y) (slope0_scaled K E T (fst g) c x y (to x y h)))))
+  qed ;
+
+Schema generated_solves (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T)
+    : SolvesAllSteps em K E (x. y. G x y) (generated_combinations em K E complete B cc uc (x. y. G x y) T g) :=
+  (fn (h : Scalar) (h0 : 0 < h) (w : Vec E) => (exists_elim
+    (x. i. (exists_elim
+      (y. j. (exists_intro (x. (Exists (y : Vec E) * Both (G x y) (x +_E h \Scaling_E y =_E w))) x
+        (exists_intro (y. Both (G x y) (x +_E h \Scaling_E y =_E w)) y
+          (both (G x y) (x +_E h \Scaling_E y =_E w) ((snd (snd (snd (snd (snd g))))) x y (fst j)) (snd j)))))
+      i))
+    (exact_solution em K E complete T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) B cc (choice_for_numbers em K E complete B cc uc)
+      (choice_for_vectors em K E complete B cc uc) h h0 w))) ;
+
+# If -A generates a contraction semigroup, then the inverses J(h) of 1 + h A exist for all h > 0 on the whole space, with |J(h) w| <= |w|.
+Schema generated_has_steps (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J) :=
+  (inverses_exist em K E (x. y. G x y) (generated_combinations em K E complete B cc uc (x. y. G x y) T g) uc
+    (fn (h : Scalar) (h0 : 0 < h) (x y : Vec E) (i : G x y) => (slope0_grows K E T (fst (snd (snd g))) h h0 x y ((fst (snd (snd (snd (snd g))))) x y i)))
+    (generated_solves em K E complete B cc uc (x. y. G x y) T g)) ;
+
+# And the domain of A is dense.
+Schema generated_domain_dense (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : MeetsEachBall K E (domainOf K E (x. y. G x y)) :=
+  (fn (w : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim
+    (x. i. (exists_elim
+      (y. j. (exists_intro (x. Both ((domainOf K E (x. y. G x y)) x) (IsNear K E e x w)) x
+        (both ((domainOf K E (x. y. G x y)) x) (IsNear K E e x w) (exists_intro (y. G x y) y ((snd (snd (snd (snd (snd g))))) x y j)) (snd i))))
+      (fst i)))
+    ((slope0_dense em K E complete T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) B cc (choice_for_numbers em K E complete B cc uc)) w e e0))) ;
+
+# Both directions in one statement: -A generates a contraction semigroup exactly if its domain is dense and its inverses J(h) exist for all h > 0 with |J(h) w| <= |w|.
+Schema hille_yosida_both (G(x : Vec E)(y : Vec E) : prop)
+    : Both
+      (Forall (h : (Exists (T : TimeFamily K E) * IsGeneratedBy K E (x. y. G x y) T)) ->
+        Both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J))
+      (Forall (h : Both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J)) ->
+        (Exists (T : TimeFamily K E) * IsGeneratedBy K E (x. y. G x y) T)) :=
+  (both
+    (Forall (h : (Exists (T : TimeFamily K E) * IsGeneratedBy K E (x. y. G x y) T)) ->
+      Both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J))
+    (Forall (h : Both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J)) ->
+      (Exists (T : TimeFamily K E) * IsGeneratedBy K E (x. y. G x y) T))
+    (fn (h : (Exists (T : TimeFamily K E) * IsGeneratedBy K E (x. y. G x y) T)) => (exists_elim
+      (T. g. (both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J)
+        (generated_domain_dense em K E complete B cc uc (x. y. G x y) T g) (generated_has_steps em K E complete B cc uc (x. y. G x y) T g)))
+      h))
+    (fn (h : Both (MeetsEachBall K E (domainOf K E (x. y. G x y))) (Exists (J : TimeFamily K E) * IsStepFamily K E (x. y. G x y) J)) => (exists_elim
+      (J. s. (exists_elim
+        (T. g. (exists_intro (T. IsGeneratedBy K E (x. y. G x y) T) T (fst g)))
+        (hille_yosida em K E complete B uc (x. y. G x y) J s (fst h))))
+      (snd h)))) ;
 
 End ;
