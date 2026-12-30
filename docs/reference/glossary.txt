@@ -81,6 +81,9 @@ A [[class]] that is an element of some class: isSet(X) ⟷ ∃Y. X ∈ Y, where 
 @ math/proper-class | Proper class
 A [[class]] that is not a [[set]]. Examples: V, the class of all sets, and ON, the class of all ordinals. A proper class is not an element of any class.
 
+@ math/abbreviated-connectives | Connectives as abbreviations
+A system whose formulas are made with implication, falsity and the universal quantifier has the other connectives as abbreviations: ¬p stands for p → ⊥, p ∨ q for ¬p → q, p ∧ q for ¬(p → ¬q), p ↔ q for (p → q) ∧ (q → p), and ∃x. p for ¬∀x. ¬p.
+
 @ math/bound-occurrence | Bound and free occurrences of a variable
 In ∀x φ, the quantifier introduces a variable named x. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free.
 

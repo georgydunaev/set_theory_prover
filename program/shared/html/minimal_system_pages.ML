@@ -8,6 +8,7 @@
 use "shared/libs/entry_names.ML";
 use "shared/html/displayed_names.ML";
 use "shared/html/marked_signs.ML";
+use "shared/html/sign_links.ML";
 use "shared/html/defining_axioms.ML";
 use "shared/html/discouraged_fields.ML";
 
@@ -19,8 +20,7 @@ struct
      statement in plain text. A formula may have names marked by DisplayedNames.mark and signs marked by MarkedSigns.sign *)
   type record = {kind : string, folder : string, badge : string * string, num : string,
                  name : string, fields : (string * string) list, text : string}
-  fun formula_cell text = if MarkedSigns.is_marked text then MarkedSigns.formula text
-                          else htDivA (htClass "formula-unicode") (DisplayedNames.html text)
+  val formula_cell = MarkedSigns.formula
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
      system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
   fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
@@ -49,25 +49,30 @@ struct
      json: more fields of a record in the JSON file, as JSON.
      also_in: the other systems that have an entry under the same name; it is asked when shared_theorems.ML has no row for the entry.
      entry_of: the entry that a sign for a symbol leads to, where no entry has the name of the symbol: the rule that introduces it.
-     entries: the name of the page that lists the entries. *)
+     entries: the name of the page that lists the entries.
+     signs: marks the signs of a formula that the printer of the system has left as plain text (sign_links.ML). *)
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
-                 also_in : string -> string list, entry_of : string -> string option, entries : string}
+                 also_in : string -> string list, entry_of : string -> string option, entries : string, signs : string -> string}
   val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, below = fn _ => [], json = fn _ => [],
-                           also_in = fn _ => [], entry_of = fn _ => NONE, entries = "entries.html"}
-  fun with_labels labels : extras =
+                           also_in = fn _ => [], entry_of = fn _ => NONE, entries = "entries.html", signs = fn s => s}
+  fun with_signs signs labels : extras =
     {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras, json = #json no_extras,
-     also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras}
+     also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras, signs = signs}
 
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records);
      citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
-  fun publish_with ({labels, levels, theory_file = given_theory_file, below, json, also_in, entry_of, entries = entries_name} : extras)
+  fun publish_with ({labels, levels, theory_file = given_theory_file, below, json, also_in, entry_of, entries = entries_name, signs} : extras)
               {system, generator, source, source_text : string option, subtitle, about, articles,
                citations : (string * string list) list, sections : (string * record list) list} =
     let
+      fun marked ({kind, folder, badge, num, name, fields, text} : record) : record =
+        {kind = kind, folder = folder, badge = badge, num = num, name = name, fields = fields,
+         text = if MarkedSigns.is_marked text then text else signs text}
+      val sections = List.map (fn (title, rs) => (title, List.map marked rs)) sections
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
         (system_index_page system, page_of "outline", page_of entries_name, page_of "library.json")
@@ -175,7 +180,7 @@ struct
         else raise Fail (source ^ ": the label of " ^ name ^ " names no entry of the pages")) labels
       fun record_table root (rc : record) =
         let
-          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html (address root) value))
+          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
           val inner =
             htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
@@ -286,6 +291,6 @@ struct
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end
-  fun publish_labelled labels = publish_with (with_labels labels)
+  fun publish_labelled signs labels = publish_with (with_signs signs labels)
   fun publish what = publish_with no_extras what
 end;

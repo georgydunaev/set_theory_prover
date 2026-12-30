@@ -400,7 +400,7 @@ in
       publish_with
         {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
          below = List.map (fn line => "where " ^ line) o below, json = json,
-         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries}
+         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries, signs = fn s => s}
         {system = system, generator = generator, source = source, source_text = source_text,
          subtitle = subtitle, articles = articles, citations = citations,
          about = about_html ^

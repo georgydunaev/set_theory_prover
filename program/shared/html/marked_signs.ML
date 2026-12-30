@@ -92,7 +92,8 @@ struct
   (* the html of a value of a field: its formulas in Unicode and in ASCII.
      The ASCII form is written as text; js/formula_display.js of the site gives it the links of the Unicode form. *)
   val pairs = ref 0
-  fun field_html address value =
+  (* signs: what marks the signs of a formula that has no marked ones yet, see sign_links.ML *)
+  fun field_html signs address value =
     if not (has open_field value) then value
     else
       let
@@ -101,9 +102,13 @@ struct
           in
             if String.isPrefix "n" text then html address body
             else
+              let val body = if is_marked body then body else signs body in
+              if not (is_marked body) then htDivA [htAttr "class" "formula-unicode"] (DisplayedNames.html body)
+              else
               let val id = "signs-" ^ Int.toString (!pairs) before pairs := !pairs + 1
               in htDivA [htAttr "class" "formula-unicode"] (htSpanA [htAttr "id" id] (html_with true address body)) ^
                  htDivA [htAttr "class" "formula-ansii"] (htCode (htSpanA [htAttr "data-signs" id] (html_escape (ascii body)))) end
+              end
           end
         fun piece p =
           let val (x, rest) = Substring.splitl (fn c => c <> close_field) (Substring.full p)
