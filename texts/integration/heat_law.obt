@@ -104,14 +104,14 @@ Schema weight_measurable : (IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => phi (snd 
   (lipschitz_measurable em K complete Plane I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (fn (p : Pt) => phi (snd p)) N N0 C (second_slope K Line Line phi N N0 sl) (fn (p : Pt) => (bd (snd p)))) ;
 Schema weighted_measurable : (IsMeasurable K Pt Bump2 I2 weighted) :=
   (measurable_product em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (bump_products K Plane) pr (pair_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB) (fn (p : Pt) => phi (snd p)) (weight_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd)) ;
-Schema weighted_bound (p : Pt) : |weighted p| <= C * pr p :=
+Schema weighted_below (p : Pt) : |weighted p| <= C * pr p :=
   (weight_below K (pr p) (phi (snd p)) C (pair_nonneg em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB p) (bd (snd p))) ;
 Schema bound_integrable : (IsIntegrable K Pt Bump2 I2 (fn (p : Pt) => C * pr p)) :=
   (exists_elim (S. r. (exists_intro (J. (IntegralIs K Pt Bump2 I2 (fn (p : Pt) => C * pr p) J)) (C * S) (integral_is_multiple em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) C pr S r)))
     (pair_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB)) ;
 Schema weighted_integrable : (IsIntegrable K Pt Bump2 I2 weighted) :=
   (measurable_is_integrable em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) (fn (p : Pt) => False) (null_empty K Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up)) weighted (weighted_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd)
-    (fn (p : Pt) => C * pr p) (bound_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd) (fn (p : Pt) (t : (Not False)) => (weighted_bound em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd p))) ;
+    (fn (p : Pt) => C * pr p) (bound_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd) (fn (p : Pt) (t : (Not False)) => (weighted_below em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd p))) ;
 Section (s D : (rel (ring K))) (s0 : 0 <= s) (e : s * (a + b) = b) (jD : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (a + b)) D))
     (psi : NumFun K (rel (ring K))) (jpsi : (Forall (y : (rel (ring K))) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (fn (w : (rel (ring K))) => (bell K d b) (w - y) * phi w) (psi y)))) ;
 Schema first_order (R y r : Scalar) (m : (IntegralIs K Scalar Bump I (slice K Scalar Scalar weighted y) r)) : (bell K d a) y * psi y = r :=
