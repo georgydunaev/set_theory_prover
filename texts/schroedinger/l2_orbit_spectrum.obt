@@ -109,3 +109,37 @@ End ;
 End ;
 End ;
 End ;
+
+# ---- the translations of K^n ----
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (a : Nat) ;
+let K := (cf_reals Z) ;
+open power_signs K J a ;
+open l2_signs Z Points Simple Power rpart ipart ;
+let x +_P c := (gadd (vecs (normedPower K a)) x c) ;
+let -_P c := (gneg (vecs (normedPower K a)) c) ;
+Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (UniqueChoice Nat Real)) (uc : (UniqueChoice Points Real))
+    (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring K)))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsL2Space Z Points Simple Power rpart ipart G m B Q R))
+    (V : (NumFun K Points)) (mV : (IsMeasurable K Points Simple Power V)) (M : Real) (T : (Pi (x : Points) -> prop)) (null : (IsNull K Points Simple Power T)) (b : (Forall (x : Points) -> (fle K (fabs K (V x)) M)))
+    (c : (Pi (k : Nat) -> Points)) (V' : (NumFun K Points)) (t : (Forall (x : Points) (o : (Not (T x))) -> (TendsTo K (fn (k : Nat) => (V (x +_P (c k)))) (V' x))))
+    (W : (Map G G)) (jW : (MapsVectors Fun InL2 G R (mulReal Z Points V) W)) (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z Points V') W'))
+    (U : (Pi (k : Nat) -> (Map G G))) (jU : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (c k)))) (U k))))
+    (U' : (Pi (k : Nat) -> (Map G G))) (jU' : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (-_P (c k))))) (U' k))))
+    (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (up : (UniqueChoice (Sigma (t : Real) * (el G)) (el G)))
+    (A : (Relation (mkInnerProductSpace Z G m B Q q))) (sA : (SelfAdjointGraph (mkInnerProductSpace Z G m B Q q) A)) (dA : (DenseDomain (mkInnerProductSpace Z G m B Q q) A)) (pA : (PositiveGraph (mkInnerProductSpace Z G m B Q q) A))
+    (M0 : (fle K (rzero (ring K)) M)) (d : (Pi (t : Real) -> Real)) (i : (IsDecay K M d)) (S S' : (Pi (t : Real) -> (Map G G)))
+    (gS : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) A W) d S))
+    (gS' : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) A W') d S'))
+    (keeps : (Forall (k : Nat) (x z : (el G)) (g : (A x z)) -> (A ((U k) x) ((U k) z))))
+    (cp : (CountableChoice (Path K (normedFrom (mkInnerProductSpace Z G m B Q q) n nq)))) (uv : (UniqueChoice Real (el G))) (ux : (UniqueChoice (el G) (el G)))
+    (r : Real) (r0 : (fle K (rzero (ring K)) r)) ;
+# V(. + c_k) -> V' outside of a null set: the spectrum of e^(-r(A + V')) is contained in that of e^(-r(A + V))
+Schema translation_orbit_spectrum (z : Number) (j : (InSpectrumOf (mkInnerProductSpace Z G m B Q q) (S' r) z)) : (InSpectrumOf (mkInnerProductSpace Z G m B Q q) (S r) z) :=
+  (l2_orbit_spectrum em Z complete Points Simple Power (power_simple_integral em Z complete rpart ipart join p J v a) rpart ipart join p cc un uc (bump_products K (normedPower K a))
+    (power_l2_laws em Z complete rpart ipart join p J v a cc un uc) G m B Q R s V mV M T null b
+    (fn (k : Nat) (x : Points) => (x +_P (c k))) (fn (k : Nat) (x : Points) => (x +_P (-_P (c k))))
+    (fn (k : Nat) => ((power_translated em K complete J v a) (c k))) (fn (k : Nat) => ((power_translated em K complete J v a) (-_P (c k))))
+    (fn (k : Nat) (x : Points) => (translated_back K (normedPower K a) (c k) x)) (fn (k : Nat) (x : Points) => (back_translated K (normedPower K a) (c k) x))
+    V' t W jW W' jW' U jU U' jU' q n nq h up A sA dA pA M0 d i S S' gS gS' keeps cp uv ux r r0 z j) ;
+End ;
+End ;
