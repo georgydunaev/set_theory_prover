@@ -18,9 +18,21 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # ---- squared distances ----
+# The difference of two vectors of E.
+# Example: (3, 4) - (3, 0) = (0, 4) in R^2.
 abbrevTerm vsub (x y : Vec) : Vec := x - y ;
+
+# |x - y|^2, the square of the distance of x and y.
+# Example: dsq((3, 4), (3, 0)) = 16 in R^2.
 abbrevTerm dsq (x y : Vec) : Real := sqnorm (vsub E x y) ;
+
+# e > 0, for a real number e.
+# Example: 1/2.
+# Counterexample: 0.
 abbrevFm pos (e : Real) := Positive Reals e ;
+
+# e/4.
+# Example: quarter(1) = 1/4.
 abbrevTerm quarter (e : Real) : Real := fquarter Reals e ;
 
 # |x - y|^2 = |y - x|^2, |x - x|^2 = 0, and |x - y|^2 = 0 gives x = y
@@ -64,14 +76,31 @@ Schema near_common (x y z : Vec) (e : Real) (h : dsq E y x <=_R quarter E e) (k 
     : dsq E x z <=_R e := dsq_near_trans E x y z e (dsq_near_flip E y x (quarter E e) h) k ;
 
 # ---- sequences ----
+# A sequence u(0), u(1), ... of vectors of E, given as a function of n.
+# Example: u(n) = (1/(n + 1), 0) in R^2.
 abbrevType Sequence := (Pi (n : Nat) -> Vec) ;
-# from N on, the terms of u are near x; from N on, they are near each other
+
+# From the number N on, the squared distance of the terms of u from x is at most e.
+# Example: u(n) = 1/(n + 1) in R, x = 0, e = 1/100, N = 9.
+# Counterexample: the same with N = 0, as u(0) = 1.
 abbrevFm TailNear (u : Sequence E) (x : Vec) (e : Real) (N : Nat) :=
   (Forall (k : Nat) -> dsq E (u (nadd N k)) x <=_R e) ;
+
+# From the number N on, the squared distance of any two terms of u is at most e.
+# Example: u(n) = 1/(n + 1) in R, e = 1/100, N = 9.
+# Counterexample: u(n) = (-1)^n with e = 1, for every N, as (1 - (-1))^2 = 4.
 abbrevFm TailSmall (u : Sequence E) (e : Real) (N : Nat) :=
   (Forall (k l : Nat) -> dsq E (u (nadd N k)) (u (nadd N l)) <=_R e) ;
+
+# x is the limit of the sequence u.
+# Example: u(n) = 1/(n + 1) in R with x = 0.
+# Counterexample: u(n) = (-1)^n, for every x.
 abbrevFm Converges (u : Sequence E) (x : Vec) :=
   (Forall (e : Real) (p : pos E e) -> (Exists (N : Nat) * TailNear E u x e N)) ;
+
+# The terms of u come as near to each other as one likes; no limit is named.
+# Example: each sequence that has a limit; in the rational numbers also 1, 1.4, 1.41, ..., which has no limit there.
+# Counterexample: u(n) = n in R.
 abbrevFm IsCauchy (u : Sequence E) :=
   (Forall (e : Real) (p : pos E e) -> (Exists (N : Nat) * TailSmall E u e N)) ;
 
@@ -98,12 +127,21 @@ Schema convergent_cauchy (u : Sequence E) (x : Vec) (h : Converges E u x) : IsCa
       ((h (quarter E e)) (fquarter_pos Reals e p)))) ;
 
 # ---- the inner product is continuous ----
+# The difference of two scalars of E.
+# Example: i - 1.
 abbrevTerm csub (a b : Complex) : Complex := a -_C b ;
+
 # for x' and y' with squared distance <= d from x and y, the squared distance of <x', y'> from <x, y> is <= e
+# x and y are vectors, e and d real numbers.
+# Example: in R with x = y = 0 and e = 1, d = 1, as |x' y'|^2 <= 1.
+# Counterexample: in R with x = y = 0 and e = 1, d = 4, as x' = y' = 2 gives 16.
 abbrevFm ProductsNear (x y : Vec) (e d : Real) :=
   (Forall (x' y' : Vec) (h : dsq E x' x <=_R d) (k : dsq E y' y <=_R d) ->
     sqabs (csub E (inner x' y') (inner x y)) <=_R e) ;
+
 # if y' is near y, then |y'|^2 <= 2 + 2 |y|^2 = (SquareBound E y)
+# Here "near" means |y' - y|^2 <= 1; the 1s are real numbers of E.
+# Example: SquareBound(0) = 2: a vector y' at a distance of at most 1 from 0 has |y'|^2 <= 1 <= 2.
 abbrevTerm SquareBound (y : Vec) : Real := 1_R +_R 1_R +_R (sqnorm y +_R sqnorm y) ;
 
 # <x' - x, y'> + <x, y' - y> = <x', y'> - <x, y>
@@ -200,6 +238,9 @@ Schema inner_product_continuous (x y : Vec) (e : Real) (p : pos E e)
       (fquarter_pos Reals e p))) ;
 
 # the numbers c 0, c 1, ... converge to z
+# c is a sequence of scalars of E, z a scalar.
+# Example: c(n) = i/(n + 1) with z = 0.
+# Counterexample: c(n) = i^n, for every z.
 abbrevFm ScalarsConverge (c : (Pi (n : Nat) -> Complex)) (z : Complex) :=
   (Forall (e : Real) (p : pos E e) ->
     (Exists (N : Nat) * (Forall (k : Nat) -> sqabs (csub E (c (nadd N k)) z) <=_R e))) ;
@@ -230,6 +271,9 @@ Schema limit_of_products (u v : Sequence E) (x y : Vec) (h : Converges E u x) (k
       (inner_product_continuous E x y e p))) ;
 
 # for x' with squared distance <= d from x, |x|^2 <= |x'|^2 + e
+# x is a vector, e and d are real numbers.
+# Example: in R, x = 1, e = 1 and d = 0.
+# Counterexample: in R, x = 1, e = 1/2 and d = 1, as x' = 0 has |x'|^2 + e = 1/2 < 1.
 abbrevFm SquaresNear (x : Vec) (e d : Real) :=
   (Forall (x' : Vec) (h : dsq E x' x <=_R d) -> sqnorm x <=_R sqnorm x' +_R e) ;
 
@@ -292,10 +336,20 @@ Schema square_continuous (x : Vec) (e : Real) (p : pos E e)
     (inner_product_continuous E x x (e *_R e) (fmul_pos Reals e e p p))) ;
 
 # ---- closed sets ----
+# y is an element of A whose squared distance from x is at most e.
+# Example: in R, A = the numbers > 0, x = 0, e = 1/100, y = 1/10.
+# Counterexample: the same with y = 0, which is not in A.
 abbrevFm PointNear (A : Subset (vectors E)) (x : Vec) (e : Real) (y : Vec) := Both (A y) (dsq E y x <=_R e) ;
+
 # the closure of A: for every e > 0 it has an element y with |y - x|^2 <= e
+# A is a subset of the vectors of E.
+# Example: in R the closure of the numbers x > 0 is that of the numbers x >= 0; the closure of the rational numbers is R.
 abbrevTerm Closure (A : Subset (vectors E)) : Subset (vectors E) :=
   (fn (x : Vec) => (Forall (e : Real) (p : pos E e) -> (Exists (y : Vec) * PointNear E A x e y))) ;
+
+# A contains its closure.
+# Example: the numbers x with 0 <= x <= 1 in R; each subspace of R^n.
+# Counterexample: the numbers x > 0, as 0 is in the closure.
 abbrevFm ClosedSet (A : Subset (vectors E)) := Included (vectors E) (Closure E A) A ;
 
 # A is contained in its closure, and the closure is closed.

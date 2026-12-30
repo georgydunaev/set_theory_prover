@@ -5,6 +5,10 @@
 # block are assumptions; inner_product_space_model.obt checks them for records.
 use "inner_product_space_laws.obt";
 
+# An element E consists of its scalars (field_of E), a ComplexField, the group of its vectors (vectors E), the multiplication by scalars (scale_of E),
+# the inner product (form_of E), the square of the norm (square_of E), and a proof of their laws (space_laws E).
+# Example: R^2 and C^2 with their usual inner products; l^2.
+# Counterexample: R^2 with the norm |x1| + |x2|: it is a normed space, but the norm comes from no inner product.
 Type InnerProductSpace
   Formation
     InnerProductSpace : type ;
@@ -73,21 +77,61 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # the groups of the vectors, of the complex and of the real numbers, and the operations, for a space E
+# C, the scalars of E as an additive group.
+# Example: for E = C^2 the complex numbers, for E = R^2 the real ones.
 abbrevTerm Cx : AbelianGroup := additive (cf_ring (field_of E)) ;
+
+# The real numbers that belong to the scalars of E, as an ordered field.
+# Example: for E = C^2 the real numbers.
 abbrevTerm RealField : OrderedField := cf_reals (field_of E) ;
+
+# R, the same real numbers as an additive group; the squares of the norms are in it.
+# Example: |x|^2 for a vector x of C^2.
 abbrevTerm Rx : AbelianGroup := additive (ring Reals) ;
+
+# The type of the vectors of E.
+# Example: (1, i) is a vector of E = C^2.
 abbrevType Vector := el (vectors E) ;
+
+# The type of all maps from the vectors of E to themselves; that such a map is linear or bounded is said separately.
+# Example: each matrix with 2 rows and 2 columns on C^2; also x -> x + a, which is not linear.
 abbrevType Operator := Map (vectors E) (vectors E) ;
+
+# The multiple c x of the vector x by the scalar c.
+# Example: i (1, i) = (i, -1) in C^2.
 abbrevTerm smul (c : Complex) (x : Vec) : Vec := ((scale_of E) c) x ;
-# <x, y>, and |x|^2 as a real number
+
+# The inner product <x, y>, a scalar of E. It is linear in y and conjugate linear in x.
+# Example: in C^2, <(1, i), (i, 1)> = i - i = 0.
 abbrevTerm ip (x y : Vec) : Complex := ((form_of E) x) y ;
+
+# |x|^2 = <x, x> as a real number.
+# Example: |(1, i)|^2 = 2 in C^2.
 abbrevTerm nsq (x : Vec) : Real := (square_of E) x ;
-# conj(z), |z|^2, and a real number as a complex one
+
+# The conjugate of the scalar z.
+# Example: cbar(2 + 3 i) = 2 - 3 i; it is z itself in a real space.
 abbrevTerm cbar (z : Complex) : Complex := (cf_conj (field_of E)) z ;
+
+# |z|^2 for a scalar z, as a real number.
+# Example: csq(3 + 4 i) = 25.
 abbrevTerm csq (z : Complex) : Real := (cf_square (field_of E)) z ;
+
+# The real number a as a scalar of E.
+# Example: in a complex space, 5 as 5 + 0 i.
 abbrevTerm creal (a : Real) : Complex := (cf_real (field_of E)) a ;
+
+# The product of two scalars of E.
+# Example: i i = -1 in a complex space.
 abbrevTerm ctimes (a b : Complex) : Complex := rmul (cf_ring (field_of E)) a b ;
+
+# The product of two real numbers that belong to E.
+# Example: 2 3 = 6.
 abbrevTerm rtimes (a b : Real) : Real := a *_Reals b ;
+
+# a <= b for two real numbers that belong to E.
+# Example: 1 <= 2.
+# Counterexample: 1 <= 0.
 abbrevFm le (a b : Real) := a <=_Reals b ;
 
 # ---- the laws, by name ----

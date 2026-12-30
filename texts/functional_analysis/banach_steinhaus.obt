@@ -13,6 +13,9 @@ use "operators_complete.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# a is a sequence of numbers of K, C a number.
+# Example: a(n) = 1/(n + 1) with C = 1.
+# Counterexample: a(n) = n, for every C.
 abbrevFm AllBelow (a(n : Nat) : Scalar) (C : Scalar) := (Forall (n : Nat) -> a n <= C) ;
 Schema one_more_value (a(n : Nat) : Scalar) (N : Nat) (C : Scalar) (h : AllBelow K (k. a (nadd (succ N) k)) C)
     : AllBelow K (k. a (nadd N k)) (max (a N) C) :=

@@ -51,6 +51,9 @@ Schema square_on_line (w v : Vec) (t : Real)
           =_R (t *_R sqnorm v +_R Cross E w v) *_R t
               by rmul_comm (ring Reals) t (t *_R sqnorm v +_R Cross E w v)) ;
 
+# w is no longer than w + t v for 0 < t <= 1; w and v are vectors of E.
+# Example: in R^2, w = (0, 1) and v = (1, 0).
+# Counterexample: w = 1 and v = -1 in R, as w + v = 0.
 abbrevFm ShortestOnLine (w v : Vec) :=
   (Forall (t : Real) (p : pos E t) (q : t <=_R 1_R) -> sqnorm w <=_R sqnorm (w + complex t * v)) ;
 
@@ -134,6 +137,9 @@ Schema cross_of_multiple (x y : Vec)
           by sym group_hom_neg R C (r. complex r) (r. s. creal_add E r s) (sqabs (inner x y) +_R sqabs (inner x y)))) ;
 
 # |y| <= |a x + y| for every number a
+# x and y are vectors of E; this holds exactly if they are orthogonal.
+# Example: x = (1, 0) and y = (0, 1) in R^2.
+# Counterexample: x = y = (1, 0), with a = -1.
 abbrevFm ShortestShift (x y : Vec) := (Forall (a : Complex) -> sqnorm y <=_R sqnorm (a * x + y)) ;
 
 # Proposition 7.2.2 (a)
@@ -189,7 +195,13 @@ Schema norms_from_orthogonal (x y : Vec) (e : inner x y =_C 0_C) : ShortestShift
 
 # ---- convex sets, Definition 7.2.3, and Lemma 7.2.6 ----
 # t x + (1 - t) y
+# The point of the segment from y (t = 0) to x (t = 1).
+# Example: for t = 1/2 the middle of x and y.
 abbrevTerm between (t : Real) (x y : Vec) : Vec := complex t * x + complex (1_R -_R t) * y ;
+
+# With x and y the set A contains the whole segment between them.
+# Example: a disc, a line, a subspace.
+# Counterexample: a circle without its inside; the set of two different points.
 abbrevFm Convex (A : Subset (vectors E)) :=
   (Forall (x y : Vec) (a : A x) (b : A y) (t : Real) (p : 0_R <=_R t) (q : t <=_R 1_R) ->
     A (between E t x y)) ;

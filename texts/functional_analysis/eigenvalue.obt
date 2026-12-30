@@ -18,8 +18,14 @@ use "riesz.obt";
 Section (K : AbelianGroup) ;
 open groups_signs ;
 
+# mul is the product of the scalars K; one may divide by each c that is not 0.
+# Example: the real and the complex numbers.
+# Counterexample: the integers modulo 6, where 2 3 = 0 3, but 2 is not 0 and 3 is not 0.
 abbrevFm Cancels (mul : Scaling K K) :=
   (Forall (a b c : el K) (e : (mul a) c =_K (mul b) c) -> Or (a =_K b) (c =_K 0_K)) ;
+
+# conj is an involution of the scalars K, and mul is a product by which one can cancel.
+# Example: the complex numbers with their conjugation; the real numbers with the identity.
 abbrevFm ConjugateField (conj : Map K K) (mul : Scaling K K) := (And (i : Involution K conj) * Cancels K mul) ;
 
 End ;
@@ -28,19 +34,37 @@ Section (H : AbelianGroup) (K : AbelianGroup) ;
 open groups_signs ;
 
 # a vector space with an inner product over a field with conjugation
+# H are the vectors, K the scalars, scale and mul the multiplications in H and in K, g the inner product.
+# Example: C^2 with <x, y> = conj(x1) y1 + conj(x2) y2.
 abbrevFm InnerSpace (conj : Map K K) (scale : Scaling K H) (mul : Scaling K K) (g : Form H K) :=
   (And (f : ConjugateField K conj mul) (v : VectorLaws H K scale) * InnerProduct H K conj scale mul g) ;
 
 # the x with T x = l x; an eigenvector is one that is not 0
+# T is a map of H into itself, l a scalar.
+# Example: for T(x1, x2) = (2 x1, 3 x2) on R^2 and l = 2 the first axis; for l = 5 only 0.
 abbrevTerm Eigenspace (scale : Scaling K H) (T : Map H H) (l : el K) : Subset H :=
   (fn (x : el H) => T x =_H (scale l) x) ;
+
+# T x = l x, and x is not 0; l is then an eigenvalue of T.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2, l = 2, x = (1, 0).
+# Counterexample: x = (1, 1) for the same T, as T x = (2, 3) is no multiple of x.
 abbrevFm Eigenvector (scale : Scaling K H) (T : Map H H) (l : el K) (x : el H) :=
   (And (e : (Eigenspace H K scale T l) x) * x ≠_H 0_H) ;
+
 # S is the adjoint of T and commutes with it: T is normal, Definition 7.4.9
+# g is the inner product; the adjoint S is an argument, as it is not defined as a function here.
+# Example: T = a rotation of the plane, S = the rotation back.
+# Counterexample: T(x1, x2) = (x2, 0) and S(x1, x2) = (0, x1) on R^2: S(T x) = (0, x2), but T(S x) = (x1, 0).
 abbrevFm Normal (g : Form H K) (S T : Map H H) := (And (a : Adjoint H K g S T) * Commute H S T) ;
-# the operator T - c, and that x is orthogonal to every T y
+
+# The operator T - c, the map x -> T x - c x.
+# Example: for T(x1, x2) = (2 x1, 3 x2) on R^2 and c = 2 it is (x1, x2) -> (0, x2).
 abbrevTerm Shift (scale : Scaling K H) (T : Map H H) (c : el K) : Map H H :=
   (fn (x : el H) => T x -_H (scale c) x) ;
+
+# <x, T y> = 0 for each y: x is orthogonal to every value of T.
+# Example: x = (0, 1) and T(x1, x2) = (x1, 0) on R^2.
+# Counterexample: x = (1, 0) for the same T.
 abbrevFm OrthogonalToRange (g : Form H K) (x : el H) (T : Map H H) :=
   (Forall (y : el H) -> (g x) (T y) =_K 0_K) ;
 

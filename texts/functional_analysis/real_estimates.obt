@@ -11,9 +11,14 @@ use "../common/ordered_field_estimates.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 
+# e is a number of the ordered field K, such as the real numbers.
+# Example: 1/2.
+# Counterexample: 0.
 abbrevFm Positive (e : Scalar) := 0 < e ;
 
 # e/4
+# A quarter of the number e.
+# Example: fquarter(1) = 1/4. Two of them, used in the inequality |x - z|^2 <= 2 |x - y|^2 + 2 |y - z|^2, give e.
 abbrevTerm fquarter (e : Scalar) : Scalar := half * (half * e) ;
 
 # 1/2 + 1/2 = 1
@@ -78,6 +83,9 @@ Schema fzero_of_small (a : Scalar) (n : 0 <= a) (h(e : Scalar)(p : Positive K e)
     n) ;
 
 # d is so small that d p <= e; also 0 < d <= 1
+# p, e and d are numbers of K.
+# Example: for p = 10 and e = 1, d = 1/10.
+# Counterexample: for p = 10 and e = 1, d = 1/2, as d p = 5.
 abbrevFm SmallFactor (p e d : Scalar) := Both (Positive K d) (Both (d <= 1) (d * p <= e)) ;
 
 # 0 <= p and 0 < e give 0 < e + p
@@ -121,9 +129,20 @@ Schema fnonpos_of_multiples (a p : Scalar) (p0 : 0 <= p)
 
 # ---- the infimum ----
 
+# S is a set of numbers, given as a property of a number x; b need not be in S.
+# Example: b = 0 and b = -1 are lower bounds of the set of all x > 0.
+# Counterexample: b = 1 is none, as 1/2 > 0.
 abbrevFm LowerBound (S(x : Scalar) : prop) (b : Scalar) := (Forall (x : Scalar) (h : S x) -> b <= x) ;
+
+# The set S has an element x <= b.
+# Example: S = the numbers x > 0 and b = 1/10.
+# Counterexample: the same S and b = 0.
 abbrevFm ElementBelow (S(x : Scalar) : prop) (b : Scalar) := (Exists (x : Scalar) * Both (S x) (x <= b)) ;
+
 # d is a lower bound of S, and for each e > 0 some element of S is <= d + e
+# S is a set of numbers of K, d a number.
+# Example: 0 is the infimum of the numbers x > 0, though it is not one of them.
+# Counterexample: -1 is a lower bound of them, but not the infimum, as no such x is <= -1 + 1/2.
 abbrevFm IsInfimum (S(x : Scalar) : prop) (d : Scalar) :=
   Both (LowerBound K S d) (Forall (e : Scalar) (p : Positive K e) -> ElementBelow K S (d + e)) ;
 

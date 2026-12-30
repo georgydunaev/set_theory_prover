@@ -18,6 +18,8 @@ use "hilbert_is_banach.obt";
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# The operator x -> <z, x> u: its values are multiples of u.
+# Example: in R^2, z = (1, 0) and u = (0, 1) give (x1, x2) -> (0, x1).
 abbrevTerm alongVector (z u : Vec) : Operator E := (fn (x : Vec) => inner z x * u) ;
 # |<z, x> u| <= |z| |x| |u|
 Schema along_norm (n : Map (vectors E) R) (nq : NormOf E n) (z x u : Vec)
@@ -150,7 +152,14 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# The vectors y with n(y) <= 1, each with a proof of it; n is the norm of E.
+# Example: y = (1/2, 0) in R^2 with the usual norm.
+# Counterexample: y = (2, 0).
 abbrevType UnitBallPoint (n : Map (vectors E) R) := (Sigma (y : Vec) * n y <=_Reals 1_R) ;
+
+# <T x, y> = <x, T y> for all x and y.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2.
+# Counterexample: the quarter turn T(x1, x2) = (-x2, x1) on R^2.
 abbrevFm IsSymmetricOperator (T : Operator E) := Adjoint (vectors E) C (form_of E) T T ;
 Schema symmetric_pointwise (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator E) (s : IsSymmetricOperator E T)
     (u x y : Vec) (h : n y <=_Reals 1_R) : n (inner (T y) x * u) <=_Reals n (T x) *_Reals n u :=

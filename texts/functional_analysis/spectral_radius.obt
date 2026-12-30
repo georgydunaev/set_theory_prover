@@ -71,6 +71,10 @@ Schema quotient_lt (c y : Scalar) (y0 : 0 < y) (x : Scalar) (h : c < y * x) : c 
     (fle_or_lt K x (c * inv y))) ;
 Schema quotient_pos (c : Scalar) (c0 : 0 < c) (y : Scalar) (y0 : 0 < y) : 0 < c * inv y :=
   fmul_pos K c (inv y) c0 (finv_pos K y y0) ;
+
+# Each c < r^n lies below t^n for some t with 0 <= t < r.
+# Example: r = 1 and n = 2: for c = 1/4 take t = 1/2.
+# Counterexample: r = 0, as there is no t with 0 <= t < 0.
 abbrevFm PowerFromBelow (r : Scalar) (n : Nat) :=
   (Forall (c : Scalar) (p : c < powered K r 1 n) ->
     (Exists (t : Scalar) * Both (Both (0 <= t) (t < r)) (c <= powered K t 1 n))) ;
@@ -139,13 +143,31 @@ open normed_signs K ;
 
 # ---- powers of an operator ----
 
+# T^n: the map T applied n times.
+# Example: for T x = 2 x and n = 3 it is x -> 8 x.
 abbrevTerm operatorPower (T : Fun K E E) (n : Nat) : Fun K E E := (fn (x : Vec E) => (iterates K E T x) n) ;
+
+# |T^n x| <= C |x| for all x.
+# Example: T x = 2 x with n = 3 and C = 8.
+# Counterexample: T x = 2 x with n = 3 and C = 4.
 abbrevFm PowerBound (T : Fun K E E) (n : Nat) (C : Scalar) := BoundedBy K E E (operatorPower K E T n) C ;
+
+# t >= 0, and t^n is at most as large as each bound of T^n, for n >= 1.
+# Example: T x = 2 x on R with t = 1 or t = 2.
+# Counterexample: T x = 2 x on R with t = 3.
 abbrevFm BelowPowerBounds (T : Fun K E E) (t : Scalar) :=
   (Both (0 <= t)
     (Forall (n : Nat) (C : Scalar) (h : 0 <= C) (b : PowerBound K E T (succ n) C) ->
       powered K t 1 (succ n) <= C)) ;
+
+# T^n has the bound q^n for all large n.
+# Example: T x = 2 x on R with q = 2; T(x1, x2) = (x2, 0) on R^2 with q = 0, as T^2 = 0.
+# Counterexample: T x = 2 x on R with q = 1.
 abbrevFm PowersBelow (T : Fun K E E) (q : Scalar) := Eventually (n. PowerBound K E T n (powered K q 1 n)) ;
+
+# r is the number to which |T^n|^(1/n) goes.
+# Example: T x = 2 x on R with r = 2; T(x1, x2) = (x2, 0) on R^2 with r = 0, though |T| = 1.
+# Counterexample: the second T with r = 1.
 abbrevFm IsSpectralRadius (T : Fun K E E) (r : Scalar) :=
   Both (BelowPowerBounds K E T r) (Forall (q : Scalar) (h : r < q) -> PowersBelow K E T q) ;
 Schema power_shift (T : Fun K E E) (x : Vec E) (n : Nat) : (iterates K E T (T x)) n =_E T ((iterates K E T x) n) :=
@@ -216,6 +238,8 @@ Schema supremum_below_bounds (T : Fun K E E) (r : Scalar) (s : IsSupremum K (t. 
 
 # ---- |T^p| <= t^p for one p >= 1 gives |T^n| <= G t^n for all n ----
 
+# t^(j-1) |x| + t^(j-2) |T x| + ... + |T^(j-1) x|, for a number t.
+# Example: for T x = 2 x on R, t = 1, j = 2 and x = 1 it is 1 + 2 = 3.
 abbrevTerm trickNorm (T : Fun K E E) (t : Scalar) (j : Nat) (x : Vec E) : Scalar :=
   nat_rec (j. Scalar) 0 (j. h. t * h + |(iterates K E T x) j|_E) j ;
 
@@ -349,6 +373,10 @@ Schema trick_lower (T : Fun K E E) (t : Scalar) (t0 : 0 <= t) (x : Vec E) (i : N
         (fle_add_nonneg K (t * trickNorm K E T t (succ i) x) (|(iterates K E T x) (succ i)|_E)
           (norm_nonneg K E ((iterates K E T x) (succ i))))))
     i) ;
+
+# This sum is at most D |x| for all x, and D >= 0.
+# Example: T x = 2 x on R, t = 1, j = 2, D = 3.
+# Counterexample: the same with D = 2.
 abbrevFm TrickBound (T : Fun K E E) (t : Scalar) (j : Nat) (D : Scalar) :=
   Both (0 <= D) (Forall (x : Vec E) -> trickNorm K E T t j x <= D * |x|_E) ;
 Schema trick_upper (T : Fun K E E) (M : Scalar) (M0 : 0 <= M) (b : BoundedBy K E E T M) (t : Scalar) (t0 : 0 <= t)

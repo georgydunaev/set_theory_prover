@@ -13,6 +13,9 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # r is |x|
+# r is a real number >= 0 with r^2 = <x, x>, for a vector x of E.
+# Example: x = (3, 4) in R^2 and r = 5.
+# Counterexample: the same x and r = -5.
 abbrevFm IsNorm (x : Vec) (r : Real) := IsSquareRoot Reals (sqnorm x) r ;
 
 # every vector has exactly one norm

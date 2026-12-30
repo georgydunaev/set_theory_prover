@@ -16,22 +16,48 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # every x has a part in M
+# M is a set of vectors of E. For a closed subspace of a Hilbert space it is the projection theorem.
+# Example: the first axis in R^2.
+# Counterexample: in l^2, M = the sequences with only finitely many terms other than 0: only 0 is orthogonal to M, so x = (1, 1/2, 1/4, ...) has no part
+# in M.
 abbrevFm HasParts (M : Subset (vectors E)) := (Forall (x : Vec) -> (Exists (u : Vec) * PartIn E M x u)) ;
-# (ii) P_V P_U = P_U and (iii) P_U P_V = P_U
+
+# (ii) P_V P_U = P_U, where P_U x is the part u of x in U, and w is the part of u in V.
+# Example: in R^3, U = the first axis and V = the plane x3 = 0.
+# Counterexample: U and V exchanged.
 abbrevFm KeepsParts (U V : Subset (vectors E)) :=
   (Forall (x u w : Vec) (a : PartIn E U x u) (b : PartIn E V u w) -> w = u) ;
+
+# (iii) P_U P_V = P_U: the part in U of the part v in V is the part u of x in U.
+# Example: the same U and V as in KeepsParts.
+# Counterexample: U and V exchanged.
 abbrevFm PartsOfParts (U V : Subset (vectors E)) :=
   (Forall (x u v w : Vec) (a : PartIn E U x u) (b : PartIn E V x v) (c : PartIn E U v w) -> w = u) ;
+
 # (iv) (P_V - P_U)^2 = P_V - P_U: here p is the part of P_V x - P_U x in V, and q the part in U
+# The arguments U and V are sets of vectors of E.
+# Example: the same U and V as in KeepsParts, where P_V - P_U is the projection onto the second axis.
+# Counterexample: U and V exchanged: the square of P_V - P_U is then minus this map.
 abbrevFm DifferenceIdempotent (U V : Subset (vectors E)) :=
   (Forall (x u v p q : Vec) (a : PartIn E U x u) (b : PartIn E V x v) (c : PartIn E V (vsub E v u) p) (d : PartIn E U (vsub E v u) q) ->
     vsub E p q = vsub E v u) ;
+
 # r is the real number <u, x>
+# u and x are vectors, r a real number.
+# Example: u = (1, 0) and x = (3, 4) in R^2 with r = 3.
+# Counterexample: u = 1 and x = i in C, where <u, x> = i is not real.
 abbrevFm FormValue (u x : Vec) (r : Real) := complex r =_C inner u x ;
-# (v) <P_U x, x> <= <P_V x, x>: these are real numbers r and s; (vi) |P_U x|^2 <= |P_V x|^2
+
+# (v) <P_U x, x> <= <P_V x, x>: these are the real numbers r and s.
+# Example: the same U and V as in KeepsParts.
+# Counterexample: U and V exchanged, for x = (0, 1, 0).
 abbrevFm FormsOrdered (U V : Subset (vectors E)) :=
   (Forall (x u v : Vec) (r s : Real) (a : PartIn E U x u) (b : PartIn E V x v) (h : FormValue E u x r) (k : FormValue E v x s) ->
     r <=_R s) ;
+
+# (vi) |P_U x|^2 <= |P_V x|^2.
+# Example: the same U and V as in KeepsParts.
+# Counterexample: U and V exchanged, for x = (0, 1, 0).
 abbrevFm SquaresOrdered (U V : Subset (vectors E)) :=
   (Forall (x u v : Vec) (a : PartIn E U x u) (b : PartIn E V x v) -> sqnorm u <=_R sqnorm v) ;
 
@@ -331,6 +357,8 @@ Schema difference_included (U V : Subset (vectors E)) (s : SubspaceOf E U) (t : 
 
 # ---- Proposition 7.2.12 ----
 # (i) => (ii) => (iii) => (vi) => (v) => (iv) => (i)
+# The six implications of the circle, for the sets U and V. So one of the statements gives all the others.
+# Example: it holds for any two closed subspaces of a Hilbert space.
 abbrevFm OrderCircle (U V : Subset (vectors E)) :=
   (Both
     (Forall (h : Included (vectors E) U V) -> KeepsParts E U V)

@@ -33,6 +33,8 @@ Section (H : AbelianGroup) ;
 open groups_signs ;
 
 # q(x + y) - q(x - y), for a function q that will be |x|^2
+# q is a function from the group H to the numbers of the ordered field K.
+# Example: for q(x) = x^2 on R it is (x + y)^2 - (x - y)^2 = 4 x y.
 abbrevTerm polar (K : OrderedField) (q(x : el H) : rel (ring K)) (x y : el H) : rel (ring K) :=
   rsub (ring K) (q (x +_H y)) (q (x -_H y)) ;
 
@@ -299,8 +301,15 @@ Schema fle_half_self (s : Scalar) (h : s <= half * s) : s <= 0 :=
       (fle_add_both K s (half * s) s (half * s) h h))) ;
 
 # 0 <= c <= 1
+# c is a number of K.
+# Example: c = 1/2.
+# Counterexample: c = 2.
 abbrevFm InUnit (c : Scalar) := Both (0 <= c) (c <= 1) ;
+
 # t is |f(c)| for a c in [0, 1]
+# f is a function from the numbers of K to themselves.
+# Example: for f(c) = 2 c, each t with 0 <= t <= 2.
+# Counterexample: for f(c) = 2 c, t = 3.
 abbrevFm UnitValue (f(x : Scalar) : Scalar) (t : Scalar) :=
   (Exists (c : Scalar) * Both (InUnit K c) (t = |f c|)) ;
 
@@ -379,10 +388,19 @@ open normed_signs K ;
 
 # ---- the inner product of a norm ----
 
+# |x|^2 for a vector x of the normed space E over K.
+# Example: 25 for (3, 4) in R^2 with the usual norm.
 abbrevTerm normSquare (x : Vec E) : Scalar := |x|_E * |x|_E ;
+
 # |x + y|^2 - |x - y|^2
+# x and y are vectors of E.
+# Example: 4 (x1 y1 + x2 y2) in R^2 with the usual norm.
 abbrevTerm normPolar (x y : Vec E) : Scalar := polar (vecs E) K (u. normSquare K E u) x y ;
+
 # |x + y|^2 + |x - y|^2 = 2 |x|^2 + 2 |y|^2 for all x and y
+# In words: the squares of the two diagonals of a parallelogram have the same sum as the squares of its four sides.
+# Example: R^2 with the usual norm.
+# Counterexample: R^2 with the norm |x1| + |x2|: for x = (1, 0) and y = (0, 1) the left side is 4 + 4, the right side 2 + 2.
 abbrevFm ParallelogramLaw :=
   (Forall (x y : Vec E) ->
     normSquare K E (x +_E y) + normSquare K E (x +_E (-_E y)) = normSquare K E x + normSquare K E x + (normSquare K E y + normSquare K E y)) ;
@@ -446,6 +464,8 @@ Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 # <c x, y> - c <x, y>, without the division by 4: additive in c, 0 for c = 1, and bounded for c in [0, 1]
+# c is a number, x and y are vectors of E. If the norm comes from an inner product, it is 0 for all c.
+# Example: 0 for all x, y and c in R^2 with the usual norm.
 abbrevTerm scaleDefect (x y : Vec E) (c : Scalar) : Scalar :=
   normPolar K E (c *_E x) y - c * normPolar K E x y ;
 Schema scale_defect_add (par : ParallelogramLaw K E) (x y : Vec E) (c d : Scalar)
@@ -595,15 +615,36 @@ Schema polar_diagonal (par : ParallelogramLaw K E) (x : Vec E)
 # ---- Proposition 7.1.11 ----
 
 # <x, y> = (|x + y|^2 - |x - y|^2) / 4
+# half is 1/2.
+# Example: x1 y1 + x2 y2 in R^2 with the usual norm.
 abbrevTerm normForm (x y : Vec E) : Scalar := half * (half * normPolar K E x y) ;
 
-# g is an inner product with g(x, x) = |x|^2: symmetric, additive and homogeneous in the first argument. As |x| = 0 only for x = 0, it is definite.
+# g(x, y) = g(y, x), for a function g of two vectors of E with values in K. This and the next three say together that g is an inner product with g(x, x)
+# = |x|^2; as |x| = 0 only for x = 0, it is definite.
+# Example: g(x, y) = x1 y1 + x2 y2 on R^2.
+# Counterexample: g(x, y) = x1 y2.
 abbrevFm FormSymmetric (g(x : Vec E)(y : Vec E) : Scalar) := (Forall (x y : Vec E) -> g x y = g y x) ;
+
+# g is additive in its first argument.
+# Example: g(x, y) = x1 y1 + x2 y2 on R^2.
+# Counterexample: g(x, y) = x1 y1 + 1.
 abbrevFm FormAdditive (g(x : Vec E)(y : Vec E) : Scalar) :=
   (Forall (x x' y : Vec E) -> g (x +_E x') y = g x y + g x' y) ;
+
+# g(c x, y) = c g(x, y) for each number c of K.
+# Example: g(x, y) = x1 y1 + x2 y2 on R^2.
+# Counterexample: g(x, y) = |x1| y1, as c = -1 gives no change of sign.
 abbrevFm FormHomogeneous (g(x : Vec E)(y : Vec E) : Scalar) :=
   (Forall (c : Scalar) (x y : Vec E) -> g (c *_E x) y = c * g x y) ;
+
+# g(x, x) = |x|^2, so the norm of E comes from g.
+# Example: g(x, y) = x1 y1 + x2 y2 on R^2 with the usual norm.
+# Counterexample: the same g on R^2 with the norm |x1| + |x2|.
 abbrevFm FormOfNorm (g(x : Vec E)(y : Vec E) : Scalar) := (Forall (x : Vec E) -> g x x = normSquare K E x) ;
+
+# g is a real inner product, and the norm of E is that of g.
+# Example: R^2 with the usual norm and g(x, y) = x1 y1 + x2 y2.
+# Counterexample: R^2 with the norm |x1| + |x2| has no such g, as ParallelogramLaw fails.
 abbrevFm InnerProductOfNorm (g(x : Vec E)(y : Vec E) : Scalar) :=
   Both (FormSymmetric K E g) (Both (FormAdditive K E g) (Both (FormHomogeneous K E g) (FormOfNorm K E g))) ;
 

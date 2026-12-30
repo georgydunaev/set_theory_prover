@@ -12,15 +12,37 @@ use "projection.obt";
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# <P x, w> = 0 for each x and each w with P w = 0; P is a map of E into itself.
+# Example: P(x1, x2) = (x1, 0) on R^2, whose kernel is the second axis.
+# Counterexample: P(x1, x2) = (x1 + x2, 0): its kernel contains w = (1, -1), and <(1, 0), w> = 1.
 abbrevFm RangeOrthogonalToKernel (P : Operator E) :=
   (Forall (x w : Vec) (e : P w = 0) -> inner (P x) w =_C 0_C) ;
+
+# P is additive, P(P x) = P x, and its range is orthogonal to its kernel.
+# Example: P(x1, x2) = (x1, 0) on R^2; the identity; 0.
+# Counterexample: P(x1, x2) = (x1 + x2, 0), a projection that is not orthogonal.
 abbrevFm OrthogonalProjection (P : Operator E) :=
   (And (a : Additive (vectors E) (vectors E) P) (i : Idempotent (vectors E) P) *
     RangeOrthogonalToKernel E P) ;
-# (i) in terms of the vectors that P and Q fix, (iii), (vi) and (v)
+
+# (i) in terms of the vectors that P and Q fix: each x with P x = x has Q x = x. For projections this says that the range of P is in that of Q.
+# Example: on R^3, P the projection onto the first axis and Q that onto the plane x3 = 0.
+# Counterexample: the same with P and Q exchanged.
 abbrevFm SmallerRange (P Q : Operator E) := (Forall (x : Vec) (e : P x = x) -> Q x = x) ;
+
+# (iii) P Q = P.
+# Example: the same P and Q as in SmallerRange.
+# Counterexample: P and Q exchanged: Q P = P, which is not Q.
 abbrevFm Absorbs (P Q : Operator E) := (Forall (x : Vec) -> P (Q x) = P x) ;
+
+# (vi) |P x|^2 <= |Q x|^2 for each x.
+# Example: the same P and Q as in SmallerRange: x1^2 <= x1^2 + x2^2.
+# Counterexample: P and Q exchanged, for x = (0, 1, 0).
 abbrevFm SmallerSquares (P Q : Operator E) := (Forall (x : Vec) -> sqnorm (P x) <=_R sqnorm (Q x)) ;
+
+# (v) <P x, x> <= <Q x, x> for each x; a and b are these numbers as real ones.
+# Example: the same P and Q as in SmallerRange.
+# Counterexample: P and Q exchanged, for x = (0, 1, 0).
 abbrevFm SmallerForm (P Q : Operator E) :=
   (Forall (x : Vec) (a b : Real) (p : complex a =_C inner (P x) x) (q : complex b =_C inner (Q x) x) ->
     a <=_R b) ;

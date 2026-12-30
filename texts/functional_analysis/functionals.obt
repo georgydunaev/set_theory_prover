@@ -21,6 +21,8 @@ use "operators_complete.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The functions from the vectors of E to the numbers of K; that such a function is linear and bounded is said by BoundedFunctional.
+# Example: x1 + 2 x2 on R^2; also |x|.
 abbrevTerm Functional : Large := (Pi (x : Vec E) -> Scalar) ;
 Schema norm_sublinear (C : Scalar) (C0 : 0 <= C) : IsSublinear K (vecs E) (c. x. c *_E x) (x. C * |x|_E) :=
   (both
@@ -45,6 +47,10 @@ Schema norm_sublinear (C : Scalar) (C0 : 0 <= C) : IsSublinear K (vecs E) (c. x.
               = c * (|x|_E * C)  by rmul_comm Ring C (|x|_E)
               = |x|_E * (c * C)  by ring_mul_left_comm Ring c (|x|_E) C
               = |x|_E * (C * c)  by rmul_comm Ring c C)))) ;
+
+# L is linear, and |L x| <= C |x|.
+# Example: L(x) = x1 on R^2 with the usual norm and C = 1.
+# Counterexample: the same L with C = 1/2; L(x) = |x|, which is not linear.
 abbrevFm BoundedFunctional (L : Functional K E) (C : Scalar) :=
   Both (IsLinear K E (fieldNormed K) L) (BoundedBy K E (fieldNormed K) L C) ;
 Schema functional_bound (C : Scalar) (L : Functional K E) (l : IsLinearFunctional K (vecs E) (c. x. c *_E x) L)
@@ -87,6 +93,9 @@ Schema hahn_banach_bounded (complete : SupremumLaw K) (E : NormedSpace K) (zorn 
 
 End ;
 
+# U is a set of vectors of the normed space E that has 0, sums and multiples.
+# Example: the first axis in R^2.
+# Counterexample: the disc |x| <= 1.
 abbrevFm IsVectorSubspace (K : OrderedField) (E : (NormedSpace K)) (U : (Pi (x : (el (vecs E))) -> prop)) :=
   (IsSubspaceOf K (vecs E) (c. x. (scaled E c x)) U) ;
 
@@ -118,6 +127,9 @@ open normed_signs K ;
 
 # ---- a functional from a distance ----
 
+# d <= |u + w| for each u in U. For a subspace U this says that w is at least d away from U.
+# Example: U = the first axis in R^2, w = (0, 2), d = 2.
+# Counterexample: the same with d = 3.
 abbrevFm FarFrom (U : (Pi (x : Vec E) -> prop)) (w : Vec E) (d : Scalar) :=
   (Forall (u : Vec E) (i : U u) -> d <= |u +_E w|_E) ;
 Schema zero_on_subspace (U : (Pi (x : Vec E) -> prop)) (u : IsVectorSubspace K E U)
@@ -273,8 +285,15 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# Each vector w of E has elements of U as near as one likes.
+# Example: the rational numbers in R; the finite sequences in l^2.
+# Counterexample: the first axis in R^2.
 abbrevFm IsDense (U : (Pi (x : Vec E) -> prop)) :=
   (Forall (w : Vec E) (e : Scalar) (p : 0 < e) -> (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))) ;
+
+# A bounded functional L that is 0 on U is 0 everywhere. For a subspace U this says that U is dense.
+# Example: U = the rational numbers in R; U = {1} in R, which is no subspace and not dense.
+# Counterexample: U = the first axis in R^2, for L(x) = x2.
 abbrevFm OnlyZeroVanishes (U : (Pi (x : Vec E) -> prop)) :=
   (Forall (L : Functional K E) (C : Scalar) (b : BoundedFunctional K E L C) (z : (Forall (x : Vec E) (i : U x) -> L x = 0)) (x : Vec E) ->
     L x = 0) ;

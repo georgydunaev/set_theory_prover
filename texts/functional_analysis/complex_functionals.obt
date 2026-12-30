@@ -22,6 +22,9 @@ use "complex_numbers.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# V are the vectors, (M c) x is the vector c x for a complex number c.
+# Example: C^2 with c (x1, x2) = (c x1, c x2).
+# Counterexample: (M c) x = |c| x on C, as |1 - 1| is not |1| + |-1|.
 abbrevFm ComplexSpace (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) :=
   (Both
     (Both
@@ -57,14 +60,24 @@ Schema real_space (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) (s : Compl
             (cof_mul K c d))
           ((((fst (snd s)) (cof K c)) (cof K d)) x)))
       (snd (snd s)))) ;
+
+# T keeps sums and multiples by complex numbers.
+# Example: T(x) = x1 + i x2 on C^2.
+# Counterexample: T(x) = conj(x) on C.
 abbrevFm IsComplexFunctional (V : AbelianGroup) (M : Scaling (ComplexGroup K) V)
     (T : (Pi (x : el V) -> ComplexPairs K)) :=
   (Both
     (Forall (x y : el V) -> Id (ComplexPairs K) (T (gadd V x y)) (cadd K (T x) (T y)))
     (Forall (c : ComplexPairs K) (x : el V) -> Id (ComplexPairs K) (T ((M c) x)) (cmul K c (T x)))) ;
+
 # L(x) - i L(i x)
+# L is a real functional on V.
+# Example: for L(x) = the real part of x on C it is the identity: L(a + b i) = a, and L(i (a + b i)) = -b.
 abbrevTerm complexFrom (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) (L : (Pi (x : el V) -> Scalar))
     : (Pi (x : el V) -> ComplexPairs K) := (fn (x : el V) => cpair K (L x) (-L ((M (ci K)) x))) ;
+
+# The real part of T(x), for a function T from V to the complex numbers.
+# Example: for T(x) = i x on C it takes a + b i to -b.
 abbrevTerm realPart (V : AbelianGroup) (T : (Pi (x : el V) -> ComplexPairs K)) : (Pi (x : el V) -> Scalar) :=
   (fn (x : el V) => re K (T x)) ;
 
@@ -268,11 +281,18 @@ Schema real_of_i_times (z : ComplexPairs K) : Id (ComplexPairs K) (cpair K (re K
 
 # ---- the complex theorem of Hahn and Banach ----
 
+# U has 0, sums and multiples by complex numbers.
+# Example: the multiples c (1, i) in C^2.
+# Counterexample: the vectors of C^2 with real coordinates, as i (1, 0) is none of them.
 abbrevFm IsComplexSubspace (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) (U : (Pi (x : el V) -> prop)) :=
   (Both (U (gzero V))
     (Both
       (Forall (x y : el V) (h : U x) (k : U y) -> U (gadd V x y))
       (Forall (c : ComplexPairs K) (x : el V) (h : U x) -> U ((M c) x)))) ;
+
+# T keeps sums and complex multiples of the vectors of U; outside U nothing is said.
+# Example: in C^2, U = the vectors (x1, 0) and T(x) = x1 + conj(x2).
+# Counterexample: the same U with T(x) = conj(x1).
 abbrevFm IsComplexOnSubspace (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) (U : (Pi (x : el V) -> prop))
     (T : (Pi (x : el V) -> ComplexPairs K)) :=
   (Both
@@ -429,9 +449,16 @@ Schema space_of_scaling (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexScal
         (calc (M (cof K 1)) x
           =_E 1 *_E x  by scaling_by_reals K E M l 1 x
           =_E x        by one_scaled K E x)))) ;
-# |T x|^2 <= (C |x|)^2
+
+# |T x|^2 <= (B |x|)^2 for all x; T takes the vectors of E to complex numbers.
+# Example: T(x) = 3 i x on C with B = 3.
+# Counterexample: the same T with B = 2.
 abbrevFm ComplexBound (T : (Pi (x : Vec E) -> ComplexPairs K)) (B : Scalar) :=
   (Forall (x : Vec E) -> csquare K (T x) <= B * |x|_E * (B * |x|_E)) ;
+
+# T is complex linear and has the bound B.
+# Example: T(x) = 3 i x on C with B = 3.
+# Counterexample: T(x) = conj(x) on C, which has the bound 1, but is not complex linear.
 abbrevFm ComplexBounded (M : ScalingOn (ComplexNumbers K) E) (T : (Pi (x : Vec E) -> ComplexPairs K)) (B : Scalar) :=
   Both (IsComplexFunctional K (vecs E) M T) (ComplexBound K E T B) ;
 
@@ -602,6 +629,10 @@ Schema complex_is_real_subspace (M : Scaling (ComplexGroup K) (vecs E)) (l : Com
       (fn (c : Scalar) (x : Vec E) (h : U x) =>
         (transport (Vec E) (z. U z) ((M (cof K c)) x) (c *_E x) (scaling_by_reals K E M l c x)
           ((((snd (snd u)) (cof K c)) x) h))))) ;
+
+# T(x) = 0 for each x of the set U.
+# Example: in C^2, U = the vectors (x1, 0) and T(x) = x2.
+# Counterexample: the same U with T(x) = x1.
 abbrevFm ZeroOnSet (U : (Pi (x : Vec E) -> prop)) (T : (Pi (x : Vec E) -> ComplexPairs K)) :=
   (Forall (x : Vec E) (i : U x) -> Id (ComplexPairs K) (T x) (cof K 0)) ;
 
@@ -643,6 +674,9 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# A bounded complex functional T that is 0 on U is 0 everywhere. For a complex subspace U this says that U is dense.
+# Example: the finite sequences in the complex l^2.
+# Counterexample: in C^2, U = the vectors (x1, 0), for T(x) = x2.
 abbrevFm OnlyComplexZeroVanishes (M : Scaling (ComplexGroup K) (vecs E)) (U : (Pi (x : Vec E) -> prop)) :=
   (Forall (T : (Pi (x : Vec E) -> ComplexPairs K)) (B : Scalar) (B0 : 0 <= B) (b : ComplexBounded K E M T B) (z : ZeroOnSet K E U T) (x : Vec E) ->
     Id (ComplexPairs K) (T x) (cof K 0)) ;

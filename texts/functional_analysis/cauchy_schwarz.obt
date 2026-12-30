@@ -13,6 +13,9 @@ use "inner_product_space.obt";
 use "polarisation.obt";
 
 # n(x) >= 0 and n(x)^2 = |x|^2
+# n is the norm of E: a function from the vectors to the real numbers.
+# Example: on R^2, n(x) = sqrt(x1^2 + x2^2).
+# Counterexample: n(x) = |x1| + |x2| on R^2, as n(1, 1)^2 = 4, but <x, x> = 2.
 abbrevFm NormOf (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) :=
   (Forall (x : (Vector E)) -> (And (e : (Id (el (Rx E)) (rtimes E (n x) (n x)) (nsq E x))) * (le E (gzero (Rx E)) (n x)))) ;
 
@@ -52,6 +55,8 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # |x|^2 y - <x, y> x, a multiple of the part of y that is orthogonal to x
+# x and y are vectors of E.
+# Example: in R^2 for x = (2, 0) and y = (1, 1) it is 4 (1, 1) - 2 (2, 0) = (0, 4).
 abbrevTerm Residual (x y : Vec) : Vec := complex (sqnorm x) * y - inner x y * x ;
 Schema residual_orthogonal (x y : Vec) : inner x (Residual E x y) =_C 0_C :=
   calc inner x (complex (sqnorm x) * y - inner x y * x)
@@ -258,6 +263,8 @@ Schema inner_norm_definite (n : Map (vectors E) R) (nq : NormOf E n) (x : Vec) (
       =_R 0_R          by ring_mul_zero (ring Reals) (n x))) ;
 
 # |x + y|^2 - (|x|^2 + |y|^2), which is <x, y> + <y, x> = 2 Re <x, y>
+# x and y are vectors of E.
+# Example: in R^2, Cross((1, 0), (1, 1)) = 5 - (1 + 2) = 2; for x = 1 and y = i in C it is 0, though <1, i> = i.
 abbrevTerm Cross (x y : Vec) : Real := sqnorm (x + y) -_R (sqnorm x +_R sqnorm y) ;
 Schema cross_real (x y : Vec) : complex (Cross E x y) =_C inner x y +_C inner y x :=
   calc complex (sqnorm (x + y) -_R (sqnorm x +_R sqnorm y))
@@ -494,8 +501,15 @@ Schema square_pythagoras (x y : Vec) (e : inner x y =_C 0_C) : sqnorm (x + y) =_
 
 # Lemma 7.2.6, (ii) => (i): if 2 Re <x0 - x, x - y> >= 0 for every y in N, then x is a point of N nearest to x0. In the notes this is
 # Re <x0 - x, y - x> <= 0. The converse needs limits.
+# N is a subset of the vectors of E, x0 a vector and x the candidate for the nearest point: seen from x, no y of N lies on the side of x0.
+# Example: in R^2, N = the first axis, x0 = (3, 4), x = (3, 0).
+# Counterexample: the same N and x0 with x = (0, 0): for y = (1, 0) it is 2 <(3, 4), (-1, 0)> = -6.
 abbrevFm Obtuse (N : Subset (vectors E)) (x0 x : Vec) :=
   (Forall (y : Vec) (h : N y) -> 0_R <=_R Cross E (x0 - x) (x - y)) ;
+
+# No y of N is nearer to x0 than x. That x itself is in N is not said here.
+# Example: in R^2, N = the first axis, x0 = (3, 4), x = (3, 0).
+# Counterexample: the same N and x0 with x = (0, 0), as (3, 0) is nearer.
 abbrevFm Nearest (N : Subset (vectors E)) (x0 x : Vec) :=
   (Forall (y : Vec) (h : N y) -> sqnorm (x0 - x) <=_R sqnorm (x0 - y)) ;
 Schema best_approximation (N : Subset (vectors E)) (x0 x : Vec) (h : Obtuse E N x0 x) : Nearest E N x0 x :=

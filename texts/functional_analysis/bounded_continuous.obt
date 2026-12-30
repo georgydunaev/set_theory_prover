@@ -14,7 +14,14 @@ Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
 # one d > 0 for each e > 0, for all points
+# At every point x, |y - x| < d gives |T y - T x| < e; the same d serves for all x. T is a map between the normed spaces E and F.
+# Example: T x = 2 x on R, e = 1, d = 1/2.
+# Counterexample: T x = x^2 on R with e = 1: no d > 0 serves for all x, as the function becomes steeper.
 abbrevFm UniformlyWithin (T : Fun K E F) (e d : Scalar) := (Forall (x : Vec E) -> NormWithin K E F T x e d) ;
+
+# For each e > 0 there is one d > 0 for all points.
+# Example: T x = 2 x on R, with d = e/2.
+# Counterexample: T x = x^2 on R, which is continuous, but not uniformly.
 abbrevFm UniformlyContinuous (T : Fun K E F) :=
   (Forall (e : Scalar) (h : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (UniformlyWithin K E F T e d))) ;
 
@@ -86,6 +93,9 @@ Schema linear_sub_zero (T : Fun K E F) (l : IsLinear K E F T) (y : Vec E) : T y 
     =_F T y            by vector_sub_zero K E y in Vec E ;
 
 # |T y| < 1 for |y| < d gives |T x| <= |x|/m for 0 < m < d: the vector (m/|x|) x has the norm m
+# d is a number, T a map from E to F.
+# Example: T x = 2 x on R with d = 1/2.
+# Counterexample: T x = 2 x with d = 1, as |T(3/4)| = 3/2.
 abbrevFm SmallNearZero (T : Fun K E F) (d : Scalar) := (Forall (y : Vec E) (h : |y|_E < d) -> |T y|_F < 1) ;
 Schema small_near_zero (T : Fun K E F) (l : IsLinear K E F T) (d : Scalar) (h : NormWithin K E F T 0_E 1 d)
     : SmallNearZero K E F T d :=

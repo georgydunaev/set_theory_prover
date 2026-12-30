@@ -8,12 +8,17 @@ use "adjoint_between_spaces.obt";
 use "closed_subspace.obt";
 
 # ---- (h): k is a bound of S if and only if k^2 is one of S S* ----
+# |R x|^2 <= c |x|^2 with c >= 0, for a map R of F into itself; F is a space over the scalars of E.
+# Example: R x = 3 x with c = 9.
+# Counterexample: R x = 3 x with c = 3.
 abbrevFm BoundedOn (E : InnerProductSpace) (F : (SpaceOver (field_of E))) (R : (Map (vectorsOver F) (vectorsOver F))) (c : (el (Rx E))) := (Both (le E (gzero (Rx E)) c) (Forall (x : (VectorOver E F)) -> (le E (nsqOver E F (R x)) (rtimes E c (nsqOver E F x))))) ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # S S*
+# The map x -> S(T x) of F into itself, where T is the adjoint of S.
+# Example: for S x = (x, 0) from R to R^2 and T(x1, x2) = x1 it is (x1, x2) -> (x1, 0).
 abbrevTerm productStar (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F)
     : Map (vectorsOver F) (vectorsOver F) := (fn (x : VectorOver E F) => S (T x)) ;
 
@@ -77,10 +82,20 @@ Schema product_star_bound_back (F : SpaceOver (field_of E)) (S : MapInto E F) (T
 
 # ---- (i): S is injective if and only if the range of S* is dense ----
 # the z with z = S* x for some x
+# T maps F to E.
+# Example: for T(x1, x2) = (x1, 0) from R^2 to R^2 the first axis.
 abbrevTerm MapRange (F : SpaceOver (field_of E)) (T : MapFrom E F) : Subset (vectors E) :=
   (fn (z : Vec) => (Exists (x : VectorOver E F) * z = T x)) ;
+
+# S x = S y only for x = y, for a map S from E to F.
+# Example: S x = (x, 0) from R to R^2.
+# Counterexample: S(x1, x2) = x1 from R^2 to R.
 abbrevFm InjectiveInto (F : SpaceOver (field_of E)) (S : MapInto E F) :=
   (Forall (x y : Vec) (e : Id (VectorOver E F) (S x) (S y)) -> x = y) ;
+
+# Each vector of E has elements of A as near as one likes.
+# Example: the rational numbers in R; the finite sequences in l^2.
+# Counterexample: the integers in R.
 abbrevFm DenseIn (A : Subset (vectors E)) := (Forall (x : Vec) -> (Closure E A) x) ;
 Schema in_range (F : SpaceOver (field_of E)) (T : MapFrom E F) (x : VectorOver E F) : (MapRange E F T) (T x) :=
   exists_intro (w. T x = T w) x (refl (T x)) ;

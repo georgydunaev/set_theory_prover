@@ -20,6 +20,8 @@ Section (K : OrderedField) ;
 open scalar_signs K ;
 
 # ---- the numbers 1/(n + 1) ----
+# The number 1/(n + 1) of the ordered field K.
+# Example: 1, 1/2, 1/3, ... for n = 0, 1, 2, ...
 abbrevTerm freciprocal (n : Nat) : Scalar := inv (fnat K (succ n)) ;
 
 # 0 <= n and 0 < n + 1 in the field, and n <= n + k
@@ -96,29 +98,73 @@ open inner_signs E ;
 
 # ---- completeness ----
 # a set for each number e
+# (A e) is a set of vectors of E for each number e.
+# Example: (A e) = the vectors x with |x|^2 <= e.
 abbrevType SubsetFamily := (Pi (e : Real) -> Subset (vectors E)) ;
+
+# (A e) has an element for each e > 0.
+# Example: the balls |x|^2 <= e, which contain 0.
+# Counterexample: in R, (A e) = the numbers x with x <= 0 and x >= e.
 abbrevFm Inhabited (A : SubsetFamily E) := (Forall (e : Real) (p : pos E e) -> (Exists (x : Vec) * (A e) x)) ;
+
+# For a smaller number the set is smaller.
+# Example: the balls |x|^2 <= e.
+# Counterexample: (A e) = the vectors with |x|^2 >= e.
 abbrevFm Nested (A : SubsetFamily E) :=
   (Forall (d e : Real) (h : d <=_R e) -> Included (vectors E) (A d) (A e)) ;
+
 # the squared distance of any two elements of B is <= e
+# B is a set of vectors, e a number: the square of its diameter is at most e.
+# Example: the numbers x with 0 <= x <= 1 in R, with e = 1.
+# Counterexample: the same set with e = 1/2.
 abbrevFm SmallSet (B : Subset (vectors E)) (e : Real) :=
   (Forall (x y : Vec) (a : B x) (b : B y) -> dsq E x y <=_R e) ;
+
+# Some (A d) has a diameter as small as one likes.
+# Example: the balls |x|^2 <= e.
+# Counterexample: in R, (A e) = R for every e.
 abbrevFm SmallMembers (A : SubsetFamily E) :=
   (Forall (e : Real) (p : pos E e) -> (Exists (d : Real) * Both (pos E d) (SmallSet E (A d) e))) ;
+
+# The sets (A e) are not empty, become smaller with e, and have a diameter as small as one likes.
+# Example: in R, (A e) = the numbers x > 0 with x <= e. No number is in all of them, but 0 is in all their closures.
+# Counterexample: the sets of the numbers x >= 1/e in R, whose diameters are not bounded.
 abbrevFm CauchyFamily (A : SubsetFamily E) := Both (Inhabited E A) (Both (Nested E A) (SmallMembers E A)) ;
+
 # x is in the closure of every A(e)
+# The family A closes in on x.
+# Example: x = 0 for (A e) = the numbers x > 0 with x <= e in R.
+# Counterexample: x = 1 for the same family.
 abbrevFm CommonPoint (A : SubsetFamily E) (x : Vec) :=
   (Forall (e : Real) (p : pos E e) -> (Closure E (A e)) x) ;
+
+# Each such family A closes in on some vector x.
+# Example: R^n and l^2.
+# Counterexample: the rational numbers: the sets (A e) of the positive x with |x^2 - 2| <= e close in on the square root of 2, which is not rational.
 abbrevFm NestedComplete :=
   (Forall (A : SubsetFamily E) (c : CauchyFamily E A) -> (Exists (x : Vec) * CommonPoint E A x)) ;
+
+# Each Cauchy sequence u of vectors has a limit in E.
+# Example: R^n and l^2.
+# Counterexample: the sequences with only finitely many terms other than 0, as a subspace of l^2: (1, 0, 0, ...), (1, 1/2, 0, ...), (1, 1/2, 1/4, 0,
+# ...), ... has no limit in it.
 abbrevFm SequentiallyComplete :=
   (Forall (u : Sequence E) (c : IsCauchy E u) -> (Exists (x : Vec) * Converges E u x)) ;
+
 # Definition 7.1.7
+# The real numbers of E have suprema, and E is complete.
+# Example: R^n, C^n and l^2.
+# Counterexample: the subspace of l^2 in the counterexample to SequentiallyComplete.
 abbrevFm HilbertSpace := Both (SupremumLaw Reals) (NestedComplete E) ;
 
 # ---- nested sets give limits of sequences ----
 # the values u N with |u (N + k) - u (N + l)|^2 <= e for all k and l
+# x is the term u(N), and from N on the terms of u are near each other.
+# Example: u(n) = 1/(n + 1) in R, e = 1/100, N = 9, x = 1/10.
 abbrevFm ValueAt (u : Sequence E) (e : Real) (x : Vec) (N : Nat) := Both (x = u N) (TailSmall E u e N) ;
+
+# The family of sets that belongs to a sequence u: for e, all terms u(N) from which on the squared distances are at most e.
+# Example: for u(n) = 1/(n + 1) in R and e = 1/100, the set contains 1/10, 1/11, ...
 abbrevTerm TailValues (u : Sequence E) : SubsetFamily E :=
   (fn (e : Real) (x : Vec) => (Exists (N : Nat) * ValueAt E u e x N)) ;
 
@@ -180,6 +226,9 @@ Schema complete_for_sequences (h : NestedComplete E) : SequentiallyComplete E :=
 
 # ---- limits of sequences give nested sets, with countable choice ----
 # u n is an element of A(1/(n + 1))
+# The sequence u takes its term number n from the set A(1/(n + 1)).
+# Example: for (A e) = the numbers x with x^2 <= e in R, u(n) = 0.
+# Counterexample: u(n) = 1 for the same family, as 1 is not in A(1/2).
 abbrevFm Selects (A : SubsetFamily E) (u : Sequence E) :=
   (Forall (n : Nat) -> (A (freciprocal Reals n)) (u n)) ;
 

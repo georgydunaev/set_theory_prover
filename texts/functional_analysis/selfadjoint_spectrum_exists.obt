@@ -33,7 +33,12 @@ open scalar_signs K ;
 # ---- the words ----
 
 # m^2 n - m p, and (m^2 - a)/m
+# m^2 n - m p, for numbers of the ordered field K.
+# Example: gapOver(2, 3, 1) = 12 - 2 = 10.
 abbrevTerm gapOver (m n p : Scalar) : Scalar := m * m * n + (-(m * p)) ;
+
+# (m^2 - a)/m, for m > 0; it is smaller than m if a > 0.
+# Example: smallerBound(2, 1) = 3/2.
 abbrevTerm smallerBound (m a : Scalar) : Scalar := inv m * (m * m + (-a)) ;
 
 End ;
@@ -42,14 +47,25 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # m is the operator norm of T, in squares: m >= 0, and m^2 is the least d >= 0 with |T x|^2 <= d |x|^2 for all x
+# T is a map of E into itself.
+# Example: T x = 3 x with m = 3.
+# Counterexample: T x = 3 x with m = 4, as d = 9 is a bound smaller than 16.
 abbrevFm HasOperatorNorm (T : Operator E) (m : Real) :=
   (Both (0_R <=_R m)
     (Both (OperatorBoundedBy E T (m *_R m))
       (Forall (d : Real) (b : OperatorBoundedBy E T d) -> m *_R m <=_R d))) ;
+
 # A |x|^2 <= M^2 |x|^2 - M |T x|^2, used for M = m^2
+# T is a map of E into itself, M and A are real numbers, x is a vector.
+# Example: T = 0, M = 1, A = 1.
+# Counterexample: T x = x on R with M = 1, A = 1 and x = 1, as 1 <= 1 - 1 fails.
 abbrevFm SpectralGap (T : Operator E) (M A : Real) (x : Vec) :=
   A *_R sqnorm x <=_R gapOver Reals M (sqnorm x) (sqnorm (T x)) ;
+
 # m or -m is in the spectrum of T
+# m is a real number, here the norm of T.
+# Example: T x = -x on R with m = 1, as -1 is in the spectrum.
+# Counterexample: T x = i x on C with m = 1: only i is in the spectrum; this T is not self-adjoint.
 abbrevFm NormInSpectrum (T : Operator E) (m : Real) :=
   Or (InSpectrumOf E T (complex m)) (InSpectrumOf E T (complex (-_R m))) ;
 

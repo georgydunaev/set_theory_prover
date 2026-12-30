@@ -17,13 +17,27 @@ use "riesz.obt";
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# f is linear: a map from the vectors of E to its scalars that keeps sums and multiples.
+# Example: f(x1, x2) = x1 + 2 x2 on R^2.
+# Counterexample: f x = |x|^2.
 abbrevFm IsFunctional (f : Map (vectors E) C) :=
   LinearFunctional (vectors E) C (scale_of E) (RingMul (cf_ring (field_of E))) f ;
+
+# The vectors x with f x = 0.
+# Example: for f(x1, x2) = x1 + 2 x2 on R^2 the line of the multiples of (2, -1).
 abbrevTerm KernelOf (f : Map (vectors E) C) : Subset (vectors E) := Kernel (vectors E) C f ;
+
 # |f x|^2 <= c |x|^2, and c is not negative
+# f is a map from the vectors of E to its scalars; c is the square of a bound in the usual sense.
+# Example: f(x1, x2) = 3 x1 on R^2 with c = 9.
+# Counterexample: the same f with c = 3; on the finite sequences in l^2, f x = x_0 + x_1 + ..., for every c.
 abbrevFm BoundedBy (f : Map (vectors E) C) (c : Real) :=
   Both (0_R <=_R c) (Forall (x : Vec) -> sqabs (f x) <=_R c *_R sqnorm x) ;
+
 # f x = <y, x> for all x
+# y is a vector of E, f a map to its scalars.
+# Example: f(x1, x2) = x1 + 2 x2 on R^2 and y = (1, 2).
+# Counterexample: the same f with y = (2, 1).
 abbrevFm RepresentedBy (f : Map (vectors E) C) (y : Vec) := Represents (vectors E) C (form_of E) y f ;
 
 # ---- the kernel ----
@@ -95,6 +109,9 @@ Schema bounded_kernel_closed (f : Map (vectors E) C) (l : IsFunctional E f) (c :
 
 # ---- the vector y ----
 # z is orthogonal to the kernel of f, and f z is not 0
+# f is a map from the vectors of E to its scalars.
+# Example: f(x1, x2) = x1 + 2 x2 on R^2 and z = (1, 2).
+# Counterexample: z = 0, as f 0 = 0; f = 0 has no such z.
 abbrevFm NormalOf (f : Map (vectors E) C) (z : Vec) :=
   Both (KernelNormal (vectors E) C (form_of E) f z) (f z ≠_C 0_C) ;
 
@@ -124,10 +141,17 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
-# <b, z> z for b = f(z) z / |z|^4
+# 1/|z|^2 as a scalar of E, for a vector z that is not 0.
+# Example: 1/5 for z = (1, 2) in R^2.
 abbrevTerm inverseSquare (z : Vec) : Complex := complex (finv Reals (sqnorm z)) ;
+
+# f(z) z / |z|^4, the vector b that makes <b, z> = conj(f z)/|z|^2.
+# Example: for f(x1, x2) = x1 + 2 x2 and z = (1, 2) it is 5 z/25 = z/5.
 abbrevTerm normalMultiple (f : Map (vectors E) C) (z : Vec) : Vec :=
   inverseSquare E z * (inverseSquare E z * (f z * z)) ;
+
+# <b, z> z for this b: the vector that represents f, if z is as in NormalOf.
+# Example: for the same f and z, <z/5, z> z = z = (1, 2).
 abbrevTerm normalVector (f : Map (vectors E) C) (z : Vec) : Vec := inner (normalMultiple E f z) z * z ;
 
 # (1/|z|^2) <z, z> = 1

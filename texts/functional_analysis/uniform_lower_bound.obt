@@ -21,8 +21,15 @@ use "nearby_inverse.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# |v| <= C |v - S v| for all v: S is a map of E into itself that brings no vector too near to itself.
+# Example: S v = v/2 with C = 2.
+# Counterexample: S v = v, for every C, if E has a vector other than 0.
 abbrevFm KeepsApart (E : NormedSpace K) (S : Fun K E E) (C : Scalar) :=
   (Forall (v : Vec E) -> |v|_E <= C * |v -_E S v|_E) ;
+
+# |S v - S' v| <= d |v| for all v; S and S' are maps of E into itself.
+# Example: S v = 2 v and S' v = 3 v with d = 1.
+# Counterexample: the same with d = 1/2.
 abbrevFm MapsWithin (E : NormedSpace K) (S S' : Fun K E E) (d : Scalar) :=
   (Forall (v : Vec E) -> |S v -_E S' v|_E <= d * |v|_E) ;
 
@@ -123,21 +130,48 @@ Schema between_before (t r t' : Scalar) (h : t' <= r) (k : r <= t) : |r - t| <= 
 
 # ---- one bound for a square ----
 
+# P C t s is a property of the point (t, s) with a bound C; a larger bound keeps it.
+# Example: P C t s = (t + s <= C).
+# Counterexample: P C t s = (t + s = C).
 abbrevFm LargerBoundToo (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) :=
   (Forall (C D t s : Scalar) (h : C <= D) (k : P C t s) -> P D t s) ;
+
+# P C holds at all points of the square around (t, s) whose sides are 2 d long; also d > 0 and C >= 0.
+# Example: P C t s = (t + s <= C), the point (0, 0), d = 1, C = 2.
+# Counterexample: the same with C = 1, at the point (1, 1) of the square.
 abbrevFm NearPoint (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (t s d C : Scalar) :=
   (Both (Both (0 < d) (0 <= C))
     (Forall (t' s' : Scalar) (h : |t' - t| <= d) (k : |s' - s| <= d) -> P C t' s')) ;
+
+# Around (t, s) there is a square on which one bound C serves.
+# Example: P C t s = (t + s <= C), at every point.
+# Counterexample: P C t s = (1 <= C |t|), at the point (0, 0).
 abbrevFm BoundNear (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (t s : Scalar) :=
   (Exists (d C : Scalar) * NearPoint K (C. t. s. P C t s) t s d C) ;
+
+# One bound C serves on the strip of the points (t', r) with |t' - t| <= d and s <= r <= s'.
+# Example: P C t s = (t + s <= C), t = 0, s = 0, s' = 1, d = 1, C = 2.
+# Counterexample: the same with C = 1.
 abbrevFm NearStrip (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (t s s' d C : Scalar) :=
   (Both (Both (0 < d) (0 <= C))
     (Forall (t' : Scalar) (h : |t' - t| <= d) (r : Scalar) (k : s <= r) (l : r <= s') -> P C t' r)) ;
+
+# Such a strip around {t} x [s, s'] and such a C exist.
+# Example: P C t s = (t + s <= C), for all t, s and s'.
+# Counterexample: P C t s = (1 <= C |t|), at t = 0.
 abbrevFm StripBound (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (t s s' : Scalar) :=
   (Exists (d C : Scalar) * NearStrip K (C. t. s. P C t s) t s s' d C) ;
+
+# The bound C serves on the rectangle [t, t'] x [a, b].
+# Example: P C t s = (t + s <= C) on [0, 1] x [0, 1] with C = 2.
+# Counterexample: the same with C = 1.
 abbrevFm OnBlock (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (a b t t' C : Scalar) :=
   (Both (0 <= C)
     (Forall (r : Scalar) (h : t <= r) (k : r <= t') (s : Scalar) (i : a <= s) (j : s <= b) -> P C r s)) ;
+
+# Some C serves on the rectangle [t, t'] x [a, b].
+# Example: P C t s = (t + s <= C), for each rectangle.
+# Counterexample: P C t s = (1 <= C |t|) on [0, 1] x [0, 1].
 abbrevFm BlockBound (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (a b t t' : Scalar) :=
   (Exists (C : Scalar) * OnBlock K (C. t. s. P C t s) a b t t' C) ;
 
@@ -312,11 +346,25 @@ open normed_signs K ;
 
 # ---- one bound for a disc ----
 
+# The point (t, s) is in the disc around 0 with the radius q, for q >= 0.
+# Example: t = s = 1/2 with q = 1.
+# Counterexample: t = s = 1 with q = 1.
 abbrevFm InDisc (q t s : Scalar) := t * t + s * s <= q * q ;
+
+# A map of E into itself for each two numbers t and s.
+# Example: g(t)(s) v = (t + s) v.
 abbrevType OperatorFamily (E : NormedSpace K) := (Pi (t s : Scalar) -> Fun K E E) ;
+
+# If t and t', and s and s', differ by at most e, then the operators differ by at most e L.
+# Example: g(t)(s) v = (t + s) v with L = 2.
+# Counterexample: g(t)(s) v = t^2 v on R, for every L, as the square becomes steeper.
 abbrevFm SteadyFamily (E : NormedSpace K) (g : OperatorFamily K E) (L : Scalar) :=
   (Forall (t s t' s' e : Scalar) (h : |t - t'| <= e) (k : |s - s'| <= e) ->
     MapsWithin K E ((g t) s) ((g t') s') (e * L)) ;
+
+# If (t, s) is in the disc with the radius q, then g(t)(s) has the bound C of KeepsApart. Outside the disc nothing is said.
+# Example: g(t)(s) v = (t + s) v, q = 1/2, t = s = 1/4, C = 2.
+# Counterexample: the same with C = 1.
 abbrevFm ApartInDisc (E : NormedSpace K) (g : OperatorFamily K E) (q C t s : Scalar) :=
   (Forall (h : InDisc K q t s) -> KeepsApart K E ((g t) s) C) ;
 Schema distance_flip (x y : Scalar) : |x - y| <= |y - x| :=
@@ -379,6 +427,9 @@ Schema half_not_all (G : Scalar) (p : 0 < G) (h : G <= half * G) : False :=
         (eq_sym Scalar (half * G + half * G) G (fhalf_sum K G))
         (eq_sym Scalar (0 + half * G) (half * G) (gzero_left Group (half * G)))
         h))) ;
+
+# 2 |t| + 2 |s|.
+# Example: twiceParts(1, -2) = 6.
 abbrevTerm twiceParts (t s : Scalar) : Scalar := |t| + |t| + (|s| + |s|) ;
 Schema twice_parts_nonneg (t s : Scalar) : 0 <= twiceParts K t s :=
   (fadd_nonneg K (|t| + |t|) (|s| + |s|)

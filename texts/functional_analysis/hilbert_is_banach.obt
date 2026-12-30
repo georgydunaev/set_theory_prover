@@ -31,6 +31,9 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # e > 0 is d^2 for a number d > 0
+# e and d are numbers of the ordered field K.
+# Example: e = 4 and d = 2.
+# Counterexample: e = 4 and d = -2.
 abbrevFm PositiveRoot (e d : Scalar) := Both (0 < d) (d * d = e) ;
 Schema positive_root (sup : SupremumLaw K) (e : Scalar) (p : 0 < e) : (Exists (d : Scalar) * PositiveRoot K e d) :=
   (exists_elim

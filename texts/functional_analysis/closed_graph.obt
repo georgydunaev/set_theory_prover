@@ -11,6 +11,9 @@ use "open_mapping.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# If u(n) goes to x and T u(n) to y, then T x = y; T maps E to F.
+# Example: each bounded linear T.
+# Counterexample: on R, T x = 1 for x > 0 and T x = 0 for x <= 0, with u(n) = 1/(n + 1): T u(n) goes to 1, but T 0 = 0.
 abbrevFm IsClosedOperator (T : Fun K E F) := KeepsLimits K E F (x. y. T x =_F y) ;
 Schema bounded_is_closed (T : Fun K E F) (l : IsLinear K E F T) (b : Bounded K E F T) : IsClosedOperator K E F T :=
   graph_keeps_limits K E F T l b ;

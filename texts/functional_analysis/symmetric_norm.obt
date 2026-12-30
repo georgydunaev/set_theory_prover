@@ -161,6 +161,9 @@ Schema cross_bound (x y : Vec) (s : Real) (p : 0_R <=_R s) (k : sqabs (inner x y
 # ---- symmetric operators ----
 
 # <T x, y> = <x, T y>
+# T is a map of E into itself that is its own adjoint.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2.
+# Counterexample: the quarter turn T(x1, x2) = (-x2, x1) on R^2.
 abbrevFm SymmetricOperator (T : Operator E) := Symmetric (vectors E) C (form_of E) T ;
 
 # a symmetric operator is linear
@@ -190,6 +193,8 @@ Schema symmetric_multiples (T : Operator E) (s : SymmetricOperator E T) (c : Com
         =_C inner w (c * T x)    by sym ip_scale_right E c w (T x)))) ;
 
 # the real form 2 Re <x, T y>; it is symmetric too
+# T is a map of E into itself.
+# Example: for T x = x on R it is 2 x y.
 abbrevTerm crossForm (T : Operator E) : Form (vectors E) R := (fn (x y : Vec) => Cross E x (T y)) ;
 
 Schema cross_form_flip (T : Operator E) (s : SymmetricOperator E T) (x y : Vec)
@@ -266,8 +271,15 @@ Schema symmetric_polarisation (T : Operator E) (s : SymmetricOperator E T) (x y 
 # ---- the bounds of the form are bounds of T ----
 
 # |<x, T x>| <= c |x|^2 and |T x| <= c |x|, both squared
+# c is a real number, T a map of E into itself.
+# Example: T x = 3 x with c = 3; the quarter turn of R^2 with c = 0, as <x, T x> = 0.
+# Counterexample: T x = 3 x with c = 2.
 abbrevFm FormSquaresBelow (T : Operator E) (c : Real) :=
   (Forall (x : Vec) -> sqabs (inner x (T x)) <=_R c *_R sqnorm x *_R (c *_R sqnorm x)) ;
+
+# |T x|^2 <= c^2 |x|^2 for all x.
+# Example: T x = 3 x with c = 3.
+# Counterexample: the quarter turn of R^2 with c = 0, so for a T that is not symmetric the form can have smaller bounds than T.
 abbrevFm OperatorSquaresBelow (T : Operator E) (c : Real) :=
   (Forall (x : Vec) -> sqnorm (T x) <=_R c *_R c *_R sqnorm x) ;
 
@@ -423,11 +435,21 @@ Schema symmetric_linear (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator 
     (fn (x y : Vec) => symmetric_additive E T s x y)
     (fn (r : Real) (x : Vec) => symmetric_multiples E T s (complex r) x)) ;
 
-# m is the operator norm of T, and m is the least c >= 0 with |<x, T x>| <= c |x|^2 for all x
+# m is the operator norm of T, for the norm n of E; nq is the proof that n is the norm.
+# Example: T x = 3 x and m = 3.
+# Counterexample: T x = 3 x and m = 4.
 abbrevFm IsNormOfOperator (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator E) (m : Real) :=
   IsOperatorNorm Reals (normedFrom E n nq) (normedFrom E n nq) T m ;
+
+# m is at most as large as each c >= 0 with |<x, T x>| <= c |x|^2 for all x.
+# Example: T x = 3 x with m = 3 or m = 1.
+# Counterexample: T x = 3 x with m = 4.
 abbrevFm IsBelowFormBounds (T : Operator E) (m : Real) :=
   (Forall (c : Real) (p : 0_R <=_R c) (b : FormSquaresBelow E T c) -> m <=_R c) ;
+
+# m is the least c >= 0 with |<x, T x>| <= c |x|^2 for all x.
+# Example: T x = 3 x with m = 3; the quarter turn of R^2 with m = 0.
+# Counterexample: T x = 3 x with m = 4, a bound that is not the least.
 abbrevFm IsLeastFormBound (T : Operator E) (m : Real) :=
   Both (0_R <=_R m) (Both (FormSquaresBelow E T m) (IsBelowFormBounds E T m)) ;
 
@@ -457,9 +479,19 @@ Schema least_form_bound_is_norm (n : Map (vectors E) R) (nq : NormOf E n) (T : O
 
 # ---- positive operators ----
 
-# a is the real number <x, T x>; T is positive if it is symmetric and <x, T x> is a real number >= 0 for all x
+# a is the real number <x, T x>.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2, x = (1, 1), a = 5.
+# Counterexample: T x = i x on C and x = 1: <x, T x> = i is not real, so there is no such a.
 abbrevFm QuadraticValue (T : Operator E) (x : Vec) (a : Real) := complex a =_C inner x (T x) ;
+
+# a is the real number <x, T x>, and it is not negative.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2, x = (1, 1), a = 5.
+# Counterexample: T x = -x on R, x = 1, a = -1.
 abbrevFm NonnegativeValue (T : Operator E) (x : Vec) (a : Real) := Both (0_R <=_R a) (QuadraticValue E T x a) ;
+
+# T is symmetric, and <x, T x> is a real number >= 0 for all x.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2; S* S for each S with an adjoint; T = 0.
+# Counterexample: T(x1, x2) = (x1, -x2) on R^2, for x = (0, 1).
 abbrevFm IsPositive (T : Operator E) :=
   Both (SymmetricOperator E T) (Forall (x : Vec) -> (Exists (a : Real) * NonnegativeValue E T x a)) ;
 
@@ -580,6 +612,8 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # the numbers (t (t r) - t m) + (- t m + m p)
+# It is t^2 r - 2 t m + m p, for numbers of the ordered field K.
+# Example: for p = 2, r = 1, m = 3 and t = 1 it is 1 - 6 + 6 = 1.
 abbrevTerm fsquareValue (p r m t : Scalar) : Scalar := t * (t * r) - t * m + (-(t * m) + m * p) ;
 
 End ;

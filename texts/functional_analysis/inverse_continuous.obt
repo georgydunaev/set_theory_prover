@@ -77,8 +77,15 @@ Schema times_share (a : Scalar) (a0 : 0 <= a) (e : Scalar) (p : 0 < e) (b : Scal
     (fle_eq K (shareOf K a e * a) (a * shareOf K a e) e e (rmul_comm Ring (shareOf K a e) a) (refl e)
       (share_times K a e a0 p))) ;
 
+# L is a map from E to F with an inverse J and |J w| <= C |w| for some C.
+# Example: L x = 2 x on R.
+# Counterexample: L(x1, x2) = (x1, 0) on R^2.
 abbrevFm BoundedlyInvertible (E F : NormedSpace K) (L : Fun K E F) :=
   (Exists (J : Fun K F E) (C : Scalar) * IsBoundedInverse K E F L J C) ;
+
+# L has a bounded inverse, and each inverse J of L has |J w - A w| <= e |w|. A is the inverse of another operator M.
+# Example: on R, M x = 2 x with A x = x/2, L x = 5 x/2, e = 1/10, as 1/2 - 2/5 = 1/10.
+# Counterexample: the same with e = 1/20.
 abbrevFm InverseNear (E F : NormedSpace K) (A : Fun K F E) (e : Scalar) (L : Fun K E F) :=
   (Both (BoundedlyInvertible K E F L)
     (Forall (J : Fun K F E) (j : InverseMaps K E F L J) -> BoundedBy K F E (mapDifference K F E J A) e)) ;
@@ -112,6 +119,9 @@ open complex_signs Z ;
 
 # ---- the resolvent is continuous ----
 
+# t - T has a bounded inverse, and it differs from J by at most e; J is the inverse of s - T for another s.
+# Example: T = 0 on C, J x = x/2 for s = 2, t = 5/2, e = 1/10.
+# Counterexample: the same with e = 1/20; t = 0 for every e.
 abbrevFm ResolventNear (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (T J : Fun (cf_reals Z) E E) (e : Scalar)
     (t : Complex) := InverseNear (cf_reals Z) E E J e (shifted Z E m T t) ;
 Schema resolvent_continuous (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (l : ComplexScaling Z E m)

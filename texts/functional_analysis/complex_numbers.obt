@@ -16,23 +16,53 @@ Section (F : OrderedField) ;
 open scalar_signs F ;
 
 # ---- pairs ----
+# The set of the complex numbers over the ordered field F: pairs of two numbers of F.
+# Example: for F = R, the pair (2, 3) is 2 + 3 i.
 abbrevTerm ComplexPairs : Large := (Sigma (x : Scalar) * Scalar) ;
+
+# The number a + b i, for a and b in F.
+# Example: cpair(2, 3) = 2 + 3 i.
 abbrevTerm cpair (a b : Scalar) : ComplexPairs F := pair (x. Scalar) a b ;
+
+# The real part of z.
+# Example: re(2 + 3 i) = 2.
 abbrevTerm re (z : ComplexPairs F) : Scalar := fst z ;
+
+# The imaginary part of z, a number of F and so without i.
+# Example: im(2 + 3 i) = 3.
 abbrevTerm im (z : ComplexPairs F) : Scalar := snd z ;
 
 # equal parts give equal pairs
 Schema cpair_eq (a b c d : Scalar) (h : a = c) (k : b = d) : Id (ComplexPairs F) (cpair F a b) (cpair F c d) :=
   eq_map2 Scalar Scalar (ComplexPairs F) (u. v. cpair F u v) a c b d h k ;
 
-# sums, products, the conjugate, the real numbers, the square of the modulus, and i
+# The sum x + y.
+# Example: (2 + 3 i) + (1 - i) = 3 + 2 i.
 abbrevTerm cadd (x y : ComplexPairs F) : ComplexPairs F := cpair F (re F x + re F y) (im F x + im F y) ;
+
+# The negative -x.
+# Example: -(2 + 3 i) = -2 - 3 i.
 abbrevTerm cneg (x : ComplexPairs F) : ComplexPairs F := cpair F (-re F x) (-im F x) ;
+
+# The product x y.
+# Example: i i = -1; (1 + i) (1 - i) = 2.
 abbrevTerm cmul (x y : ComplexPairs F) : ComplexPairs F :=
   cpair F (re F x * re F y + (-(im F x * im F y))) (re F x * im F y + im F x * re F y) ;
+
+# The conjugate of x.
+# Example: conj(2 + 3 i) = 2 - 3 i.
 abbrevTerm cconj (x : ComplexPairs F) : ComplexPairs F := cpair F (re F x) (-im F x) ;
+
+# The number a of F as a complex number.
+# Example: cof(5) = 5 + 0 i.
 abbrevTerm cof (a : Scalar) : ComplexPairs F := cpair F a 0 ;
+
+# The square of the modulus, |x|^2, a number of F.
+# Example: |3 + 4 i|^2 = 25.
 abbrevTerm csquare (x : ComplexPairs F) : Scalar := re F x * re F x + im F x * im F x ;
+
+# The imaginary unit i = 0 + 1 i.
+# Example: cmul(ci, ci) = -1.
 abbrevTerm ci : ComplexPairs F := cpair F 0 1 ;
 
 # ---- the laws ----
@@ -346,6 +376,8 @@ Schema complex_group_laws : GroupLaws (ComplexPairs F) (x. y. cadd F x y) (cof F
     (fn (x : ComplexPairs F) => cadd_zero F x)
     (fn (x : ComplexPairs F) => cadd_neg F x)) ;
 
+# The complex numbers with their addition, as an abelian group.
+# Example: its element 0 is cof(0).
 abbrevTerm ComplexGroup : AbelianGroup :=
   mkAbelianGroup (ComplexPairs F) (x. y. cadd F x y) (cof F 0) (x. cneg F x) (complex_group_laws F) ;
 
@@ -356,10 +388,21 @@ Schema complex_ring_laws : RingLaws (ComplexGroup F) (x. y. cmul F x y) (cof F 1
     (fn (x : ComplexPairs F) => cmul_one F x)
     (fn (x y z : ComplexPairs F) => cmul_distrib F x y z)) ;
 
+# The complex numbers with addition and product, as a commutative ring.
+# Example: its element 1 is cof(1).
 abbrevTerm ComplexRing : CommutativeRing :=
   mkCommutativeRing (ComplexGroup F) (x. y. cmul F x y) (cof F 1) (complex_ring_laws F) ;
+
+# The conjugation as a map of the complex numbers into themselves.
+# Example: it takes i to -i.
 abbrevTerm conjMap : Map (ComplexGroup F) (ComplexGroup F) := (fn (x : ComplexPairs F) => cconj F x) ;
+
+# The inclusion of F in the complex numbers, as a map.
+# Example: it takes 5 to 5 + 0 i.
 abbrevTerm realMap : Map Group (ComplexGroup F) := (fn (a : Scalar) => cof F a) ;
+
+# The map x -> |x|^2 from the complex numbers to F.
+# Example: it takes 3 + 4 i to 25.
 abbrevTerm squareMap : Map (ComplexGroup F) Group := (fn (x : ComplexPairs F) => csquare F x) ;
 
 # the laws of complex_field_laws.obt, one by one
@@ -405,9 +448,14 @@ Schema complex_laws_hold : ComplexFieldLaws F (ComplexRing F) (conjMap F) (realM
             (complex_conj_additive F)
             (complex_square_modulus F)))))) ;
 
+# The complex numbers over F as a ComplexField: the ring, the conjugation, the inclusion of F and the square of the modulus, with the proof of the laws.
+# Example: for F = R these are the usual complex numbers.
 abbrevTerm ComplexNumbers : ComplexField :=
   mkComplexField F (ComplexRing F) (conjMap F) (realMap F) (squareMap F) (complex_laws_hold F) ;
+
 # x -> i x
+# The multiplication by i on the complex numbers.
+# Example: it takes 2 + 3 i to -3 + 2 i.
 abbrevTerm timesI : Map (ComplexGroup F) (ComplexGroup F) := (fn (x : ComplexPairs F) => cmul F (ci F) x) ;
 
 # ---- the premises of polarisation.obt ----
@@ -429,9 +477,14 @@ Schema complex_scalars : ComplexScalars (ComplexGroup F) (timesI F) :=
       (fn (x : ComplexPairs F) => ci_twice F x))
     (complex_halving F)) ;
 
-# the laws of an inner product (Definition 7.1.1) with values in the complex numbers, and x -> i x on the vectors
+# g is an inner product of H with values in the complex numbers; scale is the multiplication of the vectors by complex numbers.
+# Example: g x y = conj(x) y on C.
+# Counterexample: g x y = x y on C, which is not Hermitian: <1, i> = i, but conj(<i, 1>) = -i.
 abbrevFm ComplexInnerProduct (H : AbelianGroup) (scale : Scaling (ComplexGroup F) H) (g : Form H (ComplexGroup F)) :=
   InnerProduct H (ComplexGroup F) (conjMap F) scale (RingMul (ComplexRing F)) g ;
+
+# The multiplication by i on the vectors of H.
+# Example: on C^2 it takes (1, i) to (i, -1).
 abbrevTerm vectorI (H : AbelianGroup) (scale : Scaling (ComplexGroup F) H) : Map H H := scale (ci F) ;
 
 # <i x, y> = -i <x, y> and <x, i y> = i <x, y>

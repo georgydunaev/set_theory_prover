@@ -8,6 +8,10 @@
 # construction of a ComplexField from pairs of elements of F is in complex_numbers.obt.
 use "complex_field_laws.obt";
 
+# An element Z consists of an ordered field (cf_reals Z), a commutative ring (cf_ring Z), the conjugation (cf_conj Z), the inclusion of the reals
+# (cf_real Z), the square of the modulus (cf_square Z), and a proof of their laws (complex_laws Z).
+# Example: ComplexNumbers (complex_numbers.obt), and RealNumbers (coordinate_space.obt), where both parts are the real numbers. So a theorem for every
+# ComplexField holds for real and for complex spaces.
 Type ComplexField
   Formation
     ComplexField : type ;

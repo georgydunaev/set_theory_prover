@@ -25,22 +25,52 @@ use "../common/dependent_choice.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# X is any type; d takes two points of X to a number of K.
+# Example: |x - y| on R; also d x y = 0 for all x and y.
+# Counterexample: (x - y)^2 on R: from 0 to 2 it is 4, but 1 + 1 over the point 1.
 abbrevFm IsMetric (X : type) (d : (Pi (x y : X) -> Scalar)) :=
   (Both (Forall (x : X) -> (d x) x = 0)
     (Both (Forall (x y : X) -> (d x) y = (d y) x) (Forall (x y z : X) -> (d x) z <= (d x) y + (d y) z))) ;
+
+# u is a sequence of points of X whose terms come as near to each other as one likes.
+# Example: u(n) = 1/(n + 1) in R.
+# Counterexample: u(n) = n in R.
 abbrevFm MetricCauchy (X : type) (d : (Pi (x y : X) -> Scalar)) (u : (Pi (n : Nat) -> X)) :=
   (Forall (e : Scalar) (p : 0 < e) ->
     (Exists (N : Nat) * (Forall (k l : Nat) -> (d (u (nadd N k))) (u (nadd N l)) <= e))) ;
+
+# The distance of u(n) from x goes to 0.
+# Example: u(n) = 1/(n + 1) and x = 0 in R.
+# Counterexample: the same u with x = 1.
 abbrevFm MetricLimit (X : type) (d : (Pi (x y : X) -> Scalar)) (u : (Pi (n : Nat) -> X)) (x : X) :=
   (Forall (e : Scalar) (p : 0 < e) -> (Exists (N : Nat) * (Forall (k : Nat) -> (d (u (nadd N k))) x <= e))) ;
+
+# Each Cauchy sequence of points of X has a limit in X.
+# Example: R with |x - y|.
+# Counterexample: the numbers x > 0, as 1/(n + 1) has no limit there.
 abbrevFm MetricComplete (X : type) (d : (Pi (x y : X) -> Scalar)) :=
   (Forall (u : (Pi (n : Nat) -> X)) (c : MetricCauchy K X d u) -> (Exists (x : X) * MetricLimit K X d u x)) ;
+
+# Each point of the set U has a ball around it that lies in U.
+# Example: the numbers x with 0 < x < 1 in R.
+# Counterexample: the numbers x with 0 <= x <= 1, for the point 0.
 abbrevFm MetricOpen (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) :=
   (Forall (x : X) (h : U x) ->
     (Exists (r : Scalar) * Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> U z))) ;
+
+# Each ball contains a point of the set U.
+# Example: the rational numbers in R.
+# Counterexample: the integers in R.
 abbrevFm MetricDense (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) :=
   (Forall (x : X) (e : Scalar) (p : 0 < e) -> (Exists (y : X) * Both (U y) ((d x) y <= e))) ;
+
+# The pairs of a point of X and a number, read as a ball with its centre and its radius.
+# Example: (0, 1) in R is the interval from -1 to 1.
 abbrevType PointRadius (X : type) := (Sigma (x : X) * Scalar) ;
+
+# If p = (x, r) has r > 0, then q = (y, s) has 0 < s <= r/8, and the ball of q lies in the set U and in the ball of p.
+# Example: in R, U = R, p = (0, 1), q = (1/2, 1/8).
+# Counterexample: the same with q = (1, 1/8), as 9/8 is not in the ball of p.
 abbrevFm BallStep (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> prop)) (p q : PointRadius K X) :=
   (Forall (h : 0 < snd p) ->
     (Both (0 < snd q)
@@ -238,11 +268,21 @@ open normed_signs K ;
 
 # ---- first and second category ----
 
+# y is in the closure of the set M: each ball around y contains a point of M.
+# Example: M = the numbers x > 0 in R and y = 0.
+# Counterexample: the same M with y = -1.
 abbrevFm MetricClosure (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) (y : X) :=
   (Forall (e : Scalar) (p : 0 < e) -> (Exists (z : X) * Both (M z) ((d y) z <= e))) ;
+
+# The closure of the set M contains no ball.
+# Example: the integers in R; a line in the plane.
+# Counterexample: the rational numbers in R, whose closure is R.
 abbrevFm NowhereDense (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) :=
   (Forall (x : X) (r : Scalar) (p : 0 < r) ->
     Not (Forall (y : X) (n : (d x) y <= r) -> MetricClosure K X d M y)) ;
+
+# The points that are not in the closure of M. It is an open set.
+# Example: for M = the numbers x with 0 < x < 1 in R the numbers x < 0 and the numbers x > 1.
 abbrevTerm outsideClosure (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop))
     : (Pi (x : X) -> prop) := (fn (y : X) => Not (MetricClosure K X d M y)) ;
 
@@ -287,7 +327,11 @@ Schema in_closure (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d)
     (exists_intro (z. Both (M z) ((d x) z <= e)) x
       (both (M x) ((d x) x <= e) h
         (fle_eq K 0 ((d x) x) e e (eq_sym Scalar ((d x) x) 0 ((fst m) x)) (refl e) (fst e0))))) ;
+
 # M is the union of the sets N(n), each nowhere dense
+# N(n) is a set for each natural number n.
+# Example: the rational numbers in R, each N(n) having one of them.
+# Counterexample: R itself, by the theorem of Baire.
 abbrevFm FirstCategory (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) :=
   (Exists (N : (Pi (n : Nat) (x : X) -> prop)) *
     (Both

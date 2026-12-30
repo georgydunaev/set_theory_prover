@@ -22,7 +22,14 @@ open inner_signs E ;
 
 # ---- middle points ----
 # m + m = x + y
+# m is an element of the set A and the middle of x and y.
+# Example: A = R, x = 1, y = 3, m = 2.
+# Counterexample: A = the integers in R, x = 0, y = 1, m = 1/2, which is not in A.
 abbrevFm MiddleOf (A : Subset (vectors E)) (x y m : Vec) := Both (A m) (m + m = x + y) ;
+
+# With x and y the set A contains their middle. It follows from Convex.
+# Example: a disc; also the rational numbers in R, which are not convex.
+# Counterexample: the integers in R.
 abbrevFm HasMiddles (A : Subset (vectors E)) :=
   (Forall (x y : Vec) (a : A x) (b : A y) -> (Exists (m : Vec) * MiddleOf E A x y m)) ;
 
@@ -89,11 +96,15 @@ End ;
 
 # ---- the middle point and distances ----
 # 2 a + 2 b
+# a and b are numbers of the ordered field K.
+# Example: fdoubles(1, 2) = 6.
 abbrevTerm fdoubles (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) : (rel (ring K)) := (radd (ring K) (radd (ring K) a a) (radd (ring K) b b)) ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# The same for two real numbers of E.
+# Example: doubles(1, 2) = 6.
 abbrevTerm doubles (a b : Real) : Real := fdoubles Reals a b ;
 
 # |v + v|^2 = 4 |v|^2
@@ -169,6 +180,9 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # |x0 - y|^2 <= d + e
+# x0 and y are vectors of E, d and e real numbers.
+# Example: in R^2, x0 = (0, 2), y = (0, 0), d = 4, e = 0.
+# Counterexample: the same with y = (1, 0), where the squared distance is 5.
 abbrevFm Within (x0 : Vec) (d e : Real) (y : Vec) := dsq E x0 y <=_R d +_R e ;
 
 # |x0 - y|^2, |x0 - z|^2 <= d + e/4 and d <= |x0 - m|^2 give |z - y|^2 <= e
@@ -183,12 +197,26 @@ Schema almost_nearest_near (x0 y z m : Vec) (i : m + m = y + z) (d e : Real) (l 
 
 # ---- the nearest point ----
 # r is the squared distance of x0 from an element of A
+# A is a set of vectors of E.
+# Example: in R^2, A = the first axis, x0 = (0, 2), r = 5 with y = (1, 0).
+# Counterexample: r = 1 for the same A and x0, as no point of the axis is so near.
 abbrevFm DistanceTo (A : Subset (vectors E)) (x0 : Vec) (r : Real) :=
   (Exists (y : Vec) * Both (A y) (r =_R dsq E x0 y)) ;
+
+# d is the square of the distance of x0 from the set A: the infimum of the squared distances.
+# Example: in R^2, A = the first axis, x0 = (0, 2), d = 4.
+# Counterexample: d = 3 for the same A and x0: it is a lower bound, but not the greatest.
 abbrevFm IsDistance (A : Subset (vectors E)) (x0 : Vec) (d : Real) :=
   IsInfimum Reals (r. DistanceTo E A x0 r) d ;
+
+# For each e the points of A whose squared distance from x0 is at most d + e.
+# Example: in R^2, A = the first axis, x0 = (0, 2), d = 4: the points (y, 0) with y^2 <= e.
 abbrevTerm AlmostNearest (A : Subset (vectors E)) (x0 : Vec) (d : Real) : SubsetFamily E :=
   (fn (e : Real) (y : Vec) => Both (A y) (Within E x0 d e y)) ;
+
+# The set A of vectors is not empty.
+# Example: each subspace, as it contains 0.
+# Counterexample: the solutions of |x| = -1.
 abbrevFm HasVector (A : Subset (vectors E)) := (Exists (x : Vec) * A x) ;
 
 End ;
@@ -319,8 +347,15 @@ Schema common_point_nearest (A : Subset (vectors E)) (x0 : Vec) (d : Real) (i : 
           y
           (both (A y) (dsq E x0 y =_R dsq E x0 y) a (refl (dsq E x0 y))))))) ;
 
+# x is a point of A, and no point of A is nearer to x0.
+# Example: in R^2, A = the first axis, x0 = (3, 4), x = (3, 0).
+# Counterexample: x = (3, 4) for the same A and x0, as it is not in A.
 abbrevFm NearestIn (A : Subset (vectors E)) (x0 x : Vec) := Both (A x) (Nearest E A x0 x) ;
+
 # x is the only z with S z
+# S is a property of vectors of E.
+# Example: S z = (z + z = 0), x = 0.
+# Counterexample: S z = (|z| = 1) in R^2, which holds for many z.
 abbrevFm OnlyOne (S(z : Vec) : prop) (x : Vec) := Both (S x) (Forall (z : Vec) (h : S z) -> z = x) ;
 
 End ;
@@ -395,9 +430,19 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # ---- Theorem 7.2.4 (b) ----
+# M is a subspace of E (Subspace, complement.obt).
+# Example: a line through 0 in R^2.
+# Counterexample: the point (1, 0) alone.
 abbrevFm SubspaceOf (M : Subset (vectors E)) := Subspace (vectors E) C (scale_of E) M ;
+
+# The vectors of E that are orthogonal to each element of M.
+# Example: in R^3 for M = a line through 0, the plane through 0 orthogonal to it.
 abbrevTerm PerpOf (M : Subset (vectors E)) : Subset (vectors E) := Perp (vectors E) C (form_of E) M ;
+
 # u is the part of x in M: u is in M, and x - u is orthogonal to M
+# M is a subset of the vectors of E, x and u are vectors.
+# Example: in R^2, M = the first axis, x = (3, 4), u = (3, 0).
+# Counterexample: u = (0, 0) for the same M and x, as (3, 4) is not orthogonal to M.
 abbrevFm PartIn (M : Subset (vectors E)) (x u : Vec) := Both (M u) ((PerpOf E M) (x - u)) ;
 
 # If u is the point of M nearest to x, then x - u is orthogonal to M.
