@@ -187,7 +187,7 @@ def deeper(text, name):
         text = text.replace("os.path.dirname(os.path.dirname(os.path.abspath(__file__)))", "os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))")
         text = text.replace('os.path.join(os.path.dirname(__file__), "..")', 'os.path.join(os.path.dirname(__file__), "../..")')
         return text.replace('os.path.dirname(os.path.abspath(__file__)), "../docs', 'os.path.dirname(os.path.abspath(__file__)), "../../docs')
-    return re.sub(r'(\$\(dirname "\$(?:0|\{BASH_SOURCE\[0\]\})"\))/\.\."', r'\1/../.."', text)
+    return re.sub(r'(\$\(dirname (?:-- )?"\$(?:0|\{BASH_SOURCE\[0\]\})"\))/\.\."', r'\1/../.."', text)
 
 
 # What no pattern says: file (its old path) -> (old text, new text), each once.
