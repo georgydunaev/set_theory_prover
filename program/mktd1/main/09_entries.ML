@@ -422,7 +422,11 @@ fun and_elim_I (k:int) (th:Thm) : Thm =
         let
           val before_k = List.map Fm_EQuote (List.take (members, k - 1))
           val after_k = List.map Fm_EQuote (List.drop (members, k))
-        in impl_to_infer (InCtx l (ImplR (ConjL before_k after_k (Ident theory (List.nth (members, k - 1)))))) th end
+        in
+          (* one step of a derivation, as "inst" below *)
+          Thm.alias "and_elim" (fn [a] => impl_to_infer (InCtx l (ImplR (ConjL before_k after_k (Ident theory (List.nth (members, k - 1)))))) a
+                                | _ => raise (excErr "and_elim: one premise")) [th]
+        end
   | _ => raise (excErr "and_elim: the formula is not a conjunction")
 ;
 val and_elim1_I = and_elim_I 1;
@@ -475,7 +479,7 @@ l |- (phi --> psi)
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
-      MP th (Weak l (IffFwd A B))
+      Thm.alias "iff_forward" (fn [a] => MP a (Weak l (IffFwd A B)) | _ => raise (excErr "iff_forward: one premise")) [th]
   | _ => raise (excErr "alert")
 ;
 
@@ -489,7 +493,7 @@ l |- (psi --> phi)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, tga, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
-      MP th (Weak tga (IffBwd A B))
+      Thm.alias "iff_backward" (fn [a] => MP a (Weak tga (IffBwd A B)) | _ => raise (excErr "iff_backward: one premise")) [th]
   | _ => raise (excErr "alert")
 ;
 
@@ -538,7 +542,9 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) ( va) ( x) (Ident theor ( Btx))))) th)
+    (* one step of a derivation, as in "instance" of 08_tactics.ML *)
+    | SOME Btx => Thm.alias "all_elim" (fn [a] => impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) va x (Ident theor Btx)))) a
+                                        | _ => raise (excErr "inst: one premise")) [th]
   end)
   | _ => (raise (excErr "inst: alert"))
   )

@@ -10,9 +10,8 @@ local
   val ruleSteps = List.concat (map (fn (i,st) => if SyntaxRelationKit.isVariable st then [(i,st,0),(i,st,1)] else [(i,st,2)]) (indexed syntaxSteps))
   fun number tree sts = List.find (fn (_,(j,_)) => j = tree) (indexed sts)
 in
-  val thm_derives_substitution_pairs = law "thm_derives_substitution_pairs" [vD,vx,vs,vt,vu,vz] (fn [D,x,s,t,u,z] =>
-      suppose [] (derivesSubstitutionSteps D) (fn steps =>
-      suppose (gl_of steps) (conjAll [In x nameCodes,isCodeTerm (x,t),isCodeTerm (s,u)]) (fn given =>
+  (* what both theorems use of their hypotheses steps : DerivesSubstitutionSteps(D) and given : x a name, x and s with the code terms t and u *)
+  fun setting (D,x,t,u) steps given =
         let
           val gl = gl_of given
           val steps = lift gl steps
@@ -24,15 +23,40 @@ in
           fun scopeFact which = List.nth (scopeFacts,#1 (valOf (List.find (fn (_,c) => c = which) (indexed scopeCases))))
           fun ownVariableFact i = List.nth (scopeFacts,length scopeCases + #1 (valOf (number i ownVariables)))
           val r = substitutionPairsCode (t,u)
-          val W = derivedClass (D,r)
           fun stepAt i = groupStep D substitutionStepsDef 1 substitutionGroupDefs (substitutionGroups @ [(scopeGroup,[])]) steps i
-          fun names m = sortMember D (at syntax m) (Name,m)
+          fun names m = sortMember D syntax (Name,m)
           fun unequal yIn different = use (use (allE thm_derives_names_unequal [D,subject yIn,x]) (at pairs different))
             (ClosureKit.joinAnd [at yIn different,at xName different,different])
-          (* Provable(D,<ScopeSubstitution(...)>) at the code terms yT, pT, qT of y, p, q, from either: the premise of the rule *)
-          fun scopeAt sort yIn pIn qIn either (yT,pT,qT) =
+        in {gl = gl,steps = steps,xName = xName,xTerm = xTerm,sTerm = sTerm,notFreeSteps = notFreeSteps,syntax = syntax,r = r,
+            scopeFact = scopeFact,ownVariableFact = ownVariableFact,stepAt = stepAt,names = names,unequal = unequal} end
+  fun codeTerms (x,s,t,u) = conjAll [In x nameCodes,isCodeTerm (x,t),isCodeTerm (s,u)]
+  (* what is known of the image q of the part p in the scope of y, where T derives that (p,q) is a pair of the substitution *)
+  fun scopePremise (D,x,s,r) (y,p,q) =
+    Or (And (Eq y x) (Eq q p))
+       (And (Neg (Eq y x)) (And (derivesMember (D,pr (p,q),r)) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y)))))
+  (* scopePremise from the premise of a rule, by out : (p,q) in W  ==>  DerivesMember(D,(p,q),r) *)
+  fun carryScope out goal either =
+    let val (l,m) = dest_or (concl either) val (left,right) = dest_or goal
+        val h = hyp (l :: gl_of either) l and h' = hyp (m :: gl_of either) m
+    in orE either (orI1 right h) (orI2 left (andI (andE1 h') (andI (out (andE1 (andE2 h'))) (andE2 (andE2 h'))))) end
+  (* The scope of a bound variable y, for p and its image q of this sort: T derives ScopeSubstitution at their code terms, the
+     premise of the rules for binders.
+     [WHY] A lemma for each sort of the part: thm_derives_substitution_pairs needs it at each of the 14 rules with a binder. *)
+  val scopeLemmas = map (fn (name,sort) => (sort,
+    law name ([vD,vx,vs,vt,vu] @ map vari ["y","p","q","a","b","c"]) (fn [D,x,s,t,u,y,p,q,a',b',c'] =>
+      suppose [] (derivesSubstitutionSteps D) (fn steps =>
+      suppose (gl_of steps) (codeTerms (x,s,t,u)) (fn given =>
+      suppose (gl_of given) (conjAll [In y nameCodes,In p (sortOf sort),In q (sortOf sort)]) (fn sorts =>
+      suppose (gl_of sorts) (conjAll [isCodeTerm (y,a'),isCodeTerm (p,b'),isCodeTerm (q,c')]) (fn terms =>
+      suppose (gl_of terms) (scopePremise (D,x,s,substitutionPairsCode (t,u)) (y,p,q)) (fn either =>
+        let
+          val {xName,xTerm,sTerm,notFreeSteps,syntax,r,scopeFact,names,unequal,...} = setting (D,x,t,u) steps given
+          val gl = gl_of either
+          val [yIn,pIn,qIn] = ClosureKit.splitAnd 3 (lift gl sorts)
+          val [yT,pT,qT] = ClosureKit.splitAnd 3 (lift gl terms)
+        in
             let
-              val gl = gl_of yT val a = classCode sort val (tY,tP,tQ) = (codeTermOf yT,codeTermOf pT,codeTermOf qT)
+              val a = classCode sort val (tY,tP,tQ) = (codeTermOf yT,codeTermOf pT,codeTermOf qT)
               val goal = provable (D,scopeCode [t,u,tY,a,tP,tQ,r])
               val [xT,sT] = map (lift gl) [xTerm,sTerm]
               fun byRule which terms closedTerms fact facts =
@@ -40,7 +64,7 @@ in
               fun closedAll fact ms = map closedByTerm (map (fn m => at m fact) ms)
               val (l,m) = dest_or (concl either)
               val h = hyp (l :: gl) l and h' = hyp (m :: gl) m
-              fun inClass fact mem = sortMember D (at syntax fact) (sort,at mem fact)
+              fun inClass fact mem = sortMember D syntax (sort,at mem fact)
               val bound =
                 let
                   val (e1,e2) = (andE1 h,andE2 h)                                                  (* y = x, q = p *)
@@ -61,7 +85,7 @@ in
                       val [cX,cS,cY,cP,cQ] = closedAll fact [xT,sT,yT,pT,qT]
                     in byRule which [t,u,tY,a,tP,tQ] [cX,cS,cY,at (closedSort sort) fact,cP,cQ] fact
                          [memberAt (names (at yIn fact)) yT,memberAt (inClass fact pIn) pT,memberAt (inClass fact qIn) qT,
-                          pairAt (at (outOfClass (D,r) related) fact) pT qT,unequalAt (unequal (at yIn fact) (at different fact)) yT xT,lastFact] end
+                          pairAt (at related fact) pT qT,unequalAt (unequal (at yIn fact) (at different fact)) yT xT,lastFact] end
                   (* fact : c in NotFreeCodes(n), n a name with the code term nT *)
                   fun freeAt nIn nT cT fact =
                     let val c = subject fact
@@ -69,7 +93,24 @@ in
                          (andI (at nIn fact) (at nT fact))) fact) (at cT fact) end
                   val f = hyp (pFree :: gl_of h') pFree and g = hyp (sFree :: gl_of h') sFree
                 in orE reason (conclude NotFreeInPart f (freeAt xName xT pT f)) (conclude NotFreeInValue g (freeAt yIn yT sT g)) end
-            in orE either bound free end
+            in orE either bound free end end)))))
+      | _ => err name)))
+    [("lem_derives_scope_in_formula",Formula),("lem_derives_scope_in_term",Term)]
+  val thm_derives_substitution_pairs = law "thm_derives_substitution_pairs" [vD,vx,vs,vt,vu,vz] (fn [D,x,s,t,u,z] =>
+      suppose [] (derivesSubstitutionSteps D) (fn steps =>
+      suppose (gl_of steps) (codeTerms (x,s,t,u)) (fn given =>
+        let
+          val {gl,steps,xName,xTerm,sTerm,syntax,r,ownVariableFact,stepAt,names,unequal,...} = setting (D,x,t,u) steps given
+          val W = derivedClass (D,r)
+          (* the same for the parts of a rule: either says that (p,q) is in W *)
+          fun scopeAt sort yIn pIn qIn either (yT,pT,qT) =
+            let
+              val gl = gl_of yT
+              val lemma = #2 (valOf (List.find (fn (k,_) => k = sort) scopeLemmas))
+              val derived = carryScope (outOfClass (D,r)) (scopePremise (D,x,s,r) (subject yIn,subject pIn,subject qIn)) either
+              val th = allE lemma [D,x,s,t,u,subject yIn,subject pIn,subject qIn,codeTermOf yT,codeTermOf pT,codeTermOf qT]
+              fun all facts = ClosureKit.joinAnd (map (lift gl) facts)
+            in List.foldl (fn (f,th) => use th f) (lift gl th) [lift gl steps,lift gl given,all [yIn,pIn,qIn],all [yT,pT,qT],derived] end
           val closed = closedI letterNames (substitutionRules (x,s)) (substitutionClosure (x,s)) gl W (fn place => fn ts => fn facts =>
             let
               val (i,st as {domain,shape,result},kind) = List.nth (ruleSteps,place)
@@ -84,7 +125,7 @@ in
                      val ownShape = Pair (Pair (Tag (valOf (tagIn st)),Part X),Part S)
                      val (sIn,params) = (List.nth (facts,1),([tagCode (valOf (tagIn st)),classCode result],map (lift gl) [closedTag (valOf (tagIn st)),closedSort result]))
                      val premises = [fn term => memberAt (at (names (hd facts)) (term X)) (term X),
-                                     fn term => memberAt (at (sortMember D (lift gl syntax) (result,sIn)) (term S)) (term S)]
+                                     fn term => memberAt (at (sortMember D syntax (result,sIn)) (term S)) (term S)]
                      val set = pairIsSet (pairIsSet (lift gl (numeralSet (valOf (tagIn st)))) (in_set (hd facts))) (in_set sIn)
                    in intoClass (D,r) set (by ownVariableRuleAt params [X,S] (ownVariableFact i) ownShape premises) end
                | 1 =>
@@ -111,7 +152,7 @@ in
                                         in scopeAt sort (h y) (h j) (h q) (at (relation j) here) (term y,term j,term q) end] end
                        else
                          let val q = imageLetter j
-                             fun one k = fn term => memberAt (at (sortMember D (lift gl syntax) (sort,fact k)) (term X)) (term k)
+                             fun one k = fn term => memberAt (at (sortMember D syntax (sort,fact k)) (term X)) (term k)
                          in [one j,one q,fn term => pairAt (at (outOfClass (D,r) (relation j)) (term X)) (term j) (term q)] end
                      val order = X :: S :: List.concat (map (fn (j,sort) => if isTree sort then [j,imageLetter j] else [j]) (indexed domain))
                      val sorts = List.take (facts,n + length treeList)

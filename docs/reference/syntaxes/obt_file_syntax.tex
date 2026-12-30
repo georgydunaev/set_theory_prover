@@ -57,7 +57,8 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  hypothesis: a step that needs one cites it, between steps by algebra. A file in which the laws do not give a step is refused. If \code{algebra} is a parameter, it means this parameter.
 \item A \code{calc} may have steps with \code{<=} and \code{<} beside those with \code{=}. The reason of such a step proves the step as it stands. The result is \code{a < c} if one
  step has \code{<}, and otherwise \code{a <= c}. The steps are joined by the theorems of \code{texts/common/ordered\_field.obt}, so this is for the order of an ordered field.
-\item \code{proof \dots\ show A by t qed} is a proof of \code{A} in named steps. No semicolon stands between them. The steps before \code{show} are:
+\item \code{proof \dots\ show A by t qed} is a proof of \code{A} in named steps. No semicolon stands between them.
+ Outside of a section it stands directly behind \code{:=}. The steps before \code{show} are:
  \begin{itemize}
  \item \code{take (x y : A) (h : B)} and \code{assume h : B}: what follows is proved for all \code{x} and \code{y}, and under the assumption \code{h}. The two words mean the same.
  \item \code{have h : B by t}: the fact \code{B}, which later steps cite as \code{h}.

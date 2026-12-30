@@ -96,7 +96,8 @@ struct
     fun iff_intro (th_ab: Thm) (th_ba: Thm) : Thm =
       case concl th_ab of
           EInject (HP (TpImpl (a, b))) =>
-            MP th_ba (MP th_ab (Weak (ctx_of th_ab) (IffIntro a b)))
+            Thm.alias "iff_intro" (fn [ab, ba] => MP ba (MP ab (Weak (ctx_of ab) (IffIntro a b)))
+                                    | _ => raise DefGenError "iff_intro: two premises") [th_ab, th_ba]
         | _ => raise DefGenError "iff_intro: expected an implication"
 
     (* G |- A <-> B,  G |- B <-> C   ==>   G |- A <-> C *)

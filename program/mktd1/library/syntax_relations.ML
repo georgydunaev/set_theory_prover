@@ -60,21 +60,21 @@ in
           fun side p f = carry V move p (hyp (f :: gl_of th) f)
         in orE th (orI1 (premiseAt V b) (side a fa)) (orI2 (premiseAt V a) (side b fb)) end
 
-  (* closed W from its rules: prove i ts facts is the i-th result in W, from its premises *)
-  fun closedI names rules ({join,...} : closure) gl W prove =
+  (* the rule number i for W: prove i ts facts is its result in W, from its premises *)
+  fun ruleI names rules gl W prove i =
     let
-      fun one (i,{letters,premises,...} : rule) =
-        let
-          val vs = List.take (names,letters)
-          val ws = map (fn _ => DefGen.fresh_var ()) vs
-          val ts = map EVar ws
-          val ps = premises ts
-          val body = if null ps then prove i ts []
-            else suppose gl (conjAll (map (premiseAt W) ps)) (fn h => prove i ts (splitAnd (length ps) h))
-        (* proved at fresh letters: the names of the rule may be bound in the definitions that occur in it *)
-        in List.foldr (fn (v,t) => allI v t) (allE (List.foldr (fn (w,t) => allI w t) body ws) (map EVar vs)) vs end
-      val numbered = ListPair.zip (List.tabulate (length rules,fn i => i),rules)
-    in join W (map one numbered) end
+      val {letters,premises,...} : rule = List.nth (rules,i)
+      val vs = List.take (names,letters)
+      val ws = map (fn _ => DefGen.fresh_var ()) vs
+      val ts = map EVar ws
+      val ps = premises ts
+      val body = if null ps then prove i ts []
+        else suppose gl (conjAll (map (premiseAt W) ps)) (fn h => prove i ts (splitAnd (length ps) h))
+    (* proved at fresh letters: the names of the rule may be bound in the definitions that occur in it *)
+    in List.foldr (fn (v,t) => allI v t) (allE (List.foldr (fn (w,t) => allI w t) body ws) (map EVar vs)) vs end
+  (* closed W from its rules *)
+  fun closedI names rules ({join,...} : closure) gl W prove =
+    join W (List.tabulate (length rules,ruleI names rules gl W prove))
   (* the i-th rule of closed W, at ts, from its premises *)
   fun apply ({ruleAt,...} : closure) c W i ts facts =
     let val th = allE (ruleAt W c i) ts

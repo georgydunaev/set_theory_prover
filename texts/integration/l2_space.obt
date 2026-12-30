@@ -359,117 +359,33 @@ Schema l2_group (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLa
   (pr : (SimpleProducts (cf_reals Z) X L)) :
   (IsGroupUpTo (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funSum Z X) (funZero Z X)
      (funNeg Z X)) :=
-  proof show (Both (Both (IsBinaryOn (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funSum Z X))
-        (IsUnaryOn (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funNeg Z X))) (Both ((IsL2 Z X L I rpart ipart) (funZero Z X))
-        (Both
-           (Forall (x : (ComplexFun Z X)) ->
-              (Forall (y : (ComplexFun Z X)) ->
-                 (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                    (Forall (b : ((IsL2 Z X L I rpart ipart) y)) ->
-                       (((SameOutside Z X L I) (((funSum Z X) x) y)) (((funSum Z X) y) x))))))
-           (Both
-              (Forall (x : (ComplexFun Z X)) ->
-                 (Forall (y : (ComplexFun Z X)) ->
-                    (Forall (z : (ComplexFun Z X)) ->
-                       (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                          (Forall (b : ((IsL2 Z X L I rpart ipart) y)) ->
-                             (Forall (c : ((IsL2 Z X L I rpart ipart) z)) ->
-                                (((SameOutside Z X L I) (((funSum Z X) (((funSum Z X) x) y)) z))
-                                   (((funSum Z X) x) (((funSum Z X) y) z)))))))))
-              (Both
-                 (Forall (x : (ComplexFun Z X)) ->
-                    (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                       (((SameOutside Z X L I) (((funSum Z X) (funZero Z X)) x)) x)))
-                 (Forall (x : (ComplexFun Z X)) ->
-                    (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                       (((SameOutside Z X L I) (((funSum Z X) ((funNeg Z X) x)) x)) (funZero Z X)))))))))
- by (both (IsBinaryOn (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funSum Z X))
-        (IsUnaryOn (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funNeg Z X))
-        (both
-           (Forall (x : (ComplexFun Z X)) ->
-              (Forall (y : (ComplexFun Z X)) ->
-                 (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                    (Forall (b : ((IsL2 Z X L I rpart ipart) y)) ->
-                       ((IsL2 Z X L I rpart ipart) (((funSum Z X) x) y))))))
-           (Forall (x : (ComplexFun Z X)) ->
-              (Forall (x' : (ComplexFun Z X)) ->
-                 (Forall (y : (ComplexFun Z X)) ->
-                    (Forall (y' : (ComplexFun Z X)) ->
-                       (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                          (Forall (a' : ((IsL2 Z X L I rpart ipart) x')) ->
-                             (Forall (b : ((IsL2 Z X L I rpart ipart) y)) ->
-                                (Forall (b' : ((IsL2 Z X L I rpart ipart) y')) ->
-                                   (Forall (e : (((SameOutside Z X L I) x) x')) ->
-                                      (Forall (d : (((SameOutside Z X L I) y) y')) ->
-                                         (((SameOutside Z X L I) (((funSum Z X) x) y))
-                                            (((funSum Z X) x') y'))))))))))))
-           (fn (f : (ComplexFun Z X)) =>
-              (fn (g : (ComplexFun Z X)) =>
-                 (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                    (fn (b : ((IsL2 Z X L I rpart ipart) g)) =>
-                       (l2_sum em Z complete X L I w rpart ipart join p cc un uc pr f a g b)))))
-           (fn (f : (ComplexFun Z X)) =>
-              (fn (f' : (ComplexFun Z X)) =>
-                 (fn (g : (ComplexFun Z X)) =>
-                    (fn (g' : (ComplexFun Z X)) =>
-                       (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                          (fn (a' : ((IsL2 Z X L I rpart ipart) f')) =>
-                             (fn (b : ((IsL2 Z X L I rpart ipart) g)) =>
-                                (fn (b' : ((IsL2 Z X L I rpart ipart) g')) =>
-                                   (fn (e : (((SameOutside Z X L I) f) f')) =>
-                                      (fn (d : (((SameOutside Z X L I) g) g')) =>
-                                         (same_from_two em Z X L I w f f' e g g' d (((funSum Z X) f) g)
-                                            (((funSum Z X) f') g')
-                                            (fn (x : X) =>
-                                               (fn (i : (Id (rel (cf_ring Z)) (f x) (f' x))) =>
-                                                  (fn (j : (Id (rel (cf_ring Z)) (g x) (g' x))) =>
-                                                     (group_add_eq (additive (cf_ring Z)) (f x) (f' x) (g x) (g' x) i
-                                                        j))))))))))))))))
-        (both
-           (Forall (x : (ComplexFun Z X)) ->
-              (Forall (a : ((IsL2 Z X L I rpart ipart) x)) -> ((IsL2 Z X L I rpart ipart) ((funNeg Z X) x))))
-           (Forall (x : (ComplexFun Z X)) ->
-              (Forall (y : (ComplexFun Z X)) ->
-                 (Forall (a : ((IsL2 Z X L I rpart ipart) x)) ->
-                    (Forall (b : ((IsL2 Z X L I rpart ipart) y)) ->
-                       (Forall (e : (((SameOutside Z X L I) x) y)) ->
-                          (((SameOutside Z X L I) ((funNeg Z X) x)) ((funNeg Z X) y)))))))
-           (fn (f : (ComplexFun Z X)) =>
-              (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                 (l2_neg em Z complete X L I w rpart ipart join p cc un uc pr f a)))
-           (fn (f : (ComplexFun Z X)) =>
-              (fn (g : (ComplexFun Z X)) =>
-                 (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                    (fn (b : ((IsL2 Z X L I rpart ipart) g)) =>
-                       (fn (e : (((SameOutside Z X L I) f) g)) =>
-                          (same_from_one Z X L I w f g e ((funNeg Z X) f) ((funNeg Z X) g)
-                             (fn (x : X) =>
-                                (fn (i : (Id (rel (cf_ring Z)) (f x) (g x))) =>
-                                   (group_neg_eq (additive (cf_ring Z)) (f x) (g x) i)))))))))))
- and (l2_zero em Z complete X L I w rpart ipart join p)
- and (fn (f : (ComplexFun Z X)) =>
-              (fn (g : (ComplexFun Z X)) =>
-                 (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                    (fn (b : ((IsL2 Z X L I rpart ipart) g)) =>
-                       (same_everywhere Z X L I w (((funSum Z X) f) g) (((funSum Z X) g) f)
-                          (fn (x : X) => (gcomm (additive (cf_ring Z)) (f x) (g x))))))))
- and (fn (f : (ComplexFun Z X)) =>
-                 (fn (g : (ComplexFun Z X)) =>
-                    (fn (h : (ComplexFun Z X)) =>
-                       (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                          (fn (b : ((IsL2 Z X L I rpart ipart) g)) =>
-                             (fn (c : ((IsL2 Z X L I rpart ipart) h)) =>
-                                (same_everywhere Z X L I w (((funSum Z X) (((funSum Z X) f) g)) h)
-                                   (((funSum Z X) f) (((funSum Z X) g) h))
-                                   (fn (x : X) => (gassoc (additive (cf_ring Z)) (f x) (g x) (h x))))))))))
- and (fn (f : (ComplexFun Z X)) =>
-                    (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                       (same_everywhere Z X L I w (((funSum Z X) (funZero Z X)) f) f
-                          (fn (x : X) => (gzero_left (additive (cf_ring Z)) (f x))))))
- and (fn (f : (ComplexFun Z X)) =>
-                    (fn (a : ((IsL2 Z X L I rpart ipart) f)) =>
-                       (same_everywhere Z X L I w (((funSum Z X) ((funNeg Z X) f)) f) (funZero Z X)
-                          (fn (x : X) => (gneg_left (additive (cf_ring Z)) (f x)))))) qed ;
+  (group_up_to_intro (ComplexFun Z X) (IsL2 Z X L I rpart ipart) (SameOutside Z X L I) (funSum Z X) (funZero Z X)
+     (funNeg Z X)
+     (f. g. a. b. (l2_sum em Z complete X L I w rpart ipart join p cc un uc pr f a g b))
+     (f. f'. g. g'. a. a'. b. b'. e. d.
+        (same_from_two em Z X L I w f f' e g g' d (((funSum Z X) f) g) (((funSum Z X) f') g')
+           (fn (x : X) =>
+              (fn (i : (Id (rel (cf_ring Z)) (f x) (f' x))) =>
+                 (fn (j : (Id (rel (cf_ring Z)) (g x) (g' x))) =>
+                    (group_add_eq (additive (cf_ring Z)) (f x) (f' x) (g x) (g' x) i j))))))
+     (f. a. (l2_neg em Z complete X L I w rpart ipart join p cc un uc pr f a))
+     (f. g. a. b. e.
+        (same_from_one Z X L I w f g e ((funNeg Z X) f) ((funNeg Z X) g)
+           (fn (x : X) =>
+              (fn (i : (Id (rel (cf_ring Z)) (f x) (g x))) => (group_neg_eq (additive (cf_ring Z)) (f x) (g x) i)))))
+     (l2_zero em Z complete X L I w rpart ipart join p)
+     (f. g. a. b.
+        (same_everywhere Z X L I w (((funSum Z X) f) g) (((funSum Z X) g) f)
+           (fn (x : X) => (gcomm (additive (cf_ring Z)) (f x) (g x)))))
+     (f. g. h. a. b. c.
+        (same_everywhere Z X L I w (((funSum Z X) (((funSum Z X) f) g)) h) (((funSum Z X) f) (((funSum Z X) g) h))
+           (fn (x : X) => (gassoc (additive (cf_ring Z)) (f x) (g x) (h x)))))
+     (f. a.
+        (same_everywhere Z X L I w (((funSum Z X) (funZero Z X)) f) f
+           (fn (x : X) => (gzero_left (additive (cf_ring Z)) (f x)))))
+     (f. a.
+        (same_everywhere Z X L I w (((funSum Z X) ((funNeg Z X) f)) f) (funZero Z X)
+           (fn (x : X) => (gneg_left (additive (cf_ring Z)) (f x)))))) ;
 
 # ---- the inner product ----
 Schema integrable_sum (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
