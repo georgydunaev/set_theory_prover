@@ -273,6 +273,7 @@ functional_analysis/dense_convergence | Convergence from a dense set
 functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
 functional_analysis/geometric_tails | Sequences with small steps
 functional_analysis/baire | The category theorem of Baire
+functional_analysis/g_delta | Countable intersections of open sets in a complete metric space
 functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
@@ -309,6 +310,7 @@ functional_analysis/kato_rellich | The theorem of Kato and Rellich
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
+functional_analysis/separable_dual | A normed space with a separable dual is separable
 functional_analysis/complex_functionals | Functionals on a complex normed space
 # Spaces of classes of functions
 functional_analysis/classes | Classes of an equivalence relation

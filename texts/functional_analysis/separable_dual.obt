@@ -137,9 +137,9 @@ Schema separable_from_dual (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueCho
     (F. d. (exists_elim
       (f. a. (exists_intro (f. MeetsEachBall K E (spanOf K E f)) f
         (dense_when_functionals_vanish em K complete E zorn uc (spanOf K E f) (spanned_subspace K E f)
-          (fn (L : Functional K E) (C : Scalar) (b : BoundedFunctional K E L C) (z : (Forall (x : Vec E) (i : (spanOf K E f) x) -> L x = 0)) =>
-            (vanishes_from_small em K E complete L (fn (e : Scalar) (e0 : 0 < e) => (exists_elim
-              (n. i. (small_functional em K E complete L (F n) e i (fst e0) (f n) (a n) (z (f n) (spanned_member K E f n)))) ((snd d) L C b e e0))))))))
+          (fn (L : Functional K E) (C : Scalar) (b : BoundedFunctional K E L C) (z : (Forall (x : Vec E) (i : (spanOf K E f) x) -> L x = 0)) (y : Vec E) =>
+            (vanishes_from_small em K E complete L (fn (e : Scalar) (e0 : 0 < e) (y : Vec E) => (exists_elim
+              (n. i. (small_functional em K E complete L (F n) e i (fst e0) (f n) (a n) (z (f n) (spanned_member K E f n)) y)) ((snd d) L C b e e0))) y)))))
       ((cc (fn (n : Nat) (x : Vec E) => NearlyAttains K E (F n) x)) (fn (n : Nat) => (exists_elim (C. b. (nearly_attained em K E complete (F n) C b)) ((fst d) n))))))
     h) ;
 
