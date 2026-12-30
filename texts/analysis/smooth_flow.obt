@@ -18,10 +18,17 @@ use "local_class.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# g is of class C^k on the ball of radius r > 0 around x, g(x) = y, and from each p in this ball a run of the length d leads to g(p).
+# Example: F(p) = p, W = R, x = 1, y = e, d = 1, r = 1 and g(p) = e p.
+# Counterexample: the same with g(p) = p + e - 1.
 abbrevFm StepOn (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (x y : Vec E) (d r : Scalar) (g : Fun K E E) :=
   (Both
     (Both (0 < r) (IsC K E E (normBall K E x r) k g))
     (Both (g x =_E y) (Forall (p : Vec E) (n : (normBall K E x r) p) -> Runs K E W F 0 d p (g p)))) ;
+
+# A run of the length d leads from x to y, and near x the end point is a C^k map g of the start point.
+# Example: F(p) = p, W = R, x = 1, y = e and d = 1, with g(p) = e p.
+# Counterexample: the same with y = 2.
 abbrevFm ClassStep (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (x y : Vec E) (d : Scalar) :=
   (Exists (r : Scalar) (g : Fun K E E) * StepOn K E W F k x y d r g) ;
 Schema class_step (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (x y : Vec E) (d r : Scalar) (g : Fun K E E)
@@ -204,6 +211,10 @@ Schema runs_flow_value (W : Sets (Vec E)) (F : Fun K E E) (d : Scalar) (p q : Ve
             j))
         i))
     h) ;
+
+# For each p in P a run of the length d leads from p to g(p).
+# Example: F(p) = p, W = P = R, d = 1 and g(p) = e p.
+# Counterexample: the same with g(p) = 2 p.
 abbrevFm EndMap (W : Sets (Vec E)) (F : Fun K E E) (P : Sets (Vec E)) (d : Scalar) (g : Fun K E E) :=
   (Forall (p : Vec E) (n : P p) -> Runs K E W F 0 d p (g p)) ;
 
@@ -267,10 +278,15 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# c > 0, t > 0, and from each point x with |x - a| < c, each run of a length 0 <= d <= t is a step as in ClassStep.
+# Example: F(p) = p and W = R, for all c, t > 0.
 abbrevFm StepsNear (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (a : Vec E) (c t : Scalar) :=
   (Both (Both (0 < c) (0 < t))
     (Forall (x : Vec E) (n : (normBall K E a c) x) (d : Scalar) (d0 : 0 <= d) (l : d <= t) (y : Vec E) (r : Runs K E W F 0 d x y) ->
       ClassStep K E W F k x y d)) ;
+
+# There are c and t with the property StepsNear for the point a. It is proved for smooth F and each a in the open set W.
+# Example: F(p) = p^2 and W = R, at each a.
 abbrevFm HasStepsNear (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (a : Vec E) :=
   (Exists (c t : Scalar) * StepsNear K E W F k a c t) ;
 Schema steps_near (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (a : Vec E) (c t : Scalar) (c0 : 0 < c) (t0 : 0 < t)
@@ -428,6 +444,9 @@ Schema run_part (W : Sets (Vec E)) (F : Fun K E E) (a b : Scalar) (p q : Vec E) 
               = b                              by group_zero_right Group b)
             (fle_add_nonneg K (u + s) (v - u - s + (b - v))
               (fadd_nonneg K (v - u - s) (b - v) (fsub_nonneg K s (v - u) j') (fsub_nonneg K v b j)))))))) ;
+
+# u <= v, and if u and v are between a and b, then V(u) to V(v) is a step of the length v - u as in ClassStep.
+# Example: F(p) = p, W = R and V(u) = e^u, for all times u <= v.
 abbrevFm StepsAlong (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (V : Path K E) (a b u v : Scalar) :=
   Both (u <= v) (Forall (i : a <= u) (j : v <= b) -> ClassStep K E W F k (V u) (V v) (v - u)) ;
 Schema steps_along (W : Sets (Vec E)) (F : Fun K E E) (k : Nat) (V : Path K E) (a b u v : Scalar) (l : u <= v)

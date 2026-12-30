@@ -13,17 +13,37 @@ let x - y := (rsub R x y) ;
 let x <= y := (coneLe R P x y) ;
 let x < y := (Strictly F (x. y. x <= y) x y) ;
 
-# P holds for sums and products of elements with P; only 0 has P x and P (-x); P x, or P (-x) and x is not 0
+# P is a property of the elements of the commutative ring R, meant as "x is not negative". ConeOfSums(R, P): if P holds for x and y, then for x + y.
+# Example: P(x) for 0 <= x on the integers.
+# Counterexample: P(x) for "x is odd", as 1 + 1 is even.
 abbrevFm ConeOfSums :=
   (Forall (x : F) -> (Forall (y : F) -> (Forall (h : (P x)) -> (Forall (k : (P y)) -> (P (x + y)))))) ;
+
+# If P holds for x and y, then for x y. P is a property of the elements of the ring R.
+# Example: P(x) for 0 <= x on the integers.
+# Counterexample: P(x) for x <= 0, as (-1) (-1) = 1.
 abbrevFm ConeOfProducts :=
   (Forall (x : F) -> (Forall (y : F) -> (Forall (h : (P x)) -> (Forall (k : (P y)) -> (P (x * y)))))) ;
+
+# Only x = 0 has both P(x) and P(-x). P is a property of the elements of the ring R.
+# Example: P(x) for 0 <= x on the integers.
+# Counterexample: P(x) for each integer x, as then P(1) and P(-1).
 abbrevFm ConePointed := (Forall (x : F) -> (Forall (h : (P x)) -> (Forall (k : (P (-x))) -> x = 0))) ;
+
+# For each x: P(x), or P(-x) and x is not 0. P is a property of the elements of the ring R.
+# Example: P(x) for 0 <= x on the integers.
+# Counterexample: P(x) for 1 <= x, as it holds neither for 0 nor for -0, and the second part excludes 0.
 abbrevFm ConeTotal := (Forall (x : F) -> (Or (P x) (Both (P (-x)) (x ≠ 0)))) ;
+
+# The four laws above together: P behaves as the set of the elements that are not negative. Then "y - x has P" is an order on the ring R, with the laws
+# OrderLaws.
+# Example: P(x) for 0 <= x on the integers.
+# Counterexample: P(x) for 0 < x, as it fails at 0.
 abbrevFm PositiveCone :=
   (Both (Both (ConeOfSums R P) (ConeOfProducts R P)) (Both (ConePointed R P) (ConeTotal R P))) ;
 
-# x <= y: y - x has P
+# x <= y for the property P of the elements of the ring R: y - x has P.
+# Example: with P(x) for 0 <= x on the integers, the usual order: 2 <= 5, as 5 - 2 = 3 has P.
 abbrevFm coneLe (x y : F) := (P (y - x)) ;
 
 # x <= y and y <= x give x = y

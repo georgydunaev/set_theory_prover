@@ -10,6 +10,10 @@ use "../common/complete_ordered_field.obt";
 
 # Defining scaled: scaled_add, add_scaled, mul_scaled, one_scaled
 # Defining norm: norm_triangle, norm_scaled, norm_definite
+# The type of all normed spaces over the ordered field K. A space E consists of the abelian group vecs(E) of its vectors, the multiples c x of a vector
+# by a number c, and the norm |x|, with the laws NormLaws.
+# Example: K the real numbers: R^n with the norm |x1| + ... + |xn|, and the continuous functions on the interval from 0 to 1 with their largest absolute
+# value.
 Type NormedSpace (K : OrderedField)
   Formation
     (NormedSpace K) : type ;
@@ -54,8 +58,12 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-# x - y
+# The difference x - y = x + (-y) of two vectors of the normed space E.
+# Example: (1, 2) - (3, 3) = (-2, -1) in R^2.
 abbrevTerm nsub (x y : Vec E) : Vec E := x +_E (-_E y) ;
+
+# Fun(E, F) is the type of all maps from the vectors of the normed space E to those of F, linear or not.
+# Example: x -> (x, x^2) from R to R^2.
 abbrevTerm Fun (F : NormedSpace K) : Large := (Pi (x : Vec E) -> Vec F) ;
 
 # ---- the laws, by name ----
@@ -153,6 +161,8 @@ Schema field_norm_laws : NormLaws K Group (c. x. c * x) (x. |x|) :=
         (fn (c x : Scalar) => fabs_mul K c x)
         (fn (x : Scalar) (e : |x| = 0) => fabs_definite K x e)))) ;
 
+# The ordered field K as a normed space over itself: the vectors are the numbers, and the norm is the absolute value.
+# Example: K the real numbers: the space R with |-3| = 3.
 abbrevTerm fieldNormed : NormedSpace K := mkNormedSpace K Group (c. x. c * x) (x. |x|) (field_norm_laws K) ;
 
 End ;

@@ -10,6 +10,10 @@ use "abelian_group_laws.obt";
 # Defining gadd: gcomm, gassoc
 # Defining gzero: gzero_left
 # Defining gneg: gneg_left
+# The type of all abelian groups. A group G consists of the type el(G) of its elements, a sum gadd(G, x, y), a zero gzero(G) and negatives gneg(G, x),
+# with the laws GroupLaws.
+# Example: the integers, the real numbers, or the vectors of R^2, each with its addition.
+# Counterexample: the natural numbers with their addition, as 1 has no negative.
 Type AbelianGroup
   Formation
     AbelianGroup : type ;

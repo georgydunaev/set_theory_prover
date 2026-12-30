@@ -8,6 +8,10 @@ use "commutative_ring_laws.obt";
 
 # Defining rmul: rmul_comm, rmul_assoc, rdistrib
 # Defining rone: rone_left
+# The type of all commutative rings with 1. A ring R consists of an abelian group additive(R), a product rmul(R, x, y) and an element rone(R), with the
+# laws RingLaws.
+# Example: the integers, the rational numbers, or the polynomials with real coefficients.
+# Counterexample: the matrices with two rows and two columns, as their product is not commutative; the even integers, as they have no 1.
 Type CommutativeRing
   Formation
     CommutativeRing : type ;
@@ -47,14 +51,23 @@ Notation ring_signs (R : CommutativeRing) ;
   let x ≠ y := (Not (Id F x y)) ;
 End ;
 
-# the elements of the ring, and the operations of its additive group
+# rel(R) is the type of the elements of the ring R, which are the elements of its additive group.
+# Example: for the ring of the integers, the type of all integers.
 abbrevTerm rel (R : CommutativeRing) : (LargeType 0) := (el (additive R)) ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
 
+# radd(R, x, y) = x + y, the sum in the ring R. It is the sum of its additive group.
+# Example: 2 + 3 = 5 in the ring of the integers.
 abbrevTerm radd (x y : F) : F := (gadd G x y) ;
+
+# rzero(R) = 0, the zero of the ring R. It is the zero of its additive group.
+# Example: the integer 0; in the ring of the polynomials, the polynomial 0.
 abbrevTerm rzero : F := (gzero G) ;
+
+# rneg(R, x) = -x, the negative of x in the ring R. It is the negative in its additive group.
+# Example: the negative of 2 is -2 in the ring of the integers; in the ring with the elements 0 and 1, -1 = 1.
 abbrevTerm rneg (x : F) : F := (gneg G x) ;
 
 # The laws. Each is one part of (ring_laws R).

@@ -42,6 +42,7 @@ ROLES = {
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
+    "mktds/mktds_axioms_used.ML": ("generator", "MKTDSPedestal with the axioms that each theorem depends on, for the pages"),
     "mktds/mktds_all.ML": ("library", "loads the libraries of MKTDS"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
@@ -162,6 +163,7 @@ ROLES = {
     "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
     "base/base_theorems.ML": ("library", "BASE: the few theorems"),
+    "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE derived rules with a record of each call, for base_rocq.ML"),
     "base/base_rocq.ML": ("tool", "BASE theorems exported to the proof checker Rocq"),
     "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to pedestal steps"),

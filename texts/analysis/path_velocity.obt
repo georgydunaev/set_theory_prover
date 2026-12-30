@@ -14,10 +14,19 @@ use "smooth_map.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# |Z(t) - Z(s) - (t - s) A(s)| <= C (t - s)^2: from s to t the path Z has nearly the constant velocity A(s).
+# Example: Z(t) = t^2, A(t) = 2 t and C = 1, for all s and t.
 abbrevFm VelocityAt (E : NormedSpace K) (Z A : Path K E) (C s t : Scalar) :=
   |Z t -_E Z s -_E (t - s) \Scaling_E A s|_E <= (t - s) * (C * (t - s) + 0) ;
+
+# A(s) is the velocity of the path Z at the time s: |Z(t) - Z(s) - (t - s) A(s)| <= C (t - s)^2 for a <= s <= t <= b.
+# Example: Z(t) = t^2, A(t) = 2 t and C = 1, for all a and b.
+# Counterexample: Z(t) = |t| for a = -1 and b = 1: it has no velocity, whatever A and C are.
 abbrevFm HasVelocity (E : NormedSpace K) (Z A : Path K E) (a b C : Scalar) :=
   OnTimes K (s. t. VelocityAt K E Z A C s t) a b ;
+
+# The path u -> F(X(u)): the values of F along X.
+# Example: F(x) = x^2 and X(u) = u + 1: u -> (u + 1)^2.
 abbrevTerm alongPath (E : NormedSpace K) (F : Fun K E E) (X : Path K E) : Path K E :=
   (fn (u : Scalar) => F (X u)) ;
 Schema solution_velocity (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (a b C : Scalar)
@@ -187,6 +196,8 @@ Schema velocity_difference (E : NormedSpace K) (X A Y B : Path K E) (a b C D : S
         ((t - s) * ((C + D) * (t - s) + 0))
         (errors_together K (t - s) C D)))) ;
 
+# The path u -> c X(u).
+# Example: c = 3 and X(u) = u^2: u -> 3 u^2.
 abbrevTerm pathMultiple (E : NormedSpace K) (c : Scalar) (X : Path K E) : Path K E :=
   (fn (u : Scalar) => c \Scaling_E X u) ;
 Schema velocity_multiple (E : NormedSpace K) (c : Scalar) (x' x u : Vec E) (d : Scalar)
@@ -299,7 +310,14 @@ Schema second_norm_below (E F : NormedSpace K) (p : PairOf K E F) (c : Scalar) (
       (gcomm Group (|snd p|_F) (|fst p|_E))
       (fle_add_nonneg K (|snd p|_F) (|fst p|_E) (norm_nonneg K E (fst p))))
     h) ;
+
+# |L(p)| <= |p| for all p: the map L makes no vector longer.
+# Example: L(x, y) = x from R^2 with |x| + |y| to R.
+# Counterexample: L(x) = 2 x on R.
 abbrevFm Shortens (H E : NormedSpace K) (L : Fun K H E) := (Forall (p : Vec H) -> |L p|_E <= |p|_H) ;
+
+# The path u -> L(Z(u)).
+# Example: L(x, y) = x and Z(u) = (u, u^2): u -> u.
 abbrevTerm pathThrough (H E : NormedSpace K) (L : Fun K H E) (Z : Path K H) : Path K E :=
   (fn (u : Scalar) => L (Z u)) ;
 Schema linear_drift (H E : NormedSpace K) (L : Fun K H E) (l : IsLinear K H E L) (p q a : Vec H) (d : Scalar)
@@ -353,8 +371,15 @@ Schema velocity_second (E F : NormedSpace K) (Z A : Path K (normedProduct K E F)
 
 # ---- a path that bounds its own velocity ----
 
+# |Z(u)| <= m for all times 0 <= u <= b.
+# Example: Z(u) = u^2, b = 2 and m = 4.
+# Counterexample: the same with m = 3.
 abbrevFm BelowUntil (E : NormedSpace K) (Z : Path K E) (b m : Scalar) :=
   (Forall (u : Scalar) (i : 0 <= u) (j : u <= b) -> |Z u|_E <= m) ;
+
+# |A(u)| <= L |Z(u)| + g for all times 0 <= u <= b: the velocity is bounded by the path itself.
+# Example: Z(u) = A(u) = e^u with L = 1 and g = 0.
+# Counterexample: Z(u) = u and A(u) = 1 with L = 1 and g = 0, at u = 0.
 abbrevFm VelocityBelow (E : NormedSpace K) (Z A : Path K E) (L g b : Scalar) :=
   (Forall (u : Scalar) (i : 0 <= u) (j : u <= b) -> |A u|_E <= L * |Z u|_E + g) ;
 Schema rough_error (d C a : Scalar) : d * (C * d + 0) + d * a = d * (a + C * d) :=
@@ -461,6 +486,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The number b (C b) + b (L d + g) + d. It is a first bound for |Z(u)| until the time b, if |Z(0)| <= d.
+# Example: L = 1, g = 0, b = 1/2, C = 2 and d = 1: 1/2 + 1/2 + 1 = 2.
 abbrevTerm firstBound (L g b C d : Scalar) : Scalar := b * (C * b + 0) + b * (L * d + g) + d ;
 Schema path_parts (E : NormedSpace K) (z o w : Vec E) : z -_E o -_E w +_E w +_E o =_E z :=
   calc z -_E o -_E w +_E w +_E o

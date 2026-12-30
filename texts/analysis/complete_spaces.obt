@@ -13,8 +13,14 @@ open normed_signs K ;
 Schema fsub_exchange (x y e : Scalar) (h : x - y <= e) : x - e <= y :=
   (fsub_le_of_le_add K x e y
     (fle_eq K (x - y + y) x (e + y) (e + y) (ring_sub_add Ring x y) (refl (e + y)) (fle_add K (x - y) e y h))) ;
-# the lower bounds of almost all u(n)
+
+# b <= u(n) from some number on. For a Cauchy sequence u in K, the least upper bound of all such b is its limit.
+# Example: u(n) = 1 - 1/(n+1) and b = 0.9, from n = 9 on.
+# Counterexample: the same u with b = 1.
 abbrevFm EventuallyAbove (u : NormSequence K (fieldNormed K)) (b : Scalar) := Eventually (n. b <= u n) ;
+
+# From the number N on, all pairs u(m), u(n) have |u(m) - u(n)| <= e.
+# Example: u(n) = 1/(n+1) in R, e = 0.1 and N = 9.
 abbrevFm CauchyFrom (E : NormedSpace K) (u : NormSequence K E) (e : Scalar) (N : Nat) :=
   (Forall (k l : Nat) -> IsNear K E e (u (nadd N k)) (u (nadd N l))) ;
 Schema cauchy_lower (u : NormSequence K (fieldNormed K)) (e : Scalar) (N : Nat)
@@ -132,8 +138,14 @@ Schema near_second (p q : PairOf K E F) (e : Scalar) (h : IsNear K (normedProduc
       (product_distance K E F q p)
       (refl e)
       h)) ;
+
+# The first parts of a sequence of pairs.
+# Example: u(n) = (n, n^2): the sequence n.
 abbrevTerm firstSequence (u : NormSequence K (normedProduct K E F)) : NormSequence K E :=
   (fn (n : Nat) => fst (u n)) ;
+
+# The second parts of a sequence of pairs.
+# Example: u(n) = (n, n^2): the sequence n^2.
 abbrevTerm secondSequence (u : NormSequence K (normedProduct K E F)) : NormSequence K F :=
   (fn (n : Nat) => snd (u n)) ;
 Schema limit_of_parts (u : NormSequence K (normedProduct K E F)) (x : Vec E) (y : Vec F)

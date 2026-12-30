@@ -15,6 +15,9 @@ use "regular_near.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# For each x in W the maps A(x) and J(x) of E are inverse to each other.
+# Example: W the numbers x > 0, A(x)(v) = x v and J(x)(w) = w/x.
+# Counterexample: the same A with W = R, for each J: A(0) = 0 has no inverse.
 abbrevFm InverseFamily (H E : NormedSpace K) (W : Sets (Vec H)) (A J : MapField K H E E) :=
   (Forall (x : Vec H) (p : W x) -> InverseMaps K E E (A x) (J x)) ;
 Schema inverse_family_linear (H E : NormedSpace K) (W : Sets (Vec H)) (A J : MapField K H E E)
@@ -74,17 +77,31 @@ Schema inverse_family_continuous (H E : NormedSpace K) (hH : FiniteLike K H) (hE
 
 # ---- (x, v) -> (x, A(x) v) ----
 
+# The map (x, v) -> (x, A(x)(v)).
+# Example: A(x)(v) = x v: (x, v) -> (x, x v).
 abbrevTerm pairedMap (H E : NormedSpace K) (A : MapField K H E E)
     : Fun K (normedProduct K H E) (normedProduct K H E) :=
   pairMap K (normedProduct K H E) H E (firstMap K H E) (evaluated K H E E A) ;
+
+# The map (x, v) -> (x, N(x, v)).
+# Example: N(x, v) = 5 x + 2 v: (1, 2) -> (1, 9).
 abbrevTerm overFirst (H E : NormedSpace K) (N : Fun K (normedProduct K H E) E)
     : Fun K (normedProduct K H E) (normedProduct K H E) :=
   pairMap K (normedProduct K H E) H E (firstMap K H E) N ;
+
+# The map (x, w) -> I(w - N(x, 0)). If N is linear and I is the inverse of v -> N(0, v), then v = I(w - N(x, 0)) solves N(x, v) = w.
+# Example: N(x, v) = 5 x + 2 v and I(w) = w/2: (1, 9) -> 2.
 abbrevTerm solveSecond (H E : NormedSpace K) (N : Fun K (normedProduct K H E) E) (I : Fun K E E)
     : Fun K (normedProduct K H E) E := (fn (y : PairOf K H E) => I (snd y -_E N (vpair K H E (fst y) 0_E))) ;
+
+# At each point q the map (x, v) -> (x, M(q)(x, v)). With M the derivative of (x, v) -> A(x)(v), it is the derivative of pairedMap.
+# Example: A(x)(v) = x v: at (a, b) the map (x, v) -> (x, b x + a v).
 abbrevTerm pairedField (H E : NormedSpace K) (M : MapField K (normedProduct K H E) (normedProduct K H E) E)
     : MapField K (normedProduct K H E) (normedProduct K H E) (normedProduct K H E) :=
   (fn (q : PairOf K H E) => overFirst K H E (M q)) ;
+
+# At each point (y, w) the inverse of pairedField at the point (y, J(y)(w)). It is the derivative of (y, w) -> (y, J(y)(w)).
+# Example: A(x)(v) = x v and J(x)(w) = w/x on x > 0: at (2, 6) the map (p, q) -> (p, (q - 3 p)/2).
 abbrevTerm backField (H E : NormedSpace K) (M : MapField K (normedProduct K H E) (normedProduct K H E) E)
     (J : MapField K H E E) : MapField K (normedProduct K H E) (normedProduct K H E) (normedProduct K H E) :=
   (fn (q : PairOf K H E) => overFirst K H E (solveSecond K H E (M ((pairedMap K H E J) q)) (J (fst q)))) ;
@@ -139,6 +156,10 @@ Schema back_left (H E : NormedSpace K) (A : MapField K H E E) (x : Vec H) (v : V
     =_E y                                                             by (snd i) y ;
 Schema same_after_pair (H E : NormedSpace K) (q : PairOf K H E) (y : Vec E) (e : y =_E snd q)
     : Id (PairOf K H E) (vpair K H E (fst q) y) q := same_vpair K H E (fst q) y (snd q) e ;
+
+# For each q = (x, v) with x in W, g(q) has its first part in W too, and f(g(q)) = q.
+# Example: W the numbers x > 0, f(x, v) = (x, x v) and g(x, w) = (x, w/x).
+# Counterexample: the same with W = R, where w/0 is 0: f(g(0, 1)) = (0, 0).
 abbrevFm RoundOn (H E : NormedSpace K) (W : Sets (Vec H)) (f g : Fun K (normedProduct K H E) (normedProduct K H E)) :=
   (Forall (q : PairOf K H E) (p : W (fst q)) -> Both (W (fst (g q))) (Id (PairOf K H E) (f (g q)) q)) ;
 Schema over_first_at (H E : NormedSpace K) (W : Sets (Vec H)) (N T : Fun K (normedProduct K H E) E)
@@ -302,8 +323,14 @@ Schema second_part_of (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLi
     : IsC K H E W k (fn (x : Vec H) => snd (f (vpair K H E x w))) :=
   (second_of_class K H E W k (fn (x : Vec H) => f (vpair K H E x w))
     (second_part_class K H E hH hE W o k f h w)) ;
+
+# The map x -> N(x, w), for a fixed w.
+# Example: N(x, v) = x v and w = 3: x -> 3 x.
 abbrevTerm valuesAt (H E : NormedSpace K) (N : Fun K (normedProduct K H E) E) (w : Vec E) : Fun K H E :=
   (fn (x : Vec H) => N (vpair K H E x w)) ;
+
+# The map x -> (the second part of f(x, w)), for a fixed w.
+# Example: f(x, v) = (x, x v) and w = 3: x -> 3 x.
 abbrevTerm secondsAt (H E : NormedSpace K) (f : Fun K (normedProduct K H E) (normedProduct K H E)) (w : Vec E)
     : Fun K H E := (fn (x : Vec H) => snd (f (vpair K H E x w))) ;
 Schema seconds_of_over (H E : NormedSpace K) (N : Fun K (normedProduct K H E) E) (w : Vec E)

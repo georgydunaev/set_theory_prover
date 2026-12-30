@@ -14,6 +14,9 @@ use "from_partials.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# At each time a <= u <= b the path X has the derivative t -> t A(u), as a map on all times.
+# Example: X(t) = t^2 and A(t) = 2 t, for all a and b.
+# Counterexample: X(t) = |t| with a = 0 and b = 1, for each A: X has no derivative at 0, where the times before 0 count too.
 abbrevFm HasSlope (E : NormedSpace K) (X A : Path K E) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
     IsDerivative K (fieldNormed K) E X u (multiples K E (A u))) ;
@@ -468,6 +471,8 @@ Schema velocity_derivative (E : NormedSpace K) (X A : Path K E) (a b C : Scalar)
 
 # ---- from the derivative to the velocity ----
 
+# The time s + v (t - s): it goes from s to t while v goes from 0 to 1.
+# Example: s = 1, t = 3 and v = 1/2: 2.
 abbrevTerm timeAt (s t v : Scalar) : Scalar := s + v * (t - s) ;
 Schema time_after (s t : Scalar) (j : s <= t) (v : Scalar) (v0 : 0 <= v) : s <= timeAt K s t v :=
   (fle_eq K s s (s + v * (t - s)) (s + v * (t - s)) (refl s)
@@ -596,6 +601,9 @@ open normed_signs K ;
 # a <= x < x + h for h > 0
 Schema below_with_more (x y c : Scalar) (h : x <= y) (p : 0 < c) (z : Scalar) (e : y + c = z) : x < z :=
   transport Scalar (z. x < z) (y + c) z e (fle_lt_trans K x y (y + c) h (fabove K y c p)) ;
+
+# The number 2 N + 1. For N >= 0 it is positive and above 2 N.
+# Example: N = 3: 7.
 abbrevTerm aboveTwice (N : Scalar) : Scalar := oneMore K (N + N) ;
 Schema above_twice_pos (N : Scalar) (N0 : 0 <= N) : 0 < aboveTwice K N :=
   fsuccessor_pos K (N + N) (fadd_nonneg K N N N0 N0) ;

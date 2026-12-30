@@ -13,12 +13,26 @@ use "path_velocity.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The path u -> D(X(u))(V(u)).
+# Example: D(x)(v) = 2 x v, X(u) = u and V(u) = 3: u -> 6 u.
 abbrevTerm fieldAlong (D : MapField K E E E) (X V : Path K E) : Path K E :=
   (fn (u : Scalar) => (D (X u)) (V u)) ;
+
+# V has the velocity D(X(u))(V(u)) until the time b: it solves the linear equation V' = D(X) V.
+# Example: F(x) = x^2 with D(x)(v) = 2 x v, X(u) = 1/(1 - u) and V(u) = 1/(1 - u)^2 for b = 1/2.
+# Counterexample: the same D and X with V(u) = 1, for b > 0.
 abbrevFm LinearPath (D : MapField K E E E) (X V : Path K E) (b C : Scalar) :=
   HasVelocity K E V (fieldAlong K E D X V) 0 b C ;
+
+# X(u) is in the set S for all times 0 <= u <= b.
+# Example: X(u) = u, S the numbers 0 <= x <= 1 and b = 1.
+# Counterexample: the same with b = 2.
 abbrevFm StaysIn (S : Sets (Vec E)) (X : Path K E) (b : Scalar) :=
   (Forall (u : Scalar) (i : 0 <= u) (j : u <= b) -> S (X u)) ;
+
+# For each x in S the map D(x) is linear and |D(x)(v)| <= L |v|.
+# Example: D(x)(v) = 2 x v, S the numbers 0 <= x <= 1 and L = 2.
+# Counterexample: the same D and L with S = R.
 abbrevFm LinearBelow (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar) :=
   (Forall (x : Vec E) (w : S x) -> Both (IsLinear K E E (D x)) (BoundedBy K E E (D x) L)) ;
 Schema velocity_same (Z A B : Path K E) (a b C : Scalar) (e : SamePath K E A B a b) (h : HasVelocity K E Z A a b C)
@@ -120,9 +134,16 @@ Schema sub_norm_zero (x y : Vec E) (h : |x -_E y|_E <= 0) : x =_E y :=
 
 # ---- two solutions ----
 
+# X leads from p to q in the time b, stays in S, and has the velocity F(X(u)) with the constant C >= 0.
+# Example: F(x) = x^2, X(u) = 1/(1 - u), b = 1/2, p = 1, q = 2, S the numbers 1 <= x <= 2 and C = 8.
+# Counterexample: the same with q = 3.
 abbrevFm IsFlow (F : Fun K E E) (S : Sets (Vec E)) (X : Path K E) (b C : Scalar) (p q : Vec E) :=
   (Both (Both (X 0 =_E p) (X b =_E q))
     (Both (StaysIn K E S X b) (Both (0 <= C) (HasVelocity K E X (alongPath K E F X) 0 b C)))) ;
+
+# |f(x) - f(y)| <= L |x - y| for all x and y in S.
+# Example: f(x) = x^2, S the numbers 0 <= x <= 1 and L = 2.
+# Counterexample: f(x) the square root of x on the same S, for each L.
 abbrevFm LipschitzOn (F : NormedSpace K) (f : Fun K E F) (S : Sets (Vec E)) (L : Scalar) :=
   (Forall (x : Vec E) (i : S x) (y : Vec E) (j : S y) -> |f x -_F f y|_F <= L * |x -_E y|_E) ;
 
@@ -203,6 +224,9 @@ open normed_signs K ;
 
 # ---- the derivative by the start point ----
 
+# On S the map D(x) gives F up to a quadratic remainder: |F(y) - F(x) - D(x)(y - x)| <= Q |y - x|^2 for all x and y in S.
+# Example: F(x) = x^2, D(x)(v) = 2 x v and Q = 1 on R, as the remainder is (y - x)^2.
+# Counterexample: F(x) = |x| on R, for all D and Q.
 abbrevFm QuadraticOn (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (Q : Scalar) :=
   (Forall (x : Vec E) (i : S x) (y : Vec E) (j : S y) ->
     |remainder K E E F x (D x) y|_E <= Q * (|y -_E x|_E * |y -_E x|_E)) ;
@@ -358,6 +382,8 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The path u -> Y(u) - X(u) - V(u): the difference of two solutions, less its linear part V.
+# Example: F(x) = x, X(u) = e^u, Y(u) = 2 e^u and V(u) = e^u: 0.
 abbrevTerm flowError (X Y V : Path K E) : Path K E := pathDifference K E (pathDifference K E Y X) V ;
 Schema error_nothing (x y v : Vec E) (e : v =_E y -_E x) : |y -_E x -_E v|_E <= 0 :=
   (fle_of_eq K (|y -_E x -_E v|_E) 0

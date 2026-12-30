@@ -12,9 +12,19 @@ open normed_signs K ;
 
 # ---- balls ----
 
+# The ball around the vector x of E with the radius e: the y with |y - x| < e.
+# Example: in R^2 with |x1| + |x2| the ball around 0 with the radius 1 is a square that stands on a corner.
 abbrevTerm normBall (x : Vec E) (e : Scalar) : Sets (Vec E) := (fn (y : Vec E) => |y -_E x|_E < e) ;
+
+# For some e > 0 the ball around x with the radius e is a subset of the set W of vectors of E.
+# Example: on R, W the y with 0 < y < 1 and x = 1/3, with e = 1/3.
+# Counterexample: W the y with 0 <= y < 1 and x = 0.
 abbrevFm HasNormBall (W : Sets (Vec E)) (x : Vec E) :=
   (Exists (e : Scalar) * Both (0 < e) (Within (Vec E) (normBall K E x e) W)) ;
+
+# The open sets of the normed space E: the sets W that contain a ball around each of their points.
+# Example: in R^2 the set of the (x, y) with x > 0.
+# Counterexample: in R^2 the set of the (x, y) with x >= 0.
 abbrevTerm normOpens : Sets (Sets (Vec E)) :=
   (fn (W : Sets (Vec E)) => (Forall (x : Vec E) (w : W x) -> HasNormBall K E W x)) ;
 
@@ -63,6 +73,8 @@ Schema norm_topology : IsTopology (Vec E) (normOpens K E) :=
     (both (MeetLaw (Vec E) (normOpens K E)) (LocalLaw (Vec E) (normOpens K E)) (norm_meet K E)
       (norm_local K E))) ;
 
+# The normed space E as a topological space, with the open sets of its norm.
+# Example: R^2 with |x| + |y| gives the usual topology of the plane.
 abbrevTerm normSpace : TopSpace := mkTopSpace (Vec E) (normOpens K E) (norm_topology K E) ;
 
 # |x - x| = 0
@@ -94,7 +106,8 @@ Schema norm_ball_open (x : Vec E) (e : Scalar) : Open (normSpace K E) (normBall 
 
 # ---- E x K ----
 
-# the distance of two pairs, |q - p| = |x' - x| + |t' - t| for p = (x, t) and q = (x', t')
+# The distance of two points p = (x, t) and q = (x', t') of E × K: |q - p| = |x' - x| + |t' - t|.
+# Example: E = K the real numbers, p = (1, 2) and q = (4, 6): 3 + 4 = 7.
 abbrevTerm pairDistance (p q : PairOf K E (fieldNormed K)) : Scalar :=
   |fst q -_E fst p|_E + distance K (snd p) (snd q) ;
 Schema first_nearer (p q : PairOf K E (fieldNormed K)) : |fst q -_E fst p|_E <= pairDistance K E p q :=
@@ -107,7 +120,8 @@ Schema second_nearer (p q : PairOf K E (fieldNormed K)) : distance K (snd p) (sn
     (gcomm Group (distance K (snd p) (snd q)) (|fst q -_E fst p|_E))
     (fle_add_nonneg K (distance K (snd p) (snd q)) (|fst q -_E fst p|_E) (norm_nonneg K E (fst q -_E fst p)))) ;
 
-# the product E x K with its norm
+# The space E × K with the topology of its norm |x| + |t|.
+# Example: E the real numbers: the plane.
 abbrevTerm timesField : TopSpace := normSpace K (normedProduct K E (fieldNormed K)) ;
 
 # [WHY] The type checker gives up when it compares the two sides at once, so the vector q - p is computed first, as an equation.
@@ -186,10 +200,14 @@ Schema second_norm_continuous
 
 # ---- from T to T x K ----
 
-# f and g on the first component
+# The map (x, t) -> (f(x), t) from E × K with its norm to the product of the spaces T and K, for a map f from E to T.
+# Example: E = T the real line and f(x) = x^2: (3, 5) goes to (9, 5).
 abbrevTerm intoPairs (T : TopSpace) (f : SpaceMap (normSpace K E) T)
     : SpaceMap (timesField K E) (product T (orderSpace K)) :=
   (fn (p : PairOf K E (fieldNormed K)) => pairOf T (orderSpace K) (f (fst p)) (snd p)) ;
+
+# The map (y, t) -> (g(y), t) from the product of the spaces T and K to E × K with its norm, for a map g from T to E.
+# Example: E = T the real line and g(y) = 2 y: (3, 5) goes to (6, 5).
 abbrevTerm fromPairs (T : TopSpace) (g : SpaceMap T (normSpace K E))
     : SpaceMap (product T (orderSpace K)) (timesField K E) :=
   (fn (q : Pairs T (orderSpace K)) => vpair K E (fieldNormed K) (g (fst q)) (snd q)) ;
@@ -205,7 +223,9 @@ Schema into_pairs_continuous (T : TopSpace) (f : SpaceMap (normSpace K E) T) (c 
       (first_norm_continuous K E))
     (second_norm_continuous K E)) ;
 
-# the points (y, t) with |g(y) - g(x)| < e/2 and |t - s| < e/2 for a point (x, s)
+# The box of the points (y, t) with |g(y) - g(x)| < e/2 and |t - s| < e/2 around the point q = (x, s) of T × K. The map fromPairs sends it into the ball
+# with the radius e.
+# Example: E = T the real line, g(y) = y, q = (0, 0) and e = 2: the (y, t) with |y| < 1 and |t| < 1.
 abbrevTerm halfBox (T : TopSpace) (g : SpaceMap T (normSpace K E)) (q : Pairs T (orderSpace K)) (e : Scalar)
     : Sets (Pairs T (orderSpace K)) :=
   (box T (orderSpace K)
@@ -243,7 +263,8 @@ Schema half_box_in_ball (T : TopSpace) (g : SpaceMap T (normSpace K E)) (q : Pai
     : (normBall K (normedProduct K E (fieldNormed K)) ((fromPairs K E T g) q) e) ((fromPairs K E T g) r) :=
   near_in_pair_ball K E ((fromPairs K E T g) q) e ((fromPairs K E T g) r) (half_box_near K E T g q e r b) ;
 
-# the points that fromPairs sends into W
+# The points (y, t) of T × K with (g(y), t) in the set W of points of E × K.
+# Example: E = T the real line, g(y) = 2 y and W the unit ball |x| + |t| < 1: the (y, t) with 2 |y| + |t| < 1.
 abbrevTerm pairsInto (T : TopSpace) (g : SpaceMap T (normSpace K E)) (W : Sets (PairOf K E (fieldNormed K)))
     : Sets (Pairs T (orderSpace K)) := (fn (r : Pairs T (orderSpace K)) => W ((fromPairs K E T g) r)) ;
 Schema half_box_within (T : TopSpace) (g : SpaceMap T (normSpace K E)) (q : Pairs T (orderSpace K)) (e : Scalar)
@@ -305,9 +326,13 @@ Schema zero_norm_discrete (K : OrderedField) : (Discrete (normSpace K (zeroNorme
   (fn (W : (Sets OnePoint)) => (fn (x : OnePoint) => (fn (w : (W x)) => (has_norm_ball K (zeroNormed K) W x (rone (ring K)) (fzero_lt_one K)
     (fn (y : OnePoint) => (fn (b : ((normBall K (zeroNormed K) x (rone (ring K))) y)) => (transport OnePoint (z. (W z)) x y (one_point_eq x y) w))))))) ;
 
-# the maps that keep the coordinates
+# The map from K^n with the topology of the norm to K^n with the product topology that keeps all coordinates.
+# Example: n = 2: (3, 5) goes to (3, 5).
 abbrevTerm toCoordinates (K : OrderedField) (n : Nat) : (SpaceMap (normSpace K (normedPower K n)) (coordinateSpace K n)) :=
   (nat_rec (k. (SpaceMap (normSpace K (normedPower K k)) (coordinateSpace K k))) (fn (x : OnePoint) => x) (k. f. (intoPairs K (normedPower K k) (coordinateSpace K k) f)) n) ;
+
+# The map from K^n with the product topology to K^n with the topology of the norm that keeps all coordinates.
+# Example: n = 2: (3, 5) goes to (3, 5).
 abbrevTerm fromCoordinates (K : OrderedField) (n : Nat) : (SpaceMap (coordinateSpace K n) (normSpace K (normedPower K n))) :=
   (nat_rec (k. (SpaceMap (coordinateSpace K k) (normSpace K (normedPower K k)))) (fn (x : OnePoint) => x) (k. g. (fromPairs K (normedPower K k) (coordinateSpace K k) g)) n) ;
 
@@ -320,7 +345,9 @@ Schema zero_homeomorphism (K : OrderedField) : (Homeomorphism (normSpace K (zero
     (both (Undoes (normSpace K (zeroNormed K)) (discreteSpace OnePoint) (fn (x : OnePoint) => x) (fn (x : OnePoint) => x)) (Undoes (discreteSpace OnePoint) (normSpace K (zeroNormed K)) (fn (x : OnePoint) => x) (fn (x : OnePoint) => x))
       (fn (x : OnePoint) => (refl x)) (fn (x : OnePoint) => (refl x)))) ;
 
-# toCoordinates is a homeomorphism, with the inverse fromCoordinates
+# The norm |x1| + ... + |xn| gives the product topology of K^n: toCoordinates is a homeomorphism, and fromCoordinates undoes it. It is proved for each
+# n.
+# Example: n = 2 over the real numbers: each open disc of the plane contains a square around each of its points, and each open square a disc.
 abbrevFm NormGivesTopology (K : OrderedField) (n : Nat) := (Homeomorphism (normSpace K (normedPower K n)) (coordinateSpace K n) (toCoordinates K n) (fromCoordinates K n)) ;
 
 # the two maps for k + 1, by their values

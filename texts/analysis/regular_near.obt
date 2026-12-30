@@ -50,6 +50,10 @@ Schema radius_moved (a c h n : Scalar) (e : h * a = n) : a * (c * h) = c * n :=
           = c * (a * h)  by rmul_comm Ring h a
           = a * (c * h)  by ring_mul_left_comm Ring c a h)
     = c * n        by e ;
+
+# |M(v)| <= m for all vectors v with |v| <= h.
+# Example: M(v) = v^2 on R, h = 2 and m = 4.
+# Counterexample: the same with m = 3.
 abbrevFm BelowInBall (E F : NormedSpace K) (M : Fun K E F) (h m : Scalar) :=
   (Forall (v : Vec E) (n : |v|_E <= h) -> |M v|_F <= m) ;
 Schema bounded_from_ball (E F : NormedSpace K) (M : Fun K E F) (l : IsLinear K E F M) (h : Scalar) (q : 0 < h)
@@ -83,6 +87,9 @@ Schema bounded_from_ball (E F : NormedSpace K) (M : Fun K E F) (l : IsLinear K E
 
 # ---- a common bound near a point ----
 
+# The open ball of radius r > 0 around a is a subset of W, and on it f has the Lipschitz constant L > 0 and |D(x)(v)| <= L |v| for all v.
+# Example: f(x) = x^2 on R, D(x)(v) = 2 x v, a = 0, r = 1 and L = 2.
+# Counterexample: the same with L = 1, as f(0.9) - f(0.8) = 0.17.
 abbrevFm LipschitzBall (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (a : Vec E)
     (r L : Scalar) :=
   (Both (Both (0 < r) (0 < L))
@@ -90,6 +97,9 @@ abbrevFm LipschitzBall (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) 
       (Both
         (LipschitzOn K E F f (normBall K E a r) L)
         (Forall (x : Vec E) (n : (normBall K E a r) x) -> BoundedBy K E F (D x) L)))) ;
+
+# The number B + 1. For B >= 0 it is a positive bound above B.
+# Example: B = 0: 1.
 abbrevTerm oneMore (B : Scalar) : Scalar := B + 1 ;
 Schema near_map_below (E F : NormedSpace K) (M : Fun K E F) (B : Scalar) (b : BoundedBy K E F M B) (v : Vec E)
     (u : Vec F) (h : |u -_F M v|_F <= 1 * |v|_E) : |u|_F <= oneMore K B * |v|_E :=
@@ -160,6 +170,9 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# There is a ball around a in W on which f and D have a common bound as in LipschitzBall.
+# Example: f(x) = x^2 on R, at each a.
+# Counterexample: f(x) the square root of |x| on R at a = 0, for each D.
 abbrevFm HasLipschitzBall (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F)
     (a : Vec E) := (Exists (r L : Scalar) * LipschitzBall K E F W f D a r L) ;
 
@@ -195,6 +208,8 @@ open normed_signs K ;
 
 # ---- the remainder is quadratic ----
 
+# The point (a, 0) of E × E: the point a with the velocity 0.
+# Example: a = 3: (3, 0).
 abbrevTerm pairPoint (E : NormedSpace K) (a : Vec E) : PairOf K E E := vpair K E E a 0_E ;
 Schema pairs_subtract (E : NormedSpace K) (x y v w : Vec E)
     : Id (PairOf K E E) (nsub K (normedProduct K E E) (vpair K E E x v) (vpair K E E y w)) (vpair K E E (x -_E y) (v -_E w)) :=
@@ -234,6 +249,9 @@ Schema pair_in_ball (E : NormedSpace K) (a : Vec E) (r : Scalar) (x : Vec E) (n 
         (refl (|x -_E a|_E + half * r))
         (fhalf_sum K r)
         (flt_add K (|x -_E a|_E) (half * r) (half * r) n)))) ;
+
+# The number L/(r/2) = 2 L/r.
+# Example: r = 1 and L = 3: 6.
 abbrevTerm fieldRate (r L : Scalar) : Scalar := partOf K (half * r) L ;
 Schema field_rate_pos (r : Scalar) (p : 0 < r) (L : Scalar) (l : 0 < L) : 0 < fieldRate K r L :=
   fquotient_pos K (half * r) L (fhalf_of_pos K r p) l ;
@@ -294,6 +312,9 @@ Schema fields_apart (E F : NormedSpace K) (W : Sets (Vec E)) (D : MapField K E E
         v
         (pair_in_ball K E a r x n v k)
         (pair_in_ball K E a r y m v k)))) ;
+
+# The number q + q.
+# Example: 3 gives 6.
 abbrevTerm twice (q : Scalar) : Scalar := q + q ;
 Schema half_of_twice (q d : Scalar) : q * d = half * (twice K q * d) :=
   calc q * d
@@ -422,8 +443,16 @@ Schema ball_lipschitz (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (
   fst (snd (snd g)) ;
 Schema class_field (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (h : IsC K E F W one f)
     : NextClass K E F W (classC K E F W zero) f := h ;
+
+# s > 0, Q >= 0, and on the open ball of radius s around a the remainder of F is at most Q |y - x|^2.
+# Example: F(x) = x^3, D(x)(v) = 3 x^2 v, a = 0, s = 1 and Q = 3, as the remainder is (y - x)^2 (y + 2 x).
+# Counterexample: F(x) = |x| on R with a = 0, for all D, s and Q.
 abbrevFm QuadraticBall (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) (s Q : Scalar) :=
   Both (0 < s) (Both (0 <= Q) (QuadraticOn K E F D (normBall K E a s) Q)) ;
+
+# There are a ball around a and a number Q with the property QuadraticBall.
+# Example: F(x) = x^3 with D(x)(v) = 3 x^2 v, at each a.
+# Counterexample: F(x) = |x| on R at a = 0, for each D.
 abbrevFm HasQuadraticBall (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) :=
   (Exists (s Q : Scalar) * QuadraticBall K E F D a s Q) ;
 Schema center_pair_within (E : NormedSpace K) (W : Sets (Vec E)) (a : Vec E) (r : Scalar) (p : 0 < r)
@@ -538,16 +567,26 @@ open normed_signs K ;
 
 # ---- all bounds together ----
 
+# All the bounds of F on the set S that the flow needs: |F| <= M, the Lipschitz constant L, D(x) linear with |D(x)(v)| <= L |v|, and a remainder of at
+# most Q |y - x|^2, where M, L and Q are not negative.
+# Example: F(x) = x^2 on the numbers -1 <= x <= 1, D(x)(v) = 2 x v, M = 1, L = 2 and Q = 1.
+# Counterexample: F(x) = x^2 on S = R, for all M, L and Q.
 abbrevFm RegularOn (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (M L Q : Scalar) :=
   (Both
     (Both (0 <= M) (Both (0 <= L) (0 <= Q)))
     (Both (TameOn K E F S M L) (Both (LinearBelow K E D S L) (QuadraticOn K E F D S Q)))) ;
+
+# The closed ball of radius r > 0 around a is a subset of W, and F has the bounds of RegularOn on it.
+# Example: F(x) = x^2 and W = R, a = 0, r = 1, M = 1, L = 2 and Q = 1.
 abbrevFm RegularBall (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (D : MapField K E E E) (a : Vec E)
     (r M L Q : Scalar) :=
   Both (Both (0 < r) (Within (Vec E) (closedBall K E a r) W)) (RegularOn K E F D (closedBall K E a r) M L Q) ;
 Schema closed_in_open (E : NormedSpace K) (a : Vec E) (r m : Scalar) (h : r < m)
     : Within (Vec E) (closedBall K E a r) (normBall K E a m) :=
   (fn (x : Vec E) (n : (closedBall K E a r) x) => fle_lt_trans K (|x -_E a|_E) r m n h) ;
+
+# The number L r + |F(a)|. It bounds |F| on the ball of radius r around a, if F has the Lipschitz constant L there.
+# Example: F(x) = x^2, a = 1, r = 1 and L = 4: 5, and the largest value is F(2) = 4.
 abbrevTerm valueBound (E : NormedSpace K) (F : Fun K E E) (a : Vec E) (r L : Scalar) : Scalar :=
   L * r + |F a|_E ;
 Schema value_below (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (a : Vec E) (s : S a) (r L : Scalar)
@@ -601,6 +640,10 @@ Schema regular_on (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (D : Ma
             (((snd (snd (snd g))) x) ((h x) i))))
         (fn (x : Vec E) (i : (closedBall K E a r) x) (y : Vec E) (j : (closedBall K E a r) y) =>
           ((((snd (snd q)) x) ((h' x) i)) y) ((h' y) j))))) ;
+
+# There is a closed ball around a in W on which F has the bounds of RegularOn. It is proved for smooth F and W open, on spaces like K^n.
+# Example: F(x) = x^2 on R, at each a.
+# Counterexample: F(x) = |x| on R at a = 0.
 abbrevFm HasRegularBall (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) :=
   (Exists (r M L Q : Scalar) * RegularBall K E W F D a r M L Q) ;
 Schema regular_within (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (D : MapField K E E E)

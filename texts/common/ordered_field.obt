@@ -13,6 +13,10 @@ use "ordered_field_laws.obt";
 # Defining fle: fle_antisym, fle_trans, fle_or_lt, fle_add, fmul_nonneg
 # Defining fmax: fmax_left, fmax_right
 # Defining finv: finv_left
+# The type of all ordered fields. A field K consists of a commutative ring ring(K), an order fle(K, x, y), a maximum fmax(K, x, y) and an inverse
+# finv(K, x), with the laws OrderedFieldLaws.
+# Example: the rational numbers and the real numbers.
+# Counterexample: the complex numbers, as they have no order with these laws.
 Type OrderedField
   Formation
     OrderedField : type ;
@@ -87,11 +91,17 @@ End ;
 Section (K : OrderedField) ;
 open field_signs K ;
 
-# x < y: x <= y and x is not y
+# x < y in the ordered field K: x <= y, and x is not y.
+# Example: 0 < 1 in each ordered field.
+# Counterexample: 1 < 1.
 abbrevFm flt (x y : F) := (Strictly F (x. y. x <= y) x y) ;
-# |x|
+
+# fabs(K, x) = |x|, the absolute value in the ordered field K: the larger of x and -x.
+# Example: |-3| = 3 and |3| = 3.
 abbrevTerm fabs (x : F) : F := max x (-x) ;
-# 1/2
+
+# fhalf(K) = 1/2, the inverse of 1 + 1 in the ordered field K.
+# Example: in the real numbers it is 0.5.
 abbrevTerm fhalf : F := inv (1 + 1) ;
 
 # ---- the laws ----
