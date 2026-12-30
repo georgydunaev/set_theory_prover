@@ -358,6 +358,10 @@ functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, a
 functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
 functional_analysis/function_exists | Functions of a bounded self-adjoint operator: existence
 functional_analysis/continuous_functions | The functional calculus for continuous functions
+functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
+functional_analysis/spectral_mapping | The spectral mapping theorem
+functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
+functional_analysis/complex_functions | The functional calculus for complex functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
@@ -522,6 +526,9 @@ differential_geometry/joined_spaces | Geodesics between any two points of a sphe
 differential_geometry/isometry_linear | Isometries of a quadric are linear
 differential_geometry/sphere_isometries | The isometries of spheres and hyperbolic spaces
 differential_geometry/riemannian_isometry | A Riemannian isometry keeps the geodesics
+differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudohyperbolic spaces
+differential_geometry/model_isometries | Rotations and Lorentz boosts
+differential_geometry/sphere_diameter | The diameter of the sphere
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

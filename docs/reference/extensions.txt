@@ -28,7 +28,10 @@ abbreviations, not statements:
   - types as predicates on classes (∀(x : A) φ abbreviates ∀x (A(x) → φ); Emb in the sources).
 What these need is one argument for each mechanism, not one per use: a checked definition is
 conservative, and the notation translates away with derivability preserved in both directions
-(#8335). Until it is written, that argument is an open obligation of the core.
+(#8335). For checked definitions, defined binders and the class conditional the argument is written
+(docs/reference/rules/mktd1_rules.tex, "Syntactic conservativity of checked definitions"), for formulas
+without quotation, epsilon and explicit substitution. For explicit substitution and let it is an open
+obligation of the core.
 Implementing the core correctly is the minimal programme of Obelisk.
 
 The pedestal decides in one place which rules are core: Thm.rule_principle
