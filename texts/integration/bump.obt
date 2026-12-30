@@ -1,0 +1,5 @@
+# texts/integration/bump.obt
+# The simple functions of the Lebesgue integral on a normed space E: Lipschitz functions that vanish outside a ball.
+#   IsBump K E f         |f(x) - f(y)| <= N |x - y| for all x and y, and f(x) = 0 if |x| >= R, for some numbers N and R
+#   BumpIntegral K E I   I is an integral on these functions, with the laws of base.obt
+use "base.obt";
