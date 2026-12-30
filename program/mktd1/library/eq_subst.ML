@@ -583,10 +583,18 @@ struct
             else NONE
         | _ => NONE
 
-    (* [WHY] Predicate heads keep the unfolding route: routing them through their closed
-       lemma lost def_transfinite_recursion_graph (2026-11-24), because unfolding with shared
-       binders makes an argument-independent exists! subformula syntactically equal on both
-       sides, whereas the closed lemma must relate it for arbitrary arguments. *)
+    (* [WHY] A predicate is related by its named lemma too, or by unfolding if it has none: with unfolding alone the
+       proof for a class given by a predicate with many clauses (SubstitutionPairs) had 8,334 steps. The lemma fails where the
+       definiens has a part that is the same on both sides only for the given arguments (def_transfinite_recursion_graph). *)
+    and lemma_route_fm (env: env) (p: Truth.Expression) (q: Truth.Expression) : (Thm * Thm) option =
+      case (pred_head p, pred_head q) of
+          (SOME (tag, a1), SOME (tag', a2)) =>
+            if tag = tag' then
+              Option.map (fn lem => split_iff (discharge_args env lem a1 a2))
+                         (lemma_instance tag (a1, a2) (EInject (HP (TpIff (p, q)))))
+            else NONE
+        | _ => NONE
+
     and pred_cong (env: env) (p: Truth.Expression) (q: Truth.Expression) : Thm * Thm =
       case single_side pred_head (fn th => #1 (lhs_rhs_iff th)) (fn th => #2 (lhs_rhs_iff th)) p q of
           SOME true =>
@@ -601,7 +609,10 @@ struct
               (DefGen.impl_trans up_f f, DefGen.impl_trans r up_r)
             end
         | SOME false => let val (f, r) = pred_cong env q p in (r, f) end
-        | NONE => let val (up0, uq0) = unfold_pred_pair p q in def_pair_cong env up0 uq0 end
+        | NONE =>
+            case (lemma_route_fm env p q handle EqSubstError _ => NONE) of
+                SOME both => both
+              | NONE => let val (up0, uq0) = unfold_pred_pair p q in def_pair_cong env up0 uq0 end
 
     (* from closed  |- p <-> Dp  and  |- q <-> Dq,  the two directions of  G |- p <-> q
        by recursion on  Dp ~ Dq  (defined predicates, and ! / exists! via UniqDef /
