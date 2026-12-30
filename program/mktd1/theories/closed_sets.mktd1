@@ -9,7 +9,7 @@ section "Sets closed under an operation";
 
 abbrevTerm Next (z) := Union(N[z n+ X]);
 abbrevTerm It := OrdIteration(S, {x});
-lemma thm_closed_set : forall X N x. (forall y. y in X --> N(y) set /\ N(y) c= X) --> x in X --> (exists Y. Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))))
+lemma lem_closed_set : forall X N x. (forall y. y in X --> N(y) set /\ N(y) c= X) --> x in X --> (exists Y. Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))))
 proof
   # [WHY] m1 below: the law g of the iteration binds c.
   take X N x; assume h k;

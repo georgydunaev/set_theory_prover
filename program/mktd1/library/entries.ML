@@ -3828,7 +3828,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
-    allowed = ["lem_m_root", "lem_m_branch", "lem_m_type_tree", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
+    allowed = ["lem_m_root", "lem_m_branch", "lem_m_type_tree", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),

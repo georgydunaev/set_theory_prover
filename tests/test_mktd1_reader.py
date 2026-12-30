@@ -41,7 +41,7 @@ RECORDED = {
          'isIndexedUnionClosed(V)'),
     ],
     "closed_sets.mktd1": [
-        ("thm_closed_set",
+        ("lem_closed_set",
          '(forall (X:Class)forall (N:Class)forall (x:Class)((forall (y in X)((N(y) set) /\\ (N(y) c= X))) --> ((x in X) --> exists (Y:Class)((Y set) /\\ ((x in Y) /\\ ((Y c= X) /\\ forall (y in Y)(N(y) c= Y)))))))'),
     ],
     "function_spaces.mktd1": [

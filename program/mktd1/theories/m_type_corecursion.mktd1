@@ -118,7 +118,7 @@ proof
   qed;
 qed;
 
-# The states Y reached from x and the words K over their letters are sets, by two uses of thm_closed_set.
+# The states Y reached from x and the words K over their letters are sets, by two uses of lem_closed_set.
 abbrevTerm Letters := {w | exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ (w = (v, c) /\ c in F(v)))};
 abbrevTerm Longer (q) := {w | exists v c. v in Letters /\ (c in {q} /\ w = (v, c))};
 abbrevFm Closed2 (Y K) := forall y b. y in Y --> b in F(a(y)) --> (s(y))(b) in Y /\ (forall q. q in K --> ((a(y), b), q) in K);
@@ -140,7 +140,7 @@ proof
     qed;
     show by andI (rewrite [e] (n [y] m)) (subI t);
   qed;
-  obtain Y where y : Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))) by thm_closed_set [X, N, x] d k;
+  obtain Y where y : Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))) by lem_closed_set [X, N, x] d k;
   note yx = andE1 (andE2 (andE2 y));
   note as = thm_set_image [a, Y] (andE1 y);
   note us = lem_union_set_from_tarski [F[a[Y]]] (thm_set_image [F, a[Y]] as);
@@ -169,7 +169,7 @@ proof
     have t : forall z. z in W(q) --> z in V proof take z; assume i; show by thm_set_in_universal_class [z] (in_set i); qed;
     show by andI (rewrite [use (andE2 (andE2 g)) [q] m] (w [q] m)) (subI t);
   qed;
-  obtain K where o : K set /\ (EmptySet in K /\ (K c= V /\ (forall q. q in K --> W(q) c= K))) by thm_closed_set [V, W, EmptySet] u (thm_set_in_universal_class [EmptySet] lem_empty_set_is_set);
+  obtain K where o : K set /\ (EmptySet in K /\ (K c= V /\ (forall q. q in K --> W(q) c= K))) by lem_closed_set [V, W, EmptySet] u (thm_set_in_universal_class [EmptySet] lem_empty_set_is_set);
   have r : Closed2(Y, K) proof
     take y b; assume m i;
     note j = subE yx m;
