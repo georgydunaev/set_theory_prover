@@ -6,7 +6,7 @@
 #   IsAbsorbing U         each x is in t U for some t > 0; IsBalanced U: with x also c x is in U, for |c| <= 1
 #   IsScaledInto U x t    t > 0 and x/t is in U
 #   IsMinkowski U g       g x is the infimum of these t
-#   ReachesFurther U      with x also x/t is in U for some t < 1; each open set has this property (open_reaches_further)
+#   ReachesFurther U      with x also x/t is in U for some t < 1; each open set has this property (vector_open_reaches in vector_topology.obt)
 # Proved, for a convex and absorbing U:
 # - minkowski_exists, minkowski_unique: there is exactly one such g;
 # - minkowski_sublinear: g is sublinear; minkowski_seminorm: if U is balanced, g is a seminorm;
@@ -200,11 +200,13 @@ Schema infimum_below (S(t : Scalar) : prop) (a b : Scalar) (i : IsInfimum K S a)
   (fle_with_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
 Schema minkowski_unique (g h : SizeOn K V m) (i : IsMinkowski K V m U g) (j : IsMinkowski K V m U h) (x : el V) : g x = h x :=
   (fle_antisym K (g x) (h x) (infimum_below K V m U ab (t. IsScaledInto K V m U x t) (g x) (h x) (i x) (j x)) (infimum_below K V m U ab (t. IsScaledInto K V m U x t) (h x) (g x) (j x) (i x))) ;
-Schema minkowski_exists (em : ExcludedMiddle) (complete : SupremumLaw K) (un : UniqueChoice (el V) Scalar) : (Exists (g : SizeOn K V m) * IsMinkowski K V m U g) :=
-  ((un (fn (x : el V) (r : Scalar) => IsInfimum K (t. IsScaledInto K V m U x t) r)) (fn (x : el V) => (exists_elim
+Schema minkowski_value (em : ExcludedMiddle) (complete : SupremumLaw K) (x : el V) : (Exists (r : Scalar) * Both (IsInfimum K (t. IsScaledInto K V m U x t) r) (Forall (s : Scalar) (j : IsInfimum K (t. IsScaledInto K V m U x t) s) -> s = r)) :=
+  (exists_elim
     (r. i. (exists_intro (r. Both (IsInfimum K (t. IsScaledInto K V m U x t) r) (Forall (s : Scalar) (j : IsInfimum K (t. IsScaledInto K V m U x t) s) -> s = r)) r
       (both (IsInfimum K (t. IsScaledInto K V m U x t) r) (Forall (s : Scalar) (j : IsInfimum K (t. IsScaledInto K V m U x t) s) -> s = r) i
         (fn (s : Scalar) (j : IsInfimum K (t. IsScaledInto K V m U x t) s) => fle_antisym K s r (infimum_below K V m U ab (t. IsScaledInto K V m U x t) s r j i) (infimum_below K V m U ab (t. IsScaledInto K V m U x t) r s i j)))))
-    (infimum_exists em K complete (t. IsScaledInto K V m U x t) (ab x) (exists_intro (b. LowerBound K (t. IsScaledInto K V m U x t) b) 0 (fn (t : Scalar) (i : IsScaledInto K V m U x t) => fst (fst i))))))) ;
+    (infimum_exists em K complete (t. IsScaledInto K V m U x t) (ab x) (exists_intro (b. LowerBound K (t. IsScaledInto K V m U x t) b) 0 (fn (t : Scalar) (i : IsScaledInto K V m U x t) => fst (fst i))))) ;
+Schema minkowski_exists (em : ExcludedMiddle) (complete : SupremumLaw K) (un : UniqueChoice (el V) Scalar) : (Exists (g : SizeOn K V m) * IsMinkowski K V m U g) :=
+  ((un (fn (x : el V) (r : Scalar) => IsInfimum K (t. IsScaledInto K V m U x t) r)) (fn (x : el V) => minkowski_value K V m U ab em complete x)) ;
 
 End ;
