@@ -79,7 +79,7 @@ Schema square_deviation (s : Real) (x : Vec) : dsq E (T (T x)) (complex s \Scali
 Schema difference_kept (a b : Vec) : vsub E (T a) (T b) = T (vsub E a b) := (eq_sym Vec (T (vsub E a b)) (vsub E (T a) (T b)) (group_hom_sub (vectors E) (vectors E) (x. T x) (x. y. symmetric_additive E T t x y) a b)) ;
 
 Section (W : Subset (vectors E)) (l : SubspaceOf E W) (k : KeepsSubset E T W) ;
-Schema bounded_near (s d : Real) (s0 : 0_R <=_R s) (b : IsSquareBoundOn E T W s) (x y : Vec) (wx : W x) (wy : W y) (h : dsq E x y <=_R d) : dsq E (T x) (T y) <=_R s *_R d :=
+Schema bounded_keeps_near (s d : Real) (s0 : 0_R <=_R s) (b : IsSquareBoundOn E T W s) (x y : Vec) (wx : W x) (wy : W y) (h : dsq E x y <=_R d) : dsq E (T x) (T y) <=_R s *_R d :=
   (transport Vec (z. sqnorm z <=_R s *_R d) (T (vsub E x y)) (vsub E (T x) (T y)) (eq_sym Vec (vsub E (T x) (T y)) (T (vsub E x y)) (difference_kept E T t x y))
     (fle_trans Reals (sqnorm (T (vsub E x y))) (s *_R dsq E x y) (s *_R d) (b (vsub E x y) ((((fst (snd l)) x) y wx) wy)) (fmul_le Reals (dsq E x y) d s s0 h))) ;
 Schema largest_almost_eigenvector (s d : Real) (s0 : 0_R <=_R s) (b : IsSquareBoundOn E T W s) (x : Vec) (a : ((largestValues E T W s) d) x) : dsq E (T (T x)) (complex s \Scaling x) <=_R s *_R d :=
@@ -90,20 +90,20 @@ Schema scaled_near (s d : Real) (a y : Vec) (h : dsq E a y <=_R d) : dsq E (comp
 Schema limit_almost_eigenvector (s d q : Real) (s0 : 0_R <=_R s) (b : IsSquareBoundOn E T W s) (x y : Vec) (wy : W y) (a : ((largestValues E T W s) d) x) (h : dsq E (T x) y <=_R d) (q0 : pos E q) (small : s *_R (s *_R d) <=_R quarterReal E (quarterReal E q)) : dsq E (T (T y)) (complex s \Scaling y) <=_R q :=
   proof
     have wT : W (T x) by k x (fst a)
-    have one : dsq E (T (T y)) (T (T (T x))) <=_R quarterReal E (quarterReal E q) by fle_trans Reals (dsq E (T (T y)) (T (T (T x)))) (s *_R (s *_R d)) (quarterReal E (quarterReal E q)) (bounded_near E T t W l k s (s *_R d) s0 b (T y) (T (T x)) (k y wy) (k (T x) wT) (bounded_near E T t W l k s d s0 b y (T x) wy wT (dsq_near_flip E (T x) y d h))) small
+    have one : dsq E (T (T y)) (T (T (T x))) <=_R quarterReal E (quarterReal E q) by fle_trans Reals (dsq E (T (T y)) (T (T (T x)))) (s *_R (s *_R d)) (quarterReal E (quarterReal E q)) (bounded_keeps_near E T t W l k s (s *_R d) s0 b (T y) (T (T x)) (k y wy) (k (T x) wT) (bounded_keeps_near E T t W l k s d s0 b y (T x) wy wT (dsq_near_flip E (T x) y d h))) small
     have two : dsq E (T (T (T x))) (complex s \Scaling T x) <=_R quarterReal E (quarterReal E q) by fle_trans Reals (dsq E (T (T (T x))) (complex s \Scaling T x)) (s *_R (s *_R d)) (quarterReal E (quarterReal E q))
       (transport Vec (z. dsq E (T (T (T x))) z <=_R s *_R (s *_R d)) (T (complex s \Scaling x)) (complex s \Scaling T x) (symmetric_multiples E T t (complex s) x)
-        (bounded_near E T t W l k s (s *_R d) s0 b (T (T x)) (complex s \Scaling x) (k (T x) wT) (((snd (snd l)) (complex s)) x (fst a)) (largest_almost_eigenvector E T t W l k s d s0 b x a))) small
+        (bounded_keeps_near E T t W l k s (s *_R d) s0 b (T (T x)) (complex s \Scaling x) (k (T x) wT) (((snd (snd l)) (complex s)) x (fst a)) (largest_almost_eigenvector E T t W l k s d s0 b x a))) small
     have three : dsq E (complex s \Scaling T x) (complex s \Scaling y) <=_R quarterReal E (quarterReal E q) by fle_trans Reals (dsq E (complex s \Scaling T x) (complex s \Scaling y)) (s *_R (s *_R d)) (quarterReal E (quarterReal E q)) (scaled_near E T t W l k s d (T x) y h) small
     show dsq E (T (T y)) (complex s \Scaling y) <=_R q by dsq_near_trans E (T (T y)) (complex s \Scaling T x) (complex s \Scaling y) q (dsq_near_trans E (T (T y)) (T (T (T x))) (complex s \Scaling T x) (quarterReal E q) one two)
       (dsq_near_trans E (complex s \Scaling T x) (complex s \Scaling y) (complex s \Scaling y) (quarterReal E q) three (dsq_near E (complex s \Scaling y) (quarterReal E (quarterReal E q)) (fquarter_pos Reals (quarterReal E q) (fquarter_pos Reals q q0))))
   qed ;
-Schema cluster_square_eigen (s : Real) (s0 : pos E s) (b : IsSquareBoundOn E T W s) (y : Vec) (wy : W y) (h : IsClusterOf E T (largestValues E T W s) y) : T (T y) = complex s \Scaling y :=
+Schema cluster_square_eigen (s : Real) (s0 : pos E s) (b : IsSquareBoundOn E T W s) (y : Vec) (wy : W y) (h : IsClusterOfImages E T (largestValues E T W s) y) : T (T y) = complex s \Scaling y :=
   (dsq_definite E (T (T y)) (complex s \Scaling y) (fzero_of_small Reals (dsq E (T (T y)) (complex s \Scaling y)) (square_nonneg E (vsub E (T (T y)) (complex s \Scaling y))) (q. q0. ((fn (d0 : pos E (finv Reals s *_R (finv Reals s *_R quarterReal E (quarterReal E q)))) =>
     (exists_elim (x. a. limit_almost_eigenvector E T t W l k s (finv Reals s *_R (finv Reals s *_R quarterReal E (quarterReal E q))) q (fst s0) b x y wy (fst a) (snd a) q0 (fle_of_eq Reals (s *_R (s *_R (finv Reals s *_R (finv Reals s *_R quarterReal E (quarterReal E q))))) (quarterReal E (quarterReal E q)) (divided_twice Reals s (quarterReal E (quarterReal E q)) s0)))
       (h (finv Reals s *_R (finv Reals s *_R quarterReal E (quarterReal E q))) (finv Reals s *_R (finv Reals s *_R quarterReal E (quarterReal E q))) d0 d0)))
     (fmul_pos Reals (finv Reals s) (finv Reals s *_R quarterReal E (quarterReal E q)) (finv_pos Reals s s0) (fmul_pos Reals (finv Reals s) (quarterReal E (quarterReal E q)) (finv_pos Reals s s0) (fquarter_pos Reals (quarterReal E q) (fquarter_pos Reals q q0)))))))) ;
-Schema cluster_not_zero (s : Real) (s0 : pos E s) (y : Vec) (h : IsClusterOf E T (largestValues E T W s) y) : Not (y = 0) :=
+Schema cluster_not_zero (s : Real) (s0 : pos E s) (y : Vec) (h : IsClusterOfImages E T (largestValues E T W s) y) : Not (y = 0) :=
   (fn (e : y = 0) => (exists_elim (x. a. flt_not_le Reals (fhalf Reals *_R s) s
       (flt_eq Reals (fhalf Reals *_R s) (fhalf Reals *_R s) (fhalf Reals *_R s +_R fhalf Reals *_R s) s (refl (fhalf Reals *_R s)) (fhalf_sum Reals s) (fabove Reals (fhalf Reals *_R s) (fhalf Reals *_R s) (fhalf_of_pos Reals s s0)))
       (fle_trans Reals s (sqnorm (T x) +_R fhalf Reals *_R (fhalf Reals *_R s)) (fhalf Reals *_R s) (snd (snd (fst a)))
@@ -111,11 +111,11 @@ Schema cluster_not_zero (s : Real) (s0 : pos E s) (y : Vec) (h : IsClusterOf E T
           (fle_add Reals (sqnorm (T x)) (fhalf Reals *_R (fhalf Reals *_R s)) (fhalf Reals *_R (fhalf Reals *_R s))
             (transport Vec (z. sqnorm z <=_R fhalf Reals *_R (fhalf Reals *_R s)) (vsub E (T x) y) (T x) (eq_trans Vec (vsub E (T x) y) (vsub E (T x) 0) (T x) (eq_map Vec Vec (z. vsub E (T x) z) y 0 e) (calc T x - 0 = T x by algebra)) (snd a))))))
     (h (fhalf Reals *_R (fhalf Reals *_R s)) (fhalf Reals *_R (fhalf Reals *_R s)) (fhalf_of_pos Reals (fhalf Reals *_R s) (fhalf_of_pos Reals s s0)) (fhalf_of_pos Reals (fhalf Reals *_R s) (fhalf_of_pos Reals s s0))))) ;
-Schema cluster_in_subset (cl : ClosedSet E W) (s : Real) (y : Vec) (h : IsClusterOf E T (largestValues E T W s) y) : W y :=
+Schema cluster_in_subset (cl : ClosedSet E W) (s : Real) (y : Vec) (h : IsClusterOfImages E T (largestValues E T W s) y) : W y :=
   ((cl y) (fn (e : Real) (e0 : pos E e) => (exists_elim (x. a. (exists_intro (z. PointNear E W y e z) (T x) (both (W (T x)) (dsq E (T x) y <=_R e) (k x (fst (fst a))) (snd a)))) (h e e e0 e0)))) ;
 Schema compact_square_eigenvector (c : IsCompactOperator E T) (cl : ClosedSet E W) (s : Real) (s0 : pos E s) (b : IsLeastSquareBound E T W s) : (Exists (y : Vec) * Both (W y) (Both (Not (y = 0)) (T (T y) = complex s \Scaling y))) :=
   proof
-    obtain y where h : IsClusterOf E T (largestValues E T W s) y by c 1_R (largestValues E T W s) (snd (snd b)) (largest_nested E T W s) (fn (d : Real) (x : Vec) (a : ((largestValues E T W s) d) x) => fst (snd a))
+    obtain y where h : IsClusterOfImages E T (largestValues E T W s) y by c 1_R (largestValues E T W s) (snd (snd b)) (largest_nested E T W s) (fn (d : Real) (x : Vec) (a : ((largestValues E T W s) d) x) => fst (snd a))
     have wy : W y by cluster_in_subset E T t W l k cl s y h
     show (Exists (y : Vec) * Both (W y) (Both (Not (y = 0)) (T (T y) = complex s \Scaling y))) with y by wy and (both (Not (y = 0)) (T (T y) = complex s \Scaling y) (cluster_not_zero E T t W l k s s0 y h) (cluster_square_eigen E T t W l k s s0 (fst (snd b)) y wy h))
   qed ;
@@ -160,7 +160,7 @@ Schema bound_at_zero (s : Real) (x : Vec) (q : sqnorm x =_R 0_R) : sqnorm (T x) 
   (fle_eq Reals 0_R (sqnorm (T x)) 0_R (s *_R sqnorm x)
     (eq_sym Real (sqnorm (T x)) 0_R (eq_trans Real (sqnorm (T x)) (sqnorm 0) 0_R (eq_map Vec Real (z. sqnorm z) (T x) 0 (eq_trans Vec (T x) (T 0) 0 (eq_map Vec Vec (z. T z) x 0 (square_definite E x q)) (group_hom_zero (vectors E) (vectors E) (x. T x) (x. y. symmetric_additive E T t x y)))) (square_zero E)))
     (eq_sym Real (s *_R sqnorm x) 0_R (zero_second Reals s (sqnorm x) q)) (fle_refl Reals 0_R)) ;
-Schema bound_from_ball (sup : SupremumLaw Reals) (s : Real) (h : (Forall (x : Vec) (w : W x) (u : sqnorm x <=_R 1_R) -> sqnorm (T x) <=_R s)) : IsSquareBoundOn E T W s :=
+Schema bound_from_unit_vectors (sup : SupremumLaw Reals) (s : Real) (h : (Forall (x : Vec) (w : W x) (u : sqnorm x <=_R 1_R) -> sqnorm (T x) <=_R s)) : IsSquareBoundOn E T W s :=
   (fn (x : Vec) (w : W x) => or_elim (sqnorm x =_R 0_R) (pos E (sqnorm x)) (sqnorm (T x) <=_R s *_R sqnorm x) (q. bound_at_zero em E T t W l s x q)
     (p. (exists_elim (r. i. bound_of_unit Reals r (sqnorm x) (sqnorm (T x)) s p (fst i) (fle_eq Reals (sqnorm (T (complex r \Scaling x))) (r *_R r *_R sqnorm (T x)) s s
         (eq_trans Real (sqnorm (T (complex r \Scaling x))) (sqnorm (complex r \Scaling T x)) (r *_R r *_R sqnorm (T x)) (eq_map Vec Real (z. sqnorm z) (T (complex r \Scaling x)) (complex r \Scaling T x) (symmetric_multiples E T t (complex r) x)) (square_real_multiple E r (T x))) (refl s)
@@ -171,11 +171,11 @@ Schema bound_from_ball (sup : SupremumLaw Reals) (s : Real) (h : (Forall (x : Ve
 # Counterexample: r = 10 for them.
 abbrevFm IsValueOnBall (r : Real) := (Exists (x : Vec) * Both (W x) (Both (sqnorm x <=_R 1_R) (r =_R sqnorm (T x)))) ;
 Schema value_on_ball (x : Vec) (w : W x) (u : sqnorm x <=_R 1_R) : IsValueOnBall em E T t W l (sqnorm (T x)) := (exists_intro (x'. Both (W x') (Both (sqnorm x' <=_R 1_R) (sqnorm (T x) =_R sqnorm (T x')))) x (both (W x) (Both (sqnorm x <=_R 1_R) (sqnorm (T x) =_R sqnorm (T x))) w (both (sqnorm x <=_R 1_R) (sqnorm (T x) =_R sqnorm (T x)) u (refl (sqnorm (T x)))))) ;
-Schema zero_in_ball : sqnorm 0 <=_R 1_R := (transport Real (z. z <=_R 1_R) 0_R (sqnorm 0) (eq_sym Real (sqnorm 0) 0_R (square_zero E)) (fst (fzero_lt_one Reals))) ;
+Schema zero_square_small : sqnorm 0 <=_R 1_R := (transport Real (z. z <=_R 1_R) 0_R (sqnorm 0) (eq_sym Real (sqnorm 0) 0_R (square_zero E)) (fst (fzero_lt_one Reals))) ;
 Schema supremum_is_least_bound (sup : SupremumLaw Reals) (s : Real) (i : IsSupremum Reals (r. IsValueOnBall em E T t W l r) s) : IsLeastSquareBound E T W s :=
   proof
-    have s0 : 0_R <=_R s by fle_trans Reals 0_R (sqnorm (T 0)) s (square_nonneg E (T 0)) (((fst i) (sqnorm (T 0))) (value_on_ball em E T t W l 0 (fst l) (zero_in_ball em E T t W l)))
-    have b : IsSquareBoundOn E T W s by bound_from_ball em E T t W l sup s (fn (x : Vec) (w : W x) (u : sqnorm x <=_R 1_R) => (((fst i) (sqnorm (T x))) (value_on_ball em E T t W l x w u)))
+    have s0 : 0_R <=_R s by fle_trans Reals 0_R (sqnorm (T 0)) s (square_nonneg E (T 0)) (((fst i) (sqnorm (T 0))) (value_on_ball em E T t W l 0 (fst l) (zero_square_small em E T t W l)))
+    have b : IsSquareBoundOn E T W s by bound_from_unit_vectors em E T t W l sup s (fn (x : Vec) (w : W x) (u : sqnorm x <=_R 1_R) => (((fst i) (sqnorm (T x))) (value_on_ball em E T t W l x w u)))
     have n : Inhabited E (largestValues E T W s) by (fn (e : Real) (e0 : pos E e) => by_contradiction em (Exists (x : Vec) * ((largestValues E T W s) e) x) (no. (below_supremum Reals (r. IsValueOnBall em E T t W l r) s (s -_R e) i (fbelow Reals s e e0))
       (fn (r : Real) (v : IsValueOnBall em E T t W l r) => (exists_elim (x. a. fle_of_not_lt Reals r (s -_R e) (fn (q : flt Reals (s -_R e) r) => no (exists_intro (x. ((largestValues E T W s) e) x) x (both (W x) (Both (sqnorm x <=_R 1_R) (s <=_R sqnorm (T x) +_R e)) (fst a)
         (both (sqnorm x <=_R 1_R) (s <=_R sqnorm (T x) +_R e) (fst (snd a)) (transport Real (z. s <=_R z +_R e) r (sqnorm (T x)) (snd (snd a)) (above_difference Reals s e r (fst q)))))))) v))))
@@ -183,7 +183,7 @@ Schema supremum_is_least_bound (sup : SupremumLaw Reals) (s : Real) (i : IsSupre
   qed ;
 Schema least_square_bound_exists (sup : SupremumLaw Reals) (c : Real) (b : BoundedOnBall em E T c) : (Exists (s : Real) * IsLeastSquareBound E T W s) :=
   (exists_elim (s. i. (exists_intro (s. IsLeastSquareBound E T W s) s (supremum_is_least_bound em E T t W l sup s i)))
-    (sup (fn (r : Real) => IsValueOnBall em E T t W l r) (exists_intro (r. IsValueOnBall em E T t W l r) (sqnorm (T 0)) (value_on_ball em E T t W l 0 (fst l) (zero_in_ball em E T t W l)))
+    (sup (fn (r : Real) => IsValueOnBall em E T t W l r) (exists_intro (r. IsValueOnBall em E T t W l r) (sqnorm (T 0)) (value_on_ball em E T t W l 0 (fst l) (zero_square_small em E T t W l)))
       (exists_intro (c. UpperBound Reals (r. IsValueOnBall em E T t W l r) c) c (fn (r : Real) (v : IsValueOnBall em E T t W l r) => (exists_elim (x. a. transport Real (z. z <=_R c) (sqnorm (T x)) r (eq_sym Real r (sqnorm (T x)) (snd (snd a))) (b x (fst (snd a)))) v))))) ;
 End ;
 

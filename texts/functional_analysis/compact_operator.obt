@@ -3,9 +3,9 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): K(H) in chapter 1.
 #
 # How to read the names (A is a family of sets A(d), one for each d > 0, that shrinks with d; "Nested" and "Inhabited" are in hilbert_space.obt):
-#   IsClusterOf T A y        each A(d) has vectors x with T x as near to y as one likes
-#   StaysBelow A c           |x|^2 <= c for each x in a set A(d)
-#   IsCompactOperator T      each such family of sets that are not empty and stay below some c has a y with IsClusterOf T A y
+#   IsClusterOfImages T A y  each A(d) has vectors x with T x as near to y as one likes
+#   MembersBelow A c         |x|^2 <= c for each x in a set A(d)
+#   IsCompactOperator T      each such family of sets that are not empty and stay below some c has a y with IsClusterOfImages T A y
 #   IsClusterOfValues T u y  T (u n) is as near to y as one likes for arbitrarily large n
 # Proved:
 # - compact_sequence: if T is compact and |u n|^2 <= c, then the values T (u n) have such a cluster point y;
@@ -24,15 +24,15 @@ open inner_signs E ;
 # Each set A(d) has vectors x with T x as near to y as one likes.
 # Example: T x = x on R, A(d) the numbers x with 1 - d <= x < 1, and y = 1.
 # Counterexample: the same T and A(d), and y = 0.
-abbrevFm IsClusterOf (T : Operator E) (A : SubsetFamily E) (y : Vec) := (Forall (e d : Real) (e0 : pos E e) (d0 : pos E d) -> (Exists (x : Vec) * Both ((A d) x) (dsq E (T x) y <=_R e))) ;
+abbrevFm IsClusterOfImages (T : Operator E) (A : SubsetFamily E) (y : Vec) := (Forall (e d : Real) (e0 : pos E e) (d0 : pos E d) -> (Exists (x : Vec) * Both ((A d) x) (dsq E (T x) y <=_R e))) ;
 # |x|^2 <= c for each x in a set of the family.
 # Example: A(d) the numbers x with 1 - d <= x < 1 and 0 <= x, and c = 1.
 # Counterexample: A(d) the numbers x with 1/d <= x, for each c.
-abbrevFm StaysBelow (A : SubsetFamily E) (c : Real) := (Forall (d : Real) (x : Vec) (a : (A d) x) -> sqnorm x <=_R c) ;
+abbrevFm MembersBelow (A : SubsetFamily E) (c : Real) := (Forall (d : Real) (x : Vec) (a : (A d) x) -> sqnorm x <=_R c) ;
 # T brings the members of each bounded nested family of sets that are not empty near to some y.
 # Example: T x = <v, x> v for a vector v; each linear T on R^n.
 # Counterexample: T x = x on a Hilbert space with infinitely many vectors e(n) with <e(n), e(m)> = 0 for n ≠ m and |e(n)| = 1: A(d) = the e(n) with 1/(n + 1) <= d.
-abbrevFm IsCompactOperator (T : Operator E) := (Forall (c : Real) (A : SubsetFamily E) (i : Inhabited E A) (n : Nested E A) (b : StaysBelow E A c) -> (Exists (y : Vec) * IsClusterOf E T A y)) ;
+abbrevFm IsCompactOperator (T : Operator E) := (Forall (c : Real) (A : SubsetFamily E) (i : Inhabited E A) (n : Nested E A) (b : MembersBelow E A c) -> (Exists (y : Vec) * IsClusterOfImages E T A y)) ;
 # T (u n) is as near to y as one likes for arbitrarily large n.
 # Example: T x = x on R, u n = (-1)^n and y = 1.
 # Counterexample: the same T and u, and y = 0.
@@ -44,7 +44,7 @@ abbrevTerm lateValues (u : Sequence E) : SubsetFamily E := (fn (d : Real) (x : V
 Schema late_nested (u : Sequence E) : Nested E (lateValues E u) :=
   (fn (d e : Real) (h : d <=_R e) (x : Vec) (a : ((lateValues E u) d) x) => (exists_elim (n. i. (exists_intro (n. Both (x = u n) (Forall (m : Nat) (l : e <=_R freciprocal Reals m) -> IsAfter m n)) n
     (both (x = u n) (Forall (m : Nat) (l : e <=_R freciprocal Reals m) -> IsAfter m n) (fst i) (fn (m : Nat) (l : e <=_R freciprocal Reals m) => (snd i) m (fle_trans Reals d e (freciprocal Reals m) h l))))) a)) ;
-Schema late_below (u : Sequence E) (c : Real) (b : (Forall (n : Nat) -> sqnorm (u n) <=_R c)) : StaysBelow E (lateValues E u) c :=
+Schema late_below (u : Sequence E) (c : Real) (b : (Forall (n : Nat) -> sqnorm (u n) <=_R c)) : MembersBelow E (lateValues E u) c :=
   (fn (d : Real) (x : Vec) (a : ((lateValues E u) d) x) => (exists_elim (n. i. transport Vec (z. sqnorm z <=_R c) (u n) x (eq_sym Vec x (u n) (fst i)) (b n)) a)) ;
 End ;
 
@@ -61,7 +61,7 @@ Schema late_inhabited (sup : SupremumLaw Reals) (u : Sequence E) : Inhabited E (
 # The values of a compact operator on a bounded sequence have a cluster point.
 Schema compact_sequence (sup : SupremumLaw Reals) (T : Operator E) (k : IsCompactOperator E T) (u : Sequence E) (c : Real) (b : (Forall (n : Nat) -> sqnorm (u n) <=_R c)) : (Exists (y : Vec) * IsClusterOfValues E T u y) :=
   proof
-    obtain y where h : IsClusterOf E T (lateValues E u) y by k c (lateValues E u) (late_inhabited em E sup u) (late_nested E u) (late_below E u c b)
+    obtain y where h : IsClusterOfImages E T (lateValues E u) y by k c (lateValues E u) (late_inhabited em E sup u) (late_nested E u) (late_below E u c b)
     show (Exists (y : Vec) * IsClusterOfValues E T u y) with y by
       (fn (e : Real) (e0 : pos E e) (N : Nat) => (exists_elim (x. a. (exists_elim (n. i. (exists_elim (j. g. (exists_intro (j. dsq E (T (u (nadd N j))) y <=_R e) j
         (transport Nat (z. dsq E (T (u z)) y <=_R e) n (nadd N j) g (transport Vec (z. dsq E (T z) y <=_R e) x (u n) (fst i) (snd a))))) ((snd i) N (fle_refl Reals (freciprocal Reals N))))) (fst a)))
@@ -70,10 +70,10 @@ Schema compact_sequence (sup : SupremumLaw Reals) (T : Operator E) (k : IsCompac
 # With countable choice, an operator is compact if its values on each bounded sequence have a cluster point.
 Schema compact_from_sequences (cc : CountableChoice Vec) (sup : SupremumLaw Reals) (T : Operator E) (h : (Forall (u : Sequence E) (c : Real) (b : (Forall (n : Nat) -> sqnorm (u n) <=_R c)) -> (Exists (y : Vec) * IsClusterOfValues E T u y))) : IsCompactOperator E T :=
   proof
-    take (c : Real) (A : SubsetFamily E) (i : Inhabited E A) (n : Nested E A) (b : StaysBelow E A c)
+    take (c : Real) (A : SubsetFamily E) (i : Inhabited E A) (n : Nested E A) (b : MembersBelow E A c)
     obtain (u : Sequence E) where s : (Forall (n : Nat) -> (A (freciprocal Reals n)) (u n)) by (cc (fn (n : Nat) => A (freciprocal Reals n))) (fn (n : Nat) => (i (freciprocal Reals n)) (freciprocal_pos Reals n))
     obtain y where g : IsClusterOfValues E T u y by h u c (fn (n : Nat) => b (freciprocal Reals n) (u n) (s n))
-    show (Exists (y : Vec) * IsClusterOf E T A y) with y by
+    show (Exists (y : Vec) * IsClusterOfImages E T A y) with y by
       (fn (e d : Real) (e0 : pos E e) (d0 : pos E d) => (exists_elim (N. v. (exists_elim (k. j. (exists_intro (x. Both ((A d) x) (dsq E (T x) y <=_R e)) (u (nadd N k))
         (both ((A d) (u (nadd N k))) (dsq E (T (u (nadd N k))) y <=_R e) (n (freciprocal Reals (nadd N k)) d (v k) (u (nadd N k)) (s (nadd N k))) j))) (g e e0 N)))
         (freciprocals_vanish em Reals sup d d0)))
@@ -91,7 +91,7 @@ Schema large_inhabited (T : Operator E) (no : (Forall (c : Real) (c0 : 0_R <=_R 
   (fn (d : Real) (d0 : pos E d) => by_contradiction em (Exists (x : Vec) * ((largeValues em E T) d) x) (n. (no (finv Reals d) (fst (finv_pos Reals d d0)))
     (fn (x : Vec) (h : sqnorm x <=_R 1_R) => fle_of_not_lt Reals (sqnorm (T x)) (finv Reals d) (fn (l : flt Reals (finv Reals d) (sqnorm (T x))) => n (exists_intro (x. ((largeValues em E T) d) x) x
       (both (sqnorm x <=_R 1_R) (1_R <=_R d *_R sqnorm (T x)) h (fle_eq Reals (d *_R finv Reals d) 1_R (d *_R sqnorm (T x)) (d *_R sqnorm (T x)) (finv_right Reals d (fpos_ne_zero Reals d d0)) (refl (d *_R sqnorm (T x))) (fmul_le Reals (finv Reals d) (sqnorm (T x)) d (fst d0) (fst l))))))))) ;
-Schema large_no_cluster (T : Operator E) (y : Vec) (h : IsClusterOf E T (largeValues em E T) y) : False :=
+Schema large_no_cluster (T : Operator E) (y : Vec) (h : IsClusterOfImages E T (largeValues em E T) y) : False :=
   proof
     let S := (SquareBound E y)
     have p : pos E (S +_R 1_R) by fsuccessor_pos Reals S (square_bound_nonneg E y)
