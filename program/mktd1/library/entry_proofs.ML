@@ -102,7 +102,7 @@ struct
     | "thm_omega_ordinal"              => SOME (Mktd1Reader.theorem "thm_omega_ordinal")
     | "thm_omega_in_ordinals"           => SOME (Mktd1Reader.theorem "thm_omega_in_ordinals")
     | "thm_omega_cardinal"             => SOME (Mktd1Reader.theorem "thm_omega_cardinal")
-    | "thm_card_le_implies_cardinal_le" => SOME lem_card_le_implies_cardinal_le
+    | "thm_card_le_implies_cardinal_le" => SOME (Mktd1Reader.theorem "lem_card_le_implies_cardinal_le")
     | "thm_universal_class_not_cardinal" => SOME (Mktd1Reader.theorem "thm_universal_class_not_cardinal")
     | "thm_transitive_class_induction"  => SOME (Mktd1Reader.theorem "thm_transitive_class_induction")
     | "thm_universe_inter_on_is_ordinal"  => SOME (Mktd1Reader.theorem "thm_universe_inter_on_is_ordinal")

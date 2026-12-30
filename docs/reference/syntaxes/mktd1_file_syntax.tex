@@ -86,7 +86,7 @@ to apply it to $A$ one writes \code{($c$)($A$)}. The replacement is one of words
 \code{definition $d$ ($\bar x$) elem $z$ : $z$ in $A$ <--> $\varphi$} & the operator at the head of $A$ is new, defined by $\forall\bar x\,\forall z.\,(z\in A\leftrightarrow\varphi)$ \\
 \code{defAlias $a$ := $d$} & $a$ is a second name of the definition $d$ \\
 \code{discouraged $n$ : $r$ use $\bar m$ allowed $\bar k$} & new proofs should cite the entries $\bar m$ instead of $n$, for the reason $r$; the proofs of $\bar m$ and $\bar k$ may cite $n$. Validity does not depend on it \\
-\code{rule $r$ [$\bar x$] ($h_1$ : $\varphi_1$)\dots\ : $\psi$ $\beta$} & a derived rule: $\psi$ from $\varphi_1,\dots$, for all classes $\bar x$, proved by the block $\beta$ from the facts $h_i$ \\
+\code{rule $r$ [$\bar x$] ($h_1$ : $\varphi_1$)\dots\ : $\psi$ $\beta$} & a derived rule: $\psi$ from $\varphi_1,\dots$, for all classes $\bar x$, proved by the block $\beta$ from the facts $h_i$. A parameter \code{$T$($x$)} stands for a class with the variable $x$, and its instance is written \code{$x$ => $A$} \\
 \code{lemma $n$ : $\varphi$ $\beta$} & $\varphi$, proved by the block $\beta$; later proofs cite it as $n$ \\
 \bottomrule
 \end{tabular}
@@ -104,11 +104,14 @@ The steps of a block change the state in turn.
 \toprule
 \code{take $x_1\dots x_k$} & the block proves its formula for all $x_1,\dots,x_k$ \\
 \code{assume $h$ : $\alpha$} & adds $\alpha$ to $\Gamma$ and $h:\alpha$ to $H$ \\
+\code{assume $h_1\dots h_k$} & the same for the first $k$ premises of the formula to prove \\
 \code{have $h$ : $\alpha$ by $r$} & $r$ proves $\alpha$; adds $h:\alpha$ to $H$ \\
 \code{have $h$ : $\alpha$ $\beta$} & the block $\beta$ proves $\alpha$ in the state $(\Gamma,H,\alpha)$; adds $h:\alpha$ to $H$ \\
 \code{note $h$ = $r$} & adds $h:\alpha$ to $H$, where $\alpha$ is the formula that $r$ proves \\
-\code{obtain $x_1\dots x_k$ where $h$ : $\alpha$ by $r$} & $r$ proves $\exists x_1\dots\exists x_k.\,\alpha$; the rest of the block has the hypothesis and fact $h:\alpha$. No $x_i$ is free in $\Gamma$ or in the formula shown \\
-\code{show $\alpha$ by $r$}, \ \code{show $\alpha$ $\beta$} & proves $\alpha$; the last step \\
+\code{obtain $x_1\dots x_k$ where $h$ : $\alpha$ by $r$} & $r$ proves $\exists x_1\dots\exists x_k.\,\alpha$; the rest of the block has the hypothesis and fact $h:\alpha$. \code{: $\alpha$} may be left out. No $x_i$ is free in $\Gamma$ or in the formula shown \\
+\code{show $\alpha$ by $r$}, \ \code{show $\alpha$ $\beta$} & proves $\alpha$; the last step. Without $\alpha$ it is the formula that is left to prove \\
+\code{parts; part\dots part\dots} & the last step for a conjunction, $\leftrightarrow$, $=$ or $\subseteq$: one \code{part} for each member or direction. After \code{part} stands \code{by $r$;} or \code{;}, steps and \code{qed;} \\
+\code{cases $r$; case $h$\dots case $h$\dots} & the last step from $r:\alpha_1\vee\dots\vee\alpha_n$: the case $k$ has the fact $h:\alpha_k$. After \code{case $h$} stands the same as after \code{part} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -117,17 +120,17 @@ The steps of a block change the state in turn.
 \end{definition}
 
 \begin{definition}[Reasons]
-A \code{reason} $w\;e_1\dots e_n$ is looked up in the table. If $w$ is not there with these arguments, it is, in this order: a derived rule (\code{rule}), with the classes first; a fact of $H$; a lemma or theorem named in the pedestal; an axiom. These, except the rule, take at most
-one argument \code{[$t_1$, \dots, $t_k$]}, which puts $t_i$ for the $i$-th outermost quantifier. \code{(r)} is $r$. Below, $r:\alpha$ says that $r$ proves $\alpha$.
+A \code{reason} $w\;e_1\dots e_n$ is looked up in the table. If $w$ is not there with these arguments, it is, in this order: a derived rule (\code{rule}), with the classes first; a fact of $H$; a lemma or theorem named in the pedestal; an axiom. An argument
+\code{[$t_1$, \dots, $t_k$]} puts $t_i$ for the $i$-th outermost quantifier, and a reason as argument proves the next premise. \code{(r)} is $r$. Below, $r:\alpha$ says that $r$ proves $\alpha$.
 \begin{center}
 \renewcommand{\arraystretch}{1.1}
 \begin{longtable}{@{}L{6.4cm}L{10.3cm}@{}}
 \toprule
 \code{top}; \ \code{not\_bot} & $\top$; \ $\neg\bot$ \\
-\code{use r s} & $\beta$ from $r:\alpha\to\beta$ and $s:\alpha$ \\
+\code{use r $e_1\dots e_n$} & what $r$ proves, with the arguments $e_i$ in turn: \code{[$t_1$, \dots]} for its quantifiers, a reason for its next premise \\
 \code{fwd r s}; \ \code{bwd r s} & $\beta$ from $r:\alpha\leftrightarrow\beta$ and $s:\alpha$; \ $\alpha$ from $r:\alpha\leftrightarrow\beta$ and $s:\beta$ \\
 \code{andI $r_1$ \dots\ $r_n$}; \ \code{andE$k$ r} & $\alpha_1\wedge\dots\wedge\alpha_n$ from $r_i:\alpha_i$; \ its member number $k$, from $1$ on \\
-\code{orI1 \{b\} r}; \ \code{orI2 \{a\} r} & $\alpha\vee\beta$ from $r:\alpha$; \ from $r:\beta$ \\
+\code{orI1 \{b\} r}; \ \code{orI2 \{a\} r} & $\alpha\vee\beta$ from $r:\alpha$; \ from $r:\beta$. The braces may be left out where the formula to prove is known, also for \code{exI} \\
 \code{orI \{$\alpha_1$ \char`\\/ \dots\ \char`\\/ $\alpha_n$\} r} & the formula in braces, from $r:\alpha_k$ for one $k$ \\
 \code{orE d $r_1$ \dots\ $r_n$} & $\gamma$ from $d:\alpha_1\vee\dots\vee\alpha_n$ and $r_i:\alpha_i\to\gamma$; \ $\bot$ if $n=0$ \\
 \code{cases r s}; \ \code{classical r} & $\gamma$ from $r:\alpha\to\gamma$, $s:\neg\alpha\to\gamma$; \ $\gamma$ from $r:\neg\gamma\to\gamma$ \\

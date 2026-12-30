@@ -8,40 +8,39 @@ definition def_kuratowski_pair (a b) : opairK(a, b) = {{a, a}, {a, b}};
 
 lemma lem_kuratowski_pair_injective : forall a b c d. (a set /\ b set) /\ (c set /\ d set) --> opairK(a,b) = opairK(c,d) --> a = c /\ b = d
 proof
-  take a b c d; assume h : (a set /\ b set) /\ (c set /\ d set); assume e : opairK(a,b) = opairK(c,d);
+  take a b c d; assume h e;
   # each member of {{x,x},{x,y}} has the member x, and its members are x or y
   have f : forall x y z. x set --> z in {{x,x},{x,y}} --> x in z proof
-    take x y z; assume s : x set; assume m : z in {{x,x},{x,y}};
-    have p : z = {x,x} --> x in z proof assume i : z = {x,x}; show x in z by rewrite [i] (use (lem_upair_member_left [x, x]) s); qed;
-    have q : z = {x,y} --> x in z proof assume i : z = {x,y}; show x in z by rewrite [i] (use (lem_upair_member_left [x, y]) s); qed;
-    show x in z by orE (use (lem_upair_member_cases [{x,x}, {x,y}, z]) m) p q;
+    take x y z; assume s m;
+    cases lem_upair_member_cases [{x,x}, {x,y}, z] m;
+    case i by rewrite [i] (lem_upair_member_left [x, x] s);
+    case i by rewrite [i] (lem_upair_member_left [x, y] s);
   qed;
   have g : forall x y z t. z in {{x,x},{x,y}} --> t in z --> t = x \/ t = y proof
-    take x y z t; assume m : z in {{x,x},{x,y}}; assume n : t in z;
-    have p : z = {x,x} --> t = x \/ t = y proof
-      assume i : z = {x,x}; have k : t in {x,x} by rewrite [eqSym i] n;
-      show t = x \/ t = y by orI1 {t = y} (orE (use (lem_upair_member_cases [x, x, t]) k) (id {t = x}) (id {t = x}));
+    take x y z t; assume m n;
+    cases lem_upair_member_cases [{x,x}, {x,y}, z] m;
+    case i; have k : t in {x,x} by rewrite [eqSym i] n;
+      show by orI1 (orE (lem_upair_member_cases [x, x, t] k) (id {t = x}) (id {t = x}));
     qed;
-    have q : z = {x,y} --> t = x \/ t = y proof
-      assume i : z = {x,y}; have k : t in {x,y} by rewrite [eqSym i] n;
-      show t = x \/ t = y by use (lem_upair_member_cases [x, y, t]) k;
+    case i; have k : t in {x,y} by rewrite [eqSym i] n;
+      show by lem_upair_member_cases [x, y, t] k;
     qed;
-    show t = x \/ t = y by orE (use (lem_upair_member_cases [{x,x}, {x,y}, z]) m) p q;
   qed;
   have sa : a set by andE1 (andE1 h); have sb : b set by andE2 (andE1 h);
   have sc : c set by andE1 (andE2 h); have sd : d set by andE2 (andE2 h);
   have pq : {{a,a},{a,b}} = {{c,c},{c,d}} by eqTrans (eqSym (unfold def_kuratowski_pair [a, b])) (eqTrans e (unfold def_kuratowski_pair [c, d]));
-  have u : {c,c} in {{a,a},{a,b}} by rewrite [pq] (use (lem_upair_member_left [{c,c}, {c,d}]) (andE1 (use (thm_unordered_set_pair [c, c]) (andI sc sc))));
-  have v : {a,b} in {{c,c},{c,d}} by rewrite [eqSym pq] (use (lem_upair_member_right [{a,a}, {a,b}]) (andE1 (use (thm_unordered_set_pair [a, b]) (andI sa sb))));
-  have w : {c,d} in {{a,a},{a,b}} by rewrite [pq] (use (lem_upair_member_right [{c,c}, {c,d}]) (andE1 (use (thm_unordered_set_pair [c, d]) (andI sc sd))));
-  have ac : a = c by orE (use (lem_upair_member_cases [c, c, a]) (use (use (f [a, b, {c,c}]) sa) u)) (id {a = c}) (id {a = c});
-  have bo : b = c \/ b = d by use (use (g [c, d, {a,b}, b]) v) (use (lem_upair_member_right [a, b]) sb);
-  have dao : d = a \/ d = b by use (use (g [a, b, {c,d}, d]) w) (use (lem_upair_member_right [c, d]) sd);
-  have db : d = b --> b = d proof assume j : d = b; show b = d by eqSym j; qed;
+  have u : {c,c} in {{a,a},{a,b}} by rewrite [pq] (lem_upair_member_left [{c,c}, {c,d}] (andE1 (thm_unordered_set_pair [c, c] (andI sc sc))));
+  have v : {a,b} in {{c,c},{c,d}} by rewrite [eqSym pq] (lem_upair_member_right [{a,a}, {a,b}] (andE1 (thm_unordered_set_pair [a, b] (andI sa sb))));
+  have w : {c,d} in {{a,a},{a,b}} by rewrite [pq] (lem_upair_member_right [{c,c}, {c,d}] (andE1 (thm_unordered_set_pair [c, d] (andI sc sd))));
+  have ac : a = c by orE (lem_upair_member_cases [c, c, a] (f [a, b, {c,c}] sa u)) (id {a = c}) (id {a = c});
+  have bo : b = c \/ b = d by g [c, d, {a,b}, b] v (lem_upair_member_right [a, b] sb);
+  have dao : d = a \/ d = b by g [a, b, {c,d}, d] w (lem_upair_member_right [c, d] sd);
+  have db : d = b --> b = d proof assume j; show by eqSym j; qed;
   have bc : b = c --> b = d proof
-    assume i : b = c;
-    have da : d = a --> b = d proof assume j : d = a; show b = d by eqTrans i (eqTrans (eqSym ac) (eqSym j)); qed;
-    show b = d by orE dao da db;
+    assume i;
+    cases dao;
+    case j by eqTrans i (eqTrans (eqSym ac) (eqSym j));
+    case h by db h;
   qed;
   show a = c /\ b = d by andI ac (orE bo bc (id {b = d}));
 qed;

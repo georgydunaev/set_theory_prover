@@ -18,6 +18,7 @@
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
 use "mktd1/library/inaccessible_stages.ML";
+use "mktd1/library/ordinal_arithmetic_steps.ML";
 structure SyntaxCodeKit =
 struct
 local

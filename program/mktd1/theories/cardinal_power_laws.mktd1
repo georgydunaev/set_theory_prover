@@ -1,0 +1,343 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_powers.mktd1";
+use "mktd1/theories/cardinal_sums.mktd1";
+# The laws of the cardinal power, for functions on sets. Every map below sends p to a function x |-> T(p, x), by the rules
+# into_functions and into_function_pairs.
+section "Laws of the cardinal power";
+abbrevTerm F (X A) := Functions(X, A);
+abbrevTerm P (A B) := ClassProduct(A, B);
+abbrevFm Into (f A C) := f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> (f)(x) in C) /\ (forall x y. x in A --> y in A --> (f)(x) = (f)(y) --> x = y)));
+
+lemma lem_value_of_functions : forall X A f x. f in Functions(X, A) --> x in X --> f(x) in A
+proof
+  take X A f x; assume m n;
+  show by use (andE2 (andE2 (lem_member_of_functions [X, A, f] m))) [x] n;
+qed;
+
+lemma thm_functions_monotone_values : forall X A B. X set --> A <= B --> Functions(X, A) <= Functions(X, B)
+proof
+  take X A B; assume s l;
+  obtain e where h : Into(e, A, B) by lem_injection_values [A, B] l;
+  note v = andE2 (andE2 h);
+  have r : forall f x. f in F(X, A) --> x in X --> e(f(x)) in B proof
+    take f x; assume m n;
+    show by use (andE1 v) [f(x)] (lem_value_of_functions [X, A, f, x] m n);
+  qed;
+  have i : forall f g. f in F(X, A) --> g in F(X, A) --> (forall x. x in X --> e(f(x)) = e(g(x))) --> f = g proof
+    take f g; assume m n q;
+    have w : forall x. x in X --> f(x) = g(x) proof
+      take x; assume o;
+      show by use (andE2 v) [f(x), g(x)] (lem_value_of_functions [X, A, f, x] m o) (lem_value_of_functions [X, A, g, x] n o) (q [x] o);
+    qed;
+    show by thm_functions_extensional [X, A, f, g] (andI m n) w;
+  qed;
+  show by into_functions [F(X, A), X, B, f x => e(f(x))] s r i;
+qed;
+
+# The inverse of an injection j of X into Y, with some member of X for the other members of Y.
+abbrevFm Back (u y) := u in X /\ ((exists t. t in X /\ (j)(t) = y) --> (j)(u) = y);
+lemma lem_surjection_from_injection : forall X Y. X <= Y --> (exists x. x in X) --> (exists h. h class-function /\ ((forall y. y in Y --> h(y) in X) /\ (forall x. x in X --> (exists y. y in Y /\ h(y) = x))))
+proof
+  take X Y; assume l e;
+  obtain j where h : Into(j, X, Y) by lem_injection_values [X, Y] l;
+  note v = andE2 (andE2 h);
+  obtain a where m : a in X by e;
+  have c : forall y. (eps u. Back(u, y)) in {u | Back(u, y)} proof
+    take y;
+    have p : (exists t. t in X /\ j(t) = y) --> (exists u. u set /\ Back(u, y)) proof
+      assume q;
+      obtain t where w : t in X /\ j(t) = y by q;
+      have k : (exists t. t in X /\ j(t) = y) --> j(t) = y proof assume o; show by andE2 w; qed;
+      show by exI [t] (andI (in_set (andE1 w)) (andI (andE1 w) k));
+    qed;
+    have n : ~(exists t. t in X /\ j(t) = y) --> (exists u. u set /\ Back(u, y)) proof
+      assume q;
+      have k : (exists t. t in X /\ j(t) = y) --> j(a) = y proof assume o; show by botE (negE q o); qed;
+      show by exI [a] (andI (in_set m) (andI m k));
+    qed;
+    show by use (choice [{u | Back(u, y)}]) (cases p n);
+  qed;
+  have s : forall y. y in Y --> (eps u. Back(u, y)) set proof take y; assume o; show by in_set (c [y]); qed;
+  obtain g where w : g class-function /\ (Dom(g) = Y /\ (forall y. y in Y --> g(y) = (eps u. Back(u, y)))) by class_function [Y, y => (eps u. Back(u, y))] s;
+  have b : forall y. y in Y --> Back(g(y), y) proof
+    take y; assume o;
+    have k : g(y) in {u | Back(u, y)} by rewrite [use (andE2 (andE2 w)) [y] o] (c [y]);
+    show by andE2 (fwd (compr [{u | Back(u, y)}] [g(y)]) k);
+  qed;
+  have r : forall y. y in Y --> g(y) in X proof take y; assume o; show by andE1 (b [y] o); qed;
+  have q : forall x. x in X --> (exists y. y in Y /\ g(y) = x) proof
+    take x; assume o;
+    note n = use (andE1 v) [x] o;
+    note k = b [j(x)] n;
+    show by exI [j(x)] (andI n (use (andE2 v) [g(j(x)), x] (andE1 k) o (use (andE2 k) (exI {exists t. t in X /\ j(t) = j(x)} [x] (andI o (refl [j(x)]))))));
+  qed;
+  show by exI [g] (andI (andE1 w) (andI r q));
+qed;
+
+lemma thm_functions_monotone_domain : forall X Y A. Y set --> X <= Y --> (exists y. y in A) --> Functions(X, A) <= Functions(Y, A)
+proof
+  take X Y A; assume s l e;
+  obtain a where m : a in A by e;
+  have p : (exists x. x in X) --> F(X, A) <= F(Y, A) proof
+    assume q;
+    obtain h where w : h class-function /\ ((forall y. y in Y --> h(y) in X) /\ (forall x. x in X --> (exists y. y in Y /\ h(y) = x))) by lem_surjection_from_injection [X, Y] l q;
+    have r : forall f y. f in F(X, A) --> y in Y --> f(h(y)) in A proof
+      take f y; assume n o;
+      show by lem_value_of_functions [X, A, f, h(y)] n (use (andE1 (andE2 w)) [y] o);
+    qed;
+    have i : forall f g. f in F(X, A) --> g in F(X, A) --> (forall y. y in Y --> f(h(y)) = g(h(y))) --> f = g proof
+      take f g; assume n o k;
+      have v : forall x. x in X --> f(x) = g(x) proof
+        take x; assume t;
+        obtain y where u : y in Y /\ h(y) = x by use (andE2 (andE2 w)) [x] t;
+        show by rewrite [eqSym (andE2 u)] (k [y] (andE1 u));
+      qed;
+      show by thm_functions_extensional [X, A, f, g] (andI n o) v;
+    qed;
+    show by into_functions [F(X, A), Y, A, f y => f(h(y))] s r i;
+  qed;
+  have n : ~(exists x. x in X) --> F(X, A) <= F(Y, A) proof
+    assume q;
+    have r : forall f y. f in F(X, A) --> y in Y --> a in A proof take f y; assume n o; show by m; qed;
+    have i : forall f g. f in F(X, A) --> g in F(X, A) --> (forall y. y in Y --> a = a) --> f = g proof
+      take f g; assume n o k;
+      have v : forall x. x in X --> f(x) = g(x) proof
+        take x; assume t;
+        show by botE (negE q (exI {exists x. x in X} [x] t));
+      qed;
+      show by thm_functions_extensional [X, A, f, g] (andI n o) v;
+    qed;
+    show by into_functions [F(X, A), Y, A, f y => a] s r i;
+  qed;
+  show by cases p n;
+qed;
+
+lemma thm_functions_size_cong : forall X Y A B. X set /\ Y set --> |X| = |Y| /\ |A| = |B| --> (exists y. y in A) --> |Functions(X, A)| = |Functions(Y, B)|
+proof
+  have k : forall X Y A B. (X set /\ Y set) /\ (X <= Y /\ A <= B) --> (exists y. y in B) --> F(X, A) <= F(Y, B) proof
+    take X Y A B; assume h e;
+    show by thm_card_less_eq_transitive [F(X, A), F(X, B), F(Y, B)] (thm_functions_monotone_values [X, A, B] (andE1 (andE1 h)) (andE2 (andE2 h))) (thm_functions_monotone_domain [X, Y, B] (andE2 (andE1 h)) (andE1 (andE2 h)) e);
+  qed;
+  take X Y A B; assume s q e;
+  note a = fwd (thm_cardinality_eq_iff [X, Y]) (andE1 q);
+  note b = fwd (thm_cardinality_eq_iff [A, B]) (andE2 q);
+  obtain f where h : Into(f, A, B) by lem_injection_values [A, B] (andE1 b);
+  obtain x where m : x in A by e;
+  have t : exists y. y in B by exI [f(x)] (use (andE1 (andE2 (andE2 h))) [x] m);
+  show by thm_cantor_bernstein [F(X, A), F(Y, B)] (k [X, Y, A, B] (andI s (andI (andE1 a) (andE1 b))) t) (k [Y, X, B, A] (andI (andI (andE2 s) (andE1 s)) (andI (andE2 a) (andE2 b))) e);
+qed;
+
+# (K M)^N = K^N M^N
+lemma thm_functions_into_product : forall X A B. X set --> |Functions(X, ClassProduct(A, B))| = |ClassProduct(Functions(X, A), Functions(X, B))|
+proof
+  take X A B; assume s;
+  have c : forall f x. f in F(X, P(A, B)) --> x in X --> pr1(f(x)) in A /\ (pr2(f(x)) in B /\ f(x) = (pr1(f(x)), pr2(f(x)))) proof
+    take f x; assume m n;
+    show by lem_class_product_projections [A, B, f(x)] (lem_value_of_functions [X, P(A, B), f, x] m n);
+  qed;
+  have r : forall f x. f in F(X, P(A, B)) --> x in X --> pr1(f(x)) in A proof take f x; assume m n; show by andE1 (c [f, x] m n); qed;
+  have q : forall f x. f in F(X, P(A, B)) --> x in X --> pr2(f(x)) in B proof take f x; assume m n; show by andE1 (andE2 (c [f, x] m n)); qed;
+  have i : forall f g. f in F(X, P(A, B)) --> g in F(X, P(A, B)) --> (forall x. x in X --> pr1(f(x)) = pr1(g(x))) --> (forall x. x in X --> pr2(f(x)) = pr2(g(x))) --> f = g proof
+    take f g; assume m n e d;
+    have w : forall x. x in X --> f(x) = g(x) proof
+      take x; assume o;
+      show by lem_class_product_member_eq [A, B, A, B, f(x), g(x)] (lem_value_of_functions [X, P(A, B), f, x] m o) (lem_value_of_functions [X, P(A, B), g, x] n o) (e [x] o) (d [x] o);
+    qed;
+    show by thm_functions_extensional [X, P(A, B), f, g] (andI m n) w;
+  qed;
+  have t : forall p x. p in P(F(X, A), F(X, B)) --> x in X --> (pr1(p)(x), pr2(p)(x)) in P(A, B) proof
+    take p x; assume m n;
+    note j = lem_class_product_projections [F(X, A), F(X, B), p] m;
+    show by lem_pair_in_class_product [A, B, pr1(p)(x), pr2(p)(x)] (lem_value_of_functions [X, A, pr1(p), x] (andE1 j) n) (lem_value_of_functions [X, B, pr2(p), x] (andE1 (andE2 j)) n);
+  qed;
+  have k : forall p z. p in P(F(X, A), F(X, B)) --> z in P(F(X, A), F(X, B)) --> (forall x. x in X --> (pr1(p)(x), pr2(p)(x)) = (pr1(z)(x), pr2(z)(x))) --> p = z proof
+    take p z; assume m n e;
+    note a = lem_class_product_projections [F(X, A), F(X, B), p] m;
+    note b = lem_class_product_projections [F(X, A), F(X, B), z] n;
+    have u : forall x. x in X --> pr1(p)(x) = pr1(z)(x) proof
+      take x; assume o;
+      show by andE1 (thm_dunaev_opair_injective [pr1(p)(x), pr2(p)(x), pr1(z)(x), pr2(z)(x)] (e [x] o));
+    qed;
+    have w : forall x. x in X --> pr2(p)(x) = pr2(z)(x) proof
+      take x; assume o;
+      show by andE2 (thm_dunaev_opair_injective [pr1(p)(x), pr2(p)(x), pr1(z)(x), pr2(z)(x)] (e [x] o));
+    qed;
+    show by lem_class_product_member_eq [F(X, A), F(X, B), F(X, A), F(X, B), p, z] m n (thm_functions_extensional [X, A, pr1(p), pr1(z)] (andI (andE1 a) (andE1 b)) u) (thm_functions_extensional [X, B, pr2(p), pr2(z)] (andI (andE1 (andE2 a)) (andE1 (andE2 b))) w);
+  qed;
+  show by thm_cantor_bernstein [F(X, P(A, B)), P(F(X, A), F(X, B))] (into_function_pairs [F(X, P(A, B)), X, A, X, B, f x => pr1(f(x)), f x => pr2(f(x))] s s r q i) (into_functions [P(F(X, A), F(X, B)), X, P(A, B), p x => (pr1(p)(x), pr2(p)(x))] s t k);
+qed;
+
+# (K^M)^N = K^(M N): f goes to y |-> (x |-> f(x, y)), and back.
+# [WHY] Not Row itself, but a class function R with the values Row(p) goes into the rule below: the names that Row binds
+# would capture the second argument.
+abbrevTerm Row (p) := eps hv. (hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = (pr1(p))((nv, pr2(p)))));
+lemma thm_functions_on_product : forall X Y A. X set /\ Y set --> |Functions(ClassProduct(X, Y), A)| = |Functions(Y, Functions(X, A))|
+proof
+  take X Y A; assume s;
+  have b : forall p. p in P(F(P(X, Y), A), Y) --> Row(p) in F(X, A) /\ (forall xv. xv in X --> Row(p)(xv) = pr1(p)((xv, pr2(p)))) proof
+    take p; assume m;
+    note j = lem_class_product_projections [F(P(X, Y), A), Y, p] m;
+    have q : forall xv. xv in X --> pr1(p)((xv, pr2(p))) in A proof
+      take xv; assume o;
+      show by lem_value_of_functions [P(X, Y), A, pr1(p), (xv, pr2(p))] (andE1 j) (lem_pair_in_class_product [X, Y, xv, pr2(p)] o (andE1 (andE2 j)));
+    qed;
+    show by function_code [X, A, x => pr1(p)((x, pr2(p)))] (andE1 s) q;
+  qed;
+  have d : forall xv. xv in P(F(P(X, Y), A), Y) --> Row(xv) set proof take xv; assume m; show by in_set (andE1 (b [xv] m)); qed;
+  obtain R where h : R class-function /\ (Dom(R) = P(F(P(X, Y), A), Y) /\ (forall xv. xv in P(F(P(X, Y), A), Y) --> R(xv) = Row(xv))) by class_function [P(F(P(X, Y), A), Y), p => Row(p)] d;
+  have c : forall f y. f in F(P(X, Y), A) --> y in Y --> R((f, y)) in F(X, A) /\ (forall xv. xv in X --> R((f, y))(xv) = f((xv, y))) proof
+    take f y; assume m n;
+    note o = lem_pair_in_class_product [F(P(X, Y), A), Y, f, y] m n;
+    have q : R((f, y)) in F(X, A) /\ (forall xv. xv in X --> R((f, y))(xv) = pr1((f, y))((xv, pr2((f, y))))) by rewrite [use (andE2 (andE2 h)) [(f, y)] o] (b [(f, y)] o);
+    show by rewrite [thm_dunaev_first_projection [f, y], thm_dunaev_second_projection [f, y]] q;
+  qed;
+  have r : forall f y. f in F(P(X, Y), A) --> y in Y --> R((f, y)) in F(X, A) proof take f y; assume m n; show by andE1 (c [f, y] m n); qed;
+  have i : forall f g. f in F(P(X, Y), A) --> g in F(P(X, Y), A) --> (forall y. y in Y --> R((f, y)) = R((g, y))) --> f = g proof
+    take f g; assume m n e;
+    have w : forall z. z in P(X, Y) --> f(z) = g(z) proof
+      take z; assume o;
+      note j = lem_class_product_projections [X, Y, z] o;
+      note y = andE1 (andE2 j);
+      have a : R((f, pr2(z)))(pr1(z)) = g((pr1(z), pr2(z))) by rewrite [e [pr2(z)] y] (use (andE2 (c [g, pr2(z)] n y)) [pr1(z)] (andE1 j));
+      have b : f((pr1(z), pr2(z))) = g((pr1(z), pr2(z))) by eqTrans (eqSym (use (andE2 (c [f, pr2(z)] m y)) [pr1(z)] (andE1 j))) a;
+      show by rewrite [andE2 (andE2 j)] b;
+    qed;
+    show by thm_functions_extensional [P(X, Y), A, f, g] (andI m n) w;
+  qed;
+  have t : forall k z. k in F(Y, F(X, A)) --> z in P(X, Y) --> k(pr2(z))(pr1(z)) in A proof
+    take k z; assume m n;
+    note j = lem_class_product_projections [X, Y, z] n;
+    show by lem_value_of_functions [X, A, k(pr2(z)), pr1(z)] (lem_value_of_functions [Y, F(X, A), k, pr2(z)] m (andE1 (andE2 j))) (andE1 j);
+  qed;
+  have u : forall k l. k in F(Y, F(X, A)) --> l in F(Y, F(X, A)) --> (forall z. z in P(X, Y) --> k(pr2(z))(pr1(z)) = l(pr2(z))(pr1(z))) --> k = l proof
+    take k l; assume m n e;
+    have w : forall y. y in Y --> k(y) = l(y) proof
+      take y; assume o;
+      have v : forall x. x in X --> k(y)(x) = l(y)(x) proof
+        take x; assume h;
+        show by rewrite [thm_dunaev_first_projection [x, y], thm_dunaev_second_projection [x, y]] (e [(x, y)] (lem_pair_in_class_product [X, Y, x, y] h o));
+      qed;
+      show by thm_functions_extensional [X, A, k(y), l(y)] (andI (lem_value_of_functions [Y, F(X, A), k, y] m o) (lem_value_of_functions [Y, F(X, A), l, y] n o)) v;
+    qed;
+    show by thm_functions_extensional [Y, F(X, A), k, l] (andI m n) w;
+  qed;
+  show by thm_cantor_bernstein [F(P(X, Y), A), F(Y, F(X, A))] (into_functions [F(P(X, Y), A), Y, F(X, A), f y => R((f, y))] (andE2 s) r i) (into_functions [F(Y, F(X, A)), P(X, Y), A, k z => k(pr2(z))(pr1(z))] (thm_class_product_set [X, Y] (andE1 s) (andE2 s)) t u);
+qed;
+
+# K^(M + N) = K^M K^N
+abbrevTerm Joined (p z) := CIF pr2(z) = set0 THEN pr1(p)(pr1(z)) ELSE pr2(p)(pr1(z)) FI;
+lemma thm_functions_on_sum : forall X Y A. X set /\ Y set --> |Functions(ClassSum(X, Y), A)| = |ClassProduct(Functions(X, A), Functions(Y, A))|
+proof
+  take X Y A; assume s;
+  have r : forall f x. f in F(ClassSum(X, Y), A) --> x in X --> f((x, set0)) in A proof
+    take f x; assume m n;
+    show by lem_value_of_functions [ClassSum(X, Y), A, f, (x, set0)] m (thm_class_sum_left_member [X, Y, x] n);
+  qed;
+  have q : forall f x. f in F(ClassSum(X, Y), A) --> x in Y --> f((x, set1)) in A proof
+    take f x; assume m n;
+    show by lem_value_of_functions [ClassSum(X, Y), A, f, (x, set1)] m (thm_class_sum_right_member [X, Y, x] n);
+  qed;
+  # a member of the sum is (x, set0) or (x, set1)
+  have c : forall z. z in ClassSum(X, Y) --> pr1(z) in X /\ z = (pr1(z), set0) \/ pr1(z) in Y /\ z = (pr1(z), set1) proof
+    take z; assume m;
+    cases fwd (lem_class_sum_members [X, Y, z]) m;
+    case o;
+      note j = lem_class_product_projections [X, {set0}, z] o;
+      have k : (pr1(z), pr2(z)) = (pr1(z), set0) by rewrite [thm_product_with_singleton_tag [X, set0, z] o] (refl [(pr1(z), set0)]);
+      note e = eqTrans (andE2 (andE2 j)) k;
+      show by orI1 (andI (andE1 j) e);
+    qed;
+    case o;
+      note j = lem_class_product_projections [Y, {set1}, z] o;
+      have k : (pr1(z), pr2(z)) = (pr1(z), set1) by rewrite [thm_product_with_singleton_tag [Y, set1, z] o] (refl [(pr1(z), set1)]);
+      note e = eqTrans (andE2 (andE2 j)) k;
+      show by orI2 (andI (andE1 j) e);
+    qed;
+  qed;
+  have i : forall f g. f in F(ClassSum(X, Y), A) --> g in F(ClassSum(X, Y), A) --> (forall x. x in X --> f((x, set0)) = g((x, set0))) --> (forall x. x in Y --> f((x, set1)) = g((x, set1))) --> f = g proof
+    take f g; assume m n e d;
+    have w : forall z. z in ClassSum(X, Y) --> f(z) = g(z) proof
+      take z; assume o;
+      cases c [z] o;
+      case k by rewrite [andE2 k] (e [pr1(z)] (andE1 k));
+      case k by rewrite [andE2 k] (d [pr1(z)] (andE1 k));
+    qed;
+    show by thm_functions_extensional [ClassSum(X, Y), A, f, g] (andI m n) w;
+  qed;
+  have a : forall p x. Joined(p, (x, set0)) = pr1(p)(x) proof
+    take p x;
+    show by rewrite [thm_dunaev_first_projection [x, set0]] (use (if_true {pr2((x, set0)) = set0} [pr1(p)(pr1((x, set0))), pr2(p)(pr1((x, set0)))]) (thm_dunaev_second_projection [x, set0]));
+  qed;
+  have b : forall p x. Joined(p, (x, set1)) = pr2(p)(x) proof
+    take p x;
+    have n : pr2((x, set1)) = set0 --> Bot proof
+      assume h;
+      show by negE lem_sum_tags_differ (eqTrans (eqSym h) (thm_dunaev_second_projection [x, set1]));
+    qed;
+    show by rewrite [thm_dunaev_first_projection [x, set1]] (use (if_false {pr2((x, set1)) = set0} [pr1(p)(pr1((x, set1))), pr2(p)(pr1((x, set1)))]) (negI n));
+  qed;
+  have t : forall p z. p in P(F(X, A), F(Y, A)) --> z in ClassSum(X, Y) --> Joined(p, z) in A proof
+    take p z; assume m n;
+    note j = lem_class_product_projections [F(X, A), F(Y, A), p] m;
+    cases c [z] n;
+    case k;
+      have y : Joined(p, (pr1(z), set0)) in A by rewrite [a [p, pr1(z)]] (lem_value_of_functions [X, A, pr1(p), pr1(z)] (andE1 j) (andE1 k));
+      show by rewrite [andE2 k] y;
+    qed;
+    case k;
+      have y : Joined(p, (pr1(z), set1)) in A by rewrite [b [p, pr1(z)]] (lem_value_of_functions [Y, A, pr2(p), pr1(z)] (andE1 (andE2 j)) (andE1 k));
+      show by rewrite [andE2 k] y;
+    qed;
+  qed;
+  have u : forall p l. p in P(F(X, A), F(Y, A)) --> l in P(F(X, A), F(Y, A)) --> (forall z. z in ClassSum(X, Y) --> Joined(p, z) = Joined(l, z)) --> p = l proof
+    take p l; assume m n e;
+    note j = lem_class_product_projections [F(X, A), F(Y, A), p] m;
+    note k = lem_class_product_projections [F(X, A), F(Y, A), l] n;
+    have v : forall x. x in X --> pr1(p)(x) = pr1(l)(x) proof
+      take x; assume o;
+      show by eqTrans (eqSym (a [p, x])) (eqTrans (e [(x, set0)] (thm_class_sum_left_member [X, Y, x] o)) (a [l, x]));
+    qed;
+    have w : forall x. x in Y --> pr2(p)(x) = pr2(l)(x) proof
+      take x; assume o;
+      show by eqTrans (eqSym (b [p, x])) (eqTrans (e [(x, set1)] (thm_class_sum_right_member [X, Y, x] o)) (b [l, x]));
+    qed;
+    show by lem_class_product_member_eq [F(X, A), F(Y, A), F(X, A), F(Y, A), p, l] m n (thm_functions_extensional [X, A, pr1(p), pr1(l)] (andI (andE1 j) (andE1 k)) v) (thm_functions_extensional [Y, A, pr2(p), pr2(l)] (andI (andE1 (andE2 j)) (andE1 (andE2 k))) w);
+  qed;
+  show by thm_cantor_bernstein [F(ClassSum(X, Y), A), P(F(X, A), F(Y, A))] (into_function_pairs [F(ClassSum(X, Y), A), X, A, Y, A, f x => f((x, set0)), f x => f((x, set1))] (andE1 s) (andE2 s) r q i) (into_functions [P(F(X, A), F(Y, A)), ClassSum(X, Y), A, p z => Joined(p, z)] (thm_class_sum_set [X, Y] (andE1 s) (andE2 s)) t u);
+qed;
+
+# 2^K is the size of the power class: f goes to {x in X | f(x) = p}.
+abbrevTerm Where (f) := {x | x in X /\ (f)(x) = p};
+lemma thm_two_valued_functions : forall X p q. X set --> (p set /\ q set) /\ ~(p = q) --> |Functions(X, {p, q})| = |Power(X)|
+proof
+  take X p q; assume s h;
+  have r : forall f. f in F(X, {p, q}) --> Where(f) in Power(X) proof
+    take f; assume m;
+    have b : Where(f) c= X proof
+      parts;
+      part; take z; assume n; show by andE1 (andE2 (fwd (compr [Where(f)] [z]) n)); qed;
+    qed;
+    show by bwd (lem_member_of_power_class [X, Where(f)]) (andI (HeredityAx [Where(f), X] (andI b s)) b);
+  qed;
+  have c : forall f g x. Where(f) = Where(g) --> x in X --> f(x) = p --> g(x) = p proof
+    take f g x; assume e m n;
+    show by andE2 (andE2 (fwd (compr [Where(g)] [x]) (subE (eqSub1 e) (bwd (compr [Where(f)] [x]) (andI (in_set m) (andI m n))))));
+  qed;
+  have i : forall f g. f in F(X, {p, q}) --> g in F(X, {p, q}) --> Where(f) = Where(g) --> f = g proof
+    take f g; assume m n e;
+    have w : forall x. x in X --> f(x) = g(x) proof
+      take x; assume o;
+      cases lem_upair_member_cases [p, q, f(x)] (lem_value_of_functions [X, {p, q}, f, x] m o);
+      case k by eqTrans k (eqSym (c [f, g, x] e o k));
+      case k;
+        cases lem_upair_member_cases [p, q, g(x)] (lem_value_of_functions [X, {p, q}, g, x] n o);
+        case j by eqTrans (c [g, f, x] (eqSym e) o j) (eqSym j);
+        case j by eqTrans k (eqSym j);
+      qed;
+    qed;
+    show by thm_functions_extensional [X, {p, q}, f, g] (andI m n) w;
+  qed;
+  note a = lem_upair_member_left [p, q] (andE1 (andE1 h));
+  note b = lem_upair_member_right [p, q] (andE2 (andE1 h));
+  show by thm_cantor_bernstein [F(X, {p, q}), Power(X)] (injection [F(X, {p, q}), Power(X), f => Where(f)] r i) (thm_power_class_injects_into_functions [X, {p, q}, p, q] s (andI (andI a b) (andE2 h)));
+qed;

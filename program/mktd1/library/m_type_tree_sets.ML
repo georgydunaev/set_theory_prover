@@ -6,7 +6,7 @@
   the image of their union over n in omega. If some fibre used by x is a proper class, so is T(x).
 **)
 use "mktd1/library/m_type_unfolded_tree.ML";
-use "mktd1/library/ordinal_arithmetic_sum.ML";
+use "mktd1/library/ordinal_arithmetic_steps.ML";
 structure MTypeTreeSets =
 struct
 local
@@ -47,7 +47,7 @@ in
                  (exIn exFm [k, y] (andI (eqRefl (gl_of thR) (pr (k, y))) thR))) end
 
   (* gl |- m in omega,  gl |- n in omega,  gl |- succ n = succ m  ==>  gl |- m = n *)
-  fun succInj thM thN thEq = O.by O.thm_ordinal_successor_injective [O.omToOn thM, O.omToOn thN] [eqSym thEq]
+  fun succInj thM thN thEq = O.by (Mktd1Reader.theorem "thm_ordinal_successor_injective") [O.omToOn thM, O.omToOn thN] [eqSym thEq]
   (* gl |- succ m = emp,  gl |- m in omega  ==>  gl |- Bot *)
   val lem_successor_not_empty = lawUnder "lem_successor_not_empty" [vm] (fn [m] => [Set m] | _ => err "successor")
     (fn [m] => (fn [s] =>

@@ -7,37 +7,37 @@ lemma lem_empty_set_has_no_member : forall x. ~ (x in EmptySet)
 proof
   take x;
   have n : x in EmptySet --> Bot proof
-    assume m : x in EmptySet;
-    show Bot by andE2 (fwd (elem def_empty_set [] [x]) m);
+    assume m;
+    show by andE2 (fwd (elem def_empty_set [] [x]) m);
   qed;
-  show ~ (x in EmptySet) by negI n;
+  show by negI n;
 qed;
 
 lemma thm_empty_set_is_subclass : forall X. EmptySet c= X
 proof
   take X;
-  have s : forall z. z in EmptySet --> z in X proof
-    take z; assume m : z in EmptySet;
-    show z in X by botE (negE (lem_empty_set_has_no_member [z]) m);
+  parts;
+  part;
+    take z; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [z]) m);
   qed;
-  show EmptySet c= X by subI s;
 qed;
 
 lemma lem_subclass_of_empty_set_is_empty : forall X. X c= EmptySet --> X = EmptySet
 proof
-  take X; assume h : X c= EmptySet;
-  show X = EmptySet by eqI h (thm_empty_set_is_subclass [X]);
+  take X; assume h;
+  show by eqI h (thm_empty_set_is_subclass [X]);
 qed;
 
 lemma lem_empty_set_is_ordinal : isOrdClass(EmptySet)
 proof
   have t : forall B. B in EmptySet --> B c= EmptySet proof
-    take B; assume m : B in EmptySet;
-    show B c= EmptySet by botE (negE (lem_empty_set_has_no_member [B]) m);
+    take B; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [B]) m);
   qed;
   have e : forall B. B in EmptySet --> isTransClass(B) proof
-    take B; assume m : B in EmptySet;
-    show isTransClass(B) by botE (negE (lem_empty_set_has_no_member [B]) m);
+    take B; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [B]) m);
   qed;
-  show isOrdClass(EmptySet) by bwd (unfold def_ordinal_class [EmptySet]) (andI (bwd (unfold def_transitive_class [EmptySet]) t) e);
+  show by bwd (unfold def_ordinal_class [EmptySet]) (andI (bwd (unfold def_transitive_class [EmptySet]) t) e);
 qed;

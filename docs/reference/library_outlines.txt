@@ -296,6 +296,8 @@ functional_analysis/resolvent_steps | Products of resolvents that approach a sem
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
 functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
+functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
+functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
 functional_analysis/seminorm_family | Locally convex spaces: the topology of a family of seminorms, continuity of sums and multiples, the Hausdorff property
@@ -311,6 +313,7 @@ functional_analysis/dual_pairs | Dual pairs of vector spaces
 functional_analysis/countable_seminorms | The distance of countably many seminorms
 functional_analysis/metrizable_space | Metrizable locally convex spaces
 functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
+functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator

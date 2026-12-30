@@ -1,0 +1,109 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_power_laws.mktd1";
+use "mktd1/theories/cardinal_regular.mktd1";
+# Hausdorff's formula for the power of a successor cardinal, K = SuccCard(X). K is regular, so every function from Y into K
+# with Y < K maps into some d in K; and d injects into X. So Functions(Y, K) is covered by K classes Functions(Y, d), none
+# larger than Functions(Y, X).
+section "Hausdorff's formula";
+abbrevTerm F (Y A) := Functions(Y, A);
+
+lemma lem_successor_cardinal_closed : forall X a. omega <= X --> a in SuccCard(X) --> a u+ {a} in SuccCard(X)
+proof
+  take X a; assume i m;
+  note h = fwd (lem_successor_cardinal_member [X, a]) m;
+  show by bwd (lem_successor_cardinal_member [X, a u+ {a}]) (andI (lem_ordinal_successor [a] (andE1 h)) (lem_successor_injects [X, a] i (andE2 h)));
+qed;
+
+# The bound is the successor of the union of the values.
+lemma lem_function_into_successor_bounded : forall X Y f. omega <= X --> Y < SuccCard(X) --> f in Functions(Y, SuccCard(X)) --> (exists d. d in SuccCard(X) /\ f in Functions(Y, d))
+proof
+  take X Y f; assume i l m;
+  note h = lem_member_of_functions [Y, SuccCard(X), f] m;
+  note v = andE2 (andE2 h);
+  note o = lem_successor_cardinal_sub_ordinals [X];
+  have s : f[Y] c= SuccCard(X) proof
+    parts;
+    part;
+      take z; assume n;
+      obtain y where k : y in Y /\ f(y) = z by andE2 (fwd (elem def_relational_image [f, Y] [z]) n);
+      show by rewrite [eqSym (andE2 k)] (v [y] (andE1 k));
+    qed;
+  qed;
+  have n : SuccCard(X) <= f[Y] --> Bot proof
+    assume k;
+    show by negE (fwd (unfold def_card_less [Y, SuccCard(X)]) l) (thm_card_less_eq_transitive [SuccCard(X), f[Y], Y] k (lem_image_injects [f, Y]));
+  qed;
+  note u = thm_successor_cardinal_regular [X, f[Y]] i s (bwd (unfold def_card_less [f[Y], SuccCard(X)]) (negI n));
+  have w : forall y. y in Y --> f(y) in Union(f[Y]) u+ {Union(f[Y])} proof
+    take y; assume k;
+    note a = v [y] k;
+    show by lem_ordinal_in_successor [f(y), Union(f[Y])] (andI (subE o a) (subE o u)) (thm_member_subclass_of_union [f[Y], f(y)] (lem_value_in_image [f, Y, y] k (in_set a)));
+  qed;
+  show by exI [Union(f[Y]) u+ {Union(f[Y])}] (andI (lem_successor_cardinal_closed [X, Union(f[Y])] i u) (lem_functions_intro [Y, Union(f[Y]) u+ {Union(f[Y])}, f] (andE1 h) (andE1 (andE2 h)) w));
+qed;
+
+lemma thm_functions_into_successor_bounded : forall X Y. omega <= X --> Y set /\ Y < SuccCard(X) --> Functions(Y, SuccCard(X)) <= ClassProduct(Functions(Y, X), SuccCard(X))
+proof
+  take X Y; assume i l;
+  have s : forall d. d in SuccCard(X) --> F(Y, d) set proof take d; assume m; show by lem_functions_set [Y, d] (andE1 l) (in_set m); qed;
+  obtain M where h : M class-function /\ (Dom(M) = SuccCard(X) /\ (forall d. d in SuccCard(X) --> M(d) = F(Y, d))) by class_function [SuccCard(X), d => F(Y, d)] s;
+  note v = andE2 (andE2 h);
+  have a : forall z. z in M[SuccCard(X)] --> z <= F(Y, X) proof
+    take z; assume m;
+    obtain d where k : d in SuccCard(X) /\ M(d) = z by andE2 (fwd (elem def_relational_image [M, SuccCard(X)] [z]) m);
+    show by rewrite [eqTrans (eqSym (andE2 k)) (v [d] (andE1 k))] (thm_functions_monotone_values [Y, d, X] (andE1 l) (andE2 (fwd (lem_successor_cardinal_member [X, d]) (andE1 k))));
+  qed;
+  have b : forall f. f in F(Y, SuccCard(X)) --> f in Union(M[SuccCard(X)]) proof
+    take f; assume m;
+    obtain d where k : d in SuccCard(X) /\ f in F(Y, d) by lem_function_into_successor_bounded [X, Y, f] i (andE2 l) m;
+    note e = v [d] (andE1 k);
+    have t : M(d) set by rewrite [e] (s [d] (andE1 k));
+    have u : f in M(d) by rewrite [e] (andE2 k);
+    show by subE (thm_member_subclass_of_union [M[SuccCard(X)], M(d)] (lem_value_in_image [M, SuccCard(X), d] (andE1 k) t)) u;
+  qed;
+  note p = thm_card_less_eq_transitive [F(Y, SuccCard(X)), Union(M[SuccCard(X)]), ClassProduct(M[SuccCard(X)], F(Y, X))] (thm_subclass_implies_card_less_eq [F(Y, SuccCard(X)), Union(M[SuccCard(X)])] (subI b)) (lem_union_into_product [F(Y, X), M[SuccCard(X)]] a);
+  note q = thm_class_product_monotone [M[SuccCard(X)], F(Y, X), SuccCard(X), F(Y, X)] (lem_image_injects [M, SuccCard(X)]) (lem_card_less_eq_reflexive [F(Y, X)]);
+  note r = thm_card_less_eq_transitive [ClassProduct(M[SuccCard(X)], F(Y, X)), ClassProduct(SuccCard(X), F(Y, X)), ClassProduct(F(Y, X), SuccCard(X))] q (lem_class_product_swap [SuccCard(X), F(Y, X)]);
+  show by thm_card_less_eq_transitive [F(Y, SuccCard(X)), ClassProduct(M[SuccCard(X)], F(Y, X)), ClassProduct(F(Y, X), SuccCard(X))] p r;
+qed;
+
+# k goes to the constant function k.
+lemma lem_class_injects_into_functions : forall Y A. Y set --> (exists y. y in Y) --> A <= Functions(Y, A)
+proof
+  take Y A; assume s e;
+  obtain b where m : b in Y by e;
+  have r : forall k y. k in A --> y in Y --> k in A proof take k y; assume n o; show by n; qed;
+  have i : forall k l. k in A --> l in A --> (forall y. y in Y --> k = l) --> k = l proof take k l; assume n o q; show by q [b] m; qed;
+  show by into_functions [A, Y, A, k y => k] s r i;
+qed;
+
+lemma thm_hausdorff_formula : forall X Y. omega <= X /\ X set --> omega <= Y /\ Y set --> |Functions(Y, SuccCard(X))| = |ClassProduct(Functions(Y, X), SuccCard(X))|
+proof
+  take X Y; assume x y;
+  have l : X <= SuccCard(X) proof
+    cases thm_class_size_comparable [X, SuccCard(X)];
+    case h by h;
+    case h by botE (negE (fwd (unfold def_card_less [X, SuccCard(X)]) (thm_set_less_than_successor_cardinal [X] (andE2 x))) h);
+  qed;
+  note i = thm_card_less_eq_transitive [omega, X, SuccCard(X)] (andE1 x) l;
+  # both factors inject into the infinite class Functions(Y, K)
+  note k = lem_class_injects_into_functions [Y, SuccCard(X)] (andE2 y) (lem_infinite_class_has_member [Y] (andE1 y));
+  note j = thm_card_less_eq_transitive [omega, SuccCard(X), F(Y, SuccCard(X))] i k;
+  note m = thm_class_product_monotone [F(Y, X), SuccCard(X), F(Y, SuccCard(X)), F(Y, SuccCard(X))] (thm_functions_monotone_values [Y, X, SuccCard(X)] (andE2 y) l) k;
+  note d = thm_card_less_eq_transitive [ClassProduct(F(Y, X), SuccCard(X)), ClassProduct(F(Y, SuccCard(X)), F(Y, SuccCard(X))), F(Y, SuccCard(X))] m (lem_infinite_square_injects [F(Y, SuccCard(X))] j);
+  # for K <= Y the size is that of the power class of Y
+  have a : SuccCard(X) <= Y --> F(Y, SuccCard(X)) <= ClassProduct(F(Y, X), SuccCard(X)) proof
+    assume h;
+    obtain p q where u : (p in SuccCard(X) /\ q in SuccCard(X)) /\ ~(p = q) by lem_infinite_class_has_two_members [SuccCard(X)] i;
+    obtain b c where w : (b in X /\ c in X) /\ ~(b = c) by lem_infinite_class_has_two_members [X] (andE1 x);
+    note t = thm_card_less_eq_transitive [SuccCard(X), Y, Power(Y)] h (thm_class_injects_into_power_class [Y]);
+    note e = andE1 (fwd (thm_cardinality_eq_iff [F(Y, SuccCard(X)), Power(Y)]) (thm_infinite_functions_cardinality [Y, SuccCard(X), p, q] y u t));
+    note f = thm_card_less_eq_transitive [F(Y, SuccCard(X)), Power(Y), F(Y, X)] e (thm_power_class_injects_into_functions [Y, X, b, c] (andE2 y) w);
+    show by thm_card_less_eq_transitive [F(Y, SuccCard(X)), F(Y, X), ClassProduct(F(Y, X), SuccCard(X))] f (thm_class_injects_into_product [F(Y, X), SuccCard(X)] (exI {exists b. b in SuccCard(X)} [p] (andE1 (andE1 u))));
+  qed;
+  have b : ~(SuccCard(X) <= Y) --> F(Y, SuccCard(X)) <= ClassProduct(F(Y, X), SuccCard(X)) proof
+    assume h;
+    show by thm_functions_into_successor_bounded [X, Y] (andE1 x) (andI (andE2 y) (bwd (unfold def_card_less [Y, SuccCard(X)]) h));
+  qed;
+  show by thm_cantor_bernstein [F(Y, SuccCard(X)), ClassProduct(F(Y, X), SuccCard(X))] (cases a b) d;
+qed;

@@ -8,36 +8,36 @@ abbrevTerm W := {u | ~ (u in u)};
 lemma thm_not_in_self : forall x. ~ (x in x)
 proof
   have s : forall x. x in Power(W) --> x in W proof
-    take x; assume p : x in Power(W);
+    take x; assume p;
     have n : x in x --> Bot proof
-      assume m : x in x;
-      show Bot by negE (andE2 (fwd (compr [W] [x]) (subE (andE2 (fwd (elem def_power_class [W] [x]) p)) m))) m;
+      assume m;
+      show by negE (andE2 (fwd (compr [W] [x]) (subE (andE2 (fwd (elem def_power_class [W] [x]) p)) m))) m;
     qed;
-    show x in W by bwd (compr [W] [x]) (andI (in_set p) (negI n));
+    show by bwd (compr [W] [x]) (andI (in_set p) (negI n));
   qed;
-  note v = use (inst EpsIndAx [W]) (subI s);
+  note v = EpsIndAx [W] (subI s);
   take x;
   have n : x in x --> Bot proof
-    assume m : x in x;
-    show Bot by negE (andE2 (fwd (compr [W] [x]) (subE v (use (thm_set_in_universal_class [x]) (in_set m))))) m;
+    assume m;
+    show by negE (andE2 (fwd (compr [W] [x]) (subE v (thm_set_in_universal_class [x] (in_set m))))) m;
   qed;
-  show ~ (x in x) by negI n;
+  show by negI n;
 qed;
 
 lemma thm_burali_forti_on_proper : ON proper
 proof
   have n : ON set --> Bot proof
-    assume s : ON set;
-    show Bot by negE (thm_not_in_self [ON]) (use (lem_set_ordinal_in_ordinals [ON]) (andI s thm_ordinals_is_ordinal));
+    assume s;
+    show by negE (thm_not_in_self [ON]) (lem_set_ordinal_in_ordinals [ON] (andI s thm_ordinals_is_ordinal));
   qed;
-  show ON proper by bwd (unfold def_is_proper_class [ON]) (negI n);
+  show by bwd (unfold def_is_proper_class [ON]) (negI n);
 qed;
 
 lemma thm_v_is_proper_class : V proper
 proof
   have n : V set --> Bot proof
-    assume s : V set;
-    show Bot by negE (thm_not_in_self [V]) (use (thm_set_in_universal_class [V]) s);
+    assume s;
+    show by negE (thm_not_in_self [V]) (thm_set_in_universal_class [V] s);
   qed;
-  show V proper by bwd (unfold def_is_proper_class [V]) (negI n);
+  show by bwd (unfold def_is_proper_class [V]) (negI n);
 qed;
