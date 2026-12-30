@@ -33,7 +33,8 @@ Schema pair_whole (Z Y : NormedSpace K) (p : PairOf K Z Y) : Id (PairOf K Z Y) (
 Schema pair_map_at (H E Y : NormedSpace K) (f : Fun K E H) (g : Fun K E Y) (x : Vec E)
     : Id (PairOf K H Y) ((pairMap K E H Y f g) x) (vpair K H Y (f x) (g x)) := refl ((pairMap K E H Y f g) x) ;
 Schema second_slot_scaled (Z : NormedSpace K) (s : Scalar)
-    : Id (PairOf K Z (fieldNormed K)) (vpair K Z (fieldNormed K) 0_Z s) (scaled (normedProduct K Z (fieldNormed K)) s (vpair K Z (fieldNormed K) 0_Z 1)) :=
+    : Id (PairOf K Z (fieldNormed K)) (vpair K Z (fieldNormed K) 0_Z s)
+      (scaled (normedProduct K Z (fieldNormed K)) s (vpair K Z (fieldNormed K) 0_Z 1)) :=
   (eq_map2 (Vec Z) Scalar (PairOf K Z (fieldNormed K)) (a. b. vpair K Z (fieldNormed K) a b) 0_Z
     (s \Scaling_Z fst (vpair K Z (fieldNormed K) 0_Z 1))
     s
@@ -86,7 +87,9 @@ Schema solved_back_value (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fiel
 Schema solved_forth (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P) (r : Scalar)
     (e : P (vpair K Z (fieldNormed K) 0_Z 1) * r = 1) (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) ((solvedBack K Z P r) w)) w :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P)
+         ((solvedBack K Z P r) w)) w :=
   (eq_map (Vec (fieldNormed K)) (PairOf K Z (fieldNormed K))
     (q. vpair K Z (fieldNormed K) (fst w) q)
     (P ((solvedBack K Z P r) w))
@@ -94,11 +97,15 @@ Schema solved_forth (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorm
     (solved_value K Z P l r e (fst w) (snd w))) ;
 Schema solved_back_at (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (r : Scalar) (a : Vec Z) (b : Scalar)
-    : Id (PairOf K Z (fieldNormed K)) ((solvedBack K Z P r) (vpair K Z (fieldNormed K) a b)) (vpair K Z (fieldNormed K) a ((b - P (vpair K Z (fieldNormed K) a 0)) * r)) :=
+    : Id (PairOf K Z (fieldNormed K)) ((solvedBack K Z P r) (vpair K Z (fieldNormed K) a b))
+      (vpair K Z (fieldNormed K) a ((b - P (vpair K Z (fieldNormed K) a 0)) * r)) :=
   refl ((solvedBack K Z P r) (vpair K Z (fieldNormed K) a b)) ;
 Schema solved_back_unfold (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (r : Scalar) (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((solvedBack K Z P r) ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w)) (vpair K Z (fieldNormed K) (fst w) ((P w - P (vpair K Z (fieldNormed K) (fst w) 0)) * r)) :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((solvedBack K Z P r)
+         ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w))
+      (vpair K Z (fieldNormed K) (fst w) ((P w - P (vpair K Z (fieldNormed K) (fst w) 0)) * r)) :=
   (eq_trans (PairOf K Z (fieldNormed K))
     ((solvedBack K Z P r)
       ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w))
@@ -113,7 +120,9 @@ Schema solved_back_unfold (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fie
 Schema solved_back (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P) (r : Scalar)
     (e : P (vpair K Z (fieldNormed K) 0_Z 1) * r = 1) (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((solvedBack K Z P r) ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w)) w :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((solvedBack K Z P r)
+         ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w)) w :=
   (eq_trans (PairOf K Z (fieldNormed K))
     ((solvedBack K Z P r)
       ((pairMap K (normedProduct K Z (fieldNormed K)) Z (fieldNormed K) (firstMap K Z (fieldNormed K)) P) w))
@@ -218,7 +227,8 @@ Schema inverse_second (Z Y : NormedSpace K) (m : Fun K Z Y) (p : Fun K Z (fieldN
     ((fst iv) w)) ;
 Schema old_first (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (u : Vec Y) (t : Scalar) : pi (A (vpair K Y (fieldNormed K) u t)) =_Y u :=
   (inverse_first K Z Y pi
     (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))
@@ -227,7 +237,8 @@ Schema old_first (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorme
     (vpair K Y (fieldNormed K) u t)) ;
 Schema old_second (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (u : Vec Y) (t : Scalar)
     : (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) (A (vpair K Y (fieldNormed K) u t)) = t :=
   (inverse_second K Z Y pi
@@ -239,7 +250,8 @@ Schema new_second (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorm
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (pi : Fun K Z Y)
     (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (u : Vec Y) (s t : Scalar) : P (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) u t)) s) = t :=
   calc P (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) u t)) s)
     = (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) (A (vpair K Y (fieldNormed K) u t))
@@ -249,7 +261,8 @@ Schema new_first (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorme
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (pi : Fun K Z Y)
     (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (x : Vec Z) (s : Scalar) : A (vpair K Y (fieldNormed K) (pi x) (P (vpair K Z (fieldNormed K) x s))) =_Z x :=
   calc A (vpair K Y (fieldNormed K) (pi x) (P (vpair K Z (fieldNormed K) x s)))
     =_Z A (vpair K Y (fieldNormed K) (pi x) ((fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) x))
@@ -260,7 +273,11 @@ Schema beside_last_at (Z Y : NormedSpace K) (pi : Fun K Z Y) (w : PairOf K Z (fi
   refl ((besideLast K Z Y pi) w) ;
 Schema beside_at (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) w) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) (pi (fst w)) (snd w)) (P w)) :=
+    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+          (besideLast K Z Y pi) P) w)
+      (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) (pi (fst w)) (snd w))
+         (P w)) :=
   (eq_trans
     (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
     ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -283,20 +300,32 @@ Schema beside_at (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorme
       (beside_last_at K Z Y pi w))) ;
 Schema last_back_on (Z Y : NormedSpace K) (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
     (w : PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((lastBack K Z Y A) w) (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w))) (snd (fst w))) :=
+    : Id (PairOf K Z (fieldNormed K)) ((lastBack K Z Y A) w)
+      (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w))) (snd (fst w))) :=
   refl ((lastBack K Z Y A) w) ;
 Schema last_back_at (Z Y : NormedSpace K) (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
     (p : PairOf K Y (fieldNormed K)) (t : Scalar)
-    : Id (PairOf K Z (fieldNormed K)) ((lastBack K Z Y A) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) p t)) (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst p) t)) (snd p)) :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((lastBack K Z Y A) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) p t))
+      (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst p) t)) (snd p)) :=
   refl ((lastBack K Z Y A) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) p t)) ;
 Schema beside_at_parts (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (a : Vec Z) (s : Scalar)
-    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) (vpair K Z (fieldNormed K) a s)) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) (pi a) s) (P (vpair K Z (fieldNormed K) a s))) :=
+    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+          (besideLast K Z Y pi) P) (vpair K Z (fieldNormed K) a s))
+      (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) (pi a) s)
+         (P (vpair K Z (fieldNormed K) a s))) :=
   beside_at K Z Y P pi (vpair K Z (fieldNormed K) a s) ;
 Schema beside_forth_unfold (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
     (w : PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
-    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) ((lastBack K Z Y A) w)) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) (pi (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w)))) (snd (fst w))) (P (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w))) (snd (fst w))))) :=
+    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+          (besideLast K Z Y pi) P) ((lastBack K Z Y A) w))
+      (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+         (vpair K Y (fieldNormed K) (pi (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w)))) (snd (fst w)))
+         (P (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w))) (snd (fst w))))) :=
   (eq_trans
     (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
     ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -322,7 +351,8 @@ Schema beside_forth_unfold (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (
     (beside_at_parts K Z Y P pi (A (vpair K Y (fieldNormed K) (fst (fst w)) (snd w))) (snd (fst w)))) ;
 Schema pair_of_three (Z Y : NormedSpace K) (w : PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
     (a : Vec Y) (b : Scalar) (f : a =_Y fst (fst w)) (g : b = snd w)
-    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) a (snd (fst w))) b) w :=
+    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K) (vpair K Y (fieldNormed K) a (snd (fst w))) b) w :=
   (eq_map2 (Vec Y) Scalar
     (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
     (a. b. (vpair K (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -338,9 +368,12 @@ Schema beside_forth (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNo
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (pi : Fun K Z Y)
     (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (w : PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
-    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) ((lastBack K Z Y A) w)) w :=
+    : Id (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+          (besideLast K Z Y pi) P) ((lastBack K Z Y A) w)) w :=
   (eq_trans
     (PairOf K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
     ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -359,7 +392,11 @@ Schema beside_forth (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNo
       (new_second K Z Y P l z0 pi A iv (fst (fst w)) (snd (fst w)) (snd w)))) ;
 Schema beside_back_unfold (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (pi : Fun K Z Y) (A : Fun K (normedProduct K Y (fieldNormed K)) Z) (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((lastBack K Z Y A) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) w)) (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (pi (fst w)) (P w))) (snd w)) :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((lastBack K Z Y A)
+         ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+             (besideLast K Z Y pi) P) w))
+      (vpair K Z (fieldNormed K) (A (vpair K Y (fieldNormed K) (pi (fst w)) (P w))) (snd w)) :=
   (eq_trans (PairOf K Z (fieldNormed K))
     ((lastBack K Z Y A)
       ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -388,9 +425,13 @@ Schema beside_back (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNor
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (pi : Fun K Z Y)
     (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
     (w : PairOf K Z (fieldNormed K))
-    : Id (PairOf K Z (fieldNormed K)) ((lastBack K Z Y A) ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) w)) w :=
+    : Id (PairOf K Z (fieldNormed K))
+      ((lastBack K Z Y A)
+         ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+             (besideLast K Z Y pi) P) w)) w :=
   (eq_trans (PairOf K Z (fieldNormed K))
     ((lastBack K Z Y A)
       ((pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
@@ -409,8 +450,12 @@ Schema beside_inverse (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (field
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (pi : Fun K Z Y)
     (A : Fun K (normedProduct K Y (fieldNormed K)) Z)
-    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K)) (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
-    : InverseMaps K (normedProduct K Z (fieldNormed K)) (normedProduct K (normedProduct K Y (fieldNormed K)) (fieldNormed K)) (pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K) (besideLast K Z Y pi) P) (lastBack K Z Y A) :=
+    (iv : InverseMaps K Z (normedProduct K Y (fieldNormed K))
+       (pairMap K Z Y (fieldNormed K) pi (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0))) A)
+    : InverseMaps K (normedProduct K Z (fieldNormed K))
+      (normedProduct K (normedProduct K Y (fieldNormed K)) (fieldNormed K))
+      (pairMap K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (fieldNormed K)
+         (besideLast K Z Y pi) P) (lastBack K Z Y A) :=
   (both
     (Forall (w : Vec (normedProduct K (normedProduct K Y (fieldNormed K)) (fieldNormed K))) ->
       (Id
@@ -436,7 +481,11 @@ Schema beside_inverse (Z Y : NormedSpace K) (P : Fun K (normedProduct K Z (field
 Schema beside_bounded (Z Y : NormedSpace K) (hZ : FiniteLike K (normedProduct K Z (fieldNormed K))) (pi : Fun K Z Y)
     (b : BoundedLinear K Z Y pi)
     : BoundedLinear K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi) :=
-  ((fn (l1 : IsLinear K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi)) => both (IsLinear K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi)) (Bounded K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi)) l1 ((((fst (snd hZ)) (normedProduct K Y (fieldNormed K))) (besideLast K Z Y pi)) l1))
+  ((fn (l1 : IsLinear K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi))
+      =>
+      both (IsLinear K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi))
+        (Bounded K (normedProduct K Z (fieldNormed K)) (normedProduct K Y (fieldNormed K)) (besideLast K Z Y pi)) l1
+        ((((fst (snd hZ)) (normedProduct K Y (fieldNormed K))) (besideLast K Z Y pi)) l1))
     (pair_linear K (normedProduct K Z (fieldNormed K)) Y (fieldNormed K)
       (mapAfter K (normedProduct K Z (fieldNormed K)) Z Y pi (firstMap K Z (fieldNormed K)))
       (secondMap K Z (fieldNormed K))
@@ -522,7 +571,9 @@ Schema complement_if_last (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fie
 # Each linear functional P on K^(n+1) that is not 0 has a complement (HasComplement) with H = K^n. This is the statement for one n, for the induction.
 # Example: n = 1 and P(x, y) = x + y: with pi(x, y) = x.
 abbrevFm FunctionalsSplit (n : Nat) :=
-  (Forall (P : Fun K (normedPower K (succ n)) (fieldNormed K)) (l : IsLinear K (normedPower K (succ n)) (fieldNormed K) P) (h : IsNonzeroFunctional K (normedPower K (succ n)) P) ->
+  (Forall (P : Fun K (normedPower K (succ n)) (fieldNormed K))
+     (l : IsLinear K (normedPower K (succ n)) (fieldNormed K) P)
+     (h : IsNonzeroFunctional K (normedPower K (succ n)) P) ->
     HasComplement K (normedPower K n) (normedPower K (succ n)) (fieldNormed K) P) ;
 Schema line_case (P : Fun K (normedProduct K (zeroNormed K) (fieldNormed K)) (fieldNormed K))
     (l : IsLinear K (normedProduct K (zeroNormed K) (fieldNormed K)) (fieldNormed K) P)
@@ -557,7 +608,9 @@ Schema split_on_line (P : Fun K (normedProduct K (zeroNormed K) (fieldNormed K))
     (n. complement_if_last K (zeroNormed K) P l n)
     (em (P (vpair K (zeroNormed K) (fieldNormed K) (gzero (vecs (zeroNormed K))) 1) = 0))) ;
 Schema split_on_next (n : Nat) (r : FunctionalsSplit K n) : FunctionalsSplit K (succ n) :=
-  (fn (P : Fun K (normedPower K (succ (succ n))) (fieldNormed K)) (l : IsLinear K (normedPower K (succ (succ n))) (fieldNormed K) P) (h : IsNonzeroFunctional K (normedPower K (succ (succ n))) P) =>
+  (fn (P : Fun K (normedPower K (succ (succ n))) (fieldNormed K))
+     (l : IsLinear K (normedPower K (succ (succ n))) (fieldNormed K) P)
+     (h : IsNonzeroFunctional K (normedPower K (succ (succ n))) P) =>
     (or_elim
       (P (vpair K (normedPower K (succ n)) (fieldNormed K) (gzero (vecs (normedPower K (succ n)))) 1) = 0)
       (P (vpair K (normedPower K (succ n)) (fieldNormed K) (gzero (vecs (normedPower K (succ n)))) 1) ≠ 0)
@@ -580,7 +633,9 @@ Schema split_on_next (n : Nat) (r : FunctionalsSplit K n) : FunctionalsSplit K (
         (P (vpair K (normedPower K (succ n)) (fieldNormed K) (gzero (vecs (normedPower K (succ n)))) 1) = 0)))) ;
 Schema functional_has_complement (n : Nat) : FunctionalsSplit K n :=
   (nat_rec (j. FunctionalsSplit K j)
-    (fn (P : Fun K (normedPower K (succ zero)) (fieldNormed K)) (l : IsLinear K (normedPower K (succ zero)) (fieldNormed K) P) (h : IsNonzeroFunctional K (normedPower K (succ zero)) P) =>
+    (fn (P : Fun K (normedPower K (succ zero)) (fieldNormed K))
+       (l : IsLinear K (normedPower K (succ zero)) (fieldNormed K) P)
+       (h : IsNonzeroFunctional K (normedPower K (succ zero)) P) =>
       split_on_line em K P l h)
     (j. r. split_on_next em K j r)
     n) ;
@@ -706,7 +761,8 @@ Schema slice_inverse_smooth (H E Y : NormedSpace K) (hH : FiniteLike K H) (hY : 
 Schema slice_chain (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y)
     (pi : Fun K E H) (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (g : Fun K H E) (x : Vec H)
     (j : U (g x)) (d : Fun K H E) (dg : Both (IsDerivative K H E g x d) (Bounded K H E d))
-    : IsDerivative K H (normedProduct K H Y) (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F) g) x (mapAfter K H E (normedProduct K H Y) ((pairField K E H Y (fn (x : Vec E) => pi) P) (g x)) d) :=
+    : IsDerivative K H (normedProduct K H Y) (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F) g) x
+      (mapAfter K H E (normedProduct K H Y) ((pairField K E H Y (fn (x : Vec E) => pi) P) (g x)) d) :=
   (map_derivative_chain K H E (normedProduct K H Y) (pairMap K E H Y pi F) g x
     ((pairField K E H Y (fn (x : Vec E) => pi) P) (g x))
     d
@@ -723,7 +779,9 @@ Schema slice_same (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P 
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y)
-    : SameOn K H (normedProduct K H Y) (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (withSecondPoint K H Y q) :=
+    : SameOn K H (normedProduct K H Y) (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+      (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F)
+         (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (withSecondPoint K H Y q) :=
   (fn (y : Vec H) (j : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) y) =>
     snd (((fst (snd (fst rg))) ((withSecondPoint K H Y q) y)) j)) ;
 Schema slice_rate (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y) (pi : Fun K E H)
@@ -731,9 +789,12 @@ Schema slice_rate (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P 
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+       (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
     (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H)
-    : Id (PairOf K H Y) (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) ((D x) u)) (vpair K H Y u 0_Y) :=
+    : Id (PairOf K H Y)
+      (((pairField K E H Y (fn (x : Vec E) => pi) P)
+          ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) ((D x) u)) (vpair K H Y u 0_Y) :=
   (same_rate K H (normedProduct K H Y)
     (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
     (level_slice_open K H E Y U F P pi V g I rg q)
@@ -761,7 +822,8 @@ Schema slice_immersed (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y)
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+       (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
     (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) : u =_H 0_H :=
   calc u
     =_H fst (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) ((D x) u))
@@ -779,7 +841,8 @@ Schema slice_kernel (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+       (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
     (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
     (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) : (D x) (pi z) =_E z :=
   calc (D x) (pi z)
@@ -802,7 +865,9 @@ Schema slice_covers (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (z : Vec E) (j : U z) (l : F z =_Y q)
-    : (Exists (x : Vec H) * Both ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z)) :=
+    :
+      (Exists (x : Vec H) * Both ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
+         ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z)) :=
   (exists_intro
     (x. (Both
         ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
@@ -822,7 +887,8 @@ Schema slice_on_level (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y)
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
-    : Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q) :=
+    : Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
+      (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q) :=
   (both
     (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
     (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q)
@@ -834,8 +900,37 @@ Schema slice_on_level (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y)
 
 End ;
 
-Schema slice_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) : (IsPatch K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) :=
-  (both (Both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x)))) (IsNormOpen K E W)) (Both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) (both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x)))) (IsNormOpen K E W) (level_slice_open K H E Y U F P pi V g I rg q) o) (both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) => ((in ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (fst (slice_on_level K H E Y U F P pi V g I rg q x i))))) t)) ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema slice_patch (H E Y : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (U : Sets (Vec E))
+    (inside : Within (Vec E) U W) (F : Fun K E Y) (P : MapField K E E Y) (pi : Fun K E H) (V : Sets (PairOf K H Y))
+    (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
+    (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
+    (q : Vec Y) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E))
+    (t : TwiceOn K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)
+    : IsPatch K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD :=
+  proof show (Both (Both (IsNormOpen K H (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))) (IsNormOpen K E W)) (Both
+      (MapsInto K H E
+        (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+        W
+        (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)))
+      (TwiceOn K H E
+        (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+        (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+        D
+        DD)))
+ by (both
+      (IsNormOpen K H (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)))
+      (IsNormOpen K E W)
+      (level_slice_open K H E Y U F P pi V g I rg q)
+      o)
+ and (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) =>
+        ((inside ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
+          (fst (slice_on_level K H E Y U F P pi V g I rg q x i))))
+ and t qed ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -845,23 +940,131 @@ Schema slice_tangent (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) 
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
-    : Both (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D) (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) -> (Exists (u : Vec H) * (D x) u =_E z)) :=
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+       (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    : Both (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D)
+      (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
+         (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) ->
+         (Exists (u : Vec H) * (D x) u =_E z)) :=
   (both
     (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D)
-    (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) ->
+    (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
+       (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) ->
       (Exists (u : Vec H) * (D x) u =_E z))
     (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) =>
       slice_immersed K H E Y U F P pi b dF V g I rg q D d x i u z)
-    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) =>
+    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
+       (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) =>
       exists_intro (u. (D x) u =_E z) (pi z) (slice_kernel K H E Y U F P pi b dF V g I rg q D d x i z l))) ;
 
 End ;
 
-Schema slice_is_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (b : (BoundedLinear K E H pi)) (dF : (IsDerivativeField K E Y U F P)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) : (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q) :=
-  (both (IsPatch K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) (Both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z)))))))) (slice_patch K H E Y W o U in F P pi V g I rg q D DD t) (both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z))))))) (both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z)))))) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) => (slice_on_level K H E Y U F P pi V g I rg q x i))) (fn (z : (el (vecs E))) => (fn (j : (U z)) => (fn (l : (Id (el (vecs Y)) (F z) q)) => (slice_covers K H E Y U F P pi V g I rg q z j l))))) (slice_tangent K H E Y U F P pi b dF V g I rg q D (fst (fst (snd t)))))) ;
-Schema slice_gives_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (hH : (FiniteLike K H)) (hY : (FiniteLike K Y)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (b : (BoundedLinear K E H pi)) (dF : (IsDerivativeField K E Y U F P)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (sg : (IsSmooth K (normedProduct K H Y) E V g)) (q : (el (vecs Y))) : (Exists (Q : (Sets (el (vecs H)))) * (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y Q W U f D DD F P q))))) :=
-  (exists_elim (D. h1. (exists_elim (DD. t. (exists_intro (Q. (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y Q W U f D DD F P q))))) (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (exists_intro (f. (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U f D DD F P q)))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (exists_intro (D. (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q))) D (exists_intro (DD. (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q)) DD (slice_is_patch K H E Y W o U in F P pi b dF V g I rg q D DD t)))))) h1)) (twice_exists K H E hH (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (level_slice_open K H E Y U F P pi V g I rg q) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (slice_inverse_smooth K H E Y hH hY U F P pi V g I rg sg q))) ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema slice_is_patch (H E Y : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (U : Sets (Vec E))
+    (inside : Within (Vec E) U W) (F : Fun K E Y) (P : MapField K E E Y) (pi : Fun K E H)
+    (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (V : Sets (PairOf K H Y))
+    (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
+    (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
+    (q : Vec Y) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E))
+    (t : TwiceOn K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)
+    : IsLevelPatch K H E Y (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) W U
+      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q :=
+  proof show (Both (IsPatch K H E
+      (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+      W
+      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+      D
+      DD) (Both
+      (Both
+        (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) ->
+          (Both
+            (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
+            (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q)))
+        (Forall (z : Vec E) (i : U z) (l : F z =_Y q) ->
+          (Exists (x : Vec H) *
+            (Both
+              ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
+              ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z)))))
+      (Both
+        (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D)
+        (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
+           (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) ->
+          (Exists (u : Vec H) * (D x) u =_E z)))))
+ by (slice_patch K H E Y W o U inside F P pi V g I rg q D DD t)
+ and (both
+        (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) ->
+          (Both
+            (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
+            (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q)))
+        (Forall (z : Vec E) (i : U z) (l : F z =_Y q) ->
+          (Exists (x : Vec H) *
+            (Both
+              ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
+              ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z))))
+        (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) =>
+          slice_on_level K H E Y U F P pi V g I rg q x i)
+        (fn (z : Vec E) (j : U z) (l : F z =_Y q) => slice_covers K H E Y U F P pi V g I rg q z j l))
+ and (slice_tangent K H E Y U F P pi b dF V g I rg q D (fst (fst (snd t)))) qed ;
+
+End ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema slice_gives_patch (H E Y : NormedSpace K) (hH : FiniteLike K H) (hY : FiniteLike K Y) (W : Sets (Vec E))
+    (o : IsNormOpen K E W) (U : Sets (Vec E)) (inside : Within (Vec E) U W) (F : Fun K E Y) (P : MapField K E E Y)
+    (pi : Fun K E H) (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (V : Sets (PairOf K H Y))
+    (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
+    (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
+    (sg : IsSmooth K (normedProduct K H Y) E V g) (q : Vec Y)
+    :
+      (Exists (Q : Sets (Vec H)) (f : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) *
+         IsLevelPatch K H E Y Q W U f D DD F P q) :=
+  (exists_elim
+    (D. h1. (exists_elim
+        (DD. t. (exists_intro
+            (Q. (Exists (f : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) *
+                IsLevelPatch K H E Y Q W U f D DD F P q))
+            (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+            (exists_intro
+              (f. (Exists (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) *
+                  IsLevelPatch K H E Y (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) W U f D DD F P q))
+              (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+              (exists_intro
+                (D. (Exists (DD : (Pi (x u : Vec H) -> Fun K H E)) *
+                    (IsLevelPatch K H E Y
+                      (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+                      W
+                      U
+                      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+                      D
+                      DD
+                      F
+                      P
+                      q)))
+                D
+                (exists_intro
+                  (DD. (IsLevelPatch K H E Y
+                      (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+                      W
+                      U
+                      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+                      D
+                      DD
+                      F
+                      P
+                      q))
+                  DD
+                  (slice_is_patch K H E Y W o U inside F P pi b dF V g I rg q D DD t))))))
+        h1))
+    (twice_exists K H E hH
+      (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
+      (level_slice_open K H E Y U F P pi V g I rg q)
+      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
+      (slice_inverse_smooth K H E Y hH hY U F P pi V g I rg sg q))) ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;

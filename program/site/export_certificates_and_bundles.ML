@@ -276,7 +276,7 @@ fun render_unfolded_sml_bundle () : string =
 val generated_files : (string * string) list = [
   ("SYSTEM_library.json", "the entries of a system: statements, proofs, and what they use"),
   ("SYSTEM_outline.txt", "the outline of a system as plain text"),
-  ("SYSTEM.obt, SYSTEM.mktd1, SYSTEM.mktd2, SYSTEM.mktd3, SYSTEM.nbgt, SYSTEM.zfct", "the theory file of a system; the ending names the format"),
+  ("SYSTEM.obt, SYSTEM.mktd1, SYSTEM.mktd2, SYSTEM.mktd3, SYSTEM.nbgt, SYSTEM.mktds, SYSTEM.zfct", "the theory file of a system; the ending names the format"),
   ("theory_db.json", "the entries of " ^ nameMKTD1A),
   (nameMKTD1A ^ "_entries.md, proofs.md, symbols.md, " ^ nameMKTD3 ^ "_library.md", "indexes as Markdown"),
   (nameMKTD1A ^ "_constructor_examples.json", "for constructors of proofs, an entry that uses each"),

@@ -44,7 +44,7 @@ Schema moved_shift (S : Operator E) (s : Complex) (U W : Operator E) (p : IsUnit
     (eq_map Vec Vec (z. vsub E z (U (S (W x)))) (U (s \Scaling W x)) (s x)
       (calc U (s \Scaling W x) = s \Scaling U (W x) by (snd (fst p)) s (W x) = s x by unitary_forth E U W (fst (snd p)) (snd (snd p)) x)) ;
 
-Schema difference_through (a b c : Vec) : vsub E a c = vsub E a b + vsub E b c := calc a - c = a - b + (b - c) by algebra in Vec ;
+Schema vector_difference_through (a b c : Vec) : vsub E a c = vsub E a b + vsub E b c := calc a - c = a - b + (b - c) by algebra in Vec ;
 
 # |x + y|^2 <= 2 |x|^2 + 2 e, if |y|^2 <= e
 Schema sum_square_bound (x y : Vec) (e : Real) (g : sqnorm y <=_R e) : sqnorm (x + y) <=_R sqnorm x +_R sqnorm x +_R (e +_R e) :=
@@ -62,7 +62,7 @@ Schema moved_estimate (T S : Operator E) (s : Complex) (m : Real) (k : HasLowerB
       ((snd k) (W x)))
     (transport Vec (z. sqnorm z <=_R sqnorm ((shiftOf E T s) x) +_R sqnorm ((shiftOf E T s) x) +_R (e +_R e)) ((shiftOf E T s) x + vsub E (T x) (U (S (W x)))) (U ((shiftOf E S s) (W x)))
       (eq_sym Vec (U ((shiftOf E S s) (W x))) ((shiftOf E T s) x + vsub E (T x) (U (S (W x))))
-        (eq_trans Vec (U ((shiftOf E S s) (W x))) (vsub E (s x) (U (S (W x)))) ((shiftOf E T s) x + vsub E (T x) (U (S (W x)))) (moved_shift E S s U W p x) (difference_through E (s x) (T x) (U (S (W x))))))
+        (eq_trans Vec (U ((shiftOf E S s) (W x))) (vsub E (s x) (U (S (W x)))) ((shiftOf E T s) x + vsub E (T x) (U (S (W x)))) (moved_shift E S s U W p x) (vector_difference_through E (s x) (T x) (U (S (W x))))))
       (sum_square_bound E ((shiftOf E T s) x) (vsub E (T x) (U (S (W x)))) e g)) ;
 
 Schema limit_estimate (T S : Operator E) (c : IsLimitOfMoved E T S) (s : Complex) (m : Real) (k : HasLowerBound E (shiftOf E S s) m) (x : Vec)

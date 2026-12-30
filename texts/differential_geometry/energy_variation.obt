@@ -31,7 +31,12 @@ abbrevTerm directionProduct (H E : NormedSpace K) (C : Fun K H E) (D : MapField 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema direction_product_smooth (v w : Vec H) : IsSmooth K H (fieldNormed K) Q (directionProduct K H E C D g v w) :=
@@ -40,7 +45,9 @@ Schema direction_product_smooth (v w : Vec H) : IsSmooth K H (fieldNormed K) Q (
     ((snd (fst (snd (snd (snd pa))))) w)) ;
 Schema direction_product_slope (v w : Vec H) (Z : Path K H) (r : Scalar) (i : Q (Z r)) (u : Vec H)
     (hz : HasSlopeAt K H Z r u)
-    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => ((g (C (Z y))) ((D (Z y)) v)) ((D (Z y)) w)) r (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) u v)) ((D (Z r)) w) + ((g (C (Z r))) ((D (Z r)) v)) (ambientSecond K H E G C D DD (Z r) u w)) :=
+    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => ((g (C (Z y))) ((D (Z y)) v)) ((D (Z y)) w)) r
+      (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) u v)) ((D (Z r)) w) + ((g (C (Z r))) ((D (Z r)) v))
+         (ambientSecond K H E G C D DD (Z r) u w)) :=
   (metric_rule K E hE W (snd (fst pa)) g G lc (fn (y : Scalar) => C (Z y)) (fn (y : Scalar) => (D (Z y)) v)
     (fn (y : Scalar) => (D (Z y)) w)
     r
@@ -84,17 +91,26 @@ Schema same_doubled (x y q : Scalar) (e : x = y) (e' : y = x) (d : x = q) : x + 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema speed_square_slope (dt : Vec H) (Z : Path K H) (r : Scalar) (i : Q (Z r)) (ds : Vec H)
     (hz : HasSlopeAt K H Z r ds)
-    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => ((g (C (Z y))) ((D (Z y)) dt)) ((D (Z y)) dt)) r (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt) + ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt)) :=
+    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => ((g (C (Z y))) ((D (Z y)) dt)) ((D (Z y)) dt)) r
+      (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt) +
+         ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt)) :=
   (slope_value K (fieldNormed K)
     (fn (y : Scalar) => ((g (C (Z y))) ((D (Z y)) dt)) ((D (Z y)) dt))
     r
-    (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) ds dt)) ((D (Z r)) dt) + ((g (C (Z r))) ((D (Z r)) dt)) (ambientSecond K H E G C D DD (Z r) ds dt))
-    (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt) + ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt))
+    (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) ds dt)) ((D (Z r)) dt) + ((g (C (Z r))) ((D (Z r)) dt))
+       (ambientSecond K H E G C D DD (Z r) ds dt))
+    (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt) +
+       ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) dt ds)) ((D (Z r)) dt))
     (direction_product_slope em K complete H E hH hE Q W C D DD pa g G lc dt dt Z r i ds hz)
     (same_doubled K
       (((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) ds dt)) ((D (Z r)) dt))
@@ -153,7 +169,12 @@ abbrevFm EnergiesOf (H E : NormedSpace K) (C : Fun K H E) (D : MapField K H H E)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema energy_slope_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
@@ -164,7 +185,10 @@ Schema energy_slope_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) 
     : IsIntegral K (fn (t : Scalar) => (Dh ((p s0) t)) ds) a b (J + J) :=
   (integral_same K
     (fn (t : Scalar) =>
-      (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t + (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t)
+      (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t
+        +
+        (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt))
+        t)
     (fn (t : Scalar) => (Dh ((p s0) t)) ds)
     a
     b
@@ -172,7 +196,11 @@ Schema energy_slope_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) 
       (slope_unique K (fieldNormed K)
         (fn (y : Scalar) => ((g (C ((p y) t))) ((D ((p y) t)) dt)) ((D ((p y) t)) dt))
         s0
-        ((fn (t : Scalar) => (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t + (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t)
+        ((fn (t : Scalar) =>
+            (fn (t : Scalar) =>
+               ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t +
+              (fn (t : Scalar) =>
+                 ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt)) t)
           t)
         ((fn (t : Scalar) => (Dh ((p s0) t)) ds) t)
         (speed_square_slope em K complete H E hH hE Q W C D DD pa g G lc dt (fn (y : Scalar) => (p y) t) s0
@@ -245,17 +273,13 @@ Schema tame_same (f h : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b)
                     (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |h u| <= M)
                     (SpeedBelow K (fieldNormed K) h a b N))))
               N
-              (both (Both (0 <= M) (0 <= N))
-                (Both
+              (proof show (Both (Both (0 <= M) (0 <= N)) (Both
                   (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |h u| <= M)
-                  (SpeedBelow K (fieldNormed K) h a b N))
-                (fst x)
-                (both
-                  (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |h u| <= M)
-                  (SpeedBelow K (fieldNormed K) h a b N)
-                  (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+                  (SpeedBelow K (fieldNormed K) h a b N)))
+ by (fst x)
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
                     transport Scalar (z. |z| <= M) (f u) (h u) (((e u) i) j) ((((fst (snd x)) u) i) j))
-                  (fn (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
+ and (fn (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
                     (fle_eq K (|f t - f s|)
                       (norm (fieldNormed K) (nsub K (fieldNormed K) (h t) (h s)))
                       (N * (t - s))
@@ -264,23 +288,34 @@ Schema tame_same (f h : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b)
                         (((e t) (fle_trans K a s t i j)) l)
                         (((e s) i) (fle_trans K s t b j l)))
                       (refl (N * (t - s)))
-                      ((((((snd (snd x)) s) t) i) j) l))))))))
+                      ((((((snd (snd x)) s) t) i) j) l))) qed))))
         x1))
     t) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema pairing_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (s0 a b : Scalar) (ab : a <= b) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b)
-    : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) a b (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt)) :=
+    : IsIntegral K
+      (fn (t : Scalar) =>
+         ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+           ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) a b
+      (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds))
+         ((D ((p s0) a)) dt)) :=
   (exists_elim
     (Dw. f. (integral_of_slope em K complete
         (fn (t : Scalar) => ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) ((D ((p s0) t)) dt))
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+            ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
         a
         b
         (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
@@ -290,7 +325,8 @@ Schema pairing_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr :
             (((snd (snd gr)) s0) t)))
         (tame_same K (fn (t : Scalar) => (Dw ((p s0) t)) dt)
           (fn (t : Scalar) =>
-            ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+            ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+              ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
           a
           b
           ab
@@ -299,7 +335,9 @@ Schema pairing_integral (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr :
               (fn (t : Scalar) => ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) ((D ((p s0) t)) dt))
               t
               ((fn (t : Scalar) => (Dw ((p s0) t)) dt) t)
-              ((fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+              ((fn (t : Scalar) =>
+                  ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+                    ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
                 t)
               (slope_of_field K (fieldNormed K) H Q (directionProduct K H E C D g ds dt) Dw (fst f) (p s0) t
                 (((sg t) i) j)
@@ -325,19 +363,30 @@ Schema remove_right (x y : Scalar) : x + y - y = x :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema first_variation (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (s0 a b : Scalar) (ab : a <= b) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b)
     (En : Path K (fieldNormed K)) (e : EnergiesOf K H E C D g p dt s0 a b En) (I : Scalar)
     (i : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) a b I)
-    : HasSlopeAt K (fieldNormed K) En s0 (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt) - I) :=
+    : HasSlopeAt K (fieldNormed K) En s0
+      (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds))
+         ((D ((p s0) a)) dt) - I) :=
   (first_variation_short em K complete H E hH hE Q W C D DD pa g G lc p ds dt gr s0 a b ab sg En e
     (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt) - I)
     (integral_same K
       (fn (t : Scalar) =>
-        (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t - (fn (t : Scalar) => ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
+        (fn (t : Scalar) =>
+           ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+             ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t -
+          (fn (t : Scalar) =>
+             ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
       (fn (t : Scalar) =>
         ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt))
       a
@@ -353,7 +402,8 @@ Schema first_variation (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : 
         (fn (t : Scalar) =>
           ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) ((D ((p s0) t)) dt) +
+            ((g (C ((p s0) t))) ((D ((p s0) t)) ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
         a
         b
         I
@@ -401,7 +451,12 @@ Schema no_ends (x y I : Scalar) (h : x = 0) (h' : y = 0) : x - y - I = -I :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema fixed_ends_variation (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
@@ -446,14 +501,21 @@ Schema zero_integral (f : Path K (fieldNormed K)) (a b : Scalar)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema geodesic_first_variation (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (s0 a b : Scalar) (ab : a <= b) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b)
     (En : Path K (fieldNormed K)) (e : EnergiesOf K H E C D g p dt s0 a b En)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b)
-    : HasSlopeAt K (fieldNormed K) En s0 (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt)) :=
+    : HasSlopeAt K (fieldNormed K) En s0
+      (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds))
+         ((D ((p s0) a)) dt)) :=
   (slope_value K (fieldNormed K) En s0
     (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt) - 0)
     (((g (C ((p s0) b))) ((D ((p s0) b)) ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) ((D ((p s0) a)) ds)) ((D ((p s0) a)) dt))
@@ -494,7 +556,11 @@ Schema energies_exist
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b)
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - s0| < d) -> (Exists (En : Scalar) * IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b En))) :=
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (y : Scalar) (n : |y - s0| < d) ->
+            (Exists (En : Scalar) * IsEnergy K E g (fn (t : Scalar) => C ((p y) t))
+               (fn (t : Scalar) => (D ((p y) t)) dt) a b En))) :=
   (exists_elim
     (d. x. (exists_intro
         (d. (Both (0 < d)

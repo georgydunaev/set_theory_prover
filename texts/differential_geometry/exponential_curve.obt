@@ -14,7 +14,8 @@ open normed_signs K ;
 abbrevTerm carriedPath (E : NormedSpace K) (f : Path K E) : TimeMaps K (normedProduct K (fieldNormed K) E) :=
   (fn (u : Scalar) (z : PairOf K (fieldNormed K) E) => vpair K (fieldNormed K) E 0 (fst z \Scaling_E f u)) ;
 Schema carried_linear (E : NormedSpace K) (q : Vec E)
-    : IsLinear K (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E) (fn (z : PairOf K (fieldNormed K) E) => vpair K (fieldNormed K) E 0 (fst z \Scaling_E q)) :=
+    : IsLinear K (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E)
+      (fn (z : PairOf K (fieldNormed K) E) => vpair K (fieldNormed K) E 0 (fst z \Scaling_E q)) :=
   (pair_linear K (normedProduct K (fieldNormed K) E) (fieldNormed K) E
     (fn (z : PairOf K (fieldNormed K) E) => 0)
     (fn (z : PairOf K (fieldNormed K) E) => fst z \Scaling_E q)
@@ -96,7 +97,8 @@ Schema second_part_below (F E : NormedSpace K) (p q : PairOf K F E)
       (pairNorm K F E (nsub K (normedProduct K F E) p q))
       (fle_refl K (pairNorm K F E (nsub K (normedProduct K F E) p q))))) ;
 Schema carried_difference (E : NormedSpace K) (f : Path K E) (a b : Scalar)
-    : |f b -_E f a|_E <= norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) ((carriedOne K E f) b) ((carriedOne K E f) a)) :=
+    : |f b -_E f a|_E <= norm (normedProduct K (fieldNormed K) E)
+      (nsub K (normedProduct K (fieldNormed K) E) ((carriedOne K E f) b) ((carriedOne K E f) a)) :=
   (fle_eq K
     (|snd ((carriedOne K E f) b) -_E snd ((carriedOne K E f) a)|_E)
     (|f b -_E f a|_E)
@@ -172,8 +174,37 @@ Schema smooth_path_speed (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
 
 End ;
 
-Schema curve_is_run (em : ExcludedMiddle) (K : OrderedField) (H : (NormedSpace K)) (complete : (SupremumLaw K)) (hH : (FiniteLike K H)) (S : (Sets (el (vecs H)))) (F : (Fun K H H)) (sF : (IsSmooth K H H S F)) (Z : (Path K H)) (a : (rel (ring K))) (b : (rel (ring K))) (cu : (IsIntegralCurve K H S F Z a b)) (a0 : (flt K a (rzero (ring K)))) (b1 : (flt K (rone (ring K)) b)) (x : (el (vecs H))) (q : (el (vecs H))) (e0 : (Id (el (vecs H)) (Z (rzero (ring K))) x)) (e1 : (Id (el (vecs H)) (Z (rone (ring K))) q)) : (Exists (C : (rel (ring K))) * (Exists (N : (rel (ring K))) * (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z C N))) :=
-  ((fn (in : (TimesInside K (interval K a b) (rzero (ring K)) (rone (ring K)))) => ((fn (sV : (IsSmooth K (fieldNormed K) H (interval K a b) Z)) => (exists_elim (N. n. (exists_intro (C. (Exists (N : (rel (ring K))) * (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z C N))) (aboveTwice K N) (exists_intro (N'. (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z (aboveTwice K N) N')) N (both (IsTransport K H (fixedMaps K H F) (rzero (ring K)) (rone (ring K)) x q Z (aboveTwice K N) N) (StaysBetween K H S Z (rzero (ring K)) (rone (ring K))) (both (Both (Id (el (vecs H)) (Z (rzero (ring K))) x) (Id (el (vecs H)) (Z (rone (ring K))) q)) (Both (Both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N)) (Both (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) (aboveTwice K N)) (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) N))) (both (Id (el (vecs H)) (Z (rzero (ring K))) x) (Id (el (vecs H)) (Z (rone (ring K))) q) e0 e1) (both (Both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N)) (Both (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) (aboveTwice K N)) (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) N)) (both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N) (fst (above_twice_pos K N (fst n))) (fst n)) (both (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) (aboveTwice K N)) (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K)) N) (velocity_from_slope em K H complete Z (alongPath K H F Z) (rzero (ring K)) (rone (ring K)) (fn (u : (rel (ring K))) => (fn (l : (fle K (rzero (ring K)) u)) => (fn (l' : (fle K u (rone (ring K)))) => (snd (((cu u) (flt_le_trans K a (rzero (ring K)) u a0 l)) (fle_lt_trans K u (rone (ring K)) b l' b1)))))) N (fst n) (snd n)) (snd n)))) (fn (u : (rel (ring K))) => (fn (l : (fle K (rzero (ring K)) u)) => (fn (l' : (fle K u (rone (ring K)))) => (fst (((cu u) (flt_le_trans K a (rzero (ring K)) u a0 l)) (fle_lt_trans K u (rone (ring K)) b l' b1)))))))))) (smooth_path_speed em K H complete hH (interval K a b) (interval_is_open K a b) (alongPath K H F Z) (along_a_path K H H (snd (snd hH)) (interval K a b) (interval_is_open K a b) S F sF Z sV (fn (u : (el (vecs (fieldNormed K)))) => (fn (i : ((interval K a b) u)) => (fst (((cu u) (fst i)) (snd i)))))) in))) (curve_smooth K H (snd (snd hH)) S F sF Z a b cu (interval K a b) (interval_is_open K a b) (fn (u : (rel (ring K))) => (fn (i : ((interval K a b) u)) => i))))) (fn (u : (rel (ring K))) => (fn (l : (fle K (rzero (ring K)) u)) => (fn (l' : (fle K u (rone (ring K)))) => (both (flt K a u) (flt K u b) (flt_le_trans K a (rzero (ring K)) u a0 l) (fle_lt_trans K u (rone (ring K)) b l' b1)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema curve_is_run (H : NormedSpace K) (complete : SupremumLaw K) (hH : FiniteLike K H) (S : Sets (Vec H))
+    (F : Fun K H H) (sF : IsSmooth K H H S F) (Z : Path K H) (a b : Scalar) (cu : IsIntegralCurve K H S F Z a b)
+    (a0 : a < 0) (b1 : 1 < b) (x q : Vec H) (e0 : Z 0 =_H x) (e1 : Z 1 =_H q)
+    : (Exists (C N : Scalar) * IsRun K H S F 0 1 x q Z C N) :=
+  ((fn (inside : TimesInside K (interval K a b) 0 1) =>
+      (fn (sV : IsSmooth K (fieldNormed K) H (interval K a b) Z) =>
+         exists_elim
+           (N. n.
+              exists_intro (C. (Exists (N : Scalar) * IsRun K H S F 0 1 x q Z C N)) (aboveTwice K N)
+                (exists_intro (N'. IsRun K H S F 0 1 x q Z (aboveTwice K N) N') N
+                   (both (IsTransport K H (fixedMaps K H F) 0 1 x q Z (aboveTwice K N) N) (StaysBetween K H S Z 0 1)
+                      (proof
+                         show
+                           (Both (Both (Z 0 =_H x) (Z 1 =_H q))
+                              (Both (Both (0 <= aboveTwice K N) (0 <= N))
+                                 (Both (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) 0 1 (aboveTwice K N))
+                                    (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) 0 1 N))))
+ by (both (Z 0 =_H x) (Z 1 =_H q) e0 e1)
+ and (both (0 <= aboveTwice K N) (0 <= N) (fst (above_twice_pos K N (fst n))) (fst n))
+ and
+   (velocity_from_slope em K H complete Z (alongPath K H F Z) 0 1
+      (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
+         snd (((cu u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))) N (fst n) (snd n))
+ and (snd n) qed) (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => fst (((cu u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1)))))) (smooth_path_speed em K H complete hH (interval K a b) (interval_is_open K a b) (alongPath K H F Z) (along_a_path K H H (snd (snd hH)) (interval K a b) (interval_is_open K a b) S F sF Z sV (fn (u : Vec (fieldNormed K)) (i : (interval K a b) u) => fst (((cu u) (fst i)) (snd i)))) inside)) (curve_smooth K H (snd (snd hH)) S F sF Z a b cu (interval K a b) (interval_is_open K a b) (fn (u : Scalar) (i : (interval K a b) u) => i)))
+    (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
+      both (a < u) (u < b) (flt_le_trans K a 0 u a0 l) (fle_lt_trans K u 1 b l' b1))) ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -189,7 +220,9 @@ open normed_signs K ;
 Schema geodesic_lands (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E))
     (A : Fun K (normedProduct K E E) E) (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A)
     (c c' : Path K E) (a b : Scalar) (g : IsGeodesic K E W A c c' a b) (a0 : a < 0) (b1 : 1 < b)
-    : (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E (c 0) (c' 0)) (vpair K E E (c 1) (c' 1)) (pathPair K E c c') C N) :=
+    :
+      (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1
+         (vpair K E E (c 0) (c' 0)) (vpair K E E (c 1) (c' 1)) (pathPair K E c c') C N) :=
   (curve_is_run em K (normedProduct K E E) complete (finite_like_product K E E hE hE) (cylinder K E E W)
     (sprayField K E A)
     (spray_field_smooth K E W A h)
@@ -255,10 +288,11 @@ Schema geodesic_follows (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fin
             (FollowsExponential K E xp (c 0) (c' 0) c c')
             (run_in_set K E W A (c 0) (c' 0) (vpair K E E (c 1) (c' 1)) (pathPair K E c c') C N r)
             (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
-              (both
-                (c u =_E xp (vpair K E E (c 0) (u \Scaling_E c' 0)))
-                (Both (HasSlopeAt K E c u (c' u)) (Exists (a : Vec E) * HasSlopeAt K E c' u a))
-                (calc c u
+              (proof
+                 show
+                   (Both (c u =_E xp (vpair K E E (c 0) (u \Scaling_E c' 0)))
+                      (Both (HasSlopeAt K E c u (c' u)) (Exists (a : Vec E) * HasSlopeAt K E c' u a)))
+ by (calc c u
                   =_E fst ((pathPair K E c c') u)                 by sym pair_first_at K E c c' u
                   =_E xp (vpair K E E (c 0) (u \Scaling_E c' 0))
                       by (run_values em K E complete hE W o A h y (c 0) (c' 0) (fromPoint K E xp (c 0))
@@ -271,11 +305,9 @@ Schema geodesic_follows (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fin
                         u
                         l
                         l'))
-                (both (HasSlopeAt K E c u (c' u))
-                  (Exists (a : Vec E) * HasSlopeAt K E c' u a)
-                  (fst (snd (((g u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))))
-                  (exists_intro (a. HasSlopeAt K E c' u a) (A (vpair K E E (c u) (c' u)))
-                    (snd (snd (((g u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))))))))))
+ and (fst (snd (((g u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))))
+ and (exists_intro (a. HasSlopeAt K E c' u a) (A (vpair K E E (c u) (c' u)))
+                    (snd (snd (((g u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))))) qed))))
         l1))
     (geodesic_lands em K E complete hE W A h c c' a b g a0 b1)) ;
 
@@ -288,7 +320,29 @@ open normed_signs K ;
 
 Schema pulled_inside (u : Scalar) (l : 0 <= u) (l' : u <= 1) (g : Scalar) (i : (interval K 0 1) g) (s : Scalar)
     (s0 : 0 < s) (s1 : s <= 1) : (interval K 0 1) (u + s * (g - u)) :=
-  ((fn (q : 0 <= 1 - s) => both (0 < u + s * (g - u)) (u + s * (g - u) < 1) (flt_le_trans K 0 (s * g) (u + s * (g - u)) (fmul_pos K s g s0 (fst i)) (fle_eq K (s * g) (s * g) (s * g + (1 - s) * u) (u + s * (g - u)) (refl (s * g)) (calc s * g + (1 + (-s)) * u = u + s * (g + (-u))  by algebra) (fle_add_nonneg K (s * g) ((1 - s) * u) (fmul_nonneg K (1 - s) u q l)))) ((fn (d : 0 < 1 - (u + s * (g - u))) => fle_lt_trans K (u + s * (g - u)) (0 + (u + s * (g - u))) 1 (fle_eq K (0 + (u + s * (g - u))) (u + s * (g - u)) (0 + (u + s * (g - u))) (0 + (u + s * (g - u))) (calc 0 + (u + s * (g + (-u))) = u + s * (g + (-u))  by algebra) (refl (0 + (u + s * (g - u)))) (fle_refl K (0 + (u + s * (g - u))))) (flt_le_trans K (0 + (u + s * (g - u))) (1 - (u + s * (g - u)) + (u + s * (g - u))) 1 (flt_add K 0 (1 - (u + s * (g - u))) (u + s * (g - u)) d) (fle_eq K 1 (1 - (u + s * (g - u)) + (u + s * (g - u))) 1 1 (eq_sym Scalar (1 + (-(u + s * (g + (-u)))) + (u + s * (g + (-u)))) 1 (calc 1 + (-(u + s * (g + (-u)))) + (u + s * (g + (-u))) = 1  by algebra)) (refl 1) (fle_refl K 1)))) (flt_le_trans K 0 (s * (1 - g)) (1 - (u + s * (g - u))) (fmul_pos K s (1 - g) s0 (fsub_pos K g 1 (snd i))) (fle_eq K (s * (1 - g)) (s * (1 - g)) (s * (1 - g) + (1 - s) * (1 - u)) (1 - (u + s * (g - u))) (refl (s * (1 - g))) (calc s * (1 + (-g)) + (1 + (-s)) * (1 + (-u)) = 1 + (-(u + s * (g + (-u))))  by algebra) (fle_add_nonneg K (s * (1 - g)) ((1 - s) * (1 - u)) (fmul_nonneg K (1 - s) (1 - u) q (fsub_nonneg K u 1 l')))))))
+  ((fn (q : 0 <= 1 - s) =>
+      both (0 < u + s * (g - u)) (u + s * (g - u) < 1)
+        (flt_le_trans K 0 (s * g) (u + s * (g - u)) (fmul_pos K s g s0 (fst i))
+           (fle_eq K (s * g) (s * g) (s * g + (1 - s) * u) (u + s * (g - u)) (refl (s * g))
+              (calc s * g + (1 + (-s)) * u = u + s * (g + (-u))  by algebra)
+              (fle_add_nonneg K (s * g) ((1 - s) * u) (fmul_nonneg K (1 - s) u q l))))
+        ((fn (d : 0 < 1 - (u + s * (g - u))) =>
+            fle_lt_trans K (u + s * (g - u)) (0 + (u + s * (g - u))) 1
+              (fle_eq K (0 + (u + s * (g - u))) (u + s * (g - u)) (0 + (u + s * (g - u))) (0 + (u + s * (g - u)))
+                 (calc 0 + (u + s * (g + (-u))) = u + s * (g + (-u))  by algebra) (refl (0 + (u + s * (g - u))))
+                 (fle_refl K (0 + (u + s * (g - u)))))
+              (flt_le_trans K (0 + (u + s * (g - u))) (1 - (u + s * (g - u)) + (u + s * (g - u))) 1
+                 (flt_add K 0 (1 - (u + s * (g - u))) (u + s * (g - u)) d)
+                 (fle_eq K 1 (1 - (u + s * (g - u)) + (u + s * (g - u))) 1 1
+                    (eq_sym Scalar (1 + (-(u + s * (g + (-u)))) + (u + s * (g + (-u)))) 1
+                       (calc 1 + (-(u + s * (g + (-u)))) + (u + s * (g + (-u))) = 1  by algebra)) (refl 1)
+                    (fle_refl K 1))))
+           (flt_le_trans K 0 (s * (1 - g)) (1 - (u + s * (g - u))) (fmul_pos K s (1 - g) s0 (fsub_pos K g 1 (snd i)))
+              (fle_eq K (s * (1 - g)) (s * (1 - g)) (s * (1 - g) + (1 - s) * (1 - u)) (1 - (u + s * (g - u)))
+                 (refl (s * (1 - g)))
+                 (calc s * (1 + (-g)) + (1 + (-s)) * (1 + (-u)) = 1 + (-(u + s * (g + (-u))))  by algebra)
+                 (fle_add_nonneg K (s * (1 - g)) ((1 - s) * (1 - u))
+                    (fmul_nonneg K (1 - s) (1 - u) q (fsub_nonneg K u 1 l')))))))
     (fsub_nonneg K s 1 s1)) ;
 
 End ;

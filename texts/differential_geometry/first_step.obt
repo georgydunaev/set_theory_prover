@@ -53,7 +53,8 @@ Schema reached_closely (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (
       (L. a. (exists_intro (L. Both (JoinedByCurve K E W g x y L) (L <= t + e)) L
           (both (JoinedByCurve K E W g x y L) (L <= t + e) (fst a)
             (fle_eq K L L (t + half * e + half * e) (t + e) (refl L)
-              (eq_trans Scalar (t + half * e + half * e) (t + (half * e + half * e)) (t + e) (calc t + half * e + half * e = t + (half * e + half * e) by algebra)
+              (eq_trans Scalar (t + half * e + half * e) (t + (half * e + half * e)) (t + e)
+                 (calc t + half * e + half * e = t + (half * e + half * e) by algebra)
                 (eq_map Scalar Scalar (z. t + z) (half * e + half * e) e (fhalf_sum K e)))
               (snd a)))))
       (((h (half * e)) (fhalf_of_pos K e e0)) (half * e) (fhalf_of_pos K e e0)))) ;
@@ -105,21 +106,23 @@ Schema nearly_steps_bounded (complete : SupremumLaw K) (W U : Sets (Vec E)) (g :
     (R : Scalar) (h : HasShortGeodesics K E W g p f U R) (d m : Scalar) (m0 : 0 <= m) (mR : m < R) (md : m <= d)
     (di : RiemannianDistance K E W g p q d) (C : Scalar) (C0 : 0 <= C) (low : (Forall (v : Vec E) -> |v|_E * |v|_E <= C * ((g p) v) v))
     : IsBoundedFamily K E (fn (e : Scalar) (u : Vec E) => NearlyStep K E W U g p q f (d - m) m e u) ((C + 1) * m) :=
-  (both (Forall (e d' : Scalar) (l : e <= d') (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) -> NearlyStep K E W U g p q f (d - m) m d' u)
-    (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (u : Vec E) * NearlyStep K E W U g p q f (d - m) m e u))
-      (Forall (e : Scalar) (e0 : 0 < e) (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) -> |u|_E <= (C + 1) * m))
-    (fn (e d' : Scalar) (l : e <= d') (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) =>
+  proof
+    show
+      (Both
+         (Forall (e d' : Scalar) (l : e <= d') (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) ->
+            NearlyStep K E W U g p q f (d - m) m d' u)
+         (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (u : Vec E) * NearlyStep K E W U g p q f (d - m) m e u))
+      (Forall (e : Scalar) (e0 : 0 < e) (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) -> |u|_E <= (C + 1) * m)))
+ by (fn (e d' : Scalar) (l : e <= d') (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) =>
       (both (Both (U u) (((g p) u) u <= m * m)) (Exists (L : Scalar) * Both (JoinedByCurve K E W g (f u) q L) (L <= d - m + d')) (fst k)
         (exists_elim
           (L. a. (exists_intro (L. Both (JoinedByCurve K E W g (f u) q L) (L <= d - m + d')) L
               (both (JoinedByCurve K E W g (f u) q L) (L <= d - m + d') (fst a)
                 (fle_trans K L (d - m + e) (d - m + d') (snd a) (fle_add_both K (d - m) (d - m) e d' (fle_refl K (d - m)) l)))))
           (snd k))))
-    (both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (u : Vec E) * NearlyStep K E W U g p q f (d - m) m e u))
-      (Forall (e : Scalar) (e0 : 0 < e) (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) -> |u|_E <= (C + 1) * m)
-      (fn (e : Scalar) (e0 : 0 < e) => nearly_step_exists em K E complete W U g p q f R h d m m0 mR md di e e0)
-      (fn (e : Scalar) (e0 : 0 < e) (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) =>
-        bounded_vector em K E C m (|u|_E) (((g p) u) u) C0 m0 (low u) (snd (fst k))))) ;
+ and (fn (e : Scalar) (e0 : 0 < e) => nearly_step_exists em K E complete W U g p q f R h d m m0 mR md di e e0)
+ and (fn (e : Scalar) (e0 : 0 < e) (u : Vec E) (k : NearlyStep K E W U g p q f (d - m) m e u) =>
+        bounded_vector em K E C m (|u|_E) (((g p) u) u) C0 m0 (low u) (snd (fst k))) qed ;
 
 # ---- the cluster point ----
 
@@ -135,7 +138,8 @@ Schema cluster_value (S : (Pi (e : Scalar) (x : Vec E) -> prop)) (x : Vec E) (c 
                   (fle_add K (q x - q y) e (q y)
                     (fle_trans K (q x - q y) (|q x - q y|) e (fle_abs K (q x - q y))
                       (fst (flt_eq K (|q y - q x|) (|q x - q y|) e e (abs_swap K (q y) (q x)) (refl e) (((snd i) y) (snd k)))))))
-                (fle_eq K (q y + e) (q y + e) (m + e) (m + e * 1) (refl (q y + e)) (calc m + e = m + e * 1 by algebra) (fle_add K (q y) m e (((h 1) y) (fst k))))))
+                (fle_eq K (q y + e) (q y + e) (m + e) (m + e * 1) (refl (q y + e)) (calc m + e = m + e * 1 by algebra)
+                   (fle_add K (q y) m e (((h 1) y) (fst k))))))
             ((((c 1) (fzero_lt_one K)) d) (fst i))))
         ((n e) e0)))) ;
 Schema cluster_reaches (W U : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (p q : Vec E) (f : Fun K E E) (t m : Scalar) (u : Vec E)

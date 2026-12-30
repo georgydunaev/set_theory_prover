@@ -8,9 +8,78 @@
 # Premises: excluded middle, and for the existence the supremum law and unique choice.
 use "angle_sum.obt";
 use "../analysis/cosine_sine.obt";
-Schema angle_functions_from_pi (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (Co : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (h : (rel (ring K))) (i : (IsPiFor K Co Si h)) : (AngleFunctions K Co Si (radd (ring K) h h)) :=
-  ((fn (cs : (IsCosineSine K Co Si)) => ((fn (q : (IsQuarterTurn K Co h)) => (both (Forall (x : (rel (ring K))) -> (Forall (a : (flt K (rzero (ring K)) x)) -> (Forall (b : (flt K x (radd (ring K) h h))) -> (flt K (rzero (ring K)) (Si x))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (Si x) (Si x)) (rmul (ring K) (Co x) (Co x))) (rone (ring K)))) (Both (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Forall (a : (fle K (rzero (ring K)) x)) -> (Forall (l : (flt K x y)) -> (Forall (b : (fle K y (radd (ring K) h h))) -> (flt K (Co y) (Co x))))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (Co (rneg (ring K) x)) (Co x))) (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (Co (rsub (ring K) (radd (ring K) h h) (radd (ring K) x y))) (rsub (ring K) (rmul (ring K) (Si x) (Si y)) (rmul (ring K) (Co x) (Co y))))))))) (fn (x : (rel (ring K))) => (fn (a : (flt K (rzero (ring K)) x)) => (fn (b : (flt K x (radd (ring K) h h))) => (sine_positive em K complete Co Si cs h q x a b)))) (both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (Si x) (Si x)) (rmul (ring K) (Co x) (Co x))) (rone (ring K)))) (Both (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Forall (a : (fle K (rzero (ring K)) x)) -> (Forall (l : (flt K x y)) -> (Forall (b : (fle K y (radd (ring K) h h))) -> (flt K (Co y) (Co x))))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (Co (rneg (ring K) x)) (Co x))) (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (Co (rsub (ring K) (radd (ring K) h h) (radd (ring K) x y))) (rsub (ring K) (rmul (ring K) (Si x) (Si y)) (rmul (ring K) (Co x) (Co y)))))))) (fn (x : (rel (ring K))) => (unit_circle K Co Si cs x)) (both (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Forall (a : (fle K (rzero (ring K)) x)) -> (Forall (l : (flt K x y)) -> (Forall (b : (fle K y (radd (ring K) h h))) -> (flt K (Co y) (Co x))))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (Co (rneg (ring K) x)) (Co x))) (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (Co (rsub (ring K) (radd (ring K) h h) (radd (ring K) x y))) (rsub (ring K) (rmul (ring K) (Si x) (Si y)) (rmul (ring K) (Co x) (Co y))))))) (fn (x : (rel (ring K))) => (fn (y : (rel (ring K))) => (fn (a : (fle K (rzero (ring K)) x)) => (fn (l : (flt K x y)) => (fn (b : (fle K y (radd (ring K) h h))) => (cosine_falls em K complete Co Si cs h q x y a l b)))))) (both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (Co (rneg (ring K) x)) (Co x))) (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (Co (rsub (ring K) (radd (ring K) h h) (radd (ring K) x y))) (rsub (ring K) (rmul (ring K) (Si x) (Si y)) (rmul (ring K) (Co x) (Co y)))))) (fn (x : (rel (ring K))) => (cosine_even K Co Si cs x)) (fn (x : (rel (ring K))) => (fn (y : (rel (ring K))) => (cosine_of_rest em K complete Co Si cs h q x y)))))))) (fst (snd i)))) (fst (fst i))) ;
-Schema angle_functions_exist (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (uc : (UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))) (uv : (UniqueChoice (rel (ring K)) (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K)))))) : (Exists (Co : (Pi (x : (rel (ring K))) -> (rel (ring K)))) * (Exists (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) * (Exists (h : (rel (ring K))) * (Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (radd (ring K) h h)))))) :=
-  (exists_elim (Co. a. (exists_elim (Si. b. (exists_elim (h. i. (exists_intro (Co. (Exists (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) * (Exists (h : (rel (ring K))) * (Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (radd (ring K) h h)))))) Co (exists_intro (Si. (Exists (h : (rel (ring K))) * (Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (radd (ring K) h h))))) Si (exists_intro (h. (Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (radd (ring K) h h)))) h (both (IsPiFor K Co Si h) (AngleFunctions K Co Si (radd (ring K) h h)) i (angle_functions_from_pi em K complete Co Si h i)))))) b)) a)) (pi_exists em K complete uc uv)) ;
-Schema angle_sum_with_pi (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (sb : (SymmetricBilinear K F q)) (kap : (rel (ring K))) (A : (PairOf K (fieldNormed K) F)) (B : (PairOf K (fieldNormed K) F)) (C : (PairOf K (fieldNormed K) F)) (ca : (rel (ring K))) (sa : (rel (ring K))) (cb : (rel (ring K))) (sb' : (rel (ring K))) (cc : (rel (ring K))) (sc : (rel (ring K))) (u : (PairOf K (fieldNormed K) F)) (u' : (PairOf K (fieldNormed K) F)) (r : (PairOf K (fieldNormed K) F)) (r' : (PairOf K (fieldNormed K) F)) (w' : (PairOf K (fieldNormed K) F)) (w : (PairOf K (fieldNormed K) F)) (t : (IsTriangle K F q kap A B C ca sa cb sb' cc sc u u' r r' w' w)) (Co : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (h : (rel (ring K))) (i : (IsPiFor K Co Si h)) (a : (rel (ring K))) (b : (rel (ring K))) (g : (rel (ring K))) (a0 : (flt K (rzero (ring K)) a)) (ap : (flt K a (radd (ring K) h h))) (b0 : (flt K (rzero (ring K)) b)) (bp : (flt K b (radd (ring K) h h))) (g0 : (flt K (rzero (ring K)) g)) (gp : (flt K g (radd (ring K) h h))) (ea : (Id (rel (ring K)) (Co a) (tangentForm K F q kap u w))) (eb : (Id (rel (ring K)) (Co b) (tangentForm K F q kap r u'))) (eg : (Id (rel (ring K)) (Co g) (tangentForm K F q kap w' r'))) (sa0 : (flt K (rzero (ring K)) sa)) (sb0 : (flt K (rzero (ring K)) sb')) (sc0 : (flt K (rzero (ring K)) sc)) : (Both (Forall (k0 : (flt K (rzero (ring K)) kap)) -> (flt K (radd (ring K) h h) (radd (ring K) (radd (ring K) a b) g))) (Both (Forall (z : (Id (rel (ring K)) kap (rzero (ring K)))) -> (Id (rel (ring K)) (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h))) (Forall (k0 : (flt K kap (rzero (ring K)))) -> (Forall (ca0 : (flt K (rzero (ring K)) ca)) -> (Forall (cc0 : (flt K (rzero (ring K)) cc)) -> (flt K (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h))))))) :=
-  ((fn (af : (AngleFunctions K Co Si (radd (ring K) h h))) => (both (Forall (k0 : (flt K (rzero (ring K)) kap)) -> (flt K (radd (ring K) h h) (radd (ring K) (radd (ring K) a b) g))) (Both (Forall (z : (Id (rel (ring K)) kap (rzero (ring K)))) -> (Id (rel (ring K)) (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h))) (Forall (k0 : (flt K kap (rzero (ring K)))) -> (Forall (ca0 : (flt K (rzero (ring K)) ca)) -> (Forall (cc0 : (flt K (rzero (ring K)) cc)) -> (flt K (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h)))))) (fn (k0 : (flt K (rzero (ring K)) kap)) => (angle_sum_positive em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (radd (ring K) h h) af a b g a0 ap b0 bp g0 gp ea eb eg sa0 sb0 sc0 k0)) (both (Forall (z : (Id (rel (ring K)) kap (rzero (ring K)))) -> (Id (rel (ring K)) (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h))) (Forall (k0 : (flt K kap (rzero (ring K)))) -> (Forall (ca0 : (flt K (rzero (ring K)) ca)) -> (Forall (cc0 : (flt K (rzero (ring K)) cc)) -> (flt K (radd (ring K) (radd (ring K) a b) g) (radd (ring K) h h))))) (fn (z : (Id (rel (ring K)) kap (rzero (ring K)))) => (angle_sum_zero em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (radd (ring K) h h) af a b g a0 ap b0 bp g0 gp ea eb eg sa0 sb0 sc0 z)) (fn (k0 : (flt K kap (rzero (ring K)))) => (fn (ca0 : (flt K (rzero (ring K)) ca)) => (fn (cc0 : (flt K (rzero (ring K)) cc)) => (angle_sum_negative em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (radd (ring K) h h) af a b g a0 ap b0 bp g0 gp ea eb eg sa0 sb0 sc0 k0 ca0 cc0))))))) (angle_functions_from_pi em K complete Co Si h i)) ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema angle_functions_from_pi (complete : SupremumLaw K) (Co Si : (Pi (x : Scalar) -> Scalar)) (h : Scalar)
+    (i : IsPiFor K Co Si h) : AngleFunctions K Co Si (h + h) :=
+  ((fn (cs : IsCosineSine K Co Si) =>
+      (fn (q : IsQuarterTurn K Co h) =>
+         both (Forall (x : Scalar) (a : 0 < x) (b : x < h + h) -> 0 < Si x)
+           (Both (Forall (x : Scalar) -> Si x * Si x + Co x * Co x = 1)
+              (Both (Forall (x y : Scalar) (a : 0 <= x) (l : x < y) (b : y <= h + h) -> Co y < Co x)
+                 (Both (Forall (x : Scalar) -> Co (-x) = Co x)
+                    (Forall (x y : Scalar) -> Co (h + h - (x + y)) = Si x * Si y - Co x * Co y))))
+           (fn (x : Scalar) (a : 0 < x) (b : x < h + h) => sine_positive em K complete Co Si cs h q x a b)
+           (proof
+              show
+                (Both (Forall (x : Scalar) -> Si x * Si x + Co x * Co x = 1)
+                   (Both (Forall (x y : Scalar) (a : 0 <= x) (l : x < y) (b : y <= h + h) -> Co y < Co x)
+                      (Both (Forall (x : Scalar) -> Co (-x) = Co x)
+                         (Forall (x y : Scalar) -> Co (h + h - (x + y)) = Si x * Si y - Co x * Co y))))
+ by (fn (x : Scalar) => unit_circle K Co Si cs x)
+ and (fn (x y : Scalar) (a : 0 <= x) (l : x < y) (b : y <= h + h) => cosine_falls em K complete Co Si cs h q x y a l b)
+ and (fn (x : Scalar) => cosine_even K Co Si cs x)
+ and (fn (x y : Scalar) => cosine_of_rest em K complete Co Si cs h q x y) qed)) (fst (snd i)))
+    (fst (fst i))) ;
+Schema angle_functions_exist (complete : SupremumLaw K)
+    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uv : UniqueChoice Scalar (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
+    : (Exists (Co Si : (Pi (x : Scalar) -> Scalar)) (h : Scalar) * Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (h + h))) :=
+  (exists_elim
+    (Co. a. (exists_elim
+        (Si. b. (exists_elim
+            (h. i. (exists_intro
+                (Co. (Exists (Si : (Pi (x : Scalar) -> Scalar)) (h : Scalar) *
+                    Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (h + h))))
+                Co
+                (exists_intro
+                  (Si. (Exists (h : Scalar) * Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (h + h))))
+                  Si
+                  (exists_intro
+                    (h. Both (IsPiFor K Co Si h) (AngleFunctions K Co Si (h + h)))
+                    h
+                    (both (IsPiFor K Co Si h) (AngleFunctions K Co Si (h + h)) i
+                      (angle_functions_from_pi em K complete Co Si h i))))))
+            b))
+        a))
+    (pi_exists em K complete uc uv)) ;
+Schema angle_sum_with_pi (complete : SupremumLaw K) (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar))
+    (sb : SymmetricBilinear K F q) (kap : Scalar) (A B C : PairOf K (fieldNormed K) F) (ca sa cb sb' cc sc : Scalar)
+    (u u' r r' w' w : PairOf K (fieldNormed K) F) (t : IsTriangle K F q kap A B C ca sa cb sb' cc sc u u' r r' w' w)
+    (Co Si : (Pi (x : Scalar) -> Scalar)) (h : Scalar) (i : IsPiFor K Co Si h) (a b g : Scalar) (a0 : 0 < a)
+    (ap : a < h + h) (b0 : 0 < b) (bp : b < h + h) (g0 : 0 < g) (gp : g < h + h)
+    (ea : Co a = tangentForm K F q kap u w) (eb : Co b = tangentForm K F q kap r u')
+    (eg : Co g = tangentForm K F q kap w' r') (sa0 : 0 < sa) (sb0 : 0 < sb') (sc0 : 0 < sc)
+    : Both (Forall (k0 : 0 < kap) -> h + h < a + b + g)
+      (Both (Forall (z : kap = 0) -> a + b + g = h + h)
+         (Forall (k0 : kap < 0) (ca0 : 0 < ca) (cc0 : 0 < cc) -> a + b + g < h + h)) :=
+  ((fn (af : AngleFunctions K Co Si (h + h)) =>
+      both (Forall (k0 : 0 < kap) -> h + h < a + b + g)
+        (Both (Forall (z : kap = 0) -> a + b + g = h + h)
+           (Forall (k0 : kap < 0) (ca0 : 0 < ca) (cc0 : 0 < cc) -> a + b + g < h + h))
+        (fn (k0 : 0 < kap) =>
+           angle_sum_positive em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (h + h) af a b g a0 ap
+             b0 bp g0 gp ea eb eg sa0 sb0 sc0 k0)
+        (both (Forall (z : kap = 0) -> a + b + g = h + h)
+           (Forall (k0 : kap < 0) (ca0 : 0 < ca) (cc0 : 0 < cc) -> a + b + g < h + h)
+           (fn (z : kap = 0) =>
+              angle_sum_zero em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (h + h) af a b g a0 ap b0
+                bp g0 gp ea eb eg sa0 sb0 sc0 z)
+           (fn (k0 : kap < 0) (ca0 : 0 < ca) (cc0 : 0 < cc) =>
+              angle_sum_negative em K F q sb kap A B C ca sa cb sb' cc sc u u' r r' w' w t Co Si (h + h) af a b g a0
+                ap b0 bp g0 gp ea eb eg sa0 sb0 sc0 k0 ca0 cc0)))
+    (angle_functions_from_pi em K complete Co Si h i)) ;
+
+End ;

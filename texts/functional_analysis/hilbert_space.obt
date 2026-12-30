@@ -167,23 +167,21 @@ Schema tail_values_near (u : Sequence E) (x y : Vec) (e : Real) (h : ((TailValue
     h) ;
 
 Schema tail_values_cauchy (u : Sequence E) (c : IsCauchy E u) : CauchyFamily E (TailValues E u) :=
-  (both (Inhabited E (TailValues E u))
-    (Both (Nested E (TailValues E u)) (SmallMembers E (TailValues E u)))
-    (fn (e : Real) (p : pos E e) =>
+  proof show (Both (Inhabited E (TailValues E u)) (Both (Nested E (TailValues E u)) (SmallMembers E (TailValues E u))))
+ by (fn (e : Real) (p : pos E e) =>
       (exists_elim
         (N. a. (exists_intro (x. ((TailValues E u) e) x) (u N)
             (exists_intro (n. ValueAt E u e (u N) n) N
               (both (u N = u N) (TailSmall E u e N) (refl (u N)) a))))
         ((c e) p)))
-    (both (Nested E (TailValues E u)) (SmallMembers E (TailValues E u))
-      (fn (d e : Real) (h : d <=_R e) (x : Vec) (a : ((TailValues E u) d) x) =>
+ and (fn (d e : Real) (h : d <=_R e) (x : Vec) (a : ((TailValues E u) d) x) =>
         (exists_elim
           (N. b. (exists_intro (n. ValueAt E u e x n) N
               (both (x = u N) (TailSmall E u e N) (fst b)
                 (fn (k l : Nat) =>
                   fle_trans Reals (dsq E (u (nadd N k)) (u (nadd N l))) d e (((snd b) k) l) h))))
           a))
-      (fn (e : Real) (p : pos E e) =>
+ and (fn (e : Real) (p : pos E e) =>
         (exists_intro
           (d. Both (pos E d) (SmallSet E ((TailValues E u) d) e))
           (quarterReal E e)
@@ -191,7 +189,7 @@ Schema tail_values_cauchy (u : Sequence E) (c : IsCauchy E u) : CauchyFamily E (
             (SmallSet E ((TailValues E u) (quarterReal E e)) e)
             (fquarter_pos Reals e p)
             (fn (x y : Vec) (a : ((TailValues E u) (quarterReal E e)) x) (b : ((TailValues E u) (quarterReal E e)) y) =>
-              tail_values_near E u x y e a b)))))) ;
+              tail_values_near E u x y e a b)))) qed ;
 
 # In a complete space every Cauchy sequence has a limit.
 Schema complete_for_sequences (h : NestedComplete E) : SequentiallyComplete E :=

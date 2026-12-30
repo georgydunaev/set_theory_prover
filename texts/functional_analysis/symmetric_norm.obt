@@ -219,22 +219,17 @@ Schema cross_form_sesquilinear (T : Operator E) (s : SymmetricOperator E T)
           (TurnsLeft (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T))
           (TurnsRight (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T)))))
     (cross_form_left E T)
-    (both
-      (AdditiveRight (vectors E) R (crossForm E T))
-      (Both
+    (proof show (Both (AdditiveRight (vectors E) R (crossForm E T)) (Both
         (TurnsLeft (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T))
-        (TurnsRight (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T)))
-      (cross_form_right E T s)
-      (both
-        (TurnsLeft (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T))
-        (TurnsRight (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T))
-        (fn (x y : Vec) =>
+        (TurnsRight (vectors E) R (fn (x : Vec) => 0) (fn (a : Real) => 0_R) (crossForm E T))))
+ by (cross_form_right E T s)
+ and (fn (x y : Vec) =>
           (calc Cross E 0 (T y)
             =_R 0_R
                 by group_hom_zero (vectors E) R (r. Cross E r (T y)) (r. s'. (((cross_form_left E T) r) s') y)
             =_R -_R 0_R  by sym group_neg_zero R))
-        (fn (x y : Vec) =>
-          group_hom_zero (vectors E) R (r. Cross E x (T r)) (r. s'. (((cross_form_right E T s) x) r) s'))))) ;
+ and (fn (x y : Vec) =>
+          group_hom_zero (vectors E) R (r. Cross E x (T r)) (r. s'. (((cross_form_right E T s) x) r) s')) qed)) ;
 
 # with B(x) = 2 <x, T x>: B(x + y) - B(x - y) = 4 (2 Re <x, T y>)
 Schema symmetric_polarisation (T : Operator E) (s : SymmetricOperator E T) (x y : Vec)
@@ -441,18 +436,16 @@ abbrevFm IsLeastFormBound (T : Operator E) (m : Real) :=
 # The operator norm of a symmetric operator is the least bound of its form, and the least bound of the form is the operator norm.
 Schema operator_norm_from_form (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator E)
     (s : SymmetricOperator E T) (m : Real) (h : IsNormOfOperator E n nq T m) : IsLeastFormBound E T m :=
-  (both (0_R <=_R m)
-    (Both (FormSquaresBelow E T m) (IsBelowFormBounds E T m))
-    (operator_norm_nonneg Reals (normedFrom E n nq) (normedFrom E n nq) T m h)
-    (both (FormSquaresBelow E T m) (IsBelowFormBounds E T m)
-      (form_below_operator E T m
+  proof show (Both (0_R <=_R m) (Both (FormSquaresBelow E T m) (IsBelowFormBounds E T m)))
+ by (operator_norm_nonneg Reals (normedFrom E n nq) (normedFrom E n nq) T m h)
+ and (form_below_operator E T m
         (squares_of_norm_bound E n nq T m
           (operator_norm_bound Reals (normedFrom E n nq) (normedFrom E n nq) T (symmetric_linear E n nq T s)
             m
             h)))
-      (fn (c : Real) (p : 0_R <=_R c) (b : FormSquaresBelow E T c) =>
+ and (fn (c : Real) (p : 0_R <=_R c) (b : FormSquaresBelow E T c) =>
         (operator_norm_least Reals (normedFrom E n nq) (normedFrom E n nq) T m h c p
-          (norm_bound_of_squares E n nq T c p (operator_below_form E T s c p b)))))) ;
+          (norm_bound_of_squares E n nq T c p (operator_below_form E T s c p b)))) qed ;
 
 Schema least_form_bound_is_norm (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator E)
     (s : SymmetricOperator E T) (m : Real) (h : IsLeastFormBound E T m) : IsNormOfOperator E n nq T m :=
@@ -611,7 +604,10 @@ Schema value_of_difference (T : Operator E) (s : SymmetricOperator E T) (x y : V
     (i : QuadraticValue E T x p) (j : QuadraticValue E T y r)
     : QuadraticValue E T (complex t \Scaling y - inner x (T y) \Scaling x) (fsquareValue Reals p r (sqabs (inner x (T y))) t) :=
   calc complex (fsquareValue Reals p r (sqabs (inner x (T y))) t)
-    =_C inner (complex t \Scaling y) (T (complex t \Scaling y)) -_C inner (complex t \Scaling y) (T (inner x (T y) \Scaling x)) +_C (-_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)) +_C inner (inner x (T y) \Scaling x) (T (inner x (T y) \Scaling x)))
+    =_C inner (complex t \Scaling y) (T (complex t \Scaling y)) -_C inner (complex t \Scaling y)
+      (T (inner x (T y) \Scaling x)) +_C
+      (-_C inner (inner x (T y) \Scaling x) (T (complex t \Scaling y)) +_C inner (inner x (T y) \Scaling x)
+         (T (inner x (T y) \Scaling x)))
         by (real_sum E
           (t *_R (t *_R r) -_R t *_R sqabs (inner x (T y)))
           (-_R (t *_R sqabs (inner x (T y))) +_R sqabs (inner x (T y)) *_R p)

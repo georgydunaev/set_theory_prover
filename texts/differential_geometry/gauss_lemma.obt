@@ -38,20 +38,13 @@ Schema velocity_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec 
 Schema geodesic_smooth_in (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (h : IsConnectionMap K E W G) (c c' : Path K E) (a b : Scalar)
     (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) : SmoothIn K E W (interval K a b) c c' :=
-  (both
-    (Both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b)))
-    (Both
+  proof show (Both (Both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b))) (Both
       (Both
         (IsSmooth K (fieldNormed K) E (interval K a b) c)
         (IsSmooth K (fieldNormed K) E (interval K a b) c'))
-      (Forall (u : Scalar) (i : (interval K a b) u) -> W (c u)))
-    (both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b)) o (interval_is_open K a b))
-    (both
-      (Both
-        (IsSmooth K (fieldNormed K) E (interval K a b) c)
-        (IsSmooth K (fieldNormed K) E (interval K a b) c'))
-      (Forall (u : Scalar) (i : (interval K a b) u) -> W (c u))
-      (both
+      (Forall (u : Scalar) (i : (interval K a b) u) -> W (c u))))
+ by (both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b)) o (interval_is_open K a b))
+ and (both
         (IsSmooth K (fieldNormed K) E (interval K a b) c)
         (IsSmooth K (fieldNormed K) E (interval K a b) c')
         (geodesic_smooth K E hE W (acceleration K E G)
@@ -74,7 +67,7 @@ Schema geodesic_smooth_in (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (V
           (interval K a b)
           (interval_is_open K a b)
           (fn (u : Scalar) (i : (interval K a b) u) => i)))
-      (fn (u : Scalar) (i : (interval K a b) u) => fst (((g0 u) (fst i)) (snd i))))) ;
+ and (fn (u : Scalar) (i : (interval K a b) u) => fst (((g0 u) (fst i)) (snd i))) qed ;
 
 # ---- the setting ----
 
@@ -89,12 +82,26 @@ Schema geodesic_parallel_within (E : NormedSpace K) (W : Sets (Vec E)) (G : Conn
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (c : (Path K E)) (c' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) (g0 : (IsGeodesic K E W (acceleration K E G) c c' a b)) (a0 : (flt K a (rzero (ring K)))) (b1 : (flt K (rone (ring K)) b)) (xp : (Fun K (normedProduct K E E) E)) (ie : (IsExponential K E W (acceleration K E G) xp)) (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (u : (rel (ring K))) (u0 : (flt K (rzero (ring K)) u)) (u1 : (fle K u (rone (ring K)))) (L : (Fun K E E)) (dL : (IsDerivative K E E (fromPoint K E xp (c (rzero (ring K)))) (scaled E u (c' (rzero (ring K)))) L)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
+  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
+  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (c : (Path K E)) (c' : (Path K E))
+  (a : (rel (ring K))) (b : (rel (ring K))) (g0 : (IsGeodesic K E W (acceleration K E G) c c' a b))
+  (a0 : (flt K a (rzero (ring K)))) (b1 : (flt K (rone (ring K)) b)) (xp : (Fun K (normedProduct K E E) E))
+  (ie : (IsExponential K E W (acceleration K E G) xp))
+  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (u : (rel (ring K)))
+  (u0 : (flt K (rzero (ring K)) u)) (u1 : (fle K u (rone (ring K)))) (L : (Fun K E E))
+  (dL : (IsDerivative K E E (fromPoint K E xp (c (rzero (ring K)))) (scaled E u (c' (rzero (ring K)))) L)) ;
 open normed_signs K ;
 
 Schema gauss_slope (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (z0 : J 0 =_E 0_E)
     : u \Scaling_E L (P 0) =_E J u :=
-  ((fn (q : Both ((ExpSet K E W (acceleration K E G) (c 0)) (c' 0)) (FollowsExponential K E xp (c 0) (c' 0) c c')) => exponential_slope_jacobi em K E complete hE B uc W o G h GG d tf xp ie sx (c 0) (c' 0) (fst q) c c' (snd q) J P y z0 u (fst u0) u1 L dL)
+  ((fn (q : Both ((ExpSet K E W (acceleration K E G) (c 0)) (c' 0)) (FollowsExponential K E xp (c 0) (c' 0) c c')) =>
+      exponential_slope_jacobi em K E complete hE B uc W o G h GG d tf xp ie sx (c 0) (c' 0) (fst q) c c' (snd q) J P
+        y z0 u (fst u0) u1 L dL)
     (geodesic_follows em K E complete hE W o (acceleration K E G)
       (acceleration_smooth K E (snd (snd hE)) W o G h)
       (acceleration_spray K E W G h)
@@ -122,7 +129,19 @@ Schema product_numbers (u x z : Scalar) (z0 : x = 0) : x + (u - 0) * z = u * z :
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (c : (Path K E)) (c' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) (g0 : (IsGeodesic K E W (acceleration K E G) c c' a b)) (a0 : (flt K a (rzero (ring K)))) (b1 : (flt K (rone (ring K)) b)) (xp : (Fun K (normedProduct K E E) E)) (ie : (IsExponential K E W (acceleration K E G) xp)) (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (u : (rel (ring K))) (u0 : (flt K (rzero (ring K)) u)) (u1 : (fle K u (rone (ring K)))) (L : (Fun K E E)) (dL : (IsDerivative K E E (fromPoint K E xp (c (rzero (ring K)))) (scaled E u (c' (rzero (ring K)))) L)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
+  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
+  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (c : (Path K E)) (c' : (Path K E))
+  (a : (rel (ring K))) (b : (rel (ring K))) (g0 : (IsGeodesic K E W (acceleration K E G) c c' a b))
+  (a0 : (flt K a (rzero (ring K)))) (b1 : (flt K (rone (ring K)) b)) (xp : (Fun K (normedProduct K E E) E))
+  (ie : (IsExponential K E W (acceleration K E G) xp))
+  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (u : (rel (ring K)))
+  (u0 : (flt K (rzero (ring K)) u)) (u1 : (fle K u (rone (ring K)))) (L : (Fun K E E))
+  (dL : (IsDerivative K E E (fromPoint K E xp (c (rzero (ring K)))) (scaled E u (c' (rzero (ring K)))) L)) ;
 open normed_signs K ;
 
 Schema ray_field_product (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (z0 : J 0 =_E 0_E)

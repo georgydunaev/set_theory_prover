@@ -210,10 +210,10 @@ abbrevFm IsTwoSided (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C : Scalar) 
   Both (X 0 =_E p) (Both (SpeedBelow K E X (-b) b M) (Follows K E F X (-b) b C 0)) ;
 Schema two_sided (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C : Scalar) (i : X 0 =_E p)
     (j : SpeedBelow K E X (-b) b M) (k : Follows K E F X (-b) b C 0) : IsTwoSided K E F X p b M C :=
-  (both (X 0 =_E p)
-    (Both (SpeedBelow K E X (-b) b M) (Follows K E F X (-b) b C 0))
-    i
-    (both (SpeedBelow K E X (-b) b M) (Follows K E F X (-b) b C 0) j k)) ;
+  proof show (Both (X 0 =_E p) (Both (SpeedBelow K E X (-b) b M) (Follows K E F X (-b) b C 0)))
+ by i
+ and j
+ and k qed ;
 Schema tame_larger (F : Fun K E E) (S : Sets (Vec E)) (M L L' : Scalar) (l : L <= L') (tm : TameOn K E F S M L)
     : TameOn K E F S M L' :=
   (both

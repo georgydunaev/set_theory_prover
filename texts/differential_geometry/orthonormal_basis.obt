@@ -110,18 +110,16 @@ Schema null_span (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : Sym
     (m. (Exists (h : (Pi (i : Nat) -> Vec E)) * IsOrthonormalFor K E g r f m h))
     zero
     (exists_intro (h. IsOrthonormalFor K E g r f zero h) f
-      (both
-        (AllIn K E zero f (fn (x : Vec E) => InSpan K E r f x))
-        (Both (UnitSigns K E g zero f) (Both (PairsOrthogonal K E g zero f) (ReachesSpan K E g r f zero f)))
-        (fn (i : Nat) (l : IndexBelow i zero) => false_elim (InSpan K E r f (f i)) (none_below i l))
-        (both (UnitSigns K E g zero f)
-          (Both (PairsOrthogonal K E g zero f) (ReachesSpan K E g r f zero f))
-          (fn (i : Nat) (l : IndexBelow i zero) =>
+      (proof
+         show
+           (Both (AllIn K E zero f (fn (x : Vec E) => InSpan K E r f x))
+              (Both (UnitSigns K E g zero f) (Both (PairsOrthogonal K E g zero f) (ReachesSpan K E g r f zero f))))
+ by (fn (i : Nat) (l : IndexBelow i zero) => false_elim (InSpan K E r f (f i)) (none_below i l))
+ and (fn (i : Nat) (l : IndexBelow i zero) =>
             false_elim ((g (f i)) (f i) * (g (f i)) (f i) = 1) (none_below i l))
-          (both (PairsOrthogonal K E g zero f) (ReachesSpan K E g r f zero f)
-            (fn (i : Nat) (l : IndexBelow i zero) (j : Nat) (l' : IndexBelow j zero) (d : Not (Id Nat i j)) =>
+ and (fn (i : Nat) (l : IndexBelow i zero) (j : Nat) (l' : IndexBelow j zero) (d : Not (Id Nat i j)) =>
               false_elim ((g (f i)) (f j) = 0) (none_below i l))
-            (fn (x : Vec E) (p : InSpan K E r f x) =>
+ and (fn (x : Vec E) (p : InSpan K E r f x) =>
               (exists_intro
                 (y. Both (InSpan K E zero f y) (SameValues K E g r f x y))
                 0_E
@@ -131,22 +129,16 @@ Schema null_span (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : Sym
                       = 0
                           by (zero_by_polarisation K E g s x z ((n x) p) ((n z) q)
                             ((n (x +_E z)) ((((((span_adds K E r) f) x) z) p) q)))
-                      = (g 0_E) z  by sym linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) z) ((fst s) z))))))))))) ;
+                      = (g 0_E) z  by sym linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) z) ((fst s) z)))))) qed))) ;
 Schema orthogonal_closed (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (v : Vec E) : ClosedUnderSums K E (fn (x : Vec E) => (g x) v = 0) :=
-  (both ((fn (x : Vec E) => (g x) v = 0) 0_E)
-    (Both
+  proof show (Both ((fn (x : Vec E) => (g x) v = 0) 0_E) (Both
       (Forall (x y : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) (h' : (fn (x : Vec E) => (g x) v = 0) y) ->
         (fn (x : Vec E) => (g x) v = 0) (x +_E y))
       (Forall (c : Scalar) (x : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) ->
-        (fn (x : Vec E) => (g x) v = 0) (c \Scaling_E x)))
-    (linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) v) ((fst s) v))
-    (both
-      (Forall (x y : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) (h' : (fn (x : Vec E) => (g x) v = 0) y) ->
-        (fn (x : Vec E) => (g x) v = 0) (x +_E y))
-      (Forall (c : Scalar) (x : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) ->
-        (fn (x : Vec E) => (g x) v = 0) (c \Scaling_E x))
-      (fn (x y : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) (h' : (fn (x : Vec E) => (g x) v = 0) y) =>
+        (fn (x : Vec E) => (g x) v = 0) (c \Scaling_E x))))
+ by (linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) v) ((fst s) v))
+ and (fn (x y : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) (h' : (fn (x : Vec E) => (g x) v = 0) y) =>
         (calc (g (x +_E y)) v
           = gadd (vecs (fieldNormed K)) ((fn (u : Vec E) => (g u) v) x) ((fn (u : Vec E) => (g u) v) y)  by ((fst ((fst s) v)) x) y
           = 0 + 0
@@ -156,12 +148,12 @@ Schema orthogonal_closed (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) 
                 h
                 h')
           = 0                                                               by gzero_left Group 0))
-      (fn (c : Scalar) (x : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) =>
+ and (fn (c : Scalar) (x : Vec E) (h : (fn (x : Vec E) => (g x) v = 0) x) =>
         (calc (g (c \Scaling_E x)) v
           = scaled (fieldNormed K) c ((fn (u : Vec E) => (g u) v) x)  by ((snd ((fst s) v)) c) x
           = c * 0
               by eq_map (el Group) (el Group) (z. c * z) ((fn (u : Vec E) => (g u) v) x) 0 h
-          = 0                                                         by ring_mul_zero Ring c)))) ;
+          = 0                                                         by ring_mul_zero Ring c)) qed ;
 Schema fourth_power (t r a : Scalar) (e : r * r = |a|) (i : r * t = 1) : t * (t * a) * (t * (t * a)) = 1 :=
   calc t * (t * a) * (t * (t * a))
     = t * t * (t * t) * (a * a)  by algebra
@@ -189,7 +181,18 @@ Schema unit_vector (complete : SupremumLaw K) (E : NormedSpace K) (g : (Pi (u w 
     (s : SymmetricBilinear K E g) (v : Vec E) (n : (g v) v ≠ 0)
     : (Exists (t : Scalar) * (g (t \Scaling_E v)) (t \Scaling_E v) * (g (t \Scaling_E v)) (t \Scaling_E v) = 1) :=
   (exists_elim
-    (r. e. ((fn (rn : r ≠ 0) => exists_intro (t. (g (t \Scaling_E v)) (t \Scaling_E v) * (g (t \Scaling_E v)) (t \Scaling_E v) = 1) (inv r) (calc (g (inv r \Scaling_E v)) (inv r \Scaling_E v) * (g (inv r \Scaling_E v)) (inv r \Scaling_E v) = inv r * (inv r * (g v) v) * (inv r * (inv r * (g v) v)) by eq_map (el Group) (el Group) (z. z * z) ((g (inv r \Scaling_E v)) (inv r \Scaling_E v)) (inv r * (inv r * (g v) v)) (eq_trans (el Group) ((g (inv r \Scaling_E v)) (inv r \Scaling_E v)) (scaled (fieldNormed K) (inv r) ((fn (u : Vec E) => (g u) (inv r \Scaling_E v)) v)) (inv r * (inv r * (g v) v)) (((snd ((fst s) (inv r \Scaling_E v))) (inv r)) v) (eq_map (el Group) (el Group) (z. inv r * z) ((fn (u : Vec E) => (g u) (inv r \Scaling_E v)) v) (inv r * (g v) v) (form_scales_right K E g s (inv r) v v))) = 1 by fourth_power K (inv r) r ((g v) v) e (finv_right K r rn)))
+    (r. e.
+       ((fn (rn : r ≠ 0) =>
+           exists_intro (t. (g (t \Scaling_E v)) (t \Scaling_E v) * (g (t \Scaling_E v)) (t \Scaling_E v) = 1) (inv r)
+             (calc (g (inv r \Scaling_E v)) (inv r \Scaling_E v) * (g (inv r \Scaling_E v)) (inv r \Scaling_E v)
+                = inv r * (inv r * (g v) v) * (inv r * (inv r * (g v) v)) by eq_map (el Group) (el Group) (z. z * z)
+                  ((g (inv r \Scaling_E v)) (inv r \Scaling_E v)) (inv r * (inv r * (g v) v))
+                  (eq_trans (el Group) ((g (inv r \Scaling_E v)) (inv r \Scaling_E v))
+                     (scaled (fieldNormed K) (inv r) ((fn (u : Vec E) => (g u) (inv r \Scaling_E v)) v))
+                     (inv r * (inv r * (g v) v)) (((snd ((fst s) (inv r \Scaling_E v))) (inv r)) v)
+                     (eq_map (el Group) (el Group) (z. inv r * z) ((fn (u : Vec E) => (g u) (inv r \Scaling_E v)) v)
+                        (inv r * (g v) v) (form_scales_right K E g s (inv r) v v)))
+                = 1 by fourth_power K (inv r) r ((g v) v) e (finv_right K r rn)))
         (fn (z : r = 0) =>
           (n
             (fabs_definite K ((g v) v)
@@ -221,7 +224,16 @@ Schema some_coefficient (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (
     (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (v : Vec E) (q : (g v) v * (g v) v = 1) (c : (Pi (i : Nat) -> Scalar))
     (e : v =_E combination K E m f c) : Not (AllZero K m c) :=
   (fn (z : AllZero K m c) =>
-    ((fn (v1 : v =_E 0_E) => (fn (g0 : (g v) v = 0) => (fone_ne_zero K) (calc 1 = (g v) v * (g v) v by sym q = 0 * 0 by eq_map (el Group) (el Group) (y. y * y) ((g v) v) 0 g0 = 0 by ring_zero_mul Ring 0)) (calc (g v) v = (g 0_E) v by eq_map (Vec E) Scalar (y. (g y) v) v 0_E v1 = 0 by linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) v) ((fst s) v)))
+    ((fn (v1 : v =_E 0_E) =>
+        (fn (g0 : (g v) v = 0) =>
+           (fone_ne_zero K)
+             (calc 1
+                = (g v) v * (g v) v by sym q
+                = 0 * 0 by eq_map (el Group) (el Group) (y. y * y) ((g v) v) 0 g0
+                = 0 by ring_zero_mul Ring 0))
+          (calc (g v) v
+             = (g 0_E) v by eq_map (Vec E) Scalar (y. (g y) v) v 0_E v1
+             = 0 by linear_zero K E (fieldNormed K) (fn (x : Vec E) => (g x) v) ((fst s) v)))
       (calc v
         =_E combination K E m f c                                  by e
         =_E sumOver (vecs E) m (fn (i : Nat) => 0 \Scaling_E f i)
@@ -251,7 +263,17 @@ Schema rest_has_fewer (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s 
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (v : (el (vecs E))) (q : (Id (rel (ring K)) (rmul (ring K) ((g v) v) ((g v) v)) (rone (ring K)))) (pv : (InSpan K E (succ r) f v)) (h2 : (Pi (i : Nat) -> (el (vecs E)))) (d : (Both (Forall (x : (el (vecs E))) -> (Forall (p : (InSpan K E (succ r) (fn (i : Nat) => ((restOf K E g v) (f i))) x)) -> (InSpan K E r h2 x))) (AllIn K E r h2 (fn (x : (el (vecs E))) => (InSpan K E (succ r) (fn (i : Nat) => ((restOf K E g v) (f i))) x))))) ;
+Section (K : OrderedField) (E : (NormedSpace K))
+  (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g))
+  (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (v : (el (vecs E)))
+  (q : (Id (rel (ring K)) (rmul (ring K) ((g v) v) ((g v) v)) (rone (ring K)))) (pv : (InSpan K E (succ r) f v))
+  (h2 : (Pi (i : Nat) -> (el (vecs E))))
+  (d :
+     (Both
+        (Forall (x : (el (vecs E))) ->
+           (Forall (p : (InSpan K E (succ r) (fn (i : Nat) => ((restOf K E g v) (f i))) x)) -> (InSpan K E r h2 x)))
+        (AllIn K E r h2
+           (fn (x : (el (vecs E))) => (InSpan K E (succ r) (fn (i : Nat) => ((restOf K E g v) (f i))) x))))) ;
 open normed_signs K ;
 
 Schema fewer_in_span (x : Vec E) (p : InSpan K E r h2 x) : InSpan K E (succ r) f x :=
@@ -406,25 +428,15 @@ Schema orthonormal_step (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (
                 (exists_intro
                   (h. IsOrthonormalFor K E g (succ r) f (succ m) h)
                   (firstThen (Vec E) v h)
-                  (both
-                    (AllIn K E (succ m) (firstThen (Vec E) v h) (fn (x : Vec E) => InSpan K E (succ r) f x))
-                    (Both
+                  (proof show (Both (AllIn K E (succ m) (firstThen (Vec E) v h) (fn (x : Vec E) => InSpan K E (succ r) f x)) (Both
                       (UnitSigns K E g (succ m) (firstThen (Vec E) v h))
                       (Both
                         (PairsOrthogonal K E g (succ m) (firstThen (Vec E) v h))
-                        (ReachesSpan K E g (succ r) f (succ m) (firstThen (Vec E) v h))))
-                    (step_members K E g s r f v q pv h2 d m h o)
-                    (both
-                      (UnitSigns K E g (succ m) (firstThen (Vec E) v h))
-                      (Both
-                        (PairsOrthogonal K E g (succ m) (firstThen (Vec E) v h))
-                        (ReachesSpan K E g (succ r) f (succ m) (firstThen (Vec E) v h)))
-                      (step_signs K E g s r f v q pv h2 d m h o)
-                      (both
-                        (PairsOrthogonal K E g (succ m) (firstThen (Vec E) v h))
-                        (ReachesSpan K E g (succ r) f (succ m) (firstThen (Vec E) v h))
-                        (step_pairs K E g s r f v q pv h2 d m h o)
-                        (step_reaches K E g s r f v q pv h2 d m h o)))))))
+                        (ReachesSpan K E g (succ r) f (succ m) (firstThen (Vec E) v h)))))
+ by (step_members K E g s r f v q pv h2 d m h o)
+ and (step_signs K E g s r f v q pv h2 d m h o)
+ and (step_pairs K E g s r f v q pv h2 d m h o)
+ and (step_reaches K E g s r f v q pv h2 d m h o) qed))))
             o1))
         (ih h2)))
     (rest_has_fewer em K E g s r f v q pv)) ;
@@ -513,15 +525,13 @@ Schema orthonormal_basis_exists (complete : SupremumLaw K) (E : NormedSpace K) (
             (exists_intro (e. IsOrthonormalBasis K E g m e) h
               (both (IsOrthogonalBasis K E g m h)
                 (Forall (i : Nat) (l : IndexBelow i m) -> (g (h i)) (h i) * (g (h i)) (h i) = 1)
-                (both
-                  (Forall (x : Vec E) ->
+                (proof show (Both (Forall (x : Vec E) ->
                     (Exists (c : (Pi (i : Nat) -> Scalar)) *
-                      x =_E sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E h i)))
-                  (Both
+                      x =_E sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E h i))) (Both
                     (Forall (i : Nat) (l : IndexBelow i m) -> (g (h i)) (h i) ≠ 0)
                     (Forall (i : Nat) (l : IndexBelow i m) (j : Nat) (l' : IndexBelow j m) (d : Not (Id Nat i j)) ->
-                      (g (h i)) (h j) = 0))
-                  (fn (x : Vec E) =>
+                      (g (h i)) (h j) = 0)))
+ by (fn (x : Vec E) =>
                     (exists_elim
                       (y. b. (exists_elim
                           (c. e. (exists_intro
@@ -533,13 +543,9 @@ Schema orthonormal_basis_exists (complete : SupremumLaw K) (E : NormedSpace K) (
                                 =_E sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E h i)  by e)))
                           (fst b)))
                       (((snd (snd (snd o))) x) (a x))))
-                  (both
-                    (Forall (i : Nat) (l : IndexBelow i m) -> (g (h i)) (h i) ≠ 0)
-                    (Forall (i : Nat) (l : IndexBelow i m) (j : Nat) (l' : IndexBelow j m) (d : Not (Id Nat i j)) ->
-                      (g (h i)) (h j) = 0)
-                    (fn (i : Nat) (l : IndexBelow i m) =>
+ and (fn (i : Nat) (l : IndexBelow i m) =>
                       unit_not_zero K ((g (h i)) (h i)) (((fst (snd o)) i) l))
-                    (fst (snd (snd o)))))
+ and (fst (snd (snd o))) qed)
                 (fst (snd o))))))
         o1))
     ((has_orthonormal em K complete E g s r) f)) ;

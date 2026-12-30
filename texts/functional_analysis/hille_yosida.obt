@@ -19,7 +19,7 @@
 # [WHY] A larger domain is impossible because 1 + A is onto: if T has the slope y at x, take a with a + A a = x + y; for d = x - a the slope is -d,
 # so T(h) d is about (1 + h) d, and |T(h) d| <= |d| leaves only d = 0 (slope_in_graph).
 # Compared with the books: they write the generator as -A and ask |(s + A)^(-1)| <= 1/s for all s > 0; with h = 1/s this is the bound of J(h).
-# The converse, that the generator of a contraction semigroup has these resolvents, is not proved here; it needs an integral over all times.
+# The converse, that the generator of a contraction semigroup has these resolvents, is in hille_yosida_converse.obt.
 # Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice, as T(t) x is a function of t and x).
 use "resolvent_steps.obt";
 use "dense_convergence.obt";

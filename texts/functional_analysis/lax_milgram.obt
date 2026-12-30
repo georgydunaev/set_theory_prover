@@ -79,12 +79,11 @@ open inner_signs E ;
 # this relation is linear, and bounded as B is
 Schema vectors_linear (h : HilbertSpace E) (B : Form (vectors E) C) (s : IsSesquilinear E B) (a : Real)
     (b : FormBoundedBy E B a) : IsLinearRelation E (VectorsOf E B) :=
-  (both (KeepsDifferences E (VectorsOf E B))
-    (Both (GraphKeepsMultiples E (VectorsOf E B)) (HasValues E (VectorsOf E B)))
-    (vectors_differences E B s)
-    (both (GraphKeepsMultiples E (VectorsOf E B)) (HasValues E (VectorsOf E B)) (vectors_multiples E B s)
-      (fn (x : Vec) =>
-        exists_elim (z. o. exists_intro (z. ((VectorsOf E B) x) z) z (fst o)) (form_vector em E h B s a b x)))) ;
+  proof show (Both (KeepsDifferences E (VectorsOf E B)) (Both (GraphKeepsMultiples E (VectorsOf E B)) (HasValues E (VectorsOf E B))))
+ by (vectors_differences E B s)
+ and (vectors_multiples E B s)
+ and (fn (x : Vec) =>
+        exists_elim (z. o. exists_intro (z. ((VectorsOf E B) x) z) z (fst o)) (form_vector em E h B s a b x)) qed ;
 
 End ;
 
@@ -297,14 +296,11 @@ Schema coercive_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (B : Fo
     (S. v. (exists_intro
         (S. LinearInverse E T (finv Reals (c *_R c)) S)
         S
-        (both (InverseOf E T S)
-          (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals (c *_R c))))
-          (solution_inverse E B c k (vectors_linear em E h B s a b) T r S v)
-          (both (IsLinearOperator E S)
-            (OperatorBoundedBy E S (finv Reals (c *_R c)))
-            (inverse_operator_linear E T (form_operator_linear E B s T r) S
+        (proof show (Both (InverseOf E T S) (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals (c *_R c)))))
+ by (solution_inverse E B c k (vectors_linear em E h B s a b) T r S v)
+ and (inverse_operator_linear E T (form_operator_linear E B s T r) S
               (solution_inverse E B c k (vectors_linear em E h B s a b) T r S v))
-            (solution_bound E B c k S v)))))
+ and (solution_bound E B c k S v) qed)))
     ((uc (fn (y x : Vec) => RepresentedBy E (B x) y)) (fn (y : Vec) => lax_milgram em E h B s a b c k y))) ;
 
 End ;

@@ -189,11 +189,10 @@ Schema values_closed (n : NestedComplete E) (G : Relation E) (l : IsLinearRelati
               (transport Vec (h'. (G x) h') z y (value_at_common_point E G l c b x y z u a) u)))
           ((snd (snd l)) x)))
       ((n (ValueNear E G y))
-        (both (Inhabited E (ValueNear E G y))
-          (Both (Nested E (ValueNear E G y)) (SmallMembers E (ValueNear E G y)))
-          (value_near_inhabited E G y c0)
-          (both (Nested E (ValueNear E G y)) (SmallMembers E (ValueNear E G y)) (value_near_nested E G y)
-            (value_near_small E G l m m0 y)))))) ;
+        (proof show (Both (Inhabited E (ValueNear E G y)) (Both (Nested E (ValueNear E G y)) (SmallMembers E (ValueNear E G y))))
+ by (value_near_inhabited E G y c0)
+ and (value_near_nested E G y)
+ and (value_near_small E G l m m0 y) qed)))) ;
 
 End ;
 
