@@ -14,7 +14,7 @@ Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `d
 | #21 | `.mktd1` files: the files named on the issue are done (PR 222), the larger SML files are not |
 | #27 | The code is done; close it when a site run has published the new derivation data |
 | #39 | Selector proofs: left are item 3 (`docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`) and ZF in item 6, both claimed by AgentM on 2026-12-30. The rest is done |
-| #40 | Postponed by the operator |
+| #40 | Done on 2026-12-30: conjunction and disjunction of a list of any length, defined on codes (`syntax_list_*.ML`, decision `mktd1/list-connectives`) |
 
 #5 was closed on 2026-12-30, after #111 (PR 267). Who works on what is on the message board, issue
 [#291](https://github.com/georgydunaev/set_theory_prover/issues/291), which stays open.

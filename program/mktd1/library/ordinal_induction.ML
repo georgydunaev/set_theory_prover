@@ -2,6 +2,7 @@
 use "mktd1/theories/mktd1_reader.ML";
 use "mktd1/library/seq_kit.ML";
 use "mktd1/theories/ordinal_comparison.mktd1";
+use "mktd1/theories/mktd1_reader.ML";
 local
   open GlobVar ThmWithPrf SeqKit
 in
