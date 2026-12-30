@@ -16,6 +16,7 @@
 # semigroups for i A and for -i A, and group_from_semigroups.obt joins them.
 use "stone.obt";
 use "group_from_semigroups.obt";
+use "commuting_steps.obt";
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -56,6 +57,23 @@ Schema conj_imaginary (i : Complex) (u : IsImaginaryNumber E i) : conj (conj i) 
 Schema other_imaginary (i : Complex) (u : IsImaginaryNumber E i) : IsImaginaryNumber E (conj i) :=
   (both (conj (conj i) =_C -_C (conj i)) (conj (conj i) *_C conj i =_C complex 1_R) (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i)
     (calc conj (conj i) *_C conj i =_C i *_C conj i by conj_imaginary E i u =_C conj i *_C i by rmul_comm (cf_ring (field_of E)) i (conj i) =_C complex 1_R by snd u)) ;
+# ---- a bounded operator of E in the norm n ----
+Schema one_plus_nonneg (c : Real) (c0 : 0_R <=_R c) : 0_R <=_R 1_R +_R c := (fadd_nonneg Reals 1_R c (fst (fzero_lt_one Reals)) c0) ;
+Section (n : Map (vectors E) R) (nq : NormOf E n) (B : Operator E) ;
+Schema operator_linear (m : IsLinearOperator E B) : IsLinear Reals (normedFrom E n nq) (normedFrom E n nq) B :=
+  (both (Forall (x y : Vec) -> B (x + y) = B x + B y) (Forall (a : Real) (x : Vec) -> B (complex a \Scaling x) = complex a \Scaling (B x)) (fst m) (fn (a : Real) (x : Vec) => (snd m) (complex a) x)) ;
+Section (c : Real) (b : OperatorBoundedBy E B c) ;
+Schema operator_square_bound (x : Vec) : n (B x) *_R n (B x) <=_R ((1_R +_R c) *_R n x) *_R ((1_R +_R c) *_R n x) :=
+  (fle_trans Reals (n (B x) *_R n (B x)) (n x *_R n x *_R c) (((1_R +_R c) *_R n x) *_R ((1_R +_R c) *_R n x))
+    (fle_eq Reals (sqnorm (B x)) (n (B x) *_R n (B x)) (c *_R sqnorm x) (n x *_R n x *_R c) (eq_sym Real (n (B x) *_R n (B x)) (sqnorm (B x)) (fst (nq (B x))))
+      (eq_trans Real (c *_R sqnorm x) (c *_R (n x *_R n x)) (n x *_R n x *_R c) (eq_map Real Real (z. c *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (rmul_comm (ring Reals) c (n x *_R n x))) ((snd b) x))
+    (transport Real (z. n x *_R n x *_R c <=_R z) (n x *_R n x *_R ((1_R +_R c) *_R (1_R +_R c))) (((1_R +_R c) *_R n x) *_R ((1_R +_R c) *_R n x)) (eq_sym Real (((1_R +_R c) *_R n x) *_R ((1_R +_R c) *_R n x)) (n x *_R n x *_R ((1_R +_R c) *_R (1_R +_R c))) (product_of_products (ring Reals) (1_R +_R c) (n x)))
+      (fmul_le Reals c ((1_R +_R c) *_R (1_R +_R c)) (n x *_R n x) (fsquare_nonneg Reals (n x)) (below_square Reals c (fst b))))) ;
+Schema operator_length_bound : BoundedBy Reals (normedFrom E n nq) (normedFrom E n nq) B (1_R +_R c) :=
+  (fn (x : Vec) => fle_of_square_le Reals (n (B x)) ((1_R +_R c) *_R n x) (fmul_nonneg Reals (1_R +_R c) (n x) (one_plus_nonneg E c (fst b)) (snd (nq x))) (operator_square_bound E n nq B c b x)) ;
+End ;
+End ;
+
 Section (k : Complex) (c : Real) (w : Vec) ;
 Schema turned_left : inner (conj (complex c *_C k) \Scaling w) w =_C complex c *_C (k *_C complex (sqnorm w)) :=
   (calc inner (conj (complex c *_C k) \Scaling w) w =_C inner w ((complex c *_C k) \Scaling w) by conj_scale_moves E (complex c *_C k) w w =_C (complex c *_C k) *_C inner w w by ip_scale_right E (complex c *_C k) w w
@@ -143,33 +161,20 @@ End ;
 
 # ---- multiplication by the numbers of E ----
 
-# [WHY] The theorem of Hille and Yosida gives maps that are linear over the real numbers. They commute with each number c of E, as the inverses J(h) do.
+# [WHY] The theorem of Hille and Yosida gives maps that are linear over the real numbers. They commute with each number c of E, because x -> c x keeps P
+# (commuting_steps.obt).
 Section (c : Complex) ;
 Schema scaling_moved (d : Complex) (y : Vec) : c \Scaling (d y) = d \Scaling (c y) :=
   (eq_trans Vec (c \Scaling (d y)) ((d *_C c) \Scaling y) (d \Scaling (c y)) (eq_trans Vec (c \Scaling (d y)) ((c *_C d) \Scaling y) ((d *_C c) \Scaling y) (scale_product E c d y) (eq_map Complex Vec (z. z \Scaling y) (c *_C d) (d *_C c) (rmul_comm (cf_ring (field_of E)) c d))) (eq_sym Vec (d \Scaling (c y)) ((d *_C c) \Scaling y) (scale_product E d c y))) ;
-Schema scaling_linear : IsLinear Reals N N (fn (x : Vec) => c x) :=
-  (both (Forall (x y : Vec) -> c \Scaling (x + y) = c x + c y) (Forall (a : Real) (x : Vec) -> c \Scaling (complex a \Scaling x) = complex a \Scaling (c x)) (fn (x y : Vec) => scale_sum_of_vectors E c x y) (fn (a : Real) (x : Vec) => scaling_moved E one A s j u (x. y. P x y) t n nq c (complex a) x)) ;
-Schema scaling_square (x : Vec) : n (c x) *_R n (c x) <=_R ((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x) :=
-  (fle_eq Reals (n x *_R n x *_R sqabs c) (n (c x) *_R n (c x)) (n x *_R n x *_R ((1_R +_R sqabs c) *_R (1_R +_R sqabs c))) (((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x))
-    (eq_sym Real (n (c x) *_R n (c x)) (n x *_R n x *_R sqabs c) (calc n (c x) *_R n (c x) =_R sqnorm (c x) by fst (nq (c x)) =_R sqabs c *_R sqnorm x by square_scale E c x =_R sqabs c *_R (n x *_R n x) by sym fst (nq x) =_R n x *_R n x *_R sqabs c by rmul_comm (ring Reals) (sqabs c) (n x *_R n x)))
-    (eq_sym Real (((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x)) (n x *_R n x *_R ((1_R +_R sqabs c) *_R (1_R +_R sqabs c))) (product_of_products (ring Reals) (1_R +_R sqabs c) (n x)))
-    (fmul_le Reals (sqabs c) ((1_R +_R sqabs c) *_R (1_R +_R sqabs c)) (n x *_R n x) (fsquare_nonneg Reals (n x)) (below_square Reals (sqabs c) (modulus_nonneg E c)))) ;
-Schema scaling_number_nonneg : 0_R <=_R 1_R +_R sqabs c := (fadd_nonneg Reals 1_R (sqabs c) (fst (fzero_lt_one Reals)) (modulus_nonneg E c)) ;
-Schema scaling_bounded : BoundedBy Reals N N (fn (x : Vec) => c x) (1_R +_R sqabs c) :=
-  (fn (x : Vec) => fle_of_square_le Reals (n (c x)) ((1_R +_R sqabs c) *_R n x) (fmul_nonneg Reals (1_R +_R sqabs c) (n x) (scaling_number_nonneg E one A s j u (x. y. P x y) t n nq c) (snd (nq x))) (scaling_square E one A s j u (x. y. P x y) t n nq c x)) ;
+Schema scaling_is_operator : IsLinearOperator E (fn (x : Vec) => c x) :=
+  (both (Forall (x y : Vec) -> c \Scaling (x + y) = c x + c y) (Forall (d : Complex) (x : Vec) -> c \Scaling (d x) = d \Scaling (c x)) (fn (x y : Vec) => scale_sum_of_vectors E c x y) (fn (d : Complex) (x : Vec) => scaling_moved E one A s j u (x. y. P x y) t n nq c d x)) ;
+Schema scaling_is_bounded : OperatorBoundedBy E (fn (x : Vec) => c x) (sqabs c) := (both (0_R <=_R sqabs c) (Forall (x : Vec) -> sqnorm (c x) <=_R sqabs c *_R sqnorm x) (modulus_nonneg E c) (fn (x : Vec) => fle_eq Reals (sqabs c *_R sqnorm x) (sqnorm (c x)) (sqabs c *_R sqnorm x) (sqabs c *_R sqnorm x) (eq_sym Real (sqnorm (c x)) (sqabs c *_R sqnorm x) (square_scale E c x)) (refl (sqabs c *_R sqnorm x)) (fle_refl Reals (sqabs c *_R sqnorm x)))) ;
 Schema turned_scaled (x y : Vec) (r : P x y) : P (c x) (c y) :=
   ((snd t) (c x) (c y) (transport Vec (z. A (c x) z) (c \Scaling (j y)) (j \Scaling (c y)) (scaling_moved E one A s j u (x. y. P x y) t n nq c j y) ((snd (snd (selfadjoint_graph_linear E A s))) c x (j y) ((fst t) x y r)))) ;
 Section (J : TimeFamily Reals N) (k : IsStepFamily Reals N (x. y. P x y) J) ;
-Schema step_scaled_from (h : Real) (h0 : 0_R <=_R h) (w x y : Vec) (r : P x y) (e : x + complex h \Scaling y = w) : (J h) (c w) = c x :=
-  (eq_trans Vec ((J h) (c w)) ((J h) (c x + complex h \Scaling (c y))) (c x) (eq_map Vec Vec (z. (J h) z) (c w) (c x + complex h \Scaling (c y)) (calc c w = c \Scaling (x + complex h \Scaling y) by sym e = c x + c \Scaling (complex h \Scaling y) by scale_sum_of_vectors E c x (complex h \Scaling y) = c x + complex h \Scaling (c y) by scaling_moved E one A s j u (x. y. P x y) t n nq c (complex h) y))
-    (step_back Reals N (x. y. P x y) J k h h0 (c x) (c y) (turned_scaled E one A s j u (x. y. P x y) t n nq c x y r))) ;
-Schema step_scaled (h : Real) (h0 : 0_R <=_R h) (w : Vec) : c \Scaling ((J h) w) = (J h) (c w) :=
-  (or_elim (h =_R 0_R) (pos E h) (c \Scaling ((J h) w) = (J h) (c w)) (e. (eq_trans Vec (c \Scaling ((J h) w)) (c w) ((J h) (c w)) (eq_map Vec Vec (z. c \Scaling z) ((J h) w) w (eq_trans Vec ((J h) w) ((J 0_R) w) w (family_at Reals N J h 0_R e w) ((fst (snd k)) w)))
-      (eq_sym Vec ((J h) (c w)) (c w) (eq_trans Vec ((J h) (c w)) ((J 0_R) (c w)) (c w) (family_at Reals N J h 0_R e (c w)) ((fst (snd k)) (c w))))))
-    (p. (exists_elim (y. a. eq_sym Vec ((J h) (c w)) (c \Scaling ((J h) w)) (step_scaled_from E one A s j u (x. y. P x y) t n nq c J k h h0 w ((J h) w) y (fst a) (snd a))) (step_forward Reals N (x. y. P x y) J k h p w))) (fzero_or_pos Reals h h0)) ;
 Schema semigroup_scaled (T : TimeFamily Reals N) (l : IsStepLimit Reals N J T) (r : Real) (r0 : 0_R <=_R r) (x : Vec) : c \Scaling ((T r) x) = (T r) (c x) :=
-  (limit_commutes Reals N J T l (fn (x : Vec) => c x) (scaling_linear E one A s j u (x. y. P x y) t n nq c) (1_R +_R sqabs c) (scaling_number_nonneg E one A s j u (x. y. P x y) t n nq c) (scaling_bounded E one A s j u (x. y. P x y) t n nq c)
-    (fn (h : Real) (h0 : 0_R <=_R h) (w : Vec) => step_scaled E one A s j u (x. y. P x y) t n nq c J k h h0 w) r r0 x) ;
+  (semigroup_commutes Reals N (fn (x : Vec) => c x) (operator_linear E n nq (fn (x : Vec) => c x) (scaling_is_operator E one A s j u (x. y. P x y) t n nq c)) (1_R +_R sqabs c) (one_plus_nonneg E (sqabs c) (modulus_nonneg E c))
+    (operator_length_bound E n nq (fn (x : Vec) => c x) (sqabs c) (scaling_is_bounded E one A s j u (x. y. P x y) t n nq c)) (x. y. P x y) J k (fn (x y : Vec) (r : P x y) => turned_scaled E one A s j u (x. y. P x y) t n nq c x y r) T l r r0 x) ;
 End ;
 End ;
 End ;

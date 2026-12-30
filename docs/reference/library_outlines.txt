@@ -301,6 +301,7 @@ functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
+functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
@@ -318,6 +319,12 @@ functional_analysis/graph_projection | The projection onto the graph of an opera
 functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
 functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
+functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
+functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
+functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
+functional_analysis/constant_projections | Spectral projections that are constant on an interval
+functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
@@ -448,6 +455,7 @@ differential_geometry/coordinate_tuple | A point with given coordinates
 differential_geometry/segment_field | The integral along a segment
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
+differential_geometry/manifold_derivations | Derivations on a manifold
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
@@ -461,6 +469,8 @@ differential_geometry/geodesic_submanifolds | Examples of totally geodesic subma
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
+differential_geometry/critical_points | Regular and critical points
+differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
 differential_geometry/model_space_forms | Spaces of constant curvature
 differential_geometry/model_space_numbers | Numbers for the geodesics of a space of constant curvature
 differential_geometry/model_space_geodesics | Geodesics of a space of constant curvature

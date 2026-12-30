@@ -15,7 +15,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.14, 1.15 | spectral projections | `spectral_family.obt`; part: for the sets of all numbers up to r, not for all Borel sets |
 | 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |
 | 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
-| 1.20 to 1.31 | support, multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
+| 1.20 | the spectrum is the support of the projections | `resolvent_and_projections.obt`, also for unbounded operators: a real a is in the resolvent set exactly if P(a + e) = P(a - e) for some e > 0 |
+| 1.29 to 1.31 | discrete and essential spectrum | `discrete_spectrum.obt`, also for unbounded operators; finite dimension means: no orthonormal sequence |
+| 1.21 to 1.28 | cyclic vectors, multiplication form | open; multiplication operators are in `texts/integration` |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
 | 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |
@@ -41,7 +43,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; it is not compared with e^(itA) of the functional calculus, which is open |
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
-| 2.88 to 2.96 | commuting operators, Weyl relation | open |
+| 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
+| 2.90 to 2.96 | residual theorem, Fourier transform, Weyl relation and the theorem of von Neumann | open |
 | 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
 
 ## Chapter 3: locally convex spaces
