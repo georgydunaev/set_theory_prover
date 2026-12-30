@@ -324,6 +324,52 @@ proof
   show (s, t) in RelationChoice(b, p, q) <--> (s in b /\ (s, t) in p) \/ (~(s in b) /\ (s, t) in q) by iff f g;
 qed;
 
+lemma lem_choice_where_true : forall b p q s t. s in b --> ((s, t) in RelationChoice(b, p, q) <--> (s, t) in p)
+proof
+  take b p q s t; assume h : s in b;
+  note r = lem_relation_choice_pair [b, p, q, s, t];
+  have f : (s, t) in RelationChoice(b, p, q) --> (s, t) in p proof
+    assume u : (s, t) in RelationChoice(b, p, q);
+    have k1 : s in b /\ (s, t) in p --> (s, t) in p proof
+      assume v : s in b /\ (s, t) in p;
+      show (s, t) in p by andE2 v;
+    qed;
+    have k2 : ~(s in b) /\ (s, t) in q --> (s, t) in p proof
+      assume v : ~(s in b) /\ (s, t) in q;
+      show (s, t) in p by botE (negE (andE1 v) h);
+    qed;
+    show (s, t) in p by orE (fwd r u) k1 k2;
+  qed;
+  have g : (s, t) in p --> (s, t) in RelationChoice(b, p, q) proof
+    assume u : (s, t) in p;
+    show (s, t) in RelationChoice(b, p, q) by bwd r (orI1 {~(s in b) /\ (s, t) in q} (andI h u));
+  qed;
+  show (s, t) in RelationChoice(b, p, q) <--> (s, t) in p by iff f g;
+qed;
+
+lemma lem_choice_where_false : forall b p q s t. ~(s in b) --> ((s, t) in RelationChoice(b, p, q) <--> (s, t) in q)
+proof
+  take b p q s t; assume h : ~(s in b);
+  note r = lem_relation_choice_pair [b, p, q, s, t];
+  have f : (s, t) in RelationChoice(b, p, q) --> (s, t) in q proof
+    assume u : (s, t) in RelationChoice(b, p, q);
+    have k1 : s in b /\ (s, t) in p --> (s, t) in q proof
+      assume v : s in b /\ (s, t) in p;
+      show (s, t) in q by botE (negE h (andE1 v));
+    qed;
+    have k2 : ~(s in b) /\ (s, t) in q --> (s, t) in q proof
+      assume v : ~(s in b) /\ (s, t) in q;
+      show (s, t) in q by andE2 v;
+    qed;
+    show (s, t) in q by orE (fwd r u) k1 k2;
+  qed;
+  have g : (s, t) in q --> (s, t) in RelationChoice(b, p, q) proof
+    assume u : (s, t) in q;
+    show (s, t) in RelationChoice(b, p, q) by bwd r (orI2 {s in b /\ (s, t) in p} (andI h u));
+  qed;
+  show (s, t) in RelationChoice(b, p, q) <--> (s, t) in q by iff f g;
+qed;
+
 lemma lem_relation_composition_on_states : forall S p q. S set --> p in StateRelations(S) --> q in StateRelations(S) --> RelationComposition(p, q) in StateRelations(S)
 proof
   take S p q; assume h : S set; assume i : p in StateRelations(S); assume j : q in StateRelations(S);
