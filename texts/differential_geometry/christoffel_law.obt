@@ -415,20 +415,7 @@ abbrevTerm carriedSymbol (E : NormedSpace K) (D : MapField K E E E) (G : Connect
 abbrevTerm lawSymbol (E : NormedSpace K) (h : Fun K E E) (D : MapField K E E E) (DD G' : ConnectionMap K E)
     (x u v : Vec E) : Vec E := ((DD x) u) v +_E ((G' (h x)) ((D x) u)) ((D x) v) ;
 Schema sum_order (p1 p2 q1 q2 : Scalar) : p2 + q2 + p1 + q1 = p1 + p2 + (q1 + q2) :=
-  calc p2 + q2 + p1 + q1
-    = p1 + (p2 + (q1 + q2))
-        by (calc p2 + q2 + p1 + q1
-          = p1 + (p2 + q2) + q1
-              by (calc p2 + q2 + p1
-                = p2 + (q2 + p1)  by gassoc Group p2 q2 p1
-                = p2 + (p1 + q2)  by gcomm Group q2 p1
-                = p1 + (p2 + q2)  by group_left_comm Group p2 p1 q2)
-          = p1 + (p2 + q2 + q1)    by gassoc Group p1 (p2 + q2) q1
-          = p1 + (p2 + (q1 + q2))
-              by (calc p2 + q2 + q1
-                = p2 + (q2 + q1)  by gassoc Group p2 q2 q1
-                = p2 + (q1 + q2)  by gcomm Group q2 q1))
-    = p1 + p2 + (q1 + q2)    by sym gassoc Group p1 p2 (q1 + q2) ;
+  calc p2 + q2 + p1 + q1 = p1 + p2 + (q1 + q2) by algebra ;
 
 End ;
 
@@ -465,10 +452,7 @@ Schema law_metric (k a b : Vec E)
           (((((fst (snd mg')) (h x)) i') ((D x) a)) (((G' (h x)) ((D x) k)) ((D x) b)))
           (((((fst (snd mg')) (h x)) i') ((D x) a)) (((DD x) k) b)))
     = ((g' (h x)) (((DD x) k) a)) ((D x) b) + ((g' (h x)) (((G' (h x)) ((D x) k)) ((D x) a))) ((D x) b) + (((g' (h x)) (((DD x) k) b)) ((D x) a) + ((g' (h x)) (((G' (h x)) ((D x) k)) ((D x) b))) ((D x) a))
-        by (sum_order K (((g' (h x)) (((DD x) k) a)) ((D x) b))
-          (((g' (h x)) (((G' (h x)) ((D x) k)) ((D x) a))) ((D x) b))
-          (((g' (h x)) (((DD x) k) b)) ((D x) a))
-          (((g' (h x)) (((G' (h x)) ((D x) k)) ((D x) b))) ((D x) a)))
+        by algebra
     = ((g' (h x)) (lawSymbol K E h D DD G' x k a)) ((D x) b) + ((g' (h x)) (lawSymbol K E h D DD G' x k b)) ((D x) a)
         by sym (eq_map2 Scalar Scalar Scalar (p. q. p + q)
           (((g' (h x)) (lawSymbol K E h D DD G' x k a)) ((D x) b))

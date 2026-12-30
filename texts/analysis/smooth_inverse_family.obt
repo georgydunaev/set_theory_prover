@@ -26,13 +26,7 @@ Schema inverse_family_linear (H E : NormedSpace K) (W : Sets (Vec H)) (A J : Map
   (fn (x : Vec H) (p : W x) => inverse_linear K E E (A x) (J x) ((l x) p) ((i x) p)) ;
 Schema cancelled_factor (b : Scalar) (b0 : 0 < b) (e : Scalar) : b * (inv b * e) = e :=
   calc b * (inv b * e)
-    = b * inv b * e
-        by (calc b * (inv b * e)
-          = inv b * (b * e)  by ring_mul_left_comm Ring b (inv b) e
-          = b * inv b * e
-              by sym (calc b * inv b * e
-                = inv b * b * e    by rmul_comm Ring b (inv b)
-                = inv b * (b * e)  by rmul_assoc Ring (inv b) b e))
+    = b * inv b * e  by algebra
     = 1 * e
         by eq_map (el Group) (el Group) (z. z * e) (b * inv b) 1 (finv_right K b (fpos_ne_zero K b b0))
         at b * inv b * e

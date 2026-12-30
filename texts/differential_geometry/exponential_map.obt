@@ -46,35 +46,7 @@ Schema slower_norm (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (x v : Vec E) : |x|_
       (fle_eq K (|x|_E + c * |v|_E) (|x|_E + c * |v|_E) (|x|_E + c * |v|_E + (1 - c) * |v|_E)
         (|x|_E + |v|_E)
         (refl (|x|_E + c * |v|_E))
-        (calc |x|_E + c * |v|_E + (1 - c) * |v|_E
-          = |v|_E + |x|_E
-              by (calc |x|_E + c * |v|_E + (1 - c) * |v|_E
-                = |v|_E * c + |x|_E + (1 - c) * |v|_E
-                    by (calc |x|_E + c * |v|_E
-                      = |x|_E + |v|_E * c  by rmul_comm Ring c (|v|_E)
-                      = |v|_E * c + |x|_E  by gcomm Group (|x|_E) (|v|_E * c))
-                = |v|_E * c + |x|_E + (|v|_E + (-(|v|_E * c)))
-                    by (calc (1 + (-c)) * |v|_E
-                      = 1 * |v|_E + (-c) * |v|_E  by ring_distrib_right Ring 1 (-c) (|v|_E)
-                      = |v|_E + (-c) * |v|_E      by rone_left Ring (|v|_E)
-                      = |v|_E + (-(|v|_E * c))
-                          by (calc (-c) * |v|_E
-                            = -(c * |v|_E)  by ring_neg_mul Ring c (|v|_E)
-                            = -(|v|_E * c)  by rmul_comm Ring c (|v|_E)))
-                = |v|_E * c + (|x|_E + (|v|_E + (-(|v|_E * c))))
-                    by gassoc Group (|v|_E * c) (|x|_E) (|v|_E + (-(|v|_E * c)))
-                = |v|_E * c + (|v|_E + (-(|v|_E * c) + |x|_E))
-                    by (calc |x|_E + (|v|_E + (-(|v|_E * c)))
-                      = |v|_E + (|x|_E + (-(|v|_E * c)))  by ring_add_left_comm Ring (|x|_E) (|v|_E) (-(|v|_E * c))
-                      = |v|_E + (-(|v|_E * c) + |x|_E)    by gcomm Group (|x|_E) (-(|v|_E * c)))
-                = |v|_E + (|v|_E * c + (-(|v|_E * c) + |x|_E))
-                    by ring_add_left_comm Ring (|v|_E * c) (|v|_E) (-(|v|_E * c) + |x|_E)
-                = |v|_E + |x|_E
-                    by (calc |v|_E * c + (-(|v|_E * c) + |x|_E)
-                      = |v|_E * c + (-(|v|_E * c)) + |x|_E  by sym gassoc Group (|v|_E * c) (-(|v|_E * c)) (|x|_E)
-                      = 0 + |x|_E                           by group_neg_right Group (|v|_E * c)
-                      = |x|_E                               by gzero_left Group (|x|_E)))
-          = |x|_E + |v|_E  by sym gcomm Group (|x|_E) (|v|_E))
+        (calc |x|_E + c * |v|_E + (1 - c) * |v|_E = |x|_E + |v|_E by algebra)
         (fle_add_nonneg K (|x|_E + c * |v|_E) ((1 - c) * |v|_E)
           (fmul_nonneg K (1 - c) (|v|_E) (fsub_nonneg K c 1 c1) (norm_nonneg K E v)))))) ;
 Schema slower_velocity_shortens (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1)
@@ -436,17 +408,9 @@ Schema drift_moved (x y a x' y' a' : Vec E) (e : x =_E x') (f : y =_E y') (g : a
                 (-_E (c a'))
                 (eq_map (Vec E) (Vec E) (hole. -_E hole) ((c - 0) a') (c a')
                   (eq_map Scalar (Vec E) (hole. hole \Scaling_E a') (c - 0) c
-                    (calc c + (-0)
-                      = c + 0  by ring_neg_zero Ring
-                      = c      by group_zero_right Group c))))
-          =_E x' +_E (-_E y' +_E (-_E (c a')))  by gassoc (vecs E) x' (-_E y') (-_E (c a'))
-          =_E x' +_E (-_E (c a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c a'))
-          =_E -_E (c a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c a')) (-_E y'))
-    =_E x' -_E y' -_E c a'
-        by sym (calc x' +_E (-_E y') +_E (-_E (c a'))
-          =_E x' +_E (-_E y' +_E (-_E (c a')))  by gassoc (vecs E) x' (-_E y') (-_E (c a'))
-          =_E x' +_E (-_E (c a') +_E (-_E y'))  by gcomm (vecs E) (-_E y') (-_E (c a'))
-          =_E -_E (c a') +_E (x' +_E (-_E y'))  by vector_left_comm K E x' (-_E (c a')) (-_E y')) ;
+                    (calc c + (-0) = c by algebra))))
+          =_E -_E (c a') +_E (x' +_E (-_E y'))  by algebra)
+    =_E x' -_E y' -_E c a'  by algebra ;
 Schema run_starts (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p v : Vec E) (q : PairOf K E E)
     (Z : Path K (normedProduct K E E)) (C N : Scalar)
     (r : IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q Z C N)
@@ -479,26 +443,7 @@ Schema exponential_straight (E : NormedSpace K) (complete : SupremumLaw K) (W : 
         c)
       (place_drift K E W A p v q Z C N r c c0 c1)
       (fle_of_eq K ((c - 0) * (C * (c - 0) + 0)) (c * (C * c + 0))
-        (calc (c - 0) * (C * (c - 0) + 0)
-          = C * (c * c)
-              by (calc (c - 0) * (C * (c - 0) + 0)
-                = c * (C * (c - 0) + 0)
-                    by (calc c + (-0)
-                      = c + 0  by ring_neg_zero Ring
-                      = c      by group_zero_right Group c)
-                = c * (C * c)
-                    by (calc C * (c - 0) + 0
-                      = C * c + 0
-                          by (eq_map Scalar Scalar (hole. C * hole) (c - 0) c
-                            (calc c + (-0)
-                              = c + 0  by ring_neg_zero Ring
-                              = c      by group_zero_right Group c)) at C * (c - 0)
-                      = C * c      by group_zero_right Group (C * c))
-                = C * (c * c)            by ring_mul_left_comm Ring c C c)
-          = c * (C * c + 0)
-              by sym (calc c * (C * c + 0)
-                = c * (C * c)  by group_zero_right Group (C * c)
-                = C * (c * c)  by ring_mul_left_comm Ring c C c))))) ;
+        (calc (c - 0) * (C * (c - 0) + 0) = c * (C * c + 0) by algebra)))) ;
 Schema derivative_on_set (E : NormedSpace K) (complete : SupremumLaw K) (W : Sets (Vec E))
     (A : Fun K (normedProduct K E E) E)
     (tame : LocallyTame K (normedProduct K E E) (cylinder K E E W) (sprayField K E A)) (s : IsSpray K E W A)

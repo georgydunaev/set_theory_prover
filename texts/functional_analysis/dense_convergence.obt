@@ -35,15 +35,7 @@ Schema values_near (E F : NormedSpace K) (T : OperatorSequence K E F) (l : AllLi
       (fle_trans K (C * |x -_E u|_E) (C * t) e (fmul_le K (|x -_E u|_E) t C C0 g) h))) ;
 Schema three_parts (e : Scalar) : half * (half * e) + half * e + half * (half * e) = e :=
   calc half * (half * e) + half * e + half * (half * e)
-    = half * (half * e) + half * (half * e) + half * e
-        by (calc half * (half * e) + half * e + half * (half * e)
-          = half * (half * e) + (half * (half * e) + half * e)
-              by (calc half * (half * e) + half * e + half * (half * e)
-                = half * (half * e) + (half * e + half * (half * e))
-                    by gassoc Group (half * (half * e)) (half * e) (half * (half * e))
-                = half * (half * e) + (half * (half * e) + half * e)  by gcomm Group (half * e) (half * (half * e)))
-          = half * (half * e) + half * (half * e) + half * e
-              by sym gassoc Group (half * (half * e)) (half * (half * e)) (half * e))
+    = half * (half * e) + half * (half * e) + half * e  by algebra
     = half * e + half * e                               by fhalf_sum K (half * e)
     = e                                                 by fhalf_sum K e ;
 Schema cauchy_everywhere (E F : NormedSpace K) (T : OperatorSequence K E F) (l : AllLinearOperators K E F T)

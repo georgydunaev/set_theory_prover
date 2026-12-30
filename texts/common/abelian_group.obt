@@ -373,4 +373,15 @@ Schema group_sum_minus_first (a b : E) : a + b - a = b :=
     = a + (b - a)  by gassoc G a b (-a)
     = b            by group_add_sub G a b ;
 
+# The next two theorems, and ring_put_second and ring_put_rest, are for the proofs that `by algebra` writes (tools/theory_algebra.py).
+Schema group_put_second (x y t c : E) (e : x + t = c) : x + (y + t) = y + c :=
+  calc x + (y + t)
+    = y + (x + t)  by group_left_comm G x y t
+    = y + c        by e ;
+
+Schema group_put_rest (x s t c : E) (e : s + t = c) : x + s + t = x + c :=
+  calc x + s + t
+    = x + (s + t)  by gassoc G x s t
+    = x + c        by e ;
+
 End ;

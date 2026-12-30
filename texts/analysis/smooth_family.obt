@@ -77,14 +77,7 @@ abbrevFm TameTimes (E : NormedSpace K) (u d M N : Scalar) (A : TimeMaps K E) :=
             |(A t) v -_E (A s) v|_E <= N * |v|_E * |t - s|))))) ;
 Schema shared (h : Scalar) (h0 : 0 < h) (M : Scalar) : inv h * M * h = M :=
   calc inv h * M * h
-    = h * inv h * M
-        by (calc inv h * M * h
-          = inv h * (M * h)  by rmul_assoc Ring (inv h) M h
-          = h * inv h * M
-              by sym (calc h * inv h * M
-                = inv h * h * M    by rmul_comm Ring h (inv h)
-                = inv h * (h * M)  by rmul_assoc Ring (inv h) h M
-                = inv h * (M * h)  by rmul_comm Ring h M))
+    = h * inv h * M  by algebra
     = 1 * M
         by eq_map (el Group) (el Group) (z. z * M) (h * inv h) 1 (finv_right K h (fpos_ne_zero K h h0))
         at h * inv h * M
@@ -92,21 +85,7 @@ Schema shared (h : Scalar) (h0 : 0 < h) (M : Scalar) : inv h * M * h = M :=
 Schema shared_twice (h : Scalar) (h0 : 0 < h) (L d : Scalar) : L * d = inv h * L * d * h :=
   (eq_sym Scalar (inv h * L * d * h) (L * d)
     (calc inv h * L * d * h
-      = inv h * L * h * d
-          by (calc inv h * L * d * h
-            = inv h * (L * (d * h))
-                by (calc inv h * L * d * h
-                  = inv h * (L * d) * h    by rmul_assoc Ring (inv h) L d
-                  = inv h * (L * d * h)    by rmul_assoc Ring (inv h) (L * d) h
-                  = inv h * (L * (d * h))  by rmul_assoc Ring L d h)
-            = inv h * L * h * d
-                by sym (calc inv h * L * h * d
-                  = inv h * (L * h) * d    by rmul_assoc Ring (inv h) L h
-                  = inv h * (L * h * d)    by rmul_assoc Ring (inv h) (L * h) d
-                  = inv h * (L * (d * h))
-                      by (calc L * h * d
-                        = L * (h * d)  by rmul_assoc Ring L h d
-                        = L * (d * h)  by rmul_comm Ring h d)))
+      = inv h * L * h * d  by algebra
       = L * d
           by eq_map (el Group) (el Group) (z. z * d) (inv h * L * h) L (shared K h h0 L) at inv h * L * h * d)) ;
 Schema pairs_minus (H E : NormedSpace K) (t s : Vec H) (w w' : Vec E)
@@ -146,9 +125,7 @@ Schema in_closed_ball (H E : NormedSpace K) (u : Vec H) (r : Scalar) (t : Vec H)
       (fle_eq K (|w|_E) (|w -_E 0_E|_E) (half * r) (half * r)
         (eq_map (Vec E) Scalar (z. |z|_E) w (w -_E 0_E)
           (eq_sym (Vec E) (w +_E (-_E 0_E)) w
-            (calc w +_E (-_E 0_E)
-              =_E w +_E 0_E  by group_neg_zero (vecs E)
-              =_E w          by group_zero_right (vecs E) w)))
+            (calc w +_E (-_E 0_E) =_E w by algebra)))
         (refl (half * r))
         m))) ;
 Schema time_in_ball (E : NormedSpace K) (u r t : Scalar) (n : |t - u| < half * r) (w : Vec E)
@@ -167,10 +144,7 @@ Schema field_change (H E : NormedSpace K) (A : MapField K H E E) (t s : Vec H) (
     = |0_H -_H 0_H|_H + |(A t) w -_E (A s) w|_E  by distance_of_pairs K H E 0_H 0_H ((A t) w) ((A s) w)
     = 0 + |(A t) w -_E (A s) w|_E
         by (calc |0_H -_H 0_H|_H
-          = |0_H|_H
-              by (calc 0_H +_H (-_H 0_H)
-                =_H 0_H +_H 0_H  by group_neg_zero (vecs H)
-                =_H 0_H          by gzero_left (vecs H) 0_H) in Vec H
+          = |0_H|_H  by algebra
           = 0        by norm_zero K H)
     = |(A t) w -_E (A s) w|_E                    by gzero_left Group (|(A t) w -_E (A s) w|_E) ;
 Schema same_second (H E : NormedSpace K) (t s : Vec H) (w : Vec E)
@@ -272,24 +246,7 @@ Schema change_from_share (E : NormedSpace K) (B : Fun K E E) (l : IsLinear K E E
     (L : Scalar) (L0 : 0 <= inv h * L) (d : Scalar) (d0 : 0 <= d)
     (g : (Forall (w : Vec E) (m : |w|_E <= h) -> |B w|_E <= L * d)) (w : Vec E) : |B w|_E <= inv h * L * |w|_E * d :=
   (fle_eq K (|B w|_E) (|B w|_E) (inv h * L * d * |w|_E) (inv h * L * |w|_E * d) (refl (|B w|_E))
-    (calc inv h * L * d * |w|_E
-      = inv h * (|w|_E * (L * d))
-          by (calc inv h * L * d * |w|_E
-            = inv h * (L * d) * |w|_E    by rmul_assoc Ring (inv h) L d
-            = inv h * (L * d * |w|_E)    by rmul_assoc Ring (inv h) (L * d) (|w|_E)
-            = inv h * (|w|_E * (L * d))
-                by (calc L * d * |w|_E
-                  = L * (d * |w|_E)  by rmul_assoc Ring L d (|w|_E)
-                  = L * (|w|_E * d)  by rmul_comm Ring d (|w|_E)
-                  = |w|_E * (L * d)  by ring_mul_left_comm Ring L (|w|_E) d))
-      = inv h * L * |w|_E * d
-          by sym (calc inv h * L * |w|_E * d
-            = inv h * (|w|_E * L) * d
-                by (calc inv h * L * |w|_E
-                  = inv h * (L * |w|_E)  by rmul_assoc Ring (inv h) L (|w|_E)
-                  = inv h * (|w|_E * L)  by rmul_comm Ring L (|w|_E))
-            = inv h * (|w|_E * L * d)    by rmul_assoc Ring (inv h) (|w|_E * L) d
-            = inv h * (|w|_E * (L * d))  by rmul_assoc Ring (|w|_E) L d))
+    (calc inv h * L * d * |w|_E = inv h * L * |w|_E * d by algebra)
     ((bounded_from_ball K E E B l h h0 (inv h * L * d) (fmul_nonneg K (inv h * L) d L0 d0)
        (fn (w : Vec E) (m : |w|_E <= h) =>
          (fle_eq K (|B w|_E) (|B w|_E) (L * d) (inv h * L * d * h) (refl (|B w|_E))
@@ -406,18 +363,7 @@ Schema distance_split (s m t : Scalar) (i : s <= m) (j : m <= t) : |t - m| + |m 
         by (eq_map2 Scalar Scalar Scalar (y. z. y + z) (|t - m|) (t - m) (|m - s|) (m - s)
           (fabs_of_nonneg K (t - m) (fsub_nonneg K m t j))
           (fabs_of_nonneg K (m - s) (fsub_nonneg K s m i)))
-    = t - s
-        by (calc t + (-m) + (m + (-s))
-          = -s + t
-              by (calc t + (-m) + (m + (-s))
-                = -m + t + (m + (-s))    by gcomm Group t (-m)
-                = -m + (t + (m + (-s)))  by gassoc Group (-m) t (m + (-s))
-                = -m + (m + (-s + t))
-                    by (calc t + (m + (-s))
-                      = m + (t + (-s))  by group_left_comm Group t m (-s)
-                      = m + (-s + t)    by gcomm Group t (-s))
-                = -s + t                 by group_neg_add_cancel Group m (-s + t))
-          = t + (-s)  by sym gcomm Group t (-s))
+    = t - s  by algebra
     = |t - s|          by sym fabs_of_nonneg K (t - s) (fsub_nonneg K s t (fle_trans K s m t i j)) ;
 
 # |A(t)(v) - A(s)(v)| <= N |v| |t - s| for all v and two fixed times s and t.
@@ -447,44 +393,7 @@ Schema change_over (E : NormedSpace K) (A : TimeMaps K E) (N s m t : Scalar) (i 
       (N * |v|_E * |t - s|)
       (refl (|(A t) v -_E (A s) v|_E))
       (calc N * |v|_E * |t - m| + N * |v|_E * |m - s|
-        = N * |v|_E * (|t - m| + |m - s|)
-            by (calc N * |v|_E * |t - m| + N * |v|_E * |m - s|
-              = |m - s| * (|v|_E * N) + |t - m| * (|v|_E * N)
-                  by (calc N * |v|_E * |t - m| + N * |v|_E * |m - s|
-                    = |t - m| * (|v|_E * N) + |m - s| * (|v|_E * N)
-                        by (calc N * |v|_E * |t - m| + N * |v|_E * |m - s|
-                          = |t - m| * (|v|_E * N) + N * |v|_E * |m - s|
-                              by (calc N * |v|_E * |t - m|
-                                = |v|_E * N * |t - m|    by rmul_comm Ring N (|v|_E)
-                                = |v|_E * (N * |t - m|)  by rmul_assoc Ring (|v|_E) N (|t - m|)
-                                = |v|_E * (|t - m| * N)  by rmul_comm Ring N (|t - m|)
-                                = |t - m| * (|v|_E * N)  by ring_mul_left_comm Ring (|v|_E) (|t - m|) N)
-                          = |t - m| * (|v|_E * N) + |m - s| * (|v|_E * N)
-                              by (calc N * |v|_E * |m - s|
-                                = |v|_E * N * |m - s|    by rmul_comm Ring N (|v|_E)
-                                = |v|_E * (N * |m - s|)  by rmul_assoc Ring (|v|_E) N (|m - s|)
-                                = |v|_E * (|m - s| * N)  by rmul_comm Ring N (|m - s|)
-                                = |m - s| * (|v|_E * N)  by ring_mul_left_comm Ring (|v|_E) (|m - s|) N))
-                    = |m - s| * (|v|_E * N) + |t - m| * (|v|_E * N)
-                        by gcomm Group (|t - m| * (|v|_E * N)) (|m - s| * (|v|_E * N)))
-              = N * |v|_E * (|t - m| + |m - s|)
-                  by sym (calc N * |v|_E * (|t - m| + |m - s|)
-                    = |v|_E * N * (|m - s| + |t - m|)
-                        by (calc N * |v|_E * (|t - m| + |m - s|)
-                          = |v|_E * N * (|t - m| + |m - s|)  by rmul_comm Ring N (|v|_E)
-                          = |v|_E * N * (|m - s| + |t - m|)  by gcomm Group (|t - m|) (|m - s|))
-                    = |v|_E * N * |m - s| + |v|_E * N * |t - m|
-                        by rdistrib Ring (|v|_E * N) (|m - s|) (|t - m|)
-                    = |m - s| * (|v|_E * N) + |v|_E * N * |t - m|
-                        by (calc |v|_E * N * |m - s|
-                          = |v|_E * (N * |m - s|)  by rmul_assoc Ring (|v|_E) N (|m - s|)
-                          = |v|_E * (|m - s| * N)  by rmul_comm Ring N (|m - s|)
-                          = |m - s| * (|v|_E * N)  by ring_mul_left_comm Ring (|v|_E) (|m - s|) N)
-                    = |m - s| * (|v|_E * N) + |t - m| * (|v|_E * N)
-                        by (calc |v|_E * N * |t - m|
-                          = |v|_E * (N * |t - m|)  by rmul_assoc Ring (|v|_E) N (|t - m|)
-                          = |v|_E * (|t - m| * N)  by rmul_comm Ring N (|t - m|)
-                          = |t - m| * (|v|_E * N)  by ring_mul_left_comm Ring (|v|_E) (|t - m|) N)))
+        = N * |v|_E * (|t - m| + |m - s|)  by algebra
         = N * |v|_E * |t - s|
             by (eq_map (el Group) (el Group) (z. N * |v|_E * z) (|t - m| + |m - s|) (|t - s|)
               (distance_split K s m t i j)) at N * |v|_E * (|t - m| + |m - s|))
@@ -499,21 +408,7 @@ Schema change_over (E : NormedSpace K) (A : TimeMaps K E) (N s m t : Scalar) (i 
           (eq_map (Vec E) Scalar (z. |z|_E)
             ((A t) v -_E (A m) v +_E ((A m) v -_E (A s) v))
             ((A t) v -_E (A s) v)
-            (calc (A t) v +_E (-_E (A m) v) +_E ((A m) v +_E (-_E (A s) v))
-              =_E -_E (A s) v +_E (A t) v
-                  by (calc (A t) v +_E (-_E (A m) v) +_E ((A m) v +_E (-_E (A s) v))
-                    =_E -_E (A m) v +_E (A t) v +_E ((A m) v +_E (-_E (A s) v))
-                        by gcomm (vecs E) ((A t) v) (-_E (A m) v)
-                    =_E -_E (A m) v +_E ((A t) v +_E ((A m) v +_E (-_E (A s) v)))
-                        by gassoc (vecs E) (-_E (A m) v) ((A t) v) ((A m) v +_E (-_E (A s) v))
-                    =_E -_E (A m) v +_E ((A m) v +_E (-_E (A s) v +_E (A t) v))
-                        by (calc (A t) v +_E ((A m) v +_E (-_E (A s) v))
-                          =_E (A m) v +_E ((A t) v +_E (-_E (A s) v))
-                              by group_left_comm (vecs E) ((A t) v) ((A m) v) (-_E (A s) v)
-                          =_E (A m) v +_E (-_E (A s) v +_E (A t) v)    by gcomm (vecs E) ((A t) v) (-_E (A s) v))
-                    =_E -_E (A s) v +_E (A t) v
-                        by group_neg_add_cancel (vecs E) ((A m) v) (-_E (A s) v +_E (A t) v))
-              =_E (A t) v +_E (-_E (A s) v)  by sym gcomm (vecs E) ((A t) v) (-_E (A s) v)))
+            (calc (A t) v +_E (-_E (A m) v) +_E ((A m) v +_E (-_E (A s) v)) =_E (A t) v +_E (-_E (A s) v) by algebra))
           (refl (|(A t) v -_E (A m) v|_E + |(A m) v -_E (A s) v|_E))
           (norm_triangle K E ((A t) v -_E (A m) v) ((A m) v -_E (A s) v)))
         (fle_add_both K (|(A t) v -_E (A m) v|_E) (N * |v|_E * |t - m|) (|(A m) v -_E (A s) v|_E)
