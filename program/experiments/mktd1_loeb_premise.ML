@@ -113,15 +113,22 @@ in
       val (p,_) = implicationParts (formulaOf step)
       val given = provableCode (membersCode k,t)
       val th = rw (sameCode [k,t] (given,treeCode p)) (provable (D,treeCode p)) (forConstant (provable (D,given)) d3)
+      val th = finished ("lem_inside_given_" ^ Int.toString i) th
     in #apply translation step (#ofCode translation p th) end
-  (* all of them, and then the steps for the predicates; the last one is DerivesClosure *)
-  fun insideClosure closure =
+  val codesInside = ref ([] : (int * value) list)
+  (* The first one: the list satisfies DerivesClosure. The second one: all closed formulas inside, 12 s for each; those in the table are not made again. *)
+  fun closureOfTheList () = named "thm_closure_of_the_list" (premise (fn () => err "no premise inside here") (derivesClosure X))
+  fun prepare () =
+    let val closure = closureOfTheList ()
+    in List.app (fn (i,_) => if List.exists (fn (j,_) => j = i) (!codesInside) then () else
+         (codesInside := (i,insideCode closure i) :: !codesInside; #forget translation ();
+          if i mod 10 = 0 then say ("  inside " ^ Int.toString i ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ())) (SyntaxStepShapeKit.indexed codes) end
+  (* then the steps for the predicates; the last one is DerivesClosure *)
+  fun insideClosure () =
     let
-      val known = ref []
+      val known = ref (map (fn (_,v) => (treeNumber (formulaOf v),v)) (!codesInside))
       fun add v = (known := (treeNumber (formulaOf v),v) :: !known; v)
       fun find t = Option.map #2 (List.find (fn (n,_) => n = treeNumber t) (!known))
-      val () = List.app (fn (i,_) => ignore (add (insideCode closure i))) (SyntaxStepShapeKit.indexed codes)
-      val () = say ("  the closed formulas inside: " ^ seconds start ^ " s")
       fun steps v left = if left = 0 then v else
         let val (p,_) = implicationParts (formulaOf v)
         in case find p of SOME d => steps (#apply translation v d) (left - 1) | NONE => err "a premise inside without a derivation" end
@@ -132,8 +139,8 @@ in
 
   fun assemble () =
     let
-      val closure = named "thm_closure_of_the_list" (premise (fn () => err "no premise inside here") (derivesClosure X))
-      val inside = named "thm_closure_inside_the_list" (insideClosure closure)
+      val closure = closureOfTheList () val () = prepare ()
+      val inside = named "thm_closure_inside_the_list" (insideClosure ())
       val steps = named "thm_loeb_steps_of_the_list" (premise (fn () => inside) (derivesLoebSteps (list,k)))
       val loeb = named "thm_loeb_of_the_list" (generalize (vari "p") (fn p => generalize (vari "t") (fn t =>
         let val all = allE thm_loeb [list,k,p,t]
