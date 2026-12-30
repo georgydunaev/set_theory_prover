@@ -240,6 +240,6 @@ Schema cone_positive (B : Op) (b : IsPositive E B) (Y : Op) (m : InCone E B Y) :
 
 Schema members_commute (B : Op) (b : IsPositive E B) (Y Z : Op) (m : InCone E B Y) (n : InCone E B Z) : Commute (vectors E) Y Z :=
   (cone_commutes E B Y (fst (cone_positive E B b Y m))
-    (fn (x : Vec) => eq_sym Vec (B (Y x)) (Y (B x)) (cone_commutes E B B (fst b) (fn (x : Vec) => refl (B (B x))) Y m x)) Z n) ;
+    (fn (x : Vec) => eq_sym Vec (B (Y x)) (Y (B x)) ((cone_commutes E B B (fst b) (fn (x : Vec) => refl (B (B x))) Y m) x)) Z n) ;
 
 End ;
