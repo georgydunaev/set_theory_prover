@@ -11,10 +11,10 @@
 \vspace{-2em}
 
 \section*{What you get}
-A \texttt{.obt} file is a complete small theory in plain text. It says what its types are, by their
-rules, and proves theorems from these rules.
+A \texttt{.obt} file is a complete small theory in plain text. It defines its types by their
+rules and proves theorems from these rules.
 \begin{itemize}[nosep]
-\item The checker knows no type. \texttt{Pi}, \texttt{Nat} or \texttt{Class} mean what the file says.
+\item The checker has no built-in types: \texttt{Pi}, \texttt{Nat} and \texttt{Class} mean what the file says.
 \item A theorem is \emph{proved} from rules, which are not proved themselves.
 \item If the rules contradict each other, everything can be proved. The checker does not notice this:
 the rules are yours to justify.
@@ -75,7 +75,7 @@ Thm wrong : (Same Switch on off) := (same on) ;
 A rejected theorem is not used by the later ones.
 
 \section{Types that depend on elements}
-A premise can itself have parameters, and an argument can bind names. These are the functions:
+A premise can itself have parameters, and an argument can bind names. The type of functions uses both:
 \begin{lstlisting}[style=obt]
 Type Pi (A : type) (B(x : A) : type)
   Formation
@@ -112,7 +112,7 @@ A \texttt{.obt} file has no line numbers, colours or symbols of its own; the vie
 ./obelisk view FILE.obt                      # in the terminal
 ./obelisk view FILE.obt --html PAGE.html     # as a page for the browser
 \end{lstlisting}
-\texttt{--ascii} shows \texttt{Pi} and \texttt{|-} as they are written, \texttt{--no-numbers} leaves the
+\texttt{--ascii} shows \texttt{Pi} and \texttt{|-} as they are written, and \texttt{--no-numbers} leaves the
 line numbers out.
 
 \section{From \texttt{.mktd3} to \texttt{.obt}}
@@ -122,7 +122,7 @@ types and constants that the theorems use, and is then checked by these rules al
 ./obelisk obt examples/tutorial/mktd3_first_steps.mktd3 -o build/first_steps.obt
 \end{lstlisting}
 \input{out_obt_generated}
-One of its theorems, an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{A}:
+One of its theorems says that an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{A}. Its proof is:
 \begin{lstlisting}[style=obt]
   := (fn (A : Class) =>
        (fn (B : Class) =>
@@ -134,7 +134,7 @@ One of its theorems, an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{
 the conjunction of \texttt{P} and \texttt{Q}. \texttt{examples/obt/} has the \texttt{.mktd3} examples in this form.
 
 \section*{Where to go next}
-The grammar and what exactly is checked: \texttt{program/obt/obt\_type\_checker.ML.dev.md}. The checker itself
+The grammar and what exactly is checked are described in \texttt{program/obt/obt\_type\_checker.ML.dev.md}. The checker itself
 is one file that loads nothing else: \texttt{program/obt/obt\_type\_checker.ML}.
 \paragraph{Sources.} Types given by formation, introduction, elimination and computation rules are from Martin-L\"of \cite{MartinLof75,MartinLof82}.
 

@@ -106,6 +106,12 @@ for n in ("MP A3 A4 A8 A9 A11 A12 A13 BinderDef ComprElimAx ComprIntroAx ConjL C
     RECHECK["MKTD1A", n] = (before + "; " if before else "") + \
         "tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library"
 
+# NBGT: a checker written as a theory file checks its theorems again (program/obt/checkers/nbgt_checker.obt.dev.md). The axioms and rules that
+# their proofs use.
+RECHECK.update({("NBGT", n): "tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it"
+                for n in ("weakening frege double_negation instantiation quantified_implication refl leibniz mp gen extensionality upair_members "
+                          "intersection complement pairing regularity tarski universe_contains").split()})
+
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
     ("MKTD3", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
@@ -273,7 +279,8 @@ def render():
     for n in LEAN_MKTD3:
         if n not in known2:
             errors.append("LEAN_MKTD3 names no MKTD3 constructor: " + n)
-    known = {"MKTD1A": known1, "MKTD3": known2, "BASE": {n for n, _ in hilbert_rows("BASE", BASE_PEDESTAL)}}
+    known = {"MKTD1A": known1, "MKTD3": known2, "BASE": {n for n, _ in hilbert_rows("BASE", BASE_PEDESTAL)},
+             "NBGT": {n for n, _ in hilbert_rows("NBGT", NBGT_PEDESTAL)}}
     for (sys_, n) in list(RECHECK) + list(SELF):
         if n not in known[sys_]:
             errors.append("RECHECK/SELF names no %s rule: %s" % (sys_, n))

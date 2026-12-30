@@ -227,7 +227,7 @@ Schema continuous_from_start (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K 
 Schema steps_continuous (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
     (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) : StronglyContinuous K E J :=
   continuous_from_start K E (x. y. G x y) J (fn (t : Scalar) (t0 : 0 <= t) => steps_linear K E (x. y. G x y) J s t t0)
-    (fn (t : Scalar) (t0 : 0 <= t) => step_bound K E (x. y. G x y) J s t t0) (steps_start K E (x. y. G x y) J s) dense ;
+    (fn (t : Scalar) (t0 : 0 <= t) => steps_bounded K E (x. y. G x y) J s t t0) (steps_start K E (x. y. G x y) J s) dense ;
 
 # if the domain of A is dense, so is that of A^2: J(h) u is in it for u in the domain of A
 Schema square_domain_dense (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)

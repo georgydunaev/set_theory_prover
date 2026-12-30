@@ -14,7 +14,7 @@
 \textbf{BASE} checks proofs in Morse--Kelley class theory with global choice and Tarski's axiom of
 universes:
 \begin{itemize}[nosep]
-\item the trusted pedestal is one file, \texttt{program/base/base\_pedestal.ML}, which loads nothing else;
+\item the \emph{pedestal}, the trusted part of the program, is one file, \texttt{program/base/base\_pedestal.ML}, which loads nothing else;
 \item there are no axiom schemas. Every axiom is one formula, and the part that a schema would vary is a
 \emph{metavariable}: $P$, $Q$, $R$ stand for formulas, $F(x)$ for a formula about $x$;
 \item there are four rules: \texttt{mp} (modus ponens), \texttt{gen} (generalisation),
@@ -32,7 +32,6 @@ The precise definitions are in \emph{Syntax of BASE} and \emph{Derivation Rules 
 
 \section{Install}
 You need \texttt{git} and Poly/ML~5.7.1 or later. The example loads in a few seconds.
-The repository is not public yet; \texttt{git clone} needs access to it.
 \begin{lstlisting}[style=shell]
 sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
 git clone https://github.com/georgydunaev/set_theory_prover.git
@@ -44,7 +43,7 @@ cd set_theory_prover/program
 the printer.
 
 \paragraph{A proof for every formula.} The axiom \texttt{weakening} is the single formula $P\to(Q\to P)$, and
-\texttt{frege} is $(P\to(Q\to R))\to((P\to Q)\to(P\to R))$. With \texttt{mP} for $P$:
+\texttt{frege} is $(P\to(Q\to R))\to((P\to Q)\to(P\to R))$. In the program \texttt{mP} is $P$:
 \begin{lstlisting}[style=sml]
 val PP = Imp (mP, mP)
 val w1 = K.inst_meta "Q" [] mP (K.axiom "weakening")    (* P -> (P -> P) *)
@@ -55,7 +54,7 @@ val id = K.mp (K.mp fr w2) w1                           (* P -> P *)
 The result still contains $P$, so it is proved once for all formulas. One more \texttt{inst\_meta} gives any
 instance, here $a\in b\to a\in b$.
 
-\paragraph{Class terms.} The theorem \texttt{comprehension} says that $x\in\{y\mid F(y)\}$ holds exactly if $x$
+\paragraph{Class terms.} The theorem \texttt{comprehension} says that $x\in\{y\mid F(y)\}$ holds if and only if $x$
 is a set and $F(x)$. The second argument of \texttt{inst\_meta} names the parameters of $F$:
 \begin{lstlisting}[style=sml]
 val russell = K.inst_meta "F" ["x"] (neg (mem x x)) BaseTheorems.comprehension
@@ -77,7 +76,7 @@ poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
 \end{lstlisting}
 \input{out_base_session}
 The fourth line has a hypothesis; the fifth has none. The hypothesis $\mathrm{isSet}(a)$ is needed: a proper class
-is an element of nothing. The refusal is the side condition of the derived rule \texttt{allI}. The pedestal rule
+is an element of nothing. The refusal comes from the side condition of the derived rule \texttt{allI}. The pedestal rule
 \texttt{gen} has no side condition, because a pedestal theorem has no hypotheses. The last line says that
 Russell's class is proper.
 
