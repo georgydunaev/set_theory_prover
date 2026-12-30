@@ -23,6 +23,7 @@ struct
     val plain_tree = MKTDSExtensionReflection.plain_tree
     val [g, n, k, d', r, w] = List.map V ["g", "n", "j", "d'", "r", "w"]
     val [vg, vn, vk, vd', vr, vw] = List.map Var [g, n, k, d', r, w]
+    val (a', r') = (V "a'", V "r'") val (va', vr') = (Var a', Var r')          (* [WHY] an answer w may contain a and r *)
     val (n', v') = (V "n'", V "v'") val (vn', vv') = (Var n', Var v')
     val [n_, a_, b_] = outer
     val truth = MKTDSExtensionTruths.code_truth (A.variable n_)
@@ -55,7 +56,7 @@ struct
     val constants = [truth_tree, given_tree_, step_tree]
     val () = shared_trees := constants @ !shared_trees
     fun formula_tree ts u = M.tree (ts @ constants) u
-    val sentence_facts = List.concat (List.map (fn x => List.map (absent_with_step x) [truth, MKTDSExtensionCertificates.code_correct]) (first_names 3))
+    val sentence_facts = List.concat (List.map (fn x => MKTDSProofFormula.step_absent x :: List.map (absent_with_step x) [truth, MKTDSExtensionCertificates.code_correct]) (first_names 3))
     fun full_argument hn : argument = let val {term, absent, sets} = numeral_argument hn in
           {term = term, absent = absent @ List.map (fn x => E.not_free_in (is_set [] x) (E.closed_numeral hn)) (F.z_ :: outer_names), sets = sets} end
     fun put_deep (args : argument list) (e, c, y, t) = put_atom (sentence_facts @ List.concat (List.map #absent args)) (List.concat (List.map #sets args)) (e, c, y, t)
@@ -74,7 +75,7 @@ struct
     fun input_ n v = pair (pair (pair (pair n v) nothing) nothing) (given_ n)
     fun below k d n = equal (plus k (succ d)) n
     fun choice_at a k = choice_under base zero (is_true k) (is_untrue k) a
-    fun is_answer k w = ex_in a trees (ex_in r trees (conj (eq w (pair (va) vr)) (choice_at (va) k)))
+    fun is_answer k w = ex_in a' trees (ex_in r' trees (conj (eq w (pair va' vr')) (choice_at va' k)))
     val V_v = V "v" val vv = Var V_v
     val () = define_form ("isTruthTable", ["g", "n", "v"], all_in k numerals (all_in d' numerals (all_in u trees
                (imp (under base zero (below vk vd' vn) vu) (gives_w vg (pair vv vd') (is_answer vk))))))

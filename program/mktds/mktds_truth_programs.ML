@@ -56,25 +56,26 @@ struct
       in all_trees [ha, ht] (E.numeral_induction (d', goal) zero_ next) end
 
     (* ---- proofs in PA from proofs in PA, for one input ----
-       |- some u proves q, from such facts for the premises and a sentence *)
-    fun with_derived th hs js q use = open_context context0 (fn opened => with_sentence opened th (fn s =>
-      let val p = place_of h0 (input h0) [] [] opened
+       use gets |- u is a tree and |- u proves the conclusion, from such facts for the premises and a sentence *)
+    fun with_derived th hs js use = open_context context0 (fn opened => with_sentence opened th (fn s =>
+      let val p = place_of h0 (input h0) [] (List.map tree_of hs) opened
       in derive_in p (detached (at_numerals_ [] s hs) (List.map (fn (c, hu, h) => J {tree = c, proof = constant h0 hu, holds = h}) js)) (fn j => use (#result (#proof j), #holds j)) end))
     val [xw, xt, xu] = List.map A.variable (first_names 3)
     val same_successor = equation 2 (oimp (equal (plus xw (succ zero_)) (succ xt)) (equal xw xt))
     val less_successor = equation 3 (oimp (equal (plus xw (succ (succ xt))) (succ xu)) (equal (plus xw (succ xt)) xu))
-    val no_smaller = refuted 2 (equal (plus xw (succ xt)) zero_) (fn (hs as [hw, ht], [e]) =>
+    val no_smaller = refuted 2 (oneg (equal (plus xw (succ xt)) zero_)) (fn (hs as [hw, ht], [e]) =>
           MKTDSExtensionArithmetic.absurd (bot ()) hs [(MKTDSExtensionArithmetic.one_, e)] (MKTDSExtensionArithmetic.sum (element hw) (element ht)) | _ => wrong ())
     fun shown_ hc h = proves_intro (nothing_out h0 hc h)
     (* |- goal, from |- PA proves c and |- PA proves "not c" *)
     fun contradiction goal sets yes no = raa goal (notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) (A.in_pa sets code_bot (App (Known no, Known yes))))
 
     val [ta, tv] = [ha, hv]
+    val table_names = [k, d', u, w, V "a'", V "r'"]
     fun goal_at g v k d = gives_w g (pair v d) (is_answer k)
     (* |- isTruthTable(g, n, v), from the proof of what it says for k and d, which gets |- k in numerals, |- d in numerals, the proof u and what it proves *)
     fun table_intro n v prove =
       let val h = assume (under base zero (below vk vd' n) vu)
-      in close_def_with [k, d', u, w, a, r] (is_table vg n v) (allInI k numerals (allInI d' numerals (allInI u trees (impI (concl h) (prove h))))) end
+      in close_def_with table_names (is_table vg n v) (allInI k numerals (allInI d' numerals (allInI u trees (impI (concl h) (prove h))))) end
     fun equation_tree hs c = M.tree (List.map tree_of hs) c
     val table_zero =                (* any tree is a table for 0 *)
       allInI v trees (table_intro zero_ vv (fn h =>
@@ -87,11 +88,11 @@ struct
         val (Sn, av) = (succ vn, pair va vv)
         val hav = M.tree [ha, hv] av
         val goal = goal_at vg av vk
-        fun entry ha hr k h = close_or ha hr k h
-        and close_or ha hr k h =
+        fun entry ha hr k h =
           let val (a1, r1) = (element ha, element hr) val w = pair a1 r1
+              val (a', r') = (V "a'", V "r'")
               fun inner a r = conj (eq w (pair a r)) (choice_at a k)
-          in exInI a (ex_in r trees (inner va vr)) ha (exInI r (inner a1 vr) hr (andI2 (refl w) h)) end
+          in exInI a' (ex_in r' trees (inner (Var a') (Var r'))) ha (exInI r' (inner a1 (Var r')) hr (andI2 (refl w) h)) end
         fun gives_ d hw c h = exInI w (conj (computes_g (pair av d) vw) (is_answer vk vw)) hw (andI2 c h)
         val th = table_intro Sn av (fn h =>
           by_numeral_cases hd_
@@ -114,7 +115,7 @@ struct
                  val h = move (fn d => under base zero (below vk d Sn) vu) e h
                  val hc = equation_tree [hk, hb, hn] (below vk (succ b) Sn)
                  val th = with_derived less_successor [hk, hb, hn] [(hc, hu, h)] (fn (hu', h') =>
-                   members (impE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed (open_def table_)) hk) hb) hu') h', fn (hw, h) =>
+                   members (impE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed (open_def_with table_names table_)) hk) hb) hu') h', fn (hw, h) =>
                      gives_ (succ b) hw (impE (allInE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed drop_first) ha) hv) hb) hw) (andE1 h)) (andE2 h)))
                in move goal (sym e) th end))
       in all_trees [hn, ha, hv] (impIs [concl table_, concl answer_] th) end
