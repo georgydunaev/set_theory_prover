@@ -4,7 +4,7 @@
 # Main statements:
 #   least_has_slope        if f is least at 0, f' = f1 near 0, f1(0) = 0 and f1'(0) = I, then I >= 0
 #   steady_is_curve        a smooth curve with g(c', c') >= m^2 > 0 has a speed that is a Lipschitz function
-#   near_are_curves        so the curves of a variation near such a curve have one
+#   near_rows, row_is_curve    so the curves of a variation near such a curve have one
 #
 # The times run through [0, 1], and s near 0. The parameters are the pairs (s, t).
 # Premises: excluded middle and the supremum law; for the speed as a function also unique choice.

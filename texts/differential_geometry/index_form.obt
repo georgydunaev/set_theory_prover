@@ -1,5 +1,5 @@
 # The second variation of a shortest geodesic c in the direction of a field xi that is 0 at both ends is not negative: Bär, Differential Geometry, Theorem 5.2.2
-# with the variation C(s, t) = c(t) + s xi(t), as it is used in the proof of Theorem 5.4.1 (Bonnet and Myers).
+# with the variation C(s, t) = c(t) + s xi(t), as it is used in the proof of Theorem 5.4.4 (Bonnet and Myers).
 #
 # Main statement:
 #   index_not_negative     the integral of g(P, P) - g(R(xi, c') c', xi) over [0, 1] is >= 0, where P is the covariant derivative of xi along c
