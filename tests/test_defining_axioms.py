@@ -11,24 +11,31 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 import library_outlines
+import non_defining_axioms
 
-SOURCES = {"MKTD1A": ("program/mktd1", ("*.ML", "*.mktd1")), "MKTD3": ("program/mktd3", ("*.ML", "*.mktd3", "*.obt"))}
+FOLDERS = {"MKTD1A": ["mktd1"], "MKTD2": ["mktd3"], "MKTD3": ["mktd3"]}      # program/<name in small letters>/, if not said here
 
 
 class DefiningAxioms(unittest.TestCase):
     def test_the_axioms_of_the_file_exist(self):
-        systems = re.split(r"^@ (\w+)$", (REPO / "docs/reference/defining_axioms.txt").read_text(encoding="utf-8"), flags=re.M)[1:]
-        self.assertEqual(sorted(systems[::2]), sorted(SOURCES))
+        systems = re.split(r"^@ (\w+)$", (REPO / non_defining_axioms.SOURCE).read_text(encoding="utf-8"), flags=re.M)[1:]
+        self.assertTrue(systems)
         for system, part in zip(systems[::2], systems[1::2]):
-            folder, kinds = SOURCES[system]
-            text = "\n".join(p.read_text(encoding="utf-8") for kind in kinds for p in sorted((REPO / folder).rglob(kind)))
+            folders = [REPO / "program" / f for f in FOLDERS.get(system, [system.lower()])]
+            text = "\n".join(p.read_text(encoding="utf-8") for folder in folders for p in sorted(folder.rglob("*"))
+                             if p.suffix in (".ML", ".mktd1", ".mktd3", ".obt"))
             for line in part.splitlines():
                 if line and not line.startswith(("#", "background:")):
-                    rows, symbol = line.split(":")
+                    rows, symbol = line.split("|")[0].split(":")
                     self.assertEqual(len(symbol.split()), 1, line)
                     for row in rows.split():
-                        name = re.escape(row.rstrip("*")) + ("" if row.endswith("*") else r"\b")
+                        name = re.escape(row.removesuffix("_typing").rstrip("*")) + ("" if row.endswith("*") else r"\b")
                         self.assertRegex(text, r"\b" + name, f"{system}: {row}")
+
+    def test_the_lists_of_axioms_without_a_symbol_are_current(self):
+        for path, text in non_defining_axioms.files().items():
+            self.assertEqual(path.read_text(encoding="utf-8"), text, "run python3 tools/non_defining_axioms.py")
+        self.assertEqual({p.name for p in (REPO / non_defining_axioms.FOLDER).iterdir()}, {p.name for p in non_defining_axioms.files()})
 
     def test_the_laws_named_in_the_texts_exist(self):
         found = 0

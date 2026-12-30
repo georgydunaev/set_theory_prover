@@ -1,0 +1,22 @@
+# Metamath: the axioms that define no symbol (9)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+ax_rep
+    Replacement: the images of the elements of a set under a functional relation are a set.
+ax_sep
+    Separation: the elements of a set with a property are a set.
+ax_nul
+    There is a set without elements.
+ax_pow
+    For each x there is a set that contains the subsets of x.
+ax_pr
+    For all x and y there is a set that contains both.
+ax_un
+    For each x there is a set that contains the elements of the elements of x.
+ax_reg
+    A set with an element has an element that is disjoint from it.
+ax_inf
+    There is an infinite set.
+ax_ac
+    The axiom of choice.

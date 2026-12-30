@@ -1,0 +1,8 @@
+# NBGT: the axioms that define no symbol (2)
+# Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
+# Every other axiom is linked from the symbol that it defines, in the outline.
+
+double_negation
+    Double negation elimination: the logic is classical.
+regularity
+    A set with an element has an element that is disjoint from it.

@@ -26,6 +26,7 @@ use "mktd3/pedestal/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
 use "shared/html/discouraged_fields.ML";
+use "shared/html/defining_axioms.ML";
 use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
 use "mktd3/site/mktd3_symbol_references.ML";
@@ -723,4 +724,5 @@ fun prepare_dependent_outline tree =
       | arrange _ n = n
     val ordered = List.map (arrange NONE) prepared
   (* the first pass resolved the links; this one numbers the rows in their final order *)
-  in outline_prepare {aliases = [], definitions = outline2_definitions (), tree = ordered} end;
+  in DefiningAxioms.with_comments (!page_system)
+       (outline_prepare {aliases = [], definitions = outline2_definitions (), tree = ordered}) end;
