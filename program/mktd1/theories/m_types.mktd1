@@ -1,0 +1,30 @@
+theory MKTD1A;
+use "mktd1/library/ordered_pairs.ML";
+# MType(F) is the class of the trees whose nodes have labels a in Dom(F) and one branch for each b in F(a); the trees may be infinite.
+# [WHY] A tree is the set of the pairs (p, l): l is the label at the word p. A word is empty or ((l, b), q): the branch b under the
+# label l, then the word q. So the branch t at c is MTail(t, c), and equality of trees is equality of sets.
+section "M-types";
+
+# The finite words, as the least class with the empty word and (c, q) for each word q.
+definition def_m_paths : MPaths = {p | forall X. EmptySet in X /\ (forall c q. c set /\ q in X --> (c, q) in X) --> p in X};
+definition def_m_tail (t c) : MTail(t, c) = {z | exists q a. z = (q, a) /\ ((c, q), a) in t};
+# Every key of t is a word that is empty or begins with a letter (t(EmptySet), i) with i in F(t(EmptySet)): there are no other branches.
+definition def_m_keys_enabled (F t) : MKeysEnabled(F, t) <--> (forall p. p in Dom(t) --> p in MPaths /\ (p = EmptySet \/ (exists i q. i in F(t(EmptySet)) /\ p = ((t(EmptySet), i), q))));
+# X is a class of trees that contains each branch of its members.
+definition def_m_invariant (F X) : MInvariant(F, X) <--> (forall t. t in X --> t(EmptySet) in Dom(F) /\ ((forall b. b in F(t(EmptySet)) --> MTail(t, (t(EmptySet), b)) in X) /\ (t function /\ (isPureGraph(t) /\ (EmptySet in Dom(t) /\ MKeysEnabled(F, t))))));
+definition def_m_type (F) : MType(F) = {t | exists X. t in X /\ MInvariant(F, X)};
+
+lemma lem_m_root : forall F t. t in MType(F) --> t(EmptySet) in Dom(F)
+proof
+  take F t; assume m;
+  obtain X where i : t in X /\ MInvariant(F, X) by andE2 (fwd (elem def_m_type [F] [t]) m);
+  show by andE1 (use (fwd (unfold def_m_invariant [F, X]) (andE2 i)) [t] (andE1 i));
+qed;
+
+lemma lem_m_branch : forall F t b. t in MType(F) --> b in F(t(EmptySet)) --> MTail(t, (t(EmptySet), b)) in MType(F)
+proof
+  take F t b; assume m n;
+  obtain X where i : t in X /\ MInvariant(F, X) by andE2 (fwd (elem def_m_type [F] [t]) m);
+  note k = use (andE1 (andE2 (use (fwd (unfold def_m_invariant [F, X]) (andE2 i)) [t] (andE1 i)))) [b] n;
+  show by bwd (elem def_m_type [F] [MTail(t, (t(EmptySet), b))]) (andI (in_set k) (exI [X] (andI k (andE2 i))));
+qed;

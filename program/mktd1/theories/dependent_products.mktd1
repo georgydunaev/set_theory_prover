@@ -1,10 +1,11 @@
 theory MKTD1A;
 use "mktd1/theories/set_images.mktd1";
 use "mktd1/theories/class_function_values.mktd1";
-use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/function_types.mktd1";
 use "mktd1/library/family_equality.ML";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/binary_unions.mktd1";
+use "mktd1/theories/family_extensionality.mktd1";
 # The sum and the product of a family of sets are sets. The members of the product Pi(F) are the functions f on Dom(F) with
 # f(x) in F(x), and each class function with such values gives exactly one of them.
 section "Dependent products of sets";
@@ -130,7 +131,7 @@ proof
       obtain a b where q : z = (a, b) /\ (a in Dom(F) /\ b in F(a)) by andE2 (fwd (elem def_dependent_sum [F] [z]) (subE s m));
       show by exI [a] (exI [b] (andI (in_set (andE1 (andE2 q))) (andI (in_set (andE2 (andE2 q))) (andE1 q))));
     qed;
-    note k = lem_class_function_from_graph [f] (bwd (unfold def_pure_graph [f]) g) (bwd (unfold def_single_valued [f]) (andE2 (andE2 (andE2 p))));
+    note k = lem_class_function_from_graph [f] (bwd (unfold def_pure_graph [f]) g) (andE2 (andE2 (andE2 p)));
     show f function /\ FamIn(f, F) by andI (bwd (unfold def_function [f]) (andI k (in_set h))) (bwd (lem_family_membership_on_domain [f, F]) (andI (eqI (subI a) (subI b)) c));
   qed;
   part;
@@ -152,7 +153,7 @@ proof
       take x y z; assume n;
       show by eqTrans (thm_class_function_pair_value [f, x, y] (andE1 k) (andE1 n)) (eqSym (thm_class_function_pair_value [f, x, z] (andE1 k) (andE2 n)));
     qed;
-    show f in Pi(F) by bwd (elem def_dependent_product [F] [f]) (andI (andE2 k) (andI (subI s) (andI t u)));
+    show f in Pi(F) by bwd (elem def_dependent_product [F] [f]) (andI (andE2 k) (andI (subI s) (andI (bwd (unfold def_total_on [f, Dom(F)]) t) (bwd (unfold def_single_valued [f]) u))));
   qed;
 qed;
 

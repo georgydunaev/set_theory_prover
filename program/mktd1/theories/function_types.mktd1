@@ -1,0 +1,59 @@
+theory MKTD1A;
+use "mktd1/theories/single_valued_graphs.mktd1";
+use "mktd1/theories/dependent_sums.mktd1";
+use "mktd1/library/family_equality.ML";
+use "mktd1/theories/binary_intersection.mktd1";
+# Pi(F) is the class of the sets f of pairs (x, y) with y in F(x) that give each x in Dom(F) exactly one y. Arrow(A, X) is the case of one
+# class X for all x in A.
+section "Dependent products and function spaces";
+
+definition def_dependent_product (F) : Pi(F) = {f | f c= Sigma(F) /\ (TotalOn(f, Dom(F)) /\ isSingleValued(f))};
+definition def_function_space (A X) : Arrow(A, X) = {f | (forall z. z in f --> (exists u v. z = (u, v) /\ (u in A /\ v in X))) /\ (TotalOn(f, A) /\ isSingleValued(f))};
+
+lemma lem_pi_app : forall F f x. f in Pi(F) /\ x in Dom(F) --> (x, f(x)) in f /\ f(x) in F(x)
+proof
+  take F f x; assume h;
+  note p = andE2 (fwd (elem def_dependent_product [F] [f]) (andE1 h));
+  obtain y where m : (x, y) in f by use (fwd (unfold def_total_on [f, Dom(F)]) (andE1 (andE2 p))) [x] (andE2 h);
+  note e = lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) m;
+  note n = andE2 (bwd (lem_sigma_pair [F, x, y]) (subE (andE1 p) m));
+  show by andI (rewrite [e] m) (rewrite [e] n);
+qed;
+
+# The part of t in Sigma(F) is a member of Pi(F) with the values of t.
+abbrevTerm Part (F t) := t n+ Sigma(F);
+lemma lem_pi_lambda : forall F t. t set /\ (TotalOn(Part(F, t), Dom(F)) /\ isSingleValued(t)) --> Part(F, t) in Pi(F) /\ FamEqOver(Part(F, t), t, Dom(F))
+proof
+  take F t; assume h;
+  note tot = andE1 (andE2 h);
+  note sv = andE2 (andE2 h);
+  have l : forall z. z in Part(F, t) --> z in t proof take z; assume m; show by andE1 (fwd (lem_member_of_intersection [t, Sigma(F), z]) m); qed;
+  have r : forall z. z in Part(F, t) --> z in Sigma(F) proof take z; assume m; show by andE2 (fwd (lem_member_of_intersection [t, Sigma(F), z]) m); qed;
+  have u : forall x y z. (x, y) in Part(F, t) /\ (x, z) in Part(F, t) --> y = z proof
+    take x y z; assume m;
+    show by use (fwd (unfold def_single_valued [t]) sv) [x, y, z] (andI (l [(x, y)] (andE1 m)) (l [(x, z)] (andE2 m)));
+  qed;
+  note su = bwd (unfold def_single_valued [Part(F, t)]) u;
+  have v : forall x. x in Dom(F) --> (Part(F, t))(x) = t(x) proof
+    take x; assume m;
+    obtain y where p : (x, y) in Part(F, t) by use (fwd (unfold def_total_on [Part(F, t), Dom(F)]) tot) [x] m;
+    show by eqTrans (lem_single_valued_graph_value [Part(F, t), x, y] su p) (eqSym (lem_single_valued_graph_value [t, x, y] sv (l [(x, y)] p)));
+  qed;
+  note s = HeredityAx [Part(F, t), t] (andI (subI l) (andE1 h));
+  show by andI (bwd (elem def_dependent_product [F] [Part(F, t)]) (andI s (andI (subI r) (andI tot su)))) (bwd (unfold def_family_equality_over [Part(F, t), t, Dom(F)]) v);
+qed;
+
+lemma thm_function_space_monotone : forall A X Y. X c= Y --> Arrow(A, X) c= Arrow(A, Y)
+proof
+  take A X Y; assume s; parts;
+  part;
+    take f; assume m;
+    note p = andE2 (fwd (elem def_function_space [A, X] [f]) m);
+    have q : forall z. z in f --> (exists u v. z = (u, v) /\ (u in A /\ v in Y)) proof
+      take z; assume n;
+      obtain u v where e : z = (u, v) /\ (u in A /\ v in X) by use (andE1 p) [z] n;
+      show by exI [u] (exI [v] (andI (andE1 e) (andI (andE1 (andE2 e)) (subE s (andE2 (andE2 e))))));
+    qed;
+    show by bwd (elem def_function_space [A, Y] [f]) (andI (in_set m) (andI q (andE2 p)));
+  qed;
+qed;

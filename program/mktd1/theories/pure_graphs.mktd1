@@ -1,0 +1,63 @@
+theory MKTD1A;
+use "mktd1/library/ordered_pairs.ML";
+# A pure graph is a class whose members are pairs of sets. #8158: two pure graphs with the same pairs are equal, whether or not they are
+# functions, and each class has a pure part with the same pairs of sets.
+section "Pure graphs";
+
+lemma thm_pure_graph_components : forall X a b. isPureGraph(X) --> (a, b) in X --> a set /\ b set
+proof take X a b; assume p m; show by fwd (lem_dunaev_pair_set_iff [a, b]) (in_set m); qed;
+
+lemma lem_pure_graph_ext : forall G H. isPureGraph(G) --> isPureGraph(H) --> (forall a b. (a, b) in G <--> (a, b) in H) --> G = H
+proof
+  take G H; assume g h s;
+  have i : forall z. z in G --> z in H proof
+    take z; assume m;
+    obtain a b where q : a set /\ (b set /\ z = (a, b)) by use (fwd (unfold def_pure_graph [G]) g) [z] m;
+    have n : (a, b) in G by rewrite [andE2 (andE2 q)] m;
+    show by rewrite [andE2 (andE2 q)] (fwd (inst s [a, b]) n);
+  qed;
+  have j : forall z. z in H --> z in G proof
+    take z; assume m;
+    obtain a b where q : a set /\ (b set /\ z = (a, b)) by use (fwd (unfold def_pure_graph [H]) h) [z] m;
+    have n : (a, b) in H by rewrite [andE2 (andE2 q)] m;
+    show by rewrite [andE2 (andE2 q)] (bwd (inst s [a, b]) n);
+  qed;
+  show by eqI (subI i) (subI j);
+qed;
+
+definition def_pure_part (G) : PurePart(G) = {z | z in G /\ (exists a b. a set /\ (b set /\ z = (a, b)))};
+lemma lem_pure_part_pure : forall G. isPureGraph(PurePart(G))
+proof
+  take G;
+  have p : forall z. z in PurePart(G) --> (exists a b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m; show by andE2 (andE2 (fwd (elem def_pure_part [G] [z]) m)); qed;
+  show by bwd (unfold def_pure_graph [PurePart(G)]) p;
+qed;
+
+lemma lem_pure_part_pairs : forall G x y. x set --> y set --> ((x, y) in PurePart(G) <--> (x, y) in G)
+proof
+  take G x y; assume s t; parts;
+  part; assume m; show by andE1 (andE2 (fwd (elem def_pure_part [G] [(x, y)]) m)); qed;
+  part;
+    assume m;
+    show by bwd (elem def_pure_part [G] [(x, y)]) (andI (in_set m) (andI m (exI [x] (exI [y] (andI s (andI t (refl [(x, y)])))))));
+  qed;
+qed;
+
+lemma lem_pure_part_fixed : forall G. isPureGraph(G) --> PurePart(G) = G
+proof
+  take G; assume p; parts;
+  part; take z; assume m; show by andE1 (andE2 (fwd (elem def_pure_part [G] [z]) m)); qed;
+  part; take z; assume m; show by bwd (elem def_pure_part [G] [z]) (andI (in_set m) (andI m (use (fwd (unfold def_pure_graph [G]) p) [z] m))); qed;
+qed;
+
+lemma lem_pure_graph_rejects_nonpair : forall G t. t in G --> (forall a b. a set --> b set --> t != (a, b)) --> ~isPureGraph(G)
+proof
+  take G t; assume m n;
+  have c : isPureGraph(G) --> Bot proof
+    assume p;
+    obtain a b where q : a set /\ (b set /\ t = (a, b)) by use (fwd (unfold def_pure_graph [G]) p) [t] m;
+    show by negE (n [a, b] (andE1 q) (andE1 (andE2 q))) (andE2 (andE2 q));
+  qed;
+  show by negI c;
+qed;

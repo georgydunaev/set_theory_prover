@@ -140,6 +140,7 @@ A \code{reason} $w\;e_1\dots e_n$ is looked up in the table. If $w$ is not there
 \code{inst r [t1, ..., tn]} & $r$ with $t_i$ for its outermost quantifiers \\
 \code{exI \{phi\} [t] r} & the formula \code{phi}, $\exists x.\,\alpha$, from $r:\alpha[t/x]$ \\
 \code{uniqueI \{exists!\ y. phi\} r s} & the formula in braces, from $r:\exists y.\,\varphi$ and $s:\forall y\,\forall w.\,(\varphi\wedge\varphi[w/y]\to y=w)$ \\
+\code{atMostI \{!\ y. phi\} s} & the formula in braces, from the same $s$ \\
 \code{uniqueE r} & $(\exists y.\,\varphi)\wedge\forall y\,\forall w.\,(\varphi\wedge\varphi[w/y]\to y=w)$, from $r:\exists!\, y.\,\varphi$ \\
 \code{refl [t]}; \ \code{eqSym r}; \ \code{eqTrans r s} & $t=t$; \ $B=A$; \ $A=C$ \\
 \code{eqI r s}; \ \code{eqSub1 r}, \code{eqSub2 r} & $A=B$ from $A\subseteq B$ and $B\subseteq A$; \ the two inclusions from $A=B$ \\

@@ -4,10 +4,7 @@ SeqKit.citeLaw; examples in von_neumann_stages.ML). The number counts the uses i
 
 Not listed: functions that build proofs, cases or eliminations with a continuation, functions with a term or
 formula as parameter, facts about the fixed parameters of one construction, functions called once, and functions
-that only unfold a definition (pure_part_elim and pi_parts in type_former_models.ML, homParts in
-w_type_recursion.ML).
+that only unfold a definition.
 
-type_former_models.ML        eval_by_sv 3: it takes the unfolded form of isSingleValued; the fact is
-                             lem_single_valued_graph_value, which class_function_graphs.mktd1 proves later in the load order
 ordinal_arithmetic_iteration.ML  famIntro 2, stepCong 2: the family {S(F(c)) | c in D} comes with other bound names at
                              each use, and the pedestal compares formulas with their bound names

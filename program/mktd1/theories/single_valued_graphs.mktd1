@@ -1,0 +1,36 @@
+theory MKTD1A;
+use "mktd1/library/ordered_pairs.ML";
+use "mktd1/theories/family_evaluation.mktd1";
+# The value of a class at a point where it has exactly one pair, and the two properties of a graph that make it a function on A.
+section "Single-valued graphs";
+
+definition def_total_on (f A) : TotalOn(f, A) <--> (forall x. x in A --> (exists y. (x, y) in f));
+definition def_single_valued (f) : isSingleValued(f) <--> (forall x y z. (x, y) in f /\ (x, z) in f --> y = z);
+
+lemma lem_eval_unique_pair : forall f x y. (x, y) in f /\ (y set /\ (forall z. (x, z) in f --> z = y)) --> f(x) = y
+proof
+  take f x y; assume h;
+  note m = andE1 h;
+  note d = bwd (elem def_big_domain [f] [x]) (andI (andE1 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) (exI {exists b. (x, b) in f} [y] m));
+  have i : forall z. z in Union({s | (x, s) in f}) --> z in y proof
+    take z; assume n;
+    obtain b where q : b in {s | (x, s) in f} /\ z in b by andE2 (fwd (elem def_unary_union [{s | (x, s) in f}] [z]) n);
+    show by subE (eqSub1 (use (andE2 (andE2 h)) [b] (andE2 (fwd (compr [{s | (x, s) in f}] [b]) (andE1 q))))) (andE2 q);
+  qed;
+  have j : forall z. z in y --> z in Union({s | (x, s) in f}) proof
+    take z; assume n;
+    show by bwd (elem def_unary_union [{s | (x, s) in f}] [z]) (andI (in_set n) (exI [y] (andI (bwd (compr [{s | (x, s) in f}] [y]) (andI (andE1 (andE2 h)) m)) n)));
+  qed;
+  show by eqTrans (thm_family_evaluation [f, x] d) (eqI (subI i) (subI j));
+qed;
+
+# If f is single-valued and (x, y) is in f, then f(x) = y.
+lemma lem_single_valued_graph_value : forall F x y. isSingleValued(F) --> (x, y) in F --> F(x) = y
+proof
+  take F x y; assume s m;
+  have u : forall z. (x, z) in F --> z = y proof
+    take z; assume n;
+    show by eqSym (use (fwd (unfold def_single_valued [F]) s) [x, y, z] (andI m n));
+  qed;
+  show by lem_eval_unique_pair [F, x, y] (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
+qed;

@@ -1,0 +1,49 @@
+theory MKTD1A;
+use "mktd1/theories/recursion_coherence.mktd1";
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/library/family_equality.ML";
+# The laws of recursion_coherence.mktd1 for class functions, where the premise GraphAgree is always true, and the uniqueness of the
+# solution of a recursion on ON.
+section "Uniqueness of recursion";
+
+abbrevFm Step (G F H A) := Restrict(F, A) = Restrict(H, A) /\ (F(A) = G(Restrict(F, A)) /\ F(A) = H(A));
+lemma lem_approx_coherence_on_overlap : forall G g h A. TransfiniteApprox(G, g) --> TransfiniteApprox(G, h) --> A in Dom(g) n+ Dom(h) --> Step(G, g, h, A)
+proof
+  take G g h A; assume p q m;
+  note c = andE1 (fwd (unfold def_function [g]) (andE1 (fwd (unfold def_transfinite_approximation [G, g]) p)));
+  note d = andE1 (fwd (unfold def_function [h]) (andE1 (fwd (unfold def_transfinite_approximation [G, h]) q)));
+  show by thm_transfinite_approx_coherence [G, g, h, A] (andI p (andI q (andI (thm_class_function_agreement [g, h] c d) m)));
+qed;
+
+abbrevTerm Both := Dom(g) n+ Dom(h);
+lemma thm_approx_coherence_on_overlap : forall G g h. TransfiniteApprox(G, g) /\ TransfiniteApprox(G, h) --> FamEqOver(g, h, Both) /\ (forall A. A in Both --> Restrict(g, A) = Restrict(h, A))
+proof
+  take G g h; assume p;
+  have v : forall x. x in Both --> g(x) = h(x) proof take x; assume m; show by andE2 (andE2 (lem_approx_coherence_on_overlap [G, g, h, x] (andE1 p) (andE2 p) m)); qed;
+  have r : forall A. A in Both --> Restrict(g, A) = Restrict(h, A) proof take A; assume m; show by andE1 (lem_approx_coherence_on_overlap [G, g, h, A] (andE1 p) (andE2 p) m); qed;
+  show by andI (bwd (unfold def_family_equality_over [g, h, Both]) v) r;
+qed;
+
+lemma lem_recursion_values_unique : forall G F H A. F class-function --> H class-function --> RecursionLaw(F, G, ON) /\ RecursionLaw(H, G, ON) --> A in ON --> Restrict(F, A) = Restrict(H, A) /\ F(A) = H(A)
+proof
+  take G F H A; assume f h l m;
+  show by thm_transfinite_recursion_uniqueness [G, F, H, A] (andI l (andI (thm_class_function_agreement [F, H] f h) m));
+qed;
+
+lemma lem_recursion_graph_unique : forall G F H. F class-function --> H class-function --> Dom(F) = ON --> Dom(H) = ON --> RecursionLaw(F, G, ON) /\ RecursionLaw(H, G, ON) --> F = H
+proof
+  take G F H; assume f h d e l;
+  have v : forall x. x in ON --> F(x) = H(x) proof take x; assume m; show by andE2 (lem_recursion_values_unique [G, F, H, x] f h l m); qed;
+  show by lem_class_function_ext [F, H, ON] f h d e v;
+qed;
+
+lemma lem_recursion_solution_unique : forall G F H. RecSolution(G, F) /\ RecSolution(G, H) --> F = H
+proof
+  take G F H; assume m;
+  note a = fwd (unfold def_recursion_solution [G, F]) (andE1 m);
+  note b = fwd (unfold def_recursion_solution [G, H]) (andE2 m);
+  show by lem_recursion_graph_unique [G, F, H] (andE1 (andE1 a)) (andE1 (andE1 b)) (andE2 (andE1 a)) (andE2 (andE1 b)) (andI (andE2 a) (andE2 b));
+qed;
+
+lemma thm_recursion_graph_unique : forall G. ! F. RecSolution(G, F)
+proof take G; show by atMostI {! F. RecSolution(G, F)} (lem_recursion_solution_unique [G]); qed;

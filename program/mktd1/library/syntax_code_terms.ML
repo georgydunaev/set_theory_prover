@@ -268,12 +268,12 @@ in
     fun table F k = And (Sub (domain F) k) (singleValued F)
     fun oneMore F kp = EInject (CHBinUnion (F,sng (pr kp)))
     fun singleValuedI F prove =
-      let val rule = unf TypeFormerModels.def_single_valued_cert [F]
+      let val rule = unf (PedestalDefinitions.lookup_cert "def_single_valued") [F]
           val [x,y,z] = List.tabulate (3,fn _ => DefGen.fresh_var ())
           val th = List.foldr (fn (v,t) => allI v t) (prove (EVar x,EVar y,EVar z)) [x,y,z]
           val names = lettersOf (rhsOf rule)
       in bwd rule (List.foldr (fn (v,t) => allI v t) (allE th (map EVar names)) names) end
-    fun atSingleValued th ts facts = use (allE (fwd (unf TypeFormerModels.def_single_valued_cert
+    fun atSingleValued th ts facts = use (allE (fwd (unf (PedestalDefinitions.lookup_cert "def_single_valued")
       [case concl th of EInject (HP (TpSymbol (_,_,[EInject (HLO (VClass F))]))) => F | _ => err "isSingleValued"]) th) ts) facts
     (* the domain of F is a part of K, from  (x,y) in F ==> x in K *)
     fun domainSub gl F K prove =

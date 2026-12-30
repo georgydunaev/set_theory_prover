@@ -182,7 +182,7 @@ local
          case splitAnd 3 fact of [eq,first,second] => k (first,second,eq) | _ => err "takeApart")) end
   (* first, second : t and u are code terms of c ==> t = u *)
   fun sameTerm first second =
-    let val rule = fwd (unf TypeFormerModels.def_single_valued_cert [codeTermPairs]) thm_code_term_unique
+    let val rule = fwd (unf (PedestalDefinitions.lookup_cert "def_single_valued") [codeTermPairs]) thm_code_term_unique
         val (c,t) = read first val (_,u) = read second
     in use (allE rule [c,t,u]) (both first second) end
   (* fact : DerivesMember(D,c,r),  m : (c,t) in CodeTermPairs ==> Provable(D,<t is a member of r>) *)
