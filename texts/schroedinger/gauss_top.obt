@@ -58,3 +58,26 @@ Schema step_sizes (h B N : Scalar) (h0 : 0 <= h) : Both (h * B + h * h * N <= h 
     (fle_add_both K (h * B) (h * |B|) (h * h * N) (h * h * N) (fmul_le K B (|B|) h h0 (fle_abs K B)) (fle_refl K (h * h * N)))
     (fle_add_both K (-(h * B)) (h * |B|) (h * h * N) (h * h * N) (fle_eq K (h * (-(B))) (-(h * B)) (h * | -(B)|) (h * |B|) (calc h * (-(B)) = -(h * B) by algebra) (eq_map Scalar Scalar (z. h * z) (| -(B)|) (|B|) (fabs_neg K B)) (fmul_le K (-(B)) (| -(B)|) h h0 (fle_abs K (-(B))))) (fle_refl K (h * h * N)))) ;
 End ;
+
+Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (u p : (rel (ring K))) (u0 : fle K (rzero (ring K)) u) (p0 : fle K (rzero (ring K)) p) ;
+open normed_signs K ;
+let four b := (b + b + (b + b)) ;
+let eight b := (four b + four b) ;
+let bend s := (s + (s + s) * (s + s)) ;
+# v is the value at a place where p has grown by s; there v e^(-(p + s)) <= u e^(-p), as at a maximum.
+Schema gap_near_top (v s : Scalar) (q0 : 0 <= p + s) (l : s + s + s + s <= 1) (m : v * d (p + s) <= u * d p) : v - u <= u * bend s :=
+  (gap_of_growth K u v s (value_near_top K d i p s u v p0 q0 l u0 m)) ;
+Schema past_near_top (v h c : Scalar) (h0 : 0 <= h) (c0 : 0 <= c) (q0 : 0 <= p + (-(h * c))) (m : v * d (p + (-(h * c))) <= u * d p) : v - u <= h * (-(u * c) + h * (u * four (c * c))) :=
+  (fle_eq K (v - u) (v - u) (u * bend (-(h * c))) (h * (-(u * c) + h * (u * four (c * c)))) (refl (v - u)) (past_growth K u h c)
+    (gap_near_top K d i u p u0 p0 v (-(h * c)) q0 (four_nonpositive K (-(h * c)) (fneg_nonpos K (h * c) (fmul_nonneg K h c h0 c0))) m)) ;
+Schema sides_near_top (v w h B N : Scalar) (h0 : 0 <= h) (h1 : h <= 1) (N0 : 0 <= N) (k : h * four (|B| + N) <= 1) (q0 : 0 <= p + (h * B + h * h * N)) (q1 : 0 <= p + (-(h * B) + h * h * N))
+    (m : v * d (p + (h * B + h * h * N)) <= u * d p) (m' : w * d (p + (-(h * B) + h * h * N)) <= u * d p) : v + w - (u + u) <= h * h * (u * ((N + N) + eight (B * B)) + h * (u * eight (N * N))) :=
+  (fle_trans K (v + w - (u + u)) (h * h * (u * ((N + N) + eight (B * B)) + h * h * (u * eight (N * N)))) (h * h * (u * ((N + N) + eight (B * B)) + h * (u * eight (N * N))))
+    (fle_eq K ((v - u) + (w - u)) (v + w - (u + u)) (u * bend (h * B + h * h * N) + u * bend (-(h * B) + h * h * N)) (h * h * (u * ((N + N) + eight (B * B)) + h * h * (u * eight (N * N)))) (two_gaps K v w u) (side_growth K u h B N)
+      (fle_add_both K (v - u) (u * bend (h * B + h * h * N)) (w - u) (u * bend (-(h * B) + h * h * N))
+        (gap_near_top K d i u p u0 p0 v (h * B + h * h * N) q0 (four_small K h (|B|) N (h * B + h * h * N) h0 h1 N0 (fst (step_sizes K h B N h0)) k) m)
+        (gap_near_top K d i u p u0 p0 w (-(h * B) + h * h * N) q1 (four_small K h (|B|) N (-(h * B) + h * h * N) h0 h1 N0 (snd (step_sizes K h B N h0)) k) m')))
+    (fmul_le K (u * ((N + N) + eight (B * B)) + h * h * (u * eight (N * N))) (u * ((N + N) + eight (B * B)) + h * (u * eight (N * N))) (h * h) (fmul_nonneg K h h h0 h0)
+      (fle_add_both K (u * ((N + N) + eight (B * B))) (u * ((N + N) + eight (B * B))) (h * h * (u * eight (N * N))) (h * (u * eight (N * N))) (fle_refl K (u * ((N + N) + eight (B * B))))
+        (multiple_kept_below K (h * h) h (u * eight (N * N)) (fmul_nonneg K u (eight (N * N)) u0 (fadd_nonneg K (four (N * N)) (four (N * N)) (top_four_nonneg K (N * N) (fsquare_nonneg K N)) (top_four_nonneg K (N * N) (fsquare_nonneg K N)))) (square_step_below K h h0 h1))))) ;
+End ;
