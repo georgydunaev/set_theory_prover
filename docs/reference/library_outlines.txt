@@ -413,6 +413,10 @@ differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
 differential_geometry/complete_geodesics | Geodesics of a complete metric
+differential_geometry/ray_lands | The rays of the exponential map
+differential_geometry/root_growth | How fast a square root grows along a path
+differential_geometry/smoothed_radius | A smoothed radius around a point
+differential_geometry/short_geodesics | Short geodesics are shortest curves
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
