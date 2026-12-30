@@ -224,7 +224,8 @@ class TestTheoryNotation(unittest.TestCase):
                     "(exists_elim (x. h. ((fn (_ : X) => ((fn (h : (P x)) => ((fn (this : A) => this) h)) h)) x)) e)",
                 "obtain x where h : (P x) and k and l by e show A by (g h k l p)":
                     "(exists_elim (x. p1. ((fn (h : (P x)) => ((fn (this : A) => this) (g h (fst (snd p1)) (snd (snd p1)) p))) (fst p1))) e)",
-                "show (Both A (Both B C)) by p and q and r": "((fn (this : (Both A (Both B C))) => this) (both A (Both B C) p (both B C q r)))",
+                # both names the parts that it proves, so the statement is not written a second time
+                "show (Both A (Both B C)) by p and q and r": "(both A (Both B C) p (both B C q r))",
                 "show (And (h : A) * (P h)) by p and q": "((fn (this : (And (h : A) * (P h))) => this) (pair (h. (P h)) p q))",
                 "show (Exists (x : X) * (Both (P x) A)) with t by p and q":
                     "((fn (this : (Exists (x : X) * (Both (P x) A))) => this) (exists_intro (x. (Both (P x) A)) t (both (P t) A p q)))"}.items():
