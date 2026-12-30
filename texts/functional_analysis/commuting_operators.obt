@@ -11,7 +11,7 @@
 #   So it is enough to look at one s and one s' that are not real.
 #
 # [WHY] The notes go from ii) to iii) through the functional calculus. Here each bounded operator of one side is moved past the unbounded operator of the other side,
-# with the graph in the middle. Definition 2.88 speaks of spectral projections; that part of the theorem is not proved here.
+# with the graph in the middle. Definition 2.88 speaks of spectral projections; that part of the theorem is in commuting_projections.obt.
 # Premises: excluded middle, a HilbertSpace, UniqueChoice, dense domains, and complex 1 = 1 in the field (one).
 use "stone_converse.obt";
 use "unbounded_spectral_sums.obt";

@@ -41,7 +41,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; it is not compared with e^(itA) of the functional calculus, which is open |
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
-| 2.88 to 2.96 | commuting operators, Weyl relation | open |
+| 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
+| 2.90 to 2.96 | the example of Nelson, Weyl relation | open |
 | 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
 
 ## Chapter 3: locally convex spaces
