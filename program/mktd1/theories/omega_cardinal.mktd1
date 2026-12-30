@@ -4,6 +4,7 @@ use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/class_function_values.mktd1";
 use "mktd1/theories/binary_intersection.mktd1";
+use "mktd1/theories/binary_unions.mktd1";
 # omega does not inject into its members, and an ordinal that is not above n is a part of n. So omega is the least ordinal
 # into which omega injects, |omega| = omega.
 section "Omega is a cardinal";

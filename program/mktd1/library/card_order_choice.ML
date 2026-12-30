@@ -9,6 +9,7 @@ use "mktd1/theories/universal_class_tightness.mktd1";
 use "mktd1/theories/omega_cardinal.mktd1";
 use "mktd1/library/class_injection_bounds.ML";
 use "mktd1/library/von_neumann_stages.ML";
+use "mktd1/theories/recursion_approximations.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))

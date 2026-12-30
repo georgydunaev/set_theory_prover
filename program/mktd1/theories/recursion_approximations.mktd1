@@ -5,6 +5,7 @@ use "mktd1/theories/binary_unions.mktd1";
 use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/theories/recursion_coherence.mktd1";
 use "mktd1/theories/regularity.mktd1";
+use "mktd1/theories/ordinals_inductive.mktd1";
 # Transfinite recursion on the ordinals. Two approximations agree where both are defined, so the approximations on the
 # successors of the members of A have one union, a class function on A that satisfies the recursion law. For an ordinal A
 # this is an approximation on A, and for A = ON it is the solution. No step uses the axiom of choice.

@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/library/union_from_tarski.ML";
+use "mktd1/library/limit_ordinals.ML";
 use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/ordinal_successor.mktd1";
@@ -65,6 +66,12 @@ proof
     show x in a \/ x = a by orI2 {x in a} (andE2 (fwd (elem def_singleton [a] [x]) h));
   qed;
   show x in a \/ x = a by orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) m)) l r;
+qed;
+
+lemma thm_limit_ordinal_successor : forall b c. isLimitOrd(b) --> c in b --> (c u+ {c}) in b
+proof
+  take b c; assume h : isLimitOrd(b); assume m : c in b;
+  show (c u+ {c}) in b by use (inst (andE2 (fwd (lem_limit_ordinal_expanded [b]) h)) [c]) m;
 qed;
 
 lemma lem_ordinal_class_cases : forall A. isOrdClass(A) --> A in ON \/ A = ON

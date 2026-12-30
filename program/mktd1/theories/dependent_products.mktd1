@@ -4,6 +4,7 @@ use "mktd1/theories/class_function_values.mktd1";
 use "mktd1/library/type_former_models.ML";
 use "mktd1/library/family_equality.ML";
 use "mktd1/theories/ordinal_unions.mktd1";
+use "mktd1/theories/binary_unions.mktd1";
 # The sum and the product of a family of sets are sets. The members of the product Pi(F) are the functions f on Dom(F) with
 # f(x) in F(x), and each class function with such values gives exactly one of them.
 section "Dependent products of sets";

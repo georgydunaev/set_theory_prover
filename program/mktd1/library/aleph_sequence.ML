@@ -11,6 +11,7 @@
    K c= A(c), and either K = A(c) or K in A(c).  Every a is a subclass of A(a), so K in A(succ K). *)
 use "mktd1/library/cardinal_powers.ML";
 use "mktd1/theories/cardinal_induction_cases.mktd1";
+use "mktd1/theories/ordinal_iteration.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in

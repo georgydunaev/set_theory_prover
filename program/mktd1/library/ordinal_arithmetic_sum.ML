@@ -4,6 +4,8 @@
      z in a + b  <->  z in a \/ exists c. c in b /\ z = a + c
    by induction on ON, without a split into zero, successor and limit cases. *)
 use "mktd1/library/ordinal_arithmetic_iteration.ML";
+use "mktd1/theories/omega_ordinal.mktd1";
+use "mktd1/theories/ordinal_iteration.mktd1";
 structure OrdinalArithmeticKit =
 struct
 local

@@ -7,6 +7,7 @@
 use "mktd1/library/class_injection_bounds.ML";
 use "mktd1/library/universe_hierarchy_closure.ML";
 use "mktd1/theories/set_rank.mktd1";
+use "mktd1/theories/omega_ordinal.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
