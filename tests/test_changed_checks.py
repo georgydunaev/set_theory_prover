@@ -27,6 +27,9 @@ class ChangedChecks(unittest.TestCase):
     def test_time_limit(self):
         self.assertEqual(changed_checks.run(["sh", "-c", "echo begun; sleep 1000 & wait"], 1), (None, "begun\n"))
 
+    def test_no_input(self):
+        self.assertEqual(changed_checks.run(["cat"], 5), (0, ""))
+
 
 if __name__ == "__main__":
     unittest.main()
