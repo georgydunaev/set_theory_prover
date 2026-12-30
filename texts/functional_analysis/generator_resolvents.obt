@@ -8,6 +8,7 @@
 # Proved:
 # - moved_primitive: T(q) F(t) = F(t + q) - F(q), and moved_twice: T(q) M(t) = M(t + q) - M(q) - t F(q);
 # - twice_primitive_slope: M(h) is in the domain, with A M(h) = h w - F(h);
+# - orbit_primitive_slope: F(h) is in the domain, with A F(h) = w - T(h) w;
 # - twice_primitive_near: |M(h) - h F(h)| <= 3/4 h^2 |w|. So x = M(h)/h^2 solves x + h A x = w up to 3/4 |w|.
 #
 # [WHY] The books take the integral of e^(-s/h) T(s) w over all times s >= 0. Here the times go up to h only and the weight is 1 - s/h, which needs neither an
@@ -402,5 +403,47 @@ Schema twice_primitive_near (M : Path K E) (m : IsTwicePrimitive K E F b M) (h :
     (twice_drift em K E complete T l g c w b F f M m h (half * h) h ((h - half * h) * |w|_E) (half_part_nonneg K E h h0) (half_part_below K E h h0) (fle_refl K h) hb
       (fle_refl K ((h - half * h) * |w|_E)))
     (twice_vectors K E h (M h) (F h) (M 0) (snd m))) ;
+
+# F(h) is in the domain of A, and A F(h) = w - T(h) w
+Schema orbit_step_near (h q e : Scalar) (q0 : 0 <= q) (h0 : 0 <= h) (hq : h + q <= b)
+    (n : IsNear K E (q * (half * e)) (F (h + q) -_E F h) (q \Scaling_E ((T h) w))) (k : IsNear K E (q * (half * e)) (F q) (q \Scaling_E ((T 0) w)))
+    : IsNear K E (q * e) ((T q) (F h)) (F h -_E q \Scaling_E (w -_E (T h) w)) :=
+  proof
+    have two : IsNear K E (q * (half * e) + q * (half * e)) (F (h + q) -_E F h -_E F q) (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w)) by
+      (near_difference K E (q * (half * e)) (q * (half * e)) (F (h + q) -_E F h) (q \Scaling_E ((T h) w)) (F q) (q \Scaling_E ((T 0) w)) n k)
+    have zero : IsNear K E 0 (F h) (F h) by near_itself K E 0 (fle_refl K 0) (F h) (F h) (refl (F h))
+    have left : F h +_E (F (h + q) -_E F h -_E F q) =_E (T q) (F h) by
+      (eq_trans (Vec E) (F h +_E (F (h + q) -_E F h -_E F q)) (F (h + q) -_E F q) ((T q) (F h)) (calc F h +_E (F (h + q) -_E F h -_E F q) =_E F (h + q) -_E F q by algebra)
+        (eq_sym (Vec E) ((T q) (F h)) (F (h + q) -_E F q) (moved_primitive em K E complete T l g c w b F f q h q0 h0 hq)))
+    have right : F h +_E (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w)) =_E F h -_E q \Scaling_E (w -_E (T h) w) by
+      (calc F h +_E (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w)) =_E F h +_E (q \Scaling_E ((T h) w) -_E q w) by (fst g) w at (T 0) w
+        =_E F h -_E (q w -_E q \Scaling_E ((T h) w)) by algebra
+        =_E F h -_E q \Scaling_E (w -_E (T h) w) by sym scaled_sub K E q w ((T h) w))
+    show IsNear K E (q * e) ((T q) (F h)) (F h -_E q \Scaling_E (w -_E (T h) w)) by
+      (near_replaced K E (q * e) (F h +_E (F (h + q) -_E F h -_E F q)) ((T q) (F h)) (F h +_E (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w))) (F h -_E q \Scaling_E (w -_E (T h) w)) left right
+        (near_less K E (0 + (q * (half * e) + q * (half * e))) (q * e)
+          (fle_of_eq K (0 + (q * (half * e) + q * (half * e))) (q * e)
+            (eq_trans Scalar (0 + (q * (half * e) + q * (half * e))) (q * (half * e + half * e)) (q * e) (calc 0 + (q * (half * e) + q * (half * e)) = q * (half * e + half * e) by algebra)
+              (eq_map Scalar Scalar (z. q * z) (half * e + half * e) e (fhalf_sum K e))))
+          (F h +_E (F (h + q) -_E F h -_E F q)) (F h +_E (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w)))
+          (near_sum K E 0 (q * (half * e) + q * (half * e)) (F h) (F h) (F (h + q) -_E F h -_E F q) (q \Scaling_E ((T h) w) -_E q \Scaling_E ((T 0) w)) zero two)))
+  qed ;
+
+Schema orbit_primitive_slope (h : Scalar) (h0 : 0 <= h) (hb : h < b) : HasSlope0 K E T (F h) (w -_E (T h) w) :=
+  (fn (e : Scalar) (e0 : 0 < e) => ((fn (e20 : 0 < half * e) => (exists_elim
+      (d1. n1. (exists_elim
+        (d2. n2. (exists_elim
+          (d. n. (exists_intro (d. Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) -> IsNear K E (q * e) ((T q) (F h)) (F h -_E q \Scaling_E (w -_E (T h) w)))) d
+            (both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) -> IsNear K E (q * e) ((T q) (F h)) (F h -_E q \Scaling_E (w -_E (T h) w))) (fst n)
+              (fn (q : Scalar) (q0 : 0 <= q) (qd : q <= d) =>
+                ((fn (hq : h + q <= b) =>
+                    (orbit_step_near em K E complete T l g c w b F f h q e q0 h0 hq
+                      ((snd n1) q q0 (fle_trans K q d d1 qd (fst (fst (snd n)))) hq)
+                      ((snd n2) q q0 (fle_trans K q d d2 qd (snd (fst (snd n)))) (fle_trans K q (h + q) b (second_below_sum em K E complete T l g c w b F f h q h0) hq))))
+                  (within_rest em K E complete T l g c w b F f h q (fle_trans K q d (b - h) qd (snd (snd (snd n))))))))))
+          (four_below em K E complete T l g c w b F f d1 d2 (b - h) (b - h) (fst n1) (fst n2) (fsub_pos K h b hb) (fsub_pos K h b hb))))
+        (step_from_zero em K E complete T l g c w b F f (fle_trans K 0 h b h0 (fst hb)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) (half * e) e20)))
+      (step_right em K E complete T l g c w b F f (fn (t : Scalar) => (T t) w) F (fst f) h h0 (fst hb) (half * e) e20)))
+    (fmul_pos K half e (fhalf_pos K) e0))) ;
 
 End ;
