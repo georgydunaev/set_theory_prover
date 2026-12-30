@@ -18,8 +18,15 @@ use "operators.obt";
 Section (H : AbelianGroup) ;
 open groups_signs ;
 
+# P applied twice is the same as P applied once; P is a map from H to H.
+# Example: P(x1, x2) = (x1, 0) on R^2; the identity.
+# Counterexample: P x = 2 x on R.
 abbrevFm Idempotent (P : Map H H) := (Forall (x : el H) -> P (P x) =_H P x) ;
+
 # a projection, not necessarily orthogonal
+# P is a map from H to H that is additive and idempotent.
+# Example: P(x1, x2) = (x1, 0) on R^2; also P(x1, x2) = (x1 + x2, 0), which is not orthogonal.
+# Counterexample: the constant map P x = 1 on R is idempotent, but not additive.
 abbrevFm IsProjection (P : Map H H) := Both (Additive H H P) (Idempotent H P) ;
 
 # x - P x is in the kernel of P

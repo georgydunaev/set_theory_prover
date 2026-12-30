@@ -25,6 +25,9 @@ PAIRS = f'''# texts/base/pairs.obt
 use "{REPO}/program/mktd3/theories/mktd3_types.obt";
 
 # the same element
+# Example: x and x,
+# for each x.
+# Counterexample: 0 and 1.
 abbrevFm Same (A : type) (x : A) (y : A) := (Id A x y) ;
 Schema same (A : type) (x : A) : (Same A x x) :=
   (refl A x) ;
@@ -49,8 +52,10 @@ class LibraryOutlines(unittest.TestCase):
         self.assertIn("# Said of the file.", one)
         self.assertNotIn("Not on the page", one)
         self.assertIn('  <span class="ol-comment"># the same element</span>', one)
-        self.assertIn('<a class="ol-name" href="../texts/base/pairs.html#L9">same</a>', one)
-        self.assertIn('href="../texts/base/pairs.html#L10" data-last="L10"', one)
+        said = [one.index(text) for text in ("# the same element", ' := ', "# Example: x and x,", "# for each x.", "# Counterexample: 0 and 1.")]
+        self.assertEqual(said, sorted(said), "the examples stand after the statement")
+        self.assertIn('<a class="ol-name" href="../texts/base/pairs.html#L12">same</a>', one)
+        self.assertIn('href="../texts/base/pairs.html#L13" data-last="L13"', one)
         self.assertIn('href="#Same"', one)
         self.assertIn('href="../MKTD3/outline.html"', one)
         self.assertIn('href="../One/outline.html#Same"', two)

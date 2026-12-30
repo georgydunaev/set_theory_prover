@@ -61,6 +61,7 @@ class Files:
         self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
         self.notations = {}   # path -> its Notation blocks
         self.direct = {}
+        self.closures = {}    # path -> its closure. [WHY] Without it each way through the `use` lines is walked: minutes for texts/.
         self.keys = {}
         self.checked = {}     # path -> its verdicts, or None if the check did not end: the checks made with this object
         self.seconds = {}     # path -> the time of that check
@@ -80,6 +81,8 @@ class Files:
         path = os.path.realpath(path)
         if path in above:
             raise UseError("files use each other: " + " -> ".join(os.path.basename(p) for p in above + (path,)))
+        if path in self.closures:
+            return list(self.closures[path])
         text = None
         if path not in self.texts:
             try:
@@ -97,6 +100,7 @@ class Files:
                 self.texts[path], self.notations[path] = theory_notation.written_out(text, known, path)
             except theory_notation.NotationError as e:
                 raise UseError(str(e)) from e
+        self.closures[path] = order + [path]
         return order + [path]
 
     def whole(self, path):

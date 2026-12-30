@@ -14,16 +14,37 @@ use "complement.obt";
 Section (H : AbelianGroup) (K : AbelianGroup) ;
 open groups_signs ;
 
+# f is a map from the vectors H to the scalars K that keeps sums and multiples; scale is the multiplication of a vector by a scalar, mul that of two
+# scalars.
+# Example: f(x1, x2) = x1 + 2 x2 on R^2.
+# Counterexample: the norm on R^2, as |x + y| is not always |x| + |y|.
 abbrevFm LinearFunctional (scale : Scaling K H) (mul : Scaling K K) (f : Map H K) :=
   (And (a : Additive H K f) * (Forall (c : el K) (x : el H) -> f ((scale c) x) =_K (mul c) (f x))) ;
+
+# The subset of all x of H with f x = 0; f is a map from H to K.
+# Example: the kernel of f(x1, x2) = x1 + 2 x2 is the line of the multiples of (2, -1).
 abbrevTerm Kernel (f : Map H K) : Subset H := (fn (x : el H) => f x =_K 0_K) ;
-# z is orthogonal to the kernel of f, and r is the inverse of <z, z>
+
+# z is orthogonal to every x with f x = 0; g is the inner product.
+# Example: for f(x1, x2) = x1 + 2 x2 on R^2, z = (1, 2).
+# Counterexample: z = (1, 0) for the same f, as <z, (2, -1)> = 2.
 abbrevFm KernelNormal (g : Form H K) (f : Map H K) (z : el H) := (Perp H K g (Kernel H K f)) z ;
+
+# z is orthogonal to the kernel of f, and r is the inverse of <z, z>; one is the number 1, mul the product of two scalars.
+# Example: for f(x1, x2) = x1 + 2 x2 on R^2, z = (1, 2) and r = 1/5.
+# Counterexample: z = 0, as r <z, z> = 0 for every r.
 abbrevFm UnitNormal (mul : Scaling K K) (one : el K) (g : Form H K) (f : Map H K) (r : el K) (z : el H) :=
   (And (p : KernelNormal H K g f z) * (mul r) ((g z) z) =_K one) ;
+
+# The vector conj(r f(z)) z, which represents f if z and r are as in UnitNormal.
+# Example: for f(x1, x2) = x1 + 2 x2, z = (1, 2) and r = 1/5 it is (1, 2), as f(z) = 5.
 abbrevTerm RieszVector (conj : Map K K) (scale : Scaling K H) (mul : Scaling K K) (f : Map H K) (r : el K)
     (z : el H) : el H := (scale (conj ((mul r) (f z)))) z ;
+
 # f x = <y, x> for all x
+# y is a vector of H, f a map from H to K, g the inner product.
+# Example: y = (1, 2) represents f(x1, x2) = x1 + 2 x2 on R^2.
+# Counterexample: no y represents f(x) = x^2 on R, as <y, x> is linear in x.
 abbrevFm Represents (g : Form H K) (y : el H) (f : Map H K) := (Forall (x : el H) -> f x =_K (g y) x) ;
 
 End ;
@@ -31,7 +52,13 @@ End ;
 Section (K : AbelianGroup) ;
 open groups_signs ;
 
+# a b = b a for the product mul of the scalars K.
+# Example: the real and the complex numbers.
+# Counterexample: the quaternions, where i j = k, but j i = -k.
 abbrevFm Commutative (mul : Scaling K K) := (Forall (a b : el K) -> (mul a) b =_K (mul b) a) ;
+
+# conj is the conjugation of K, mul the product, one the number 1.
+# Example: the complex numbers with their conjugation; the real numbers with the identity.
 abbrevFm ConjugateLaws (conj : Map K K) (mul : Scaling K K) (one : el K) :=
   (And (i : Involution K conj) (c : Commutative K mul) * UnitLaws K mul one) ;
 

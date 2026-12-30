@@ -34,6 +34,7 @@ REST = "Further files"
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|abbrev\w+)\s+([^\s:(]+)")
+EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
 LOADS = ("shared/libs/000_use_all_libs.ML", "shared/html/html_common.ML", "shared/html/minimal_system_pages.ML", "obt/obt_type_checker.ML",
          "obt/obt_files.ML", "obt/site/mktd3_pages.ML", "obt/site/library_rows.ML")
@@ -100,6 +101,12 @@ def comments(text):
             above.setdefault(m[1], block)
         block = block + [line] if line.startswith("#") and not re.match(r"#\s*-{3,}", line) else []
     return head, above
+
+
+def explained(lines):
+    """The comment above a block in two parts: what stands before the statement, and the examples, which stand after it."""
+    first = next((i for i, line in enumerate(lines) if EXAMPLE.match(line)), len(lines))
+    return lines[:first], lines[first:]
 
 
 def proof_lines(text):
@@ -194,11 +201,12 @@ class Outlines:
         out, said, unknown = [], set(), set()
         for i, (kind, row, symbol, statement) in enumerate(self.rows[path], 1):
             line = lines.get(row) or lines.get(re.sub(r"(_computation|_uniqueness)?(_\d+)?$", "", row)) or lines[symbol]
-            notes = [] if symbol in said else above.get(symbol, [])
+            notes, examples = explained([] if symbol in said else above.get(symbol, []))
             said.add(symbol)
             out.append(f'<span id="{html.escape(self.ids[path][row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{kind} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>\n' +
-                       "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n")
+                       "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n" +
+                       "".join("  " + comment(n) for n in examples))
             if row in proofs:
                 first, last = proofs[row]
                 out.append(f'<span class="ol-proof">Proof. <a class="ol-dots" href="{page}#L{first}" data-last="L{last}" title="Show the proof">'
