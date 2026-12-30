@@ -31,7 +31,8 @@ a line in `base_rocq_files.ML` and in `FILES` of the tool.
 - What Rocq checks: that the theorems follow from `base_axioms.v`. It does not check the pedestal's own
   steps, nor that `base_axioms.v`, the definitions and the statements say the same as BASE. A reader compares
   these three; `Print Assumptions` after each theorem lists the axioms that it rests on, and the tool refuses
-  any that `base_axioms.v` does not declare. No theorem rests on `global_choice`.
+  any that `base_axioms.v` does not declare. No exported proof rests on
+  `global_choice`. The theorems of the pages that only restate an axiom, such as `global_choice` itself, are not exported again.
 - `inst_term` and `inst_meta` are not declared: a theorem with free names and metavariables is a
   function of them, so an instance is an application. The side condition of `allI` is a type: the
   hypotheses `G` are fixed before `x`.

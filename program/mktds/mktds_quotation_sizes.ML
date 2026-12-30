@@ -22,7 +22,7 @@ struct
     val h0 = M.tree [] zero
     val closed = E.closed_numeral
     val quotation = Pr.quotation
-    val quotation_closed = fn h => MKTDSExtensionTrees.closed_number (MKTDSExtensionTrees.quotation_number h)
+    val quotation_closed = MKTDSExtensionTrees.quotation_closed
   in
     (* ---- a bound for the quotation of a tree ----
        [WHY] The number of a pair grows with the numbers of its parts, so the bound is calculated along the tree. *)

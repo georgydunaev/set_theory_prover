@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The fixpoint of docs/want/SELF_HOSTING_PLAN.md: the program that obt_extract.ML writes from
 program/obt/obt_type_checker.obt writes, from the same file, the same program. The extractor in that file
-(extract) also gives the text or the error of obt_extract.ML on every .obt file of the repository
+(extract) also gives the text or the error of obt_extract.ML on every .obt file of whole_files
 and on texts that it refuses or that are easy to get wrong, and the search for left sides that a program cannot decide (leftProblems)
 finds in all of them what obt_left_sides.ML finds."""
 

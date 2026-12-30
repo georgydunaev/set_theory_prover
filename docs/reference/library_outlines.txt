@@ -433,8 +433,12 @@ mktds/mktds_arithmetic_truth | Truth of formulas with bounded quantifiers
 It means that Peano arithmetic proves the formula with numerals put for its variables. Such a formula is proved or refuted.
 mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
+mktds/mktds_added_axioms | A theory with a class of axioms
+theory_with_axioms(d, z) is the coded theory d with the members of z as axioms. It proves c exactly if d proves k ⟶ c for a conjunction k of members of z.
+mktds/mktds_set_theory | ZF with numbers as a coded theory
+set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-50 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+70 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
@@ -485,12 +489,16 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_set_provability | ZF proves its own consistency scheme
+For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom
 "c is provable from a" says that a ⟶ c is provable. If b is a provability operator of d with fixed points, this is one of d with the axiom a.
 mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
+mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
+If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability

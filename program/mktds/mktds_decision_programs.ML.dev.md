@@ -17,7 +17,7 @@ The theorem `selector_is_primitive_recursive`: one program gives for each numera
 - `[WHY]` A program sees only if a tree is a pair or a leaf: it can not tell the leaf ∅ from the leaf {∅}. So an answer is a flag, ∅ for yes and (∅, ∅) for no, with a proof
   (`isChoiceUnder`).
 - `[WHY]` No program follows the code of a formula. For a formula that is given, the ML code goes through it and uses for each connective one theorem of the form "if a and b
-  are decidable, so is a ∧ b" (`isDecidable`). The formula with all 50 rules, `code_step`, is one such formula (`step_is_decidable`).
+  are decidable, so is a ∧ b" (`isDecidable`). The formula with all 70 rules, `code_step`, is one such formula (`step_is_decidable`).
 - A *context* is a program m that takes (x, c) to the formula "c under the assumptions x". `[WHY]` The step from a formula p(y) to "for all y up to t, p(y)" needs p(k) for
   each numeral k. With "for all y, if y = k, then p(y)" for p(k) no substitution is calculated: y stays, and y = k is an assumption (`context_layer`).
 - `run`: what one program does with one input. `exists_program` makes from a run for the input (x1, ..., xn) the theorem that one program does this for all inputs. In a proof by

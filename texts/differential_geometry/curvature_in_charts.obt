@@ -18,10 +18,7 @@ open group_signs G ;
 
 Schema law_parts (dd dc g g' : E) (e : g = dd + g') : dd + dc + g' = dc + g :=
   calc dd + dc + g'
-    = dc + (dd + g')
-        by (calc dd + dc + g'
-          = dc + dd + g'    by gcomm G dd dc
-          = dc + (dd + g')  by gassoc G dc dd g')
+    = dc + (dd + g')  by algebra
     = dc + g          by sym e ;
 
 End ;

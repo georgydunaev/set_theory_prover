@@ -70,16 +70,16 @@ logic with equality: every variable stands for a set, and there are no classes, 
 symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and by the theory file
 `program/obt/zfct.obt`, which states them with the rules of logic. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
-The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. That it is consistent with
-ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of the first proof are in
-`texts/continuum_hypothesis/`). That ZFC + CH is consistent is proved in Lean, by forcing: `consistent_ZFC_CH` in
+The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. If ZFCT is consistent, then so is ZFCT
+with it, and ZFCT with its negation: `docs/explain/papers/zfct/` (on paper). For the first, `texts/continuum_hypothesis/` proves the axioms
+of ZFCT and CH in the constructible sets; two inductions, on derivations and on formulas, stay on paper. That ZFC + CH is consistent is proved in Lean, by forcing: `consistent_ZFC_CH` in
 `formal/lean/ContinuumHypothesis/Main.lean`.
 
 **ROCQ**, **LEAN3** and **LEAN4** (operator, 2026-12-17 and 2026-12-25) are the type theories of the proof assistants
 Rocq, Lean 3 and Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
 file (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`), which has instances of the scheme of inductive types,
 not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN3 and LEAN4 have no
-cumulativity; they have definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
+cumulativity; they have definitional proof irrelevance (in the file only an axiom about equality, `proof_irrel`),
 quotients and three axioms. LEAN3 is the theory of Carneiro's thesis; LEAN4 is that of Lean 4.38, which has eta for
 structures, eliminates `Acc` only into propositions, and has no quotient that is a proposition. There is no `.mktd3` theory of these names, and no theorem of the MKTD systems
 is proved again in them. `formal/rocq/`, `formal/lean/` and `program/base/base_rules.v` are something else: text
@@ -113,8 +113,8 @@ reversal, which the interval of AnTT does not have. Both files are a part of the
 
 **SimplexTT** (operator, 2026-12-27) is the type theory of the simplexes of every dimension, a directed type theory whose rules `tools/theory_factory.py`
 wrote from the category of simplexes. It is given by its rules (`docs/reference/rules/simplextt_rules.tex`) and by the theory file `program/obt/simplextt.obt`,
-which uses `program/obt/categories/simplexes_theory.obt` and has no axiom. The rules of the simplexes are proved to hold in the simplicial sets; for functions, equality
-and numbers this is argued on paper. It has no univalence. `docs/explain/THEORY_FACTORY.md` explains the factory.
+which uses `program/obt/categories/simplexes_theory.obt` and has no axiom. The rules of the simplexes are proved to hold in the simplicial sets; for functions, equality,
+numbers and a part of the induction over the point this is argued on paper. It has no univalence. `docs/explain/THEORY_FACTORY.md` explains the factory.
 
 **ISABELLE** (operator, 2026-12-25) is the logic of the proof assistant Isabelle, release Isabelle2026: the framework Pure, intuitionistic
 higher-order logic with implication, universal quantification and equality, and in it the object logic HOL, given by types, constants and axioms,
@@ -361,7 +361,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   Quantifier instances follow the same stratification: `ForaL`/`ExisR` instantiate an
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in
   `tests/sml_slices/slice_h_refusals.ML`, gate step 4d).
-  This rules out both a Tarski liar sentence and a Löb fixed point.
+  This refuses the known constructions of a Tarski liar sentence and of a Löb fixed point
+  (`docs/reference/models/mktd1_model.tex`); that no other one works rests on the soundness proof (section 2).
   Numbered strata are not adopted (operator, 2026-11-28): the pedestal stays small; formulas that
   cannot be meant are rejected by a checking algorithm that raises an exception (`docs/reference/syntaxes/mktd1_syntax.tex`, GitLab #8104).
 

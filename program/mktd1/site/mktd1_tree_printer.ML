@@ -491,9 +491,8 @@ struct
 
   fun ascii_sign text =
     let val (before_, core, after) = blanks text
-    in if core = g_element_of orelse core = g_not_an_element_of orelse is_ansii_binary_infix_op core
-       then " " ^ trim_spaces (unicode_op_to_ansii core) ^ " "
-       else before_ ^ (if Char.isAlpha (String.sub (core, 0)) then word_to_ansii core else unicode_op_to_ansii core) ^ after end
+        val ascii = sign_to_ansii core
+    in if String.isPrefix " " ascii andalso String.isSuffix " " ascii then ascii else before_ ^ ascii ^ after end
   fun ascii_text (m, text) = case m of Sign _ => ascii_sign text | RuleComma => text | _ => unicode_str_to_ansii text
 
   val rule_open = htSpanOpenA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] ^

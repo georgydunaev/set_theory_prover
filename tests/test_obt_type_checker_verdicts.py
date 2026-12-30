@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stages 1 and 2 of docs/want/SELF_HOSTING_PLAN.md: the type checker written as a theory file
 (program/obt/obt_type_checker.obt), extracted as a program, gives the verdicts of obt_type_checker.ML on every
-.obt file of the repository, its own file too, and on theories with faults. Both count the same steps."""
+.obt file of whole_files, its own file too, and on theories with faults. Both count the same steps."""
 
 import os
 import sys
@@ -24,7 +24,7 @@ fun premisesV ps = now (list (ty "Premise") (List.map premiseV ps));
 fun ruleV ({ premises, subject, other, ty = a } : T.Rule) =
   C ("rule", [premisesV premises, now (tm subject), now (optionV other), now (tm a)]);
 fun rulesV rs = now (list (ty "Rule") (List.map ruleV rs));
-fun theoryV ({ typings, equations, sorts, inclusions, theorems } : T.Theory) =
+fun theoryV ({ typings, equations, sorts, inclusions, theorems, ... } : T.Theory) =
   now (C ("theory", [rulesV typings, rulesV equations, rulesV sorts, rulesV inclusions, now (typedV theorems)]));
 val start = now (C ("st", [now (N 0), now (N 0), now (C ("nil", [ty "Inferred"]))]));
 fun ending word = now (L (2, fn [_, s] => C (word, [s]) | _ => raise Fail "ending"));

@@ -35,6 +35,7 @@ struct
     fun is_tree_point t = unfold [] (tree_point t)
     fun quotation_number ht = allInE Pr.number_of_quotation ht                       (* |- isNumberOf(tree_quotation(t), t) *)
     fun closed_number h = #2 (C.number_parts h)
+    val quotation_closed = closed_number o quotation_number
     fun term_of_closed h = allInE E.closed_terms_are_terms h
     val number_has_point =              (* isNumberOf(c, t), and c has the value m: the point of the tree t is m *)
       let

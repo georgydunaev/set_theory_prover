@@ -288,13 +288,7 @@ Schema squares_difference (x x' : Vec) (e : Real) (e0 : 0_R <=_R e)
       (eq_sym Real
         (sqnorm x' -_R (sqnorm x' -_R sqnorm x))
         (sqnorm x)
-        (calc sqnorm x' -_R (sqnorm x' -_R sqnorm x)
-          =_R sqnorm x' +_R (-_R sqnorm x' +_R sqnorm x)
-              by (calc -_R (sqnorm x' -_R sqnorm x)
-                =_R -_R sqnorm x' -_R (-_R sqnorm x)
-                    by group_neg_add (additive (ring Reals)) (sqnorm x') (-_R sqnorm x)
-                =_R -_R sqnorm x' +_R sqnorm x        by group_neg_neg (additive (ring Reals)) (sqnorm x))
-          =_R sqnorm x                                    by ring_add_neg_cancel (ring Reals) (sqnorm x') (sqnorm x))))
+        (calc sqnorm x' -_R (sqnorm x' -_R sqnorm x) =_R sqnorm x by algebra)))
     (fle_add_both Reals (sqnorm x') (sqnorm x') (-_R (sqnorm x' -_R sqnorm x)) e
       (fle_refl Reals (sqnorm x'))
       (fle_trans Reals (-_R (sqnorm x' -_R sqnorm x)) (fabs Reals (sqnorm x' -_R sqnorm x)) e

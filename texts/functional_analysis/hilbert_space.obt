@@ -48,26 +48,11 @@ Schema freciprocal_small (d : Scalar) (p : Positive K d) (N : Nat) (h : inv d < 
     (freciprocal K (nadd N k) * d * fnat K (succ (nadd N k)))
     d
     (calc freciprocal K (nadd N k) * d * inv d
-      = freciprocal K (nadd N k) * (inv d * d)
-          by (calc freciprocal K (nadd N k) * d * inv d
-            = d * (freciprocal K (nadd N k) * inv d)
-                by (calc freciprocal K (nadd N k) * d * inv d
-                  = d * freciprocal K (nadd N k) * inv d    by rmul_comm Ring (freciprocal K (nadd N k)) d
-                  = d * (freciprocal K (nadd N k) * inv d)  by rmul_assoc Ring d (freciprocal K (nadd N k)) (inv d))
-            = freciprocal K (nadd N k) * (inv d * d)
-                by sym (calc freciprocal K (nadd N k) * (inv d * d)
-                  = freciprocal K (nadd N k) * (d * inv d)  by rmul_comm Ring (inv d) d
-                  = d * (freciprocal K (nadd N k) * inv d)
-                      by ring_mul_left_comm Ring (freciprocal K (nadd N k)) d (inv d)))
+      = freciprocal K (nadd N k) * (inv d * d)  by algebra
       = freciprocal K (nadd N k) * 1            by finv_left K d (fpos_ne_zero K d p)
       = freciprocal K (nadd N k)                by ring_one_right Ring (freciprocal K (nadd N k)))
     (calc freciprocal K (nadd N k) * d * fnat K (succ (nadd N k))
-      = d * (freciprocal K (nadd N k) * fnat K (succ (nadd N k)))
-          by (calc freciprocal K (nadd N k) * d * fnat K (succ (nadd N k))
-            = d * freciprocal K (nadd N k) * fnat K (succ (nadd N k))
-                by rmul_comm Ring (freciprocal K (nadd N k)) d
-            = d * (freciprocal K (nadd N k) * fnat K (succ (nadd N k)))
-                by rmul_assoc Ring d (freciprocal K (nadd N k)) (fnat K (succ (nadd N k))))
+      = d * (freciprocal K (nadd N k) * fnat K (succ (nadd N k)))  by algebra
       = d * 1
           by (finv_left K (fnat K (succ (nadd N k)))
             (fpos_ne_zero K (fnat K (succ (nadd N k))) (fnat_succ_pos K (nadd N k))))

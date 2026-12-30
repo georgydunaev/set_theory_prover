@@ -46,6 +46,23 @@ class Problem(Exception):
 # ---- ("p",NAME,args) and FALSE. A term is a name (str), a bound variable (int, de Bruijn) or a variable of a clause
 # ---- (("?",n)). An argument of ("p",..) may also be ("lam",n,A).
 
+def map_terms(f, term, k=0):
+    """f with term(t, d) in place of each term t, where d is k and the number of binders above t."""
+    o = f[0]
+    if o in ("in", "eq"):
+        return (o, term(f[1], k), term(f[2], k))
+    if o in ("and", "or", "imp", "iff"):
+        return (o, map_terms(f[1], term, k), map_terms(f[2], term, k))
+    if o == "not":
+        return (o, map_terms(f[1], term, k))
+    if o in ("all", "ex"):
+        return (o, map_terms(f[1], term, k + 1))
+    if o == "p":
+        return (o, f[1], tuple(("lam", a[1], map_terms(a[2], term, k + a[1])) if isinstance(a, tuple) and a[0] == "lam"
+                               else term(a, k) for a in f[2]))
+    return f
+
+
 def inst(f, terms, k=0):
     """f with the outermost bound variables k, k+1, ... replaced: 0 by terms[0] and so on."""
     n = len(terms)
@@ -58,42 +75,12 @@ def inst(f, terms, k=0):
                 r = terms[t - k]
                 return r + k if isinstance(r, int) else r
         return t
-
-    def go(f, k):
-        o = f[0]
-        if o in ("in", "eq"):
-            return (o, term(f[1], k), term(f[2], k))
-        if o in ("and", "or", "imp", "iff"):
-            return (o, go(f[1], k), go(f[2], k))
-        if o == "not":
-            return (o, go(f[1], k))
-        if o in ("all", "ex"):
-            return (o, go(f[1], k + 1))
-        if o == "p":
-            return (o, f[1], tuple(("lam", a[1], go(a[2], k + a[1])) if isinstance(a, tuple) and a[0] == "lam"
-                                   else term(a, k) for a in f[2]))
-        return f
-    return go(f, k)
+    return map_terms(f, term, k)
 
 
 def rename(f, table):
     """f with free names or clause variables replaced by the table (values are names or clause variables)."""
-    def term(t):
-        return t if isinstance(t, int) else table.get(t, t)
-
-    def go(f):
-        o = f[0]
-        if o in ("in", "eq"):
-            return (o, term(f[1]), term(f[2]))
-        if o in ("and", "or", "imp", "iff"):
-            return (o, go(f[1]), go(f[2]))
-        if o in ("not", "all", "ex"):
-            return (o, go(f[1]))
-        if o == "p":
-            return (o, f[1], tuple(("lam", a[1], go(a[2])) if isinstance(a, tuple) and a[0] == "lam" else term(a)
-                                   for a in f[2]))
-        return f
-    return go(f)
+    return map_terms(f, lambda t, k: t if isinstance(t, int) else table.get(t, t))
 
 
 def abstract(f, names):
@@ -102,22 +89,12 @@ def abstract(f, names):
         if isinstance(t, int):
             return t + len(names) if t >= k else t
         return names.index(t) + k if t in names else t
+    return map_terms(f, term)
 
-    def go(f, k):
-        o = f[0]
-        if o in ("in", "eq"):
-            return (o, term(f[1], k), term(f[2], k))
-        if o in ("and", "or", "imp", "iff"):
-            return (o, go(f[1], k), go(f[2], k))
-        if o == "not":
-            return (o, go(f[1], k))
-        if o in ("all", "ex"):
-            return (o, go(f[1], k + 1))
-        if o == "p":
-            return (o, f[1], tuple(("lam", a[1], go(a[2], k + a[1])) if isinstance(a, tuple) and a[0] == "lam"
-                                   else term(a, k) for a in f[2]))
-        return f
-    return go(f, 0)
+
+def lift(f, by, k=0):
+    """f with its loose bound variables from k on raised."""
+    return map_terms(f, lambda t, d: t + by if isinstance(t, int) and t >= d else t, k) if by else f
 
 
 FREE = {}
@@ -147,29 +124,6 @@ def size(f):
 
 def put_formulas(f, table):
     """f with formula parameters replaced: table NAME -> ("lam",n,A), where A has no loose bound variable."""
-    def shift(a, by, k=0):
-        if by == 0:
-            return a
-
-        def term(t, k):
-            return t + by if isinstance(t, int) and t >= k else t
-
-        def go(f, k):
-            o = f[0]
-            if o in ("in", "eq"):
-                return (o, term(f[1], k), term(f[2], k))
-            if o in ("and", "or", "imp", "iff"):
-                return (o, go(f[1], k), go(f[2], k))
-            if o == "not":
-                return (o, go(f[1], k))
-            if o in ("all", "ex"):
-                return (o, go(f[1], k + 1))
-            if o == "p":
-                return (o, f[1], tuple(("lam", a[1], go(a[2], k + a[1])) if isinstance(a, tuple) and a[0] == "lam"
-                                       else term(a, k) for a in f[2]))
-            return f
-        return go(a, k)
-
     def go(f, d):
         o = f[0]
         if o in ("and", "or", "imp", "iff"):
@@ -183,7 +137,7 @@ def put_formulas(f, table):
                          for a in f[2])
             if f[1] in table:
                 _, n, body = table[f[1]]
-                return inst(shift(body, d, n), [args[n - 1 - i] for i in range(n)])
+                return inst(lift(body, d, n), [args[n - 1 - i] for i in range(n)])
             return (o, f[1], args)
         return f
     return go(f, 0)
@@ -1658,29 +1612,6 @@ class World:
             marks = {x: ("lam", a[1], lift(a[2], n, a[1])) for x, a in table.items()}
             body = put_formulas(body, marks)
         return inst(body, values)
-
-
-def lift(f, by, k):
-    """f with its loose bound variables from k on raised."""
-    return abstract(f, [f"\0{i}" for i in range(by)]) if k == 0 else _lift(f, by, k)
-
-
-def _lift(f, by, k):
-    def term(t, k):
-        return t + by if isinstance(t, int) and t >= k else t
-    o = f[0]
-    if o in ("in", "eq"):
-        return (o, term(f[1], k), term(f[2], k))
-    if o in ("and", "or", "imp", "iff"):
-        return (o, _lift(f[1], by, k), _lift(f[2], by, k))
-    if o == "not":
-        return (o, _lift(f[1], by, k))
-    if o in ("all", "ex"):
-        return (o, _lift(f[1], by, k + 1))
-    if o == "p":
-        return (o, f[1], tuple(("lam", a[1], _lift(a[2], by, k + a[1])) if isinstance(a, tuple) and a[0] == "lam"
-                               else term(a, k) for a in f[2]))
-    return f
 
 
 class Proof:

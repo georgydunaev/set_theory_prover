@@ -46,7 +46,9 @@ struct
   (* [WHY] A citation, an axiom or a slot alone is one node; only rules with subproofs are fragments *)
   fun counted (p : Prf) = not (List.null (ThmWithPrf.prev_proofs p))
 
-  fun report () : string list =
+  (* [WHY] rows: how many of each list are written, or NONE for all. All of them are 9000 rows, 8 MB; the first ones have
+     the most rules, so they are the ones worth a lemma. *)
+  fun report (rows : int option) : string list =
     let
       val names = ThmWithPrf.named_theorems ()
       val sized = List.map (fn n => (n, ThmWithPrf.prf (ThmWithPrf.named_theorem n))) names
@@ -56,6 +58,10 @@ struct
       fun strip (r : Repetitions.Row) =
         { symbols = #symbols r, example = #example r, places = List.map (fn (_, d) => ("theorem", d)) (#places r) }
       val min = Int.toString Repetitions.minSymbols
+      fun first rs = case rows of SOME n => if List.length rs > n then List.take (rs, n) else rs | NONE => rs
+      fun title text rs =
+        text ^ ": " ^ Int.toString (List.length rs) ^
+        (if List.length (first rs) < List.length rs then ", the first " ^ Int.toString (List.length (first rs)) ^ " are listed" else "")
     in
       ("Repeated proof fragments: " ^ Int.toString (List.length across) ^ " in two or more theorems, " ^
          Int.toString (List.length within) ^ " inside one; named theorems read: " ^
@@ -64,9 +70,9 @@ struct
          "formulas and terms abstracted, citations by name; the most rules first)") :: "" ::
       ("Left out, more than " ^ LargeInt.toString maxNodes ^ " proof nodes: " ^
          (if List.null skipped then "none" else String.concatWith ", " (List.map #1 skipped))) :: "" ::
-      ("In two or more theorems: " ^ Int.toString (List.length across)) :: "" ::
-      List.concat (List.map (Repetitions.rowLines o strip) across) @
-      ["", "Inside one theorem: " ^ Int.toString (List.length within), ""] @
-      List.concat (List.map (Repetitions.rowLines o strip) within)
+      title "In two or more theorems" across :: "" ::
+      List.concat (List.map (Repetitions.rowLines o strip) (first across)) @
+      ["", title "Inside one theorem" within, ""] @
+      List.concat (List.map (Repetitions.rowLines o strip) (first within))
     end
 end;

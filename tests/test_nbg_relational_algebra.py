@@ -8,27 +8,16 @@ theorems connecting single-valuedness, injectivity, and relational inversion.
 """
 
 import os
-import subprocess
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+import nbg_library  # noqa: E402
 
 
 class TestNBGRelationalAlgebra(unittest.TestCase):
     def test_relational_algebra_in_polyml(self):
-        sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
-        open ProofExpressions;
-        open ProofExpressionTactics;
+        nbg_library.run(self, ["mktd3/library/nbg_functions.ML", "mktd3/library/nbg_relational_algebra.ML"], """
         open NBGFunctions;
         open NBGRelationalAlgebra;
 
@@ -62,20 +51,7 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
         val img = mkRelImage (FVar "R", FVar "A");
         val inv = mkConverseRel (FVar "R");
         val cmp = mkRelComp (FVar "S", FVar "R");
-
-        val _ = print "NBG_RELATIONAL_ALGEBRA_VERIFIED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
-        """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_RELATIONAL_ALGEBRA_VERIFIED_OK", res.stdout)
+        """)
 
 
 if __name__ == "__main__":

@@ -38,15 +38,7 @@ Schema norm_sublinear (C : Scalar) (C0 : 0 <= C) : IsSublinear K (vecs E) (c. x.
         = C * (c * |x|_E)
             by (eq_map (el Group) (el Group) (z. C * z) (|c x|_E) (c * |x|_E)
               (norm_scaled_nonneg K E c x c0)) at C * |c x|_E
-        = |x|_E * (C * c)
-            by (calc C * (c * |x|_E)
-              = C * (|x|_E * c)  by rmul_comm Ring c (|x|_E)
-              = |x|_E * (C * c)  by ring_mul_left_comm Ring C (|x|_E) c)
-        = c * (C * |x|_E)
-            by sym (calc c * (C * |x|_E)
-              = c * (|x|_E * C)  by rmul_comm Ring C (|x|_E)
-              = |x|_E * (c * C)  by ring_mul_left_comm Ring c (|x|_E) C
-              = |x|_E * (C * c)  by rmul_comm Ring c C)))) ;
+        = c * (C * |x|_E)  by algebra))) ;
 
 # L is linear, and |L x| <= C |x|.
 # Example: L(x) = x1 on R^2 with the usual norm and C = 1.
@@ -61,8 +53,7 @@ Schema functional_bound (C : Scalar) (L : Functional K E) (l : IsLinearFunctiona
         (fle_eq K (L ((-1) x)) (-L x) (C * |(-1) x|_E) (C * |x|_E)
           (calc L ((-1) x)
             = (-1) * L x  by ((snd l) (-1)) x
-            = -(1 * L x)  by ring_neg_mul Ring 1 (L x)
-            = -L x        by rone_left Ring (L x))
+            = -L x  by algebra)
           (eq_map (el Group) (el Group) (z. C * z) (|(-1) x|_E) (|x|_E)
             (eq_trans (el Group) (|(-1) x|_E) (| -_E x|_E) (|x|_E)
               (norm_eq K E ((-1) x) (-_E x) (scaled_minus_one K E x))
@@ -232,14 +223,7 @@ open normed_signs K ;
 Schema norm_eq_minus (x w : Vec E) : |x +_E w|_E = | -_E x -_E w|_E :=
   calc |x +_E w|_E
     = | -_E (x +_E w)|_E  by sym norm_neg K E (x +_E w) at |x +_E w|_E
-    = | -_E x -_E w|_E
-        by (norm_eq K E (-_E (x +_E w)) (-_E x -_E w)
-          (calc -_E (x +_E w)
-            =_E -_E w +_E (-_E x)
-                by (calc -_E (x +_E w)
-                  =_E -_E (w +_E x)      by gcomm (vecs E) x w
-                  =_E -_E w +_E (-_E x)  by group_neg_add (vecs E) w x)
-            =_E -_E x +_E (-_E w)  by sym gcomm (vecs E) (-_E x) (-_E w))) at | -_E (x +_E w)|_E ;
+    = | -_E x -_E w|_E  by algebra ;
 Schema far_from_ball (U : (Pi (x : Vec E) -> prop)) (u : IsVectorSubspace K E U) (w : Vec E) (d : Scalar)
     (h : Within (Vec E) (normBall K E w d) (fn (x : Vec E) => Not (U x))) : FarFrom K E U w d :=
   (fn (x : Vec E) (i : U x) =>
@@ -330,7 +314,7 @@ open normed_signs K ;
 
 Schema functionals_vanish_on_dense (U : (Pi (x : Vec E) -> prop)) (h : IsDense K E U) : OnlyZeroVanishes K E U :=
   (fn (L : Functional K E) (C : Scalar) (b : BoundedFunctional K E L C) (z : (Forall (x : Vec E) (i : U x) -> L x = 0)) (w : Vec E) =>
-    ((fn (c0 : 0 <= |C|) => fabs_definite K (L w) (fle_antisym K (|L w|) 0 (fle_with_room K (|L w|) 0 (fn (d : Scalar) (d0 : 0 < d) => exists_elim (u. i. fle_eq K (norm (fieldNormed K) (L (w -_E u))) (|L w|) d (0 + d) (norm_eq K (fieldNormed K) (L (w -_E u)) (L w) (eq_trans (Vec (fieldNormed K)) (L (w -_E u)) (nsub K (fieldNormed K) (L w) (L u)) (L w) (linear_sub K E (fieldNormed K) L (fst b) w u) (eq_trans (Vec (fieldNormed K)) (nsub K (fieldNormed K) (L w) (L u)) (L w - 0) (L w) (eq_map Scalar Scalar (a. L w - a) (L u) 0 ((z u) (fst i))) (calc L w + (-0) = L w + 0 by group_neg_zero Group = L w by group_zero_right Group (L w))))) (eq_sym Scalar (0 + d) d (gzero_left Group d)) (fle_trans K (norm (fieldNormed K) (L (w -_E u))) (C * |w -_E u|_E) d ((snd b) (w -_E u)) (fle_trans K (C * |w -_E u|_E) (|C| * |w -_E u|_E) d (fmul_le_right K C (|C|) (|w -_E u|_E) (norm_nonneg K E (w -_E u)) (fle_abs K C)) (fle_trans K (|C| * |w -_E u|_E) (|C| * shareOf K (|C|) d) d (fmul_le K (|w -_E u|_E) (shareOf K (|C|) d) (|C|) c0 (near_flip K E (shareOf K (|C|) d) u w (snd i))) (fle_eq K (shareOf K (|C|) d * |C|) (|C| * shareOf K (|C|) d) d d (rmul_comm Ring (shareOf K (|C|) d) (|C|)) (refl d) (share_times K (|C|) d c0 d0)))))) (((h w) (shareOf K (|C|) d)) (share_pos K (|C|) d c0 d0)))) (fabs_nonneg K (L w))))
+    ((fn (c0 : 0 <= |C|) => fabs_definite K (L w) (fle_antisym K (|L w|) 0 (fle_with_room K (|L w|) 0 (fn (d : Scalar) (d0 : 0 < d) => exists_elim (u. i. fle_eq K (norm (fieldNormed K) (L (w -_E u))) (|L w|) d (0 + d) (norm_eq K (fieldNormed K) (L (w -_E u)) (L w) (eq_trans (Vec (fieldNormed K)) (L (w -_E u)) (nsub K (fieldNormed K) (L w) (L u)) (L w) (linear_sub K E (fieldNormed K) L (fst b) w u) (eq_trans (Vec (fieldNormed K)) (nsub K (fieldNormed K) (L w) (L u)) (L w - 0) (L w) (eq_map Scalar Scalar (a. L w - a) (L u) 0 ((z u) (fst i))) (calc L w + (-0) = L w  by algebra)))) (eq_sym Scalar (0 + d) d (gzero_left Group d)) (fle_trans K (norm (fieldNormed K) (L (w -_E u))) (C * |w -_E u|_E) d ((snd b) (w -_E u)) (fle_trans K (C * |w -_E u|_E) (|C| * |w -_E u|_E) d (fmul_le_right K C (|C|) (|w -_E u|_E) (norm_nonneg K E (w -_E u)) (fle_abs K C)) (fle_trans K (|C| * |w -_E u|_E) (|C| * shareOf K (|C|) d) d (fmul_le K (|w -_E u|_E) (shareOf K (|C|) d) (|C|) c0 (near_flip K E (shareOf K (|C|) d) u w (snd i))) (fle_eq K (shareOf K (|C|) d * |C|) (|C| * shareOf K (|C|) d) d d (rmul_comm Ring (shareOf K (|C|) d) (|C|)) (refl d) (share_times K (|C|) d c0 d0)))))) (((h w) (shareOf K (|C|) d)) (share_pos K (|C|) d c0 d0)))) (fabs_nonneg K (L w))))
       (fabs_nonneg K C))) ;
 
 End ;
