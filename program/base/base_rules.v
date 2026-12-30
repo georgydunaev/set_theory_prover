@@ -67,3 +67,6 @@ Qed.
 Lemma theorem {p} : nd none p -> Prf p.
 Proof. exact (fun t => t). Qed.
 Global Opaque nd.
+
+(* stands in a proof for a name that its theorem does not have, where every class will do *)
+Definition any_class := cls (fun _ => bot).

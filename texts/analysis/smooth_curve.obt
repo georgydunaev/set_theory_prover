@@ -10,9 +10,14 @@ use "flow_smooth.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# t |-> (r |-> r F(X(t))), the derivatives of X
+# At each time t the map r -> r F(X(t)). For an integral curve X of F these are the derivatives of X.
+# Example: F(x) = x and X(t) = e^t: at the time 0 the map r -> r.
 abbrevTerm curveField (E : NormedSpace K) (F : Fun K E E) (X : Path K E)
     : MapField K (fieldNormed K) (fieldNormed K) E := (fn (u : Scalar) => multiples K E (F (X u))) ;
+
+# All times u in V have a < u < b.
+# Example: V the times 0 < u < 1, a = 0 and b = 1.
+# Counterexample: V the times 0 <= u < 1 with the same a and b.
 abbrevFm TimesBetween (V : Sets Scalar) (a b : Scalar) :=
   (Forall (u : Scalar) (v : V u) -> Both (a < u) (u < b)) ;
 Schema curve_inside (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (X : Path K E) (a b : Scalar)

@@ -13,9 +13,15 @@ use "from_partials.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# On U the differences of f are those of M up to a small part: |f(x') - f(x) - M(x' - x)| <= c |x' - x| for all x and x' in U.
+# Example: f(x) = x + x^2/4 on the numbers -1 <= x <= 1, with M(v) = v and c = 1/2.
+# Counterexample: the same f, M and c on R: x = 0 and x' = 4 give 4 <= 2.
 abbrevFm NearlyLinear (U : Sets (Vec E)) (f M : Fun K E F) (c : Scalar) :=
   (Forall (x : Vec E) (w : U x) (x' : Vec E) (w' : U x') -> RemainderAt K E F f x M c x') ;
+
 # A is an inverse of the linear map M with |A(w)| <= b |w|, 0 < b and b c <= 1/2: M + e keeps an inverse when |e(v)| <= c |v|.
+# Example: M(v) = 2 v, A(w) = w/2, b = 1/2 and c = 1.
+# Counterexample: the same M, A and b with c = 3, where b c = 3/2: M(v) - 2 v = 0 has no inverse, although |2 v| <= 3 |v|.
 abbrevFm BoundedInverse (M : Fun K E F) (A : Fun K F E) (b c : Scalar) :=
   (Both (IsLinear K E F M)
     (Both (InverseMaps K E F M A) (Both (0 < b) (Both (BoundedBy K F E A b) (b * c <= half))))) ;
@@ -51,6 +57,8 @@ Schema nearly_linear_injective (U : Sets (Vec E)) (f M : Fun K E F) (A : Fun K F
 
 # ---- the map x |-> x + A(y - f(x)) ----
 
+# The map x -> x + A(y - f(x)). If A is injective with A(0) = 0, its fixed points are the solutions of f(x) = y.
+# Example: f(x) = x^2, A(w) = w/2 and y = 1: x -> x + (1 - x^2)/2, with the fixed point 1.
 abbrevTerm corrected (f : Fun K E F) (A : Fun K F E) (y : Vec F) : Fun K E E :=
   (fn (x : Vec E) => x +_E A (y -_F f x)) ;
 Schema corrected_difference (f M : Fun K E F) (A : Fun K F E) (i : InverseMaps K E F M A) (l : IsLinear K F E A)

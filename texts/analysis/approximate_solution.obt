@@ -16,17 +16,42 @@ use "scaled_signs.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The type of the paths in E: the functions X that give each time t in K a point X(t).
+# Example: X(t) = (t, t^2) in R^2.
 abbrevTerm Path (E : NormedSpace K) : Large := (Pi (t : Scalar) -> Vec E) ;
-# X(t) - X(s) - (t - s) F(X(s))
+
+# The vector X(t) - X(s) - (t - s) F(X(s)): the way of X from the time s to t, less the way with the constant velocity F(X(s)).
+# Example: F(x) = x and X(t) = t^2 on R, s = 1 and t = 2: 4 - 1 - 1 = 2.
 abbrevTerm drift (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (s t : Scalar) : Vec E :=
   X t -_E X s -_E (t - s) \Scaling_E F (X s) ;
+
+# P(s, t) holds for all times a <= s <= t <= b.
+# Example: P(s, t) is (s^2 <= t^2), a = 0 and b = 1.
+# Counterexample: the same P with a = -1: s = -1 and t = 0.
 abbrevFm OnTimes (P(s : Scalar)(t : Scalar) : prop) (a b : Scalar) :=
   (Forall (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) -> P s t) ;
+
+# |X(t) - X(s)| <= M (t - s): from the time s to t the mean speed is at most M.
+# Example: X(t) = t^2, s = 0, t = 1 and M = 1.
+# Counterexample: the same X with s = 1, t = 2 and M = 1.
 abbrevFm SpeedAt (E : NormedSpace K) (X : Path K E) (M s t : Scalar) := |X t -_E X s|_E <= M * (t - s) ;
+
+# |X(t) - X(s) - (t - s) F(X(s))| <= (t - s) (C (t - s) + e).
+# Example: F(x) = x and X(t) = t^2 on R, s = 1, t = 2, C = 2 and e = 0.
+# Counterexample: the same with C = 1 and e = 0.
 abbrevFm FollowsAt (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (C e s t : Scalar) :=
   |drift K E F X s t|_E <= (t - s) * (C * (t - s) + e) ;
+
+# |X(t) - X(s)| <= M (t - s) for all times a <= s <= t <= b.
+# Example: X(t) = t^2, a = 0, b = 1 and M = 2.
+# Counterexample: the same with M = 1, at s = 0.5 and t = 1.
 abbrevFm SpeedBelow (E : NormedSpace K) (X : Path K E) (a b M : Scalar) :=
   OnTimes K (s. t. SpeedAt K E X M s t) a b ;
+
+# X follows the map F on the times from a to b: |X(t) - X(s) - (t - s) F(X(s))| <= (t - s) (C (t - s) + e) for a <= s <= t <= b. With e = 0, X has the
+# velocity F(X(t)).
+# Example: F(x) = x, X(t) = e^t, a = 0, b = 1, C = 2 and the error 0.
+# Counterexample: F(x) = x and X(t) = 1, which needs an error of at least 1.
 abbrevFm Follows (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (a b C e : Scalar) :=
   OnTimes K (s. t. FollowsAt K E F X C e s t) a b ;
 
@@ -355,6 +380,9 @@ Schema follows_join (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (L M e : 
 
 # ---- equal and shifted paths ----
 
+# X(u) = Y(u) for all times a <= u <= b.
+# Example: X(t) = |t| and Y(t) = t for a = 0 and b = 1.
+# Counterexample: the same X and Y for a = -1.
 abbrevFm SamePath (E : NormedSpace K) (X Y : Path K E) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> X u =_E Y u) ;
 Schema on_times_same (E : NormedSpace K) (P(x : Vec E)(y : Vec E)(s : Scalar)(t : Scalar) : prop) (X Y : Path K E)
@@ -370,6 +398,9 @@ Schema speed_same (E : NormedSpace K) (X Y : Path K E) (a b : Scalar) (e : SameP
 Schema follows_same (E : NormedSpace K) (F : Fun K E E) (X Y : Path K E) (a b : Scalar) (e : SamePath K E X Y a b)
     (C d : Scalar) (h : Follows K E F X a b C d) : Follows K E F Y a b C d :=
   on_times_same K E (x. y. s. t. |y -_E x -_E (t - s) \Scaling_E F x|_E <= (t - s) * (C * (t - s) + d)) X Y a b e h ;
+
+# The path u -> X(u - h): X, begun later by the time h.
+# Example: X(t) = t^2 and h = 1: u -> (u - 1)^2.
 abbrevTerm shifted (E : NormedSpace K) (X : Path K E) (h : Scalar) : Path K E :=
   (fn (u : Scalar) => X (u - h)) ;
 Schema shifted_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (h b : Scalar)
@@ -438,7 +469,12 @@ Schema follows_shifted (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (C e h
 
 # ---- joined paths ----
 
+# The number x if x >= 0, and 0 elsewhere.
+# Example: 3 gives 3, and -3 gives 0.
 abbrevTerm positivePart (x : Scalar) : Scalar := max x 0 ;
+
+# The path X up to the time h, and after it X(h) + Y(u - h) - Y(0): the path Y, moved so that it begins at X(h).
+# Example: X(t) = t, Y(t) = 0 and h = 1: the path goes from 0 to 1 and stays there.
 abbrevTerm joined (E : NormedSpace K) (h : Scalar) (X Y : Path K E) : Path K E :=
   (fn (u : Scalar) => X (u - positivePart K (u - h)) +_E (Y (positivePart K (u - h)) -_E Y 0)) ;
 Schema joined_first (E : NormedSpace K) (h : Scalar) (X Y : Path K E) (u : Scalar) (i : u <= h)
@@ -515,11 +551,17 @@ Schema speed_joined (E : NormedSpace K) (h k : Scalar) (h0 : 0 <= h) (k0 : 0 <= 
 
 # ---- polygons ----
 
+# On the set S the map F is bounded by M, |F(x)| <= M, and has the Lipschitz constant L, |F(x) - F(y)| <= L |x - y|.
+# Example: F(x) = x^2 on the numbers 0 <= x <= 1 with M = 1 and L = 2.
+# Counterexample: F(x) = x^2 on R, for all M and L.
 abbrevFm TameOn (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (M L : Scalar) :=
   (Both
     (Forall (x : Vec E) (i : S x) -> |F x|_E <= M)
     (Forall (x : Vec E) (i : S x) (y : Vec E) (j : S y) -> |F x -_E F y|_E <= L * |x -_E y|_E)) ;
-# a path from p that stays in the ball of radius r around o until the time t
+
+# |p - o| + M t <= r: a path that begins at p with a speed of at most M stays in the ball of radius r around o until the time t.
+# Example: o = 0, r = 1, p = 0.5, M = 1 and t = 0.5.
+# Counterexample: the same with t = 1.
 abbrevFm HasRoom (E : NormedSpace K) (o : Vec E) (r M : Scalar) (p : Vec E) (t : Scalar) :=
   |p -_E o|_E + M * t <= r ;
 Schema has_less_room (E : NormedSpace K) (o : Vec E) (r M : Scalar) (M0 : 0 <= M) (p : Vec E) (s t : Scalar)
@@ -566,7 +608,8 @@ Schema room_after (E : NormedSpace K) (o : Vec E) (r M : Scalar) (p q : Vec E) (
       (refl r)
       a)) ;
 
-# X starts at p, has a speed below M, and follows F until the time b
+# X begins at p, has a speed of at most M until the time b, and follows F there with the constants C and e.
+# Example: F(x) = x, X(t) = e^t, p = 1, b = 1, M = 3, C = 2 and the error 0.
 abbrevFm GoodPath (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C e : Scalar) :=
   Both (X 0 =_E p) (Both (SpeedBelow K E X 0 b M) (Follows K E F X 0 b C e)) ;
 Schema good_path (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C e : Scalar) (i : X 0 =_E p)
@@ -617,7 +660,8 @@ Schema good_joined (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L : Scal
               (fmul_le K (|X h -_E X s|_E) (M * (h - s)) L L0
                 ((((((fst (snd g)) s) h) i) j) (fle_refl K h))))))))) ;
 
-# the straight path p + u F(p)
+# The straight path u -> p + u F(p), with the constant velocity F(p).
+# Example: F(x) = x and p = 2 on R: u -> 2 + 2 u.
 abbrevTerm straight (E : NormedSpace K) (F : Fun K E E) (p : Vec E) : Path K E :=
   (fn (u : Scalar) => p +_E u \Scaling_E F p) ;
 Schema straight_step (E : NormedSpace K) (p v : Vec E) (s t : Scalar)
@@ -730,12 +774,23 @@ Schema straight_follows (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L :
       (fmul_le K (L * (M * s)) (L * M * (t - s) + L * M * b) (t - s) (fsub_nonneg K s t j)
         (straight_error K L M s b (t - s) L0 M0 (fsub_nonneg K s t j) (fle_trans K s t b j k))))) ;
 
+# The type of the functions S that give each length of time t and each point p a path S(t, p).
+# Example: S(t, p)(u) = p + u F(p), the straight paths.
 abbrevTerm Steps (E : NormedSpace K) : Large := (Pi (t : Scalar) (p : Vec E) -> Path K E) ;
+
+# For the time t and the point p: the path S(t/2, p) up to the time t/2, and then the path S(t/2, q) from the point q reached.
+# Example: the straight paths for F(x) = x with t = 1 and p = 1: 1 + u up to 1.5 at the time 1/2, and then 1.5 + 1.5 (u - 1/2).
 abbrevTerm twoSteps (E : NormedSpace K) (S : Steps K E) : Steps K E :=
   (fn (t : Scalar) (p : Vec E) =>
     joined K E (half * t) ((S (half * t)) p) ((S (half * t)) (((S (half * t)) p) (half * t)))) ;
+
+# The rule of the polygons with 2^n steps, by recursion on n: a straight path for n = 0, and two paths of the rule before for n + 1.
+# Example: n = 1: two straight parts.
 abbrevTerm polygons (E : NormedSpace K) (F : Fun K E E) (n : Nat) : Steps K E :=
   nat_rec (j. Steps K E) (fn (t : Scalar) (p : Vec E) => straight K E F p) (j. S. twoSteps K E S) n ;
+
+# The polygon from p with 2^n straight steps in the time t. Each step has the velocity F at its first point.
+# Example: F(x) = x and p = 1, t = 1: at the time 1 it is at 2 for n = 0, and at 2.25 for n = 1.
 abbrevTerm polygon (E : NormedSpace K) (F : Fun K E E) (n : Nat) (t : Scalar) (p : Vec E) : Path K E :=
   ((polygons K E F n) t) p ;
 Schema halved_of_half (c : Scalar) (n : Nat) : halved K (half * c) n = half * halved K c n :=
@@ -744,6 +799,10 @@ Schema halved_of_half (c : Scalar) (n : Nat) : halved K (half * c) n = half * ha
     (refl (half * c))
     (j. h. eq_map Scalar Scalar (z. half * z) (halved K (half * c) j) (half * halved K c j) h)
     n) ;
+
+# For each t >= 0 and each p with room for the time t, the path S(t, p) begins at p, has a speed of at most M and follows F with C = L M and the error L
+# M t/2^n. It is proved for the polygons with 2^n steps.
+# Example: n = 0 and the straight paths.
 abbrevFm GoodSteps (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L : Scalar) (S : Steps K E) (n : Nat) :=
   (Forall (t : Scalar) (i : 0 <= t) (p : Vec E) (q : HasRoom K E o r M p t) ->
     GoodPath K E F ((S t) p) p t M (L * M) (L * M * halved K t n)) ;

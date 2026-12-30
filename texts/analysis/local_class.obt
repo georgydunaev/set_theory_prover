@@ -13,8 +13,14 @@ use "../common/choice_on_set.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# M is the derivative of f at x, and M is bounded.
+# Example: f(x) = x^2 at x = 3: M(v) = 6 v.
 abbrevFm IsGoodDerivative (f : Fun K E F) (x : Vec E) (M : Fun K E F) :=
   Both (IsDerivative K E F f x M) (Bounded K E F M) ;
+
+# f has a bounded derivative at x.
+# Example: f(x) = x^2 at each x.
+# Counterexample: f(x) = |x| at x = 0.
 abbrevFm HasGoodDerivative (f : Fun K E F) (x : Vec E) :=
   (Exists (M : Fun K E F) * IsGoodDerivative K E F f x M) ;
 Schema good_derivative_same (f : Fun K E F) (x : Vec E) (M N : Fun K E F) (e : (Forall (v : Vec E) -> M v =_F N v))
@@ -41,6 +47,9 @@ Schema good_derivative_same (f : Fun K E F) (x : Vec E) (M N : Fun K E F) (e : (
           (both (0 < C) (BoundedBy K E F N C) (fst b)
             (fn (v : Vec E) => transport (Vec F) (z. |z|_F <= C * |v|_E) (M v) (N v) (e v) ((snd b) v)))))
       (snd h))) ;
+
+# w is the value at v of a bounded derivative of f at x.
+# Example: f(x) = x^2, x = 3, v = 2 and w = 12.
 abbrevFm ValueOfDerivative (f : Fun K E F) (x v : Vec E) (w : Vec F) :=
   (Exists (M : Fun K E F) * Both (IsGoodDerivative K E F f x M) (w =_F M v)) ;
 Schema derivative_value (f : Fun K E F) (x : Vec E) (M : Fun K E F) (h : IsGoodDerivative K E F f x M) (v : Vec E)
@@ -96,10 +105,19 @@ open normed_signs K ;
 
 # ---- from balls to the set ----
 
+# f is of class C^k on a ball of some radius r > 0 around a.
+# Example: f(x) = |x|, k = 1 and a = 1, with r = 1.
+# Counterexample: the same f and k at a = 0.
 abbrevFm HasClassNear (k : Nat) (f : Fun K E F) (a : Vec E) :=
   (Exists (r : Scalar) * Both (0 < r) (IsC K E F (normBall K E a r) k f)) ;
+
+# Around each point of W there is a ball on which f is of class C^k.
+# Example: f(x) = |x|, k = 1 and W the numbers x ≠ 0: the ball around a has the radius |a|.
 abbrevFm LocallyC (W : Sets (Vec E)) (k : Nat) (f : Fun K E F) :=
   (Forall (a : Vec E) (w : W a) -> HasClassNear K E F k f a) ;
+
+# If f is of class C^k on a ball around each point of W, then f is of class C^k on W. It is proved for each k.
+# Example: |x| is C^1 on the numbers x ≠ 0, as it is C^1 on a ball around each of them.
 abbrevFm LocalIsC (W : Sets (Vec E)) (k : Nat) :=
   (Forall (f : Fun K E F) (h : LocallyC K E F W k f) -> IsC K E F W k f) ;
 Schema local_continuous (W : Sets (Vec E)) : LocalIsC K E F W zero :=

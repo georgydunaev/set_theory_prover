@@ -13,9 +13,19 @@ use "linear_equation.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The family of maps that has the same map F at all times.
+# Example: F(x) = x^2: at the times 0 and 5 the same map x -> x^2.
 abbrevTerm fixedMaps (F : Fun K E E) : TimeMaps K E := (fn (u : Scalar) => F) ;
+
+# V leads from p at the time s to q at the time t and stays in W. It has the velocity F(V(u)) with the constant C, and F(V(u)) has a speed of at most N.
+# Example: F(x) = x, W = R, V(u) = e^u, s = 0, t = 1, p = 1, q = e, C = 2 and N = 3.
+# Counterexample: the same with W the numbers x < 2.
 abbrevFm IsRun (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar) :=
   Both (IsTransport K E (fixedMaps K E F) s t p q V C N) (StaysBetween K E W V s t) ;
+
+# Some solution of X' = F(X) in W leads from p at the time s to q at the time t.
+# Example: F(x) = x, W = R, s = 0, t = 1, p = 1 and q = e.
+# Counterexample: the same with q = 2.
 abbrevFm Runs (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E) :=
   (Exists (V : Path K E) (C N : Scalar) * IsRun K E W F s t p q V C N) ;
 Schema runs_by (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar)
@@ -102,6 +112,8 @@ Schema runs_later (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E
 
 # ---- the speed of a run ----
 
+# The number C d + N d + |F(p)|. It bounds the speed of a run from p of the length d.
+# Example: F(x) = x, p = 1, C = 2, N = 3 and d = 1: 6. The speed of e^u up to the time 1 is at most 3.
 abbrevTerm runSpeed (F : Fun K E E) (p : Vec E) (C N d : Scalar) : Scalar := C * d + (N * d + |F p|_E) ;
 Schema run_slope_below (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar)
     (h : IsRun K E W F s t p q V C N) (st : s <= t) (u : Scalar) (i : s <= u) (j : u <= t)
@@ -316,6 +328,10 @@ Schema speed_close (X : Path K E) (a b S : Scalar) (S0 : 0 <= S) (sp : SpeedBelo
     (p : 0 < e) (u v : Scalar) (i : a <= u) (j : u <= v) (l : v <= b) (n : v - u <= shareOf K S e)
     : |X v -_E X u|_E <= e :=
   fle_trans K (|X v -_E X u|_E) (S * (v - u)) e (((((sp u) v) i) j) l) (share_below K S S0 e p (v - u) n) ;
+
+# s <= t, and if s and t are between a and b and X(s) = Y(s), then X(t) = Y(t).
+# Example: X(u) = u and Y(u) = |u| with a = 0, b = 2, s = 1 and t = 2.
+# Counterexample: X(u) = u and Y(u) = u^2 with the same times.
 abbrevFm KeepsEqual (X Y : Path K E) (a b s t : Scalar) :=
   Both (s <= t) (Forall (i : a <= s) (j : t <= b) (e : X s =_E Y s) -> X t =_E Y t) ;
 Schema keeps_equal (X Y : Path K E) (a b s t : Scalar) (l : s <= t)

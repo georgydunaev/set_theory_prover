@@ -9,6 +9,9 @@ use "../common/nat_addition.obt";
 
 # ---- from some number on ----
 
+# From some number N on, P(n) holds.
+# Example: P(n) is n^2 > 100, with N = 11.
+# Counterexample: P(n) is (n is even).
 abbrevFm Eventually (P(n : Nat) : prop) := (Exists (N : Nat) * (Forall (k : Nat) -> (P (nadd N k)))) ;
 Schema eventually_map (P(n : Nat) : prop) (Q(n : Nat) : prop) (f(n : Nat) (p : (P n)) : (Q n)) (h : (Eventually (n. (P n)))) : (Eventually (n. (Q n))) :=
   (exists_elim (N. i. (exists_intro (N. (Forall (k : Nat) -> (Q (nadd N k)))) N (fn (k : Nat) => (f (nadd N k) (i k))))) h) ;
@@ -25,6 +28,7 @@ open normed_signs K ;
 # ---- distances ----
 
 # |x - y| <= e
+# Example: x = 1, y = 1.05 and e = 0.1 in R.
 abbrevFm IsNear (E : NormedSpace K) (e : Scalar) (x y : Vec E) := |x -_E y|_E <= e ;
 Schema near_flip (E : NormedSpace K) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E e y x :=
   (fle_eq K (|x -_E y|_E) (|y -_E x|_E) e e
@@ -82,7 +86,13 @@ Schema fle_with_room (a b : Scalar) (h : (Forall (d : Scalar) (p : 0 < d) -> a <
 
 # ---- limits ----
 
+# The type of the sequences u(0), u(1), ... of vectors of E.
+# Example: u(n) = (n, n^2) in R^2.
 abbrevTerm NormSequence (E : NormedSpace K) : Large := (Pi (n : Nat) -> Vec E) ;
+
+# The sequence u tends to x: for each e > 0, from some number on |u(n) - x| <= e.
+# Example: u(n) = 1/(n+1) in R and x = 0.
+# Counterexample: u(n) = n in R, for each x.
 abbrevFm HasLimit (E : NormedSpace K) (u : NormSequence K E) (x : Vec E) :=
   (Forall (e : Scalar) (p : 0 < e) -> Eventually (n. IsNear K E e (u n) x)) ;
 
@@ -117,7 +127,8 @@ Schema limit_of_sum (E : NormedSpace K) (u v : NormSequence K E) (x y : Vec E) (
         ((h (half * e)) (fhalf_of_pos K e p))
         ((k (half * e)) (fhalf_of_pos K e p))))) ;
 
-# d = e/(|c| + 1) gives |c| d <= e
+# The number e/(a + 1). If a >= 0 and e >= 0, then a times it is at most e.
+# Example: a = 3 and e = 1: 1/4, and 3/4 <= 1.
 abbrevTerm shareOf (a e : Scalar) : Scalar := inv (a + 1) * e ;
 Schema share_pos (a e : Scalar) (h : 0 <= a) (p : 0 < e) : 0 < shareOf K a e :=
   fquotient_pos K (a + 1) e (fsuccessor_pos K a h) p ;
@@ -140,10 +151,16 @@ Schema limit_of_scaled (E : NormedSpace K) (c : Scalar) (u : NormSequence K E) (
 
 # ---- complete spaces ----
 
-# from some number on, all pairs u(m), u(n) are near
+# u is a Cauchy sequence: for each e > 0, from some number on all pairs u(m), u(n) have |u(m) - u(n)| <= e.
+# Example: u(n) = 1/(n+1) in R.
+# Counterexample: u(n) = n in R, already for e = 1/2.
 abbrevFm IsNormCauchy (E : NormedSpace K) (u : NormSequence K E) :=
   (Forall (e : Scalar) (p : 0 < e) ->
     (Exists (N : Nat) * (Forall (k l : Nat) -> IsNear K E e (u (nadd N k)) (u (nadd N l))))) ;
+
+# E is complete: each Cauchy sequence in E has a limit in E.
+# Example: R^n.
+# Counterexample: the rational numbers as a normed space over themselves: 1, 1.4, 1.41, 1.414, ... tends to the square root of 2, which is not rational.
 abbrevFm IsBanach (E : NormedSpace K) :=
   (Forall (u : NormSequence K E) (c : IsNormCauchy K E u) -> (Exists (x : Vec E) * HasLimit K E u x)) ;
 

@@ -16,16 +16,41 @@
 # Idea: a chain is the smallest relation that contains the empty chain at each point and is closed under adding a piece at the end. So proofs are by induction.
 # Premises: the supremum law and excluded middle, only for the existence.
 use "integral.obt";
+
+# R(x, x, 0) for each point x: the empty chain leads from x to x and has the length 0.
+# Example: R(x, y, l) is (l = |x - y|) on R.
+# Counterexample: R(x, y, l) is (l = |x - y| + 1).
 abbrevFm KeepsStart (K : OrderedField) (V : type) (R : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) :=
   (Forall (x : V) -> (((R x) x) (rzero (ring K)))) ;
+
+# If R(x, y, l) and a piece leads from y to z with the length m, then R(x, z, l + m).
+# Example: R(x, y, l) is (l >= 0), if no piece has a negative length.
+# Counterexample: R(x, y, l) is (l = |x - y|) on R, with the pieces of length |y - z| from y to z: from 0 to 1 and back to 0 gives the length 2.
 abbrevFm AddsPieces (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (R : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) :=
   (Forall (x : V) -> (Forall (y : V) -> (Forall (z : V) -> (Forall (l : (rel (ring K))) -> (Forall (m : (rel (ring K))) -> (Forall (h : (((R x) y) l)) -> (Forall (q : (((Q y) z) m)) -> (((R x) z) (radd (ring K) l m))))))))) ;
+
+# Finitely many pieces, one after the other, lead from p to q and have the total length L: R(p, q, L) for each R that has the empty chains and is closed
+# under adding a piece.
+# Example: three towns A, B, C with roads A to B and B to C of length 2 and A to C of length 5, in both directions: L = 4 and L = 5 for A and C.
+# Counterexample: the same with L = 3.
 abbrevFm ChainLength (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (p : V) (q : V) (L : (rel (ring K))) :=
   (Forall (R : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) -> (Forall (s : (KeepsStart K V R)) -> (Forall (a : (AddsPieces K V Q R)) -> (((R p) q) L)))) ;
+
+# Each piece from x to y can be run backwards with the same length, and its length is not negative.
+# Example: the straight segments of the plane with their lengths.
+# Counterexample: the roads of a town with one-way streets.
 abbrevFm PiecesAreFair (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) :=
   (Forall (x : V) -> (Forall (y : V) -> (Forall (l : (rel (ring K))) -> (Forall (h : (((Q x) y) l)) -> (Both (((Q y) x) l) (fle K (rzero (ring K)) l)))))) ;
+
+# d is the infimum of the lengths of all chains of pieces from p to q.
+# Example: the towns A, B, C with roads A to B and B to C of length 2 and A to C of length 5, in both directions: the distance of A and C is 4.
+# Counterexample: the same with d = 5.
 abbrevFm IsDistance (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (p : V) (q : V) (d : (rel (ring K))) :=
   (IsInfimum K (L. (ChainLength K V Q p q L)) d) ;
+
+# rho(y) <= rho(x) + l for each piece from x to y with the length l: along a piece rho grows at most by its length.
+# Example: rho(x1, x2) = x1 in the plane with the straight segments.
+# Counterexample: rho(x1, x2) = 2 x1 with the same segments.
 abbrevFm GrowsAlong (K : OrderedField) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (rho : (Pi (x : V) -> (rel (ring K)))) :=
   (Forall (x : V) -> (Forall (y : V) -> (Forall (l : (rel (ring K))) -> (Forall (h : (((Q x) y) l)) -> (fle K (rho y) (radd (ring K) (rho x) l)))))) ;
 

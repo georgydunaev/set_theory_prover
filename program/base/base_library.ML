@@ -133,7 +133,7 @@ struct
   end
 end;
 
-structure BaseSearch = ClassProver (BaseHilbert);
+structure BaseSearch = ClassProver (ClassSequents (BaseHilbert));
 
 (* Notation for statements *)
 infix 7 IN NOTIN == SUB
