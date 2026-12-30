@@ -34,7 +34,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
-| 2.74 to 2.81 | theorem of Stone | open |
+| 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint; part: U(t) is not written as e^(itA) |
+| 2.75, 2.80, 2.81 | the group of a self-adjoint operator, cores | open |
 | 2.88 to 2.96 | commuting operators, Weyl relation | open |
 | 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
 

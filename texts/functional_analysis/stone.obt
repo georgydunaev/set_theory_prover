@@ -45,6 +45,9 @@ Schema square_of_imaginary (i : Complex) (u : IsImaginaryNumber E i) : sqabs i =
 Schema imaginary_back (i : Complex) (u : IsImaginaryNumber E i) (x : Vec) : i \Scaling (conj i \Scaling x) = x :=
   (calc i \Scaling (conj i \Scaling x) = (i *_C conj i) \Scaling x by scale_product E i (conj i) x = (conj i *_C i) \Scaling x by rmul_comm (cf_ring (field_of E)) i (conj i) in Complex = complex 1_R \Scaling x by snd u in Complex = x by scale_one E x) ;
 
+Schema shifted_value (G : Relation E) (s : Complex) (x z v : Vec) (a : G x z) (e : z = vsub E (s x) v) : (ValuesOf E (ShiftedGraph E G s)) v :=
+  (exists_intro (x. (ShiftedGraph E G s) x v) x (transport Vec (z. G x z) z (vsub E (s x) v) e a)) ;
+
 Section (n : Map (vectors E) R) (nq : NormOf E n) ;
 let N := (normedFrom E n nq) ;
 # Each U(t) is linear over the numbers of E, and U is a contraction group. As U(t) and U(-t) are inverse to each other, each U(t) is unitary.
@@ -128,7 +131,7 @@ let N := (normedFrom E n nq) ;
 Schema difference_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x - y = w))) := (group_onto_reversed em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
 Schema sum_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x + y = w))) := (group_onto em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
 Schema generator_shift_value (s : Complex) (x y v : Vec) (a : HasSlope0 Reals N U x y) (e : i \Scaling y = s x - v) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) s)) v :=
-  (exists_intro (x. (ShiftedGraph E (generatorGraph E n nq U g i u one) s) x v) x (transport Vec (z. (generatorGraph E n nq U g i u one) x z) (i \Scaling y) (s x - v) e (generator_pair E n nq U g i u one x y a))) ;
+  (shifted_value E (generatorGraph E n nq U g i u one) s x (i \Scaling y) v (generator_pair E n nq U g i u one x y a) e) ;
 Schema generator_minus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) i)) v :=
   (exists_elim (x. a. (exists_elim (y. b. generator_shift_value em E h n nq cc us uv U g i u one i x y v (fst b) (shifted_minus E n nq U g i u one x y v (snd b))) a)) (difference_reached em E h n nq cc us uv U g i u one (conj i \Scaling v))) ;
 Schema generator_plus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) (conj i))) v :=
