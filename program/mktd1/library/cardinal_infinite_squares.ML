@@ -56,7 +56,7 @@ local
   fun infinite X = le om X
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
-    in use (use (allE lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
+    in use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [a,t]) (at onA member)) member end
 in
   (* (1) *)
   val thm_product_injects_into_ordinal_product = law2 "thm_product_injects_into_ordinal_product" (va,vb) (fn a => fn b =>

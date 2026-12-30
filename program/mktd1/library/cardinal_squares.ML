@@ -13,7 +13,7 @@ local
   fun img f d = EInject (CHImage (f,d))
   fun ordinalSub onA member =
     let val (t,a) = dest_in (concl member)
-    in use (use (allE lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
+    in use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [a,t]) (at onA member)) member end
   fun inOn onA member =
     let val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
         val (_,a) = dest_in (concl member)
@@ -39,7 +39,7 @@ in
             val onC = rankOn m
         in bwd (kappa_iff S c) (andI (in_set onC) (andI onC
              (exI (cond c) (#1 (dest_in (concl m))) (andI m (eqRefl (gl_of m) c))))) end
-      val minimum = allE lem_nonempty_ordinal_subclass_has_least_element [S]
+      val minimum = allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_has_least_element") [S]
       val nonempty = choose (hyp g0 some) (fn x => fn m =>
         exI (#1 (dest_impl (#2 (dest_impl (concl minimum))))) (app R x) (rankIn m))
       val found = use (use minimum subS) nonempty
@@ -155,7 +155,7 @@ in
             in botE (negE novel moved) C end
           fun cancel u v mu mv same =
             let
-              val tri = use (allE (use (allE lem_ordinal_trichotomy [u]) (onOf mu)) [v]) (onOf mv)
+              val tri = use (allE (use (allE (Mktd1Reader.theorem "lem_ordinal_trichotomy") [u]) (onOf mu)) [v]) (onOf mv)
               val (l,rest) = dest_or (concl tri)
               val (e,r') = dest_or rest
               val g = gl_of tri

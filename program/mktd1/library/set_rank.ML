@@ -30,7 +30,7 @@ local
       val kv = DefGen.fresh_var ()
       val k = EVar kv
       val sub = subI K on kv (andE1 (andE2 (fwd (kappa_iff K k) (hyp (In k K :: g) (In k K)))))
-      val least = use (allE lem_nonempty_ordinal_subclass_contains_intersection [K]) sub
+      val least = use (allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_contains_intersection") [K]) sub
       val someMember = #1 (dest_impl (concl least))
       val covered = use (allE thm_every_set_in_von_neumann_stage [x]) (hyp g (Set x))
       val nonempty = choose covered (fn a => fn info =>
