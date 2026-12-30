@@ -14,53 +14,8 @@
 #
 # [WHY] The average is given by numbers g(P f, k), so only the integral of functions with real values is needed. For a complex space, g is the real part of <x, y>
 # (real_form.obt); it determines P as well, because g(v, v) = |v|^2.
-use "../functional_analysis/parallelogram_norm.obt";
+use "../functional_analysis/real_form.obt";
 use "../integration/integral_laws.obt";
-
-Section (K : OrderedField) ;
-open normed_signs K ;
-Schema gap_square (a b c : Scalar) : a - c - (c - b) = a + b - (c + c) := (calc a - c - (c - b) = a + b - (c + c) by algebra) ;
-Section (E : NormedSpace K) (g(x : Vec E)(y : Vec E) : Scalar) (ig : InnerProductOfNorm K E (x. y. g x y)) ;
-Schema form_left_sum (x y k : Vec E) : g (x +_E y) k = g x k + g y k := ((fst (snd ig)) x y k) ;
-Schema form_right_sum (k x y : Vec E) : g k (x +_E y) = g k x + g k y :=
-  (eq_trans Scalar (g k (x +_E y)) (g (x +_E y) k) (g k x + g k y) ((fst ig) k (x +_E y))
-    (eq_trans Scalar (g (x +_E y) k) (g x k + g y k) (g k x + g k y) (form_left_sum K E (x. y. g x y) ig x y k)
-      (group_add_eq Group (g x k) (g k x) (g y k) (g k y) ((fst ig) x k) ((fst ig) y k)))) ;
-Schema form_left_multiple (c : Scalar) (x k : Vec E) : g (c \Scaling_E x) k = c * g x k := ((fst (snd (snd ig))) c x k) ;
-Schema form_left_opposite (x k : Vec E) : g (-_E x) k = -(g x k) :=
-  (eq_trans Scalar (g (-_E x) k) (g ((-1) \Scaling_E x) k) (-(g x k)) (eq_map (Vec E) Scalar (z. g z k) (-_E x) ((-1) \Scaling_E x) (eq_sym (Vec E) ((-1) \Scaling_E x) (-_E x) (scaled_minus_one K E x)))
-    (eq_trans Scalar (g ((-1) \Scaling_E x) k) ((-1) * g x k) (-(g x k)) (form_left_multiple K E (x. y. g x y) ig (-1) x k) (calc (-1) * g x k = -(g x k) by algebra))) ;
-Schema form_left_gap (x y k : Vec E) : g (x -_E y) k = g x k - g y k :=
-  (eq_trans Scalar (g (x -_E y) k) (g x k + g (-_E y) k) (g x k - g y k) (form_left_sum K E (x. y. g x y) ig x (-_E y) k)
-    (eq_map Scalar Scalar (z. g x k + z) (g (-_E y) k) (-(g y k)) (form_left_opposite K E (x. y. g x y) ig y k))) ;
-Schema form_right_gap (k x y : Vec E) : g k (x -_E y) = g k x - g k y :=
-  (eq_trans Scalar (g k (x -_E y)) (g (x -_E y) k) (g k x - g k y) ((fst ig) k (x -_E y))
-    (eq_trans Scalar (g (x -_E y) k) (g x k - g y k) (g k x - g k y) (form_left_gap K E (x. y. g x y) ig x y k)
-      (group_add_eq Group (g x k) (g k x) (-(g y k)) (-(g k y)) ((fst ig) x k) (eq_map Scalar Scalar (z. -(z)) (g y k) (g k y) ((fst ig) y k))))) ;
-Schema form_self (x : Vec E) : g x x = |x|_E * |x|_E := ((snd (snd (snd ig))) x) ;
-Schema form_gap_self (x y : Vec E) : g (x -_E y) (x -_E y) = |x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y) :=
-  (eq_trans Scalar (g (x -_E y) (x -_E y)) (g x x - g x y - (g x y - g y y)) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y))
-    (eq_trans Scalar (g (x -_E y) (x -_E y)) (g x (x -_E y) - g y (x -_E y)) (g x x - g x y - (g x y - g y y)) (form_left_gap K E (x. y. g x y) ig x y (x -_E y))
-      (group_add_eq Group (g x (x -_E y)) (g x x - g x y) (-(g y (x -_E y))) (-(g x y - g y y)) (form_right_gap K E (x. y. g x y) ig x x y)
-        (eq_map Scalar Scalar (z. -(z)) (g y (x -_E y)) (g x y - g y y)
-          (eq_trans Scalar (g y (x -_E y)) (g y x - g y y) (g x y - g y y) (form_right_gap K E (x. y. g x y) ig y x y) (eq_map Scalar Scalar (z. z - g y y) (g y x) (g x y) ((fst ig) y x))))))
-    (eq_trans Scalar (g x x - g x y - (g x y - g y y)) (g x x + g y y - (g x y + g x y)) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (gap_square K (g x x) (g y y) (g x y))
-      (group_add_eq Group (g x x + g y y) (|x|_E * |x|_E + |y|_E * |y|_E) (-(g x y + g x y)) (-(g x y + g x y))
-        (group_add_eq Group (g x x) (|x|_E * |x|_E) (g y y) (|y|_E * |y|_E) (form_self K E (x. y. g x y) ig x) (form_self K E (x. y. g x y) ig y)) (refl (-(g x y + g x y)))))) ;
-# 2 g(x, y) <= |x|^2 + |y|^2
-Schema form_twice_below (x y : Vec E) : g x y + g x y <= |x|_E * |x|_E + |y|_E * |y|_E :=
-  (fle_of_sub K (g x y + g x y) (|x|_E * |x|_E + |y|_E * |y|_E)
-    (fle_eq K 0 0 (|x -_E y|_E * |x -_E y|_E) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (refl 0)
-      (eq_trans Scalar (|x -_E y|_E * |x -_E y|_E) (g (x -_E y) (x -_E y)) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (eq_sym Scalar (g (x -_E y) (x -_E y)) (|x -_E y|_E * |x -_E y|_E) (form_self K E (x. y. g x y) ig (x -_E y))) (form_gap_self K E (x. y. g x y) ig x y))
-      (fsquare_nonneg K (|x -_E y|_E)))) ;
-# g(x, k) = g(y, k) for all k gives x = y
-Schema form_separates (x y : Vec E) (h : (Forall (k : Vec E) -> g x k = g y k)) : x =_E y :=
-  (group_sub_zero (vecs E) x y (norm_definite K E (x -_E y) (fsquare_zero K (|x -_E y|_E)
-    (eq_trans Scalar (|x -_E y|_E * |x -_E y|_E) (g (x -_E y) (x -_E y)) 0 (eq_sym Scalar (g (x -_E y) (x -_E y)) (|x -_E y|_E * |x -_E y|_E) (form_self K E (x. y. g x y) ig (x -_E y)))
-      (eq_trans Scalar (g (x -_E y) (x -_E y)) (g x (x -_E y) - g y (x -_E y)) 0 (form_left_gap K E (x. y. g x y) ig x y (x -_E y))
-        (eq_trans Scalar (g x (x -_E y) - g y (x -_E y)) (g y (x -_E y) - g y (x -_E y)) 0 (eq_map Scalar Scalar (z. z - g y (x -_E y)) (g x (x -_E y)) (g y (x -_E y)) (h (x -_E y))) (group_neg_right Group (g y (x -_E y))))))))) ;
-End ;
-End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K))))
     (q : NumFun K X) (W : (Pi (x : X) -> Fun K E E)) ;

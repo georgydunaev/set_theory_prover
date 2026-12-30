@@ -272,7 +272,7 @@ abbrevTerm timesI : Map (ComplexGroup F) (ComplexGroup F) := (fn (x : ComplexPai
 # ---- the premises of polarisation.obt ----
 
 # x + x = y + y gives x = y
-Schema complex_halving : Halving (ComplexGroup F) :=
+Schema complex_halving : HalvingGroup (ComplexGroup F) :=
   (fn (x y : ComplexPairs F) (e : Id (ComplexPairs F) (cadd F x x) (cadd F y y)) =>
     (cpair_eq F (re F x) (im F x) (re F y) (im F y)
       (fdouble_cancel F (re F x) (re F y)
@@ -281,7 +281,7 @@ Schema complex_halving : Halving (ComplexGroup F) :=
         (eq_map (ComplexPairs F) Scalar (u. im F u) (cadd F x x) (cadd F y y) e)))) ;
 
 Schema complex_scalars : ComplexScalars (ComplexGroup F) (timesI F) :=
-  (pair (i. Halving (ComplexGroup F))
+  (pair (i. HalvingGroup (ComplexGroup F))
     (pair
       (a. (Forall (x : ComplexPairs F) -> Id (ComplexPairs F) (cmul F (ci F) (cmul F (ci F) x)) (cneg F x)))
       (fn (x y : ComplexPairs F) => cmul_distrib F (ci F) x y)
