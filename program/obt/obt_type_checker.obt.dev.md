@@ -82,6 +82,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   `obt_extract.ML` would raise it, before any text is written.
 - The names that are defined, with the uses of their arguments (`Use`), are a search tree (`Tree`), where
   `obt_extract.ML` looks through a list: every symbol of the file is looked up.
+- The groups of functions: `functions` holds the names that are called and not written yet, where `obt_extract.ML` compares
+  the numbers of the functions. The groups are the same.
 - `quoted` writes a name as it is: a name that `read` gives needs no escape in an SML string.
 - The rules `patterns` are read from their text, as in `obt_extract.ML`; a change of the rules there
   is made here too (the fixpoint test fails otherwise).
