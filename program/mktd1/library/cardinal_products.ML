@@ -34,8 +34,8 @@ in
         val back = suppose [] (And (In a A) (In b B)) (fn h =>
           let
             val setP = pairIsSet (in_set (andE1 h)) (in_set (andE2 h))
-            val ex = #2 (conj (rhsOf rule))
-            val (w,_) = dest_ex (#2 (conj (#2 (dest_ex ex))))
+            val ex = #2 (dest_and (rhsOf rule))
+            val (w,_) = dest_ex (#2 (dest_and (#2 (dest_ex ex))))
             val inner = Ex w (And (In (EVar w) B) (Eq p (pr (a,EVar w))))
           in bwd rule (andI setP (exI ex a (andI (andE1 h) (exI inner b (andI (andE2 h) (eqRefl (gl_of h) p)))))) end)
       in DefGen.iff_intro ahead back end
@@ -205,7 +205,7 @@ in
           (exI (famCond (row a)) a (andI (#first p) (eqRefl g (row a)))))
         val rule = elem def_unary_union_cert [F] z
         val sub = subI (prod (A,B)) U zv (bwd rule (andI (in_set m)
-          (exI (#2 (conj (rhsOf rule))) (row a) (andI inF inRow))))
+          (exI (#2 (dest_and (rhsOf rule))) (row a) (andI inF inRow))))
       in subsetSet sub setU end)))
 
   (* A product with a nonempty proper factor has the size of V. *)

@@ -20,37 +20,18 @@ use "mktd1/library/set_images.ML";
 structure WTypeRecursion =
 struct
 local
-  open GlobVar ThmWithPrf SeqKit TypeFormerModels TermRangeKit DunaevPairRules
+  open GlobVar ThmWithPrf SeqKit SeqKit.Steps TypeFormerModels TermRangeKit DunaevPairRules
   exception WTypeRecursionError of string
   fun err s = raise WTypeRecursionError s
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
   fun app (f, x) = EInject (CHValOf (f, x))
   fun dom t = EInject (CHDom t)
-  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
   fun dest_arrow (EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), EInject (HLO (VClass x))])))) = (a, x)
     | dest_arrow _ = err "dest_arrow"
   fun fresh () = DefGen.fresh_var ()
   fun subject th = #1 (dest_in (concl th))
-  fun witnessed fm t =
-    let val (v, body) = dest_ex fm
-    in case Truth_Expression_subst (lo t) Nat.zero v body of SOME f => f | NONE => err "witnessed" end
-  fun exIn fm [] th = th
-    | exIn fm (t :: ts) th = exI fm t (exIn (witnessed fm t) ts th)
-  fun exEn 0 th k = k [] th
-    | exEn n th k =
-        let val w = fresh ()
-        in exE_as w th (fn h => exEn (n - 1) (hyp (h :: gl_of th) h) (fn ws => fn body => k (EVar w :: ws) body)) end
-  fun generalize v k = let val w = fresh () in allI v (allE (allI w (k (EVar w))) [EVar v]) end
   (* the body of exists-conjunct of a comprehension z in K <-> z set /\ phi *)
   fun condition iff = #2 (dest_and (#2 (dest_iff (concl iff))))
-  (* Equality of set parameters transports a formula through its comprehension. *)
-  fun transport property eq setLeft fact =
-    let val (left, right) = dest_eq (concl eq)
-        val v = fresh ()
-        val carrier = kap v (property (EVar v))
-        val moved = rw eq (In right carrier) (bwd (kappa_iff carrier left) (andI setLeft fact))
-    in andE2 (fwd (kappa_iff carrier right) moved) end
 
   (* thP : (x, b) in f,  single : f is single-valued  ==>  f(x) = b *)
   fun valueAt thP single =

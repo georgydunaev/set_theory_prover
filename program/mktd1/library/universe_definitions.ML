@@ -485,10 +485,7 @@ val (
   let
     open GlobVar
     val _ = mute ()
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
+    open DefGen.SequentSteps
 
     (* 0. Characterization of V: forall (x:Class), ((x in V) -> (x set)) and forall (x:Class), ((x set) -> (x in V)) *)
     val b_top = (ClassBound vx Top)
@@ -606,8 +603,7 @@ val thm_set_in_universal_class =
 (*    (Applicable to any class expression U : Class.Expression)               *)
 (* -------------------------------------------------------------------------- *)
 
-fun def_to_elim (th_iff : Thm) : Thm -> Thm =
-  impl_to_infer (iff_elim_right_I th_iff);
+val def_to_elim = DefGen.SequentSteps.def_to_elim;
 
 fun preuniverse_def_at (U : Class.Expression) : Thm =
   let
@@ -2043,29 +2039,7 @@ val (
     open GlobVar
     val _ = mute ()
 
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
+    open DefGen.SequentSteps
 
     (* ---------------------------------------------------------------------- *)
     (* 1. Empty Set Lemmas: ~(x in emptyset), emptyset c= X,                  *)
@@ -3056,6 +3030,9 @@ val thm_in_bininter_iff = DefGen.verify "lem_member_of_intersection" thm_in_bini
 val thm_subclass_emptyset_to_eq_emptyset = DefGen.verify "lem_subclass_of_empty_set_is_empty" thm_subclass_emptyset_to_eq_emptyset;
 val thm_emptyset_is_ordinal = DefGen.verify "lem_empty_set_is_ordinal" thm_emptyset_is_ordinal;
 val thm_in_imp_set = DefGen.verify "lem_member_is_set" thm_in_imp_set;
+(* G |- t in w   ==>   G |- t set *)
+fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
+  MP th_t_in_w (Weak (ctx_of th_t_in_w) (DefGen.inst_all thm_in_imp_set [t, w]));
 val thm_in_on_to_set = DefGen.verify "lem_member_of_ordinals_is_set" thm_in_on_to_set;
 val thm_in_on_to_ordinal = DefGen.verify "lem_member_of_ordinals_is_ordinal" thm_in_on_to_ordinal;
 val thm_set_ord_to_in_on = DefGen.verify "lem_set_ordinal_in_ordinals" thm_set_ord_to_in_on;
@@ -3204,7 +3181,7 @@ in
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKitBase
+  open GlobVar ThmWithPrf SeqKitBase SeqKitBase.Steps
   val V = EVar vV
   val laws = EInject (HP (TpSymbol ("isVStageSequence", false, [lo V])))
   fun app t = EInject (CHValOf (V, t))
@@ -3212,10 +3189,6 @@ local
   fun sng t = EInject (CHSingleton t)
   fun succ t = EInject (CHBinUnion (t, sng t))
   val emp = eEmptySet
-  fun iffRight th = case concl th of EInject (HP (TpIff (_, q))) => q | _ => err "stage: iff"
-  fun conj fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "stage: conjunction"
-  fun choose th k = let val i = DefGen.fresh_var ()
-    in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
   fun useAt lemma args th = use (allE (lift (gl_of th) lemma) args) th
   fun inSet th = let val (t, c) = dest_in (concl th) in useAt thm_in_imp_set [t, c] th end
   fun eqSym th = let val (x, y) = dest_eq (concl th) in useAt thm_eq_sym [x, y] th end
@@ -3236,10 +3209,10 @@ local
       val g = [EInject (HPSet P), In x P, In b a]
       val memberRule = kappaIff K P
       val pK = bwd memberRule (andI (hyp g (EInject (HPSet P)))
-                 (exI (#2 (conj (iffRight memberRule))) b (andI (hyp g (In b a)) (eqRefl g P))))
+                 (exI (#2 (dest_and (rhsOf memberRule))) b (andI (hyp g (In b a)) (eqRefl g P))))
       val xP = hyp g (In x P)
       val unionRule = elem def_unary_union_cert [K] x
-      val xU = bwd unionRule (andI (inSet xP) (exI (#2 (conj (iffRight unionRule))) P (andI pK xP)))
+      val xU = bwd unionRule (andI (inSet xP) (exI (#2 (dest_and (rhsOf unionRule))) P (andI pK xP)))
     in DefGen.verify "lem_member_of_stage_family"
          (allI vV (allI vA (allI vb (allE (allI w (allI vx (impI (impI (impI xU))))) [EVar vb])))) end
   (* gl |- isVStageSequence(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
@@ -3370,11 +3343,11 @@ local
           val gb = gl_of xIn
           val (c, _) = dest_in (concl cIn)
           val memberRule = kappaIff fam (app c)
-          val (_, ex) = conj (iffRight memberRule)
+          val (_, ex) = dest_and (rhsOf memberRule)
           val vcSet = use (allE (lift gb (andE2 args)) [c]) cIn
           val inFam = bwd memberRule (andI vcSet (exI ex c (andI cIn (eqRefl gb (app c)))))
           val unionRule = elem def_unary_union_cert [fam] x
-          val (_, exU) = conj (iffRight unionRule)
+          val (_, exU) = dest_and (rhsOf unionRule)
         in bwd unionRule (andI (inSet xIn) (exI exU (app c) (andI inFam xIn))) end
       val h1 = In x (app A)
       val g1 = h1 :: g
@@ -3545,36 +3518,7 @@ val (
     open GlobVar
     open ThmWithPrf
 
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
-    fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
-      let
-        val c = ctx_of th_t_in_w
-        val th_imp = Weak c (inst (lo_class w) (inst (lo_class t) thm_in_imp_set))
-      in
-        MP th_t_in_w th_imp
-      end
+    open DefGen.SequentSteps
 
     (* 0. Definition theorems *)
     val th_def_iuc = Thm.PedestalDef def_indexed_union_closed_cert [vU, vD, vf]
@@ -5013,36 +4957,7 @@ val (
     open GlobVar
     open ThmWithPrf
 
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
-    fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
-      let
-        val c = ctx_of th_t_in_w
-        val th_imp = Weak c (inst (lo_class w) (inst (lo_class t) thm_in_imp_set))
-      in
-        MP th_t_in_w th_imp
-      end
+    open DefGen.SequentSteps
     val eSets = EInject (CHSets)
     val eOn = EInject (CHOn)
     val b_top_v = (ClassBound va Top)
@@ -6409,7 +6324,6 @@ val thm_transfinite_recursion_uniqueness =
     open GlobVar
     open ThmWithPrf
     open SeqKitBase
-    fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
     val G = EVar vG and F = EVar vF and H = EVar vH and A = EVar vA
     val on = EInject CHOn
     val old = allE thm_transfinite_recursion_uniqueness [G, F, H, A]
@@ -6545,36 +6459,7 @@ val (
     open GlobVar
     open ThmWithPrf
 
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
-    fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
-      let
-        val c = ctx_of th_t_in_w
-        val th_imp = Weak c (inst (lo_class w) (inst (lo_class t) thm_in_imp_set))
-      in
-        MP th_t_in_w th_imp
-      end
+    open DefGen.SequentSteps
 
     val th_def_sv = Thm.PedestalDef def_reduced_var_subst_cert [vt, vx, vv, vu]
     val eSV = eSubstVar (ctt, ctx, ctv)
@@ -6864,36 +6749,7 @@ val (
     open GlobVar
     open ThmWithPrf
 
-    fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
-    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
-      impl_to_infer (iff_elim_right_I th_iff)
-    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
-      let
-        val th_impl = ImplR th_in_ctx
-        val fm_impl =
-          case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
-      end
-    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
-      let
-        val fm_body =
-          case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "close_forall_direct: unexpected statement shape"
-      in
-        ForaR (Fm_EQuote fm_body) v v TClass th_body
-      end
-    fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
-      let
-        val c = ctx_of th_t_in_w
-        val th_imp = Weak c (inst (lo_class w) (inst (lo_class t) thm_in_imp_set))
-      in
-        MP th_t_in_w th_imp
-      end
+    open DefGen.SequentSteps
     val th_bininter_iff_PQ =
       let
         val th1 = inst (lo_class ctP) thm_in_bininter_iff

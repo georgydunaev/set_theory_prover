@@ -16,11 +16,7 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
        SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit
        SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxContextCodeKit SyntaxAxiomStepKit
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = "def" ^ snake symbol, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
+  val {define, defined, ...} = CodeDefinitions.table ()
 in
   fun sequentsCode t = codeSymbol "DerivableSequentsCode" [t]
   fun provableCode (s,t) = codeSymbol "ProvableCode" [s,t]
@@ -92,7 +88,7 @@ in
        (InstanceStep,"InstanceStepCode"),(GeneralizationStep,"GeneralizationStepCode"),(WitnessStep,"WitnessStepCode"),
        (ChoiceOfNameStep,"ChoiceOfNameStepCode"),(TermInstanceStep,"TermInstanceStepCode"),(FreshInstanceStep,"FreshInstanceStepCode"),
        (ProvableStep,"ProvableStepCode")]
-  val () = defineCodes (!registered)
+  val () = defineCodes (defined ())
   val () =
     let val T = SyntaxCodeKit.Term and F = SyntaxCodeKit.Formula
     in uniform [("DerivableSequentsCode",([T],T)),("ProvableCode",([T,T],F)),("TermInstanceCode",([T,T,T,T],F)),("FreshInstanceCode",([T,T,T,T],F))] end

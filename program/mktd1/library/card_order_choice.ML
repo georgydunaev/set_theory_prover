@@ -8,41 +8,15 @@ use "mktd1/library/omega_cardinal.ML";
 use "mktd1/library/class_injection_bounds.ML";
 use "mktd1/library/von_neumann_stages.ML";
 local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules
+  open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
-  fun app f x = EInject (CHValOf (f,x))
   fun img f t = EInject (CHImage (f,t))
-  fun dom t = EInject (CHDom t)
   fun proper t = EInject (HPProper t)
-  fun conj fm = case fm of EInject (HP (TpConj [a,b])) => (a,b) | _ => err "conjunction"
-  fun rhsOf th = case concl th of EInject (HP (TpIff (_,r))) => r | _ => err "equivalence"
-  fun choose thEx k =
-    let val v = DefGen.fresh_var ()
-    in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
   fun ctxOf th = gl_of th
-  val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-  fun onSub m = use (allE thm_on_member_subclass [#1 (dest_in (concl m))]) m
-  fun inside m n = use (use (allE lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
-  fun inOn m n = subE (onSub n) m
-  fun absurdSelf m = negE (lift (ctxOf m) (allE thm_not_in_self [#1 (dest_in (concl m))])) m
-  fun trichotomy ma mb =
-    let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
-    in use (allE (use (allE lem_ordinal_trichotomy [a]) ma) [b]) mb end
   fun inV m =
     let val (t,_) = dest_in (concl m)
     in use (allE thm_set_in_universal_class [t]) (in_set m) end
-  fun setInV s =
-    let val t = valOf (setPart (concl s))
-    in use (allE thm_set_in_universal_class [t]) s end
-  (* Equality of set parameters transports any formula through its comprehension. *)
-  fun transport property eq setLeft fact =
-    let val (left,right) = dest_eq (concl eq)
-        val v = DefGen.fresh_var ()
-        val carrier = CKappa (ClassBound v (property (EVar v)))
-        val member = bwd (kappa_iff carrier left) (andI setLeft fact)
-        val moved = rw eq (In right carrier) member
-    in andE2 (fwd (kappa_iff carrier right) moved) end
   fun notProper th s = negE (fwd (allE properDef [valOf (setPart (concl s))]) (lift (ctxOf s) th)) s
 
   (* epsilon a.(a in D /\ f(a) = u) is a preimage of each u in f[D]; with it every
@@ -205,7 +179,7 @@ local
       val u = EVar uv
       val m = hyp (In u K :: gl) (In u K)
       val rule = elem def_relational_image_cert [F,alpha] u
-      val ex = #2 (conj (rhsOf rule))
+      val ex = #2 (dest_and (rhsOf rule))
       val inImg = belowElim r alpha m (fn a => fn _ => fn aA => fn eq =>
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI aA eq))))
     in subI K (img F alpha) uv inImg end
@@ -339,7 +313,7 @@ local
             val m = hyp (In u (img F c) :: ctxOf sub) (In u (img F c))
             val parts = fwd (elem def_relational_image_cert [F,c] u) m
             val rule = elem def_relational_image_cert [F,d] u
-            val ex = #2 (conj (rhsOf rule))
+            val ex = #2 (dest_and (rhsOf rule))
             val moved = choose (andE2 parts) (fn a => fn info =>
               bwd rule (andI (andE1 (lift (ctxOf info) parts))
                              (exI ex a (andI (subE (lift (ctxOf info) sub) (andE1 info)) (andE2 info)))))
@@ -360,7 +334,7 @@ local
       val u = EVar uv
       val m = hyp (In u K :: gl) (In u K)
       val rule = elem def_relational_image_cert [F,target] u
-      val ex = #2 (conj (rhsOf rule))
+      val ex = #2 (dest_and (rhsOf rule))
       val inImg = belowElim r alpha m (fn a => fn aD => fn aA => fn eq =>
         bwd rule (andI (lift (ctxOf eq) (in_set m)) (exI ex a (andI (if atAlpha then aA else aD) eq))))
     in subI K (img F target) uv inImg end
@@ -445,7 +419,7 @@ local
                 val body = cases g3 (In z' CR) (hyp (In z' CR :: g3) (In z' CR)) absurd
                 val minimality = allI cv (impI (allI zv (impI (impI body))))
                 val pz = psi Rr z
-                val bodyB = #2 (conj pz)
+                val bodyB = #2 (dest_and pz)
                 val chosen = andI (andE2 (andE2 zi))
                                (exI bodyB beta (andI (lift g2 bOn) (andI (andE1 (andE2 zi)) minimality)))
               in exI (#exists r Rr) z (andI (andE1 zi) chosen) end)
@@ -513,7 +487,7 @@ local
                   val gy = In y i :: gi
                   val my = hyp gy (In y i)
                   val rule = elem def_unary_union_cert [J] y
-                  val ex = #2 (conj (rhsOf rule))
+                  val ex = #2 (dest_and (rhsOf rule))
               in subI i U yv (bwd rule (andI (in_set my) (exI ex i (andI (lift gy mi) my)))) end
             fun intoPU sub = botE (negE (lift (ctxOf sub) bNot) (powIntro sub (in_set (lift (ctxOf sub) bOn)))) (In i b)
             val tri = trichotomy iOn (lift gi bOn)
@@ -533,7 +507,7 @@ local
             val uK = subE (lift gu wSubK) mu
             val ruleK = elem def_relational_image_cert [F,on] u
             val ruleB = elem def_relational_image_cert [F,b] u
-            val exB = #2 (conj (rhsOf ruleB))
+            val exB = #2 (dest_and (rhsOf ruleB))
             val uB = choose (andE2 (fwd ruleK uK)) (fn a => fn info =>
               let val gl = ctxOf info
                   val aJ = bwd (kappa_iff J a) (andI (in_set (andE1 info)) (andI (andE1 info)

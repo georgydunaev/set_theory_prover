@@ -74,7 +74,7 @@ local
     (fn [R,x,y] => (fn [m,s] =>
         let val t = succ (app R y)
             val rule = kappa_iff (successors R x) t
-        in bwd rule (andI s (exI (#2 (conj (rhsOf rule))) y (andI m (eqRefl (gl_of m) t)))) end
+        in bwd rule (andI s (exI (#2 (dest_and (rhsOf rule))) y (andI m (eqRefl (gl_of m) t)))) end
       | _ => err "rank") | _ => err "rank")
   fun successorIn R m s = let val (y,x) = dest_in (concl m) in citeLaw lem_successor_of_rank_in_family [R,x,y] [m,s] end
 
@@ -91,8 +91,8 @@ local
       fun below s bOn sub = use (allE (andE2 (at s)) [#1 (dest_in (concl bOn))]) (andI bOn sub)
 
       val rule = unf def_rank_laws_cert [R,stageGraph]
-      val (law1,rest) = conj (rhsOf rule)
-      val (law2,law3) = conj rest
+      val (law1,rest) = dest_and (rhsOf rule)
+      val (law2,law3) = dest_and rest
       fun forEach law prove =
         generalize (#1 (dest_fora law)) (fn x => impI (prove x (hyp (Set x :: g0) (Set x))))
       val ordinal = forEach law1 (fn _ => fn s => ordOf (rankOn s))
@@ -231,7 +231,7 @@ local
       val gz = In z R :: g
       val mz = hyp gz (In z R)
       val rule = elem def_rank_graph_cert [] z
-      val (witness,_) = dest_fora (#2 (conj (rhsOf rule)))
+      val (witness,_) = dest_fora (#2 (dest_and (rhsOf rule)))
       val inEvery = generalize witness (fn F =>
         let val premise = And (classFn F) (rankLaws F)
             val gp = premise :: gz
