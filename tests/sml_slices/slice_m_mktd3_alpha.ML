@@ -11,7 +11,7 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-use "mktd3/pedestal/mktd3_pedestal.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 

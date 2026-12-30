@@ -11,7 +11,7 @@
 (*   poly -q --use site/export_certificates_and_bundles.ML </dev/null             *)
 (* ========================================================================= *)
 
-val _ = use "mktd3/pedestal/mktd3_pedestal.ML";
+val _ = use "shared/libs/unicodedefs.ML"; val _ = use "shared/libs/system_names.ML"; val _ = use "mktd3/pedestal/mktd3_pedestal.ML";
 val _ = use "shared/html/htmltags.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
 val _ = use "mktd3/library/peano_inductive_recursion.ML";

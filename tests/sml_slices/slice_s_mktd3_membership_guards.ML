@@ -1,5 +1,5 @@
 (* Class membership cannot introduce proper classes as members. *)
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 (* Dom is defined in membership.mktd3 *)
 use "program/mktd3/library/verified_theorems.ML";
 structure SliceS =

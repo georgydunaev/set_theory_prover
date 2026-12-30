@@ -24,7 +24,7 @@ val _ = PolyML.use "mktd1/pedestal/04_subst.ML";
 val _ = PolyML.use "mktd1/pedestal/05_rules.ML";
 val _ = PolyML.use "mktd1/pedestal/06_definitions.ML";
 val _ = PolyML.use "mktd1/pedestal/07_theorems.ML";
-val _ = PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; val _ = PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
 val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = PolyML.use "experiments/unification.ML";
 val _ = PolyML.use "experiments/subsumption.ML";

@@ -1,5 +1,5 @@
 (* Run from program/ with poly --script ../tests/test_mktd3_references.ML. *)
-use "mktd3/pedestal/mktd3_pedestal.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/symbol_systems.ML";
 use "mktd2/mktd2_classification.ML";

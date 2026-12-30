@@ -54,6 +54,8 @@ def run_polyml(sml_code: str, timeout: int = 100, heap: int = 1500) -> Tuple[int
 
 # Everything that proof expressions and the libraries written with them need, in load order.
 PROOF_EXPRESSION_MODULES = [
+    "shared/libs/unicodedefs.ML",
+    "shared/libs/system_names.ML",
     "mktd3/pedestal/mktd3_pedestal.ML",
     "mktd3/library/verified_theorems.ML",
     "mktd2/mktd2_classification.ML",

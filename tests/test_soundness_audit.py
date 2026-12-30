@@ -18,7 +18,7 @@ class TestSoundnessAudit(unittest.TestCase):
     def test_sml_capture_avoidance_and_fuel_in_polyml(self):
         """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
         sml_test_script = """
-PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
 open DependentSyntax;
 open DependentEval;
 
@@ -81,7 +81,7 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/pedestal/mktd3_pedestal.ML";
 PolyML.use "mktd3/odl/dependent_lexer.ML";
 PolyML.use "mktd3/odl/dependent_parser.ML";
 PolyML.use "mktd3/odl/dependent_computation.ML";

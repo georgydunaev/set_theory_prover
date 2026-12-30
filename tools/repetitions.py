@@ -30,6 +30,8 @@ from tools import polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
 NBG_MODULES = [
+    "shared/libs/unicodedefs.ML",
+    "shared/libs/system_names.ML",
     "mktd3/pedestal/mktd3_pedestal.ML",
     "shared/libs/check_selection.ML",
     "mktd3/library/verified_theorems.ML",

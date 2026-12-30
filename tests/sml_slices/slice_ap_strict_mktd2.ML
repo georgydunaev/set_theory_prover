@@ -1,4 +1,4 @@
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 (* The strict rules of MKTD2 (#8231, docs/reference/rules/mktd2_rules.tex, approved 2026-12-09): every type
    is a predicate on classes. Each term is first accepted by the liberal (MKTD3) checker; the strict
    pass then must find no violation (accept) or at least one (reject). *)

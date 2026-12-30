@@ -1,5 +1,5 @@
 (* Foundation is elaborated from class induction, not trusted as a new axiom. *)
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";

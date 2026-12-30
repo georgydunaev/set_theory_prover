@@ -1,6 +1,6 @@
 (* The kernel reports GitHub #206 to #213 and #124: definitions and signatures, one type for a name that a definition uses, levels of propositions, uniqueness of pairs,
    large types as values in MKTD2. The library is not loaded: the first checks need omega to be a new name. *)
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "tests/two_threads.ML";
 structure SliceAS =
 struct

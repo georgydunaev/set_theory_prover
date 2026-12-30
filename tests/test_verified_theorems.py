@@ -523,7 +523,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.skipTest("PolyML binary is not available")
 
         script = f"""
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/mktd3_pedestal.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'shared/libs/unicodedefs.ML')}"; use "{os.path.join(REPO_DIR, 'program', 'shared/libs/system_names.ML')}"; use "{os.path.join(REPO_DIR, 'program', 'mktd3/pedestal/mktd3_pedestal.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'mktd3/library/verified_theorems.ML')}";
         open VerifiedTheorems;
         val c = countProofKinds ();

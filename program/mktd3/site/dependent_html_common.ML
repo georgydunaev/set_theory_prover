@@ -17,7 +17,7 @@
 (* [WHY] ticket local-2026-12-09-standalone-mktd2-generator: the renderers use v2TypeSymbols
    (shared/libs/notation.ML); loading the libraries here makes every generator run in a fresh Poly/ML. *)
 use "shared/libs/000_use_all_libs.ML";
-use "mktd3/pedestal/mktd3_pedestal.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
 use "shared/html/discouraged_fields.ML";

@@ -1,4 +1,4 @@
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
 (* Small types in MKTD3 (#8228, FACTBOOK 6a): SmallType n is modelled by the n-th Tarski universe

@@ -1,5 +1,5 @@
 (* All ODL CLI operations load and check the same source module. *)
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";
 use "program/mktd3/odl/dependent_computation.ML";

@@ -250,7 +250,7 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 
 # 3. MKTD3 chain
 cat > "${TMP}/m2.ML" <<'EOF'
-use "mktd3/pedestal/mktd3_pedestal.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML"; use "mktd3/surface/proof_expressions.ML"; use "bridge/variant_bridge.ML";
 use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of

@@ -10,7 +10,7 @@
   substring matching.
 **)
 
-val _ = PolyML.use "program/mktd3/pedestal/mktd3_pedestal.ML";
+val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; val _ = PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/pedestal/mktd3_pedestal.ML";
 
 structure SliceE_MKTD3Formation =
 struct

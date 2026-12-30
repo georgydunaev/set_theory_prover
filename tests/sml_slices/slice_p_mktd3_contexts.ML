@@ -1,5 +1,5 @@
 (* Signature/local separation and alpha-invariant context extension. *)
-use "program/mktd3/pedestal/mktd3_pedestal.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 
 structure SliceP =
 struct
