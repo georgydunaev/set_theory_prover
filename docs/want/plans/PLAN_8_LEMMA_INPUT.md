@@ -1,7 +1,7 @@
 # PLAN 8: how a mathematician states and checks a lemma (design note, input side)
 
 Aim A and goal 8 of `GOALS.txt`. Points 1 and 2 are built for MKTD1A as the `.mktd1` format
-(`PLAN_12_MKTD1A_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
+(`archive/PLAN_12_MKTD1A_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
 words. Points 3 and 4 and the experiment are open.
 
 ## Proposal

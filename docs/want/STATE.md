@@ -21,10 +21,9 @@ One place to see what is being done and what is open. It holds links, not copies
 | [8: how a mathematician states a lemma](plans/PLAN_8_LEMMA_INPUT.md) | points 3 and 4 and the experiment |
 | [9: MKTD1A without metavariables](plans/PLAN_9_NO_METAVARIABLES.md) | parts of steps 3, 7, 8, 10 and 12; `axm_meta_conecessitation` and `def_class_conditional` are still postulates |
 | [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 5 to 8 |
-| [12: the library of MKTD1A as `.mktd1` files](plans/PLAN_12_MKTD1A_SOURCE.md) | the larger SML files, one after the other (#21) |
 | [Self-hosting](SELF_HOSTING_PLAN.md) | see its last sections |
 
-**Finished plans** are in `plans/archive/`: 7, 10, 13, 14, 15, 16, 17 and 18, and the handover of December 2026. They stay because code and decisions cite them;
+**Finished plans** are in `plans/archive/`: 7, 10, 12, 13, 14, 15, 16, 17 and 18, and the handover of December 2026. They stay because code and decisions cite them;
 where a text still names `docs/want/plans/PLAN_N...` for one of them, look there. A plan that is finished moves there, and its row here goes.
 
 ## Open, and in no issue
@@ -36,6 +35,5 @@ where a text still names `docs/want/plans/PLAN_N...` for one of them, look there
 - Stage B of [plan 15](plans/archive/PLAN_15_PARTIAL_TRUTH.md), the selector as a function, is not built; its issue #39 is closed.
 - Points for later of the theory factory: the end of [plan 13](plans/archive/PLAN_13_THEORY_FACTORY.md).
 - Expressions and Hoare rules (#59, closed): more operators, and the completeness of the Hoare rules.
-- The repository foundations has the branch `fix/thm-right-in-sound-citation` with one commit of 15 December 2026 that is not on `main` and was not examined.
 
 A point that somebody starts to work on becomes an issue, and its line here goes.
