@@ -8,7 +8,7 @@ Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `d
 | Issue | State |
 |---|---|
 | #15 | Bär's notes on differential geometry: chapters 2 and 3 mostly done in charts, 4 and 5 in part; see [theory_texts.md](theory_texts.md) and [geometry_chapters_4_5.md](geometry_chapters_4_5.md) |
-| #18 | Functional analysis 1 mostly done; open: 4.1.6, 5.2.7 and quotients. Part 2: closed and unbounded self-adjoint operators, Hille-Yosida in both directions and the spectral theorem are done; its statements are not yet compared with the notes. Held by AgentM since 2026-12-30 |
+| #18 | Functional analysis 1 mostly done; quotients and the subjects of 4.1.6 and 5.2.7 are done, but not compared with the wording of the notes. Part 2 (open: locally convex spaces): closed and unbounded self-adjoint operators, Hille-Yosida in both directions and the spectral theorem are done; its statements are not yet compared with the notes. Held by AgentM since 2026-12-30 |
 | #19 | G's thesis: the issue is the record. Next it needs the Lebesgue integral on R^d (L^2, Fubini) |
 | #20 | Con(ZFC+CH) in theory files: claimed by AgentM on 2026-12-30 |
 | #21 | `.mktd1` files: the files named on the issue are done (PR 222), the larger SML files are not |
