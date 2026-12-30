@@ -279,7 +279,8 @@ Schema unitary_square (x : Vec) : sqnorm (U x) =_R sqnorm x :=
   (creal_injective E (sqnorm (U x)) (sqnorm x)
     (calc complex (sqnorm (U x)) =_C inner (U x) (U x) by square_real E (U x) =_C inner x x by (fst l) x x =_C complex (sqnorm x) by sym square_real E x)) ;
 Schema unitary_square_back (x : Vec) : sqnorm (W x) =_R sqnorm x :=
-  calc sqnorm (W x) =_R sqnorm (U (W x)) by sym unitary_square E U W l a (W x) =_R sqnorm x by eq_map Vec Real (z. sqnorm z) (U (W x)) x (unitary_forth E U W l a x) ;
+  (eq_trans Real (sqnorm (W x)) (sqnorm (U (W x))) (sqnorm x) (eq_sym Real (sqnorm (U (W x))) (sqnorm (W x)) (unitary_square E U W l a (W x)))
+    (eq_map Vec Real (z. sqnorm z) (U (W x)) x (unitary_forth E U W l a x))) ;
 
 # if A U = U A on the domain of a self-adjoint A, then x is in the domain if U x is
 Schema commuting_graph_back (G : Relation E) (s : SelfAdjointGraph E G) (k : (Forall (x z : Vec) (g : G x z) -> G (U x) (U z))) (x z : Vec) (g : G (U x) (U z)) : G x z :=
