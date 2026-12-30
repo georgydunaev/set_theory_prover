@@ -38,6 +38,10 @@ struct
       else number ("'" ^ x) []
     fun digits n = number (IntInf.toString n) []
 
+    (* the instruction of a node and the nodes that stand before it *)
+    fun wordOf i = case Array.sub (!nodes, i) of Node {word, ...} => word
+    fun partsOf i = case Array.sub (!nodes, i) of Node {parts, ...} => parts
+
     (* Write the entries (nodes, text): the nodes, then the text that ends the line. A node that is used more than once is kept
        under its number when it is written first. (kind w): the instructions that keep and recall what the instruction w makes. *)
     fun write out (kind : string -> string * string) (entries : (int list * string) list) =
