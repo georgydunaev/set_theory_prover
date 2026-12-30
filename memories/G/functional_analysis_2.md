@@ -29,7 +29,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
 | 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
-| 2.64 to 2.71 | dissipative operators, Lumer-Phillips | open |
+| 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
+| 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
+| 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74 to 2.81 | theorem of Stone | open |
 | 2.88 to 2.96 | commuting operators, Weyl relation | open |
@@ -59,5 +61,6 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.27 | dual space of the weak topology | `functional_from_pair`, `functional_of_pair` in `dual_pairs.obt` |
 | 3.28, 3.29 | metrizable spaces | `countable_seminorms.obt`, `metrizable_space.obt` (a supremum for the series (3.15)) |
 | 3.30, 3.31 | Fréchet spaces, uniform boundedness | `frechet_space.obt` |
-| 3.32, 3.33 | open mapping theorem, examples | open |
+| 3.32 | open mapping theorem | `open_mapping_frechet.obt` |
+| 3.33 | examples of Fréchet spaces | open |
 | 3.36 to 3.47 | distributions, Fourier transform | open |

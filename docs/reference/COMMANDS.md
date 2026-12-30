@@ -44,6 +44,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 |---|---|
 | Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file, in one Poly process where that ends. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [FILE.obt...] [--all] [--detach]` |
 | Print a theory file as the type checker reads it, with its sections, local notation, `where`, `calc` and `proof ... qed` written out (decision `mktd3/local-notation`) | `python3 tools/theory_notation.py FILE.obt` |
+| Count the definitions of the texts that have a checked example (`Example`, `Counterexample`), only one in a comment, or none; `--missing` and `--prose` list them (decision `mktd3/examples`) | `python3 tools/definition_examples.py [--missing] [--prose] [FOLDER or FILE...]` |
 | Write the theory file of a file of proof steps over ZFCT (`texts/continuum_hypothesis/*.steps`; the language and the search are described at the head of the tool). The `.obt` file is generated: change the `.steps` file | `python3 tools/set_proofs.py [--only LEMMA] FILE.steps` |
 | Carry the proofs from V = L over into L: writes `texts/continuum_hypothesis/*_in_l.obt` (all but `axioms_in_l` and `tarski_in_l`) from the `.steps` files; run it after a change of one of these | `python3 tools/proofs_in_l.py` |
 

@@ -7,7 +7,6 @@ Section (A : type) (le(x : A)(y : A) : prop) ;
 
 # x < y for the relation le on the type A: x <= y, and x is not y. In this file x <= y is written le(x, y).
 # Example: 1 < 2 for the usual order of the real numbers.
-# Counterexample: 1 < 1 is false, although 1 <= 1.
 abbrevFm Strictly (x y : A) := Both (le x y) (Not (Id A x y)) ;
 
 # If x <= y and y <= x, then x = y. le is the relation <= on the type A.

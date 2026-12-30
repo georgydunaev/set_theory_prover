@@ -4,7 +4,6 @@ use "equality.obt";
 use "logic.obt";
 
 # The natural number before n, and 0 for n = 0.
-# Example: before(3) = 2 and before(0) = 0.
 abbrevTerm before (n : Nat) : Nat := (nat_rec (k. Nat) 0 (k. h. k) n) ;
 
 # m + 1 = n + 1 gives m = n
@@ -13,8 +12,6 @@ Schema succ_injective (m : Nat) (n : Nat) (e : (Id Nat (succ m) (succ n)))
   (eq_map Nat Nat (u. (before u)) (succ m) (succ n) e) ;
 
 # n is not 0: false for 0 and true for each successor k + 1. It shows that 0 is no successor.
-# Example: n = 1.
-# Counterexample: n = 0.
 abbrevFm IsSuccessor (n : Nat) := (nat_rec (k. prop) False (k. h. (Not False)) n) ;
 
 # n + 1 is not 0

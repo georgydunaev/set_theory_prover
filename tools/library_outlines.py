@@ -20,6 +20,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tools")]
+import definition_examples  # noqa: E402
 import outline_parts  # noqa: E402
 import theory_files  # noqa: E402
 import view_obt  # noqa: E402
@@ -34,7 +35,7 @@ REST = "Further files"
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 USE = re.compile(r'^use "([^"]+)"', re.M)
-BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|abbrev\w+)\s+([^\s:(]+)")
+BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+)\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
@@ -121,7 +122,7 @@ def defining(text):
 def proof_lines(text):
     """name -> (first, last line) of the proof of a theorem."""
     found = {}
-    for m in re.finditer(r"^(?:Thm|Schema|abbrevPrf) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         found[m[1]] = (text.count("\n", 0, m.start(2)) + 1, text.count("\n", 0, m.end(2)) + 1)
     return found
 
@@ -199,6 +200,13 @@ class Outlines:
                     here[row] = (library.folder, free)
                     if symbol:
                         symbols.setdefault(symbol, here[row])
+        self.examples = {}      # (folder, id) of the row of a definition -> [(Example or Counterexample, (folder, id) of its row)]
+        self.illustrated = {}   # (folder, id) of the row of an example -> (Example or Counterexample, its definition, (folder, id) of that or None)
+        for path in self.paths.values():
+            scope = self.scope(path)
+            for word, name, of in definition_examples.examples(Path(path).read_text(encoding="utf-8")):
+                self.illustrated[self.ids[path][name]] = (word, of, scope.get(of))
+                self.examples.setdefault(scope.get(of), []).append((word, self.ids[path][name]))
 
     def scope(self, path):
         """symbol -> (folder, id), for the names that the file may use."""
@@ -229,13 +237,15 @@ class Outlines:
         page = f"../texts/{name}.html"
         core = view_obt.declarations(next((self.files.texts[p] for p in self.files.closure(path) if p.endswith("/" + CORE)), ""))
 
+        def address_of(row):
+            return f"#{html.escape(row[1])}" if row[0] == library.folder else f"../{row[0]}/outline.html#{html.escape(row[1])}"
+
         def link(m):
             symbol = html.unescape(m[1])
             if symbol.startswith("site:"):      # a sign of the judgements: MarkedSigns.page_prefix
                 return f'<a href="../{html.escape(symbol[5:])}"{m[2]}>{m[3]}</a>'
             if symbol in scope:
-                folder, row = scope[symbol]
-                address = f"#{html.escape(row)}" if folder == library.folder else f"../{folder}/outline.html#{html.escape(row)}"
+                address = address_of(scope[symbol])
             elif symbol in core:
                 address = self.core_row(symbol)
             else:
@@ -251,10 +261,16 @@ class Outlines:
             line = lines.get(symbol) or lines.get(re.sub(r"(_computation|_uniqueness)(_\d+)?$", "", row)) or lines[block]
             notes, examples = explained([] if block in said else above.get(block, []))
             said.add(block)
-            out.append(f'<span id="{html.escape(self.ids[path][row][1])}"><span class="ol-num">{number}.{i} </span>'
-                       f'<span class="ol-kind ol-{kind}">{kind} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>\n' +
+            word, of, definition = self.illustrated.get(here[row], (kind, "", None))
+            shown = f'<a href="{address_of(definition)}" class="sym-link">{html.escape(of)}</a>' if definition else html.escape(of)
+            out.append(f'<span id="{html.escape(here[row][1])}"><span class="ol-num">{number}.{i} </span>'
+                       f'<span class="ol-kind ol-{kind}">{word} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>' +
+                       (f' <span class="ol-kind ol-{kind}">of</span> {shown}\n' if of else "\n") +
                        "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n" +
                        "".join("  " + comment(n) for n in examples))
+            if symbol and self.symbols[path].get(symbol) == here[row]:
+                out += ["  " + comment_span(f'{word}, proved: <a href="{address_of(example)}">{html.escape(example[1])}</a>')
+                        for word, example in self.examples.get(here[row], [])]
             if symbol in laws and self.symbols[path][symbol] == here[row]:     # the row that declares it, not its computation rules
                 links = ", ".join(f'<a href="#{html.escape(here[law][1])}">{html.escape(law)}</a>' for law in laws[symbol])
                 out.append("  " + comment_span(f'defining law{"s" if len(laws[symbol]) > 1 else ""}: {links}'))
