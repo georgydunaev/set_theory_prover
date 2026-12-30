@@ -40,7 +40,7 @@ abbrevTerm deflated (S : Operator E) (l : Real) (v : Vec) : Operator E := (fn (x
 
 Schema one_times_inner (v x : Vec) : complex 1_R *_C inner v x =_C inner v x := (calc complex 1_R *_C inner v x =_C inner v (complex 1_R \Scaling x) by sym ip_scale_right E (complex 1_R) v x =_C inner v x by scale_one E x in Vec) ;
 Schema multiple_of_nothing (c : Complex) : c \Scaling 0 = 0 := (group_hom_zero (vectors E) (vectors E) (r. c \Scaling r) (r. s. scale_sum_of_vectors E c r s)) ;
-Schema nothing_times (x : Vec) : 0_C \Scaling x = 0 := (group_hom_zero C (vectors E) (r. r \Scaling x) (r. s. scale_sum_of_scalars E r s x)) ;
+Schema no_times_vector (x : Vec) : 0_C \Scaling x = 0 := (group_hom_zero C (vectors E) (r. r \Scaling x) (r. s. scale_sum_of_scalars E r s x)) ;
 Schema conj_nothing : conj 0_C =_C 0_C := (group_hom_zero C C (z. conj z) (z. w. cbar_add E z w)) ;
 Schema line_part_orthogonal (v x : Vec) (o : sqnorm v =_R 1_R) : inner v ((lineCut E v) x) =_C 0_C :=
   (calc inner v ((lineCut E v) x) =_C inner v x -_C inner v (inner v x \Scaling v) by inner_sub_right E v x (inner v x \Scaling v) =_C inner v x -_C inner v x *_C inner v v by ip_scale_right E (inner v x) v v
@@ -71,10 +71,10 @@ Section (S : Operator E) (t : SymmetricOperator E S) (l : Real) (v : Vec) (e : S
 Schema deflated_at_cut (x : Vec) : (deflated E S l v) x = S ((lineCut E v) x) :=
   (calc S x - complex l \Scaling (inner v x \Scaling v) = S x - (complex l *_C inner v x) \Scaling v by scale_product E (complex l) (inner v x) v = S x - (inner v x *_C complex l) \Scaling v by rmul_comm (cf_ring (field_of E)) (complex l) (inner v x) in Complex
     = S x - inner v x \Scaling (complex l \Scaling v) by sym scale_product E (inner v x) (complex l) v = S x - inner v x \Scaling S v by sym e = S x - S (inner v x \Scaling v) by sym symmetric_multiples E S t (inner v x) v = S (x - inner v x \Scaling v) by difference_kept E S t x (inner v x \Scaling v)) ;
-Schema value_moved (x : Vec) : complex l *_C inner v x =_C inner v (S x) :=
+Schema number_into_form (x : Vec) : complex l *_C inner v x =_C inner v (S x) :=
   (calc complex l *_C inner v x =_C conj (complex l) *_C inner v x by sym cbar_real E l =_C inner (complex l \Scaling v) x by sym ip_scale_left E (complex l) v x =_C inner (S v) x by sym e in Vec =_C inner v (S x) by (t v) x) ;
 Schema cut_moved (x : Vec) : (deflated E S l v) x = (lineCut E v) (S x) :=
-  (calc S x - complex l \Scaling (inner v x \Scaling v) = S x - (complex l *_C inner v x) \Scaling v by scale_product E (complex l) (inner v x) v = S x - inner v (S x) \Scaling v by value_moved E S t l v e x in Complex) ;
+  (calc S x - complex l \Scaling (inner v x \Scaling v) = S x - (complex l *_C inner v x) \Scaling v by scale_product E (complex l) (inner v x) v = S x - inner v (S x) \Scaling v by number_into_form E S t l v e x in Complex) ;
 Schema cut_symmetric (x y : Vec) : inner ((lineCut E v) x) y =_C inner x ((lineCut E v) y) :=
   (calc inner ((lineCut E v) x) y =_C inner x y -_C inner (inner v x \Scaling v) y by inner_sub_left E x (inner v x \Scaling v) y =_C inner x y -_C conj (inner v x) *_C inner v y by ip_scale_left E (inner v x) v y
     =_C inner x y -_C inner x v *_C inner v y by sym ip_hermitian E x v =_C inner x y -_C inner v y *_C inner x v by rmul_comm (cf_ring (field_of E)) (inner x v) (inner v y)
@@ -104,12 +104,12 @@ Schema inverse_times (r : Real) (n : r ≠_R 0_R) (z : Complex) (one : complex 1
 # Where S is 0, x is orthogonal to v ...
 Schema orthogonal_to_zeros (w : Vec) (z : S w = 0) : inner v w =_C 0_C :=
   (or_elim (Both (sqnorm v =_R 1_R) (l ≠_R 0_R)) (Both (v = 0) (l =_R 0_R)) (inner v w =_C 0_C)
-    (h. inverse_times E S t l v e u l (snd h) (inner v w) (one_times_inner E v w) (calc complex l *_C inner v w =_C inner v (S w) by value_moved E S t l v e w =_C inner v 0 by z in Vec =_C 0_C by orthogonal_to_nothing E v))
+    (h. inverse_times E S t l v e u l (snd h) (inner v w) (one_times_inner E v w) (calc complex l *_C inner v w =_C inner v (S w) by number_into_form E S t l v e w =_C inner v 0 by z in Vec =_C 0_C by orthogonal_to_nothing E v))
     (h. (calc inner v w =_C inner 0 w by fst h in Vec =_C 0_C by inner_zero_left E w)) u) ;
 # ... so the new operator is 0 there too.
 Schema deflated_keeps_zero (w : Vec) (z : S w = 0) : (deflated E S l v) w = 0 :=
   (calc (deflated E S l v) w = S w - complex l \Scaling (inner v w \Scaling v) by (refl ((deflated E S l v) w)) = 0 - complex l \Scaling (inner v w \Scaling v) by z = 0 - complex l \Scaling (0_C \Scaling v) by orthogonal_to_zeros E S t l v e u w z in Complex
-    = 0 - complex l \Scaling 0 by nothing_times E v = 0 - 0 by multiple_of_nothing E (complex l) = 0 by algebra) ;
+    = 0 - complex l \Scaling 0 by no_times_vector E v = 0 - 0 by multiple_of_nothing E (complex l) = 0 by algebra) ;
 Schema cut_of_itself : (lineCut E v) v = 0 :=
   (or_elim (Both (sqnorm v =_R 1_R) (l ≠_R 0_R)) (Both (v = 0) (l =_R 0_R)) ((lineCut E v) v = 0)
     (h. (calc v - inner v v \Scaling v = v - complex (sqnorm v) \Scaling v by sym square_real E v in Complex = v - complex 1_R \Scaling v by fst h in Real = v - v by scale_one E v = 0 by algebra))
