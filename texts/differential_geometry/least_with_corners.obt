@@ -51,7 +51,7 @@ abbrevFm EvenBelow (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec 
 Schema one_half_twice : half + half = 1 := (eq_trans Scalar (half + half) (half * (1 + 1)) 1 (calc half + half = half * (1 + 1) by algebra) (fhalf_double K 1)) ;
 Schema two_inverses (r d : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) (x : Scalar) : (inv r * r) * ((inv d * d) * x) = x :=
   (eq_trans Scalar ((inv r * r) * ((inv d * d) * x)) (1 * (1 * x)) x (eq_map2 Scalar Scalar Scalar (y. z. y * (z * x)) (inv r * r) 1 (inv d * d) 1 (finv_left K r r0) (finv_left K d d0)) (calc 1 * (1 * x) = x by algebra)) ;
-Schema speed_rate (r d a : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) : r * inv d * (a + inv r * d - a) = 1 :=
+Schema run_over_rate (r d a : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) : r * inv d * (a + inv r * d - a) = 1 :=
   (eq_trans Scalar (r * inv d * (a + inv r * d - a)) ((inv r * r) * ((inv d * d) * 1)) 1 (calc r * inv d * (a + inv r * d - a) = (inv r * r) * ((inv d * d) * 1) by algebra) (two_inverses K r d r0 d0 1)) ;
 Schema run_energy (r d a : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) : r * inv d * d * (r * inv d * d) * (a + inv r * d - a) = half * (r * d) + half * (r * d) :=
   (eq_trans Scalar (r * inv d * d * (r * inv d * d) * (a + inv r * d - a)) ((inv d * d) * (r * d)) (half * (r * d) + half * (r * d))
@@ -86,8 +86,8 @@ Schema even_from_runs (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : V
       (exists_elim (c. h1. (exists_elim (c'. q.
           (even_energy K E W g c c' (r * inv d * d) x a y (a + inv r * d) (half * (r * d)) (fle_add_nonneg K a (inv r * d) (fmul_nonneg K (inv r) d (fst (finv_pos K r r0)) (fst d0))) (fst q) (fst (snd q)) (snd (snd q))
             (run_energy K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0)))) h1))
-        ((((((run a) (a + inv r * d)) (r * inv d)) (fmul_nonneg K r (inv d) (fst r0) (fst (finv_pos K d d0)))) (speed_rate K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0))))))) ;
-Schema even_start (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x : Vec E) : EvenReach K E W g x x 0 :=
+        ((((((run a) (a + inv r * d)) (r * inv d)) (fmul_nonneg K r (inv d) (fst r0) (fst (finv_pos K d d0)))) (run_over_rate K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0))))))) ;
+Schema even_zero (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x : Vec E) : EvenReach K E W g x x 0 :=
   (both (0 <= 0) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a x (a + inv r * 0) (half * (r * 0))) (fle_refl K 0)
     (fn (r a : Scalar) (r0 : 0 < r) =>
       (transport Scalar (z. JoinedWithEnergy K E W g x a x z (half * (r * 0))) a (a + inv r * 0) (calc a = a + inv r * 0 by algebra)
