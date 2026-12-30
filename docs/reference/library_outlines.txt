@@ -479,6 +479,11 @@ differential_geometry/even_time | A time in which the speed is constant
 differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
 differential_geometry/taylor_second | Taylor's formula of the second order
 differential_geometry/normal_metric | The metric in normal coordinates
+differential_geometry/intermediate_value | The intermediate value theorem
+differential_geometry/turn_functions | Cosine and sine, and the hyperbolic functions
+differential_geometry/not_joined | Points that no geodesic joins
+differential_geometry/sum_form | The sum of two metrics, and a pseudosphere
+differential_geometry/joined_spaces | Geodesics between any two points of a sphere
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
