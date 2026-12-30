@@ -20,10 +20,45 @@ use "resolvent_domain.obt";
 use "dyson.obt";
 use "../functional_analysis/bounded_sum.obt";
 
+# ---- the terms of the Dyson series ----
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# A(0) = P, each t -> A(n)(t) x is continuous on [0, b], and -A(n + 1)(t) x is the integral of P(t - s) V A(n)(s) x over 0 <= s <= t. It is IsDysonFamily of
+# dyson.obt, written without the properties of P and V that are not needed to say it.
+# Example: on R with P(t) = 1 and V x = x: A(n)(t) x = (-t)^n/n! x.
+# Counterexample: the same P and V with A(1)(t) x = t x, which has the wrong sign.
+abbrevFm IsDysonSequence (P : TimeFamily K E) (V : Fun K E E) (b : Scalar) (A : (Pi (n : Nat) -> TimeFamily K E)) :=
+  (Both (Forall (t : Scalar) (x : Vec E) -> (((A zero) t) x) =_E (P t) x)
+    (Forall (n : Nat) -> (Both (Forall (x : Vec E) -> CurveContinuous K E (fn (s : Scalar) => ((A n) s) x) 0 b)
+      (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> IsCurveIntegral K E (duhamelCurve K E P V (A n) t x) 0 t (-_E (((A (succ n)) t) x)))))) ;
+
+# A(0)(t) x + ... + A(n - 1)(t) x.
+# Example: n = 0: 0; on R with A(n)(t) x = (-t)^n/n! x and n = 2: x - t x.
+abbrevTerm sumOfTerms (A : (Pi (n : Nat) -> TimeFamily K E)) (n : Nat) (t : Scalar) (x : Vec E) : Vec E := (nat_rec (k. Vec E) 0_E (k. y. y +_E (((A k) t) x)) n) ;
+End ;
+
 # ---- on a normed space, with the resolvent ----
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) ;
 open normed_signs K ;
+
+# the terms of the Dyson series exist
+Schema dyson_family_exists (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (c : IsContraction K E P)
+    (V : Fun K E E) (lV : IsLinear K E E V) (M : Scalar) (M0 : 0 <= M) (v : BoundedBy K E E V M) (b : Scalar) (b0 : 0 <= b) (ban : IsBanach K E)
+    (cc : CountableChoice (Path K E)) (uv : UniqueChoice Scalar (Vec E)) (uj : UniqueChoice (Path K E) (Vec E))
+    : (Exists (N : (Pi (n : Nat) -> TimeFamily K E)) * IsDysonSequence K E P V b N) :=
+  (exists_elim
+    (I. k. (exists_intro (N. IsDysonSequence K E P V b N) (fn (n : Nat) => dysonTerm em K E complete P lP sP cP c V lV M M0 v b b0 I k n)
+        (dyson_terms_exist em K E complete P lP sP cP c V lV M M0 v b b0 I k ban cc uv)))
+    (unit_integral_exists em K E complete uj)) ;
+Schema generated_dyson_terms (G(x : Vec E)(y : Vec E) : prop) (P : TimeFamily K E) (gP : IsGeneratedBy K E (x. y. G x y) P)
+    (V : Fun K E E) (lV : IsLinear K E E V) (M : Scalar) (M0 : 0 <= M) (v : BoundedBy K E E V M) (b : Scalar) (b0 : 0 <= b) (ban : IsBanach K E)
+    (cc : CountableChoice (Path K E)) (uv : UniqueChoice Scalar (Vec E)) (uj : UniqueChoice (Path K E) (Vec E))
+    : (Exists (N : (Pi (n : Nat) -> TimeFamily K E)) * IsDysonSequence K E P V b N) :=
+  (dyson_family_exists em K E complete P (fst gP) (fst (snd gP)) (fst (snd (snd (snd gP)))) (fst (snd (snd gP))) V lV M M0 v b b0 ban cc uv uj) ;
+
 Section (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) (u : IsUnitResolvent K E (x. y. G x y) J) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
     (P : TimeFamily K E) (gP : IsGeneratedBy K E (x. y. G x y) P)
     (V : Fun K E E) (lV : IsLinear K E E V) (M : Scalar) (M0 : 0 <= M) (v : BoundedBy K E E V M) (d : (Pi (t : Scalar) -> Scalar)) (i : IsDecay K M d)
@@ -57,12 +92,12 @@ let B0 := (fst (growth_positive K M d i b (fst b0))) ;
 Section (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uv : UniqueChoice Scalar (Vec E)) ;
 Schema resolvent_duhamel (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) : IsCurveIntegral K E (duhamelCurve K E P V T t x) 0 t ((P t) x -_E (T t) x) :=
   (duhamel em K E complete P lP sP cP c V lV M M0 v T lT sT cT b (inv (d b)) b0 B0 below E J D lJ lD norms slopesP slopesT R keeps ban cc uv image t t0 tb x) ;
-Section (N : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV M M0 v b (fst b0) N) ;
+Section (N : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonSequence K E P V b N) ;
 Schema resolvent_dyson_bound (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) (n : Nat)
-    : |(T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a n t x|_E <= inv (d b) * |x|_E * expTerm K (M * t) n :=
+    : |(T t) x -_E sumOfTerms K E N n t x|_E <= inv (d b) * |x|_E * expTerm K (M * t) n :=
   (dyson_series_bound em K E complete P lP sP cP c V lV M M0 v T lT sT cT b (inv (d b)) b0 B0 below E J D lJ lD norms slopesP slopesT R keeps image ban cc uv N a t t0 tb x n) ;
 Schema resolvent_dyson_series (e : Scalar) (e0 : 0 < e)
-    : Eventually (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a n t x|_E <= e * |x|_E)) :=
+    : Eventually (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E sumOfTerms K E N n t x|_E <= e * |x|_E)) :=
   (dyson_series em K E complete P lP sP cP c V lV M M0 v T lT sT cT b (inv (d b)) b0 B0 below E J D lJ lD norms slopesP slopesT R keeps image ban cc uv N a e e0) ;
 End ;
 End ;
@@ -128,6 +163,54 @@ Schema unit_resolvent_exists : (Exists (J : Fun Reals N N) * IsUnitResolvent Rea
     (S. j. (exists_intro (J. IsUnitResolvent Reals N (x. y. G x y) J) (S 1_R)
         (unit_resolvent_from_steps em E h n nq G p S (time_steps_family E n nq G (selfadjoint_graph_linear E G s) p S j))))
     (time_steps_exist em E h uc G s p)) ;
+
+# ---- the theorems ----
+Section (P T : (Pi (t : Real) -> Operator E)) (gP : IsSymmetricSemigroup E n nq G P) (gT : IsSymmetricGrowing E n nq (SumWith E G V) d T) (b : Real) (b0 : pos E b) ;
+let lV := (symmetric_linear E n nq V sV) ;
+let near := (dense_domain_in_norm E n nq G dense) ;
+let exists := (unit_resolvent_exists em E h n nq uc G s dense p V sV M M0 v d i) ;
+let lP := (fst (fst gP)) ;
+let sP := (fst (snd (fst gP))) ;
+let c := (fst (snd (snd (fst gP)))) ;
+let cP := (fst (snd (snd (snd (fst gP))))) ;
+
+# (e^(-hA) e^(-hV))^n x -> e^(-t(A + V)) x for h = t/n, uniformly for 0 <= t <= b
+Schema schroedinger_lie_trotter (W : (Pi (t : Real) -> Operator E)) (gW : IsSymmetricGrowing E n nq (GraphOf E V) d W) (x : Vec)
+    : ProductFormula Reals N (splitStep Reals N P W) T b x :=
+  (exists_elim
+    (J. u. (resolvent_lie_trotter em Reals N (fst h) (x. y. G x y) J u near P (fst gP) V lV M M0 v d i T (fst gT) b b0 W (fst gW) x))
+    exists) ;
+
+Section (cc : CountableChoice (Path Reals N)) (uv : UniqueChoice Real Vec) ;
+let ban := (hilbert_is_banach E n nq h) ;
+# Duhamel's formula
+Schema schroedinger_duhamel (t : Real) (t0 : 0_R <=_R t) (tb : t <=_R b) (x : Vec)
+    : IsCurveIntegral Reals N (duhamelCurve Reals N P V T t x) 0_R t (vsub E ((P t) x) ((T t) x)) :=
+  (exists_elim
+    (J. u. (resolvent_duhamel em Reals N (fst h) (x. y. G x y) J u near P (fst gP) V lV M M0 v d i T (fst gT) b b0 ban cc uv t t0 tb x))
+    exists) ;
+
+# the terms A(0) = P, A(1), A(2), ... of the Dyson series exist
+Schema schroedinger_dyson_terms (uj : UniqueChoice (Path Reals N) Vec)
+    : (Exists (A : (Pi (k : Nat) -> TimeFamily Reals N)) * IsDysonSequence Reals N P V b A) :=
+  generated_dyson_terms em Reals N (fst h) (x. y. G x y) P (fst gP) V lV M M0 v b (fst b0) ban cc uv uj ;
+
+Section (A : (Pi (k : Nat) -> TimeFamily Reals N)) (a : IsDysonSequence Reals N P V b A) ;
+# |e^(-t(A + V)) x - (A(0) + ... + A(k - 1))(t) x| <= e^(Mb) |x| (M t)^k/k!
+Schema schroedinger_dyson_bound (t : Real) (t0 : 0_R <=_R t) (tb : t <=_R b) (x : Vec) (k : Nat)
+    : n (vsub E ((T t) x) (sumOfTerms Reals N A k t x)) <=_R (finv Reals (d b) *_R n x) *_R expTerm Reals (M *_R t) k :=
+  (exists_elim
+    (J. u. (resolvent_dyson_bound em Reals N (fst h) (x. y. G x y) J u near P (fst gP) V lV M M0 v d i T (fst gT) b b0 ban cc uv A a t t0 tb x k))
+    exists) ;
+# So the series converges to e^(-t(A + V)) in the operator norm, uniformly for 0 <= t <= b.
+Schema schroedinger_dyson_series (e : Real) (e0 : pos E e)
+    : Eventually (k. (Forall (t : Real) (t0 : 0_R <=_R t) (tb : t <=_R b) (x : Vec) -> n (vsub E ((T t) x) (sumOfTerms Reals N A k t x)) <=_R e *_R n x)) :=
+  (exists_elim
+    (J. u. (resolvent_dyson_series em Reals N (fst h) (x. y. G x y) J u near P (fst gP) V lV M M0 v d i T (fst gT) b b0 ban cc uv A a e e0))
+    exists) ;
+End ;
+End ;
+End ;
 End ;
 End ;
 End ;
