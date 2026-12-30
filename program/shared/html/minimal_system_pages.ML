@@ -5,6 +5,7 @@
    record pages are written at their published addresses <system>/<kind>/<name>.html
    (tools/publish_pages.py). *)
 
+use "shared/libs/entry_names.ML";
 use "shared/html/displayed_names.ML";
 use "shared/html/marked_signs.ML";
 use "shared/html/discouraged_fields.ML";
@@ -42,22 +43,23 @@ struct
      below: the lines that stand under the statement of an entry in the outline, such as the abbreviations that it uses.
      json: more fields of a record in the JSON file, as JSON.
      also_in: the other systems that have an entry under the same name; it is asked when shared_theorems.ML has no row for the entry.
+     entry_of: the entry that a sign for a symbol leads to, where no entry has the name of the symbol: the rule that introduces it.
      entries: the name of the page that lists the entries. *)
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
-                 also_in : string -> string list, entries : string}
+                 also_in : string -> string list, entry_of : string -> string option, entries : string}
   val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, below = fn _ => [], json = fn _ => [],
-                           also_in = fn _ => [], entries = "entries.html"}
+                           also_in = fn _ => [], entry_of = fn _ => NONE, entries = "entries.html"}
   fun with_labels labels : extras =
     {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras, json = #json no_extras,
-     also_in = #also_in no_extras, entries = #entries no_extras}
+     also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras}
 
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
      articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
      sections: (title, records);
      citations: for each theorem the names its proof cites, or [] when the proofs are not kept (used_by.ML) *)
-  fun publish_with ({labels, levels, theory_file = given_theory_file, below, json, also_in, entries = entries_name} : extras)
+  fun publish_with ({labels, levels, theory_file = given_theory_file, below, json, also_in, entry_of, entries = entries_name} : extras)
               {system, generator, source, source_text : string option, subtitle, about, articles,
                citations : (string * string list) list, sections : (string * record list) list} =
     let
@@ -82,9 +84,23 @@ struct
       fun proof_of (rc : record) = fragment ("Thm_" ^ #name rc)
       val pages : string HashArray.hash = HashArray.hash 4096
       val () = List.app (fn rc => HashArray.update (pages, #name rc, record_href rc)) all_records
-      fun address root name = Option.map (fn href => root ^ href) (HashArray.sub (pages, name))
+      (* decision systems/rule-and-symbol-names *)
+      val () =
+        let fun names p = List.map #name (List.filter p all_records)
+            fun is_symbol (r : record) = #kind r = "Symb" orelse #kind r = "Def"
+            fun is_rule (r : record) = #kind r = "Rul"
+            fun others p = names (fn r => not (p r))
+        in EntryNames.check system {statements = others is_symbol, symbols = names is_symbol};
+           EntryNames.check system {statements = names is_rule, symbols = others is_rule};
+           case List.filter (isSome o entry_of) (others is_symbol) of
+               [] => () | shared => raise EntryNames.SharedName (system ^ ": also a symbol: " ^ String.concatWith ", " shared)
+        end
+      fun entry_for name =
+        if isSome (HashArray.sub (pages, name)) then SOME name
+        else Option.mapPartial (fn n => Option.map (fn _ => n) (HashArray.sub (pages, n))) (entry_of name)
+      fun address root name = Option.map (fn n => root ^ valOf (HashArray.sub (pages, n))) (entry_for name)
       (* in the outline a sign leads to a row *)
-      fun row_address name = Option.map (fn _ => "#" ^ name) (HashArray.sub (pages, name))
+      fun row_address name = Option.map (fn n => "#" ^ n) (entry_for name)
       val with_signs = List.exists (fn rc => MarkedSigns.is_marked (#text rc)) all_records
 
       (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula

@@ -71,7 +71,7 @@ val member = impE (conjE2 (allE a pairs)) (conjI (assume (set a)) left)
 \end{lstlisting}
 \texttt{of\_thm} turns a pedestal theorem into a sequent without hypotheses, and \texttt{theorem} turns such a
 sequent back. The session then discharges the hypothesis and generalises, tries to generalise $a$ too early,
-and prints the axiom \texttt{union} and one theorem of the library. Run it:
+and prints the axiom \texttt{union\_set} and one theorem of the library. Run it:
 \begin{lstlisting}[style=shell]
 poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
 \end{lstlisting}

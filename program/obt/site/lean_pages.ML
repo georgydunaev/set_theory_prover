@@ -27,6 +27,6 @@ in
       {system = system, file = "lean" ^ version ^ ".obt",
        generator = "set_theory_prover/program/lean" ^ version ^ "/site/" ^ system ^ "_html_generator.ML",
        subtitle = subtitle, articles = ["syntax", "rules", "model"], title = title,
-       axioms = ["propext", "Quot_sound", "choice"], operations = [],
+       axioms = ["propext", "Quot_sound", "choice"], operations = ["choice"],
        about = htP (system ^ " is the type theory of the proof assistant Lean " ^ version ^ ": dependent functions, the universe of propositions, an infinite sequence of universes of types, inductive types, quotients and three axioms. " ^ differences ^ " It has no pedestal here: it is given by its rules. Lean has one rule scheme for all inductive types; the file has some instances.")}
 end;

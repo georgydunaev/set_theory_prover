@@ -98,11 +98,11 @@ local
     (if List.null premises then "" else commas (List.map (premise N) premises) ^ " " ^ s_derives ^ " ") ^
     typing N (#operand N subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ #operand N u)) ty
 
-  (* A rule is named by the symbol it is about. (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
+  (* A rule is named by the symbol it is about and its section, as in eq_formation: a rule never has the name of a symbol (decision
+     systems/rule-and-symbol-names). (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
   fun rule_name (section, rule as { subject, ... } : Rule) =
     case subject of
-        Sym _ => about rule ^ (if section = "Computation" orelse section = "Uniqueness"
-                               then "_" ^ String.map Char.toLower section else "")
+        Sym _ => about rule ^ "_" ^ String.map Char.toLower section
       | _ => if section = "Introduction" then "inclusion" else "element_is_type"
   (* the second and later rules of one name get a number *)
   fun distinct names =
@@ -219,7 +219,24 @@ in
           | _ => []) blocks)
       val named = ListPair.zip (distinct (List.map (fn (_, s, r) => rule_name (s, r)) rules), rules)
 
+      (* a symbol -> the first rule that gives it a type *)
+      val introduced : string HashArray.hash = HashArray.hash 1024
+      val () = List.app (fn (name, (_, section, rule as { subject, ... } : Rule)) =>
+        case (subject, section) of
+            (_, "Computation") => () | (_, "Uniqueness") => ()
+          | (Sym (f, _), _) => if isSome (HashArray.sub (introduced, f)) then () else HashArray.update (introduced, f, name)
+          | _ => ()) named
+      fun entry_of symbol = HashArray.sub (introduced, symbol)
+      (* [WHY] The page of a rule lists the proofs that cite it, and a proof names the symbol. *)
+      val citations = List.map (fn (user, cited) => (user, List.map (fn n => Option.getOpt (entry_of n, n)) cited)) (ObtLabels.citations blocks)
+
+      (* an axiom that gives a symbol a type and is no statement, such as choice of LEAN4, is a Const block that is named in axioms *)
       fun rule_record (name, (b, section, rule)) num =
+        if section = "Typing" andalso List.exists (fn a => a = b) axioms
+        then {kind = "Axm", folder = "axioms", badge = ("badge-axiom", "Axiom"), num = num, name = name,
+              fields = [("Axiom", formula_cell (rule_text rule)), ("Block of the file", shown b), ("Status", assumed), ("Source", in_file)],
+              text = rule_text rule}
+        else
         {kind = "Rul", folder = "rules", badge = ("badge-def", badge_of section), num = num, name = name,
          fields = [("Rule", formula_cell (rule_text rule)), ("Block of the file", shown b), ("Status", assumed),
                    ("Source", in_file)],
@@ -346,9 +363,9 @@ in
       publish_with
         {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
          below = List.map (fn line => "where " ^ line) o below, json = json,
-         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entries = entries}
+         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries}
         {system = system, generator = generator, source = source, source_text = source_text,
-         subtitle = subtitle, articles = articles, citations = ObtLabels.citations blocks,
+         subtitle = subtitle, articles = articles, citations = citations,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),

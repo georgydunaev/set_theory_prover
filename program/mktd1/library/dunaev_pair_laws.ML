@@ -10,6 +10,10 @@
     lem_dunaev_pair_no_empty_member  no member of a pair is empty
     lem_dunaev_pair_set              a pair of sets is a set
 **)
+use "mktd1/library/union_from_tarski.ML";
+use "mktd1/library/empty_set.ML";
+use "mktd1/library/power_and_union_members.ML";
+use "mktd1/library/omega_inductive.ML";
 use "mktd1/theories/unordered_set_pair.mktd1";
 exception DunaevPairLawsError of string
 

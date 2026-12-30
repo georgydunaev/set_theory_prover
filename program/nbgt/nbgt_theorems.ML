@@ -266,7 +266,7 @@ struct
         val not_e = impE (conjE1 compl_e) (conjE2 both)
       in allI "x" (impI (mem x empty) (impE not_e (conjE1 both))) end
 
-    val universal_class =
+    val universal_class_members =
       let
         val compl_empty = impE (at x (at empty (axiom "complement"))) (assume (set x))
       in allI "x" (impI (set x) (impE (conjE2 compl_empty) (at x empty_is_empty))) end
@@ -292,7 +292,7 @@ struct
 
     val universal_class_is_proper =
       impI (set universal)
-        (impE (at universal no_self_member) (impE (at universal universal_class) (assume (set universal))))
+        (impE (at universal no_self_member) (impE (at universal universal_class_members) (assume (set universal))))
 
     (* the part "transitive" of Tarski's axiom *)
     val in_transitive_set =
@@ -307,7 +307,7 @@ struct
        ("members_are_sets", members_are_sets),
        ("empty_unique", empty_unique),
        ("empty_is_empty", empty_is_empty),
-       ("universal_class", universal_class),
+       ("universal_class_members", universal_class_members),
        ("no_self_member", no_self_member),
        ("universal_class_is_proper", universal_class_is_proper),
        ("in_transitive_set", in_transitive_set)]

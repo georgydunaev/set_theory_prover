@@ -27,7 +27,7 @@ struct
         val sa = assume (set va)
         val two = sy "upair" [va, one va]
         val u = sy "union" [two]
-        val su = allSetE (axiom "union" none) (is_set [sa] two)
+        val su = allSetE (axiom "union_set" none) (is_set [sa] two)
         val z = V "@e"
         fun part w sw = A.into_class (w, two) sw (by [refl w])
         val below = let val h = mem (Var z) u in impI h (obtain (A.out_of (assume h)) (fn (w, hw) =>

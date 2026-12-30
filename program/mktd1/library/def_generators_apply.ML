@@ -10,7 +10,7 @@
   syntactically identical to it.  The hand proofs are kept (history preservation);
   this check ties them to the generator.
 
-  Loaded by mktd1/library/foundations.ML right after mktd1/library/universe_definitions.ML.
+  Loaded by mktd1/library/foundations.ML after all libraries.
 **)
 
 (* [WHY] Wrapped in a structure: a top-level val of Thm values makes Poly/ML print every

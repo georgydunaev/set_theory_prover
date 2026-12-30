@@ -38,7 +38,7 @@ struct
     val empty_is_empty =
       allI "x" (impI (mem x empty) (conjE2 (impE (conjE1 (allE x (members "x" Bot))) (assume (mem x empty)))))
 
-    val universal_class =
+    val universal_class_members =
       let val truth = impI Bot (assume Bot)
       in allI "x" (impI (set x) (impE (conjE2 (allE x (members "x" (neg Bot)))) (conjI (assume (set x)) truth))) end
 
@@ -53,7 +53,7 @@ struct
     val theorems : (string * K.thm) list = List.map (fn (n, s) => (n, theorem s))
       [("class_term_unique", class_term_unique),
        ("empty_is_empty", empty_is_empty),
-       ("universal_class", universal_class),
+       ("universal_class_members", universal_class_members),
        ("russell_class_is_proper", russell_class_is_proper)]
     (* the theorems of BASE whose use in new proofs is discouraged (decision systems/discouraged-usage); tests/base_labels.ML *)
     val discouraged : (string * DiscouragedUsage.Advice) list =

@@ -10,7 +10,7 @@
 #   StaysBelow G w b        r + b <= p(x + w) for each G x r
 #   withVector G w b        the pairs x + c w, r + c b for G x r and a number c: the extension of G with the value b at w
 #
-# [WHY] A functional on a subspace is a relation, so no type of subspaces is needed. That it has one value at each x follows from r <= p(x) alone (one_value).
+# [WHY] A functional on a subspace is a relation, so no type of subspaces is needed. That it has one value at each x follows from r <= p(x) alone (value_is_unique).
 # The number b lies between the r - p(x - w) and the p(y + w) - s (middle_value). A maximal functional is defined everywhere (maximal_everywhere).
 # Compared with the notes: the same theorem and proof. The scalars are any ordered field with suprema. hahn_banach_graph starts from a relation.
 # Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn for the relations), and uc (unique choice) for L as a function.
@@ -107,7 +107,7 @@ Schema value_below (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el
                   = -s        by rone_left Ring s))
               (((((((fst (snd (fst pf))) x) (m (-1) x)) r) ((-1) * s)) g)
                 (((((snd (snd (fst pf))) (-1)) x) s) h)))))))) ;
-Schema one_value (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
+Schema value_is_unique (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
     (vl : VectorSpaceLaws K V (c. x. m c x)) (sub : IsSublinear K V (c. x. m c x) (x. p x)) (G : GraphOn K V)
     (pf : IsPartialFunctional K V (c. x. m c x) (x. p x) G) (x : el V) (r s : Scalar) (g : (G x) r) (h : (G x) s)
     : r = s :=
@@ -770,7 +770,7 @@ Schema hahn_banach_graph (complete : SupremumLaw K) (V : AbelianGroup) (zorn : Z
     (pf : IsPartialFunctional K V (c. x. m c x) (x. p x) G)
     : (Exists (L : (Pi (x : el V) -> Scalar)) * HahnBanachExtension K V (c. x. m c x) (x. p x) G L) :=
   (exists_elim
-    (M. mx. ((fn (pM : IsPartialFunctional K V (c. x. m c x) (x. p x) M) => exists_elim (L. h. exists_intro (L. HahnBanachExtension K V (c. x. m c x) (x. p x) G L) L (both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> L x <= p x) (Forall (x : el V) (r : Scalar) (g : (G x) r) -> L x = r)) (both (Forall (x y : el V) -> L (gadd V x y) = L x + L y) (Forall (c : Scalar) (x : el V) -> L (m c x) = c * L x) (fn (x y : el V) => one_value K V (c. x. m c x) (x. p x) vl sub M pM (gadd V x y) (L (gadd V x y)) (L x + L y) (h (gadd V x y)) (((((((fst (snd (fst pM))) x) y) (L x)) (L y)) (h x)) (h y))) (fn (c : Scalar) (x : el V) => one_value K V (c. x. m c x) (x. p x) vl sub M pM (m c x) (L (m c x)) (c * L x) (h (m c x)) (((((snd (snd (fst pM))) c) x) (L x)) (h x)))) (both (Forall (x : el V) -> L x <= p x) (Forall (x : el V) (r : Scalar) (g : (G x) r) -> L x = r) (fn (x : el V) => (((snd pM) x) (L x)) (h x)) (fn (x : el V) (r : Scalar) (g : (G x) r) => one_value K V (c. x. m c x) (x. p x) vl sub M pM x (L x) r (h x) ((((fst (fst mx)) x) r) g))))) ((uc M) (fn (x : el V) => exists_elim (b. g. exists_intro (y. Both ((M x) y) (Forall (z : Scalar) (k : (M x) z) -> z = y)) b (both ((M x) b) (Forall (z : Scalar) (k : (M x) z) -> z = b) g (fn (s : Scalar) (j : (M x) s) => one_value K V (c. x. m c x) (x. p x) vl sub M pM x s b j g))) (maximal_everywhere K complete V (c. x. m c x) vl (x. p x) sub G M mx x))))
+    (M. mx. ((fn (pM : IsPartialFunctional K V (c. x. m c x) (x. p x) M) => exists_elim (L. h. exists_intro (L. HahnBanachExtension K V (c. x. m c x) (x. p x) G L) L (both (IsLinearFunctional K V (c. x. m c x) L) (Both (Forall (x : el V) -> L x <= p x) (Forall (x : el V) (r : Scalar) (g : (G x) r) -> L x = r)) (both (Forall (x y : el V) -> L (gadd V x y) = L x + L y) (Forall (c : Scalar) (x : el V) -> L (m c x) = c * L x) (fn (x y : el V) => value_is_unique K V (c. x. m c x) (x. p x) vl sub M pM (gadd V x y) (L (gadd V x y)) (L x + L y) (h (gadd V x y)) (((((((fst (snd (fst pM))) x) y) (L x)) (L y)) (h x)) (h y))) (fn (c : Scalar) (x : el V) => value_is_unique K V (c. x. m c x) (x. p x) vl sub M pM (m c x) (L (m c x)) (c * L x) (h (m c x)) (((((snd (snd (fst pM))) c) x) (L x)) (h x)))) (both (Forall (x : el V) -> L x <= p x) (Forall (x : el V) (r : Scalar) (g : (G x) r) -> L x = r) (fn (x : el V) => (((snd pM) x) (L x)) (h x)) (fn (x : el V) (r : Scalar) (g : (G x) r) => value_is_unique K V (c. x. m c x) (x. p x) vl sub M pM x (L x) r (h x) ((((fst (fst mx)) x) r) g))))) ((uc M) (fn (x : el V) => exists_elim (b. g. exists_intro (y. Both ((M x) y) (Forall (z : Scalar) (k : (M x) z) -> z = y)) b (both ((M x) b) (Forall (z : Scalar) (k : (M x) z) -> z = b) g (fn (s : Scalar) (j : (M x) s) => value_is_unique K V (c. x. m c x) (x. p x) vl sub M pM x s b j g))) (maximal_everywhere K complete V (c. x. m c x) vl (x. p x) sub G M mx x))))
         (snd (fst mx))))
     (maximal_functional em K V (c. x. m c x) zorn (x. p x) G pf)) ;
 

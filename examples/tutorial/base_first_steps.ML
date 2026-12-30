@@ -40,6 +40,6 @@ val _ =
   end;
 
 (* an axiom, and a theorem of the library *)
-val _ = show_thm (K.axiom "union");
+val _ = show_thm (K.axiom "union_set");
 val _ = show_thm (#2 (valOf (List.find (fn (n, _) => n = "russell_class_is_proper") BaseTheorems.theorems)));
 val _ = print "=====END\n";
