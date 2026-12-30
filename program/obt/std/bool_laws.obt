@@ -1,0 +1,218 @@
+# program/obt/std/bool_laws.obt
+# What the value of a test says: laws of the truth values, of ite, and of the tests eqNat, lt and eqString.
+use "functions.obt";
+use "pairs.obt";
+use "unit.obt";
+use "string.obt";
+
+abbrevType Holds (b : Bool) := (Id Bool b true) ;
+abbrevType Fails (b : Bool) := (Id Bool b false) ;
+
+# Unit for true, Empty for false
+Type IsTrue
+  Formation
+    (b : Bool) |- (IsTrue b) : type ;
+  Introduction
+    # No rule of its own: (IsTrue b) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (IsTrue b) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (IsTrue true) =COMP= Unit : type ;
+    (IsTrue false) =COMP= Empty : type ;
+  Uniqueness
+    # No rule of its own: (IsTrue b) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+Section ;
+
+# everything follows from false = true
+Schema never (A : type) (h : (Holds false)) : A
+  := (absurd (v. A) (transport (b. (IsTrue b)) (sym Bool false true h) star)) ;
+
+Schema fails_and_holds (A : type) (b : Bool) (f : (Fails b)) (h : (Holds b)) : A
+  := (never A (trans Bool false b true (sym Bool b false f) h)) ;
+
+# a case distinction that remembers the value
+Schema by_cases (A : type) (b : Bool) (t(h : (Holds b)) : A) (f(h : (Fails b)) : A) : A
+  := ((bool_rec (c. (Pi (t : (Pi (h : (Holds c)) -> A)) (f : (Pi (h : (Fails c)) -> A)) -> A))
+        (fn (t : (Pi (h : (Holds true)) -> A)) (f : (Pi (h : (Fails true)) -> A)) => (t (refl true)))
+        (fn (t : (Pi (h : (Holds false)) -> A)) (f : (Pi (h : (Fails false)) -> A)) => (f (refl false))) b)
+      (fn (h : (Holds b)) => (t h)) (fn (h : (Fails b)) => (f h))) ;
+
+# what holds for both branches, each under its condition, holds for ite
+Schema ite_cases (A : type) (P(a : A) : type) (c : Bool) (a : A) (b : A) (t(h : (Holds c)) : (P a)) (f(h : (Fails c)) : (P b)) : (P (ite A c a b))
+  := ((bool_rec (d. (Pi (t : (Pi (h : (Holds d)) -> (P a))) (f : (Pi (h : (Fails d)) -> (P b))) -> (P (ite A d a b))))
+        (fn (t : (Pi (h : (Holds true)) -> (P a))) (f : (Pi (h : (Fails true)) -> (P b))) => (t (refl true)))
+        (fn (t : (Pi (h : (Holds false)) -> (P a))) (f : (Pi (h : (Fails false)) -> (P b))) => (f (refl false))) c)
+      (fn (h : (Holds c)) => (t h)) (fn (h : (Fails c)) => (f h))) ;
+
+Schema ite_true (A : type) (c : Bool) (a : A) (b : A) (h : (Holds c)) : (Id A (ite A c a b) a)
+  := (map_eq Bool A (d. (ite A d a b)) c true h) ;
+
+Schema ite_false (A : type) (c : Bool) (a : A) (b : A) (h : (Fails c)) : (Id A (ite A c a b) b)
+  := (map_eq Bool A (d. (ite A d a b)) c false h) ;
+
+# ==== and, or ====
+
+Schema and_intro (a : Bool) (b : Bool) (h : (Holds a)) (k : (Holds b)) : (Holds (andb a b))
+  := (trans Bool (andb a b) b true (map_eq Bool Bool (c. (andb c b)) a true h) k) ;
+
+Schema and_left (a : Bool) (b : Bool) (h : (Holds (andb a b))) : (Holds a)
+  := ((bool_rec (c. (Pi (h : (Holds (andb c b))) -> (Holds c)))
+        (fn (h : (Holds (andb true b))) => (refl true)) (fn (h : (Holds (andb false b))) => h) a) h) ;
+
+Schema and_right (a : Bool) (b : Bool) (h : (Holds (andb a b))) : (Holds b)
+  := ((bool_rec (c. (Pi (h : (Holds (andb c b))) -> (Holds b)))
+        (fn (h : (Holds (andb true b))) => h) (fn (h : (Holds (andb false b))) => (never (Holds b) h)) a) h) ;
+
+Schema and_false_right (a : Bool) (b : Bool) (h : (Fails b)) : (Fails (andb a b))
+  := (bool_rec (c. (Fails (andb c b))) h (refl false) a) ;
+
+Schema or_left (a : Bool) (b : Bool) (h : (Holds a)) : (Holds (orb a b))
+  := (map_eq Bool Bool (c. (orb c b)) a true h) ;
+
+Schema or_right (a : Bool) (b : Bool) (h : (Holds b)) : (Holds (orb a b))
+  := (bool_rec (c. (Holds (orb c b))) (refl true) h a) ;
+
+Schema or_cases (A : type) (a : Bool) (b : Bool) (h : (Holds (orb a b))) (l(k : (Holds a)) : A) (r(k : (Holds b)) : A) : A
+  := (by_cases A a (k. (l k)) (k. (r (trans Bool b (orb a b) true (sym Bool (orb a b) b (map_eq Bool Bool (c. (orb c b)) a false k)) h)))) ;
+
+Schema or_fails_left (a : Bool) (b : Bool) (h : (Fails (orb a b))) : (Fails a)
+  := (by_cases (Fails a) a (k. (fails_and_holds (Fails a) (orb a b) h (or_left a b k))) (k. k)) ;
+
+Schema or_fails_right (a : Bool) (b : Bool) (h : (Fails (orb a b))) : (Fails b)
+  := (by_cases (Fails b) b (k. (fails_and_holds (Fails b) (orb a b) h (or_right a b k))) (k. k)) ;
+
+# ==== numbers ====
+
+Schema same_numbers (m : Nat) : (Pi (n : Nat) (h : (Holds (eqNat m n))) -> (Id Nat m n))
+  := (nat_rec (m. (Pi (n : Nat) (h : (Holds (eqNat m n))) -> (Id Nat m n)))
+       (fn (n : Nat) => (nat_rec (n. (Pi (h : (Holds (eqNat 0 n))) -> (Id Nat 0 n)))
+         (fn (h : (Holds (eqNat 0 0))) => (refl 0))
+         (n. i. (fn (h : (Holds (eqNat 0 (succ n)))) => (never (Id Nat 0 (succ n)) h))) n))
+       (m. i. (fn (n : Nat) => (nat_rec (n. (Pi (h : (Holds (eqNat (succ m) n))) -> (Id Nat (succ m) n)))
+         (fn (h : (Holds (eqNat (succ m) 0))) => (never (Id Nat (succ m) 0) h))
+         (n. j. (fn (h : (Holds (eqNat (succ m) (succ n)))) => (map_eq Nat Nat (k. (succ k)) m n (i n h)))) n))) m) ;
+
+Schema eqNat_refl (n : Nat) : (Holds (eqNat n n)) := (nat_rec (n. (Holds (eqNat n n))) (refl true) (n. i. i) n) ;
+
+Schema lt_succ (n : Nat) : (Holds (lt n (succ n))) := (nat_rec (n. (Holds (lt n (succ n)))) (refl true) (n. i. i) n) ;
+
+# n < d gives n < d + e
+Schema lt_plus (d : Nat) (e : Nat) : (Pi (n : Nat) (h : (Holds (lt n d))) -> (Holds (lt n (plus d e))))
+  := (nat_rec (d. (Pi (n : Nat) (h : (Holds (lt n d))) -> (Holds (lt n (plus d e)))))
+       (fn (n : Nat) => (nat_rec (n. (Pi (h : (Holds (lt n 0))) -> (Holds (lt n (plus 0 e)))))
+         (fn (h : (Holds (lt 0 0))) => (never (Holds (lt 0 (plus 0 e))) h))
+         (n. j. (fn (h : (Holds (lt (succ n) 0))) => (never (Holds (lt (succ n) (plus 0 e))) h))) n))
+       (d. i. (fn (n : Nat) => (nat_rec (n. (Pi (h : (Holds (lt n (succ d)))) -> (Holds (lt n (plus (succ d) e)))))
+         (fn (h : (Holds (lt 0 (succ d)))) => (refl true))
+         (n. j. (fn (h : (Holds (lt (succ n) (succ d)))) => (i n h))) n))) d) ;
+
+# n < d gives n + e < d + e
+Schema lt_plus_both (d : Nat) (e : Nat) (n : Nat) (h : (Holds (lt n d))) : (Holds (lt (plus n e) (plus d e)))
+  := (transport (k. (Holds (lt k (plus d e)))) (plus_comm e n)
+       (transport (k. (Holds (lt (plus e n) k))) (plus_comm e d) (nat_rec (e. (Holds (lt (plus e n) (plus e d)))) h (e. i. i) e))) ;
+
+# ==== strings ====
+
+Schema sigma_map (A : type) (B : type) (C : type) (f(a : A) : B) (p : (Sigma (a : A) * C)) : (Sigma (b : B) * C) := (pair (b. C) (f (fst p)) (snd p)) ;
+
+# 2n + x = 2m + y only for n = m and x = y
+Schema same_shifts (x : Bit) (y : Bit) (n : Nat)
+  : (Pi (m : Nat) (h : (Holds (eqNat (shiftIn n x) (shiftIn m y)))) -> (Sigma (e : (Id Nat n m)) * (Id Bit x y)))
+  := (nat_rec (n. (Pi (m : Nat) (h : (Holds (eqNat (shiftIn n x) (shiftIn m y)))) -> (Sigma (e : (Id Nat n m)) * (Id Bit x y))))
+       (fn (m : Nat) => (nat_rec (m. (Pi (h : (Holds (eqNat (shiftIn 0 x) (shiftIn m y)))) -> (Sigma (e : (Id Nat 0 m)) * (Id Bit x y))))
+         (fn (h : (Holds (eqNat (shiftIn 0 x) (shiftIn 0 y)))) => (pair (e. (Id Bit x y)) (refl 0)
+           ((bit_rec (x. (Pi (h : (Holds (eqNat (bitValue x) (bitValue y)))) -> (Id Bit x y)))
+             (bit_rec (y. (Pi (h : (Holds (eqNat (bitValue b0) (bitValue y)))) -> (Id Bit b0 y)))
+               (fn (h : (Holds true)) => (refl b0)) (fn (h : (Holds false)) => (never (Id Bit b0 b1) h)) y)
+             (bit_rec (y. (Pi (h : (Holds (eqNat (bitValue b1) (bitValue y)))) -> (Id Bit b1 y)))
+               (fn (h : (Holds false)) => (never (Id Bit b1 b0) h)) (fn (h : (Holds true)) => (refl b1)) y) x) h)))
+         (m. j. (fn (h : (Holds (eqNat (shiftIn 0 x) (shiftIn (succ m) y)))) =>
+           (never (Sigma (e : (Id Nat 0 (succ m))) * (Id Bit x y))
+             ((bit_rec (x. (Pi (h : (Holds (eqNat (bitValue x) (plus (succ (succ (plus m m))) (bitValue y))))) -> (Holds false)))
+               (fn (h : (Holds false)) => h) (fn (h : (Holds false)) => h) x)
+              (transport (k. (Holds (eqNat (bitValue x) (plus (succ k) (bitValue y))))) (plus_succ m m) h))))) m))
+       (n. i. (fn (m : Nat) => (nat_rec (m. (Pi (h : (Holds (eqNat (shiftIn (succ n) x) (shiftIn m y)))) -> (Sigma (e : (Id Nat (succ n) m)) * (Id Bit x y))))
+         (fn (h : (Holds (eqNat (shiftIn (succ n) x) (shiftIn 0 y)))) =>
+           (never (Sigma (e : (Id Nat (succ n) 0)) * (Id Bit x y))
+             ((bit_rec (y. (Pi (h : (Holds (eqNat (plus (succ (succ (plus n n))) (bitValue x)) (bitValue y)))) -> (Holds false)))
+               (fn (h : (Holds false)) => h) (fn (h : (Holds false)) => h) y)
+              (transport (k. (Holds (eqNat (plus (succ k) (bitValue x)) (bitValue y)))) (plus_succ n n) h))))
+         (m. j. (fn (h : (Holds (eqNat (shiftIn (succ n) x) (shiftIn (succ m) y)))) =>
+           (sigma_map (Id Nat n m) (Id Nat (succ n) (succ m)) (Id Bit x y) (e. (map_eq Nat Nat (k. (succ k)) n m e))
+             (i m (transport (k. (Holds (eqNat (plus (succ (succ (plus n n))) (bitValue x)) (plus (succ k) (bitValue y))))) (plus_succ m m)
+                    (transport (k. (Holds (eqNat (plus (succ k) (bitValue x)) (plus (succ (plus m (succ m))) (bitValue y))))) (plus_succ n n) h)))))) m))) n) ;
+
+Schema equal_numbers (m : Nat) (n : Nat) (e : (Id Nat m n)) : (Holds (eqNat m n))
+  := (transport (k. (Holds (eqNat m k))) e (eqNat_refl m)) ;
+
+# the first k bits are determined by their number
+Schema same_bits1 (a : Bit) (i : Bit) (r : (Holds (eqNat (shiftIn 0 a) (shiftIn 0 i))))
+  : (Id UChar8 (uchar8 a b0 b0 b0 b0 b0 b0 b0) (uchar8 i b0 b0 b0 b0 b0 b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b0 b0 b0 b0 b0 b0 b0) (uchar8 z b0 b0 b0 b0 b0 b0 b0))) (snd ((same_shifts a i 0) 0 r))
+       (refl (uchar8 a b0 b0 b0 b0 b0 b0 b0))) ;
+abbrevTerm put_bit2 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a y c d e f g h)) u) ;
+Schema same_bits2 (a : Bit) (b : Bit) (i : Bit) (j : Bit) (r : (Holds (eqNat (shiftIn (shiftIn 0 a) b) (shiftIn (shiftIn 0 i) j))))
+  : (Id UChar8 (uchar8 a b b0 b0 b0 b0 b0 b0) (uchar8 i j b0 b0 b0 b0 b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b b0 b0 b0 b0 b0 b0) (uchar8 i z b0 b0 b0 b0 b0 b0))) (snd ((same_shifts b j (shiftIn 0 a)) (shiftIn 0 i) r))
+       (map_eq UChar8 UChar8 (u. (put_bit2 b u)) (uchar8 a b0 b0 b0 b0 b0 b0 b0) (uchar8 i b0 b0 b0 b0 b0 b0 b0) (same_bits1 a i (equal_numbers (shiftIn 0 a) (shiftIn 0 i) (fst ((same_shifts b j (shiftIn 0 a)) (shiftIn 0 i) r)))))) ;
+abbrevTerm put_bit3 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b y d e f g h)) u) ;
+Schema same_bits3 (a : Bit) (b : Bit) (c : Bit) (i : Bit) (j : Bit) (k : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn 0 a) b) c) (shiftIn (shiftIn (shiftIn 0 i) j) k))))
+  : (Id UChar8 (uchar8 a b c b0 b0 b0 b0 b0) (uchar8 i j k b0 b0 b0 b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b c b0 b0 b0 b0 b0) (uchar8 i j z b0 b0 b0 b0 b0))) (snd ((same_shifts c k (shiftIn (shiftIn 0 a) b)) (shiftIn (shiftIn 0 i) j) r))
+       (map_eq UChar8 UChar8 (u. (put_bit3 c u)) (uchar8 a b b0 b0 b0 b0 b0 b0) (uchar8 i j b0 b0 b0 b0 b0 b0) (same_bits2 a b i j (equal_numbers (shiftIn (shiftIn 0 a) b) (shiftIn (shiftIn 0 i) j) (fst ((same_shifts c k (shiftIn (shiftIn 0 a) b)) (shiftIn (shiftIn 0 i) j) r)))))) ;
+abbrevTerm put_bit4 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c y e f g h)) u) ;
+Schema same_bits4 (a : Bit) (b : Bit) (c : Bit) (d : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l))))
+  : (Id UChar8 (uchar8 a b c d b0 b0 b0 b0) (uchar8 i j k l b0 b0 b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b c d b0 b0 b0 b0) (uchar8 i j k z b0 b0 b0 b0))) (snd ((same_shifts d l (shiftIn (shiftIn (shiftIn 0 a) b) c)) (shiftIn (shiftIn (shiftIn 0 i) j) k) r))
+       (map_eq UChar8 UChar8 (u. (put_bit4 d u)) (uchar8 a b c b0 b0 b0 b0 b0) (uchar8 i j k b0 b0 b0 b0 b0) (same_bits3 a b c i j k (equal_numbers (shiftIn (shiftIn (shiftIn 0 a) b) c) (shiftIn (shiftIn (shiftIn 0 i) j) k) (fst ((same_shifts d l (shiftIn (shiftIn (shiftIn 0 a) b) c)) (shiftIn (shiftIn (shiftIn 0 i) j) k) r)))))) ;
+abbrevTerm put_bit5 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c d y f g h)) u) ;
+Schema same_bits5 (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (m : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m))))
+  : (Id UChar8 (uchar8 a b c d e b0 b0 b0) (uchar8 i j k l m b0 b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b c d e b0 b0 b0) (uchar8 i j k l z b0 b0 b0))) (snd ((same_shifts e m (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d)) (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) r))
+       (map_eq UChar8 UChar8 (u. (put_bit5 e u)) (uchar8 a b c d b0 b0 b0 b0) (uchar8 i j k l b0 b0 b0 b0) (same_bits4 a b c d i j k l (equal_numbers (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) (fst ((same_shifts e m (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d)) (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) r)))))) ;
+abbrevTerm put_bit6 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c d e y g h)) u) ;
+Schema same_bits6 (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (m : Bit) (n : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n))))
+  : (Id UChar8 (uchar8 a b c d e f b0 b0) (uchar8 i j k l m n b0 b0))
+  := (transport (z. (Id UChar8 (uchar8 a b c d e f b0 b0) (uchar8 i j k l m z b0 b0))) (snd ((same_shifts f n (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) r))
+       (map_eq UChar8 UChar8 (u. (put_bit6 f u)) (uchar8 a b c d e b0 b0 b0) (uchar8 i j k l m b0 b0 b0) (same_bits5 a b c d e i j k l m (equal_numbers (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) (fst ((same_shifts f n (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) r)))))) ;
+abbrevTerm put_bit7 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c d e f y h)) u) ;
+Schema same_bits7 (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (m : Bit) (n : Bit) (o : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) g) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) o))))
+  : (Id UChar8 (uchar8 a b c d e f g b0) (uchar8 i j k l m n o b0))
+  := (transport (z. (Id UChar8 (uchar8 a b c d e f g b0) (uchar8 i j k l m n z b0))) (snd ((same_shifts g o (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) r))
+       (map_eq UChar8 UChar8 (u. (put_bit7 g u)) (uchar8 a b c d e f b0 b0) (uchar8 i j k l m n b0 b0) (same_bits6 a b c d e f i j k l m n (equal_numbers (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) (fst ((same_shifts g o (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) r)))))) ;
+abbrevTerm put_bit8 (y : Bit) (u : UChar8) : UChar8 := (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c d e f g y)) u) ;
+Schema same_bits8 (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (m : Bit) (n : Bit) (o : Bit) (p : Bit) (r : (Holds (eqNat (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) g) h) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) o) p))))
+  : (Id UChar8 (uchar8 a b c d e f g h) (uchar8 i j k l m n o p))
+  := (transport (z. (Id UChar8 (uchar8 a b c d e f g h) (uchar8 i j k l m n o z))) (snd ((same_shifts h p (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) g)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) o) r))
+       (map_eq UChar8 UChar8 (u. (put_bit8 h u)) (uchar8 a b c d e f g b0) (uchar8 i j k l m n o b0) (same_bits7 a b c d e f g i j k l m n o (equal_numbers (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) g) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) o) (fst ((same_shifts h p (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 a) b) c) d) e) f) g)) (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn (shiftIn 0 i) j) k) l) m) n) o) r)))))) ;
+
+Schema same_bytes (u : UChar8) (v : UChar8) : (Pi (r : (Holds (eqNat (ord8 u) (ord8 v)))) -> (Id UChar8 u v))
+  := (uchar8_rec (u. (Pi (r : (Holds (eqNat (ord8 u) (ord8 v)))) -> (Id UChar8 u v)))
+       (a. b. c. d. e. f. g. h. (uchar8_rec (v. (Pi (r : (Holds (eqNat (ord8 (uchar8 a b c d e f g h)) (ord8 v)))) -> (Id UChar8 (uchar8 a b c d e f g h) v)))
+         (i. j. k. l. m. n. o. p. (fn (r : (Holds (eqNat (ord8 (uchar8 a b c d e f g h)) (ord8 (uchar8 i j k l m n o p))))) =>
+           (same_bits8 a b c d e f g h i j k l m n o p r))) v)) u) ;
+
+Schema same_byte_lists (l : (List UChar8)) : (Pi (m : (List UChar8)) (h : (Holds (eqBytes l m))) -> (Id (List UChar8) l m))
+  := (list_rec UChar8 (l. (Pi (m : (List UChar8)) (h : (Holds (eqBytes l m))) -> (Id (List UChar8) l m)))
+       (fn (m : (List UChar8)) => (list_rec UChar8 (m. (Pi (h : (Holds (eqBytes (nil UChar8) m))) -> (Id (List UChar8) (nil UChar8) m)))
+         (fn (h : (Holds true)) => (refl (nil UChar8)))
+         (v. m. j. (fn (h : (Holds false)) => (never (Id (List UChar8) (nil UChar8) (cons UChar8 v m)) h))) m))
+       (u. l. i. (fn (m : (List UChar8)) => (list_rec UChar8 (m. (Pi (h : (Holds (eqBytes (cons UChar8 u l) m))) -> (Id (List UChar8) (cons UChar8 u l) m)))
+         (fn (h : (Holds false)) => (never (Id (List UChar8) (cons UChar8 u l) (nil UChar8)) h))
+         (v. m. j. (fn (h : (Holds (andb (eqNat (ord8 u) (ord8 v)) (eqBytes l m)))) =>
+           (transport (k. (Id (List UChar8) (cons UChar8 u l) (cons UChar8 v k))) (i m (and_right (eqNat (ord8 u) (ord8 v)) (eqBytes l m) h))
+             (map_eq UChar8 (List UChar8) (w. (cons UChar8 w l)) u v ((same_bytes u v) (and_left (eqNat (ord8 u) (ord8 v)) (eqBytes l m) h)))))) m))) l) ;
+
+Schema same_strings (x : String) (y : String) : (Pi (h : (Holds (eqString x y))) -> (Id String x y))
+  := (string_rec (x. (Pi (h : (Holds (eqString x y))) -> (Id String x y)))
+       (l. (string_rec (y. (Pi (h : (Holds (eqString (implode l) y))) -> (Id String (implode l) y)))
+         (m. (fn (h : (Holds (eqBytes l m))) => (map_eq (List UChar8) String (k. (implode k)) l m ((same_byte_lists l) m h)))) y)) x) ;
+
+Schema eqBytes_refl (l : (List UChar8)) : (Holds (eqBytes l l))
+  := (list_rec UChar8 (l. (Holds (eqBytes l l))) (refl true) (u. l. i. (and_intro (eqNat (ord8 u) (ord8 u)) (eqBytes l l) (eqNat_refl (ord8 u)) i)) l) ;
+
+Schema eqString_refl (x : String) : (Holds (eqString x x)) := (string_rec (x. (Holds (eqString x x))) (l. (eqBytes_refl l)) x) ;
+
+End ;
