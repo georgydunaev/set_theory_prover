@@ -24,6 +24,10 @@ struct
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
      system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
   fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
+  (* the axioms that a proof uses, directly or through the theorems that it cites; each links to its entry *)
+  fun axioms_used names = ("Axioms used", case names of [] => "none" | _ =>
+    MarkedSigns.names (String.concatWith ", " (List.map (fn n =>
+      MarkedSigns.sign {unicode = n, ascii = n, meaning = MarkedSigns.Entry n, title = ""}) names)))
   val from_index = ""
   val from_record = "../../"
 

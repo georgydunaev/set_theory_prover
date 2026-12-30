@@ -163,15 +163,16 @@ in
       fun origins_of name = Option.getOpt (HashArray.sub (origin_table, name), [])
       val () = List.app (fn (o1 as (name, _)) => HashArray.update (origin_table, name, origins_of name @ [o1])) origins
       fun axioms_of name = case origins_of name of (_, { axioms, ... }) :: _ => axioms | [] => []
-      fun entry_links names = MarkedSigns.names (commas (List.map (fn n =>
-        MarkedSigns.sign { unicode = n, ascii = n, meaning = MarkedSigns.Entry n, title = "" }) names))
+      (* [WHY] A system without axioms has no such row: each page would say "none". *)
+      val used_axioms = ObtLabels.axiomsUsed (fn name => List.exists (fn a => a = name) axioms) blocks
+      fun axioms_field name = if List.null axioms then [] else [MinimalSystemPages.axioms_used (used_axioms name)]
       val stage2 = "the type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML"
       (* the system that checked the entry before it was written into the file, and its axioms *)
       fun origin_fields name =
         case origins_of name of
             [] => []
           | found => [("Checked by", commas (List.map (#system o #2) found) ^ ", and " ^ stage2 ^ ", when this page was generated."),
-                      ("Axioms used", case axioms_of name of [] => "none" | names => entry_links names)]
+                      MinimalSystemPages.axioms_used (axioms_of name)]
 
       (* the abbreviations under the headings, and those that a term uses, each once, one before those that it uses itself *)
       val under_headings : (string * Premise list * Tm) HashArray.hash = HashArray.hash 1024
@@ -269,7 +270,7 @@ in
                   [("Statement", formula_cell (shown_term statement))] @ where_field (types_of premises @ [statement]) @
                   (case origin_fields name of
                        [] => [("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
-                                        ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")]
+                                        ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")] @ axioms_field name
                      | fields => fields) @
                   [("Source", in_file)],
          text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}
