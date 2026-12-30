@@ -1,6 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cardinality_of_sets.mktd1";
-use "mktd1/library/card_order_choice.ML";
+use "mktd1/theories/sizes_by_global_choice.mktd1";
 # Every class X has a cardinality |X|, a subclass of ON: |X| is in ON when X is a set, and |X| = ON when X is proper.
 # By global choice X and |X| inject into each other, so for all classes
 #   X <= Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.

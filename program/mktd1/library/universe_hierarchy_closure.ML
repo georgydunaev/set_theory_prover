@@ -157,7 +157,7 @@ local
     val d = EVar di and f = EVar fi
     val h = #1 (dest_impl imp)
     val imageSet = use (allE thm_set_image [f,d]) (in_set (andE1 (hyp [h] h)))
-    val unionSet = use (allE thm_union_set_from_tarski [img f d]) imageSet
+    val unionSet = use (allE (Mktd1Reader.theorem "lem_union_set_from_tarski") [img f d]) imageSet
     val inV = use (allE thm_set_in_universal_class [union (img f d)]) unionSet
   in bwd rule (allI di (allI fi (impI inV))) end
 

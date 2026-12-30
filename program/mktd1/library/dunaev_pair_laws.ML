@@ -10,9 +10,9 @@
     lem_dunaev_pair_no_empty_member  no member of a pair is empty
     lem_dunaev_pair_set              a pair of sets is a set
 **)
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/theories/empty_set.mktd1";
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 use "mktd1/theories/omega_inductive.mktd1";
 use "mktd1/theories/unordered_set_pair.mktd1";
 exception DunaevPairLawsError of string
@@ -29,7 +29,7 @@ local
      a set; at a finite stage it gives that V_omega is closed under pairs (thm_hf_pair_closed). *)
   val th_emp_set = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")))
   fun pow_in thSet thSub =
-    let val (t, S) = dest_sub (concl thSub) in bwd (allE thm_in_power_iff [S, t]) (andI thSet thSub) end
+    let val (t, S) = dest_sub (concl thSub) in bwd (allE (Mktd1Reader.theorem "lem_member_of_power_class") [S, t]) (andI thSet thSub) end
   fun pair_set thA thB =
     let
       val ta = case setPart (concl thA) of SOME t => t | NONE => err "pair_set"
@@ -190,7 +190,7 @@ in
         (negI (orE or (mark (c1, th_c1) first) (mark (c2, pair_set th_emp_set th_c1) second)))))
     end
   (* ---------------- (d, e) is a set when d and e are sets ---------------- *)
-  (* [WHY] The law above with w = U{d, e}, a set by PairSetAx and thm_union_set_from_tarski. *)
+  (* [WHY] The law above with w = U{d, e}, a set by PairSetAx and lem_union_set_from_tarski. *)
   val lem_dunaev_pair_set =
     let
       val d = EVar vd
@@ -201,7 +201,7 @@ in
       val th_e = andE2 th_de
       val P = up (d, e)
       val W = EInject (CHUnion P)
-      val th_W_set = use (allE thm_union_set_from_tarski [P]) (pair_set th_d th_e)
+      val th_W_set = use (allE (Mktd1Reader.theorem "lem_union_set_from_tarski") [P]) (pair_set th_d th_e)
       (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
       fun comp_sub C thC orC =
         let

@@ -3386,13 +3386,13 @@ fun universe_def_entry () : Entry = {
   field_cmd = Unit_id
 };
 
-(* thm_union is proved from Tarski's axiom (mktd1/library/union_from_tarski.ML); the formula is read
+(* thm_union is proved from Tarski's axiom (mktd1/theories/union_from_tarski.mktd1); the formula is read
    off the proof. *)
 fun union_thm_entry () : Entry =
 {
   field_title       = "The union of a set is a set",
   field_yty         = YThm,
-  field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_union_set_from_tarski")),
   field_opt_comment = SOME "Proved from Tarski's axiom (axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (axm_heredity). Without Tarski's axiom it follows if V is tight (thm_tightness_implies_union), but not from the other class axioms (docs/explain/papers/math/union_and_size.tex).",
   field_cmd         = Unit_id
 };
@@ -3963,7 +3963,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
-  ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" thm_power_member_subclass),
+  ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" (Mktd1Reader.theorem "thm_power_member_subclass")),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
   ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" (Mktd1Reader.theorem "thm_singleton_is_set")),
   ("thm_member_subclass_of_union", named_class_law "A member of a class is a subclass of its union"
@@ -4033,9 +4033,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_universe_indexed_union_closed", checked_class_law "Every class-universe is closed under indexed unions" (Mktd1Reader.theorem "thm_class_universe_indexed_union_closed")),
   ("thm_class_universe_eq_von_neumann_stage", checked_class_law "Every class-universe is the stage at its class of ordinals" (Mktd1Reader.theorem "thm_class_universe_eq_von_neumann_stage")),
   ("thm_hf_not_class_universe", checked_class_law "The stage at omega is not a class-universe" (Mktd1Reader.theorem "thm_hf_not_class_universe")),
-  ("thm_cardinality_injects", checked_class_law "Every cardinality injects into its class (global choice)" thm_cardinality_injects),
-  ("thm_universe_injects_into_ordinals", checked_class_law "The universal class injects into the ordinals (global choice)" thm_universe_injects_into_ordinals),
-  ("thm_card_less_order", checked_class_law "Cardinal order: |A| < |B| exactly when A < B" thm_card_less_order),
+  ("thm_cardinality_injects", checked_class_law "Every cardinality injects into its class (global choice)" (Mktd1Reader.theorem "thm_cardinality_injects")),
+  ("thm_universe_injects_into_ordinals", checked_class_law "The universal class injects into the ordinals (global choice)" (Mktd1Reader.theorem "thm_universe_injects_into_ordinals")),
+  ("thm_card_less_order", checked_class_law "Cardinal order: |A| < |B| exactly when A < B" (Mktd1Reader.theorem "thm_card_less_order")),
   ("thm_cardinality_sub_ordinals", checked_class_law "Every cardinality is a class of ordinals" (Mktd1Reader.theorem "thm_cardinality_sub_ordinals")),
   ("thm_class_le_iff_cardinality_sub", checked_class_law "X injects into Y exactly when |X| is a subclass of |Y|" (Mktd1Reader.theorem "thm_class_le_iff_cardinality_sub")),
   ("thm_cantor_bernstein", checked_class_law "Cantor-Bernstein for classes: mutual injections give equal cardinalities" (Mktd1Reader.theorem "thm_cantor_bernstein")),
@@ -4797,7 +4797,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_injects_into_sum", checked_class_law "A injects into A + B" (Mktd1Reader.theorem "thm_class_injects_into_sum")),
   ("thm_union_injects_into_sum", checked_class_law "The union of two classes injects into their disjoint sum" (Mktd1Reader.theorem "thm_union_injects_into_sum")),
   ("thm_class_product_distributive", checked_class_law "Multiplication of cardinalities distributes over addition" (Mktd1Reader.theorem "thm_class_product_distributive")),
-  ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" thm_universal_class_is_tight),
+  ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" (Mktd1Reader.theorem "thm_universal_class_is_tight")),
   ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" thm_m_bisimulation),
   ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" thm_w_type_recursion),
   ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" thm_w_type_recursion_unique),

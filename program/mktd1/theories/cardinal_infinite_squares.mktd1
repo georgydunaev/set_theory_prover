@@ -3,6 +3,7 @@ use "mktd1/theories/cardinal_successor.mktd1";
 use "mktd1/theories/cardinal_sums.mktd1";
 use "mktd1/theories/exhaustion_by_rank.mktd1";
 use "mktd1/theories/ordinal_products.mktd1";
+use "mktd1/theories/omega_cardinal.mktd1";
 # The square of an infinite class has the size of the class; so an infinite class absorbs smaller factors, summands and
 # unions. For an ordinal a the proof is an induction. If |a| is a member of a, the hypothesis for |a| is enough. Otherwise
 # a is a cardinal, and the pairs in a x a have the rank pr1 u+ pr2; the pairs of rank at most d lie in (d + 1) x (d + 1),
@@ -218,7 +219,7 @@ proof
     qed;
     show by negI n;
   qed;
-  show by thm_exhaustion_by_rank [a, P(a, a), R] (andE1 o) r k;
+  show by thm_exhaustion_by_rank [a, P(a, a), R] (andE2 (fwd (elem def_class_of_ordinals [] [a]) (andE1 o))) r k;
 qed;
 
 lemma lem_square_from_cardinality : forall A. ClassProduct(|A|, |A|) <= |A| --> ClassProduct(A, A) <= A

@@ -143,5 +143,5 @@ proof
     qed;
     show by bwd (lem_member_of_power_class [ClassProduct(X, A), f]) (andI (in_set m) (subI z));
   qed;
-  show by HeredityAx [Functions(X, A), Power(ClassProduct(X, A))] (andI (subI q) (lem_power_set_from_tarski [ClassProduct(X, A)] p));
+  show by HeredityAx [Functions(X, A), Power(ClassProduct(X, A))] (andI (subI q) (PowSetAx [ClassProduct(X, A)] p));
 qed;

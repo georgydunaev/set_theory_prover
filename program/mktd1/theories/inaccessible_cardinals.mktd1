@@ -39,7 +39,7 @@ proof
   have q : forall b. b in a --> N set proof take b; assume n; show by in_set (p [b] n); qed;
   obtain F where f : F class-function /\ (Dom(F) = a /\ (forall b. b in a --> F(b) = N)) by class_function [a, b => N] q;
   have r : forall b. b in a --> Power(S(b)) set proof
-    take b; assume n; show by lem_power_set_from_tarski [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o n));
+    take b; assume n; show by PowSetAx [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o n));
   qed;
   obtain G where g : G class-function /\ (Dom(G) = a /\ (forall b. b in a --> G(b) = Power(S(b)))) by class_function [a, b => Power(S(b))] r;
   have c : forall z. z in F[a] --> z in K proof
@@ -167,7 +167,7 @@ proof
       have a : forall y. y in z --> y in S(b) proof take y; assume yz; show by subE (andE2 q) (subE (thm_power_member_subclass [B, z] zx) yz); qed;
       show by thm_subclass_of_earlier_stage [b u+ {b}, b, z] (o [b u+ {b}] j) (thm_in_own_successor [b] (in_set (andE1 q))) (subI a) (in_set zx);
     qed;
-    show by thm_subclass_of_earlier_stage [K, b u+ {b}, Power(B)] k j (subI v) (lem_power_set_from_tarski [B] (in_set m));
+    show by thm_subclass_of_earlier_stage [K, b u+ {b}, Power(B)] k j (subI v) (PowSetAx [B] (in_set m));
   qed;
   have a : forall A B. A in S(K) /\ B in S(K) --> {A, B} in S(K) proof
     take A B; assume m;

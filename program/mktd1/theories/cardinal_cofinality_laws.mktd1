@@ -94,7 +94,7 @@ abbrevTerm L := |Power(X)|;
 lemma thm_cofinality_of_power_class : forall X. X set --> omega <= X --> X < Cofinality(|Power(X)|)
 proof
   take X; assume s i;
-  note o = thm_set_cardinality_in_on [Power(X)] (lem_power_set_from_tarski [X] s);
+  note o = thm_set_cardinality_in_on [Power(X)] (PowSetAx [X] s);
   note w = lem_infinite_cardinality_contains_omega [Power(X)] (thm_card_less_eq_transitive [omega, X, Power(X)] i (thm_class_injects_into_power_class [X]));
   note p = thm_cardinal_less_cofinal_power [L] o (thm_cardinality_is_cardinal [Power(X)]) w;
   obtain a b where h : (a in L /\ b in L) /\ ~(a = b) by lem_infinite_class_has_two_members [L] (thm_subclass_implies_card_less_eq [omega, L] w);

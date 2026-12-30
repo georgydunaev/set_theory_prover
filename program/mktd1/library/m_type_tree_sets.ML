@@ -118,7 +118,7 @@ in
       val Img = rangeClass (enabled x) ext
       val setImg = rangeSet thFib Img ext
       val U = EInject (CHUnion Img)
-      val setU = use (allE thm_union_set_from_tarski [Img]) setImg
+      val setU = use (allE (Mktd1Reader.theorem "lem_union_set_from_tarski") [Img]) setImg
       val zv = fresh ()
       val z = EVar zv
       val hz = In z W
@@ -167,7 +167,7 @@ in
         in use (allE atN [x]) (lift g' thX) end
       val (Img, setImg) = setRange setOm f
       val U = EInject (CHUnion Img)
-      val setU = use (allE thm_union_set_from_tarski [Img]) setImg
+      val setU = use (allE (Mktd1Reader.theorem "lem_union_set_from_tarski") [Img]) setImg
       val Tx = Tat x
       fun node u = pr (pr1 u, lab (pr2 u))
       val rv = fresh ()

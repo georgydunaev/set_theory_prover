@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/theories/unordered_pair_members.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/unordered_set_pair.mktd1";

@@ -1,6 +1,6 @@
 (* Build an injection graph by comprehension from a set-valued expression on a
    class domain. The callbacks supply pedestal theorems for the range and injectivity. *)
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/library/class_injections.ML";
 use "mktd1/theories/cardinal_bounds.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";

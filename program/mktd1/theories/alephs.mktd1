@@ -3,6 +3,7 @@ use "mktd1/theories/cardinal_induction_cases.mktd1";
 use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/ordinal_order.mktd1";
 use "mktd1/theories/cardinal_infinite_squares.mktd1";
+use "mktd1/theories/omega_cardinal.mktd1";
 # The alephs: F(b) has the members of omega and of the successor cardinals of the earlier values F(c). Any two such sequences
 # agree on ON, so the values are those of an iteration from omega. The values are the infinite cardinals of ON.
 section "The alephs";

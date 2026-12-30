@@ -1,7 +1,7 @@
 (* Classes closed under indexed unions; from them, closed under unions. *)
 use "mktd1/library/class_equality.ML";
 use "mktd1/library/members_are_sets.ML";
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 
 val def_indexed_union_closed_cert : PedestalDefinitions.def_cert =
   let

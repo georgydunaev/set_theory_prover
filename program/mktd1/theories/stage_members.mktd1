@@ -13,7 +13,7 @@ lemma thm_subclass_of_earlier_stage : forall a b x. a in ON --> b in a --> x c= 
 proof
   take a b x; assume o m s t;
   note p = bwd (lem_member_of_power_class [S(b), x]) (andI t s);
-  note q = lem_power_set_from_tarski [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o m));
+  note q = PowSetAx [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o m));
   show by lem_member_of_later_stage [VStageGraph, a, b, x] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [a] o) m p q;
 qed;
 
@@ -28,6 +28,24 @@ lemma thm_von_neumann_stage_monotone : forall a b. a in ON --> b in ON --> a c= 
 proof
   take a b; assume o q s;
   show by lem_stage_monotone [VStageGraph, a, b] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [a] o) (lem_member_of_ordinals_is_ordinal [b] q) s;
+qed;
+
+# The members of U of rank at most R(x) are subclasses of S(R(x)).
+lemma lem_rank_segment_in_power_class : forall U x. x set --> {v | v in U /\ (SetRankGraph)(v) c= (SetRankGraph)(x)} c= Power(S((SetRankGraph)(x)))
+proof
+  take U x; assume h;
+  have o : forall y. y set --> (SetRankGraph)(y) in ON proof take y; assume k; show by andE1 (andE1 (thm_set_rank_is_least_stage [y] k)); qed;
+  parts;
+  part;
+    take v; assume m;
+    note s = in_set m;
+    note k = andE2 (fwd (compr [{v | v in U /\ (SetRankGraph)(v) c= (SetRankGraph)(x)}] [v]) m);
+    have q : forall z. z in v --> z in S((SetRankGraph)(x)) proof
+      take z; assume n;
+      show by subE (thm_von_neumann_stage_monotone [(SetRankGraph)(v), (SetRankGraph)(x)] (o [v] s) (o [x] h) (andE2 k)) (subE (andE2 (andE1 (thm_set_rank_is_least_stage [v] s))) n);
+    qed;
+    show by bwd (lem_member_of_power_class [S((SetRankGraph)(x)), v]) (andI s (subI q));
+  qed;
 qed;
 
 lemma lem_ordinal_sub_stage : forall a. a in ON --> a c= S(a)

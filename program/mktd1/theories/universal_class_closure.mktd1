@@ -1,0 +1,45 @@
+theory MKTD1A;
+use "mktd1/library/members_are_sets.ML";
+# V is transitive, hereditary, powerful and pairful, and omega is a member of V.
+section "Closure of V";
+
+lemma lem_omega_in_universal_class : omega in V
+proof show by thm_set_in_universal_class [omega] OmegaSetAx; qed;
+
+lemma lem_universal_class_transitive : isTransClass(V)
+proof
+  have t : forall B. B in V --> B c= V proof
+    take B; assume m;
+    have s : forall a. a in B --> a in V proof take a; assume k; show by thm_set_in_universal_class [a] (in_set k); qed;
+    show by subI s;
+  qed;
+  show by bwd (unfold def_transitive_class [V]) t;
+qed;
+
+lemma lem_universal_class_hereditary : isHereditary(V)
+proof
+  have h : forall B. B in V --> (forall X. X c= B --> X in V) proof
+    take B; assume m;
+    show forall X. X c= B --> X in V proof
+      take X; assume s;
+      show by thm_set_in_universal_class [X] (use (inst HeredityAx [X, B]) (andI s (in_set m)));
+    qed;
+  qed;
+  show by bwd (unfold def_hereditary_class [V]) h;
+qed;
+
+lemma lem_universal_class_powerful : isPowerful(V)
+proof
+  have p : forall B. B in V --> Power(B) in V proof
+    take B; assume m; show by thm_set_in_universal_class [Power(B)] (use (inst PowSetAx [B]) (in_set m)); qed;
+  show by bwd (unfold def_powerful_class [V]) p;
+qed;
+
+lemma lem_universal_class_pairful : isPairful(V)
+proof
+  have p : forall A B. A in V /\ B in V --> {A, B} in V proof
+    take A B; assume m;
+    show by thm_set_in_universal_class [{A, B}] (use (inst PairSetAx [A, B]) (andI (in_set (andE1 m)) (in_set (andE2 m))));
+  qed;
+  show by bwd (unfold def_pairful_class [V]) p;
+qed;

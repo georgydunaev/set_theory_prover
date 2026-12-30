@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 use "mktd1/theories/binary_intersection.mktd1";
 # Induction on a transitive class: epsilon-induction for the class of all x with x in K --> x in A.
 section "Class induction";

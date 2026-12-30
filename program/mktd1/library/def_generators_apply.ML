@@ -72,8 +72,8 @@ val _ =
       if Thm.Stmt_Expression generated = Thm.Stmt_Expression hand then ()
       else raise DefGen.DefGenError ("def_generators_apply: generated " ^ label ^ " differs from the hand-written lemma")
   in
-    same_as "def_power_class" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
-    same_as "def_unary_union" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
+    same_as "def_power_class" (DefGen.elem_iff_thm def_power_class_cert) (Mktd1Reader.theorem "lem_member_of_power_class");
+    same_as "def_unary_union" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) (Mktd1Reader.theorem "lem_member_of_unary_union");
     if not DefGenApplied.all_congruence_wanted then
       print ("EqSubst: congruence lemmas are built on demand (OBELISK_ALL_CONGRUENCE=1 checks all definitions).\n")
     else

@@ -88,7 +88,7 @@ qed;
 lemma thm_no_largest_set_size : forall X. X set --> (exists Y. Y set /\ X < Y)
 proof
   take X; assume s;
-  show by exI [Power(X)] (andI (lem_power_set_from_tarski [X] s) (bwd (thm_cantor [X]) s));
+  show by exI [Power(X)] (andI (PowSetAx [X] s) (bwd (thm_cantor [X]) s));
 qed;
 
 # If C were the set of these cardinals, then P = |Power(Union(C))| would be in C, a part of Union(C), too small for Power(Union(C)).
@@ -97,7 +97,7 @@ proof
   have n : Cards set --> Bot proof
     assume s;
     note u = lem_union_set_from_tarski [Cards] s;
-    note p = lem_power_set_from_tarski [U] u;
+    note p = PowSetAx [U] u;
     note o = thm_set_cardinality_in_on [P] p;
     note m = bwd (compr [Cards] [|P|]) (andI (in_set o) (andI o (thm_cardinality_is_cardinal [P])));
     note i = thm_subclass_implies_card_less_eq [|P|, U] (thm_member_subclass_of_union [Cards, |P|] m);

@@ -1,8 +1,8 @@
 theory MKTD1A;
 use "mktd1/theories/mktd1_reader.ML";
 use "mktd1/library/stage_laws.ML";
-use "mktd1/library/power_and_union_members.ML";
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/library/limit_ordinals.ML";
 use "mktd1/theories/empty_set.mktd1";
 use "mktd1/theories/class_of_ordinals.mktd1";
@@ -89,7 +89,7 @@ proof
     qed;
     part;
       take x; assume m;
-      show by lem_member_of_later_stage [W, A u+ {A}, A, x] v p (thm_in_own_successor [A] (in_set (andE1 h))) m (lem_power_set_from_tarski [(W)(A)] (andE2 h));
+      show by lem_member_of_later_stage [W, A u+ {A}, A, x] v p (thm_in_own_successor [A] (in_set (andE1 h))) m (PowSetAx [(W)(A)] (andE2 h));
     qed;
   qed;
 qed;

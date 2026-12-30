@@ -209,7 +209,7 @@ proof
     note s = lem_kuratowski_pair_injective [pr1(z), pr2(z), pr1(w), pr2(w)] (andI (andI (in_set (andE1 j)) (in_set (andE1 (andE2 j)))) (andI (in_set (andE1 k)) (in_set (andE1 (andE2 k))))) e;
     show by lem_class_product_member_eq [A, B, A, B, z, w] m n (andE1 s) (andE2 s);
   qed;
-  show by thm_set_from_injection_into_set [X(A, B), Power(Power(A u+ B))] (injection [X(A, B), Power(Power(A u+ B)), z => opairK(pr1(z), pr2(z))] r i) (lem_power_set_from_tarski [Power(A u+ B)] (lem_power_set_from_tarski [A u+ B] (lem_binary_union_set [A, B] (andI sa sb))));
+  show by thm_set_from_injection_into_set [X(A, B), Power(Power(A u+ B))] (injection [X(A, B), Power(Power(A u+ B)), z => opairK(pr1(z), pr2(z))] r i) (PowSetAx [Power(A u+ B)] (PowSetAx [A u+ B] (lem_binary_union_set [A, B] (andI sa sb))));
 qed;
 
 lemma thm_class_product_proper : forall A B. A proper --> (exists b. b in B) --> ClassProduct(A, B) proper
