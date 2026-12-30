@@ -71,7 +71,9 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  The words of the steps, \code{with} and \code{qed} are no names between \code{proof} and \code{qed}.
 \end{itemize}
 A definition that uses a name $x$ is refused where $x$ is bound anew, and bound variables of a definition are renamed where an argument contains them. So a local name
-means the same everywhere. A variable with the name of a local name hides it.
+means the same everywhere. A variable with the name of a local name hides it. A name that the file or a file that it uses declares, such as
+\code{False}, is no local name: the printed statement would not be the proved one. Only a \code{Notation} block may take such a name, for the
+\code{0} and the \code{1} of a field.
 
 \section{Abstract terms}
 \begin{definition}

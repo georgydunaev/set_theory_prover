@@ -39,14 +39,16 @@ class TestBasePedestal(unittest.TestCase):
                                   # #8570: a second definition of a name would change what the statements before it say
                                   + "open BaseNotation;\n" + "".join(
             'val _ = (BaseLibrary.%s; print "\\n@@taken\\n") handle BaseHilbert.HILBERT m => print ("\\n@@refused " ^ m ^ "\\n");\n' % a
-            for a in ('define_pred "isSet" "x" (n "x" == n "x")', 'define_term "isSet" "x" (n "x")', 'define_pred "union" "x" Fals')))
+            for a in ('define_pred "isSet" "x" (n "x" == n "x")', 'define_term "isSet" "x" (n "x")', 'define_pred "union" "x" Fals',
+                      # GitHub #352: names of the pedestal that have no surface syntax of their own
+                      'define_term "singleton" "x" (n "x")', 'define_term "choice" "x" (n "x")')))
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
         self.assertIn("@@ok base_labels", out)
         self.assertEqual([l for l in out.splitlines() if "@@FAIL" in l], [])
         self.assertNotIn("@@taken", out)
         self.assertEqual([l for l in out.splitlines() if l.startswith("@@refused ")],
-                         ["@@refused isSet: the name is already used"] * 2 + ["@@refused union: the name is already used"], out[-3000:])
+                         ["@@refused isSet: the name is already used"] * 2 + [f"@@refused {name}: the name is already used" for name in ("union", "singleton", "choice")], out[-3000:])
 
     def test_pedestal_loads_alone(self):
         code, out = poly(["base/base_pedestal.ML"],
