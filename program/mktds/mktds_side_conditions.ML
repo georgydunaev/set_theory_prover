@@ -6,7 +6,7 @@
 
    discharge_all proves all conditions of a theorem by one metalemma. metalemma_scheme proves, for all codes, that some
    conditions follow from others. *)
-use "mktds/mktds_from_base.ML";
+use "mktds/mktds_set_facts.ML";
 structure MKTDSSideConditions =
 struct
   local
@@ -14,37 +14,14 @@ struct
     val (a, b, c, d) = (V "a", V "b", V "c", V "d")
     val (va, vb, vc, vd) = (Var a, Var b, Var c, Var d)
     val zero = sy "empty_class" []
-    fun one t = sy "singleton" [t]
-    fun pair s t = sy "pair" [s, t]
     fun bit0 t = sy "bit0" [t]
     fun bit1 t = sy "bit1" [t]
-    fun closed xs ps q = List.foldr (fn (x, p) => all x p) (imps ps q) xs
     fun prove xs ps th = List.foldr (fn (x, th) => allI x th) (impIs ps th) xs
-    structure B = BaseLanguage
-    fun from_base p s = convert p (MKTDSFromBase.theorem s)
     (* t = its definition *)
     fun by_def t = unfold (body_variables t) t
     fun not_equal s t = neg (eq s t)
+    open MKTDSSetFacts
   in
-    (* ---- facts about sets ---- *)
-    val empty_is_set = from_base (set zero) BasePairs.empty_is_set
-    val pair_is_set = from_base (closed [a, b] [set va, set vb] (set (pair va vb))) BasePairs.pair_set
-    val pair_injective =
-      from_base (closed [a, b, c, d] [set va, set vb, set vc, set vd, eq (pair va vb) (pair vc vd)] (conj (eq va vc) (eq vb vd)))
-        BasePairs.pair_inj
-    val singleton_is_set = from_base (closed [a] [set va] (set (one va))) BasePairs.singleton_set
-    val zero_is_not_one = impE (from_base (imp (set zero) (not_equal zero (one zero))) BasePairs.one_not_zero) empty_is_set
-    val pair_is_not_empty =
-      let
-        val (a', b') = (B.v "a", B.v "b")
-        val p = B.pair a' b'
-        val h = BaseTrees.assume (B.set a')
-        val elements = BaseTrees.allE B.empty (BaseTrees.allE p BasePairs.eq_mem)
-        val th = BaseTableau.by [B.singleton_def] [elements, BaseTrees.impE (BaseTrees.allE a' BasePairs.singleton_set) h]
-                   (B.neg (B.eq p B.empty))
-      in from_base (closed [a, b] [set va] (not_equal (pair va vb) zero))
-           (BaseTrees.allI "a" (BaseTrees.allI "b" (BaseTrees.impI (B.set a') th))) end
-
     (* ---- names and codes are sets ---- *)
     (* |- isSet t for a term t built from the empty class by singleton, pair and the constructors of codes *)
     fun is_set t =

@@ -373,7 +373,7 @@ struct
                 fun given l = assume (is (plus vk l) vn)
                 val hs = [ck, cn]
                 val same = impE (allInE (allInE (impE numerals_are_different N.hc) hk) hn) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), given p0])
-              in impE (allInE (N.numeral_cases l claim (impI (concl (given p0)) (impE (impI (eq vk vn) at_n) same))
+              in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases l claim (impI (concl (given p0)) (impE (impI (eq vk vn) at_n) same))
                    (fn h => impI (concl (given (succ (A.element h)))) (impE (impI (smaller vk vn) smaller_) (exInI l (is (plus vk (succ vl)) vn) h (given (succ (A.element h))))))) hl) e1 end)
             val all_ = sy "instancesProved" [vy, vn, case_ g]
           in close_def_with [k, e', l] all_ (allInI k numerals (allI e' (impIs [concl hb, concl hs] split))) end

@@ -86,7 +86,7 @@ struct
         fun first ([c1], sets, _) =
               andI2 (allSetI c (impI (eq (pair c1 zero) (pair vc zero)) (#1 (pair_parts (own @ sets) (assume (eq (pair c1 zero) (pair vc zero)))))))
                 (allSetIs [c, x, n, s] (let val e = eq (pair c1 zero) (pair vc (entry vx vn vs))
-                    in impI e (raa (some_step (vc, c1, vx, vn, vs)) (notE (impE (at_with own [pair vx vn, vs] MKTDSSideConditions.pair_is_not_empty) (is_set own (pair vx vn)))
+                    in impI e (raa (some_step (vc, c1, vx, vn, vs)) (notE (impE (at_with own [pair vx vn, vs] MKTDSSetFacts.pair_is_not_empty) (is_set own (pair vx vn)))
                          (sym (#2 (pair_parts (own @ sets) (assume e)))))) end))
           | first _ = raise MKTDS "closing_parts"
         fun second ([c1, s1, d1, e1, x1, n1], sets, [(m, _), _, _, (hs, _)]) =
@@ -99,7 +99,7 @@ struct
                 val (q5, q6) = pair_parts sets' q3
                 val h1 = move (fn w => closes d1 vc w) q4 (move (fn w => closes d1 w s1) q1 m)
                 val h2 = move (fn w => sub_ e1 d1 vx w) q6 (move (fn w => sub_ e1 d1 w n1) q5 hs)
-              in andI2 (allSetI c (impI no (raa (eq e1 vc) (notE (impE (at_with sets' [pair x1 n1, s1] MKTDSSideConditions.pair_is_not_empty) (is_set sets' (pair x1 n1)))
+              in andI2 (allSetI c (impI no (raa (eq e1 vc) (notE (impE (at_with sets' [pair x1 n1, s1] MKTDSSetFacts.pair_is_not_empty) (is_set sets' (pair x1 n1)))
                           (#2 (pair_parts sets' (assume no)))))))
                    (allSetIs [c, x, n, s] (impI yes (exI (V "v") (conj (closes vv vc vs) (sub_ e1 vv vx vn)) d1 (andI2 h1 h2)))) end
           | second _ = raise MKTDS "closing_parts"

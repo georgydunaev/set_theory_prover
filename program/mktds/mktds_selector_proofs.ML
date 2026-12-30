@@ -101,7 +101,7 @@ struct
         fun nonempty sets t (s1, s2) =    (* t is defined as a pair *)
           let val ze = fresh ()
           in impE (replace ze (neg (eq (Var ze) zero)) (sym (unfold [] t)))
-               (impE (at [s1, s2] MKTDSSideConditions.pair_is_not_empty) (is_set sets s1)) end
+               (impE (at [s1, s2] MKTDSSetFacts.pair_is_not_empty) (is_set sets s1)) end
         val hr = prove_closed whole vd
           (fn a => fn _ => impE (#1 (in_pairs [] spec (by_axiom a, a))) (nonempty [] (by_axiom a) (zero, a)))
           (fn (u, v, a, b) => fn _ => fn _ => impE (#1 (in_pairs [] spec (by_mp u v, b))) (nonempty [] (by_mp u v) (one zero, pair u v)))

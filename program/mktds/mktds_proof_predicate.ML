@@ -1,6 +1,7 @@
 (* program/mktds/mktds_proof_predicate.ML: PA proves or refutes each instance of "x is the number of a proof and of its last formula", as it
    should. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md. *)
+use "mktds/mktds_named_sets.ML";
 use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_proof_formula.ML";
 (* the names that the structures of this file share; they open it *)
@@ -47,7 +48,7 @@ struct
         val hk = number k
         val use_zero = orI1 (least_with p) (allInI k numerals (impI (smaller vk A.pa_zero) (members (assume (smaller vk A.pa_zero), fn (hl, e) =>
           let val hs = List.map number_closed [hk, hl] val l' = element hl
-          in N.absurd (neg (p vk)) (L.law_at N.succ_not_zero hs [plus vk l'] [L.chain hs [L.symmetric hs (L.law_at L.plus_succ hs [vk, l'] []), e]]) end))))
+          in N.absurd (neg (p vk)) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [plus vk l'] [L.chain hs [L.symmetric hs (L.law_at L.plus_succ hs [vk, l'] []), e]]) end))))
         fun use_succ (hm, ih) =
           let
             val m' = element hm
@@ -61,7 +62,7 @@ struct
                 val one = succ A.pa_zero
                 fun goal r = imp (is (plus vk (succ r)) (succ m')) (neg (p vk))
                 fun given r = assume (is (plus vk (succ r)) (succ m'))
-                fun down hs r = L.law_at N.plus_cancels hs [one, plus vk r, m'] [L.chain hs [L.calculate hs (plus one (plus vk r)) (plus vk (succ r)), given r,
+                fun down hs r = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [one, plus vk r, m'] [L.chain hs [L.calculate hs (plus one (plus vk r)) (plus vk (succ r)), given r,
                                   L.calculate hs (succ m') (plus one m')]]
                 val same = impI (concl (given A.pa_zero))
                   (let val e = M.same_numeral (hk, hm) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), down hs A.pa_zero])
@@ -69,7 +70,7 @@ struct
                 fun next h = let val r = element h val hs = number_closed h :: hs
                   in impI (concl (given (succ r))) (impE (impE (allE vk (allI k (impI (concl hk) (allInE none hk)))) hk)
                        (exInI l (is (plus vk (succ vl)) m') h (down hs (succ r)))) end
-              in impE (allInE (N.numeral_cases (fresh ()) goal same next) hl) e end)
+              in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases (fresh ()) goal same next) hl) e end)
             val still = orI1 (least_with p) (allInI k numerals (impI (concl s) at_k))
           in orE2 ih (orE2 (by [] (disj (p m') (neg (p m')))) found still) (orI2 (none_below p (succ m')) (assume (least_with p))) end
         val all_ = E.numeral_induction (n, claim) use_zero use_succ
@@ -85,12 +86,12 @@ struct
         val (u1, u2) = (M.number_pair va vb, M.number_pair vc vd)
         val two = succ (succ A.pa_zero)
         val e = assume (is (code_pair va vb) (code_pair vc vd))
-        val inside = L.law_at N.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) (code_pair va vb), e, L.calculate hs (code_pair vc vd) (plus two u2)]]
+        val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) (code_pair va vb), e, L.calculate hs (code_pair vc vd) (plus two u2)]]
       in L.law [a, b, c, d] [concl e] (L.law_at (impE M.number_pair_injective hc) hs [va, vb, vc, vd] [inside]) end
     fun same_parts hs (r, s, r', s') e = let val both = L.law_at pairs_equal hs [r, s, r', s'] [e] in (andE1 both, andE2 both) end
     fun closed_all hs = List.map number_closed hs
     (* "u is in the set of a and b" as the formula has it, and back *)
-    fun member_out hs (m, a, b) th = members (th, fn (hq, th) => N.divides_intro (number_closed hq :: hs) (N.member_modulus m b, a) (element hq) (andE2 th))
+    fun member_out hs (m, a, b) th = members (th, fn (hq, th) => MKTDSArithmeticDivisibility.divides_intro (number_closed hq :: hs) (N.member_modulus m b, a) (element hq) (andE2 th))
     fun body_of goal = case goal of Node ("ExIn", [x], [_, p]) => (x, p) | _ => raise MKTDS "body_of"
     fun some goal hn th = let val (x, p) = body_of goal in exInI x p hn th end
     fun some_body goal hn = let val (x, p) = body_of goal in case put [] (element hn) x p of Node (_, _, [_, q]) => q | _ => raise MKTDS "some_body" end
@@ -278,7 +279,7 @@ struct
     val certificate_exists = K.with_parts (fn known => K.with_judgement known (fn (hc_, no) =>
       let
         val c = element hc_
-        val named_set = allInE (allE D.true_numbers (impE N.finite_sets_have_names hc)) hc_
+        val named_set = allInE (allE D.true_numbers (impE MKTDSNamedSets.finite_sets_have_names hc)) hc_
         val goal = ex_in j numerals certificate_says
       in members (named_set, fn (ha0, th) => members (th, fn (hb0, names) =>
            members (allInE E.closed_terms_have_values ha0, fn (ha', ea) => members (allInE E.closed_terms_have_values hb0, fn (hb', eb) =>
@@ -311,7 +312,7 @@ struct
                   val hs = number_closed hm :: hs
                   fun way ((a, b), (a', b')) (ea, eb) = impI (in_set m (a, b)) (members (open_def_with [fresh ()] (assume (in_set m (a, b))), fn (hq, e) =>
                     let val hs = hq :: hs val q = element hq
-                    in N.divides_intro hs (N.member_modulus m b', a') q
+                    in MKTDSArithmeticDivisibility.divides_intro hs (N.member_modulus m b', a') q
                          (L.chain hs [L.symmetric hs (L.rewritten hs [eb] (times (N.member_modulus m b) q)), e, ea]) end))
                 in iffI (way ((a0, b0), (a', b')) (ea, eb)) (way ((a', b'), (a0, b0)) (L.symmetric hs ea, L.symmetric hs eb)) end
               (* m is in the set <-> m is a true number, for m up to c *)

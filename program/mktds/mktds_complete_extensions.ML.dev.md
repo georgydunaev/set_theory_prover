@@ -1,4 +1,4 @@
-# program/mktds/mktds_fresh_names.ML, mktds_complete_extensions.ML, mktds_extension_*.ML, mktds_provability_conditions.ML, mktds_open_provability.ML, mktds_consistency_selector.ML
+# program/mktds/mktds_fresh_names.ML, mktds_complete_extensions.ML, mktds_extension_*.ML, mktds_refuted_steps.ML, mktds_provability_conditions.ML, mktds_open_provability.ML, mktds_consistency_selector.ML
 
 The second and the third condition of Hilbert, Bernays and Löb for the formula `provability_of(a)` of `mktds_provability.ML`, the fixed points of the
 operator, and the theorems of Löb and Gödel for PA. Everything before it: `mktds_selector_proofs.ML.dev.md`. The idea: `docs/explain/SELECTOR_PROOFS.md`,

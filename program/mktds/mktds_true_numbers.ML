@@ -75,7 +75,7 @@ struct
       let val (u, v) = right_of e
       in members (open_def_with [q] th, fn (hq, e1) =>
            let val hs = hq :: hs
-           in N.divides_intro hs (N.member_modulus v b, a) (A.element hq)
+           in MKTDSArithmeticDivisibility.divides_intro hs (N.member_modulus v b, a) (A.element hq)
                 (L.chain hs [L.symmetric hs (L.rewritten hs [e] (times (N.member_modulus u b) (A.element hq))), e1]) end) end
     val closed_abn = List.map (fn v => assume (mem v closed_terms)) [va, vb, vn]
     (* what is checked is the number of a true judgement *)
@@ -130,9 +130,9 @@ struct
               let val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 number) number
               in N.absurd goal (use (move (fn w => is pair_ w) same e')) end
             val down = M.number_pair vc vd
-            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at N.succ_not_zero hs [succ down] [L.chain hs [L.calculate hs (succ (succ down)) pair_, e]])
+            val case0 = fn eq_ => impossible O.number_0 eq_ (fn e => L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [succ down] [L.chain hs [L.calculate hs (succ (succ down)) pair_, e]])
             val case1 = fn eq_ => impossible O.number_1 eq_ (fn e =>
-              L.law_at N.succ_not_zero hs [down] [L.law_at N.plus_cancels hs [succ p0, succ down, p0]
+              L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [down] [L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [succ p0, succ down, p0]
                 [L.chain hs [L.calculate hs (plus (succ p0) (succ down)) pair_, e, L.calculate hs (succ p0) (plus (succ p0) p0)]]])
             val case2 = fn h => members (h, fn (h1, h) => members (h, fn (h2, eq_) =>
               O.with_number h1 (fn n1 => O.with_number h2 (fn n2 => O.with_pair (n1, n2) (fn (r, e2) =>
@@ -143,7 +143,7 @@ struct
                   val e3 = L.chain hs [move (fn w => is pair_ w) same e', L.symmetric hs e2]
                   val two = succ (succ p0)
                   val (u1, u2) = (M.number_pair vc vd, M.number_pair x y)
-                  val inside = L.law_at N.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
+                  val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
                   val both = L.law_at (impE M.number_pair_injective hc) hs [vc, vd, x, y] [inside]
                   val (s, t) = (A.element h1, A.element h2)
                 in exInI a (ex_in b trees (conjs [eq vj (pair va vb), is_number vc va, is_number vd vb])) h1

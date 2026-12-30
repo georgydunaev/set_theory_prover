@@ -14,7 +14,7 @@ struct
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
-         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionSearch
+         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionSearch
     open MKTDSExtensionTuples.Words
     val (k, n, q, t, a, y, s, x) = (V "k", V "n", V "q", V "t", V "a", V "y", V "s", V "x")
     val [vk, vn, vq, vt, va, vy, vs, vx] = List.map Var [k, n, q, t, a, y, s, x]
@@ -62,7 +62,7 @@ struct
       let val hs = [hn, ht] val [h, tn, name] = [assume (is_true vn), assume (tree vn), assume (named vt vn)]
       in all_points [n, t] (impIs (List.map concl [h, tn, name]) (cut_members (impE (at_points quotations_exist [hn]) tn, fn (hq', h') =>
            let val hs = hq' :: hs
-               val th = use_reflected hs (impE (at_points MKTDSExtensionConditions.true_is_reflected [hn]) h) h'
+               val th = use_reflected hs (impE (at_points MKTDSExtensionTrueNumbers.true_is_reflected [hn]) h) h'
            in use_law change_truth hs [element hq', vt, vn] [use_law quotation_is_named hs [element hq', vn] [h'], name, th] end))) end
     val refuted_at_equal = theorem_about [truth_] ("aaii", code_all_ [n1, n2] (oimp (equal xx xy) (oimp (oneg (of_term truth_ xx)) (oneg (of_term truth_ xy)))))
           (fn ([h1, h2], [e, no]) => (fn q => refute q (fn h => notE no (move (fn w => case concl h of

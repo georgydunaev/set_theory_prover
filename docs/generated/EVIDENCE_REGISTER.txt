@@ -24,7 +24,7 @@ rules at once ("propositional rules hold by truth tables") names none of them. A
 Named, not checked: read the section. Each system's rows follow.
 
 System  Rows  In rules  In models  In soundness  Lean  Tests
-NBGT      33        33         27            27      0      2
+NBGT      33        33         27            27      0      3
 BASE      20        20         20            20      0      1
 MKTD1A    63        63         60            59     23     32
 MKTD3     37        37         37            37     21     37
@@ -49,14 +49,14 @@ upair_members  [axiom]
   Self:    none yet
   Tests:   none yet
   Library: none
-mem_rel_members  [axiom]
+membership  [axiom]
   Spec:    Axioms
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ag
   Library: none
 intersection  [axiom]
   Spec:    Axioms
@@ -157,7 +157,7 @@ replacement  [axiom]
   Self:    none yet
   Tests:   none yet
   Library: none
-union_set  [axiom]
+union  [axiom]
   Spec:    Axioms
   Model:   The intended model
   Soundness: The intended model
@@ -329,7 +329,7 @@ gen  [rule]
   Tests:   slices g
   Library: none
 
-Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 2, Library 0.
+Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 3, Library 0.
 
 BASE pedestal axioms and rules (program/base/base_pedestal.ML)
 ==============================================================
@@ -441,7 +441,7 @@ replacement  [axiom]
   Self:    none yet
   Tests:   none yet
   Library: none
-union_set  [axiom]
+union  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
   Soundness: Soundness

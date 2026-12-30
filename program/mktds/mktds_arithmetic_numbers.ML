@@ -44,8 +44,8 @@ struct
         val ss = times s s
         val e3 = L.chain hs [e2, L.symmetric hs (L.rewritten hs [e1] (plus (times (plus s (succ vr)) (plus s (succ vr))) vc)),
                    L.calculate hs (plus (times (plus s (succ vr)) (plus s (succ vr))) vc) (plus (plus ss va) (succ rest))]
-        val e4 = L.law_at N.plus_cancels hs [plus ss va, p0, succ rest] [L.chain hs [L.law_at L.plus_zero hs [plus ss va] [], e3]]
-      in L.law [a, b, c, d, r] [concl e1, concl e2] (L.law_at N.succ_not_zero hs [rest] [L.symmetric hs e4]) end
+        val e4 = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [plus ss va, p0, succ rest] [L.chain hs [L.law_at L.plus_zero hs [plus ss va] [], e3]]
+      in L.law [a, b, c, d, r] [concl e1, concl e2] (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [rest] [L.symmetric hs e4]) end
     val number_pair_injective =
       let
         val hs = [closed_ a, closed_ b, closed_ c, closed_ d]
@@ -68,16 +68,16 @@ struct
                   let
                     val st = L.chain hs [ei, L.symmetric hs (L.law_at L.plus_zero hs [i] []), given p0, L.symmetric hs ej]
                     val e1 = L.chain hs [e, L.symmetric hs (L.rewritten hs [st] (plus (times s s) vc))]
-                    val ac = L.law_at N.plus_cancels hs [times s s, va, vc] [e1]
-                    val bd = L.law_at N.plus_cancels hs [va, vb, vd] [L.chain hs [st, L.symmetric hs (L.rewritten hs [ac] (plus va vd))]]
+                    val ac = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [times s s, va, vc] [e1]
+                    val bd = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [va, vb, vd] [L.chain hs [st, L.symmetric hs (L.rewritten hs [ac] (plus va vd))]]
                   in andI2 ac bd end
                 fun next h = let val r = A.element h val hs = number_closed h :: hs
                              in impI (concl (given (succ r))) (no hs (va, vb, vc, vd) (r, smaller hs (s, ei, i, ej) (succ r) (given (succ r))) e) end
-              in impE (allInE (N.numeral_cases l claim same next) hr) er end)
+              in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases l claim same next) hr) er end)
             val c2 = members (assume (ex_in z numerals (is (plus j (succ vz)) i)), fn (hr, er) =>
               let val r = A.element hr val hs = number_closed hr :: hs
               in no hs (vc, vd, va, vb) (r, smaller hs (t, ej, j, ei) (succ r) er) (L.symmetric hs e) end)
-          in orE2 (allInE (allInE N.numerals_compare hj) hi) c1 c2 end))
+          in orE2 (allInE (allInE MKTDSArithmeticDivisibility.numerals_compare hj) hi) c1 c2 end))
       in impI (concl hc) (L.law [a, b, c, d] [concl e] th) end
 
 
@@ -188,14 +188,14 @@ struct
           | case_of _ ([s, t, i, j, k], _, [(h1, _), (h2, _), (hk, _), (e, _)]) =
               (pair s t, k, code_pair i j, fn _ => e, number_closed hk :: List.map (number_closed o #2 o numbered) [h1, h2])
           | case_of _ _ = raise MKTDS "case_of"
-        val more = L.law_at N.succ_not_zero
+        val more = L.law_at MKTDSArithmeticDivisibility.succ_not_zero
         fun trees_differ sets (i, j) (s, t) e =       (* s = t for two trees of different kinds i < j *)
           if i > j then trees_differ sets (j, i) (t, s) (sym e)
           else case (i, j) of
               (0, 1) => notE zero_is_not_one e
             | (_, _) =>
                 let val (a', b') = case t of Node (_, _, [a', b']) => (a', b') | _ => raise MKTDS "trees_differ"
-                in if i = 0 then notE (impE (at_with sets [a', b'] MKTDSSideConditions.pair_is_not_empty) (is_set sets a')) (sym e)
+                in if i = 0 then notE (impE (at_with sets [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set sets a')) (sym e)
                    else notE (at_with (List.map (is_set sets) [a', b']) [a', b'] pair_is_not_one) (sym e) end
         fun numbers_differ hs (i, j) (c, d) e =       (* PA |- c = d for their numbers *)
           if i > j then numbers_differ hs (j, i) (d, c) (L.symmetric hs e)
@@ -203,7 +203,7 @@ struct
             let val down = case d of Node (_, _, [r]) => r | _ => raise MKTDS "numbers_differ"
             in if i = 0 then more hs [down] [L.symmetric hs e]
                else let val r = case down of Node ("pa_succ", _, [r]) => r | _ => raise MKTDS "numbers_differ"
-                    in more hs [r] [L.symmetric hs (L.law_at N.plus_cancels hs [succ p0, p0, succ r] [L.chain hs [L.calculate hs (plus (succ p0) p0) c, e, L.calculate hs d (plus (succ p0) (succ r))]])] end end
+                    in more hs [r] [L.symmetric hs (L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [succ p0, p0, succ r] [L.chain hs [L.calculate hs (plus (succ p0) p0) c, e, L.calculate hs d (plus (succ p0) (succ r))]])] end end
         fun outer i (k1 as (vs1, sets1, facts1)) =
           let
             val (s, n1, c1, e1, hs1) = case_of i k1
@@ -239,7 +239,7 @@ struct
                     (* equal numbers *)
                     val two = succ (succ p0)
                     val (u1, u2) = (number_pair x1 y1, number_pair x2 y2)
-                    val inside = L.law_at N.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) c1, proved_same, L.calculate hs c2 (plus two u2)]]
+                    val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) c1, proved_same, L.calculate hs c2 (plus two u2)]]
                     val both = L.law_at (impE number_pair_injective hc) hs [x1, y1, x2, y2] [inside]
                     val (s1, s2) = (impE (iffE2 i1) (same_numeral (m1, m2) (andE1 both)), impE (iffE2 i2) (same_numeral (k1, k2) (andE2 both)))
                     val (a1, b1) = (hd vs1, List.nth (vs1, 1))

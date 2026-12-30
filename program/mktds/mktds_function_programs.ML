@@ -5,7 +5,7 @@ structure MKTDSFunctionPrograms =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
-         MKTDSQuantifierPrograms MKTDSLayerPrograms MKTDSStepPrograms MKTDSTruthTables
+         MKTDSBoundedQuantifiers MKTDSQuantifierPrograms MKTDSLayerPrograms MKTDSStepPrograms MKTDSTableContexts MKTDSTruthTables
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas

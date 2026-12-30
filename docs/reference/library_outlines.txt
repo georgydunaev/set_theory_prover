@@ -280,15 +280,23 @@ differential_geometry/chart_sectional | Sectional curvature in a chart
 differential_geometry/trace | The trace of a linear map
 differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
 differential_geometry/ricci | The Ricci and scalar curvature in a chart
+differential_geometry/finite_span | The span of finitely many vectors
 differential_geometry/orthonormal_basis | Orthonormal bases
 differential_geometry/flat_metric | Flat metrics
+differential_geometry/linear_pair | Linear systems for a pair of paths
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
 differential_geometry/mixed_derivatives | Mixed derivatives
 differential_geometry/geodesic_variation | Geodesic variations
 differential_geometry/conjugate_points | Conjugate points
+differential_geometry/exponential_everywhere | The exponential maps of all points
+differential_geometry/exponential_ray | Rays of the exponential map
+differential_geometry/varied_start | Varied starting data
 differential_geometry/exponential_variation | Geodesics from varied starting data
+differential_geometry/exponential_curve | Geodesics as curves of the exponential map
 differential_geometry/exponential_jacobi | The exponential map and Jacobi fields
 differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
+differential_geometry/coordinate_tuple | A point with given coordinates
+differential_geometry/segment_field | The integral along a segment
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
@@ -321,6 +329,7 @@ differential_geometry/parameter_integral | Integrals that depend on a parameter
 differential_geometry/energy_variation | The first variation of the energy
 differential_geometry/broken_variation | The first variation with corners
 differential_geometry/second_variation | The second variation of the energy
+differential_geometry/pushed_curve | A curve pushed in one direction
 differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
@@ -364,7 +373,9 @@ mktds/mktds_metalemma_verifier | A verifier of side conditions
 A coded theory that proves the clauses about codes proves each side condition that holds. A quotation is the coded term that denotes a name or a code.
 # The proof predicate of Peano arithmetic
 mktds/mktds_arithmetic_bounds | Bounded quantifiers
+mktds/mktds_arithmetic_divisibility | "divides" and "is invertible" about closed terms, for the names of finite sets
 mktds/mktds_arithmetic_sets | Finite sets of numbers, named by divisibility
+mktds/mktds_named_sets | Each finite set of numerals is named by two numbers
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
 mktds/mktds_tree_programs | Primitive recursive functions on trees
@@ -402,6 +413,7 @@ mktds/mktds_extension_truth | What a formula says in such an extension
 mktds/mktds_extension_arithmetic | Arithmetic in such an extension
 mktds/mktds_extension_provability | The second condition of Hilbert, Bernays and Löb
 mktds/mktds_extension_reflection | A formula said of a term
+mktds/mktds_extension_true_numbers | Each true number is reflected
 mktds/mktds_extension_conditions | The third condition of Hilbert, Bernays and Löb
 Peano arithmetic proves: if a is provable, then it is provable that a is provable.
 mktds/mktds_provability_conditions | The theorems of Löb and Gödel for Peano arithmetic
@@ -413,6 +425,8 @@ mktds/mktds_open_provability | Provable at each numeral
 open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
+mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
+mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
 mktds/mktds_added_axiom | A theory with one more axiom

@@ -11,6 +11,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
 | `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
+| `mktds_set_facts.ML` | sets, pairs and the empty class, for the side conditions (`mktds_side_conditions.ML`) | no |
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -20,7 +21,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_bounds.ML` | PA decides a formula with a bounded quantifier (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_laws.ML` | PA proves the laws of + and * for closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_arithmetic_divisibility.ML` | "divides" and "is invertible" about closed terms, for the names of finite sets (`mktds_arithmetic_sets.ML`) | no |
 | `mktds_arithmetic_sets.ML` | two numbers name a finite set of numerals (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_named_sets.ML` | each finite set of numerals is named by two numbers (`mktds_arithmetic_sets.ML`) | no |
 | `mktds_arithmetic_numbers.ML` | the numbers of coded formulas and proofs (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_substitution_values.ML` | a substitution in a code has one result (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_programs.ML` | primitive recursive functions on trees, and a primitive recursive selector (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -61,12 +64,15 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_substitution.ML` | substitutions and quotations of given terms, there (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_reflection.ML` | PA proves each rule, as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_rules_provable.ML` | the rules lead from reflected numbers to reflected numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_true_numbers.ML` | each true number is reflected (`mktds_extension_conditions.ML`) | no |
 | `mktds_extension_conditions.ML` | each true number is reflected, and the third derivability condition (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_numerals.ML` | numerals for all numbers there, also those that no numeral of PA names (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_numeral_sums.ML` | each number there has one numeral, and PA proves sums, products and differences of numerals (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_named.ML` | closed terms there as names of numbers (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_tuples.ML` | PA decides for each numeral if it is the number of a tuple (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_smaller.ML` | the logic of PA inside a complete extension, and the true numbers below n (`mktds_extension_refutation.ML`) | no |
 | `mktds_extension_refutation.ML` | PA refutes each step of a rule to a number that is not true (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_refuted_steps.ML` | PA refutes each step to a number that is not true, one theorem for each rule (`mktds_extension_refutation.ML`) | no |
 | `mktds_extension_search.ML` | PA refutes each number that is not true, at its numeral (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_instances.ML` | PA proves true numbers and refutes others at each name, and generalises there (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_open_formulas.ML` | the formula 'a is provable at the numeral of n', for a formula a with the free variable n (`mktds_complete_extensions.ML.dev.md`) | no |
@@ -78,10 +84,16 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_decision_programs.ML` | programs that prove or refute formulas of PA, for all inputs of a class (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_numeral_programs.ML` | programs that calculate with numerals and prove what they calculate (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_comparison_programs.ML` | programs that decide equations of terms and compare numerals (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_equation_programs.ML` | equations between terms with values are decided (`mktds_comparison_programs.ML`) | no |
+| `mktds_bounded_quantifiers.ML` | the steps in PA for quantifiers up to a term, and inputs with one more value (`mktds_quantifier_programs.ML`) | no |
 | `mktds_quantifier_programs.ML` | programs that decide formulas with bounded quantifiers (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_layer_programs.ML` | programs under one more assumption about a variable (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_checked_programs.ML` | a program decides code_checked(t) for a term t with a value (`mktds_layer_programs.ML`) | no |
 | `mktds_step_programs.ML` | one program decides 'a rule leads to n from the smaller numbers in the set' (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_truth_sentences.ML` | theorems of PA about the answers for the numbers below n (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_table_contexts.ML` | the context and the inputs of the program that looks into a table (`mktds_truth_tables.ML`) | no |
+| `mktds_table_comparisons.ML` | "less than n and in the set" is decided for a number k that is not below n (`mktds_truth_tables.ML`) | no |
+| `mktds_table_members.ML` | "less than n and in the set" is decided for a number k below n, by the table (`mktds_truth_tables.ML`) | no |
 | `mktds_truth_tables.ML` | one program decides a step from a table of the answers below n (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_truth_programs.ML` | one program proves or refutes in PA, for each n, that n is a true number (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_function_programs.ML` | programs for the values of terms of PA at numerals (`mktds_decision_programs.ML.dev.md`) | no |
@@ -89,6 +101,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_closed_instances.ML` | theorems of PA with closed terms for their variables (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_proof_bounds.ML` | PA recognises a proof that is given as a tree (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_search_programs.ML` | one program decides 't is a proof at n' and searches for the least one (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_quotation_sizes.ML` | a program gives a bound for the size of a quotation (`mktds_recursive_selector.ML`) | no |
+| `mktds_least_proof_bounds.ML` | a program gives a bound for the least proof of "n is no proof of falsity" (`mktds_recursive_selector.ML`) | no |
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |

@@ -35,7 +35,7 @@ struct
         fun says u = all_sets [p, q] (imp (eq u (pair vp vq)) (conj (tr vp) (tr vq)))
         val [sa, sb] = List.map (assume o set) [vp, vq]
         fun none u no = allSetIs [p, q] (let val e = eq u (pair vp vq) in impI e (raa (conj (tr vp) (tr vq)) (no (assume e))) end)
-        val at0 = none zero (fn e => notE (impE (at_with [sa, sb] [vp, vq] MKTDSSideConditions.pair_is_not_empty) sa) (sym e))
+        val at0 = none zero (fn e => notE (impE (at_with [sa, sb] [vp, vq] MKTDSSetFacts.pair_is_not_empty) sa) (sym e))
         val at1 = none (one zero) (fn e => notE (at_with [sa, sb] [vp, vq] M.pair_is_not_one) (sym e))
         fun at2 [(h1, _), (h2, _)] =
               let val u = pair (A.element h1) (A.element h2)
@@ -144,7 +144,7 @@ struct
     (* different tags *)
     fun different_tags sets (s, t) = (* |- not s = t *)
       if s = zero then (case t of Node ("pair", _, [a, b]) =>
-            let val e = assume (eq s t) in notI (concl e) (notE (impE (at_with (List.map (is_set sets) [a, b]) [a, b] MKTDSSideConditions.pair_is_not_empty) (is_set sets a)) (sym e)) end
+            let val e = assume (eq s t) in notI (concl e) (notE (impE (at_with (List.map (is_set sets) [a, b]) [a, b] MKTDSSetFacts.pair_is_not_empty) (is_set sets a)) (sym e)) end
           | _ => zero_is_not_one)
       else if t = zero then turned_ (different_tags sets (t, s))
       else case (s, t) of
