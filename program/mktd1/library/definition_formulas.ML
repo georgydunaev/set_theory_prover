@@ -5,11 +5,14 @@ use "mktd1/library/unique_members.ML";
 use "mktd1/library/normal_functions.ML";
 use "mktd1/library/ordinal_arithmetic_definitions.ML";
 use "mktd1/library/indexed_unions.ML";
+use "mktd1/theories/union_closure.mktd1";
 use "mktd1/library/stage_laws.ML";
-use "mktd1/library/universe_is_a_stage.ML";
-use "mktd1/library/recursion_uniqueness.ML";
+use "mktd1/theories/universe_is_a_stage.mktd1";
+use "mktd1/theories/recursion_coherence.mktd1";
 use "mktd1/library/von_neumann_step.ML";
+use "mktd1/theories/von_neumann_hierarchy.mktd1";
 use "mktd1/library/reduced_substitution.ML";
+use "mktd1/theories/mktd1_reader.ML";
 
 
 fun set_def_fm () : Truth.Expression =
@@ -254,22 +257,22 @@ fun set_rank_graph_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_rank_graph_cert;
 
 val step0_universe_inter_on_ord_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_step0_universe_inter_on_is_ordinal;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_universe_inter_on_is_ordinal");
 
 val step1a_union_closed_from_indexed_union_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_step1a_union_closed_from_indexed_union;
+  thm_to_entry_fm (Mktd1Reader.theorem "lem_union_closed_from_identity_witness");
 
 val step1c_kappa_is_limit_ord_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_step1c_kappa_is_limit_ord;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_universe_inter_on_is_limit_ordinal");
 
 val step2_v_kappa_sub_u_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_step2_v_kappa_sub_u;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_von_neumann_stage_sub_universe");
 
 val step3_u_sub_v_kappa_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_step3_u_sub_v_kappa;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_universe_sub_von_neumann_stage");
 
 val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_universe_eq_canonical_v_inter_on;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_universe_eq_von_neumann_stage_inter_on");
 
 fun tagged_projection_def_entry_fm () = PedestalDefinitions.def_formula def_tagged_projection_cert;
 fun first_projection_def_entry_fm () = PedestalDefinitions.def_formula def_pr1_cert;
@@ -309,16 +312,16 @@ fun von_neumann_step_g_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_von_neumann_step_g_cert;
 
 val transfinite_approx_coherence_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_transfinite_approx_coherence;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_transfinite_approx_coherence");
 
 val transfinite_recursion_equation_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_transfinite_recursion_equation;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_transfinite_recursion_equation");
 
 val transfinite_recursion_uniqueness_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_transfinite_recursion_uniqueness;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_transfinite_recursion_uniqueness");
 
 val von_neumann_hierarchy_by_recursion_thm_entry_fm : unit -> Truth.Expression =
-  thm_to_entry_fm thm_von_neumann_hierarchy_by_recursion;
+  thm_to_entry_fm (Mktd1Reader.theorem "thm_von_neumann_hierarchy_by_transfinite_recursion");
 
 fun reduced_var_subst_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_reduced_var_subst_cert;

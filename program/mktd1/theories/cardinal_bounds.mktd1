@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/class_maps.mktd1";
+use "mktd1/theories/binary_intersection.mktd1";
 # Downward size bounds (#8162): ordinal injection bounds reverse inclusion on cardinalities
 # and transfer sethood through limitation of size.
 section "Downward cardinal bounds";
@@ -11,7 +12,7 @@ proof
   have s : forall z. z in |X| --> z in |D| proof
     take z; assume zx : z in |X|;
     have zi0 : z in ON n+ Inter(SV(X)) by rewrite [unfold def_cardinality [X]] zx;
-    have p : z in ON /\ z in Inter(SV(X)) by fwd (thm_in_bininter_iff [ON, Inter(SV(X)), z]) zi0;
+    have p : z in ON /\ z in Inter(SV(X)) by fwd (lem_member_of_intersection [ON, Inter(SV(X)), z]) zi0;
     note allOld = andE2 (fwd (elem def_unary_intersection [SV(X)] [z]) (andE2 p));
     have vac : forall y. y in SV(D) --> z in y proof
       take y; assume hy : y in SV(D);
@@ -22,7 +23,7 @@ proof
       show z in y by use (inst allOld [y]) hx;
     qed;
     have zi : z in Inter(SV(D)) by bwd (elem def_unary_intersection [SV(D)] [z]) (andI (in_set zx) vac);
-    have zr : z in ON n+ Inter(SV(D)) by bwd (thm_in_bininter_iff [ON, Inter(SV(D)), z]) (andI (andE1 p) zi);
+    have zr : z in ON n+ Inter(SV(D)) by bwd (lem_member_of_intersection [ON, Inter(SV(D)), z]) (andI (andE1 p) zi);
     show z in |D| by rewrite [eqSym (unfold def_cardinality [D])] zr;
   qed;
   show |X| c= |D| by subI s;

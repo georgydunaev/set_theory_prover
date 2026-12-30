@@ -2,9 +2,10 @@
 use "mktd1/library/power_and_union_members.ML";
 use "mktd1/library/union_from_tarski.ML";
 use "mktd1/library/limit_ordinals.ML";
-use "mktd1/library/empty_set.ML";
-use "mktd1/library/class_of_ordinals.ML";
-use "mktd1/library/ordinal_successor.ML";
+use "mktd1/theories/empty_set.mktd1";
+use "mktd1/theories/class_of_ordinals.mktd1";
+use "mktd1/theories/ordinal_successor.mktd1";
+use "mktd1/theories/mktd1_reader.ML";
 
 (* [WHY] One law, V(A) = U {P(V(B)) | B in A} for every ordinal A, instead
    of three recursion equations plus the zero/successor/limit split of ordinals. The three
@@ -117,16 +118,16 @@ local
   val zero =
     let
       val g = [laws]
-      val law = lawAt (hyp g laws) (lift g thm_emptyset_is_ordinal)
+      val law = lawAt (hyp g laws) (lift g (Mktd1Reader.theorem "lem_empty_set_is_ordinal"))
       val xv = DefGen.fresh_var ()
       val h = In (EVar xv) (app emp)
       val gx = h :: g
       val empty = stageElim (lift gx law) (hyp gx h) (fn _ => fn bIn => fn _ => fn _ =>
         let val (b, _) = dest_in (concl bIn)
-        in botE (negE (lift (gl_of bIn) (allE thm_not_in_emptyset [b])) bIn)
+        in botE (negE (lift (gl_of bIn) (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [b])) bIn)
                 (In (EVar xv) emp) end)
       val down = subI (app emp) emp xv empty
-      val up = lift g (allE thm_emptyset_subclass_all [app emp])
+      val up = lift g (allE (Mktd1Reader.theorem "thm_empty_set_is_subclass") [app emp])
     in allI vV (impI (eqI down up)) end
 
   val successor =
@@ -136,14 +137,14 @@ local
       val g = [hA, laws]
       val args = hyp g hA
       val aOn = andE1 args
-      val ordA = useAt thm_in_on_to_ordinal [A] aOn
-      val aSet = useAt thm_in_on_to_set [A] aOn
-      val ordS = useAt thm_ord_succ_is_ordinal [A] ordA
+      val ordA = useAt (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [A] aOn
+      val aSet = useAt (Mktd1Reader.theorem "lem_member_of_ordinals_is_set") [A] aOn
+      val ordS = useAt (Mktd1Reader.theorem "lem_successor_of_ordinal_is_ordinal") [A] ordA
       val thLaws = hyp g laws
       val lawS = lawAt thLaws ordS
       val S = succ A
       val trans = andE1 (fwd (unf def_ordinal_class_cert [A]) ordA)
-      val sSubPow = useAt thm_transitive_successor_sub_power [A] trans
+      val sSubPow = useAt (Mktd1Reader.theorem "thm_transitive_successor_sub_power") [A] trans
       val xv = DefGen.fresh_var ()
       val x = EVar xv
       val h1 = In x (app S)
@@ -151,7 +152,7 @@ local
       val forward = stageElim (lift g1 lawS) (hyp g1 h1) (fn b => fn bIn => fn xP => fn _ =>
         let
           val gb = gl_of bIn
-          val ordB = use (allE (lift gb thm_elem_of_ordinal_is_ordinal) [S, b])
+          val ordB = use (allE (lift gb (Mktd1Reader.theorem "lem_member_of_ordinal_is_ordinal")) [S, b])
                          (andI (lift gb ordS) bIn)
           val bSubA = powerSub (subE (lift gb sSubPow) bIn)
           val vb = mono (lift gb thLaws) ordB (lift gb ordA) bSubA
@@ -190,7 +191,7 @@ local
       val xv = DefGen.fresh_var ()
       val x = EVar xv
       fun ordOf gb cIn = let val (c, _) = dest_in (concl cIn)
-        in use (allE (lift gb thm_elem_of_ordinal_is_ordinal) [A, c]) (andI (lift gb ordA) cIn) end
+        in use (allE (lift gb (Mktd1Reader.theorem "lem_member_of_ordinal_is_ordinal")) [A, c]) (andI (lift gb ordA) cIn) end
       (* x in V(c) with c in A  ==>  x in U fam *)
       fun intoFamily cIn xIn =
         let

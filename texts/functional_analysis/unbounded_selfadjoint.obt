@@ -10,7 +10,7 @@
 #   DenseDomain G          the closure of the domain is all of E
 #   GraphIsClosed G        G contains each pair that has pairs of G as near as one likes
 #   ShiftedGraph G s       the graph of s - T; it relates x to s x - T x
-#   IsLinearGraph G        G contains (0, 0) and keeps differences and multiples
+#   IsGraphSubspace G        G contains (0, 0) and keeps differences and multiples
 #   imaginarySquare E s    |s - conj(s)|^2, which is 4 (Im s)^2 (selfadjoint_spectrum.obt)
 # Proved:
 # - adjoint_graph_linear, adjoint_graph_closed: the adjoint is a closed linear relation, for every T; adjoint_one_value: it is an operator if the domain is dense;
@@ -36,7 +36,7 @@ open inner_signs E ;
 # G contains the pair (0, 0), and keeps differences and multiples; no x has to have a value.
 # Example: on l^2, G x z = (z = (x1, 2 x2, 3 x3, ...)), whose domain is not all of l^2.
 # Counterexample: G x z = (z = x + a) with a ≠ 0.
-abbrevFm IsLinearGraph (G : Relation E) := Both (G 0 0) (Both (KeepsDifferences E G) (GraphKeepsMultiples E G)) ;
+abbrevFm IsGraphSubspace (G : Relation E) := Both (G 0 0) (Both (KeepsDifferences E G) (GraphKeepsMultiples E G)) ;
 
 # Some x' is near x and has a value z' near z; near means that the squared distance is at most e.
 # Example: on R, G x z = (z = 2 x), x = 1, z = 2 + e, with x' = 1 and z' = 2, if e <= 1.
@@ -109,7 +109,7 @@ Schema one_acts (x y : Vec) : complex 1_R *_C inner x y =_C inner x y :=
 
 # ---- the adjoint is linear and closed ----
 
-Schema adjoint_graph_linear (G : Relation E) : IsLinearGraph E (AdjointGraph E G) :=
+Schema adjoint_graph_linear (G : Relation E) : IsGraphSubspace E (AdjointGraph E G) :=
   (both ((AdjointGraph E G) 0 0)
     (Both (KeepsDifferences E (AdjointGraph E G)) (GraphKeepsMultiples E (AdjointGraph E G)))
     (fn (x z : Vec) (g : G x z) =>
@@ -251,7 +251,7 @@ Schema closed_of_same (G H : Relation E) (i : (Forall (x z : Vec) (g : G x z) ->
                 h'))
             (h e p)))))) ;
 
-Schema selfadjoint_graph_linear (G : Relation E) (t : SelfAdjointGraph E G) : IsLinearGraph E G :=
+Schema selfadjoint_graph_linear (G : Relation E) (t : SelfAdjointGraph E G) : IsGraphSubspace E G :=
   (both (G 0 0) (Both (KeepsDifferences E G) (GraphKeepsMultiples E G))
     ((snd t) 0 0 (fst (adjoint_graph_linear E G)))
     (both (KeepsDifferences E G) (GraphKeepsMultiples E G)
@@ -286,7 +286,7 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # G x z and G x' z' give G (x - x') (z - z'), so the graph of s - T keeps differences and multiples.
-Schema shifted_differences (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : KeepsDifferences E (ShiftedGraph E G s) :=
+Schema shifted_differences (G : Relation E) (l : IsGraphSubspace E G) (s : Complex) : KeepsDifferences E (ShiftedGraph E G s) :=
   (fn (x x' w w' : Vec) (a : (ShiftedGraph E G s) x w) (b : (ShiftedGraph E G s) x' w') =>
     (relation_same_value E G (vsub E x x') (vsub E (vsub E (s x) w) (vsub E (s x') w'))
       (vsub E (s \Scaling vsub E x x') (vsub E w w'))
@@ -296,7 +296,7 @@ Schema shifted_differences (G : Relation E) (l : IsLinearGraph E G) (s : Complex
         = vsub E (s \Scaling vsub E x x') (vsub E w w')  by sym scale_difference_of_vectors E s x x')
       ((fst (snd l)) x x' (vsub E (s x) w) (vsub E (s x') w') a b))) ;
 
-Schema shifted_multiples (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : GraphKeepsMultiples E (ShiftedGraph E G s) :=
+Schema shifted_multiples (G : Relation E) (l : IsGraphSubspace E G) (s : Complex) : GraphKeepsMultiples E (ShiftedGraph E G s) :=
   (fn (c : Complex) (x w : Vec) (a : (ShiftedGraph E G s) x w) =>
     (relation_same_value E G (c x) (c \Scaling vsub E (s x) w) (vsub E (s (c x)) (c w))
       (calc c \Scaling vsub E (s x) w
@@ -308,7 +308,7 @@ Schema shifted_multiples (G : Relation E) (l : IsLinearGraph E G) (s : Complex) 
               = s (c x)      by sym scale_product E s c x))
       ((snd (snd l)) c x (vsub E (s x) w) a))) ;
 
-Schema shifted_zero (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : (ShiftedGraph E G s) 0 0 :=
+Schema shifted_zero (G : Relation E) (l : IsGraphSubspace E G) (s : Complex) : (ShiftedGraph E G s) 0 0 :=
   (relation_same_value E G 0 0 (vsub E (s \Scaling 0) 0)
     (eq_sym Vec (vsub E (s \Scaling 0) 0) 0
       (calc vsub E (s \Scaling 0) 0
@@ -317,7 +317,7 @@ Schema shifted_zero (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : (Sh
         = 0           by group_neg_right (vectors E) 0))
     (fst l)) ;
 
-Schema shifted_values_subspace (G : Relation E) (l : IsLinearGraph E G) (s : Complex)
+Schema shifted_values_subspace (G : Relation E) (l : IsGraphSubspace E G) (s : Complex)
     : SubspaceOf E (ValuesOf E (ShiftedGraph E G s)) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (ValuesOf E (ShiftedGraph E G s))) *
@@ -412,10 +412,9 @@ Schema shifted_pair_near (G : Relation E) (s : Complex) (x y : Vec)
       (fadd_nonneg Reals (sqabs s) 1_R (modulus_nonneg E s) (fst (fzero_lt_one Reals)))
       (fquarter_pos Reals e p))) ;
 
-# The values of s - T are a closed set, if T is closed and symmetric and Im s is not 0.
-Schema shifted_values_closed (c0 : NestedComplete E) (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G)
-    (c : GraphIsClosed E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
-    : ClosedSet E (ValuesOf E (ShiftedGraph E G s)) :=
+# The values of s - T are a closed set, if T is closed and m |x|^2 <= |s x - T x|^2 with m > 0.
+Schema shifted_values_closed_from (c0 : NestedComplete E) (G : Relation E) (l : IsGraphSubspace E G) (c : GraphIsClosed E G)
+    (s : Complex) (m : Real) (b : ValuesLarge E (ShiftedGraph E G s) m) : ClosedSet E (ValuesOf E (ShiftedGraph E G s)) :=
   (fn (v : Vec) (h : (Closure E (ValuesOf E (ShiftedGraph E G s))) v) =>
     (exists_elim
       (x. a. (exists_intro (x. (ShiftedGraph E G s) x v) x
@@ -426,23 +425,24 @@ Schema shifted_values_closed (c0 : NestedComplete E) (G : Relation E) (l : IsLin
           (value_near_inhabited E (ShiftedGraph E G s) v h)
           (both (Nested E (ValueNear E (ShiftedGraph E G s) v)) (SmallMembers E (ValueNear E (ShiftedGraph E G s) v))
             (value_near_nested E (ShiftedGraph E G s) v)
-            (differences_near_small E (ShiftedGraph E G s) (shifted_differences E G l s)
-              (quarterReal E (imaginarySquare E s))
-              (shifted_values_large E G y s n)
-              v)))))) ;
+            (differences_near_small E (ShiftedGraph E G s) (shifted_differences E G l s) m b v)))))) ;
+
+# So they are for a symmetric T, if Im s is not 0.
+Schema shifted_values_closed (c0 : NestedComplete E) (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G)
+    (c : GraphIsClosed E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
+    : ClosedSet E (ValuesOf E (ShiftedGraph E G s)) :=
+  shifted_values_closed_from E c0 G l c s (quarterReal E (imaginarySquare E s)) (shifted_values_large E G y s n) ;
 
 # T x = z gives the value s x - z of s - T at x
-Schema shifted_value (G : Relation E) (s : Complex) (x z : Vec) (g : G x z)
+Schema value_of_shift (G : Relation E) (s : Complex) (x z : Vec) (g : G x z)
     : (ValuesOf E (ShiftedGraph E G s)) (vsub E (s x) z) :=
   (exists_intro (r. (ShiftedGraph E G s) r (vsub E (s x) z)) x
     (relation_same_value E G x z (vsub E (s x) (vsub E (s x) z)) (calc z = s x - (s x - z) by algebra) g)) ;
 
-# only 0 is orthogonal to all values: w orthogonal to them is in the domain of T* with T* w = conj(s) w
-Schema shifted_only_zero_perp (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
-    (n : imaginarySquare E s ≠_R 0_R) : OnlyZeroPerp E (ValuesOf E (ShiftedGraph E G s)) :=
+# w orthogonal to all values of s - T is in the domain of T* = T, with T w = conj(s) w
+Schema shifted_perp_value (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (w : Vec)
+    (o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w) : G w (conj s \Scaling w) :=
   proof
-    take (w : Vec)
-    assume o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w
     have a : (AdjointGraph E G) w (conj s \Scaling w)
       by (fn (x z : Vec) (g : G x z) =>
         (calc inner w z
@@ -451,13 +451,22 @@ Schema shifted_only_zero_perp (G : Relation E) (t : SelfAdjointGraph E G) (s : C
                 (group_sub_zero C (inner w (s x)) (inner w z)
                   (calc inner w (s x) -_C inner w z
                     =_C inner w (vsub E (s x) z)  by sym inner_sub_right E w (s x) z
-                    =_C 0_C                       by o (vsub E (s x) z) (shifted_value E G s x z g)))) at inner w z
+                    =_C 0_C                       by o (vsub E (s x) z) (value_of_shift E G s x z g)))) at inner w z
           =_C inner (conj s \Scaling w) x  by sym conj_scale_moves E s w x))
-    have g : G w (conj s \Scaling w) by (snd t) w (conj s \Scaling w) a
+    show G w (conj s \Scaling w) by (snd t) w (conj s \Scaling w) a
+  qed ;
+
+# only 0 is orthogonal to all values, if Im s is not 0
+Schema shifted_only_zero_perp (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
+    (n : imaginarySquare E s ≠_R 0_R) : OnlyZeroPerp E (ValuesOf E (ShiftedGraph E G s)) :=
+  proof
+    take (w : Vec)
+    assume o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w
+    have g : G w (conj s \Scaling w) by shifted_perp_value E G t s w o
     show w = 0
       by (vector_shift_zero E s n w (conj s \Scaling w)
         (symmetric_value_real E G (fst t) w (conj s \Scaling w) g)
-        (o (vsub E (s w) (conj s \Scaling w)) (shifted_value E G s w (conj s \Scaling w) g)))
+        (o (vsub E (s w) (conj s \Scaling w)) (value_of_shift E G s w (conj s \Scaling w) g)))
   qed ;
 
 End ;
@@ -465,19 +474,25 @@ End ;
 Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
-# Each v is s x - T x for some x in the domain.
-Schema selfadjoint_shift_onto (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
-    (n : imaginarySquare E s ≠_R 0_R) (v : Vec) : (ValuesOf E (ShiftedGraph E G s)) v :=
+# Each v is s x - T x for some x in the domain, if m |x|^2 <= |s x - T x|^2 with m > 0 and only 0 is orthogonal to all values.
+Schema shift_onto_from (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (m : Real)
+    (b : ValuesLarge E (ShiftedGraph E G s) m) (o : OnlyZeroPerp E (ValuesOf E (ShiftedGraph E G s))) (v : Vec)
+    : (ValuesOf E (ShiftedGraph E G s)) v :=
   ((fst
       (closed_double_perp em E h (ValuesOf E (ShiftedGraph E G s))
-        (shifted_values_closed E (snd h) G (selfadjoint_graph_linear E G t) (fst t) (selfadjoint_graph_closed E G t) s
-          n)
+        (shifted_values_closed_from E (snd h) G (selfadjoint_graph_linear E G t) (selfadjoint_graph_closed E G t) s m b)
         (shifted_values_subspace E G (selfadjoint_graph_linear E G t) s)))
     v
     (fn (w : Vec) (a : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w) =>
       (calc inner v w
-        =_C inner v 0  by (shifted_only_zero_perp E G t s n) w a in Vec
+        =_C inner v 0  by o w a in Vec
         =_C 0_C        by group_hom_zero (vectors E) C (r. inner v r) (r. u. ip_add_right E v r u)))) ;
+
+# So it is for Im s not 0.
+Schema selfadjoint_shift_onto (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
+    (n : imaginarySquare E s ≠_R 0_R) (v : Vec) : (ValuesOf E (ShiftedGraph E G s)) v :=
+  (shift_onto_from em E h G t s (quarterReal E (imaginarySquare E s)) (shifted_values_large E G (fst t) s n)
+    (shifted_only_zero_perp E G t s n) v) ;
 
 End ;
 
@@ -496,7 +511,7 @@ abbrevFm IsShiftInverse (G : Relation E) (s : Complex) (d : Real) (S : Operator 
     (Both (IsLinearOperator E S) (OperatorBoundedBy E S d))) ;
 
 # two vectors with the same value of s - T are equal
-Schema shifted_one (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shifted_one (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (x x' w : Vec)
     (a : (ShiftedGraph E G s) x w) (b : (ShiftedGraph E G s) x' w) : x = x' :=
   (differences_injective E (ShiftedGraph E G s) (shifted_differences E G l s) (quarterReal E (imaginarySquare E s))
@@ -507,13 +522,13 @@ Schema shifted_one (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph 
     a
     b) ;
 
-Schema shift_inverse_left (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shift_inverse_left (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
     (x z : Vec) (g : G x z) : S (vsub E (s x) z) = x :=
   (shifted_one E G l y s n (S (vsub E (s x) z)) x (vsub E (s x) z) (r (vsub E (s x) z))
     (relation_same_value E G x z (vsub E (s x) (vsub E (s x) z)) (calc z = s x - (s x - z) by algebra) g)) ;
 
-Schema shift_inverse_adds (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shift_inverse_adds (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
     (w w' : Vec) : S (w + w') = S w + S w' :=
   calc S (w + w')
@@ -525,13 +540,13 @@ Schema shift_inverse_adds (G : Relation E) (l : IsLinearGraph E G) (y : Symmetri
             ((shifted_differences E G l s) (S (w + w')) (S w') (w + w') w' (r (w + w')) (r w')))
           (r w)) ;
 
-Schema shift_inverse_scales (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shift_inverse_scales (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
     (c : Complex) (w : Vec) : S (c w) = c \Scaling S w :=
   (shifted_one E G l y s n (S (c w)) (c \Scaling S w) (c w) (r (c w))
     ((shifted_multiples E G l s) c (S w) w (r w))) ;
 
-Schema shift_inverse_bounded (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shift_inverse_bounded (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
     : OperatorBoundedBy E S (finv Reals (quarterReal E (imaginarySquare E s))) :=
   (both (0_R <=_R finv Reals (quarterReal E (imaginarySquare E s)))
@@ -542,7 +557,7 @@ Schema shift_inverse_bounded (G : Relation E) (l : IsLinearGraph E G) (y : Symme
         (fst (shifted_values_large E G y s n))
         ((snd (shifted_values_large E G y s n)) (S w) w (r w))))) ;
 
-Schema shift_inverse_from_values (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
+Schema shift_inverse_from_values (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
     : IsShiftInverse E G s (finv Reals (quarterReal E (imaginarySquare E s))) S :=
   (both

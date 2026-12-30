@@ -26,7 +26,7 @@
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
 **)
 use "mktd1/library/family_equality.ML";
-use "mktd1/library/recursion_uniqueness.ML";
+use "mktd1/theories/recursion_coherence.mktd1";
 use "mktd1/library/ordered_pairs.ML";
 structure TypeFormerModels =
 struct
@@ -708,7 +708,7 @@ in
       val eqV = eqTrans (lift g unfolding)
         (use (CondFromCompr.if_false condition yes no) (hyp g noFibre))
       val setV = rw eqV (EInject (HPSet eSets)) (lift g setYa)
-      val notSetV = fwd (properIff eSets) thm_v_is_proper_class
+      val notSetV = fwd (properIff eSets) (Mktd1Reader.theorem "thm_v_is_proper_class")
     in cases gl condition (hyp (condition :: gl) condition)
          (botE (negE (lift g notSetV) setV) condition)
     end
@@ -783,7 +783,7 @@ in
   val lem_approx_coherence_on_overlap =
     let
       val G = EVar vG and g = EVar vg and h = EVar vh and A = EVar vA
-      val old = allE thm_transfinite_approx_coherence [G,g,h,A]
+      val old = allE (Mktd1Reader.theorem "thm_transfinite_approx_coherence") [G,g,h,A]
       val (ag, rest) = dest_and (#1 (dest_impl (concl old)))
       val (ah, tail) = dest_and rest
       val (_, overlap) = dest_and tail
@@ -872,7 +872,7 @@ in
   val thm_recursion_values_unique =
     let
       val G = EVar vG and F = EVar vF and H = EVar vH and A = EVar vA
-      val old = allE thm_transfinite_recursion_uniqueness [G,F,H,A]
+      val old = allE (Mktd1Reader.theorem "thm_transfinite_recursion_uniqueness") [G,F,H,A]
       val (laws, tail) = dest_and (#1 (dest_impl (concl old)))
       val (_, on) = dest_and tail
       val cfF = EInject (HPClassFunc F) and cfH = EInject (HPClassFunc H)
