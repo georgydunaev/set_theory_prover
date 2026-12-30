@@ -147,7 +147,7 @@ Schema unit_almost_eigenvector (sup : SupremumLaw Reals) (d : Real) (x : Vec) (p
         (eq_sym Real (sqnorm ((shiftOf E T s) (complex r \Scaling x))) (r *_R r *_R sqnorm ((shiftOf E T s) x)) (eq_trans Real (sqnorm ((shiftOf E T s) (complex r \Scaling x))) (sqnorm (complex r \Scaling ((shiftOf E T s) x))) (r *_R r *_R sqnorm ((shiftOf E T s) x))
           (eq_map Vec Real (z. sqnorm z) ((shiftOf E T s) (complex r \Scaling x)) (complex r \Scaling ((shiftOf E T s) x)) ((snd (shift_linear E T (symmetric_operator_linear em E T t) s)) (complex r) x)) (square_real_multiple E r ((shiftOf E T s) x))))
         (multiple_below_share Reals (r *_R r) (sqnorm x) (sqnorm ((shiftOf E T s) x)) d (fsquare_nonneg Reals r) h (eq_trans Real (r *_R r *_R sqnorm x) (sqnorm (complex r \Scaling x)) 1_R (eq_sym Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (square_real_multiple E r x)) (snd i)))))))
-    (unit_multiple em E T t (allVectors em E T t) (all_vectors_subspace em E T t) sup x p)) ;
+    (unit_multiple E sup x p)) ;
 Schema lower_bound_at (m : Real) (x : Vec) (h : (Forall (p : pos E (sqnorm x)) -> m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x))) : m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x) :=
   (or_elim (sqnorm x =_R 0_R) (pos E (sqnorm x)) (m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x)) (e. transport Real (z. z <=_R sqnorm ((shiftOf E T s) x)) 0_R (m *_R sqnorm x) (eq_sym Real (m *_R sqnorm x) 0_R (zero_second Reals m (sqnorm x) e)) (square_nonneg E ((shiftOf E T s) x))) (p. h p) (fzero_or_pos Reals (sqnorm x) (square_nonneg E x))) ;
 Schema almost_inhabited (sup : SupremumLaw Reals) (no : (Forall (m : Real) -> Not (HasLowerBound E (shiftOf E T s) m))) : Inhabited E (almostEigenvectors E T s) :=
