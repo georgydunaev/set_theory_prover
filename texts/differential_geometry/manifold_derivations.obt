@@ -236,7 +236,7 @@ Schema combined_at (U : Sets M) (a : Scalar) (f : LocalFunction K M n A c m U) (
     : (combinedLocal K M n A c m U a f U' b g) (part M (meet M U U') x (both (U x) (U' x) k k')) = a * f (part M U x k) + b * g (part M U' x k') :=
   (eq_map2 (U x) (U' x) Scalar (i. j. a * f (part M U x i) + b * g (part M U' x j)) (fst (both (U x) (U' x) k k')) k (snd (both (U x) (U' x) k k')) k'
     (((irr (U x)) (fst (both (U x) (U' x) k k'))) k) (((irr (U' x)) (snd (both (U x) (U' x) k k'))) k')) ;
-Schema product_at (U : Sets M) (f : LocalFunction K M n A c m U) (U' : Sets M) (g : LocalFunction K M n A c m U') (x : M) (k : U x) (k' : U' x)
+Schema product_at_point (U : Sets M) (f : LocalFunction K M n A c m U) (U' : Sets M) (g : LocalFunction K M n A c m U') (x : M) (k : U x) (k' : U' x)
     : (productLocal K M n A c m U f U' g) (part M (meet M U U') x (both (U x) (U' x) k k')) = f (part M U x k) * g (part M U' x k') :=
   (eq_map2 (U x) (U' x) Scalar (i. j. f (part M U x i) * g (part M U' x j)) (fst (both (U x) (U' x) k k')) k (snd (both (U x) (U' x) k k')) k'
     (((irr (U x)) (fst (both (U x) (U' x) k k'))) k) (((irr (U' x)) (snd (both (U x) (U' x) k k'))) k')) ;
@@ -269,7 +269,7 @@ Schema product_reads (p : ChartAt K M (normedPower K n) A c m) (U : Sets M) (f :
           (j. (productLocal K M n A c m U f U' g) (part M (meet M U U') (fst t) j) = (multiplied K (normedPower K n) F G) (fst ((mapOf (c (fst p))) t)))
           (both (U (fst t)) (U' (fst t)) k k')
           (calc (productLocal K M n A c m U f U' g) (part M (meet M U U') (fst t) (both (U (fst t)) (U' (fst t)) k k'))
-            = f (part M U (fst t) k) * g (part M U' (fst t) k')  by product_at irr K M n A c m U f U' g (fst t) k k'
+            = f (part M U (fst t) k) * g (part M U' (fst t) k')  by product_at_point irr K M n A c m U f U' g (fst t) k k'
             = (multiplied K (normedPower K n) F G) (fst ((mapOf (c (fst p))) t))
                 by (eq_map2 Scalar Scalar Scalar (x. y. x * y) (f (part M U (fst t) k)) (F (fst ((mapOf (c (fst p))) t)))
             (g (part M U' (fst t) k')) (G (fst ((mapOf (c (fst p))) t))) e e'))))
