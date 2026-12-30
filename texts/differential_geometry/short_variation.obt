@@ -62,15 +62,109 @@ Schema stays_above_number (a b f1 y M C e r : Scalar) (C0 : 0 <= C) (y1 : |y - 0
       (fle_trans K (-((y - 0) * f1)) (|(y - 0) * f1|) (|y - 0| * M) (fneg_le_abs K ((y - 0) * f1))
         (fle_eq K (|y - 0| * |f1|) (|(y - 0) * f1|) (|y - 0| * M) (|y - 0| * M) (eq_sym Scalar (|(y - 0) * f1|) (|y - 0| * |f1|) (fabs_mul K (y - 0) f1))
           (refl (|y - 0| * M)) (fmul_le K (|f1|) M (|y - 0|) (fabs_nonneg K (y - 0)) m)))
-    have fall : -(b - a - (y - 0) * f1) + -((y - 0) * f1) <= e by
-      (fle_trans K (-(b - a - (y - 0) * f1) + -((y - 0) * f1)) (|y - 0| * C + |y - 0| * M) e
+    have fall : -(b - a - (y - 0) * f1) - (y - 0) * f1 <= e by
+      (fle_trans K (-(b - a - (y - 0) * f1) - (y - 0) * f1) (|y - 0| * C + |y - 0| * M) e
         (fle_add_both K (-(b - a - (y - 0) * f1)) (|y - 0| * C) (-((y - 0) * f1)) (|y - 0| * M) low part)
         (fle_eq K (|y - 0| * (M + C)) (|y - 0| * C + |y - 0| * M) e e (calc |y - 0| * (M + C) = |y - 0| * C + |y - 0| * M by algebra) (refl e) s))
-    have all : r + e + (-(b - a - (y - 0) * f1) + -((y - 0) * f1)) <= a + e by fle_add_both K (r + e) a (-(b - a - (y - 0) * f1) + -((y - 0) * f1)) e l fall
+    have all : r + e + (-(b - a - (y - 0) * f1) - (y - 0) * f1) <= a + e by fle_add_both K (r + e) a (-(b - a - (y - 0) * f1) - (y - 0) * f1) e l fall
     show r <= b by
-      (fle_eq K (r + e + (-(b - a - (y - 0) * f1) + -((y - 0) * f1)) + (b - a - e)) r (a + e + (b - a - e)) b
-        (calc r + e + (-(b - a - (y - 0) * f1) + -((y - 0) * f1)) + (b - a - e) = r by algebra) (calc a + e + (b - a - e) = b by algebra)
-        (fle_add K (r + e + (-(b - a - (y - 0) * f1) + -((y - 0) * f1))) (a + e) (b - a - e) all))
+      (fle_eq K (r + e + (-(b - a - (y - 0) * f1) - (y - 0) * f1) + (b - a - e)) r (a + e + (b - a - e)) b
+        (calc r + e + (-(b - a - (y - 0) * f1) - (y - 0) * f1) + (b - a - e) = r by algebra) (calc a + e + (b - a - e) = b by algebra)
+        (fle_add K (r + e + (-(b - a - (y - 0) * f1) - (y - 0) * f1)) (a + e) (b - a - e) all))
   qed ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema half_below_whole (m : Scalar) (m0 : 0 < m) : half * m < m :=
+  (flt_eq K (0 + half * m) (half * m) (half * m + half * m) m (gzero_left Group (half * m)) (fhalf_sum K m)
+    (flt_add K 0 (half * m) (half * m) (fmul_pos K half m (fhalf_pos K) m0))) ;
+Schema near_zero (u y m : Scalar) (u0 : 0 <= u) (i : u <= y) (l : y < m) : |u - 0| < m :=
+  (fle_lt_trans K (|u - 0|) y m
+    (fle_eq K u (|u - 0|) y y
+      (eq_sym Scalar (|u - 0|) u
+        (eq_trans Scalar (|u - 0|) (|u|) u (eq_map Scalar Scalar (x. |x|) (u - 0) u (calc u - 0 = u by algebra)) (fabs_of_nonneg K u u0)))
+      (refl y) i)
+    l) ;
+# u >= h and c >= 0 give u (-c) <= h (-c)
+Schema larger_falls (u h c : Scalar) (l : h <= u) (c0 : 0 <= c) : u * (-c) <= h * (-c) :=
+  (fle_eq K (-(c * u)) (u * (-c)) (-(c * h)) (h * (-c)) (calc -(c * u) = u * (-c) by algebra) (calc -(c * h) = h * (-c) by algebra)
+    (fle_neg K (c * h) (c * u) (fmul_le K h u c c0 l))) ;
+# x1 <= x0 and x2 - x1 <= y r - h r with y = h + h and r = h (-c) give x2 < x0
+Schema falls_below (x0 x1 x2 h c y r : Scalar) (h0 : 0 < h) (c0 : 0 < c) (ey : h + h = y) (er : h * (-c) = r) (i : x1 - x0 <= h * 0 - 0 * 0)
+    (j : x2 - x1 <= y * r - h * r) (l : x0 <= x2) : False :=
+  proof
+    have sum : x1 - x0 + (x2 - x1) <= h * 0 - 0 * 0 + (y * r - h * r) by fle_add_both K (x1 - x0) (h * 0 - 0 * 0) (x2 - x1) (y * r - h * r) i j
+    have right : h * 0 - 0 * 0 + (y * r - h * r) = -(h * (h * c)) by
+      (eq_trans Scalar (h * 0 - 0 * 0 + (y * r - h * r)) (h * 0 - 0 * 0 + ((h + h) * (h * (-c)) - h * (h * (-c)))) (-(h * (h * c)))
+        (eq_map2 Scalar Scalar Scalar (a. b. h * 0 - 0 * 0 + (a * b - h * b)) y (h + h) r (h * (-c)) (eq_sym Scalar (h + h) y ey) (eq_sym Scalar (h * (-c)) r er))
+        (calc h * 0 - 0 * 0 + ((h + h) * (h * (-c)) - h * (h * (-c))) = -(h * (h * c)) by algebra))
+    have low : x2 - x0 <= -(h * (h * c)) by
+      (fle_eq K (x1 - x0 + (x2 - x1)) (x2 - x0) (h * 0 - 0 * 0 + (y * r - h * r)) (-(h * (h * c))) (calc x1 - x0 + (x2 - x1) = x2 - x0 by algebra) right sum)
+    have zero_low : 0 <= -(h * (h * c)) by fle_trans K 0 (x2 - x0) (-(h * (h * c))) (fsub_nonneg K x0 x2 l) low
+    have small : h * (h * c) <= 0 by
+      (fle_eq K (0 + h * (h * c)) (h * (h * c)) (-(h * (h * c)) + h * (h * c)) 0 (gzero_left Group (h * (h * c))) (calc -(h * (h * c)) + h * (h * c) = 0 by algebra)
+        (fle_add K 0 (-(h * (h * c))) (h * (h * c)) zero_low))
+    show False by flt_not_le K 0 (h * (h * c)) (fmul_pos K h (h * c) h0 (fmul_pos K h c h0 c0)) small
+  qed ;
+# half of a negative number I, with the other sign
+Schema half_of_negative (I : Scalar) (l : I < 0) : Both (0 < half * (-I)) (I + half * (-I) = -(half * (-I))) :=
+  (both (0 < half * (-I)) (I + half * (-I) = -(half * (-I)))
+    (fmul_pos K half (-I) (fhalf_pos K) (flt_eq K (I + (-I)) 0 (0 + (-I)) (-I) (calc I + (-I) = 0 by algebra) (gzero_left Group (-I)) (flt_add K I 0 (-I) l)))
+    (eq_trans Scalar (I + half * (-I)) (half * I + half * I + half * (-I)) (-(half * (-I)))
+      (eq_map Scalar Scalar (z. z + half * (-I)) I (half * I + half * I) (eq_sym Scalar (half * I + half * I) I (fhalf_sum K I)))
+      (calc half * I + half * I + half * (-I) = -(half * (-I)) by algebra))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+
+# m > 0 is so small that all hypotheses hold for |u| < m
+Schema least_step (En E1 : Path K (fieldNormed K)) (I c m : Scalar) (z : E1 0 = 0) (c0 : 0 < c) (cI : I + c = -c) (m0 : 0 < m)
+    (sl : (Forall (u : Scalar) (n : |u - 0| < m) -> HasSlopeAt K (fieldNormed K) En u (E1 u)))
+    (low : (Forall (u : Scalar) (n : |u - 0| < m) -> En 0 <= En u))
+    (r : (Forall (u : Scalar) (n : |u - 0| < m) -> |E1 u - E1 0 - (u - 0) * I| <= c * |u - 0|)) : False :=
+  proof
+    have y0 : 0 < half * m by fmul_pos K half m (fhalf_pos K) m0
+    have h0 : 0 < half * (half * m) by fmul_pos K half (half * m) (fhalf_pos K) y0
+    have hy : half * (half * m) < half * m by half_below_whole K (half * m) y0
+    have ym : half * m < m by half_below_whole K m m0
+    have rate : (Forall (u : Scalar) (i : 0 <= u) (j : u <= half * m) -> E1 u <= u * (-c)) by
+      (fn (u : Scalar) (i : 0 <= u) (j : u <= half * m) => slope_number K (E1 u) (E1 0) u I c z i cI ((r u) (near_zero K u (half * m) m i j ym)))
+    have first : En (half * (half * m)) - En 0 <= half * (half * m) * 0 - 0 * 0 by
+      (falls_on em K complete En 0 (half * (half * m)) (fst h0) E1 0
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= half * (half * m)) =>
+          (both (HasSlopeAt K (fieldNormed K) En u (E1 u)) (E1 u <= 0)
+            ((sl u) (near_zero K u (half * (half * m)) m i j (fle_lt_trans K (half * (half * m)) (half * m) m (fst hy) ym)))
+            (fle_trans K (E1 u) (u * (-c)) 0 (((rate u) i) (fle_trans K u (half * (half * m)) (half * m) j (fst hy)))
+              (fle_eq K (u * (-c)) (u * (-c)) (0 * (-c)) 0 (refl (u * (-c))) (ring_zero_mul Ring (-c)) (larger_falls K u 0 c i (fst c0)))))))
+    have second : En (half * m) - En (half * (half * m)) <= half * m * (half * (half * m) * (-c)) - half * (half * m) * (half * (half * m) * (-c)) by
+      (falls_on em K complete En (half * (half * m)) (half * m) (fst hy) E1 (half * (half * m) * (-c))
+        (fn (u : Scalar) (i : half * (half * m) <= u) (j : u <= half * m) =>
+          (both (HasSlopeAt K (fieldNormed K) En u (E1 u)) (E1 u <= half * (half * m) * (-c))
+            ((sl u) (near_zero K u (half * m) m (fle_trans K 0 (half * (half * m)) u (fst h0) i) j ym))
+            (fle_trans K (E1 u) (u * (-c)) (half * (half * m) * (-c)) (((rate u) (fle_trans K 0 (half * (half * m)) u (fst h0) i)) j)
+              (larger_falls K u (half * (half * m)) c i (fst c0))))))
+    show False by
+      (falls_below K (En 0) (En (half * (half * m))) (En (half * m)) (half * (half * m)) c (half * m) (half * (half * m) * (-c)) h0 c0
+        (fhalf_sum K (half * m)) (refl (half * (half * m) * (-c))) first second
+        ((low (half * m)) (near_zero K (half * m) (half * m) m (fst y0) (fle_refl K (half * m)) ym)))
+  qed ;
+Schema least_has_slope (En E1 : Path K (fieldNormed K)) (I : Scalar) (z : E1 0 = 0) (d1 : Scalar) (p1 : 0 < d1)
+    (sl : (Forall (u : Scalar) (n : |u - 0| < d1) -> HasSlopeAt K (fieldNormed K) En u (E1 u)))
+    (d2 : Scalar) (p2 : 0 < d2) (low : (Forall (u : Scalar) (n : |u - 0| < d2) -> En 0 <= En u)) (h : HasSlopeAt K (fieldNormed K) E1 0 I) : 0 <= I :=
+  (fle_of_not_lt K 0 I
+    (fn (l : I < 0) =>
+      (exists_elim
+        (d3. r. (exists_elim
+            (m. q. (least_step em K complete En E1 I (half * (-I)) m z (fst (half_of_negative K I l)) (snd (half_of_negative K I l)) (fst q)
+                (fn (u : Scalar) (n : |u - 0| < m) => (sl u) (flt_le_trans K (|u - 0|) m d1 n (fst (fst (snd q)))))
+                (fn (u : Scalar) (n : |u - 0| < m) => (low u) (flt_le_trans K (|u - 0|) m d2 n (snd (fst (snd q)))))
+                (fn (u : Scalar) (n : |u - 0| < m) => ((snd r) u) (flt_le_trans K (|u - 0|) m d3 n (fst (snd (snd q)))))))
+            (smaller_of_four K d1 d2 d3 d3 p1 p2 (fst r) (fst r))))
+        (((snd h) (half * (-I))) (fst (half_of_negative K I l)))))) ;
 
 End ;
