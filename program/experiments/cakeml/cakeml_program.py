@@ -5,7 +5,7 @@
 
 Writes the function main of a theory file as an executable: universal (one type V, obt_extract.ML) or typed
 (obt_extract_typed.ML). It does not check the file: ./obelisk compile FILE.obt does. --source-only: PROGRAM is the text for the compiler.
-The changes that the two extractors need are CHANGES below: they are made in copies, the files stay as they are."""
+The changes that the typed extractor needs are BOTH and CAKEML_ONLY below: they are made in a copy, the file stays as it is."""
 import argparse
 import os
 import subprocess
@@ -27,26 +27,10 @@ LOADED = ["obt/obt_type_checker.ML", "obt/obt_files.ML", "obt/obt_runtime.ML", U
 # File, text, new text. [WHY] No function or fn with several clauses, no Match, and constructors with a capital letter:
 # Poly/ML accepts the new text as well, so these are one source for both.
 BOTH = [
-    (UNIVERSAL, '''", fn " ^ list (binderNames xs) ^ " => "''', '''", fn xs => case xs of " ^ list (binderNames xs) ^ " => "'''),
-    (UNIVERSAL, '''symbolName s ^ " " ^ list (List.map (metaName o #name) ps) ^ " : V = " ^ expr uses body''',
-     '''symbolName s ^ " (args : Th list) : V = case args of " ^ list (List.map (metaName o #name) ps) ^ " => " ^ expr uses body'''),
-    (UNIVERSAL, '''"  | " ^ symbolName s ^ " _ = raise Stuck "''', '''"  | _ => raise Stuck "'''),
     (TYPED, '''", fn [" ^ commas xs ^ "] => "''', '''", fn xs => case xs of [" ^ commas xs ^ "] => "'''),
     (TYPED, '''otherwise' "raise Match"''', '''otherwise' "raise Stuck \\"no rule for a number\\""'''),
     (TYPED, '''else "c_" ^ ObtExtract.mangle c''', '''else "C_" ^ ObtExtract.mangle c'''),
     (TYPED, '''[] => "none_" ^''', '''[] => "None_" ^'''),
-]
-# [WHY] obt_extract.ML writes all functions as one `fun ... and`. The back end of CakeML did not finish such a group of
-# hundreds of functions; in groups that call one another, each after those it calls, it does. The function `groups` is that
-# of the typed extractor.
-GROUPED = [
-    (UNIVERSAL, '''"  fun " ^ String.concatWith "\\n  and " (List.map function defs) ^ "\\n"''',
-     '''
-              let fun mentioned (Rules rs) = List.concat (List.map (fn { other = SOME u, ... } : Rule => symbols u | _ => []) rs)
-                    | mentioned (Body (_, t)) = symbols t
-                  val calls = List.map (fn (f, d) => (f, List.filter (isSome o uses) (mentioned d))) defs
-                  fun text f = function (f, valOf (find f defs))
-              in String.concat (List.map (fn g => "  fun " ^ String.concatWith "\\n  and " (List.map text g) ^ "\\n") (groups calls)) end'''),
 ]
 # These differ between the compilers. [WHY] In CakeML the pattern `true` is a new name and applies to every value.
 CAKEML_ONLY = [
@@ -55,29 +39,10 @@ CAKEML_ONLY = [
 ]
 
 
-def between(text, start, end):
-    """The text from `start` up to `end`; each must be there."""
-    first = text.index(start)
-    return text[first:text.index(end, first)]
-
-
-def with_groups(text):
-    """obt_extract.ML with the functions `symbols`, `find`, `member` and `groups` before `written`, which uses them."""
-    with open(os.path.join(PROGRAM_DIR, TYPED), encoding="utf-8") as f:
-        typed = f.read()
-    symbols = between(text, "  fun symbols (t : Tm)", "  (* the definitions that the symbols `entries` need")
-    helpers = between(typed, "  fun find x l", "  val commas") + between(typed, "  fun groups (calls", "  fun dataText")
-    place = "  (* The SML program of definitions: a structure `name`"
-    text = text.replace(symbols, "")
-    return text.replace(place, symbols + helpers + place)
-
-
 def changed(name, target):
     with open(os.path.join(PROGRAM_DIR, name), encoding="utf-8") as f:
         text = f.read()
-    if name == UNIVERSAL:
-        text = with_groups(text)
-    for file, old, new in BOTH + GROUPED + (CAKEML_ONLY if target == "cakeml" else []):
+    for file, old, new in BOTH + (CAKEML_ONLY if target == "cakeml" else []):
         if file == name:
             if text.count(old) != 1:
                 raise RuntimeError(f"{name} has changed: {old!r} occurs {text.count(old)} times")

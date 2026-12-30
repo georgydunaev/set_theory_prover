@@ -141,7 +141,7 @@ struct
         (* [WHY] (x. y. (k x y)) is k. A program in passing style hands k on so at every step; a new
            function each time would be a chain as long as the steps, gone through when k is used. *)
         if direct (xs, t) then (case t of Meta (m, _) => metaName m | _ => raise ExtractError "argument") else
-        "now (L (" ^ Int.toString (length xs) ^ ", fn " ^ list (binderNames xs) ^ " => "
+        "now (L (" ^ Int.toString (length xs) ^ ", fn xs => case xs of " ^ list (binderNames xs) ^ " => "
         ^ expr uses t ^ " | _ => raise Stuck \"arity\"))"
 
   (* The tests of a left side, from left to right: the Th named x has the symbol c with the
@@ -312,6 +312,17 @@ struct
             | _ => NONE) defs @ known)
       [] patterns
 
+  fun symbols (t : Tm) : string list =
+    case t of
+        Var _ => []
+      | Sym (f, args) => f :: List.concat (List.map (symbols o #2) args)
+      | Meta (_, ts) => List.concat (List.map symbols ts)
+      | Par (_, ts) => List.concat (List.map symbols ts)
+
+  (* the symbols on the right sides of a definition: the functions that its function calls are among them *)
+  fun called (Rules rs) = List.concat (List.map (fn { other = SOME u, ... } : Rule => symbols u | _ => []) rs)
+    | called (Body (_, t)) = symbols t
+
   (* The SML program of definitions: a structure `name` with a function for every defined symbol,
      and `values`, the closed terms `terms` computed (a label and a term). *)
   fun written (name : string) (defs : (string * Definition) list) (terms : (string * Tm) list) : string =
@@ -342,12 +353,18 @@ struct
               ^ alternatives (0, rs)
             end
         | function (s, Body (ps, body)) =
-            symbolName s ^ " " ^ list (List.map (metaName o #name) ps) ^ " : V = " ^ expr uses body ^ "\n"
-            ^ "  | " ^ symbolName s ^ " _ = raise Stuck " ^ quote ("the arguments of " ^ s)
-      val functions =
-        case defs of
-            [] => ""
-          | _ => "  fun " ^ String.concatWith "\n  and " (List.map function defs) ^ "\n"
+            symbolName s ^ " (xs : Th list) : V = case xs of " ^ list (List.map (metaName o #name) ps) ^ " => " ^ expr uses body ^ "\n"
+            ^ "  | _ => raise Stuck " ^ quote ("the arguments of " ^ s)
+      (* [WHY] The functions stand in groups `fun ... and ...`, each after those it calls: the back end of CakeML does not finish
+         one group of hundreds of functions. A theory file declares a symbol before it uses it, so its order is kept, and a
+         group ends where no function so far calls a later one. `reach`: the number of the last function called so far. *)
+      val numbered = ListPair.zip (List.map #1 defs, List.tabulate (length defs, fn i => i))
+      fun position s = Option.map #2 (List.find (fn (n, _) => n = s) numbered)
+      fun texts (_, _, []) = []
+        | texts (i, reach, (n, d) :: rest) =
+            let val text = (if reach < i then "  fun " else "  and ") ^ function (n, d) ^ "\n"
+            in text :: texts (i + 1, List.foldl Int.max reach (List.mapPartial position (called d)), rest) end
+      val functions = String.concat (texts (0, ~1, defs))
       val values =
         "  val values = " ^ list (List.map (fn (l, t) => "(" ^ quote l ^ ", fn () => " ^ expr uses t ^ ")") terms) ^ "\n"
     in
@@ -358,13 +375,6 @@ struct
   (* the program of a whole theory file *)
   fun program (name : string) (blocks : Block list) (terms : (string * Tm) list) : string =
     written name (definitions blocks) terms
-
-  fun symbols (t : Tm) : string list =
-    case t of
-        Var _ => []
-      | Sym (f, args) => f :: List.concat (List.map (symbols o #2) args)
-      | Meta (_, ts) => List.concat (List.map symbols ts)
-      | Par (_, ts) => List.concat (List.map symbols ts)
 
   (* the definitions that the symbols `entries` need, in the order of the file.
      [WHY] The symbols of both sides of a rule count, so that `recognized` finds here every function of them that it finds in the
