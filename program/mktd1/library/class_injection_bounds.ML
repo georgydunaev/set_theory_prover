@@ -111,7 +111,7 @@ local
   val (_,rhs) = dest_eq (concl cardDef)
   val inter = case rhs of EInject e => #2 (valOf (destCHBinInter e)) | _ => err "cardinality"
   val eligible = case inter of EInject e => valOf (destCHInter e) | _ => err "ordinal bounds"
-  val bin = allE thm_in_bininter_iff [on,inter,z]
+  val bin = allE (Mktd1Reader.theorem "lem_member_of_intersection") [on,inter,z]
   val av = DefGen.fresh_var ()
   val targetExists = Ex av (In (EVar av) eligible)
   val noTarget = Neg targetExists
@@ -146,7 +146,7 @@ local
   val xInV = use (allE thm_set_in_universal_class [x]) (hyp ctx (Set x))
   val small = fwd (allE (SizeLimIff (DefGen.fresh_lvar ())) [x]) xInV
   val forbidden = fwd (unf def_card_less_cert [card,CCard eSets]) small
-  val cardV = use (allE (allI vX equality) [eSets]) thm_v_is_proper_class
+  val cardV = use (allE (allI vX equality) [eSets]) (Mktd1Reader.theorem "thm_v_is_proper_class")
   val self = use (allE thm_subclass_implies_card_less_eq [on,on]) (subI on on vz (Ident Fau (In z on)))
   val ontoCard = rw (eqSym (hyp ctx same)) (EInject (HPLessEq (on,card))) (lift ctx self)
   val fromCardV = rw (eqSym (lift ctx cardV)) (EInject (HPLessEq (CCard eSets,card))) ontoCard
@@ -168,7 +168,7 @@ in
     val renamed = exE_as binder exists (fn h => exI ex y (hyp (h :: [Set x]) h))
     val interMember = use (use atInter subset) renamed
     val facts = andE2 (fwd (kappa_iff eligible inter) interMember)
-    val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
+    val onTrans = fwd (unf def_transitive_class_cert [on]) (Mktd1Reader.theorem "lem_ordinals_transitive")
     val interSubOn = use (allE onTrans [inter]) (andE1 facts)
     val gz = [In z inter,Set x]
     val inInter = hyp gz (In z inter)

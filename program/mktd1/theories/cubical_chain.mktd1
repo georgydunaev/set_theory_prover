@@ -494,7 +494,7 @@ lemma lem_successor_not_zero : forall l. l in omega --> Succ(l) = set0 --> Bot
 proof
   take l; assume h : l in omega; assume e : Succ(l) = set0;
   have m : l in EmptySet by rewrite [eqSym (unfold def_set0 [])] (subE (eqSub1 e) (use (lem_successor_member [l]) (in_set h)));
-  show Bot by negE (thm_not_in_emptyset [l]) m;
+  show Bot by negE (lem_empty_set_has_no_member [l]) m;
 qed;
 
 lemma lem_chain_paths_at_zero : forall p. (set0, p) in ChainPaths --> p = Base

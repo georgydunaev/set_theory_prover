@@ -20,7 +20,7 @@ in
     | _ => err "not a class sum"
 
   val zero = unf def_set0_cert []                                                    (* |- set0 = 0 *)
-  val tag0Set = in_set (rw (eqSym zero) (In tag0 om) (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive)))
+  val tag0Set = in_set (rw (eqSym zero) (In tag0 om) (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive"))))
   fun selfIn s = let val b = valOf (setPart (concl s))
                  in bwd (elem def_singleton_cert [b] b) (andI s (eqRefl (gl_of s) b)) end
   val zeroInOne = rw (eqSym thm_set1_singleton) (In tag0 tag1) (selfIn tag0Set)
@@ -29,7 +29,7 @@ in
   val tagsDiffer = DefGen.verify "lem_sum_tags_differ"
     (let val h = Eq tag0 tag1
          val m = rw (lift [h] zero) (In tag0 emp) (rw (eqSym (hyp [h] h)) (In tag0 tag0) (lift [h] zeroInOne))
-     in negI (negE (lift [h] (allE thm_not_in_emptyset [tag0])) m) end)
+     in negI (negE (lift [h] (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [tag0])) m) end)
 
   (* z in A + B  iff  z in A x {set0} or z in B x {set1} *)
   val lem_class_sum_members = law3 "lem_class_sum_members" (vA,vB,vz) (fn A => fn B => fn z =>
@@ -203,7 +203,7 @@ in
   (* A + 0 has the size of A. *)
   val thm_class_sum_empty = law1 "thm_class_sum_empty" vA (fn A =>
     let
-      fun none m = negE (at (allE thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
+      fun none m = negE (at (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [#1 (dest_in (concl m))]) m) m
       val down = sumInjection [] A emp A (fn x => x) (fn x => x) (fn m => m)
         (fn m => botE (none m) (In (#1 (dest_in (concl m))) A)) (fn _ => fn _ => fn same => same)
         (fn _ => fn _ => fn same => same) (fn _ => fn mb => fn same => none (at mb same))

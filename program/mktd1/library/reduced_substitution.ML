@@ -2,7 +2,8 @@
     It is defined by comprehension: SubstVar(t, x, v) = {u | (v = x and u in t) or (v not = x and u in v)}. *)
 use "mktd1/library/class_equality.ML";
 use "mktd1/library/checked_twice.ML";
-use "mktd1/library/binary_intersection.ML";
+use "mktd1/theories/binary_intersection.mktd1";
+use "mktd1/theories/mktd1_reader.ML";
 
 fun eSubstVar (t: Class.Expression, x: Class.Expression, v: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("SubstVar", false, [
@@ -260,7 +261,7 @@ val (
     val th_ui_u_in_AnB =
       def_to_intro
         (Weak c_u_InterK
-          (inst (lo_class ctu) (inst (lo_class ctB) (inst (lo_class ctA) thm_in_bininter_iff))))
+          (inst (lo_class ctu) (inst (lo_class ctB) (inst (lo_class ctA) (Mktd1Reader.theorem "lem_member_of_intersection")))))
         (AndR th_ui_u_in_A th_ui_u_in_B)
     val th_InterK_sub_AnB =
       def_to_intro

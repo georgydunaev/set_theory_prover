@@ -48,7 +48,7 @@ postfix     <- 'set' / 'proper' / 'class-preuniverse' / 'class-universe' / 'univ
              / 'semi-singleton'
 class       <- applied (('u+' / 'cup' / 'n+' / 'cap') applied)*
 applied     <- primary ('[' class ']' / '(' class ')')*
-primary     <- '(' conditional ')' / conditional / '|' class '|' / '{' '}'
+primary     <- '(' conditional ')' / conditional / '[' '|' NAME '|' ']' / '|' class '|' / '{' '}'
              / '{' (NAME (':' type)? / '(' NAME ':' type ')') '|' formula '}' / '{' class (',' class)? '}'
              / '(' class ',' class ')' / '(' class (':' type)? ')'
              / ('Dom' / 'Power' / 'Pow' / 'pr1' / 'pr2') '(' class ')' / ('Union' / 'Inter') applied

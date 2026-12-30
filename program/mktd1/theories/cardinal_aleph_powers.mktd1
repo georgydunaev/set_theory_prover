@@ -19,7 +19,7 @@ proof
     have d : EmptySet = EmptySet u+ {EmptySet} --> Bot proof
       assume e : EmptySet = EmptySet u+ {EmptySet};
       have m : EmptySet in EmptySet by rewrite [e] (use (thm_in_own_successor [EmptySet]) (in_set z));
-      show Bot by negE (thm_not_in_emptyset [EmptySet]) m;
+      show Bot by negE (lem_empty_set_has_no_member [EmptySet]) m;
     qed;
     note f = use (use (use (thm_infinite_functions_cardinality [Y, omega, EmptySet, EmptySet u+ {EmptySet}]) h) (andI (andI z one) (negI d))) i;
     note g = use (use (use (thm_infinite_class_product [P, omega]) i) i) (exI {exists y. y in omega} [EmptySet] z);

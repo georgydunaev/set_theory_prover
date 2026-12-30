@@ -135,7 +135,7 @@ in
           val k = inter U on
           val goal = le U k
           val weak = andI (#trans ff) (andI (#powerful ff) (#closed ff))
-          val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
+          val ordinal = use (allE (Mktd1Reader.theorem "lem_transitive_inter_ordinals_is_ordinal") [U]) (#trans ff)
           val either = use (allE lem_ordinal_class_cases [k]) ordinal
           val (small,large) = dest_or (concl either)
           val whenLarge =
@@ -217,7 +217,7 @@ in
         val k = inter U on
         val rule = unf def_tight_class_cert [U]
         val (bv,_) = dest_fora (rhsOf rule)
-        val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [U]) (#trans ff)
+        val ordinal = use (allE (Mktd1Reader.theorem "lem_transitive_inter_ordinals_is_ordinal") [U]) (#trans ff)
         val intoK = use (allE lem_closed_class_injects_into_its_ordinals [U]) c
         val law = generalize bv (fn B => suppose (gl_of c) (Sub B U) (fn sub =>
           let

@@ -27,7 +27,7 @@ in
   (* same : 0 = 1 ==> Bot *)
   fun zeroOne same =
     let val g = gl_of same
-    in negE (lift g (allE thm_not_in_emptyset [emp])) (rw (eqSym same) (In emp emp) (lift g zeroInOne)) end
+    in negE (lift g (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [emp])) (rw (eqSym same) (In emp emp) (lift g zeroInOne)) end
   val oneOm = succOm zeroOm
   (* bc : B <~ A ==> A + B <~ A x omega:  x |-> (x,0), y |-> (y,1) *)
   val lem_sum_injects_into_product_with_omega = CardinalKit.law2 "lem_sum_injects_into_product_with_omega" (vA,vB) (fn A => fn B =>

@@ -11,9 +11,9 @@
     lem_dunaev_pair_set              a pair of sets is a set
 **)
 use "mktd1/library/union_from_tarski.ML";
-use "mktd1/library/empty_set.ML";
+use "mktd1/theories/empty_set.mktd1";
 use "mktd1/library/power_and_union_members.ML";
-use "mktd1/library/omega_inductive.ML";
+use "mktd1/theories/omega_inductive.mktd1";
 use "mktd1/theories/unordered_set_pair.mktd1";
 exception DunaevPairLawsError of string
 
@@ -27,7 +27,7 @@ local
   (* [WHY] (d, e) is made of two marks (def_dunaev_ordered_pair), and every member of mark(d, n) is
      {0, n} or {{{{a}}}, n} with a in d; all of them lie in P(P(P(P(w)))).  With heredity this gives that (d, e) is
      a set; at a finite stage it gives that V_omega is closed under pairs (thm_hf_pair_closed). *)
-  val th_emp_set = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
+  val th_emp_set = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")))
   fun pow_in thSet thSub =
     let val (t, S) = dest_sub (concl thSub) in bwd (allE thm_in_power_iff [S, t]) (andI thSet thSub) end
   fun pair_set thA thB =
@@ -68,7 +68,7 @@ local
     in citeLaw lem_pair_of_members_is_subclass [a, b, S] [thA, thB] end
   fun in_pow_sng thA = pow_in (sng_set (in_set thA)) (sng_sub thA)
   fun in_pow_pair thA thB = pow_in (pair_set (in_set thA) (in_set thB)) (pair_sub thA thB)
-  fun emp_in_pow gl S = pow_in (lift gl th_emp_set) (lift gl (allE thm_emptyset_subclass_all [S]))
+  fun emp_in_pow gl S = pow_in (lift gl th_emp_set) (lift gl (allE (Mktd1Reader.theorem "thm_empty_set_is_subclass") [S]))
   fun union_sub thA thB =
     let
       val (A, S) = dest_sub (concl thA)
@@ -150,7 +150,7 @@ in
       val h = Eq (pr (d, e)) emp
     in
       DefGen.verify "lem_dunaev_pair_not_empty" (allI vd (allI ve
-        (negI (negE (lift [h] (allE thm_not_in_emptyset [x])) (rw (hyp [h] h) (In x emp) (lift [h] th_in))))))
+        (negI (negE (lift [h] (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [x])) (rw (hyp [h] h) (In x emp) (lift [h] th_in))))))
     end
   (* |- forall d e. ~(EmptySet in (d, e)):  each member of mark(A, n) is {set0, n} or {{{{a}}}, n}, so n is in it.
      [WHY] Every numeral after set0 has the member EmptySet, so a pair is no numeral. *)
@@ -170,7 +170,7 @@ in
           val t = #2 (dest_eq (concl same))
           val p = #1 (ofTerm "tagged element" destCHUPair t)
           val th_n = bwd (elem def_upair_cert [p, n] n) (andI setN (orI2 (Eq n p) (eqRefl [] n)))
-        in negE (lift g (allE thm_not_in_emptyset [n])) (rw (eqSym same) (In n emp) (lift g th_n)) end
+        in negE (lift g (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [n])) (rw (eqSym same) (In n emp) (lift g th_n)) end
       fun mark tag th =
         let
           val or = split th

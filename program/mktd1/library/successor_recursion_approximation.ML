@@ -1,6 +1,6 @@
 (* ON succ(A), take x to G(g restricted to x). ON A the old recursion
    law identifies this value with g(x), so the new graph extends g. *)
-use "mktd1/library/ordinals_inductive.ML";
+use "mktd1/theories/ordinals_inductive.mktd1";
 use "mktd1/library/set_images.ML";
 use "mktd1/theories/empty_recursion_approximation.mktd1";
 local
@@ -25,14 +25,14 @@ local
   val oldLaw = andE2 (andE2 old)
   val S = succ A
   val succOrdinal = use (allE (andE2 (fwd (unf def_inductive_class_cert [on])
-                                      thm_3_60_on_inductive)) [A]) ordinal
+                                      (Mktd1Reader.theorem "thm_ordinals_inductive"))) [A]) ordinal
   fun step x = value G (eRestrict (g,x))
   val setValues = fwd (unf def_set_valued_cert [G])
     (andE2 (fwd (unf def_class_function_cert [G]) (hyp base (cf G))))
   fun setStep m =
     let val (x,_) = dest_in (concl m)
         val r = eRestrict (g,x)
-        val subset = allE thm_restrict_subclass [g,x]
+        val subset = allE (Mktd1Reader.theorem "lem_restriction_is_subclass") [g,x]
         val hereditary = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
         val small = use (allE hereditary [r,g]) (andI (lift (gl_of m) subset)
                                                      (lift (gl_of m) (andE2 oldFunction)))
@@ -52,7 +52,7 @@ local
   val hDom = andE1 (andE2 assumptions)
   fun evalH m = use (allE (andE2 (andE2 assumptions)) [#1 (dest_in (concl m))]) m
   val trans = fwd (unf def_transitive_class_cert [A]) (andE1
-    (fwd (unf def_ordinal_class_cert [A]) (use (allE thm_in_on_to_ordinal [A]) ordinal)))
+    (fwd (unf def_ordinal_class_cert [A]) (use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [A]) ordinal)))
 
   (* Every index B of the successor satisfies B subclass A. *)
   fun bounded m =
@@ -120,7 +120,7 @@ local
         val ex = #2 (dest_and (#2 (dest_iff (concl dr))))
     in bwd dr (andI small (exI ex (value g k) (lift ctx pair))) end)
   val oldR = eRestrict (g,A)
-  val full = eqI (lift context (allE thm_restrict_subclass [g,A]))
+  val full = eqI (lift context (allE (Mktd1Reader.theorem "lem_restriction_is_subclass") [g,A]))
     (subI g oldR pv (bwd (elem def_domain_restriction_cert [g,A] p)
        (andI (in_set member) (andI member (rw (lift gm oldDomain) (In k A) kDom)))))
   val extends = eqTrans (restriction (eq_sub1 (eqRefl context A))) full
