@@ -39,7 +39,7 @@ Layout:
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
   any, is the separate command after it (`Notation In infix "∈"`; the forms are in NOTATION.txt, section 6;
   in MKTD3 the form is read off the printer's output for the symbol applied to variables, which follows as an example); explanations and notes are comments, starting with `#`,
-  shown in the colour halfway between the outline's green and gray. In MKTD1A a comment may have links, to rows of the
+  of which only the `#` is green. In MKTD1A a comment may have links, to rows of the
   outline too (`LinkedComment` in `mktd1_entry_rows.ML`; `docs/want/PRESENTATION_RULES.md`, "Comments"); the text file
   shows their labels;
 - under a symbol a comment leads to the axioms that define it (`defining_axioms.ML`; the corrections of the rule are in

@@ -280,7 +280,7 @@ def schema_lines(schema):
 def outline():
     """The lines (key, text) that the head of this file describes. The outline shows the axioms at another place."""
     def comment(line, stem, linked):
-        yield "html", '<span class="ol-comment"># ' + inline(line, stem, linked=linked, root=FROM_OUTLINE) + "</span>"
+        yield "html", '<span class="ol-comment"><span class="hash">#</span> ' + inline(line, stem, linked=linked, root=FROM_OUTLINE) + "</span>"
         yield "text", "# " + re.sub(r"\[site:[^]|]*\|([^]]*)\]", r"\1", line.replace("`", ""))
 
     linked = set()

@@ -174,6 +174,8 @@ The markup is that of the glossary (top of `docs/reference/glossary.txt`), and a
 used in the sentences "in plain words" and in the comments that `mktd1_outline.ML` writes. In a note of `entries.ML` the
 name of an entry becomes a link by itself.
 
+Of a comment only the `#` is green; its words and formulas have the colours of the rows (Morty, 2026-12-30).
+
 The comment of a rule has one sentence, or one condition, on each line (Morty, 2026-12-30). Its first line gives the sorts of the letters:
 `Γ, Δ : Ctx;  φ : Fm`. Formulas may stand in it, and their signs are links as in the rule itself. A letter leads to its sort, a word that
 names a sort, a notion or a rule leads to its page at its first occurrence in the comment. For MKTD1A the texts are in

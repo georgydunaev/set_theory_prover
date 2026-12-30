@@ -25,7 +25,7 @@ SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniquene
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
-               "discouraged": "comment", "checked": "comment",
+               "discouraged": "mark", "checked": "mark",
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
 # local notation (tools/theory_notation.py): words that are names in a block without `calc` or `where`
 PROOF_WORDS = {"calc", "by", "sym", "at", "where", "and"}
@@ -35,7 +35,8 @@ SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": 
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {
-    "comment": ("#73c097", False),
+    "hash": ("#73c097", False),          # the # of a comment; its words have the colour of the text
+    "comment": ("#e5e7eb", False),
     "keyword": ("#60a5fa", True),
     "theorem": ("#4ade80", True),
     "axiom": ("#f87171", True),
@@ -50,7 +51,12 @@ TEXT, PAPER, LINE_NUMBER = "#e5e7eb", "#0b0f19", "#6b7280"
 
 def read_tokens(text):
     """[kind, text, role] for every piece of the text; the pieces joined are the text."""
-    tokens = [[m.lastgroup, m.group(), None] for m in TOKEN.finditer(text)]
+    tokens = []
+    for m in TOKEN.finditer(text):
+        if m.lastgroup == "comment":
+            tokens += [["comment", "#", "hash"]] + ([["comment", m[0][1:], "comment"]] if m[0][1:] else [])
+        else:
+            tokens.append([m.lastgroup, m[0], None])
     code = [t for t in tokens if t[0] not in ("space", "comment")]
     at = lambda i: code[i][1] if 0 <= i < len(code) else ""
     types, start, section = set(), 0, None
@@ -111,9 +117,6 @@ def read_tokens(text):
                 kind, word, _ = token
                 token[2] = ("bound" if word in bound else "type" if word in types else
                             "number" if kind == "num" else "mark" if kind == "mark" else None)
-    for token in tokens:
-        if token[0] == "comment":
-            token[2] = "comment"
     return tokens
 
 
@@ -240,7 +243,7 @@ def page(lines, title, numbers, stylesheet=None, links=None, above=""):
         elif role == "keyword" and text == "End" and open_blocks:
             open_blocks.pop()
         shown = f'<span class="{role}">{html.escape(text)}</span>' if role else html.escape(text)
-        address = None if role in ("name", "bound", "comment", "keyword") else (
+        address = None if role in ("name", "bound", "hash", "comment", "keyword") else (
             open_blocks[:1] in (["Section"], ["Notation"]) and links.get("let " + text)) or links.get(text) or links.get(words.get(text))
         return f'<a href="{html.escape(address)}">{shown}</a>' if address and address != f"#L{n}" else shown
 

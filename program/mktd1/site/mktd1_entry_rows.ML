@@ -32,7 +32,7 @@ struct
 
   (* A comment in the outline, as outline_comment_html and outline_comment_text (html_common.ML) write one without links.
      where_ names the comment in the message about an unknown target. *)
-  fun outline_html where_ s = htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ html "" where_ s)
+  fun outline_html where_ s = outline_comment_span (html "" where_ s)
   fun outline_text where_ s = outline_comment_text (plain where_ s)
 
   (* own: the entry on whose page the html stands, which needs no link to itself *)
