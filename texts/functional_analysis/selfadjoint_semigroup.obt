@@ -25,7 +25,7 @@
 use "hille_yosida.obt";
 use "hilbert_is_banach.obt";
 use "symmetric_norm.obt";
-use "unbounded_selfadjoint.obt";
+use "operator_limits.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -365,49 +365,6 @@ Schema converges_from_norm (n : Map (vectors E) R) (nq : NormOf E n) (sup : Supr
               (fn (k : Nat) => square_distance_near E n nq (u (nadd N k)) x d e (snd i) (j k))))
           (h d (fst i))))
       (positive_root Reals sup e p))) ;
-
-# |a - b|^2 <= e, if |a|^2 and |b|^2 are at most e/4
-Schema scalar_difference_small (a b : Complex) (e : Real) (h : sqabs a <=_R quarterReal E e) (k : sqabs b <=_R quarterReal E e)
-    : sqabs (a -_C b) <=_R e :=
-  (fquarter_sum Reals (sqabs (a -_C b)) (sqabs a) (sqabs (gneg C b)) e (modulus_of_sum_le E a (gneg C b)) h
-    (transport Real (r. r <=_R quarterReal E e) (sqabs b) (sqabs (gneg C b)) (eq_sym Real (sqabs (gneg C b)) (sqabs b) (square_abs_neg E b)) k)) ;
-
-# two inner products that are limits of the same numbers are equal
-Schema product_limits_equal (c : (Pi (k : Nat) -> Complex)) (w z v x : Vec) (h : ScalarsConverge E c (inner w z))
-    (g : ScalarsConverge E c (inner v x)) : inner w z =_C inner v x :=
-  (products_equal E w z v x
-    (fzero_of_small Reals (sqabs (inner w z -_C inner v x)) (modulus_nonneg E (inner w z -_C inner v x))
-      (e. p. (exists_elim
-          (N. i. (transport Complex (u. sqabs u <=_R e) (c (nadd N zero) -_C inner v x -_C (c (nadd N zero) -_C inner w z))
-              (inner w z -_C inner v x)
-              (calc c (nadd N zero) -_C inner v x -_C (c (nadd N zero) -_C inner w z) = inner w z -_C inner v x by algebra)
-              (scalar_difference_small E (c (nadd N zero) -_C inner v x) (c (nadd N zero) -_C inner w z) e (snd (i zero)) (fst (i zero)))))
-          (eventually_both (k. sqabs (c k -_C inner w z) <=_R quarterReal E e) (k. sqabs (c k -_C inner v x) <=_R quarterReal E e)
-            (h (quarterReal E e) (fquarter_pos Reals e p))
-            (g (quarterReal E e) (fquarter_pos Reals e p))))))) ;
-
-# numbers that are equal term by term have the same limits
-Schema scalars_converge_same (c c' : (Pi (k : Nat) -> Complex)) (e : (Forall (k : Nat) -> c k =_C c' k)) (z : Complex)
-    (h : ScalarsConverge E c z) : ScalarsConverge E c' z :=
-  (fn (d : Real) (p : pos E d) =>
-    (eventually_map (k. sqabs (c k -_C z) <=_R d) (k. sqabs (c' k -_C z) <=_R d)
-      (k. i. transport Complex (u. sqabs (u -_C z) <=_R d) (c k) (c' k) (e k) i)
-      (h d p))) ;
-
-Schema same_vector_converges (y : Vec) : Converges E (fn (k : Nat) => y) y :=
-  (fn (e : Real) (p : pos E e) =>
-    exists_intro (N. TailNear E (fn (k : Nat) => y) y e N) zero (fn (k : Nat) => dsq_near E y e p)) ;
-
-# a limit of symmetric operators at each vector is symmetric
-Schema symmetric_limit (S : (Pi (k : Nat) -> Operator E)) (s : (Forall (k : Nat) -> SymmetricOperator E (S k))) (T : Operator E)
-    (l : (Forall (x : Vec) -> Converges E (fn (k : Nat) => (S k) x) (T x))) : SymmetricOperator E T :=
-  (fn (x y : Vec) =>
-    (product_limits_equal E (fn (k : Nat) => inner ((S k) x) y) (T x) y x (T y)
-      (limit_of_products E (fn (k : Nat) => (S k) x) (fn (k : Nat) => y) (T x) y (l x) (same_vector_converges E y))
-      (scalars_converge_same E (fn (k : Nat) => inner x ((S k) y)) (fn (k : Nat) => inner ((S k) x) y)
-        (fn (k : Nat) => eq_sym Complex (inner ((S k) x) y) (inner x ((S k) y)) ((s k) x y))
-        (inner x (T y))
-        (limit_of_products E (fn (k : Nat) => x) (fn (k : Nat) => (S k) y) x (T y) (same_vector_converges E x) (l y))))) ;
 
 Schema symmetric_twice (S : Operator E) (s : SymmetricOperator E S) : SymmetricOperator E (fn (x : Vec) => S (S x)) :=
   (fn (x y : Vec) => (calc inner (S (S x)) y =_C inner (S x) (S y) by (s (S x)) y =_C inner x (S (S y)) by (s x) (S y))) ;
