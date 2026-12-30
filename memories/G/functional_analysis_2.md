@@ -27,7 +27,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
 | 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
-| 2.41 | spectrum of a self-adjoint operator | part: it is real (`selfadjoint_resolvent_not_real`); that it is not empty is proved for bounded operators only |
+| 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.42 to 2.46 | normal operators, functional calculus | open |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18; no functions g(A) |
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
