@@ -53,11 +53,15 @@ meaning   <- ('-' / NEGSUB) NAME ':=' expr / '|' NAME ('|' / BARSUB) ':=' expr
            / NAME ('=' / relation / '+' / PLUSSUB / '-' / NEGSUB / EQSUB / '*' / '/' / MULSUB) NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
 group     <- '(' NAME+ ':' expr ')' / '(' NAME ('(' NAME ':' expr ')')+ ':' expr ')'
 relation  <- NOTEQ / '<=' / '<' / RELSUB
-expr      <- 'calc' sum step+ / sum (('=' / EQSUB / relation) sum)?
-step      <- ('=' / EQSUB) sum 'by' 'sym'? apply ('at' sum)? ('in' apply)?
+expr      <- 'calc' sum step+ / 'proof' stage* 'show' expr reason 'qed' / sum (('=' / EQSUB / relation) sum)?
+step      <- ('=' / EQSUB) sum 'by' 'sym'? apply ('at' sum)? ('in' apply)? / ('<=' / '<' / RELSUB) sum 'by' apply
+stage     <- 'take' ('(' NAME+ ':' expr ')')+ / 'assume' NAME ':' expr / 'have' NAME ':' expr reason / 'let' meaning
+           / 'obtain' (NAME / '(' NAME ':' expr ')') 'where' fact ('and' fact)* 'by' expr
+fact      <- NAME (':' expr)?
+reason    <- ('with' atom+)? 'by' expr ('and' expr)*
 sum       <- (('-' / NEGSUB) apply / product) (('+' / PLUSSUB / '-' / NEGSUB) product)*
 product   <- apply (('*' / '/' / MULSUB / SCALING) apply)*
 apply     <- ('|' sum ('|' / BARSUB) / atom) operand*
 operand   <- '(' (NAME '.')+ expr ')' / atom
-atom      <- NUM / STRING / !('where' / 'and' / 'by' / 'at' / 'in') NAME / '(' (quantifier / expr) ')'
+atom      <- NUM / STRING / !('where' / 'and' / 'by' / 'at' / 'in' / 'take' / 'assume' / 'have' / 'obtain' / 'let' / 'show' / 'with' / 'qed') NAME / '(' (quantifier / expr) ')'
 quantifier <- NAME ('(' NAME+ ':' expr ')')+ ('->' / '=>' / '*' / '|') expr

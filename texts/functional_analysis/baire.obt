@@ -102,20 +102,23 @@ Schema ball_inside (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d
       proof
         take (z : X) (n : (d y) z <= s)
         have yz : (d y) z <= half * r by
-          calc (d y) z <= s by n <= eighthOf K * r by sr <= half * r by eighth_below_half K r (fst r0)
+          calc (d y) z
+            <= s               by n
+            <= eighthOf K * r  by sr
+            <= half * r        by eighth_below_half K r (fst r0)
         have xz : (d x) z <= r by
           calc (d x) z
             <= (d x) y + (d y) z    by (((snd (snd m)) x) y) z
             <= half * r + half * r  by fle_add_both K ((d x) y) (half * r) ((d y) z) (half * r) xy yz
             = r                     by fhalf_sum K r
-        show Both (U z) ((d x) z <= r) by (inU z) (fle_trans K ((d y) z) s t n st) and xz
+        show Both (U z) ((d x) z <= r) by (inU z) (calc (d y) z <= s by n <= t by st) and xz
       qed
-    have step : (Forall (h : 0 < snd P) -> Both (0 < s) (Both (s <= eighthOf K * r) (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r)))) by
+    show (Exists (q : PointRadius K X) * BallStep K X d U P q) with Q by
       proof
-        assume h : 0 < snd P
-        show Both (0 < s) (Both (s <= eighthOf K * r) (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r))) by s0 and sr and inside
+        assume h : 0 < r
+        show Both (0 < s) (Both (s <= eighthOf K * r) (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r)))
+          by s0 and sr and inside
       qed
-    show (Exists (q : PointRadius K X) * BallStep K X d U P q) with Q by step
   qed ;
 
 End ;
@@ -155,13 +158,9 @@ Schema radius_small (X : type) (d : (Pi (x y : X) -> Scalar)) (O : (Pi (n : Nat)
   (nat_rec
     (n. snd (s n) <= reachFrom K (snd (s zero)) n)
     (fle_refl K (snd (s zero)))
-    (n. g. (fle_trans K (snd (s (succ n))) (eighthOf K * snd (s n)) (reachFrom K (snd (s zero)) (succ n))
-        (fst (snd ((h n) (ball_radius_pos K X d O s h s0 n))))
-        (fmul_le K (snd (s n))
-          (nat_rec (j. Scalar) (snd (s zero)) (j. h. eighthOf K * h) n)
-          (eighthOf K)
-          (fst (eighth_of_pos K))
-          g)))
+    (n. g. (calc snd (s (succ n))
+        <= eighthOf K * snd (s n)                     by fst (snd ((h n) (ball_radius_pos K X d O s h s0 n)))
+        <= eighthOf K * reachFrom K (snd (s zero)) n  by fmul_le K (snd (s n)) (reachFrom K (snd (s zero)) n) (eighthOf K) (fst (eighth_of_pos K)) g))
     n) ;
 Schema ball_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (O : (Pi (n : Nat) (x : X) -> prop))
     (s : (Pi (n : Nat) -> PointRadius K X)) (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n))))
@@ -178,14 +177,12 @@ Schema centre_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K 
     (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
     (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero)) (n j : Nat)
     : (d (fst (s n))) (fst (s (nadd n j))) <= snd (s n) :=
-  (ball_in_ball K X d O s h s0 n j (fst (s (nadd n j)))
-    (fle_eq K 0
-      ((d (fst (s (nadd n j)))) (fst (s (nadd n j))))
-      (snd (s (nadd n j)))
-      (snd (s (nadd n j)))
-      (eq_sym Scalar ((d (fst (s (nadd n j)))) (fst (s (nadd n j)))) 0 ((fst m) (fst (s (nadd n j)))))
-      (refl (snd (s (nadd n j))))
-      (fst (ball_radius_pos K X d O s h s0 (nadd n j))))) ;
+  proof
+    let p := (fst (s (nadd n j)))
+    have self : (d p) p <= snd (s (nadd n j)) by
+      calc (d p) p = 0 by (fst m) p <= snd (s (nadd n j)) by fst (ball_radius_pos K X d O s h s0 (nadd n j))
+    show (d (fst (s n))) p <= snd (s n) by ball_in_ball K X d O s h s0 n j p self
+  qed ;
 
 End ;
 
@@ -196,19 +193,27 @@ Schema centres_cauchy (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : Supr
     (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
     (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero))
     : MetricCauchy K X d (fn (n : Nat) => fst (s n)) :=
-  (fn (e : Scalar) (e0 : 0 < e) =>
-    (exists_elim
-      (N. g. (exists_intro
-          (N. (Forall (k l : Nat) ->
-              (d ((fn (n : Nat) => fst (s n)) (nadd N k))) ((fn (n : Nat) => fst (s n)) (nadd N l)) <= e))
-          N
-          (fn (i j : Nat) =>
-            ((fn (r : snd (s N) <= half * e) => fle_eq K ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) (half * e + half * e) e (refl ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j)))) (fhalf_sum K e) (fle_trans K ((d ((fn (n : Nat) => fst (s n)) (nadd N i))) ((fn (n : Nat) => fst (s n)) (nadd N j))) ((d (fst (s (nadd N i)))) (fst (s N)) + (d (fst (s N))) (fst (s (nadd N j)))) (half * e + half * e) ((((snd (snd m)) (fst (s (nadd N i)))) (fst (s N))) (fst (s (nadd N j)))) (fle_add_both K ((d (fst (s (nadd N i)))) (fst (s N))) (half * e) ((d (fst (s N))) (fst (s (nadd N j)))) (half * e) (fle_eq K ((d (fst (s N))) (fst (s (nadd N i)))) ((d (fst (s (nadd N i)))) (fst (s N))) (half * e) (half * e) (((fst (snd m)) (fst (s N))) (fst (s (nadd N i)))) (refl (half * e)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N i)))) (snd (s N)) (half * e) (centre_in_ball K X d m O s h s0 N i) r)) (fle_trans K ((d (fst (s N))) (fst (s (nadd N j)))) (snd (s N)) (half * e) (centre_in_ball K X d m O s h s0 N j) r))))
-              (fle_trans K (snd (s N)) (reachFrom K (snd (s zero)) N) (half * e)
-                (radius_small K X d O s h s0 N)
-                g)))))
-      (powered_small em K complete (eighthOf K) (eighth_is_factor K) (snd (s zero)) (fst s0) (half * e)
-        (fhalf_of_pos K e e0)))) ;
+  proof
+    let c n := (fst (s n))
+    take (e : Scalar) (e0 : 0 < e)
+    obtain N where g : reachFrom K (snd (s zero)) N <= half * e
+      by powered_small em K complete (eighthOf K) (eighth_is_factor K) (snd (s zero)) (fst s0) (half * e) (fhalf_of_pos K e e0)
+    have small : snd (s N) <= half * e by
+      calc snd (s N) <= reachFrom K (snd (s zero)) N by radius_small K X d O s h s0 N <= half * e by g
+    have near : (Forall (j : Nat) -> (d (c N)) (c (nadd N j)) <= half * e) by
+      (fn (j : Nat) => calc (d (c N)) (c (nadd N j)) <= snd (s N) by centre_in_ball K X d m O s h s0 N j <= half * e by small)
+    show (Exists (N : Nat) * (Forall (i j : Nat) -> (d (c (nadd N i))) (c (nadd N j)) <= e)) with N by
+      (fn (i j : Nat) =>
+        (calc (d (c (nadd N i))) (c (nadd N j))
+          <= (d (c (nadd N i))) (c N) + (d (c N)) (c (nadd N j))
+              by (((snd (snd m)) (c (nadd N i))) (c N)) (c (nadd N j))
+          = (d (c N)) (c (nadd N i)) + (d (c N)) (c (nadd N j))
+              by ((fst (snd m)) (c (nadd N i))) (c N) at (d (c (nadd N i))) (c N)
+          <= half * e + half * e
+              by fle_add_both K ((d (c N)) (c (nadd N i))) (half * e) ((d (c N)) (c (nadd N j))) (half * e) (near i) (near j)
+          = e
+              by fhalf_sum K e))
+  qed ;
 
 End ;
 
@@ -219,18 +224,21 @@ Schema limit_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X
     (O : (Pi (n : Nat) (x : X) -> prop)) (s : (Pi (n : Nat) -> PointRadius K X))
     (h : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))) (s0 : 0 < snd (s zero)) (x : X)
     (l : MetricLimit K X d (fn (n : Nat) => fst (s n)) x) (n : Nat) : (d (fst (s n))) x <= snd (s n) :=
-  (fle_with_room K ((d (fst (s n))) x) (snd (s n))
-    (fn (t : Scalar) (t0 : 0 < t) =>
-      (exists_elim
-        (N. g. (fle_trans K ((d (fst (s n))) x)
-            ((d (fst (s n))) (fst (s (nadd n N))) + (d (fst (s (nadd n N)))) x)
-            (snd (s n) + t)
-            ((((snd (snd m)) (fst (s n))) (fst (s (nadd n N)))) x)
-            (fle_add_both K ((d (fst (s n))) (fst (s (nadd n N)))) (snd (s n)) ((d (fst (s (nadd n N)))) x)
-              t
-              (centre_in_ball K X d m O s h s0 n N)
-              (transport Nat (z. (d (fst (s z))) x <= t) (nadd N n) (nadd n N) (nadd_comm N n) (g n)))))
-        ((l t) t0)))) ;
+  proof
+    let c n := (fst (s n))
+    have room : (Forall (t : Scalar) (t0 : 0 < t) -> (d (c n)) x <= snd (s n) + t) by
+      proof
+        take (t : Scalar) (t0 : 0 < t)
+        obtain N where g : (Forall (k : Nat) -> (d (c (nadd N k))) x <= t) by (l t) t0
+        have near : (d (c (nadd n N))) x <= t by transport Nat (z. (d (c z)) x <= t) (nadd N n) (nadd n N) (nadd_comm N n) (g n)
+        show (d (c n)) x <= snd (s n) + t by
+          calc (d (c n)) x
+            <= (d (c n)) (c (nadd n N)) + (d (c (nadd n N))) x  by (((snd (snd m)) (c n)) (c (nadd n N))) x
+            <= snd (s n) + t
+                by fle_add_both K ((d (c n)) (c (nadd n N))) (snd (s n)) ((d (c (nadd n N))) x) t (centre_in_ball K X d m O s h s0 n N) near
+      qed
+    show (d (c n)) x <= snd (s n) by fle_with_room K ((d (c n)) x) (snd (s n)) room
+  qed ;
 
 End ;
 
@@ -244,15 +252,21 @@ Schema baire (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K
     (O : (Pi (n : Nat) (x : X) -> prop)) (o : (Forall (n : Nat) -> MetricOpen K X d (O n)))
     (e : (Forall (n : Nat) -> MetricDense K X d (O n)))
     : MetricDense K X d (fn (x : X) => (Forall (n : Nat) -> (O n) x)) :=
-  (fn (a : X) (r : Scalar) (r0 : 0 < r) =>
-    (exists_elim
-      (s. f. ((fn (s0 : 0 < snd (s zero)) => exists_elim (x. l. (fn (i : (Forall (n : Nat) -> (d (fst (s n))) x <= snd (s n))) => exists_intro (y. Both ((fn (x : X) => (Forall (n : Nat) -> (O n) x)) y) ((d a) y <= r)) x (both ((fn (x : X) => (Forall (n : Nat) -> (O n) x)) x) ((d a) x <= r) (fn (n : Nat) => fst (((snd (snd (((snd f) n) (ball_radius_pos K X d O s (snd f) s0 n)))) x) (i (succ n)))) (transport (PointRadius K X) (z. (d (fst z)) x <= snd z) (s zero) (pair (x. Scalar) a r) (fst f) (i zero)))) (fn (n : Nat) => limit_in_ball K X d m O s (snd f) s0 x l n)) ((B (fn (n : Nat) => fst (s n))) (centres_cauchy em K X d complete m O s (snd f) s0)))
-          (transport (PointRadius K X) (z. 0 < snd z) (pair (x. Scalar) a r) (s zero)
-            (eq_sym (PointRadius K X) (s zero) (pair (x. Scalar) a r) (fst f))
-            r0)))
-      (numbered_choice (PointRadius K X) dc (n. p. q. BallStep K X d (O n) p q)
-        (fn (n : Nat) (p : PointRadius K X) => ball_step em K X d m (O n) (o n) (e n) p)
-        (pair (x. Scalar) a r)))) ;
+  proof
+    take (a : X) (r : Scalar) (r0 : 0 < r)
+    let P := (pair (x. Scalar) a r)
+    obtain s where start : (Id (PointRadius K X) (s zero) P) and steps : (Forall (n : Nat) -> BallStep K X d (O n) (s n) (s (succ n)))
+      by numbered_choice (PointRadius K X) dc (n. p. q. BallStep K X d (O n) p q)
+        (fn (n : Nat) (p : PointRadius K X) => ball_step em K X d m (O n) (o n) (e n) p) P
+    have s0 : 0 < snd (s zero) by transport (PointRadius K X) (z. 0 < snd z) P (s zero) (eq_sym (PointRadius K X) (s zero) P start) r0
+    obtain x where l : MetricLimit K X d (fn (n : Nat) => fst (s n)) x
+      by (B (fn (n : Nat) => fst (s n))) (centres_cauchy em K X d complete m O s steps s0)
+    have i : (Forall (n : Nat) -> (d (fst (s n))) x <= snd (s n)) by (fn (n : Nat) => limit_in_ball K X d m O s steps s0 x l n)
+    have inO : (Forall (n : Nat) -> (O n) x) by
+      (fn (n : Nat) => fst (((snd (snd ((steps n) (ball_radius_pos K X d O s steps s0 n)))) x) (i (succ n))))
+    have ax : (d a) x <= r by transport (PointRadius K X) (z. (d (fst z)) x <= snd z) (s zero) P start (i zero)
+    show (Exists (y : X) * Both (Forall (n : Nat) -> (O n) y) ((d a) y <= r)) with x by inO and ax
+  qed ;
 
 End ;
 
@@ -286,28 +300,59 @@ open normed_signs K ;
 
 Schema outside_dense (X : type) (d : (Pi (x y : X) -> Scalar)) (M : (Pi (x : X) -> prop)) (n : NowhereDense K X d M)
     : MetricDense K X d (outsideClosure K X d M) :=
-  (fn (x : X) (r : Scalar) (r0 : 0 < r) =>
-    (by_contradiction em
-      (Exists (y : X) * Both ((outsideClosure K X d M) y) ((d x) y <= r))
-      (no. ((((n x) r) r0)
-          (fn (y : X) (i : (d x) y <= r) =>
-            (by_contradiction em (MetricClosure K X d M y)
-              (c. (no
-                  (exists_intro
-                    (y. Both ((outsideClosure K X d M) y) ((d x) y <= r))
-                    y
-                    (both ((outsideClosure K X d M) y) ((d x) y <= r) c i)))))))))) ;
+  proof
+    take (x : X) (r : Scalar) (r0 : 0 < r)
+    let Goal := (Exists (y : X) * Both (Not (MetricClosure K X d M y)) ((d x) y <= r))
+    have some : (Forall (no : Not Goal) -> False) by
+      proof
+        assume no : Not Goal
+        have all : (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d M y) by
+          proof
+            take (y : X) (i : (d x) y <= r)
+            have not_out : (Forall (c : Not (MetricClosure K X d M y)) -> False) by
+              proof
+                assume c : Not (MetricClosure K X d M y)
+                have found : Goal with y by c and i
+                show False by no found
+              qed
+            show MetricClosure K X d M y by by_contradiction em (MetricClosure K X d M y) (c. not_out c)
+          qed
+        show False by (((n x) r) r0) all
+      qed
+    show Goal by by_contradiction em Goal (no. some no)
+  qed ;
 Schema outside_open (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (M : (Pi (x : X) -> prop))
     : MetricOpen K X d (outsideClosure K X d M) :=
-  (fn (x : X) (c : (outsideClosure K X d M) x) =>
-    (by_contradiction em
-      (Exists (r : Scalar) * Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> (outsideClosure K X d M) z))
-      (no. (c
-          (fn (e : Scalar) (e0 : 0 < e) =>
-            (by_contradiction em
-              (Exists (z : X) * Both (M z) ((d x) z <= e))
-              (f. ((fn (h0 : 0 < half * e) => no (exists_intro (r. Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> (outsideClosure K X d M) z)) (half * e) (both (0 < half * e) (Forall (z : X) (n : (d x) z <= half * e) -> (outsideClosure K X d M) z) h0 (fn (z : X) (i : (d x) z <= half * e) (k : MetricClosure K X d M z) => exists_elim (w. g. f (exists_intro (z. Both (M z) ((d x) z <= e)) w (both (M w) ((d x) w <= e) (fst g) (fle_eq K ((d x) w) ((d x) w) (half * e + half * e) e (refl ((d x) w)) (fhalf_sum K e) (fle_trans K ((d x) w) ((d x) z + (d z) w) (half * e + half * e) ((((snd (snd m)) x) z) w) (fle_add_both K ((d x) z) (half * e) ((d z) w) (half * e) i (snd g))))))) ((k (half * e)) h0)))))
-                  (fhalf_of_pos K e e0))))))))) ;
+  proof
+    take (x : X) (c : Not (MetricClosure K X d M x))
+    let Goal := (Exists (r : Scalar) * Both (0 < r) (Forall (z : X) (n : (d x) z <= r) -> Not (MetricClosure K X d M z)))
+    have close : (Forall (no : Not Goal) -> MetricClosure K X d M x) by
+      proof
+        take (no : Not Goal) (e : Scalar) (e0 : 0 < e)
+        let Near := (Exists (z : X) * Both (M z) ((d x) z <= e))
+        have h0 : 0 < half * e by fhalf_of_pos K e e0
+        have some : (Forall (f : Not Near) -> False) by
+          proof
+            assume f : Not Near
+            have away : (Forall (z : X) (i : (d x) z <= half * e) -> Not (MetricClosure K X d M z)) by
+              proof
+                take (z : X) (i : (d x) z <= half * e) (k : MetricClosure K X d M z)
+                obtain w where wM : M w and zw : (d z) w <= half * e by (k (half * e)) h0
+                have xw : (d x) w <= e by
+                  calc (d x) w
+                    <= (d x) z + (d z) w    by (((snd (snd m)) x) z) w
+                    <= half * e + half * e  by fle_add_both K ((d x) z) (half * e) ((d z) w) (half * e) i zw
+                    = e                     by fhalf_sum K e
+                have near : Near with w by wM and xw
+                show False by f near
+              qed
+            have open_ball : Goal with (half * e) by h0 and away
+            show False by no open_ball
+          qed
+        show Near by by_contradiction em Near (f. some f)
+      qed
+    show Goal by by_contradiction em Goal (no. c (close no))
+  qed ;
 
 End ;
 
@@ -316,10 +361,11 @@ open normed_signs K ;
 
 Schema in_closure (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (M : (Pi (x : X) -> prop)) (x : X)
     (h : M x) : MetricClosure K X d M x :=
-  (fn (e : Scalar) (e0 : 0 < e) =>
-    (exists_intro (z. Both (M z) ((d x) z <= e)) x
-      (both (M x) ((d x) x <= e) h
-        (fle_eq K 0 ((d x) x) e e (eq_sym Scalar ((d x) x) 0 ((fst m) x)) (refl e) (fst e0))))) ;
+  proof
+    take (e : Scalar) (e0 : 0 < e)
+    have near : (d x) x <= e by calc (d x) x = 0 by (fst m) x <= e by fst e0
+    show (Exists (z : X) * Both (M z) ((d x) z <= e)) with x by h and near
+  qed ;
 
 # M is the union of the sets N(n), each nowhere dense
 # N(n) is a set for each natural number n.
@@ -342,59 +388,50 @@ open normed_signs K ;
 Schema first_category_complement (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K)
     (dc : DependentChoice (NumberedOf (PointRadius K X))) (m : IsMetric K X d) (B : MetricComplete K X d)
     (M : (Pi (x : X) -> prop)) (f : FirstCategory K X d M) : MetricDense K X d (fn (x : X) => Not (M x)) :=
-  (exists_elim
-    (N. h. (fn (x : X) (r : Scalar) (r0 : 0 < r) =>
-        (exists_elim
-          (y. g. (exists_intro
-              (y. Both ((fn (x : X) => Not (M x)) y) ((d x) y <= r))
-              y
-              (both ((fn (x : X) => Not (M x)) y) ((d x) y <= r)
-                (fn (k : M y) =>
-                  exists_elim (n. j. ((fst g) n) (in_closure K X d m (N n) y j)) ((fst ((snd h) y)) k))
-                (snd g))))
-          ((((baire em K X d complete dc m B
-               (fn (n : Nat) => outsideClosure K X d (N n))
-               (fn (n : Nat) => outside_open em K X d m (N n))
-               (fn (n : Nat) => outside_dense em K X d (N n) ((fst h) n)))
-              x)
-             r)
-            r0))))
-    f) ;
+  proof
+    obtain N where thin : (Forall (n : Nat) -> NowhereDense K X d (N n)) and
+      union : (Forall (x : X) -> (Both (Forall (h : M x) -> (Exists (n : Nat) * (N n) x)) (Forall (h : (Exists (n : Nat) * (N n) x)) -> M x))) by f
+    take (x : X) (r : Scalar) (r0 : 0 < r)
+    obtain y where out : (Forall (n : Nat) -> Not (MetricClosure K X d (N n) y)) and xy : (d x) y <= r
+      by (((baire em K X d complete dc m B
+          (fn (n : Nat) => outsideClosure K X d (N n))
+          (fn (n : Nat) => outside_open em K X d m (N n))
+          (fn (n : Nat) => outside_dense em K X d (N n) (thin n))) x) r) r0
+    have not_M : Not (M y) by
+      proof
+        assume k : M y
+        obtain n where j : (N n) y by (fst (union y)) k
+        show False by (out n) (in_closure K X d m (N n) y j)
+      qed
+    show (Exists (y : X) * Both (Not (M y)) ((d x) y <= r)) with y by not_M and xy
+  qed ;
 # if X has a point and is the union of the sets N(n), the closure of one of them contains a ball
 Schema second_category (X : type) (d : (Pi (x y : X) -> Scalar)) (complete : SupremumLaw K)
     (dc : DependentChoice (NumberedOf (PointRadius K X))) (m : IsMetric K X d) (B : MetricComplete K X d) (a : X)
     (N : (Pi (n : Nat) (x : X) -> prop)) (u : (Forall (x : X) -> (Exists (n : Nat) * (N n) x)))
     : (Exists (n : Nat) (x : X) (r : Scalar) * Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)) :=
-  (by_contradiction em
-    (Exists (n : Nat) (x : X) (r : Scalar) *
-      Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
-    (no. (exists_elim
-        (y. g. exists_elim (n. j. ((fst g) n) (in_closure K X d m (N n) y j)) (u y))
-        ((((baire em K X d complete dc m B
-             (fn (n : Nat) => outsideClosure K X d (N n))
-             (fn (n : Nat) => outside_open em K X d m (N n))
-             (fn (n : Nat) =>
-               (outside_dense em K X d (N n)
-                 (fn (x : X) (r : Scalar) (r0 : 0 < r) (c : (Forall (y : X) (n' : (d x) y <= r) -> MetricClosure K X d (N n) y)) =>
-                   (no
-                     (exists_intro
-                       (n. (Exists (x : X) (r : Scalar) *
-                           Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)))
-                       n
-                       (exists_intro
-                         (x. (Exists (r : Scalar) *
-                             Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)))
-                         x
-                         (exists_intro
-                           (r. Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
-                           r
-                           (both (0 < r)
-                             (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y)
-                             r0
-                             c)))))))))
-            a)
-           1)
-          (fzero_lt_one K))))) ;
+  proof
+    let Ball n x r := (Both (0 < r) (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
+    let Goal := (Exists (n : Nat) (x : X) (r : Scalar) * Ball n x r)
+    have some : (Forall (no : Not Goal) -> False) by
+      proof
+        assume no : Not Goal
+        have thin : (Forall (n : Nat) -> NowhereDense K X d (N n)) by
+          proof
+            take (n : Nat) (x : X) (r : Scalar) (r0 : 0 < r) (c : (Forall (y : X) (i : (d x) y <= r) -> MetricClosure K X d (N n) y))
+            have found : Goal with n x r by r0 and c
+            show False by no found
+          qed
+        obtain y where out : (Forall (n : Nat) -> Not (MetricClosure K X d (N n) y)) and near : (d a) y <= 1
+          by (((baire em K X d complete dc m B
+              (fn (n : Nat) => outsideClosure K X d (N n))
+              (fn (n : Nat) => outside_open em K X d m (N n))
+              (fn (n : Nat) => outside_dense em K X d (N n) (thin n))) a) 1) (fzero_lt_one K)
+        obtain n where j : (N n) y by u y
+        show False by (out n) (in_closure K X d m (N n) y j)
+      qed
+    show Goal by by_contradiction em Goal (no. some no)
+  qed ;
 
 End ;
 

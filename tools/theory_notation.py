@@ -590,7 +590,9 @@ class Reader:
             relation = base(self.take(*signs))
             right = self.expression(1)
             self.take("by")
-            back = relation == "=" and self.word() == "sym"
+            back = self.word() == "sym"
+            if back and relation != "=":
+                raise NotationError(f"calc: sym turns an equality around, and this step has {relation}")
             if back:
                 self.take()
             proof, place, of = self.application(), None, None
