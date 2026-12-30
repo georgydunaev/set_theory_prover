@@ -121,8 +121,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 9. A path towards the programming language (aim B).
    The type checker of theory files is written as a theory file and checks itself (self-hosting; decision
    mktd3/self-hosting in docs/decided/decisions.txt, steps in docs/want/SELF_HOSTING_PLAN.md).
-   How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today
-   only a linter checks it); in the long term, a written language design removes the recorded
+   How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today this is
+   done for the type checker of theory files, and only a linter checks the bundle); in the long term, a written language design removes the recorded
    workarounds that Standard ML forces.
 
 10. A simple code base.

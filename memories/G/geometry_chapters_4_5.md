@@ -18,6 +18,7 @@ here may stand in a file beside the one given.
 | Examples 4.3.4, 4.3.5 (2) and (3) | `geodesic_submanifolds.obt` |
 | 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
 | 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |
+| Examples 4.4.21, 4.5.7 | `model_isometries.obt`, with 3 x 3 matrices as linear maps (`matrixMap`) |
 | 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
 | 5.1.1, 5.1.3, 5.1.16 | `curve_length.obt` |
 | 5.1.6 | `gauss_lemma.obt` |
@@ -34,6 +35,7 @@ here may stand in a file beside the one given.
 | 5.1.17 without completeness, in a chart; the curve has no corner, its rivals may | `least_with_corners.obt` |
 | Examples 5.1.5 and 5.3.4, for a constant metric | `flat_distance.obt`, `open_ball.obt` |
 | 5.1.18, 5.1.19 in a chart | `shortest_is_geodesic.obt` (constant speed), `arc_length.obt`, `even_time.obt`, `constant_speed.obt` (each shortest curve with a velocity that is never 0) |
+| Examples 5.1.20, 5.4.2 | `sphere_diameter.obt`, for the sphere; `nonneg_if_rising` there: a function whose slope is >= 0 wherever it is negative stays >= 0 |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. The compactness needs a manifold with several charts: in one chart a complete metric with ric >= (n - 1) s^2 g does not exist |
 
 - `gauss_formula.obt` and `second_fundamental_form.obt` have only the algebra.

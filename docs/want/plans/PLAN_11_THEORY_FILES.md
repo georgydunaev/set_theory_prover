@@ -92,7 +92,7 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/library/nbg_*.ML`)
    through `ProofExpressionToPedestal` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
-6. **MKTD1A:** its library as source text is `PLAN_12_MKTD1A_SOURCE.md`.
+6. **MKTD1A:** its library as source text is `archive/PLAN_12_MKTD1A_SOURCE.md`.
 7. **NBGT and BASE** in the same way.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
    in MKTD3 for the self-metatheory.
