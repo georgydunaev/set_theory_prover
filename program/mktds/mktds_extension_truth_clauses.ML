@@ -54,7 +54,7 @@ struct
         val all_ = #2 (F.sides i)
         (* z becomes the value of u *)
         val out = impE (allE value_ (allI z (impI (concl hz) (impI (eq (Var z) value_) (impI all_
-              (impE (impE (iffE1 i_body) (allInE (assume all_) hz)) (assume (eq (Var z) value_)))))))) (point (List.map (#2 o #2) (#values env)) value_)
+              (impE (impE (iffE1 i_body) (allInE (assume all_) hz)) (assume (eq (Var z) value_)))))))) (MKTDSExtensionOpenFormulas.point_of_value env u)
         val out = impE out (refl value_)
         val back = impI goal (renamed_to all_ (allInI z points (impE (iffE2 i_body) (impI (eq (Var z) value_) (move (holds_at t) (sym (assume (eq (Var z) value_))) (assume goal))))))
       in move (fn w => iff (R.holds w s) goal) (sym e) (F.iff_trans i (iffI out back)) end) :: !R.atoms
