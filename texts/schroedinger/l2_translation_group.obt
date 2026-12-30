@@ -111,13 +111,13 @@ let in2 := (simple_parts_in_l2 em Z complete X Bump I w rpart ipart join p (bump
 Schema translation_near (e : Real) (y : Real) (n : (PartsNear Z X Bump I rpart ipart r ((P y) r) e)) : (fle K (dsq Space v ((U y) v)) e) :=
   (l2_vectors_near em Z complete X Bump I w rpart ipart join p cc un uc (bump_products K E) l G m B Q R s r in2 v i ((P y) r) (shifted_in em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a y r in2) ((U y) v) ((((jU y r) in2) v) i) e n) ;
 let Bound d := (rmul (ring K) (finv K (radd (ring K) (norm E a) (rone (ring K)))) (rmul (ring K) (fhalf K) d)) ;
-Schema bound_positive (d : Real) (d0 : (Positive K d)) : (Positive K (Bound d)) :=
+Schema step_bound_positive (d : Real) (d0 : (Positive K d)) : (Positive K (Bound d)) :=
   (fmul_pos K (finv K (radd (ring K) (norm E a) (rone (ring K)))) (rmul (ring K) (fhalf K) d) (finv_pos K (radd (ring K) (norm E a) (rone (ring K))) (fadd_pos_right K (norm E a) (rone (ring K)) (norm_nonneg K E a) (fzero_lt_one K))) (fhalf_of_pos K d d0)) ;
 # U(y) v -> v for y -> 0, if v is the class of a function with bumps as real and imaginary parts
 Schema translations_still : (StillAt Space U v) :=
   (fn (e : Real) (e0 : (Positive K e)) => (exists_elim (d1. h1. (exists_elim (d2. h2. (exists_elim
       (d. k. (exists_intro (r. (Both (Positive K r) (Forall (y : Real) (l : (flt K (fabs K y) r)) -> (fle K (dsq Space v ((U y) v)) e)))) (Bound d)
-        (both (Positive K (Bound d)) (Forall (y : Real) (l : (flt K (fabs K y) (Bound d))) -> (fle K (dsq Space v ((U y) v)) e)) (bound_positive em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r b v i d (fst k))
+        (both (Positive K (Bound d)) (Forall (y : Real) (l : (flt K (fabs K y) (Bound d))) -> (fle K (dsq Space v ((U y) v)) e)) (step_bound_positive em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r b v i d (fst k))
           (fn (y : Real) (t : (flt K (fabs K y) (Bound d))) => (translation_near em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r b v i e y (parts_from_halves em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r ((P y) r) e
             ((snd h1) (step y) (flt_le_trans K (norm E (step y)) d d1 (short_step K E a d (fst k) y t) (fst (snd k)))) ((snd h2) (step y) (flt_le_trans K (norm E (step y)) d d2 (short_step K E a d (fst k) y t) (snd (snd k))))))))))
       (smaller_above K d1 d2 (rzero (ring K)) (fst h1) (fst h2))))
