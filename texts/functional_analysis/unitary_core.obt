@@ -3,9 +3,8 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Corollaries 2.80 and 2.81.
 #
 # How to read the names:
-#   restrictedGraph A D        the operator A on the domain D only
-#   closureGraph G             the closure of the graph G: the pairs that have pairs of G as near as one likes
-#   IsEssentiallySelfAdjoint G the closure is self-adjoint
+#   restrictedGraph A D   the operator A on the domain D only
+#   closureGraph G, IsEssentiallySelfAdjoint G   see essential_selfadjoint.obt
 # Proved, for a strongly continuous unitary group U on a complex Hilbert space and a dense subspace D with U(t) D inside D for t >= 0:
 # - essentially_selfadjoint: if U has a slope at each x in D, then its generator restricted to D is essentially self-adjoint, and the closure is the generator (2.80);
 # - core_of_selfadjoint: if U is the group of the self-adjoint operator A and D is in the domain of A, then the closure of A on D is A (2.81).
@@ -13,23 +12,12 @@
 # [WHY] The estimate is invariant_core.obt, which uses U(t) for t >= 0 only. So D need not be invariant under U(t) for t < 0, as the notes assume.
 use "stone_converse.obt";
 use "invariant_core.obt";
+use "essential_selfadjoint.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 # Example: A x = x'' on the functions of L^2(R) with two derivatives in L^2, and D the smooth functions of compact support.
 abbrevTerm restrictedGraph (A : Relation E) (D(x : Vec) : prop) : Relation E := (fn (x z : Vec) => Both (D x) (A x z)) ;
-# Example: for a graph that is closed it is the same graph.
-abbrevTerm closureGraph (G : Relation E) : Relation E := (fn (x z : Vec) => (Forall (e : Real) (p : pos E e) -> PairNear E G x z e)) ;
-# Example: the example of restrictedGraph.
-# Counterexample: x -> i x' on the smooth functions with compact support in the interval from 0 to 1: its closure is symmetric, but its adjoint is larger.
-abbrevFm IsEssentiallySelfAdjoint (G : Relation E) := SelfAdjointGraph E (closureGraph E G) ;
-
-Schema selfadjoint_same (G H : Relation E) (to : (Forall (x z : Vec) (a : G x z) -> H x z)) (back : (Forall (x z : Vec) (a : H x z) -> G x z)) (s : SelfAdjointGraph E H) : SelfAdjointGraph E G :=
-  (both (SymmetricGraph E G) (Forall (w v : Vec) (a : (AdjointGraph E G) w v) -> G w v) (fn (x z : Vec) (a : G x z) (x' z' : Vec) (b : G x' z') => (fst s) x z (to x z a) x' z' (to x' z' b))
-    (fn (w v : Vec) (a : (AdjointGraph E G) w v) => back w v ((snd s) w v (fn (x z : Vec) (b : H x z) => a x z (back x z b))))) ;
-Schema closure_inside (G H : Relation E) (c : GraphIsClosed E H) (to : (Forall (x z : Vec) (a : G x z) -> H x z)) (x z : Vec) (h : (closureGraph E G) x z) : H x z :=
-  (c x z (fn (e : Real) (p : pos E e) => (exists_elim (x'. a. (exists_elim (z'. b. (exists_intro (x'. (Exists (z' : Vec) * Both (H x' z') (Both (dsq E x' x <=_R e) (dsq E z' z <=_R e)))) x' (exists_intro (z'. Both (H x' z') (Both (dsq E x' x <=_R e) (dsq E z' z <=_R e))) z'
-    (both (H x' z') (Both (dsq E x' x <=_R e) (dsq E z' z <=_R e)) (to x' z' (fst b)) (snd b))))) a)) (h e p)))) ;
 
 Section (n : Map (vectors E) R) (nq : NormOf E n) (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) (U : (Pi (t : Real) -> Operator E)) (g : IsUnitaryFlow E n nq U) ;
 let N := (normedFrom E n nq) ;

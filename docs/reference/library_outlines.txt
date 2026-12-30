@@ -302,6 +302,7 @@ functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/invariant_core | Invariant domains are cores
 functional_analysis/unitary_core | Cores of self-adjoint operators
 functional_analysis/compact_operator | Compact operators

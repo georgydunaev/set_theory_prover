@@ -441,11 +441,9 @@ Schema value_of_shift (G : Relation E) (s : Complex) (x z : Vec) (g : G x z)
     (relation_same_value E G x z (vsub E (s x) (vsub E (s x) z)) (calc z = s x - (s x - z) by algebra) g)) ;
 
 # w orthogonal to all values of s - T is in the domain of T* = T, with T w = conj(s) w
-Schema shifted_perp_value (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (w : Vec)
-    (o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w) : G w (conj s \Scaling w) :=
-  proof
-    have a : (AdjointGraph E G) w (conj s \Scaling w)
-      by (fn (x z : Vec) (g : G x z) =>
+Schema perp_adjoint_value (G : Relation E) (s : Complex) (w : Vec) (o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w)
+    : (AdjointGraph E G) w (conj s \Scaling w) :=
+(fn (x z : Vec) (g : G x z) =>
         (calc inner w z
           =_C inner w (s x)
               by (eq_sym Complex (inner w (s x)) (inner w z)
@@ -453,9 +451,10 @@ Schema shifted_perp_value (G : Relation E) (t : SelfAdjointGraph E G) (s : Compl
                   (calc inner w (s x) -_C inner w z
                     =_C inner w (vsub E (s x) z)  by sym inner_sub_right E w (s x) z
                     =_C 0_C                       by o (vsub E (s x) z) (value_of_shift E G s x z g)))) at inner w z
-          =_C inner (conj s \Scaling w) x  by sym conj_scale_moves E s w x))
-    show G w (conj s \Scaling w) by (snd t) w (conj s \Scaling w) a
-  qed ;
+          =_C inner (conj s \Scaling w) x  by sym conj_scale_moves E s w x)) ;
+Schema shifted_perp_value (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (w : Vec)
+    (o : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w) : G w (conj s \Scaling w) :=
+  (snd t) w (conj s \Scaling w) (perp_adjoint_value E G s w o) ;
 
 # only 0 is orthogonal to all values, if Im s is not 0
 Schema shifted_only_zero_perp (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
