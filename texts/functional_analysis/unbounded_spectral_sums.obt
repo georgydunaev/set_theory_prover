@@ -11,7 +11,9 @@
 #   LessOnRange G D a      the graph of A - a on the vectors y of the domain with D y = y
 # Proved:
 # - graph_step_small: |A y - a y| <= e |y| for y = P(s) x - P(r) x, if r <= a <= s and s - r <= e;
-# - graph_sum_near: the estimate above.
+# - graph_sum_near: the estimate above, with |P(t(N)) x - P(t(0)) x| in place of |x|;
+# - rest_fades, mirror_fades, fades_at_each: P(r) x tends to x for large r and to 0 for small r;
+# - unbounded_spectral_theorem: each self-adjoint A with a dense domain has exactly one spectral family, and A x is the integral.
 # [WHY] A is not defined on all of E, so the proof of step_small in spectral_sums.obt, which uses T D for the projection D, does not work here; the bound comes
 # from graph_bound.obt instead, which needs only that the domain is dense.
 use "spectral_sums.obt";
@@ -319,5 +321,99 @@ Schema mirror_fades (G : Relation E) (P : Family) (p : IsSpectralFamilyOf E G P)
           (fle_trans Reals (graphValue E w (- v)) (sqnorm w +_R sqnorm v) (sqnorm w +_R sqnorm z) b
             (shorter_second E (P (-_R r)) ((fst f) (-_R r)) (fn (x : Vec) => family_twice E P f (-_R r) x) w z)))
     qed) ;
+
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let Family := (Pi (r : Real) -> Operator E) ;
+
+# ---- A x as an integral ----
+
+# For x in the domain and c > 0 there is an r such that |A x - sum|^2 <= c for all sums from a number below -r to one above r with steps of at most e, if
+# e^2 |x|^2 <= c/4.
+# Example: A(x1, x2, ...) = (x1, 2 x2, 3 x3, ...) on l^2 with the domain where this is in l^2, and its family (SplitsGraph).
+# Counterexample: the same family and the graph of 2 A.
+abbrevFm IsGraphIntegral (G : Relation E) (P : Family) :=
+  (Forall (x z : Vec) (g : G x z) (c : Real) (c0 : pos E c) ->
+    (Exists (r : Real) *
+      (Forall (t a : (Pi (n : Nat) -> Real)) (e : Real) (e0 : pos E e) (b : StepsBelow Reals t e) (h : TagsBetween Reals t a) (N : Nat) (l : t zero <=_R -_R r)
+          (m : r <=_R t N) (k : e *_R e *_R sqnorm x <=_R quarterReal E c) -> dsq E z ((spectralSum E P t a N) x) <=_R c))) ;
+
+Schema rest_and_step (z u v : Vec) : vsub E u (vsub E u v) = v := (calc u - (u - v) = v by algebra) ;
+
+# z is near P(s) z - P(q) z if z - P(s) z and P(q) z are small
+Schema near_its_step (P : Family) (q s : Real) (z : Vec) (c : Real) (h : sqnorm (vsub E z ((P s) z)) <=_R quarterReal E c) (k : sqnorm ((P q) z) <=_R quarterReal E c)
+    : dsq E z ((stepOf E P q s) z) <=_R c :=
+  (dsq_near_trans E z ((P s) z) ((stepOf E P q s) z) c h
+    (transport Vec (v. sqnorm v <=_R quarterReal E c) ((P q) z) (vsub E ((P s) z) ((stepOf E P q s) z))
+      (eq_sym Vec (vsub E ((P s) z) ((stepOf E P q s) z)) ((P q) z) (rest_and_step E z ((P s) z) ((P q) z))) k)) ;
+
+# the last of two numbers
+Schema below_first (r r' s : Real) (h : fmax Reals r r' <=_R s) : r <=_R s := fle_trans Reals r (fmax Reals r r') s (fle_max_left Reals r r') h ;
+Schema below_second (r r' s : Real) (h : fmax Reals r r' <=_R s) : r' <=_R s := fle_trans Reals r' (fmax Reals r r') s (fle_max_right Reals r r') h ;
+Schema mirrored_below (r q : Real) (h : q <=_R -_R r) : r <=_R -_R q :=
+  fle_eq Reals (-_R (-_R r)) r (-_R q) (-_R q) (group_neg_neg R r) (refl (-_R q)) (fle_neg Reals q (-_R r) h) ;
+
+Schema graph_integral (G : Relation E) (h : SymmetricGraph E G) (l : IsGraphSubspace E G) (o : DenseDomain E G) (P : Family) (p : IsSpectralFamilyOf E G P)
+    (u : FadesAtEach E (familyRest E P)) (v : FadesAtEach E (familyMirror E P)) : IsGraphIntegral E G P :=
+  (fn (x z : Vec) (g : G x z) (c : Real) (c0 : pos E c) =>
+    proof
+      let q := (quarterReal E c)
+      have q0 : pos E q by fquarter_pos Reals c c0
+      show (Exists (r : Real) *
+          (Forall (t a : (Pi (n : Nat) -> Real)) (e : Real) (e0 : pos E e) (b : StepsBelow Reals t e) (h : TagsBetween Reals t a) (N : Nat) (l : t zero <=_R -_R r)
+              (m : r <=_R t N) (k : e *_R e *_R sqnorm x <=_R quarterReal E c) -> dsq E z ((spectralSum E P t a N) x) <=_R c)) by
+        (exists_elim
+          (r. i. (exists_elim
+              (r'. j. (exists_intro
+                  (r. (Forall (t a : (Pi (n : Nat) -> Real)) (e : Real) (e0 : pos E e) (b : StepsBelow Reals t e) (h : TagsBetween Reals t a) (N : Nat)
+                      (l : t zero <=_R -_R r) (m : r <=_R t N) (k : e *_R e *_R sqnorm x <=_R quarterReal E c) -> dsq E z ((spectralSum E P t a N) x) <=_R c))
+                  (fmax Reals r r')
+                  (fn (t a : (Pi (n : Nat) -> Real)) (e : Real) (e0 : pos E e) (b : StepsBelow Reals t e) (y : TagsBetween Reals t a) (N : Nat)
+                      (n : t zero <=_R -_R fmax Reals r r') (m : fmax Reals r r' <=_R t N) (k : e *_R e *_R sqnorm x <=_R quarterReal E c) =>
+                    (dsq_near_trans E z ((stepOf E P (t zero) (t N)) z) ((spectralSum E P t a N) x) c
+                      (near_its_step E P (t zero) (t N) z q (i (t N) (below_first E r r' (t N) m))
+                        (transport Real (s. sqnorm ((P s) z) <=_R quarterReal E q) (-_R (-_R t zero)) (t zero) (group_neg_neg R (t zero))
+                          (j (-_R t zero) (below_second E r r' (-_R t zero) (mirrored_below E (fmax Reals r r') (t zero) n)))))
+                      (fle_trans Reals (dsq E ((stepOf E P (t zero) (t N)) z) ((spectralSum E P t a N) x)) (e *_R e *_R sqnorm ((stepOf E P (t zero) (t N)) x)) q
+                        (graph_sum_near E G h l o P p t a e e0 b y N x z g)
+                        (fle_trans Reals (e *_R e *_R sqnorm ((stepOf E P (t zero) (t N)) x)) (e *_R e *_R sqnorm x) q
+                          (fmul_le Reals (sqnorm ((stepOf E P (t zero) (t N)) x)) (sqnorm x) (e *_R e) (fsquare_nonneg Reals e)
+                            (step_contracts E (stepOf E P (t zero) (t N)) (step_symmetric E P (fst (fst p)) (t zero) (t N))
+                              (fn (x : Vec) => step_twice E P (fst (fst p)) (t zero) (t N) (first_is_least Reals t e b N) x) x)) k))))))
+              (v z (quarterReal E q) (fquarter_pos Reals q q0))))
+          (u z (quarterReal E q) (fquarter_pos Reals q q0)))
+    qed) ;
+
+# P is the spectral family of A, no other family is one, P(r) x tends to x for large r and to 0 for small r, and A x is the integral of r with respect to P(r) x.
+# Example: the family of SplitsGraph.
+abbrevFm IsGraphResolution (G : Relation E) (P : Family) :=
+  Both (IsTheSpectralFamilyOf E G P) (Both (Both (FadesAtEach E (familyRest E P)) (FadesAtEach E (familyMirror E P))) (IsGraphIntegral E G P)) ;
+
+Schema graph_resolution (G : Relation E) (t : SelfAdjointGraph E G) (o : DenseDomain E G) (P : Family) (p : IsTheSpectralFamilyOf E G P) : IsGraphResolution E G P :=
+  proof
+    have f : IsProjectionFamily E P by fst (fst (fst p))
+    have l : IsGraphSubspace E G by selfadjoint_graph_linear E G t
+    have u : FadesAtEach E (familyRest E P) by fades_at_each E G o (familyRest E P) (rest_projections E P f) (rest_fades E G l P (fst p))
+    have v : FadesAtEach E (familyMirror E P) by fades_at_each E G o (familyMirror E P) (mirror_projections E P f) (mirror_fades E G P (fst p))
+    show IsGraphResolution E G P by
+      (both (IsTheSpectralFamilyOf E G P) (Both (Both (FadesAtEach E (familyRest E P)) (FadesAtEach E (familyMirror E P))) (IsGraphIntegral E G P)) p
+        (both (Both (FadesAtEach E (familyRest E P)) (FadesAtEach E (familyMirror E P))) (IsGraphIntegral E G P)
+          (both (FadesAtEach E (familyRest E P)) (FadesAtEach E (familyMirror E P)) u v) (graph_integral E G (fst t) l o P (fst p) u v)))
+  qed ;
+
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+open inner_signs E ;
+let Family := (Pi (r : Real) -> Operator E) ;
+
+# The spectral theorem: each self-adjoint operator with a dense domain on a Hilbert space is the integral of its one spectral family, if some scalar s has Im s
+# not 0.
+Schema unbounded_spectral_theorem (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
+    (d : DenseDomain E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) : (Exists (P : Family) * IsGraphResolution E G P) :=
+  (exists_elim (P. p. (exists_intro (P. IsGraphResolution E G P) P (graph_resolution E G t d P p))) (graph_family_exists em E uc h G t d s n)) ;
 
 End ;
