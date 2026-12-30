@@ -272,6 +272,9 @@ functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/closed_operator | Closed operators and their resolvent set
 functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
+functional_analysis/time_family | Families of operators and semigroups
+functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
+functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space

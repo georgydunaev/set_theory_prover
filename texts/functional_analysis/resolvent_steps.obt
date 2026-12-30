@@ -547,20 +547,20 @@ Schema two_half_slopes (t : Scalar) (x y : Vec E) : x -_E (half * t) y -_E (half
     =_E x -_E (half * t + half * t) y          by sym add_scaled K E (half * t) (half * t) y
     =_E x -_E t y                              by fhalf_sum K t in Scalar ;
 
-# |L (L x) - (x - a y - a y)| <= 1 c + (c + c), if L x is near x - a y and a L y is near a y, both up to c
-Schema second_twice (L : Fun K E E) (l : IsLinear K E E L) (b : BoundedBy K E E L 1) (a c : Scalar) (x y : Vec E)
-    (n : IsNear K E c (L x) (x -_E a y)) (n' : IsNear K E c (a \Scaling_E L y) (a y))
-    : IsNear K E (1 * c + (c + c)) (L (L x)) (x -_E a y -_E a y) :=
+# |L (L x) - (x - a y - a y)| <= 1 c + (c + c'), if L x is near x - a y up to c and a L y is near a y up to c'
+Schema second_twice (L : Fun K E E) (l : IsLinear K E E L) (b : BoundedBy K E E L 1) (a c c' : Scalar) (x y : Vec E)
+    (n : IsNear K E c (L x) (x -_E a y)) (n' : IsNear K E c' (a \Scaling_E L y) (a y))
+    : IsNear K E (1 * c + (c + c')) (L (L x)) (x -_E a y -_E a y) :=
   proof
     have moved : L (x -_E a y) =_E L x -_E a \Scaling_E L y by
       calc L (x -_E a y)
         =_E L x -_E L (a y)            by linear_sub K E E L l x (a y)
         =_E L x -_E a \Scaling_E L y   by ((snd l) a) y
-    show IsNear K E (1 * c + (c + c)) (L (L x)) (x -_E a y -_E a y) by
-      near_trans K E (1 * c) (c + c) (L (L x)) (L x -_E a \Scaling_E L y) (x -_E a y -_E a y)
+    show IsNear K E (1 * c + (c + c')) (L (L x)) (x -_E a y -_E a y) by
+      near_trans K E (1 * c) (c + c') (L (L x)) (L x -_E a \Scaling_E L y) (x -_E a y -_E a y)
         (near_replaced K E (1 * c) (L (L x)) (L (L x)) (L (x -_E a y)) (L x -_E a \Scaling_E L y) (refl (L (L x))) moved
           (near_through K E L l 1 (fst (fzero_lt_one K)) b c (L x) (x -_E a y) n))
-        (near_difference K E c c (L x) (x -_E a y) (a \Scaling_E L y) (a y) n n')
+        (near_difference K E c c' (L x) (x -_E a y) (a \Scaling_E L y) (a y) n n')
   qed ;
 
 Schema doubled_second (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : IsGoodFamily K E (x. y. G x y) S)
@@ -575,7 +575,7 @@ Schema doubled_second (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g :
       transport Scalar (r. IsNear K E (r * (a * |z|_E)) (a \Scaling_E (S a) y) (a \Scaling_E y)) (|a|) a (fabs_of_nonneg K a a0)
         (near_scaled K E a (a * |z|_E) ((S a) y) y (h a a0 y z (snd i)))
     have twice : IsNear K E (1 * c + (c + c)) (((doubled K E S) t) x) (x -_E a \Scaling_E y -_E a \Scaling_E y) by
-      second_twice K E (S a) (fst ((fst g) a a0)) (snd ((fst g) a a0)) a c x y (k a a0 x y z i) slope
+      second_twice K E (S a) (fst ((fst g) a a0)) (snd ((fst g) a a0)) a c c x y (k a a0 x y z i) slope
     show IsNear K E (t * (t * |z|_E)) (((doubled K E S) t) x) (x -_E t y) by
       near_less K E (1 * c + (c + c)) (t * (t * |z|_E)) (second_numbers K E t (|z|_E) t0 (norm_nonneg K E z)) (((doubled K E S) t) x)
         (x -_E t y)
