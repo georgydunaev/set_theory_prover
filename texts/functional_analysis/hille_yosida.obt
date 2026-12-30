@@ -1,0 +1,350 @@
+# texts/functional_analysis/hille_yosida.obt
+# The theorem of Hille and Yosida for contraction semigroups on a Banach space E. A is an operator with a dense domain, given by its graph G, whose
+# resolvents J(h) = (1 + h A)^(-1) exist for all h > 0 with |J(h) w| <= |w|. Then there is exactly one contraction semigroup T(t) = e^(-t A):
+#   T(t) x = lim J(t / 2^k)^(2^k) x.
+#
+# How to read the names:
+#   IsStepFamily G J, doubledSteps J k, IsTwice   the resolvents, S(k, t) = J(t / 2^k)^(2^k), and A x = y with A y = z (resolvent_steps.obt)
+#   IsStepLimit J T         S(k, t) x -> T(t) x for all t >= 0 and all x
+#   IsGeneratedBy G T       T is a strongly continuous contraction semigroup, and T(t) x = x - t y + o(t) holds exactly for the pairs G x y;
+#                           so -A is the generator of T, domain included
+# Proved:
+# - hille_yosida: such a T exists; the definition IsGeneratedBy lists its properties;
+# - generated_unique: there is only one, and it is the limit of the S(k, t), for every family J of resolvents;
+# - generated_keeps_graph: A T(t) x = T(t) A x for x in the domain;
+# - limit_commutes: a bounded linear operator that commutes with the J(h) commutes with the T(t);
+# - limit_start, limit_second: |T(t) x - x| <= t |A x| and |T(t) x - (x - t A x)| <= t^2 |A^2 x|.
+#
+# [WHY] That the limit has -A as its generator needs no derivative of T: limit_second gives it on the domain of A^2, and limit_start carries it over to the domain of A.
+# [WHY] A larger domain is impossible because 1 + A is onto: if T has the slope y at x, take a with a + A a = x + y; for d = x - a the slope is -d,
+# so T(h) d is about (1 + h) d, and |T(h) d| <= |d| leaves only d = 0 (slope_in_graph).
+# Compared with the books: they write the generator as -A and ask |(s + A)^(-1)| <= 1/s for all s > 0; with h = 1/s this is the bound of J(h).
+# The converse, that the generator of a contraction semigroup has these resolvents, is not proved here; it needs an integral over all times.
+# Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice, as T(t) x is a function of t and x).
+use "resolvent_steps.obt";
+use "dense_convergence.obt";
+use "geometric_tails.obt";
+use "spectral_radius_theorem.obt";
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# ---- sequences ----
+
+Schema halves_next (c : Scalar) (n : Nat) : powered K half c (succ n) + powered K half c (succ n) = powered K half c n :=
+  fhalf_sum K (powered K half c n) ;
+
+# |u(n + j) - u(n)| + 2 c/2^(n + j) <= 2 c/2^n, if |u(k) - u(k + 1)| <= c/2^k
+Schema halving_tail (c : Scalar) (u : NormSequence K E)
+    (h : (Forall (k : Nat) -> IsNear K E (powered K half c k) (u k) (u (succ k)))) (n j : Nat)
+    : |u (nadd n j) -_E u n|_E + (powered K half c (nadd n j) + powered K half c (nadd n j)) <= powered K half c n + powered K half c n :=
+  (nat_rec
+    (j. |u (nadd n j) -_E u n|_E + (powered K half c (nadd n j) + powered K half c (nadd n j)) <= powered K half c n + powered K half c n)
+    (fle_of_eq K (|u n -_E u n|_E + (powered K half c n + powered K half c n)) (powered K half c n + powered K half c n)
+      (calc |u n -_E u n|_E + (powered K half c n + powered K half c n)
+        = |0_E|_E + (powered K half c n + powered K half c n)
+            by (norm_eq K E (u n -_E u n) 0_E (group_neg_right (vecs E) (u n))) at |u n -_E u n|_E
+        = 0 + (powered K half c n + powered K half c n)  by norm_zero K E
+        = powered K half c n + powered K half c n        by gzero_left Group (powered K half c n + powered K half c n)))
+    (j. i. (calc |u (succ (nadd n j)) -_E u n|_E + (powered K half c (succ (nadd n j)) + powered K half c (succ (nadd n j)))
+        = |u (succ (nadd n j)) -_E u n|_E + powered K half c (nadd n j)  by halves_next K E c (nadd n j)
+        <= powered K half c (nadd n j) + |u (nadd n j) -_E u n|_E + powered K half c (nadd n j)
+            by (fle_add K (|u (succ (nadd n j)) -_E u n|_E) (powered K half c (nadd n j) + |u (nadd n j) -_E u n|_E) (powered K half c (nadd n j))
+              (near_trans K E (powered K half c (nadd n j)) (|u (nadd n j) -_E u n|_E) (u (succ (nadd n j))) (u (nadd n j)) (u n)
+                (near_flip K E (powered K half c (nadd n j)) (u (nadd n j)) (u (succ (nadd n j))) (h (nadd n j)))
+                (fle_refl K (|u (nadd n j) -_E u n|_E))))
+        = |u (nadd n j) -_E u n|_E + (powered K half c (nadd n j) + powered K half c (nadd n j))  by algebra
+        <= powered K half c n + powered K half c n  by i))
+    j) ;
+
+Schema halving_near (c : Scalar) (c0 : 0 <= c) (u : NormSequence K E)
+    (h : (Forall (k : Nat) -> IsNear K E (powered K half c k) (u k) (u (succ k)))) (n j : Nat)
+    : IsNear K E (powered K half c n + powered K half c n) (u (nadd n j)) (u n) :=
+  proof
+    let r := (powered K half c (nadd n j))
+    have r0 : 0 <= r by powered_nonneg K half (half_factor K) c c0 (nadd n j)
+    show |u (nadd n j) -_E u n|_E <= powered K half c n + powered K half c n by
+      calc |u (nadd n j) -_E u n|_E
+        <= |u (nadd n j) -_E u n|_E + (r + r)       by fle_add_nonneg K (|u (nadd n j) -_E u n|_E) (r + r) (fadd_nonneg K r r r0 r0)
+        <= powered K half c n + powered K half c n  by halving_tail K E c u h n j
+  qed ;
+
+# a bound for all terms holds for the limit
+Schema limit_stays_near (u : NormSequence K E) (a b : Vec E) (r : Scalar) (l : HasLimit K E u a)
+    (n : (Forall (k : Nat) -> IsNear K E r (u k) b)) : IsNear K E r a b :=
+  proof
+    have room : (Forall (d : Scalar) (d0 : 0 < d) -> |a -_E b|_E <= r + d) by
+      proof
+        take (d : Scalar) (d0 : 0 < d)
+        obtain N where g : (Forall (k : Nat) -> IsNear K E d (u (nadd N k)) a) by (l d) d0
+        show |a -_E b|_E <= r + d by
+          calc |a -_E b|_E
+            <= d + r
+                by (near_trans K E d r a (u (nadd N zero)) b (near_flip K E d (u (nadd N zero)) a (g zero)) (n (nadd N zero)))
+            = r + d  by gcomm Group d r
+      qed
+    show IsNear K E r a b by fle_with_room K (|a -_E b|_E) r room
+  qed ;
+
+# two bounded linear maps that agree on a dense set are equal
+Schema same_from_dense (P Q : Fun K E E) (l : IsLinear K E E P) (m : IsLinear K E E Q) (b : BoundedBy K E E P 1)
+    (d : BoundedBy K E E Q 1) (U : (Pi (x : Vec E) -> prop)) (dense : MeetsEachBall K E U)
+    (h : (Forall (u : Vec E) (i : U u) -> P u =_E Q u)) (x : Vec E) : P x =_E Q x :=
+  proof
+    have near : (Forall (e : Scalar) (e0 : 0 < e) -> IsNear K E e (P x) (Q x)) by
+      proof
+        take (e : Scalar) (e0 : 0 < e)
+        obtain (u : Vec E) where i : U u and g : IsNear K E (half * e) u x by (dense x) (half * e) (fhalf_of_pos K e e0)
+        have one : 1 * (half * e) + 1 * (half * e) = e by
+          calc 1 * (half * e) + 1 * (half * e) = half * e + half * e by algebra = e by fhalf_sum K e
+        have right : IsNear K E (1 * (half * e)) (P u) (Q x) by
+          near_replaced K E (1 * (half * e)) (Q u) (P u) (Q x) (Q x) (eq_sym (Vec E) (P u) (Q u) (h u i)) (refl (Q x))
+            (near_through K E Q m 1 (fst (fzero_lt_one K)) d (half * e) u x g)
+        show IsNear K E e (P x) (Q x) by
+          transport Scalar (r. IsNear K E r (P x) (Q x)) (1 * (half * e) + 1 * (half * e)) e one
+            (near_trans K E (1 * (half * e)) (1 * (half * e)) (P x) (P u) (Q x)
+              (near_through K E P l 1 (fst (fzero_lt_one K)) b (half * e) x u (near_flip K E (half * e) u x g)) right)
+      qed
+    show P x =_E Q x by near_equal K E (P x) (Q x) near
+  qed ;
+
+# if S(k) v -> T v for all v, and u(k) -> a, then S(k) u(k) -> T a
+Schema limit_along_operators (S : OperatorSequence K E E) (l : AllLinearOperators K E E S)
+    (b : (Forall (k : Nat) -> BoundedBy K E E (S k) 1)) (T : Fun K E E) (p : IsPointwiseLimit K E E S T)
+    (u : NormSequence K E) (a : Vec E) (h : HasLimit K E u a) : HasLimit K E (fn (k : Nat) => (S k) (u k)) (T a) :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (eventually_map
+      (k. Both (IsNear K E (half * e) (u k) a) (IsNear K E (half * e) ((S k) a) (T a)))
+      (k. IsNear K E e ((S k) (u k)) (T a))
+      (k. n. (transport Scalar (r. IsNear K E r ((S k) (u k)) (T a)) (1 * (half * e) + half * e) e
+          (calc 1 * (half * e) + half * e = half * e + half * e by algebra = e by fhalf_sum K e)
+          (near_trans K E (1 * (half * e)) (half * e) ((S k) (u k)) ((S k) a) (T a)
+            (near_through K E (S k) (l k) 1 (fst (fzero_lt_one K)) (b k) (half * e) (u k) a (fst n))
+            (snd n))))
+      (eventually_both (k. IsNear K E (half * e) (u k) a) (k. IsNear K E (half * e) ((S k) a) (T a))
+        ((h (half * e)) (fhalf_of_pos K e e0))
+        (((p a) (half * e)) (fhalf_of_pos K e e0))))) ;
+
+# if u(k) -> a and |u(k) - v(k)| -> 0, then v(k) -> a
+Schema limit_of_near (u v : NormSequence K E) (a : Vec E) (h : HasLimit K E u a)
+    (n : (Forall (e : Scalar) (e0 : 0 < e) -> Eventually (k. IsNear K E e (u k) (v k)))) : HasLimit K E v a :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (eventually_map
+      (k. Both (IsNear K E (half * e) (u k) (v k)) (IsNear K E (half * e) (u k) a))
+      (k. IsNear K E e (v k) a)
+      (k. m. (transport Scalar (r. IsNear K E r (v k) a) (half * e + half * e) e (fhalf_sum K e)
+          (near_trans K E (half * e) (half * e) (v k) (u k) a (near_flip K E (half * e) (u k) (v k) (fst m)) (snd m))))
+      (eventually_both (k. IsNear K E (half * e) (u k) (v k)) (k. IsNear K E (half * e) (u k) a)
+        ((n (half * e)) (fhalf_of_pos K e e0))
+        ((h (half * e)) (fhalf_of_pos K e e0))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+Schema halves_vanish (complete : SupremumLaw K) (c : Scalar) (c0 : 0 <= c) (e : Scalar) (e0 : 0 < e)
+    : Eventually (k. powered K half c k <= e) :=
+  (exists_elim
+    (N. g. (exists_intro (N. (Forall (k : Nat) -> powered K half c (nadd N k) <= e)) N
+        (fn (k : Nat) => fle_trans K (powered K half c (nadd N k)) (powered K half c N) e
+            (powered_decreases K half (half_factor K) c c0 N k) g)))
+    (powered_small em K complete half (half_factor K) c c0 e e0)) ;
+
+Schema halving_cauchy (complete : SupremumLaw K) (c : Scalar) (c0 : 0 <= c) (u : NormSequence K E)
+    (h : (Forall (k : Nat) -> IsNear K E (powered K half c k) (u k) (u (succ k)))) : IsNormCauchy K E u :=
+  proof
+    take (e : Scalar) (e0 : 0 < e)
+    let q := (half * (half * e))
+    have q0 : 0 < q by fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)
+    obtain N where g : powered K half c N <= q by powered_small em K complete half (half_factor K) c c0 q q0
+    have near : (Forall (j : Nat) -> IsNear K E (half * e) (u (nadd N j)) (u N)) by
+      (fn (j : Nat) =>
+        (calc |u (nadd N j) -_E u N|_E
+          <= powered K half c N + powered K half c N  by halving_near K E c c0 u h N j
+          <= q + q                                    by fle_add_both K (powered K half c N) q (powered K half c N) q g g
+          = half * e                                  by fhalf_sum K (half * e)))
+    show (Exists (N : Nat) * (Forall (i j : Nat) -> IsNear K E e (u (nadd N i)) (u (nadd N j)))) with N by
+      (fn (i j : Nat) =>
+        transport Scalar (r. IsNear K E r (u (nadd N i)) (u (nadd N j))) (half * e + half * e) e (fhalf_sum K e)
+          (near_trans K E (half * e) (half * e) (u (nadd N i)) (u N) (u (nadd N j)) (near i) (near_flip K E (half * e) (u (nadd N j)) (u N) (near j))))
+  qed ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# ---- dense domains ----
+
+# x is in the domain of A, the operator with the graph G.
+# Example: for the derivative A on the continuous functions on R: x is differentiable with a continuous derivative.
+abbrevTerm domainOf (G(x : Vec E)(y : Vec E) : prop) : (Pi (x : Vec E) -> prop) := (fn (x : Vec E) => (Exists (y : Vec E) * G x y)) ;
+
+# x is in the domain of A^2.
+# Example: for the derivative A on the continuous functions on R: x has two continuous derivatives.
+abbrevTerm squareDomainOf (G(x : Vec E)(y : Vec E) : prop) : (Pi (x : Vec E) -> prop) :=
+  (fn (x : Vec E) => (Exists (y z : Vec E) * IsTwice K E (x. y. G x y) x y z)) ;
+
+# T(t) x -> x for t -> 0, if this holds with a rate on a dense domain and |T(t) x| <= |x|
+Schema continuous_from_start (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E)
+    (l : (Forall (t : Scalar) (t0 : 0 <= t) -> IsLinear K E E (T t))) (b : IsContraction K E T)
+    (h : StartsSlowly K E (x. y. G x y) T) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    : StronglyContinuous K E T :=
+  proof
+    take (x : Vec E) (e : Scalar) (e0 : 0 < e)
+    let q := (half * (half * e))
+    have q0 : 0 < q by fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)
+    obtain (u : Vec E) where i : (domainOf K E (x. y. G x y)) u and near : IsNear K E q u x by (dense x) q q0
+    obtain (y : Vec E) where g : G u y by i
+    obtain (d : Scalar) where d0 : 0 < d and short : |y|_E * d <= half * e by
+      short_enough K (|y|_E) (norm_nonneg K E y) (half * e) (fhalf_of_pos K e e0)
+    have number : 1 * q + half * e + q = e by
+      calc 1 * q + half * e + q
+        = half * e + (q + q)       by algebra
+        = half * e + half * e      by fhalf_sum K (half * e)
+        = e                        by fhalf_sum K e
+    have all : (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E e ((T t) x) x) by
+      proof
+        take (t : Scalar) (t0 : 0 <= t) (i : t <= d)
+        have rate : t * |y|_E <= half * e by
+          calc t * |y|_E
+            <= d * |y|_E  by fmul_le_right K t d (|y|_E) (norm_nonneg K E y) i
+            = |y|_E * d   by rmul_comm Ring d (|y|_E)
+            <= half * e   by short
+        have moved : IsNear K E (1 * q) ((T t) x) ((T t) u) by
+          near_through K E (T t) (l t t0) 1 (fst (fzero_lt_one K)) (b t t0) q x u (near_flip K E q u x near)
+        have start : IsNear K E (half * e) ((T t) u) u by near_less K E (t * |y|_E) (half * e) rate ((T t) u) u (h t t0 u y g)
+        show IsNear K E e ((T t) x) x by
+          transport Scalar (r. IsNear K E r ((T t) x) x) (1 * q + half * e + q) e number
+            (near_trans K E (1 * q + half * e) q ((T t) x) u x
+              (near_trans K E (1 * q) (half * e) ((T t) x) ((T t) u) u moved start) near)
+      qed
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E e ((T t) x) x)) with d by d0 and all
+  qed ;
+
+Schema steps_continuous (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) : StronglyContinuous K E J :=
+  continuous_from_start K E (x. y. G x y) J (fn (t : Scalar) (t0 : 0 <= t) => steps_linear K E (x. y. G x y) J s t t0)
+    (fn (t : Scalar) (t0 : 0 <= t) => step_bound K E (x. y. G x y) J s t t0) (steps_start K E (x. y. G x y) J s) dense ;
+
+# if the domain of A is dense, so is that of A^2: J(h) u is in it for u in the domain of A
+Schema square_domain_dense (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    : MeetsEachBall K E (squareDomainOf K E (x. y. G x y)) :=
+  proof
+    take (w : Vec E) (e : Scalar) (e0 : 0 < e)
+    have h0 : 0 < half * e by fhalf_of_pos K e e0
+    obtain (u : Vec E) where i : (domainOf K E (x. y. G x y)) u and near : IsNear K E (half * e) u w by (dense w) (half * e) h0
+    obtain (y : Vec E) where g : G u y by i
+    obtain (d : Scalar) where d0 : 0 < d and small : (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (half * e) ((J t) u) u)
+      by (steps_continuous K E (x. y. G x y) J s dense) u (half * e) h0
+    obtain (z : Vec E) where gz : G ((J d) y) z and rest : (J d) y +_E d z =_E y by step_forward K E (x. y. G x y) J s d d0 y
+    have twice : IsTwice K E (x. y. G x y) ((J d) u) ((J d) y) z by both (G ((J d) u) ((J d) y)) (G ((J d) y) z)
+      (step_keeps_graph K E (x. y. G x y) J s d (fst d0) u y g) gz
+    have member : (squareDomainOf K E (x. y. G x y)) ((J d) u) by
+      exists_intro (y. (Exists (z : Vec E) * IsTwice K E (x. y. G x y) ((J d) u) y z)) ((J d) y)
+        (exists_intro (z. IsTwice K E (x. y. G x y) ((J d) u) ((J d) y) z) z twice)
+    have close : IsNear K E e ((J d) u) w by
+      transport Scalar (r. IsNear K E r ((J d) u) w) (half * e + half * e) e (fhalf_sum K e)
+        (near_trans K E (half * e) (half * e) ((J d) u) u w (small d (fst d0) (fle_refl K d)) near)
+    show (Exists (v : Vec E) * Both ((squareDomainOf K E (x. y. G x y)) v) (IsNear K E e v w)) with ((J d) u) by member and close
+  qed ;
+
+# ---- the limit ----
+
+# The operators S(k, t) = J(t / 2^k)^(2^k) for k = 0, 1, 2, ... and one t.
+# Example: J(t) x = x / (1 + t) on R: x / (1 + t), x / (1 + t/2)^2, x / (1 + t/4)^4, ...
+abbrevTerm stepsAt (J : TimeFamily K E) (t : Scalar) : OperatorSequence K E E := (fn (k : Nat) => (doubledSteps K E J k) t) ;
+
+# J(t / 2^k)^(2^k) x -> T(t) x for k -> infinity, for all t >= 0 and all x.
+# Example: J(t) x = x / (1 + t) and T(t) x = e^(-t) x on R.
+# Counterexample: J(t) x = x / (1 + t) and T(t) x = x on R.
+abbrevFm IsStepLimit (J T : TimeFamily K E) :=
+  (Forall (t : Scalar) (t0 : 0 <= t) -> IsPointwiseLimit K E E (stepsAt K E J t) (T t)) ;
+
+Schema step_rate (t n : Scalar) (k : Nat)
+    : half * t * (half * t) * (powered K half 1 k * n) = powered K half (half * t * (half * t) * n) k :=
+  calc half * t * (half * t) * (powered K half 1 k * n)
+    = powered K half 1 k * (half * t * (half * t) * n)  by algebra
+    = powered K half (half * t * (half * t) * n) k      by sym powered_times K half (half * t * (half * t) * n) k ;
+
+# |S(k, t) x - S(k + 1, t) x| <= (t/2)^2 |A^2 x| / 2^k
+Schema steps_halve (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (g : IsTwice K E (x. y. G x y) x y z) (k : Nat)
+    : IsNear K E (powered K half (half * t * (half * t) * |z|_E) k) ((valuesAt K E E (stepsAt K E J t) x) k)
+      ((valuesAt K E E (stepsAt K E J t) x) (succ k)) :=
+  (transport Scalar
+    (r. IsNear K E r (((doubledSteps K E J k) t) x) (((doubledSteps K E J (succ k)) t) x))
+    (half * t * (half * t) * (powered K half 1 k * |z|_E))
+    (powered K half (half * t * (half * t) * |z|_E) k)
+    (step_rate K E t (|z|_E) k)
+    (doubled_next K E (x. y. G x y) (doubledSteps K E J k) (powered K half 1 k)
+      (doubled_steps_split K E (x. y. G x y) J s k) t t0 x y z g)) ;
+
+Schema steps_at_linear (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (t : Scalar) (t0 : 0 <= t) : AllLinearOperators K E E (stepsAt K E J t) :=
+  (fn (k : Nat) => fst ((fst (doubled_steps_good K E (x. y. G x y) J s k)) t t0)) ;
+
+Schema steps_at_bound (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (t : Scalar) (t0 : 0 <= t) (k : Nat) : BoundedBy K E E ((stepsAt K E J t) k) 1 :=
+  snd ((fst (doubled_steps_good K E (x. y. G x y) J s k)) t t0) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+Schema square_steps_cauchy (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (t : Scalar) (t0 : 0 <= t) (x y z : Vec E)
+    (g : IsTwice K E (x. y. G x y) x y z) : IsNormCauchy K E (valuesAt K E E (stepsAt K E J t) x) :=
+  (halving_cauchy em K E complete (half * t * (half * t) * |z|_E)
+    (fmul_nonneg K (half * t * (half * t)) (|z|_E)
+      (fmul_nonneg K (half * t) (half * t) (half_time K E t t0) (half_time K E t t0))
+      (norm_nonneg K E z))
+    (valuesAt K E E (stepsAt K E J t) x)
+    (fn (k : Nat) => steps_halve K E (x. y. G x y) J s t t0 x y z g k)) ;
+
+Schema steps_at_cauchy (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (t : Scalar)
+    (t0 : 0 <= t) (x : Vec E) : IsNormCauchy K E (valuesAt K E E (stepsAt K E J t) x) :=
+  (cauchy_everywhere K E E (stepsAt K E J t) (steps_at_linear K E (x. y. G x y) J s t t0) 1 (fst (fzero_lt_one K))
+    (fn (k : Nat) => steps_at_bound K E (x. y. G x y) J s t t0 k)
+    (squareDomainOf K E (x. y. G x y))
+    (square_domain_dense K E (x. y. G x y) J s dense)
+    (fn (u : Vec E) (i : (squareDomainOf K E (x. y. G x y)) u) =>
+      (exists_elim
+        (y. j. exists_elim (z. g. square_steps_cauchy em K E complete (x. y. G x y) J s t t0 u y z g) j)
+        i))
+    x) ;
+
+# the limits, for |t| in place of t, so that there is one for every number t
+Schema step_limit_exists (complete : SupremumLaw K) (B : IsBanach K E) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))
+    (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    : (Exists (T : TimeFamily K E) * Both (FamilyLinear K E T) (IsStepLimit K E J T)) :=
+  proof
+    let Rel := (fn (p : (Sigma (t : Scalar) * Vec E)) (y : Vec E) => HasLimit K E (valuesAt K E E (stepsAt K E J (|fst p|)) (snd p)) y)
+    have single : (Forall (p : (Sigma (t : Scalar) * Vec E)) -> (Exists (y : Vec E) * Both ((Rel p) y) (Forall (z : Vec E) (k : (Rel p) z) -> z =_E y))) by
+      proof
+        take (p : (Sigma (t : Scalar) * Vec E))
+        obtain (y : Vec E) where l : HasLimit K E (valuesAt K E E (stepsAt K E J (|fst p|)) (snd p)) y by
+          B (valuesAt K E E (stepsAt K E J (|fst p|)) (snd p))
+            (steps_at_cauchy em K E complete (x. y. G x y) J s dense (|fst p|) (fabs_nonneg K (fst p)) (snd p))
+        have only : (Forall (z : Vec E) (k : (Rel p) z) -> z =_E y) by
+          (fn (z : Vec E) (k : (Rel p) z) => limit_is_unique K E (valuesAt K E E (stepsAt K E J (|fst p|)) (snd p)) z y k l)
+        show (Exists (y : Vec E) * Both ((Rel p) y) (Forall (z : Vec E) (k : (Rel p) z) -> z =_E y)) with y by l and only
+      qed
+    obtain F where f : (Forall (p : (Sigma (t : Scalar) * Vec E)) -> (Rel p) (F p)) by (uc Rel) single
+    let T := (fn (t : Scalar) (x : Vec E) => F (pair (t. Vec E) t x))
+    have values : (Forall (t : Scalar) -> IsPointwiseLimit K E E (stepsAt K E J (|t|)) (T t)) by
+      (fn (t : Scalar) (x : Vec E) => f (pair (t. Vec E) t x))
+    have linear : FamilyLinear K E T by
+      (fn (t : Scalar) => limit_linear K E E (stepsAt K E J (|t|)) (steps_at_linear K E (x. y. G x y) J s (|t|) (fabs_nonneg K t)) (T t) (values t))
+    have limits : IsStepLimit K E J T by
+      (fn (t : Scalar) (t0 : 0 <= t) =>
+        transport Scalar (r. IsPointwiseLimit K E E (stepsAt K E J r) (T t)) (|t|) t (fabs_of_nonneg K t t0) (values t))
+    show (Exists (T : TimeFamily K E) * Both (FamilyLinear K E T) (IsStepLimit K E J T)) with T by linear and limits
+  qed ;
+
+End ;

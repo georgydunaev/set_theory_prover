@@ -120,14 +120,6 @@ Schema drift_back (E : NormedSpace K) (x' x u u' : Vec E) (s t : Scalar)
     =_E x' -_E x -_E (t - s) u  by algebra ;
 Schema error_before (C N d : Scalar) : d * (N * d) + d * (C * d + 0) = (C + N) * (d * d) :=
   calc d * (N * d) + d * (C * d + 0) = (C + N) * (d * d) by algebra ;
-Schema multiple_below (E : NormedSpace K) (d : Scalar) (d0 : 0 <= d) (v : Vec E) (c : Scalar) (h : |v|_E <= c)
-    : |d v|_E <= d * c :=
-  (fle_eq K (|d| * |v|_E) (|d v|_E) (d * c) (d * c)
-    (eq_sym Scalar (|d v|_E) (|d| * |v|_E) (norm_scaled K E d v))
-    (refl (d * c))
-    (transport Scalar (z. z * |v|_E <= d * c) d (|d|)
-      (eq_sym Scalar (|d|) d (fabs_of_nonneg K d d0))
-      (fmul_le K (|v|_E) c d d0 h))) ;
 Schema slope_after (E : NormedSpace K) (X A : Path K E) (a b C : Scalar) (h : HasVelocity K E X A a b C)
     (N : Scalar) (N0 : 0 <= N) (sp : SpeedBelow K E A a b N) (s y : Scalar) (i : a <= s) (j : s <= y) (l : y <= b)
     : |X y -_E X s -_E (y - s) \Scaling_E A s|_E <= (C + N) * (|y - s| * |y - s|) :=
