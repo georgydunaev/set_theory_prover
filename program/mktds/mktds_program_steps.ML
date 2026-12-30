@@ -1,0 +1,165 @@
+(* program/mktds/mktds_program_steps.ML: primitive recursive programs on trees, put together from parts: pairs, parts of the input, a choice between two
+   programs, and recursion on a numeral of PA. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   Choices: mktds_decision_programs.ML.dev.md.
+
+   A run is what one program does with one input: |- the program is one, |- the result is a tree, |- the program has this result for the input. *)
+use "mktds/mktds_tree_programs.ML";
+use "mktds/mktds_tree_proofs.ML";
+structure MKTDSProgramSteps =
+struct
+  local
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
+    structure A = MKTDSArithmetic
+    structure E = MKTDSArithmeticEquations
+    structure M = MKTDSArithmeticNumbers
+    structure T = MKTDSTreePrograms
+    val (element, member_set, trees, numerals, programs) = (A.element, A.member_set, M.trees, A.numerals, T.programs)
+    val [f, h, j, k, n] = List.map V ["f", "h", "j", "k", "n"]
+    val [vf, vh, vj, vk, vn] = List.map Var [f, h, j, k, n]
+  in
+    type run = {program : thm, result : thm, computes : thm}
+    fun is_tree u = mem u trees
+    fun is_program u = mem u programs
+    val computes = T.computes
+    fun result_of (r : run) = element (#result r)
+    fun program_of (r : run) = element (#program r)
+
+    (* ---- the seven kinds of programs, for the input of hx: |- x in trees ---- *)
+    fun input hx : run = let val x = element hx in {program = T.program 1 [], result = hx, computes = T.compute 1 (T.form 1 [], x, x) [member_set hx] [x] [hx]} end
+    fun constant hx ha : run =
+      let val (x, a) = (element hx, element ha)
+      in {program = T.program 0 [ha], result = ha, computes = T.compute 0 (T.form 0 [a], x, a) (List.map member_set [ha, hx]) [a, x] [ha, hx]} end
+    fun both hx (r1 : run) (r2 : run) : run =
+      let val (x, u, v) = (element hx, result_of r1, result_of r2)
+          val (p, q) = (program_of r1, program_of r2)
+          val hs = [#program r1, #program r2, hx, #result r1, #result r2]
+      in {program = T.program 4 [#program r1, #program r2], result = M.tree [#result r1, #result r2] (pair u v),
+          computes = T.compute 6 (T.form 4 [p, q], x, pair u v) (List.map member_set hs) [p, q, x, u, v] [#computes r1, #computes r2]} end
+    (* the program of (hj, hy, c) after the run r: c says that it has the result y for the result of r. After the identity nothing is put *)
+    fun after hx (r : run) (hj, hy, c) : run =
+      if program_of r = T.form 1 [] then {program = hj, result = hy, computes = c} else
+      let val (x, u, y) = (element hx, result_of r, element hy)
+          val (p, q) = (element hj, program_of r)
+          val hs = [hj, #program r, hx, #result r, hy]
+      in {program = T.program 5 [hj, #program r], result = hy, computes = T.compute 7 (T.form 5 [p, q], x, y) (List.map member_set hs) [p, q, x, u, y] [#computes r, c]} end
+    (* the parts of a result (s, t), from |- s in trees and |- t in trees *)
+    fun left hx r (hs, ht) = let val (s, t) = (element hs, element ht)
+      in after hx r (T.program 2 [], hs, T.compute 3 (T.form 2 [], pair s t, s) (List.map member_set [hs, ht]) [s, t] [hs, ht]) end
+    fun right hx r (hs, ht) = let val (s, t) = (element hs, element ht)
+      in after hx r (T.program 3 [], ht, T.compute 5 (T.form 3 [], pair s t, t) (List.map member_set [hs, ht]) [s, t] [hs, ht]) end
+    (* the runs for the leaves of a result that is made of pairs; hs: |- the leaves are trees *)
+    fun leaves hx hs (r : run) =
+      let fun go r = if List.exists (fn h => element h = result_of r) hs then [r] else case result_of r of
+              Node ("pair", _, [s, t]) => let val two = (M.tree hs s, M.tree hs t) in go (left hx r two) @ go (right hx r two) end
+            | _ => [r]
+      in go r end
+
+    (* ---- the result u, from known runs ----
+       A term without variables is a constant; a symbol with arguments has a program of its own, program_of_f, defined at its first use. *)
+    fun closed_term u = case u of Var _ => false | Node (_, [], us) => List.all closed_term us | _ => false
+    val closed_trees = ref [] : (expr * thm) list ref
+    fun closed_tree u = case List.find (fn (v, _) => v = u) (!closed_trees) of
+        SOME (_, th) => th | NONE => let val th = M.tree [] u in (closed_trees := (u, th) :: !closed_trees; th) end
+    val symbol_programs = ref [] : (string * (thm * thm)) list ref
+    fun tuple [u] = u | tuple (u :: us) = pair u (tuple us) | tuple [] = zero
+    fun tuple_tree hs = M.tree hs (tuple (List.map element hs))
+    val argument_names = List.map (fn i => V ("a" ^ Int.toString i)) [1, 2, 3, 4, 5, 6]
+    fun run_for hx known constants u : run =
+      case List.find (fn r => result_of r = u) known of
+        SOME r => r
+      | NONE => (case List.find (fn h => element h = u) constants of
+          SOME h => constant hx h
+        | NONE =>
+          if closed_term u then constant hx (closed_tree u) else case u of
+            Node ("pair", _, [s, t]) => both hx (run_for hx known constants s) (run_for hx known constants t)
+          | Node (f, [], us) =>
+              let val (hp, th) = symbol_program (f, length us)
+                  val rs = List.map (run_for hx known constants) us
+                  fun all_of [r] = r | all_of (r :: rs) = both hx r (all_of rs) | all_of [] = raise MKTDS "run_for"
+                  val c = List.foldl (fn (r, th) => allInE th (#result r)) (renamed_in (length us) th) rs
+              in after hx (all_of rs) (hp, M.tree (List.map #result rs) u, c) end
+          | _ => raise MKTDS "run_for: no program")
+    (* the quantifiers "for all x in trees" with new names, so that no term put for one of them is caught by another *)
+    and renamed_in n th = MKTDSArithmeticLaws.renamed th
+    and symbol_program (f, n) =
+      case List.find (fn (g, _) => g = f) (!symbol_programs) of
+        SOME (_, p) => p
+      | NONE =>
+          let
+            val xs = List.take (argument_names, n)
+            val hs = List.map (fn x => assume (is_tree (Var x))) xs
+            val hx = tuple_tree hs
+            val u = Node (f, [], List.map Var xs)
+            val e = unfold (body_variables u) u
+            val known = leaves hx hs (input hx)
+            val r = run_for hx known [] (definiens e)
+            val name = "program_of_" ^ f
+            val () = define_term (name, [], program_of r)
+            val () = constructors := !constructors @ [name]
+            val own = sym (unfold [] (sy name []))
+            val c = move (fn w => computes w (element hx) u) own (move (fn w => computes (program_of r) (element hx) w) (sym e) (#computes r))
+            val p = (move is_program own (#program r), List.foldr (fn (x, th) => allInI x trees th) c xs)
+          in (symbol_programs := (f, p) :: !symbol_programs; p) end
+    fun tuple_run hx [r] = r | tuple_run hx (r :: rs) = both hx r (tuple_run hx rs) | tuple_run _ [] = raise MKTDS "tuple_run"
+
+    (* ---- a program that exists ----
+       th: |- some j in programs. all x1 ... xn. facts --> computes j (tuple of the xi) y. use gets |- j in programs and the rest. *)
+    fun with_program th use = members (th, use)
+    fun some_program p (r : run) prove = exInI j (p vj) (#program r) prove
+    (* a result that is only known to exist: for |- j in programs and a run r *)
+    fun with_result hx r hj use = members (allInE (allInE T.programs_are_total hj) (#result r), fn (hy, c) => use (after hx r (hj, hy, c)))
+
+    (* ---- a choice ----
+       choice(j, k) has for the input (x, f) the result of j for x, if f is a leaf, else that of k for x. *)
+    val () = define_term ("program_choice", ["a", "b"], T.form 6 [T.form 5 [va, T.form 2 []], T.form 5 [vb, T.form 5 [T.form 2 [], T.form 2 []]]])
+    fun choice_of j k = sy "program_choice" [j, k]
+    val () = constructors := !constructors @ ["program_choice"]
+    val (hj, hk, hx, hf) = (assume (is_program vj), assume (is_program vk), assume (is_tree vx), assume (is_tree vf))
+    fun opened_choice j k = unfold [] (choice_of j k)
+    val choice_is_program = allInI j programs (allInI k programs (move is_program (sym (opened_choice vj vk))
+          (T.program 6 [T.program 5 [hj, T.program 2 []], T.program 5 [hk, T.program 5 [T.program 2 [], T.program 2 []]]])))
+    val (hy, ha, hb) = (assume (is_tree vy), assume (is_tree va), assume (is_tree vb))
+    (* the two programs of a recursion, and its runs *)
+    fun recursion_at_leaf (hj, hk) (hq, ht) l (hy, c) =          (* l: |- t is a leaf; c: |- computes j (q, t) y *)
+      let val (q, t) = (element hq, element ht)
+          val [p', t'] = [fresh (), fresh ()]
+          val x = pair q t
+          fun inside q1 t1 = conjs [set q1, T.leaf t1, eq x (pair q1 t1)]
+          val some = exI p' (ex t' (inside (Var p') (Var t'))) q (exI t' (inside q (Var t')) t (andIs [member_set hq, l, refl x]))
+          val base = close_def_with [p', t'] (T.base_input x) (orI2 (T.leaf x) some)
+          val (j, k) = (element hj, element hk)
+      in T.compute 8 (T.form 6 [j, k], x, element hy) (List.map member_set [hj, hk, M.tree [hq, ht] x, hy]) [j, k, x, element hy] [base, c] end
+    fun recursion_at_pair (hj, hk) (hq, hs, ht) (h1, c1) (h2, c2) (hy, c) =
+      let val us = List.map element [hj, hk, hq, hs, ht, h1, h2, hy]
+          val [j, k, q, s, t, _, _, y] = us
+      in T.compute 9 (T.form 6 [j, k], pair q (pair s t), y) (List.map member_set [hj, hk, hq, hs, ht, h1, h2, hy]) us [c1, c2, c] end
+    val choice_at_leaf =       (* all j k in programs, x f y in trees. f is a leaf --> computes j x y --> computes choice(j, k) (x, f) y *)
+      let val (l, c) = (assume (T.leaf vf), assume (computes vj vx vy))
+          val hq = M.tree [hx, hf] (pair vx vf)
+          val r = after hq (left hq (input hq) (hx, hf)) (hj, hy, c)
+          val th = recursion_at_leaf (#program r, T.program 5 [hk, T.program 5 [T.program 2 [], T.program 2 []]]) (hx, hf) l (hy, #computes r)
+          val th = move (fn w => computes w (pair vx vf) vy) (sym (opened_choice vj vk)) th
+      in List.foldr (fn ((x, t), th) => allInI x t th) (impIs [concl l, concl c] th) [(j, programs), (k, programs), (x, trees), (f, trees), (y, trees)] end
+    val choice_at_pair =       (* the same for f = (a, b), with k *)
+      let val c = assume (computes vk vx vy)
+          val hab = M.tree [ha, hb] (pair va vb)
+          val hq = M.tree [hx, hab] (pair vx (pair va vb))
+          val first = T.program 5 [hj, T.program 2 []]
+          val second = T.program 5 [hk, T.program 5 [T.program 2 [], T.program 2 []]]
+          val rec_ = T.program 6 [first, second]
+          fun part hs use = members (allInE (allInE T.programs_are_total rec_) (M.tree [hx, hs] (pair vx (element hs))), use)
+          val th = part ha (fn (h1, c1) => part hb (fn (h2, c2) =>
+            let val two = M.tree [h1, h2] (pair (element h1) (element h2))
+                val hw = M.tree [hq, two] (pair (element hq) (element two))
+                (* left after left, as the definition has it *)
+                val ll = T.program 5 [T.program 2 [], T.program 2 []]
+                val c_ll = T.compute 7 (T.form 5 [T.form 2 [], T.form 2 []], element hw, vx) (List.map member_set [T.program 2 [], T.program 2 [], hw, hq, hx])
+                             [T.form 2 [], T.form 2 [], element hw, element hq, vx]
+                             [T.compute 3 (T.form 2 [], element hw, element hq) (List.map member_set [hq, two]) [element hq, element two] [hq, two],
+                              T.compute 3 (T.form 2 [], element hq, vx) (List.map member_set [hx, hab]) [vx, pair va vb] [hx, hab]]
+                val whole = after hw {program = ll, result = hx, computes = c_ll} (hk, hy, c)
+            in recursion_at_pair (first, second) (hx, ha, hb) (h1, c1) (h2, c2) (hy, #computes whole) end))
+          val th = move (fn w => computes w (pair vx (pair va vb)) vy) (sym (opened_choice vj vk)) th
+      in List.foldr (fn ((x, t), th) => allInI x t th) (impI (concl c) th) [(j, programs), (k, programs), (x, trees), (a, trees), (b, trees), (y, trees)] end
+  end
+end;
