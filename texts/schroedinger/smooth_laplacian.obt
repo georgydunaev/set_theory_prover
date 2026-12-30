@@ -43,3 +43,38 @@ Schema laplacian_on_smooth (D : (Pi (j : Nat) -> (Pi (y : (rel (ring (cf_reals Z
     (several_directions_extend em Z rpart ipart join p E I w inv cp un uc G m B Q R s q l (fn (j : Nat) => (gadd (vecs E) (a j) (a j))) hE n nq d i J v cc cl ux uq up D h x (fn (j : Nat) => (gneg G (z j)))
       (fn (j : Nat) => (exists_elim (U. k. (doubled_directional_slope em Z rpart ipart join p E I w inv cp un uc G m B Q R s q l (a j) hE n nq d i J v cc cl ux uq up U (D j) k f (g j) (b j) x (z j) c (c2 j))) (h j))) r)) ;
 End ;
+
+# ---- K^r ----
+Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (r : Nat) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z)))))
+  (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop)) (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
+# For smooth f on K^r, A f is minus the sum of the second derivatives in the coordinates; here T(t) = e^(-tA), and x and z(j) are the classes of f and of its second
+# derivative g(j) in the coordinate with the number j.
+# Example: r = 1 and T(t) f the convolution of f with e^(-x^2/(4t)) / (4 pi t)^(1/2).
+# Counterexample: T(t) = 1 for all t, if r > 0.
+abbrevFm ExtendsLaplacian (T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) :=
+  (Forall (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (g : (Pi (j : Nat) -> (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r)))))) (b : (Forall (j : Nat) -> (PartsSecondDerivative Z (normedPower (cf_reals Z) r) rpart ipart (axis (cf_reals Z) r j) f (g j))))
+     (x : (el G)) (z : (Pi (j : Nat) -> (el G))) (c : ((R f) x)) (c2 : (Forall (j : Nat) -> ((R (g j)) (z j)))) -> (HasSlope0 (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) T x (gneg G (nat_rec (j. (el G)) (gzero G) (j. sum. (gadd G sum (z j))) r)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
+  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+  (cp : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice (el (vecs (normedPower (cf_reals Z) r))) (rel (ring (cf_reals Z)))))
+  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
+  (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
+  (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
+  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))))))
+  (cl : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) (ux : UniqueChoice (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))) (uq : UniqueChoice (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))) (rel (ring (cf_reals Z))))
+  (up : UniqueChoice (rel (ring (cf_reals Z))) (PairOf (cf_reals Z) (normedProduct (cf_reals Z) (fieldNormed (cf_reals Z)) (fieldNormed (cf_reals Z))) (fieldNormed (cf_reals Z)))) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+# On L^2(K^r) there is a self-adjoint A >= 0 with a dense domain that is minus the Laplacian on the smooth functions, and the heat semigroup e^(-tA).
+Schema power_laplacian (ch : (CountableChoice (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G)))) (cn : CountableChoice (Path (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq))) (ut : (UniqueChoice (Sigma (y : (rel (ring (cf_reals Z)))) * (el G)) (el G))) (uv : (UniqueChoice (el G) (el G))) (uz : (UniqueChoice (el G) (rel (cf_ring Z))))
+    : (Exists (T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) * (Both (IsHeatSemigroup Space n nq T) (ExtendsLaplacian Z rpart ipart r G m B Q R q n nq T))) :=
+  (exists_elim (D. h. (exists_intro (T. (Both (IsHeatSemigroup Space n nq T) (ExtendsLaplacian Z rpart ipart r G m B Q R q n nq T))) (familyProduct Space n nq D r)
+      (both (IsHeatSemigroup Space n nq (familyProduct Space n nq D r)) (ExtendsLaplacian Z rpart ipart r G m B Q R q n nq (familyProduct Space n nq D r))
+        (several_directions em Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral em Z complete rpart ipart join p J v r) (power_translated em (cf_reals Z) complete J v r) cp un uc G m B Q R s q (power_l2_laws em Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) hE n nq d i J v cc cl ux uq up D h cn ut r)
+        (fn (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (g : (Pi (j : Nat) -> (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r)))))) (b : (Forall (j : Nat) -> (PartsSecondDerivative Z (normedPower (cf_reals Z) r) rpart ipart (axis (cf_reals Z) r j) f (g j))))
+           (x : (el G)) (z : (Pi (j : Nat) -> (el G))) (c : ((R f) x)) (c2 : (Forall (j : Nat) -> ((R (g j)) (z j)))) =>
+          (laplacian_on_smooth em Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral em Z complete rpart ipart join p J v r) (power_translated em (cf_reals Z) complete J v r) cp un uc G m B Q R s q (power_l2_laws em Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (axis (cf_reals Z) r j)) hE n nq d i J v cc cl ux uq up D h f g b x z c c2 r)))))
+    (heats_exist em Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral em Z complete rpart ipart join p J v r) (power_translated em (cf_reals Z) complete J v r) cp un uc G m B Q R s q (power_l2_laws em Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) hE n nq d i J v cc cl ux uq up ch cn ut uv uz)) ;
+End ;
