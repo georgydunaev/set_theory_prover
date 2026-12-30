@@ -115,6 +115,20 @@ Schema symmetric_minus (S T : Operator E) (s : SymmetricOperator E S) (t : Symme
       =_C inner x (S y) -_C inner x (T y)  by (t x) y
       =_C inner x (vsub E (S y) (T y))     by sym inner_sub_right E x (S y) (T y))) ;
 
+# <c x, y> = c <x, y> for a real number c
+Schema real_moves_left (c : Real) (x y : Vec) : inner (complex c \Scaling x) y =_C complex c *_C inner x y :=
+  calc inner (complex c \Scaling x) y
+    =_C conj (complex c) *_C inner x y  by ip_scale_left E (complex c) x y
+    =_C complex c *_C inner x y         by cbar_real E c ;
+
+# a real multiple of a symmetric operator is symmetric
+Schema symmetric_real_multiple (r : Real) (S : Operator E) (s : SymmetricOperator E S) : SymmetricOperator E (fn (x : Vec) => complex r \Scaling S x) :=
+  (fn (x y : Vec) =>
+    (calc inner (complex r \Scaling S x) y
+      =_C complex r *_C inner (S x) y       by real_moves_left E r (S x) y
+      =_C complex r *_C inner x (S y)       by (s x) y
+      =_C inner x (complex r \Scaling S y)  by sym ip_scale_right E (complex r) x (S y))) ;
+
 Schema form_value_plus (S T : Operator E) (s : SymmetricOperator E S) (t : SymmetricOperator E T) (x : Vec)
     : formValue E (fn (x : Vec) => S x + T x) x =_R formValue E S x +_R formValue E T x :=
   form_value_unique E (fn (x : Vec) => S x + T x) (symmetric_plus E S T s t) x (formValue E S x +_R formValue E T x)

@@ -97,12 +97,6 @@ Schema square_real_multiple (c : Real) (x : Vec) : sqnorm (complex c \Scaling x)
     =_R sqabs (complex c) *_R sqnorm x  by square_scale E (complex c) x
     =_R (c *_R c) *_R sqnorm x          by modulus_of_real E c ;
 
-# <c x, y> = c <x, y> for a real number c
-Schema real_moves_left (c : Real) (x y : Vec) : inner (complex c \Scaling x) y =_C complex c *_C inner x y :=
-  calc inner (complex c \Scaling x) y
-    =_C conj (complex c) *_C inner x y  by ip_scale_left E (complex c) x y
-    =_C complex c *_C inner x y         by cbar_real E c ;
-
 # c^2 |x|^2 <= |-c x - T x|^2 for c > 0
 Schema positive_shift_large (G : Relation E) (p : PositiveGraph E G) (c : Real) (c0 : pos E c)
     : ValuesLarge E (ShiftedGraph E G (complex (gneg R c))) (c *_R c) :=
