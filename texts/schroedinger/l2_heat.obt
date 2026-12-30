@@ -5,7 +5,7 @@
 #   IsDirectionalHeat     U is the family of the translations, T that of the averages, and T(t) = e^(-tA) with a self-adjoint A >= 0 with a dense domain
 #   directional_heat      there are such U and T, for each direction a
 #   power_directional_heat    the case of L^2(K^r)
-# NOT proved here: that A is a positive multiple of minus the second derivative in the direction a, on smooth functions.
+# On smooth functions A is -1/4 of the second derivative in the direction a: l2_second_derivative.obt.
 # Premises: a Hilbert space L^2 (l2_hilbert.obt), an integral on the line, a function d with the laws of e^(-x) (IsDecay), and unique and countable choice.
 use "heat_hilbert.obt";
 use "l2_translation_group.obt";
