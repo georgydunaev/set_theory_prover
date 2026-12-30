@@ -170,3 +170,125 @@ Schema pushed_slope (a b : Scalar) (ab : a <= b) (ins : (Forall (t : Scalar) (i 
       (pushed_end em K complete H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa g G lc b ((ins b) ab (fle_refl K b))) (pushed_end em K complete H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r psi w D DD pa g G lc a ((ins a) (fle_refl K a) ab)))) ;
 
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- curves with corners, and the variations of them ----
+
+# A curve in m + 1 pieces: the piece c_i belongs to the times from T_i to T_(i+1), T_0 < ... < T_(m+1), it is smooth on the open set O_i, which contains
+# these times, and c_i and c_(i+1) agree at the time T_(i+1). Only the pieces with i <= m play a part.
+# Example: m = 1, T = 0, 1, 2: c_0(t) = (t, 0) and c_1(t) = (1, t - 1), with a corner at the time 1.
+# Counterexample: c_1(t) = (2, t - 1): the pieces do not meet at the time 1.
+abbrevFm BrokenCurve (E : NormedSpace K) (O : (Pi (i : Nat) -> Sets Scalar)) (W : Sets (Vec E)) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (i : Nat) (x u : Scalar) -> Fun K (fieldNormed K) E))
+    (T : (Pi (i : Nat) -> Scalar)) (m : Nat) :=
+  (Both
+    (Forall (i : Nat) (l : IndexBelow i (succ m)) ->
+      Both (IsPatch K (fieldNormed K) E (O i) W (c i) (c1 i) (c2 i))
+        (Both (T i < T (succ i)) (Forall (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) -> (O i) t)))
+    (Forall (i : Nat) (l : IndexBelow i m) -> (c i) (T (succ i)) =_E (c (succ i)) (T (succ i)))) ;
+# The factors psi_i of the pieces have the same value at each corner, and the value 0 at the two ends.
+# Example: m = 1, T = 0, 1, 2, psi_0(t) = t and psi_1(t) = 2 - t. Counterexample: psi_1(t) = t - 1: the values at the time 1 are 1 and 0.
+abbrevFm FieldsMeet (psi : (Pi (i : Nat) -> Path K (fieldNormed K))) (T : (Pi (i : Nat) -> Scalar)) (m : Nat) :=
+  (Both (Forall (i : Nat) (l : IndexBelow i m) -> (psi i) (T (succ i)) = (psi (succ i)) (T (succ i)))
+    (Both ((psi zero) (T zero) = 0) ((psi m) (T (succ m)) = 0))) ;
+# The curve in m + 1 pieces is a critical point of the energy: for each variation C of it in m + 1 smooth pieces that meet at the corners, with fixed end
+# points, the sum of the energies En_i of the pieces has the slope 0 at 0. The corners may move.
+# Example: R^2 with the scalar product: a segment, cut into two pieces.
+# Counterexample: c_0(t) = (t, 0) on [0, 1] and c_1(t) = (1, t - 1) on [1, 2]: the energy falls when the corner moves towards the segment from (0, 0) to (1, 1).
+abbrevFm IsBrokenCritical (H E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (p : (Pi (r u : Scalar) -> Vec H)) (dt : Vec H)
+    (c : (Pi (i : Nat) -> Path K E)) (T : (Pi (i : Nat) -> Scalar)) (m : Nat) :=
+  (Forall (Q : (Pi (i : Nat) -> Sets (Vec H))) (C : (Pi (i : Nat) -> Fun K H E)) (D : (Pi (i : Nat) -> MapField K H H E)) (DD : (Pi (i : Nat) (x u : Vec H) -> Fun K H E))
+      (pa : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> Both (IsPatch K H E (Q i) W (C i) (D i) (DD i)) (SegmentIn K (fn (r u : Scalar) => (Q i) ((p r) u)) 0 (T i) (T (succ i)))))
+      (st : (Forall (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) -> (C i) ((p 0) t) =_E (c i) t))
+      (jo : (Forall (i : Nat) (l : IndexBelow i m) -> (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - 0| < d) -> (C i) ((p y) (T (succ i))) =_E (C (succ i)) ((p y) (T (succ i)))))))
+      (fx : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - 0| < d) -> Both ((C zero) ((p y) (T zero)) =_E (C zero) ((p 0) (T zero))) ((C m) ((p y) (T (succ m))) =_E (C m) ((p 0) (T (succ m)))))))
+      (En : (Pi (i : Nat) -> Path K (fieldNormed K)))
+      (e : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> EnergiesOf K H E (C i) (D i) g p dt 0 (T i) (T (succ i)) (En i))) ->
+    HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => sumOver Group (succ m) (fn (i : Nat) => (En i) y)) 0 0) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : NormedSpace K) (E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
+    (O : (Pi (i : Nat) -> Sets (rel (ring K)))) (W : Sets (el (vecs E))) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (i : Nat) (x u : (rel (ring K))) -> Fun K (fieldNormed K) E))
+    (T : (Pi (i : Nat) -> (rel (ring K)))) (m : Nat)
+    (br : BrokenCurve K E O W c c1 c2 T m)
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt)
+    (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uk : UniqueChoice (rel (ring K)) (rel (ring K)))
+    (cr : IsBrokenCritical K H E W g p dt c T m)
+    (psi : (Pi (i : Nat) -> Path K (fieldNormed K))) (w : (el (vecs E)))
+    (sp : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsSmooth K (fieldNormed K) (fieldNormed K) (O i) (psi i)))
+    (jz : FieldsMeet K psi T m) ;
+open normed_signs K ;
+
+# ---- a variation of all pieces by fields psi_i w ----
+Schema pushed_pieces : (Exists (D : (Pi (i : Nat) -> MapField K H H E)) (DD : (Pi (i : Nat) -> (Pi (x u : Vec H) -> Fun K H E))) * (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i))) :=
+  (exists_elim (D. x. (exists_elim (DD. y.
+        (exists_intro (D. (Exists (DD : (Pi (i : Nat) -> (Pi (x u : Vec H) -> Fun K H E))) * (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i)))) D
+          (exists_intro (DD. (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i))) DD y)))
+      ((choice_below (Pi (x u : Vec H) -> Fun K H E) (fn (x u : Vec H) => (fn (z : Vec H) => 0_E)) (succ m)) (fn (i : Nat) (B : (Pi (x u : Vec H) -> Fun K H E)) => IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) B) x)))
+    ((choice_below (MapField K H H E) (fn (x : Vec H) => (fn (z : Vec H) => 0_E)) (succ m)) (fn (i : Nat) (B : MapField K H H E) => (Exists (DD : (Pi (x u : Vec H) -> Fun K H E)) * IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) B DD))
+      (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+        (pushed_patch K H E hH W (snd (fst (fst ((fst br) i l)))) sigma tau (fst (fst r)) (snd (fst r)) (O i) (fst (fst (fst ((fst br) i l)))) (c i)
+          (fst (snd (snd (fst ((fst br) i l))))) (psi i) ((sp i) l) w)))) ;
+Schema piece_segment (i : Nat) (l : IndexBelow i (succ m)) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) D DD)
+    : SegmentIn K (fn (r u : Scalar) => (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) ((p r) u)) 0 (T i) (T (succ i)) :=
+  (fn (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) =>
+    (pushed_start_inside em K H E hH hE (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) p ds dt gr sigma tau r (psi i) w D DD pa t
+      ((snd (snd ((fst br) i l))) t x y))) ;
+Schema pushed_energies (D : (Pi (i : Nat) -> MapField K H H E)) (DD : (Pi (i : Nat) -> (Pi (x u : Vec H) -> Fun K H E))) (pa : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i)))
+    : (Exists (En : (Pi (i : Nat) -> Path K (fieldNormed K))) * (Forall (i : Nat) (l : IndexBelow i (succ m)) -> EnergiesOf K H E (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) g p dt 0 (T i) (T (succ i)) (En i))) :=
+  ((choice_below (Path K (fieldNormed K)) (fn (t : Scalar) => 0) (succ m)) (fn (i : Nat) (B : Path K (fieldNormed K)) => EnergiesOf K H E (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) g p dt 0 (T i) (T (succ i)) B)
+    (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+      (energy_function em K complete H E hH hE uc uk (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i) ((pa i) l) g G lc p ds dt gr 0 (T i) (T (succ i))
+        (fst (fst (snd ((fst br) i l)))) (piece_segment em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz i l (D i) (DD i) ((pa i) l))))) ;
+Schema pieces_meet (i : Nat) (l : IndexBelow i m) (y : Scalar) : (pushedCurve K H E sigma tau (c i) (psi i) w) ((p y) (T (succ i))) =_E (pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i))) :=
+  (eq_trans (Vec E) ((pushedCurve K H E sigma tau (c i) (psi i) w) ((p y) (T (succ i)))) ((c i) (T (succ i)) +_E y * (psi i) (T (succ i)) \Scaling_E w) ((pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i))))
+    (pushed_value K H E p sigma tau r (c i) (psi i) w y (T (succ i)))
+    (eq_trans (Vec E) ((c i) (T (succ i)) +_E y * (psi i) (T (succ i)) \Scaling_E w) ((c (succ i)) (T (succ i)) +_E y * (psi (succ i)) (T (succ i)) \Scaling_E w) ((pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i))))
+      (eq_map2 (Vec E) Scalar (Vec E) (a. b. a +_E y * b \Scaling_E w) ((c i) (T (succ i))) ((c (succ i)) (T (succ i))) ((psi i) (T (succ i)))
+        ((psi (succ i)) (T (succ i))) ((snd br) i l) ((fst jz) i l))
+      (eq_sym (Vec E) ((pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i)))) ((c (succ i)) (T (succ i)) +_E y * (psi (succ i)) (T (succ i)) \Scaling_E w)
+        (pushed_value K H E p sigma tau r (c (succ i)) (psi (succ i)) w y (T (succ i)))))) ;
+Schema pieces_fixed (y : Scalar) : Both ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p y) (T zero)) =_E (pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p y) (T (succ m))) =_E (pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m)))) :=
+  (both ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p y) (T zero)) =_E (pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p y) (T (succ m))) =_E (pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m))))
+    (eq_trans (Vec E) ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p y) (T zero))) ((c zero) (T zero)) ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) (pushed_at_zero K H E p sigma tau r (c zero) (psi zero) w y (T zero) (fst (snd jz)))
+      (eq_sym (Vec E) ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) ((c zero) (T zero)) (pushed_at_zero K H E p sigma tau r (c zero) (psi zero) w 0 (T zero) (fst (snd jz)))))
+    (eq_trans (Vec E) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p y) (T (succ m)))) ((c m) (T (succ m))) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m)))) (pushed_at_zero K H E p sigma tau r (c m) (psi m) w y (T (succ m)) (snd (snd jz)))
+      (eq_sym (Vec E) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m)))) ((c m) (T (succ m))) (pushed_at_zero K H E p sigma tau r (c m) (psi m) w 0 (T (succ m)) (snd (snd jz)))))) ;
+Schema critical_total (D : (Pi (i : Nat) -> MapField K H H E)) (DD : (Pi (i : Nat) -> (Pi (x u : Vec H) -> Fun K H E))) (pa : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i)))
+    (En : (Pi (i : Nat) -> Path K (fieldNormed K))) (e : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> EnergiesOf K H E (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) g p dt 0 (T i) (T (succ i)) (En i)))
+    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => sumOver Group (succ m) (fn (i : Nat) => (En i) y)) 0 0 :=
+  (cr (fn (i : Nat) => (pushedSet K H E sigma tau (O i) W (c i) (psi i) w)) (fn (i : Nat) => (pushedCurve K H E sigma tau (c i) (psi i) w)) D DD
+    (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+      (both (IsPatch K H E (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) W (pushedCurve K H E sigma tau (c i) (psi i) w) (D i) (DD i)) (SegmentIn K (fn (r u : Scalar) => (pushedSet K H E sigma tau (O i) W (c i) (psi i) w) ((p r) u)) 0 (T i) (T (succ i))) ((pa i) l)
+        (piece_segment em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz i l (D i) (DD i) ((pa i) l))))
+    (fn (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) => (pushed_start K H E p sigma tau r (c i) (psi i) w t))
+    (fn (i : Nat) (l : IndexBelow i m) =>
+      (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (n : |y - 0| < d) -> (pushedCurve K H E sigma tau (c i) (psi i) w) ((p y) (T (succ i))) =_E (pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i))))) 1
+          (both (0 < 1) (Forall (y : Scalar) (n : |y - 0| < 1) -> (pushedCurve K H E sigma tau (c i) (psi i) w) ((p y) (T (succ i))) =_E (pushedCurve K H E sigma tau (c (succ i)) (psi (succ i)) w) ((p y) (T (succ i)))) (fzero_lt_one K)
+            (fn (y : Scalar) (n : |y - 0| < 1) => (pieces_meet em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz i l y)))))
+    (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (n : |y - 0| < d) -> Both ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p y) (T zero)) =_E (pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p y) (T (succ m))) =_E (pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m)))))) 1
+          (both (0 < 1) (Forall (y : Scalar) (n : |y - 0| < 1) -> Both ((pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p y) (T zero)) =_E (pushedCurve K H E sigma tau (c zero) (psi zero) w) ((p 0) (T zero))) ((pushedCurve K H E sigma tau (c m) (psi m) w) ((p y) (T (succ m))) =_E (pushedCurve K H E sigma tau (c m) (psi m) w) ((p 0) (T (succ m))))) (fzero_lt_one K)
+            (fn (y : Scalar) (n : |y - 0| < 1) => (pieces_fixed em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz y))))
+    En e) ;
+# for a critical curve the sum of the slopes of the pieces is 0
+Schema slopes_cancel (J : (Pi (i : Nat) -> Scalar))
+    (q : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (psi i) w) (T i) (T (succ i)) (J i)))
+    : sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (psi i) w (T (succ i)) - endTerm K E g (c i) (c1 i) (psi i) w (T i) - J i) = 0 :=
+  (exists_elim (D. x1. (exists_elim (DD. pa. (exists_elim (En. e.
+            (slope_unique K (fieldNormed K) (fn (y : Scalar) => sumOver Group (succ m) (fn (i : Nat) => (En i) y)) 0
+              (sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (psi i) w (T (succ i)) - endTerm K E g (c i) (c1 i) (psi i) w (T i) - J i)) 0
+              ((slopes_add_below K 0 (succ m)) En (fn (i : Nat) => endTerm K E g (c i) (c1 i) (psi i) w (T (succ i)) - endTerm K E g (c i) (c1 i) (psi i) w (T i) - J i)
+                (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+                  (pushed_slope em K complete H E hH hE (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) p ds dt gr sigma tau r (psi i) w (D i) (DD i) ((pa i) l) g G lc (T i) (T (succ i)) (fst (fst (snd ((fst br) i l)))) (snd (snd ((fst br) i l)))
+                    (En i) ((e i) l) (J i) ((q i) l))))
+              (critical_total em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz D DD pa En e)))
+          (pushed_energies em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz D DD pa))) x1))
+    (pushed_pieces em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz)) ;
+
+End ;
