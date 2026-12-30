@@ -190,7 +190,7 @@ Schema follows_join (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (L M e : 
             (c s i j)))
         (split_error K L M e s h t L0 M0 j k)))) ;
 
-# ---- equal and shifted paths ----
+# ---- equal and laterPath paths ----
 
 # X(u) = Y(u) for all times a <= u <= b.
 # Example: X(t) = |t| and Y(t) = t for a = 0 and b = 1.
@@ -213,7 +213,7 @@ Schema follows_same (E : NormedSpace K) (F : Fun K E E) (X Y : Path K E) (a b : 
 
 # The path u -> X(u - h): X, begun later by the time h.
 # Example: X(t) = t^2 and h = 1: u -> (u - 1)^2.
-abbrevTerm shifted (E : NormedSpace K) (X : Path K E) (h : Scalar) : Path K E :=
+abbrevTerm laterPath (E : NormedSpace K) (X : Path K E) (h : Scalar) : Path K E :=
   (fn (u : Scalar) => X (u - h)) ;
 Schema shifted_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (h b : Scalar)
     (k : OnTimes K (s. t. Q (t - s) s t) 0 b) : OnTimes K (s. t. Q (t - s) (s - h) (t - h)) h (h + b) :=
@@ -228,10 +228,10 @@ Schema shifted_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (h b : Scala
           (calc t - h + (h + b - t) = b by algebra)
           (fle_add_nonneg K (t - h) (h + b - t) (fsub_nonneg K t (h + b) l)))))) ;
 Schema speed_shifted (E : NormedSpace K) (X : Path K E) (M h b : Scalar) (k : SpeedBelow K E X 0 b M)
-    : SpeedBelow K E (shifted K E X h) h (h + b) M :=
+    : SpeedBelow K E (laterPath K E X h) h (h + b) M :=
   shifted_times K (d. s. t. |X t -_E X s|_E <= M * d) h b k ;
 Schema follows_shifted (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (C e h b : Scalar)
-    (k : Follows K E F X 0 b C e) : Follows K E F (shifted K E X h) h (h + b) C e :=
+    (k : Follows K E F X 0 b C e) : Follows K E F (laterPath K E X h) h (h + b) C e :=
   shifted_times K (d. s. t. |X t -_E X s -_E d \Scaling_E F (X s)|_E <= d * (C * d + e)) h b k ;
 
 # ---- joined paths ----
@@ -252,7 +252,7 @@ Schema joined_first (E : NormedSpace K) (h : Scalar) (X Y : Path K E) (u : Scala
     =_E X (u - 0)  by algebra
     =_E X u  by algebra ;
 Schema joined_second (E : NormedSpace K) (h : Scalar) (X Y : Path K E) (e : Y 0 =_E X h) (u : Scalar) (i : h <= u)
-    : (joined K E h X Y) u =_E (shifted K E Y h) u :=
+    : (joined K E h X Y) u =_E (laterPath K E Y h) u :=
   calc (joined K E h X Y) u
     =_E X (u - (u - h)) +_E (Y (u - h) -_E Y 0)
         by (eq_map Scalar (Vec E) (z. X (u - z) +_E (Y z -_E Y 0)) (positivePart K (u - h)) (u - h)
@@ -269,15 +269,15 @@ Schema joined_is_first (E : NormedSpace K) (h : Scalar) (X Y : Path K E) (a : Sc
   (same_flip K E (joined K E h X Y) X a h
     (fn (u : Scalar) (i : a <= u) (j : u <= h) => joined_first K E h X Y u j)) ;
 Schema joined_is_second (E : NormedSpace K) (h : Scalar) (X Y : Path K E) (e : Y 0 =_E X h) (b : Scalar)
-    : SamePath K E (shifted K E Y h) (joined K E h X Y) h b :=
-  (same_flip K E (joined K E h X Y) (shifted K E Y h) h b
+    : SamePath K E (laterPath K E Y h) (joined K E h X Y) h b :=
+  (same_flip K E (joined K E h X Y) (laterPath K E Y h) h b
     (fn (u : Scalar) (i : h <= u) (j : u <= b) => joined_second K E h X Y e u i)) ;
 Schema speed_joined (E : NormedSpace K) (h k : Scalar) (h0 : 0 <= h) (k0 : 0 <= k) (X Y : Path K E)
     (e : Y 0 =_E X h) (M : Scalar) (l : SpeedBelow K E X 0 h M) (r : SpeedBelow K E Y 0 k M)
     : SpeedBelow K E (joined K E h X Y) 0 (h + k) M :=
   (speed_join K E (joined K E h X Y) M 0 h (h + k) h0 (fle_add_nonneg K h k k0)
     (speed_same K E X (joined K E h X Y) 0 h (joined_is_first K E h X Y 0) M l)
-    (speed_same K E (shifted K E Y h) (joined K E h X Y) h (h + k) (joined_is_second K E h X Y e (h + k)) M
+    (speed_same K E (laterPath K E Y h) (joined K E h X Y) h (h + k) (joined_is_second K E h X Y e (h + k)) M
       (speed_shifted K E Y M h k r))) ;
 
 # ---- polygons ----
@@ -349,7 +349,7 @@ Schema good_joined (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L : Scal
     (speed_joined K E h k h0 k0 X Y (fst g') M (fst (snd g)) (fst (snd g')))
     (follows_join K E F (joined K E h X Y) L M e L0 M0 0 h (h + k)
       (follows_same K E F X (joined K E h X Y) 0 h (joined_is_first K E h X Y 0) (L * M) e (snd (snd g)))
-      (follows_same K E F (shifted K E Y h) (joined K E h X Y) h (h + k)
+      (follows_same K E F (laterPath K E Y h) (joined K E h X Y) h (h + k)
         (joined_is_second K E h X Y (fst g') (h + k))
         (L * M)
         e
