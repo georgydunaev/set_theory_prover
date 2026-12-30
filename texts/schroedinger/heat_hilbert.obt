@@ -1,7 +1,7 @@
 # texts/schroedinger/heat_hilbert.obt
 # The heat semigroup of a strongly continuous unitary group U(y) on a complex Hilbert space, from chapter 2 of the author's thesis on Schroedinger operators
 # (#8468): the averages of the U(y) with the weights e^(-y^2/t), divided by their integrals, exist for all t > 0, and they form a semigroup e^(-tA) with a
-# self-adjoint A >= 0. That A is a positive multiple of -d^2/dx^2 for the translations of L^2(R) is not proved here.
+# self-adjoint A >= 0. For the translations of L^2, A is -1/4 of the second derivative on smooth functions: l2_second_derivative.obt.
 #
 #   symmetric_from_real       an operator that keeps complex multiples is symmetric, if the real parts of its products are
 #   heat_keeps_multiples      T(t) (c f) = c T(t) f for complex c

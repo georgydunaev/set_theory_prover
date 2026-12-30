@@ -71,15 +71,15 @@ Schema gap_size (y : Scalar) : |secondGap K E U f f2 y|_E <= four + (y * y) * |f
         (fle_eq K (|f|_E) (|(U (-y)) f|_E) (|f|_E) (|f|_E) (eq_sym Scalar (|(U (-y)) f|_E) (|f|_E) ((fst (snd (snd (snd gr)))) (-y) f)) (refl (|f|_E)) (fle_refl K (|f|_E))))
       (norm_triangle K E f f))
     (fle_eq K ((y * y) * |f2|_E) (|(y * y) \Scaling_E f2|_E) ((y * y) * |f2|_E) ((y * y) * |f2|_E) (eq_sym Scalar (|(y * y) \Scaling_E f2|_E) ((y * y) * |f2|_E) (size_of_multiple K E (x. y. g x y) ig (y * y) f2 (fsquare_nonneg K y))) (refl ((y * y) * |f2|_E)) (fle_refl K ((y * y) * |f2|_E)))) ;
-Schema four_nonneg : 0 <= four := (fadd_nonneg K (|f|_E + |f|_E) (|f|_E + |f|_E) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f)) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f))) ;
-Schema far_nonneg : 0 <= far := (fadd_nonneg K (inv (r * r) * four) (|f2|_E) (fmul_nonneg K (inv (r * r)) four (fst (finv_pos K (r * r) (fmul_pos K r r r0 r0))) (four_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near)) (norm_nonneg K E f2)) ;
+Schema four_norms_nonneg : 0 <= four := (fadd_nonneg K (|f|_E + |f|_E) (|f|_E + |f|_E) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f)) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f))) ;
+Schema far_nonneg : 0 <= far := (fadd_nonneg K (inv (r * r) * four) (|f2|_E) (fmul_nonneg K (inv (r * r)) four (fst (finv_pos K (r * r) (fmul_pos K r r r0 r0))) (four_norms_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near)) (norm_nonneg K E f2)) ;
 Schema fall_positive : 0 < drop := (fmul_pos K (r * r) (d (r * r)) (fmul_pos K r r r0 r0) (fst ((fst (snd i)) (r * r) (fsquare_nonneg K r)))) ;
 Schema gap_factor_nonneg : 0 <= C := (fmul_nonneg K (inv drop) far (fst (finv_pos K drop (fall_positive em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near))) (far_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near)) ;
 Schema gap_rest_nonneg (y : Scalar) : 0 <= C * (1 - (bell K d 1) y) := (fmul_nonneg K C (1 - (bell K d 1) y) (gap_factor_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (fsub_nonneg K ((bell K d 1) y) 1 (bell_le_one K d i 1 y (fst (fzero_lt_one K))))) ;
 Schema squares_ordered (y : Scalar) (l : r <= |y|) : r * r <= y * y := (fle_eq K (r * r) (r * r) (|y| * |y|) (y * y) (refl (r * r)) (square_mirror K y) (fsquare_le K r (|y|) (fst r0) l)) ;
 Schema four_below_square (y : Scalar) (l : r <= |y|) : four <= (y * y) * (inv (r * r) * four) :=
   (transport Scalar (z. four <= z) ((inv (r * r) * four) * (y * y)) ((y * y) * (inv (r * r) * four)) (rmul_comm (ring K) (inv (r * r) * four) (y * y))
-    (factor_restored K (r * r) four (y * y) (fmul_pos K r r r0 r0) (four_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (squares_ordered em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l))) ;
+    (factor_restored K (r * r) four (y * y) (fmul_pos K r r r0 r0) (four_norms_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (squares_ordered em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l))) ;
 Schema far_below_rest (y : Scalar) (l : r <= |y|) : far <= C * (1 - (bell K d 1) y) :=
   (factor_restored K drop far (1 - (bell K d 1) y) (fall_positive em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (far_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (bell_rest_away em K complete d i r y r0 l)) ;
 Schema gap_far (y : Scalar) (l : r <= |y|) : |secondGap K E U f f2 y|_E <= (y * y) * (C * (1 - (bell K d 1) y)) :=

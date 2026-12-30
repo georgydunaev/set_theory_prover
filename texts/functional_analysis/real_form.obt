@@ -21,6 +21,17 @@ Schema undone_factor (c x : Scalar) (n : c ≠ 0) : inv c * (c * x) = x :=
   (eq_trans Scalar (inv c * (c * x)) ((c * inv c) * x) x (calc inv c * (c * x) = (c * inv c) * x by algebra)
     (eq_trans Scalar ((c * inv c) * x) (1 * x) x (eq_map Scalar Scalar (z. z * x) (c * inv c) 1 (finv_right K c n)) (rone_left (ring K) x))) ;
 # c x <= c y with c > 0 gives x <= y
+Schema half_is_less (e : Scalar) (e0 : 0 < e) : half * e < e :=
+  (flt_eq K (half * e) (half * e) (half * e + half * e) e (refl (half * e)) (fhalf_sum K e) (fabove K (half * e) (half * e) (fhalf_of_pos K e e0))) ;
+Schema small_product_below (m c e : Scalar) (c0 : 0 <= c) (m0 : 0 <= m) (h : m <= inv (c + 1) * (half * e)) (e0 : 0 < e) : m * c < e :=
+  (fle_lt_trans K (m * c) (half * e) e
+    (fle_trans K (m * c) ((c + 1) * m) (half * e)
+      (fle_of_sub K (m * c) ((c + 1) * m) (fle_eq K 0 0 m ((c + 1) * m - m * c) (refl 0) (calc m = (c + 1) * m - m * c by algebra) m0))
+      (fle_eq K ((c + 1) * m) ((c + 1) * m) ((c + 1) * (inv (c + 1) * (half * e))) (half * e) (refl ((c + 1) * m))
+        (eq_trans Scalar ((c + 1) * (inv (c + 1) * (half * e))) (((c + 1) * inv (c + 1)) * (half * e)) (half * e) (calc (c + 1) * (inv (c + 1) * (half * e)) = ((c + 1) * inv (c + 1)) * (half * e) by algebra)
+          (eq_trans Scalar (((c + 1) * inv (c + 1)) * (half * e)) (1 * (half * e)) (half * e) (eq_map Scalar Scalar (z. z * (half * e)) ((c + 1) * inv (c + 1)) 1 (finv_right K (c + 1) (fpos_ne_zero K (c + 1) (fadd_pos_right K c 1 c0 (fzero_lt_one K))))) (rone_left (ring K) (half * e))))
+        (fmul_le K m (inv (c + 1) * (half * e)) (c + 1) (fadd_nonneg K c 1 c0 (fst (fzero_lt_one K))) h)))
+    (half_is_less K e e0)) ;
 Schema positive_cancel (c x y : Scalar) (c0 : 0 < c) (h : c * x <= c * y) : x <= y :=
   (fle_eq K (inv c * (c * x)) x (inv c * (c * y)) y (undone_factor K c x (fpos_ne_zero K c c0)) (undone_factor K c y (fpos_ne_zero K c c0)) (fmul_le K (c * x) (c * y) (inv c) (fst (finv_pos K c c0)) h)) ;
 Section (E : NormedSpace K) (g(x : Vec E)(y : Vec E) : Scalar) (ig : InnerProductOfNorm K E (x. y. g x y)) ;

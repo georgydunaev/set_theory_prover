@@ -22,8 +22,6 @@ Schema shift_none (x a : Vec E) : x +_E (0 \Scaling_E a) =_E x :=
 Schema shift_twice (x a : Vec E) (y z : Scalar) : x +_E ((y + z) \Scaling_E a) =_E (x +_E (y \Scaling_E a)) +_E (z \Scaling_E a) :=
   (eq_trans (Vec E) (x +_E ((y + z) \Scaling_E a)) (x +_E ((y \Scaling_E a) +_E (z \Scaling_E a))) ((x +_E (y \Scaling_E a)) +_E (z \Scaling_E a)) (eq_map (Vec E) (Vec E) (r. x +_E r) ((y + z) \Scaling_E a) ((y \Scaling_E a) +_E (z \Scaling_E a)) (add_scaled K E y z a))
     (calc x +_E ((y \Scaling_E a) +_E (z \Scaling_E a)) =_E (x +_E (y \Scaling_E a)) +_E (z \Scaling_E a) by algebra)) ;
-Schema short_step (a : Vec E) (d : Scalar) (d0 : 0 < d) (y : Scalar) (l : |y| < inv (|a|_E + 1) * (half * d)) : |y \Scaling_E a|_E < d :=
-  (flt_eq K (|y| * |a|_E) (|y \Scaling_E a|_E) d d (eq_sym Scalar (|y \Scaling_E a|_E) (|y| * |a|_E) (norm_scaled K E y a)) (refl d) (small_product_below K (|y|) (|a|_E) d (norm_nonneg K E a) (fabs_nonneg K y) (fst l) d0)) ;
 End ;
 
 Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
