@@ -137,6 +137,11 @@ Schema closure_subspace (U : Subset (vectors E)) (s : SubspaceOf E U) : Subspace
               ((a d) (fst r))))
           (small_factor Reals (sqabs c) e (modulus_nonneg E c) p))))) ;
 
+# Each vector of E has elements of A as near as one likes.
+# Example: the rational numbers in R; the finite sequences in l^2.
+# Counterexample: the first axis in R^2.
+abbrevFm IsDense (A : Subset (vectors E)) := (Forall (x : Vec) -> (Closure E A) x) ;
+
 # a vector orthogonal to U is orthogonal to the closure of U
 Schema perp_closure (U : Subset (vectors E)) : Included (vectors E) (PerpOf E U) (PerpOf E (Closure E U)) :=
   (fn (x : Vec) (p : (PerpOf E U) x) (v : Vec) (c : (Closure E U) v) =>
