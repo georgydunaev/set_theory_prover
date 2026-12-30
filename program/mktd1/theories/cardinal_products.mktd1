@@ -155,6 +155,12 @@ proof
   show by lem_class_injects_into_product_at [A, B, b] m;
 qed;
 
+lemma thm_product_with_singleton_tag : forall A a x. x in ClassProduct(A, {a}) --> pr2(x) = a
+proof
+  take A a x; assume m;
+  show by andE2 (fwd (elem def_singleton [a] [pr2(x)]) (andE1 (andE2 (lem_class_product_projections [A, {a}, x] m))));
+qed;
+
 lemma thm_class_product_singleton : forall A b. b set --> |ClassProduct(A, {b})| = |A|
 proof
   take A b; assume s;
@@ -162,10 +168,7 @@ proof
     take z; assume m;
     show by andE1 (lem_class_product_projections [A, {b}, z] m);
   qed;
-  have v : forall z. z in X(A, {b}) --> pr2(z) = b proof
-    take z; assume m;
-    show by andE2 (fwd (elem def_singleton [b] [pr2(z)]) (andE1 (andE2 (lem_class_product_projections [A, {b}, z] m))));
-  qed;
+  note v = thm_product_with_singleton_tag [A, b];
   have i : forall z w. z in X(A, {b}) --> w in X(A, {b}) --> pr1(z) = pr1(w) --> z = w proof
     take z w; assume m n e;
     show by lem_class_product_member_eq [A, {b}, A, {b}, z, w] m n e (eqTrans (v [z] m) (eqSym (v [w] n)));

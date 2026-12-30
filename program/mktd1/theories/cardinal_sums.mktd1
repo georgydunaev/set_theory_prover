@@ -71,13 +71,6 @@ proof
   show by negI n;
 qed;
 
-lemma lem_tagged_member : forall K t x. x in ClassProduct(K, {t}) --> pr1(x) in K /\ pr2(x) = t
-proof
-  take K t x; assume m;
-  note j = lem_class_product_projections [K, {t}, x] m;
-  show by andI (andE1 j) (andE2 (fwd (elem def_singleton [t] [pr2(x)]) (andE1 (andE2 j))));
-qed;
-
 # K x {t} has the size of K.
 lemma lem_tagged_copies : forall K. (K <= ClassProduct(K, {set0}) /\ ClassProduct(K, {set0}) <= K) /\ (K <= ClassProduct(K, {set1}) /\ ClassProduct(K, {set1}) <= K)
 proof
@@ -95,7 +88,7 @@ proof
   take A B x;
   have n : x in X(A, {set0}) /\ x in X(B, {set1}) --> Bot proof
     assume h;
-    show by negE lem_sum_tags_differ (eqTrans (eqSym (andE2 (lem_tagged_member [A, set0, x] (andE1 h)))) (andE2 (lem_tagged_member [B, set1, x] (andE2 h))));
+    show by negE lem_sum_tags_differ (eqTrans (eqSym (thm_product_with_singleton_tag [A, set0, x] (andE1 h))) (thm_product_with_singleton_tag [B, set1, x] (andE2 h)));
   qed;
   show by negI n;
 qed;
@@ -330,7 +323,7 @@ proof
       assume h;
       cases fwd (lem_class_sum_members [A, X(B, {set0}), x]) (andE1 h);
       case i by negE (lem_tagged_parts_disjoint [A, X(C, {set1}), x]) (andI i (andE2 h));
-      case i by negE (lem_tagged_parts_disjoint [B, C, pr1(x)]) (andI (andE1 (lem_tagged_member [X(B, {set0}), set1, x] i)) (andE1 (lem_tagged_member [X(C, {set1}), set1, x] (andE2 h))));
+      case i by negE (lem_tagged_parts_disjoint [B, C, pr1(x)]) (andI (andE1 (lem_class_product_projections [X(B, {set0}), {set1}, x] i)) (andE1 (lem_class_product_projections [X(C, {set1}), {set1}, x] (andE2 h))));
     qed;
     show by negI n;
   qed;
