@@ -1,0 +1,33 @@
+# program/obt/checkers/proof_words_laws.obt
+# Laws of what the proof checkers share (proof_words.obt): tables, the store, and the stacks.
+use "proof_words.obt";
+use "../std/bool_laws.obt";
+
+# ==== tables ====
+
+Const firstName (A : type) (t : (Table A)) |- (firstName A t) : String ;
+  Computation
+    (A : type) |- (firstName A (noEntry A)) =COMP= "" : String ;
+    (A : type) (x : String) (a : A) (t : (Table A)) |- (firstName A (entry A x a t)) =COMP= x : String ;
+End ;
+
+Const restOf (A : type) (t : (Table A)) |- (restOf A t) : (Table A) ;
+  Computation
+    (A : type) |- (restOf A (noEntry A)) =COMP= (noEntry A) : (Table A) ;
+    (A : type) (x : String) (a : A) (t : (Table A)) |- (restOf A (entry A x a t)) =COMP= t : (Table A) ;
+End ;
+
+Section (A : type) (x m : String) ;
+
+Schema found (a : A) (t : (Table A)) : (Id (Answer A) (lookUp A x (entry A x a t) m) (done A a))
+  := (ite_true (Answer A) (eqString x x) (done A a) (lookUp A x t m) (eqString_refl x)) ;
+
+Schema skip (a : (Answer A)) (t : (Table A))
+  : (Pi (h : (Fails (sameText x (firstName A t)))) (e : (Id (Answer A) (lookUp A x (restOf A t) m) a)) -> (Id (Answer A) (lookUp A x t m) a))
+  := (table_rec (t. (Pi (h : (Fails (sameText x (firstName A t)))) (e : (Id (Answer A) (lookUp A x (restOf A t) m) a)) -> (Id (Answer A) (lookUp A x t m) a)))
+       (fn (h : (Fails (sameText x ""))) (e : (Id (Answer A) (wrong A m) a)) => e)
+       (y. b. t. i. (fn (h : (Fails (sameText x y))) (e : (Id (Answer A) (lookUp A x t m) a)) =>
+         (trans (Answer A) (ite (Answer A) (eqString x y) (done A b) (lookUp A x t m)) (lookUp A x t m) a
+           (ite_false (Answer A) (eqString x y) (done A b) (lookUp A x t m) (different_strings x y h)) e))) t) ;
+
+End ;

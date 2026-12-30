@@ -23,6 +23,33 @@ Type IsTrue
     # No rule of its own: (IsTrue b) stands for what the Computation rules give, and what is unique there is unique here.
 End ;
 
+# Two texts are compared bit by bit. [WHY] (eqString "P" "Q") takes the type checker more than its limit of steps, because it computes the codes
+# of the letters as unary numbers; (sameText "P" "Q") takes a few. See different_strings.
+Const sameBit (x : Bit) (y : Bit) |- (sameBit x y) : Bool ;
+  Computation
+    (sameBit b0 b0) =COMP= true : Bool ;
+    (sameBit b0 b1) =COMP= false : Bool ;
+    (sameBit b1 b0) =COMP= false : Bool ;
+    (sameBit b1 b1) =COMP= true : Bool ;
+End ;
+
+Const sameByte (u : UChar8) (v : UChar8) |- (sameByte u v) : Bool ;
+  Computation
+    (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit) (i : Bit) (j : Bit) (k : Bit) (l : Bit) (m : Bit) (n : Bit) (o : Bit) (p : Bit)
+      |- (sameByte (uchar8 a b c d e f g h) (uchar8 i j k l m n o p))
+         =COMP= (andb (sameBit a i) (andb (sameBit b j) (andb (sameBit c k) (andb (sameBit d l) (andb (sameBit e m) (andb (sameBit f n) (andb (sameBit g o) (sameBit h p)))))))) : Bool ;
+End ;
+
+Const sameBytes (l : (List UChar8)) (m : (List UChar8)) |- (sameBytes l m) : Bool ;
+  Computation
+    (sameBytes (nil UChar8) (nil UChar8)) =COMP= true : Bool ;
+    (u : UChar8) (l : (List UChar8)) |- (sameBytes (nil UChar8) (cons UChar8 u l)) =COMP= false : Bool ;
+    (u : UChar8) (l : (List UChar8)) |- (sameBytes (cons UChar8 u l) (nil UChar8)) =COMP= false : Bool ;
+    (u : UChar8) (l : (List UChar8)) (v : UChar8) (m : (List UChar8)) |- (sameBytes (cons UChar8 u l) (cons UChar8 v m)) =COMP= (andb (sameByte u v) (sameBytes l m)) : Bool ;
+End ;
+
+abbrevTerm sameText (x : String) (y : String) : Bool := (sameBytes (explode x) (explode y)) ;
+
 Section ;
 
 # everything follows from false = true
@@ -214,5 +241,17 @@ Schema eqBytes_refl (l : (List UChar8)) : (Holds (eqBytes l l))
   := (list_rec UChar8 (l. (Holds (eqBytes l l))) (refl true) (u. l. i. (and_intro (eqNat (ord8 u) (ord8 u)) (eqBytes l l) (eqNat_refl (ord8 u)) i)) l) ;
 
 Schema eqString_refl (x : String) : (Holds (eqString x x)) := (string_rec (x. (Holds (eqString x x))) (l. (eqBytes_refl l)) x) ;
+
+Schema sameBit_refl (x : Bit) : (Holds (sameBit x x)) := (bit_rec (x. (Holds (sameBit x x))) (refl true) (refl true) x) ;
+
+Schema sameByte_refl (u : UChar8) : (Holds (sameByte u u))
+  := (uchar8_rec (u. (Holds (sameByte u u))) (a. b. c. d. e. f. g. h. (and_intro (sameBit a a) (andb (sameBit b b) (andb (sameBit c c) (andb (sameBit d d) (andb (sameBit e e) (andb (sameBit f f) (andb (sameBit g g) (sameBit h h))))))) (sameBit_refl a) (and_intro (sameBit b b) (andb (sameBit c c) (andb (sameBit d d) (andb (sameBit e e) (andb (sameBit f f) (andb (sameBit g g) (sameBit h h)))))) (sameBit_refl b) (and_intro (sameBit c c) (andb (sameBit d d) (andb (sameBit e e) (andb (sameBit f f) (andb (sameBit g g) (sameBit h h))))) (sameBit_refl c) (and_intro (sameBit d d) (andb (sameBit e e) (andb (sameBit f f) (andb (sameBit g g) (sameBit h h)))) (sameBit_refl d) (and_intro (sameBit e e) (andb (sameBit f f) (andb (sameBit g g) (sameBit h h))) (sameBit_refl e) (and_intro (sameBit f f) (andb (sameBit g g) (sameBit h h)) (sameBit_refl f) (and_intro (sameBit g g) (sameBit h h) (sameBit_refl g) (sameBit_refl h))))))))) u) ;
+
+Schema sameBytes_refl (l : (List UChar8)) : (Holds (sameBytes l l))
+  := (list_rec UChar8 (l. (Holds (sameBytes l l))) (refl true) (u. l. i. (and_intro (sameByte u u) (sameBytes l l) (sameByte_refl u) i)) l) ;
+
+Schema different_strings (x y : String) (h : (Fails (sameText x y))) : (Fails (eqString x y))
+  := (by_cases (Fails (eqString x y)) (eqString x y)
+       (k. (fails_and_holds (Fails (eqString x y)) (sameText x y) h (transport (z. (Holds (sameText x z))) ((same_strings x y) k) (sameBytes_refl (explode x))))) (k. k)) ;
 
 End ;

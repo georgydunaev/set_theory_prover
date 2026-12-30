@@ -1,0 +1,371 @@
+# program/obt/checkers/base_deduction_laws.obt
+# The deduction theorem for BASE, with the five rules of base_rules.obt: a formula proved from hypotheses gives a theorem.
+# In three parts: every theorem is closed; the three schemas of logic that are needed, each for any closed formulas; the
+# deduction theorem and generalisation under hypotheses.
+use "base_rules.obt";
+use "base_syntax_laws.obt";
+use "base_axioms_closed.obt";
+use "proof_words_laws.obt";
+
+# ==== every theorem is closed ====
+
+Const closedAnswer (a : (Answer Form)) |- (closedAnswer a) : Bool ;
+  Computation
+    (p : Form) |- (closedAnswer (done Form p)) =COMP= (closedForm 0 p) : Bool ;
+    (m : String) |- (closedAnswer (wrong Form m)) =COMP= true : Bool ;
+End ;
+
+Section ;
+
+Schema entries_closed (x m : String) (t : (Table Form)) : (Pi (h : (Holds (closedTable t))) -> (Holds (closedAnswer (lookUp Form x t m))))
+  := (table_rec (t. (Pi (h : (Holds (closedTable t))) -> (Holds (closedAnswer (lookUp Form x t m)))))
+       (fn (h : (Holds true)) => h)
+       (y. p. t. i. (fn (h : (Holds (andb (closedForm 0 p) (closedTable t)))) =>
+         (ite_cases (Answer Form) (a. (Holds (closedAnswer a))) (eqString x y) (done Form p) (lookUp Form x t m)
+           (v. (and_left (closedForm 0 p) (closedTable t) h)) (v. (i (and_right (closedForm 0 p) (closedTable t) h)))))) t) ;
+
+Schema theorem_closed (p : Form) (t : (Theorem p)) : (Holds (closedForm 0 p))
+  := (theorem_rec (p. t. (Holds (closedForm 0 p)))
+       (x. p. e. (transport (a. (Holds (closedAnswer a))) e ((entries_closed x (cat "no axiom " x) axioms) axioms_closed)))
+       (p. q. s. t. i. j. (and_right (closedForm 0 p) (closedForm 0 q) i))
+       (x. p. t. i. (abstract_closed x p i))
+       (x. u. p. c. t. i. (put_closed (cons String x (nil String)) (cons Term u (nil Term)) p 0 (and_intro (closedTerm 0 u) true c (refl true)) i))
+       (m. xs. body. p. c. a. t. i. ((putMeta_closed m xs body (and_left (closedForm 0 body) (distinctNames xs) c) p) 0 i)) t) ;
+
+End ;
+
+# ==== names of metavariables that a formula does not contain ====
+
+# n times the letter z
+Const zs (n : Nat) |- (zs n) : (List UChar8) ;
+  Computation
+    (zs 0) =COMP= (nil UChar8) : (List UChar8) ;
+    (n : Nat) |- (zs (succ n)) =COMP= (cons UChar8 (uchar8 b0 b1 b1 b1 b1 b0 b1 b0) (zs n)) : (List UChar8) ;
+End ;
+
+abbrevTerm fresh (n : Nat) : String := (implode (zs (succ n))) ;
+
+# the names of the metavariables of p have at most n letters
+Const shortForm (n : Nat) (p : Form) |- (shortForm n p) : Bool ;
+  and shortTerm (n : Nat) (t : Term) |- (shortTerm n t) : Bool ;
+  and shortTerms (n : Nat) (ts : (List Term)) |- (shortTerms n ts) : Bool ;
+  Computation
+    (n : Nat) |- (shortForm n bot) =COMP= true : Bool ;
+    (n : Nat) (s : Term) (t : Term) |- (shortForm n (isin s t)) =COMP= (andb (shortTerm n s) (shortTerm n t)) : Bool ;
+    (n : Nat) (s : Term) (t : Term) |- (shortForm n (equals s t)) =COMP= (andb (shortTerm n s) (shortTerm n t)) : Bool ;
+    (n : Nat) (p : Form) (q : Form) |- (shortForm n (imp p q)) =COMP= (andb (shortForm n p) (shortForm n q)) : Bool ;
+    (n : Nat) (p : Form) |- (shortForm n (all p)) =COMP= (shortForm n p) : Bool ;
+    (n : Nat) (m : String) (ts : (List Term)) |- (shortForm n (meta m ts)) =COMP= (andb (lt (size m) (succ n)) (shortTerms n ts)) : Bool ;
+    (n : Nat) (k : Nat) |- (shortTerm n (bound k)) =COMP= true : Bool ;
+    (n : Nat) (x : String) |- (shortTerm n (free x)) =COMP= true : Bool ;
+    (n : Nat) (t : Term) |- (shortTerm n (choice t)) =COMP= (shortTerm n t) : Bool ;
+    (n : Nat) (p : Form) |- (shortTerm n (compr p)) =COMP= (shortForm n p) : Bool ;
+    (n : Nat) |- (shortTerms n (nil Term)) =COMP= true : Bool ;
+    (n : Nat) (t : Term) (ts : (List Term)) |- (shortTerms n (cons Term t ts)) =COMP= (andb (shortTerm n t) (shortTerms n ts)) : Bool ;
+End ;
+
+# a number of letters that is enough: the sum over all metavariables
+Const lettersForm (p : Form) |- (lettersForm p) : Nat ;
+  and lettersTerm (t : Term) |- (lettersTerm t) : Nat ;
+  and lettersTerms (ts : (List Term)) |- (lettersTerms ts) : Nat ;
+  Computation
+    (lettersForm bot) =COMP= 0 : Nat ;
+    (s : Term) (t : Term) |- (lettersForm (isin s t)) =COMP= (plus (lettersTerm s) (lettersTerm t)) : Nat ;
+    (s : Term) (t : Term) |- (lettersForm (equals s t)) =COMP= (plus (lettersTerm s) (lettersTerm t)) : Nat ;
+    (p : Form) (q : Form) |- (lettersForm (imp p q)) =COMP= (plus (lettersForm p) (lettersForm q)) : Nat ;
+    (p : Form) |- (lettersForm (all p)) =COMP= (lettersForm p) : Nat ;
+    (m : String) (ts : (List Term)) |- (lettersForm (meta m ts)) =COMP= (plus (size m) (lettersTerms ts)) : Nat ;
+    (k : Nat) |- (lettersTerm (bound k)) =COMP= 0 : Nat ;
+    (x : String) |- (lettersTerm (free x)) =COMP= 0 : Nat ;
+    (t : Term) |- (lettersTerm (choice t)) =COMP= (lettersTerm t) : Nat ;
+    (p : Form) |- (lettersTerm (compr p)) =COMP= (lettersForm p) : Nat ;
+    (lettersTerms (nil Term)) =COMP= 0 : Nat ;
+    (t : Term) (ts : (List Term)) |- (lettersTerms (cons Term t ts)) =COMP= (plus (lettersTerm t) (lettersTerms ts)) : Nat ;
+End ;
+
+Section ;
+
+Schema plus_left (P(n : Nat) : type) (a b k : Nat) (h : (P (plus a (plus b k)))) : (P (plus (plus a b) k))
+  := (transport (n. (P n)) (sym Nat (plus (plus a b) k) (plus a (plus b k)) (plus_assoc a b k)) h) ;
+
+Schema plus_right (P(n : Nat) : type) (a b k : Nat) (h : (P (plus b (plus a k)))) : (P (plus (plus a b) k))
+  := (transport (n. (P (plus n k))) (plus_comm b a) (plus_left (n. (P n)) b a k h)) ;
+
+Schema letters_enough (p : Form) : (Pi (k : Nat) -> (Holds (shortForm (plus (lettersForm p) k) p)))
+  := (form_rec (p. (Pi (k : Nat) -> (Holds (shortForm (plus (lettersForm p) k) p)))) (t. (Pi (k : Nat) -> (Holds (shortTerm (plus (lettersTerm t) k) t))))
+         (ts. (Pi (k : Nat) -> (Holds (shortTerms (plus (lettersTerms ts) k) ts))))
+       (fn (k : Nat) => (refl true))
+       (s. t. i. j. (fn (k : Nat) => (and_intro (shortTerm (plus (plus (lettersTerm s) (lettersTerm t)) k) s) (shortTerm (plus (plus (lettersTerm s) (lettersTerm t)) k) t)
+         (plus_left (n. (Holds (shortTerm n s))) (lettersTerm s) (lettersTerm t) k (i (plus (lettersTerm t) k)))
+         (plus_right (n. (Holds (shortTerm n t))) (lettersTerm s) (lettersTerm t) k (j (plus (lettersTerm s) k))))))
+       (s. t. i. j. (fn (k : Nat) => (and_intro (shortTerm (plus (plus (lettersTerm s) (lettersTerm t)) k) s) (shortTerm (plus (plus (lettersTerm s) (lettersTerm t)) k) t)
+         (plus_left (n. (Holds (shortTerm n s))) (lettersTerm s) (lettersTerm t) k (i (plus (lettersTerm t) k)))
+         (plus_right (n. (Holds (shortTerm n t))) (lettersTerm s) (lettersTerm t) k (j (plus (lettersTerm s) k))))))
+       (p. q. i. j. (fn (k : Nat) => (and_intro (shortForm (plus (plus (lettersForm p) (lettersForm q)) k) p) (shortForm (plus (plus (lettersForm p) (lettersForm q)) k) q)
+         (plus_left (n. (Holds (shortForm n p))) (lettersForm p) (lettersForm q) k (i (plus (lettersForm q) k)))
+         (plus_right (n. (Holds (shortForm n q))) (lettersForm p) (lettersForm q) k (j (plus (lettersForm p) k))))))
+       (p. i. i)
+       (m. ts. i. (fn (k : Nat) => (and_intro (lt (size m) (succ (plus (plus (size m) (lettersTerms ts)) k))) (shortTerms (plus (plus (size m) (lettersTerms ts)) k) ts)
+         (plus_left (n. (Holds (lt (size m) (succ n)))) (size m) (lettersTerms ts) k ((lt_plus (succ (size m)) (plus (lettersTerms ts) k)) (size m) (lt_succ (size m))))
+         (plus_right (n. (Holds (shortTerms n ts))) (size m) (lettersTerms ts) k (i (plus (size m) k))))))
+       (n. (fn (k : Nat) => (refl true)))
+       (x. (fn (k : Nat) => (refl true)))
+       (t. i. i)
+       (p. i. i)
+       (fn (k : Nat) => (refl true))
+       (t. ts. i. j. (fn (k : Nat) => (and_intro (shortTerm (plus (plus (lettersTerm t) (lettersTerms ts)) k) t) (shortTerms (plus (plus (lettersTerm t) (lettersTerms ts)) k) ts)
+         (plus_left (n. (Holds (shortTerm n t))) (lettersTerm t) (lettersTerms ts) k (i (plus (lettersTerms ts) k)))
+         (plus_right (n. (Holds (shortTerms n ts))) (lettersTerm t) (lettersTerms ts) k (j (plus (lettersTerm t) k)))))) p) ;
+
+Schema longer (n : Nat) : (Pi (l : (List UChar8)) (h : (Holds (lt (length UChar8 l) n))) -> (Fails (eqBytes (zs n) l)))
+  := (nat_rec (n. (Pi (l : (List UChar8)) (h : (Holds (lt (length UChar8 l) n))) -> (Fails (eqBytes (zs n) l))))
+       (fn (l : (List UChar8)) => (list_rec UChar8 (l. (Pi (h : (Holds (lt (length UChar8 l) 0))) -> (Fails (eqBytes (nil UChar8) l))))
+         (fn (h : (Holds false)) => (never (Fails true) h)) (u. l. j. (fn (h : (Holds false)) => (refl false))) l))
+       (n. i. (fn (l : (List UChar8)) => (list_rec UChar8 (l. (Pi (h : (Holds (lt (length UChar8 l) (succ n)))) -> (Fails (eqBytes (zs (succ n)) l))))
+         (fn (h : (Holds true)) => (refl false))
+         (u. l. j. (fn (h : (Holds (lt (length UChar8 l) n))) =>
+           (and_false_right (eqNat (ord8 (uchar8 b0 b1 b1 b1 b1 b0 b1 b0)) (ord8 u)) (eqBytes (zs n) l) (i l h)))) l))) n) ;
+
+Schema fresh_name (n : Nat) (m : String) : (Pi (h : (Holds (lt (size m) (succ n)))) -> (Fails (eqString (fresh n) m)))
+  := (string_rec (m. (Pi (h : (Holds (lt (size m) (succ n)))) -> (Fails (eqString (fresh n) m)))) (l. (fn (h : (Holds (lt (length UChar8 l) (succ n)))) => ((longer (succ n)) l h))) m) ;
+
+Schema zs_length (n : Nat) : (Id Nat (length UChar8 (zs n)) n)
+  := (nat_rec (n. (Id Nat (length UChar8 (zs n)) n)) (refl 0) (n. i. (map_eq Nat Nat (k. (succ k)) (length UChar8 (zs n)) n i)) n) ;
+
+End ;
+
+# The metavariable (fresh n) is not in a formula with short names.
+Section (n : Nat) (xs : (List String)) (body : Form) ;
+let F p := (putMeta (fresh n) xs body p) ;
+let T t := (putMetaTerm (fresh n) xs body t) ;
+let L ts := (putMetaTerms (fresh n) xs body ts) ;
+
+Schema put_fresh (p : Form) : (Pi (h : (Holds (shortForm n p))) -> (Id Form (F p) p))
+  := (form_rec (p. (Pi (h : (Holds (shortForm n p))) -> (Id Form (F p) p))) (t. (Pi (h : (Holds (shortTerm n t))) -> (Id Term (T t) t)))
+         (ts. (Pi (h : (Holds (shortTerms n ts))) -> (Id (List Term) (L ts) ts)))
+       (fn (h : (Holds true)) => (refl bot))
+       (s. t. i. j. (fn (h : (Holds (andb (shortTerm n s) (shortTerm n t)))) =>
+         (map_eq2 Term Term Form (y. z. (isin y z)) (T s) s (T t) t (i (and_left (shortTerm n s) (shortTerm n t) h)) (j (and_right (shortTerm n s) (shortTerm n t) h)))))
+       (s. t. i. j. (fn (h : (Holds (andb (shortTerm n s) (shortTerm n t)))) =>
+         (map_eq2 Term Term Form (y. z. (equals y z)) (T s) s (T t) t (i (and_left (shortTerm n s) (shortTerm n t) h)) (j (and_right (shortTerm n s) (shortTerm n t) h)))))
+       (p. q. i. j. (fn (h : (Holds (andb (shortForm n p) (shortForm n q)))) =>
+         (map_eq2 Form Form Form (y. z. (imp y z)) (F p) p (F q) q (i (and_left (shortForm n p) (shortForm n q) h)) (j (and_right (shortForm n p) (shortForm n q) h)))))
+       (p. i. (fn (h : (Holds (shortForm n p))) => (map_eq Form Form (z. (all z)) (F p) p (i h))))
+       (m. ts. i. (fn (h : (Holds (andb (lt (size m) (succ n)) (shortTerms n ts)))) =>
+         (trans Form (F (meta m ts)) (meta m (L ts)) (meta m ts)
+           (ite_false Form (eqString (fresh n) m) (put xs (L ts) body) (meta m (L ts)) ((fresh_name n m) (and_left (lt (size m) (succ n)) (shortTerms n ts) h)))
+           (map_eq (List Term) Form (z. (meta m z)) (L ts) ts (i (and_right (lt (size m) (succ n)) (shortTerms n ts) h))))))
+       (k. (fn (h : (Holds true)) => (refl (bound k))))
+       (x. (fn (h : (Holds true)) => (refl (free x))))
+       (t. i. (fn (h : (Holds (shortTerm n t))) => (map_eq Term Term (z. (choice z)) (T t) t (i h))))
+       (p. i. (fn (h : (Holds (shortForm n p))) => (map_eq Form Term (z. (compr z)) (F p) p (i h))))
+       (fn (h : (Holds true)) => (refl (nil Term)))
+       (t. ts. i. j. (fn (h : (Holds (andb (shortTerm n t) (shortTerms n ts)))) =>
+         (map_eq2 Term (List Term) (List Term) (y. z. (cons Term y z)) (T t) t (L ts) ts (i (and_left (shortTerm n t) (shortTerms n ts) h)) (j (and_right (shortTerm n t) (shortTerms n ts) h))))) p) ;
+
+End ;
+
+Section ;
+
+Schema arity_fresh (n k : Nat) (p : Form) : (Pi (h : (Holds (shortForm n p))) -> (Holds (arityForm (fresh n) k p)))
+  := (form_rec (p. (Pi (h : (Holds (shortForm n p))) -> (Holds (arityForm (fresh n) k p)))) (t. (Pi (h : (Holds (shortTerm n t))) -> (Holds (arityTerm (fresh n) k t))))
+         (ts. (Pi (h : (Holds (shortTerms n ts))) -> (Holds (arityTerms (fresh n) k ts))))
+       (fn (h : (Holds true)) => h)
+       (s. t. i. j. (fn (h : (Holds (andb (shortTerm n s) (shortTerm n t)))) =>
+         (and_intro (arityTerm (fresh n) k s) (arityTerm (fresh n) k t) (i (and_left (shortTerm n s) (shortTerm n t) h)) (j (and_right (shortTerm n s) (shortTerm n t) h)))))
+       (s. t. i. j. (fn (h : (Holds (andb (shortTerm n s) (shortTerm n t)))) =>
+         (and_intro (arityTerm (fresh n) k s) (arityTerm (fresh n) k t) (i (and_left (shortTerm n s) (shortTerm n t) h)) (j (and_right (shortTerm n s) (shortTerm n t) h)))))
+       (p. q. i. j. (fn (h : (Holds (andb (shortForm n p) (shortForm n q)))) =>
+         (and_intro (arityForm (fresh n) k p) (arityForm (fresh n) k q) (i (and_left (shortForm n p) (shortForm n q) h)) (j (and_right (shortForm n p) (shortForm n q) h)))))
+       (p. i. (fn (h : (Holds (shortForm n p))) => (i h)))
+       (m. ts. i. (fn (h : (Holds (andb (lt (size m) (succ n)) (shortTerms n ts)))) =>
+         (and_intro (arityTerms (fresh n) k ts) (ite Bool (eqString (fresh n) m) (eqNat (length Term ts) k) true)
+           (i (and_right (lt (size m) (succ n)) (shortTerms n ts) h))
+           (ite_false Bool (eqString (fresh n) m) (eqNat (length Term ts) k) true ((fresh_name n m) (and_left (lt (size m) (succ n)) (shortTerms n ts) h))))))
+       (j. (fn (h : (Holds true)) => h))
+       (x. (fn (h : (Holds true)) => h))
+       (t. i. (fn (h : (Holds (shortTerm n t))) => (i h)))
+       (p. i. (fn (h : (Holds (shortForm n p))) => (i h)))
+       (fn (h : (Holds true)) => h)
+       (t. ts. i. j. (fn (h : (Holds (andb (shortTerm n t) (shortTerms n ts)))) =>
+         (and_intro (arityTerm (fresh n) k t) (arityTerms (fresh n) k ts) (i (and_left (shortTerm n t) (shortTerms n ts) h)) (j (and_right (shortTerm n t) (shortTerms n ts) h))))) p) ;
+
+# ==== schemas of logic ====
+
+# the rule inst_meta, when the result is known to be q
+Schema instance (m : String) (xs : (List String)) (body p q : Form) (c : (Holds (andb (closedForm 0 body) (distinctNames xs))))
+    (a : (Holds (arityForm m (length String xs) p))) (e : (Id Form (putMeta m xs body p) q)) (t : (Theorem p)) : (Theorem q)
+  := (transport (z. (Theorem z)) e (by_meta m xs body p c a t)) ;
+
+# the metavariable m with the arguments ts becomes body about these
+Schema put_here (m : String) (xs : (List String)) (body : Form) (ts : (List Term))
+  : (Id Form (putMeta m xs body (meta m ts)) (put xs (putMetaTerms m xs body ts) body))
+  := (ite_true Form (eqString m m) (put xs (putMetaTerms m xs body ts) body) (meta m (putMetaTerms m xs body ts)) (eqString_refl m)) ;
+
+Schema put_here_0 (m : String) (body : Form) : (Id Form (putMeta m (nil String) body (meta m (nil Term))) body)
+  := (trans Form (putMeta m (nil String) body (meta m (nil Term))) (put (nil String) (nil Term) body) body (put_here m (nil String) body (nil Term)) (put_nothing body)) ;
+
+# another metavariable stays
+Schema put_other (m l : String) (xs : (List String)) (body : Form) (ts : (List Term)) (h : (Fails (sameText m l)))
+  : (Id Form (putMeta m xs body (meta l ts)) (meta l (putMetaTerms m xs body ts)))
+  := (ite_false Form (eqString m l) (put xs (putMetaTerms m xs body ts) body) (meta l (putMetaTerms m xs body ts)) (different_strings m l h)) ;
+
+Schema arity_other (m l : String) (k : Nat) (ts : (List Term)) (h : (Holds (arityTerms m k ts))) (d : (Fails (sameText m l))) : (Holds (arityForm m k (meta l ts)))
+  := (and_intro (arityTerms m k ts) (ite Bool (eqString m l) (eqNat (length Term ts) k) true) h
+       (ite_false Bool (eqString m l) (eqNat (length Term ts) k) true (different_strings m l d))) ;
+
+Schema arity_here (m l : String) (k : Nat) (ts : (List Term)) (h : (Holds (andb (arityTerms m k ts) (eqNat (length Term ts) k)))) : (Holds (arityForm m k (meta l ts)))
+  := (and_intro (arityTerms m k ts) (ite Bool (eqString m l) (eqNat (length Term ts) k) true) (and_left (arityTerms m k ts) (eqNat (length Term ts) k) h)
+       (ite_cases Bool (b. (Holds b)) (eqString m l) (eqNat (length Term ts) k) true (v. (and_right (arityTerms m k ts) (eqNat (length Term ts) k) h)) (v. (refl true)))) ;
+
+Schema closed_alone (p : Form) (h : (Holds (closedForm 0 p))) : (Holds (andb (closedForm 0 p) (distinctNames (nil String))))
+  := (and_intro (closedForm 0 p) true h (refl true)) ;
+
+End ;
+
+# p --> q --> p. [WHY] A metavariable is replaced everywhere, so p must not stand there already when Q is replaced, nor q when P is.
+# Q first gets a name that is not in p.
+Section (p q : Form) (hp : (Holds (closedForm 0 p))) (hq : (Holds (closedForm 0 q))) ;
+let G a b := (imp a (imp b a)) ;
+let n := (plus (lettersForm p) 0) ;
+let f := (fresh n) ;
+let M := (meta f (nil Term)) ;
+let short := ((letters_enough p) 0) ;
+let N := (nil Term) ;
+let X := (nil String) ;
+
+Schema arity_weakening (m : String) (a b : Form) (e : (Holds (arityForm m 0 a))) (g : (Holds (arityForm m 0 b))) : (Holds (arityForm m 0 (G a b)))
+  := (and_intro (arityForm m 0 a) (arityForm m 0 (imp b a)) e (and_intro (arityForm m 0 b) (arityForm m 0 a) g e)) ;
+
+Schema weakening_1 : (Theorem (G p M))
+  := (instance "P" X p (G mP M) (G p M) (closed_alone p hp)
+       (arity_weakening p q hp hq "P" mP M (arity_here "P" "P" 0 N (refl true)) (arity_here "P" f 0 N (refl true)))
+       (map_eq2 Form Form Form (y. z. (G y z)) (putMeta "P" X p mP) p (putMeta "P" X p M) M (put_here_0 "P" p) (put_other "P" f X p N (refl false)))
+       (instance "Q" X M (G mP mQ) (G mP M) (refl true)
+         (arity_weakening p q hp hq "Q" mP mQ (arity_here "Q" "P" 0 N (refl true)) (arity_here "Q" "Q" 0 N (refl true)))
+         (map_eq2 Form Form Form (y. z. (G y z)) (putMeta "Q" X M mP) mP (putMeta "Q" X M mQ) M (put_other "Q" "P" X M N (refl false)) (put_here_0 "Q" M))
+         (by_axiom "weakening" (G mP mQ) (found Form "weakening" (cat "no axiom " "weakening") (G mP mQ) (restOf Form axioms))))) ;
+
+Schema weakening_law : (Theorem (G p q))
+  := (instance f X q (G p M) (G p q) (closed_alone q hq)
+       (arity_weakening p q hp hq f p M ((arity_fresh n 0 p) short) (arity_here f f 0 N (refl true)))
+       (map_eq2 Form Form Form (y. z. (G y z)) (putMeta f X q p) p (putMeta f X q M) q ((put_fresh n X q p) short) (put_here_0 f q))
+       (weakening_1 p q hp hq)) ;
+
+End ;
+
+# (p --> q --> r) --> (p --> q) --> (p --> r), in the same way with two new names
+Section ;
+let G a b c := (imp (imp a (imp b c)) (imp (imp a b) (imp a c))) ;
+
+Schema map_frege (a b c x y z : Form) (e : (Id Form a x)) (f : (Id Form b y)) (g : (Id Form c z)) : (Id Form (G a b c) (G x y z))
+  := (trans Form (G a b c) (G x b c) (G x y z) (map_eq Form Form (w. (G w b c)) a x e) (map_eq2 Form Form Form (v. w. (G x v w)) b y c z f g)) ;
+
+Schema arity_frege (m : String) (a b c : Form) (e : (Holds (arityForm m 0 a))) (f : (Holds (arityForm m 0 b))) (g : (Holds (arityForm m 0 c)))
+  : (Holds (arityForm m 0 (G a b c)))
+  := (and_intro (arityForm m 0 (imp a (imp b c))) (arityForm m 0 (imp (imp a b) (imp a c)))
+       (and_intro (arityForm m 0 a) (arityForm m 0 (imp b c)) e (and_intro (arityForm m 0 b) (arityForm m 0 c) f g))
+       (and_intro (arityForm m 0 (imp a b)) (arityForm m 0 (imp a c)) (and_intro (arityForm m 0 a) (arityForm m 0 b) e f) (and_intro (arityForm m 0 a) (arityForm m 0 c) e g))) ;
+
+End ;
+
+Section (p q r : Form) (hp : (Holds (closedForm 0 p))) (hq : (Holds (closedForm 0 q))) (hr : (Holds (closedForm 0 r))) ;
+let G a b c := (imp (imp a (imp b c)) (imp (imp a b) (imp a c))) ;
+let letters := (lettersForm (imp p r)) ;
+let n := (plus letters 0) ;
+let k := (plus letters 1) ;
+let f := (fresh n) ;
+let g := (fresh k) ;
+let M := (meta f (nil Term)) ;
+let N := (meta g (nil Term)) ;
+let T := (nil Term) ;
+let X := (nil String) ;
+let sp j := (and_left (shortForm (plus letters j) p) (shortForm (plus letters j) r) ((letters_enough (imp p r)) j)) ;
+let sr j := (and_right (shortForm (plus letters j) p) (shortForm (plus letters j) r) ((letters_enough (imp p r)) j)) ;
+
+Schema frege_1 : (Theorem (G p M N))
+  := (instance "P" X p (G mP M N) (G p M N) (closed_alone p hp)
+       (arity_frege "P" mP M N (arity_here "P" "P" 0 T (refl true)) (arity_here "P" f 0 T (refl true)) (arity_here "P" g 0 T (refl true)))
+       (map_frege (putMeta "P" X p mP) (putMeta "P" X p M) (putMeta "P" X p N) p M N
+         (put_here_0 "P" p) (put_other "P" f X p T (refl false)) (put_other "P" g X p T (refl false)))
+       (instance "R" X N (G mP M mR) (G mP M N) (refl true)
+         (arity_frege "R" mP M mR (arity_here "R" "P" 0 T (refl true)) (arity_here "R" f 0 T (refl true)) (arity_here "R" "R" 0 T (refl true)))
+         (map_frege (putMeta "R" X N mP) (putMeta "R" X N M) (putMeta "R" X N mR) mP M N
+           (put_other "R" "P" X N T (refl false)) (put_other "R" f X N T (refl false)) (put_here_0 "R" N))
+         (instance "Q" X M (G mP mQ mR) (G mP M mR) (refl true)
+           (arity_frege "Q" mP mQ mR (arity_here "Q" "P" 0 T (refl true)) (arity_here "Q" "Q" 0 T (refl true)) (arity_here "Q" "R" 0 T (refl true)))
+           (map_frege (putMeta "Q" X M mP) (putMeta "Q" X M mQ) (putMeta "Q" X M mR) mP M mR
+             (put_other "Q" "P" X M T (refl false)) (put_here_0 "Q" M) (put_other "Q" "R" X M T (refl false)))
+           (by_axiom "frege" (G mP mQ mR) ((skip Form "frege" (cat "no axiom " "frege") (done Form (G mP mQ mR)) axioms) (refl false)
+             (found Form "frege" (cat "no axiom " "frege") (G mP mQ mR) (restOf Form (restOf Form axioms)))))))) ;
+
+# the first new name has at most k letters
+Schema first_name_short : (Holds (shortForm k M))
+  := (and_intro (lt (size f) (succ k)) true
+       (transport (z. (Holds (lt (succ z) (succ k)))) (sym Nat (length UChar8 (zs n)) n (zs_length n))
+         (nat_rec (e. (Holds (lt (plus e 0) (plus e 1)))) (refl true) (e. i. i) letters)) (refl true)) ;
+
+Schema frege_2 : (Theorem (G p M r))
+  := (instance g X r (G p M N) (G p M r) (closed_alone r hr)
+       (arity_frege g p M N ((arity_fresh k 0 p) (sp 1)) ((arity_fresh k 0 M) (first_name_short p q r hp hq hr)) (arity_here g g 0 T (refl true)))
+       (map_frege (putMeta g X r p) (putMeta g X r M) (putMeta g X r N) p M r
+         ((put_fresh k X r p) (sp 1)) ((put_fresh k X r M) (first_name_short p q r hp hq hr)) (put_here_0 g r))
+       (frege_1 p q r hp hq hr)) ;
+
+Schema frege_law : (Theorem (G p q r))
+  := (instance f X q (G p M r) (G p q r) (closed_alone q hq)
+       (arity_frege f p M r ((arity_fresh n 0 p) (sp 0)) (arity_here f f 0 T (refl true)) ((arity_fresh n 0 r) (sr 0)))
+       (map_frege (putMeta f X q p) (putMeta f X q M) (putMeta f X q r) p q r ((put_fresh n X q p) (sp 0)) (put_here_0 f q) ((put_fresh n X q r) (sr 0)))
+       (frege_2 p q r hp hq hr)) ;
+
+End ;
+
+# (all x. h --> p) --> h --> all x. p, where x is not in h
+Section (x : String) (h p : Form) (hh : (Holds (closedForm 0 h))) (hp : (Holds (closedForm 0 p))) ;
+let K a b := (imp (all (imp a b)) (imp a (all b))) ;
+let n := (plus (lettersForm h) 0) ;
+let f := (fresh n) ;
+let T := (nil Term) ;
+let X := (nil String) ;
+let one := (cons Term (bound 0) (nil Term)) ;
+let M := (meta f one) ;
+let F := (mF (bound 0)) ;
+let x1 := (cons String x (nil String)) ;
+let body := (meta f (cons Term (free x) (nil Term))) ;
+let short := ((letters_enough h) 0) ;
+let name := "quantified_implication" ;
+let message := (cat "no axiom " name) ;
+let rest4 := (restOf Form (restOf Form (restOf Form (restOf Form axioms)))) ;
+let found_there := (done Form (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))) ;
+
+Schema arity_quantifier (m : String) (k : Nat) (a b : Form) (e : (Holds (arityForm m k a))) (g : (Holds (arityForm m k b))) : (Holds (arityForm m k (K a b)))
+  := (and_intro (arityForm m k (imp a b)) (arityForm m k (imp a b)) (and_intro (arityForm m k a) (arityForm m k b) e g) (and_intro (arityForm m k a) (arityForm m k b) e g)) ;
+
+Schema quantifier_axiom : (Theorem (K mP F))
+  := (transport (z. (Theorem (K mP (mF z)))) (ite_true Term (eqString "x" "x") (bound 0) (free "x") (eqString_refl "x"))
+       (by_axiom name (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))
+         ((skip Form name message found_there axioms) (refl false)
+         ((skip Form name message found_there (restOf Form axioms)) (refl false)
+         ((skip Form name message found_there (restOf Form (restOf Form axioms))) (refl false)
+         ((skip Form name message found_there (restOf Form (restOf Form (restOf Form axioms)))) (refl false)
+         (found Form name message (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))) (restOf Form rest4)))))))) ;
+
+Schema quantifier_1 : (Theorem (K h M))
+  := (instance "P" X h (K mP M) (K h M) (closed_alone h hh)
+       (arity_quantifier x h p hh hp "P" 0 mP M (arity_here "P" "P" 0 T (refl true)) (arity_other "P" f 0 one (refl true) (refl false)))
+       (map_eq2 Form Form Form (y. z. (K y z)) (putMeta "P" X h mP) h (putMeta "P" X h M) M (put_here_0 "P" h) (put_other "P" f X h one (refl false)))
+       (instance "F" x1 body (K mP F) (K mP M) (refl true)
+         (arity_quantifier x h p hh hp "F" 1 mP F (arity_other "F" "P" 1 T (refl true) (refl false)) (arity_here "F" "F" 1 one (refl true)))
+         (map_eq2 Form Form Form (y. z. (K y z)) (putMeta "F" x1 body mP) mP (putMeta "F" x1 body F) M (put_other "F" "P" x1 body T (refl false))
+           (trans Form (putMeta "F" x1 body F) (put x1 one body) M (put_here "F" x1 body one)
+             (map_eq Term Form (z. (meta f (cons Term z (nil Term)))) (valueOf x1 one 0 x) (bound 0)
+               (ite_true Term (eqString x x) (shift 0 (bound 0)) (free x) (eqString_refl x)))))
+         (quantifier_axiom x h p hh hp))) ;
+
+Schema quantifier_law : (Theorem (K h (abstract x p)))
+  := (instance f x1 p (K h M) (K h (abstract x p)) (and_intro (closedForm 0 p) true hp (refl true))
+       (arity_quantifier x h p hh hp f 1 h M ((arity_fresh n 1 h) short) (arity_here f f 1 one (refl true)))
+       (map_eq2 Form Form Form (y. z. (K y z)) (putMeta f x1 p h) h (putMeta f x1 p M) (abstract x p) ((put_fresh n x1 p h) short) (put_here f x1 p one))
+       (quantifier_1 x h p hh hp)) ;
+
+End ;
