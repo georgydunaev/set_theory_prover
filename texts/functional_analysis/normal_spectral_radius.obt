@@ -23,6 +23,9 @@ open normed_signs K ;
 
 # ---- |T x|^2 <= |T T x| |x| gives |T^n| = |T|^n ----
 
+# T is a map of the normed space E into itself.
+# Example: T x = 3 x; each normal operator.
+# Counterexample: T(x1, x2) = (x2, 0) on R^2 with x = (0, 1), as T(T x) = 0, but T x is not 0.
 abbrevFm SquaresGrow (E : NormedSpace K) (T : Fun K E E) :=
   (Forall (x : Vec E) -> |T x|_E * |T x|_E <= |T (T x)|_E * |x|_E) ;
 # a p <= q b and q^2 <= s p give a q <= s b
@@ -176,8 +179,15 @@ open inner_signs E ;
 
 # ---- normal operators ----
 
+# S is the adjoint of T, and S T = T S.
+# Example: T = a rotation of the plane, S = the rotation back.
+# Counterexample: T(x1, x2) = (x2, 0) and S(x1, x2) = (0, x1) on R^2.
 abbrevFm NormalWith (T S : Operator E) :=
   Both (Adjoint (vectors E) C (form_of E) S T) (Commute (vectors E) S T) ;
+
+# T has an adjoint S with S T = T S.
+# Example: each symmetric operator; each rotation of the plane; x -> i x on C.
+# Counterexample: T(x1, x2) = (x2, 0) on R^2.
 abbrevFm IsNormalOperator (T : Operator E) := (Exists (S : Operator E) * NormalWith E T S) ;
 Schema adjoint_other_way (T S : Operator E) (a : Adjoint (vectors E) C (form_of E) S T)
     : Adjoint (vectors E) C (form_of E) T S :=

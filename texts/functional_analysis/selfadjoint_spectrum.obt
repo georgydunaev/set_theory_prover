@@ -37,22 +37,53 @@ open inner_signs E ;
 # ---- the words ----
 
 # the operator s - T
+# T is a map of E into itself, s a scalar.
+# Example: for T x = 2 x and s = 3 the identity.
 abbrevTerm shiftOf (T : Operator E) (s : Complex) : Operator E := (fn (x : Vec) => vsub E (s * x) (T x)) ;
-# <T' x, y> = <x, T y>: T' is the adjoint of T; and T is its own adjoint
+
+# <T' x, y> = <x, T y> for all x and y: T' is the adjoint of T.
+# Example: on R^2, T(x1, x2) = (x2, 0) and T'(x1, x2) = (0, x1).
+# Counterexample: T' = T for the same T.
 abbrevFm AdjointPair (T T' : Operator E) := Adjoint (vectors E) C (form_of E) T' T ;
+
+# T is its own adjoint.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2.
+# Counterexample: the quarter turn T(x1, x2) = (-x2, x1) on R^2.
 abbrevFm SelfAdjoint (T : Operator E) := AdjointPair E T T ;
+
 # m > 0 and m |x|^2 <= |A x|^2
+# A is a map of E into itself; m is the square of a lower bound in the usual sense.
+# Example: A x = 2 x with m = 4.
+# Counterexample: A(x1, x2) = (x1, 0) on R^2, for every m > 0.
 abbrevFm HasLowerBound (A : Operator E) (m : Real) :=
   Both (pos E m) (Forall (x : Vec) -> m *_R sqnorm x <=_R sqnorm (A x)) ;
+
 # only 0 is orthogonal to all A y; that is, the adjoint of A is injective
+# A is a map of E into itself.
+# Example: A x = 2 x.
+# Counterexample: A(x1, x2) = (x1, 0) on R^2, as w = (0, 1) is orthogonal to its range.
 abbrevFm RangeHasNoPerp (A : Operator E) :=
   (Forall (w : Vec) (o : (Forall (y : Vec) -> inner w (A y) =_C 0_C)) -> w = 0) ;
+
 # A has a linear inverse S with |S y|^2 <= d |y|^2 for some d
+# A is a map of E into itself.
+# Example: A x = 2 x with S x = x/2 and d = 1/4.
+# Counterexample: the shift (x1, x2, ...) -> (0, x1, ...) on l^2.
 abbrevFm HasBoundedInverse (A : Operator E) := (Exists (d : Real) (S : Operator E) * LinearInverse E A d S) ;
-# s is in the resolvent set of T, or in the spectrum of T
+
+# s is in the resolvent set of T: s - T has a bounded linear inverse.
+# Example: T(x1, x2) = (2 x1, 3 x2) on C^2 with s = 1.
+# Counterexample: s = 2 for the same T.
 abbrevFm InResolventOf (T : Operator E) (s : Complex) := HasBoundedInverse E (shiftOf E T s) ;
+
+# s is in the spectrum of T: s - T has no such inverse.
+# Example: T(x1, x2) = (2 x1, 3 x2) on C^2 with s = 2.
+# Counterexample: s = 1 for the same T.
 abbrevFm InSpectrumOf (T : Operator E) (s : Complex) := Not (InResolventOf E T s) ;
+
 # |s - conj(s)|^2, which is 4 (Im s)^2
+# It is 0 if s is real.
+# Example: for s = 2 + 3 i it is |6 i|^2 = 36.
 abbrevTerm imaginarySquare (s : Complex) : Real := sqabs (s -_C conj s) ;
 
 End ;
@@ -169,6 +200,8 @@ Schema shift_linear (T : Operator E) (l : IsLinear E T) (s : Complex) : IsLinear
             by sym (group_hom_sub (vectors E) (vectors E) (r. c * r) (r. z. scale_sum_of_vectors E c r z) (s * x)
               (T x))))) ;
 
+# 2 |s|^2 + 2 c: if |T x|^2 <= c |x|^2, then |s x - T x|^2 is at most this number times |x|^2.
+# Example: 26 for c = 4 and s = 3.
 abbrevTerm shiftBound (c : Real) (s : Complex) : Real := sqabs s +_R sqabs s +_R (c +_R c) ;
 Schema shift_bounded (T : Operator E) (c : Real) (b : OperatorBoundedBy E T c) (s : Complex)
     : OperatorBoundedBy E (shiftOf E T s) (shiftBound E c s) :=
@@ -335,6 +368,8 @@ Schema shift_no_perp (T : Operator E) (t : SelfAdjoint E T) (s : Complex) (n : i
 # ---- an operator with a lower bound ----
 
 # the operator A as a relation (linear_relation.obt)
+# The relation "z is the value of A at x".
+# Example: for A x = 2 x, GraphOf relates x = 3 to z = 6.
 abbrevTerm GraphOf (A : Operator E) : Relation E := (fn (x z : Vec) => A x = z) ;
 Schema graph_linear (A : Operator E) (l : IsLinear E A) : IsLinearRelation E (GraphOf E A) :=
   (both (KeepsDifferences E (GraphOf E A))
@@ -562,6 +597,8 @@ Schema adjoint_pair_back (A A' : Operator E) (a : AdjointPair E A A') : AdjointP
     a) ;
 
 # the form <x, J y>; it is given by the adjoint of J
+# J is a map of E into itself.
+# Example: for J y = 2 y on R it is 2 x y.
 abbrevTerm productWith (J : Operator E) : Form (vectors E) C := (fn (x y : Vec) => inner x (J y)) ;
 Schema product_sesquilinear (J : Operator E) (l : IsLinear E J) : IsSesquilinear E (productWith E J) :=
   (both

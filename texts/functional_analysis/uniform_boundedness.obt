@@ -23,6 +23,8 @@ open normed_signs K ;
 
 # ---- the larger of two values ----
 
+# y if a > b, and z if a < b; a and b are numbers, y and z vectors of E.
+# Example: pickLarger(3, 1, y, z) = y and pickLarger(1, 3, y, z) = z.
 abbrevTerm pickLarger (E : NormedSpace K) (a b : Scalar) (y z : Vec E) : Vec E :=
   z +_E (max a b - b) * inv (a - b) *_E (y -_E z) ;
 Schema pick_none (E : NormedSpace K) (a b : Scalar) (h : a <= b) (y z : Vec E) : pickLarger K E a b y z =_E z :=
@@ -99,6 +101,9 @@ Schema doubled_vector_norm (E : NormedSpace K) (d : Vec E) : |d +_E d|_E = |d|_E
             =_E (1 + 1) *_E d        by sym add_scaled K E 1 1 d)) at |d +_E d|_E
     = (1 + 1) * |d|_E    by norm_scaled_nonneg K E (1 + 1) d (fst (ftwo_pos K))
     = |d|_E + |d|_E      by ring_double Ring (|d|_E) ;
+
+# x + h or x - h, the one at which |T| is larger; T maps E to F.
+# Example: for T x = x on R, x = 2 and h = 1 it is 3; for h = -1 too.
 abbrevTerm stepTo (E F : NormedSpace K) (T : Fun K E F) (h x : Vec E) : Vec E :=
   pickLarger K E (|T (x +_E h)|_F) (|T (x -_E h)|_F) (x +_E h) (x -_E h) ;
 Schema step_near (E F : NormedSpace K) (T : Fun K E F) (h x : Vec E) : |stepTo K E F T h x -_E x|_E <= |h|_E :=
@@ -198,6 +203,9 @@ Schema step_far (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h 
 
 # ---- a vector where T almost has its norm ----
 
+# |v| <= 1, |T w| <= 2 |T v| |w| for all w, and 1 <= r^2 |T v|: T is large at v, up to the factor 2 as large as it can be.
+# Example: T x = 2 x on R with v = 1 and r = 1.
+# Counterexample: the same with r = 1/2, as r^2 |T v| = 1/2.
 abbrevFm IsPeak (E F : NormedSpace K) (T : Fun K E F) (v : Vec E) (r : Scalar) :=
   Both (|v|_E <= 1) (Both (BoundedBy K E F T (|T v|_F + |T v|_F)) (1 <= r * r * |T v|_F)) ;
 Schema peak_number (r : Scalar) (r0 : 0 < r) (m q : Scalar) (h : inv (r * r) + inv (r * r) <= m) (k : m <= q + q)
@@ -260,10 +268,23 @@ open normed_signs K ;
 
 # ---- the points x_n ----
 
+# The pairs (i, v) of an index i from I and a vector v of E.
+# Example: (3, (1, 0)) for I = the natural numbers and E = R^2.
 abbrevType IndexedVector (E : NormedSpace K) (I : type) := (Sigma (i : I) * Vec E) ;
+
+# A pair (i_n, v_n) for each natural number n.
+# Example: (n, (1, 0)) for each n, with E = R^2.
 abbrevType PairSequence (E : NormedSpace K) (I : type) := (Pi (n : Nat) -> IndexedVector K E I) ;
+
+# v_n is a peak of T(i_n) for the number r_n = 1/8^n.
+# Example: on R, T(i) x = 64^i x with the pairs (n, 1).
+# Counterexample: T(i) x = x on R for all i: no v with |v| <= 1 is a peak for r_1 = 1/8.
 abbrevFm IsPeakSequence (E F : NormedSpace K) (I : type) (T(i : I) : Fun K E F) (s : PairSequence K E I) :=
   (Forall (n : Nat) -> IsPeak K E F (T (fst (s n))) (snd (s n)) (reach K n)) ;
+
+# The points x(0) = 0 and x(n + 1) = x(n) + r_n v_n or x(n) - r_n v_n, the one at which |T(i_n)| is larger; s is the sequence of the pairs (i_n, v_n),
+# and r_n = 1/8^n.
+# Example: on R, with T(i) x = x and v_n = 1, the distance of x(3) from 0 is 1 + 1/8 + 1/64.
 abbrevTerm chase (E F : NormedSpace K) (I : type) (T(i : I) : Fun K E F) (s : PairSequence K E I) (n : Nat)
     : Vec E := nat_rec (n. Vec E) 0_E (n. x. stepTo K E F (T (fst (s n))) (reach K n *_E snd (s n)) x) n ;
 Schema scaled_small (E : NormedSpace K) (r : Scalar) (r0 : 0 <= r) (v : Vec E) (h : |v|_E <= 1) : |r *_E v|_E <= r :=
@@ -379,8 +400,15 @@ Schema value_at_limit (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F 
 
 # ---- the principle of uniform boundedness ----
 
+# For each x the vectors T(i) x have a common bound C, which may depend on x.
+# Example: on the finite sequences in l^2, T(n) x = n x_n, where C = the largest of the |n x_n|.
+# Counterexample: T(n) x = n x on R.
 abbrevFm PointwiseBounded (E F : NormedSpace K) (I : type) (T(i : I) : Fun K E F) :=
   (Forall (x : Vec E) -> (Exists (C : Scalar) * (Forall (i : I) -> |(T i) x|_F <= C))) ;
+
+# One C is a bound of all T(i).
+# Example: T(n) x = x/(n + 1) with C = 1.
+# Counterexample: the T(n) of the example of PointwiseBounded, as |T(n)| = n; the space is not complete.
 abbrevFm UniformlyBounded (E F : NormedSpace K) (I : type) (T(i : I) : Fun K E F) :=
   (Exists (C : Scalar) * Both (0 <= C) (Forall (i : I) -> BoundedBy K E F (T i) C)) ;
 

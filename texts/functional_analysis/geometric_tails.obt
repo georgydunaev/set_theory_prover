@@ -16,8 +16,16 @@ open normed_signs K ;
 
 # ---- the numbers r_n = (1/8)^n ----
 
+# The number 1/8 of the ordered field K.
+# Example: 8 of them make 1.
 abbrevTerm eighthOf : Scalar := half * (half * half) ;
+
+# c/8^n, for a number c.
+# Example: reachFrom(2, 1) = 1/4.
 abbrevTerm reachFrom (c : Scalar) (n : Nat) : Scalar := powered K (eighthOf K) c n ;
+
+# 1/8^n.
+# Example: reach(0) = 1 and reach(2) = 1/64.
 abbrevTerm reach (n : Nat) : Scalar := powered K (eighthOf K) 1 n ;
 Schema eighth_of_pos : 0 < eighthOf K :=
   (fn (h : 0 < half) => fmul_pos K half (half * half) h (fmul_pos K half half h h)) (fhalf_pos K) ;

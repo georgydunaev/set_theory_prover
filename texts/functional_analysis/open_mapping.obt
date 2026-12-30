@@ -28,18 +28,32 @@ use "../common/dependent_choice.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# G is a relation between the vectors of E and of F that is kept by sums and multiples.
+# Example: G x y = (y = 2 x).
+# Counterexample: G x y = (y = x + 1) on R.
 abbrevFm IsLinearlyClosed (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) :=
   (Both
     (Forall (x x' : Vec E) (y y' : Vec F) (g : G x y) (g' : G x' y') -> G (x +_E x') (y +_F y'))
     (Forall (c : Scalar) (x : Vec E) (y : Vec F) (g : G x y) -> G (c *_E x) (c *_F y))) ;
+
+# Each y of F has an x of E with G x y.
+# Example: G x y = (y = 2 x).
+# Counterexample: on R, G x y = (y = x^2), for y = -1.
 abbrevFm IsOnto (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) :=
   (Forall (y : Vec F) -> (Exists (x : Vec E) * G x y)) ;
+
+# If G u(n) v(n) for all n, and u(n) goes to x and v(n) to y, then G x y: as a set of pairs G is closed.
+# Example: G x y = (y = 2 x).
+# Counterexample: G x y = (x > 0) on R, as 1/(n + 1) goes to 0.
 abbrevFm KeepsLimits (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) :=
   (Forall (u : NormSequence K E) (v : NormSequence K F) (g : (Forall (n : Nat) -> G (u n) (v n))) (x : Vec E) (y : Vec F) (h : HasLimit K E u x) (k : HasLimit K F v y) ->
     G x y) ;
 
 # ---- vectors near values of small vectors ----
 
+# y is at most r away from some z that belongs to an x with |x| <= R.
+# Example: on R, G x z = (z = 2 x), r = 1, R = 1, y = 3, with x = 1 and z = 2.
+# Counterexample: the same with y = 4.
 abbrevFm NearImage (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (r R : Scalar) (y : Vec F) :=
   (Exists (x : Vec E) (z : Vec F) * Both (G x z) (Both (|x|_E <= R) (IsNear K F r y z))) ;
 Schema near_image (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (r R : Scalar) (y : Vec F) (x : Vec E)
@@ -225,6 +239,9 @@ open normed_signs K ;
 
 # ---- the first half: each y has a value near it ----
 
+# Each y is reached up to the error q |y| by an x of size at most C |y|.
+# Example: on R, G x z = (z = 2 x) with q = 1/2 and C = 1/4: x = y/4 gives z = y/2.
+# Counterexample: the same G with q = 0 and C = 1/4.
 abbrevFm Approximates (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (q C : Scalar) :=
   Both (0 <= C) (Forall (y : Vec F) -> NearImage K E F (x. y. G x y) (q * |y|_F) (C * |y|_F) y) ;
 Schema image_of_zero (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
@@ -367,9 +384,16 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The pairs of a vector of E and a vector of F.
+# Example: ((1, 0), 3) for E = R^2 and F = R.
 abbrevType PointPair (E F : NormedSpace K) := (Sigma (x : Vec E) * Vec F) ;
 Schema first_part (E F : NormedSpace K) (a b : PointPair K E F) (e : Id (PointPair K E F) a b) : fst a =_E fst b :=
   eq_map (PointPair K E F) (Vec E) (z. fst z) a b e ;
+
+# a and b are pairs, n is a natural number and r = 1/8^n: the second part of b is at most r away from that of a, and it is not within r/2 of a z with G
+# x z and |x| <= 1/r.
+# Example: on R, G x z = (z = 0), n = 0, a = (0, 0), b = (0, 1).
+# Counterexample: the same with b = (0, 1/4), which is within 1/2 of z = 0.
 abbrevFm FarStep (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (n : Nat) (a b : PointPair K E F) :=
   (Both (|snd b -_F snd a|_F <= reach K n)
     (Not (NearImage K E F (x. y. G x y) (half * reach K n) (inv (reach K n)) (snd b)))) ;
@@ -511,6 +535,10 @@ Schema approximation_eighth (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : pro
 
 # ---- the second half: an exact value ----
 
+# a and b are pairs. If a is in G, then b is in G, the first part changes by at most C times the error |y - z| of a, and the error of b is at most 1/8
+# of that of a.
+# Example: on R, G x z = (z = 2 x), y = 8, a = (0, 0), b = (4, 8), C = 1/2.
+# Counterexample: the same with b = (3, 6), whose error 2 is more than 8/8.
 abbrevFm NearerStep (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (y : Vec F) (C : Scalar)
     (a b : PointPair K E F) :=
   (Forall (g : G (fst a) (snd a)) ->
@@ -602,6 +630,10 @@ Schema zero_related (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
     (x. g. (transport (Vec E) (z. G z 0_F) (0 *_E x) 0_E (zero_scaled K E x)
         (transport (Vec F) (z. G (0 *_E x) z) (0 *_F 0_F) 0_F (scaled_zero K F 0) (((((snd l) 0) x) 0_F) g))))
     (t 0_F)) ;
+
+# The pair a is in G, and its second part is at most r away from y.
+# Example: on R, G x z = (z = 2 x), y = 8, a = (3, 6), r = 2.
+# Counterexample: the same with r = 1.
 abbrevFm NearerPair (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (y : Vec F) (r : Scalar)
     (a : PointPair K E F) := Both (G (fst a) (snd a)) (|y -_F snd a|_F <= r) ;
 Schema nearer_pairs (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop)
@@ -680,6 +712,9 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# y has an x with G x y and |x| <= D |y|.
+# Example: on R, G x y = (y = 2 x) with D = 1/2.
+# Counterexample: the same with D = 1/4, for y = 1.
 abbrevFm SmallPreimage (E F : NormedSpace K) (G(x : Vec E)(y : Vec F) : prop) (D : Scalar) (y : Vec F) :=
   (Exists (x : Vec E) * Both (G x y) (|x|_E <= D * |y|_F)) ;
 
@@ -773,6 +808,10 @@ Schema graph_keeps_limits (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K 
     (limit_is_unique K F v (T x) y
       (limit_same_values K F (fn (n : Nat) => T (u n)) v (T x) (n. g n) (values_converge K E F T l b u x h))
       k)) ;
+
+# T x = y has for each y a solution x with |x| <= D |y|.
+# Example: T x = 2 x with D = 1/2; T(x1, x2) = x1 from R^2 to R with D = 1.
+# Counterexample: T(x1, x2) = (x1, 0) on R^2, for every D.
 abbrevFm SolvedWithin (E F : NormedSpace K) (T : Fun K E F) (D : Scalar) :=
   Both (0 <= D) (Forall (y : Vec F) -> (Exists (x : Vec E) * Both (T x =_F y) (|x|_E <= D * |y|_F))) ;
 
@@ -793,8 +832,14 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The set of the T x for x in the set W.
+# Example: for T x = 2 x on R and W = the numbers between 0 and 1, the numbers between 0 and 2.
 abbrevTerm imageOf (E F : NormedSpace K) (T : Fun K E F) (W : Sets (Vec E)) : Sets (Vec F) :=
   (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (T x =_F y))) ;
+
+# The image of each open set of E is open in F.
+# Example: T x = 2 x; T(x1, x2) = x1 from R^2 to R.
+# Counterexample: T x = (x, 0) from R to R^2; T x = x^2 on R, which takes the numbers with |x| < 1 to those with 0 <= y < 1.
 abbrevFm MapsOpenSets (E F : NormedSpace K) (T : Fun K E F) :=
   (Forall (W' : Sets (Vec E)) (o : Open (normSpace K E) W') -> Open (normSpace K F) (imageOf K E F T W')) ;
 Schema image_ball (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (D : Scalar)

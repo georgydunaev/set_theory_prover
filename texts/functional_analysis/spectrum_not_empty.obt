@@ -35,16 +35,34 @@ open complex_signs Z ;
 
 # ---- the equation u = x + z S(u) ----
 
+# S is a map of E into itself, m the multiplication by scalars, z a scalar, x and u are vectors.
+# Example: on C, S v = v/2 with z = 1 and u = 2 x.
+# Counterexample: S v = v with z = 1 and x ≠ 0: no u has u = x + u.
 abbrevFm SolvesAt (m : ScalingOn Z E) (S : Fun (cf_reals Z) E E) (z : Complex) (x u : Vec E) :=
   u =_E x +_E (m z) (S u) ;
+
+# For each z on the unit circle and each x the equation u = x + z S(u) has a solution u.
+# Example: S v = v/2 on C.
+# Counterexample: S v = v on C, for z = 1.
 abbrevFm SolvableOnCircle (m : ScalingOn Z E) (i : Complex) (S : Fun (cf_reals Z) E E) :=
   (Forall (z : Complex) (h : OnUnitCircle Z i z) (x : Vec E) ->
     (Exists (u : Vec E) * SolvesAt Z E m S z x u)) ;
+
+# The solutions u for S and u' for S' at the same z and x differ by at most e |x|.
+# Example: on C, S = 0 with u = x, S' v = v/2 with u' = 2 x for z = 1, and e = 1.
+# Counterexample: the same with e = 1/2.
 abbrevFm SolutionsNear (m : ScalingOn Z E) (S S' : Fun (cf_reals Z) E E) (e : Scalar) (z : Complex) :=
   (Forall (x u u' : Vec E) (h : SolvesAt Z E m S z x u) (k : SolvesAt Z E m S' z x u') ->
     |u' -_E u|_E <= e * |x|_E) ;
+
+# This holds for each z on the unit circle.
+# Example: on C, S = 0 and S' v = v/2 with e = 1.
+# Counterexample: the same with e = 1/2, for z = 1.
 abbrevFm NearOnCircle (m : ScalingOn Z E) (i : Complex) (S S' : Fun (cf_reals Z) E E) (e : Scalar) :=
   (Forall (z : Complex) (h : OnUnitCircle Z i z) -> SolutionsNear Z E m S S' e z) ;
+
+# The map v -> S(S v).
+# Example: for S v = 3 v it is v -> 9 v.
 abbrevTerm squareOf (S : Fun (cf_reals Z) E E) : Fun (cf_reals Z) E E :=
   operatorProduct (cf_reals Z) E E E S S ;
 
@@ -239,6 +257,8 @@ Schema square_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (complete : Su
 
 # ---- S, S^2, S^4, S^8, ... ----
 
+# S^(2^n): S squared n times.
+# Example: for S v = 3 v and n = 2 it is v -> 81 v.
 abbrevTerm squaredTimes (S : Fun (cf_reals Z) E E) (n : Nat) : Fun (cf_reals Z) E E :=
   nat_rec (k. Fun (cf_reals Z) E E) S (k. V. squareOf Z E V) n ;
 Schema squared_linear (m : ScalingOn Z E) (S : Fun (cf_reals Z) E E) (k : IsComplexLinear Z E m E m S) (n : Nat)
@@ -292,8 +312,16 @@ open normed_signs K ;
 
 # ---- a small operator S and a near operator S' ----
 
+# The number 1/4 of the ordered field K.
+# Example: quarterPart + quarterPart = 1/2.
 abbrevTerm quarterPart : Scalar := half * half ;
+
+# The number 1/8.
+# Example: eighthPart + eighthPart = 1/4.
 abbrevTerm eighthPart : Scalar := half * quarterPart K ;
+
+# The number 1/16.
+# Example: sixteenthPart + sixteenthPart = 1/8.
 abbrevTerm sixteenthPart : Scalar := half * eighthPart K ;
 Schema half_below_one : half <= 1 :=
   (fle_eq K (gadd Group half (gzero Group)) half (half + half) 1 (group_zero_right Group half)
@@ -436,6 +464,8 @@ open complex_signs Z ;
 
 # ---- the operators v |-> (a + i b) T v ----
 
+# The number 2 + |i|^2, for a scalar i.
+# Example: 3 for the imaginary unit i.
 abbrevTerm turnBound (i : Complex) : Scalar := 1 + (sqabs i + 1) ;
 
 End ;
@@ -444,6 +474,8 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# For real numbers a and b the operator (a + i b) T.
+# Example: for T v = v on C, a = 2 and b = 3 it is v -> (2 + 3 i) v.
 abbrevTerm pointMultiple (m : ScalingOn Z E) (i : Complex) (T : Fun (cf_reals Z) E E)
     : OperatorFamily (cf_reals Z) E := (fn (a b : Scalar) (v : Vec E) => (m (complexOf Z i a b)) (T v)) ;
 
@@ -550,6 +582,9 @@ Schema points_steady (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex
 
 # ---- 1 - w T is invertible for every w, if every s is in the resolvent set ----
 
+# s - T has a bounded inverse for each scalar s.
+# Example: the quarter turn T(x1, x2) = (-x2, x1) of R^2 with real scalars.
+# Counterexample: each T on C^n with n >= 1; spectrum_not_empty says so for each bounded linear T on a complex space other than {0}.
 abbrevFm AllInResolventSet (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) :=
   (Forall (s : Complex) -> InResolventSet Z E m T s) ;
 Schema turned_back (m : ScalingOn Z E) (l : ComplexScaling Z E m) (s w : Complex) (e : s *_Z w =_Z complex 1)
@@ -564,6 +599,10 @@ Schema shift_turned (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T : Fun (cf_
     =_E (m s) v -_E (m s) ((m w) (T v))
         by linear_sub (cf_reals Z) E E (m s) (complex_scaling_linear Z E m l s) v ((m w) (T v))
     =_E (m s) v -_E T v                  by turned_back Z E m l s w e (T v) ;
+
+# |v| <= C |v - S v| for some C, and u = x + S(u) has a solution for each x: 1 - S has a bounded inverse.
+# Example: S v = v/2.
+# Counterexample: S v = v on C; the shift S(x1, x2, ...) = (0, x1, ...) on l^2.
 abbrevFm PointGood (S : Fun (cf_reals Z) E E) :=
   (Both
     (Exists (C : Scalar) * Both (0 <= C) (KeepsApart (cf_reals Z) E S C))
@@ -736,6 +775,9 @@ Schema every_point_good (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Comp
 
 # ---- the operators r T for r in [0, q] ----
 
+# 1 - (x + i y) T has a bounded inverse for all x and y with x^2 + y^2 <= q^2.
+# Example: T v = v on C with q = 1/2.
+# Counterexample: T v = v on C with q = 1, for x = 1 and y = 0.
 abbrevFm DiscGood (m : ScalingOn Z E) (i : Complex) (T : Fun (cf_reals Z) E E) (q : Scalar) :=
   (Forall (x y : Scalar) (h : InDisc (cf_reals Z) q x y) -> PointGood Z E (((pointMultiple Z E m i T) x) y)) ;
 
@@ -777,6 +819,8 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# The operator r T for a real number r.
+# Example: for T v = 3 v and r = 2 it is v -> 6 v.
 abbrevTerm radiusMultiple (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) : Fun (cf_reals Z) E E :=
   complexMultiple Z E E m (complex r) T ;
 Schema radius_turned (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (T : Fun (cf_reals Z) E E)
@@ -855,6 +899,8 @@ Schema near_factor (C d L x : F) : C * (d * L * (C * x)) = C * (L * C) * d * x :
 
 End ;
 
+# (2 + |i|^2) M: the number L of SteadyFamily for the family (a + i b) T, if M is a bound of T.
+# Example: 9 for the imaginary unit i and M = 3.
 abbrevTerm steadiness (Z : ComplexField) (i : (rel (cf_ring Z))) (M : (rel (ring (cf_reals Z)))) : (rel (ring (cf_reals Z))) :=
   (rmul (ring (cf_reals Z)) (turnBound Z i) M) ;
 
@@ -862,6 +908,9 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# One C >= 0 serves in |v| <= C |v - (x + i y) T v| for all x and y with x^2 + y^2 <= q^2.
+# Example: T v = v on C with q = 1/2 and C = 2.
+# Counterexample: T v = v on C with q = 1, for every C.
 abbrevFm BoundOnDisc (m : ScalingOn Z E) (i : Complex) (T : Fun (cf_reals Z) E E) (q C : Scalar) :=
   Both (0 <= C) (Forall (x y : Scalar) -> ApartInDisc (cf_reals Z) E (pointMultiple Z E m i T) q C x y) ;
 
@@ -871,6 +920,8 @@ Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# C (2 + |i|^2) M C, by which the inverses of 1 - z T change at most, for each unit by which z changes. M is a bound of T, C one of the inverses.
+# Example: 12 for the imaginary unit i, M = 1 and C = 2.
 abbrevTerm costOf (i : Complex) (M C : Scalar) : Scalar := C * (steadiness Z i M * C) ;
 
 End ;
@@ -894,6 +945,9 @@ Schema radius_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) 
 
 # ---- some power (r T)^(2^n) has a bound 1/8, for every r in [0, q] ----
 
+# |(r T)^(2^n) v| <= |v|/8 for some n.
+# Example: T v = v with r = 1/2 and n = 2, as (1/2)^4 = 1/16.
+# Counterexample: T v = v on C with r = 1.
 abbrevFm SmallPower (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) :=
   (Exists (n : Nat) *
     BoundedBy (cf_reals Z) E E (squaredTimes Z E (radiusMultiple Z E m T r) n) (eighthPart (cf_reals Z))) ;
@@ -960,6 +1014,10 @@ Schema small_power_zero (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T : Fun 
         (refl (eighthPart (cf_reals Z) * |v|_E))
         (fmul_nonneg (cf_reals Z) (eighthPart (cf_reals Z)) (|v|_E) (eighth_nonneg (cf_reals Z))
           (norm_nonneg (cf_reals Z) E v))))) ;
+
+# s <= t, and if 0 <= s and t <= q, SmallPower goes over from s to t.
+# Example: T v = v with s = 1/4, t = 1/2 and q = 1/2.
+# Counterexample: T v = v on C with s = 1/2, t = 1 and q = 1.
 abbrevFm CarriesSmall (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (q s t : Scalar) :=
   Both (s <= t) (Forall (h : 0 <= s) (k : t <= q) (p : SmallPower Z E m T s) -> SmallPower Z E m T t) ;
 Schema carries_joined (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (q : Scalar)

@@ -21,11 +21,20 @@ open scalar_signs (cf_reals Z) ;
 let x - y := (rsub Ring x y) ;
 open complex_signs Z ;
 
+# i is a number of Z with i i = -1.
+# Example: i and -i in the complex numbers.
+# Counterexample: the number 1; the real numbers have no such i.
 abbrevFm IsImaginaryUnit (i : Complex) := i *_Z i =_Z complex (-1) ;
+
+# The number a + i b, for a number i of Z and real numbers a and b.
+# Example: complexOf(i, 2, 3) = 2 + 3 i.
 abbrevTerm complexOf (i : Complex) (a b : Scalar) : Complex := complex a +_Z i *_Z complex b ;
 
 End ;
 
+# a^2 + b^2 = 1 for two numbers of the ordered field K.
+# Example: a = 3/5 and b = 4/5.
+# Counterexample: a = b = 1.
 abbrevFm UnitParts (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Id (rel (ring K)) (radd (ring K) (rmul (ring K) a a) (rmul (ring K) b b)) (rone (ring K))) ;
 
@@ -34,8 +43,15 @@ open scalar_signs (cf_reals Z) ;
 let x - y := (rsub Ring x y) ;
 open complex_signs Z ;
 
+# z = a + i b with a^2 + b^2 = 1.
+# Example: z = (3 + 4 i)/5 with a = 3/5 and b = 4/5.
+# Counterexample: z = 1 + i with a = b = 1.
 abbrevFm HasUnitParts (i z : Complex) (a b : Scalar) :=
   Both (UnitParts (cf_reals Z) a b) (z =_Z complexOf Z i a b) ;
+
+# z = a + i b for some real a and b with a^2 + b^2 = 1.
+# Example: 1, i, -1 and (3 + 4 i)/5.
+# Counterexample: 2; 1 + i.
 abbrevFm OnUnitCircle (i z : Complex) := (Exists (a b : Scalar) * HasUnitParts Z i z a b) ;
 
 # ---- numbers a + i b ----
@@ -305,7 +321,11 @@ Schema unit_parts_swap (a b : Scalar) (h : UnitParts K a b) : UnitParts K b a :=
   calc b * b + a * a
     = gadd Group (a * a) (b * b)  by gcomm Group (b * b) (a * a)
     = 1                           by h ;
+
 # half the angle: (c, d) with c^2 - d^2 = a and 2 c d = b
+# (c + i d)^2 = a + i b, and c^2 + d^2 = 1.
+# Example: a = -1 and b = 0 with c = 0 and d = 1, as i^2 = -1: the half of 180 degrees is 90 degrees.
+# Counterexample: the same a and b with c = 1 and d = 0.
 abbrevFm HalfAngle (a b c d : Scalar) :=
   Both (UnitParts K c d) (Both (c * c - d * d = a) (c * d + d * c = b)) ;
 # with t = 1 + a, a^2 + B = 1 and r^2 (t + t) = 1, the pair is (t r, b r)

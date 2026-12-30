@@ -22,12 +22,26 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# The operator x -> s x - T x; m is the multiplication by scalars in E.
+# Example: for T x = 2 x and s = 3 the identity.
 abbrevTerm shifted (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) : Fun (cf_reals Z) E E :=
   mapDifference (cf_reals Z) E E (m s) T ;
+
+# J is the inverse of s - T, and |J w| <= C |w|.
+# Example: T x = 2 x, s = 4, J x = x/2, C = 1/2.
+# Counterexample: T x = 2 x with s = 2: s - T = 0 has no inverse, if E has a vector other than 0.
 abbrevFm IsResolventAt (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) (J : Fun (cf_reals Z) E E)
     (C : Scalar) := IsBoundedInverse (cf_reals Z) E E (shifted Z E m T s) J C ;
+
+# s - T has a bounded inverse.
+# Example: T(x1, x2) = (2 x1, 3 x2) on C^2 with s = 5.
+# Counterexample: s = 2 for the same T.
 abbrevFm InResolventSet (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) :=
   (Exists (J : Fun (cf_reals Z) E E) (C : Scalar) * IsResolventAt Z E m T s J C) ;
+
+# s - T has no bounded inverse. For a matrix this says that s is an eigenvalue; in general the spectrum is larger.
+# Example: T(x1, x2) = (2 x1, 3 x2) on C^2 with s = 2; the shift (x1, x2, ...) -> (0, x1, ...) on l^2 with s = 0, which is no eigenvalue.
+# Counterexample: s = 5 for the first T.
 abbrevFm InSpectrum (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) :=
   Not (InResolventSet Z E m T s) ;
 Schema in_resolvent_set (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) (C : Scalar)
@@ -122,6 +136,9 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# Each t with |t - s| <= d is in the resolvent set of T.
+# Example: T x = 2 x with s = 5 and d = 2.
+# Counterexample: T x = 2 x with s = 5 and d = 3, as t = 2 is then one of them.
 abbrevFm ResolventWithin (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) (d : Scalar) :=
   (Forall (t : Complex) (a : Scalar) (i : IsModulus Z (t +_Z (-_Z s)) a) (h : a <= d) ->
     InResolventSet Z E m T t) ;
@@ -153,6 +170,8 @@ open complex_signs Z ;
 # ---- the spectrum is bounded ----
 
 # 1/s = conj(s) / |s|^2
+# s is a scalar that is not 0.
+# Example: 1/i = -i; 1/(3 + 4 i) = (3 - 4 i)/25.
 abbrevTerm scalarInverse (s : Complex) : Complex := complex (inv (sqabs s)) *_Z conj s ;
 Schema scalar_inverse_left (s : Complex) (n : sqabs s ≠ 0) : scalarInverse Z s *_Z s =_Z complex 1 :=
   calc scalarInverse Z s *_Z s

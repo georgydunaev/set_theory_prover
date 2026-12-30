@@ -22,6 +22,8 @@ Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# w^n for a scalar w.
+# Example: i^2 = -1.
 abbrevTerm scalarPower (w : Complex) (n : Nat) : Complex :=
   nat_rec (n. Complex) (complex 1) (n. h. w *_Z h) n ;
 
@@ -31,11 +33,19 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# w^n J^(n + 1), the term number n of the series; J is the resolvent at s, and m the multiplication by scalars.
+# Example: for J x = x/2, w = 1 and n = 1 it is x -> x/4.
 abbrevTerm seriesTerm (m : ScalingOn Z E) (w : Complex) (J : Fun (cf_reals Z) E E) (n : Nat)
     : Fun (cf_reals Z) E E :=
   (fn (x : Vec E) => (m (scalarPower Z w n)) ((iterates (cf_reals Z) E J x) (succ n))) ;
+
+# The sum of the terms 0, ..., n - 1.
+# Example: for J x = x/2, w = 1 and n = 2 it is x -> x/2 + x/4.
 abbrevTerm seriesSum (m : ScalingOn Z E) (w : Complex) (J : Fun (cf_reals Z) E E) (n : Nat) : Fun (cf_reals Z) E E :=
   (fn (x : Vec E) => nat_rec (n. Vec E) 0_E (n. h. h +_E (seriesTerm Z E m w J n) x) n) ;
+
+# The map y -> w J y.
+# Example: for J y = y/2 and w = 3 it is y -> 3 y/2.
 abbrevTerm seriesStep (m : ScalingOn Z E) (w : Complex) (J : Fun (cf_reals Z) E E) : Fun (cf_reals Z) E E :=
   (fn (y : Vec E) => (m w) (J y)) ;
 
@@ -223,6 +233,9 @@ Schema series_rest (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T : Fun (cf_r
 # ---- Proposition 6.1.6 ----
 
 # the sums of the series converge to J' in the operator norm
+# J is the resolvent of T at s, J' that at t, and w = s - t.
+# Example: T = 0 on C, s = 2 and t = 1: J x = x/2, w = 1, J' x = x, as 1/2 + 1/4 + 1/8 + ... = 1.
+# Counterexample: J x = x/2 on C and w = 2: each term of the series is x/2, so it converges to no J'.
 abbrevFm SeriesConverges (m : ScalingOn Z E) (w : Complex) (J J' : Fun (cf_reals Z) E E) :=
   (Forall (e : Scalar) (e0 : 0 < e) ->
     Eventually (n. BoundedBy (cf_reals Z) E E (mapDifference (cf_reals Z) E E J' (seriesSum Z E m w J n)) e)) ;

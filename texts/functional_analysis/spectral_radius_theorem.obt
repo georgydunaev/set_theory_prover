@@ -328,6 +328,8 @@ End ;
 
 # ---- S^(2^n) and (w T)^(2^n) ----
 
+# The number 2^n.
+# Example: twoPower(3) = 8.
 abbrevTerm twoPower (n : Nat) : Nat := (nat_rec (n. Nat) (succ 0) (n. h. (nadd h h)) n) ;
 Schema two_power_succ (n : Nat) : (Exists (j : Nat) * (Id Nat (twoPower n) (succ j))) :=
   (nat_rec (n. (Exists (j : Nat) * (Id Nat (twoPower n) (succ j)))) (exists_intro (j. (Id Nat (twoPower 0) (succ j))) 0 (refl (succ 0))) (n. h. (exists_elim (j. e. (exists_intro (j. (Id Nat (twoPower (succ n)) (succ j))) (nadd (twoPower n) j) (eq_map Nat Nat (z. (nadd (twoPower n) z)) (twoPower n) (succ j) e))) h)) n) ;
@@ -402,6 +404,10 @@ Schema multiple_power (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (k : IsComp
           =_E nat_rec (j. Vec E) ((iterates (cf_reals Z) E T v) (succ n)) (j. y. (m w) y) n
               by scaling_passes Z E m T k w ((iterates (cf_reals Z) E T v) n) n)))
     n) ;
+
+# |w y| = b |y| for all y in E; w is a scalar and b a real number.
+# Example: w = 3 + 4 i with b = 5.
+# Counterexample: w = 3 + 4 i with b = 7, if E has a vector other than 0.
 abbrevFm ScalesNorms (m : ScalingOn Z E) (w : Complex) (b : Scalar) :=
   (Forall (y : Vec E) -> |(m w) y|_E = b * |y|_E) ;
 Schema scaled_power_norm (m : ScalingOn Z E) (w : Complex) (b : Scalar) (h : ScalesNorms Z E m w b) (y : Vec E)
@@ -684,6 +690,10 @@ Schema square_good (S : Fun (cf_reals Z) E E) (k : IsLinear (cf_reals Z) E E S) 
                                 (gcomm (vecs E) x (S u))) at S (S u) +_E (x +_E S u)))
               =_E x +_E S (u +_E S u)               by sym ((fst k) u) (S u))))
         ((snd h) x)))) ;
+
+# |S x| <= M |x| for all x, with some M >= 0.
+# Example: S x = 3 x.
+# Counterexample: S(x1, x2, ..., x_n, ...) = (x1, 2 x2, ..., n x_n, ...) on the finite sequences in l^2.
 abbrevFm SomeBound (S : Fun (cf_reals Z) E E) :=
   (Exists (M : Scalar) * Both (0 <= M) (BoundedBy (cf_reals Z) E E S M)) ;
 Schema squared_bounded (S : Fun (cf_reals Z) E E) (b : SomeBound Z E S) (n : Nat)
@@ -918,6 +928,9 @@ Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# Each scalar s with |s| = r is in the resolvent set of T.
+# Example: T x = x on C with r = 2.
+# Counterexample: T x = x on C with r = 1, for s = 1.
 abbrevFm NoneAtRadius (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) :=
   (Forall (s : Complex) (i : IsModulus Z s r) -> InResolventSet Z E m T s) ;
 Schema none_beyond (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em : ExcludedMiddle)
@@ -1007,10 +1020,22 @@ Schema small_power_contradicts (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T
     : False :=
   ((fn (A0 : 0 < powered (cf_reals Z) r 1 (twoPower n)) => (fn (b : PowerBound (cf_reals Z) E T (twoPower n) (eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 (twoPower n))) => half_not_all (cf_reals Z) (powered (cf_reals Z) r 1 (twoPower n)) A0 (fle_trans (cf_reals Z) (powered (cf_reals Z) r 1 (twoPower n)) (eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 (twoPower n)) (half * powered (cf_reals Z) r 1 (twoPower n)) (exists_elim (j. e. (transport Nat (z. (Forall (c : PowerBound (cf_reals Z) E T z (eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 z)) -> powered (cf_reals Z) r 1 z <= eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 z)) (succ j) (twoPower n) (eq_sym Nat (twoPower n) (succ j) e) (fn (c : PowerBound (cf_reals Z) E T (succ j) (eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 (succ j))) => ((((snd (fst h)) j) (eighthPart (cf_reals Z) * powered (cf_reals Z) r 1 (succ j))) (fmul_nonneg (cf_reals Z) (eighthPart (cf_reals Z)) (powered (cf_reals Z) r 1 (succ j)) (eighth_nonneg (cf_reals Z)) (power_nonneg (cf_reals Z) r (fst r0) (succ j)))) c)) b) (two_power_succ n)) (fmul_le_right (cf_reals Z) (eighthPart (cf_reals Z)) half (powered (cf_reals Z) r 1 (twoPower n)) (fst A0) (eighth_below_half (cf_reals Z))))) (fn (v : Vec E) => eighth_from_powers (cf_reals Z) (powered (cf_reals Z) (inv r) 1 (twoPower n)) (powered (cf_reals Z) r 1 (twoPower n)) (inverse_powers (cf_reals Z) r (inv r) (finv_left (cf_reals Z) r (fpos_ne_zero (cf_reals Z) r r0)) (twoPower n)) (fst A0) (|v|_E) (|(operatorPower (cf_reals Z) E T (twoPower n)) v|_E) (fle_eq (cf_reals Z) (|(squaredTimes Z E (fn (v : Vec E) => (m (complex (inv r))) (T v)) n) v|_E) (powered (cf_reals Z) (inv r) 1 (twoPower n) * |(operatorPower (cf_reals Z) E T (twoPower n)) v|_E) (eighthPart (cf_reals Z) * |v|_E) (eighthPart (cf_reals Z) * |v|_E) (multiple_squared_norm Z E m T k (complex (inv r)) (inv r) (real_scales Z E m l (inv r) (fst (finv_pos (cf_reals Z) r r0))) n v) (refl (eighthPart (cf_reals Z) * |v|_E)) (g v))))
     (power_pos (cf_reals Z) r r0 (twoPower n))) ;
+
+# Some s with |s| = r is in the spectrum of T.
+# Example: T x = x on C with r = 1.
+# Counterexample: T x = x on C with r = 2.
 abbrevFm AtRadius (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) :=
   (Exists (s : Complex) * Both (InSpectrum Z E m T s) (IsModulus Z s r)) ;
+
+# |s| <= r for each s in the spectrum of T.
+# Example: T x = x on C with r = 1 or r = 2.
+# Counterexample: T x = x on C with r = 1/2.
 abbrevFm WithinRadius (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) :=
   (Forall (s : Complex) (a : Scalar) (h : InSpectrum Z E m T s) (i : IsModulus Z s a) -> a <= r) ;
+
+# r is the largest |s| for s in the spectrum of T.
+# Example: T(x1, x2) = (2 x1, -3 x2) on C^2 with r = 3.
+# Counterexample: the same T with r = 2, or with r = 4.
 abbrevFm IsLargestModulus (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (r : Scalar) :=
   Both (WithinRadius Z E m T r) (AtRadius Z E m T r) ;
 Schema spectrum_within_radius (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em : ExcludedMiddle)
