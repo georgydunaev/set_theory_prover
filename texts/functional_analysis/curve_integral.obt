@@ -1,0 +1,179 @@
+# texts/functional_analysis/curve_integral.obt
+use "time_family.obt";
+use "../analysis/approximate_solution.obt";
+use "../analysis/mean_value.obt";
+use "../analysis/norm_topology.obt";
+use "../analysis/map_pair.obt";
+use "banach_steinhaus.obt";
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+abbrevFm CurveNear (u : Path K E) (a b r e d : Scalar) :=
+  (Forall (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < d) -> IsNear K E e (u s) (u r)) ;
+abbrevFm CurveContinuous (u : Path K E) (a b : Scalar) :=
+  (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (CurveNear K E u a b r e d))) ;
+
+abbrevFm SlopeNear (F : Path K E) (a b : Scalar) (w : Vec E) (e r d : Scalar) :=
+  (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) ->
+    IsNear K E ((q - p) * e) (F q -_E F p) ((q - p) \Scaling_E w)) ;
+abbrevFm IsCurvePrimitive (u F : Path K E) (a b : Scalar) :=
+  (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) ->
+    (Exists (d : Scalar) * Both (0 < d) (SlopeNear K E F a b (u r) e r d))) ;
+abbrevFm IsCurveIntegral (u : Path K E) (a b : Scalar) (w : Vec E) :=
+  (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F a b) (w =_E F b -_E F a)) ;
+
+# ---- growth ----
+abbrevFm GrowsBelow (G : Path K E) (H(t : Scalar) : Scalar) (p q : Scalar) := |G q -_E G p|_E <= H q - H p ;
+abbrevFm GrowsLocally (G : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) :=
+  (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) ->
+    (Exists (d : Scalar) * Both (0 < d)
+      (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E G H p q))) ;
+abbrevFm GrowsWithin (G : Path K E) (H(t : Scalar) : Scalar) (a b s t : Scalar) :=
+  Both (s <= t) (Forall (i : a <= s) (j : t <= b) -> GrowsBelow K E G H s t) ;
+
+Schema close_to_itself (r d : Scalar) (d0 : 0 < d) : |r - r| < d :=
+  (flt_eq K 0 (|r - r|) d d (eq_sym Scalar (|r - r|) 0 (eq_trans Scalar (|r - r|) (|0|) 0 (eq_map Scalar Scalar (z. |z|) (r - r) 0 (calc r - r = 0 by algebra)) (fabs_zero K))) (refl d) d0) ;
+
+Schema growth_joins (G : Path K E) (H(t : Scalar) : Scalar) (p q r : Scalar) (h : GrowsBelow K E G H p q) (k : GrowsBelow K E G H q r)
+    : GrowsBelow K E G H p r :=
+  (fle_eq K (|G r -_E G q +_E (G q -_E G p)|_E) (|G r -_E G p|_E) (H r - H q + (H q - H p)) (H r - H p)
+    (norm_eq K E (G r -_E G q +_E (G q -_E G p)) (G r -_E G p) (calc G r -_E G q +_E (G q -_E G p) =_E G r -_E G p by algebra))
+    (calc H r - H q + (H q - H p) = H r - H p by algebra)
+    (norm_sum_below K E (G r -_E G q) (G q -_E G p) (H r - H q) (H q - H p) k h)) ;
+
+
+# ---- the rules ----
+Schema sub_falls (c p q : Scalar) (h : p <= q) : c - q <= c - p :=
+  (fle_eq K (p + (c - p - q)) (c - q) (q + (c - p - q)) (c - p) (calc p + (c - p - q) = c - q by algebra) (calc q + (c - p - q) = c - p by algebra)
+    (fle_add K p q (c - p - q) h)) ;
+
+Schema slope_closer (F : Path K E) (a b : Scalar) (w : Vec E) (e r d d' : Scalar) (l : d' <= d) (h : SlopeNear K E F a b w e r d)
+    : SlopeNear K E F a b w e r d' :=
+  (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d') (j : |q - r| < d') =>
+    (h p q ap pq qb (flt_le_trans K (|p - r|) d' d i l) (flt_le_trans K (|q - r|) d' d j l))) ;
+
+Schema slope_sum (F G : Path K E) (a b : Scalar) (v w : Vec E) (e e' r d : Scalar) (h : SlopeNear K E F a b v e r d) (k : SlopeNear K E G a b w e' r d)
+    : SlopeNear K E (fn (t : Scalar) => F t +_E G t) a b (v +_E w) (e + e') r d :=
+  (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
+    (near_replaced K E ((q - p) * (e + e')) (F q -_E F p +_E (G q -_E G p)) (F q +_E G q -_E (F p +_E G p))
+      ((q - p) v +_E (q - p) w) ((q - p) \Scaling_E (v +_E w))
+      (calc F q -_E F p +_E (G q -_E G p) =_E F q +_E G q -_E (F p +_E G p) by algebra)
+      (eq_sym (Vec E) ((q - p) \Scaling_E (v +_E w)) ((q - p) v +_E (q - p) w) (scaled_add K E (q - p) v w))
+      (near_less K E ((q - p) * e + (q - p) * e') ((q - p) * (e + e'))
+        (fle_of_eq K ((q - p) * e + (q - p) * e') ((q - p) * (e + e')) (calc (q - p) * e + (q - p) * e' = (q - p) * (e + e') by algebra))
+        (F q -_E F p +_E (G q -_E G p)) ((q - p) v +_E (q - p) w)
+        (near_sum K E ((q - p) * e) ((q - p) * e') (F q -_E F p) ((q - p) v) (G q -_E G p) ((q - p) w) (h p q ap pq qb i j) (k p q ap pq qb i j))))) ;
+
+Schema slope_through (L : Fun K E E) (l : IsLinear K E E L) (C : Scalar) (C0 : 0 <= C) (m : BoundedBy K E E L C)
+    (F : Path K E) (a b : Scalar) (w : Vec E) (e e' r d : Scalar) (n : C * e <= e') (h : SlopeNear K E F a b w e r d)
+    : SlopeNear K E (fn (t : Scalar) => L (F t)) a b (L w) e' r d :=
+  (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
+    (near_replaced K E ((q - p) * e') (L (F q -_E F p)) (L (F q) -_E L (F p)) (L ((q - p) \Scaling_E w)) ((q - p) \Scaling_E (L w))
+      (linear_sub K E E L l (F q) (F p)) ((snd l) (q - p) w)
+      (near_less K E (C * ((q - p) * e)) ((q - p) * e')
+        (fle_eq K ((q - p) * (C * e)) (C * ((q - p) * e)) ((q - p) * e') ((q - p) * e') (calc (q - p) * (C * e) = C * ((q - p) * e) by algebra) (refl ((q - p) * e'))
+          (fmul_le K (C * e) e' (q - p) (fsub_nonneg K p q pq) n))
+        (L (F q -_E F p)) (L ((q - p) \Scaling_E w))
+        (near_through K E L l C C0 m ((q - p) * e) (F q -_E F p) ((q - p) \Scaling_E w) (h p q ap pq qb i j))))) ;
+
+Schema primitive_sum (u v F G : Path K E) (a b : Scalar) (h : IsCurvePrimitive K E u F a b) (k : IsCurvePrimitive K E v G a b)
+    : IsCurvePrimitive K E (fn (t : Scalar) => u t +_E v t) (fn (t : Scalar) => F t +_E G t) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (d1. i. (exists_elim
+        (d2. j. (exists_elim
+          (d. m. (exists_intro (d. Both (0 < d) (SlopeNear K E (fn (t : Scalar) => F t +_E G t) a b (u r +_E v r) e r d)) d
+            (both (0 < d) (SlopeNear K E (fn (t : Scalar) => F t +_E G t) a b (u r +_E v r) e r d) (fst m)
+              (transport Scalar (z. SlopeNear K E (fn (t : Scalar) => F t +_E G t) a b (u r +_E v r) z r d) (half * e + half * e) e (fhalf_sum K e)
+                (slope_sum K E F G a b (u r) (v r) (half * e) (half * e) r d
+                  (slope_closer K E F a b (u r) (half * e) r d1 d (fst (snd m)) (snd i))
+                  (slope_closer K E G a b (v r) (half * e) r d2 d (snd (snd m)) (snd j)))))))
+          (smaller_above K d1 d2 0 (fst i) (fst j))))
+        (k r ar rb (half * e) (fmul_pos K half e (fhalf_pos K) e0))))
+      (h r ar rb (half * e) (fmul_pos K half e (fhalf_pos K) e0)))) ;
+
+Schema primitive_through (L : Fun K E E) (l : IsLinear K E E L) (C : Scalar) (C0 : 0 <= C) (m : BoundedBy K E E L C)
+    (u F : Path K E) (a b : Scalar) (h : IsCurvePrimitive K E u F a b)
+    : IsCurvePrimitive K E (fn (t : Scalar) => L (u t)) (fn (t : Scalar) => L (F t)) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (e'. n. (exists_elim
+        (d. i. (exists_intro (d. Both (0 < d) (SlopeNear K E (fn (t : Scalar) => L (F t)) a b (L (u r)) e r d)) d
+          (both (0 < d) (SlopeNear K E (fn (t : Scalar) => L (F t)) a b (L (u r)) e r d) (fst i)
+            (slope_through K E L l C C0 m F a b (u r) e' e r d (snd n) (snd i)))))
+        (h r ar rb e' (fst n))))
+      (short_enough K C C0 e e0))) ;
+
+Schema primitive_within (u F : Path K E) (a b a' b' : Scalar) (l : a <= a') (m : b' <= b) (h : IsCurvePrimitive K E u F a b)
+    : IsCurvePrimitive K E u F a' b' :=
+  (fn (r : Scalar) (ar : a' <= r) (rb : r <= b') (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (d. i. (exists_intro (d. Both (0 < d) (SlopeNear K E F a' b' (u r) e r d)) d
+        (both (0 < d) (SlopeNear K E F a' b' (u r) e r d) (fst i)
+          (fn (p q : Scalar) (ap : a' <= p) (pq : p <= q) (qb : q <= b') =>
+            ((snd i) p q (fle_trans K a a' p l ap) pq (fle_trans K q b' b qb m))))))
+      (h r (fle_trans K a a' r l ar) (fle_trans K r b' b rb m) e e0))) ;
+
+# u(c - t) has the primitive -F(c - t)
+Schema mirror_distance (c p r d : Scalar) (h : |p - r| < d) : |c - p - (c - r)| < d :=
+  (flt_eq K (|p - r|) (|c - p - (c - r)|) d d
+    (eq_trans Scalar (|p - r|) (| -(p - r)|) (|c - p - (c - r)|) (eq_sym Scalar (| -(p - r)|) (|p - r|) (fabs_neg K (p - r)))
+      (eq_map Scalar Scalar (z. |z|) (-(p - r)) (c - p - (c - r)) (calc -(p - r) = c - p - (c - r) by algebra)))
+    (refl d) h) ;
+Schema slope_mirrored (F : Path K E) (a b c a' b' : Scalar) (l : a <= c - b') (m : c - a' <= b) (w : Vec E) (e r d : Scalar)
+    (h : SlopeNear K E F a b w e (c - r) d) : SlopeNear K E (fn (t : Scalar) => -_E (F (c - t))) a' b' w e r d :=
+  (fn (p q : Scalar) (ap : a' <= p) (pq : p <= q) (qb : q <= b') (i : |p - r| < d) (j : |q - r| < d) =>
+    (transport Scalar (z. IsNear K E (z * e) (-_E (F (c - q)) -_E (-_E (F (c - p)))) (z \Scaling_E w)) (c - p - (c - q)) (q - p)
+      (calc c - p - (c - q) = q - p by algebra)
+      (near_replaced K E ((c - p - (c - q)) * e) (F (c - p) -_E F (c - q)) (-_E (F (c - q)) -_E (-_E (F (c - p))))
+        ((c - p - (c - q)) \Scaling_E w) ((c - p - (c - q)) \Scaling_E w)
+        (calc F (c - p) -_E F (c - q) =_E -_E (F (c - q)) -_E (-_E (F (c - p))) by algebra) (refl ((c - p - (c - q)) \Scaling_E w))
+        (h (c - q) (c - p) (fle_trans K a (c - b') (c - q) l (sub_falls K E c q b' qb)) (sub_falls K E c p q pq)
+          (fle_trans K (c - p) (c - a') b (sub_falls K E c a' p ap) m)
+          (mirror_distance K E c q r d j) (mirror_distance K E c p r d i))))) ;
+Schema primitive_mirrored (u F : Path K E) (a b c a' b' : Scalar) (l : a <= c - b') (m : c - a' <= b) (h : IsCurvePrimitive K E u F a b)
+    : IsCurvePrimitive K E (fn (t : Scalar) => u (c - t)) (fn (t : Scalar) => -_E (F (c - t))) a' b' :=
+  (fn (r : Scalar) (ar : a' <= r) (rb : r <= b') (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (d. i. (exists_intro (d. Both (0 < d) (SlopeNear K E (fn (t : Scalar) => -_E (F (c - t))) a' b' (u (c - r)) e r d)) d
+        (both (0 < d) (SlopeNear K E (fn (t : Scalar) => -_E (F (c - t))) a' b' (u (c - r)) e r d) (fst i)
+          (slope_mirrored K E F a b c a' b' l m (u (c - r)) e r d (snd i)))))
+      (h (c - r) (fle_trans K a (c - b') (c - r) l (sub_falls K E c r b' rb)) (fle_trans K (c - r) (c - a') b (sub_falls K E c a' r ar) m) e e0))) ;
+
+# c u(c t) has the primitive F(c t), for c >= 0
+Schema stretched_distance (c : Scalar) (c0 : 0 <= c) (p r d d' : Scalar) (d0 : 0 < d) (n : (c + 1) * d' <= d) (h : |p - r| < d') : |c * p - c * r| < d :=
+  (fle_lt_trans K (|c * p - c * r|) (c * |p - r|) d
+    (fle_of_eq K (|c * p - c * r|) (c * |p - r|)
+      (eq_trans Scalar (|c * p - c * r|) (|c * (p - r)|) (c * |p - r|) (eq_map Scalar Scalar (z. |z|) (c * p - c * r) (c * (p - r)) (calc c * p - c * r = c * (p - r) by algebra))
+        (eq_trans Scalar (|c * (p - r)|) (|c| * |p - r|) (c * |p - r|) (fabs_mul K c (p - r)) (eq_map Scalar Scalar (z. z * |p - r|) (|c|) c (fabs_of_nonneg K c c0)))))
+    (fle_lt_trans K (c * |p - r|) (c * d') d (fmul_le K (|p - r|) d' c c0 (fst h))
+      (flt_le_trans K (c * d') ((c + 1) * d') d
+        (flt_eq K (0 + c * d') (c * d') (d' + c * d') ((c + 1) * d') (calc 0 + c * d' = c * d' by algebra) (calc d' + c * d' = (c + 1) * d' by algebra)
+          (flt_add K 0 d' (c * d') (fle_lt_trans K 0 (|p - r|) d' (fabs_nonneg K (p - r)) h)))
+        n))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+Schema curve_growth (complete : SupremumLaw K) (G : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) (ab : a <= b) (g : GrowsLocally K E G H a b)
+    : GrowsBelow K E G H a b :=
+  ((snd (interval_chain em K complete (s. t. GrowsWithin K E G H a b s t) a b ab
+      (fn (r s t : Scalar) (h : GrowsWithin K E G H a b r s) (k : GrowsWithin K E G H a b s t) =>
+        (both (r <= t) (Forall (i : a <= r) (j : t <= b) -> GrowsBelow K E G H r t) (fle_trans K r s t (fst h) (fst k))
+          (fn (i : a <= r) (j : t <= b) =>
+            (growth_joins K E G H r s t ((snd h) i (fle_trans K s t b (fst k) j)) ((snd k) (fle_trans K a r s i (fst h)) j)))))
+      (fn (r : Scalar) (ar : a <= r) (rb : r <= b) =>
+        (exists_elim
+          (d. m. (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. GrowsWithin K E G H a b s t) r d)) d
+            (both (0 < d) (RelatedWithin K (s. t. GrowsWithin K E G H a b s t) r d) (fst m)
+              (fn (t : Scalar) (h : |t - r| < d) =>
+                (both (Forall (l : r <= t) -> GrowsWithin K E G H a b r t) (Forall (l : t <= r) -> GrowsWithin K E G H a b t r)
+                  (fn (l : r <= t) => (both (r <= t) (Forall (i : a <= r) (j : t <= b) -> GrowsBelow K E G H r t) l
+                    (fn (i : a <= r) (j : t <= b) => ((snd m) r t i l j (close_to_itself K E r d (fst m)) h))))
+                  (fn (l : t <= r) => (both (t <= r) (Forall (i : a <= t) (j : r <= b) -> GrowsBelow K E G H t r) l
+                    (fn (i : a <= t) (j : r <= b) => ((snd m) t r i l j h (close_to_itself K E r d (fst m)))))))))))
+          (g r ar rb)))))
+    (fle_refl K a) (fle_refl K b)) ;
+
+End ;
