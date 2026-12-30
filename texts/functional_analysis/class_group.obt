@@ -14,6 +14,48 @@ use "../common/abelian_group.obt";
 abbrevFm IsGroupUpTo (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D)) :=
   (Both (Both (IsBinaryOn D S E add) (IsUnaryOn D S E neg)) (Both (S zero) (Both (Forall (x : D) -> (Forall (y : D) -> (Forall (a : (S x)) -> (Forall (b : (S y)) -> ((E ((add x) y)) ((add y) x)))))) (Both (Forall (x : D) -> (Forall (y : D) -> (Forall (z : D) -> (Forall (a : (S x)) -> (Forall (b : (S y)) -> (Forall (c : (S z)) -> ((E ((add ((add x) y)) z)) ((add x) ((add y) z))))))))) (Both (Forall (x : D) -> (Forall (a : (S x)) -> ((E ((add zero) x)) x))) (Forall (x : D) -> (Forall (a : (S x)) -> ((E ((add (neg x)) x)) zero)))))))) ;
 
+# The eight laws one by one. The facts are given as terms with variables, so each use names its variables without their types.
+Schema group_up_to_intro (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D)))
+  (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D))
+  (sum(x : D) (y : D) (a : (S x)) (b : (S y)) : (S ((add x) y)))
+  (sums(x : D) (x' : D) (y : D) (y' : D) (a : (S x)) (a' : (S x')) (b : (S y)) (b' : (S y')) (e : ((E x) x'))
+     (d : ((E y) y')) : ((E ((add x) y)) ((add x') y')))
+  (minus(x : D) (a : (S x)) : (S (neg x)))
+  (minuses(x : D) (y : D) (a : (S x)) (b : (S y)) (e : ((E x) y)) : ((E (neg x)) (neg y)))
+  (nothing : (S zero))
+  (comm(x : D) (y : D) (a : (S x)) (b : (S y)) : ((E ((add x) y)) ((add y) x)))
+  (assoc(x : D) (y : D) (z : D) (a : (S x)) (b : (S y)) (c : (S z)) : ((E ((add ((add x) y)) z)) ((add x) ((add y) z))))
+  (left(x : D) (a : (S x)) : ((E ((add zero) x)) x))
+  (inverse(x : D) (a : (S x)) : ((E ((add (neg x)) x)) zero))
+    : (IsGroupUpTo D S E add zero neg) :=
+  proof
+    have sum_laws : (IsBinaryOn D S E add)
+      by both (Forall (x y : D) (a : (S x)) (b : (S y)) -> (S ((add x) y)))
+        (Forall (x x' y y' : D) (a : (S x)) (a' : (S x')) (b : (S y)) (b' : (S y')) (e : ((E x) x')) (d : ((E y) y')) ->
+          ((E ((add x) y)) ((add x') y')))
+        (fn (x y : D) (a : (S x)) (b : (S y)) => (sum x y a b))
+        (fn (x x' y y' : D) (a : (S x)) (a' : (S x')) (b : (S y)) (b' : (S y')) (e : ((E x) x')) (d : ((E y) y')) =>
+          (sums x x' y y' a a' b b' e d))
+    have minus_laws : (IsUnaryOn D S E neg)
+      by both (Forall (x : D) (a : (S x)) -> (S (neg x)))
+        (Forall (x y : D) (a : (S x)) (b : (S y)) (e : ((E x) y)) -> ((E (neg x)) (neg y)))
+        (fn (x : D) (a : (S x)) => (minus x a))
+        (fn (x y : D) (a : (S x)) (b : (S y)) (e : ((E x) y)) => (minuses x y a b e))
+    show (Both (Both (IsBinaryOn D S E add) (IsUnaryOn D S E neg))
+        (Both (S zero)
+          (Both (Forall (x y : D) (a : (S x)) (b : (S y)) -> ((E ((add x) y)) ((add y) x)))
+            (Both
+              (Forall (x y z : D) (a : (S x)) (b : (S y)) (c : (S z)) -> ((E ((add ((add x) y)) z)) ((add x) ((add y) z))))
+              (Both (Forall (x : D) (a : (S x)) -> ((E ((add zero) x)) x))
+                (Forall (x : D) (a : (S x)) -> ((E ((add (neg x)) x)) zero)))))))
+      by both (IsBinaryOn D S E add) (IsUnaryOn D S E neg) sum_laws minus_laws
+      and nothing
+      and (fn (x y : D) (a : (S x)) (b : (S y)) => (comm x y a b))
+      and (fn (x y z : D) (a : (S x)) (b : (S y)) (c : (S z)) => (assoc x y z a b c))
+      and (fn (x : D) (a : (S x)) => (left x a))
+      and (fn (x : D) (a : (S x)) => (inverse x a))
+  qed ;
+
 Schema class_sum_comm (T : prop) (h : (EqualityPremises T)) (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D)) (w : (IsGroupUpTo D S E add zero neg)) (p : (ClassesOf T D S E)) (q : (ClassesOf T D S E)) : (Id (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) p q) (liftBinary T h D S E v add (fst (fst w)) q p)) :=
   (class_ind T h D S E (p. (Id (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) p q) (liftBinary T h D S E v add (fst (fst w)) q p))) (x. a. (class_ind T h D S E (q. (Id (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) (classOf T D S E x a) q) (liftBinary T h D S E v add (fst (fst w)) q (classOf T D S E x a)))) (y. b. (eq_trans (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) (classOf T D S E x a) (classOf T D S E y b)) (classOf T D S E ((add x) y) (((((fst (fst (fst w))) x) y) a) b)) (liftBinary T h D S E v add (fst (fst w)) (classOf T D S E y b) (classOf T D S E x a)) (lift_binary T h D S E v add (fst (fst w)) x a y b (((((fst (fst (fst w))) x) y) a) b)) (eq_trans (ClassesOf T D S E) (classOf T D S E ((add x) y) (((((fst (fst (fst w))) x) y) a) b)) (classOf T D S E ((add y) x) (((((fst (fst (fst w))) y) x) b) a)) (liftBinary T h D S E v add (fst (fst w)) (classOf T D S E y b) (classOf T D S E x a)) (class_equal T h D S E v ((add x) y) (((((fst (fst (fst w))) x) y) a) b) ((add y) x) (((((fst (fst (fst w))) y) x) b) a) (((((fst (snd (snd w))) x) y) a) b)) (eq_sym (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) (classOf T D S E y b) (classOf T D S E x a)) (classOf T D S E ((add y) x) (((((fst (fst (fst w))) y) x) b) a)) (lift_binary T h D S E v add (fst (fst w)) y b x a (((((fst (fst (fst w))) y) x) b) a)))))) q)) p) ;
 Schema class_sum_assoc (T : prop) (h : (EqualityPremises T)) (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D)) (w : (IsGroupUpTo D S E add zero neg)) (p : (ClassesOf T D S E)) (q : (ClassesOf T D S E)) (r : (ClassesOf T D S E)) : (Id (ClassesOf T D S E) (liftBinary T h D S E v add (fst (fst w)) (liftBinary T h D S E v add (fst (fst w)) p q) r) (liftBinary T h D S E v add (fst (fst w)) p (liftBinary T h D S E v add (fst (fst w)) q r))) :=
