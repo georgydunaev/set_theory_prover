@@ -17,6 +17,7 @@ use "mktd1/library/ordinal_arithmetic_steps.ML";
 use "mktd1/theories/cardinal_successor.mktd1";
 use "mktd1/library/cardinal_sums.ML";
 use "mktd1/library/cardinal_squares.ML";
+use "mktd1/library/class_product_steps.ML";
 structure InfiniteSquares = struct
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
@@ -43,7 +44,7 @@ in
   fun productLe ac bd =
     let val (A,C) = leParts ac and (B,D) = leParts bd
         val g = gl_of (both ac bd)
-    in use (use (allE thm_class_product_monotone [A,B,C,D]) (lift g ac)) (lift g bd) end
+    in use (use (allE (Mktd1Reader.theorem "thm_class_product_monotone") [A,B,C,D]) (lift g ac)) (lift g bd) end
   fun same xy yx = sameSize (lift (gl_of (both xy yx)) xy) (lift (gl_of (both xy yx)) yx)
 end
 end;
@@ -260,9 +261,9 @@ in
             val back = at (allE thm_cardinality_injects [X]) setX
             val down = leTrans (productLe toC toC)
               (leTrans (use (use (allE thm_infinite_ordinal_square [c]) onC) omC) back)
-          in same down (nonempty (allE thm_class_injects_into_product [X,X]) inf) end)
+          in same down (nonempty (allE (Mktd1Reader.theorem "thm_class_injects_into_product") [X,X]) inf) end)
         (fn properX =>
-          let val productProper = nonempty (use (allE thm_class_product_proper [X,X]) properX) (at inf properX)
+          let val productProper = nonempty (use (allE (Mktd1Reader.theorem "thm_class_product_proper") [X,X]) properX) (at inf properX)
           in use (use (allE (Mktd1Reader.theorem "thm_proper_classes_same_cardinality") [square X,X]) productProper) properX end)))
 
   (* X infinite ==> X x X <~ X *)
@@ -276,7 +277,7 @@ in
       suppose (gl_of yx) (Ex vy (In (EVar vy) Y)) (fn some =>
         let val g = gl_of some
             val down = leTrans (productLe (leRefl g X) (lift g yx)) (squareLe (lift g inf))
-            val rule = allE thm_class_injects_into_product [X,Y]
+            val rule = allE (Mktd1Reader.theorem "thm_class_injects_into_product") [X,Y]
         in same down (choose some (fn y => fn m => use rule (exI (#1 (dest_impl (concl rule))) y m))) end))))
 
   (* Y <~ X ==> |X + Y| = |X| and |X U Y| = |X| *)

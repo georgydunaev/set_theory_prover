@@ -19,6 +19,7 @@
 use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/maps_into.ML";
 use "mktd1/library/cardinal_infinite_squares.ML";
+use "mktd1/library/class_product_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in
@@ -206,7 +207,7 @@ in
           val zv = DefGen.fresh_var () and yv = DefGen.fresh_var ()
           fun body f z = And (In z Q) (In (CPr2 z) (e (app f (CPr1 z))))
           fun code f = CKappa (ClassBound zv (body f (EVar zv)))
-          val setQ = use (use (allE thm_class_product_set [X,X]) (lift g0 setX)) (lift g0 setX)
+          val setQ = use (use (allE (Mktd1Reader.theorem "thm_class_product_set") [X,X]) (lift g0 setX)) (lift g0 setX)
         in injection g0 F (Power Q) code
              (fn f => fn m =>
                let val g = In (EVar zv) (code f) :: gl_of m

@@ -1,6 +1,7 @@
 (* The disjoint sum of two classes, A + B = (A x {set0}) u (B x {set1}); its size is the sum of the
    cardinalities.  The laws of addition and distributivity hold for all classes. *)
-use "mktd1/library/cardinal_products.ML";
+use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/library/class_product_steps.ML";
 structure ClassSum = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct
@@ -261,7 +262,7 @@ local
   fun tagOf t m =
     let val (x,P) = dest_in (concl m) in citeLaw thm_product_with_singleton_tag [#1 (prodParts P),t,x] [m] end
   fun atTag setT K t = (* K <~ K x {t} *)
-    #2 (sizeParts (use (allE thm_class_product_singleton [K,t]) setT))
+    #2 (sizeParts (use (allE (Mktd1Reader.theorem "thm_class_product_singleton") [K,t]) setT))
   fun apart e0 e1 = (* t = set0, t = set1 ==> Bot *)
     negE (at tagsDiffer e1) (eqTrans (eqSym (at e0 e1)) e1)
   fun inUnion A B x = elem def_binunion_cert [A,B] x
@@ -323,7 +324,7 @@ in
       let
         val g = gl_of setB
         val L = prod (A,sng tag0) and R = prod (B,sng tag1)
-        fun small s K t setT = use (use (allE thm_class_product_set [K,sng t]) (lift g s)) (lift g (singletonSet setT))
+        fun small s K t setT = use (use (allE (Mktd1Reader.theorem "thm_class_product_set") [K,sng t]) (lift g s)) (lift g (singletonSet setT))
         val setPair = use (allE Thm.PairSetAx_closed [L,R]) (andI (small setA A tag0 tag0Set) (small setB B tag1 tag1Set))
         val F = up (L,R)
         val setU = use (allE thm_union_set_from_tarski [F]) setPair

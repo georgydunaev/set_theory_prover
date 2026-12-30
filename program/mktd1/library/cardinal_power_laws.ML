@@ -14,6 +14,7 @@
    Every map below sends p to the function x |-> term p x.  The pedestal chooses that function with
    eps instead of writing its graph, so that the same p always gives the same term. *)
 use "mktd1/library/cardinal_powers.ML";
+use "mktd1/library/class_product_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
   val law3 = CardinalKit.law3
@@ -134,7 +135,7 @@ in
         val g0 = gl_of sets
         val setX = andE1 sets and setY = andE2 sets
         val P = prod (X,Y) and K = F (X,A)
-        val setP = use (use (allE thm_class_product_set [X,Y]) setX) setY
+        val setP = use (use (allE (Mktd1Reader.theorem "thm_class_product_set") [X,Y]) setX) setY
         val inner = lambda (X,A) and outer = lambda (Y,K) and flat = lambda (P,A)
         fun ti f y x = app f (pr (x,y))
         fun inside get mf my = get (at setX my) (ti (subject mf) (subject my)) (fn mx => valueAt (P,A) mf (pairIn mx (at my mx)))

@@ -19,6 +19,7 @@ use "mktd1/library/cardinal_power_laws.ML";
 use "mktd1/library/aleph_sequence.ML";
 use "mktd1/theories/alephs.mktd1";
 use "mktd1/library/inaccessible_stages.ML";
+use "mktd1/library/class_product_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
        CardinalKit CardinalMaps ClassProduct ClassSum InfiniteSquares FunctionsClass

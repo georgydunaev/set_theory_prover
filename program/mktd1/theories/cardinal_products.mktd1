@@ -1,0 +1,225 @@
+theory MKTD1A;
+use "mktd1/library/cardinal_induction.ML";
+use "mktd1/theories/kuratowski_injectivity.mktd1";
+use "mktd1/theories/injections.mktd1";
+use "mktd1/theories/class_injection_bounds.mktd1";
+# The product of two classes, with Dunaev pairs; its size is the product of the cardinalities. The laws of multiplication
+# hold for all classes; equality of cardinal numbers is |X| = |Y|.
+section "Products of classes";
+abbrevTerm X (A B) := ClassProduct(A, B);
+
+definition def_class_product (A B) : ClassProduct(A, B) = {z | exists a. a in A /\ (exists b. b in B /\ z = (a, b))};
+
+lemma thm_pair_in_class_product : forall A B a b. (a, b) in ClassProduct(A, B) <--> a in A /\ b in B
+proof
+  take A B u v;
+  parts;
+  part;
+    assume m;
+    obtain a where p : a in A /\ (exists b. b in B /\ (u, v) = (a, b)) by andE2 (fwd (elem def_class_product [A, B] [(u, v)]) m);
+    obtain b where q : b in B /\ (u, v) = (a, b) by andE2 p;
+    note e = thm_dunaev_opair_injective [u, v, a, b] (andE2 q);
+    show by rewrite [andE1 e, andE2 e] (andI (andE1 p) (andE1 q));
+  qed;
+  part;
+    assume h;
+    show by bwd (elem def_class_product [A, B] [(u, v)]) (andI (lem_dunaev_pair_set [u, v] (andI (in_set (andE1 h)) (in_set (andE2 h)))) (exI [u] (andI (andE1 h) (exI [v] (andI (andE2 h) (refl [(u, v)]))))));
+  qed;
+qed;
+
+lemma lem_pair_in_class_product : forall A B a b. a in A --> b in B --> (a, b) in ClassProduct(A, B)
+proof
+  take A B a b; assume h k;
+  show by bwd (thm_pair_in_class_product [A, B, a, b]) (andI h k);
+qed;
+
+lemma lem_class_product_projections : forall A B z. z in ClassProduct(A, B) --> pr1(z) in A /\ (pr2(z) in B /\ z = (pr1(z), pr2(z)))
+proof
+  take A B z; assume m;
+  obtain a where p : a in A /\ (exists b. b in B /\ z = (a, b)) by andE2 (fwd (elem def_class_product [A, B] [z]) m);
+  obtain b where q : b in B /\ z = (a, b) by andE2 p;
+  have e : pr1(z) = a by rewrite [andE2 q] (thm_dunaev_first_projection [a, b]);
+  have f : pr2(z) = b by rewrite [andE2 q] (thm_dunaev_second_projection [a, b]);
+  show by rewrite [e, f] (andI (andE1 p) q);
+qed;
+
+# Members of products are equal when their parts are.
+lemma lem_class_product_member_eq : forall A B C D u v. u in ClassProduct(A, B) --> v in ClassProduct(C, D) --> pr1(u) = pr1(v) --> pr2(u) = pr2(v) --> u = v
+proof
+  take A B C D u v; assume m n e f;
+  have h : (pr1(u), pr2(u)) = (pr1(v), pr2(v)) by rewrite [e, f] (refl [(pr1(v), pr2(v))]);
+  show by eqTrans (andE2 (andE2 (lem_class_product_projections [A, B, u] m))) (eqTrans h (eqSym (andE2 (andE2 (lem_class_product_projections [C, D, v] n)))));
+qed;
+
+lemma thm_class_product_monotone : forall A B C D. A <= C --> B <= D --> ClassProduct(A, B) <= ClassProduct(C, D)
+proof
+  take A B C D; assume k l;
+  obtain f where u : f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> f(x) in C) /\ (forall x y. x in A --> y in A --> f(x) = f(y) --> x = y))) by lem_injection_values [A, C] k;
+  obtain h where v : h class-function /\ (B c= Dom(h) /\ ((forall x. x in B --> h(x) in D) /\ (forall x y. x in B --> y in B --> h(x) = h(y) --> x = y))) by lem_injection_values [B, D] l;
+  note p = andE2 (andE2 u);
+  note q = andE2 (andE2 v);
+  have r : forall z. z in X(A, B) --> (f(pr1(z)), h(pr2(z))) in X(C, D) proof
+    take z; assume m;
+    note j = lem_class_product_projections [A, B, z] m;
+    show by lem_pair_in_class_product [C, D, f(pr1(z)), h(pr2(z))] (use (andE1 p) [pr1(z)] (andE1 j)) (use (andE1 q) [pr2(z)] (andE1 (andE2 j)));
+  qed;
+  have i : forall z w. z in X(A, B) --> w in X(A, B) --> (f(pr1(z)), h(pr2(z))) = (f(pr1(w)), h(pr2(w))) --> z = w proof
+    take z w; assume m n e;
+    note j = lem_class_product_projections [A, B, z] m;
+    note k = lem_class_product_projections [A, B, w] n;
+    note s = thm_dunaev_opair_injective [f(pr1(z)), h(pr2(z)), f(pr1(w)), h(pr2(w))] e;
+    show by lem_class_product_member_eq [A, B, A, B, z, w] m n (use (andE2 p) [pr1(z), pr1(w)] (andE1 j) (andE1 k) (andE1 s)) (use (andE2 q) [pr2(z), pr2(w)] (andE1 (andE2 j)) (andE1 (andE2 k)) (andE2 s));
+  qed;
+  show by injection [X(A, B), X(C, D), z => (f(pr1(z)), h(pr2(z)))] r i;
+qed;
+
+lemma thm_class_product_cardinality_cong : forall A B C D. |A| = |C| --> |B| = |D| --> |ClassProduct(A, B)| = |ClassProduct(C, D)|
+proof
+  take A B C D; assume k l;
+  note a = fwd (thm_cardinality_eq_iff [A, C]) k;
+  note b = fwd (thm_cardinality_eq_iff [B, D]) l;
+  show by thm_cantor_bernstein [X(A, B), X(C, D)] (thm_class_product_monotone [A, B, C, D] (andE1 a) (andE1 b)) (thm_class_product_monotone [C, D, A, B] (andE2 a) (andE2 b));
+qed;
+
+lemma lem_class_product_swap : forall A B. ClassProduct(A, B) <= ClassProduct(B, A)
+proof
+  take A B;
+  have r : forall z. z in X(A, B) --> (pr2(z), pr1(z)) in X(B, A) proof
+    take z; assume m;
+    note j = lem_class_product_projections [A, B, z] m;
+    show by lem_pair_in_class_product [B, A, pr2(z), pr1(z)] (andE1 (andE2 j)) (andE1 j);
+  qed;
+  have i : forall z w. z in X(A, B) --> w in X(A, B) --> (pr2(z), pr1(z)) = (pr2(w), pr1(w)) --> z = w proof
+    take z w; assume m n e;
+    note s = thm_dunaev_opair_injective [pr2(z), pr1(z), pr2(w), pr1(w)] e;
+    show by lem_class_product_member_eq [A, B, A, B, z, w] m n (andE2 s) (andE1 s);
+  qed;
+  show by injection [X(A, B), X(B, A), z => (pr2(z), pr1(z))] r i;
+qed;
+
+lemma thm_class_product_commutative : forall A B. |ClassProduct(A, B)| = |ClassProduct(B, A)|
+proof
+  take A B;
+  show by thm_cantor_bernstein [X(A, B), X(B, A)] (lem_class_product_swap [A, B]) (lem_class_product_swap [B, A]);
+qed;
+
+lemma lem_class_product_associate : forall A B C. ClassProduct(ClassProduct(A, B), C) <= ClassProduct(A, ClassProduct(B, C))
+proof
+  take A B C;
+  have r : forall z. z in X(X(A, B), C) --> (pr1(pr1(z)), (pr2(pr1(z)), pr2(z))) in X(A, X(B, C)) proof
+    take z; assume m;
+    note j = lem_class_product_projections [X(A, B), C, z] m;
+    note k = lem_class_product_projections [A, B, pr1(z)] (andE1 j);
+    show by lem_pair_in_class_product [A, X(B, C), pr1(pr1(z)), (pr2(pr1(z)), pr2(z))] (andE1 k) (lem_pair_in_class_product [B, C, pr2(pr1(z)), pr2(z)] (andE1 (andE2 k)) (andE1 (andE2 j)));
+  qed;
+  have i : forall z w. z in X(X(A, B), C) --> w in X(X(A, B), C) --> (pr1(pr1(z)), (pr2(pr1(z)), pr2(z))) = (pr1(pr1(w)), (pr2(pr1(w)), pr2(w))) --> z = w proof
+    take z w; assume m n e;
+    note s = thm_dunaev_opair_injective [pr1(pr1(z)), (pr2(pr1(z)), pr2(z)), pr1(pr1(w)), (pr2(pr1(w)), pr2(w))] e;
+    note t = thm_dunaev_opair_injective [pr2(pr1(z)), pr2(z), pr2(pr1(w)), pr2(w)] (andE2 s);
+    note j = andE1 (lem_class_product_projections [X(A, B), C, z] m);
+    note k = andE1 (lem_class_product_projections [X(A, B), C, w] n);
+    show by lem_class_product_member_eq [X(A, B), C, X(A, B), C, z, w] m n (lem_class_product_member_eq [A, B, A, B, pr1(z), pr1(w)] j k (andE1 s) (andE1 t)) (andE2 t);
+  qed;
+  show by injection [X(X(A, B), C), X(A, X(B, C)), z => (pr1(pr1(z)), (pr2(pr1(z)), pr2(z)))] r i;
+qed;
+
+# The second injection goes through the first one and three exchanges of factors.
+lemma thm_class_product_associative : forall A B C. |ClassProduct(ClassProduct(A, B), C)| = |ClassProduct(A, ClassProduct(B, C))|
+proof
+  take A B C;
+  note a = thm_card_less_eq_transitive [X(A, X(B, C)), X(X(B, C), A), X(B, X(C, A))] (lem_class_product_swap [A, X(B, C)]) (lem_class_product_associate [B, C, A]);
+  note b = thm_card_less_eq_transitive [X(B, X(C, A)), X(X(C, A), B), X(C, X(A, B))] (lem_class_product_swap [B, X(C, A)]) (lem_class_product_associate [C, A, B]);
+  note c = thm_card_less_eq_transitive [X(A, X(B, C)), X(B, X(C, A)), X(C, X(A, B))] a b;
+  show by thm_cantor_bernstein [X(X(A, B), C), X(A, X(B, C))] (lem_class_product_associate [A, B, C]) (thm_card_less_eq_transitive [X(A, X(B, C)), X(C, X(A, B)), X(X(A, B), C)] c (lem_class_product_swap [C, X(A, B)]));
+qed;
+
+# x |-> (x, b)
+lemma lem_class_injects_into_product_at : forall A B b. b in B --> A <= ClassProduct(A, B)
+proof
+  take A B b; assume h;
+  have r : forall x. x in A --> (x, b) in X(A, B) proof
+    take x; assume m;
+    show by lem_pair_in_class_product [A, B, x, b] m h;
+  qed;
+  have i : forall x y. x in A --> y in A --> (x, b) = (y, b) --> x = y proof
+    take x y; assume m n e;
+    show by andE1 (thm_dunaev_opair_injective [x, b, y, b] e);
+  qed;
+  show by injection [A, X(A, B), x => (x, b)] r i;
+qed;
+
+lemma thm_class_injects_into_product : forall A B. (exists b. b in B) --> A <= ClassProduct(A, B)
+proof
+  take A B; assume h;
+  obtain b where m : b in B by h;
+  show by lem_class_injects_into_product_at [A, B, b] m;
+qed;
+
+lemma thm_class_product_singleton : forall A b. b set --> |ClassProduct(A, {b})| = |A|
+proof
+  take A b; assume s;
+  have r : forall z. z in X(A, {b}) --> pr1(z) in A proof
+    take z; assume m;
+    show by andE1 (lem_class_product_projections [A, {b}, z] m);
+  qed;
+  have v : forall z. z in X(A, {b}) --> pr2(z) = b proof
+    take z; assume m;
+    show by andE2 (fwd (elem def_singleton [b] [pr2(z)]) (andE1 (andE2 (lem_class_product_projections [A, {b}, z] m))));
+  qed;
+  have i : forall z w. z in X(A, {b}) --> w in X(A, {b}) --> pr1(z) = pr1(w) --> z = w proof
+    take z w; assume m n e;
+    show by lem_class_product_member_eq [A, {b}, A, {b}, z, w] m n e (eqTrans (v [z] m) (eqSym (v [w] n)));
+  qed;
+  show by thm_cantor_bernstein [X(A, {b}), A] (injection [X(A, {b}), A, z => pr1(z)] r i) (lem_class_injects_into_product_at [A, {b}, b] (bwd (elem def_singleton [b] [b]) (andI s (refl [b]))));
+qed;
+
+lemma thm_class_product_empty : forall A. ClassProduct(A, EmptySet) = EmptySet
+proof
+  take A;
+  have s : forall z. z in X(A, EmptySet) --> z in EmptySet proof
+    take z; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [pr2(z)]) (andE1 (andE2 (lem_class_product_projections [A, EmptySet, z] m))));
+  qed;
+  show by lem_subclass_of_empty_set_is_empty [X(A, EmptySet)] (subI s);
+qed;
+
+# The Kuratowski pairs {{a, a}, {a, b}} are members of Power(Power(A u+ B)), and z |-> opairK(pr1(z), pr2(z)) is one to one.
+lemma thm_class_product_set : forall A B. A set --> B set --> ClassProduct(A, B) set
+proof
+  take A B; assume sa sb;
+  have p : forall U x y. x in U --> y in U --> {x, y} in Power(U) proof
+    take U x y; assume h k;
+    have t : forall z. z in {x, y} --> z in U proof
+      take z; assume m;
+      cases lem_upair_member_cases [x, y, z] m;
+      case e by rewrite [e] h;
+      case e by rewrite [e] k;
+    qed;
+    show by bwd (lem_member_of_power_class [U, {x, y}]) (andI (PairSetAx [x, y] (andI (in_set h) (in_set k))) (subI t));
+  qed;
+  have r : forall z. z in X(A, B) --> opairK(pr1(z), pr2(z)) in Power(Power(A u+ B)) proof
+    take z; assume m;
+    note j = lem_class_product_projections [A, B, z] m;
+    note a = bwd (elem def_binary_union [A, B] [pr1(z)]) (andI (in_set (andE1 j)) (orI1 {pr1(z) in B} (andE1 j)));
+    note b = bwd (elem def_binary_union [A, B] [pr2(z)]) (andI (in_set (andE1 (andE2 j))) (orI2 {pr2(z) in A} (andE1 (andE2 j))));
+    show by rewrite [unfold def_kuratowski_pair [pr1(z), pr2(z)]] (p [Power(A u+ B), {pr1(z), pr1(z)}, {pr1(z), pr2(z)}] (p [A u+ B, pr1(z), pr1(z)] a a) (p [A u+ B, pr1(z), pr2(z)] a b));
+  qed;
+  have i : forall z w. z in X(A, B) --> w in X(A, B) --> opairK(pr1(z), pr2(z)) = opairK(pr1(w), pr2(w)) --> z = w proof
+    take z w; assume m n e;
+    note j = lem_class_product_projections [A, B, z] m;
+    note k = lem_class_product_projections [A, B, w] n;
+    note s = lem_kuratowski_pair_injective [pr1(z), pr2(z), pr1(w), pr2(w)] (andI (andI (in_set (andE1 j)) (in_set (andE1 (andE2 j)))) (andI (in_set (andE1 k)) (in_set (andE1 (andE2 k))))) e;
+    show by lem_class_product_member_eq [A, B, A, B, z, w] m n (andE1 s) (andE2 s);
+  qed;
+  show by thm_set_from_injection_into_set [X(A, B), Power(Power(A u+ B))] (injection [X(A, B), Power(Power(A u+ B)), z => opairK(pr1(z), pr2(z))] r i) (lem_power_set_from_tarski [Power(A u+ B)] (lem_power_set_from_tarski [A u+ B] (lem_binary_union_set [A, B] (andI sa sb))));
+qed;
+
+lemma thm_class_product_proper : forall A B. A proper --> (exists b. b in B) --> ClassProduct(A, B) proper
+proof
+  take A B; assume p h;
+  have n : X(A, B) set --> Bot proof
+    assume s;
+    show by negE (fwd (unfold def_is_proper_class [A]) p) (thm_set_from_injection_into_set [A, X(A, B)] (thm_class_injects_into_product [A, B] h) s);
+  qed;
+  show by bwd (unfold def_is_proper_class [X(A, B)]) (negI n);
+qed;

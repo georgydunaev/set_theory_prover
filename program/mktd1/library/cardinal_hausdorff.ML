@@ -8,6 +8,7 @@
                                    -->  |Functions(Y,K)| = |Functions(Y,X) x K|  *)
 use "mktd1/theories/cardinal_regular.mktd1";
 use "mktd1/library/cardinal_power_laws.ML";
+use "mktd1/library/class_product_steps.ML";
 local
   val sameFunction = extensional   (* of cardinal_powers.ML; OrdinalIterationKit has another one *)
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
