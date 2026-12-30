@@ -22,7 +22,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.15, 2.16 | resolvent of a closed operator | `closed_operator.obt`; the resolvent formula is in `resolvent.obt` |
 | 2.21 | criterion for self-adjointness | `selfadjoint_shift_onto`, `selfadjoint_from_shifts`, `selfadjoint_from_defects` |
 | 2.13, 2.20, 2.22 | essential self-adjointness and its criterion | `essential_selfadjoint.obt`, `shifted_values_closed` |
-| 2.23, 2.24, 2.29 to 2.32 | deficiency indices, extension of Friedrichs | open |
+| 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
+| 2.23, 2.24 | deficiency indices | open |
+| 2.30, 2.32 | J J* and A* A are self-adjoint | open |
 | 2.41 | spectrum of a self-adjoint operator | part: it is real (`selfadjoint_resolvent_not_real`); that it is not empty is proved for bounded operators only |
 | 2.42 to 2.46 | normal operators, functional calculus | open |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18; no functions g(A) |
