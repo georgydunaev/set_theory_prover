@@ -271,6 +271,7 @@ functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/closed_operator | Closed operators and their resolvent set
+functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space
