@@ -140,7 +140,7 @@ abbrevTerm pulledFamily : (Pi (j : J) -> SizeOn K V m) := (fn (j : J) (x : el V)
 # The set T^(-1)(W) of the x with T x in W is open for each open W.
 # Example: T (x1, x2) = x1 on R^2 with the seminorms |x1| and |x2|, and |y| on R.
 # Counterexample: the same T, where the family on R^2 has only |x2|.
-abbrevFm IsContinuousMap := (Forall (W : Sets (el V')) (o : (familyOpens K V' m' J r) W) -> (familyOpens K V m I p) (fn (x : el V) => W (T x))) ;
+abbrevFm IsFamilyContinuousMap := (Forall (W : Sets (el V')) (o : (familyOpens K V' m' J r) W) -> (familyOpens K V m I p) (fn (x : el V) => W (T x))) ;
 
 Schema pulled_seminorm (q : SizeOn K V' m') (s : IsSeminorm K V' m' q) : IsSeminorm K V m (fn (x : el V) => q (T x)) :=
   (both (NormOfSum K V (x. q (T x))) (NormOfMultiple K V (c. x. m c x) (x. q (T x)))
@@ -151,7 +151,7 @@ Schema pulled_difference (q : SizeOn K V' m') (x y : el V) : q (T (x -_V y)) = q
   (eq_map (el V') Scalar (z. q z) (T (x -_V y)) (gadd V' (T x) (gneg V' (T y))) (group_hom_sub V V' (x. T x) (x. y. (((fst l) x) y)) x y)) ;
 
 # (iv) <=> (i) of Proposition 3.14 of the notes
-Schema map_below (c : IsContinuousMap K V m vl I p f V' m' vl' J r hr T l) (j : J) : IsBelowSum K V m I p ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j) :=
+Schema map_below (c : IsFamilyContinuousMap K V m vl I p f V' m' vl' J r hr T l) (j : J) : IsBelowSum K V m I p ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j) :=
   (seminorm_below_sum K V m vl I p f ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j) ((pulled_family K V m vl I p f V' m' vl' J r hr T l) j)
     (ball_within K V m vl I p f (fn (x : el V) => (seminormBall K V' m' (r j) (T 0_V) 1) (T x)) (seminormBall K V m ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j) 0_V 1) 0_V
       (fn (x : el V) (k : (seminormBall K V' m' (r j) (T 0_V) 1) (T x)) => flt_eq K ((r j) (gadd V' (T x) (gneg V' (T 0_V)))) ((r j) (T (x -_V 0_V))) 1 1 (eq_sym Scalar ((r j) (T (x -_V 0_V))) ((r j) (gadd V' (T x) (gneg V' (T 0_V)))) (pulled_difference K V m vl I p f V' m' vl' J r hr T l (r j) x 0_V)) (refl 1) k)
@@ -164,7 +164,7 @@ Schema pulled_sum (q : SizeOn K V' m') (g : IsFiniteSum K V' m' J r q) : IsFinit
 Schema preimage_pulled_open (W : Sets (el V')) (o : (familyOpens K V' m' J r) W) : (familyOpens K V m J (pulledFamily K V m vl I p f V' m' vl' J r hr T l)) (fn (x : el V) => W (T x)) :=
   (fn (c : el V) (w : W (T c)) => (exists_elim (q. g. (exists_elim (e. j. (has_seminorm_ball K V m J (pulledFamily K V m vl I p f V' m' vl' J r hr T l) (fn (x : el V) => W (T x)) c (fn (x : el V) => q (T x)) (pulled_sum K V m vl I p f V' m' vl' J r hr T l q (fst g)) e (fst j)
     (fn (x : el V) (k : q (T (x -_V c)) < e) => ((snd j) (T x)) (flt_eq K (q (T (x -_V c))) (q (gadd V' (T x) (gneg V' (T c)))) e e (pulled_difference K V m vl I p f V' m' vl' J r hr T l q x c) (refl e) k)))) (snd g))) ((o (T c)) w))) ;
-Schema map_continuous (b : (Forall (j : J) -> IsBelowSum K V m I p ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j))) : IsContinuousMap K V m vl I p f V' m' vl' J r hr T l :=
+Schema map_continuous (b : (Forall (j : J) -> IsBelowSum K V m I p ((pulledFamily K V m vl I p f V' m' vl' J r hr T l) j))) : IsFamilyContinuousMap K V m vl I p f V' m' vl' J r hr T l :=
   (fn (W : Sets (el V')) (o : (familyOpens K V' m' J r) W) => ((coarser_from_below K V m vl I p f J (pulledFamily K V m vl I p f V' m' vl' J r hr T l) (pulled_family K V m vl I p f V' m' vl' J r hr T l) b) (fn (x : el V) => W (T x))) (preimage_pulled_open K V m vl I p f V' m' vl' J r hr T l W o)) ;
 
 End ;
