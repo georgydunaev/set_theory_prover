@@ -28,7 +28,8 @@ struct
   in
     (* ---- the formulas ----
        Their free variable is n_, the pair of the number f of a formula and an assignment e. true_at t u says t of the term u.
-       true_implication and true_generalisation speak of the formula t for the parts. *)
+       true_implication and true_generalisation speak of the formula t for the parts.
+       [WHY] The first formula is truth_from(falsity), and not only true_equation: so each theorem about truth_from is about all of them. *)
     fun true_at t u = sy "code_true_at" [t, u]
     fun this_is f = A.equal xn (code_pair f xt)
     val () = List.app define_term
@@ -42,11 +43,11 @@ struct
     val () = constructors := !constructors @ ["code_true_at", "true_equation", "true_implication", "true_generalisation", "truth_from"]
     fun truth_from t = sy "truth_from" [t]
     val {begins = truth_begins, goes_on = truth_goes_on} =
-      MKTDSIteration.iterate {name = "truth_definition", step = "truth_step", rows = "truth_rows", value = "truth_value", attempt = "isTruthAttempt"} (sy "true_equation" [], truth_from)
+      MKTDSIteration.iterate {name = "truth_definition", step = "truth_step", rows = "truth_rows", value = "truth_value", attempt = "isTruthAttempt"} (truth_from code_bot, truth_from)
     fun truth_definition n = sy "truth_definition" [n]
     val truth_definitions_are_plain =
       let fun p t = mem t plain_codes
-          val base = move p (sym truth_begins) (R.over [] (sy "true_equation" []))
+          val base = move p (sym truth_begins) (R.over [] (truth_from code_bot))
           fun step hn h = move p (sym (allInE truth_goes_on hn)) (R.over [h] (truth_from (truth_definition (element hn))))
       in allInI n omega (W.natural_induction (n, p (truth_definition vn)) base step (assume (mem vn omega))) end
 
