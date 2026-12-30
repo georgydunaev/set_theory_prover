@@ -5,13 +5,9 @@
   The load-time checks of the definitions (types, names, free variables, no cycles) run when
   verified_theorems.ML loads (gate step 3).
 **)
-val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/pedestal/dependent_syntax.ML";
-val _ = PolyML.use "program/mktd3/pedestal/dependent_substitution.ML";
-val _ = PolyML.use "program/mktd3/pedestal/dependent_reduction.ML";
-val _ = PolyML.use "program/mktd3/pedestal/dependent_definitions.ML";
-val _ = PolyML.use "program/mktd3/pedestal/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/pedestal/mktd3_pedestal.ML";
 (* the pair is defined in set_axioms.mktd3 *)
-val _ = PolyML.use "program/mktd3/pedestal/dependent_typechecker.ML"; val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
+val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 
 structure SliceAB =
 struct

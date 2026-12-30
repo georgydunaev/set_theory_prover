@@ -30,15 +30,8 @@ from tools import polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
 NBG_MODULES = [
-    "shared/libs/unicodedefs.ML",
-    "shared/libs/system_names.ML",
+    "mktd3/pedestal/mktd3_pedestal.ML",
     "shared/libs/check_selection.ML",
-    "mktd3/pedestal/dependent_syntax.ML",
-    "mktd3/pedestal/dependent_substitution.ML",
-    "mktd3/pedestal/dependent_reduction.ML",
-    "mktd3/pedestal/dependent_definitions.ML",
-    "mktd3/pedestal/dependent_eval.ML",
-    "mktd3/pedestal/dependent_typechecker.ML",
     "mktd3/library/verified_theorems.ML",
     "shared/libs/repetitions.ML",
     "mktd3/theories/nbg_repetitions.ML",

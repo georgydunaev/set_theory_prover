@@ -1,10 +1,5 @@
 (* Definition placeholders must never rewrite variables inside user arguments. *)
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/dependent_syntax.ML";
-use "program/mktd3/pedestal/dependent_substitution.ML";
-use "program/mktd3/pedestal/dependent_reduction.ML";
-use "program/mktd3/pedestal/dependent_definitions.ML";
-use "program/mktd3/pedestal/dependent_eval.ML";
-use "program/mktd3/pedestal/dependent_typechecker.ML";
+use "program/mktd3/pedestal/mktd3_pedestal.ML";
 (* Subset is defined in set_axioms.mktd3 *)
 use "program/mktd3/library/verified_theorems.ML";
 structure SliceR =

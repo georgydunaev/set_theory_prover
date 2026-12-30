@@ -1,10 +1,4 @@
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
-use "program/mktd3/pedestal/dependent_syntax.ML";
-use "program/mktd3/pedestal/dependent_substitution.ML";
-use "program/mktd3/pedestal/dependent_reduction.ML";
-use "program/mktd3/pedestal/dependent_definitions.ML";
-use "program/mktd3/pedestal/dependent_eval.ML";
-use "program/mktd3/pedestal/dependent_typechecker.ML";
+use "program/mktd3/pedestal/mktd3_pedestal.ML";
 (* W-types in MKTD3 (#8226): formation, introduction, recursion and its
    computation rule (foundations, 130_classes_as_types.tex, "Rules of W-types and M-types").
    Empty, Bool and Nat are built from W over a unit type U with tt : U. *)

@@ -1,11 +1,7 @@
 (* The conversion of proof expressions (ProofExpressions.unfoldType) must not hold where the one of the
    MKTD3 pedestal fails (#8509): each formula former and each class former is compared with what it
    unfolds to, in the pedestal. *)
-List.app use ["program/shared/libs/unicodedefs.ML", "program/shared/libs/system_names.ML",
-  "program/mktd3/pedestal/dependent_syntax.ML", "program/mktd3/pedestal/dependent_substitution.ML",
-  "program/mktd3/pedestal/dependent_reduction.ML", "program/mktd3/pedestal/dependent_definitions.ML",
-  "program/mktd3/pedestal/dependent_eval.ML",
-  "program/mktd3/pedestal/dependent_typechecker.ML", "program/mktd3/library/verified_theorems.ML",
+List.app use ["program/mktd3/pedestal/mktd3_pedestal.ML", "program/mktd3/library/verified_theorems.ML",
   "program/mktd3/surface/proof_expressions.ML", "program/mktd3/surface/proof_expression_reader.ML",
   "program/mktd3/surface/proof_expression_to_pedestal.ML", "program/mktd3/surface/proof_expression_tactics.ML"];
 
