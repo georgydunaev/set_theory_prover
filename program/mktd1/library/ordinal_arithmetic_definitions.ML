@@ -1,4 +1,5 @@
 (* The laws and the graphs of ordinal sum, product and power. *)
+use "mktd1/library/limit_ordinals.ML";
 use "mktd1/library/checked_twice.ML";
 
 val def_ord_add_laws_cert : PedestalDefinitions.def_cert =

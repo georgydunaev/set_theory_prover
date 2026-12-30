@@ -44,7 +44,7 @@ in
                   val order = X :: List.filter (fn i => not (own andalso SOME i = bound)) (List.tabulate (n,fn i => i))
                   fun part (j,(sort,m)) =
                     let val here = own andalso SOME j = bound
-                        val fact = sortMember D (lift gl syntax) (sort,if here then lift gl xName else lift gl m)
+                        val fact = sortMember D syntax (sort,if here then lift gl xName else lift gl m)
                     in (fn term => memberAt (at fact (term X)) (term (if here then X else j)))
                        :: (if isTree sort andalso not (own andalso binds (partsOf st) j)
                            then [fn term => memberAt (at (free j) (term X)) (term j)] else []) end
