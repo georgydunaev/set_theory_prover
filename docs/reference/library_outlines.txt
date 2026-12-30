@@ -302,6 +302,8 @@ differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
 differential_geometry/trigonometry | Trigonometry in spaces of constant curvature
 differential_geometry/gauss_lemma | The Gauss lemma
+differential_geometry/increasing | Functions with a slope that is not negative
+differential_geometry/radial_length | Lengths of curves near a point
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
