@@ -37,7 +37,7 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   `(exists x. x set /\ phi) --> (eps x. phi) in {x | phi}` of the axiom of global choice; `eqSub1` and `eqSub2` turn
   an equality into its two inclusions (`eq_sub1`, `eq_sub2`); `uniqueI {exists! y. phi} J1 J2` introduces
   `exists!` through the pedestal's binder definitions (`Thm.BinderDef`), from existence and
-  `forall y w. phi /\ phi[w/y] --> y = w`. A procedure
+  `forall y w. phi /\ phi[w/y] --> y = w`; `uniqueE J` gives the two back. A procedure
   is an SML function of the library that proves a schema; it is named, never expanded in the text.
   The procedures that take hypothetical proofs (`orE`, `cases`, `negI`, `classical`) take them as
   implications, proved by blocks.

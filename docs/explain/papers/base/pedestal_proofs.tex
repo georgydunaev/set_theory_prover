@@ -15,8 +15,8 @@ This paper lists what the pedestal of \BASE{} has checked: that Russell's class 
 \section{Basic theorems}
 
 The theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold in \BASE. One of them is in the library: \page{BASE}{russell_class_is_proper}{Russell's class is proper}. In the source the sequent $\vdash R\in R\to\bot$ is built first
-(\raw{out}) and then used twice. The proof uses neither regularity nor the axiom $\neg\neg\varphi\to\varphi$. That the empty class is empty is \libthm{BASE}{empty_is_empty}. A subclass of a set is a set, which is a theorem here and not an axiom; it follows from replacement.
-Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library. This does not say that \BASE{} cannot prove them: that paper proves them from axioms that \BASE{} has or proves.
+(\raw{out}) and then used twice. The proof uses neither regularity nor the axiom $\neg\neg\varphi\to\varphi$. That the empty class is empty is \libthm{BASE}{empty_is_empty}. That a subclass of a set is a set is a theorem here and not an axiom; it follows from replacement.
+Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library. This does not say that \BASE{} cannot prove them: \emph{Four Basic Theorems of Class Theory} proves them from axioms that \BASE{} has or proves.
 
 \section{Sets and pairs}
 
@@ -25,7 +25,7 @@ The elementary facts are in
 \begin{itemize}[nosep]
 \item \pedestalthm{universe_for_set}, \pedestalthm{subclass_of_set_is_set}, \pedestalthm{power_of_set_is_set};
 \item \pedestalthm{pairing}: unordered pairs of sets are sets, and \pedestalthm{pair_of_sets_is_set};
-\item \pedestalthm{pair_injective}, on which the uniqueness of codes rests, and \pedestalthm{not_in_itself}.
+\item \pedestalthm{pair_injective}, on which the uniqueness of codes rests, and \pedestalthm{not_in_itself}: $\forall x.\,x\notin x$.
 \end{itemize}
 The file \sourcefile{program/base/base_sets.ML}{program/base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
@@ -45,7 +45,7 @@ For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed unde
 \end{itemize}
 These correspond to parts of the deduction theorem of \sitelink{papers/math/inference_of_mkt.pdf}{\emph{The Inference of MKT Modelled inside MKT}}, for another coding; they do not prove that theorem. That a formula without free variables satisfies the condition on $c$ is not derived in the pedestal, and the axioms of class theory are not coded there.
 
-\paragraph{On paper only.} That paper codes the whole language of class theory with Tarski's axiom, substitution, the class $\ab{Prov}$ of provable formulas, truth in a universe, and the consistency of \MK. \BASE{} proves all of this, by Lemma~``Schematic form'' of \sitelink{papers/base/equality_and_definitions.pdf}{\emph{Equality, Class Terms and Constants in BASE}}, but the repository has no pedestal derivation of any of it.
+\paragraph{On paper only.} \emph{The Inference of MKT Modelled inside MKT} codes the whole language of class theory with Tarski's axiom, substitution, the class $\ab{Prov}$ of provable formulas, truth in a universe, and the consistency of \MK. \BASE{} proves all of this, by Lemma~``Schematic form'' of \sitelink{papers/base/equality_and_definitions.pdf}{\emph{Equality, Class Terms and Constants in BASE}}, but the repository has no pedestal derivation of any of it.
 The next steps for the pedestal are, in the order of that paper: the codes and their uniqueness, recursion, and the class $\ab{Prov}$ with the deduction theorem.
 
 \paragraph{\NBG.} The paper \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates \NBG{} with Tarski's axiom \cite{Tarski38} into the class theory that \BASE{} formalises. This is proved on paper.
