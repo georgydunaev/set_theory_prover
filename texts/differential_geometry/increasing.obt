@@ -87,7 +87,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema subtraction_linear
-    : IsLinear K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (mapSum K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (secondMap K (fieldNormed K) (fieldNormed K)) (mapAfter K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) (-1)) (firstMap K (fieldNormed K) (fieldNormed K)))) :=
+    : IsLinear K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (mapSum K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (secondMap K (fieldNormed K) (fieldNormed K)) (mapAfter K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-1)) (firstMap K (fieldNormed K) (fieldNormed K)))) :=
   (sum_linear K
     (normedProduct K (fieldNormed K) (fieldNormed K))
     (fieldNormed K)
@@ -96,14 +96,14 @@ Schema subtraction_linear
       (normedProduct K (fieldNormed K) (fieldNormed K))
       (fieldNormed K)
       (fieldNormed K)
-      (homothety K (fieldNormed K) (-1))
+      (multiplyBy K (fieldNormed K) (-1))
       (firstMap K (fieldNormed K) (fieldNormed K)))
     (fst (second_bounded_linear K (fieldNormed K) (fieldNormed K)))
     (linear_compose K
       (normedProduct K (fieldNormed K) (fieldNormed K))
       (fieldNormed K)
       (fieldNormed K)
-      (homothety K (fieldNormed K) (-1))
+      (multiplyBy K (fieldNormed K) (-1))
       (firstMap K (fieldNormed K) (fieldNormed K))
       (homothety_linear K (fieldNormed K) (-1))
       (fst (first_bounded_linear K (fieldNormed K) (fieldNormed K))))) ;
@@ -121,7 +121,7 @@ Schema slope_of_difference (f h : Path K (fieldNormed K)) (u a b : Scalar) (df :
         (normedProduct K (fieldNormed K) (fieldNormed K))
         (fieldNormed K)
         (fieldNormed K)
-        (homothety K (fieldNormed K) (-1))
+        (multiplyBy K (fieldNormed K) (-1))
         (firstMap K (fieldNormed K) (fieldNormed K))))
     (pathPair K (fieldNormed K) f h)
     u
@@ -133,7 +133,7 @@ Schema slope_of_difference (f h : Path K (fieldNormed K)) (u a b : Scalar) (df :
         (normedProduct K (fieldNormed K) (fieldNormed K))
         (fieldNormed K)
         (fieldNormed K)
-        (homothety K (fieldNormed K) (-1))
+        (multiplyBy K (fieldNormed K) (-1))
         (firstMap K (fieldNormed K) (fieldNormed K))))
     (map_derivative_linear K
       (normedProduct K (fieldNormed K) (fieldNormed K))
@@ -146,7 +146,7 @@ Schema slope_of_difference (f h : Path K (fieldNormed K)) (u a b : Scalar) (df :
           (normedProduct K (fieldNormed K) (fieldNormed K))
           (fieldNormed K)
           (fieldNormed K)
-          (homothety K (fieldNormed K) (-1))
+          (multiplyBy K (fieldNormed K) (-1))
           (firstMap K (fieldNormed K) (fieldNormed K))))
       (subtraction_linear K)
       (vpair K (fieldNormed K) (fieldNormed K) (f u) (h u)))
@@ -163,7 +163,7 @@ Schema slope_of_difference (f h : Path K (fieldNormed K)) (u a b : Scalar) (df :
            (normedProduct K (fieldNormed K) (fieldNormed K))
            (fieldNormed K)
            (fieldNormed K)
-           (homothety K (fieldNormed K) (-1))
+           (multiplyBy K (fieldNormed K) (-1))
            (firstMap K (fieldNormed K) (fieldNormed K)))))
       (subtraction_linear K))
     (vpair K (fieldNormed K) (fieldNormed K) a b)

@@ -58,13 +58,13 @@ Schema same_velocities (E : NormedSpace K) (hE : FiniteLike K E) (c X c' Y : Pat
     (u : Scalar) (l : 0 <= u) (l' : u <= 1) : c' u =_E Y u :=
   (group_sub_zero (vecs E) (c' u) (Y u)
     (zero_at_ends em K E (fn (r : Scalar) => c' r -_E Y r)
-      (fn (r : Scalar) (q : (openInterval K 0 1) r) =>
+      (fn (r : Scalar) (q : (interval K 0 1) r) =>
         (calc (fn (r : Scalar) => c' r -_E Y r) r
           =_E Y r -_E Y r
               by (eq_map (Vec E) (Vec E) (z. z -_E Y r) (c' r) (Y r)
                 (slope_unique K E X r (c' r) (Y r)
-                  (derivative_same K (fieldNormed K) E (openInterval K 0 1) (interval_is_open K 0 1) c X
-                    (fn (a : Vec (fieldNormed K)) (q' : (openInterval K 0 1) a) =>
+                  (derivative_same K (fieldNormed K) E (interval K 0 1) (interval_is_open K 0 1) c X
+                    (fn (a : Vec (fieldNormed K)) (q' : (interval K 0 1) a) =>
                       ((e a) (fst (fst q'))) (fst (snd q')))
                     r
                     q
@@ -518,7 +518,7 @@ Schema side_ray_slope (E : NormedSpace K) (hE : FiniteLike K E) (e : Fun K E E) 
     (L : Fun K E E) (dL : IsDerivative K E E e (u \Scaling_E v) L)
     : HasSlopeAt K E (fn (s : Scalar) => e (u \Scaling_E (v +_E s \Scaling_E w))) 0 (u \Scaling_E L w) :=
   ((fn (hZ : HasSlopeAt K E (fn (s : Scalar) => u \Scaling_E (v +_E s \Scaling_E w)) 0 (u \Scaling_E w)) => (fn (dZ : IsDerivative K E E e (u \Scaling_E (v +_E 0 \Scaling_E w)) L) => slope_value K E (fn (s : Scalar) => e (u \Scaling_E (v +_E s \Scaling_E w))) 0 (L (u \Scaling_E w)) (u \Scaling_E L w) (slope_through K E E e (fn (s : Scalar) => u \Scaling_E (v +_E s \Scaling_E w)) 0 L dZ ((((fst (snd hE)) E) L) (fst dL)) (u \Scaling_E w) hZ) (((snd (fst dL)) u) w)) (transport (Vec E) (z. IsDerivative K E E e (u \Scaling_E z) L) v (v +_E 0 \Scaling_E w) (line_at_start K E 0 w v (refl 0)) dL))
-    (linear_slope K E E (homothety K E u) (homothety_bounded_linear K E u)
+    (linear_slope K E E (multiplyBy K E u) (homothety_bounded_linear K E u)
       (fn (s : Scalar) => v +_E s \Scaling_E w)
       0
       w

@@ -111,8 +111,8 @@ Schema geodesic_under_law (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets 
     (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL) (G G2 : ConnectionMap K E)
     (law : ChristoffelLaw K E W phi L LL G G2) (c c' : Path K E) (a b : Scalar)
     (geo : IsGeodesic K E W (acceleration K E G) c c' a b)
-    : IsGeodesic K E V (acceleration K E G2) (movedCurve K E E phi c) (movedAlong K E E L c c') a b :=
-  (geodesic_from_parts K E V (acceleration K E G2) (movedCurve K E E phi c) (movedAlong K E E L c c') a b
+    : IsGeodesic K E V (acceleration K E G2) (pathThrough K E E phi c) (movedAlong K E E L c c') a b :=
+  (geodesic_from_parts K E V (acceleration K E G2) (pathThrough K E E phi c) (movedAlong K E E L c c') a b
     (fn (t : Scalar) (l : a < t) (l' : t < b) => ((fst (snd q)) (c t)) (fst (((geo t) l) l')))
     (fn (t : Scalar) (l : a < t) (l' : t < b) =>
       patch_slope K E E W V phi L LL q c t (fst (((geo t) l) l')) (c' t) (fst (snd (((geo t) l) l'))))
@@ -129,7 +129,7 @@ Schema isometry_keeps_geodesics (complete : SupremumLaw K) (E : NormedSpace K) (
     (g g2 : (Pi (x v w : Vec E) -> Scalar)) (r : IsLocalIsometry K E W V phi L LL g g2) (G : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (G2 : ConnectionMap K E) (lc2 : LeviCivitaIn K E V g2 G2) (c c' : Path K E)
     (a b : Scalar) (geo : IsGeodesic K E W (acceleration K E G) c c' a b)
-    : IsGeodesic K E V (acceleration K E G2) (movedCurve K E E phi c) (movedAlong K E E L c c') a b :=
+    : IsGeodesic K E V (acceleration K E G2) (pathThrough K E E phi c) (movedAlong K E E L c c') a b :=
   (geodesic_under_law K E hE W V phi L LL (fst r) G G2
     (isometry_law em K complete E hE W V phi L LL g g2 r G lc G2 lc2)
     c
@@ -151,9 +151,9 @@ Schema isometries_agree (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fin
   (fst
     (geodesics_agree em K E complete hE V (snd (fst (fst r))) (acceleration K E G2)
       (acceleration_smooth K E (snd (snd hE)) V (snd (fst (fst r))) G2 hG2)
-      (movedCurve K E E phi c)
+      (pathThrough K E E phi c)
       (movedAlong K E E L c c')
-      (movedCurve K E E psi c)
+      (pathThrough K E E psi c)
       (movedAlong K E E M c c')
       a
       b
@@ -177,7 +177,7 @@ Schema isometry_fixes_geodesic (complete : SupremumLaw K) (E : NormedSpace K) (h
   (fst
     (geodesics_agree em K E complete hE W (fst (fst (fst r))) (acceleration K E G)
       (acceleration_smooth K E (snd (snd hE)) W (fst (fst (fst r))) G hG)
-      (movedCurve K E E phi c)
+      (pathThrough K E E phi c)
       (movedAlong K E E L c c')
       c
       c'
@@ -260,7 +260,7 @@ Schema flat_isometry_is_affine (complete : SupremumLaw K) (E : NormedSpace K) (h
         by (fst
           (geodesics_agree em K E complete hE V (snd (fst (fst r))) (acceleration K E G2)
             (acceleration_smooth K E (snd (snd hE)) V (snd (fst (fst r))) G2 hG2)
-            (movedCurve K E E phi (lineThrough K E 0_E x))
+            (pathThrough K E E phi (lineThrough K E 0_E x))
             (movedAlong K E E L (lineThrough K E 0_E x) (fn (t : Scalar) => x))
             (lineThrough K E (phi 0_E) ((L 0_E) x))
             (fn (t : Scalar) => (L 0_E) x)
@@ -277,7 +277,7 @@ Schema flat_isometry_is_affine (complete : SupremumLaw K) (E : NormedSpace K) (h
             0
             (minus_one_below K)
             (ftwo_pos K)
-            (calc (movedCurve K E E phi (lineThrough K E 0_E x)) 0
+            (calc (pathThrough K E E phi (lineThrough K E 0_E x)) 0
               =_E phi 0_E
                   by eq_map (Vec E) (Vec E) (z. phi z) ((lineThrough K E 0_E x) 0) 0_E (line_start K E 0_E x)
               =_E (lineThrough K E (phi 0_E) ((L 0_E) x)) 0  by sym line_start K E (phi 0_E) ((L 0_E) x))

@@ -111,9 +111,6 @@ open normed_signs K ;
 
 # ---- a Jacobi field that is 0 on [a, b] has the derivative 0 ----
 
-# The numbers between a and b, without a and b.
-# Example: a = 0 and b = 1: 1/2 is in it, 0 and 1 are not.
-abbrevTerm openInterval (a b : Scalar) : Sets Scalar := (fn (t : Scalar) => Both (a < t) (t < b)) ;
 Schema before_from_near (b x t : Scalar) (h : |t - x| < b - x) : t < b :=
   (flt_le_trans K t (b - x + x) b
     (fle_lt_trans K t (t - x + x) (b - x + x)
@@ -130,31 +127,31 @@ Schema before_from_near (b x t : Scalar) (h : |t - x| < b - x) : t < b :=
 Schema after_from_near (a x t : Scalar) (h : |t - x| < x - a) : a < t :=
   ((fn (e : -(t - x) < x - a) => fle_lt_trans K a (-(t - x) + (t - x + a)) t (fle_eq K (-(t - x) + (t - x + a)) a (-(t - x) + (t - x + a)) (-(t - x) + (t - x + a)) (calc -(t + (-x)) + (t + (-x) + a) = a  by algebra) (refl (-(t - x) + (t - x + a))) (fle_refl K (-(t - x) + (t - x + a)))) (flt_le_trans K (-(t - x) + (t - x + a)) (x - a + (t - x + a)) t (flt_add K (-(t - x)) (x - a) (t - x + a) e) (fle_eq K t (x - a + (t - x + a)) t t (eq_sym Scalar (x + (-a) + (t + (-x) + a)) t (calc x + (-a) + (t + (-x) + a) = t  by algebra)) (refl t) (fle_refl K t))))
     (fle_lt_trans K (-(t - x)) (|t - x|) (x - a) (fneg_le_abs K (t - x)) h)) ;
-Schema interval_is_open (a b : Scalar) : IsNormOpen K (fieldNormed K) (openInterval K a b) :=
-  (fn (x : Vec (fieldNormed K)) (i : (openInterval K a b) x) =>
+Schema interval_is_open (a b : Scalar) : IsNormOpen K (fieldNormed K) (interval K a b) :=
+  (fn (x : Vec (fieldNormed K)) (i : (interval K a b) x) =>
     (exists_elim
       (e. l. (exists_intro
           (e. (Both (0 < e)
-              (Within (Vec (fieldNormed K)) (normBall K (fieldNormed K) x e) (openInterval K a b))))
+              (Within (Vec (fieldNormed K)) (normBall K (fieldNormed K) x e) (interval K a b))))
           e
           (both (0 < e)
-            (Within (Vec (fieldNormed K)) (normBall K (fieldNormed K) x e) (openInterval K a b))
+            (Within (Vec (fieldNormed K)) (normBall K (fieldNormed K) x e) (interval K a b))
             (fst l)
             (fn (t : Vec (fieldNormed K)) (n : (normBall K (fieldNormed K) x e) t) =>
               (both (a < t) (t < b)
                 (after_from_near K a x t (flt_le_trans K (|t - x|) e (x - a) n (fst (snd l))))
                 (before_from_near K b x t (flt_le_trans K (|t - x|) e (b - x) n (snd (snd l)))))))))
       (smaller_above K (x - a) (b - x) 0 (fsub_pos K a x (fst i)) (fsub_pos K x b (snd i))))) ;
-Schema middle_inside (a b : Scalar) (ab : a < b) : (openInterval K a b) (a + half * (b - a)) :=
+Schema middle_inside (a b : Scalar) (ab : a < b) : (interval K a b) (a + half * (b - a)) :=
   ((fn (d : 0 < b - a) => both (a < a + half * (b - a)) (a + half * (b - a) < b) (fabove K a (half * (b - a)) (fhalf_of_pos K (b - a) d)) (flt_le_trans K (a + half * (b - a)) (a + (b - a)) b (flt_add_left K (half * (b - a)) (b - a) a (fhalf_less K (b - a) d)) (fle_eq K b (a + (b - a)) b b (eq_sym Scalar (a + (b + (-a))) b (calc a + (b + (-a)) = b  by algebra)) (refl b) (fle_refl K b))))
     (fsub_pos K a b ab)) ;
 Schema slope_of_zero (E : NormedSpace K) (J : Path K E) (a b : Scalar)
-    (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E)) (u : Scalar) (i : (openInterval K a b) u)
+    (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E)) (u : Scalar) (i : (interval K a b) u)
     : HasSlopeAt K E J u 0_E :=
-  (derivative_same K (fieldNormed K) E (openInterval K a b) (interval_is_open K a b)
+  (derivative_same K (fieldNormed K) E (interval K a b) (interval_is_open K a b)
     (fn (t : Scalar) => 0_E)
     J
-    (fn (t : Vec (fieldNormed K)) (p : (openInterval K a b) t) =>
+    (fn (t : Vec (fieldNormed K)) (p : (interval K a b) t) =>
       eq_sym (Vec E) (J t) ((fn (t : Scalar) => 0_E) t) (((z t) (fst (fst p))) (fst (snd p))))
     u
     i
@@ -167,7 +164,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (Fi
 open normed_signs K ;
 
 Schema zero_field_inside (inside : TimesInside K T a b) (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b)
-    (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E)) (u : Scalar) (i : (openInterval K a b) u)
+    (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E)) (u : Scalar) (i : (interval K a b) u)
     : P u =_E 0_E :=
   calc P u
     =_E P u +_E 0_E                                by sym group_zero_right (vecs E) (P u)
@@ -192,7 +189,7 @@ Schema zero_field_inside (inside : TimesInside K T a b) (J P : Path K E) (y : Is
 Schema zero_field (ab : a < b) (inside : TimesInside K T a b) (J P : Path K E)
     (y : IsJacobiField K E G GG c c' J P a b) (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E))
     : P a =_E 0_E :=
-  ((fn (m : (openInterval K a b) (a + half * (b - a))) => (calc P a =_E (fn (t : Scalar) => 0 \Scaling_E P t) a by snd (jacobi_unique em K E hE complete W T c c' s G GG h d tf J P (fn (t : Scalar) => 0 \Scaling_E J t) (fn (t : Scalar) => 0 \Scaling_E P t) a b inside (a + half * (b - a)) (fst (fst m)) (fst (snd m)) y (jacobi_multiple K E hE complete W T c c' s G GG h d tf a b inside J P 0 y) (calc J (a + half * (b - a)) =_E 0_E by ((z (a + half * (b - a))) (fst (fst m))) (fst (snd m)) =_E (fn (t : Scalar) => 0 \Scaling_E J t) (a + half * (b - a)) by sym zero_scaled K E (J (a + half * (b - a)))) (calc P (a + half * (b - a)) =_E 0_E by zero_field_inside em K E hE complete W T c c' s G GG h d tf a b inside J P y z (a + half * (b - a)) m =_E (fn (t : Scalar) => 0 \Scaling_E P t) (a + half * (b - a)) by sym zero_scaled K E (P (a + half * (b - a)))) a (fle_refl K a) (fst ab)) =_E 0_E by zero_scaled K E (P a)))
+  ((fn (m : (interval K a b) (a + half * (b - a))) => (calc P a =_E (fn (t : Scalar) => 0 \Scaling_E P t) a by snd (jacobi_unique em K E hE complete W T c c' s G GG h d tf J P (fn (t : Scalar) => 0 \Scaling_E J t) (fn (t : Scalar) => 0 \Scaling_E P t) a b inside (a + half * (b - a)) (fst (fst m)) (fst (snd m)) y (jacobi_multiple K E hE complete W T c c' s G GG h d tf a b inside J P 0 y) (calc J (a + half * (b - a)) =_E 0_E by ((z (a + half * (b - a))) (fst (fst m))) (fst (snd m)) =_E (fn (t : Scalar) => 0 \Scaling_E J t) (a + half * (b - a)) by sym zero_scaled K E (J (a + half * (b - a)))) (calc P (a + half * (b - a)) =_E 0_E by zero_field_inside em K E hE complete W T c c' s G GG h d tf a b inside J P y z (a + half * (b - a)) m =_E (fn (t : Scalar) => 0 \Scaling_E P t) (a + half * (b - a)) by sym zero_scaled K E (P (a + half * (b - a)))) a (fle_refl K a) (fst ab)) =_E 0_E by zero_scaled K E (P a)))
     (middle_inside K a b ab)) ;
 
 End ;

@@ -86,10 +86,10 @@ Schema negative_family (E : NormedSpace K) (T : Sets Scalar) (o : IsNormOpen K (
     (fn (u : Vec (fieldNormed K)) (i : T u) => negative_linear K E (A u) (((fst h) u) i))
     (fn (w : Vec E) (k : Nat) =>
       (class_same K (fieldNormed K) E T o k
-        (mapAfter K (fieldNormed K) E E (homothety K E (-1)) (along K (fieldNormed K) E E A w))
+        (mapAfter K (fieldNormed K) E E (multiplyBy K E (-1)) (along K (fieldNormed K) E E A w))
         (fn (u : Scalar) => -_E (A u) w)
         (fn (u : Vec (fieldNormed K)) (i : T u) => scaled_minus_one K E ((A u) w))
-        (class_linear_after K (fieldNormed K) E E T k (homothety K E (-1))
+        (class_linear_after K (fieldNormed K) E E T k (multiplyBy K E (-1))
           (homothety_bounded_linear K E (-1))
           (along K (fieldNormed K) E E A w)
           (((snd h) w) k))))) ;
@@ -111,30 +111,30 @@ abbrevFm SmoothChange (E : NormedSpace K) (T : Sets Scalar) (M M' : TimeMaps K E
 # The linear map M t - M s - (t - s) M' s: the error, if M is replaced by its derivative at s.
 # Example: E = R, M u v = u^2 v and M' u v = 2 u v: the map v to (t - s)^2 v.
 abbrevTerm changeError (E : NormedSpace K) (M M' : TimeMaps K E) (s t : Scalar) : Fun K E E :=
-  mapDifference K E E (mapDifference K E E (M t) (M s)) (mapAfter K E E E (homothety K E (t - s)) (M' s)) ;
+  mapDifference K E E (mapDifference K E E (M t) (M s)) (mapAfter K E E E (multiplyBy K E (t - s)) (M' s)) ;
 Schema multiple_of_linear (E : NormedSpace K) (d : Scalar) (L : Fun K E E) (l : IsLinear K E E L)
-    : IsLinear K E E (mapAfter K E E E (homothety K E d) L) :=
+    : IsLinear K E E (mapAfter K E E E (multiplyBy K E d) L) :=
   (both
     (Forall (x y : Vec E) ->
-      (mapAfter K E E E (homothety K E d) L) (x +_E y) =_E (mapAfter K E E E (homothety K E d) L) x +_E (mapAfter K E E E (homothety K E d) L) y)
+      (mapAfter K E E E (multiplyBy K E d) L) (x +_E y) =_E (mapAfter K E E E (multiplyBy K E d) L) x +_E (mapAfter K E E E (multiplyBy K E d) L) y)
     (Forall (c : Scalar) (x : Vec E) ->
-      (mapAfter K E E E (homothety K E d) L) (c x) =_E c \Scaling_E (mapAfter K E E E (homothety K E d) L) x)
+      (mapAfter K E E E (multiplyBy K E d) L) (c x) =_E c \Scaling_E (mapAfter K E E E (multiplyBy K E d) L) x)
     (fn (x y : Vec E) =>
-      (calc (mapAfter K E E E (homothety K E d) L) (x +_E y)
+      (calc (mapAfter K E E E (multiplyBy K E d) L) (x +_E y)
         =_E d \Scaling_E (L x +_E L y)
             by eq_map (Vec E) (Vec E) (z. d \Scaling_E z) (L (x +_E y)) (L x +_E L y) (((fst l) x) y)
-        =_E (mapAfter K E E E (homothety K E d) L) x +_E (mapAfter K E E E (homothety K E d) L) y  by scaled_add K E d (L x) (L y)))
+        =_E (mapAfter K E E E (multiplyBy K E d) L) x +_E (mapAfter K E E E (multiplyBy K E d) L) y  by scaled_add K E d (L x) (L y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc (mapAfter K E E E (homothety K E d) L) (c x)
+      (calc (mapAfter K E E E (multiplyBy K E d) L) (c x)
         =_E d \Scaling_E (c \Scaling_E L x)
             by eq_map (Vec E) (Vec E) (z. d \Scaling_E z) (L (c x)) (c \Scaling_E L x) (((snd l) c) x)
         =_E d * c \Scaling_E L x                                   by sym mul_scaled K E d c (L x)
         =_E c * d \Scaling_E L x                                   by rmul_comm Ring d c in Scalar
-        =_E c \Scaling_E (mapAfter K E E E (homothety K E d) L) x  by mul_scaled K E c d (L x)))) ;
+        =_E c \Scaling_E (mapAfter K E E E (multiplyBy K E d) L) x  by mul_scaled K E c d (L x)))) ;
 Schema change_error_linear (E : NormedSpace K) (M M' : TimeMaps K E) (s t : Scalar) (l : IsLinear K E E (M s))
     (l' : IsLinear K E E (M t)) (l'' : IsLinear K E E (M' s)) : IsLinear K E E (changeError K E M M' s t) :=
   (difference_linear K E E (mapDifference K E E (M t) (M s))
-    (mapAfter K E E E (homothety K E (t - s)) (M' s))
+    (mapAfter K E E E (multiplyBy K E (t - s)) (M' s))
     (difference_linear K E E (M t) (M s) l' l)
     (multiple_of_linear K E (t - s) (M' s) l'')) ;
 Schema velocity_rate (d Q n : Scalar) : d * (Q * d) * n = d * (Q * n * d + 0) :=

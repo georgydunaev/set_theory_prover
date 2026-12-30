@@ -37,9 +37,9 @@ Schema slope_plus (E : NormedSpace K) (hE : FiniteLike K E) (X Y : Path K E) (u 
     (vpair K E E a b)
     (pair_slope K E X Y u a b h h')) ;
 Schema times_class (E : NormedSpace K) (hE : FiniteLike K E) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T)
-    : IsC K (normedProduct K (fieldNormed K) E) E (cylinder K (fieldNormed K) E T) one (evaluated K (fieldNormed K) E E (fn (s : Scalar) => homothety K E s)) :=
+    : IsC K (normedProduct K (fieldNormed K) E) E (cylinder K (fieldNormed K) E T) one (evaluated K (fieldNormed K) E E (fn (s : Scalar) => multiplyBy K E s)) :=
   (evaluated_class K (fieldNormed K) E E (snd (snd (finite_like_field K))) (snd (snd hE)) T o one
-    (fn (s : Scalar) => homothety K E s)
+    (fn (s : Scalar) => multiplyBy K E s)
     (fn (s : Vec (fieldNormed K)) (i : T s) => fst (homothety_bounded_linear K E s))
     (fn (w : Vec E) =>
       (smooth_linear K (fieldNormed K) E T (multiples K E w) (multiples_bounded_map K E w)) one)) ;
@@ -48,7 +48,7 @@ Schema slope_stretched (E : NormedSpace K) (hE : FiniteLike K E) (f : Path K (fi
     : HasSlopeAt K E (fn (t : Scalar) => f t \Scaling_E X t) u (m \Scaling_E X u +_E f u \Scaling_E y) :=
   (product_slope K (fieldNormed K) E E
     (cylinder K (fieldNormed K) E (fn (s : Scalar) => s = s))
-    (fn (s : Scalar) => homothety K E s)
+    (fn (s : Scalar) => multiplyBy K E s)
     (times_class K E hE (fn (s : Scalar) => s = s)
       (((norm_whole K (fieldNormed K)) (fn (s : Scalar) => s = s)) (fn (x : Vec (fieldNormed K)) => refl x)))
     f
@@ -122,11 +122,11 @@ Schema solution_multiple (E : NormedSpace K) (A B : TimeMaps K E) (s r : Scalar)
       (HasSlopeAt K E (fn (t : Scalar) => m \Scaling_E P t) u
         ((B u) ((fn (t : Scalar) => m \Scaling_E J t) u) +_E (A u) ((fn (t : Scalar) => m \Scaling_E P t) u)))
       (slope_value K E (fn (t : Scalar) => m \Scaling_E J t) u
-        ((homothety K E m) (P u +_E (A u) (J u)))
+        ((multiplyBy K E m) (P u +_E (A u) (J u)))
         ((fn (t : Scalar) => m \Scaling_E P t) u +_E (A u) ((fn (t : Scalar) => m \Scaling_E J t) u))
-        (linear_slope K E E (homothety K E m) (homothety_bounded_linear K E m) J u (P u +_E (A u) (J u))
+        (linear_slope K E E (multiplyBy K E m) (homothety_bounded_linear K E m) J u (P u +_E (A u) (J u))
           (fst (((h u) i) j)))
-        (calc (homothety K E m) (P u +_E (A u) (J u))
+        (calc (multiplyBy K E m) (P u +_E (A u) (J u))
           =_E m \Scaling_E P u +_E m \Scaling_E (A u) (J u)                 by scaled_add K E m (P u) ((A u) (J u))
           =_E (fn (t : Scalar) => m \Scaling_E P t) u +_E (A u) ((fn (t : Scalar) => m \Scaling_E J t) u)
               by (eq_map (Vec E) (Vec E) (z. m \Scaling_E P u +_E z) (m \Scaling_E (A u) (J u))
@@ -136,12 +136,12 @@ Schema solution_multiple (E : NormedSpace K) (A B : TimeMaps K E) (s r : Scalar)
                   (m \Scaling_E (A u) (J u))
                   (((snd (((a u) i) j)) m) (J u))))))
       (slope_value K E (fn (t : Scalar) => m \Scaling_E P t) u
-        ((homothety K E m) ((B u) (J u) +_E (A u) (P u)))
+        ((multiplyBy K E m) ((B u) (J u) +_E (A u) (P u)))
         ((B u) ((fn (t : Scalar) => m \Scaling_E J t) u) +_E (A u) ((fn (t : Scalar) => m \Scaling_E P t) u))
-        (linear_slope K E E (homothety K E m) (homothety_bounded_linear K E m) P u
+        (linear_slope K E E (multiplyBy K E m) (homothety_bounded_linear K E m) P u
           ((B u) (J u) +_E (A u) (P u))
           (snd (((h u) i) j)))
-        (calc (homothety K E m) ((B u) (J u) +_E (A u) (P u))
+        (calc (multiplyBy K E m) ((B u) (J u) +_E (A u) (P u))
           =_E m \Scaling_E (B u) (J u) +_E m \Scaling_E (A u) (P u)
               by scaled_add K E m ((B u) (J u)) ((A u) (P u))
           =_E (B u) ((fn (t : Scalar) => m \Scaling_E J t) u) +_E (A u) ((fn (t : Scalar) => m \Scaling_E P t) u)
