@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/set_images.ML";
+use "mktd1/theories/set_images.mktd1";
 use "mktd1/theories/class_function_values.mktd1";
 use "mktd1/library/type_former_models.ML";
 use "mktd1/library/family_equality.ML";

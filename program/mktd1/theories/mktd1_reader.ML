@@ -3,7 +3,7 @@
   PLAN 12 (#8480): the reader of .mktd1 files, the MKTD1A library as source text.
   Declarations, each ending with ";":
       theory MKTD1A;
-      use "mktd1/library/set_images.ML";   a library that this file needs (shared/libs/libraries.ML), before all else
+      use "mktd1/theories/set_images.mktd1";   a library that this file needs (shared/libs/libraries.ML), before all else
       use "file.mktd1";                    the entries of a file in the same folder, as if they stood here
       section "Title";   subsection "Title";
       abbrevFm NAME (x y) := FORMULA;      abbrevTerm NAME (x y) := CLASS;
@@ -41,6 +41,7 @@
 **)
 use "mktd1/library/seq_kit.ML";
 use "mktd1/ansii_parser.ML";
+use "mktd1/library/seq_kit_base.ML";
 structure Mktd1Reader =
 struct
   exception Mktd1Error of string
@@ -296,6 +297,27 @@ struct
   val lift = SeqKitBase.lift
   val concl = SeqKitBase.concl
 
+  (* A fact in the words of the premise: the same formula, with the names that the premise gives to the variables of its
+     quantifiers. [WHY] A rule compares formulas literally, and some lemmas bind generated names, which a text cannot
+     write. Names bound by a class stay: no rule renames them. *)
+  fun rebind premise fact =
+    if concl fact = premise then fact
+    else let
+      open SeqKitBase
+      fun hypOf th h = hyp (h :: gl_of th) h
+    in case premise of
+        EInject (HP (TpFora _)) =>
+          let val (v, body) = dest_fora premise
+              val w = DefGen.fresh_var ()
+          in Steps.renamed [v] (allI w (rebind (Steps.substv w v body) (allE fact [EVar w]))) end
+      | EInject (HP (TpExis _)) =>
+          Steps.choose fact (fn w => fn h => exI premise w (rebind (Steps.witnessed premise w) h))
+      | EInject (HP (TpImpl (a, b))) =>
+          impI (rebind b (use (lift (a :: gl_of fact) fact) (rebind (#1 (dest_impl (concl fact))) (hypOf fact a))))
+      | EInject (HP (TpConj ps)) => conjI (ListPair.map (fn (p, k) => rebind p (conjE k fact)) (ps, List.tabulate (length ps, fn i => i + 1)))
+      | _ => fact
+    end
+
   (* pedestal axioms with class-variable parameters, at fresh variables *)
   fun axiom (w : string) : Thm option =
     let open GlobVar
@@ -414,26 +436,6 @@ struct
             else case List.find (fn (n, _) => n = w) (!DefGen.cited) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w
-      (* A fact in the words of the premise: the same formula, with the names that the premise gives to the variables of its
-         quantifiers. [WHY] A rule compares formulas literally, and some lemmas bind generated names, which a text cannot
-         write. Names bound by a class stay: no rule renames them. *)
-      fun rebind premise fact =
-        if concl fact = premise then fact
-        else let
-          open SeqKitBase
-          fun hypOf th h = hyp (h :: gl_of th) h
-        in case premise of
-            EInject (HP (TpFora _)) =>
-              let val (v, body) = dest_fora premise
-                  val w = DefGen.fresh_var ()
-              in Steps.renamed [v] (allI w (rebind (Steps.substv w v body) (allE fact [EVar w]))) end
-          | EInject (HP (TpExis _)) =>
-              Steps.choose fact (fn w => fn h => exI premise w (rebind (Steps.witnessed premise w) h))
-          | EInject (HP (TpImpl (a, b))) =>
-              impI (rebind b (use (lift (a :: gl_of fact) fact) (rebind (#1 (dest_impl (concl fact))) (hypOf fact a))))
-          | EInject (HP (TpConj ps)) => conjI (ListPair.map (fn (p, k) => rebind p (conjE k fact)) (ps, List.tabulate (length ps, fn i => i + 1)))
-          | _ => fact
-        end
       (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
          name or in an unfolded definition: both are shown *)
       fun applied step rule fact = step rule fact
@@ -543,7 +545,9 @@ struct
     let
       fun env gl facts goal = { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs }
       fun checked what fm th =
-        if sameFormula (concl th, fm) then th
+        if concl th = fm then th
+        (* [WHY] The fact gets the bound names that were written, because bwd and rewrite compare them. *)
+        else if sameFormula (concl th, fm) then rebind fm th
         else fail where_ (what ^ ": the justification proves another formula, " ^ AnsiiParser.printAnsiiTruth (concl th))
       (* the proof by J; an error of the pedestal or of a procedure is reported with the step and J *)
       fun proved gl facts goal what j =

@@ -23,7 +23,7 @@
     WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like def_omega omega)
 
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
-  set_images.ML. W recursion with its computation rule still needs founded class recursion.
+  set_images.mktd1 and dependent_products.mktd1; recursion on WType(B) is in w_type_recursion.mktd1.
 **)
 use "mktd1/library/family_equality.ML";
 use "mktd1/theories/recursion_coherence.mktd1";
