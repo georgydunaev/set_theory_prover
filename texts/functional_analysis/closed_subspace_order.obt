@@ -277,8 +277,7 @@ Schema freflected (v w x r : Scalar) (r0 : 0 <= r) (h : w <= v) (e : x = v + r) 
                 by (calc x + x
                   = v + r + (v + r)  by group_add_eq Group x (v + r) x (v + r) e e
                   = v + v + (r + r)  by group_medial Group v r v r)
-            = v + v + (r + r + (r + r))  by gassoc Group (v + v) (r + r) (r + r)
-            = r + r + (r + r) + (v + v)  by gcomm Group (v + v) (r + r + (r + r)))
+            = r + r + (r + r) + (v + v)  by algebra)
           (eq_sym Scalar (0 + (v + v)) (v + v) (gzero_left Group (v + v)))
           (fle_add_both K v v w v (fle_refl K v) h))))) ;
 
@@ -318,15 +317,7 @@ Schema difference_included (U V : Subset (vectors E)) (s : SubspaceOf E U) (t : 
                   (fle_antisym Reals (dsq E x v) 0_R
                     (reflected_part E U V x v w b c
                       (calc w
-                        = x - (0 - (w - x))
-                            by (eq_sym (el (vectors E)) (x - (0 - (w - x))) w
-                              (calc x - (0 - (w - x))
-                                = x + (w - x)
-                                    by (calc -(0 - (w - x))
-                                      = w - x - 0  by group_neg_sub (vectors E) 0 (w - x)
-                                      = w - x + 0  by group_neg_zero (vectors E)
-                                      = w - x      by group_zero_right (vectors E) (w - x))
-                                = w            by group_add_sub (vectors E) x w))
+                        = x - (0 - (w - x))  by algebra
                         = x - (v - x)
                             by (eq_map Vec Vec (h'. vsub E x h') (0 - (w - x)) (vsub E v x)
                               (((((((((k x) x) v) 0) (vsub E w x)) (part_of_member E U x m)) b)

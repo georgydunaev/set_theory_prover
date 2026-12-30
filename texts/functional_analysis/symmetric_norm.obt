@@ -76,9 +76,7 @@ Schema bound_from_estimate (c u b : Scalar) (p : 0 <= c) (n : c ≠ 0) (h : c * 
     (fle_add_cancel K (c * u) (c * (c * c * b)) (c * u)
       (fle_eq K (c * (u + u)) (c * u + c * u) (c * (u + c * c * b)) (c * (c * c * b) + c * u)
         (rdistrib Ring c u u)
-        (calc c * (u + c * c * b)
-          = c * u + c * (c * c * b)  by rdistrib Ring c u (c * c * b)
-          = c * (c * c * b) + c * u  by gcomm Group (c * u) (c * (c * c * b)))
+        (calc c * (u + c * c * b) = c * (c * c * b) + c * u by algebra)
         h))) ;
 
 # and for c = 0: 2 u <= c d gives u <= (c c) b, for u >= 0
@@ -671,13 +669,7 @@ Schema product_from_value (p r m : Scalar) (h : 0 <= p) (n : p ≠ 0) (k : 0 <= 
         (p * (p * r) + (-(p * m)) + (-(p * m) + m * p))
         (p * (p * r + (-m)))
         (refl 0)
-        (calc p * (p * r) + (-(p * m)) + (-(p * m) + m * p)
-          = p * (p * r) + (-(p * m)) + 0
-              by (calc -(p * m) + m * p
-                = -(p * m) + p * m  by rmul_comm Ring m p
-                = 0                 by gneg_left Group (p * m))
-          = p * (p * r) + (-(p * m))      by group_zero_right Group (p * (p * r) + (-(p * m)))
-          = p * (p * r + (-m))            by sym ring_mul_sub Ring p (p * r) m)
+        (calc p * (p * r) + (-(p * m)) + (-(p * m) + m * p) = p * (p * r + (-m)) by algebra)
         k))) ;
 
 # t = 1 and p = r = 0: the number is -(m + m)
@@ -698,8 +690,7 @@ Schema zero_from_value (p r m : Scalar) (h : 0 <= m) (i : p = 0) (j : r = 0) (k 
                     = 0 + (-m)
                         by (group_add_eq Group (1 * (1 * r)) 0 (-(1 * m)) (-m)
                           (calc 1 * (1 * r)
-                            = 1 * r  by rone_left Ring (1 * r) at 1 * (1 * r)
-                            = r      by rone_left Ring r
+                            = r  by algebra
                             = 0      by j)
                           (eq_map Scalar Scalar (u'. -u') (1 * m) m (rone_left Ring m)))
                     = -m        by gzero_left Group (-m))
@@ -711,8 +702,7 @@ Schema zero_from_value (p r m : Scalar) (h : 0 <= m) (i : p = 0) (j : r = 0) (k 
                             = m * 0  by i
                             = 0      by ring_mul_zero Ring m))
                     = -m      by group_zero_right Group (-m)))
-            = -(m + m)        by sym group_neg_add Group m m
-            = 0 + (-(m + m))  by sym gzero_left Group (-(m + m)))
+            = 0 + (-(m + m))  by algebra)
           k)))) ;
 
 End ;
@@ -794,10 +784,7 @@ Schema bound_from_products (u a b c : Scalar) (n : 0 <= u) (p : 0 <= c) (q : 0 <
     (e. fle_eq K 0 u (c * a) (c * a) (eq_sym Scalar u 0 e) (refl (c * a)) (fmul_nonneg K c a p q))
     (d. (fle_cancel_left_factor K u u (c * a) n d
         (fle_eq K (u * u) (u * u) (a * (c * u)) (u * (c * a)) (refl (u * u))
-          (calc a * (c * u)
-            = c * (a * u)  by ring_mul_left_comm Ring a c u
-            = c * (u * a)  by rmul_comm Ring a u
-            = u * (c * a)  by ring_mul_left_comm Ring c u a)
+          (calc a * (c * u) = u * (c * a) by algebra)
           (fle_trans K (u * u) (a * b) (a * (c * u)) k (fmul_le K b (c * u) a q l)))))
     (feq_or_ne K u 0)) ;
 

@@ -85,9 +85,7 @@ Schema difference_near (x y z z' : Vec) (e : Real) (a : dsq E z x <=_R quarter E
       (sqnorm (vsub E z x) +_R sqnorm (vsub E z x) +_R (sqnorm (vsub E y z') +_R sqnorm (vsub E y z')))
       (sqnorm (vsub E z x) +_R sqnorm (vsub E z x) +_R (sqnorm (vsub E y z') +_R sqnorm (vsub E y z')))
       (eq_map Vec Real (u. sqnorm u) (vsub E z x + vsub E y z') (vsub E (vsub E z z') (vsub E x y))
-        (calc z - x + (y - z')
-          = z - x - (z' - y)  by sym group_neg_sub (vectors E) z' y
-          = z - z' - (x - y)  by group_sub_exchange (vectors E) z x z' y))
+        (calc z - x + (y - z') = z - z' - (x - y) by algebra))
       (refl
         (sqnorm (vsub E z x) +_R sqnorm (vsub E z x) +_R (sqnorm (vsub E y z') +_R sqnorm (vsub E y z'))))
       (square_of_sum_le E (vsub E z x) (vsub E y z')))

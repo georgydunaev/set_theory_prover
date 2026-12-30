@@ -65,79 +65,17 @@ Schema neg_linear (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L)
         =_E r \Scaling_E (fn (w : Vec E) => -_E L w) x  by neg_scaled_vector K E r (L x)))) ;
 Schema neg_difference (E : NormedSpace K) (x y : Vec E) : | -_E x -_E (-_E y)|_E = |x -_E y|_E :=
   calc | -_E x -_E (-_E y)|_E
-    = |y -_E x|_E
-        by (calc -_E x +_E (-_E (-_E y))
-          =_E -_E x +_E y    by group_neg_neg (vecs E) y
-          =_E y +_E (-_E x)  by sym gcomm (vecs E) y (-_E x)) in Vec E
+    = |y -_E x|_E  by algebra
     = |x -_E y|_E  by norm_sub_flip K E y x at |y -_E x|_E ;
 Schema two_steps (E : NormedSpace K) (x y z : Vec E) : |x -_E z|_E <= |x -_E y|_E + |y -_E z|_E :=
   (fle_eq K (|x -_E y +_E (y -_E z)|_E) (|x -_E z|_E) (|x -_E y|_E + |y -_E z|_E)
     (|x -_E y|_E + |y -_E z|_E)
     (eq_map (Vec E) Scalar (r. |r|_E) (x -_E y +_E (y -_E z)) (x -_E z)
-      (calc x +_E (-_E y) +_E (y +_E (-_E z))
-        =_E x +_E (-_E y +_E (y +_E (-_E z)))  by gassoc (vecs E) x (-_E y) (y +_E (-_E z))
-        =_E x +_E (-_E z)                      by group_neg_add_cancel (vecs E) y (-_E z)))
+      (calc x +_E (-_E y) +_E (y +_E (-_E z)) =_E x +_E (-_E z) by algebra))
     (refl (|x -_E y|_E + |y -_E z|_E))
     (norm_triangle K E (x -_E y) (y -_E z))) ;
 Schema along_rate (M R P d n : Scalar) : M * (R * d) * R * n + M * (P * d) * n = (M * R * R + M * P) * n * d :=
-  calc M * (R * d) * R * n + M * (P * d) * n
-    = M * (P * (d * n)) + M * (R * (R * (d * n)))
-        by (calc M * (R * d) * R * n + M * (P * d) * n
-          = M * (R * (R * (d * n))) + M * (P * (d * n))
-              by (calc M * (R * d) * R * n + M * (P * d) * n
-                = M * (R * (R * (d * n))) + M * (P * d) * n
-                    by (calc M * (R * d) * R * n
-                      = M * (R * (R * d)) * n
-                          by (calc M * (R * d) * R
-                            = M * (R * d * R)    by rmul_assoc Ring M (R * d) R
-                            = M * (R * (R * d))
-                                by (calc R * d * R
-                                  = R * (d * R)  by rmul_assoc Ring R d R
-                                  = R * (R * d)  by rmul_comm Ring d R))
-                      = M * (R * (R * d) * n)    by rmul_assoc Ring M (R * (R * d)) n
-                      = M * (R * (R * (d * n)))
-                          by (calc R * (R * d) * n
-                            = R * (R * d * n)    by rmul_assoc Ring R (R * d) n
-                            = R * (R * (d * n))  by rmul_assoc Ring R d n))
-                = M * (R * (R * (d * n))) + M * (P * (d * n))
-                    by (calc M * (P * d) * n
-                      = M * (P * d * n)    by rmul_assoc Ring M (P * d) n
-                      = M * (P * (d * n))  by rmul_assoc Ring P d n))
-          = M * (P * (d * n)) + M * (R * (R * (d * n)))
-              by gcomm Group (M * (R * (R * (d * n)))) (M * (P * (d * n))))
-    = (M * R * R + M * P) * n * d
-        by sym (calc (M * R * R + M * P) * n * d
-          = (M * (P * n) + M * (R * (R * n))) * d
-              by (calc (M * R * R + M * P) * n
-                = (M * P + M * (R * R)) * n
-                    by (calc M * R * R + M * P
-                      = M * (R * R) + M * P  by rmul_assoc Ring M R R
-                      = M * P + M * (R * R)  by gcomm Group (M * (R * R)) (M * P))
-                = M * P * n + M * (R * R) * n      by ring_distrib_right Ring (M * P) (M * (R * R)) n
-                = M * (P * n) + M * (R * R) * n    by rmul_assoc Ring M P n
-                = M * (P * n) + M * (R * (R * n))
-                    by (calc M * (R * R) * n
-                      = M * (R * R * n)    by rmul_assoc Ring M (R * R) n
-                      = M * (R * (R * n))  by rmul_assoc Ring R R n))
-          = M * (P * n) * d + M * (R * (R * n)) * d
-              by ring_distrib_right Ring (M * (P * n)) (M * (R * (R * n))) d
-          = M * (P * (d * n)) + M * (R * (R * n)) * d
-              by (calc M * (P * n) * d
-                = M * (P * n * d)    by rmul_assoc Ring M (P * n) d
-                = M * (P * (d * n))
-                    by (calc P * n * d
-                      = P * (n * d)  by rmul_assoc Ring P n d
-                      = P * (d * n)  by rmul_comm Ring n d))
-          = M * (P * (d * n)) + M * (R * (R * (d * n)))
-              by (calc M * (R * (R * n)) * d
-                = M * (R * (R * n) * d)    by rmul_assoc Ring M (R * (R * n)) d
-                = M * (R * (R * (d * n)))
-                    by (calc R * (R * n) * d
-                      = R * (R * n * d)    by rmul_assoc Ring R (R * n) d
-                      = R * (R * (d * n))
-                          by (calc R * n * d
-                            = R * (n * d)  by rmul_assoc Ring R n d
-                            = R * (d * n)  by rmul_comm Ring n d)))) ;
+  calc M * (R * d) * R * n + M * (P * d) * n = (M * R * R + M * P) * n * d by algebra ;
 Schema along_close (E : NormedSpace K) (G : ConnectionMap K E) (c c' : Path K E) (W : Sets (Vec E)) (M : Scalar)
     (M0 : 0 <= M) (g : ConnectionWithin K E W G M) (a b R : Scalar) (R0 : 0 <= R) (P : Scalar) (P0 : 0 <= P)
     (k : CurveWithin K E c c' a b W R P) (t : Scalar) (i : a <= t) (j : t <= b) (s : Scalar) (i' : a <= s)
@@ -270,43 +208,8 @@ abbrevTerm stepRate (l C r : Scalar) : Scalar := r + (C * l + 0) ;
 Schema step_rate (l C : Scalar) (C0 : 0 <= C) (r d : Scalar) (d0 : 0 <= d) (dl : d <= l)
     : d * r + d * (C * d + 0) <= stepRate K l C r * d :=
   (fle_eq K (d * (r + (C * d + 0))) (d * r + d * (C * d + 0)) (d * (r + (C * l + 0))) (stepRate K l C r * d)
-    (calc d * (r + (C * d + 0))
-      = C * (d * d) + d * r
-          by (calc d * (r + (C * d + 0))
-            = d * (C * d + r)
-                by (calc r + (C * d + 0)
-                  = r + C * d  by group_zero_right Group (C * d)
-                  = C * d + r  by gcomm Group r (C * d))
-            = d * (C * d) + d * r  by rdistrib Ring d (C * d) r
-            = C * (d * d) + d * r  by ring_mul_left_comm Ring d C d)
-      = d * r + d * (C * d + 0)
-          by sym (calc d * r + d * (C * d + 0)
-            = d * r + C * (d * d)
-                by (calc d * (C * d + 0)
-                  = d * (C * d)  by group_zero_right Group (C * d)
-                  = C * (d * d)  by ring_mul_left_comm Ring d C d)
-            = C * (d * d) + d * r  by gcomm Group (d * r) (C * (d * d))))
-    (calc d * (r + (C * l + 0))
-      = C * (d * l) + d * r
-          by (calc d * (r + (C * l + 0))
-            = d * (C * l + r)
-                by (calc r + (C * l + 0)
-                  = r + C * l  by group_zero_right Group (C * l)
-                  = C * l + r  by gcomm Group r (C * l))
-            = d * (C * l) + d * r  by rdistrib Ring d (C * l) r
-            = C * (d * l) + d * r  by ring_mul_left_comm Ring d C l)
-      = (r + (C * l + 0)) * d
-          by sym (calc (r + (C * l + 0)) * d
-            = (C * l + r) * d
-                by (calc r + (C * l + 0)
-                  = r + C * l  by group_zero_right Group (C * l)
-                  = C * l + r  by gcomm Group r (C * l))
-            = C * l * d + r * d    by ring_distrib_right Ring (C * l) r d
-            = C * (d * l) + r * d
-                by (calc C * l * d
-                  = C * (l * d)  by rmul_assoc Ring C l d
-                  = C * (d * l)  by rmul_comm Ring l d)
-            = C * (d * l) + d * r  by rmul_comm Ring r d))
+    (calc d * (r + (C * d + 0)) = d * r + d * (C * d + 0) by algebra)
+    (calc d * (r + (C * l + 0)) = (r + (C * l + 0)) * d by algebra)
     (fmul_le K (r + (C * d + 0)) (r + (C * l + 0)) d d0
       (fle_add_both K r r (C * d + 0) (C * l + 0) (fle_refl K r)
         (fle_add_both K (C * d) (C * l) 0 0 (fmul_le K d l C C0 dl) (fle_refl K 0))))) ;
@@ -330,16 +233,8 @@ Schema within_more (E : NormedSpace K) (X Z : Path K E) (a b R C : Scalar) (h : 
 Schema below_end (s t a b : Scalar) (i : a <= s) (j : t <= b) : t - s <= b - a :=
   (fle_add_both K t b (-s) (-a) j
     (fle_eq K (a + (-(a + s))) (-s) (s + (-(a + s))) (-a)
-      (calc a + (-(a + s))
-        = a + (-a + (-s))  by group_neg_add Group a s
-        = -s               by group_add_neg_cancel Group a (-s))
-      (calc s + (-(a + s))
-        = s + (-a + (-s))  by group_neg_add Group a s
-        = -a + 0
-            by (calc s + (-a + (-s))
-              = -a + (s + (-s))  by group_left_comm Group s (-a) (-s)
-              = -a + 0           by group_neg_right Group s)
-        = -a               by group_zero_right Group (-a))
+      (calc a + (-(a + s)) = -s by algebra)
+      (calc s + (-(a + s)) = -a by algebra)
       (fle_add K a s (-(a + s)) i))) ;
 Schema step_rate_nonneg (l : Scalar) (l0 : 0 <= l) (C : Scalar) (C0 : 0 <= C) (r : Scalar) (r0 : 0 <= r)
     : 0 <= stepRate K l C r :=
@@ -417,12 +312,7 @@ Schema linear_sum (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (s : IsLinea
           (gadd (vecs (fieldNormed K)) (T x) (T y))
           (((fst s) x) y)
           (((fst t) x) y))
-        (calc S x + S y + (T x + T y)
-          = S x + (S y + (T x + T y))  by gassoc Group (S x) (S y) (T x + T y)
-          = S x + T x + (S y + T y)
-              by sym (calc S x + T x + (S y + T y)
-                = S x + (T x + (S y + T y))  by gassoc Group (S x) (T x) (S y + T y)
-                = S x + (S y + (T x + T y))  by group_left_comm Group (T x) (S y) (T y)))))
+        (calc S x + S y + (T x + T y) = S x + T x + (S y + T y) by algebra)))
     (fn (r : Scalar) (x : Vec E) =>
       (eq_trans (Vec (fieldNormed K))
         ((fn (v : Vec E) => S v + T v) (r x))
@@ -433,16 +323,7 @@ Schema linear_sum (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (s : IsLinea
           (scaled (fieldNormed K) r (T x))
           (((snd s) r) x)
           (((snd t) r) x))
-        (calc r * S x + r * T x
-          = S x * r + T x * r
-              by (calc r * S x + r * T x
-                = S x * r + r * T x  by rmul_comm Ring r (S x)
-                = S x * r + T x * r  by rmul_comm Ring r (T x))
-          = r * (S x + T x)
-              by sym (calc r * (S x + T x)
-                = r * S x + r * T x  by rdistrib Ring r (S x) (T x)
-                = S x * r + r * T x  by rmul_comm Ring r (S x)
-                = S x * r + T x * r  by rmul_comm Ring r (T x)))))) ;
+        (calc r * S x + r * T x = r * (S x + T x) by algebra)))) ;
 Schema change_pairing (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (W : Sets (Vec E)) (M : Scalar) (M0 : 0 <= M) (k : ConnectionWithin K E W G M) (D : Scalar) (D0 : 0 <= D)
     (h : MetricWithin K E W g D) (x : Vec E) (i : W x) (u : Vec E)
@@ -457,55 +338,7 @@ Schema change_direction (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar))
     (fst ((h x) i))) ;
 Schema change_sum (D M e v w : Scalar)
     : D * (M * e * v) * w + D * v * (M * e * w) = (D * (M * e) + D * (M * e)) * v * w :=
-  calc D * (M * e * v) * w + D * v * (M * e * w)
-    = D * (M * (e * (v * w))) + D * (M * (e * (v * w)))
-        by (calc D * (M * e * v) * w + D * v * (M * e * w)
-          = D * (M * (e * (v * w))) + D * v * (M * e * w)
-              by (calc D * (M * e * v) * w
-                = D * (M * (e * v)) * w
-                    by eq_map Scalar Scalar (z. D * z) (M * e * v) (M * (e * v)) (rmul_assoc Ring M e v) at D * (M * e * v)
-                = D * (M * (e * v) * w)    by rmul_assoc Ring D (M * (e * v)) w
-                = D * (M * (e * (v * w)))
-                    by (calc M * (e * v) * w
-                      = M * (e * v * w)    by rmul_assoc Ring M (e * v) w
-                      = M * (e * (v * w))  by rmul_assoc Ring e v w))
-          = D * (M * (e * (v * w))) + D * (M * (e * (v * w)))
-              by (calc D * v * (M * e * w)
-                = D * v * (M * (e * w))    by rmul_assoc Ring M e w
-                = D * (v * (M * (e * w)))  by rmul_assoc Ring D v (M * (e * w))
-                = D * (M * (e * (v * w)))
-                    by (calc v * (M * (e * w))
-                      = M * (v * (e * w))  by ring_mul_left_comm Ring v M (e * w)
-                      = M * (e * (v * w))  by ring_mul_left_comm Ring v e w)))
-    = (D * (M * e) + D * (M * e)) * v * w
-        by sym (calc (D * (M * e) + D * (M * e)) * v * w
-          = (D * (M * (e * v)) + D * (M * (e * v))) * w
-              by (calc (D * (M * e) + D * (M * e)) * v
-                = D * (M * e) * v + D * (M * e) * v      by ring_distrib_right Ring (D * (M * e)) (D * (M * e)) v
-                = D * (M * (e * v)) + D * (M * e) * v
-                    by (calc D * (M * e) * v
-                      = D * (M * e * v)    by rmul_assoc Ring D (M * e) v
-                      = D * (M * (e * v))  by rmul_assoc Ring M e v)
-                = D * (M * (e * v)) + D * (M * (e * v))
-                    by (calc D * (M * e) * v
-                      = D * (M * e * v)    by rmul_assoc Ring D (M * e) v
-                      = D * (M * (e * v))  by rmul_assoc Ring M e v))
-          = D * (M * (e * v)) * w + D * (M * (e * v)) * w
-              by ring_distrib_right Ring (D * (M * (e * v))) (D * (M * (e * v))) w
-          = D * (M * (e * (v * w))) + D * (M * (e * v)) * w
-              by (calc D * (M * (e * v)) * w
-                = D * (M * (e * v) * w)    by rmul_assoc Ring D (M * (e * v)) w
-                = D * (M * (e * (v * w)))
-                    by (calc M * (e * v) * w
-                      = M * (e * v * w)    by rmul_assoc Ring M (e * v) w
-                      = M * (e * (v * w))  by rmul_assoc Ring e v w))
-          = D * (M * (e * (v * w))) + D * (M * (e * (v * w)))
-              by (calc D * (M * (e * v)) * w
-                = D * (M * (e * v) * w)    by rmul_assoc Ring D (M * (e * v)) w
-                = D * (M * (e * (v * w)))
-                    by (calc M * (e * v) * w
-                      = M * (e * v * w)    by rmul_assoc Ring M (e * v) w
-                      = M * (e * (v * w))  by rmul_assoc Ring e v w))) ;
+  calc D * (M * e * v) * w + D * v * (M * e * w) = (D * (M * e) + D * (M * e)) * v * w by algebra ;
 Schema change_below (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (W : Sets (Vec E)) (M : Scalar) (M0 : 0 <= M) (k : ConnectionWithin K E W G M) (D : Scalar) (D0 : 0 <= D)
     (h : MetricWithin K E W g D) (x : Vec E) (i : W x) (u : Vec E) (e : Scalar) (f : |u|_E <= e) (v w : Vec E)
@@ -519,166 +352,14 @@ abbrevTerm metricRate (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (
   (fn (t : Scalar) (v w : Vec E) => metricChange K E g G (c t) (c' t) v w) ;
 abbrevTerm fitConstant (J R D M H : Scalar) : Scalar := J * (R * R) + (D * (M * H) + D * (M * H)) ;
 Schema fit_error (F a b : Scalar) : F - a + (a - b) = F - b :=
-  calc F + (-a) + (a + (-b))
-    = F + (-a + (a + (-b)))  by gassoc Group F (-a) (a + (-b))
-    = F + (-b)               by group_neg_add_cancel Group a (-b) ;
+  calc F + (-a) + (a + (-b)) = F + (-b) by algebra ;
 Schema fit_first (J R d : Scalar) : J * (R * d * (R * d)) = d * (J * (R * R) * d) :=
-  calc J * (R * d * (R * d))
-    = J * (R * (R * (d * d)))
-        by (calc R * d * (R * d)
-          = R * (d * (R * d))  by rmul_assoc Ring R d (R * d)
-          = R * (R * (d * d))  by ring_mul_left_comm Ring d R d)
-    = d * (J * (R * R) * d)
-        by sym (calc d * (J * (R * R) * d)
-          = d * (J * (R * (R * d)))
-              by (calc J * (R * R) * d
-                = J * (R * R * d)    by rmul_assoc Ring J (R * R) d
-                = J * (R * (R * d))  by rmul_assoc Ring R R d)
-          = J * (d * (R * (R * d)))  by ring_mul_left_comm Ring d J (R * (R * d))
-          = J * (R * (R * (d * d)))
-              by (calc d * (R * (R * d))
-                = R * (d * (R * d))  by ring_mul_left_comm Ring d R (R * d)
-                = R * (R * (d * d))  by ring_mul_left_comm Ring d R d)) ;
+  calc J * (R * d * (R * d)) = d * (J * (R * R) * d) by algebra ;
 Schema fit_second (D M H d : Scalar) : D * (M * (d * (H * d + 0))) = d * (D * (M * H) * d) :=
-  calc D * (M * (d * (H * d + 0)))
-    = D * (H * (M * (d * d)))
-        by (calc M * (d * (H * d + 0))
-          = M * (H * (d * d))
-              by (calc d * (H * d + 0)
-                = d * (H * d)  by group_zero_right Group (H * d)
-                = H * (d * d)  by ring_mul_left_comm Ring d H d)
-          = H * (M * (d * d))  by ring_mul_left_comm Ring M H (d * d))
-    = d * (D * (M * H) * d)
-        by sym (calc d * (D * (M * H) * d)
-          = d * (D * (H * (M * d)))
-              by (calc D * (M * H) * d
-                = D * (H * M) * d
-                    by eq_map Scalar Scalar (z. D * z) (M * H) (H * M) (rmul_comm Ring M H) at D * (M * H)
-                = D * (H * M * d)    by rmul_assoc Ring D (H * M) d
-                = D * (H * (M * d))  by rmul_assoc Ring H M d)
-          = D * (d * (H * (M * d)))  by ring_mul_left_comm Ring d D (H * (M * d))
-          = D * (H * (M * (d * d)))
-              by (calc d * (H * (M * d))
-                = H * (d * (M * d))  by ring_mul_left_comm Ring d H (M * d)
-                = H * (M * (d * d))  by ring_mul_left_comm Ring d M d)) ;
+  calc D * (M * (d * (H * d + 0))) = d * (D * (M * H) * d) by algebra ;
 Schema fit_collect (d p q v w : Scalar)
     : d * (p * d) * v * w + (d * (q * d) + d * (q * d)) * v * w = d * ((p + (q + q)) * v * w * d + 0) :=
-  calc d * (p * d) * v * w + (d * (q * d) + d * (q * d)) * v * w
-    = d * (d * (p * (v * w))) + (d * (d * (q * (v * w))) + d * (d * (q * (v * w))))
-        by (calc d * (p * d) * v * w + (d * (q * d) + d * (q * d)) * v * w
-          = d * (d * (p * (v * w))) + (d * (q * d) + d * (q * d)) * v * w
-              by (calc d * (p * d) * v * w
-                = d * (d * (p * v)) * w
-                    by (calc d * (p * d) * v
-                      = d * (d * p) * v
-                          by eq_map Scalar Scalar (z. d * z) (p * d) (d * p) (rmul_comm Ring p d) at d * (p * d)
-                      = d * (d * p * v)    by rmul_assoc Ring d (d * p) v
-                      = d * (d * (p * v))  by rmul_assoc Ring d p v)
-                = d * (d * (p * v) * w)    by rmul_assoc Ring d (d * (p * v)) w
-                = d * (d * (p * (v * w)))
-                    by (calc d * (p * v) * w
-                      = d * (p * v * w)    by rmul_assoc Ring d (p * v) w
-                      = d * (p * (v * w))  by rmul_assoc Ring p v w))
-          = d * (d * (p * (v * w))) + (d * (d * (q * (v * w))) + d * (d * (q * (v * w))))
-              by (calc (d * (q * d) + d * (q * d)) * v * w
-                = (d * (d * (q * v)) + d * (d * (q * v))) * w
-                    by (calc (d * (q * d) + d * (q * d)) * v
-                      = (d * (d * q) + d * (d * q)) * v
-                          by (calc d * (q * d) + d * (q * d)
-                            = d * (d * q) + d * (q * d)
-                                by eq_map Scalar Scalar (z. d * z) (q * d) (d * q) (rmul_comm Ring q d) at d * (q * d)
-                            = d * (d * q) + d * (d * q)
-                                by eq_map Scalar Scalar (z. d * z) (q * d) (d * q) (rmul_comm Ring q d) at d * (q * d))
-                      = d * (d * q) * v + d * (d * q) * v
-                          by ring_distrib_right Ring (d * (d * q)) (d * (d * q)) v
-                      = d * (d * (q * v)) + d * (d * q) * v
-                          by (calc d * (d * q) * v
-                            = d * (d * q * v)    by rmul_assoc Ring d (d * q) v
-                            = d * (d * (q * v))  by rmul_assoc Ring d q v)
-                      = d * (d * (q * v)) + d * (d * (q * v))
-                          by (calc d * (d * q) * v
-                            = d * (d * q * v)    by rmul_assoc Ring d (d * q) v
-                            = d * (d * (q * v))  by rmul_assoc Ring d q v))
-                = d * (d * (q * v)) * w + d * (d * (q * v)) * w
-                    by ring_distrib_right Ring (d * (d * (q * v))) (d * (d * (q * v))) w
-                = d * (d * (q * (v * w))) + d * (d * (q * v)) * w
-                    by (calc d * (d * (q * v)) * w
-                      = d * (d * (q * v) * w)    by rmul_assoc Ring d (d * (q * v)) w
-                      = d * (d * (q * (v * w)))
-                          by (calc d * (q * v) * w
-                            = d * (q * v * w)    by rmul_assoc Ring d (q * v) w
-                            = d * (q * (v * w))  by rmul_assoc Ring q v w))
-                = d * (d * (q * (v * w))) + d * (d * (q * (v * w)))
-                    by (calc d * (d * (q * v)) * w
-                      = d * (d * (q * v) * w)    by rmul_assoc Ring d (d * (q * v)) w
-                      = d * (d * (q * (v * w)))
-                          by (calc d * (q * v) * w
-                            = d * (q * v * w)    by rmul_assoc Ring d (q * v) w
-                            = d * (q * (v * w))  by rmul_assoc Ring q v w))))
-    = d * ((p + (q + q)) * v * w * d + 0)
-        by sym (calc d * ((p + (q + q)) * v * w * d + 0)
-          = d * (d * (p * (v * w)) + (d * (q * (v * w)) + d * (q * (v * w))))
-              by (calc (p + (q + q)) * v * w * d + 0
-                = d * (p * (v * w)) + (d * (q * (v * w)) + d * (q * (v * w))) + 0
-                    by (calc (p + (q + q)) * v * w * d
-                      = (p * (v * w) + (q * (v * w) + q * (v * w))) * d
-                          by (calc (p + (q + q)) * v * w
-                            = (p * v + (q * v + q * v)) * w
-                                by (calc (p + (q + q)) * v
-                                  = p * v + (q + q) * v      by ring_distrib_right Ring p (q + q) v
-                                  = p * v + (q * v + q * v)  by ring_distrib_right Ring q q v)
-                            = p * v * w + (q * v + q * v) * w
-                                by ring_distrib_right Ring (p * v) (q * v + q * v) w
-                            = p * (v * w) + (q * v + q * v) * w          by rmul_assoc Ring p v w
-                            = p * (v * w) + (q * (v * w) + q * (v * w))
-                                by (calc (q * v + q * v) * w
-                                  = q * v * w + q * v * w      by ring_distrib_right Ring (q * v) (q * v) w
-                                  = q * (v * w) + q * v * w    by rmul_assoc Ring q v w
-                                  = q * (v * w) + q * (v * w)  by rmul_assoc Ring q v w))
-                      = p * (v * w) * d + (q * (v * w) + q * (v * w)) * d
-                          by ring_distrib_right Ring (p * (v * w)) (q * (v * w) + q * (v * w)) d
-                      = d * (p * (v * w)) + (q * (v * w) + q * (v * w)) * d
-                          by (calc p * (v * w) * d
-                            = p * (v * w * d)    by rmul_assoc Ring p (v * w) d
-                            = p * (d * (v * w))
-                                by (calc v * w * d
-                                  = v * (w * d)  by rmul_assoc Ring v w d
-                                  = v * (d * w)  by rmul_comm Ring w d
-                                  = d * (v * w)  by ring_mul_left_comm Ring v d w)
-                            = d * (p * (v * w))  by ring_mul_left_comm Ring p d (v * w))
-                      = d * (p * (v * w)) + (d * (q * (v * w)) + d * (q * (v * w)))
-                          by (calc (q * (v * w) + q * (v * w)) * d
-                            = q * (v * w) * d + q * (v * w) * d
-                                by ring_distrib_right Ring (q * (v * w)) (q * (v * w)) d
-                            = d * (q * (v * w)) + q * (v * w) * d
-                                by (calc q * (v * w) * d
-                                  = q * (v * w * d)    by rmul_assoc Ring q (v * w) d
-                                  = q * (d * (v * w))
-                                      by (calc v * w * d
-                                        = v * (w * d)  by rmul_assoc Ring v w d
-                                        = v * (d * w)  by rmul_comm Ring w d
-                                        = d * (v * w)  by ring_mul_left_comm Ring v d w)
-                                  = d * (q * (v * w))  by ring_mul_left_comm Ring q d (v * w))
-                            = d * (q * (v * w)) + d * (q * (v * w))
-                                by (calc q * (v * w) * d
-                                  = q * (v * w * d)    by rmul_assoc Ring q (v * w) d
-                                  = q * (d * (v * w))
-                                      by (calc v * w * d
-                                        = v * (w * d)  by rmul_assoc Ring v w d
-                                        = v * (d * w)  by rmul_comm Ring w d
-                                        = d * (v * w)  by ring_mul_left_comm Ring v d w)
-                                  = d * (q * (v * w))  by ring_mul_left_comm Ring q d (v * w))))
-                = d * (p * (v * w)) + (d * (q * (v * w)) + d * (q * (v * w)) + 0)
-                    by gassoc Group (d * (p * (v * w))) (d * (q * (v * w)) + d * (q * (v * w))) 0
-                = d * (p * (v * w)) + (d * (q * (v * w)) + d * (q * (v * w)))
-                    by (calc d * (q * (v * w)) + d * (q * (v * w)) + 0
-                      = d * (q * (v * w)) + (d * (q * (v * w)) + 0)
-                          by gassoc Group (d * (q * (v * w))) (d * (q * (v * w))) 0
-                      = d * (q * (v * w)) + d * (q * (v * w))        by group_zero_right Group (d * (q * (v * w)))))
-          = d * (d * (p * (v * w))) + d * (d * (q * (v * w)) + d * (q * (v * w)))
-              by rdistrib Ring d (d * (p * (v * w))) (d * (q * (v * w)) + d * (q * (v * w)))
-          = d * (d * (p * (v * w))) + (d * (d * (q * (v * w))) + d * (d * (q * (v * w))))
-              by rdistrib Ring d (d * (q * (v * w))) (d * (q * (v * w)))) ;
+  calc d * (p * d) * v * w + (d * (q * d) + d * (q * d)) * v * w = d * ((p + (q + q)) * v * w * d + 0) by algebra ;
 Schema fit_bounds (J R D M H d v w : Scalar)
     : J * (R * d * (R * d)) * v * w + (D * (M * (d * (H * d + 0))) + D * (M * (d * (H * d + 0)))) * v * w = d * (fitConstant K J R D M H * v * w * d + 0) :=
   calc J * (R * d * (R * d)) * v * w + (D * (M * (d * (H * d + 0))) + D * (M * (d * (H * d + 0)))) * v * w
@@ -710,13 +391,7 @@ Schema below_more (E : NormedSpace K) (b : (Pi (v w : Vec E) -> Scalar)) (D : Sc
       (fmul_le_right K (D * |v|_E) (U * |v|_E) (|w|_E) (norm_nonneg K E w)
         (fmul_le_right K D U (|v|_E) (norm_nonneg K E v) i)))) ;
 Schema rates_cancel (p q : Scalar) : p + q + (-p) + (-q) = 0 :=
-  calc p + q + (-p) + (-q)
-    = q + (-q)
-        by (calc p + q + (-p)
-          = p + (q + (-p))  by gassoc Group p q (-p)
-          = p + (-p + q)    by gcomm Group q (-p)
-          = q               by group_add_neg_cancel Group p q)
-    = 0         by group_neg_right Group q ;
+  calc p + q + (-p) + (-q) = 0 by algebra ;
 Schema parallel_rate_zero (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (c c' : Path K E) (W : Sets (Vec E)) (M : Scalar) (M0 : 0 <= M) (k : ConnectionWithin K E W G M) (D : Scalar)
     (D0 : 0 <= D) (h : MetricWithin K E W g D) (a b R P : Scalar) (q : CurveWithin K E c c' a b W R P)

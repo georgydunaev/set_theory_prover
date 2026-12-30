@@ -45,10 +45,7 @@ Schema homogeneous_norm (E F : NormedSpace K) (M : Fun K E F) (l : IsLinear K E 
     = a * |M w|_F    by norm_scaled_pos K F a (M w) p ;
 Schema radius_moved (a c h n : Scalar) (e : h * a = n) : a * (c * h) = c * n :=
   calc a * (c * h)
-    = c * (h * a)
-        by sym (calc c * (h * a)
-          = c * (a * h)  by rmul_comm Ring h a
-          = a * (c * h)  by ring_mul_left_comm Ring c a h)
+    = c * (h * a)  by algebra
     = c * n        by e ;
 
 # |M(v)| <= m for all vectors v with |v| <= h.
@@ -107,17 +104,7 @@ Schema near_map_below (E F : NormedSpace K) (M : Fun K E F) (B : Scalar) (b : Bo
     (vector_sub_add K F u (M v))
     (norm_sum_below K F (u -_F M v) (M v) (1 * |v|_E) (B * |v|_E) h (b v))
     (fle_of_eq K (1 * |v|_E + B * |v|_E) (oneMore K B * |v|_E)
-      (calc 1 * |v|_E + B * |v|_E
-        = |v|_E + |v|_E * B
-            by (calc 1 * |v|_E + B * |v|_E
-              = |v|_E + B * |v|_E  by rone_left Ring (|v|_E)
-              = |v|_E + |v|_E * B  by rmul_comm Ring B (|v|_E))
-        = (B + 1) * |v|_E
-            by sym (calc (B + 1) * |v|_E
-              = (1 + B) * |v|_E        by gcomm Group B 1
-              = 1 * |v|_E + B * |v|_E  by ring_distrib_right Ring 1 B (|v|_E)
-              = |v|_E + B * |v|_E      by rone_left Ring (|v|_E)
-              = |v|_E + |v|_E * B      by rmul_comm Ring B (|v|_E))))) ;
+      (calc 1 * |v|_E + B * |v|_E = (B + 1) * |v|_E by algebra))) ;
 Schema one_more_pos (B : Scalar) (p : 0 < B) : 0 < oneMore K B := fsuccessor_pos K B (fst p) ;
 
 End ;
@@ -228,9 +215,7 @@ Schema pairs_distance (E : NormedSpace K) (x y v w : Vec E)
     = |x -_E y|_E + |v -_E w|_E                                     by pair_norm_is K E (x -_E y) (v -_E w) ;
 Schema sub_zero_norm (E : NormedSpace K) (v : Vec E) : |v -_E 0_E|_E = |v|_E :=
   (norm_eq K E (v -_E 0_E) v
-    (calc v +_E (-_E 0_E)
-      =_E v +_E 0_E  by vector_neg_zero K E
-      =_E v          by group_zero_right (vecs E) v)) ;
+    (calc v +_E (-_E 0_E) =_E v by algebra)) ;
 Schema pair_in_ball (E : NormedSpace K) (a : Vec E) (r : Scalar) (x : Vec E) (n : (normBall K E a (half * r)) x)
     (v : Vec E) (m : |v|_E <= half * r) : (normBall K (normedProduct K E E) (pairPoint K E a) r) (vpair K E E x v) :=
   (transport Scalar (z. z < r) (|x -_E a|_E + |v -_E 0_E|_E)
@@ -258,17 +243,9 @@ Schema field_rate_pos (r : Scalar) (p : 0 < r) (L : Scalar) (l : 0 < L) : 0 < fi
 Schema rate_undone (h : Scalar) (q : 0 < h) (L d : Scalar) : L * (d + 0) = partOf K h L * d * h :=
   (eq_sym Scalar (partOf K h L * d * h) (L * (d + 0))
     (calc partOf K h L * d * h
-      = d * (h * partOf K h L)
-          by (calc partOf K h L * d * h
-            = partOf K h L * (d * h)  by rmul_assoc Ring (partOf K h L) d h
-            = d * (h * partOf K h L)
-                by sym (calc d * (h * partOf K h L)
-                  = d * (partOf K h L * h)  by rmul_comm Ring h (partOf K h L)
-                  = partOf K h L * (d * h)  by ring_mul_left_comm Ring d (partOf K h L) h))
+      = d * (h * partOf K h L)  by algebra
       = d * L                   by fmul_quotient K h L q
-      = L * d                   by rmul_comm Ring d L
-      = L * (d + 0)
-          by sym eq_map Scalar Scalar (hole. L * hole) (d + 0) d (group_zero_right Group d) at L * d)) ;
+      = L * (d + 0)  by algebra)) ;
 Schema evaluated_apart (E F : NormedSpace K) (D : MapField K E E F) (S : Sets (PairOf K E E)) (L : Scalar)
     (g : LipschitzOn K (normedProduct K E E) F (evaluated K E E F D) S L) (x y v : Vec E) (n : S (vpair K E E x v))
     (m : S (vpair K E E y v))
@@ -321,12 +298,7 @@ Schema half_of_twice (q d : Scalar) : q * d = half * (twice K q * d) :=
     = d * q                 by rmul_comm Ring q d
     = half * ((q + q) * d)
         by sym (calc half * ((q + q) * d)
-          = half * (d * q + d * q)
-              by (calc (q + q) * d
-                = q * d + q * d  by ring_distrib_right Ring q q d
-                = d * q + q * d  by rmul_comm Ring q d
-                = d * q + d * q  by rmul_comm Ring q d)
-          = half * (d * q) + half * (d * q)  by rdistrib Ring half (d * q) (d * q)
+          = half * (d * q) + half * (d * q)  by algebra
           = d * q                            by fhalf_sum K (d * q)) ;
 
 End ;

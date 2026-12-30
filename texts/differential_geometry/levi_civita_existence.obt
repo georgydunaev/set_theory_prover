@@ -12,15 +12,7 @@ open group_signs R ;
 
 # ((a + b) - c) + ((a + c) - b) = a + a
 Schema christoffel_sum (a b c : E) : a + b - c + (a + c - b) = a + a :=
-  calc a + b - c + (a + c - b)
-    = a + b + (a + c) + (-c - b)  by group_medial R (a + b) (-c) (a + c) (-b)
-    = a + a + (b + c) + (-c - b)  by group_medial R a b a c
-    = a + a + (b + c + (-c - b))  by gassoc R (a + a) (b + c) (-c - b)
-    = a + a + 0
-        by (calc b + c + (-c - b)
-          = b + c + (-b - c)  by gcomm R (-c) (-b)
-          = 0                 by group_sum_neg R b c)
-    = a + a                       by group_zero_right R (a + a) ;
+  calc a + b - c + (a + c - b) = a + a by algebra ;
 
 End ;
 

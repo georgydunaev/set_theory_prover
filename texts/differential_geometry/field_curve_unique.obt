@@ -66,93 +66,25 @@ open normed_signs K ;
 
 Schema time_step_right (s r u : Scalar) (h : u < s + r) : u - s < r :=
   (transport Scalar (z. u - s < z) (s + r - s) r
-    (calc s + r + (-s)
-      = r + s + (-s)    by gcomm Group s r
-      = r + (s + (-s))  by gassoc Group r s (-s)
-      = r + 0           by group_neg_right Group s
-      = r               by group_zero_right Group r)
+    (calc s + r + (-s) = r by algebra)
     (flt_add K u (s + r) (-s) h)) ;
 Schema time_step_left (s r u : Scalar) (h : s - r < u) : -(u - s) < r :=
   (transport Scalar (z. z < r) (s - r - (u - r)) (-(u - s))
-    (calc s - r - (u - r)
-      = s + (-u)
-          by (calc s - r + (-(u - r))
-            = -r + s + (-(u - r))
-                by eq_map Scalar Scalar (hole. hole + (-(u - r))) (s - r) (-r + s) (gcomm Group s (-r)) at s - r + (-(u - r))
-            = -r + s + (r + (-u))
-                by (calc -(u - r)
-                  = -(-r + u)     by gcomm Group u (-r)
-                  = -(-r) + (-u)  by group_neg_add Group (-r) u
-                  = r + (-u)
-                      by eq_map Scalar Scalar (hole. hole + (-u)) (-(-r)) r (group_neg_neg Group r) at -(-r) + (-u))
-            = -r + (s + (r + (-u)))  by gassoc Group (-r) s (r + (-u))
-            = -r + (r + (s + (-u)))  by ring_add_left_comm Ring s r (-u)
-            = -r + r + (s + (-u))    by sym gassoc Group (-r) r (s + (-u))
-            = 0 + (s + (-u))
-                by eq_map Scalar Scalar (hole. hole + (s + (-u))) (-r + r) 0 (gneg_left Group r) at -r + r + (s + (-u))
-            = s + (-u)               by gzero_left Group (s + (-u)))
-      = -(u - s)
-          by sym (calc -(u - s)
-            = -(-s + u)     by gcomm Group u (-s)
-            = -(-s) + (-u)  by group_neg_add Group (-s) u
-            = s + (-u)
-                by eq_map Scalar Scalar (hole. hole + (-u)) (-(-s)) s (group_neg_neg Group s) at -(-s) + (-u)))
+    (calc s - r - (u - r) = -(u - s) by algebra)
     (transport Scalar (z. s - r - (u - r) < z) (u - (u - r)) r
-      (calc u + (-(u - r))
-        = u + (r + (-u))
-            by (eq_map Scalar Scalar (hole. u + hole) (-(u - r)) (r + (-u))
-              (calc -(u - r)
-                = -(-r + u)     by gcomm Group u (-r)
-                = -(-r) + (-u)  by group_neg_add Group (-r) u
-                = r + (-u)
-                    by eq_map Scalar Scalar (hole. hole + (-u)) (-(-r)) r (group_neg_neg Group r) at -(-r) + (-u)))
-            at u + (-(u - r))
-        = r + (u + (-u))  by ring_add_left_comm Ring u r (-u)
-        = r + 0           by group_neg_right Group u
-        = r               by group_zero_right Group r)
+      (calc u + (-(u - r)) = r by algebra)
       (flt_add K (s - r) u (-(u - r)) h))) ;
 Schema near_time (s r u : Scalar) (i : s - r < u) (j : u < s + r) : |u - s| < r :=
   fabs_lt K (u - s) r (time_step_right K s r u j) (time_step_left K s r u i) ;
 Schema near_time_left (s r u : Scalar) (h : |u - s| < r) : s - r < u :=
   (transport Scalar (z. s - r < z) (r + (u - r)) u
-    (calc r + (u - r)
-      = r + (-r + u)  by gcomm Group u (-r)
-      = r + (-r) + u  by sym gassoc Group r (-r) u
-      = 0 + u
-          by eq_map Scalar Scalar (hole. hole + u) (r + (-r)) 0 (group_neg_right Group r) at r + (-r) + u
-      = u             by gzero_left Group u)
+    (calc r + (u - r) = u by algebra)
     (transport Scalar (z. z < r + (u - r)) (-(u - s) + (u - r)) (s - r)
-      (calc -(u - s) + (u - r)
-        = -r + s
-            by (calc -(u - s) + (u - r)
-              = s + (-u) + (u - r)
-                  by (eq_map Scalar Scalar (hole. hole + (u - r)) (-(u - s)) (s + (-u))
-                    (calc -(u - s)
-                      = -(-s + u)     by gcomm Group u (-s)
-                      = -(-s) + (-u)  by group_neg_add Group (-s) u
-                      = s + (-u)
-                          by eq_map Scalar Scalar (hole. hole + (-u)) (-(-s)) s (group_neg_neg Group s) at -(-s) + (-u)))
-                  at -(u - s) + (u - r)
-              = s + (-u) + (-r + u)
-                  by eq_map Scalar Scalar (hole. s + (-u) + hole) (u - r) (-r + u) (gcomm Group u (-r)) at s + (-u) + (u - r)
-              = s + (-u + (-r + u))  by gassoc Group s (-u) (-r + u)
-              = s + (-r)
-                  by (calc -u + (-r + u)
-                    = -r + (-u + u)  by ring_add_left_comm Ring (-u) (-r) u
-                    = -r + 0         by gneg_left Group u
-                    = -r             by group_zero_right Group (-r))
-              = -r + s               by gcomm Group s (-r))
-        = s - r   by sym gcomm Group s (-r))
+      (calc -(u - s) + (u - r) = s - r by algebra)
       (flt_add K (-(u - s)) r (u - r) (fle_lt_trans K (-(u - s)) (|u - s|) r (fneg_le_abs K (u - s)) h)))) ;
 Schema near_time_right (s r u : Scalar) (h : |u - s| < r) : u < s + r :=
   (transport Scalar (z. z < s + r) (u - s + s) u
-    (calc u - s + s
-      = -s + u + s    by gcomm Group u (-s)
-      = -s + (u + s)  by gassoc Group (-s) u s
-      = -s + (s + u)  by gcomm Group u s
-      = -s + s + u    by sym gassoc Group (-s) s u
-      = 0 + u         by eq_map Scalar Scalar (hole. hole + u) (-s + s) 0 (gneg_left Group s) at -s + s + u
-      = u             by gzero_left Group u)
+    (calc u - s + s = u by algebra)
     (transport Scalar (z. u - s + s < z) (r + s) (s + r)
       (eq_sym Scalar (s + r) (r + s) (gcomm Group s r))
       (flt_add K (u - s) r s (fle_lt_trans K (u - s) (|u - s|) r (fle_abs K (u - s)) h)))) ;

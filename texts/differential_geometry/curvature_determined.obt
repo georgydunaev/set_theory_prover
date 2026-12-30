@@ -156,8 +156,7 @@ Schema curvature_zero (scale(c : F)(u : el V) : el V) (T : FourForm K V) (halve 
               = -val K V T x z y w  by vanishes_skew_middle K V scale T halve c h x y z w
               = val K V T z x y w   by sym like_skew_first K V scale T c z x y w))
       = 0                                                          by like_bianchi K V scale T c x y z w
-      = 0 + 0                                                      by sym gzero_left G 0
-      = 0 + 0 + 0                                                  by sym gzero_left G 0)) ;
+      = 0 + 0 + 0  by algebra)) ;
 
 # ---- the difference of two curvature-like forms ----
 
@@ -193,12 +192,7 @@ Schema difference_bianchi (scale(c : F)(u : el V) : el V) (T T' : FourForm K V) 
     (c' : CurvatureLike K V scale T') : Bianchi K V (difference K V T T') :=
   (fn (x y z w : el V) =>
     (calc val K V T x y z w - val K V T' x y z w + (val K V T y z x w - val K V T' y z x w) + (val K V T z x y w - val K V T' z x y w)
-      = val K V T x y z w + val K V T y z x w - (val K V T' x y z w + val K V T' y z x w) + (val K V T z x y w - val K V T' z x y w)
-          by sym ring_sub_sum K (val K V T x y z w) (val K V T y z x w) (val K V T' x y z w) (val K V T' y z x w)
-      = val K V T x y z w + val K V T y z x w + val K V T z x y w - (val K V T' x y z w + val K V T' y z x w + val K V T' z x y w)
-          by sym (ring_sub_sum K (val K V T x y z w + val K V T y z x w) (val K V T z x y w)
-            (val K V T' x y z w + val K V T' y z x w)
-            (val K V T' z x y w))
+      = val K V T x y z w + val K V T y z x w + val K V T z x y w - (val K V T' x y z w + val K V T' y z x w + val K V T' z x y w)  by algebra
       = 0 - 0
           by (group_add_eq G
             (val K V T x y z w + val K V T y z x w + val K V T z x y w)
@@ -309,9 +303,7 @@ Schema form_plane_bianchi (scale(c : F)(u : el V) : el V) (form(u : el V)(v : el
             (calc form z y * form x w
               = form x w * form z y  by rmul_comm K (form z y) (form x w)
               = form x w * form y z  by ((snd s) z) y)))
-    = form x w * form y z - form x w * form y z
-        by group_sub_split G (form x w * form y z) (form x y * form z w) (form x w * form y z)
-    = 0                                                               by group_neg_right G (form x w * form y z) ;
+    = 0  by algebra ;
 
 Schema constant_curvature_like (scale(c : F)(u : el V) : el V) (form(u : el V)(v : el V) : F)
     (s : SymmetricForm K V scale form) (k : F) : CurvatureLike K V scale (constantCurvature K V form k) :=
@@ -331,12 +323,7 @@ Schema constant_curvature_like (scale(c : F)(u : el V) : el V) (form(u : el V)(v
           k)))
     (fn (x y z w : el V) =>
       (calc k * formPlane K V form x y z w + k * formPlane K V form y z x w + k * formPlane K V form z x y w
-        = k * (formPlane K V form x y z w + formPlane K V form y z x w) + k * formPlane K V form z x y w
-            by sym rdistrib K k (formPlane K V form x y z w) (formPlane K V form y z x w)
-        = k * (formPlane K V form x y z w + formPlane K V form y z x w + formPlane K V form z x y w)
-            by sym (rdistrib K k
-              (formPlane K V form x y z w + formPlane K V form y z x w)
-              (formPlane K V form z x y w))
+        = k * (formPlane K V form x y z w + formPlane K V form y z x w + formPlane K V form z x y w)  by algebra
         = k * 0
             by form_plane_bianchi K V scale form s x y z w
         = 0                                                               by ring_mul_zero K k))) ;

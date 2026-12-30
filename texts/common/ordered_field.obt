@@ -217,14 +217,8 @@ Schema fle_add_both (a b c d : F) (h : a <= b) (k : c <= d) : a + c <= b + d :=
 # x + z <= y + z gives x <= y
 Schema fle_add_cancel (x y z : F) (h : x + z <= y + z) : x <= y :=
   (fle_eq K (x + z - z) x (y + z - z) y
-    (calc x + z - z
-      = x + (z - z)  by gassoc G x z (-z)
-      = x + 0        by group_neg_right G z
-      = x            by group_zero_right G x)
-    (calc y + z - z
-      = y + (z - z)  by gassoc G y z (-z)
-      = y + 0        by group_neg_right G z
-      = y            by group_zero_right G y)
+    (calc x + z - z = x by algebra)
+    (calc y + z - z = y by algebra)
     (fle_add K (x + z) (y + z) (-z) h)) ;
 
 # x <= y gives 0 <= y - x
@@ -234,20 +228,14 @@ Schema fsub_nonneg (x y : F) (h : x <= y) : 0 <= y - x :=
 # 0 <= y - x gives x <= y
 Schema fle_of_sub (x y : F) (h : 0 <= y - x) : x <= y :=
   (fle_eq K (0 + x) x (y - x + x) y (gzero_left G x)
-    (calc y - x + x
-      = -x + y + x    by gcomm G y (-x)
-      = -x + (y + x)  by gassoc G (-x) y x
-      = -x + (x + y)  by gcomm G y x
-      = y             by ring_neg_add_cancel R x y)
+    (calc y - x + x = y by algebra)
     (fle_add K 0 (y - x) x h)) ;
 
 # x <= y gives -y <= -x
 Schema fle_neg (x y : F) (h : x <= y) : -y <= -x :=
   (fle_of_sub K (-y) (-x)
     (fle_eq K 0 0 (y - x) (-x - (-y)) (refl 0)
-      (calc y - x
-        = -x + y     by gcomm G y (-x)
-        = -x - (-y)  by sym group_neg_neg G y)
+      (calc y - x = -x - (-y) by algebra)
       (fsub_nonneg K x y h))) ;
 
 # 0 <= x gives -x <= 0
@@ -384,8 +372,7 @@ Schema fhalf_pos : 0 < half := (finv_pos K (1 + 1) (ftwo_pos K)) ;
 # (1/2) (x + x) = x
 Schema fhalf_double (x : F) : half * (x + x) = x :=
   calc half * (x + x)
-    = half * ((1 + 1) * x)  by sym ring_double R x
-    = half * (1 + 1) * x    by sym rmul_assoc R half (1 + 1) x
+    = half * (1 + 1) * x  by algebra
     = 1 * x                 by finv_left K (1 + 1) (fpos_ne_zero K (1 + 1) (ftwo_pos K))
     = x                     by rone_left R x ;
 

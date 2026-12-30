@@ -37,46 +37,7 @@ Section (G : AbelianGroup) ;
 open group_signs G ;
 
 Schema moved_parts (f a c p q r : E) : f - a - p + (p - q + (a - c - r)) = f - c - (q + r) :=
-  calc f - a - p + (p - q + (a - c - r))
-    = -c + (f + (-q - r))
-        by (calc f - a - p + (p - q + (a - c - r))
-          = -a + (f - p) + (a + (-c + (p + (-q - r))))
-              by (calc f - a - p + (p - q + (a - c - r))
-                = -a + (f - p) + (p - q + (a - c - r))
-                    by (calc f - a - p
-                      = -a + f - p    by gcomm G f (-a)
-                      = -a + (f - p)  by gassoc G (-a) f (-p))
-                = -a + (f - p) + (a + (-c + (p + (-q - r))))
-                    by (calc p - q + (a - c - r)
-                      = p - q + (a + (-c - r))     by gassoc G a (-c) (-r)
-                      = p + (-q + (a + (-c - r)))  by gassoc G p (-q) (a + (-c - r))
-                      = p + (a + (-c + (-q - r)))
-                          by (calc -q + (a + (-c - r))
-                            = a + (-q + (-c - r))  by group_left_comm G (-q) a (-c - r)
-                            = a + (-c + (-q - r))  by group_left_comm G (-q) (-c) (-r))
-                      = a + (p + (-c + (-q - r)))  by group_left_comm G p a (-c + (-q - r))
-                      = a + (-c + (p + (-q - r)))  by group_left_comm G p (-c) (-q - r)))
-          = -a + (f - p + (a + (-c + (p + (-q - r)))))  by gassoc G (-a) (f - p) (a + (-c + (p + (-q - r))))
-          = -a + (a + (-c + (f + (-q - r))))
-              by (calc f - p + (a + (-c + (p + (-q - r))))
-                = f + (-p + (a + (-c + (p + (-q - r)))))  by gassoc G f (-p) (a + (-c + (p + (-q - r))))
-                = f + (a + (-c + (-q - r)))
-                    by (calc -p + (a + (-c + (p + (-q - r))))
-                      = a + (-p + (-c + (p + (-q - r))))  by group_left_comm G (-p) a (-c + (p + (-q - r)))
-                      = a + (-c + (-q - r))
-                          by (calc -p + (-c + (p + (-q - r)))
-                            = -c + (-p + (p + (-q - r)))  by group_left_comm G (-p) (-c) (p + (-q - r))
-                            = -c + (-q - r)               by group_neg_add_cancel G p (-q - r)))
-                = a + (f + (-c + (-q - r)))               by group_left_comm G f a (-c + (-q - r))
-                = a + (-c + (f + (-q - r)))               by group_left_comm G f (-c) (-q - r))
-          = -c + (f + (-q - r))                         by group_neg_add_cancel G a (-c + (f + (-q - r))))
-    = f - c - (q + r)
-        by sym (calc f - c - (q + r)
-          = -c + f + (-q - r)
-              by (calc f - c - (q + r)
-                = -c + f - (q + r)   by gcomm G f (-c)
-                = -c + f + (-q - r)  by group_neg_add G q r)
-          = -c + (f + (-q - r))  by gassoc G (-c) f (-q - r)) ;
+  calc f - a - p + (p - q + (a - c - r)) = f - c - (q + r) by algebra ;
 
 End ;
 
@@ -85,82 +46,7 @@ open normed_signs K ;
 
 Schema moved_rate (P R C d : Scalar)
     : d * (P * R * d + 0) + (d * (P * (R * d)) + P * (d * (C * d + 0))) = d * ((P * R + (P * R + P * C)) * d + 0) :=
-  calc d * (P * R * d + 0) + (d * (P * (R * d)) + P * (d * (C * d + 0)))
-    = C * (P * (d * d)) + (P * (R * (d * d)) + P * (R * (d * d)))
-        by (calc d * (P * R * d + 0) + (d * (P * (R * d)) + P * (d * (C * d + 0)))
-          = P * (R * (d * d)) + (C * (P * (d * d)) + P * (R * (d * d)))
-              by (calc d * (P * R * d + 0) + (d * (P * (R * d)) + P * (d * (C * d + 0)))
-                = P * (R * (d * d)) + (d * (P * (R * d)) + P * (d * (C * d + 0)))
-                    by (calc d * (P * R * d + 0)
-                      = d * (P * (R * d))
-                          by (calc P * R * d + 0
-                            = P * (R * d) + 0  by rmul_assoc Ring P R d
-                            = P * (R * d)      by group_zero_right Group (P * (R * d)))
-                      = P * (d * (R * d))  by ring_mul_left_comm Ring d P (R * d)
-                      = P * (R * (d * d))  by ring_mul_left_comm Ring d R d)
-                = P * (R * (d * d)) + (C * (P * (d * d)) + P * (R * (d * d)))
-                    by (calc d * (P * (R * d)) + P * (d * (C * d + 0))
-                      = P * (R * (d * d)) + C * (P * (d * d))
-                          by (calc d * (P * (R * d)) + P * (d * (C * d + 0))
-                            = P * (R * (d * d)) + P * (d * (C * d + 0))
-                                by (calc d * (P * (R * d))
-                                  = P * (d * (R * d))  by ring_mul_left_comm Ring d P (R * d)
-                                  = P * (R * (d * d))  by ring_mul_left_comm Ring d R d)
-                            = P * (R * (d * d)) + C * (P * (d * d))
-                                by (calc P * (d * (C * d + 0))
-                                  = P * (C * (d * d))
-                                      by (calc d * (C * d + 0)
-                                        = d * (C * d)  by group_zero_right Group (C * d)
-                                        = C * (d * d)  by ring_mul_left_comm Ring d C d)
-                                  = C * (P * (d * d))  by ring_mul_left_comm Ring P C (d * d)))
-                      = C * (P * (d * d)) + P * (R * (d * d))
-                          by gcomm Group (P * (R * (d * d))) (C * (P * (d * d)))))
-          = C * (P * (d * d)) + (P * (R * (d * d)) + P * (R * (d * d)))
-              by group_left_comm Group (P * (R * (d * d))) (C * (P * (d * d))) (P * (R * (d * d))))
-    = d * ((P * R + (P * R + P * C)) * d + 0)
-        by sym (calc d * ((P * R + (P * R + P * C)) * d + 0)
-          = d * (C * (P * d) + (P * (R * d) + P * (R * d)))
-              by (calc (P * R + (P * R + P * C)) * d + 0
-                = C * (P * d) + (P * (R * d) + P * (R * d)) + 0
-                    by (calc (P * R + (P * R + P * C)) * d
-                      = (C * P + (P * R + P * R)) * d
-                          by (calc P * R + (P * R + P * C)
-                            = P * R + (C * P + P * R)
-                                by (calc P * R + P * C
-                                  = P * R + C * P  by rmul_comm Ring P C
-                                  = C * P + P * R  by gcomm Group (P * R) (C * P))
-                            = C * P + (P * R + P * R)  by group_left_comm Group (P * R) (C * P) (P * R))
-                      = C * P * d + (P * R + P * R) * d
-                          by ring_distrib_right Ring (C * P) (P * R + P * R) d
-                      = C * (P * d) + (P * R + P * R) * d          by rmul_assoc Ring C P d
-                      = C * (P * d) + (P * (R * d) + P * (R * d))
-                          by (calc (P * R + P * R) * d
-                            = P * R * d + P * R * d      by ring_distrib_right Ring (P * R) (P * R) d
-                            = P * (R * d) + P * R * d    by rmul_assoc Ring P R d
-                            = P * (R * d) + P * (R * d)  by rmul_assoc Ring P R d))
-                = C * (P * d) + (P * (R * d) + P * (R * d) + 0)
-                    by gassoc Group (C * (P * d)) (P * (R * d) + P * (R * d)) 0
-                = C * (P * d) + (P * (R * d) + P * (R * d))
-                    by (calc P * (R * d) + P * (R * d) + 0
-                      = P * (R * d) + (P * (R * d) + 0)  by gassoc Group (P * (R * d)) (P * (R * d)) 0
-                      = P * (R * d) + P * (R * d)        by group_zero_right Group (P * (R * d))))
-          = d * (C * (P * d)) + d * (P * (R * d) + P * (R * d))
-              by rdistrib Ring d (C * (P * d)) (P * (R * d) + P * (R * d))
-          = C * (P * (d * d)) + d * (P * (R * d) + P * (R * d))
-              by (calc d * (C * (P * d))
-                = C * (d * (P * d))  by ring_mul_left_comm Ring d C (P * d)
-                = C * (P * (d * d))  by ring_mul_left_comm Ring d P d)
-          = C * (P * (d * d)) + (P * (R * (d * d)) + P * (R * (d * d)))
-              by (calc d * (P * (R * d) + P * (R * d))
-                = d * (P * (R * d)) + d * (P * (R * d))  by rdistrib Ring d (P * (R * d)) (P * (R * d))
-                = P * (R * (d * d)) + d * (P * (R * d))
-                    by (calc d * (P * (R * d))
-                      = P * (d * (R * d))  by ring_mul_left_comm Ring d P (R * d)
-                      = P * (R * (d * d))  by ring_mul_left_comm Ring d R d)
-                = P * (R * (d * d)) + P * (R * (d * d))
-                    by (calc d * (P * (R * d))
-                      = P * (d * (R * d))  by ring_mul_left_comm Ring d P (R * d)
-                      = P * (R * (d * d))  by ring_mul_left_comm Ring d R d))) ;
+  calc d * (P * R * d + 0) + (d * (P * (R * d)) + P * (d * (C * d + 0))) = d * ((P * R + (P * R + P * C)) * d + 0) by algebra ;
 Schema three_norms (E : NormedSpace K) (x y z : Vec E) (p q r : Scalar) (h : |x|_E <= p) (i : |y|_E <= q)
     (j : |z|_E <= r) : |x +_E (y +_E z)|_E <= p + (q + r) :=
   (fle_trans K (|x +_E (y +_E z)|_E) (|x|_E + |y +_E z|_E) (p + (q + r)) (norm_triangle K E x (y +_E z))
@@ -178,17 +64,7 @@ open normed_signs K ;
 
 # a solution of an equation with bounds has a velocity that is Lipschitz
 Schema speed_rate (N L R d : Scalar) : N * R * d + L * (R * d) = (N * R + L * R) * d :=
-  calc N * R * d + L * (R * d)
-    = L * (R * d) + N * (R * d)
-        by (calc N * R * d + L * (R * d)
-          = N * (R * d) + L * (R * d)  by rmul_assoc Ring N R d
-          = L * (R * d) + N * (R * d)  by gcomm Group (N * (R * d)) (L * (R * d)))
-    = (N * R + L * R) * d
-        by sym (calc (N * R + L * R) * d
-          = (L * R + N * R) * d        by gcomm Group (N * R) (L * R)
-          = L * R * d + N * R * d      by ring_distrib_right Ring (L * R) (N * R) d
-          = L * (R * d) + N * R * d    by rmul_assoc Ring L R d
-          = L * (R * d) + N * (R * d)  by rmul_assoc Ring N R d) ;
+  calc N * R * d + L * (R * d) = (N * R + L * R) * d by algebra ;
 
 End ;
 
@@ -225,9 +101,7 @@ Section (G : AbelianGroup) ;
 open group_signs G ;
 
 Schema law_in_group (p q : E) : p - (p + q) = -q :=
-  calc p - (p + q)
-    = p + (-p - q)  by group_neg_add G p q
-    = -q            by group_add_neg_cancel G p (-q) ;
+  calc p - (p + q) = -q by algebra ;
 
 End ;
 

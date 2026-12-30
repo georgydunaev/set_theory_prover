@@ -44,27 +44,9 @@ abbrevTerm nextVector (E : NormedSpace K) (D : (Pi (f : Fun K E (fieldNormed K))
       (lastValue K E)
       f)) ;
 Schema multiplier_add (a s t : Scalar) : (s + t) * a = s * a + t * a :=
-  calc (s + t) * a
-    = a * s + a * t
-        by (calc (s + t) * a
-          = s * a + t * a  by ring_distrib_right Ring s t a
-          = a * s + t * a  by rmul_comm Ring s a
-          = a * s + a * t  by rmul_comm Ring t a)
-    = s * a + t * a
-        by sym (calc s * a + t * a
-          = a * s + t * a  by rmul_comm Ring s a
-          = a * s + a * t  by rmul_comm Ring t a) ;
+  calc (s + t) * a = s * a + t * a by algebra ;
 Schema multiplier_scale (a c t : Scalar) : c * t * a = c * (t * a) :=
-  calc c * t * a
-    = a * (c * t)
-        by (calc c * t * a
-          = c * (t * a)  by rmul_assoc Ring c t a
-          = c * (a * t)  by rmul_comm Ring t a
-          = a * (c * t)  by ring_mul_left_comm Ring c a t)
-    = c * (t * a)
-        by sym (calc c * (t * a)
-          = c * (a * t)  by rmul_comm Ring t a
-          = a * (c * t)  by ring_mul_left_comm Ring c a t) ;
+  calc c * t * a = c * (t * a) by algebra ;
 Schema multiplier_linear (a : Scalar) : IsLinear K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => t * a) :=
   (both
     (Forall (x y : Vec (fieldNormed K)) ->
@@ -242,24 +224,16 @@ Schema next_represents (E : NormedSpace K) (d : (Pi (u : Vec E) -> Fun K E (fiel
       q)) ;
 Schema first_equal (a b s t : Scalar) (e : a + s * 0 = b + t * 0) : a = b :=
   calc a
-    = a + s * 0
-        by sym (calc a + s * 0
-          = a + 0  by ring_mul_zero Ring s
-          = a      by group_zero_right Group a)
+    = a + s * 0  by algebra
     = b + t * 0  by e
-    = b + 0      by ring_mul_zero Ring t
-    = b          by group_zero_right Group b ;
+    = b  by algebra ;
 Schema second_equal (a b s t : Scalar) (x : a = 0) (y : b = 0) (e : a + s * 1 = b + t * 1) : s = t :=
   calc s
-    = 0 + s * 1
-        by sym (calc 0 + s * 1
-          = 0 + s  by ring_one_right Ring s
-          = s      by gzero_left Group s)
+    = 0 + s * 1  by algebra
     = a + s * 1  by sym x
     = b + t * 1  by e
     = 0 + t * 1  by y
-    = 0 + t      by ring_one_right Ring t
-    = t          by gzero_left Group t ;
+    = t  by algebra ;
 Schema same_pairs (E : NormedSpace K) (p q : PairOf K E (fieldNormed K)) (a : fst p =_E fst q) (b : snd p = snd q)
     : Id (PairOf K E (fieldNormed K)) p q :=
   (eq_map2 (Vec E) Scalar (PairOf K E (fieldNormed K)) (a. b. vpair K E (fieldNormed K) a b) (fst p) (fst q)
@@ -398,106 +372,15 @@ abbrevFm DifferByMultiple (F : NormedSpace K) (S : Sets (Vec F)) (f g b : Fun K 
   (Exists (c : Scalar) * (Forall (w : Vec F) (p : S w) -> f w = g w + c * b w)) ;
 Schema multiple_vanishes (t a : Scalar) (n : a ≠ 0) : t - t * inv a * a = 0 :=
   calc t - t * inv a * a
-    = t * (1 - a * inv a)
-        by (calc t + (-(t * inv a * a))
-          = -(inv a * (a * t)) + t
-              by (calc t + (-(t * inv a * a))
-                = t + (-(inv a * (a * t)))
-                    by (eq_map Scalar Scalar (z. -z) (t * inv a * a) (inv a * (a * t))
-                      (calc t * inv a * a
-                        = inv a * t * a    by rmul_comm Ring t (inv a)
-                        = inv a * (t * a)  by rmul_assoc Ring (inv a) t a
-                        = inv a * (a * t)  by rmul_comm Ring t a)) at -(t * inv a * a)
-                = -(inv a * (a * t)) + t    by gcomm Group t (-(inv a * (a * t))))
-          = t * (1 + (-(a * inv a)))
-              by sym (calc t * (1 + (-(a * inv a)))
-                = t * (1 + (-(inv a * a)))
-                    by (eq_map Scalar Scalar (z. 1 + z) (-(a * inv a)) (-(inv a * a))
-                      (eq_map Scalar Scalar (z. -z) (a * inv a) (inv a * a) (rmul_comm Ring a (inv a))))
-                    at 1 + (-(a * inv a))
-                = t * 1 + t * (-(inv a * a))  by rdistrib Ring t 1 (-(inv a * a))
-                = t + (-(inv a * (a * t)))
-                    by (calc t * 1 + t * (-(inv a * a))
-                      = t + t * (-(inv a * a))    by ring_one_right Ring t
-                      = t + (-(inv a * (a * t)))
-                          by (calc t * (-(inv a * a))
-                            = -(t * (inv a * a))  by ring_mul_neg Ring t (inv a * a)
-                            = -(inv a * (a * t))
-                                by (calc t * (inv a * a)
-                                  = inv a * (t * a)  by ring_mul_left_comm Ring t (inv a) a
-                                  = inv a * (a * t)  by rmul_comm Ring t a)))
-                = -(inv a * (a * t)) + t      by gcomm Group t (-(inv a * (a * t)))))
+    = t * (1 - a * inv a)  by algebra
     = t * (1 - 1)
         by eq_map Scalar (el Group) (z. t * (1 - z)) (a * inv a) 1 (finv_right K a n) at t * (1 - a * inv a)
-    = 0
-        by (calc t * (1 + (-1))
-          = t * 0  by group_neg_right Group 1
-          = 0      by ring_mul_zero Ring t) ;
+    = 0  by algebra ;
 Schema solved_for (f g f0 g0 t i : Scalar) (e : f - t * i * f0 = g - t * i * g0) : f = g + (f0 - g0) * i * t :=
   calc f
-    = f - t * i * f0 + t * i * f0
-        by (eq_sym Scalar (f + (-(t * i * f0)) + t * i * f0) f
-          (calc f + (-(t * i * f0)) + t * i * f0
-            = f + (-(f0 * (i * t))) + f0 * (i * t)
-                by (calc f + (-(t * i * f0)) + t * i * f0
-                  = f + (-(f0 * (i * t))) + t * i * f0
-                      by (eq_map Scalar Scalar (z. f + z) (-(t * i * f0)) (-(f0 * (i * t)))
-                        (eq_map Scalar Scalar (z. -z) (t * i * f0) (f0 * (i * t))
-                          (calc t * i * f0
-                            = i * t * f0    by rmul_comm Ring t i
-                            = i * (t * f0)  by rmul_assoc Ring i t f0
-                            = i * (f0 * t)  by rmul_comm Ring t f0
-                            = f0 * (i * t)  by ring_mul_left_comm Ring i f0 t))) at f + (-(t * i * f0))
-                  = f + (-(f0 * (i * t))) + f0 * (i * t)
-                      by (calc t * i * f0
-                        = i * t * f0    by rmul_comm Ring t i
-                        = i * (t * f0)  by rmul_assoc Ring i t f0
-                        = i * (f0 * t)  by rmul_comm Ring t f0
-                        = f0 * (i * t)  by ring_mul_left_comm Ring i f0 t))
-            = f + (-(f0 * (i * t)) + f0 * (i * t))  by gassoc Group f (-(f0 * (i * t))) (f0 * (i * t))
-            = f + 0                                 by gneg_left Group (f0 * (i * t))
-            = f                                     by group_zero_right Group f))
+    = f - t * i * f0 + t * i * f0  by algebra
     = g - t * i * g0 + t * i * f0  by e
-    = g + (f0 - g0) * i * t
-        by (calc g + (-(t * i * g0)) + t * i * f0
-          = f0 * (i * t) + (g + (-(g0 * (i * t))))
-              by (calc g + (-(t * i * g0)) + t * i * f0
-                = g + (-(g0 * (i * t))) + f0 * (i * t)
-                    by (calc g + (-(t * i * g0)) + t * i * f0
-                      = g + (-(g0 * (i * t))) + t * i * f0
-                          by (eq_map Scalar Scalar (z. g + z) (-(t * i * g0)) (-(g0 * (i * t)))
-                            (eq_map Scalar Scalar (z. -z) (t * i * g0) (g0 * (i * t))
-                              (calc t * i * g0
-                                = i * t * g0    by rmul_comm Ring t i
-                                = i * (t * g0)  by rmul_assoc Ring i t g0
-                                = i * (g0 * t)  by rmul_comm Ring t g0
-                                = g0 * (i * t)  by ring_mul_left_comm Ring i g0 t))) at g + (-(t * i * g0))
-                      = g + (-(g0 * (i * t))) + f0 * (i * t)
-                          by (calc t * i * f0
-                            = i * t * f0    by rmul_comm Ring t i
-                            = i * (t * f0)  by rmul_assoc Ring i t f0
-                            = i * (f0 * t)  by rmul_comm Ring t f0
-                            = f0 * (i * t)  by ring_mul_left_comm Ring i f0 t))
-                = g + (-(g0 * (i * t)) + f0 * (i * t))    by gassoc Group g (-(g0 * (i * t))) (f0 * (i * t))
-                = g + (f0 * (i * t) + (-(g0 * (i * t))))  by gcomm Group (-(g0 * (i * t))) (f0 * (i * t))
-                = f0 * (i * t) + (g + (-(g0 * (i * t))))
-                    by group_left_comm Group g (f0 * (i * t)) (-(g0 * (i * t))))
-          = g + (f0 + (-g0)) * i * t
-              by sym (calc g + (f0 + (-g0)) * i * t
-                = g + (f0 * (i * t) + (-(g0 * (i * t))))
-                    by (calc (f0 + (-g0)) * i * t
-                      = (f0 * i + (-(g0 * i))) * t
-                          by (calc (f0 + (-g0)) * i
-                            = f0 * i + (-g0) * i    by ring_distrib_right Ring f0 (-g0) i
-                            = f0 * i + (-(g0 * i))  by ring_neg_mul Ring g0 i)
-                      = f0 * i * t + (-(g0 * i)) * t      by ring_distrib_right Ring (f0 * i) (-(g0 * i)) t
-                      = f0 * (i * t) + (-(g0 * i)) * t    by rmul_assoc Ring f0 i t
-                      = f0 * (i * t) + (-(g0 * (i * t)))
-                          by (calc (-(g0 * i)) * t
-                            = -(g0 * i * t)    by ring_neg_mul Ring (g0 * i) t
-                            = -(g0 * (i * t))  by rmul_assoc Ring g0 i t))
-                = f0 * (i * t) + (g + (-(g0 * (i * t))))
-                    by group_left_comm Group g (f0 * (i * t)) (-(g0 * (i * t))))) ;
+    = g + (f0 - g0) * i * t  by algebra ;
 Schema reduced_equation (F : NormedSpace K) (S : Sets (Vec F)) (s : IsSub K F S) (f : Fun K F (fieldNormed K))
     (m : IsLinear K F (fieldNormed K) f) (g : Fun K F (fieldNormed K)) (m' : IsLinear K F (fieldNormed K) g)
     (b : Fun K F (fieldNormed K)) (l : IsLinear K F (fieldNormed K) b)
@@ -543,10 +426,7 @@ Schema one_functional (F : NormedSpace K) (S : Sets (Vec F)) (s : IsSub K F S) (
                 by (((h w) p)
                   (by_contradiction em (b w = 0)
                     (c. n (exists_intro (w. Both (S w) (b w ≠ 0)) w (both (S w) (b w ≠ 0) p c)))))
-            = g w + 0 * b w
-                by sym (calc g w + 0 * b w
-                  = g w + 0  by ring_zero_mul Ring (b w)
-                  = g w      by group_zero_right Group (g w))))))
+            = g w + 0 * b w  by algebra))))
     (em (Exists (w : Vec F) * Both (S w) (b w ≠ 0)))) ;
 
 End ;
@@ -572,8 +452,7 @@ Schema lower_two_linear (E F : NormedSpace K) (b : (Pi (p : PairOf K E (fieldNor
 Schema sum_vanishes (a b t : Scalar) (x : a = 0) (y : b = 0) : a + t * b = 0 :=
   calc a + t * b
     = 0 + t * 0  by eq_map2 Scalar Scalar Scalar (a. b. a + t * b) a 0 b 0 x y
-    = 0 + 0      by ring_mul_zero Ring t
-    = 0          by gzero_left Group 0 ;
+    = 0  by algebra ;
 Schema pairs_vanish (E F : NormedSpace K) (b : (Pi (p : PairOf K E (fieldNormed K)) -> Fun K F (fieldNormed K)))
     (l : TwoLinear K (normedProduct K E (fieldNormed K)) F b) (w : Vec F)
     (z : (Forall (u : Vec E) -> ((lowerForm K E F b) u) w = 0)) (y : (lastForm K E F b) w = 0)
@@ -591,13 +470,7 @@ Schema kernel_sub (F : NormedSpace K) (S : Sets (Vec F)) (s : IsSub K F S) (b : 
             by linear_error K F (fieldNormed K) b l u c v
         = 0 - c * 0
             by eq_map2 Scalar Scalar Scalar (x. y. x - c * y) (b u) 0 (b v) 0 (snd p) (snd q)
-        = 0
-            by (calc 0 + (-(c * 0))
-              = 0 + 0
-                  by (calc -(c * 0)
-                    = -0  by ring_mul_zero Ring c
-                    = 0   by group_neg_zero Group)
-              = 0      by gzero_left Group 0)))) ;
+        = 0  by algebra))) ;
 Schema last_form_linear (E F : NormedSpace K) (b : (Pi (p : PairOf K E (fieldNormed K)) -> Fun K F (fieldNormed K)))
     (l : TwoLinear K (normedProduct K E (fieldNormed K)) F b) : IsLinear K F (fieldNormed K) (lastForm K E F b) :=
   (snd l) (vpair K E (fieldNormed K) 0_E 1) ;

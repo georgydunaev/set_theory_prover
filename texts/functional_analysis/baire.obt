@@ -462,10 +462,7 @@ Schema norm_is_metric (E : NormedSpace K) : IsMetric K (Vec E) (fn (x y : Vec E)
           = | -_E (y -_E x)|_E
               by (eq_map (Vec E) Scalar (r. |r|_E) (x -_E y) (-_E (y -_E x))
                 (eq_sym (Vec E) (-_E (y +_E (-_E x))) (x +_E (-_E y))
-                  (calc -_E (y +_E (-_E x))
-                    =_E -_E (-_E x +_E y)        by gcomm (vecs E) y (-_E x)
-                    =_E -_E (-_E x) +_E (-_E y)  by group_neg_add (vecs E) (-_E x) y
-                    =_E x +_E (-_E y)            by group_neg_neg (vecs E) x)))
+                  (calc -_E (y +_E (-_E x)) =_E x +_E (-_E y) by algebra)))
           = ((fn (x y : Vec E) => |x -_E y|_E) y) x  by norm_neg K E (y -_E x)))
       (fn (x y z : Vec E) =>
         (fle_eq K (|x -_E y +_E (y -_E z)|_E)
@@ -473,9 +470,7 @@ Schema norm_is_metric (E : NormedSpace K) : IsMetric K (Vec E) (fn (x y : Vec E)
           (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z)
           (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z)
           (eq_map (Vec E) Scalar (r. |r|_E) (x -_E y +_E (y -_E z)) (x -_E z)
-            (calc x +_E (-_E y) +_E (y +_E (-_E z))
-              =_E x +_E (-_E y +_E (y +_E (-_E z)))  by gassoc (vecs E) x (-_E y) (y +_E (-_E z))
-              =_E x +_E (-_E z)                      by group_neg_add_cancel (vecs E) y (-_E z)))
+            (calc x +_E (-_E y) +_E (y +_E (-_E z)) =_E x +_E (-_E z) by algebra))
           (refl (((fn (x y : Vec E) => |x -_E y|_E) x) y + ((fn (x y : Vec E) => |x -_E y|_E) y) z))
           (norm_triangle K E (x -_E y) (y -_E z)))))) ;
 

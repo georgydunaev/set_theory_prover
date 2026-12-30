@@ -125,36 +125,9 @@ Schema change_error_linear (E : NormedSpace K) (M M' : TimeMaps K E) (s t : Scal
     (difference_linear K E E (M t) (M s) l' l)
     (multiple_of_linear K E (t - s) (M' s) l'')) ;
 Schema velocity_rate (d Q n : Scalar) : d * (Q * d) * n = d * (Q * n * d + 0) :=
-  calc d * (Q * d) * n
-    = Q * (d * (d * n))
-        by (calc d * (Q * d) * n
-          = Q * (d * d) * n    by ring_mul_left_comm Ring d Q d
-          = Q * (d * d * n)    by rmul_assoc Ring Q (d * d) n
-          = Q * (d * (d * n))  by rmul_assoc Ring d d n)
-    = d * (Q * n * d + 0)
-        by sym (calc d * (Q * n * d + 0)
-          = d * (Q * (d * n))
-              by (calc Q * n * d + 0
-                = Q * (d * n) + 0
-                    by (calc Q * n * d
-                      = Q * (n * d)  by rmul_assoc Ring Q n d
-                      = Q * (d * n)  by rmul_comm Ring n d)
-                = Q * (d * n)      by group_zero_right Group (Q * (d * n)))
-          = Q * (d * (d * n))  by ring_mul_left_comm Ring d Q (d * n)) ;
+  calc d * (Q * d) * n = d * (Q * n * d + 0) by algebra ;
 Schema unit_rate (d Q : Scalar) : d * (Q * d + 0) = d * (Q * d) * 1 :=
-  calc d * (Q * d + 0)
-    = Q * (d * d)
-        by (calc d * (Q * d + 0)
-          = d * (Q * d)  by group_zero_right Group (Q * d)
-          = Q * (d * d)  by ring_mul_left_comm Ring d Q d)
-    = d * (Q * d) * 1
-        by sym (calc d * (Q * d) * 1
-          = Q * (d * d) * 1  by ring_mul_left_comm Ring d Q d
-          = Q * (d * d * 1)  by rmul_assoc Ring Q (d * d) 1
-          = Q * (d * d)
-              by (calc d * d * 1
-                = d * (d * 1)  by rmul_assoc Ring d d 1
-                = d * d        by ring_one_right Ring d)) ;
+  calc d * (Q * d + 0) = d * (Q * d) * 1 by algebra ;
 abbrevFm SlopesOn (E : NormedSpace K) (S : Sets Scalar) (M M' : TimeMaps K E) :=
   (Forall (u : Scalar) (i : S u) (v : Vec E) -> HasSlopeAt K E (fn (u : Scalar) => (M u) v) u ((M' u) v)) ;
 Schema unit_speed (E : NormedSpace K) (M' : TimeMaps K E) (a b L N : Scalar) (m : TameBetween K E M' a b L N)
@@ -210,23 +183,17 @@ Schema weaker_velocity (E : NormedSpace K) (Z A : Path K E) (a b C C' : Scalar) 
           (fle_refl K 0))))) ;
 Schema first_of_three (x y z : Scalar) (y0 : 0 <= y) (z0 : 0 <= z) : x <= x + (y + z) :=
   (fle_eq K (x + (0 + 0)) x (x + (y + z)) (x + (y + z))
-    (calc x + (0 + 0)
-      = x + 0  by gzero_left Group 0
-      = x      by group_zero_right Group x)
+    (calc x + (0 + 0) = x by algebra)
     (refl (x + (y + z)))
     (fle_add_both K x x (0 + 0) (y + z) (fle_refl K x) (fle_add_both K 0 y 0 z y0 z0))) ;
 Schema second_of_three (x y z : Scalar) (x0 : 0 <= x) (z0 : 0 <= z) : y <= x + (y + z) :=
   (fle_eq K (0 + (y + 0)) y (x + (y + z)) (x + (y + z))
-    (calc 0 + (y + 0)
-      = 0 + y  by group_zero_right Group y
-      = y      by gzero_left Group y)
+    (calc 0 + (y + 0) = y by algebra)
     (refl (x + (y + z)))
     (fle_add_both K 0 x (y + 0) (y + z) x0 (fle_add_both K y y 0 z (fle_refl K y) z0))) ;
 Schema third_of_three (x y z : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) : z <= x + (y + z) :=
   (fle_eq K (0 + (0 + z)) z (x + (y + z)) (x + (y + z))
-    (calc 0 + (0 + z)
-      = 0 + z  by gzero_left Group z
-      = z      by gzero_left Group z)
+    (calc 0 + (0 + z) = z by algebra)
     (refl (x + (y + z)))
     (fle_add_both K 0 x (0 + z) (y + z) x0 (fle_add_both K 0 y z z y0 (fle_refl K z)))) ;
 abbrevFm MovesBounded (E : NormedSpace K) (M M' : TimeMaps K E) (a b : Scalar) :=
