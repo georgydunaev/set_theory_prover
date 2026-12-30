@@ -12,8 +12,7 @@
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),
     so w in A; and a member w of A is a set (def_is_set) with phi /\ w in A, so w in c;
     hence c and A have the same members, and CIF phi THEN A ELSE B FI = c = A (EqDef).
-  The case ~phi is the same with B.  Loaded before mktd1/library/universe_definitions.ML, so it uses only
-  SeqKitBase.
+  The case ~phi is the same with B.
 **)
 use "mktd1/library/seq_kit_base.ML";
 structure CondFromCompr =

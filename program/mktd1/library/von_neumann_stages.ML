@@ -4,6 +4,9 @@
    H(A) = U {P(H(b)) | b in A}.  Every set is a subclass of some H(a), so the
    same equation holds at the proper class ON.  H agrees with every class
    function satisfying isVStageSequence, hence H is the graph VStageGraph. *)
+use "mktd1/library/stage_laws.ML";
+use "mktd1/library/stage_and_rank_graphs.ML";
+use "mktd1/library/von_neumann_step.ML";
 use "mktd1/theories/class_preuniverses.mktd1";
 use "mktd1/library/limit_recursion_approximation.ML";
 (* A member of ON is a subclass of ON: ON is transitive. *)

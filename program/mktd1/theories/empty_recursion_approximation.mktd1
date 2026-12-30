@@ -1,4 +1,8 @@
 theory MKTD1A;
+use "mktd1/library/class_definitions.ML";
+use "mktd1/library/empty_set.ML";
+use "mktd1/library/recursion_definitions.ML";
+use "mktd1/library/omega_inductive.ML";
 use "mktd1/theories/mktd1_reader.ML";
 # The empty graph is a recursion approximation on zero for every generator.
 section "Empty recursion approximation";

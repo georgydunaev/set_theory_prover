@@ -1,4 +1,6 @@
 (* Membership induction on ON, with a comprehension as the induction class. *)
+use "mktd1/library/class_of_ordinals.ML";
+use "mktd1/library/class_induction.ML";
 use "mktd1/library/seq_kit.ML";
 local
   open GlobVar ThmWithPrf SeqKit

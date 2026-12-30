@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Show what each library of a system really takes from the others, and what is named in vain.
 
-    python3 tools/library_uses.py SYSTEM            for each library: a `use` that gives nothing, and a library that is needed
-                                                    but reached only by luck; the exit status is 1 when the second kind exists
+    python3 tools/library_uses.py SYSTEM            fails when a library names something of another one that it does not use, not even
+                                                    through others; prints each `use` that gives nothing
     python3 tools/library_uses.py SYSTEM --graph F  also writes the graph of the top declarations to F (JSON), to plan how to split a library
 
 All libraries are loaded once (MKTD1A: three minutes, MKTDS: about as long as its complete check). Poly/ML looks up each
-global name through a name space; here that name space writes down which declaration of which file a name was found in.
+global name through a name space; here that name space writes down which declaration of which file a name was found in, and
+finds only what the library uses. (A name that is hidden from it is no fault by itself: Poly/ML also looks up each variable of a pattern.)
 Theorems and definitions are also cited by strings: a name entered in the tables of the pedestal while a file was loaded
 belongs to that file, and each other file whose text holds the name takes it from there.
 
@@ -171,17 +172,18 @@ def main(arguments):
     for here, node in g.items():
         f = here.rpartition(":")[0]
         for there, name in node["uses"].items():
-            if there.rpartition(":")[0] != f:
-                needed[f].setdefault(there.rpartition(":")[0], name)
+            u = there.rpartition(":")[0]
+            if u != f and system.order.index(u) < system.order.index(f) and (there, name) not in node.get("hidden", []):
+                needed[f].setdefault(u, name)
     missing = 0
     for f in system.order:
         reached = system.closure([f])
         lucky = {u: n for u, n in needed[f].items() if u not in reached}
         effect = set(re.findall(r'^use "([^"]+)";\s*\(\* effect', (system.program / f).read_text(encoding="utf-8"), re.M))
-        vain = [u for u in system.uses[f] if u not in effect and not any(n in system.closure([u]) for n in needed[f])]
+        vain = [u for u in system.uses[f] if u not in effect and not u.endswith("_reader.ML") and not any(n in system.closure([u]) for n in needed[f])]
         missing += len(lucky)
         for u, n in lucky.items():
-            print(f"{f} needs {u} ({n}) and does not use it")
+            print(f"{f} names {n} of {u} and does not use it")
         for u in vain:
             print(f"{f} uses {u} in vain")
     return 1 if missing else 0
