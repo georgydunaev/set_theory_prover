@@ -1,0 +1,76 @@
+theory MKTD1A;
+use "mktd1/library/stage_laws.ML";
+use "mktd1/library/maps_into.ML";
+use "mktd1/library/power_and_union_members.ML";
+use "mktd1/library/stage_and_rank_graphs.ML";
+use "mktd1/theories/universe_ordinals.mktd1";
+# U = V(U n ON) for each class-universe U that contains its stages and ranks.
+section "Universes as stages";
+abbrevTerm On (U) := U n+ ON;
+abbrevTerm Stages (F U) := {Y | exists B. B in (On(U)) /\ Y = (F)(B)};
+abbrevTerm W := [|V|];
+abbrevTerm S (r) := r u+ {r};
+
+lemma lem_stage_of_universe : forall F U. isVStageSequence(F) --> isNonemptyLimitOrd(On(U)) --> MapsInto(F, On(U), U) --> F(On(U)) = Union(Stages(F, U))
+proof
+  take F U; assume v : isVStageSequence(F); assume l : isNonemptyLimitOrd(On(U)); assume m : MapsInto(F, On(U), U);
+  have s : forall B. B in (On(U)) --> F(B) set proof
+    take B; assume b : B in (On(U));
+    show F(B) set by in_set (use (inst (fwd (unfold def_maps_into [F, On(U), U]) m) [B]) b);
+  qed;
+  show F(On(U)) = Union(Stages(F, U)) by use (inst (use (thm_von_neumann_stage_limit [F]) v) [On(U)]) (andI l s);
+qed;
+
+lemma thm_von_neumann_stage_sub_universe : forall V U. isVStageSequence(W) /\ (isTransClass(U) /\ (isNonemptyLimitOrd(On(U)) /\ MapsInto(W, On(U), U))) --> (W)(On(U)) c= U
+proof
+  take V U; assume h : isVStageSequence(W) /\ (isTransClass(U) /\ (isNonemptyLimitOrd(On(U)) /\ MapsInto(W, On(U), U)));
+  note m = andE2 (andE2 (andE2 h));
+  note e = use (use (use (lem_stage_of_universe [W, U]) (andE1 h)) (andE1 (andE2 (andE2 h)))) m;
+  have s : forall x. x in (W)(On(U)) --> x in U proof
+    take x; assume p : x in (W)(On(U));
+    obtain Y where q : Y in (Stages(W, U)) /\ x in Y by andE2 (fwd (elem def_unary_union [Stages(W, U)] [x]) (subE (eqSub1 e) p));
+    obtain B where r : B in (On(U)) /\ Y = (W)(B) by andE2 (fwd (compr [Stages(W, U)] [Y]) (andE1 q));
+    note i = use (inst (fwd (unfold def_maps_into [W, On(U), U]) m) [B]) (andE1 r);
+    show x in U by subE (use (inst (fwd (unfold def_transitive_class [U]) (andE1 (andE2 h))) [(W)(B)]) i) (subE (eqSub1 (andE2 r)) (andE2 q));
+  qed;
+  show (W)(On(U)) c= U by subI s;
+qed;
+
+# A member a of U lies in the stage (W)(R(a) + 1), and R(a) + 1 is in U n ON.
+lemma thm_universe_sub_von_neumann_stage : forall V R U. isVStageSequence(W) /\ (SetRankLaws(R, W) /\ (isNonemptyLimitOrd(On(U)) /\ (MapsInto(W, On(U), U) /\ MapsInto(R, U, U)))) --> U c= (W)(On(U))
+proof
+  take V R U; assume h : isVStageSequence(W) /\ (SetRankLaws(R, W) /\ (isNonemptyLimitOrd(On(U)) /\ (MapsInto(W, On(U), U) /\ MapsInto(R, U, U))));
+  note l = andE1 (andE2 (andE2 h));
+  note m = andE1 (andE2 (andE2 (andE2 h)));
+  note e = use (use (use (lem_stage_of_universe [W, U]) (andE1 h)) l) m;
+  note k = fwd (unfold def_set_rank_laws [R, W]) (andE1 (andE2 h));
+  have s : forall a. a in U --> a in (W)(On(U)) proof
+    take a; assume p : a in U;
+    note r = use (inst (fwd (unfold def_maps_into [R, U, U]) (andE2 (andE2 (andE2 (andE2 h))))) [a]) p;
+    note o = use (lem_set_ordinal_in_ordinals [R(a)]) (andI (in_set r) (use (inst (andE1 k) [a]) (in_set p)));
+    note n = use (inst (andE2 (fwd (unfold def_limit_ordinal [On(U)]) (andE1 (fwd (unfold def_nonempty_limit_ordinal_class [On(U)]) l)))) [R(a)]) (bwd (lem_member_of_intersection [U, ON, R(a)]) (andI r o));
+    note i = use (inst (fwd (unfold def_maps_into [W, On(U), U]) m) [S(R(a))]) n;
+    note y = bwd (compr [Stages(W, U)] [(W)(S(R(a)))]) (andI (in_set i) (exI {exists B. B in (On(U)) /\ (W)(S(R(a))) = (W)(B)} [S(R(a))] (andI n (refl [(W)(S(R(a)))]))));
+    note u = bwd (elem def_unary_union [Stages(W, U)] [a]) (andI (in_set p) (exI {exists y. y in (Stages(W, U)) /\ a in y} [(W)(S(R(a)))] (andI y (use (inst (andE2 (andE2 k)) [a]) (in_set p)))));
+    show a in (W)(On(U)) by subE (eqSub1 (eqSym e)) u;
+  qed;
+  show U c= (W)(On(U)) by subI s;
+qed;
+
+lemma lem_universe_eq_stage : forall F R U. isVStageSequence(F) /\ (SetRankLaws(R, F) /\ (U class-universe /\ (MapsInto(F, On(U), U) /\ MapsInto(R, U, U)))) --> isNonemptyLimitOrd(On(U)) /\ U = F(On(U))
+proof
+  take F R U; assume h : isVStageSequence(F) /\ (SetRankLaws(R, F) /\ (U class-universe /\ (MapsInto(F, On(U), U) /\ MapsInto(R, U, U))));
+  note u = andE1 (andE2 (andE2 h));
+  note m = andE2 (andE2 (andE2 h));
+  note l = use (thm_universe_inter_on_is_limit_ordinal [U]) u;
+  note t = andE1 (andE1 (andE1 (fwd (unfold def_class_preuniverse [U]) (andE2 (fwd (unfold def_class_universe [U]) u)))));
+  note a = use (thm_universe_sub_von_neumann_stage [F, R, U]) (andI (andE1 h) (andI (andE1 (andE2 h)) (andI l m)));
+  note b = use (thm_von_neumann_stage_sub_universe [F, U]) (andI (andE1 h) (andI t (andI l (andE1 m))));
+  show isNonemptyLimitOrd(On(U)) /\ U = F(On(U)) by andI l (eqI a b);
+qed;
+
+lemma thm_universe_eq_von_neumann_stage_inter_on : forall U. isVStageSequence(VStageGraph) /\ (SetRankLaws(SetRankGraph, VStageGraph) /\ (U class-universe /\ (MapsInto(VStageGraph, On(U), U) /\ MapsInto(SetRankGraph, U, U)))) --> isNonemptyLimitOrd(On(U)) /\ U = (VStageGraph)(On(U))
+proof
+  take U;
+  show isVStageSequence(VStageGraph) /\ (SetRankLaws(SetRankGraph, VStageGraph) /\ (U class-universe /\ (MapsInto(VStageGraph, On(U), U) /\ MapsInto(SetRankGraph, U, U)))) --> isNonemptyLimitOrd(On(U)) /\ U = (VStageGraph)(On(U)) by lem_universe_eq_stage [VStageGraph, SetRankGraph, U];
+qed;

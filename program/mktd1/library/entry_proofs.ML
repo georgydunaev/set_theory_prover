@@ -77,11 +77,11 @@ struct
     (* Theorems whose library proof has another name than the entry; named_witness finds the others. *)
     fun theorem_witness (ename: string) : Thm option =
       case ename of
-      "thm_empty_set_is_subclass"        => SOME thm_emptyset_subclass_all
+      "thm_empty_set_is_subclass"        => SOME (Mktd1Reader.theorem "thm_empty_set_is_subclass")
     | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
     | "thm_union"                     => SOME thm_union_set_from_tarski
-    | "thm_intensionality"            => SOME thm_3_11_intensionality
-    | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
+    | "thm_intensionality"            => SOME (Mktd1Reader.theorem "thm_intensionality")
+    | "thm_ordinals_is_ordinal"         => SOME (Mktd1Reader.theorem "thm_ordinals_is_ordinal")
     | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
     | "thm_sigma_model"                => SOME (Mktd1Reader.theorem "lem_sigma_model")
     | "thm_projections_of_pair"        => SOME thm_projections_of_pair
@@ -95,22 +95,22 @@ struct
     | "thm_w_type_introduction"         => SOME thm_w_intro
     | "thm_w_type_induction"            => SOME thm_w_induction
     | "thm_w_type_inversion"            => SOME thm_w_inversion
-    | "thm_universal_class_inductive"   => SOME thm_3_58_v_inductive
-    | "thm_omega_inductive"            => SOME thm_3_59_omega_inductive
-    | "thm_ordinals_inductive"         => SOME thm_3_60_on_inductive
+    | "thm_universal_class_inductive"   => SOME (Mktd1Reader.theorem "thm_universal_class_inductive")
+    | "thm_omega_inductive"            => SOME (Mktd1Reader.theorem "thm_omega_inductive")
+    | "thm_ordinals_inductive"         => SOME (Mktd1Reader.theorem "thm_ordinals_inductive")
     | "thm_omega_transitive"           => SOME thm_3_61_omega_transitive
     | "thm_omega_ordinal"              => SOME thm_3_62_omega_ordinal
     | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
     | "thm_card_le_implies_cardinal_le" => SOME lem_card_le_implies_cardinal_le
-    | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
-    | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
-    | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
-    | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
-    | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
-    | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
-    | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
+    | "thm_universal_class_not_cardinal" => SOME (Mktd1Reader.theorem "thm_universal_class_not_cardinal")
+    | "thm_transitive_class_induction"  => SOME (Mktd1Reader.theorem "thm_transitive_class_induction")
+    | "thm_universe_inter_on_is_ordinal"  => SOME (Mktd1Reader.theorem "thm_universe_inter_on_is_ordinal")
+    | "thm_universe_inter_on_is_limit_ordinal" => SOME (Mktd1Reader.theorem "thm_universe_inter_on_is_limit_ordinal")
+    | "thm_von_neumann_stage_sub_universe" => SOME (Mktd1Reader.theorem "thm_von_neumann_stage_sub_universe")
+    | "thm_universe_sub_von_neumann_stage" => SOME (Mktd1Reader.theorem "thm_universe_sub_von_neumann_stage")
+    | "thm_universe_eq_von_neumann_stage_inter_on" => SOME (Mktd1Reader.theorem "thm_universe_eq_von_neumann_stage_inter_on")
+    | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME (Mktd1Reader.theorem "thm_von_neumann_hierarchy_by_transfinite_recursion")
       | _ => NONE
 
     (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the

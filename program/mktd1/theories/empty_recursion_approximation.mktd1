@@ -1,9 +1,11 @@
 theory MKTD1A;
 use "mktd1/library/class_definitions.ML";
-use "mktd1/library/empty_set.ML";
+use "mktd1/theories/empty_set.mktd1";
 use "mktd1/library/recursion_definitions.ML";
-use "mktd1/library/omega_inductive.ML";
+use "mktd1/theories/omega_inductive.mktd1";
 use "mktd1/theories/mktd1_reader.ML";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/class_of_ordinals.mktd1";
 # The empty graph is a recursion approximation on zero for every generator.
 section "Empty recursion approximation";
 
@@ -12,31 +14,23 @@ proof
   have nd : forall x. x in Dom(0) --> Bot proof
     take x; assume d : x in Dom(0);
     obtain y where m : (x, y) in 0 by andE2 (fwd (elem def_big_domain [0] [x]) d);
-    show Bot by negE (thm_not_in_emptyset [(x, y)]) m;
+    show Bot by negE (lem_empty_set_has_no_member [(x, y)]) m;
   qed;
-  have c1 : forall x. x in Dom(0) --> 0(x) set --> exists! y. (x, y) in 0 proof
-    take x; assume d : x in Dom(0);
-    show 0(x) set --> exists! y. (x, y) in 0 by botE (use (inst nd [x]) d);
-  qed;
-  have c2 : forall x. x in Dom(0) --> 0(x) proper --> forall b. (x, b) in 0 --> b singleton proof
-    take x; assume d : x in Dom(0);
-    show 0(x) proper --> forall b. (x, b) in 0 --> b singleton by botE (use (inst nd [x]) d);
+  have c1 : forall x y z. (x, y) in 0 /\ (x, z) in 0 --> y = z proof
+    take x y z; assume m : (x, y) in 0 /\ (x, z) in 0;
+    show y = z by botE (negE (lem_empty_set_has_no_member [(x, y)]) (andE1 m));
   qed;
   have c3 : forall z. z in 0 --> exists a b. a set /\ (b set /\ z = (a, b)) proof
     take z; assume m : z in 0;
-    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (thm_not_in_emptyset [z]) m);
+    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (lem_empty_set_has_no_member [z]) m);
   qed;
-  have c4 : forall x. x in Dom(0) --> 0(x) set proof
-    take x; assume d : x in Dom(0); show 0(x) set by botE (use (inst nd [x]) d);
-  qed;
-  note fam = bwd (unfold def_family [0]) (andI (bwd (unfold def_has_concentrated_values [0]) c1) (andI (bwd (unfold def_flat_values [0]) c2) (bwd (unfold def_pure_graph [0]) c3)));
   note es = in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
-  note fn0 = bwd (unfold def_set_function [0]) (andI (bwd (unfold def_class_function [0]) (andI fam (bwd (unfold def_is_set_valued [0]) c4))) es);
+  note fn0 = bwd (unfold def_set_function [0]) (andI (use (use (lem_class_function_from_graph [0]) (bwd (unfold def_pure_graph [0]) c3)) (bwd (unfold def_single_valued [0]) c1)) es);
   have s : forall x. x in Dom(0) --> x in 0 proof
     take x; assume d : x in Dom(0); show x in 0 by botE (use (inst nd [x]) d);
   qed;
-  have de : Dom(0) = 0 by eqI (subI s) (thm_empty_set_is_subclass [Dom(0)]);
-  have dOn : Dom(0) in ON by rewrite [eqSym de] (use (thm_set_ord_to_in_on [0]) (andI es thm_emptyset_is_ordinal));
+  note de = use (lem_subclass_of_empty_set_is_empty [Dom(0)]) (subI s);
+  have dOn : Dom(0) in ON by rewrite [eqSym de] (use (lem_set_ordinal_in_ordinals [0]) (andI es lem_empty_set_is_ordinal));
   take G;
   have law : forall B X. B in Dom(0) /\ X = Restrict(0, B) --> 0(B) = G(X) proof
     take B X; assume h : B in Dom(0) /\ X = Restrict(0, B);
