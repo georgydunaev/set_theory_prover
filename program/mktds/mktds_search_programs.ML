@@ -74,5 +74,36 @@ struct
                       done (flag, into (andI2 (refl (result_of flag)) (shown_instance law (List.map closed [hq, hn, ht, hy]) [andE2 h, e, shown_at_nothing [hy] (answer f (element hy)) k])))
                 in by_choice hi rw w (case_ proof_yes same (orI1 (conj (eq yes no) (shows (proof_is oneg vn vt)))))
                                      (case_ proof_no oneg (orI2 (conj (eq no yes) (shows (proof_is same vn vt))))) end)))) | _ => wrong))))
+
+    (* ---- the search ----
+       The state after m steps is (flag, d): d is the least proof at n, or no number below m is a proof at n *)
+    fun state_ n m v = ex_in d' numerals (disj (conj (eq v (pair yes vd)) (shows (least_is n vd))) (conj (eq v (pair no vd)) (shows (none_below n m))))
+    fun found_state n m d h = exInI d' (disj (conj (eq (pair yes (element d)) (pair yes vd)) (shows (least_is n vd))) (conj (eq (pair yes (element d)) (pair no vd)) (shows (none_below n m)))) d
+          (orI1 (conj (eq (pair yes (element d)) (pair no (element d))) (shows (none_below n m))) (andI2 (refl (pair yes (element d))) h))
+    fun open_state n m d h = exInI d' (disj (conj (eq (pair no (element d)) (pair yes vd)) (shows (least_is n vd))) (conj (eq (pair no (element d)) (pair no vd)) (shows (none_below n m)))) d
+          (orI2 (conj (eq (pair no (element d)) (pair yes (element d))) (shows (least_is n (element d)))) (andI2 (refl (pair no (element d))) h))
+    (* the two cases of a disjunction p or q *)
+    fun cases_ h f g = let val (p, q) = case concl h of Node (_, _, [p, q]) => (p, q) | _ => wrong () in orE2 h (f (assume p)) (g (assume q)) end
+    val search =                    (* one program gives for (n, m) the state after m steps *)
+      let
+        val (hm, hv) = (assume (mem (Var (V "m'")) numerals), assume (is_tree (Var (V "v'"))))
+        val ih = assume (state_ vn (element hm) (element hv))
+        val h_zero = tree_of E.zero_numeral
+        fun law th hs given_ = shown_instance th (List.map closed hs) given_
+      in members (proofs_are_decided, fn p =>
+           loop [hn] [] (state_ vn)
+             (exists_program [hn] [] vn (state_ vn zero_) (fn (hi, _) => fn done =>
+                done (both hi (constant hi hno) (constant hi h_zero), open_state vn zero_ E.zero_numeral (law none_below_zero [hn] []))))
+             (exists_program [hn, hm, hv] [concl ih] (step_input [hn]) (state_ vn (succ (element hm))) (fn (hi, [rn, rm, rv]) => (fn done =>
+                run_program hi p (both hi rn rm) [hn, hm] [] (fn (rf, h) => members (ih, fn (hd', state) => cases_ state
+                  (fn old =>                    (* the least proof was found before *)
+                    let val rv' = renamed_result (andE1 old) rv val flag = left hi rv' (hyes, tree_of hd')
+                    in done (choose hi flag (rv', both hi rf rm) zero_side, found_state vn (succ (element hm)) hd' (andE2 old)) end)
+                  (fn old =>
+                    let val rv' = renamed_result (andE1 old) rv val flag = left hi rv' (hno, tree_of hd')
+                        fun next make = fn new => let val rf' = renamed_result (andE1 new) rf
+                          in done (choose hi flag (rv', both hi rf' rm) no_side, make new) end
+                    in cases_ h (next (fn new => found_state vn (succ (element hm)) hm (law least_found [hn, hm] [andE2 old, andE2 new])))
+                                (next (fn new => open_state vn (succ (element hm)) hm (law none_below_next [hn, hm] [andE2 old, andE2 new]))) end)))) | _ => wrong))) end
   end
 end;
