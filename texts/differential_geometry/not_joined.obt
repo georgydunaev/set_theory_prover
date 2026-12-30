@@ -23,6 +23,7 @@ use "radial_length.obt";
 use "taylor_second.obt";
 use "parallel_fields.obt";
 use "varied_start.obt";
+use "intermediate_value.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -49,23 +50,8 @@ Schema energy_zero (r k e h : Scalar) (r0 : 0 < r) (e0 : e = 0) (q : r * (k * k)
   (fsquare_zero K k (fmul_zero K r (k * k) (fpos_ne_zero K r r0)
       (eq_trans Scalar (r * (k * k)) (r * (k * k) + 0 * (h * h)) 0 (calc r * (k * k) = r * (k * k) + 0 * (h * h) by algebra)
         (eq_trans Scalar (r * (k * k) + 0 * (h * h)) (0 * (r * r)) 0 (transport Scalar (z. r * (k * k) + z * (h * h) = z * (r * r)) e 0 e0 q) (calc 0 * (r * r) = 0 by algebra))))) ;
-# two numbers closer than r to each other, the first at least r from 0, have the same sign
-Schema sign_kept (r p q : Scalar) (r0 : 0 < r) (far : r * r <= p * p) (near : |q - p| < r) (p0 : 0 < p) : 0 < q :=
-  (flt_eq K (p - q + (q - p)) 0 (p + (q - p)) q (calc p - q + (q - p) = 0 by algebra) (calc p + (q - p) = q by algebra)
-    (flt_add K (p - q) p (q - p)
-      (flt_le_trans K (p - q) r p
-        (fle_lt_trans K (p - q) (|q - p|) r (fle_eq K (-(q - p)) (p - q) (|q - p|) (|q - p|) (calc -(q - p) = p - q by algebra) (refl (|q - p|)) (fneg_le_abs K (q - p))) near)
-        (fle_of_square_le K r p (fst p0) far)))) ;
-Schema sign_was (r p q : Scalar) (r0 : 0 < r) (far : r * r <= p * p) (near : |q - p| < r) (q0 : 0 < q) : 0 < p :=
-  (or_elim (p <= 0) (0 < p) (0 < p)
-    (l. (false_elim (0 < p)
-        (flt_not_le K 0 q q0
-          (fle_eq K (q - p + p) q (-p + p) 0 (calc q - p + p = q by algebra) (calc -p + p = 0 by algebra)
-            (fle_add K (q - p) (-p) p
-              (fle_trans K (q - p) r (-p) (fle_trans K (q - p) (|q - p|) r (fle_abs K (q - p)) (fst near))
-                (fle_of_square_le K r (-p) (fneg_nonneg K p l)
-                  (fle_eq K (r * r) (r * r) (p * p) ((-p) * (-p)) (refl (r * r)) (calc p * p = (-p) * (-p) by algebra) far))))))))
-    (l. l) (fle_or_lt K p 0)) ;
+Schema away_from_zero (r p : Scalar) (r0 : 0 < r) (far : r * r <= p * p) : p ≠ 0 :=
+  (fn (e : p = 0) => (flt_not_le K 0 (r * r) (fmul_pos K r r r0 r0) (fle_eq K (r * r) (r * r) (p * p) 0 (refl (r * r)) (eq_trans Scalar (p * p) (0 * 0) 0 (eq_map Scalar Scalar (z. z * z) p 0 e) (calc 0 * 0 = 0 by algebra)) far))) ;
 # a sum of two equal numbers is 0 only if they are 0
 Schema half_of_nothing (p q : Scalar) (e : q = p) (z : p + q = 0) : p = 0 :=
   (eq_trans Scalar p (half * (p + p)) 0 (eq_sym Scalar (half * (p + p)) p (fhalf_double K p))
@@ -181,18 +167,7 @@ open normed_signs K ;
 # a function with |h| >= r on [0, T] that is positive at 0 is positive at T
 Schema positive_until_end (h : Path K (fieldNormed K)) (r T : Scalar) (r0 : 0 < r) (T0 : 0 <= T) (ct : (Forall (s : Scalar) (i : 0 <= s) (j : s <= T) -> NormContinuousAt K (fieldNormed K) (fieldNormed K) h s))
     (far : (Forall (s : Scalar) (i : 0 <= s) (j : s <= T) -> r * r <= h s * h s)) (p : 0 < h 0) : 0 < h T :=
-  ((interval_chain em K complete (s. t. (Forall (p : 0 < h s) -> 0 < h t)) 0 T T0
-      (fn (r' s t : Scalar) (f : (Forall (p : 0 < h r') -> 0 < h s)) (g : (Forall (p : 0 < h s) -> 0 < h t)) => (fn (p : 0 < h r') => (g (f p))))
-      (fn (s : Scalar) (i : 0 <= s) (j : s <= T) =>
-        (exists_elim (d. n.
-            (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. (Forall (p : 0 < h s) -> 0 < h t)) s d)) d
-              (both (0 < d) (RelatedWithin K (s. t. (Forall (p : 0 < h s) -> 0 < h t)) s d) (fst n)
-                (fn (t : Scalar) (l : |t - s| < d) =>
-                  (both (Forall (l : s <= t) -> (Forall (p : 0 < h s) -> 0 < h t)) (Forall (l : t <= s) -> (Forall (p : 0 < h t) -> 0 < h s))
-                    (fn (l' : s <= t) => (fn (p : 0 < h s) => (sign_kept K r (h s) (h t) r0 (((far s) i) j) (((snd n) t) l) p)))
-                    (fn (l' : t <= s) => (fn (p : 0 < h t) => (sign_was K r (h s) (h t) r0 (((far s) i) j) (((snd n) t) l) p))))))))
-          ((((ct s) i) j) r r0)))) p) ;
-Schema minus_below (r p : Scalar) (r0 : 0 < r) (n : (Not (p < -r))) : -r <= p := (fle_of_not_lt K (-r) p n) ;
+  (positive_if_never_zero em K complete h T T0 ct (fn (s : Scalar) (i : 0 <= s) (j : s <= T) => (away_from_zero K r (h s) r0 (((far s) i) j))) p) ;
 Schema positive_above (r p : Scalar) (r0 : 0 < r) (p0 : 0 < p) : -r <= p :=
   (fle_trans K (-r) 0 p (fle_eq K (0 + (-r)) (-r) (r + (-r)) 0 (calc 0 + (-r) = -r by algebra) (calc r + (-r) = 0 by algebra) (fle_add K 0 r (-r) (fst r0))) (fst p0)) ;
 Schema square_above (r p : Scalar) (r0 : 0 < r) (l : p * p <= r * r) : -r <= p :=
