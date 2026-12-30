@@ -93,6 +93,10 @@ RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: Rocq checks the proof
 RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: there an instance is the application of a function, "
                              "not a declared rule; tools/check_base_in_obt.py: a program written as a theory file checks each use" for n in ("inst_term", "inst_meta")})
 
+# MKTD3: a checker written as a theory file checks the whole library again (program/obt/checkers/mktd3_checker.obt.dev.md).
+# The library uses every term former but the sort of sets.
+RECHECK_MKTD3 = "tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library"
+
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
     ("MKTD3", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
@@ -346,7 +350,7 @@ def render():
     rows2 = []
     for name in m2:
         lean = LEAN2 + "Syntax.lean Tm." + LEAN_MKTD3[name] if name in LEAN_MKTD3 else ""
-        rows2.append((name, "term former", lean, RECHECK.get(("MKTD3", name), ""),
+        rows2.append((name, "term former", lean, "" if name == "TSet" else RECHECK_MKTD3,
                       SELF.get(("MKTD3", name), ""),
                       [key for key, names in slice_names.items() if name in names],
                       [key for key, names in library_names.items() if name in names],
