@@ -463,4 +463,144 @@ Schema doubled_split (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : 
           (split_squared K E (x. y. G x y) S g e e0 h (half * s) (half * t) (half_time K E s s0) (half_time K E t t0) x y z i))
   qed ;
 
+# ---- S(t) x for small t ----
+
+# |S(t) x - x| <= t |A x| for x in the domain of A.
+# Example: S(t) x = x / (1 + t) on R and A x = x.
+# Counterexample: S(t) x = x / (1 + 2 t) on R and A x = x: the left side is about 2 t |x|.
+abbrevFm StartsSlowly (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) :=
+  (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> IsNear K E (t * |y|_E) ((S t) x) x) ;
+
+# |S(t) x - (x - t A x)| <= t^2 |A^2 x| for x in the domain of A^2.
+# Example: S(t) x = x / (1 + t) on R and A x = x.
+# Counterexample: S(t) x = x on R and A x = x: the left side is t |x|.
+abbrevFm IsSecondOrder (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) :=
+  (Forall (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (g : IsTwice K E (x. y. G x y) x y z) ->
+    IsNear K E (t * (t * |z|_E)) ((S t) x) (x -_E t y)) ;
+
+Schema rest_of_sum (x a b : Vec E) (e : x =_E a +_E b) : x -_E a =_E b :=
+  calc x -_E a =_E a +_E b -_E a by e =_E b by algebra ;
+
+Schema scaled_bound (h : Scalar) (h0 : 0 <= h) (v : Vec E) (b : Scalar) (l : |v|_E <= b) : |h v|_E <= h * b :=
+  calc |h v|_E
+    = |h| * |v|_E  by norm_scaled K E h v
+    = h * |v|_E    by fabs_of_nonneg K h h0
+    <= h * b       by fmul_le K (|v|_E) b h h0 l ;
+
+Schema below_itself (L : Fun K E E) (b : BoundedBy K E E L 1) (v : Vec E) : |L v|_E <= |v|_E :=
+  calc |L v|_E <= 1 * |v|_E by b v = |v|_E by rone_left Ring (|v|_E) ;
+
+Schema steps_start (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    : StartsSlowly K E (x. y. G x y) J :=
+  (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) =>
+    near_flip K E (t * |y|_E) x ((J t) x)
+      (calc |x -_E (J t) x|_E
+        = |t \Scaling_E (J t) y|_E
+            by (norm_eq K E (x -_E (J t) x) (t \Scaling_E (J t) y)
+              (rest_of_sum K E x ((J t) x) (t \Scaling_E (J t) y) (step_on_domain K E (x. y. G x y) J s t t0 x y g)))
+            at |x -_E (J t) x|_E
+        <= t * |y|_E
+            by (scaled_bound K E t t0 ((J t) y) (|y|_E)
+              (below_itself K E (J t) (step_bound K E (x. y. G x y) J s t t0) y)))) ;
+
+Schema second_rest (h : Scalar) (x y p q r : Vec E) (e : x =_E p +_E h q) (e' : y =_E q +_E h r)
+    : p -_E (x -_E h y) =_E h (h r) :=
+  calc p -_E (x -_E h y)
+    =_E p -_E (p +_E h q -_E h y)                    by e
+    =_E p -_E (p +_E h q -_E h (q +_E h r))          by e'
+    =_E p -_E (p +_E h q -_E (h q +_E h (h r)))      by scaled_add K E h q (h r)
+    =_E h (h r)                                      by algebra ;
+
+Schema steps_second (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    : IsSecondOrder K E (x. y. G x y) J :=
+  proof
+    take (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (g : IsTwice K E (x. y. G x y) x y z)
+    have rest : (J t) x -_E (x -_E t y) =_E t \Scaling_E (t \Scaling_E (J t) z) by
+      second_rest K E t x y ((J t) x) ((J t) y) ((J t) z) (step_on_domain K E (x. y. G x y) J s t t0 x y (fst g))
+        (step_on_domain K E (x. y. G x y) J s t t0 y z (snd g))
+    show |(J t) x -_E (x -_E t y)|_E <= t * (t * |z|_E) by
+      calc |(J t) x -_E (x -_E t y)|_E
+        = |t \Scaling_E (t \Scaling_E (J t) z)|_E
+            by (norm_eq K E ((J t) x -_E (x -_E t y)) (t \Scaling_E (t \Scaling_E (J t) z)) rest) at |(J t) x -_E (x -_E t y)|_E
+        <= t * (t * |z|_E)
+            by scaled_bound K E t t0 (t \Scaling_E (J t) z) (t * |z|_E)
+              (scaled_bound K E t t0 ((J t) z) (|z|_E) (below_itself K E (J t) (step_bound K E (x. y. G x y) J s t t0) z))
+  qed ;
+
+Schema doubled_start (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : IsGoodFamily K E (x. y. G x y) S)
+    (h : StartsSlowly K E (x. y. G x y) S) : StartsSlowly K E (x. y. G x y) (doubled K E S) :=
+  proof
+    take (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (i : G x y)
+    have a0 : 0 <= half * t by half_time K E t t0
+    have n : IsNear K E (half * t * |y|_E) ((S (half * t)) x) x by h (half * t) a0 x y i
+    have number : 1 * (half * t * |y|_E) + half * t * |y|_E = t * |y|_E by
+      calc 1 * (half * t * |y|_E) + half * t * |y|_E
+        = half * (t * |y|_E) + half * (t * |y|_E)  by algebra
+        = t * |y|_E                                by fhalf_sum K (t * |y|_E)
+    show IsNear K E (t * |y|_E) (((doubled K E S) t) x) x by
+      transport Scalar (r. IsNear K E r (((doubled K E S) t) x) x) (1 * (half * t * |y|_E) + half * t * |y|_E) (t * |y|_E) number
+        (near_trans K E (1 * (half * t * |y|_E)) (half * t * |y|_E) (((doubled K E S) t) x) ((S (half * t)) x) x
+          (near_through K E (S (half * t)) (fst ((fst g) (half * t) a0)) 1 (fst (fzero_lt_one K)) (snd ((fst g) (half * t) a0))
+            (half * t * |y|_E) ((S (half * t)) x) x n)
+          n)
+  qed ;
+
+# 3 (t/2)^2 b <= t^2 b
+Schema second_numbers (t b : Scalar) (t0 : 0 <= t) (b0 : 0 <= b)
+    : 1 * (half * t * (half * t * b)) + (half * t * (half * t * b) + half * t * (half * t * b)) <= t * (t * b) :=
+  proof
+    let c := (half * (half * (t * (t * b))))
+    have c0 : 0 <= c by half_time K E (half * (t * (t * b))) (half_time K E (t * (t * b)) (fmul_nonneg K t (t * b) t0 (fmul_nonneg K t b t0 b0)))
+    show 1 * (half * t * (half * t * b)) + (half * t * (half * t * b) + half * t * (half * t * b)) <= t * (t * b) by
+      calc 1 * (half * t * (half * t * b)) + (half * t * (half * t * b) + half * t * (half * t * b))
+        = c + c + c                                    by algebra
+        <= c + c + c + c                               by fle_add_nonneg K (c + c + c) c c0
+        = c + c + (c + c)                              by algebra
+        = half * (t * (t * b)) + (c + c)               by fhalf_sum K (half * (t * (t * b)))
+        = half * (t * (t * b)) + half * (t * (t * b))  by fhalf_sum K (half * (t * (t * b)))
+        = t * (t * b)                                  by fhalf_sum K (t * (t * b))
+  qed ;
+
+Schema two_half_slopes (t : Scalar) (x y : Vec E) : x -_E (half * t) y -_E (half * t) y =_E x -_E t y :=
+  calc x -_E (half * t) y -_E (half * t) y
+    =_E x -_E ((half * t) y +_E (half * t) y)  by algebra
+    =_E x -_E (half * t + half * t) y          by sym add_scaled K E (half * t) (half * t) y
+    =_E x -_E t y                              by fhalf_sum K t in Scalar ;
+
+# |L (L x) - (x - a y - a y)| <= 1 c + (c + c), if L x is near x - a y and a L y is near a y, both up to c
+Schema second_twice (L : Fun K E E) (l : IsLinear K E E L) (b : BoundedBy K E E L 1) (a c : Scalar) (x y : Vec E)
+    (n : IsNear K E c (L x) (x -_E a y)) (n' : IsNear K E c (a \Scaling_E L y) (a y))
+    : IsNear K E (1 * c + (c + c)) (L (L x)) (x -_E a y -_E a y) :=
+  proof
+    have moved : L (x -_E a y) =_E L x -_E a \Scaling_E L y by
+      calc L (x -_E a y)
+        =_E L x -_E L (a y)            by linear_sub K E E L l x (a y)
+        =_E L x -_E a \Scaling_E L y   by ((snd l) a) y
+    show IsNear K E (1 * c + (c + c)) (L (L x)) (x -_E a y -_E a y) by
+      near_trans K E (1 * c) (c + c) (L (L x)) (L x -_E a \Scaling_E L y) (x -_E a y -_E a y)
+        (near_replaced K E (1 * c) (L (L x)) (L (L x)) (L (x -_E a y)) (L x -_E a \Scaling_E L y) (refl (L (L x))) moved
+          (near_through K E L l 1 (fst (fzero_lt_one K)) b c (L x) (x -_E a y) n))
+        (near_difference K E c c (L x) (x -_E a y) (a \Scaling_E L y) (a y) n n')
+  qed ;
+
+Schema doubled_second (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : IsGoodFamily K E (x. y. G x y) S)
+    (h : StartsSlowly K E (x. y. G x y) S) (k : IsSecondOrder K E (x. y. G x y) S)
+    : IsSecondOrder K E (x. y. G x y) (doubled K E S) :=
+  proof
+    take (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (i : IsTwice K E (x. y. G x y) x y z)
+    let a := (half * t)
+    let c := (a * (a * |z|_E))
+    have a0 : 0 <= a by half_time K E t t0
+    have slope : IsNear K E c (a \Scaling_E (S a) y) (a \Scaling_E y) by
+      transport Scalar (r. IsNear K E (r * (a * |z|_E)) (a \Scaling_E (S a) y) (a \Scaling_E y)) (|a|) a (fabs_of_nonneg K a a0)
+        (near_scaled K E a (a * |z|_E) ((S a) y) y (h a a0 y z (snd i)))
+    have twice : IsNear K E (1 * c + (c + c)) (((doubled K E S) t) x) (x -_E a \Scaling_E y -_E a \Scaling_E y) by
+      second_twice K E (S a) (fst ((fst g) a a0)) (snd ((fst g) a a0)) a c x y (k a a0 x y z i) slope
+    show IsNear K E (t * (t * |z|_E)) (((doubled K E S) t) x) (x -_E t y) by
+      near_less K E (1 * c + (c + c)) (t * (t * |z|_E)) (second_numbers K E t (|z|_E) t0 (norm_nonneg K E z)) (((doubled K E S) t) x)
+        (x -_E t y)
+        (near_replaced K E (1 * c + (c + c)) (((doubled K E S) t) x) (((doubled K E S) t) x) (x -_E a \Scaling_E y -_E a \Scaling_E y) (x -_E t y)
+          (refl (((doubled K E S) t) x)) (two_half_slopes K E t x y) twice)
+  qed ;
+
 End ;
