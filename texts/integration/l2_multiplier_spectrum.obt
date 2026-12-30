@@ -136,6 +136,16 @@ abbrevFm EssentialValue (V : (NumFun (cf_reals Z) X)) (t : (rel (ring (cf_reals 
 abbrevFm SeenBySquares :=
   (Forall (S : (Pi (x : X) -> prop)) (h : (Forall (f : Fun) (a : (InL2 f)) -> (IsNull K X L I (fn (x : X) => (Both (S x) (Not (f x =_Z 0_Z))))))) -> (IsNull K X L I S)) ;
 
+# This holds, if there is a sequence of functions in L^2 so that at each point one of them is not 0: S is the union of the sets where the n-th one is not 0.
+Schema seen_by_sequence (cf : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (u : (Pi (n : Nat) -> Fun)) (a : (Forall (n : Nat) -> (InL2 (u n))))
+    (c : (Forall (x : X) -> (Exists (n : Nat) * (Not (((u n) x) =_Z 0_Z))))) : (SeenBySquares em Z complete X L I w rpart ipart join p) :=
+  (fn (S : (Pi (x : X) -> prop)) (h : (Forall (f : Fun) (a : (InL2 f)) -> (IsNull K X L I (fn (x : X) => (Both (S x) (Not (f x =_Z 0_Z))))))) =>
+    (null_subset K X L I (fn (x : X) => (Exists (n : Nat) * (Both (S x) (Not (((u n) x) =_Z 0_Z)))))
+      (null_union em K complete X L I w cf (fn (n : Nat) (x : X) => (Both (S x) (Not (((u n) x) =_Z 0_Z)))) (fn (n : Nat) => (h (u n) (a n))))
+      S
+      (fn (x : X) (i : (S x)) =>
+        (exists_elim (n. k. (exists_intro (n. (Both (S x) (Not (((u n) x) =_Z 0_Z)))) n (both (S x) (Not (((u n) x) =_Z 0_Z)) i k))) (c x))))) ;
+
 Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R)) ;
 let Vec := (el G) ;
 let Mul W := (mulReal Z X W) ;

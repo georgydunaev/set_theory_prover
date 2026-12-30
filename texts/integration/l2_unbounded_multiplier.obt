@@ -6,13 +6,13 @@
 #   multiplier_graph_symmetric   <A x, y> = <x, A y>
 #   multiplier_graph_adjoint     if <w, A x> = <v, x> for all x in the domain, then w is in the domain and A w = v
 #   multiplier_graph_selfadjoint so A is self-adjoint
-#   multiplier_graph_dense       and its domain is dense
+# That its domain is dense is multiplier_domain_dense in l2_multiplier_spectrum.obt.
 #
 # The proof of the adjoint is that of the thesis: test with functions that are 0 where |V| is large. The thesis takes the functions 1_E g, where E is the set
 # with |V| <= n. Here the factor is cut n V = max(0, n - |V|), which is measurable at once and not 0 where |V| < n. Then cut n V and (cut n V) V are bounded, so
 # (cut n V) V f = (cut n V) h outside of a null set, where f and h have the classes w and v. This holds for each n, so V f = h outside of a null set.
 # [WHY] No imaginary number is used, so this holds for real scalars too.
-# Letters and premises: as in l2_multiplier.obt; in addition one : the constant function 1 is measurable. For X = K^n this is bump_constant_measurable.
+# Letters and premises: as in l2_multiplier.obt; in addition co : every constant function is measurable. For X = K^n this is bump_constant_measurable.
 use "l2_multiplier.obt";
 use "../functional_analysis/imaginary_unit.obt";
 use "../functional_analysis/unbounded_selfadjoint.obt";
