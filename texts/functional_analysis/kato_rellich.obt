@@ -282,8 +282,8 @@ let x - y := (rsub Ring x y) ;
 
 # c = a + (1 - a)/2 lies between a and 1, and b <= c r if r >= b / ((1 - a)/2)
 abbrevTerm middleBound (a : Scalar) : Scalar := a + halfRest K a ;
-Schema middle_above (a : Scalar) (a1 : a < 1) : a <= middleBound K a := (fle_add_nonneg K a (halfRest K a) (fst (half_rest_pos K a a1))) ;
-Schema middle_nonneg (a : Scalar) (a0 : 0 <= a) (a1 : a < 1) : 0 <= middleBound K a := (fle_trans K 0 a (middleBound K a) a0 (middle_above K a a1)) ;
+Schema middle_bound_above (a : Scalar) (a1 : a < 1) : a <= middleBound K a := (fle_add_nonneg K a (halfRest K a) (fst (half_rest_pos K a a1))) ;
+Schema middle_nonneg (a : Scalar) (a0 : 0 <= a) (a1 : a < 1) : 0 <= middleBound K a := (fle_trans K 0 a (middleBound K a) a0 (middle_bound_above K a a1)) ;
 Schema middle_below_one (a : Scalar) (a1 : a < 1) : middleBound K a < 1 :=
   (flt_eq K (middleBound K a) (middleBound K a) (middleBound K a + halfRest K a) 1 (refl (middleBound K a))
     (calc a + halfRest K a + halfRest K a
@@ -323,7 +323,7 @@ abbrevTerm firstFactor (a : Scalar) : Scalar := (1 + halfRest K a) * (a * a) ;
 abbrevTerm secondFactor (a b : Scalar) : Scalar := (1 + inv (halfRest K a)) * (b * b) ;
 
 Schema first_factor_nonneg (a : Scalar) (a1 : a < 1) : 0 <= firstFactor K a :=
-  (fmul_nonneg K (1 + halfRest K a) (a * a) (fst (one_more_pos K (halfRest K a) (half_rest_pos K a a1))) (fsquare_nonneg K a)) ;
+  (fmul_nonneg K (1 + halfRest K a) (a * a) (fst (one_plus_pos K (halfRest K a) (half_rest_pos K a a1))) (fsquare_nonneg K a)) ;
 
 Schema first_factor_below (a : Scalar) (a0 : 0 <= a) (a1 : a < 1) : firstFactor K a < 1 :=
   proof
@@ -387,7 +387,7 @@ Schema kato_rellich (h : HilbertSpace E) (im : ManyImaginary E) (G H : Relation 
     have onto : (Forall (s : Complex) (i : ImaginaryFrom E r s) (v : Vec) -> (ValuesOf E (ShiftedGraph E (GraphSum E G H) s)) v)
       by (fn (s : Complex) (i : ImaginaryFrom E r s) (v : Vec) =>
         (kato_rellich_shift em E h G H t l d s (fst (snd i)) c
-          (shifted_rest_near E G H (fst t) s (fst i) a b c k (middle_above Reals a a1)
+          (shifted_rest_near E G H (fst t) s (fst i) a b c k (middle_bound_above Reals a a1)
             (middle_large Reals a b (sqabs s) a0 a1 (modulus_nonneg E s) (snd (snd i)))
             (middle_nonneg Reals a a0 a1) (middle_below_one Reals a a1)) v))
     show SelfAdjointGraph E (GraphSum E G H)
