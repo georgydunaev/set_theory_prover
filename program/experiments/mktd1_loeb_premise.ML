@@ -64,12 +64,16 @@ in
              SOME (code,th) => rw (eqTrans (writtenOut code) (eqSym eq)) (provable (D,p)) th
            | NONE => err "a closed formula without a proof" end)
   (* |- (s,t) in CodeTermPairs, for a term s written with pairs, the empty set and tags, and the constant t for its code *)
+  (* [WHY] Each one is named, and its proof released: a code has thousands of parts, and each formula inside cites them again. *)
+  val factCount = ref 0
   val termFact = tabulated (fn go => fn s =>
     let
       fun ofTerm stops fact = let val c = treeCode (treeOfTerm s) in rw (sameCode stops (codeTermOf fact,c)) (isCodeTerm (s,c)) fact end
     in if s = emp then ofTerm [] (ruleAt 0 [] []) else case List.find (fn i => s = num i) (List.tabulate (lastTag,fn i => i + 1)) of
          SOME i => ofTerm [] (tagTerm i)
-       | NONE => let val (a,b) = pairParts s val (fa,fb) = (go a,go b) in ofTerm [codeTermOf fa,codeTermOf fb] (pairTerm fa fb) end end)
+       | NONE => let val (a,b) = pairParts s val (fa,fb) = (go a,go b)
+                 in factCount := !factCount + 1;
+                    finished ("lem_inside_term_" ^ Int.toString (!factCount)) (ofTerm [codeTermOf fa,codeTermOf fb] (pairTerm fa fb)) end end)
   (* |- z in DerivedCodeTermPairs(D), for the code term z of the empty set or of a tag, by the theorem that z, written out, is in CodeTermPairs *)
   val derivedPair = remembered (fn z => z) (fn z =>
     let
