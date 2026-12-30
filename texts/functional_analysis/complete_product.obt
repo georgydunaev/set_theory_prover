@@ -216,12 +216,7 @@ Schema second_le_sum (X : type) (d d1 d2 : SquaredDistance K X) (s : SumOfDistan
     (fle_of_sub K ((d2 x) y) ((d1 x) y + (d2 x) y)
       (fle_eq K 0 0 ((d1 x) y) ((d1 x) y + (d2 x) y + (-(d2 x) y)) (refl 0)
         (eq_sym Scalar ((d1 x) y + (d2 x) y + (-(d2 x) y)) ((d1 x) y)
-          (calc (d1 x) y + (d2 x) y + (-(d2 x) y)
-            = (d1 x) y + 0
-                by (calc (d1 x) y + (d2 x) y + (-(d2 x) y)
-                  = (d1 x) y + ((d2 x) y + (-(d2 x) y))  by gassoc Group ((d1 x) y) ((d2 x) y) (-(d2 x) y)
-                  = (d1 x) y + 0                         by group_neg_right Group ((d2 x) y))
-            = (d1 x) y      by group_zero_right Group ((d1 x) y)))
+          (calc (d1 x) y + (d2 x) y + (-(d2 x) y) = (d1 x) y by algebra))
         ((n1 x) y)))) ;
 
 Schema first_le_sum (X : type) (d d1 d2 : SquaredDistance K X) (s : SumOfDistances K X d d1 d2)

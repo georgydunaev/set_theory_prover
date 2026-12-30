@@ -188,14 +188,9 @@ Schema remainder_split (F : NormedSpace K) (f M : Fun K E F) (l : IsLinear K E F
     =_F f y -_F f x +_F (f z -_F f y) -_F (M (y -_E x) +_F M (z -_E y))
         by (group_sub_eq (vecs F) (f z -_F f x) (f y -_F f x +_F (f z -_F f y)) (M (z -_E x))
           (M (y -_E x) +_F M (z -_E y))
-          (calc f z -_F f x
-            =_F f z -_F f y +_F (f y -_F f x)  by sym group_sub_split (vecs F) (f z) (f y) (f x)
-            =_F f y -_F f x +_F (f z -_F f y)  by gcomm (vecs F) (f z -_F f y) (f y -_F f x))
+          (calc f z -_F f x =_F f y -_F f x +_F (f z -_F f y) by algebra)
           (calc M (z -_E x)
-            =_F M (y -_E x +_E (z -_E y))
-                by (calc z -_E x
-                  =_E z -_E y +_E (y -_E x)  by sym group_sub_split (vecs E) z y x
-                  =_E y -_E x +_E (z -_E y)  by gcomm (vecs E) (z -_E y) (y -_E x)) in Vec E
+            =_F M (y -_E x +_E (z -_E y))  by algebra
             =_F M (y -_E x) +_F M (z -_E y)  by ((fst l) (y -_E x)) (z -_E y)))
     =_F f y -_F f x -_F M (y -_E x) +_F (f z -_F f y -_F M (z -_E y))
         by group_sum_sub (vecs F) (f y -_F f x) (f z -_F f y) (M (y -_E x)) (M (z -_E y)) ;
@@ -273,10 +268,7 @@ Schema line_bound_transitive (F : NormedSpace K) (f M : Fun K E F) (l : IsLinear
           (remainder K E F f ((lineThrough K E x v) r) M ((lineThrough K E x v) s) +_F remainder K E F f ((lineThrough K E x v) s) M ((lineThrough K E x v) t))
           (remainder_split K E F f M l ((lineThrough K E x v) r) ((lineThrough K E x v) s)
             ((lineThrough K E x v) t))))
-      (calc C * |v|_E * (s - r) + C * |v|_E * (t - s)
-        = C * |v|_E * (t - s) + C * |v|_E * (s - r)  by gcomm Group (C * |v|_E * (s - r)) (C * |v|_E * (t - s))
-        = C * |v|_E * (t - s + (s - r))              by sym rdistrib Ring (C * |v|_E) (t - s) (s - r)
-        = C * |v|_E * (t - r)                        by group_sub_split Group t s r)
+      (calc C * |v|_E * (s - r) + C * |v|_E * (t - s) = C * |v|_E * (t - r) by algebra)
       (fle_trans K
         (|remainder K E F f ((lineThrough K E x v) r) M ((lineThrough K E x v) s) +_F remainder K E F f ((lineThrough K E x v) s) M ((lineThrough K E x v) t)|_F)
         (|remainder K E F f ((lineThrough K E x v) r) M ((lineThrough K E x v) s)|_F + |remainder K E F f ((lineThrough K E x v) s) M ((lineThrough K E x v) t)|_F)

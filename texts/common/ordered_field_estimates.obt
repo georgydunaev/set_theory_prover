@@ -177,16 +177,7 @@ Schema fquotient_pos (c e : F) (h : 0 < c) (k : 0 < e) : 0 < inv c * e :=
 
 # u v - x y = u (v - y) + y (u - x)
 Schema product_difference (x y u v : F) : u * v - x * y = u * (v - y) + y * (u - x) :=
-  calc u * v - x * y
-    = u * v - u * y + (u * y - x * y)  by sym group_sub_split G (u * v) (u * y) (x * y)
-    = u * (v - y) + y * (u - x)
-        by (group_add_eq G (u * v - u * y) (u * (v - y)) (u * y - x * y) (y * (u - x))
-          (eq_sym F (u * (v - y)) (u * v - u * y) (ring_mul_sub R u v y))
-          (calc u * y - x * y
-            = y * u - y * x
-                by (group_add_eq G (u * y) (y * u) (-(x * y)) (-(y * x)) (rmul_comm R u y)
-                  (group_neg_eq G (x * y) (y * x) (rmul_comm R x y)))
-            = y * (u - x)    by sym ring_mul_sub R y u x)) ;
+  calc u * v - x * y = u * (v - y) + y * (u - x) by algebra ;
 
 # ---- elements that are not 0 ----
 

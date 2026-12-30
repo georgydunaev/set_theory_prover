@@ -38,7 +38,7 @@ Three things of the paper are avoided: satisfaction of coded formulas, ordinals 
 | 4 | V = L in L | done: `relative` (`constructible_in_l`) |
 | 5 | Recursion on a well-founded relation, one schema for all five uses | done: `recursion` |
 | 6 | The order of L; choice from V = L | done: `order`, `choice_from_l` |
-| 7 | HF, the least limit level, injects into ω | done: `injections`, `countable` (`first_limit_countable`) |
+| 7 | From V = L: the least limit level injects into ω | done: `injections`, `countable` (`first_limit_countable`) |
 | 8 | Hull, collapse, each real is in a countable level; CH from V = L | done: `hull`, `collapse`, `continuum` (`continuum_from_l`) |
 | 9 | The program for point 7: CH and choice in L | done: `axioms_in_l`, `tools/proofs_in_l.py`, `model` (`choice_holds_in_l`, `continuum_holds_in_l`), check of the generated formulas in `relative_check` |
 | 10 | Tarski's axiom in L | done: `universe`, `condensation`, `tarski_in_l`, `model_with_tarski` (`tarski_holds_in_l`), check in `tarski_check` |

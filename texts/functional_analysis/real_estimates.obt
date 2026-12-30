@@ -69,9 +69,7 @@ Schema fle_of_all_above (a b : Scalar) (h(e : Scalar)(p : Positive K e) : a <= b
           (fle_eq K (a + (-b)) (half * (a + (-b)) + half * (a + (-b))) (b + half * (a + (-b)) + (-b))
             (0 + half * (a + (-b)))
             (eq_sym Scalar (half * (a + (-b)) + half * (a + (-b))) (a + (-b)) (fhalf_sum K (a + (-b))))
-            (calc b + half * (a + (-b)) + (-b)
-              = half * (a + (-b))      by group_sum_minus_first Group b (half * (a + (-b)))
-              = 0 + half * (a + (-b))  by sym gzero_left Group (half * (a + (-b))))
+            (calc b + half * (a + (-b)) + (-b) = 0 + half * (a + (-b)) by algebra)
             (fle_add K a (b + half * (a + (-b))) (-b)
               (h (half * (a + (-b))) (fmul_pos K half (a + (-b)) (fhalf_pos K) (fsub_pos K b a l))))))))) ;
 
@@ -164,12 +162,7 @@ Schema infimum_approached (S(x : Scalar) : prop) (d : Scalar) (h : IsSupremum K 
     (n. (flt_not_le K 0 e p
         (fle_of_sub K e 0
           (fle_eq K 0 0 (d + (-(d + e))) (0 + (-e)) (refl 0)
-            (calc d + (-(d + e))
-              = -e
-                  by (calc d + (-(d + e))
-                    = d + (-d + (-e))  by group_neg_add Group d e
-                    = -e               by ring_add_neg_cancel Ring d (-e))
-              = 0 + (-e)  by sym gzero_left Group (-e))
+            (calc d + (-(d + e)) = 0 + (-e) by algebra)
             (fsub_nonneg K (d + e) d (((fst h) (d + e)) (no_element_below K S (d + e) n)))))))) ;
 
 # A set with an element and a lower bound has an infimum: the supremum of the lower bounds.

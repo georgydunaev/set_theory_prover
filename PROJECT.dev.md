@@ -28,7 +28,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Regenerate the evidence register (docs/generated/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) |
 | Regenerate the MKTD3 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null` |
 | List the repeated patterns of the MKTD3 library and of its theory file (`docs/generated/MKTD3_REPETITIONS.txt`, `MKTD3_THEORIES_OBT_REPETITIONS.txt`); of another theory file | `python3 tools/repetitions.py`; `python3 tools/repetitions.py --obt FILE.obt` |
-| List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1A named theorems (`docs/generated/MKTD1A_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
+| List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1A named theorems (`docs/generated/MKTD1A_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached; the first 300 rows of each list, `--every-row` writes all to `build/`) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
 | List the proof expressions stated in SML with the `.mktd3` theorems that state the same (#8449, `docs/generated/MKTD3_FACT_SOURCES.txt`) | `python3 tools/repetitions.py --sources` |
 | Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file, in one Poly process where that ends. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [--all] [--detach]` |
 | Print a theory file as the type checker reads it, with its sections, local notation, `where`, `calc` and `proof ... qed` written out (decision `mktd3/local-notation`) | `python3 tools/theory_notation.py FILE.obt` |
@@ -46,6 +46,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` |
 | Check that no new statement has more than 160 symbols (runs in every site run; `--all` prints the sizes) | `python3 tools/check_statement_sizes.py [GENERATED_DIR]` |
 | Median size of a theorem in each system, and the statements above 3 times the median | `python3 tools/theorem_size_median.py [GENERATED_DIR] [--list]` |
+| Find claims without evidence, or with less than their wording says, in given texts (an agent of Claude Code, reads only) | ask Claude Code for the agent `unsubstantiated-claims` (`.claude/agents/unsubstantiated-claims.md`) and name the texts |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` |
 
 After regenerating, commit the website repository separately.

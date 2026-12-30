@@ -148,12 +148,7 @@ Schema fdoubles_le (a b c d : Scalar) (h : a <= c) (k : b <= d) : fdoubles K a b
 
 # (2 a + 2 b) + (2 c + 2 d) = 2 (a + c) + 2 (b + d)
 Schema fdoubles_add (a b c d : Scalar) : fdoubles K a b + fdoubles K c d = fdoubles K (a + c) (b + d) :=
-  calc a + a + (b + b) + (c + c + (d + d))
-    = a + a + (c + c) + (b + b + (d + d))  by group_medial Group (a + a) (b + b) (c + c) (d + d)
-    = a + c + (a + c) + (b + d + (b + d))
-        by (group_add_eq Group (a + a + (c + c)) (a + c + (a + c)) (b + b + (d + d)) (b + d + (b + d))
-          (group_medial Group a a c c)
-          (group_medial Group b b d d)) ;
+  calc a + a + (b + b) + (c + c + (d + d)) = a + c + (a + c) + (b + d + (b + d)) by algebra ;
 
 # s + 4 n = 2 a + 2 b and d <= n give s <= 2 (a - d) + 2 (b - d)
 Schema excess_estimate (s n a b d : Scalar) (e : s + fdoubles K n n = fdoubles K a b) (h : d <= n)

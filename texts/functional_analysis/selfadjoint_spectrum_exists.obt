@@ -78,19 +78,11 @@ open group_signs G ;
 
 # (v + w) - 2 v = w - v
 Schema group_sum_minus_two (v w : E) : v + w + (-v - v) = w - v :=
-  calc v + w + (-v - v)
-    = v - v + (w - v)  by group_medial G v w (-v) (-v)
-    = 0 + (w - v)      by group_neg_right G v
-    = w - v            by gzero_left G (w - v) ;
+  calc v + w + (-v - v) = w - v by algebra ;
 
 # (p - (-q)) - (q - r) = r + p
 Schema group_two_shifts (p q r : E) : p - (-q) - (q - r) = r + p :=
-  calc p - (-q) - (q - r)
-    = p + q - (q - r)  by group_neg_neg G q
-    = p + q - q + r    by group_sub_of_sub G (p + q) q r
-    = q + p - q + r    by gcomm G p q
-    = p + r            by group_sum_minus_first G q p
-    = r + p            by gcomm G p r ;
+  calc p - (-q) - (q - r) = r + p by algebra ;
 
 End ;
 
@@ -107,11 +99,7 @@ Schema gap_estimate (m n p q u : Scalar) (h : u <= q + (-m) * (-m) * n + ((-m) *
       (q + (-m) * (-m) * n + ((-m) * p + (-m) * p))
       (q + m * m * n + (-(m * p) + (-(m * p))))
       (refl u)
-      (calc q + (-m) * (-m) * n + ((-m) * p + (-m) * p)
-        = q + m * m * n + ((-m) * p + (-m) * p)    by ring_neg_mul_neg Ring m m
-        = q + m * m * n + (-(m * p) + (-(m * p)))
-            by eq_map Scalar Scalar (u. q + m * m * n + (u + u)) ((-m) * p) (-(m * p)) (ring_neg_mul Ring m p)
-            at q + m * m * n + ((-m) * p + (-m) * p))
+      (calc q + (-m) * (-m) * n + ((-m) * p + (-m) * p) = q + m * m * n + (-(m * p) + (-(m * p))) by algebra)
       h)
     (fle_eq K
       (q + m * m * n + (-(m * p) + (-(m * p))))

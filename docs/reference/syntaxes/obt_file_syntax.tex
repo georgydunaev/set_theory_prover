@@ -51,6 +51,10 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.
  Where that part has another type than \code{a}, the step ends with \code{in A}, which names it. All steps have the same sign, \code{=} or \code{=\_E}.
  The steps are joined by \code{eq\_trans}, \code{eq\_map} and \code{eq\_sym} of \code{texts/common/equality.obt}, in the type that this local sign names.
+\item \code{by algebra} is the reason of a step $s=t$ of a \code{calc}, or of \code{have h : s = t}, where the laws of a commutative ring or of an abelian group give
+ $s=t$. Both sides are brought to one sum of products, and the proof written out cites the theorems of \code{texts/common/abelian\_group.obt} and \code{commutative\_ring.obt}.
+ A term that is no sum, difference, product, \code{0} or \code{1} of this ring or group counts as a letter, and so does a number times a vector. The reason uses no
+ hypothesis: a step that needs one cites it, between steps by algebra. A file in which the laws do not give a step is refused. If \code{algebra} is a parameter, it means this parameter.
 \item A \code{calc} may have steps with \code{<=} and \code{<} beside those with \code{=}. The reason of such a step proves the step as it stands. The result is \code{a < c} if one
  step has \code{<}, and otherwise \code{a <= c}. The steps are joined by the theorems of \code{texts/common/ordered\_field.obt}, so this is for the order of an ordered field.
 \item \code{proof \dots\ show A by t qed} is a proof of \code{A} in named steps. No semicolon stands between them. The steps before \code{show} are:

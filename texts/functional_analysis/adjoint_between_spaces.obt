@@ -272,9 +272,7 @@ Schema cancel_square (a c d : Scalar) (p : 0 <= c * d) (h : a * a <= c * a * d) 
         (flt_not_le K (a * (c * d)) (a * a)
           (fmul_lt_left K (c * d) a a (fle_lt_trans K 0 (c * d) a p k) k)
           (fle_eq K (a * a) (a * a) (c * a * d) (a * (c * d)) (refl (a * a))
-            (calc c * a * d
-              = c * (a * d)  by rmul_assoc Ring c a d
-              = a * (c * d)  by ring_mul_left_comm Ring c a d)
+            (calc c * a * d = a * (c * d) by algebra)
             h))))
     (fle_or_lt K a (c * d))) ;
 
