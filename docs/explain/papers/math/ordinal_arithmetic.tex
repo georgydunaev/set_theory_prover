@@ -10,7 +10,7 @@
 
 \begin{abstract}
 We define the sum, the product and the power of ordinals by transfinite recursion and prove their
-laws: which arguments they are monotone and continuous in, associativity, the left distributive law,
+laws: in which arguments they are monotone and continuous, associativity, the left distributive law,
 subtraction, division with remainder, the laws of exponents, and the Cantor normal form. We show
 where the laws of the natural numbers fail, compute the operations as order types, and prove that
 every universe of Tarski's axiom is closed under them. One lemma about normal functions carries most
@@ -30,7 +30,7 @@ Section~\ref{sec:universe}. Of the ordered pair we use only that
 $\pair ab=\pair{a'}{b'}$ implies $a=a'$ and $b=b'$ for sets, and that a pair of sets is a set, so the
 choice of the pair does not matter.
 
-\paragraph{Weaker comprehension.} If comprehension is restricted to formulas that quantify over sets only, as in \NBG, the proofs stay valid: Section~\ref{sec:nbg}.
+\paragraph{Weaker comprehension.} If comprehension is restricted to formulas that quantify over sets only, as in \NBG, the proofs stay valid (Section~\ref{sec:nbg}).
 
 \section{Ordinals}
 
@@ -89,8 +89,8 @@ transitivity, and an ordinal class is a transitive subclass of $\On$ by (a).
 
 (d) $\Suc(\alpha)$ is a transitive set of transitive sets, $\alpha<\Suc(\alpha)$, and $\alpha<\beta$
 gives $\Suc(\alpha)\subseteq\beta$. If $A$ is a set of ordinals, $\bigcup A$ is a set by the axiom
-of union, a class of ordinals by (a), and transitive. It contains every element of $A$ as a subset and
-is contained in every ordinal that does.
+of union, a class of ordinals by (a), and transitive. If $\alpha\in A$, then $\alpha\subseteq\bigcup A$. If $\beta$ is an
+ordinal with $\alpha\subseteq\beta$ for every $\alpha\in A$, then $\bigcup A\subseteq\beta$.
 
 (e) $\Suc(\alpha)\le\lambda$ by (d), and equality is excluded. So
 $\alpha\in\Suc(\alpha)\in\lambda$, which shows $\lambda\subseteq\bigcup\lambda$; the converse is
@@ -232,8 +232,8 @@ $\alpha+\eta<\alpha+\beta$.
 
 \begin{theorem}[Finite ordinals]\label{thm:finite}
 If $m,n\in\omega$, then $m+n\in\omega$ and $m+n=n+m$. For every ordinal $\alpha$: $1+\alpha=\alpha$ iff
-$\omega\le\alpha$. So $1+\omega=\omega\ne\omega+1$: the sum is not commutative, and a strict inequality
-$0<1$ is not preserved by adding $\omega$ on the right.
+$\omega\le\alpha$. So $1+\omega=\omega\ne\omega+1$: the sum is not commutative. And $0<1$, but
+$0+\omega=1+\omega$: adding $\omega$ on the right does not preserve $<$.
 \end{theorem}
 \begin{proof}
 All inductions are over $\omega$. $m+0=m$ and $m+\Suc(n)=\Suc(m+n)$ give $m+n\in\omega$. Next,
@@ -321,8 +321,8 @@ $(n+1)\cdot m=n\cdot m+m$ by induction on $m$: for $m+1$ the left side is
 $(n+1)\cdot m+(n+1)=n\cdot m+m+n+1=n\cdot m+n+m+1=n\cdot(m+1)+(m+1)$, with commutative sums of finite
 ordinals. Then $m\cdot n=n\cdot m$ by induction on $n$: $m\cdot 0=0=0\cdot m$, and
 $m\cdot(n+1)=m\cdot n+m=n\cdot m+m=(n+1)\cdot m$. Finally
-$2\cdot\omega=\sup_{n<\omega}2\cdot n$ lies between $\omega$, by Lemma~\ref{lem:normal}(b), and
-$\omega$, because every $2\cdot n$ is finite. And
+$\omega\le2\cdot\omega=\sup_{n<\omega}2\cdot n\le\omega$: the first inequality is Lemma~\ref{lem:normal}(b), and
+the last one holds because every $2\cdot n$ is finite. And
 $\omega\cdot2=\omega\cdot1+\omega=\omega+\omega>\omega+0=\omega$.
 \end{proof}
 
@@ -421,7 +421,7 @@ $\omega^{\beta_1}\cdot k_1+\omega^{\beta_1}=\omega^{\beta_1}\cdot(k_1+1)
 \end{proof}
 
 \begin{theorem}[Cantor normal form]\label{thm:cnf}
-For every ordinal $\alpha\ge1$ there are exactly one $n\ge1$, ordinals $\beta_1>\dots>\beta_n$ and
+For every ordinal $\alpha\ge1$ there are a unique $n\ge1$, unique ordinals $\beta_1>\dots>\beta_n$ and unique
 $k_1,\dots,k_n\in\omega\setminus\set0$ with
 \[
 \alpha=\omega^{\beta_1}\cdot k_1+\omega^{\beta_2}\cdot k_2+\dots+\omega^{\beta_n}\cdot k_n .
@@ -492,7 +492,7 @@ written with $0$, $\omega$, sums and powers only.
 \section{Arithmetic inside a universe}\label{sec:universe}
 
 Write $A\preccurlyeq B$ if there is an injective class function from $A$ to $B$. A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
-under subsets, power sets and pairs of its elements, and \emph{tight}: a class $B\subseteq U$ is an element of $U$ iff not $U\preccurlyeq B$. Tarski's axiom \cite{Tarski38}
+under subsets, power sets and pairs of its elements, and \emph{tight}: $B\in U\leftrightarrow\neg(U\preccurlyeq B)$ for every class $B\subseteq U$. Tarski's axiom \cite{Tarski38}
 says that every set is an element of a universe that is a set.
 
 \begin{lemma}[Closure of universes]\label{lem:universe}
@@ -503,7 +503,7 @@ Let $U$ be a class universe.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(a) The elements of $\Suc(\alpha)$ are subsets of $\alpha$. So $\Suc(\alpha)$ is a subset of $\Pow(\alpha)\in U$.
+(a) The elements of $\Suc(\alpha)$ are subsets of $\alpha$. So $\Suc(\alpha)\subseteq\Pow(\alpha)\in U$.
 
 (b) Suppose $U\preccurlyeq f[x]$. Let $j:U\to f[x]$ be injective, and
 $D=\classof{i\in x}{\exists v\in U\,(f(i)=j(v)\wedge i\notin v)}$. As a subset of $x$, $D\in U$. So $j(D)=f(i)$ for some $i\in x$, and for this $i$ the only $v$ with $f(i)=j(v)$ is $D$. Hence $i\in D$ iff

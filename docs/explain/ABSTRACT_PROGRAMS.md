@@ -6,17 +6,18 @@
 ## The theorem
 
 A program may use an abstract type, `base`, only through constants and binary operations that it is given. Whoever runs the
-program chooses what `base` is (`eval`). Besides this it has functions, also as arguments, numbers with recursion, truth
-values, pairs and lists.
+program chooses what `base` is (`eval`). The language also has functions, which may be arguments of other functions, numbers
+with recursion, truth values, pairs and lists.
 
 **`respects`**: let R be a relation between two choices X and Y of `base` that holds between their constants and is kept by their
 operations. Then every program gives related results on X and on Y.
 
-Two consequences, for a homomorphism h from X to Y, which is a function that takes constants to constants and keeps the operations:
+Two consequences, for a homomorphism h from X to Y, that is, a function with h(c) = c′ for each constant c and h(x ∘ y) = h(x) ∘′ h(y)
+for each operation ∘, where c′ and ∘′ are the corresponding constant and operation of Y:
 
 - `commutes`: h(program(xs)) = program(map h xs), for every program from lists to `base`. One instance is
   h(sum xs) = sum(map h xs).
-- `same_number`: a program whose result is a number gives the same number on xs and on map h xs.
+- `same_number`: program(xs) = program(map h xs), for every program from lists to numbers.
 
 The proof is one induction on programs. For a new program nothing is left to prove.
 

@@ -7,20 +7,20 @@
 \maketitle
 
 \begin{abstract}
-\BASE{} has metavariables, primitive equality with the axiom \code{leibniz}, class terms $\{x\mid\varphi\}$ and a choice operator $\varepsilon$. We prove that derivations without metavariables suffice for formulas without them,
-that equality can be eliminated, and what \code{leibniz} really assumes: besides extensionality, that the choice operator does not distinguish classes with the same members. A model shows that this is not redundant. Class terms can be eliminated too. Finally we apply the general theorems on constants to \BASE. The proofs are on paper.
+\BASE{} has metavariables, primitive equality with the axiom \code{leibniz}, class terms $\{x\mid\varphi\}$ and a choice operator $\varepsilon$. We prove that derivations without metavariables suffice for formulas without them
+and that equality can be eliminated. We also show what \code{leibniz} really assumes: besides extensionality, that the choice operator does not distinguish classes with the same members. A model shows that this is not redundant. Class terms can be eliminated too. Finally we apply the general theorems on constants to \BASE. The proofs are on paper.
 \end{abstract}
 
 \section{What BASE takes as primitive}
 
 \BASE{} has no rule of definition: an abbreviation belongs to the meta-language, and the pedestal sees only the expanded formula, so there is nothing to prove about abbreviations. Equality is primitive, with the axioms \code{refl} and
-\code{leibniz}: $x=y\to(F(x)\to F(y))$, with a metavariable $F$. Comprehension is given by \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$.
+\code{leibniz}: $x=y\to(F(x)\to F(y))$, with a metavariable $F$. Comprehension is given by \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$, where $\forall_S x$ means ``for all sets $x$''.
 We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}. The general theorems are in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} and \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}. They do not cover terms that bind variables; here we do.
 
 \section{Derivations without metavariables}\label{sec:schematic}
 
-\BASE{} has no axiom schema: an axiom contains metavariables, and the rule \textsc{inst\_meta} puts
-formulas for them. For proofs about derivations the schematic form is easier, so we show first that
+\BASE{} has no axiom schema: an axiom contains metavariables, and the rule \textsc{inst\_meta} replaces
+them by formulas. For proofs about derivations the schematic form is easier, so we show first that
 it has the same theorems. Free variables are called \emph{names}; bound variables are nameless, so no
 substitution below captures anything.
 

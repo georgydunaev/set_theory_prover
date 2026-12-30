@@ -15,6 +15,7 @@ here may stand in a file beside the one given.
 | 5.1.1, 5.1.3, 5.1.16 | `curve_length.obt` |
 | 5.1.6 | `gauss_lemma.obt` |
 | the estimate inside 5.1.7 | `increasing.obt`, `radial_length.obt` |
+| 5.1.7 with its best constant, 5.1.10 to 5.1.12, in a chart | `ray_lands.obt`, `root_growth.obt`, `smoothed_radius.obt`, `short_geodesics.obt` |
 | 5.1.8, in a chart in K^n | `metric_lower_bound.obt`, `riemannian_distance.obt`, without the exponential map |
 | 2.6.5 to 2.6.10 | `energy_variation.obt`, `critical_curves.obt` |
 | 5.1.13, 5.1.14, 5.1.15 | `distance_topology.obt`, `isometry_distance.obt` |
@@ -32,6 +33,6 @@ here may stand in a file beside the one given.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
 
-Open: 4.4.22, 4.4.23, 5.1.7 with its best constant, 5.1.10 to 5.1.12, 5.1.17, 5.1.19, in 5.2.1 "critical implies geodesic"
-for curves with corners, in 5.3.2 the shortest geodesic between two points (it needs 5.1.7 and 5.1.10), 5.4 (Bonnet-Myers), and the
+Open: 4.4.22, 4.4.23, 5.1.17, 5.1.19, in 5.2.1 "critical implies geodesic"
+for curves with corners, in 5.3.2 the shortest geodesic between two points (`short_geodesics.obt` is the first step), 5.4 (Bonnet-Myers), and the
 examples.

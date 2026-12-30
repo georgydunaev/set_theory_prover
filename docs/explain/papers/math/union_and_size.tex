@@ -49,7 +49,7 @@ The first axioms are those of Morse--Kelley class theory \cite{Kelley,Morse65}; 
 \section{The strong form gives unions}
 
 \begin{lemma}[Replacement]\label{lem:repl}
-Assume the strong form and heredity. Let $s$ be a set, let $\varphi(u,b)$ determine $b$ from $u$, and let
+Assume the strong form and heredity. Let $s$ be a set, let $\varphi(u,b)\wedge\varphi(u,b')\to b=b'$, and let
 $B=\classof{b}{\exists u\in s\;\varphi(u,b)}$. Then $B$ is a set.
 \end{lemma}
 \begin{proof}
@@ -86,7 +86,7 @@ ordinals is bounded. It also
 starts from a strong form, in which $V$ is an image of every proper class. The proof above needs no ordinals.
 \end{remark}
 
-\section{The cardinal form does not}\label{sec:model}
+\section{The cardinal form does not give unions}\label{sec:model}
 
 \begin{theorem}\label{thm:model}
 $\ab{K}_{\mathrm{card}}$ does not prove that the union of a set is a set.
@@ -165,7 +165,7 @@ satisfies $\ab{K}_{\mathrm{card}}$, (U) and (T), but no set in it is a universe.
 \section{The strong form is replacement, union and global choice}\label{sec:strong}
 
 Let $T$ have the axioms: extensionality, comprehension for all formulas, a subclass of a set is a set, pairs of sets
-are sets, power sets of sets are sets, $\omega$ is a set, regularity. A set never admits an injection from $V$: by heredity $\Pow(x)\inj V\inj x$ would contradict Cantor's theorem. So over $T$ the strong form is the sentence: $X$ is proper iff $V\inj X$.
+are sets, power sets of sets are sets, $\omega$ is a set, regularity. A set never admits an injection from $V$: by heredity $\Pow(x)\inj V\inj x$ would contradict Cantor's theorem. So over $T$ the strong form is equivalent to the statement that, for every class $X$, $X$ is proper iff $V\inj X$.
 
 \begin{theorem}[von Neumann, L\'evy]\label{thm:ls}
 Over $T$, the strong form is equivalent to the conjunction of replacement, union and global choice.
@@ -181,7 +181,7 @@ injection $H:V\to\On$. For a nonempty set $x$ choose the element $y$ of $x$ with
 
 \emph{Replacement.} Let $a$ be a set, $F$ a class function, and suppose that $F[a]$ is proper. Then
 $V\inj F[a]$. Choosing preimages by $H$ gives $F[a]\inj a$. So $V\inj a$, and therefore
-$\Pow(a)\inj a$. This contradicts Cantor's theorem, proved there too.
+$\Pow(a)\inj a$. This contradicts Cantor's theorem, which is also proved in \emph{Four Basic Theorems of Class Theory}.
 
 \emph{Every set is equinumerous to an ordinal.} $H$ maps a set $x$ onto a set $S$ of ordinals. Let
 $c(s)=\classof{c(t)}{t\in S\cap s}$ for $s\in S$. This recursion needs replacement but not union, because at
@@ -216,8 +216,8 @@ The proof did not use Tarski's axiom.
 Over $T$ with union and global choice, the cardinal form and the strong form are equivalent.
 \end{proposition}
 \begin{proof}
-First, the cardinal form implies replacement over $T$. If a class $X$ has no injection into an ordinal, then $|X|=\On$; as $|V|\subseteq\On$, not
-$|X|\prec|V|$, so $X$ is proper. So every set has an injection into an ordinal. No ordinal $\gamma$ has
+First, the cardinal form implies replacement over $T$. If a class $X$ has no injection into an ordinal, then $|X|=\On$; as $|V|\subseteq\On$,
+$\neg(|X|\prec|V|)$, so $X$ is proper. So every set has an injection into an ordinal. No ordinal $\gamma$ has
 $\On\inj\gamma$: $\Pow(\gamma)$ is a set, so $\Pow(\gamma)\inj\delta\subseteq\On\inj\gamma$ for an ordinal $\delta$, against
 Cantor's theorem. In the same way $V\inj\delta$ is impossible, so $|V|=\On$. So a class with an injection into an ordinal has $|X|\in\On$ and
 $|X|\prec|V|$, and is a set. Now let $a$ be a set and $F$ a class function. Then $a\inj\alpha$ for an ordinal $\alpha$, and the least preimages
@@ -225,7 +225,7 @@ give $F[a]\inj a\inj\alpha$. So $F[a]$ is a set. With union and global choice, T
 
 Conversely, assume the strong form. By the proof of Theorem~\ref{thm:ls} every set is equinumerous to an ordinal. By replacement a class with
 an injection into an ordinal is a set. So $|V|=\On$; if $X$ is a set, then $|X|\in\On$, and $\On\inj|X|$ is false by replacement, so
-$|X|\prec|V|$; if $X$ is proper, then $|X|=\On=|V|$, so not $|X|\prec|V|$.
+$|X|\prec|V|$; if $X$ is proper, then $|X|=\On=|V|$, so $\neg(|X|\prec|V|)$.
 \end{proof}
 
 \bibliography{references}
