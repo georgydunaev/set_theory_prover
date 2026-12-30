@@ -44,6 +44,9 @@ Schema growth_joins (G : Path K E) (H(t : Scalar) : Scalar) (p q r : Scalar) (h 
 
 
 # ---- the rules ----
+Schema near_times (c : Scalar) (c0 : 0 <= c) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E (c * e) (c x) (c y) :=
+  (transport Scalar (z. IsNear K E (z * e) (c x) (c y)) (|c|) c (fabs_of_nonneg K c c0) (near_scaled K E c e x y h)) ;
+
 Schema sub_falls (c p q : Scalar) (h : p <= q) : c - q <= c - p :=
   (fle_eq K (p + (c - p - q)) (c - q) (q + (c - p - q)) (c - p) (calc p + (c - p - q) = c - q by algebra) (calc q + (c - p - q) = c - p by algebra)
     (fle_add K p q (c - p - q) h)) ;
@@ -240,6 +243,43 @@ Schema curve_integral_unique (complete : SupremumLaw K) (u v : Path K E) (a b : 
       (G. j. (eq_trans (Vec E) x (F b -_E F a) y (snd i) (eq_trans (Vec E) (F b -_E F a) (G b -_E G a) y (primitives_agree em K E complete u v F G a b ab (fst i) (fst j) e)
         (eq_sym (Vec E) y (G b -_E G a) (snd j)))))
       k)) h) ;
+
+# ---- a curve with |u| <= k has an integral with a norm of at most (b - a) k ----
+Schema flat_step (F : Path K E) (w : Vec E) (k e p q : Scalar) (pq : p <= q) (m : |w|_E <= k) (n : IsNear K E ((q - p) * e) (F q -_E F p) ((q - p) w))
+    : |F q -_E F p|_E <= q * (k + e) - p * (k + e) :=
+  (fle_trans K (|F q -_E F p|_E) ((q - p) * e + |(q - p) w|_E) (q * (k + e) - p * (k + e))
+    (near_norm K E ((q - p) * e) (F q -_E F p) ((q - p) w) n)
+    (fle_eq K ((q - p) * e + |(q - p) w|_E) ((q - p) * e + |(q - p) w|_E) ((q - p) * e + (q - p) * k) (q * (k + e) - p * (k + e)) (refl ((q - p) * e + |(q - p) w|_E))
+      (calc (q - p) * e + (q - p) * k = q * (k + e) - p * (k + e) by algebra)
+      (fle_add_both K ((q - p) * e) ((q - p) * e) (|(q - p) w|_E) ((q - p) * k) (fle_refl K ((q - p) * e)) (multiple_below K E (q - p) (fsub_nonneg K p q pq) w k m)))) ;
+Schema flat_bound (complete : SupremumLaw K) (u F : Path K E) (k a b : Scalar) (ab : a <= b) (h : IsCurvePrimitive K E u F a b)
+    (m : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> |u r|_E <= k)) : |F b -_E F a|_E <= (b - a) * k :=
+  (fle_with_room K (|F b -_E F a|_E) ((b - a) * k) (fn (z : Scalar) (z0 : 0 < z) =>
+    (exists_elim
+      (e. n. (fle_trans K (|F b -_E F a|_E) (b * (k + e) - a * (k + e)) ((b - a) * k + z)
+        (curve_growth em K E complete F (t. t * (k + e)) a b ab
+          (fn (r : Scalar) (ar : a <= r) (rb : r <= b) =>
+            (exists_elim
+              (d. i. (exists_intro (d. Both (0 < d) (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E F (t. t * (k + e)) p q)) d
+                (both (0 < d) (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E F (t. t * (k + e)) p q) (fst i)
+                  (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (j : |p - r| < d) (l : |q - r| < d) =>
+                    (flat_step em K E F (u r) k e p q pq (m r ar rb) ((snd i) p q ap pq qb j l))))))
+              (h r ar rb e (fst n)))))
+        (fle_eq K ((b - a) * e + (b - a) * k) (b * (k + e) - a * (k + e)) (z + (b - a) * k) ((b - a) * k + z)
+          (calc (b - a) * e + (b - a) * k = b * (k + e) - a * (k + e) by algebra) (calc z + (b - a) * k = (b - a) * k + z by algebra)
+          (fle_add K ((b - a) * e) z ((b - a) * k) (snd n)))))
+      (short_enough K (b - a) (fsub_nonneg K a b ab) z z0)))) ;
+Schema integral_difference_bound (complete : SupremumLaw K) (u v : Path K E) (k a b : Scalar) (ab : a <= b) (x y : Vec E) (h : IsCurveIntegral K E u a b x)
+    (g : IsCurveIntegral K E v a b y) (m : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> IsNear K E k (u r) (v r))) : IsNear K E ((b - a) * k) x y :=
+  (exists_elim
+    (F. i. (exists_elim
+      (G. j. (near_replaced K E ((b - a) * k) (F b -_E F a) x (G b -_E G a) y (eq_sym (Vec E) x (F b -_E F a) (snd i)) (eq_sym (Vec E) y (G b -_E G a) (snd j))
+        (fle_eq K (|F b +_E (-_E (G b)) -_E (F a +_E (-_E (G a)))|_E) (|F b -_E F a -_E (G b -_E G a)|_E) ((b - a) * k) ((b - a) * k)
+          (norm_eq K E (F b +_E (-_E (G b)) -_E (F a +_E (-_E (G a)))) (F b -_E F a -_E (G b -_E G a)) (calc F b +_E (-_E (G b)) -_E (F a +_E (-_E (G a))) =_E F b -_E F a -_E (G b -_E G a) by algebra))
+          (refl ((b - a) * k))
+          (flat_bound em K E complete (fn (t : Scalar) => u t +_E (-_E (v t))) (fn (t : Scalar) => F t +_E (-_E (G t))) k a b ab
+            (primitive_sum K E u (fn (t : Scalar) => -_E (v t)) F (fn (t : Scalar) => -_E (G t)) a b (fst i) (primitive_minus em K E v G a b (fst j))) m))))
+      g)) h) ;
 
 # ---- the bound: if (q - p) |u(p)| <= H(q) - H(p), then the integral of u is at most H(b) - H(a) ----
 Schema small_step_bound (u F : Path K E) (H(t : Scalar) : Scalar) (e p q r : Scalar) (pq : p <= q) (n : IsNear K E e (u p) (u r))

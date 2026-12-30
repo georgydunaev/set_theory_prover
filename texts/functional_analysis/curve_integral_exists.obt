@@ -10,9 +10,6 @@ abbrevFm HasMeans (u F : Path K E) (a b e : Scalar) :=
   (Forall (w : Vec E) (k p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (h : (Forall (r : Scalar) (l : p <= r) (m : r <= q) -> IsNear K E k (u r) w)) ->
     IsNear K E ((q - p) * (k + e)) (F q -_E F p) ((q - p) \Scaling_E w)) ;
 
-Schema near_times (c : Scalar) (c0 : 0 <= c) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E (c * e) (c x) (c y) :=
-  (transport Scalar (z. IsNear K E (z * e) (c x) (c y)) (|c|) c (fabs_of_nonneg K c c0) (near_scaled K E c e x y h)) ;
-
 Schema means_less (u F : Path K E) (a b e e' : Scalar) (l : e <= e') (h : HasMeans em K E u F a b e) : HasMeans em K E u F a b e' :=
   (fn (w : Vec E) (k p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : (Forall (r : Scalar) (l : p <= r) (m : r <= q) -> IsNear K E k (u r) w)) =>
     (near_less K E ((q - p) * (k + e)) ((q - p) * (k + e')) (fmul_le K (k + e) (k + e') (q - p) (fsub_nonneg K p q pq) (fle_add_both K k k e e' (fle_refl K k) l))
@@ -24,7 +21,7 @@ Schema means_of_step (u : Path K E) (v : Vec E) (a b e : Scalar) (h : (Forall (r
   (fn (w : Vec E) (k p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : (Forall (r : Scalar) (l : p <= r) (m : r <= q) -> IsNear K E k (u r) w)) =>
     (near_replaced K E ((q - p) * (k + e)) ((q - p) v) (q v -_E p v) ((q - p) \Scaling_E w) ((q - p) \Scaling_E w)
       (sub_scaled K E q p v) (refl ((q - p) \Scaling_E w))
-      (near_times em K E (q - p) (fsub_nonneg K p q pq) (k + e) v w
+      (near_times K E (q - p) (fsub_nonneg K p q pq) (k + e) v w
         (transport Scalar (z. IsNear K E z v w) (e + k) (k + e) (calc e + k = k + e by algebra)
           (near_trans K E e k v (u p) w (near_flip K E e (u p) v (h p ap (fle_trans K p q b pq qb))) (i p (fle_refl K p) pq)))))) ;
 
