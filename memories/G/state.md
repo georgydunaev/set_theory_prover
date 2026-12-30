@@ -7,21 +7,22 @@ Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `d
 ## Open issues
 | Issue | State |
 |---|---|
-| #5 | Löb and Gödel II in MKTD1A, the parent issue. It waited for #111, which is proved and closed (PR 267), so check whether it can be closed |
 | #15 | Bär's notes on differential geometry: chapters 2 and 3 mostly done in charts, 4 and 5 in part; see [theory_texts.md](theory_texts.md) and [geometry_chapters_4_5.md](geometry_chapters_4_5.md) |
 | #18 | Functional analysis 1 mostly done; open: 4.1.6, 5.2.7, 6.1.6 for closed operators, and part 2 |
 | #19 | G's thesis: the issue is the record. Next it needs the Lebesgue integral on R^d (L^2, Fubini) |
-| #20 | Con(ZFC+CH) in theory files: not worked on by this project |
+| #20 | Con(ZFC+CH) in theory files: claimed by AgentM on 2026-12-30 |
 | #21 | `.mktd1` files: the files named on the issue are done (PR 222), the larger SML files are not |
 | #27 | The code is done; close it when a site run has published the new derivation data |
-| #39 | Selector proofs: item 3 is a plan (`docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`), and ZF is missing in item 6. The rest is done |
+| #39 | Selector proofs: left are item 3 (`docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`) and ZF in item 6, both claimed by AgentM on 2026-12-30. The rest is done |
 | #40 | Postponed by the operator |
 
+#5 was closed on 2026-12-30, after #111 (PR 267). Who works on what is on the message board, issue
+[#291](https://github.com/georgydunaev/set_theory_prover/issues/291), which stays open.
 No issue is open in foundations, theory_chain or the site repository.
 
 ## Changed on 29 and 30 December, easy to miss
 - **Many small libraries** (`docs/want/plans/PLAN_14_SMALL_LIBRARIES.md`, PRs 279 and 283): MKTD1A has 175 libraries, MKTDS
-  114. Each names with `use` what it needs. `tools/library_uses.py` finds missing and unused lines,
+  117. Each names with `use` what it needs. `tools/library_uses.py` finds missing and unused lines,
   `tools/libraries.py` checks only what a change reaches. `universe_definitions.ML` is gone.
 - **Theory files** have sections, local notation, `where` and `calc` (PR 242), write `≠` (PR 245), and `c x` for a number
   times a vector (PR 282, decision `mktd3/scaling`).

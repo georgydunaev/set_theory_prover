@@ -1,8 +1,10 @@
 ---
 name: Features that only some systems have
-description: Proposal of 2026-12-30 what to carry over between systems; read first
+description: What to carry over between systems, what is built, what is next; read first
 ---
-- Asked by Morty 2026-12-30. The proposal was not approved yet when this was noted, and nothing was built.
-- Proposed order: 1. step-by-step proofs (take, assume, have, obtain, show) in .obt, written out by tools/theory_notation.py, with <= and < in calc; trial file functional_analysis/baire.obt. 2. "Axioms used" on the pages of NBGT and the theory-file systems (NBGTTheorems axioms_of and ObtLabels originFaults compute them already), later BASE and MKTDS (need a recorder). 3. Examples for the definitions of Analysis and Differential Geometry. 4. All of BASE checked in Rocq (now 5 theorems).
-- Tried by hand only: the written-out form of obtain and have passes the type checker (exists_elim with (x. h. ...), and ((fn (k : A) => ...) proof)).
+- Asked by Morty 2026-12-30, who left the choices to Claude ("you can do it however you like").
+- Done, PR 290 (merged 2026-12-30): 1. proofs in named steps in .obt (take, assume, have, obtain, let, show; calc with <= and <), written out by tools/theory_notation.py; baire.obt converted; decision mktd3/proof-steps. 2. Row "Axioms used" for NBGT, ZFCT, Metamath, ISABELLE, LEAN4, HoTT, DIHoTT; decision systems/axioms-used. On the site after the next site run.
+- In work 2026-12-30: "Axioms used" for BASE and MKTDS (needs a recorder; mktds_base_recorder.ML in program/mktds records every BasePedestal step, but base/ may not load mktds/, so it would move); explanations and examples for the definitions of Analysis (texts/common, numbers, topology, analysis; branch claude/project-thread-lgb9yk).
+- Not started: examples for Differential Geometry; all of BASE checked in Rocq (now 5 theorems); other long proofs into steps.
+- Fast check after a change of theory_notation.py: compare the written-out text (Files.closure and .texts of tools/theory_files.py) of all theory files before and after; only files that differ need a check.
 - Not worth it: library-by-library checks for MKTD3 (the whole check takes 7 s; but Morty said later that such limits are debatable, see [MEMORY.md](MEMORY.md)); lists of formulas in NBGT and BASE, a file format for BASE (decided against in decisions.txt).
