@@ -21,6 +21,7 @@ here may stand in a file beside the one given.
 | 5.1.13, 5.1.14, 5.1.15 | `distance_topology.obt`, `isometry_distance.obt` |
 | 5.3.2, (3) => (4) => (5), and 5.3.6 | `complete_distance.obt` |
 | 5.3.2, (5) => geodesics last forever | `geodesic_lasts.obt`, `complete_geodesics.obt` |
+| 5.3.2, the shortest geodesic between two points, in a chart | `divided_curves.obt`, `first_step.obt`, `endless_geodesics.obt`, `no_corner.obt`, `shortest_geodesic.obt`, `texts/analysis/cluster_points.obt` |
 | 5.2.1 (formula only), 5.2.2 | `broken_variation.obt`, `second_variation.obt` |
 
 - `gauss_formula.obt` and `second_fundamental_form.obt` have only the algebra.
@@ -34,5 +35,5 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open: 4.4.22, 4.4.23, 5.1.17, 5.1.19, in 5.2.1 "critical implies geodesic"
-for curves with corners, in 5.3.2 the shortest geodesic between two points (`short_geodesics.obt` is the first step), 5.4 (Bonnet-Myers), and the
+for curves with corners, 5.4 (Bonnet-Myers), and the
 examples.
