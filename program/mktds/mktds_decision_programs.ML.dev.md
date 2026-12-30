@@ -29,8 +29,8 @@ The theorem `selector_is_primitive_recursive`: one program gives for each numera
   (`isTruthTable`). The set in "a rule leads to n from the smaller numbers in the set" is a variable of a sentence of PA, with the assumption that it is correct up to n
   (`mktds_truth_sentences.ML`). That such a set exists is a theorem of PA.
 - `[WHY]` The table is made by recursion on numerals. A program can not compare two numbers, so the entry for k < n is found by the difference: n = k + S(d).
-- `[WHY]` `code_step` is never opened. A variable takes its place where a side condition looks into the formula (`absent_deep`). `shared_trees` has the fact that it is a
-  tree. Each of the steps took minutes or did not end without this.
+- `[WHY]` `code_step` is never opened. Substitutions and side conditions treat it, and all symbols without a variable of the sentence, as one part
+  (`mktds_closed_instances.ML`), and `shared_trees` has the fact that it is a tree. Steps took minutes or did not end without this.
 
 ## The search
 

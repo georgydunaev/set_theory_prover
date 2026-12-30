@@ -7,7 +7,7 @@ structure MKTDSSearchPrograms =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
-         MKTDSTruthSentences MKTDSTruthTables MKTDSTruthPrograms MKTDSFunctionPrograms MKTDSSearchSentences MKTDSProofBounds
+         MKTDSTruthSentences MKTDSTruthTables MKTDSTruthPrograms MKTDSFunctionPrograms MKTDSSearchSentences MKTDSClosedInstances MKTDSProofBounds
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure M = MKTDSArithmeticNumbers
@@ -22,19 +22,7 @@ struct
     val h0 = M.tree [] zero
     val closed = E.closed_numeral
   in
-    (* ---- |- the formula c is a tree, for numerals hs: the parts without numerals are made at once ---- *)
-    val constant_trees = ref [] : (expr * thm) list ref
-    fun constant_tree u = case List.find (fn (v, _) => v = u) (!constant_trees) of
-        SOME (_, h) => h
-      | NONE => let val h = MKTDSExtensionReflection.plain_tree (R.over [] u) in (constant_trees := (u, h) :: !constant_trees; h) end
-    fun is_constant u = case u of
-        Var _ => List.exists (fn h => element h = u) R.closed_variables
-      | Node (_, _, us) => List.all is_constant us
-    fun constant_parts u =
-      if is_constant u then [constant_tree u] else case u of
-          Node ("code_forall", _, [_, c]) => constant_parts c
-        | Node (_, _, us) => List.concat (List.map constant_parts us)
-        | Var _ => []
+    (* |- the formula c is a tree, for numerals hs *)
     fun sentence_tree hs c = M.tree (List.map tree_of hs @ constant_parts c) c
     fun shown_at_nothing hs c h = shown_ (sentence_tree hs c) h
     (* use gets the run of the value f(ns) and |- PA proves that this is the value *)

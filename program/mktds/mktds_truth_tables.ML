@@ -4,6 +4,7 @@
 
    The context has a layer for each of the variables n_, a_ and b_. Its inputs are (((n, v), nothing), nothing), given(n)), where v is a table for n. *)
 use "mktds/mktds_truth_sentences.ML";
+use "mktds/mktds_closed_instances.ML";
 structure MKTDSTruthTables =
 struct
   local
@@ -40,34 +41,12 @@ struct
 
     (* ---- facts about the formulas ----
        [WHY] code_step is opened nowhere: it has all rules in it *)
-    val deep_names = ["code_truth", "code_in_set", "code_is_correct", "bounded_all", "bounded_ex", "pa_pair", "code_at_most", "code_divides", "code_exists"] @ formula_names
-    fun raw_deep u = case #1 (opened deep_names (eq u u)) of Node (_, _, [_, v]) => v | _ => wrong ()
-    val step = MKTDSTrueNumbers.code_step
-    val step_set = A.member_set (R.over [] step)
-    fun without_step v u = if u = step then v else case u of Node (f, ys, us) => Node (f, ys, List.map (without_step v) us) | _ => u
-    (* |- x is not free in u; a variable takes the place of code_step, which is a set *)
-    fun absent_deep facts sets_ x u =
-      let val q = fresh ()
-          val th = #not_free (MKTDSSideConditions.prover (facts @ sets_)) x (without_step (Var q) (raw_deep u))
-      in E.given sets_ (up_to deep_names (no_ x u) (allSetE (allSetI q th) step_set)) end
-    (* for a name x that is not free in code_step *)
-    fun absent_with_step x u = up_to deep_names (no_ x u) (#not_free (MKTDSSideConditions.prover [MKTDSProofFormula.step_absent x]) x (raw_deep u))
     val (truth_tree, given_tree_, step_tree) = (plain_tree (R.over [] truth), plain_tree (R.over [] set_is_correct), plain_tree (R.over [] MKTDSTrueNumbers.code_step))
     val constants = [truth_tree, given_tree_, step_tree]
     val () = shared_trees := constants @ !shared_trees
     fun formula_tree ts u = M.tree (ts @ constants) u
-    val sentence_facts = List.concat (List.map (fn x => MKTDSProofFormula.step_absent x :: List.map (absent_with_step x) [truth, MKTDSExtensionCertificates.code_correct]) (first_names 3))
-    fun full_argument hn : argument = let val {term, absent, sets} = numeral_argument hn in
-          {term = term, absent = absent @ List.map (fn x => E.not_free_in (is_set [] x) (E.closed_numeral hn)) (F.z_ :: outer_names), sets = sets} end
-    fun put_deep (args : argument list) (e, c, y, t) = put_atom (sentence_facts @ List.concat (List.map #absent args)) (List.concat (List.map #sets args)) (e, c, y, t)
-    (* a derivation of a sentence with numerals for its outer quantifiers *)
-    fun at_numerals_ ns (s, c) hs =            (* ns: the numerals in those of hs *)
-      let val args = List.map full_argument hs val known = List.map full_argument (ns @ hs)
-          fun go s _ [] = s
-            | go s (Node ("code_forall", _, [y, body])) ({term, ...} :: more) = let val t = element term val e = put_code y t body
-                in go (Mp (Ax (A.instantiation_member (F.name_of y) term (put_deep known (e, body, y, t))), s)) e more end
-            | go _ _ _ = wrong ()
-      in go s c args end
+    (* a derivation of a sentence with numerals for its outer quantifiers; ns: the numerals in those of hs *)
+    fun at_numerals_ ns (s, c) hs = MKTDSClosedInstances.closed_instance (List.map E.closed_numeral ns) (s, c) (List.map E.closed_numeral hs)
 
     (* ---- the inputs ---- *)
     val nothing_tree = M.tree [] nothing
@@ -127,10 +106,10 @@ struct
     val checked = G.code_checked
     fun decided x k = choice_under whole x (checked k) (oneg (checked k))
     fun absent_outer hs c =          (* |- n_, a_ and b_ are not free in c, which has the numerals of hs *)
-      let val facts = List.concat (List.map (fn h => List.map (fn x => E.not_free_in (is_set [] x) (E.closed_numeral h)) outer) hs)
-      in List.map (fn x => absent_deep facts (List.map member_set hs) x c) outer end
+      List.map (fn x => MKTDSClosedInstances.absent_with (List.map E.closed_numeral hs) x c) outer
     fun rule_from_in ctx th ns args ps q use = open_context ctx (fn opened => with_sentence opened th (fn s =>
-          members (rule_with opened ns constants ps q (fn js => detached (at_numerals_ ns s args) js), use)))
+          let val s = at_numerals_ ns s args
+          in members (rule_with opened ns (MKTDSClosedInstances.derivation_parts (q :: ps, s)) ps q (detached s), use) end))
     val rule_from = rule_from_in context3
     val at_input = (whole, given_input, checked vk, oneg (checked vk))
     (* the proof u of c, with the numerals ns, in the context; the first run is that of the input of the program p *)

@@ -112,8 +112,7 @@ struct
         val (_, th) = no_proof_of_falsity
         val c0 = case concl th of Node (_, _, [_, c]) => c | _ => wrong ()
         fun instance s = closed_instance [] (s, c0) [closed hn, closed ht]
-        fun formulas s = case s of Ax h => [case concl h of Node (_, _, [q, _]) => q | _ => wrong ()] | Mp (s, t) => formulas s @ formulas t | _ => []
-        val parts_ = List.concat (List.map constant_parts (q :: ps @ formulas (instance (Th (th, th, th)))))
+        val parts_ = derivation_parts (q :: ps, instance (Th (th, th, th)))
       in open_context context0 (fn opened => with_sentence opened no_proof_of_falsity (fn (s, _) =>
            rule_with opened [hn, ht] parts_ ps q (fn js => detached (instance s) js))) end
     fun with_function_proof hi p f (ns : (run * thm) list) use =       (* as with_function, with the run of the proof *)
