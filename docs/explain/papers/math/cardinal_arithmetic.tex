@@ -141,8 +141,8 @@ cardinals.
 \section{Induction on cardinals}\label{sec:ind}
 
 \begin{theorem}[Strong induction]\label{thm:strong}
-Let $K$ be a class such that for every $\kappa\in\Cn$: if every cardinal $\mu<\kappa$ is in $K$, then
-$\kappa\in K$. Then $\Cn\subseteq K$.
+Let $K$ be a class such that $\Cn\cap\kappa\subseteq K\to\kappa\in K$ for every
+$\kappa\in\Cn$. Then $\Cn\subseteq K$.
 \end{theorem}
 \begin{proof}
 Otherwise $\Cn\setminus K$ is a nonempty class of ordinals. Its least element $\kappa$ contradicts the
@@ -153,8 +153,8 @@ Call $\lambda\in\Cn$ a \emph{limit cardinal} if $\lambda\ne0$ and $\lambda$ is n
 The least limit cardinal is $\omega$.
 
 \begin{theorem}[Zero, successor, limit]\label{thm:zsl}
-Let $K$ be a class with $0\in K$; $\kappa\in K\cap\Cn\Rightarrow\kappa^+\in K$; and for every limit
-cardinal $\lambda$, if all cardinals $\mu<\lambda$ are in $K$, then $\lambda\in K$. Then $\Cn\subseteq K$.
+Let $K$ be a class with $0\in K$; $\kappa\in K\cap\Cn\Rightarrow\kappa^+\in K$; and
+$\Cn\cap\lambda\subseteq K\Rightarrow\lambda\in K$ for every limit cardinal $\lambda$. Then $\Cn\subseteq K$.
 \end{theorem}
 \begin{proof}
 The assumption of Theorem~\ref{thm:strong} holds for each $\kappa$ in each of the three cases.
@@ -202,7 +202,7 @@ and not $y$, is what descends.
 
 \begin{theorem}[Induction that reaches the cardinal $\On$]\label{thm:all}
 Let $\varphi(X)$ be a formula about a class $X$ such that for every class $X$: if $\varphi(Y)$ for every
-class $Y\sinj X$, then $\varphi(X)$. Then $\varphi(X)$ for every class $X$. In the same way, suppose that for every
+class $Y\sinj X$, then $\varphi(X)$. Then $\varphi(X)$ for every class $X$. The same holds for cardinals: suppose that for every
 cardinal $C$: if $\varphi(D)$ for every cardinal $D\in C$, then $\varphi(C)$. Then $\varphi$ holds
 at every cardinal, $\On$ included.
 \end{theorem}
@@ -313,7 +313,7 @@ Let $I$ be a set and $\kappa_i<\mu_i$ for $i\in I$. Then
 $\bigl|\bigcup_{i\in I}\set i\times\kappa_i\bigr|<\bigl|\prod_{i\in I}\mu_i\bigr|$.
 \end{theorem}
 \begin{proof}
-Call the sets $S$ and $P$. By Theorem~\ref{thm:card}(b) we must refute $P\inj S$. The set $P$ is not empty,
+Let $S=\bigcup_{i\in I}\set i\times\kappa_i$ and $P=\prod_{i\in I}\mu_i$. By Theorem~\ref{thm:card}(b) we must refute $P\inj S$. The set $P$ is not empty,
 since it contains the function with constant value $0$. So $P\inj S$ would give a map $g$ of $S$ onto $P$.
 For $i\in I$ the set $\classof{g(\pair i\xi)(i)}{\xi<\kappa_i}$ has at most $\kappa_i<\mu_i$ elements, so there
 is a least $f(i)\in\mu_i$ outside it. Then $f\in P$, and $f\ne g(\pair i\xi)$ for all $i$ and
@@ -357,8 +357,8 @@ $\aleph_{n+1}^\mu=\aleph_n^\mu\otimes\aleph_{n+1}=2^\mu\otimes\aleph_n\otimes\al
 
 This induction stops at $\omega$. The limit step fails: $\aleph_\omega^{\aleph_0}>\aleph_\omega$ by
 Theorem~\ref{thm:cf}, since $\cf\aleph_\omega=\aleph_0$, while
-$2^{\aleph_0}\otimes\aleph_\omega=\aleph_\omega$ whenever $2^{\aleph_0}<\aleph_\omega$. So the
-formula $\aleph_\alpha^{\mu}=2^{\mu}\otimes\aleph_\alpha$ is then false for $\alpha=\omega$,
+$2^{\aleph_0}\otimes\aleph_\omega=\aleph_\omega$ whenever $2^{\aleph_0}<\aleph_\omega$. In this case the
+formula $\aleph_\alpha^{\mu}=2^{\mu}\otimes\aleph_\alpha$ is false for $\alpha=\omega$,
 $\mu=\aleph_0$. Here the induction on cardinals with zero and successor alone gives a true statement for
 $n<\omega$, and the missing limit step is a real obstacle.
 
@@ -409,7 +409,7 @@ If $\kappa$ is strongly inaccessible, then $V_\kappa$ is a universe, and $V_\kap
 $U=V_{U\cap\On}$ for every universe $U$.
 \end{theorem}
 \begin{proof}
-$V_\alpha$ is $\bigcup_{\beta<\alpha}\Pow(V_\beta)$. The stages are transitive and increasing, and
+By definition $V_\alpha=\bigcup_{\beta<\alpha}\Pow(V_\beta)$. The stages are transitive and increasing, and
 $V_\alpha\cap\On=\alpha$. First, $|V_\alpha|<\kappa$ for $\alpha<\kappa$, by induction on $\alpha$: each
 $|\Pow(V_\beta)|$, $\beta<\alpha$, is less than $\kappa$, since $\kappa$ is a strong limit. Let $\sigma$ be
 the supremum of these fewer than $\kappa$ cardinals; $\sigma<\kappa$ since $\kappa$ is regular. By
@@ -432,7 +432,7 @@ By the same lemma $\beta=\bigcup_{y\in x}r(y)$ is in $U$, so $\beta<\kappa$. The
 \end{proof}
 
 \begin{corollary}
-Over the rest of the core, Tarski's axiom is equivalent to the statement that for every ordinal $\alpha$
+Over the other axioms, Tarski's axiom is equivalent to the statement that for every ordinal $\alpha$
 there is a strongly inaccessible cardinal greater than $\alpha$.
 \end{corollary}
 \begin{proof}

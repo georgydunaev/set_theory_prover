@@ -42,13 +42,13 @@ at the beginning of `tools/proved_category.py`. This is the way for infinite cat
 python3 tools/theory_factory.py program/obt/categories/simplexes.obt
 ```
 
-- `numbers.obt`: the natural numbers with one arrow m -> n if m is at most n.
+- `numbers.obt`: the natural numbers with one arrow m -> n if m ≤ n.
 - `simplexes.obt`: the simplexes of all dimensions. A monotone map is written as a word of the steps `skip` and `hit`, so composition
   computes.
 
 The written file begins with theorems `holds_...`: each rule of the theory, read in the presheaf model, follows from a law of the category. The
 type checker checks them, so a law that is not proved is found there. `holds_faithful` says that two arrows with the same action in the model are
-equal. The theorem `yoneda` is the lemma of Yoneda: every map of presheaves from `(y c)` comes from an element.
+equal. The theorem `yoneda` is the Yoneda lemma: every map of presheaves from `(y c)` comes from an element.
 
 Refused: axioms, constants without a rule, functions that miss a case or are not known to end, and a type with a constructor for another type.
 Assumed: the other rules of the types that the input declares. The comment of the written file names these types.
@@ -63,7 +63,7 @@ warns that the two rules of `act` may disagree: in the model both answers are eq
 ## What comes out of a presentation
 
 - For each object a type, for each arrow a function, and computation rules. For a path of arrows `r s` the term is `(r (s x))`.
-- For each equation of the input a theorem `equation_N`, so no equation gets lost.
+- For each equation of the input a theorem `equation_N`, so no equation is lost.
 - For a terminal object T one constructor `T_point` and an induction rule `T_rec`: `T_point` is the only element. The other types get
   closed elements from it, such as the ends `(s V_point)` and `(t V_point)`.
 - A comment with what is known about the category and what the run checked.
@@ -87,7 +87,7 @@ the element becomes a constant, such as `c_point_1`.
 |---|---|
 | The rules are well typed, and the theorems follow from them; so every equation of the input follows from the rules | the type checker (`./obelisk compile`, or `--check`) |
 | Every generated rule holds in the presheaf model, at every object and for every element; the functions are natural; `Empty` has no closed element | the factory, for a finite category, in every run |
-| Finite or not | the factory: it looks for a cycle in the automaton of the paths that no rule fits |
+| Whether the category is finite | the factory: it looks for a cycle in the automaton of the paths that no rule fits |
 | Every critical pair of the computation rules has a common form | the factory, in every run |
 | Computing by these rules ends | on paper, in the comment of `TermRules`; the termination checker does not decide it for the simplexes |
 | Excluded middle, where the comment says that it holds or not | the factory decides whether every arrow has an inverse; that this decides excluded middle is on paper |
@@ -109,6 +109,6 @@ does not use the rewriting rules that it tests. The comment of `Model` says what
   same set at every object (on paper). So no text that a program prints can depend on such an element. What computes are the
   elements themselves: `corners` in `triangle.obt` are the ends of the three edges, and six terms compute to three corners.
 - **The model of functions.** Presheaves of functions are equal if they have equal values, which `std/` cannot prove without function
-  extensionality. So the model of the types `(y c)` is checked, that of all of `std/` is on paper.
+  extensionality. So the model of the types `(y c)` is checked, and that of all of `std/` is on paper.
 - **Two theories at once.** Two generated files cannot be used together: both have a theorem `equation_1`, and nothing was checked
   about a common model.
