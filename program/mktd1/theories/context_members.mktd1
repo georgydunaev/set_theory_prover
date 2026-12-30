@@ -1,0 +1,91 @@
+theory MKTD1A;
+use "mktd1/library/syntax_derivations.ML";
+# Contexts and their members, on codes: a context is a list of formula codes, and (p, g) in ContextMemberPairs says that p is a member
+# of the context g.
+section "Contexts and their members";
+abbrevFm Member (p g) := (p, g) in ContextMemberPairs;
+
+lemma lem_empty_context : EmptySet in ContextCodes
+proof show by andE1 (fwd (unfold def_context_closed [ContextCodes]) thm_context_codes_closed); qed;
+
+lemma lem_longer_context : forall p g. p in FormulaCodes --> g in ContextCodes --> (p, g) in ContextCodes
+proof
+  take p g; assume h k;
+  show by use (andE2 (fwd (unfold def_context_closed [ContextCodes]) thm_context_codes_closed)) [p, g] (andI h k);
+qed;
+
+lemma lem_first_in_context : forall p g. p in FormulaCodes --> g in ContextCodes --> Member(p, (p, g))
+proof
+  take p g; assume h k;
+  show by use (andE1 (fwd (unfold def_context_member_closed [ContextMemberPairs]) thm_context_member_pairs_closed)) [p, g] (andI h k);
+qed;
+
+lemma lem_context_induction : forall Q. EmptySet in Q --> (forall pv gv. pv in FormulaCodes --> gv in ContextCodes --> gv in Q --> (pv, gv) in Q) --> ContextCodes c= Q
+proof
+  take Q; assume z s;
+  have b : EmptySet in ContextCodes n+ Q by bwd (elem def_binary_intersection [ContextCodes, Q] [EmptySet]) (andI (in_set z) (andI lem_empty_context z));
+  have t : forall p q. p in FormulaCodes /\ q in ContextCodes n+ Q --> (p, q) in ContextCodes n+ Q proof
+    take p q; assume h;
+    note m = andE2 (fwd (elem def_binary_intersection [ContextCodes, Q] [q]) (andE2 h));
+    note c = lem_longer_context [p, q] (andE1 h) (andE1 m);
+    show by bwd (elem def_binary_intersection [ContextCodes, Q] [(p, q)]) (andI (in_set c) (andI c (s [p, q] (andE1 h) (andE1 m) (andE2 m))));
+  qed;
+  note i = thm_context_codes_induction [ContextCodes n+ Q] (bwd (unfold def_context_closed [ContextCodes n+ Q]) (andI b t));
+  parts;
+  part;
+    take x; assume m;
+    show by andE2 (andE2 (fwd (elem def_binary_intersection [ContextCodes, Q] [x]) (subE i m)));
+  qed;
+qed;
+
+abbrevTerm Sorted := {v | exists a b. v = (a, b) /\ (a in FormulaCodes /\ b in ContextCodes)};
+lemma lem_context_member_parts : forall p g. Member(p, g) --> p in FormulaCodes /\ g in ContextCodes
+proof
+  take x g; assume m;
+  have i : forall c d. c in FormulaCodes --> d in ContextCodes --> (c, d) in Sorted proof
+    take c d; assume h k;
+    show by bwd (compr [Sorted] [(c, d)]) (andI (lem_dunaev_pair_set [c, d] (andI (in_set h) (in_set k))) (exI [c] (exI [d] (andI (refl [(c, d)]) (andI h k)))));
+  qed;
+  have one : forall p q. p in FormulaCodes /\ q in ContextCodes --> (p, (p, q)) in Sorted proof
+    take p q; assume h; show by i [p, (p, q)] (andE1 h) (lem_longer_context [p, q] (andE1 h) (andE2 h)); qed;
+  have two : forall p q r. p in FormulaCodes /\ (q in FormulaCodes /\ (r in ContextCodes /\ (p, r) in Sorted)) --> (p, (q, r)) in Sorted proof
+    take p q r; assume h;
+    show by i [p, (q, r)] (andE1 h) (lem_longer_context [q, r] (andE1 (andE2 h)) (andE1 (andE2 (andE2 h)))); qed;
+  note s = subE (thm_context_member_pairs_induction [Sorted] (bwd (unfold def_context_member_closed [Sorted]) (andI one two))) m;
+  obtain a b where e : (x, g) = (a, b) /\ (a in FormulaCodes /\ b in ContextCodes) by andE2 (fwd (compr [Sorted] [(x, g)]) s);
+  note j = thm_dunaev_opair_injective [x, g, a, b] (andE1 e);
+  show by andI (rewrite [andE1 j] (andE1 (andE2 e))) (rewrite [andE2 j] (andE2 (andE2 e)));
+qed;
+
+lemma lem_later_in_context : forall p q g. q in FormulaCodes --> Member(p, g) --> Member(p, (q, g))
+proof
+  take p q g; assume h m;
+  note s = lem_context_member_parts [p, g] m;
+  show by use (andE2 (fwd (unfold def_context_member_closed [ContextMemberPairs]) thm_context_member_pairs_closed)) [p, q, g] (andI (andE1 s) (andI h (andI (andE2 s) m)));
+qed;
+
+lemma lem_member_of_larger_context : forall p g h. ContextInclusion(g, h) --> Member(p, g) --> Member(p, h)
+proof
+  take p g h; assume i m;
+  show by use (fwd (unfold def_context_inclusion [g, h]) i) [p] (andI (andE1 (lem_context_member_parts [p, g] m)) m);
+qed;
+
+lemma thm_empty_context_inclusion : forall h. ContextInclusion(EmptySet, h)
+proof
+  take h;
+  have a : forall p. p in FormulaCodes /\ Member(p, EmptySet) --> Member(p, h) proof
+    take p; assume m; show by botE (negE (lem_empty_context_no_member [p]) (andE2 m)) {Member(p, h)}; qed;
+  show by bwd (unfold def_context_inclusion [EmptySet, h]) a;
+qed;
+
+lemma thm_longer_context_inclusion : forall p g h. Member(p, h) /\ ContextInclusion(g, h) --> ContextInclusion((p, g), h)
+proof
+  take a g h; assume i;
+  have b : forall p. p in FormulaCodes /\ Member(p, (a, g)) --> Member(p, h) proof
+    take p; assume m;
+    cases lem_context_member_cases [p, a, g] (andE2 m);
+    case e by rewrite [e] (andE1 i);
+    case n by lem_member_of_larger_context [p, g, h] (andE2 i) n;
+  qed;
+  show by bwd (unfold def_context_inclusion [(a, g), h]) b;
+qed;
