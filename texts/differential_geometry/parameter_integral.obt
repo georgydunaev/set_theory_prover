@@ -329,9 +329,6 @@ abbrevFm RemainderBelow (f f1 : (Pi (r u : Scalar) -> Scalar)) (s0 a b e C : Sca
 # Counterexample: f(s, t) = |s| and f1 = 0 at s0 = 0: |y| is not below C y^2 near 0.
 abbrevFm UniformRemainder (f f1 : (Pi (r u : Scalar) -> Scalar)) (s0 a b : Scalar) :=
   (Exists (e C : Scalar) * Both (Both (0 < e) (0 <= C)) (RemainderBelow K f f1 s0 a b e C)) ;
-Schema half_is_less (d : Scalar) (d0 : 0 < d) : half * d < d :=
-  (flt_eq K (0 + half * d) (half * d) (half * d + half * d) d (gzero_left Group (half * d)) (fhalf_sum K d)
-    (flt_add K 0 (half * d) (half * d) (fhalf_of_pos K d d0))) ;
 Schema self_near (s0 d : Scalar) (d0 : 0 <= d) : |s0 - s0| <= d :=
   (fle_eq K 0 (|s0 - s0|) d d
     (calc 0
@@ -374,7 +371,7 @@ Schema uniform_remainder (complete : SupremumLaw K) (Q : (Pi (r u : Scalar) -> p
                 (remainder_in_box em K complete Q f f1 f2 p q s0 a b d M (fst (fst x)) (snd (fst x)) (snd x)
                   (half * d)
                   (fst (fhalf_of_pos K d (fst (fst x))))
-                  (half_is_less K d (fst (fst x))))))))
+                  (fhalf_less K d (fst (fst x))))))))
         x1))
     bb) ;
 
@@ -417,8 +414,6 @@ Schema remainder_integral (g g0 g1 : Path K (fieldNormed K)) (a b c I I0 J : Sca
   (integral_difference K (fn (t : Scalar) => c * g1 t) (fn (t : Scalar) => g t - g0 t) a b (c * J) (I - I0)
     (integral_multiple K c g1 a b J r)
     (integral_difference K g0 g a b I0 I q p)) ;
-Schema shift_factor (c q l : Scalar) : c * q * l = c * l * q :=
-  calc c * q * l = c * l * q by algebra ;
 
 End ;
 
@@ -449,7 +444,7 @@ Schema integral_derivative (complete : SupremumLaw K) (f f1 : (Pi (r u : Scalar)
                     (refl
                       (norm (fieldNormed K)
                         (remainder K (fieldNormed K) (fieldNormed K) I s0 (multiples K (fieldNormed K) J) y)))
-                    (shift_factor K C (|y - s0| * |y - s0|) (b - a))
+                    (scale_reorder K C (|y - s0| * |y - s0|) (b - a))
                     (integral_below_constant em K complete
                       (fn (t : Scalar) => (f y) t - (f s0) t - (y - s0) * (f1 s0) t)
                       a

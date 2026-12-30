@@ -2,6 +2,7 @@
 """The formalised texts (texts/<TEXT>/*.obt): checked here, by neither the pedestal gate nor the site generation.
 
   python3 tools/check_texts.py [TEXT ...]        # the files that changed, or that use a changed file
+  python3 tools/check_texts.py FILE.obt ...      # these files, with those they use
   python3 tools/check_texts.py --all             # every file, whatever was checked before
   python3 tools/check_texts.py --detach [--if-older DAYS]
       # --all on the committed state, in the background; with DAYS only if the last complete
@@ -10,7 +11,7 @@
 Detached results: testing/texts/{status.txt,report.txt,log.txt}.
 
 [WHY] (operator, 2026-12-19) Large texts must not slow down work on the infrastructure: they are checked
-completely at least once a week, not at every build. The files are checked one after another in one process, and the file at
+completely with the full run every two weeks (operator, 2026-12-28), not at every build. The files are checked one after another in one process, and the file at
 which it stops gets a process of its own. The limits hold for each process. The detached check runs at low priority and
 holds testing/poly.lock for one process only, so a site run waits for SECONDS at most. A check by hand takes no lock, as
 ./obelisk compile takes none: it would wait for a whole site run. A file
@@ -46,6 +47,9 @@ def text_files(texts):
     root = os.path.join(REPO, "texts")
     names = texts or sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
     for name in names:
+        if name.endswith(".obt"):
+            yield os.path.join(REPO, name)
+            continue
         folder = os.path.join(root, name)
         if not os.path.isdir(folder):
             sys.exit(f"check_texts: no such text: {name}")

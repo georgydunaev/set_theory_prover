@@ -127,17 +127,6 @@ abbrevFm PositiveOn (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec
 
 End ;
 
-Section (B : AbelianGroup) ;
-open group_signs B ;
-
-Schema equal_of_difference (a b : E) (e : a - b = 0) : a = b :=
-  calc a
-    = b + (a - b)  by put_back B a b
-    = b + 0        by e
-    = b            by group_zero_right B b ;
-
-End ;
-
 Section (K : OrderedField) ;
 open normed_signs K ;
 
@@ -158,7 +147,7 @@ Schema induced_separates (H E : NormedSpace K) (Q : Sets (Vec H)) (W : Sets (Vec
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (d : PositiveOn K E W g) (j : Immersed K H E Q D)
     : FormSeparates K H Q (inducedForm K H E f D g) :=
   (fn (x : Vec H) (i : Q x) (a b : Vec H) (e : (Forall (w : Vec H) -> (((inducedForm K H E f D g) x) a) w = (((inducedForm K H E f D g) x) b) w)) =>
-    (equal_of_difference (vecs H) a b
+    (group_sub_zero (vecs H) a b
       ((((j x) i) (gsub (vecs H) a b))
         ((((d (f x)) (((fst (snd p)) x) i)) ((D x) (gsub (vecs H) a b)))
           (difference_zero K H Q (inducedForm K H E f D g) (induced_linear K H E Q W f D DD p g m) x i a b e

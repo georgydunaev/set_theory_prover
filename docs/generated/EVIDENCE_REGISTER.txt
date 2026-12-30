@@ -1095,7 +1095,7 @@ Universe  [term former]
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ah, ai, ak, al, an, ao, ap, aq, as, e, j, p, w
   Library: none
@@ -1104,7 +1104,7 @@ SmallUniverse  [term former]
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ao, ap, as
   Library: none
@@ -1113,7 +1113,7 @@ TProp  [term former]
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ao, ap, aq, as, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1131,7 +1131,7 @@ TClass  [term former]
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ab, ac, ag, ah, ai, ao, ap, aq, ar, as, e, g, j, p, r, s, x
   Library: demo_types.ML, library_base.ML
@@ -1140,7 +1140,7 @@ TSum  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, ak, am, ao, as
   Library: none
@@ -1149,7 +1149,7 @@ InL  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, aj, ak, am, p
   Library: none
@@ -1158,7 +1158,7 @@ InR  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, aj, ak, am, p
   Library: none
@@ -1167,7 +1167,7 @@ SumRec  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, ak, p
   Library: none
@@ -1176,7 +1176,7 @@ TTree  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai
   Library: none
@@ -1185,7 +1185,7 @@ Leaf  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
@@ -1194,7 +1194,7 @@ Branch  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
@@ -1203,7 +1203,7 @@ TreeRec  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ai
   Library: none
@@ -1212,7 +1212,7 @@ TW  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ak, ao, ap
   Library: none
@@ -1221,7 +1221,7 @@ Sup  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ak
   Library: none
@@ -1230,7 +1230,7 @@ WRec  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ak
   Library: none
@@ -1239,7 +1239,7 @@ TList  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ah, ai, am, ao, ap
   Library: none
@@ -1248,7 +1248,7 @@ Nil  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ah, ai, am
   Library: none
@@ -1257,7 +1257,7 @@ Cons  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ah, am
   Library: none
@@ -1266,7 +1266,7 @@ ListRec  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ah
   Library: none
@@ -1275,7 +1275,7 @@ TNat  [term former]
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
   Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, aq, as, e, j, p
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1284,7 +1284,7 @@ Var  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, aq, ar, as, e, g, j, m, p, r, s, x
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1293,7 +1293,7 @@ Const  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ab, ac, ae, ag, ah, ai, ao, ap, aq, as, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1302,7 +1302,7 @@ NatLit  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, aq, as, e, j, p, w
   Library: peano_inductive_recursion.ML
@@ -1311,7 +1311,7 @@ Succ  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ag, ah, ai, e
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1320,7 +1320,7 @@ Pi  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ag, ak, al, ao, ap, ar, as, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1329,7 +1329,7 @@ Sigma  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ag, al, ap, aq, as, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1338,7 +1338,7 @@ Id  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, ap, aq, as, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1347,7 +1347,7 @@ Lam  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, ar, as, e, g, j, m, p, r, s
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1356,7 +1356,7 @@ App  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ab, ac, ad, ag, ak, ao, ap, aq, as, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
@@ -1365,7 +1365,7 @@ Pair  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ac, ag, ah, al, as, j, p, r, s, x
   Library: library_base.ML
@@ -1374,7 +1374,7 @@ Fst  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ac, ag, as, j, x
   Library: library_base.ML
@@ -1383,7 +1383,7 @@ Snd  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ac, al, as, j, s
   Library: library_base.ML
@@ -1392,7 +1392,7 @@ Transport  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae, p
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1401,7 +1401,7 @@ Refl  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, aq, as, e, g, j, p, s, w
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1410,7 +1410,7 @@ NatRec  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ad, ag
   Library: library_base.ML, peano_inductive_recursion.ML
@@ -1419,10 +1419,10 @@ Let  [term former]
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
-  Recheck: none yet
+  Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
   Tests:   slices ac, ag, al, ar, e, j, m, p, s, w, x
   Library: library_base.ML
 
-Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 19.
+Rows: 37; with Lean 21, Recheck 36, Self 1, Tests 37, Library 19.
 

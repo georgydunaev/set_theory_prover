@@ -197,6 +197,8 @@ ROLES = {
     "base/base_print.ML": ("generator", "BASE formulas as text"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)
+    "obt/checkers/proof_words.ML": ("tool", "proofs as text for the checkers that are written as theory files"),
+    "mktd3/mktd3_proof_words.ML": ("tool", "MKTD3 library exported to the checker that is written as a theory file (obt/checkers/mktd3_checker.obt)"),
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
     "mktd3/pedestal/dependent_substitution.ML": ("pedestal", "MKTD3 pedestal: free variables, substitution, alpha-equivalence"),
     "mktd3/pedestal/dependent_reduction.ML": ("pedestal", "MKTD3 pedestal: evaluation and normalization"),

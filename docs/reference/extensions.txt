@@ -94,8 +94,8 @@ Syntactic predicates inside formulas
 Stratification (a restriction that guards the principles above)
   Comprehension, definitions and quantifier instances accept only object-level formulas, which
   contain none of the constructs above. This is what blocks the liar sentence and Löb fixed
-  points (FACTBOOK section 3). Status: implemented, tested by slices that try to derive a contradiction; argument not
-  written.
+  points (FACTBOOK section 3). Status: implemented, tested by slices that try to derive a contradiction; the argument is
+  part of the soundness proof on paper (model article), not yet reviewed.
 
 Reflective principle
   Co-necessitation for Holds (axm_meta_conecessitation). Status: unchecked postulate (marked on every

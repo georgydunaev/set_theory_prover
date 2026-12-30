@@ -34,7 +34,6 @@ SPEC = """
 -- sion: variables and delayed computations, at every sort
 EVar {s} x:Name : s
 EAnti {s} e:Tm[^s] : s
-EEval {s} e:Tm[^s] : s
 ESubst {s} e:Tm[s] t:Tm[LO] x:Tm[Var] : s  -- e(|t/x|)
 ELet {s} e:Tm[s] t:Tm[LO] x:Tm[Var] : s  -- let x = t in e
 EIf {s} c:Tm[Fm] a:Tm[s] b:Tm[s] : s
@@ -367,7 +366,7 @@ Here:
 - the sort is an index (Tm : Srt -> Type), so one parameter replaces the 12;
 - "expre" is the sort former SExpr, so Fm = Truth_Expre sion expre sion is Tm (SExpr SFm), and
   the metalevel of a sort is the number of SExpr in it (lvl);
-- the "sion" constructors (EVar, EAnti, EEval, ESubst, ELet, EIf, ELOS) exist once, for every sort;
+- the "sion" constructors (EVar, EAnti, ESubst, ELet, EIf, ELOS) exist once, for every sort;
 - families that SML instantiates once per metalevel (Prf_p, Large_Obj_p, Small_Obj_p, the typed
   binder) have constructors quantified over the level n, with sorts up n S;
 - small and large types share the type constructors through ColKind;

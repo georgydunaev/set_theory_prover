@@ -206,7 +206,7 @@ Schema metric_of_negative (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w
             (metric_linear_left K E W g m x i (-_E v))
             v)
       = -(-((g x) v) v)     by functional_negative K E ((g x) v) (metric_linear_right K E W g m x i v) v
-      = ((g x) v) v         by neg_neg_is K (((g x) v) v))) ;
+      = ((g x) v) v         by double_negative K (((g x) v) v))) ;
 Schema moves_backwards (E : NormedSpace K) (W : Sets (Vec E)) (c c' : Path K E) (a b : Scalar)
     (h : CurveMoves K E W c c' a b) : CurveMoves K E W (reversed K E c) (backwards K E c') (-b) (-a) :=
   (both
@@ -217,7 +217,7 @@ Schema moves_backwards (E : NormedSpace K) (W : Sets (Vec E)) (c c' : Path K E) 
           (HasVelocity K E (reversed K E c) (backwards K E c') (-b) (-a) C)
           (SpeedBelow K E (backwards K E c') (-b) (-a) N))))
     (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
-      (((fst h) (-u)) (flip_first K a (-a) (neg_neg_is K a) u j)) (flip_last K b (-b) (neg_neg_is K b) u i))
+      (((fst h) (-u)) (flip_first K a (-a) (double_negative K a) u j)) (flip_last K b (-b) (double_negative K b) u i))
     (exists_elim
       (C. x1. (exists_elim
           (N. x. (exists_intro
@@ -242,9 +242,9 @@ Schema moves_backwards (E : NormedSpace K) (W : Sets (Vec E)) (c c' : Path K E) 
                     (HasVelocity K E (reversed K E c) (backwards K E c') (-b) (-a) (C + N))
                     (SpeedBelow K E (backwards K E c') (-b) (-a) N)
                     (backwards_velocity K E c c' a b C N (fst (snd x)) (snd (snd x)) (-b) (-a)
-                      (neg_neg_is K a)
-                      (neg_neg_is K b))
-                    (backwards_speed K E c' a b N (snd (snd x)) (-b) (-a) (neg_neg_is K a) (neg_neg_is K b)))))))
+                      (double_negative K a)
+                      (double_negative K b))
+                    (backwards_speed K E c' a b N (snd (snd x)) (-b) (-a) (double_negative K a) (double_negative K b)))))))
           x1))
       (snd h))) ;
 Schema curve_backwards (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
@@ -265,17 +265,17 @@ Schema curve_backwards (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
         (both (0 <= (fn (u : Scalar) => s (-u)) u)
           ((fn (u : Scalar) => s (-u)) u * (fn (u : Scalar) => s (-u)) u = ((g ((reversed K E c) u)) ((backwards K E c') u)) ((backwards K E c') u))
           (fst
-            ((((snd (snd h)) (-u)) (flip_first K a (-a) (neg_neg_is K a) u j))
-              (flip_last K b (-b) (neg_neg_is K b) u i)))
+            ((((snd (snd h)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
+              (flip_last K b (-b) (double_negative K b) u i)))
           (calc (fn (u : Scalar) => s (-u)) u * (fn (u : Scalar) => s (-u)) u
             = ((g (c (-u))) (c' (-u))) (c' (-u))
                 by (snd
-                  ((((snd (snd h)) (-u)) (flip_first K a (-a) (neg_neg_is K a) u j))
-                    (flip_last K b (-b) (neg_neg_is K b) u i)))
+                  ((((snd (snd h)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
+                    (flip_last K b (-b) (double_negative K b) u i)))
             = ((g ((reversed K E c) u)) ((backwards K E c') u)) ((backwards K E c') u)
                 by (metric_of_negative K E W g m (c (-u))
-                  ((((fst (fst h)) (-u)) (flip_first K a (-a) (neg_neg_is K a) u j))
-                    (flip_last K b (-b) (neg_neg_is K b) u i))
+                  ((((fst (fst h)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
+                    (flip_last K b (-b) (double_negative K b) u i))
                   (c' (-u)))))))) ;
 
 # ---- the distance ----
@@ -342,10 +342,10 @@ Schema piece_reversed (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : V
         (IsLength K (fn (u : Scalar) => s (-u)) (-b) (-a) l)
         (both ((reversed K E c) (-b) =_E y) ((reversed K E c) (-a) =_E x)
           (calc (reversed K E c) (-b)
-            =_E c b  by eq_map Scalar (Vec E) (z. c z) (-(-b)) b (neg_neg_is K b)
+            =_E c b  by eq_map Scalar (Vec E) (z. c z) (-(-b)) b (double_negative K b)
             =_E y    by snd (fst (snd h)))
           (calc (reversed K E c) (-a)
-            =_E c a  by eq_map Scalar (Vec E) (z. c z) (-(-a)) a (neg_neg_is K a)
+            =_E c a  by eq_map Scalar (Vec E) (z. c z) (-(-a)) a (double_negative K a)
             =_E x    by fst (fst (snd h))))
         (exists_elim
           (M. x1. exists_elim (N. x. integral_backwards K s a b N (snd (fst x)) (snd (snd x)) l (snd (snd h))) x1)

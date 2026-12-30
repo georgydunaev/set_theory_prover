@@ -9,7 +9,7 @@ Here:
 - the sort is an index (Tm : Srt -> Type), so one parameter replaces the 12;
 - "expre" is the sort former SExpr, so Fm = Truth_Expre sion expre sion is Tm (SExpr SFm), and
   the metalevel of a sort is the number of SExpr in it (lvl);
-- the "sion" constructors (EVar, EAnti, EEval, ESubst, ELet, EIf, ELOS) exist once, for every sort;
+- the "sion" constructors (EVar, EAnti, ESubst, ELet, EIf, ELOS) exist once, for every sort;
 - families that SML instantiates once per metalevel (Prf_p, Large_Obj_p, Small_Obj_p, the typed
   binder) have constructors quantified over the level n, with sorts up n S;
 - small and large types share the type constructors through ColKind;
@@ -64,7 +64,6 @@ inductive Tm : Srt → Type where
   -- sion: variables and delayed computations, at every sort
   | EVar {s : Srt} (x : Name) : Tm s
   | EAnti {s : Srt} (e : Tm (.SExpr s)) : Tm s
-  | EEval {s : Srt} (e : Tm (.SExpr s)) : Tm s
   | ESubst {s : Srt} (e : Tm s) (t : Tm .SLO) (x : Tm .SVar) : Tm s  -- e(|t/x|)
   | ELet {s : Srt} (e : Tm s) (t : Tm .SLO) (x : Tm .SVar) : Tm s  -- let x = t in e
   | EIf {s : Srt} (c : Tm .SFm) (a : Tm s) (b : Tm s) : Tm s
@@ -237,7 +236,6 @@ inductive Tm : Srt → Type where
 def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .EVar x => (needle == x)
   | _, .EAnti e => (occurs needle e)
-  | _, .EEval e => (occurs needle e)
   | _, .ESubst e t x => (occurs needle e) || (occurs needle t) || (occurs needle x)
   | _, .ELet e t x => (occurs needle e) || (occurs needle t) || (occurs needle x)
   | _, .EIf c a b => (occurs needle c) || (occurs needle a) || (occurs needle b)

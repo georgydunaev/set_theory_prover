@@ -42,16 +42,13 @@ Schema reach_twice (r : Scalar) : eighthOf K * r + eighthOf K * r = half * (half
     = half * (half * (half * r)) + half * (half * (half * r))
         by eq_map Scalar Scalar (z. z + z) (eighthOf K * r) (half * (half * (half * r))) (halves_of_eighth K r)
     = half * (half * r)                                        by fhalf_sum K (half * (half * r)) ;
-Schema half_below (r : Scalar) (r0 : 0 <= r) : half * r <= r :=
-  (fle_eq K (half * r) (half * r) (half * r + half * r) r (refl (half * r)) (fhalf_sum K r)
-    (fle_add_nonneg K (half * r) (half * r) (fmul_nonneg K half r (fst (fhalf_pos K)) r0))) ;
 Schema reach_twice_below (r : Scalar) (r0 : 0 <= r) : eighthOf K * r + eighthOf K * r <= r :=
   (fle_eq K (half * (half * r)) (eighthOf K * r + eighthOf K * r) r r
     (eq_sym Scalar (eighthOf K * r + eighthOf K * r) (half * (half * r)) (reach_twice K r))
     (refl r)
     (fle_trans K (half * (half * r)) (half * r) r
-      (half_below K (half * r) (fmul_nonneg K half r (fst (fhalf_pos K)) r0))
-      (half_below K r r0))) ;
+      (half_smaller K (half * r) (fmul_nonneg K half r (fst (fhalf_pos K)) r0))
+      (half_smaller K r r0))) ;
 Schema reach_from_nonneg (c : Scalar) (c0 : 0 <= c) (n : Nat) : 0 <= reachFrom K c n :=
   (nat_rec (n. 0 <= reachFrom K c n) c0
     (n. h. fmul_nonneg K (eighthOf K) (nat_rec (j. Scalar) c (j. h. eighthOf K * h) n) (fst (eighth_of_pos K)) h)
@@ -60,7 +57,7 @@ Schema half_is_small : half < 1 :=
   (flt_eq K (gadd Group (gzero Group) half) half (half + half) 1 (gzero_left Group half) (fhalf_and_half K)
     (flt_add K (gzero Group) half half (fhalf_pos K))) ;
 Schema eighth_is_factor : IsFactor K (eighthOf K) :=
-  ((fn (h : 0 <= half) => both (0 <= eighthOf K) (0 < 1 - eighthOf K) (fst (eighth_of_pos K)) (fsub_pos K (eighthOf K) 1 (fle_lt_trans K (eighthOf K) half 1 (fle_trans K (eighthOf K) (half * half) half (half_below K (half * half) (fmul_nonneg K half half h h)) (half_below K half h)) (half_is_small K))))
+  ((fn (h : 0 <= half) => both (0 <= eighthOf K) (0 < 1 - eighthOf K) (fst (eighth_of_pos K)) (fsub_pos K (eighthOf K) 1 (fle_lt_trans K (eighthOf K) half 1 (fle_trans K (eighthOf K) (half * half) half (half_smaller K (half * half) (fmul_nonneg K half half h h)) (half_smaller K half h)) (half_is_small K))))
     (fst (fhalf_pos K))) ;
 Schema powered_times (q c : Scalar) (n : Nat) : powered K q c n = powered K q 1 n * c :=
   (nat_rec

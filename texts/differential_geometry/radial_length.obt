@@ -63,10 +63,6 @@ Schema square_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Ve
     : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => (b (C r)) (C r)) t ((b u) (C t) + (b (C t)) u) :=
   ((fn (q : IsDerivativeField K E (fieldNormed K) (wholeSpace K E) (squareOf K E b) (squareRate K E b)) => slope_through K E (fieldNormed K) (squareOf K E b) C t ((squareRate K E b) (C t)) (fst ((q (C t)) (refl (C t)))) (snd ((q (C t)) (refl (C t)))) u h)
     (square_field K E hE (wholeSpace K E) b m (whole_space_is_open K E))) ;
-Schema times_left_linear (w : Scalar) : IsLinear K (fieldNormed K) (fieldNormed K) (fn (a : Scalar) => a * w) :=
-  multiples_linear K (fieldNormed K) w ;
-Schema times_right_linear (w : Scalar) : IsLinear K (fieldNormed K) (fieldNormed K) (fn (a : Scalar) => w * a) :=
-  homothety_linear K (fieldNormed K) w ;
 Schema product_linear : FormLinear K (fieldNormed K) (wholeSpace K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
   (fn (x : Vec (fieldNormed K)) (j : (wholeSpace K (fieldNormed K)) x) =>
     (both
@@ -76,8 +72,8 @@ Schema product_linear : FormLinear K (fieldNormed K) (wholeSpace K (fieldNormed 
       (Forall (v : Vec (fieldNormed K)) ->
         (IsLinear K (fieldNormed K) (fieldNormed K)
           (fn (w : Vec (fieldNormed K)) => (((fn (x a b : Scalar) => a * b) x) v) w)))
-      (fn (w : Vec (fieldNormed K)) => times_left_linear K w)
-      (fn (v : Vec (fieldNormed K)) => times_right_linear K v))) ;
+      (fn (w : Vec (fieldNormed K)) => multiplier_linear K w)
+      (fn (v : Vec (fieldNormed K)) => multiple_linear_at K v))) ;
 Schema product_separates (a b : Scalar) (h : (Forall (w : Scalar) -> a * w = b * w)) : a = b :=
   calc a
     = a * 1  by sym ring_one_right Ring a

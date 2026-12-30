@@ -306,7 +306,7 @@ struct
   val NegL = lr1 (app o par (NegL_Stmt_Expression,NegL_prf));
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
   (* [WHY] Stratification of quantifier instances (audit 2026-11-26): an object-level body (Fm_0)
-     takes no reflective class term (eval, FV, Enc, ...). It takes a term of Class_0+, such as
+     takes no reflective class term (FV, Enc, ...). It takes a term of Class_0+, such as
      eps x. [[phi]] (#8239): the term has the value of a Class_0 term (mktd1_model.tex, lemma
      "Splicing a code" (a)). Its code variables may not have a reserved eigenvariable name:
      isFree takes [[v]] to contain no such name at type Class, so a class binder named v would

@@ -1,5 +1,6 @@
 (* program/base/base_proof_words.ML: recorded proofs of BASE as text for the proof checker that is written as a theory file
-   (program/obt/checkers/base_checker.obt, format: base_checker.obt.dev.md). Load after base_recorder.ML, the files
+   (program/obt/checkers/base_checker.obt, format: base_checker.obt.dev.md). Load after
+   obt/checkers/proof_words.ML, base_recorder.ML, the files
    with the theorems, and base_deduction.ML once more. Untrusted: the checker checks the proofs, and
    tools/check_base_in_obt.py compares the theorems that it prints with those of BasePedestal.
 
@@ -12,38 +13,9 @@ struct
     open BaseLanguage
     structure R = BaseRecorder
     structure I = BaseInstances
+    val (number, name) = (ProofWords.number, ProofWords.name)
+    fun digits n = ProofWords.digits (IntInf.fromInt n)
   in
-    (* A proof, a formula and a term are nodes: an instruction and the nodes that stand before it. Equal nodes have one
-       number, so what occurs twice is written once. *)
-    datatype node = Node of {word : string, parts : int list}
-    fun hash (Node {word, parts}) =
-      List.foldl (fn (i, h) => Word.fromInt i + h * 0w1000003) (CharVector.foldl (fn (c, h) => Word.fromInt (Char.ord c) + h * 0w31) 0w7 word) parts
-    val buckets = 262144
-    val table : (node * int) list array = Array.array (buckets, [])
-    val nodes : node array ref = ref (Array.array (1024, Node {word = "", parts = []}))
-    val count = ref 0
-    fun number word parts =
-      let
-        val node = Node {word = word, parts = parts}
-        val b = Word.toInt (Word.mod (hash node, Word.fromInt buckets))
-        val l = Array.sub (table, b)
-      in
-        case List.find (fn (m, _) => m = node) l of
-          SOME (_, i) => i
-        | NONE =>
-            let
-              val i = !count
-              val size = Array.length (!nodes)
-              val _ = if i < size then ()
-                      else let val more = Array.array (2 * size, node) in Array.copy {src = !nodes, dst = more, di = 0}; nodes := more end
-            in Array.update (!nodes, i, node); Array.update (table, b, (node, i) :: l); count := i + 1; i end
-      end
-
-    fun name x =
-      if x = "" orelse CharVector.exists (fn c => Char.ord c < 33) x then raise BASE ("a name with a blank: " ^ x)
-      else number ("'" ^ x) []
-    fun digits n = number (Int.toString n) []
-
     fun term t =
       case t of
         Bound n => number "bound" [digits n]
@@ -122,34 +94,13 @@ struct
     and parts (Imp (Imp (p, Imp (q, Bot)), Bot)) = (p, q)
       | parts _ = raise BASE "BaseProofWords: not a conjunction"
 
-    (* The words of the theorems. A node that is used more than once is kept under its number when it is written first. *)
     fun write out (theorems : (string * R.theorem) list) =
       let
-        val roots = List.map (fn (n, t) => (n, theorem t)) theorems
-        val uses = Array.array (!count, 0)
-        fun node i = let val Node n = Array.sub (!nodes, i) in n end
-        fun visit i =
-          let val n = Array.sub (uses, i) in Array.update (uses, i, n + 1); if n = 0 then List.app visit (#parts (node i)) else () end
-        val _ = List.app (visit o #2) roots
-        val keys = Array.array (!count, ~1)
-        val key = ref 0
-        fun put w = TextIO.output (out, w ^ " ")
         fun kind w =
           if List.exists (fn v => v = w) ["bound", "free", "choice", "class"] then ("keepTerm", "term")
           else if List.exists (fn v => v = w) ["bot", "in", "eq", "imp", "all", "meta"] then ("keepForm", "form")
           else ("keepProof", "proof")
-        fun words i =
-          let val {word, parts} = node i in
-            if Array.sub (keys, i) >= 0 then (put (Int.toString (Array.sub (keys, i))); put (#2 (kind word)))
-            else
-              (List.app words parts; put word;
-               if Array.sub (uses, i) > 1 andalso not (List.null parts) then
-                 (Array.update (keys, i, !key); put (Int.toString (!key)); put (#1 (kind word)); key := !key + 1)
-               else ())
-          end
-      in
-        List.app (fn (n, i) => (words i; put ("'" ^ n); TextIO.output (out, "theorem\n"))) roots
-      end
+      in ProofWords.write out kind (List.map (fn (n, t) => ([theorem t], "'" ^ n ^ " theorem")) theorems) end
 
     (* The lines that the checker has to print, from the pedestal: its axioms, then the theorems *)
     fun line (name, p) =

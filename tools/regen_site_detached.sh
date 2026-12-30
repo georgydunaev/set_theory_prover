@@ -396,9 +396,9 @@ exec 8>&-
 NOT_RUN="$(grep -c "^not run: " "${RUN}/gate.log")"
 [ "${NOT_RUN}" = 0 ] || EXTRA="${EXTRA} (${NOT_RUN} tests did not run: gate.log)"
 # [WHY] (operator, 2026-12-19) the large texts (texts/) are outside the gate and checked completely
-# at least once a week, detached: they neither delay nor fail this run.
+# at the full run every two weeks and at a site run more than 6 days after the last check, detached: they neither delay nor fail this run.
 [ ! -d "${S}/texts" ] || python3 "${S}/tools/check_texts.py" --detach --if-older 6
-# the reports of docs/generated/: once a week, detached as well (#8571)
+# the reports of docs/generated/: at the same runs, detached as well (#8571)
 python3 "${S}/tools/write_reports.py" --detach --if-older 6
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
 # pages were published before the gate.

@@ -9,7 +9,7 @@ keeps the one-file bundle of MKTD3 within the part that CakeML should accept, bu
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
 checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
-metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms, definitions and
+metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms and
 theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE; all but MKTD2, a part of
 MKTD3, have a pedestal of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no pedestal and is written down as a theory
@@ -68,7 +68,7 @@ typesets the PDFs with the outputs the tools print.
 # From the root of the set_theory_prover checkout
 bash tools/verify_pedestals.sh             # about 15 minutes: pedestals, MKTD3 library and bootstrap regression slices
 bash tools/verify_pedestals.sh --changed   # only the steps that read a file changed since they passed; needs strace
-bash tools/verify_pedestals.sh --full --because "REASON"   # adds the full MKTD1A library and the slow regression suites
+bash tools/verify_pedestals.sh --full --because "REASON"   # every step, also the full MKTD1A library, and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:

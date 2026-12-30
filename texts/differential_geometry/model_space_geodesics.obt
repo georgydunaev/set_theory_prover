@@ -158,27 +158,6 @@ Schema two_scaled (F : NormedSpace K) (a c d : Scalar) (x u : Vec F)
           (eq_sym (Vec F) (a * c \Scaling_F x) (a \Scaling_F (c \Scaling_F x)) (mul_scaled K F a c x))
           (eq_sym (Vec F) (a * d \Scaling_F u) (a \Scaling_F (d \Scaling_F u)) (mul_scaled K F a d u))) ;
 # the derivatives of the geodesic: its velocity, and - kap times the position
-Schema sum_of_slopes (E : NormedSpace K) (hE : FiniteLike K E) (X Y : Path K E) (t : Scalar) (a b : Vec E)
-    (h : HasSlopeAt K E X t a) (l : HasSlopeAt K E Y t b)
-    : HasSlopeAt K E (fn (r : Scalar) => X r +_E Y r) t (a +_E b) :=
-  (slope_through K (normedProduct K E E) E
-    (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E))
-    (pathPair K E X Y)
-    t
-    (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E))
-    (map_derivative_linear K (normedProduct K E E) E
-      (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E))
-      (sum_linear K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)
-        (fst (first_bounded_linear K E E))
-        (fst (second_bounded_linear K E E)))
-      (vpair K E E (X t) (Y t)))
-    ((((fst (snd (finite_like_product K E E hE hE))) E)
-       (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)))
-      (sum_linear K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)
-        (fst (first_bounded_linear K E E))
-        (fst (second_bounded_linear K E E))))
-    (vpair K E E a b)
-    (pair_slope K E X Y t a b h l)) ;
 Schema multiple_of_slope (E : NormedSpace K) (f : Path K (fieldNormed K)) (t a : Scalar)
     (h : HasSlopeAt K (fieldNormed K) f t a) (y : Vec E)
     : HasSlopeAt K E (fn (r : Scalar) => f r \Scaling_E y) t (a \Scaling_E y) :=
@@ -200,7 +179,7 @@ Schema combination_slope (E : NormedSpace K) (hE : FiniteLike K E) (f g : Path K
     (a \Scaling_E x +_E b \Scaling_E y)
     z
     m
-    (sum_of_slopes K E hE (fn (r : Scalar) => f r \Scaling_E x) (fn (r : Scalar) => g r \Scaling_E y) t
+    (slope_plus K E hE (fn (r : Scalar) => f r \Scaling_E x) (fn (r : Scalar) => g r \Scaling_E y) t
       (a \Scaling_E x)
       (b \Scaling_E y)
       (multiple_of_slope K E f t a h x)
