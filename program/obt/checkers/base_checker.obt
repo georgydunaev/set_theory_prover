@@ -1,0 +1,779 @@
+# program/obt/checkers/base_checker.obt
+# The proof checker of BASE as a program in a theory file: it reads proofs and prints the theorems that they prove.
+# The language, the axioms and the rules are those of program/base/base_pedestal.ML; what differs, the format of the
+# proofs and how to run it: base_checker.obt.dev.md.
+use "../std/decimal.obt";
+
+# ==== the language ====
+
+# Terms and formulas. (bound n): the variable of the binder that is the n-th around it, counted from 0; (free x): a name;
+# (choice t): the element chosen from t; (compr p): the class {x | p}. (meta m ts): the metavariable m of the terms ts.
+Type Form
+  Formation
+    Form : type ;
+    Term : type ;
+  Introduction
+    (n : Nat) |- (bound n) : Term ;
+    (x : String) |- (free x) : Term ;
+    (t : Term) |- (choice t) : Term ;
+    (p : Form) |- (compr p) : Term ;
+    bot : Form ;
+    (s : Term) (t : Term) |- (isin s t) : Form ;
+    (s : Term) (t : Term) |- (equals s t) : Form ;
+    (p : Form) (q : Form) |- (imp p q) : Form ;
+    (p : Form) |- (all p) : Form ;
+    (m : String) (ts : (List Term)) |- (meta m ts) : Form ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# equality of formulas, of terms and of lists of terms
+Const eqForm (p : Form) (q : Form) |- (eqForm p q) : Bool ;
+  and eqTerm (s : Term) (t : Term) |- (eqTerm s t) : Bool ;
+  and eqTerms (ss : (List Term)) (ts : (List Term)) |- (eqTerms ss ts) : Bool ;
+  Computation
+    (eqForm bot bot) =COMP= true : Bool ;
+    (b1 : Term) (b2 : Term) |- (eqForm bot (isin b1 b2)) =COMP= false : Bool ;
+    (b1 : Term) (b2 : Term) |- (eqForm bot (equals b1 b2)) =COMP= false : Bool ;
+    (b1 : Form) (b2 : Form) |- (eqForm bot (imp b1 b2)) =COMP= false : Bool ;
+    (b1 : Form) |- (eqForm bot (all b1)) =COMP= false : Bool ;
+    (b1 : String) (b2 : (List Term)) |- (eqForm bot (meta b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) |- (eqForm (isin a1 a2) bot) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Term) (b2 : Term) |- (eqForm (isin a1 a2) (isin b1 b2)) =COMP= (andb (eqTerm a1 b1) (eqTerm a2 b2)) : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Term) (b2 : Term) |- (eqForm (isin a1 a2) (equals b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Form) (b2 : Form) |- (eqForm (isin a1 a2) (imp b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Form) |- (eqForm (isin a1 a2) (all b1)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : String) (b2 : (List Term)) |- (eqForm (isin a1 a2) (meta b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) |- (eqForm (equals a1 a2) bot) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Term) (b2 : Term) |- (eqForm (equals a1 a2) (isin b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Term) (b2 : Term) |- (eqForm (equals a1 a2) (equals b1 b2)) =COMP= (andb (eqTerm a1 b1) (eqTerm a2 b2)) : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Form) (b2 : Form) |- (eqForm (equals a1 a2) (imp b1 b2)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : Form) |- (eqForm (equals a1 a2) (all b1)) =COMP= false : Bool ;
+    (a1 : Term) (a2 : Term) (b1 : String) (b2 : (List Term)) |- (eqForm (equals a1 a2) (meta b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (a2 : Form) |- (eqForm (imp a1 a2) bot) =COMP= false : Bool ;
+    (a1 : Form) (a2 : Form) (b1 : Term) (b2 : Term) |- (eqForm (imp a1 a2) (isin b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (a2 : Form) (b1 : Term) (b2 : Term) |- (eqForm (imp a1 a2) (equals b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (a2 : Form) (b1 : Form) (b2 : Form) |- (eqForm (imp a1 a2) (imp b1 b2)) =COMP= (andb (eqForm a1 b1) (eqForm a2 b2)) : Bool ;
+    (a1 : Form) (a2 : Form) (b1 : Form) |- (eqForm (imp a1 a2) (all b1)) =COMP= false : Bool ;
+    (a1 : Form) (a2 : Form) (b1 : String) (b2 : (List Term)) |- (eqForm (imp a1 a2) (meta b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) |- (eqForm (all a1) bot) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Term) (b2 : Term) |- (eqForm (all a1) (isin b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Term) (b2 : Term) |- (eqForm (all a1) (equals b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Form) (b2 : Form) |- (eqForm (all a1) (imp b1 b2)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Form) |- (eqForm (all a1) (all b1)) =COMP= (eqForm a1 b1) : Bool ;
+    (a1 : Form) (b1 : String) (b2 : (List Term)) |- (eqForm (all a1) (meta b1 b2)) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) |- (eqForm (meta a1 a2) bot) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) (b1 : Term) (b2 : Term) |- (eqForm (meta a1 a2) (isin b1 b2)) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) (b1 : Term) (b2 : Term) |- (eqForm (meta a1 a2) (equals b1 b2)) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) (b1 : Form) (b2 : Form) |- (eqForm (meta a1 a2) (imp b1 b2)) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) (b1 : Form) |- (eqForm (meta a1 a2) (all b1)) =COMP= false : Bool ;
+    (a1 : String) (a2 : (List Term)) (b1 : String) (b2 : (List Term)) |- (eqForm (meta a1 a2) (meta b1 b2)) =COMP= (andb (eqString a1 b1) (eqTerms a2 b2)) : Bool ;
+    (a1 : Nat) (b1 : Nat) |- (eqTerm (bound a1) (bound b1)) =COMP= (eqNat a1 b1) : Bool ;
+    (a1 : Nat) (b1 : String) |- (eqTerm (bound a1) (free b1)) =COMP= false : Bool ;
+    (a1 : Nat) (b1 : Term) |- (eqTerm (bound a1) (choice b1)) =COMP= false : Bool ;
+    (a1 : Nat) (b1 : Form) |- (eqTerm (bound a1) (compr b1)) =COMP= false : Bool ;
+    (a1 : String) (b1 : Nat) |- (eqTerm (free a1) (bound b1)) =COMP= false : Bool ;
+    (a1 : String) (b1 : String) |- (eqTerm (free a1) (free b1)) =COMP= (eqString a1 b1) : Bool ;
+    (a1 : String) (b1 : Term) |- (eqTerm (free a1) (choice b1)) =COMP= false : Bool ;
+    (a1 : String) (b1 : Form) |- (eqTerm (free a1) (compr b1)) =COMP= false : Bool ;
+    (a1 : Term) (b1 : Nat) |- (eqTerm (choice a1) (bound b1)) =COMP= false : Bool ;
+    (a1 : Term) (b1 : String) |- (eqTerm (choice a1) (free b1)) =COMP= false : Bool ;
+    (a1 : Term) (b1 : Term) |- (eqTerm (choice a1) (choice b1)) =COMP= (eqTerm a1 b1) : Bool ;
+    (a1 : Term) (b1 : Form) |- (eqTerm (choice a1) (compr b1)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Nat) |- (eqTerm (compr a1) (bound b1)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : String) |- (eqTerm (compr a1) (free b1)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Term) |- (eqTerm (compr a1) (choice b1)) =COMP= false : Bool ;
+    (a1 : Form) (b1 : Form) |- (eqTerm (compr a1) (compr b1)) =COMP= (eqForm a1 b1) : Bool ;
+    (eqTerms (nil Term) (nil Term)) =COMP= true : Bool ;
+    (t : Term) (ts : (List Term)) |- (eqTerms (nil Term) (cons Term t ts)) =COMP= false : Bool ;
+    (s : Term) (ss : (List Term)) |- (eqTerms (cons Term s ss) (nil Term)) =COMP= false : Bool ;
+    (s : Term) (ss : (List Term)) (t : Term) (ts : (List Term)) |- (eqTerms (cons Term s ss) (cons Term t ts)) =COMP= (andb (eqTerm s t) (eqTerms ss ts)) : Bool ;
+End ;
+
+# [WHY] A premise that stands twice on the left side is compared by the runtime, which sees at once that two parts are the
+# same object in memory. The second rule covers the first one: (eqForm p p) is true for every formula p.
+Const sameForm (p : Form) (q : Form) |- (sameForm p q) : Bool ;
+  Computation
+    (p : Form) |- (sameForm p p) =COMP= true : Bool ;
+    (p : Form) (q : Form) |- (sameForm p q) =COMP= (eqForm p q) : Bool ;
+End ;
+
+# (mapForm b f d p): p with (b k n) for each (bound n) and (f k x) for each (free x), where k is d and the number of
+# binders above that place
+Const mapForm (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (p : Form) |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d p) : Form ;
+  and mapTerm (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (t : Term) |- (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t) : Term ;
+  and mapTerms (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (ts : (List Term)) |- (mapTerms (k. n. (b k n)) (k. x. (f k x)) d ts) : (List Term) ;
+  Computation
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat)
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d bot) =COMP= bot : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (s : Term) (t : Term)
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d (isin s t))
+         =COMP= (isin (mapTerm (k. n. (b k n)) (k. x. (f k x)) d s) (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t)) : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (s : Term) (t : Term)
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d (equals s t))
+         =COMP= (equals (mapTerm (k. n. (b k n)) (k. x. (f k x)) d s) (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t)) : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (p : Form) (q : Form)
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d (imp p q))
+         =COMP= (imp (mapForm (k. n. (b k n)) (k. x. (f k x)) d p) (mapForm (k. n. (b k n)) (k. x. (f k x)) d q)) : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (p : Form)
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d (all p)) =COMP= (all (mapForm (k. n. (b k n)) (k. x. (f k x)) (succ d) p)) : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (m : String) (ts : (List Term))
+      |- (mapForm (k. n. (b k n)) (k. x. (f k x)) d (meta m ts)) =COMP= (meta m (mapTerms (k. n. (b k n)) (k. x. (f k x)) d ts)) : Form ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (n : Nat)
+      |- (mapTerm (k. n. (b k n)) (k. x. (f k x)) d (bound n)) =COMP= (b d n) : Term ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (x : String)
+      |- (mapTerm (k. n. (b k n)) (k. x. (f k x)) d (free x)) =COMP= (f d x) : Term ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (t : Term)
+      |- (mapTerm (k. n. (b k n)) (k. x. (f k x)) d (choice t)) =COMP= (choice (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t)) : Term ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (p : Form)
+      |- (mapTerm (k. n. (b k n)) (k. x. (f k x)) d (compr p)) =COMP= (compr (mapForm (k. n. (b k n)) (k. x. (f k x)) (succ d) p)) : Term ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat)
+      |- (mapTerms (k. n. (b k n)) (k. x. (f k x)) d (nil Term)) =COMP= (nil Term) : (List Term) ;
+    (b (k : Nat) (n : Nat) : Term) (f (k : Nat) (x : String) : Term) (d : Nat) (t : Term) (ts : (List Term))
+      |- (mapTerms (k. n. (b k n)) (k. x. (f k x)) d (cons Term t ts))
+         =COMP= (cons Term (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t) (mapTerms (k. n. (b k n)) (k. x. (f k x)) d ts)) : (List Term) ;
+End ;
+
+# (closedForm d p): each bound variable of p has its binder in p or is one of d binders around p
+Const closedForm (d : Nat) (p : Form) |- (closedForm d p) : Bool ;
+  and closedTerm (d : Nat) (t : Term) |- (closedTerm d t) : Bool ;
+  and closedTerms (d : Nat) (ts : (List Term)) |- (closedTerms d ts) : Bool ;
+  Computation
+    (d : Nat) |- (closedForm d bot) =COMP= true : Bool ;
+    (d : Nat) (s : Term) (t : Term) |- (closedForm d (isin s t)) =COMP= (andb (closedTerm d s) (closedTerm d t)) : Bool ;
+    (d : Nat) (s : Term) (t : Term) |- (closedForm d (equals s t)) =COMP= (andb (closedTerm d s) (closedTerm d t)) : Bool ;
+    (d : Nat) (p : Form) (q : Form) |- (closedForm d (imp p q)) =COMP= (andb (closedForm d p) (closedForm d q)) : Bool ;
+    (d : Nat) (p : Form) |- (closedForm d (all p)) =COMP= (closedForm (succ d) p) : Bool ;
+    (d : Nat) (m : String) (ts : (List Term)) |- (closedForm d (meta m ts)) =COMP= (closedTerms d ts) : Bool ;
+    (d : Nat) (n : Nat) |- (closedTerm d (bound n)) =COMP= (lt n d) : Bool ;
+    (d : Nat) (x : String) |- (closedTerm d (free x)) =COMP= true : Bool ;
+    (d : Nat) (t : Term) |- (closedTerm d (choice t)) =COMP= (closedTerm d t) : Bool ;
+    (d : Nat) (p : Form) |- (closedTerm d (compr p)) =COMP= (closedForm (succ d) p) : Bool ;
+    (d : Nat) |- (closedTerms d (nil Term)) =COMP= true : Bool ;
+    (d : Nat) (t : Term) (ts : (List Term)) |- (closedTerms d (cons Term t ts)) =COMP= (andb (closedTerm d t) (closedTerms d ts)) : Bool ;
+End ;
+
+# the name x occurs in p
+Const occursForm (x : String) (p : Form) |- (occursForm x p) : Bool ;
+  and occursTerm (x : String) (t : Term) |- (occursTerm x t) : Bool ;
+  and occursTerms (x : String) (ts : (List Term)) |- (occursTerms x ts) : Bool ;
+  Computation
+    (x : String) |- (occursForm x bot) =COMP= false : Bool ;
+    (x : String) (s : Term) (t : Term) |- (occursForm x (isin s t)) =COMP= (orb (occursTerm x s) (occursTerm x t)) : Bool ;
+    (x : String) (s : Term) (t : Term) |- (occursForm x (equals s t)) =COMP= (orb (occursTerm x s) (occursTerm x t)) : Bool ;
+    (x : String) (p : Form) (q : Form) |- (occursForm x (imp p q)) =COMP= (orb (occursForm x p) (occursForm x q)) : Bool ;
+    (x : String) (p : Form) |- (occursForm x (all p)) =COMP= (occursForm x p) : Bool ;
+    (x : String) (m : String) (ts : (List Term)) |- (occursForm x (meta m ts)) =COMP= (occursTerms x ts) : Bool ;
+    (x : String) (n : Nat) |- (occursTerm x (bound n)) =COMP= false : Bool ;
+    (x : String) (y : String) |- (occursTerm x (free y)) =COMP= (eqString x y) : Bool ;
+    (x : String) (t : Term) |- (occursTerm x (choice t)) =COMP= (occursTerm x t) : Bool ;
+    (x : String) (p : Form) |- (occursTerm x (compr p)) =COMP= (occursForm x p) : Bool ;
+    (x : String) |- (occursTerms x (nil Term)) =COMP= false : Bool ;
+    (x : String) (t : Term) (ts : (List Term)) |- (occursTerms x (cons Term t ts)) =COMP= (orb (occursTerm x t) (occursTerms x ts)) : Bool ;
+End ;
+
+# ==== putting terms and formulas in place of names and metavariables ====
+
+# p with the variable of a new binder in place of the name x
+abbrevTerm abstract (x : String) (p : Form) : Form
+  := (mapForm (d. n. (bound n)) (d. y. (ite Term (eqString x y) (bound d) (free y))) 0 p) ;
+
+# t in a place below e more binders
+abbrevTerm shift (e : Nat) (t : Term) : Term
+  := (mapTerm (d. n. (ite Term (lt n d) (bound n) (bound (plus n e)))) (d. y. (free y)) 0 t) ;
+
+# the term of ts in the place where x stands in xs, below e binders; the name x if it is not in xs
+Const valueOf (xs : (List String)) (ts : (List Term)) (e : Nat) (x : String) |- (valueOf xs ts e x) : Term ;
+  Computation
+    (ts : (List Term)) (e : Nat) (x : String) |- (valueOf (nil String) ts e x) =COMP= (free x) : Term ;
+    (y : String) (xs : (List String)) (e : Nat) (x : String) |- (valueOf (cons String y xs) (nil Term) e x) =COMP= (free x) : Term ;
+    (y : String) (xs : (List String)) (t : Term) (ts : (List Term)) (e : Nat) (x : String)
+      |- (valueOf (cons String y xs) (cons Term t ts) e x) =COMP= (ite Term (eqString y x) (shift e t) (valueOf xs ts e x)) : Term ;
+End ;
+
+# p with the terms ts in place of the names xs, all at once
+abbrevTerm put (xs : (List String)) (ts : (List Term)) (p : Form) : Form
+  := (mapForm (d. n. (bound n)) (d. x. (valueOf xs ts d x)) 0 p) ;
+
+# p with the formula body, a formula about the names xs, in place of the metavariable m
+Const putMeta (m : String) (xs : (List String)) (body : Form) (p : Form) |- (putMeta m xs body p) : Form ;
+  and putMetaTerm (m : String) (xs : (List String)) (body : Form) (t : Term) |- (putMetaTerm m xs body t) : Term ;
+  and putMetaTerms (m : String) (xs : (List String)) (body : Form) (ts : (List Term)) |- (putMetaTerms m xs body ts) : (List Term) ;
+  Computation
+    (m : String) (xs : (List String)) (body : Form) |- (putMeta m xs body bot) =COMP= bot : Form ;
+    (m : String) (xs : (List String)) (body : Form) (s : Term) (t : Term)
+      |- (putMeta m xs body (isin s t)) =COMP= (isin (putMetaTerm m xs body s) (putMetaTerm m xs body t)) : Form ;
+    (m : String) (xs : (List String)) (body : Form) (s : Term) (t : Term)
+      |- (putMeta m xs body (equals s t)) =COMP= (equals (putMetaTerm m xs body s) (putMetaTerm m xs body t)) : Form ;
+    (m : String) (xs : (List String)) (body : Form) (p : Form) (q : Form)
+      |- (putMeta m xs body (imp p q)) =COMP= (imp (putMeta m xs body p) (putMeta m xs body q)) : Form ;
+    (m : String) (xs : (List String)) (body : Form) (p : Form) |- (putMeta m xs body (all p)) =COMP= (all (putMeta m xs body p)) : Form ;
+    (m : String) (xs : (List String)) (body : Form) (n : String) (ts : (List Term))
+      |- (putMeta m xs body (meta n ts))
+         =COMP= (ite Form (eqString m n) (put xs (putMetaTerms m xs body ts) body) (meta n (putMetaTerms m xs body ts))) : Form ;
+    (m : String) (xs : (List String)) (body : Form) (n : Nat) |- (putMetaTerm m xs body (bound n)) =COMP= (bound n) : Term ;
+    (m : String) (xs : (List String)) (body : Form) (x : String) |- (putMetaTerm m xs body (free x)) =COMP= (free x) : Term ;
+    (m : String) (xs : (List String)) (body : Form) (t : Term) |- (putMetaTerm m xs body (choice t)) =COMP= (choice (putMetaTerm m xs body t)) : Term ;
+    (m : String) (xs : (List String)) (body : Form) (p : Form) |- (putMetaTerm m xs body (compr p)) =COMP= (compr (putMeta m xs body p)) : Term ;
+    (m : String) (xs : (List String)) (body : Form) |- (putMetaTerms m xs body (nil Term)) =COMP= (nil Term) : (List Term) ;
+    (m : String) (xs : (List String)) (body : Form) (t : Term) (ts : (List Term))
+      |- (putMetaTerms m xs body (cons Term t ts)) =COMP= (cons Term (putMetaTerm m xs body t) (putMetaTerms m xs body ts)) : (List Term) ;
+End ;
+
+# the metavariable m has n arguments wherever it stands in p
+Const arityForm (m : String) (n : Nat) (p : Form) |- (arityForm m n p) : Bool ;
+  and arityTerm (m : String) (n : Nat) (t : Term) |- (arityTerm m n t) : Bool ;
+  and arityTerms (m : String) (n : Nat) (ts : (List Term)) |- (arityTerms m n ts) : Bool ;
+  Computation
+    (m : String) (n : Nat) |- (arityForm m n bot) =COMP= true : Bool ;
+    (m : String) (n : Nat) (s : Term) (t : Term) |- (arityForm m n (isin s t)) =COMP= (andb (arityTerm m n s) (arityTerm m n t)) : Bool ;
+    (m : String) (n : Nat) (s : Term) (t : Term) |- (arityForm m n (equals s t)) =COMP= (andb (arityTerm m n s) (arityTerm m n t)) : Bool ;
+    (m : String) (n : Nat) (p : Form) (q : Form) |- (arityForm m n (imp p q)) =COMP= (andb (arityForm m n p) (arityForm m n q)) : Bool ;
+    (m : String) (n : Nat) (p : Form) |- (arityForm m n (all p)) =COMP= (arityForm m n p) : Bool ;
+    (m : String) (n : Nat) (l : String) (ts : (List Term))
+      |- (arityForm m n (meta l ts)) =COMP= (andb (arityTerms m n ts) (ite Bool (eqString m l) (eqNat (length Term ts) n) true)) : Bool ;
+    (m : String) (n : Nat) (k : Nat) |- (arityTerm m n (bound k)) =COMP= true : Bool ;
+    (m : String) (n : Nat) (x : String) |- (arityTerm m n (free x)) =COMP= true : Bool ;
+    (m : String) (n : Nat) (t : Term) |- (arityTerm m n (choice t)) =COMP= (arityTerm m n t) : Bool ;
+    (m : String) (n : Nat) (p : Form) |- (arityTerm m n (compr p)) =COMP= (arityForm m n p) : Bool ;
+    (m : String) (n : Nat) |- (arityTerms m n (nil Term)) =COMP= true : Bool ;
+    (m : String) (n : Nat) (t : Term) (ts : (List Term)) |- (arityTerms m n (cons Term t ts)) =COMP= (andb (arityTerm m n t) (arityTerms m n ts)) : Bool ;
+End ;
+
+Const inNames (x : String) (ys : (List String)) |- (inNames x ys) : Bool ;
+  Computation
+    (x : String) |- (inNames x (nil String)) =COMP= false : Bool ;
+    (x : String) (y : String) (ys : (List String)) |- (inNames x (cons String y ys)) =COMP= (orb (eqString x y) (inNames x ys)) : Bool ;
+End ;
+
+Const distinctNames (xs : (List String)) |- (distinctNames xs) : Bool ;
+  Computation
+    (distinctNames (nil String)) =COMP= true : Bool ;
+    (x : String) (xs : (List String)) |- (distinctNames (cons String x xs)) =COMP= (andb (notb (inNames x xs)) (distinctNames xs)) : Bool ;
+End ;
+
+# ==== the notations in which the axioms are written ====
+
+abbrevTerm neg (p : Form) : Form := (imp p bot) ;
+abbrevTerm conj (p : Form) (q : Form) : Form := (neg (imp p (neg q))) ;
+abbrevTerm disj (p : Form) (q : Form) : Form := (imp (neg p) q) ;
+abbrevTerm iff (p : Form) (q : Form) : Form := (conj (imp p q) (imp q p)) ;
+abbrevTerm forAll (x : String) (p : Form) : Form := (all (abstract x p)) ;
+abbrevTerm exists (x : String) (p : Form) : Form := (neg (all (neg (abstract x p)))) ;
+abbrevTerm class (x : String) (p : Form) : Term := (compr (abstract x p)) ;
+
+# [WHY] A definition with parameters puts its arguments into the finished formula, so that no binder of the definition
+# catches a name of an argument.
+abbrevTerm put1 (x : String) (t : Term) (p : Form) : Form := (put (cons String x (nil String)) (cons Term t (nil Term)) p) ;
+abbrevTerm put2 (x : String) (s : Term) (y : String) (t : Term) (p : Form) : Form
+  := (put (cons String x (cons String y (nil String))) (cons Term s (cons Term t (nil Term))) p) ;
+abbrevTerm termPut1 (x : String) (t : Term) (u : Term) : Term
+  := (mapTerm (d. n. (bound n)) (d. y. (valueOf (cons String x (nil String)) (cons Term t (nil Term)) d y)) 0 u) ;
+abbrevTerm termPut2 (x : String) (s : Term) (y : String) (t : Term) (u : Term) : Term
+  := (mapTerm (d. n. (bound n)) (d. z. (valueOf (cons String x (cons String y (nil String))) (cons Term s (cons Term t (nil Term))) d z)) 0 u) ;
+
+abbrevTerm isSet (t : Term) : Form := (put1 "x" t (exists "y" (isin (free "x") (free "y")))) ;
+abbrevTerm allSet (x : String) (p : Form) : Form := (forAll x (imp (isSet (free x)) p)) ;
+abbrevTerm existsSet (x : String) (p : Form) : Form := (exists x (conj (isSet (free x)) p)) ;
+abbrevTerm allIn (x : String) (a : Term) (p : Form) : Form := (forAll x (imp (isin (free x) a) p)) ;
+abbrevTerm existsIn (x : String) (a : Term) (p : Form) : Form := (exists x (conj (isin (free x) a) p)) ;
+abbrevTerm subclass (s : Term) (t : Term) : Form := (put2 "a" s "b" t (allIn "x" (free "a") (isin (free "x") (free "b")))) ;
+
+abbrevTerm emptyClass : Term := (class "x" bot) ;
+abbrevTerm upair (s : Term) (t : Term) : Term
+  := (termPut2 "a" s "b" t (class "x" (disj (equals (free "x") (free "a")) (equals (free "x") (free "b"))))) ;
+abbrevTerm orderedPair (s : Term) (t : Term) : Term := (upair (upair s s) (upair s t)) ;
+abbrevTerm unionOf (t : Term) : Term := (termPut1 "a" t (class "x" (existsIn "y" (free "a") (isin (free "x") (free "y"))))) ;
+abbrevTerm powerOf (t : Term) : Term := (termPut1 "a" t (class "x" (subclass (free "x") (free "a")))) ;
+abbrevTerm imageOf (s : Term) (t : Term) : Term
+  := (termPut2 "f" s "a" t (class "y" (existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f"))))) ;
+abbrevTerm successorOf (t : Term) : Term
+  := (termPut1 "a" t (class "x" (disj (isin (free "x") (free "a")) (equals (free "x") (free "a"))))) ;
+
+abbrevTerm isSingleValued (t : Term) : Form
+  := (put1 "f" t (allSet "x" (allSet "y" (allSet "z"
+       (imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f")))
+            (equals (free "y") (free "z"))))))) ;
+abbrevTerm isInductive (t : Term) : Form
+  := (put1 "a" t (conj (isin emptyClass (free "a")) (allIn "x" (free "a") (isin (successorOf (free "x")) (free "a"))))) ;
+abbrevTerm omegaClass : Term := (class "x" (forAll "q" (imp (isInductive (free "q")) (isin (free "x") (free "q"))))) ;
+abbrevTerm isOneToOne (t : Term) : Form
+  := (put1 "g" t (allSet "x" (allSet "y" (allSet "z"
+       (imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g")))
+            (equals (free "x") (free "y"))))))) ;
+abbrevTerm injects (s : Term) (t : Term) : Form
+  := (put2 "a" s "b" t (exists "g" (conj (isSingleValued (free "g")) (conj (isOneToOne (free "g"))
+       (allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g")))))))) ;
+abbrevTerm isTransitive (t : Term) : Form := (put1 "u" t (allIn "x" (free "u") (subclass (free "x") (free "u")))) ;
+abbrevTerm isHereditary (t : Term) : Form
+  := (put1 "u" t (allIn "x" (free "u") (forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "u")))))) ;
+abbrevTerm isPowerful (t : Term) : Form := (put1 "u" t (allIn "x" (free "u") (isin (powerOf (free "x")) (free "u")))) ;
+abbrevTerm isPairful (t : Term) : Form
+  := (put1 "u" t (allIn "x" (free "u") (allIn "y" (free "u") (isin (upair (free "x") (free "y")) (free "u"))))) ;
+abbrevTerm isTight (t : Term) : Form
+  := (put1 "u" t (forAll "b" (imp (subclass (free "b") (free "u")) (iff (neg (injects (free "u") (free "b"))) (isin (free "b") (free "u")))))) ;
+abbrevTerm isUniverse (t : Term) : Form
+  := (put1 "u" t (conj (isin omegaClass (free "u")) (conj (isTransitive (free "u")) (conj (isHereditary (free "u"))
+       (conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u")))))))) ;
+
+# ==== the axioms ====
+
+abbrevTerm mP : Form := (meta "P" (nil Term)) ;
+abbrevTerm mQ : Form := (meta "Q" (nil Term)) ;
+abbrevTerm mR : Form := (meta "R" (nil Term)) ;
+abbrevTerm mF (t : Term) : Form := (meta "F" (cons Term t (nil Term))) ;
+
+# a formula, or the reason why there is none
+Type Answer (A : type)
+  Formation
+    (Answer A) : type ;
+  Introduction
+    (a : A) |- (done A a) : (Answer A) ;
+    (m : String) |- (wrong A m) : (Answer A) ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# name after name, as in logic_axioms and axioms of base_pedestal.ML
+abbrevTerm axiomNamed (x : String) : (Answer Form)
+  := (ite (Answer Form) (eqString x "weakening") (done Form (imp mP (imp mQ mP)))
+     (ite (Answer Form) (eqString x "frege") (done Form (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR))))
+     (ite (Answer Form) (eqString x "double_negation") (done Form (imp (neg (neg mP)) mP))
+     (ite (Answer Form) (eqString x "instantiation") (done Form (imp (forAll "x" (mF (free "x"))) (mF (free "y"))))
+     (ite (Answer Form) (eqString x "quantified_implication")
+       (done Form (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))))
+     (ite (Answer Form) (eqString x "refl") (done Form (equals (free "x") (free "x")))
+     (ite (Answer Form) (eqString x "leibniz") (done Form (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y")))))
+     (ite (Answer Form) (eqString x "extensionality")
+       (done Form (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))))))
+     (ite (Answer Form) (eqString x "comprehension_elim")
+       (done Form (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x")))))
+     (ite (Answer Form) (eqString x "comprehension_intro")
+       (done Form (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y")))))))
+     (ite (Answer Form) (eqString x "set_exists") (done Form (exists "x" (isSet (free "x"))))
+     (ite (Answer Form) (eqString x "replacement")
+       (done Form (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a")))))))
+     (ite (Answer Form) (eqString x "union_set") (done Form (allSet "a" (isSet (unionOf (free "a")))))
+     (ite (Answer Form) (eqString x "regularity")
+       (done Form (forAll "a" (imp (exists "u" (isin (free "u") (free "a")))
+         (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))))))
+     (ite (Answer Form) (eqString x "global_choice")
+       (done Form (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x")))))
+     (ite (Answer Form) (eqString x "tarski")
+       (done Form (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u"))))))
+     (wrong Form (cat "no axiom " x)))))))))))))))))) ;
+
+# ==== the rules ====
+
+# (sequent hs p): p is proved from the hypotheses hs, each of which is in the list once
+Type Sequent
+  Formation
+    Sequent : type ;
+  Introduction
+    (hs : (List Form)) (p : Form) |- (sequent hs p) : Sequent ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+Const inForms (p : Form) (hs : (List Form)) |- (inForms p hs) : Bool ;
+  Computation
+    (p : Form) |- (inForms p (nil Form)) =COMP= false : Bool ;
+    (p : Form) (h : Form) (hs : (List Form)) |- (inForms p (cons Form h hs)) =COMP= (orb (sameForm p h) (inForms p hs)) : Bool ;
+End ;
+
+# hs without p
+Const without (p : Form) (hs : (List Form)) |- (without p hs) : (List Form) ;
+  Computation
+    (p : Form) |- (without p (nil Form)) =COMP= (nil Form) : (List Form) ;
+    (p : Form) (h : Form) (hs : (List Form))
+      |- (without p (cons Form h hs)) =COMP= (ite (List Form) (sameForm p h) (without p hs) (cons Form h (without p hs))) : (List Form) ;
+End ;
+
+# the hypotheses of two proofs together
+Const join (hs : (List Form)) (ks : (List Form)) |- (join hs ks) : (List Form) ;
+  Computation
+    (ks : (List Form)) |- (join (nil Form) ks) =COMP= ks : (List Form) ;
+    (h : Form) (hs : (List Form)) (ks : (List Form))
+      |- (join (cons Form h hs) ks) =COMP= (ite (List Form) (inForms h ks) (join hs ks) (cons Form h (join hs ks))) : (List Form) ;
+End ;
+
+Const occursForms (x : String) (hs : (List Form)) |- (occursForms x hs) : Bool ;
+  Computation
+    (x : String) |- (occursForms x (nil Form)) =COMP= false : Bool ;
+    (x : String) (h : Form) (hs : (List Form)) |- (occursForms x (cons Form h hs)) =COMP= (orb (occursForm x h) (occursForms x hs)) : Bool ;
+End ;
+
+# an axiom, by name
+Const axiomProof (a : (Answer Form)) |- (axiomProof a) : (Answer Sequent) ;
+  Computation
+    (p : Form) |- (axiomProof (done Form p)) =COMP= (done Sequent (sequent (nil Form) p)) : (Answer Sequent) ;
+    (m : String) |- (axiomProof (wrong Form m)) =COMP= (wrong Sequent m) : (Answer Sequent) ;
+End ;
+
+# p |- p
+abbrevTerm assume (p : Form) : (Answer Sequent)
+  := (ite (Answer Sequent) (closedForm 0 p) (done Sequent (sequent (cons Form p (nil Form)) p)) (wrong Sequent "assume: not a well-formed formula")) ;
+
+# H |- q   gives   H without p |- p --> q
+Const impI (p : Form) (s : Sequent) |- (impI p s) : (Answer Sequent) ;
+  Computation
+    (p : Form) (hs : (List Form)) (q : Form)
+      |- (impI p (sequent hs q))
+         =COMP= (ite (Answer Sequent) (closedForm 0 p) (done Sequent (sequent (without p hs) (imp p q))) (wrong Sequent "impI: not a well-formed formula")) : (Answer Sequent) ;
+End ;
+
+# H |- p --> q   and   K |- p   give   H, K |- q
+Const impE (s : Sequent) (t : Sequent) |- (impE s t) : (Answer Sequent) ;
+  Computation
+    (hs : (List Form)) (p : Form) (q : Form) (ks : (List Form)) (r : Form)
+      |- (impE (sequent hs (imp p q)) (sequent ks r))
+         =COMP= (ite (Answer Sequent) (sameForm p r) (done Sequent (sequent (join hs ks) q)) (wrong Sequent "impE: the antecedent differs")) : (Answer Sequent) ;
+    (hs : (List Form)) (t : Sequent) |- (impE (sequent hs bot) t) =COMP= (wrong Sequent "impE: not an implication") : (Answer Sequent) ;
+    (hs : (List Form)) (a : Term) (b : Term) (t : Sequent) |- (impE (sequent hs (isin a b)) t) =COMP= (wrong Sequent "impE: not an implication") : (Answer Sequent) ;
+    (hs : (List Form)) (a : Term) (b : Term) (t : Sequent) |- (impE (sequent hs (equals a b)) t) =COMP= (wrong Sequent "impE: not an implication") : (Answer Sequent) ;
+    (hs : (List Form)) (p : Form) (t : Sequent) |- (impE (sequent hs (all p)) t) =COMP= (wrong Sequent "impE: not an implication") : (Answer Sequent) ;
+    (hs : (List Form)) (m : String) (ts : (List Term)) (t : Sequent) |- (impE (sequent hs (meta m ts)) t) =COMP= (wrong Sequent "impE: not an implication") : (Answer Sequent) ;
+End ;
+
+# H |- p   gives   H |- all x. p, if x is in no hypothesis
+Const allI (x : String) (s : Sequent) |- (allI x s) : (Answer Sequent) ;
+  Computation
+    (x : String) (hs : (List Form)) (p : Form)
+      |- (allI x (sequent hs p))
+         =COMP= (ite (Answer Sequent) (occursForms x hs) (wrong Sequent (cat "allI: a hypothesis is about " x)) (done Sequent (sequent hs (forAll x p)))) : (Answer Sequent) ;
+End ;
+
+# |- p   gives   |- p with t in place of the name x
+Const instTerm (x : String) (t : Term) (s : Sequent) |- (instTerm x t s) : (Answer Sequent) ;
+  Computation
+    (x : String) (t : Term) (p : Form)
+      |- (instTerm x t (sequent (nil Form) p))
+         =COMP= (ite (Answer Sequent) (closedTerm 0 t) (done Sequent (sequent (nil Form) (put1 x t p))) (wrong Sequent "instTerm: not a well-formed term")) : (Answer Sequent) ;
+    (x : String) (t : Term) (h : Form) (hs : (List Form)) (p : Form)
+      |- (instTerm x t (sequent (cons Form h hs) p)) =COMP= (wrong Sequent "instTerm: hypotheses are left") : (Answer Sequent) ;
+End ;
+
+# |- p   gives   |- p with body, a formula about the names xs, in place of the metavariable m
+Const instMeta (m : String) (xs : (List String)) (body : Form) (s : Sequent) |- (instMeta m xs body s) : (Answer Sequent) ;
+  Computation
+    (m : String) (xs : (List String)) (body : Form) (p : Form)
+      |- (instMeta m xs body (sequent (nil Form) p))
+         =COMP= (ite (Answer Sequent) (andb (closedForm 0 body) (distinctNames xs))
+                  (ite (Answer Sequent) (arityForm m (length String xs) p) (done Sequent (sequent (nil Form) (putMeta m xs body p)))
+                    (wrong Sequent (cat "instMeta: another arity of " m)))
+                  (wrong Sequent "instMeta: not a well-formed formula or repeated parameters")) : (Answer Sequent) ;
+    (m : String) (xs : (List String)) (body : Form) (h : Form) (hs : (List Form)) (p : Form)
+      |- (instMeta m xs body (sequent (cons Form h hs) p)) =COMP= (wrong Sequent "instMeta: hypotheses are left") : (Answer Sequent) ;
+End ;
+
+# ==== formulas as text ====
+
+Const showForm (p : Form) (r : String) |- (showForm p r) : String ;
+  and showTerm (t : Term) (r : String) |- (showTerm t r) : String ;
+  and showTerms (ts : (List Term)) (r : String) |- (showTerms ts r) : String ;
+  Computation
+    (r : String) |- (showForm bot r) =COMP= (cat " bot" r) : String ;
+    (s : Term) (t : Term) (r : String) |- (showForm (isin s t) r) =COMP= (cat " (in" (showTerm s (showTerm t (cat ")" r)))) : String ;
+    (s : Term) (t : Term) (r : String) |- (showForm (equals s t) r) =COMP= (cat " (eq" (showTerm s (showTerm t (cat ")" r)))) : String ;
+    (p : Form) (q : Form) (r : String) |- (showForm (imp p q) r) =COMP= (cat " (imp" (showForm p (showForm q (cat ")" r)))) : String ;
+    (p : Form) (r : String) |- (showForm (all p) r) =COMP= (cat " (all" (showForm p (cat ")" r))) : String ;
+    (m : String) (ts : (List Term)) (r : String) |- (showForm (meta m ts) r) =COMP= (cat " (meta " (cat m (showTerms ts (cat ")" r)))) : String ;
+    (n : Nat) (r : String) |- (showTerm (bound n) r) =COMP= (cat " " (cat (fromCodes (decimal n)) r)) : String ;
+    (x : String) (r : String) |- (showTerm (free x) r) =COMP= (cat " '" (cat x r)) : String ;
+    (t : Term) (r : String) |- (showTerm (choice t) r) =COMP= (cat " (choice" (showTerm t (cat ")" r))) : String ;
+    (p : Form) (r : String) |- (showTerm (compr p) r) =COMP= (cat " (class" (showForm p (cat ")" r))) : String ;
+    (r : String) |- (showTerms (nil Term) r) =COMP= r : String ;
+    (t : Term) (ts : (List Term)) (r : String) |- (showTerms (cons Term t ts) r) =COMP= (showTerm t (showTerms ts r)) : String ;
+End ;
+
+# ==== the words of a proof ====
+
+# (argument x): the name or the number x, for the instruction that follows; (instruction w): any other word
+Type Word
+  Formation
+    Word : type ;
+  Introduction
+    (x : String) |- (argument x) : Word ;
+    (w : String) |- (instruction w) : Word ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevTerm isBlank (c : Nat) : Bool := (lt c 33) ;
+
+# The words of the text with the codes cs, which are separated by blanks. rs: the codes of the word that is being read, the latest
+# first; begun: a word is being read; isArgument: it began with ' or with a digit
+Const wordsOf (begun : Bool) (isArgument : Bool) (rs : (List Nat)) (cs : (List Nat)) |- (wordsOf begun isArgument rs cs) : (List Word) ;
+  and wordOf (isArgument : Bool) (x : String) |- (wordOf isArgument x) : Word ;
+  and reversed (ns : (List Nat)) (rs : (List Nat)) |- (reversed ns rs) : (List Nat) ;
+  Computation
+    (isArgument : Bool) (rs : (List Nat)) |- (wordsOf false isArgument rs (nil Nat)) =COMP= (nil Word) : (List Word) ;
+    (isArgument : Bool) (rs : (List Nat))
+      |- (wordsOf true isArgument rs (nil Nat)) =COMP= (cons Word (wordOf isArgument (fromCodes (reversed (nil Nat) rs))) (nil Word)) : (List Word) ;
+    (isArgument : Bool) (rs : (List Nat)) (c : Nat) (cs : (List Nat))
+      |- (wordsOf false isArgument rs (cons Nat c cs))
+         =COMP= (ite (List Word) (isBlank c) (wordsOf false false (nil Nat) cs)
+                  (ite (List Word) (eqNat c 39) (wordsOf true true (nil Nat) cs)
+                    (wordsOf true (andb (lt 47 c) (lt c 58)) (cons Nat c (nil Nat)) cs))) : (List Word) ;
+    (isArgument : Bool) (rs : (List Nat)) (c : Nat) (cs : (List Nat))
+      |- (wordsOf true isArgument rs (cons Nat c cs))
+         =COMP= (ite (List Word) (isBlank c) (cons Word (wordOf isArgument (fromCodes (reversed (nil Nat) rs))) (wordsOf false false (nil Nat) cs))
+                  (wordsOf true isArgument (cons Nat c rs) cs)) : (List Word) ;
+    (x : String) |- (wordOf true x) =COMP= (argument x) : Word ;
+    (x : String) |- (wordOf false x) =COMP= (instruction x) : Word ;
+    (ns : (List Nat)) |- (reversed ns (nil Nat)) =COMP= ns : (List Nat) ;
+    (ns : (List Nat)) (r : Nat) (rs : (List Nat)) |- (reversed ns (cons Nat r rs)) =COMP= (reversed (cons Nat r ns) rs) : (List Nat) ;
+End ;
+
+# the number with the digits cs after the number n
+Const numberOf (n : Nat) (cs : (List Nat)) |- (numberOf n cs) : Nat ;
+  Computation
+    (n : Nat) |- (numberOf n (nil Nat)) =COMP= n : Nat ;
+    (n : Nat) (c : Nat) (cs : (List Nat)) |- (numberOf n (cons Nat c cs)) =COMP= (numberOf (plus (times 10 n) (minus c 48)) cs) : Nat ;
+End ;
+
+# ==== what is kept for later ====
+
+# A tree of the elements of A with a number: the value at the end of the digits read so far, and a tree for each digit that may follow.
+Type Store (A : type)
+  Formation
+    (Store A) : type ;
+    (Branches A) : type ;
+  Introduction
+    (v : (Answer A)) (bs : (Branches A)) |- (store A v bs) : (Store A) ;
+    (noBranch A) : (Branches A) ;
+    (c : Nat) (s : (Store A)) (bs : (Branches A)) |- (branch A c s bs) : (Branches A) ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevTerm emptyStore (A : type) : (Store A) := (store A (wrong A "ref: nothing is kept under this number") (noBranch A)) ;
+
+Const recallFrom (A : type) (cs : (List Nat)) (s : (Store A)) |- (recallFrom A cs s) : (Answer A) ;
+  and recallBranch (A : type) (c : Nat) (cs : (List Nat)) (bs : (Branches A)) |- (recallBranch A c cs bs) : (Answer A) ;
+  Computation
+    (A : type) (v : (Answer A)) (bs : (Branches A)) |- (recallFrom A (nil Nat) (store A v bs)) =COMP= v : (Answer A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) (v : (Answer A)) (bs : (Branches A))
+      |- (recallFrom A (cons Nat c cs) (store A v bs)) =COMP= (recallBranch A c cs bs) : (Answer A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) |- (recallBranch A c cs (noBranch A)) =COMP= (wrong A "ref: nothing is kept under this number") : (Answer A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) (d : Nat) (s : (Store A)) (bs : (Branches A))
+      |- (recallBranch A c cs (branch A d s bs)) =COMP= (ite (Answer A) (eqNat c d) (recallFrom A cs s) (recallBranch A c cs bs)) : (Answer A) ;
+End ;
+
+Const keepIn (A : type) (cs : (List Nat)) (a : A) (s : (Store A)) |- (keepIn A cs a s) : (Store A) ;
+  and keepBranch (A : type) (c : Nat) (cs : (List Nat)) (a : A) (bs : (Branches A)) |- (keepBranch A c cs a bs) : (Branches A) ;
+  Computation
+    (A : type) (a : A) (v : (Answer A)) (bs : (Branches A)) |- (keepIn A (nil Nat) a (store A v bs)) =COMP= (store A (done A a) bs) : (Store A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) (a : A) (v : (Answer A)) (bs : (Branches A))
+      |- (keepIn A (cons Nat c cs) a (store A v bs)) =COMP= (store A v (keepBranch A c cs a bs)) : (Store A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) (a : A)
+      |- (keepBranch A c cs a (noBranch A)) =COMP= (branch A c (keepIn A cs a (emptyStore A)) (noBranch A)) : (Branches A) ;
+    (A : type) (c : Nat) (cs : (List Nat)) (a : A) (d : Nat) (s : (Store A)) (bs : (Branches A))
+      |- (keepBranch A c cs a (branch A d s bs))
+         =COMP= (ite (Branches A) (eqNat c d) (branch A d (keepIn A cs a s) bs) (branch A d s (keepBranch A c cs a bs))) : (Branches A) ;
+End ;
+
+# ==== the machine that reads a proof ====
+
+# The first element and the rest of a stack are given to k.
+Const take (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A xs (x. rest. (k x rest))) : String ;
+  Computation
+    (A : type) (k (x : A) (rest : (List A)) : String) |- (take A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
+    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
+End ;
+
+# the text r, if no argument is left
+Const finished (xs : (List String)) (r : String) |- (finished xs r) : String ;
+  Computation
+    (r : String) |- (finished (nil String) r) =COMP= r : String ;
+    (x : String) (xs : (List String)) (r : String) |- (finished (cons String x xs) r) =COMP= "error: an instruction has too many arguments\n" : String ;
+End ;
+
+# what a rule gives, or what was kept, is given to k
+Const recalled (A : type) (a : (Answer A)) (k (x : A) : String) |- (recalled A a (x. (k x))) : String ;
+  Computation
+    (A : type) (x : A) (k (x : A) : String) |- (recalled A (done A x) (x. (k x))) =COMP= (k x) : String ;
+    (A : type) (m : String) (k (x : A) : String) |- (recalled A (wrong A m) (x. (k x))) =COMP= (cat "error: " (cat m "\n")) : String ;
+End ;
+
+# the metavariable m of the last n terms of the stack
+Const metaOf (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String) |- (metaOf m n us ts (p. rest. (k p rest))) : String ;
+  Computation
+    (m : String) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String)
+      |- (metaOf m 0 us ts (p. rest. (k p rest))) =COMP= (k (meta m us) ts) : String ;
+    (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String)
+      |- (metaOf m (succ n) us ts (p. rest. (k p rest))) =COMP= (take Term ts (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest))))) : String ;
+End ;
+
+Const reversedNames (ys : (List String)) (xs : (List String)) |- (reversedNames ys xs) : (List String) ;
+  Computation
+    (ys : (List String)) |- (reversedNames ys (nil String)) =COMP= ys : (List String) ;
+    (ys : (List String)) (x : String) (xs : (List String)) |- (reversedNames ys (cons String x xs)) =COMP= (reversedNames (cons String x ys) xs) : (List String) ;
+End ;
+
+# the line of a theorem, then the text r. Only a sequent without hypotheses is a theorem.
+Const theoremText (x : String) (s : Sequent) (r : String) |- (theoremText x s r) : String ;
+  Computation
+    (x : String) (p : Form) (r : String) |- (theoremText x (sequent (nil Form) p) r) =COMP= (cat x (cat " :" (showForm p (cat "\n" r)))) : String ;
+    (x : String) (h : Form) (hs : (List Form)) (p : Form) (r : String)
+      |- (theoremText x (sequent (cons Form h hs) p) r) =COMP= (cat "error: hypotheses are left in " (cat x "\n")) : String ;
+End ;
+
+# The text that is printed for the words ws. xs: the arguments read since the last instruction, the latest first; ts, ps, ss: the
+# stacks of terms, formulas and proofs, the latest first; kt, kp, ks: those that are kept under a number.
+Const run (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (run ws xs ts ps ss kt kp ks) : String ;
+  and obey (w : String) (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (obey w ws xs ts ps ss kt kp ks) : String ;
+  and doProof (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doProof ws xs ts ps ss kt kp ks) : String ;
+  and doForm (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doForm ws xs ts ps ss kt kp ks) : String ;
+  and doImpE (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doImpE ws xs ts ps ss kt kp ks) : String ;
+  and doInstTerm (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doInstTerm ws xs ts ps ss kt kp ks) : String ;
+  and doInstMeta (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doInstMeta ws xs ts ps ss kt kp ks) : String ;
+  and doAxiom (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doAxiom ws xs ts ps ss kt kp ks) : String ;
+  and doImpI (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doImpI ws xs ts ps ss kt kp ks) : String ;
+  and doTerm (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doTerm ws xs ts ps ss kt kp ks) : String ;
+  and doAssume (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doAssume ws xs ts ps ss kt kp ks) : String ;
+  and doFree (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doFree ws xs ts ps ss kt kp ks) : String ;
+  and doBound (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doBound ws xs ts ps ss kt kp ks) : String ;
+  and doImp (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doImp ws xs ts ps ss kt kp ks) : String ;
+  and doIn (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doIn ws xs ts ps ss kt kp ks) : String ;
+  and doAll (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doAll ws xs ts ps ss kt kp ks) : String ;
+  and doEq (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doEq ws xs ts ps ss kt kp ks) : String ;
+  and doBot (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doBot ws xs ts ps ss kt kp ks) : String ;
+  and doClass (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doClass ws xs ts ps ss kt kp ks) : String ;
+  and doMeta (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doMeta ws xs ts ps ss kt kp ks) : String ;
+  and doAllI (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doAllI ws xs ts ps ss kt kp ks) : String ;
+  and doKeepProof (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doKeepProof ws xs ts ps ss kt kp ks) : String ;
+  and doKeepForm (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doKeepForm ws xs ts ps ss kt kp ks) : String ;
+  and doKeepTerm (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doKeepTerm ws xs ts ps ss kt kp ks) : String ;
+  and doTheorem (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doTheorem ws xs ts ps ss kt kp ks) : String ;
+  and doChoice (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (doChoice ws xs ts ps ss kt kp ks) : String ;
+  Computation
+    (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent)) |- (run (nil Word) xs ts ps ss kt kp ks) =COMP= "end\n" : String ;
+    (x : String) (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (run (cons Word (argument x) ws) xs ts ps ss kt kp ks) =COMP= (run ws (cons String x xs) ts ps ss kt kp ks) : String ;
+    (w : String) (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (run (cons Word (instruction w) ws) xs ts ps ss kt kp ks) =COMP= (obey w ws xs ts ps ss kt kp ks) : String ;
+    (w : String) (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (obey w ws xs ts ps ss kt kp ks)
+         =COMP= (ite String (eqString w "proof") (doProof ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "form") (doForm ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "impE") (doImpE ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "instTerm") (doInstTerm ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "instMeta") (doInstMeta ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "axiom") (doAxiom ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "impI") (doImpI ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "term") (doTerm ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "assume") (doAssume ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "free") (doFree ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "bound") (doBound ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "imp") (doImp ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "in") (doIn ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "all") (doAll ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "eq") (doEq ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "bot") (doBot ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "class") (doClass ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "meta") (doMeta ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "allI") (doAllI ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "keepProof") (doKeepProof ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "keepForm") (doKeepForm ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "keepTerm") (doKeepTerm ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "theorem") (doTheorem ws xs ts ps ss kt kp ks)
+                (ite String (eqString w "choice") (doChoice ws xs ts ps ss kt kp ks)
+                (cat "error: no instruction " (cat w "\n")))))))))))))))))))))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doProof ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doForm ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doImpE ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Sequent ss (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doInstTerm ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (x. r1. (finished r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doInstMeta ws xs ts ps ss kt kp ks)
+         =COMP= (take String (reversedNames (nil String) xs) (m. ys. (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks))))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doAxiom ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doImpI ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doTerm ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doAssume ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Form ps (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doFree ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks)))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doBound ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks)))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doImp ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Form ps (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doIn ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doAll ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doEq ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doBot ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (run ws (nil String) ts (cons Form bot ps) ss kt kp ks)) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doClass ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doMeta ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (take String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doAllI ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (x. r1. (finished r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doKeepProof ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doKeepForm ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doKeepTerm ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (n. r1. (finished r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doTheorem ws xs ts ps ss kt kp ks)
+         =COMP= (take String xs (x. r1. (finished r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))))) : String ;
+    (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+      |- (doChoice ws xs ts ps ss kt kp ks)
+         =COMP= (finished xs (take Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))) : String ;
+End ;
+
+# the text that is typed and the text that is printed (program/obt/obt_console.ML)
+abbrevTerm main (input : String) : String
+  := (run (wordsOf false false (nil Nat) (codes input)) (nil String) (nil Term) (nil Form) (nil Sequent) (emptyStore Term) (emptyStore Form) (emptyStore Sequent)) ;
