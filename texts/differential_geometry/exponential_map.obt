@@ -465,11 +465,6 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema scaled_apart (c : Scalar) (c0 : 0 < c) (x y : Vec E) (e : c x =_E c y) : x =_E y :=
-  calc x
-    =_E inv c \Scaling_E (c x)  by scaled_back K E x (inv c) c (finv_left K c (fpos_ne_zero K c c0))
-    =_E inv c \Scaling_E (c y)  by e at c x
-    =_E y                    by sym scaled_back K E y (inv c) c (finv_left K c (fpos_ne_zero K c c0)) ;
 Schema identity_near_zero (S : Sets (Vec E)) (o : IsNormOpen K E S) (z : S 0_E) (D : Fun K E E)
     (l : IsLinear K E E D) (h : (Forall (v : Vec E) (m : S v) -> D v =_E v)) (v : Vec E) : D v =_E v :=
   (exists_elim
