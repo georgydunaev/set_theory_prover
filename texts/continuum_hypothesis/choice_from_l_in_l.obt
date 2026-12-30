@@ -26,11 +26,11 @@ Schema choice_from_l_k_in_l (a : Set) (u : Set) (c : Set) (l_a : (IsConstructibl
   (And (IsConstructible y) (All (z. (Implies (IsConstructible z) (Iff (And (In z x) (In z c)) (Eq z y)))))))) (assume
   (Not (Ex (y. (And (IsConstructible y) (All (z. (Implies (IsConstructible z) (Iff (And (In z x) (In z c)) (Eq z
   y))))))))) (n_201. (mp (assume (All (y. (Implies (IsConstructible y) (Iff (And (In y x) (In y c)) (Eq y z)))))
-  (h_216. (mp n_201 (some (y. (And (IsConstructible y) (All (z. (Implies (IsConstructible z) (Iff (And (In z x) (In z
-  c)) (Eq z y))))))) z (both (left hz) h_216))))) (all (c_225. (assume (IsConstructible c_225) (l_c_225. (both
-  (assume (And (In c_225 x) (In c_225 c)) (h_256. (mp (mp (at k2 c_225) l_c_225) (both (left h_256) (right h_256)))))
-  (assume (Eq c_225 z) (h_271. (classical (And (In c_225 x) (In c_225 c)) (assume (Not (And (In c_225 x) (In c_225
-  c))) (h_272. (mp (replace (y. (Not (And (In y x) (In y c)))) h_271 h_272) (both (left (right hz))
+  (h_219. (mp n_201 (some (y. (And (IsConstructible y) (All (z. (Implies (IsConstructible z) (Iff (And (In z x) (In z
+  c)) (Eq z y))))))) z (both (left hz) h_219))))) (all (c_228. (assume (IsConstructible c_228) (l_c_228. (both
+  (assume (And (In c_228 x) (In c_228 c)) (h_341. (mp (mp (at k2 c_228) l_c_228) (both (left h_341) (right h_341)))))
+  (assume (Eq c_228 z) (h_356. (classical (And (In c_228 x) (In c_228 c)) (assume (Not (And (In c_228 x) (In c_228
+  c))) (h_357. (mp (replace (y. (Not (And (In y x) (In y c)))) h_356 h_357) (both (left (right hz))
   k1)))))))))))))))))) (all (t. (assume (IsConstructible t) (l_t. (assume (And (In t x) (In t c)) (ht. (open (right
   (mp (left (mp (at hc t) l_t)) (right ht))) (x'. h1. (mp (assume (Eq x' x) (e. (classical (Eq t z) (assume (Not (Eq
   t z)) (n. (mp (assume (Or (Less_in (x. (IsConstructible x)) t z) (Less_in (x. (IsConstructible x)) z t)) (l. (mp

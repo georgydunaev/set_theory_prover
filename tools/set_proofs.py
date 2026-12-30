@@ -2128,7 +2128,15 @@ def binder(x, k):
     return "(" + x + "".join(f"({v} : Set)" for v in Printer.POOL[:k]) + " : prop)"
 
 
+def with_fixed_order():
+    """[WHY] The search goes through Python sets, whose order changes from run to run. With a fixed order the same proofs are found
+    each time, and a file changes only when its source or a tool does."""
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        os.execve(sys.executable, [sys.executable] + sys.argv, {**os.environ, "PYTHONHASHSEED": "0"})
+
+
 def main():
+    with_fixed_order()
     args, only, seconds = sys.argv[1:], None, 20
     if args[:1] == ["--seconds"]:
         seconds, args = float(args[1]), args[2:]

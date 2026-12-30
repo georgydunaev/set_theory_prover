@@ -570,23 +570,23 @@ Schema range_is_in_l (q : Set) (l_q : (IsConstructible q))
   (IsConstructible y) (Iff (In y x) (Ex (z. (And (IsConstructible z) (Ex (u. (And (IsConstructible u) (And (In u q)
   (isOPair_in (v. (IsConstructible v)) u z y)))))))))))))))) (n_42. (mp (assume (All (x. (Implies (IsConstructible x)
   (Iff (In x d) (Ex (y. (And (IsConstructible y) (Ex (z. (And (IsConstructible z) (And (In z q) (isOPair_in (u.
-  (IsConstructible u)) z y x)))))))))))) (h_536. (mp n_42 (some (x. (And (IsConstructible x) (All (y. (Implies
+  (IsConstructible u)) z y x)))))))))))) (h_511. (mp n_42 (some (x. (And (IsConstructible x) (All (y. (Implies
   (IsConstructible y) (Iff (In y x) (Ex (z. (And (IsConstructible z) (Ex (u. (And (IsConstructible u) (And (In u q)
-  (isOPair_in (v. (IsConstructible v)) u z y)))))))))))))) d (both (left hd) h_536))))) (all (c_542. (assume
-  (IsConstructible c_542) (l_c_542. (both (assume (In c_542 d) (h_654. (classical (Ex (x. (And (IsConstructible x)
-  (Ex (y. (And (IsConstructible y) (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_542)))))))) (assume (Not
+  (isOPair_in (v. (IsConstructible v)) u z y)))))))))))))) d (both (left hd) h_511))))) (all (c_517. (assume
+  (IsConstructible c_517) (l_c_517. (both (assume (In c_517 d) (h_578. (classical (Ex (x. (And (IsConstructible x)
+  (Ex (y. (And (IsConstructible y) (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_517)))))))) (assume (Not
   (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (In y q) (isOPair_in (z. (IsConstructible
-  z)) y x c_542))))))))) (h_655. (open (mp (left (mp (at (right hd) c_542) l_c_542)) h_654) (c_660. h_661. (open
-  (right (right h_661)) (c_672. h_673. (mp h_655 (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y)
-  (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_542))))))) c_672 (both (left h_673) (some (x. (And
-  (IsConstructible x) (And (In x q) (isOPair_in (y. (IsConstructible y)) x c_672 c_542)))) c_660 (both (left h_661)
-  (both (left (right h_661)) (right h_673)))))))))))))))) (assume (Ex (x. (And (IsConstructible x) (Ex (y. (And
-  (IsConstructible y) (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_542)))))))) (h_681. (classical (In
-  c_542 d) (assume (Not (In c_542 d)) (h_682. (open h_681 (c_685. h_686. (open (right h_686) (c_691. h_692. (mp h_682
-  (mp (right (mp (at (right hd) c_542) l_c_542)) (some (x. (And (IsConstructible x) (And (In x q) (Ex (y. (And
-  (IsConstructible y) (isOPair_in (z. (IsConstructible z)) x y c_542))))))) c_691 (both (left h_692) (both (left
-  (right h_692)) (some (x. (And (IsConstructible x) (isOPair_in (y. (IsConstructible y)) c_691 x c_542))) c_685 (both
-  (left h_686) (right (right h_692))))))))))))))))))))))))))))))) (all (a_1. (assume (IsConstructible a_1) (l_a_1.
+  z)) y x c_517))))))))) (h_579. (open (mp (left (mp (at (right hd) c_517) l_c_517)) h_578) (c_584. h_585. (open
+  (right (right h_585)) (c_596. h_597. (mp h_579 (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y)
+  (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_517))))))) c_596 (both (left h_597) (some (x. (And
+  (IsConstructible x) (And (In x q) (isOPair_in (y. (IsConstructible y)) x c_596 c_517)))) c_584 (both (left h_585)
+  (both (left (right h_585)) (right h_597)))))))))))))))) (assume (Ex (x. (And (IsConstructible x) (Ex (y. (And
+  (IsConstructible y) (And (In y q) (isOPair_in (z. (IsConstructible z)) y x c_517)))))))) (h_605. (classical (In
+  c_517 d) (assume (Not (In c_517 d)) (h_606. (open h_605 (c_609. h_610. (open (right h_610) (c_615. h_616. (mp h_606
+  (mp (right (mp (at (right hd) c_517) l_c_517)) (some (x. (And (IsConstructible x) (And (In x q) (Ex (y. (And
+  (IsConstructible y) (isOPair_in (z. (IsConstructible z)) x y c_517))))))) c_615 (both (left h_616) (both (left
+  (right h_616)) (some (x. (And (IsConstructible x) (isOPair_in (y. (IsConstructible y)) c_615 x c_517))) c_609 (both
+  (left h_610) (right (right h_616))))))))))))))))))))))))))))))) (all (a_1. (assume (IsConstructible a_1) (l_a_1.
   (all (a_2. (assume (IsConstructible a_2) (l_a_2. (all (a_3. (assume (IsConstructible a_3) (l_a_3. (assume (And (Ex
   (x. (And (IsConstructible x) (isOPair_in (y. (IsConstructible y)) a_1 x a_2)))) (Ex (x. (And (IsConstructible x)
   (isOPair_in (y. (IsConstructible y)) a_1 x a_3))))) (h_4. (classical (Eq a_2 a_3) (assume (Not (Eq a_2 a_3)) (n_5.

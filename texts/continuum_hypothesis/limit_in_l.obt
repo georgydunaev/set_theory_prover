@@ -258,9 +258,9 @@ Schema limit_inductive_rest_in_l (u : Set) (x : Set) (e : Set) (l_u : (IsConstru
   (isEmpty_in (y. (IsConstructible y)) x)))) e (both l_e (both k1 he))) k2))) (all (a_27. (assume (IsConstructible
   a_27) (l_a_27. (assume (In a_27 u) (h_28. (classical (Ex (x. (And (IsConstructible x) (And (In x u) (isSucc_in (y.
   (IsConstructible y)) x a_27))))) (assume (Not (Ex (x. (And (IsConstructible x) (And (In x u) (isSucc_in (y.
-  (IsConstructible y)) x a_27)))))) (n_29. (open (succ_is_in_l a_27 l_a_27) (c_40. h_41. (mp n_29 (some (x. (And
-  (IsConstructible x) (And (In x u) (isSucc_in (y. (IsConstructible y)) x a_27)))) c_40 (both (left h_41) (both
-  (rich_succ_in_l (x. (In x u)) a_27 c_40 l_a_27 (left h_41) r h_28 (right h_41)) (right h_41))))))))))))))))) ;
+  (IsConstructible y)) x a_27)))))) (n_29. (open (succ_is_in_l a_27 l_a_27) (c_43. h_44. (mp n_29 (some (x. (And
+  (IsConstructible x) (And (In x u) (isSucc_in (y. (IsConstructible y)) x a_27)))) c_43 (both (left h_44) (both
+  (rich_succ_in_l (x. (In x u)) a_27 c_43 l_a_27 (left h_44) r h_28 (right h_44)) (right h_44))))))))))))))))) ;
 Schema limit_inductive_in_l (u : Set) (l_u : (IsConstructible u)) (hu : (IsLimit_in (x. (IsConstructible x)) u))
   : (isInductive_in (x. (IsConstructible x)) u)
   := (mp (assume (IsRich_in (x. (IsConstructible x)) (x. (In x u))) (r. (open (left (right hu)) (x. hx. (open

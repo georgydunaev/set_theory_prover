@@ -31,39 +31,39 @@ Schema collapse_is (n : Set)
   (w. (And (In w x) (OPairIn w v y)))))))) (Eq z u)))))))))) (un. (mp (assume (All (x. (All (y. (All (z. (All (u.
   (Implies (And (AgreeBelow (v. w. (In v w)) n x y z) (All (v. (Iff (In v u) (ExIn n (w. (And (In w x) (OPairIn w v
   y)))))))) (All (v. (Iff (In v u) (ExIn n (w. (And (In w x) (OPairIn w v z)))))))))))))))) (loc. (collapse_is_rest n
-  wf ex un loc))) (all (a_1245. (all (a_1246. (all (a_1247. (all (a_1248. (assume (And (AllIn n (x. (Implies (In x
-  a_1245) (All (y. (Iff (OPairIn x y a_1246) (OPairIn x y a_1247))))))) (All (x. (Iff (In x a_1248) (ExIn n (y. (And
-  (In y a_1245) (OPairIn y x a_1246)))))))) (h_1249. (all (a_1250. (both (assume (In a_1250 a_1248) (h_1251.
-  (classical (ExIn n (x. (And (In x a_1245) (OPairIn x a_1250 a_1247)))) (assume (Not (ExIn n (x. (And (In x a_1245)
-  (OPairIn x a_1250 a_1247))))) (n_1252. (open (mp (left (at (right h_1249) a_1250)) h_1251) (c_1272. h_1273. (mp
-  n_1252 (some (x. (And (In x n) (And (In x a_1245) (OPairIn x a_1250 a_1247)))) c_1272 (both (left h_1273) (both
-  (left (right h_1273)) (mp (left (at (mp (mp (at (left h_1249) c_1272) (left h_1273)) (left (right h_1273)))
-  a_1250)) (right (right h_1273)))))))))))))) (assume (ExIn n (x. (And (In x a_1245) (OPairIn x a_1250 a_1247))))
-  (h_1306. (classical (In a_1250 a_1248) (assume (Not (In a_1250 a_1248)) (n_1307. (open h_1306 (c_1314. h_1315. (mp
-  n_1307 (mp (right (at (right h_1249) a_1250)) (some (x. (And (In x n) (And (In x a_1245) (OPairIn x a_1250
-  a_1246)))) c_1314 (both (left h_1315) (both (left (right h_1315)) (mp (right (at (mp (mp (at (left h_1249) c_1314)
-  (left h_1315)) (left (right h_1315))) a_1250)) (right (right h_1315))))))))))))))))))))))))))))))) (all (a_935.
-  (all (a_936. (all (a_937. (all (a_938. (assume (And (All (x. (Iff (In x a_937) (ExIn n (y. (And (In y a_935)
-  (OPairIn y x a_936))))))) (All (x. (Iff (In x a_938) (ExIn n (y. (And (In y a_935) (OPairIn y x a_936))))))))
-  (h_939. (classical (Eq a_937 a_938) (assume (Not (Eq a_937 a_938)) (n_940. (mp (assume (All (x. (Iff (In x a_938)
-  (In x a_937)))) (h_1117. (mp (assume (Eq a_938 a_937) (h_1114. (mp n_940 (replace (x. (Eq x a_938)) h_1114 (refl
-  a_938))))) (eq_ext a_938 a_937 h_1117)))) (all (c_1123. (both (assume (In c_1123 a_938) (h_1173. (classical (In
-  c_1123 a_937) (assume (Not (In c_1123 a_937)) (h_1174. (open (mp (left (at (right h_939) c_1123)) h_1173) (c_1179.
-  h_1180. (mp h_1174 (mp (right (at (left h_939) c_1123)) (some (x. (And (In x n) (And (In x a_935) (OPairIn x c_1123
-  a_936)))) c_1179 (both (left h_1180) (both (left (right h_1180)) (right (right h_1180)))))))))))))) (assume (In
-  c_1123 a_937) (h_1209. (classical (In c_1123 a_938) (assume (Not (In c_1123 a_938)) (h_1210. (open (mp (left (at
-  (left h_939) c_1123)) h_1209) (c_1215. h_1216. (mp h_1210 (mp (right (at (right h_939) c_1123)) (some (x. (And (In
-  x n) (And (In x a_935) (OPairIn x c_1123 a_936)))) c_1215 (both (left h_1216) (both (left (right h_1216)) (right
-  (right h_1216)))))))))))))))))))))))))))))))))) (all (t. (assume (In t n) (ht. (all (f. (open (range_is f) (r. hr.
+  wf ex un loc))) (all (a_1129. (all (a_1130. (all (a_1131. (all (a_1132. (assume (And (AllIn n (x. (Implies (In x
+  a_1129) (All (y. (Iff (OPairIn x y a_1130) (OPairIn x y a_1131))))))) (All (x. (Iff (In x a_1132) (ExIn n (y. (And
+  (In y a_1129) (OPairIn y x a_1130)))))))) (h_1133. (all (a_1134. (both (assume (In a_1134 a_1132) (h_1135.
+  (classical (ExIn n (x. (And (In x a_1129) (OPairIn x a_1134 a_1131)))) (assume (Not (ExIn n (x. (And (In x a_1129)
+  (OPairIn x a_1134 a_1131))))) (n_1136. (open (mp (left (at (right h_1133) a_1134)) h_1135) (c_1156. h_1157. (mp
+  n_1136 (some (x. (And (In x n) (And (In x a_1129) (OPairIn x a_1134 a_1131)))) c_1156 (both (left h_1157) (both
+  (left (right h_1157)) (mp (left (at (mp (mp (at (left h_1133) c_1156) (left h_1157)) (left (right h_1157)))
+  a_1134)) (right (right h_1157)))))))))))))) (assume (ExIn n (x. (And (In x a_1129) (OPairIn x a_1134 a_1131))))
+  (h_1190. (classical (In a_1134 a_1132) (assume (Not (In a_1134 a_1132)) (n_1191. (open h_1190 (c_1198. h_1199. (mp
+  n_1191 (mp (right (at (right h_1133) a_1134)) (some (x. (And (In x n) (And (In x a_1129) (OPairIn x a_1134
+  a_1130)))) c_1198 (both (left h_1199) (both (left (right h_1199)) (mp (right (at (mp (mp (at (left h_1133) c_1198)
+  (left h_1199)) (left (right h_1199))) a_1134)) (right (right h_1199))))))))))))))))))))))))))))))) (all (a_819.
+  (all (a_820. (all (a_821. (all (a_822. (assume (And (All (x. (Iff (In x a_821) (ExIn n (y. (And (In y a_819)
+  (OPairIn y x a_820))))))) (All (x. (Iff (In x a_822) (ExIn n (y. (And (In y a_819) (OPairIn y x a_820))))))))
+  (h_823. (classical (Eq a_821 a_822) (assume (Not (Eq a_821 a_822)) (n_824. (mp (assume (All (x. (Iff (In x a_822)
+  (In x a_821)))) (h_1001. (mp (assume (Eq a_822 a_821) (h_998. (mp n_824 (replace (x. (Eq x a_822)) h_998 (refl
+  a_822))))) (eq_ext a_822 a_821 h_1001)))) (all (c_1007. (both (assume (In c_1007 a_822) (h_1057. (classical (In
+  c_1007 a_821) (assume (Not (In c_1007 a_821)) (h_1058. (open (mp (left (at (right h_823) c_1007)) h_1057) (c_1063.
+  h_1064. (mp h_1058 (mp (right (at (left h_823) c_1007)) (some (x. (And (In x n) (And (In x a_819) (OPairIn x c_1007
+  a_820)))) c_1063 (both (left h_1064) (both (left (right h_1064)) (right (right h_1064)))))))))))))) (assume (In
+  c_1007 a_821) (h_1093. (classical (In c_1007 a_822) (assume (Not (In c_1007 a_822)) (h_1094. (open (mp (left (at
+  (left h_823) c_1007)) h_1093) (c_1099. h_1100. (mp h_1094 (mp (right (at (right h_823) c_1007)) (some (x. (And (In
+  x n) (And (In x a_819) (OPairIn x c_1007 a_820)))) c_1099 (both (left h_1100) (both (left (right h_1100)) (right
+  (right h_1100)))))))))))))))))))))))))))))))))) (all (t. (assume (In t n) (ht. (all (f. (open (range_is f) (r. hr.
   (open (separation (x. (ExIn n (y. (And (In y t) (OPairIn y x f))))) r) (y. hy. (classical (Ex (x. (All (y. (Iff (In
   y x) (ExIn n (z. (And (In z t) (OPairIn z y f))))))))) (assume (Not (Ex (x. (All (y. (Iff (In y x) (ExIn n (z. (And
   (In z t) (OPairIn z y f)))))))))) (n_21. (mp (assume (All (x. (Iff (In x y) (ExIn n (z. (And (In z t) (OPairIn z x
-  f))))))) (h_632. (mp n_21 (some (x. (All (y. (Iff (In y x) (ExIn n (z. (And (In z t) (OPairIn z y f)))))))) y
-  h_632)))) (all (c_647. (both (assume (In c_647 y) (h_888. (right (mp (left (at hy c_647)) h_888)))) (assume (ExIn n
-  (x. (And (In x t) (OPairIn x c_647 f)))) (h_904. (classical (In c_647 y) (assume (Not (In c_647 y)) (h_905. (open
-  h_904 (c_908. h_909. (mp h_905 (mp (right (at hy c_647)) (both (mp (right (at hr c_647)) (some (x. (OPairIn x c_647
-  f)) c_908 (right (right h_909)))) (some (x. (And (In x n) (And (In x t) (OPairIn x c_647 f)))) c_908 (both (left
-  h_909) (both (left (right h_909)) (right (right h_909))))))))))))))))))))))))))))))))))) (in_well_founded n)) ;
+  f))))))) (h_578. (mp n_21 (some (x. (All (y. (Iff (In y x) (ExIn n (z. (And (In z t) (OPairIn z y f)))))))) y
+  h_578)))) (all (c_593. (both (assume (In c_593 y) (h_772. (right (mp (left (at hy c_593)) h_772)))) (assume (ExIn n
+  (x. (And (In x t) (OPairIn x c_593 f)))) (h_788. (classical (In c_593 y) (assume (Not (In c_593 y)) (h_789. (open
+  h_788 (c_792. h_793. (mp h_789 (mp (right (at hy c_593)) (both (mp (right (at hr c_593)) (some (x. (OPairIn x c_593
+  f)) c_792 (right (right h_793)))) (some (x. (And (In x n) (And (In x t) (OPairIn x c_593 f)))) c_792 (both (left
+  h_793) (both (left (right h_793)) (right (right h_793))))))))))))))))))))))))))))))))))) (in_well_founded n)) ;
 
 # ==== what a closed set contains ====
 abbrevFm TellsApart (n : Set) :=

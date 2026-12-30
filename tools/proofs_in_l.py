@@ -206,6 +206,7 @@ class Carrier:
 
 
 def main():
+    set_proofs.with_fixed_order()
     sys.setrecursionlimit(20000)
     quiet = lambda s: None
     source, begins = World(), {}

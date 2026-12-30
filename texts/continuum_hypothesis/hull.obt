@@ -210,23 +210,23 @@ Schema hull_no (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : Set
   (In q p) (Or (Eq q y) (Eq q s))))) (All (q. (Iff (In q e) (Or (Eq q t) (Eq q p))))))))))) (Ex (t. (Ex (p. (And (All
   (q. (Iff (In q t) (Or (Eq q z) (Eq q z))))) (And (All (q. (Iff (In q p) (Or (Eq q z) (Eq q u))))) (All (q. (Iff (In
   q s) (Or (Eq q t) (Eq q p)))))))))))))) (And (OPairIn z v f) (And (OPairIn u w f) (T y x v w))))))))))))))))))
-  (n_331. (open (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (Ex (s. (And (Ex (t. (Ex (p. (And
+  (n_333. (open (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (Ex (s. (And (Ex (t. (Ex (p. (And
   (All (q. (Iff (In q t) (Or (Eq q y) (Eq q y))))) (And (All (q. (Iff (In q p) (Or (Eq q y) (Eq q s))))) (All (q.
   (Iff (In q e) (Or (Eq q t) (Eq q p))))))))))) (Ex (t. (Ex (p. (And (All (q. (Iff (In q t) (Or (Eq q z) (Eq q z)))))
   (And (All (q. (Iff (In q p) (Or (Eq q z) (Eq q u))))) (All (q. (Iff (In q s) (Or (Eq q t) (Eq q p))))))))))))))
-  (And (OPairIn z v f) (And (OPairIn u w f) (T y x v w)))))))))))))))) n_331) (c_417. h_418. (open h_418 (c_420.
-  h_421. (open h_421 (c_423. h_424. (open h_424 (c_426. h_427. (open h_427 (c_429. h_430. (open h_430 (c_432. h_433.
-  (open (left h_433) (c_439. h_440. (open (left h_440) (c_446. h_447. (open h_447 (c_460. h_461. (mp (at he c_446)
-  (mp (right (at (right (right h_461)) c_446)) (inl (Eq c_446 c_460) (refl c_446))))))))))))))))))))))))) ;
+  (And (OPairIn z v f) (And (OPairIn u w f) (T y x v w)))))))))))))))) n_333) (c_419. h_420. (open h_420 (c_422.
+  h_423. (open h_423 (c_425. h_426. (open h_426 (c_428. h_429. (open h_429 (c_431. h_432. (open h_432 (c_434. h_435.
+  (open (left h_435) (c_441. h_442. (open (left h_442) (c_448. h_449. (open h_449 (c_462. h_463. (mp (at he c_448)
+  (mp (right (at (right (right h_463)) c_448)) (inl (Eq c_448 c_462) (refl c_448))))))))))))))))))))))))) ;
 Schema hull_rest (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : Set) (f : Set) (n : Set) (e : Set) (y
   : Set) (hf : (And (IsFunctional f) (And (AllIn u (y. (Ex (z. (OPairIn y z f))))) (All (y. (All (z. (Implies
   (OPairIn y z f) (And (In y u) (IsValue (v. w. s. t. (T v w s t)) x y f z)))))))))) (hn : (All (x. (Iff (In x n) (Ex
   (y. (OPairIn y x f))))))) (hy : (In y u)) (eu : (In e u)) (no : (Not (Ex (x. (Fits (y. z. u. v. (T y z u v)) e f
   x)))))
   : (In x n)
-  := (open (mp (at (left (right hf)) e) eu) (y. hy. (classical (In x n) (assume (Not (In x n)) (n_503. (cases (right
-  (mp (at (at (right (right hf)) e) y) hy)) (h_554. (mp no (some (x. (Fits (y. z. u. v. (T y z u v)) e f x)) y (left
-  h_554)))) (h_555. (mp n_503 (replace (x. (In x n)) (left h_555) (mp (right (at hn y)) (some (x. (OPairIn x y f)) e
+  := (open (mp (at (left (right hf)) e) eu) (y. hy. (classical (In x n) (assume (Not (In x n)) (n_505. (cases (right
+  (mp (at (at (right (right hf)) e) y) hy)) (h_556. (mp no (some (x. (Fits (y. z. u. v. (T y z u v)) e f x)) y (left
+  h_556)))) (h_557. (mp n_505 (replace (x. (In x n)) (left h_557) (mp (right (at hn y)) (some (x. (OPairIn x y f)) e
   hy))))))))))) ;
 Schema hull_rest' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : Set) (f : Set) (n : Set) (k : Set) (a
   : Set) (b : Set) (s : Set) (t : Set) (p : Set) (y : Set) (fn : (All (x. (All (y. (All (z. (Implies (And (OPairIn x
@@ -234,7 +234,7 @@ Schema hull_rest' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : 
   a f)) (ht : (OPairIn t b f)) (hp : (IsCode p k s t)) (hy : (OPairIn p y f)) (m : (Fits (x. z. u. v. (T x z u v)) p
   f y))
   : (ExIn n (x. (T k x a b)))
-  := (open m (k'. h_1096. (open h_1096 (s'. h_1095. (open h_1095 (t'. h_1094. (open h_1094 (a'. h_1093. (open h_1093
+  := (open m (k'. h_1098. (open h_1098 (s'. h_1097. (open h_1097 (t'. h_1096. (open h_1096 (a'. h_1095. (open h_1095
   (b'. hm. (mp (assume (And (Eq k k') (And (Eq s s') (Eq t t'))) (e. (mp (assume (And (Eq a a') (Eq b b')) (e2. (mp
   (assume (T k y a b) (r. (some (x. (And (In x n) (T k x a b))) y (both (mp (right (at hn y)) (some (x. (OPairIn x y
   f)) p hy)) r)))) (right (right (right (replace (x. (And (IsCode p k s x) (And (OPairIn s a f) (And (OPairIn x b f)
@@ -244,13 +244,13 @@ Schema hull_rest' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : 
   (left e) (refl k)) (replace (x. (And (IsCode p k' s' t') (And (OPairIn s' a f) (And (OPairIn t' x f) (T k' y a
   x))))) (replace (x. (Eq x b)) (right e2) (refl b)) (replace (x. (And (IsCode p k' s' t') (And (OPairIn s' x f) (And
   (OPairIn t' b' f) (T k' y x b'))))) (replace (x. (Eq x a)) (left e2) (refl a)) hm))))))))))) (both (classical (Eq a
-  a') (assume (Not (Eq a a')) (n_872. (mp (assume (Eq a' a) (h_925. (mp n_872 (replace (x. (Eq x a')) h_925 (refl
+  a') (assume (Not (Eq a a')) (n_874. (mp (assume (Eq a' a) (h_927. (mp n_874 (replace (x. (Eq x a')) h_927 (refl
   a'))))) (mp (at (at (at fn s) a') a) (both (left (right (replace (x. (And (IsCode p k s x) (And (OPairIn s a' f)
   (And (OPairIn x b' f) (T k y a' b'))))) (replace (x. (Eq x t)) (right (right e)) (refl t)) (replace (x. (And
   (IsCode p k x t') (And (OPairIn x a' f) (And (OPairIn t' b' f) (T k y a' b'))))) (replace (x. (Eq x s)) (left
   (right e)) (refl s)) (replace (x. (And (IsCode p x s' t') (And (OPairIn s' a' f) (And (OPairIn t' b' f) (T x y a'
   b'))))) (replace (x. (Eq x k)) (left e) (refl k)) hm))))) hs)))))) (classical (Eq b b') (assume (Not (Eq b b'))
-  (n_941. (mp (assume (Eq b' b) (h_994. (mp n_941 (replace (x. (Eq x b')) h_994 (refl b'))))) (mp (at (at (at fn t)
+  (n_943. (mp (assume (Eq b' b) (h_996. (mp n_943 (replace (x. (Eq x b')) h_996 (refl b'))))) (mp (at (at (at fn t)
   b') b) (both (left (right (right (replace (x. (And (IsCode p k s x) (And (OPairIn s a' f) (And (OPairIn x b' f) (T
   k y a' b'))))) (replace (x. (Eq x t)) (right (right e)) (refl t)) (replace (x. (And (IsCode p k x t') (And (OPairIn
   x a' f) (And (OPairIn t' b' f) (T k y a' b'))))) (replace (x. (Eq x s)) (left (right e)) (refl s)) (replace (x.
@@ -268,22 +268,22 @@ Schema hull_rest'' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x :
   := (open (mp (at (left (right hf)) p) pu) (y. hy. (mp (assume (IsValue (z. u. v. w. (T z u v w)) x p f y) (v. (mp
   (assume (Ex (x. (Fits (y. z. u. v. (T y z u v)) p f x))) (fits. (mp (assume (Fits (x. z. u. v. (T x z u v)) p f y)
   (m. (hull_rest' (x. y. z. u. (T x y z u)) u x f n k a b s t p y fn hn hs ht hp hy m))) (classical (Fits (x. z. u.
-  v. (T x z u v)) p f y) (assume (Not (Fits (x. z. u. v. (T x z u v)) p f y)) (n_760. (open fits (c_764. h_765. (mp
-  (assume (Eq y x) (h_772. (cases (replace (y. (Or (And (Fits (z. u. v. w. (T z u v w)) p f y) (All (z. (Implies
+  v. (T x z u v)) p f y) (assume (Not (Fits (x. z. u. v. (T x z u v)) p f y)) (n_762. (open fits (c_766. h_767. (mp
+  (assume (Eq y x) (h_774. (cases (replace (y. (Or (And (Fits (z. u. v. w. (T z u v w)) p f y) (All (z. (Implies
   (Less z y) (Not (Fits (u. v. w. s. (T u v w s)) p f z)))))) (And (Eq y x) (Not (Ex (z. (Fits (u. v. w. s. (T u v w
-  s)) p f z))))))) h_772 v) (h_783. (mp (replace (x. (Not (Fits (y. z. u. v. (T y z u v)) p f x))) h_772 n_760) (left
-  h_783))) (h_784. (mp (right h_784) (some (x. (Fits (y. z. u. v. (T y z u v)) p f x)) c_764 h_765)))))) (cases v
-  (h_769. (classical (Eq y x) (assume (Not (Eq y x)) (n_771. (mp n_760 (left h_769)))))) (h_770. (left
-  h_770)))))))))))) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (IsCode p y z u) (And (OPairIn z
+  s)) p f z))))))) h_774 v) (h_785. (mp (replace (x. (Not (Fits (y. z. u. v. (T y z u v)) p f x))) h_774 n_762) (left
+  h_785))) (h_786. (mp (right h_786) (some (x. (Fits (y. z. u. v. (T y z u v)) p f x)) c_766 h_767)))))) (cases v
+  (h_771. (classical (Eq y x) (assume (Not (Eq y x)) (n_773. (mp n_762 (left h_771)))))) (h_772. (left
+  h_772)))))))))))) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (IsCode p y z u) (And (OPairIn z
   v f) (And (OPairIn u w f) (T y x v w)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
-  (And (IsCode p y z u) (And (OPairIn z v f) (And (OPairIn u w f) (T y x v w))))))))))))))))) (n_745. (open h2
-  (c_751. h_752. (mp n_745 (some (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (IsCode p y z u) (And (OPairIn z v
-  f) (And (OPairIn u w f) (T y x v w))))))))))))))) c_751 (some (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (IsCode p x
-  y z) (And (OPairIn y u f) (And (OPairIn z v f) (T x c_751 u v))))))))))))) k (some (x. (Ex (y. (Ex (z. (Ex (u. (And
-  (IsCode p k x y) (And (OPairIn x z f) (And (OPairIn y u f) (T k c_751 z u))))))))))) s (some (x. (Ex (y. (Ex (z.
-  (And (IsCode p k s x) (And (OPairIn s y f) (And (OPairIn x z f) (T k c_751 y z))))))))) t (some (x. (Ex (y. (And
-  (IsCode p k s t) (And (OPairIn s x f) (And (OPairIn t y f) (T k c_751 x y))))))) a (some (x. (And (IsCode p k s t)
-  (And (OPairIn s a f) (And (OPairIn t x f) (T k c_751 a x))))) b (both hp (both hs (both ht h_752))))))))))))))))))
+  (And (IsCode p y z u) (And (OPairIn z v f) (And (OPairIn u w f) (T y x v w))))))))))))))))) (n_747. (open h2
+  (c_753. h_754. (mp n_747 (some (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (IsCode p y z u) (And (OPairIn z v
+  f) (And (OPairIn u w f) (T y x v w))))))))))))))) c_753 (some (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (IsCode p x
+  y z) (And (OPairIn y u f) (And (OPairIn z v f) (T x c_753 u v))))))))))))) k (some (x. (Ex (y. (Ex (z. (Ex (u. (And
+  (IsCode p k x y) (And (OPairIn x z f) (And (OPairIn y u f) (T k c_753 z u))))))))))) s (some (x. (Ex (y. (Ex (z.
+  (And (IsCode p k s x) (And (OPairIn s y f) (And (OPairIn x z f) (T k c_753 y z))))))))) t (some (x. (Ex (y. (And
+  (IsCode p k s t) (And (OPairIn s x f) (And (OPairIn t y f) (T k c_753 x y))))))) a (some (x. (And (IsCode p k s t)
+  (And (OPairIn s a f) (And (OPairIn t x f) (T k c_753 a x))))) b (both hp (both hs (both ht h_754))))))))))))))))))
   (right (mp (at (at (right (right hf)) p) y) hy))))) ;
 Schema hull_rest''' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : Set) (f : Set) (n : Set) (vl : (All
   (x. (IsConstructible x)))) (hf : (And (IsFunctional f) (And (AllIn u (y. (Ex (z. (OPairIn y z f))))) (All (y. (All
@@ -295,10 +295,10 @@ Schema hull_rest''' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x 
   := (mp (assume (Injects n u) (i. (some (y. (And (And (In x y) (All (z. (All (v. (All (w. (Implies (And (In z u)
   (And (In v y) (In w y))) (Implies (Ex (s. (T z s v w))) (ExIn y (s. (T z s v w)))))))))))) (Injects y u))) n (both
   (both xn cl) i)))) (mp (assume (AllIn n (x. (ExIn u (y. (OPairIn y x f))))) (m. (image_injects u f n vl fn m)))
-  (all (a_1097. (assume (In a_1097 n) (h_1098. (classical (ExIn u (x. (OPairIn x a_1097 f))) (assume (Not (ExIn u (x.
-  (OPairIn x a_1097 f)))) (n_1099. (open (mp (left (at hn a_1097)) h_1098) (c_1108. h_1109. (mp n_1099 (some (x. (And
-  (In x u) (OPairIn x a_1097 f))) c_1108 (both (left (mp (at (at (right (right hf)) c_1108) a_1097) h_1109))
-  h_1109)))))))))))))) ;
+  (all (a_1099. (assume (In a_1099 n) (h_1100. (classical (ExIn u (x. (OPairIn x a_1099 f))) (assume (Not (ExIn u (x.
+  (OPairIn x a_1099 f)))) (n_1101. (open (mp (left (at hn a_1099)) h_1100) (c_1110. h_1111. (mp n_1101 (some (x. (And
+  (In x u) (OPairIn x a_1099 f))) c_1110 (both (left (mp (at (at (right (right hf)) c_1110) a_1099) h_1111))
+  h_1111)))))))))))))) ;
 Schema hull_rest'''' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x : Set) (f : Set) (vl : (All (x.
   (IsConstructible x)))) (hu : (IsLimit u)) (hf : (And (IsFunctional f) (And (AllIn u (y. (Ex (z. (OPairIn y z f)))))
   (All (y. (All (z. (Implies (OPairIn y z f) (And (In y u) (IsValue (v. w. s. t. (T v w s t)) x y f z)))))))))) (fn :
@@ -308,9 +308,9 @@ Schema hull_rest'''' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (x
   (x. (All (y. (All (z. (Implies (And (In x u) (And (In y n) (In z n))) (Implies (Ex (v. (T x v y z))) (ExIn n (v. (T
   x v y z))))))))))) (cl. (hull_rest''' (x. y. z. u. (T x y z u)) u x f n vl hf fn hn xn cl))) (all (k. (all (a. (all
   (b. (assume (And (In k u) (And (In a n) (In b n))) (h. (assume (Ex (x. (T k x a b))) (h2. (open (classical (Ex (x.
-  (OPairIn x a f))) (assume (Not (Ex (x. (OPairIn x a f)))) (n_556. (mp (assume (In a n) (h_563. (mp n_556 (mp (left
-  (at hn a)) h_563)))) (left (right h)))))) (s. hs. (open (classical (Ex (x. (OPairIn x b f))) (assume (Not (Ex (x.
-  (OPairIn x b f)))) (n_574. (mp (assume (In b n) (h_581. (mp n_574 (mp (left (at hn b)) h_581)))) (right (right
+  (OPairIn x a f))) (assume (Not (Ex (x. (OPairIn x a f)))) (n_558. (mp (assume (In a n) (h_565. (mp n_558 (mp (left
+  (at hn a)) h_565)))) (left (right h)))))) (s. hs. (open (classical (Ex (x. (OPairIn x b f))) (assume (Not (Ex (x.
+  (OPairIn x b f)))) (n_576. (mp (assume (In b n) (h_583. (mp n_576 (mp (left (at hn b)) h_583)))) (right (right
   h)))))) (t. ht. (open (code_is k s t) (p. hp. (mp (assume (In p u) (pu. (hull_rest'' (x. y. z. u. (T x y z u)) u x
   f n k a b s t p hf fn hn h2 hs ht hp pu))) (open hp (q. hq. (mp (assume (In q u) (m. (rich_opair (x. (In x u)) p k
   q rich (left h) m (left hq)))) (rich_opair (x. (In x u)) q s t rich (left (mp (at (at (right (right hf)) s) a) hs))
@@ -329,19 +329,19 @@ Schema hull_rest''''' (T(x : Set)(y : Set)(z : Set)(u : Set) : prop) (u : Set) (
   w))))))))))) (loc. (open (recursion (y. z. v. (And (In y u) (IsValue (w. s. t. p. (T w s t p)) x y z v))) (x. y.
   (Less x y)) u wf (all (a_91. (assume (In a_91 u) (h_92. (all (a_93. (classical (Ex (y. (And (In a_91 u) (IsValue
   (z. v. w. s. (T z v w s)) x a_91 a_93 y)))) (assume (Not (Ex (y. (And (In a_91 u) (IsValue (z. v. w. s. (T z v w
-  s)) x a_91 a_93 y))))) (n_94. (open (at (mp (at ex a_91) h_92) a_93) (c_118. h_119. (mp n_94 (some (y. (And (In
-  a_91 u) (IsValue (z. v. w. s. (T z v w s)) x a_91 a_93 y))) c_118 (both h_92 h_119)))))))))))))) (all (a_138. (all
-  (a_139. (all (a_140. (all (a_141. (assume (And (And (In a_138 u) (IsValue (y. z. v. w. (T y z v w)) x a_138 a_139
-  a_140)) (And (In a_138 u) (IsValue (y. z. v. w. (T y z v w)) x a_138 a_139 a_141))) (h_142. (mp (at (at (at (at un
-  a_138) a_139) a_140) a_141) (both (right (left h_142)) (right (right h_142)))))))))))))) loc) (f. hf0. (mp (assume
+  s)) x a_91 a_93 y))))) (n_94. (open (at (mp (at ex a_91) h_92) a_93) (c_121. h_122. (mp n_94 (some (y. (And (In
+  a_91 u) (IsValue (z. v. w. s. (T z v w s)) x a_91 a_93 y))) c_121 (both h_92 h_122)))))))))))))) (all (a_140. (all
+  (a_141. (all (a_142. (all (a_143. (assume (And (And (In a_140 u) (IsValue (y. z. v. w. (T y z v w)) x a_140 a_141
+  a_142)) (And (In a_140 u) (IsValue (y. z. v. w. (T y z v w)) x a_140 a_141 a_143))) (h_144. (mp (at (at (at (at un
+  a_140) a_141) a_142) a_143) (both (right (left h_144)) (right (right h_144)))))))))))))) loc) (f. hf0. (mp (assume
   (And (IsFunctional f) (And (AllIn u (y. (Ex (z. (OPairIn y z f))))) (All (y. (All (z. (Implies (OPairIn y z f) (And
   (In y u) (IsValue (v. w. s. t. (T v w s t)) x y f z))))))))) (hf. (mp (assume (All (x. (All (y. (All (z. (Implies
   (And (OPairIn x y f) (OPairIn x z f)) (Eq y z)))))))) (fn. (hull_rest'''' (x. y. z. u. (T x y z u)) u x f vl hu hf
-  fn))) (all (a_254. (all (a_255. (all (a_256. (assume (And (OPairIn a_254 a_255 f) (OPairIn a_254 a_256 f)) (h_257.
-  (mp (at (at (at (left hf) a_254) a_255) a_256) (both (left h_257) (right h_257)))))))))))))) (both (left hf0) (both
-  (all (a_201. (assume (In a_201 u) (h_202. (mp (at (left (right hf0)) a_201) h_202))))) (all (a_217. (all (a_218.
-  (assume (OPairIn a_217 a_218 f) (h_219. (both (left (mp (at (at (right (right hf0)) a_217) a_218) h_219)) (right
-  (right (mp (at (at (right (right hf0)) a_217) a_218) h_219))))))))))))))))) (all (a_50. (all (a_51. (all (a_52.
+  fn))) (all (a_256. (all (a_257. (all (a_258. (assume (And (OPairIn a_256 a_257 f) (OPairIn a_256 a_258 f)) (h_259.
+  (mp (at (at (at (left hf) a_256) a_257) a_258) (both (left h_259) (right h_259)))))))))))))) (both (left hf0) (both
+  (all (a_203. (assume (In a_203 u) (h_204. (mp (at (left (right hf0)) a_203) h_204))))) (all (a_219. (all (a_220.
+  (assume (OPairIn a_219 a_220 f) (h_221. (both (left (mp (at (at (right (right hf0)) a_219) a_220) h_221)) (right
+  (right (mp (at (at (right (right hf0)) a_219) a_220) h_221))))))))))))))))) (all (a_50. (all (a_51. (all (a_52.
   (all (a_53. (assume (And (AgreeBelow (y. z. (Less y z)) u a_50 a_51 a_52) (And (In a_50 u) (IsValue (y. z. v. w. (T
   y z v w)) x a_50 a_51 a_53))) (h_54. (both (left (right h_54)) (value_agree (x. y. z. u. (T x y z u)) u x a_50 a_51
   a_52 a_53 vl (left (right h_54)) lu (left h_54) (right (right h_54))))))))))))))) ;

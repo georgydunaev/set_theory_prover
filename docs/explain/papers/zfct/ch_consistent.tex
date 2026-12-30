@@ -15,8 +15,8 @@
 
 \begin{abstract}
 We prove G\"odel's theorem \cite{Godel40}: if ZF is consistent, then ZFC $+\,\CH$ is consistent. The proof restricts
-the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. This proof
-is on paper; its first steps are also proved in theory files (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
+the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. For ZFC $+\,\CH$
+the theory files of the project prove each axiom in $L$, from ZF, by a variant of this proof (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
 consistency of ZFC $+\,\CH$; it is formalised in Lean, completely. That ZFC does not prove $\CH$ is the subject of
 \sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}.
 \end{abstract}
@@ -258,24 +258,34 @@ Theorem~\ref{thm:inner} & \raw{extensionality_holds}, \raw{foundation_holds}, \r
 \end{tabular}
 \end{center}
 
-The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps. They follow another definition of $L$, which needs no codes of formulas and no ordinals: \sourcefile{docs/want/plans/PLAN_17_CONSTRUCTIBLE_SETS.md}{plan 17}. $L$ is given by the formula \raw{IsConstructible}. Proved for it:
-\begin{enumerate}[nosep]
-\item separation in $L$, a schema for each number of parameters up to 8: \raw{separate1} to \raw{separate8} in \obt{definability};
-\item $V=L$ holds in $L$: \raw{constructible_in_l} in \obt{relative};
-\item $V=L$ gives the axiom of choice: \raw{choice_from_l} in \obt{choice_from_l}, by the order \raw{Less} in \obt{order}.
-\end{enumerate}
+\paragraph{The model.} Two kinds of files prove from the axioms of ZF, without \emph{choice} and \emph{tarski}, that $L$ is a model of ZFC $+\,\CH$. The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps, the files \code{*\_in\_l.obt} by \code{tools/proofs\_in\_l.py}. Neither program is trusted: the checker reads the files. They
+follow another definition of $L$, which needs no codes of formulas, no ordinals and no reflection: \sourcefile{docs/want/plans/PLAN_17_CONSTRUCTIBLE_SETS.md}{plan 17}. $L$ is the formula \raw{IsConstructible}, and \raw{X_in} is \raw{X} with its quantifiers restricted to a class.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+\toprule
+statement & in the files \\
+\midrule
+the axioms of ZF in $L$ & \raw{extensionality_in_l}, \raw{foundation_in_l}, \raw{pairing_in_l}, \raw{union_in_l}, \raw{power_set_in_l}, \raw{infinity_in_l}, \raw{replacement_in_l} in \obt{axioms_in_l} \\
+separation in $L$ for a formula that is definable over $L$; a definition of this for each number of variables up to 8 & \raw{separation_in_l} in \obt{axioms_in_l}; \raw{Definable1}, \ldots, \raw{Definable8} in \obt{definability} \\
+definable formulas are closed under connectives and quantifiers over $L$, and $x\in y$ and $x=y$ are definable & \raw{definable_not1}, \raw{definable_and1}, \raw{definable_ex1}, \ldots, \raw{definable_in}, \raw{definable_eq} in \obt{definability} \\
+$V=L$ in $L$ & \raw{constructible_in_l} in \obt{relative} \\
+$V=L$ implies choice, and $\CH$ & \raw{choice_from_l} in \obt{choice_from_l}, \raw{continuum_from_l} in \obt{continuum} \\
+choice in $L$, and $\CH$ in $L$ & \raw{choice_holds_in_l}, \raw{continuum_holds_in_l} in \obt{model} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The formulas \raw{X_in} are written by the program. A check: if every set is in $M$, then \raw{X_in} and \raw{X} are equivalent, for $\CH$, choice and the formulas that they use (\obt{relative_check}).
 
-The relativised formulas are written by hand. A mistake there would make the theorems say something else. For $\CH$ there is a check: \raw{ch_in_everything} in \obt{relativisation_check} proves $\CH^M\leftrightarrow\CH$ when every set is in $M$.
+\paragraph{Earlier files.} The relativised formulas of \obt{relativisation} are written by hand. A mistake there would make the theorems say something else. For $\CH$ there is a check: \raw{ch_in_everything} in \obt{relativisation_check} proves $\CH^M\leftrightarrow\CH$ when every set is in $M$.
 
-Not in the files, in the order of the proof:
+Not in the files:
 \begin{enumerate}[nosep]
-\item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains.
-\item Theorem~\ref{thm:refl}. It is a schema, proved by induction on formulas. A theory file can contain instances of it, for given formulas.
-\item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class.
-\item Lemmas~\ref{lem:count} and~\ref{lem:most}, Theorem~\ref{thm:cond}, $\CH$ from $V=L$, and choice and $\CH$ inside $L$.
+\item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains. For the same reason separation in $L$ is proved for each given formula, and not for all formulas in one theorem.
+\item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class. The proof in the files does not need it.
 \item Theorem~\ref{thm:tarski}.
 \end{enumerate}
-So the proof by $L$, which is finitary and starts from ZF, is on paper, with Theorem~\ref{thm:abs} cited. No program of the project verifies it.
+So for ZFC $+\,\CH$ the only step on paper is the induction on derivations of Lemma~\ref{lem:interpret}.
 
 \section{A second proof, checked by Lean}\label{sec:lean}
 

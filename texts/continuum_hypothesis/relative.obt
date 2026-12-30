@@ -33,6 +33,17 @@ abbrevFm CH_in (M(x : Set) : prop) :=
   (All (x. (Implies (M x) (All (y. (Implies (M y) (Implies (And (isOmega_in (z. (M z)) x) (isPower_in (z. (M z)) y
   x)) (All (z. (Implies (M z) (Implies (Subset_in (u. (M u)) z y) (Or (Injects_in (u. (M u)) z x) (Injects_in (u. (M
   u)) y z))))))))))))) ;
+
+# the axiom of choice of program/obt/zfct.obt as a definition, so that it can be relativised
+abbrevFm Choice :=
+  (All (x. (Implies (And (AllIn x (y. (Ex (z. (In z y))))) (AllIn x (y. (AllIn x (z. (Implies (Not (Eq y z)) (Not
+  (ExIn y (u. (In u z)))))))))) (Ex (y. (AllIn x (z. (Ex (u. (All (v. (Iff (And (In v z) (In v y)) (Eq v
+  u))))))))))))) ;
+abbrevFm Choice_in (M(x : Set) : prop) :=
+  (All (x. (Implies (M x) (Implies (And (All (y. (Implies (M y) (Implies (In y x) (Ex (z. (And (M z) (In z y))))))))
+  (All (y. (Implies (M y) (Implies (In y x) (All (z. (Implies (M z) (Implies (In z x) (Implies (Not (Eq y z)) (Not
+  (Ex (u. (And (M u) (And (In u y) (In u z)))))))))))))))) (Ex (y. (And (M y) (All (z. (Implies (M z) (Implies (In z
+  x) (Ex (u. (And (M u) (All (v. (Implies (M v) (Iff (And (In v z) (In v y)) (Eq v u))))))))))))))))))) ;
 abbrevFm IsNum0_in (M(x : Set) : prop) (i : Set) :=
   (isEmpty_in (x. (M x)) i) ;
 abbrevFm IsNum1_in (M(x : Set) : prop) (i : Set) :=

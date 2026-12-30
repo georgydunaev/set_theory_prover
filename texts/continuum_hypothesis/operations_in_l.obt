@@ -215,12 +215,12 @@ Schema code_is_in_l (i : Set) (q : Set) (r : Set) (l_i : (IsConstructible i)) (l
   := (classical (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z.
   (IsConstructible z)) x i y) (isOPair_in (z. (IsConstructible z)) y q r)))))))) (assume (Not (Ex (x. (And
   (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) x i y) (isOPair_in
-  (z. (IsConstructible z)) y q r))))))))) (n_1. (open (opair_is_in_l q r l_q l_r) (c_1115. h_1116. (open
-  (opair_is_in_l i c_1115 l_i (left h_1116)) (c_1727. h_1728. (mp n_1 (some (x. (And (IsConstructible x) (Ex (y. (And
+  (z. (IsConstructible z)) y q r))))))))) (n_1. (open (opair_is_in_l q r l_q l_r) (c_1103. h_1104. (open
+  (opair_is_in_l i c_1103 l_i (left h_1104)) (c_1526. h_1527. (mp n_1 (some (x. (And (IsConstructible x) (Ex (y. (And
   (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) x i y) (isOPair_in (z. (IsConstructible z)) y q
-  r))))))) c_1727 (both (left h_1728) (some (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y))
-  c_1727 i x) (isOPair_in (y. (IsConstructible y)) x q r)))) c_1115 (both (left h_1116) (both (right h_1728) (right
-  h_1116)))))))))))))) ;
+  r))))))) c_1526 (both (left h_1527) (some (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y))
+  c_1526 i x) (isOPair_in (y. (IsConstructible y)) x q r)))) c_1103 (both (left h_1104) (both (right h_1527) (right
+  h_1104)))))))))))))) ;
 Schema code_injective_in_l (b : Set) (i : Set) (q : Set) (r : Set) (i' : Set) (q' : Set) (r' : Set) (l_b :
   (IsConstructible b)) (l_i : (IsConstructible i)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_i' :
   (IsConstructible i')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (h : (IsCode_in (x.
