@@ -139,7 +139,7 @@ Schema unit_is_top (s r : Real) (n : r ≠_R 0_R) (b : (Forall (x : Vec) -> sqno
       (or_left (Both (sqnorm v =_R 1_R) (r ≠_R 0_R)) (Both (v = 0) (r =_R 0_R)) (both (sqnorm v =_R 1_R) (r ≠_R 0_R) o n)))) ;
 Schema eigenvector_is_top (sup : SupremumLaw Reals) (s r : Real) (s0 : pos E s) (b : (Forall (x : Vec) -> sqnorm (S x) <=_R s *_R sqnorm x)) (q : r *_R r =_R s) (x : Vec) (g : IsRealEigenvector E S r x) : (Exists (v : Vec) * IsTopPair E S r v) :=
   (exists_elim (c. j. exists_intro (v. IsTopPair E S r v) (complex c \Scaling x) (unit_is_top em E S t s r (root_not_zero Reals r s s0 q) b q (complex c \Scaling x) (multiple_is_eigen em E S t r (complex c) x (snd g)) (snd j)))
-    (unit_multiple em E S t (allVectors em E S t) (all_vectors_subspace em E S t) sup x (fpos_of_nonneg Reals (sqnorm x) (square_nonneg E x) (fn (z : sqnorm x =_R 0_R) => (fst g) (square_definite E x z))))) ;
+    (unit_multiple E sup x (fpos_of_nonneg Reals (sqnorm x) (square_nonneg E x) (fn (z : sqnorm x =_R 0_R) => (fst g) (square_definite E x z))))) ;
 Schema top_from_bound (sup : SupremumLaw Reals) (k : IsCompactOperator E S) (s : Real) (b : IsLeastSquareBound E S (allVectors em E S t) s) : (Exists (r : Real) (v : Vec) * IsTopPair E S r v) :=
   (or_elim (s =_R 0_R) (pos E s) (Exists (r : Real) (v : Vec) * IsTopPair E S r v)
     (z. exists_intro (r. (Exists (v : Vec) * IsTopPair E S r v)) 0_R (exists_intro (v. IsTopPair E S 0_R v) 0 (nothing_is_top em E S t s (fn (x : Vec) => (fst (snd b)) x (refl x)) z)))
