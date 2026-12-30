@@ -28,6 +28,7 @@
 use "mktd1/library/family_equality.ML";
 use "mktd1/theories/recursion_coherence.mktd1";
 use "mktd1/library/ordered_pairs.ML";
+use "mktd1/library/checked_twice.ML";
 structure TypeFormerModels =
 struct
 local
