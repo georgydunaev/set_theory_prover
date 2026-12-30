@@ -5,11 +5,13 @@
    false. It exists for each w: a value is given by recursion on implications, and the recursion ends because no set is
    built from implications without end (regularity). A truth class is a consistent theory. *)
 use "mktds/mktds_selector_proofs.ML";
+use "mktds/mktds_set_induction.ML";
 structure MKTDSTruthClasses =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure S = MKTDSSelectorProofs
+    structure I = MKTDSSetInduction
     fun truth t w = sy "isTruthClass" [t, w]
     fun implication t = sy "isImplication" [t]
     val w = V "w" val vw = Var w
@@ -98,87 +100,16 @@ struct
     (* If a set is in c whenever it is no implication, or an implication of elements of c, then every set is in c. *)
     val implication_induction =
       let
-        val whole_step = all_set x (imp (all_sets [a, b] (imps [eq vx (oimp va vb)] (conj (mem va vc) (mem vb vc)))) (mem vx vc))
-        val hstep = assume whole_step
-        (* the sets below which there is a set that is not in c *)
-        val below = all t (imps [trans_class vt, mem vz vt] (mem va vt))
-        val bad_body = ex a (conjs [set va, neg (mem va vc), below])
-        val bad = class z bad_body
-        val q = V "@q" val vq = Var q val hq = assume (neg (mem vq vc)) val sq = assume (set vq)
-        val q_bad = impEs (class_intro z bad_body vq) [sq, exI a (conjs [set va, neg (mem va vc), all t (imps [trans_class vt, mem vq vt] (mem va vt))]) vq
-              (andIs [sq, hq, allI t (impI (trans_class vt) (impI (mem vq vt) (assume (mem vq vt))))])]
-        val minimal = impE (allE bad (axiom "regularity" none)) (exI (V "u") (mem (Var (V "u")) bad) vq q_bad)
-        val absurd = obtain minimal (fn (u, hu) =>
-          let
-            val u = Var u
-            val none = andE2 hu
-            (* for a set m not in c: the union of the transitive classes without m *)
-            fun without_body m = ex t (conjs [trans_class vt, neg (mem m vt), mem vy vt])
-            fun without m = class y (without_body m)
-            fun member m z th = impE (class_elim y (without_body m) z) th
-            fun enter m z sz t facts = impEs (class_intro y (without_body m) z) [sz, exI (V "t") (conjs [trans_class vt, neg (mem m vt), mem z vt]) t (andIs facts)]
-            fun missing m = notI (mem m (without m)) (obtain (member m m (assume (mem m (without m)))) (fn (_, h) => notE (andE1 (andE2 h)) (andE2 (andE2 h))))
-            fun closed_down m = (* |- without m is transitive *)
-              let val (k, l) = (fresh (), fresh ())
-                  val hk = assume (mem (Var k) (without m))
-                  val hl = assume (mem (Var l) (Var k))
-                  val th = obtain (member m (Var k) hk) (fn (t, h) =>
-                    let val [h1, h2, h3] = parts 3 h
-                        val lt = allInE (open_def (allInE (open_def h1) h3)) hl
-                    in enter m (Var l) (impE (at [Var l, Var k] member_is_set) hl) (Var t) [h1, h2, lt] end)
-              in close_def_with [k] (trans_class (without m)) (allInI k (without m)
-                   (close_def_with [l] (sub (Var k) (without m)) (allInI l (Var k) th))) end
-            fun elements_below m sm hm = fn w => fn hw =>     (* w in u |- w in without m,  for a set m that is not in c *)
-              let
-                val sw = impE (at [w, u] member_is_set) hw
-                val goal = mem w (without m)
-                val not_bad = notI (mem w bad) (notE none (exI (V "x") (conj (mem (Var (V "x")) u) (mem (Var (V "x")) bad)) w (andI2 hw (assume (mem w bad)))))
-                val tt = V "t"
-                val all_t = allI tt (impI (trans_class vt) (impI (mem w vt) (raa_not (mem m vt)
-                      (notE (assume (neg goal)) (enter m w sw vt [assume (trans_class vt), assume (neg (mem m vt)), assume (mem w vt)])))))
-                val w_bad = impEs (class_intro z bad_body w) [sw, exI a (conjs [set va, neg (mem va vc), all t (imps [trans_class vt, mem w vt] (mem va vt))]) m
-                              (andIs [sm, hm, all_t])]
-              in raa_not goal (notE not_bad w_bad) end
-          in obtain (impE (class_elim z bad_body u) (andE1 hu)) (fn (a0, ha) =>
-            let
-              val a0 = Var a0
-              val [sa, na, ta] = parts 3 ha
-              val su = impE (at [u, bad] member_is_set) (andE1 hu)
-              (* a0 = u: else {u} with the classes without a0 is transitive, has u and not a0 *)
-              val larger_body = disj (eq vy u) (mem vy (without a0))
-              val larger = class y larger_body
-              fun into_larger z sz th = impEs (class_intro y larger_body z) [sz, th]
-              val trans_larger =
-                let val (k, l) = (fresh (), fresh ())
-                    val hk = assume (mem (Var k) larger) val hl = assume (mem (Var l) (Var k))
-                    val sl = impE (at [Var l, Var k] member_is_set) hl
-                    val v = fresh ()
-                    val case1 = elements_below a0 sa na (Var l) (swap (mem (Var l) (Var v)) v (assume (eq (Var k) u)) hl)
-                    val case2 = allInE (open_def (allInE (open_def (closed_down a0)) (assume (mem (Var k) (without a0))))) hl
-                    val th = into_larger (Var l) sl (orI2 (eq (Var l) u) (orE2 (impE (class_elim y larger_body (Var k)) hk) case1 case2))
-                in close_def_with [k] (trans_class larger) (allInI k larger (close_def_with [l] (sub (Var k) larger) (allInI l (Var k) th))) end
-              val a_in = impEs (allE larger ta) [trans_larger, into_larger u su (orI1 (mem u (without a0)) (refl u))]
-              val a_is_u = by [impE (class_elim y larger_body a0) a_in, missing a0] (eq a0 u)
-              (* the parts of a0 are in c *)
-              val premise =
-                let
-                  val (l, r) = (V "@l", V "@r")
-                  val e = assume (eq a0 (oimp (Var l) (Var r)))
-                  val sets = [assume (set (Var l)), assume (set (Var r))]
-                  val v = fresh ()
-                  fun part pick m sm = raa_not (mem m vc)
-                    (let val hm = assume (neg (mem m vc))
-                         val (h1, h2) = implication_parts (closed_down m) sets (Var l, Var r) (fn w => fn hw =>
-                                          elements_below m sm hm w (swap (mem w (Var v)) v a_is_u (swap (mem w (Var v)) v (sym e) hw)))
-                     in notE (missing m) (pick (h1, h2)) end)
-                in allSetIs [l, r] (impI (concl e) (andI2 (part #1 (Var l) (hd sets)) (part #2 (Var r) (List.nth (sets, 1))))) end
-              val st = allSetE hstep sa
-              val th = case concl st of
-                  Node (_, _, [Node ("AllSet", [a1], [Node ("AllSet", [b1], [_])]), _]) =>
-                    impE st (allSetIs [a1, b1] (at_with [] [Var a1, Var b1] premise))
-                | _ => raise MKTDS "implication_induction"
-            in notE na th end) end)
-      in prove [c] [whole_step] (allSetI x (at_with [] [vx] (allSetI q (raa_not (mem vq vc) absurd)))) end
+        val step = assume (all_set x (imp (all_sets [a, b] (imps [eq vx (oimp va vb)] (conj (mem va vc) (mem vb vc)))) (mem vx vc)))
+        val [transitive, below, in_c] = List.map assume [trans_class vw, sub vx vw, sub vw vc]
+        (* the parts of x = a --> b are in each transitive class w that includes x *)
+        val is_implication = assume (eq vx (oimp va vb))
+        val (a_in, b_in) = implication_parts transitive [set_ va, set_ vb] (va, vb)
+                             (fn z => fn h => I.by_sub below (move (fn u => mem z u) (sym is_implication) h))
+        val parts_in = allSetIs [a, b] (impI (concl is_implication) (andI2 (I.by_sub in_c a_in) (I.by_sub in_c b_in)))
+        val each = impE (allSetE step (set_ vx)) parts_in
+      in prove [c] [concl step] (impE (allE vc I.part_induction)
+           (allSetI x (allI w (impIs (List.map concl [transitive, below, in_c]) each)))) end
 
     (* ---- the values ----
        steps: r holds (a, 1) or (a, 0) for each atom a, and with the values of a and b the value of a --> b.

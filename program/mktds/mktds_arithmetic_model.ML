@@ -4,6 +4,7 @@
    The standard model: the numbers are the members of omega, with + and * defined by recursion. meaning(c, s) is the value of the code c
    at the assignment s. It is defined for all sets c, because the axioms of PA speak of all sets. Each axiom is true at each assignment,
    modus ponens keeps this, and code_bot is not true. *)
+use "mktds/mktds_set_induction.ML";
 use "mktds/mktds_theory_towers.ML";
 use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticModel =
@@ -11,6 +12,7 @@ struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
+    structure I = MKTDSSetInduction
     structure S = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
     structure W = MKTDSTheoryTowers
@@ -18,17 +20,8 @@ struct
     val [e, i, j, k, m, n, q, t, w] = List.map V ["e", "i", "j", "k", "m", "n", "q", "t", "w"]
     val [ve, vi, vj, vk, vm, vn, vq, vt, vw] = List.map Var [e, i, j, k, m, n, q, t, w]
     val omega = W.omega
-    fun set_of h = A.member_set h
-    (* u in {w | p}, the class given by itself or by the name that a definition gives it *)
-    fun out th = case concl th of
-        Node ("In", _, [u, Node ("Class", [w], [p])]) => impE (class_elim w p u) th | _ => A.out_of th
-    fun into (u, t) su prove = case t of
-        Node ("Class", [w], [p]) => impEs (class_intro w p u) [su, prove (put [] u w p)] | _ => A.into_class (u, t) su prove
-    fun below t u f = let val z = fresh () in close_def_with [z] (sub t u) (allInI z t (f (assume (mem (Var z) t)))) end
-    fun by_sub hs h = allInE (open_def hs) h
-    (* k is transitive: from c in k and d in c, d in k *)
-    fun by_trans hk hc hd = by_sub (allInE (open_def hk) hc) hd
-    fun transitive t f = let val z = fresh () in close_def_with [z] (trans_class t) (allInI z t (below (Var z) t (f (assume (mem (Var z) t))))) end
+    val (set_of, out, into, below, by_sub, by_trans, transitive) = (I.member_set, I.out, I.into, I.below, I.by_sub, I.by_trans, I.transitive)
+    val element_induction = I.element_induction
   in
     (* ---- classes of pairs as functions ----
        row(r, a) is the class of all z with (a, z) in r. So a class of pairs is a function whose values are classes: graph x t is the
@@ -62,53 +55,6 @@ struct
     fun named_row2 sets g (x, y, t) (r0, s0) = for_new sets r0 (fn hr => fn r => for_new sets s0 (fn hs => fn s =>
       let val th = named_row [hr] g (x, graph y t) r
       in trans (cong (fn u => row u s) th) (row_of [hs] (y, put [] r x t) s) end))
-
-    (* ---- induction on the elements of sets ---- *)
-    (* If a set is in c whenever all its elements are, then every set is in c: by regularity. *)
-    val element_induction =
-      let
-        val step = all_set x (imp (sub vx vc) (mem vx vc))
-        val (hs, sx, no) = (assume step, assume (set vx), assume (neg (mem vx vc)))
-        val bad = class z (neg (mem vz vc))
-        val x_bad = into (vx, bad) sx (fn _ => no)
-        val minimal = impE (allE bad (axiom "regularity" none)) (exI (V "u") (mem (Var (V "u")) bad) vx x_bad)
-        val absurd = obtain minimal (fn (u, hu) =>
-          let
-            val u = Var u
-            val none_in = andE2 hu
-            val v = fresh ()
-            val inside = close_def_with [v] (sub u vc) (allInI v u
-              (let val hv = assume (mem (Var v) u)
-               in raa_not (mem (Var v) vc) (notE none_in (exI x (conj (mem vx u) (mem vx bad)) (Var v)
-                    (andI2 hv (into (Var v, bad) (set_of hv) assume)))) end))
-          in notE (out (andE1 hu)) (impE (allSetE hs (set_of (andE1 hu))) inside) end)
-      in allI c (impI step (allSetI x (raa_not (mem vx vc) absurd))) end
-    (* The same, where the parts of a set may lie deeper: x is in c if it is included in a transitive class w that is included in c. *)
-    val part_induction =
-      let
-        val step = all_set x (all w (imps [trans_class vw, sub vx vw, sub vw vc] (mem vx vc)))
-        val hs = assume step
-        fun body z = ex w (conjs [trans_class vw, sub vw vc, mem z vw])
-        val good = class z (body vz)
-        fun enter h1 h2 h3 = case (concl h1, concl h3) of
-            (Node (_, _, [u]), Node (_, _, [z, _])) => into (z, good) (set_of h3) (fn _ => exI w (conjs [trans_class vw, sub vw vc, mem z vw]) u (andIs [h1, h2, h3]))
-          | _ => raise MKTDS "enter"
-        fun used h f = obtain (out h) (fn (_, h) => let val [h1, h2, h3] = parts 3 h in f (h1, h2, h3) end)
-        val good_trans = transitive good (fn hz => fn hy => used hz (fn (h1, h2, h3) => enter h1 h2 (by_trans h1 h3 hy)))
-        val good_in = below good vc (fn hz => used hz (fn (_, h2, h3) => by_sub h2 h3))
-        val sx = assume (set vx)
-        val hx = assume (sub vx good)
-        val x_in = impEs (at_with [sx] [vx, good] hs) [good_trans, hx, good_in]
-        val larger = class z (disj (mem vz good) (eq vz vx))
-        fun in_larger h = into (A.element h, larger) (set_of h) (by [h])
-        val larger_trans = transitive larger (fn hz => fn hy => orE2 (out hz)
-          (in_larger (by_trans good_trans (assume (mem (A.element hz) good)) hy))
-          (in_larger (by_sub hx (move (mem (A.element hy)) (assume (eq (A.element hz) vx)) hy))))
-        val larger_in = below larger vc (fn hz => orE2 (out hz) (by_sub good_in (assume (mem (A.element hz) good)))
-          (move (fn u => mem u vc) (sym (assume (eq (A.element hz) vx))) x_in))
-        val own = into (vx, larger) sx (by [refl vx])
-        val every = impE (allE good element_induction) (allSetI x (impI (sub vx good) (enter larger_trans larger_in own)))
-      in allI c (impI step (allSetI x (by_sub good_in (allSetE every sx)))) end
 
     (* ---- definition by recursion ----
        step(t, c, s) is a class that depends only on the values row2 t d of the elements d of c, and of what lies deeper in c.
