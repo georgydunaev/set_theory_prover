@@ -27,6 +27,13 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/singleton_models.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/unique_members.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/meta_necessitation.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/members_are_sets.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
+(* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
+   mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
+   their lemmas with Mktd1Reader.theorem. The reader stands as early as its own libraries allow. *)
+val _ = CheckSelection.useIfNeeded "shared/libs/display_name.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_closure.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_projections.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/definition_theorems.ML";
@@ -66,13 +73,6 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/family_evaluation.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/definition_formulas.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/guarded_definitions.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/let_subst.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
-(* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
-   mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
-   their lemmas with Mktd1Reader.theorem. No file before this point cites type_conditionals. *)
-val _ = CheckSelection.useIfNeeded "shared/libs/display_name.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/formula_lists.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/class_maps.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_size.mktd1";
