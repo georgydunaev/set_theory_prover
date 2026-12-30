@@ -1,5 +1,5 @@
 # GitHub #111. One piece of work: bash program/experiments/mktd1_loeb_second_list.sh SECONDS, until "left 0"; then with the word prepare, then assemble.
-# First: bash tools/heap_debug.sh save. All of it takes about three hours and 13 GB of memory; one theorem alone takes 20 minutes.
+# First: bash tools/heap_debug.sh save. All of it takes about two hours and 13 GB of memory; one theorem alone takes 20 minutes.
 # [WHY] Each piece is a child of the piece before, so all pieces stay: a state that repeats them needs twice their size in memory while it is saved.
 cd "$(dirname "$0")/.."; D=../build/heap/second; mkdir -p $D; WHAT=$1
 LIST="experiments/mktd1_loeb_second_list.ML"; PREMISE="experiments/mktd1_loeb_premise.ML"

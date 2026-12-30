@@ -39,7 +39,7 @@ The operator asked to push everything and to start no new work; work under way g
 ### Open branches of set_theory_prover with unfinished work
 | Branch | Issues | State | Left to do | Checks |
 |---|---|---|---|---|
-| `claude/project-thread-7usxi3` | #111 | The premise of `thm_loeb` for one list | Program on main: `mktd1_loeb_second_list.sh` (the proofs from the list, in stored pieces; then `assemble`). The list is made in 3 minutes (4.1 million nodes, 2,186 definitions and axioms); the first piece, with the largest theorem, takes 7 minutes. Two tables of finished proofs that held most of the memory are gone. On 2026-12-29 four pieces (127 of 11,632 theorems, 36 minutes, a state of 2.6 GB) went through; in the fifth one theorem ran out of memory on a machine of 16 GB. Since then the translation names each part of 30 steps or more and forgets the shorter ones; the theorem is `thm_derives_substitution_pairs` with 359,000 nodes, and since 2026-12-30 it goes through (19 minutes, 10 GB). The heap limit counts without the loaded state: set `H` to about 12500 minus the size of the state in MB. The assembly was tried on a small part only. The other program for the same result, `mktd1_loeb_list.ML`, had no state after 9 minutes and 9.5 GB. |
+| none | | | | |
 
 `develop` (2023, 9 commits not on main, 2656 behind) is old work of the operator and was left alone. All other branches of set_theory_prover are fully merged and can be
 deleted: `claude/issues-40-59-61-64-decision-xffhay`, `claude/project-thread-` with `4e0vrp`, `oyh1jr`, `3ahs8e`, `172yv9`, `ickxtt`, `pmhzk0`, `qc9qks`, `s11zxc`, `xreevj`,
@@ -58,7 +58,9 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 ### #38, #33 (done) and what follows
 - `thm_closure_of_the_list` and `thm_provable_is_provable_from_list` are proved (PLAN 10, row 4.10 and the third measurement). The proof is not in the library: it takes about three minutes in one piece and 11 GB of
   memory. To repeat it: `bash tools/heap_debug.sh save` once, `CLOSURE_MAXHEAP=11000 bash program/experiments/mktd1_closure_list.sh 200` until it says "left 0", then the same with `assemble`. The stored pieces (3 GB) are only on the disk of the container.
-- **#8** and **#28** are done: PLAN 10, step 6, and the decision `mktd1/no-bridge`. What is left is **#111**, the premise `DerivesLoebSteps(l, k)` for one list.
+- **#8** and **#28** are done: PLAN 10, step 6, and the decision `mktd1/no-bridge`. **#111** is done too: the premise `DerivesLoebSteps(l, k)` is proved for one list (PLAN 10, the fifth measurement).
+  To repeat it: `bash tools/heap_debug.sh save`, then `bash program/experiments/mktd1_loeb_second_list.sh 400` until it says "left 0", then the same with `prepare` and with `assemble`; about two hours, 13 GB of memory.
+  The stored states are only on the disk of the container.
 - Not run for #7: the page export of MKTD1A (the next site run does it).
 
 ### Open issues without a branch

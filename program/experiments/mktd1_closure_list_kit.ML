@@ -1,4 +1,4 @@
-(* What the proofs about one list of definitions and closed axioms share: mktd1_closure_list.ML (GitHub #38) and mktd1_loeb_list.ML (GitHub #111).
+(* What the proofs about one list of definitions and closed axioms share: mktd1_closure_list.ML (GitHub #38).
 
    proveFrom {given,step}  proves a premise that is made of "this closed formula is provable from D" by conjunctions, defined symbols and
                            "for all code terms of these names", from the proofs of the closed formulas,
