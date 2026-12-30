@@ -9,7 +9,8 @@
 # Proved, for a self-adjoint A and P as above with j = i or j = conj i:
 # - turned_combinations, turned_grows, turned_solves: P is linear, |x| <= |x + h y|, and x + h y = w has a solution for each w and h > 0;
 # - turned_generates: so P generates a contraction semigroup (hille_yosida.obt);
-# - stone_group_exists: there is a unitary group U with the generator A.
+# - semigroup_scaled: the semigroup is linear over the numbers of E;
+# - stone_group_exists: there is a unitary group U with the generator A; stone_group_unique: there is only one.
 #
 # [WHY] The notes define e^(i t A) by the functional calculus of unbounded operators, which is not in these files. Here the theorem of Hille and Yosida gives the
 # semigroups for i A and for -i A, and group_from_semigroups.obt joins them.
@@ -23,6 +24,7 @@ Schema opposite_turns (c k j a : F) (m : j = -k) : j * (c * (j * a)) + j * (c * 
 Schema doubled_turn (c k j a : F) (m : j = -k) (u : j * k = 1) (e : c * (j * a) = c * (k * a)) : c * a + c * a = 0 :=
   (eq_trans F (c * a + c * a) (j * (c * (k * a)) + j * (c * (k * a))) 0 (calc c * a + c * a = 1 * (c * a + c * a) by algebra = (j * k) * (c * a + c * a) by sym u = j * (c * (k * a)) + j * (c * (k * a)) by algebra)
     (transport F (z. j * z + j * (c * (k * a)) = 0) (c * (j * a)) (c * (k * a)) e (opposite_turns R c k j a m))) ;
+Schema product_of_products (b m : F) : (b * m) * (b * m) = m * m * (b * b) := (calc (b * m) * (b * m) = m * m * (b * b) by algebra) ;
 Schema turned_scalar (c k j : F) (a : k = -j) : j * c = -(c * k) := (calc j * c = -(c * (-j)) by algebra = -(c * k) by sym a) ;
 Schema skew_solved (j k a b : F) (m : k = -j) (u : k * j = 1) (e : j * a = k * b) : a + b = 0 := (calc a + b = 1 * (a + b) by algebra = (k * j) * (a + b) by sym u = k * (j * a) + (k * j) * b by algebra = k * (k * b) + (k * j) * b by e = k * ((k + j) * b) by algebra = k * ((-j + j) * b) by m = 0 by algebra) ;
 End ;
@@ -35,10 +37,17 @@ End ;
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
+Schema twice_opposite (a : Scalar) : -(-a) = a := (calc -(-a) = a by algebra) ;
 Schema positive_doubled (a : Scalar) (a0 : 0 < a) : Not (a + a = 0) := (fpos_ne_zero K (a + a) (fadd_pos_right K a a (fst a0) a0)) ;
 Schema below_square (q : Scalar) (q0 : 0 <= q) : q <= (1 + q) * (1 + q) :=
   (transport Scalar (z. q <= z) (q + (1 * 1 + (q * q + q))) ((1 + q) * (1 + q)) (calc q + (1 * 1 + (q * q + q)) = (1 + q) * (1 + q) by algebra) (fle_add_nonneg K q (1 * 1 + (q * q + q)) (fadd_nonneg K (1 * 1) (q * q + q) (fsquare_nonneg K 1) (fadd_nonneg K (q * q) q (fsquare_nonneg K q) q0)))) ;
 Schema square_of_step (p q r h : Scalar) (e : r - (p + q) = 0) : r = p + q := (calc r = (r - (p + q)) + (p + q) by algebra = 0 + (p + q) by e = p + q by algebra) ;
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+Schema forth_and_back (V : TimeFamily K E) (g : IsContractionGroup K E V) (t : Scalar) (x : Vec E) : (V t) ((V (-t)) x) =_E x :=
+  (eq_trans (Vec E) ((V t) ((V (-t)) x)) ((V (t + (-t))) x) x (eq_sym (Vec E) ((V (t + (-t))) x) ((V t) ((V (-t)) x)) ((fst (snd (snd g))) t (-t) x)) (eq_trans (Vec E) ((V (t + (-t))) x) ((V 0) x) x (family_at K E V (t + (-t)) 0 (calc t + (-t) = 0 by algebra) x) ((fst (snd g)) x))) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -130,6 +139,109 @@ Schema turned_steps (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) : (Exists (
   (inverses_exist em Reals N (x. y. P x y) (turned_combinations E one A s j u (x. y. P x y) t n nq) uc (fn (h : Real) (h0 : pos E h) (x y : Vec) (g : P x y) => turned_grows E one A s j u (x. y. P x y) t n nq h x y g) (turned_solves E one A s j u (x. y. P x y) t n nq em hs)) ;
 Schema turned_generates (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (d : DenseDomain E A) (J : TimeFamily Reals N) (k : IsStepFamily Reals N (x. y. P x y) J) : (Exists (T : TimeFamily Reals N) * Both (IsGeneratedBy Reals N (x. y. P x y) T) (IsStepLimit Reals N J T)) :=
   (hille_yosida em Reals N (fst hs) (hilbert_is_banach E n nq hs) uc (x. y. P x y) J k (turned_dense E one A s j u (x. y. P x y) t n nq em hs d)) ;
+End ;
+
+# ---- multiplication by the numbers of E ----
+
+# [WHY] The theorem of Hille and Yosida gives maps that are linear over the real numbers. They commute with each number c of E, as the inverses J(h) do.
+Section (c : Complex) ;
+Schema scaling_moved (d : Complex) (y : Vec) : c \Scaling (d y) = d \Scaling (c y) :=
+  (eq_trans Vec (c \Scaling (d y)) ((d *_C c) \Scaling y) (d \Scaling (c y)) (eq_trans Vec (c \Scaling (d y)) ((c *_C d) \Scaling y) ((d *_C c) \Scaling y) (scale_product E c d y) (eq_map Complex Vec (z. z \Scaling y) (c *_C d) (d *_C c) (rmul_comm (cf_ring (field_of E)) c d))) (eq_sym Vec (d \Scaling (c y)) ((d *_C c) \Scaling y) (scale_product E d c y))) ;
+Schema scaling_linear : IsLinear Reals N N (fn (x : Vec) => c x) :=
+  (both (Forall (x y : Vec) -> c \Scaling (x + y) = c x + c y) (Forall (a : Real) (x : Vec) -> c \Scaling (complex a \Scaling x) = complex a \Scaling (c x)) (fn (x y : Vec) => scale_sum_of_vectors E c x y) (fn (a : Real) (x : Vec) => scaling_moved E one A s j u (x. y. P x y) t n nq c (complex a) x)) ;
+Schema scaling_square (x : Vec) : n (c x) *_R n (c x) <=_R ((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x) :=
+  (fle_eq Reals (n x *_R n x *_R sqabs c) (n (c x) *_R n (c x)) (n x *_R n x *_R ((1_R +_R sqabs c) *_R (1_R +_R sqabs c))) (((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x))
+    (eq_sym Real (n (c x) *_R n (c x)) (n x *_R n x *_R sqabs c) (calc n (c x) *_R n (c x) =_R sqnorm (c x) by fst (nq (c x)) =_R sqabs c *_R sqnorm x by square_scale E c x =_R sqabs c *_R (n x *_R n x) by sym fst (nq x) =_R n x *_R n x *_R sqabs c by rmul_comm (ring Reals) (sqabs c) (n x *_R n x)))
+    (eq_sym Real (((1_R +_R sqabs c) *_R n x) *_R ((1_R +_R sqabs c) *_R n x)) (n x *_R n x *_R ((1_R +_R sqabs c) *_R (1_R +_R sqabs c))) (product_of_products (ring Reals) (1_R +_R sqabs c) (n x)))
+    (fmul_le Reals (sqabs c) ((1_R +_R sqabs c) *_R (1_R +_R sqabs c)) (n x *_R n x) (fsquare_nonneg Reals (n x)) (below_square Reals (sqabs c) (modulus_nonneg E c)))) ;
+Schema scaling_number_nonneg : 0_R <=_R 1_R +_R sqabs c := (fadd_nonneg Reals 1_R (sqabs c) (fst (fzero_lt_one Reals)) (modulus_nonneg E c)) ;
+Schema scaling_bounded : BoundedBy Reals N N (fn (x : Vec) => c x) (1_R +_R sqabs c) :=
+  (fn (x : Vec) => fle_of_square_le Reals (n (c x)) ((1_R +_R sqabs c) *_R n x) (fmul_nonneg Reals (1_R +_R sqabs c) (n x) (scaling_number_nonneg E one A s j u (x. y. P x y) t n nq c) (snd (nq x))) (scaling_square E one A s j u (x. y. P x y) t n nq c x)) ;
+Schema turned_scaled (x y : Vec) (r : P x y) : P (c x) (c y) :=
+  ((snd t) (c x) (c y) (transport Vec (z. A (c x) z) (c \Scaling (j y)) (j \Scaling (c y)) (scaling_moved E one A s j u (x. y. P x y) t n nq c j y) ((snd (snd (selfadjoint_graph_linear E A s))) c x (j y) ((fst t) x y r)))) ;
+Section (J : TimeFamily Reals N) (k : IsStepFamily Reals N (x. y. P x y) J) ;
+Schema step_scaled_from (h : Real) (h0 : 0_R <=_R h) (w x y : Vec) (r : P x y) (e : x + complex h \Scaling y = w) : (J h) (c w) = c x :=
+  (eq_trans Vec ((J h) (c w)) ((J h) (c x + complex h \Scaling (c y))) (c x) (eq_map Vec Vec (z. (J h) z) (c w) (c x + complex h \Scaling (c y)) (calc c w = c \Scaling (x + complex h \Scaling y) by sym e = c x + c \Scaling (complex h \Scaling y) by scale_sum_of_vectors E c x (complex h \Scaling y) = c x + complex h \Scaling (c y) by scaling_moved E one A s j u (x. y. P x y) t n nq c (complex h) y))
+    (step_back Reals N (x. y. P x y) J k h h0 (c x) (c y) (turned_scaled E one A s j u (x. y. P x y) t n nq c x y r))) ;
+Schema step_scaled (h : Real) (h0 : 0_R <=_R h) (w : Vec) : c \Scaling ((J h) w) = (J h) (c w) :=
+  (or_elim (h =_R 0_R) (pos E h) (c \Scaling ((J h) w) = (J h) (c w)) (e. (eq_trans Vec (c \Scaling ((J h) w)) (c w) ((J h) (c w)) (eq_map Vec Vec (z. c \Scaling z) ((J h) w) w (eq_trans Vec ((J h) w) ((J 0_R) w) w (family_at Reals N J h 0_R e w) ((fst (snd k)) w)))
+      (eq_sym Vec ((J h) (c w)) (c w) (eq_trans Vec ((J h) (c w)) ((J 0_R) (c w)) (c w) (family_at Reals N J h 0_R e (c w)) ((fst (snd k)) (c w))))))
+    (p. (exists_elim (y. a. eq_sym Vec ((J h) (c w)) (c \Scaling ((J h) w)) (step_scaled_from E one A s j u (x. y. P x y) t n nq c J k h h0 w ((J h) w) y (fst a) (snd a))) (step_forward Reals N (x. y. P x y) J k h p w))) (fzero_or_pos Reals h h0)) ;
+Schema semigroup_scaled (T : TimeFamily Reals N) (l : IsStepLimit Reals N J T) (r : Real) (r0 : 0_R <=_R r) (x : Vec) : c \Scaling ((T r) x) = (T r) (c x) :=
+  (limit_commutes Reals N J T l (fn (x : Vec) => c x) (scaling_linear E one A s j u (x. y. P x y) t n nq c) (1_R +_R sqabs c) (scaling_number_nonneg E one A s j u (x. y. P x y) t n nq c) (scaling_bounded E one A s j u (x. y. P x y) t n nq c)
+    (fn (h : Real) (h0 : 0_R <=_R h) (w : Vec) => step_scaled E one A s j u (x. y. P x y) t n nq c J k h h0 w) r r0 x) ;
+End ;
+End ;
+End ;
+End ;
+End ;
+
+# ---- the group ----
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Section (one : complex 1_R =_C rone (cf_ring (field_of E))) (A : Relation E) (s : SelfAdjointGraph E A) (i : Complex) (u : IsImaginaryNumber E i) (n : Map (vectors E) R) (nq : NormOf E n) ;
+let N := (normedFrom E n nq) ;
+Schema turned_first : IsTurnedGraph E one A i (x. y. A x (i \Scaling y)) := (both (Forall (x y : Vec) (r : A x (i \Scaling y)) -> A x (i \Scaling y)) (Forall (x y : Vec) (r : A x (i \Scaling y)) -> A x (i \Scaling y)) (fn (x y : Vec) (r : A x (i \Scaling y)) => r) (fn (x y : Vec) (r : A x (i \Scaling y)) => r)) ;
+Schema opposite_value (y : Vec) : i \Scaling (- y) = conj i \Scaling y :=
+  (calc i \Scaling (- y) = - (i \Scaling y) by group_hom_neg (vectors E) (vectors E) (r. i \Scaling r) (r. t. scale_sum_of_vectors E i r t) y = (-_C i) \Scaling y by sym group_hom_neg C (vectors E) (r. r \Scaling y) (r. t. scale_sum_of_scalars E r t y) i = conj i \Scaling y by sym fst u in Complex) ;
+Schema turned_second : IsTurnedGraph E one A (conj i) (x. y. A x (i \Scaling (- y))) :=
+  (both (Forall (x y : Vec) (r : A x (i \Scaling (- y))) -> A x (conj i \Scaling y)) (Forall (x y : Vec) (r : A x (conj i \Scaling y)) -> A x (i \Scaling (- y)))
+    (fn (x y : Vec) (r : A x (i \Scaling (- y))) => transport Vec (z. A x z) (i \Scaling (- y)) (conj i \Scaling y) (opposite_value E one A s i u n nq y) r) (fn (x y : Vec) (r : A x (conj i \Scaling y)) => transport Vec (z. A x z) (conj i \Scaling y) (i \Scaling (- y)) (eq_sym Vec (i \Scaling (- y)) (conj i \Scaling y) (opposite_value E one A s i u n nq y)) r)) ;
+# The group U belongs to A: A x = z holds exactly if U(t) x = x + t i z + o(t). Then the books write U(t) = e^(i t A).
+# Example: A x = 3 x on C and U(t) x = e^(3 i t) x.
+# Counterexample: the same A and U(t) x = e^(-3 i t) x.
+abbrevFm IsGroupOf (U : (Pi (t : Real) -> Operator E)) := Both (IsUnitaryFlow E n nq U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y))) ;
+
+Section (J J' S T : TimeFamily Reals N) (k : IsStepFamily Reals N (x. y. A x (i \Scaling y)) J) (k' : IsStepFamily Reals N (x. y. A x (i \Scaling (- y))) J') (lS : IsStepLimit Reals N J S) (lT : IsStepLimit Reals N J' T) (U : TimeFamily Reals N) (j : IsJoinedFrom Reals N S T U) ;
+Schema joined_scaled (c : Complex) (r : Real) (x : Vec) : c \Scaling ((U r) x) = (U r) (c \Scaling x) :=
+  (or_elim (0_R <=_R r) (0_R <=_R -_R r) (c \Scaling ((U r) x) = (U r) (c \Scaling x))
+    (r0. (eq_trans Vec (c \Scaling ((U r) x)) (c \Scaling ((S r) x)) ((U r) (c \Scaling x)) (eq_map Vec Vec (z. c \Scaling z) ((U r) x) ((S r) x) ((fst j) r r0 x)) (eq_trans Vec (c \Scaling ((S r) x)) ((S r) (c \Scaling x)) ((U r) (c \Scaling x)) (semigroup_scaled E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq c J k S lS r r0 x)
+      (eq_sym Vec ((U r) (c \Scaling x)) ((S r) (c \Scaling x)) ((fst j) r r0 (c \Scaling x))))))
+    (r0. (eq_trans Vec (c \Scaling ((U r) x)) (c \Scaling ((T (-_R r)) x)) ((U r) (c \Scaling x)) (eq_map Vec Vec (z. c \Scaling z) ((U r) x) ((T (-_R r)) x) (joined_back Reals N S T U j r r0 x)) (eq_trans Vec (c \Scaling ((T (-_R r)) x)) ((T (-_R r)) (c \Scaling x)) ((U r) (c \Scaling x)) (semigroup_scaled E one A s (conj i) (other_imaginary E i u) (x. y. A x (i \Scaling (- y))) (turned_second E one A s i u n nq) n nq c J' k' T lT (-_R r) r0 x)
+      (eq_sym Vec ((U r) (c \Scaling x)) ((T (-_R r)) (c \Scaling x)) (joined_back Reals N S T U j r r0 (c \Scaling x))))))
+    (nonneg_or_opposite Reals N S T r)) ;
+Schema joined_is_unitary (g : IsContractionGroup Reals N U) : IsUnitaryFlow E n nq U :=
+  (both (Forall (r : Real) -> IsLinearOperator E (U r)) (IsContractionGroup Reals N U) (fn (r : Real) => both (Forall (x y : Vec) -> (U r) (x + y) = (U r) x + (U r) y) (Forall (c : Complex) (x : Vec) -> (U r) (c \Scaling x) = c \Scaling ((U r) x)) (fst ((fst g) r))
+    (fn (c : Complex) (x : Vec) => eq_sym Vec (c \Scaling ((U r) x)) ((U r) (c \Scaling x)) (joined_scaled E one A s i u n nq J J' S T k k' lS lT U j c r x))) g) ;
+Schema joined_is_group_of (g : IsContractionGroup Reals N U) (gS : IsGeneratedBy Reals N (x. y. A x (i \Scaling y)) S) : IsGroupOf E one A s i u n nq U :=
+  (both (IsUnitaryFlow E n nq U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y))) (joined_is_unitary E one A s i u n nq J J' S T k k' lS lT U j g)
+    (both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y)) (fn (x y : Vec) (a : A x (i \Scaling y)) => joined_slope Reals N S T U j x y ((fst (snd (snd (snd (snd gS))))) x y a))
+      (fn (x y : Vec) (a : HasSlope0 Reals N U x y) => (snd (snd (snd (snd (snd gS))))) x y (slope_of_joined Reals N S T U j x y a)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (hs : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (d : DenseDomain E A) ;
+# Proposition 2.75: a self-adjoint operator with a dense domain on a complex Hilbert space has a unitary group.
+Schema stone_group_exists : (Exists (U : (Pi (t : Real) -> Operator E)) * IsGroupOf E one A s i u n nq U) :=
+  proof
+    obtain (J : TimeFamily Reals N) where k : IsStepFamily Reals N (x. y. A x (i \Scaling y)) J by turned_steps E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq em hs uc
+    obtain (J' : TimeFamily Reals N) where k' : IsStepFamily Reals N (x. y. A x (i \Scaling (- y))) J' by turned_steps E one A s (conj i) (other_imaginary E i u) (x. y. A x (i \Scaling (- y))) (turned_second E one A s i u n nq) n nq em hs uc
+    obtain (S : TimeFamily Reals N) where gS : IsGeneratedBy Reals N (x. y. A x (i \Scaling y)) S and lS : IsStepLimit Reals N J S by turned_generates E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq em hs uc d J k
+    obtain (T : TimeFamily Reals N) where gT : IsGeneratedBy Reals N (x. y. A x (i \Scaling (- y))) T and lT : IsStepLimit Reals N J' T by turned_generates E one A s (conj i) (other_imaginary E i u) (x. y. A x (i \Scaling (- y))) (turned_second E one A s i u n nq) n nq em hs uc d J' k'
+    obtain (U : TimeFamily Reals N) where g : IsContractionGroup Reals N U and j : IsJoinedFrom Reals N S T U by group_from_semigroups em Reals N (fst hs) uc (x. y. A x (i \Scaling y)) J J' S T (both (IsStepFamily Reals N (x. y. A x (i \Scaling y)) J) (IsStepFamily Reals N (x. y. A x (i \Scaling (- y))) J') k k') lS lT gS gT (turned_dense E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq em hs d)
+    show (Exists (U : (Pi (t : Real) -> Operator E)) * IsGroupOf E one A s i u n nq U) with U by joined_is_group_of E one A s i u n nq J J' S T k k' lS lT U j g gS
+  qed ;
+
+# ---- only one group ----
+
+Schema group_is_generated (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one A s i u n nq U) : IsGeneratedBy Reals N (x. y. A x (i \Scaling y)) U :=
+  (both (FamilyLinear Reals N U) (Both (IsSemigroup Reals N U) (Both (IsContraction Reals N U) (Both (StronglyContinuous Reals N U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y)))))) (fst (snd (fst g)))
+    (both (IsSemigroup Reals N U) (Both (IsContraction Reals N U) (Both (StronglyContinuous Reals N U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y))))) (group_semigroup Reals N U (snd (fst g)))
+      (both (IsContraction Reals N U) (Both (StronglyContinuous Reals N U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y)))) (group_contraction Reals N U (snd (fst g)))
+        (both (StronglyContinuous Reals N U) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y) (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y))) (snd (snd (snd (snd (snd (fst g)))))) (snd g))))) ;
+Section (U V : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one A s i u n nq U) (g' : IsGroupOf E one A s i u n nq V) ;
+Schema same_forward (r : Real) (r0 : 0_R <=_R r) (x : Vec) : (U r) x = (V r) x :=
+  (exists_elim (J. k. (generated_unique em Reals N (fst hs) (x. y. A x (i \Scaling y)) U V (square_domain_dense Reals N (x. y. A x (i \Scaling y)) J k (turned_dense E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq em hs d))
+    (group_is_generated E one A s i u n nq em hs uc d U g) (group_is_generated E one A s i u n nq em hs uc d V g') r r0 x)) (turned_steps E one A s i u (x. y. A x (i \Scaling y)) (turned_first E one A s i u n nq) n nq em hs uc)) ;
+# U(-r) x = U(-r) (V(r) (V(-r) x)) = U(-r) (U(r) (V(-r) x)) = V(-r) x
+Schema same_backward (r : Real) (r0 : 0_R <=_R r) (x : Vec) : (U (-_R r)) x = (V (-_R r)) x :=
+  (eq_trans Vec ((U (-_R r)) x) ((U (-_R r)) ((U r) ((V (-_R r)) x))) ((V (-_R r)) x) (eq_map Vec Vec (z. (U (-_R r)) z) x ((U r) ((V (-_R r)) x)) (eq_trans Vec x ((V r) ((V (-_R r)) x)) ((U r) ((V (-_R r)) x)) (eq_sym Vec ((V r) ((V (-_R r)) x)) x (forth_and_back Reals N V (snd (fst g')) r x))
+      (eq_sym Vec ((U r) ((V (-_R r)) x)) ((V r) ((V (-_R r)) x)) (same_forward E one A s i u n nq em hs uc d U V g g' r r0 ((V (-_R r)) x)))))
+    (back_and_forth Reals N U (snd (fst g)) r ((V (-_R r)) x))) ;
+# There is only one such group. So U(t) = e^(i t A) is determined by A, and with stone_generator_selfadjoint this is Theorem 2.77.
+Schema stone_group_unique (r : Real) (x : Vec) : (U r) x = (V r) x :=
+  (or_elim (0_R <=_R r) (0_R <=_R -_R r) ((U r) x = (V r) x) (r0. same_forward E one A s i u n nq em hs uc d U V g g' r r0 x)
+    (r0. transport Real (z. (U z) x = (V z) x) (-_R (-_R r)) r (twice_opposite Reals r) (same_backward E one A s i u n nq em hs uc d U V g g' (-_R r) r0 x)) (nonneg_or_opposite Reals N U V r)) ;
 End ;
 End ;
 End ;
