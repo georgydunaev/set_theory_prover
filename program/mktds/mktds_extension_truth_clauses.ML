@@ -11,7 +11,7 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure Model = MKTDSArithmeticModel
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals MKTDSExtensionNumeralSums
+    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals
          MKTDSExtensionSets MKTDSExtensionAssignments MKTDSTruthDefinitions
     structure TV = MKTDSExtensionTermValues
     val n_ = F.n_
@@ -23,7 +23,7 @@ struct
     val ht = assume (mem vt R.plain_codes)
     val hs_ = assume (R.assignment vs)
   in
-    val () = define_form ("holdsAtPoint", ["h", "t", "x"], R.holds vt (Model.update (sy "empty_class" []) n_ vx))
+    val () = define_form ("holdsAtPoint", ["h", "t", "x"], R.holds vt (Model.update zero n_ vx))
     fun holds_at t x = sy "holdsAtPoint" [vh_, t, x]
     val () = define_form ("isUniformIn", ["h", "t"], all s (imp (R.assignment vs) (all_in x points (iff (R.holds vt (Model.update vs n_ vx)) (holds_at vt vx)))))
     fun uniform t = sy "isUniformIn" [vh_, t]

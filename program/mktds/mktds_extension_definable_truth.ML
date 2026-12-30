@@ -16,7 +16,7 @@ struct
     structure Model = MKTDSArithmeticModel
     structure R = MKTDSExtensionTruth
     structure W = MKTDSTheoryTowers
-    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionTrees MKTDSExtensionNumerals MKTDSExtensionNumeralSums MKTDSExtensionSets
+    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionTrees MKTDSExtensionNumerals MKTDSExtensionSets
          MKTDSExtensionAssignments MKTDSExtensionMatching MKTDSTruthDefinitions MKTDSExtensionTruthClauses
     val (c, e, f, l, m, n, s, t, v, w, y) = (V "c", V "e'", V "f'", V "l", V "m", V "n", V "s'", V "t", V "v", V "w", V "y")
     val [vc, ve, vf, vl, vm, vn, vs, vt, vv, vw, vy] = List.map Var [c, e, f, l, m, n, s, t, v, w, y]
@@ -47,7 +47,7 @@ struct
       let
         val goal = agrees (truth_from vt) vc vs ve
         val hc = assume (mem vc atomic_formulas)
-        fun is c' e_ th = move (fn w => agrees (truth_from vt) w vs ve) (sym e_) th
+        fun is e_ th = move (fn w => agrees (truth_from vt) w vs ve) (sym e_) th
         fun never no = let val p = (case concl no of Node (_, _, [p]) => p | _ => raise MKTDS "never") in iffI (impI p (notE no (assume p))) (impI (bot ()) (raa p (assume (bot ())))) end
         val falsity = by_condition code_bot [] (never (at_points falsity_is_not_true [he]), never (impE (allE vs R.holds_falsity) hs))
         fun equation (ha, hb) =
@@ -69,9 +69,10 @@ struct
                       in impI (concl e) (some_member q h1 (andI2 (impE (iffE2 i1) (refl m1)) (impE (iffE2 i2) e))) end
               in by_condition (A.equal a b) trees_ (i, F.iff_trans j (iffI back out)) end))
           in th end
-        val th = orE2 (andE2 (A.out_of hc)) (is code_bot (assume (eq vc code_bot)) falsity)
-              (members (assume (case concl (A.out_of hc) of Node (_, _, [_, Node (_, _, [_, q])]) => q | _ => raise MKTDS "atoms_have_truth"), fn (ha, th) =>
-                 members (th, fn (hb, e_) => is (A.equal (element ha) (element hb)) e_ (equation (ha, hb)))))
+        val cases = andE2 (A.out_of hc)
+        val others = case concl cases of Node (_, _, [_, q]) => q | _ => raise MKTDS "atoms_have_truth"
+        val th = orE2 cases (is (assume (eq vc code_bot)) falsity) (members (assume others, fn (ha, th) =>
+                 members (th, fn (hb, e_) => is e_ (equation (ha, hb)))))
       in allInI c atomic_formulas (allIs [s, e] (impIs [concl hg, concl he] th)) end
 
     val truth_goes_up =             (* if t has truth for l, truth_from(t) has it for the implications and generalisations over l *)
