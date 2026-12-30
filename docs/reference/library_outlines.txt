@@ -6,7 +6,7 @@ a last chapter of its library under its own name, so a new file needs no line he
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
 The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
-@ Analysis | Analysis | common numbers topology analysis
+@ Analysis | Analysis | common numbers topology analysis integration
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
 Its symbols such as ∀, ∃ and = are those of MKTD3 and lead to the outline of that system: https://obeliskproofassistant.github.io/MKTD3/outline.html
 A structure such as OrderedField is a Type block whose rules are assumed; the last chapter defines each structure by the types of MKTD3 and proves its rules.
@@ -130,6 +130,33 @@ analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
 analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
+# The Lebesgue integral
+integration/base | Integrals from simple functions: the definitions
+integration/series | Series of numbers
+integration/boxes | Double series by squares
+integration/simple | Laws of simple functions
+integration/major | Integrable functions with a majorant
+integration/major_laws | Laws of the integral with a majorant
+integration/integral_unique | The integral does not depend on the series
+integration/integral_laws | Laws of the integral
+integration/null_sets | Null sets
+integration/economical | Series with a small sum of absolute integrals
+integration/beppo_levi | The theorem of Beppo Levi
+integration/monotone_convergence | Monotone convergence
+integration/supremum_integral | The integral of a supremum
+integration/dominated_convergence | Dominated convergence and the lemma of Fatou
+integration/l1_complete | The integrable functions are complete
+integration/bump | Lipschitz functions with bounded support
+integration/bump_laws | Laws of these functions
+integration/line_integral | The integral on the line
+integration/line_translation | Translations and reflection of the line
+integration/product_integral | Integrals on a product
+integration/bump_product | Lipschitz functions on a product of normed spaces
+integration/power_space | The integral on K^n
+integration/order_of_integration | Both orders of integration for simple functions
+integration/line_orders | Both orders for the integral on the line
+integration/fubini_major | Slices of integrable functions
+integration/fubini | The theorem of Fubini
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
