@@ -9,7 +9,8 @@
                                 for all code terms s, t of the two sets the formula ContextInclusion(s,t), or NotFreeInContext(s,t), is provable from D.
    [WHY] ContextInclusion and NotFreeInContext have a universal quantifier, so T does not derive them by one rule for a member. The closed
    formulas say how they pass from a list to the list with one formula more, and the proofs are by induction on the list. *)
-use "mktd1/library/syntax_code_relations.ML";
+use "mktd1/library/derives_not_free_codes.ML";
+use "mktd1/library/syntax_premise_proofs.ML";
 structure SyntaxContextCodeKit =
 struct
 local
@@ -298,7 +299,7 @@ val _ = List.app (ignore o ThmWithPrf.InT)
   [lem_context_member_parts,thm_empty_context_inclusion,thm_longer_context_inclusion,thm_derives_context_codes,thm_derives_context_member_pairs,
    thm_derives_context_members,thm_derives_context_inclusion,thm_derives_not_free_in_context];
 
-(* [WHY] As in syntax_code_relations.ML: the formulas of DerivesContextSteps(D) are proved in T, and their codes are the codes in the premise. *)
+(* [WHY] As in syntax_relation_premises.ML: the formulas of DerivesContextSteps(D) are proved in T, and their codes are the codes in the premise. *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxCodeTermKit
        SyntaxSortKit SyntaxImageKit SyntaxInstanceKit SyntaxStepShapeKit SyntaxPremiseKit SyntaxContextCodeKit

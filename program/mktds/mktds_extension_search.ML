@@ -1,5 +1,6 @@
 (* program/mktds/mktds_extension_search.ML: a number of a complete extension that is not true is refuted by PA, by a search over all steps that could
    lead to it. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md. *)
+use "mktds/mktds_refuted_steps.ML";
 use "mktds/mktds_extension_refutation.ML";
 structure MKTDSExtensionSearch =
 struct
@@ -15,7 +16,7 @@ struct
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
-         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation
+         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSRefutedSteps
     open MKTDSExtensionTuples.Words
     val (k, m, n, s, t, x) = (V "k", V "m", V "n", V "s", V "t", V "x")
     val [vk, vm, vn, vs, vt, vx] = List.map Var [k, m, n, s, t, x]

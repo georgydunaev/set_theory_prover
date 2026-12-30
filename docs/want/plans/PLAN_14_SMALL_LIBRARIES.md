@@ -31,12 +31,21 @@ order, and how a cut is checked.
 
 ## Steps, each merged on its own
 
-1. MKTD1A, `universe_definitions.ML`: into parts by subject. The reader finds theorems by name instead of by a list.
-2. MKTD1A, the declarations at the beginning of `foundations.ML`, and the slowest libraries: `syntax_code_axioms.ML` (19 s), `syntax_code_relations.ML` (18 s),
-   `syntax_substitution_unique.ML` (16 s), `m_type_corecursion.ML` (11 s).
-3. MKTDS, the slowest libraries first: `mktds_truth_tables.ML` (34 s), `mktds_layer_programs.ML` (24 s), `mktds_extension_conditions.ML` (19 s),
-   then those near 10 to 15 s that many others use: `mktds_arithmetic_sets.ML`, `mktds_side_conditions.ML`.
-4. The theory files in `texts/`, largest first: `texts/differential_geometry/trigonometry.obt` (883 KB).
+1. Done: MKTD1A, `universe_definitions.ML` is 43 libraries by subject. The reader finds theorems by the name under which their library cites them,
+   not by a list.
+2. Done: MKTD1A, the declarations at the beginning of `foundations.ML` were formulas for the index; they are five libraries that no proof uses
+   (`propositional_formulas.ML` to `example_derivations.ML`), so a change there checks nothing else again. The slowest libraries `syntax_code_axioms.ML`,
+   `syntax_code_relations.ML`, `syntax_substitution_unique.ML` and `m_type_corecursion.ML` are 17. The largest that is left takes 13 s.
+3. Done: MKTDS, nine of the slowest libraries are 23: `mktds_truth_tables.ML`, `mktds_layer_programs.ML`, `mktds_extension_conditions.ML`,
+   `mktds_recursive_selector.ML`, `mktds_comparison_programs.ML`, `mktds_arithmetic_sets.ML`, `mktds_extension_refutation.ML`,
+   `mktds_side_conditions.ML` and `mktds_quantifier_programs.ML`. In them a few single theorems take most of the time (up to 20 s each), so these now
+   stand in libraries of their own, and a change beside them does not prove them again.
+4. Done: `texts/`, `texts/differential_geometry/trigonometry.obt` (883 KB) is eight files, and `exponential_variation.obt`, `orthonormal_basis.obt`,
+   `coordinate_factors.obt`, `exponential_jacobi.obt`, `critical_curves.obt` and `jacobi_fields.obt` are 15.
+
+Left, each a small step of its own: `ricci.obt` (its part about surfaces), `metric_inverse.obt` (its sections share a local notation, which
+a cut has to repeat), `chart_curvature.obt`, `integral.obt`. The seconds that the checker shows for a theory file hold the reading of
+the files that it uses, so they do not say which file to cut.
 
 ## How a cut is checked
 

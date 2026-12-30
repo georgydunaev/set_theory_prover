@@ -492,7 +492,7 @@ struct
         val spec_in = V "@t0"
         fun values a y = disj (conj (mem a (Var spec_in)) (eq y example_top)) (conj (neg (mem a (Var spec_in))) (eq y q))
         val z = fresh ()
-        fun not_a_pair u = case u of Node ("pair", _, [s, t]) => impE (at [s, t] MKTDSSideConditions.pair_is_not_empty) (is_set [] s) | _ => raise MKTDS "not_a_pair"
+        fun not_a_pair u = case u of Node ("pair", _, [s, t]) => impE (at [s, t] MKTDSSetFacts.pair_is_not_empty) (is_set [] s) | _ => raise MKTDS "not_a_pair"
         val q_no_bot = let val h = eq q code_bot
                            val def = trans (assume h) (trans (unfold [] code_bot) (unfold [] (definiens (unfold [] code_bot))))
                        in notI h (notE (not_a_pair (definiens def)) (sym def)) end
@@ -502,7 +502,7 @@ struct
                               val (n, f, _) = opened ["code_imp", "code_app"] (concl e)
                               val e = impE f e
                               val u = definiens e
-                              val not_empty = case u of Node (_, _, [s, t]) => impE (at [s, t] MKTDSSideConditions.pair_is_not_empty) (is_set [sa, sb] s) | _ => raise MKTDS "q_atom"
+                              val not_empty = case u of Node (_, _, [s, t]) => impE (at [s, t] MKTDSSetFacts.pair_is_not_empty) (is_set [sa, sb] s) | _ => raise MKTDS "q_atom"
                           in notE not_empty (sym e) end))) end
         fun atom_in ht = case parts 3 (open_def ht) of [_, _, r] => impE (allSetE r (is_set [] q)) q_atom | _ => raise MKTDS "atom_in"
         fun facts hts (b, f, sf) =
@@ -633,7 +633,7 @@ struct
         fun code_is_not_empty c =       (* not c = ∅, for a code c: a pair *)
           let val h = eq c zero val (_, f, _) = opened code_symbols h val same = impE f (assume h)
           in case concl same of
-               Node (_, _, [Node ("pair", _, [r, s]), _]) => notI h (notE (impE (at [r, s] MKTDSSideConditions.pair_is_not_empty) (is_set [] r)) same)
+               Node (_, _, [Node ("pair", _, [r, s]), _]) => notI h (notE (impE (at [r, s] MKTDSSetFacts.pair_is_not_empty) (is_set [] r)) same)
              | _ => raise MKTDS "code_is_not_empty" end
         val e = open_variable
         val se = is_set [] e

@@ -22,7 +22,7 @@ struct
     structure R = MKTDSExtensionTruth
     structure X = MKTDSExtensionArithmetic
     structure Y = MKTDSExtensionNumeralSums
-    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionReflection MKTDSExtensionProvability MKTDSExtensionTruths MKTDSExtensionRefutation MKTDSExtensionOpenFormulas MKTDSOpenProvability
+    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionReflection MKTDSExtensionProvability MKTDSExtensionTruths MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionOpenFormulas MKTDSOpenProvability
     val (element, plus, succ, equal, zero_, v) = (A.element, A.plus, A.succ, A.equal, A.pa_zero, A.variable)
     fun wrong _ = raise MKTDS "search_sentences"
     val number = MKTDSExtensionProofs.number

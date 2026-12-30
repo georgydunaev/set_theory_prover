@@ -732,7 +732,7 @@ val piFunctionAbstraction =
   end
 in
 (* The graph {(k, term(k)) : k in D} of a set-valued term on a class domain, with its class-function
-   proof (used by mktd1/library/m_type_corecursion.ML). *)
+   proof (used by mktd1/library/m_type_unfolded_tree.ML). *)
 val thm_card_less_eq_iff_injection_on_superdomain = DefGen.verify "thm_card_less_eq_iff_injection_on_superdomain" comparisonByExtension
 val classFunctionGraph = functionGraph
 val setOfRange = setOfRange   (* used by mktd1/library/von_neumann_stages.ML *)
@@ -767,7 +767,7 @@ val thm_dependent_product_abstraction =
   DefGen.verify "thm_dependent_product_abstraction" piFunctionAbstraction;
 end;
 
-(* Classes of values of a term. The unfolded trees of m_type_corecursion.ML and the recursion
+(* Classes of values of a term. The unfolded trees of m_type_unfolded_tree.ML and the recursion
    relation of w_type_recursion.ML are built from them. *)
 structure TermRangeKit =
 struct

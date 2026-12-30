@@ -18,7 +18,7 @@ MKTD1A now has **four** mechanisms that do the work of metavariables:
 |---|---|---|---|
 | M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PPedestalDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `mktd1/pedestal/typetheory.ML` (`Prf_p`), `mktd1/pedestal/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
 | M2 | SML library functions that take formulas and return a `Thm` (32 functions with a `: Truth.Expression)` parameter) | `mktd1/library/eq_subst.ML`, `let_subst.ML`, `def_generators.ML`, `definition_formulas.ML`, `entry_proofs.ML` | the SML caller; the proof is re-run for each instance (the cause of #8220: 13.9 million nodes) |
-| M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `mktd1/library/foundations.ML` (15 sites), `definition_formulas.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
+| M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `mktd1/library/propositional_formulas.ML` (15 sites), `definition_formulas.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
 | M4 | The theory constant `𝒲` (`IpWau`), "an arbitrary theory (a parameter)", and the unused `ℰ` (`IpEau`) | `05_rules.ML:674`, FACTBOOK §2 | nothing: a constant cannot be instantiated |
 
 There are also side conditions written in the metalanguage: `CondFm` in `08_tactics.ML:671`, and
@@ -243,7 +243,7 @@ discharges.
 
 ## 3. Library and entries (removes M3)
 
-1. `mktd1/library/foundations.ML`: restate A01–A13 and the other propositional entries closed
+1. `mktd1/library/propositional_formulas.ML`: restate A01–A13 and the other propositional entries closed
    (`∀(𝛂 : Fm). …`). Their proofs become `ForaR` × n over the closed axioms of §2.5.
 2. `mktd1/library/definition_formulas.ML`, `entry_proofs.ML`, `06_definitions.ML`: the same for the 13
    + 3 + 2 sites. Rewrite the "metavariables" comments (`entries.ML:1933`,
@@ -339,7 +339,7 @@ display changes (steps 7, 10, 11).
    `IFV(v, 𝛗)` (FACTBOOK §6). The arguments of these judgements now take part in `isFree` and
    `simSubst` (`04_subst.ML`); before, both ignored them. Open:
    a variable of sort `Variable` cannot yet be instantiated by a literal name.
-6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
+6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `propositional_formulas.ML`.
    Written 2026-12-12 (#8239): the pedestal theorems are `Thm.A0_closed` … `Thm.IffIntro_closed`; the
    tactics `A1 c f g`, … (`08_tactics.ML`) make the instances with `ForaL` and `Cut`, and first
    rename the bound letters when an argument contains one of them. The guard of §1.2 accepts `‹φ›`

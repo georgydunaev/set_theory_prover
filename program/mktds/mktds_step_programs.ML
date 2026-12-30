@@ -3,12 +3,13 @@
 
    The formulas of the rules are made of equations, code_checked, "and", "or" and "for some y up to n". For each of these there is a theorem with variables, and
    decide goes through a formula with them. *)
+use "mktds/mktds_checked_programs.ML";
 use "mktds/mktds_layer_programs.ML";
 structure MKTDSStepPrograms =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
-         MKTDSComparisonPrograms MKTDSQuantifierPrograms MKTDSLayerPrograms
+         MKTDSComparisonPrograms MKTDSEquationPrograms MKTDSBoundedQuantifiers MKTDSQuantifierPrograms MKTDSLayerPrograms MKTDSCheckedPrograms
     structure A = MKTDSArithmetic
     structure C = MKTDSArithmeticSearch
     structure E = MKTDSArithmeticEquations

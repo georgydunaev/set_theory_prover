@@ -145,7 +145,7 @@ struct
           val e1 = trans (sym e) (assume e0)
           val raw = up_to ["code_var"] (eq (case #1 (opened ["code_var"] (eq u zero)) of Node (_, _, [v, _]) => v | _ => raise MKTDS "raw") zero) e1
           val (a', b') = case concl raw of Node (_, _, [Node ("pair", _, [a, b]), _]) => (a, b) | _ => raise MKTDS "points_are_not_empty"
-      in notI e0 (notE (impE (at_with [is_set [sp] a', is_set [sp] b'] [a', b'] MKTDSSideConditions.pair_is_not_empty) (is_set [sp] a')) raw) end))
+      in notI e0 (notE (impE (at_with [is_set [sp] a', is_set [sp] b'] [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set [sp] a')) raw) end))
     val value_of_variable =                     (* s an assignment, y a set, row(s, y) = m in points: the value of the variable y is m *)
       let val sy_ = set_ vy val hm = assume (mem vm points)
           val e = assume (eq (row vs vy) vm)
@@ -307,7 +307,7 @@ struct
             val e1 = assume e0
             val raw = up_to symbols (eq (case #1 (opened symbols e0) of Node (_, _, [v, _]) => v | _ => raise MKTDS "raw") zero) e1
             val (a', b') = case concl raw of Node (_, _, [Node ("pair", _, [a, b]), _]) => (a, b) | _ => raise MKTDS "terms_are_not_empty"
-          in notI e0 (notE (impE (at_with [is_set sets a', is_set sets b'] [a', b'] MKTDSSideConditions.pair_is_not_empty) (is_set sets a')) raw) end
+          in notI e0 (notE (impE (at_with [is_set sets a', is_set sets b'] [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set sets a')) raw) end
         fun one_ f [(h, _)] = no [h] (f (element h)) | one_ _ _ = raise MKTDS "terms_are_not_empty"
         fun two f [(h, _), (h', _)] = no [h, h'] (f (element h) (element h')) | two _ _ = raise MKTDS "terms_are_not_empty"
       in [one_ variable, fn _ => no [] A.pa_zero, one_ succ, two plus, two times] end

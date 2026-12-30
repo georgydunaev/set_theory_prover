@@ -77,7 +77,7 @@ struct
     fun leaf_cases h zero_case one_case = orE2 (open_def h) (zero_case (assume (eq (element' h) zero))) (one_case (assume (eq (element' h) sign_one)))
     and element' h = case concl h of Node (_, _, [t]) => t | _ => raise MKTDS "element'"
     fun not_empty sets (s, t) e =        (* |- Bot, from pair(s, t) = ∅ *)
-      notE (impE (at_with (List.map (is_set sets) [s, t]) [s, t] MKTDSSideConditions.pair_is_not_empty) (is_set sets s)) e
+      notE (impE (at_with (List.map (is_set sets) [s, t]) [s, t] MKTDSSetFacts.pair_is_not_empty) (is_set sets s)) e
     fun not_one sets (s, t) e = notE (at_with (List.map (is_set sets) [s, t]) [s, t] M.pair_is_not_one) e
     (* |- Bot, from |- s = t for two different trees of ∅ and {∅} *)
     fun tags_differ e = case concl e of

@@ -15,7 +15,7 @@ struct
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
-         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionInstances
+         MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances
     open MKTDSExtensionTuples.Words
     val (k, n, q, f, a, c, x) = (V "k", V "n", V "q", V "f", V "a", V "c", V "x")
     val [vk, vn, vq, vf, va, vc, vx] = List.map Var [k, n, q, f, a, c, x]

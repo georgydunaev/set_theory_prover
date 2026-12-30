@@ -8,8 +8,8 @@
    [WHY] The induction is on the derivable sequents, for the class of the sequents z such that T derives "z is derivable" at every code term
    of z. A letter that is not in the result of a rule (p in the detachment of q) gets a code term from the theorems of syntax_code_terms.ML.
    [WHY] The rule for axioms has a disjunction as a premise. It gives two closed formulas, because T derives one of the two cases. *)
+use "mktd1/library/derives_logical_axioms.ML";
 use "mktd1/library/syntax_code_contexts.ML";
-use "mktd1/library/syntax_code_axioms.ML";
 structure SyntaxProvabilityCodeKit =
 struct
 local
@@ -305,7 +305,7 @@ end;
 val _ = List.app (ignore o ThmWithPrf.InT)
   [lem_context_members_code_closed,thm_derives_derivable_sequents,thm_derives_provable,thm_provable_is_provable];
 
-(* [WHY] As in syntax_code_relations.ML: the closed formulas are proved in T, and their codes are the codes in the premise. *)
+(* [WHY] As in syntax_relation_premises.ML: the closed formulas are proved in T, and their codes are the codes in the premise. *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
        SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxProvabilityKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxPremiseKit SyntaxContextCodeKit

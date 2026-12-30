@@ -75,7 +75,7 @@ local
               if result <> sort then try rest else (use (i,place,st) (read (shape,c)) handle NoMatch => try rest)
     in try steps end
   val differentNames = remembered (fn (s,t) => negI (absurdNames (Ident Fau (Eq (nameTerm s) (nameTerm t))))) : string * string -> Thm
-  (* [WHY] A named lemma for each letter of the closed formulas that T uses (syntax_code_relations.ML): their instances use these facts often,
+  (* [WHY] A named lemma for each letter of the closed formulas that T uses (syntax_relation_codes.ML): their instances use these facts often,
      and each proof goes through the eight bits. *)
   val _ = List.app (fn s => ignore (nameMemberAs ("lem_letter_" ^ s ^ "_is_name") s)) ["x","y","s","p","q","u","v","a","b"]
   val memberName = remembered nameMember : string -> Thm

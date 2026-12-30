@@ -57,7 +57,7 @@ struct
           in members (andE1 h, fn (h1, e1) => members (andE2 h, fn (h2, e2) =>
                close_def_with [] (checked vp vn va vb)
                  (andI2 (close_def_with [l] (O.less vp vn) (exInI l (is (plus vp (succ vl)) vn) (E.closed_numeral h1) (andE2 e1)))
-                        (N.divides_intro (E.closed_numeral h2 :: hs) (N.member_modulus vp vb, va) (A.element h2) (andE2 e2))))) end
+                        (MKTDSArithmeticDivisibility.divides_intro (E.closed_numeral h2 :: hs) (N.member_modulus vp vb, va) (A.element h2) (andE2 e2))))) end
         val back =
           let
             val h = open_def_with [] (assume (checked vp vn va vb))

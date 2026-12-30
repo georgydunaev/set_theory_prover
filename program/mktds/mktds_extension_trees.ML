@@ -79,10 +79,10 @@ struct
             val hs = [hl, E.closed_numeral hj, E.closed_numeral hk, E.closed_numeral hn]
             val (l', j) = (element hl, element hj)
             val one = A.succ A.pa_zero
-            val e2 = L.law_at N.plus_cancels hs [one, A.plus vk l', vn] [L.chain hs [L.calculate hs (A.plus one (A.plus vk l')) (A.plus vk (A.succ l')), e, L.calculate hs (A.succ vn) (A.plus one vn)]]
+            val e2 = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [one, A.plus vk l', vn] [L.chain hs [L.calculate hs (A.plus one (A.plus vk l')) (A.plus vk (A.succ l')), e, L.calculate hs (A.succ vn) (A.plus one vn)]]
             val e3 = L.chain hs [L.symmetric hs (L.rewritten hs [e1] (A.plus vk l')), e2]
             fun claim j = imp (E.shows (A.equal (A.plus vk j) vn)) goal
-            val by_j = N.numeral_cases (fresh ()) claim
+            val by_j = MKTDSArithmeticDivisibility.numeral_cases (fresh ()) claim
               (let val e = assume (E.shows (A.equal (A.plus vk A.pa_zero) vn)) val hs = tl (tl hs)
                in impI (concl e) (orI1 (O.less vk vn) (M.same_numeral (hk, hn) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), e]))) end)
               (fn hi => let val e = assume (E.shows (A.equal (A.plus vk (A.succ (element hi))) vn))
@@ -99,7 +99,7 @@ struct
           let val h = assume (O.less vk A.pa_zero)
               val th = members (open_def_with [l] h, fn (hl, e) =>
                 let val hs = [hl, E.closed_numeral hk] val s = A.plus vk (element hl)
-                in N.absurd (tree_true vt) (L.law_at N.succ_not_zero hs [s] [L.chain hs [L.calculate hs (A.succ s) (A.plus vk (A.succ (element hl))), e]]) end)
+                in N.absurd (tree_true vt) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [s] [L.chain hs [L.calculate hs (A.succ s) (A.plus vk (A.succ (element hl))), e]]) end)
           in shut A.pa_zero th end
         fun step (hn, ih) =
           let

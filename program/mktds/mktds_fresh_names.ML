@@ -121,8 +121,8 @@ struct
           val (vm, l') = (element hm, element hl)
           val hs = [E.closed_numeral hm, hl, E.closed_numeral (#1 q)]
           val e = move (fn w => is (A.plus vm (A.succ l')) w) (sym (O.same_number p q)) e
-          val e = L.law_at N.plus_cancels hs [vm, A.succ l', p0] [L.chain hs [e, L.symmetric hs (L.law_at L.plus_zero hs [vm] [])]]
-        in notE (open_def hc) (L.law_at N.succ_not_zero hs [l'] [e]) end))) end
+          val e = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [vm, A.succ l', p0] [L.chain hs [e, L.symmetric hs (L.law_at L.plus_zero hs [vm] [])]]
+        in notE (open_def hc) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [l'] [e]) end))) end
     fun larger n = ex_in q parameters (ex_in k numerals (conj (has vq vk) (O.less vn vk)))
     val some_parameter_above = given_consistency                    (* all t in trees. some q in parameters has a larger number *)
       let

@@ -93,10 +93,10 @@ struct
       case List.find (fn th => concl th = set t) sets of
         SOME th => th
       | NONE => (case t of
-          Node ("singleton", _, [s]) => impE (allE s MKTDSSideConditions.singleton_is_set) (is_set sets s)
-        | Node ("pair", _, [r, s]) => impEs (at [r, s] MKTDSSideConditions.pair_is_set) [is_set sets r, is_set sets s]
+          Node ("singleton", _, [s]) => impE (allE s MKTDSSetFacts.singleton_is_set) (is_set sets s)
+        | Node ("pair", _, [r, s]) => impEs (at [r, s] MKTDSSetFacts.pair_is_set) [is_set sets r, is_set sets s]
         | Node ("upair", _, [r, s]) => impEs (at [r, s] upair_is_set) [is_set sets r, is_set sets s]
-        | Node ("empty_class", _, _) => MKTDSSideConditions.empty_is_set
+        | Node ("empty_class", _, _) => MKTDSSetFacts.empty_is_set
         | Node (s, [], es) => if member s (!constructors) then at_with (List.map (is_set sets) es) es (set_lemma s (length es))
                               else assume (set t)
         | _ => assume (set t))
@@ -116,10 +116,10 @@ struct
     fun pair_parts sets th =
       case concl th of
         Node (_, _, [Node ("pair", _, [r, s]), Node ("pair", _, [t, u])]) =>
-          let val th = impEs (at [r, s, t, u] MKTDSSideConditions.pair_injective) (List.map (is_set sets) [r, s, t, u] @ [th])
+          let val th = impEs (at [r, s, t, u] MKTDSSetFacts.pair_injective) (List.map (is_set sets) [r, s, t, u] @ [th])
           in (andE1 th, andE2 th) end
       | _ => raise MKTDS "pair_parts"
-    val zero_is_not_one = MKTDSSideConditions.zero_is_not_one
+    val zero_is_not_one = MKTDSSetFacts.zero_is_not_one
 
     (* The class of the pairs (x, y) of sets with p, and for sets s, t: |- p[s/x, t/y] --> (s, t) in it, and the converse *)
     fun pairs_with x y p =

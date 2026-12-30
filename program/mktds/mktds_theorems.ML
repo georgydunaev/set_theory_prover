@@ -32,9 +32,9 @@ struct
       if is_theorem th andalso null (hyps th) then {name = name, meaning = meaning, uses = [], theorem = th, source = NONE}
       else raise MKTDS ("not a theorem: " ^ name)
     val sets : entry list = List.map sml_entry
-      [("empty_is_set", "the empty class is a set", MKTDSSideConditions.empty_is_set),
-       ("pair_is_set", "an ordered pair of sets is a set", MKTDSSideConditions.pair_is_set),
-       ("pair_injective", "equal ordered pairs of sets have equal components", MKTDSSideConditions.pair_injective)]
+      [("empty_is_set", "the empty class is a set", MKTDSSetFacts.empty_is_set),
+       ("pair_is_set", "an ordered pair of sets is a set", MKTDSSetFacts.pair_is_set),
+       ("pair_injective", "equal ordered pairs of sets have equal components", MKTDSSetFacts.pair_injective)]
 
     (* ---- library.mktds; it may cite the theorems above ---- *)
     val library_path = "mktds/library.mktds"
@@ -69,7 +69,7 @@ struct
       List.map sml_entry
         let
           open MKTDSProofCodes MKTDSSelectorProofs MKTDSTruthClasses MKTDSExplicitSelectors MKTDSTreePrograms MKTDSArithmetic MKTDSArithmeticEquations MKTDSTheoryTowers
-               MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticSets MKTDSArithmeticNumbers
+               MKTDSMetalemmaVerifier MKTDSArithmeticBounds MKTDSArithmeticLaws MKTDSArithmeticDivisibility MKTDSArithmeticSets MKTDSNamedSets MKTDSArithmeticNumbers
                MKTDSSubstitutionValues MKTDSArithmeticSearch
           fun from_consistency th = MKTDSPedestal.impI (MKTDSPedestal.concl MKTDSArithmeticSets.hc) th
         in

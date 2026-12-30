@@ -7,7 +7,7 @@ structure MKTDSTruthPrograms =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
-         MKTDSComparisonPrograms MKTDSQuantifierPrograms MKTDSLayerPrograms MKTDSTruthSentences MKTDSTruthTables
+         MKTDSComparisonPrograms MKTDSEquationPrograms MKTDSBoundedQuantifiers MKTDSQuantifierPrograms MKTDSLayerPrograms MKTDSCheckedPrograms MKTDSTruthSentences MKTDSTableContexts MKTDSTableComparisons MKTDSTableMembers MKTDSTruthTables
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure M = MKTDSArithmeticNumbers

@@ -55,7 +55,7 @@ struct
     fun by_number xs f g (zero_by, succ_by) =
       let
         val base = List.map closed_ xs
-        val th = N.numeral_cases b (fn u => has_difference (f u) (g u))
+        val th = MKTDSArithmeticDivisibility.numeral_cases b (fn u => has_difference (f u) (g u))
           (let val hs = base in difference hs (f p0, g p0) zero_by (L.calculate hs (plus (f p0) (succ zero_by)) (g p0)) end)
           (fn h => let val k = A.element h val hs = number_closed h :: base val w = succ_by k val u = succ k
                    in difference hs (f u, g u) w (L.calculate hs (plus (f u) (succ w)) (g u)) end)
