@@ -8,6 +8,7 @@
 #   laplace_lie_trotter            (e^(hL) e^(-hV))^n f -> e^(-tH) f for h = t/n, uniformly for 0 <= t <= b
 #   laplace_covariant              e^(-tH') U = U e^(-tH), where U is the translation by c and H' has the potential V(. + c)
 #   laplace_orbit_spectrum         if V(. + c_k) -> V' outside of a null set, the spectrum of e^(-r(-L + V')) is contained in that of e^(-r(-L + V))
+#   laplace_operator_orbit_spectrum   and the spectrum of -L + V' in that of -L + V
 #
 # P is the semigroup e^(tL) (IsLaplaceSemigroup in laplacian_translations.obt, where laplace_semigroup_exists gives it). W is the multiplication by V.
 # Premises: as in the files above. NOT proved here: that the smooth functions determine L, and that e^(-tH) has a kernel.
@@ -94,5 +95,19 @@ Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (Uniq
 Schema laplace_orbit_spectrum (z : Number) (j : (InSpectrumOf (mkInnerProductSpace Z G m B Q q) (S' t1) z)) : (InSpectrumOf (mkInnerProductSpace Z G m B Q q) (S t1) z) :=
   (translation_orbit_spectrum em Z complete rpart ipart join p J v r cc un uc G m B Q R s V mV M T null b c V' t W jW W' jW' U jU U' jU' q n nq h up (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (fst (snd (fst hP))) (snd (snd (snd (fst hP)))) (fst (snd (snd (fst hP)))) M0 d i S S' gS gS'
     (fn (k : Nat) => (laplace_graph_moved em Z complete rpart ipart join p J v r G m B Q R q n nq P hP (c k) (U k) (jU k))) cp uv ux t1 r0 z j) ;
+End ;
+Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (UniqueChoice Nat Real)) (uc : (UniqueChoice Points Real))
+    (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring K)))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsL2Space Z Points Simple Power rpart ipart G m B Q R))
+    (V : (NumFun K Points)) (mV : (IsMeasurable K Points Simple Power V)) (M : Real) (T : (Pi (x : Points) -> prop)) (null : (IsNull K Points Simple Power T)) (b : (Forall (x : Points) -> (fle K (fabs K (V x)) M)))
+    (c : (Pi (k : Nat) -> Points)) (V' : (NumFun K Points)) (t : (Forall (x : Points) (o : (Not (T x))) -> (TendsTo K (fn (k : Nat) => (V (x +_P (c k)))) (V' x))))
+    (W : (Map G G)) (jW : (MapsVectors Fun InL2 G R (mulReal Z Points V) W)) (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z Points V') W'))
+    (U : (Pi (k : Nat) -> (Map G G))) (jU : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (c k)))) (U k))))
+    (U' : (Pi (k : Nat) -> (Map G G))) (jU' : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (-_P (c k))))) (U' k))))
+    (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (ux : (UniqueChoice (el G) (el G)))
+    (P : (Pi (t : Real) -> (Map G G))) (hP : (IsLaplaceSemigroup Z rpart ipart r Power G m B Q R q n nq P)) ;
+# So the spectrum of -L + V' is contained in that of -L + V.
+Schema laplace_operator_orbit_spectrum (z : Number) (j : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W') z)) : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) z) :=
+  (translation_operator_orbit_spectrum em Z complete rpart ipart join p J v r cc un uc G m B Q R s V mV M T null b c V' t W jW W' jW' U jU U' jU' q n nq h ux (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (fst (snd (fst hP)))
+    (fn (k : Nat) => (laplace_graph_moved em Z complete rpart ipart join p J v r G m B Q R q n nq P hP (c k) (U k) (jU k))) z j) ;
 End ;
 End ;

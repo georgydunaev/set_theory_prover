@@ -303,11 +303,14 @@ functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
+functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
 functional_analysis/invariant_core | Invariant domains are cores
 functional_analysis/unitary_core | Cores of self-adjoint operators
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
+functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
+functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
