@@ -1,5 +1,7 @@
 # Bonnet-Myers (section 5.4 of issue #15): plan and state
 
+Finished by AgentG on 2026-12-30: `bonnet_myers.obt` has the distance bound in one chart, `short_variation.obt` was written anew. The text below is the plan as it was before.
+
 State 2026-12-30: `texts/differential_geometry/parallel_fields.obt` is begun; its last section is not checked yet. Nothing else of 5.4 is written.
 
 Goal: W in K^n, complete metric, ric(v, v) >= (n-1) k g(v, v), k > 0, n >= 2. Then d(p, q) <= P, where P > 0 is a zero of a function S with S' = C,
