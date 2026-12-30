@@ -7,15 +7,19 @@ use "mktd1/theories/ordinal_comparison.mktd1";
 section "Cardinalities of sets and of proper classes";
 abbrevTerm Above (X) := {a | a in ON /\ X <= a};
 
+lemma thm_cardinality_sub_ordinals : forall X. |X| c= ON
+proof
+  take X;
+  parts;
+  part; take z; assume m; show by andE1 (fwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (subE (eqSub1 (unfold def_cardinality [X])) m)); qed;
+qed;
+
 lemma lem_cardinality_without_bound : forall X. ~(exists a. a in Above(X)) --> |X| = ON
 proof
   take X; assume n;
   note d = unfold def_cardinality [X];
   parts;
-  part;
-    take z; assume m;
-    show by andE1 (fwd (lem_member_of_intersection [ON, Inter(Above(X)), z]) (subE (eqSub1 d) m));
-  qed;
+  part; take z; assume m; show by subE (thm_cardinality_sub_ordinals [X]) m; qed;
   part;
     take z; assume m;
     have a : forall y. y in Above(X) --> z in y proof
@@ -86,4 +90,17 @@ proof
     qed;
   qed;
   show by rewrite [eqSym i] m;
+qed;
+
+# The cardinality of an ordinal is contained in the ordinal.
+lemma lem_ordinal_cardinality_sub : forall a. a in ON --> |a| c= a
+proof
+  take a; assume o;
+  parts;
+  part;
+    take z; assume h;
+    have m : z in (ON n+ Inter({b | b in ON /\ a <= b})) by rewrite [unfold def_cardinality [a]] h;
+    note i = fwd (elem def_unary_intersection [{b | b in ON /\ a <= b}] [z]) (andE2 (fwd (lem_member_of_intersection [ON, Inter({b | b in ON /\ a <= b}), z]) m));
+    show by use (andE2 i) [a] (bwd (compr [{b | b in ON /\ a <= b}] [a]) (andI (in_set o) (andI o (thm_subclass_implies_card_less_eq [a, a] (eqSub1 (refl [a]))))));
+  qed;
 qed;

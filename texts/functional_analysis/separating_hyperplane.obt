@@ -1,7 +1,7 @@
 # texts/functional_analysis/separating_hyperplane.obt
 # Separating hyperplanes in a locally convex space (seminorm_family.obt, with the names V, m, I, p), for real scalars.
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 3.18, Theorem 3.20 (i) to (iii) and
-# Corollary 3.22. Part (iv) of 3.20, for a compact and a closed set, is not here.
+# Corollary 3.22. Part (iv) of 3.20, for a compact and a closed set, is in compact_separation.obt.
 #
 # How to read the names:
 #   movedSet A y            the x with x - y in A, so A moved by y

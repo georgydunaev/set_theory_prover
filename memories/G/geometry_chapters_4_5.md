@@ -5,7 +5,7 @@ here may stand in a file beside the one given.
 
 | Numbers | File |
 |---|---|
-| 3.1.12 | `taylor_second.obt`, `normal_metric.obt`, for coordinates in which the lines through 0 are geodesics (`RaysAreGeodesics`); that the exponential map gives such coordinates is still a premise |
+| 3.1.12 | `taylor_second.obt`, `normal_metric.obt`, for coordinates in which the lines through 0 are geodesics (`RaysAreGeodesics`); `normal_rays.obt`: the exponential map of a metric on an open set of K^n gives such coordinates |
 | 4.4.22 | `joined_spaces.obt` for the spheres and the hyperbolic spaces (with `turn_functions.obt`, `intermediate_value.obt`). For mixed signatures the lemma of the notes is false: `not_joined.obt`, and in R^3 `sum_form.obt` |
 | 4.4.23 | `isometry_linear.obt`, `sphere_isometries.obt`, for the spheres and the hyperbolic spaces; an isometry is there a map onto the surface that keeps geodesics and their speed; `riemannian_isometry.obt`: a map that is smooth near the surface and keeps the products of tangent vectors does this (4.4.17), so 4.4.23 holds for it |
 | 4.1.3, 4.1.9, 4.1.18, 4.4.4 | `level_sets.obt`, `level_normal.obt` (`quadric_exists` gives the premises of the `quadric_*` theorems) |

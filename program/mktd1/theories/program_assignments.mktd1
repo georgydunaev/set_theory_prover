@@ -16,7 +16,7 @@ lemma thm_states_set : forall N. N set --> States(N) set
 proof
   take N; assume h : N set;
   have c : ClassProduct(N, omega) set by use (use (thm_class_product_set [N, omega]) h) (in_set thm_omega_in_ordinals);
-  have p : Power(ClassProduct(N, omega)) set by use (lem_power_set_from_tarski [ClassProduct(N, omega)]) c;
+  have p : Power(ClassProduct(N, omega)) set by PowSetAx [ClassProduct(N, omega)] c;
   have m : forall s. s in States(N) --> s in Power(ClassProduct(N, omega)) proof
     take s; assume k : s in States(N);
     note f = fwd (elem def_function_space [N, omega] [s]) (use (lem_states_arrow [N, s]) k);

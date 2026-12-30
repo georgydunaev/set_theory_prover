@@ -1,0 +1,74 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_order.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/exhaustion_by_rank.mktd1";
+# Induction on the cardinals that are sets, and on the size of sets.
+section "Induction on cardinals";
+abbrevTerm Good := {k | isCard(k) --> k in P};
+abbrevTerm Bad := {x | ~(x in P)};
+
+# Every nonempty class has a member of least size.
+lemma thm_least_size_member : forall P. (exists X. X in P) --> (exists X. X in P /\ (forall Y. Y in P --> X <= Y))
+proof
+  take P; assume e;
+  have o : forall x. x in P --> |x| in ON proof take x; assume m; show by thm_set_cardinality_in_on [x] (in_set m); qed;
+  have s : forall x. x in P --> |x| set proof take x; assume m; show by in_set (o [x] m); qed;
+  obtain R where h : R class-function /\ (Dom(R) = P /\ (forall x. x in P --> R(x) = |x|)) by class_function [P, x => |x|] s;
+  note v = andE2 (andE2 h);
+  have r : forall x. x in P --> R(x) in ON proof take x; assume m; show by rewrite [v [x] m] (o [x] m); qed;
+  obtain X where l : X in P /\ (forall y. y in P --> R(X) c= R(y)) by lem_least_rank_member [P, R] r e;
+  have b : forall Y. Y in P --> X <= Y proof
+    take Y; assume m;
+    have k : |X| c= |Y| by rewrite [eqSym (v [X] (andE1 l)), eqSym (v [Y] m)] (use (andE2 l) [Y] m);
+    show by bwd (thm_class_le_iff_cardinality_sub [X, Y]) k;
+  qed;
+  show by exI [X] (andI (andE1 l) b);
+qed;
+
+lemma thm_cardinal_induction : forall P. (forall k. k in ON --> isCard(k) --> (forall m. m in k --> isCard(m) --> m in P) --> k in P) --> (forall k. k in ON --> isCard(k) --> k in P)
+proof
+  take P; assume s;
+  have g : forall k. k in ON --> (forall z. z in k --> z in Good) --> k in Good proof
+    take k; assume o h;
+    have f : isCard(k) --> k in P proof
+      assume c;
+      have e : forall m. m in k --> isCard(m) --> m in P proof
+        take m; assume n d;
+        show by use (andE2 (fwd (compr [Good] [m]) (h [m] n))) d;
+      qed;
+      show by s [k] o c e;
+    qed;
+    show by bwd (compr [Good] [k]) (andI (in_set o) f);
+  qed;
+  show forall k. k in ON --> isCard(k) --> k in P proof
+    take k; assume o c;
+    show by use (andE2 (fwd (compr [Good] [k]) (subE (lem_ordinal_induction [Good] g) o))) c;
+  qed;
+qed;
+
+# A counterexample of least size does not exist.
+lemma thm_induction_on_set_size : forall P. (forall X. X set --> (forall Y. Y set --> Y < X --> Y in P) --> X in P) --> (forall X. X set --> X in P)
+proof
+  take P; assume s;
+  have n : (exists X. X in Bad) --> Bot proof
+    assume e;
+    obtain X where l : X in Bad /\ (forall Y. Y in Bad --> X <= Y) by thm_least_size_member [Bad] e;
+    have b : forall Y. Y set --> Y < X --> Y in P proof
+      take Y; assume t m;
+      have c : ~(Y in P) --> Y in P proof
+        assume q;
+        show by botE (negE (fwd (unfold def_card_less [Y, X]) m) (use (andE2 l) [Y] (bwd (compr [Bad] [Y]) (andI t q))));
+      qed;
+      show by classical c;
+    qed;
+    show by negE (andE2 (fwd (compr [Bad] [X]) (andE1 l))) (s [X] (in_set (andE1 l)) b);
+  qed;
+  show forall X. X set --> X in P proof
+    take X; assume t;
+    have c : ~(X in P) --> X in P proof
+      assume q;
+      show by botE (n (exI {exists X. X in Bad} [X] (bwd (compr [Bad] [X]) (andI t q))));
+    qed;
+    show by classical c;
+  qed;
+qed;

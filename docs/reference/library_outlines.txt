@@ -302,6 +302,9 @@ functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
+functional_analysis/invariant_core | Invariant domains are cores
+functional_analysis/unitary_core | Cores of self-adjoint operators
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
@@ -315,6 +318,7 @@ functional_analysis/weak_topology | The weak topology of a normed space
 functional_analysis/minkowski | The Minkowski functional of a convex set
 functional_analysis/vector_topology | Topological vector spaces with a convex base
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
+functional_analysis/compact_separation | A compact and a closed convex set
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
 functional_analysis/nets | Nets and continuity
 functional_analysis/dual_pairs | Dual pairs of vector spaces
@@ -481,6 +485,7 @@ differential_geometry/even_time | A time in which the speed is constant
 differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
 differential_geometry/taylor_second | Taylor's formula of the second order
 differential_geometry/normal_metric | The metric in normal coordinates
+differential_geometry/normal_rays | Normal coordinates of the exponential map
 differential_geometry/intermediate_value | The intermediate value theorem
 differential_geometry/turn_functions | Cosine and sine, and the hyperbolic functions
 differential_geometry/not_joined | Points that no geodesic joins

@@ -62,7 +62,7 @@ lemma lem_union_of_ranks_in_ordinals : forall R x. Ranks(R) --> x set --> Union(
 proof
   take R x; assume h s;
   note i = thm_set_image [R, x] s;
-  note j = lem_power_set_from_tarski [R[x] u+ Union(R[x])] (lem_binary_union_set [R[x], Union(R[x])] (andI i (lem_union_set_from_tarski [R[x]] i)));
+  note j = PowSetAx [R[x] u+ Union(R[x])] (lem_binary_union_set [R[x], Union(R[x])] (andI i (lem_union_set_from_tarski [R[x]] i)));
   have p : forall z. z in K(R, x) --> z in Power(R[x] u+ Union(R[x])) /\ z in ON proof
     take z; assume m;
     obtain y where q : y in x /\ z = S(R, y) by andE2 (fwd (compr [K(R, x)] [z]) m);

@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/universal_class_closure.ML";
+use "mktd1/theories/universal_class_closure.mktd1";
 use "mktd1/theories/universe_ordinals.mktd1";
 use "mktd1/theories/class_injection_bounds.mktd1";
 # Every set-sized subclass of a proper tight class belongs to it; induction equates the class to V.
@@ -21,7 +21,7 @@ proof
     have sm : x < U by bwd (unfold def_card_less [x, U]) (negI ni);
     show by fwd (use (fwd (unfold def_tight_class [U]) (andE2 h)) [x] sub) sm;
   qed;
-  have vs : V c= U by thm_transitive_class_induction [V, U] (andI v_universe_lemma_2_transitive (subI cl));
+  have vs : V c= U by thm_transitive_class_induction [V, U] (andI lem_universal_class_transitive (subI cl));
   have us : forall x. x in U --> x in V proof
     take x; assume xu;
     show by thm_set_in_universal_class [x] (in_set xu);

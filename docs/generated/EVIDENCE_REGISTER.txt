@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, members_are_sets.ML, meta_necessitation.ML, normal_functions.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML, universal_class_closure.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, members_are_sets.ML, meta_necessitation.ML, normal_functions.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -607,7 +607,7 @@ Weak  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, h
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, ordinal_arithmetic_definitions.ML, power_and_union_members.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
+  Library: class_equality.ML, def_generators.ML, eq_subst.ML, example_derivations.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML, universe_projections.ML
 InCtx  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -616,7 +616,7 @@ InCtx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML, universal_class_closure.ML
+  Library: class_equality.ML, def_generators.ML, eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
 A0  [core]
   Spec:    Logical and domain axioms
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
@@ -751,7 +751,7 @@ MP  [core]
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees; tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, aj, h, k, v
-  Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, power_and_union_members.ML, reduced_substitution.ML, seq_kit_base.ML, universal_class_closure.ML
+  Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML
 Ident  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, ordinal_arithmetic_definitions.ML, power_and_union_members.ML, reduced_substitution.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, unique_members.ML, universal_class_closure.ML
+  Library: class_equality.ML, def_generators.ML, eq_subst.ML, example_derivations.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, unique_members.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -823,7 +823,7 @@ ImplR  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
-  Library: def_generators.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, power_and_union_members.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML, universal_class_closure.ML
+  Library: def_generators.ML, eq_subst.ML, example_derivations.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML
 NegL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -859,7 +859,7 @@ ExisR  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, i, l
-  Library: eq_subst.ML, example_derivations.ML, family_evaluation.ML, let_subst.ML, members_are_sets.ML, seq_kit_base.ML, universal_class_closure.ML
+  Library: eq_subst.ML, example_derivations.ML, let_subst.ML, members_are_sets.ML, seq_kit_base.ML
 ForaR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -868,7 +868,7 @@ ForaR  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML, universal_class_closure.ML
+  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -877,7 +877,7 @@ ExisL  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, h, n
-  Library: entry_proofs.ML, eq_subst.ML, family_evaluation.ML, let_subst.ML, seq_kit_base.ML
+  Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML
 ComprElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
@@ -904,7 +904,7 @@ EpsIndAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML
+  Library: none
 PowSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
@@ -913,7 +913,7 @@ PowSetAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, dunaev_pair_laws.ML, entry_proofs.ML, universal_class_closure.ML
+  Library: dunaev_pair_laws.ML, entry_proofs.ML, von_neumann_stages.ML
 EqElemAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -931,7 +931,7 @@ HeredityAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, cardinal_induction.ML, dunaev_pair_laws.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universal_class_closure.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
+  Library: dunaev_pair_laws.ML, size_steps.ML, type_former_models.ML, union_from_tightness.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -958,7 +958,7 @@ PairSetAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
-  Library: dunaev_pair_laws.ML, universal_class_closure.ML
+  Library: dunaev_pair_laws.ML
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -967,7 +967,7 @@ EpsChoiceAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, epsilon_quantifiers.ML, m_type_unfolded_tree.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
+  Library: epsilon_quantifiers.ML, m_type_unfolded_tree.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1039,7 +1039,7 @@ OmegaSetAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices o
-  Library: entry_proofs.ML, m_type_tree_sets.ML, universal_class_closure.ML
+  Library: entry_proofs.ML, m_type_tree_sets.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -1084,9 +1084,9 @@ TarskiAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices k, z
-  Library: class_theory_formulas.ML, entry_proofs.ML, union_from_tarski.ML
+  Library: class_theory_formulas.ML, entry_proofs.ML
 
-Rows: 63; with Lean 23, Recheck 47, Self 0, Tests 32, Library 42.
+Rows: 63; with Lean 23, Recheck 47, Self 0, Tests 32, Library 41.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

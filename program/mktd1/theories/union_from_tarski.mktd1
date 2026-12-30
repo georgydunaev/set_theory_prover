@@ -1,0 +1,22 @@
+theory MKTD1A;
+use "mktd1/library/members_are_sets.ML";
+# The union of a set is a set.
+# [WHY] The cardinal form of limitation of size (thm_size_limitation) does not give unions without Tarski's axiom
+# (docs/explain/papers/math/union_and_size.tex); the form of mktd1/library/union_from_tightness.ML does. Tarski's axiom gives the
+# short proof used here: x is a member of a transitive set u, so every y in x is a subclass of u, and so is Union(x).
+section "Unions of sets";
+
+lemma lem_union_set_from_tarski : forall x. x set --> Union(x) set
+proof
+  take x; assume s;
+  obtain u where h : u universe /\ x in u by TarskiAx [x] s;
+  note k = fwd (unfold def_universe [u]) (andE1 h);
+  note p = fwd (unfold def_class_preuniverse [u]) (andE2 (fwd (unfold def_class_universe [u]) (andE1 k)));
+  note t = fwd (unfold def_transitive_class [u]) (andE1 (andE1 (andE1 p)));
+  have c : forall z. z in Union(x) --> z in u proof
+    take z; assume m;
+    obtain y where j : y in x /\ z in y by andE2 (fwd (elem def_unary_union [x] [z]) m);
+    show by subE (t [y] (subE (t [x] (andE2 h)) (andE1 j))) (andE2 j);
+  qed;
+  show by HeredityAx [Union(x), u] (andI (subI c) (andE2 k));
+qed;

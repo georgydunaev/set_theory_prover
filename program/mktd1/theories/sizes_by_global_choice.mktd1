@@ -1,0 +1,100 @@
+theory MKTD1A;
+use "mktd1/theories/universal_class_closure.mktd1";
+use "mktd1/theories/universal_class_tightness.mktd1";
+use "mktd1/theories/exhaustion_by_rank.mktd1";
+use "mktd1/theories/stage_members.mktd1";
+use "mktd1/theories/cardinality_of_sets.mktd1";
+# Global choice compares classes by their cardinalities: X <= |X| <= X, and V <= ON.
+section "Sizes by global choice";
+abbrevTerm S (a) := (VStageGraph)(a);
+abbrevTerm R (a) := (SetRankGraph)(a);
+
+# Let F(a) be a member of X outside F[a]. If there is none for some a in |X|, then X c= F[a] <= a, so |X| c= a and a in a.
+abbrevTerm New (s) := {x | x in X /\ ~(x in s)};
+lemma thm_cardinality_injects : forall X. |X| <= X
+proof
+  take X;
+  note o = thm_cardinality_sub_ordinals [X];
+  obtain F where f : F class-function /\ (Dom(F) = ON /\ (forall a. a in ON --> (exists t. t in New(F[a])) --> F(a) in New(F[a]))) by choice_along_ordinals [z => New(z)];
+  have n : forall a. a in |X| --> F(a) in X /\ ~(F(a) in F[a]) proof
+    take a; assume m;
+    have u : ~(exists t. t in New(F[a])) --> (exists t. t in New(F[a])) proof
+      assume u;
+      have t : forall x. x in X --> x in F[a] proof
+        take x; assume c;
+        have d : ~(x in F[a]) --> x in F[a] proof
+          assume d;
+          show by botE (negE u (exI {exists t. t in New(F[a])} [x] (bwd (compr [New(F[a])] [x]) (andI (in_set c) (andI c d)))));
+        qed;
+        show by classical d;
+      qed;
+      note l = thm_card_less_eq_transitive [X, F[a], a] (thm_subclass_implies_card_less_eq [X, F[a]] (subI t)) (lem_image_injects [F, a]);
+      show by botE (negE (thm_not_in_self [a]) (subE (lem_ordinal_cardinality_sub [a] (subE o m)) (subE (lem_injection_implies_cardinality_inclusion [X, a] l) m)));
+    qed;
+    show by andE2 (fwd (compr [New(F[a])] [F(a)]) (use (andE2 (andE2 f)) [a] (subE o m) (classical u)));
+  qed;
+  show by lem_new_values_inject [F, |X|, X] o n;
+qed;
+
+# The sets of rank at most R(w) are members of the set Power(S(R(w))), and ON does not inject into a set.
+lemma thm_universe_injects_into_ordinals : V <= ON
+proof
+  have r : forall x. x in V --> R(x) in ON proof take x; assume m; show by andE1 (andE1 (thm_set_rank_is_least_stage [x] (in_set m))); qed;
+  have n : forall x. x in V --> ~(ON <= {v | v in V /\ R(v) c= R(x)}) proof
+    take x; assume m;
+    note b = lem_rank_segment_in_power_class [V, x] (in_set m);
+    have a : ON <= {v | v in V /\ R(v) c= R(x)} --> Bot proof
+      assume l;
+      note j = thm_card_less_eq_transitive [ON, {v | v in V /\ R(v) c= R(x)}, Power(S(R(x)))] l (thm_subclass_implies_card_less_eq [{v | v in V /\ R(v) c= R(x)}, Power(S(R(x)))] b);
+      note k = thm_set_from_injection_into_set [ON, Power(S(R(x)))] j (use (inst PowSetAx [S(R(x))]) (lem_von_neumann_stage_set [R(x)] (r [x] m)));
+      show by negE (fwd (unfold def_is_proper_class [ON]) thm_burali_forti_on_proper) k;
+    qed;
+    show by negI a;
+  qed;
+  show by thm_exhaustion_by_rank [ON, V, SetRankGraph] thm_ordinals_is_ordinal r n;
+qed;
+
+lemma lem_class_injects_into_cardinality : forall X. X <= |X|
+proof
+  take X;
+  have s : X set --> X <= |X| proof assume h; show by andE2 (lem_set_injects_into_ordinal_cardinal [X] h); qed;
+  have p : ~(X set) --> X <= |X| proof
+    assume h;
+    have b : forall x. x in X --> x in V proof take x; assume m; show by thm_set_in_universal_class [x] (in_set m); qed;
+    note l = thm_card_less_eq_transitive [X, V, ON] (thm_subclass_implies_card_less_eq [X, V] (subI b)) thm_universe_injects_into_ordinals;
+    show by rewrite [lem_proper_class_without_bound [X] (bwd (unfold def_is_proper_class [X]) h)] l;
+  qed;
+  show by cases s p;
+qed;
+
+lemma thm_card_less_order : forall X Y. |X| < |Y| <--> X < Y
+proof
+  take X Y;
+  parts;
+  part by (lem_strict_cardinal_comparison_implies_class_comparison [X, Y]);
+  part;
+    assume l;
+    have n : |Y| <= |X| --> Bot proof
+      assume k;
+      note a = thm_card_less_eq_transitive [Y, |Y|, |X|] (lem_class_injects_into_cardinality [Y]) k;
+      show by negE (fwd (unfold def_card_less [X, Y]) l) (thm_card_less_eq_transitive [Y, |X|, X] a (thm_cardinality_injects [X]));
+    qed;
+    show by bwd (unfold def_card_less [|X|, |Y|]) (negI n);
+  qed;
+qed;
+
+lemma thm_universal_class_is_tight : isTight(V)
+proof
+  have p : forall B. B proper --> V <= B proof
+    take B; assume h;
+    have l : V <= |B| by rewrite [lem_proper_class_without_bound [B] h] thm_universe_injects_into_ordinals;
+    show by thm_card_less_eq_transitive [V, |B|, B] l (thm_cardinality_injects [B]);
+  qed;
+  show by bwd thm_universal_tightness_iff_proper_class_injections p;
+qed;
+
+lemma thm_universal_class_is_class_universe : V class-universe
+proof
+  note a = andI (andI lem_universal_class_transitive lem_universal_class_hereditary) (andI lem_universal_class_powerful thm_universal_class_is_tight);
+  show by bwd (unfold def_class_universe [V]) (andI lem_omega_in_universal_class (bwd (unfold def_class_preuniverse [V]) (andI a lem_universal_class_pairful)));
+qed;

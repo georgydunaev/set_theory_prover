@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/library/limit_ordinals.ML";
 use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";

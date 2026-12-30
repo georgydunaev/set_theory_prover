@@ -1,7 +1,7 @@
 theory MKTD1A;
 use "mktd1/library/stage_laws.ML";
 use "mktd1/library/maps_into.ML";
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 use "mktd1/library/stage_and_rank_graphs.ML";
 use "mktd1/theories/universe_ordinals.mktd1";
 use "mktd1/theories/stage_equations.mktd1";

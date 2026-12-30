@@ -233,6 +233,22 @@ struct
     handle AnsiiParser.AnsiiParseError m => fail where_ ("cannot read the class " ^ s ^ ": " ^ m)
          | Mktd1Error m => fail where_ m
 
+  (* The text of a class, as formula and class read it again. [WHY] The printer writes the value of a constant as
+     VStageGraph(b); the parser reads this as a symbol with the argument b, and wants (VStageGraph)(b). *)
+  fun textOf (c : Class.Expression) : string =
+    let
+      fun constant w =
+        (case AnsiiParser.parseClassExpression w of EInject (HC (CpSymbol (_, _, []))) => true | _ => false) handle _ => false
+      fun go [] acc = String.concat (List.rev acc)
+        | go (#"/" :: #"\\" :: rest) acc = go rest ("/\\" :: acc)
+        | go (#"\\" :: #"/" :: rest) acc = go rest ("\\/" :: acc)
+        | go (cs as c :: cs') acc =
+            case wordAt cs of
+                SOME (w, rest as #"(" :: _) => go rest ((if constant w then "(" ^ w ^ ")" else w) :: acc)
+              | SOME (w, rest) => go rest (w :: acc)
+              | NONE => go cs' (String.str c :: acc)
+    in go (String.explode (AnsiiParser.printAnsiiClass c)) [] end
+
   fun sameFormula (a : Truth.Expression, b : Truth.Expression) = a = b orelse AnsiiParser.alphaEqTruth (a, b)
 
   (* ---- justifications ---- *)
@@ -722,7 +738,7 @@ struct
       val ths = List.map (fn AProof th => lift gl th | _ => fail where_ (#name r ^ ": expected a proof argument")) pArgs
       (* [WHY] The parameters come first and last, because an abbreviation sees only those after it: so it may mention them too. *)
       val params =
-        ListPair.map (fn ((T, _), (xs, t)) => { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
+        ListPair.map (fn ((T, _), (xs, t)) => { name = T, params = xs, body = textOf t, raw = true }) (#cparams r, ts)
       val instAbbrevs = params @ #abbrevs r @ params
       val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
       val _ = ListPair.app (fn (th, (h, expected)) =>
@@ -1023,7 +1039,7 @@ struct
       fun sample (T, xs) = (xs, List.foldl (fn (x, f) => EInject (CHValOf (f, EVar (variable where_ x)))) (EVar (variable where_ T)) xs)
       val samples = List.map sample cparams
       val sampleParams = ListPair.map (fn ((T, _), (xs, t)) =>
-        { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (cparams, samples)
+        { name = T, params = xs, body = textOf t, raw = true }) (cparams, samples)
       val sampleAbbrevs = sampleParams @ abbrevs @ sampleParams
       val premFms = List.map (fn (_, phi) => formula sampleAbbrevs where_ phi) premises
       val gl0 = List.rev premFms
