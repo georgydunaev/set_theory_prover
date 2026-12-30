@@ -209,8 +209,8 @@ struct
         else raise Fail (source ^ ": the label of " ^ name ^ " names no entry of the pages")) labels
       fun record_table root (rc : record) =
         let
-          fun part_field (RulePart (n, rule)) = (htSpanA [htAttr "id" n] (html_escape n), formula_cell rule)
-            | part_field (EmptyPart (n, said)) = (html_escape n, html_escape (String.concatWith " " said))
+          fun part_field (RulePart (n, rule)) = (htSpanA [htAttr "id" n, htAttr "class" "rule-name"] (html_escape n), formula_cell rule)
+            | part_field (EmptyPart (n, said)) = (htSpanA [htAttr "class" "rule-name"] (html_escape n), html_escape (String.concatWith " " said))
             | part_field (RemarkPart said) = ("", html_escape said)
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
           val inner =
