@@ -187,7 +187,7 @@ Schema shifted_rest_pair (G H : Relation E) (s : Complex) (w v x y : Vec) (g : (
     (exists_intro (y. Both ((ShiftedGraph E G s) x w) (Both (H x y) (vsub E w y = v))) y
       (both ((ShiftedGraph E G s) x w) (Both (H x y) (vsub E w y = v)) g (both (H x y) (vsub E w y = v) k e)))) ;
 
-Schema shifted_rest_differences (G H : Relation E) (l : IsLinearGraph E G) (k : IsLinearGraph E H) (s : Complex)
+Schema shifted_rest_differences (G H : Relation E) (l : IsGraphSubspace E G) (k : IsGraphSubspace E H) (s : Complex)
     : KeepsDifferences E (ShiftedRest E G H s) :=
   (fn (w w' v v' : Vec) (a : (ShiftedRest E G H s) w v) (b : (ShiftedRest E G H s) w' v') =>
     (exists_elim (x. a1. (exists_elim (y. a2. (exists_elim (x'. b1. (exists_elim (y'. b2.
@@ -200,7 +200,7 @@ Schema shifted_rest_differences (G H : Relation E) (l : IsLinearGraph E G) (k : 
             = vsub E v v'                         by snd (snd b2))))
       b1)) b)) a1)) a)) ;
 
-Schema shifted_rest_multiples (G H : Relation E) (l : IsLinearGraph E G) (k : IsLinearGraph E H) (s : Complex)
+Schema shifted_rest_multiples (G H : Relation E) (l : IsGraphSubspace E G) (k : IsGraphSubspace E H) (s : Complex)
     : GraphKeepsMultiples E (ShiftedRest E G H s) :=
   (fn (c : Complex) (w v : Vec) (a : (ShiftedRest E G H s) w v) =>
     (exists_elim (x. a1. (exists_elim (y. a2.
@@ -360,12 +360,12 @@ open inner_signs E ;
 # ---- the theorem ----
 
 # s - A - B takes every value, if |B x|^2 <= c |s x - A x|^2 with c < 1
-Schema kato_rellich_shift (h : HilbertSpace E) (G H : Relation E) (t : SelfAdjointGraph E G) (l : IsLinearGraph E H)
+Schema kato_rellich_shift (h : HilbertSpace E) (G H : Relation E) (t : SelfAdjointGraph E G) (l : IsGraphSubspace E H)
     (d : DomainWithin E G H) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) (c : Real) (r : NearIdentity E (ShiftedRest E G H s) c) (v : Vec)
     : (ValuesOf E (ShiftedGraph E (GraphSum E G H) s)) v :=
   proof
     let N := (ShiftedRest E G H s)
-    have g : IsLinearGraph E G by selfadjoint_graph_linear E G t
+    have g : IsGraphSubspace E G by selfadjoint_graph_linear E G t
     have o : HasValues E N
       by (fn (w : Vec) =>
         (exists_elim (x. a. (exists_elim (y. b. (exists_intro (z. N w z) (vsub E w y) (shifted_rest_pair E G H s w (vsub E w y) x y a b (refl (vsub E w y)))))
@@ -378,7 +378,7 @@ Schema kato_rellich_shift (h : HilbertSpace E) (G H : Relation E) (t : SelfAdjoi
       by (exists_elim (w. a. shifted_rest_value E G H s w v a) (near_identity_onto em E h N q c r v))
   qed ;
 
-Schema kato_rellich (h : HilbertSpace E) (im : ManyImaginary E) (G H : Relation E) (t : SelfAdjointGraph E G) (l : IsLinearGraph E H)
+Schema kato_rellich (h : HilbertSpace E) (im : ManyImaginary E) (G H : Relation E) (t : SelfAdjointGraph E G) (l : IsGraphSubspace E H)
     (y : SymmetricGraph E H) (d : DomainWithin E G H) (a b : Real) (a0 : 0_R <=_R a) (a1 : flt Reals a 1_R) (k : SquaresBounded E G H a b)
     : SelfAdjointGraph E (GraphSum E G H) :=
   proof
@@ -398,7 +398,7 @@ Schema kato_rellich (h : HilbertSpace E) (im : ManyImaginary E) (G H : Relation 
 
 # the same with the norm n and the bound |B x| <= a |A x| + b |x|, as in the book of Kato
 Schema kato_rellich_norm (h : HilbertSpace E) (im : ManyImaginary E) (n : Map (vectors E) R) (nq : NormOf E n) (G H : Relation E)
-    (t : SelfAdjointGraph E G) (l : IsLinearGraph E H) (y : SymmetricGraph E H) (d : DomainWithin E G H) (a b : Real) (a0 : 0_R <=_R a)
+    (t : SelfAdjointGraph E G) (l : IsGraphSubspace E H) (y : SymmetricGraph E H) (d : DomainWithin E G H) (a b : Real) (a0 : 0_R <=_R a)
     (a1 : flt Reals a 1_R) (k : (Forall (x z u : Vec) (g : G x z) (j : H x u) -> n u <=_R a *_R n z +_R b *_R n x))
     : SelfAdjointGraph E (GraphSum E G H) :=
   (kato_rellich em E h im G H t l y d (firstFactor Reals a) (secondFactor Reals a b) (first_factor_nonneg Reals a a1) (first_factor_below Reals a a0 a1)
