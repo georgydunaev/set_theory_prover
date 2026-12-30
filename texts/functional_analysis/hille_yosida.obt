@@ -484,6 +484,18 @@ Schema slope_on_graph (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s :
       ((steps_continuous K E (x. y. G x y) J s dense) y (half * (half * e))
         (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0))))) ;
 
+Schema limit_continuous (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (T : TimeFamily K E) (m : FamilyLinear K E T)
+    (l : IsStepLimit K E J T) : StronglyContinuous K E T :=
+  continuous_from_start K E (x. y. G x y) T (fn (t : Scalar) (t0 : 0 <= t) => m t)
+    (limit_contraction K E (x. y. G x y) J s T l) (limit_start K E (x. y. G x y) J s T l) dense ;
+
+Schema limit_slope (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (T : TimeFamily K E) (m : FamilyLinear K E T)
+    (l : IsStepLimit K E J T) (x y : Vec E) (g : G x y) : HasSlope0 K E T x y :=
+  slope_on_graph K E (x. y. G x y) J s dense T m (limit_start K E (x. y. G x y) J s T l)
+    (limit_second K E (x. y. G x y) J s T l) x y g ;
+
 # if x' = x - a and y - v = a - x, then T(h) x' is near x' + h x'
 Schema opposite_slope (h : Scalar) (x y a v : Vec E) (e : a +_E v =_E x +_E y) : x -_E h y -_E (a -_E h v) =_E x -_E a +_E h (x -_E a) :=
   proof
@@ -519,6 +531,231 @@ Schema growth_is_small (L : Fun K E E) (b : BoundedBy K E E L 1) (h : Scalar) (h
         = h * (e + e) + |d|_E                              by algebra
     show |d|_E <= e + e by
       fle_cancel_left_factor K h (|d|_E) (e + e) (fst h0) (fpos_ne_zero K h h0) (fle_add_cancel K (h * |d|_E) (h * (e + e)) (|d|_E) total)
+  qed ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# |x - a| <= e + e, if T has the slopes y at x and v at a, and x + y = a + v
+Schema slopes_close (T : TimeFamily K E) (l : FamilyLinear K E T) (c : IsContraction K E T) (x y a v : Vec E)
+    (h : HasSlope0 K E T x y) (h' : HasSlope0 K E T a v) (r : a +_E v =_E x +_E y) (e : Scalar) (e0 : 0 < e)
+    : |x -_E a|_E <= e + e :=
+  (exists_elim
+    (d. i. (exists_elim
+        (d'. i'. (exists_elim
+            (t. j. (growth_is_small K E (T t) (c t (fst (fst j))) t (fst j) e (x -_E a)
+                (near_replaced K E (t * e + t * e) ((T t) x -_E (T t) a) ((T t) (x -_E a)) (x -_E t \Scaling_E y -_E (a -_E t \Scaling_E v))
+                  (x -_E a +_E t \Scaling_E (x -_E a))
+                  (eq_sym (Vec E) ((T t) (x -_E a)) ((T t) x -_E (T t) a) (linear_sub K E E (T t) (l t) x a))
+                  (opposite_slope K E t x y a v r)
+                  (near_difference K E (t * e) (t * e) ((T t) x) (x -_E t \Scaling_E y) ((T t) a) (a -_E t \Scaling_E v)
+                    ((snd i) t (fst (fst j)) (fst (snd j)))
+                    ((snd i') t (fst (fst j)) (snd (snd j)))))))
+            (smaller_above K d d' 0 (fst i) (fst i'))))
+        (h' e e0)))
+    (h e e0)) ;
+
+# then x = a, and so y = v
+Schema slopes_equal (T : TimeFamily K E) (l : FamilyLinear K E T) (c : IsContraction K E T) (x y a v : Vec E)
+    (h : HasSlope0 K E T x y) (h' : HasSlope0 K E T a v) (r : a +_E v =_E x +_E y) : x =_E a :=
+  (near_equal K E x a
+    (fn (e : Scalar) (e0 : 0 < e) =>
+      (transport Scalar (r. |x -_E a|_E <= r) (half * e + half * e) e (fhalf_sum K e)
+        (slopes_close K E T l c x y a v h h' r (half * e) (fhalf_of_pos K e e0))))) ;
+
+Schema graph_from_equal (G(x : Vec E)(y : Vec E) : prop) (x y a v : Vec E) (g : G a v) (e : x =_E a)
+    (r : a +_E v =_E x +_E y) : G x y :=
+  (transport (Vec E) (u. G u y) a x (eq_sym (Vec E) x a e)
+    (transport (Vec E) (u. G a u) v y
+      (group_cancel (vecs E) a v y (calc a +_E v =_E x +_E y by r =_E a +_E y by e))
+      g)) ;
+
+# if T(t) x = x - t y + o(t), then x is in the domain of A, and A x = y
+Schema slope_in_graph (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (T : TimeFamily K E) (l : FamilyLinear K E T) (c : IsContraction K E T)
+    (slope : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)) (x y : Vec E) (h : HasSlope0 K E T x y) : G x y :=
+  (exists_elim
+    (v. g. ((fn (sum : (J 1) (x +_E y) +_E v =_E x +_E y) =>
+        graph_from_equal K E (x. y. G x y) x y ((J 1) (x +_E y)) v (fst g)
+          (slopes_equal K E T l c x y ((J 1) (x +_E y)) v h (slope ((J 1) (x +_E y)) v (fst g)) sum)
+          sum)
+        (eq_trans (Vec E) ((J 1) (x +_E y) +_E v) ((J 1) (x +_E y) +_E 1 \Scaling_E v) (x +_E y)
+          (eq_map (Vec E) (Vec E) (u. (J 1) (x +_E y) +_E u) v (1 \Scaling_E v)
+            (eq_sym (Vec E) (1 \Scaling_E v) v (one_scaled K E v)))
+          (snd g))))
+    (step_forward K E (x. y. G x y) J s 1 (fzero_lt_one K) (x +_E y))) ;
+
+# ---- semigroups ----
+
+# T is a strongly continuous semigroup of linear maps with |T(t) x| <= |x|, and x is in the domain of A with A x = y exactly if T(t) x = x - t y + o(t).
+# The books say that -A is the generator of T, and write T(t) = e^(-t A).
+# Example: A x = 2 x and T(t) x = e^(-2 t) x on R.
+# Counterexample: the same T with an operator A that is defined on x = 0 only: then x = 1 has the slope 2, but is not in the domain.
+abbrevFm IsGeneratedBy (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) :=
+  (Both (FamilyLinear K E T)
+    (Both (IsSemigroup K E T)
+      (Both (IsContraction K E T)
+        (Both (StronglyContinuous K E T)
+          (Both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y)))))) ;
+
+Schema generated_parts (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T)
+    (s : IsSemigroup K E T) (c : IsContraction K E T) (sc : StronglyContinuous K E T)
+    (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y))
+    (j : (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y)) : IsGeneratedBy K E (x. y. G x y) T :=
+  (both (FamilyLinear K E T)
+    (Both (IsSemigroup K E T)
+      (Both (IsContraction K E T)
+        (Both (StronglyContinuous K E T)
+          (Both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y)))))
+    l
+    (both (IsSemigroup K E T)
+      (Both (IsContraction K E T)
+        (Both (StronglyContinuous K E T)
+          (Both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y))))
+      s
+      (both (IsContraction K E T)
+        (Both (StronglyContinuous K E T)
+          (Both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y)))
+        c
+        (both (StronglyContinuous K E T)
+          (Both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y))
+          sc
+          (both
+            (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x y)
+            (Forall (x y : Vec E) (h : HasSlope0 K E T x y) -> G x y)
+            i
+            j))))) ;
+
+# T(t) A x = A T(t) x: if T has the slope y at x, it has the slope T(t) y at T(t) x
+Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T) (c : IsContraction K E T)
+    (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
+  proof
+    take (e : Scalar) (e0 : 0 < e)
+    obtain (d : Scalar) where d0 : 0 < d and near : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) x) (x -_E r y)) by h e e0
+    have all : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) by
+      proof
+        take (r : Scalar) (r0 : 0 <= r) (i : r <= d)
+        have swapped : (T t) ((T r) x) =_E (T r) ((T t) x) by
+          calc (T t) ((T r) x)
+            =_E (T (t + r)) x     by sym (snd s) t r t0 r0 x
+            =_E (T (r + t)) x     by family_at K E T (t + r) (r + t) (gcomm Group t r) x
+            =_E (T r) ((T t) x)   by (snd s) r t r0 t0 x
+        have value : (T t) (x -_E r y) =_E (T t) x -_E r \Scaling_E (T t) y by
+          calc (T t) (x -_E r y)
+            =_E (T t) x -_E (T t) (r y)          by linear_sub K E E (T t) (l t) x (r y)
+            =_E (T t) x -_E r \Scaling_E (T t) y  by ((snd (l t)) r) y
+        show IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y) by
+          transport Scalar (q. IsNear K E q ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) (1 * (r * e)) (r * e) (rone_left Ring (r * e))
+            (near_replaced K E (1 * (r * e)) ((T t) ((T r) x)) ((T r) ((T t) x)) ((T t) (x -_E r y)) ((T t) x -_E r \Scaling_E (T t) y) swapped value
+              (near_through K E (T t) (l t) 1 (fst (fzero_lt_one K)) (c t t0) (r * e) ((T r) x) (x -_E r y) (near r r0 i)))
+      qed
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)))
+      with d by d0 and all
+  qed ;
+
+# A T(t) x = T(t) A x for x in the domain of A
+Schema generated_keeps_graph (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E)
+    (g : IsGeneratedBy K E (x. y. G x y) T) (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : G x y)
+    : G ((T t) x) ((T t) y) :=
+  ((snd (snd (snd (snd (snd g))))) ((T t) x) ((T t) y)
+    (slope_moves K E T (fst g) (fst (snd g)) (fst (snd (snd g))) t t0 x y ((fst (snd (snd (snd (snd g))))) x y h))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# T(s + t) x = T(s) T(t) x for x in the domain of A^2
+Schema limit_adds_on_square (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (T : TimeFamily K E) (l : IsStepLimit K E J T) (a b : Scalar) (a0 : 0 <= a)
+    (b0 : 0 <= b) (x y z : Vec E) (g : IsTwice K E (x. y. G x y) x y z) : (T (a + b)) x =_E (T a) ((T b) x) :=
+  proof
+    let u := (valuesAt K E E (stepsAt K E J (a + b)) x)
+    let v := (fn (k : Nat) => ((stepsAt K E J a) k) ((valuesAt K E E (stepsAt K E J b) x) k))
+    have r0 : 0 <= a + b by fadd_nonneg K a b a0 b0
+    have c0 : 0 <= a * b * |z|_E by fmul_nonneg K (a * b) (|z|_E) (fmul_nonneg K a b a0 b0) (norm_nonneg K E z)
+    have rate : (Forall (k : Nat) -> a * b * (powered K half 1 k * |z|_E) = powered K half (a * b * |z|_E) k) by
+      (fn (k : Nat) =>
+        (calc a * b * (powered K half 1 k * |z|_E)
+          = powered K half 1 k * (a * b * |z|_E)  by algebra
+          = powered K half (a * b * |z|_E) k      by sym powered_times K half (a * b * |z|_E) k))
+    have near : (Forall (k : Nat) -> IsNear K E (powered K half (a * b * |z|_E) k) (u k) (v k)) by
+      (fn (k : Nat) =>
+        transport Scalar (r. IsNear K E r (u k) (v k)) (a * b * (powered K half 1 k * |z|_E)) (powered K half (a * b * |z|_E) k) (rate k)
+          ((doubled_steps_split K E (x. y. G x y) J s k) a b a0 b0 x y z g))
+    have gap : (Forall (e : Scalar) (e0 : 0 < e) -> Eventually (k. IsNear K E e (u k) (v k))) by
+      (fn (e : Scalar) (e0 : 0 < e) =>
+        eventually_map (k. powered K half (a * b * |z|_E) k <= e) (k. IsNear K E e (u k) (v k))
+          (k. i. near_less K E (powered K half (a * b * |z|_E) k) e i (u k) (v k) (near k))
+          (halves_vanish em K E complete (a * b * |z|_E) c0 e e0))
+    have product : HasLimit K E v ((T a) ((T b) x)) by
+      limit_along_operators K E (stepsAt K E J a) (steps_at_linear K E (x. y. G x y) J s a a0)
+        (fn (k : Nat) => steps_at_bound K E (x. y. G x y) J s a a0 k) (T a) (l a a0) (valuesAt K E E (stepsAt K E J b) x) ((T b) x) (l b b0 x)
+    show (T (a + b)) x =_E (T a) ((T b) x) by
+      limit_is_unique K E v ((T (a + b)) x) ((T a) ((T b) x)) (limit_of_near K E u v ((T (a + b)) x) (l (a + b) r0 x) gap) product
+  qed ;
+
+Schema limit_semigroup (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    (T : TimeFamily K E) (m : FamilyLinear K E T) (l : IsStepLimit K E J T) (sc : StronglyContinuous K E T)
+    : IsSemigroup K E T :=
+  (both
+    (Forall (x : Vec E) -> (T 0) x =_E x)
+    (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (x : Vec E) -> (T (s + t)) x =_E (T s) ((T t) x))
+    (fn (x : Vec E) => family_at_zero K E T sc x)
+    (fn (a b : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (x : Vec E) =>
+      ((fn (c : IsContraction K E T) =>
+        same_from_dense K E (T (a + b)) (fn (v : Vec E) => (T a) ((T b) v)) (m (a + b))
+          (linear_compose K E E E (T a) (T b) (m a) (m b))
+          (c (a + b) (fadd_nonneg K a b a0 b0))
+          (bounded_twice K E (T a) (T b) (c a a0) (c b b0))
+          (squareDomainOf K E (x. y. G x y))
+          (square_domain_dense K E (x. y. G x y) J s dense)
+          (fn (u : Vec E) (i : (squareDomainOf K E (x. y. G x y)) u) =>
+            (exists_elim
+              (y. j. exists_elim (z. g. limit_adds_on_square em K E complete (x. y. G x y) J s T l a b a0 b0 u y z g) j)
+              i))
+          x)
+        (limit_contraction K E (x. y. G x y) J s T l)))) ;
+
+# the limit of the S(k, t) is a semigroup with the generator -A
+Schema limit_is_generated (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E)
+    (s : IsStepFamily K E (x. y. G x y) J) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    (T : TimeFamily K E) (m : FamilyLinear K E T) (l : IsStepLimit K E J T) : IsGeneratedBy K E (x. y. G x y) T :=
+  generated_parts K E (x. y. G x y) T m
+    (limit_semigroup em K E complete (x. y. G x y) J s dense T m l (limit_continuous K E (x. y. G x y) J s dense T m l))
+    (limit_contraction K E (x. y. G x y) J s T l)
+    (limit_continuous K E (x. y. G x y) J s dense T m l)
+    (fn (x y : Vec E) (g : G x y) => limit_slope K E (x. y. G x y) J s dense T m l x y g)
+    (fn (x y : Vec E) (h : HasSlope0 K E T x y) =>
+      slope_in_graph K E (x. y. G x y) J s T m (limit_contraction K E (x. y. G x y) J s T l)
+        (fn (x y : Vec E) (g : G x y) => limit_slope K E (x. y. G x y) J s dense T m l x y g)
+        x
+        y
+        h) ;
+
+# The theorem of Hille and Yosida for contraction semigroups.
+Schema hille_yosida (complete : SupremumLaw K) (B : IsBanach K E) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))
+    (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y)))
+    : (Exists (T : TimeFamily K E) * Both (IsGeneratedBy K E (x. y. G x y) T) (IsStepLimit K E J T)) :=
+  proof
+    obtain (T : TimeFamily K E) where m : FamilyLinear K E T and l : IsStepLimit K E J T by
+      step_limit_exists em K E complete B uc (x. y. G x y) J s dense
+    have g : IsGeneratedBy K E (x. y. G x y) T by limit_is_generated em K E complete (x. y. G x y) J s dense T m l
+    show (Exists (T : TimeFamily K E) * Both (IsGeneratedBy K E (x. y. G x y) T) (IsStepLimit K E J T)) with T by g and l
   qed ;
 
 End ;
