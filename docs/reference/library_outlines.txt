@@ -469,6 +469,7 @@ differential_geometry/submanifold_curvature | Normal vectors and curvature of a 
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
+differential_geometry/great_subspheres | Great subspheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
 differential_geometry/critical_points | Regular and critical points
