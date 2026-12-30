@@ -48,7 +48,10 @@ open normed_signs K ;
 Schema slice_integral_function (complete : SupremumLaw K) (X Y : Large) (M : (Pi (f : NumFun K Y) -> prop))
     (J : (Pi (f : NumFun K Y) -> Scalar)) (T : IsSimpleIntegral K Y M J) (ux : UniqueChoice X Scalar)
     (u : NumFun K (XYPairs X Y))
-    : (Exists (g : NumFun K X) * Both (IsSliceIntegral K X Y M J u g) (Forall (x : X) (i : IsIntegrable K Y M J (slice K X Y u x)) -> IntegralIs K Y M J (slice K X Y u x) (g x))) :=
+    :
+      (Exists (g : NumFun K X) * Both (IsSliceIntegral K X Y M J u g)
+         (Forall (x : X) (i : IsIntegrable K Y M J (slice K X Y u x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)))
+      :=
   (exists_elim
     (g. a. (exists_intro
         (g. (Both (IsSliceIntegral K X Y M J u g)
@@ -78,13 +81,38 @@ Schema slice_integral_function (complete : SupremumLaw K) (X Y : Large) (M : (Pi
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) (cl : (IsFunctionClass K (XYPairs X Y) P)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (Y : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K))))
+  (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J))
+  (sl : (HasSlices K X Y P L M J)) (cl : (IsFunctionClass K (XYPairs X Y) P)) ;
 open normed_signs K ;
 
 Schema finite_of_integral (ux : UniqueChoice X Scalar) (u : NumFun K (XYPairs X Y)) (R : Scalar)
     (q : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) u R)
     : FiniteIteratedIntegral K X Y L I M J u R :=
-  ((fn (f : HasIteratedIntegral K X Y L I M J u R) => exists_elim (g. a. exists_intro (g. Both (IntegralIs K X L I g R) (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L I N) (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)))) g (both (IntegralIs K X L I g R) (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L I N) (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x))) (((snd f) g) (fst a)) (exists_elim (N. b. exists_intro (N. Both (IsNull K X L I N) (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x))) N (both (IsNull K X L I N) (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)) (fst b) (fn (x : X) (n : Not (N x)) => ((snd a) x) (((snd b) x) n)))) (fst f)))) (slice_integral_function em K complete X Y M J T ux u))
+  ((fn (f : HasIteratedIntegral K X Y L I M J u R) =>
+      exists_elim
+        (g. a.
+           exists_intro
+             (g.
+                Both (IntegralIs K X L I g R)
+                  (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L I N)
+                     (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)))) g
+             (both (IntegralIs K X L I g R)
+                (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L I N)
+                   (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)))
+                (((snd f) g) (fst a))
+                (exists_elim
+                   (N. b.
+                      exists_intro
+                        (N.
+                           Both (IsNull K X L I N)
+                             (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x))) N
+                        (both (IsNull K X L I N)
+                           (Forall (x : X) (n : Not (N x)) -> IntegralIs K Y M J (slice K X Y u x) (g x)) (fst b)
+                           (fn (x : X) (n : Not (N x)) => ((snd a) x) (((snd b) x) n)))) (fst f))))
+        (slice_integral_function em K complete X Y M J T ux u))
     (fubini em K complete X Y L I M J P S T sl cl u R q)) ;
 Schema finite_is_iterated (u : NumFun K (XYPairs X Y)) (R : Scalar) (f : FiniteIteratedIntegral K X Y L I M J u R)
     : HasIteratedIntegral K X Y L I M J u R :=
@@ -154,10 +182,26 @@ Schema tonelli_clipped (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs 
     (un : UniqueChoice Nat Scalar) (ux : UniqueChoice X Scalar) (G : (Pi (n : Nat) -> NumFun K (XYPairs X Y)))
     (gx : IsExhaustion K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) G)
     (f : NumFun K (XYPairs X Y))
-    (m : (Forall (n : Nat) -> IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (p : XYPairs X Y) => clip K ((G n) p) (f p))))
+    (m :
+       (Forall (n : Nat) -> IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+          (fn (p : XYPairs X Y) => clip K ((G n) p) (f p))))
     (R : Scalar) (r : FiniteIteratedIntegral K X Y L I M J (fn (p : XYPairs X Y) => |f p|) R)
-    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (p : XYPairs X Y) => |f p|) R) :=
-  ((fn (i : IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) => both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (p : XYPairs X Y) => |f p|) R) i (exists_elim (F. j. exists_elim (H. a. finite_is_integral em K complete X Y L I M J P S T sl cl ux (fn (p : XYPairs X Y) => |f p|) H a R r) (integral_has_abs em K complete (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (product_integral K X Y L I M J P S T sl cl) f F j)) i))
+    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
+      (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+         (fn (p : XYPairs X Y) => |f p|) R) :=
+  ((fn (i : IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) =>
+      both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
+        (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+           (fn (p : XYPairs X Y) => |f p|) R) i
+        (exists_elim
+           (F. j.
+              exists_elim
+                (H. a.
+                   finite_is_integral em K complete X Y L I M J P S T sl cl ux (fn (p : XYPairs X Y) => |f p|) H a R
+                     r)
+                (integral_has_abs em K complete (XYPairs X Y) P
+                   (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+                   (product_integral K X Y L I M J P S T sl cl) f F j)) i))
     (integrable_by_exhaustion em K complete (XYPairs X Y) P
       (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
       (product_integral K X Y L I M J P S T sl cl)
@@ -168,7 +212,9 @@ Schema tonelli_clipped (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs 
       f
       m
       R
-      (fn (n : Nat) (H : Scalar) (j : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => |clip K ((G n) x) (f x)|) H) =>
+      (fn (n : Nat) (H : Scalar)
+         (j : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+            (fn (x : XYPairs X Y) => |clip K ((G n) x) (f x)|) H) =>
         (finite_is_monotone em K complete X Y L I M J P S T sl cl
           (fn (p : XYPairs X Y) => |clip K ((G n) p) (f p)|)
           H
@@ -186,7 +232,9 @@ Schema tonelli (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (
     (f : NumFun K (XYPairs X Y))
     (m : IsMeasurable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) (R : Scalar)
     (r : FiniteIteratedIntegral K X Y L I M J (fn (p : XYPairs X Y) => |f p|) R)
-    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (p : XYPairs X Y) => |f p|) R) :=
+    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
+      (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+         (fn (p : XYPairs X Y) => |f p|) R) :=
   (tonelli_clipped em K complete X Y L I M J P S T sl cl cc un ux G gx f
     (fn (n : Nat) => ((m (G n)) ((fst (fst gx)) n)) (fn (p : XYPairs X Y) => ((snd (fst gx)) n) p))
     R
@@ -198,7 +246,8 @@ Schema tonelli_nonneg (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs X
     (m : IsMeasurable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
     (f0 : (Forall (p : XYPairs X Y) -> 0 <= f p)) (R : Scalar) (r : FiniteIteratedIntegral K X Y L I M J f R)
     : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f R :=
-  ((fn (i : IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) => exists_elim (H. j. finite_is_integral em K complete X Y L I M J P S T sl cl ux f H j R r) i)
+  ((fn (i : IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) =>
+      exists_elim (H. j. finite_is_integral em K complete X Y L I M J P S T sl cl ux f H j R r) i)
     (integrable_by_exhaustion em K complete (XYPairs X Y) P
       (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
       (product_integral K X Y L I M J P S T sl cl)
@@ -209,7 +258,9 @@ Schema tonelli_nonneg (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs X
       f
       (fn (n : Nat) => ((m (G n)) ((fst (fst gx)) n)) (fn (p : XYPairs X Y) => ((snd (fst gx)) n) p))
       R
-      (fn (n : Nat) (H : Scalar) (j : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => |clip K ((G n) x) (f x)|) H) =>
+      (fn (n : Nat) (H : Scalar)
+         (j : IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+            (fn (x : XYPairs X Y) => |clip K ((G n) x) (f x)|) H) =>
         (finite_is_monotone em K complete X Y L I M J P S T sl cl
           (fn (p : XYPairs X Y) => |clip K ((G n) p) (f p)|)
           H
@@ -238,7 +289,9 @@ Schema tonelli_limit (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs X 
     (f : NumFun K (XYPairs X Y))
     (l : (Forall (p : XYPairs X Y) (z : Not (Z p)) -> TendsTo K (fn (n : Nat) => (F n) p) (f p))) (R : Scalar)
     (r : FiniteIteratedIntegral K X Y L I M J (fn (p : XYPairs X Y) => |f p|) R)
-    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f) (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (p : XYPairs X Y) => |f p|) R) :=
+    : Both (IsIntegrable K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
+      (IntegralIs K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
+         (fn (p : XYPairs X Y) => |f p|) R) :=
   (tonelli em K complete X Y L I M J P S T sl cl cc un ux G gx f
     (measurable_limit em K complete (XYPairs X Y) P
       (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)
@@ -270,10 +323,20 @@ Schema tonelli_bumps (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (
     (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (Vec E) (Vec F)))) (un : UniqueChoice Nat Scalar)
     (ux : UniqueChoice (Vec E) Scalar) (f : NumFun K (XYPairs (Vec E) (Vec F)))
-    (m : IsMeasurable K (XYPairs (Vec E) (Vec F)) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f) f)
+    (m : IsMeasurable K (XYPairs (Vec E) (Vec F))
+       (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f)
+       (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f) f)
     (R : Scalar)
-    (r : FiniteIteratedIntegral K (Vec E) (Vec F) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (p : XYPairs (Vec E) (Vec F)) => |f p|) R)
-    : Both (IsIntegrable K (XYPairs (Vec E) (Vec F)) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f) f) (IntegralIs K (XYPairs (Vec E) (Vec F)) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f) (fn (p : XYPairs (Vec E) (Vec F)) => |f p|) R) :=
+    (r : FiniteIteratedIntegral K (Vec E) (Vec F) (fn (f : NumFun K (Vec E)) => IsBump K E f) I
+       (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (p : XYPairs (Vec E) (Vec F)) => |f p|) R)
+    : Both
+      (IsIntegrable K (XYPairs (Vec E) (Vec F))
+         (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f)
+         (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f) f)
+      (IntegralIs K (XYPairs (Vec E) (Vec F))
+         (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f)
+         (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => iterated K (Vec E) (Vec F) I J f)
+         (fn (p : XYPairs (Vec E) (Vec F)) => |f p|) R) :=
   (tonelli em K complete (Vec E) (Vec F)
     (fn (f : NumFun K (Vec E)) => IsBump K E f)
     I
@@ -302,10 +365,22 @@ Schema tonelli_line (complete : SupremumLaw K) (F : NormedSpace K)
     (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs Scalar (Vec F)))) (un : UniqueChoice Nat Scalar)
     (ux : UniqueChoice Scalar Scalar) (f : NumFun K (XYPairs Scalar (Vec F)))
-    (m : IsMeasurable K (XYPairs Scalar (Vec F)) (fn (f : NumFun K (XYPairs Scalar (Vec F))) => IsBump K (normedProduct K (fieldNormed K) F) f) (fn (f : NumFun K (XYPairs Scalar (Vec F))) => iterated K Scalar (Vec F) I J f) f)
+    (m : IsMeasurable K (XYPairs Scalar (Vec F))
+       (fn (f : NumFun K (XYPairs Scalar (Vec F))) => IsBump K (normedProduct K (fieldNormed K) F) f)
+       (fn (f : NumFun K (XYPairs Scalar (Vec F))) => iterated K Scalar (Vec F) I J f) f)
     (A : Scalar)
-    (r : FiniteIteratedIntegral K Scalar (Vec F) (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (p : XYPairs Scalar (Vec F)) => |f p|) A)
-    : (Exists (R : Scalar) * Both (IntegralIs K (XYPairs Scalar (Vec F)) (fn (f : NumFun K (XYPairs Scalar (Vec F))) => IsBump K (normedProduct K (fieldNormed K) F) f) (fn (f : NumFun K (XYPairs Scalar (Vec F))) => iterated K Scalar (Vec F) I J f) f R) (Both (HasIteratedIntegral K Scalar (Vec F) (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (fn (f : NumFun K (Vec F)) => IsBump K F f) J f R) (HasIteratedIntegral K (Vec F) Scalar (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (swapped K Scalar (Vec F) f) R))) :=
+    (r : FiniteIteratedIntegral K Scalar (Vec F) (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I
+       (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (p : XYPairs Scalar (Vec F)) => |f p|) A)
+    :
+      (Exists (R : Scalar) * Both
+         (IntegralIs K (XYPairs Scalar (Vec F))
+            (fn (f : NumFun K (XYPairs Scalar (Vec F))) => IsBump K (normedProduct K (fieldNormed K) F) f)
+            (fn (f : NumFun K (XYPairs Scalar (Vec F))) => iterated K Scalar (Vec F) I J f) f R)
+         (Both
+            (HasIteratedIntegral K Scalar (Vec F) (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I
+               (fn (f : NumFun K (Vec F)) => IsBump K F f) J f R)
+            (HasIteratedIntegral K (Vec F) Scalar (fn (f : NumFun K (Vec F)) => IsBump K F f) J
+               (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (swapped K Scalar (Vec F) f) R))) :=
   (exists_elim
     (R. q. (exists_intro
         (R. (Both

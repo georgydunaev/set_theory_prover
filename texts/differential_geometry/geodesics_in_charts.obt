@@ -136,7 +136,9 @@ abbrevFm IsChartChange (W : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E)
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E)) (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E)) (r : (IsChartChange K E W h D DD G G')) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E))
+  (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E))
+  (r : (IsChartChange K E W h D DD G G')) ;
 open normed_signs K ;
 
 Schema change_open : IsNormOpen K E W := fst (fst r) ;
@@ -163,7 +165,9 @@ abbrevTerm changeAlong (D : MapField K E E E) (c : Path K E) : TimeMaps K E := (
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E)) (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E)) (r : (IsChartChange K E W h D DD G G')) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E))
+  (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E))
+  (r : (IsChartChange K E W h D DD G G')) ;
 open normed_signs K ;
 
 Schema read_slope (c c' : Path K E) (u : Scalar) (i : W (c u)) (s : HasSlopeAt K E c u (c' u))
@@ -174,7 +178,8 @@ Schema read_slope (c c' : Path K E) (u : Scalar) (i : W (c u)) (s : HasSlopeAt K
     (c' u)
     s) ;
 Schema law_at (c c' : Path K E) (u : Scalar) (i : W (c u)) (v : Vec E)
-    : ((DD (c u)) (c' u)) v +_E (D (c u)) (((alongCurve K E G c c') u) v) =_E ((alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) u) ((D (c u)) v) :=
+    : ((DD (c u)) (c' u)) v +_E (D (c u)) (((alongCurve K E G c c') u) v) =_E
+      ((alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) u) ((D (c u)) v) :=
   (((((christoffel_moves K E W h D DD G G' (change_law K E W h D DD G G' r) c c' u u
         (fn (t : Scalar) (l : u <= t) (l' : t <= u) =>
           (transport Scalar
@@ -203,7 +208,9 @@ abbrevFm GeodesicAt (W : Sets (Vec E)) (G : ConnectionMap K E) (c c' : Path K E)
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E)) (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E)) (r : (IsChartChange K E W h D DD G G')) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E))
+  (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E))
+  (r : (IsChartChange K E W h D DD G G')) ;
 open normed_signs K ;
 
 Schema moved_acceleration (c c' : Path K E) (u : Scalar) (i : W (c u))
@@ -231,18 +238,13 @@ Schema velocity_slope_moved (hE : FiniteLike K E) (c c' : Path K E) (u : Scalar)
 Schema geodesic_at_other (hE : FiniteLike K E) (W' : Sets (Vec E)) (m : (Forall (x : Vec E) (i : W x) -> W' (h x)))
     (c c' : Path K E) (u : Scalar) (g : GeodesicAt K E W G c c' u)
     : GeodesicAt K E W' G' (alongPath K E h c) (velocityBy K E D c c') u :=
-  (both (W' ((alongPath K E h c) u))
-    (Both
+  proof show (Both (W' ((alongPath K E h c) u)) (Both
       (HasSlopeAt K E (alongPath K E h c) u ((velocityBy K E D c c') u))
       (HasSlopeAt K E (velocityBy K E D c c') u
-        (-_E ((G' ((alongPath K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u))))
-    ((m (c u)) (fst g))
-    (both
-      (HasSlopeAt K E (alongPath K E h c) u ((velocityBy K E D c c') u))
-      (HasSlopeAt K E (velocityBy K E D c c') u
-        (-_E ((G' ((alongPath K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u)))
-      (read_slope K E W h D DD G G' r c c' u (fst g) (fst (snd g)))
-      (velocity_slope_moved K E W h D DD G G' r hE c c' u g))) ;
+        (-_E ((G' ((alongPath K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u)))))
+ by ((m (c u)) (fst g))
+ and (read_slope K E W h D DD G G' r c c' u (fst g) (fst (snd g)))
+ and (velocity_slope_moved K E W h D DD G G' r hE c c' u g) qed ;
 
 End ;
 
@@ -267,7 +269,9 @@ abbrevFm HasVelocityOn (T : Sets Scalar) (c c' : Path K E) :=
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E)) (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E)) (r : (IsChartChange K E W h D DD G G')) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h : (Fun K E E)) (D : (MapField K E E E))
+  (DD : (ConnectionMap K E)) (G : (ConnectionMap K E)) (G' : (ConnectionMap K E))
+  (r : (IsChartChange K E W h D DD G G')) ;
 open normed_signs K ;
 
 Schema change_family (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (hE : FiniteLike K E)
@@ -302,7 +306,8 @@ Schema chart_change_smooth (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E
         (c' u)
         ((d u) i)))) ;
 Schema chart_change_law (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c')
-    : LawOn K E T (changeAlong K E D c) (curveChange K E DD c c') (alongCurve K E G c c') (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) :=
+    : LawOn K E T (changeAlong K E D c) (curveChange K E DD c c') (alongCurve K E G c c')
+      (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) :=
   (fn (u : Scalar) (i : T u) (v : Vec E) => law_at K E W h D DD G G' r c c' u (((snd (snd s)) u) i) v) ;
 Schema christoffel_change (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (hE : FiniteLike K E)
     (d : HasVelocityOn K E T c c')

@@ -240,7 +240,15 @@ Schema reduced_unique (a b c d : numCarrier G)
                   (eq_trans (numCarrier G) (numAdd G a d) (numAdd G (numZero G) d) d
                     (eq_map (numCarrier G) (numCarrier G) (u. numAdd G u d) a (numZero G) p)
                     (num_zero_left G d)))))))
-        (q. ((fn (z : Id (numCarrier G) (numAdd G c b) (numZero G)) => both (Id (numCarrier G) a c) (Id (numCarrier G) b d) (eq_trans (numCarrier G) a (numZero G) c p (eq_sym (numCarrier G) c (numZero G) (num_sum_zero G c b z))) (eq_trans (numCarrier G) b (numZero G) d (num_sum_zero G b c (eq_trans (numCarrier G) (numAdd G b c) (numAdd G c b) (numZero G) (num_add_comm G b c) z)) (eq_sym (numCarrier G) d (numZero G) q)))
+        (q.
+           ((fn (z : Id (numCarrier G) (numAdd G c b) (numZero G)) =>
+               both (Id (numCarrier G) a c) (Id (numCarrier G) b d)
+                 (eq_trans (numCarrier G) a (numZero G) c p
+                    (eq_sym (numCarrier G) c (numZero G) (num_sum_zero G c b z)))
+                 (eq_trans (numCarrier G) b (numZero G) d
+                    (num_sum_zero G b c
+                       (eq_trans (numCarrier G) (numAdd G b c) (numAdd G c b) (numZero G) (num_add_comm G b c) z))
+                    (eq_sym (numCarrier G) d (numZero G) q)))
             (eq_trans (numCarrier G) (numAdd G c b) (numAdd G a d) (numZero G)
               (eq_sym (numCarrier G) (numAdd G a d) (numAdd G c b) e)
               (eq_trans (numCarrier G) (numAdd G a d) (numAdd G (numZero G) d) (numZero G)
@@ -251,7 +259,16 @@ Schema reduced_unique (a b c d : numCarrier G)
                   (num_zero_left G (numZero G)))))))
         s))
     (p. (or_elim (Id (numCarrier G) c (numZero G)) (Id (numCarrier G) d (numZero G)) (SameEntries G a b c d)
-        (q. ((fn (z : Id (numCarrier G) (numAdd G a d) (numZero G)) => both (Id (numCarrier G) a c) (Id (numCarrier G) b d) (eq_trans (numCarrier G) a (numZero G) c (num_sum_zero G a d z) (eq_sym (numCarrier G) c (numZero G) q)) (eq_trans (numCarrier G) b (numZero G) d p (eq_sym (numCarrier G) d (numZero G) (num_sum_zero G d a (eq_trans (numCarrier G) (numAdd G d a) (numAdd G a d) (numZero G) (num_add_comm G d a) z)))))
+        (q.
+           ((fn (z : Id (numCarrier G) (numAdd G a d) (numZero G)) =>
+               both (Id (numCarrier G) a c) (Id (numCarrier G) b d)
+                 (eq_trans (numCarrier G) a (numZero G) c (num_sum_zero G a d z)
+                    (eq_sym (numCarrier G) c (numZero G) q))
+                 (eq_trans (numCarrier G) b (numZero G) d p
+                    (eq_sym (numCarrier G) d (numZero G)
+                       (num_sum_zero G d a
+                          (eq_trans (numCarrier G) (numAdd G d a) (numAdd G a d) (numZero G) (num_add_comm G d a)
+                             z)))))
             (eq_trans (numCarrier G) (numAdd G a d) (numAdd G c b) (numZero G) e
               (eq_trans (numCarrier G) (numAdd G c b) (numAdd G (numZero G) b) (numZero G)
                 (eq_map (numCarrier G) (numCarrier G) (u. numAdd G u b) c (numZero G) q)
@@ -278,7 +295,10 @@ End ;
 Section (irr : ProofIrrelevance) (G : PositiveNumbers) ;
 
 Schema difference_injective (x y : Difference G) (e : EqualDifference G (fst x) (fst y)) : Id (Difference G) x y :=
-  ((fn (s : SameEntries G (fst (fst x)) (snd (fst x)) (fst (fst y)) (snd (fst y))) => with_proofs_equal irr (DifferencePair G) (d. Reduced G d) x y (eq_map2 (numCarrier G) (numCarrier G) (DifferencePair G) (a. b. diffPair G a b) (fst (fst x)) (fst (fst y)) (snd (fst x)) (snd (fst y)) (fst s) (snd s)))
+  ((fn (s : SameEntries G (fst (fst x)) (snd (fst x)) (fst (fst y)) (snd (fst y))) =>
+      with_proofs_equal irr (DifferencePair G) (d. Reduced G d) x y
+        (eq_map2 (numCarrier G) (numCarrier G) (DifferencePair G) (a. b. diffPair G a b) (fst (fst x)) (fst (fst y))
+           (snd (fst x)) (snd (fst y)) (fst s) (snd s)))
     (reduced_unique G (fst (fst x)) (snd (fst x)) (fst (fst y)) (snd (fst y)) (snd x) (snd y) e)) ;
 
 End ;

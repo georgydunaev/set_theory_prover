@@ -21,7 +21,34 @@ open normed_signs K ;
 # ---- cut-off numbers ----
 # clip c y is at least as near to y as any number u between -c and c
 Schema clip_nearest (c : Scalar) (c0 : 0 <= c) (y u : Scalar) (h : |u| <= c) : |y - clip K c y| <= |y - u| :=
-  ((fn (p : y - u <= |y - u|) => (fn (q : -(y - u) <= |y - u|) => (fn (z : 0 <= |y - u|) => (fn (a : u <= c) => (fn (b : -u <= c) => clip_cases K c c0 y (fn (t : Scalar) => |y - t| <= |y - u|) (fn (l : c <= y) => fabs_le K (y - c) (|y - u|) (le_from K (y - c) (|y - u|) (y - u + u) (|y - u| + c) (fle_add_both K (y - u) (|y - u|) u c p a) (calc |y - u| + (-(y + (-c))) = |y - u| + c + (-(y + (-u) + u))  by algebra)) (le_from K (-(y - c)) (|y - u|) (c + 0) (y + |y - u|) (fle_add_both K c y 0 (|y - u|) l z) (calc |y - u| + (-(-(y + (-c)))) = y + |y - u| + (-(c + 0))  by algebra))) (fn (l : y <= -c) => fabs_le K (y - (-c)) (|y - u|) (le_from K (y - (-c)) (|y - u|) (y + 0) (-c + |y - u|) (fle_add_both K y (-c) 0 (|y - u|) l z) (calc |y - u| + (-(y + (-(-c)))) = -c + |y - u| + (-(y + 0))  by algebra)) (le_from K (-(y - (-c))) (|y - u|) (-(y - u) + (-u)) (|y - u| + c) (fle_add_both K (-(y - u)) (|y - u|) (-u) c q b) (calc |y - u| + (-(-(y + (-(-c))))) = |y - u| + c + (-(-(y + (-u)) + (-u)))  by algebra))) (fn (l : -c <= y) (r : y <= c) => fabs_le K (y - y) (|y - u|) (le_from K (y - y) (|y - u|) 0 (|y - u|) z (calc |y - u| + (-(y + (-y))) = |y - u| + (-0)  by algebra)) (le_from K (-(y - y)) (|y - u|) 0 (|y - u|) z (calc |y - u| + (-(-(y + (-y)))) = |y - u| + (-0)  by algebra)))) (abs_low K u c h)) (abs_high K u c h)) (fabs_nonneg K (y - u))) (fneg_le_abs K (y - u)))
+  ((fn (p : y - u <= |y - u|) =>
+      (fn (q : -(y - u) <= |y - u|) =>
+         (fn (z : 0 <= |y - u|) =>
+            (fn (a : u <= c) =>
+               (fn (b : -u <= c) =>
+                  clip_cases K c c0 y (fn (t : Scalar) => |y - t| <= |y - u|)
+                    (fn (l : c <= y) =>
+                       fabs_le K (y - c) (|y - u|)
+                         (le_from K (y - c) (|y - u|) (y - u + u) (|y - u| + c)
+                            (fle_add_both K (y - u) (|y - u|) u c p a)
+                            (calc |y - u| + (-(y + (-c))) = |y - u| + c + (-(y + (-u) + u))  by algebra))
+                         (le_from K (-(y - c)) (|y - u|) (c + 0) (y + |y - u|) (fle_add_both K c y 0 (|y - u|) l z)
+                            (calc |y - u| + (-(-(y + (-c)))) = y + |y - u| + (-(c + 0))  by algebra)))
+                    (fn (l : y <= -c) =>
+                       fabs_le K (y - (-c)) (|y - u|)
+                         (le_from K (y - (-c)) (|y - u|) (y + 0) (-c + |y - u|)
+                            (fle_add_both K y (-c) 0 (|y - u|) l z)
+                            (calc |y - u| + (-(y + (-(-c)))) = -c + |y - u| + (-(y + 0))  by algebra))
+                         (le_from K (-(y - (-c))) (|y - u|) (-(y - u) + (-u)) (|y - u| + c)
+                            (fle_add_both K (-(y - u)) (|y - u|) (-u) c q b)
+                            (calc |y - u| + (-(-(y + (-(-c))))) = |y - u| + c + (-(-(y + (-u)) + (-u)))  by algebra)))
+                    (fn (l : -c <= y) (r : y <= c) =>
+                       fabs_le K (y - y) (|y - u|)
+                         (le_from K (y - y) (|y - u|) 0 (|y - u|) z
+                            (calc |y - u| + (-(y + (-y))) = |y - u| + (-0)  by algebra))
+                         (le_from K (-(y - y)) (|y - u|) 0 (|y - u|) z
+                            (calc |y - u| + (-(-(y + (-y)))) = |y - u| + (-0)  by algebra)))) (abs_low K u c h))
+              (abs_high K u c h)) (fabs_nonneg K (y - u))) (fneg_le_abs K (y - u)))
     (fle_abs K (y - u))) ;
 Schema clip_rest_below (c : Scalar) (c0 : 0 <= c) (y : Scalar) : |y - clip K c y| <= |y| :=
   (fle_trans K (|y - clip K c y|) (|y - 0|) (|y|)
@@ -65,7 +92,11 @@ Schema difference_through (x y z : Scalar) : (x - y + (y - z)) * (x - y + (y - z
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (f : (NumFun K X)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L))
+  (f : (NumFun K X)) ;
 open normed_signs K ;
 
 Schema square_near_triangle (sf : IsSquareIntegrable K X L I f) (g : NumFun K X) (sg : IsSquareIntegrable K X L I g)
@@ -99,7 +130,9 @@ Schema square_near_triangle (sf : IsSquareIntegrable K X L I f) (g : NumFun K X)
                           ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x) * ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x))
                         (fn (x : X) =>
                           (eq_sym Scalar
-                            ((fn (x : X) => ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x) * ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x))
+                            ((fn (x : X) =>
+                                ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x) *
+                                  ((fn (x : X) => f x - g x) x + (fn (x : X) => g x - h x) x))
                               x)
                             ((fn (x : X) => (fn (x : X) => f x - h x) x * (fn (x : X) => f x - h x) x) x)
                             (difference_through K (f x) (g x) (h x))))))
@@ -157,7 +190,11 @@ Schema difference_square_tends (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (f : (NumFun K X)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L))
+  (f : (NumFun K X)) ;
 open normed_signs K ;
 
 Schema square_dominated (sf : IsSquareIntegrable K X L I f) (F : (Pi (n : Nat) -> NumFun K X))
@@ -169,7 +206,25 @@ Schema square_dominated (sf : IsSquareIntegrable K X L I f) (F : (Pi (n : Nat) -
   (exists_elim
     (H. h. (exists_elim
         (E. m. (exists_elim
-            (G. a. ((fn (t : TendsTo K E 0) => exists_elim (N. c. exists_intro (n. SquareNear K X L I f (F n) e) (nadd N zero) (exists_intro (d. Both (IntegralIs K X L I (fn (x : X) => (f x - (F (nadd N zero)) x) * (f x - (F (nadd N zero)) x)) d) (d <= e)) (E (nadd N zero)) (both (IntegralIs K X L I (fn (x : X) => (f x - (F (nadd N zero)) x) * (f x - (F (nadd N zero)) x)) (E (nadd N zero))) (E (nadd N zero) <= e) (m (nadd N zero)) (le_from K (E (nadd N zero)) e (E (nadd N zero) - 0) e (abs_high K (E (nadd N zero) - 0) e (c zero)) (calc e + (-E (nadd N zero)) = e + (-(E (nadd N zero) + (-0)))  by algebra))))) ((t e) e0))
+            (G. a.
+               ((fn (t : TendsTo K E 0) =>
+                   exists_elim
+                     (N. c.
+                        exists_intro (n. SquareNear K X L I f (F n) e) (nadd N zero)
+                          (exists_intro
+                             (d.
+                                Both
+                                  (IntegralIs K X L I
+                                     (fn (x : X) => (f x - (F (nadd N zero)) x) * (f x - (F (nadd N zero)) x)) d)
+                                  (d <= e)) (E (nadd N zero))
+                             (both
+                                (IntegralIs K X L I
+                                   (fn (x : X) => (f x - (F (nadd N zero)) x) * (f x - (F (nadd N zero)) x))
+                                   (E (nadd N zero))) (E (nadd N zero) <= e) (m (nadd N zero))
+                                (le_from K (E (nadd N zero)) e (E (nadd N zero) - 0) e
+                                   (abs_high K (E (nadd N zero) - 0) e (c zero))
+                                   (calc e + (-E (nadd N zero)) = e + (-(E (nadd N zero) + (-0)))  by algebra)))))
+                     ((t e) e0))
                 (transport Scalar (z. TendsTo K E z) G 0
                   (integral_determined em K complete X L I w (fn (x : X) => 0) G 0 (fst a)
                     (integral_of_zero_function em K complete X L I w))
@@ -199,8 +254,36 @@ Schema clipped_near (sf : IsSquareIntegrable K X L I f) (C : (Pi (n : Nat) -> Nu
     (T : (Pi (x : X) -> prop)) (null : IsNull K X L I T)
     (l : (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => clip K ((C n) x) (f x)) (f x))) (e : Scalar)
     (e0 : 0 < e)
-    : (Exists (n : Nat) * Both (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e)) :=
-  ((fn (j : (Forall (n : Nat) -> IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) => (fn (s : (Forall (n : Nat) -> IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) => exists_elim (n. a. exists_intro (n. Both (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e)) n (both (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e) (both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (s n) (j n)) a)) (square_dominated em K complete X L I w cc un uc pr f sf (fn (n : Nat) (x : X) => clip K ((C n) x) (f x)) s (fn (x : X) => f x * f x) (snd sf) T null (fn (x : X) (t : Not (T x)) (n : Nat) => square_below_square K (f x - ((fn (n : Nat) (x : X) => clip K ((C n) x) (f x)) n) x) (f x) (clip_rest_below K ((C n) x) ((C0 n) x) (f x))) l e e0)) (fn (n : Nat) => square_integrable_below em K complete X L I w cc un uc pr f sf (fn (x : X) => clip K ((C n) x) (f x)) (integrable_is_measurable em K complete X L I w (fn (x : X) => clip K ((C n) x) (f x)) (j n)) (fn (x : X) => clip_below_abs K ((C n) x) ((C0 n) x) (f x))))
+    :
+      (Exists (n : Nat) * Both
+         (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))
+            (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))))
+         (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e)) :=
+  ((fn (j : (Forall (n : Nat) -> IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) =>
+      (fn (s : (Forall (n : Nat) -> IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))) =>
+         exists_elim
+           (n. a.
+              exists_intro
+                (n.
+                   Both
+                     (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))
+                        (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))))
+                     (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e)) n
+                (both
+                   (Both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))
+                      (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))))
+                   (SquareNear K X L I f (fn (x : X) => clip K ((C n) x) (f x)) e)
+                   (both (IsSquareIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x)))
+                      (IsIntegrable K X L I (fn (x : X) => clip K ((C n) x) (f x))) (s n) (j n)) a))
+           (square_dominated em K complete X L I w cc un uc pr f sf (fn (n : Nat) (x : X) => clip K ((C n) x) (f x)) s
+              (fn (x : X) => f x * f x) (snd sf) T null
+              (fn (x : X) (t : Not (T x)) (n : Nat) =>
+                 square_below_square K (f x - ((fn (n : Nat) (x : X) => clip K ((C n) x) (f x)) n) x) (f x)
+                   (clip_rest_below K ((C n) x) ((C0 n) x) (f x))) l e e0))
+        (fn (n : Nat) =>
+           square_integrable_below em K complete X L I w cc un uc pr f sf (fn (x : X) => clip K ((C n) x) (f x))
+             (integrable_is_measurable em K complete X L I w (fn (x : X) => clip K ((C n) x) (f x)) (j n))
+             (fn (x : X) => clip_below_abs K ((C n) x) ((C0 n) x) (f x))))
     (fn (n : Nat) => (((fst sf) (C n)) (i n)) (C0 n))) ;
 
 End ;
@@ -221,7 +304,11 @@ Schema clipped_by_square_tends (complete : SupremumLaw K) (y : Scalar)
               (fn (n : Nat) => clip K (psum K (fn (i : Nat) => y * y) n) y) (nadd N k) = y))
           zero
           (fn (n : Nat) =>
-            ((fn (z : y = 0) => clip_inside K (psum K (fn (i : Nat) => y * y) (nadd zero n)) y (fle_trans K (|y|) 0 (psum K (fn (i : Nat) => y * y) (nadd zero n)) (fle_of_eq K (|y|) 0 (calc |y| = |0| by abs_same K y 0 z at |y| = 0 by fabs_zero K)) (psum_nonneg K (fn (i : Nat) => y * y) (fn (i : Nat) => fsquare_nonneg K y) (nadd zero n))))
+            ((fn (z : y = 0) =>
+                clip_inside K (psum K (fn (i : Nat) => y * y) (nadd zero n)) y
+                  (fle_trans K (|y|) 0 (psum K (fn (i : Nat) => y * y) (nadd zero n))
+                     (fle_of_eq K (|y|) 0 (calc |y| = |0| by abs_same K y 0 z at |y| = 0 by fabs_zero K))
+                     (psum_nonneg K (fn (i : Nat) => y * y) (fn (i : Nat) => fsquare_nonneg K y) (nadd zero n))))
               (fsquare_zero K y (fle_antisym K (y * y) 0 h (fsquare_nonneg K y))))))))
     (h. (tends_eventually K
         (fn (n : Nat) => clip K (psum K (fn (i : Nat) => y * y) n) y)
@@ -235,7 +322,11 @@ Schema clipped_by_square_tends (complete : SupremumLaw K) (y : Scalar)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (f : (NumFun K X)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L))
+  (f : (NumFun K X)) ;
 open normed_signs K ;
 
 Schema near_integrable (sf : IsSquareIntegrable K X L I f) (e : Scalar) (e0 : 0 < e)
@@ -329,12 +420,19 @@ Schema simple_clip (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f :
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (f : (NumFun K X)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L))
+  (f : (NumFun K X)) ;
 open normed_signs K ;
 
 Schema near_simple_bounded (sf : IsSquareIntegrable K X L I f) (s : (Pi (n : Nat) -> NumFun K X))
     (a : IsSeriesFor K X L I f s) (e : Scalar) (e0 : 0 < e)
-    : (Exists (m : Nat) * Both (IsSquareIntegrable K X L I (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (f x))) (SquareNear K X L I f (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (f x)) e)) :=
+    :
+      (Exists (m : Nat) * Both
+         (IsSquareIntegrable K X L I (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (f x)))
+         (SquareNear K X L I f (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (f x)) e)) :=
   (exists_elim
     (m. d. (exists_intro
         (m. (Both
@@ -380,7 +478,37 @@ Schema near_simple (s : (Pi (n : Nat) -> NumFun K X)) (a : IsSeriesFor K X L I f
     (P0 : (Forall (x : X) -> 0 <= P x)) (sf : IsSquareIntegrable K X L I (fn (x : X) => clip K (P x) (f x)))
     (e : Scalar) (e0 : 0 < e)
     : (Exists (r : NumFun K X) * Both (L r) (SquareNear K X L I (fn (x : X) => clip K (P x) (f x)) r e)) :=
-  ((fn (l : (Forall (n : Nat) -> L (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)))) => exists_elim (n. d. exists_intro (r. Both (L r) (SquareNear K X L I (fn (x : X) => clip K (P x) (f x)) r e)) (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) (both (L (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n))) (SquareNear K X L I (fn (x : X) => clip K (P x) (f x)) (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) e) (l n) d)) (square_dominated em K complete X L I w cc un uc pr (fn (x : X) => clip K (P x) (f x)) sf (fn (n : Nat) (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) (fn (n : Nat) => simple_square_integrable em K complete X L I w pr ((fn (n : Nat) (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) n) (l n)) (fn (x : X) => (P x + P x) * (P x + P x)) (exists_intro (J. IntegralIs K X L I (fn (x : X) => (P x + P x) * (P x + P x)) J) (I (fn (x : X) => (P x + P x) * (P x + P x))) (integral_is_simple em K complete X L I w (fn (x : X) => (P x + P x) * (P x + P x)) ((((pr (fn (x : X) => P x + P x)) (fst (simple_sum K X L I w P LP P LP))) (fn (x : X) => P x + P x)) (fst (simple_sum K X L I w P LP P LP))))) (fn (x : X) => Not (ConvergesAt K X s x)) (exists_intro (s'. Both (IsSmallSeries K X L I s') (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) -> Not (ConvergesAt K X s' x))) s (both (IsSmallSeries K X L I s) (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) -> Not (ConvergesAt K X s x)) (fst a) (fn (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) => h))) (fn (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) (n : Nat) => clip_difference_square K (P x) (P0 x) (f x) (psum K (fn (i : Nat) => (s i) x) n)) (fn (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) => tends_clip K (P x) (P0 x) (fn (n : Nat) => psum K (fn (i : Nat) => (s i) x) n) (f x) (((snd a) x) (by_contradiction em (ConvergesAt K X s x) (u. t u)))) e e0))
+  ((fn (l : (Forall (n : Nat) -> L (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)))) =>
+      exists_elim
+        (n. d.
+           exists_intro (r. Both (L r) (SquareNear K X L I (fn (x : X) => clip K (P x) (f x)) r e))
+             (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n))
+             (both (L (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)))
+                (SquareNear K X L I (fn (x : X) => clip K (P x) (f x))
+                   (fn (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) e) (l n) d))
+        (square_dominated em K complete X L I w cc un uc pr (fn (x : X) => clip K (P x) (f x)) sf
+           (fn (n : Nat) (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n))
+           (fn (n : Nat) =>
+              simple_square_integrable em K complete X L I w pr
+                ((fn (n : Nat) (x : X) => clip K (P x) (psum K (fn (i : Nat) => (s i) x) n)) n) (l n))
+           (fn (x : X) => (P x + P x) * (P x + P x))
+           (exists_intro (J. IntegralIs K X L I (fn (x : X) => (P x + P x) * (P x + P x)) J)
+              (I (fn (x : X) => (P x + P x) * (P x + P x)))
+              (integral_is_simple em K complete X L I w (fn (x : X) => (P x + P x) * (P x + P x))
+                 ((((pr (fn (x : X) => P x + P x)) (fst (simple_sum K X L I w P LP P LP))) (fn (x : X) => P x + P x))
+                    (fst (simple_sum K X L I w P LP P LP))))) (fn (x : X) => Not (ConvergesAt K X s x))
+           (exists_intro
+              (s'.
+                 Both (IsSmallSeries K X L I s')
+                   (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) -> Not (ConvergesAt K X s' x))) s
+              (both (IsSmallSeries K X L I s)
+                 (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) -> Not (ConvergesAt K X s x))
+                 (fst a) (fn (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) => h)))
+           (fn (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) (n : Nat) =>
+              clip_difference_square K (P x) (P0 x) (f x) (psum K (fn (i : Nat) => (s i) x) n))
+           (fn (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) =>
+              tends_clip K (P x) (P0 x) (fn (n : Nat) => psum K (fn (i : Nat) => (s i) x) n) (f x)
+                (((snd a) x) (by_contradiction em (ConvergesAt K X s x) (u. t u)))) e e0))
     (fn (n : Nat) =>
       (simple_clip K X L I w P LP
         (fn (x : X) => psum K (fn (i : Nat) => (s i) x) n)
@@ -389,7 +517,37 @@ Schema near_simple (s : (Pi (n : Nat) -> NumFun K X)) (a : IsSeriesFor K X L I f
 # ---- the theorem ----
 Schema simple_functions_dense (sf : IsSquareIntegrable K X L I f) (e : Scalar) (e0 : 0 < e)
     : (Exists (r : NumFun K X) * Both (L r) (SquareNear K X L I f r e)) :=
-  ((fn (q0 : 0 < half * (half * e)) => exists_elim (g. a. exists_elim (J. j. exists_elim (s. b. exists_elim (m. c. exists_elim (r. d. exists_intro (r. Both (L r) (SquareNear K X L I f r e)) r (both (L r) (SquareNear K X L I f r e) (fst d) (quarter_triangle em K complete X L I w cc un uc pr f sf g (fst (fst a)) r (simple_square_integrable em K complete X L I w pr r (fst d)) e (snd a) (quarter_triangle em K complete X L I w cc un uc pr g (fst (fst a)) (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (g x)) (fst c) r (simple_square_integrable em K complete X L I w pr r (fst d)) (half * (half * e)) (snd c) (snd d))))) (near_simple em K complete X L I w cc un uc pr g s (fst b) (fn (x : X) => psum K (fn (i : Nat) => |(s i) x|) m) (fst (simple_psum K X L I w (fn (i : Nat) (x : X) => |(s i) x|) (fn (i : Nat) => simple_abs K X L I w (s i) ((fst (fst (fst b))) i)) m)) (fn (x : X) => psum_nonneg K (fn (i : Nat) => |(s i) x|) (fn (i : Nat) => fabs_nonneg K ((s i) x)) m) (fst c) (half * (half * (half * (half * e)))) (quarter_positive K (half * (half * e)) q0))) (near_simple_bounded em K complete X L I w cc un uc pr g (fst (fst a)) s (fst b) (half * (half * (half * (half * e)))) (quarter_positive K (half * (half * e)) q0))) j) (snd (fst a))) (near_integrable em K complete X L I w cc un uc pr f sf (half * (half * e)) q0))
+  ((fn (q0 : 0 < half * (half * e)) =>
+      exists_elim
+        (g. a.
+           exists_elim
+             (J. j.
+                exists_elim
+                  (s. b.
+                     exists_elim
+                       (m. c.
+                          exists_elim
+                            (r. d.
+                               exists_intro (r. Both (L r) (SquareNear K X L I f r e)) r
+                                 (both (L r) (SquareNear K X L I f r e) (fst d)
+                                    (quarter_triangle em K complete X L I w cc un uc pr f sf g (fst (fst a)) r
+                                       (simple_square_integrable em K complete X L I w pr r (fst d)) e (snd a)
+                                       (quarter_triangle em K complete X L I w cc un uc pr g (fst (fst a))
+                                          (fn (x : X) => clip K (psum K (fn (i : Nat) => |(s i) x|) m) (g x)) (fst c)
+                                          r (simple_square_integrable em K complete X L I w pr r (fst d))
+                                          (half * (half * e)) (snd c) (snd d)))))
+                            (near_simple em K complete X L I w cc un uc pr g s (fst b)
+                               (fn (x : X) => psum K (fn (i : Nat) => |(s i) x|) m)
+                               (fst
+                                  (simple_psum K X L I w (fn (i : Nat) (x : X) => |(s i) x|)
+                                     (fn (i : Nat) => simple_abs K X L I w (s i) ((fst (fst (fst b))) i)) m))
+                               (fn (x : X) =>
+                                  psum_nonneg K (fn (i : Nat) => |(s i) x|) (fn (i : Nat) => fabs_nonneg K ((s i) x))
+                                    m) (fst c) (half * (half * (half * (half * e))))
+                               (quarter_positive K (half * (half * e)) q0)))
+                       (near_simple_bounded em K complete X L I w cc un uc pr g (fst (fst a)) s (fst b)
+                          (half * (half * (half * (half * e)))) (quarter_positive K (half * (half * e)) q0))) j)
+             (snd (fst a))) (near_integrable em K complete X L I w cc un uc pr f sf (half * (half * e)) q0))
     (quarter_positive K e e0)) ;
 
 End ;

@@ -305,10 +305,12 @@ Schema fraction_add_assoc (x y z : Fraction R)
     (den (mul (mul (snd x) (snd y)) (snd z)))
     (den (mul (snd x) (mul (snd y) (snd z))))
     (calc sumNumerator R (sumNumerator R (fst x) (den (snd x)) (fst y) (den (snd y))) (den (mul (snd x) (snd y))) (fst z) (den (snd z))
-      = sumNumerator R (sumNumerator R (fst x) (den (snd x)) (fst y) (den (snd y))) (den (snd x) * den (snd y)) (fst z) (den (snd z))  by den_mul R den mul d (snd x) (snd y)
+      = sumNumerator R (sumNumerator R (fst x) (den (snd x)) (fst y) (den (snd y))) (den (snd x) * den (snd y))
+        (fst z) (den (snd z)) by den_mul R den mul d (snd x) (snd y)
       = sumNumerator R (fst x) (den (snd x)) (sumNumerator R (fst y) (den (snd y)) (fst z) (den (snd z))) (den (snd y) * den (snd z))
           by sum_assoc R (fst x) (den (snd x)) (fst y) (den (snd y)) (fst z) (den (snd z))
-      = sumNumerator R (fst x) (den (snd x)) (sumNumerator R (fst y) (den (snd y)) (fst z) (den (snd z))) (den (mul (snd y) (snd z)))  by sym den_mul R den mul d (snd y) (snd z))
+      = sumNumerator R (fst x) (den (snd x)) (sumNumerator R (fst y) (den (snd y)) (fst z) (den (snd z)))
+        (den (mul (snd y) (snd z))) by sym den_mul R den mul d (snd y) (snd z))
     (den_mul_assoc R den mul d (snd x) (snd y) (snd z))) ;
 
 # (x y) z = x (y z)
@@ -323,14 +325,16 @@ Schema fraction_mul_assoc (x y z : Fraction R)
 End ;
 
 # 1 x = x
-Schema fraction_one_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat) (d : (Denominators R den mul)) (x : (Fraction R))
+Schema fraction_one_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat)
+  (d : (Denominators R den mul)) (x : (Fraction R))
     : (SameFraction R den (fractionMul R mul (fractionOne R) x) x) :=
   (same_fraction_parts R (rmul R (rone R) (fst x)) (fst x) (den (mul 0 (snd x))) (den (snd x))
     (rone_left R (fst x))
     (den_mul_zero R den mul d (snd x))) ;
 
 # 0 + x = x
-Schema fraction_zero_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat) (d : (Denominators R den mul)) (x : (Fraction R))
+Schema fraction_zero_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat)
+  (d : (Denominators R den mul)) (x : (Fraction R))
     : (SameFraction R den (fractionAdd R den mul (fractionZero R) x) x) :=
   (same_fraction_parts R (sumNumerator R (rzero R) (den 0) (fst x) (den (snd x))) (fst x) (den (mul 0 (snd x))) (den (snd x))
     (eq_trans (rel R) (sumNumerator R (rzero R) (den 0) (fst x) (den (snd x))) (sumNumerator R (rzero R) (rone R) (fst x) (den (snd x))) (fst x)
@@ -341,8 +345,11 @@ Schema fraction_zero_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m 
 # -x + x = 0
 Schema fraction_neg_left (R : CommutativeRing) (den(n : Nat) : (rel R)) (mul(m : Nat) (n : Nat) : Nat) (x : (Fraction R))
     : (SameFraction R den (fractionAdd R den mul (fractionNeg R x) x) (fractionZero R)) :=
-  (eq_trans (rel R) (rmul R (sumNumerator R (rneg R (fst x)) (den (snd x)) (fst x) (den (snd x))) (den 0)) (rmul R (rzero R) (den 0)) (rmul R (rzero R) (den (mul (snd x) (snd x))))
-    (eq_map (rel R) (rel R) (u. (rmul R u (den 0))) (sumNumerator R (rneg R (fst x)) (den (snd x)) (fst x) (den (snd x))) (rzero R) (sum_neg_left R (fst x) (den (snd x))))
+  (eq_trans (rel R) (rmul R (sumNumerator R (rneg R (fst x)) (den (snd x)) (fst x) (den (snd x))) (den 0))
+     (rmul R (rzero R) (den 0)) (rmul R (rzero R) (den (mul (snd x) (snd x))))
+    (eq_map (rel R) (rel R) (u. (rmul R u (den 0)))
+       (sumNumerator R (rneg R (fst x)) (den (snd x)) (fst x) (den (snd x))) (rzero R)
+       (sum_neg_left R (fst x) (den (snd x))))
     (eq_trans (rel R) (rmul R (rzero R) (den 0)) (rzero R) (rmul R (rzero R) (den (mul (snd x) (snd x))))
       (ring_zero_mul R (den 0))
       (eq_sym (rel R) (rmul R (rzero R) (den (mul (snd x) (snd x)))) (rzero R) (ring_zero_mul R (den (mul (snd x) (snd x))))))) ;
@@ -373,8 +380,10 @@ Schema fraction_distrib (x y z : Fraction R)
           (sumNumerator R (fst x * fst y) (den (mul (snd x) (snd y))) (fst x * fst z)
             (den (mul (snd x) (snd z))))
           (calc sumNumerator R (fst x * fst y) (den (mul (snd x) (snd y))) (fst x * fst z) (den (mul (snd x) (snd z)))
-            = sumNumerator R (fst x * fst y) (den (snd x) * den (snd y)) (fst x * fst z) (den (mul (snd x) (snd z)))  by den_mul R den mul d (snd x) (snd y)
-            = sumNumerator R (fst x * fst y) (den (snd x) * den (snd y)) (fst x * fst z) (den (snd x) * den (snd z))  by den_mul R den mul d (snd x) (snd z)
+            = sumNumerator R (fst x * fst y) (den (snd x) * den (snd y)) (fst x * fst z) (den (mul (snd x) (snd z)))
+              by den_mul R den mul d (snd x) (snd y)
+            = sumNumerator R (fst x * fst y) (den (snd x) * den (snd y)) (fst x * fst z) (den (snd x) * den (snd z))
+              by den_mul R den mul d (snd x) (snd z)
             = den (snd x) * (fst x * sumNumerator R (fst y) (den (snd y)) (fst z) (den (snd z)))
                 by distrib_numerator R (fst x) (den (snd x)) (fst y) (den (snd y)) (fst z) (den (snd z)))) ;
 

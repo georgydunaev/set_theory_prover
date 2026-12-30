@@ -69,7 +69,8 @@ Schema bounded_from_tail (p : (Pi (n : Nat) -> Scalar)) (p0 : (Forall (n : Nat) 
               (psum_split K p N m))
             (b m))
           (calc psum K p N + B + (-psum K p (nadd N m))
-            = psum K p N + psum K (fn (i : Nat) => p (nadd N i)) m + B + (-(psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd N i)) m))  by algebra))))) ;
+            = psum K p N + psum K (fn (i : Nat) => p (nadd N i)) m + B +
+              (-(psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd N i)) m)) by algebra))))) ;
 
 End ;
 
@@ -81,7 +82,57 @@ Schema neg_parts_vanish (u p : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat) 
     (d0 : 0 < d) : (Exists (j : Nat) * negPart K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j) <= d) :=
   (by_contradiction em
     (Exists (j : Nat) * negPart K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j) <= d)
-    (no. ((fn (low : (Forall (j : Nat) -> psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j <= 0)) => (fn (p0 : (Forall (n : Nat) -> 0 <= p n)) => exists_elim (r. t. exists_elim (M. i. no (exists_intro (j. negPart K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j) <= d) M (neg_part_least K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M) d (fst d0) (le_from K (-(psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M)) d (0 + (-(psum K u (nadd N M) - r) + (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M))) (r + (d + (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K (fn (i : Nat) => p (nadd N i)) M))) (fle_add_both K 0 r (-(psum K u (nadd N M) - r) + (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M)) (d + (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K (fn (i : Nat) => p (nadd N i)) M)) (fst t) (fle_add_both K (-(psum K u (nadd N M) - r)) d (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M) (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K (fn (i : Nat) => p (nadd N i)) M) (abs_low K (psum K u (nadd N M) - r) d (transport Nat (z. |psum K u z - r| <= d) (nadd M N) (nadd N M) (nadd_comm M N) (i N))) (fle_add_both K (psum K u (nadd N M)) (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M) (psum K (fn (i : Nat) => u (nadd N i)) M) (psum K (fn (i : Nat) => p (nadd N i)) M) (fle_of_eq K (psum K u (nadd N M)) (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M) (psum_split K u N M)) (abs_high K (psum K (fn (i : Nat) => u (nadd N i)) M) (psum K (fn (i : Nat) => p (nadd N i)) M) (psum_major K (fn (i : Nat) => u (nadd N i)) (fn (i : Nat) => p (nadd N i)) (fn (i : Nat) => h (nadd N i)) M))))) (calc d + (-(-(psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M))) = r + (d + (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K (fn (i : Nat) => p (nadd N i)) M)) + (-(0 + (-(psum K u (nadd N M) + (-r)) + (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M))))
+    (no.
+       ((fn (low : (Forall (j : Nat) -> psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j <= 0)) =>
+           (fn (p0 : (Forall (n : Nat) -> 0 <= p n)) =>
+              exists_elim
+                (r. t.
+                   exists_elim
+                     (M. i.
+                        no
+                          (exists_intro (j. negPart K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j) <= d) M
+                             (neg_part_least K (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M) d (fst d0)
+                                (le_from K (-(psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M)) d
+                                   (0 +
+                                      (-(psum K u (nadd N M) - r) +
+                                         (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M)))
+                                   (r +
+                                      (d +
+                                         (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K
+                                            (fn (i : Nat) => p (nadd N i)) M)))
+                                   (fle_add_both K 0 r
+                                      (-(psum K u (nadd N M) - r) +
+                                         (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M))
+                                      (d +
+                                         (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K
+                                            (fn (i : Nat) => p (nadd N i)) M)) (fst t)
+                                      (fle_add_both K (-(psum K u (nadd N M) - r)) d
+                                         (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i)) M)
+                                         (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K
+                                            (fn (i : Nat) => p (nadd N i)) M)
+                                         (abs_low K (psum K u (nadd N M) - r) d
+                                            (transport Nat (z. |psum K u z - r| <= d) (nadd M N) (nadd N M)
+                                               (nadd_comm M N) (i N)))
+                                         (fle_add_both K (psum K u (nadd N M))
+                                            (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M)
+                                            (psum K (fn (i : Nat) => u (nadd N i)) M)
+                                            (psum K (fn (i : Nat) => p (nadd N i)) M)
+                                            (fle_of_eq K (psum K u (nadd N M))
+                                               (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M)
+                                               (psum_split K u N M))
+                                            (abs_high K (psum K (fn (i : Nat) => u (nadd N i)) M)
+                                               (psum K (fn (i : Nat) => p (nadd N i)) M)
+                                               (psum_major K (fn (i : Nat) => u (nadd N i))
+                                                  (fn (i : Nat) => p (nadd N i)) (fn (i : Nat) => h (nadd N i)) M)))))
+                                   (calc d + (-(-(psum K u N + psum K (fn (i : Nat) => p (nadd N i)) M)))
+                                      = r +
+                                        (d +
+                                           (psum K u N + psum K (fn (i : Nat) => u (nadd N i)) M + psum K
+                                              (fn (i : Nat) => p (nadd N i)) M)) +
+                                        (-(0 +
+                                             (-(psum K u (nadd N M) + (-r)) +
+                                                (psum K u (nadd N M) + psum K (fn (i : Nat) => u (nadd N i))
+                                                   M))))
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       by algebra))))) (((snd t) d) d0)) (pos (bounded_from_tail K p p0 N (-psum K u N) (fn (j : Nat) => le_from K (psum K (fn (i : Nat) => p (nadd N i)) j) (-psum K u N) (psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j) 0 (low j) (calc -psum K u N + (-psum K (fn (i : Nat) => p (nadd N i)) j) = 0 + (-(psum K u N + psum K (fn (i : Nat) => p (nadd N i)) j))  by algebra))))) (fn (n : Nat) => major_nonneg K u p h n))
         (fn (j : Nat) =>
           (fle_of_not_lt K
@@ -162,8 +213,34 @@ Schema with_negative_part (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (
 Schema partial_in (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (W P : (Pi (n : Nat) -> NumFun K X)) (Wl : (Forall (n : Nat) -> L (W n)))
     (Pl : (Forall (n : Nat) -> L (P n))) (h : (Forall (n : Nat) (x : X) -> |(W n) x| <= (P n) x)) (N j : Nat)
-    : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j) :=
-  ((fn (a : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N)) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) = psum K (fn (n : Nat) => I (W n)) N)) => (fn (b : Both (L (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K (fn (i : Nat) => I (P (nadd N i))) j)) => (fn (c : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) + I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j))) => both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j) (fst c) (calc I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) + I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) by snd c = psum K (fn (n : Nat) => I (W n)) N + I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) by snd a = psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j by snd b)) (simple_sum K X L I w (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) (fst a) (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) (fst b))) (simple_psum K X L I w (fn (i : Nat) => P (nadd N i)) (fn (i : Nat) => Pl (nadd N i)) j))
+    : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+      (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K
+         (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j) :=
+  ((fn
+      (a : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N))
+         (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) = psum K (fn (n : Nat) => I (W n)) N)) =>
+      (fn
+         (b : Both (L (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+            (I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K (fn (i : Nat) => I (P (nadd N i)))
+               j)) =>
+         (fn
+            (c : Both
+               (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+               (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = I
+                  (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) + I
+                  (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j))) =>
+            both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+              (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) =
+                 psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j) (fst c)
+              (calc I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)
+                 = I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) + I
+                   (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) by snd c
+                 = psum K (fn (n : Nat) => I (W n)) N + I (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j)
+                   by snd a
+                 = psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j by snd b))
+           (simple_sum K X L I w (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) (fst a)
+              (fn (x : X) => psum K (fn (i : Nat) => (P (nadd N i)) x) j) (fst b)))
+        (simple_psum K X L I w (fn (i : Nat) => P (nadd N i)) (fn (i : Nat) => Pl (nadd N i)) j))
     (simple_psum K X L I w W Wl N)) ;
 
 End ;
@@ -173,21 +250,31 @@ open normed_signs K ;
 
 Schema neg_parts_fall (X : Large) (W P : (Pi (n : Nat) -> NumFun K X))
     (h : (Forall (n : Nat) (x : X) -> |(W n) x| <= (P n) x))
-    (pos : (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) -> (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
+    (pos :
+       (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
+          (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
     (N : Nat)
     : FallsToZero K X (fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) :=
   (both
     (Forall (n : Nat) (x : X) ->
       (Both
         (0 <= ((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) n) x)
-        (((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (succ n)) x <= ((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) n) x)))
+        (((fn (j : Nat) (x : X) =>
+             negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (succ n)) x
+           <=
+           ((fn (j : Nat) (x : X) =>
+               negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) n) x)))
     (Forall (x : X) (e : Scalar) (e0 : 0 < e) ->
       (Exists (n : Nat) *
         ((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) n) x <= e))
     (fn (j : Nat) (x : X) =>
       (both
         (0 <= ((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) j) x)
-        (((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (succ j)) x <= ((fn (j : Nat) (x : X) => negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) j) x)
+        (((fn (j : Nat) (x : X) =>
+             negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (succ j)) x
+           <=
+           ((fn (j : Nat) (x : X) =>
+               negPart K (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) j) x)
         (neg_part_nonneg K
           (psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
         (neg_part_falls K
@@ -200,14 +287,28 @@ Schema neg_parts_fall (X : Large) (W P : (Pi (n : Nat) -> NumFun K X))
             ((P (nadd N j)) x)
             (fle_trans K 0 (|(W (nadd N j)) x|) ((P (nadd N j)) x) (fabs_nonneg K ((W (nadd N j)) x))
               ((h (nadd N j)) x))
-            (calc psum K (fn (n : Nat) => (W n) x) N + (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + (fn (i : Nat) => (P (nadd N i)) x) j) + (-(psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+            (calc psum K (fn (n : Nat) => (W n) x) N +
+               (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j +
+                  (fn (i : Nat) => (P (nadd N i)) x) j) +
+               (-(psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
               = (fn (i : Nat) => (P (nadd N i)) x) j
-                  by (calc psum K (fn (n : Nat) => (W n) x) N + (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + (fn (i : Nat) => (P (nadd N i)) x) j) + (-(psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
-                    = (fn (i : Nat) => (P (nadd N i)) x) j + (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + psum K (fn (n : Nat) => (W n) x) N + (-psum K (fn (i : Nat) => (P (nadd N i)) x) j + (-psum K (fn (n : Nat) => (W n) x) N)))
+                  by
+                    (calc psum K (fn (n : Nat) => (W n) x) N +
+                       (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j +
+                          (fn (i : Nat) => (P (nadd N i)) x) j) +
+                       (-(psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+                    = (fn (i : Nat) => (P (nadd N i)) x) j +
+                      (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + psum K
+                         (fn (n : Nat) => (W n) x) N +
+                         (-psum K (fn (i : Nat) => (P (nadd N i)) x) j + (-psum K (fn (n : Nat) => (W n) x) N)))
                         by algebra
                     = (fn (i : Nat) => (P (nadd N i)) x) j + 0
-                        by (calc nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + psum K (fn (n : Nat) => (W n) x) N + (-psum K (fn (i : Nat) => (P (nadd N i)) x) j + (-psum K (fn (n : Nat) => (W n) x) N))
-                          = nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + (-psum K (fn (i : Nat) => (P (nadd N i)) x) j)  by algebra
+                        by
+                          (calc nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j + psum K
+                             (fn (n : Nat) => (W n) x) N +
+                             (-psum K (fn (i : Nat) => (P (nadd N i)) x) j + (-psum K (fn (n : Nat) => (W n) x) N))
+                          = nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j +
+                            (-psum K (fn (i : Nat) => (P (nadd N i)) x) j) by algebra
                           = 0
                               by (group_neg_right Group
                                 (nat_rec (k. Scalar) 0 (k. s. s + (fn (i : Nat) => (P (nadd N i)) x) k) j)))
@@ -224,11 +325,28 @@ Schema neg_parts_fall (X : Large) (W P : (Pi (n : Nat) -> NumFun K X))
 Schema partial_positive (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (W P : (Pi (n : Nat) -> NumFun K X)) (Wl : (Forall (n : Nat) -> L (W n)))
     (Pl : (Forall (n : Nat) -> L (P n))) (h : (Forall (n : Nat) (x : X) -> |(W n) x| <= (P n) x))
-    (pos : (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) -> (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
+    (pos :
+       (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
+          (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
     (N : Nat) (e : Scalar) (e0 : 0 < e) (t : TailBelow K (fn (n : Nat) => I (P n)) N e)
     : 0 <= psum K (fn (n : Nat) => I (W n)) N + (e + e) :=
   (exists_elim
-    (j. l. ((fn (a : Both (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) = psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j)) => from_negative_part K (psum K (fn (n : Nat) => I (W n)) N) (psum K (fn (i : Nat) => I (P (nadd N i))) j) (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)) (I (fn (x : X) => negPart K ((fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) x))) e (snd a) (with_negative_part K X L I w (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) (fst a)) l (t j))
+    (j. l.
+       ((fn
+           (a : Both
+              (L (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+              (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j) =
+                 psum K (fn (n : Nat) => I (W n)) N + psum K (fn (i : Nat) => I (P (nadd N i))) j)) =>
+           from_negative_part K (psum K (fn (n : Nat) => I (W n)) N) (psum K (fn (i : Nat) => I (P (nadd N i))) j)
+             (I (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j))
+             (I
+                (fn (x : X) =>
+                   negPart K
+                     ((fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)
+                        x))) e (snd a)
+             (with_negative_part K X L I w
+                (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N + psum K (fn (i : Nat) => (P (nadd N i)) x) j)
+                (fst a)) l (t j))
         (partial_in K X L I w W P Wl Pl h N j)))
     ((((((snd (snd (snd w)))
           (fn (j : Nat) (x : X) =>
@@ -265,11 +383,26 @@ Schema major_positive (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFu
     (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I) (W P : (Pi (n : Nat) -> NumFun K X))
     (Wl : (Forall (n : Nat) -> L (W n))) (Pl : (Forall (n : Nat) -> L (P n)))
     (h : (Forall (n : Nat) (x : X) -> |(W n) x| <= (P n) x)) (b : SumsBounded K (fn (n : Nat) => I (P n)))
-    (pos : (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) -> (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
+    (pos :
+       (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
+          (Exists (r : Scalar) * Both (0 <= r) (SumsTo K (fn (n : Nat) => (W n) x) r))))
     (J : Scalar) (s : SumsTo K (fn (n : Nat) => I (W n)) J) : 0 <= J :=
   (fle_with_room K 0 J
     (fn (d : Scalar) (d0 : 0 < d) =>
-      ((fn (h0 : 0 < half * d) => (fn (q0 : 0 < half * (half * d)) => exists_elim (N. t. from_two_quarters K d (half * d) (half * (half * d)) (psum K (fn (n : Nat) => I (W n)) N) J (fhalf_sum K d) (fhalf_sum K (half * d)) (fst q0) (partial_positive em K X L I w W P Wl Pl h pos N (half * (half * d)) q0 (t zero)) (tail_close K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) (fn (n : Nat) => values_major K X L I w W P Wl Pl h n) N (half * (half * d)) (t zero) J s)) (small_tail em K complete (fn (n : Nat) => I (P n)) (fn (n : Nat) => major_nonneg K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) (fn (n : Nat) => values_major K X L I w W P Wl Pl h n) n) b (half * (half * d)) q0)) (fhalf_of_pos K (half * d) h0))
+      ((fn (h0 : 0 < half * d) =>
+          (fn (q0 : 0 < half * (half * d)) =>
+             exists_elim
+               (N. t.
+                  from_two_quarters K d (half * d) (half * (half * d)) (psum K (fn (n : Nat) => I (W n)) N) J
+                    (fhalf_sum K d) (fhalf_sum K (half * d)) (fst q0)
+                    (partial_positive em K X L I w W P Wl Pl h pos N (half * (half * d)) q0 (t zero))
+                    (tail_close K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n))
+                       (fn (n : Nat) => values_major K X L I w W P Wl Pl h n) N (half * (half * d)) (t zero) J s))
+               (small_tail em K complete (fn (n : Nat) => I (P n))
+                  (fn (n : Nat) =>
+                     major_nonneg K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n))
+                       (fn (n : Nat) => values_major K X L I w W P Wl Pl h n) n) b (half * (half * d)) q0))
+            (fhalf_of_pos K (half * d) h0))
         (fhalf_of_pos K d d0)))) ;
 
 End ;

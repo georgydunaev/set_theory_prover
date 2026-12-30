@@ -21,10 +21,21 @@ abbrevType ComplexFun (Z : ComplexField) (X : (LargeType 0)) := (Pi (x : X) -> (
 # the integral of f is the number c: the real part of f has the integral rpart(c), and the imaginary part of f the integral ipart(c)
 # Example: if h is a real function with the integral 2, then (3 + i) h has the integral 6 + 2 i.
 # Counterexample: for the integral of bumps on the line, the constant function i has no integral c.
-abbrevFm ComplexIntegralIs (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (f : (ComplexFun Z X)) (c : (rel (cf_ring Z))) :=
-  (Both (IntegralIs (cf_reals Z) X L I (fn (x : X) => (rpart (f x))) (rpart c)) (IntegralIs (cf_reals Z) X L I (fn (x : X) => (ipart (f x))) (ipart c))) ;
+abbrevFm ComplexIntegralIs (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z)))))
+  (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (f : (ComplexFun Z X)) (c : (rel (cf_ring Z)))
+  :=
+  (Both (IntegralIs (cf_reals Z) X L I (fn (x : X) => (rpart (f x))) (rpart c))
+     (IntegralIs (cf_reals Z) X L I (fn (x : X) => (ipart (f x))) (ipart c))) ;
 
-Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))) (p : (HasRealParts Z rpart ipart join)) ;
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I))
+  (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
+  (p : (HasRealParts Z rpart ipart join)) ;
 
 Schema complex_integral_exists (f : ComplexFun Z X)
     (a : IsIntegrable (cf_reals Z) X L I (fn (x : X) => rpart (f x)))
@@ -225,7 +236,10 @@ Schema complex_integral_multiple (r : rel (cf_ring Z)) (f : ComplexFun Z X) (c :
         (fn (x : X) =>
           (eq_sym (rel (ring (cf_reals Z)))
             ((fn (x : X) => rpart (rmul (cf_ring Z) r (f x))) x)
-            ((fn (x : X) => rsub (ring (cf_reals Z)) ((fn (x : X) => rmul (ring (cf_reals Z)) (rpart r) ((fn (x : X) => rpart (f x)) x)) x) ((fn (x : X) => rmul (ring (cf_reals Z)) (ipart r) ((fn (x : X) => ipart (f x)) x)) x))
+            ((fn (x : X) =>
+                rsub (ring (cf_reals Z))
+                  ((fn (x : X) => rmul (ring (cf_reals Z)) (rpart r) ((fn (x : X) => rpart (f x)) x)) x)
+                  ((fn (x : X) => rmul (ring (cf_reals Z)) (ipart r) ((fn (x : X) => ipart (f x)) x)) x))
               x)
             (times_real_part Z rpart ipart join p r (f x))))))
     (transport (rel (ring (cf_reals Z)))
@@ -262,7 +276,10 @@ Schema complex_integral_multiple (r : rel (cf_ring Z)) (f : ComplexFun Z X) (c :
         (fn (x : X) =>
           (eq_sym (rel (ring (cf_reals Z)))
             ((fn (x : X) => ipart (rmul (cf_ring Z) r (f x))) x)
-            ((fn (x : X) => radd (ring (cf_reals Z)) ((fn (x : X) => rmul (ring (cf_reals Z)) (rpart r) ((fn (x : X) => ipart (f x)) x)) x) ((fn (x : X) => rmul (ring (cf_reals Z)) (ipart r) ((fn (x : X) => rpart (f x)) x)) x))
+            ((fn (x : X) =>
+                radd (ring (cf_reals Z))
+                  ((fn (x : X) => rmul (ring (cf_reals Z)) (rpart r) ((fn (x : X) => ipart (f x)) x)) x)
+                  ((fn (x : X) => rmul (ring (cf_reals Z)) (ipart r) ((fn (x : X) => rpart (f x)) x)) x))
               x)
             (times_imag_part Z rpart ipart join p r (f x))))))) ;
 
@@ -276,7 +293,13 @@ Schema opposite_as_multiple (x : Scalar) : (-1) * x = -x :=
 
 End ;
 
-Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))) (p : (HasRealParts Z rpart ipart join)) ;
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I))
+  (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
+  (p : (HasRealParts Z rpart ipart join)) ;
 
 Schema complex_integral_conj (f : ComplexFun Z X) (c : rel (cf_ring Z))
     (a : ComplexIntegralIs Z X L I rpart ipart f c)

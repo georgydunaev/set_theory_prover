@@ -31,7 +31,8 @@ Schema hamiltonian_covariant (T_action(g : E)(h : E)(x : Z) : Id Z (T g (T h x))
     (mul(r : el K)(s : el K) : el K) (v(x : Z) : el K) (L(f : (Pi (u : E) -> el K)) : (Pi (u : E) -> el K))
     (L_translation(f : (Pi (u : E) -> el K))(a : E)(u : E) : Id (el K) ((L (fn (u : E) => f (u + a))) u) ((L f) (u + a)))
     (f : (Pi (u : E) -> el K)) (x : Z) (a u : E)
-    : Id (el K) (gadd K ((L (fn (u : E) => f (u + a))) u) (mul (v (T u (T a x))) (f (u + a)))) (gadd K ((L f) (u + a)) (mul (v (T (u + a) x)) (f (u + a)))) :=
+    : Id (el K) (gadd K ((L (fn (u : E) => f (u + a))) u) (mul (v (T u (T a x))) (f (u + a))))
+      (gadd K ((L f) (u + a)) (mul (v (T (u + a) x)) (f (u + a)))) :=
   (group_add_eq K ((L (fn (u : E) => f (u + a))) u) ((L f) (u + a)) (mul (v (T u (T a x))) (f (u + a)))
     (mul (v (T (u + a) x)) (f (u + a)))
     (L_translation f a u)

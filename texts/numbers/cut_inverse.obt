@@ -119,7 +119,20 @@ Schema inv_down (T : prop) (x : Cut K T) (q p : Scalar) (s : InvMember K T x q) 
 
 Schema inv_open_witness (T : prop) (x : Cut K T) (q a r : Scalar) (w : InvWitness K T x q a r) (p : 0 < q)
     : Above K (InvValues K T x) q :=
-  ((fn (rp : 0 < r) => (fn (l : q < fquot K 1 r) => above K (InvValues K T x) q (fmid K q (fquot K 1 r)) (both (0 <= fmid K q (fquot K 1 r)) (Or (fmid K q (fquot K 1 r) = 0) (HasInvWitness K T x (fmid K q (fquot K 1 r)))) (fst (fle_lt_trans K 0 q (fmid K q (fquot K 1 r)) (fst p) (fmid_above K q (fquot K 1 r) l))) (or_right (fmid K q (fquot K 1 r) = 0) (HasInvWitness K T x (fmid K q (fquot K 1 r))) (exists_intro (a'. (Exists (r' : Scalar) * InvWitness K T x (fmid K q (fquot K 1 r)) a' r')) a (exists_intro (r'. InvWitness K T x (fmid K q (fquot K 1 r)) a r') r (both (PositiveIn K T x a) (Both (Outside K T x r) (fmid K q (fquot K 1 r) * r < 1)) (fst w) (both (Outside K T x r) (fmid K q (fquot K 1 r) * r < 1) (fst (snd w)) (flt_mul_of_quot K (fmid K q (fquot K 1 r)) r 1 rp (fmid_below K q (fquot K 1 r) l)))))))) (fmid_above K q (fquot K 1 r) l)) (flt_quot K q r 1 rp (snd (snd w))))
+  ((fn (rp : 0 < r) =>
+      (fn (l : q < fquot K 1 r) =>
+         above K (InvValues K T x) q (fmid K q (fquot K 1 r))
+           (both (0 <= fmid K q (fquot K 1 r))
+              (Or (fmid K q (fquot K 1 r) = 0) (HasInvWitness K T x (fmid K q (fquot K 1 r))))
+              (fst (fle_lt_trans K 0 q (fmid K q (fquot K 1 r)) (fst p) (fmid_above K q (fquot K 1 r) l)))
+              (or_right (fmid K q (fquot K 1 r) = 0) (HasInvWitness K T x (fmid K q (fquot K 1 r)))
+                 (exists_intro (a'. (Exists (r' : Scalar) * InvWitness K T x (fmid K q (fquot K 1 r)) a' r')) a
+                    (exists_intro (r'. InvWitness K T x (fmid K q (fquot K 1 r)) a r') r
+                       (both (PositiveIn K T x a) (Both (Outside K T x r) (fmid K q (fquot K 1 r) * r < 1)) (fst w)
+                          (both (Outside K T x r) (fmid K q (fquot K 1 r) * r < 1) (fst (snd w))
+                             (flt_mul_of_quot K (fmid K q (fquot K 1 r)) r 1 rp
+                                (fmid_below K q (fquot K 1 r) l)))))))) (fmid_above K q (fquot K 1 r) l))
+        (flt_quot K q r 1 rp (snd (snd w))))
     (fle_lt_trans K 0 a r (fst (fst (fst w))) (inv_witness_lt K T x q a r a w (snd (fst w))))) ;
 
 Schema inv_open (T : prop) (x : Cut K T) (q : Scalar) (s : InvMember K T x q) (p : 0 < q)
@@ -304,7 +317,21 @@ let x - y := (rsub Ring x y) ;
 Schema one_member_witness (T : prop) (h : EqualityPremises T) (x : Cut K T) (p c a : Scalar)
     (l : Both (0 <= p) (p < 1)) (v : PositiveIn K T x c) (w : LastStep K T x p c a)
     : Mem K T (cutMul K T h (cutInv em K T h x) x) p :=
-  ((fn (ap : 0 < a) => mem_eq K T (cutMul K T h (cutInv em K T h x) x) (fquot K p a * a) p (fquot_mul K p a ap) (cut_op_in K T h (a. b. a * b) (mul_operation K) (cutInv em K T h x) x (fquot K p a) a (in_inv em K T h x (fquot K p a) a (a + c * (1 - p)) (fquot_nonneg K p a ap (fst l)) (both (PositiveIn K T x a) (Both (Outside K T x (a + c * (1 - p))) (fquot K p a * (a + c * (1 - p)) < 1)) (both (0 < a) (Mem K T x a) ap (snd (fst w))) (both (Outside K T x (a + c * (1 - p))) (fquot K p a * (a + c * (1 - p)) < 1) (both (0 <= a + c * (1 - p)) (Not (Mem K T x (a + c * (1 - p)))) (fadd_nonneg K a (c * (1 - p)) (fst ap) (fmul_nonneg K c (1 - p) (fst (fst v)) (fsub_nonneg K p 1 (fst (snd l))))) (snd w)) (flt_eq K (p * (a + c * (1 - p)) * inv a) (fquot K p a * (a + c * (1 - p))) 1 1 (calc p * (a + c * (1 - p)) * inv a = p * inv a * (a + c * (1 - p))  by algebra) (refl 1) (fquot_lt_one K (p * (a + c * (1 - p))) a ap (fnear_one K p c a (fst l) (snd l) (fst v) (fst (fst w)))))))) (snd (fst w))))
+  ((fn (ap : 0 < a) =>
+      mem_eq K T (cutMul K T h (cutInv em K T h x) x) (fquot K p a * a) p (fquot_mul K p a ap)
+        (cut_op_in K T h (a. b. a * b) (mul_operation K) (cutInv em K T h x) x (fquot K p a) a
+           (in_inv em K T h x (fquot K p a) a (a + c * (1 - p)) (fquot_nonneg K p a ap (fst l))
+              (both (PositiveIn K T x a)
+                 (Both (Outside K T x (a + c * (1 - p))) (fquot K p a * (a + c * (1 - p)) < 1))
+                 (both (0 < a) (Mem K T x a) ap (snd (fst w)))
+                 (both (Outside K T x (a + c * (1 - p))) (fquot K p a * (a + c * (1 - p)) < 1)
+                    (both (0 <= a + c * (1 - p)) (Not (Mem K T x (a + c * (1 - p))))
+                       (fadd_nonneg K a (c * (1 - p)) (fst ap)
+                          (fmul_nonneg K c (1 - p) (fst (fst v)) (fsub_nonneg K p 1 (fst (snd l))))) (snd w))
+                    (flt_eq K (p * (a + c * (1 - p)) * inv a) (fquot K p a * (a + c * (1 - p))) 1 1
+                       (calc p * (a + c * (1 - p)) * inv a = p * inv a * (a + c * (1 - p))  by algebra) (refl 1)
+                       (fquot_lt_one K (p * (a + c * (1 - p))) a ap
+                          (fnear_one K p c a (fst l) (snd l) (fst v) (fst (fst w)))))))) (snd (fst w))))
     (flt_le_trans K 0 c a (fst v) (fst (fst w)))) ;
 
 Schema one_member (T : prop) (h : EqualityPremises T) (ar : Archimedean K) (x : Cut K T) (p c : Scalar)

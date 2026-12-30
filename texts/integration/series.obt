@@ -178,7 +178,23 @@ Schema tends_le (v w : (Pi (n : Nat) -> Scalar)) (a b : Scalar) (h : TendsTo K v
     (l : (Forall (n : Nat) -> v n <= w n)) : a <= b :=
   (fle_with_room K a b
     (fn (e : Scalar) (e0 : 0 < e) =>
-      ((fn (p : 0 < half * e) => exists_elim (N. i. (fn (j : Both (|v N - a| <= half * e) (|w N - b| <= half * e)) => le_from K a (b + e) (-(v N - a) + (v N + (w N - b + (half * e + half * e)))) (half * e + (w N + (half * e + e))) (fle_add_both K (-(v N - a)) (half * e) (v N + (w N - b + (half * e + half * e))) (w N + (half * e + e)) (abs_low K (v N - a) (half * e) (fst j)) (fle_add_both K (v N) (w N) (w N - b + (half * e + half * e)) (half * e + e) (l N) (fle_add_both K (w N - b) (half * e) (half * e + half * e) e (abs_high K (w N - b) (half * e) (snd j)) (fle_of_eq K (half * e + half * e) e (fhalf_sum K e))))) (calc b + e + (-a) = half * e + (w N + (half * e + e)) + (-(-(v N + (-a)) + (v N + (w N + (-b) + (half * e + half * e)))))  by algebra)) (i zero)) (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p) ((k (half * e)) p)))
+      ((fn (p : 0 < half * e) =>
+          exists_elim
+            (N. i.
+               (fn (j : Both (|v N - a| <= half * e) (|w N - b| <= half * e)) =>
+                  le_from K a (b + e) (-(v N - a) + (v N + (w N - b + (half * e + half * e))))
+                    (half * e + (w N + (half * e + e)))
+                    (fle_add_both K (-(v N - a)) (half * e) (v N + (w N - b + (half * e + half * e)))
+                       (w N + (half * e + e)) (abs_low K (v N - a) (half * e) (fst j))
+                       (fle_add_both K (v N) (w N) (w N - b + (half * e + half * e)) (half * e + e) (l N)
+                          (fle_add_both K (w N - b) (half * e) (half * e + half * e) e
+                             (abs_high K (w N - b) (half * e) (snd j))
+                             (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)))))
+                    (calc b + e + (-a)
+                       = half * e + (w N + (half * e + e)) +
+                         (-(-(v N + (-a)) + (v N + (w N + (-b) + (half * e + half * e))))) by algebra)) (i zero))
+            (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p)
+               ((k (half * e)) p)))
         (fhalf_of_pos K e e0)))) ;
 Schema tends_unique (v : (Pi (n : Nat) -> Scalar)) (a b : Scalar) (h : TendsTo K v a) (k : TendsTo K v b) : a = b :=
   (fle_antisym K a b
@@ -209,18 +225,73 @@ Schema tends_constant (c : Scalar) : TendsTo K (fn (n : Nat) => c) c :=
 Schema tends_sum (v w : (Pi (n : Nat) -> Scalar)) (a b : Scalar) (h : TendsTo K v a) (k : TendsTo K w b)
     : TendsTo K (fn (n : Nat) => v n + w n) (a + b) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
-    ((fn (p : 0 < half * e) => eventually_map (n. Both (|v n - a| <= half * e) (|w n - b| <= half * e)) (n. |v n + w n - (a + b)| <= e) (n. j. fabs_le K (v n + w n - (a + b)) e (le_from K (v n + w n - (a + b)) e (v n - a + (w n - b + (half * e + half * e))) (half * e + (half * e + e)) (fle_add_both K (v n - a) (half * e) (w n - b + (half * e + half * e)) (half * e + e) (abs_high K (v n - a) (half * e) (fst j)) (fle_add_both K (w n - b) (half * e) (half * e + half * e) e (abs_high K (w n - b) (half * e) (snd j)) (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)))) (calc e + (-(v n + w n + (-(a + b)))) = half * e + (half * e + e) + (-(v n + (-a) + (w n + (-b) + (half * e + half * e))))  by algebra)) (le_from K (-(v n + w n - (a + b))) e (-(v n - a) + (-(w n - b) + (half * e + half * e))) (half * e + (half * e + e)) (fle_add_both K (-(v n - a)) (half * e) (-(w n - b) + (half * e + half * e)) (half * e + e) (abs_low K (v n - a) (half * e) (fst j)) (fle_add_both K (-(w n - b)) (half * e) (half * e + half * e) e (abs_low K (w n - b) (half * e) (snd j)) (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)))) (calc e + (-(-(v n + w n + (-(a + b))))) = half * e + (half * e + e) + (-(-(v n + (-a)) + (-(w n + (-b)) + (half * e + half * e))))  by algebra))) (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p) ((k (half * e)) p)))
+    ((fn (p : 0 < half * e) =>
+        eventually_map (n. Both (|v n - a| <= half * e) (|w n - b| <= half * e)) (n. |v n + w n - (a + b)| <= e)
+          (n. j.
+             fabs_le K (v n + w n - (a + b)) e
+               (le_from K (v n + w n - (a + b)) e (v n - a + (w n - b + (half * e + half * e)))
+                  (half * e + (half * e + e))
+                  (fle_add_both K (v n - a) (half * e) (w n - b + (half * e + half * e)) (half * e + e)
+                     (abs_high K (v n - a) (half * e) (fst j))
+                     (fle_add_both K (w n - b) (half * e) (half * e + half * e) e
+                        (abs_high K (w n - b) (half * e) (snd j))
+                        (fle_of_eq K (half * e + half * e) e (fhalf_sum K e))))
+                  (calc e + (-(v n + w n + (-(a + b))))
+                     = half * e + (half * e + e) + (-(v n + (-a) + (w n + (-b) + (half * e + half * e)))) by algebra))
+               (le_from K (-(v n + w n - (a + b))) e (-(v n - a) + (-(w n - b) + (half * e + half * e)))
+                  (half * e + (half * e + e))
+                  (fle_add_both K (-(v n - a)) (half * e) (-(w n - b) + (half * e + half * e)) (half * e + e)
+                     (abs_low K (v n - a) (half * e) (fst j))
+                     (fle_add_both K (-(w n - b)) (half * e) (half * e + half * e) e
+                        (abs_low K (w n - b) (half * e) (snd j))
+                        (fle_of_eq K (half * e + half * e) e (fhalf_sum K e))))
+                  (calc e + (-(-(v n + w n + (-(a + b)))))
+                     = half * e + (half * e + e) + (-(-(v n + (-a)) + (-(w n + (-b)) + (half * e + half * e)))) by
+                       algebra)))
+          (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p)
+             ((k (half * e)) p)))
       (fhalf_of_pos K e e0))) ;
 Schema tends_multiple (c : Scalar) (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : TendsTo K v a)
     : TendsTo K (fn (n : Nat) => c * v n) (c * a) := limit_of_scaled K (fieldNormed K) c v a h ;
 Schema tends_difference (v w : (Pi (n : Nat) -> Scalar)) (a b : Scalar) (h : TendsTo K v a) (k : TendsTo K w b)
     : TendsTo K (fn (n : Nat) => v n - w n) (a - b) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
-    ((fn (p : 0 < half * e) => eventually_map (n. Both (|v n - a| <= half * e) (|w n - b| <= half * e)) (n. |v n - w n - (a - b)| <= e) (n. j. fabs_le K (v n - w n - (a - b)) e (le_from K (v n - w n - (a - b)) e (v n - a + (-(w n - b) + (half * e + half * e))) (half * e + (half * e + e)) (fle_add_both K (v n - a) (half * e) (-(w n - b) + (half * e + half * e)) (half * e + e) (abs_high K (v n - a) (half * e) (fst j)) (fle_add_both K (-(w n - b)) (half * e) (half * e + half * e) e (abs_low K (w n - b) (half * e) (snd j)) (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)))) (calc e + (-(v n + (-w n) + (-(a + (-b))))) = half * e + (half * e + e) + (-(v n + (-a) + (-(w n + (-b)) + (half * e + half * e))))  by algebra)) (le_from K (-(v n - w n - (a - b))) e (-(v n - a) + (w n - b + (half * e + half * e))) (half * e + (half * e + e)) (fle_add_both K (-(v n - a)) (half * e) (w n - b + (half * e + half * e)) (half * e + e) (abs_low K (v n - a) (half * e) (fst j)) (fle_add_both K (w n - b) (half * e) (half * e + half * e) e (abs_high K (w n - b) (half * e) (snd j)) (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)))) (calc e + (-(-(v n + (-w n) + (-(a + (-b)))))) = half * e + (half * e + e) + (-(-(v n + (-a)) + (w n + (-b) + (half * e + half * e))))  by algebra))) (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p) ((k (half * e)) p)))
+    ((fn (p : 0 < half * e) =>
+        eventually_map (n. Both (|v n - a| <= half * e) (|w n - b| <= half * e)) (n. |v n - w n - (a - b)| <= e)
+          (n. j.
+             fabs_le K (v n - w n - (a - b)) e
+               (le_from K (v n - w n - (a - b)) e (v n - a + (-(w n - b) + (half * e + half * e)))
+                  (half * e + (half * e + e))
+                  (fle_add_both K (v n - a) (half * e) (-(w n - b) + (half * e + half * e)) (half * e + e)
+                     (abs_high K (v n - a) (half * e) (fst j))
+                     (fle_add_both K (-(w n - b)) (half * e) (half * e + half * e) e
+                        (abs_low K (w n - b) (half * e) (snd j))
+                        (fle_of_eq K (half * e + half * e) e (fhalf_sum K e))))
+                  (calc e + (-(v n + (-w n) + (-(a + (-b)))))
+                     = half * e + (half * e + e) + (-(v n + (-a) + (-(w n + (-b)) + (half * e + half * e)))) by
+                       algebra))
+               (le_from K (-(v n - w n - (a - b))) e (-(v n - a) + (w n - b + (half * e + half * e)))
+                  (half * e + (half * e + e))
+                  (fle_add_both K (-(v n - a)) (half * e) (w n - b + (half * e + half * e)) (half * e + e)
+                     (abs_low K (v n - a) (half * e) (fst j))
+                     (fle_add_both K (w n - b) (half * e) (half * e + half * e) e
+                        (abs_high K (w n - b) (half * e) (snd j))
+                        (fle_of_eq K (half * e + half * e) e (fhalf_sum K e))))
+                  (calc e + (-(-(v n + (-w n) + (-(a + (-b))))))
+                     = half * e + (half * e + e) + (-(-(v n + (-a)) + (w n + (-b) + (half * e + half * e)))) by
+                       algebra)))
+          (eventually_both (n. |v n - a| <= half * e) (n. |w n - b| <= half * e) ((h (half * e)) p)
+             ((k (half * e)) p)))
       (fhalf_of_pos K e e0))) ;
 # | |x| - |y| | <= |x - y|
 Schema abs_difference (x y : Scalar) : ||x| - |y|| <= |x - y| :=
-  ((fn (one : (Forall (x y : Scalar) -> |x| - |y| <= |x - y|)) => fabs_le K (|x| - |y|) (|x - y|) ((one x) y) (le_from K (-(|x| - |y|)) (|x - y|) (|y| - |x| + |y - x|) (|y - x| + |x - y|) (fle_add_both K (|y| - |x|) (|y - x|) (|y - x|) (|x - y|) ((one y) x) (fle_of_eq K (|y - x|) (|x - y|) (calc |y - x| = | -(x - y)|  by algebra = |x - y| by fabs_neg K (x - y) at | -(x - y)|))) (calc |x - y| + (-(-(|x| + (-|y|)))) = |y - x| + |x - y| + (-(|y| + (-|x|) + |y - x|))  by algebra)))
+  ((fn (one : (Forall (x y : Scalar) -> |x| - |y| <= |x - y|)) =>
+      fabs_le K (|x| - |y|) (|x - y|) ((one x) y)
+        (le_from K (-(|x| - |y|)) (|x - y|) (|y| - |x| + |y - x|) (|y - x| + |x - y|)
+           (fle_add_both K (|y| - |x|) (|y - x|) (|y - x|) (|x - y|) ((one y) x)
+              (fle_of_eq K (|y - x|) (|x - y|)
+                 (calc |y - x| = | -(x - y)|  by algebra = |x - y| by fabs_neg K (x - y) at | -(x - y)|)))
+           (calc |x - y| + (-(-(|x| + (-|y|)))) = |y - x| + |x - y| + (-(|y| + (-|x|) + |y - x|))  by algebra)))
     (fn (x y : Scalar) =>
       (le_from K (|x| - |y|) (|x - y|) (|x|) (|x - y| + |y|)
         (fle_eq K (|x - y + y|) (|x|) (|x - y| + |y|) (|x - y| + |y|)
@@ -285,7 +356,40 @@ Schema growing_limit (complete : SupremumLaw K) (v : (Pi (n : Nat) -> Scalar))
     (g : (Forall (n : Nat) -> v n <= v (succ n))) (B : Scalar) (b : (Forall (n : Nat) -> v n <= B))
     : (Exists (s : Scalar) * Both (TendsTo K v s) (Both (Forall (n : Nat) -> v n <= s) (s <= B))) :=
   (exists_elim
-    (s. i. ((fn (up : (Forall (n : Nat) -> v n <= s)) => exists_intro (s. Both (TendsTo K v s) (Both (Forall (n : Nat) -> v n <= s) (s <= B))) s (both (TendsTo K v s) (Both (Forall (n : Nat) -> v n <= s) (s <= B)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (N. low. exists_intro (N. (Forall (k : Nat) -> |v (nadd N k) - s| <= e)) N (fn (k : Nat) => fabs_le K (v (nadd N k) - s) e (le_from K (v (nadd N k) - s) e (v (nadd N k) + 0) (s + e) (fle_add_both K (v (nadd N k)) s 0 e (up (nadd N k)) (fst e0)) (calc e + (-(v (nadd N k) + (-s))) = s + e + (-(v (nadd N k) + 0))  by algebra)) (le_from K (-(v (nadd N k) - s)) e (s - e + v N) (v N + v (nadd N k)) (fle_add_both K (s - e) (v N) (v N) (v (nadd N k)) low (growing_steps K v g N k)) (calc e + (-(-(v (nadd N k) + (-s)))) = v N + v (nadd N k) + (-(s + (-e) + v N))  by algebra)))) (by_contradiction em (Exists (N : Nat) * s - e <= v N) (no. flt_not_le K (s - e) s (fbelow K s e e0) (((snd i) (s - e)) (fn (x : Scalar) (m : (fn (x : Scalar) => (Exists (n : Nat) * x <= v n)) x) => exists_elim (n. l. fle_trans K x (v n) (s - e) l (or_elim (v n <= s - e) (s - e < v n) (v n <= s - e) (y. y) (y. false_elim (v n <= s - e) (no (exists_intro (N. s - e <= v N) n (fst y)))) (fle_or_lt K (v n) (s - e)))) m))))) (both (Forall (n : Nat) -> v n <= s) (s <= B) up (((snd i) B) (fn (x : Scalar) (m : (fn (x : Scalar) => (Exists (n : Nat) * x <= v n)) x) => exists_elim (n. l. fle_trans K x (v n) B l (b n)) m)))))
+    (s. i.
+       ((fn (up : (Forall (n : Nat) -> v n <= s)) =>
+           exists_intro (s. Both (TendsTo K v s) (Both (Forall (n : Nat) -> v n <= s) (s <= B))) s
+             (both (TendsTo K v s) (Both (Forall (n : Nat) -> v n <= s) (s <= B))
+                (fn (e : Scalar) (e0 : 0 < e) =>
+                   exists_elim
+                     (N. low.
+                        exists_intro (N. (Forall (k : Nat) -> |v (nadd N k) - s| <= e)) N
+                          (fn (k : Nat) =>
+                             fabs_le K (v (nadd N k) - s) e
+                               (le_from K (v (nadd N k) - s) e (v (nadd N k) + 0) (s + e)
+                                  (fle_add_both K (v (nadd N k)) s 0 e (up (nadd N k)) (fst e0))
+                                  (calc e + (-(v (nadd N k) + (-s))) = s + e + (-(v (nadd N k) + 0))  by algebra))
+                               (le_from K (-(v (nadd N k) - s)) e (s - e + v N) (v N + v (nadd N k))
+                                  (fle_add_both K (s - e) (v N) (v N) (v (nadd N k)) low (growing_steps K v g N k))
+                                  (calc e + (-(-(v (nadd N k) + (-s))))
+                                     = v N + v (nadd N k) + (-(s + (-e) + v N)) by algebra))))
+                     (by_contradiction em (Exists (N : Nat) * s - e <= v N)
+                        (no.
+                           flt_not_le K (s - e) s (fbelow K s e e0)
+                             (((snd i) (s - e))
+                                (fn (x : Scalar) (m : (fn (x : Scalar) => (Exists (n : Nat) * x <= v n)) x) =>
+                                   exists_elim
+                                     (n. l.
+                                        fle_trans K x (v n) (s - e) l
+                                          (or_elim (v n <= s - e) (s - e < v n) (v n <= s - e) (y. y)
+                                             (y.
+                                                false_elim (v n <= s - e)
+                                                  (no (exists_intro (N. s - e <= v N) n (fst y))))
+                                             (fle_or_lt K (v n) (s - e)))) m)))))
+                (both (Forall (n : Nat) -> v n <= s) (s <= B) up
+                   (((snd i) B)
+                      (fn (x : Scalar) (m : (fn (x : Scalar) => (Exists (n : Nat) * x <= v n)) x) =>
+                         exists_elim (n. l. fle_trans K x (v n) B l (b n)) m)))))
         (fn (n : Nat) => ((fst i) (v n)) (exists_intro (n'. v n <= v n') n (fle_refl K (v n))))))
     (((complete (fn (x : Scalar) => (Exists (n : Nat) * x <= v n)))
        (exists_intro
@@ -363,7 +467,9 @@ Schema major_sums (complete : SupremumLaw K) (u p : (Pi (n : Nat) -> Scalar))
                       (abs_high K (psum K u n) (psum K p n) (psum_major K u p h n))
                       (fle_add_both K (psum K p n) B (psum K p n) B (l n) (l n))))
                   (calc B + B + (-psum K (fn (i : Nat) => u i + p i) n)
-                    = psum K u n + psum K p n + (psum K p n + (B + B)) + (-(psum K (fn (i : Nat) => u i + p i) n + (psum K u n + (psum K p n + psum K p n))))  by algebra))))))
+                    = psum K u n + psum K p n + (psum K p n + (B + B)) +
+                      (-(psum K (fn (i : Nat) => u i + p i) n + (psum K u n + (psum K p n + psum K p n)))) by
+                      algebra))))))
         (positive_sums em K complete p (fn (n : Nat) => major_nonneg K u p h n) B l)))
     b) ;
 
@@ -413,7 +519,8 @@ Schema small_tail (complete : SupremumLaw K) (p : (Pi (n : Nat) -> Scalar)) (p0 
                   (le_from K
                     (psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k)
                     e
-                    (psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k + (psum K p (nadd (nadd N m) k) + (-(psum K p (nadd N m) - s))))
+                    (psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k +
+                       (psum K p (nadd (nadd N m) k) + (-(psum K p (nadd N m) - s))))
                     (psum K p (nadd (nadd N m) k) + (s + e))
                     (fle_add_both K
                       (psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k)
@@ -430,7 +537,9 @@ Schema small_tail (complete : SupremumLaw K) (p : (Pi (n : Nat) -> Scalar)) (p0 
                         ((fst (snd i)) (nadd (nadd N m) k))
                         (abs_low K (psum K p (nadd N m) - s) e (j m))))
                     (calc e + (-psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k)
-                      = psum K p (nadd (nadd N m) k) + (s + e) + (-(psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k + (psum K p (nadd (nadd N m) k) + (-(psum K p (nadd N m) + (-s))))))
+                      = psum K p (nadd (nadd N m) k) + (s + e) +
+                        (-(psum K p (nadd N m) + psum K (fn (i : Nat) => p (nadd (nadd N m) i)) k +
+                             (psum K p (nadd (nadd N m) k) + (-(psum K p (nadd N m) + (-s))))))
                           by algebra)))))
             (((fst i) e) e0)))
         (positive_sums em K complete p p0 B l)))
@@ -443,7 +552,10 @@ open normed_signs K ;
 
 Schema tail_close (u p : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat) -> |u n| <= p n)) (N : Nat) (e : Scalar)
     (t : TailBelow K p N e) (s : Scalar) (i : SumsTo K u s) : |s - psum K u N| <= e :=
-  ((fn (m : (Forall (n : Nat) -> |psum K (fn (i : Nat) => u (nadd N i)) n| <= e)) => tends_le K (fn (n : Nat) => |psum K (fn (i : Nat) => u (nadd N i)) n|) (fn (n : Nat) => e) (|s - psum K u N|) e (tends_abs K (fn (n : Nat) => psum K (fn (i : Nat) => u (nadd N i)) n) (s - psum K u N) (sums_tail K u s i N)) (tends_constant K e) m)
+  ((fn (m : (Forall (n : Nat) -> |psum K (fn (i : Nat) => u (nadd N i)) n| <= e)) =>
+      tends_le K (fn (n : Nat) => |psum K (fn (i : Nat) => u (nadd N i)) n|) (fn (n : Nat) => e) (|s - psum K u N|) e
+        (tends_abs K (fn (n : Nat) => psum K (fn (i : Nat) => u (nadd N i)) n) (s - psum K u N) (sums_tail K u s i N))
+        (tends_constant K e) m)
     (fn (n : Nat) =>
       (fle_trans K
         (|psum K (fn (i : Nat) => u (nadd N i)) n|)

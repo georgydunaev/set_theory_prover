@@ -137,7 +137,8 @@ Schema null_or (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : Num
               (snd (fst a))
               (snd (fst b)))
             (fn (x : X) => Or (T x) (R x))
-            (fn (x : X) (h : (fn (x : X) => Or (T x) (R x)) x) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => |(s n) x| + |(t n) x|) n) x)) =>
+            (fn (x : X) (h : (fn (x : X) => Or (T x) (R x)) x)
+               (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => |(s n) x| + |(t n) x|) n) x)) =>
               (or_elim (T x) (R x) False
                 (l. ((((snd a) x) l)
                     (bounded_left K (fn (n : Nat) => |(s n) x|) (fn (n : Nat) => |(t n) x|)
@@ -222,8 +223,39 @@ open normed_signs K ;
 Schema box_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (F : (Pi (i n : Nat) -> NumFun K X)) (Fl : (Forall (i n : Nat) -> L ((F i) n)))
     (m : Nat)
-    : Both (L (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m)) (I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m) = boxTerm K (fn (i n : Nat) => I ((F i) n)) m) :=
-  ((fn (a : Both (L (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m)) (I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) = psum K (fn (i : Nat) => I ((F i) m)) m)) => (fn (b : Both (L (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m))) (I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) = psum K (fn (n : Nat) => I ((F m) n)) (succ m))) => (fn (c : Both (L (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m + psum K (fn (n : Nat) => ((F m) n) x) (succ m))) (I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m + psum K (fn (n : Nat) => ((F m) n) x) (succ m)) = I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) + I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)))) => both (L (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m)) (I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m) = boxTerm K (fn (i n : Nat) => I ((F i) n)) m) (fst c) (calc I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m) = I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) + I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) by snd c = boxTerm K (fn (i n : Nat) => I ((F i) n)) m by eq_map2 Scalar Scalar Scalar (y. z. y + z) (I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m)) (psum K (fn (i : Nat) => ((fn (i n : Nat) => I ((F i) n)) i) m) m) (I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m))) (psum K ((fn (i n : Nat) => I ((F i) n)) m) (succ m)) (snd a) (snd b))) (simple_sum K X L I w (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) (fst a) (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) (fst b))) (simple_psum K X L I w (F m) (Fl m) (succ m)))
+    : Both (L (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m))
+      (I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m) = boxTerm K (fn (i n : Nat) => I ((F i) n)) m) :=
+  ((fn
+      (a : Both (L (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m))
+         (I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) = psum K (fn (i : Nat) => I ((F i) m)) m)) =>
+      (fn
+         (b : Both (L (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)))
+            (I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) = psum K (fn (n : Nat) => I ((F m) n))
+               (succ m))) =>
+         (fn
+            (c : Both
+               (L
+                  (fn (x : X) =>
+                     psum K (fn (i : Nat) => ((F i) m) x) m + psum K (fn (n : Nat) => ((F m) n) x) (succ m)))
+               (I
+                  (fn (x : X) =>
+                     psum K (fn (i : Nat) => ((F i) m) x) m + psum K (fn (n : Nat) => ((F m) n) x) (succ m)) = I
+                  (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) + I
+                  (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)))) =>
+            both (L (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m))
+              (I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m) = boxTerm K
+                 (fn (i n : Nat) => I ((F i) n)) m) (fst c)
+              (calc I (fn (x : X) => boxTerm K (fn (i n : Nat) => ((F i) n) x) m)
+                 = I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) + I
+                   (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) by snd c
+                 = boxTerm K (fn (i n : Nat) => I ((F i) n)) m by eq_map2 Scalar Scalar Scalar (y. z. y + z)
+                   (I (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m))
+                   (psum K (fn (i : Nat) => ((fn (i n : Nat) => I ((F i) n)) i) m) m)
+                   (I (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)))
+                   (psum K ((fn (i n : Nat) => I ((F i) n)) m) (succ m)) (snd a) (snd b)))
+           (simple_sum K X L I w (fn (x : X) => psum K (fn (i : Nat) => ((F i) m) x) m) (fst a)
+              (fn (x : X) => psum K (fn (n : Nat) => ((F m) n) x) (succ m)) (fst b)))
+        (simple_psum K X L I w (F m) (Fl m) (succ m)))
     (simple_psum K X L I w (fn (i : Nat) => (F i) m) (fn (i : Nat) => (Fl i) m) m)) ;
 Schema box_square_bound (P : (Pi (i n : Nat) -> Scalar)) (b : SumsBounded K (fn (i : Nat) => boxTerm K P i))
     : (Exists (B : Scalar) * (Forall (n : Nat) -> boxSum K P n <= B)) :=
@@ -282,7 +314,9 @@ Schema null_union (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
           1
           (halves_sum K 1 (fzero_lt_one K)))
         (fn (x : X) => (Exists (i : Nat) * (T i) x))
-        (fn (x : X) (t : (fn (x : X) => (Exists (i : Nat) * (T i) x)) x) (b : SumsBounded K (fn (n : Nat) => ((fn (m : Nat) (x : X) => boxTerm K (fn (i n : Nat) => ((P i) n) x) m) n) x)) =>
+        (fn (x : X) (t : (fn (x : X) => (Exists (i : Nat) * (T i) x)) x)
+           (b : SumsBounded K
+              (fn (n : Nat) => ((fn (m : Nat) (x : X) => boxTerm K (fn (i n : Nat) => ((P i) n) x) m) n) x)) =>
           (exists_elim
             (i. u. (exists_elim
                 (B. l. ((((snd (snd (h i))) x) u)

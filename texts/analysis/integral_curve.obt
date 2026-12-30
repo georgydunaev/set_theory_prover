@@ -67,29 +67,24 @@ Schema bounded_near (E : NormedSpace K) (F : Fun K E E) (a : Vec E) (r : Scalar)
 Schema lipschitz_tame (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (a : Vec E) (r : Scalar) (p : 0 < r)
     (L : Scalar) (L0 : 0 <= L) (w : Within (Vec E) (normBall K E a r) W)
     (lip : LipschitzOn K E E F (normBall K E a r) L) : TameBall K E W F a (half * r) (L * (half * r) + |F a|_E) L :=
-  (both
-    (Both (0 < half * r) (Within (Vec E) (closedBall K E a (half * r)) W))
-    (Both
+  proof show (Both (Both (0 < half * r) (Within (Vec E) (closedBall K E a (half * r)) W)) (Both
       (Both (0 <= L * (half * r) + |F a|_E) (0 <= L))
-      (TameOn K E F (closedBall K E a (half * r)) (L * (half * r) + |F a|_E) L))
-    (both (0 < half * r)
+      (TameOn K E F (closedBall K E a (half * r)) (L * (half * r) + |F a|_E) L)))
+ by (both (0 < half * r)
       (Within (Vec E) (closedBall K E a (half * r)) W)
       (fhalf_of_pos K r p)
       (fn (x : Vec E) (h : (closedBall K E a (half * r)) x) => (w x) (((half_ball_inside K E a r p) x) h)))
-    (both
-      (Both (0 <= L * (half * r) + |F a|_E) (0 <= L))
-      (TameOn K E F (closedBall K E a (half * r)) (L * (half * r) + |F a|_E) L)
-      (both (0 <= L * (half * r) + |F a|_E) (0 <= L)
+ and (both (0 <= L * (half * r) + |F a|_E) (0 <= L)
         (fadd_nonneg K (L * (half * r)) (|F a|_E)
           (fmul_nonneg K L (half * r) L0 (fst (fhalf_of_pos K r p)))
           (norm_nonneg K E (F a)))
         L0)
-      (both
+ and (both
         (Forall (x : Vec E) (i : (closedBall K E a (half * r)) x) -> |F x|_E <= L * (half * r) + |F a|_E)
         (LipschitzOn K E E F (closedBall K E a (half * r)) L)
         (fn (x : Vec E) (h : (closedBall K E a (half * r)) x) => bounded_near K E F a r p L L0 lip x h)
         (fn (x : Vec E) (h : (closedBall K E a (half * r)) x) (y : Vec E) (k : (closedBall K E a (half * r)) y) =>
-          (((lip x) (((half_ball_inside K E a r p) x) h)) y) (((half_ball_inside K E a r p) y) k))))) ;
+          (((lip x) (((half_ball_inside K E a r p) x) h)) y) (((half_ball_inside K E a r p) y) k))) qed ;
 
 End ;
 
@@ -289,28 +284,20 @@ Schema started_last (s t : Scalar) : s + (t - s) = t :=
 Schema started_flow (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (X : Path K E) (s t C : Scalar)
     (C0 : 0 <= C) (h : HasVelocity K E X (alongPath K E F X) s t C) (st : StaysBetween K E S X s t)
     : IsFlow K E F S (startedAt K E s X) (t - s) C (X s) (X t) :=
-  (both
-    (Both (X (s + 0) =_E X s) (X (s + (t - s)) =_E X t))
-    (Both
+  proof show (Both (Both (X (s + 0) =_E X s) (X (s + (t - s)) =_E X t)) (Both
       (StaysIn K E S (startedAt K E s X) (t - s))
       (Both (0 <= C)
-        (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C)))
-    (both (X (s + 0) =_E X s) (X (s + (t - s)) =_E X t)
+        (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C))))
+ by (both (X (s + 0) =_E X s) (X (s + (t - s)) =_E X t)
       (eq_map Scalar (Vec E) (z. X z) (s + 0) s (started_first K s))
       (eq_map Scalar (Vec E) (z. X z) (s + (t - s)) t (started_last K s t)))
-    (both
-      (StaysIn K E S (startedAt K E s X) (t - s))
-      (Both (0 <= C)
-        (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C))
-      (fn (u : Scalar) (i : 0 <= u) (j : u <= t - s) =>
+ and (fn (u : Scalar) (i : 0 <= u) (j : u <= t - s) =>
         (((st (s + u)) (fle_eq K s s (s + u) (s + u) (refl s) (refl (s + u)) (fle_add_nonneg K s u i)))
           (fle_eq K (s + u) (s + u) (s + u + (t - s - u)) t (refl (s + u))
             (calc s + u + (t - s - u) = t by algebra)
             (fle_add_nonneg K (s + u) (t - s - u) (fsub_nonneg K u (t - s) j)))))
-      (both (0 <= C)
-        (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C)
-        C0
-        (started_velocity K E X (alongPath K E F X) s t C h)))) ;
+ and C0
+ and (started_velocity K E X (alongPath K E F X) s t C h) qed ;
 
 # The number 2 L (2 M + 1) + 1. It is the constant C with which an integral curve in a tame ball has its velocity (velocity_from_slope,
 # path_derivative.obt).
@@ -650,14 +637,13 @@ Schema reversed_curve (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (X 
         (snd (((h (-u)) (flt_flip_right K a u j)) (flt_flip_left K b u i)))))) ;
 Schema negative_ball (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (o : Vec E) (r M L : Scalar)
     (h : TameBall K E W F o r M L) : TameBall K E W (negativeField K E F) o r M L :=
-  (both
-    (Both (0 < r) (Within (Vec E) (closedBall K E o r) W))
-    (Both (Both (0 <= M) (0 <= L)) (TameOn K E (negativeField K E F) (closedBall K E o r) M L))
-    (fst h)
-    (both (Both (0 <= M) (0 <= L))
-      (TameOn K E (negativeField K E F) (closedBall K E o r) M L)
-      (fst (snd h))
-      (negative_tame K E F (closedBall K E o r) M L (snd (snd h))))) ;
+  proof
+    show
+      (Both (Both (0 < r) (Within (Vec E) (closedBall K E o r) W))
+         (Both (Both (0 <= M) (0 <= L)) (TameOn K E (negativeField K E F) (closedBall K E o r) M L)))
+ by (fst h)
+ and (fst (snd h))
+ and (negative_tame K E F (closedBall K E o r) M L (snd (snd h))) qed ;
 Schema negative_locally_tame (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (h : LocallyTame K E W F)
     : LocallyTame K E W (negativeField K E F) :=
   (fn (o : Vec E) (w : W o) =>

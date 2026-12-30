@@ -89,12 +89,18 @@ Schema weave_psum (u v : (Pi (n : Nat) -> Scalar)) (m : Nat)
             (calc psum K (fn (n : Nat) => weave K u v n) (succ (succ (nadd m m)))
               = (fn (n : Nat) => weave K u v n) zero + psum K (fn (n : Nat) => (fn (n : Nat) => weave K u v n) (succ n)) (succ (nadd m m))
                   by psum_first K (fn (n : Nat) => weave K u v n) (succ (nadd m m))
-              = u zero + ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K (fn (n : Nat) => (fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) (succ n)) (nadd m m))
+              = u zero +
+                ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K
+                   (fn (n : Nat) => (fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) (succ n)) (nadd m m))
                   by (eq_map Scalar Scalar (z. u zero + z)
                     (psum K (fn (n : Nat) => (fn (n : Nat) => weave K u v n) (succ n)) (succ (nadd m m)))
-                    ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K (fn (n : Nat) => (fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) (succ n)) (nadd m m))
+                    ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K
+                       (fn (n : Nat) => (fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) (succ n))
+                       (nadd m m))
                     (psum_first K (fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) (nadd m m)))
-              = u zero + psum K (fn (n : Nat) => u (succ n)) m + ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K (fn (n : Nat) => v (succ n)) m)
+              = u zero + psum K (fn (n : Nat) => u (succ n)) m +
+                ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero + psum K (fn (n : Nat) => v (succ n))
+                   m)
                   by (add_two_pairs K (u zero)
                     ((fn (n : Nat) => weave K v (fn (n : Nat) => u (succ n)) n) zero)
                     (psum K (fn (n : Nat) => u (succ n)) m)
@@ -139,7 +145,8 @@ Schema weave_parts_bounded (u v : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : N
                 (l (nadd m m))
                 (psum_nonneg K u u0 m)))
             (calc B + (-psum K v m)
-              = psum K (fn (n : Nat) => weave K u v n) (nadd m m) + (B + psum K u m) + (-(psum K u m + psum K v m + (psum K (fn (n : Nat) => weave K u v n) (nadd m m) + 0)))
+              = psum K (fn (n : Nat) => weave K u v n) (nadd m m) + (B + psum K u m) +
+                (-(psum K u m + psum K v m + (psum K (fn (n : Nat) => weave K u v n) (nadd m m) + 0)))
                   by algebra)))))
     b) ;
 Schema weave_bounded (u v : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) -> 0 <= u n))
@@ -175,7 +182,9 @@ Schema weave_bounded (u v : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) ->
                       (weave_psum K u v m))
                     (fle_add_both K (psum K u m) A (psum K v m) B (l m) (t m)))
                   (calc A + B + (-psum K (fn (n : Nat) => weave K u v n) (nadd m m))
-                    = psum K u m + psum K v m + (A + B) + (-(psum K (fn (n : Nat) => weave K u v n) (nadd m m) + (psum K u m + psum K v m)))  by algebra))))))
+                    = psum K u m + psum K v m + (A + B) +
+                      (-(psum K (fn (n : Nat) => weave K u v n) (nadd m m) + (psum K u m + psum K v m))) by
+                      algebra))))))
         b))
     a) ;
 
@@ -441,14 +450,22 @@ open normed_signs K ;
 Schema weave_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (A B : (Pi (n : Nat) -> NumFun K X)) (Al : (Forall (n : Nat) -> L (A n)))
     (Bl : (Forall (n : Nat) -> L (B n))) (n : Nat)
-    : Both (L (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n)) (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n) = weave K (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) n) :=
+    : Both (L (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n))
+      (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n) = weave K
+         (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) n) :=
   (((((nat_rec
         (n. (Forall (A B : (Pi (n : Nat) -> NumFun K X)) (Al : (Forall (n : Nat) -> L (A n))) (Bl : (Forall (n : Nat) -> L (B n))) ->
             (Both
               (L (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n))
-              (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n) = weave K (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) n))))
+              (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) n) = weave K
+                 (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) n))))
         (fn (A B : (Pi (n : Nat) -> NumFun K X)) (Al : (Forall (n : Nat) -> L (A n))) (Bl : (Forall (n : Nat) -> L (B n))) =>
-          ((fn (q : Both (L (fn (x : X) => (A zero) x)) (I (A zero) = I (fn (x : X) => (A zero) x))) => both (L (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero)) (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero) = weave K (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) zero) (fst q) (eq_sym Scalar (weave K (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) zero) (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero)) (snd q)))
+          ((fn (q : Both (L (fn (x : X) => (A zero) x)) (I (A zero) = I (fn (x : X) => (A zero) x))) =>
+              both (L (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero))
+                (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero) = weave K
+                   (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) zero) (fst q)
+                (eq_sym Scalar (weave K (fn (n : Nat) => I (A n)) (fn (n : Nat) => I (B n)) zero)
+                   (I (fn (x : X) => weave K (fn (n : Nat) => (A n) x) (fn (n : Nat) => (B n) x) zero)) (snd q)))
             (simple_same K X L I w (A zero) (Al zero) (fn (x : X) => (A zero) x)
               (fn (x : X) => refl ((A zero) x)))))
         (n. h. (fn (A B : (Pi (n : Nat) -> NumFun K X)) (Al : (Forall (n : Nat) -> L (A n))) (Bl : (Forall (n : Nat) -> L (B n))) =>
@@ -478,8 +495,26 @@ Schema weave_same (u v u2 v2 : (Pi (n : Nat) -> Scalar)) (d : (Forall (n : Nat) 
 Schema woven_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P) (n : Nat)
-    : Both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)) (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = woven K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n) :=
-  ((fn (q : Both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)) (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = weave K (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x)) (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x)) n)) => both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)) (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = woven K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n) (fst q) (calc I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = weave K (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x)) (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x)) n by snd q = woven K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n by weave_same K (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x)) (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x)) (fn (n : Nat) => (fn (n : Nat) => I (W n)) n + (fn (n : Nat) => I (P n)) n) (fn (n : Nat) => (-1) * (fn (n : Nat) => I (P n)) n) (fn (n : Nat) => snd (simple_sum K X L I w (W n) ((fst (fst a)) n) (P n) ((snd (fst a)) n))) (fn (n : Nat) => snd (simple_multiple K X L I w (-1) (P n) ((snd (fst a)) n))) n))
+    : Both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n))
+      (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = woven K
+         (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n) :=
+  ((fn
+      (q : Both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n))
+         (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = weave K
+            (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x)) (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x))
+            n)) =>
+      both (L (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n))
+        (I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) = woven K
+           (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n) (fst q)
+        (calc I (fn (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)
+           = weave K (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x))
+             (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x)) n by snd q
+           = woven K (fn (n : Nat) => I (W n)) (fn (n : Nat) => I (P n)) n by weave_same K
+             (fn (n : Nat) => I (fn (x : X) => (W n) x + (P n) x)) (fn (n : Nat) => I (fn (x : X) => (-1) * (P n) x))
+             (fn (n : Nat) => (fn (n : Nat) => I (W n)) n + (fn (n : Nat) => I (P n)) n)
+             (fn (n : Nat) => (-1) * (fn (n : Nat) => I (P n)) n)
+             (fn (n : Nat) => snd (simple_sum K X L I w (W n) ((fst (fst a)) n) (P n) ((snd (fst a)) n)))
+             (fn (n : Nat) => snd (simple_multiple K X L I w (-1) (P n) ((snd (fst a)) n))) n))
     (weave_simple K X L I w
       (fn (n : Nat) (x : X) => (W n) x + (P n) x)
       (fn (n : Nat) (x : X) => (-1) * (P n) x)
@@ -489,7 +524,9 @@ Schema woven_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f 
 Schema woven_abs_value (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P) (n : Nat)
-    : I (fn (x : X) => |weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n|) = weave K (fn (n : Nat) => I (fn (x : X) => |(W n) x + (P n) x|)) (fn (n : Nat) => I (fn (x : X) => |(-1) * (P n) x|)) n :=
+    : I (fn (x : X) => |weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n|) = weave K
+      (fn (n : Nat) => I (fn (x : X) => |(W n) x + (P n) x|)) (fn (n : Nat) => I (fn (x : X) => |(-1) * (P n) x|)) n
+      :=
   calc I (fn (x : X) => |weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n|)
     = I (fn (x : X) => weave K (fn (n : Nat) => |(W n) x + (P n) x|) (fn (n : Nat) => |(-1) * (P n) x|) n)
         by (snd
@@ -576,7 +613,11 @@ Schema woven_small (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f :
           n))
       (fn (n : Nat) =>
         (fle_of_eq K
-          ((fn (n : Nat) => I (fn (x : X) => |((fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) n) x|))
+          ((fn (n : Nat) =>
+              I
+                (fn (x : X) =>
+                   |((fn (n : Nat) (x : X) =>
+                        weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) n) x|))
             n)
           ((fn (n : Nat) => weave K (fn (n : Nat) => I (fn (x : X) => |(W n) x + (P n) x|)) (fn (n : Nat) => I (fn (x : X) => |(-1) * (P n) x|)) n)
             n)
@@ -631,7 +672,10 @@ Schema integral_of_series (complete : SupremumLaw K) (X : Large) (L : (Pi (f : N
         (IsSmallSeries K X L I
           (fn (n : Nat) (x : X) =>
             weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n))
-        (Forall (x : X) (h : ConvergesAt K X (fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) x) ->
+        (Forall (x : X)
+           (h : ConvergesAt K X
+              (fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)
+              x) ->
           (SumsTo K
             (fn (n : Nat) =>
               (((fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)
@@ -639,7 +683,10 @@ Schema integral_of_series (complete : SupremumLaw K) (X : Large) (L : (Pi (f : N
                 x))
             (f x)))
         (woven_small K X L I w f W P a)
-        (fn (x : X) (c : ConvergesAt K X (fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n) x) =>
+        (fn (x : X)
+           (c : ConvergesAt K X
+              (fn (n : Nat) (x : X) => weave K (fn (n : Nat) => (W n) x + (P n) x) (fn (n : Nat) => (-1) * (P n) x) n)
+              x) =>
           (woven_sum em K complete (fn (n : Nat) => (W n) x) (fn (n : Nat) => (P n) x)
             (fn (n : Nat) => ((fst (snd (snd a))) n) x)
             (woven_converges K (fn (n : Nat) => (W n) x) (fn (n : Nat) => (P n) x) c)

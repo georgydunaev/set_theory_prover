@@ -97,7 +97,9 @@ Schema discrete_countable_basis (T : TopSpace) (d : (Discrete T)) (c : (Countabl
   (exists_intro (B. (Both (Countable (Sets (pt T)) B) (IsBasis T B))) (singletons (pt T))
     (both (Countable (Sets (pt T)) (singletons (pt T))) (IsBasis T (singletons (pt T))) (singletons_countable (pt T) c)
       (both (Within (Sets (pt T)) (singletons (pt T)) (opens T))
-        (Forall (U : (Sets (pt T))) -> (Forall (o : (Open T U)) -> (Forall (x : (pt T)) -> (Forall (h : (U x)) -> (Inside (pt T) (singletons (pt T)) U x)))))
+        (Forall (U : (Sets (pt T))) ->
+           (Forall (o : (Open T U)) ->
+              (Forall (x : (pt T)) -> (Forall (h : (U x)) -> (Inside (pt T) (singletons (pt T)) U x)))))
         (fn (V : (Sets (pt T))) => (fn (m : ((singletons (pt T)) V)) => (d V)))
         (fn (U : (Sets (pt T))) => (fn (o : (Open T U)) => (fn (x : (pt T)) => (fn (h : (U x)) =>
           (inside (pt T) (singletons (pt T)) U x (singleton (pt T) x)

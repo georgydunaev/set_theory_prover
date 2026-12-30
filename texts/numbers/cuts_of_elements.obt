@@ -77,7 +77,17 @@ Schema cut_of_add_member (T : prop) (h : EqualityPremises T) (c d q : Scalar) (n
         q
         (eq_sym Scalar q 0 e)
         (mem_zero K T (cutAdd K T h (cutBelow K T h c) (cutBelow K T h d)))))
-    (l. ((fn (v : BelowOne K (fquot K q (c + d))) => mem_eq K T (cutAdd K T h (cutBelow K T h c) (cutBelow K T h d)) (fquot K q (c + d) * c + fquot K q (c + d) * d) q (calc fquot K q (c + d) * c + fquot K q (c + d) * d = fquot K q (c + d) * (c + d) by sym rdistrib Ring (fquot K q (c + d)) c d = q by fquot_mul K q (c + d) (fle_lt_trans K 0 q (c + d) (fst s) l)) (cut_op_in K T h (a. b. a + b) (add_operation K) (cutBelow K T h c) (cutBelow K T h d) (fquot K q (c + d) * c) (fquot K q (c + d) * d) (in_below K T h c (fquot K q (c + d) * c) (below_scaled K (fquot K q (c + d)) c v n)) (in_below K T h d (fquot K q (c + d) * d) (below_scaled K (fquot K q (c + d)) d v m))))
+    (l.
+       ((fn (v : BelowOne K (fquot K q (c + d))) =>
+           mem_eq K T (cutAdd K T h (cutBelow K T h c) (cutBelow K T h d))
+             (fquot K q (c + d) * c + fquot K q (c + d) * d) q
+             (calc fquot K q (c + d) * c + fquot K q (c + d) * d
+                = fquot K q (c + d) * (c + d) by sym rdistrib Ring (fquot K q (c + d)) c d
+                = q by fquot_mul K q (c + d) (fle_lt_trans K 0 q (c + d) (fst s) l))
+             (cut_op_in K T h (a. b. a + b) (add_operation K) (cutBelow K T h c) (cutBelow K T h d)
+                (fquot K q (c + d) * c) (fquot K q (c + d) * d)
+                (in_below K T h c (fquot K q (c + d) * c) (below_scaled K (fquot K q (c + d)) c v n))
+                (in_below K T h d (fquot K q (c + d) * d) (below_scaled K (fquot K q (c + d)) d v m))))
         (fquot_unit K q (c + d) (fst s) l)))
     (snd s)) ;
 
@@ -118,12 +128,27 @@ Schema below_mul (c d a b : Scalar) (s : IsBelow K c a) (t : IsBelow K d b) : Is
 # g = (g/m) m with g < m < 1
 Schema unit_splits (g : Scalar) (v : BelowOne K g)
     : Both (Both (0 < fmid K g 1) (fmid K g 1 < 1)) (BelowOne K (fquot K g (fmid K g 1))) :=
-  ((fn (p : g < fmid K g 1) => both (Both (0 < fmid K g 1) (fmid K g 1 < 1)) (BelowOne K (fquot K g (fmid K g 1))) (both (0 < fmid K g 1) (fmid K g 1 < 1) (fle_lt_trans K 0 g (fmid K g 1) (fst v) p) (fmid_below K g 1 (snd v))) (fquot_unit K g (fmid K g 1) (fst v) p))
+  ((fn (p : g < fmid K g 1) =>
+      both (Both (0 < fmid K g 1) (fmid K g 1 < 1)) (BelowOne K (fquot K g (fmid K g 1)))
+        (both (0 < fmid K g 1) (fmid K g 1 < 1) (fle_lt_trans K 0 g (fmid K g 1) (fst v) p)
+           (fmid_below K g 1 (snd v))) (fquot_unit K g (fmid K g 1) (fst v) p))
     (fmid_above K g 1 (snd v))) ;
 
 Schema cut_of_mul_unit (T : prop) (h : EqualityPremises T) (c d g : Scalar) (n : 0 <= c) (m : 0 <= d)
     (v : BelowOne K g) : Mem K T (cutMul K T h (cutBelow K T h c) (cutBelow K T h d)) (g * (c * d)) :=
-  ((fn (w : Both (Both (0 < fmid K g 1) (fmid K g 1 < 1)) (BelowOne K (fquot K g (fmid K g 1)))) => mem_eq K T (cutMul K T h (cutBelow K T h c) (cutBelow K T h d)) (fquot K g (fmid K g 1) * c * (fmid K g 1 * d)) (g * (c * d)) (calc fquot K g (fmid K g 1) * c * (fmid K g 1 * d) = fquot K g (fmid K g 1) * fmid K g 1 * (c * d) by ring_mul_medial Ring (fquot K g (fmid K g 1)) c (fmid K g 1) d = g * (c * d) by fquot_mul K g (fmid K g 1) (fst (fst w))) (cut_op_in K T h (a. b. a * b) (mul_operation K) (cutBelow K T h c) (cutBelow K T h d) (fquot K g (fmid K g 1) * c) (fmid K g 1 * d) (in_below K T h c (fquot K g (fmid K g 1) * c) (below_scaled K (fquot K g (fmid K g 1)) c (snd w) n)) (in_below K T h d (fmid K g 1 * d) (below_scaled K (fmid K g 1) d (both (0 <= fmid K g 1) (fmid K g 1 < 1) (fst (fst (fst w))) (snd (fst w))) m))))
+  ((fn (w : Both (Both (0 < fmid K g 1) (fmid K g 1 < 1)) (BelowOne K (fquot K g (fmid K g 1)))) =>
+      mem_eq K T (cutMul K T h (cutBelow K T h c) (cutBelow K T h d)) (fquot K g (fmid K g 1) * c * (fmid K g 1 * d))
+        (g * (c * d))
+        (calc fquot K g (fmid K g 1) * c * (fmid K g 1 * d)
+           = fquot K g (fmid K g 1) * fmid K g 1 * (c * d) by ring_mul_medial Ring (fquot K g (fmid K g 1)) c
+             (fmid K g 1) d
+           = g * (c * d) by fquot_mul K g (fmid K g 1) (fst (fst w)))
+        (cut_op_in K T h (a. b. a * b) (mul_operation K) (cutBelow K T h c) (cutBelow K T h d)
+           (fquot K g (fmid K g 1) * c) (fmid K g 1 * d)
+           (in_below K T h c (fquot K g (fmid K g 1) * c) (below_scaled K (fquot K g (fmid K g 1)) c (snd w) n))
+           (in_below K T h d (fmid K g 1 * d)
+              (below_scaled K (fmid K g 1) d
+                 (both (0 <= fmid K g 1) (fmid K g 1 < 1) (fst (fst (fst w))) (snd (fst w))) m))))
     (unit_splits K g v)) ;
 
 Schema cut_of_mul_member (T : prop) (h : EqualityPremises T) (c d q : Scalar) (n : 0 <= c) (m : 0 <= d)
@@ -161,7 +186,11 @@ Schema cut_of_mul (T : prop) (h : EqualityPremises T) (c d : Scalar) (n : 0 <= c
 Schema cut_of_positive (T : prop) (h : EqualityPremises T) (c : Scalar) (p : 0 < c)
     : Not (Id (Cut K T) (cutBelow K T h c) (cutZero K T h)) :=
   (fn (e : Id (Cut K T) (cutBelow K T h c) (cutZero K T h)) =>
-    ((fn (l : 0 < fmid K 0 c) => (fpos_ne_zero K (fmid K 0 c) l) (in_zero K T h (fmid K 0 c) (((cut_le_of_eq K T (cutBelow K T h c) (cutZero K T h) e) (fmid K 0 c)) (in_below K T h c (fmid K 0 c) (below_intro K c (fmid K 0 c) (fst l) (fmid_below K 0 c p))))))
+    ((fn (l : 0 < fmid K 0 c) =>
+        (fpos_ne_zero K (fmid K 0 c) l)
+          (in_zero K T h (fmid K 0 c)
+             (((cut_le_of_eq K T (cutBelow K T h c) (cutZero K T h) e) (fmid K 0 c))
+                (in_below K T h c (fmid K 0 c) (below_intro K c (fmid K 0 c) (fst l) (fmid_below K 0 c p))))))
       (fmid_above K 0 c p))) ;
 
 # The elements 0 <= q < r of K lie between the cuts x and y: x is at most the cut of q, and the cut of r is at most y.

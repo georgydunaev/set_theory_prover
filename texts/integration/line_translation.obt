@@ -140,14 +140,36 @@ open normed_signs K ;
 Schema line_translated (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec (fieldNormed K))) -> Scalar))
     (v : GivesLineValues K I) (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldNormed K) f) (c : Scalar)
     : I (fn (u : Scalar) => f (u + c)) = I f :=
-  ((fn (q : IsBump K (fieldNormed K) (fn (u : Scalar) => f (u + c))) => line_value_unique em K complete (fn (u : Scalar) => f (u + c)) q (I (fn (u : Scalar) => f (u + c))) (I f) ((v (fn (u : Scalar) => f (u + c))) q) (line_value_moved K f c (I f) ((v f) p)))
+  ((fn (q : IsBump K (fieldNormed K) (fn (u : Scalar) => f (u + c))) =>
+      line_value_unique em K complete (fn (u : Scalar) => f (u + c)) q (I (fn (u : Scalar) => f (u + c))) (I f)
+        ((v (fn (u : Scalar) => f (u + c))) q) (line_value_moved K f c (I f) ((v f) p)))
     (bump_translated K (fieldNormed K) f p c)) ;
 
 # ---- the reflection on the line ----
 Schema line_reflected (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec (fieldNormed K))) -> Scalar))
     (v : GivesLineValues K I) (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldNormed K) f)
     : I (fn (u : Scalar) => f (-u)) = I f :=
-  ((fn (q : IsBump K (fieldNormed K) (fn (u : Scalar) => f (-u))) => exists_elim (r. y. exists_elim (N. x. exists_elim (s. w. (fn (l : -r <= r) => line_value_is em K complete (fn (u : Scalar) => f (-u)) (-r) r l (snd (snd y)) (I (fn (u : Scalar) => f (-u))) ((v (fn (u : Scalar) => f (-u))) q) (I f) (transport Scalar (z. IsIntegral K (fn (u : Scalar) => f (-u)) (-r) z (I f)) (-(-r)) r (group_neg_neg Group r) (integral_backwards K f (-r) r N (fst (fst w)) (fn (s t : Scalar) (i : -r <= s) (j : s <= t) (k : t <= r) => fle_eq K (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s))) (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s))) (N * |t - s|) (N * (t - s)) (refl (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s)))) (eq_map (el Group) (el Group) (z. N * z) (|t - s|) (t - s) (fabs_of_nonneg K (t - s) (fsub_nonneg K s t j))) (((fst (snd w)) t) s)) (I f) ((((((v f) p) (-r)) r) l) (snd (fst y)))))) (around_zero K r (fst (fst y)))) x) p) (two_beyond K f (fn (u : Scalar) => f (-u)) p q))
+  ((fn (q : IsBump K (fieldNormed K) (fn (u : Scalar) => f (-u))) =>
+      exists_elim
+        (r. y.
+           exists_elim
+             (N. x.
+                exists_elim
+                  (s. w.
+                     (fn (l : -r <= r) =>
+                        line_value_is em K complete (fn (u : Scalar) => f (-u)) (-r) r l (snd (snd y))
+                          (I (fn (u : Scalar) => f (-u))) ((v (fn (u : Scalar) => f (-u))) q) (I f)
+                          (transport Scalar (z. IsIntegral K (fn (u : Scalar) => f (-u)) (-r) z (I f)) (-(-r)) r
+                             (group_neg_neg Group r)
+                             (integral_backwards K f (-r) r N (fst (fst w))
+                                (fn (s t : Scalar) (i : -r <= s) (j : s <= t) (k : t <= r) =>
+                                   fle_eq K (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s)))
+                                     (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s))) (N * |t - s|)
+                                     (N * (t - s)) (refl (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s))))
+                                     (eq_map (el Group) (el Group) (z. N * z) (|t - s|) (t - s)
+                                        (fabs_of_nonneg K (t - s) (fsub_nonneg K s t j))) (((fst (snd w)) t) s)) (I f)
+                                ((((((v f) p) (-r)) r) l) (snd (fst y)))))) (around_zero K r (fst (fst y)))) x) p)
+        (two_beyond K f (fn (u : Scalar) => f (-u)) p q))
     (bump_reflected K (fieldNormed K) f p)) ;
 
 End ;

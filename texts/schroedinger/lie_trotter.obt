@@ -59,7 +59,22 @@ Schema drift_adds_up (E : NormedSpace K) (S : TimeFamily K E) (l : FamilyLinear 
           =_E (S 0) x  by eq_map Scalar (Vec E) (z. (S z) x) (fnat K zero * h) 0 (ring_zero_mul Ring h)
           =_E x        by (fst s) x)))
     (n. r. (fn (i : fnat K (succ n) * h <= b) =>
-        ((fn (j : fnat K n * h <= b) => near_replaced K E (fnat K (succ n) * (B * g)) ((S (fnat K n * h)) ((S h) x)) ((S (fnat K (succ n) * h)) x) x x (calc (S (fnat K n * h)) ((S h) x) =_E (S (fnat K n * h + h)) x by sym (((((snd s) (fnat K n * h)) h) (count_nonneg K n h h0)) h0) x =_E (S (fnat K (succ n) * h)) x by eq_map Scalar (Vec E) (z. (S z) x) (fnat K n * h + h) (fnat K (succ n) * h) (eq_sym Scalar ((fnat K n + 1) * h) (fnat K n * h + h) (calc (fnat K n + 1) * h = fnat K n * h + h  by algebra))) (refl x) (fle_eq K (|(S (fnat K n * h)) ((S h) x) -_E x|_E) (|(S (fnat K n * h)) ((S h) x) -_E x|_E) (B * g + fnat K n * (B * g)) (fnat K (succ n) * (B * g)) (refl (|(S (fnat K n * h)) ((S h) x) -_E x|_E)) (calc B * g + fnat K n * (B * g) = (fnat K n + 1) * (B * g)  by algebra) (near_trans K E (B * g) (fnat K n * (B * g)) ((S (fnat K n * h)) ((S h) x)) ((S (fnat K n * h)) x) x (near_through K E (S (fnat K n * h)) (l (fnat K n * h)) B B0 (((p (fnat K n * h)) (count_nonneg K n h h0)) j) g ((S h) x) x a) (r j))))
+        ((fn (j : fnat K n * h <= b) =>
+            near_replaced K E (fnat K (succ n) * (B * g)) ((S (fnat K n * h)) ((S h) x)) ((S (fnat K (succ n) * h)) x)
+              x x
+              (calc (S (fnat K n * h)) ((S h) x)
+                 =_E (S (fnat K n * h + h)) x by sym (((((snd s) (fnat K n * h)) h) (count_nonneg K n h h0)) h0) x
+                 =_E (S (fnat K (succ n) * h)) x by eq_map Scalar (Vec E) (z. (S z) x) (fnat K n * h + h)
+                   (fnat K (succ n) * h)
+                   (eq_sym Scalar ((fnat K n + 1) * h) (fnat K n * h + h)
+                      (calc (fnat K n + 1) * h = fnat K n * h + h  by algebra))) (refl x)
+              (fle_eq K (|(S (fnat K n * h)) ((S h) x) -_E x|_E) (|(S (fnat K n * h)) ((S h) x) -_E x|_E)
+                 (B * g + fnat K n * (B * g)) (fnat K (succ n) * (B * g))
+                 (refl (|(S (fnat K n * h)) ((S h) x) -_E x|_E))
+                 (calc B * g + fnat K n * (B * g) = (fnat K n + 1) * (B * g)  by algebra)
+                 (near_trans K E (B * g) (fnat K n * (B * g)) ((S (fnat K n * h)) ((S h) x)) ((S (fnat K n * h)) x) x
+                    (near_through K E (S (fnat K n * h)) (l (fnat K n * h)) B B0
+                       (((p (fnat K n * h)) (count_nonneg K n h h0)) j) g ((S h) x) x a) (r j))))
           (fle_trans K (fnat K n * h) (fnat K (nadd n (succ zero)) * h) b (fewer_steps K h h0 n (succ zero))
             i))))
     n) ;
@@ -78,7 +93,33 @@ Schema drift_bound (E : NormedSpace K) (complete : SupremumLaw K) (S : TimeFamil
       (exists_elim
         (e. c. (exists_elim
             (d. g. (exists_elim
-                (N. m. ((fn (kk : IsNear K E (stepOf K h N * (e + |y|_E)) ((S (stepOf K h N)) x) x) => fle_trans K (|(S h) x -_E x|_E) (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E)))) (h * (B * |y|_E) + r) (near_replaced K E (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E)))) ((S (fnat K (succ N) * stepOf K h N)) x) ((S h) x) x x (eq_map Scalar (Vec E) (z. (S z) x) (fnat K (succ N) * stepOf K h N) h (all_steps K h N)) (refl x) ((drift_adds_up K E S l s b B B0 p (stepOf K h N) (step_nonneg K h h0 N) x (stepOf K h N * (e + |y|_E)) kk (succ N)) (fle_eq K h (fnat K (succ N) * stepOf K h N) b b (eq_sym Scalar (fnat K (succ N) * stepOf K h N) h (all_steps K h N)) (refl b) i))) (fle_eq K (h * (B * (e + |y|_E))) (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E)))) (h * (B * |y|_E) + r) (h * (B * |y|_E) + r) (calc h * (B * (e + |y|_E)) = fnat K (succ N) * stepOf K h N * (B * (e + |y|_E)) by eq_map (el Group) (el Group) (z. z * (B * (e + |y|_E))) h (fnat K (succ N) * stepOf K h N) (eq_sym (el Group) (fnat K (succ N) * stepOf K h N) h (all_steps K h N)) at h * (B * (e + |y|_E)) = fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E)))  by algebra) (refl (h * (B * |y|_E) + r)) (fle_eq K (h * (B * |y|_E) + h * B * e) (h * (B * (e + |y|_E))) (h * (B * |y|_E) + r) (h * (B * |y|_E) + r) (calc h * (B * |y|_E) + h * B * e = h * (B * (e + |y|_E))  by algebra) (refl (h * (B * |y|_E) + r)) (fle_add_both K (h * (B * |y|_E)) (h * (B * |y|_E)) (h * B * e) r (fle_refl K (h * (B * |y|_E))) (snd c)))))
+                (N. m.
+                   ((fn (kk : IsNear K E (stepOf K h N * (e + |y|_E)) ((S (stepOf K h N)) x) x) =>
+                       fle_trans K (|(S h) x -_E x|_E) (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E))))
+                         (h * (B * |y|_E) + r)
+                         (near_replaced K E (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E))))
+                            ((S (fnat K (succ N) * stepOf K h N)) x) ((S h) x) x x
+                            (eq_map Scalar (Vec E) (z. (S z) x) (fnat K (succ N) * stepOf K h N) h (all_steps K h N))
+                            (refl x)
+                            ((drift_adds_up K E S l s b B B0 p (stepOf K h N) (step_nonneg K h h0 N) x
+                                (stepOf K h N * (e + |y|_E)) kk (succ N))
+                               (fle_eq K h (fnat K (succ N) * stepOf K h N) b b
+                                  (eq_sym Scalar (fnat K (succ N) * stepOf K h N) h (all_steps K h N)) (refl b) i)))
+                         (fle_eq K (h * (B * (e + |y|_E))) (fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E))))
+                            (h * (B * |y|_E) + r) (h * (B * |y|_E) + r)
+                            (calc h * (B * (e + |y|_E))
+                               = fnat K (succ N) * stepOf K h N * (B * (e + |y|_E)) by eq_map (el Group) (el Group)
+                                 (z. z * (B * (e + |y|_E))) h (fnat K (succ N) * stepOf K h N)
+                                 (eq_sym (el Group) (fnat K (succ N) * stepOf K h N) h (all_steps K h N)) at h *
+                                 (B * (e + |y|_E))
+                               = fnat K (succ N) * (B * (stepOf K h N * (e + |y|_E))) by algebra)
+                            (refl (h * (B * |y|_E) + r))
+                            (fle_eq K (h * (B * |y|_E) + h * B * e) (h * (B * (e + |y|_E))) (h * (B * |y|_E) + r)
+                               (h * (B * |y|_E) + r)
+                               (calc h * (B * |y|_E) + h * B * e = h * (B * (e + |y|_E))  by algebra)
+                               (refl (h * (B * |y|_E) + r))
+                               (fle_add_both K (h * (B * |y|_E)) (h * (B * |y|_E)) (h * B * e) r
+                                  (fle_refl K (h * (B * |y|_E))) (snd c)))))
                     (semigroup_step_bound K E (stepOf K h N) (step_nonneg K h h0 N) e ((S (stepOf K h N)) x)
                       x
                       y
@@ -168,14 +209,58 @@ Schema split_step_vanishes (E : NormedSpace K) (P : TimeFamily K E) (l : FamilyL
     (a : HasSlope0 K E W x z) (p : HasSlope0 K E P x y) (q : HasSlope0 K E T x (y +_E z))
     : DifferenceVanishes K E (splitStep K E P W) T x :=
   (fn (e : Scalar) (e0 : 0 < e) =>
-    ((fn (t0 : 0 < half * (half * e)) => exists_elim (d1. a'. exists_elim (d2. p'. exists_elim (d3. r'. exists_elim (d4. q'. exists_elim (m1. i. exists_elim (m2. j. exists_elim (m. k. exists_intro (d. Both (0 < d) (StepsBelow K E (splitStep K E P W) T x e d)) m (both (0 < m) (StepsBelow K E (splitStep K E P W) T x e m) (fst k) (fn (h : Scalar) (h0 : 0 <= h) (f : h <= m) => fle_eq K (|((splitStep K E P W) h) x -_E (T h) x|_E) (|((splitStep K E P W) h) x -_E (T h) x|_E) (1 * (h * (half * (half * e))) + (h * (half * (half * e)) + h * (half * (half * e))) + h * (half * (half * e))) (h * e) (refl (|((splitStep K E P W) h) x -_E (T h) x|_E)) (quarters_of_step K h e) (split_step_near K E P l c W T h h0 x y z (half * (half * e)) ((((snd a') h) h0) (fle_trans K h m d1 f (fle_trans K m m1 d1 (fst (snd k)) (fst (snd i))))) ((((snd p') h) h0) (fle_trans K h m d2 f (fle_trans K m m1 d2 (fst (snd k)) (snd (snd i))))) ((((snd r') h) h0) (fle_trans K h m d3 f (fle_trans K m m2 d3 (snd (snd k)) (fst (snd j))))) ((((snd q') h) h0) (fle_trans K h m d4 f (fle_trans K m m2 d4 (snd (snd k)) (snd (snd j))))))))) (smaller_of_two K m1 m2 (fst i) (fst j))) (smaller_of_two K d3 d4 (fst r') (fst q'))) (smaller_of_two K d1 d2 (fst a') (fst p'))) ((q (half * (half * e))) t0)) (((sc z) (half * (half * e))) t0)) ((p (half * (half * e))) t0)) ((a (half * (half * e))) t0))
+    ((fn (t0 : 0 < half * (half * e)) =>
+        exists_elim
+          (d1. a'.
+             exists_elim
+               (d2. p'.
+                  exists_elim
+                    (d3. r'.
+                       exists_elim
+                         (d4. q'.
+                            exists_elim
+                              (m1. i.
+                                 exists_elim
+                                   (m2. j.
+                                      exists_elim
+                                        (m. k.
+                                           exists_intro (d. Both (0 < d) (StepsBelow K E (splitStep K E P W) T x e d))
+                                             m
+                                             (both (0 < m) (StepsBelow K E (splitStep K E P W) T x e m) (fst k)
+                                                (fn (h : Scalar) (h0 : 0 <= h) (f : h <= m) =>
+                                                   fle_eq K (|((splitStep K E P W) h) x -_E (T h) x|_E)
+                                                     (|((splitStep K E P W) h) x -_E (T h) x|_E)
+                                                     (1 * (h * (half * (half * e))) +
+                                                        (h * (half * (half * e)) + h * (half * (half * e))) + h *
+                                                        (half * (half * e))) (h * e)
+                                                     (refl (|((splitStep K E P W) h) x -_E (T h) x|_E))
+                                                     (quarters_of_step K h e)
+                                                     (split_step_near K E P l c W T h h0 x y z (half * (half * e))
+                                                        ((((snd a') h) h0)
+                                                           (fle_trans K h m d1 f
+                                                              (fle_trans K m m1 d1 (fst (snd k)) (fst (snd i)))))
+                                                        ((((snd p') h) h0)
+                                                           (fle_trans K h m d2 f
+                                                              (fle_trans K m m1 d2 (fst (snd k)) (snd (snd i)))))
+                                                        ((((snd r') h) h0)
+                                                           (fle_trans K h m d3 f
+                                                              (fle_trans K m m2 d3 (snd (snd k)) (fst (snd j)))))
+                                                        ((((snd q') h) h0)
+                                                           (fle_trans K h m d4 f
+                                                              (fle_trans K m m2 d4 (snd (snd k)) (snd (snd j)))))))))
+                                        (smaller_of_two K m1 m2 (fst i) (fst j)))
+                                   (smaller_of_two K d3 d4 (fst r') (fst q')))
+                              (smaller_of_two K d1 d2 (fst a') (fst p'))) ((q (half * (half * e))) t0))
+                    (((sc z) (half * (half * e))) t0)) ((p (half * (half * e))) t0)) ((a (half * (half * e))) t0))
       (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)))) ;
 
 # ---- the bound of the difference, for h <= b ----
 
 abbrevTerm stepRate (M B : Scalar) : Scalar := B * M + 1 + B * (1 + M) ;
 Schema step_rate_nonneg (M : Scalar) (M0 : 0 <= M) (B : Scalar) (B0 : 0 <= B) : 0 <= stepRate K M B :=
-  ((fn (o : 0 <= 1) => fadd_nonneg K (B * M + 1) (B * (1 + M)) (fadd_nonneg K (B * M) 1 (fmul_nonneg K B M B0 M0) o) (fmul_nonneg K B (1 + M) B0 (fadd_nonneg K 1 M o M0)))
+  ((fn (o : 0 <= 1) =>
+      fadd_nonneg K (B * M + 1) (B * (1 + M)) (fadd_nonneg K (B * M) 1 (fmul_nonneg K B M B0 M0) o)
+        (fmul_nonneg K B (1 + M) B0 (fadd_nonneg K 1 M o M0)))
     (fst (fzero_lt_one K))) ;
 
 End ;
@@ -190,7 +275,34 @@ Schema split_step_bound (E : NormedSpace K) (complete : SupremumLaw K) (P : Time
     (a : HasSlope0 K E W x z) (p : HasSlope0 K E P x y) (q : HasSlope0 K E T x (y +_E z)) (M n : Scalar)
     (yn : |y|_E <= n) (zn : |z|_E <= M * n) (h : Scalar) (h0 : 0 <= h) (i : h <= b)
     : StepNear K E (splitStep K E P W) T (stepRate K M B * n) h x :=
-  ((fn (o : 0 <= 1) => fle_trans K (|((splitStep K E P W) h) x -_E (T h) x|_E) (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E)) (h * (stepRate K M B * n)) (near_trans K E (1 * (h * (B * |z|_E)) + h * (1 * |y|_E)) (h * (B * |y +_E z|_E)) ((P h) ((W h) x)) x ((T h) x) (near_trans K E (1 * (h * (B * |z|_E))) (h * (1 * |y|_E)) ((P h) ((W h) x)) ((P h) x) x (near_through K E (P h) (l h) 1 o ((c h) h0) (h * (B * |z|_E)) ((W h) x) x (drift_bound em K E complete W lW sW b B B0 pW x z a h h0 i)) (drift_bound em K E complete P l sP b 1 o (fn (s : Scalar) (s0 : 0 <= s) (j : s <= b) => (c s) s0) x y p h h0 i)) (near_flip K E (h * (B * |y +_E z|_E)) ((T h) x) x (drift_bound em K E complete T lT sT b B B0 pT x (y +_E z) q h h0 i))) (fle_eq K (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E)) (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E)) (1 * (h * (B * (M * n))) + h * (1 * n) + h * (B * (n + M * n))) (h * (stepRate K M B * n)) (refl (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E))) (calc 1 * (h * (B * (M * n))) + h * (1 * n) + h * (B * (n + M * n)) = h * ((B * M + 1 + B * (1 + M)) * n)  by algebra) (fle_add_both K (1 * (h * (B * |z|_E)) + h * (1 * |y|_E)) (1 * (h * (B * (M * n))) + h * (1 * n)) (h * (B * |y +_E z|_E)) (h * (B * (n + M * n))) (fle_add_both K (1 * (h * (B * |z|_E))) (1 * (h * (B * (M * n)))) (h * (1 * |y|_E)) (h * (1 * n)) (fmul_le K (h * (B * |z|_E)) (h * (B * (M * n))) 1 o (fmul_le K (B * |z|_E) (B * (M * n)) h h0 (fmul_le K (|z|_E) (M * n) B B0 zn))) (fmul_le K (1 * |y|_E) (1 * n) h h0 (fmul_le K (|y|_E) n 1 o yn))) (fmul_le K (B * |y +_E z|_E) (B * (n + M * n)) h h0 (fmul_le K (|y +_E z|_E) (n + M * n) B B0 (fle_trans K (|y +_E z|_E) (|y|_E + |z|_E) (n + M * n) (norm_triangle K E y z) (fle_add_both K (|y|_E) n (|z|_E) (M * n) yn zn)))))))
+  ((fn (o : 0 <= 1) =>
+      fle_trans K (|((splitStep K E P W) h) x -_E (T h) x|_E)
+        (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E)) (h * (stepRate K M B * n))
+        (near_trans K E (1 * (h * (B * |z|_E)) + h * (1 * |y|_E)) (h * (B * |y +_E z|_E)) ((P h) ((W h) x)) x
+           ((T h) x)
+           (near_trans K E (1 * (h * (B * |z|_E))) (h * (1 * |y|_E)) ((P h) ((W h) x)) ((P h) x) x
+              (near_through K E (P h) (l h) 1 o ((c h) h0) (h * (B * |z|_E)) ((W h) x) x
+                 (drift_bound em K E complete W lW sW b B B0 pW x z a h h0 i))
+              (drift_bound em K E complete P l sP b 1 o (fn (s : Scalar) (s0 : 0 <= s) (j : s <= b) => (c s) s0) x y p
+                 h h0 i))
+           (near_flip K E (h * (B * |y +_E z|_E)) ((T h) x) x
+              (drift_bound em K E complete T lT sT b B B0 pT x (y +_E z) q h h0 i)))
+        (fle_eq K (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E))
+           (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E))
+           (1 * (h * (B * (M * n))) + h * (1 * n) + h * (B * (n + M * n))) (h * (stepRate K M B * n))
+           (refl (1 * (h * (B * |z|_E)) + h * (1 * |y|_E) + h * (B * |y +_E z|_E)))
+           (calc 1 * (h * (B * (M * n))) + h * (1 * n) + h * (B * (n + M * n))
+              = h * ((B * M + 1 + B * (1 + M)) * n) by algebra)
+           (fle_add_both K (1 * (h * (B * |z|_E)) + h * (1 * |y|_E)) (1 * (h * (B * (M * n))) + h * (1 * n))
+              (h * (B * |y +_E z|_E)) (h * (B * (n + M * n)))
+              (fle_add_both K (1 * (h * (B * |z|_E))) (1 * (h * (B * (M * n)))) (h * (1 * |y|_E)) (h * (1 * n))
+                 (fmul_le K (h * (B * |z|_E)) (h * (B * (M * n))) 1 o
+                    (fmul_le K (B * |z|_E) (B * (M * n)) h h0 (fmul_le K (|z|_E) (M * n) B B0 zn)))
+                 (fmul_le K (1 * |y|_E) (1 * n) h h0 (fmul_le K (|y|_E) n 1 o yn)))
+              (fmul_le K (B * |y +_E z|_E) (B * (n + M * n)) h h0
+                 (fmul_le K (|y +_E z|_E) (n + M * n) B B0
+                    (fle_trans K (|y +_E z|_E) (|y|_E + |z|_E) (n + M * n) (norm_triangle K E y z)
+                       (fle_add_both K (|y|_E) n (|z|_E) (M * n) yn zn)))))))
     (fst (fzero_lt_one K))) ;
 
 End ;
@@ -212,7 +324,10 @@ Schema later_value (E : NormedSpace K) (T : TimeFamily K E) (l : FamilyLinear K 
 Schema values_continuous (E : NormedSpace K) (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T)
     (sc : StronglyContinuous K E T) (b B : Scalar) (B0 : 0 <= B) (p : BoundedUpTo K E T b B) (x : Vec E)
     (e : Scalar) (e0 : 0 < e)
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (h : |r - t| < d) -> IsNear K E e ((T r) x) ((T t) x))) :=
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (h : |r - t| < d)
+            -> IsNear K E e ((T r) x) ((T t) x))) :=
   (exists_elim
     (c. a. (exists_elim
         (d. g. (exists_intro
@@ -395,7 +510,43 @@ Schema lie_trotter (E : NormedSpace K) (complete : SupremumLaw K) (D : NormedSpa
     (kd : KeepsDomain K E D J (perturbed K E D J A V) T R) (b : Scalar) (b0 : 0 < b) (B : Scalar)
     (w : (Pi (h : Scalar) -> Scalar)) (r : RateBelow K w b B) (wW : GrowthBound K E W w) (wT : GrowthBound K E T w)
     (x : Vec E) : ProductFormula K E (splitStep K E P W) T b x :=
-  ((fn (B0 : 0 <= B) => (fn (pT : PowersBounded K E T b B) => (fn (pF : PowersBounded K E (splitStep K E P W) b B) => (fn (bW : BoundedUpTo K E W b B) => (fn (bT : BoundedUpTo K E T b B) => (fn (lF : FamilyLinear K E (splitStep K E P W)) => formula_from_powers em K E complete (splitStep K E P W) T sT b x (converges_everywhere K E (splitStep K E P W) T lF lT b B B0 pF pT (ImageOf K E D J) dense (fn (y : Vec E) (i : (ImageOf K E D J) y) => exists_elim (u. e. transport (Vec E) (z. PowersConverge K E (splitStep K E P W) T b z) (J u) y e (converges_along K E (splitStep K E P W) T lF sT b (fst b0) B B0 pF (J u) (agrees_along_path em K E complete (splitStep K E P W) T D J lF lT lJ b b0 (stepRate K M B) (step_rate_nonneg K M M0 B B0) (fn (h : Scalar) (h0 : 0 <= h) (j : h <= b) (u' : Vec D) => (fn (n : |J u'|_E <= |u'|_D) => split_step_bound em K E complete P lP sP c W lW sW T lT sT b B B0 bW bT (J u') (A u') (V (J u')) (gW (J u')) (gP u') (gT u') M (|u'|_D) (fle_eq K (|A u'|_E) (|A u'|_E) (1 * |u'|_D) (|u'|_D) (refl (|A u'|_E)) (rone_left Ring (|u'|_D)) ((fst (snd g)) u')) (fle_trans K (|V (J u')|_E) (M * |J u'|_E) (M * |u'|_D) (v (J u')) (fmul_le K (|J u'|_E) (|u'|_D) M M0 n)) h h0 j) (fle_eq K (|J u'|_E) (|J u'|_E) (1 * |u'|_D) (|u'|_D) (refl (|J u'|_E)) (rone_left Ring (|u'|_D)) ((fst g) u'))) (fn (u' : Vec D) => split_step_vanishes K E P lP c cP W T (J u') (A u') (V (J u')) (gW (J u')) (gP u') (gT u')) b (fst b0) (J u) (fn (s : Scalar) => (R s) u) (domain_path_continuous K E D J A lJ lA g V lV M M0 v T lT sT cT b B B0 bT R kd u) (fn (s : Scalar) (s0 : 0 <= s) (j : s <= b) => fst (((kd s) s0) u))))) i) x)) (fn (h : Scalar) => linear_compose K E E E (P h) (W h) (lP h) (lW h))) (values_from_powers K E T b B pT)) (values_from_powers K E W b B (powers_from_growth K E W w b B r wW))) (powers_from_growth K E (splitStep K E P W) w b B r (split_step_growth K E P c W w wW))) (powers_from_growth K E T w b B r wT))
+  ((fn (B0 : 0 <= B) =>
+      (fn (pT : PowersBounded K E T b B) =>
+         (fn (pF : PowersBounded K E (splitStep K E P W) b B) =>
+            (fn (bW : BoundedUpTo K E W b B) =>
+               (fn (bT : BoundedUpTo K E T b B) =>
+                  (fn (lF : FamilyLinear K E (splitStep K E P W)) =>
+                     formula_from_powers em K E complete (splitStep K E P W) T sT b x
+                       (converges_everywhere K E (splitStep K E P W) T lF lT b B B0 pF pT (ImageOf K E D J) dense
+                          (fn (y : Vec E) (i : (ImageOf K E D J) y) =>
+                             exists_elim
+                               (u. e.
+                                  transport (Vec E) (z. PowersConverge K E (splitStep K E P W) T b z) (J u) y e
+                                    (converges_along K E (splitStep K E P W) T lF sT b (fst b0) B B0 pF (J u)
+                                       (agrees_along_path em K E complete (splitStep K E P W) T D J lF lT lJ b b0
+                                          (stepRate K M B) (step_rate_nonneg K M M0 B B0)
+                                          (fn (h : Scalar) (h0 : 0 <= h) (j : h <= b) (u' : Vec D) =>
+                                             (fn (n : |J u'|_E <= |u'|_D) =>
+                                                split_step_bound em K E complete P lP sP c W lW sW T lT sT b B B0 bW
+                                                  bT (J u') (A u') (V (J u')) (gW (J u')) (gP u') (gT u') M (|u'|_D)
+                                                  (fle_eq K (|A u'|_E) (|A u'|_E) (1 * |u'|_D) (|u'|_D)
+                                                     (refl (|A u'|_E)) (rone_left Ring (|u'|_D)) ((fst (snd g)) u'))
+                                                  (fle_trans K (|V (J u')|_E) (M * |J u'|_E) (M * |u'|_D) (v (J u'))
+                                                     (fmul_le K (|J u'|_E) (|u'|_D) M M0 n)) h h0 j)
+                                               (fle_eq K (|J u'|_E) (|J u'|_E) (1 * |u'|_D) (|u'|_D) (refl (|J u'|_E))
+                                                  (rone_left Ring (|u'|_D)) ((fst g) u')))
+                                          (fn (u' : Vec D) =>
+                                             split_step_vanishes K E P lP c cP W T (J u') (A u') (V (J u'))
+                                               (gW (J u')) (gP u') (gT u')) b (fst b0) (J u)
+                                          (fn (s : Scalar) => (R s) u)
+                                          (domain_path_continuous K E D J A lJ lA g V lV M M0 v T lT sT cT b B B0 bT R
+                                             kd u)
+                                          (fn (s : Scalar) (s0 : 0 <= s) (j : s <= b) => fst (((kd s) s0) u))))) i)
+                          x)) (fn (h : Scalar) => linear_compose K E E E (P h) (W h) (lP h) (lW h)))
+                 (values_from_powers K E T b B pT))
+              (values_from_powers K E W b B (powers_from_growth K E W w b B r wW)))
+           (powers_from_growth K E (splitStep K E P W) w b B r (split_step_growth K E P c W w wW)))
+        (powers_from_growth K E T w b B r wT))
     (fle_trans K 0 1 B (fst (fzero_lt_one K))
       (((((snd r) zero) 0) (fle_refl K 0))
         (fle_eq K 0 (fnat K zero * 0) b b

@@ -47,7 +47,8 @@ End ;
 # b(c) is not zero if c > 0. b is a map from K to M.
 # Example: b(c) the cut of c.
 # Counterexample: the map b with b(c) = zero for all c.
-abbrevFm PositiveKept (K : OrderedField) (M : (LargeType 0)) (zero : M) (b(q : (rel (ring K))) : M) := (Forall (c : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) c)) -> (Not (Id M (b c) zero)))) ;
+abbrevFm PositiveKept (K : OrderedField) (M : (LargeType 0)) (zero : M) (b(q : (rel (ring K))) : M) :=
+  (Forall (c : (rel (ring K))) -> (Forall (p : (flt K (rzero (ring K)) c)) -> (Not (Id M (b c) zero)))) ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -63,8 +64,10 @@ End ;
 
 # The map b from K to M keeps sums and products of elements >= 0, sends 0 to zero and 1 to one, and sends no positive element to zero.
 # Example: b(c) the cut of c.
-abbrevFm OperationsKept (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M) :=
-  (Both (Both (SumsKept K M add b) (ProductsKept K M mul b)) (Both (Both (Id M (b (rzero (ring K))) zero) (Id M (b (rone (ring K))) one)) (PositiveKept K M zero b))) ;
+abbrevFm OperationsKept (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M)
+  (zero : M) (one : M) (b(q : (rel (ring K))) : M) :=
+  (Both (Both (SumsKept K M add b) (ProductsKept K M mul b))
+     (Both (Both (Id M (b (rzero (ring K))) zero) (Id M (b (rone (ring K))) one)) (PositiveKept K M zero b))) ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -79,12 +82,16 @@ abbrevFm EmbeddingFacts (G : PositiveNumbers) (b(q : Scalar) : numCarrier G) :=
 End ;
 
 # the same facts in terms of the operations. [WHY] As in difference_embedding.obt: stated for variables, so the two forms are compared here and not for the cuts.
-Schema facts_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M)
-    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one)) (h : (OperationsKept K M add mul zero one b))
+Schema facts_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M)
+  (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M)
+    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one))
+      (h : (OperationsKept K M add mul zero one b))
     : (EmbeddingFacts K (positiveNumbers M add mul sub inv zero one p q r) b) := h ;
 
-Schema interpolation_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M) (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M)
-    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one)) (h : (Interpolates K M (x. y. (SumOrder M add x y)) b))
+Schema interpolation_of_operations (K : OrderedField) (M : (LargeType 0)) (add(x : M) (y : M) : M)
+  (mul(x : M) (y : M) : M) (sub(x : M) (y : M) : M) (inv(x : M) : M) (zero : M) (one : M) (b(q : (rel (ring K))) : M)
+    (p : (AddLaws M add zero)) (q : (MulLaws M add mul zero one)) (r : (InvLaws M add mul sub inv zero one))
+      (h : (Interpolates K M (x. y. (SumOrder M add x y)) b))
     : (Interpolates K M (x. y. (numLe (positiveNumbers M add mul sub inv zero one p q r) x y)) b) := h ;
 
 Section (K : OrderedField) ;
@@ -399,7 +406,8 @@ Schema embed_agrees : AgreesFromZero K (Difference G) (q. embed K G b q) (numCar
   (fn (q : Scalar) (n : 0 <= q) => embed_nonneg irr K G b w q n) ;
 
 Schema embed_described
-    : DescribedFromZero K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q) (numCarrier G) (x. y. numLe G x y) (x. diffOf G x) (q. b q) :=
+    : DescribedFromZero K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q) (numCarrier G)
+      (x. y. numLe G x y) (x. diffOf G x) (q. b q) :=
   (both
     (OrderImage (Difference G) (diffZero G) (x. y. diffLe irr G x y) (numCarrier G) (x. y. numLe G x y)
       (x. diffOf G x))

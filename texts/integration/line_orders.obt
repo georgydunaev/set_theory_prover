@@ -13,7 +13,8 @@ open normed_signs K ;
 
 Schema line_integrates (I : (Pi (f : NumFun K Scalar) -> Scalar)) (v : GivesLineValues K I)
     : IntegratesIntervals K I :=
-  (fn (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) (s t : Scalar) (st : s <= t) (z : (Forall (u : Scalar) (n : Not (Both (s <= u) (u <= t))) -> g u = 0)) =>
+  (fn (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) (s t : Scalar) (st : s <= t)
+     (z : (Forall (u : Scalar) (n : Not (Both (s <= u) (u <= t))) -> g u = 0)) =>
     ((((((v g) b) s) t) st)
       (fn (u : Scalar) (h : Or (u < s) (t < u)) =>
         ((z u)

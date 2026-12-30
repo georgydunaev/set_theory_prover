@@ -86,7 +86,10 @@ open normed_signs K ;
 Schema simple_approximation (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))
     (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I) (f : NumFun K X)
     (i : IsIntegrable K X L I f)
-    : (Exists (U : (Pi (n : Nat) -> NumFun K X)) * Both (Forall (n : Nat) -> L (U n)) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (U n) x) (f x)))) :=
+    :
+      (Exists (U : (Pi (n : Nat) -> NumFun K X)) * Both (Forall (n : Nat) -> L (U n))
+         (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+            (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (U n) x) (f x)))) :=
   (exists_elim
     (J. j. (exists_elim
         (s. a. (exists_intro
@@ -241,7 +244,8 @@ Schema bump_product_is_bump (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBu
         a))
     p) ;
 Schema bump_products (E : NormedSpace K) : SimpleProducts K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) :=
-  (fn (f : NumFun K (Vec E)) (p : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (g : NumFun K (Vec E)) (q : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) =>
+  (fn (f : NumFun K (Vec E)) (p : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (g : NumFun K (Vec E))
+     (q : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) =>
     bump_product_is_bump K E f p g q) ;
 
 End ;

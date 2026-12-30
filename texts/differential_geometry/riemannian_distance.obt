@@ -47,7 +47,18 @@ Schema capped_grows (e a b z : Scalar) (z0 : 0 <= z) (h : a <= b + z) : cappedAt
 Schema below_length_numbers (d : Scalar) (d0 : 0 <= d) (D : Scalar) (D0 : 0 <= D) (A r y C C' X e : Scalar)
     (h : X <= d * A + d * (C * d + 0)) (a : A <= D * r) (l : |y - d * r| <= d * (C' * d + 0))
     (k : (C + D * C') * d <= e) : X <= D * y + e * d :=
-  ((fn (l1 : d * r <= y + d * (C' * d + 0)) => fle_trans K X (d * A + d * (C * d + 0)) (D * y + e * d) h (fle_trans K (d * A + d * (C * d + 0)) (D * (y + d * (C' * d + 0)) + d * (C * d + 0)) (D * y + e * d) (fle_add K (d * A) (D * (y + d * (C' * d + 0))) (d * (C * d + 0)) (fle_trans K (d * A) (D * (d * r)) (D * (y + d * (C' * d + 0))) (fle_eq K (d * A) (d * A) (d * (D * r)) (D * (d * r)) (refl (d * A)) (ring_mul_left_comm Ring d D r) (fmul_le K A (D * r) d d0 a)) (fmul_le K (d * r) (y + d * (C' * d + 0)) D D0 l1))) (fle_eq K (d * ((C + D * C') * d) + D * y) (D * (y + d * (C' * d + 0)) + d * (C * d + 0)) (d * e + D * y) (D * y + e * d) (calc d * ((C + D * C') * d) + D * y = D * (y + d * (C' * d + 0)) + d * (C * d + 0)  by algebra) (calc d * e + D * y = D * y + e * d  by algebra) (fle_add K (d * ((C + D * C') * d)) (d * e) (D * y) (fmul_le K ((C + D * C') * d) e d d0 k)))))
+  ((fn (l1 : d * r <= y + d * (C' * d + 0)) =>
+      fle_trans K X (d * A + d * (C * d + 0)) (D * y + e * d) h
+        (fle_trans K (d * A + d * (C * d + 0)) (D * (y + d * (C' * d + 0)) + d * (C * d + 0)) (D * y + e * d)
+           (fle_add K (d * A) (D * (y + d * (C' * d + 0))) (d * (C * d + 0))
+              (fle_trans K (d * A) (D * (d * r)) (D * (y + d * (C' * d + 0)))
+                 (fle_eq K (d * A) (d * A) (d * (D * r)) (D * (d * r)) (refl (d * A)) (ring_mul_left_comm Ring d D r)
+                    (fmul_le K A (D * r) d d0 a)) (fmul_le K (d * r) (y + d * (C' * d + 0)) D D0 l1)))
+           (fle_eq K (d * ((C + D * C') * d) + D * y) (D * (y + d * (C' * d + 0)) + d * (C * d + 0)) (d * e + D * y)
+              (D * y + e * d)
+              (calc d * ((C + D * C') * d) + D * y = D * (y + d * (C' * d + 0)) + d * (C * d + 0)  by algebra)
+              (calc d * e + D * y = D * y + e * d  by algebra)
+              (fle_add K (d * ((C + D * C') * d)) (d * e) (D * y) (fmul_le K ((C + D * C') * d) e d d0 k)))))
     (fle_eq K (-(y - d * r) + y) (d * r) (d * (C' * d + 0) + y) (y + d * (C' * d + 0))
       (calc -(y + (-(d * r))) + y = d * r by algebra)
       (calc d * (C' * d + 0) + y = y + d * (C' * d + 0) by algebra)
@@ -303,7 +314,27 @@ Schema local_outside (E : NormedSpace K) (p : Vec E) (r D : Scalar) (D0 : 0 <= D
     (M : Scalar) (M0 : 0 <= M) (mv : SpeedBelow K E c a b M) (rr : r + r = d) (e : Scalar) (e0 : 0 < e)
     (s0 : Scalar) (i0 : a <= s0) (j0 : s0 <= b) (r0 : 0 < r) (n : d <= |c s0 -_E p|_E)
     : LocallyRelated K (s. t. RadiusBelow K E p r D e c l a b s t) s0 :=
-  ((fn (far : r + r <= |c s0 -_E p|_E) => (fn (f0 : r <= |c s0 -_E p|_E) => exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. RadiusBelow K E p r D e c l a b s t) s0 d)) (inv (M + 1) * r) (both (0 < inv (M + 1) * r) (RelatedWithin K (s. t. RadiusBelow K E p r D e c l a b s t) s0 (inv (M + 1) * r)) (share_positive K M M0 r r0) (fn (t : Scalar) (h : |t - s0| < inv (M + 1) * r) => both (Forall (l' : s0 <= t) -> RadiusBelow K E p r D e c l a b s0 t) (Forall (l' : t <= s0) -> RadiusBelow K E p r D e c l a b t s0) (fn (w : s0 <= t) => radius_below_far K E p r D D0 c c' s l a b C C0 hc C' C0' hl gr e (fst e0) s0 t w (fn (i : a <= s0) (k : t <= b) => both (r <= |c s0 -_E p|_E) (r <= |c t -_E p|_E) f0 (stays_outside K E p c a b M M0 mv s0 t i0 j0 (fle_trans K a s0 t i0 w) k r h far))) (fn (w : t <= s0) => radius_below_far K E p r D D0 c c' s l a b C C0 hc C' C0' hl gr e (fst e0) t s0 w (fn (i : a <= t) (k : s0 <= b) => both (r <= |c t -_E p|_E) (r <= |c s0 -_E p|_E) (stays_outside K E p c a b M M0 mv s0 t i0 j0 i (fle_trans K t s0 b w j0) r h far) f0))))) (fle_trans K r (r + r) (|c s0 -_E p|_E) (fle_add_nonneg K r r (fst r0)) far))
+  ((fn (far : r + r <= |c s0 -_E p|_E) =>
+      (fn (f0 : r <= |c s0 -_E p|_E) =>
+         exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. RadiusBelow K E p r D e c l a b s t) s0 d))
+           (inv (M + 1) * r)
+           (both (0 < inv (M + 1) * r)
+              (RelatedWithin K (s. t. RadiusBelow K E p r D e c l a b s t) s0 (inv (M + 1) * r))
+              (share_positive K M M0 r r0)
+              (fn (t : Scalar) (h : |t - s0| < inv (M + 1) * r) =>
+                 both (Forall (l' : s0 <= t) -> RadiusBelow K E p r D e c l a b s0 t)
+                   (Forall (l' : t <= s0) -> RadiusBelow K E p r D e c l a b t s0)
+                   (fn (w : s0 <= t) =>
+                      radius_below_far K E p r D D0 c c' s l a b C C0 hc C' C0' hl gr e (fst e0) s0 t w
+                        (fn (i : a <= s0) (k : t <= b) =>
+                           both (r <= |c s0 -_E p|_E) (r <= |c t -_E p|_E) f0
+                             (stays_outside K E p c a b M M0 mv s0 t i0 j0 (fle_trans K a s0 t i0 w) k r h far)))
+                   (fn (w : t <= s0) =>
+                      radius_below_far K E p r D D0 c c' s l a b C C0 hc C' C0' hl gr e (fst e0) t s0 w
+                        (fn (i : a <= t) (k : s0 <= b) =>
+                           both (r <= |c t -_E p|_E) (r <= |c s0 -_E p|_E)
+                             (stays_outside K E p c a b M M0 mv s0 t i0 j0 i (fle_trans K t s0 b w j0) r h far)
+                             f0))))) (fle_trans K r (r + r) (|c s0 -_E p|_E) (fle_add_nonneg K r r (fst r0)) far))
     (fle_eq K d (r + r) (|c s0 -_E p|_E) (|c s0 -_E p|_E) (eq_sym Scalar (r + r) d rr)
       (refl (|c s0 -_E p|_E))
       n)) ;
@@ -554,7 +585,25 @@ Schema distance_separates (complete : SupremumLaw K) (E : NormedSpace K) (W : Se
     (d : Scalar) (h : RiemannianDistance K E W g p q d) : 0 < d :=
   (exists_elim
     (C. x1. (exists_elim
-        (e. x. ((fn (D0 : 0 < C + 1) => (fn (r0 : 0 < half * e) => distance_positive K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fn (x : Vec E) => inv (C + 1) * cappedRadius K E p (half * e) x) (fn (x' y' : Vec E) (L : Scalar) (i : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) x') y') L) => scaled_growth K (C + 1) D0 (cappedRadius K E p (half * e) x') (cappedRadius K E p (half * e) y') L (distance_from_p_grows em K complete E W g p (C + 1) (fst D0) e (dominates_from_bound K E W g p C (fst (fst x)) e (snd x)) (half * e) (fhalf_sum K e) r0 x' y' L i)) p q d h (radius_order K (inv (C + 1)) (finv_pos K (C + 1) D0) (cappedRadius K E p (half * e) p) (cappedRadius K E p (half * e) q) (fle_trans K (cappedRadius K E p (half * e) p) (|p -_E p|_E) 0 (capped_below K (half * e) (|p -_E p|_E)) (fle_of_eq K (|p -_E p|_E) 0 (norm_sub_itself K E p))) (capped_positive K (half * e) (|q -_E p|_E) r0 (different_apart K E p q n)))) (fhalf_of_pos K e (snd (fst x))))
+        (e. x.
+           ((fn (D0 : 0 < C + 1) =>
+               (fn (r0 : 0 < half * e) =>
+                  distance_positive K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
+                    (fn (x : Vec E) => inv (C + 1) * cappedRadius K E p (half * e) x)
+                    (fn (x' y' : Vec E) (L : Scalar)
+                       (i : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) x') y') L) =>
+                       scaled_growth K (C + 1) D0 (cappedRadius K E p (half * e) x')
+                         (cappedRadius K E p (half * e) y') L
+                         (distance_from_p_grows em K complete E W g p (C + 1) (fst D0) e
+                            (dominates_from_bound K E W g p C (fst (fst x)) e (snd x)) (half * e) (fhalf_sum K e) r0
+                            x' y' L i)) p q d h
+                    (radius_order K (inv (C + 1)) (finv_pos K (C + 1) D0) (cappedRadius K E p (half * e) p)
+                       (cappedRadius K E p (half * e) q)
+                       (fle_trans K (cappedRadius K E p (half * e) p) (|p -_E p|_E) 0
+                          (capped_below K (half * e) (|p -_E p|_E))
+                          (fle_of_eq K (|p -_E p|_E) 0 (norm_sub_itself K E p)))
+                       (capped_positive K (half * e) (|q -_E p|_E) r0 (different_apart K E p q n))))
+                 (fhalf_of_pos K e (snd (fst x))))
             (fadd_pos_right K C 1 (fst (fst x)) (fzero_lt_one K))))
         x1))
     low) ;
@@ -606,30 +655,22 @@ Schema distance_laws_from_bound (complete : SupremumLaw K) (E : NormedSpace K) (
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (low : (Forall (p : Vec E) (ip : W p) -> BoundedBelowNear K E W g p)) : DistanceLaws K E W g :=
   (fn (p : Vec E) (ip : W p) (q : Vec E) (d : Scalar) (h : RiemannianDistance K E W g p q d) =>
-    (both
-      (Both (0 <= d) (Both (Forall (e : d = 0) -> p =_E q) (Forall (e : p =_E q) -> d = 0)))
-      (Both
+    (proof show (Both (Both (0 <= d) (Both (Forall (e : d = 0) -> p =_E q) (Forall (e : p =_E q) -> d = 0))) (Both
         (Forall (d2 : Scalar) (k : RiemannianDistance K E W g q p d2) -> d = d2)
         (Forall (r : Vec E) (d2 : Scalar) (k : RiemannianDistance K E W g q r d2) (d3 : Scalar) (l : RiemannianDistance K E W g p r d3) ->
-          d3 <= d + d2))
-      (both (0 <= d)
-        (Both (Forall (e : d = 0) -> p =_E q) (Forall (e : p =_E q) -> d = 0))
-        (riemannian_distance_nonneg em K complete E W g m p q d h)
-        (both (Forall (e : d = 0) -> p =_E q) (Forall (e : p =_E q) -> d = 0)
-          (fn (e : d = 0) =>
+          d3 <= d + d2)))
+ by (proof show (Both (0 <= d) (Both (Forall (e : d = 0) -> p =_E q) (Forall (e : p =_E q) -> d = 0)))
+ by (riemannian_distance_nonneg em K complete E W g m p q d h)
+ and (fn (e : d = 0) =>
             (zero_distance_same em K complete E W g p ((low p) ip) q
               (transport Scalar (z. RiemannianDistance K E W g p q z) d 0 e h)))
-          (fn (e : p =_E q) =>
+ and (fn (e : p =_E q) =>
             (riemannian_distance_self em K complete E W g m p d
-              (transport (Vec E) (z. RiemannianDistance K E W g p z d) q p (eq_sym (Vec E) p q e) h)))))
-      (both
-        (Forall (d2 : Scalar) (k : RiemannianDistance K E W g q p d2) -> d = d2)
-        (Forall (r : Vec E) (d2 : Scalar) (k : RiemannianDistance K E W g q r d2) (d3 : Scalar) (l : RiemannianDistance K E W g p r d3) ->
-          d3 <= d + d2)
-        (fn (d2 : Scalar) (k : RiemannianDistance K E W g q p d2) =>
+              (transport (Vec E) (z. RiemannianDistance K E W g p z d) q p (eq_sym (Vec E) p q e) h))) qed)
+ and (fn (d2 : Scalar) (k : RiemannianDistance K E W g q p d2) =>
           riemannian_distance_symmetric em K complete E W g m p q d h d2 k)
-        (fn (r : Vec E) (d2 : Scalar) (k : RiemannianDistance K E W g q r d2) (d3 : Scalar) (l : RiemannianDistance K E W g p r d3) =>
-          riemannian_distance_triangle K E W g p q d h r d2 k d3 l)))) ;
+ and (fn (r : Vec E) (d2 : Scalar) (k : RiemannianDistance K E W g q r d2) (d3 : Scalar) (l : RiemannianDistance K E W g p r d3) =>
+          riemannian_distance_triangle K E W g p q d h r d2 k d3 l) qed)) ;
 Schema riemannian_metric (complete : SupremumLaw K) (n : Nat)
     (uc : UniqueChoice (PairOf K (normedPower K n) (normedPower K n)) (Vec (normedPower K n)))
     (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)

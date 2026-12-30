@@ -65,7 +65,8 @@ Schema rep_mk_val (x : C) : Id C (mk (val x)) x := (((snd (snd r)) (mk (val x)))
 
 End ;
 
-Section (D : type) (E(d : D)(e : D) : prop) (C : type) (val(x : C) : D) (mk(d : D) : C) (r : (Representatives D E C val mk)) (op(d : D)(e : D) : D) (c : (Congruent D E op)) ;
+Section (D : type) (E(d : D)(e : D) : prop) (C : type) (val(x : C) : D) (mk(d : D) : C)
+  (r : (Representatives D E C val mk)) (op(d : D)(e : D) : D) (c : (Congruent D E op)) ;
 
 # the operation on C is commutative
 Schema rep_lifted_comm (x y : C) : Id C (lifted D C val mk op x y) (lifted D C val mk op y x) :=
@@ -133,7 +134,8 @@ End ;
 
 # x (y + z) = x y + x z for the operations on C that belong to add and mul on D. It holds if add and mul are distributive up to the equivalence.
 # Example: the integers, with the sum and the product of pairs.
-abbrevFm LiftedDistributive (D : type) (C : type) (val(x : C) : D) (mk(d : D) : C) (add(d : D) (e : D) : D) (mul(d : D) (e : D) : D) (x : C) (y : C) (z : C) :=
+abbrevFm LiftedDistributive (D : type) (C : type) (val(x : C) : D) (mk(d : D) : C) (add(d : D) (e : D) : D)
+  (mul(d : D) (e : D) : D) (x : C) (y : C) (z : C) :=
   (Id C (lifted D C val mk mul x (lifted D C val mk add y z)) (lifted D C val mk add (lifted D C val mk mul x y) (lifted D C val mk mul x z))) ;
 
 Section (D : type) (E(d : D)(e : D) : prop) (C : type) (val(x : C) : D) (mk(d : D) : C) (r : (Representatives D E C val mk)) ;

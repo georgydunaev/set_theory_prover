@@ -275,7 +275,32 @@ Schema fatou (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) ->
     : (Exists (G : Scalar) * Both (IntegralIs K X L I f G) (G <= C)) :=
   (exists_elim
     (t. o. (exists_elim
-        (U. a. ((fn (c : (Forall (n : Nat) -> (-1) * U n <= C)) => exists_elim (G. s. exists_intro (G. Both (IntegralIs K X L I f G) (G <= C)) G (both (IntegralIs K X L I f G) (G <= C) (snd s) (tends_le K (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => C) G C (fst s) (tends_constant K C) c))) (monotone_convergence em K complete X L I w cc (fn (n : Nat) (x : X) => (-1) * (t n) x) (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => integral_is_multiple em K complete X L I w (-1) (t n) (U n) (fst (snd (a n)))) C c T null (fn (x : X) (p : Not (T x)) (n : Nat) => opposite_le K ((t (succ n)) x) ((t n) x) (tails_decrease K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) n)) f (fn (x : X) (p : Not (T x)) => tends_near K (fn (n : Nat) => (-1) * (t n) x) (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (t n) x) n) x) (f x) (transport Scalar (z. TendsTo K (fn (n : Nat) => (-1) * (t n) x) z) ((-1) * ((-1) * f x)) (f x) (calc (-1) * ((-1) * f x) = f x  by algebra) (tends_multiple K (-1) (fn (n : Nat) => (t n) x) ((-1) * f x) (tails_tend K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) ((-1) * f x) (tends_multiple K (-1) (fn (n : Nat) => (F n) x) (f x) ((l x) p))))) (fn (n : Nat) => refl ((fn (n : Nat) => (-1) * (t n) x) n)))))
+        (U. a.
+           ((fn (c : (Forall (n : Nat) -> (-1) * U n <= C)) =>
+               exists_elim
+                 (G. s.
+                    exists_intro (G. Both (IntegralIs K X L I f G) (G <= C)) G
+                      (both (IntegralIs K X L I f G) (G <= C) (snd s)
+                         (tends_le K (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => C) G C (fst s) (tends_constant K C)
+                            c)))
+                 (monotone_convergence em K complete X L I w cc (fn (n : Nat) (x : X) => (-1) * (t n) x)
+                    (fn (n : Nat) => (-1) * U n)
+                    (fn (n : Nat) => integral_is_multiple em K complete X L I w (-1) (t n) (U n) (fst (snd (a n)))) C
+                    c T null
+                    (fn (x : X) (p : Not (T x)) (n : Nat) =>
+                       opposite_le K ((t (succ n)) x) ((t n) x)
+                         (tails_decrease K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x)
+                            (fn (n : Nat) => ((fst (a n)) x) p) n)) f
+                    (fn (x : X) (p : Not (T x)) =>
+                       tends_near K (fn (n : Nat) => (-1) * (t n) x)
+                         (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (t n) x) n) x) (f x)
+                         (transport Scalar (z. TendsTo K (fn (n : Nat) => (-1) * (t n) x) z) ((-1) * ((-1) * f x))
+                            (f x) (calc (-1) * ((-1) * f x) = f x  by algebra)
+                            (tends_multiple K (-1) (fn (n : Nat) => (t n) x) ((-1) * f x)
+                               (tails_tend K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x)
+                                  (fn (n : Nat) => ((fst (a n)) x) p) ((-1) * f x)
+                                  (tends_multiple K (-1) (fn (n : Nat) => (F n) x) (f x) ((l x) p)))))
+                         (fn (n : Nat) => refl ((fn (n : Nat) => (-1) * (t n) x) n)))))
             (fn (n : Nat) =>
               (le_from K ((-1) * U n) C (J n + (fn (n : Nat) => (-1) * J n) n) (C + U n)
                 (fle_add_both K (J n) C ((fn (n : Nat) => (-1) * J n) n) (U n) (b n) (fst (snd (snd (a n)))))

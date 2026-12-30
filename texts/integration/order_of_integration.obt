@@ -35,7 +35,9 @@ Schema swapped_norm (E F : NormedSpace K) (p : XYPairs (Vec F) (Vec E))
     = norm (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p))
         by sym product_norm_is K E F (xyPair (Vec E) (Vec F) (snd p) (fst p)) ;
 Schema swapped_change (E F : NormedSpace K) (p q : XYPairs (Vec F) (Vec E))
-    : norm (normedProduct K E F) (nsub K (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p)) (xyPair (Vec E) (Vec F) (snd q) (fst q))) = norm (normedProduct K F E) (nsub K (normedProduct K F E) p q) :=
+    : norm (normedProduct K E F)
+      (nsub K (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p)) (xyPair (Vec E) (Vec F) (snd q) (fst q)))
+      = norm (normedProduct K F E) (nsub K (normedProduct K F E) p q) :=
   calc norm (normedProduct K E F) (nsub K (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p)) (xyPair (Vec E) (Vec F) (snd q) (fst q)))
     = |snd p -_E snd q|_E + |fst p -_F fst q|_F
         by pair_change K E F (snd p) (snd q) (fst p) (fst q)
@@ -49,7 +51,9 @@ Schema swapped_slope (E F : NormedSpace K) (f : NumFun K (XYPairs (Vec E) (Vec F
     (fle_eq K
       (|(swapped K (Vec E) (Vec F) f) p - (swapped K (Vec E) (Vec F) f) q|)
       (|(swapped K (Vec E) (Vec F) f) p - (swapped K (Vec E) (Vec F) f) q|)
-      (N * norm (normedProduct K E F) (nsub K (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p)) (xyPair (Vec E) (Vec F) (snd q) (fst q))))
+      (N * norm (normedProduct K E F)
+         (nsub K (normedProduct K E F) (xyPair (Vec E) (Vec F) (snd p) (fst p))
+            (xyPair (Vec E) (Vec F) (snd q) (fst q))))
       (N * norm (normedProduct K F E) (nsub K (normedProduct K F E) p q))
       (refl (|(swapped K (Vec E) (Vec F) f) p - (swapped K (Vec E) (Vec F) f) q|))
       (eq_map (el Group) (el Group) (z. N * z)
@@ -224,7 +228,8 @@ open normed_signs K ;
 # Example: K = R and the usual integral I.
 # Counterexample: K = R and I g = g(0): for g(u) = tent(2 u) this is 1, and its integral is 1/2.
 abbrevFm IntegratesIntervals (I : (Pi (f : NumFun K Scalar) -> Scalar)) :=
-  (Forall (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) (s t : Scalar) (st : s <= t) (z : (Forall (u : Scalar) (n : Not (Both (s <= u) (u <= t))) -> g u = 0)) ->
+  (Forall (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) (s t : Scalar) (st : s <= t)
+     (z : (Forall (u : Scalar) (n : Not (Both (s <= u) (u <= t))) -> g u = 0)) ->
     IsIntegral K g s t (I g)) ;
 
 # For the point p = (t, y) of K x F, where F is a normed space: if a <= t <= b, then z is the integral of x -> f(x, y) from a to t; for each other t,
@@ -337,7 +342,10 @@ Schema growth_slope_numbers (N d c : Scalar) : N * d * c = N * c * d :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (F : (NormedSpace K)) (f : (NumFun K (XYPairs (rel (ring K)) (el (vecs F))))) (a : (rel (ring K))) (b : (rel (ring K))) (G : (NumFun K (XYPairs (rel (ring K)) (el (vecs F))))) (up : (Forall (p : (XYPairs (rel (ring K)) (el (vecs F)))) -> (IsIntegralUpTo K F f a b p (G p)))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (F : (NormedSpace K))
+  (f : (NumFun K (XYPairs (rel (ring K)) (el (vecs F))))) (a : (rel (ring K))) (b : (rel (ring K)))
+  (G : (NumFun K (XYPairs (rel (ring K)) (el (vecs F)))))
+  (up : (Forall (p : (XYPairs (rel (ring K)) (el (vecs F)))) -> (IsIntegralUpTo K F f a b p (G p)))) ;
 open normed_signs K ;
 
 Schema up_to_slope (N : Scalar) (N0 : 0 <= N) (s1 : BumpSlope K (normedProduct K (fieldNormed K) F) f N)
@@ -449,8 +457,53 @@ Schema total_at_time (complete : SupremumLaw K) (F : NormedSpace K) (f : NumFun 
     (s1 : BumpSlope K (normedProduct K (fieldNormed K) F) f N) (R : Scalar) (R0 : 0 <= R)
     (v : VanishesFrom K (normedProduct K (fieldNormed K) F) f R) (J : (Pi (f : NumFun K (Vec F)) -> Scalar))
     (T : BumpIntegral K F J) (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b)
-    : |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J (slice K Scalar (Vec F) f s)| <= (t - s) * (N * J (fn (y : Vec F) => plateau K F R y) * (t - s) + 0) :=
-  ((fn (bt : IsBump K F (slice K Scalar (Vec F) G t)) => (fn (bs : IsBump K F (slice K Scalar (Vec F) G s)) => (fn (d : Both (IsBump K F (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y)) (J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) = J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s))) => (fn (m : Both (IsBump K F (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)) (J (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) = (t - s) * J (slice K Scalar (Vec F) f s))) => fle_eq K (|J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) - J (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)|) (|J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J (slice K Scalar (Vec F) f s)|) (N * (t - s) * (t - s) * J (fn (y : Vec F) => plateau K F R y)) ((t - s) * (N * J (fn (y : Vec F) => plateau K F R y) * (t - s) + 0)) (calc |J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) - J (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)| = |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - J (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)| by snd d = |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J (slice K Scalar (Vec F) f s)| by snd m) (primitive_numbers K N (t - s) (J (fn (y : Vec F) => plateau K F R y))) (bump_near K F J T (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) (fn (y : Vec F) => plateau K F R y) (N * (t - s) * (t - s)) (fst d) (fst m) (plateau_is_bump K F R R0) (fn (y : Vec F) => below_with_plateau K F (fn (y : Vec F) => plateau K F R y) R (plateau_within K F R) (|(fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) y - (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) y|) (N * (t - s) * (t - s)) (fmul_nonneg K (N * (t - s)) (t - s) (fmul_nonneg K N (t - s) N0 (fsub_nonneg K s t j)) (fsub_nonneg K s t j)) y (up_to_first_order em K complete F f a b G up N N0 s1 s t i j k y) (fn (h : R <= |y|_F) => first_order_vanishes K ((slice K Scalar (Vec F) G t) y) ((slice K Scalar (Vec F) G s) y) ((slice K Scalar (Vec F) f s) y) (t - s) (((up_to_vanishes em K complete F f a b G up R R0 v t (fle_trans K a s t i j) k) y) h) (((up_to_vanishes em K complete F f a b G up R R0 v s i (fle_trans K s t b j k)) y) h) (((slice_vanishes K (fieldNormed K) F f R v s) y) h))))) (simple_multiple K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (t - s) (slice K Scalar (Vec F) f s) (bump_slice K (fieldNormed K) F f bf s))) (simple_difference K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G t) bt (slice K Scalar (Vec F) G s) bs)) (up_to_bump em K complete F f a b G up N N0 s1 R R0 v s i (fle_trans K s t b j k)))
+    : |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J (slice K Scalar (Vec F) f s)| <=
+      (t - s) * (N * J (fn (y : Vec F) => plateau K F R y) * (t - s) + 0) :=
+  ((fn (bt : IsBump K F (slice K Scalar (Vec F) G t)) =>
+      (fn (bs : IsBump K F (slice K Scalar (Vec F) G s)) =>
+         (fn
+            (d : Both (IsBump K F (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y))
+               (J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) = J
+                  (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s))) =>
+            (fn
+               (m : Both (IsBump K F (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y))
+                  (J (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) = (t - s) * J
+                     (slice K Scalar (Vec F) f s))) =>
+               fle_eq K
+                 (|J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) - J
+                    (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)|)
+                 (|J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J
+                    (slice K Scalar (Vec F) f s)|) (N * (t - s) * (t - s) * J (fn (y : Vec F) => plateau K F R y))
+                 ((t - s) * (N * J (fn (y : Vec F) => plateau K F R y) * (t - s) + 0))
+                 (calc |J (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) - J
+                    (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)|
+                    = |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - J
+                      (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y)| by snd d
+                    = |J (slice K Scalar (Vec F) G t) - J (slice K Scalar (Vec F) G s) - (t - s) * J
+                      (slice K Scalar (Vec F) f s)| by snd m)
+                 (primitive_numbers K N (t - s) (J (fn (y : Vec F) => plateau K F R y)))
+                 (bump_near K F J T
+                    (fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y)
+                    (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) (fn (y : Vec F) => plateau K F R y)
+                    (N * (t - s) * (t - s)) (fst d) (fst m) (plateau_is_bump K F R R0)
+                    (fn (y : Vec F) =>
+                       below_with_plateau K F (fn (y : Vec F) => plateau K F R y) R (plateau_within K F R)
+                         (|(fn (y : Vec F) => (slice K Scalar (Vec F) G t) y - (slice K Scalar (Vec F) G s) y) y -
+                            (fn (y : Vec F) => (t - s) * (slice K Scalar (Vec F) f s) y) y|) (N * (t - s) * (t - s))
+                         (fmul_nonneg K (N * (t - s)) (t - s) (fmul_nonneg K N (t - s) N0 (fsub_nonneg K s t j))
+                            (fsub_nonneg K s t j)) y
+                         (up_to_first_order em K complete F f a b G up N N0 s1 s t i j k y)
+                         (fn (h : R <= |y|_F) =>
+                            first_order_vanishes K ((slice K Scalar (Vec F) G t) y) ((slice K Scalar (Vec F) G s) y)
+                              ((slice K Scalar (Vec F) f s) y) (t - s)
+                              (((up_to_vanishes em K complete F f a b G up R R0 v t (fle_trans K a s t i j) k) y) h)
+                              (((up_to_vanishes em K complete F f a b G up R R0 v s i (fle_trans K s t b j k)) y) h)
+                              (((slice_vanishes K (fieldNormed K) F f R v s) y) h)))))
+              (simple_multiple K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (t - s)
+                 (slice K Scalar (Vec F) f s) (bump_slice K (fieldNormed K) F f bf s)))
+           (simple_difference K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G t)
+              bt (slice K Scalar (Vec F) G s) bs))
+        (up_to_bump em K complete F f a b G up N N0 s1 R R0 v s i (fle_trans K s t b j k)))
     (up_to_bump em K complete F f a b G up N N0 s1 R R0 v t (fle_trans K a s t i j) k)) ;
 Schema total_primitive (complete : SupremumLaw K) (F : NormedSpace K) (f : NumFun K (XYPairs Scalar (Vec F)))
     (bf : IsBump K (normedProduct K (fieldNormed K) F) f) (a b : Scalar) (G : NumFun K (XYPairs Scalar (Vec F)))
@@ -520,7 +573,49 @@ Schema both_orders_from (complete : SupremumLaw K) (F : NormedSpace K) (f : NumF
     (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J) (I : (Pi (f : NumFun K Scalar) -> Scalar))
     (S : BumpIntegral K (fieldNormed K) I) (all : IntegratesIntervals K I)
     : iterated K Scalar (Vec F) I J f = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) :=
-  ((fn (g0 : J (slice K Scalar (Vec F) G (-R)) = 0) => (fn (gb : J (slice K Scalar (Vec F) G R) = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f)) => (calc iterated K Scalar (Vec F) I J f = J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) by integral_unique em K complete (partialIntegral K Scalar (Vec F) J f) (-R) R (interval_around K R R0) (I (partialIntegral K Scalar (Vec F) J f)) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R))) ((((((all (partialIntegral K Scalar (Vec F) J f)) (partial_bump K (fieldNormed K) F J T f bf)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (partialIntegral K Scalar (Vec F) J f) R (partial_vanishes K (fieldNormed K) F J T f R v) u n)) (exists_intro (F'. Both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) F' (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = F' R - F' (-R))) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) R - (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R)) (total_primitive em K complete F f bf (-R) R G up N N0 s1 R R0 v J T) (refl (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)))))) = J (slice K Scalar (Vec F) G R) - 0 by g0 = J (slice K Scalar (Vec F) G R)  by algebra = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) by gb)) (snd (simple_same K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G R) (up_to_bump em K complete F f (-R) R G up N N0 s1 R R0 v R (interval_around K R R0) (fle_refl K R)) (partialIntegral K (Vec F) Scalar I (swapped K Scalar (Vec F) f)) (fn (y : Vec F) => integral_unique em K complete (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) (-R) R (interval_around K R R0) ((slice K Scalar (Vec F) G R) y) (I (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (up_to_at K F f (-R) R G up R y (interval_around K R R0) (fle_refl K R)) ((((((all (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (column_is_bump K F f bf y)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) R (slice_vanishes K F (fieldNormed K) (swapped K Scalar (Vec F) f) R (swapped_vanishes K (fieldNormed K) F f R v) y) u n))))))
+  ((fn (g0 : J (slice K Scalar (Vec F) G (-R)) = 0) =>
+      (fn (gb : J (slice K Scalar (Vec F) G R) = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f)) =>
+         (calc iterated K Scalar (Vec F) I J f
+            = J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) by integral_unique em K complete
+              (partialIntegral K Scalar (Vec F) J f) (-R) R (interval_around K R R0)
+              (I (partialIntegral K Scalar (Vec F) J f))
+              (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)))
+              ((((((all (partialIntegral K Scalar (Vec F) J f)) (partial_bump K (fieldNormed K) F J T f bf)) (-R)) R)
+                  (interval_around K R R0))
+                 (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) =>
+                    outside_interval K (partialIntegral K Scalar (Vec F) J f) R
+                      (partial_vanishes K (fieldNormed K) F J T f R v) u n))
+              (exists_intro
+                 (F'.
+                    Both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) F' (-R) R)
+                      (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = F' R - F' (-R)))
+                 (fn (t : Scalar) => J (slice K Scalar (Vec F) G t))
+                 (both
+                    (IsPrimitive K (partialIntegral K Scalar (Vec F) J f)
+                       (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R) R)
+                    (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) =
+                       (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) R -
+                       (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R))
+                    (total_primitive em K complete F f bf (-R) R G up N N0 s1 R R0 v J T)
+                    (refl (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R))))))
+            = J (slice K Scalar (Vec F) G R) - 0 by g0
+            = J (slice K Scalar (Vec F) G R) by algebra
+            = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) by gb))
+        (snd
+           (simple_same K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G R)
+              (up_to_bump em K complete F f (-R) R G up N N0 s1 R R0 v R (interval_around K R R0) (fle_refl K R))
+              (partialIntegral K (Vec F) Scalar I (swapped K Scalar (Vec F) f))
+              (fn (y : Vec F) =>
+                 integral_unique em K complete (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) (-R) R
+                   (interval_around K R R0) ((slice K Scalar (Vec F) G R) y)
+                   (I (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y))
+                   (up_to_at K F f (-R) R G up R y (interval_around K R R0) (fle_refl K R))
+                   ((((((all (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (column_is_bump K F f bf y))
+                         (-R)) R) (interval_around K R R0))
+                      (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) =>
+                         outside_interval K (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) R
+                           (slice_vanishes K F (fieldNormed K) (swapped K Scalar (Vec F) f) R
+                              (swapped_vanishes K (fieldNormed K) F f R v) y) u n))))))
     (bump_zero_integral K F J T (slice K Scalar (Vec F) G (-R))
       (fn (y : Vec F) =>
         (integral_at_point em K complete

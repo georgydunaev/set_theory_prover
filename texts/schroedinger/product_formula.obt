@@ -49,7 +49,9 @@ Schema steps_add_up (E : NormedSpace K) (F : Fun K E E) (l : IsLinear K E E F) (
     (e : Scalar)
     (c : (Forall (k j : Nat) (i : Id Nat (nadd (succ k) j) N) -> IsNear K E e (F ((iterates K E T f) j)) (T ((iterates K E T f) j))))
     (n : Nat)
-    : (Forall (m : Nat) (i : Id Nat (nadd m n) N) -> IsNear K E (fnat K n * (B * e)) ((iterates K E F ((iterates K E F f) n)) m) ((iterates K E F ((iterates K E T f) n)) m)) :=
+    :
+      (Forall (m : Nat) (i : Id Nat (nadd m n) N) -> IsNear K E (fnat K n * (B * e))
+         ((iterates K E F ((iterates K E F f) n)) m) ((iterates K E F ((iterates K E T f) n)) m)) :=
   (nat_rec
     (n. (Forall (m : Nat) (i : Id Nat (nadd m n) N) ->
         (IsNear K E (fnat K n * (B * e))
@@ -167,7 +169,33 @@ Schema converges_along (E : NormedSpace K) (F T : TimeFamily K E) (l : FamilyLin
               d
               (both (0 < d) (PowersNear K E F T b f e d) (fst q)
                 (fn (n : Nat) (h : Scalar) (h0 : 0 <= h) (i : h <= d) (j : fnat K n * h <= b) =>
-                  ((fn (part : (Forall (m k : Nat) (g : Id Nat (nadd m k) n) -> fnat K m * h <= b)) => fle_trans K (|(iterates K E (F h) f) n -_E (iterates K E (T h) f) n|_E) (fnat K n * (B * (h * c))) e (((steps_add_up K E (F h) (l h) (T h) f n B B0 (fn (m k : Nat) (g : Id Nat (nadd m k) n) => (((p m) h) h0) (((part m) k) g)) (h * c) (fn (k j : Nat) (g : Id Nat (nadd (succ k) j) n) => near_replaced K E (h * c) ((F h) ((T (fnat K j * h)) f)) ((F h) ((iterates K E (T h) f) j)) ((T h) ((T (fnat K j * h)) f)) ((T h) ((iterates K E (T h) f) j)) (eq_map (Vec E) (Vec E) (z. (F h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (eq_map (Vec E) (Vec E) (z. (T h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (((((((snd q) h) h0) i) (fnat K j * h)) (count_nonneg K j h h0)) (((part j) (succ k)) (eq_trans Nat (nadd j (succ k)) (nadd (succ k) j) n (nadd_comm j (succ k)) g)))) n) zero) (nadd_zero_left n)) (fle_trans K (fnat K n * (B * (h * c))) (b * B * c) e (fle_eq K (fnat K n * h * (B * c)) (fnat K n * (B * (h * c))) (b * (B * c)) (b * B * c) (calc fnat K n * h * (B * c) = fnat K n * (B * (h * c))  by algebra) (calc b * (B * c) = b * B * c  by algebra) (fmul_le_right K (fnat K n * h) b (B * c) (fmul_nonneg K B c B0 (fst (fst r))) j)) (snd r)))
+                  ((fn (part : (Forall (m k : Nat) (g : Id Nat (nadd m k) n) -> fnat K m * h <= b)) =>
+                      fle_trans K (|(iterates K E (F h) f) n -_E (iterates K E (T h) f) n|_E)
+                        (fnat K n * (B * (h * c))) e
+                        (((steps_add_up K E (F h) (l h) (T h) f n B B0
+                             (fn (m k : Nat) (g : Id Nat (nadd m k) n) => (((p m) h) h0) (((part m) k) g)) (h * c)
+                             (fn (k j : Nat) (g : Id Nat (nadd (succ k) j) n) =>
+                                near_replaced K E (h * c) ((F h) ((T (fnat K j * h)) f))
+                                  ((F h) ((iterates K E (T h) f) j)) ((T h) ((T (fnat K j * h)) f))
+                                  ((T h) ((iterates K E (T h) f) j))
+                                  (eq_map (Vec E) (Vec E) (z. (F h) z) ((T (fnat K j * h)) f)
+                                     ((iterates K E (T h) f) j)
+                                     (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f)
+                                        (power_of_semigroup K E T s h h0 f j)))
+                                  (eq_map (Vec E) (Vec E) (z. (T h) z) ((T (fnat K j * h)) f)
+                                     ((iterates K E (T h) f) j)
+                                     (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f)
+                                        (power_of_semigroup K E T s h h0 f j)))
+                                  (((((((snd q) h) h0) i) (fnat K j * h)) (count_nonneg K j h h0))
+                                     (((part j) (succ k))
+                                        (eq_trans Nat (nadd j (succ k)) (nadd (succ k) j) n (nadd_comm j (succ k))
+                                           g)))) n) zero) (nadd_zero_left n))
+                        (fle_trans K (fnat K n * (B * (h * c))) (b * B * c) e
+                           (fle_eq K (fnat K n * h * (B * c)) (fnat K n * (B * (h * c))) (b * (B * c)) (b * B * c)
+                              (calc fnat K n * h * (B * c) = fnat K n * (B * (h * c))  by algebra)
+                              (calc b * (B * c) = b * B * c  by algebra)
+                              (fmul_le_right K (fnat K n * h) b (B * c) (fmul_nonneg K B c B0 (fst (fst r))) j))
+                           (snd r)))
                     (fn (m k : Nat) (g : Id Nat (nadd m k) n) =>
                       (fle_trans K (fnat K m * h) (fnat K (nadd m k) * h) b (fewer_steps K h h0 m k)
                         (fle_eq K (fnat K n * h) (fnat K (nadd m k) * h) b b
@@ -192,7 +220,25 @@ Schema converges_everywhere (E : NormedSpace K) (F T : TimeFamily K E) (l : Fami
                   d
                   (both (0 < d) (PowersNear K E F T b x e d) (fst c)
                     (fn (n : Nat) (h : Scalar) (h0 : 0 <= h) (i : h <= d) (j : fnat K n * h <= b) =>
-                      ((fn (near : IsNear K E t x u) => fle_eq K (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E) (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E) (half * (half * e) + half * e + half * (half * e)) e (refl (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E)) (three_parts K e) (near_trans K E (half * (half * e) + half * e) (half * (half * e)) ((iterates K E (F h) x) n) ((iterates K E (T h) u) n) ((iterates K E (T h) x) n) (near_trans K E (half * (half * e)) (half * e) ((iterates K E (F h) x) n) ((iterates K E (F h) u) n) ((iterates K E (T h) u) n) (fle_trans K (|(iterates K E (F h) x) n -_E (iterates K E (F h) u) n|_E) (B * t) (half * (half * e)) (near_through K E (operatorPower K E (F h) n) (power_linear K E (F h) (l h) n) B B0 ((((p n) h) h0) j) t x u near) (snd s)) ((((((snd c) n) h) h0) i) j)) (near_flip K E (half * (half * e)) ((iterates K E (T h) x) n) ((iterates K E (T h) u) n) (fle_trans K (|(iterates K E (T h) x) n -_E (iterates K E (T h) u) n|_E) (B * t) (half * (half * e)) (near_through K E (operatorPower K E (T h) n) (power_linear K E (T h) (k h) n) B B0 ((((q n) h) h0) j) t x u near) (snd s)))))
+                      ((fn (near : IsNear K E t x u) =>
+                          fle_eq K (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E)
+                            (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E)
+                            (half * (half * e) + half * e + half * (half * e)) e
+                            (refl (|(iterates K E (F h) x) n -_E (iterates K E (T h) x) n|_E)) (three_parts K e)
+                            (near_trans K E (half * (half * e) + half * e) (half * (half * e))
+                               ((iterates K E (F h) x) n) ((iterates K E (T h) u) n) ((iterates K E (T h) x) n)
+                               (near_trans K E (half * (half * e)) (half * e) ((iterates K E (F h) x) n)
+                                  ((iterates K E (F h) u) n) ((iterates K E (T h) u) n)
+                                  (fle_trans K (|(iterates K E (F h) x) n -_E (iterates K E (F h) u) n|_E) (B * t)
+                                     (half * (half * e))
+                                     (near_through K E (operatorPower K E (F h) n) (power_linear K E (F h) (l h) n) B
+                                        B0 ((((p n) h) h0) j) t x u near) (snd s)) ((((((snd c) n) h) h0) i) j))
+                               (near_flip K E (half * (half * e)) ((iterates K E (T h) x) n)
+                                  ((iterates K E (T h) u) n)
+                                  (fle_trans K (|(iterates K E (T h) x) n -_E (iterates K E (T h) u) n|_E) (B * t)
+                                     (half * (half * e))
+                                     (near_through K E (operatorPower K E (T h) n) (power_linear K E (T h) (k h) n) B
+                                        B0 ((((q n) h) h0) j) t x u near) (snd s)))))
                         (near_flip K E t u x (snd g)))))))
               ((((a u) (fst g)) (half * e)) (fhalf_of_pos K e e0))))
           (((dense x) t) (fst s))))
@@ -353,7 +399,13 @@ Schema step_moves (E : NormedSpace K) (F T : TimeFamily K E) (D : NormedSpace K)
     (l : FamilyLinear K E F) (k : FamilyLinear K E T) (m : IsLinear K D E J) (h : Scalar) (u u' : Vec D)
     (e e' : Scalar) (n : StepNear K E F T e h (J u')) (n' : StepNear K E F T e' h (J (u -_D u')))
     : StepNear K E F T (e + e') h (J u) :=
-  ((fn (split : (Forall (L : Fun K E E) (l : IsLinear K E E L) -> L (J u') +_E L (J (u -_D u')) =_E L (J u))) => fle_eq K (|(F h) (J u) -_E (T h) (J u)|_E) (|(F h) (J u) -_E (T h) (J u)|_E) (h * e + h * e') (h * (e + e')) (refl (|(F h) (J u) -_E (T h) (J u)|_E)) (calc h * e + h * e' = h * (e + e')  by algebra) (near_replaced K E (h * e + h * e') ((F h) (J u') +_E (F h) (J (u -_D u'))) ((F h) (J u)) ((T h) (J u') +_E (T h) (J (u -_D u'))) ((T h) (J u)) ((split (F h)) (l h)) ((split (T h)) (k h)) (near_sum K E (h * e) (h * e') ((F h) (J u')) ((T h) (J u')) ((F h) (J (u -_D u'))) ((T h) (J (u -_D u'))) n n')))
+  ((fn (split : (Forall (L : Fun K E E) (l : IsLinear K E E L) -> L (J u') +_E L (J (u -_D u')) =_E L (J u))) =>
+      fle_eq K (|(F h) (J u) -_E (T h) (J u)|_E) (|(F h) (J u) -_E (T h) (J u)|_E) (h * e + h * e') (h * (e + e'))
+        (refl (|(F h) (J u) -_E (T h) (J u)|_E)) (calc h * e + h * e' = h * (e + e')  by algebra)
+        (near_replaced K E (h * e + h * e') ((F h) (J u') +_E (F h) (J (u -_D u'))) ((F h) (J u))
+           ((T h) (J u') +_E (T h) (J (u -_D u'))) ((T h) (J u)) ((split (F h)) (l h)) ((split (T h)) (k h))
+           (near_sum K E (h * e) (h * e') ((F h) (J u')) ((T h) (J u')) ((F h) (J (u -_D u'))) ((T h) (J (u -_D u')))
+              n n')))
     (fn (L : Fun K E E) (l : IsLinear K E E L) =>
       (calc L (J u') +_E L (J (u -_D u'))
         =_E (fn (x : Vec D) => L (J x)) (u' +_D (u -_D u'))
@@ -376,7 +428,27 @@ Schema small_at_point (E : NormedSpace K) (complete : SupremumLaw K) (F T : Time
     (d. g. (exists_elim
         (t. a. (exists_elim
             (y. n. (exists_elim
-                (x. i. ((fn (all : (Forall (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (o : |r - s| < y) -> StepsBelow K E F T (J (q r)) e x)) => exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. SomewhereSmall K E F T D J q b e s t) s d)) y (both (0 < y) (RelatedWithin K (s. t. SomewhereSmall K E F T D J q b e s t) s y) (fst n) (fn (t' : Scalar) (o : |t' - s| < y) => both (Forall (l : s <= t') -> SomewhereSmall K E F T D J q b e s t') (Forall (l : t' <= s) -> SomewhereSmall K E F T D J q b e t' s) (fn (p : s <= t') => exists_intro (d. Both (0 < d) (SmallBetween K E F T D J q b e s t' d)) x (both (0 < x) (SmallBetween K E F T D J q b e s t' x) (fst i) (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (f : s <= r) (f' : r <= t') => (((all r) r0) rb) (later_near K s t' y (fst n) o r f f')))) (fn (p : t' <= s) => exists_intro (d. Both (0 < d) (SmallBetween K E F T D J q b e t' s d)) x (both (0 < x) (SmallBetween K E F T D J q b e t' s x) (fst i) (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (f : t' <= r) (f' : r <= s) => (((all r) r0) rb) (earlier_near K s t' y (fst n) o r f f')))))))
+                (x. i.
+                   ((fn
+                       (all :
+                          (Forall (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (o : |r - s| < y) -> StepsBelow K E F T
+                             (J (q r)) e x)) =>
+                       exists_intro
+                         (d. Both (0 < d) (RelatedWithin K (s. t. SomewhereSmall K E F T D J q b e s t) s d)) y
+                         (both (0 < y) (RelatedWithin K (s. t. SomewhereSmall K E F T D J q b e s t) s y) (fst n)
+                            (fn (t' : Scalar) (o : |t' - s| < y) =>
+                               both (Forall (l : s <= t') -> SomewhereSmall K E F T D J q b e s t')
+                                 (Forall (l : t' <= s) -> SomewhereSmall K E F T D J q b e t' s)
+                                 (fn (p : s <= t') =>
+                                    exists_intro (d. Both (0 < d) (SmallBetween K E F T D J q b e s t' d)) x
+                                      (both (0 < x) (SmallBetween K E F T D J q b e s t' x) (fst i)
+                                         (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (f : s <= r) (f' : r <= t') =>
+                                            (((all r) r0) rb) (later_near K s t' y (fst n) o r f f'))))
+                                 (fn (p : t' <= s) =>
+                                    exists_intro (d. Both (0 < d) (SmallBetween K E F T D J q b e t' s d)) x
+                                      (both (0 < x) (SmallBetween K E F T D J q b e t' s x) (fst i)
+                                         (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (f : t' <= r) (f' : r <= s) =>
+                                            (((all r) r0) rb) (earlier_near K s t' y (fst n) o r f f')))))))
                     (fn (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (o : |r - s| < y) (h : Scalar) (h0 : 0 <= h) (f : h <= x) =>
                       (fle_eq K
                         (|(F h) (J (q r)) -_E (T h) (J (q r))|_E)

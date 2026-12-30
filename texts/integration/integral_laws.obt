@@ -14,7 +14,9 @@
 # Premises: excluded middle and the supremum law. The proofs use the integral by two sequences (major.obt, integral_unique.obt).
 use "integral_unique.obt";
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema integral_is_simple (f : NumFun K X) (Lf : L f) : IntegralIs K X L I f (I f) :=
@@ -95,7 +97,9 @@ Schema integral_is_monotone_outside (T : (Pi (x : X) -> prop)) (null : IsNull K 
                         V
                         Q
                         (fst b)
-                        (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) (k : SumsBounded K (fn (n : Nat) => (Q n) x)) =>
+                        (fn (x : X)
+                           (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x))
+                           (k : SumsBounded K (fn (n : Nat) => (Q n) x)) =>
                           ((d x)
                             (fn (t : T x) =>
                               ((((snd z) x) t)
@@ -180,7 +184,21 @@ Schema integral_has_abs (f : NumFun K X) (J : Scalar) (j : IntegralIs K X L I f 
     : IsIntegrable K X L I (fn (x : X) => |f x|) :=
   (exists_elim
     (W'. o. (exists_elim
-        (P. a. ((fn (r : MajorSeries K X L I (fn (x : X) => |f x|) (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P) => exists_elim (H. s. exists_intro (J. IntegralIs K X L I (fn (x : X) => |f x|) J) H (integral_of_series em K complete X L I w (fn (x : X) => |f x|) (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P r H s)) (major_exists em K complete X L I w (fn (x : X) => |f x|) (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P r))
+        (P. a.
+           ((fn
+               (r : MajorSeries K X L I (fn (x : X) => |f x|)
+                  (fn (n : Nat) (x : X) =>
+                     |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P) =>
+               exists_elim
+                 (H. s.
+                    exists_intro (J. IntegralIs K X L I (fn (x : X) => |f x|) J) H
+                      (integral_of_series em K complete X L I w (fn (x : X) => |f x|)
+                         (fn (n : Nat) (x : X) =>
+                            |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P r
+                         H s))
+                 (major_exists em K complete X L I w (fn (x : X) => |f x|)
+                    (fn (n : Nat) (x : X) =>
+                       |psum K (fn (n : Nat) => (W' n) x) (succ n)| - |psum K (fn (n : Nat) => (W' n) x) n|) P r))
             (series_abs K X L I w f W' P (fst a))))
         o))
     (major_of_integral K X L I w f J j)) ;
@@ -197,7 +215,9 @@ Schema abs_from_both (y z : Scalar) (a : y <= z) (b : (-1) * y <= z) : |y| <= z 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema integral_is_abs (f : NumFun K X) (J : Scalar) (j : IntegralIs K X L I f J)
@@ -264,7 +284,9 @@ Schema max_by_abs (x y : Scalar) : half * (x + y + |x - y|) = max x y :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema integral_is_max (f : NumFun K X) (J : Scalar) (j : IntegralIs K X L I f J) (g : NumFun K X) (H : Scalar)

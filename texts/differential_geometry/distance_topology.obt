@@ -50,14 +50,17 @@ Schema pair_apart (F G : NormedSpace K) (a : Vec F) (b : Vec G) (c : Vec F) (d :
     : norm (normedProduct K F G) (nsub K (normedProduct K F G) (vpair K F G a b) (vpair K F G c d)) = |a -_F c|_F + |b -_G d|_G :=
   product_norm_is K F G (vpair K F G (a -_F c) (b -_G d)) ;
 Schema triple_norm (E : NormedSpace K) (p x v w : Vec E)
-    : norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E)) = |x -_E p|_E + |v -_E 0_E|_E + |w -_E 0_E|_E :=
+    : norm (normedProduct K (normedProduct K E E) E)
+      (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E)) = |x -_E p|_E +
+      |v -_E 0_E|_E + |w -_E 0_E|_E :=
   calc norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E))
     = norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E x v) (vpair K E E p 0_E)) + |w -_E 0_E|_E
         by pair_apart K (normedProduct K E E) E (vpair K E E x v) w (vpair K E E p 0_E) 0_E
     = |x -_E p|_E + |v -_E 0_E|_E + |w -_E 0_E|_E                     by pair_apart K E E x v p 0_E ;
 Schema triple_near (E : NormedSpace K) (p : Vec E) (d : Scalar) (x v w : Vec E)
     (l : |x -_E p|_E < half * (half * d)) (m : |v|_E < half * (half * d)) (n : |w|_E < half * d)
-    : norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E)) < d :=
+    : norm (normedProduct K (normedProduct K E E) E)
+      (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E)) < d :=
   (flt_eq K (|x -_E p|_E + |v|_E + |w|_E)
     (norm
       (normedProduct K (normedProduct K E E) E)
@@ -69,7 +72,8 @@ Schema triple_near (E : NormedSpace K) (p : Vec E) (d : Scalar) (x v w : Vec E)
         (normedProduct K (normedProduct K E E) E)
         (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E)))
       (|x -_E p|_E + |v|_E + |w|_E)
-      (calc norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E))
+      (calc norm (normedProduct K (normedProduct K E E) E)
+         (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E x v w) (tripleOf K E p 0_E 0_E))
         = |x -_E p|_E + |v -_E 0_E|_E + |w -_E 0_E|_E  by triple_norm K E p x v w
         = |x -_E p|_E + |v|_E + |w|_E
             by (eq_map2 Scalar Scalar Scalar (y. z. |x -_E p|_E + y + z) (|v -_E 0_E|_E) (|v|_E)
@@ -97,7 +101,10 @@ Schema form_small_from (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
     (f : Fun K (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (e : (Forall (x v w : Vec E) -> f (tripleOf K E x v w) = ((g x) v) w))
     (c : NormContinuousAt K (normedProduct K (normedProduct K E E) E) (fieldNormed K) f (tripleOf K E p 0_E 0_E))
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (x v w : Vec E) (l : |x -_E p|_E < half * (half * d)) (m : |v|_E < half * (half * d)) (n : |w|_E < half * d) -> ((g x) v) w <= 1)) :=
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (x v w : Vec E) (l : |x -_E p|_E < half * (half * d)) (m : |v|_E < half * (half * d))
+            (n : |w|_E < half * d) -> ((g x) v) w <= 1)) :=
   (exists_elim
     (d. y. (exists_intro
         (d. (Both (0 < d)
@@ -128,7 +135,10 @@ Schema center_inside (E : NormedSpace K) (W : Sets (Vec E)) (p : Vec E) (ip : W 
     : (cylinder K (normedProduct K E E) E (cylinder K E E W)) (tripleOf K E p 0_E 0_E) := ip ;
 Schema form_small (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (p : Vec E) (ip : W p)
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (x v w : Vec E) (l : |x -_E p|_E < half * (half * d)) (m : |v|_E < half * (half * d)) (n : |w|_E < half * d) -> ((g x) v) w <= 1)) :=
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (x v w : Vec E) (l : |x -_E p|_E < half * (half * d)) (m : |v|_E < half * (half * d))
+            (n : |w|_E < half * d) -> ((g x) v) w <= 1)) :=
   (form_small_from K E W g m p ip (totalForm K E g)
     (fn (x v w : Vec E) => total_form_at K E g x v w)
     (((smooth_continuous_on K
@@ -240,7 +250,56 @@ Schema metric_above (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
   (exists_elim
     (e. y. (exists_elim
         (d. x. (exists_elim
-            (r. z. ((fn (q0 : 0 < half * (half * d)) => (fn (qq : 0 < half * (half * (half * d))) => (fn (s1 : half * (half * (half * d)) < half * (half * d)) => (fn (s2 : half * (half * (half * d)) < half * d) => exists_intro (C. (Exists (d : Scalar) * Both (Both (0 <= C) (0 < d)) (Forall (x : Vec E) (n : |x -_E p|_E < d) -> Both (W x) (Forall (v : Vec E) -> ((g x) v) v <= C * (|v|_E * |v|_E))))) (inv (half * (half * (half * d))) * inv (half * (half * (half * d)))) (exists_intro (d'. Both (Both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d)))) (0 < d')) (Forall (x : Vec E) (n : |x -_E p|_E < d') -> Both (W x) (Forall (v : Vec E) -> ((g x) v) v <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))) * (|v|_E * |v|_E)))) r (both (Both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d)))) (0 < r)) (Forall (x : Vec E) (n : |x -_E p|_E < r) -> Both (W x) (Forall (v : Vec E) -> ((g x) v) v <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))) * (|v|_E * |v|_E))) (both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d)))) (0 < r) (fsquare_nonneg K (inv (half * (half * (half * d))))) (fst z)) (fn (q : Vec E) (n : |q -_E p|_E < r) => (fn (iq : W q) => both (W q) (Forall (v : Vec E) -> ((g q) v) v <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))) * (|v|_E * |v|_E)) iq (fn (vv : Vec E) => square_from_small_all em K E W g m q iq (half * (half * (half * d))) qq (fn (v : Vec E) (l : |v|_E = half * (half * (half * d))) => ((((((snd x) q) v) v) (flt_le_trans K (|q -_E p|_E) r (half * (half * d)) n (snd (snd z)))) (flt_eq K (half * (half * (half * d))) (|v|_E) (half * (half * d)) (half * (half * d)) (eq_sym Scalar (|v|_E) (half * (half * (half * d))) l) (refl (half * (half * d))) s1)) (flt_eq K (half * (half * (half * d))) (|v|_E) (half * d) (half * d) (eq_sym Scalar (|v|_E) (half * (half * (half * d))) l) (refl (half * d)) s2)) vv)) (((snd y) q) (flt_le_trans K (|q -_E p|_E) r e n (fst (snd z)))))))) (flt_le_trans K (half * (half * (half * d))) (half * (half * d)) (half * d) s1 (fst (fhalf_less K (half * d) (fhalf_of_pos K d (fst x)))))) (fhalf_less K (half * (half * d)) q0)) (fhalf_of_pos K (half * (half * d)) q0))
+            (r. z.
+               ((fn (q0 : 0 < half * (half * d)) =>
+                   (fn (qq : 0 < half * (half * (half * d))) =>
+                      (fn (s1 : half * (half * (half * d)) < half * (half * d)) =>
+                         (fn (s2 : half * (half * (half * d)) < half * d) =>
+                            exists_intro
+                              (C.
+                                 (Exists (d : Scalar) * Both (Both (0 <= C) (0 < d))
+                                    (Forall (x : Vec E) (n : |x -_E p|_E < d) -> Both (W x)
+                                       (Forall (v : Vec E) -> ((g x) v) v <= C * (|v|_E * |v|_E)))))
+                              (inv (half * (half * (half * d))) * inv (half * (half * (half * d))))
+                              (exists_intro
+                                 (d'.
+                                    Both
+                                      (Both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))))
+                                         (0 < d'))
+                                      (Forall (x : Vec E) (n : |x -_E p|_E < d') -> Both (W x)
+                                         (Forall (v : Vec E) -> ((g x) v) v <= inv (half * (half * (half * d))) * inv
+                                            (half * (half * (half * d))) * (|v|_E * |v|_E)))) r
+                                 (both
+                                    (Both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))))
+                                       (0 < r))
+                                    (Forall (x : Vec E) (n : |x -_E p|_E < r) -> Both (W x)
+                                       (Forall (v : Vec E) -> ((g x) v) v <= inv (half * (half * (half * d))) * inv
+                                          (half * (half * (half * d))) * (|v|_E * |v|_E)))
+                                    (both (0 <= inv (half * (half * (half * d))) * inv (half * (half * (half * d))))
+                                       (0 < r) (fsquare_nonneg K (inv (half * (half * (half * d))))) (fst z))
+                                    (fn (q : Vec E) (n : |q -_E p|_E < r) =>
+                                       (fn (iq : W q) =>
+                                          both (W q)
+                                            (Forall (v : Vec E) -> ((g q) v) v <= inv (half * (half * (half * d))) *
+                                               inv (half * (half * (half * d))) * (|v|_E * |v|_E)) iq
+                                            (fn (vv : Vec E) =>
+                                               square_from_small_all em K E W g m q iq (half * (half * (half * d))) qq
+                                                 (fn (v : Vec E) (l : |v|_E = half * (half * (half * d))) =>
+                                                    ((((((snd x) q) v) v)
+                                                        (flt_le_trans K (|q -_E p|_E) r (half * (half * d)) n
+                                                           (snd (snd z))))
+                                                       (flt_eq K (half * (half * (half * d))) (|v|_E)
+                                                          (half * (half * d)) (half * (half * d))
+                                                          (eq_sym Scalar (|v|_E) (half * (half * (half * d))) l)
+                                                          (refl (half * (half * d))) s1))
+                                                      (flt_eq K (half * (half * (half * d))) (|v|_E) (half * d)
+                                                         (half * d)
+                                                         (eq_sym Scalar (|v|_E) (half * (half * (half * d))) l)
+                                                         (refl (half * d)) s2)) vv))
+                                         (((snd y) q) (flt_le_trans K (|q -_E p|_E) r e n (fst (snd z))))))))
+                           (flt_le_trans K (half * (half * (half * d))) (half * (half * d)) (half * d) s1
+                              (fst (fhalf_less K (half * d) (fhalf_of_pos K d (fst x))))))
+                        (fhalf_less K (half * (half * d)) q0)) (fhalf_of_pos K (half * (half * d)) q0))
                 (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst x)))))
             (smaller_above K e (half * (half * d)) 0 (fst y)
               (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst x))))))
@@ -319,16 +378,12 @@ Schema line_moves_in (E : NormedSpace K) (W : Sets (Vec E)) (p w : Vec E)
               (HasVelocity K E (lineFrom K E p w) (fn (t : Scalar) => w) 0 1 0)
               (SpeedBelow K E (fn (t : Scalar) => w) 0 1 N))))
         0
-        (both (Both (0 <= 0) (0 <= 0))
-          (Both
+        (proof show (Both (Both (0 <= 0) (0 <= 0)) (Both
             (HasVelocity K E (lineFrom K E p w) (fn (t : Scalar) => w) 0 1 0)
-            (SpeedBelow K E (fn (t : Scalar) => w) 0 1 0))
-          (both (0 <= 0) (0 <= 0) (fle_refl K 0) (fle_refl K 0))
-          (both
-            (HasVelocity K E (lineFrom K E p w) (fn (t : Scalar) => w) 0 1 0)
-            (SpeedBelow K E (fn (t : Scalar) => w) 0 1 0)
-            (line_velocity K E p w 0 1)
-            (constant_speed K E w 0 1)))))) ;
+            (SpeedBelow K E (fn (t : Scalar) => w) 0 1 0)))
+ by (both (0 <= 0) (0 <= 0) (fle_refl K 0) (fle_refl K 0))
+ and (line_velocity K E p w 0 1)
+ and (constant_speed K E w 0 1) qed)))) ;
 Schema line_smooth (E : NormedSpace K) (p w : Vec E) (T : Sets Scalar)
     : IsSmooth K (fieldNormed K) E T (lineFrom K E p w) :=
   (smooth_sum K (fieldNormed K) E T (constantMap K (fieldNormed K) E p) (multiples K E w)
@@ -346,7 +401,8 @@ Schema line_times_open (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K 
     o) ;
 Schema square_along_line (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (p w : Vec E)
-    : IsSmooth K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => W ((lineFrom K E p w) t)) (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) :=
+    : IsSmooth K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => W ((lineFrom K E p w) t))
+      (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) :=
   (fn (n : Nat) =>
     (class_compose K (fieldNormed K) E (fieldNormed K)
       (fn (t : Scalar) => W ((lineFrom K E p w) t))
@@ -484,10 +540,16 @@ Schema line_root_low (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
     (s : Path K (fieldNormed K))
     (rs : (Forall (t : Scalar) -> Both (0 <= s t) (s t * s t = |(fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t|)))
     (D : Scalar) (Dp : 0 < D)
-    (dom : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
-    : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (inv D * |w|_E <= s t) (s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t)) :=
+    (dom :
+       (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+          (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
+    :
+      (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (inv D * |w|_E <= s t)
+         (s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t)) :=
   (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
-    ((fn (e : s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t) => both (inv D * |w|_E <= s t) (s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t) (divided_below K D Dp (|w|_E) (s t) ((((((dom t) i) j) (s t)) (fst (rs t))) e)) e)
+    ((fn (e : s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t) =>
+        both (inv D * |w|_E <= s t) (s t * s t = (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t)
+          (divided_below K D Dp (|w|_E) (s t) ((((((dom t) i) j) (s t)) (fst (rs t))) e)) e)
       (line_root em K complete E W g m pos p w n0 ins s rs t i j))) ;
 Schema line_root_high (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec E))
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (pos : IsPositive K E W g) (p w : Vec E)
@@ -531,12 +593,43 @@ Schema line_is_curve (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
     (hE : FiniteLike K E) (o : IsNormOpen K E W) (s : Path K (fieldNormed K))
     (rs : (Forall (t : Scalar) -> Both (0 <= s t) (s t * s t = |(fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) t|)))
     (D : Scalar) (Dp : 0 < D)
-    (dom : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
+    (dom :
+       (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+          (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
     (C : Scalar) (C0 : 0 <= C)
     (abo : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> ((g ((lineFrom K E p w) t)) w) w <= C * (|w|_E * |w|_E)))
     : IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 :=
   (exists_elim
-    (N. q. ((fn (mp : 0 < inv D * |w|_E) => both (CurveMoves K E W (lineFrom K E p w) (fn (t : Scalar) => w) 0 1) (Both (IsTameFunction K s 0 1) (IsSpeed K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1)) (line_moves_in K E W p w ins) (both (IsTameFunction K s 0 1) (IsSpeed K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (exists_intro (M. (Exists (N : Scalar) * Both (Both (0 <= M) (0 <= N)) (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= M) (SpeedBelow K (fieldNormed K) s 0 1 N)))) ((C + 1) * |w|_E) (exists_intro (N. Both (Both (0 <= (C + 1) * |w|_E) (0 <= N)) (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= (C + 1) * |w|_E) (SpeedBelow K (fieldNormed K) s 0 1 N))) (inv (inv D * |w|_E) * N) (both (Both (0 <= (C + 1) * |w|_E) (0 <= inv (inv D * |w|_E) * N)) (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= (C + 1) * |w|_E) (SpeedBelow K (fieldNormed K) s 0 1 (inv (inv D * |w|_E) * N))) (both (0 <= (C + 1) * |w|_E) (0 <= inv (inv D * |w|_E) * N) (fmul_nonneg K (C + 1) (|w|_E) (fadd_nonneg K C 1 C0 (fst (fzero_lt_one K))) (norm_nonneg K E w)) (fmul_nonneg K (inv (inv D * |w|_E)) N (fst (finv_pos K (inv D * |w|_E) mp)) (fst q))) (both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= (C + 1) * |w|_E) (SpeedBelow K (fieldNormed K) s 0 1 (inv (inv D * |w|_E) * N)) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t)) (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j)) (root_speed K (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) s 0 1 (inv D * |w|_E) mp (line_root_low em K complete E W g m pos p w n0 ins s rs D Dp dom) N (snd q)))))) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => both (0 <= s t) (s t * s t = ((g ((lineFrom K E p w) t)) ((fn (t : Scalar) => w) t)) ((fn (t : Scalar) => w) t)) (fst (rs t)) (line_root em K complete E W g m pos p w n0 ins s rs t i j))))
+    (N. q.
+       ((fn (mp : 0 < inv D * |w|_E) =>
+           both (CurveMoves K E W (lineFrom K E p w) (fn (t : Scalar) => w) 0 1)
+             (Both (IsTameFunction K s 0 1) (IsSpeed K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1))
+             (line_moves_in K E W p w ins)
+             (both (IsTameFunction K s 0 1) (IsSpeed K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1)
+                (exists_intro
+                   (M.
+                      (Exists (N : Scalar) * Both (Both (0 <= M) (0 <= N))
+                         (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= M)
+                            (SpeedBelow K (fieldNormed K) s 0 1 N)))) ((C + 1) * |w|_E)
+                   (exists_intro
+                      (N.
+                         Both (Both (0 <= (C + 1) * |w|_E) (0 <= N))
+                           (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= (C + 1) * |w|_E)
+                              (SpeedBelow K (fieldNormed K) s 0 1 N))) (inv (inv D * |w|_E) * N)
+                      (proof
+                         show
+                           (Both (Both (0 <= (C + 1) * |w|_E) (0 <= inv (inv D * |w|_E) * N))
+                              (Both (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> |s u| <= (C + 1) * |w|_E)
+                                 (SpeedBelow K (fieldNormed K) s 0 1 (inv (inv D * |w|_E) * N))))
+ by
+   (both (0 <= (C + 1) * |w|_E) (0 <= inv (inv D * |w|_E) * N)
+      (fmul_nonneg K (C + 1) (|w|_E) (fadd_nonneg K C 1 C0 (fst (fzero_lt_one K))) (norm_nonneg K E w))
+      (fmul_nonneg K (inv (inv D * |w|_E)) N (fst (finv_pos K (inv D * |w|_E) mp)) (fst q)))
+ and
+   (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
+      nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t))
+        (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j))
+ and (root_speed K (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w) s 0 1 (inv D * |w|_E) mp (line_root_low em K complete E W g m pos p w n0 ins s rs D Dp dom) N (snd q)) qed))) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => both (0 <= s t) (s t * s t = ((g ((lineFrom K E p w) t)) ((fn (t : Scalar) => w) t)) ((fn (t : Scalar) => w) t)) (fst (rs t)) (line_root em K complete E W g m pos p w n0 ins s rs t i j))))
         (fmul_pos K (inv D) (|w|_E) (finv_pos K D Dp) n0)))
     (smooth_path_speed em K (fieldNormed K) complete (finite_like_field K)
       (fn (t : Scalar) => W ((lineFrom K E p w) t))
@@ -568,12 +661,28 @@ Schema line_length (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec
     (hE : FiniteLike K E) (o : IsNormOpen K E W)
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (D : Scalar) (Dp : 0 < D)
-    (dom : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
+    (dom :
+       (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+          (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
     (C : Scalar) (C0 : 0 <= C)
     (abo : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> ((g ((lineFrom K E p w) t)) w) w <= C * (|w|_E * |w|_E)))
     : (Exists (L : Scalar) * Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) :=
   (exists_elim
-    (s. rs. ((fn (cu : IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) => exists_elim (L. l. exists_intro (L. Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) L (both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E) (piece_of K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 p (p +_E w) L (both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1)) (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L)) (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K)) cu) (both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L) (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w)) l))) (fle_trans K L (|L|) ((C + 1) * |w|_E) (fle_abs K L) (fle_eq K (|L|) (|L|) ((C + 1) * |w|_E * (1 - 0)) ((C + 1) * |w|_E) (refl (|L|)) (calc (C + 1) * |w|_E * (1 + (-0)) = (C + 1) * |w|_E  by algebra) (integral_below_constant em K complete s 0 1 (fst (fzero_lt_one K)) ((C + 1) * |w|_E) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t)) (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j)) L l))))) (length_exists em K complete E W g uc (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 (fst (fzero_lt_one K)) cu))
+    (s. rs.
+       ((fn (cu : IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) =>
+           exists_elim
+             (L. l.
+                exists_intro (L. Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) L
+                  (both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)
+                     (piece_of K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 p (p +_E w) L
+                        (proof
+                           show
+                             (Both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1))
+                                (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w))
+                                   (IsLength K s 0 1 L)))
+ by (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K)) cu)
+ and (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w))
+ and l qed)) (fle_trans K L (|L|) ((C + 1) * |w|_E) (fle_abs K L) (fle_eq K (|L|) (|L|) ((C + 1) * |w|_E * (1 - 0)) ((C + 1) * |w|_E) (refl (|L|)) (calc (C + 1) * |w|_E * (1 + (-0)) = (C + 1) * |w|_E  by algebra) (integral_below_constant em K complete s 0 1 (fst (fzero_lt_one K)) ((C + 1) * |w|_E) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t)) (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j)) L l))))) (length_exists em K complete E W g uc (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 (fst (fzero_lt_one K)) cu))
         (line_is_curve em K complete E W g m pos p w n0 ins hE o s rs D Dp dom C C0 abo)))
     (root_function em K complete uk (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w))) ;
 
@@ -643,7 +752,23 @@ Schema near_line (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec E
             (fmul_nonneg K (C + 1) (|y -_E x|_E)
               (fadd_nonneg K C 1 C0 (fst (fzero_lt_one K)))
               (norm_nonneg K E (y -_E x))))))
-      (n0. ((fn (nr : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> |(lineFrom K E x (y -_E x)) t -_E p|_E < d)) => exists_elim (L. q. exists_intro (L. Both (JoinedByCurve K E W g x y L) (L <= (C + 1) * |y -_E x|_E)) L (both (JoinedByCurve K E W g x y L) (L <= (C + 1) * |y -_E x|_E) (transport (Vec E) (z. JoinedByCurve K E W g x z L) (x +_E (y -_E x)) y (line_reaches K E x y) (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) x (x +_E (y -_E x)) L (fst q))) (snd q))) (line_length em K complete E W g m pos x (y -_E x) n0 (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => fst ((ab ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j))) hE o uc uk D Dp (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E x (y -_E x)) t)) (y -_E x)) (y -_E x)) => (((((dn ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j)) (y -_E x)) r) r0) e) C C0 (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (snd ((ab ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j))) (y -_E x))))
+      (n0.
+         ((fn (nr : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> |(lineFrom K E x (y -_E x)) t -_E p|_E < d)) =>
+             exists_elim
+               (L. q.
+                  exists_intro (L. Both (JoinedByCurve K E W g x y L) (L <= (C + 1) * |y -_E x|_E)) L
+                    (both (JoinedByCurve K E W g x y L) (L <= (C + 1) * |y -_E x|_E)
+                       (transport (Vec E) (z. JoinedByCurve K E W g x z L) (x +_E (y -_E x)) y (line_reaches K E x y)
+                          (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) x
+                             (x +_E (y -_E x)) L (fst q))) (snd q)))
+               (line_length em K complete E W g m pos x (y -_E x) n0
+                  (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
+                     fst ((ab ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j))) hE o uc uk D Dp
+                  (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+                     (e : r * r = ((g ((lineFrom K E x (y -_E x)) t)) (y -_E x)) (y -_E x)) =>
+                     (((((dn ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j)) (y -_E x)) r) r0) e) C C0
+                  (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
+                     (snd ((ab ((lineFrom K E x (y -_E x)) t)) (((nr t) i) j))) (y -_E x))))
           (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
             (line_stays_near K E p d x y l m'
               (flt_le_trans K (|x -_E p|_E) (half * (half * d)) (half * d) l
@@ -699,7 +824,38 @@ Schema compared_near (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
         (d1. x. (exists_elim
             (C2. y1. (exists_elim
                 (d2. y. (exists_elim
-                    (d. z. ((fn (Dp : 0 < C1 + 1) => (fn (hp : 0 < half * (half * d)) => (fn (s1 : C1 + 1 <= C1 + 1 + (C2 + 1)) => (fn (s2 : C2 + 1 <= C1 + 1 + (C2 + 1)) => exists_intro (D. (Exists (r : Scalar) * Both (Both (0 < D) (0 < r)) (Both (NearlyJoined K E W g p D r) (DominatesNorm K E W g p D (r + r))))) (C1 + 1 + (C2 + 1)) (exists_intro (r. Both (Both (0 < C1 + 1 + (C2 + 1)) (0 < r)) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) r) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (r + r)))) (half * (half * d)) (both (Both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d))) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)))) (both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d)) (flt_le_trans K 0 (C1 + 1) (C1 + 1 + (C2 + 1)) Dp s1) hp) (both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d))) (larger_constant K E W g p (C2 + 1) (half * (half * d)) (C1 + 1 + (C2 + 1)) s2 (near_line em K complete E W g m pos hE o uc uk p d (fst z) (C1 + 1) Dp (larger_domination K E W g p (C1 + 1) d1 (C1 + 1) d (fle_refl K (C1 + 1)) (fst (snd z)) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))) C2 (fst (fst y)) (fn (x' : Vec E) (n : |x' -_E p|_E < d) => ((snd y) x') (flt_le_trans K (|x' -_E p|_E) d d2 n (snd (snd z)))))) (larger_domination K E W g p (C1 + 1) d1 (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)) s1 (fle_trans K (half * (half * d) + half * (half * d)) d d1 (fle_eq K (half * d) (half * (half * d) + half * (half * d)) d d (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d))) (refl d) (fst (fhalf_less K d (fst z)))) (fst (snd z))) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))))))) (fle_eq K (C2 + 1) (C2 + 1) (C2 + 1 + (C1 + 1)) (C1 + 1 + (C2 + 1)) (refl (C2 + 1)) (calc C2 + 1 + (C1 + 1) = C1 + 1 + (C2 + 1)  by algebra) (fle_add_nonneg K (C2 + 1) (C1 + 1) (fst Dp)))) (fle_add_nonneg K (C1 + 1) (C2 + 1) (fadd_nonneg K C2 1 (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst z))))
+                    (d. z.
+                       ((fn (Dp : 0 < C1 + 1) =>
+                           (fn (hp : 0 < half * (half * d)) =>
+                              (fn (s1 : C1 + 1 <= C1 + 1 + (C2 + 1)) =>
+                                 (fn (s2 : C2 + 1 <= C1 + 1 + (C2 + 1)) =>
+                                    exists_intro
+                                      (D.
+                                         (Exists (r : Scalar) * Both (Both (0 < D) (0 < r))
+                                            (Both (NearlyJoined K E W g p D r) (DominatesNorm K E W g p D (r + r)))))
+                                      (C1 + 1 + (C2 + 1))
+                                      (exists_intro
+                                         (r.
+                                            Both (Both (0 < C1 + 1 + (C2 + 1)) (0 < r))
+                                              (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) r)
+                                                 (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (r + r))))
+                                         (half * (half * d))
+                                         (proof
+                                            show
+                                              (Both (Both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d)))
+                                                 (Both
+                                                    (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d)))
+                                                    (DominatesNorm K E W g p (C1 + 1 + (C2 + 1))
+                                                       (half * (half * d) + half * (half * d)))))
+ by (both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d)) (flt_le_trans K 0 (C1 + 1) (C1 + 1 + (C2 + 1)) Dp s1) hp)
+ and
+   (larger_constant K E W g p (C2 + 1) (half * (half * d)) (C1 + 1 + (C2 + 1)) s2
+      (near_line em K complete E W g m pos hE o uc uk p d (fst z) (C1 + 1) Dp
+         (larger_domination K E W g p (C1 + 1) d1 (C1 + 1) d (fle_refl K (C1 + 1)) (fst (snd z))
+            (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))) C2 (fst (fst y))
+         (fn (x' : Vec E) (n : |x' -_E p|_E < d) =>
+            ((snd y) x') (flt_le_trans K (|x' -_E p|_E) d d2 n (snd (snd z))))))
+ and (larger_domination K E W g p (C1 + 1) d1 (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)) s1 (fle_trans K (half * (half * d) + half * (half * d)) d d1 (fle_eq K (half * d) (half * (half * d) + half * (half * d)) d d (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d))) (refl d) (fst (fhalf_less K d (fst z)))) (fst (snd z))) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))) qed))) (fle_eq K (C2 + 1) (C2 + 1) (C2 + 1 + (C1 + 1)) (C1 + 1 + (C2 + 1)) (refl (C2 + 1)) (calc C2 + 1 + (C1 + 1) = C1 + 1 + (C2 + 1)  by algebra) (fle_add_nonneg K (C2 + 1) (C1 + 1) (fst Dp)))) (fle_add_nonneg K (C1 + 1) (C2 + 1) (fadd_nonneg K C2 1 (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst z))))
                         (fadd_pos_right K C1 1 (fst (fst x)) (fzero_lt_one K))))
                     (smaller_above K d1 d2 0 (snd (fst x)) (snd (fst y)))))
                 y1))
@@ -836,7 +992,12 @@ Schema open_for_distance (complete : SupremumLaw K) (E : NormedSpace K) (W : Set
                           U q)
                         (share_positive K D (fst (fst (fst x))) c (fst z))
                         (fn (q : Vec E) (d : Scalar) (h : RiemannianDistance K E W g p q d) (l : d < inv (D + 1) * c) =>
-                          ((fn (sm : D * d < c) => ((snd y) q) (fle_lt_trans K (|q -_E p|_E) (D * d) e (norm_below_distance em K complete E W g p D (fst (fst x)) r (snd (fst x)) (snd (snd x)) q d h (flt_le_trans K (D * d) c r sm (fst (snd z)))) (flt_le_trans K (D * d) c e sm (snd (snd z)))))
+                          ((fn (sm : D * d < c) =>
+                              ((snd y) q)
+                                (fle_lt_trans K (|q -_E p|_E) (D * d) e
+                                   (norm_below_distance em K complete E W g p D (fst (fst x)) r (snd (fst x))
+                                      (snd (snd x)) q d h (flt_le_trans K (D * d) c r sm (fst (snd z))))
+                                   (flt_le_trans K (D * d) c e sm (snd (snd z)))))
                             (share_strict K D (fst (fst (fst x))) c d
                               (riemannian_distance_nonneg em K complete E W g m p q d h)
                               l))))))
@@ -938,7 +1099,29 @@ Schema short_ways (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E
                 c
                 (both (0 < c) (ShortWays K E W g p e c) (fst z)
                   (fn (y : Vec E) (l : |y -_E p|_E < c) =>
-                    ((fn (ny : |y -_E p|_E < r) => (fn (np : |p -_E p|_E < r) => (fn (s : D * |y -_E p|_E < e) => both (Exists (L : Scalar) * Both (JoinedByCurve K E W g p y L) (L < e)) (Exists (L : Scalar) * Both (JoinedByCurve K E W g y p L) (L < e)) (exists_elim (L. j. exists_intro (L. Both (JoinedByCurve K E W g p y L) (L < e)) L (both (JoinedByCurve K E W g p y L) (L < e) (fst j) (fle_lt_trans K L (D * |y -_E p|_E) e (snd j) s))) (((((fst (snd x)) p) y) np) ny)) (exists_elim (L. j. exists_intro (L. Both (JoinedByCurve K E W g y p L) (L < e)) L (both (JoinedByCurve K E W g y p L) (L < e) (fst j) (fle_lt_trans K L (D * |p -_E y|_E) e (snd j) (flt_eq K (D * |y -_E p|_E) (D * |p -_E y|_E) e e (eq_map (el Group) (el Group) (q. D * q) (|y -_E p|_E) (|p -_E y|_E) (norm_sub_flip K E y p)) (refl e) s)))) (((((fst (snd x)) y) p) ny) np))) (share_strict K D (fst (fst (fst x))) e (|y -_E p|_E) (norm_nonneg K E (y -_E p)) (flt_le_trans K (|y -_E p|_E) c (inv (D + 1) * e) l (snd (snd z))))) (center_near K E p r (snd (fst x))))
+                    ((fn (ny : |y -_E p|_E < r) =>
+                        (fn (np : |p -_E p|_E < r) =>
+                           (fn (s : D * |y -_E p|_E < e) =>
+                              both (Exists (L : Scalar) * Both (JoinedByCurve K E W g p y L) (L < e))
+                                (Exists (L : Scalar) * Both (JoinedByCurve K E W g y p L) (L < e))
+                                (exists_elim
+                                   (L. j.
+                                      exists_intro (L. Both (JoinedByCurve K E W g p y L) (L < e)) L
+                                        (both (JoinedByCurve K E W g p y L) (L < e) (fst j)
+                                           (fle_lt_trans K L (D * |y -_E p|_E) e (snd j) s)))
+                                   (((((fst (snd x)) p) y) np) ny))
+                                (exists_elim
+                                   (L. j.
+                                      exists_intro (L. Both (JoinedByCurve K E W g y p L) (L < e)) L
+                                        (both (JoinedByCurve K E W g y p L) (L < e) (fst j)
+                                           (fle_lt_trans K L (D * |p -_E y|_E) e (snd j)
+                                              (flt_eq K (D * |y -_E p|_E) (D * |p -_E y|_E) e e
+                                                 (eq_map (el Group) (el Group) (q. D * q) (|y -_E p|_E) (|p -_E y|_E)
+                                                    (norm_sub_flip K E y p)) (refl e) s))))
+                                   (((((fst (snd x)) y) p) ny) np)))
+                             (share_strict K D (fst (fst (fst x))) e (|y -_E p|_E) (norm_nonneg K E (y -_E p))
+                                (flt_le_trans K (|y -_E p|_E) c (inv (D + 1) * e) l (snd (snd z)))))
+                          (center_near K E p r (snd (fst x))))
                       (flt_le_trans K (|y -_E p|_E) c r l (fst (snd z))))))))
             (smaller_above K r (inv (D + 1) * e) 0 (snd (fst x))
               (share_positive K D (fst (fst (fst x))) e e0))))
@@ -953,8 +1136,10 @@ open normed_signs K ;
 Schema distance_near (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec E))
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (p q : Vec E) (d : Scalar)
     (h : RiemannianDistance K E W g p q d) (e : Scalar) (p' q' : Vec E)
-    (a : Both (Exists (L : Scalar) * Both (JoinedByCurve K E W g p p' L) (L < half * e)) (Exists (L : Scalar) * Both (JoinedByCurve K E W g p' p L) (L < half * e)))
-    (b : Both (Exists (L : Scalar) * Both (JoinedByCurve K E W g q q' L) (L < half * e)) (Exists (L : Scalar) * Both (JoinedByCurve K E W g q' q L) (L < half * e)))
+    (a : Both (Exists (L : Scalar) * Both (JoinedByCurve K E W g p p' L) (L < half * e))
+       (Exists (L : Scalar) * Both (JoinedByCurve K E W g p' p L) (L < half * e)))
+    (b : Both (Exists (L : Scalar) * Both (JoinedByCurve K E W g q q' L) (L < half * e))
+       (Exists (L : Scalar) * Both (JoinedByCurve K E W g q' q L) (L < half * e)))
     : (Exists (d' : Scalar) * Both (RiemannianDistance K E W g p' q' d') (|d' - d| < e)) :=
   (exists_elim
     (a1. x1. (exists_elim
@@ -1090,7 +1275,8 @@ Schema power_same_open_sets (complete : SupremumLaw K) (n : Nat)
     (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (m : IsMetric K (normedPower K n) W g)
     (pos : IsPositive K (normedPower K n) W g) (U : Sets (Vec (normedPower K n)))
     (s : (Forall (x : Vec (normedPower K n)) (u : U x) -> W x))
-    : Both (Forall (i : IsNormOpen K (normedPower K n) U) -> DistanceOpen K (normedPower K n) W g U) (Forall (i : DistanceOpen K (normedPower K n) W g U) -> IsNormOpen K (normedPower K n) U) :=
+    : Both (Forall (i : IsNormOpen K (normedPower K n) U) -> DistanceOpen K (normedPower K n) W g U)
+      (Forall (i : DistanceOpen K (normedPower K n) W g U) -> IsNormOpen K (normedPower K n) U) :=
   (same_open_sets em K complete (normedPower K n) W g m
     (power_compared em K complete n un uc uk W o g m pos)
     U

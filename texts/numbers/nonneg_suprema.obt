@@ -10,7 +10,8 @@ use "predicates.obt";
 # c is an upper bound of the set F of elements of M: le(x, c) for each x in F. le is the order <= of M.
 # Example: M the real numbers >= 0, F the x with x^2 < 2, and c = 2.
 # Counterexample: the same F and c = 1.
-abbrevFm FamilyUpper (M : (LargeType 0)) (le(x : M) (y : M) : prop) (F : (Predicate M)) (c : M) := (Forall (x : M) -> (Forall (i : (F x)) -> (le x c))) ;
+abbrevFm FamilyUpper (M : (LargeType 0)) (le(x : M) (y : M) : prop) (F : (Predicate M)) (c : M) :=
+  (Forall (x : M) -> (Forall (i : (F x)) -> (le x c))) ;
 
 # s is the least upper bound of the set F, for the order le of M.
 # Example: M the real numbers >= 0, F the x < 1, and s = 1.

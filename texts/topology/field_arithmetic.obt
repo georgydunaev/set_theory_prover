@@ -65,15 +65,27 @@ End ;
 Schema distance_product (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (u : (rel (ring K))) (v : (rel (ring K))) (e : (rel (ring K)))
     (one : (flt K (distance K x u) (rone (ring K)))) (h : (flt K (distance K x u) (radius K y e)))
     (k : (flt K (distance K y v) (radius K x e))) : ((ball K (rmul (ring K) x y) e) (rmul (ring K) u v)) :=
-  (fle_lt_trans K (distance K (rmul (ring K) x y) (rmul (ring K) u v)) (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) e
-    (fle_eq K (fabs K (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x)))) (distance K (rmul (ring K) x y) (rmul (ring K) u v)) (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
-      (eq_map (rel (ring K)) (rel (ring K)) (w. (fabs K w)) (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))) (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y))
-        (eq_sym (rel (ring K)) (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y)) (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))) (product_difference K x y u v)))
+  (fle_lt_trans K (distance K (rmul (ring K) x y) (rmul (ring K) u v))
+     (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) e
+    (fle_eq K (fabs K (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))))
+       (distance K (rmul (ring K) x y) (rmul (ring K) u v))
+       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
+       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
+      (eq_map (rel (ring K)) (rel (ring K)) (w. (fabs K w))
+         (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x)))
+         (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y))
+        (eq_sym (rel (ring K)) (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y))
+           (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x)))
+           (product_difference K x y u v)))
       (refl (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))))
       (fabs_triangle K (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))))
-    (flt_eq K (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e
+    (flt_eq K
+       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
+       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
+       (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e
       (refl (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))) (fhalf_sum K e)
-      (flt_add_both K (fabs K (rmul (ring K) u (rsub (ring K) v y))) (rmul (ring K) (fhalf K) e) (fabs K (rmul (ring K) y (rsub (ring K) u x))) (rmul (ring K) (fhalf K) e)
+      (flt_add_both K (fabs K (rmul (ring K) u (rsub (ring K) v y))) (rmul (ring K) (fhalf K) e)
+         (fabs K (rmul (ring K) y (rsub (ring K) u x))) (rmul (ring K) (fhalf K) e)
         (product_small K u (rsub (ring K) v y) (larger K x) (rmul (ring K) (fhalf K) e) (larger_pos K x) (near_bounded K x u one) k)
         (product_small K y (rsub (ring K) u x) (larger K y) (rmul (ring K) (fhalf K) e) (larger_pos K y)
           (fst (fabove K (fabs K y) (rone (ring K)) (fzero_lt_one K))) h)))) ;
@@ -112,7 +124,8 @@ Schema continuous_sum_map : Continuous (product (orderSpace K) (orderSpace K)) (
         (both ((ball K (fst p) (half * e)) (fst p)) ((ball K (snd p) (half * e)) (snd p))
           (ball_center K (fst p) (half * e) (fhalf_of_pos K e h))
           (ball_center K (snd p) (half * e) (fhalf_of_pos K e h)))
-        (fn (q : Pairs (orderSpace K) (orderSpace K)) (b : (box (orderSpace K) (orderSpace K) (ball K (fst p) (half * e)) (ball K (snd p) (half * e))) q) =>
+        (fn (q : Pairs (orderSpace K) (orderSpace K))
+           (b : (box (orderSpace K) (orderSpace K) (ball K (fst p) (half * e)) (ball K (snd p) (half * e))) q) =>
           distance_sum K (fst p) (snd p) (fst q) (snd q) e (fst b) (snd b))))) ;
 
 Schema continuous_negation : Continuous (orderSpace K) (orderSpace K) (negation K) :=
@@ -149,7 +162,9 @@ Schema continuous_product_map : Continuous (product (orderSpace K) (orderSpace K
               ((ball K (snd p) (radius K (fst p) e)) (snd p))
               (ball_center K (fst p) d (fst m))
               (ball_center K (snd p) (radius K (fst p) e) (radius_pos K (fst p) e h)))
-            (fn (q : Pairs (orderSpace K) (orderSpace K)) (b : (box (orderSpace K) (orderSpace K) (ball K (fst p) d) (ball K (snd p) (radius K (fst p) e))) q) =>
+            (fn (q : Pairs (orderSpace K) (orderSpace K))
+               (b : (box (orderSpace K) (orderSpace K) (ball K (fst p) d) (ball K (snd p) (radius K (fst p) e))) q)
+               =>
               (distance_product K (fst p) (snd p) (fst q) (snd q) e
                 (flt_le_trans K (distance K (fst p) (fst q)) d 1 (fst b) (fst (snd m)))
                 (flt_le_trans K (distance K (fst p) (fst q)) d (radius K (snd p) e) (fst b) (snd (snd m)))

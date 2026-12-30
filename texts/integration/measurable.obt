@@ -85,7 +85,27 @@ Schema clip_bounded (c : Scalar) (c0 : 0 <= c) (y : Scalar) : |clip K c y| <= c 
         (le_from K (-y) c (-c) y l
           (calc c + (-(-y)) = y + (-(-c)) by algebra))))) ;
 Schema clip_below_abs (c : Scalar) (c0 : 0 <= c) (y : Scalar) : |clip K c y| <= |y| :=
-  ((fn (p : y <= |y|) => (fn (q : -y <= |y|) => clip_cases K c c0 y (fn (z : Scalar) => |z| <= |y|) (fn (h : c <= y) => fabs_le K c (|y|) (le_from K c (|y|) (c + y) (y + |y|) (fle_add_both K c y y (|y|) h p) (eq_sym Scalar (y + |y| + (-(c + y))) (|y| + (-c)) (calc y + |y| + (-(c + y)) = |y| + (-c)  by algebra))) (le_from K (-c) (|y|) (c + (y + (0 + 0))) (y + (|y| + (c + c))) (fle_add_both K c y (y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K y (|y|) (0 + 0) (c + c) p (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = y + (|y| + (c + c)) + (-(c + (y + (0 + 0))))  by algebra))) (fn (h : y <= -c) => fabs_le K (-c) (|y|) (le_from K (-c) (|y|) (y + (-y + (0 + 0))) (-c + (|y| + (c + c))) (fle_add_both K y (-c) (-y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K (-y) (|y|) (0 + 0) (c + c) q (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0))))  by algebra)) (le_from K (-(-c)) (|y|) (y + (-y)) (-c + |y|) (fle_add_both K y (-c) (-y) (|y|) h q) (calc |y| + (-(-(-c))) = -c + |y| + (-(y + (-y)))  by algebra))) (fn (l : -c <= y) (h : y <= c) => fle_refl K (|y|))) (fneg_le_abs K y))
+  ((fn (p : y <= |y|) =>
+      (fn (q : -y <= |y|) =>
+         clip_cases K c c0 y (fn (z : Scalar) => |z| <= |y|)
+           (fn (h : c <= y) =>
+              fabs_le K c (|y|)
+                (le_from K c (|y|) (c + y) (y + |y|) (fle_add_both K c y y (|y|) h p)
+                   (eq_sym Scalar (y + |y| + (-(c + y))) (|y| + (-c))
+                      (calc y + |y| + (-(c + y)) = |y| + (-c)  by algebra)))
+                (le_from K (-c) (|y|) (c + (y + (0 + 0))) (y + (|y| + (c + c)))
+                   (fle_add_both K c y (y + (0 + 0)) (|y| + (c + c)) h
+                      (fle_add_both K y (|y|) (0 + 0) (c + c) p (fle_add_both K 0 c 0 c c0 c0)))
+                   (calc |y| + (-(-c)) = y + (|y| + (c + c)) + (-(c + (y + (0 + 0))))  by algebra)))
+           (fn (h : y <= -c) =>
+              fabs_le K (-c) (|y|)
+                (le_from K (-c) (|y|) (y + (-y + (0 + 0))) (-c + (|y| + (c + c)))
+                   (fle_add_both K y (-c) (-y + (0 + 0)) (|y| + (c + c)) h
+                      (fle_add_both K (-y) (|y|) (0 + 0) (c + c) q (fle_add_both K 0 c 0 c c0 c0)))
+                   (calc |y| + (-(-c)) = -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0))))  by algebra))
+                (le_from K (-(-c)) (|y|) (y + (-y)) (-c + |y|) (fle_add_both K y (-c) (-y) (|y|) h q)
+                   (calc |y| + (-(-(-c))) = -c + |y| + (-(y + (-y)))  by algebra)))
+           (fn (l : -c <= y) (h : y <= c) => fle_refl K (|y|))) (fneg_le_abs K y))
     (fle_abs K y)) ;
 Schema clip_zero_bound (c : Scalar) (z : c = 0) (y : Scalar) : clip K c y = 0 :=
   (fabs_definite K (clip K c y)
@@ -95,7 +115,43 @@ Schema clip_zero_bound (c : Scalar) (z : c = 0) (y : Scalar) : clip K c y = 0 :=
         (fle_of_eq K c 0 z))
       (fabs_nonneg K (clip K c y)))) ;
 Schema clip_change (c : Scalar) (c0 : 0 <= c) (y z : Scalar) : clip K c y - clip K c z <= |y - z| :=
-  ((fn (d : y - z <= |y - z|) => (fn (d0 : 0 <= |y - z|) => clip_cases K c c0 y (fn (s : Scalar) => s - clip K c z <= |y - z|) (fn (h : c <= y) => clip_cases K c c0 z (fn (t : Scalar) => c - t <= |y - z|) (fn (k : c <= z) => le_from K (c - c) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(c + (-c))) = |y - z| + (-0)  by algebra)) (fn (k : z <= -c) => le_from K (c - (-c)) (|y - z|) (c + (z + (y - z))) (y + (-c + |y - z|)) (fle_add_both K c y (z + (y - z)) (-c + |y - z|) h (fle_add_both K z (-c) (y - z) (|y - z|) k d)) (calc |y - z| + (-(c + (-(-c)))) = y + (-c + |y - z|) + (-(c + (z + (y + (-z)))))  by algebra)) (fn (l : -c <= z) (k : z <= c) => le_from K (c - z) (|y - z|) (c + (y - z)) (y + |y - z|) (fle_add_both K c y (y - z) (|y - z|) h d) (calc |y - z| + (-(c + (-z))) = y + |y - z| + (-(c + (y + (-z))))  by algebra))) (fn (h : y <= -c) => clip_cases K c c0 z (fn (t : Scalar) => -c - t <= |y - z|) (fn (k : c <= z) => le_from K (-c - c) (|y - z|) (0 + (0 + 0)) (c + (c + |y - z|)) (fle_add_both K 0 c (0 + 0) (c + |y - z|) c0 (fle_add_both K 0 c 0 (|y - z|) c0 d0)) (calc |y - z| + (-(-c + (-c))) = c + (c + |y - z|) + (-(0 + (0 + 0)))  by algebra)) (fn (k : z <= -c) => le_from K (-c - (-c)) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(-c + (-(-c)))) = |y - z| + (-0)  by algebra)) (fn (l : -c <= z) (k : z <= c) => le_from K (-c - z) (|y - z|) (-c + 0) (z + |y - z|) (fle_add_both K (-c) z 0 (|y - z|) l d0) (calc |y - z| + (-(-c + (-z))) = z + |y - z| + (-(-c + 0))  by algebra))) (fn (m : -c <= y) (h : y <= c) => clip_cases K c c0 z (fn (t : Scalar) => y - t <= |y - z|) (fn (k : c <= z) => le_from K (y - c) (|y - z|) (y + 0) (c + |y - z|) (fle_add_both K y c 0 (|y - z|) h d0) (calc |y - z| + (-(y + (-c))) = c + |y - z| + (-(y + 0))  by algebra)) (fn (k : z <= -c) => le_from K (y - (-c)) (|y - z|) (z + (y - z)) (-c + |y - z|) (fle_add_both K z (-c) (y - z) (|y - z|) k d) (calc |y - z| + (-(y + (-(-c)))) = -c + |y - z| + (-(z + (y + (-z))))  by algebra)) (fn (l : -c <= z) (k : z <= c) => d))) (fabs_nonneg K (y - z)))
+  ((fn (d : y - z <= |y - z|) =>
+      (fn (d0 : 0 <= |y - z|) =>
+         clip_cases K c c0 y (fn (s : Scalar) => s - clip K c z <= |y - z|)
+           (fn (h : c <= y) =>
+              clip_cases K c c0 z (fn (t : Scalar) => c - t <= |y - z|)
+                (fn (k : c <= z) =>
+                   le_from K (c - c) (|y - z|) 0 (|y - z|) d0
+                     (calc |y - z| + (-(c + (-c))) = |y - z| + (-0)  by algebra))
+                (fn (k : z <= -c) =>
+                   le_from K (c - (-c)) (|y - z|) (c + (z + (y - z))) (y + (-c + |y - z|))
+                     (fle_add_both K c y (z + (y - z)) (-c + |y - z|) h (fle_add_both K z (-c) (y - z) (|y - z|) k d))
+                     (calc |y - z| + (-(c + (-(-c)))) = y + (-c + |y - z|) + (-(c + (z + (y + (-z)))))  by algebra))
+                (fn (l : -c <= z) (k : z <= c) =>
+                   le_from K (c - z) (|y - z|) (c + (y - z)) (y + |y - z|) (fle_add_both K c y (y - z) (|y - z|) h d)
+                     (calc |y - z| + (-(c + (-z))) = y + |y - z| + (-(c + (y + (-z))))  by algebra)))
+           (fn (h : y <= -c) =>
+              clip_cases K c c0 z (fn (t : Scalar) => -c - t <= |y - z|)
+                (fn (k : c <= z) =>
+                   le_from K (-c - c) (|y - z|) (0 + (0 + 0)) (c + (c + |y - z|))
+                     (fle_add_both K 0 c (0 + 0) (c + |y - z|) c0 (fle_add_both K 0 c 0 (|y - z|) c0 d0))
+                     (calc |y - z| + (-(-c + (-c))) = c + (c + |y - z|) + (-(0 + (0 + 0)))  by algebra))
+                (fn (k : z <= -c) =>
+                   le_from K (-c - (-c)) (|y - z|) 0 (|y - z|) d0
+                     (calc |y - z| + (-(-c + (-(-c)))) = |y - z| + (-0)  by algebra))
+                (fn (l : -c <= z) (k : z <= c) =>
+                   le_from K (-c - z) (|y - z|) (-c + 0) (z + |y - z|) (fle_add_both K (-c) z 0 (|y - z|) l d0)
+                     (calc |y - z| + (-(-c + (-z))) = z + |y - z| + (-(-c + 0))  by algebra)))
+           (fn (m : -c <= y) (h : y <= c) =>
+              clip_cases K c c0 z (fn (t : Scalar) => y - t <= |y - z|)
+                (fn (k : c <= z) =>
+                   le_from K (y - c) (|y - z|) (y + 0) (c + |y - z|) (fle_add_both K y c 0 (|y - z|) h d0)
+                     (calc |y - z| + (-(y + (-c))) = c + |y - z| + (-(y + 0))  by algebra))
+                (fn (k : z <= -c) =>
+                   le_from K (y - (-c)) (|y - z|) (z + (y - z)) (-c + |y - z|)
+                     (fle_add_both K z (-c) (y - z) (|y - z|) k d)
+                     (calc |y - z| + (-(y + (-(-c)))) = -c + |y - z| + (-(z + (y + (-z))))  by algebra))
+                (fn (l : -c <= z) (k : z <= c) => d))) (fabs_nonneg K (y - z)))
     (fle_abs K (y - z))) ;
 Schema clip_moves_less (c : Scalar) (c0 : 0 <= c) (y z : Scalar) : |clip K c y - clip K c z| <= |y - z| :=
   (fabs_le K (clip K c y - clip K c z) (|y - z|) (clip_change K c c0 y z)
@@ -261,7 +317,10 @@ Schema measurable_is_integrable (complete : SupremumLaw K) (X : Large) (L : (Pi 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) ;
 open normed_signs K ;
 
 # ---- limits ----
@@ -347,7 +406,10 @@ open normed_signs K ;
 
 Schema clipped_values_tend (complete : SupremumLaw K) (op : (Pi (y z : Scalar) -> Scalar)) (c : Scalar)
     (c0 : 0 <= c) (y z : Scalar)
-    : TendsTo K (fn (n : Nat) => clip K c ((op (clip K (psum K (fn (i : Nat) => c) n) y)) (clip K (psum K (fn (i : Nat) => c) n) z))) (clip K c ((op y) z)) :=
+    : TendsTo K
+      (fn (n : Nat) =>
+         clip K c ((op (clip K (psum K (fn (i : Nat) => c) n) y)) (clip K (psum K (fn (i : Nat) => c) n) z)))
+      (clip K c ((op y) z)) :=
   (or_elim (c <= 0) (0 < c)
     (TendsTo K
       (fn (n : Nat) =>
@@ -395,15 +457,33 @@ Schema clipped_values_tend (complete : SupremumLaw K) (op : (Pi (y z : Scalar) -
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X))))
+  (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) ;
 open normed_signs K ;
 
 Schema measurable_combination (op : (Pi (y z : Scalar) -> Scalar))
-    (h : (Forall (u : NumFun K X) (iu : IsIntegrable K X L I u) (v : NumFun K X) (iv : IsIntegrable K X L I v) -> IsMeasurable K X L I (fn (x : X) => (op (u x)) (v x))))
+    (h :
+       (Forall (u : NumFun K X) (iu : IsIntegrable K X L I u) (v : NumFun K X) (iv : IsIntegrable K X L I v) ->
+          IsMeasurable K X L I (fn (x : X) => (op (u x)) (v x))))
     (f : NumFun K X) (mf : IsMeasurable K X L I f) (d : NumFun K X) (md : IsMeasurable K X L I d)
     : IsMeasurable K X L I (fn (x : X) => (op (f x)) (d x)) :=
   (fn (g : NumFun K X) (i : IsIntegrable K X L I g) (g0 : (Forall (x : X) -> 0 <= g x)) =>
-    ((fn (p : (Forall (n : Nat) (x : X) -> 0 <= psum K (fn (i : Nat) => g x) n)) => clipped_limit em K complete X L I w cc un uc (fn (n : Nat) (x : X) => (op (clip K (psum K (fn (i : Nat) => g x) n) (f x))) (clip K (psum K (fn (i : Nat) => g x) n) (d x))) (fn (n : Nat) => (((h (fn (x : X) => clip K (psum K (fn (i : Nat) => g x) n) (f x))) (((mf (fn (x : X) => psum K (fn (i : Nat) => g x) n)) (many_times_integrable em K complete X L I w g i n)) (p n))) (fn (x : X) => clip K (psum K (fn (i : Nat) => g x) n) (d x))) (((md (fn (x : X) => psum K (fn (i : Nat) => g x) n)) (many_times_integrable em K complete X L I w g i n)) (p n))) (fn (x : X) => (op (f x)) (d x)) g i g0 (fn (x : X) => False) (null_empty K X L I w) (fn (x : X) (t : Not ((fn (x : X) => False) x)) => clipped_values_tend em K complete op (g x) (g0 x) (f x) (d x)))
+    ((fn (p : (Forall (n : Nat) (x : X) -> 0 <= psum K (fn (i : Nat) => g x) n)) =>
+        clipped_limit em K complete X L I w cc un uc
+          (fn (n : Nat) (x : X) =>
+             (op (clip K (psum K (fn (i : Nat) => g x) n) (f x))) (clip K (psum K (fn (i : Nat) => g x) n) (d x)))
+          (fn (n : Nat) =>
+             (((h (fn (x : X) => clip K (psum K (fn (i : Nat) => g x) n) (f x)))
+                 (((mf (fn (x : X) => psum K (fn (i : Nat) => g x) n))
+                     (many_times_integrable em K complete X L I w g i n)) (p n)))
+                (fn (x : X) => clip K (psum K (fn (i : Nat) => g x) n) (d x)))
+               (((md (fn (x : X) => psum K (fn (i : Nat) => g x) n))
+                   (many_times_integrable em K complete X L I w g i n)) (p n))) (fn (x : X) => (op (f x)) (d x)) g i
+          g0 (fn (x : X) => False) (null_empty K X L I w)
+          (fn (x : X) (t : Not ((fn (x : X) => False) x)) =>
+             clipped_values_tend em K complete op (g x) (g0 x) (f x) (d x)))
       (fn (n : Nat) (x : X) => psum_nonneg K (fn (i : Nat) => g x) (fn (i : Nat) => g0 x) n))) ;
 Schema measurable_sum (f : NumFun K X) (mf : IsMeasurable K X L I f) (d : NumFun K X) (md : IsMeasurable K X L I d)
     : IsMeasurable K X L I (fn (x : X) => f x + d x) :=

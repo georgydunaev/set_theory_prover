@@ -67,26 +67,20 @@ Schema tame_product (f h : Path K (fieldNormed K)) (a b : Scalar) (p : IsTameFun
                               |(fn (u : Scalar) => f u * h u) u| <= M * M')
                             (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u * h u) a b N))))
                       (N * M' + M * N')
-                      (both
-                        (Both (0 <= M * M') (0 <= N * M' + M * N'))
-                        (Both
+                      (proof show (Both (Both (0 <= M * M') (0 <= N * M' + M * N')) (Both
                           (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
                             |(fn (u : Scalar) => f u * h u) u| <= M * M')
-                          (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u * h u) a b (N * M' + M * N')))
-                        (both (0 <= M * M') (0 <= N * M' + M * N')
+                          (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u * h u) a b (N * M' + M * N'))))
+ by (both (0 <= M * M') (0 <= N * M' + M * N')
                           (fmul_nonneg K M M' (fst (fst x)) (fst (fst y)))
                           (fadd_nonneg K (N * M') (M * N')
                             (fmul_nonneg K N M' (snd (fst x)) (fst (fst y)))
                             (fmul_nonneg K M N' (fst (fst x)) (snd (fst y)))))
-                        (both
-                          (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
-                            |(fn (u : Scalar) => f u * h u) u| <= M * M')
-                          (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u * h u) a b (N * M' + M * N'))
-                          (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
                             (abs_product_below K (f u) (h u) M M' ((((fst (snd x)) u) i) j)
                               ((((fst (snd y)) u) i) j)))
-                          (product_speed K f h a b M N M' N' (fst (snd x)) (fst (snd y)) (snd (snd x))
-                            (snd (snd y))))))))
+ and (product_speed K f h a b M N M' N' (fst (snd x)) (fst (snd y)) (snd (snd x))
+                            (snd (snd y))) qed))))
                 y1))
             q))
         x1))
@@ -188,7 +182,10 @@ open normed_signs K ;
 
 # ---- equality ----
 Schema constant_from_ends (x y z w : Scalar) (e : 0 = w - x) (h : x <= y) (k : y <= z) (l : z <= w) : z - y = 0 :=
-  ((fn (xw : w = x) => (calc z - y = z - z by fle_antisym K y z k (fle_trans K z x y (fle_eq K z z w x (refl z) xw l) h) = 0 by group_neg_right Group z))
+  ((fn (xw : w = x) =>
+      (calc z - y
+         = z - z by fle_antisym K y z k (fle_trans K z x y (fle_eq K z z w x (refl z) xw l) h)
+         = 0 by group_neg_right Group z))
     (calc w
       = w - x + x  by algebra
       = 0 + x      by sym e
@@ -257,7 +254,16 @@ Schema zero_before_end (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (
     (C. x. (below_by_small K (f s) 0 C (fst x)
         (fn (e' : Scalar) (e0 : 0 < e') =>
           (exists_elim
-            (c. y. ((fn (c0 : 0 <= c) => below_small_step K (f s) C (fst x) c e' (fst (snd y)) (quotient_step K c (fst y) (f s) C (((n s) i) (fst j)) (F (s + c) - F s) (primitive_still em K complete f a b n F p e s (s + c) i (fle_add_nonneg K s c c0) (step_high K s c b (snd (snd y)))) (transport Scalar (z. |F (s + c) - F s - z * f s| <= z * (C * z + 0)) (s + c - s) c (step_length K s c) ((((((snd x) s) (s + c)) i) (fle_add_nonneg K s c c0)) (step_high K s c b (snd (snd y)))))))
+            (c. y.
+               ((fn (c0 : 0 <= c) =>
+                   below_small_step K (f s) C (fst x) c e' (fst (snd y))
+                     (quotient_step K c (fst y) (f s) C (((n s) i) (fst j)) (F (s + c) - F s)
+                        (primitive_still em K complete f a b n F p e s (s + c) i (fle_add_nonneg K s c c0)
+                           (step_high K s c b (snd (snd y))))
+                        (transport Scalar (z. |F (s + c) - F s - z * f s| <= z * (C * z + 0)) (s + c - s) c
+                           (step_length K s c)
+                           ((((((snd x) s) (s + c)) i) (fle_add_nonneg K s c c0))
+                              (step_high K s c b (snd (snd y)))))))
                 (fst (fst y))))
             (smaller_above K e' (b - s) 0 e0 (fsub_pos K s b j))))))
     p) ;
@@ -350,22 +356,17 @@ Schema tame_shifted (f : Path K (fieldNormed K)) (m a b : Scalar) (h : IsTameFun
                       |(fn (u : Scalar) => f u - m) u| <= M + |m|)
                     (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u - m) a b N))))
               N
-              (both (Both (0 <= M + |m|) (0 <= N))
-                (Both
+              (proof show (Both (Both (0 <= M + |m|) (0 <= N)) (Both
                   (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
                     |(fn (u : Scalar) => f u - m) u| <= M + |m|)
-                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u - m) a b N))
-                (both (0 <= M + |m|) (0 <= N)
+                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u - m) a b N)))
+ by (both (0 <= M + |m|) (0 <= N)
                   (fadd_nonneg K M (|m|) (fst (fst x)) (fabs_nonneg K m))
                   (snd (fst x)))
-                (both
-                  (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
-                    |(fn (u : Scalar) => f u - m) u| <= M + |m|)
-                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f u - m) a b N)
-                  (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
                     (abs_sum K (f u) (-m) M (|m|) ((((fst (snd x)) u) i) j)
                       (fle_of_eq K (| -m|) (|m|) (fabs_neg K m))))
-                  (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
+ and (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
                     (fle_eq K (|f t - f s|)
                       (norm (fieldNormed K)
                         (nsub K (fieldNormed K) ((fn (u : Scalar) => f u - m) t)
@@ -377,7 +378,7 @@ Schema tame_shifted (f : Path K (fieldNormed K)) (m a b : Scalar) (h : IsTameFun
                           ((fn (u : Scalar) => f u - m) s))
                         (calc f t + (-f s) = f t + (-m) + (-(f s + (-m))) by algebra))
                       (refl (N * (t - s)))
-                      ((((((snd (snd x)) s) t) i) j) k))))))))
+                      ((((((snd (snd x)) s) t) i) j) k))) qed))))
         x1))
     h) ;
 Schema square_root_zero (x m : Scalar) (e : (x - m) * (x - m) = 0) : x = m :=
@@ -452,7 +453,19 @@ open normed_signs K ;
 Schema schwarz_constant (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b)
     (J S : Scalar) (p : IsIntegral K f a b J) (q : IsIntegral K (fn (u : Scalar) => f u * f u) a b S) (c : Scalar)
     (h : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> f u = c)) : J * J = (b - a) * S :=
-  ((fn (j : J = c * (b - a)) => (fn (s : S = c * c * (b - a)) => (calc J * J = c * (b - a) * (c * (b - a)) by eq_map (el Group) (el Group) (z. z * z) J (c * (b - a)) j = (b - a) * (c * c * (b - a)) by constant_numbers K c (b - a) = (b - a) * S by sym eq_map (el Group) (el Group) (z. (b - a) * z) S (c * c * (b - a)) s at (b - a) * (c * c * (b - a)))) (integral_unique em K complete (fn (u : Scalar) => f u * f u) a b ab S (c * c * (b - a)) q (integral_same K (fn (u : Scalar) => c * c) (fn (u : Scalar) => f u * f u) a b (fn (u : Scalar) (i : a <= u) (j : u <= b) => eq_sym Scalar ((fn (u : Scalar) => f u * f u) u) ((fn (u : Scalar) => c * c) u) (eq_map (el Group) (el Group) (z. z * z) (f u) c (((h u) i) j))) (c * c * (b - a)) (integral_constant K (c * c) a b))))
+  ((fn (j : J = c * (b - a)) =>
+      (fn (s : S = c * c * (b - a)) =>
+         (calc J * J
+            = c * (b - a) * (c * (b - a)) by eq_map (el Group) (el Group) (z. z * z) J (c * (b - a)) j
+            = (b - a) * (c * c * (b - a)) by constant_numbers K c (b - a)
+            = (b - a) * S by sym eq_map (el Group) (el Group) (z. (b - a) * z) S (c * c * (b - a)) s at (b - a) *
+              (c * c * (b - a))))
+        (integral_unique em K complete (fn (u : Scalar) => f u * f u) a b ab S (c * c * (b - a)) q
+           (integral_same K (fn (u : Scalar) => c * c) (fn (u : Scalar) => f u * f u) a b
+              (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+                 eq_sym Scalar ((fn (u : Scalar) => f u * f u) u) ((fn (u : Scalar) => c * c) u)
+                   (eq_map (el Group) (el Group) (z. z * z) (f u) c (((h u) i) j))) (c * c * (b - a))
+              (integral_constant K (c * c) a b))))
     (integral_unique em K complete f a b ab J (c * (b - a)) p
       (integral_same K (fn (u : Scalar) => c) f a b
         (fn (u : Scalar) (i : a <= u) (j : u <= b) =>

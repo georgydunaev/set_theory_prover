@@ -26,7 +26,8 @@ Schema back_step (X : Path K E) (t : Scalar) (a q : Vec E) (e s : Scalar) (s0 : 
       (eq_trans (Vec E) ((t - s - t) \Scaling_E a) ((-s) \Scaling_E a) (-_E (s \Scaling_E a))
         (eq_map Scalar (Vec E) (z. z \Scaling_E a) (t - s - t) (-s) time) (neg_scaled K E s a))
     have all : X (t - s) -_E X t -_E (t - s - t) \Scaling_E a =_E X (t - s) -_E q +_E s \Scaling_E a by
-      (eq_trans (Vec E) (X (t - s) -_E X t -_E (t - s - t) \Scaling_E a) (X (t - s) -_E q -_E (-_E (s \Scaling_E a))) (X (t - s) -_E q +_E s \Scaling_E a)
+      (eq_trans (Vec E) (X (t - s) -_E X t -_E (t - s - t) \Scaling_E a) (X (t - s) -_E q -_E (-_E (s \Scaling_E a)))
+         (X (t - s) -_E q +_E s \Scaling_E a)
         (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. X (t - s) -_E x -_E y) (X t) q ((t - s - t) \Scaling_E a) (-_E (s \Scaling_E a)) z step)
         (calc X (t - s) -_E q -_E (-_E (s \Scaling_E a)) =_E X (t - s) -_E q +_E s \Scaling_E a by algebra))
     show |X (t - s) -_E q +_E s \Scaling_E a|_E <= e * s by
@@ -56,7 +57,8 @@ Schema steps_between (x y q u v : Vec E) (c : Scalar) (h : |x -_E q +_E u|_E <= 
 Schema quotient_near (s c : Scalar) (s0 : 0 < s) (z u : Vec E) (h : |z -_E s \Scaling_E u|_E <= c * s) : |inv s \Scaling_E z -_E u|_E <= c :=
   (fle_eq K (|inv s \Scaling_E (z -_E s \Scaling_E u)|_E) (|inv s \Scaling_E z -_E u|_E) (inv s * (c * s)) c
     (norm_eq K E (inv s \Scaling_E (z -_E s \Scaling_E u)) (inv s \Scaling_E z -_E u)
-      (eq_trans (Vec E) (inv s \Scaling_E (z -_E s \Scaling_E u)) (inv s \Scaling_E z -_E inv s \Scaling_E (s \Scaling_E u)) (inv s \Scaling_E z -_E u)
+      (eq_trans (Vec E) (inv s \Scaling_E (z -_E s \Scaling_E u))
+         (inv s \Scaling_E z -_E inv s \Scaling_E (s \Scaling_E u)) (inv s \Scaling_E z -_E u)
         (scaled_sub K E (inv s) z (s \Scaling_E u))
         (eq_map (Vec E) (Vec E) (y. inv s \Scaling_E z -_E y) (inv s \Scaling_E (s \Scaling_E u)) u
           (velocity_back K E (inv s) s (finv_left K s (fpos_ne_zero K s s0)) u))))
@@ -71,7 +73,8 @@ Schema square_from_quotient (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scala
       (((g x) (s \Scaling_E (inv s \Scaling_E z))) (s \Scaling_E (inv s \Scaling_E z))) (((g x) z) z)
       (eq_sym Scalar (((g x) (s \Scaling_E (inv s \Scaling_E z))) (s \Scaling_E (inv s \Scaling_E z)))
         (s * (s * (((g x) (inv s \Scaling_E z)) (inv s \Scaling_E z)))) (scaled_square K E W g m x i s (inv s \Scaling_E z)))
-      (eq_map (Vec E) Scalar (z. ((g x) z) z) (s \Scaling_E (inv s \Scaling_E z)) z (velocity_back K E s (inv s) (finv_right K s (fpos_ne_zero K s s0)) z)))
+      (eq_map (Vec E) Scalar (z. ((g x) z) z) (s \Scaling_E (inv s \Scaling_E z)) z
+         (velocity_back K E s (inv s) (finv_right K s (fpos_ne_zero K s s0)) z)))
     (calc s * (s * (B * B)) = s * B * (s * B) by algebra)
     (fmul_le K (s * (((g x) (inv s \Scaling_E z)) (inv s \Scaling_E z))) (s * (B * B)) s (fst s0)
       (fmul_le K (((g x) (inv s \Scaling_E z)) (inv s \Scaling_E z)) (B * B) s (fst s0) h))) ;
@@ -82,7 +85,9 @@ Schema below_from_near (a b c : Scalar) (h : |a - b| < c - b) : a < c :=
   (flt_eq K (a - b + b) a (c - b + b) c (calc a - b + b = a by algebra) (calc c - b + b = c by algebra)
     (flt_add K (a - b) (c - b) b (fle_lt_trans K (a - b) (|a - b|) (c - b) (fle_abs K (a - b)) h))) ;
 Schema triple_apart (z v p u : Vec E)
-    : norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u)) = |z -_E p|_E + |v -_E u|_E + |v -_E u|_E :=
+    : norm (normedProduct K (normedProduct K E E) E)
+      (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u)) = |z -_E p|_E + |v
+      -_E u|_E + |v -_E u|_E :=
   (eq_trans Scalar
     (norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u)))
     (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z v) (vpair K E E p u)) + |v -_E u|_E)
@@ -91,7 +96,8 @@ Schema triple_apart (z v p u : Vec E)
     (eq_map Scalar Scalar (y. y + |v -_E u|_E) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z v) (vpair K E E p u)))
       (|z -_E p|_E + |v -_E u|_E) (pair_apart K E E z v p u))) ;
 Schema triple_within (z v p u : Vec E) (d : Scalar) (d0 : 0 < d) (i : |z -_E p|_E < half * (half * d)) (j : |v -_E u|_E < half * (half * d))
-    : norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u)) < d :=
+    : norm (normedProduct K (normedProduct K E E) E)
+      (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u)) < d :=
   (flt_eq K (|z -_E p|_E + |v -_E u|_E + |v -_E u|_E)
     (norm (normedProduct K (normedProduct K E E) E) (nsub K (normedProduct K (normedProduct K E E) E) (tripleOf K E z v v) (tripleOf K E p u u))) d d
     (eq_sym Scalar
@@ -106,7 +112,9 @@ Schema values_stay_below (g : (Pi (x v w : Vec E) -> Scalar)) (F : Fun K (normed
     : (Exists (d : Scalar) * Both (0 < d) (Forall (z v : Vec E) (i : |z -_E p|_E < d) (j : |v -_E u|_E < d) -> ((g z) v) v < c)) :=
   (exists_elim
     (d. x. (exists_intro (d. Both (0 < d) (Forall (z v : Vec E) (i : |z -_E p|_E < d) (j : |v -_E u|_E < d) -> ((g z) v) v < c)) (half * (half * d))
-        (both (0 < half * (half * d)) (Forall (z v : Vec E) (i : |z -_E p|_E < half * (half * d)) (j : |v -_E u|_E < half * (half * d)) -> ((g z) v) v < c)
+        (both (0 < half * (half * d))
+           (Forall (z v : Vec E) (i : |z -_E p|_E < half * (half * d)) (j : |v -_E u|_E < half * (half * d)) ->
+              ((g z) v) v < c)
           (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst x)))
           (fn (z v : Vec E) (i : |z -_E p|_E < half * (half * d)) (j : |v -_E u|_E < half * (half * d)) =>
             (below_from_near K E (((g z) v) v) (((g p) u) u) c
@@ -132,7 +140,9 @@ open normed_signs K ;
 Schema line_at_most (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (pos : IsPositive K E W g)
     (uc : AllUniqueChoice K) (p w : Vec E) (n0 : 0 < |w|_E)
     (ins : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> W ((lineFrom K E p w) t))) (D : Scalar) (Dp : 0 < D)
-    (dom : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
+    (dom :
+       (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+          (e : r * r = ((g ((lineFrom K E p w) t)) w) w) -> |w|_E <= D * r))
     (C : Scalar) (C0 : 0 <= C)
     (abo : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> ((g ((lineFrom K E p w) t)) w) w <= C * (|w|_E * |w|_E)))
     (B : Scalar) (B0 : 0 <= B) (high : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> ((g ((lineFrom K E p w) t)) w) w <= B * B))
@@ -142,12 +152,15 @@ Schema line_at_most (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : 
         (L. l. (exists_intro (L. Both (CurvePiece K E W g p (p +_E w) L) (L <= B)) L
             (both (CurvePiece K E W g p (p +_E w) L) (L <= B)
               (piece_of K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 p (p +_E w) L
-                (both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1))
-                  (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L))
-                  (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K))
+                (proof
+                   show
+                     (Both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1))
+                        (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w))
+                           (IsLength K s 0 1 L)))
+ by (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K))
                     (line_is_curve em K complete E W g m pos p w n0 ins hE o s rs D Dp dom C C0 abo))
-                  (both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L)
-                    (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w)) l)))
+ and (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w))
+ and l qed))
               (fle_trans K L (|L|) B (fle_abs K L)
                 (fle_eq K (|L|) (|L|) (B * (1 - 0)) B (refl (|L|)) (calc B * (1 - 0) = B by algebra)
                   (integral_below_constant em K complete s 0 1 (fst (fzero_lt_one K)) B
@@ -186,7 +199,8 @@ Schema straight_shortcut (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v
         (line_at_most em K E complete hE W o g m pos uc x (y -_E x) n0
           (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => fst ((ab ((lineFrom K E x (y -_E x)) t)) (((near t) i) j)))
           D Dp
-          (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r) (e : r * r = ((g ((lineFrom K E x (y -_E x)) t)) (y -_E x)) (y -_E x)) =>
+          (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) (r : Scalar) (r0 : 0 <= r)
+             (e : r * r = ((g ((lineFrom K E x (y -_E x)) t)) (y -_E x)) (y -_E x)) =>
             (((((dn ((lineFrom K E x (y -_E x)) t)) (((near t) i) j)) (y -_E x)) r) r0) e)
           C C0
           (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (snd ((ab ((lineFrom K E x (y -_E x)) t)) (((near t) i) j))) (y -_E x))
@@ -229,12 +243,14 @@ Schema two_below (s B : Scalar) (s0 : 0 < s) (h : s + s <= s * B) : 1 + 1 <= B :
 Schema steps_at_corner (X Y : Path K E) (t : Scalar) (a w q : Vec E) (c s : Scalar) (s0 : 0 <= s) (z : X t =_E q) (z' : Y 0 =_E q)
     (h : RemainderAt K (fieldNormed K) E X t (multiples K E a) c (t - s)) (h' : RemainderAt K (fieldNormed K) E Y 0 (multiples K E w) c s)
     : |Y s -_E X (t - s) -_E s \Scaling_E (a +_E w)|_E <= (c + c) * s :=
-  (fle_eq K (|Y s -_E X (t - s) -_E (s \Scaling_E a +_E s \Scaling_E w)|_E) (|Y s -_E X (t - s) -_E s \Scaling_E (a +_E w)|_E) (c * s + c * s) ((c + c) * s)
+  (fle_eq K (|Y s -_E X (t - s) -_E (s \Scaling_E a +_E s \Scaling_E w)|_E)
+     (|Y s -_E X (t - s) -_E s \Scaling_E (a +_E w)|_E) (c * s + c * s) ((c + c) * s)
     (norm_eq K E (Y s -_E X (t - s) -_E (s \Scaling_E a +_E s \Scaling_E w)) (Y s -_E X (t - s) -_E s \Scaling_E (a +_E w))
       (eq_map (Vec E) (Vec E) (z. Y s -_E X (t - s) -_E z) (s \Scaling_E a +_E s \Scaling_E w) (s \Scaling_E (a +_E w))
         (eq_sym (Vec E) (s \Scaling_E (a +_E w)) (s \Scaling_E a +_E s \Scaling_E w) (scaled_add K E s a w))))
     (calc c * s + c * s = (c + c) * s by algebra)
-    (steps_between K E (X (t - s)) (Y s) q (s \Scaling_E a) (s \Scaling_E w) (c * s) (back_step K E X t a q c s s0 z h) (forward_step K E Y w q c s s0 z' h'))) ;
+    (steps_between K E (X (t - s)) (Y s) q (s \Scaling_E a) (s \Scaling_E w) (c * s)
+       (back_step K E X t a q c s s0 z h) (forward_step K E Y w q c s s0 z' h'))) ;
 Schema time_back_near (t s d : Scalar) (s0 : 0 <= s) (l : s < d) : |t - s - t| < d :=
   (flt_eq K s (|t - s - t|) d d
     (eq_sym Scalar (|t - s - t|) s
@@ -247,7 +263,8 @@ Schema time_forth_near (s d : Scalar) (s0 : 0 <= s) (l : s < d) : |s - 0| < d :=
       (eq_trans Scalar (|s - 0|) (|s|) s (eq_map Scalar Scalar (z. |z|) (s - 0) s (calc s - 0 = s by algebra)) (fabs_of_nonneg K s s0)))
     (refl d) l) ;
 Schema quarter_twice (d : Scalar) (d0 : 0 < d) : half * (half * d) + half * (half * d) < d :=
-  (flt_eq K (half * d) (half * (half * d) + half * (half * d)) d d (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d)))
+  (flt_eq K (half * d) (half * (half * d) + half * (half * d)) d d
+     (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d)))
     (refl d) (fhalf_less K d d0)) ;
 
 End ;
@@ -297,8 +314,13 @@ Schema corner_at_scale (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w
     (dn : DominatesNorm K E W g q D d) (C : Scalar) (C0 : 0 <= C)
     (ab : (Forall (x : Vec E) (n : |x -_E q|_E < d) -> Both (W x) (Forall (v : Vec E) -> ((g x) v) v <= C * (|v|_E * |v|_E))))
     (X Y : Path K E) (t : Scalar) (a w : Vec E) (hx : HasSlopeAt K E X t a) (hy : HasSlopeAt K E Y 0 w) (z : X t =_E q) (z' : Y 0 =_E q)
-    (b : Scalar) (b0 : 0 < b) (far : (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) -> s + s <= L))
-    (B : Scalar) (B0 : 0 <= B) (cl : (Forall (z v : Vec E) (i : |z -_E q|_E < d) (j : |v -_E (a +_E w)|_E < d) -> ((g z) v) v < B * B)) : 1 + 1 <= B :=
+    (b : Scalar) (b0 : 0 < b)
+      (far :
+         (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) ->
+            s + s <= L))
+    (B : Scalar) (B0 : 0 <= B)
+      (cl : (Forall (z v : Vec E) (i : |z -_E q|_E < d) (j : |v -_E (a +_E w)|_E < d) -> ((g z) v) v < B * B)) : 1 + 1
+      <= B :=
   (exists_elim
     (d1. x. (exists_elim
         (e. y. ((((fn (h0 : 0 < half * e) => (fn (l1 : half * e < d1) => (fn (l2 : half * e < b) =>
@@ -315,7 +337,10 @@ Schema corner_at_scale (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w
 Schema corner_estimate (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (pos : IsPositive K E W g) (uc : AllUniqueChoice K) (q : Vec E) (iq : W q) (cm : ComparedNear K E W g q)
     (X Y : Path K E) (t : Scalar) (a w : Vec E) (hx : HasSlopeAt K E X t a) (hy : HasSlopeAt K E Y 0 w) (z : X t =_E q) (z' : Y 0 =_E q)
-    (b : Scalar) (b0 : 0 < b) (far : (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) -> s + s <= L))
+    (b : Scalar) (b0 : 0 < b)
+      (far :
+         (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) ->
+            s + s <= L))
     (B : Scalar) (B0 : 0 <= B) (h : ((g q) (a +_E w)) (a +_E w) < B * B) : 1 + 1 <= B :=
   (exists_elim
     (D. y1. (exists_elim
@@ -353,14 +378,18 @@ Schema sum_and_difference (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)
     have left' : (Forall (v x y : Vec E) -> ((g q) (x -_E y)) v = ((g q) x) v - ((g q) y) v) by
       (fn (v x y : Vec E) => linear_sub K E (fieldNormed K) (fn (z : Vec E) => ((g q) z) v) (metric_linear_left K E W g m q i v) x y)
     have plus : ((g q) (a +_E w)) (a +_E w) = ((g q) a) a + ((g q) a) w + (((g q) w) a + ((g q) w) w) by
-      (eq_trans Scalar (((g q) (a +_E w)) (a +_E w)) (((g q) a) (a +_E w) + ((g q) w) (a +_E w)) (((g q) a) a + ((g q) a) w + (((g q) w) a + ((g q) w) w))
+      (eq_trans Scalar (((g q) (a +_E w)) (a +_E w)) (((g q) a) (a +_E w) + ((g q) w) (a +_E w))
+         (((g q) a) a + ((g q) a) w + (((g q) w) a + ((g q) w) w))
         (left (a +_E w) a w)
-        (eq_map2 Scalar Scalar Scalar (x. y. x + y) (((g q) a) (a +_E w)) (((g q) a) a + ((g q) a) w) (((g q) w) (a +_E w)) (((g q) w) a + ((g q) w) w)
+        (eq_map2 Scalar Scalar Scalar (x. y. x + y) (((g q) a) (a +_E w)) (((g q) a) a + ((g q) a) w)
+           (((g q) w) (a +_E w)) (((g q) w) a + ((g q) w) w)
           (right a a w) (right w a w)))
     have minus : ((g q) (a -_E w)) (a -_E w) = ((g q) a) a - ((g q) a) w - (((g q) w) a - ((g q) w) w) by
-      (eq_trans Scalar (((g q) (a -_E w)) (a -_E w)) (((g q) a) (a -_E w) - ((g q) w) (a -_E w)) (((g q) a) a - ((g q) a) w - (((g q) w) a - ((g q) w) w))
+      (eq_trans Scalar (((g q) (a -_E w)) (a -_E w)) (((g q) a) (a -_E w) - ((g q) w) (a -_E w))
+         (((g q) a) a - ((g q) a) w - (((g q) w) a - ((g q) w) w))
         (left' (a -_E w) a w)
-        (eq_map2 Scalar Scalar Scalar (x. y. x - y) (((g q) a) (a -_E w)) (((g q) a) a - ((g q) a) w) (((g q) w) (a -_E w)) (((g q) w) a - ((g q) w) w)
+        (eq_map2 Scalar Scalar Scalar (x. y. x - y) (((g q) a) (a -_E w)) (((g q) a) a - ((g q) a) w)
+           (((g q) w) (a -_E w)) (((g q) w) a - ((g q) w) w)
           (right' a a w) (right' w a w)))
     show ((g q) (a -_E w)) (a -_E w) = ((g q) a) a + ((g q) a) a + (((g q) w) w + ((g q) w) w) - ((g q) (a +_E w)) (a +_E w) by
       (eq_trans Scalar (((g q) (a -_E w)) (a -_E w)) (((g q) a) a - ((g q) a) w - (((g q) w) a - ((g q) w) w))
@@ -380,7 +409,9 @@ Schema square_reached (uc : AllUniqueChoice K) (S c : Scalar) (S0 : 0 <= S) (c0 
   (below_by_small K (c * c) S 1 (fst (fzero_lt_one K))
     (fn (e : Scalar) (e0 : 0 < e) =>
       (exists_elim
-        (B. b. (fle_eq K (c * c) (c * c) (B * B) (S + e * 1) (refl (c * c)) (eq_trans Scalar (B * B) (S + e) (S + e * 1) (snd b) (calc S + e = S + e * 1 by algebra))
+        (B. b.
+           (fle_eq K (c * c) (c * c) (B * B) (S + e * 1) (refl (c * c))
+              (eq_trans Scalar (B * B) (S + e) (S + e * 1) (snd b) (calc S + e = S + e * 1 by algebra))
             ((fn (l : c <= B) => fmul_le_both K c B c B c0 l c0 l)
               (((h B) (fst b))
                 (flt_eq K (S + 0) S (S + e) (B * B) (calc S + 0 = S by algebra) (eq_sym Scalar (B * B) (S + e) (snd b)) (flt_add_left K 0 e S e0))))))
@@ -390,7 +421,10 @@ Schema no_corner (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec
     (pos : IsPositive K E W g) (uc : AllUniqueChoice K) (q : Vec E) (iq : W q) (cm : ComparedNear K E W g q)
     (X Y : Path K E) (t : Scalar) (a w : Vec E) (hx : HasSlopeAt K E X t a) (hy : HasSlopeAt K E Y 0 w) (z : X t =_E q) (z' : Y 0 =_E q)
     (a1 : ((g q) a) a = 1) (w1 : ((g q) w) w = 1)
-    (b : Scalar) (b0 : 0 < b) (far : (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) -> s + s <= L))
+    (b : Scalar) (b0 : 0 < b)
+      (far :
+         (Forall (s : Scalar) (s0 : 0 < s) (l : s < b) (L : Scalar) (j : JoinedByCurve K E W g (X (t - s)) (Y s) L) ->
+            s + s <= L))
     : a =_E w :=
   (or_elim (a -_E w =_E 0_E) (a -_E w ≠_E 0_E) (a =_E w) (e. (group_sub_zero (vecs E) a w e))
     (n. (false_elim (a =_E w)

@@ -4,7 +4,8 @@
 #   negPart h     the number max(-h, 0), written (|h| - h) / 2
 use "series.obt";
 
-Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop))
+  (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema simple_zero : L (fn (x : X) => 0) := fst (fst (fst w)) ;
@@ -28,17 +29,57 @@ Schema simple_zero_value : I (fn (x : X) => 0) = 0 :=
     = 0                        by ring_zero_mul Ring (I (fn (x : X) => 0)) ;
 Schema simple_difference (f : NumFun K X) (h : L f) (g : NumFun K X) (k : L g)
     : Both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) :=
-  ((fn (m : Both (L (fn (x : X) => (-1) * g x)) (I (fn (x : X) => (-1) * g x) = (-1) * I g)) => (fn (s : Both (L (fn (x : X) => f x + (-1) * g x)) (I (fn (x : X) => f x + (-1) * g x) = I f + I (fn (x : X) => (-1) * g x))) => (fn (t : Both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x + (-1) * g x) = I (fn (x : X) => f x - g x))) => both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) (fst t) (calc I (fn (x : X) => f x - g x) = I (fn (x : X) => f x + (-1) * g x) by sym snd t at I (fn (x : X) => f x - g x) = I f + I (fn (x : X) => (-1) * g x) by snd s = I f + (-1) * I g by snd m = I f - I g  by algebra)) (simple_same K X L I w (fn (x : X) => f x + (-1) * g x) (fst s) (fn (x : X) => f x - g x) (fn (x : X) => eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x) (calc (-1) * g x = -g x  by algebra)))) (simple_sum K X L I w f h (fn (x : X) => (-1) * g x) (fst m)))
+  ((fn (m : Both (L (fn (x : X) => (-1) * g x)) (I (fn (x : X) => (-1) * g x) = (-1) * I g)) =>
+      (fn
+         (s : Both (L (fn (x : X) => f x + (-1) * g x))
+            (I (fn (x : X) => f x + (-1) * g x) = I f + I (fn (x : X) => (-1) * g x))) =>
+         (fn
+            (t : Both (L (fn (x : X) => f x - g x))
+               (I (fn (x : X) => f x + (-1) * g x) = I (fn (x : X) => f x - g x))) =>
+            both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) (fst t)
+              (calc I (fn (x : X) => f x - g x)
+                 = I (fn (x : X) => f x + (-1) * g x) by sym snd t at I (fn (x : X) => f x - g x)
+                 = I f + I (fn (x : X) => (-1) * g x) by snd s
+                 = I f + (-1) * I g by snd m
+                 = I f - I g by algebra))
+           (simple_same K X L I w (fn (x : X) => f x + (-1) * g x) (fst s) (fn (x : X) => f x - g x)
+              (fn (x : X) =>
+                 eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x) (calc (-1) * g x = -g x  by algebra))))
+        (simple_sum K X L I w f h (fn (x : X) => (-1) * g x) (fst m)))
     (simple_multiple K X L I w (-1) g k)) ;
 Schema simple_below (f : NumFun K X) (h : L f) (g : NumFun K X) (k : L g) (d : (Forall (x : X) -> f x <= g x))
     : I f <= I g :=
-  ((fn (s : Both (L (fn (x : X) => g x - f x)) (I (fn (x : X) => g x - f x) = I g - I f)) => fle_of_sub K (I f) (I g) (fle_eq K 0 0 (I (fn (x : X) => g x - f x)) (I g + (-I f)) (refl 0) (snd s) (simple_nonneg K X L I w (fn (x : X) => g x - f x) (fst s) (fn (x : X) => fsub_nonneg K (f x) (g x) (d x)))))
+  ((fn (s : Both (L (fn (x : X) => g x - f x)) (I (fn (x : X) => g x - f x) = I g - I f)) =>
+      fle_of_sub K (I f) (I g)
+        (fle_eq K 0 0 (I (fn (x : X) => g x - f x)) (I g + (-I f)) (refl 0) (snd s)
+           (simple_nonneg K X L I w (fn (x : X) => g x - f x) (fst s)
+              (fn (x : X) => fsub_nonneg K (f x) (g x) (d x)))))
     (simple_difference K X L I w g k f h)) ;
 Schema simple_abs_value (f : NumFun K X) (h : L f) : |I f| <= I (fn (x : X) => |f x|) :=
-  ((fn (m : Both (L (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) = (-1) * I f)) => fabs_le K (I f) (I (fn (x : X) => |f x|)) (simple_below K X L I w f h (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => fle_abs K (f x))) (le_from K (-I f) (I (fn (x : X) => |f x|)) ((-1) * I f + I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|)) (fle_add_both K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => |f x|)) (fle_of_eq K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (eq_sym Scalar (I (fn (x : X) => (-1) * f x)) ((-1) * I f) (snd m))) (simple_below K X L I w (fn (x : X) => (-1) * f x) (fst m) (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => le_from K ((fn (x : X) => (-1) * f x) x) ((fn (x : X) => |f x|) x) (-f x) (|f x|) (fneg_le_abs K (f x)) (calc (fn (x : X) => |f x|) x + (-((-1) * f x)) = f x + (fn (x : X) => |f x|) x  by algebra = |f x| + (-(-f x)) by sym (calc |f x| + (-(-f x)) = f x + |f x|  by algebra))))) (calc I (fn (x : X) => |f x|) + (-(-I f)) = I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) + (-((-1) * I f + I (fn (x : X) => (-1) * f x)))  by algebra)))
+  ((fn (m : Both (L (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) = (-1) * I f)) =>
+      fabs_le K (I f) (I (fn (x : X) => |f x|))
+        (simple_below K X L I w f h (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => fle_abs K (f x)))
+        (le_from K (-I f) (I (fn (x : X) => |f x|)) ((-1) * I f + I (fn (x : X) => (-1) * f x))
+           (I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|))
+           (fle_add_both K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x))
+              (I (fn (x : X) => |f x|))
+              (fle_of_eq K ((-1) * I f) (I (fn (x : X) => (-1) * f x))
+                 (eq_sym Scalar (I (fn (x : X) => (-1) * f x)) ((-1) * I f) (snd m)))
+              (simple_below K X L I w (fn (x : X) => (-1) * f x) (fst m) (fn (x : X) => |f x|)
+                 (simple_abs K X L I w f h)
+                 (fn (x : X) =>
+                    le_from K ((fn (x : X) => (-1) * f x) x) ((fn (x : X) => |f x|) x) (-f x) (|f x|)
+                      (fneg_le_abs K (f x))
+                      (calc (fn (x : X) => |f x|) x + (-((-1) * f x))
+                         = f x + (fn (x : X) => |f x|) x by algebra
+                         = |f x| + (-(-f x)) by sym (calc |f x| + (-(-f x)) = f x + |f x|  by algebra)))))
+           (calc I (fn (x : X) => |f x|) + (-(-I f))
+              = I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) +
+                (-((-1) * I f + I (fn (x : X) => (-1) * f x))) by algebra)))
     (simple_multiple K X L I w (-1) f h)) ;
 Schema simple_psum (s : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> L (s n))) (m : Nat)
-    : Both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m)) (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) = psum K (fn (n : Nat) => I (s n)) m) :=
+    : Both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m))
+      (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) = psum K (fn (n : Nat) => I (s n)) m) :=
   (nat_rec
     (m. (Both
         (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m))
@@ -48,7 +89,19 @@ Schema simple_psum (s : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> 
       (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) zero) = psum K (fn (n : Nat) => I (s n)) zero)
       (simple_zero K X L I w)
       (simple_zero_value K X L I w))
-    (m. d. ((fn (q : Both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m + (s m) x)) (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m + (s m) x) = I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) + I (s m))) => both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m))) (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m)) = psum K (fn (n : Nat) => I (s n)) (succ m)) (fst q) (calc I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m)) = I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) + I (s m) by snd q = psum K (fn (n : Nat) => I (s n)) (succ m) by eq_map Scalar Scalar (z. z + I (s m)) (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m)) (nat_rec (k. Scalar) 0 (k. s'. s' + (fn (n : Nat) => I (s n)) k) m) (snd d)))
+    (m. d.
+       ((fn
+           (q : Both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m + (s m) x))
+              (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m + (s m) x) = I
+                 (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) + I (s m))) =>
+           both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m)))
+             (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m)) = psum K (fn (n : Nat) => I (s n)) (succ m))
+             (fst q)
+             (calc I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) (succ m))
+                = I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) + I (s m) by snd q
+                = psum K (fn (n : Nat) => I (s n)) (succ m) by eq_map Scalar Scalar (z. z + I (s m))
+                  (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m))
+                  (nat_rec (k. Scalar) 0 (k. s'. s' + (fn (n : Nat) => I (s n)) k) m) (snd d)))
         (simple_sum K X L I w (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) (fst d) (s m) (h m))))
     m) ;
 
@@ -67,7 +120,9 @@ Schema neg_part_nonneg (z : Scalar) : 0 <= negPart K z :=
 Schema neg_part_least (z c : Scalar) (c0 : 0 <= c) (h : -z <= c) : negPart K z <= c :=
   (fle_trans K (negPart K z) (half * (c + c)) c
     (fmul_le K (|z| - z) (c + c) half (fst (fhalf_pos K))
-      ((fn (a : |z| <= z + (c + c)) => le_from K (|z| - z) (c + c) (|z|) (z + (c + c)) a (calc c + c + (-(|z| + (-z))) = z + (c + c) + (-|z|)  by algebra))
+      ((fn (a : |z| <= z + (c + c)) =>
+          le_from K (|z| - z) (c + c) (|z|) (z + (c + c)) a
+            (calc c + c + (-(|z| + (-z))) = z + (c + c) + (-|z|)  by algebra))
         (fabs_le K z (z + (c + c))
           (le_from K z (z + (c + c)) (0 + 0) (c + c) (fle_add_both K 0 c 0 c c0 c0)
             (calc z + (c + c) + (-z) = c + c + (-(0 + 0)) by algebra))
@@ -88,7 +143,8 @@ Schema neg_part_falls (y z : Scalar) (h : y <= z) : negPart K z <= negPart K y :
 
 End ;
 
-Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop))
+  (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema simple_neg_part (f : NumFun K X) (h : L f) : L (fn (x : X) => negPart K (f x)) :=

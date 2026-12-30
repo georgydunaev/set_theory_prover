@@ -21,9 +21,13 @@ Schema near_open (T : TopSpace) (a : (pt T)) (P : (Sets (pt T))) (o : (Open T P)
   (inside (pt T) (opens T) P a P o h (fn (x : (pt T)) => (fn (k : (P x)) => k))) ;
 
 Schema near_within (T : TopSpace) (a : (pt T)) (P : (Sets (pt T))) (Q : (Sets (pt T))) (k : (Within (pt T) P Q)) (h : (Near T a P)) : (Near T a Q) :=
-  (exists_elim (U. i. (inside (pt T) (opens T) Q a U (fst i) (fst (snd i)) (fn (x : (pt T)) => (fn (u : (U x)) => ((k x) (((snd (snd i)) x) u)))))) h) ;
+  (exists_elim
+     (U. i.
+        (inside (pt T) (opens T) Q a U (fst i) (fst (snd i))
+           (fn (x : (pt T)) => (fn (u : (U x)) => ((k x) (((snd (snd i)) x) u)))))) h) ;
 
-Schema near_meet (T : TopSpace) (a : (pt T)) (P : (Sets (pt T))) (Q : (Sets (pt T))) (h : (Near T a P)) (k : (Near T a Q)) : (Near T a (meet (pt T) P Q)) :=
+Schema near_meet (T : TopSpace) (a : (pt T)) (P : (Sets (pt T))) (Q : (Sets (pt T))) (h : (Near T a P))
+  (k : (Near T a Q)) : (Near T a (meet (pt T) P Q)) :=
   (exists_elim (U. i. (exists_elim (V. j.
     (inside (pt T) (opens T) (meet (pt T) P Q) a (meet (pt T) U V) (open_meet T U V (fst i) (fst j)) (both (U a) (V a) (fst (snd i)) (fst (snd j)))
       (fn (x : (pt T)) => (fn (m : ((meet (pt T) U V) x)) => (both (P x) (Q x) (((snd (snd i)) x) (fst m)) (((snd (snd j)) x) (snd m))))))) k)) h) ;

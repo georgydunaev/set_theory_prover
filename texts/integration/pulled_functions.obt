@@ -15,7 +15,10 @@
 use "square_integrable.obt";
 use "power_translation.obt";
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (S : (IsSimpleIntegral K X L I)) (w : (IsSimpleIntegral K Y M J)) (phi : (Pi (x : X) -> Y)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (Y : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K))))
+  (S : (IsSimpleIntegral K X L I)) (w : (IsSimpleIntegral K Y M J)) (phi : (Pi (x : X) -> Y)) ;
 open normed_signs K ;
 
 # ---- maps with an inverse ----
@@ -115,7 +118,8 @@ Schema reflected_twice (E : NormedSpace K) (x : Vec E) : -_E (-_E x) =_E x := gr
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (I : (Pi (f : (NumFun K (el (vecs E)))) -> (rel (ring K)))) (w : (BumpIntegral K E I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K))
+  (I : (Pi (f : (NumFun K (el (vecs E)))) -> (rel (ring K)))) (w : (BumpIntegral K E I)) ;
 open normed_signs K ;
 
 Schema translated_measurable (t : TranslationInvariant K E I) (c : Vec E) (f : NumFun K (Vec E))
@@ -258,7 +262,8 @@ Schema reflected_inner_moved (t : ReflectionInvariant K E I) (f g : NumFun K (Ve
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (I : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) (v : (GivesLineValues K I)) (n : Nat) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K))
+  (I : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) (v : (GivesLineValues K I)) (n : Nat) ;
 open normed_signs K ;
 let Kn := (normedPower K n) ;
 

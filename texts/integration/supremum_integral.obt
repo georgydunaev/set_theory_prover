@@ -136,7 +136,23 @@ Schema supremum_integral (complete : SupremumLaw K) (X : Large) (L : (Pi (f : Nu
     (gb : (Forall (x : X) (t : Not (T x)) (n : Nat) -> (F n) x <= g x))
     : (Exists (U : Scalar) * Both (IntegralIs K X L I s U) (Both (Forall (n : Nat) -> J n <= U) (U <= H))) :=
   (exists_elim
-    (M. m. ((fn (b : (Forall (n : Nat) -> M n <= H)) => exists_elim (U. u. exists_intro (U. Both (IntegralIs K X L I s U) (Both (Forall (n : Nat) -> J n <= U) (U <= H))) U (both (IntegralIs K X L I s U) (Both (Forall (n : Nat) -> J n <= U) (U <= H)) (snd u) (both (Forall (n : Nat) -> J n <= U) (U <= H) (fn (n : Nat) => integral_is_monotone_outside em K complete X L I w T null (F n) (J n) (j n) s U (snd u) (fn (x : X) (t : Not (T x)) => (fst ((lb x) t)) n)) (integral_is_monotone_outside em K complete X L I w T null s U (snd u) g H h (fn (x : X) (t : Not (T x)) => ((snd ((lb x) t)) (g x)) ((gb x) t)))))) (monotone_convergence em K complete X L I w cc (fn (n : Nat) (x : X) => runMax K (fn (n : Nat) => (F n) x) n) M m H b T null (fn (x : X) (t : Not (T x)) (n : Nat) => runmax_grows K (fn (n : Nat) => (F n) x) n) s (fn (x : X) (t : Not (T x)) => runmax_tends em K complete (fn (n : Nat) => (F n) x) (s x) ((lb x) t))))
+    (M. m.
+       ((fn (b : (Forall (n : Nat) -> M n <= H)) =>
+           exists_elim
+             (U. u.
+                exists_intro (U. Both (IntegralIs K X L I s U) (Both (Forall (n : Nat) -> J n <= U) (U <= H))) U
+                  (both (IntegralIs K X L I s U) (Both (Forall (n : Nat) -> J n <= U) (U <= H)) (snd u)
+                     (both (Forall (n : Nat) -> J n <= U) (U <= H)
+                        (fn (n : Nat) =>
+                           integral_is_monotone_outside em K complete X L I w T null (F n) (J n) (j n) s U (snd u)
+                             (fn (x : X) (t : Not (T x)) => (fst ((lb x) t)) n))
+                        (integral_is_monotone_outside em K complete X L I w T null s U (snd u) g H h
+                           (fn (x : X) (t : Not (T x)) => ((snd ((lb x) t)) (g x)) ((gb x) t))))))
+             (monotone_convergence em K complete X L I w cc
+                (fn (n : Nat) (x : X) => runMax K (fn (n : Nat) => (F n) x) n) M m H b T null
+                (fn (x : X) (t : Not (T x)) (n : Nat) => runmax_grows K (fn (n : Nat) => (F n) x) n) s
+                (fn (x : X) (t : Not (T x)) =>
+                   runmax_tends em K complete (fn (n : Nat) => (F n) x) (s x) ((lb x) t))))
         (fn (n : Nat) =>
           (integral_is_monotone_outside em K complete X L I w T null
             ((fn (n : Nat) (x : X) => runMax K (fn (n : Nat) => (F n) x) n) n)
@@ -214,7 +230,9 @@ Schema tail_suprema (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun 
     (j : (Forall (n : Nat) -> IntegralIs K X L I (F n) (J n))) (T : (Pi (x : X) -> prop)) (null : IsNull K X L I T)
     (g : NumFun K X) (H : Scalar) (h : IntegralIs K X L I g H)
     (gb : (Forall (x : X) (t : Not (T x)) (n : Nat) -> (F n) x <= g x))
-    : (Exists (t : (Pi (n : Nat) -> NumFun K X)) (U : (Pi (n : Nat) -> Scalar)) * (Forall (n : Nat) -> Both (TailSupremum K X F T n (t n)) (TailIntegral K X L I J H n (t n) (U n)))) :=
+    :
+      (Exists (t : (Pi (n : Nat) -> NumFun K X)) (U : (Pi (n : Nat) -> Scalar)) *
+         (Forall (n : Nat) -> Both (TailSupremum K X F T n (t n)) (TailIntegral K X L I J H n (t n) (U n)))) :=
   (exists_elim
     (t. a. (exists_elim
         (U. u. (exists_intro

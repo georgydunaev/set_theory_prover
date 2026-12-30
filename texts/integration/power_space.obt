@@ -72,7 +72,9 @@ Schema point_integral : BumpIntegral K (zeroNormed K) (fn (f : NumFun K OnePoint
           (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f)
           (fn (f : NumFun K OnePoint) => f (nil False)))
         (bump_zero K (zeroNormed K))
-        (fn (f g : NumFun K (Vec (zeroNormed K))) (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f) (e : (Forall (x : Vec (zeroNormed K)) -> f x = g x)) =>
+        (fn (f g : NumFun K (Vec (zeroNormed K)))
+           (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f)
+           (e : (Forall (x : Vec (zeroNormed K)) -> f x = g x)) =>
           point_same K f g h e))
       (both
         (SimpleSum K (Vec (zeroNormed K))
@@ -81,11 +83,14 @@ Schema point_integral : BumpIntegral K (zeroNormed K) (fn (f : NumFun K OnePoint
         (SimpleMultiple K (Vec (zeroNormed K))
           (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f)
           (fn (f : NumFun K OnePoint) => f (nil False)))
-        (fn (f g : NumFun K (Vec (zeroNormed K))) (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f) (k : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) g) =>
+        (fn (f g : NumFun K (Vec (zeroNormed K)))
+           (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f)
+           (k : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) g) =>
           (both
             ((fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f)
               (fn (x : Vec (zeroNormed K)) => f x + g x))
-            ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => f x + g x) = (fn (f : NumFun K OnePoint) => f (nil False)) f + (fn (f : NumFun K OnePoint) => f (nil False)) g)
+            ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => f x + g x) =
+               (fn (f : NumFun K OnePoint) => f (nil False)) f + (fn (f : NumFun K OnePoint) => f (nil False)) g)
             (bump_sum K (zeroNormed K) f g h k)
             (refl
               ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => f x + g x)))))
@@ -93,7 +98,8 @@ Schema point_integral : BumpIntegral K (zeroNormed K) (fn (f : NumFun K OnePoint
           (both
             ((fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f)
               (fn (x : Vec (zeroNormed K)) => c * f x))
-            ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => c * f x) = c * (fn (f : NumFun K OnePoint) => f (nil False)) f)
+            ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => c * f x) = c *
+               (fn (f : NumFun K OnePoint) => f (nil False)) f)
             (bump_multiple K (zeroNormed K) c f h)
             (refl ((fn (f : NumFun K OnePoint) => f (nil False)) (fn (x : Vec (zeroNormed K)) => c * f x)))))))
     (both
@@ -115,9 +121,13 @@ Schema point_integral : BumpIntegral K (zeroNormed K) (fn (f : NumFun K OnePoint
         (SimpleFalls K (Vec (zeroNormed K))
           (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f)
           (fn (f : NumFun K OnePoint) => f (nil False)))
-        (fn (f : NumFun K (Vec (zeroNormed K))) (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f) (p : (Forall (x : Vec (zeroNormed K)) -> 0 <= f x)) =>
+        (fn (f : NumFun K (Vec (zeroNormed K)))
+           (h : (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) f)
+           (p : (Forall (x : Vec (zeroNormed K)) -> 0 <= f x)) =>
           p (nil False))
-        (fn (s : (Pi (n : Nat) -> NumFun K (Vec (zeroNormed K)))) (h : (Forall (n : Nat) -> (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) (s n))) (z : FallsToZero K (Vec (zeroNormed K)) s) (e : Scalar) (e0 : 0 < e) =>
+        (fn (s : (Pi (n : Nat) -> NumFun K (Vec (zeroNormed K))))
+           (h : (Forall (n : Nat) -> (fn (f : NumFun K (Vec (zeroNormed K))) => IsBump K (zeroNormed K) f) (s n)))
+           (z : FallsToZero K (Vec (zeroNormed K)) s) (e : Scalar) (e0 : 0 < e) =>
           (((snd z) (nil False)) e) e0)))) ;
 Schema power_integral (I : (Pi (f : NumFun K Scalar) -> Scalar)) (S : BumpIntegral K (fieldNormed K) I) (n : Nat)
     : BumpIntegral K (normedPower K n) (powerIntegral K I n) :=

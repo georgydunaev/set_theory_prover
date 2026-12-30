@@ -18,7 +18,8 @@ Schema cut_is_difference (x y : Cut K T) (l : CutLe K T y x)
     (cut_sub_zero K T h y x l)) ;
 
 Schema cut_differences (x y : Cut K T)
-    : Or (IsDifference (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutSub K T h x y) (cutZero K T h) x y) (IsDifference (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutSub K T h x y) (cutZero K T h) y x) :=
+    : Or (IsDifference (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutSub K T h x y) (cutZero K T h) x y)
+      (IsDifference (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutSub K T h x y) (cutZero K T h) y x) :=
   (or_elim (CutLe K T x y) (CutLe K T y x)
     (Or
       (IsDifference (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutSub K T h x y) (cutZero K T h) x y)
@@ -62,7 +63,8 @@ Section (em : ExcludedMiddle) (K : OrderedField) (T : prop) (h : (EqualityPremis
 open scalar_signs K ;
 
 Schema cut_inv_laws
-    : InvLaws (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutMul K T h x y) (x. y. cutSub K T h x y) (x. cutInv em K T h x) (cutZero K T h) (cutOne K T h) :=
+    : InvLaws (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutMul K T h x y) (x. y. cutSub K T h x y)
+      (x. cutInv em K T h x) (cutZero K T h) (cutOne K T h) :=
   (inv_laws_intro (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutMul K T h x y) (x. y. cutSub K T h x y)
     (x. cutInv em K T h x)
     (cutZero K T h)
@@ -92,7 +94,8 @@ End ;
 # c + x = y for some cut c. It is the order of the structure cutNumbers, and the same as CutLe.
 # Example: x and y the cuts of 2 and 5, with c the cut of 3.
 # Counterexample: x and y the cuts of 5 and 2.
-abbrevFm CutBelow (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (x : (Cut K T)) (y : (Cut K T)) := (Exists (c : (Cut K T)) * (Id (Cut K T) (cutAdd K T h c x) y)) ;
+abbrevFm CutBelow (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (x : (Cut K T)) (y : (Cut K T)) :=
+  (Exists (c : (Cut K T)) * (Id (Cut K T) (cutAdd K T h c x) y)) ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (T : prop) (h : (EqualityPremises T)) (ar : (Archimedean K)) ;
 open scalar_signs K ;

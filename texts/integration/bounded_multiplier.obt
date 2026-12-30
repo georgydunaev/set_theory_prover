@@ -103,7 +103,23 @@ Schema multiplied_square_integrable (complete : SupremumLaw K) (X : Large) (L : 
     (pr : SimpleProducts K X L) (V : NumFun K X) (mV : IsMeasurable K X L I V) (T : (Pi (x : X) -> prop))
     (null : IsNull K X L I T) (M : Scalar) (b : BoundedOutside K X V M T) (f : NumFun K X)
     (sf : IsSquareIntegrable K X L I f) : IsSquareIntegrable K X L I (fn (x : X) => V x * f x) :=
-  ((fn (m : IsMeasurable K X L I (fn (x : X) => V x * f x)) => both (IsMeasurable K X L I (fn (x : X) => V x * f x)) (IsIntegrable K X L I (fn (x : X) => (fn (x : X) => V x * f x) x * (fn (x : X) => V x * f x) x)) m (exists_elim (A. a. measurable_is_integrable em K complete X L I w T null (fn (x : X) => V x * f x * (V x * f x)) (measurable_product em K complete X L I w cc un uc pr (fn (x : X) => V x * f x) m (fn (x : X) => V x * f x) m) (fn (x : X) => M * M * (f x * f x)) (exists_intro (J. IntegralIs K X L I (fn (x : X) => M * M * (f x * f x)) J) (M * M * A) (integral_is_multiple em K complete X L I w (M * M) (fn (x : X) => f x * f x) A a)) (fn (x : X) (t : Not (T x)) => fle_trans K (|(fn (x : X) => V x * f x * (V x * f x)) x|) ((fn (x : X) => V x * f x * (V x * f x)) x) ((fn (x : X) => M * M * (f x * f x)) x) (fle_of_eq K (|(fn (x : X) => V x * f x * (V x * f x)) x|) ((fn (x : X) => V x * f x * (V x * f x)) x) (fabs_of_nonneg K ((fn (x : X) => V x * f x * (V x * f x)) x) (fsquare_nonneg K (V x * f x)))) (multiplied_square_point K (V x) (f x) M ((b x) t)))) (snd sf)))
+  ((fn (m : IsMeasurable K X L I (fn (x : X) => V x * f x)) =>
+      both (IsMeasurable K X L I (fn (x : X) => V x * f x))
+        (IsIntegrable K X L I (fn (x : X) => (fn (x : X) => V x * f x) x * (fn (x : X) => V x * f x) x)) m
+        (exists_elim
+           (A. a.
+              measurable_is_integrable em K complete X L I w T null (fn (x : X) => V x * f x * (V x * f x))
+                (measurable_product em K complete X L I w cc un uc pr (fn (x : X) => V x * f x) m
+                   (fn (x : X) => V x * f x) m) (fn (x : X) => M * M * (f x * f x))
+                (exists_intro (J. IntegralIs K X L I (fn (x : X) => M * M * (f x * f x)) J) (M * M * A)
+                   (integral_is_multiple em K complete X L I w (M * M) (fn (x : X) => f x * f x) A a))
+                (fn (x : X) (t : Not (T x)) =>
+                   fle_trans K (|(fn (x : X) => V x * f x * (V x * f x)) x|)
+                     ((fn (x : X) => V x * f x * (V x * f x)) x) ((fn (x : X) => M * M * (f x * f x)) x)
+                     (fle_of_eq K (|(fn (x : X) => V x * f x * (V x * f x)) x|)
+                        ((fn (x : X) => V x * f x * (V x * f x)) x)
+                        (fabs_of_nonneg K ((fn (x : X) => V x * f x * (V x * f x)) x) (fsquare_nonneg K (V x * f x))))
+                     (multiplied_square_point K (V x) (f x) M ((b x) t)))) (snd sf)))
     (multiplied_measurable em K complete X L I w cc un uc pr V mV f (fst sf))) ;
 # the integral B of (V f)(V f) is at most M M A, for the integral A of f f
 Schema multiplied_square_below (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))
@@ -246,7 +262,41 @@ Schema bounded_same_outside (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I :
 Schema lipschitz_times_bump (E : NormedSpace K) (V : NumFun K (Vec E)) (N : Scalar) (N0 : 0 <= N) (B : Scalar)
     (s : BumpSlope K E V N) (b : (Forall (x : Vec E) -> |V x| <= B)) (f : NumFun K (Vec E)) (p : IsBump K E f)
     : IsBump K E (fn (x : Vec E) => V x * f x) :=
-  ((fn (B0 : 0 <= B) => exists_elim (M. a. exists_elim (R. r. exists_elim (C. c. make_bump K E (fn (x : Vec E) => V x * f x) (B * M + C * N) R (fadd_nonneg K (B * M) (C * N) (fmul_nonneg K B M B0 (fst (fst r))) (fmul_nonneg K C N (fst c) N0)) (snd (fst r)) (fn (x y : Vec E) => fle_trans K (|(fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y|) (|V x * (f x - f y) + f y * (V x - V y)|) ((B * M + C * N) * |x -_E y|_E) (fle_of_eq K (|(fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y|) (|V x * (f x - f y) + f y * (V x - V y)|) (abs_same K ((fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y) (V x * (f x - f y) + f y * (V x - V y)) (product_change_parts K (V x) (f x) (V y) (f y)))) (fle_trans K (|V x * (f x - f y) + f y * (V x - V y)|) (|V x * (f x - f y)| + |f y * (V x - V y)|) ((B * M + C * N) * |x -_E y|_E) (fabs_triangle K (V x * (f x - f y)) (f y * (V x - V y))) (fle_trans K (|V x * (f x - f y)| + |f y * (V x - V y)|) (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E)) ((B * M + C * N) * |x -_E y|_E) (fle_add_both K (|V x * (f x - f y)|) (B * (M * |x -_E y|_E)) (|f y * (V x - V y)|) (C * (N * |x -_E y|_E)) (product_abs_below K (V x) (f x - f y) B (M * |x -_E y|_E) (b x) (((fst (snd r)) x) y)) (product_abs_below K (f y) (V x - V y) C (N * |x -_E y|_E) ((snd c) y) ((s x) y))) (fle_of_eq K (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E)) ((B * M + C * N) * |x -_E y|_E) (slope_of_product K B M C N (|x -_E y|_E)))))) (fn (x : Vec E) (h : R <= |x|_E) => (calc (fn (x : Vec E) => V x * f x) x = V x * 0 by eq_map (el Group) (el Group) (z. V x * z) (f x) 0 (((snd (snd r)) x) h) = 0 by ring_mul_zero Ring (V x)))) (bump_bounded K E f p)) a) p)
+  ((fn (B0 : 0 <= B) =>
+      exists_elim
+        (M. a.
+           exists_elim
+             (R. r.
+                exists_elim
+                  (C. c.
+                     make_bump K E (fn (x : Vec E) => V x * f x) (B * M + C * N) R
+                       (fadd_nonneg K (B * M) (C * N) (fmul_nonneg K B M B0 (fst (fst r)))
+                          (fmul_nonneg K C N (fst c) N0)) (snd (fst r))
+                       (fn (x y : Vec E) =>
+                          fle_trans K (|(fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y|)
+                            (|V x * (f x - f y) + f y * (V x - V y)|) ((B * M + C * N) * |x -_E y|_E)
+                            (fle_of_eq K (|(fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y|)
+                               (|V x * (f x - f y) + f y * (V x - V y)|)
+                               (abs_same K ((fn (x : Vec E) => V x * f x) x - (fn (x : Vec E) => V x * f x) y)
+                                  (V x * (f x - f y) + f y * (V x - V y))
+                                  (product_change_parts K (V x) (f x) (V y) (f y))))
+                            (fle_trans K (|V x * (f x - f y) + f y * (V x - V y)|)
+                               (|V x * (f x - f y)| + |f y * (V x - V y)|) ((B * M + C * N) * |x -_E y|_E)
+                               (fabs_triangle K (V x * (f x - f y)) (f y * (V x - V y)))
+                               (fle_trans K (|V x * (f x - f y)| + |f y * (V x - V y)|)
+                                  (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E)) ((B * M + C * N) * |x -_E y|_E)
+                                  (fle_add_both K (|V x * (f x - f y)|) (B * (M * |x -_E y|_E)) (|f y * (V x - V y)|)
+                                     (C * (N * |x -_E y|_E))
+                                     (product_abs_below K (V x) (f x - f y) B (M * |x -_E y|_E) (b x)
+                                        (((fst (snd r)) x) y))
+                                     (product_abs_below K (f y) (V x - V y) C (N * |x -_E y|_E) ((snd c) y)
+                                        ((s x) y)))
+                                  (fle_of_eq K (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E))
+                                     ((B * M + C * N) * |x -_E y|_E) (slope_of_product K B M C N (|x -_E y|_E))))))
+                       (fn (x : Vec E) (h : R <= |x|_E) =>
+                          (calc (fn (x : Vec E) => V x * f x) x
+                             = V x * 0 by eq_map (el Group) (el Group) (z. V x * z) (f x) 0 (((snd (snd r)) x) h)
+                             = 0 by ring_mul_zero Ring (V x)))) (bump_bounded K E f p)) a) p)
     (fle_trans K 0 (|V 0_E|) B (fabs_nonneg K (V 0_E)) (b 0_E))) ;
 
 End ;

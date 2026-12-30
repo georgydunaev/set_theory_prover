@@ -55,13 +55,49 @@ abbrevFm IsSubsequence (p : (Pi (n : Nat) -> Nat)) := (Forall (i : Nat) -> (Exis
 # Example: N = 3, 1, 4, ...: 3, 5, 10, ...
 abbrevTerm laterIndex (N : (Pi (i : Nat) -> Nat)) (i : Nat) : Nat := (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) i) ;
 Schema beyond_given (N : (Pi (i : Nat) -> Nat)) (i : Nat) : (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N i))) :=
-  (nat_rec (i. (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N i)))) (exists_intro (a. (Id Nat (nadd (N 0) a) (laterIndex N 0))) 0 (refl (N 0))) (n. r. (exists_intro (a. (Id Nat (nadd (N (succ n)) a) (laterIndex N (succ n)))) (succ (laterIndex N n)) (eq_map Nat Nat (z. (succ z)) (nat_rec (j. Nat) (N (succ n)) (j. h. (succ h)) (laterIndex N n)) (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) (j. h. (succ h)) (N (succ n))) (nadd_comm (N (succ n)) (laterIndex N n))))) i) ;
+  (nat_rec (i. (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N i))))
+     (exists_intro (a. (Id Nat (nadd (N 0) a) (laterIndex N 0))) 0 (refl (N 0)))
+     (n. r.
+        (exists_intro (a. (Id Nat (nadd (N (succ n)) a) (laterIndex N (succ n)))) (succ (laterIndex N n))
+           (eq_map Nat Nat (z. (succ z)) (nat_rec (j. Nat) (N (succ n)) (j. h. (succ h)) (laterIndex N n))
+              (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) (j. h. (succ h))
+                 (N (succ n))) (nadd_comm (N (succ n)) (laterIndex N n))))) i) ;
 Schema beyond_index (N : (Pi (i : Nat) -> Nat)) (i : Nat) : (Exists (a : Nat) * (Id Nat (nadd i a) (laterIndex N i))) :=
-  (nat_rec (i. (Exists (a : Nat) * (Id Nat (nadd i a) (laterIndex N i)))) (exists_intro (a. (Id Nat (nadd 0 a) (laterIndex N 0))) (N 0) (nadd_comm 0 (N 0))) (n. r. (exists_elim (a. e. (exists_intro (a. (Id Nat (nadd (succ n) a) (laterIndex N (succ n)))) (nadd a (N (succ n))) (eq_trans Nat (nadd (succ n) (nadd a (N (succ n)))) (succ (nadd n (nadd a (N (succ n))))) (laterIndex N (succ n)) (nadd_succ_left n (nadd a (N (succ n)))) (eq_map Nat Nat (z. (succ z)) (nadd n (nadd a (N (succ n)))) (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) (j. h. (succ h)) (N (succ n))) (eq_trans Nat (nadd n (nadd a (N (succ n)))) (nadd (nadd n a) (N (succ n))) (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) (j. h. (succ h)) (N (succ n))) (eq_sym Nat (nadd (nadd n a) (N (succ n))) (nadd n (nadd a (N (succ n)))) (nadd_assoc n a (N (succ n)))) (eq_map Nat Nat (z. (nadd z (N (succ n)))) (nadd n a) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) e)))))) r)) i) ;
+  (nat_rec (i. (Exists (a : Nat) * (Id Nat (nadd i a) (laterIndex N i))))
+     (exists_intro (a. (Id Nat (nadd 0 a) (laterIndex N 0))) (N 0) (nadd_comm 0 (N 0)))
+     (n. r.
+        (exists_elim
+           (a. e.
+              (exists_intro (a. (Id Nat (nadd (succ n) a) (laterIndex N (succ n)))) (nadd a (N (succ n)))
+                 (eq_trans Nat (nadd (succ n) (nadd a (N (succ n)))) (succ (nadd n (nadd a (N (succ n)))))
+                    (laterIndex N (succ n)) (nadd_succ_left n (nadd a (N (succ n))))
+                    (eq_map Nat Nat (z. (succ z)) (nadd n (nadd a (N (succ n))))
+                       (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n)
+                          (j. h. (succ h)) (N (succ n)))
+                       (eq_trans Nat (nadd n (nadd a (N (succ n)))) (nadd (nadd n a) (N (succ n)))
+                          (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n)
+                             (j. h. (succ h)) (N (succ n)))
+                          (eq_sym Nat (nadd (nadd n a) (N (succ n))) (nadd n (nadd a (N (succ n))))
+                             (nadd_assoc n a (N (succ n))))
+                          (eq_map Nat Nat (z. (nadd z (N (succ n)))) (nadd n a)
+                             (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) e)))))) r)) i) ;
 Schema beyond_next (N : (Pi (i : Nat) -> Nat)) (i : Nat) : (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N (succ i)))) :=
-  (exists_elim (a. e. (exists_intro (a. (Id Nat (nadd (N i) a) (laterIndex N (succ i)))) (nadd a (succ (N (succ i)))) (eq_trans Nat (nadd (N i) (nadd a (succ (N (succ i))))) (nadd (nadd (N i) a) (succ (N (succ i)))) (laterIndex N (succ i)) (eq_sym Nat (nadd (nadd (N i) a) (succ (N (succ i)))) (nadd (N i) (nadd a (succ (N (succ i))))) (nadd_assoc (N i) a (succ (N (succ i))))) (eq_map Nat Nat (z. (nadd z (succ (N (succ i))))) (nadd (N i) a) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) i) e)))) (beyond_given N i)) ;
+  (exists_elim
+     (a. e.
+        (exists_intro (a. (Id Nat (nadd (N i) a) (laterIndex N (succ i)))) (nadd a (succ (N (succ i))))
+           (eq_trans Nat (nadd (N i) (nadd a (succ (N (succ i))))) (nadd (nadd (N i) a) (succ (N (succ i))))
+              (laterIndex N (succ i))
+              (eq_sym Nat (nadd (nadd (N i) a) (succ (N (succ i)))) (nadd (N i) (nadd a (succ (N (succ i)))))
+                 (nadd_assoc (N i) a (succ (N (succ i)))))
+              (eq_map Nat Nat (z. (nadd z (succ (N (succ i))))) (nadd (N i) a)
+                 (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) i) e)))) (beyond_given N i)) ;
 Schema beyond_subsequence (N : (Pi (i : Nat) -> Nat)) : (IsSubsequence (fn (i : Nat) => (laterIndex N i))) :=
-  (fn (i : Nat) => (exists_intro (a. (Id Nat ((fn (i : Nat) => (laterIndex N i)) (succ i)) (nadd ((fn (i : Nat) => (laterIndex N i)) i) (succ a)))) (N (succ i)) (refl ((fn (i : Nat) => (laterIndex N i)) (succ i))))) ;
+  (fn (i : Nat) =>
+     (exists_intro
+        (a.
+           (Id Nat ((fn (i : Nat) => (laterIndex N i)) (succ i))
+              (nadd ((fn (i : Nat) => (laterIndex N i)) i) (succ a)))) (N (succ i))
+        (refl ((fn (i : Nat) => (laterIndex N i)) (succ i))))) ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
@@ -69,7 +105,10 @@ open normed_signs K ;
 # ---- the limit at the points of convergence ----
 Schema limit_function (complete : SupremumLaw K) (X : Large) (uc : UniqueChoice X Scalar)
     (G : (Pi (n : Nat) -> NumFun K X))
-    : (Exists (f : NumFun K X) * (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K (fn (n : Nat) => (G n) x) (f x))) :=
+    :
+      (Exists (f : NumFun K X) *
+         (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
+            (fn (n : Nat) => (G n) x) (f x))) :=
   (choice_on_set em X Scalar uc
     (x. SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))
     (x. y. TendsTo K (fn (n : Nat) => (G n) x) y)
@@ -115,9 +154,57 @@ Schema fast_limit (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
     (G : (Pi (n : Nat) -> NumFun K X)) (J : (Pi (n : Nat) -> Scalar))
     (j : (Forall (n : Nat) -> IntegralIs K X L I (G n) (J n))) (c : (Pi (n : Nat) -> Scalar))
     (h : (Forall (i : Nat) -> MeanNear K X L I (G (succ i)) (G i) (c i))) (b : SumsBounded K c)
-    : (Exists (f : NumFun K X) * Both (IsIntegrable K X L I f) (Both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)))) (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K (fn (n : Nat) => (G n) x) (f x)))) :=
+    :
+      (Exists (f : NumFun K X) * Both (IsIntegrable K X L I f)
+         (Both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
+            (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
+               (fn (n : Nat) => (G n) x) (f x)))) :=
   (exists_elim
-    (H. m. ((fn (Hb : SumsBounded K H) => exists_elim (f. l. exists_intro (f. Both (IsIntegrable K X L I f) (Both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)))) (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K (fn (n : Nat) => (G n) x) (f x)))) f (both (IsIntegrable K X L I f) (Both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)))) (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K (fn (n : Nat) => (G n) x) (f x))) (exists_elim (E. s. exists_intro (J. IntegralIs K X L I f J) (E + J zero) (integral_is_same em K complete X L I w (fn (x : X) => f x - (G zero) x + (G zero) x) (E + J zero) (integral_is_sum em K complete X L I w (fn (x : X) => f x - (G zero) x) E (((((snd s) (fn (x : X) => f x - (G zero) x)) (fn (x : X) => False)) (null_empty K X L I w)) (fn (x : X) (t : Not ((fn (x : X) => False) x)) (c : SumsBounded K (fn (i : Nat) => |((fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x) i) x|)) => steps_tend K (fn (n : Nat) => (G n) x) (f x) ((l x) c))) (G zero) (J zero) (j zero)) f (fn (x : X) => (calc f x + (-(G zero) x) + (G zero) x = f x  by algebra)))) (levi_sum em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x) (fn (i : Nat) => J (succ i) - J i) (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb)) (both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)))) (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K (fn (n : Nat) => (G n) x) (f x)) (levi_null em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x) (fn (i : Nat) => J (succ i) - J i) (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb) l))) (limit_function em K complete X uc G))
+    (H. m.
+       ((fn (Hb : SumsBounded K H) =>
+           exists_elim
+             (f. l.
+                exists_intro
+                  (f.
+                     Both (IsIntegrable K X L I f)
+                       (Both
+                          (IsNull K X L I
+                             (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
+                          (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo
+                             K (fn (n : Nat) => (G n) x) (f x)))) f
+                  (both (IsIntegrable K X L I f)
+                     (Both
+                        (IsNull K X L I
+                           (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
+                        (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
+                           (fn (n : Nat) => (G n) x) (f x)))
+                     (exists_elim
+                        (E. s.
+                           exists_intro (J. IntegralIs K X L I f J) (E + J zero)
+                             (integral_is_same em K complete X L I w (fn (x : X) => f x - (G zero) x + (G zero) x)
+                                (E + J zero)
+                                (integral_is_sum em K complete X L I w (fn (x : X) => f x - (G zero) x) E
+                                   (((((snd s) (fn (x : X) => f x - (G zero) x)) (fn (x : X) => False))
+                                       (null_empty K X L I w))
+                                      (fn (x : X) (t : Not ((fn (x : X) => False) x))
+                                         (c : SumsBounded K
+                                            (fn (i : Nat) =>
+                                               |((fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x) i) x|)) =>
+                                         steps_tend K (fn (n : Nat) => (G n) x) (f x) ((l x) c))) (G zero) (J zero)
+                                   (j zero)) f
+                                (fn (x : X) => (calc f x + (-(G zero) x) + (G zero) x = f x  by algebra))))
+                        (levi_sum em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x)
+                           (fn (i : Nat) => J (succ i) - J i)
+                           (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb))
+                     (both
+                        (IsNull K X L I
+                           (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
+                        (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
+                           (fn (n : Nat) => (G n) x) (f x))
+                        (levi_null em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x)
+                           (fn (i : Nat) => J (succ i) - J i)
+                           (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb) l)))
+             (limit_function em K complete X uc G))
         (bounded_below K H c
           (fn (i : Nat) =>
             (exists_elim
@@ -202,11 +289,112 @@ Schema mean_complete (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun
     (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (cn : CountableChoice Nat) (un : UniqueChoice Nat Scalar)
     (uc : UniqueChoice X Scalar) (F : (Pi (n : Nat) -> NumFun K X))
     (i : (Forall (n : Nat) -> IsIntegrable K X L I (F n))) (h : MeanCauchy K X L I F)
-    : (Exists (f : NumFun K X) * Both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f)) (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))) :=
+    :
+      (Exists (f : NumFun K X) * Both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f))
+         (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p)
+            (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+               (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))) :=
   (exists_elim
     (J. j. (exists_elim
         (N. a. (exists_elim
-            (f. r. ((fn (l : (Forall (x : X) (t : Not (Not (SumsBounded K (fn (i : Nat) => |(F (laterIndex N (succ i))) x - (F (laterIndex N i)) x|)))) -> TendsTo K (fn (n : Nat) => (F (laterIndex N n)) x) (f x))) => exists_intro (f. Both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f)) (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))) f (both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f)) (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x)))) (both (IsIntegrable K X L I f) (MeanTends K X L I F f) (fst r) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (M. m. exists_intro (N. (Forall (k : Nat) -> MeanNear K X L I (F (nadd N k)) f e)) M (fn (k : Nat) => mean_near_swap em K complete X L I w f (F (nadd M k)) e (near_limit em K complete X L I w cc un uc (fn (n : Nat) => F (laterIndex N (nadd M n))) (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x - ((fn (n : Nat) => F (laterIndex N n)) i) x|))) (fst (snd r)) f (fn (x : X) (t : Not ((fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x - ((fn (n : Nat) => F (laterIndex N n)) i) x|))) x)) => tends_shift K (fn (n : Nat) => (F (laterIndex N n)) x) (f x) M ((l x) t)) (F (nadd M k)) e (fn (n : Nat) => near_by_index K X L I F M e m (laterIndex N (nadd M n)) (exists_elim (a. q. exists_intro (k. Id Nat (nadd M k) (laterIndex N (nadd M n))) (nadd n a) (eq_trans Nat (nadd M (nadd n a)) (nadd (nadd M n) a) (laterIndex N (nadd M n)) (eq_sym Nat (nadd (nadd M n) a) (nadd M (nadd n a)) (nadd_assoc M n a)) q)) (beyond_index N (nadd M n))) (nadd M k) (exists_intro (k'. Id Nat (nadd M k') (nadd M k)) k (refl (nadd M k))))))) ((h e) e0))) (exists_intro (p. Both (IsSubsequence p) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x)))) (fn (n : Nat) => laterIndex N n) (both (IsSubsequence (fn (n : Nat) => laterIndex N n)) (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x))) (beyond_subsequence N) (exists_intro (T. Both (IsNull K X L I T) (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x))) (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x - ((fn (n : Nat) => F (laterIndex N n)) i) x|))) (both (IsNull K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x - ((fn (n : Nat) => F (laterIndex N n)) i) x|)))) (Forall (x : X) (t : Not ((fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x - ((fn (n : Nat) => F (laterIndex N n)) i) x|))) x)) -> TendsTo K (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x)) (fst (snd r)) l))))))
+            (f. r.
+               ((fn
+                   (l :
+                      (Forall (x : X)
+                         (t : Not
+                            (Not
+                               (SumsBounded K
+                                  (fn (i : Nat) => |(F (laterIndex N (succ i))) x - (F (laterIndex N i)) x|)))) ->
+                         TendsTo K (fn (n : Nat) => (F (laterIndex N n)) x) (f x))) =>
+                   exists_intro
+                     (f.
+                        Both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f))
+                          (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p)
+                             (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+                                (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))) f
+                     (both (Both (IsIntegrable K X L I f) (MeanTends K X L I F f))
+                        (Exists (p : (Pi (n : Nat) -> Nat)) * Both (IsSubsequence p)
+                           (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+                              (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))
+                        (both (IsIntegrable K X L I f) (MeanTends K X L I F f) (fst r)
+                           (fn (e : Scalar) (e0 : 0 < e) =>
+                              exists_elim
+                                (M. m.
+                                   exists_intro (N. (Forall (k : Nat) -> MeanNear K X L I (F (nadd N k)) f e)) M
+                                     (fn (k : Nat) =>
+                                        mean_near_swap em K complete X L I w f (F (nadd M k)) e
+                                          (near_limit em K complete X L I w cc un uc
+                                             (fn (n : Nat) => F (laterIndex N (nadd M n)))
+                                             (fn (x : X) =>
+                                                Not
+                                                  (SumsBounded K
+                                                     (fn (i : Nat) =>
+                                                        |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x -
+                                                          ((fn (n : Nat) => F (laterIndex N n)) i) x|))) (fst (snd r))
+                                             f
+                                             (fn (x : X)
+                                                (t : Not
+                                                   ((fn (x : X) =>
+                                                       Not
+                                                         (SumsBounded K
+                                                            (fn (i : Nat) =>
+                                                               |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x -
+                                                                 ((fn (n : Nat) => F (laterIndex N n)) i) x|))) x)) =>
+                                                tends_shift K (fn (n : Nat) => (F (laterIndex N n)) x) (f x) M
+                                                  ((l x) t)) (F (nadd M k)) e
+                                             (fn (n : Nat) =>
+                                                near_by_index K X L I F M e m (laterIndex N (nadd M n))
+                                                  (exists_elim
+                                                     (a. q.
+                                                        exists_intro (k. Id Nat (nadd M k) (laterIndex N (nadd M n)))
+                                                          (nadd n a)
+                                                          (eq_trans Nat (nadd M (nadd n a)) (nadd (nadd M n) a)
+                                                             (laterIndex N (nadd M n))
+                                                             (eq_sym Nat (nadd (nadd M n) a) (nadd M (nadd n a))
+                                                                (nadd_assoc M n a)) q)) (beyond_index N (nadd M n)))
+                                                  (nadd M k)
+                                                  (exists_intro (k'. Id Nat (nadd M k') (nadd M k)) k
+                                                     (refl (nadd M k))))))) ((h e) e0)))
+                        (exists_intro
+                           (p.
+                              Both (IsSubsequence p)
+                                (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+                                   (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))))
+                           (fn (n : Nat) => laterIndex N n)
+                           (both (IsSubsequence (fn (n : Nat) => laterIndex N n))
+                              (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+                                 (Forall (x : X) (t : Not (T x)) -> TendsTo K
+                                    (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x)))
+                              (beyond_subsequence N)
+                              (exists_intro
+                                 (T.
+                                    Both (IsNull K X L I T)
+                                      (Forall (x : X) (t : Not (T x)) -> TendsTo K
+                                         (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x)))
+                                 (fn (x : X) =>
+                                    Not
+                                      (SumsBounded K
+                                         (fn (i : Nat) =>
+                                            |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x -
+                                              ((fn (n : Nat) => F (laterIndex N n)) i) x|)))
+                                 (both
+                                    (IsNull K X L I
+                                       (fn (x : X) =>
+                                          Not
+                                            (SumsBounded K
+                                               (fn (i : Nat) =>
+                                                  |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x -
+                                                    ((fn (n : Nat) => F (laterIndex N n)) i) x|))))
+                                    (Forall (x : X)
+                                       (t : Not
+                                          ((fn (x : X) =>
+                                              Not
+                                                (SumsBounded K
+                                                   (fn (i : Nat) =>
+                                                      |((fn (n : Nat) => F (laterIndex N n)) (succ i)) x -
+                                                        ((fn (n : Nat) => F (laterIndex N n)) i) x|))) x)) -> TendsTo
+                                       K (fn (n : Nat) => (F ((fn (n : Nat) => laterIndex N n) n)) x) (f x))
+                                    (fst (snd r)) l))))))
                 (fn (x : X) (t : Not (Not (SumsBounded K (fn (i : Nat) => |(F (laterIndex N (succ i))) x - (F (laterIndex N i)) x|)))) =>
                   (((snd (snd r)) x)
                     (by_contradiction em

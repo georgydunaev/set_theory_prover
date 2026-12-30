@@ -205,7 +205,26 @@ Schema bump_bounded (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K E f
     : (Exists (B : Scalar) * Both (0 <= B) (Forall (x : Vec E) -> |f x| <= B)) :=
   (exists_elim
     (N. a. (exists_elim
-        (R. b. ((fn (NR : 0 <= N * R) => (fn (B0 : 0 <= |f 0_E| + N * R) => exists_intro (B. Both (0 <= B) (Forall (x : Vec E) -> |f x| <= B)) (|f 0_E| + N * R) (both (0 <= |f 0_E| + N * R) (Forall (x : Vec E) -> |f x| <= |f 0_E| + N * R) B0 (fn (x : Vec E) => or_elim (R <= |x|_E) (|x|_E <= R) (|f x| <= |f 0_E| + N * R) (h. fle_eq K 0 (|f x|) (|f 0_E| + N * R) (|f 0_E| + N * R) (eq_sym Scalar (|f x|) 0 (calc |f x| = |0| by ((snd (snd b)) x) h = 0 by fabs_zero K)) (refl (|f 0_E| + N * R)) B0) (h. abs_from_point K (f x) (f 0_E) (N * R) (fle_trans K (|f x - f 0_E|) (N * |x -_E 0_E|_E) (N * R) (((fst (snd b)) x) 0_E) (fle_eq K (N * |x|_E) (N * |x -_E 0_E|_E) (N * R) (N * R) (eq_map (el Group) (el Group) (z. N * z) (|x|_E) (|x -_E 0_E|_E) (eq_sym (el Group) (|x -_E 0_E|_E) (|x|_E) (norm_from_zero K E x))) (refl (N * R)) (fmul_le K (|x|_E) R N (fst (fst b)) h)))) (fle_total K R (|x|_E))))) (fadd_nonneg K (|f 0_E|) (N * R) (fabs_nonneg K (f 0_E)) NR))
+        (R. b.
+           ((fn (NR : 0 <= N * R) =>
+               (fn (B0 : 0 <= |f 0_E| + N * R) =>
+                  exists_intro (B. Both (0 <= B) (Forall (x : Vec E) -> |f x| <= B)) (|f 0_E| + N * R)
+                    (both (0 <= |f 0_E| + N * R) (Forall (x : Vec E) -> |f x| <= |f 0_E| + N * R) B0
+                       (fn (x : Vec E) =>
+                          or_elim (R <= |x|_E) (|x|_E <= R) (|f x| <= |f 0_E| + N * R)
+                            (h.
+                               fle_eq K 0 (|f x|) (|f 0_E| + N * R) (|f 0_E| + N * R)
+                                 (eq_sym Scalar (|f x|) 0
+                                    (calc |f x| = |0| by ((snd (snd b)) x) h = 0 by fabs_zero K))
+                                 (refl (|f 0_E| + N * R)) B0)
+                            (h.
+                               abs_from_point K (f x) (f 0_E) (N * R)
+                                 (fle_trans K (|f x - f 0_E|) (N * |x -_E 0_E|_E) (N * R) (((fst (snd b)) x) 0_E)
+                                    (fle_eq K (N * |x|_E) (N * |x -_E 0_E|_E) (N * R) (N * R)
+                                       (eq_map (el Group) (el Group) (z. N * z) (|x|_E) (|x -_E 0_E|_E)
+                                          (eq_sym (el Group) (|x -_E 0_E|_E) (|x|_E) (norm_from_zero K E x)))
+                                       (refl (N * R)) (fmul_le K (|x|_E) R N (fst (fst b)) h))))
+                            (fle_total K R (|x|_E))))) (fadd_nonneg K (|f 0_E|) (N * R) (fabs_nonneg K (f 0_E)) NR))
             (fmul_nonneg K N R (fst (fst b)) (snd (fst b)))))
         a))
     p) ;
@@ -302,7 +321,9 @@ Schema plateau_one (E : NormedSpace K) (R : Scalar) (x : Vec E) (h : |x|_E <= R)
     = max 0 1  by algebra
     = 1              by fmax_right K 0 1 (fst (fzero_lt_one K)) ;
 Schema bump_plateau (E : NormedSpace K) (R : Scalar)
-    : (Exists (g : NumFun K (Vec E)) * Both (IsBump K E g) (Forall (x : Vec E) -> Both (Both (0 <= g x) (g x <= 1)) (Forall (h : |x|_E <= R) -> g x = 1))) :=
+    :
+      (Exists (g : NumFun K (Vec E)) * Both (IsBump K E g)
+         (Forall (x : Vec E) -> Both (Both (0 <= g x) (g x <= 1)) (Forall (h : |x|_E <= R) -> g x = 1))) :=
   (exists_intro
     (g. (Both (IsBump K E g)
         (Forall (x : Vec E) -> Both (Both (0 <= g x) (g x <= 1)) (Forall (h : |x|_E <= R) -> g x = 1))))

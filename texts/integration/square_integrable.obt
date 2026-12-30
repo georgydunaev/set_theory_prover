@@ -61,7 +61,9 @@ abbrevFm IsSquareIntegrable (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I :
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema square_product_integrable (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat Scalar)
@@ -95,7 +97,9 @@ Schema square_of_multiple (c x : Scalar) : c * c * (x * x) = c * x * (c * x) :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 # the integral of (f + g)(f + g) from the integrals of f f, f g and g g
@@ -267,7 +271,9 @@ Schema combination_value (A B C : Scalar) : C * C * A + B * B * C + (-(C * B + C
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema combination_integral (f g : NumFun K X) (A : Scalar) (a : IntegralIs K X L I (fn (x : X) => f x * f x) A)
@@ -316,7 +322,16 @@ Schema integral_cauchy_schwarz (cc : CountableChoice (Pi (n : Nat) -> NumFun K X
     (b : IntegralIs K X L I (fn (x : X) => f x * g x) B) (C : Scalar)
     (c : IntegralIs K X L I (fn (x : X) => g x * g x) C) : B * B <= A * C :=
   (or_elim (C <= 0) (0 < C) (B * B <= A * C)
-    (h. ((fn (z : C = 0) => fle_of_eq K (B * B) (A * C) (calc B * B = 0 * 0 by eq_map (el Group) (el Group) (s. s * s) B 0 (integral_determined em K complete X L I w (fn (x : X) => f x * g x) B 0 b (product_integral_zero em K complete X L I w cc f g (transport Scalar (s. IntegralIs K X L I (fn (x : X) => g x * g x) s) C 0 z c))) = A * 0  by algebra = A * C by eq_map (el Group) (el Group) (s. A * s) 0 C (eq_sym (el Group) C 0 z) at A * 0))
+    (h.
+       ((fn (z : C = 0) =>
+           fle_of_eq K (B * B) (A * C)
+             (calc B * B
+                = 0 * 0 by eq_map (el Group) (el Group) (s. s * s) B 0
+                  (integral_determined em K complete X L I w (fn (x : X) => f x * g x) B 0 b
+                     (product_integral_zero em K complete X L I w cc f g
+                        (transport Scalar (s. IntegralIs K X L I (fn (x : X) => g x * g x) s) C 0 z c)))
+                = A * 0 by algebra
+                = A * C by eq_map (el Group) (el Group) (s. A * s) 0 C (eq_sym (el Group) C 0 z) at A * 0))
         (fle_antisym K C 0 h
           (integral_is_nonneg em K complete X L I w (fn (x : X) => g x * g x) C c
             (fn (x : X) => fsquare_nonneg K (g x))))))
@@ -344,7 +359,9 @@ Schema square_sum_below (x y : Scalar) : (x + y) * (x + y) <= x * x + x * x + (y
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0))
+  (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K))))
+  (w : (IsSimpleIntegral K X L I)) ;
 open normed_signs K ;
 
 Schema square_sum_integral (f g : NumFun K X) (A : Scalar) (a : IntegralIs K X L I (fn (x : X) => f x * f x) A)
@@ -355,7 +372,8 @@ Schema square_sum_integral (f g : NumFun K X) (A : Scalar) (a : IntegralIs K X L
     E
     e
     (fn (x : X) =>
-      (fn (x : X) => (fn (x : X) => f x * f x) x + (fn (x : X) => f x * f x) x) x + (fn (x : X) => (fn (x : X) => g x * g x) x + (fn (x : X) => g x * g x) x) x)
+      (fn (x : X) => (fn (x : X) => f x * f x) x + (fn (x : X) => f x * f x) x) x +
+        (fn (x : X) => (fn (x : X) => g x * g x) x + (fn (x : X) => g x * g x) x) x)
     (A + A + (C + C))
     (integral_is_sum em K complete X L I w
       (fn (x : X) => (fn (x : X) => f x * f x) x + (fn (x : X) => f x * f x) x)

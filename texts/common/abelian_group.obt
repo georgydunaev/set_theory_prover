@@ -85,9 +85,11 @@ End ;
 Schema group_laws_intro (A : type) (add(x : A) (y : A) : A) (zero : A) (neg(x : A) : A)
     (comm : (CommutativeLaw A add)) (assoc : (AssociativeLaw A add)) (zero_left : (LeftUnit A add zero)) (neg_left : (LeftNegative A add zero neg))
     : (GroupLaws A add zero neg) :=
-  (both (CommutativeLaw A add) (Both (AssociativeLaw A add) (Both (LeftUnit A add zero) (LeftNegative A add zero neg))) comm
-    (both (AssociativeLaw A add) (Both (LeftUnit A add zero) (LeftNegative A add zero neg)) assoc
-      (both (LeftUnit A add zero) (LeftNegative A add zero neg) zero_left neg_left))) ;
+  proof show (Both (CommutativeLaw A add) (Both (AssociativeLaw A add) (Both (LeftUnit A add zero) (LeftNegative A add zero neg))))
+ by comm
+ and assoc
+ and zero_left
+ and neg_left qed ;
 
 Section (G : AbelianGroup) ;
 open group_signs G ;

@@ -82,7 +82,10 @@ abbrevFm HasSlices (X Y : Large) (P : (Pi (f : NumFun K (XYPairs X Y)) -> prop))
 
 End ;
 
-Section (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) ;
+Section (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop))
+  (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop))
+  (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop))
+  (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) ;
 open normed_signs K ;
 
 # ---- the laws of the iterated integral ----
@@ -96,12 +99,37 @@ Schema iterated_same (f g : NumFun K (XYPairs X Y)) (h : P f) (e : (Forall (p : 
             (fn (y : Y) => e (xyPair X Y x y))))))) ;
 Schema iterated_sum (f g : NumFun K (XYPairs X Y)) (h : P f) (k : P g)
     : iterated K X Y I J (fn (p : XYPairs X Y) => f p + g p) = iterated K X Y I J f + iterated K X Y I J g :=
-  ((fn (a : Both (L (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x)) (I (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) = iterated K X Y I J f + iterated K X Y I J g)) => (calc iterated K X Y I J (fn (p : XYPairs X Y) => f p + g p) = I (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) by sym snd (simple_same K X L I S (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) (fst a) (partialIntegral K X Y J (fn (p : XYPairs X Y) => f p + g p)) (fn (x : X) => eq_sym Scalar ((partialIntegral K X Y J (fn (p : XYPairs X Y) => f p + g p)) x) ((fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) x) (snd (simple_sum K Y M J T (slice K X Y f x) ((fst ((sl f) h)) x) (slice K X Y g x) ((fst ((sl g) k)) x))))) = iterated K X Y I J f + iterated K X Y I J g by snd a))
+  ((fn
+      (a : Both (L (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x))
+         (I (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) = iterated K X Y I J f +
+            iterated K X Y I J g)) =>
+      (calc iterated K X Y I J (fn (p : XYPairs X Y) => f p + g p)
+         = I (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) by sym snd
+           (simple_same K X L I S (fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x)
+              (fst a) (partialIntegral K X Y J (fn (p : XYPairs X Y) => f p + g p))
+              (fn (x : X) =>
+                 eq_sym Scalar ((partialIntegral K X Y J (fn (p : XYPairs X Y) => f p + g p)) x)
+                   ((fn (x : X) => (partialIntegral K X Y J f) x + (partialIntegral K X Y J g) x) x)
+                   (snd
+                      (simple_sum K Y M J T (slice K X Y f x) ((fst ((sl f) h)) x) (slice K X Y g x)
+                         ((fst ((sl g) k)) x)))))
+         = iterated K X Y I J f + iterated K X Y I J g by snd a))
     (simple_sum K X L I S (partialIntegral K X Y J f) (snd ((sl f) h)) (partialIntegral K X Y J g)
       (snd ((sl g) k)))) ;
 Schema iterated_multiple (c : Scalar) (f : NumFun K (XYPairs X Y)) (h : P f)
     : iterated K X Y I J (fn (p : XYPairs X Y) => c * f p) = c * iterated K X Y I J f :=
-  ((fn (a : Both (L (fn (x : X) => c * (partialIntegral K X Y J f) x)) (I (fn (x : X) => c * (partialIntegral K X Y J f) x) = c * iterated K X Y I J f)) => (calc iterated K X Y I J (fn (p : XYPairs X Y) => c * f p) = I (fn (x : X) => c * (partialIntegral K X Y J f) x) by sym snd (simple_same K X L I S (fn (x : X) => c * (partialIntegral K X Y J f) x) (fst a) (partialIntegral K X Y J (fn (p : XYPairs X Y) => c * f p)) (fn (x : X) => eq_sym Scalar ((partialIntegral K X Y J (fn (p : XYPairs X Y) => c * f p)) x) ((fn (x : X) => c * (partialIntegral K X Y J f) x) x) (snd (simple_multiple K Y M J T c (slice K X Y f x) ((fst ((sl f) h)) x))))) = c * iterated K X Y I J f by snd a))
+  ((fn
+      (a : Both (L (fn (x : X) => c * (partialIntegral K X Y J f) x))
+         (I (fn (x : X) => c * (partialIntegral K X Y J f) x) = c * iterated K X Y I J f)) =>
+      (calc iterated K X Y I J (fn (p : XYPairs X Y) => c * f p)
+         = I (fn (x : X) => c * (partialIntegral K X Y J f) x) by sym snd
+           (simple_same K X L I S (fn (x : X) => c * (partialIntegral K X Y J f) x) (fst a)
+              (partialIntegral K X Y J (fn (p : XYPairs X Y) => c * f p))
+              (fn (x : X) =>
+                 eq_sym Scalar ((partialIntegral K X Y J (fn (p : XYPairs X Y) => c * f p)) x)
+                   ((fn (x : X) => c * (partialIntegral K X Y J f) x) x)
+                   (snd (simple_multiple K Y M J T c (slice K X Y f x) ((fst ((sl f) h)) x)))))
+         = c * iterated K X Y I J f by snd a))
     (simple_multiple K X L I S c (partialIntegral K X Y J f) (snd ((sl f) h)))) ;
 Schema iterated_positive (f : NumFun K (XYPairs X Y)) (h : P f) (p : (Forall (q : XYPairs X Y) -> 0 <= f q))
     : 0 <= iterated K X Y I J f :=
@@ -128,7 +156,10 @@ Schema slice_falls (X Y : Large) (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) 
 
 End ;
 
-Section (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) ;
+Section (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop))
+  (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (M : (Pi (f : (NumFun K Y)) -> prop))
+  (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop))
+  (S : (IsSimpleIntegral K X L I)) (T : (IsSimpleIntegral K Y M J)) (sl : (HasSlices K X Y P L M J)) ;
 open normed_signs K ;
 
 Schema partials_fall (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Forall (n : Nat) -> P (s n)))
@@ -198,12 +229,15 @@ Schema product_integral (cl : IsFunctionClass K (XYPairs X Y) P)
         (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
         (fn (f g : NumFun K (XYPairs X Y)) (h : P f) (k : P g) =>
           (both (P (fn (x : XYPairs X Y) => f x + g x))
-            ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => f x + g x) = (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f + (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) g)
+            ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => f x + g x) =
+               (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f +
+               (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) g)
             (((((fst (snd cl)) f) g) h) k)
             (iterated_sum K X Y L I M J P S T sl f g h k)))
         (fn (c : Scalar) (f : NumFun K (XYPairs X Y)) (h : P f) =>
           (both (P (fn (x : XYPairs X Y) => c * f x))
-            ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => c * f x) = c * (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
+            ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => c * f x) = c *
+               (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
             ((((fst (snd (snd cl))) c) f) h)
             (iterated_multiple K X Y L I M J P S T sl c f h)))))
     (both (SimpleAbs K (XYPairs X Y) P)
@@ -216,7 +250,8 @@ Schema product_integral (cl : IsFunctionClass K (XYPairs X Y) P)
         (SimpleFalls K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
         (fn (f : NumFun K (XYPairs X Y)) (h : P f) (p : (Forall (x : XYPairs X Y) -> 0 <= f x)) =>
           iterated_positive K X Y L I M J P S T sl f h p)
-        (fn (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Forall (n : Nat) -> P (s n))) (z : FallsToZero K (XYPairs X Y) s) (e : Scalar) (e0 : 0 < e) =>
+        (fn (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Forall (n : Nat) -> P (s n)))
+           (z : FallsToZero K (XYPairs X Y) s) (e : Scalar) (e0 : 0 < e) =>
           iterated_falls K X Y L I M J P S T sl s h z e e0)))) ;
 
 End ;

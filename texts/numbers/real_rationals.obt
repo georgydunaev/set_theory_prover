@@ -153,7 +153,8 @@ End ;
 
 # The rational number q as a real number.
 # Example: q = 1/2: the real number 1/2. The map keeps sums, products and the order.
-abbrevTerm ratReal (T : prop) (h : (RealPremises T)) (q : (rel (ring ratField))) : (rel (ring (realField T h))) := (cutImage (snd h) ratField T (fst h) rat_archimedean q) ;
+abbrevTerm ratReal (T : prop) (h : (RealPremises T)) (q : (rel (ring ratField))) : (rel (ring (realField T h))) :=
+  (cutImage (snd h) ratField T (fst h) rat_archimedean q) ;
 
 # ratReal keeps 1, sums, products and the order
 Schema rat_real_embedding (T : prop) (h : (RealPremises T))

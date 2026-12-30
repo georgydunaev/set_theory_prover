@@ -299,7 +299,32 @@ Schema major_below (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K
     (d : (Forall (x : X) (h : SumsBounded K (fn (n : Nat) => (P n) x)) (k : SumsBounded K (fn (n : Nat) => (Q n) x)) -> f x <= g x))
     (J : Scalar) (s : SumsTo K (fn (n : Nat) => I (W n)) J) (H : Scalar) (t : SumsTo K (fn (n : Nat) => I (V n)) H)
     : J <= H :=
-  ((fn (r : MajorSeries K X L I (fn (x : X) => (-1) * f x + g x) (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x)) => le_from K J H 0 ((-1) * J + H) (major_positive em K complete X L I w (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x) (fst (fst r)) (snd (fst r)) (fst (snd (snd r))) (fst (snd r)) (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) => exists_intro (r. Both (0 <= r) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) r)) ((-1) * f x + g x) (both (0 <= (-1) * f x + g x) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) ((-1) * f x + g x)) (le_from K 0 ((-1) * f x + g x) (f x) (g x) (((d x) (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w g V Q b n x) c)) (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x) c)) (calc (-1) * f x + g x + (-0) = g x + (-f x)  by algebra)) (((snd (snd (snd r))) x) c))) ((-1) * J + H) (values_of_sum K X L I w (fn (x : X) => (-1) * f x) (fn (n : Nat) (x : X) => (-1) * (W n) x) P (series_opposite K X L I w f W P a) g V Q b ((-1) * J) (values_of_multiple K X L I w (-1) f W P a J s) H t)) (eq_sym Scalar ((-1) * J + H + (-0)) (H + (-J)) (calc (-1) * J + H + (-0) = H + (-J)  by algebra)))
+  ((fn
+      (r : MajorSeries K X L I (fn (x : X) => (-1) * f x + g x) (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x)
+         (fn (n : Nat) (x : X) => (P n) x + (Q n) x)) =>
+      le_from K J H 0 ((-1) * J + H)
+        (major_positive em K complete X L I w (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x)
+           (fn (n : Nat) (x : X) => (P n) x + (Q n) x) (fst (fst r)) (snd (fst r)) (fst (snd (snd r))) (fst (snd r))
+           (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) =>
+              exists_intro
+                (r.
+                   Both (0 <= r)
+                     (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) r))
+                ((-1) * f x + g x)
+                (both (0 <= (-1) * f x + g x)
+                   (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x)
+                      ((-1) * f x + g x))
+                   (le_from K 0 ((-1) * f x + g x) (f x) (g x)
+                      (((d x)
+                          (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x)
+                             (fn (n : Nat) => major_part_nonneg K X L I w g V Q b n x) c))
+                         (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x)
+                            (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x) c))
+                      (calc (-1) * f x + g x + (-0) = g x + (-f x)  by algebra)) (((snd (snd (snd r))) x) c)))
+           ((-1) * J + H)
+           (values_of_sum K X L I w (fn (x : X) => (-1) * f x) (fn (n : Nat) (x : X) => (-1) * (W n) x) P
+              (series_opposite K X L I w f W P a) g V Q b ((-1) * J) (values_of_multiple K X L I w (-1) f W P a J s) H
+              t)) (eq_sym Scalar ((-1) * J + H + (-0)) (H + (-J)) (calc (-1) * J + H + (-0) = H + (-J)  by algebra)))
     (series_sum K X L I w (fn (x : X) => (-1) * f x)
       (fn (n : Nat) (x : X) => (-1) * (W n) x)
       P
@@ -416,7 +441,9 @@ Schema partial_abs_step (s y : Scalar) : ||s + y| - |s|| <= |y| :=
 Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P)
-    : MajorSeries K X L I (fn (x : X) => |f x|) (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) P :=
+    : MajorSeries K X L I (fn (x : X) => |f x|)
+      (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) P
+      :=
   (both
     (Both
       (Forall (n : Nat) ->
@@ -557,7 +584,9 @@ Schema one_term_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
     : Both (L (fn (x : X) => oneTerm K (f x) n)) (I (fn (x : X) => oneTerm K (f x) n) = oneTerm K (I f) n) :=
   (nat_rec
     (n. Both (L (fn (x : X) => oneTerm K (f x) n)) (I (fn (x : X) => oneTerm K (f x) n) = oneTerm K (I f) n))
-    ((fn (q : Both (L (fn (x : X) => f x)) (I f = I (fn (x : X) => f x))) => both (L (fn (x : X) => oneTerm K (f x) zero)) (I (fn (x : X) => oneTerm K (f x) zero) = oneTerm K (I f) zero) (fst q) (eq_sym Scalar (oneTerm K (I f) zero) (I (fn (x : X) => oneTerm K (f x) zero)) (snd q)))
+    ((fn (q : Both (L (fn (x : X) => f x)) (I f = I (fn (x : X) => f x))) =>
+        both (L (fn (x : X) => oneTerm K (f x) zero)) (I (fn (x : X) => oneTerm K (f x) zero) = oneTerm K (I f) zero)
+          (fst q) (eq_sym Scalar (oneTerm K (I f) zero) (I (fn (x : X) => oneTerm K (f x) zero)) (snd q)))
       (simple_same K X L I w f Lf (fn (x : X) => f x) (fn (x : X) => refl (f x))))
     (n. h. (both
         (L (fn (x : X) => oneTerm K (f x) (succ n)))

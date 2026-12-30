@@ -78,7 +78,8 @@ abbrevFm EqualWithProofs (A : (LargeType 0)) (B(x : A) : prop) (x : A) (b : (B x
   (Forall (c : (B y)) -> (Id (Sigma (x : A) * (B x)) (pair (x. (B x)) x b) (pair (x. (B x)) y c))) ;
 
 # elements with a property are equal if the elements are
-Schema with_proofs_equal (irr : ProofIrrelevance) (A : (LargeType 0)) (B(x : A) : prop) (p : (Sigma (x : A) * (B x))) (q : (Sigma (x : A) * (B x))) (e : (Id A (fst p) (fst q)))
+Schema with_proofs_equal (irr : ProofIrrelevance) (A : (LargeType 0)) (B(x : A) : prop) (p : (Sigma (x : A) * (B x)))
+  (q : (Sigma (x : A) * (B x))) (e : (Id A (fst p) (fst q)))
     : (Id (Sigma (x : A) * (B x)) p q) :=
   ((transport A (y. (EqualWithProofs A B (fst p) (snd p) y)) (fst p) (fst q) e
     (fn (c : (B (fst p))) => (eq_map (B (fst p)) (Sigma (x : A) * (B x)) (c. (pair (x. (B x)) (fst p) c)) (snd p) c (((irr (B (fst p))) (snd p)) c))))

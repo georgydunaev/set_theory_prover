@@ -205,7 +205,17 @@ Schema sub_down (T : prop) (x y : Cut K T) (q p : Scalar) (s : SubMember K T x y
 Schema sub_open_witness (T : prop) (x y : Cut K T) (q r : Scalar) (w : Both (Outside K T y r) (Mem K T x (q + r)))
     (p : 0 < q) : Above K (SubValues K T x y) q :=
   (exists_elim
-    (t. m. ((fn (l : q < t - r) => above K (SubValues K T x y) q (t - r) (both (0 <= t - r) (Or (t - r = 0) (SubWitness K T x y (t - r))) (fst (fle_lt_trans K 0 q (t - r) (fst p) l)) (or_right (t - r = 0) (SubWitness K T x y (t - r)) (exists_intro (z. Both (Outside K T y z) (Mem K T x (t - r + z))) r (both (Outside K T y r) (Mem K T x (t - r + r)) (both (0 <= r) (Not (Mem K T y r)) (fst (fst w)) (snd (fst w))) (mem_eq K T x t (t - r + r) (eq_sym Scalar (t - r + r) t (ring_sub_add Ring t r)) (fst m)))))) l)
+    (t. m.
+       ((fn (l : q < t - r) =>
+           above K (SubValues K T x y) q (t - r)
+             (both (0 <= t - r) (Or (t - r = 0) (SubWitness K T x y (t - r)))
+                (fst (fle_lt_trans K 0 q (t - r) (fst p) l))
+                (or_right (t - r = 0) (SubWitness K T x y (t - r))
+                   (exists_intro (z. Both (Outside K T y z) (Mem K T x (t - r + z))) r
+                      (both (Outside K T y r) (Mem K T x (t - r + r))
+                         (both (0 <= r) (Not (Mem K T y r)) (fst (fst w)) (snd (fst w)))
+                         (mem_eq K T x t (t - r + r) (eq_sym Scalar (t - r + r) t (ring_sub_add Ring t r))
+                            (fst m)))))) l)
         (flt_eq K (q + r - r) q (t - r) (t - r)
           (calc q + r - r = q by algebra)
           (refl (t - r))
