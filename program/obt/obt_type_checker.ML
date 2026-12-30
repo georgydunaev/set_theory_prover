@@ -6,7 +6,7 @@
   [WHY] The .obt format is independent of the MKTD3 pedestal, general and simple. So this file
   loads nothing. The rules of a file are assumptions: the type checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
-  [WHY] Simplicity before speed: nothing is remembered between comparisons.
+  [WHY] Simplicity before speed: nothing is remembered between comparisons. Only the rules of a symbol are found through an index.
   Language and method: obt_type_checker.ML.dev.md.
 **)
 
@@ -150,7 +150,38 @@ struct
   (* typings and equations: the rules so far, oldest first. sorts: ps |- S : type for every rule
      ps (P : S) |- P : type, so that every element of S is a type. inclusions: ps |- S = T for every rule
      ps (P : S) |- P : T, so that every element of S is an element of T. theorems: name and statement. *)
-  type Theory = { typings : Rule list, equations : Rule list, sorts : Rule list, inclusions : Rule list, theorems : (string * Tm) list }
+  (* [WHY] Rules by the symbol that they are about, in a red-black tree (Red (left, symbol, its rules, right)). Every term asks for the
+     rules of its symbol, and a search through the whole list took most of the time of a file that uses many others. The rules of one
+     symbol keep their order, the oldest first, so the same rules are tried in the same order as in the list. *)
+  datatype Index = NoRules | Red of Index * string * Rule list * Index | Black of Index * string * Rule list * Index
+
+  fun rulesOf (index : Index) (f : string) : Rule list =
+    let
+      fun at (l, g, rs, r) = case String.compare (f, g) of LESS => rulesOf l f | GREATER => rulesOf r f | EQUAL => rs
+    in case index of NoRules => [] | Red node => at node | Black node => at node end
+
+  fun balance (Red (Red (a, f, p, b), g, q, c), h, r, d) = Red (Black (a, f, p, b), g, q, Black (c, h, r, d))
+    | balance (Red (a, f, p, Red (b, g, q, c)), h, r, d) = Red (Black (a, f, p, b), g, q, Black (c, h, r, d))
+    | balance (a, f, p, Red (Red (b, g, q, c), h, r, d)) = Red (Black (a, f, p, b), g, q, Black (c, h, r, d))
+    | balance (a, f, p, Red (b, g, q, Red (c, h, r, d))) = Red (Black (a, f, p, b), g, q, Black (c, h, r, d))
+    | balance node = Black node
+
+  (* a rule about no symbol stays outside *)
+  fun indexed (index : Index) (rule as { subject = Sym (f, _), ... } : Rule) : Index =
+        let
+          fun into NoRules = Red (NoRules, f, [rule], NoRules)
+            | into (Red (l, g, rs, r)) =
+                (case String.compare (f, g) of
+                     LESS => Red (into l, g, rs, r) | GREATER => Red (l, g, rs, into r) | EQUAL => Red (l, g, rs @ [rule], r))
+            | into (Black (l, g, rs, r)) =
+                (case String.compare (f, g) of
+                     LESS => balance (into l, g, rs, r) | GREATER => balance (l, g, rs, into r) | EQUAL => Black (l, g, rs @ [rule], r))
+        in case into index of Red node => Black node | tree => tree end
+    | indexed index _ = index
+
+  (* typingsOf, equationsOf: the same rules by symbol *)
+  type Theory = { typings : Rule list, equations : Rule list, sorts : Rule list, inclusions : Rule list, theorems : (string * Tm) list,
+                  typingsOf : Index, equationsOf : Index }
 
   (* What stands for each Meta: the names of its arguments and the term. *)
   type Solution = (string * (string list * Tm)) list
@@ -265,14 +296,12 @@ struct
         Sym (f, _) =>
           let
             fun try [] = NONE
-              | try (({ premises, subject = subject as Sym (g, _), other = SOME u, ty } : Rule) :: rest) =
-                  if f <> g then try rest
-                  else
-                    (step ();
-                     SOME (instantiate (solve theory ctx { premises = premises, subject = subject, other = NONE, ty = ty } t NONE) u)
-                     handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
+              | try ({ premises, subject, other = SOME u, ty } :: rest) =
+                  (step ();
+                   SOME (instantiate (solve theory ctx { premises = premises, subject = subject, other = NONE, ty = ty } t NONE) u)
+                   handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
               | try (_ :: rest) = try rest
-          in try (#equations theory) end
+          in try (rulesOf (#equationsOf theory) f) end
       | _ => NONE
 
   (* t and u have a common form: the same term, the same symbol with equal arguments, or this after
@@ -321,14 +350,14 @@ struct
                      | NONE => ctx)
               | inside _ _ _ _ = ctx
             fun try [] = plain
-              | try ((r as { premises, subject = Sym (g, ps), ... } : Rule) :: rest) =
-                  if f <> g orelse not (List.all direct ps) then try rest
+              | try ((r as { premises, subject = Sym (_, ps), ... } : Rule) :: rest) =
+                  if not (List.all direct ps) then try rest
                   else
                     ((let val sol = solve theory ctx r t NONE
                       in List.map (inside sol premises) ps end)
                      handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
               | try (_ :: rest) = try rest
-          in if List.exists (fn (xs, _) => not (null xs)) args then try (#typings theory) else plain end
+          in if List.exists (fn (xs, _) => not (null xs)) args then try (rulesOf (#typingsOf theory) f) else plain end
       | _ => []
 
   (* Is every element of a a type? a, or a form of it, is an S of a rule ps (P : S) |- P : type. *)
@@ -418,7 +447,6 @@ struct
                  SOME (_, a) => known a
                | NONE =>
                    let
-                     fun heads ({ subject = Sym (g, _), ... } : Rule) = f = g | heads _ = false
                      fun try [] NONE = raise ObtError ("no rule gives a type to " ^ show t)
                        | try [] (SOME m) = raise ObtError m
                        | try (r :: rs) problem =
@@ -435,7 +463,7 @@ struct
                                   else apply theory ctx r t NONE)
                            handle ObtError m => if !steps >= limit then raise ObtError m
                                                 else try rs (if isSome problem then problem else SOME m)
-                   in try (List.filter heads (#typings theory)) NONE end)
+                   in try (rulesOf (#typingsOf theory) f) NONE end)
     end
 
   (* [WHY] The type (Sort (imax u v)) of a rule has not the form of (Sort 0), but it can compute to it.
@@ -443,13 +471,13 @@ struct
   and computes (theory : Theory) (t : Tm) : bool =
     case t of
         Sym (f, args) =>
-          List.exists (fn { subject = Sym (g, _), ... } : Rule => f = g | _ => false) (#equations theory)
+          not (null (rulesOf (#equationsOf theory) f))
           orelse List.exists (computes theory o #2) args
       | _ => false
 
   (* two symbols that no equation rewrites, and not the same one *)
   and differ (theory : Theory) (Sym (f, _), Sym (g, _)) =
-        let fun rewritten h = List.exists (fn { subject = Sym (k, _), ... } : Rule => h = k | _ => false) (#equations theory)
+        let fun rewritten h = not (null (rulesOf (#equationsOf theory) h))
         in f <> g andalso not (rewritten f) andalso not (rewritten g) end
     | differ _ _ = false
 
@@ -584,7 +612,7 @@ struct
   fun refuseVariableName f =
     if displayName f then raise ObtError (f ^ " is a name for a variable or a premise, not for a symbol or a theorem") else ()
 
-  val empty : Theory = { typings = [], equations = [], sorts = [], inclusions = [], theorems = [] }
+  val empty : Theory = { typings = [], equations = [], sorts = [], inclusions = [], theorems = [], typingsOf = NoRules, equationsOf = NoRules }
 
   (* The context of the premises; their types must be types. *)
   fun declarePremises (known : Theory) (premises : Premise list) : Context =
@@ -600,14 +628,14 @@ struct
 
   (* Adds a rule. Its types must be types, and both sides of an equation must have the stated type. *)
   fun declareRule (section : string) (rule as { premises, subject, other, ty } : Rule)
-                  (theory as { typings, equations, sorts, inclusions, theorems } : Theory) : Theory =
+                  (theory as { typings, equations, sorts, inclusions, theorems, typingsOf, equationsOf } : Theory) : Theory =
     case (List.rev premises, subject, other) of
         ({ name, params = [], ty = s } :: earlier, Meta (m, []), NONE) =>
           (* ps (P : S) |- P : type *)
           if name = m andalso same ty isType andalso section = "Elimination" andalso not (same s isType) then
             (ignore (declarePremises theory premises);
              case List.filter (fn n => not (List.exists (fn k => k = n) (metas s))) (List.map #name earlier) of
-                 [] => { typings = typings, equations = equations, inclusions = inclusions, theorems = theorems,
+                 [] => { typings = typings, equations = equations, inclusions = inclusions, theorems = theorems, typingsOf = typingsOf, equationsOf = equationsOf,
                          sorts = sorts @ [{ premises = List.rev earlier, subject = s, other = NONE, ty = isType }] }
                | n :: _ => raise ObtError ("the rule uses " ^ n ^ ", which the type of " ^ m ^ " does not determine"))
           else if name = m andalso section = "Introduction" andalso not (same ty isType) andalso not (same s isType) then
@@ -618,7 +646,7 @@ struct
               val known = metas s
             in
               case List.filter (fn n => not (List.exists (fn k => k = n) known)) (List.map #name earlier @ metas ty) of
-                  [] => { typings = typings, equations = equations, sorts = sorts, theorems = theorems,
+                  [] => { typings = typings, equations = equations, sorts = sorts, theorems = theorems, typingsOf = typingsOf, equationsOf = equationsOf,
                           inclusions = inclusions @ [{ premises = List.rev earlier, subject = s, other = SOME ty, ty = isType }] }
                 | n :: _ => raise ObtError ("the rule uses " ^ n ^ ", which the type of " ^ m ^ " does not determine")
             end
@@ -626,7 +654,7 @@ struct
       | _ => declareSymbolRule rule theory
 
   and declareSymbolRule (rule as { premises, subject, other, ty } : Rule)
-                  (theory as { typings, equations, sorts, inclusions, theorems } : Theory) : Theory =
+                  (theory as { typings, equations, sorts, inclusions, theorems, typingsOf, equationsOf } : Theory) : Theory =
     let
       val known = theory
       val ctx = declarePremises known premises
@@ -644,14 +672,16 @@ struct
                This does not show that the rules agree with each other: that is up to the author of the file. *)
             let val declared = typedSymbols typings @ List.map #1 theorems
             in case List.find (fn f => not (List.exists (fn g => g = f) declared)) (innerSymbols subject) of
-                   NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems }
+                   NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems,
+                             typingsOf = indexed typingsOf rule, equationsOf = equationsOf }
                  | SOME f => raise ObtError ("the left side of the rule uses " ^ f ^ ", which is not declared above")
             end
         | SOME u =>
             (check known ctx (rigid subject) (rigid ty);
              check known ctx (rigid u) (rigid ty);
              case List.filter (fn m => not (List.exists (fn n => n = m) (metas subject))) (metas u) of
-                 [] => { typings = typings, equations = equations @ [rule], sorts = sorts, inclusions = inclusions, theorems = theorems }
+                 [] => { typings = typings, equations = equations @ [rule], sorts = sorts, inclusions = inclusions, theorems = theorems,
+                         typingsOf = typingsOf, equationsOf = indexed equationsOf rule }
                | m :: _ => raise ObtError ("the right side uses " ^ m ^ ", which the left side does not determine"))
     end
 
@@ -784,7 +814,7 @@ struct
       and statement (part, kind, name, st, proof) (theory, out) =
             let
               val ctx = { vars = [], pars = [] }
-              fun add (th as { typings, equations, sorts, inclusions, theorems } : Theory) =
+              fun add (th as { typings, equations, sorts, inclusions, theorems, typingsOf, equationsOf } : Theory) =
                 (if List.exists (fn r => about r = name) (typings @ equations)
                  then raise ObtError (name ^ " already has rules") else ();
                  if List.exists (fn (n, _) => n = name) theorems then raise ObtError (name ^ " is already declared") else ();
@@ -792,7 +822,8 @@ struct
                  refuseVariableName name;
                  checkIsType th ctx st;
                  case proof of SOME pr => check th ctx pr st | NONE => ();
-                 { typings = typings, equations = equations, sorts = sorts, inclusions = inclusions, theorems = (name, st) :: theorems })
+                 { typings = typings, equations = equations, sorts = sorts, inclusions = inclusions, theorems = (name, st) :: theorems,
+                   typingsOf = typingsOf, equationsOf = equationsOf })
               val (theory', problem) = attempt add theory
             in (theory', { block = name, part = part, kind = kind, problem = problem } :: out) end
       val (theory', verdicts) = List.foldl block (theory, []) blocks

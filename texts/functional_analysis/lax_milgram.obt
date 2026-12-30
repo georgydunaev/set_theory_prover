@@ -115,16 +115,7 @@ Schema fcancel_square (c n t : Scalar) (n0 : 0 <= n) (t0 : 0 <= t) (h : c * n * 
         t0))
     (d. (fcancel_le K n (c * c * n) t (fpos_of_nonneg K n n0 d)
         (fle_eq K (c * n * (c * n)) (n * (c * c * n)) (t * n) (n * t)
-          (calc c * n * (c * n)
-            = c * (c * (n * n))
-                by (calc c * n * (c * n)
-                  = c * (n * (c * n))  by rmul_assoc Ring c n (c * n)
-                  = c * (c * (n * n))  by ring_mul_left_comm Ring n c n)
-            = n * (c * c * n)
-                by sym (calc n * (c * c * n)
-                  = n * (c * (c * n))  by rmul_assoc Ring c c n
-                  = c * (n * (c * n))  by ring_mul_left_comm Ring n c (c * n)
-                  = c * (c * (n * n))  by ring_mul_left_comm Ring n c n))
+          (calc c * n * (c * n) = n * (c * c * n) by algebra)
           (rmul_comm Ring t n)
           h)))
     (feq_or_ne K n 0)) ;

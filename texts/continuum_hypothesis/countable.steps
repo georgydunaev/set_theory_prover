@@ -1,4 +1,4 @@
-# The first limit level has an injection into ω. A level v before it is small: a union of v-many bounded sets is bounded, where a set is
+# If every set is constructible, the first limit level has an injection into ω. A level v before it is small: a union of v-many bounded sets is bounded, where a set is
 # bounded if it lies in a level before the first limit level. So ω has no injection into v.
 use limit.steps
 use injections.steps

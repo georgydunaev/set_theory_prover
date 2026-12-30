@@ -130,25 +130,7 @@ Schema speed_of_field (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (L 
       ((((lip (X t)) (((st t) (fle_trans K a s t i j)) l)) (X s)) (((st s) i) (fle_trans K s t b j l)))
       (fle_eq K (L * |X t -_E X s|_E) (L * |X t -_E X s|_E) (L * (M * (t - s))) (L * M * (t - s))
         (refl (L * |X t -_E X s|_E))
-        (calc L * (M * (t - s))
-          = -(L * (M * s)) + L * (M * t)
-              by (calc L * (M * (t - s))
-                = L * (-(M * s) + M * t)
-                    by (calc M * (t - s)
-                      = M * (-s + t)      by gcomm Group t (-s)
-                      = M * (-s) + M * t  by rdistrib Ring M (-s) t
-                      = -(M * s) + M * t  by ring_mul_neg Ring M s)
-                = L * (-(M * s)) + L * (M * t)  by rdistrib Ring L (-(M * s)) (M * t)
-                = -(L * (M * s)) + L * (M * t)  by ring_mul_neg Ring L (M * s))
-          = L * M * (t - s)
-              by sym (calc L * M * (t - s)
-                = L * M * (-s + t)              by gcomm Group t (-s)
-                = L * M * (-s) + L * M * t      by rdistrib Ring (L * M) (-s) t
-                = -(L * (M * s)) + L * M * t
-                    by (calc L * M * (-s)
-                      = -(L * M * s)    by ring_mul_neg Ring (L * M) s
-                      = -(L * (M * s))  by rmul_assoc Ring L M s)
-                = -(L * (M * s)) + L * (M * t)  by rmul_assoc Ring L M t))
+        (calc L * (M * (t - s)) = L * M * (t - s) by algebra)
         (fmul_le K (|X t -_E X s|_E) (M * (t - s)) L L0 (((((sp s) t) i) j) l))))) ;
 Schema stays_near_start (E : NormedSpace K) (X : Path K E) (b : Scalar) (b0 : 0 <= b) (M : Scalar) (M0 : 0 <= M)
     (sp : SpeedBelow K E X (-b) b M) (r : Scalar) (q : M * b <= r)
@@ -164,37 +146,7 @@ Schema stays_near_start (E : NormedSpace K) (X : Path K E) (b : Scalar) (b0 : 0 
             (M * (u - 0) + (M * (b - u) + (r - M * b)))
             r
             (refl (M * (u - 0)))
-            (calc M * (u - 0) + (M * (b - u) + (r - M * b))
-              = M * u + (M * (b - u) + (r - M * b))
-                  by (eq_map Scalar Scalar
-                    (hole. hole + (M * (b - u) + (r - M * b)))
-                    (M * (u - 0))
-                    (M * u)
-                    (eq_map Scalar Scalar (hole. M * hole) (u - 0) u
-                      (calc u + (-0)
-                        = u + 0  by eq_map Scalar Scalar (hole. u + hole) (-0) 0 (ring_neg_zero Ring) at u + (-0)
-                        = u      by group_zero_right Group u))) at M * (u - 0) + (M * (b - u) + (r - M * b))
-              = M * u + (-(M * u) + r)
-                  by (eq_map Scalar Scalar (hole. M * u + hole) (M * (b - u) + (r - M * b)) (-(M * u) + r)
-                    (calc M * (b - u) + (r - M * b)
-                      = M * b + (-(M * u)) + (r - M * b)
-                          by (calc M * (b + (-u))
-                            = M * b + M * (-u)    by rdistrib Ring M b (-u)
-                            = M * b + (-(M * u))  by ring_mul_neg Ring M u)
-                      = M * b + (-(M * u)) + (-(M * b) + r)
-                          by (eq_map Scalar Scalar (hole. M * b + (-(M * u)) + hole) (r - M * b) (-(M * b) + r)
-                            (gcomm Group r (-(M * b)))) at M * b + (-(M * u)) + (r - M * b)
-                      = M * b + (-(M * u) + (-(M * b) + r))  by gassoc Group (M * b) (-(M * u)) (-(M * b) + r)
-                      = M * b + (-(M * b) + (-(M * u) + r))  by ring_add_left_comm Ring (-(M * u)) (-(M * b)) r
-                      = M * b + (-(M * b)) + (-(M * u) + r)  by sym gassoc Group (M * b) (-(M * b)) (-(M * u) + r)
-                      = 0 + (-(M * u) + r)
-                          by (eq_map Scalar Scalar (hole. hole + (-(M * u) + r)) (M * b + (-(M * b))) 0
-                            (group_neg_right Group (M * b))) at M * b + (-(M * b)) + (-(M * u) + r)
-                      = -(M * u) + r                         by gzero_left Group (-(M * u) + r)))
-                  at M * u + (M * (b - u) + (r - M * b))
-              = M * u + (-(M * u)) + r               by sym gassoc Group (M * u) (-(M * u)) r
-              = 0 + r                                by group_neg_right Group (M * u)
-              = r                                    by gzero_left Group r)
+            (calc M * (u - 0) + (M * (b - u) + (r - M * b)) = r by algebra)
             (fle_add_nonneg K (M * (u - 0)) (M * (b - u) + (r - M * b))
               (fadd_nonneg K (M * (b - u)) (r - M * b)
                 (fmul_nonneg K M (b - u) M0 (fsub_nonneg K u b j))
@@ -205,42 +157,7 @@ Schema stays_near_start (E : NormedSpace K) (X : Path K E) (b : Scalar) (b0 : 0 
               (M * (0 - u) + (M * (u - (-b)) + (r - M * b)))
               r
               (refl (M * (0 - u)))
-              (calc M * (0 - u) + (M * (u - (-b)) + (r - M * b))
-                = -(M * u) + (M * (u - (-b)) + (r - M * b))
-                    by (eq_map Scalar Scalar
-                      (hole. hole + (M * (u - (-b)) + (r - M * b)))
-                      (M * (0 - u))
-                      (-(M * u))
-                      (calc M * (0 - u)
-                        = M * (-u)  by gzero_left Group (-u)
-                        = -(M * u)  by ring_mul_neg Ring M u))
-                    at M * (0 - u) + (M * (u - (-b)) + (r - M * b))
-                = -(M * u) + (M * u + r)
-                    by (eq_map Scalar Scalar (hole. -(M * u) + hole) (M * (u - (-b)) + (r - M * b)) (M * u + r)
-                      (calc M * (u - (-b)) + (r - M * b)
-                        = M * b + M * u + (r - M * b)
-                            by (calc M * (u - (-b))
-                              = M * (b + u)
-                                  by (calc u + (-(-b))
-                                    = u + b
-                                        by (eq_map Scalar Scalar (hole. u + hole) (-(-b)) b
-                                          (group_neg_neg Group b)) at u + (-(-b))
-                                    = b + u  by gcomm Group u b)
-                              = M * b + M * u  by rdistrib Ring M b u)
-                        = M * b + M * u + (-(M * b) + r)
-                            by (eq_map Scalar Scalar (hole. M * b + M * u + hole) (r - M * b) (-(M * b) + r)
-                              (gcomm Group r (-(M * b)))) at M * b + M * u + (r - M * b)
-                        = M * b + (M * u + (-(M * b) + r))  by gassoc Group (M * b) (M * u) (-(M * b) + r)
-                        = M * b + (-(M * b) + (M * u + r))  by ring_add_left_comm Ring (M * u) (-(M * b)) r
-                        = M * b + (-(M * b)) + (M * u + r)  by sym gassoc Group (M * b) (-(M * b)) (M * u + r)
-                        = 0 + (M * u + r)
-                            by (eq_map Scalar Scalar (hole. hole + (M * u + r)) (M * b + (-(M * b))) 0
-                              (group_neg_right Group (M * b))) at M * b + (-(M * b)) + (M * u + r)
-                        = M * u + r                         by gzero_left Group (M * u + r)))
-                    at -(M * u) + (M * (u - (-b)) + (r - M * b))
-                = -(M * u) + M * u + r                       by sym gassoc Group (-(M * u)) (M * u) r
-                = 0 + r                                      by gneg_left Group (M * u)
-                = r                                          by gzero_left Group r)
+              (calc M * (0 - u) + (M * (u - (-b)) + (r - M * b)) = r by algebra)
               (fle_add_nonneg K (M * (0 - u)) (M * (u - (-b)) + (r - M * b))
                 (fadd_nonneg K (M * (u - (-b))) (r - M * b)
                   (fmul_nonneg K M (u - (-b)) M0 (fsub_nonneg K (-b) u i))
@@ -289,14 +206,10 @@ Schema half_room (r : Scalar) (r0 : 0 <= r) (c : Scalar) (h : c <= half * r) : c
     (calc c + (half * r - c + half * r)
       = c + (-c + r)
           by (calc half * r + (-c) + half * r
-            = half * r + (-c + half * r)    by gassoc Group (half * r) (-c) (half * r)
-            = half * r + (half * r + (-c))  by gcomm Group (-c) (half * r)
-            = half * r + half * r + (-c)    by sym gassoc Group (half * r) (half * r) (-c)
+            = half * r + half * r + (-c)  by algebra
             = r + (-c)                      by fhalf_sum K r
             = -c + r                        by gcomm Group r (-c))
-      = c + (-c) + r  by sym gassoc Group c (-c) r
-      = 0 + r         by group_neg_right Group c
-      = r             by gzero_left Group r)
+      = r  by algebra)
     (fle_add_nonneg K c (half * r - c + half * r)
       (fadd_nonneg K (half * r - c) (half * r) (fsub_nonneg K c (half * r) h)
         (fmul_nonneg K half r (fst (fhalf_pos K)) r0)))) ;
@@ -358,62 +271,21 @@ Schema started_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (s t : Scala
     (k : OnTimes K (u. v. Q (v - u) u v) s t) : OnTimes K (u. v. Q (v - u) (s + u) (s + v)) 0 (t - s) :=
   (fn (u v : Scalar) (i : 0 <= u) (j : u <= v) (l : v <= t - s) =>
     (transport Scalar (z. Q z (s + u) (s + v)) (s + v - (s + u)) (v - u)
-      (calc s + v - (s + u)
-        = -u + v
-            by (calc s + v + (-(s + u))
-              = s + v + (-s + (-u))    by group_neg_add Group s u
-              = s + (v + (-s + (-u)))  by gassoc Group s v (-s + (-u))
-              = s + (-s + (-u + v))
-                  by (calc v + (-s + (-u))
-                    = -s + (v + (-u))  by ring_add_left_comm Ring v (-s) (-u)
-                    = -s + (-u + v)    by gcomm Group v (-u))
-              = s + (-s) + (-u + v)    by sym gassoc Group s (-s) (-u + v)
-              = 0 + (-u + v)
-                  by eq_map Scalar Scalar (hole. hole + (-u + v)) (s + (-s)) 0 (group_neg_right Group s) at s + (-s) + (-u + v)
-              = -u + v                 by gzero_left Group (-u + v))
-        = v - u   by sym gcomm Group v (-u))
+      (calc s + v - (s + u) = v - u by algebra)
       (((((k (s + u)) (s + v))
           (fle_eq K s s (s + u) (s + u) (refl s) (refl (s + u)) (fle_add_nonneg K s u i)))
          (fle_eq K (s + u) (s + u) (s + u + (v - u)) (s + v) (refl (s + u))
-           (calc s + u + (v - u)
-             = s + u + (-u + v)
-                 by eq_map Scalar Scalar (hole. s + u + hole) (v - u) (-u + v) (gcomm Group v (-u)) at s + u + (v - u)
-             = s + (u + (-u + v))  by gassoc Group s u (-u + v)
-             = s + v
-                 by (calc u + (-u + v)
-                   = u + (-u) + v  by sym gassoc Group u (-u) v
-                   = 0 + v         by group_neg_right Group u
-                   = v             by gzero_left Group v))
+           (calc s + u + (v - u) = s + v by algebra)
            (fle_add_nonneg K (s + u) (v - u) (fsub_nonneg K u v j))))
         (fle_eq K (s + v) (s + v) (s + v + (t - s - v)) t (refl (s + v))
-          (calc s + v + (t - s - v)
-            = s + v + (-s + (t + (-v)))
-                by (calc t - s + (-v)
-                  = -s + t + (-v)    by gcomm Group t (-s)
-                  = -s + (t + (-v))  by gassoc Group (-s) t (-v))
-            = s + (v + (-s + (t + (-v))))  by gassoc Group s v (-s + (t + (-v)))
-            = s + (-s + t)
-                by (calc v + (-s + (t + (-v)))
-                  = -s + (v + (t + (-v)))  by ring_add_left_comm Ring v (-s) (t + (-v))
-                  = -s + t
-                      by (calc v + (t + (-v))
-                        = t + (v + (-v))  by ring_add_left_comm Ring v t (-v)
-                        = t + 0           by group_neg_right Group v
-                        = t               by group_zero_right Group t))
-            = s + (-s) + t                 by sym gassoc Group s (-s) t
-            = 0 + t                        by group_neg_right Group s
-            = t                            by gzero_left Group t)
+          (calc s + v + (t - s - v) = t by algebra)
           (fle_add_nonneg K (s + v) (t - s - v) (fsub_nonneg K v (t - s) l)))))) ;
 Schema started_velocity (E : NormedSpace K) (X A : Path K E) (s t C : Scalar) (h : HasVelocity K E X A s t C)
     : HasVelocity K E (startedAt K E s X) (startedAt K E s A) 0 (t - s) C :=
   started_times K (d. u. v. |X v -_E X u -_E d \Scaling_E A u|_E <= d * (C * d + 0)) s t h ;
 Schema started_first (s : Scalar) : s + 0 = s := group_zero_right Group s ;
 Schema started_last (s t : Scalar) : s + (t - s) = t :=
-  calc s + (t - s)
-    = s + (-s + t)  by gcomm Group t (-s)
-    = s + (-s) + t  by sym gassoc Group s (-s) t
-    = 0 + t         by group_neg_right Group s
-    = t             by gzero_left Group t ;
+  calc s + (t - s) = t by algebra ;
 Schema started_flow (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (X : Path K E) (s t C : Scalar)
     (C0 : 0 <= C) (h : HasVelocity K E X (alongPath K E F X) s t C) (st : StaysBetween K E S X s t)
     : IsFlow K E F S (startedAt K E s X) (t - s) C (X s) (X t) :=
@@ -433,25 +305,7 @@ Schema started_flow (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (X : 
       (fn (u : Scalar) (i : 0 <= u) (j : u <= t - s) =>
         (((st (s + u)) (fle_eq K s s (s + u) (s + u) (refl s) (refl (s + u)) (fle_add_nonneg K s u i)))
           (fle_eq K (s + u) (s + u) (s + u + (t - s - u)) t (refl (s + u))
-            (calc s + u + (t - s - u)
-              = s + u + (-s + (t + (-u)))
-                  by (eq_map Scalar Scalar (hole. s + u + hole) (t - s - u) (-s + (t + (-u)))
-                    (calc t - s + (-u)
-                      = -s + t + (-u)
-                          by eq_map Scalar Scalar (hole. hole + (-u)) (t - s) (-s + t) (gcomm Group t (-s)) at t - s + (-u)
-                      = -s + (t + (-u))  by gassoc Group (-s) t (-u))) at s + u + (t - s - u)
-              = s + (u + (-s + (t + (-u))))  by gassoc Group s u (-s + (t + (-u)))
-              = s + (-s + t)
-                  by (calc u + (-s + (t + (-u)))
-                    = -s + (u + (t + (-u)))  by ring_add_left_comm Ring u (-s) (t + (-u))
-                    = -s + t
-                        by (calc u + (t + (-u))
-                          = t + (u + (-u))  by ring_add_left_comm Ring u t (-u)
-                          = t + 0           by group_neg_right Group u
-                          = t               by group_zero_right Group t))
-              = s + (-s) + t                 by sym gassoc Group s (-s) t
-              = 0 + t                        by group_neg_right Group s
-              = t                            by gzero_left Group t)
+            (calc s + u + (t - s - u) = t by algebra)
             (fle_add_nonneg K (s + u) (t - s - u) (fsub_nonneg K u (t - s) j)))))
       (both (0 <= C)
         (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C)
@@ -565,20 +419,7 @@ Schema between_near (s t d : Scalar) (h : |t - s| < d) (u : Scalar) (i : s <= u)
       (eq_sym Scalar (|t - s|) (t - s)
         (fabs_of_nonneg K (t - s) (fsub_nonneg K s t (fle_trans K s u t i j))))
       (fle_eq K (u - s) (u - s) (u - s + (t - u)) (t - s) (refl (u - s))
-        (calc u - s + (t - u)
-          = -s + t
-              by (calc u - s + (t - u)
-                = -s + u + (t - u)
-                    by eq_map Scalar Scalar (hole. hole + (t - u)) (u - s) (-s + u) (gcomm Group u (-s)) at u - s + (t - u)
-                = -s + t
-                    by (calc -s + u + (t + (-u))
-                      = -s + (u + (t + (-u)))  by gassoc Group (-s) u (t + (-u))
-                      = -s + t
-                          by (calc u + (t + (-u))
-                            = t + (u + (-u))  by ring_add_left_comm Ring u t (-u)
-                            = t + 0           by group_neg_right Group u
-                            = t               by group_zero_right Group t)))
-          = t - s   by sym gcomm Group t (-s))
+        (calc u - s + (t - u) = t - s by algebra)
         (fle_add_nonneg K (u - s) (t - u) (fsub_nonneg K u t j))))
     h) ;
 
@@ -794,15 +635,9 @@ Schema reversed_derivative (E : NormedSpace K) (X : Path K E) (u : Scalar) (v : 
           (bounded_on_field K (fieldNormed K) (timeBack K) (time_back_linear K)))))) ;
 Schema flt_neg (x y : Scalar) (h : x < y) : -y < -x :=
   (transport Scalar (z. -y < z) (y + (-x + (-y))) (-x)
-    (calc y + (-x + (-y))
-      = -x + (y + (-y))  by ring_add_left_comm Ring y (-x) (-y)
-      = -x + 0           by group_neg_right Group y
-      = -x               by group_zero_right Group (-x))
+    (calc y + (-x + (-y)) = -x by algebra)
     (transport Scalar (z. z < y + (-x + (-y))) (x + (-x + (-y))) (-y)
-      (calc x + (-x + (-y))
-        = x + (-x) + (-y)  by sym gassoc Group x (-x) (-y)
-        = 0 + (-y)         by group_neg_right Group x
-        = -y               by gzero_left Group (-y))
+      (calc x + (-x + (-y)) = -y by algebra)
       (flt_add K x y (-x + (-y)) h))) ;
 Schema flt_flip_left (b u : Scalar) (h : -b < u) : -u < b :=
   transport Scalar (z. -u < z) (-(-b)) b (group_neg_neg Group b) (flt_neg K (-b) u h) ;

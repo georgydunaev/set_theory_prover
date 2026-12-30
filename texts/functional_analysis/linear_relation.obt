@@ -70,19 +70,7 @@ Schema fcancel_le (m a b : Scalar) (p : Positive K m) (h : m * a <= m * b) : a <
   (fle_of_sub K a b
     (fnonneg_of_mul_pos K (b + (-a)) m p
       (fle_eq K 0 0 (m * b + (-(m * a))) ((b + (-a)) * m) (refl 0)
-        (calc m * b + (-(m * a))
-          = -(a * m) + b * m
-              by (calc m * b + (-(m * a))
-                = b * m + (-(a * m))
-                    by (eq_map2 Scalar Scalar Scalar (h'. k'. h' + k') (m * b) (b * m) (-(m * a)) (-(a * m))
-                      (rmul_comm Ring m b)
-                      (eq_map Scalar Scalar (h'. -h') (m * a) (a * m) (rmul_comm Ring m a)))
-                = -(a * m) + b * m    by gcomm Group (b * m) (-(a * m)))
-          = (b + (-a)) * m
-              by sym (calc (b + (-a)) * m
-                = (-a + b) * m      by gcomm Group b (-a)
-                = (-a) * m + b * m  by ring_distrib_right Ring (-a) b m
-                = -(a * m) + b * m  by ring_neg_mul Ring a m))
+        (calc m * b + (-(m * a)) = (b + (-a)) * m by algebra)
         (fsub_nonneg K (m * a) (m * b) h)))) ;
 
 End ;

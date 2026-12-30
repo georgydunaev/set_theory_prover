@@ -52,13 +52,7 @@ open normed_signs K ;
 # ---- joining ----
 
 Schema sum_minus_first (d e : Scalar) : e = d + e - d :=
-  (eq_sym Scalar (d + e - d) e
-    (calc d + e + (-d)
-      = d + (e + (-d))  by gassoc Group d e (-d)
-      = d + (-d + e)    by gcomm Group e (-d)
-      = d + (-d) + e    by sym gassoc Group d (-d) e
-      = 0 + e           by group_neg_right Group d
-      = e               by gzero_left Group e)) ;
+  calc e = d + e - d by algebra ;
 
 End ;
 
@@ -384,64 +378,10 @@ Schema run_part (W : Sets (Vec E)) (F : Fun K E E) (a b : Scalar) (p q : Vec E) 
       (fn (s : Scalar) (i' : 0 <= s) (j' : s <= v - u) =>
         (((snd h) (u + s))
           (fle_eq K a a (a + (u - a + s)) (u + s) (refl a)
-            (calc a + (u - a + s)
-              = s + u
-                  by (calc a + (u - a + s)
-                    = a + (-a + (s + u))
-                        by (calc u - a + s
-                          = -a + u + s    by gcomm Group u (-a)
-                          = -a + (u + s)  by gassoc Group (-a) u s
-                          = -a + (s + u)  by gcomm Group u s)
-                    = a + (-a) + (s + u)  by sym gassoc Group a (-a) (s + u)
-                    = 0 + (s + u)
-                        by eq_map Scalar Scalar (hole. hole + (s + u)) (a + (-a)) 0 (group_neg_right Group a) at a + (-a) + (s + u)
-                    = s + u               by gzero_left Group (s + u))
-              = u + s  by sym gcomm Group u s)
+            (calc a + (u - a + s) = u + s by algebra)
             (fle_add_nonneg K a (u - a + s) (fadd_nonneg K (u - a) s (fsub_nonneg K a u i) i')))
           (fle_eq K (u + s) (u + s) (u + s + (v - u - s + (b - v))) b (refl (u + s))
-            (calc u + s + (v - u - s + (b - v))
-              = s + u + (v - u - s + (b - v))
-                  by (eq_map Scalar Scalar (hole. hole + (v - u - s + (b - v))) (u + s) (s + u)
-                    (gcomm Group u s)) at u + s + (v - u - s + (b - v))
-              = s + u + (b + (-s + (-u)))
-                  by (eq_map Scalar Scalar (hole. s + u + hole) (v - u - s + (b - v)) (b + (-s + (-u)))
-                    (calc v - u - s + (b - v)
-                      = -s + (-u + v) + (b - v)
-                          by (calc v - u + (-s)
-                            = -u + v + (-s)    by gcomm Group v (-u)
-                            = -u + (v + (-s))  by gassoc Group (-u) v (-s)
-                            = -u + (-s + v)
-                                by (eq_map Scalar Scalar (hole. -u + hole) (v + (-s)) (-s + v)
-                                  (gcomm Group v (-s))) at -u + (v + (-s))
-                            = -s + (-u + v)    by ring_add_left_comm Ring (-u) (-s) v)
-                      = b + (-s + (-u))
-                          by (calc -s + (-u + v) + (b + (-v))
-                            = -s + (-u + v + (b + (-v)))  by gassoc Group (-s) (-u + v) (b + (-v))
-                            = -s + (b + (-u))
-                                by (calc -u + v + (b + (-v))
-                                  = -u + (v + (b + (-v)))  by gassoc Group (-u) v (b + (-v))
-                                  = -u + b
-                                      by (eq_map Scalar Scalar (hole. -u + hole) (v + (b + (-v))) b
-                                        (calc v + (b + (-v))
-                                          = b + (v + (-v))  by ring_add_left_comm Ring v b (-v)
-                                          = b + 0           by group_neg_right Group v
-                                          = b               by group_zero_right Group b))
-                                      at -u + (v + (b + (-v)))
-                                  = b + (-u)               by gcomm Group (-u) b)
-                            = b + (-s + (-u))             by ring_add_left_comm Ring (-s) b (-u))))
-                  at s + u + (v - u - s + (b - v))
-              = s + (u + (b + (-s + (-u))))    by gassoc Group s u (b + (-s + (-u)))
-              = s + (b + (-s))
-                  by (calc u + (b + (-s + (-u)))
-                    = b + (u + (-s + (-u)))  by ring_add_left_comm Ring u b (-s + (-u))
-                    = b + (-s)
-                        by (calc u + (-s + (-u))
-                          = -s + (u + (-u))  by ring_add_left_comm Ring u (-s) (-u)
-                          = -s + 0           by group_neg_right Group u
-                          = -s               by group_zero_right Group (-s)))
-              = b + (s + (-s))                 by ring_add_left_comm Ring s b (-s)
-              = b + 0                          by group_neg_right Group s
-              = b                              by group_zero_right Group b)
+            (calc u + s + (v - u - s + (b - v)) = b by algebra)
             (fle_add_nonneg K (u + s) (v - u - s + (b - v))
               (fadd_nonneg K (v - u - s) (b - v) (fsub_nonneg K s (v - u) j') (fsub_nonneg K v b j)))))))) ;
 
@@ -460,18 +400,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema durations_add (r s t : Scalar) : s - r + (t - s) = t - r :=
-  calc s - r + (t - s)
-    = -r + t
-        by (calc s - r + (t - s)
-          = -r + s + (t - s)     by gcomm Group s (-r)
-          = -r + s + (-s + t)    by gcomm Group t (-s)
-          = -r + (s + (-s + t))  by gassoc Group (-r) s (-s + t)
-          = -r + t
-              by (calc s + (-s + t)
-                = s + (-s) + t  by sym gassoc Group s (-s) t
-                = 0 + t         by group_neg_right Group s
-                = t             by gzero_left Group t))
-    = t - r   by sym gcomm Group t (-r) ;
+  calc s - r + (t - s) = t - r by algebra ;
 
 End ;
 
@@ -556,9 +485,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema from_time_zero (d : Scalar) : d - 0 = d :=
-  calc d + (-0)
-    = d + 0  by ring_neg_zero Ring
-    = d      by group_zero_right Group d ;
+  calc d - 0 = d by algebra ;
 
 End ;
 

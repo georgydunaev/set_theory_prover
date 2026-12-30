@@ -36,9 +36,7 @@ Schema group_sub_common (a b t : E) : gsub G (a + t) (b + t) = gsub G a b :=
 
 # (a + p) + (q + b) = (a + b) + (p + q)
 Schema group_cross (a p q b : E) : a + p + (q + b) = a + b + (p + q) :=
-  calc a + p + (q + b)
-    = a + p + (b + q)  by gcomm G q b
-    = a + b + (p + q)  by group_medial G a p b q ;
+  calc a + p + (q + b) = a + b + (p + q) by algebra ;
 
 # ((a + p) + (q + b)) - ((c + q) + (p + e)) = (a - c) + (b - e): the mixed terms p and q of two second derivatives cancel
 Schema group_cross_sub (a p q b c e : E) : gsub G (a + p + (q + b)) (c + q + (p + e)) = gsub G a c + gsub G b e :=
@@ -46,9 +44,7 @@ Schema group_cross_sub (a p q b c e : E) : gsub G (a + p + (q + b)) (c + q + (p 
     = gsub G (a + b + (p + q)) (c + e + (p + q))
         by (group_sub_eq G (a + p + (q + b)) (a + b + (p + q)) (c + q + (p + e)) (c + e + (p + q))
           (group_cross G a p q b)
-          (calc c + q + (p + e)
-            = c + e + (q + p)  by group_cross G c q p e
-            = c + e + (p + q)  by gcomm G q p))
+          (calc c + q + (p + e) = c + e + (p + q) by algebra))
     = gsub G (a + b) (c + e)                      by group_sub_common G (a + b) (c + e) (p + q)
     = gsub G a c + gsub G b e                     by group_sum_sub G a b c e ;
 

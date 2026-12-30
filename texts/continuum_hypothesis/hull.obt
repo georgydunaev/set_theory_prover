@@ -1,5 +1,5 @@
 # Written by tools/set_proofs.py from hull.steps. Change that file, not this one.
-# For a formula T(k,z,a,b) and a set x there is a countable set n with x ∈ n that contains, for each k in the first limit level and all
+# If every set is constructible: for a formula T(k,z,a,b) and a set x there is a countable set n with x ∈ n that contains, for each k in the first limit level and all
 # a and b in n, a z with T(k,z,a,b), if there is one. An element of n is the value of a name; the names are in the first limit level.
 use "injections.obt";
 use "limit.obt";

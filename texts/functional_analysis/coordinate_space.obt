@@ -671,14 +671,7 @@ Schema cconj_mul (x y : ComplexPairs F)
     (eq_map Scalar Scalar (h'. re F x * re F y + h') (-(im F x * im F y)) (-((-im F x) * (-im F y)))
       (eq_map Scalar Scalar (h'. -h') (im F x * im F y) ((-im F x) * (-im F y))
         (eq_sym Scalar ((-im F x) * (-im F y)) (im F x * im F y) (ring_neg_mul_neg Ring (im F x) (im F y)))))
-    (calc -(re F x * im F y + im F x * re F y)
-      = -(re F x * im F y) + (-(im F x * re F y))  by group_neg_add Group (re F x * im F y) (im F x * re F y)
-      = re F x * (-im F y) + (-im F x) * re F y
-          by sym (eq_map2 Scalar Scalar Scalar (h'. k'. h' + k') (re F x * (-im F y)) (-(re F x * im F y))
-            ((-im F x) * re F y)
-            (-(im F x * re F y))
-            (ring_mul_neg Ring (re F x) (im F y))
-            (ring_neg_mul Ring (im F x) (re F y))))) ;
+    (calc -(re F x * im F y + im F x * re F y) = re F x * (-im F y) + (-im F x) * re F y by algebra)) ;
 
 Schema cconj_twice (x : ComplexPairs F) : Id (ComplexPairs F) (cconj F (cconj F x)) x :=
   cpair_eq F (re F x) (-(-im F x)) (re F x) (im F x) (refl (re F x)) (group_neg_neg Group (im F x)) ;

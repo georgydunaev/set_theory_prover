@@ -22,10 +22,7 @@ open group_signs G ;
 
 # (a + b) + c = (a + c) + b
 Schema group_swap_right (a b c : E) : a + b + c = a + c + b :=
-  calc a + b + c
-    = a + (b + c)  by gassoc G a b c
-    = a + (c + b)  by gcomm G b c
-    = a + c + b    by sym gassoc G a c b ;
+  calc a + b + c = a + c + b by algebra ;
 
 End ;
 
@@ -138,9 +135,7 @@ Schema polar_neg_left (K : OrderedField) (q(x : el H) : rel (ring K))
       (rneg (ring K) (q (x +_H y)))
       (eq_trans (rel (ring K)) (q (-_H x +_H y)) (q (-_H (x -_H y))) (q (x -_H y))
         (eq_map (el H) (rel (ring K)) (u. q u) (-_H x +_H y) (-_H (x -_H y))
-          (calc -_H x +_H y
-            =_H y -_H x        by gcomm H (-_H x) y
-            =_H -_H (x -_H y)  by sym group_neg_sub H x y))
+          (calc -_H x +_H y =_H -_H (x -_H y) by algebra))
         (even (x -_H y)))
       (group_neg_eq (additive (ring K)) (q (-_H x -_H y)) (q (x +_H y))
         (eq_trans (rel (ring K)) (q (-_H x -_H y)) (q (-_H (x +_H y))) (q (x +_H y))

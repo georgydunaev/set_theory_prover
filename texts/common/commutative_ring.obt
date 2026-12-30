@@ -238,4 +238,15 @@ Schema ring_double (x : F) : (1 + 1) * x = x + x :=
     = x + 1 * x      by rone_left R x
     = x + x          by rone_left R x ;
 
+# These two are for `by algebra`, as group_put_second and group_put_rest are.
+Schema ring_put_second (x y t c : F) (e : x * t = c) : x * (y * t) = y * c :=
+  calc x * (y * t)
+    = y * (x * t)  by ring_mul_left_comm R x y t
+    = y * c        by e ;
+
+Schema ring_put_rest (x s t c : F) (e : s * t = c) : x * s * t = x * c :=
+  calc x * s * t
+    = x * (s * t)  by rmul_assoc R x s t
+    = x * c        by e ;
+
 End ;
