@@ -18,7 +18,9 @@ open normed_signs K ;
 Schema fle_half_sum (C u v z : Scalar) (h : u <= half * C * z) (k : v <= half * C * z) : u + v <= C * z :=
   (fle_eq K (u + v) (u + v) (half * C * z + half * C * z) (C * z) (refl (u + v)) (fhalves_mul K C z)
     (fle_add_both K u (half * C * z) v (half * C * z) h k)) ;
+
 # |L(u) - M(u)| <= (C/2) |u|
+# Example: L(u) = 2 u and M(u) = 2.1 u on R with C = 0.2.
 abbrevFm CloseMaps (E F : NormedSpace K) (L M : Fun K E F) (C : Scalar) :=
   (Forall (u : Vec E) -> |L u -_F M u|_F <= half * C * |u|_E) ;
 Schema close_remainder (E F : NormedSpace K) (f : Fun K E F) (y : Vec E) (L M : Fun K E F) (C : Scalar)
@@ -56,19 +58,38 @@ Schema derivative_near (E F : NormedSpace K) (f : Fun K E F) (y : Vec E) (L : Fu
 
 # ---- the partial derivatives of a map on E x K ----
 
-# c is the derivative of t |-> f(x + t u) at 0
+# The function t -> f(x + t u): f on the line through x in the direction u.
+# Example: f(x, y) = x y, x = (1, 2) and u = (1, 0): t -> (1 + t) 2.
 abbrevTerm alongLine (E G : NormedSpace K) (f : Fun K E G) (x u : Vec E) : Fun K (fieldNormed K) G :=
   mapAfter K (fieldNormed K) E G f (lineThrough K E x u) ;
+
+# c is the derivative of t -> f(x + t u) at 0: the derivative of f at x in the direction u.
+# Example: f(x, y) = x y at (1, 2) in the direction (1, 0): c = 2.
+# Counterexample: f(x) = |x| at 0 in the direction 1: there is no such c.
 abbrevFm PartialAt (E G : NormedSpace K) (f : Fun K E G) (x u : Vec E) (c : Vec G) :=
   IsDerivative K (fieldNormed K) G (alongLine K E G f x u) 0 (multiples K G c) ;
+
+# The map x -> f(x, w), with a fixed second part w.
+# Example: f(x, t) = x t^2 and w = 3: x -> 9 x.
 abbrevTerm withSecond (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G) (w : Scalar)
     : Fun K E G := (fn (x : Vec E) => f (vpair K E (fieldNormed K) x w)) ;
+
+# The map t -> f(x, t), with a fixed first part x.
+# Example: f(x, t) = x t^2 and x = 5: t -> 5 t^2.
 abbrevTerm withFirst (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G) (x : Vec E)
     : Fun K (fieldNormed K) G := (fn (t : Scalar) => f (vpair K E (fieldNormed K) x t)) ;
+
+# The vector (u, 0) of E × K.
+# Example: u = (1, 0) in R^2: (1, 0, 0) in R^3.
 abbrevTerm firstAxis (E : NormedSpace K) (u : Vec E) : PairOf K E (fieldNormed K) :=
   vpair K E (fieldNormed K) u 0 ;
+
+# The vector (0, 1) of E × K.
+# Example: E = R^2: (0, 0, 1) in R^3.
 abbrevTerm lastAxis (E : NormedSpace K) : PairOf K E (fieldNormed K) := vpair K E (fieldNormed K) 0_E 1 ;
 
+# The set of all vectors of E.
+# Example: E = R: all real numbers.
 abbrevTerm allPoints (E : NormedSpace K) : Sets (Vec E) := (fn (x : Vec E) => x =_E x) ;
 Schema all_points_open (E : NormedSpace K) : IsNormOpen K E (allPoints K E) :=
   open_whole (normSpace K E) (allPoints K E) (x. refl x) ;
@@ -256,15 +277,22 @@ Schema close_multiples (G : NormedSpace K) (c' c : Vec G) (C : Scalar) (h : |c' 
 
 # ---- E x K: one more variable ----
 
-# near a, t |-> f(p1, t) has at p2 the derivative c up to C
+# For each point p = (p1, p2) with |p - a| < d, the number p2 + t near p2 has f(p1, p2 + t) = f(p) + t c up to C |t|.
+# Example: f(x, t) = x t, a = (2, 0), c = 2 and d = C: the derivative of t -> x t is x, and |x - 2| < C.
 abbrevFm LastNearWithin (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (c : Vec G) (C d : Scalar) :=
   (Forall (p : PairOf K E (fieldNormed K)) (n : norm (normedProduct K E (fieldNormed K)) (nsub K (normedProduct K E (fieldNormed K)) p a) < d) ->
     RemainderNear K (fieldNormed K) G (withFirst K E G f (fst p)) (snd p) (multiples K G c) C) ;
+
+# For each C > 0 there is a d > 0 with LastNearWithin: near a the derivative of f in the last variable is c, up to any given error.
+# Example: f(x, t) = x t, a = (2, 0) and c = 2.
+# Counterexample: f(x, t) = |t| and a = (0, 0), for each c.
 abbrevFm LastNear (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (c : Vec G) :=
   (Forall (C : Scalar) (q : 0 < C) -> (Exists (d : Scalar) * Both (0 < d) (LastNearWithin K E G f a c C d))) ;
 
+# The map (u, t) -> L(u) + t c on E × K.
+# Example: L(u) = 3 u and c = 5: (u, t) -> 3 u + 5 t.
 abbrevTerm splitDerivative (E G : NormedSpace K) (L : Fun K E G) (c : Vec G)
     : Fun K (normedProduct K E (fieldNormed K)) G :=
   (fn (p : PairOf K E (fieldNormed K)) => L (fst p) +_G snd p \Scaling_G c) ;
@@ -511,9 +539,12 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# if the partial derivative g0 exists near a and is continuous at a, the premise on the last variable holds
+# At each point x with |x - a| < r, g(x) is the derivative of f in the direction u.
+# Example: f(x, y) = x y, u = (1, 0) and g(x, y) = y, for all a and r.
+# Counterexample: f(x, y) = |x|, u = (1, 0), a = (0, 0) and r = 1: no g has this property.
 abbrevFm PartialsWithin (E G : NormedSpace K) (f : Fun K E G) (u : Vec E) (g : Fun K E G) (a : Vec E) (r : Scalar) :=
   (Forall (x : Vec E) (n : |x -_E a|_E < r) -> PartialAt K E G f x u (g x)) ;
+# if the partial derivative g exists near a and is continuous at a, the premise on the last variable holds
 Schema last_near (E G : NormedSpace K) (f g : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (r : Scalar) (p : 0 < r)
     (h : PartialsWithin K (normedProduct K E (fieldNormed K)) G f (lastAxis K E) g a r)
@@ -556,24 +587,51 @@ Schema last_near (E G : NormedSpace K) (f g : Fun K (normedProduct K E (fieldNor
 
 # ---- K^n ----
 
+# The type of the sequences c(0), c(1), ... of vectors of G.
+# Example: c(i) = (i, 1) in R^2.
 abbrevTerm VectorFamily (G : NormedSpace K) : Large := (Pi (i : Nat) -> Vec G) ;
+
+# The type of the sequences g(0), g(1), ... of maps from E to G.
+# Example: g(i)(x) = x^i on R.
 abbrevTerm MapsFamily (E G : NormedSpace K) : Large := (Pi (i : Nat) -> Fun K E G) ;
+
+# The type of the functions that give each sequence c of vectors of G a map from E to G, as a matrix is given by its columns.
+# Example: E = R^2: c gives the map (x, y) -> x c(1) + y c(0).
 abbrevTerm Columns (E G : NormedSpace K) : Large := (Pi (c : VectorFamily K G) -> Fun K E G) ;
+
+# From a rule H for the space E a rule for E × K: the map (u, t) -> H(c(1), c(2), ...)(u) + t c(0).
+# Example: E = R with H(c)(x) = x c(0): the map (x, y) -> x c(1) + y c(0) on R^2.
 abbrevTerm nextColumns (E G : NormedSpace K) (H : Columns K E G) : Columns K (normedProduct K E (fieldNormed K)) G :=
   (fn (c : VectorFamily K G) => splitDerivative K E G (H (fn (i : Nat) => c (succ i))) (c zero)) ;
-# v |-> v(n-1) c(n-1) + ... + v(0) c(0)
+
+# The map v -> v(n-1) c(n-1) + ... + v(0) c(0) on K^n: the linear map with the columns c(i).
+# Example: n = 2, c(1) = 3 and c(0) = 5: (x, y) -> 3 x + 5 y.
 abbrevTerm fromColumns (G : NormedSpace K) (n : Nat) : Columns K (normedPower K n) G :=
   (nat_rec (k. Columns K (normedPower K k) G)
     (fn (c : VectorFamily K G) => zeroMap K (normedPower K zero) G)
     (k. h. nextColumns K (normedPower K k) G h)
     n) ;
+
+# The values g(0)(a), g(1)(a), ... of the maps g(i) at the point a.
+# Example: g(i)(x) = x^i and a = 2: 1, 2, 4, ...
 abbrevTerm levelValuesAt (E G : NormedSpace K) (g : MapsFamily K E G) (a : Vec E) : VectorFamily K G :=
   (fn (i : Nat) => (g i) a) ;
-# u are the numbered unit vectors, axes K n on K^n
+
+# For each number i and at each point x with |x - a| < r, g(i)(x) is the derivative of f in the direction u(i). On K^n the u(i) are the numbered unit
+# vectors, axes K n.
+# Example: f(x, y) = x^2 y on R^2 with g(0) = x^2 and g(1) = 2 x y.
 abbrevFm AllPartialsWithin (E G : NormedSpace K) (u : Family K E) (f : Fun K E G) (g : MapsFamily K E G) (a : Vec E)
     (r : Scalar) := (Forall (i : Nat) -> PartialsWithin K E G f (u i) (g i) a r) ;
+
+# Each of the maps g(i) is continuous at a.
+# Example: g(0) = x^2 and g(1) = 2 x y on R^2, at each point.
+# Counterexample: g(0)(x) = 1 for x > 0 and 0 elsewhere, at a = 0.
 abbrevFm AllContinuousAt (E G : NormedSpace K) (g : MapsFamily K E G) (a : Vec E) :=
   (Forall (i : Nat) -> NormContinuousAt K E G (g i) a) ;
+
+# If f has, near a, the derivatives g(i) in the directions u(i), and they are continuous at a, then the map that H gives for the values g(i)(a) is the
+# derivative of f at a. It is proved for K^n with the unit vectors u(i) and H = fromColumns.
+# Example: f(x, y) = x^2 y at (a, b): the derivative is (u, v) -> 2 a b u + a^2 v.
 abbrevFm PartialsGive (E G : NormedSpace K) (u : Family K E) (H : Columns K E G) :=
   (Forall (f : Fun K E G) (g : MapsFamily K E G) (a : Vec E) (r : Scalar) (p : 0 < r) (h : AllPartialsWithin K E G u f g a r) (c : AllContinuousAt K E G g a) ->
     IsDerivative K E G f a (H (levelValuesAt K E G g a))) ;
@@ -630,6 +688,8 @@ Schema partials_on_level (E G : NormedSpace K) (f : Fun K (normedProduct K E (fi
       (g (vpair K E (fieldNormed K) x (snd a)))
       ((h (vpair K E (fieldNormed K) x (snd a))) (level_near K E a x r n)))) ;
 
+# The maps x -> g(i + 1)(x, w): the family without its first map, with a fixed second part w.
+# Example: g(0) = x^2 and g(1) = 2 x y on R^2, and w = 3: the first map is x -> 6 x.
 abbrevTerm levelFamily (E G : NormedSpace K) (g : MapsFamily K (normedProduct K E (fieldNormed K)) G) (w : Scalar)
     : MapsFamily K E G := (fn (i : Nat) => withSecond K E G (g (succ i)) w) ;
 Schema level_partials (E G : NormedSpace K) (u : Family K E) (f : Fun K (normedProduct K E (fieldNormed K)) G)
@@ -698,6 +758,9 @@ open normed_signs K ;
 
 # ---- maps K^n -> K^m with continuous partial derivatives ----
 
+# f has a bounded derivative at each point of W.
+# Example: f(x) = x^2 on R.
+# Counterexample: f(x) = |x| on R.
 abbrevFm HasField (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) :=
   (Exists (D : MapField K E E F) * IsDerivativeField K E F W f D) ;
 Schema has_field (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F)
@@ -729,8 +792,15 @@ Schema has_field_pair (E F H : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen
               (pair_field K E F H W (firstPart K E F H f) (secondPart K E F H f) D D' d d')))
           l))
       h)) ;
+
+# Each coordinate f_j of f has a bounded derivative at each point of W.
+# Example: f(x) = (x, x^2) on R.
+# Counterexample: f(x) = (x, |x|) on R.
 abbrevFm ComponentsHaveFields (E : NormedSpace K) (W : Sets (Vec E)) (m : Nat) (f : Fun K E (normedPower K m)) :=
   (Forall (j : Nat) -> HasField K E (fieldNormed K) W (componentOf K E m f j)) ;
+
+# If each coordinate of a map with values in K^m has a bounded derivative at each point of W, then the map has one too. It is proved for each m.
+# Example: f(x) = (x, x^2) has the derivative v -> (v, 2 x v).
 abbrevFm FieldFromComponents (E : NormedSpace K) (W : Sets (Vec E)) (m : Nat) :=
   (Forall (f : Fun K E (normedPower K m)) (h : ComponentsHaveFields K E W m f) ->
     HasField K E (normedPower K m) W f) ;
@@ -783,8 +853,15 @@ Schema class_continuous (E F : NormedSpace K) (W : Sets (Vec E)) (k : Nat) (f : 
      k)
     h) ;
 
+# All the functions g(i, j) are continuous on W.
+# Example: g(0, 0) = x^2 and g(1, 0) = 2 x y on R^2.
+# Counterexample: f(x, y) = x y/(x^2 + y^2) with f(0, 0) = 0 has partial derivatives everywhere on R^2, but they are not continuous at (0, 0).
 abbrevFm ContinuousPartials (n : Nat) (W : Sets (Coordinates K n)) (g : PartialFamily K n) :=
   (Forall (i j : Nat) -> ContinuousOn K (normedPower K n) (fieldNormed K) W ((g i) j)) ;
+
+# At each point a the linear map v -> v(n-1) g(n-1, j)(a) + ... + v(0) g(0, j)(a). With the partial derivatives g of f, it is the derivative of the
+# coordinate f_j.
+# Example: g(0, 0) = x^2 and g(1, 0) = 2 x y: at (a, b) the map (u, v) -> 2 a b u + a^2 v.
 abbrevTerm columnField (n : Nat) (g : PartialFamily K n) (j : Nat)
     : MapField K (normedPower K n) (normedPower K n) (fieldNormed K) :=
   (fn (a : Coordinates K n) => (fromColumns K (fieldNormed K) n) (fn (i : Nat) => ((g i) j) a)) ;

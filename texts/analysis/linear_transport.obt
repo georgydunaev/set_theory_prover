@@ -18,6 +18,8 @@ open normed_signs K ;
 
 # ---- a family on [a, b] ----
 
+# The time u, moved into the interval from a to b: a for u < a, b for u > b.
+# Example: a = 0 and b = 1: 2 gives 1, -1 gives 0, and 0.5 stays.
 abbrevTerm clampTime (a b u : Scalar) : Scalar := max (-max (-u) (-b)) a ;
 Schema max_near (c u v d : Scalar) (h : v <= u + d) (d0 : 0 <= d) : max v c <= max u c + d :=
   (fmax_le K v c (max u c + d)
@@ -321,6 +323,10 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The property TameFamily (linear_equation.obt) for the times from a to b only: A(t) is linear with |A(t)(v)| <= L |v| and |A(t)(v) - A(s)(v)| <= N |v|
+# |t - s|.
+# Example: A(t)(v) = t v with a = 0, b = 1, L = 1 and N = 1.
+# Counterexample: A(t)(v) = v/t for t > 0 and A(0) = 0, with a = 0 and b = 1.
 abbrevFm TameBetween (A : TimeMaps K E) (a b L N : Scalar) :=
   (Both (Both (0 <= L) (0 <= N))
     (Forall (t : Scalar) (i : a <= t) (j : t <= b) ->
@@ -328,6 +334,9 @@ abbrevFm TameBetween (A : TimeMaps K E) (a b L N : Scalar) :=
         (Both (BoundedBy K E E (A t) L)
           (Forall (s : Scalar) (i' : a <= s) (j' : s <= b) (v : Vec E) ->
             |(A t) v -_E (A s) v|_E <= N * |v|_E * |t - s|))))) ;
+
+# The family A between the times a and b, with the map A(a) before and A(b) after.
+# Example: A(t)(v) = t v, a = 0 and b = 1: at the time 5 the map v -> v.
 abbrevTerm clampedMaps (A : TimeMaps K E) (a b : Scalar) : TimeMaps K E :=
   (fn (u : Scalar) => A (clampTime K a b u)) ;
 Schema clamped_tame (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N : Scalar) (h : TameBetween K E A a b L N)
@@ -459,8 +468,16 @@ Schema transport_derivative (A : TimeMaps K E) (a b : Scalar) (p q : Vec E) (V :
     t
     i
     j) ;
+
+# |X(u)| <= B for all times s <= u <= t.
+# Example: X(u) = u^2, s = -1, t = 2 and B = 4.
+# Counterexample: the same with B = 3.
 abbrevFm PathBelow (X : Path K E) (s t B : Scalar) :=
   (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |X u|_E <= B) ;
+
+# There is a B with |X(u)| <= B for all times s <= u <= t.
+# Example: X(u) = u^2, for all s and t.
+# Counterexample: X(u) = 1/u with X(0) = 0, for s = 0 and t = 1.
 abbrevFm IsBounded (X : Path K E) (s t : Scalar) := (Exists (B : Scalar) * PathBelow K E X s t B) ;
 Schema bounded_transitive (X : Path K E) : TransitiveRelation K (s. t. IsBounded K E X s t) :=
   (fn (r s t : Scalar) (h : IsBounded K E X r s) (k : IsBounded K E X s t) =>
@@ -858,6 +875,8 @@ open normed_signs K ;
 
 # ---- solutions run backwards ----
 
+# The path u -> -B(-u). If X has the velocity B, then u -> X(-u) has this velocity.
+# Example: B(u) = 2 u: u -> 2 u.
 abbrevTerm backwards (B : Path K E) : Path K E := (fn (u : Scalar) => -_E B (-u)) ;
 Schema backwards_error (x y u v : Vec E) (d : Scalar)
     : d (v -_E u) -_E (y -_E x -_E d u) =_E x -_E y -_E d (-_E v) :=
@@ -1005,6 +1024,10 @@ Schema backwards_speed (B : Path K E) (a b N : Scalar) (sp : SpeedBelow K E B a 
       (((((sp (-t)) (-s)) (flip_first K a b' ea t l)) (fle_neg K s t j)) (flip_last K b a' eb s i))
       (fle_of_eq K (N * (-s - (-t))) (N * (t - s))
         (eq_map Scalar Scalar (z. N * z) (-s - (-t)) (t - s) (back_duration K s t))))) ;
+
+# A' is the family u -> -A(-u): it belongs to the equation for the solutions run backwards.
+# Example: A(t)(v) = v and A'(t)(v) = -v.
+# Counterexample: A(t)(v) = v and A' = A.
 abbrevFm BackMaps (A A' : TimeMaps K E) := (Forall (u : Scalar) (v : Vec E) -> -_E (A (-u)) v =_E (A' u) v) ;
 Schema transports_back (A A' : TimeMaps K E) (m : BackMaps K E A A') (a b a' b' : Scalar) (ea : -b' = a)
     (eb : -a' = b) (p q : Vec E) (h : Transports K E A a b p q) : Transports K E A' a' b' q p :=
@@ -1041,6 +1064,9 @@ Schema transports_back (A A' : TimeMaps K E) (m : BackMaps K E A A') (a b a' b' 
             j))
         i))
     h) ;
+
+# The family u -> -A(-u).
+# Example: A(t)(v) = (1 + t) v: at the time u the map v -> (u - 1) v.
 abbrevTerm backMaps (A : TimeMaps K E) : TimeMaps K E := (fn (u : Scalar) (v : Vec E) => -_E (A (-u)) v) ;
 Schema back_maps_of (A : TimeMaps K E) : BackMaps K E A (backMaps K E A) :=
   (fn (u : Scalar) (v : Vec E) => refl (-_E (A (-u)) v)) ;
@@ -1176,6 +1202,9 @@ open normed_signs K ;
 
 # ---- the transport map ----
 
+# For each p a solution of V' = A V leads from p at the time a to T(p) at the time b.
+# Example: A(t)(v) = v, a = 0, b = 1 and T(p) = e p.
+# Counterexample: the same with T(p) = 2 p.
 abbrevFm IsTransportMap (A : TimeMaps K E) (a b : Scalar) (T : Fun K E E) :=
   (Forall (p : Vec E) -> Transports K E A a b p (T p)) ;
 

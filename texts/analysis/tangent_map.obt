@@ -13,6 +13,8 @@ use "from_partials.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The set W × F of the pairs (x, v) with x in W and any vector v of F.
+# Example: W the numbers 0 < x < 1 and F = R: a vertical strip of the plane.
 abbrevTerm cylinder (E F : NormedSpace K) (W : Sets (Vec E)) : Sets (PairOf K E F) :=
   (fn (p : PairOf K E F) => W (fst p)) ;
 Schema cylinder_open (E F : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -31,8 +33,13 @@ Schema cylinder_open (E F : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K 
                 n)))))
       ((o (fst p)) w))) ;
 
+# The map (x, v) -> A(x)(v) on E × F.
+# Example: A(x)(v) = 2 x v on R: (x, v) -> 2 x v.
 abbrevTerm evaluated (E F G : NormedSpace K) (A : MapField K E F G) : Fun K (normedProduct K E F) G :=
   (fn (p : PairOf K E F) => (A (fst p)) (snd p)) ;
+
+# The maps p -> A(h(p)): the family A over the points h(p).
+# Example: A(x)(v) = 2 x v and h(p) = p^2: A(h(p))(v) = 2 p^2 v.
 abbrevTerm fieldOver (H E F G : NormedSpace K) (A : MapField K E F G) (h : Fun K H E) : MapField K H F G :=
   (fn (p : Vec H) => A (h p)) ;
 Schema on_cylinder_along (E F G : NormedSpace K) (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -74,6 +81,9 @@ Schema constant_field (E F : NormedSpace K) (W : Sets (Vec E)) (b : Vec F)
       (Bounded K E F (zeroMap K E F))
       (map_derivative_constant K E F b x)
       (zero_bounded K E F))) ;
+
+# The map x -> x on E.
+# Example: the vector (1, 2) goes to (1, 2).
 abbrevTerm identityMap (E : NormedSpace K) : Fun K E E := (fn (x : Vec E) => x) ;
 Schema identity_bounded_linear (E : NormedSpace K) : BoundedLinear K E E (identityMap K E) :=
   (both (IsLinear K E E (identityMap K E)) (Bounded K E E (identityMap K E)) (identity_linear K E)
@@ -81,13 +91,23 @@ Schema identity_bounded_linear (E : NormedSpace K) : BoundedLinear K E E (identi
       (fn (x : Vec E) =>
         fle_of_eq K (|x|_E) (1 * |x|_E) (eq_sym Scalar (1 * |x|_E) (|x|_E) (rone_left Ring (|x|_E)))))) ;
 
-# v |-> (x, v) and x |-> (x, v)
+# The map v -> (x, v) for a fixed vector x.
+# Example: x = 3: v -> (3, v), a vertical line in the plane.
 abbrevTerm withFirstPoint (E F : NormedSpace K) (x : Vec E) : Fun K F (normedProduct K E F) :=
   pairMap K F E F (constantMap K F E x) (identityMap K F) ;
+
+# The map x -> (x, v) for a fixed vector v.
+# Example: v = 3: x -> (x, 3), a horizontal line in the plane.
 abbrevTerm withSecondPoint (E F : NormedSpace K) (v : Vec F) : Fun K E (normedProduct K E F) :=
   pairMap K E E F (identityMap K E) (constantMap K E F v) ;
+
+# The map x -> (x, 0) from E to E × F.
+# Example: 5 -> (5, 0).
 abbrevTerm onFirstSlot (E F : NormedSpace K) : Fun K E (normedProduct K E F) :=
   pairMap K E E F (identityMap K E) (zeroMap K E F) ;
+
+# The map v -> (0, v) from F to E × F.
+# Example: 5 -> (0, 5).
 abbrevTerm onSecondSlot (E F : NormedSpace K) : Fun K F (normedProduct K E F) :=
   pairMap K F E F (zeroMap K F E) (identityMap K F) ;
 Schema with_first_field (E F : NormedSpace K) (W : Sets (Vec F)) (x : Vec E)
@@ -139,11 +159,17 @@ Schema evaluated_on_second (E F G : NormedSpace K) (A : MapField K E F G) (x : V
 
 # ---- the tangent map ----
 
+# The map (x, v) -> (f(x), D(x)(v)), where D(x) is in use the derivative of f at x. It maps a point with a velocity to the image point with its
+# velocity.
+# Example: f(x) = x^2: (x, v) -> (x^2, 2 x v).
 abbrevTerm tangentMap (E F : NormedSpace K) (f : Fun K E F) (D : MapField K E E F)
     : Fun K (normedProduct K E E) (normedProduct K F F) :=
   (pairMap K (normedProduct K E E) F F
     (mapAfter K (normedProduct K E E) E F f (firstMap K E E))
     (evaluated K E E F D)) ;
+
+# At each point (x, v) the map (a, b) -> (D(x)(a), M(x, v)(a, b)). With M the derivative of (x, v) -> D(x)(v), it is the derivative of the tangent map.
+# Example: f(x) = x^2: M(x, v)(a, b) = 2 v a + 2 x b, and the map is (a, b) -> (2 x a, 2 v a + 2 x b).
 abbrevTerm tangentField (E F : NormedSpace K) (D : MapField K E E F)
     (M : MapField K (normedProduct K E E) (normedProduct K E E) F)
     : MapField K (normedProduct K E E) (normedProduct K E E) (normedProduct K F F) :=

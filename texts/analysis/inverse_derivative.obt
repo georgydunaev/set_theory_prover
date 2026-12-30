@@ -29,7 +29,9 @@ Schema fabsorb (b e s s' t : Scalar) (b0 : 0 <= b) (t0 : 0 <= t) (h : b * e <= h
           (refl (b * s + half * t))
           (fle_add_both K (b * s) (b * s) (b * e * t) (half * t) (fle_refl K (b * s))
             (fmul_le_right K (b * e) half t t0 h)))))) ;
-# a positive e with c e = u, for c, u > 0
+
+# The number u/c. For c, u > 0 it is a positive e with c e = u.
+# Example: c = 4 and u = 1: 1/4.
 abbrevTerm partOf (c u : Scalar) : Scalar := inv c * u ;
 Schema part_below (c u e : Scalar) (p : 0 < c) (h : e <= partOf K c u) : c * e <= u :=
   (fle_eq K (c * e) (c * e) (c * partOf K c u) u (refl (c * e)) (fmul_quotient K c u p)
@@ -44,6 +46,9 @@ open normed_signs K ;
 
 # ---- inverses of linear maps ----
 
+# The maps L from E to F and J from F to E are inverse to each other: L(J(w)) = w and J(L(v)) = v.
+# Example: L(v) = 2 v and J(w) = w/2 on R.
+# Counterexample: L(v) = (v, 0) from R to R^2 and J(x, y) = x: J(L(v)) = v, but L(J(0, 1)) = (0, 0).
 abbrevFm InverseMaps (L : Fun K E F) (J : Fun K F E) :=
   Both (Forall (w : Vec F) -> L (J w) =_F w) (Forall (v : Vec E) -> J (L v) =_E v) ;
 Schema inverse_linear (L : Fun K E F) (J : Fun K F E) (l : IsLinear K E F L) (i : InverseMaps K E F L J)
@@ -185,12 +190,24 @@ Schema inverse_derivative_at (V : Sets (Vec F)) (o : IsNormOpen K F V) (f : Fun 
 
 # ---- a map with its inverse and the derivatives ----
 
+# f maps W into V, g maps V into W, and there they are inverse to each other.
+# Example: f(x) = x^2 and g(y) the square root of y, with W and V the positive numbers.
+# Counterexample: the same f and g with W the numbers x ≠ 0: g(f(-1)) = 1.
 abbrevFm InverseOn (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F) (g : Fun K F E) :=
   (Both
     (Forall (y : Vec F) (v : V y) -> Both (W (g y)) (f (g y) =_F y))
     (Forall (x : Vec E) (w : W x) -> Both (V (f x)) (g (f x) =_E x))) ;
+
+# For each y in V, I(y) is the inverse of the linear map D(g(y)).
+# Example: f(x) = x^2 on x > 0, D(x)(v) = 2 x v and g(y) the square root of y: I(y)(w) = w/(2 g(y)).
+# Counterexample: D(x)(v) = 3 x^2 v and g(y) the cube root of y on R: D(0) = 0 has no inverse.
 abbrevFm InverseFields (V : Sets (Vec F)) (g : Fun K F E) (D : MapField K E E F) (I : MapField K F F E) :=
   (Forall (y : Vec F) (v : V y) -> InverseMaps K E F (D (g y)) (I y)) ;
+
+# W and V are open, f from W to V has the inverse g, g is continuous on V, D(x) is the bounded derivative of f at each x in W, and I(y) is the inverse
+# of D(g(y)) for each y in V.
+# Example: f(x) = x^2 on the positive numbers, D(x)(v) = 2 x v, g(y) the square root of y and I(y)(w) = w/(2 g(y)).
+# Counterexample: f(x) = x^3 on R: it has a continuous inverse, but its derivative at 0 has none.
 abbrevFm RegularInverse (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F) (g : Fun K F E) (D : MapField K E E F)
     (I : MapField K F F E) :=
   (Both
@@ -284,9 +301,11 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# A(y) - A(a) is small near a, uniformly, if y |-> A(y)(v) is continuous at a for each v
+# At each point y the map A(y) - A(a).
+# Example: A(y)(v) = 2 y v and a = 3: v -> (2 y - 6) v.
 abbrevTerm fieldDifference (F E G : NormedSpace K) (A : MapField K F E G) (a : Vec F) : MapField K F E G :=
   (fn (y : Vec F) => mapDifference K E G (A y) (A a)) ;
+# A(y) - A(a) is small near a, uniformly, if y |-> A(y)(v) is continuous at a for each v
 Schema uniform_difference (F E G : NormedSpace K) (V : Sets (Vec F)) (A : MapField K F E G)
     (l : AllLinear K F E G V A) (a : Vec F) (v : V a) (u : UniformFor K F E G V)
     (c : (Forall (x : Vec E) -> NormContinuousAt K F G (along K F E G A x) a))

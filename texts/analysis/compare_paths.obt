@@ -43,8 +43,13 @@ open normed_signs K ;
 
 # ---- a better bound for the speed ----
 
+# |Z(t) - Z(s)| <= (t - s) (A + B (t - s)/2^n) for a <= s <= t <= b: the speed is at most A up to a part that is small for large n.
+# Example: Z(t) = t^2, a = 0, b = 1, A = 2 and B = 1, for each n.
 abbrevFm RoughSpeed (E : NormedSpace K) (Z : Path K E) (A B a b : Scalar) (n : Nat) :=
   OnTimes K (s. t. |Z t -_E Z s|_E <= (t - s) * (A + B * halved K (t - s) n)) a b ;
+
+# The time s + (t - s)/2 in the middle between s and t.
+# Example: s = 1 and t = 2: 1.5.
 abbrevTerm middle (s t : Scalar) : Scalar := s + half * (t - s) ;
 Schema middle_after (s t : Scalar) : middle K s t - s = half * (t - s) :=
   calc s + half * (t - s) - s
@@ -215,7 +220,13 @@ open normed_signs K ;
 
 # ---- the difference of two paths ----
 
+# The path u -> X(u) - Y(u).
+# Example: X(u) = u^2 and Y(u) = u: u -> u^2 - u.
 abbrevTerm pathDifference (E : NormedSpace K) (X Y : Path K E) : Path K E := (fn (u : Scalar) => X u -_E Y u) ;
+
+# |X(u) - Y(u)| <= m for all times 0 <= u <= b.
+# Example: X(u) = u, Y(u) = u^2, b = 1 and m = 1/4.
+# Counterexample: the same with b = 2 and m = 1, as 4 - 2 = 2.
 abbrevFm CloseUntil (E : NormedSpace K) (X Y : Path K E) (b m : Scalar) :=
   (Forall (u : Scalar) (i : 0 <= u) (j : u <= b) -> |X u -_E Y u|_E <= m) ;
 # x, y at the time s, x', y' at the time t, u = F(x), v = F(y), d = t - s
@@ -441,6 +452,10 @@ Schema norm_difference_below (E : NormedSpace K) (x y : Vec E) (d e : Scalar) (h
     : |x -_E y|_E <= d + e :=
   (fle_trans K (|x -_E y|_E) (|x|_E + |y|_E) (d + e) (norm_sub_le K E x y)
     (fle_add_both K (|x|_E) d (|y|_E) e h k)) ;
+
+# X(u) is in the closed ball of radius r around o for all times 0 <= u <= b.
+# Example: X(u) = u, o = 0, r = 1 and b = 1.
+# Counterexample: the same with b = 2.
 abbrevFm PathInBall (E : NormedSpace K) (o : Vec E) (r : Scalar) (X : Path K E) (b : Scalar) :=
   (Forall (u : Scalar) (i : 0 <= u) (j : u <= b) -> (closedBall K E o r) (X u)) ;
 Schema difference_rough (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L : Scalar) (M0 : 0 <= M) (L0 : 0 <= L)

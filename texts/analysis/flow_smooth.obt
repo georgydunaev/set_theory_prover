@@ -15,8 +15,13 @@ use "flow_field.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The map x -> c f(x).
+# Example: c = 3 and f(x) = x^2: x -> 3 x^2.
 abbrevTerm scaledValues (F : NormedSpace K) (c : Scalar) (f : Fun K E F) : Fun K E F :=
   (fn (x : Vec E) => c \Scaling_F f x) ;
+
+# The map x -> c x on E.
+# Example: c = 3 on R^2: (1, 2) -> (3, 6).
 abbrevTerm multiplyBy (c : Scalar) : Fun K E E := (fn (x : Vec E) => c x) ;
 Schema multiply_swap (c d : Scalar) (x : Vec E) : c (d x) =_E d (c x) :=
   calc c (d x)
@@ -63,7 +68,12 @@ Schema tangent_smooth (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNormOpe
 
 # ---- variations for all vectors ----
 
+# The vector h v/(|v| + 1): a multiple of v with a norm of at most h, for h >= 0.
+# Example: h = 1 and v = 3 in R: 3/4.
 abbrevTerm shrink (h : Scalar) (v : Vec E) : Vec E := shareOf K (|v|_E) h \Scaling_E v ;
+
+# The number (|v| + 1)/h, which gives v back: growBack(h, v) shrink(h, v) = v for h > 0.
+# Example: h = 1 and v = 3 in R: 4, and 4 * 3/4 = 3.
 abbrevTerm growBack (h : Scalar) (v : Vec E) : Scalar := partOf K h (|v|_E + 1) ;
 Schema shrink_small (h : Scalar) (p : 0 < h) (v : Vec E) : |shrink K E h v|_E <= h :=
   (fle_eq K (shareOf K (|v|_E) h * |v|_E) (|shrink K E h v|_E) h h
@@ -102,18 +112,35 @@ Schema variation_exists (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)
 
 # ---- the statement ----
 
+# From each point p of P, a solution of X' = F(X) in S runs for the time b.
+# Example: F(x) = x^2 and S = R, b = 1/2, P the numbers 0 < p < 2: the solution p/(1 - p u) exists up to the time 1/p > 1/2.
+# Counterexample: the same with P = R, as for p = 2 the solution leaves R at the time 1/2.
 abbrevFm EachFlows (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (P : Sets (Vec E)) :=
   (Forall (p : Vec E) (n : P p) -> (Exists (q : Vec E) * FlowValue K E F S b p q)) ;
+
+# Each map g that gives the end points of the solutions of length b, on an open subset P of N, is of class C^k on P.
+# Example: F(x) = x^2, S = R, b = 1/2 and N the numbers 0 < p < 2: g(p) = p/(1 - p/2).
 abbrevFm FlowMapsAre (k : Nat) (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (N : Sets (Vec E)) :=
   (Forall (P : Sets (Vec E)) (o : IsNormOpen K E P) (s : Within (Vec E) P N) (g : Fun K E E) (h : IsFlowMap K E F S b P g) ->
     IsC K E E P k g) ;
+
+# For each time 0 <= b <= t a solution of length b runs from each point of N, and the maps of the end points are of class C^k.
+# Example: F(x) = x^2, S = R, t = 1/4 and N the numbers 0 < p < 2.
 abbrevFm FlowsUntil (k : Nat) (F : Fun K E E) (S N : Sets (Vec E)) (t : Scalar) :=
   (Forall (b : Scalar) (b0 : 0 <= b) (l : b <= t) ->
     Both (EachFlows K E F S b N) (FlowMapsAre K E k F S b N)) ;
+
+# The radii r, s, t are positive, the closed ball of radius r around a is a subset of W, and for the times up to t the solutions from the points p with
+# |p - a| < s stay in this closed ball, with end points that depend on p by C^k maps.
+# Example: F(x) = 1 on W = R, a = 0, r = 2, s = 1 and t = 1: the solution is p + u.
 abbrevFm FlowRadii (k : Nat) (W : Sets (Vec E)) (F : Fun K E E) (a : Vec E) (r s t : Scalar) :=
   (Both
     (Both (Both (0 < r) (Within (Vec E) (closedBall K E a r) W)) (Both (0 < s) (0 < t)))
     (FlowsUntil K E k F (closedBall K E a r) (normBall K E a s) t)) ;
+
+# There are radii with the property FlowRadii for the point a and the number k.
+# Example: F(x) = x^2 and W = R, for each a and k.
+# Counterexample: F(x) = 1 on the numbers 0 <= x <= 1 at a = 1: no closed ball around 1 is a subset of W.
 abbrevFm HasSmoothFlow (W : Sets (Vec E)) (F : Fun K E E) (a : Vec E) (k : Nat) :=
   (Exists (r s t : Scalar) * FlowRadii K E k W F a r s t) ;
 Schema has_smooth_flow (W : Sets (Vec E)) (F : Fun K E E) (a : Vec E) (k : Nat) (r s t : Scalar) (r0 : 0 < r)
@@ -141,7 +168,14 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The principle of unique choice for the vectors of all normed spaces: if for each x there is exactly one y with R(x, y), then there is a function f
+# with R(x, f(x)) for all x.
+# Example: R(x, y) is (y + x = 0) on R: f(x) = -x.
 abbrevFm AllUniqueChoice := (Forall (E F : NormedSpace K) -> UniqueChoice (Vec E) (Vec F)) ;
+
+# For each complete space E like K^n, each smooth field F on an open set W and each point a of W, HasSmoothFlow holds with the number k. It is proved
+# for each k by induction.
+# Example: F(x) = x^2 on R.
 abbrevFm SmoothFlows (k : Nat) :=
   (Forall (E : NormedSpace K) (hE : FiniteLike K E) (B : IsBanach K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (F : Fun K E E) (h : IsSmooth K E E W F) (a : Vec E) (w : W a) ->
     HasSmoothFlow K E W F a k) ;
@@ -300,6 +334,9 @@ Schema tangent_ends_wide (F : Fun K E E) (D : MapField K E E E) (a : Vec E) (r1 
           z'
           t)))
     (tangent_ends K E F D a r1 s1 b EF p n v m)) ;
+
+# For each p in P and each v, H(p, v) is the end of a variation that begins at v, along a solution of length b from p.
+# Example: F(x) = x with D(x)(v) = v, S = P = R and b = 1: H(p, v) = e v.
 abbrevFm ValuedVariation (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (b : Scalar) (P : Sets (Vec E))
     (H : (Pi (z : PairOf K E E) -> Vec E)) :=
   (Forall (z : PairOf K E E) (n : P (fst z)) -> VariationValue K E F D S b (fst z) (snd z) (H z)) ;
@@ -358,6 +395,8 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The set of the pairs (x, v) in N with x in P.
+# Example: P the numbers x > 0 and N the disk around (0, 0): its right half.
 abbrevTerm pairsOver (P : Sets (Vec E)) (N : Sets (PairOf K E E)) : Sets (PairOf K E E) :=
   meet (PairOf K E E) (cylinder K E E P) N ;
 Schema flow_value_end (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (p q q' : Vec E) (e : q' =_E q)
@@ -554,6 +593,9 @@ open normed_signs K ;
 
 # ---- the theorem ----
 
+# The radii r1, s1, t1 have the property FlowRadii for the tangent map (x, v) -> (F(x), D(x)(v)) of F at the point (a, 0), with the points x in the ball
+# of radius r around a.
+# Example: F(x) = 1 on R with D(x)(v) = 0, a = 0, r = 3, r1 = 2, s1 = 1 and t1 = 1: the solution from (p, v) is (p + u, v).
 abbrevFm TangentRadii (k : Nat) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) (r r1 s1 t1 : Scalar) :=
   (FlowRadii K (normedProduct K E E) k (cylinder K E E (normBall K E a r)) (tangentMap K E E F D)
     (pairPoint K E a)

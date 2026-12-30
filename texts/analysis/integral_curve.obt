@@ -18,13 +18,24 @@ use "local_class.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# For each time a < u < b the point X(u) is in W, and X has the derivative t -> t F(X(u)) at u: X solves X' = F(X) on the open interval.
+# Example: F(x) = x^2, W = R, X(u) = 1/(1 - u), a = -1 and b = 1.
+# Counterexample: F(x) = x^2, W = R, a = 0, b = 2 and X(u) = 1/(1 - u) for u ≠ 1: whatever X(1) is, X is not continuous there.
 abbrevFm IsIntegralCurve (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (X : Path K E) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a < u) (j : u < b) ->
     Both (W (X u)) (IsDerivative K (fieldNormed K) E X u (multiples K E (F (X u))))) ;
+
+# The closed ball of radius r > 0 around o is a subset of W, and on it |F| <= M and F has the Lipschitz constant L, where M and L are not negative.
+# Example: F(x) = x^2 and W = R, o = 0, r = 1, M = 1 and L = 2.
+# Counterexample: the same with L = 1.
 abbrevFm TameBall (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (o : Vec E) (r M L : Scalar) :=
   (Both
     (Both (0 < r) (Within (Vec E) (closedBall K E o r) W))
     (Both (Both (0 <= M) (0 <= L)) (TameOn K E F (closedBall K E o r) M L))) ;
+
+# Each point of W is the centre of a closed ball in W on which F is bounded and has a Lipschitz constant.
+# Example: F(x) = x^2 on R.
+# Counterexample: F(x) the square root of |x| on R, at the point 0. There X' = F(X) has several solutions with X(0) = 0.
 abbrevFm LocallyTame (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) :=
   (Forall (o : Vec E) (w : W o) -> (Exists (r M L : Scalar) * TameBall K E W F o r M L)) ;
 Schema locally_tame (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (o : Vec E) (r M L : Scalar)
@@ -106,6 +117,9 @@ open normed_signs K ;
 
 # ---- existence ----
 
+# X(u) is in S for all times a <= u <= b.
+# Example: X(u) = u^2, S the numbers 0 <= x <= 1, a = -1 and b = 1.
+# Counterexample: the same with b = 2.
 abbrevFm StaysBetween (E : NormedSpace K) (S : Sets (Vec E)) (X : Path K E) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> S (X u)) ;
 Schema speed_of_field (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (L : Scalar) (L0 : 0 <= L)
@@ -265,6 +279,9 @@ Schema two_sided_curve (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (p
         u
         i
         j))) ;
+
+# X(0) = p, and X is an integral curve of F in W for the times -b < u < b.
+# Example: F(x) = x^2, W = R, p = 1, X(u) = 1/(1 - u) and b = 1.
 abbrevFm CurveThrough (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (p : Vec E) (b : Scalar) (X : Path K E) :=
   Both (X 0 =_E p) (IsIntegralCurve K E W F X (-b) b) ;
 Schema half_room (r : Scalar) (r0 : 0 <= r) (c : Scalar) (h : c <= half * r) : c <= r :=
@@ -333,6 +350,8 @@ open normed_signs K ;
 
 # ---- uniqueness after a common point ----
 
+# The path u -> X(s + u): X, with the time s as the new time 0.
+# Example: X(t) = t^2 and s = 1: u -> (1 + u)^2.
 abbrevTerm startedAt (E : NormedSpace K) (s : Scalar) (X : Path K E) : Path K E :=
   (fn (u : Scalar) => X (s + u)) ;
 Schema started_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (s t : Scalar)
@@ -438,7 +457,10 @@ Schema started_flow (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (X : 
         (HasVelocity K E (startedAt K E s X) (alongPath K E F (startedAt K E s X)) 0 (t - s) C)
         C0
         (started_velocity K E X (alongPath K E F X) s t C h)))) ;
-# a curve in a tame ball is a flow, C as in velocity_from_slope
+
+# The number 2 L (2 M + 1) + 1. It is the constant C with which an integral curve in a tame ball has its velocity (velocity_from_slope,
+# path_derivative.obt).
+# Example: M = 1 and L = 1: 7.
 abbrevTerm slopeRate (M L : Scalar) : Scalar := aboveTwice K (L * aboveTwice K M) ;
 Schema tame_product_nonneg (M : Scalar) (M0 : 0 <= M) (L : Scalar) (L0 : 0 <= L) : 0 <= L * aboveTwice K M :=
   fmul_nonneg K L (aboveTwice K M) L0 (fst (above_twice_pos K M M0)) ;
@@ -448,6 +470,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
+# a curve in a tame ball is a flow, C as in velocity_from_slope
 Schema slope_flow (E : NormedSpace K) (complete : SupremumLaw K) (F : Fun K E E) (S : Sets (Vec E)) (M : Scalar)
     (M0 : 0 <= M) (L : Scalar) (L0 : 0 <= L) (tm : TameOn K E F S M L) (X : Path K E) (s t : Scalar)
     (st : StaysBetween K E S X s t) (h : HasSlope K E X (alongPath K E F X) s t)
@@ -487,6 +510,9 @@ open normed_signs K ;
 
 # ---- uniqueness on an interval ----
 
+# s <= t, and if a < s, t < b and X(s) = Y(s), then X(t) = Y(t).
+# Example: X(u) = u and Y(u) = |u| with a = -1, b = 1, s = 0 and t = 0.5.
+# Counterexample: X(u) = u and Y(u) = u^2 with a = -1, b = 1, s = 0 and t = 0.5.
 abbrevFm StepAgrees (E : NormedSpace K) (X Y : Path K E) (a b s t : Scalar) :=
   Both (s <= t) (Forall (i : a < s) (j : t < b) (e : X s =_E Y s) -> X t =_E Y t) ;
 Schema step_agrees (E : NormedSpace K) (X Y : Path K E) (a b s t : Scalar) (l : s <= t)
@@ -498,6 +524,10 @@ Schema steps_agree_transitive (E : NormedSpace K) (X Y : Path K E) (a b : Scalar
     (step_agrees K E X Y a b r t (fle_trans K r s t (fst h) (fst k))
       (fn (i : a < r) (j : t < b) (e : X r =_E Y r) =>
         (((snd k) (flt_le_trans K a r s i (fst h))) j) ((((snd h) i) (fle_lt_trans K s t b (fst k) j)) e)))) ;
+
+# d > 0, and for all times t with |t - s| < d, X(t) is nearer than e to X(s), and Y(t) nearer than e to Y(s).
+# Example: X(t) = t, Y(t) = 2 t, s = 0, e = 1 and d = 1/2.
+# Counterexample: the same with d = 1, as Y(0.9) = 1.8.
 abbrevFm NearBoth (E : NormedSpace K) (X Y : Path K E) (s e d : Scalar) :=
   Both (0 < d) (Forall (t : Scalar) (h : |t - s| < d) -> Both (|X t -_E X s|_E < e) (|Y t -_E Y s|_E < e)) ;
 Schema curve_continuous (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (X : Path K E) (a b : Scalar)
@@ -588,6 +618,9 @@ Schema apart_pos (E : NormedSpace K) (x y : Vec E) (n : x ≠_E y) : 0 < |x -_E 
     (e. false_elim (0 < |x -_E y|_E) (n (group_sub_zero (vecs E) x y (norm_definite K E (x -_E y) e))))
     (h. h)
     (fzero_or_pos K (|x -_E y|_E) (norm_nonneg K E (x -_E y)))) ;
+
+# The number c/4.
+# Example: c = 1: 1/4.
 abbrevTerm quarter (c : Scalar) : Scalar := half * (half * c) ;
 Schema quarters_below (c : Scalar) (p : 0 < c) : quarter K c + quarter K c < c :=
   (below_with_more K (quarter K c + quarter K c) (quarter K c + quarter K c) (half * c)
@@ -728,6 +761,8 @@ open normed_signs K ;
 
 # ---- curves run backwards ----
 
+# The map u -> -u of the times.
+# Example: 3 -> -3.
 abbrevTerm timeBack : Fun K (fieldNormed K) (fieldNormed K) := (fn (u : Scalar) => -u) ;
 Schema time_back_linear : IsLinear K (fieldNormed K) (fieldNormed K) (timeBack K) :=
   (both

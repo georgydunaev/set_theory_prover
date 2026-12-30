@@ -15,6 +15,10 @@ use "../common/choice_on_set.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# X begins at p, has a speed of at most M, and |X(t) - X(s) - (t - s) F(X(s))| <= C (t - s)^2 for 0 <= s <= t <= b. So X solves the equation X'(t) =
+# F(X(t)) for these times.
+# Example: F(x) = x, X(t) = e^t, p = 1, b = 1, M = 3 and C = 2.
+# Counterexample: F(x) = x and X(t) = 1 + t, for b > 0 and all M and C.
 abbrevFm IsSolution (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C : Scalar) :=
   GoodPath K E F X p b M C 0 ;
 Schema follows_weaker (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (a b C e e' : Scalar) (l : e <= e')
@@ -84,7 +88,8 @@ Schema same_start_near (E : NormedSpace K) (x y p : Vec E) (i : x =_E p) (j : y 
 
 # ---- the polygons converge ----
 
-# four times L M b
+# The number 4 L M b.
+# Example: L = 1, M = 3 and b = 1/2: 6.
 abbrevTerm rate (L M b : Scalar) : Scalar := L * M * b + L * M * b + (L * M * b + L * M * b) ;
 Schema rate_nonneg (L M b : Scalar) (L0 : 0 <= L) (M0 : 0 <= M) (b0 : 0 <= b) : 0 <= rate K L M b :=
   (fadd_nonneg K (L * M * b + L * M * b) (L * M * b + L * M * b)
@@ -213,6 +218,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The points of the polygons with 1, 2, 4, 8, ... steps at the time u.
+# Example: F(x) = x, p = 1 and b = u = 1: 2, 2.25, 2.44..., which tends to e.
 abbrevTerm polygonValues (E : NormedSpace K) (F : Fun K E E) (b : Scalar) (p : Vec E) (u : Scalar)
     : NormSequence K E := (fn (n : Nat) => (polygon K E F n b p) u) ;
 
@@ -255,7 +262,13 @@ open normed_signs K ;
 
 # ---- the limit path ----
 
+# The time u is between 0 and b: 0 <= u <= b.
+# Example: b = 1 and u = 1/2.
+# Counterexample: b = 1 and u = 2.
 abbrevFm InTime (b u : Scalar) := Both (0 <= u) (u <= b) ;
+
+# X(u) is the limit of the points of the polygons at the time u, for each time 0 <= u <= b.
+# Example: F(x) = x, p = 1 and b = 1: X(u) = e^u.
 abbrevFm IsLimitPath (E : NormedSpace K) (F : Fun K E E) (p : Vec E) (b : Scalar) (X : Path K E) :=
   (Forall (u : Scalar) (i : InTime K b u) -> HasLimit K E (polygonValues K E F b p u) (X u)) ;
 
@@ -286,6 +299,9 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The polygon with 2^n steps is near X: its distance from X(u) is at most c b/2^n for each n and 0 <= u <= b.
+# Example: F(x) = x, p = 1, b = 1 and X(u) = e^u with c = 2.
+# Counterexample: the same with X(u) = 1 + u.
 abbrevFm RateNear (E : NormedSpace K) (F : Fun K E E) (p : Vec E) (b c : Scalar) (X : Path K E) :=
   (Forall (n : Nat) (u : Scalar) (i : InTime K b u) ->
     IsNear K E (c * halved K b n) ((polygon K E F n b p) u) (X u)) ;
@@ -478,6 +494,9 @@ Schema limit_drift (E : NormedSpace K) (x x' y y' u v : Vec E) (d : Scalar)
           =_E -_E x +_E (x' +_E (-_E (d u)))  by gassoc (vecs E) (-_E x) x' (-_E (d u))
           =_E -_E x +_E (-_E (d u) +_E x')    by gcomm (vecs E) x' (-_E (d u))
           =_E -_E (d u) +_E (-_E x +_E x')    by vector_left_comm K E (-_E x) (-_E (d u)) x') ;
+
+# The number d C + 2 c + d L c.
+# Example: L = 1, C = 2, c = 1 and d = 0.5: 1 + 2 + 0.5 = 3.5.
 abbrevTerm limitRate (L C c d : Scalar) : Scalar := d * C + (c + c) + d * (L * c) ;
 Schema limit_error (L C c d h : Scalar)
     : d * (C * d + C * h) + (c * h + c * h) + d * (L * (c * h)) = d * (C * d + 0) + (d * C + (c + c) + d * (L * c)) * h :=
