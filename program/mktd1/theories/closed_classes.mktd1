@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/universe_hierarchy_closure.ML";
+use "mktd1/theories/closed_class_stages.mktd1";
 use "mktd1/theories/stage_members.mktd1";
 use "mktd1/theories/exhaustion_by_rank.mktd1";
 use "mktd1/theories/koenig_inequality.mktd1";
@@ -30,6 +30,7 @@ proof
   show by subE p (bwd (lem_member_of_power_class [y, x]) (andI (HeredityAx [x, y] (andI s (in_set m))) s));
 qed;
 
+abbrevTerm Singles := {v | exists d. d in D /\ v = {h(d), h(d)}};
 # If h maps S onto B, then B is contained in the union of the sets {h(s)} with s in S.
 lemma lem_closed_class_contains_small_subclasses : forall U S B. Closed(U) --> S in U --> B c= U --> B <= S --> B in U
 proof
@@ -42,23 +43,16 @@ proof
       note k = subE s (use (andE1 (andE2 g)) [y] n);
       show by lem_closed_class_has_pairs [U, h(y), h(y)] c k k;
     qed;
-    have q : forall y. y in D --> {h(y), h(y)} set proof take y; assume n; show by in_set (p [y] n); qed;
-    obtain F where f : F class-function /\ (Dom(F) = D /\ (forall y. y in D --> F(y) = {h(y), h(y)})) by class_function [D, y => {h(y), h(y)}] q;
-    note v = andE2 (andE2 f);
-    have i : forall z. z in F[D] --> z in U proof
-      take z; assume n;
-      obtain y where k : y in D /\ F(y) = z by andE2 (fwd (elem def_relational_image [F, D] [z]) n);
-      show by rewrite [eqTrans (eqSym (andE2 k)) (v [y] (andE1 k))] (p [y] (andE1 k));
-    qed;
-    note w = use (fwd (unfold def_indexed_union_closed [U]) (andE2 (andE2 (andE2 c)))) [D, F] (andI m (andI (andE1 f) (andI (eqSub2 (andE1 (andE2 f))) (subI i))));
-    have b : forall x. x in B --> x in Union(F[D]) proof
+    have k : forall z. z in Singles <--> z set /\ (exists y. y in D /\ z = {h(y), h(y)}) proof take z; show by compr [Singles] [z]; qed;
+    note w = indexed_union [U, D, Singles, y => {h(y), h(y)}] (andE2 (andE2 (andE2 c))) m p k;
+    have b : forall x. x in B --> x in Union(Singles) proof
       take x; assume n;
       obtain y where k : y in D /\ h(y) = x by use (andE2 (andE2 g)) [x] n;
-      have a : F(y) set by rewrite [v [y] (andE1 k)] (q [y] (andE1 k));
-      have d : x in F(y) by rewrite [v [y] (andE1 k), eqSym (andE2 k)] (lem_upair_member_left [h(y), h(y)] (in_set (use (andE1 (andE2 g)) [y] (andE1 k))));
-      show by subE (thm_member_subclass_of_union [F[D], F(y)] (lem_value_in_image [F, D, y] (andE1 k) a)) d;
+      note a = bwd (compr [Singles] [{h(y), h(y)}]) (andI (in_set (p [y] (andE1 k))) (exI {exists d. d in D /\ {h(y), h(y)} = {h(d), h(d)}} [y] (andI (andE1 k) (refl [{h(y), h(y)}]))));
+      have d : x in {h(y), h(y)} by rewrite [eqSym (andE2 k)] (lem_upair_member_left [h(y), h(y)] (in_set (use (andE1 (andE2 g)) [y] (andE1 k))));
+      show by subE (thm_member_subclass_of_union [Singles, {h(y), h(y)}] a) d;
     qed;
-    show by lem_closed_class_has_smaller_sets [U, B, Union(F[D])] c (subI b) w;
+    show by lem_closed_class_has_smaller_sets [U, B, Union(Singles)] c (subI b) w;
   qed;
   have n : ~(exists x. x in B) --> B in U proof
     assume n;

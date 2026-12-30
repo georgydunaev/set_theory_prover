@@ -311,6 +311,13 @@ functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric oper
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
 functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
+functional_analysis/friedrichs_form | The form of a symmetric operator that is bounded below
+functional_analysis/friedrichs_extension | The self-adjoint extension of Friedrichs
+functional_analysis/pair_space | The space E x E of pairs of vectors
+functional_analysis/graph_projection | The projection onto the graph of an operator; T** and T* T
+functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
+functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
+functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
@@ -450,6 +457,7 @@ differential_geometry/sectional_curvature | The sectional curvature of a submani
 differential_geometry/submanifold | Submanifolds and the Gauss formula
 differential_geometry/submanifold_curvature | Normal vectors and curvature of a submanifold
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
+differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
@@ -483,6 +491,7 @@ differential_geometry/pushed_curve | A curve pushed in one direction
 differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/distance_topology | The distance and the open sets
 differential_geometry/broken_critical | Critical curves with corners
+differential_geometry/jacobi_dimension | The dimension 2n of the space of Jacobi fields
 differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
 differential_geometry/arc_length | The arc length as a parameter
 differential_geometry/even_time | A time in which the speed is constant
@@ -512,6 +521,9 @@ differential_geometry/endless_geodesics | Geodesics for all times
 differential_geometry/no_corner | A shortest curve has no corner
 differential_geometry/shortest_geodesic | A shortest geodesic between two points
 differential_geometry/least_energy | Curves of least energy
+differential_geometry/least_with_corners | Curves of least energy without completeness
+differential_geometry/flat_distance | Distances for a constant metric, and the space without a point
+differential_geometry/open_ball | The open ball: shortest curves without completeness
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments

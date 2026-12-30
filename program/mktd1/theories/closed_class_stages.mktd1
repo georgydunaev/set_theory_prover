@@ -1,0 +1,107 @@
+theory MKTD1A;
+use "mktd1/theories/set_images.mktd1";
+use "mktd1/theories/universe_is_a_stage.mktd1";
+use "mktd1/library/universe_projections.ML";
+# A transitive class that is closed under power classes and unions of families indexed by its members contains the stages with an index
+# in it and the ranks of its members. It need not be a class-universe: closed_classes.mktd1 derives tightness from these bounds.
+section "Stages and ranks inside a closed class";
+
+# K is the family {T(x) | x in D}. [WHY] It is described and not written: the reader compares the bound names of a class with those of
+# the definition that is unfolded, and each user has other names.
+rule indexed_union [U D K T(x)] (c : isIndexedUnionClosed(U)) (m : D in U) (t : forall xv. xv in D --> T(xv) in U) (k : forall kv. kv in K <--> kv set /\ (exists xv. xv in D /\ kv = T(xv))) : Union(K) in U
+proof
+  have s : forall xv. xv in D --> T(xv) set proof take xv; assume n; show by in_set (t [xv] n); qed;
+  obtain fv where f : fv class-function /\ (Dom(fv) = D /\ (forall xv. xv in D --> fv(xv) = T(xv))) by class_function [D, xv => T(xv)] s;
+  note v = andE2 (andE2 f);
+  have i : forall yv. yv in fv[D] --> yv in U /\ yv in K proof
+    take yv; assume n;
+    obtain xv where e : xv in D /\ fv(xv) = yv by andE2 (fwd (elem def_relational_image [fv, D] [yv]) n);
+    note q = eqTrans (eqSym (andE2 e)) (v [xv] (andE1 e));
+    show by andI (rewrite [q] (t [xv] (andE1 e))) (bwd (inst k [yv]) (andI (in_set n) (exI [xv] (andI (andE1 e) q))));
+  qed;
+  have iu : forall yv. yv in fv[D] --> yv in U proof take yv; assume n; show by andE1 (i [yv] n); qed;
+  have ik : forall yv. yv in fv[D] --> yv in K proof take yv; assume n; show by andE2 (i [yv] n); qed;
+  have ki : forall yv. yv in K --> yv in fv[D] proof
+    take yv; assume n;
+    obtain xv where e : xv in D /\ yv = T(xv) by andE2 (fwd (inst k [yv]) n);
+    show by bwd (elem def_relational_image [fv, D] [yv]) (andI (in_set n) (exI [xv] (andI (andE1 e) (eqTrans (v [xv] (andE1 e)) (eqSym (andE2 e))))));
+  qed;
+  note w = use (fwd (unfold def_indexed_union_closed [U]) c) [D, fv] (andI m (andI (andE1 f) (andI (eqSub2 (andE1 (andE2 f))) (subI iu))));
+  show by rewrite [eqSym (eqI (subI ik) (subI ki))] w;
+qed;
+
+# Membership induction on a transitive class K: F maps K into U if F(x) is in U whenever the values at the members of x are.
+abbrevTerm Pre := {v | F(v) in U};
+lemma lem_maps_into_by_induction : forall F K U. isTransClass(K) --> (forall x. x in K --> (forall y. y in x --> F(y) in U) --> F(x) in U) --> MapsInto(F, K, U)
+proof
+  take F K U; assume t s;
+  have c : forall x. x in K n+ Power(Pre) --> x in Pre proof
+    take x; assume m;
+    note h = fwd (lem_member_of_intersection [K, Power(Pre), x]) m;
+    note p = andE2 (fwd (elem def_power_class [Pre] [x]) (andE2 h));
+    have i : forall y. y in x --> F(y) in U proof take y; assume n; show by andE2 (fwd (compr [Pre] [y]) (subE p n)); qed;
+    show by bwd (compr [Pre] [x]) (andI (in_set m) (s [x] (andE1 h) i));
+  qed;
+  note a = thm_transitive_class_induction [K, Pre] (andI t (subI c));
+  have r : forall x. x in K --> F(x) in U proof take x; assume m; show by andE2 (fwd (compr [Pre] [x]) (subE a m)); qed;
+  show by bwd (unfold def_maps_into [F, K, U]) r;
+qed;
+
+abbrevFm Closed (U) := isTransClass(U) /\ (isPowerful(U) /\ isIndexedUnionClosed(U));
+lemma lem_closed_class_contains_stages : forall F U. isVStageSequence(F) /\ Closed(U) --> MapsInto(F, U n+ ON, U)
+proof
+  take F U; assume h;
+  note w = fwd (unfold def_powerful_class [U]) (andE1 (andE2 (andE2 h)));
+  note o = andE1 (fwd (unfold def_ordinal_class [U n+ ON]) (lem_transitive_inter_ordinals_is_ordinal [U] (andE1 (andE2 h))));
+  have s : forall x. x in U n+ ON --> (forall y. y in x --> F(y) in U) --> F(x) in U proof
+    take x; assume m i;
+    note n = fwd (lem_member_of_intersection [U, ON, x]) m;
+    note l = use (fwd (unfold def_von_neumann_stage_laws [F]) (andE1 h)) [x] (lem_member_of_ordinals_is_ordinal [x] (andE2 n));
+    have p : forall y. y in x --> Power(F(y)) in U proof take y; assume k; show by w [F(y)] (i [y] k); qed;
+    have k : forall z. z in {y | exists b. b in x /\ y = Power(F(b))} <--> z set /\ (exists b. b in x /\ z = Power(F(b))) proof take z; show by compr [{y | exists b. b in x /\ y = Power(F(b))}] [z]; qed;
+    show by rewrite [l] (indexed_union [U, x, {y | exists b. b in x /\ y = Power(F(b))}, y => Power(F(y))] (andE2 (andE2 (andE2 h))) (andE1 n) p k);
+  qed;
+  show by lem_maps_into_by_induction [F, U n+ ON, U] o s;
+qed;
+
+lemma lem_closed_class_contains_ranks : forall R F U. SetRankLaws(R, F) /\ Closed(U) --> MapsInto(R, U, U)
+proof
+  take R F U; assume h;
+  note r = fwd (unfold def_set_rank_laws [R, F]) (andE1 h);
+  note t = fwd (unfold def_transitive_class [U]) (andE1 (andE2 h));
+  note w = fwd (unfold def_powerful_class [U]) (andE1 (andE2 (andE2 h)));
+  have s : forall x. x in U --> (forall y. y in x --> R(y) in U) --> R(x) in U proof
+    take x; assume m i;
+    # R(y) u+ {R(y)} is a subclass of the power class of R(y), so a member of U.
+    have p : forall y. y in x --> R(y) u+ {R(y)} in U proof
+      take y; assume k;
+      note b = thm_transitive_successor_sub_power [R(y)] (andE1 (fwd (unfold def_ordinal_class [R(y)]) (use (andE1 r) [y] (in_set k))));
+      note q = w [R(y)] (i [y] k);
+      note e = HeredityAx [R(y) u+ {R(y)}, Power(R(y))] (andI b (in_set q));
+      show by subE (t [Power(Power(R(y)))] (w [Power(R(y))] q)) (bwd (elem def_power_class [Power(R(y))] [R(y) u+ {R(y)}]) (andI e b));
+    qed;
+    have k : forall v. v in {z | exists y. y in x /\ z = R(y) u+ {R(y)}} <--> v set /\ (exists y. y in x /\ v = R(y) u+ {R(y)}) proof take v; show by compr [{z | exists y. y in x /\ z = R(y) u+ {R(y)}}] [v]; qed;
+    show by rewrite [use (andE1 (andE2 r)) [x] (in_set m)] (indexed_union [U, x, {z | exists y. y in x /\ z = R(y) u+ {R(y)}}, y => R(y) u+ {R(y)}] (andE2 (andE2 (andE2 h))) m p k);
+  qed;
+  show by lem_maps_into_by_induction [R, U, U] (andE1 (andE2 h)) s;
+qed;
+
+lemma lem_indexed_union_closed_universe_eq_stage : forall F R U. isVStageSequence(F) /\ (SetRankLaws(R, F) /\ (U class-universe /\ isIndexedUnionClosed(U))) --> isNonemptyLimitOrd(U n+ ON) /\ U = F(U n+ ON)
+proof
+  take F R U; assume h;
+  note u = andE1 (andE2 (andE2 h));
+  note p = andE1 (fwd (unfold def_class_preuniverse [U]) (andE2 (fwd (unfold def_class_universe [U]) u)));
+  note c = andI (andE1 (andE1 p)) (andI (andE1 (andE2 p)) (andE2 (andE2 (andE2 h))));
+  note s = lem_closed_class_contains_stages [F, U] (andI (andE1 h) c);
+  note r = lem_closed_class_contains_ranks [R, F, U] (andI (andE1 (andE2 h)) c);
+  show by lem_universe_eq_stage [F, R, U] (andI (andE1 h) (andI (andE1 (andE2 h)) (andI u (andI s r))));
+qed;
+
+lemma lem_universal_class_indexed_union_closed : isIndexedUnionClosed(V)
+proof
+  have t : forall D F. D in V /\ (F class-function /\ (D c= Dom(F) /\ F[D] c= V)) --> Union(F[D]) in V proof
+    take D F; assume h;
+    show by thm_set_in_universal_class [Union(F[D])] (lem_union_set_from_tarski [F[D]] (thm_set_image [F, D] (in_set (andE1 h))));
+  qed;
+  show by bwd (unfold def_indexed_union_closed [V]) t;
+qed;

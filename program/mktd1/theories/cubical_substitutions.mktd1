@@ -1,88 +1,11 @@
 theory MKTD1A;
 use "mktd1/theories/program_semantics.mktd1";
+use "mktd1/theories/function_spaces.mktd1";
 use "mktd1/theories/cardinal_products.mktd1";
 use "mktd1/theories/omega_cardinal.mktd1";
 # The substitutions of the coordinates of cubes: the maps s : omega -> omega with s(0) = 0 and s(1) = 1. The numbers 0 and 1
 # are the ends of a path, the other numbers are the directions. RelationComposition(s, t) is "first s, then t". A face, a constant
 # cube, a renaming and a diagonal are substitutions, so one action describes them all (decision mktd1/cubical-sets).
-section "Functions as sets of pairs";
-
-lemma lem_arrow_pair : forall A X f x y. f in Arrow(A, X) --> (x, y) in f --> x in A /\ y in X /\ f(x) = y
-proof
-  take A X f x y; assume h q;
-  note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
-  obtain u v where r : (x, y) = (u, v) /\ (u in A /\ v in X) by use (andE1 p) [(x, y)] q;
-  note e = thm_dunaev_opair_injective [x, y, u, v] (andE1 r);
-  have a : x in A by rewrite [eqSym (andE1 e)] (andE1 (andE2 r));
-  have b : y in X by rewrite [eqSym (andE2 e)] (andE2 (andE2 r));
-  show by andI a b (lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) q);
-qed;
-
-lemma lem_arrow_value_pair : forall A X f x. f in Arrow(A, X) --> x in A --> (x, f(x)) in f
-proof
-  take A X f x; assume h m;
-  note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
-  obtain y where q : (x, y) in f by use (fwd (unfold def_total_on [f, A]) (andE1 (andE2 p))) [x] m;
-  show by rewrite [eqSym (andE3 (lem_arrow_pair [A, X, f, x, y] h q))] q;
-qed;
-
-# A single-valued relation that is total on a set is a set, also when its values lie in a proper class.
-lemma lem_arrow_from_pairs : forall A X f. A set --> (forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in X)) --> (forall x. x in A --> exists y. (x, y) in f) --> isSingleValued(f) --> f in Arrow(A, X)
-proof
-  take A X f; assume s p t sv;
-  have k : forall z. z in f --> z in ClassProduct(A, f[A]) proof
-    take z; assume m;
-    obtain c d where r : z = (c, d) /\ (c in A /\ d in X) by p [z] m;
-    have m2 : (c, d) in f by rewrite [andE1 r] m;
-    have i : d in f[A] by bwd (elem def_relational_image [f, A] [d]) (andI (in_set (andE2 (andE2 r))) (exI [c] (andI (andE1 (andE2 r)) (lem_single_valued_graph_value [f, c, d] sv m2))));
-    show by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [A, f[A], c, d]) (andI (andE1 (andE2 r)) i));
-  qed;
-  have c : ClassProduct(A, f[A]) set by thm_class_product_set [A, f[A]] s (thm_set_image [f, A] s);
-  have fs : f set by HeredityAx [f, ClassProduct(A, f[A])] (andI (subI k) c);
-  show f in Arrow(A, X) by bwd (elem def_function_space [A, X] [f]) (andI fs (andI p (andI (bwd (unfold def_total_on [f, A]) t) sv)));
-qed;
-
-lemma lem_arrow_sub_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> f c= g --> f = g
-proof
-  take A X Y f g; assume h k s;
-  have o : forall z. z in g --> z in f proof
-    take z; assume m;
-    obtain u v where r : z = (u, v) /\ (u in A /\ v in Y) by use (andE1 (andE2 (fwd (elem def_function_space [A, Y] [g]) k))) [z] m;
-    have m2 : (u, v) in g by rewrite [andE1 r] m;
-    note q = lem_arrow_value_pair [A, X, f, u] h (andE1 (andE2 r));
-    have e : f(u) = v by eqTrans (eqSym (andE3 (lem_arrow_pair [A, Y, g, u, f(u)] k (subE s q)))) (andE3 (lem_arrow_pair [A, Y, g, u, v] k m2));
-    have q2 : (u, v) in f by rewrite [e] q;
-    show by rewrite [eqSym (andE1 r)] q2;
-  qed;
-  show by eqI s (subI o);
-qed;
-
-lemma lem_arrow_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> (forall x. x in A --> f(x) = g(x)) --> f = g
-proof
-  take A X Y f g; assume h k e;
-  have s : forall z. z in f --> z in g proof
-    take z; assume m;
-    obtain u v where r : z = (u, v) /\ (u in A /\ v in X) by use (andE1 (andE2 (fwd (elem def_function_space [A, X] [f]) h))) [z] m;
-    have m2 : (u, v) in f by rewrite [andE1 r] m;
-    have w : g(u) = v by eqTrans (eqSym (e [u] (andE1 (andE2 r)))) (andE3 (lem_arrow_pair [A, X, f, u, v] h m2));
-    have q : (u, v) in g by rewrite [w] (lem_arrow_value_pair [A, Y, g, u] k (andE1 (andE2 r)));
-    show by rewrite [eqSym (andE1 r)] q;
-  qed;
-  show by lem_arrow_sub_equal [A, X, Y, f, g] h k (subI s);
-qed;
-
-lemma lem_arrow_into_larger : forall A X Y f. f in Arrow(A, X) --> X c= Y --> f in Arrow(A, Y)
-proof
-  take A X Y f; assume h s;
-  note p = fwd (elem def_function_space [A, X] [f]) h;
-  have q : forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in Y) proof
-    take z; assume m;
-    obtain u v where r : z = (u, v) /\ (u in A /\ v in X) by use (andE1 (andE2 p)) [z] m;
-    show by exI [u] (exI [v] (andI (andE1 r) (andI (andE1 (andE2 r)) (subE s (andE2 (andE2 r))))));
-  qed;
-  show by bwd (elem def_function_space [A, Y] [f]) (andI (andE1 p) (andI q (andE2 (andE2 p))));
-qed;
-
 section "Composition";
 abbrevTerm Then (s t) := RelationComposition(s, t);
 

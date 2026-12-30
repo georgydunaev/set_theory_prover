@@ -265,7 +265,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   The equivalences `thm_class_comprehension`, `thm_size_limitation`, `thm_left_in_sound` and
   `thm_right_in_sound` are derived (`mktd1/tactics/08_tactics.ML`; decision `small-axioms`).
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
-  transitivity of universes and `HeredityAx` (`mktd1/library/union_from_tarski.ML`). It needs
+  transitivity of universes and `HeredityAx` (`mktd1/theories/union_from_tarski.mktd1`). It needs
   Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = ON` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
   `docs/explain/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
@@ -539,7 +539,7 @@ The name of a constructor or of the function that builds a node shows the stage.
 The same objects are described from several points of view: pure class ontology (MKTD1A),
 conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
 `def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `mktd1/library/type_former_models.ML`
-and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
+and `mktd1/theories/dependent_products.mktd1`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).

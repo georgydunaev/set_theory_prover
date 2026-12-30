@@ -1,0 +1,411 @@
+theory MKTD1A;
+use "mktd1/theories/m_type_bisimulation.mktd1";
+use "mktd1/theories/least_classes.mktd1";
+use "mktd1/theories/closed_sets.mktd1";
+use "mktd1/theories/cardinal_products.mktd1";
+# Corecursion into an M-type. A coalgebra on a class X gives each x in X a label a(x) in Dom(F) and for each b in F(a(x)) a next
+# state s(x)(b) in X. If the values of F are sets, exactly one homomorphism goes from X into MType(F) (uniqueness:
+# thm_m_corecursion_unique).
+section "Corecursion into an M-type";
+
+abbrevFm Coalgebra (F X a s) := forall x. x in X --> (a)(x) in Dom(F) /\ (forall b. b in (F)((a)(x)) --> ((s)(x))(b) in X);
+abbrevTerm Cons (x b k) := (((a)(x), b), k);
+# The members (x, (k, l)) of the least class R: the tree of x has the label l at the word k.
+abbrevFm Entry (C z) := exists v. v in X /\ (z = (v, (EmptySet, (a)(v))) \/ (exists c g h. c in (F)((a)(v)) /\ (z = (v, (Cons(v, c, g), h)) /\ (((s)(v))(c), (g, h)) in C)));
+abbrevFm Case (x k l) := (k = EmptySet /\ l = (a)(x)) \/ (exists c g. c in (F)((a)(x)) /\ (k = Cons(x, c, g) /\ (((s)(x))(c), (g, l)) in R));
+
+# [WHY] A rule and not a lemma: as a statement it would be longer than the limit of 160 symbols.
+rule tree_relation [F X a s] (h : Coalgebra(F, X, a, s)) : (exists R. (forall x. x in X --> (x, (EmptySet, (a)(x))) in R) /\ ((forall x b k l. x in X --> b in (F)((a)(x)) --> (((s)(x))(b), (k, l)) in R --> (x, (Cons(x, b, k), l)) in R) /\ ((forall x k l. (x, (k, l)) in R --> x in X /\ Case(x, k, l)) /\ ((forall z. z in R --> (exists x k l. z = (x, (k, l)))) /\ (forall P. (forall x. x in X --> (x, (EmptySet, (a)(x))) in P) --> (forall x b k l. x in X --> b in (F)((a)(x)) --> (((s)(x))(b), (k, l)) in R --> (((s)(x))(b), (k, l)) in P --> (x, (Cons(x, b, k), l)) in P) --> R c= P)))))
+proof
+  have m : forall C D. C c= D --> {z | Entry(C, z)} c= {z | Entry(D, z)} proof
+    take C D; assume i;
+    parts; part;
+      take z; assume j;
+      obtain x where e : x in X /\ (z = (x, (EmptySet, (a)(x))) \/ (exists c g h. c in (F)((a)(x)) /\ (z = (x, (Cons(x, c, g), h)) /\ (((s)(x))(c), (g, h)) in C))) by andE2 (fwd (compr [{z | Entry(C, z)}] [z]) j);
+      have p : Entry(D, z) proof
+        cases andE2 e;
+        case k by exI [x] (andI (andE1 e) (orI1 k));
+        case k;
+          obtain c g l where q : c in (F)((a)(x)) /\ (z = (x, (Cons(x, c, g), l)) /\ (((s)(x))(c), (g, l)) in C) by k;
+          show by exI [x] (andI (andE1 e) (orI2 (exI [c] (exI [g] (exI [l] (andI (andE1 q) (andI (andE1 (andE2 q)) (subE i (andE2 (andE2 q))))))))));
+        qed;
+      qed;
+      show by bwd (compr [{z | Entry(D, z)}] [z]) (andI (in_set j) p);
+    qed;
+  qed;
+  obtain R where r : (forall z. z in R <--> z in {z | Entry(R, z)}) /\ (forall P. {z | Entry(R n+ P, z)} c= P --> R c= P) by least_class [C => {z | Entry(C, z)}] m;
+  have o : forall z. z in R --> Entry(R, z) proof
+    take z; assume i; show by andE2 (fwd (compr [{z | Entry(R, z)}] [z]) (fwd (inst (andE1 r) [z]) i)); qed;
+  have o2 : forall z. z set --> Entry(R, z) --> z in R proof
+    take z; assume i j; show by bwd (inst (andE1 r) [z]) (bwd (compr [{z | Entry(R, z)}] [z]) (andI i j)); qed;
+  have p1 : forall x. x in X --> (x, (EmptySet, (a)(x))) in R proof
+    take x; assume i;
+    note j = lem_dunaev_pair_set [EmptySet, (a)(x)] (andI lem_empty_set_is_set (in_set (andE1 (h [x] i))));
+    have e : Entry(R, (x, (EmptySet, (a)(x)))) by exI [x] (andI i (orI1 (refl [(x, (EmptySet, (a)(x)))])));
+    show by o2 [(x, (EmptySet, (a)(x)))] (lem_dunaev_pair_set [x, (EmptySet, (a)(x))] (andI (in_set i) j)) e;
+  qed;
+  have p2 : forall x b k l. x in X --> b in (F)((a)(x)) --> (((s)(x))(b), (k, l)) in R --> (x, (Cons(x, b, k), l)) in R proof
+    take x b k l; assume i j e;
+    note u = fwd (lem_dunaev_pair_set_iff [k, l]) (andE2 (fwd (lem_dunaev_pair_set_iff [((s)(x))(b), (k, l)]) (in_set e)));
+    note v = lem_dunaev_pair_set [(a)(x), b] (andI (in_set (andE1 (h [x] i))) (in_set j));
+    note w = lem_dunaev_pair_set [Cons(x, b, k), l] (andI (lem_dunaev_pair_set [((a)(x), b), k] (andI v (andE1 u))) (andE2 u));
+    have t : Entry(R, (x, (Cons(x, b, k), l))) by exI [x] (andI i (orI2 (exI [b] (exI [k] (exI [l] (andI j (andI (refl [(x, (Cons(x, b, k), l))]) e)))))));
+    show by o2 [(x, (Cons(x, b, k), l))] (lem_dunaev_pair_set [x, (Cons(x, b, k), l)] (andI (in_set i) w)) t;
+  qed;
+  have p3 : forall x k l. (x, (k, l)) in R --> x in X /\ Case(x, k, l) proof
+    take x k l; assume i;
+    obtain y where e : y in X /\ ((x, (k, l)) = (y, (EmptySet, (a)(y))) \/ (exists c g h. c in (F)((a)(y)) /\ ((x, (k, l)) = (y, (Cons(y, c, g), h)) /\ (((s)(y))(c), (g, h)) in R))) by o [(x, (k, l))] i;
+    cases andE2 e;
+    case j;
+      note u = thm_dunaev_opair_injective [x, (k, l), y, (EmptySet, (a)(y))] j;
+      have xx : x in X by rewrite [andE1 u] (andE1 e);
+      have ll : (k, l) = (EmptySet, (a)(x)) by rewrite [andE1 u] (andE2 u);
+      show by andI xx (orI1 (thm_dunaev_opair_injective [k, l, EmptySet, (a)(x)] ll));
+    qed;
+    case j;
+      obtain c g n where q : c in (F)((a)(y)) /\ ((x, (k, l)) = (y, (Cons(y, c, g), n)) /\ (((s)(y))(c), (g, n)) in R) by j;
+      note u = thm_dunaev_opair_injective [x, (k, l), y, (Cons(y, c, g), n)] (andE1 (andE2 q));
+      note w = thm_dunaev_opair_injective [k, l, Cons(y, c, g), n] (andE2 u);
+      have xx : x in X by rewrite [andE1 u] (andE1 e);
+      have cc : c in (F)((a)(x)) by rewrite [andE1 u] (andE1 q);
+      have kk : k = Cons(x, c, g) by rewrite [andE1 u] (andE1 w);
+      have rr : (((s)(x))(c), (g, l)) in R by rewrite [andE1 u, andE2 w] (andE2 (andE2 q));
+      show by andI xx (orI2 (exI [c] (exI [g] (andI cc (andI kk rr)))));
+    qed;
+  qed;
+  have p4 : forall z. z in R --> (exists x k l. z = (x, (k, l))) proof
+    take z; assume i;
+    obtain y where e : y in X /\ (z = (y, (EmptySet, (a)(y))) \/ (exists c g h. c in (F)((a)(y)) /\ (z = (y, (Cons(y, c, g), h)) /\ (((s)(y))(c), (g, h)) in R))) by o [z] i;
+    cases andE2 e;
+    case j by exI [y] (exI [EmptySet] (exI [(a)(y)] j));
+    case j;
+      obtain c g n where q : c in (F)((a)(y)) /\ (z = (y, (Cons(y, c, g), n)) /\ (((s)(y))(c), (g, n)) in R) by j;
+      show by exI [y] (exI [Cons(y, c, g)] (exI [n] (andE1 (andE2 q))));
+    qed;
+  qed;
+  have p5 : forall P. (forall x. x in X --> (x, (EmptySet, (a)(x))) in P) --> (forall x b k l. x in X --> b in (F)((a)(x)) --> (((s)(x))(b), (k, l)) in R --> (((s)(x))(b), (k, l)) in P --> (x, (Cons(x, b, k), l)) in P) --> R c= P proof
+    take P; assume i j;
+    have t : forall z. z in {z | Entry(R n+ P, z)} --> z in P proof
+      take z; assume k;
+      obtain y where e : y in X /\ (z = (y, (EmptySet, (a)(y))) \/ (exists c g h. c in (F)((a)(y)) /\ (z = (y, (Cons(y, c, g), h)) /\ (((s)(y))(c), (g, h)) in R n+ P))) by andE2 (fwd (compr [{z | Entry(R n+ P, z)}] [z]) k);
+      cases andE2 e;
+      case u by rewrite [u] (i [y] (andE1 e));
+      case u;
+        obtain c g n where q : c in (F)((a)(y)) /\ (z = (y, (Cons(y, c, g), n)) /\ (((s)(y))(c), (g, n)) in R n+ P) by u;
+        note w = fwd (lem_member_of_intersection [R, P, (((s)(y))(c), (g, n))]) (andE2 (andE2 q));
+        show by rewrite [andE1 (andE2 q)] (j [y, c, g, n] (andE1 e) (andE1 q) (andE1 w) (andE2 w));
+      qed;
+    qed;
+    show by use (andE2 r) [P] (subI t);
+  qed;
+  show by exI [R] (andI p1 (andI p2 (andI p3 (andI p4 p5))));
+qed;
+
+lemma lem_m_paths_closed : EmptySet in MPaths /\ (forall c q. c set /\ q in MPaths --> (c, q) in MPaths)
+proof
+  parts;
+  part;
+    have p : forall X. EmptySet in X /\ (forall c q. c set /\ q in X --> (c, q) in X) --> EmptySet in X proof take X; assume i; show by andE1 i; qed;
+    show by bwd (elem def_m_paths [] [EmptySet]) (andI lem_empty_set_is_set p);
+  qed;
+  part;
+    take c q; assume h;
+    have p : forall X. EmptySet in X /\ (forall c q. c set /\ q in X --> (c, q) in X) --> (c, q) in X proof
+      take X; assume i;
+      show by use (andE2 i) [c, q] (andI (andE1 h) (use (andE2 (fwd (elem def_m_paths [] [q]) (andE2 h))) [X] i));
+    qed;
+    show by bwd (elem def_m_paths [] [(c, q)]) (andI (lem_dunaev_pair_set [c, q] (andI (andE1 h) (in_set (andE2 h)))) p);
+  qed;
+qed;
+
+# The states Y reached from x and the words K over their letters are sets, by two uses of lem_closed_set.
+abbrevTerm Letters := {w | exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ (w = (v, c) /\ c in F(v)))};
+abbrevTerm Longer (q) := {w | exists v c. v in Letters /\ (c in {q} /\ w = (v, c))};
+abbrevFm Closed2 (Y K) := forall y b. y in Y --> b in F(a(y)) --> (s(y))(b) in Y /\ (forall q. q in K --> ((a(y), b), q) in K);
+lemma lem_m_words_set : forall F X a s x. F set-valued --> Coalgebra(F, X, a, s) --> x in X --> (exists Y K. (x in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set))))
+proof
+  take F X a s x; assume v h k;
+  have f : forall y. y in X --> F(a(y)) set proof
+    take y; assume m; show by use (fwd (unfold def_is_set_valued [F]) v) [a(y)] (andE1 (h [y] m)); qed;
+  have n : forall y. y in X --> (s(y))[F(a(y))] set proof
+    take y; assume m; show by thm_set_image [s(y), F(a(y))] (f [y] m); qed;
+  obtain N where c : N class-function /\ (Dom(N) = X /\ (forall y. y in X --> N(y) = (s(y))[F(a(y))])) by class_function [X, y => (s(y))[F(a(y))]] n;
+  have d : forall y. y in X --> N(y) set /\ N(y) c= X proof
+    take y; assume m;
+    note e = use (andE2 (andE2 c)) [y] m;
+    have t : forall z. z in N(y) --> z in X proof
+      take z; assume i;
+      obtain b where q : b in F(a(y)) /\ (s(y))(b) = z by andE2 (fwd (elem def_relational_image [s(y), F(a(y))] [z]) (subE (eqSub1 e) i));
+      show by rewrite [eqSym (andE2 q)] (use (andE2 (h [y] m)) [b] (andE1 q));
+    qed;
+    show by andI (rewrite [e] (n [y] m)) (subI t);
+  qed;
+  obtain Y where y : Y set /\ (x in Y /\ (Y c= X /\ (forall y. y in Y --> N(y) c= Y))) by lem_closed_set [X, N, x] d k;
+  note yx = andE1 (andE2 (andE2 y));
+  note as = thm_set_image [a, Y] (andE1 y);
+  note us = lem_union_set_from_tarski [F[a[Y]]] (thm_set_image [F, a[Y]] as);
+  have lp : forall z. z in Letters --> (exists a1 b1. a1 in a[Y] /\ (b1 in Union(F[a[Y]]) /\ z = (a1, b1))) proof
+    take z; assume m;
+    obtain v1 c1 where q : v1 in a[Y] /\ (c1 in Union(F[a[Y]]) /\ (z = (v1, c1) /\ c1 in F(v1))) by andE2 (fwd (compr [Letters] [z]) m);
+    show by exI [v1] (exI [c1] (andI (andE1 q) (andI (andE1 (andE2 q)) (andE1 (andE2 (andE2 q))))));
+  qed;
+  note ls = lem_class_of_pairs_is_set [a[Y], Union(F[a[Y]]), Letters] as us lp;
+  have l : forall y b. y in Y --> b in F(a(y)) --> (a(y), b) in Letters proof
+    take y b; assume m i;
+    note j = h [y] (subE yx m);
+    note a1 = lem_value_in_image [a, Y, y] m (in_set (andE1 j));
+    note a2 = subE (thm_member_subclass_of_union [F[a[Y]], F(a(y))] (lem_value_in_image [F, a[Y], a(y)] a1 (f [y] (subE yx m)))) i;
+    show by bwd (compr [Letters] [(a(y), b)]) (andI (lem_dunaev_pair_set [a(y), b] (andI (in_set a1) (in_set i))) (exI {exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ ((a(y), b) = (v, c) /\ c in F(v)))} [a(y)] (exI {exists c. a(y) in a[Y] /\ (c in Union(F[a[Y]]) /\ ((a(y), b) = (a(y), c) /\ c in F(a(y))))} [b] (andI a1 (andI a2 (andI (refl [(a(y), b)]) i))))));
+  qed;
+  have w : forall q. q in V --> Longer(q) set proof
+    take q; assume m;
+    have t : forall z. z in Longer(q) --> (exists a1 b1. a1 in Letters /\ (b1 in {q} /\ z = (a1, b1))) proof
+      take z; assume i; show by andE2 (fwd (compr [Longer(q)] [z]) i); qed;
+    show by lem_class_of_pairs_is_set [Letters, {q}, Longer(q)] ls (lem_singleton_of_set_is_set [q] (in_set m)) t;
+  qed;
+  obtain W where g : W class-function /\ (Dom(W) = V /\ (forall q. q in V --> W(q) = Longer(q))) by class_function [V, q => Longer(q)] w;
+  have u : forall q. q in V --> W(q) set /\ W(q) c= V proof
+    take q; assume m;
+    have t : forall z. z in W(q) --> z in V proof take z; assume i; show by thm_set_in_universal_class [z] (in_set i); qed;
+    show by andI (rewrite [use (andE2 (andE2 g)) [q] m] (w [q] m)) (subI t);
+  qed;
+  obtain K where o : K set /\ (EmptySet in K /\ (K c= V /\ (forall q. q in K --> W(q) c= K))) by lem_closed_set [V, W, EmptySet] u (thm_set_in_universal_class [EmptySet] lem_empty_set_is_set);
+  have r : Closed2(Y, K) proof
+    take y b; assume m i;
+    note j = subE yx m;
+    note st = lem_value_in_image [s(y), F(a(y)), b] i (in_set (use (andE2 (h [y] j)) [b] i));
+    note p1 = subE (use (andE2 (andE2 (andE2 y))) [y] m) (subE (eqSub2 (use (andE2 (andE2 c)) [y] j)) st);
+    have p2 : forall q. q in K --> ((a(y), b), q) in K proof
+      take q; assume e;
+      note qv = subE (andE1 (andE2 (andE2 o))) e;
+      note lt = l [y, b] m i;
+      note sq = bwd (elem def_singleton [q] [q]) (andI (in_set e) (refl [q]));
+      note t = bwd (compr [Longer(q)] [((a(y), b), q)]) (andI (lem_dunaev_pair_set [(a(y), b), q] (andI (in_set lt) (in_set e))) (exI {exists v c. v in Letters /\ (c in {q} /\ ((a(y), b), q) = (v, c))} [(a(y), b)] (exI {exists c. (a(y), b) in Letters /\ (c in {q} /\ ((a(y), b), q) = ((a(y), b), c))} [q] (andI lt (andI sq (refl [((a(y), b), q)]))))));
+      show by subE (use (andE2 (andE2 (andE2 o))) [q] e) (subE (eqSub2 (use (andE2 (andE2 g)) [q] qv)) t);
+    qed;
+    show by andI p1 p2;
+  qed;
+  show by exI [Y] (exI [K] (andI (andI (andE1 (andE2 y)) yx) (andI r (andI (andE1 (andE2 o)) (andI as (andE1 o))))));
+qed;
+
+# The tree of x is Tree(x). By the induction of R each word has one label and lies in MPaths, and the tree is a set.
+abbrevTerm Tree (x) := {pv | (x, pv) in R};
+abbrevFm Good (z) := forall v kw lw. z = (v, (kw, lw)) --> kw in MPaths /\ (forall n. (v, (kw, n)) in R --> lw = n);
+abbrevFm Inside (z) := forall v kw lw. z = (v, (kw, lw)) --> v in Y --> kw in K /\ lw in a[Y];
+abbrevTerm Trees := {t | exists v. v in X /\ t = Tree(v)};
+abbrevFm Inv (t) := t(EmptySet) in Dom(F) /\ ((forall b. b in F(t(EmptySet)) --> MTail(t, (t(EmptySet), b)) in Trees) /\ (t function /\ (isPureGraph(t) /\ (EmptySet in Dom(t) /\ MKeysEnabled(F, t)))));
+lemma thm_m_corecursion : forall F X a s. F set-valued /\ Coalgebra(F, X, a, s) --> (exists H. (H class-function /\ Dom(H) = X) /\ MCoalgHom(F, X, a, s, H))
+proof
+  take F X a s; assume h0;
+  note h = andE2 h0;
+  obtain R where r : (forall x. x in X --> (x, (EmptySet, a(x))) in R) /\ ((forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> (x, (Cons(x, b, k), l)) in R) /\ ((forall x k l. (x, (k, l)) in R --> x in X /\ Case(x, k, l)) /\ ((forall z. z in R --> (exists x k l. z = (x, (k, l)))) /\ (forall P. (forall x. x in X --> (x, (EmptySet, a(x))) in P) --> (forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> ((s(x))(b), (k, l)) in P --> (x, (Cons(x, b, k), l)) in P) --> R c= P)))) by tree_relation [F, X, a, s] h;
+  note r1 = andE1 r;
+  note r2 = andE1 (andE2 r);
+  note r3 = andE1 (andE2 (andE2 r));
+  note r4 = andE1 (andE2 (andE2 (andE2 r)));
+  note r5 = andE2 (andE2 (andE2 (andE2 r)));
+  note path = lem_m_paths_closed;
+  have in1 : forall x z. (x, z) in R --> z in Tree(x) proof
+    take x z; assume m;
+    show by bwd (compr [Tree(x)] [z]) (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, z]) (in_set m))) m);
+  qed;
+  have in2 : forall x z. z in Tree(x) --> (x, z) in R proof take x z; assume m; show by andE2 (fwd (compr [Tree(x)] [z]) m); qed;
+  have in3 : forall x z. (x, z) in R --> (exists k l. z = (k, l) /\ (x, (k, l)) in R) proof
+    take v z; assume m;
+    obtain y k l where e : (v, z) = (y, (k, l)) by r4 [(v, z)] m;
+    note i = andE2 (thm_dunaev_opair_injective [v, z, y, (k, l)] e);
+    have j : (v, (k, l)) in R by rewrite [eqSym i] m;
+    show by exI [k] (exI [l] (andI i j));
+  qed;
+  have g1 : forall x. x in X --> (x, (EmptySet, a(x))) in {z | Good(z)} proof
+    take x; assume m;
+    have t : Good((x, (EmptySet, a(x)))) proof
+      take v kw lw; assume e;
+      note i = thm_dunaev_opair_injective [x, (EmptySet, a(x)), v, (kw, lw)] e;
+      note j = thm_dunaev_opair_injective [EmptySet, a(x), kw, lw] (andE2 i);
+      have p : forall n. (v, (kw, n)) in R --> lw = n proof
+        take n; assume o;
+        cases andE2 (r3 [v, kw, n] o);
+        case q;
+          have aa : a(x) = a(v) by rewrite [andE1 i] (refl [a(v)]);
+          show by eqTrans (eqSym (andE2 j)) (eqTrans aa (eqSym (andE2 q)));
+        qed;
+        case q;
+          obtain c q1 where w : c in F(a(v)) /\ (kw = Cons(v, c, q1) /\ ((s(v))(c), (q1, n)) in R) by q;
+          show by botE (negE (lem_dunaev_pair_not_empty [(a(v), c), q1]) (eqSym (eqTrans (andE1 j) (andE1 (andE2 w)))));
+        qed;
+      qed;
+      show by andI (rewrite [eqSym (andE1 j)] (andE1 path)) p;
+    qed;
+    show by bwd (compr [{z | Good(z)}] [(x, (EmptySet, a(x)))]) (andI (in_set (r1 [x] m)) t);
+  qed;
+  have g2 : forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> ((s(x))(b), (k, l)) in {z | Good(z)} --> (x, (Cons(x, b, k), l)) in {z | Good(z)} proof
+    take x b k l; assume m i o u;
+    note w = r2 [x, b, k, l] m i o;
+    note ih = use (andE2 (fwd (compr [{z | Good(z)}] [((s(x))(b), (k, l))]) u)) [(s(x))(b), k, l] (refl [((s(x))(b), (k, l))]);
+    note st = lem_dunaev_pair_set [a(x), b] (andI (in_set (andE1 (h [x] m))) (in_set i));
+    have t : Good((x, (Cons(x, b, k), l))) proof
+      take v kw lw; assume e;
+      note i1 = thm_dunaev_opair_injective [x, (Cons(x, b, k), l), v, (kw, lw)] e;
+      note j = thm_dunaev_opair_injective [Cons(x, b, k), l, kw, lw] (andE2 i1);
+      have p : forall n. (v, (kw, n)) in R --> lw = n proof
+        take n; assume o1;
+        have o2 : (x, (Cons(x, b, k), n)) in R by rewrite [andE1 i1, andE1 j] o1;
+        cases andE2 (r3 [x, Cons(x, b, k), n] o2);
+        case q by botE (negE (lem_dunaev_pair_not_empty [(a(x), b), k]) (andE1 q));
+        case q;
+          obtain c q1 where w1 : c in F(a(x)) /\ (Cons(x, b, k) = Cons(x, c, q1) /\ ((s(x))(c), (q1, n)) in R) by q;
+          note z1 = thm_dunaev_opair_injective [(a(x), b), k, (a(x), c), q1] (andE1 (andE2 w1));
+          note z2 = andE2 (thm_dunaev_opair_injective [a(x), b, a(x), c] (andE1 z1));
+          have o3 : ((s(x))(b), (k, n)) in R by rewrite [z2, andE2 z1] (andE2 (andE2 w1));
+          show by eqTrans (eqSym (andE2 j)) (use (andE2 ih) [n] o3);
+        qed;
+      qed;
+      show by andI (rewrite [eqSym (andE1 j)] (use (andE2 path) [(a(x), b), k] (andI st (andE1 ih)))) p;
+    qed;
+    show by bwd (compr [{z | Good(z)}] [(x, (Cons(x, b, k), l))]) (andI (in_set w) t);
+  qed;
+  note gg = r5 [{z | Good(z)}] g1 g2;
+  have good : forall x k l. (x, (k, l)) in R --> k in MPaths /\ (forall n. (x, (k, n)) in R --> l = n) proof
+    take x k l; assume m;
+    show by use (andE2 (fwd (compr [{z | Good(z)}] [(x, (k, l))]) (subE gg m))) [x, k, l] (refl [(x, (k, l))]);
+  qed;
+  have ts : forall x0. x0 in X --> Tree(x0) set proof
+    take x0; assume m;
+    obtain Y K where y : (x0 in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set))) by lem_m_words_set [F, X, a, s, x0] (andE1 h0) h m;
+    note cl = andE1 (andE2 y);
+    note ks = andE2 (andE2 y);
+    have i1 : forall x. x in X --> (x, (EmptySet, a(x))) in {z | Inside(z)} proof
+      take x; assume m;
+      have t : Inside((x, (EmptySet, a(x)))) proof
+        take v kw lw; assume e n;
+        note i = thm_dunaev_opair_injective [x, (EmptySet, a(x)), v, (kw, lw)] e;
+        note j = thm_dunaev_opair_injective [EmptySet, a(x), kw, lw] (andE2 i);
+        have n1 : x in Y by rewrite [andE1 i] n;
+        show by andI (rewrite [eqSym (andE1 j)] (andE1 ks)) (rewrite [eqSym (andE2 j)] (lem_value_in_image [a, Y, x] n1 (in_set (andE1 (h [x] m)))));
+      qed;
+      show by bwd (compr [{z | Inside(z)}] [(x, (EmptySet, a(x)))]) (andI (in_set (r1 [x] m)) t);
+    qed;
+    have i2 : forall x b k l. x in X --> b in F(a(x)) --> ((s(x))(b), (k, l)) in R --> ((s(x))(b), (k, l)) in {z | Inside(z)} --> (x, (Cons(x, b, k), l)) in {z | Inside(z)} proof
+      take x b k l; assume m i o u;
+      have t : Inside((x, (Cons(x, b, k), l))) proof
+        take v kw lw; assume e n;
+        note i1 = thm_dunaev_opair_injective [x, (Cons(x, b, k), l), v, (kw, lw)] e;
+        note j = thm_dunaev_opair_injective [Cons(x, b, k), l, kw, lw] (andE2 i1);
+        have n1 : x in Y by rewrite [andE1 i1] n;
+        note c = cl [x, b] n1 i;
+        note ih = use (andE2 (fwd (compr [{z | Inside(z)}] [((s(x))(b), (k, l))]) u)) [(s(x))(b), k, l] (refl [((s(x))(b), (k, l))]) (andE1 c);
+        show by andI (rewrite [eqSym (andE1 j)] (use (andE2 c) [k] (andE1 ih))) (rewrite [eqSym (andE2 j)] (andE2 ih));
+      qed;
+      show by bwd (compr [{z | Inside(z)}] [(x, (Cons(x, b, k), l))]) (andI (in_set (r2 [x, b, k, l] m i o)) t);
+    qed;
+    note ii = r5 [{z | Inside(z)}] i1 i2;
+    have t : forall z. z in Tree(x0) --> (exists a1 b1. a1 in K /\ (b1 in a[Y] /\ z = (a1, b1))) proof
+      take z; assume n;
+      obtain k l where e : z = (k, l) /\ (x0, (k, l)) in R by in3 [x0, z] (in2 [x0, z] n);
+      note q = use (andE2 (fwd (compr [{z | Inside(z)}] [(x0, (k, l))]) (subE ii (andE2 e)))) [x0, k, l] (refl [(x0, (k, l))]) (andE1 (andE1 y));
+      show by exI [k] (exI [l] (andI (andE1 q) (andI (andE2 q) (andE1 e))));
+    qed;
+    show by lem_class_of_pairs_is_set [K, a[Y], Tree(x0)] (andE2 (andE2 ks)) (andE1 (andE2 ks)) t;
+  qed;
+  have fn : forall x. Tree(x) class-function /\ isPureGraph(Tree(x)) proof
+    take x;
+    have p : forall z. z in Tree(x) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+      take z; assume n;
+      obtain k l where e : z = (k, l) /\ (x, (k, l)) in R by in3 [x, z] (in2 [x, z] n);
+      note c = fwd (lem_dunaev_pair_set_iff [k, l]) (andE2 (fwd (lem_dunaev_pair_set_iff [x, (k, l)]) (in_set (andE2 e))));
+      show by exI [k] (exI [l] (andI (andE1 c) (andI (andE2 c) (andE1 e))));
+    qed;
+    have q : forall xv yv zv. (xv, yv) in Tree(x) --> (xv, zv) in Tree(x) --> yv = zv proof
+      take xv yv zv; assume n o;
+      show by use (andE2 (good [x, xv, yv] (in2 [x, (xv, yv)] n))) [zv] (in2 [x, (xv, zv)] o);
+    qed;
+    show by andI (andE1 (lem_class_function_from_pairs [Tree(x)] p q)) (bwd (unfold def_pure_graph [Tree(x)]) p);
+  qed;
+  have root : forall x. x in X --> (Tree(x))(EmptySet) = a(x) proof
+    take x; assume m;
+    show by eqSym (thm_class_function_pair_value [Tree(x), EmptySet, a(x)] (andE1 (fn [x])) (in1 [x, (EmptySet, a(x))] (r1 [x] m)));
+  qed;
+  have tail : forall x b. x in X --> b in F(a(x)) --> MTail(Tree(x), (a(x), b)) = Tree((s(x))(b)) proof
+    take x b; assume m i;
+    have t : forall z. z in MTail(Tree(x), (a(x), b)) --> z in Tree((s(x))(b)) proof
+      take z; assume n;
+      obtain q l where e : z = (q, l) /\ (((a(x), b), q), l) in Tree(x) by andE2 (fwd (elem def_m_tail [Tree(x), (a(x), b)] [z]) n);
+      cases andE2 (r3 [x, Cons(x, b, q), l] (in2 [x, (Cons(x, b, q), l)] (andE2 e)));
+      case w by botE (negE (lem_dunaev_pair_not_empty [(a(x), b), q]) (andE1 w));
+      case w;
+        obtain c q1 where w1 : c in F(a(x)) /\ (Cons(x, b, q) = Cons(x, c, q1) /\ ((s(x))(c), (q1, l)) in R) by w;
+        note z1 = thm_dunaev_opair_injective [(a(x), b), q, (a(x), c), q1] (andE1 (andE2 w1));
+        note z2 = andE2 (thm_dunaev_opair_injective [a(x), b, a(x), c] (andE1 z1));
+        have o : ((s(x))(b), (q, l)) in R by rewrite [z2, andE2 z1] (andE2 (andE2 w1));
+        show by rewrite [andE1 e] (in1 [(s(x))(b), (q, l)] o);
+      qed;
+    qed;
+    have u : forall z. z in Tree((s(x))(b)) --> z in MTail(Tree(x), (a(x), b)) proof
+      take z; assume n;
+      obtain k l where e : z = (k, l) /\ ((s(x))(b), (k, l)) in R by in3 [(s(x))(b), z] (in2 [(s(x))(b), z] n);
+      note o = in1 [x, (Cons(x, b, k), l)] (r2 [x, b, k, l] m i (andE2 e));
+      show by bwd (elem def_m_tail [Tree(x), (a(x), b)] [z]) (andI (in_set n) (exI [k] (exI [l] (andI (andE1 e) o))));
+    qed;
+    show by eqI (subI t) (subI u);
+  qed;
+  have keys : forall x. x in X --> MKeysEnabled(F, Tree(x)) proof
+    take x; assume m;
+    note e = root [x] m;
+    have t : forall p. p in Dom(Tree(x)) --> p in MPaths /\ (p = EmptySet \/ (exists i q. i in F((Tree(x))(EmptySet)) /\ p = (((Tree(x))(EmptySet), i), q))) proof
+      take p; assume n;
+      note o = in2 [x, (p, (Tree(x))(p))] (thm_class_function_graph_pair [Tree(x), p] (andE1 (fn [x])) n);
+      have c : p = EmptySet \/ (exists i q. i in F((Tree(x))(EmptySet)) /\ p = (((Tree(x))(EmptySet), i), q)) proof
+        cases andE2 (r3 [x, p, (Tree(x))(p)] o);
+        case q by orI1 (andE1 q);
+        case q;
+          obtain c q1 where w : c in F(a(x)) /\ (p = Cons(x, c, q1) /\ ((s(x))(c), (q1, (Tree(x))(p))) in R) by q;
+          have w1 : c in F((Tree(x))(EmptySet)) by rewrite [e] (andE1 w);
+          have w2 : p = (((Tree(x))(EmptySet), c), q1) by rewrite [e] (andE1 (andE2 w));
+          show by orI2 (exI [c] (exI [q1] (andI w1 w2)));
+        qed;
+      qed;
+      show by andI (andE1 (good [x, p, (Tree(x))(p)] o)) c;
+    qed;
+    show by bwd (unfold def_m_keys_enabled [F, Tree(x)]) t;
+  qed;
+  have mem : forall x. x in X --> Tree(x) in Trees proof
+    take x; assume m;
+    show by bwd (compr [Trees] [Tree(x)]) (andI (ts [x] m) (exI {exists v. v in X /\ Tree(x) = Tree(v)} [x] (andI m (refl [Tree(x)]))));
+  qed;
+  have law : forall x. x in X --> Inv(Tree(x)) proof
+    take x; assume m;
+    note e = root [x] m;
+    have br : forall b. b in F((Tree(x))(EmptySet)) --> MTail(Tree(x), ((Tree(x))(EmptySet), b)) in Trees proof
+      take b; assume n;
+      have i : b in F(a(x)) by rewrite [eqSym e] n;
+      have j : MTail(Tree(x), (a(x), b)) in Trees by rewrite [tail [x, b] m i] (mem [(s(x))(b)] (use (andE2 (h [x] m)) [b] i));
+      show by rewrite [e] j;
+    qed;
+    note f = bwd (unfold def_function [Tree(x)]) (andI (andE1 (fn [x])) (ts [x] m));
+    note d = lem_first_component_in_domain [Tree(x), EmptySet, a(x)] (in1 [x, (EmptySet, a(x))] (r1 [x] m));
+    show by andI (rewrite [e] (andE1 (h [x] m))) (andI br (andI f (andI (andE2 (fn [x])) (andI d (keys [x] m)))));
+  qed;
+  have inv : MInvariant(F, Trees) proof
+    have t : forall t. t in Trees --> Inv(t) proof
+      take t; assume n;
+      obtain x where e : x in X /\ t = Tree(x) by andE2 (fwd (compr [Trees] [t]) n);
+      show by rewrite [andE2 e] (law [x] (andE1 e));
+    qed;
+    show by bwd (unfold def_m_invariant [F, Trees]) t;
+  qed;
+  obtain H where q : H class-function /\ (Dom(H) = X /\ (forall x. x in X --> H(x) = Tree(x))) by class_function [X, x => Tree(x)] ts;
+  note v = andE2 (andE2 q);
+  have hom : forall x. x in X --> H(x) in MType(F) /\ ((H(x))(EmptySet) = a(x) /\ (forall b. b in F(a(x)) --> (s(x))(b) in X /\ MTail(H(x), (a(x), b)) = H((s(x))(b)))) proof
+    take x; assume m;
+    note e = v [x] m;
+    note t = bwd (elem def_m_type [F] [Tree(x)]) (andI (ts [x] m) (exI {exists X. Tree(x) in X /\ MInvariant(F, X)} [Trees] (andI (mem [x] m) inv)));
+    have br : forall b. b in F(a(x)) --> (s(x))(b) in X /\ MTail(H(x), (a(x), b)) = H((s(x))(b)) proof
+      take b; assume n;
+      note sx = use (andE2 (h [x] m)) [b] n;
+      show by andI sx (rewrite [e, v [(s(x))(b)] sx] (tail [x, b] m n));
+    qed;
+    show by andI (rewrite [e] t) (andI (rewrite [e] (root [x] m)) br);
+  qed;
+  show by exI [H] (andI (andI (andE1 q) (andE1 (andE2 q))) (bwd (unfold def_m_coalgebra_hom [F, X, a, s, H]) hom));
+qed;

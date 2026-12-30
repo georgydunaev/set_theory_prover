@@ -1417,7 +1417,7 @@ fun m_coalgebra_hom_def_entry () : Entry =
 {
   field_title       = "Coalgebra homomorphism into an M-type",
   field_yty         = YDef,
-  field_data        = DFm (m_coalgebra_hom_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_m_coalgebra_hom")),
   field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PPedestalDef_prf): MCoalgHom(F, X, a, s, H) holds iff H maps every state x in X to an M-tree in MType(F) with root label a(x) and branch subtrees H(s(x)(b)). Used in thm_m_corecursion_unique.",
   field_cmd         = Unit_id
 };
@@ -1427,7 +1427,7 @@ fun w_recursion_law_def_entry () : Entry =
 {
   field_title       = "Law of recursion on a W-type",
   field_yty         = YDef,
-  field_data        = DFm (w_recursion_law_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_recursion_law")),
   field_opt_comment = SOME "Conservative definition (def_w_recursion_law, PPedestalDef_prf): WRecursionLaw(F, X, a, H) holds iff H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x), for x in Dom(F), f in Arrow(F(x), WType(F)) and k in Arrow(F(x), X). Used in def_w_algebra_hom.",
   field_cmd         = Unit_id
 };
@@ -1437,7 +1437,7 @@ fun w_algebra_hom_def_entry () : Entry =
 {
   field_title       = "Algebra homomorphism from a W-type",
   field_yty         = YDef,
-  field_data        = DFm (w_algebra_hom_def_entry_fm),
+  field_data        = DFm (fn () => PedestalDefinitions.def_formula (PedestalDefinitions.lookup_cert "def_w_algebra_hom")),
   field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PPedestalDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and WRecursionLaw(F, X, a, H). Used in thm_w_type_recursion.",
   field_cmd         = Unit_id
 };
@@ -3828,7 +3828,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_keys_enabled", def_m_keys_enabled_entry),
   ("def_m_invariant", def_m_invariant_entry),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_m_root", "thm_m_branch"],
-    allowed = ["lem_m_root", "lem_m_branch", "thm_m_bisimulation", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
+    allowed = ["lem_m_root", "lem_m_branch", "lem_m_type_tree", "thm_m_corecursion", "lem_m_type_membership", "lem_m_type_congruence"] }
   ("def_m_type", def_m_type_entry),
   ("thm_m_root", thm_m_root_entry),
   ("thm_m_branch", thm_m_branch_entry),
@@ -3865,7 +3865,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_set_valued_domain", checked_class_law "The domain and the set-valued domain of a set-valued class are equal" (Mktd1Reader.theorem "thm_set_valued_domain")),
   ("thm_class_map_by_image", checked_class_law "Class maps in terms of the domain and the image" (Mktd1Reader.theorem "thm_class_map_by_image")),
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
-  ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
+  ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" (Mktd1Reader.theorem "thm_card_less_eq_iff_injection_on_superdomain")),
   DiscouragedUsage.row { reason = DiscouragedUsage.ModelSpecific, use = ["thm_dunaev_opair_injective"],
     allowed = ["lem_kuratowski_pair_injective", "lem_kuratowski_pair_set", "lem_code_of_function", "lem_kuratowski_pair_congruence", "thm_class_product_set"] }
   ("def_kuratowski_pair",            kuratowski_pair_def_entry),
@@ -4001,9 +4001,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),
   ("thm_recursion_graph_unique", checked_class_law "At most one global recursion solution on the ordinals" thm_recursion_graph_unique),
   ("thm_set_by_ordinal_injection_bounds", checked_class_law "Sethood from ordinal injection bounds" (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")),
-  ("thm_set_image", checked_class_law "Set images under class evaluation" thm_set_image),
+  ("thm_set_image", checked_class_law "Set images under class evaluation" (Mktd1Reader.theorem "thm_set_image")),
   ("thm_set_restriction", checked_class_law "Restricting a class function to a set" (Mktd1Reader.theorem "thm_set_restriction")),
-  ("thm_set_domain", checked_class_law "Domain of a set of graph entries" thm_set_domain),
+  ("thm_set_domain", checked_class_law "Domain of a set of graph entries" (Mktd1Reader.theorem "thm_set_domain")),
   ("thm_dependent_type_sizes", checked_class_law "Sethood of dependent sums and products" (Mktd1Reader.theorem "thm_dependent_type_sizes")),
   ("thm_dependent_product_characterization", checked_class_law "Characterization of dependent product members as fibrewise typed set functions" (Mktd1Reader.theorem "thm_dependent_product_characterization")),
   ("thm_dependent_product_abstraction", checked_class_law "Unique dependent product abstraction of a typed class function on a set domain" (Mktd1Reader.theorem "thm_dependent_product_abstraction")),
@@ -4798,11 +4798,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_union_injects_into_sum", checked_class_law "The union of two classes injects into their disjoint sum" (Mktd1Reader.theorem "thm_union_injects_into_sum")),
   ("thm_class_product_distributive", checked_class_law "Multiplication of cardinalities distributes over addition" (Mktd1Reader.theorem "thm_class_product_distributive")),
   ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" (Mktd1Reader.theorem "thm_universal_class_is_tight")),
-  ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" thm_m_bisimulation),
-  ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" thm_w_type_recursion),
-  ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" thm_w_type_recursion_unique),
-  ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" thm_m_corecursion),
-  ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" thm_m_corecursion_unique),
+  ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" (Mktd1Reader.theorem "thm_m_bisimulation")),
+  ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" (Mktd1Reader.theorem "thm_w_type_recursion")),
+  ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" (Mktd1Reader.theorem "thm_w_type_recursion_unique")),
+  ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" (Mktd1Reader.theorem "thm_m_corecursion")),
+  ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" (Mktd1Reader.theorem "thm_m_corecursion_unique")),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),
   ("thm_set2_pair", checked_class_law "The ordinal two is the pair of zero and one" thm_set2_pair),
   ("thm_numeral_tags_distinct", checked_class_law "The three Dunaev pair tags are pairwise distinct" (Mktd1Reader.theorem "thm_numeral_tags_distinct")),

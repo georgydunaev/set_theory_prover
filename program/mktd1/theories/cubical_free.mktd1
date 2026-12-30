@@ -223,7 +223,7 @@ proof
   take X Y A n w b s; assume i h;
   note p = fwd (unfold def_new_cube [X, A, n, w, b, s]) h;
   note k = fwd (unfold def_box_contents [X, FreeAction(A), n, w, b]) (andE3 p);
-  have c : BoxContents(Y, FreeAction(A), n, w, b) by bwd (unfold def_box_contents [Y, FreeAction(A), n, w, b]) (andI (lem_arrow_into_larger [OpenBox(n, w), X, Y, b] (andE1 k) i) (andE2 k) (andE3 k));
+  have c : BoxContents(Y, FreeAction(A), n, w, b) by bwd (unfold def_box_contents [Y, FreeAction(A), n, w, b]) (andI (subE (thm_function_space_monotone [OpenBox(n, w), X, Y] i) (andE1 k)) (andE2 k) (andE3 k));
   show by bwd (unfold def_new_cube [Y, A, n, w, b, s]) (andI (andE1 p) (andE2 p) c (andE4 p) (andE5 p));
 qed;
 

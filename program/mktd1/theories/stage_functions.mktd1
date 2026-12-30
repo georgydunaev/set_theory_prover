@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/set_images.ML";
+use "mktd1/theories/set_images.mktd1";
 use "mktd1/library/stage_and_rank_graphs.ML";
 use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/binary_unions.mktd1";

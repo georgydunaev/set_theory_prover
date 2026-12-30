@@ -12,6 +12,7 @@ here may stand in a file beside the one given.
 | 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
 | 4.2.2, 4.2.4, 4.2.5, 4.2.15, 4.2.16 | `submanifold_curvature.obt` |
 | 4.3.2, 4.3.3 | `submanifold_geodesics.obt` |
+| Examples 4.3.4, 4.3.5 (2) and (3) | `geodesic_submanifolds.obt` |
 | 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
 | 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |
 | 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
@@ -27,6 +28,8 @@ here may stand in a file beside the one given.
 | 5.3.2, the shortest geodesic between two points, in a chart | `divided_curves.obt`, `first_step.obt`, `endless_geodesics.obt`, `no_corner.obt`, `shortest_geodesic.obt`, `texts/analysis/cluster_points.obt` |
 | 5.2.1, 5.2.2 | `broken_variation.obt`, `critical_curves.obt`, `broken_critical.obt` (critical with corners implies geodesic), `second_variation.obt` |
 | 5.1.17, for a complete metric in a chart | `least_energy.obt` |
+| 5.1.17 without completeness, in a chart; the curve has no corner, its rivals may | `least_with_corners.obt` |
+| Examples 5.1.5 and 5.3.4, for a constant metric | `flat_distance.obt`, `open_ball.obt` |
 | 5.1.18, 5.1.19 in a chart | `shortest_is_geodesic.obt` (constant speed), `arc_length.obt`, `even_time.obt`, `constant_speed.obt` (each shortest curve with a velocity that is never 0) |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. The compactness needs a manifold with several charts: in one chart a complete metric with ric >= (n - 1) s^2 g does not exist |
 
@@ -40,5 +43,5 @@ here may stand in a file beside the one given.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
 
-Open: 4.4.23 for mixed signatures (4.4.22 is false there, so the proof of the notes fails), 5.1.17 without completeness, the compactness in 5.4.4, and the examples of chapters 4 and 5.
+Open: 4.4.23 for mixed signatures (4.4.22 is false there, so the proof of the notes fails), the compactness in 5.4.4, and the other examples of chapters 4 and 5.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
