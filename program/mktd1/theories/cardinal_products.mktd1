@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/cardinal_induction.ML";
+use "mktd1/theories/size_induction.mktd1";
 use "mktd1/theories/kuratowski_injectivity.mktd1";
 use "mktd1/theories/injections.mktd1";
 use "mktd1/theories/class_injection_bounds.mktd1";

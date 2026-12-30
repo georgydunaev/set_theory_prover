@@ -2,10 +2,8 @@ theory MKTD1A;
 use "mktd1/theories/cardinal_cofinality.mktd1";
 use "mktd1/theories/cardinal_hausdorff.mktd1";
 use "mktd1/theories/alephs.mktd1";
-use "mktd1/library/inaccessible_stages.ML";
 use "mktd1/theories/koenig_inequality.mktd1";
 # The laws of cofinality that follow from the inequality of Koenig, #8603.
-# [WHY] After inaccessible_stages.ML, which proves thm_member_of_cardinal_is_smaller.
 section "Cofinality";
 
 # S is cofinal in a.

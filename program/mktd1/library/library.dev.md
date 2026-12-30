@@ -24,5 +24,5 @@ elementary NBG.
 
 By definition each class function with the laws includes the graph, also when it is a proper class. That such a function exists
 is no part of the definition: `stage_functions.mktd1` and `set_rank.mktd1` (`mktd1/theories/`) construct it by transfinite
-recursion and state the laws without hypotheses, and `class_universe_stages.ML` then removes the premises about stages, rank
+recursion and state the laws without hypotheses, and `theories/closed_classes.mktd1` then removes the premises about stages, rank
 and indexed unions from `thm_universe_eq_von_neumann_stage_inter_on`.

@@ -1,6 +1,6 @@
 (* Stage and rank bounds from indexed unions inside a class.  The two bounds need only a
    transitive class closed under power classes and indexed unions, not a class-universe:
-   mktd1/library/grothendieck_universe.ML derives tightness from them. *)
+   mktd1/theories/closed_classes.mktd1 derives tightness from them. *)
 use "mktd1/library/indexed_unions.ML";
 use "mktd1/library/stage_laws.ML";
 use "mktd1/theories/universe_is_a_stage.mktd1";

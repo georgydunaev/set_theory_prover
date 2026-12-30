@@ -1,0 +1,162 @@
+theory MKTD1A;
+use "mktd1/theories/cardinality_of_sets.mktd1";
+use "mktd1/library/card_order_choice.ML";
+# Every class X has a cardinality |X|, a subclass of ON: |X| is in ON when X is a set, and |X| = ON when X is proper.
+# By global choice X and |X| inject into each other, so for all classes
+#   X <= Y  iff  |X| c= |Y|      and      X < Y  iff  |X| in |Y|.
+section "The order of sizes";
+
+lemma thm_class_le_iff_cardinality_sub : forall X Y. X <= Y <--> |X| c= |Y|
+proof
+  take X Y;
+  parts;
+  part by (lem_injection_implies_cardinality_inclusion [X, Y]);
+  part;
+    assume s;
+    note a = thm_card_less_eq_transitive [X, |X|, |Y|] (lem_class_injects_into_cardinality [X]) (thm_subclass_implies_card_less_eq [|X|, |Y|] s);
+    show by thm_card_less_eq_transitive [X, |Y|, Y] a (thm_cardinality_injects [Y]);
+  qed;
+qed;
+
+lemma thm_cantor_bernstein : forall X Y. X <= Y --> Y <= X --> |X| = |Y|
+proof
+  take X Y; assume a b;
+  show by eqI (lem_injection_implies_cardinality_inclusion [X, Y] a) (lem_injection_implies_cardinality_inclusion [Y, X] b);
+qed;
+
+lemma thm_cardinality_eq_iff : forall X Y. |X| = |Y| <--> X <= Y /\ Y <= X
+proof
+  take X Y;
+  parts;
+  part;
+    assume e;
+    show by andI (bwd (thm_class_le_iff_cardinality_sub [X, Y]) (eqSub1 e)) (bwd (thm_class_le_iff_cardinality_sub [Y, X]) (eqSub2 e));
+  qed;
+  part;
+    assume h;
+    show by thm_cantor_bernstein [X, Y] (andE1 h) (andE2 h);
+  qed;
+qed;
+
+lemma thm_cardinality_idempotent : forall X. ||X|| = |X|
+proof take X; show by thm_cantor_bernstein [|X|, X] (thm_cardinality_injects [X]) (lem_class_injects_into_cardinality [X]); qed;
+
+lemma thm_cardinal_iff_own_cardinality : forall X. isCard(X) <--> |X| = X
+proof
+  take X;
+  note d = unfold def_is_cardinal [X];
+  parts;
+  part;
+    assume h;
+    obtain K where e : |K| = X by fwd d h;
+    show by rewrite [eqSym e] (thm_cardinality_idempotent [K]);
+  qed;
+  part;
+    assume e;
+    show by bwd d (exI [X] e);
+  qed;
+qed;
+
+lemma thm_cardinality_is_cardinal : forall X. isCard(|X|)
+proof take X; show by bwd (thm_cardinal_iff_own_cardinality [|X|]) (thm_cardinality_idempotent [X]); qed;
+
+lemma thm_set_cardinality_in_on : forall X. X set --> |X| in ON
+proof take X; assume s; show by andE1 (lem_set_injects_into_ordinal_cardinal [X] s); qed;
+
+lemma lem_not_set_is_proper : forall X. ~(X set) --> X proper
+proof take X; assume n; show by bwd (unfold def_is_proper_class [X]) n; qed;
+
+lemma lem_cardinality_below_proper : forall X Y. ~(Y set) --> |X| c= |Y|
+proof
+  take X Y; assume n;
+  show by rewrite [lem_proper_class_without_bound [Y] (lem_not_set_is_proper [Y] n)] (thm_cardinality_sub_ordinals [X]);
+qed;
+
+lemma lem_cardinality_sub_comparable : forall X Y. |X| c= |Y| \/ |Y| c= |X|
+proof
+  take X Y;
+  have a : X set --> |X| c= |Y| \/ |Y| c= |X| proof
+    assume s;
+    have b : Y set --> |X| c= |Y| \/ |Y| c= |X| proof
+      assume t;
+      note o = thm_set_cardinality_in_on [Y] t;
+      cases thm_ordinal_member_or_includes [|X|, |Y|] (thm_set_cardinality_in_on [X] s) o;
+      case m by orI1 (lem_ordinal_member_is_subclass [|Y|, |X|] o m);
+      case m by orI2 m;
+    qed;
+    have c : ~(Y set) --> |X| c= |Y| \/ |Y| c= |X| proof assume n; show by orI1 (lem_cardinality_below_proper [X, Y] n); qed;
+    show by cases b c;
+  qed;
+  have b : ~(X set) --> |X| c= |Y| \/ |Y| c= |X| proof assume n; show by orI2 (lem_cardinality_below_proper [Y, X] n); qed;
+  show by cases a b;
+qed;
+
+# Any two classes are comparable in size.
+lemma thm_class_size_comparable : forall X Y. X <= Y \/ Y <= X
+proof
+  take X Y;
+  cases lem_cardinality_sub_comparable [X, Y];
+  case h by orI1 (bwd (thm_class_le_iff_cardinality_sub [X, Y]) h);
+  case h by orI2 (bwd (thm_class_le_iff_cardinality_sub [Y, X]) h);
+qed;
+
+lemma thm_less_or_equal_then_less : forall X Y K. X <= Y --> Y < K --> X < K
+proof
+  take X Y K; assume l m;
+  have n : K <= X --> Bot proof
+    assume k;
+    show by negE (fwd (unfold def_card_less [Y, K]) m) (thm_card_less_eq_transitive [K, X, Y] k l);
+  qed;
+  show by bwd (unfold def_card_less [X, K]) (negI n);
+qed;
+
+lemma lem_less_is_not_above : forall X Y. X < Y --> ~(|Y| c= |X|)
+proof
+  take X Y; assume l;
+  have n : |Y| c= |X| --> Bot proof
+    assume s;
+    show by negE (fwd (unfold def_card_less [X, Y]) l) (bwd (thm_class_le_iff_cardinality_sub [Y, X]) s);
+  qed;
+  show by negI n;
+qed;
+
+# Only sets are smaller than some class.
+lemma thm_smaller_class_is_set : forall X Y. X < Y --> X set
+proof
+  take X Y; assume l;
+  have n : ~(X set) --> X set proof
+    assume n;
+    show by botE (negE (lem_less_is_not_above [X, Y] l) (lem_cardinality_below_proper [Y, X] n));
+  qed;
+  show by classical n;
+qed;
+
+# Also when Y is proper.
+lemma thm_class_less_iff_cardinality_member : forall X Y. X < Y <--> |X| in |Y|
+proof
+  take X Y;
+  parts;
+  part;
+    assume l;
+    note o = thm_set_cardinality_in_on [X] (thm_smaller_class_is_set [X, Y] l);
+    have a : Y set --> |X| in |Y| proof
+      assume t;
+      cases thm_ordinal_member_or_includes [|X|, |Y|] o (thm_set_cardinality_in_on [Y] t);
+      case m by m;
+      case m by botE (negE (lem_less_is_not_above [X, Y] l) m);
+    qed;
+    have b : ~(Y set) --> |X| in |Y| proof
+      assume n;
+      show by rewrite [lem_proper_class_without_bound [Y] (lem_not_set_is_proper [Y] n)] o;
+    qed;
+    show by cases a b;
+  qed;
+  part;
+    assume m;
+    have n : Y <= X --> Bot proof
+      assume l;
+      show by negE (thm_not_in_self [|X|]) (subE (lem_injection_implies_cardinality_inclusion [Y, X] l) m);
+    qed;
+    show by bwd (unfold def_card_less [X, Y]) (negI n);
+  qed;
+qed;

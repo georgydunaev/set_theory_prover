@@ -1,6 +1,7 @@
 (* Steps with members of a class sum (mktd1/theories/cardinal_sums.mktd1) for the SML files. *)
 use "mktd1/library/class_product_steps.ML";
 use "mktd1/theories/cardinal_sums.mktd1";
+use "mktd1/library/size_steps.ML";
 structure ClassSum = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps ClassProduct

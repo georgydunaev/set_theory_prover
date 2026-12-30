@@ -1,11 +1,15 @@
 theory MKTD1A;
-use "mktd1/library/aleph_sequence.ML";
+use "mktd1/theories/cardinal_induction_cases.mktd1";
 use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/ordinal_order.mktd1";
 use "mktd1/theories/cardinal_infinite_squares.mktd1";
 # The alephs: F(b) has the members of omega and of the successor cardinals of the earlier values F(c). Any two such sequences
 # agree on ON, so the values are those of an iteration from omega. The values are the infinite cardinals of ON.
 section "The alephs";
+
+# isAlephSequence(F): for every ordinal b, F(b) = omega u U{SuccCard(F(c)) | c in b}, written with members, so that no name
+# for the family is needed. GitLab #8253.
+definition def_aleph_sequence (F) : isAlephSequence(F) <--> (forall b. b in ON --> (forall z. z in F(b) <--> z in omega \/ (exists c. c in b /\ z in SuccCard(F(c)))));
 
 abbrevTerm Next := {p | exists x. x in ON /\ p = (x, SuccCard(x))};
 abbrevTerm Alephs := OrdIteration(Next, omega);

@@ -1,33 +1,10 @@
 theory MKTD1A;
 use "mktd1/theories/cardinal_cantor.mktd1";
+use "mktd1/theories/size_induction.mktd1";
 use "mktd1/theories/choice_along_ordinals.mktd1";
 # Let every member w of W have an ordinal rank R(w), and let K inject into no initial segment {v in W | R(v) c= R(w)}.
 # Then W <= K.
 section "Exhaustion by rank";
-
-lemma lem_least_rank_member : forall W R. (forall x. x in W --> R(x) in ON) --> (exists x. x in W) --> (exists x. x in W /\ (forall y. y in W --> R(x) c= R(y)))
-proof
-  take W R; assume r e;
-  have o : forall c. c in R[W] --> c in ON proof
-    take c; assume m;
-    obtain x where h : x in W /\ R(x) = c by andE2 (fwd (elem def_relational_image [R, W] [c]) m);
-    show by rewrite [eqSym (andE2 h)] (r [x] (andE1 h));
-  qed;
-  have i : forall x. x in W --> R(x) in R[W] proof
-    take x; assume m;
-    show by lem_value_in_image [R, W, x] m (in_set (r [x] m));
-  qed;
-  obtain w where a : w in W by e;
-  obtain c where l : c in R[W] /\ (forall y. y in R[W] --> c = y \/ c in y) by lem_nonempty_ordinal_subclass_has_least_element [R[W]] (subI o) (exI {exists z. z in R[W]} [R(w)] (i [w] a));
-  obtain x where h : x in W /\ R(x) = c by andE2 (fwd (elem def_relational_image [R, W] [c]) (andE1 l));
-  have b : forall y. y in W --> R(x) c= R(y) proof
-    take y; assume m;
-    cases use (andE2 l) [R(y)] (i [y] m);
-    case k by eqSub1 (eqTrans (andE2 h) k);
-    case k by rewrite [andE2 h] (lem_ordinal_member_is_subclass [R(y), c] (r [y] m) k);
-  qed;
-  show by exI [x] (andI (andE1 h) b);
-qed;
 
 # A chosen argument for each value.
 lemma lem_image_injects : forall F A. F[A] <= A

@@ -1,0 +1,264 @@
+theory MKTD1A;
+use "mktd1/library/universe_hierarchy_closure.ML";
+use "mktd1/theories/stage_members.mktd1";
+use "mktd1/theories/exhaustion_by_rank.mktd1";
+use "mktd1/theories/koenig_inequality.mktd1";
+use "mktd1/theories/cardinal_power_laws.mktd1";
+# The class-universes of the pedestal are the textbook Grothendieck universes with omega as a member: the classes with the
+# member omega that are transitive and closed under pairs, power classes and unions of families indexed by their members.
+# U is any class here, so the theorems also cover V.
+section "Universes as closed classes";
+
+abbrevFm Closed (U) := isTransClass(U) /\ (isPairful(U) /\ (isPowerful(U) /\ isIndexedUnionClosed(U)));
+abbrevTerm S (a) := (VStageGraph)(a);
+abbrevTerm R (x) := (SetRankGraph)(x);
+abbrevTerm On (U) := U n+ ON;
+
+lemma lem_member_of_closed_class_is_subclass : forall U x. Closed(U) --> x in U --> x c= U
+proof take U x; assume c m; show by use (fwd (unfold def_transitive_class [U]) (andE1 c)) [x] m; qed;
+
+lemma lem_closed_class_has_pairs : forall U x y. Closed(U) --> x in U --> y in U --> {x, y} in U
+proof take U x y; assume c m n; show by use (fwd (unfold def_pairful_class [U]) (andE1 (andE2 c))) [x, y] (andI m n); qed;
+
+lemma lem_closed_class_has_power_classes : forall U x. Closed(U) --> x in U --> Power(x) in U
+proof take U x; assume c m; show by use (fwd (unfold def_powerful_class [U]) (andE1 (andE2 (andE2 c)))) [x] m; qed;
+
+lemma lem_closed_class_has_smaller_sets : forall U x y. Closed(U) --> x c= y --> y in U --> x in U
+proof
+  take U x y; assume c s m;
+  note p = lem_member_of_closed_class_is_subclass [U, Power(y)] c (lem_closed_class_has_power_classes [U, y] c m);
+  show by subE p (bwd (lem_member_of_power_class [y, x]) (andI (HeredityAx [x, y] (andI s (in_set m))) s));
+qed;
+
+# If h maps S onto B, then B is contained in the union of the sets {h(s)} with s in S.
+lemma lem_closed_class_contains_small_subclasses : forall U S B. Closed(U) --> S in U --> B c= U --> B <= S --> B in U
+proof
+  take U D B; assume c m s l;
+  have e : (exists x. x in B) --> B in U proof
+    assume e;
+    obtain h where g : h class-function /\ ((forall y. y in D --> h(y) in B) /\ (forall x. x in B --> (exists y. y in D /\ h(y) = x))) by lem_surjection_from_injection [B, D] l e;
+    have p : forall y. y in D --> {h(y), h(y)} in U proof
+      take y; assume n;
+      note k = subE s (use (andE1 (andE2 g)) [y] n);
+      show by lem_closed_class_has_pairs [U, h(y), h(y)] c k k;
+    qed;
+    have q : forall y. y in D --> {h(y), h(y)} set proof take y; assume n; show by in_set (p [y] n); qed;
+    obtain F where f : F class-function /\ (Dom(F) = D /\ (forall y. y in D --> F(y) = {h(y), h(y)})) by class_function [D, y => {h(y), h(y)}] q;
+    note v = andE2 (andE2 f);
+    have i : forall z. z in F[D] --> z in U proof
+      take z; assume n;
+      obtain y where k : y in D /\ F(y) = z by andE2 (fwd (elem def_relational_image [F, D] [z]) n);
+      show by rewrite [eqTrans (eqSym (andE2 k)) (v [y] (andE1 k))] (p [y] (andE1 k));
+    qed;
+    note w = use (fwd (unfold def_indexed_union_closed [U]) (andE2 (andE2 (andE2 c)))) [D, F] (andI m (andI (andE1 f) (andI (eqSub2 (andE1 (andE2 f))) (subI i))));
+    have b : forall x. x in B --> x in Union(F[D]) proof
+      take x; assume n;
+      obtain y where k : y in D /\ h(y) = x by use (andE2 (andE2 g)) [x] n;
+      have a : F(y) set by rewrite [v [y] (andE1 k)] (q [y] (andE1 k));
+      have d : x in F(y) by rewrite [v [y] (andE1 k), eqSym (andE2 k)] (lem_upair_member_left [h(y), h(y)] (in_set (use (andE1 (andE2 g)) [y] (andE1 k))));
+      show by subE (thm_member_subclass_of_union [F[D], F(y)] (lem_value_in_image [F, D, y] (andE1 k) a)) d;
+    qed;
+    show by lem_closed_class_has_smaller_sets [U, B, Union(F[D])] c (subI b) w;
+  qed;
+  have n : ~(exists x. x in B) --> B in U proof
+    assume n;
+    have b : forall x. x in B --> x in D proof take x; assume k; show by botE (negE n (exI {exists x. x in B} [x] k)); qed;
+    show by lem_closed_class_has_smaller_sets [U, B, D] c (subI b) m;
+  qed;
+  show by cases e n;
+qed;
+
+# If k = U n+ ON is an ordinal, use the exhaustion by rank: the members of U of rank at most R(w) form a subclass of
+# Power(S(R(w))), which is a member of U. If k injected into it, k would be a member of U, hence of itself.
+lemma lem_closed_class_injects_into_its_ordinals : forall U. Closed(U) --> U <= On(U)
+proof
+  take U; assume c;
+  note w = andI (andE1 c) (andE2 (andE2 c));
+  cases lem_ordinal_class_cases [On(U)] (lem_transitive_inter_ordinals_is_ordinal [U] (andE1 c));
+  case o;
+    note rm = fwd (unfold def_maps_into [SetRankGraph, U, U]) (lem_closed_class_contains_ranks [SetRankGraph, VStageGraph, U] (andI thm_set_rank_graph_laws w));
+    note sm = fwd (unfold def_maps_into [VStageGraph, On(U), U]) (lem_closed_class_contains_stages [VStageGraph, U] (andI thm_von_neumann_stage_graph_laws w));
+    have r : forall x. x in U --> R(x) in ON proof take x; assume m; show by andE1 (andE1 (thm_set_rank_is_least_stage [x] (in_set m))); qed;
+    have n : forall x. x in U --> ~(On(U) <= {v | v in U /\ R(v) c= R(x)}) proof
+      take x; assume m;
+      note ro = r [x] m;
+      note si = sm [R(x)] (bwd (lem_member_of_intersection [U, ON, R(x)]) (andI (rm [x] m) ro));
+      have b : forall v. v in {v | v in U /\ R(v) c= R(x)} --> v in Power(S(R(x))) proof
+        take v; assume h;
+        note k = andE2 (fwd (compr [{v | v in U /\ R(v) c= R(x)}] [v]) h);
+        have q : forall z. z in v --> z in S(R(x)) proof
+          take z; assume zv;
+          show by subE (thm_von_neumann_stage_monotone [R(v), R(x)] (r [v] (andE1 k)) ro (andE2 k)) (subE (andE2 (andE1 (thm_set_rank_is_least_stage [v] (in_set h)))) zv);
+        qed;
+        show by bwd (lem_member_of_power_class [S(R(x)), v]) (andI (in_set h) (subI q));
+      qed;
+      note g = lem_closed_class_has_smaller_sets [U, {v | v in U /\ R(v) c= R(x)}, Power(S(R(x)))] c (subI b) (lem_closed_class_has_power_classes [U, S(R(x))] c si);
+      have a : On(U) <= {v | v in U /\ R(v) c= R(x)} --> Bot proof
+        assume l;
+        have d : forall z. z in On(U) --> z in U proof take z; assume h; show by andE1 (fwd (lem_member_of_intersection [U, ON, z]) h); qed;
+        note k = lem_closed_class_contains_small_subclasses [U, {v | v in U /\ R(v) c= R(x)}, On(U)] c g (subI d) l;
+        show by negE (thm_not_in_self [On(U)]) (bwd (lem_member_of_intersection [U, ON, On(U)]) (andI k o));
+      qed;
+      show by negI a;
+    qed;
+    show by thm_exhaustion_by_rank [On(U), U, SetRankGraph] o r n;
+  qed;
+  case e;
+    have b : forall x. x in U --> x in V proof take x; assume m; show by thm_set_in_universal_class [x] (in_set m); qed;
+    show by rewrite [e] (thm_card_less_eq_transitive [U, V, ON] (thm_subclass_implies_card_less_eq [U, V] (subI b)) thm_universe_injects_into_ordinals);
+  qed;
+qed;
+
+# If B c= U is smaller than U, then |B| is in U n+ ON. No member B of U is as large as U, because Power(B) c= U.
+lemma thm_closed_class_is_tight : forall U. Closed(U) --> isTight(U)
+proof
+  take U; assume c;
+  note i = fwd (thm_class_le_iff_cardinality_sub [U, On(U)]) (lem_closed_class_injects_into_its_ordinals [U] c);
+  have t : forall B. B c= U --> (B < U <--> B in U) proof
+    take B; assume s;
+    parts;
+    part;
+      assume l;
+      note m = subE i (fwd (thm_class_less_iff_cardinality_member [B, U]) l);
+      have d : |On(U)| c= On(U) proof
+        cases lem_ordinal_class_cases [On(U)] (lem_transitive_inter_ordinals_is_ordinal [U] (andE1 c));
+        case o by lem_ordinal_cardinality_sub [On(U)] o;
+        case e by rewrite [e] (thm_cardinality_sub_ordinals [ON]);
+      qed;
+      note k = andE1 (fwd (lem_member_of_intersection [U, ON, |B|]) (subE d m));
+      show by lem_closed_class_contains_small_subclasses [U, |B|, B] c k s (lem_class_injects_into_cardinality [B]);
+    qed;
+    part;
+      assume m;
+      note p = thm_subclass_implies_card_less_eq [Power(B), U] (lem_member_of_closed_class_is_subclass [U, Power(B)] c (lem_closed_class_has_power_classes [U, B] c m));
+      have n : U <= B --> Bot proof
+        assume l;
+        show by negE (thm_cantor_no_injection [B] (in_set m)) (thm_card_less_eq_transitive [Power(B), U, B] p l);
+      qed;
+      show by bwd (unfold def_card_less [B, U]) (negI n);
+    qed;
+  qed;
+  show by bwd (unfold def_tight_class [U]) t;
+qed;
+
+# A class-universe U is closed under the union Y of the values f(i) with i in d. Otherwise U would inject into Y. With the
+# class I of these values, each member of I is then smaller than Y, so Y < Functions(I, Y) by thm_koenig_cofinality. But a
+# function g from I to Y has a code in U: the class of the pairs opairK(x, g(x)), which is not larger than I.
+# [WHY] opairK, because its closure in U follows from closure under pairs.
+abbrevTerm Code (g) := {z | exists i. i in I /\ z = opairK(i, (g)(i))};
+lemma lem_code_of_function : forall U I Y g. (U class-preuniverse) --> I set --> I < U --> I c= U --> Y c= U --> g in Functions(I, Y) --> Code(g) in U
+proof
+  take U I Y g; assume u t l s y m;
+  note h = fwd (unfold def_class_preuniverse [U]) u;
+  note pr = fwd (unfold def_pairful_class [U]) (andE2 h);
+  note v = andE2 (andE2 (lem_member_of_functions [I, Y, g] m));
+  have k : forall x. x in I --> opairK(x, g(x)) in U proof
+    take x; assume n;
+    note a = subE s n;
+    note b = subE y (v [x] n);
+    show by rewrite [unfold def_kuratowski_pair [x, g(x)]] (pr [{x, x}, {x, g(x)}] (andI (pr [x, x] (andI a a)) (pr [x, g(x)] (andI a b))));
+  qed;
+  have q : forall x. x in I --> opairK(x, g(x)) set proof take x; assume n; show by in_set (k [x] n); qed;
+  obtain F where f : F class-function /\ (Dom(F) = I /\ (forall x. x in I --> F(x) = opairK(x, g(x)))) by class_function [I, x => opairK(x, g(x))] q;
+  have b : forall z. z in Code(g) --> z in F[I] proof
+    take z; assume n;
+    obtain x where e : x in I /\ z = opairK(x, g(x)) by andE2 (fwd (compr [Code(g)] [z]) n);
+    note j = use (andE2 (andE2 f)) [x] (andE1 e);
+    have a : F(x) set by rewrite [j] (q [x] (andE1 e));
+    show by rewrite [eqTrans (andE2 e) (eqSym j)] (lem_value_in_image [F, I, x] (andE1 e) a);
+  qed;
+  have c : forall z. z in Code(g) --> z in U proof
+    take z; assume n;
+    obtain x where e : x in I /\ z = opairK(x, g(x)) by andE2 (fwd (compr [Code(g)] [z]) n);
+    show by rewrite [andE2 e] (k [x] (andE1 e));
+  qed;
+  note w = thm_card_less_eq_transitive [Code(g), F[I], I] (thm_subclass_implies_card_less_eq [Code(g), F[I]] (subI b)) (lem_image_injects [F, I]);
+  show by fwd (use (fwd (unfold def_tight_class [U]) (andE2 (andE2 (andE1 h)))) [Code(g)] (subI c)) (thm_less_or_equal_then_less [Code(g), I, U] w l);
+qed;
+
+lemma lem_functions_have_codes : forall U I Y. (U class-preuniverse) --> I set --> I < U --> I c= U --> Y c= U --> Functions(I, Y) <= U
+proof
+  take U I Y; assume u t l s y;
+  have r : forall g. g in Functions(I, Y) --> Code(g) in U proof take g; assume m; show by lem_code_of_function [U, I, Y, g] u t l s y m; qed;
+  have i : forall g h. g in Functions(I, Y) --> h in Functions(I, Y) --> Code(g) = Code(h) --> g = h proof
+    take g h; assume m n e;
+    have w : forall x. x in I --> g(x) = h(x) proof
+      take x; assume o;
+      note a = in_set (use (andE2 (andE2 (lem_member_of_functions [I, Y, g] m))) [x] o);
+      note k = bwd (compr [Code(g)] [opairK(x, g(x))]) (andI (lem_kuratowski_pair_set [x, g(x)] (andI (in_set o) a)) (exI [x] (andI o (refl [opairK(x, g(x))]))));
+      obtain z where q : z in I /\ opairK(x, g(x)) = opairK(z, h(z)) by andE2 (fwd (compr [Code(h)] [opairK(x, g(x))]) (subE (eqSub1 e) k));
+      note b = in_set (use (andE2 (andE2 (lem_member_of_functions [I, Y, h] n))) [z] (andE1 q));
+      note j = lem_kuratowski_pair_injective [x, g(x), z, h(z)] (andI (andI (in_set o) a) (andI (in_set (andE1 q)) b)) (andE2 q);
+      have d : h(z) = h(x) by rewrite [andE1 j] (refl [h(z)]);
+      show by eqTrans (andE2 j) d;
+    qed;
+    show by thm_functions_extensional [I, Y, g, h] (andI m n) w;
+  qed;
+  show by injection [Functions(I, Y), U, g => Code(g)] r i;
+qed;
+
+lemma thm_class_universe_indexed_union_closed : forall U. U class-universe --> isIndexedUnionClosed(U)
+proof
+  take U; assume q;
+  note u = andE2 (fwd (unfold def_class_universe [U]) q);
+  note h = fwd (unfold def_class_preuniverse [U]) u;
+  note tr = fwd (unfold def_transitive_class [U]) (andE1 (andE1 (andE1 h)));
+  note ti = fwd (unfold def_tight_class [U]) (andE2 (andE2 (andE1 h)));
+  have c : forall D F. D in U /\ (F class-function /\ (D c= Dom(F) /\ F[D] c= U)) --> Union(F[D]) in U proof
+    take D F; assume a;
+    note s = andE2 (andE2 (andE2 a));
+    have y : forall z. z in Union(F[D]) --> z in U proof
+      take z; assume m;
+      obtain x where k : x in F[D] /\ z in x by andE2 (fwd (elem def_unary_union [F[D]] [z]) m);
+      show by subE (tr [x] (subE s (andE1 k))) (andE2 k);
+    qed;
+    note l = thm_less_or_equal_then_less [F[D], D, U] (lem_image_injects [F, D]) (bwd (ti [D] (tr [D] (andE1 a))) (andE1 a));
+    note t = thm_set_image [F, D] (in_set (andE1 a));
+    have n : U <= Union(F[D]) --> Bot proof
+      assume j;
+      have w : forall x. x in F[D] --> x < Union(F[D]) proof
+        take x; assume m;
+        have p : Union(F[D]) <= x --> Bot proof
+          assume i;
+          note d = bwd (ti [x] (tr [x] (subE s m))) (subE s m);
+          show by negE (fwd (unfold def_card_less [x, U]) d) (thm_card_less_eq_transitive [U, Union(F[D]), x] j i);
+        qed;
+        show by bwd (unfold def_card_less [x, Union(F[D])]) (negI p);
+      qed;
+      note g = thm_koenig_cofinality [F[D], Union(F[D])] (andI t (eqSub1 (refl [Union(F[D])]))) w;
+      note i = lem_functions_have_codes [U, F[D], Union(F[D])] u t l s (subI y);
+      show by negE (fwd (unfold def_card_less [Union(F[D]), Functions(F[D], Union(F[D]))]) g) (thm_card_less_eq_transitive [Functions(F[D], Union(F[D])), U, Union(F[D])] i j);
+    qed;
+    show by fwd (ti [Union(F[D])] (subI y)) (bwd (unfold def_card_less [Union(F[D]), U]) (negI n));
+  qed;
+  show by bwd (unfold def_indexed_union_closed [U]) c;
+qed;
+
+lemma thm_class_universe_eq_von_neumann_stage : forall U. U class-universe --> U = S(On(U))
+proof
+  take U; assume u;
+  show by andE2 (lem_indexed_union_closed_universe_eq_stage [VStageGraph, SetRankGraph, U] (andI thm_von_neumann_stage_graph_laws (andI thm_set_rank_graph_laws (andI u (thm_class_universe_indexed_union_closed [U] u)))));
+qed;
+
+lemma thm_class_universe_iff_grothendieck : forall U. U class-universe <--> omega in U /\ Closed(U)
+proof
+  take U;
+  parts;
+  part;
+    assume u;
+    note h = fwd (unfold def_class_universe [U]) u;
+    note p = fwd (unfold def_class_preuniverse [U]) (andE2 h);
+    show by andI (andE1 h) (andI (andE1 (andE1 (andE1 p))) (andI (andE2 p) (andI (andE1 (andE2 (andE1 p))) (thm_class_universe_indexed_union_closed [U] u))));
+  qed;
+  part;
+    assume h;
+    note c = andE2 h;
+    have y : forall B. B in U --> (forall X. X c= B --> X in U) proof
+      take B; assume m;
+      show forall X. X c= B --> X in U proof take X; assume s; show by lem_closed_class_has_smaller_sets [U, X, B] c s m; qed;
+    qed;
+    note a = andI (andE1 c) (bwd (unfold def_hereditary_class [U]) y);
+    note b = andI (andE1 (andE2 (andE2 c))) (thm_closed_class_is_tight [U] c);
+    show by bwd (unfold def_class_universe [U]) (andI (andE1 h) (bwd (unfold def_class_preuniverse [U]) (andI (andI a b) (andE1 (andE2 c)))));
+  qed;
+qed;

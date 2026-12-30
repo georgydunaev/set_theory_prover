@@ -1,0 +1,75 @@
+theory MKTD1A;
+use "mktd1/theories/set_rank.mktd1";
+use "mktd1/theories/omega_ordinal.mktd1";
+use "mktd1/library/ordinal_induction.ML";
+use "mktd1/theories/ordinal_order.mktd1";
+# Members of the stages of the cumulative hierarchy, at ordinals of ON.
+section "Members of the stages";
+abbrevTerm S (a) := (VStageGraph)(a);
+abbrevTerm Below := {a | a c= S(a)};
+abbrevTerm Outside := {a | ~(a in S(a))};
+
+lemma thm_subclass_of_earlier_stage : forall a b x. a in ON --> b in a --> x c= S(b) --> x set --> x in S(a)
+proof
+  take a b x; assume o m s t;
+  note p = bwd (lem_member_of_power_class [S(b), x]) (andI t s);
+  note q = lem_power_set_from_tarski [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o m));
+  show by lem_member_of_later_stage [VStageGraph, a, b, x] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [a] o) m p q;
+qed;
+
+lemma lem_stage_member_below : forall a x. a in ON --> x in S(a) --> (exists b. b in a /\ x c= S(b))
+proof
+  take a x; assume o m;
+  obtain b where h : b in a /\ (x in Power(S(b)) /\ Power(S(b)) set) by lem_member_of_stage [VStageGraph, a, x] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [a] o) m;
+  show by exI [b] (andI (andE1 h) (thm_power_member_subclass [S(b), x] (andE1 (andE2 h))));
+qed;
+
+lemma thm_von_neumann_stage_monotone : forall a b. a in ON --> b in ON --> a c= b --> S(a) c= S(b)
+proof
+  take a b; assume o q s;
+  show by lem_stage_monotone [VStageGraph, a, b] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [a] o) (lem_member_of_ordinals_is_ordinal [b] q) s;
+qed;
+
+lemma lem_ordinal_sub_stage : forall a. a in ON --> a c= S(a)
+proof
+  have g : forall k. k in ON --> (forall z. z in k --> z in Below) --> k in Below proof
+    take k; assume o h;
+    have s : forall z. z in k --> z in S(k) proof
+      take z; assume m;
+      show by thm_subclass_of_earlier_stage [k, z, z] o m (andE2 (fwd (compr [Below] [z]) (h [z] m))) (in_set m);
+    qed;
+    show by bwd (compr [Below] [k]) (andI (in_set o) (subI s));
+  qed;
+  show forall a. a in ON --> a c= S(a) proof
+    take a; assume o;
+    show by andE2 (fwd (compr [Below] [a]) (subE (lem_ordinal_induction [Below] g) o));
+  qed;
+qed;
+
+# Otherwise a c= VStageGraph(b) for some b in a, and b would belong to VStageGraph(b).
+lemma lem_ordinal_not_in_its_stage : forall a. a in ON --> ~(a in S(a))
+proof
+  have g : forall k. k in ON --> (forall z. z in k --> z in Outside) --> k in Outside proof
+    take k; assume o h;
+    have n : k in S(k) --> Bot proof
+      assume m;
+      obtain b where q : b in k /\ k c= S(b) by lem_stage_member_below [k, k] o m;
+      show by negE (andE2 (fwd (compr [Outside] [b]) (h [b] (andE1 q)))) (subE (andE2 q) (andE1 q));
+    qed;
+    show by bwd (compr [Outside] [k]) (andI (in_set o) (negI n));
+  qed;
+  show forall a. a in ON --> ~(a in S(a)) proof
+    take a; assume o;
+    show by andE2 (fwd (compr [Outside] [a]) (subE (lem_ordinal_induction [Outside] g) o));
+  qed;
+qed;
+
+# VStageGraph(omega), the class of the hereditarily finite sets, does not contain omega.
+lemma thm_hf_not_class_universe : ~(S(omega) class-universe)
+proof
+  have n : S(omega) class-universe --> Bot proof
+    assume u;
+    show by negE (lem_ordinal_not_in_its_stage [omega] thm_omega_in_ordinals) (andE1 (fwd (unfold def_class_universe [S(omega)]) u));
+  qed;
+  show by negI n;
+qed;
