@@ -253,6 +253,18 @@ struct
 
   fun pairwise_distinct [] = []
     | pairwise_distinct (x :: rest) = List.map (fn y => Distinct (x, y)) rest @ pairwise_distinct rest
+  (* The only function that writes a definition: the name is new, and is entered, in one step.
+     [WHY] GitHub #317: when define tested the name and entered it later, two threads could both pass the test, one name had two
+     definitions, and falsity followed. The symbol comes first: after an interruption in between, the name is used up and
+     has no definition. Threads are an addition of Poly/ML; Standard ML without them needs no lock. *)
+  local val lock = Thread.Mutex.mutex () in
+    fun enter (d as {name, args, result, ...} : definition) : unit =
+      ThreadLib.protect lock (fn () =>
+        if symbol_of name <> NONE then raise MKTDS ("defined before: " ^ name)
+        else
+          (enter_symbol {name = name, vars = 0, args = Fixed (List.map (fn _ => Term) args), result = result};
+           defined := d :: !defined; Array.update (by_name, place name, d :: Array.sub (by_name, place name)))) ()
+  end
   (* [WHY] What is free in the body is an argument, so the new symbol can be eliminated. *)
   fun define (d as {name, args, body, result}) =
     let
@@ -265,9 +277,7 @@ struct
         | Sub _ => false
     in
       if symbol_of name <> NONE then raise MKTDS ("defined before: " ^ name)
-      else if distinct args andalso sort_of body = result andalso ok [] body then
-        (defined := d :: !defined; Array.update (by_name, place name, d :: Array.sub (by_name, place name));
-         enter_symbol {name = name, vars = 0, args = Fixed (List.map (fn _ => Term) args), result = result})
+      else if distinct args andalso sort_of body = result andalso ok [] body then enter d
       else raise MKTDS ("not a definition: " ^ name)
     end
   (* [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured and

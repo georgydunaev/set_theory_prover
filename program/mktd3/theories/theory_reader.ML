@@ -34,8 +34,9 @@ struct
       | Arrow => "->" | DArrow => "=>" | Star => "*" | Equals => "=" | Semi => ";"
       | Word w => w | Num n => IntInf.toString n
 
+  (* [WHY] No %: the pedestal names the parameters of a definition %0, %1, ..., and printed text shall not mix them with names of the file (GitHub #316). *)
   fun isNameChar (c : char) : bool =
-    Char.isAlphaNum c orelse c = #"_" orelse c = #"'" orelse c = #"%"
+    Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
 
   fun allDigits (s : string) : bool = List.all Char.isDigit (String.explode s)
 

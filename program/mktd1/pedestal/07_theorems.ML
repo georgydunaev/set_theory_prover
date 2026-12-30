@@ -541,9 +541,11 @@ struct
           | _ => List.app go (prev_proofs q))
     in go p end
 
+  (* [WHY] One thread at a time (GitHub #317): with two theorems of one name, InT and the footprints would read the proof of the other one. *)
+  local val lock = Thread.Mutex.mutex () in fun alone (f : unit -> unit) : unit = ThreadLib.protect lock f () end
   fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
     (closed_proof ("Thm.name_theorem: " ^ nm) pr;
-     (case find_named nm of
+     alone (fn () => case find_named nm of
           SOME e =>
             if #stmt e = st then ()
             else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
