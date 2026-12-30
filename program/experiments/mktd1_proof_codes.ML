@@ -23,9 +23,10 @@ in
       val start = Time.now ()
       val {D,member,...} = axiomClass ("axioms_of_" ^ #1 p) axioms
       val _ = print ("#  the class of the axioms: " ^ seconds start ^ " s\n")
-      val made = ref 0
+      val made = ref 0 and parts = ref 0
       fun keep nm th =
         let val n = size th
+            val nm = if nm = "part" then (parts := !parts + 1; "part_" ^ Int.toString (!parts)) else nm
         in made := !made + n; print ("#    " ^ nm ^ ": " ^ seconds start ^ " s, result " ^ Int.toString n ^ " nodes, trees "
              ^ Int.toString (#trees (statistics ())) ^ "\n"); ThmWithPrf.name_theorem ("derivable_" ^ #1 p ^ "_" ^ nm) th end
       val v = #proof (translate {D = D,member = member,keep = keep}) (#1 p) (#2 p)

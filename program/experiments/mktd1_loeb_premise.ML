@@ -1,4 +1,4 @@
-(* The premise of Loeb's theorem for one list l, from the state that mktd1_closure_list.sh saves (GitHub #111). Result:
+(* The premise of Loeb's theorem for one list l, from the state that mktd1_loeb_second_list.sh saves (GitHub #111). Result:
      thm_closure_of_the_list          DerivesClosure(ContextMembers(l)),
      thm_loeb_steps_of_the_list       DerivesLoebSteps(l,k), where k is a code term of l,
      thm_loeb_of_the_list             Loeb's theorem for l,
@@ -64,12 +64,33 @@ in
              SOME (code,th) => rw (eqTrans (writtenOut code) (eqSym eq)) (provable (D,p)) th
            | NONE => err "a closed formula without a proof" end)
   (* |- (s,t) in CodeTermPairs, for a term s written with pairs, the empty set and tags, and the constant t for its code *)
+  (* [WHY] Each one is named, and its proof released: a code has thousands of parts, and each formula inside cites them again. The tree of a pair is
+     made from the trees of its parts, and the constant is put in by a lemma: treeOfTerm and rw read the whole code for each of its parts. *)
+  val factCount = ref 0
+  local
+    val treesOfFacts = Array.array (65536,[])
+    fun place c = case c of
+        EInject (HC (CpSymbol (s,_,_))) => (CharVector.foldl (fn (x,h) => (h * 31 + ord x) mod 65536) 0 s,s) | _ => err "a code without a constant"
+    fun treeAt fact = let val (i,s) = place (codeTermOf fact) in
+      case List.find (fn (z,_) => z = s) (Array.sub (treesOfFacts,i)) of SOME (_,t) => t | NONE => err "a code term without a tree" end
+    val sameCodeTerm = ThmWithPrf.name_theorem "lem_code_term_of_same_code" (generalize (vari "s") (fn s => generalize (vari "t") (fn t => generalize (vari "c") (fn c =>
+      impI (suppose [Eq t c] (isCodeTerm (s,t)) (fn h => rw (hyp [Eq t c] (Eq t c)) (isCodeTerm (s,c)) h))))))
+    fun atTree s stops tree fact =
+      let val c = treeCode tree val (i,name) = place c
+      in Array.update (treesOfFacts,i,(name,tree) :: Array.sub (treesOfFacts,i));
+         use (use (allE sameCodeTerm [s,codeTermOf fact,c]) (sameCode stops (codeTermOf fact,c))) fact end
+  in
   val termFact = tabulated (fn go => fn s =>
-    let
-      fun ofTerm stops fact = let val c = treeCode (treeOfTerm s) in rw (sameCode stops (codeTermOf fact,c)) (isCodeTerm (s,c)) fact end
-    in if s = emp then ofTerm [] (ruleAt 0 [] []) else case List.find (fn i => s = num i) (List.tabulate (lastTag,fn i => i + 1)) of
-         SOME i => ofTerm [] (tagTerm i)
-       | NONE => let val (a,b) = pairParts s val (fa,fb) = (go a,go b) in ofTerm [codeTermOf fa,codeTermOf fb] (pairTerm fa fb) end end)
+    if s = emp then atTree s [] (treeOfTerm s) (ruleAt 0 [] []) else case List.find (fn i => s = num i) (List.tabulate (lastTag,fn i => i + 1)) of
+         SOME i => atTree s [] (treeOfTerm s) (tagTerm i)
+       | NONE =>
+           let
+             val (a,b) = pairParts s val (fa,fb) = (go a,go b)
+             val symbol = case s of EInject (HC (CpSymbol (z,_,_))) => z | _ => err "a pair without a symbol"
+           in factCount := !factCount + 1;
+              finished ("lem_inside_term_" ^ Int.toString (!factCount))
+                (atTree s [codeTermOf fa,codeTermOf fb] (operatorTree symbol [treeAt fa,treeAt fb]) (pairTerm fa fb)) end)
+  end
   (* |- z in DerivedCodeTermPairs(D), for the code term z of the empty set or of a tag, by the theorem that z, written out, is in CodeTermPairs *)
   val derivedPair = remembered (fn z => z) (fn z =>
     let
@@ -103,25 +124,34 @@ in
   val kTree = termWithCode (k,use (allE thm_code_term_is_term [list,k]) kTerm)
   val membersTree = operatorTree "ContextMembers" [kTree]
   fun insideTheorem s i = #instance translation membersTree (#named translation (s ^ Int.toString i))
-  (* the derivation of the formula number i "c is provable" inside; its premise, that c' is provable, by D3 *)
+  (* the derivation of the formula number i "c is provable" inside; its premise, that c is provable, by D3 *)
   fun insideCode closure i =
     let
-      val c = List.nth (codes,i) val eq = writtenOut c val c' = sideOf eq val fact = termFact c' val t = codeTermOf fact
-      val h = forList (provable (X,c')) (rw eq (provable (D,c')) (closedFormula c))
-      val d3 = use (use (use (allE thm_provable_is_provable [list,k,c',t]) closure) (both kTerm fact)) h
+      val c = List.nth (codes,i) val eq = writtenOut c val written = termFact (sideOf eq) val t = codeTermOf written
+      (* [WHY] D3 at c, not at the code written out: that one has up to millions of symbols, and each step would copy it. *)
+      val fact = finished ("lem_inside_code_term_" ^ Int.toString i) (rw (eqSym eq) (isCodeTerm (c,t)) written)
+      val h = forList (provable (X,c)) (closedFormula c)
+      val d3 = use (use (use (allE thm_provable_is_provable [list,k,c,t]) closure) (both kTerm fact)) h
       val step = insideTheorem "lem_inside_code_" i
       val (p,_) = implicationParts (formulaOf step)
       val given = provableCode (membersCode k,t)
       val th = rw (sameCode [k,t] (given,treeCode p)) (provable (D,treeCode p)) (forConstant (provable (D,given)) d3)
+      val th = finished ("lem_inside_given_" ^ Int.toString i) th
     in #apply translation step (#ofCode translation p th) end
-  (* all of them, and then the steps for the predicates; the last one is DerivesClosure *)
-  fun insideClosure closure =
+  val codesInside = ref []
+  (* The first one: the list satisfies DerivesClosure. The second one: all closed formulas inside, 12 s for each; those in the table are not made again. *)
+  fun closureOfTheList () = named "thm_closure_of_the_list" (premise (fn () => err "no premise inside here") (derivesClosure X))
+  fun prepare () =
+    let val closure = closureOfTheList ()
+    in List.app (fn (i,_) => if List.exists (fn (j,_) => j = i) (!codesInside) then () else
+         (codesInside := (i,insideCode closure i) :: !codesInside; #forget translation ();
+          if i mod 10 = 0 then say ("  inside " ^ Int.toString i ^ ": " ^ seconds start ^ " s, peak " ^ peak ()) else ())) (SyntaxStepShapeKit.indexed codes) end
+  (* then the steps for the predicates; the last one is DerivesClosure *)
+  fun insideClosure () =
     let
-      val known = ref []
+      val known = ref (map (fn (_,v) => (treeNumber (formulaOf v),v)) (!codesInside))
       fun add v = (known := (treeNumber (formulaOf v),v) :: !known; v)
       fun find t = Option.map #2 (List.find (fn (n,_) => n = treeNumber t) (!known))
-      val () = List.app (fn (i,_) => ignore (add (insideCode closure i))) (SyntaxStepShapeKit.indexed codes)
-      val () = say ("  the closed formulas inside: " ^ seconds start ^ " s")
       fun steps v left = if left = 0 then v else
         let val (p,_) = implicationParts (formulaOf v)
         in case find p of SOME d => steps (#apply translation v d) (left - 1) | NONE => err "a premise inside without a derivation" end
@@ -132,8 +162,8 @@ in
 
   fun assemble () =
     let
-      val closure = named "thm_closure_of_the_list" (premise (fn () => err "no premise inside here") (derivesClosure X))
-      val inside = named "thm_closure_inside_the_list" (insideClosure closure)
+      val closure = closureOfTheList () val () = prepare ()
+      val inside = named "thm_closure_inside_the_list" (insideClosure ())
       val steps = named "thm_loeb_steps_of_the_list" (premise (fn () => inside) (derivesLoebSteps (list,k)))
       val loeb = named "thm_loeb_of_the_list" (generalize (vari "p") (fn p => generalize (vari "t") (fn t =>
         let val all = allE thm_loeb [list,k,p,t]
@@ -149,4 +179,5 @@ in
   and at' h th = lift (gl_of h) th
 end
 end;
-val () = ignore (LoebPremiseExperiment.assemble ());
+(* mktd1_loeb_second_list.sh saves the state now, and calls assemble in the next piece *)
+val () = LoebPremiseExperiment.prepare ();

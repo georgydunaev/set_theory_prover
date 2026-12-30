@@ -727,6 +727,12 @@ fun universe_intro
 (*     verified at load time via Thm.checkPipeline and Thm.slow_check)        *)
 (* -------------------------------------------------------------------------- *)
 
+(* the proof of th proves its statement, for the pipeline and for the slow checker *)
+fun proved_twice (th : Thm) : bool =
+  let fun proved_by check = Thm.Stmt_Expression (check (Thm.prf th)) = Thm.Stmt_Expression th
+  in proved_by (#1 o Thm.checkPipeline) andalso proved_by Thm.slow_check end
+fun verified_twice message th = if proved_twice th then () else raise Fail message
+
 val (
   u_universe_ctx_omega_in_thm,
   u_universe_ctx_transitive_thm,
@@ -805,15 +811,7 @@ val (
     val th_fa_pairf_unf = close_forall_u th_ctx_pairf_unf
 
     (* 6e. Verify all 23 derivations through both Thm.checkPipeline and Thm.slow_check *)
-    fun verify_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Grothendieck Universe general theorem verification failed"
-      end
+    val verify_thm = verified_twice "Grothendieck Universe general theorem verification failed"
 
     val _ = List.app verify_thm [
       th_ctx_omega,
@@ -918,15 +916,7 @@ val (
 
     (* 7b. Verify the 18 conservative definition witnesses
            at load time via both Thm.checkPipeline and Thm.slow_check *)
-    fun verify_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Conservative definition witness verification failed"
-      end
+    val verify_thm = verified_twice "Conservative definition witness verification failed"
 
     val _ = List.app verify_thm [
       th_proper_def,
@@ -1164,15 +1154,7 @@ val (
     val th_succ_omega = inst (EInject (HLO (VClass eOmega))) th_succ
     val th_lim_omega = inst (EInject (HLO (VClass eOmega))) th_lim
 
-    fun verify_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Ordinal definition or specialization theorem check failed"
-      end
+    val verify_thm = verified_twice "Ordinal definition or specialization theorem check failed"
 
     val _ = List.app verify_thm [
       th_succ,
@@ -1549,15 +1531,7 @@ val (
     val th_exp_2 = and_elim1_I th_exp_23
     val th_exp_3 = and_elim2_I th_exp_23
 
-    fun verify_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Ordinal arithmetic law theorem verification failed"
-      end
+    val verify_thm = verified_twice "Ordinal arithmetic law theorem verification failed"
 
     val _ = List.app verify_thm [
       th_add_def,
@@ -1719,15 +1693,7 @@ val (
     val th_mul_g_iff = inst loAddG (inst loMulG th_mul_laws_def)
     val th_exp_g_iff = inst loMulG (inst loExpG th_exp_laws_def)
 
-    fun verify_closed_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Transfinite recursion operator graph theorem verification failed"
-      end
+    val verify_closed_thm = verified_twice "Transfinite recursion operator graph theorem verification failed"
 
     val _ = List.app verify_closed_thm [
       th_add_g,
@@ -1877,15 +1843,7 @@ val (
     val th_fa_eu_to_uniq_unf = close_forall_A th_ctx_uniq_unf
     val th_fa_eu_to_amo = close_forall_A th_ctx_amo
 
-    fun verify_thm (th : Thm) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "AtMostOneMember / ExistsUniqueMember theorem verification failed"
-      end
+    val verify_thm = verified_twice "AtMostOneMember / ExistsUniqueMember theorem verification failed"
 
     val _ = List.app verify_thm [
       th_amo_def,
@@ -1920,14 +1878,7 @@ structure IncompletenessMKTD1APedestal = IncompletenessMKTD1APedestalFn(
     type truth_expression = Truth.Expression
     type pedestal_thm = Thm
 
-    fun verify_pedestal_thm (th : Thm) : bool =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-        Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th
-      end
+    fun verify_pedestal_thm (th : Thm) : bool = proved_twice th
 
     val fm_4_03 = conecessitation_def_entry_fm
 
@@ -1961,14 +1912,7 @@ val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1APedestal.thm_4_03_
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
 
 fun verify_meta_or_incompleteness_opt_prf (SOME th : Thm option) : unit =
-      let
-        val (checked, _) = Thm.checkPipeline (Thm.prf th)
-        val slow_checked = Thm.slow_check (Thm.prf th)
-      in
-        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
-           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Meta/Incompleteness entry proof verification failed"
-      end
+      verified_twice "Meta/Incompleteness entry proof verification failed" th
   | verify_meta_or_incompleteness_opt_prf NONE =
       raise Fail "Missing SOME (...) proof on Section 4/5 entry";
 

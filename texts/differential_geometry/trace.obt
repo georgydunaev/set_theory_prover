@@ -8,7 +8,7 @@
 #   IsOrthonormalBasis           also g(e(i), e(i))^2 = 1: the generalized orthonormal bases of the notes, with the signs g(e(i), e(i))
 #
 # Main statements: trace_same_frames, trace_carried (B M = M A), trace_orthogonal (formula (3.10)), trace_of_identity.
-# [WHY] The space E is arbitrary: the type checker gives up on K^n with a recursion inside. That an orthonormal basis exists is not proved here.
+# [WHY] The space E is arbitrary: the type checker gives up on K^n with a recursion inside. An orthonormal basis exists: orthonormal_basis.obt.
 use "../analysis/partial_derivative.obt";
 
 # ---- finite sums ----

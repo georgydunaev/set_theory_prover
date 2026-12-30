@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
-# program/experiments/mktd1_closure_list.sh -- one piece of the proof that DerivesClosure holds for the list of T (GitHub #38), or, with
-# CLOSURE_LIST=loeb, that the premise of Löb's theorem holds for a list (GitHub #111).
+# program/experiments/mktd1_closure_list.sh -- one piece of the proof that DerivesClosure holds for the list of T (GitHub #38).
+# The premise of Löb's theorem for a list (GitHub #111): mktd1_loeb_second_list.sh.
 #
 #   bash program/experiments/mktd1_closure_list.sh [SECONDS]     # default 180: work that long, then save the state and stop
 #   bash program/experiments/mktd1_closure_list.sh assemble      # when nothing is left: the theorem from its parts
 #
-# Before the first call: bash tools/heap_debug.sh save. The state is in build/heap/closure/ or build/heap/loeb/, piece.0.state after the first call, then piece.1.state, ...; the
+# Before the first call: bash tools/heap_debug.sh save. The state is in build/heap/closure/, piece.0.state after the first call, then piece.1.state, ...; the
 # last one holds everything, and the one before it is deleted.
 # [WHY] The state depends on the Poly/ML binary and on the state of heap_debug.sh; do not save that one again while this work goes on.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-case "${CLOSURE_LIST:-closure}" in
-  closure) DIR="${REPO}/build/heap/closure"; LOAD='use "experiments/mktd1_closure_list.ML"'; STRUCTURE=ClosureListExperiment ;;
-  loeb) DIR="${REPO}/build/heap/loeb"; LOAD='use "experiments/mktd1_loeb_list.ML"'; STRUCTURE=LoebListExperiment ;;
-  *) echo "CLOSURE_LIST is closure or loeb" >&2; exit 2 ;;
-esac
+DIR="${REPO}/build/heap/closure"; LOAD='use "experiments/mktd1_closure_list.ML"'; STRUCTURE=ClosureListExperiment
 mkdir -p "${DIR}"
 WHAT="${1:-180}"
 HEAP="${CLOSURE_MAXHEAP:-8000}"

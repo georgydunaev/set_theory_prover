@@ -3,7 +3,7 @@
 # II(x, y) = nor(D_x y) of a semi-Riemannian submanifold M is bilinear and symmetric.
 #
 # The submanifold, its vector fields and the connection are NOT formalised. What the proof uses of them are the
-# premises below, so this is the algebra of Lemma 4.2.11 and not the lemma. How to read the parameters:
+# premises below, so this is the algebra of Lemma 4.2.11 and not the lemma.  In charts, without these premises: submanifold.obt. How to read the parameters:
 #   F             the tangent vector fields of M, near p
 #   W, N          the vector fields along M with values in the tangent spaces of the surrounding manifold, and the normal ones
 #   incl, nor     a tangent field as an element of W; the orthogonal projection, 0 on tangent fields
