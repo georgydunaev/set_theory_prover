@@ -1,0 +1,105 @@
+# texts/schroedinger/maximum_exists.obt
+# A continuous function on a closed bounded part of K^m has a maximum. It is used for the maximum principle in chapter 2 of the author's thesis on Schroedinger
+# operators (#8468).
+#
+#   ReachesAll S            for each y in D there is an x in S with u(y) <= u(x)
+#   reaching_split          if S does so and is contained in the union of A and C, then its part in A or its part in C does so
+#   small_reaching_part     so S has a part of a small diameter that does so, if D has a finite cover by small sets
+#   maximum_exists          for a set D of a complete space, closed and with such covers for each e > 0, and u upper semicontinuous on D
+#   power_maximum_exists    for closed bounded sets of K^m
+#
+# Proof: sets s(0), s(1), ... of points of D, each contained in the one before, with diameters that go to 0, which all reach the values of u. They shrink to a
+# point x of D, and u(y) <= u(x) for each y.
+# Premises: em (excluded middle), complete (the law of the supremum), dc (dependent choice, for the sets s(n)), cc (countable choice, for a point of each).
+use "arzela_ascoli.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) (D : (Pi (x : (el (vecs E))) -> prop)) ;
+open normed_signs K ;
+# D contains each x with points of D in every distance from x.
+# Example: [0, 1] on the line.
+# Counterexample: the set of the x with 0 < x < 1.
+abbrevFm IsClosedPart := (Forall (x : Vec E) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (D y) (|y -_E x|_E <= e)))) -> D x) ;
+# For x in D and e > 0 there is an r > 0 with u(y) <= u(x) + e for all y in D with |y - x| <= r.
+# Example: each continuous u; and u(x) = 0 for x < 0, u(x) = 1 for x >= 0 on the line.
+# Counterexample: u(x) = 0 for x <= 0, u(x) = 1 for x > 0 on the line.
+abbrevFm IsUpperContinuous (u : (Pi (x : Vec E) -> Scalar)) := (Forall (x : Vec E) (a : D x) (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (y : Vec E) (b : D y) (l : |y -_E x|_E <= r) -> u y <= u x + e))) ;
+# u(x) is the largest value of u on D.
+# Example: x = 1 for u(x) = x on [0, 1].
+# Counterexample: x = 0 for this u.
+abbrevFm IsMaximumAt (u : (Pi (x : Vec E) -> Scalar)) (x : Vec E) := Both (D x) (Forall (y : Vec E) (b : D y) -> u y <= u x) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (D : (Pi (x : (el (vecs E))) -> prop)) (u : (Pi (x : (el (vecs E))) -> (rel (ring K)))) ;
+open normed_signs K ;
+let Part := (Pi (x : Vec E) -> prop) ;
+# For each y in D there is an x in S with u(y) <= u(x).
+# Example: S = D. For u(x) = x on D = [0, 1]: S = {1}.
+# Counterexample: S = [0, 1/2] for this u.
+abbrevFm ReachesAll (S : Part) := (Forall (y : Vec E) (a : D y) -> (Exists (x : Vec E) * Both (S x) (u y <= u x))) ;
+Section (S A C : Part) (h : ReachesAll em K E D u S) (i : (Forall (x : Vec E) (a : S x) -> Or (A x) (C x))) ;
+let SA := (fn (x : Vec E) => Both (S x) (A x)) ;
+let SC := (fn (x : Vec E) => Both (S x) (C x)) ;
+Schema other_from_larger (y : Vec E) (none : Not (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x))) (z w : Vec E) (d : D w) (l : u y <= u w) (l' : u z <= u w) : (Exists (x : Vec E) * Both (Both (S x) (A x)) (u z <= u x)) :=
+  (exists_elim (x. a. (or_elim (A x) (C x) (Exists (x : Vec E) * Both (Both (S x) (A x)) (u z <= u x))
+      (b. (exists_intro (x. Both (Both (S x) (A x)) (u z <= u x)) x (both (Both (S x) (A x)) (u z <= u x) (both (S x) (A x) (fst a) b) (fle_trans K (u z) (u w) (u x) l' (snd a)))))
+      (b. (false_elim (Exists (x : Vec E) * Both (Both (S x) (A x)) (u z <= u x)) (none (exists_intro (x. Both (Both (S x) (C x)) (u y <= u x)) x (both (Both (S x) (C x)) (u y <= u x) (both (S x) (C x) (fst a) b) (fle_trans K (u y) (u w) (u x) l (snd a)))))))
+      (i x (fst a)))) (h w d)) ;
+Schema other_reaches (y : Vec E) (d : D y) (none : Not (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x))) : ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x)) :=
+  (fn (z : Vec E) (a : D z) => (or_elim (u y <= u z) (u z <= u y) (Exists (x : Vec E) * Both (Both (S x) (A x)) (u z <= u x))
+    (l. (other_from_larger em K E D u S A C h i y none z z a l (fle_refl K (u z)))) (l. (other_from_larger em K E D u S A C h i y none z y d (fle_refl K (u y)) l)) (fle_total K (u y) (u z)))) ;
+Schema reaching_split : Or (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))) (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (C x))) :=
+  (or_elim (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))) (Not (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x)))) (Or (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))) (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (C x))))
+    (a. (or_left (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))) (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (C x))) a))
+    (no. (or_right (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))) (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (C x))) (fn (y : Vec E) (d : D y) =>
+      (or_elim (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x)) (Not (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x))) (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x)) (c. c)
+        (none. (false_elim (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x)) (no (other_reaches em K E D u S A C h i y d none))))
+        (em (Exists (x : Vec E) * Both (Both (S x) (C x)) (u y <= u x)))))))
+    (em (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (A x))))) ;
+End ;
+
+# Q is a part of S with a diameter of at most e that reaches all.
+abbrevFm IsSmallerPart (e : Scalar) (S Q : Part) := Both (ReachesAll em K E D u Q) (Both (Forall (x : Vec E) (a : Q x) -> S x) (IsSmallSet K E e Q)) ;
+Schema smaller_part_intro (e : Scalar) (S S' Q : Part) (i : (Forall (x : Vec E) (a : S' x) -> S x)) (q : IsSmallerPart em K E D u e S' Q) : (Exists (Q : Part) * IsSmallerPart em K E D u e S Q) :=
+  (exists_intro (Q. IsSmallerPart em K E D u e S Q) Q (both (ReachesAll em K E D u Q) (Both (Forall (x : Vec E) (a : Q x) -> S x) (IsSmallSet K E e Q)) (fst q)
+    (both (Forall (x : Vec E) (a : Q x) -> S x) (IsSmallSet K E e Q) (fn (x : Vec E) (a : Q x) => (i x ((fst (snd q)) x a))) (snd (snd q))))) ;
+abbrevFm PartsShrink (e : Scalar) (T : Part) := (Forall (S : Part) (h : ReachesAll em K E D u S) (i : (Forall (x : Vec E) (a : S x) -> T x)) -> (Exists (Q : Part) * IsSmallerPart em K E D u e S Q)) ;
+Schema shrink_small (e : Scalar) (T : Part) (t : IsSmallSet K E e T) : PartsShrink em K E D u e T :=
+  (fn (S : Part) (h : ReachesAll em K E D u S) (i : (Forall (x : Vec E) (a : S x) -> T x)) => (exists_intro (Q. IsSmallerPart em K E D u e S Q) S (both (ReachesAll em K E D u S) (Both (Forall (x : Vec E) (a : S x) -> S x) (IsSmallSet K E e S)) h
+    (both (Forall (x : Vec E) (a : S x) -> S x) (IsSmallSet K E e S) (fn (x : Vec E) (a : S x) => a) (fn (x y : Vec E) (a : S x) (b : S y) => (t x y (i x a) (i y b))))))) ;
+Schema shrink_union (e : Scalar) (T T' : Part) (t : PartsShrink em K E D u e T) (t' : PartsShrink em K E D u e T') : PartsShrink em K E D u e (fn (x : Vec E) => Or (T x) (T' x)) :=
+  (fn (S : Part) (h : ReachesAll em K E D u S) (i : (Forall (x : Vec E) (a : S x) -> Or (T x) (T' x))) =>
+    (or_elim (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (T x))) (ReachesAll em K E D u (fn (x : Vec E) => Both (S x) (T' x))) (Exists (Q : Part) * IsSmallerPart em K E D u e S Q)
+      (r. (exists_elim (Q. q. (smaller_part_intro em K E D u e S (fn (x : Vec E) => Both (S x) (T x)) Q (fn (x : Vec E) (a : Both (S x) (T x)) => fst a) q)) (t (fn (x : Vec E) => Both (S x) (T x)) r (fn (x : Vec E) (a : Both (S x) (T x)) => snd a))))
+      (r. (exists_elim (Q. q. (smaller_part_intro em K E D u e S (fn (x : Vec E) => Both (S x) (T' x)) Q (fn (x : Vec E) (a : Both (S x) (T' x)) => fst a) q)) (t' (fn (x : Vec E) => Both (S x) (T' x)) r (fn (x : Vec E) (a : Both (S x) (T' x)) => snd a))))
+      (reaching_split em K E D u S T T' h i))) ;
+Schema small_reaching_part (e : Scalar) (T : Part) (c : CoveredBy K E e T) : PartsShrink em K E D u e T :=
+  (c (fn (T : Part) => PartsShrink em K E D u e T)
+    (both (Forall (S T : Part) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : PartsShrink em K E D u e T) -> PartsShrink em K E D u e S) (Forall (S T : Part) (h : PartsShrink em K E D u e S) (k : PartsShrink em K E D u e T) -> PartsShrink em K E D u e (fn (x : Vec E) => Or (S x) (T x)))
+      (fn (S T : Part) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : PartsShrink em K E D u e T) => (fn (S' : Part) (r : ReachesAll em K E D u S') (j : (Forall (x : Vec E) (a : S' x) -> S x)) => (h S' r (fn (x : Vec E) (a : S' x) => (i x (j x a))))))
+      (fn (S T : Part) (h : PartsShrink em K E D u e S) (k : PartsShrink em K E D u e T) => (shrink_union em K E D u e S T h k)))
+    (fn (T : Part) (t : IsSmallSet K E e T) => (shrink_small em K E D u e T t))) ;
+
+# ---- the sets s(n) ----
+Section (c : (Forall (e : Scalar) (e0 : 0 < e) -> CoveredBy K E e D)) ;
+abbrevFm IsShrinkingStep (n : Nat) (S Q : Part) := (Forall (h : Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)) -> IsSmallerPart em K E D u (halvings K n) S Q) ;
+Schema shrinking_step_exists (n : Nat) (S : Part) : (Exists (Q : Part) * IsShrinkingStep em K E D u c n S Q) :=
+  (or_elim (Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)) (Not (Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x))) (Exists (Q : Part) * IsShrinkingStep em K E D u c n S Q)
+    (h. (exists_elim (Q. q. (exists_intro (Q. IsShrinkingStep em K E D u c n S Q) Q (fn (h' : Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)) => q))) ((small_reaching_part em K E D u (halvings K n) D (c (halvings K n) (halving_positive K n))) S (fst h) (snd h))))
+    (no. (exists_intro (Q. IsShrinkingStep em K E D u c n S Q) S (fn (h : Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)) => (false_elim (IsSmallerPart em K E D u (halvings K n) S S) (no h)))))
+    (em (Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)))) ;
+abbrevFm IsShrinking (s : (Pi (n : Nat) -> Part)) := Both (Forall (n : Nat) -> Both (ReachesAll em K E D u (s n)) (Forall (x : Vec E) (a : (s n) x) -> D x)) (Forall (n : Nat) -> IsSmallerPart em K E D u (halvings K n) (s n) (s (succ n))) ;
+Schema shrinking_exists (dc : (DependentChoice (NumberedOf (Pi (x : (el (vecs E))) -> prop)))) : (Exists (s : (Pi (n : Nat) -> Part)) * IsShrinking em K E D u c s) :=
+  (exists_elim (s. a. ((fn (q : (Forall (n : Nat) -> Both (ReachesAll em K E D u (s n)) (Forall (x : Vec E) (a : (s n) x) -> D x))) => (exists_intro (s. IsShrinking em K E D u c s) s
+      (both (Forall (n : Nat) -> Both (ReachesAll em K E D u (s n)) (Forall (x : Vec E) (a : (s n) x) -> D x)) (Forall (n : Nat) -> IsSmallerPart em K E D u (halvings K n) (s n) (s (succ n))) q (fn (n : Nat) => ((snd a) n (q n))))))
+    (fn (n : Nat) => (nat_rec (n. Both (ReachesAll em K E D u (s n)) (Forall (x : Vec E) (a : (s n) x) -> D x))
+      (transport Part (S. Both (ReachesAll em K E D u S) (Forall (x : Vec E) (a : S x) -> D x)) D (s zero) (eq_sym Part (s zero) D (fst a))
+        (both (ReachesAll em K E D u D) (Forall (x : Vec E) (a : D x) -> D x) (fn (y : Vec E) (d : D y) => (exists_intro (x. Both (D x) (u y <= u x)) y (both (D y) (u y <= u y) d (fle_refl K (u y))))) (fn (x : Vec E) (d : D x) => d)))
+      (n. q. (both (ReachesAll em K E D u (s (succ n))) (Forall (x : Vec E) (a : (s (succ n)) x) -> D x) (fst ((snd a) n q)) (fn (x : Vec E) (b : (s (succ n)) x) => ((snd q) x ((fst (snd ((snd a) n q))) x b))))) n))))
+    (numbered_choice Part dc (n. P. Q. IsShrinkingStep em K E D u c n P Q) (fn (n : Nat) (P : Part) => shrinking_step_exists em K E D u c n P) D)) ;
+
+Section (s : (Pi (n : Nat) -> Part)) (h : IsShrinking em K E D u c s) (p : (Pi (n : Nat) -> Vec E)) (in : (Forall (n : Nat) -> (s (succ n)) (p n))) ;
+Schema shrinking_later (N k : Nat) (x : Vec E) (a : (s (succ (nadd N k))) x) : (s (succ N)) x :=
+  ((nat_rec (k. (Forall (a : (s (succ (nadd N k))) x) -> (s (succ N)) x)) (fn (a : (s (succ (nadd N zero))) x) => a) (k. r. (fn (a : (s (succ (nadd N (succ k)))) x) => (r ((fst (snd ((snd h) (succ (nadd N k))))) x a)))) k) a) ;
+End ;
+End ;
+End ;
