@@ -18,7 +18,7 @@ the equations and writes the program in Standard ML.
 \item A program that the checker rejects is not compiled.
 \item Theorems about a program can stand in the same file.
 \end{itemize}
-You need Python 3 and Poly/ML, and the repository \texttt{set\_theory\_prover}. Commands are run in its
+You need Python 3 and Poly/ML, and the repository \texttt{set\_theory\_prover}. Run the commands in its
 folder. Proofs in theory files have their own tutorial, \texttt{obt\_tutorial.pdf}.
 
 \section{Run a program}
@@ -35,7 +35,7 @@ With the lines \texttt{12 + 30} and \texttt{6 * 8} as input it prints (the typed
 \input{out_program_calculator}
 
 \section{Write one}
-\texttt{examples/tutorial/obt\_first\_program.obt} repeats what is typed in capital letters. It begins
+\texttt{examples/tutorial/obt\_first\_program.obt} repeats, in capital letters, what is typed. It begins
 with its types, each given by how its elements are made:
 \lstinputlisting[style=obt, firstline=5, lastline=45]{../../../examples/tutorial/obt_first_program.obt}
 \texttt{(succ n)} is the number after \texttt{n}, and \texttt{2} is short for \texttt{(succ (succ 0))}.
@@ -48,8 +48,8 @@ A function has a typing rule and computation rules:
 \item Before \texttt{|-} stand the variables with their types; after it, the rule.
 \item \texttt{=COMP=} says what the left side computes to. The rules are tried in their order.
 \item A function may use itself. Nothing checks that it ends.
-\item If no rule fits, the term stays as it is. This is no error: a case can be left out on purpose.
-  \texttt{compile} and \texttt{run} warn when they find a case that no rule fits, and name it, or two rules
+\item If no rule fits, the term stays as it is. This is not an error: a case can be left out on purpose.
+  \texttt{compile} and \texttt{run} warn when they find a case that no rule fits, which they name, or two rules
   that fit the same term and may disagree. They do not find every such case.
 \end{itemize}
 Functions are put together in the same way:
@@ -67,8 +67,8 @@ The command \texttt{extract} with a name computes the term with the compiled pro
 
 \section{Talk to the terminal}
 A program for the terminal has a function \texttt{main} from the text that is typed to the text that is
-printed. A text is a string (\texttt{String}): \texttt{implode} of the list of its bytes (\texttt{UChar8}), each
-of 8 bits, the highest first. The program turns a byte into its code (\texttt{code}), makes the letter
+printed. A text is a string (\texttt{String}): \texttt{implode} of the list of its bytes (\texttt{UChar8}). A byte
+consists of 8 bits, the highest first. The program turns a byte into its code (\texttt{code}), makes the letter
 capital, and turns the code back into a byte (\texttt{byte}); these functions are in the file. Then it does
 so for every byte:
 \lstinputlisting[style=obt, firstline=198]{../../../examples/tutorial/obt_first_program.obt}
@@ -92,8 +92,8 @@ list of bytes is needed. The output of \texttt{compile} is long; these are its l
 ./obelisk compile examples/obt/calculator.obt -o calculator
 ./calculator
 \end{lstlisting}
-The first command checks the file and writes an executable. It needs the shared library of Poly/ML
-(\texttt{libpolyml}), not the repository. To write it you need \texttt{polyc}, which comes with Poly/ML, and \texttt{gcc}. The intermediate program
+The first command checks the file and writes an executable. The executable needs the shared library of Poly/ML
+(\texttt{libpolyml}), not the repository. To write the executable you need \texttt{polyc}, which comes with Poly/ML, and \texttt{gcc}. The intermediate program
 can be kept too:
 \begin{lstlisting}[style=shell]
 ./obelisk extract examples/tutorial/obt_first_program.obt -o first_program.sml
@@ -103,7 +103,7 @@ Numbers become integers, and addition, subtraction and comparison are recognized
 computed directly. Other functions on numbers take a step for every \texttt{succ}.
 
 \section{Several files}
-A file may begin with lines such as \texttt{use "../../program/obt/std/string.obt";}. The path starts at the directory of the file. It can then
+A file may begin with lines such as \texttt{use "../../program/obt/std/string.obt";}. The path starts at the directory of the file. The file can then
 use all that the other file declares. The other file is checked on its own, and again only when it changes.
 
 \section*{The compiler compiles itself}
@@ -111,7 +111,7 @@ use all that the other file declares. The other file is checked on its own, and 
 its own file it writes the same text as the compiler written in Standard ML; a test compares the two.
 \texttt{program/obt/programs/check.obt} and \texttt{compile.obt} make executables of it.
 That the compiled program always does what the rules say is tested, not proved. What exactly is
-translated, and how: \texttt{program/obt/obt\_extract.ML.dev.md}.
+translated, and how, is described in \texttt{program/obt/obt\_extract.ML.dev.md}.
 \paragraph{Sources.} CakeML is described in \cite{CakeML14,CakeML19}, Standard ML in \cite{SML97}.
 
 \bibliographystyle{plain}

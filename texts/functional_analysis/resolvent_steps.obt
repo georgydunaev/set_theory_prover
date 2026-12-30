@@ -84,7 +84,7 @@ Schema step_forward (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : I
     (h : Scalar) (h0 : 0 < h) (w : Vec E) : (Exists (y : Vec E) * Both (G ((J h) w) y) ((J h) w +_E h y =_E w)) :=
   (fst (fst (((snd (snd s)) h) h0))) w ;
 
-Schema step_bound (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+Schema steps_bounded (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
     (h : Scalar) (h0 : 0 <= h) : BoundedBy K E E (J h) 1 :=
   (or_elim (h = 0) (0 < h) (BoundedBy K E E (J h) 1)
     (e. (fn (x : Vec E) => (fle_of_eq K (|(J h) x|_E) (1 * |x|_E)
@@ -290,8 +290,8 @@ Schema steps_split (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : Is
     have small : |(J (h + k)) (P z)|_E <= |z|_E by
       calc |(J (h + k)) (P z)|_E
         <= |(J k) z|_E
-            by bound_through K E (J (h + k)) (J h) (step_bound K E (x. y. G x y) J s (h + k) r0) (step_bound K E (x. y. G x y) J s h h0) ((J k) z)
-        <= 1 * |z|_E    by (step_bound K E (x. y. G x y) J s k k0) z
+            by bound_through K E (J (h + k)) (J h) (steps_bounded K E (x. y. G x y) J s (h + k) r0) (steps_bounded K E (x. y. G x y) J s h h0) ((J k) z)
+        <= 1 * |z|_E    by (steps_bounded K E (x. y. G x y) J s k k0) z
         = |z|_E         by rone_left Ring (|z|_E)
     show |(J (h + k)) x -_E P x|_E <= h * k * (1 * |z|_E) by
       calc |(J (h + k)) x -_E P x|_E
@@ -334,7 +334,7 @@ Schema steps_good (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsS
       (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((J t) x) ((J t) y)))
     (fn (t : Scalar) (t0 : 0 <= t) =>
       both (IsLinear K E E (J t)) (BoundedBy K E E (J t) 1) (steps_linear K E (x. y. G x y) J s t t0)
-        (step_bound K E (x. y. G x y) J s t t0))
+        (steps_bounded K E (x. y. G x y) J s t t0))
     (both
       (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) -> (J s) ((J t) w) =_E (J t) ((J s) w))
       (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((J t) x) ((J t) y))
@@ -481,7 +481,7 @@ Schema steps_start (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : Is
             at |x -_E (J t) x|_E
         <= t * |y|_E
             by (multiple_below K E t t0 ((J t) y) (|y|_E)
-              (below_itself K E (J t) (step_bound K E (x. y. G x y) J s t t0) y)))) ;
+              (below_itself K E (J t) (steps_bounded K E (x. y. G x y) J s t t0) y)))) ;
 
 Schema second_rest (h : Scalar) (x y p q r : Vec E) (e : x =_E p +_E h q) (e' : y =_E q +_E h r)
     : p -_E (x -_E h y) =_E h (h r) :=
@@ -504,7 +504,7 @@ Schema steps_second (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : I
             by (norm_eq K E ((J t) x -_E (x -_E t y)) (t \Scaling_E (t \Scaling_E (J t) z)) rest) at |(J t) x -_E (x -_E t y)|_E
         <= t * (t * |z|_E)
             by multiple_below K E t t0 (t \Scaling_E (J t) z) (t * |z|_E)
-              (multiple_below K E t t0 ((J t) z) (|z|_E) (below_itself K E (J t) (step_bound K E (x. y. G x y) J s t t0) z))
+              (multiple_below K E t t0 ((J t) z) (|z|_E) (below_itself K E (J t) (steps_bounded K E (x. y. G x y) J s t t0) z))
   qed ;
 
 Schema doubled_start (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : IsGoodFamily K E (x. y. G x y) S)
