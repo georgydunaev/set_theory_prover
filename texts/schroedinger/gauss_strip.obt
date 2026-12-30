@@ -122,3 +122,74 @@ Schema weighted_top_of (top : IsLocalTop K E a r wv x t) : IsWeightedTop K E a r
     (positive_below_both K q t (fst b) t0))) top) ;
 End ;
 End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (a : Family K E) (r : Nat) (D : (Pi (x : (el (vecs E))) (t : (rel (ring K))) -> prop)) (w : (Pi (x : (el (vecs E))) (t : (rel (ring K))) -> (rel (ring K)))) (e : (rel (ring K))) ;
+open normed_signs K ;
+let P := (normedProduct K E (fieldNormed K)) ;
+let DP := (pairPart K E a r D) ;
+Schema below_top_value (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D w x t) (l : (w x) t <= e) (y : Vec E) (s : Scalar) (b : (D y) s) : (w y) s <= e :=
+  (fle_trans K ((w y) s) ((w x) t) e (below_at K E a r D w ((w x) t) (snd m) y s b) l) ;
+Schema below_if_tops (h : (Forall (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D w x t) -> (w x) t <= e)) (z : Vec P) (m : IsMaximumAt K P DP (onPairs K E a r D w) z) (y : Vec E) (s : Scalar) (b : (D y) s) : (w y) s <= e :=
+  (below_top_value K E a r D w e (fst z) (snd z) (top_of_maximum K E a r D w z m) (h (fst z) (snd z) (top_of_maximum K E a r D w z m)) y s b) ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (a : Family K E) (r : Nat) (Q : (Pi (x : (el (vecs E))) -> (rel (ring K)))) (N : (rel (ring K))) (bar : IsBarrier K E a Q N) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (n g k C : (rel (ring K))) (n0 : fle K (rzero (ring K)) n) (g0 : Positive K g) (k0 : fle K (rzero (ring K)) k) (C0 : fle K (rzero (ring K)) C) (T : (rel (ring K))) (v : (Pi (x : (el (vecs E))) (t : (rel (ring K))) -> (rel (ring K))))
+  (q : (Pi (j : Nat) -> (rel (ring K)))) (q0 : (Forall (j : Nat) -> fle K (rzero (ring K)) (q j))) (S0 : fle K (rzero (ring K)) (slopeSum K E a r q r)) (T0 : fle K (rzero (ring K)) T) ;
+open normed_signs K ;
+let plus x := (positivePart K x) ;
+let four b := (b + b + (b + b)) ;
+let eight b := (eightTimes K b) ;
+let P := (normedProduct K E (fieldNormed K)) ;
+let F := (fieldNormed K) ;
+let p := (gaussPhase K E a Q (n + g) k C) ;
+let S := (slopeSum K E a r q r) ;
+let top := ((n + g) + k * T) ;
+let strip := (timeStrip K E a r T) ;
+let DS := (pairPart K E a r strip) ;
+let wv := (weightedMotion K E a r Q N bar d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 T v) ;
+# Q is a square with the second derivatives 2 q(j) along a(j), k and C are large, and T is small.
+# Example: Q(x) = x^2 on the line, n + g = 1, k = 128, T = 1/128, C = 5.
+# Counterexample: the same with T = 1.
+abbrevFm IsFastPhase := Both (Forall (x : Vec E) -> (Exists (b : (Pi (j : Nat) -> Scalar)) * Both (HasSquareSteps K E a Q x b q) (slopeSum K E a r (fn (j : Nat) => b j * b j) r <= four (Q x)))) (Both (top * S + top * S < C) (eight (four (top * top)) <= k)) ;
+# v_t <= the sum of the second derivatives, v <= M e^(n Q(x)), and v <= 0 for t = 0.
+# Example: v = 0 and M = 0.
+# Counterexample: v = t.
+abbrevFm IsGrowingHeat (M : Scalar) := Both (Forall (x : Vec E) (t : Scalar) (t0 : 0 < t) (l : t <= T) -> IsHeatBelow K E a r v x t) (Both (Forall (x : Vec E) (t : Scalar) (t0 : 0 <= t) (l : t <= T) -> (v x) t * d (n * Q x) <= M) (Forall (x : Vec E) -> (v x) 0 <= 0)) ;
+Section (fast : IsFastPhase K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0) (M : Scalar) (h : IsGrowingHeat K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 M) ;
+Schema factor_below (t : Scalar) (l : t <= T) : (n + g) + k * t <= top := (fle_add_both K (n + g) (n + g) (k * t) (k * T) (fle_refl K (n + g)) (fmul_le K t T k k0 l)) ;
+Schema factor_here_nonneg (t : Scalar) (t0 : 0 <= t) : 0 <= (n + g) + k * t := (fadd_nonneg K (n + g) (k * t) (fadd_nonneg K n g n0 (fst g0)) (fmul_nonneg K k t k0 t0)) ;
+Schema fast_here (t : Scalar) (l : t <= T) : ((n + g) + k * t) * S + ((n + g) + k * t) * S < C :=
+  (fle_lt_trans K (((n + g) + k * t) * S + ((n + g) + k * t) * S) (top * S + top * S) C (fle_add_both K (((n + g) + k * t) * S) (top * S) (((n + g) + k * t) * S) (top * S) (multiple_kept_below K ((n + g) + k * t) top S S0 (factor_below K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t l)) (multiple_kept_below K ((n + g) + k * t) top S S0 (factor_below K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t l))) (fst (snd fast))) ;
+Schema steep_here (t : Scalar) (t0 : 0 <= t) (l : t <= T) : eight (four (((n + g) + k * t) * ((n + g) + k * t))) <= k :=
+  (fle_trans K (eight (four (((n + g) + k * t) * ((n + g) + k * t)))) (eight (four (top * top))) k (eight_below K (four (((n + g) + k * t) * ((n + g) + k * t))) (four (top * top)) (four_below K (((n + g) + k * t) * ((n + g) + k * t)) (top * top) (fsquare_le K ((n + g) + k * t) top (factor_here_nonneg K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t t0) (factor_below K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t l)))) (snd (snd fast))) ;
+Schema no_positive_top (x : Vec E) (t : Scalar) (t0 : 0 < t) (l : t <= T) (up : 0 < (v x) t) (z : IsLocalTop K E a r wv x t) : False :=
+  (exists_elim (b. s. (gauss_no_top K E a r Q (barrier_nonneg K E a Q N bar) d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 v x t t0 (fst up) (weighted_top_of K E a r Q N bar d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 T v x t t0 (fst up) z) b q (fst s) q0 up (snd s) (fast_here K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t l) (steep_here K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h t (fst t0) l) ((fst h) x t t0 l))) ((fst fast) x)) ;
+Section (e : Scalar) (e0 : 0 < e) (z : Scalar) (dz : (Forall (s : Scalar) (l : z <= s) -> |M| * d s <= e)) (Rad : Scalar) (far : z <= 0 + g * (Rad - N)) ;
+let D := (ballCylinder K E a r Rad T) ;
+let DP := (pairPart K E a r D) ;
+Schema square_far (x : Vec E) (f : Rad <= |x|_E) : z <= g * Q x :=
+  (fle_trans K z (g * (Rad - N)) (g * Q x) (fle_eq K z z (0 + g * (Rad - N)) (g * (Rad - N)) (refl z) (calc 0 + g * (Rad - N) = g * (Rad - N) by algebra) far)
+    (fmul_le K (Rad - N) (Q x) g (fst g0) (fsub_le_of_le_add K Rad N (Q x) (fle_trans K Rad (|x|_E) (N + Q x) f ((barrier_grows K E a Q N bar) x))))) ;
+Schema small_far_away (x : Vec E) (t : Scalar) (t0 : 0 <= t) (l : t <= T) (f : Rad <= |x|_E) : (wv x) t <= e :=
+  (far_value K d i n g k C (Q x) t ((v x) t) M e n0 (fst g0) k0 C0 ((barrier_nonneg K E a Q N bar) x) t0 ((fst (snd h)) x t t0 l) (dz (g * Q x) (square_far K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x f))) ;
+Schema small_if_nonpositive (x : Vec E) (t : Scalar) (t0 : 0 <= t) (l : (v x) t <= 0) : (wv x) t <= e := (plus_vanishes K ((v x) t) (d ((p x) t)) e (decay_nonneg K d i ((p x) t) (phase_nonneg_here K E a r Q N bar d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 T v x t t0)) (fst e0) l) ;
+Schema small_top_at (x : Vec E) (t : Scalar) (b : (D x) t) (no : (Forall (b : (D x) t) (up : 0 < (v x) t) (t0 : 0 < t) (c : |x|_E < Rad) -> False)) : (wv x) t <= e :=
+  (or_elim (t <= 0) (0 < t) ((wv x) t <= e) (l. (small_if_nonpositive K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x t (fst (snd b)) (transport Scalar (t. (v x) t <= 0) 0 t (fle_antisym K 0 t (fst (snd b)) l) ((snd (snd h)) x))))
+    (t0. (or_elim (Rad <= |x|_E) (|x|_E < Rad) ((wv x) t <= e) (f. (small_far_away K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x t (fst (snd b)) (snd (snd b)) f))
+      (c. (or_elim ((v x) t <= 0) (0 < (v x) t) ((wv x) t <= e) (l. (small_if_nonpositive K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x t (fst (snd b)) l))
+        (up. (false_elim ((wv x) t <= e) (no b up t0 c)))
+        (fle_or_lt K ((v x) t) 0))) (fle_or_lt K Rad (|x|_E)))) (fle_or_lt K t 0)) ;
+Schema small_top (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D wv x t) : (wv x) t <= e :=
+  (small_top_at K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x t (fst m) (fn (b : (D x) t) (up : 0 < (v x) t) (t0 : 0 < t) (c : |x|_E < Rad) => (no_positive_top K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h x t t0 (snd (snd b)) up (inner_top_pair K E a r D wv x t (snd m) (cylinder_inner K E a r (barrier_axis_short K E a Q N bar) Rad T x t c t0 (snd (snd b))))))) ;
+Schema small_on_cylinder (mx : HasMaxima K P) (o : IsUpperContinuous K P DS (onPairs K E a r strip v)) (Rad0 : 0 <= Rad + T) (x : Vec E) (t : Scalar) (b : (D x) t) : (wv x) t <= e :=
+  (exists_elim (z'. m. (below_if_tops K E a r D wv e (fn (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D wv x t) => (small_top K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z dz Rad far x t m)) z' m x t b))
+    (mx DP (onPairs K E a r D wv) (Rad + T) Rad0 (fn (z : Vec P) (b : DP z) => (cylinder_bounded K E a r Rad T z b)) (cylinder_closed K E a r Rad T) (weighted_pairs_upper K E a r Q N bar d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 T v Rad o) (vpair K E (fieldNormed K) x t) b)) ;
+End ;
+Schema small_everywhere (em : ExcludedMiddle) (complete : SupremumLaw K) (mx : HasMaxima K P) (o : IsUpperContinuous K P DS (onPairs K E a r strip v)) (e : Scalar) (e0 : 0 < e) (x : Vec E) (t : Scalar) (b : (strip x) t) : (wv x) t <= e :=
+  (exists_elim (z. dz. (exists_elim (Rad. f. (small_on_cylinder K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h e e0 z (snd dz) Rad (snd f) mx o (fadd_nonneg K Rad T (fle_trans K 0 (|x|_E) Rad (norm_nonneg K E x) (fst f)) T0) x t (both (|x|_E <= Rad) (Both (0 <= t) (t <= T)) (fst f) b)))
+    (radius_exists K (|x|_E) N z 0 g (norm_nonneg K E x) g0))) (decay_far K d i em complete M e e0)) ;
+Schema gauss_short_time (em : ExcludedMiddle) (complete : SupremumLaw K) (mx : HasMaxima K P) (o : IsUpperContinuous K P DS (onPairs K E a r strip v)) (x : Vec E) (t : Scalar) (t0 : 0 <= t) (l : t <= T) : (v x) t <= 0 :=
+  (nonpositive_from_weight K d i ((v x) t) ((p x) t) (phase_nonneg_here K E a r Q N bar d i (n + g) k C (fadd_nonneg K n g n0 (fst g0)) k0 C0 T v x t t0)
+    (fle_with_room K ((wv x) t) 0 (fn (e : Scalar) (e0 : 0 < e) => (fle_eq K ((wv x) t) ((wv x) t) e (0 + e) (refl ((wv x) t)) (calc e = 0 + e by algebra) (small_everywhere K E a r Q N bar d i n g k C n0 g0 k0 C0 T v q q0 S0 T0 fast M h em complete mx o e e0 x t (both (0 <= t) (t <= T) t0 l)))))) ;
+End ;
+End ;
