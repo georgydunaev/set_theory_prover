@@ -16,6 +16,10 @@ open normed_signs K ;
 # Counterexample: for these U(y), T(t) = 1 for all t.
 abbrevFm IsHeatFamily (T : TimeFamily K E) :=
   (Both (Forall (t : Scalar) (t0 : 0 < t) -> IsGaussAverage K E (x. y. g x y) d I U (inv t) (T t)) (Forall (t : Scalar) (n : Not (0 < t)) (f : Vec E) -> (T t) f =_E f)) ;
+# y is the value of the average at the time fst p on the vector snd p
+# Example: p = (0, f) and y = f.
+# Counterexample: p = (0, f) and y = 2 f, if f is not 0.
+abbrevFm IsHeatValue (p : (Sigma (t : Scalar) * Vec E)) (y : Vec E) := (Both (Forall (t0 : 0 < fst p) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv (fst p)) P) -> y =_E P (snd p)) (Forall (n : Not (0 < fst p)) -> y =_E snd p)) ;
 End ;
 
 Section (K : OrderedField) ;
@@ -90,4 +94,35 @@ Schema heat_continuous : StronglyContinuous K E T :=
       (both (0 < t1) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= t1) -> IsNear K E e ((T h) f) f) (fst b) (fn (t : Scalar) (t0 : 0 <= t) (l : t <= t1) => (heat_near em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr T h f e t1 e0 (snd b) t l)))))
     (gauss_start em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f e e0))) ;
 End ;
+
+# ---- the family exists, if the averages do ----
+Schema gauss_unique (k : Scalar) (k0 : 0 < k) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U k P) (P' : Fun K E E) (a' : IsGaussAverage K E (x. y. g x y) d I U k P') (f : Vec E) : P f =_E P' f :=
+  (exists_elim (A. j. (average_unique em K complete E (x. y. g x y) ig Scalar Bump I (line_integral_laws em K complete I v) (fn (y : Scalar) => inv A * (bell K d k) y) U P (a A j) P' (a' A j) f)) (bell_integrable em K complete d i I v cl un ux k k0)) ;
+let Times := (Sigma (t : Scalar) * Vec E) ;
+Schema heat_value_only (p : Times) (y : Vec E) (h : IsHeatValue K E (x. y. g x y) d I U p y) (z : Vec E) (k : IsHeatValue K E (x. y. g x y) d I U p z) (ex : (Forall (k : Scalar) (k0 : 0 < k) -> (Exists (P : Fun K E E) * IsGaussAverage K E (x. y. g x y) d I U k P))) : z =_E y :=
+  (or_elim (0 < fst p) (Not (0 < fst p)) (z =_E y)
+    (t0. (exists_elim (P. a. (eq_trans (Vec E) z (P (snd p)) y ((fst k) t0 P a) (eq_sym (Vec E) y (P (snd p)) ((fst h) t0 P a)))) (ex (inv (fst p)) (finv_pos K (fst p) t0))))
+    (n. (eq_trans (Vec E) z (snd p) y ((snd k) n) (eq_sym (Vec E) y (snd p) ((snd h) n))))
+    (em (0 < fst p))) ;
+Schema heat_value_exists (ex : (Forall (k : Scalar) (k0 : 0 < k) -> (Exists (P : Fun K E E) * IsGaussAverage K E (x. y. g x y) d I U k P))) (p : Times) : (Exists (y : Vec E) * IsHeatValue K E (x. y. g x y) d I U p y) :=
+  (or_elim (0 < fst p) (Not (0 < fst p)) (Exists (y : Vec E) * IsHeatValue K E (x. y. g x y) d I U p y)
+    (t0. (exists_elim (P. a. (exists_intro (y. IsHeatValue K E (x. y. g x y) d I U p y) (P (snd p))
+        (both (Forall (t0 : 0 < fst p) (P' : Fun K E E) (a' : IsGaussAverage K E (x. y. g x y) d I U (inv (fst p)) P') -> P (snd p) =_E P' (snd p)) (Forall (n : Not (0 < fst p)) -> P (snd p) =_E snd p)
+          (fn (t0 : 0 < fst p) (P' : Fun K E E) (a' : IsGaussAverage K E (x. y. g x y) d I U (inv (fst p)) P') => (gauss_unique em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (inv (fst p)) (finv_pos K (fst p) t0) P a P' a' (snd p)))
+          (fn (n : Not (0 < fst p)) => (false_elim (P (snd p) =_E snd p) (n t0)))))) (ex (inv (fst p)) (finv_pos K (fst p) t0))))
+    (n. (exists_intro (y. IsHeatValue K E (x. y. g x y) d I U p y) (snd p)
+        (both (Forall (t0 : 0 < fst p) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv (fst p)) P) -> snd p =_E P (snd p)) (Forall (n : Not (0 < fst p)) -> snd p =_E snd p)
+          (fn (t0 : 0 < fst p) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv (fst p)) P) => (false_elim (snd p =_E P (snd p)) (n t0))) (fn (n : Not (0 < fst p)) => (refl (snd p))))))
+    (em (0 < fst p))) ;
+Schema gauss_same_values (k : Scalar) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U k P) (S : Fun K E E) (h : (Forall (f : Vec E) -> S f =_E P f)) : IsGaussAverage K E (x. y. g x y) d I U k S :=
+  (fn (A : Scalar) (j : IntegralIs K Scalar Bump I (bell K d k) A) (f h' : Vec E) => (transport (Vec E) (z. IntegralIs K Scalar Bump I (fn (y : Scalar) => (inv A * (bell K d k) y) * g ((U y) f) h') (g z h')) (P f) (S f) (eq_sym (Vec E) (S f) (P f) (h f)) ((a A j) f h'))) ;
+Schema heat_family_exists (ut : UniqueChoice Times (Vec E)) (ex : (Forall (k : Scalar) (k0 : 0 < k) -> (Exists (P : Fun K E E) * IsGaussAverage K E (x. y. g x y) d I U k P))) : (Exists (T : TimeFamily K E) * IsHeatFamily K E (x. y. g x y) d I U T) :=
+  (exists_elim (F. h. (exists_intro (T. IsHeatFamily K E (x. y. g x y) d I U T) (fn (t : Scalar) (f : Vec E) => F (pair (t. Vec E) t f))
+      (both (Forall (t : Scalar) (t0 : 0 < t) -> IsGaussAverage K E (x. y. g x y) d I U (inv t) (fn (f : Vec E) => F (pair (t. Vec E) t f))) (Forall (t : Scalar) (n : Not (0 < t)) (f : Vec E) -> F (pair (t. Vec E) t f) =_E f)
+        (fn (t : Scalar) (t0 : 0 < t) => (exists_elim (P. a. (gauss_same_values em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (inv t) P a (fn (f : Vec E) => F (pair (t. Vec E) t f)) (fn (f : Vec E) => ((fst (h (pair (t. Vec E) t f))) t0 P a)))) (ex (inv t) (finv_pos K t t0))))
+        (fn (t : Scalar) (n : Not (0 < t)) (f : Vec E) => ((snd (h (pair (t. Vec E) t f))) n)))))
+    ((ut (fn (p : Times) (y : Vec E) => IsHeatValue K E (x. y. g x y) d I U p y))
+      (fn (p : Times) => (exists_elim (y. q. (exists_intro (y. Both (IsHeatValue K E (x. y. g x y) d I U p y) (Forall (z : Vec E) (k : IsHeatValue K E (x. y. g x y) d I U p z) -> z =_E y)) y
+          (both (IsHeatValue K E (x. y. g x y) d I U p y) (Forall (z : Vec E) (k : IsHeatValue K E (x. y. g x y) d I U p z) -> z =_E y) q (fn (z : Vec E) (k : IsHeatValue K E (x. y. g x y) d I U p z) => (heat_value_only em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr p y q z k ex)))))
+        (heat_value_exists em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr ex p))))) ;
 End ;
