@@ -11,7 +11,8 @@
 # diagonal of V × V, where L (x, x) = L x, to M with |M (x, y)| <= C (q x + r y). So L x = M (x, 0) + M (0, x), where the first part is below C q and the
 # second below C r. No lists of indices and no linear algebra with n functionals are needed.
 # Premises: em (excluded middle), complete (the law of the supremum), and for V × V the lemma of Zorn and unique choice.
-# The statement is not compared with the lecture notes yet.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Corollary 3.27 on the dual
+# space of a weak topology. The notes prove it with Lemma 3.26 on n functionals, of which (i) <=> (ii) is contained here, with sums for maxima.
 use "seminorm_functionals.obt";
 use "../analysis/normed_product.obt";
 
