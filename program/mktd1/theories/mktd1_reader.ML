@@ -279,6 +279,7 @@ struct
          | "HeredityAx" => SOME (HeredityAx (f ()) (f ()))
          | "SizeLimIff" => SOME (SizeLimIff (f ()))
          | "OmegaSetAx" => SOME (OmegaSetAx ())
+         | "PowSetAx" => let val v = f () in SOME (SeqKitBase.allI v (PowSetAx (EVar v))) end
          | "EpsIndAx" => SOME Thm.EpsIndAx_closed
          | "TarskiAx" => SOME (Thm.TarskiAx ())
          | _ => NONE

@@ -43,12 +43,12 @@ proof
   note l = andE1 (andE2 (andE2 h));
   note m = andE1 (andE2 (andE2 (andE2 h)));
   note e = use (use (use (lem_stage_of_universe [W, U]) (andE1 h)) l) m;
-  note k = fwd (lem_set_rank_laws_expanded [R, W]) (andE1 (andE2 h));
+  note k = fwd (unfold def_set_rank_laws [R, W]) (andE1 (andE2 h));
   have s : forall a. a in U --> a in (W)(On(U)) proof
     take a; assume p : a in U;
     note r = use (inst (fwd (unfold def_maps_into [R, U, U]) (andE2 (andE2 (andE2 (andE2 h))))) [a]) p;
     note o = use (lem_set_ordinal_in_ordinals [R(a)]) (andI (in_set r) (use (inst (andE1 k) [a]) (in_set p)));
-    note n = use (inst (andE2 (fwd (lem_limit_ordinal_expanded [On(U)]) (andE1 (fwd (unfold def_nonempty_limit_ordinal_class [On(U)]) l)))) [R(a)]) (bwd (lem_member_of_intersection [U, ON, R(a)]) (andI r o));
+    note n = use (inst (andE2 (fwd (unfold def_limit_ordinal [On(U)]) (andE1 (fwd (unfold def_nonempty_limit_ordinal_class [On(U)]) l)))) [R(a)]) (bwd (lem_member_of_intersection [U, ON, R(a)]) (andI r o));
     note i = use (inst (fwd (unfold def_maps_into [W, On(U), U]) m) [S(R(a))]) n;
     note y = bwd (compr [Stages(W, U)] [(W)(S(R(a)))]) (andI (in_set i) (exI {exists B. B in (On(U)) /\ (W)(S(R(a))) = (W)(B)} [S(R(a))] (andI n (refl [(W)(S(R(a)))]))));
     note u = bwd (elem def_unary_union [Stages(W, U)] [a]) (andI (in_set p) (exI {exists y. y in (Stages(W, U)) /\ a in y} [(W)(S(R(a)))] (andI y (use (inst (andE2 (andE2 k)) [a]) (in_set p)))));

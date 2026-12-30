@@ -6,7 +6,7 @@ section "V is inductive";
 
 lemma thm_universal_class_inductive : isIndClass(V)
 proof
-  have s : forall a. a in V --> Succ(a) in V proof
+  have s : forall a. a in V --> a u+ {a} in V proof
     take a; assume m : a in V;
     note i = use (lem_singleton_of_set_is_set [a]) (in_set m);
     note u = use (lem_union_set_from_tarski [{a, {a}}]) (use (inst PairSetAx [a, {a}]) (andI (in_set m) i));
@@ -24,7 +24,7 @@ proof
       show z in Union({a, {a}}) by orE (andE2 q) l r;
     qed;
     have w : a u+ {a} set by use (inst HeredityAx [a u+ {a}, Union({a, {a}})]) (andI (subI c) u);
-    show Succ(a) in V by rewrite [unfold def_successor [a]] (use (thm_set_in_universal_class [a u+ {a}]) w);
+    show a u+ {a} in V by use (thm_set_in_universal_class [a u+ {a}]) w;
   qed;
   have z : EmptySet in V by use (thm_set_in_universal_class [EmptySet]) (use (inst HeredityAx [EmptySet, omega]) (andI (thm_empty_set_is_subclass [omega]) OmegaSetAx));
   show isIndClass(V) by bwd (unfold def_inductive_class [V]) (andI z s);

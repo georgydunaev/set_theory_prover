@@ -73,5 +73,5 @@ proof
     note m = bwd (lem_member_of_intersection [U, ON, EmptySet]) (andI z (use (lem_set_ordinal_in_ordinals [EmptySet]) (andI (in_set z) lem_empty_set_is_ordinal)));
     show Bot by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub1 e) m);
   qed;
-  show isNonemptyLimitOrd(U n+ ON) by bwd (unfold def_nonempty_limit_ordinal_class [U n+ ON]) (andI (bwd (lem_limit_ordinal_expanded [U n+ ON]) (andI (use (thm_universe_inter_on_is_ordinal [U]) u) s)) (negI n));
+  show isNonemptyLimitOrd(U n+ ON) by bwd (unfold def_nonempty_limit_ordinal_class [U n+ ON]) (andI (bwd (unfold def_limit_ordinal [U n+ ON]) (andI (use (thm_universe_inter_on_is_ordinal [U]) u) s)) (negI n));
 qed;
