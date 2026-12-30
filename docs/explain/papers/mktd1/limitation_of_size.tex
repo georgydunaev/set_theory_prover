@@ -25,13 +25,13 @@ The \emph{strong form} of von Neumann \cite{Neumann25} says that $V$ injects int
 \section{Unions}
 
 The union of a set is a set: \libthm{MKTD1A}{thm_union}. The proof uses Tarski's axiom \cite{Tarski38}: a set $x$ is a member of a universe $u$ that is a set, $\bigcup x\subseteq u$ by transitivity, and a subclass of a set is a set.
-This cannot be avoided, by the countermodel in [U]: the cardinal form does not prove it from the other class axioms.
+Tarski's axiom cannot be avoided here, by the countermodel in [U]: the cardinal form does not prove $x\in V\to\bigcup x\in V$ from the other class axioms.
 
-The strong form does, as L\'evy \cite{Levy68} proved, and by a proof with very few axioms. The pedestal has checked it: \pedestalthm{thm_tightness_implies_union}, file
+The strong form proves it, as L\'evy \cite{Levy68} showed, and very few other axioms are needed. The pedestal has checked this proof: \pedestalthm{thm_tightness_implies_union}, file
 \sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
 it uses the axioms \code{axm\_comprehension\_elim}, \code{axm\_comprehension\_intro},
-\code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
-$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The pedestal has checked the equivalence, \pedestalthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction also uses the cardinal form, power sets, infinity, $\in$-induction and global choice.
+\code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}, and through lemmas that it cites also
+$\in$-induction (\code{axm\_regularity}). It does not use power set, choice, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The pedestal has checked the equivalence, \pedestalthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction also uses the cardinal form, power sets, infinity, $\in$-induction and global choice.
 
 \section{Consequences for the system}
 
@@ -40,7 +40,7 @@ $\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely 
 class axioms, by the countermodel in [U].
 \item A core without universes would need one more axiom. The union axiom and the strong form are equally good, by [U].
 The strong form alone would give unions by a proof with very few axioms.
-\item Theorems about the order of cardinals, such as $|A|\prec|B|\leftrightarrow A\prec B$, also depend on this choice: it fails in the countermodel.
+\item Theorems about the order of cardinals, such as $|A|\prec|B|\leftrightarrow A\prec B$, also depend on this choice: this equivalence fails in the countermodel.
 \end{enumerate}
 
 

@@ -255,6 +255,14 @@ class TestFactory(unittest.TestCase):
                 factory.save(os.path.join(tmp, "bad.obt"), "Thm a : B := c ;\n", True)
             self.assertEqual(sorted(os.listdir(tmp)), ["loop.cat", "out.obt"])
 
+    def test_a_constructor_of_another_type_is_seen(self):
+        """GitHub #351: with any line breaks, because the type checker does not look at them."""
+        rule = "Type Trick\nFormation\n  |- Trick : type ;\nIntroduction\n  |- trick : Empty ;\nEnd ;\n"
+        for text in (rule, rule.replace("\n", " "), "Thm a : A := b ;" + rule.replace("\n", " "), rule.replace("\n", "\n\n") + "# End ;"):
+            with self.subTest(text=text):
+                self.assertEqual(list(factory.proved_category.foreign_constructors(text)), [("Trick", "Empty")])
+        self.assertEqual(list(factory.proved_category.foreign_constructors(rule.replace(": Empty", ": Trick").replace("\n", " "))), [])
+
 
 if __name__ == "__main__":
     unittest.main()

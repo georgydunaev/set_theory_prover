@@ -139,7 +139,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The selector of Section 3 (plan: `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, and with them
+The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, and with them
 {¬ x:□⊥} for PA.
 
 ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
@@ -194,6 +194,6 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
 12. Partial truth definitions, the method of Section 3 of the paper: for each n a formula Trₙ of PA says which sentences of level n are true. PA proves Trₙ(c) ⟷ c for each such
    sentence c, and ¬Trₙ(⊥): done, `truth_definition_is_correct` and `falsity_is_never_true`. From a proof u of a sentence PA thus
    gets a proof that u proves only what is true, and not ⊥: done, `what_a_proof_proves_is_true` and `truth_excludes_falsity`. That PA verifies this for all u at once is not
-   built: `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`, stage B.
+   built: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`, stage B.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

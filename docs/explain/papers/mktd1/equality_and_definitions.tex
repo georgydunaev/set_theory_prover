@@ -15,7 +15,7 @@
 Equality of classes is defined by membership also in \cite[Chapter 4]{Mendelson}; extensions of first-order theories by definitions are treated in \cite[Section 4.6]{Shoenfield67}.
 
 In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
-$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so it adds nothing. The
+$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$, i.e.\ $\forall z\,(z\in A\leftrightarrow z\in B)$, by the definition of $\subseteq$, so it adds nothing. The
 theorem \code{thm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definitions of $=$ and $\subseteq$. The
 theorem \code{thm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, follows from the axiom
 \code{axm\_equal\_elements}, $X=Y\to(X\in W\to Y\in W)$, for $X,Y$ and for $Y,X$. This axiom is the principle (E) of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}.
@@ -106,8 +106,8 @@ In (5) the existence of a value is not the problem: for every $x$ there is a $y$
 \section{Constants}
 
 A class constant, such as $V$, $\emptyset$ or $\omega$, is introduced by a checked definition. So it is covered by the theorem above,
-which is stronger than \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. A step inside a proof that chooses $c$ with $\varphi(c)$ is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
-the proof of the theorem on constants in the sequent calculus: the constant is a name.
+which is stronger than the theorem on constants in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. A step inside a proof that chooses $c$ with $\varphi(c)$ is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
+the proof of that theorem on constants in the sequent calculus: the constant is a name.
 
 The extension \code{axm\_class\_epsilon} is different: $\epsilon x.\varphi$ chooses among all classes, and not only among the elements of a set. The same paper explains why such an operator is a new assumption. Therefore it is listed as an extension and not among the definitions, and
 we do not claim that it is conservative.

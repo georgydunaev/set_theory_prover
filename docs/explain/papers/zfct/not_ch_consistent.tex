@@ -19,7 +19,7 @@ The same proof works with Tarski's axiom, for ZFCT. With \chpaper, ZFC, if consi
 
 \section{The statement and the models}
 
-The theories, the sentence $\CH$, the relation $\preccurlyeq$, transitivity, absoluteness and the reflection theorem are those of \chpaper, cited as [C]. $\CH$ says: every $S\subseteq\Pow(\omega)$ satisfies $S\preccurlyeq\omega$ or $\Pow(\omega)\preccurlyeq S$.
+The theories, the sentence $\CH$, the relation $\preccurlyeq$, transitivity, absoluteness and the reflection theorem are those of \chpaper, cited as [C]. $\CH$ is $\forall S\,(S\subseteq\Pow(\omega)\to S\preccurlyeq\omega\vee\Pow(\omega)\preccurlyeq S)$.
 
 \begin{theorem}\label{thm:main}
 If ZF is consistent, then ZFC $+\,\neg\CH$ is consistent. If ZFCT is consistent, then ZFCT $+\,\neg\CH$ is consistent.
@@ -74,7 +74,7 @@ $M[G]$ is countable and transitive, $M\subseteq M[G]$, $G\in M[G]$, and $M[G]\ca
 \end{lemma}
 \begin{proof}
 $M[G]$ is an image of a subset of $M$. An element of $\val a$ is $\val c$ with $c\in\dom(a)\subseteq M$. By induction $\val{\check x}=x$. $G$ is the value of $\classof{\langle\check p,p\rangle}{p\in\PP}$.
-By induction the rank of $\val a$ is at most the rank of $a$, so every ordinal in $M[G]$ is at most an ordinal in $M$.
+By induction the ranks satisfy $\rk(\val a)\le\rk(a)$, so every ordinal in $M[G]$ is at most an ordinal in $M$.
 \end{proof}
 
 \section{The forcing theorem}
@@ -92,7 +92,7 @@ Let $a,b,\dots$ be names in $M$. The relation $p\forces\varphi(a,\dots)$ is defi
 \end{enumerate}
 \end{definition}
 
-The recursion for atomic formulas ends: (1) reduces $a=b$ to formulas $c\in a$, $c\in b$ with $c\in\dom(a)\cup\dom(b)$, and (2) reduces these to $c=d$ with $d\in\dom(a)\cup\dom(b)$. The larger of the ranks of $c$, $d$ is smaller than that of $a$, $b$.
+The recursion for atomic formulas ends: (1) reduces $a=b$ to formulas $c\in a$, $c\in b$ with $c\in\dom(a)\cup\dom(b)$, and (2) reduces these to $c=d$ with $d\in\dom(a)\cup\dom(b)$. The ranks satisfy $\max(\rk(c),\rk(d))<\max(\rk(a),\rk(b))$.
 This recursion can be carried out in $M$. So for each formula $\varphi$ the relation $p\forces\varphi(a,\dots)$ is definable over $M$. This is the \emph{definability lemma}. The other connectives are abbreviations.
 
 \begin{lemma}\label{lem:mono}

@@ -274,6 +274,9 @@ The MKTD3 definitions \code{NatW}, \code{ListW} and \code{TreeW} compute their a
 eliminating into $\LargeType 0$, violating R4 and R5. MKTD2 instead provides strict definitions
 \code{NatWS}, \code{ListWS} and \code{TreeWS} (\code{DependentEval.strictWDefinitions}) whose arity
 eliminators carry motives into $\Small 0$; in particular $\code{NatWS} : \Small 0$.
+The classification below judges these data types, their constructors and their functions by their
+types alone, not by their definitions. So the records about \code{NatW}, \code{ListW} and
+\code{TreeW} count as MKTD2 records, although the definitions violate R4 and R5.
 
 \section{Postulated signature and dependency-closed classification}
 
@@ -300,6 +303,16 @@ constant/schema, a type former, an R7 symbol, or non-strict:
       R7 symbols, and the Morse--Kelley, Tarski universe, global choice, ordinal, cardinal and
       Dunaev-pair axioms in \code{globalTheoremContext} are strict propositions in $\Sigma_2$.
 \end{itemize}
+
+\paragraph{Definitions.}
+A defined constant is non-strict also when the body of its definition violates a rule, or uses a
+non-strict constant (\code{MKTD2Classification.constantFault}). Its type alone does not show this:
+\[
+\code{Leib}\,x\,y := \Pi P{:}(\Class\to\Prop).\,P\,x\to P\,y
+\qquad\text{has the type } \Class\to\Class\to\Prop,
+\]
+but its body quantifies over all predicates on classes. The only exception are the data types encoded by
+W, as said above.
 
 \paragraph{Dependency closure.}
 A library record whose statement and proof pass \code{strictSchema} with an empty parameter prefix

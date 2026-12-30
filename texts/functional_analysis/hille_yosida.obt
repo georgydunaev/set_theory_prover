@@ -13,9 +13,9 @@
 # - generated_unique: there is only one, and it is the limit of the S(k, t), for every family J of resolvents;
 # - generated_keeps_graph: A T(t) x = T(t) A x for x in the domain;
 # - limit_commutes: a bounded linear operator that commutes with the J(h) commutes with the T(t);
-# - limit_start, limit_second: |T(t) x - x| <= t |A x| and |T(t) x - (x - t A x)| <= t^2 |A^2 x|.
+# - step_limit_start, limit_second: |T(t) x - x| <= t |A x| and |T(t) x - (x - t A x)| <= t^2 |A^2 x|.
 #
-# [WHY] That the limit has -A as its generator needs no derivative of T: limit_second gives it on the domain of A^2, and limit_start carries it over to the domain of A.
+# [WHY] That the limit has -A as its generator needs no derivative of T: limit_second gives it on the domain of A^2, and step_limit_start carries it over to the domain of A.
 # [WHY] A larger domain is impossible because 1 + A is onto: if T has the slope y at x, take a with a + A a = x + y; for d = x - a the slope is -d,
 # so T(h) d is about (1 + h) d, and |T(h) d| <= |d| leaves only d = 0 (slope_in_graph).
 # Compared with the books: they write the generator as -A and ask |(s + A)^(-1)| <= 1/s for all s > 0; with h = 1/s this is the bound of J(h).
@@ -361,7 +361,7 @@ Schema limit_contraction (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (
     limit_operator_bound K E E (stepsAt K E J t) (T t) (l t t0) 1 (fn (k : Nat) => steps_at_bound K E (x. y. G x y) J s t t0 k)) ;
 
 # |T(t) x - x| <= t |A x|
-Schema limit_start (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+Schema step_limit_start (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
     (T : TimeFamily K E) (l : IsStepLimit K E J T) : StartsSlowly K E (x. y. G x y) T :=
   (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) =>
     limit_stays_near K E (valuesAt K E E (stepsAt K E J t) x) ((T t) x) x (t * |y|_E) (l t t0 x)
@@ -423,8 +423,8 @@ Schema slope_from_parts (L : Fun K E E) (l : IsLinear K E E L) (t : Scalar) (t0 
         rest
   qed ;
 
-# the same with the bounds of limit_start and limit_second, for G a b and G b c
-Schema slope_near (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T)
+# the same with the bounds of step_limit_start and limit_second, for G a b and G b c
+Schema semigroup_slope_near (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T)
     (start : StartsSlowly K E (x. y. G x y) T) (second : IsSecondOrder K E (x. y. G x y) T) (e : Scalar)
     (x y a b c : Vec E) (gd : G (x -_E a) (y -_E b)) (g : IsTwice K E (x. y. G x y) a b c)
     (close : |y -_E b|_E <= half * (half * e)) (t : Scalar) (t0 : 0 <= t) (rate : t * |c|_E <= half * e)
@@ -460,7 +460,7 @@ Schema slope_from_near (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l 
           <= half * e   by short))
     have all : (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (t * e) ((T t) x) (x -_E t y)) by
       (fn (t : Scalar) (t0 : 0 <= t) (i : t <= d) =>
-        slope_near K E (x. y. G x y) T l start second e x y a b c gd g close t t0 (rate t i))
+        semigroup_slope_near K E (x. y. G x y) T l start second e x y a b c gd g close t t0 (rate t i))
     show (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (t * e) ((T t) x) (x -_E t y)))
       with d by d0 and all
   qed ;
@@ -488,12 +488,12 @@ Schema limit_continuous (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s
     (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (T : TimeFamily K E) (m : FamilyLinear K E T)
     (l : IsStepLimit K E J T) : StronglyContinuous K E T :=
   continuous_from_start K E (x. y. G x y) T (fn (t : Scalar) (t0 : 0 <= t) => m t)
-    (limit_contraction K E (x. y. G x y) J s T l) (limit_start K E (x. y. G x y) J s T l) dense ;
+    (limit_contraction K E (x. y. G x y) J s T l) (step_limit_start K E (x. y. G x y) J s T l) dense ;
 
 Schema limit_slope (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
     (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (T : TimeFamily K E) (m : FamilyLinear K E T)
     (l : IsStepLimit K E J T) (x y : Vec E) (g : G x y) : HasSlope0 K E T x y :=
-  slope_on_graph K E (x. y. G x y) J s dense T m (limit_start K E (x. y. G x y) J s T l)
+  slope_on_graph K E (x. y. G x y) J s dense T m (step_limit_start K E (x. y. G x y) J s T l)
     (limit_second K E (x. y. G x y) J s T l) x y g ;
 
 # if x' = x - a and y - v = a - x, then T(h) x' is near x' + h x'
@@ -639,11 +639,12 @@ Schema generated_parts (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l 
             j))))) ;
 
 # T(t) A x = A T(t) x: if T has the slope y at x, it has the slope T(t) y at T(t) x
-Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T) (c : IsContraction K E T)
-    (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
+Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T)
+    (t : Scalar) (t0 : 0 <= t) (C : Scalar) (C0 : 0 <= C) (c : BoundedBy K E E (T t) C) (x y : Vec E) (h : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
   proof
     take (e : Scalar) (e0 : 0 < e)
-    obtain (d : Scalar) where d0 : 0 < d and near : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) x) (x -_E r y)) by h e e0
+    obtain (f : Scalar) where f0 : 0 < f and small : C * f <= e by short_enough K C C0 e e0
+    obtain (d : Scalar) where d0 : 0 < d and near : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * f) ((T r) x) (x -_E r y)) by h f f0
     have all : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) by
       proof
         take (r : Scalar) (r0 : 0 <= r) (i : r <= d)
@@ -657,9 +658,11 @@ Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigrou
             =_E (T t) x -_E (T t) (r y)          by linear_sub K E E (T t) (l t) x (r y)
             =_E (T t) x -_E r \Scaling_E (T t) y  by ((snd (l t)) r) y
         show IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y) by
-          transport Scalar (q. IsNear K E q ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) (1 * (r * e)) (r * e) (rone_left Ring (r * e))
-            (near_replaced K E (1 * (r * e)) ((T t) ((T r) x)) ((T r) ((T t) x)) ((T t) (x -_E r y)) ((T t) x -_E r \Scaling_E (T t) y) swapped value
-              (near_through K E (T t) (l t) 1 (fst (fzero_lt_one K)) (c t t0) (r * e) ((T r) x) (x -_E r y) (near r r0 i)))
+          near_less K E (C * (r * f)) (r * e)
+            (fle_eq K (r * (C * f)) (C * (r * f)) (r * e) (r * e) (calc r * (C * f) = C * (r * f) by algebra) (refl (r * e)) (fmul_le K (C * f) e r r0 small))
+            ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)
+            (near_replaced K E (C * (r * f)) ((T t) ((T r) x)) ((T r) ((T t) x)) ((T t) (x -_E r y)) ((T t) x -_E r \Scaling_E (T t) y) swapped value
+              (near_through K E (T t) (l t) C C0 c (r * f) ((T r) x) (x -_E r y) (near r r0 i)))
       qed
     show (Exists (d : Scalar) * Both (0 < d) (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)))
       with d by d0 and all
@@ -670,7 +673,7 @@ Schema generated_keeps_graph (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K 
     (g : IsGeneratedBy K E (x. y. G x y) T) (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : G x y)
     : G ((T t) x) ((T t) y) :=
   ((snd (snd (snd (snd (snd g))))) ((T t) x) ((T t) y)
-    (slope_moves K E T (fst g) (fst (snd g)) (fst (snd (snd g))) t t0 x y ((fst (snd (snd (snd (snd g))))) x y h))) ;
+    (slope_moves K E T (fst g) (fst (snd g)) t t0 1 (fst (fzero_lt_one K)) ((fst (snd (snd g))) t t0) x y ((fst (snd (snd (snd (snd g))))) x y h))) ;
 
 End ;
 

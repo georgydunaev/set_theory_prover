@@ -8,7 +8,7 @@
 #   bash tools/verify_pedestals.sh             # every step of the standard gate
 #   bash tools/verify_pedestals.sh --full --because "REASON"   # + step 6 always, + slow tests; else refused
 #
-# Which steps --changed repeats, and why full runs are refused: PROJECT.dev.md, "What runs again".
+# Which steps --changed repeats, and why full runs are refused: docs/reference/CHECKS_AND_RUNS.md, "What runs again".
 #
 # Fast mode:
 #   1. MKTD1A pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
@@ -51,7 +51,7 @@ case "${MODE}" in
     if [ -n "${OBELISK_FULL_RUN:-}" ] && [ "$#" -eq 1 ]; then REASON="scheduled full run"
     elif [ "$#" -eq 3 ] && [ "$2" = --because ] && [ -n "$3" ]; then REASON="$3"
     else
-      echo "Full runs have a schedule (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
+      echo "Full runs have a schedule (docs/reference/CHECKS_AND_RUNS.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
       exit 2
     fi ;;
   *) usage ;;
@@ -250,7 +250,7 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 
 # 3. MKTD3 chain
 cat > "${TMP}/m2.ML" <<'EOF'
-use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML"; use "mktd3/pedestal/dependent_substitution.ML"; use "mktd3/pedestal/dependent_reduction.ML"; use "mktd3/pedestal/dependent_definitions.ML"; use "mktd3/pedestal/dependent_eval.ML"; use "mktd3/pedestal/dependent_typechecker.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML"; use "mktd3/surface/proof_expressions.ML"; use "bridge/variant_bridge.ML";
 use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
@@ -392,12 +392,12 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
 # lists, counts). Fast ones run here; slow ones in step 7 (--full).
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
-FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_open_references test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
+FAST_TESTS="test_check_changes test_book_citations test_formula_names test_linked_comments test_rule_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_open_references test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_nbg_advanced_programs
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
-  test_run_ml_safe test_skipped_tests test_cost_page test_soundness_audit test_step_memory test_changed_checks test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_skipped_tests test_cost_page test_snapshot test_soundness_audit test_step_memory test_changed_checks test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_theory_notation test_defining_axioms test_outline_pdfs test_outline_parts test_outline_order test_library_outlines test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_base_checker test_mktd3_checker test_mktd1a_checker test_nbgt_checker test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile

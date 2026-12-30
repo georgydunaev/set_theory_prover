@@ -132,58 +132,52 @@ fun theorem_page (number, title, row) =
   page_start ("Theorem " ^ number ^ " &mdash; " ^ title, "../") ^
   render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub;
 
-(* The section at the line [pedestal] of outline.txt: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv.
-   [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
-   file when its constructors are not those of Prf_p. The group Axioms is left out: each of its rows is an
-   entry in the section Axioms of the outline. *)
-val pedestal_rules_file = "docs/reference/proof_constructors.tsv";
-fun pedestal_rule_groups () : outline_node list =
-  let
-    val input = TextIO.openIn ("../" ^ pedestal_rules_file)
-    val lines = String.tokens (fn c => c = #"\n") (TextIO.inputAll input) before TextIO.closeIn input
-    val heading = "# = "
-    (* a backtick marks mathematics for the pages of the constructors *)
-    val plain = String.translate (fn #"`" => "" | c => String.str c)
-    fun row line =
-      case String.fields (fn c => c = #"\t") line of
-          stem :: _ :: schema :: reading :: _ =>
-            let
-              val kind = outline_pad 4 "Rul"
-            in
-              OlItem (unnumbered_row {name = stem, kind = "Rul",
-                html = htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
-                       htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ rule_page (rule_constructor stem))] stem ^ "\n" ^
-                       "  " ^ html_escape (plain schema) ^ "\n" ^ "  " ^ outline_comment_html (plain reading) ^ "\n",
-                text = kind ^ stem ^ "\n  " ^ plain schema ^ "\n  " ^ outline_comment_text (plain reading) ^ "\n"})
-            end
-        | _ => raise Fail (pedestal_rules_file ^ ": not a row: " ^ line)
-    (* from the last line to the first: the rows below the heading, the groups below them *)
-    fun add (line, (rows, groups)) =
-      if String.isPrefix heading line then
-        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, mark = Unmarked,
-                        children = rows} :: groups)
-      else if String.isPrefix "#" line then (rows, groups)
-      else (row line :: rows, groups)
-    val (_, groups) = List.foldr add ([], []) lines
-  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | _ => true) groups end;
+(* The section at the line [pedestal] of outline.txt: the pedestal's rules, in the groups of docs/reference/proof_constructors.tsv, each
+   with its comment, one sentence on a line. The group Axioms is left out: each of its rows is an entry in the section Axioms.
+   [WHY] tools/constructor_notation.py reads that file and makes the links, here and on the pages of the constructors, so that a sign
+   has one link. tools/render_proof_constructors.py refuses the file when its constructors are not those of Prf_p. *)
 val pedestal_rules_title = "Rules of the pedestal";
-val pedestal_rules_notes =
-  let val (gamma, delta) = (g_greek_cap_gamma, g_greek_cap_delta)
-      val (phi, psi, chi) = (g_greek_small_phi, g_greek_small_psi, g_greek_small_chi)
-  in
-  ["Before the double arrow stand the statements that the premises prove, after it the statement that the rule proves. The premises are proofs.",
-   gamma ^ " and " ^ delta ^ " are contexts, that is, lists of formulas. " ^ phi ^ ", " ^ psi ^ " and " ^ chi ^ " are names of formulas, A and B names of class terms. " ^
-   gamma ^ " ++ " ^ delta ^ " is " ^ gamma ^ " concatenated with " ^ delta ^ ", and " ^ delta ^ " minus " ^ phi ^ " is " ^ delta ^ " without the occurrences of " ^ phi ^ ".",
-   "Double square brackets around a letter insert the expression that the letter names into the quotation around them.",
-   "stmt(E, p) is the statement that the proof p proves when Slot(i) proves the statement E(i). Outside the body of an alias the list E is empty.",
-   "The axioms of the pedestal are in the section Axioms.",
-   "Every formula, term and context given to a rule must satisfy restriction R ([site:models/mktd1_model.pdf|model of " ^ nameMKTD1A ^ "])."]
-  end;
 fun pedestal_rules () : outline_node =
-  OlSection {title = pedestal_rules_title, expanded = true, mark = Unmarked,
-             children = List.map (fn n => OlNote {html = LinkedComment.outline_html pedestal_rules_title n ^ "\n",
-                                                  text = LinkedComment.outline_text pedestal_rules_title n ^ "\n"}) pedestal_rules_notes @
-                        pedestal_rule_groups ()};
+  let
+    val file = OS.FileSys.tmpName ()
+    val _ = if OS.Process.isSuccess (OS.Process.system ("python3 ../tools/constructor_notation.py outline " ^ file)) then ()
+            else raise Fail "outline: the rules of the pedestal were not written"
+    val input = TextIO.openIn file
+    val lines = List.map (fn l => case String.fields (fn c => c = #"\t") l of
+                                      [key, text] => (key, text)
+                                    | _ => raise Fail ("outline: not a line of constructor_notation.py: " ^ l))
+                  (String.tokens (fn c => c = #"\n") (TextIO.inputAll input)) before TextIO.closeIn input
+    val _ = OS.FileSys.remove file
+    val kind = outline_pad 4 "Rul"
+    fun texts key ls = List.mapPartial (fn (k, t) => if k = key then SOME t else NONE) ls
+    (* the lines up to the next one with one of the keys *)
+    fun until keys ls =
+      let fun go (found, rest as (k, _) :: more) = if List.exists (fn x => x = k) keys then (List.rev found, rest)
+                                                   else go (hd rest :: found, more)
+            | go (found, []) = (List.rev found, [])
+      in go ([], ls) end
+    fun rules (("rule", stem) :: ls) =
+          let
+            val (own, rest) = until ["rule"] ls
+            fun block key = String.concat (List.map (fn t => "  " ^ t ^ "\n") (texts key own))
+          in
+            OlItem (unnumbered_row {name = stem, kind = "Rul",
+              html = htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
+                     htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ rule_page (rule_constructor stem))] stem ^ "\n" ^ block "html",
+              text = kind ^ stem ^ "\n" ^ block "text"}) :: rules rest
+          end
+      | rules [] = []
+      | rules _ = raise Fail "outline: a line before the first rule of a group"
+    fun groups (("group", title) :: ls) =
+          let val (own, rest) = until ["group"] ls
+          in OlSection {title = title, expanded = true, mark = Unmarked, children = rules own} :: groups rest end
+      | groups _ = []
+    val (notes, rest) = until ["group"] lines
+  in
+    OlSection {title = pedestal_rules_title, expanded = true, mark = Unmarked,
+               children = ListPair.mapEq (fn (html, text) => OlNote {html = html ^ "\n", text = text ^ "\n"})
+                                         (texts "html" notes, texts "text" notes) @ groups rest}
+  end;
 
 (* [WHY] MKTD1A.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
    chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1A;" line. Until PLAN 12

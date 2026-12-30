@@ -1,0 +1,69 @@
+theory MKTD1A;
+use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/unordered_pair_members.mktd1";
+use "mktd1/theories/ordinal_unions.mktd1";
+use "mktd1/theories/unordered_set_pair.mktd1";
+# The union of two sets is a set, and the union of two ordinals is the greater of them.
+section "Unions of two classes";
+
+lemma thm_left_subclass_of_binary_union : forall a b. a c= a u+ b
+proof
+  take a b;
+  have s : forall x. x in a --> x in a u+ b proof
+    take x; assume m : x in a;
+    show x in a u+ b by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI1 {x in b} m));
+  qed;
+  show a c= a u+ b by subI s;
+qed;
+
+lemma thm_right_subclass_of_binary_union : forall a b. b c= a u+ b
+proof
+  take a b;
+  have s : forall x. x in b --> x in a u+ b proof
+    take x; assume m : x in b;
+    show x in a u+ b by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI2 {x in a} m));
+  qed;
+  show b c= a u+ b by subI s;
+qed;
+
+lemma thm_binary_union_member_cases : forall a b x. x in a u+ b --> x in a \/ x in b
+proof
+  take a b x; assume m : x in a u+ b;
+  show x in a \/ x in b by andE2 (fwd (elem def_binary_union [a, b] [x]) m);
+qed;
+
+lemma lem_binary_union_least : forall a b c. a c= c --> b c= c --> a u+ b c= c
+proof
+  take a b c; assume h : a c= c; assume k : b c= c;
+  have s : forall x. x in a u+ b --> x in c proof
+    take x; assume m : x in a u+ b;
+    have l : x in a --> x in c proof assume n : x in a; show x in c by subE h n; qed;
+    have r : x in b --> x in c proof assume n : x in b; show x in c by subE k n; qed;
+    show x in c by orE (use (thm_binary_union_member_cases [a, b, x]) m) l r;
+  qed;
+  show a u+ b c= c by subI s;
+qed;
+
+lemma lem_binary_union_set : forall a b. a set /\ b set --> a u+ b set
+proof
+  take a b; assume h : a set /\ b set;
+  note l = use (thm_member_subclass_of_union [{a, b}, a]) (use (lem_upair_member_left [a, b]) (andE1 h));
+  note r = use (thm_member_subclass_of_union [{a, b}, b]) (use (lem_upair_member_right [a, b]) (andE2 h));
+  note s = use (lem_union_set_from_tarski [{a, b}]) (andE1 (use (thm_unordered_set_pair [a, b]) h));
+  show a u+ b set by use (HeredityAx [a u+ b, Union({a, b})]) (andI (use (use (lem_binary_union_least [a, b, Union({a, b})]) l) r) s);
+qed;
+
+lemma lem_ordinal_binary_union : forall a b. a in ON /\ b in ON --> a u+ b in ON
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  have l : a in b --> a u+ b in ON proof
+    assume m : a in b;
+    note s = use (use (lem_binary_union_least [a, b, b]) (use (use (lem_ordinal_member_is_subclass [b, a]) (andE2 h)) m)) (eqSub1 (refl [b]));
+    show a u+ b in ON by rewrite [eqI s (thm_right_subclass_of_binary_union [a, b])] (andE2 h);
+  qed;
+  have r : b c= a --> a u+ b in ON proof
+    assume m : b c= a;
+    show a u+ b in ON by rewrite [eqI (use (use (lem_binary_union_least [a, b, a]) (eqSub1 (refl [a]))) m) (thm_left_subclass_of_binary_union [a, b])] (andE1 h);
+  qed;
+  show a u+ b in ON by orE (use (use (thm_ordinal_member_or_includes [a, b]) (andE1 h)) (andE2 h)) l r;
+qed;

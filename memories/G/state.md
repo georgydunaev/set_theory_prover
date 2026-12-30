@@ -1,7 +1,7 @@
 # State on 2026-12-30
 
 Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `docs/decided/decisions.txt`,
-`docs/want/plans/CLOUD_HANDOVER.md`. The handover was started on 2026-12-27 and is behind in places: it calls #9, #15, #18 and
+`docs/want/plans/archive/CLOUD_HANDOVER.md`. The handover was started on 2026-12-27 and is behind in places: it calls #9, #15, #18 and
 #39 "not started", but #9 is closed and the others are far along.
 
 ## Open issues
@@ -13,7 +13,7 @@ Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `d
 | #20 | Con(ZFC+CH) in theory files: claimed by AgentM on 2026-12-30 |
 | #21 | `.mktd1` files: the files named on the issue are done (PR 222), the larger SML files are not |
 | #27 | The code is done; close it when a site run has published the new derivation data |
-| #39 | Selector proofs: left are item 3 (`docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`) and ZF in item 6, both claimed by AgentM on 2026-12-30. The rest is done |
+| #39 | Selector proofs: left are item 3 (`docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`) and ZF in item 6, both claimed by AgentM on 2026-12-30. The rest is done |
 | #40 | Done on 2026-12-30: conjunction and disjunction of a list of any length, defined on codes (`syntax_list_*.ML`, decision `mktd1/list-connectives`) |
 
 #5 was closed on 2026-12-30, after #111 (PR 267). Who works on what is on the message board, issue
@@ -21,7 +21,7 @@ Entry points: `GOALS.txt`, `GOALS_DETAILED.txt`, `PROJECT.dev.md` (commands), `d
 No issue is open in foundations, theory_chain or the site repository.
 
 ## Changed on 29 and 30 December, easy to miss
-- **Many small libraries** (`docs/want/plans/PLAN_14_SMALL_LIBRARIES.md`, PRs 279 and 283): MKTD1A has 175 libraries, MKTDS
+- **Many small libraries** (`docs/want/plans/archive/PLAN_14_SMALL_LIBRARIES.md`, PRs 279 and 283): MKTD1A has 175 libraries, MKTDS
   117. Each names with `use` what it needs. `tools/library_uses.py` finds missing and unused lines,
   `tools/libraries.py` checks only what a change reaches. `universe_definitions.ML` is gone.
 - **Theory files** have sections, local notation, `where` and `calc` (PR 242), write `≠` (PR 245), and `c x` for a number

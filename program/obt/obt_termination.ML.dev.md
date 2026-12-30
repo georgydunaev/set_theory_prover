@@ -19,6 +19,7 @@ error. A function can end although the tool does not see it.
   missing cases does not find all of them (`obt_warnings.ML.dev.md`).
 
 A proof needs all three: `(bad n) : False` is accepted when bad calls itself for ever, when a case is missing, and when it is assumed.
+They are not enough: rules that end can contradict the other rules and axioms ("A constant whose rules may prove anything" in `obt_warnings.ML.dev.md`).
 
 ## Method
 

@@ -29,8 +29,8 @@
 \sloppy\frenchspacing
 \maketitle
 \begin{abstract}
-Carneiro \cite{Carneiro16} defined models of Metamath and gave one of \code{set.mm}, built from a model of ZFC. This document gives a model of this kind for the theory file \sitelink{generated/Metamath.obt}{\code{program/obt/metamath.obt}}, with formulas
-that are definable, and checks each rule and axiom. So the file is consistent if ZFC is. The arguments are on paper; no program has checked them.
+Carneiro \cite{Carneiro16} defined models of Metamath and gave one of \code{set.mm}, built from a model of ZFC. This document gives a model of this kind for the theory file \sitelink{generated/Metamath.obt}{\code{program/obt/metamath.obt}}, in which the values
+of formulas are definable functions, and checks each rule and axiom. So the file is consistent if ZFC is. The arguments are on paper; no program has checked them.
 \end{abstract}
 
 \noindent\sitelink{syntaxes/metamath_syntax.pdf}{Metamath syntax (PDF)} \quad
@@ -79,9 +79,9 @@ The class $x$ has the value $\ab{ext}(s(x))$, and $\{x\mid\varphi\}$ the value $
 These values are again definable. Since $\ab{ext}$ is injective, $(x=y)(s)=1$ iff $s(x)=s(y)$, and $(x\in y)(s)=1$ iff $s(x)\mathrel Es(y)$. The support of a compound expression is contained in the union of the supports of its parts.
 
 \begin{remark}
-Carneiro takes all functions that depend on finitely many variables, not only the definable ones. Then \code{ax\_rep} says replacement for every functional relation on $M$, also for those that are not definable. This fails when $M$ is
+Carneiro takes all functions that depend on finitely many variables, not only the definable ones. Then \code{ax\_rep} says replacement for every functional relation on $M$, including those that are not definable. This fails when $M$ is
 countable: a surjection from the countably many $w$ with $w\mathrel E\omega$ onto $M$ would give a set of all sets. It holds only if $(M,E)$ is isomorphic to some $V_\kappa$ with $\kappa$ inaccessible. With definable functions, replacement in
-$(M,E)$ is enough, and $M$ may be any model of ZFC. So this corrects the construction, not its conclusion: if ZFC has a model, then so do the axioms.
+$(M,E)$ is enough, and $M$ may be any model of ZFC. So the restriction to definable functions corrects the construction, not its conclusion: if ZFC has a model, then so do the axioms.
 \end{remark}
 
 \section{The model}
@@ -95,7 +95,7 @@ list, and \code{(Distinct es)} if this holds for any two places of the list; oth
 Every rule and every axiom of the file holds: if the premises have elements, for some values of the parameters, then so has the conclusion.
 \end{theorem}
 \begin{proof}
-\emph{Disjoint variables.} $\#$ is symmetric. If $e$ is disjoint from each part of a compound expression, it is disjoint from the whole, by the remark on supports. The rules of \code{Apart} and \code{Distinct} repeat their definitions.
+\emph{Disjoint variables.} $\#$ is symmetric. If $e$ is disjoint from each part of a compound expression, it is disjoint from the whole, because the support of the whole is contained in the union of the supports of the parts. The rules of \code{Apart} and \code{Distinct} repeat their definitions.
 
 \emph{\code{dummy}.} Let a finite list be given. Its elements have finite supports and $V$ is infinite, so there is an $x\in V$ disjoint from all. For the typecodes \code{wff} and \code{class} take a constant function, whose support is empty. With this value for $v$ the premise says that
 $\varphi$ is true for all $s$; and $\varphi$ does not mention $v$.
@@ -127,7 +127,7 @@ Such a proof would give every element of $U_{\ab{wff}}$ the value 1 everywhere. 
 Let ZFC be consistent. The file has no proof of \code{(Disjoint x x)} with \code{x} as its only parameter, and none of $\varphi\to\forall x\,\varphi$ with \code{ph} and \code{x} as its only parameters.
 \end{proposition}
 \begin{proof}
-$x\mathrel\# x$ is false in the model. For the second, let $\varphi$ be $x=y$ with $x\neq y$ in $V$, and let $s(x)=s(y)$. Then $\varphi(s)=1$, but $(\forall x\,\varphi)(s)=0$, since $M$ has two elements.
+$x\mathrel\# x$ is false in the model. For the second, let $\varphi$ be $x=y$ with $x\neq y$ in $V$, and let $s(x)=s(y)$. Then $\varphi(s)=1$, but $(\forall x\,\varphi)(s)=0$, since $M$ has at least two elements.
 \end{proof}
 
 In the model $x\mathrel\#\varphi$ means that $\varphi$ does not depend on $x$, so $x\mathrel\#\forall x\,\varphi$ is true in it. The file does not prove this: there the condition is about occurrence.

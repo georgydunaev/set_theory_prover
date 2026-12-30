@@ -419,6 +419,13 @@ struct
                    in bwd (sub_iff x yy v) (p a) end
                | _ => fail where_ "subI: expected forall v. v in X --> v in Y")
         | ("exI", [fm, t, a]) => (case cs t of [x] => exI (f fm) x (p a) | _ => fail where_ "exI {phi} [t] J")
+        (* uniqueE J: J proves exists! y. phi; gives the two parts from which uniqueI makes it *)
+        | ("uniqueE", [a]) =>
+            (case concl (p a) of
+                 EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (y, _), phi))))) =>
+                   let val th = fwd (Thm.BinderDef "def_exists_unique_binder" y phi []) (p a)
+                   in andI (andE1 th) (fwd (Thm.BinderDef "def_at_most_one_binder" y phi [DefGen.fresh_var ()]) (andE2 th)) end
+               | _ => fail where_ "uniqueE J, with J : exists! y. phi")
         (* uniqueI {exists! y. phi} J1 J2: J1 proves exists y. phi and J2 forall y w. phi /\ phi[w/y] --> y = w *)
         | ("uniqueI", [fm, a, b]) =>
             (case (f fm, DefGen.strip_fora (concl (p b))) of

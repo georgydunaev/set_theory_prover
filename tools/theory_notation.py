@@ -138,10 +138,10 @@ def same(t, u):
 class Scope:
     """bound: name -> a number for its binder. lets: name or sign -> (parameters, term, the binders of its free names, sides);
     sides: the types of the two sides of a scaling, or None. types: a bound name -> (its type written out, the binders of the
-    free names of this type), where the text gives a type."""
+    free names of this type), where the text gives a type. symbols: the declared names, which no local name may take."""
 
-    def __init__(self, bound=None, lets=None, types=None):
-        self.bound, self.lets, self.types = bound or {}, lets or {}, types or {}
+    def __init__(self, bound=None, lets=None, types=None, symbols=frozenset()):
+        self.bound, self.lets, self.types, self.symbols = bound or {}, lets or {}, types or {}, symbols
 
     count = itertools.count()
 
@@ -150,7 +150,7 @@ class Scope:
         types = {x: t for x, t in self.types.items() if x not in names}
         if of is not None:
             types.update({x: (of, {y: self.bound.get(y) for y in free(of)}) for x in names})
-        return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets, types)
+        return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets, types, self.symbols)
 
     def letting(self, name, parameters, term, sides=None):
         """The scope with one more local name; `term` is written out."""
@@ -160,7 +160,7 @@ class Scope:
         subscript = split(name.removeprefix("prefix ").removeprefix("|x"))[1]
         if subscript:
             binders[subscript] = self.bound.get(subscript)
-        return Scope(self.bound, {**self.lets, name: (parameters, term, binders, sides)}, self.types)
+        return Scope(self.bound, {**self.lets, name: (parameters, term, binders, sides)}, self.types, self.symbols)
 
     def type_of(self, t):
         """The type of a term, written out, where the declarations show it; NUMBER for a numeral or a norm; else None."""
@@ -769,6 +769,10 @@ def let(scope, definition):
     """[WHY] With C declared, let x +_C y defines the sign for this C only: then the numbers, the complex numbers and the
     vectors of any space can all have their +."""
     name, parameters, term, sides = definition
+    # [WHY] With `where False := (Implies CH CH)` a reader would see a proof of False (GitHub #348). A Notation block may do it, for
+    # the 0 and the 1 of a field: `open` names the block, in the Section where its names hold.
+    if name in scope.symbols:
+        raise NotationError(f"{name} is declared as a symbol or a theorem, so it cannot be a local name too")
     if name.endswith("_") and (parameters[-1] in scope.bound or parameters[-1] in scope.lets):
         name, parameters = name + parameters[-1], parameters[:-1]
     inside = scope.binding(*parameters)
@@ -811,13 +815,13 @@ def block(r, above, scope):
     lets = whole
     for definition in names:
         lets = let(lets, definition)
-    own, at = [], Scope(scope.bound, lets.lets, scope.types)
+    own, at = [], Scope(scope.bound, lets.lets, scope.types, scope.symbols)
     for parameter in parameters:
         if parameter[0] in at.bound:
             raise NotationError(f"the parameter {parameter[0]} is declared twice")
         written, after = declared([parameter], at)
         own += written
-        at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets, after.types)
+        at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets, after.types, scope.symbols)
     written = ["Schema" if word == "Thm" and above + own else word, name, *above, *own]
     if statement is not None:
         written += [":", shown(expand(statement, at))]
@@ -871,18 +875,36 @@ def has_forms(r):
     return False
 
 
+def declared_symbols(text):
+    """The names that the blocks of a text declare: theorems, axioms, abbreviations, constants, and the symbols of the types.
+    In a Type block a rule is about the first name of its left side, unless this is one of the premises, as in (f a) : (B a)."""
+    found, text = set(), re.sub(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*', " ", text)
+    found.update(re.findall(r"^\s*(?:Axm|Schema|Thm|abbrev(?:Type|Fm|Term|Prf))\s+([^\s():;]+)", text, re.M))
+    for kind, body in re.findall(r"^\s*(Type|Const)\s(.*?)(?<!\S)End\s*;", text, re.M | re.S):
+        if kind == "Const":
+            typings = re.split(r"\sComputation\s", body, maxsplit=1)[0].split(";")
+            found.update(words[1 if i else 0] for i, words in enumerate(map(str.split, typings)) if len(words) > 1)
+        for section in re.findall(r"\b(?:Formation|Introduction|Elimination)\b(.*?)(?=\b(?:Formation|Introduction|Elimination|Computation|Uniqueness)\b|\Z)", body, re.S):
+            for rule in section.split(";"):
+                premises, _, left = rule.rpartition("|-")
+                first = re.search(r"[^\s():;]+", left)
+                if first and first[0] not in re.findall(r"\(\s*([^\s():;]+)", premises):
+                    found.add(first[0])
+    return found
+
+
 # [WHY] Nearly all files use none of the forms; they are not read here.
 USED = re.compile(r"^\s*(?:Section|Notation)\b|\bwhere\b|:=\s*proof\b", re.M)
 
 
-def written_out(text, notations, shown_path):
+def written_out(text, notations, shown_path, symbols=frozenset()):
     """(the text for the type checker, the Notation blocks of the text). notations: those of the used files,
-    name -> (parameters, local names)."""
+    name -> (parameters, local names). symbols: the names that the used files declare."""
     if not USED.search(re.sub(r"#[^\n]*", "", text)):
         return text, {}
     pieces, r, new, known = [], None, {}, dict(notations)
     # sections: (the parameters written out, scope) of the open ones; the last is the innermost
-    sections, notation, at = [([], Scope())], None, 0
+    sections, notation, at = [([], Scope(symbols=symbols | declared_symbols(text)))], None, 0
 
     def put(start, end, written):
         """The tokens from start to end become `written`, on the first line of them."""
@@ -902,7 +924,7 @@ def written_out(text, notations, shown_path):
                     raise NotationError(f"there is a Notation {name} already")
                 r.take(";")
                 notation = (name, [x for x, _, _ in parameters])
-                sections.append(([], declared(parameters, scope)[1]))
+                sections.append(([], declared(parameters, Scope())[1]))
                 written = ""
             elif word == "Section" and notation is None:
                 r.take()

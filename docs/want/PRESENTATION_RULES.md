@@ -30,7 +30,7 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
    the project. Naming a notion ("a hyperdoctrine", "a CwF") explains nothing.
 2. **Define once.** A definition used by several documents is written in one document (its own
    PDF if needed, e.g. `docs/reference/models/categorical_definitions.tex`); the others link to it by
-   number and do not repeat it (AGENTS.md, principle 7).
+   number and do not repeat it.
 3. **Every sentence carries mathematics:** a definition, a statement, a proof step, an example,
    or a reference. Sentences that only announce, motivate, summarise or reassure are deleted.
 4. **Short sentences.** One claim per sentence. A formula is preferred to a paraphrase of it.
@@ -70,6 +70,10 @@ are defined in FACTBOOK §6.
 9. **A formal rule is no sentence.** The place of a rule holds the statement or the equation that the pedestal computes. A
    description such as "the statement that the definition has" is not a rule. Words that are needed stand in the reading
    (operator, 2026-12-27).
+10. **A formula before prose.** What a formula says as easily as a sentence is written as a formula: `¬IFV(y, ψ)`, not "y must
+   not occur free in ψ"; `1 ≤ k ≤ n`, not "k is a number from 1 to n" (Morty, 2026-12-30). The notation is that of FACTBOOK §6, and
+   its signs are links, so that a reader who does not know them finds the explanation. A sentence stays where the formula would need a
+   notation that is made for this one place.
 
 `tests/test_prose_quotation.py` finds some violations of rules 1 to 4, and of rule 9 in `proof_constructors.tsv`. It cannot decide whether a sentence is true or
 names the right kind.
@@ -85,7 +89,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   and cut large outlines into parts), and never use
   CSS or JS to hide or swap formula tokens (whole rows may be hidden, see "Formulas").
 - Regenerate with
-  `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
+  `bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
   late.
 - Every generated file starts with a comment naming its sources, its generator and the exact
@@ -169,6 +173,11 @@ An explanation is written once. A comment that needs it links to it: to a row of
 The markup is that of the glossary (top of `docs/reference/glossary.txt`), and an unknown target stops the export. It can be
 used in the sentences "in plain words" and in the comments that `mktd1_outline.ML` writes. In a note of `entries.ML` the
 name of an entry becomes a link by itself.
+
+The comment of a rule has one sentence, or one condition, on each line (Morty, 2026-12-30). Its first line gives the sorts of the letters:
+`Γ, Δ : Ctx;  φ : Fm`. Formulas may stand in it, and their signs are links as in the rule itself. A letter leads to its sort, a word that
+names a sort, a notion or a rule leads to its page at its first occurrence in the comment. For MKTD1A the texts are in
+`docs/reference/proof_constructors.tsv`, and `tools/constructor_notation.py` makes the links; `tests/test_rule_comments.py` checks both.
 
 ## Text style (all projects)
 

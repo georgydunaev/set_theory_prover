@@ -57,8 +57,9 @@ def result_type(statement):
 
 def foreign_constructors(text):
     """(block, type) for each introduction rule of a Type block that gives an element of another type.
-    [WHY] The type checker allows it, but a rule such as `trick : Empty` would prove every law."""
-    for name, body in re.findall(r"^\s*Type\s+(\S+)(.*?)^\s*End\s*;", re.sub(r"#.*", "", text), re.M | re.S):
+    [WHY] The type checker allows it, but a rule such as `trick : Empty` would prove every law. The type checker does not look at
+    the line breaks either, so a block may stand on one line (GitHub #351)."""
+    for name, body in re.findall(r"(?<![^\s;])Type\s+([^\s();]+)(.*?)(?<![^\s;])End\s*;", re.sub(r"#.*", "", text), re.S):
         for section in re.findall(r"\bIntroduction\b(.*?)(?=\b(?:Formation|Introduction|Elimination|Computation|Uniqueness)\b|\Z)", body, re.S):
             for statement in section.split(";"):
                 if statement.strip() and result_type(statement) != name:
