@@ -114,151 +114,157 @@ struct
     (* ---- the values ----
        steps: r holds (a, 1) or (a, 0) for each atom a, and with the values of a and b the value of a --> b.
        has i t: (t, i) is in every such r. *)
-    val truth_class_exists =
-      let
-        val (yes, no) = (one zero, zero)
-        val r = V "@r" val vr = Var r
-        val [p, q] = [V "@p", V "@q"] val (vp, vq) = (Var p, Var q)
-        fun atom t = neg (implication t)
-        fun is_true t = conj (mem t vw) (neg (eq t code_bot))
-        val steps = conjs
-          [all_set a (imps [atom va, is_true va] (mem (pair va yes) vr)),
-           all_set a (imps [atom va, neg (is_true va)] (mem (pair va no) vr)),
-           all_sets [a, b] (imp (mem (pair va no) vr) (mem (pair (oimp va vb) yes) vr)),
-           all_sets [a, b] (imp (mem (pair vb yes) vr) (mem (pair (oimp va vb) yes) vr)),
-           all_sets [a, b] (imps [mem (pair va yes) vr, mem (pair vb no) vr] (mem (pair (oimp va vb) no) vr))]
-        fun always z = all r (imp steps (mem z vr))
-        fun has i t = always (pair t i)
-        val rules = parts 5 (assume steps)
-        fun use th = impE (allE vr th) (assume steps)
-        fun intro th = allI r (impI steps th)
-        (* the rules for has, for sets u and v *)
-        fun rule n sets ts = at_with sets ts (List.nth (rules, n))
-        fun value_true sets u h1 h2 = intro (impEs (rule 0 sets [u]) [h1, h2])
-        fun value_false sets u h1 h2 = intro (impEs (rule 1 sets [u]) [h1, h2])
-        fun by_left sets (u, v) h = intro (impE (rule 2 sets [u, v]) (use h))
-        fun by_right sets (u, v) h = intro (impE (rule 3 sets [u, v]) (use h))
-        fun by_both sets (u, v) h1 h2 = intro (impEs (rule 4 sets [u, v]) [use h1, use h2])
+    local
+      val (yes, no) = (one zero, zero)
+      val r = V "@r" val vr = Var r
+      val [p, q] = [V "@p", V "@q"] val (vp, vq) = (Var p, Var q)
+      fun atom t = neg (implication t)
+      fun is_true t = conj (mem t vw) (neg (eq t code_bot))
+      val steps = conjs
+        [all_set a (imps [atom va, is_true va] (mem (pair va yes) vr)),
+         all_set a (imps [atom va, neg (is_true va)] (mem (pair va no) vr)),
+         all_sets [a, b] (imp (mem (pair va no) vr) (mem (pair (oimp va vb) yes) vr)),
+         all_sets [a, b] (imp (mem (pair vb yes) vr) (mem (pair (oimp va vb) yes) vr)),
+         all_sets [a, b] (imps [mem (pair va yes) vr, mem (pair vb no) vr] (mem (pair (oimp va vb) no) vr))]
+      fun always z = all r (imp steps (mem z vr))
+      fun has i t = always (pair t i)
+      val rules = parts 5 (assume steps)
+      fun use th = impE (allE vr th) (assume steps)
+      fun intro th = allI r (impI steps th)
+      (* the rules for has, for sets u and v *)
+      fun rule n sets ts = at_with sets ts (List.nth (rules, n))
+      fun value_true sets u h1 h2 = intro (impEs (rule 0 sets [u]) [h1, h2])
+      fun value_false sets u h1 h2 = intro (impEs (rule 1 sets [u]) [h1, h2])
+      fun by_left sets (u, v) h = intro (impE (rule 2 sets [u, v]) (use h))
+      fun by_right sets (u, v) h = intro (impE (rule 3 sets [u, v]) (use h))
+      fun by_both sets (u, v) h1 h2 = intro (impEs (rule 4 sets [u, v]) [use h1, use h2])
 
-        fun moved q e th = let val z = fresh () in impE (replace z (q (Var z)) e) th end        (* q s, s = t: q t *)
-        (* 0 = 1 or 1 = 0 *)
-        fun bits e = notE zero_is_not_one (case concl e of Node (_, _, [Node ("empty_class", _, _), _]) => e | _ => sym e)
-        fun differs e = case concl e of Node (_, _, [s, t]) => s <> t | _ => false
-        (* H |- not has i t: the pairs that are in every r, without (t, i), are again such an r. If a rule gave (t, i), then
-           on_atom or on_implication refutes it. a and b are not free in t. *)
-        fun excluded (t, st, i) on_atom on_implication =
-          let
-            val body = conj (always vz) (neg (eq vz (pair t i)))
-            val rest = class z body
-            fun out p th = impE (class_elim z body p) th
-            val sets = [assume (set va), assume (set vb)]
-            val ab = oimp va vb
-            fun into su (u, j) th blocked =
-              let val e = eq (pair u j) (pair t i)
-                  val (e1, e2) = pair_parts [st, su] (assume e)
-              in impEs (class_intro z body (pair u j)) [is_set [su] (pair u j),
-                   andI2 th (notI e (if differs e2 then bits e2 else blocked e1))] end
-            fun atom_rule truth value j =
-              let val (h1, h2) = (atom va, truth va)
-              in allSetI a (impIs [h1, h2] (into (hd sets) (va, j) (value [hd sets] va (assume h1) (assume h2))
-                   (fn e => on_atom (moved atom e (assume h1), moved truth e (assume h2))))) end
-            fun implication_rule premises j derive_ =
-              let val hs = List.map (fn (u, j) => mem (pair u j) rest) premises
-                  val known = ListPair.map (fn ((u, j), h) => andE1 (out (pair u j) (assume h))) (premises, hs)
-              in allSetIs [a, b] (impIs hs (into (is_set sets ab) (ab, j) (derive_ known) (fn e => on_implication sets e known))) end
-            val five =
-              [atom_rule is_true value_true yes, atom_rule (neg o is_true) value_false no,
-               implication_rule [(va, no)] yes (fn ks => by_left sets (va, vb) (hd ks)),
-               implication_rule [(vb, yes)] yes (fn ks => by_right sets (va, vb) (hd ks)),
-               implication_rule [(va, yes), (vb, no)] no (fn ks => by_both sets (va, vb) (hd ks) (List.last ks))]
-          in notI (has i t) (notE (andE2 (out (pair t i) (impE (allE rest (assume (has i t))) (andIs five)))) (refl (pair t i))) end
-
-        (* each set has exactly one value *)
-        fun one_value t = conj (disj (has yes t) (has no t)) (neg (conj (has yes t) (has no t)))
-        val (sp, sq) = (assume (set vp), assume (set vq))
-        val atoms =
-          let
-            val (h, tr, fa) = (assume (atom vp), assume (is_true vp), assume (neg (is_true vp)))
-            fun not_atom sets e _ = notE h (moved implication e (implication_intro (va, vb) (hd sets) (List.last sets)))
-            val yes_not = excluded (vp, sp, yes) (fn (_, m) => by [m, fa] (bot ())) not_atom
-            val no_not = excluded (vp, sp, no) (fn (_, m) => by [m, tr] (bot ())) not_atom
-            val if_true = by [value_true [sp] vp h tr, no_not] (one_value vp)
-            val if_false = by [value_false [sp] vp h fa, yes_not] (one_value vp)
-          in by [impI (is_true vp) if_true, impI (neg (is_true vp)) if_false] (one_value vp) end
-        val pq = oimp vp vq
-        val implications =       (* one value of p, one value of q |- one value of p --> q *)
-          let
-            val sets = [sp, sq]
-            val spq = is_set sets pq
-            fun no_atom (m, _) = notE m (implication_intro (vp, vq) sp sq)
-            val (hp, hq) = (assume (one_value vp), assume (one_value vq))
-            val both = conj (has yes vp) (has no vq)
-            (* a --> b = p --> q: the known values of a and b are values of p and q *)
-            fun refuted facts sets' e known =
-              let
-                val parts = impE (at_with (sets' @ sets) [va, vb, vp, vq] implication_injective) e
-                fun move th =
-                  case List.find (fn i => concl th = has i va) [yes, no] of
-                    SOME i => moved (has i) (andE1 parts) th
-                  | NONE => moved (has (if concl th = has yes vb then yes else no)) (andE2 parts) th
-              in by (hp :: hq :: facts @ List.map move known) (bot ()) end
-            val value_no = by_both sets (vp, vq) (andE1 (assume both)) (andE2 (assume both))
-            val if_both = by [value_no, excluded (pq, spq, yes) no_atom (refuted [assume both])] (one_value pq)
-            val not_both = assume (neg both)
-            val value_yes = by [hp, hq, not_both, impI (has no vp) (by_left sets (vp, vq) (assume (has no vp))),
-                                impI (has yes vq) (by_right sets (vp, vq) (assume (has yes vq)))] (has yes pq)
-            val if_not = by [value_yes, excluded (pq, spq, no) no_atom (refuted [not_both])] (one_value pq)
-          in by [impI both if_both, impI (neg both) if_not] (one_value pq) end
-        val all_have_one =       (* all sets x. one_value x, by induction *)
-          let
-            val good = class z (one_value vz)
-            fun enter t st th = impEs (class_intro z (one_value vz) t) [st, th]
-            fun leave t th = impE (class_elim z (one_value vz) t) th
-            val premise = all_sets [a, b] (imps [eq vx (oimp va vb)] (conj (mem va good) (mem vb good)))
-            val (sx, h) = (assume (set vx), assume premise)
-            val from_parts = obtain (open_def (assume (implication vx))) (fn (l, th) => obtain th (fn (m, th) =>
-              let
-                val [sl, sm, e] = parts 3 th
-                val both = impE (at_with [sl, sm] [Var l, Var m] h) e
-                val inst = at_with [sl, sm] [Var l, Var m] (allSetIs [p, q] (impIs [one_value vp, one_value vq] implications))
-              in moved one_value (sym e) (impEs inst [leave (Var l) (andE1 both), leave (Var m) (andE2 both)]) end))
-            val from_atom = impE (at_with [sx] [vx] (allSetI p (impI (atom vp) atoms))) (assume (atom vx))
-            val th = by [impI (implication vx) from_parts, impI (atom vx) from_atom] (one_value vx)
-            val step = allSetI x (impI premise (enter vx sx th))
-            val every = impE (allE good implication_induction) step
-          in allSetI p (leave vp (allSetE every sp)) end
-        val truths = class z (has yes vz)
-        fun is_in t st = (impI (has yes t) (impEs (class_intro z (has yes vz) t) [st, assume (has yes t)]), class_elim z (has yes vz) t)
-        fun one_at t st = at_with [st] [t] all_have_one
-        val (sa, sb) = (assume (set va), assume (set vb))
-        val falsity =
-          let val sets = [bot_set]
-              val (h, fa) = (atom vp, neg (is_true vp))
-              val rule = at_with sets [code_bot] (allSetI p (impIs [h, fa] (value_false [sp] vp (assume h) (assume fa))))
-              val value = impEs rule [bot_no_implication, by [refl code_bot] (neg (is_true code_bot))]
-          in by [value, one_at code_bot bot_set, #2 (is_in code_bot bot_set)] (neg (mem code_bot truths)) end
-        val implications_true =
-          let
-            val sets = [sa, sb]
-            val sab = is_set sets (oimp va vb)
-            fun moved_to_ab th = at_with sets [va, vb] (allSetIs [p, q] th)
-            val (p0, q1, p1, q0) = (has no vp, has yes vq, has yes vp, has no vq)
-            val left = moved_to_ab (impI p0 (by_left [sp, sq] (vp, vq) (assume p0)))
-            val right = moved_to_ab (impI q1 (by_right [sp, sq] (vp, vq) (assume q1)))
-            val both = moved_to_ab (impIs [p1, q0] (by_both [sp, sq] (vp, vq) (assume p1) (assume q0)))
-            fun facts t st = let val (i, j) = is_in t st in [i, j, one_at t st] end
-          in allSetIs [a, b] (by (left :: right :: both :: facts va sa @ facts vb sb @ facts (oimp va vb) sab)
-                                 (iff (mem (oimp va vb) truths) (imp (mem va truths) (mem vb truths)))) end
-        val atoms_true =
-          let
-            fun at_a th = at_with [sa] [va] (allSetI p th)
-            val (h, tr, fa) = (atom vp, is_true vp, neg (is_true vp))
-            val if_true = at_a (impIs [h, tr] (value_true [sp] vp (assume h) (assume tr)))
-            val if_false = at_a (impIs [h, fa] (value_false [sp] vp (assume h) (assume fa)))
-            val (i, j) = is_in va sa
-          in allSetI a (impI (atom va) (by [assume (atom va), if_true, if_false, i, j, one_at va sa] (iff (mem va truths) (is_true va)))) end
-        val th = close_def_with [a, b] (truth truths vw) (andIs [falsity, implications_true, atoms_true])
-      in allI w (exI t (truth vt vw) truths th) end
+      fun moved q e th = let val z = fresh () in impE (replace z (q (Var z)) e) th end        (* q s, s = t: q t *)
+      (* each set has exactly one value *)
+      fun one_value t = conj (disj (has yes t) (has no t)) (neg (conj (has yes t) (has no t)))
+      val (sp, sq) = (assume (set vp), assume (set vq))
+    in
+      val every_set_has_one_value =       (* all sets x. one_value x, by induction on implications *)
+        let
+          (* 0 = 1 or 1 = 0 *)
+          fun bits e = notE zero_is_not_one (case concl e of Node (_, _, [Node ("empty_class", _, _), _]) => e | _ => sym e)
+          fun differs e = case concl e of Node (_, _, [s, t]) => s <> t | _ => false
+          (* H |- not has i t: the pairs that are in every r, without (t, i), are again such an r. If a rule gave (t, i), then
+             on_atom or on_implication refutes it. a and b are not free in t. *)
+          fun excluded (t, st, i) on_atom on_implication =
+            let
+              val body = conj (always vz) (neg (eq vz (pair t i)))
+              val rest = class z body
+              fun out p th = impE (class_elim z body p) th
+              val sets = [assume (set va), assume (set vb)]
+              val ab = oimp va vb
+              fun into su (u, j) th blocked =
+                let val e = eq (pair u j) (pair t i)
+                    val (e1, e2) = pair_parts [st, su] (assume e)
+                in impEs (class_intro z body (pair u j)) [is_set [su] (pair u j),
+                     andI2 th (notI e (if differs e2 then bits e2 else blocked e1))] end
+              fun atom_rule truth value j =
+                let val (h1, h2) = (atom va, truth va)
+                in allSetI a (impIs [h1, h2] (into (hd sets) (va, j) (value [hd sets] va (assume h1) (assume h2))
+                     (fn e => on_atom (moved atom e (assume h1), moved truth e (assume h2))))) end
+              fun implication_rule premises j derive_ =
+                let val hs = List.map (fn (u, j) => mem (pair u j) rest) premises
+                    val known = ListPair.map (fn ((u, j), h) => andE1 (out (pair u j) (assume h))) (premises, hs)
+                in allSetIs [a, b] (impIs hs (into (is_set sets ab) (ab, j) (derive_ known) (fn e => on_implication sets e known))) end
+              val five =
+                [atom_rule is_true value_true yes, atom_rule (neg o is_true) value_false no,
+                 implication_rule [(va, no)] yes (fn ks => by_left sets (va, vb) (hd ks)),
+                 implication_rule [(vb, yes)] yes (fn ks => by_right sets (va, vb) (hd ks)),
+                 implication_rule [(va, yes), (vb, no)] no (fn ks => by_both sets (va, vb) (hd ks) (List.last ks))]
+            in notI (has i t) (notE (andE2 (out (pair t i) (impE (allE rest (assume (has i t))) (andIs five)))) (refl (pair t i))) end
+  
+          val atoms =
+            let
+              val (h, tr, fa) = (assume (atom vp), assume (is_true vp), assume (neg (is_true vp)))
+              fun not_atom sets e _ = notE h (moved implication e (implication_intro (va, vb) (hd sets) (List.last sets)))
+              val yes_not = excluded (vp, sp, yes) (fn (_, m) => by [m, fa] (bot ())) not_atom
+              val no_not = excluded (vp, sp, no) (fn (_, m) => by [m, tr] (bot ())) not_atom
+              val if_true = by [value_true [sp] vp h tr, no_not] (one_value vp)
+              val if_false = by [value_false [sp] vp h fa, yes_not] (one_value vp)
+            in by [impI (is_true vp) if_true, impI (neg (is_true vp)) if_false] (one_value vp) end
+          val pq = oimp vp vq
+          val implications =       (* one value of p, one value of q |- one value of p --> q *)
+            let
+              val sets = [sp, sq]
+              val spq = is_set sets pq
+              fun no_atom (m, _) = notE m (implication_intro (vp, vq) sp sq)
+              val (hp, hq) = (assume (one_value vp), assume (one_value vq))
+              val both = conj (has yes vp) (has no vq)
+              (* a --> b = p --> q: the known values of a and b are values of p and q *)
+              fun refuted facts sets' e known =
+                let
+                  val parts = impE (at_with (sets' @ sets) [va, vb, vp, vq] implication_injective) e
+                  fun move th =
+                    case List.find (fn i => concl th = has i va) [yes, no] of
+                      SOME i => moved (has i) (andE1 parts) th
+                    | NONE => moved (has (if concl th = has yes vb then yes else no)) (andE2 parts) th
+                in by (hp :: hq :: facts @ List.map move known) (bot ()) end
+              val value_no = by_both sets (vp, vq) (andE1 (assume both)) (andE2 (assume both))
+              val if_both = by [value_no, excluded (pq, spq, yes) no_atom (refuted [assume both])] (one_value pq)
+              val not_both = assume (neg both)
+              val value_yes = by [hp, hq, not_both, impI (has no vp) (by_left sets (vp, vq) (assume (has no vp))),
+                                  impI (has yes vq) (by_right sets (vp, vq) (assume (has yes vq)))] (has yes pq)
+              val if_not = by [value_yes, excluded (pq, spq, no) no_atom (refuted [not_both])] (one_value pq)
+            in by [impI both if_both, impI (neg both) if_not] (one_value pq) end
+          val by_induction =
+            let
+              val good = class z (one_value vz)
+              fun enter t st th = impEs (class_intro z (one_value vz) t) [st, th]
+              fun leave t th = impE (class_elim z (one_value vz) t) th
+              val premise = all_sets [a, b] (imps [eq vx (oimp va vb)] (conj (mem va good) (mem vb good)))
+              val (sx, h) = (assume (set vx), assume premise)
+              val from_parts = obtain (open_def (assume (implication vx))) (fn (l, th) => obtain th (fn (m, th) =>
+                let
+                  val [sl, sm, e] = parts 3 th
+                  val both = impE (at_with [sl, sm] [Var l, Var m] h) e
+                  val inst = at_with [sl, sm] [Var l, Var m] (allSetIs [p, q] (impIs [one_value vp, one_value vq] implications))
+                in moved one_value (sym e) (impEs inst [leave (Var l) (andE1 both), leave (Var m) (andE2 both)]) end))
+              val from_atom = impE (at_with [sx] [vx] (allSetI p (impI (atom vp) atoms))) (assume (atom vx))
+              val th = by [impI (implication vx) from_parts, impI (atom vx) from_atom] (one_value vx)
+              val step = allSetI x (impI premise (enter vx sx th))
+              val every = impE (allE good implication_induction) step
+            in allSetI p (leave vp (allSetE every sp)) end
+        in by_induction end
+      val truth_class_exists =
+        let
+          val truths = class z (has yes vz)
+          fun is_in t st = (impI (has yes t) (impEs (class_intro z (has yes vz) t) [st, assume (has yes t)]), class_elim z (has yes vz) t)
+          fun one_at t st = at_with [st] [t] every_set_has_one_value
+          val (sa, sb) = (assume (set va), assume (set vb))
+          val falsity =
+            let val sets = [bot_set]
+                val (h, fa) = (atom vp, neg (is_true vp))
+                val rule = at_with sets [code_bot] (allSetI p (impIs [h, fa] (value_false [sp] vp (assume h) (assume fa))))
+                val value = impEs rule [bot_no_implication, by [refl code_bot] (neg (is_true code_bot))]
+            in by [value, one_at code_bot bot_set, #2 (is_in code_bot bot_set)] (neg (mem code_bot truths)) end
+          val implications_true =
+            let
+              val sets = [sa, sb]
+              val sab = is_set sets (oimp va vb)
+              fun moved_to_ab th = at_with sets [va, vb] (allSetIs [p, q] th)
+              val (p0, q1, p1, q0) = (has no vp, has yes vq, has yes vp, has no vq)
+              val left = moved_to_ab (impI p0 (by_left [sp, sq] (vp, vq) (assume p0)))
+              val right = moved_to_ab (impI q1 (by_right [sp, sq] (vp, vq) (assume q1)))
+              val both = moved_to_ab (impIs [p1, q0] (by_both [sp, sq] (vp, vq) (assume p1) (assume q0)))
+              fun facts t st = let val (i, j) = is_in t st in [i, j, one_at t st] end
+            in allSetIs [a, b] (by (left :: right :: both :: facts va sa @ facts vb sb @ facts (oimp va vb) sab)
+                                   (iff (mem (oimp va vb) truths) (imp (mem va truths) (mem vb truths)))) end
+          val atoms_true =
+            let
+              fun at_a th = at_with [sa] [va] (allSetI p th)
+              val (h, tr, fa) = (atom vp, is_true vp, neg (is_true vp))
+              val if_true = at_a (impIs [h, tr] (value_true [sp] vp (assume h) (assume tr)))
+              val if_false = at_a (impIs [h, fa] (value_false [sp] vp (assume h) (assume fa)))
+              val (i, j) = is_in va sa
+            in allSetI a (impI (atom va) (by [assume (atom va), if_true, if_false, i, j, one_at va sa] (iff (mem va truths) (is_true va)))) end
+          val th = close_def_with [a, b] (truth truths vw) (andIs [falsity, implications_true, atoms_true])
+        in allI w (exI t (truth vt vw) truths th) end
+    end
 
     (* ---- theories made of truth classes ---- *)
     (* What is proved from axioms that are in a truth class t is in t. *)

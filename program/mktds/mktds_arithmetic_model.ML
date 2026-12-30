@@ -21,7 +21,7 @@ struct
     val [ve, vi, vj, vk, vm, vn, vq, vt, vw] = List.map Var [e, i, j, k, m, n, q, t, w]
     val omega = W.omega
     val (set_of, out, into, below, by_sub, by_trans, transitive) = (I.member_set, I.out, I.into, I.below, I.by_sub, I.by_trans, I.transitive)
-    val element_induction = I.element_induction
+    val (element_induction, part_induction) = (I.element_induction, I.part_induction)
   in
     (* ---- classes of pairs as functions ----
        row(r, a) is the class of all z with (a, z) in r. So a class of pairs is a function whose values are classes: graph x t is the

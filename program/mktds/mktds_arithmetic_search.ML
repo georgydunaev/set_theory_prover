@@ -141,9 +141,7 @@ struct
             val shorter =
               let
                 val (hk, hb, hs_) = (assume (mem vk numerals), assume (K.below m), assume (sub_ ve vc vy vk))
-                val more = members (hb, fn (hl, e1) =>
-                  let val hs = [number_closed hk, number_closed hl, cm] val l' = A.element hl
-                  in exInI l (is (plus vk vl) sm) (E.succ_numeral hl) (L.chain hs [L.law_at L.plus_succ hs [vk, l'] [], L.rewritten hs [e1] (succ (plus vk l'))]) end)
+                val more = MKTDSArithmeticDivisibility.sum_grows l (number_closed hk, cm) hb
                 val th = impEs (allE ve (allInE (open_def_with [k, e, l] h1) hk)) [more, hs_]
               in close_def_with [k, e, l] (K.all_proved m) (allInI k numerals (allI e (impIs [K.below m, sub_ ve vc vy vk] th))) end
           in impIs [concl h1, concl h2] (impEs ih [shorter, beyond_m]) end
