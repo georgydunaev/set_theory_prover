@@ -19,6 +19,7 @@ r"""Local notation in theory files (.obt): written out here, before the type che
       show (Exists (x : A) * (Both B C)) with t by p and q       the element t, and a reason for each part; also in have
   calc a = b by algebra                         a = b by the laws of a commutative ring or an abelian group; also have h : a = b by algebra
   End ;
+  Example NAME of DEFINITION (x : A) ... : A := PROOF ;            a theorem that shows the definition at work; Counterexample: its limit
   (Forall (x y : A) (h : B) -> C)               a binder with several variables
   Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
 
@@ -43,6 +44,8 @@ LEVELS = [("=", "≠", "<", "<="), ("+", "-"), ("*", "/", SCALING)]       # the 
 SIGNS = {sign for level in LEVELS for sign in level}
 BLOCKS = {"Type", "Const", "Axm", "Schema", "Thm", "abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf", "discouraged", "checked"}
 WITH_TERMS = BLOCKS - {"Type", "Const", "discouraged", "checked"}
+EXAMPLES = {"Example", "Counterexample"}                       # theorems about one definition; decision mktd3/examples
+FALSEHOODS = (("atom", "False"), ("atom", "Empty"))             # A -> False says that A does not hold, as (Not A) does
 # These words end a term. Outside of the new forms they are names like any other.
 ENDS = {"where", "and", "by", "at", "in"}
 STEPS = {"take", "assume", "have", "obtain", "let", "show"}      # these too, between proof and qed
@@ -798,12 +801,41 @@ def declared(parameters, scope):
     return found, scope
 
 
+def mentions(t, name):
+    return name in free(t)
+
+
+def denies(t, name):
+    """Whether t says somewhere that something with this name in it does not hold: (Not A), (Implies A False), (h : A) -> False."""
+    if t[0] == "atom":
+        return False
+    if t[0] == "abs":
+        return denies(t[2], name)
+    if t[0] == "bind":
+        return t[5] in FALSEHOODS and mentions(t[3], name) or denies(t[3], name) or denies(t[5], name)
+    head, *arguments = t[1]
+    denied = head == ("atom", "Not") and len(arguments) == 1 or head == ("atom", "Implies") and arguments[1:] in ([f] for f in FALSEHOODS)
+    return bool(denied) and mentions(arguments[0], name) or any(denies(u, name) for u in t[1])
+
+
+def illustrates(word, name, of, statement, scope):
+    """[WHY] An example that does not speak of its definition, or a counterexample that denies nothing, would mislead a reader who
+    trusts the word. Whether the example is a good one, no program knows."""
+    if of not in scope.symbols:
+        raise NotationError(f"{word} {name} of {of}: no block of this file or of a used file declares this name")
+    if not mentions(statement, of):
+        raise NotationError(f"{word} {name}: its statement does not mention {of}")
+    if word == "Counterexample" and not denies(statement, of):
+        raise NotationError(f"Counterexample {name}: its statement does not say that something about {of} is false, by Not, ≠ or -> False")
+
+
 def block(r, above, scope):
     """One declaration with terms, written out; `above`: the parameters of the sections around it."""
     word, name = r.take(), r.name()
+    of = r.take("of") and r.name() if word in EXAMPLES else None
     parameters, statement, body, names = r.parameters(), None, None, []
-    if r.word() == ":":
-        r.take()
+    if of or r.word() == ":":
+        r.take(":")
         statement = r.expression()
     if word != "Axm":
         r.take(":=")
@@ -825,9 +857,16 @@ def block(r, above, scope):
         written, after = declared([parameter], at)
         own += written
         at = Scope({**at.bound, parameter[0]: whole.bound[parameter[0]]}, lets.lets, after.types, scope.symbols)
+    if statement is not None:
+        statement = expand(statement, at)
+    if of:
+        if of in at.bound:
+            raise NotationError(f"{word} {name} of {of}: {of} is a parameter here")
+        illustrates(word, name, of, statement, scope)
+        word = "Thm"
     written = ["Schema" if word == "Thm" and above + own else word, name, *above, *own]
     if statement is not None:
-        written += [":", shown(expand(statement, at))]
+        written += [":", shown(statement)]
     if body is not None:
         written += [":=", shown(expand(body, at))]
     return " ".join(written) + " ;"
@@ -882,7 +921,7 @@ def declared_symbols(text):
     """The names that the blocks of a text declare: theorems, axioms, abbreviations, constants, and the symbols of the types.
     In a Type block a rule is about the first name of its left side, unless this is one of the premises, as in (f a) : (B a)."""
     found, text = set(), re.sub(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*', " ", text)
-    found.update(re.findall(r"^\s*(?:Axm|Schema|Thm|abbrev(?:Type|Fm|Term|Prf))\s+([^\s():;]+)", text, re.M))
+    found.update(re.findall(r"^\s*(?:Axm|Schema|Thm|Example|Counterexample|abbrev(?:Type|Fm|Term|Prf))\s+([^\s():;]+)", text, re.M))
     for kind, body in re.findall(r"^\s*(Type|Const)\s(.*?)(?<!\S)End\s*;", text, re.M | re.S):
         if kind == "Const":
             typings = re.split(r"\sComputation\s", body, maxsplit=1)[0].split(";")
@@ -897,7 +936,7 @@ def declared_symbols(text):
 
 
 # [WHY] Nearly all files use none of the forms; they are not read here.
-USED = re.compile(r"^\s*(?:Section|Notation)\b|\bwhere\b|:=\s*proof\b", re.M)
+USED = re.compile(r"^\s*(?:Section|Notation|Example|Counterexample)\b|\bwhere\b|:=\s*proof\b", re.M)
 
 
 def written_out(text, notations, shown_path, symbols=frozenset()):
@@ -953,13 +992,13 @@ def written_out(text, notations, shown_path, symbols=frozenset()):
                 written = ""
             elif notation is not None:
                 r.fail("let, open or End")
-            elif word in WITH_TERMS and (inside or has_forms(r)):
+            elif word in EXAMPLES or word in WITH_TERMS and (inside or has_forms(r)):
                 written = block(r, above, scope)
             elif word in BLOCKS and not (inside and word in ("Type", "Const")):
                 raw_end(r)
                 continue
             else:
-                r.fail("Schema, Thm, Axm, an abbreviation, let, open, Section or End" if inside else "the first word of a declaration")
+                r.fail("Schema, Thm, Axm, Example, Counterexample, an abbreviation, let, open, Section or End" if inside else "the first word of a declaration")
             put(start, r.i, written)
         if len(sections) > 1:
             r.fail("End ;")

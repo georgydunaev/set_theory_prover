@@ -46,6 +46,10 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
 \item Application binds more strongly than \code{*}, \code{/} and \code{\textbackslash Scaling}, these more strongly than \code{+} and \code{-}, and these more strongly than \code{=}, \code{NOTEQ}, \code{<=} and \code{<},
  which are not repeated. \code{a - b + c} is \code{(a - b) + c}. In \code{- a * b} parentheses are required. As \code{|-} is one mark, \code{| -a|} is written with a space.
  \code{NOTEQ} is the sign $\neq$, given in the grammar by its three bytes, or \code{/=}, which means the same. The files of this repository write $\neq$.
+\item \code{Example N of D (x : A) : B := t ;} is a theorem $N$ that shows the definition $D$ at work, and \code{Counterexample N of D : B := t ;} one that shows its
+ limit. Both are read as \code{Thm}, with the same parameters, sections and \code{where}. $D$ is a name that this file or a file that it uses declares, and occurs in the
+ statement $B$. In a \code{Counterexample} it occurs in a part $A$ of \code{(Not A)}, \code{(Implies A False)} or \code{(Forall (h : A) -> False)}, where a sign such as \code{NOTEQ}
+ counts as what it stands for, and \code{Empty} as \code{False}. Otherwise the file is refused.
 \item \code{(Forall (x y : A) (h : B) -> C)} stands for \code{(Forall (x : A) -> (Forall (y : A) -> (Forall (h : B) -> C)))}, and likewise with every binder.
 \item \code{calc a = b by p = c by q} is a proof of \code{a = c}. The reason \code{p} is a proof of $s=t$, where $s$ and $t$ are the smallest parts that contain every difference
  between \code{a} and \code{b}; \code{by p at s} takes the part $s$ of \code{a} instead, and \code{by sym p} a proof of $t=s$. A part does not lie below a bound variable.

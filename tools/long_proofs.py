@@ -29,7 +29,7 @@ GENERATED = re.compile(r"GENERATED FILE|[Gg]enerated (by|from)|Written by tools/
 
 # format -> a proof: its name, and the text that is measured
 # [WHY] A block of a theory file ends at its semicolon, not at the next line that begins with a keyword: `let` and `open` stand in proofs, too.
-OBT = re.compile(r"^[ \t]*(?:Schema|Thm)[ \t]+([\w']+)([^;]*)", re.M)
+OBT = re.compile(r"^[ \t]*(?:Schema|Thm|Example|Counterexample)[ \t]+([\w']+)([^;]*)", re.M)
 MKTD3 = re.compile(r"^(?:term )?theorem[ \t]+([\w']+)(.*?)(?=^(?:term|theorem|abbrev\w*|section|definition|use|lemma)\b|\Z)", re.M | re.S)
 QED = re.compile(r"^(?:lemma|theorem|scheme)[ \t]+([\w']+)(.*?)^qed\b", re.M | re.S)
 STEPS = re.compile(r"^lemma[ \t]+([\w']+)(.*?)(?=^(?:lemma|def|use|theorem)\b|\Z)", re.M | re.S)

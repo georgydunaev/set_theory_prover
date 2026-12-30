@@ -24,6 +24,7 @@ TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
+               "Example": "theorem", "Counterexample": "theorem",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
                "discouraged": "comment", "checked": "comment",
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
@@ -63,6 +64,8 @@ def read_tokens(text):
             sign = word == "let" and (at(i + 1) in ("-", "|", "(") or i + 2 < len(code) and code[i + 2][0] == "mark" and at(i + 2) != ":=")
             if i + 1 < len(code) and word not in ("Section", "open", "End") and not sign:
                 code[i + 1][2] = "name"
+            if word in ("Example", "Counterexample") and at(i + 2) == "of":
+                code[i + 2][2] = "keyword"
             section = None
         elif word in SECTIONS and at(start) in ("Type", "Const"):
             code[i][2], section = "keyword", word
@@ -304,11 +307,11 @@ def fragments(text, directory):
         if line == "End ;":
             rules.append("\n".join(p for _, p in block))
             block = []
-        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ", "discouraged ", "checked ")) for l, _ in block):
+        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Example ", "Counterexample ", "Axm ", "discouraged ", "checked ")) for l, _ in block):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")
-    for m in re.finditer(r"^(?:Thm|Schema) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)
         first, last = text.count("\n", 0, start), text.count("\n", 0, end)
         # the parts of the line with := that follow it; other lines are whole
