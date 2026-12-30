@@ -1,0 +1,117 @@
+# A critical curve with corners is a geodesic without corners: Bär, Differential Geometry, Corollary after Theorem 5.2.1, with each piece in a chart.
+use "critical_curves.obt";
+use "broken_variation.obt";
+use "finite_span.obt";
+
+Section (A : type) ;
+
+# ---- finitely many choices ----
+
+# If for each i < m some x in A has the property P(i, x), then one sequence f has P(i, f(i)) for all i < m. No axiom of choice is needed.
+# Example: P(i, x): x > i, and m = 3: f = 1, 2, 3, ...
+abbrevFm ChoiceBelow (m : Nat) :=
+  (Forall (P : (Pi (i : Nat) -> (Pi (x : A) -> prop))) (h : (Forall (i : Nat) (l : IndexBelow i m) -> (Exists (x : A) * ((P i) x)))) ->
+    (Exists (f : (Pi (i : Nat) -> A)) * (Forall (i : Nat) (l : IndexBelow i m) -> ((P i) (f i))))) ;
+# the sequence x, f(0), f(1), ...
+abbrevTerm putFirst (x : A) (f : (Pi (i : Nat) -> A)) : (Pi (i : Nat) -> A) := (fn (i : Nat) => (nat_rec (j. A) x (j. h. (f j)) i)) ;
+Schema choice_none (a : A) : ChoiceBelow A 0 :=
+  (fn (P : (Pi (i : Nat) -> (Pi (x : A) -> prop))) (h : (Forall (i : Nat) (l : IndexBelow i 0) -> (Exists (x : A) * ((P i) x)))) =>
+    (exists_intro (f. (Forall (i : Nat) (l : IndexBelow i 0) -> ((P i) (f i)))) (fn (i : Nat) => a)
+      (fn (i : Nat) (l : IndexBelow i 0) => (false_elim ((P i) a) (none_below i l))))) ;
+Schema choice_next (m : Nat) (r : ChoiceBelow A m) : ChoiceBelow A (succ m) :=
+  (fn (P : (Pi (i : Nat) -> (Pi (x : A) -> prop))) (h : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> (Exists (x : A) * ((P i) x)))) =>
+    (exists_elim (x. p. (exists_elim (f. q.
+          (exists_intro (f. (Forall (i : Nat) (l : IndexBelow i (succ m)) -> ((P i) (f i)))) (putFirst A x f)
+            (fn (i : Nat) =>
+              (nat_rec (i. (Forall (l : IndexBelow i (succ m)) -> ((P i) ((putFirst A x f) i)))) (fn (l : IndexBelow 0 (succ m)) => p)
+                (i. s. (fn (l : IndexBelow (succ i) (succ m)) => ((q i) (below_before i m l)))) i))))
+        ((r (fn (i : Nat) => (P (succ i)))) (fn (i : Nat) (l : IndexBelow i m) => ((h (succ i)) (below_next i m l))))))
+      ((h 0) (below_first m)))) ;
+Schema choice_below (a : A) (m : Nat) : ChoiceBelow A m :=
+  (nat_rec (m. ChoiceBelow A m) (choice_none A a) (m. r. choice_next A m r) m) ;
+End ;
+
+Schema below_wider (i : Nat) : (Forall (m : Nat) -> (Forall (l : (IndexBelow i m)) -> (IndexBelow i (succ m)))) :=
+  (nat_rec (i. (Forall (m : Nat) -> (Forall (l : (IndexBelow i m)) -> (IndexBelow i (succ m)))))
+    (fn (m : Nat) => (fn (l : (IndexBelow 0 m)) => (below_first m)))
+    (i. r. (fn (m : Nat) =>
+        (nat_rec (m. (Forall (l : (IndexBelow (succ i) m)) -> (IndexBelow (succ i) (succ m))))
+          (fn (l : (IndexBelow (succ i) 0)) => (false_elim (IndexBelow (succ i) (succ 0)) (none_below (succ i) l)))
+          (m. s. (fn (l : (IndexBelow (succ i) (succ m))) => (below_next i (succ m) ((r m) (below_before i m l))))) m))) i) ;
+Schema below_last (m : Nat) : (IndexBelow m (succ m)) :=
+  (nat_rec (m. (IndexBelow m (succ m))) (below_first 0) (m. r. (below_next m (succ m) r)) m) ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- sums of finitely many slopes and of numbers that are not negative ----
+
+# The sequence q before m, and 0 at m.
+# Example: q = 5, 6, 7, ... and m = 2: 5, 6, 0, ...
+abbrevFm StopsAt (m : Nat) :=
+  (Forall (q : (Pi (i : Nat) -> Scalar)) ->
+    (Exists (r : (Pi (i : Nat) -> Scalar)) * Both (Forall (i : Nat) (l : IndexBelow i m) -> r i = q i) (r m = 0))) ;
+Schema stops_at (m : Nat) : StopsAt K m :=
+  (nat_rec (m. StopsAt K m)
+    (fn (q : (Pi (i : Nat) -> Scalar)) =>
+      (exists_intro (r. Both (Forall (i : Nat) (l : IndexBelow i zero) -> r i = q i) (r zero = 0)) (fn (i : Nat) => 0)
+        (both (Forall (i : Nat) (l : IndexBelow i zero) -> 0 = q i) (0 = 0) (fn (i : Nat) (l : IndexBelow i zero) => (false_elim (0 = q i) (none_below i l)))
+          (refl 0))))
+    (m. s. (fn (q : (Pi (i : Nat) -> Scalar)) =>
+        (exists_elim (r. x.
+            (exists_intro (r. Both (Forall (i : Nat) (l : IndexBelow i (succ m)) -> r i = q i) (r (succ m) = 0)) (putFirst Scalar (q zero) r)
+              (both (Forall (i : Nat) (l : IndexBelow i (succ m)) -> (putFirst Scalar (q zero) r) i = q i) ((putFirst Scalar (q zero) r) (succ m) = 0)
+                (fn (i : Nat) =>
+                  (nat_rec (i. (Forall (l : IndexBelow i (succ m)) -> (putFirst Scalar (q zero) r) i = q i))
+                    (fn (l : IndexBelow zero (succ m)) => (refl (q zero)))
+                    (i. t. (fn (l : IndexBelow (succ i) (succ m)) => (((fst x) i) (below_before i m l)))) i))
+                (snd x))))
+          (s (fn (i : Nat) => q (succ i))))))
+    m) ;
+abbrevFm SlopesAddBelow (s : Scalar) (m : Nat) :=
+  (Forall (X : (Pi (i : Nat) -> Path K (fieldNormed K))) (a : (Pi (i : Nat) -> Scalar))
+      (h : (Forall (i : Nat) (l : IndexBelow i m) -> HasSlopeAt K (fieldNormed K) (X i) s (a i))) ->
+    HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => sumOver Group m (fn (i : Nat) => (X i) y)) s (sumOver Group m a)) ;
+Schema slopes_add_below (s : Scalar) (m : Nat) : SlopesAddBelow K s m :=
+  (nat_rec (m. SlopesAddBelow K s m)
+    (fn (X : (Pi (i : Nat) -> Path K (fieldNormed K))) (a : (Pi (i : Nat) -> Scalar))
+        (h : (Forall (i : Nat) (l : IndexBelow i zero) -> HasSlopeAt K (fieldNormed K) (X i) s (a i))) => constant_slope K (fieldNormed K) 0 s)
+    (m. g. (fn (X : (Pi (i : Nat) -> Path K (fieldNormed K))) (a : (Pi (i : Nat) -> Scalar))
+          (h : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> HasSlopeAt K (fieldNormed K) (X i) s (a i))) =>
+        (slope_plus K (fieldNormed K) (finite_like_field K) (fn (y : Scalar) => sumOver Group m (fn (i : Nat) => (X (succ i)) y)) (X zero) s
+          (sumOver Group m (fn (i : Nat) => a (succ i))) (a zero)
+          (((g (fn (i : Nat) => X (succ i))) (fn (i : Nat) => a (succ i))) (fn (i : Nat) (l : IndexBelow i m) => ((h (succ i)) (below_next i m l))))
+          ((h zero) (below_first m)))))
+    m) ;
+# If no term is negative, then the sum is not negative, and each term is 0 when the sum is 0.
+# Example: 0, 0. Counterexample without the sign: 1, -1.
+abbrevFm NonnegTerms (m : Nat) :=
+  (Forall (a : (Pi (i : Nat) -> Scalar)) (n : (Forall (i : Nat) (l : IndexBelow i m) -> 0 <= a i)) ->
+    Both (0 <= sumOver Group m a) (Forall (z : sumOver Group m a = 0) (i : Nat) (l : IndexBelow i m) -> a i = 0)) ;
+Schema first_part_zero (x y : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) (z : x + y = 0) : x = 0 :=
+  (fle_antisym K x 0 (fle_eq K (0 + x) x (y + x) 0 (calc 0 + x = x by algebra)
+    (eq_trans Scalar (y + x) (x + y) 0 (calc y + x = x + y by algebra) z) (fle_add K 0 y x y0)) x0) ;
+Schema nonneg_terms_next (m : Nat) (r : NonnegTerms K m) : NonnegTerms K (succ m) :=
+  (fn (a : (Pi (i : Nat) -> Scalar)) (n : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> 0 <= a i)) =>
+    proof
+      let S := sumOver Group m (fn (i : Nat) => a (succ i))
+      have rest : Both (0 <= S) (Forall (z : S = 0) (i : Nat) (l : IndexBelow i m) -> a (succ i) = 0) by
+        ((r (fn (i : Nat) => a (succ i))) (fn (i : Nat) (l : IndexBelow i m) => ((n (succ i)) (below_next i m l))))
+      have first : 0 <= a zero by (n zero) (below_first m)
+      show Both (0 <= S + a zero) (Forall (z : S + a zero = 0) (i : Nat) (l : IndexBelow i (succ m)) -> a i = 0) by
+        (both (0 <= S + a zero) (Forall (z : S + a zero = 0) (i : Nat) (l : IndexBelow i (succ m)) -> a i = 0) (fadd_nonneg K S (a zero) (fst rest) first)
+          (fn (z : S + a zero = 0) (i : Nat) =>
+            (nat_rec (i. (Forall (l : IndexBelow i (succ m)) -> a i = 0))
+              (fn (l : IndexBelow zero (succ m)) =>
+                (first_part_zero K (a zero) S first (fst rest) (eq_trans Scalar (a zero + S) (S + a zero) 0 (calc a zero + S = S + a zero by algebra) z)))
+              (i. s. (fn (l : IndexBelow (succ i) (succ m)) =>
+                  (((snd rest) (first_part_zero K S (a zero) (fst rest) first z)) i) (below_before i m l))) i)))
+    qed) ;
+Schema nonneg_terms (m : Nat) : NonnegTerms K m :=
+  (nat_rec (m. NonnegTerms K m)
+    (fn (a : (Pi (i : Nat) -> Scalar)) (n : (Forall (i : Nat) (l : IndexBelow i zero) -> 0 <= a i)) =>
+      (both (0 <= 0) (Forall (z : 0 = 0) (i : Nat) (l : IndexBelow i zero) -> a i = 0) (fle_refl K 0)
+        (fn (z : 0 = 0) (i : Nat) (l : IndexBelow i zero) => (false_elim (a i = 0) (none_below i l)))))
+    (m. r. nonneg_terms_next K m r) m) ;
+
+End ;
