@@ -36,7 +36,7 @@ order, and how a cut is checked.
    `syntax_substitution_unique.ML` (16 s), `m_type_corecursion.ML` (11 s).
 3. MKTDS, the slowest libraries first: `mktds_truth_tables.ML` (34 s), `mktds_layer_programs.ML` (24 s), `mktds_extension_conditions.ML` (19 s),
    then those near 10 to 15 s that many others use: `mktds_arithmetic_sets.ML`, `mktds_side_conditions.ML`.
-4. The theory files in `texts/`, largest first: `differential_geometry/trigonometry.obt` (883 KB).
+4. The theory files in `texts/`, largest first: `texts/differential_geometry/trigonometry.obt` (883 KB).
 
 ## How a cut is checked
 

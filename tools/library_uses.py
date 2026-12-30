@@ -81,7 +81,8 @@ struct
         fun go () = if !at >= size text then ()
                     else (PolyML.compiler (next, [PolyML.Compiler.CPNameSpace space, PolyML.Compiler.CPLineNo (fn () => !lines),
                                                   PolyML.Compiler.CPFileName file]) (); go ())
-    in here := file ^ ":" ^ Int.toString number; seen := []; go ();
+        val start = Time.now ()
+    in here := file ^ ":" ^ Int.toString number; seen := []; go (); line ["seconds", !here, Time.fmt 2 (Time.- (Time.now (), start))];
        news (fn n => line ["names", !here, n]) end
   fun load file uses chunks =
     (reached := "" :: file :: uses;
@@ -136,12 +137,14 @@ def record(system):
 
 
 def graph(system, lines):
-    """{"file:line": {"gives": [...], "names": [...], "uses": {"file:line": name}}}"""
+    """{"file:line": {"gives": [...], "names": [...], "uses": {"file:line": name}, "seconds": s}}"""
     g, home = {}, {}
     for kind, here, *rest in lines:
         node = g.setdefault(here, {"gives": [], "names": [], "uses": {}})
         if kind == "uses":
             node["uses"].setdefault(rest[0], rest[1])
+        elif kind == "seconds":
+            node[kind] = float(rest[0])
         elif kind == "hidden":
             node["hidden"] = node.get("hidden", []) + [(rest[0], rest[1])]
         else:

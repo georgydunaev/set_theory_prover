@@ -526,7 +526,7 @@ Omnis  [principle: Reflection rules Omnis and Credo]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, k, n, z
-  Library: entry_proofs.ML, foundations.ML, universe_definitions.ML
+  Library: entry_proofs.ML, foundations.ML, meta_necessitation.ML
 Credo  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
@@ -535,7 +535,7 @@ Credo  [principle: Reflection rules Omnis and Credo]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, n, z
-  Library: entry_proofs.ML, foundations.ML, universe_definitions.ML
+  Library: entry_proofs.ML, foundations.ML, meta_necessitation.ML
 InT  [principle: Theories as part of the language, and Holds]
   Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, universe_definitions.ML
+  Library: def_generators.ML, domain_restriction.ML, dunaev_pair_laws.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, members_are_sets.ML, meta_necessitation.ML, normal_functions.ML, omega_cardinal.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, recursion_approximations.ML, recursion_coherence.ML, reduced_substitution.ML, stage_and_rank_graphs.ML, syntax_code_axioms.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -607,7 +607,7 @@ Weak  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, h
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, eq_subst.ML, family_evaluation.ML, foundations.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, unique_members.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
 InCtx  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -616,7 +616,7 @@ InCtx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, eq_subst.ML, indexed_unions.ML, intensionality.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_successor.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
 A0  [core]
   Spec:    Logical and domain axioms
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
@@ -706,7 +706,7 @@ A9  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: seq_kit_base.ML, universe_definitions.ML
+  Library: proper_classes.ML, reduced_substitution.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, von_neumann_step.ML
 A10  [core]
   Spec:    Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -724,7 +724,7 @@ A11  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: seq_kit_base.ML, universe_definitions.ML
+  Library: empty_set.ML, members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML, universe_ordinals.ML, von_neumann_step.ML
 A12  [core]
   Spec:    Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -733,7 +733,7 @@ A12  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
 A13  [core]
   Spec:    Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -742,7 +742,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: domain_restriction.ML, entry_proofs.ML, indexed_unions.ML, members_are_sets.ML, meta_necessitation.ML, recursion_coherence.ML, recursion_uniqueness.ML
 MP  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -751,7 +751,7 @@ MP  [core]
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aa, aj, h, k, v
-  Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, entry_proofs.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
 Ident  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_injection_bounds.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, universe_definitions.ML
+  Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_injection_bounds.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, eq_subst.ML, family_evaluation.ML, foundations.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, unique_members.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -823,7 +823,7 @@ ImplR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
-  Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: binary_intersection.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, eq_subst.ML, family_evaluation.ML, foundations.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_ordinal.ML, ordinal_successor.ML, power_and_union_members.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML, universal_class_closure.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
 NegL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -841,7 +841,7 @@ NegR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: empty_set.ML, eq_subst.ML, members_are_sets.ML, proper_classes.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, universe_ordinals.ML
 ForaL  [core]
   Spec:    Logical and domain axioms; Quantifier rules and instance guards
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
@@ -859,7 +859,7 @@ ExisR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, i, l
-  Library: eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: eq_subst.ML, family_evaluation.ML, foundations.ML, indexed_unions.ML, let_subst.ML, members_are_sets.ML, ordinal_successor.ML, recursion_approximations.ML, recursion_coherence.ML, seq_kit_base.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
 ForaR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -868,7 +868,7 @@ ForaR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
+  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -877,7 +877,7 @@ ExisL  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h, n
-  Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: entry_proofs.ML, eq_subst.ML, family_evaluation.ML, indexed_unions.ML, let_subst.ML, ordinal_successor.ML, recursion_coherence.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
 ComprElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
@@ -904,7 +904,7 @@ EpsIndAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, class_induction.ML, omega_cardinal.ML, proper_classes.ML, recursion_coherence.ML, recursion_uniqueness.ML, set_rank.ML, von_neumann_stages.ML
 PowSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
@@ -913,7 +913,7 @@ PowSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, dunaev_pair_laws.ML, entry_proofs.ML, set_images.ML, universe_definitions.ML
+  Library: card_order_choice.ML, dunaev_pair_laws.ML, entry_proofs.ML, ordinals_inductive.ML, set_images.ML, universal_class_closure.ML
 EqElemAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -931,7 +931,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, cardinal_induction.ML, dunaev_pair_laws.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, cardinal_induction.ML, dunaev_pair_laws.ML, omega_ordinal.ML, ordinals_inductive.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -958,7 +958,7 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: dunaev_pair_laws.ML, universe_definitions.ML
+  Library: dunaev_pair_laws.ML, ordinal_successor.ML, universal_class_closure.ML, universe_ordinals.ML
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1039,7 +1039,7 @@ OmegaSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices o
-  Library: cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, omega_ordinal.ML, ordinals_inductive.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -1048,7 +1048,7 @@ Thm  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_relations.ML, syntax_code_substitution.ML, syntax_relations.ML, universe_definitions.ML
+  Library: checked_twice.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, meta_necessitation.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_relations.ML, syntax_code_substitution.ML, syntax_relations.ML
 Alias  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Soundness and conditional relative consistency
