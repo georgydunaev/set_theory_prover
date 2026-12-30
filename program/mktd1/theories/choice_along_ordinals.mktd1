@@ -1,0 +1,73 @@
+theory MKTD1A;
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/dependent_products.mktd1";
+use "mktd1/theories/recursion_approximations.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+# Recursion on ON with a choice at each step: F(a) is a member of N(F[a]), a class that depends on the earlier values,
+# as long as it has a member.
+section "Choices along the ordinals";
+
+lemma lem_equal_values_equal_images : forall F H A. (forall x. x in A --> F(x) = H(x)) --> F[A] = H[A]
+proof
+  have s : forall F H A. (forall x. x in A --> F(x) = H(x)) --> F[A] c= H[A] proof
+    take F H A; assume e;
+    parts;
+    part;
+      take y; assume m;
+      note k = fwd (elem def_relational_image [F, A] [y]) m;
+      obtain x where h : x in A /\ F(x) = y by andE2 k;
+      show by bwd (elem def_relational_image [H, A] [y]) (andI (andE1 k) (exI [x] (andI (andE1 h) (eqTrans (eqSym (e [x] (andE1 h))) (andE2 h)))));
+    qed;
+  qed;
+  take F H A; assume e;
+  have d : forall x. x in A --> H(x) = F(x) proof
+    take x; assume m;
+    show by eqSym (e [x] m);
+  qed;
+  show by eqI (s [F, H, A] e) (s [H, F, A] d);
+qed;
+
+# [WHY] The names av, bv, ...: a bound name that occurs in N stops the instance.
+rule choice_along_ordinals [N(s)] : exists fv. fv class-function /\ (Dom(fv) = ON /\ (forall av. av in ON --> (exists uv. uv in N(fv[av])) --> fv(av) in N(fv[av])))
+proof
+  # eps tv. ... is a member of N(sv) if there is one, and a set in any case.
+  have c : forall sv. (eps tv. ((exists uv. uv in N(sv)) --> tv in N(sv))) in {tv | (exists uv. uv in N(sv)) --> tv in N(sv)} proof
+    take sv;
+    have a : (exists uv. uv in N(sv)) --> (exists tv. tv set /\ ((exists uv. uv in N(sv)) --> tv in N(sv))) proof
+      assume h;
+      obtain bv where k : bv in N(sv) by h;
+      have w : (exists uv. uv in N(sv)) --> bv in N(sv) proof assume j; show by k; qed;
+      show by exI [bv] (andI (in_set k) w);
+    qed;
+    have b : ~(exists uv. uv in N(sv)) --> (exists tv. tv set /\ ((exists uv. uv in N(sv)) --> tv in N(sv))) proof
+      assume n;
+      have w : (exists uv. uv in N(sv)) --> EmptySet in N(sv) proof assume j; show by botE (negE n j); qed;
+      show by exI [EmptySet] (andI (in_set lem_zero_ordinal) w);
+    qed;
+    show by use (choice [{tv | (exists uv. uv in N(sv)) --> tv in N(sv)}]) (cases a b);
+  qed;
+  have s : forall xv. xv in V --> (eps tv. ((exists uv. uv in N(xv[Dom(xv)])) --> tv in N(xv[Dom(xv)]))) set proof
+    take xv; assume m;
+    show by in_set (c [xv[Dom(xv)]]);
+  qed;
+  obtain gv where g : gv class-function /\ (Dom(gv) = V /\ (forall xv. xv in V --> gv(xv) = (eps tv. ((exists uv. uv in N(xv[Dom(xv)])) --> tv in N(xv[Dom(xv)]))))) by class_function [V, xv => (eps tv. ((exists uv. uv in N(xv[Dom(xv)])) --> tv in N(xv[Dom(xv)])))] s;
+  obtain fv where f : RecSolution(gv, fv) by andE1 (uniqueE (thm_transfinite_recursion [gv] (andI (andE1 g) (andE1 (andE2 g)))));
+  note d = fwd (unfold def_recursion_solution [gv, fv]) f;
+  have l : forall av. av in ON --> (exists uv. uv in N(fv[av])) --> fv(av) in N(fv[av]) proof
+    take av; assume m;
+    have k : av c= Dom(fv) by rewrite [andE2 (andE1 d)] (thm_on_member_subclass [av] m);
+    note r = thm_set_restriction [fv, av] (andE1 (andE1 d)) (in_set m);
+    have v : forall x. x in av --> Restrict(fv, av)(x) = fv(x) proof
+      take xv; assume n;
+      show by lem_restriction_value [fv, av, xv] (andI (andE1 (andE1 d)) (andI n (subE k n)));
+    qed;
+    have i : (Restrict(fv, av))[Dom(Restrict(fv, av))] = fv[av] by rewrite [lem_restriction_domain [fv, av] (andI (andE1 (andE1 d)) k)] (lem_equal_values_equal_images [Restrict(fv, av), fv, av] v);
+    note e = eqTrans (use (fwd (lem_recursion_law_values [fv, gv, ON]) (andE2 d)) [av] m) (use (andE2 (andE2 g)) [Restrict(fv, av)] (thm_set_in_universal_class [Restrict(fv, av)] r));
+    note j = c [(Restrict(fv, av))[Dom(Restrict(fv, av))]];
+    have t : (exists uv. uv in N((Restrict(fv, av))[Dom(Restrict(fv, av))])) --> fv(av) in N((Restrict(fv, av))[Dom(Restrict(fv, av))]) by rewrite [e] (andE2 (fwd (compr [{tv | (exists uv. uv in N((Restrict(fv, av))[Dom(Restrict(fv, av))])) --> tv in N((Restrict(fv, av))[Dom(Restrict(fv, av))])}] [(eps tv. ((exists uv. uv in N((Restrict(fv, av))[Dom(Restrict(fv, av))])) --> tv in N((Restrict(fv, av))[Dom(Restrict(fv, av))])))]) j));
+    # [WHY] N may bind variables, where no equation is rewritten: i acts on the member of a class instead.
+    have w : fv[av] in {sv | (exists uv. uv in N(sv)) --> fv(av) in N(sv)} by rewrite [eqSym i] (bwd (compr [{sv | (exists uv. uv in N(sv)) --> fv(av) in N(sv)}] [(Restrict(fv, av))[Dom(Restrict(fv, av))]]) (andI (thm_set_image [Restrict(fv, av), Dom(Restrict(fv, av))] (thm_set_domain [Restrict(fv, av)] r)) t));
+    show by andE2 (fwd (compr [{sv | (exists uv. uv in N(sv)) --> fv(av) in N(sv)}] [fv[av]]) w);
+  qed;
+  show by exI [fv] (andI (andE1 (andE1 d)) (andI (andE2 (andE1 d)) l));
+qed;

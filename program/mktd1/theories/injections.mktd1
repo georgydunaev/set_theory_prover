@@ -12,81 +12,27 @@ proof
   show by bwd (unfold def_card_less_eq [A, B]) (exI [G] (andI (bwd (thm_class_map_by_image [G, A, B]) (andI (andI f d) r)) i));
 qed;
 
-# [WHY] The names xv, yv, ...: a bound name that occurs in an instance stops the instance.
-# A class of pairs that is one to one, with all members of A on the left and members of B on the right.
-lemma lem_card_less_eq_by_graph : forall G A B. (forall pv. pv in G --> (exists av. exists bv. pv = (av, bv) /\ (av in A /\ bv in B))) --> (forall xv. xv in A --> (exists yv. (xv, yv) in G)) --> (forall xv yv zv. (xv, yv) in G --> (xv, zv) in G --> yv = zv) --> (forall xv yv zv. (xv, zv) in G --> (yv, zv) in G --> xv = yv) --> A <= B
+# A is mapped into B by x |-> T(x).
+rule injection [A B T(x)] (r : forall xv. xv in A --> T(xv) in B) (i : forall xv yv. xv in A --> yv in A --> T(xv) = T(yv) --> xv = yv) : A <= B
 proof
-  take G A B; assume p e s i;
-  have q : forall x y. (x, y) in G --> x in A /\ y in B proof
-    take x y; assume m;
-    obtain a b where h : (x, y) = (a, b) /\ (a in A /\ b in B) by p [(x, y)] m;
-    note j = thm_dunaev_opair_injective [x, y, a, b] (andE1 h);
-    show by andI (subE (eqSub1 (refl [A])) (rewrite [andE1 j] (andE1 (andE2 h)))) (rewrite [andE2 j] (andE2 (andE2 h)));
-  qed;
-  have g : forall z. z in G --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
-    take z; assume m;
-    obtain a b where h : z = (a, b) /\ (a in A /\ b in B) by p [z] m;
-    show by exI [a] (exI [b] (andI (in_set (andE1 (andE2 h))) (andI (in_set (andE2 (andE2 h))) (andE1 h))));
-  qed;
-  have u : forall x y z. (x, y) in G /\ (x, z) in G --> y = z proof
-    take x y z; assume m;
-    show by s [x, y, z] (andE1 m) (andE2 m);
-  qed;
-  note f = lem_class_function_from_graph [G] (bwd (unfold def_pure_graph [G]) g) (bwd (unfold def_single_valued [G]) u);
-  have d : forall x. x in Dom(G) --> x in A proof
-    take x; assume m;
-    show by andE1 (q [x, (G)(x)] (thm_class_function_graph_pair [G, x] f m));
-  qed;
-  have c : forall x. x in A --> x in Dom(G) proof
-    take x; assume m;
-    obtain y where h : (x, y) in G by e [x] m;
-    show by lem_first_component_in_domain [G, x, y] h;
-  qed;
-  have r : forall y. y in (G)[A] --> y in B proof
-    take y; assume m;
-    obtain a where h : a in A /\ (G)(a) = y by andE2 (fwd (elem def_relational_image [G, A] [y]) m);
-    show by rewrite [eqSym (andE2 h)] (andE2 (q [a, (G)(a)] (thm_class_function_graph_pair [G, a] f (c [a] (andE1 h)))));
-  qed;
-  have o : forall x y. (x in Dom(G) /\ y in Dom(G)) /\ (G)(x) = (G)(y) --> x = y proof
-    take x y; assume m;
-    have t : (y, (G)(x)) in G by rewrite [andE2 m] (thm_class_function_graph_pair [G, y] f (andE2 (andE1 m)));
-    show by i [x, y, (G)(x)] (thm_class_function_graph_pair [G, x] f (andE1 (andE1 m))) t;
-  qed;
-  show by lem_card_less_eq_from_injection [G, A, B] f (eqI (subI d) (subI c)) (subI r) (lem_injective_from_values [G] o);
-qed;
-
-# A is mapped into B by x |-> T(x). [WHY] The names xv, yv, ...: they must not occur in the terms A, B, T of an instance.
-rule injection [A B T(x)] (r : forall x. x in A --> T(x) in B) (i : forall x. forall y. x in A --> y in A --> T(x) = T(y) --> x = y) : A <= B
-proof
-  have q : forall xv yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv in A /\ yv = T(xv) proof
-    take xv yv; assume m;
-    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, yv)]) m);
-    note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
-    have m : xv in A by rewrite [andE1 j] (andE1 h);
-    # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
-    have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
-    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
-  qed;
-  have p : forall pv. pv in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (exists av. exists bv. pv = (av, bv) /\ (av in A /\ bv in B)) proof
-    take pv; assume m;
-    obtain av where h : av in A /\ pv = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [pv]) m);
-    show by exI [av] (exI [T(av)] (andI (andE2 h) (andI (andE1 h) (r [av] (andE1 h)))));
-  qed;
-  have e : forall xv. xv in A --> (exists yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))}) proof
+  have s : forall xv. xv in A --> T(xv) set proof
     take xv; assume m;
-    show by exI [T(xv)] (bwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (in_set (r [xv] m)))) (exI [xv] (andI m (refl [(xv, T(xv))])))));
+    show by in_set (r [xv] m);
   qed;
-  have s : forall xv yv zv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> yv = zv proof
-    take xv yv zv; assume m n;
-    show by eqTrans (andE2 (q [xv, yv] m)) (eqSym (andE2 (q [xv, zv] n)));
+  obtain fv where g : fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv))) by class_function [A, xv => T(xv)] s;
+  note v = andE2 (andE2 g);
+  have c : forall yv. yv in fv[A] --> yv in B proof
+    take yv; assume m;
+    obtain av where h : av in A /\ fv(av) = yv by andE2 (fwd (elem def_relational_image [fv, A] [yv]) m);
+    show by rewrite [eqTrans (eqSym (andE2 h)) (v [av] (andE1 h))] (r [av] (andE1 h));
   qed;
-  have o : forall xv yv zv. (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (yv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv = yv proof
-    take xv yv zv; assume m n;
-    note a = q [xv, zv] m;
-    note b = q [yv, zv] n;
-    show by i [xv, yv] (andE1 a) (andE1 b) (eqTrans (eqSym (andE2 a)) (andE2 b));
+  have o : forall x y. (x in Dom(fv) /\ y in Dom(fv)) /\ fv(x) = fv(y) --> x = y proof
+    take xv yv; assume m;
+    note mx = subE (eqSub1 (andE1 (andE2 g))) (andE1 (andE1 m));
+    note my = subE (eqSub1 (andE1 (andE2 g))) (andE2 (andE1 m));
+    show by i [xv, yv] mx my (eqTrans (eqSym (v [xv] mx)) (eqTrans (andE2 m) (v [yv] my)));
   qed;
-  show by lem_card_less_eq_by_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, A, B] p e s o;
+  show by lem_card_less_eq_from_injection [fv, A, B] (andE1 g) (andE1 (andE2 g)) (subI c) (lem_injective_from_values [fv] o);
 qed;
 
 # An injection is used through its values.

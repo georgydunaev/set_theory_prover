@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/class_function_values.mktd1";
 # A class of pairs of sets that gives each first component one second component is a class function,
 # and its value there is that second component.
 section "Class functions from their graphs";
@@ -34,4 +35,51 @@ proof
   qed;
   have fam : F family by bwd (unfold def_family [F]) (andI (bwd (unfold def_has_concentrated_values [F]) c) (andI (bwd (unfold def_flat_values [F]) f) p));
   show F class-function by bwd (unfold def_class_function [F]) (andI fam (bwd (unfold def_is_set_valued [F]) v));
+qed;
+
+# The class function x |-> T(x) on A. [WHY] The names xv, yv, ...: a bound name that occurs in the terms A, T stops the instance.
+rule class_function [A T(x)] (s : forall xv. xv in A --> T(xv) set) : exists fv. fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv)))
+proof
+  have q : forall xv yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv in A /\ yv = T(xv) proof
+    take xv yv; assume m;
+    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, yv)]) m);
+    note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
+    have m : xv in A by rewrite [andE1 j] (andE1 h);
+    # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
+    have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
+    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
+  qed;
+  have p : forall z. z in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m;
+    obtain av where h : av in A /\ z = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [z]) m);
+    show by exI [av] (exI [T(av)] (andI (in_set (andE1 h)) (andI (s [av] (andE1 h)) (andE2 h))));
+  qed;
+  have o : forall xv yv zv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} /\ (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> yv = zv proof
+    take xv yv zv; assume m;
+    show by eqTrans (andE2 (q [xv, yv] (andE1 m))) (eqSym (andE2 (q [xv, zv] (andE2 m))));
+  qed;
+  # [WHY] The names of the definition, which T may bind: they are used only here.
+  have u : forall x y z. (x, y) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} /\ (x, z) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> y = z proof
+    take x y z;
+    show by o [x, y, z];
+  qed;
+  note g = bwd (unfold def_single_valued [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}]) u;
+  have e : forall xv. xv in A --> (xv, T(xv)) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} proof
+    take xv; assume m;
+    show by bwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (s [xv] m))) (exI [xv] (andI m (refl [(xv, T(xv))]))));
+  qed;
+  have d : forall xv. xv in Dom({pv | exists sv. sv in A /\ pv = (sv, T(sv))}) --> xv in A proof
+    take xv; assume m;
+    obtain yv where h : (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} by andE2 (fwd (elem def_big_domain [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [xv]) m);
+    show by andE1 (q [xv, yv] h);
+  qed;
+  have c : forall xv. xv in A --> xv in Dom({pv | exists sv. sv in A /\ pv = (sv, T(sv))}) proof
+    take xv; assume m;
+    show by lem_first_component_in_domain [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, xv, T(xv)] (e [xv] m);
+  qed;
+  have v : forall xv. xv in A --> ({pv | exists sv. sv in A /\ pv = (sv, T(sv))})(xv) = T(xv) proof
+    take xv; assume m;
+    show by lem_single_valued_graph_value [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, xv, T(xv)] g (e [xv] m);
+  qed;
+  show by exI [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] (andI (lem_class_function_from_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] (bwd (unfold def_pure_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}]) p) g) (andI (eqI (subI d) (subI c)) v));
 qed;

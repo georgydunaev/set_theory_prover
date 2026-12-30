@@ -4321,7 +4321,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_sum_commutative", checked_class_law "Addition of cardinalities is commutative" (Mktd1Reader.theorem "thm_class_sum_commutative")),
   ("thm_class_sum_associative", checked_class_law "Addition of cardinalities is associative" (Mktd1Reader.theorem "thm_class_sum_associative")),
   ("thm_class_sum_empty", checked_class_law "Zero is neutral for addition of cardinalities" (Mktd1Reader.theorem "thm_class_sum_empty")),
-  ("thm_exhaustion_by_rank", checked_class_law "Exhaustion by rank: a class ranked by ordinals injects into K if K injects into none of its initial segments" thm_exhaustion_by_rank),
+  ("thm_exhaustion_by_rank", checked_class_law "Exhaustion by rank: a class ranked by ordinals injects into K if K injects into none of its initial segments" (Mktd1Reader.theorem "thm_exhaustion_by_rank")),
   ("thm_product_injects_into_ordinal_product", checked_class_law "The product of two ordinals injects into their ordinal product" thm_product_injects_into_ordinal_product),
   ("thm_omega_closed_under_sum", checked_class_law "The ordinal sum of two natural numbers is a natural number" thm_omega_closed_under_sum),
   ("thm_omega_closed_under_product", checked_class_law "The ordinal product of two natural numbers is a natural number" thm_omega_closed_under_product),

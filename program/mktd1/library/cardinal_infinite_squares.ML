@@ -16,7 +16,7 @@
 use "mktd1/library/ordinal_arithmetic_steps.ML";
 use "mktd1/theories/cardinal_successor.mktd1";
 use "mktd1/theories/cardinal_sums.mktd1";
-use "mktd1/library/cardinal_squares.ML";
+use "mktd1/theories/exhaustion_by_rank.mktd1";
 use "mktd1/library/class_product_steps.ML";
 use "mktd1/library/class_sum_steps.ML";
 structure InfiniteSquares = struct
@@ -125,7 +125,7 @@ in
           val values = let val zv = DefGen.fresh_var ()
             in allI zv (impI (value (hyp (In (EVar zv) W :: g0) (In (EVar zv) W)))) end
           fun valueAt m = use (allE (at values m) [subject m]) m
-          val exhaust = allE thm_exhaustion_by_rank [a,W,R]
+          val exhaust = allE (Mktd1Reader.theorem "thm_exhaustion_by_rank") [a,W,R]
           val (_,t1) = dest_impl (concl exhaust)
           val (h2,t2) = dest_impl t1
           val (h3,_) = dest_impl t2

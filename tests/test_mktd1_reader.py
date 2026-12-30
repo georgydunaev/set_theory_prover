@@ -31,8 +31,6 @@ RECORDED = {
     "injections.mktd1": [
         ("lem_card_less_eq_from_injection",
          '(forall (G:Class)forall (A:Class)forall (B:Class)((G class-function) --> ((Dom(G)=A) --> ((G[A] c= B) --> ((G injective) --> (A <= B))))))'),
-        ("lem_card_less_eq_by_graph",
-         '(forall (G:Class)forall (A:Class)forall (B:Class)((forall (pv in G)exists (av:Class)exists (bv:Class)((pv=(av,bv)) /\\ ((av in A) /\\ (bv in B)))) --> ((forall (xv in A)exists (yv:Class)((xv,yv) in G)) --> ((forall (xv:Class)forall (yv:Class)forall (zv:Class)(((xv,yv) in G) --> (((xv,zv) in G) --> (yv=zv)))) --> ((forall (xv:Class)forall (yv:Class)forall (zv:Class)(((xv,zv) in G) --> (((yv,zv) in G) --> (xv=yv)))) --> (A <= B))))))'),
         ("lem_injection_values",
          '(forall (A:Class)forall (B:Class)((A <= B) --> exists (f:Class)((f class-function) /\\ ((A c= Dom(f)) /\\ ((forall (x in A)(f(x) in B)) /\\ forall (x:Class)forall (y:Class)((x in A) --> ((y in A) --> ((f(x)=f(y)) --> (x=y)))))))))'),
     ],
