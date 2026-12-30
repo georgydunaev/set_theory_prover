@@ -24,11 +24,56 @@ Type Form
     (p : Form) |- (all p) : Form ;
     (m : String) (ts : (List Term)) |- (meta m ts) : Form ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    # Induction on formulas, terms and lists of terms at once: what the twelve cases give holds for all three.
+    (P(p : Form) : type) (Q(t : Term) : type) (R(ts : (List Term)) : type)
+    (c1 : (P bot))
+    (c2(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (isin s t)))
+    (c3(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (equals s t)))
+    (c4(p : Form) (q : Form) (i : (P p)) (j : (P q)) : (P (imp p q)))
+    (c5(p : Form) (i : (P p)) : (P (all p)))
+    (c6(m : String) (ts : (List Term)) (i : (R ts)) : (P (meta m ts)))
+    (c7(n : Nat) : (Q (bound n)))
+    (c8(x : String) : (Q (free x)))
+    (c9(t : Term) (i : (Q t)) : (Q (choice t)))
+    (c10(p : Form) (i : (P p)) : (Q (compr p)))
+    (c11 : (R (nil Term)))
+    (c12(t : Term) (ts : (List Term)) (i : (Q t)) (j : (R ts)) : (R (cons Term t ts)))
+    (p : Form)
+      |- (form_rec P Q R c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 p) : (P p) ;
+    (P(p : Form) : type) (Q(t : Term) : type) (R(ts : (List Term)) : type)
+    (c1 : (P bot))
+    (c2(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (isin s t)))
+    (c3(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (equals s t)))
+    (c4(p : Form) (q : Form) (i : (P p)) (j : (P q)) : (P (imp p q)))
+    (c5(p : Form) (i : (P p)) : (P (all p)))
+    (c6(m : String) (ts : (List Term)) (i : (R ts)) : (P (meta m ts)))
+    (c7(n : Nat) : (Q (bound n)))
+    (c8(x : String) : (Q (free x)))
+    (c9(t : Term) (i : (Q t)) : (Q (choice t)))
+    (c10(p : Form) (i : (P p)) : (Q (compr p)))
+    (c11 : (R (nil Term)))
+    (c12(t : Term) (ts : (List Term)) (i : (Q t)) (j : (R ts)) : (R (cons Term t ts)))
+    (t : Term)
+      |- (term_rec P Q R c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 t) : (Q t) ;
+    (P(p : Form) : type) (Q(t : Term) : type) (R(ts : (List Term)) : type)
+    (c1 : (P bot))
+    (c2(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (isin s t)))
+    (c3(s : Term) (t : Term) (i : (Q s)) (j : (Q t)) : (P (equals s t)))
+    (c4(p : Form) (q : Form) (i : (P p)) (j : (P q)) : (P (imp p q)))
+    (c5(p : Form) (i : (P p)) : (P (all p)))
+    (c6(m : String) (ts : (List Term)) (i : (R ts)) : (P (meta m ts)))
+    (c7(n : Nat) : (Q (bound n)))
+    (c8(x : String) : (Q (free x)))
+    (c9(t : Term) (i : (Q t)) : (Q (choice t)))
+    (c10(p : Form) (i : (P p)) : (Q (compr p)))
+    (c11 : (R (nil Term)))
+    (c12(t : Term) (ts : (List Term)) (i : (Q t)) (j : (R ts)) : (R (cons Term t ts)))
+    (ts : (List Term))
+      |- (terms_rec P Q R c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 ts) : (R ts) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 # equality of formulas, of terms and of lists of terms
@@ -365,11 +410,12 @@ Type Sequent
   Introduction
     (hs : (List Form)) (p : Form) |- (sequent hs p) : Sequent ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(s : Sequent) : type) (c(hs : (List Form)) (p : Form) : (P (sequent hs p))) (s : Sequent)
+      |- (sequent_rec P c s) : (P s) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 Const inForms (p : Form) (hs : (List Form)) |- (inForms p hs) : Bool ;
