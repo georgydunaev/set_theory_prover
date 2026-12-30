@@ -408,3 +408,17 @@ mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+mktds/mktds_added_axiom | A theory with one more axiom
+theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
+mktds/mktds_operator_with_axiom | Provability from one more axiom
+"c is provable from a" says that a ⟶ c is provable. If b is a provability operator of d with fixed points, this is one of d with the axiom a.
+mktds/mktds_arithmetic_extensions | PA with one more axiom
+PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
+mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
+PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
+mktds/mktds_true_provability | True provability is provability
+If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
+mktds/mktds_iterated_consistency | Iterated consistency statements
+A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
+mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
+consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
