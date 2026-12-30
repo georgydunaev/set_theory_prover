@@ -27,6 +27,8 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   for the rules after it, is not recursive: Poly/ML copies it into every place that calls it, the code
   grows exponentially with the number of rules, and compiling `obt_type_checker.obt` ran out of memory.
 - An abbreviation, a theorem and a schema are functions of their parameters; their body is the value.
+- Poly/ML and CakeML accept the same text (`program/experiments/cakeml/cakeml.dev.md` lists the common words): no function has several
+  clauses, and the functions stand in groups `fun ... and ...`, each after those it calls (`ObtExtract.written`).
 - A left side is a pattern: a premise binds the argument; a symbol tests the form of the argument,
   after computing it; an argument `(x1. ... xk. (m x1 ... xk))` binds `m` to a function of k
   arguments. A premise that occurs twice is a test that the two arguments are equal

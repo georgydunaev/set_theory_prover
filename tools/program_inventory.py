@@ -183,6 +183,7 @@ ROLES = {
     "base/base_theorems.ML": ("library", "BASE: the few theorems"),
     "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE pedestal, derived rules and proof search with a record of each proof, for base_rocq.ML"),
+    "base/base_proof_words.ML": ("tool", "BASE theorems exported to the checker that is written as a theory file (obt/checkers/base_checker.obt)"),
     "base/base_rocq.ML": ("tool", "BASE theorems exported to the proof checker Rocq"),
     "base/base_rocq_files.ML": ("tool", "BASE: the list of the theorems that are checked in Rocq (all)"),
     "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to pedestal steps"),
