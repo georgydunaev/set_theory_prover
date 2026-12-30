@@ -39,10 +39,12 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the formal syntax of MKTD2: its lexical namespaces, the raw grammar of
-strict terms, types and small universe sorts, logical connective encodings, application spines,
-symbol-type and schema-prefix syntax, binding and capture-avoiding substitution, and declaration
-and definition-table syntax in the shared Standard ML pedestal representation. Derivation and
+MKTD2 is a formal system for class theory: a classical dependent type theory in which every type is a
+predicate on classes. This document specifies its syntax: the names of variables and constants; the
+grammar of strict terms, types and small universes; the encoding of the logical connectives; symbols
+(constants such as $\code{In}$, which are used applied and are never values) and the parameters of
+schemas; binding and capture-avoiding substitution; and the forms of declarations and definitions. The
+terms are represented in Standard ML by the datatype of the pedestal of MKTD3. Derivation and
 strictness rules (R1--R7) are specified in
 \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, and the interpretation of MKTD2
 inside MKTD1A is given in \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}}.
@@ -54,9 +56,9 @@ inside MKTD1A is given in \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD
 
 \section{Lexical namespaces and shared AST representation}
 
-MKTD2 shares the abstract syntax tree \code{DependentSyntax.Term}
-(\sourcefile{program/mktd3/pedestal/dependent_syntax.ML}{program/mktd3/pedestal/dependent\_syntax.ML}) with MKTD3,
-isolating a strict sublanguage designed so that every type denotes a predicate on classes.
+MKTD2 shares the abstract syntax tree (AST) \code{DependentSyntax.Term}
+(\sourcefile{program/mktd3/pedestal/dependent_syntax.ML}{program/mktd3/pedestal/dependent\_syntax.ML}) with MKTD3.
+MKTD2 is a strict sublanguage, designed so that every type denotes a predicate on classes.
 
 \begin{itemize}[nosep]
 \item \emph{Variables and constants.} Let $\mathcal V$ be a countable set of local variable names
@@ -79,8 +81,7 @@ isolating a strict sublanguage designed so that every type denotes a predicate o
 
 \section{Grammar of strict terms and type expressions}
 
-Terms and type expressions share a single mutually recursive syntactic category (with sorts and
-base types embedded directly as term constructors):
+Terms and type expressions form one syntactic category; the sorts and the base types are terms too:
 
 \begin{definition}[Strict raw terms and types of MKTD2]
 Let $x\in\mathcal V$, $c\in\mathcal C$, and $n\in\mathbb N$. The raw strict expressions of MKTD2
@@ -122,16 +123,16 @@ A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\notin\mathrm{FV}(A)\c
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad
 \exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C\quad(C\notin\{x\}\cup\mathrm{FV}(A)\cup\mathrm{FV}(B)).
 \end{gather*}
-Biconditional equivalence $\code{Iff}\,A\,B$ is defined as $(A\to B)\times(B\to A)$; $A\vee B$ is the defined constant $\code{Or}\,A\,B$. Atomic
+The biconditional $\code{Iff}\,A\,B$ is defined as $(A\to B)\times(B\to A)$; $A\vee B$ is the defined constant $\code{Or}\,A\,B$. Atomic
 formulas are $\Prop$-valued symbol applications such as $\code{In}\,x\,y$, as well as identity
 expressions $\Id_A(t,u)$.
 
 \section{Application spines, symbol syntax, and schema prefixes}\label{sec:schemata}
 
-Because MKTD2 treats predicates and class operations (such as $\code{In} : \Class\to\Class\to\Prop$
-or $\code{isSet} : \Class\to\Prop$) as \emph{symbols} that may appear applied, as motives/arities, or
-as schema instances rather than as first-class values, the syntax distinguishes maximal application
-spines and leading schema prefixes.
+In MKTD2 predicates and class operations (such as $\code{In} : \Class\to\Class\to\Prop$ or
+$\code{isSet} : \Class\to\Prop$) are \emph{symbols}: they may appear applied, as motives or arities, or
+as schema instances, but not as first-class values. The syntax therefore distinguishes maximal
+application spines and leading schema prefixes.
 
 \paragraph{Application spines.}
 Every term $t$ decomposes uniquely as $\mathsf{appSpine}(t) = (h, [u_1,\dots,u_k])$ ($k\ge 0$),
@@ -155,7 +156,7 @@ the motive slot $P$ and arity-family slot $B$ are designated \emph{family slots}
       \]
       with strict domain expressions $D_1,\dots,D_m$. In mathematical MKTD2 notation, a leading
       declaration $X:\LargeType i$ writes the schematic parameter $X\ \mathsf{type}$.
-\item \emph{Schema prefix grammar:} a schema statement (an $\Pi$-prefixed type) or schema proof
+\item \emph{Schema prefix grammar:} a schema statement (a $\Pi$-prefixed type) or schema proof
       term (a $\lambda$-prefixed term) has the syntactic form
       \[
       Q_1(X_1{:}K_1)\dots Q_r(X_r{:}K_r).\,M\qquad(Q_j\in\{\Pi,\lambda\}),
@@ -178,12 +179,12 @@ $\mathsf{let}\ x{:}A = t\ \mathsf{in}\ u$.
       \emph{not} over the type ascription $A$ or the bound definition $t$.
 \end{itemize}
 The set of free variables $\mathrm{FV}(t)\subset\mathcal V$ collects all \code{Var} occurrences not
-captured by an enclosing binder (constants \code{Const} never belong to $\mathrm{FV}(t)$). Terms
+bound by an enclosing binder (constants \code{Const} never belong to $\mathrm{FV}(t)$). Terms
 are identified up to $\alpha$-conversion. Capture-avoiding substitution $t[u/x]$ renames any inner
 binder $y$ of $t$ with $y\in\mathrm{FV}(u)$ to a fresh variable $y'\notin\mathrm{FV}(t)\cup\mathrm{FV}(u)$
 before descending into its scope. Opening a binder $(x, A, B)$ under a local context $C$
-(\code{openBinder}) freshens $x$ away from every variable declared in $C$ and from $\mathrm{FV}(A)$
-so earlier context dependencies retain their meaning.
+(\code{openBinder}) renames $x$ if it is declared in $C$ or belongs to $\mathrm{FV}(A)$,
+so that earlier types in the context keep their meaning.
 
 \section{Contexts, declarations, and definition forms}
 

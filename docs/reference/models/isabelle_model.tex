@@ -32,8 +32,8 @@
 \sloppy\frenchspacing
 \maketitle
 \begin{abstract}
-The rules of ISABELLE that the theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states are interpreted in sets: a type by a nonempty set of the
-cumulative hierarchy below $V_{\omega+\omega}$, $\ab{prop}$ and $\ab{bool}$ by $\{0,1\}$. So these rules are consistent if ZFC is; no inaccessible cardinal is needed. The model is that of Pitts for the logic of the HOL system \cite[chapter 1]{HOLLogic}, with Pure added.
+The rules of ISABELLE that the theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states are interpreted in sets: a type by a nonempty element
+of $V_{\omega+\omega}$, $\ab{prop}$ and $\ab{bool}$ by $\{0,1\}$. So these rules are consistent if ZFC is; no inaccessible cardinal is needed. The model is that of Pitts for the logic of the HOL system \cite[chapter 1]{HOLLogic}, with Pure added.
 The argument is given on paper; it is not machine-checked. Rules: \sitelink{rules/isabelle_rules.pdf}{\emph{Rules of ISABELLE}}.
 \end{abstract}
 
@@ -85,8 +85,8 @@ $\sem{\ab{nat}}$ in $\omega$, and $\ab{Abs\_Nat}$ is the identity on $\sem{\ab{n
 
 $\ab{Nat}$ is defined with $\ab{ind}$ and $\ab{bool}$ only, so its value is known before that of $\ab{nat}$. By induction on $\omega$ it is $1$ at every $i$; so $\sem{\ab{nat}}=\omega$. By Lemma~\ref{lem:u} every type has a value in $\mathcal U$.
 
-The defined connectives have their usual meaning in this model: $\sem{\forall x.\,P\;x}_\rho=1$ iff $\sem P_\rho(a)=1$ for all $a$, because it says that $P$ is the function with the constant value $1$. $\sem{\ab{False}}=0$, because $0\in\sem{\ab{bool}}$. For $\exists$, $\wedge$ and $\vee$ put the
-two truth values for the quantified formula.
+The defined connectives have their usual meaning in this model: $\sem{\forall x.\,P\;x}_\rho=1$ iff $\sem P_\rho(a)=1$ for all $a$, because it says that $P$ is the function with the constant value $1$. $\sem{\ab{False}}=0$, because $0\in\sem{\ab{bool}}$. For $\exists$, $\wedge$ and $\vee$ consider the
+two truth values of the quantified formula.
 
 An assignment \emph{satisfies} a list of declarations $x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.
 
@@ -117,8 +117,8 @@ By Theorem~\ref{thm:sound} a proof would be an element of $\sem{\ab{Trueprop}\;\
 \section{More type definitions, and overloading}
 
 \begin{remark}[Type definitions]
-Every type definition without overloading has a value in this model: for a closed term $A:\sigma\;\ab{set}$ with $\exists x.\,x\in A$ take $\sem t_\rho=\sem A_\rho$, a nonempty subset of $\sem\sigma_\rho$, which is in $\mathcal U$ by Lemma~\ref{lem:u}(2). So no type definition leads out of $V_{\omega+\omega}$. An axiom of a user is
-something else: it may ask for a type that $V_{\omega+\omega}$ does not have. The model needs of $\mathcal U$ only the four properties of the lemma, so a larger $\mathcal U$, such as $V_\kappa\setminus\{\emptyset\}$ for an inaccessible $\kappa$, may be taken.
+Every type definition without overloading has a value in this model: for a closed term $A:\sigma\;\ab{set}$ with $\exists x.\,x\in A$ take $\sem t_\rho=\sem A_\rho$, a nonempty subset of $\sem\sigma_\rho$, which is in $\mathcal U$ by Lemma~\ref{lem:u}(2). So no type definition leads out of $V_{\omega+\omega}$. An axiom added by a user is
+different: it may ask for a type that $V_{\omega+\omega}$ does not have. The model needs of $\mathcal U$ only the four properties of the lemma, so a larger $\mathcal U$, such as $V_\kappa\setminus\{\emptyset\}$ for an inaccessible $\kappa$, may be taken.
 \end{remark}
 
 \begin{remark}[Overloading]

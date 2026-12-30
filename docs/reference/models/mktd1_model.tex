@@ -132,7 +132,7 @@ $\bot$.
 
 \section{Well-definedness: a construction under restriction R}
 
-Structural recursion on AST size $|e|$ defines object-level truth, but fails on $\aq{p}$
+Structural recursion on the number $|e|$ of nodes of the syntax tree of $e$ defines object-level truth, but fails on $\aq{p}$
 when $\rho(p)$ may be arbitrarily large and itself mention $\Holds(\F,\cdot)$. To prevent semantic
 circularity, valuation is constructed on a restricted fragment $\mathcal L_R$ under
 \emph{R-assignments}.
@@ -175,7 +175,7 @@ a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \aq{
 Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
 of MKTD1A}} that $m(e)$ counts occurrences of the eight reflective nodes ($\Holds$,
 $\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
-$\mathsf{Enc}$), including those inside quotations, and $|e|$ counts total AST nodes. For every
+$\mathsf{Enc}$), including those inside quotations, and $|e|$ counts all nodes of the syntax tree. For every
 syntax-valued $u\in\mathcal L_R$ denoting a tree $t$ under an R-assignment $\rho$, environment
 closure implies $m(t)\le m(u)$ because splices inject only object-level trees ($m=0$). Ordering
 expressions lexicographically by $(m(e),|e|)\in\mathbb N\times\mathbb N$ makes $V(e,\rho)$
@@ -199,7 +199,7 @@ Without restriction~R, assigning a syntax variable $\psi$ the tree $L=\neg\Holds
 makes $V(L,\rho)$ depend on itself with no decreasing measure.
 
 \paragraph{Truth of the postulated schemata under R.}
-\indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} are no postulates: they are theorems of $\T$ about codes of formulas.
+\indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} are not postulates: they are theorems of $\T$ about codes of formulas.
 Under R-assignments:
 \begin{itemize}[nosep]
 \item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$
@@ -369,7 +369,7 @@ inaccessible cardinals below $\kappa$ are unbounded in $\kappa$. Define a struct
       with $c_{\mathrm{cl}}(\mathcal A)\in\mathcal A$.
 \end{itemize}
 Because $\mathcal P(V_\kappa)$ is a set in ZFC, Tarski truth for all $\Fm_0$ formulas (whose class
-quantifiers range over $\mathcal P(V_\kappa)$) and the Stage-2 valuation $V(e,\rho)$ on
+quantifiers range over $\mathcal P(V_\kappa)$) and the valuation $V(e,\rho)$ on
 $\mathcal L_R$ are ordinary set-level definitions in ZFC.
 
 Three standard properties of $V_\kappa$ govern $M_\kappa$:
