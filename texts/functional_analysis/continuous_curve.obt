@@ -1,7 +1,7 @@
 # texts/functional_analysis/continuous_curve.obt
 # A continuous curve on [a, b] is bounded (continuous_curve_bounded) and evenly continuous: one d serves for all points (evenly_continuous).
-# Then rules for the integral of such curves (curve_integral.obt): integral_mirrored for u(t - s), integral_stretched for t u(t s) on [0, 1], integral_sum,
-# integral_through and integral_same. unit_integral_exists: there is a function J that gives each curve its integral over [0, 1], if it has one.
+# Then rules for the integral of such curves (curve_integral.obt): integral_mirrored for u(t - s), integral_stretched for t u(t s) on [0, 1], curve_integral_sum,
+# integral_through and curve_integral_same. unit_integral_exists: there is a function J that gives each curve its integral over [0, 1], if it has one.
 #
 # [WHY] The proofs use real induction (interval_chain) and not that [a, b] is compact, because a relation between two times is all that is needed.
 # Premises: em (excluded middle), complete (the law of the supremum); for J also unique choice for functions from curves to vectors.
@@ -80,7 +80,7 @@ Schema evenly_continuous (e : Scalar) (e0 : 0 < e)
 # Example: u(t) = t^2 on [0, 2], with the bound 4.
 # Counterexample: u(t) = 1/t for t > 0 and u(0) = 0, on [0, 1].
 abbrevFm BoundedBetween (s t : Scalar) := Both (s <= t) (Exists (G : Scalar) * (Forall (p : Scalar) (sp : s <= p) (pt : p <= t) (ap : a <= p) (pb : p <= b) -> |u p|_E <= G)) ;
-Schema bounded_transitive : TransitiveRelation K (s. t. BoundedBetween em K E complete u a b ab c s t) :=
+Schema curve_bounded_transitive : TransitiveRelation K (s. t. BoundedBetween em K E complete u a b ab c s t) :=
   (fn (r s t : Scalar) (h : BoundedBetween em K E complete u a b ab c r s) (k : BoundedBetween em K E complete u a b ab c s t) =>
     (exists_elim
       (G. i. (exists_elim
@@ -110,7 +110,7 @@ Schema curve_bounded_near : AlongInterval K (s. t. BoundedBetween em K E complet
 Schema continuous_curve_bounded : (Exists (G : Scalar) * (Forall (p : Scalar) (ap : a <= p) (pb : p <= b) -> |u p|_E <= G)) :=
   (exists_elim
     (G. i. (exists_intro (G. (Forall (p : Scalar) (ap : a <= p) (pb : p <= b) -> |u p|_E <= G)) G (fn (p : Scalar) (ap : a <= p) (pb : p <= b) => (i p ap pb ap pb))))
-    (snd (interval_chain em K complete (s. t. BoundedBetween em K E complete u a b ab c s t) a b ab (bounded_transitive em K E complete u a b ab c) (curve_bounded_near em K E complete u a b ab c)))) ;
+    (snd (interval_chain em K complete (s. t. BoundedBetween em K E complete u a b ab c s t) a b ab (curve_bounded_transitive em K E complete u a b ab c) (curve_bounded_near em K E complete u a b ab c)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
@@ -162,13 +162,13 @@ Schema curve_same_continuous (u v : Path K E) (a b : Scalar) (e : (Forall (s : S
         (both (0 < d) (CurveNear K E v a b r f d) (fst i)
           (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) => (near_replaced K E f (u s) (v s) (u r) (v r) (e s) (e r) ((snd i) s as sb l))))))
       (h r ar rb f f0))) ;
-Schema integral_same (u v : Path K E) (a b : Scalar) (w : Vec E) (e : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> u r =_E v r)) (h : IsCurveIntegral K E u a b w) : IsCurveIntegral K E v a b w :=
+Schema curve_integral_same (u v : Path K E) (a b : Scalar) (w : Vec E) (e : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> u r =_E v r)) (h : IsCurveIntegral K E u a b w) : IsCurveIntegral K E v a b w :=
   (exists_elim
     (F. i. (exists_intro (F. Both (IsCurvePrimitive K E v F a b) (w =_E F b -_E F a)) F
       (both (IsCurvePrimitive K E v F a b) (w =_E F b -_E F a)
         (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => (transport (Vec E) (z. (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (SlopeNear K E F a b z e r d)))) (u r) (v r) (e r ar rb) ((fst i) r ar rb)))
         (snd i)))) h) ;
-Schema integral_sum (u v : Path K E) (a b : Scalar) (x y : Vec E) (h : IsCurveIntegral K E u a b x) (k : IsCurveIntegral K E v a b y) : IsCurveIntegral K E (fn (t : Scalar) => u t +_E v t) a b (x +_E y) :=
+Schema curve_integral_sum (u v : Path K E) (a b : Scalar) (x y : Vec E) (h : IsCurveIntegral K E u a b x) (k : IsCurveIntegral K E v a b y) : IsCurveIntegral K E (fn (t : Scalar) => u t +_E v t) a b (x +_E y) :=
   (exists_elim
     (F. i. (exists_elim
       (G. j. (exists_intro (F. Both (IsCurvePrimitive K E (fn (t : Scalar) => u t +_E v t) F a b) (x +_E y =_E F b -_E F a)) (fn (t : Scalar) => F t +_E G t)

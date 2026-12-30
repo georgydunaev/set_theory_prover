@@ -22,7 +22,9 @@ many subtrees it has. There are no rules of `M` yet.
 (`tools/theory_files.py`). The type checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
 their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
 first, and a file that uses a rejected one is refused. So a proof is checked once. The output lists the blocks of the file
-itself, and for each used file the number of rules it assumes and the names of its axioms: a theorem rests on them too. Verdicts of used files are kept in `build/obt_verdicts/`
+itself, and names the axioms and the assumed constants of the file and of each used file: a theorem rests on them too. Its first line says
+how many they are, `with 1 assumption: 1 constant (oops)`. A constant is assumed when no computation rule of its block mentions it on the
+left side; `tools/theory_files.py` finds it in the text, so the type checker and its self-hosted copies give the same verdicts as before. Verdicts of used files are kept in `build/obt_verdicts/`
 under a hash of the type checker, of `tools/theory_check.py`, of the version of Poly/ML and of all texts read; they are not signed
 (decision `systems/signed-verdicts`). Several files that need a check are checked in one Poly process (`ObtFiles.checkEach`): files whose
 lists of used files begin alike share the theory of that beginning, since the type checker goes through the blocks from left to right.

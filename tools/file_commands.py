@@ -171,18 +171,33 @@ def check_obt(path: str, as_json: bool = False) -> int:
     status = "FAIL" if failed else "PASS"
     # [WHY] A proof may use the rules of the used files too, so an axiom there must be shown here.
     used = [] if any(b["kind"] == "file" for b in blocks) else files.rules_of_used(abs_path)
+    refused = {b["block"] for b in failed}
+    own = {"file": abs_path, "axioms": [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]],
+           "constants": [] if any(b["kind"] == "file" for b in blocks) else
+           [c for c in theory_files.assumed_constants(files.texts[os.path.realpath(abs_path)]) if c not in refused]}
+    assumptions = [{"name": name, "kind": kind, "file": f["file"]} for f in [own] + used
+                   for kind, names in (("axiom", f["axioms"]), ("constant", f["constants"])) for name in names]
     warnings = [] if failed else obt_warnings(abs_path, files)
     if as_json:
-        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtTypeChecker", "blocks": blocks, "used": used, "warnings": warnings}, indent=2))
+        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtTypeChecker", "blocks": blocks, "used": used,
+                          "assumptions": assumptions, "warnings": warnings}, indent=2))
     else:
         def accepted(kind):
             return sum(b["kind"] == kind and not b["problem"] for b in blocks)
-        print(f"[{status}] '{path}': {count(accepted('theorem'), 'theorem')} proved, {count(len(failed), 'block')} rejected")
+        # [WHY] The rules of the types are the theory itself, which the second line names. An axiom or a constant without a
+        # computation rule can be anything, also False, so the verdict says it at once (GitHub #347).
+        kinds = [(kind, [a["name"] for a in assumptions if a["kind"] == kind]) for kind in ("constant", "axiom")]
+        names = "; ".join(count(len(found), kind) + (f" ({', '.join(found)})" if len(found) <= 5 else "") for kind, found in kinds if found)
+        print(f"[{status}] '{path}': {count(accepted('theorem'), 'theorem')} proved, {count(len(failed), 'block')} rejected"
+              + (f", with {count(len(assumptions), 'assumption')}: {names}" if assumptions else ""))
         # [WHY] (operator, 2026-12-21) What matters is the theory in which something is proved, not how many rules it has:
         # the files whose rules a proof here may use, with their axioms by name.
-        theory = [name + (f" (axioms: {', '.join(axioms)})" if axioms else "") for name, axioms, has_rules in
-                  [("this file", [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom"], accepted("rule"))]
-                  + [(os.path.relpath(u["file"], os.path.dirname(abs_path)), u["axioms"], u["rules"]) for u in used] if has_rules]
+        def shown(name, f):
+            kinds = [f"{kind}: {', '.join(names)}" for kind, names in (("axioms", f["axioms"]), ("assumed constants", f["constants"])) if names]
+            return name + (f" ({'; '.join(kinds)})" if kinds else "")
+        theory = [shown(name, f) for name, f, has_rules in
+                  [("this file", own, accepted("rule"))]
+                  + [(os.path.relpath(u["file"], os.path.dirname(abs_path)), u, u["rules"]) for u in used] if has_rules]
         print(f"  theory: the rules of {', '.join(theory)}" if theory else "  theory: no rules are declared")
         marks = {"theorem": "proved", "definition": "defined", "rule": "rule"}
         for b in blocks:
