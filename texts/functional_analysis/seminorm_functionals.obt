@@ -10,7 +10,8 @@
 # - functional_not_zero: if only 0 has p i x = 0 for all i, then for each x ≠ 0 there is a continuous linear L with L x ≠ 0.
 #
 # Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn) and uc (unique choice) for the last two.
-# The statements are not compared with the lecture notes yet.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Corollary 3.15, Theorem 3.17
+# and Corollary 3.21. The notes allow complex scalars, and have the maximum of finitely many seminorms in place of the sum q.
 use "seminorm_family.obt";
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (I : (LargeType 0)) (p : (Pi (i : I) -> SizeOn K V m)) ;
