@@ -236,10 +236,6 @@ Schema follows_shifted (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (C e h
 
 # ---- joined paths ----
 
-# The number x if x >= 0, and 0 elsewhere.
-# Example: 3 gives 3, and -3 gives 0.
-abbrevTerm positivePart (x : Scalar) : Scalar := max x 0 ;
-
 # The path X up to the time h, and after it X(h) + Y(u - h) - Y(0): the path Y, moved so that it begins at X(h).
 # Example: X(t) = t, Y(t) = 0 and h = 1: the path goes from 0 to 1 and stays there.
 abbrevTerm joined (E : NormedSpace K) (h : Scalar) (X Y : Path K E) : Path K E :=

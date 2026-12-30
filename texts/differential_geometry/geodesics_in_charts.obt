@@ -5,7 +5,7 @@
 # How to read the names:
 #   IsChartChange W h D DD G G'   h is a change of charts on the open set W: D = Dh, DD = DDh, both smooth, and the Christoffel symbols G and G' of the two charts
 #                                 satisfy Dh(x)(G x u v) = DDh(x)(u, v) + G'(h x)(Dh(x) u, Dh(x) v)
-#   readBy h c, velocityBy D c c' the curve and its velocity in the other chart: h(c(u)) and Dh(c(u))(c'(u))
+#   alongPath h c, velocityBy D c c' the curve and its velocity in the other chart: h(c(u)) and Dh(c(u))(c'(u))
 #
 # [WHY] With (h c)' = Dh(c) c' the product rule (applied_slope) gives (h c)'' = DDh(c)(c', c') + Dh(c) c''. For a geodesic c'' = -G(c)(c', c'), and the law makes
 # this -G'(h c)((h c)', (h c)').
@@ -152,10 +152,6 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-# The curve c in the other chart: u to h(c(u)).
-# Example: h(x) = x^2/2 and c(u) = sqrt(1 + 2 u): u to 1/2 + u.
-abbrevTerm readBy (h : Fun K E E) (c : Path K E) : Path K E := (fn (u : Scalar) => h (c u)) ;
-
 # The velocity of the curve in the other chart: u to D(c(u))(c'(u)), for the velocity c' in the first chart.
 # Example: D x v = x v, c(u) = sqrt(1 + 2 u) and c'(u) = 1/c(u): it is 1 at each time.
 abbrevTerm velocityBy (D : MapField K E E E) (c c' : Path K E) : Path K E :=
@@ -171,14 +167,14 @@ Section (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (h :
 open normed_signs K ;
 
 Schema read_slope (c c' : Path K E) (u : Scalar) (i : W (c u)) (s : HasSlopeAt K E c u (c' u))
-    : HasSlopeAt K E (readBy K E h c) u ((velocityBy K E D c c') u) :=
+    : HasSlopeAt K E (alongPath K E h c) u ((velocityBy K E D c c') u) :=
   (slope_through K E E h c u (D (c u))
     (fst (((change_first K E W h D DD G G' r) (c u)) i))
     (snd (((change_first K E W h D DD G G' r) (c u)) i))
     (c' u)
     s) ;
 Schema law_at (c c' : Path K E) (u : Scalar) (i : W (c u)) (v : Vec E)
-    : ((DD (c u)) (c' u)) v +_E (D (c u)) (((alongCurve K E G c c') u) v) =_E ((alongCurve K E G' (readBy K E h c) (velocityBy K E D c c')) u) ((D (c u)) v) :=
+    : ((DD (c u)) (c' u)) v +_E (D (c u)) (((alongCurve K E G c c') u) v) =_E ((alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) u) ((D (c u)) v) :=
   (((((christoffel_moves K E W h D DD G G' (change_law K E W h D DD G G' r) c c' u u
         (fn (t : Scalar) (l : u <= t) (l' : t <= u) =>
           (transport Scalar
@@ -234,17 +230,17 @@ Schema velocity_slope_moved (hE : FiniteLike K E) (c c' : Path K E) (u : Scalar)
       (snd (snd g)))) ;
 Schema geodesic_at_other (hE : FiniteLike K E) (W' : Sets (Vec E)) (m : (Forall (x : Vec E) (i : W x) -> W' (h x)))
     (c c' : Path K E) (u : Scalar) (g : GeodesicAt K E W G c c' u)
-    : GeodesicAt K E W' G' (readBy K E h c) (velocityBy K E D c c') u :=
-  (both (W' ((readBy K E h c) u))
+    : GeodesicAt K E W' G' (alongPath K E h c) (velocityBy K E D c c') u :=
+  (both (W' ((alongPath K E h c) u))
     (Both
-      (HasSlopeAt K E (readBy K E h c) u ((velocityBy K E D c c') u))
+      (HasSlopeAt K E (alongPath K E h c) u ((velocityBy K E D c c') u))
       (HasSlopeAt K E (velocityBy K E D c c') u
-        (-_E ((G' ((readBy K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u))))
+        (-_E ((G' ((alongPath K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u))))
     ((m (c u)) (fst g))
     (both
-      (HasSlopeAt K E (readBy K E h c) u ((velocityBy K E D c c') u))
+      (HasSlopeAt K E (alongPath K E h c) u ((velocityBy K E D c c') u))
       (HasSlopeAt K E (velocityBy K E D c c') u
-        (-_E ((G' ((readBy K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u)))
+        (-_E ((G' ((alongPath K E h c) u)) ((velocityBy K E D c c') u)) ((velocityBy K E D c c') u)))
       (read_slope K E W h D DD G G' r c c' u (fst g) (fst (snd g)))
       (velocity_slope_moved K E W h D DD G G' r hE c c' u g))) ;
 
@@ -257,7 +253,7 @@ Schema geodesic_in_other_chart (hE : FiniteLike K E) (W : Sets (Vec E)) (h : Fun
     (DD G G' : ConnectionMap K E) (r : IsChartChange K E W h D DD G G') (W' : Sets (Vec E))
     (m : (Forall (x : Vec E) (i : W x) -> W' (h x))) (c c' : Path K E) (a b : Scalar)
     (g : IsGeodesic K E W (acceleration K E G) c c' a b)
-    : IsGeodesic K E W' (acceleration K E G') (readBy K E h c) (velocityBy K E D c c') a b :=
+    : IsGeodesic K E W' (acceleration K E G') (alongPath K E h c) (velocityBy K E D c c') a b :=
   (fn (u : Scalar) (i : a < u) (j : u < b) =>
     geodesic_at_other K E W h D DD G G' r hE W' m c c' u (((g u) i) j)) ;
 
@@ -306,21 +302,21 @@ Schema chart_change_smooth (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E
         (c' u)
         ((d u) i)))) ;
 Schema chart_change_law (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c')
-    : LawOn K E T (changeAlong K E D c) (curveChange K E DD c c') (alongCurve K E G c c') (alongCurve K E G' (readBy K E h c) (velocityBy K E D c c')) :=
+    : LawOn K E T (changeAlong K E D c) (curveChange K E DD c c') (alongCurve K E G c c') (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) :=
   (fn (u : Scalar) (i : T u) (v : Vec E) => law_at K E W h D DD G G' r c c' u (((snd (snd s)) u) i) v) ;
 Schema christoffel_change (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (hE : FiniteLike K E)
     (d : HasVelocityOn K E T c c')
-    : SmoothlyChanged K E T (changeAlong K E D c) (alongCurve K E G c c') (alongCurve K E G' (readBy K E h c) (velocityBy K E D c c')) :=
+    : SmoothlyChanged K E T (changeAlong K E D c) (alongCurve K E G c c') (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')) :=
   (exists_intro
     (M'. (Both
         (SmoothChange K E T (changeAlong K E D c) M')
         (LawOn K E T (changeAlong K E D c) M' (alongCurve K E G c c')
-          (alongCurve K E G' (readBy K E h c) (velocityBy K E D c c')))))
+          (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')))))
     (curveChange K E DD c c')
     (both
       (SmoothChange K E T (changeAlong K E D c) (curveChange K E DD c c'))
       (LawOn K E T (changeAlong K E D c) (curveChange K E DD c c') (alongCurve K E G c c')
-        (alongCurve K E G' (readBy K E h c) (velocityBy K E D c c')))
+        (alongCurve K E G' (alongPath K E h c) (velocityBy K E D c c')))
       (chart_change_smooth K E W h D DD G G' r T c c' s hE d)
       (chart_change_law K E W h D DD G G' r T c c' s))) ;
 

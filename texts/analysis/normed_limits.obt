@@ -47,6 +47,12 @@ Schema near_trans (E : NormedSpace K) (d e : Scalar) (x y z : Vec E) (h : IsNear
       (refl (|x -_E y|_E + |y -_E z|_E))
       (norm_triangle K E (x -_E y) (y -_E z)))
     (fle_add_both K (|x -_E y|_E) d (|y -_E z|_E) e h k)) ;
+
+# U is dense in E: each vector w of E has elements of U as near as one likes. U is given as a property.
+# Example: the rational numbers in R.
+# Counterexample: the integers in R, for w = 1/2 and e = 1/4.
+abbrevFm MeetsEachBall (E : NormedSpace K) (U : (Pi (x : Vec E) -> prop)) :=
+  (Forall (w : Vec E) (e : Scalar) (p : 0 < e) -> (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))) ;
 Schema near_sum (E : NormedSpace K) (d e : Scalar) (x x' y y' : Vec E) (h : IsNear K E d x x')
     (k : IsNear K E e y y') : IsNear K E (d + e) (x +_E y) (x' +_E y') :=
   (fle_trans K (|x +_E y -_E (x' +_E y')|_E) (|x -_E x'|_E + |y -_E y'|_E) (d + e)

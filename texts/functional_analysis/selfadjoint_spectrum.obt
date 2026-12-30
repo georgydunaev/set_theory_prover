@@ -7,7 +7,7 @@
 #
 # How to read the names (all bounds are squared, as in bounded_form.obt):
 #   shiftOf E T s            the operator s - T
-#   AdjointPair E T T'       T' is the adjoint of T; SelfAdjoint E T: T is its own adjoint
+#   IsAdjoint E T T'       T' is the adjoint of T; SelfAdjoint E T: T is its own adjoint
 #   HasLowerBound E A m      m > 0 and m |x|^2 <= |A x|^2
 #   RangeHasNoPerp E A       only 0 is orthogonal to the range of A, that is, the adjoint of A is injective
 #   LinearInverse E A d S    S is the inverse of A, linear, and |S y|^2 <= d |y|^2 (lax_milgram.obt)
@@ -41,15 +41,10 @@ open inner_signs E ;
 # Example: for T x = 2 x and s = 3 the identity.
 abbrevTerm shiftOf (T : Operator E) (s : Complex) : Operator E := (fn (x : Vec) => vsub E (s x) (T x)) ;
 
-# <T' x, y> = <x, T y> for all x and y: T' is the adjoint of T.
-# Example: on R^2, T(x1, x2) = (x2, 0) and T'(x1, x2) = (0, x1).
-# Counterexample: T' = T for the same T.
-abbrevFm AdjointPair (T T' : Operator E) := Adjoint (vectors E) C (form_of E) T' T ;
-
 # T is its own adjoint.
 # Example: T(x1, x2) = (2 x1, 3 x2) on R^2.
 # Counterexample: the quarter turn T(x1, x2) = (-x2, x1) on R^2.
-abbrevFm SelfAdjoint (T : Operator E) := AdjointPair E T T ;
+abbrevFm SelfAdjoint (T : Operator E) := IsAdjoint E T T ;
 
 # m > 0 and m |x|^2 <= |A x|^2
 # A is a map of E into itself; m is the square of a lower bound in the usual sense.
@@ -457,7 +452,7 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # If A' is the adjoint of A and A' w = 0 only for w = 0, then only 0 is orthogonal to the range of A; so if A' has a lower bound.
-Schema injective_adjoint_no_perp (A A' : Operator E) (a : AdjointPair E A A')
+Schema injective_adjoint_no_perp (A A' : Operator E) (a : IsAdjoint E A A')
     (i : (Forall (w : Vec) (e : A' w = 0) -> w = 0)) : RangeHasNoPerp E A :=
   (fn (w : Vec) (o : (Forall (y : Vec) -> inner w (A y) =_C 0_C)) =>
     ((i w)
@@ -483,7 +478,7 @@ open inner_signs E ;
 # The same if A and its adjoint have lower bounds.
 Schema lower_bounds_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A : Operator E) (l : IsLinear E A)
     (c : Real) (b : OperatorBoundedBy E A c) (m : Real) (k : HasLowerBound E A m) (A' : Operator E)
-    (a : AdjointPair E A A') (m' : Real) (k' : HasLowerBound E A' m')
+    (a : IsAdjoint E A A') (m' : Real) (k' : HasLowerBound E A' m')
     : (Exists (S : Operator E) * LinearInverse E A (finv Reals m) S) :=
   (lower_bound_inverse em E uc h A l c b m k
     (injective_adjoint_no_perp E A A' a (fn (w : Vec) (e : A' w = 0) => lower_bound_kernel E A' m' k' w e))) ;
@@ -570,8 +565,8 @@ open inner_signs E ;
 # ---- the adjoint of s - T, and its inverse ----
 
 # conj(s) - T' is the adjoint of s - T if T' is that of T
-Schema shift_adjoint (T T' : Operator E) (a : AdjointPair E T T') (s : Complex)
-    : AdjointPair E (shiftOf E T s) (shiftOf E T' (conj s)) :=
+Schema shift_adjoint (T T' : Operator E) (a : IsAdjoint E T T') (s : Complex)
+    : IsAdjoint E (shiftOf E T s) (shiftOf E T' (conj s)) :=
   (fn (x y : Vec) =>
     (calc inner (vsub E (conj s \Scaling x) (T' x)) y
       =_C inner (conj s \Scaling x) y -_C inner (T' x) y
@@ -591,7 +586,7 @@ Schema shift_adjoint (T T' : Operator E) (a : AdjointPair E T T') (s : Complex)
       =_C inner x (vsub E (s y) (T y))
           by sym group_hom_sub (vectors E) C (r. inner x r) (r. z. ip_add_right E x r z) (s y) (T y))) ;
 
-Schema adjoint_pair_back (A A' : Operator E) (a : AdjointPair E A A') : AdjointPair E A' A :=
+Schema adjoint_pair_back (A A' : Operator E) (a : IsAdjoint E A A') : IsAdjoint E A' A :=
   (adjoint_symmetric (vectors E) C (cf_conj (field_of E)) (form_of E)
     (fst (snd (snd (snd (snd (fst (space_laws E)))))))
     A'
@@ -650,8 +645,8 @@ Schema product_bounded (J : Operator E) (d : Real) (b : OperatorBoundedBy E J d)
           (fmul_le Reals (sqnorm (J y)) (d *_R sqnorm y) (sqnorm x) (square_nonneg E x) ((snd b) y)))))) ;
 
 # If J is the inverse of A with the bound d, then the adjoint J' of J is the inverse of the adjoint A' of A, with the bound d.
-Schema adjoint_inverse (A A' : Operator E) (a : AdjointPair E A A') (d : Real) (J : Operator E)
-    (i : LinearInverse E A d J) (J' : Operator E) (j : AdjointPair E J J') : LinearInverse E A' d J' :=
+Schema adjoint_inverse (A A' : Operator E) (a : IsAdjoint E A A') (d : Real) (J : Operator E)
+    (i : LinearInverse E A d J) (J' : Operator E) (j : IsAdjoint E J J') : LinearInverse E A' d J' :=
   (both (InverseOf E A' J')
     (Both (IsLinear E J') (OperatorBoundedBy E J' d))
     (both (Forall (y : Vec) -> A' (J' y) = y) (Forall (y : Vec) -> J' (A' y) = y)
@@ -687,7 +682,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
 Schema adjoint_has_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A A' : Operator E)
-    (a : AdjointPair E A A') (i : HasBoundedInverse E A) : HasBoundedInverse E A' :=
+    (a : IsAdjoint E A A') (i : HasBoundedInverse E A) : HasBoundedInverse E A' :=
   (exists_elim
     (d. e. (exists_elim
         (J. i'. (exists_elim
@@ -704,7 +699,7 @@ Schema adjoint_has_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A A
 
 # s is in the resolvent set of T if and only if conj(s) is in that of the adjoint T'.
 Schema adjoint_resolvent (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (T T' : Operator E)
-    (a : AdjointPair E T T') (s : Complex)
+    (a : IsAdjoint E T T') (s : Complex)
     : Both (Forall (i : InResolventOf E T s) -> InResolventOf E T' (conj s)) (Forall (i : InResolventOf E T' (conj s)) -> InResolventOf E T s) :=
   (both
     (Forall (i : InResolventOf E T s) -> InResolventOf E T' (conj s))

@@ -742,14 +742,11 @@ Schema metric_kernel (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Ve
             by sym (linear_zero K E (fieldNormed K) (fn (v : Vec E) => ((g x) v) z)
               (metric_linear_left K E V g m x i z))))) ;
 
-# The set of all vectors of E, as a set of vectors.
-# Example: For E = R^2 the whole plane.
-abbrevTerm wholeSpace (E : NormedSpace K) : Sets (Vec E) := (fn (w : Vec E) => w =_E w) ;
 Schema metric_reaches (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar))
     (m : IsMetric K E V g) (r : FormReaches K E E) (x : Vec E) (i : V x) (f : Fun K E (fieldNormed K))
-    (l : IsLinear K E (fieldNormed K) f) : FormsReach K E E (wholeSpace K E) (g x) f :=
-  (((((((r (wholeSpace K E))
-         (fn (c : Scalar) (u v : Vec E) (p : (wholeSpace K E) u) (q : (wholeSpace K E) v) =>
+    (l : IsLinear K E (fieldNormed K) f) : FormsReach K E E (allPoints K E) (g x) f :=
+  (((((((r (allPoints K E))
+         (fn (c : Scalar) (u v : Vec E) (p : (allPoints K E) u) (q : (allPoints K E) v) =>
            refl (u -_E c v)))
         (g x))
        (both
@@ -759,7 +756,7 @@ Schema metric_reaches (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : V
          (fn (v : Vec E) => metric_linear_right K E V g m x i v)))
       f)
      l)
-    (fn (w : Vec E) (p : (wholeSpace K E) w) (z : (Forall (u : Vec E) -> ((g x) u) w = 0)) =>
+    (fn (w : Vec E) (p : (allPoints K E) w) (z : (Forall (u : Vec E) -> ((g x) u) w = 0)) =>
       (calc f w
         = f 0_E  by eq_map (Vec E) (Vec (fieldNormed K)) (z. f z) w 0_E (metric_kernel K E V g m x i w z) at f w
         = 0      by linear_zero K E (fieldNormed K) f l))) ;

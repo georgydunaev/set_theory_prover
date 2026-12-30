@@ -323,61 +323,11 @@ open normed_signs K ;
 abbrevTerm dotWith (n : Nat) (z : Vec (normedPower K n)) : Fun K (normedPower K n) (fieldNormed K) :=
   (fn (y : Vec (normedPower K n)) => dotOf K n z (coordinateList K n y)) ;
 
-# The sum of the a(i) + b(i) is the sum of the a(i) plus that of the b(i), with m terms. This is the statement for one m, for the induction.
-# Example: m = 2: (a(0) + b(0)) + (a(1) + b(1)) = (a(0) + a(1)) + (b(0) + b(1)).
-abbrevFm SumsAdd (m : Nat) :=
-  (Forall (a b : (Pi (i : Nat) -> Scalar)) ->
-    sumOver Group m (fn (i : Nat) => a i + b i) = sumOver Group m a + sumOver Group m b) ;
-
-# The sum of the r a(i) is r times the sum of the a(i), with m terms. This is the statement for one m, for the induction.
-# Example: m = 2 and r = 3: 3 a(0) + 3 a(1) = 3 (a(0) + a(1)).
-abbrevFm SumsScale (m : Nat) :=
-  (Forall (r : Scalar) (a : (Pi (i : Nat) -> Scalar)) ->
-    sumOver Group m (fn (i : Nat) => r * a i) = r * sumOver Group m a) ;
-Schema sums_add_zero : SumsAdd K zero :=
-  (fn (a b : (Pi (i : Nat) -> Scalar)) => eq_sym Scalar (0 + 0) 0 (gzero_left Group 0)) ;
-Schema sums_scale_zero : SumsScale K zero :=
-  (fn (r : Scalar) (a : (Pi (i : Nat) -> Scalar)) => eq_sym Scalar (r * 0) 0 (ring_mul_zero Ring r)) ;
-Schema sums_add_next (m : Nat) (r : SumsAdd K m) : SumsAdd K (succ m) :=
-  (fn (a b : (Pi (i : Nat) -> Scalar)) =>
-    (calc sumOver Group (succ m) (fn (i : Nat) => a i + b i)
-      = sumOver Group m (fn (i : Nat) => (fn (i : Nat) => a i + b i) (succ i)) + (fn (i : Nat) => a i + b i) zero  by sum_next K m (fn (i : Nat) => a i + b i)
-      = sumOver Group m (fn (i : Nat) => a (succ i)) + sumOver Group m (fn (i : Nat) => b (succ i)) + (a zero + b zero)
-          by (eq_map Scalar Scalar (z. z + (a zero + b zero))
-            (sumOver Group m (fn (i : Nat) => (fn (i : Nat) => a i + b i) (succ i)))
-            (sumOver Group m (fn (i : Nat) => a (succ i)) + sumOver Group m (fn (i : Nat) => b (succ i)))
-            ((r (fn (i : Nat) => a (succ i))) (fn (i : Nat) => b (succ i))))
-      = sumOver Group m (fn (i : Nat) => a (succ i)) + a zero + (sumOver Group m (fn (i : Nat) => b (succ i)) + b zero)  by algebra
-      = sumOver Group (succ m) a + sumOver Group (succ m) b
-          by sym (eq_map2 Scalar Scalar Scalar (p. q. p + q) (sumOver Group (succ m) a)
-            (sumOver Group m (fn (i : Nat) => a (succ i)) + a zero)
-            (sumOver Group (succ m) b)
-            (sumOver Group m (fn (i : Nat) => b (succ i)) + b zero)
-            (sum_next K m a)
-            (sum_next K m b)))) ;
-Schema sums_scale_next (m : Nat) (h : SumsScale K m) : SumsScale K (succ m) :=
-  (fn (r : Scalar) (a : (Pi (i : Nat) -> Scalar)) =>
-    (calc sumOver Group (succ m) (fn (i : Nat) => r * a i)
-      = sumOver Group m (fn (i : Nat) => (fn (i : Nat) => r * a i) (succ i)) + (fn (i : Nat) => r * a i) zero  by sum_next K m (fn (i : Nat) => r * a i)
-      = r * sumOver Group m (fn (i : Nat) => a (succ i)) + r * a zero
-          by (eq_map Scalar Scalar (z. z + r * a zero)
-            (sumOver Group m (fn (i : Nat) => (fn (i : Nat) => r * a i) (succ i)))
-            (r * sumOver Group m (fn (i : Nat) => a (succ i)))
-            ((h r) (fn (i : Nat) => a (succ i))))
-      = r * (sumOver Group m (fn (i : Nat) => a (succ i)) + a zero)  by algebra
-      = r * sumOver Group (succ m) a
-          by sym (eq_map (el Group) (el Group) (z. r * z) (sumOver Group (succ m) a)
-            (sumOver Group m (fn (i : Nat) => a (succ i)) + a zero)
-            (sum_next K m a)) at r * (sumOver Group m (fn (i : Nat) => a (succ i)) + a zero))) ;
-Schema sums_add (m : Nat) : SumsAdd K m :=
-  nat_rec (m. SumsAdd K m) (sums_add_zero K) (m. r. sums_add_next K m r) m ;
-Schema sums_scale (m : Nat) : SumsScale K m :=
-  nat_rec (m. SumsScale K m) (sums_scale_zero K) (m. r. sums_scale_next K m r) m ;
 Schema product_adds (n : Nat) (a b c : (Pi (i : Nat) -> Scalar)) (e : (Forall (i : Nat) -> c i = a i + b i))
     (x : (Pi (i : Nat) -> Scalar)) : productSum K n x c = productSum K n x a + productSum K n x b :=
   calc productSum K n x c
     = sumOver Group n (fn (i : Nat) => x i * a i + x i * b i)
-        by ((((sums_same K n) (fn (i : Nat) => x i * c i)) (fn (i : Nat) => x i * a i + x i * b i))
+        by ((((equal_sums K n) (fn (i : Nat) => x i * c i)) (fn (i : Nat) => x i * a i + x i * b i))
           (fn (i : Nat) =>
             (calc (fn (i : Nat) => x i * c i) i
               = x i * (a i + b i)
@@ -385,20 +335,20 @@ Schema product_adds (n : Nat) (a b c : (Pi (i : Nat) -> Scalar)) (e : (Forall (i
               = (fn (i : Nat) => x i * a i + x i * b i) i
                   by (calc x i * (a i + b i) = x i * a i + x i * b i by algebra))))
     = productSum K n x a + productSum K n x b
-        by ((sums_add K n) (fn (i : Nat) => x i * a i)) (fn (i : Nat) => x i * b i) ;
+        by ((added_sums K n) (fn (i : Nat) => x i * a i)) (fn (i : Nat) => x i * b i) ;
 Schema product_scales (n : Nat) (r : Scalar) (a c : (Pi (i : Nat) -> Scalar))
     (e : (Forall (i : Nat) -> c i = r * a i)) (x : (Pi (i : Nat) -> Scalar))
     : productSum K n x c = r * productSum K n x a :=
   calc productSum K n x c
     = sumOver Group n (fn (i : Nat) => r * (x i * a i))
-        by ((((sums_same K n) (fn (i : Nat) => x i * c i)) (fn (i : Nat) => r * (x i * a i)))
+        by ((((equal_sums K n) (fn (i : Nat) => x i * c i)) (fn (i : Nat) => r * (x i * a i)))
           (fn (i : Nat) =>
             (calc (fn (i : Nat) => x i * c i) i
               = x i * (r * a i)
                   by eq_map (el Group) (el Group) (z. x i * z) (c i) (r * a i) (e i)
               = (fn (i : Nat) => r * (x i * a i)) i
                   by (calc x i * (r * a i) = r * (x i * a i) by algebra))))
-    = r * productSum K n x a                             by ((sums_scale K n) r) (fn (i : Nat) => x i * a i) ;
+    = r * productSum K n x a                             by ((scaled_sums K n) r) (fn (i : Nat) => x i * a i) ;
 Schema dot_linear (n : Nat) (z : Vec (normedPower K n))
     : IsLinear K (normedPower K n) (fieldNormed K) (dotWith K n z) :=
   (both
