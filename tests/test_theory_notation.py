@@ -245,11 +245,12 @@ class TestTheoryNotation(unittest.TestCase):
         wrong = ["a + b = a", "a * b = a * c", "a * a = a", "x +_E y =_E x", "|a| = a", "a + a = 0"]
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "t.obt")
-            for statement in right:
-                for proof in (f"calc {statement} by algebra", f"proof have h : {statement} by algebra show {statement} by h qed"):
-                    with self.subTest(statement=statement), open(path, "w", encoding="utf-8") as f:
-                        f.write(f"{head}{statement} := {proof} ;\nEnd ;\n")
-                    self.assertEqual([b["problem"] for b in obt_verdicts(path)], [None])
+            # [WHY] One file for all of them: each check loads the type checker anew.
+            schemas = [head.replace("Schema new", f"Schema new{i}{kind}").split("Schema", 1)[1] + f"{statement} := {proof} ;\n" for i, statement in enumerate(right)
+                       for kind, proof in (("c", f"calc {statement} by algebra"), ("h", f"proof have h : {statement} by algebra show {statement} by h qed"))]
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(head.split("Schema", 1)[0] + "".join("Schema" + s for s in schemas) + "End ;\n")
+            self.assertEqual({b["block"]: b["problem"] for b in obt_verdicts(path)}, {f"new{i}{kind}": None for i in range(len(right)) for kind in "ch"})
             for statement in wrong:
                 with self.subTest(statement=statement), open(path, "w", encoding="utf-8") as f:
                     f.write(f"{head}{statement} := calc {statement} by algebra ;\nEnd ;\n")
