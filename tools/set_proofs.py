@@ -2111,6 +2111,13 @@ def Injects(a, b) := ∃g. (∀x∈a. ∃y∈b. OPairIn(x, y, g)) ∧ (∀x y z.
   ∧ (∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y)
 def isPower(p, x) := ∀y. y ∈ p ↔ y ⊆ x
 def CH() := ∀w p. isOmega_(w) ∧ isPower_(p, w) → ∀s. s ⊆ p → Injects(s, w) ∨ Injects(p, s)
+def isTransitive(u) := ∀x∈u. x ⊆ u
+def isHereditary(u) := ∀x∈u. ∀y. y ⊆ x → y ∈ u
+def isPowerful(u) := ∀x∈u. ∃p∈u. isPower_(p, x)
+def isPairful(u) := ∀x∈u. ∀y∈u. ∃p∈u. isPair_(p, x, y)
+def isTight(u) := ∀b. b ⊆ u → (¬ Injects(u, b) ↔ b ∈ u)
+def hasOmega(u) := ∃w∈u. isOmega_(w)
+def isUniverse(u) := hasOmega_(u) ∧ isTransitive_(u) ∧ isHereditary_(u) ∧ isPowerful_(u) ∧ isTight_(u) ∧ isPairful_(u)
 axiom extensionality : ∀a b. (∀x. x ∈ a ↔ x ∈ b) → a = b
 axiom foundation : ∀a. (∃u. u ∈ a) → ∃u∈a. ¬ ∃x. x ∈ u ∧ x ∈ a
 axiom pairing : ∀x y. ∃p. x ∈ p ∧ y ∈ p

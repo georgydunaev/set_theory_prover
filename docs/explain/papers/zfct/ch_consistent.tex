@@ -15,8 +15,8 @@
 
 \begin{abstract}
 We prove G\"odel's theorem \cite{Godel40}: if ZF is consistent, then ZFC $+\,\CH$ is consistent. The proof restricts
-the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. For ZFC $+\,\CH$
-the theory files of the project prove each axiom in $L$, from ZF, by a variant of this proof (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
+the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. The
+theory files of the project prove each axiom in $L$ by a variant of this proof (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
 consistency of ZFC $+\,\CH$; it is formalised in Lean, completely. That ZFC does not prove $\CH$ is the subject of
 \sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}.
 \end{abstract}
@@ -258,7 +258,7 @@ Theorem~\ref{thm:inner} & \raw{extensionality_holds}, \raw{foundation_holds}, \r
 \end{tabular}
 \end{center}
 
-\paragraph{The model.} Two kinds of files prove from the axioms of ZF, without \emph{choice} and \emph{tarski}, that $L$ is a model of ZFC $+\,\CH$. The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps, the files \code{*\_in\_l.obt} by \code{tools/proofs\_in\_l.py}. Neither program is trusted: the checker reads the files. They
+\paragraph{The model.} Two kinds of files prove from the axioms of ZF, without \emph{choice} and \emph{tarski}, that $L$ is a model of ZFC $+\,\CH$; the last row of the table also uses \emph{tarski}. The files with a neighbour \code{.steps} are written by \code{tools/set\_proofs.py} from proofs in steps, the files \code{*\_in\_l.obt} by \code{tools/proofs\_in\_l.py}. Neither program is trusted: the checker reads the files. They
 follow another definition of $L$, which needs no codes of formulas, no ordinals and no reflection: \sourcefile{docs/want/plans/PLAN_17_CONSTRUCTIBLE_SETS.md}{plan 17}. $L$ is the formula \raw{IsConstructible}, and \raw{X_in} is \raw{X} with its quantifiers restricted to a class.
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
@@ -272,10 +272,12 @@ definable formulas are closed under connectives and quantifiers over $L$, and $x
 $V=L$ in $L$ & \raw{constructible_in_l} in \obt{relative} \\
 $V=L$ implies choice, and $\CH$ & \raw{choice_from_l} in \obt{choice_from_l}, \raw{continuum_from_l} in \obt{continuum} \\
 choice in $L$, and $\CH$ in $L$ & \raw{choice_holds_in_l}, \raw{continuum_holds_in_l} in \obt{model} \\
+\emph{tarski} in $L$, from ZF and \emph{tarski} & \raw{tarski_holds_in_l} in \obt{model_with_tarski} \\
 \bottomrule
 \end{tabular}
 \end{center}
-The formulas \raw{X_in} are written by the program. A check: if every set is in $M$, then \raw{X_in} and \raw{X} are equivalent, for $\CH$, choice and the formulas that they use (\obt{relative_check}).
+The proof for \emph{tarski} is not that of Theorem~\ref{thm:tarski}: it uses no cardinals (point 8 of the plan).
+The formulas \raw{X_in} are written by the program. A check: if every set is in $M$, then \raw{X_in} and \raw{X} are equivalent, for $\CH$, choice, \emph{tarski} and the formulas that they use (\obt{relative_check}, \obt{tarski_check}).
 
 \paragraph{Earlier files.} The relativised formulas of \obt{relativisation} are written by hand. A mistake there would make the theorems say something else. For $\CH$ there is a check: \raw{ch_in_everything} in \obt{relativisation_check} proves $\CH^M\leftrightarrow\CH$ when every set is in $M$.
 
@@ -283,9 +285,8 @@ Not in the files:
 \begin{enumerate}[nosep]
 \item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains. For the same reason separation in $L$ is proved for each given formula, and not for all formulas in one theorem.
 \item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class. The proof in the files does not need it.
-\item Theorem~\ref{thm:tarski}.
 \end{enumerate}
-So for ZFC $+\,\CH$ the only step on paper is the induction on derivations of Lemma~\ref{lem:interpret}.
+So the only step on paper is the induction on derivations of Lemma~\ref{lem:interpret}.
 
 \section{A second proof, checked by Lean}\label{sec:lean}
 

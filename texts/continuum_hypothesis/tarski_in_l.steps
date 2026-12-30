@@ -1,0 +1,165 @@
+# Tarski's axiom in L. For a set x of L let u be a universe that contains a level with x and ω. The union l of the levels in u is a
+# universe in L. The facts c, s and o are those of condensation.steps, carried over into L.
+use universe.steps
+use axioms_in_l.steps
+
+relative isTransitive isHereditary isPowerful isPairful isTight hasOmega isUniverse
+# Tarski's axiom of program/obt/zfct.obt as a definition, so that it can be relativised
+def Tarski() := ∀x. ∃u. x ∈ u ∧ isUniverse(u)
+relative Tarski
+
+lemma sub_in_l (x y) hx: IsConstructible(x) |- Subset_in(IsConstructible, x, y) ↔ x ⊆ y
+  by Subset_in constructible_transitive
+
+lemma injects_out_of_l (a b) ha: IsConstructible(a); hb: IsConstructible(b); h: Injects_in(IsConstructible, a, b) |- Injects(a, b)
+  obtain g hg: IsConstructible(g) ∧ (∀x. IsConstructible(x) → x ∈ a → ∃y. IsConstructible(y) ∧ y ∈ b ∧ OPairIn_in(IsConstructible, x, y, g)) ∧ (∀x. IsConstructible(x) → ∀y. IsConstructible(y) → ∀z. IsConstructible(z) → OPairIn_in(IsConstructible, x, y, g) ∧ OPairIn_in(IsConstructible, x, z, g) → y = z)
+      ∧ ∀x. IsConstructible(x) → ∀y. IsConstructible(y) → ∀z. IsConstructible(z) → OPairIn_in(IsConstructible, x, z, g) ∧ OPairIn_in(IsConstructible, y, z, g) → x = y by only h Injects_in
+  have e: ∀x y. IsConstructible(x) ∧ IsConstructible(y) → (OPairIn_in(IsConstructible, x, y, g) ↔ OPairIn(x, y, g)) by only hg OPairIn_same
+  have p: ∀x y. OPairIn(x, y, g) → IsConstructible(x) ∧ IsConstructible(y) by only hg opair_in_elements
+  have m1: ∀x∈a. ∃y∈b. OPairIn(x, y, g) by only hg e ha constructible_transitive
+  have m2: ∀x y z. OPairIn(x, y, g) ∧ OPairIn(x, z, g) → y = z by only hg e p
+  have m3: ∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y by only hg e p
+  by only m1 m2 m3 Injects
+
+# a set of L that is a subset of an element of l is in l
+lemma part_takes_subsets (u l o w z) c: ∀u z. IsConstructible(u) ∧ IsConstructible(z) ∧ IsLimit(u) ∧ z ⊆ u → ∃v. IsLevel(v) ∧ z ∈ v ∧ Injects(v, u);
+    hu: isUniverse(u); hl: isPart(l, u); ho: isOmega(o); ou: o ∈ u; hw: w ∈ l; hz: IsConstructible(z); s: z ⊆ w |- z ∈ l
+  have ll: IsLevel(l) by only hu hl part_level
+  have lu: l ⊆ u by only hu hl part_inside
+  obtain r hr: r ∈ l ∧ IsLevel(r) ∧ w ∈ r by only hw hu hl part_inside
+  obtain t ht: t ∈ l ∧ IsLimit(t) ∧ r ∈ t by only hu hl ho ou hr limit_above
+  have lt: IsLevel(t) by only ht IsLimit
+  have ct: IsConstructible(t) by only lt level_constructible
+  have wt: w ∈ t by only hr ht lt level_transitive
+  have zt: z ⊆ t by only s wt lt level_transitive
+  obtain v hv: IsLevel(v) ∧ z ∈ v ∧ Injects(v, t) by only c ct hz ht zt
+  have tu: t ∈ u by only ht lu
+  have vl: v ∈ l by only hu hl tu hv part_small_level
+  by only vl hv ll level_transitive
+
+lemma part_universe (u l o o') c: ∀u z. IsConstructible(u) ∧ IsConstructible(z) ∧ IsLimit(u) ∧ z ⊆ u → ∃v. IsLevel(v) ∧ z ∈ v ∧ Injects(v, u);
+    s: ∀a b. IsConstructible(a) ∧ IsConstructible(b) ∧ (∀x∈a. ∃w∈a. IsLevel(w) ∧ x ∈ w) → Injects_in(IsConstructible, a, b) ∨ ∃w∈a. IsLevel(w) ∧ Injects(b, w);
+    hu: isUniverse(u); hl: isPart(l, u); ho: isOmega(o); o2: o ∈ u; ou: o' ∈ l ∧ isOmega_in(IsConstructible, o') |- isUniverse_in(IsConstructible, l)
+  have ll: IsLevel(l) by only hu hl part_level
+  have cl: IsConstructible(l) by only ll level_constructible
+  have el: ∀x∈l. IsConstructible(x) by only cl constructible_transitive
+  have lu: l ⊆ u by only hu hl part_inside
+  have up: ∀x∈l. ∃w∈l. IsLevel(w) ∧ x ∈ w by only hu hl part_inside
+  have tr: ∀x y. x ∈ l ∧ y ∈ x → y ∈ l by only ll level_transitive
+  have sb: ∀w z. w ∈ l ∧ IsConstructible(z) ∧ z ⊆ w → z ∈ l by only c hu hl ho o2 part_takes_subsets
+  have tu: ∀x y. x ∈ u ∧ y ∈ x → y ∈ u by only hu isUniverse isTransitive
+  have her: ∀x y. x ∈ u ∧ y ⊆ x → y ∈ u by only hu isUniverse isHereditary
+  have ti: ∀b. b ⊆ u → (¬ Injects(u, b) ↔ b ∈ u) by only hu isUniverse isTight
+  have nl: l ∉ u by only hu hl part_not_in
+  have k1: hasOmega_in(IsConstructible, l) by only ou el hasOmega_in
+  have k2: isTransitive_in(IsConstructible, l) by only tr el isTransitive_in Subset_in
+  have k3: isHereditary_in(IsConstructible, l) by only sb sub_in_l isHereditary_in
+  have k4: isPowerful_in(IsConstructible, l)
+    { have m: ∀x. IsConstructible(x) → x ∈ l → ∃p. IsConstructible(p) ∧ p ∈ l ∧ isPower_in(IsConstructible, p, x)
+        { take x assume cx hx
+          obtain q hq: IsConstructible(q) ∧ ∀y. IsConstructible(y) → Subset_in(IsConstructible, y, x) → y ∈ q by only cx power_set_in_l
+          obtain p0 h0: p0 ∈ u ∧ isPower(p0, x) by only hx lu hu isUniverse isPowerful
+          sep p hp: y∈l. y ⊆ x
+          have pu: p ∈ u
+            { have m1: p ⊆ p0 by only hp h0 isPower
+              by only m1 h0 her }
+          have pl: p ⊆ l by only hp
+          obtain r hr: r ∈ l ∧ IsLevel(r) ∧ p ⊆ r by only hu hl pu pl part_bounded
+          have cr: IsConstructible(r) by only hr el
+          have d: Definable2([y x. Subset_in(IsConstructible, y, x)]) by definable
+          have se: IsSeparable([y. Subset_in(IsConstructible, y, x)], r) by use separate2[y x. Subset_in(IsConstructible, y, x)](r, x) only d cr cx
+          obtain p1 h1: IsConstructible(p1) ∧ ∀y. y ∈ p1 ↔ y ∈ r ∧ Subset_in(IsConstructible, y, x) by only se IsSeparable
+          have p1l: p1 ∈ l
+            { have m1: p1 ⊆ r by only h1
+              by only m1 h1 hr sb }
+          have po: ∀y. IsConstructible(y) → (y ∈ p1 ↔ Subset_in(IsConstructible, y, x))
+            { take y assume cy
+              have m1: Subset_in(IsConstructible, y, x) → y ∈ p1
+                { assume m2
+                  have m3: y ⊆ x by only m2 cy sub_in_l
+                  have m4: y ∈ l by only m3 cy hx sb
+                  have m5: y ∈ r by only m3 m4 hp hr
+                  by only m5 m2 h1 }
+              by only m1 h1 }
+          by only h1 p1l po isPower_in }
+      by only m isPowerful_in }
+  have k5: isTight_in(IsConstructible, l)
+    { have m: ∀b. IsConstructible(b) → b ⊆ l → (¬ Injects_in(IsConstructible, l, b) ↔ b ∈ l)
+        { take b assume cb hb
+          have bu: b ⊆ u by only hb lu
+          have m1: b ∈ l → ¬ Injects_in(IsConstructible, l, b)
+            { assume h1 h2
+              have i: Injects(l, b) by only cl cb h2 injects_out_of_l
+              have n: ¬ Injects(u, b) by only ti bu h1 lu
+              have n2: ¬ Injects(u, l) by only i n injects_transitive
+              by only n2 ti lu nl }
+          have m2: ¬ Injects_in(IsConstructible, l, b) → b ∈ l
+            { assume h1
+              obtain w hw: w ∈ l ∧ IsLevel(w) ∧ Injects(b, w) by only s cl cb up h1
+              have wu: w ∈ u by only hw lu
+              have ws: w ⊆ u by only wu tu
+              have n: ¬ Injects(u, w) by only ti ws wu
+              have n2: ¬ Injects(u, b) by only n hw injects_transitive
+              have b2: b ∈ u by only n2 ti bu
+              obtain r hr: r ∈ l ∧ IsLevel(r) ∧ b ⊆ r by only hu hl b2 hb part_bounded
+              by only hr cb sb }
+          by only m1 m2 }
+      by only m sub_in_l isTight_in }
+  have k6: isPairful_in(IsConstructible, l)
+    { have m: ∀x∈l. ∀y∈l. ∃p∈l. isPair(p, x, y)
+        { take x assume hx take y assume hy
+          obtain p hp: isPair(p, x, y) by pair_is
+          have lim: IsLimit(l) by only ll up hx IsLimit
+          have r: IsRich([x. x ∈ l]) by only lim limit_rich
+          have q: p ∈ l by only r hx hy hp rich_pair[x. x ∈ l]
+          by only q hp }
+      by only m el isPair_same isPairful_in }
+  by only k1 k2 k3 k4 k5 k6 isUniverse_in
+
+lemma tarski_from_l () c: ∀u z. IsConstructible(u) ∧ IsConstructible(z) ∧ IsLimit(u) ∧ z ⊆ u → ∃v. IsLevel(v) ∧ z ∈ v ∧ Injects(v, u);
+    s: ∀a b. IsConstructible(a) ∧ IsConstructible(b) ∧ (∀x∈a. ∃w∈a. IsLevel(w) ∧ x ∈ w) → Injects_in(IsConstructible, a, b) ∨ ∃w∈a. IsLevel(w) ∧ Injects(b, w);
+    o: ∃w. IsConstructible(w) ∧ isOmega_in(IsConstructible, w); t: ∀x. ∃u. x ∈ u ∧ isUniverse(u) |- ∀x. IsConstructible(x) → ∃u. IsConstructible(u) ∧ x ∈ u ∧ isUniverse_in(IsConstructible, u)
+  take x assume hx
+  obtain o' h1: IsConstructible(o') ∧ isOmega_in(IsConstructible, o') by only o
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ o' ∈ v by only hx h1 level_with
+  obtain u hu: v ∈ u ∧ isUniverse(u) by only t
+  obtain w hw: w ∈ u ∧ isOmega(w) by only hu isUniverse hasOmega
+  obtain l hl: isPart(l, u) by part_is
+  have m: x ∈ l ∧ o' ∈ l by only hv hu hl isPart
+  have k: isUniverse_in(IsConstructible, l) by only c s hu hl hw m h1 part_universe
+  have ll: IsLevel(l) by only hu hl part_level
+  have cl: IsConstructible(l) by only ll level_constructible
+  by only k cl m
+
+# ==== the two facts of condensation.steps, as they come from V = L in L ====
+
+lemma level_kept (v) hv: IsConstructible(v) |- IsLevel_in(IsConstructible, v) ↔ IsLevel(v)
+  have k1: IsLevel_in(IsConstructible, v) → IsLevel(v)
+    { assume h
+      obtain r hr: IsConstructible(r) ∧ isHistory_in(IsConstructible, r) ∧ isAcc_in(IsConstructible, v, r) by only h IsLevel_in
+      have m: isHistory(r) ∧ isAcc(v, r) by only hr hv isHistory_same isAcc_same
+      by only m IsLevel }
+  by only k1 level_in_l
+
+lemma tarski_carried () c: ∀u. IsConstructible(u) → ∀z. IsConstructible(z) → IsLevel_in(IsConstructible, u) → (∃x. IsConstructible(x) ∧ x ∈ u) → (∀x. IsConstructible(x) → x ∈ u → ∃w. IsConstructible(w) ∧ w ∈ u ∧ IsLevel_in(IsConstructible, w) ∧ x ∈ w)
+      → Subset_in(IsConstructible, z, u) → ∃v. IsConstructible(v) ∧ IsLevel_in(IsConstructible, v) ∧ z ∈ v ∧ Injects_in(IsConstructible, v, u);
+    s: ∀a. IsConstructible(a) → ∀b. IsConstructible(b) → (∀x. IsConstructible(x) → x ∈ a → ∃w. IsConstructible(w) ∧ w ∈ a ∧ IsLevel_in(IsConstructible, w) ∧ x ∈ w)
+      → Injects_in(IsConstructible, a, b) ∨ ∃w. IsConstructible(w) ∧ w ∈ a ∧ IsLevel_in(IsConstructible, w) ∧ Injects_in(IsConstructible, b, w);
+    o: ∃w. IsConstructible(w) ∧ isOmega_in(IsConstructible, w); t: ∀x. ∃u. x ∈ u ∧ isUniverse(u) |- ∀x. IsConstructible(x) → ∃u. IsConstructible(u) ∧ x ∈ u ∧ isUniverse_in(IsConstructible, u)
+  have cov: ∀a. IsConstructible(a) ∧ (∀x∈a. ∃w∈a. IsLevel(w) ∧ x ∈ w) → ∀x. IsConstructible(x) → x ∈ a → ∃w. IsConstructible(w) ∧ w ∈ a ∧ IsLevel_in(IsConstructible, w) ∧ x ∈ w by only level_kept constructible_transitive
+  have c2: ∀u z. IsConstructible(u) ∧ IsConstructible(z) ∧ IsLimit(u) ∧ z ⊆ u → ∃v. IsLevel(v) ∧ z ∈ v ∧ Injects(v, u)
+    { take u z assume h
+      have m1: IsLevel(u) ∧ (∃x. x ∈ u) ∧ ∀x∈u. ∃w∈u. IsLevel(w) ∧ x ∈ w by only h IsLimit
+      have m2: IsLevel_in(IsConstructible, u) by only m1 h level_kept
+      have m3: ∃x. IsConstructible(x) ∧ x ∈ u by only m1 h constructible_transitive
+      have m4: ∀x. IsConstructible(x) → x ∈ u → ∃w. IsConstructible(w) ∧ w ∈ u ∧ IsLevel_in(IsConstructible, w) ∧ x ∈ w by only cov m1 h
+      have m5: Subset_in(IsConstructible, z, u) by only h sub_in_l
+      obtain v hv: IsConstructible(v) ∧ IsLevel_in(IsConstructible, v) ∧ z ∈ v ∧ Injects_in(IsConstructible, v, u) by only c h m2 m3 m4 m5
+      by only hv h level_kept injects_out_of_l }
+  have s2: ∀a b. IsConstructible(a) ∧ IsConstructible(b) ∧ (∀x∈a. ∃w∈a. IsLevel(w) ∧ x ∈ w) → Injects_in(IsConstructible, a, b) ∨ ∃w∈a. IsLevel(w) ∧ Injects(b, w)
+    { take a b assume h
+      have m4: ∀x. IsConstructible(x) → x ∈ a → ∃w. IsConstructible(w) ∧ w ∈ a ∧ IsLevel_in(IsConstructible, w) ∧ x ∈ w by only cov h
+      cases k: Injects_in(IsConstructible, a, b) ∨ ∃w. IsConstructible(w) ∧ w ∈ a ∧ IsLevel_in(IsConstructible, w) ∧ Injects_in(IsConstructible, b, w) by only s h m4
+        { by only k }
+        { by only k h level_kept injects_out_of_l } }
+  by only c2 s2 o t tarski_from_l
