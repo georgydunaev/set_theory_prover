@@ -156,7 +156,7 @@ def separate_names(place, statements, symbols):
 
 def comment_span(body):
     """A line of a comment, as outline_comment_span (program/shared/html/html_common.ML) writes it; body: HTML."""
-    return f'<span class="ol-comment"><span class="hash">#</span> {body}</span>\n'
+    return f'<span class="ol-comment"># {body}</span>\n'
 
 
 def comment(text):

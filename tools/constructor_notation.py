@@ -268,7 +268,7 @@ def prose(text, linked, root):
 def inline(text, stem, *, linked=None, root=FROM_PROOFS):
     """Backticks in authored explanations mark mathematical spans within prose."""
     linked = set() if linked is None else linked
-    return "".join(formula(s, stem, root=root) if i % 2 else prose(s, linked, root)
+    return "".join(f'<span class="formula">{formula(s, stem, root=root)}</span>' if i % 2 else prose(s, linked, root)
                    for i, s in enumerate(text.split("`")))
 
 
@@ -280,7 +280,7 @@ def schema_lines(schema):
 def outline():
     """The lines (key, text) that the head of this file describes. The outline shows the axioms at another place."""
     def comment(line, stem, linked):
-        yield "html", '<span class="ol-comment"><span class="hash">#</span> ' + inline(line, stem, linked=linked, root=FROM_OUTLINE) + "</span>"
+        yield "html", '<span class="ol-comment"># ' + inline(line, stem, linked=linked, root=FROM_OUTLINE) + "</span>"
         yield "text", "# " + re.sub(r"\[site:[^]|]*\|([^]]*)\]", r"\1", line.replace("`", ""))
 
     linked = set()

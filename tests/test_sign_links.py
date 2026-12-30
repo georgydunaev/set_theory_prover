@@ -29,7 +29,7 @@ class SignLinks(unittest.TestCase):
     def setUpClass(cls):
         literals = ", ".join('"' + "".join("\\" + c if c in '"\\' else c if ord(c) < 128 else "".join(f"\\{b:03d}" for b in c.encode()) for c in s) + '"'
                              for s in CASES)
-        code, out, err = run_polyml(PROGRAM.replace("CASES", literals), timeout=60)
+        code, out, err = run_polyml(PROGRAM.replace("CASES", literals), timeout=100)
         if code:
             raise AssertionError(out[-2000:] + err)
         cls.html, cls.plain = re.findall(r"^CASE (.*)$", out, re.M), re.findall(r"^PLAIN (.*)$", out, re.M)

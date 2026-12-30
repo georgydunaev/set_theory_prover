@@ -300,9 +300,10 @@ val mktd2_entries_page = system_file nameMKTD2 "entries.html";
 val schemaWord = "Schema";
 (* [WHY] In the outlines a constant or other symbol is declared with the kind
    "Symb" (formerly "Con") and its type at the metalevel; its notation follows as a separate
-   command "Notation"; explanations are comments, which start with "#". (Morty, 2026-12-30) Only this
-   sign is green (.hash, the colour halfway between the outline's green and its gray); the words of a comment and
-   its formulas have the colours of the rows. *)
+   command "Notation"; explanations are comments, which start with "#". (Morty, 2026-12-30) A comment, this
+   sign included, is green (.ol-comment, the colour halfway between the outline's green and its gray); its links and its
+   formulas (.formula) have the colours that they have elsewhere. js/formula_display.js of the site finds the formulas of a
+   comment in which none is marked. *)
 val symbolWord = "Symb";
 val notationWord = "Notation";
 
@@ -369,7 +370,7 @@ fun notation_form_of (args : string list) (shown : string) : NotationForm =
 val commentMark = "#";
 fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
 (* body: html *)
-fun outline_comment_span body = htSpanA [htAttr "class" "ol-comment"] (htSpanA [htAttr "class" "hash"] commentMark ^ " " ^ body);
+fun outline_comment_span body = htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ body);
 fun outline_comment_html s = if s = "" then "" else outline_comment_span (html_escape s);
 
 (* [WHY] (operator, 2026-12-19) Every outline begins with a comment: what the theory is, why it is called so, what
