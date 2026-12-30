@@ -7,7 +7,8 @@
 #   power_laplacian         for K^r and the directions a(j) = e(j) of the axes: a self-adjoint A >= 0 with a dense domain and A f = -(d^2 f/dx_0^2 + ...)
 #
 # Smooth means here: the real and imaginary parts of f and g(j) are bumps (Lipschitz, and 0 outside of a ball), and the second derivative is a uniform limit
-# (PartsSecondDerivative in l2_second_derivative.obt). NOT proved here: that A is the closure of this operator, so that these f determine A.
+# (PartsSecondDerivative in l2_second_derivative.obt). That these f determine A (A is the closure of this operator)
+# is proved in laplacian_core.obt.
 # Letters and premises: as in l2_laplacian.obt.
 use "l2_second_derivative.obt";
 use "l2_laplacian.obt";
