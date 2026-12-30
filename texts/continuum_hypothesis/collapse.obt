@@ -472,50 +472,50 @@ Schema num7_kept (f : Set) (n : Set) (m : Set) (x : Set) (x' : Set) (i : (IsIso 
   (Ex (x. (And (IsNum6 x) (isPair a_35 x x)))) (h_37. h_37)))))))) (all (a_1. (all (a_2. (assume (OPairIn a_1 a_2 f)
   (h_3. (both (assume (IsNum6 a_1) (h_4. (mp (left (num6_kept f n m a_1 a_2 i a c h_3)) h_4))) (assume (IsNum6 a_2)
   (h_18. (mp (right (num6_kept f n m a_1 a_2 i a c h_3)) h_18))))))))))) ;
-Schema op_goes_rest (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (x : Set) (y :
-  Set) (x' : Set) (y' : Set) (hz : (OPairIn z z' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All
-  (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (in' : (All (x. (All (y. (All
-  (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (OPairIn y z
-  x)))) (OPairIn v w u))))))))))))))) (h1 : (And (In x n) (And (In y n) (And (OPairIn z x q) (And (OPairIn z y r) (In
-  x y)))))) (hx : (OPairIn x x' f)) (hy : (OPairIn y y' f)) (r1 : (OPairIn z' x' q'))
+
+# a relation E on n that keeps ∈ and pairs carries each operation; E(x, x') is "f takes x to x'", or the converse
+Schema op_carried_rest (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r'
+  : Set) (x : Set) (y : Set) (x' : Set) (y' : Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (E x z)
+  (E y u)) (Iff (In x y) (In z u)))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies
+  (And (E x u) (And (E y v) (And (E z w) (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (hz : (E z z')) (hr : (E r
+  r')) (h1 : (And (In x n) (And (In y n) (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))))) (hx : (E x x')) (hy
+  : (E y y')) (r1 : (OPairIn z' x' q'))
   : (OpMember z' q' r')
   := (mp (assume (OPairIn z' y' r') (r2. (mp (assume (In x' y') (r3. (some (x. (Ex (y. (And (OPairIn z' x q') (And
   (OPairIn z' y r') (In x y)))))) x' (some (x. (And (OPairIn z' x' q') (And (OPairIn z' x r') (In x' x)))) y' (both
   r1 (both r2 r3)))))) (mp (left (mp (at (at (at (at mem x) y) x') y') (both hx hy))) (right (right (right (right
   h1)))))))) (mp (at (at (at (at (at (at in' r) z) y) r') z') y') (both hr (both hz (both hy (left (right (right
   (right h1))))))))) ;
-Schema op_goes_k2 (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (v : (HasValues
-  n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All
-  (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (to : (AllIn n (x. (Ex (y.
-  (OPairIn x y f)))))) (dom : (And (In z n) (And (In q n) (In r n)))) (in' : (All (x. (All (y. (All (z. (All (u. (All
-  (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (OPairIn y z x)))) (OPairIn v
-  w u)))))))))))))))
+Schema op_carried_k2 (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
+  Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u))))))))))))
+  (to : (AllIn n (x. (Ex (y. (E x y)))))) (dom : (And (In z n) (And (In q n) (In r n)))) (v : (HasValues n)) (in' :
+  (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (OPairIn y z
+  x)))) (OPairIn v w u))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r'))
   : (Implies (OpMember z q r) (OpMember z' q' r'))
   := (assume (OpMember z q r) (h. (open (classical (Ex (x. (Ex (y. (And (In x n) (And (In y n) (And (OPairIn z x q)
   (And (OPairIn z y r) (In x y))))))))) (assume (Not (Ex (x. (Ex (y. (And (In x n) (And (In y n) (And (OPairIn z x q)
-  (And (OPairIn z y r) (In x y)))))))))) (n_4958. (open h (c_5954. h_5955. (open h_5955 (c_5971. h_5972. (open (mp
+  (And (OPairIn z y r) (In x y)))))))))) (n_4535. (open h (c_5531. h_5532. (open h_5532 (c_5548. h_5549. (open (mp
   (mp (at (at (at (right v) z) q) r) (both (left dom) (both (left (right dom)) (right (right dom))))) (some (x. (Ex
-  (y. (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))))) c_5954 (some (x. (And (OPairIn z c_5954 q) (And
-  (OPairIn z x r) (In c_5954 x)))) c_5971 (both (left h_5972) (both (left (right h_5972)) (right (right h_5972)))))))
-  (c_6005. h_6006. (open (right h_6006) (c_6012. h_6013. (mp n_4958 (some (x. (Ex (y. (And (In x n) (And (In y n)
-  (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))))))) c_6005 (some (x. (And (In c_6005 n) (And (In x n) (And
-  (OPairIn z c_6005 q) (And (OPairIn z x r) (In c_6005 x)))))) c_6012 (both (left h_6006) (both (left h_6013) (both
-  (left (right h_6013)) (both (left (right (right h_6013))) (right (right (right h_6013))))))))))))))))))))) (x.
-  h_6165. (open h_6165 (y. h1. (open (classical (Ex (y. (OPairIn x y f))) (assume (Not (Ex (y. (OPairIn x y f))))
-  (n_6036. (mp (assume (In x n) (h_6042. (mp n_6036 (mp (at to x) h_6042)))) (left h1))))) (x'. hx. (open (classical
-  (Ex (x. (OPairIn y x f))) (assume (Not (Ex (x. (OPairIn y x f)))) (n_6049. (mp (assume (In y n) (h_6055. (mp n_6049
-  (mp (at to y) h_6055)))) (left (right h1)))))) (y'. hy. (mp (assume (OPairIn z' x' q') (r1. (op_goes_rest f n z q r
-  z' q' r' x y x' y' hz hr mem in' h1 hx hy r1))) (mp (at (at (at (at (at (at in' q) z) x) q') z') x') (both hq (both
-  hz (both hx (left (right (right h1)))))))))))))))))) ;
-Schema op_goes_rest' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set) (w : Set) (s
-  : Set) (y : Set) (t' : Set) (w' : Set) (s' : Set) (y' : Set) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem :
-  (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v w))))))))))))))) (in' : (All (x. (All (y. (All
-  (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (OPairIn y z
-  x)))) (OPairIn v w u))))))))))))))) (h1 : (And (isOPair z t w) (And (isOPair t s y) (And (OPairIn s w q) (In y
-  r))))) (ht : (OPairIn t t' f)) (hw : (OPairIn w w' f)) (hs : (OPairIn s s' f)) (hy : (OPairIn y y' f)) (r1 :
-  (isOPair z' t' w'))
+  (y. (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))))) c_5531 (some (x. (And (OPairIn z c_5531 q) (And
+  (OPairIn z x r) (In c_5531 x)))) c_5548 (both (left h_5549) (both (left (right h_5549)) (right (right h_5549)))))))
+  (c_5582. h_5583. (open (right h_5583) (c_5589. h_5590. (mp n_4535 (some (x. (Ex (y. (And (In x n) (And (In y n)
+  (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))))))) c_5582 (some (x. (And (In c_5582 n) (And (In x n) (And
+  (OPairIn z c_5582 q) (And (OPairIn z x r) (In c_5582 x)))))) c_5589 (both (left h_5583) (both (left h_5590) (both
+  (left (right h_5590)) (both (left (right (right h_5590))) (right (right (right h_5590))))))))))))))))))))) (x.
+  h_5739. (open h_5739 (y. h1. (open (classical (Ex (y. (E x y))) (assume (Not (Ex (y. (E x y)))) (n_5613. (mp
+  (assume (In x n) (h_5619. (mp n_5613 (mp (at to x) h_5619)))) (left h1))))) (x'. hx. (open (classical (Ex (x. (E y
+  x))) (assume (Not (Ex (x. (E y x)))) (n_5626. (mp (assume (In y n) (h_5632. (mp n_5626 (mp (at to y) h_5632))))
+  (left (right h1)))))) (y'. hy. (mp (assume (OPairIn z' x' q') (r1. (op_carried_rest (x. y. (E x y)) n z q r z' q'
+  r' x y x' y' mem in' hz hr h1 hx hy r1))) (mp (at (at (at (at (at (at in' q) z) x) q') z') x') (both hq (both hz
+  (both hx (left (right (right h1)))))))))))))))))) ;
+Schema op_carried_rest' (E(x : Set)(y : Set) : prop) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
+  (t : Set) (w : Set) (s : Set) (y : Set) (t' : Set) (w' : Set) (s' : Set) (y' : Set) (mem : (All (x. (All (y. (All
+  (z. (All (u. (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))) (op : (All (x. (All (y. (All (z. (All
+  (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair x y z)))) (isOPair u v
+  w))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v)
+  (And (E z w) (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (hq : (E q q')) (hr : (E r r')) (h1 : (And (isOPair z
+  t w) (And (isOPair t s y) (And (OPairIn s w q) (In y r))))) (ht : (E t t')) (hw : (E w w')) (hs : (E s s')) (hy :
+  (E y y')) (r1 : (isOPair z' t' w'))
   : (OpLift z' q' r')
   := (mp (assume (isOPair t' s' y') (r2. (mp (assume (OPairIn s' w' q') (r3. (mp (assume (In y' r') (r4. (some (x.
   (Ex (y. (Ex (z. (Ex (u. (And (isOPair z' x y) (And (isOPair x z u) (And (OPairIn z y q') (In u r'))))))))))) t'
@@ -525,25 +525,24 @@ Schema op_goes_rest' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Se
   r4))))))))) (mp (left (mp (at (at (at (at mem y) r) y') r') (both hy hr))) (right (right (right h1))))))) (mp (at
   (at (at (at (at (at in' q) s) w) q') s') w') (both hq (both hs (both hw (left (right (right h1)))))))))) (mp (at
   (at (at (at (at (at op t) s) y) t') s') y') (both ht (both hs (both hy (left (right h1))))))) ;
-Schema op_goes_rest'' (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set) (w
-  : Set) (s : Set) (y : Set) (t' : Set) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem
-  : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (to : (AllIn n (x. (Ex (y. (OPairIn x y f)))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v.
-  (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v
-  w))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (h1 : (And (isOPair z t w)
-  (And (isOPair t s y) (And (OPairIn s w q) (In y r))))) (h2 : (And (In t n) (In w n))) (h3 : (And (In s n) (In y
-  n))) (ht : (OPairIn t t' f))
+Schema op_carried_rest'' (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set)
+  (r' : Set) (t : Set) (w : Set) (s : Set) (y : Set) (t' : Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies
+  (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))) (to : (AllIn n (x. (Ex (y. (E x y)))))) (op : (All (x. (All
+  (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair x y z)))) (isOPair
+  u v w))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y
+  v) (And (E z w) (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r'))
+  (h1 : (And (isOPair z t w) (And (isOPair t s y) (And (OPairIn s w q) (In y r))))) (h2 : (And (In t n) (In w n)))
+  (h3 : (And (In s n) (In y n))) (ht : (E t t'))
   : (OpLift z' q' r')
   := (open (mp (at to w) (right h2)) (w'. hw. (open (mp (at to s) (left h3)) (s'. hs. (open (mp (at to y) (right h3))
-  (y'. hy. (mp (assume (isOPair z' t' w') (r1. (op_goes_rest' f z q r z' q' r' t w s y t' w' s' y' hq hr mem op in'
-  h1 ht hw hs hy r1))) (mp (at (at (at (at (at (at op z) t) w) z') t') w') (both hz (both ht (both hw (left
-  h1)))))))))))) ;
-Schema op_goes_rest''' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set) (s : Set)
-  (y : Set) (t' : Set) (s' : Set) (y' : Set) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y.
-  (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (h1 : (And
-  (isOPair z t y) (And (isOPair t s y) (And (In s q) (In y r))))) (hs : (OPairIn s s' f)) (hy : (OPairIn y y' f)) (r1
-  : (isOPair z' t' y')) (r2 : (isOPair t' s' y'))
+  (y'. hy. (mp (assume (isOPair z' t' w') (r1. (op_carried_rest' (x. y. (E x y)) z q r z' q' r' t w s y t' w' s' y'
+  mem op in' hq hr h1 ht hw hs hy r1))) (mp (at (at (at (at (at (at op z) t) w) z') t') w') (both hz (both ht (both
+  hw (left h1)))))))))))) ;
+Schema op_carried_rest''' (E(x : Set)(y : Set) : prop) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
+  (t : Set) (s : Set) (y : Set) (t' : Set) (s' : Set) (y' : Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies
+  (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))) (hq : (E q q')) (hr : (E r r')) (h1 : (And (isOPair z t y)
+  (And (isOPair t s y) (And (In s q) (In y r))))) (hs : (E s s')) (hy : (E y y')) (r1 : (isOPair z' t' y')) (r2 :
+  (isOPair t' s' y'))
   : (OpLast z' q' r')
   := (mp (assume (In s' q') (r3. (mp (assume (In y' r') (r4. (some (x. (Ex (y. (Ex (z. (And (isOPair z' x z) (And
   (isOPair x y z) (And (In y q') (In z r'))))))))) t' (some (x. (Ex (y. (And (isOPair z' t' y) (And (isOPair t' x y)
@@ -551,91 +550,92 @@ Schema op_goes_rest''' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : 
   r'))))) y' (both r1 (both r2 (both r3 r4)))))))) (mp (left (mp (at (at (at (at mem y) r) y') r') (both hy hr)))
   (right (right (right h1))))))) (mp (left (mp (at (at (at (at mem s) q) s') q') (both hs hq))) (left (right (right
   h1))))) ;
-Schema op_goes_rest'''' (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set)
-  (s : Set) (y : Set) (t' : Set) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All
-  (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (to
-  : (AllIn n (x. (Ex (y. (OPairIn x y f)))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies
-  (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v w))))))))))))))) (h1
-  : (And (isOPair z t y) (And (isOPair t s y) (And (In s q) (In y r))))) (h2 : (And (In t n) (In y n))) (h3 : (In s
-  n)) (ht : (OPairIn t t' f))
+Schema op_carried_rest'''' (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set)
+  (r' : Set) (t : Set) (s : Set) (y : Set) (t' : Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (E x
+  z) (E y u)) (Iff (In x y) (In z u)))))))))))) (to : (AllIn n (x. (Ex (y. (E x y)))))) (op : (All (x. (All (y. (All
+  (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair x y z)))) (isOPair u v
+  w))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r')) (h1 : (And (isOPair z t y) (And (isOPair t s y)
+  (And (In s q) (In y r))))) (h2 : (And (In t n) (In y n))) (h3 : (In s n)) (ht : (E t t'))
   : (OpLast z' q' r')
   := (open (mp (at to s) h3) (s'. hs. (open (mp (at to y) (right h2)) (y'. hy. (mp (assume (isOPair z' t' y') (r1.
-  (mp (assume (isOPair t' s' y') (r2. (op_goes_rest''' f z q r z' q' r' t s y t' s' y' hq hr mem h1 hs hy r1 r2)))
-  (mp (at (at (at (at (at (at op t) s) y) t') s') y') (both ht (both hs (both hy (left (right h1))))))))) (mp (at (at
-  (at (at (at (at op z) t) y) z') t') y') (both hz (both ht (both hy (left h1)))))))))) ;
-Schema op_goes_rest''''' (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (hz :
-  (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u.
-  (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (to : (AllIn n (x. (Ex (y.
-  (OPairIn x y f)))))) (fn : (All (x. (All (y. (All (z. (Implies (And (OPairIn x y f) (OPairIn x z f)) (Eq y
+  (mp (assume (isOPair t' s' y') (r2. (op_carried_rest''' (x. y. (E x y)) z q r z' q' r' t s y t' s' y' mem hq hr h1
+  hs hy r1 r2))) (mp (at (at (at (at (at (at op t) s) y) t') s') y') (both ht (both hs (both hy (left (right
+  h1))))))))) (mp (at (at (at (at (at (at op z) t) y) z') t') y') (both hz (both ht (both hy (left h1)))))))))) ;
+Schema op_carried_rest''''' (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' :
+  Set) (r' : Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (E x z) (E y u)) (Iff (In x y) (In z
+  u)))))))))))) (to : (AllIn n (x. (Ex (y. (E x y)))))) (fn : (All (x. (All (y. (All (z. (Implies (And (E x y) (E x
+  z)) (Eq y z))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x. (All (y. (All (z. (Implies
+  (And (In x n) (isOPair x y z)) (And (In y n) (In z n)))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v.
+  (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair x y z)))) (isOPair u v w))))))))))))))) (in' :
+  (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (OPairIn y z
+  x)))) (OPairIn v w u))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r')) (k0 : (Implies (OpMinus z q r)
+  (OpMinus z' q' r'))) (k1 : (Implies (OpProduct z q r) (OpProduct z' q' r'))) (k2 : (Implies (OpMember z q r)
+  (OpMember z' q' r'))) (k3 : (Implies (OpDomain z q r) (OpDomain z' q' r')))
+  : (And (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And
+  (Implies (OpMember z q r) (OpMember z' q' r')) (And (Implies (OpDomain z q r) (OpDomain z' q' r')) (And (Implies
+  (OpLift z q r) (OpLift z' q' r')) (And (Implies (OpLast z q r) (OpLast z' q' r')) (And (Implies (OpSame z q r)
+  (OpSame z' q' r')) (Implies (OpSucc z q r) (OpSucc z' q' r')))))))))
+  := (mp (assume (Implies (OpLift z q r) (OpLift z' q' r')) (k4. (mp (assume (Implies (OpLast z q r) (OpLast z' q'
+  r')) (k5. (mp (assume (Implies (OpSame z q r) (OpSame z' q' r')) (k6. (mp (assume (Implies (OpSucc z q r) (OpSucc
+  z' q' r')) (k7. (both k0 (both k1 (both k2 (both k3 (both k4 (both k5 (both k6 k7))))))))) (assume (Or (In z q) (Eq
+  z q)) (h_8899. (classical (Or (In z' q') (Eq z' q')) (assume (Not (Or (In z' q') (Eq z' q'))) (n_8900. (mp (replace
+  (x. (Not (E x q'))) (cases h_8899 (h_8936. (classical (Eq z q) (assume (Not (Eq z q)) (n_8938. (mp (assume (In z q)
+  (h_8933. (mp (assume (In z' q') (h_8907. (mp n_8900 (inl (Eq z' q') h_8907)))) (mp (left (mp (at (at (at (at mem z)
+  q) z') q') (both hz hq))) h_8933)))) h_8936))))) (h_8937. h_8937)) (assume (E z q') (h_8917. (mp (assume (Eq z' q')
+  (h_8910. (mp n_8900 (inr (In z' q') h_8910)))) (mp (at (at (at fn z) z') q') (both hz h_8917)))))) hq)))))))))
+  (assume (Ex (x. (And (isOPair z x x) (In x q)))) (h_6992. (classical (Ex (x. (And (isOPair z' x x) (In x q'))))
+  (assume (Not (Ex (x. (And (isOPair z' x x) (In x q'))))) (n_6993. (open h_6992 (c_8842. h_8843. (open (mp (at to
+  c_8842) (left (mp (at (at (at parts z) c_8842) c_8842) (both (left dom) (left h_8843))))) (c_8887. h_8888. (mp
+  n_6993 (some (x. (And (isOPair z' x x) (In x q'))) c_8887 (both (mp (at (at (at (at (at (at op z) c_8842) c_8842)
+  z') c_8887) c_8887) (both hz (both h_8888 (both h_8888 (left h_8843))))) (mp (left (mp (at (at (at (at mem c_8842)
+  q) c_8887) q') (both h_8888 hq))) (right h_8843))))))))))))))))) (assume (OpLast z q r) (h. (open h (t. h_6991.
+  (open h_6991 (s. h_6990. (open h_6990 (y. h1. (mp (assume (And (In t n) (In y n)) (h2. (mp (assume (In s n) (h3.
+  (open (mp (at to t) (left h2)) (t'. ht. (op_carried_rest'''' (x. y. (E x y)) n z q r z' q' r' t s y t' mem to op hz
+  hq hr h1 h2 h3 ht))))) (left (mp (at (at (at parts t) s) y) (both (left h2) (left (right h1)))))))) (both (left (mp
+  (at (at (at parts z) t) y) (both (left dom) (left h1)))) (right (mp (at (at (at parts z) t) y) (both (left dom)
+  (left h1))))))))))))))))) (assume (OpLift z q r) (h. (open h (t. h_6778. (open h_6778 (w. h_6777. (open h_6777 (s.
+  h_6776. (open h_6776 (y. h1. (mp (assume (And (In t n) (In w n)) (h2. (mp (assume (And (In s n) (In y n)) (h3.
+  (open (mp (at to t) (left h2)) (t'. ht. (op_carried_rest'' (x. y. (E x y)) n z q r z' q' r' t w s y t' mem to op
+  in' hz hq hr h1 h2 h3 ht))))) (both (left (mp (at (at (at parts t) s) y) (both (left h2) (left (right h1)))))
+  (right (mp (at (at (at parts t) s) y) (both (left h2) (left (right h1))))))))) (both (left (mp (at (at (at parts z)
+  t) w) (both (left dom) (left h1)))) (right (mp (at (at (at parts z) t) w) (both (left dom) (left
+  h1))))))))))))))))) ;
+Schema op_carried (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
+  Set) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u))))))))))))
+  (to : (AllIn n (x. (Ex (y. (E x y)))))) (fn : (All (x. (All (y. (All (z. (Implies (And (E x y) (E x z)) (Eq y
   z))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x. (All (y. (All (z. (Implies (And (In x
-  n) (isOPair x y z)) (And (In y n) (In z n)))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w.
-  (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v
-  w))))))))))))))) (k0 : (Implies (OpMinus z q r) (OpMinus z' q' r'))) (k1 : (Implies (OpProduct z q r) (OpProduct z'
-  q' r'))) (k2 : (Implies (OpMember z q r) (OpMember z' q' r'))) (k3 : (Implies (OpDomain z q r) (OpDomain z' q'
-  r'))) (k4 : (Implies (OpLift z q r) (OpLift z' q' r')))
+  n) (isOPair x y z)) (And (In y n) (In z n)))))))))) (v : (HasValues n)) (op : (All (x. (All (y. (All (z. (All (u.
+  (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair x y z)))) (isOPair u v w)))))))))))))))
+  (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (E x u) (And (E y v) (And (E z w)
+  (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r'))
   : (And (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And
   (Implies (OpMember z q r) (OpMember z' q' r')) (And (Implies (OpDomain z q r) (OpDomain z' q' r')) (And (Implies
   (OpLift z q r) (OpLift z' q' r')) (And (Implies (OpLast z q r) (OpLast z' q' r')) (And (Implies (OpSame z q r)
   (OpSame z' q' r')) (Implies (OpSucc z q r) (OpSucc z' q' r')))))))))
-  := (mp (assume (Implies (OpLast z q r) (OpLast z' q' r')) (k5. (mp (assume (Implies (OpSame z q r) (OpSame z' q'
-  r')) (k6. (mp (assume (Implies (OpSucc z q r) (OpSucc z' q' r')) (k7. (both k0 (both k1 (both k2 (both k3 (both k4
-  (both k5 (both k6 k7))))))))) (assume (Or (In z q) (Eq z q)) (h_9567. (classical (Or (In z' q') (Eq z' q')) (assume
-  (Not (Or (In z' q') (Eq z' q'))) (n_9568. (mp (replace (x. (Not (OPairIn x q' f))) (cases h_9567 (h_9604.
-  (classical (Eq z q) (assume (Not (Eq z q)) (n_9606. (mp (assume (In z q) (h_9601. (mp (assume (In z' q') (h_9575.
-  (mp n_9568 (inl (Eq z' q') h_9575)))) (mp (left (mp (at (at (at (at mem z) q) z') q') (both hz hq))) h_9601))))
-  h_9604))))) (h_9605. h_9605)) (assume (OPairIn z q' f) (h_9585. (mp (assume (Eq z' q') (h_9578. (mp n_9568 (inr (In
-  z' q') h_9578)))) (mp (at (at (at fn z) z') q') (both hz h_9585)))))) hq))))))))) (assume (Ex (x. (And (isOPair z x
-  x) (In x q)))) (h_7660. (classical (Ex (x. (And (isOPair z' x x) (In x q')))) (assume (Not (Ex (x. (And (isOPair z'
-  x x) (In x q'))))) (n_7661. (open h_7660 (c_9510. h_9511. (open (mp (at to c_9510) (left (mp (at (at (at parts z)
-  c_9510) c_9510) (both (left dom) (left h_9511))))) (c_9555. h_9556. (mp n_7661 (some (x. (And (isOPair z' x x) (In
-  x q'))) c_9555 (both (mp (at (at (at (at (at (at op z) c_9510) c_9510) z') c_9555) c_9555) (both hz (both h_9556
-  (both h_9556 (left h_9511))))) (mp (left (mp (at (at (at (at mem c_9510) q) c_9555) q') (both h_9556 hq))) (right
-  h_9511))))))))))))))))) (assume (OpLast z q r) (h. (open h (t. h_7659. (open h_7659 (s. h_7658. (open h_7658 (y.
-  h1. (mp (assume (And (In t n) (In y n)) (h2. (mp (assume (In s n) (h3. (open (mp (at to t) (left h2)) (t'. ht.
-  (op_goes_rest'''' f n z q r z' q' r' t s y t' hz hq hr mem to op h1 h2 h3 ht))))) (left (mp (at (at (at parts t) s)
-  y) (both (left h2) (left (right h1)))))))) (both (left (mp (at (at (at parts z) t) y) (both (left dom) (left h1))))
-  (right (mp (at (at (at parts z) t) y) (both (left dom) (left h1))))))))))))))) ;
-Schema op_goes_rest'''''' (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (v :
-  (HasValues n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y.
-  (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (to : (AllIn n
-  (x. (Ex (y. (OPairIn x y f)))))) (fn : (All (x. (All (y. (All (z. (Implies (And (OPairIn x y f) (OPairIn x z f))
-  (Eq y z))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x. (All (y. (All (z. (Implies (And
-  (In x n) (isOPair x y z)) (And (In y n) (In z n)))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All
-  (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v
-  w))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (OPairIn y z x)))) (OPairIn v w u))))))))))))))) (k0 : (Implies (OpMinus z q
-  r) (OpMinus z' q' r')))
-  : (And (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And
-  (Implies (OpMember z q r) (OpMember z' q' r')) (And (Implies (OpDomain z q r) (OpDomain z' q' r')) (And (Implies
-  (OpLift z q r) (OpLift z' q' r')) (And (Implies (OpLast z q r) (OpLast z' q' r')) (And (Implies (OpSame z q r)
-  (OpSame z' q' r')) (Implies (OpSucc z q r) (OpSucc z' q' r')))))))))
-  := (mp (assume (Implies (OpProduct z q r) (OpProduct z' q' r')) (k1. (mp (assume (Implies (OpMember z q r)
-  (OpMember z' q' r')) (k2. (mp (assume (Implies (OpDomain z q r) (OpDomain z' q' r')) (k3. (mp (assume (Implies
-  (OpLift z q r) (OpLift z' q' r')) (k4. (op_goes_rest''''' f n z q r z' q' r' hz hq hr mem to fn dom parts op k0 k1
-  k2 k3 k4))) (assume (OpLift z q r) (h. (open h (t. h_7446. (open h_7446 (w. h_7445. (open h_7445 (s. h_7444. (open
-  h_7444 (y. h1. (mp (assume (And (In t n) (In w n)) (h2. (mp (assume (And (In s n) (In y n)) (h3. (open (mp (at to
-  t) (left h2)) (t'. ht. (op_goes_rest'' f n z q r z' q' r' t w s y t' hz hq hr mem to op in' h1 h2 h3 ht))))) (both
-  (left (mp (at (at (at parts t) s) y) (both (left h2) (left (right h1))))) (right (mp (at (at (at parts t) s) y)
-  (both (left h2) (left (right h1))))))))) (both (left (mp (at (at (at parts z) t) w) (both (left dom) (left h1))))
-  (right (mp (at (at (at parts z) t) w) (both (left dom) (left h1))))))))))))))))))) (assume (Ex (x. (OPairIn z x
-  q))) (h_6166. (classical (Ex (x. (OPairIn z' x q'))) (assume (Not (Ex (x. (OPairIn z' x q')))) (n_6167. (open
-  h_6166 (c_7133. h_7134. (open (mp (mp (at (at (left v) z) q) (both (left dom) (left (right dom)))) (some (x.
-  (OPairIn z x q)) c_7133 h_7134)) (c_7175. h_7176. (open (mp (at to c_7175) (left h_7176)) (c_7184. h_7185. (mp
-  n_6167 (some (x. (OPairIn z' x q')) c_7184 (mp (at (at (at (at (at (at in' q) z) c_7175) q') z') c_7184) (both hq
-  (both hz (both h_7185 (right h_7176))))))))))))))))))))) (op_goes_k2 f n z q r z' q' r' v hz hq hr mem to dom
-  in')))) (assume (Ex (x. (Ex (y. (And (isOPair z x y) (And (In x q) (In y r))))))) (h_459. (classical (Ex (x. (Ex
-  (y. (And (isOPair z' x y) (And (In x q') (In y r'))))))) (assume (Not (Ex (x. (Ex (y. (And (isOPair z' x y) (And
-  (In x q') (In y r')))))))) (n_460. (open h_459 (c_4906. h_4907. (open h_4907 (c_4924. h_4925. (open (mp (at to
-  c_4906) (left (mp (at (at (at parts z) c_4906) c_4924) (both (left dom) (left h_4925))))) (c_4937. h_4938. (open
-  (mp (at to c_4924) (right (mp (at (at (at parts z) c_4906) c_4924) (both (left dom) (left h_4925))))) (c_4942.
-  h_4943. (mp n_460 (some (x. (Ex (y. (And (isOPair z' x y) (And (In x q') (In y r')))))) c_4937 (some (x. (And
-  (isOPair z' c_4937 x) (And (In c_4937 q') (In x r')))) c_4942 (both (mp (at (at (at (at (at (at op z) c_4906)
-  c_4924) z') c_4937) c_4942) (both hz (both h_4938 (both h_4943 (left h_4925))))) (both (mp (left (mp (at (at (at
-  (at mem c_4906) q) c_4937) q') (both h_4938 hq))) (left (right h_4925))) (mp (left (mp (at (at (at (at mem c_4924)
-  r) c_4942) r') (both h_4943 hr))) (right (right h_4925)))))))))))))))))))))) ;
-Schema op_goes_rest''''''' (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
-  Set) (i : (IsIso f n m)) (c : (HasPairs n)) (v : (HasValues n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr
-  : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff
+  := (mp (assume (Implies (OpMinus z q r) (OpMinus z' q' r')) (k0. (mp (assume (Implies (OpProduct z q r) (OpProduct
+  z' q' r')) (k1. (mp (assume (Implies (OpMember z q r) (OpMember z' q' r')) (k2. (mp (assume (Implies (OpDomain z q
+  r) (OpDomain z' q' r')) (k3. (op_carried_rest''''' (x. y. (E x y)) n z q r z' q' r' mem to fn dom parts op in' hz
+  hq hr k0 k1 k2 k3))) (assume (Ex (x. (OPairIn z x q))) (h_5740. (classical (Ex (x. (OPairIn z' x q'))) (assume (Not
+  (Ex (x. (OPairIn z' x q')))) (n_5741. (open h_5740 (c_6465. h_6466. (open (mp (mp (at (at (left v) z) q) (both
+  (left dom) (left (right dom)))) (some (x. (OPairIn z x q)) c_6465 h_6466)) (c_6507. h_6508. (open (mp (at to
+  c_6507) (left h_6508)) (c_6516. h_6517. (mp n_5741 (some (x. (OPairIn z' x q')) c_6516 (mp (at (at (at (at (at (at
+  in' q) z) c_6507) q') z') c_6516) (both hq (both hz (both h_6517 (right h_6508))))))))))))))))))))) (op_carried_k2
+  (x. y. (E x y)) n z q r z' q' r' mem to dom v in' hz hq hr)))) (assume (Ex (x. (Ex (y. (And (isOPair z x y) (And
+  (In x q) (In y r))))))) (h_36. (classical (Ex (x. (Ex (y. (And (isOPair z' x y) (And (In x q') (In y r')))))))
+  (assume (Not (Ex (x. (Ex (y. (And (isOPair z' x y) (And (In x q') (In y r')))))))) (n_37. (open h_36 (c_4483.
+  h_4484. (open h_4484 (c_4501. h_4502. (open (mp (at to c_4483) (left (mp (at (at (at parts z) c_4483) c_4501) (both
+  (left dom) (left h_4502))))) (c_4514. h_4515. (open (mp (at to c_4501) (right (mp (at (at (at parts z) c_4483)
+  c_4501) (both (left dom) (left h_4502))))) (c_4519. h_4520. (mp n_37 (some (x. (Ex (y. (And (isOPair z' x y) (And
+  (In x q') (In y r')))))) c_4514 (some (x. (And (isOPair z' c_4514 x) (And (In c_4514 q') (In x r')))) c_4519 (both
+  (mp (at (at (at (at (at (at op z) c_4483) c_4501) z') c_4514) c_4519) (both hz (both h_4515 (both h_4520 (left
+  h_4502))))) (both (mp (left (mp (at (at (at (at mem c_4483) q) c_4514) q') (both h_4515 hq))) (left (right
+  h_4502))) (mp (left (mp (at (at (at (at mem c_4501) r) c_4519) r') (both h_4520 hr))) (right (right
+  h_4502)))))))))))))))))))))))) (assume (And (In z q) (Not (In z r))) (h_1. (both (mp (left (mp (at (at (at (at mem
+  z) q) z') q') (both hz hq))) (left h_1)) (classical (Not (In z' r')) (assume (Not (Not (In z' r'))) (n_17. (mp
+  (right h_1) (mp (right (mp (at (at (at (at mem z) r) z') r') (both hz hr))) (classical (In z' r') n_17)))))))))) ;
+Schema op_goes_rest (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (i :
+  (IsIso f n m)) (c : (HasPairs n)) (v : (HasValues n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr :
+  (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff
   (In x y) (In z u)))))))))))) (to : (AllIn n (x. (Ex (y. (OPairIn x y f)))))) (fn : (All (x. (All (y. (All (z.
   (Implies (And (OPairIn x y f) (OPairIn x z f)) (Eq y z))))))))) (dom : (And (In z n) (And (In q n) (In r n))))
   : (And (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And
@@ -646,20 +646,17 @@ Schema op_goes_rest''''''' (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r 
   (parts. (mp (assume (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
   (OPairIn y v f) (And (OPairIn z w f) (isOPair x y z)))) (isOPair u v w)))))))))))))) (op. (mp (assume (All (x. (All
   (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f)
-  (OPairIn y z x)))) (OPairIn v w u)))))))))))))) (in'. (mp (assume (Implies (OpMinus z q r) (OpMinus z' q' r')) (k0.
-  (op_goes_rest'''''' f n z q r z' q' r' v hz hq hr mem to fn dom parts op in' k0))) (assume (And (In z q) (Not (In z
-  r))) (h_424. (both (mp (left (mp (at (at (at (at mem z) q) z') q') (both hz hq))) (left h_424)) (classical (Not (In
-  z' r')) (assume (Not (Not (In z' r'))) (n_440. (mp (right h_424) (mp (right (mp (at (at (at (at mem z) r) z') r')
-  (both hz hr))) (classical (In z' r') n_440)))))))))))) (all (a_390. (all (a_391. (all (a_392. (all (a_393. (all
-  (a_394. (all (a_395. (assume (And (OPairIn a_390 a_393 f) (And (OPairIn a_391 a_394 f) (And (OPairIn a_392 a_395 f)
-  (OPairIn a_391 a_392 a_390)))) (h_396. (mp (left (in_kept f n m a_390 a_391 a_392 a_393 a_394 a_395 i c (left
-  h_396) (left (right h_396)) (left (right (right h_396))))) (right (right (right h_396))))))))))))))))))))) (all
-  (a_356. (all (a_357. (all (a_358. (all (a_359. (all (a_360. (all (a_361. (assume (And (OPairIn a_356 a_359 f) (And
-  (OPairIn a_357 a_360 f) (And (OPairIn a_358 a_361 f) (isOPair a_356 a_357 a_358)))) (h_362. (opair_goes f n m a_356
-  a_357 a_358 a_359 a_360 a_361 i c (left h_362) (left (right h_362)) (left (right (right h_362))) (right (right
-  (right h_362))))))))))))))))))))) (all (a_324. (all (a_325. (all (a_326. (assume (And (In a_324 n) (isOPair a_324
-  a_325 a_326)) (h_327. (both (left (mp (left (closed_opair n a_324 a_325 a_326 c (right h_327))) (left h_327)))
-  (right (mp (left (closed_opair n a_324 a_325 a_326 c (right h_327))) (left h_327))))))))))))) ;
+  (OPairIn y z x)))) (OPairIn v w u)))))))))))))) (in'. (op_carried (x. y. (OPairIn x y f)) n z q r z' q' r' mem to
+  fn dom parts v op in' hz hq hr))) (all (a_390. (all (a_391. (all (a_392. (all (a_393. (all (a_394. (all (a_395.
+  (assume (And (OPairIn a_390 a_393 f) (And (OPairIn a_391 a_394 f) (And (OPairIn a_392 a_395 f) (OPairIn a_391 a_392
+  a_390)))) (h_396. (mp (left (in_kept f n m a_390 a_391 a_392 a_393 a_394 a_395 i c (left h_396) (left (right
+  h_396)) (left (right (right h_396))))) (right (right (right h_396))))))))))))))))))))) (all (a_356. (all (a_357.
+  (all (a_358. (all (a_359. (all (a_360. (all (a_361. (assume (And (OPairIn a_356 a_359 f) (And (OPairIn a_357 a_360
+  f) (And (OPairIn a_358 a_361 f) (isOPair a_356 a_357 a_358)))) (h_362. (opair_goes f n m a_356 a_357 a_358 a_359
+  a_360 a_361 i c (left h_362) (left (right h_362)) (left (right (right h_362))) (right (right (right
+  h_362))))))))))))))))))))) (all (a_324. (all (a_325. (all (a_326. (assume (And (In a_324 n) (isOPair a_324 a_325
+  a_326)) (h_327. (both (left (mp (left (closed_opair n a_324 a_325 a_326 c (right h_327))) (left h_327))) (right (mp
+  (left (closed_opair n a_324 a_325 a_326 c (right h_327))) (left h_327))))))))))))) ;
 Schema op_goes (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (i :
   (IsIso f n m)) (c : (HasPairs n)) (v : (HasValues n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr :
   (OPairIn r r' f))
@@ -670,300 +667,75 @@ Schema op_goes (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' :
   := (mp (assume (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In
   z u))))))))))) (mem. (mp (assume (AllIn n (x. (Ex (y. (OPairIn x y f))))) (to. (mp (assume (All (x. (All (y. (All
   (z. (Implies (And (OPairIn x y f) (OPairIn x z f)) (Eq y z)))))))) (fn. (mp (assume (And (In z n) (And (In q n) (In
-  r n))) (dom. (op_goes_rest''''''' f n m z q r z' q' r' i c v hz hq hr mem to fn dom))) (both (left (mp (at (at
-  (left (right (right (right (right i))))) z) z') hz)) (both (left (mp (at (at (left (right (right (right (right
-  i))))) q) q') hq)) (left (mp (at (at (left (right (right (right (right i))))) r) r') hr))))))) (all (a_196. (all
-  (a_197. (all (a_198. (assume (And (OPairIn a_196 a_197 f) (OPairIn a_196 a_198 f)) (h_199. (mp (at (at (at (left i)
-  a_196) a_197) a_198) (both (left h_199) (right h_199)))))))))))))) (all (a_138. (assume (In a_138 n) (h_139.
-  (classical (Ex (x. (OPairIn a_138 x f))) (assume (Not (Ex (x. (OPairIn a_138 x f)))) (n_140. (open (mp (at (left
-  (right (right i))) a_138) h_139) (c_166. h_167. (mp n_140 (some (x. (OPairIn a_138 x f)) c_166 (right
-  h_167))))))))))))))) (all (a_1. (all (a_2. (all (a_3. (all (a_4. (assume (And (OPairIn a_1 a_3 f) (OPairIn a_2 a_4
-  f)) (h_5. (both (assume (In a_1 a_2) (h_6. (mp (left (mp (at (at (at (at (left (right (right (right (right (right
-  i)))))) a_1) a_2) a_3) a_4) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (right (mp (at
-  (at (at (at (left (right (right (right (right (right i)))))) a_1) a_2) a_3) a_4) (both (left h_5) (right h_5))))
-  h_72))))))))))))))) ;
-Schema op_comes_rest (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (x' : Set) (y' : Set)
-  (x : Set) (y : Set) (hz : (OPairIn z z' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u.
-  (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (in' : (All (x. (All (y. (All (z.
-  (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (OPairIn v w
-  u)))) (OPairIn y z x))))))))))))))) (h1 : (And (OPairIn z' x' q') (And (OPairIn z' y' r') (In x' y')))) (hx :
-  (OPairIn x x' f)) (hy : (OPairIn y y' f)) (r1 : (OPairIn z x q))
-  : (OpMember z q r)
-  := (mp (assume (OPairIn z y r) (r2. (mp (assume (In x y) (r3. (some (x. (Ex (y. (And (OPairIn z x q) (And (OPairIn
-  z y r) (In x y)))))) x (some (y. (And (OPairIn z x q) (And (OPairIn z y r) (In x y)))) y (both r1 (both r2 r3))))))
-  (mp (right (mp (at (at (at (at mem x) y) x') y') (both hx hy))) (right (right h1)))))) (mp (at (at (at (at (at (at
-  in' r) z) y) r') z') y') (both hr (both hz (both hy (left (right h1))))))) ;
-Schema op_comes_rest' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' : Set) (w' : Set)
-  (s' : Set) (y' : Set) (t : Set) (w : Set) (s : Set) (y : Set) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem
-  : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y z))))))))))))))) (in' : (All (x. (All (y. (All
-  (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (OPairIn v w
-  u)))) (OPairIn y z x))))))))))))))) (h1 : (And (isOPair z' t' w') (And (isOPair t' s' y') (And (OPairIn s' w' q')
-  (In y' r'))))) (ht : (OPairIn t t' f)) (hw : (OPairIn w w' f)) (hs : (OPairIn s s' f)) (hy : (OPairIn y y' f)) (r1
-  : (isOPair z t w))
-  : (OpLift z q r)
-  := (mp (assume (isOPair t s y) (r2. (mp (assume (OPairIn s w q) (r3. (mp (assume (In y r) (r4. (some (x. (Ex (y.
-  (Ex (u. (Ex (v. (And (isOPair z x y) (And (isOPair x u v) (And (OPairIn u y q) (In v r))))))))))) t (some (x. (Ex
-  (y. (Ex (u. (And (isOPair z t x) (And (isOPair t y u) (And (OPairIn y x q) (In u r))))))))) w (some (x. (Ex (y.
-  (And (isOPair z t w) (And (isOPair t x y) (And (OPairIn x w q) (In y r))))))) s (some (x. (And (isOPair z t w) (And
-  (isOPair t s x) (And (OPairIn s w q) (In x r))))) y (both r1 (both r2 (both r3 r4))))))))) (mp (right (mp (at (at
-  (at (at mem y) r) y') r') (both hy hr))) (right (right (right h1))))))) (mp (at (at (at (at (at (at in' q) s) w)
-  q') s') w') (both hq (both hs (both hw (left (right (right h1)))))))))) (mp (at (at (at (at (at (at op t) s) y) t')
-  s') y') (both ht (both hs (both hy (left (right h1))))))) ;
-Schema op_comes_rest'' (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' : Set)
-  (w' : Set) (s' : Set) (y' : Set) (t : Set) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f))
-  (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (from : (AllIn m (x. (Ex (y. (OPairIn y x f)))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v.
-  (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y
-  z))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (OPairIn v w u)))) (OPairIn y z x))))))))))))))) (h1 : (And (isOPair z' t' w')
-  (And (isOPair t' s' y') (And (OPairIn s' w' q') (In y' r'))))) (h2 : (And (In t' m) (In w' m))) (h3 : (And (In s'
-  m) (In y' m))) (ht : (OPairIn t t' f))
-  : (OpLift z q r)
-  := (open (mp (at from w') (right h2)) (w. hw. (open (mp (at from s') (left h3)) (s. hs. (open (mp (at from y')
-  (right h3)) (y. hy. (mp (assume (isOPair z t w) (r1. (op_comes_rest' f z q r z' q' r' t' w' s' y' t w s y hq hr mem
-  op in' h1 ht hw hs hy r1))) (mp (at (at (at (at (at (at op z) t) w) z') t') w') (both hz (both ht (both hw (left
-  h1)))))))))))) ;
-Schema op_comes_rest''' (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' : Set) (s' :
-  Set) (y' : Set) (t : Set) (s : Set) (y : Set) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All
-  (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (h1 : (And
-  (isOPair z' t' y') (And (isOPair t' s' y') (And (In s' q') (In y' r'))))) (hs : (OPairIn s s' f)) (hy : (OPairIn y
-  y' f)) (r1 : (isOPair z t y)) (r2 : (isOPair t s y))
-  : (OpLast z q r)
-  := (mp (assume (In s q) (r3. (mp (assume (In y r) (r4. (some (x. (Ex (y. (Ex (u. (And (isOPair z x u) (And (isOPair
-  x y u) (And (In y q) (In u r))))))))) t (some (x. (Ex (y. (And (isOPair z t y) (And (isOPair t x y) (And (In x q)
-  (In y r))))))) s (some (x. (And (isOPair z t x) (And (isOPair t s x) (And (In s q) (In x r))))) y (both r1 (both r2
-  (both r3 r4)))))))) (mp (right (mp (at (at (at (at mem y) r) y') r') (both hy hr))) (right (right (right h1)))))))
-  (mp (right (mp (at (at (at (at mem s) q) s') q') (both hs hq))) (left (right (right h1))))) ;
-Schema op_comes_rest'''' (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' :
-  Set) (s' : Set) (y' : Set) (t : Set) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem :
-  (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (from : (AllIn m (x. (Ex (y. (OPairIn y x f)))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v.
-  (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y
-  z))))))))))))))) (h1 : (And (isOPair z' t' y') (And (isOPair t' s' y') (And (In s' q') (In y' r'))))) (h2 : (And
-  (In t' m) (In y' m))) (h3 : (In s' m)) (ht : (OPairIn t t' f))
-  : (OpLast z q r)
-  := (open (mp (at from s') h3) (s. hs. (open (mp (at from y') (right h2)) (y. hy. (mp (assume (isOPair z t y) (r1.
-  (mp (assume (isOPair t s y) (r2. (op_comes_rest''' f z q r z' q' r' t' s' y' t s y hq hr mem h1 hs hy r1 r2))) (mp
-  (at (at (at (at (at (at op t) s) y) t') s') y') (both ht (both hs (both hy (left (right h1))))))))) (mp (at (at (at
-  (at (at (at op z) t) y) z') t') y') (both hz (both ht (both hy (left h1)))))))))) ;
-Schema op_comes_rest''''' (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (hz :
-  (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u.
-  (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (from : (AllIn m (x. (Ex (y.
-  (OPairIn y x f)))))) (inj : (All (x. (All (y. (All (z. (Implies (And (OPairIn x z f) (OPairIn y z f)) (Eq x
-  y))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m)))) (parts : (All (x. (All (y. (All (z. (Implies (And (In
-  x m) (isOPair x y z)) (And (In y m) (In z m)))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w.
-  (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y
-  z))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (OPairIn v w u)))) (OPairIn y z x))))))))))))))) (k0 : (Implies (OpMinus z' q'
-  r') (OpMinus z q r))) (k1 : (Implies (OpProduct z' q' r') (OpProduct z q r))) (k2 : (Implies (OpMember z' q' r')
-  (OpMember z q r))) (k3 : (Implies (OpDomain z' q' r') (OpDomain z q r)))
-  : (And (Implies (OpMinus z' q' r') (OpMinus z q r)) (And (Implies (OpProduct z' q' r') (OpProduct z q r)) (And
-  (Implies (OpMember z' q' r') (OpMember z q r)) (And (Implies (OpDomain z' q' r') (OpDomain z q r)) (And (Implies
-  (OpLift z' q' r') (OpLift z q r)) (And (Implies (OpLast z' q' r') (OpLast z q r)) (And (Implies (OpSame z' q' r')
-  (OpSame z q r)) (Implies (OpSucc z' q' r') (OpSucc z q r)))))))))
-  := (mp (assume (Implies (OpLift z' q' r') (OpLift z q r)) (k4. (mp (assume (Implies (OpLast z' q' r') (OpLast z q
-  r)) (k5. (mp (assume (Implies (OpSame z' q' r') (OpSame z q r)) (k6. (mp (assume (Implies (OpSucc z' q' r') (OpSucc
-  z q r)) (k7. (both k0 (both k1 (both k2 (both k3 (both k4 (both k5 (both k6 k7))))))))) (assume (Or (In z' q') (Eq
-  z' q')) (h_8158. (classical (Or (In z q) (Eq z q)) (assume (Not (Or (In z q) (Eq z q))) (n_8159. (mp (replace (x.
-  (Not (OPairIn q x f))) (cases h_8158 (h_8195. (classical (Eq z' q') (assume (Not (Eq z' q')) (n_8197. (mp (assume
-  (In z' q') (h_8192. (mp (assume (In z q) (h_8166. (mp n_8159 (inl (Eq z q) h_8166)))) (mp (right (mp (at (at (at
-  (at mem z) q) z') q') (both hz hq))) h_8192)))) h_8195))))) (h_8196. h_8196)) (assume (OPairIn q z' f) (h_8176. (mp
-  (assume (Eq z q) (h_8169. (mp n_8159 (inr (In z q) h_8169)))) (mp (at (at (at inj z) q) z') (both hz h_8176))))))
-  hq))))))))) (assume (Ex (x. (And (isOPair z' x x) (In x q')))) (h_6251. (classical (Ex (x. (And (isOPair z x x) (In
-  x q)))) (assume (Not (Ex (x. (And (isOPair z x x) (In x q))))) (n_6252. (open h_6251 (c_8101. h_8102. (open (mp (at
-  from c_8101) (left (mp (at (at (at parts z') c_8101) c_8101) (both (left dom) (left h_8102))))) (c_8146. h_8147.
-  (mp n_6252 (some (x. (And (isOPair z x x) (In x q))) c_8146 (both (mp (at (at (at (at (at (at op z) c_8146) c_8146)
-  z') c_8101) c_8101) (both hz (both h_8147 (both h_8147 (left h_8102))))) (mp (right (mp (at (at (at (at mem c_8146)
-  q) c_8101) q') (both h_8147 hq))) (right h_8102))))))))))))))))) (assume (OpLast z' q' r') (h. (open h (t'. h_6250.
-  (open h_6250 (s'. h_6249. (open h_6249 (y'. h1. (mp (assume (And (In t' m) (In y' m)) (h2. (mp (assume (In s' m)
-  (h3. (open (mp (at from t') (left h2)) (t. ht. (op_comes_rest'''' f m z q r z' q' r' t' s' y' t hz hq hr mem from
-  op h1 h2 h3 ht))))) (left (mp (at (at (at parts t') s') y') (both (left h2) (left (right h1)))))))) (both (left (mp
-  (at (at (at parts z') t') y') (both (left dom) (left h1)))) (right (mp (at (at (at parts z') t') y') (both (left
-  dom) (left h1))))))))))))))))) (assume (OpLift z' q' r') (h. (open h (t'. h_6037. (open h_6037 (w'. h_6036. (open
-  h_6036 (s'. h_6035. (open h_6035 (y'. h1. (mp (assume (And (In t' m) (In w' m)) (h2. (mp (assume (And (In s' m) (In
-  y' m)) (h3. (open (mp (at from t') (left h2)) (t. ht. (op_comes_rest'' f m z q r z' q' r' t' w' s' y' t hz hq hr
-  mem from op in' h1 h2 h3 ht))))) (both (left (mp (at (at (at parts t') s') y') (both (left h2) (left (right h1)))))
-  (right (mp (at (at (at parts t') s') y') (both (left h2) (left (right h1))))))))) (both (left (mp (at (at (at parts
-  z') t') w') (both (left dom) (left h1)))) (right (mp (at (at (at parts z') t') w') (both (left dom) (left
-  h1))))))))))))))))) ;
-Schema op_comes_rest'''''' (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (hz :
-  (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem : (All (x. (All (y. (All (z. (All (u.
-  (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z u)))))))))))) (from : (AllIn m (x. (Ex (y.
-  (OPairIn y x f)))))) (inj : (All (x. (All (y. (All (z. (Implies (And (OPairIn x z f) (OPairIn y z f)) (Eq x
-  y))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m)))) (parts : (All (x. (All (y. (All (z. (Implies (And (In
-  x m) (isOPair x y z)) (And (In y m) (In z m)))))))))) (parts2 : (All (x. (All (y. (All (z. (Implies (And (In x m)
-  (OPairIn y z x)) (And (In y m) (In z m)))))))))) (op : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w.
-  (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y
-  z))))))))))))))) (in' : (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And
-  (OPairIn y v f) (And (OPairIn z w f) (OPairIn v w u)))) (OPairIn y z x)))))))))))))))
-  : (And (Implies (OpMinus z' q' r') (OpMinus z q r)) (And (Implies (OpProduct z' q' r') (OpProduct z q r)) (And
-  (Implies (OpMember z' q' r') (OpMember z q r)) (And (Implies (OpDomain z' q' r') (OpDomain z q r)) (And (Implies
-  (OpLift z' q' r') (OpLift z q r)) (And (Implies (OpLast z' q' r') (OpLast z q r)) (And (Implies (OpSame z' q' r')
-  (OpSame z q r)) (Implies (OpSucc z' q' r') (OpSucc z q r)))))))))
-  := (mp (assume (Implies (OpMinus z' q' r') (OpMinus z q r)) (k0. (mp (assume (Implies (OpProduct z' q' r')
-  (OpProduct z q r)) (k1. (mp (assume (Implies (OpMember z' q' r') (OpMember z q r)) (k2. (mp (assume (Implies
-  (OpDomain z' q' r') (OpDomain z q r)) (k3. (op_comes_rest''''' f m z q r z' q' r' hz hq hr mem from inj dom parts
-  op in' k0 k1 k2 k3))) (assume (Ex (x. (OPairIn z' x q'))) (h_5182. (classical (Ex (x. (OPairIn z x q))) (assume
-  (Not (Ex (x. (OPairIn z x q)))) (n_5183. (open h_5182 (c_5740. h_5741. (open (mp (at from c_5740) (right (mp (at
-  (at (at parts2 q') z') c_5740) (both (left (right dom)) h_5741)))) (c_5775. h_5776. (mp n_5183 (some (x. (OPairIn z
-  x q)) c_5775 (mp (at (at (at (at (at (at in' q) z) c_5775) q') z') c_5740) (both hq (both hz (both h_5776
-  h_5741)))))))))))))))))) (assume (OpMember z' q' r') (h. (open h (x'. h_5181. (open h_5181 (y'. h1. (open
-  (classical (Ex (x. (OPairIn x x' f))) (assume (Not (Ex (x. (OPairIn x x' f)))) (n_5024. (mp (assume (In x' m)
-  (h_5032. (mp n_5024 (mp (at from x') h_5032)))) (right (mp (at (at (at parts2 q') z') x') (both (left (right dom))
-  (left h1)))))))) (x. hx. (open (classical (Ex (x. (OPairIn x y' f))) (assume (Not (Ex (x. (OPairIn x y' f))))
-  (n_5069. (mp (assume (In y' m) (h_5077. (mp n_5069 (mp (at from y') h_5077)))) (right (mp (at (at (at parts2 r')
-  z') y') (both (right (right dom)) (left (right h1))))))))) (y. hy. (mp (assume (OPairIn z x q) (r1. (op_comes_rest
-  f z q r z' q' r' x' y' x y hz hr mem in' h1 hx hy r1))) (mp (at (at (at (at (at (at in' q) z) x) q') z') x') (both
-  hq (both hz (both hx (left h1))))))))))))))))))) (assume (Ex (x. (Ex (y. (And (isOPair z' x y) (And (In x q') (In y
-  r'))))))) (h_525. (classical (Ex (x. (Ex (y. (And (isOPair z x y) (And (In x q) (In y r))))))) (assume (Not (Ex (x.
-  (Ex (y. (And (isOPair z x y) (And (In x q) (In y r)))))))) (n_526. (open h_525 (c_4972. h_4973. (open h_4973
-  (c_4990. h_4991. (open (mp (at from c_4972) (left (mp (at (at (at parts z') c_4972) c_4990) (both (left dom) (left
-  h_4991))))) (c_5003. h_5004. (open (mp (at from c_4990) (right (mp (at (at (at parts z') c_4972) c_4990) (both
-  (left dom) (left h_4991))))) (c_5008. h_5009. (mp n_526 (some (x. (Ex (y. (And (isOPair z x y) (And (In x q) (In y
-  r)))))) c_5003 (some (x. (And (isOPair z c_5003 x) (And (In c_5003 q) (In x r)))) c_5008 (both (mp (at (at (at (at
-  (at (at op z) c_5003) c_5008) z') c_4972) c_4990) (both hz (both h_5004 (both h_5009 (left h_4991))))) (both (mp
-  (right (mp (at (at (at (at mem c_5003) q) c_4972) q') (both h_5004 hq))) (left (right h_4991))) (mp (right (mp (at
-  (at (at (at mem c_5008) r) c_4990) r') (both h_5009 hr))) (right (right h_4991)))))))))))))))))))))))) (assume (And
-  (In z' q') (Not (In z' r'))) (h_489. (both (mp (right (mp (at (at (at (at mem z) q) z') q') (both hz hq))) (left
-  h_489)) (classical (Not (In z r)) (assume (Not (Not (In z r))) (n_508. (mp (right h_489) (mp (left (mp (at (at (at
-  (at mem z) r) z') r') (both hz hr))) (classical (In z r) n_508)))))))))) ;
-Schema op_comes_rest''''''' (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
-  Set) (i : (IsIso f n m)) (c : (HasPairs n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f))
-  (mem : (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In z
-  u)))))))))))) (from : (AllIn m (x. (Ex (y. (OPairIn y x f)))))) (inj : (All (x. (All (y. (All (z. (Implies (And
-  (OPairIn x z f) (OPairIn y z f)) (Eq x y))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m))))
+  r n))) (dom. (op_goes_rest f n m z q r z' q' r' i c v hz hq hr mem to fn dom))) (both (left (mp (at (at (left
+  (right (right (right (right i))))) z) z') hz)) (both (left (mp (at (at (left (right (right (right (right i))))) q)
+  q') hq)) (left (mp (at (at (left (right (right (right (right i))))) r) r') hr))))))) (all (a_196. (all (a_197. (all
+  (a_198. (assume (And (OPairIn a_196 a_197 f) (OPairIn a_196 a_198 f)) (h_199. (mp (at (at (at (left i) a_196)
+  a_197) a_198) (both (left h_199) (right h_199)))))))))))))) (all (a_138. (assume (In a_138 n) (h_139. (classical
+  (Ex (x. (OPairIn a_138 x f))) (assume (Not (Ex (x. (OPairIn a_138 x f)))) (n_140. (open (mp (at (left (right (right
+  i))) a_138) h_139) (c_166. h_167. (mp n_140 (some (x. (OPairIn a_138 x f)) c_166 (right h_167))))))))))))))) (all
+  (a_1. (all (a_2. (all (a_3. (all (a_4. (assume (And (OPairIn a_1 a_3 f) (OPairIn a_2 a_4 f)) (h_5. (both (assume
+  (In a_1 a_2) (h_6. (mp (left (mp (at (at (at (at (left (right (right (right (right (right i)))))) a_1) a_2) a_3)
+  a_4) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (right (mp (at (at (at (at (left (right
+  (right (right (right (right i)))))) a_1) a_2) a_3) a_4) (both (left h_5) (right h_5)))) h_72))))))))))))))) ;
+Schema op_comes_rest (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (i
+  : (IsIso f n m)) (c : (HasPairs n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f)) (mem :
+  (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn z x f) (OPairIn u y f)) (Iff (In x y) (In z
+  u)))))))))))) (to : (AllIn m (x. (Ex (y. (OPairIn y x f)))))) (fn : (All (x. (All (y. (All (z. (Implies (And
+  (OPairIn y x f) (OPairIn z x f)) (Eq y z))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m))))
   : (And (Implies (OpMinus z' q' r') (OpMinus z q r)) (And (Implies (OpProduct z' q' r') (OpProduct z q r)) (And
   (Implies (OpMember z' q' r') (OpMember z q r)) (And (Implies (OpDomain z' q' r') (OpDomain z q r)) (And (Implies
   (OpLift z' q' r') (OpLift z q r)) (And (Implies (OpLast z' q' r') (OpLast z q r)) (And (Implies (OpSame z' q' r')
   (OpSame z q r)) (Implies (OpSucc z' q' r') (OpSucc z q r)))))))))
   := (mp (assume (All (x. (All (y. (All (z. (Implies (And (In x m) (isOPair x y z)) (And (In y m) (In z m)))))))))
-  (parts. (mp (assume (All (x. (All (y. (All (z. (Implies (And (In x m) (OPairIn y z x)) (And (In y m) (In z
-  m))))))))) (parts2. (mp (assume (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f)
-  (And (OPairIn y v f) (And (OPairIn z w f) (isOPair u v w)))) (isOPair x y z)))))))))))))) (op. (mp (assume (All (x.
-  (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn x u f) (And (OPairIn y v f) (And (OPairIn z w
-  f) (OPairIn v w u)))) (OPairIn y z x)))))))))))))) (in'. (op_comes_rest'''''' f m z q r z' q' r' hz hq hr mem from
-  inj dom parts parts2 op in'))) (all (a_455. (all (a_456. (all (a_457. (all (a_458. (all (a_459. (all (a_460.
-  (assume (And (OPairIn a_455 a_458 f) (And (OPairIn a_456 a_459 f) (And (OPairIn a_457 a_460 f) (OPairIn a_459 a_460
-  a_458)))) (h_461. (mp (right (in_kept f n m a_455 a_456 a_457 a_458 a_459 a_460 i c (left h_461) (left (right
-  h_461)) (left (right (right h_461))))) (right (right (right h_461))))))))))))))))))))) (all (a_421. (all (a_422.
-  (all (a_423. (all (a_424. (all (a_425. (all (a_426. (assume (And (OPairIn a_421 a_424 f) (And (OPairIn a_422 a_425
-  f) (And (OPairIn a_423 a_426 f) (isOPair a_424 a_425 a_426)))) (h_427. (mp (right (opair_kept f n m a_421 a_422
-  a_423 a_424 a_425 a_426 i c (left h_427) (left (right h_427)) (left (right (right h_427))))) (right (right (right
-  h_427))))))))))))))))))))) (all (a_385. (all (a_386. (all (a_387. (assume (And (In a_385 m) (OPairIn a_386 a_387
-  a_385)) (h_388. (both (left (value_in_image f n m a_385 a_386 a_387 i (left h_388) (right h_388))) (right
-  (value_in_image f n m a_385 a_386 a_387 i (left h_388) (right h_388))))))))))))))) (all (a_349. (all (a_350. (all
-  (a_351. (assume (And (In a_349 m) (isOPair a_349 a_350 a_351)) (h_352. (both (left (parts_in_image f n m a_349
-  a_350 a_351 i (left h_352) (right h_352))) (right (parts_in_image f n m a_349 a_350 a_351 i (left h_352) (right
-  h_352))))))))))))) ;
+  (parts. (mp (assume (HasValues m) (v. (mp (assume (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies
+  (And (OPairIn u x f) (And (OPairIn v y f) (And (OPairIn w z f) (isOPair x y z)))) (isOPair u v w)))))))))))))) (op.
+  (mp (assume (All (x. (All (y. (All (z. (All (u. (All (v. (All (w. (Implies (And (OPairIn u x f) (And (OPairIn v y
+  f) (And (OPairIn w z f) (OPairIn y z x)))) (OPairIn v w u)))))))))))))) (in'. (op_carried (x. y. (OPairIn y x f)) m
+  z' q' r' z q r mem to fn dom parts v op in' hz hq hr))) (all (a_950. (all (a_951. (all (a_952. (all (a_953. (all
+  (a_954. (all (a_955. (assume (And (OPairIn a_953 a_950 f) (And (OPairIn a_954 a_951 f) (And (OPairIn a_955 a_952 f)
+  (OPairIn a_951 a_952 a_950)))) (h_956. (mp (right (in_kept f n m a_953 a_954 a_955 a_950 a_951 a_952 i c (left
+  h_956) (left (right h_956)) (left (right (right h_956))))) (right (right (right h_956))))))))))))))))))))) (all
+  (a_916. (all (a_917. (all (a_918. (all (a_919. (all (a_920. (all (a_921. (assume (And (OPairIn a_919 a_916 f) (And
+  (OPairIn a_920 a_917 f) (And (OPairIn a_921 a_918 f) (isOPair a_916 a_917 a_918)))) (h_922. (mp (right (opair_kept
+  f n m a_919 a_920 a_921 a_916 a_917 a_918 i c (left h_922) (left (right h_922)) (left (right (right h_922)))))
+  (right (right (right h_922))))))))))))))))))))) (both (all (a_385. (all (a_386. (assume (And (In a_385 m) (In a_386
+  m)) (h_387. (assume (Ex (x. (OPairIn a_385 x a_386))) (h_388. (classical (ExIn m (x. (OPairIn a_385 x a_386)))
+  (assume (Not (ExIn m (x. (OPairIn a_385 x a_386)))) (n_389. (open h_388 (c_395. h_396. (mp n_389 (some (x. (And (In
+  x m) (OPairIn a_385 x a_386))) c_395 (both (right (value_in_image f n m a_386 a_385 c_395 i (right h_387) h_396))
+  h_396)))))))))))))))) (all (a_420. (all (a_421. (all (a_422. (assume (And (In a_420 m) (And (In a_421 m) (In a_422
+  m))) (h_423. (assume (Ex (x. (Ex (y. (And (OPairIn a_420 x a_421) (And (OPairIn a_420 y a_422) (In x y)))))))
+  (h_424. (classical (ExIn m (x. (ExIn m (y. (And (OPairIn a_420 x a_421) (And (OPairIn a_420 y a_422) (In x y)))))))
+  (assume (Not (ExIn m (x. (ExIn m (y. (And (OPairIn a_420 x a_421) (And (OPairIn a_420 y a_422) (In x y))))))))
+  (n_425. (open h_424 (c_887. h_888. (open h_888 (c_898. h_899. (mp n_425 (some (x. (And (In x m) (ExIn m (y. (And
+  (OPairIn a_420 x a_421) (And (OPairIn a_420 y a_422) (In x y))))))) c_887 (both (right (value_in_image f n m a_421
+  a_420 c_887 i (left (right h_423)) (left h_899))) (some (x. (And (In x m) (And (OPairIn a_420 c_887 a_421) (And
+  (OPairIn a_420 x a_422) (In c_887 x))))) c_898 (both (right (value_in_image f n m a_422 a_420 c_898 i (right (right
+  h_423)) (left (right h_899)))) (both (left h_899) (both (left (right h_899)) (right (right
+  h_899)))))))))))))))))))))))))))))) (all (a_349. (all (a_350. (all (a_351. (assume (And (In a_349 m) (isOPair a_349
+  a_350 a_351)) (h_352. (both (left (parts_in_image f n m a_349 a_350 a_351 i (left h_352) (right h_352))) (right
+  (parts_in_image f n m a_349 a_350 a_351 i (left h_352) (right h_352))))))))))))) ;
 Schema op_comes (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (i :
   (IsIso f n m)) (c : (HasPairs n)) (hz : (OPairIn z z' f)) (hq : (OPairIn q q' f)) (hr : (OPairIn r r' f))
   : (And (Implies (OpMinus z' q' r') (OpMinus z q r)) (And (Implies (OpProduct z' q' r') (OpProduct z q r)) (And
   (Implies (OpMember z' q' r') (OpMember z q r)) (And (Implies (OpDomain z' q' r') (OpDomain z q r)) (And (Implies
   (OpLift z' q' r') (OpLift z q r)) (And (Implies (OpLast z' q' r') (OpLast z q r)) (And (Implies (OpSame z' q' r')
   (OpSame z q r)) (Implies (OpSucc z' q' r') (OpSucc z q r)))))))))
-  := (mp (assume (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn x z f) (OPairIn y u f)) (Iff (In x y) (In
-  z u))))))))))) (mem. (mp (assume (AllIn m (x. (Ex (y. (OPairIn y x f))))) (from. (mp (assume (All (x. (All (y. (All
-  (z. (Implies (And (OPairIn x z f) (OPairIn y z f)) (Eq x y)))))))) (inj. (mp (assume (And (In z' m) (And (In q' m)
-  (In r' m))) (dom. (op_comes_rest''''''' f n m z q r z' q' r' i c hz hq hr mem from inj dom))) (both (right (mp (at
-  (at (left (right (right (right (right i))))) z) z') hz)) (both (right (mp (at (at (left (right (right (right (right
-  i))))) q) q') hq)) (right (mp (at (at (left (right (right (right (right i))))) r) r') hr))))))) (all (a_196. (all
-  (a_197. (all (a_198. (assume (And (OPairIn a_196 a_198 f) (OPairIn a_197 a_198 f)) (h_199. (mp (at (at (at (left
-  (right i)) a_196) a_197) a_198) (both (left h_199) (right h_199)))))))))))))) (all (a_138. (assume (In a_138 m)
-  (h_139. (classical (Ex (x. (OPairIn x a_138 f))) (assume (Not (Ex (x. (OPairIn x a_138 f)))) (n_140. (open (mp (at
-  (left (right (right (right i)))) a_138) h_139) (c_171. h_172. (mp n_140 (some (x. (OPairIn x a_138 f)) c_171 (right
-  h_172))))))))))))))) (all (a_1. (all (a_2. (all (a_3. (all (a_4. (assume (And (OPairIn a_1 a_3 f) (OPairIn a_2 a_4
-  f)) (h_5. (both (assume (In a_1 a_2) (h_6. (mp (left (mp (at (at (at (at (left (right (right (right (right (right
-  i)))))) a_1) a_2) a_3) a_4) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (right (mp (at
-  (at (at (at (left (right (right (right (right (right i)))))) a_1) a_2) a_3) a_4) (both (left h_5) (right h_5))))
+  := (mp (assume (All (x. (All (y. (All (z. (All (u. (Implies (And (OPairIn z x f) (OPairIn u y f)) (Iff (In x y) (In
+  z u))))))))))) (mem. (mp (assume (AllIn m (x. (Ex (y. (OPairIn y x f))))) (to. (mp (assume (All (x. (All (y. (All
+  (z. (Implies (And (OPairIn y x f) (OPairIn z x f)) (Eq y z)))))))) (fn. (mp (assume (And (In z' m) (And (In q' m)
+  (In r' m))) (dom. (op_comes_rest f n m z q r z' q' r' i c hz hq hr mem to fn dom))) (both (right (mp (at (at (left
+  (right (right (right (right i))))) z) z') hz)) (both (right (mp (at (at (left (right (right (right (right i))))) q)
+  q') hq)) (right (mp (at (at (left (right (right (right (right i))))) r) r') hr))))))) (all (a_196. (all (a_197.
+  (all (a_198. (assume (And (OPairIn a_197 a_196 f) (OPairIn a_198 a_196 f)) (h_199. (mp (at (at (at (left (right i))
+  a_197) a_198) a_196) (both (left h_199) (right h_199)))))))))))))) (all (a_138. (assume (In a_138 m) (h_139.
+  (classical (Ex (x. (OPairIn x a_138 f))) (assume (Not (Ex (x. (OPairIn x a_138 f)))) (n_140. (open (mp (at (left
+  (right (right (right i)))) a_138) h_139) (c_171. h_172. (mp n_140 (some (x. (OPairIn x a_138 f)) c_171 (right
+  h_172))))))))))))))) (all (a_1. (all (a_2. (all (a_3. (all (a_4. (assume (And (OPairIn a_3 a_1 f) (OPairIn a_4 a_2
+  f)) (h_5. (both (assume (In a_1 a_2) (h_6. (mp (right (mp (at (at (at (at (left (right (right (right (right (right
+  i)))))) a_3) a_4) a_1) a_2) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (left (mp (at
+  (at (at (at (left (right (right (right (right (right i)))))) a_3) a_4) a_1) a_2) (both (left h_5) (right h_5))))
   h_72))))))))))))))) ;
-Schema op_kept_k1 (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (o0 : (Iff (And
-  (IsNum0 j) (OpMinus z q r)) (And (IsNum0 j') (OpMinus z' q' r')))) (o1 : (Iff (And (IsNum1 j) (OpProduct z q r))
-  (And (IsNum1 j') (OpProduct z' q' r')))) (o2 : (Iff (And (IsNum2 j) (OpMember z q r)) (And (IsNum2 j') (OpMember z'
-  q' r')))) (o3 : (Iff (And (IsNum3 j) (OpDomain z q r)) (And (IsNum3 j') (OpDomain z' q' r')))) (o4 : (Iff (And
-  (IsNum4 j) (OpLift z q r)) (And (IsNum4 j') (OpLift z' q' r')))) (o5 : (Iff (And (IsNum5 j) (OpLast z q r)) (And
-  (IsNum5 j') (OpLast z' q' r')))) (o6 : (Iff (And (IsNum6 j) (OpSame z q r)) (And (IsNum6 j') (OpSame z' q' r'))))
-  (o7 : (Iff (And (IsNum7 j) (OpSucc z q r)) (And (IsNum7 j') (OpSucc z' q' r'))))
-  : (Implies (Op j z q r) (Op j' z' q' r'))
-  := (assume (Op j z q r) (h. (cases h (w. (mp (assume (And (IsNum0 j') (OpMinus z' q' r')) (e. (inl (Or (And (IsNum1
-  j') (OpProduct z' q' r')) (Or (And (IsNum2 j') (OpMember z' q' r')) (Or (And (IsNum3 j') (OpDomain z' q' r')) (Or
-  (And (IsNum4 j') (OpLift z' q' r')) (Or (And (IsNum5 j') (OpLast z' q' r')) (Or (And (IsNum6 j') (OpSame z' q' r'))
-  (And (IsNum7 j') (OpSucc z' q' r')))))))) (both (left e) (right e))))) (both (left (mp (left o0) (both (left w)
-  (right w)))) (right (mp (left o0) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum1 j')
-  (OpProduct z' q' r')) (e. (inr (And (IsNum0 j') (OpMinus z' q' r')) (inl (Or (And (IsNum2 j') (OpMember z' q' r'))
-  (Or (And (IsNum3 j') (OpDomain z' q' r')) (Or (And (IsNum4 j') (OpLift z' q' r')) (Or (And (IsNum5 j') (OpLast z'
-  q' r')) (Or (And (IsNum6 j') (OpSame z' q' r')) (And (IsNum7 j') (OpSucc z' q' r'))))))) (both (left e) (right
-  e)))))) (both (left (mp (left o1) (both (left w) (right w)))) (right (mp (left o1) (both (left w) (right w)))))))
-  (w. (cases w (w. (mp (assume (And (IsNum2 j') (OpMember z' q' r')) (e. (inr (And (IsNum0 j') (OpMinus z' q' r'))
-  (inr (And (IsNum1 j') (OpProduct z' q' r')) (inl (Or (And (IsNum3 j') (OpDomain z' q' r')) (Or (And (IsNum4 j')
-  (OpLift z' q' r')) (Or (And (IsNum5 j') (OpLast z' q' r')) (Or (And (IsNum6 j') (OpSame z' q' r')) (And (IsNum7 j')
-  (OpSucc z' q' r')))))) (both (left e) (right e))))))) (both (left (mp (left o2) (both (left w) (right w)))) (right
-  (mp (left o2) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum3 j') (OpDomain z' q' r')) (e.
-  (inr (And (IsNum0 j') (OpMinus z' q' r')) (inr (And (IsNum1 j') (OpProduct z' q' r')) (inr (And (IsNum2 j')
-  (OpMember z' q' r')) (inl (Or (And (IsNum4 j') (OpLift z' q' r')) (Or (And (IsNum5 j') (OpLast z' q' r')) (Or (And
-  (IsNum6 j') (OpSame z' q' r')) (And (IsNum7 j') (OpSucc z' q' r'))))) (both (left e) (right e)))))))) (both (left
-  (mp (left o3) (both (left w) (right w)))) (right (mp (left o3) (both (left w) (right w))))))) (w. (cases w (w. (mp
-  (assume (And (IsNum4 j') (OpLift z' q' r')) (e. (inr (And (IsNum0 j') (OpMinus z' q' r')) (inr (And (IsNum1 j')
-  (OpProduct z' q' r')) (inr (And (IsNum2 j') (OpMember z' q' r')) (inr (And (IsNum3 j') (OpDomain z' q' r')) (inl
-  (Or (And (IsNum5 j') (OpLast z' q' r')) (Or (And (IsNum6 j') (OpSame z' q' r')) (And (IsNum7 j') (OpSucc z' q'
-  r')))) (both (left e) (right e))))))))) (both (left (mp (left o4) (both (left w) (right w)))) (right (mp (left o4)
-  (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum5 j') (OpLast z' q' r')) (e. (inr (And
-  (IsNum0 j') (OpMinus z' q' r')) (inr (And (IsNum1 j') (OpProduct z' q' r')) (inr (And (IsNum2 j') (OpMember z' q'
-  r')) (inr (And (IsNum3 j') (OpDomain z' q' r')) (inr (And (IsNum4 j') (OpLift z' q' r')) (inl (Or (And (IsNum6 j')
-  (OpSame z' q' r')) (And (IsNum7 j') (OpSucc z' q' r'))) (both (left e) (right e)))))))))) (both (left (mp (left o5)
-  (both (left w) (right w)))) (right (mp (left o5) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And
-  (IsNum6 j') (OpSame z' q' r')) (e. (inr (And (IsNum0 j') (OpMinus z' q' r')) (inr (And (IsNum1 j') (OpProduct z' q'
-  r')) (inr (And (IsNum2 j') (OpMember z' q' r')) (inr (And (IsNum3 j') (OpDomain z' q' r')) (inr (And (IsNum4 j')
-  (OpLift z' q' r')) (inr (And (IsNum5 j') (OpLast z' q' r')) (inl (And (IsNum7 j') (OpSucc z' q' r')) (both (left e)
-  (right e))))))))))) (both (left (mp (left o6) (both (left w) (right w)))) (right (mp (left o6) (both (left w)
-  (right w))))))) (w. (mp (assume (And (IsNum7 j') (OpSucc z' q' r')) (e. (inr (And (IsNum0 j') (OpMinus z' q' r'))
-  (inr (And (IsNum1 j') (OpProduct z' q' r')) (inr (And (IsNum2 j') (OpMember z' q' r')) (inr (And (IsNum3 j')
-  (OpDomain z' q' r')) (inr (And (IsNum4 j') (OpLift z' q' r')) (inr (And (IsNum5 j') (OpLast z' q' r')) (inr (And
-  (IsNum6 j') (OpSame z' q' r')) (both (left e) (right e))))))))))) (both (left (mp (left o7) (both (left w) (right
-  w)))) (right (mp (left o7) (both (left w) (right w)))))))))))))))))))))) ;
-Schema op_kept_k2 (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (o0 : (Iff (And
-  (IsNum0 j) (OpMinus z q r)) (And (IsNum0 j') (OpMinus z' q' r')))) (o1 : (Iff (And (IsNum1 j) (OpProduct z q r))
-  (And (IsNum1 j') (OpProduct z' q' r')))) (o2 : (Iff (And (IsNum2 j) (OpMember z q r)) (And (IsNum2 j') (OpMember z'
-  q' r')))) (o3 : (Iff (And (IsNum3 j) (OpDomain z q r)) (And (IsNum3 j') (OpDomain z' q' r')))) (o4 : (Iff (And
-  (IsNum4 j) (OpLift z q r)) (And (IsNum4 j') (OpLift z' q' r')))) (o5 : (Iff (And (IsNum5 j) (OpLast z q r)) (And
-  (IsNum5 j') (OpLast z' q' r')))) (o6 : (Iff (And (IsNum6 j) (OpSame z q r)) (And (IsNum6 j') (OpSame z' q' r'))))
-  (o7 : (Iff (And (IsNum7 j) (OpSucc z q r)) (And (IsNum7 j') (OpSucc z' q' r'))))
-  : (Implies (Op j' z' q' r') (Op j z q r))
-  := (assume (Op j' z' q' r') (h. (cases h (w. (mp (assume (And (IsNum0 j) (OpMinus z q r)) (e. (inl (Or (And (IsNum1
-  j) (OpProduct z q r)) (Or (And (IsNum2 j) (OpMember z q r)) (Or (And (IsNum3 j) (OpDomain z q r)) (Or (And (IsNum4
-  j) (OpLift z q r)) (Or (And (IsNum5 j) (OpLast z q r)) (Or (And (IsNum6 j) (OpSame z q r)) (And (IsNum7 j) (OpSucc
-  z q r)))))))) (both (left e) (right e))))) (both (left (mp (right o0) (both (left w) (right w)))) (right (mp (right
-  o0) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum1 j) (OpProduct z q r)) (e. (inr (And
-  (IsNum0 j) (OpMinus z q r)) (inl (Or (And (IsNum2 j) (OpMember z q r)) (Or (And (IsNum3 j) (OpDomain z q r)) (Or
-  (And (IsNum4 j) (OpLift z q r)) (Or (And (IsNum5 j) (OpLast z q r)) (Or (And (IsNum6 j) (OpSame z q r)) (And
-  (IsNum7 j) (OpSucc z q r))))))) (both (left e) (right e)))))) (both (left (mp (right o1) (both (left w) (right
-  w)))) (right (mp (right o1) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum2 j) (OpMember z
-  q r)) (e. (inr (And (IsNum0 j) (OpMinus z q r)) (inr (And (IsNum1 j) (OpProduct z q r)) (inl (Or (And (IsNum3 j)
-  (OpDomain z q r)) (Or (And (IsNum4 j) (OpLift z q r)) (Or (And (IsNum5 j) (OpLast z q r)) (Or (And (IsNum6 j)
-  (OpSame z q r)) (And (IsNum7 j) (OpSucc z q r)))))) (both (left e) (right e))))))) (both (left (mp (right o2) (both
-  (left w) (right w)))) (right (mp (right o2) (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And
-  (IsNum3 j) (OpDomain z q r)) (e. (inr (And (IsNum0 j) (OpMinus z q r)) (inr (And (IsNum1 j) (OpProduct z q r)) (inr
-  (And (IsNum2 j) (OpMember z q r)) (inl (Or (And (IsNum4 j) (OpLift z q r)) (Or (And (IsNum5 j) (OpLast z q r)) (Or
-  (And (IsNum6 j) (OpSame z q r)) (And (IsNum7 j) (OpSucc z q r))))) (both (left e) (right e)))))))) (both (left (mp
-  (right o3) (both (left w) (right w)))) (right (mp (right o3) (both (left w) (right w))))))) (w. (cases w (w. (mp
-  (assume (And (IsNum4 j) (OpLift z q r)) (e. (inr (And (IsNum0 j) (OpMinus z q r)) (inr (And (IsNum1 j) (OpProduct z
-  q r)) (inr (And (IsNum2 j) (OpMember z q r)) (inr (And (IsNum3 j) (OpDomain z q r)) (inl (Or (And (IsNum5 j)
-  (OpLast z q r)) (Or (And (IsNum6 j) (OpSame z q r)) (And (IsNum7 j) (OpSucc z q r)))) (both (left e) (right
-  e))))))))) (both (left (mp (right o4) (both (left w) (right w)))) (right (mp (right o4) (both (left w) (right
-  w))))))) (w. (cases w (w. (mp (assume (And (IsNum5 j) (OpLast z q r)) (e. (inr (And (IsNum0 j) (OpMinus z q r))
-  (inr (And (IsNum1 j) (OpProduct z q r)) (inr (And (IsNum2 j) (OpMember z q r)) (inr (And (IsNum3 j) (OpDomain z q
-  r)) (inr (And (IsNum4 j) (OpLift z q r)) (inl (Or (And (IsNum6 j) (OpSame z q r)) (And (IsNum7 j) (OpSucc z q r)))
-  (both (left e) (right e)))))))))) (both (left (mp (right o5) (both (left w) (right w)))) (right (mp (right o5)
-  (both (left w) (right w))))))) (w. (cases w (w. (mp (assume (And (IsNum6 j) (OpSame z q r)) (e. (inr (And (IsNum0
-  j) (OpMinus z q r)) (inr (And (IsNum1 j) (OpProduct z q r)) (inr (And (IsNum2 j) (OpMember z q r)) (inr (And
-  (IsNum3 j) (OpDomain z q r)) (inr (And (IsNum4 j) (OpLift z q r)) (inr (And (IsNum5 j) (OpLast z q r)) (inl (And
-  (IsNum7 j) (OpSucc z q r)) (both (left e) (right e))))))))))) (both (left (mp (right o6) (both (left w) (right
-  w)))) (right (mp (right o6) (both (left w) (right w))))))) (w. (mp (assume (And (IsNum7 j) (OpSucc z q r)) (e. (inr
-  (And (IsNum0 j) (OpMinus z q r)) (inr (And (IsNum1 j) (OpProduct z q r)) (inr (And (IsNum2 j) (OpMember z q r))
-  (inr (And (IsNum3 j) (OpDomain z q r)) (inr (And (IsNum4 j) (OpLift z q r)) (inr (And (IsNum5 j) (OpLast z q r))
-  (inr (And (IsNum6 j) (OpSame z q r)) (both (left e) (right e))))))))))) (both (left (mp (right o7) (both (left w)
-  (right w)))) (right (mp (right o7) (both (left w) (right w)))))))))))))))))))))) ;
 Schema op_kept_rest (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (g : (And
   (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And (Implies
   (OpMember z q r) (OpMember z' q' r')) (And (Implies (OpDomain z q r) (OpDomain z' q' r')) (And (Implies (OpLift z q
@@ -980,19 +752,23 @@ Schema op_kept_rest (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set
   (OpLast z' q' r'))))
   : (Iff (Op j z q r) (Op j' z' q' r'))
   := (mp (assume (Iff (And (IsNum6 j) (OpSame z q r)) (And (IsNum6 j') (OpSame z' q' r'))) (o6. (mp (assume (Iff (And
-  (IsNum7 j) (OpSucc z q r)) (And (IsNum7 j') (OpSucc z' q' r'))) (o7. (mp (assume (Implies (Op j z q r) (Op j' z' q'
-  r')) (k1. (mp (assume (Implies (Op j' z' q' r') (Op j z q r)) (k2. (both k1 k2))) (op_kept_k2 j z q r j' z' q' r'
-  o0 o1 o2 o3 o4 o5 o6 o7)))) (op_kept_k1 j z q r j' z' q' r' o0 o1 o2 o3 o4 o5 o6 o7)))) (both (assume (And (IsNum7
-  j) (OpSucc z q r)) (h_1345. (both (classical (IsNum7 j') (assume (Not (IsNum7 j')) (n_1346. (mp (assume (IsNum7 j)
-  (h_1352. (mp n_1346 (mp (left n7) h_1352)))) (left h_1345))))) (mp (right (right (right (right (right (right (right
-  g))))))) (right h_1345))))) (assume (And (IsNum7 j') (OpSucc z' q' r')) (h_1399. (both (classical (IsNum7 j)
-  (assume (Not (IsNum7 j)) (n_1400. (mp (assume (IsNum7 j') (h_1406. (mp n_1400 (mp (right n7) h_1406)))) (left
-  h_1399))))) (mp (right (right (right (right (right (right (right b))))))) (right h_1399))))))))) (both (assume (And
-  (IsNum6 j) (OpSame z q r)) (h_1209. (both (classical (IsNum6 j') (assume (Not (IsNum6 j')) (n_1210. (mp (assume
-  (IsNum6 j) (h_1216. (mp n_1210 (mp (left n6) h_1216)))) (left h_1209))))) (mp (left (right (right (right (right
-  (right (right g))))))) (right h_1209))))) (assume (And (IsNum6 j') (OpSame z' q' r')) (h_1263. (both (classical
-  (IsNum6 j) (assume (Not (IsNum6 j)) (n_1264. (mp (assume (IsNum6 j') (h_1270. (mp n_1264 (mp (right n6) h_1270))))
-  (left h_1263))))) (mp (left (right (right (right (right (right (right b))))))) (right h_1263))))))) ;
+  (IsNum7 j) (OpSucc z q r)) (And (IsNum7 j') (OpSucc z' q' r'))) (o7. (or8_same (And (IsNum0 j) (OpMinus z q r))
+  (And (IsNum0 j') (OpMinus z' q' r')) (And (IsNum1 j) (OpProduct z q r)) (And (IsNum1 j') (OpProduct z' q' r')) (And
+  (IsNum2 j) (OpMember z q r)) (And (IsNum2 j') (OpMember z' q' r')) (And (IsNum3 j) (OpDomain z q r)) (And (IsNum3
+  j') (OpDomain z' q' r')) (And (IsNum4 j) (OpLift z q r)) (And (IsNum4 j') (OpLift z' q' r')) (And (IsNum5 j)
+  (OpLast z q r)) (And (IsNum5 j') (OpLast z' q' r')) (And (IsNum6 j) (OpSame z q r)) (And (IsNum6 j') (OpSame z' q'
+  r')) (And (IsNum7 j) (OpSucc z q r)) (And (IsNum7 j') (OpSucc z' q' r')) o0 o1 o2 o3 o4 o5 o6 o7))) (both (assume
+  (And (IsNum7 j) (OpSucc z q r)) (h_1345. (both (classical (IsNum7 j') (assume (Not (IsNum7 j')) (n_1346. (mp
+  (assume (IsNum7 j) (h_1352. (mp n_1346 (mp (left n7) h_1352)))) (left h_1345))))) (mp (right (right (right (right
+  (right (right (right g))))))) (right h_1345))))) (assume (And (IsNum7 j') (OpSucc z' q' r')) (h_1399. (both
+  (classical (IsNum7 j) (assume (Not (IsNum7 j)) (n_1400. (mp (assume (IsNum7 j') (h_1406. (mp n_1400 (mp (right n7)
+  h_1406)))) (left h_1399))))) (mp (right (right (right (right (right (right (right b))))))) (right h_1399)))))))))
+  (both (assume (And (IsNum6 j) (OpSame z q r)) (h_1209. (both (classical (IsNum6 j') (assume (Not (IsNum6 j'))
+  (n_1210. (mp (assume (IsNum6 j) (h_1216. (mp n_1210 (mp (left n6) h_1216)))) (left h_1209))))) (mp (left (right
+  (right (right (right (right (right g))))))) (right h_1209))))) (assume (And (IsNum6 j') (OpSame z' q' r')) (h_1263.
+  (both (classical (IsNum6 j) (assume (Not (IsNum6 j)) (n_1264. (mp (assume (IsNum6 j') (h_1270. (mp n_1264 (mp
+  (right n6) h_1270)))) (left h_1263))))) (mp (left (right (right (right (right (right (right b))))))) (right
+  h_1263))))))) ;
 Schema op_kept_rest' (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (g : (And
   (Implies (OpMinus z q r) (OpMinus z' q' r')) (And (Implies (OpProduct z q r) (OpProduct z' q' r')) (And (Implies
   (OpMember z q r) (OpMember z' q' r')) (And (Implies (OpDomain z q r) (OpDomain z' q' r')) (And (Implies (OpLift z q
