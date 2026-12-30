@@ -1,0 +1,393 @@
+theory MKTD1A;
+use "mktd1/library/ordinal_operations.ML";
+use "mktd1/theories/ordinal_iteration.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+use "mktd1/theories/ordinal_products.mktd1";
+# Powers of ordinals: a ^ b = 1 U U {(a ^ c) * a | c in b}. The exponent 0 gives 1 for every base. The base 0 gives 0 ^ b = 1
+# for every b, so the laws of the successor and of limits ask for a nonempty base; the laws of exponents hold for all.
+section "Powers of ordinals";
+
+lemma lem_ordinal_power_map_value : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) = OrdProd(x, a))
+proof
+  take a; assume h : a in ON;
+  have s : forall b. b in ON --> (OrdPowerMap(a))(b) = OrdProd(b, a) proof
+    take b; assume o : b in ON;
+    note t = in_set (use (thm_ordinal_product_in_on [b, a]) (andI o h));
+    note m = bwd (elem def_ordinal_power_map [a] [(b, OrdProd(b, a))]) (andI (use (lem_dunaev_pair_set [b, OrdProd(b, a)]) (andI (in_set o) t)) (exI {exists x. x in ON /\ (b, OrdProd(b, a)) = (x, OrdProd(x, a))} [b] (andI o (refl [(b, OrdProd(b, a))]))));
+    have u : forall z. (b, z) in OrdPowerMap(a) --> z = OrdProd(b, a) proof
+      take z; assume n : (b, z) in OrdPowerMap(a);
+      obtain y where q : y in ON /\ (b, z) = (y, OrdProd(y, a)) by andE2 (fwd (elem def_ordinal_power_map [a] [(b, z)]) n);
+      note e = use (thm_dunaev_opair_injective [b, z, y, OrdProd(y, a)]) (andE2 q);
+      show z = OrdProd(b, a) by rewrite [andE1 e] (andE2 e);
+    qed;
+    show (OrdPowerMap(a))(b) = OrdProd(b, a) by use (lem_eval_unique_pair [OrdPowerMap(a), b, OrdProd(b, a)]) (andI m (andI t u));
+  qed;
+  show forall x. x in ON --> (OrdPowerMap(a))(x) = OrdProd(x, a) by s;
+qed;
+
+lemma lem_ordinal_power_map_closed : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) in ON)
+proof
+  take a; assume h : a in ON;
+  show forall x. x in ON --> (OrdPowerMap(a))(x) in ON proof
+    take x; assume o : x in ON;
+    show (OrdPowerMap(a))(x) in ON by rewrite [use (inst (use (lem_ordinal_power_map_value [a]) h) [x]) o] (use (thm_ordinal_product_in_on [x, a]) (andI o h));
+  qed;
+qed;
+
+lemma thm_ordinal_power_in_on : forall a b. a in ON /\ b in ON --> OrdPow(a, b) in ON
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  show OrdPow(a, b) in ON by rewrite [unfold def_ordinal_power [a, b]] (use (inst (use (use (thm_ordinal_iteration_in_on [OrdPowerMap(a), 0 u+ {0}]) lem_one_ordinal) (use (lem_ordinal_power_map_closed [a]) (andE1 h))) [b]) (andE2 h));
+qed;
+
+abbrevFm Step (a b z) := z in 0 u+ {0} \/ (exists c. c in b /\ z in OrdProd(OrdPow(a, c), a));
+abbrevFm Raw (a b z) := z in 0 u+ {0} \/ (exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c)));
+lemma thm_ordinal_power_one_step : forall a b. a in ON /\ b in ON --> (forall z. z in OrdPow(a, b) <--> Step(a, b, z))
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  note r = use (inst (use (use (thm_ordinal_iteration_members [OrdPowerMap(a), 0 u+ {0}]) lem_one_ordinal) (use (lem_ordinal_power_map_closed [a]) (andE1 h))) [b]) (andE2 h);
+  have v : forall c. c in b --> (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c)) = OrdProd(OrdPow(a, c), a) proof
+    take c; assume m : c in b;
+    show (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c)) = OrdProd(OrdPow(a, c), a) by rewrite [eqSym (unfold def_ordinal_power [a, c])] (use (inst (use (lem_ordinal_power_map_value [a]) (andE1 h)) [OrdPow(a, c)]) (use (thm_ordinal_power_in_on [a, c]) (andI (andE1 h) (use (use (lem_ordinal_below [b, c]) (andE2 h)) m))));
+  qed;
+  show forall z. z in OrdPow(a, b) <--> Step(a, b, z) proof
+    take z;
+    have l : z in OrdPow(a, b) --> Step(a, b, z) proof
+      assume n : z in OrdPow(a, b);
+      have e : (exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c))) --> Step(a, b, z) proof
+        assume i : exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c));
+        obtain d where q : d in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(d)) by i;
+        show Step(a, b, z) by orI2 {z in 0 u+ {0}} (exI {exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)} [d] (andI (andE1 q) (subE (eqSub1 (use (inst v [d]) (andE1 q))) (andE2 q))));
+      qed;
+      have f : z in 0 u+ {0} --> Step(a, b, z) proof
+        assume i : z in 0 u+ {0};
+        show Step(a, b, z) by orI1 {exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)} i;
+      qed;
+      show Step(a, b, z) by orE (fwd (inst r [z]) (subE (eqSub1 (unfold def_ordinal_power [a, b])) n)) f e;
+    qed;
+    have s : Step(a, b, z) --> z in OrdPow(a, b) proof
+      assume n : Step(a, b, z);
+      have e : (exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)) --> Raw(a, b, z) proof
+        assume i : exists c. c in b /\ z in OrdProd(OrdPow(a, c), a);
+        obtain d where q : d in b /\ z in OrdProd(OrdPow(a, d), a) by i;
+        show Raw(a, b, z) by orI2 {z in 0 u+ {0}} (exI {exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c))} [d] (andI (andE1 q) (subE (eqSub2 (use (inst v [d]) (andE1 q))) (andE2 q))));
+      qed;
+      have f : z in 0 u+ {0} --> Raw(a, b, z) proof
+        assume i : z in 0 u+ {0};
+        show Raw(a, b, z) by orI1 {exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c))} i;
+      qed;
+      show z in OrdPow(a, b) by subE (eqSub2 (unfold def_ordinal_power [a, b])) (bwd (inst r [z]) (orE n f e));
+    qed;
+    show z in OrdPow(a, b) <--> Step(a, b, z) by iff l s;
+  qed;
+qed;
+
+lemma thm_ordinal_power_positive : forall a b. a in ON /\ b in ON --> 0 in OrdPow(a, b)
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  show 0 in OrdPow(a, b) by bwd (inst (use (thm_ordinal_power_one_step [a, b]) h) [0]) (orI1 {exists c. c in b /\ 0 in OrdProd(OrdPow(a, c), a)} lem_zero_in_one);
+qed;
+
+lemma lem_ordinal_power_step : forall a b c. a in ON /\ b in ON --> c in b --> OrdProd(OrdPow(a, c), a) c= OrdPow(a, b)
+proof
+  take a b d; assume h : a in ON /\ b in ON; assume m : d in b;
+  have s : forall z. z in OrdProd(OrdPow(a, d), a) --> z in OrdPow(a, b) proof
+    take z; assume n : z in OrdProd(OrdPow(a, d), a);
+    show z in OrdPow(a, b) by bwd (inst (use (thm_ordinal_power_one_step [a, b]) h) [z]) (orI2 {z in 0 u+ {0}} (exI {exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)} [d] (andI m n)));
+  qed;
+  show OrdProd(OrdPow(a, d), a) c= OrdPow(a, b) by subI s;
+qed;
+
+# To show that a ^ b is a subclass of X it is enough that X contains 0 and each (a ^ d) * a.
+lemma lem_ordinal_power_least : forall a b X. a in ON /\ b in ON --> 0 in X --> (forall d. d in b --> OrdProd(OrdPow(a, d), a) c= X) --> OrdPow(a, b) c= X
+proof
+  take a b X; assume h : a in ON /\ b in ON; assume o : 0 in X; assume t : forall d. d in b --> OrdProd(OrdPow(a, d), a) c= X;
+  have r : forall z. z in OrdPow(a, b) --> z in X proof
+    take z; assume m : z in OrdPow(a, b);
+    have l : z in 0 u+ {0} --> z in X proof
+      assume n : z in 0 u+ {0};
+      show z in X by rewrite [use (lem_member_of_one [z]) n] o;
+    qed;
+    have e : (exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)) --> z in X proof
+      assume n : exists c. c in b /\ z in OrdProd(OrdPow(a, c), a);
+      obtain u where q : u in b /\ z in OrdProd(OrdPow(a, u), a) by n;
+      show z in X by subE (use (inst t [u]) (andE1 q)) (andE2 q);
+    qed;
+    show z in X by orE (fwd (inst (use (thm_ordinal_power_one_step [a, b]) h) [z]) m) l e;
+  qed;
+  show OrdPow(a, b) c= X by subI r;
+qed;
+
+lemma lem_ordinal_power_contains_one : forall a b. a in ON /\ b in ON --> 0 u+ {0} c= OrdPow(a, b)
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  show 0 u+ {0} c= OrdPow(a, b) by use (use (thm_ordinal_successor_subclass [0, OrdPow(a, b)]) (andI lem_zero_ordinal (use (thm_ordinal_power_in_on [a, b]) h))) (use (thm_ordinal_power_positive [a, b]) h);
+qed;
+
+lemma thm_ordinal_power_zero : forall a. a in ON --> OrdPow(a, 0) = 0 u+ {0}
+proof
+  take a; assume h : a in ON;
+  note k = andI h lem_zero_ordinal;
+  have t : forall d. d in 0 --> OrdProd(OrdPow(a, d), a) c= 0 u+ {0} proof
+    take d; assume m : d in 0;
+    show OrdProd(OrdPow(a, d), a) c= 0 u+ {0} by botE (negE (lem_empty_set_has_no_member [d]) m);
+  qed;
+  show OrdPow(a, 0) = 0 u+ {0} by eqI (use (use (use (lem_ordinal_power_least [a, 0, 0 u+ {0}]) k) lem_zero_in_one) t) (use (lem_ordinal_power_contains_one [a, 0]) k);
+qed;
+
+lemma thm_ordinal_power_successor : forall a b. a in ON /\ b in ON --> 0 in a --> OrdPow(a, b u+ {b}) = OrdProd(OrdPow(a, b), a)
+proof
+  take a b; assume h : a in ON /\ b in ON; assume z : 0 in a;
+  note o = use (thm_ordinal_power_in_on [a, b]) h;
+  note p = andI o (andE1 h);
+  note k = andI (andE1 h) (use (lem_ordinal_successor [b]) (andE2 h));
+  have t : forall d. d in b u+ {b} --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) proof
+    take d; assume m : d in b u+ {b};
+    have l : d in b --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) proof
+      assume n : d in b;
+      note q = use (use (lem_ordinal_power_step [a, b, d]) h) n;
+      have r : forall x. x in OrdProd(OrdPow(a, d), a) --> x in OrdProd(OrdPow(a, b), a) proof
+        take x; assume i : x in OrdProd(OrdPow(a, d), a);
+        show x in OrdProd(OrdPow(a, b), a) by subE (use (use (thm_ordinal_product_contains_left [OrdPow(a, b), a]) p) z) (subE q i);
+      qed;
+      show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) by subI r;
+    qed;
+    have e : d = b --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) proof
+      assume n : d = b;
+      show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) by rewrite [n] (eqSub1 (refl [OrdProd(OrdPow(a, b), a)]));
+    qed;
+    show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), a) by orE (use (thm_successor_member_cases [b, d]) m) l e;
+  qed;
+  note q = use (use (use (thm_ordinal_product_positive [OrdPow(a, b), a]) p) (use (thm_ordinal_power_positive [a, b]) h)) z;
+  show OrdPow(a, b u+ {b}) = OrdProd(OrdPow(a, b), a) by eqI (use (use (use (lem_ordinal_power_least [a, b u+ {b}, OrdProd(OrdPow(a, b), a)]) k) q) t) (use (use (lem_ordinal_power_step [a, b u+ {b}, b]) k) (use (thm_in_own_successor [b]) (in_set (andE2 h))));
+qed;
+
+lemma thm_ordinal_power_one : forall a. a in ON --> 0 in a --> OrdPow(a, 0 u+ {0}) = a
+proof
+  take a; assume h : a in ON; assume z : 0 in a;
+  have e : OrdProd(OrdPow(a, 0), a) = a by rewrite [use (thm_ordinal_power_zero [a]) h] (use (thm_ordinal_one_product [a]) h);
+  show OrdPow(a, 0 u+ {0}) = a by eqTrans (use (use (thm_ordinal_power_successor [a, 0]) (andI h lem_zero_ordinal)) z) e;
+qed;
+
+abbrevTerm Ones := {t | OrdPow(0 u+ {0}, t) = 0 u+ {0}};
+lemma thm_ordinal_one_power : forall b. b in ON --> OrdPow(0 u+ {0}, b) = 0 u+ {0}
+proof
+  have s : forall k. k in ON --> (forall z. z in k --> z in Ones) --> k in Ones proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Ones;
+    note p = andI lem_one_ordinal m;
+    have t : forall d. d in k --> OrdProd(OrdPow(0 u+ {0}, d), 0 u+ {0}) c= 0 u+ {0} proof
+      take d; assume n : d in k;
+      have e : OrdProd(OrdPow(0 u+ {0}, d), 0 u+ {0}) = 0 u+ {0} by rewrite [andE2 (fwd (compr [Ones] [d]) (use (inst i [d]) n))] (use (thm_ordinal_product_one [0 u+ {0}]) lem_one_ordinal);
+      show OrdProd(OrdPow(0 u+ {0}, d), 0 u+ {0}) c= 0 u+ {0} by eqSub1 e;
+    qed;
+    show k in Ones by bwd (compr [Ones] [k]) (andI (in_set m) (eqI (use (use (use (lem_ordinal_power_least [0 u+ {0}, k, 0 u+ {0}]) p) lem_zero_in_one) t) (use (lem_ordinal_power_contains_one [0 u+ {0}, k]) p)));
+  qed;
+  show forall b. b in ON --> OrdPow(0 u+ {0}, b) = 0 u+ {0} proof
+    take b; assume m : b in ON;
+    show OrdPow(0 u+ {0}, b) = 0 u+ {0} by andE2 (fwd (compr [Ones] [b]) (subE (use (lem_ordinal_induction [Ones]) s) m));
+  qed;
+qed;
+
+lemma thm_ordinal_power_right_weakly_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> b c= c --> OrdPow(a, b) c= OrdPow(a, c)
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume s : b c= c;
+  note k = andI (andE1 (andE1 h)) (andE2 h);
+  have t : forall d. d in b --> OrdProd(OrdPow(a, d), a) c= OrdPow(a, c) proof
+    take d; assume m : d in b;
+    show OrdProd(OrdPow(a, d), a) c= OrdPow(a, c) by use (use (lem_ordinal_power_step [a, c, d]) k) (subE s m);
+  qed;
+  show OrdPow(a, b) c= OrdPow(a, c) by use (use (use (lem_ordinal_power_least [a, b, OrdPow(a, c)]) (andE1 h)) (use (thm_ordinal_power_positive [a, c]) k)) t;
+qed;
+
+lemma lem_ordinal_power_less : forall a b c. a in ON /\ b in ON --> 0 u+ {0} in a --> c in b --> OrdPow(a, c) in OrdPow(a, b)
+proof
+  take a b c; assume h : a in ON /\ b in ON; assume o : 0 u+ {0} in a; assume m : c in b;
+  note k = andI (andE1 h) (use (use (lem_ordinal_below [b, c]) (andE2 h)) m);
+  note p = use (thm_ordinal_power_in_on [a, c]) k;
+  have q : OrdPow(a, c) in OrdProd(OrdPow(a, c), a) by rewrite [use (thm_ordinal_product_one [OrdPow(a, c)]) p] (use (use (use (lem_ordinal_product_start [OrdPow(a, c), a, 0 u+ {0}]) (andI p (andE1 h))) (use (thm_ordinal_power_positive [a, c]) k)) o);
+  show OrdPow(a, c) in OrdPow(a, b) by subE (use (use (lem_ordinal_power_step [a, b, c]) h) m) q;
+qed;
+
+lemma thm_ordinal_power_right_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> 0 u+ {0} in a --> b in c --> OrdPow(a, b) in OrdPow(a, c)
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  show 0 u+ {0} in a --> b in c --> OrdPow(a, b) in OrdPow(a, c) by use (lem_ordinal_power_less [a, c, b]) (andI (andE1 (andE1 h)) (andE2 h));
+qed;
+
+lemma thm_ordinal_power_left_cancellation : forall a b c. (a in ON /\ b in ON) /\ c in ON --> 0 u+ {0} in a --> OrdPow(a, b) = OrdPow(a, c) --> b = c
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume z : 0 u+ {0} in a; assume e : OrdPow(a, b) = OrdPow(a, c);
+  have l : b in c --> Bot proof
+    assume m : b in c;
+    show Bot by negE (use (lem_not_in_subclass [OrdPow(a, c), OrdPow(a, b)]) (use (use (use (lem_ordinal_power_less [a, c, b]) (andI (andE1 (andE1 h)) (andE2 h))) z) m)) (eqSub2 e);
+  qed;
+  have r : c in b --> Bot proof
+    assume m : c in b;
+    show Bot by negE (use (lem_not_in_subclass [OrdPow(a, b), OrdPow(a, c)]) (use (use (use (lem_ordinal_power_less [a, b, c]) (andE1 h)) z) m)) (eqSub1 e);
+  qed;
+  show b = c by use (use (use (lem_equal_if_not_less [b, c]) (andI (andE2 (andE1 h)) (andE2 h))) (negI l)) (negI r);
+qed;
+
+abbrevTerm Mono (a b) := {t | OrdPow(a, t) c= OrdPow(b, t)};
+lemma thm_ordinal_power_left_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> a c= b --> OrdPow(a, c) c= OrdPow(b, c)
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume l : a c= b;
+  note ha = andE1 (andE1 h);
+  note hb = andE2 (andE1 h);
+  have s : forall k. k in ON --> (forall z. z in k --> z in Mono(a, b)) --> k in Mono(a, b) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Mono(a, b);
+    note q = andI hb m;
+    have t : forall d. d in k --> OrdProd(OrdPow(a, d), a) c= OrdPow(b, k) proof
+      take d; assume n : d in k;
+      note o = use (use (lem_ordinal_below [k, d]) m) n;
+      note pa = use (thm_ordinal_power_in_on [a, d]) (andI ha o);
+      note pb = use (thm_ordinal_power_in_on [b, d]) (andI hb o);
+      note u = use (use (thm_ordinal_product_left_monotone [OrdPow(a, d), OrdPow(b, d), a]) (andI (andI pa pb) ha)) (andE2 (fwd (compr [Mono(a, b)] [d]) (use (inst i [d]) n)));
+      note v = use (use (thm_ordinal_product_right_weakly_monotone [OrdPow(b, d), a, b]) (andI (andI pb ha) hb)) l;
+      note w = use (use (lem_ordinal_power_step [b, k, d]) q) n;
+      have r : forall x. x in OrdProd(OrdPow(a, d), a) --> x in OrdPow(b, k) proof
+        take x; assume j : x in OrdProd(OrdPow(a, d), a);
+        show x in OrdPow(b, k) by subE w (subE v (subE u j));
+      qed;
+      show OrdProd(OrdPow(a, d), a) c= OrdPow(b, k) by subI r;
+    qed;
+    show k in Mono(a, b) by bwd (compr [Mono(a, b)] [k]) (andI (in_set m) (use (use (use (lem_ordinal_power_least [a, k, OrdPow(b, k)]) (andI ha m)) (use (thm_ordinal_power_positive [b, k]) q)) t));
+  qed;
+  show OrdPow(a, c) c= OrdPow(b, c) by andE2 (fwd (compr [Mono(a, b)] [c]) (subE (use (lem_ordinal_induction [Mono(a, b)]) s) (andE2 h)));
+qed;
+
+abbrevTerm Below (a) := {t | t c= OrdPow(a, t)};
+lemma thm_ordinal_power_contains_exponent : forall a b. a in ON /\ b in ON --> 0 u+ {0} in a --> b c= OrdPow(a, b)
+proof
+  take a b; assume h : a in ON /\ b in ON; assume z : 0 u+ {0} in a;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Below(a)) --> k in Below(a) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Below(a);
+    note p = andI (andE1 h) m;
+    have r : forall d. d in k --> d in OrdPow(a, k) proof
+      take d; assume n : d in k;
+      show d in OrdPow(a, k) by use (use (use (lem_ordinal_under_member [d, OrdPow(a, d), OrdPow(a, k)]) (andI (use (use (lem_ordinal_below [k, d]) m) n) (use (thm_ordinal_power_in_on [a, k]) p))) (andE2 (fwd (compr [Below(a)] [d]) (use (inst i [d]) n)))) (use (use (use (lem_ordinal_power_less [a, k, d]) p) z) n);
+    qed;
+    show k in Below(a) by bwd (compr [Below(a)] [k]) (andI (in_set m) (subI r));
+  qed;
+  show b c= OrdPow(a, b) by andE2 (fwd (compr [Below(a)] [b]) (subE (use (lem_ordinal_induction [Below(a)]) s) (andE2 h)));
+qed;
+
+abbrevTerm SumLaw (a b) := {t | OrdPow(a, OrdSum(b, t)) = OrdProd(OrdPow(a, b), OrdPow(a, t))};
+lemma thm_ordinal_power_of_sum : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdPow(a, OrdSum(b, c)) = OrdProd(OrdPow(a, b), OrdPow(a, c))
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  note ha = andE1 (andE1 h);
+  note ab = use (thm_ordinal_power_in_on [a, b]) (andE1 h);
+  have s : forall k. k in ON --> (forall z. z in k --> z in SumLaw(a, b)) --> k in SumLaw(a, b) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in SumLaw(a, b);
+    note bk = andI (andE2 (andE1 h)) m;
+    note ak = andI ha m;
+    note p = andI ha (use (thm_ordinal_sum_in_on [b, k]) bk);
+    note q = andI ab (use (thm_ordinal_power_in_on [a, k]) ak);
+    note o = use (thm_ordinal_power_positive [a, k]) ak;
+    # a ^ (b + e) * a = a ^ b * (a ^ e * a)
+    have g : forall e. e in k --> OrdProd(OrdPow(a, OrdSum(b, e)), a) = OrdProd(OrdPow(a, b), OrdProd(OrdPow(a, e), a)) proof
+      take e; assume n : e in k;
+      show OrdProd(OrdPow(a, OrdSum(b, e)), a) = OrdProd(OrdPow(a, b), OrdProd(OrdPow(a, e), a)) by rewrite [andE2 (fwd (compr [SumLaw(a, b)] [e]) (use (inst i [e]) n))] (use (thm_ordinal_product_associative [OrdPow(a, b), OrdPow(a, e), a]) (andI (andI ab (use (thm_ordinal_power_in_on [a, e]) (andI ha (use (use (lem_ordinal_below [k, e]) m) n)))) ha));
+    qed;
+    have t : forall d. d in OrdSum(b, k) --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) proof
+      take d; assume n : d in OrdSum(b, k);
+      have f : d in b --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) proof
+        assume x : d in b;
+        note u = use (use (lem_ordinal_power_step [a, b, d]) (andE1 h)) x;
+        have v : forall y. y in OrdProd(OrdPow(a, d), a) --> y in OrdProd(OrdPow(a, b), OrdPow(a, k)) proof
+          take y; assume j : y in OrdProd(OrdPow(a, d), a);
+          show y in OrdProd(OrdPow(a, b), OrdPow(a, k)) by subE (use (use (thm_ordinal_product_contains_left [OrdPow(a, b), OrdPow(a, k)]) q) o) (subE u j);
+        qed;
+        show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) by subI v;
+      qed;
+      have y : (exists c. c in k /\ d = OrdSum(b, c)) --> OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) proof
+        assume x : exists c. c in k /\ d = OrdSum(b, c);
+        obtain e where u : e in k /\ d = OrdSum(b, e) by x;
+        note ae = use (thm_ordinal_product_in_on [OrdPow(a, e), a]) (andI (use (thm_ordinal_power_in_on [a, e]) (andI ha (use (use (lem_ordinal_below [k, e]) m) (andE1 u)))) ha);
+        note w = use (use (thm_ordinal_product_right_weakly_monotone [OrdPow(a, b), OrdProd(OrdPow(a, e), a), OrdPow(a, k)]) (andI (andI ab ae) (andE2 q))) (use (use (lem_ordinal_power_step [a, k, e]) ak) (andE1 u));
+        have v : OrdProd(OrdPow(a, OrdSum(b, e)), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) by rewrite [use (inst g [e]) (andE1 u)] w;
+        show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) by rewrite [andE2 u] v;
+      qed;
+      show OrdProd(OrdPow(a, d), a) c= OrdProd(OrdPow(a, b), OrdPow(a, k)) by orE (fwd (inst (use (thm_ordinal_sum_members [b, k]) bk) [d]) n) f y;
+    qed;
+    have w : forall d. d in OrdPow(a, k) --> (forall r. r in OrdPow(a, b) --> OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k))) proof
+      take d; assume n : d in OrdPow(a, k);
+      show forall r. r in OrdPow(a, b) --> OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) proof
+        take r; assume j : r in OrdPow(a, b);
+        have f : d in 0 u+ {0} --> OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) proof
+          assume x : d in 0 u+ {0};
+          note u = subE (use (use (thm_ordinal_power_right_weakly_monotone [a, b, OrdSum(b, k)]) (andI (andE1 h) (andE2 p))) (use (thm_ordinal_sum_contains_left [b, k]) bk)) j;
+          have v : OrdSum(0, r) in OrdPow(a, OrdSum(b, k)) by rewrite [use (thm_ordinal_zero_sum [r]) (use (use (lem_ordinal_below [OrdPow(a, b), r]) ab) j)] u;
+          have w : OrdSum(OrdProd(OrdPow(a, b), 0), r) in OrdPow(a, OrdSum(b, k)) by rewrite [use (thm_ordinal_product_zero [OrdPow(a, b)]) ab] v;
+          show OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) by rewrite [use (lem_member_of_one [d]) x] w;
+        qed;
+        have y : (exists c. c in k /\ d in OrdProd(OrdPow(a, c), a)) --> OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) proof
+          assume x : exists c. c in k /\ d in OrdProd(OrdPow(a, c), a);
+          obtain e where u : e in k /\ d in OrdProd(OrdPow(a, e), a) by x;
+          note ae = use (thm_ordinal_product_in_on [OrdPow(a, e), a]) (andI (use (thm_ordinal_power_in_on [a, e]) (andI ha (use (use (lem_ordinal_below [k, e]) m) (andE1 u)))) ha);
+          note v = use (use (use (lem_ordinal_product_place [OrdPow(a, b), OrdProd(OrdPow(a, e), a), d, r]) (andI ab ae)) (andE2 u)) j;
+          show OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) by subE (use (use (lem_ordinal_power_step [a, OrdSum(b, k), OrdSum(b, e)]) p) (use (use (lem_ordinal_sum_member_right [b, k, e]) bk) (andE1 u))) (subE (eqSub2 (use (inst g [e]) (andE1 u))) v);
+        qed;
+        show OrdSum(OrdProd(OrdPow(a, b), d), r) in OrdPow(a, OrdSum(b, k)) by orE (fwd (inst (use (thm_ordinal_power_one_step [a, k]) ak) [d]) n) f y;
+      qed;
+    qed;
+    note z = use (use (use (thm_ordinal_product_positive [OrdPow(a, b), OrdPow(a, k)]) q) (use (thm_ordinal_power_positive [a, b]) (andE1 h))) o;
+    show k in SumLaw(a, b) by bwd (compr [SumLaw(a, b)] [k]) (andI (in_set m) (eqI (use (use (use (lem_ordinal_power_least [a, OrdSum(b, k), OrdProd(OrdPow(a, b), OrdPow(a, k))]) p) z) t) (use (use (lem_ordinal_product_least [OrdPow(a, b), OrdPow(a, k), OrdPow(a, OrdSum(b, k))]) q) w)));
+  qed;
+  show OrdPow(a, OrdSum(b, c)) = OrdProd(OrdPow(a, b), OrdPow(a, c)) by andE2 (fwd (compr [SumLaw(a, b)] [c]) (subE (use (lem_ordinal_induction [SumLaw(a, b)]) s) (andE2 h)));
+qed;
+
+abbrevTerm ProductLaw (a b) := {t | OrdPow(a, OrdProd(b, t)) = OrdPow(OrdPow(a, b), t)};
+lemma thm_ordinal_power_of_product : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdPow(a, OrdProd(b, c)) = OrdPow(OrdPow(a, b), c)
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  note ha = andE1 (andE1 h);
+  note hb = andE2 (andE1 h);
+  note ab = use (thm_ordinal_power_in_on [a, b]) (andE1 h);
+  have s : forall k. k in ON --> (forall z. z in k --> z in ProductLaw(a, b)) --> k in ProductLaw(a, b) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in ProductLaw(a, b);
+    note bk = andI hb m;
+    note p = andI ha (use (thm_ordinal_product_in_on [b, k]) bk);
+    note q = andI ab m;
+    have be : forall e. e in k --> OrdProd(b, e) in ON proof
+      take e; assume n : e in k;
+      show OrdProd(b, e) in ON by use (thm_ordinal_product_in_on [b, e]) (andI hb (use (use (lem_ordinal_below [k, e]) m) n));
+    qed;
+    # a ^ (b e) * a ^ b is the step from e in the power (a ^ b) ^ k
+    have g : forall e. e in k --> OrdProd(OrdPow(a, OrdProd(b, e)), OrdPow(a, b)) c= OrdPow(OrdPow(a, b), k) proof
+      take e; assume n : e in k;
+      show OrdProd(OrdPow(a, OrdProd(b, e)), OrdPow(a, b)) c= OrdPow(OrdPow(a, b), k) by rewrite [andE2 (fwd (compr [ProductLaw(a, b)] [e]) (use (inst i [e]) n))] (use (use (lem_ordinal_power_step [OrdPow(a, b), k, e]) q) n);
+    qed;
+    have t : forall d. d in OrdProd(b, k) --> OrdProd(OrdPow(a, d), a) c= OrdPow(OrdPow(a, b), k) proof
+      take d; assume n : d in OrdProd(b, k);
+      obtain e where u : e in k /\ (exists v. v in b /\ d = OrdSum(OrdProd(b, e), v)) by use (use (lem_ordinal_product_split [b, k, d]) bk) n;
+      obtain f where v : f in b /\ d = OrdSum(OrdProd(b, e), f) by andE2 u;
+      note eo = use (inst be [e]) (andE1 u);
+      note fo = use (use (lem_ordinal_below [b, f]) hb) (andE1 v);
+      note pe = use (thm_ordinal_power_in_on [a, OrdProd(b, e)]) (andI ha eo);
+      note pf = use (thm_ordinal_power_in_on [a, f]) (andI ha fo);
+      have w : OrdProd(OrdPow(a, OrdSum(OrdProd(b, e), f)), a) = OrdProd(OrdPow(a, OrdProd(b, e)), OrdProd(OrdPow(a, f), a)) by rewrite [use (thm_ordinal_power_of_sum [a, OrdProd(b, e), f]) (andI (andI ha eo) fo)] (use (thm_ordinal_product_associative [OrdPow(a, OrdProd(b, e)), OrdPow(a, f), a]) (andI (andI pe pf) ha));
+      note x = use (use (thm_ordinal_product_right_weakly_monotone [OrdPow(a, OrdProd(b, e)), OrdProd(OrdPow(a, f), a), OrdPow(a, b)]) (andI (andI pe (use (thm_ordinal_product_in_on [OrdPow(a, f), a]) (andI pf ha))) ab)) (use (use (lem_ordinal_power_step [a, b, f]) (andE1 h)) (andE1 v));
+      have r : forall y. y in OrdProd(OrdPow(a, d), a) --> y in OrdPow(OrdPow(a, b), k) proof
+        take y; assume j : y in OrdProd(OrdPow(a, d), a);
+        have l : y in OrdProd(OrdPow(a, OrdSum(OrdProd(b, e), f)), a) by rewrite [eqSym (andE2 v)] j;
+        show y in OrdPow(OrdPow(a, b), k) by subE (use (inst g [e]) (andE1 u)) (subE x (subE (eqSub1 w) l));
+      qed;
+      show OrdProd(OrdPow(a, d), a) c= OrdPow(OrdPow(a, b), k) by subI r;
+    qed;
+    have w : forall d. d in k --> OrdProd(OrdPow(OrdPow(a, b), d), OrdPow(a, b)) c= OrdPow(a, OrdProd(b, k)) proof
+      take d; assume n : d in k;
+      note o = use (use (lem_ordinal_below [k, d]) m) n;
+      note so = use (lem_ordinal_successor [d]) o;
+      note e = use (thm_ordinal_power_of_sum [a, OrdProd(b, d), b]) (andI (andI ha (use (inst be [d]) n)) hb);
+      note l = use (use (thm_ordinal_product_right_weakly_monotone [b, d u+ {d}, k]) (andI (andI hb so) m)) (use (use (thm_ordinal_successor_subclass [d, k]) (andI o m)) n);
+      note x = use (use (thm_ordinal_power_right_weakly_monotone [a, OrdProd(b, d u+ {d}), OrdProd(b, k)]) (andI (andI ha (use (thm_ordinal_product_in_on [b, d u+ {d}]) (andI hb so))) (andE2 p))) l;
+      have y : OrdPow(a, OrdSum(OrdProd(b, d), b)) c= OrdPow(a, OrdProd(b, k)) by rewrite [eqSym (use (thm_ordinal_product_successor [b, d]) (andI hb o))] x;
+      have z : OrdProd(OrdPow(a, OrdProd(b, d)), OrdPow(a, b)) c= OrdPow(a, OrdProd(b, k)) by rewrite [eqSym e] y;
+      show OrdProd(OrdPow(OrdPow(a, b), d), OrdPow(a, b)) c= OrdPow(a, OrdProd(b, k)) by rewrite [eqSym (andE2 (fwd (compr [ProductLaw(a, b)] [d]) (use (inst i [d]) n)))] z;
+    qed;
+    show k in ProductLaw(a, b) by bwd (compr [ProductLaw(a, b)] [k]) (andI (in_set m) (eqI (use (use (use (lem_ordinal_power_least [a, OrdProd(b, k), OrdPow(OrdPow(a, b), k)]) p) (use (thm_ordinal_power_positive [OrdPow(a, b), k]) q)) t) (use (use (use (lem_ordinal_power_least [OrdPow(a, b), k, OrdPow(a, OrdProd(b, k))]) q) (use (thm_ordinal_power_positive [a, OrdProd(b, k)]) p)) w)));
+  qed;
+  show OrdPow(a, OrdProd(b, c)) = OrdPow(OrdPow(a, b), c) by andE2 (fwd (compr [ProductLaw(a, b)] [c]) (subE (use (lem_ordinal_induction [ProductLaw(a, b)]) s) (andE2 h)));
+qed;

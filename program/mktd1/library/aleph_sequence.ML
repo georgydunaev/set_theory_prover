@@ -183,7 +183,7 @@ in
       val mapOn = allI xv (impI (let val m = hyp [In (EVar xv) on] (In (EVar xv) on)
         in rw (eqSym (value m)) (In (app graph (EVar xv)) on) (nextOn m) end))
       val J = iteration (graph,om)
-      val closed = allE thm_ordinal_iteration_in_on [graph,om]
+      val closed = allE (Mktd1Reader.theorem "thm_ordinal_iteration_in_on") [graph,om]
       val (_,r) = dest_impl (concl closed)
       val (hMap,_) = dest_impl r
       val (mv,_) = dest_fora hMap

@@ -13,14 +13,14 @@
        inject into a member of a, and a does not inject into them.  thm_exhaustion_by_rank gives
        a x a <~ a.
    (4) A set X has the size of the ordinal |X|; a proper class has the size of every proper class. *)
-use "mktd1/library/ordinal_arithmetic_product_laws.ML";
+use "mktd1/library/ordinal_arithmetic_steps.ML";
 use "mktd1/theories/cardinal_successor.mktd1";
 use "mktd1/library/cardinal_sums.ML";
 use "mktd1/library/cardinal_squares.ML";
 structure InfiniteSquares = struct
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit
-       OrdinalProductKit CardinalKit CardinalMaps ClassProduct ClassSum
+  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
+       CardinalKit CardinalMaps ClassProduct ClassSum
 in
   (* one = succ 0 differs from 0 *)
   val zeroInOne = selfInSucc zeroSet
@@ -49,8 +49,8 @@ end
 end;
 
 local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit OrdinalSumKit
-       OrdinalProductKit CardinalKit CardinalMaps ClassProduct ClassSum InfiniteSquares
+  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
+       CardinalKit CardinalMaps ClassProduct ClassSum InfiniteSquares
   val law1 = CardinalKit.law1 and law2 = CardinalKit.law2
   fun square a = prod (a,a)
   fun infinite X = le om X
@@ -69,7 +69,7 @@ in
             val p = projections mu and q = projections mv
             val ons = at ons same
             val onA = andE1 ons and onB = andE2 ons
-            val rule = use (allE thm_ordinal_division_unique [a,CPr2 u,CPr2 v])
+            val rule = use (allE (Mktd1Reader.theorem "thm_ordinal_division_unique") [a,CPr2 u,CPr2 v])
               (andI (andI onA (inOn (#second p) onB)) (inOn (#second q) onB))
             val both_ = use (allE rule [CPr1 u,CPr1 v]) (andI (andI (#first p) (#first q)) same)
           in samePair mu mv (andE2 both_) (andE1 both_) end)))
@@ -80,10 +80,10 @@ in
       let
         val mOm = andE1 h and nv = DefGen.fresh_var ()
         val all = omegaInduction (gl_of h) nv (fn n => In (ordSum (m,n)) om)
-          (rw (eqSym (by thm_ordinal_sum_zero [omToOn mOm] [])) (In (ordSum (m,emp)) om) mOm)
+          (rw (eqSym (by (Mktd1Reader.theorem "thm_ordinal_sum_zero") [omToOn mOm] [])) (In (ordSum (m,emp)) om) mOm)
           (fn nOm => fn ih =>
             let val n = subject nOm
-            in rw (eqSym (by thm_ordinal_sum_successor [at (omToOn mOm) nOm,omToOn nOm] []))
+            in rw (eqSym (by (Mktd1Reader.theorem "thm_ordinal_sum_successor") [at (omToOn mOm) nOm,omToOn nOm] []))
                  (In (ordSum (m,succ n)) om) (succOm ih) end)
       in use (allE all [n]) (andE2 h) end))
 
@@ -92,11 +92,11 @@ in
       let
         val mOm = andE1 h and nv = DefGen.fresh_var ()
         val all = omegaInduction (gl_of h) nv (fn n => In (ordProd (m,n)) om)
-          (rw (eqSym (by thm_ordinal_product_zero [omToOn mOm] [])) (In (ordProd (m,emp)) om) (at zeroOm mOm))
+          (rw (eqSym (by (Mktd1Reader.theorem "thm_ordinal_product_zero") [omToOn mOm] [])) (In (ordProd (m,emp)) om) (at zeroOm mOm))
           (fn nOm => fn ih =>
             let val n = subject nOm
                 val sum = use (allE thm_omega_closed_under_sum [ordProd (m,n),m]) (andI ih (at mOm ih))
-            in rw (eqSym (by thm_ordinal_product_successor [at (omToOn mOm) nOm,omToOn nOm] []))
+            in rw (eqSym (by (Mktd1Reader.theorem "thm_ordinal_product_successor") [at (omToOn mOm) nOm,omToOn nOm] []))
                  (In (ordProd (m,succ n)) om) sum end)
       in use (allE all [n]) (andE2 h) end))
 

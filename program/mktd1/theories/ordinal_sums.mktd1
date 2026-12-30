@@ -1,0 +1,391 @@
+theory MKTD1A;
+use "mktd1/library/ordinal_operations.ML";
+use "mktd1/theories/ordinal_iteration.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+# Sums of ordinals. The members of a + b are the members of a and the ordinals a + c for c in b. Each law is proved from this
+# by induction on the last argument, without a split into zero, successor and limit cases.
+section "Sums of ordinals";
+
+lemma lem_ordinal_successor_map_value : forall a. a in ON --> (OrdSuccessorMap)(a) = a u+ {a}
+proof
+  take a; assume o : a in ON;
+  note t = in_set (use (lem_ordinal_successor [a]) o);
+  note m = bwd (elem def_ordinal_successor_map [] [(a, a u+ {a})]) (andI (use (lem_dunaev_pair_set [a, a u+ {a}]) (andI (in_set o) t)) (exI {exists x. x in ON /\ (a, a u+ {a}) = (x, x u+ {x})} [a] (andI o (refl [(a, a u+ {a})]))));
+  have u : forall z. (a, z) in OrdSuccessorMap --> z = a u+ {a} proof
+    take z; assume n : (a, z) in OrdSuccessorMap;
+    obtain y where q : y in ON /\ (a, z) = (y, y u+ {y}) by andE2 (fwd (elem def_ordinal_successor_map [] [(a, z)]) n);
+    note e = use (thm_dunaev_opair_injective [a, z, y, y u+ {y}]) (andE2 q);
+    show z = a u+ {a} by rewrite [andE1 e] (andE2 e);
+  qed;
+  show (OrdSuccessorMap)(a) = a u+ {a} by use (lem_eval_unique_pair [OrdSuccessorMap, a, a u+ {a}]) (andI m (andI t u));
+qed;
+
+lemma lem_ordinal_successor_map_closed : forall x. x in ON --> (OrdSuccessorMap)(x) in ON
+proof
+  take x; assume o : x in ON;
+  show (OrdSuccessorMap)(x) in ON by rewrite [use (lem_ordinal_successor_map_value [x]) o] (use (lem_ordinal_successor [x]) o);
+qed;
+
+lemma thm_ordinal_sum_in_on : forall a b. a in ON /\ b in ON --> OrdSum(a, b) in ON
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  show OrdSum(a, b) in ON by rewrite [unfold def_ordinal_sum [a, b]] (use (inst (use (use (thm_ordinal_iteration_in_on [OrdSuccessorMap, a]) (andE1 h)) lem_ordinal_successor_map_closed) [b]) (andE2 h));
+qed;
+
+abbrevFm Step (a b z) := z in a \/ (exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)});
+lemma lem_ordinal_sum_one_step : forall a b. a in ON /\ b in ON --> (forall z. z in OrdSum(a, b) <--> Step(a, b, z))
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  note r = use (inst (use (use (thm_ordinal_iteration_members [OrdSuccessorMap, a]) (andE1 h)) lem_ordinal_successor_map_closed) [b]) (andE2 h);
+  have v : forall c. c in b --> (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)) = OrdSum(a, c) u+ {OrdSum(a, c)} proof
+    take c; assume m : c in b;
+    show (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)) = OrdSum(a, c) u+ {OrdSum(a, c)} by rewrite [eqSym (unfold def_ordinal_sum [a, c])] (use (lem_ordinal_successor_map_value [OrdSum(a, c)]) (use (thm_ordinal_sum_in_on [a, c]) (andI (andE1 h) (subE (use (thm_on_member_subclass [b]) (andE2 h)) m))));
+  qed;
+  show forall z. z in OrdSum(a, b) <--> Step(a, b, z) proof
+    take z;
+    have l : z in OrdSum(a, b) --> Step(a, b, z) proof
+      assume n : z in OrdSum(a, b);
+      have e : (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c))) --> Step(a, b, z) proof
+        assume i : exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c));
+        obtain d where q : d in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(d)) by i;
+        show Step(a, b, z) by orI2 {z in a} (exI {exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}} [d] (andI (andE1 q) (subE (eqSub1 (use (inst v [d]) (andE1 q))) (andE2 q))));
+      qed;
+      have f : z in a --> Step(a, b, z) proof
+        assume i : z in a;
+        show Step(a, b, z) by orI1 {exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}} i;
+      qed;
+      show Step(a, b, z) by orE (fwd (inst r [z]) (subE (eqSub1 (unfold def_ordinal_sum [a, b])) n)) f e;
+    qed;
+    have s : Step(a, b, z) --> z in OrdSum(a, b) proof
+      assume n : Step(a, b, z);
+      have e : (exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}) --> (z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)))) proof
+        assume i : exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)};
+        obtain d where q : d in b /\ z in OrdSum(a, d) u+ {OrdSum(a, d)} by i;
+        show z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c))) by orI2 {z in a} (exI {exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c))} [d] (andI (andE1 q) (subE (eqSub2 (use (inst v [d]) (andE1 q))) (andE2 q))));
+      qed;
+      have f : z in a --> (z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)))) proof
+        assume i : z in a;
+        show z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c))) by orI1 {exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c))} i;
+      qed;
+      show z in OrdSum(a, b) by subE (eqSub2 (unfold def_ordinal_sum [a, b])) (bwd (inst r [z]) (orE n f e));
+    qed;
+    show z in OrdSum(a, b) <--> Step(a, b, z) by iff l s;
+  qed;
+qed;
+
+abbrevFm Member (a b z) := z in a \/ (exists c. c in b /\ z = OrdSum(a, c));
+abbrevTerm Reached (a) := {t | forall z. z in OrdSum(a, t) --> Member(a, t, z)};
+lemma thm_ordinal_sum_members : forall a b. a in ON /\ b in ON --> (forall z. z in OrdSum(a, b) <--> Member(a, b, z))
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Reached(a)) --> k in Reached(a) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Reached(a);
+    have g : forall z. z in OrdSum(a, k) --> Member(a, k, z) proof
+      take z; assume n : z in OrdSum(a, k);
+      have f : z in a --> Member(a, k, z) proof
+        assume j : z in a;
+        show Member(a, k, z) by orI1 {exists c. c in k /\ z = OrdSum(a, c)} j;
+      qed;
+      have e : (exists c. c in k /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}) --> Member(a, k, z) proof
+        assume j : exists c. c in k /\ z in OrdSum(a, c) u+ {OrdSum(a, c)};
+        obtain d where q : d in k /\ z in OrdSum(a, d) u+ {OrdSum(a, d)} by j;
+        have w : z = OrdSum(a, d) --> Member(a, k, z) proof
+          assume p : z = OrdSum(a, d);
+          show Member(a, k, z) by orI2 {z in a} (exI {exists c. c in k /\ z = OrdSum(a, c)} [d] (andI (andE1 q) p));
+        qed;
+        have x : (exists c. c in d /\ z = OrdSum(a, c)) --> Member(a, k, z) proof
+          assume p : exists c. c in d /\ z = OrdSum(a, c);
+          obtain u where o : u in d /\ z = OrdSum(a, u) by p;
+          show Member(a, k, z) by orI2 {z in a} (exI {exists c. c in k /\ z = OrdSum(a, c)} [u] (andI (subE (use (use (lem_ordinal_member_is_subclass [k, d]) m) (andE1 q)) (andE1 o)) (andE2 o)));
+        qed;
+        have y : z in OrdSum(a, d) --> Member(a, k, z) proof
+          assume p : z in OrdSum(a, d);
+          show Member(a, k, z) by orE (use (inst (andE2 (fwd (compr [Reached(a)] [d]) (use (inst i [d]) (andE1 q)))) [z]) p) f x;
+        qed;
+        show Member(a, k, z) by orE (use (thm_successor_member_cases [OrdSum(a, d), z]) (andE2 q)) y w;
+      qed;
+      show Member(a, k, z) by orE (fwd (inst (use (lem_ordinal_sum_one_step [a, k]) (andI (andE1 h) m)) [z]) n) f e;
+    qed;
+    show k in Reached(a) by bwd (compr [Reached(a)] [k]) (andI (in_set m) g);
+  qed;
+  note t = andE2 (fwd (compr [Reached(a)] [b]) (subE (use (lem_ordinal_induction [Reached(a)]) s) (andE2 h)));
+  show forall z. z in OrdSum(a, b) <--> Member(a, b, z) proof
+    take z;
+    have r : Member(a, b, z) --> Step(a, b, z) proof
+      assume n : Member(a, b, z);
+      have f : z in a --> Step(a, b, z) proof
+        assume j : z in a;
+        show Step(a, b, z) by orI1 {exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}} j;
+      qed;
+      have e : (exists c. c in b /\ z = OrdSum(a, c)) --> Step(a, b, z) proof
+        assume j : exists c. c in b /\ z = OrdSum(a, c);
+        obtain d where q : d in b /\ z = OrdSum(a, d) by j;
+        note o = use (thm_ordinal_sum_in_on [a, d]) (andI (andE1 h) (subE (use (thm_on_member_subclass [b]) (andE2 h)) (andE1 q)));
+        have w : z in OrdSum(a, d) u+ {OrdSum(a, d)} by rewrite [andE2 q] (use (thm_in_own_successor [OrdSum(a, d)]) (in_set o));
+        show Step(a, b, z) by orI2 {z in a} (exI {exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}} [d] (andI (andE1 q) w));
+      qed;
+      show Step(a, b, z) by orE n f e;
+    qed;
+    have v : Member(a, b, z) --> z in OrdSum(a, b) proof
+      assume n : Member(a, b, z);
+      show z in OrdSum(a, b) by bwd (inst (use (lem_ordinal_sum_one_step [a, b]) h) [z]) (use r n);
+    qed;
+    show z in OrdSum(a, b) <--> Member(a, b, z) by iff (inst t [z]) v;
+  qed;
+qed;
+
+lemma thm_ordinal_sum_right_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> b in c --> OrdSum(a, b) in OrdSum(a, c)
+proof
+  take a b d; assume h : (a in ON /\ b in ON) /\ d in ON; assume m : b in d;
+  show OrdSum(a, b) in OrdSum(a, d) by bwd (inst (use (thm_ordinal_sum_members [a, d]) (andI (andE1 (andE1 h)) (andE2 h))) [OrdSum(a, b)]) (orI2 {OrdSum(a, b) in a} (exI {exists c. c in d /\ OrdSum(a, b) = OrdSum(a, c)} [b] (andI m (refl [OrdSum(a, b)]))));
+qed;
+
+lemma lem_ordinal_sum_member_right : forall a b c. a in ON /\ b in ON --> c in b --> OrdSum(a, c) in OrdSum(a, b)
+proof
+  take a b c; assume h : a in ON /\ b in ON; assume m : c in b;
+  show OrdSum(a, c) in OrdSum(a, b) by use (use (thm_ordinal_sum_right_monotone [a, c, b]) (andI (andI (andE1 h) (subE (use (thm_on_member_subclass [b]) (andE2 h)) m)) (andE2 h))) m;
+qed;
+
+lemma thm_ordinal_sum_contains_left : forall a b. a in ON /\ b in ON --> a c= OrdSum(a, b)
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  have s : forall x. x in a --> x in OrdSum(a, b) proof
+    take x; assume m : x in a;
+    show x in OrdSum(a, b) by bwd (inst (use (thm_ordinal_sum_members [a, b]) h) [x]) (orI1 {exists c. c in b /\ x = OrdSum(a, c)} m);
+  qed;
+  show a c= OrdSum(a, b) by subI s;
+qed;
+
+# To show that a + b is a subclass of X it is enough to look at a and at the ordinals a + c.
+lemma lem_ordinal_sum_least : forall a b X. a in ON /\ b in ON --> a c= X --> (forall d. d in b --> OrdSum(a, d) in X) --> OrdSum(a, b) c= X
+proof
+  take a b X; assume h : a in ON /\ b in ON; assume s : a c= X; assume t : forall d. d in b --> OrdSum(a, d) in X;
+  have r : forall z. z in OrdSum(a, b) --> z in X proof
+    take z; assume m : z in OrdSum(a, b);
+    have l : z in a --> z in X proof
+      assume n : z in a;
+      show z in X by subE s n;
+    qed;
+    have e : (exists c. c in b /\ z = OrdSum(a, c)) --> z in X proof
+      assume n : exists c. c in b /\ z = OrdSum(a, c);
+      obtain u where q : u in b /\ z = OrdSum(a, u) by n;
+      show z in X by rewrite [andE2 q] (use (inst t [u]) (andE1 q));
+    qed;
+    show z in X by orE (fwd (inst (use (thm_ordinal_sum_members [a, b]) h) [z]) m) l e;
+  qed;
+  show OrdSum(a, b) c= X by subI r;
+qed;
+
+lemma thm_ordinal_sum_zero : forall a. a in ON --> OrdSum(a, 0) = a
+proof
+  take a; assume h : a in ON;
+  note k = andI h lem_zero_ordinal;
+  have t : forall d. d in 0 --> OrdSum(a, d) in a proof
+    take d; assume m : d in 0;
+    show OrdSum(a, d) in a by botE (negE (lem_empty_set_has_no_member [d]) m);
+  qed;
+  show OrdSum(a, 0) = a by eqI (use (use (use (lem_ordinal_sum_least [a, 0, a]) k) (eqSub1 (refl [a]))) t) (use (thm_ordinal_sum_contains_left [a, 0]) k);
+qed;
+
+lemma thm_ordinal_sum_successor : forall a b. a in ON /\ b in ON --> OrdSum(a, b u+ {b}) = OrdSum(a, b) u+ {OrdSum(a, b)}
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  note o = use (thm_ordinal_sum_in_on [a, b]) h;
+  note k = andI (andE1 h) (use (lem_ordinal_successor [b]) (andE2 h));
+  note p = thm_subclass_of_successor [OrdSum(a, b)];
+  have s : forall x. x in a --> x in OrdSum(a, b) u+ {OrdSum(a, b)} proof
+    take x; assume m : x in a;
+    show x in OrdSum(a, b) u+ {OrdSum(a, b)} by subE p (subE (use (thm_ordinal_sum_contains_left [a, b]) h) m);
+  qed;
+  have t : forall d. d in b u+ {b} --> OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} proof
+    take d; assume m : d in b u+ {b};
+    have l : d in b --> OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} proof
+      assume n : d in b;
+      show OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} by subE p (use (use (lem_ordinal_sum_member_right [a, b, d]) h) n);
+    qed;
+    have r : d = b --> OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} proof
+      assume n : d = b;
+      show OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} by rewrite [n] (use (thm_in_own_successor [OrdSum(a, b)]) (in_set o));
+    qed;
+    show OrdSum(a, d) in OrdSum(a, b) u+ {OrdSum(a, b)} by orE (use (thm_successor_member_cases [b, d]) m) l r;
+  qed;
+  note m = use (use (lem_ordinal_sum_member_right [a, b u+ {b}, b]) k) (use (thm_in_own_successor [b]) (in_set (andE2 h)));
+  show OrdSum(a, b u+ {b}) = OrdSum(a, b) u+ {OrdSum(a, b)} by eqI (use (use (use (lem_ordinal_sum_least [a, b u+ {b}, OrdSum(a, b) u+ {OrdSum(a, b)}]) k) (subI s)) t) (use (use (thm_ordinal_successor_subclass [OrdSum(a, b), OrdSum(a, b u+ {b})]) (andI o (use (thm_ordinal_sum_in_on [a, b u+ {b}]) k))) m);
+qed;
+
+lemma thm_ordinal_sum_one : forall a. a in ON --> OrdSum(a, 0 u+ {0}) = a u+ {a}
+proof
+  take a; assume h : a in ON;
+  have e : OrdSum(a, 0) u+ {OrdSum(a, 0)} = a u+ {a} by rewrite [use (thm_ordinal_sum_zero [a]) h] (refl [a u+ {a}]);
+  show OrdSum(a, 0 u+ {0}) = a u+ {a} by eqTrans (use (thm_ordinal_sum_successor [a, 0]) (andI h lem_zero_ordinal)) e;
+qed;
+
+lemma thm_ordinal_sum_reflects_order : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdSum(a, b) in OrdSum(a, c) --> b in c
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume m : OrdSum(a, b) in OrdSum(a, c);
+  note o = use (thm_ordinal_sum_in_on [a, b]) (andE1 h);
+  have r : c c= b --> b in c proof
+    assume s : c c= b;
+    have e : c = b --> b in c proof
+      assume q : c = b;
+      have i : OrdSum(a, c) = OrdSum(a, b) by rewrite [q] (refl [OrdSum(a, b)]);
+      show b in c by botE (negE (thm_not_in_self [OrdSum(a, b)]) (subE (eqSub1 i) m));
+    qed;
+    have l : c in b --> b in c proof
+      assume q : c in b;
+      note w = use (use (lem_ordinal_sum_member_right [a, b, c]) (andE1 h)) q;
+      show b in c by botE (negE (thm_not_in_self [OrdSum(a, b)]) (subE (use (use (lem_ordinal_member_is_subclass [OrdSum(a, b), OrdSum(a, c)]) o) w) m));
+    qed;
+    show b in c by orE (use (use (thm_ordinal_subclass_cases [c, b]) (andI (andE2 h) (andE2 (andE1 h)))) s) l e;
+  qed;
+  show b in c by orE (use (use (thm_ordinal_member_or_includes [b, c]) (andE2 (andE1 h))) (andE2 h)) (id {b in c}) r;
+qed;
+
+lemma thm_ordinal_sum_left_cancellation : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdSum(a, b) = OrdSum(a, c) --> b = c
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume e : OrdSum(a, b) = OrdSum(a, c);
+  note k = andI (andE1 (andE1 h)) (andE2 h);
+  have l : b in c --> Bot proof
+    assume m : b in c;
+    show Bot by negE (use (lem_not_in_subclass [OrdSum(a, c), OrdSum(a, b)]) (use (use (lem_ordinal_sum_member_right [a, c, b]) k) m)) (eqSub2 e);
+  qed;
+  have r : c in b --> Bot proof
+    assume m : c in b;
+    show Bot by negE (use (lem_not_in_subclass [OrdSum(a, b), OrdSum(a, c)]) (use (use (lem_ordinal_sum_member_right [a, b, c]) (andE1 h)) m)) (eqSub1 e);
+  qed;
+  show b = c by use (use (use (lem_equal_if_not_less [b, c]) (andI (andE2 (andE1 h)) (andE2 h))) (negI l)) (negI r);
+qed;
+
+abbrevTerm Same := {t | OrdSum(0, t) = t};
+lemma thm_ordinal_zero_sum : forall b. b in ON --> OrdSum(0, b) = b
+proof
+  have s : forall k. k in ON --> (forall z. z in k --> z in Same) --> k in Same proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Same;
+    note p = andI lem_zero_ordinal m;
+    have v : forall c. c in k --> OrdSum(0, c) = c proof
+      take c; assume n : c in k;
+      show OrdSum(0, c) = c by andE2 (fwd (compr [Same] [c]) (use (inst i [c]) n));
+    qed;
+    have t : forall d. d in k --> OrdSum(0, d) in k proof
+      take d; assume n : d in k;
+      show OrdSum(0, d) in k by rewrite [use (inst v [d]) n] n;
+    qed;
+    have r : forall c. c in k --> c in OrdSum(0, k) proof
+      take c; assume n : c in k;
+      show c in OrdSum(0, k) by rewrite [use (inst v [c]) n] (use (use (lem_ordinal_sum_member_right [0, k, c]) p) n);
+    qed;
+    show k in Same by bwd (compr [Same] [k]) (andI (in_set m) (eqI (use (use (use (lem_ordinal_sum_least [0, k, k]) p) (thm_empty_set_is_subclass [k])) t) (subI r)));
+  qed;
+  show forall b. b in ON --> OrdSum(0, b) = b proof
+    take b; assume m : b in ON;
+    show OrdSum(0, b) = b by andE2 (fwd (compr [Same] [b]) (subE (use (lem_ordinal_induction [Same]) s) m));
+  qed;
+qed;
+
+abbrevTerm Below (a) := {t | t c= OrdSum(a, t)};
+lemma thm_ordinal_sum_contains_right : forall a b. a in ON /\ b in ON --> b c= OrdSum(a, b)
+proof
+  take a b; assume h : a in ON /\ b in ON;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Below(a)) --> k in Below(a) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Below(a);
+    note p = andI (andE1 h) m;
+    have r : forall c. c in k --> c in OrdSum(a, k) proof
+      take c; assume n : c in k;
+      note o = subE (use (thm_on_member_subclass [k]) m) n;
+      show c in OrdSum(a, k) by use (use (use (thm_ordinal_subclass_of_member [c, OrdSum(a, c), OrdSum(a, k)]) (andI (andI o (use (thm_ordinal_sum_in_on [a, c]) (andI (andE1 h) o))) (use (thm_ordinal_sum_in_on [a, k]) p))) (andE2 (fwd (compr [Below(a)] [c]) (use (inst i [c]) n)))) (use (use (lem_ordinal_sum_member_right [a, k, c]) p) n);
+    qed;
+    show k in Below(a) by bwd (compr [Below(a)] [k]) (andI (in_set m) (subI r));
+  qed;
+  show b c= OrdSum(a, b) by andE2 (fwd (compr [Below(a)] [b]) (subE (use (lem_ordinal_induction [Below(a)]) s) (andE2 h)));
+qed;
+
+abbrevTerm Mono (a b) := {t | OrdSum(a, t) c= OrdSum(b, t)};
+lemma thm_ordinal_sum_left_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> a c= b --> OrdSum(a, c) c= OrdSum(b, c)
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume l : a c= b;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Mono(a, b)) --> k in Mono(a, b) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Mono(a, b);
+    note p = andI (andE1 (andE1 h)) m;
+    note q = andI (andE2 (andE1 h)) m;
+    have r : forall x. x in a --> x in OrdSum(b, k) proof
+      take x; assume n : x in a;
+      show x in OrdSum(b, k) by subE (use (thm_ordinal_sum_contains_left [b, k]) q) (subE l n);
+    qed;
+    have t : forall d. d in k --> OrdSum(a, d) in OrdSum(b, k) proof
+      take d; assume n : d in k;
+      note o = subE (use (thm_on_member_subclass [k]) m) n;
+      show OrdSum(a, d) in OrdSum(b, k) by use (use (use (thm_ordinal_subclass_of_member [OrdSum(a, d), OrdSum(b, d), OrdSum(b, k)]) (andI (andI (use (thm_ordinal_sum_in_on [a, d]) (andI (andE1 p) o)) (use (thm_ordinal_sum_in_on [b, d]) (andI (andE1 q) o))) (use (thm_ordinal_sum_in_on [b, k]) q))) (andE2 (fwd (compr [Mono(a, b)] [d]) (use (inst i [d]) n)))) (use (use (lem_ordinal_sum_member_right [b, k, d]) q) n);
+    qed;
+    show k in Mono(a, b) by bwd (compr [Mono(a, b)] [k]) (andI (in_set m) (use (use (use (lem_ordinal_sum_least [a, k, OrdSum(b, k)]) p) (subI r)) t));
+  qed;
+  show OrdSum(a, c) c= OrdSum(b, c) by andE2 (fwd (compr [Mono(a, b)] [c]) (subE (use (lem_ordinal_induction [Mono(a, b)]) s) (andE2 h)));
+qed;
+
+abbrevTerm Assoc (a b) := {t | OrdSum(OrdSum(a, b), t) = OrdSum(a, OrdSum(b, t))};
+lemma thm_ordinal_sum_associative : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdSum(OrdSum(a, b), c) = OrdSum(a, OrdSum(b, c))
+proof
+  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  note ab = use (thm_ordinal_sum_in_on [a, b]) (andE1 h);
+  have s : forall k. k in ON --> (forall z. z in k --> z in Assoc(a, b)) --> k in Assoc(a, b) proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in Assoc(a, b);
+    note p = andI ab m;
+    note bk = andI (andE2 (andE1 h)) m;
+    note q = andI (andE1 (andE1 h)) (use (thm_ordinal_sum_in_on [b, k]) bk);
+    have v : forall d. d in k --> OrdSum(OrdSum(a, b), d) = OrdSum(a, OrdSum(b, d)) proof
+      take d; assume n : d in k;
+      show OrdSum(OrdSum(a, b), d) = OrdSum(a, OrdSum(b, d)) by andE2 (fwd (compr [Assoc(a, b)] [d]) (use (inst i [d]) n));
+    qed;
+    have t : forall d. d in b --> OrdSum(a, d) in OrdSum(a, OrdSum(b, k)) proof
+      take d; assume n : d in b;
+      show OrdSum(a, d) in OrdSum(a, OrdSum(b, k)) by use (use (lem_ordinal_sum_member_right [a, OrdSum(b, k), d]) q) (subE (use (thm_ordinal_sum_contains_left [b, k]) bk) n);
+    qed;
+    note l = use (use (use (lem_ordinal_sum_least [a, b, OrdSum(a, OrdSum(b, k))]) (andE1 h)) (use (thm_ordinal_sum_contains_left [a, OrdSum(b, k)]) q)) t;
+    have r : forall d. d in k --> OrdSum(OrdSum(a, b), d) in OrdSum(a, OrdSum(b, k)) proof
+      take d; assume n : d in k;
+      show OrdSum(OrdSum(a, b), d) in OrdSum(a, OrdSum(b, k)) by rewrite [use (inst v [d]) n] (use (use (lem_ordinal_sum_member_right [a, OrdSum(b, k), OrdSum(b, d)]) q) (use (use (lem_ordinal_sum_member_right [b, k, d]) bk) n));
+    qed;
+    have w : forall e. e in OrdSum(b, k) --> OrdSum(a, e) in OrdSum(OrdSum(a, b), k) proof
+      take e; assume n : e in OrdSum(b, k);
+      have f : e in b --> OrdSum(a, e) in OrdSum(OrdSum(a, b), k) proof
+        assume j : e in b;
+        show OrdSum(a, e) in OrdSum(OrdSum(a, b), k) by subE (use (thm_ordinal_sum_contains_left [OrdSum(a, b), k]) p) (use (use (lem_ordinal_sum_member_right [a, b, e]) (andE1 h)) j);
+      qed;
+      have g : (exists c. c in k /\ e = OrdSum(b, c)) --> OrdSum(a, e) in OrdSum(OrdSum(a, b), k) proof
+        assume j : exists c. c in k /\ e = OrdSum(b, c);
+        obtain d where u : d in k /\ e = OrdSum(b, d) by j;
+        have x : OrdSum(a, OrdSum(b, d)) in OrdSum(OrdSum(a, b), k) by rewrite [eqSym (use (inst v [d]) (andE1 u))] (use (use (lem_ordinal_sum_member_right [OrdSum(a, b), k, d]) p) (andE1 u));
+        show OrdSum(a, e) in OrdSum(OrdSum(a, b), k) by rewrite [andE2 u] x;
+      qed;
+      show OrdSum(a, e) in OrdSum(OrdSum(a, b), k) by orE (fwd (inst (use (thm_ordinal_sum_members [b, k]) bk) [e]) n) f g;
+    qed;
+    have x : forall y. y in a --> y in OrdSum(OrdSum(a, b), k) proof
+      take y; assume n : y in a;
+      show y in OrdSum(OrdSum(a, b), k) by subE (use (thm_ordinal_sum_contains_left [OrdSum(a, b), k]) p) (subE (use (thm_ordinal_sum_contains_left [a, b]) (andE1 h)) n);
+    qed;
+    show k in Assoc(a, b) by bwd (compr [Assoc(a, b)] [k]) (andI (in_set m) (eqI (use (use (use (lem_ordinal_sum_least [OrdSum(a, b), k, OrdSum(a, OrdSum(b, k))]) p) l) r) (use (use (use (lem_ordinal_sum_least [a, OrdSum(b, k), OrdSum(OrdSum(a, b), k)]) q) (subI x)) w)));
+  qed;
+  show OrdSum(OrdSum(a, b), c) = OrdSum(a, OrdSum(b, c)) by andE2 (fwd (compr [Assoc(a, b)] [c]) (subE (use (lem_ordinal_induction [Assoc(a, b)]) s) (andE2 h)));
+qed;
+
+lemma thm_ordinal_subtraction : forall a b. a in ON /\ b in ON --> a c= b --> (exists c. c in ON /\ OrdSum(a, c) = b)
+proof
+  take a b; assume h : a in ON /\ b in ON; assume s : a c= b;
+  have e : b = OrdSum(a, b) --> (exists c. c in ON /\ OrdSum(a, c) = b) proof
+    assume q : b = OrdSum(a, b);
+    show exists c. c in ON /\ OrdSum(a, c) = b by exI {exists c. c in ON /\ OrdSum(a, c) = b} [b] (andI (andE2 h) (eqSym q));
+  qed;
+  have l : b in OrdSum(a, b) --> (exists c. c in ON /\ OrdSum(a, c) = b) proof
+    assume q : b in OrdSum(a, b);
+    have f : b in a --> (exists c. c in ON /\ OrdSum(a, c) = b) proof
+      assume j : b in a;
+      show exists c. c in ON /\ OrdSum(a, c) = b by botE (negE (use (lem_not_in_subclass [a, b]) j) s);
+    qed;
+    have g : (exists c. c in b /\ b = OrdSum(a, c)) --> (exists c. c in ON /\ OrdSum(a, c) = b) proof
+      assume j : exists c. c in b /\ b = OrdSum(a, c);
+      obtain d where u : d in b /\ b = OrdSum(a, d) by j;
+      show exists c. c in ON /\ OrdSum(a, c) = b by exI {exists c. c in ON /\ OrdSum(a, c) = b} [d] (andI (subE (use (thm_on_member_subclass [b]) (andE2 h)) (andE1 u)) (eqSym (andE2 u)));
+    qed;
+    show exists c. c in ON /\ OrdSum(a, c) = b by orE (fwd (inst (use (thm_ordinal_sum_members [a, b]) h) [b]) q) f g;
+  qed;
+  show exists c. c in ON /\ OrdSum(a, c) = b by orE (use (use (thm_ordinal_subclass_cases [b, OrdSum(a, b)]) (andI (andE2 h) (use (thm_ordinal_sum_in_on [a, b]) h))) (use (thm_ordinal_sum_contains_right [a, b]) h)) l e;
+qed;
