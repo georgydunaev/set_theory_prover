@@ -14,6 +14,7 @@
 # exponential function nor an improper integral. It gives a solution up to 3/4 |w| and not an exact one; the rest is a geometric series.
 use "curve_integral_exists.obt";
 use "resolvent_steps.obt";
+use "../analysis/contraction.obt";
 use "../analysis/scaled_signs.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
@@ -320,5 +321,86 @@ Schema twice_primitive_slope (M : Path K E) (m : IsTwicePrimitive K E F b M) (h 
         (short_enough K h h0 (half * e) e20)))
       (fmul_pos K half (half * e) (fhalf_pos K) e20)))
       (fmul_pos K half e (fhalf_pos K) e0))) ;
+
+# ---- M(h) is near h F(h) ----
+
+# |F(r) - F(h)| <= (h - s) |w| for s <= r <= h
+Schema primitive_steps (h r s : Scalar) (r0 : 0 <= r) (sr : s <= r) (rh : r <= h) (hb : h <= b) : |F r +_E (-_E (F h))|_E <= (h - s) * |w|_E :=
+  (fle_trans K (|F r +_E (-_E (F h))|_E) ((h - r) * |w|_E) ((h - s) * |w|_E)
+    (near_flip K E ((h - r) * |w|_E) (F h) (F r)
+      (flat_bound em K E complete (fn (t : Scalar) => (T t) w) F (|w|_E) r h rh (primitive_within K E (fn (t : Scalar) => (T t) w) F 0 b r h r0 hb (fst f))
+        (fn (t : Scalar) (rt : r <= t) (th : t <= h) =>
+          (fle_eq K (|(T t) w|_E) (|(T t) w|_E) (1 * |w|_E) (|w|_E) (refl (|(T t) w|_E)) (calc 1 * |w|_E = |w|_E by algebra) ((c t (fle_trans K 0 r t r0 rt)) w)))))
+    (fmul_le_right K (h - r) (h - s) (|w|_E) (norm_nonneg K E w) (sub_falls K E h s r sr))) ;
+
+Schema twice_drift (M : Path K E) (m : IsTwicePrimitive K E F b M) (h p q k : Scalar) (p0 : 0 <= p) (pq : p <= q) (qh : q <= h) (hb : h <= b) (n : (h - p) * |w|_E <= k)
+    : |M q +_E q \Scaling_E (-_E (F h)) -_E (M p +_E p \Scaling_E (-_E (F h)))|_E <= (q - p) * k :=
+  (flat_bound em K E complete (fn (t : Scalar) => F t +_E (-_E (F h))) (fn (t : Scalar) => M t +_E t \Scaling_E (-_E (F h))) k p q pq
+    (primitive_sum K E F (fn (t : Scalar) => -_E (F h)) M (fn (t : Scalar) => t \Scaling_E (-_E (F h))) p q
+      (primitive_within K E F M 0 b p q p0 (fle_trans K q h b qh hb) (fst m)) (primitive_constant K E (-_E (F h)) p q))
+    (fn (r : Scalar) (pr : p <= r) (rq : r <= q) =>
+      (fle_trans K (|F r +_E (-_E (F h))|_E) ((h - p) * |w|_E) k
+        (primitive_steps em K E complete T l g c w b F f h r p (fle_trans K 0 p r p0 pr) pr (fle_trans K r q h rq qh) hb) n))) ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# The factor 3/4.
+abbrevTerm threeQuarters : Scalar := half + half * half ;
+
+Schema halves_of_one : half + half = 1 := (calc half + half = half * 1 + half * 1 by algebra = 1 by fhalf_sum K 1) ;
+Schema quarter_left : half * half = 1 - (half + half * half) :=
+  (calc half * half = half * (half + half) - half * half by algebra
+    = half * 1 - half * half by halves_of_one K E at half + half
+    = half + half - (half + half * half) by algebra
+    = 1 - (half + half * half) by halves_of_one K E at half + half) ;
+Schema three_quarters_factor : IsFactor K (threeQuarters K E) :=
+  (both (0 <= half + half * half) (0 < 1 - (half + half * half))
+    (fadd_nonneg K half (half * half) (fst (fhalf_pos K)) (fst (fmul_pos K half half (fhalf_pos K) (fhalf_pos K))))
+    (transport Scalar (z. 0 < z) (half * half) (1 - (half + half * half)) (quarter_left K E) (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)))) ;
+
+Schema half_rest (h : Scalar) : h - half * h = half * h :=
+  (transport Scalar (z. z - half * h = half * h) (half * h + half * h) h (fhalf_sum K h) (calc half * h + half * h - half * h = half * h by algebra)) ;
+Schema quarters_of_square (h W : Scalar) : (h - half * h) * ((h - half * h) * W) + (half * h - 0) * (h * W) = (half + half * half) * (h * h * W) :=
+  (eq_trans Scalar ((h - half * h) * ((h - half * h) * W) + (half * h - 0) * (h * W)) (half * h * (half * h * W) + (half * h - 0) * (h * W)) ((half + half * half) * (h * h * W))
+    (eq_map Scalar Scalar (z. z * (z * W) + (half * h - 0) * (h * W)) (h - half * h) (half * h) (half_rest K E h))
+    (calc half * h * (half * h * W) + (half * h - 0) * (h * W) = (half + half * half) * (h * h * W) by algebra)) ;
+
+Schema twice_vectors (h : Scalar) (X u m : Vec E) (o : m =_E 0_E) : X +_E h \Scaling_E (-_E u) -_E (m +_E 0 \Scaling_E (-_E u)) =_E X -_E h u :=
+  proof
+    have a : m +_E 0 \Scaling_E (-_E u) =_E 0_E by (calc m +_E 0 \Scaling_E (-_E u) =_E 0_E +_E 0 \Scaling_E (-_E u) by o =_E 0_E +_E 0_E by zero_scaled K E (-_E u) =_E 0_E by algebra)
+    show X +_E h \Scaling_E (-_E u) -_E (m +_E 0 \Scaling_E (-_E u)) =_E X -_E h u by
+      (calc X +_E h \Scaling_E (-_E u) -_E (m +_E 0 \Scaling_E (-_E u)) =_E X +_E h \Scaling_E (-_E u) -_E 0_E by a =_E X +_E (-_E (h u)) -_E 0_E by scaled_neg K E h u
+        =_E X -_E h u by algebra)
+  qed ;
+
+Schema near_from_halves (h W : Scalar) (A B C X Y : Vec E) (first : |B -_E C|_E <= (half * h - 0) * (h * W)) (second : |A -_E B|_E <= (h - half * h) * ((h - half * h) * W))
+    (v : A -_E C =_E X -_E Y) : IsNear K E ((half + half * half) * (h * h * W)) X Y :=
+  (fle_eq K (|A -_E B +_E (B -_E C)|_E) (|X -_E Y|_E) ((h - half * h) * ((h - half * h) * W) + (half * h - 0) * (h * W)) ((half + half * half) * (h * h * W))
+    (norm_eq K E (A -_E B +_E (B -_E C)) (X -_E Y) (eq_trans (Vec E) (A -_E B +_E (B -_E C)) (A -_E C) (X -_E Y) (calc A -_E B +_E (B -_E C) =_E A -_E C by algebra) v))
+    (quarters_of_square K E h W)
+    (norm_sum_below K E (A -_E B) (B -_E C) ((h - half * h) * ((h - half * h) * W)) ((half * h - 0) * (h * W)) second first)) ;
+
+Schema half_part_nonneg (h : Scalar) (h0 : 0 <= h) : 0 <= half * h := fmul_nonneg K half h (fst (fhalf_pos K)) h0 ;
+Schema half_part_below (h : Scalar) (h0 : 0 <= h) : half * h <= h :=
+  (fle_eq K (half * h) (half * h) (half * h + half * h) h (refl (half * h)) (fhalf_sum K h) (fle_add_nonneg K (half * h) (half * h) (half_part_nonneg K E h h0))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (T : TimeFamily K E) (l : FamilyLinear K E T) (g : IsSemigroup K E T)
+    (c : IsContraction K E T) (w : el (vecs E)) (b : rel (ring K)) (F : Path K E) (f : IsOrbitPrimitive K E T w b F) ;
+open normed_signs K ;
+
+# |M(h) - h F(h)| <= 3/4 h^2 |w|
+Schema twice_primitive_near (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Scalar) (h0 : 0 <= h) (hb : h <= b)
+    : IsNear K E (threeQuarters K E * (h * h * |w|_E)) (M h) (h \Scaling_E (F h)) :=
+  (near_from_halves K E h (|w|_E) (M h +_E h \Scaling_E (-_E (F h))) (M (half * h) +_E (half * h) \Scaling_E (-_E (F h))) (M 0 +_E 0 \Scaling_E (-_E (F h))) (M h) (h \Scaling_E (F h))
+    (twice_drift em K E complete T l g c w b F f M m h 0 (half * h) (h * |w|_E) (fle_refl K 0) (half_part_nonneg K E h h0) (half_part_below K E h h0) hb
+      (fle_of_eq K ((h - 0) * |w|_E) (h * |w|_E) (calc (h - 0) * |w|_E = h * |w|_E by algebra)))
+    (twice_drift em K E complete T l g c w b F f M m h (half * h) h ((h - half * h) * |w|_E) (half_part_nonneg K E h h0) (half_part_below K E h h0) (fle_refl K h) hb
+      (fle_refl K ((h - half * h) * |w|_E)))
+    (twice_vectors K E h (M h) (F h) (M 0) (snd m))) ;
 
 End ;
