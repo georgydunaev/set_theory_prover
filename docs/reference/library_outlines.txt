@@ -311,6 +311,7 @@ functional_analysis/dual_pairs | Dual pairs of vector spaces
 functional_analysis/countable_seminorms | The distance of countably many seminorms
 functional_analysis/metrizable_space | Metrizable locally convex spaces
 functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
+functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator
