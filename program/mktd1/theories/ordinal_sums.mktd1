@@ -6,18 +6,13 @@ use "mktd1/theories/ordinal_order.mktd1";
 # by induction on the last argument, without a split into zero, successor and limit cases.
 section "Sums of ordinals";
 
-lemma lem_ordinal_successor_map_value : forall a. a in ON --> (OrdSuccessorMap)(a) = a u+ {a}
+lemma lem_ordinal_successor_map_value : forall x. x in ON --> (OrdSuccessorMap)(x) = x u+ {x}
 proof
-  take a; assume o;
-  note t = in_set (lem_ordinal_successor [a] o);
-  note m = bwd (elem def_ordinal_successor_map [] [(a, a u+ {a})]) (andI (lem_dunaev_pair_set [a, a u+ {a}] (andI (in_set o) t)) (exI {exists x. x in ON /\ (a, a u+ {a}) = (x, x u+ {x})} [a] (andI o (refl [(a, a u+ {a})]))));
-  have u : forall z. (a, z) in OrdSuccessorMap --> z = a u+ {a} proof
-    take z; assume n;
-    obtain y where q : y in ON /\ (a, z) = (y, y u+ {y}) by andE2 (fwd (elem def_ordinal_successor_map [] [(a, z)]) n);
-    note e = thm_dunaev_opair_injective [a, z, y, y u+ {y}] (andE2 q);
-    show by rewrite [andE1 e] (andE2 e);
+  have t : forall x. x in ON --> x u+ {x} set proof
+    take x; assume o;
+    show by in_set (lem_ordinal_successor [x] o);
   qed;
-  show by lem_eval_unique_pair [OrdSuccessorMap, a, a u+ {a}] (andI m (andI t u));
+  show by values_of_pairs [OrdSuccessorMap, x u+ {x}] (unfold def_ordinal_successor_map []) t;
 qed;
 
 lemma lem_ordinal_successor_map_closed : forall x. x in ON --> (OrdSuccessorMap)(x) in ON
@@ -36,37 +31,12 @@ abbrevFm Step (a b z) := z in a \/ (exists c. c in b /\ z in OrdSum(a, c) u+ {Or
 lemma lem_ordinal_sum_one_step : forall a b. a in ON /\ b in ON --> (forall z. z in OrdSum(a, b) <--> Step(a, b, z))
 proof
   take a b; assume h;
-  note r = thm_ordinal_iteration_members [OrdSuccessorMap, a] (andE1 h) lem_ordinal_successor_map_closed [b] (andE2 h);
-  have v : forall c. c in b --> (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)) = OrdSum(a, c) u+ {OrdSum(a, c)} proof
+  have v : forall c. c in b --> (OrdSuccessorMap)((OrdIteration(OrdSuccessorMap, a))(c)) = OrdSum(a, c) u+ {OrdSum(a, c)} proof
     take c; assume m;
-    show by rewrite [eqSym (unfold def_ordinal_sum [a, c])] (lem_ordinal_successor_map_value [OrdSum(a, c)] (thm_ordinal_sum_in_on [a, c] (andI (andE1 h) (subE (thm_on_member_subclass [b] (andE2 h)) m))));
+    show by rewrite [eqSym (unfold def_ordinal_sum [a, c])] (lem_ordinal_successor_map_value [OrdSum(a, c)] (thm_ordinal_sum_in_on [a, c] (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) m))));
   qed;
-  show forall z. z in OrdSum(a, b) <--> Step(a, b, z) proof
-    take z;
-    parts;
-    part;
-      assume n;
-      cases fwd (r [z]) (subE (eqSub1 (unfold def_ordinal_sum [a, b])) n);
-      case i by orI1 i;
-      case i;
-        obtain d where q : d in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(d)) by i;
-        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub1 (v [d] (andE1 q))) (andE2 q))));
-      qed;
-    qed;
-    part;
-      assume n;
-      have e : (exists c. c in b /\ z in OrdSum(a, c) u+ {OrdSum(a, c)}) --> (z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)))) proof
-        assume i;
-        obtain d where q : d in b /\ z in OrdSum(a, d) u+ {OrdSum(a, d)} by i;
-        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub2 (v [d] (andE1 q))) (andE2 q))));
-      qed;
-      have f : z in a --> (z in a \/ (exists c. c in b /\ z in (OrdSuccessorMap)(OrdIteration(OrdSuccessorMap, a)(c)))) proof
-        assume i;
-        show by orI1 i;
-      qed;
-      show by subE (eqSub2 (unfold def_ordinal_sum [a, b])) (bwd (r [z]) (orE n f e));
-    qed;
-  qed;
+  note r = thm_ordinal_iteration_members [OrdSuccessorMap, a] (andE1 h) lem_ordinal_successor_map_closed [b] (andE2 h);
+  show by rewrite [unfold def_ordinal_sum [a, b]] (iteration_members [OrdSuccessorMap, a, b, OrdSum(a, c) u+ {OrdSum(a, c)}] v r);
 qed;
 
 abbrevFm Member (a b z) := z in a \/ (exists c. c in b /\ z = OrdSum(a, c));

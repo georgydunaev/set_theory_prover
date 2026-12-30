@@ -10,19 +10,11 @@ section "Powers of ordinals";
 lemma lem_ordinal_power_map_value : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) = OrdProd(x, a))
 proof
   take a; assume h;
-  have s : forall b. b in ON --> (OrdPowerMap(a))(b) = OrdProd(b, a) proof
-    take b; assume o;
-    note t = in_set (thm_ordinal_product_in_on [b, a] (andI o h));
-    note m = bwd (elem def_ordinal_power_map [a] [(b, OrdProd(b, a))]) (andI (lem_dunaev_pair_set [b, OrdProd(b, a)] (andI (in_set o) t)) (exI {exists x. x in ON /\ (b, OrdProd(b, a)) = (x, OrdProd(x, a))} [b] (andI o (refl [(b, OrdProd(b, a))]))));
-    have u : forall z. (b, z) in OrdPowerMap(a) --> z = OrdProd(b, a) proof
-      take z; assume n;
-      obtain y where q : y in ON /\ (b, z) = (y, OrdProd(y, a)) by andE2 (fwd (elem def_ordinal_power_map [a] [(b, z)]) n);
-      note e = thm_dunaev_opair_injective [b, z, y, OrdProd(y, a)] (andE2 q);
-      show by rewrite [andE1 e] (andE2 e);
-    qed;
-    show by lem_eval_unique_pair [OrdPowerMap(a), b, OrdProd(b, a)] (andI m (andI t u));
+  have t : forall x. x in ON --> OrdProd(x, a) set proof
+    take x; assume o;
+    show by in_set (thm_ordinal_product_in_on [x, a] (andI o h));
   qed;
-  show forall x. x in ON --> (OrdPowerMap(a))(x) = OrdProd(x, a) by s;
+  show by values_of_pairs [OrdPowerMap(a), OrdProd(x, a)] (unfold def_ordinal_power_map [a]) t;
 qed;
 
 lemma lem_ordinal_power_map_closed : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) in ON)
@@ -41,41 +33,15 @@ proof
 qed;
 
 abbrevFm Step (a b z) := z in 0 u+ {0} \/ (exists c. c in b /\ z in OrdProd(OrdPow(a, c), a));
-abbrevFm Raw (a b z) := z in 0 u+ {0} \/ (exists c. c in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c)));
 lemma thm_ordinal_power_one_step : forall a b. a in ON /\ b in ON --> (forall z. z in OrdPow(a, b) <--> Step(a, b, z))
 proof
   take a b; assume h;
-  note r = thm_ordinal_iteration_members [OrdPowerMap(a), 0 u+ {0}] lem_one_ordinal (lem_ordinal_power_map_closed [a] (andE1 h)) [b] (andE2 h);
   have v : forall c. c in b --> (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(c)) = OrdProd(OrdPow(a, c), a) proof
     take c; assume m;
     show by rewrite [eqSym (unfold def_ordinal_power [a, c])] (lem_ordinal_power_map_value [a] (andE1 h) [OrdPow(a, c)] (thm_ordinal_power_in_on [a, c] (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) m))));
   qed;
-  show forall z. z in OrdPow(a, b) <--> Step(a, b, z) proof
-    take z;
-    parts;
-    part;
-      assume n;
-      cases fwd (r [z]) (subE (eqSub1 (unfold def_ordinal_power [a, b])) n);
-      case i by orI1 i;
-      case i;
-        obtain d where q : d in b /\ z in (OrdPowerMap(a))((OrdIteration(OrdPowerMap(a), 0 u+ {0}))(d)) by i;
-        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub1 (v [d] (andE1 q))) (andE2 q))));
-      qed;
-    qed;
-    part;
-      assume n;
-      have e : (exists c. c in b /\ z in OrdProd(OrdPow(a, c), a)) --> Raw(a, b, z) proof
-        assume i;
-        obtain d where q : d in b /\ z in OrdProd(OrdPow(a, d), a) by i;
-        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub2 (v [d] (andE1 q))) (andE2 q))));
-      qed;
-      have f : z in 0 u+ {0} --> Raw(a, b, z) proof
-        assume i;
-        show by orI1 i;
-      qed;
-      show by subE (eqSub2 (unfold def_ordinal_power [a, b])) (bwd (r [z]) (orE n f e));
-    qed;
-  qed;
+  note r = thm_ordinal_iteration_members [OrdPowerMap(a), 0 u+ {0}] lem_one_ordinal (lem_ordinal_power_map_closed [a] (andE1 h)) [b] (andE2 h);
+  show by rewrite [unfold def_ordinal_power [a, b]] (iteration_members [OrdPowerMap(a), 0 u+ {0}, b, OrdProd(OrdPow(a, c), a)] v r);
 qed;
 
 lemma thm_ordinal_power_positive : forall a b. a in ON /\ b in ON --> 0 in OrdPow(a, b)

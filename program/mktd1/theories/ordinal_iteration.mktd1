@@ -215,3 +215,64 @@ proof
     qed;
   qed;
 qed;
+
+# [WHY] Two rules and not lemmas: T is a term in which x or c is free, so no class variable stands for it. A rule is proved again
+# for each T. The first gives the values of a map that is defined by its pairs (x, T); the second is the form that the laws
+# of sums, products and powers use: T is the value of S at the iteration up to c.
+rule values_of_pairs [M T] (m : M = {p | exists x. x in ON /\ p = (x, T)}) (t : forall x. x in ON --> T set) : forall x. x in ON --> (M)(x) = T
+proof
+  have j : forall y z x. (y, z) = (x, T) --> x = y /\ z = T proof
+    take y z x; assume e;
+    note i = thm_dunaev_opair_injective [y, z, x, T] e;
+    show by andI (eqSym (andE1 i)) (andE2 i);
+  qed;
+  have k : forall p. p in M <--> p set /\ (exists x. x in ON /\ p = (x, T)) proof
+    take p;
+    show by rewrite [m] (compr [{p | exists x. x in ON /\ p = (x, T)}] [p]);
+  qed;
+  # [WHY] p and y stand for terms with x: an instance (k [(x, T)]) would put x under the quantifier exists x.
+  have n : forall x p. x in ON --> p set --> p = (x, T) --> p in M proof
+    take x p; assume o a e;
+    show by bwd (k [p]) (andI a (exI [x] (andI o e)));
+  qed;
+  have u : forall x y z p. x = y --> p = (y, z) --> p in M --> z = T proof
+    take x y z p; assume f e l;
+    obtain v where q by andE2 (fwd (k [p]) l);
+    note i = j [y, z, v] (eqTrans (eqSym e) (andE2 q));
+    show by rewrite [eqTrans f (eqSym (andE1 i))] (andE2 i);
+  qed;
+  take x; assume o;
+  have w : forall z. (x, z) in M --> z = T proof
+    take z; assume l;
+    show by u [x, x, z, (x, z)] (refl [x]) (refl [(x, z)]) l;
+  qed;
+  note m = n [x, (x, T)] o (lem_dunaev_pair_set [x, T] (andI (in_set o) (t [x] o))) (refl [(x, T)]);
+  show by lem_eval_unique_pair [M, x, T] (andI m (andI (t [x] o) w));
+qed;
+
+rule iteration_members [S a b T] (s : forall c. c in b --> (S)((OrdIteration(S, a))(c)) = T) (r : forall z. z in (OrdIteration(S, a))(b) <--> z in a \/ (exists c. c in b /\ z in (S)((OrdIteration(S, a))(c)))) : forall z. z in (OrdIteration(S, a))(b) <--> z in a \/ (exists c. c in b /\ z in T)
+proof
+  take z;
+  parts;
+  part;
+    assume n;
+    cases fwd (r [z]) n;
+    case i by orI1 i;
+    case i;
+      obtain c where q by i;
+      show by orI2 (exI [c] (andI (andE1 q) (subE (eqSub1 (s [c] (andE1 q))) (andE2 q))));
+    qed;
+  qed;
+  part;
+    assume n;
+    have m : z in a \/ (exists c. c in b /\ z in (S)((OrdIteration(S, a))(c))) proof
+      cases n;
+      case i by orI1 i;
+      case i;
+        obtain c where q by i;
+        show by orI2 (exI [c] (andI (andE1 q) (subE (eqSub2 (s [c] (andE1 q))) (andE2 q))));
+      qed;
+    qed;
+    show by bwd (r [z]) m;
+  qed;
+qed;

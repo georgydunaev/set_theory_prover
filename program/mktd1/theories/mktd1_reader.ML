@@ -924,7 +924,9 @@ struct
   (* Collect pieces of a proof ... qed block up to its matching qed (handling nested blocks). *)
   fun collectRulePieces where_ (pieces0 : string list) : string list * string list =
     let
-      fun opensProof s = Option.isSome (splitProof s)
+      fun opensProof s =
+        Option.isSome (splitProof s)
+        orelse (case String.tokens Char.isSpace s of ["part"] => true | ["case", _] => true | _ => false)
       fun go [] _ _ = fail where_ "no qed"
         | go (s :: rest) depth acc =
             let val (w, _) = firstWord s in
