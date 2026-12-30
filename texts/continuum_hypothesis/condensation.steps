@@ -1,0 +1,54 @@
+# From V = L: a subset z of a limit level u is in a level that has an injection into u. And the order of L compares a limit level with
+# any set. Both are carried over into L for Tarski's axiom (tarski_in_l.steps), and so they are said without the names of these files.
+use continuum.steps
+
+# the hull with each element of u: k = ⟨i,s⟩ gives s itself, or what s wants
+def Reach(k, z, a, b) := ∃i s. isOPair(k, i, s) ∧ ((isEmpty(i) ∧ z = s) ∨ ((¬ isEmpty(i)) ∧ Want(s, z, a, b)))
+
+lemma reach_hull (u x n) hu: IsLimit(u); h: IsHull(Reach, u, x, n) |- IsHull(Want, u, x, n) ∧ u ⊆ n
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  have xn: x ∈ n by only h IsHull
+  have cl: ∀k a b. k ∈ u ∧ a ∈ n ∧ b ∈ n → (∃z. Reach(k, z, a, b)) → ∃z∈n. Reach(k, z, a, b) by only h IsHull
+  obtain e he: isEmpty(e) by empty_is
+  have eu: e ∈ u by only r ho he rich_empty[x. x ∈ u]
+  obtain i hi: isPair(i, e, e) by pair_is
+  have iu: i ∈ u by only r eu hi rich_pair[x. x ∈ u]
+  have ne: ¬ isEmpty(i) by only hi isPair isEmpty
+  have op: ∀k a b. a ∈ u ∧ b ∈ u ∧ isOPair(k, a, b) → k ∈ u by only r rich_opair[x. x ∈ u]
+  have k1: u ⊆ n
+    { take s assume hs
+      obtain k hk: isOPair(k, e, s) by opair_is
+      have ku: k ∈ u by only op hk eu hs
+      have ex: ∃z. Reach(k, z, x, x) by only hk he Reach
+      obtain z hz: z ∈ n ∧ Reach(k, z, x, x) by only cl ku xn ex
+      obtain i' s' h1: isOPair(k, i', s') ∧ ((isEmpty(i') ∧ z = s') ∨ ((¬ isEmpty(i')) ∧ Want(s', z, x, x))) by only hz Reach
+      have q: e = i' ∧ s = s' by only hk h1 opair_injective
+      by only q h1 he hz }
+  have k2: ∀s a b. s ∈ u ∧ a ∈ n ∧ b ∈ n → (∃z. Want(s, z, a, b)) → ∃z∈n. Want(s, z, a, b)
+    { take s a b assume m ex
+      obtain k hk: isOPair(k, i, s) by opair_is
+      have ku: k ∈ u by only op hk iu m
+      have ex2: ∃z. Reach(k, z, a, b) by only hk ne ex Reach
+      obtain z hz: z ∈ n ∧ Reach(k, z, a, b) by only cl ku m ex2
+      obtain i' s' h1: isOPair(k, i', s') ∧ ((isEmpty(i') ∧ z = s') ∨ ((¬ isEmpty(i')) ∧ Want(s', z, a, b))) by only hz Reach
+      have q: i = i' ∧ s = s' by only hk h1 opair_injective
+      by only q h1 ne hz }
+  have k3: IsHull(Want, u, x, n) by only xn k2 IsHull
+  by only k3 k1
+
+lemma subset_level (u z) vl: ∀x. IsConstructible(x); l: IsLevel(u); ne: ∃x. x ∈ u; up: ∀x∈u. ∃w∈u. IsLevel(w) ∧ x ∈ w; hz: z ⊆ u |- ∃v. IsLevel(v) ∧ z ∈ v ∧ Injects(v, u)
+  have lu: IsLimit(u) by only l ne up IsLimit
+  obtain n hn: IsHull(Reach, u, z, n) ∧ Injects(n, u) by only vl lu hull[Reach]
+  have k: IsHull(Want, u, z, n) ∧ u ⊆ n by only lu hn reach_hull
+  have wn: ∀y∈u. y ∈ n ∧ ∀z∈y. z ∈ u by only k l level_transitive
+  by only vl lu hn k wn hz hull_level
+
+lemma small_or_full (a b) vl: ∀x. IsConstructible(x); up: ∀x∈a. ∃w∈a. IsLevel(w) ∧ x ∈ w |- Injects(a, b) ∨ ∃w∈a. IsLevel(w) ∧ Injects(b, w)
+  cases c: Injects(a, b) ∨ ∃x∈a. ∃i. (∀y. y ∈ i ↔ y ∈ a ∧ Less(y, x)) ∧ Injects(b, i) by only vl greedy
+    { by only c }
+    { obtain x i hx: x ∈ a ∧ (∀y. y ∈ i ↔ y ∈ a ∧ Less(y, x)) ∧ Injects(b, i) by only c
+      obtain w hw: w ∈ a ∧ IsLevel(w) ∧ x ∈ w by only up hx
+      have s: i ⊆ w by only hx hw less_below
+      have j: Injects(b, w) by only hx s injects_subset injects_transitive
+      by only hw j }

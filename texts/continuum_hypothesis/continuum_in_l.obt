@@ -806,77 +806,79 @@ Schema omega_transitive_in_l (w : Set) (l_w : (IsConstructible w)) (hw : (isOmeg
   (IsConstructible a_1) (l_a_1. (assume (All (x. (Implies (IsConstructible x) (Not (In x a_1))))) (h_2. (all (a_3.
   (assume (IsConstructible a_3) (l_a_3. (assume (In a_3 a_1) (h_4. (classical (In a_3 w) (assume (Not (In a_3 w))
   (n_5. (mp (mp (at h_2 a_3) l_a_3) h_4))))))))))))))))) ;
-Schema in_countable_level_rest_in_l (w : Set) (x : Set) (u : Set) (n : Set) (m : Set) (l_w : (IsConstructible w))
-  (l_x : (IsConstructible x)) (l_u : (IsConstructible u)) (l_n : (IsConstructible n)) (l_m : (IsConstructible m)) (vl
-  : (All (x. (Implies (IsConstructible x) (IsConstructible_in (y. (IsConstructible y)) x))))) (hw : (isOmega_in (x.
-  (IsConstructible x)) w)) (hu : (IsFirstLimit_in (x. (IsConstructible x)) u)) (hn : (And (IsHull_in (y.
-  (IsConstructible y)) (y. z. v. w. (Want_in (s. (IsConstructible s)) y z v w)) u x n) (Injects_in (y.
+Schema hull_level_rest_in_l (u : Set) (n : Set) (w : Set) (x : Set) (m : Set) (l_u : (IsConstructible u)) (l_n :
+  (IsConstructible n)) (l_w : (IsConstructible w)) (l_x : (IsConstructible x)) (l_m : (IsConstructible m)) (hn : (And
+  (IsHull_in (y. (IsConstructible y)) (y. z. v. w. (Want_in (s. (IsConstructible s)) y z v w)) u x n) (Injects_in (y.
   (IsConstructible y)) n u))) (lm : (IsLevel_in (x. (IsConstructible x)) m)) (xm : (In x m)) (back : (Injects_in (x.
   (IsConstructible x)) m n))
   : (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
-  (IsConstructible z)) y w))))))
-  := (mp (assume (Injects_in (x. (IsConstructible x)) u w) (j. (mp (assume (Injects_in (x. (IsConstructible x)) m w)
-  (j2. (some (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
-  (IsConstructible z)) y w))))) m (both l_m (both lm (both xm j2)))))) (injects_transitive_in_l m u w l_m l_u l_w
-  (injects_transitive_in_l m n u l_m l_n l_u back (right hn)) j)))) (first_limit_countable_in_l u w l_u l_w vl hu
-  hw)) ;
-Schema in_countable_level_rest'_formula1 (f : Set) (l_f : (IsConstructible f))
+  (IsConstructible z)) y u))))))
+  := (mp (assume (Injects_in (x. (IsConstructible x)) m u) (j. (some (y. (And (IsConstructible y) (And (IsLevel_in
+  (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z. (IsConstructible z)) y u))))) m (both l_m (both lm (both
+  xm j)))))) (injects_transitive_in_l m n u l_m l_n l_u back (right hn))) ;
+Schema hull_level_rest'_formula1 (f : Set) (l_f : (IsConstructible f))
   : (Definable2 (x. y. (OPairIn_in (z. (IsConstructible z)) y x f)))
   := (pick2of2_1 (x. y. (OPairIn_in (z. (IsConstructible z)) x y f)) (definable_fix2 (x. y. z. (OPairIn_in (u.
   (IsConstructible u)) x y z)) f l_f OPairIn_definable)) ;
-Schema in_countable_level_rest'_in_l (w : Set) (x : Set) (u : Set) (n : Set) (f : Set) (m : Set) (l_w :
-  (IsConstructible w)) (l_x : (IsConstructible x)) (l_u : (IsConstructible u)) (l_n : (IsConstructible n)) (l_f :
-  (IsConstructible f)) (l_m : (IsConstructible m)) (vl : (All (x. (Implies (IsConstructible x) (IsConstructible_in
-  (y. (IsConstructible y)) x))))) (hw : (isOmega_in (x. (IsConstructible x)) w)) (hx : (Subset_in (y.
-  (IsConstructible y)) x w)) (hu : (IsFirstLimit_in (x. (IsConstructible x)) u)) (lu : (IsLimit_in (x.
-  (IsConstructible x)) u)) (hn : (And (IsHull_in (y. (IsConstructible y)) (y. z. v. w. (Want_in (s. (IsConstructible
-  s)) y z v w)) u x n) (Injects_in (y. (IsConstructible y)) n u))) (c1 : (HasPairs_in (x. (IsConstructible x)) n)) (i
-  : (IsIso_in (x. (IsConstructible x)) f n m)) (lm : (IsLevel_in (x. (IsConstructible x)) m)) (xn : (In x n))
+Schema hull_level_rest'_in_l (u : Set) (n : Set) (w : Set) (x : Set) (f : Set) (m : Set) (l_u : (IsConstructible u))
+  (l_n : (IsConstructible n)) (l_w : (IsConstructible w)) (l_x : (IsConstructible x)) (l_f : (IsConstructible f))
+  (l_m : (IsConstructible m)) (hn : (And (IsHull_in (y. (IsConstructible y)) (y. z. v. w. (Want_in (s.
+  (IsConstructible s)) y z v w)) u x n) (Injects_in (y. (IsConstructible y)) n u))) (wn : (All (x. (Implies
+  (IsConstructible x) (Implies (In x w) (And (In x n) (All (y. (Implies (IsConstructible y) (Implies (In y x) (In y
+  w))))))))))) (hx : (Subset_in (y. (IsConstructible y)) x w)) (i : (IsIso_in (x. (IsConstructible x)) f n m)) (lm :
+  (IsLevel_in (x. (IsConstructible x)) m))
   : (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
-  (IsConstructible z)) y w))))))
-  := (mp (assume (All (x. (Implies (IsConstructible x) (Implies (In x w) (And (In x n) (All (y. (Implies
-  (IsConstructible y) (Implies (In y x) (In y w)))))))))) (wn. (mp (assume (OPairIn_in (y. (IsConstructible y)) x x
-  f) (fx. (mp (assume (In x m) (xm. (mp (assume (Injects_in (x. (IsConstructible x)) m n) (back.
-  (in_countable_level_rest_in_l w x u n m l_w l_x l_u l_n l_m vl hw hu hn lm xm back))) (mp (assume (All (x. (Implies
-  (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y) (And (In y n) (OPairIn_in (z.
-  (IsConstructible z)) y x f))))))))) (t. (mp (assume (All (x. (Implies (IsConstructible x) (Implies (In x m) (All
-  (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u.
-  (IsConstructible u)) y x f) (OPairIn_in (u. (IsConstructible u)) z x f)) (Eq y z)))))))))))) (fn. (mp (assume (All
-  (x. (Implies (IsConstructible x) (Implies (In x m) (All (y. (Implies (IsConstructible y) (Implies (In y m) (All (z.
-  (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) z x f) (OPairIn_in (u.
-  (IsConstructible u)) z y f)) (Eq x y))))))))))))) (inj. (injection_from_in_l (x. y. (OPairIn_in (z.
-  (IsConstructible z)) y x f)) m n (in_countable_level_rest'_formula1 f l_f) l_m l_n t fn inj))) (all (a_290. (assume
-  (IsConstructible a_290) (l_a_290. (assume (In a_290 m) (h_291. (all (a_292. (assume (IsConstructible a_292)
-  (l_a_292. (assume (In a_292 m) (h_293. (all (a_294. (assume (IsConstructible a_294) (l_a_294. (assume (And
-  (OPairIn_in (x. (IsConstructible x)) a_294 a_290 f) (OPairIn_in (x. (IsConstructible x)) a_294 a_292 f)) (h_295.
-  (mp (mp (at (mp (at (mp (at (left i) a_294) l_a_294) a_290) l_a_290) a_292) l_a_292) (both (left h_295) (right
-  h_295)))))))))))))))))))))))) (all (a_261. (assume (IsConstructible a_261) (l_a_261. (assume (In a_261 m) (h_262.
-  (all (a_263. (assume (IsConstructible a_263) (l_a_263. (all (a_264. (assume (IsConstructible a_264) (l_a_264.
-  (assume (And (OPairIn_in (x. (IsConstructible x)) a_263 a_261 f) (OPairIn_in (x. (IsConstructible x)) a_264 a_261
-  f)) (h_265. (mp (mp (at (mp (at (mp (at (left (right i)) a_263) l_a_263) a_264) l_a_264) a_261) l_a_261) (both
-  (left h_265) (right h_265)))))))))))))))))))))) (all (a_230. (assume (IsConstructible a_230) (l_a_230. (assume (In
-  a_230 m) (h_231. (mp (mp (at (left (right (right (right i)))) a_230) l_a_230) h_231))))))))))) (right (mp (mp (at
-  (mp (at (left (right (right (right (right i))))) x) l_x) x) l_x) fx))))) (not_moved_in_l f n m w x l_f l_n l_m l_w
-  l_x i wn hx xn)))) (all (a_137. (assume (IsConstructible a_137) (l_a_137. (assume (In a_137 w) (h_138. (both (mp
-  (mp (at (hull_omega_in_l u x n w l_u l_x l_n l_w lu (left hn) c1 hw) a_137) l_a_137) h_138) (all (a_160. (assume
-  (IsConstructible a_160) (l_a_160. (assume (In a_160 a_137) (h_161. (mp (mp (at (mp (mp (at (omega_transitive_in_l w
-  l_w hw) a_137) l_a_137) h_138) a_160) l_a_160) h_161))))))))))))))) ;
-Schema in_countable_level_rest''_in_l (w : Set) (x : Set) (u : Set) (n : Set) (l_w : (IsConstructible w)) (l_x :
-  (IsConstructible x)) (l_u : (IsConstructible u)) (l_n : (IsConstructible n)) (vl : (All (x. (Implies
-  (IsConstructible x) (IsConstructible_in (y. (IsConstructible y)) x))))) (hw : (isOmega_in (x. (IsConstructible x))
-  w)) (hx : (Subset_in (y. (IsConstructible y)) x w)) (hu : (IsFirstLimit_in (x. (IsConstructible x)) u)) (lu :
-  (IsLimit_in (x. (IsConstructible x)) u)) (hn : (And (IsHull_in (y. (IsConstructible y)) (y. z. v. w. (Want_in (s.
-  (IsConstructible s)) y z v w)) u x n) (Injects_in (y. (IsConstructible y)) n u))) (c1 : (HasPairs_in (x.
-  (IsConstructible x)) n)) (c2 : (TellsApart_in (x. (IsConstructible x)) n)) (cl : (IsClosed_in (x. (IsConstructible
-  x)) n))
+  (IsConstructible z)) y u))))))
+  := (mp (assume (In x n) (xn. (mp (assume (OPairIn_in (y. (IsConstructible y)) x x f) (fx. (mp (assume (In x m) (xm.
+  (mp (assume (Injects_in (x. (IsConstructible x)) m n) (back. (hull_level_rest_in_l u n w x m l_u l_n l_w l_x l_m hn
+  lm xm back))) (mp (assume (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y)
+  (And (In y n) (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (t. (mp (assume (All (x. (Implies
+  (IsConstructible x) (Implies (In x m) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
+  (Implies (And (OPairIn_in (u. (IsConstructible u)) y x f) (OPairIn_in (u. (IsConstructible u)) z x f)) (Eq y
+  z)))))))))))) (fn. (mp (assume (All (x. (Implies (IsConstructible x) (Implies (In x m) (All (y. (Implies
+  (IsConstructible y) (Implies (In y m) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u.
+  (IsConstructible u)) z x f) (OPairIn_in (u. (IsConstructible u)) z y f)) (Eq x y))))))))))))) (inj.
+  (injection_from_in_l (x. y. (OPairIn_in (z. (IsConstructible z)) y x f)) m n (hull_level_rest'_formula1 f l_f) l_m
+  l_n t fn inj))) (all (a_231. (assume (IsConstructible a_231) (l_a_231. (assume (In a_231 m) (h_232. (all (a_233.
+  (assume (IsConstructible a_233) (l_a_233. (assume (In a_233 m) (h_234. (all (a_235. (assume (IsConstructible a_235)
+  (l_a_235. (assume (And (OPairIn_in (x. (IsConstructible x)) a_235 a_231 f) (OPairIn_in (x. (IsConstructible x))
+  a_235 a_233 f)) (h_236. (mp (mp (at (mp (at (mp (at (left i) a_235) l_a_235) a_231) l_a_231) a_233) l_a_233) (both
+  (left h_236) (right h_236)))))))))))))))))))))))) (all (a_202. (assume (IsConstructible a_202) (l_a_202. (assume
+  (In a_202 m) (h_203. (all (a_204. (assume (IsConstructible a_204) (l_a_204. (all (a_205. (assume (IsConstructible
+  a_205) (l_a_205. (assume (And (OPairIn_in (x. (IsConstructible x)) a_204 a_202 f) (OPairIn_in (x. (IsConstructible
+  x)) a_205 a_202 f)) (h_206. (mp (mp (at (mp (at (mp (at (left (right i)) a_204) l_a_204) a_205) l_a_205) a_202)
+  l_a_202) (both (left h_206) (right h_206)))))))))))))))))))))) (all (a_171. (assume (IsConstructible a_171)
+  (l_a_171. (assume (In a_171 m) (h_172. (mp (mp (at (left (right (right (right i)))) a_171) l_a_171)
+  h_172))))))))))) (right (mp (mp (at (mp (at (left (right (right (right (right i))))) x) l_x) x) l_x) fx)))))
+  (not_moved_in_l f n m w x l_f l_n l_m l_w l_x i wn hx xn)))) (left (left hn))) ;
+Schema hull_level_rest''_in_l (u : Set) (n : Set) (w : Set) (x : Set) (l_u : (IsConstructible u)) (l_n :
+  (IsConstructible n)) (l_w : (IsConstructible w)) (l_x : (IsConstructible x)) (hn : (And (IsHull_in (y.
+  (IsConstructible y)) (y. z. v. w. (Want_in (s. (IsConstructible s)) y z v w)) u x n) (Injects_in (y.
+  (IsConstructible y)) n u))) (wn : (All (x. (Implies (IsConstructible x) (Implies (In x w) (And (In x n) (All (y.
+  (Implies (IsConstructible y) (Implies (In y x) (In y w))))))))))) (hx : (Subset_in (y. (IsConstructible y)) x w))
+  (c1 : (HasPairs_in (x. (IsConstructible x)) n)) (c2 : (TellsApart_in (x. (IsConstructible x)) n)) (c3 :
+  (HasValues_in (x. (IsConstructible x)) n)) (c4 : (HasSteps_in (x. (IsConstructible x)) n))
   : (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
-  (IsConstructible z)) y w))))))
-  := (open (collapse_is_in_l n l_n) (f. h_352. (open (right h_352) (m. hf. (mp (assume (IsIso_in (x. (IsConstructible
-  x)) f n m) (i. (mp (assume (IsLevel_in (x. (IsConstructible x)) m) (lm. (mp (assume (In x n) (xn.
-  (in_countable_level_rest'_in_l w x u n f m l_w l_x l_u l_n (left h_352) (left hf) vl hw hx hu lu hn c1 i lm xn)))
-  (left (left hn))))) (image_level_in_l f n m (left h_352) l_n (left hf) i cl)))) (collapse_iso_in_l f n m (left
-  h_352) l_n (left hf) (right hf) c2)))))) ;
-Schema in_countable_level_rest'''_in_l (w : Set) (x : Set) (u : Set) (n : Set) (l_w : (IsConstructible w)) (l_x :
+  (IsConstructible z)) y u))))))
+  := (mp (assume (IsClosed_in (x. (IsConstructible x)) n) (cl. (open (collapse_is_in_l n l_n) (f. h_273. (open (right
+  h_273) (m. hf. (mp (assume (IsIso_in (x. (IsConstructible x)) f n m) (i. (mp (assume (IsLevel_in (x.
+  (IsConstructible x)) m) (lm. (hull_level_rest'_in_l u n w x f m l_u l_n l_w l_x (left h_273) (left hf) hn wn hx i
+  lm))) (image_level_in_l f n m (left h_273) l_n (left hf) i cl)))) (collapse_iso_in_l f n m (left h_273) l_n (left
+  hf) (right hf) c2)))))))) (both c2 (both c1 (both c3 c4)))) ;
+Schema hull_level_in_l (u : Set) (n : Set) (w : Set) (x : Set) (l_u : (IsConstructible u)) (l_n : (IsConstructible
+  n)) (l_w : (IsConstructible w)) (l_x : (IsConstructible x)) (vl : (All (x. (Implies (IsConstructible x)
+  (IsConstructible_in (y. (IsConstructible y)) x))))) (lu : (IsLimit_in (x. (IsConstructible x)) u)) (hn : (And
+  (IsHull_in (y. (IsConstructible y)) (y. z. v. w. (Want_in (s. (IsConstructible s)) y z v w)) u x n) (Injects_in (y.
+  (IsConstructible y)) n u))) (wn : (All (x. (Implies (IsConstructible x) (Implies (In x w) (And (In x n) (All (y.
+  (Implies (IsConstructible y) (Implies (In y x) (In y w))))))))))) (hx : (Subset_in (y. (IsConstructible y)) x w))
+  : (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
+  (IsConstructible z)) y u))))))
+  := (mp (assume (HasPairs_in (x. (IsConstructible x)) n) (c1. (mp (assume (TellsApart_in (x. (IsConstructible x)) n)
+  (c2. (mp (assume (HasValues_in (x. (IsConstructible x)) n) (c3. (mp (assume (HasSteps_in (x. (IsConstructible x))
+  n) (c4. (hull_level_rest''_in_l u n w x l_u l_n l_w l_x hn wn hx c1 c2 c3 c4))) (hull_steps_in_l u x n l_u l_x l_n
+  vl lu (left hn) c1)))) (hull_values_in_l u x n l_u l_x l_n lu (left hn) c1)))) (hull_apart_in_l u x n l_u l_x l_n
+  lu (left hn))))) (hull_pairs_in_l u x n l_u l_x l_n lu (left hn))) ;
+Schema in_countable_level_rest_in_l (w : Set) (x : Set) (u : Set) (n : Set) (l_w : (IsConstructible w)) (l_x :
   (IsConstructible x)) (l_u : (IsConstructible u)) (l_n : (IsConstructible n)) (vl : (All (x. (Implies
   (IsConstructible x) (IsConstructible_in (y. (IsConstructible y)) x))))) (hw : (isOmega_in (x. (IsConstructible x))
   w)) (hx : (Subset_in (y. (IsConstructible y)) x w)) (hu : (IsFirstLimit_in (x. (IsConstructible x)) u)) (lu :
@@ -885,11 +887,20 @@ Schema in_countable_level_rest'''_in_l (w : Set) (x : Set) (u : Set) (n : Set) (
   (IsConstructible x)) n))
   : (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
   (IsConstructible z)) y w))))))
-  := (mp (assume (TellsApart_in (x. (IsConstructible x)) n) (c2. (mp (assume (HasValues_in (x. (IsConstructible x))
-  n) (c3. (mp (assume (HasSteps_in (x. (IsConstructible x)) n) (c4. (mp (assume (IsClosed_in (x. (IsConstructible x))
-  n) (cl. (in_countable_level_rest''_in_l w x u n l_w l_x l_u l_n vl hw hx hu lu hn c1 c2 cl))) (both c2 (both c1
-  (both c3 c4)))))) (hull_steps_in_l u x n l_u l_x l_n vl lu (left hn) c1)))) (hull_values_in_l u x n l_u l_x l_n lu
-  (left hn) c1)))) (hull_apart_in_l u x n l_u l_x l_n lu (left hn))) ;
+  := (mp (assume (All (x. (Implies (IsConstructible x) (Implies (In x w) (And (In x n) (All (y. (Implies
+  (IsConstructible y) (Implies (In y x) (In y w)))))))))) (wn. (open (hull_level_in_l u n w x l_u l_n l_w l_x vl lu
+  (both (left hn) (right hn)) wn hx) (v. hv. (mp (assume (Injects_in (x. (IsConstructible x)) u w) (j. (classical (Ex
+  (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible z)) y) (And (In x y) (Injects_in (z.
+  (IsConstructible z)) y w)))))) (assume (Not (Ex (y. (And (IsConstructible y) (And (IsLevel_in (z. (IsConstructible
+  z)) y) (And (In x y) (Injects_in (z. (IsConstructible z)) y w))))))) (n_101. (mp (assume (Injects_in (x.
+  (IsConstructible x)) v w) (h_115. (mp n_101 (some (y. (And (IsConstructible y) (And (IsLevel_in (z.
+  (IsConstructible z)) y) (And (In x y) (Injects_in (z. (IsConstructible z)) y w))))) v (both (left hv) (both (left
+  (right hv)) (both (left (right (right hv))) h_115))))))) (injects_transitive_in_l v u w (left hv) l_u l_w (right
+  (right (right hv))) j))))))) (first_limit_countable_in_l u w l_u l_w vl hu hw)))))) (all (a_29. (assume
+  (IsConstructible a_29) (l_a_29. (assume (In a_29 w) (h_30. (both (mp (mp (at (hull_omega_in_l u x n w l_u l_x l_n
+  l_w lu (left hn) c1 hw) a_29) l_a_29) h_30) (all (a_52. (assume (IsConstructible a_52) (l_a_52. (assume (In a_52
+  a_29) (h_53. (mp (mp (at (mp (mp (at (omega_transitive_in_l w l_w hw) a_29) l_a_29) h_30) a_52) l_a_52)
+  h_53))))))))))))))) ;
 Thm Want0_definable 
   : (Definable3 (x. y. z. (Want0_in (u. (IsConstructible u)) x y z)))
   := (mp (assume (Definable3 (x. y. z. (Or (And (In x y) (Not (In x z))) (And (Eq y z) (isSucc_in (u.
@@ -1458,9 +1469,9 @@ Schema in_countable_level_in_l (w : Set) (x : Set) (l_w : (IsConstructible w)) (
   (IsConstructible z)) y w))))))
   := (open first_limit_is_in_l (u. hu. (mp (assume (IsLimit_in (x. (IsConstructible x)) u) (lu. (open (hull_in_l (x.
   y. z. u. (Want_in (v. (IsConstructible v)) x y z u)) u x in_countable_level_formula1 (left hu) l_x vl lu) (n. hn.
-  (mp (assume (HasPairs_in (x. (IsConstructible x)) n) (c1. (in_countable_level_rest'''_in_l w x u n l_w l_x (left
-  hu) (left hn) vl hw hx (right hu) lu (right hn) c1))) (hull_pairs_in_l u x n (left hu) l_x (left hn) lu (left
-  (right hn)))))))) (left (right hu))))) ;
+  (mp (assume (HasPairs_in (x. (IsConstructible x)) n) (c1. (in_countable_level_rest_in_l w x u n l_w l_x (left hu)
+  (left hn) vl hw hx (right hu) lu (right hn) c1))) (hull_pairs_in_l u x n (left hu) l_x (left hn) lu (left (right
+  hn)))))))) (left (right hu))))) ;
 Schema continuum_in_words_rest_in_l (w : Set) (p : Set) (s : Set) (x : Set) (i : Set) (v : Set) (l_w :
   (IsConstructible w)) (l_p : (IsConstructible p)) (l_s : (IsConstructible s)) (l_x : (IsConstructible x)) (l_i :
   (IsConstructible i)) (l_v : (IsConstructible v)) (hx : (And (In x p) (And (All (y. (Implies (IsConstructible y)
