@@ -13,6 +13,7 @@ Schema image_order_dense (K : OrderedField) (L : OrderedField) (f(q : (rel (ring
     (exists_intro (d. (Both ((imageOf K L f) d) (Both (flt L x d) (flt L d y)))) (f q)
       (both ((imageOf K L f) (f q)) (Both (flt L x (f q)) (flt L (f q) y)) (value (rel (ring K)) (rel (ring L)) f (wholeSet (rel (ring K))) q (refl q)) i)))
     (((d x) y) l))))) ;
+# If the images f(q) of a countable field K lie densely in L, L has a countable basis.
 Schema dense_image_basis (K : OrderedField) (L : OrderedField) (f(q : (rel (ring K))) : (rel (ring L))) (c : (Countable (rel (ring K)) (wholeSet (rel (ring K))))) (d : (DenseImage K L f))
     : (CountableBasis (orderSpace L)) :=
   (dense_basis L (imageOf K L f) (countable_values (rel (ring K)) (rel (ring L)) f (wholeSet (rel (ring K))) c) (image_order_dense K L f d)) ;

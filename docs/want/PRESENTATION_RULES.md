@@ -138,8 +138,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 - The own page of an axiom, definition, lemma or theorem has the row "Used by": how many proofs cite it themselves, and links to
   them, the most used first; more than 20 are folded. Each system whose proofs are kept has a page of its most used entries
   (`program/shared/html/used_by.ML`).
-- The own page of a theorem has the row "Axioms used", with links, in a system that has axioms and keeps its proofs: which
-  systems have it, and what it counts, is the decision `systems/axioms-used`.
+- The own page of a theorem has the row "Axioms used", with links, in a system that has axioms: what it counts is the decision `systems/axioms-used`.
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all six
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a

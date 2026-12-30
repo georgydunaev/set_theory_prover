@@ -8,6 +8,7 @@ use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
 use "base/base_pedestal.ML";
+use "base/base_axioms_used.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
@@ -129,6 +130,7 @@ local
      fields = [("Statement", formula_cell (show th)),
                ("Pedestal check", "A value of the abstract type " ^ shown "BasePedestal.thm" ^
                                 ", built only by the pedestal's axioms and rules when this page was generated."),
+               axioms_used (List.filter (fn n => List.exists (fn (m, _) => m = n) axioms) (BasePedestal.axioms_used th)),
                ("Proof", shown ("program/base/" ^ file))],
      text = show th}) theorems)
     ([("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
