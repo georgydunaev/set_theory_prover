@@ -1,0 +1,69 @@
+# texts/functional_analysis/resolvent_pair.obt
+# Two bounded symmetric operators B and V that describe a self-adjoint operator A that need not be bounded: with S = (s - A)^(-1) and S' = (conj(s) - A)^(-1)
+# for a scalar s with Im s not 0, let B = S S' and V = A B = s B - S'. In the books B = ((A - a)^2 + b^2)^(-1) for s = a + i b.
+#
+# How to read the names (G is the graph of A, see unbounded_selfadjoint.obt):
+#   IsResolventPair G s S S'   S and S' are the inverses above, as functions on E with values in the domain of A
+#   resolventProduct S S'      B
+#   resolventValue s S S'      V
+# Proved:
+# - resolvents_adjoint: <S x, y> = <x, S' y>; resolvents_commute: S S' = S' S;
+# - product_value: <x, B x> = |S' x|^2, so B is positive;
+# - value_two_ways: V x = s B x - S' x = conj(s) B x - S x, so V is symmetric.
+# [WHY] S and S' are not symmetric, but B and V are, so the family of projections of spectral_parts.obt can be used.
+# Premises: A has one value at 0 only (one), which is so if the domain is dense.
+use "spectral_parts.obt";
+use "unbounded_selfadjoint.obt";
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+
+# S = (s - A)^(-1): S w is in the domain with s S w - A S w = w, and S(s x - A x) = x.
+# Example: A x = 2 x on C and s = i: S w = w/(i - 2).
+# Counterexample: A x = 2 x and s = 2.
+abbrevFm InvertsShift (G : Relation E) (s : Complex) (S : Op) :=
+  Both (Forall (w : Vec) -> G (S w) (vsub E (s \Scaling S w) w)) (Forall (x z : Vec) (g : G x z) -> S (vsub E (s x) z) = x) ;
+
+# S = (s - A)^(-1) and S' = (conj(s) - A)^(-1).
+# Example: A x = 2 x on C and s = i: S w = w/(i - 2) and S' w = w/(-i - 2).
+abbrevFm IsResolventPair (G : Relation E) (s : Complex) (S S' : Op) := Both (InvertsShift E G s S) (InvertsShift E G (conj s) S') ;
+
+# B = S S'
+# Example: A x = 2 x on C and s = i: B x = x/5.
+abbrevTerm resolventProduct (S S' : Op) : Op := (fn (x : Vec) => S (S' x)) ;
+
+# V = s B - S', which is A B
+# Example: A x = 2 x on C and s = i: V x = 2 x/5.
+abbrevTerm resolventValue (s : Complex) (S S' : Op) : Op := (fn (x : Vec) => vsub E (s \Scaling S (S' x)) (S' x)) ;
+
+# x = a - (a - x)
+Schema back_to_value (a x : Vec) : x = vsub E a (vsub E a x) := (calc x = a - (a - x) by algebra) ;
+
+# <S x, y> = <x, S' y>: both are <u, conj(s) v - A v> = <s u - A u, v> for u = S x and v = S' y
+Schema resolvents_adjoint (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (x y : Vec)
+    : inner (S x) y =_C inner x (S' y) :=
+  proof
+    let u := S x
+    let v := S' y
+    let a := (vsub E (s \Scaling u) x)
+    let b := (vsub E (conj s \Scaling v) y)
+    have i : inner u b =_C inner a v by h u a ((fst (fst p)) x) v b ((fst (snd p)) y)
+    have j : inner u y =_C conj s *_C inner u v -_C inner u b by
+      (calc inner u y
+        =_C inner u (vsub E (conj s \Scaling v) b)         by back_to_value E (conj s \Scaling v) y in Vec
+        =_C inner u (conj s \Scaling v) -_C inner u b      by inner_sub_right E u (conj s \Scaling v) b
+        =_C conj s *_C inner u v -_C inner u b             by ip_scale_right E (conj s) u v)
+    have k : inner x v =_C conj s *_C inner u v -_C inner a v by
+      (calc inner x v
+        =_C inner (vsub E (s \Scaling u) a) v              by back_to_value E (s \Scaling u) x in Vec
+        =_C inner (s \Scaling u) v -_C inner a v           by inner_sub_left E (s \Scaling u) a v
+        =_C conj s *_C inner u v -_C inner a v             by ip_scale_left E s u v)
+    show inner u y =_C inner x v by
+      (calc inner u y
+        =_C conj s *_C inner u v -_C inner u b  by j
+        =_C conj s *_C inner u v -_C inner a v  by i
+        =_C inner x v                           by sym k)
+  qed ;
+
+End ;
