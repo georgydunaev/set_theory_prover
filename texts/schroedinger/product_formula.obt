@@ -10,8 +10,7 @@
 #   formula_from_powers   the statement with h = t/n: F(t/n)^n x -> T(t) x, uniformly for 0 <= t <= b (ProductFormula)
 #
 # How to read the names:
-#   TimeFamily K E          operators S(h) for all numbers h; only h >= 0 is used
-#   IsSemigroup T           T(0) = 1 and T(s + t) = T(s) T(t) for s, t >= 0
+#   TimeFamily K E, IsSemigroup T   families of operators, in ../functional_analysis/time_family.obt
 #   PowersBounded F b B     |F(h)^n| <= B if n h <= b
 #   StepNear F T e h x      |F(h) x - T(h) x| <= h e
 #   stepOf K t n            t / (n + 1)
@@ -21,18 +20,13 @@
 # [WHY] The thesis uses that {T(s) f} is compact in the graph norm, with a finite net. Here the interval [0, b] is passed through directly
 # (interval_chain of mean_value.obt), so compactness needs no definition.
 # Premises: em (excluded middle) and complete (the law of the supremum).
+use "../functional_analysis/time_family.obt";
 use "../functional_analysis/dense_convergence.obt";
 use "../functional_analysis/spectral_radius.obt";
 use "../analysis/mean_value.obt";
 
 # ---- the telescoping sum ----
 
-Schema near_itself (K : OrderedField) (E : (NormedSpace K)) (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (x : (el (vecs E))) (y : (el (vecs E))) (h : (Id (el (vecs E)) x y)) : (IsNear K E e x y) :=
-  (fle_eq K (rzero (ring K)) (norm E (nsub K E x y)) e e (eq_sym (rel (ring K)) (norm E (nsub K E x y)) (rzero (ring K)) (eq_trans (rel (ring K)) (norm E (nsub K E x y)) (norm E (gzero (vecs E))) (rzero (ring K)) (norm_eq K E (nsub K E x y) (gzero (vecs E)) (eq_trans (el (vecs E)) (nsub K E x y) (nsub K E x x) (gzero (vecs E)) (eq_map (el (vecs E)) (el (vecs E)) (z. (nsub K E x z)) y x (eq_sym (el (vecs E)) x y h)) (group_neg_right (vecs E) x))) (norm_zero K E))) (refl e) e0) ;
-Schema near_replaced (K : OrderedField) (E : (NormedSpace K)) (e : (rel (ring K))) (x : (el (vecs E))) (x' : (el (vecs E))) (y : (el (vecs E))) (y' : (el (vecs E))) (h : (Id (el (vecs E)) x x')) (g : (Id (el (vecs E)) y y')) (n : (IsNear K E e x y)) : (IsNear K E e x' y') :=
-  (fle_eq K (norm E (gadd (vecs E) x (gneg (vecs E) y))) (norm E (nsub K E x' y')) e e (norm_eq K E (gadd (vecs E) x (gneg (vecs E) y)) (nsub K E x' y') (group_sub_eq (vecs E) x x' y y' h g)) (refl e) n) ;
-Schema near_through (K : OrderedField) (E : (NormedSpace K)) (L : (Fun K E E)) (l : (IsLinear K E E L)) (C : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (b : (BoundedBy K E E L C)) (e : (rel (ring K))) (x : (el (vecs E))) (y : (el (vecs E))) (g : (IsNear K E e x y)) : (IsNear K E (rmul (ring K) C e) (L x) (L y)) :=
-  (fle_eq K (norm E (L (nsub K E x y))) (norm E (nsub K E (L x) (L y))) (rmul (ring K) C e) (rmul (ring K) C e) (norm_eq K E (L (nsub K E x y)) (nsub K E (L x) (L y)) (linear_sub K E E L l x y)) (refl (rmul (ring K) C e)) (fle_trans K (norm E (L (nsub K E x y))) (rmul (ring K) C (norm E (nsub K E x y))) (rmul (ring K) C e) (b (nsub K E x y)) (fmul_le K (norm E (nsub K E x y)) e C C0 g))) ;
 Schema power_linear (K : OrderedField) (E : (NormedSpace K)) (L : (Fun K E E)) (l : (IsLinear K E E L)) (n : Nat) : (IsLinear K E E (operatorPower K E L n)) :=
   (nat_rec (n. (IsLinear K E E (operatorPower K E L n))) (both (Forall (x : (el (vecs E))) -> (Forall (y : (el (vecs E))) -> (Id (el (vecs E)) ((operatorPower K E L 0) (gadd (vecs E) x y)) (gadd (vecs E) ((operatorPower K E L 0) x) ((operatorPower K E L 0) y))))) (Forall (c : (rel (ring K))) -> (Forall (x : (el (vecs E))) -> (Id (el (vecs E)) ((operatorPower K E L 0) (scaled E c x)) (scaled E c ((operatorPower K E L 0) x))))) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (refl ((operatorPower K E L 0) (gadd (vecs E) x y))))) (fn (c : (rel (ring K))) => (fn (x : (el (vecs E))) => (refl ((operatorPower K E L 0) (scaled E c x)))))) (n. h. (linear_compose K E E E L (operatorPower K E L n) l h)) n) ;
 # |F^m F^n f - F^m T^n f| <= n B e, if |F^m| <= B and |(F - T) T^j f| <= e while the numbers of steps stay below N
@@ -41,9 +35,6 @@ Schema steps_add_up (K : OrderedField) (E : (NormedSpace K)) (F : (Fun K E E)) (
 
 # ---- one-parameter families ----
 
-abbrevType TimeFamily (K : OrderedField) (E : (NormedSpace K)) := (Pi (h : (rel (ring K))) -> (Fun K E E)) ;
-abbrevFm IsSemigroup (K : OrderedField) (E : (NormedSpace K)) (T : (TimeFamily K E)) :=
-  (Both (Forall (x : (el (vecs E))) -> (Id (el (vecs E)) ((T (rzero (ring K))) x) x)) (Forall (s : (rel (ring K))) -> (Forall (t : (rel (ring K))) -> (Forall (s0 : (fle K (rzero (ring K)) s)) -> (Forall (t0 : (fle K (rzero (ring K)) t)) -> (Forall (x : (el (vecs E))) -> (Id (el (vecs E)) ((T (radd (ring K) s t)) x) ((T s) ((T t) x))))))))) ;
 Schema count_nonneg (K : OrderedField) (n : Nat) (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) : (fle K (rzero (ring K)) (rmul (ring K) (fnat K n) h)) :=
   (nat_rec (n. (fle K (rzero (ring K)) (rmul (ring K) (fnat K n) h))) (fle_of_eq K (rzero (ring K)) (rmul (ring K) (fnat K 0) h) (eq_sym (rel (ring K)) (rmul (ring K) (rzero (ring K)) h) (rzero (ring K)) (ring_zero_mul (ring K) h))) (n. i. (fle_eq K (rzero (ring K)) (rzero (ring K)) (radd (ring K) (rmul (ring K) (fnat K n) h) h) (rmul (ring K) (fnat K (succ n)) h) (refl (rzero (ring K))) (eq_sym (rel (ring K)) (rmul (ring K) (radd (ring K) (fnat K n) (rone (ring K))) h) (radd (ring K) (rmul (ring K) (fnat K n) h) h) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) (fnat K n) (rone (ring K))) h) (rmul (ring K) (radd (ring K) (rone (ring K)) (fnat K n)) h) (radd (ring K) (rmul (ring K) (fnat K n) h) h) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) z h)) (radd (ring K) (fnat K n) (rone (ring K))) (radd (ring K) (rone (ring K)) (fnat K n)) (gcomm (additive (ring K)) (fnat K n) (rone (ring K)))) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) (rone (ring K)) (fnat K n)) h) (radd (ring K) (rmul (ring K) (rone (ring K)) h) (rmul (ring K) (fnat K n) h)) (radd (ring K) (rmul (ring K) (fnat K n) h) h) (ring_distrib_right (ring K) (rone (ring K)) (fnat K n) h) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rone (ring K)) h) (rmul (ring K) (fnat K n) h)) (radd (ring K) h (rmul (ring K) (fnat K n) h)) (radd (ring K) (rmul (ring K) (fnat K n) h) h) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) (fnat K n) h))) (rmul (ring K) (rone (ring K)) h) h (rone_left (ring K) h)) (gcomm (additive (ring K)) h (rmul (ring K) (fnat K n) h)))))) (fadd_nonneg K (rmul (ring K) (fnat K n) h) h i h0))) n) ;
 Schema fewer_steps (K : OrderedField) (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (n : Nat) (k : Nat) : (fle K (rmul (ring K) (fnat K n) h) (rmul (ring K) (fnat K (nadd n k)) h)) :=
@@ -55,7 +46,6 @@ Schema power_of_semigroup (K : OrderedField) (E : (NormedSpace K)) (T : (TimeFam
 # the bound B of F(h)^n for n h <= b
 abbrevFm PowersBounded (K : OrderedField) (E : (NormedSpace K)) (F : (TimeFamily K E)) (b : (rel (ring K))) (B : (rel (ring K))) :=
   (Forall (n : Nat) -> (Forall (h : (rel (ring K))) -> (Forall (h0 : (fle K (rzero (ring K)) h)) -> (Forall (i : (fle K (rmul (ring K) (fnat K n) h) b)) -> (PowerBound K E (F h) n B))))) ;
-abbrevFm FamilyLinear (K : OrderedField) (E : (NormedSpace K)) (F : (TimeFamily K E)) := (Forall (h : (rel (ring K))) -> (IsLinear K E E (F h))) ;
 # |F(h) x - T(h) x| <= h e
 abbrevFm StepNear (K : OrderedField) (E : (NormedSpace K)) (F : (TimeFamily K E)) (T : (TimeFamily K E)) (e : (rel (ring K))) (h : (rel (ring K))) (x : (el (vecs E))) :=
   (IsNear K E (rmul (ring K) h e) ((F h) x) ((T h) x)) ;

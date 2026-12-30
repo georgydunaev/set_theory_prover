@@ -17,7 +17,7 @@ class ChangedChecks(unittest.TestCase):
         self.assertEqual(choose("README.md", "texts/analysis/order.obt"), (["texts/analysis/order.obt"], [], []))
         self.assertIn("test_theory_notation", choose("tools/theory_notation.py")[1])
         self.assertEqual(choose("tests/test_codec.py")[1], ["test_codec"])
-        self.assertEqual(choose("program/base/base_sets.ML")[1:], (["test_base_pedestal"], []))
+        self.assertEqual(choose("program/base/base_sets.ML")[1:], (["test_base_pedestal", "test_open_references"], []))
         self.assertEqual(choose("program/mktds/mktds_pedestal.ML")[2], ["program/mktds/mktds_pedestal.ML"])
 
     def test_named_tests_exist(self):

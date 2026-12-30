@@ -178,3 +178,24 @@ Schema infimum_exists (complete : SupremumLaw K) (S(x : Scalar) : prop) (inh : H
         inh))) ;
 
 End ;
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+
+# 0 <= a d gives 0 <= d, if a >= 0 is not 0.
+Schema nonneg_factor (a d : Scalar) (h : 0 <= a) (n : a ≠ 0) (k : 0 <= a * d) : 0 <= d :=
+  calc 0
+    <= inv a * (a * d)  by fmul_nonneg K (inv a) (a * d) (fst (finv_pos K a (fpos_of_nonneg K a h n))) k
+    = inv a * a * d     by algebra
+    = 1 * d             by finv_left K a n
+    = d                 by rone_left Ring d ;
+
+# c a <= c b gives a <= b, for c >= 0 that is not 0
+Schema fle_cancel_left_factor (c a b : Scalar) (p : 0 <= c) (n : c ≠ 0) (h : c * a <= c * b) : a <= b :=
+  (fle_of_sub K a b
+    (nonneg_factor K c (b + (-a)) p n
+      (fle_eq K 0 0 (c * b + (-(c * a))) (c * (b + (-a))) (refl 0)
+        (eq_sym Scalar (c * (b + (-a))) (c * b + (-(c * a))) (ring_mul_sub Ring c b a))
+        (fsub_nonneg K (c * a) (c * b) h)))) ;
+
+End ;

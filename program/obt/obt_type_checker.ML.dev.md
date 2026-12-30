@@ -117,6 +117,7 @@ checked directly after Formation, because the introduction rules of a universe m
   Whatever else changes the theory inside an `attempt`, or calls `infer` outside of one, must empty it too.
 - `counter`, `steps` and `memory` are shared by all calls, so only one thread at a time may use the type checker (the mistake of GitHub #317
   in the pedestals). It has no lock: it is also compiled by CakeML, which has no threads, and our programs that load it use none.
+  Values that a program put there before do not mislead `checkBlocks` (`tests/test_open_references.py`, GitHub #334).
 - An equation is matched against a term without computing that term at its root; otherwise a failed match
   would try the same equation again, for ever.
 - The search for premise variables and the

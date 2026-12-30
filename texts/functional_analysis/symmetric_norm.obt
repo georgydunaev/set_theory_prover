@@ -34,15 +34,6 @@ open normed_signs K ;
 
 # ---- numbers ----
 
-# c a <= c b gives a <= b, for c >= 0 that is not 0
-Schema fle_cancel_left_factor (c a b : Scalar) (p : 0 <= c) (n : c ≠ 0) (h : c * a <= c * b) : a <= b :=
-  (fle_of_sub K a b
-    (nonneg_factor K c (b + (-a)) p n
-      (fle_eq K 0 0 (c * b + (-(c * a))) (c * (b + (-a))) (refl 0)
-        (eq_sym Scalar (c * (b + (-a))) (c * b + (-(c * a))) (ring_mul_sub Ring c b a))
-        (fsub_nonneg K (c * a) (c * b) h)))) ;
-
-
 # c P + c M = 2 c (a + b), if M + P = 2 a + 2 b; and so 2 c P + 2 c M = 4 c (a + b)
 Schema two_multiples (c P M a b : Scalar) (e : M + P = a + a + (b + b))
     : c * P + c * M = c * (a + b) + c * (a + b) :=

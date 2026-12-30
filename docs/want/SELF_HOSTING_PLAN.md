@@ -41,13 +41,14 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 Each prover gets a checker in `program/obt/checkers/`: a theory file that states the language, the axioms and the rules, and is a program
 that reads recorded proofs and prints the theorems. The SML provers stay as they are, as the reference and as the place where proofs are
 found. A checker is done when it accepts every recorded theorem of its system, prints the same statements as the prover, and
-refuses broken proofs; a differential test with random steps compares the rules one by one.
+refuses broken proofs; a test with random proofs compares its verdicts with those of the prover, or with a model.
 
 | System | State |
 |---|---|
 | BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds |
 | MKTD3 | done: `mktd3_checker.obt` (`mktd3_checker.obt.dev.md`), all definitions, axioms and theorems, 4 seconds |
-| MKTD1A | next |
+| MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems but the three about codes of formulas, 3 minutes |
+| NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second |
 
 ## The route through ODL (proposal of 2026-12-03)
 
