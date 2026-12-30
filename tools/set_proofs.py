@@ -461,6 +461,8 @@ class Printer:
 
     def abstraction(self, f, n=1):
         """(x. y. F), where the first name is the outermost variable, n-1."""
+        if n == 0:
+            return self.formula(f)
         names = [x for x in self.POOL if x not in free(f)][:n]
         return "(" + " ".join(x + "." for x in names) + " " + self.formula(f, tuple(names)) + ")"
 
@@ -580,8 +582,10 @@ def consume(f):
     if o == "iff":
         return consume(("and", ("imp", f[1], f[2]), ("imp", f[2], f[1])))
     if o == "or":
-        right = consume(f[2])
-        return [(n + m, ("cases", p, q)) for n, p in consume(f[1]) for m, q in right]
+        left, right = consume(f[1]), consume(f[2])
+        if len(left) * len(right) > 16:     # too many clauses: a side that is a conjunction stays in one piece
+            left, right = [v if len(v) == 1 else [((("not", a),), ("lit", a))] for a, v in ((f[1], left), (f[2], right))]
+        return [(n + m, ("cases", p, q)) for n, p in left for m, q in right]
     if o == "not":
         return [(n, ("neg", p)) for n, p in provide(f[1])]
     if o == "false":
@@ -616,6 +620,9 @@ class Search:
     # -- a proof of `goal` from facts [(formula, proof)]
     def prove(self, goal, facts):
         goal = self.unfold(goal)
+        for f, p in facts:
+            if self.unfold(f) == goal:
+                return p
         o = goal[0]
         if o == "all":
             c = new_name("a")
@@ -1465,9 +1472,9 @@ class Definability:
             if any(t >= a[1] for a in f[2] if isinstance(a, tuple) for t in loose(a[2])):
                 raise Problem(f"{f[1]} is applied to a formula with a parameter; give it a definition of its own")
             if f[1] in self.w.definitions:
-                name = f[1] + "_definable"
+                name = re.sub("_in$", "", f[1]) + "_definable"
                 if name not in self.w.lemmas:
-                    raise Problem(f"write `definable {f[1]}` first")
+                    raise Problem(f"write `definable {name[:-10]}` first")
                 given = [a for a in f[2] if isinstance(a, tuple) and a[2] != ("p", L, (0,))]
                 q = self.cite(name, given, *[self.prove(a[1], a[2]) for a in given])
             else:
@@ -1921,7 +1928,7 @@ def read_parts(text, path, world, out, only, seconds, log):
                     raise Problem(f"text after the proof: {r.peek()!r}")
                 shown = Printer().term(p)
                 log(f"  {name}: {time.time() - start:.1f} s, {len(shown)} characters")
-                binders = [binder(x, k) for x, k in formulas] + [f"({x} : Set)" for x in sets]
+                binders = [binder(x, k) if k else f"({x} : prop)" for x, k in formulas] + [f"({x} : Set)" for x in sets]
                 binders += [f"({h} : {Printer().formula(f)})" for h, f in premises]
                 word = "Schema" if binders else "Thm"
                 head = f"{word} {name} {' '.join(binders)}"
