@@ -96,11 +96,11 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
   says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
 - Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;
-  `true_judgements` has the true ones. The list `rules` has 50 rules. Each is sound (`soundness`), and each true judgement comes by one of them
+  `true_judgements` has the true ones. The list `rules` has 70 rules. Each is sound (`soundness`), and each true judgement comes by one of them
   from judgements with smaller numbers (`by_rules`). `[WHY]` The numbers must get smaller, because the certificate is checked from below;
   the trees `says_...` are padded for this (comment there).
 - `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
-  about the certificate. `code_step` is the disjunction of the 50 formulas, and `rules_describe_true_numbers` says what it means.
+  about the certificate. `code_step` is the disjunction of the 70 formulas, and `rules_describe_true_numbers` says what it means.
 - The proof predicate (`mktds_proof_formula.ML`): a certificate for x is the number y of a triple (a, b, c); the formula `code_certificate`
   says what a, b and c are, and `code_proof_predicate` is `code_least` of it. `[WHY]` One number y for the three: `code_least` searches one number.
 - `[WHY]` `step_is_decided` has no hypothesis about a and b. The search meets numbers y that are no certificates, and PA must refute them.
@@ -170,7 +170,7 @@ used: the model gives a truth value to every set.
   on such a pair gives the parts of the quotation and of the code together.
 - `provesCodeRules(d)`: d proves the clauses of the least classes `NotFreeIn` and `FreeForIn` and the facts about bits. `[WHY]` Only for
   quotations, because a class theory proves them only for terms that denote sets.
-- That the coded theory MKTDS proves these formulas is not shown; it is not coded yet (issue #39, item 7).
+- That the coded theory MKTDS (`mktds_coded_mktds.ML.dev.md`) proves these formulas is not shown.
 - The negation is a ⟶ ⊥ (`code_neg`), as everywhere here. So "x and y are different" is not coded with the symbol `Not` as the pedestal would.
 - `[WHY]` `not_free_parts` and `free_for_parts` are needed because the least classes only say how a code gets in, not what its parts are.
 - `verified condition` gives the theorem for one condition without metavariables; the test compares its formula with the code by the pedestal.

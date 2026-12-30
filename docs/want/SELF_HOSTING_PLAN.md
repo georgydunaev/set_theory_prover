@@ -46,8 +46,8 @@ refuses broken proofs; a differential test with random steps compares the rules 
 | System | State |
 |---|---|
 | BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds |
-| MKTD3 | next |
-| MKTD1A | after MKTD3 |
+| MKTD3 | done: `mktd3_checker.obt` (`mktd3_checker.obt.dev.md`), all definitions, axioms and theorems, 4 seconds |
+| MKTD1A | next |
 
 ## The route through ODL (proposal of 2026-12-03)
 

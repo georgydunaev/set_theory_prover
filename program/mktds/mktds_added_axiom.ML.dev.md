@@ -5,7 +5,7 @@ Extensions of a coded theory by axioms, and their own consistency. What the theo
 ## One more axiom
 
 - `[WHY]` A proof from d with the axiom a is treated as a proof of a ⟶ c in d (`deduction_theorem`). So "c is provable from a" is the formula "a ⟶ c is provable", and no
-  second proof predicate is needed: the 50 rules of the one for PA describe only the axioms of PA. It is a choice of the formula for "provable in PA + a"; the two
+  second proof predicate is needed: the rules of the one for PA describe only the axioms of PA. It is a choice of the formula for "provable in PA + a"; the two
   formulas are equivalent, but PA is not asked to prove that here.
 - An operator with this change is again a provability operator, with fixed points if the first has them. So every theorem of `mktds_selector_proofs.ML` with these hypotheses holds
   for the extension too.

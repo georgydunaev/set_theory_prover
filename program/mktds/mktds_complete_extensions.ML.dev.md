@@ -41,7 +41,7 @@ section 7, step 8.
   leads from reflected numbers to a reflected number; the quotations of v0, ... are put for the variables one after another. The substitutions are true
   judgements in h, so they are proved by the rules for substitutions.
 - `[WHY]` `code_for_term(T, t)` is "for all n, if n = t, T(n)" and not T with t put for n: the term t then occurs once and T is never opened.
-- `true_is_reflected`: each true number is reflected, by induction along all 50 rules. With "f is a proof of a" for n this is the third condition.
+- `true_is_reflected`: each true number is reflected, by induction along all 70 rules. With "f is a proof of a" for n this is the third condition.
 - For numbers that are not true see the next section.
 
 ## Numbers that are not true

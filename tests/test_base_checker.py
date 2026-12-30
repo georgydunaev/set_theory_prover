@@ -5,10 +5,10 @@ import shutil
 import sys
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import check_base_in_obt as base  # noqa: E402
+import obt_checkers  # noqa: E402
 
 BOT_BOT = " bot assume bot impI "       # |- bot --> bot
 P_XX = " 'x free 'x free eq "           # x = x
@@ -41,7 +41,7 @@ class TestBaseChecker(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.mkdtemp(prefix="base_obt_")
         cls.addClassCleanup(shutil.rmtree, cls.folder)
-        cls.program = base.compile_checker(cls.folder)
+        cls.program = obt_checkers.compile_checker(base.NAME, cls.folder)
         base.export(cls.folder, 'PolyML.use "../tests/base_checker_cases.ML"; val _ = BaseCheckerCases.write "%s/cases.txt" 300;\n' % cls.folder)
 
     def text(self, name):
@@ -49,12 +49,10 @@ class TestBaseChecker(unittest.TestCase):
             return f.read()
 
     def printed(self, proofs):
-        return base.check(self.program, proofs)
+        return obt_checkers.check(self.program, proofs)
 
     def each(self, proofs):
-        """What is printed for each proof. [WHY] Threads: a program made by Poly/ML waits 0.4 seconds before it ends."""
-        with ThreadPoolExecutor(16) as pool:
-            return list(pool.map(self.printed, proofs))
+        return obt_checkers.each(self.program, proofs)
 
     def test_all_theorems(self):
         printed, expected = self.printed(self.text("proofs.txt")), self.text("theorems.txt")

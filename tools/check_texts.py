@@ -10,7 +10,7 @@
 Detached results: testing/texts/{status.txt,report.txt,log.txt}.
 
 [WHY] (operator, 2026-12-19) Large texts must not slow down work on the infrastructure: they are checked
-completely at least once a week, not at every build. The files are checked one after another in one process, and the file at
+completely with the full run every two weeks (operator, 2026-12-28), not at every build. The files are checked one after another in one process, and the file at
 which it stops gets a process of its own. The limits hold for each process. The detached check runs at low priority and
 holds testing/poly.lock for one process only, so a site run waits for SECONDS at most. A check by hand takes no lock, as
 ./obelisk compile takes none: it would wait for a whole site run. A file

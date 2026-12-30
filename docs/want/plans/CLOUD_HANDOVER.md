@@ -65,7 +65,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 
 ### Open issues without a branch
 - #4 is done (2026-12-29): `EEval`, `CF` and `CondFm` are deleted, `⟦𝛗⟧` is the only way down one metalevel.
-- Not started: #39, #18, #17, #15, #9 (needs a render of MKTD3 and the removal of the old generator). #29 is done. #21 goes on file by file: the files named on the issue are done, `cardinal_regular` the last; the other SML files of the library are larger (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
+- In work: #39, #18, #15 (who does what: the board, #291). #17, #9 and #29 are done. #21 goes on file by file: the files named on the issue are done, `cardinal_regular` the last; the other SML files of the library are larger (sizes: `docs/generated/MKTD1A_SOURCE_SIZES.txt`).
 - Partly done, see the table above: #27 (open until the first publication of the site).
 - Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 
