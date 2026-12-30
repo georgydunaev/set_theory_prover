@@ -29,7 +29,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
 | 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
-| 2.64 to 2.71 | dissipative operators, Lumer-Phillips | open |
+| 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
+| 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
+| 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74 to 2.81 | theorem of Stone | open |
 | 2.88 to 2.96 | commuting operators, Weyl relation | open |
