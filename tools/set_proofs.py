@@ -2,7 +2,7 @@
 """Proofs about sets, written in steps, turned into a theory file (.obt) over program/obt/zfct.obt.
 
   python3 tools/set_proofs.py texts/continuum_hypothesis/NAME.steps    # writes NAME.obt beside it
-  python3 tools/set_proofs.py --only LEMMA FILE.steps                  # tries one proof, writes nothing
+  python3 tools/set_proofs.py --seconds 5 --only LEMMA FILE.steps      # tries one proof, writes nothing
 
 [WHY] zfct.obt has no terms for sets, so every pair, union or image is a variable with a formula about it, and a proof
 written by hand is mostly instances and modus ponens. Here the author writes the statements and the steps that need an
@@ -20,7 +20,9 @@ Formulas: ∀x y∈a. ∃z. ¬ ∧ ∨ → ↔ ⊥ ∈ ∉ = ≠ ⊆ and NAME(x,
 Steps: take x y; assume h; have h: F by HINTS; have h: F { STEPS }; obtain x y h: F by HINTS; sep b h: x∈a. F;
 cases h: F ∨ G by HINTS { STEPS } { STEPS }; contra h; and at the end `by HINTS`.
 Hints: a lemma, LEMMA(a,b) for these sets as the first ones, LEMMA[x y. F] with its formulas, NAME of a definition to unfold,
-and `only h k` to use these local facts and no others.
+and `only h k` to use these local facts and no others. `by use LEMMA(a,b) HINTS` cites a lemma, or a
+local fact (∀x y. A → B), that gives the goal as it stands, and
+`by prop HINTS` treats what begins with a quantifier as an atom. `by definable` proves DefinableK(...), see Definability.
 
 The search (`Search`): facts about constants only. A fact with ∀, → and so on becomes clauses; a clause all of whose
 literals but one are refuted gives a fact; else one splits on a clause. An equation replaces a constant everywhere.
@@ -458,6 +460,7 @@ class Printer:
         return go(f, tuple(scope))
 
     def abstraction(self, f, n=1):
+        """(x. y. F), where the first name is the outermost variable, n-1."""
         names = [x for x in self.POOL if x not in free(f)][:n]
         return "(" + " ".join(x + "." for x in names) + " " + self.formula(f, tuple(names)) + ")"
 
@@ -513,6 +516,41 @@ class Printer:
         if o == "classical":
             return f"(classical {self.formula(p[1])} {self.term(p[2])})"
         raise Problem(o)
+
+
+class Steps:
+    """Prints a formula in the language of the .steps files."""
+
+    def formula(self, f, scope=()):
+        avoid = free(f) | frozenset(scope)
+
+        def term(t, scope):
+            return scope[-1 - t] if isinstance(t, int) else t
+
+        def go(f, scope):
+            o = f[0]
+            if o == "false":
+                return "⊥"
+            if o in ("in", "eq"):
+                return f"{term(f[1], scope)} {'∈' if o == 'in' else '='} {term(f[2], scope)}"
+            if o == "not":
+                return f"¬ {go(f[1], scope)}" if f[1][0] == "p" else f"¬ ({go(f[1], scope)})"
+            if o in ("and", "or", "imp", "iff"):
+                return f"({go(f[1], scope)}) {dict(zip(('and', 'or', 'imp', 'iff'), '∧∨→↔'))[o]} ({go(f[2], scope)})"
+            if o in ("all", "ex"):
+                x = next(x for x in Printer.POOL if x not in avoid and x not in scope)
+                return f"{'∀' if o == 'all' else '∃'}{x}. {go(f[1], scope + (x,))}"
+            args = []
+            for a in f[2]:
+                if isinstance(a, tuple) and a[0] == "lam":
+                    s = scope
+                    for _ in range(a[1]):
+                        s = s + (next(x for x in Printer.POOL if x not in avoid and x not in s),)
+                    args.append(f"[{' '.join(s[len(scope):])}. {go(a[2], s)}]")
+                else:
+                    args.append(term(a, scope))
+            return f"{f[1]}({', '.join(args)})"
+        return go(f, tuple(scope))
 
 
 COUNTER = itertools.count(1)     # starts again with each lemma, so that a file is always written the same
@@ -799,8 +837,7 @@ class State:
             self.refuted = self.build(plan, p, {}, {}, None)
             return
         # [WHY] A variable that only quantified needs mention is tried with every set: there is no literal to bind it.
-        bound = [t for n in needs if n[-1][0] in ("in", "p") or n[0] in ("in", "p", "eq") or n[-1][0] == "eq"
-                 for t in free(n)]
+        bound = [t for n in needs if (n[1] if n[0] == "not" else n)[0] in ("in", "p", "eq") for t in free(n)]
         rest = {t for n in needs for t in free(n) if isinstance(t, tuple)}.difference(bound)
         needs = needs + tuple(("p", ANY, (t,)) for t in sorted(rest))
         clause = (needs, plan, p)
@@ -1164,6 +1201,48 @@ def replace_hypothesis(r, h, f, p, inline=False):
     return go(r) if h in used else r
 
 
+def chain_head(p):
+    while p[0] != "lemma":
+        p = p[1]
+    return p[1]
+
+
+def without_quantifiers(f, shapes):
+    """f with each quantified part as an atom; `shapes` collects them."""
+    o = f[0]
+    if o in ("and", "or", "imp", "iff"):
+        return (o, without_quantifiers(f[1], shapes), without_quantifiers(f[2], shapes))
+    if o == "not":
+        return (o, without_quantifiers(f[1], shapes))
+    if o in ("all", "ex"):
+        return ("p", shapes.setdefault(f, f"part {len(shapes)}"), ())
+    return f
+
+
+def map_formulas(p, fn):
+    """The proof p with fn applied to each formula in it."""
+    o = p[0]
+    if o in ("mp", "both"):
+        return (o, map_formulas(p[1], fn), map_formulas(p[2], fn))
+    if o == "at":
+        return (o, map_formulas(p[1], fn), p[2])
+    if o in ("left", "right"):
+        return (o, map_formulas(p[1], fn))
+    if o in ("inl", "inr", "classical"):
+        return (o, fn(p[1]), map_formulas(p[2], fn))
+    if o == "all":
+        return (o, p[1], map_formulas(p[2], fn))
+    if o in ("some", "assume"):
+        return (o, fn(p[1]), p[2], map_formulas(p[3], fn))
+    if o == "replace":
+        return (o, fn(p[1]), map_formulas(p[2], fn), map_formulas(p[3], fn))
+    if o == "open":
+        return (o, map_formulas(p[1], fn), p[2], p[3], map_formulas(p[4], fn))
+    if o == "cases":
+        return (o, map_formulas(p[1], fn), p[2], map_formulas(p[3], fn), p[4], map_formulas(p[5], fn))
+    return p
+
+
 def put(f, sigma):
     if not sigma:
         return f
@@ -1208,6 +1287,233 @@ def match(pattern, f, sigma):
                     return False
         return True
     return s if go(pattern, f) else None
+
+
+# ---- formulas over L, and that they are definable ----
+
+L = "IsConstructible"
+
+
+def relativised(f, world, inside):
+    """f with every quantifier restricted to the class `inside`, a name of a formula. A definition X becomes X_in."""
+    klass = ("lam", 1, ("p", inside, (0,)))
+
+    def go(f):
+        o = f[0]
+        if o in ("and", "or", "imp", "iff"):
+            return (o, go(f[1]), go(f[2]))
+        if o == "not":
+            return (o, go(f[1]))
+        if o in ("all", "ex"):
+            return (o, ("imp" if o == "all" else "and", ("p", inside, (0,)), go(f[1])))
+        if o == "p":
+            args = tuple(("lam", a[1], go(a[2])) if isinstance(a, tuple) and a[0] == "lam" else a for a in f[2])
+            if f[1] in world.definitions:
+                if f[1] + "_in" not in world.definitions:
+                    raise Problem(f"{f[1]}_in is not defined: write `relative {f[1]}` first")
+                return (o, f[1] + "_in", (klass,) + args)
+            return (o, f[1], args)
+        return f
+    return go(f)
+
+
+def definability_text(n):
+    """[WHY] A theory file has no lists, so `P(x1,...,xk) is definable over L` is a definition for each number k, and each closure
+    lemma is written once for each k up to n. DefinableK(P): for a set a in L and maps g1, ..., gk on it that are in
+    L, the set of the s in a with P(g1(s),...,gk(s)) is in L."""
+    out = []
+
+    def lemma(name, formulas, sets, premises, goal, steps):
+        out.append(f"\nlemma {name} ({' '.join(formulas)}; {' '.join(sets)}) {'; '.join(premises)} |- {goal}\n  {steps}\n")
+    for k in range(1, n + 1):
+        ks = range(1, k + 1)
+        x, g, v = [f"x{i}" for i in ks], [f"g{i}" for i in ks], [f"v{i}" for i in ks]
+        xs, gs, vs = " ".join(x), " ".join(g), " ".join(v)
+
+        def env(body, s="s", maps=g):
+            return f"∃{xs}. " + " ∧ ".join(f"OPairIn({s}, {a}, {b})" for a, b in zip(x, maps)) + f" ∧ ({body})"
+        maps = " ∧ ".join(f"IsMap({b}, a)" for b in g)
+        px, qx = f"P({', '.join(x)})", f"Q({', '.join(x)})"
+        out.append(f"\n# ==== {k} variable{'s' if k > 1 else ''} ====\n\ndef Definable{k}(P/{k}) := ∀a {gs}. IsConstructible(a) ∧ {maps} →"
+                   f" IsSeparable([s. {env(px)}], a)\n")
+        read = " ∧ ".join(f"OPairIn(s, {b}, {a})" for a, b in zip(g, v))
+        lemma(f"values{k}", [], ["a", "s"] + g, ["hs: s ∈ a", f"h: {maps}"], f"∃{vs}. {read}", "by IsMap")
+        same = " ∧ ".join(f"(∀x. OPairIn(s, x, {a}) → x = {b})" for a, b in zip(g, v))
+        lemma(f"read{k}", [f"P/{k}"], ["a", "s"] + g + v, [f"h: {maps}", f"hr: {read}"], f"({env(px)}) ↔ P({', '.join(v)})",
+              f"have u: {same} by only h hr IsMap\n  by only u hr")
+        start = f"take a {gs} assume h"
+        at = f"take s assume hs obtain {vs} hv: {read} by use values{k}(a, s, {", ".join(g)}) only hs h"
+
+        def convert(old, new, reads):
+            facts = " ".join(f"have r{i}: ({env(b)}) ↔ {at_v} by use read{k}[{xs}. {b}](a, s, {", ".join(g + v)}) only h hv" for i, (b, at_v) in enumerate(reads))
+            names = " ".join(f"r{i}" for i in range(len(reads)))
+            return f"have e: ∀s∈a. ({old}) ↔ ({new}) {{ {at} {facts} by prop only {names} }}"
+        pv, qv = f"P({', '.join(v)})", f"Q({', '.join(v)})"
+        lemma(f"definable_same{k}", [f"P/{k}", f"Q/{k}"], [], [f"hp: Definable{k}(P)", f"e: ∀{xs}. {px} ↔ {qx}"], f"Definable{k}(Q)",
+              f"{start}\n  have h1: IsSeparable([s. {env(px)}], a) by use hp(a, {', '.join(g)}) only h\n"
+              f"  have k: ∀s∈a. ({env(px)}) ↔ ({env(qx)}) by only e\n  by only h1 k separable_same[s. {env(px)}][s. {env(qx)}]")
+        lemma(f"definable_not{k}", [f"P/{k}"], [], [f"hp: Definable{k}(P)"], f"Definable{k}([{xs}. ¬ {px}])",
+              f"{start}\n  have h1: IsSeparable([s. {env(px)}], a) by use hp(a, {', '.join(g)}) only h\n"
+              f"  have h2: IsSeparable([s. ¬ {env(px)}], a) by only h h1 separable_not[s. {env(px)}]\n"
+              f"  {convert('¬ ' + env(px), env('¬ ' + px), [(px, pv), ('¬ ' + px, '¬ ' + pv)])}\n"
+              f"  by only h2 e separable_same[s. ¬ {env(px)}][s. {env('¬ ' + px)}]")
+        for word, sign in (("and", "∧"), ("or", "∨"), ("imp", "→"), ("iff", "↔")):
+            old, new = f"({env(px)}) {sign} ({env(qx)})", env(f"{px} {sign} {qx}")
+            lemma(f"definable_{word}{k}", [f"P/{k}", f"Q/{k}"], [], [f"hp: Definable{k}(P)", f"hq: Definable{k}(Q)"],
+                  f"Definable{k}([{xs}. {px} {sign} {qx}])",
+                  f"{start}\n  have h1: IsSeparable([s. {env(px)}], a) by use hp(a, {', '.join(g)}) only h\n"
+                  f"  have k1: IsSeparable([s. {env(qx)}], a) by use hq(a, {', '.join(g)}) only h\n"
+                  f"  have h2: IsSeparable([s. {old}], a) by only h h1 k1 separable_{word}[s. {env(px)}][s. {env(qx)}]\n"
+                  f"  {convert(old, new, [(px, pv), (qx, qv), (f'{px} {sign} {qx}', f'({pv} {sign} {qv})')])}\n"
+                  f"  by only h2 e separable_same[s. {old}][s. {new}]")
+        p0 = " ∧ ".join([f"IsConstructible({b})" for b in ["a"] + v[1:]])
+        steps = "obtain g1 m1: IsMap(g1, a) ∧ ∀s v. OPairIn(s, v, g1) ↔ s ∈ a ∧ v = s by only h map_same\n"
+        for i in ks[1:]:
+            steps += f"  obtain g{i} m{i}: IsMap(g{i}, a) ∧ ∀s v. OPairIn(s, v, g{i}) ↔ s ∈ a ∧ v = v{i} by only h map_constant\n"
+        ms = " ".join(f"m{i}" for i in ks)
+        value = f"P({', '.join(['s'] + v[1:])})"
+        steps += f"  have h1: IsSeparable([s. {env(px)}], a) by use hp(a, {', '.join(g)}) only h {ms}\n"
+        steps += f"  have e: ∀s∈a. ({env(px)}) ↔ {value} by only {ms}\n  by only h1 e separable_same[s. {env(px)}][s. {value}]"
+        lemma(f"separate{k}", [f"P/{k}"], ["a"] + v[1:], [f"hp: Definable{k}(P)", f"h: {p0}"], f"IsSeparable([s. {value}], a)", steps)
+    for k in range(1, n):
+        ks = range(1, k + 1)
+        x, g, v, f = [[f"{c}{i}" for i in ks] for c in "xgvf"]
+        xs, gs, vs, y = " ".join(x), " ".join(g), " ".join(v), f"x{k + 1}"
+        qx = f"P({', '.join(x + [y])})"
+        maps = " ∧ ".join(f"IsMap({b}, a)" for b in g)
+        read = " ∧ ".join(f"OPairIn(s, {b}, {a})" for a, b in zip(g, v))
+        inner = f"∃{xs}. " + " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x, g)) + f" ∧ {qx}"
+        outer = f"∃{xs} {y}. " + " ∧ ".join(f"OPairIn(t, {a}, {b})" for a, b in zip(x + [y], f + ["l"])) + f" ∧ {qx}"
+        middle = f"∃s {y}. isOPair(t, s, {y}) ∧ {inner}"
+        last = f"∃{y}. IsConstructible({y}) ∧ {inner}"
+        body = f"∃{y}. IsConstructible({y}) ∧ {qx}"
+        done = f"∃{xs}. " + " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x, g)) + f" ∧ {body}"
+        lift = "".join(f"      obtain f{i} n{i}: IsMap(f{i}, c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f{i}) ↔ OPairIn(s, v, g{i}))"
+                       f" by only h hb map_lift(g{i}, a, b, c)\n" for i in ks)
+        ns = " ".join(f"n{i}" for i in ks)
+        at_v = f"P({', '.join(v + ['y'])})"
+        steps = (f"take a {gs} assume h\n  have m: ∀b c. IsConstructible(b) ∧ IsConstructible(c) ∧ isProduct(c, a, b) → IsSeparable([t. {middle}], c)\n"
+                 f"    {{ take b c assume hb\n{lift}"
+                 f"      obtain l n: IsMap(l, c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, l) ↔ v = y) by only h hb map_last\n"
+                 f"      have h1: IsSeparable([t. {outer}], c) by use hp(c, {', '.join(f + ['l'])}) only hb {ns} n\n"
+                 f"      have e: ∀t∈c. ({outer}) ↔ ({middle})\n"
+                 f"        {{ take t assume ht\n          obtain s y hs: isOPair(t, s, y) ∧ s ∈ a by only ht hb isProduct\n"
+                 f"          obtain {vs} hv: {read} by use values{k}(a, s, {', '.join(g)}) only hs h\n"
+                 f"          have w: {' ∧ '.join(f'OPairIn(t, {b}, {a})' for a, b in zip(f + ['l'], v + ['y']))} by only hv hs ht {ns} n\n"
+                 f"          have r1: ({outer}) ↔ {at_v} by use read{k + 1}[P](c, t, {', '.join(f + ['l'] + v + ['y'])}) only w {ns} n\n"
+                 f"          have r2: ({inner.replace(y, 'y')}) ↔ {at_v} by use read{k}[{xs}. {qx.replace(y, 'y')}](a, s, {', '.join(g + v)}) only h hv\n"
+                 f"          have r3: ∀s2 y2. isOPair(t, s2, y2) → s2 = s ∧ y2 = y by only hs opair_injective\n"
+                 f"          have r4: ({middle}) ↔ ({inner.replace(y, 'y')}) by only r3 hs\n"
+                 f"          by prop only r1 r2 r4 }}\n"
+                 f"      by only h1 e separable_same[t. {outer}][t. {middle}] }}\n"
+                 f"  have h2: IsSeparable([s. {last}], a) by only h m separable_ex[s {y}. {inner}]\n"
+                 f"  have e: ∀s∈a. ({last}) ↔ ({done}) by only\n"
+                 f"  by only h2 e separable_same[s. {last}][s. {done}]")
+        lemma(f"definable_ex{k}", [f"P/{k + 1}"], [], [f"hp: Definable{k + 1}(P)"], f"Definable{k}([{xs}. {body}])", steps)
+        every = f"∀{y}. IsConstructible({y}) → {qx}"
+        lemma(f"definable_all{k}", [f"P/{k + 1}"], [], [f"hp: Definable{k + 1}(P)"], f"Definable{k}([{xs}. {every}])",
+              f"have h1: Definable{k + 1}([{xs} {y}. ¬ {qx}]) by only hp definable_not{k + 1}[P]\n"
+              f"  have h2: Definable{k}([{xs}. ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]) by only h1 definable_ex{k}[{xs} {y}. ¬ {qx}]\n"
+              f"  have h3: Definable{k}([{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]) by only h2 definable_not{k}[{xs}. ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]\n"
+              f"  have e: ∀{xs}. (¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}) ↔ {every} by only\n"
+              f"  by only h3 e definable_same{k}[{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}][{xs}. {every}]")
+    return "".join(out) + """
+lemma definable_in |- Definable2([x y. x ∈ y])
+  take a g f assume h
+  by only h separable_in
+
+lemma definable_eq |- Definable2([x y. x = y])
+  take a g f assume h
+  by only h separable_eq
+"""
+
+
+class Definability:
+    """Builds the proof of DefinableK([x1 ... xk. F]) for a formula F over L, by the shape of F and without a search."""
+
+    def __init__(self, world, ctx, pending):
+        self.w, self.ctx, self.pending = world, ctx, pending
+
+    def cite(self, name, formulas, *premises):
+        p = ("lemma", self.w.lemmas[name], tuple(formulas))
+        for q in premises:
+            p = ("mp", p, q)
+        return p
+
+    def prove(self, k, f):
+        """f has the bound variables 0..k-1, of which k-1 is the first variable."""
+        o = f[0]
+
+        def lam(a, k=k):
+            return ("lam", k, a)
+        if o == "not":
+            return self.cite(f"definable_not{k}", [lam(f[1])], self.prove(k, f[1]))
+        if o in ("and", "or", "imp", "iff"):
+            return self.cite(f"definable_{o}{k}", [lam(f[1]), lam(f[2])], self.prove(k, f[1]), self.prove(k, f[2]))
+        if o in ("all", "ex"):
+            body = f[1]
+            if body[0] != ("imp" if o == "all" else "and") or body[1] != ("p", L, (0,)):
+                raise Problem(f"a quantifier is not restricted to L: {Printer().abstraction(f, k)}")
+            return self.cite(f"definable_{o}{k}", [lam(body[2], k + 1)], self.prove(k + 1, body[2]))
+        if o in ("in", "eq"):
+            return self.pick(k, f[1:], (o, 1, 0), self.cite("definable_" + o, []))
+        if o == "p":
+            sets = [a for a in f[2] if not isinstance(a, tuple)]
+            n = len(sets)
+            slots = iter(range(n - 1, -1, -1))
+            general = (o, f[1], tuple(a if isinstance(a, tuple) else next(slots) for a in f[2]))
+            if any(t >= a[1] for a in f[2] if isinstance(a, tuple) for t in loose(a[2])):
+                raise Problem(f"{f[1]} is applied to a formula with a parameter; give it a definition of its own")
+            if f[1] in self.w.definitions:
+                name = f[1] + "_definable"
+                if name not in self.w.lemmas:
+                    raise Problem(f"write `definable {f[1]}` first")
+                given = [a for a in f[2] if isinstance(a, tuple) and a[2] != ("p", L, (0,))]
+                q = self.cite(name, given, *[self.prove(a[1], a[2]) for a in given])
+            else:
+                wanted = ("p", f"Definable{n}", (("lam", n, general),))
+                q = next((("h", h) for h, g in self.ctx.items() if g == wanted), None)
+                if q is None:
+                    raise Problem(f"nothing says that {f[1]} is definable")
+            return self.pick(k, sets, general, q)
+        raise Problem(f"no rule for {f}")
+
+    def pick(self, k, args, general, q):
+        """From the proof q that `general` is definable, for its variables, the same for the variables args out of k."""
+        j = len(args)
+        places = [k - a for a in args]          # 1..k
+        if places == list(range(1, k + 1)):
+            return q
+        name = f"pick{k}of" + "_".join(map(str, places))
+        if name not in self.w.lemmas:
+            xs, gs = [f"x{i}" for i in range(1, k + 1)], [f"g{i}" for i in range(1, k + 1)]
+            vs = [f"v{i}" for i in range(1, k + 1)]
+            ys = [f"y{i}" for i in range(1, j + 1)]
+            chosen = f"P({', '.join(xs[i - 1] for i in places)})"
+            maps = " ∧ ".join(f"IsMap({b}, a)" for b in gs)
+            small = f"∃{' '.join(ys)}. " + " ∧ ".join(f"OPairIn(s, {y}, {gs[i - 1]})" for y, i in zip(ys, places)) + f" ∧ P({', '.join(ys)})"
+            large = f"∃{' '.join(xs)}. " + " ∧ ".join(f"OPairIn(s, {x}, {g})" for x, g in zip(xs, gs)) + f" ∧ {chosen}"
+            read = " ∧ ".join(f"OPairIn(s, {v}, {g})" for v, g in zip(vs, gs))
+            at = f"P({', '.join(vs[i - 1] for i in places)})"
+            text = (f"lemma {name} (P/{j}) hp: Definable{j}(P) |- Definable{k}([{' '.join(xs)}. {chosen}])\n"
+                    f"  take a {' '.join(gs)} assume h\n  have h1: IsSeparable([s. {small}], a) by use hp(a, {', '.join(gs[i - 1] for i in places)}) only h\n"
+                    f"  have e: ∀s∈a. ({small}) ↔ ({large})\n    {{ take s assume hs obtain {' '.join(vs)} hv: {read} by use values{k}(a, s, {', '.join(gs)}) only hs h\n"
+                    f"      have r1: ({small}) ↔ {at} by use read{j}[P](a, s, {', '.join([gs[i - 1] for i in places] + [vs[i - 1] for i in places])}) only h hv\n"
+                    f"      have r2: ({large}) ↔ {at} by use read{k}[{' '.join(xs)}. {chosen}](a, s, {', '.join(gs + vs)}) only h hv\n      by prop only r1 r2 }}\n"
+                    f"  by only h1 e separable_same[s. {small}][s. {large}]\n")
+            self.pending(text)
+        return self.cite(name, [("lam", j, general)], q)
+
+
+def loose(f, k=0):
+    """The loose bound variables of f, as seen from outside."""
+    o = f[0]
+    if o in ("in", "eq"):
+        return {t - k for t in f[1:] if isinstance(t, int) and t >= k}
+    if o == "p":
+        return set().union(*[loose(a[2], k + a[1]) if isinstance(a, tuple) and a[0] == "lam" else
+                             {a - k} if isinstance(a, int) and a >= k else set() for a in f[2]])
+    return set().union(*[loose(a, k + (o in ("all", "ex"))) for a in f[1:]])
 
 
 # ---- files ----
@@ -1284,8 +1590,8 @@ def _lift(f, by, k):
 class Proof:
     """The steps of one lemma, read and proved in one pass."""
 
-    def __init__(self, reader, world, seconds, log):
-        self.r, self.w, self.seconds, self.log = reader, world, seconds, log
+    def __init__(self, reader, world, seconds, log, pending):
+        self.r, self.w, self.seconds, self.log, self.pending = reader, world, seconds, log, pending
 
     def hints(self):
         """(lemma facts, names to unfold, local facts or None)"""
@@ -1322,12 +1628,46 @@ class Proof:
 
     def auto(self, goal, ctx, what):
         self.context = ctx
+        if self.r.took("definable"):
+            if goal[0] != "p" or not goal[1].startswith("Definable"):
+                raise Problem("`by definable` proves DefinableK(...)")
+            _, k, body = goal[2][0]
+            return Definability(self.w, ctx, self.pending).prove(k, body)
+        cited = self.r.took("use")
+        if cited and self.r.peek() in ctx:
+            name = self.r.name()
+            f, p = ctx[name], ("h", name)
+            self.r.want("(")
+            while not self.r.took(")"):
+                self.r.took(",")
+                x = self.r.name()
+                f, p = inst(self.head(f, "all")[1], [x]), ("at", p, x)
+            cited = (f, p)
+        plain = self.r.took("prop")
         facts, unfold, only = self.hints()
         local = [(f, ("h", h)) for h, f in ctx.items() if only is None or h in only]
         start = time.time()
         search = Search(self.w.unfolder(unfold), self.seconds)
         try:
-            p = search.prove(goal, local + facts)
+            if cited:
+                if cited is True:
+                    (f, p), facts = facts[0], facts[1:]
+                    premises = len(chain_head(p).premises)
+                else:
+                    (f, p), premises = cited, 1
+                for _ in range(premises):
+                    if f[0] != "imp":
+                        raise Problem("`use` needs all sets of the lemma")
+                    f, p = f[2], ("mp", p, search.prove(f[1], local + facts))
+                if f != goal and self.w.unfolder(unfold)(f) != self.w.unfolder(unfold)(goal):
+                    raise Problem(f"the lemma gives {Printer().formula(f)}")
+            elif plain:
+                shapes = {}
+                q = search.prove(without_quantifiers(goal, shapes), [(without_quantifiers(f, shapes), q) for f, q in local + facts])
+                back = {name: ("lam", 0, f) for f, name in shapes.items()}
+                p = map_formulas(q, lambda f: put_formulas(f, back))
+            else:
+                p = search.prove(goal, local + facts)
         except Problem as e:
             raise Problem(f"{what}: {e}\n  goal: {Printer().formula(goal)}") from None
         t = time.time() - start
@@ -1470,10 +1810,37 @@ def read_file(path, world, out, only=None, seconds=20, log=print):
         read_parts(f.read(), path, world, out, only, seconds, log)
 
 
+def derived_text(kind, name, world):
+    """`relative X`: the definition X_in(M, ...), X with every quantifier restricted to M. `definable X`: X_in is definable for M = L."""
+    if name not in world.definitions:
+        raise Problem(f"{kind} {name}: no such definition")
+    d = world.definitions[name]
+    sets = [x for x, k in d.params if not k]
+    if kind == "relative":
+        world.formulas = {x: k for x, k in d.params if k}
+        params = ", ".join(["M/1"] + [f"{x}/{k}" if k else x for x, k in d.params])
+        return f"def {name}_in({params}) := {Steps().formula(relativised(d.body, world, 'M'))}\n"
+    formulas = [(x, k) for x, k in d.params if k]
+    args = ", ".join([L] + [x for x, _ in d.params])
+    body = f"{name}_in({args})"
+    premises = "; ".join(f"h{x}: Definable{k}({x})" for x, k in formulas)
+    head = f"lemma {name}_definable ({' '.join(f'{x}/{k}' for x, k in formulas)}) {premises}"
+    shape = f"Definable{len(sets)}([{' '.join(sets)}. {{}}])"
+    unfolded = Steps().formula(relativised(d.body, world, L))
+    return f"{head} |- {shape.format(body)}\n  have h: {shape.format(unfolded)} by definable\n  by only h {name}_in\n"
+
+
 def read_parts(text, path, world, out, only, seconds, log):
-    parts = re.split(r"(?m)^(?=(?:use|def\*?|axiom|lemma)\s)", text)
+    parts = re.split(r"(?m)^(?=(?:use|def\*?|axiom|lemma|relative|definable|definability)\s)", text)
     comment = parts[0]
     failed = []
+
+    def pending(text):
+        """A lemma that the proof in work needs: it is written before that proof."""
+        global COUNTER
+        kept, COUNTER = COUNTER, itertools.count(1)
+        read_parts(text, path, world, out, None, seconds, log)
+        COUNTER = kept
     for part in parts[1:]:
         # comment lines at the end of a part belong to the next one
         body = part.rstrip("\n").split("\n")
@@ -1495,6 +1862,12 @@ def read_parts(text, path, world, out, only, seconds, log):
                 read_parts(ZFCT, path, world, None, only, seconds, log)
             elif name.endswith(".steps"):
                 read_file(os.path.join(os.path.dirname(path), name), world, None, seconds=seconds, log=log)
+            continue
+        if kind in ("relative", "definable", "definability"):
+            texts = []
+            for word in part.split("#")[0].split()[1:]:
+                texts.append(definability_text(int(word)) if kind == "definability" else derived_text(kind, word, world))
+                read_parts(texts[-1], path, world, out, only, seconds, log)
             continue
         r = Reader(part, world)
         r.next()
@@ -1543,7 +1916,7 @@ def read_parts(text, path, world, out, only, seconds, log):
                 raise Problem("the name is taken")
             if kind == "lemma" and out is not None and (only is None or name in only):
                 start = time.time()
-                p = Proof(r, world, seconds, log).steps(goal, dict(premises), False)
+                p = Proof(r, world, seconds, log, pending).steps(goal, dict(premises), False)
                 if r.peek():
                     raise Problem(f"text after the proof: {r.peek()!r}")
                 shown = Printer().term(p)
@@ -1596,13 +1969,15 @@ def binder(x, k):
 
 
 def main():
-    args, only = sys.argv[1:], None
+    args, only, seconds = sys.argv[1:], None, 20
+    if args[:1] == ["--seconds"]:
+        seconds, args = float(args[1]), args[2:]
     if args[:1] == ["--only"]:
         only, args = args[1].split(","), args[2:]
     for path in args:
         out = []
         try:
-            read_file(path, World(), out, only)
+            read_file(path, World(), out, only, seconds)
         except Problem as e:
             sys.exit(f"{path}: {e}")
         if only is None:
