@@ -122,6 +122,8 @@ analysis/integral_curve | Integral curves
 analysis/linear_equation | Linear equations
 analysis/linear_transport | The transport map of a linear equation
 analysis/product_velocity | The product rule for a time-dependent bilinear map
+analysis/cosine_laws | The number pi and the signs, from the addition formulas
+analysis/cosine_sine | Cosine, sine and the number pi exist
 analysis/integral | The integral of a Lipschitz function
 analysis/integral_schwarz | The Cauchy-Schwarz inequality for integrals
 analysis/chain_distance | The distance defined by lengths of chains
@@ -408,6 +410,7 @@ differential_geometry/curved_sides | The sides of a triangle in a curved space
 differential_geometry/flat_sides | The sides of a triangle in a flat space
 differential_geometry/trigonometry | Trigonometry in spaces of constant curvature
 differential_geometry/angle_sum | The sum of the angles of a triangle
+differential_geometry/angle_functions | The number pi in the sum of the angles
 differential_geometry/gauss_lemma | The Gauss lemma
 differential_geometry/increasing | Functions with a slope that is not negative
 differential_geometry/radial_length | Lengths of curves near a point
