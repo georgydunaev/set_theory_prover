@@ -2,9 +2,9 @@
       Restrict(F, A) = {z in F | pr1(z) in A}
       TransfiniteApprox(G, g):  g is a function, Dom(g) is in ON, and g(B) = G(Restrict(g, B)) for each B in Dom(g)
       TransfiniteRec(G) = the union of all approximations
-    The proof takes four steps: two approximations agree where both are defined (recursion_coherence.ML); approximations are sets
-    included in the union (recursion_approximations.ML); the union satisfies F(A) = G(Restrict(F, A)) (recursion_coherence.ML); and
-    it is unique (recursion_uniqueness.ML). von_neumann_step.ML applies it to the stages V(A). *)
+    The proof takes four steps: two approximations agree where both are defined (theories/recursion_coherence.mktd1); approximations are sets
+    included in the union (there too); the union satisfies F(A) = G(Restrict(F, A)) (there too); and
+    it is unique (there too). theories/von_neumann_hierarchy.mktd1 applies it to the stages V(A). *)
 use "mktd1/library/eq_subst.ML";
 
 fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression =

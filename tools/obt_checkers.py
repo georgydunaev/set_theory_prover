@@ -1,6 +1,6 @@
 """The proof checkers that are written as theory files (program/obt/checkers/): compile one, run it on a text of proofs, and compare
 what it prints with what the prover proves. Used by tools/check_base_in_obt.py, tools/check_mktd3_in_obt.py,
-tools/check_mktd1a_in_obt.py and the tests."""
+tools/check_mktd1a_in_obt.py, tools/check_nbgt_in_obt.py and the tests."""
 import os
 import shutil
 import subprocess

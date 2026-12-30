@@ -491,7 +491,7 @@ abbrevTerm Bounded (s) := {n | n in omega /\ (exists m. Bounds(s, n, m))};
 lemma lem_ordinal_from_omega : forall n. n in omega --> n in ON
 proof
   take n; assume h : n in omega;
-  show n in ON by bwd (elem def_class_of_ordinals [] [n]) (andI (in_set h) (use (thm_elem_of_ordinal_is_ordinal [omega, n]) (andI thm_omega_ordinal h)));
+  show n in ON by bwd (elem def_class_of_ordinals [] [n]) (andI (in_set h) (use (lem_member_of_ordinal_is_ordinal [omega, n]) (andI thm_omega_ordinal h)));
 qed;
 
 lemma lem_bounded_step : forall s n. s in M --> n in Bounded(s) --> Succ(n) in Bounded(s)
@@ -565,7 +565,7 @@ proof
   have w : forall i l. i in set0 --> (i, l) in s --> l in set2 proof
     take i l; assume r : i in set0; assume t : (i, l) in s;
     have r2 : i in EmptySet by rewrite [unfold def_set0 []] r;
-    show l in set2 by botE (negE (thm_not_in_emptyset [i]) r2);
+    show l in set2 by botE (negE (lem_empty_set_has_no_member [i]) r2);
   qed;
   have a : set0 in Bounded(s) by bwd (compr [Bounded(s)] [set0]) (andI (in_set (andE1 z)) (andI (andE1 z) (exI {exists m. Bounds(s, set0, m)} [set2] (andI lem_set2_size w))));
   have b : forall n. n in Bounded(s) --> Succ(n) in Bounded(s) proof

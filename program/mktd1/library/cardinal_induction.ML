@@ -78,7 +78,7 @@ in
       val z = EVar zv
       val g = [In z card]
       val m = rw (lift g df) (In z rhs) (hyp g (In z card))
-    in subI card on zv (andE1 (fwd (allE thm_in_bininter_iff [on,inter,z]) m)) end)
+    in subI card on zv (andE1 (fwd (allE (Mktd1Reader.theorem "lem_member_of_intersection") [on,inter,z]) m)) end)
 
   (* X <~ Y  iff  |X| c= |Y| *)
   val thm_class_le_iff_cardinality_sub = law2 "thm_class_le_iff_cardinality_sub" (vX,vY) (fn X => fn Y =>
@@ -207,7 +207,7 @@ in
         bwd df (negI (let val g = le Y X :: gl_of m
                           val sub = fwd iffSub (hyp g (le Y X))
                           val self = subE sub (lift g m)
-                      in negE (lift g (allE thm_not_in_self [a])) self end)))
+                      in negE (lift g (allE (Mktd1Reader.theorem "thm_not_in_self") [a])) self end)))
     in DefGen.iff_intro ahead back end)
 
   (* Only sets are smaller than some class. *)

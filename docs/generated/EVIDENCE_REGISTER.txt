@@ -36,7 +36,7 @@ extensionality  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -45,7 +45,7 @@ upair_members  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -63,7 +63,7 @@ intersection  [axiom]
   Model:   not named in the models paper
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -72,7 +72,7 @@ complement  [axiom]
   Model:   not named in the models paper
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -144,7 +144,7 @@ pairing  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -207,7 +207,7 @@ regularity  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -225,7 +225,7 @@ tarski  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -234,7 +234,7 @@ universe_contains  [axiom]
   Model:   The intended model
   Soundness: The intended model
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -252,7 +252,7 @@ weakening  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -261,7 +261,7 @@ frege  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -270,7 +270,7 @@ double_negation  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -279,7 +279,7 @@ instantiation  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -288,7 +288,7 @@ quantified_implication  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -297,7 +297,7 @@ refl  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -306,7 +306,7 @@ leibniz  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -315,7 +315,7 @@ mp  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -324,12 +324,12 @@ gen  [rule]
   Model:   Soundness of the pedestal
   Soundness: Soundness of the pedestal
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
   Tests:   slices g
   Library: none
 
-Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 2, Library 0.
+Rows: 33; with Lean 0, Recheck 17, Self 0, Tests 2, Library 0.
 
 BASE pedestal axioms and rules (program/base/base_pedestal.ML)
 ==============================================================

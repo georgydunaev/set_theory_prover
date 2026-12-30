@@ -73,7 +73,7 @@ Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%
 The only kind of object in [[mk]] and [[nbg]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
 
 @ math/set | Set
-A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y.
+A [[class]] that is an element of some class: isSet(X) ⟷ ∃Y. X ∈ Y, where isSet(X) says that X is a set.
 
 @ math/proper-class | Proper class
 A [[class]] that is not a [[set]]. Examples: V, the class of all sets, and ON, the class of all ordinals. A proper class is not an element of any class.
@@ -88,9 +88,9 @@ A new symbol introduced by a formula that says what it means. A predicate symbol
 The usual ordered pair of sets, {{a, a}, {a, b}}. It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. The [[dunaev-pair]] is a pair of classes without this restriction.
 
 @ math/dunaev-pair | Dunaev pair
-An ordered pair of two classes, written (A, B). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
+An ordered pair of two classes, written (A, B). With 1 = {∅} and 2 = {∅, {∅}}: (A, B) = {{∅, 1}, {∅, 2}} ∪ { {{{{a}}}, 1} | a ∈ A } ∪ { {{{{b}}}, 2} | b ∈ B }. The sets {∅, 1} and {∅, 2} are called markers.
 
-Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. The pair determines its parts: (A, B) = (C, D) implies A = C and B = D.
+Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. The pair determines its parts: (A, B) = (C, D) ⟶ A = C ∧ B = D.
 
 Compare [[kuratowski-pair]].
 
@@ -98,7 +98,7 @@ Compare [[kuratowski-pair]].
 A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]]. With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
 
 @ math/class-universe | Class-universe
-A class U with these properties: ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
+A class U with these properties, for all classes a, b and B: ω ∈ U; a ∈ U ⟶ a ⊆ U (transitive); a ∈ U ∧ B ⊆ a ⟶ B ∈ U (hereditary); a ∈ U ⟶ 𝒫(a) ∈ U (powerful); if B ⊆ U, then B ∈ U exactly when B is strictly smaller than U (tight); a ∈ U ∧ b ∈ U ⟶ {a, b} ∈ U (pairful).
 
 @ math/universe | Universe
 A [[class-universe]] that is a [[set]]. Every set belongs to some universe by [[tarski-axiom|Tarski's axiom]].
@@ -137,13 +137,13 @@ A name for a term or a formula with parameters, such as isSet(x) for ∃y. x ∈
 isSet(x) abbreviates ∃y. x ∈ y: x is an element of some class. See [[math/set]].
 
 @ nbgt/pair | Pair
-The pair ⟨x, y⟩ is the [[math/kuratowski-pair]] {{x, x}, {x, y}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
+The pair ⟨x, y⟩ is the [[math/kuratowski-pair]] {{x, x}, {x, y}}. A [[math/proper-class]] is an element of nothing, so isSet(x) ∧ ¬isSet(y) ⟶ ⟨x, y⟩ = ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
 
 @ nbgt/choice-symbol | ε(a)
-ε(a) is an element of a if a is a nonempty set. The axioms say nothing about ε(a) for other classes a.
+A choice of an element: isSet(a) ∧ a ≠ ∅ ⟶ ε(a) ∈ a. The axioms say nothing about ε(a) for other classes a.
 
 @ nbgt/universe-symbol | U(x)
-U(x) is the least [[math/universe]] that contains the set x. Tarski's axiom says that U(x) is a universe; two more axioms say that x is its element and that it is included in every other universe with x as an element. The axioms say nothing about U(x) for a proper class x.
+U(x) is the least [[math/universe]] that contains the set x. For every set x, Tarski's axiom says that U(x) is a universe, and two more axioms say that x ∈ U(x) and that U(x) ⊆ u for every universe u with x ∈ u. The axioms say nothing about U(x) for a proper class x.
 
 @ nbgt/locally-nameless | Bound variable
 The way bound variables are stored: as a number that counts the quantifiers between the variable and its own quantifier. Formulas that differ only in the names of bound variables are then equal, and a substitution cannot capture a variable.
@@ -171,7 +171,7 @@ The rule inst_term puts a term for a free name, and the rule inst_meta puts a fo
 {x | φ(x)} is the class of all [[set|sets]] x with φ(x). The formula φ may quantify over all classes. The theorem class_term_unique says that it is the only class with these elements.
 
 @ base/choice-term | Choice term
-ε(a) is an element of a if a is a nonempty set. The axioms say nothing about ε(a) for other classes a.
+The term ε(a), a choice of an element: isSet(a) ∧ a ≠ ∅ ⟶ ε(a) ∈ a. The axioms say nothing about ε(a) for other classes a.
 
 @ base/abbreviation | Abbreviation
 A definition in BASE is notation: pairs, unions, power classes, ω and universes are written out as [[class-term|class terms]] and formulas. The pedestal has no symbol and no rule for them, so a definition adds no principle.
@@ -180,7 +180,7 @@ A definition in BASE is notation: pairs, unions, power classes, ω and universes
 isSet(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_exists says that there is a set. See [[math/set]].
 
 @ base/pair | Pair
-The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
+The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/proper-class]] is an element of nothing, so isSet(x) ∧ ¬isSet(y) ⟶ ⟨x, y⟩ = ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
 
 # ---- MKTDS ----
 
@@ -365,7 +365,7 @@ Judgements and Side Condition: what the letters of the formula stand for, for ex
 
 The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and the formula with sorts, 2 for judgements, which speak about expressions.
 
-Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. An axiom about a defined symbol counts as the axiom alone; the definition of the symbol is linked in its formula. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and a page without the row Definitions Used is of an entry whose proof uses no definition.
+Axioms Used, Definitions Used: the axioms and definitions on which the pedestal proof depends, counted over the whole proof. An axiom about a defined symbol counts as the axiom alone; the definition of the symbol is linked in its formula. The page of an axiom or a definition that is proved by itself in one step has neither these rows nor the number of steps, and if the row Definitions Used is missing, the proof uses no definition.
 
 Pedestal Prf Nodes: the number of steps in the pedestal's [[derivation]], counted without sharing repeated parts.
 
@@ -375,7 +375,7 @@ Pedestal Note: a short explanation of the proof and where it is in the code.
 
 Source Line: where the entry is defined in the source code.
 
-Verification: the [[status]]. It is left out when the status is the usual one: Verified for a theorem, Definitional for a definition. Every library lemma is checked by the pedestal. So a page without this row is of a checked entry.
+Verification: the [[status]]. It is left out when the status is the usual one: Verified for a theorem, Definitional for a definition. Every library lemma is checked by the pedestal. So an entry whose page does not have this row is checked.
 
 # ---- MKTD2 ----
 
@@ -421,7 +421,7 @@ MKTD3 is never merged with MKTD1A. A translation program compares their statemen
 @ mktd3/record-page | Reading the page of a theorem of MKTD2 or MKTD3
 The statement and the proof program are shown in Unicode and in ASCII. The type checker of the pedestal (DependentTypeChecker.check) has checked that the proof program has the statement as its type.
 
-Verification: shown only when there is more to say, or when the check failed. So a page without this row is of a checked theorem.
+Verification: shown only when there is more to say, or when the check failed. So a theorem whose page does not have this row is checked.
 
 Axioms Used: the axioms on which the proof program depends; "none" means that it is a pure λ-term. Definitions Used: shown only when there are some.
 
@@ -444,10 +444,10 @@ A term p with p : P, where P is a proposition: p is a proof of P in the given [[
 A term of type Π(x : A). B(x) takes an argument a of type A and returns a term of type B(a).
 
 @ mktd3/lambda | Lambda abstraction
-The term λ(x : A). t binds x in the body t. Applying it to a substitutes a for x in the body.
+The term λ(x : A). t binds x in the body t. Applied to a, it computes to t[a/x], the body with a substituted for x.
 
 @ mktd3/application | Application
-If f has type Π(x : A). B(x) and a has type A, then f(a) has type B(a).
+If f : Π(x : A). B(x) and a : A, then f(a) : B(a).
 
 @ mktd3/sigma | Dependent pair type (Σ)
 A pair of type Σ(x : A). B(x) consists of a first component a of type A and a second component of type B(a).
@@ -513,10 +513,10 @@ The type theory of the proof assistant Lean 3, described by Mario Carneiro in Th
 LEAN3 has no pedestal in Obelisk. It is written down in a [[lean3/theory-file|theory file]].
 
 @ lean3/structure | Structure
-A type with one constructor, no index and no recursive argument. Its projections are functions defined with the recursor; that p is made of its projections is a theorem, not a definitional equality.
+A type with one constructor, no index and no recursive argument. Its projections are functions defined with the recursor; that an element is made of its projections is a theorem, not a definitional equality.
 
 @ lean3/accessible | Accessible
-An element x is accessible for a relation R if every y with R y x is. The proposition Acc x is eliminated into every universe, and this computes: it is recursion along R. Definitional equality is undecidable because of it.
+An element x is accessible for a relation R if every y with R y x is accessible. The proposition Acc x is eliminated into every universe, and this computes: it is recursion along R. Definitional equality is undecidable because of it.
 
 @ lean3/quotient | Quotient
 For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. It is in the universe of A, so a quotient of a proposition is a proposition.
@@ -535,7 +535,7 @@ LEAN4 has no pedestal in Obelisk. It is written down in a [[lean4/theory-file|th
 Sort u is the type of the types of level u. Sort 0 is Prop, the type of the propositions; Sort 1 is Type. A type has one level: there is no step from one sort to a larger one, unlike in [[rocq/cumulativity|ROCQ]].
 
 @ lean4/imax | imax
-The level of a function type: imax u v is 0 if v is 0, and else the maximum of u and v. So a function type whose values are proofs is a proposition.
+The level of a function type: imax u 0 = 0, and imax u v = max u v if v ≠ 0. So a function type whose values are proofs is a proposition.
 
 @ lean4/definitional-equality | Definitional equality
 Two terms are equal by definition if computing, or [[proof-irrelevance]], shows it. Such an equality needs no proof.
@@ -544,13 +544,13 @@ Two terms are equal by definition if computing, or [[proof-irrelevance]], shows 
 Two proofs of the same proposition are equal by definition. A theory file cannot state this, because its equations rewrite one term to another; program/obt/lean4.obt gives a proof of the equality instead.
 
 @ lean4/structure | Structure
-A type with one constructor, no index and no recursive argument, such as the pairs A × B. Its elements have projections, and p is equal by definition to the element made of the projections of p. In [[lean3/structure|LEAN3]] this needs a proof.
+A type with one constructor, no index and no recursive argument, such as the pairs A × B. Its elements have projections, and an element is equal by definition to the one made of its projections. In [[lean3/structure|LEAN3]] this needs a proof.
 
 @ lean4/accessible | Accessible
-An element x is accessible for a relation R if every y with R y x is: there is no infinite descent from x. The proposition Acc x is eliminated only into propositions; recursion along R is defined in the library of Lean from choice, and its equation is a theorem. In [[lean3/accessible|LEAN3]] it is a rule.
+An element x is accessible for a relation R if every y with R y x is accessible: there is no infinite descent from x. The proposition Acc x is eliminated only into propositions; recursion along R is defined in the library of Lean from choice, and its equation is a theorem. In [[lean3/accessible|LEAN3]] it is a rule.
 
 @ lean4/quotient | Quotient
-For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. It is never a proposition. A function on Quot R is a function on A that has equal values on related elements.
+For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. It is never a proposition. A function on Quot R is given by a function f on A with R a b → f a = f b.
 
 @ lean4/axioms | Axioms
 LEAN4 has three: propositional extensionality (equivalent propositions are equal), the soundness of quotients (related elements are equal in the quotient), and choice (an element of every nonempty type). The law of excluded middle follows from them.
@@ -578,13 +578,13 @@ A type in which any two paths between the same two elements are equal. The book 
 A type is contractible if it has an element to which every element is equal.
 
 @ hott/fiber | Fiber
-The fiber of a function f over b has the elements a, each with a path from f(a) to b.
+The fiber of a function f : A → B over b is the type Σ(a : A). f(a) = b. Its elements are the pairs of an element a of A and a path from f(a) to b.
 
 @ hott/equivalence | Equivalence
 A function whose fibers are all contractible. Two types are equivalent if there is an equivalence from one to the other.
 
 @ hott/univalence | Univalence
-The axiom that equal types and equivalent types are the same: the function from the paths between two types to their equivalences is itself an equivalence. It contradicts the rule that any two proofs of an equality are equal. In [[antt/univalence|AnTT]] it needs no axiom.
+The axiom that equal types and equivalent types are the same: the function that takes a path between two types to an equivalence between them is itself an equivalence. It contradicts the rule that any two proofs of an equality are equal. In [[antt/univalence|AnTT]] it needs no axiom.
 
 @ hott/function-extensionality | Function extensionality
 Functions with equal values are equal. In HoTT it is the theorem funext, proved from [[hott/univalence|univalence]].
@@ -595,12 +595,12 @@ The file program/obt/hott.obt, which states the rules of HoTT and the univalence
 # ---- DIHoTT ----
 
 @ dihott/dihott | DIHoTT
-Homotopy type theory with a directed interval, usually called simplicial type theory (STT) or sHoTT: a directed type theory, which adds a [[dihott/interval|directed interval]] to [[hott/hott|HoTT]]. Beside the path, which can be reversed, it has the [[dihott/arrow|arrow]], which need not be. See the [site:rules/dihott_rules.pdf|Rules of DIHoTT].
+Homotopy type theory with a directed interval, usually called simplicial type theory (STT) or sHoTT: a directed type theory, which adds a [[dihott/interval|directed interval]] to [[hott/hott|HoTT]]. Besides the path, which can be reversed, it has the [[dihott/arrow|arrow]], which need not be reversible. See the [site:rules/dihott_rules.pdf|Rules of DIHoTT].
 
 DIHoTT has no pedestal in Obelisk. A part of it is written down in a [[dihott/theory-file|theory file]].
 
 @ dihott/interval | Directed interval
-The type I with a first point i0, a last point i1 and a total order, (Leq s t). There is no reversal, unlike in the [[cuagda/interval|interval of CuAgda]].
+The type I with a first point i0, a last point i1 and a total order, written (Leq s t). There is no reversal, unlike in the [[cuagda/interval|interval of CuAgda]].
 
 @ dihott/arrow | Arrow
 A function on the [[dihott/interval|interval]] with given values at the two ends: an element of (hom A x y). Every path gives an arrow, and every function takes arrows to arrows.
@@ -612,7 +612,7 @@ A type that has only constant arrows. The natural numbers are discrete by an axi
 A type in which two composable [[dihott/arrow|arrows]] are two sides of exactly one triangle. The third side is their composite. A Segal type is thus a kind of category.
 
 @ dihott/covariant | Covariant family
-A family of types in which an element over the beginning of an [[dihott/arrow|arrow]] continues along the arrow in exactly one way. This gives transport along arrows, in one direction. Functions between covariant families commute with it, by the theorem move_natural.
+A family of types in which an element over the beginning of an [[dihott/arrow|arrow]] continues along the arrow in exactly one way. This gives transport along arrows, in one direction. Functions between covariant families commute with this transport, by the theorem move_natural.
 
 @ dihott/excluded-middle | Excluded middle
 In DIHoTT it is contradictory: the theorem no_excluded_middle. So nothing proved in DIHoTT may be used in a theory with excluded middle or with the axiom of choice.
@@ -637,7 +637,7 @@ A condition on dimensions, built from equations r = s with "and" and "or". Where
 The elements of a type that are equal to a given partial element where a [[antt/cofibration|cofibration]] holds.
 
 @ antt/path | Path
-A function on the interval with given values at the two ends 0 and 1. The path from a to a is the constant function.
+A function on the interval with given values at the two ends 0 and 1. The constant function with the value a is a path from a to a.
 
 @ antt/coercion | Coercion
 The operation coe: it takes an element of a line of types over the dimension r to an element over the dimension s. Every type has it. From r to r it does nothing.
