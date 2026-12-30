@@ -77,53 +77,46 @@ abbrevFm BallStep (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> 
       (Both (snd q <= eighthOf K * snd p)
         (Forall (z : X) (n : (d (fst q)) z <= snd q) -> Both (U z) ((d (fst p)) z <= snd p))))) ;
 Schema eighth_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <= half * r :=
-  ((fn (h : 0 <= half) => (fn (a0 : 0 <= half * r) => fle_eq K (half * (half * (half * r))) (eighthOf K * r) (half * r) (half * r) (eq_sym Scalar (eighthOf K * r) (half * (half * (half * r))) (halves_of_eighth K r)) (refl (half * r)) (fle_trans K (half * (half * (half * r))) (half * (half * r)) (half * r) (half_below K (half * (half * r)) (fmul_nonneg K half (half * r) h a0)) (half_below K (half * r) a0))) (fmul_nonneg K half r h r0))
-    (fst (fhalf_pos K))) ;
+  proof
+    have h : 0 <= half by fst (fhalf_pos K)
+    have a : 0 <= half * r by fmul_nonneg K half r h r0
+    show eighthOf K * r <= half * r by
+      calc eighthOf K * r
+        = half * (half * (half * r))  by halves_of_eighth K r
+        <= half * (half * r)          by half_below K (half * (half * r)) (fmul_nonneg K half (half * r) h a)
+        <= half * r                   by half_below K (half * r) a
+  qed ;
 Schema eighth_pos_of (r : Scalar) (r0 : 0 < r) : 0 < eighthOf K * r :=
   fmul_pos K (eighthOf K) r (eighth_of_pos K) r0 ;
 Schema ball_inside (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d) (U : (Pi (x : X) -> prop))
     (o : MetricOpen K X d U) (e : MetricDense K X d U) (x : X) (r : Scalar) (r0 : 0 < r)
     : (Exists (q : PointRadius K X) * BallStep K X d U (pair (x. Scalar) x r) q) :=
-  (exists_elim
-    (y. h. (exists_elim
-        (t. g. (exists_elim
-            (s. l. (exists_intro
-                (q. BallStep K X d U (pair (x. Scalar) x r) q)
-                (pair (x. Scalar) y s)
-                (fn (p : 0 < snd (pair (x. Scalar) x r)) =>
-                  (both (0 < snd (pair (x. Scalar) y s))
-                    (Both
-                      (snd (pair (x. Scalar) y s) <= eighthOf K * snd (pair (x. Scalar) x r))
-                      (Forall (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) ->
-                        Both (U z) ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r))))
-                    (fst l)
-                    (both
-                      (snd (pair (x. Scalar) y s) <= eighthOf K * snd (pair (x. Scalar) x r))
-                      (Forall (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) ->
-                        Both (U z) ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r)))
-                      (snd (snd l))
-                      (fn (z : X) (n : (d (fst (pair (x. Scalar) y s))) z <= snd (pair (x. Scalar) y s)) =>
-                        (both (U z)
-                          ((d (fst (pair (x. Scalar) x r))) z <= snd (pair (x. Scalar) x r))
-                          (((snd g) z)
-                            (fle_trans K ((d y) z) (snd (pair (x. Scalar) y s)) t n (fst (snd l))))
-                          (fle_eq K ((d (fst (pair (x. Scalar) x r))) z)
-                            ((d (fst (pair (x. Scalar) x r))) z)
-                            (half * r + half * r)
-                            (snd (pair (x. Scalar) x r))
-                            (refl ((d (fst (pair (x. Scalar) x r))) z))
-                            (fhalf_sum K r)
-                            (fle_trans K ((d (fst (pair (x. Scalar) x r))) z) ((d x) y + (d y) z)
-                              (half * r + half * r)
-                              ((((snd (snd m)) x) y) z)
-                              (fle_add_both K ((d x) y) (half * r) ((d y) z) (half * r) (snd h)
-                                (fle_trans K ((d y) z) (snd (pair (x. Scalar) y s)) (half * r) n
-                                  (fle_trans K (snd (pair (x. Scalar) y s)) (eighthOf K * r) (half * r)
-                                    (snd (snd l))
-                                    (eighth_below_half K r (fst r0))))))))))))))
-            (smaller_above K t (eighthOf K * r) 0 (fst g) (eighth_pos_of K r r0))))
-        ((o y) (fst h))))
-    (((e x) (half * r)) (fhalf_of_pos K r r0))) ;
+  proof
+    let P := (pair (x. Scalar) x r)
+    obtain y where yU : U y and xy : (d x) y <= half * r by ((e x) (half * r)) (fhalf_of_pos K r r0)
+    obtain (t : Scalar) where t0 : 0 < t and inU : (Forall (z : X) (n : (d y) z <= t) -> U z) by (o y) yU
+    obtain (s : Scalar) where s0 : 0 < s and st : s <= t and sr : s <= eighthOf K * r
+      by smaller_above K t (eighthOf K * r) 0 t0 (eighth_pos_of K r r0)
+    let Q := (pair (x. Scalar) y s)
+    have inside : (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r)) by
+      proof
+        take (z : X) (n : (d y) z <= s)
+        have yz : (d y) z <= half * r by
+          calc (d y) z <= s by n <= eighthOf K * r by sr <= half * r by eighth_below_half K r (fst r0)
+        have xz : (d x) z <= r by
+          calc (d x) z
+            <= (d x) y + (d y) z    by (((snd (snd m)) x) y) z
+            <= half * r + half * r  by fle_add_both K ((d x) y) (half * r) ((d y) z) (half * r) xy yz
+            = r                     by fhalf_sum K r
+        show Both (U z) ((d x) z <= r) by (inU z) (fle_trans K ((d y) z) s t n st) and xz
+      qed
+    have step : (Forall (h : 0 < snd P) -> Both (0 < s) (Both (s <= eighthOf K * r) (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r)))) by
+      proof
+        assume h : 0 < snd P
+        show Both (0 < s) (Both (s <= eighthOf K * r) (Forall (z : X) (n : (d y) z <= s) -> Both (U z) ((d x) z <= r))) by s0 and sr and inside
+      qed
+    show (Exists (q : PointRadius K X) * BallStep K X d U P q) with Q by step
+  qed ;
 
 End ;
 
