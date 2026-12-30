@@ -298,6 +298,8 @@ functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
 functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
+functional_analysis/isometric_flow | Groups of contractions
+functional_analysis/stone | The theorem of Stone
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
