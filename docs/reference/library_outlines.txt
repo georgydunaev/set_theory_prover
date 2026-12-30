@@ -290,6 +290,7 @@ functional_analysis/spectral_parts | Families of projections from two operators 
 functional_analysis/graph_bound | A symmetric operator on a part of the space whose values are bounded is bounded
 functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
 functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
+functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
