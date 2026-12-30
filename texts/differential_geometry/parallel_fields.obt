@@ -335,7 +335,7 @@ Schema chosen_below (m : Nat) : ChosenBelow A m :=
             (e. pe. (exists_intro (e. (Forall (i : Nat) (l : IndexBelow i (succ m)) -> (P i) (e i))) (firstThen A x e)
                 (fn (i : Nat) =>
                   (nat_rec (i. (Forall (l : IndexBelow i (succ m)) -> (P i) ((firstThen A x e) i)))
-                    (fn (l : IndexBelow zero (succ m)) => px)
+                    (fn (l : IndexBelow 0 (succ m)) => px)
                     (i. u. (fn (l : IndexBelow (succ i) (succ m)) => (pe i) (below_before i m l)))
                     i))))
             ((r (fn (i : Nat) => P (succ i))) (fn (i : Nat) => h (succ i)))))
@@ -422,7 +422,7 @@ Schema basis_of_same (g : (Pi (v w : Vec E) -> Scalar)) (m : Nat) (f h : (Pi (i 
             (exists_elim
               (r. z. (exists_intro (r. x =_E combination K E m h r) r
                   (eq_trans (Vec E) x (combination K E m f r) (combination K E m h r) z
-                    (((((sums_below (vecs E)) m) (fn (i : Nat) => r i \Scaling_E f i)) (fn (i : Nat) => r i \Scaling_E h i))
+                    ((((sums_below (vecs E) m) (fn (i : Nat) => r i \Scaling_E f i)) (fn (i : Nat) => r i \Scaling_E h i))
                       (fn (i : Nat) (l : IndexBelow i m) => eq_map (Vec E) (Vec E) (y. r i \Scaling_E y) (f i) (h i) ((q i) l))))))
               ((fst (fst b)) x)))
           (both (Forall (n : Nat) (l : IndexBelow n m) -> (g (h n)) (h n) ≠ 0)
