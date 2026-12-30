@@ -86,10 +86,10 @@ class LibraryOutlines(unittest.TestCase):
             made = library_outlines.Outlines(SPEC, texts, folder)
             one, two = [made.page(library) for library in made.libraries]
         self.assertIn('<span class="ol-kind ol-Thm">Example </span><a class="ol-name" href="../texts/base/pairs.html#L17">same_zero</a>'
-                      ' <span class="ol-kind ol-Thm">of</span> <a href="#Same">Same</a>\n', one)
+                      ' <span class="ol-kind ol-Thm">of</span> <a href="#Same" class="sym-link">Same</a>\n', one)
         self.assertIn('# Example, proved: <a href="#same_zero">same_zero</a>', one)
         self.assertIn('# Counterexample, proved: <a href="../Two/outline.html#other">other</a>', one)
-        self.assertIn('<span class="ol-kind ol-Thm">of</span> <a href="../One/outline.html#Same">Same</a>', two)
+        self.assertIn('<span class="ol-kind ol-Thm">of</span> <a href="../One/outline.html#Same" class="sym-link">Same</a>', two)
 
     def test_the_library_over_mktds(self):
         spec = "@ Lib | Lib | program/mktds\nAbout.\n# Chapter\nmktds/mktds_proof_codes | Codes\nSaid of the file.\n"

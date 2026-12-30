@@ -262,7 +262,7 @@ class Outlines:
             notes, examples = explained([] if block in said else above.get(block, []))
             said.add(block)
             word, of, definition = self.illustrated.get(here[row], (kind, "", None))
-            shown = f'<a href="{address_of(definition)}">{html.escape(of)}</a>' if definition else html.escape(of)
+            shown = f'<a href="{address_of(definition)}" class="sym-link">{html.escape(of)}</a>' if definition else html.escape(of)
             out.append(f'<span id="{html.escape(here[row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{word} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>' +
                        (f' <span class="ol-kind ol-{kind}">of</span> {shown}\n' if of else "\n") +
