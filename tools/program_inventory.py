@@ -117,6 +117,8 @@ ROLES = {
     "mktds/mktds_extension_search.ML": ("library", "MKTDS PA refutes each number that is not true, at its numeral"),
     "mktds/mktds_extension_instances.ML": ("library", "MKTDS PA proves true numbers and refutes others at each name, and generalises there"),
     "mktds/mktds_extension_open_formulas.ML": ("library", "MKTDS the formula 'a is provable at the numeral of n', for a formula a with the free variable n"),
+    "mktds/mktds_extension_sets.ML": ("library", "MKTDS a formula describes a finite set there, up to any bound"),
+    "mktds/mktds_extension_term_values.ML": ("library", "MKTDS the value of a closed term, as a formula of PA"),
     "mktds/mktds_provability_conditions.ML": ("library", "MKTDS PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA"),
     "mktds/mktds_open_provability.ML": ("library", "MKTDS a provability operator of PA that keeps a free variable"),
     "mktds/mktds_consistency_selector.ML": ("library", "MKTDS isProofFormula for PA, its consistency scheme, and a selector for it as a formula"),

@@ -76,6 +76,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_search.ML` | PA refutes each number that is not true, at its numeral (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_instances.ML` | PA proves true numbers and refutes others at each name, and generalises there (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_open_formulas.ML` | the formula 'a is provable at the numeral of n', for a formula a with the free variable n (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_sets.ML` | a formula describes a finite set there, up to any bound (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_extension_term_values.ML` | the value of a closed term, as a formula of PA (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
