@@ -100,4 +100,96 @@ Schema smaller_ball (a x : el V) (t : Scalar) (t0 : 0 < t) (h : g (a -_V x) <= h
       by eighth_pos_of K t t0 and fle_refl K (eighthOf K * t) and inside
   qed ;
 
+# One step: from the ball with centre a and radius t to one with radius t/8, whose centre x has T x near y.
+abbrevFm IsCorrection (y : el V') (n : Nat) (p q : PointRadius K (el V)) :=
+  (Forall (t0 : 0 < snd p) (h : IsNearImage K V V' g g' T y (fst p) (snd p)) -> Both (BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (x : el V) => x =_V x) p q) (Both (IsNearImage K V V' g g' T y (fst q) (snd q)) (g' (y -_V' T (fst q)) <= w n))) ;
+Schema correction (y : el V') (n : Nat) (a : el V) (t : Scalar) (t0 : 0 < t) (h : IsNearImage K V V' g g' T y a t) : (Exists (q : PointRadius K (el V)) * IsCorrection em K V V' g g' T mx my ad w wt ao y n (pair (x. Scalar) a t) q) :=
+  proof
+    let t' := (eighthOf K * t)
+    have t'0 : 0 < t' by eighth_pos_of K t t0
+    obtain (s : Scalar) where s0 : 0 < s and k : (Forall (v : el V') (h : g' v <= s) (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g x <= half * t') (g' (v -_V' T x) <= e)))
+      by (ao (half * t')) (fhalf_of_pos K t' t'0)
+    obtain (e : Scalar) where e0 : 0 < e and es : e <= s and ew : e <= w n by smaller_above K s (w n) 0 s0 (fst ((fst wt) n))
+    obtain x where ax : g (a -_V x) <= half * t and yx : g' (y -_V' T x) <= e by (h e) e0
+    have next : IsNearImage K V V' g g' T y x t' by near_image_moves em K V V' g g' T mx my ad w wt ao y x t' ((k (y -_V' T x)) (fle_trans K (g' (y -_V' T x)) e s yx es))
+    have ball : BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (x : el V) => x =_V x) (pair (x. Scalar) a t) (pair (x. Scalar) x t') by smaller_ball em K V V' g g' T mx my ad w wt ao a x t t0 ax (fn (x : el V) => x =_V x) (fn (x : el V) => refl x)
+    have near : g' (y -_V' T x) <= w n by fle_trans K (g' (y -_V' T x)) e (w n) yx ew
+    show (Exists (q : PointRadius K (el V)) * IsCorrection em K V V' g g' T mx my ad w wt ao y n (pair (x. Scalar) a t) q) with (pair (x. Scalar) x t') by
+      proof
+        assume t1 : 0 < t
+        assume h1 : IsNearImage K V V' g g' T y a t
+        show Both (BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (x : el V) => x =_V x) (pair (x. Scalar) a t) (pair (x. Scalar) x t')) (Both (IsNearImage K V V' g g' T y x t') (g' (y -_V' T x) <= w n)) by ball and next and near
+      qed
+  qed ;
+Schema correction_exists (y : el V') (n : Nat) (p : PointRadius K (el V)) : (Exists (q : PointRadius K (el V)) * IsCorrection em K V V' g g' T mx my ad w wt ao y n p q) :=
+  (or_elim (Both (0 < snd p) (IsNearImage K V V' g g' T y (fst p) (snd p))) (Not (Both (0 < snd p) (IsNearImage K V V' g g' T y (fst p) (snd p)))) (Exists (q : PointRadius K (el V)) * IsCorrection em K V V' g g' T mx my ad w wt ao y n p q)
+    (h. correction em K V V' g g' T mx my ad w wt ao y n (fst p) (snd p) (fst h) (snd h))
+    (no. (exists_intro (q. IsCorrection em K V V' g g' T mx my ad w wt ao y n p q) p (fn (t0 : 0 < snd p) (h : IsNearImage K V V' g g' T y (fst p) (snd p)) =>
+      (false_elim (Both (BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (x : el V) => x =_V x) p p) (Both (IsNearImage K V V' g g' T y (fst p) (snd p)) (g' (y -_V' T (fst p)) <= w n))) (no (both (0 < snd p) (IsNearImage K V V' g g' T y (fst p) (snd p)) t0 h))))))
+    (em (Both (0 < snd p) (IsNearImage K V V' g g' T y (fst p) (snd p))))) ;
+Schema corrections_stay (y : el V') (s : (Pi (n : Nat) -> PointRadius K (el V))) (steps : (Forall (n : Nat) -> IsCorrection em K V V' g g' T mx my ad w wt ao y n (s n) (s (succ n)))) (t0 : 0 < snd (s zero)) (h : IsNearImage K V V' g g' T y (fst (s zero)) (snd (s zero))) (n : Nat)
+    : Both (0 < snd (s n)) (IsNearImage K V V' g g' T y (fst (s n)) (snd (s n))) :=
+  (nat_rec (n. Both (0 < snd (s n)) (IsNearImage K V V' g g' T y (fst (s n)) (snd (s n)))) (both (0 < snd (s zero)) (IsNearImage K V V' g g' T y (fst (s zero)) (snd (s zero))) t0 h)
+    (n. i. both (0 < snd (s (succ n))) (IsNearImage K V V' g g' T y (fst (s (succ n))) (snd (s (succ n)))) (fst ((fst (((steps n) (fst i)) (snd i))) (fst i))) (fst (snd (((steps n) (fst i)) (snd i))))) n) ;
+# if T (u n) tends to y and u n to x, then T x = y
+Schema value_of_limit (st : IsSmallAtZero K V V' g g' T) (df : (Forall (v : el V') (h : g' v = 0) -> v =_V' 0_V')) (y : el V') (u : (Pi (n : Nat) -> el V)) (x : el V) (l : MetricLimit K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) u x)
+    (r : (Forall (n : Nat) -> g' (y -_V' T (u (succ n))) <= w n)) (nn : (Forall (v : el V') -> 0 <= g' v)) : T x =_V' y :=
+  proof
+    have small : (Forall (e : Scalar) (e0 : 0 < e) -> g' (y -_V' T x) <= e) by
+      proof
+        take (e : Scalar) (e0 : 0 < e)
+        obtain (d : Scalar) where d0 : 0 < d and c : (Forall (x : el V) (h : g x <= d) -> g' (T x) <= half * e) by (st (half * e)) (fhalf_of_pos K e e0)
+        obtain N where a : (Forall (k : Nat) -> g (u (nadd N k) -_V x) <= d) by (l d) d0
+        obtain N' where b : (Forall (k : Nat) -> w (nadd N' k) <= half * e) by ((snd wt) (half * e)) (fhalf_of_pos K e e0)
+        let z := (u (succ (nadd N N')))
+        have one : g' (y -_V' T z) <= half * e by fle_trans K (g' (y -_V' T z)) (w (nadd N N')) (half * e) (r (nadd N N')) (transport Nat (k. w k <= half * e) (nadd N' N) (nadd N N') (nadd_comm N' N) (b N))
+        have two : g' (T (z -_V x)) <= half * e by (c (z -_V x)) (a (succ N'))
+        have three : g' (T z -_V' T x) <= half * e by transport (el V') (v. g' v <= half * e) (T (z -_V x)) (T z -_V' T x) (group_hom_sub V V' (x. T x) (x. x'. ((ad x) x')) z x) two
+        show g' (y -_V' T x) <= e by
+          calc g' (y -_V' T x)
+            <= g' (y -_V' T z) + g' (T z -_V' T x)  by (((snd (snd my)) y) (T z)) (T x)
+            <= half * e + half * e                  by fle_add_both K (g' (y -_V' T z)) (half * e) (g' (T z -_V' T x)) (half * e) one three
+            = e                                     by fhalf_sum K e
+      qed
+    have zeroValue : g' (y -_V' T x) = 0 by zero_from_small K (g' (y -_V' T x)) (nn (y -_V' T x)) small
+    show T x =_V' y by eq_sym (el V') y (T x) (group_sub_zero V' y (T x) ((df (y -_V' T x)) zeroValue))
+  qed ;
+Schema size_of_minus (x : el V) : g (0_V -_V x) = g x := (eq_trans Scalar (g (0_V -_V x)) (g (x -_V 0_V)) (g x) (((fst (snd mx)) 0_V) x) (eq_map (el V) Scalar (u. g u) (x -_V 0_V) x (calc x -_V 0_V =_V x by algebra))) ;
+Schema value_reached (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (cx : MetricComplete K (el V) (fn (x y : el V) => g (gadd V x (gneg V y)))) (st : IsSmallAtZero K V V' g g' T)
+    (df : (Forall (v : el V') (h : g' v = 0) -> v =_V' 0_V')) (nn : (Forall (v : el V') -> 0 <= g' v)) (r : Scalar) (r0 : 0 < r) (y : el V')
+    (k : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g x <= half * r) (g' (y -_V' T x) <= e)))) : (Exists (x : el V) * Both (g x <= r) (T x =_V' y)) :=
+  proof
+    let P := (pair (x. Scalar) 0_V r)
+    let All := (fn (n : Nat) (x : el V) => x =_V x)
+    have first : IsNearImage K V V' g g' T y 0_V r by
+      proof
+        take (e : Scalar) (e0 : 0 < e)
+        obtain x where a : g x <= half * r and b : g' (y -_V' T x) <= e by (k e) e0
+        show (Exists (x : el V) * Both (g (0_V -_V x) <= half * r) (g' (y -_V' T x) <= e)) with x by (transport Scalar (u. u <= half * r) (g x) (g (0_V -_V x)) (eq_sym Scalar (g (0_V -_V x)) (g x) (size_of_minus em K V V' g g' T mx my ad w wt ao x)) a) and b
+      qed
+    obtain s where start : (Id (PointRadius K (el V)) (s zero) P) and steps : (Forall (n : Nat) -> IsCorrection em K V V' g g' T mx my ad w wt ao y n (s n) (s (succ n)))
+      by numbered_choice (PointRadius K (el V)) dc (n. p. q. IsCorrection em K V V' g g' T mx my ad w wt ao y n p q) (fn (n : Nat) (p : PointRadius K (el V)) => correction_exists em K V V' g g' T mx my ad w wt ao y n p) P
+    have back : (Id (PointRadius K (el V)) P (s zero)) by eq_sym (PointRadius K (el V)) (s zero) P start
+    have t0 : 0 < snd (s zero) by transport (PointRadius K (el V)) (z. 0 < snd z) P (s zero) back r0
+    have near0 : IsNearImage K V V' g g' T y (fst (s zero)) (snd (s zero)) by transport (PointRadius K (el V)) (z. IsNearImage K V V' g g' T y (fst z) (snd z)) P (s zero) back first
+    have stay : (Forall (n : Nat) -> Both (0 < snd (s n)) (IsNearImage K V V' g g' T y (fst (s n)) (snd (s n)))) by (fn (n : Nat) => corrections_stay em K V V' g g' T mx my ad w wt ao y s steps t0 near0 n)
+    have balls : (Forall (n : Nat) -> BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (All n) (s n) (s (succ n))) by (fn (n : Nat) => fst (((steps n) (fst (stay n))) (snd (stay n))))
+    have rest : (Forall (n : Nat) -> g' (y -_V' T (fst (s (succ n)))) <= w n) by (fn (n : Nat) => snd (snd (((steps n) (fst (stay n))) (snd (stay n)))))
+    obtain x where l : MetricLimit K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (n : Nat) => fst (s n)) x by (cx (fn (n : Nat) => fst (s n))) (centres_cauchy em K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) complete mx All s balls t0)
+    have inBall : g (fst (s zero) -_V x) <= snd (s zero) by limit_in_ball K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) mx All s balls t0 x l zero
+    have size : g (0_V -_V x) <= r by transport (PointRadius K (el V)) (z. g (fst z -_V x) <= snd z) (s zero) P start inBall
+    have value : T x =_V' y by value_of_limit em K V V' g g' T mx my ad w wt ao st df y (fn (n : Nat) => fst (s n)) x l rest nn
+    show (Exists (x : el V) * Both (g x <= r) (T x =_V' y)) with x by (transport Scalar (u. u <= r) (g (0_V -_V x)) (g x) (size_of_minus em K V V' g g' T mx my ad w wt ao x) size) and value
+  qed ;
+Schema open_from_almost (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (cx : MetricComplete K (el V) (fn (x y : el V) => g (gadd V x (gneg V y)))) (st : IsSmallAtZero K V V' g g' T)
+    (df : (Forall (v : el V') (h : g' v = 0) -> v =_V' 0_V')) (nn : (Forall (v : el V') -> 0 <= g' v)) : IsOpenAtZero K V V' g g' T :=
+  proof
+    take (r : Scalar) (r0 : 0 < r)
+    obtain (s1 : Scalar) where s0 : 0 < s1 and k : (Forall (v : el V') (h : g' v <= s1) (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g x <= half * r) (g' (v -_V' T x) <= e)))
+      by (ao (half * r)) (fhalf_of_pos K r r0)
+    have all : (Forall (y : el V') (h : g' y <= s1) -> (Exists (x : el V) * Both (g x <= r) (T x =_V' y))) by
+      (fn (y : el V') (h : g' y <= s1) => value_reached em K V V' g g' T mx my ad w wt ao complete dc cx st df nn r r0 y ((k y) h))
+    show (Exists (s : Scalar) * Both (0 < s) (Forall (v : el V') (h : g' v <= s) -> (Exists (x : el V) * Both (g x <= r) (T x =_V' v)))) with s1 by s0 and all
+  qed ;
+
 End ;
