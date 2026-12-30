@@ -1,5 +1,6 @@
 (* program/mktds/mktds_coded_mktds.ML: the rules and axioms of MKTDS as a coded theory, read off the pedestal.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_coded_mktds.ML.dev.md. *)
+use "mktds/mktds_arithmetic_laws.ML";
 use "mktds/mktds_quoted_language.ML";
 structure MKTDSCodedMKTDS =
 struct
@@ -113,5 +114,45 @@ struct
              in impE (impI (theory whole) th) theory_ end)
           (assume h)
       in for_all_theories (allIs [a, y] (impIs [h, concl hy] th)) end
+    (* ---- a larger theory ---- *)
+    val [vg', vd'] = List.map (Var o V) ["g1", "d1"]
+    val (more_signs, more_definitions) = (assume (sub vg vg'), assume (sub vd vd'))
+    fun class_sub t f = let val v = fresh () in fn u => close_def_with [v] (sub t u) (allInI v t (f (assume (mem (Var v) t)))) end
+    fun clauses_with names h = let val th = open_def_with names h in parts (A.count (concl th)) th end          (* the clauses with these bound names *)
+    (* |- z in expressions(g1), from |- z in expressions(g) *)
+    fun more_expressions h =
+      let val z = A.element h
+      in A.into_class (z, sy "expressions" [vg']) (A.member_set h) (fn goal => case goal of
+           Node (_, [r], [Node (_, _, [closed_, _])]) =>
+             let val cs = clauses_with [k, f, a, y, b] (assume closed_)
+                 val whole_ = close_def_with [k, f, a, y, b] (sy "isExpressionClosed" [Var r, vg])
+                       (andIs (class_sub vg (fn h => allInE (open_def (hd cs)) (allInE (open_def more_signs) h)) (Var r) :: tl cs))
+             in allI r (impI closed_ (A.least_in h whole_)) end
+         | _ => raise MKTDS "more_expressions") end
+    (* a class of axioms for g is one of those for g1: the same witnesses *)
+    fun more_axioms_of s =
+      class_sub (sy s [vg]) (fn h =>
+        let
+          fun follow th goal = case (concl th, goal) of
+              (Node ("Ex", _, _), Node ("Ex", [y], [q])) => obtain th (fn (w, th) => exI y q (Var w) (follow th (put [] (Var w) y q)))
+            | (Node ("And", _, [p, _]), Node ("And", _, [q, r])) => andI2 (moved (andE1 th) q) (follow (andE2 th) r)
+            | (_, q) => moved th q
+          and moved th q = if concl th = q then th else more_expressions th
+        in A.into_class (A.element h, sy s [vg']) (A.member_set h) (follow (A.out_of h)) end) (sy s [vg'])
+    val coded_theory_grows =           (* a larger signature and more definitions give a larger theory *)
+      let
+        val larger = coded_theory vg' vd'
+        val h = assume (mem vx whole)
+        val scheme_parts = List.map more_axioms_of scheme_names
+        fun through (s1, s2) t u = class_sub t (fn h => allInE (open_def s2) (allInE (open_def s1) h)) u
+        val th = A.into_class (vx, larger) (A.member_set h) (fn goal => case goal of
+           Node (_, [r], [Node (_, _, [closed_, _])]) =>
+             let val cs = clauses_with [y, a] (assume closed_)
+                 val n = length scheme_names
+                 val new = List.take (cs, 3) @ ListPair.map (fn (s, (p, c)) => through (p, c) (sy s [vg]) (Var r)) (scheme_names, ListPair.zip (scheme_parts, List.drop (cs, 3))) @
+                           [through (more_definitions, List.nth (cs, n + 3)) vd (Var r), List.last cs]
+             in allI r (impI closed_ (A.least_in h (close_def_with [y, a] (sy "isCodedTheoryClosed" [Var r, vg, vd]) (andIs new)))) end
+         | _ => raise MKTDS "coded_theory_grows")
+      in allIs [g, d, V "g1", V "d1"] (impIs [concl more_signs, concl more_definitions] (close_def_with [x] (sub whole larger) (allInI x whole th))) end
   end
 end;

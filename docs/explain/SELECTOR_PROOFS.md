@@ -7,7 +7,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. Definitions
 the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
 primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`; its standard model: `program/mktds/mktds_arithmetic_model.ML`; its proof predicate: `program/mktds/mktds_proof_predicate.ML`; fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
 the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`, `program/mktds/mktds_recursive_selector.ML`;
-towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`; PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
+towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`; MKTDS seen from inside: `program/mktds/mktds_own_consistency.ML`; PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`; the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`; examples: `program/mktds/mktds_truth_classes.ML`.
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
 
@@ -88,6 +88,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
 | Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a (so also with finitely many); "u is a proof of c in T" is "u is a proof of a ⟶ c in PA"; ZF: section 6 |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
+| the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_scheme`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
 | Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |
@@ -128,11 +129,14 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 ## 6. What is not formalised
 
 The selector of Section 3; fixed points of `open_provability`, and with them
-{¬ x:□⊥} for PA; the coded theory MKTDS itself and its own consistency scheme.
+{¬ x:□⊥} for PA.
 
 ZF, which Section 4.1 has besides PA: there is no coded ZF here, and its proof predicate would be another formula, in another language.
 `consistency_scheme_provable` holds for it if its hypotheses do. An extension of PA with infinitely many axioms, such as the union of the tower, is not
 shown to prove its own scheme: its proof predicate must say what the axioms are.
+
+MKTDS as a coded theory: that a formula of it says "is provable in MKTDS" and satisfies the conditions of Hilbert, Bernays and Löb, as
+`provability_is_operator` shows for PA. Its axioms, rules and consistency scheme are there (`program/mktds/mktds_coded_mktds.ML.dev.md`).
 
 ## 7. The way to the proof predicate of PA
 

@@ -36,8 +36,13 @@ local
   val () = List.app (fn {theorem, ...} : MKTDSTheorems.entry => reach (MKTDSPedestal.concl theorem)) MKTDSTheorems.library_entries
   val hidden = ["extension_", "program_steps", "proof_contexts", "decision_programs", "numeral_programs", "comparison_programs", "quantifier_programs",
         "layer_programs", "truth_tables", "recursive_selector"]
+  (* [WHY] MKTDSOwnConsistency has a symbol for the code of each definition that it needs. The outline shows those for the symbols of the axioms; the others are codes of codes, up to
+     24000 characters long. *)
+  fun code_of_code name = String.isPrefix "definition_of_" name andalso
+    not (List.exists (fn {name = s, ...} : MKTDSLanguage.definition => "definition_of_" ^ s = name) MKTDSProofCodes.system_definitions)
   fun shown (i, {name, ...} : MKTDSLanguage.definition) =
-    not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached)
+    not (code_of_code name) andalso
+    (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached))
 in
   val () = List.app definition (List.filter shown (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first)))
   val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, P.theorem theorem]) MKTDSTheorems.library_entries

@@ -14,6 +14,8 @@ use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_coded_mktds.ML";
+use "mktds/mktds_own_consistency.ML";
 structure MKTDSTheorems =
 struct
   local
@@ -267,6 +269,26 @@ struct
             MKTDSConsistencyTower.union_is_consistent),
            ("proof_from_union", "a proof from this union is a proof from one of its theories",
             MKTDSConsistencyTower.proof_from_union),
+           ("coded_theory_is_theory", "MKTDS as a coded theory contains propositional logic",
+            MKTDSCodedMKTDS.coded_theory_is_theory),
+           ("coded_generalisation", "the coded theory has the rule of generalisation: with a it proves 'for all y, a'",
+            MKTDSCodedMKTDS.coded_generalisation),
+           ("coded_theory_grows", "more signs and more definitions give a larger theory",
+            MKTDSCodedMKTDS.coded_theory_grows),
+           ("extended_mktds_is_larger", "the theory with the definitions of its own description contains coded MKTDS",
+            MKTDSOwnConsistency.extended_mktds_is_larger),
+           ("trees_have_names", "each tree has a name in the language of MKTDS",
+            MKTDSOwnConsistency.trees_have_names),
+           ("tree_names_are_terms", "the name of a tree is a term of extended_mktds",
+            MKTDSOwnConsistency.tree_names_are_terms),
+           ("instances_are_substitutions", "the name of a tree, put for x in 'x is no proof of Bot in coded_mktds', gives the member of the scheme",
+            MKTDSOwnConsistency.instances_are_substitutions),
+           ("strong_consistency_gives_instances", "if extended_mktds proves the one formula with x, it proves each member of the scheme",
+            MKTDSOwnConsistency.strong_consistency_gives_instances),
+           ("own_scheme_provable", "extended_mktds proves its scheme in the form 'for each x it is provable', if it recognises proofs",
+            MKTDSOwnConsistency.own_scheme_provable),
+           ("own_scheme_not_strongly_provable", "with fixed points, if consistent, it does not prove the one formula",
+            MKTDSOwnConsistency.own_scheme_not_strongly_provable),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
