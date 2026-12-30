@@ -62,10 +62,18 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "cardinal_products": 12201,
                "cardinal_sums": 20298,
                "exhaustion_by_rank": 11069,
-               "cardinal_infinite_squares": 17476}
+               "cardinal_infinite_squares": 17476,
+               "cardinal_powers": 23149,
+               "cardinal_power_laws": 17448,
+               "cardinal_hausdorff": 12123,
+               "cardinal_cofinality_laws": 19580}
 # [WHY] Files that share one budget: the SML files of ordinal arithmetic had their common steps in the files on sums and products,
 # which the files on powers and limits opened, so only the four together can be compared.
-ONE_BUDGET = [("ordinal_sums", "ordinal_products", "ordinal_powers", "ordinal_limits")]
+# cardinal_powers.ML had the steps on classes of functions and the inequality of Koenig, now function_classes.mktd1 and koenig_inequality.mktd1,
+# and lemmas on squares and cofinality that these files share moved to the files on squares and cofinality.
+ONE_BUDGET = [("ordinal_sums", "ordinal_products", "ordinal_powers", "ordinal_limits"),
+              ("function_classes", "cardinal_powers", "koenig_inequality", "cardinal_power_laws", "cardinal_hausdorff",
+               "cardinal_infinite_squares", "cardinal_cofinality", "cardinal_cofinality_laws")]
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 
@@ -92,7 +100,7 @@ def within_budget(name, budget):
     stem = name[: -len(".mktd1")]
     together = next((group for group in ONE_BUDGET if stem in group), None)
     if together:
-        return sum(size(f + ".mktd1") for f in together) <= sum(DELETED_SML[f] for f in together)
+        return sum(size(f + ".mktd1") for f in together) <= sum(DELETED_SML.get(f, 0) for f in together)
     return size(name) <= budget
 
 

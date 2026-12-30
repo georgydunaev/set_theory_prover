@@ -1,0 +1,138 @@
+theory MKTD1A;
+use "mktd1/theories/function_classes.mktd1";
+# Koenig's inequality: if F(i) < G(i) for every i of a set, then Sigma(F) < Pi(G).
+section "Koenig's inequality";
+
+# The diagonal function: f(i) is in G(i), and no function g in U(i) has the value f(i) at i, if U(i) is smaller than G(i).
+abbrevFm Free (i w) := w in G(i) /\ ~(exists gv. gv in U(i) /\ gv(i) = w);
+abbrevTerm From (i w) := eps gv. (gv in U(i) /\ gv(i) = w);
+rule diagonal_function [I G(i) U(i)] (s : I set) (n : forall iv. iv in I --> ~(G(iv) <= U(iv))) : exists fv. fv function /\ (Dom(fv) = I /\ (forall iv. iv in I --> Free(iv, fv(iv))))
+proof
+  have c : forall iv. iv in I --> (eps wv. Free(iv, wv)) in {wv | Free(iv, wv)} proof
+    take iv; assume m;
+    have k : ~(exists wv. wv set /\ Free(iv, wv)) --> (exists wv. wv set /\ Free(iv, wv)) proof
+      assume h;
+      have q : forall wv. wv in G(iv) --> From(iv, wv) in {gv | gv in U(iv) /\ gv(iv) = wv} proof
+        take wv; assume o;
+        have z : ~(exists gv. gv set /\ (gv in U(iv) /\ gv(iv) = wv)) --> (exists gv. gv set /\ (gv in U(iv) /\ gv(iv) = wv)) proof
+          assume y;
+          have x : (exists gv. gv in U(iv) /\ gv(iv) = wv) --> Bot proof
+            assume t;
+            obtain gv where t : gv in U(iv) /\ gv(iv) = wv by t;
+            show by negE y (exI {exists gv. gv set /\ (gv in U(iv) /\ gv(iv) = wv)} [gv] (andI (in_set (andE1 t)) t));
+          qed;
+          show by botE (negE h (exI {exists wv. wv set /\ Free(iv, wv)} [wv] (andI (in_set o) (andI o (negI x)))));
+        qed;
+        show by use (choice [{gv | gv in U(iv) /\ gv(iv) = wv}]) (classical z);
+      qed;
+      have v : forall wv. wv in G(iv) --> From(iv, wv) in U(iv) /\ From(iv, wv)(iv) = wv proof
+        take wv; assume o;
+        show by andE2 (fwd (compr [{gv | gv in U(iv) /\ gv(iv) = wv}] [From(iv, wv)]) (q [wv] o));
+      qed;
+      have r : forall wv. wv in G(iv) --> From(iv, wv) in U(iv) proof take wv; assume o; show by andE1 (v [wv] o); qed;
+      have i : forall wv zv. wv in G(iv) --> zv in G(iv) --> From(iv, wv) = From(iv, zv) --> wv = zv proof
+        take wv zv; assume o t e;
+        have y : From(iv, wv)(iv) = zv by rewrite [e] (andE2 (v [zv] t));
+        show by eqTrans (eqSym (andE2 (v [wv] o))) y;
+      qed;
+      show by botE (negE (n [iv] m) (injection [G(iv), U(iv), wv => From(iv, wv)] r i));
+    qed;
+    show by use (choice [{wv | Free(iv, wv)}]) (classical k);
+  qed;
+  have t : forall iv. iv in I --> (eps wv. Free(iv, wv)) set proof take iv; assume m; show by in_set (c [iv] m); qed;
+  obtain fv where f : fv function /\ (Dom(fv) = I /\ (forall iv. iv in I --> fv(iv) = (eps wv. Free(iv, wv)))) by function_on [I, iv => (eps wv. Free(iv, wv))] s t;
+  have l : forall iv. iv in I --> Free(iv, fv(iv)) proof
+    take iv; assume m;
+    have w : fv(iv) in {wv | Free(iv, wv)} by rewrite [use (andE2 (andE2 f)) [iv] m] (c [iv] m);
+    show by andE2 (fwd (compr [{wv | Free(iv, wv)}] [fv(iv)]) w);
+  qed;
+  show by exI [fv] (andI (andE1 f) (andI (andE1 (andE2 f)) l));
+qed;
+
+# If e injects Pi(G) into Sigma(F), let U(i) be the class of the g with e(g) in {i} x F(i). The diagonal function f is in
+# U(i) for the first part i of e(f).
+abbrevTerm Over (i) := {g | g in Pi(G) /\ pr1((e)(g)) = i};
+lemma thm_koenig : forall F G. Dom(F) set /\ Dom(G) = Dom(F) --> (forall x. x in Dom(F) --> F(x) < G(x)) --> Sigma(F) < Pi(G)
+proof
+  take F G; assume d l;
+  have n : Pi(G) <= Sigma(F) --> Bot proof
+    assume k;
+    obtain e where h : e class-function /\ (Pi(G) c= Dom(e) /\ ((forall x. x in Pi(G) --> e(x) in Sigma(F)) /\ (forall x y. x in Pi(G) --> y in Pi(G) --> e(x) = e(y) --> x = y))) by lem_injection_values [Pi(G), Sigma(F)] k;
+    note v = andE2 (andE2 h);
+    have p : forall i g. g in Over(i) --> g in Pi(G) /\ (pr1(e(g)) = i /\ (pr2(e(g)) in F(i) /\ e(g) = (i, pr2(e(g))))) proof
+      take i g; assume m;
+      note q = andE2 (fwd (compr [Over(i)] [g]) m);
+      note s = lem_sigma_proj [F, e(g)] (use (andE1 v) [g] (andE1 q));
+      have a : pr2(e(g)) in F(i) by rewrite [eqSym (andE2 q)] (andE2 (andE1 s));
+      have b : e(g) = (i, pr2(e(g))) by rewrite [eqSym (andE2 q)] (andE2 s);
+      show by andI (andE1 q) (andI (andE2 q) (andI a b));
+    qed;
+    have u : forall i. i in Dom(F) --> ~(G(i) <= Over(i)) proof
+      take i; assume m;
+      have r : forall g. g in Over(i) --> pr2(e(g)) in F(i) proof
+        take g; assume o;
+        show by andE1 (andE2 (andE2 (p [i, g] o)));
+      qed;
+      have j : forall g z. g in Over(i) --> z in Over(i) --> pr2(e(g)) = pr2(e(z)) --> g = z proof
+        take g z; assume o q t;
+        note a = p [i, g] o;
+        note b = p [i, z] q;
+        have w : e(g) = (i, pr2(e(z))) by rewrite [eqSym t] (andE2 (andE2 (andE2 a)));
+        show by use (andE2 v) [g, z] (andE1 a) (andE1 b) (eqTrans w (eqSym (andE2 (andE2 (andE2 b)))));
+      qed;
+      have c : G(i) <= Over(i) --> Bot proof
+        assume q;
+        show by negE (fwd (unfold def_card_less [F(i), G(i)]) (l [i] m)) (thm_card_less_eq_transitive [G(i), Over(i), F(i)] q (injection [Over(i), F(i), g => pr2(e(g))] r j));
+      qed;
+      show by negI c;
+    qed;
+    obtain f where w : f function /\ (Dom(f) = Dom(F) /\ (forall i. i in Dom(F) --> f(i) in G(i) /\ ~(exists gv. gv in Over(i) /\ gv(i) = f(i)))) by diagonal_function [Dom(F), i => G(i), i => Over(i)] (andE1 d) u;
+    note a = andE2 (andE2 w);
+    have o : forall x. x in (Dom(f) n+ Dom(G)) --> f(x) in G(x) proof
+      take x; assume m;
+      show by andE1 (a [x] (subE (eqSub1 (andE2 d)) (andE2 (fwd (lem_member_of_intersection [Dom(f), Dom(G), x]) m))));
+    qed;
+    note t = bwd (unfold def_family_membership_over [f, G, Dom(f) n+ Dom(G)]) o;
+    note m = bwd (thm_dependent_product_characterization [G, f]) (andI (andE1 w) (bwd (unfold def_family_membership [f, G]) (andI (eqTrans (andE1 (andE2 w)) (eqSym (andE2 d))) t)));
+    note i = andE1 (andE1 (lem_sigma_proj [F, e(f)] (use (andE1 v) [f] m)));
+    note z = bwd (compr [Over(pr1(e(f)))] [f]) (andI (in_set m) (andI m (refl [pr1(e(f))])));
+    show by negE (andE2 (a [pr1(e(f))] i)) (exI {exists gv. gv in Over(pr1(e(f))) /\ gv(pr1(e(f))) = f(pr1(e(f)))} [f] (andI z (refl [f(pr1(e(f)))])));
+  qed;
+  show by bwd (unfold def_card_less [Sigma(F), Pi(G)]) (negI n);
+qed;
+
+# The same for one class A covered by smaller members of S: K < K^cf(K) for an infinite cardinal K.
+abbrevTerm Inside (i) := {g | g in Functions(S, A) /\ (e)(g) in i};
+lemma thm_koenig_cofinality : forall S A. S set /\ A c= Union(S) --> (forall x. x in S --> x < A) --> A < Functions(S, A)
+proof
+  take S A; assume d l;
+  have n : Functions(S, A) <= A --> Bot proof
+    assume k;
+    obtain e where h : e class-function /\ (Functions(S, A) c= Dom(e) /\ ((forall x. x in Functions(S, A) --> e(x) in A) /\ (forall x y. x in Functions(S, A) --> y in Functions(S, A) --> e(x) = e(y) --> x = y))) by lem_injection_values [Functions(S, A), A] k;
+    note v = andE2 (andE2 h);
+    have u : forall i. i in S --> ~(A <= Inside(i)) proof
+      take i; assume m;
+      have r : forall g. g in Inside(i) --> e(g) in i proof
+        take g; assume o;
+        show by andE2 (andE2 (fwd (compr [Inside(i)] [g]) o));
+      qed;
+      have j : forall g z. g in Inside(i) --> z in Inside(i) --> e(g) = e(z) --> g = z proof
+        take g z; assume o q t;
+        show by use (andE2 v) [g, z] (andE1 (andE2 (fwd (compr [Inside(i)] [g]) o))) (andE1 (andE2 (fwd (compr [Inside(i)] [z]) q))) t;
+      qed;
+      have c : A <= Inside(i) --> Bot proof
+        assume q;
+        show by negE (fwd (unfold def_card_less [i, A]) (l [i] m)) (thm_card_less_eq_transitive [A, Inside(i), i] q (injection [Inside(i), i, g => e(g)] r j));
+      qed;
+      show by negI c;
+    qed;
+    obtain f where w : f function /\ (Dom(f) = S /\ (forall i. i in S --> f(i) in A /\ ~(exists gv. gv in Inside(i) /\ gv(i) = f(i)))) by diagonal_function [S, i => A, i => Inside(i)] (andE1 d) u;
+    note a = andE2 (andE2 w);
+    have o : forall x. x in S --> f(x) in A proof take x; assume q; show by andE1 (a [x] q); qed;
+    note m = lem_functions_intro [S, A, f] (andE1 w) (andE1 (andE2 w)) o;
+    obtain i where t : i in S /\ e(f) in i by andE2 (fwd (elem def_unary_union [S] [e(f)]) (subE (andE2 d) (use (andE1 v) [f] m)));
+    note z = bwd (compr [Inside(i)] [f]) (andI (in_set m) (andI m (andE2 t)));
+    show by negE (andE2 (a [i] (andE1 t))) (exI {exists gv. gv in Inside(i) /\ gv(i) = f(i)} [f] (andI z (refl [f(i)])));
+  qed;
+  show by bwd (unfold def_card_less [A, Functions(S, A)]) (negI n);
+qed;

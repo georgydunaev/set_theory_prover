@@ -33,20 +33,21 @@ proof
 qed;
 
 section "Sums and products of natural numbers";
+abbrevTerm Closed := {xv | xv in omega /\ T(xv) in omega};
 rule closed_in_omega [T(x)] (z : T(EmptySet) in omega) (s : forall xv. xv in omega --> T(xv) in omega --> T(xv u+ {xv}) in omega) : forall xv. xv in omega --> T(xv) in omega
 proof
   note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
-  have a : EmptySet in {xv | xv in omega /\ T(xv) in omega} by bwd (compr [{xv | xv in omega /\ T(xv) in omega}] [EmptySet]) (andI (in_set (andE1 i)) (andI (andE1 i) z));
-  have b : forall a. a in {xv | xv in omega /\ T(xv) in omega} --> a u+ {a} in {xv | xv in omega /\ T(xv) in omega} proof
+  have a : EmptySet in Closed by bwd (compr [Closed] [EmptySet]) (andI (in_set (andE1 i)) (andI (andE1 i) z));
+  have b : forall a. a in Closed --> a u+ {a} in Closed proof
     take a; assume m;
-    note h = andE2 (fwd (compr [{xv | xv in omega /\ T(xv) in omega}] [a]) m);
+    note h = andE2 (fwd (compr [Closed] [a]) m);
     note n = use (andE2 i) [a] (andE1 h);
-    show by bwd (compr [{xv | xv in omega /\ T(xv) in omega}] [a u+ {a}]) (andI (in_set n) (andI n (s [a] (andE1 h) (andE2 h))));
+    show by bwd (compr [Closed] [a u+ {a}]) (andI (in_set n) (andI n (s [a] (andE1 h) (andE2 h))));
   qed;
-  note c = lem_omega_in_inductive_class [{xv | xv in omega /\ T(xv) in omega}] (bwd (unfold def_inductive_class [{xv | xv in omega /\ T(xv) in omega}]) (andI a b));
+  note c = lem_omega_in_inductive_class [Closed] (bwd (unfold def_inductive_class [Closed]) (andI a b));
   show proof
     take xv; assume m;
-    show by andE2 (andE2 (fwd (compr [{xv | xv in omega /\ T(xv) in omega}] [xv]) (subE c m)));
+    show by andE2 (andE2 (fwd (compr [Closed] [xv]) (subE c m)));
   qed;
 qed;
 
@@ -122,6 +123,14 @@ proof
   case h by thm_ordinal_subclass_of_member [x u+ y, x, a] (andI (andI u (subE s m)) o) (lem_binary_union_least [x, y, x] (eqSub1 (refl [x])) h) m;
 qed;
 
+lemma lem_ordinal_in_successor : forall a b. a in ON /\ b in ON --> a c= b --> a in b u+ {b}
+proof
+  take a b; assume o l;
+  cases thm_ordinal_subclass_cases [a, b] o l;
+  case h by subE (thm_subclass_of_successor [b]) h;
+  case h by rewrite [h] (thm_in_own_successor [b] (in_set (andE2 o)));
+qed;
+
 lemma lem_cardinal_not_below_member : forall K x. isCard(K) --> x in K --> x in ON --> ~(K <= x)
 proof
   take K x; assume k m o;
@@ -186,9 +195,7 @@ proof
     have p : forall x y. y c= x --> x c= pr1(w) u+ pr2(w) --> y in a --> y in S(pr1(w) u+ pr2(w)) proof
       take x y; assume h i n;
       have l : y c= pr1(w) u+ pr2(w) proof parts; part; take z; assume q; show by subE i (subE h q); qed; qed;
-      cases thm_ordinal_subclass_cases [y, pr1(w) u+ pr2(w)] (andI (subE t n) (subE t d)) l;
-      case q by subE (thm_subclass_of_successor [pr1(w) u+ pr2(w)]) q;
-      case q by rewrite [q] (thm_in_own_successor [pr1(w) u+ pr2(w)] (in_set d));
+      show by lem_ordinal_in_successor [y, pr1(w) u+ pr2(w)] (andI (subE t n) (subE t d)) l;
     qed;
     have q : forall x. x in {v | v in P(a, a) /\ R(v) c= R(w)} --> x in P(S(pr1(w) u+ pr2(w)), S(pr1(w) u+ pr2(w))) proof
       take x; assume h;
@@ -293,4 +300,46 @@ proof
   take A B; assume i l;
   note u = thm_card_less_eq_transitive [A u+ B, ClassSum(A, B), A] (thm_union_injects_into_sum [A, B]) (lem_sum_from_square [A, B] i (lem_infinite_square_injects [A] i) l);
   show by thm_cantor_bernstein [A u+ B, A] u (thm_subclass_implies_card_less_eq [A, A u+ B] (thm_left_subclass_of_binary_union [A, B]));
+qed;
+
+lemma lem_infinite_class_has_two_members : forall A. omega <= A --> (exists p. exists q. (p in A /\ q in A) /\ ~(p = q))
+proof
+  take A; assume l;
+  obtain f where h : f class-function /\ (omega c= Dom(f) /\ ((forall x. x in omega --> f(x) in A) /\ (forall x y. x in omega --> y in omega --> f(x) = f(y) --> x = y))) by lem_injection_values [omega, A] l;
+  note v = andE2 (andE2 h);
+  note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  note z = andE1 i;
+  note o = use (andE2 i) [EmptySet] z;
+  have n : f(EmptySet) = f(S(EmptySet)) --> Bot proof
+    assume e;
+    show by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 (use (andE2 v) [EmptySet, S(EmptySet)] z o e)) (thm_in_own_successor [EmptySet] (in_set z)));
+  qed;
+  show by exI [f(EmptySet)] (exI [f(S(EmptySet))] (andI (andI (use (andE1 v) [EmptySet] z) (use (andE1 v) [S(EmptySet)] o)) (negI n)));
+qed;
+
+lemma lem_successor_injects : forall X a. omega <= X --> a <= X --> a u+ {a} <= X
+proof
+  take X a; assume i l;
+  obtain b where n : b in X by lem_infinite_class_has_member [X] i;
+  note s = thm_class_sum_monotone [a, {a}, X, X] l (lem_singleton_injects [X, a, b] n);
+  note t = lem_sum_from_square [X, X] i (lem_infinite_square_injects [X] i) (lem_card_less_eq_reflexive [X]);
+  note u = thm_card_less_eq_transitive [ClassSum(a, {a}), ClassSum(X, X), X] s t;
+  show by thm_card_less_eq_transitive [a u+ {a}, ClassSum(a, {a}), X] (thm_union_injects_into_sum [a, {a}]) u;
+qed;
+
+# If a u {a} = K, then a is infinite and K <= a.
+lemma thm_infinite_cardinal_successor_closed : forall K a. K in ON --> isCard(K) --> omega c= K --> a in K --> a u+ {a} in K
+proof
+  take K a; assume o c w m;
+  note n = lem_ordinal_below [K, a] o m;
+  cases thm_ordinal_member_or_includes [a, omega] n thm_omega_in_ordinals;
+  case i by subE w (use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [a] i);
+  case i;
+    cases thm_ordinal_subclass_cases [a u+ {a}, K] (andI (lem_ordinal_successor [a] n) o) (thm_ordinal_successor_subclass [a, K] (andI n o) m);
+    case h by h;
+    case e;
+      have l : K <= a by rewrite [eqSym e] (lem_successor_injects [a, a] (thm_subclass_implies_card_less_eq [omega, a] i) (lem_card_less_eq_reflexive [a]));
+      show by botE (negE (lem_cardinal_not_below_member [K, a] c m n) l);
+    qed;
+  qed;
 qed;

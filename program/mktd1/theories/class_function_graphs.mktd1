@@ -37,49 +37,62 @@ proof
   show F class-function by bwd (unfold def_class_function [F]) (andI fam (bwd (unfold def_is_set_valued [F]) v));
 qed;
 
+# The same with rare names. [WHY] A proof of a rule must not take a name that is free where the rule is used.
+lemma lem_class_function_from_pairs : forall F. (forall pv. pv in F --> (exists av. exists bv. av set /\ (bv set /\ pv = (av, bv)))) --> (forall xv yv zv. (xv, yv) in F --> (xv, zv) in F --> yv = zv) --> F class-function /\ isSingleValued(F)
+proof
+  take F; assume p s;
+  have g : forall z. z in F --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m;
+    obtain a b where h : a set /\ (b set /\ z = (a, b)) by p [z] m;
+    show by exI [a] (exI [b] h);
+  qed;
+  have u : forall x y z. (x, y) in F /\ (x, z) in F --> y = z proof
+    take x y z; assume m;
+    show by s [x, y, z] (andE1 m) (andE2 m);
+  qed;
+  note v = bwd (unfold def_single_valued [F]) u;
+  show by andI (lem_class_function_from_graph [F] (bwd (unfold def_pure_graph [F]) g) v) v;
+qed;
+
 # The class function x |-> T(x) on A. [WHY] The names xv, yv, ...: a bound name that occurs in the terms A, T stops the instance.
+abbrevTerm Graph := {pv | exists sv. sv in A /\ pv = (sv, T(sv))};
 rule class_function [A T(x)] (s : forall xv. xv in A --> T(xv) set) : exists fv. fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv)))
 proof
-  have q : forall xv yv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> xv in A /\ yv = T(xv) proof
+  have q : forall xv yv. (xv, yv) in Graph --> xv in A /\ yv = T(xv) proof
     take xv yv; assume m;
-    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, yv)]) m);
+    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [Graph] [(xv, yv)]) m);
     note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
     have m : xv in A by rewrite [andE1 j] (andE1 h);
     # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
     have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
     show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
   qed;
-  have p : forall z. z in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
-    take z; assume m;
-    obtain av where h : av in A /\ z = (av, T(av)) by andE2 (fwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [z]) m);
+  have p : forall pv. pv in Graph --> (exists av. exists bv. av set /\ (bv set /\ pv = (av, bv))) proof
+    take pv; assume m;
+    obtain av where h : av in A /\ pv = (av, T(av)) by andE2 (fwd (compr [Graph] [pv]) m);
     show by exI [av] (exI [T(av)] (andI (in_set (andE1 h)) (andI (s [av] (andE1 h)) (andE2 h))));
   qed;
-  have o : forall xv yv zv. (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} /\ (xv, zv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> yv = zv proof
-    take xv yv zv; assume m;
-    show by eqTrans (andE2 (q [xv, yv] (andE1 m))) (eqSym (andE2 (q [xv, zv] (andE2 m))));
+  have o : forall xv yv zv. (xv, yv) in Graph --> (xv, zv) in Graph --> yv = zv proof
+    take xv yv zv; assume m n;
+    show by eqTrans (andE2 (q [xv, yv] m)) (eqSym (andE2 (q [xv, zv] n)));
   qed;
-  # [WHY] The names of the definition, which T may bind: they are used only here.
-  have u : forall x y z. (x, y) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} /\ (x, z) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} --> y = z proof
-    take x y z;
-    show by o [x, y, z];
-  qed;
-  note g = bwd (unfold def_single_valued [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}]) u;
-  have e : forall xv. xv in A --> (xv, T(xv)) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} proof
+  note g = lem_class_function_from_pairs [Graph] p o;
+  have e : forall xv. xv in A --> (xv, T(xv)) in Graph proof
     take xv; assume m;
-    show by bwd (compr [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (s [xv] m))) (exI [xv] (andI m (refl [(xv, T(xv))]))));
+    show by bwd (compr [Graph] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (s [xv] m))) (exI [xv] (andI m (refl [(xv, T(xv))]))));
   qed;
-  have d : forall xv. xv in Dom({pv | exists sv. sv in A /\ pv = (sv, T(sv))}) --> xv in A proof
+  have d : forall xv. xv in Dom(Graph) --> xv in A proof
     take xv; assume m;
-    obtain yv where h : (xv, yv) in {pv | exists sv. sv in A /\ pv = (sv, T(sv))} by andE2 (fwd (elem def_big_domain [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] [xv]) m);
+    obtain yv where h : (xv, yv) in Graph by andE2 (fwd (elem def_big_domain [Graph] [xv]) m);
     show by andE1 (q [xv, yv] h);
   qed;
-  have c : forall xv. xv in A --> xv in Dom({pv | exists sv. sv in A /\ pv = (sv, T(sv))}) proof
+  have c : forall xv. xv in A --> xv in Dom(Graph) proof
     take xv; assume m;
-    show by lem_first_component_in_domain [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, xv, T(xv)] (e [xv] m);
+    show by lem_first_component_in_domain [Graph, xv, T(xv)] (e [xv] m);
   qed;
-  have v : forall xv. xv in A --> ({pv | exists sv. sv in A /\ pv = (sv, T(sv))})(xv) = T(xv) proof
+  have v : forall xv. xv in A --> (Graph)(xv) = T(xv) proof
     take xv; assume m;
-    show by lem_single_valued_graph_value [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}, xv, T(xv)] g (e [xv] m);
+    show by lem_single_valued_graph_value [Graph, xv, T(xv)] (andE2 g) (e [xv] m);
   qed;
-  show by exI [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] (andI (lem_class_function_from_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}] (bwd (unfold def_pure_graph [{pv | exists sv. sv in A /\ pv = (sv, T(sv))}]) p) g) (andI (eqI (subI d) (subI c)) v));
+  show by exI [Graph] (andI (andE1 g) (andI (eqI (subI d) (subI c)) v));
 qed;

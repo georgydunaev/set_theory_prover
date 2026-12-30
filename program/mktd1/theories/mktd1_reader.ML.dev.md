@@ -83,5 +83,6 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
   A parameter with arguments, `rule NAME [A B T(x)]`, stands for a term with the variable x; the instance is
   `NAME [A, B, x => {x}] J1 ...`. `injection` in `injections.mktd1` is such a rule.
+  An abbreviation before the rule may mention its parameters; it is read with those of each instance.
 
 Test: `tests/test_mktd1_reader.py` (saves the MKTD1A heap with `tools/heap_debug.sh` if it is stale).

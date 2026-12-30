@@ -8,8 +8,30 @@ section "Cofinality";
 abbrevFm Cofinal (b a) := exists g. g in Functions(b, a) /\ (forall x. x in a --> (exists y. y in b /\ x c= g(y)));
 abbrevTerm Candidates (a) := {b | b in ON /\ Cofinal(b, a)};
 abbrevTerm Id := IdentityClassFunction;
-abbrevTerm I (a) := Restrict(Id, a);
 definition def_cofinality (a) : Cofinality(a) = Inter(Candidates(a));
+
+lemma lem_cofinal_ordinal : forall a b f. b in ON --> f class-function /\ b c= Dom(f) --> (forall y. y in b --> f(y) in a) --> (forall x. x in a --> (exists y. y in b /\ x c= f(y))) --> b in Candidates(a)
+proof
+  take a b f; assume o h r c;
+  have d : forall x. x in a --> (exists y. y in b /\ x c= Restrict(f, b)(y)) proof
+    take x; assume m;
+    obtain y where k : y in b /\ x c= f(y) by c [x] m;
+    note e = lem_restriction_value [f, b, y] (andI (andE1 h) (andI (andE1 k) (subE (andE2 h) (andE1 k))));
+    show by exI [y] (andI (andE1 k) (rewrite [e] (andE2 k)));
+  qed;
+  note g = lem_restriction_in_functions [f, b, a] (andE1 h) (in_set o) (andE2 h) r;
+  show by bwd (compr [Candidates(a)] [b]) (andI (in_set o) (andI o (exI [Restrict(f, b)] (andI g d))));
+qed;
+
+lemma lem_cofinality_below : forall a b. b in Candidates(a) --> Cofinality(a) c= b
+proof
+  take a b; assume k;
+  have s : forall z. z in Inter(Candidates(a)) --> z in b proof
+    take z; assume m;
+    show by use (andE2 (fwd (elem def_unary_intersection [Candidates(a)] [z]) m)) [b] k;
+  qed;
+  show by rewrite [unfold def_cofinality [a]] (subI s);
+qed;
 
 # The least such b exists, since the identity of a is cofinal in a.
 lemma thm_cofinality : forall a. a in ON --> (Cofinality(a) in ON /\ Cofinality(a) c= a) /\ Cofinal(Cofinality(a), a)
@@ -24,26 +46,17 @@ proof
     take x; assume m;
     show by use (andE3 i) [x] (thm_set_in_universal_class [x] (in_set m));
   qed;
-  have r : forall x. x in a --> (Id)(x) in a proof
+  have r : forall x. x in a --> (Id)(x) in a proof take x; assume m; show by rewrite [v [x] m] m; qed;
+  have c : forall x. x in a --> (exists y. y in a /\ x c= (Id)(y)) proof
     take x; assume m;
-    show by rewrite [v [x] m] m;
+    show by exI [x] (andI m (eqSub2 (v [x] m)));
   qed;
-  have c : forall x. x in a --> (exists y. y in a /\ x c= (I(a))(y)) proof
-    take x; assume m;
-    note e = eqTrans (lem_restriction_value [Id, a, x] (andI (andE1 i) (andI m (w [x] m)))) (v [x] m);
-    show by exI [x] (andI m (eqSub2 e));
-  qed;
-  note g = lem_restriction_in_functions [Id, a, a] (andE1 i) (in_set o) (subI w) r;
-  have k : a in Candidates(a) by bwd (compr [Candidates(a)] [a]) (andI (in_set o) (andI o (exI [I(a)] (andI g c))));
+  note k = lem_cofinal_ordinal [a, a, Id] o (andI (andE1 i) (subI w)) r c;
   have s : forall z. z in Candidates(a) --> z in ON proof
     take z; assume m;
     show by andE1 (andE2 (fwd (compr [Candidates(a)] [z]) m));
   qed;
   have l : Inter(Candidates(a)) in Candidates(a) by lem_nonempty_ordinal_subclass_contains_intersection [Candidates(a)] (subI s) (exI {exists z. z in Candidates(a)} [a] k);
-  have b : forall z. z in Inter(Candidates(a)) --> z in a proof
-    take z; assume m;
-    show by use (andE2 (fwd (elem def_unary_intersection [Candidates(a)] [z]) m)) [a] k;
-  qed;
-  note f = andE2 (fwd (compr [Candidates(a)] [Inter(Candidates(a))]) l);
-  show (Cofinality(a) in ON /\ Cofinality(a) c= a) /\ Cofinal(Cofinality(a), a) by rewrite [unfold def_cofinality [a]] (andI (andI (andE1 f) (subI b)) (andE2 f));
+  have f : Cofinality(a) in ON /\ Cofinal(Cofinality(a), a) by rewrite [unfold def_cofinality [a]] (andE2 (fwd (compr [Candidates(a)] [Inter(Candidates(a))]) l));
+  show by andI (andI (andE1 f) (lem_cofinality_below [a, a] k)) (andE2 f);
 qed;

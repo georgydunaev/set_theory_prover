@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/cardinal_powers.ML";
+use "mktd1/theories/function_classes.mktd1";
 use "mktd1/theories/dependent_products.mktd1";
 # The restriction of a class function to a set in its domain is a function on that set. With the identity on V and the other
 # class functions of the library it gives members of Functions(a, B) for later files.
@@ -12,6 +12,5 @@ proof
     take x; assume m;
     show by rewrite [lem_restriction_value [F, a, x] (andI c (andI m (subE d m)))] (h [x] m);
   qed;
-  note f = lem_restriction_is_function [F, a] c s;
-  show by bwd (elem def_functions_class [a, B] [Restrict(F, a)]) (andI (thm_set_restriction [F, a] c s) (andI f (andI (lem_restriction_domain [F, a] (andI c d)) (bwd (unfold def_maps_into [Restrict(F, a), a, B]) v))));
+  show by lem_functions_intro [a, B, Restrict(F, a)] (lem_restriction_is_function [F, a] c s) (lem_restriction_domain [F, a] (andI c d)) v;
 qed;

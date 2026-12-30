@@ -12,6 +12,7 @@
    thm_class_universe_cardinality_inaccessible:  |U| is inaccessible for every universe U that is a set. *)
 use "mktd1/theories/cardinal_regular.mktd1";
 use "mktd1/theories/universe_height.mktd1";
+use "mktd1/library/ordinal_arithmetic_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
 in

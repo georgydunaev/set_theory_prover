@@ -1,0 +1,182 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_cofinality.mktd1";
+use "mktd1/theories/cardinal_hausdorff.mktd1";
+use "mktd1/theories/alephs.mktd1";
+use "mktd1/library/inaccessible_stages.ML";
+use "mktd1/theories/koenig_inequality.mktd1";
+# The laws of cofinality that follow from the inequality of Koenig, #8603.
+# [WHY] After inaccessible_stages.ML, which proves thm_member_of_cardinal_is_smaller.
+section "Cofinality";
+
+# S is cofinal in a.
+abbrevFm Covers (S a) := S c= a /\ (forall x. x in a --> (exists y. y in S /\ x c= y));
+abbrevTerm F (X A) := Functions(X, A);
+
+# A map of |S| onto S is cofinal in a. If a has no member, both sides are empty.
+lemma thm_cofinality_least : forall a S. a in ON --> Covers(S, a) --> Cofinality(a) c= |S|
+proof
+  take a S; assume o h;
+  parts;
+  part; take z; assume m;
+    obtain s where k : s in S /\ z c= s by use (andE2 h) [z] (subE (andE2 (andE1 (thm_cofinality [a] o))) m);
+    obtain f where g : f class-function /\ ((forall u. u in |S| --> f(u) in S) /\ (forall x. x in S --> (exists u. u in |S| /\ f(u) = x))) by lem_surjection_from_injection [S, |S|] (lem_class_injects_into_cardinality [S]) (exI {exists x. x in S} [s] (andE1 k));
+    note v = andE1 (andE2 g);
+    have d : forall u. u in |S| --> u in Dom(f) proof take u; assume n; show by lem_set_value_in_domain [f, u] (in_set n) (in_set (v [u] n)); qed;
+    have r : forall u. u in |S| --> f(u) in a proof take u; assume n; show by subE (andE1 h) (v [u] n); qed;
+    have c : forall x. x in a --> (exists u. u in |S| /\ x c= f(u)) proof
+      take x; assume n;
+      obtain t where p : t in S /\ x c= t by use (andE2 h) [x] n;
+      obtain u where q : u in |S| /\ f(u) = t by use (andE2 (andE2 g)) [t] (andE1 p);
+      show by exI [u] (andI (andE1 q) (rewrite [andE2 q] (andE2 p)));
+    qed;
+    note w = thm_set_cardinality_in_on [S] (HeredityAx [S, a] (andI (andE1 h) (in_set o)));
+    show by subE (lem_cofinality_below [a, |S|] (lem_cofinal_ordinal [a, |S|, f] w (andI (andE1 g) (subI d)) r c)) m;
+  qed;
+qed;
+
+# The values of a cofinal function on Cofinality(a).
+lemma thm_cofinal_subclass_exists : forall a. a in ON --> (exists S. Covers(S, a) /\ |S| = Cofinality(a))
+proof
+  take a; assume o;
+  note t = thm_cofinality [a] o;
+  obtain g where h : g in F(Cofinality(a), a) /\ (forall x. x in a --> (exists y. y in Cofinality(a) /\ x c= g(y))) by andE2 t;
+  note v = andE2 (andE2 (lem_member_of_functions [Cofinality(a), a, g] (andE1 h)));
+  have s : forall z. z in g[Cofinality(a)] --> z in a proof
+    take z; assume m;
+    obtain y where k : y in Cofinality(a) /\ g(y) = z by andE2 (fwd (elem def_relational_image [g, Cofinality(a)] [z]) m);
+    show by rewrite [eqSym (andE2 k)] (v [y] (andE1 k));
+  qed;
+  have c : forall x. x in a --> (exists y. y in g[Cofinality(a)] /\ x c= y) proof
+    take x; assume m;
+    obtain y where k : y in Cofinality(a) /\ x c= g(y) by use (andE2 h) [x] m;
+    show by exI [g(y)] (andI (lem_value_in_image [g, Cofinality(a), y] (andE1 k) (in_set (v [y] (andE1 k)))) (andE2 k));
+  qed;
+  note w = andI (subI s) c;
+  have u : forall z. z in |g[Cofinality(a)]| --> z in Cofinality(a) proof
+    take z; assume m;
+    show by subE (lem_ordinal_cardinality_sub [Cofinality(a)] (andE1 (andE1 t))) (subE (fwd (thm_class_le_iff_cardinality_sub [g[Cofinality(a)], Cofinality(a)]) (lem_image_injects [g, Cofinality(a)])) m);
+  qed;
+  show by exI [g[Cofinality(a)]] (andI w (eqI (subI u) (thm_cofinality_least [a, g[Cofinality(a)]] o w)));
+qed;
+
+lemma thm_cofinality_is_cardinal : forall a. a in ON --> isCard(Cofinality(a))
+proof
+  take a; assume o;
+  obtain S where h : Covers(S, a) /\ |S| = Cofinality(a) by thm_cofinal_subclass_exists [a] o;
+  show by rewrite [eqSym (andE2 h)] (thm_cardinality_is_cardinal [S]);
+qed;
+
+# The members of a cofinal S are smaller than K and cover K.
+lemma thm_cardinal_less_cofinal_power : forall K. K in ON --> isCard(K) --> omega c= K --> K < F(Cofinality(K), K)
+proof
+  take K; assume o c w;
+  obtain S where h : Covers(S, K) /\ |S| = Cofinality(K) by thm_cofinal_subclass_exists [K] o;
+  have u : forall x. x in K --> x in Union(S) proof
+    take x; assume m;
+    obtain y where k : y in S /\ x u+ {x} c= y by use (andE2 (andE1 h)) [x u+ {x}] (thm_infinite_cardinal_successor_closed [K, x] o c w m);
+    show by subE (thm_member_subclass_of_union [S, y] (andE1 k)) (subE (andE2 k) (thm_in_own_successor [x] (in_set m)));
+  qed;
+  have l : forall x. x in S --> x < K proof
+    take x; assume m;
+    show by thm_member_of_cardinal_is_smaller [K, x] o c (subE (andE1 (andE1 h)) m);
+  qed;
+  note p = thm_koenig_cofinality [S, K] (andI (HeredityAx [S, K] (andI (andE1 (andE1 h)) (in_set o))) (subI u)) l;
+  have f : S <= Cofinality(K) by rewrite [eqSym (andE2 h)] (lem_class_injects_into_cardinality [S]);
+  note z = subE w (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
+  note q = thm_functions_monotone_domain [S, Cofinality(K), K] (in_set (andE1 (andE1 (thm_cofinality [K] o)))) f (exI {exists y. y in K} [EmptySet] z);
+  have n : F(Cofinality(K), K) <= K --> Bot proof
+    assume k;
+    show by negE (fwd (unfold def_card_less [K, F(S, K)]) p) (thm_card_less_eq_transitive [F(S, K), F(Cofinality(K), K), K] q k);
+  qed;
+  show by bwd (unfold def_card_less [K, F(Cofinality(K), K)]) (negI n);
+qed;
+
+# With L = |P(X)|: if Cofinality(L) <= X, then F(Cofinality(L), L) <= F(X, L) <= P(X) <= L.
+abbrevTerm L := |Power(X)|;
+lemma thm_cofinality_of_power_class : forall X. X set --> omega <= X --> X < Cofinality(|Power(X)|)
+proof
+  take X; assume s i;
+  note o = thm_set_cardinality_in_on [Power(X)] (lem_power_set_from_tarski [X] s);
+  note w = lem_infinite_cardinality_contains_omega [Power(X)] (thm_card_less_eq_transitive [omega, X, Power(X)] i (thm_class_injects_into_power_class [X]));
+  note p = thm_cardinal_less_cofinal_power [L] o (thm_cardinality_is_cardinal [Power(X)]) w;
+  obtain a b where h : (a in L /\ b in L) /\ ~(a = b) by lem_infinite_class_has_two_members [L] (thm_subclass_implies_card_less_eq [omega, L] w);
+  have n : Cofinality(L) <= X --> Bot proof
+    assume k;
+    note m = thm_functions_monotone_domain [Cofinality(L), X, L] s k (exI {exists y. y in L} [a] (andE1 (andE1 h)));
+    note e = thm_infinite_functions_cardinality [X, L, a, b] (andI i s) h (thm_cardinality_injects [Power(X)]);
+    note q = thm_card_less_eq_transitive [F(X, L), Power(X), L] (andE1 (fwd (thm_cardinality_eq_iff [F(X, L), Power(X)]) e)) (lem_class_injects_into_cardinality [Power(X)]);
+    show by negE (fwd (unfold def_card_less [L, F(Cofinality(L), L)]) p) (thm_card_less_eq_transitive [F(Cofinality(L), L), F(X, L), L] m q);
+  qed;
+  show by bwd (unfold def_card_less [X, Cofinality(L)]) (negI n);
+qed;
+
+# A cofinal S with fewer members would have its union u in SuccCard(X), and u u {u} is in no member of S.
+abbrevTerm K := SuccCard(X);
+lemma thm_cofinality_of_successor_cardinal : forall X. X set --> omega <= X --> Cofinality(SuccCard(X)) = SuccCard(X)
+proof
+  take X; assume s i;
+  note o = thm_successor_cardinal_in_on [X] s;
+  note c = thm_successor_cardinal_is_cardinal [X];
+  have w : forall n. n in omega --> n in K proof
+    take n; assume m;
+    note l = thm_subclass_implies_card_less_eq [n, omega] (lem_ordinal_member_is_subclass [omega, n] thm_omega_in_ordinals m);
+    show by bwd (lem_successor_cardinal_member [X, n]) (andI (lem_ordinal_below [omega, n] thm_omega_in_ordinals m) (thm_card_less_eq_transitive [n, omega, X] l i));
+  qed;
+  note t = andE1 (thm_cofinality [K] o);
+  cases thm_ordinal_subclass_cases [Cofinality(K), K] (andI (andE1 t) o) (andE2 t);
+  case m;
+    obtain S where h : Covers(S, K) /\ |S| = Cofinality(K) by thm_cofinal_subclass_exists [K] o;
+    have f : S <= Cofinality(K) by rewrite [eqSym (andE2 h)] (lem_class_injects_into_cardinality [S]);
+    note l = thm_less_or_equal_then_less [S, Cofinality(K), K] f (thm_member_of_cardinal_is_smaller [K, Cofinality(K)] o c m);
+    note u = thm_successor_cardinal_regular [X, S] i (andE1 (andE1 h)) l;
+    obtain y where k : y in S /\ Union(S) u+ {Union(S)} c= y by use (andE2 (andE1 h)) [Union(S) u+ {Union(S)}] (thm_infinite_cardinal_successor_closed [K, Union(S)] o c (subI w) u);
+    show by botE (negE (thm_not_in_self [Union(S)]) (subE (thm_member_subclass_of_union [S, y] (andE1 k)) (subE (andE2 k) (thm_in_own_successor [Union(S)] (in_set u)))));
+  qed;
+  case e by e;
+qed;
+
+# The A(n) with n in omega are cofinal in A(omega), so its cofinality is at most omega; that of |P(omega)| is larger.
+lemma lem_aleph_omega_cofinal : forall A. isAlephSequence(A) --> Covers(A[omega], A(omega))
+proof
+  take A; assume s;
+  note w = thm_omega_in_ordinals;
+  note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  note d = fwd (unfold def_aleph_sequence [A]) s;
+  have o : forall n. n in omega --> n in ON proof take n; assume m; show by lem_ordinal_below [omega, n] w m; qed;
+  have a : forall n. n in omega --> A(n) in ON proof take n; assume m; show by andE1 (andE1 (thm_aleph_is_cardinal [A, n] s (o [n] m))); qed;
+  have b : forall z. z in A[omega] --> z in A(omega) proof
+    take z; assume m;
+    obtain n where k : n in omega /\ A(n) = z by andE2 (fwd (elem def_relational_image [A, omega] [z]) m);
+    show by rewrite [eqSym (andE2 k)] (thm_aleph_strictly_increasing [A, omega, n] s w (andE1 k));
+  qed;
+  have c : forall x. x in A(omega) --> (exists y. y in A[omega] /\ x c= y) proof
+    take x; assume m;
+    have e : exists n. n in omega /\ x in A(n) proof
+      cases fwd (d [omega] w [x]) m;
+      case h by exI [EmptySet] (andI (andE1 i) (subE (lem_aleph_contains_omega [A, EmptySet] s lem_zero_ordinal) h));
+      case h;
+        obtain n where k : n in omega /\ x in SuccCard(A(n)) by h;
+        note j = use (andE2 i) [n] (andE1 k);
+        have q : x in omega \/ (exists c. c in n u+ {n} /\ x in SuccCard(A(c))) by orI2 (exI [n] (andI (thm_in_own_successor [n] (in_set (andE1 k))) (andE2 k)));
+        show by exI [n u+ {n}] (andI j (bwd (d [n u+ {n}] (o [n u+ {n}] j) [x]) q));
+      qed;
+    qed;
+    obtain n where k : n in omega /\ x in A(n) by e;
+    note v = a [n] (andE1 k);
+    show by exI [A(n)] (andI (lem_value_in_image [A, omega, n] (andE1 k) (in_set v)) (lem_ordinal_member_is_subclass [A(n), x] v (andE2 k)));
+  qed;
+  show by andI (subI b) c;
+qed;
+
+lemma thm_power_of_omega_is_not_aleph_omega : forall A. isAlephSequence(A) --> ~(|Power(omega)| = A(omega))
+proof
+  take A; assume s;
+  have n : |Power(omega)| = A(omega) --> Bot proof
+    assume e;
+    note l = thm_subclass_implies_card_less_eq [Cofinality(A(omega)), |A[omega]|] (thm_cofinality_least [A(omega), A[omega]] (andE1 (andE1 (thm_aleph_is_cardinal [A, omega] s thm_omega_in_ordinals))) (lem_aleph_omega_cofinal [A] s));
+    note m = thm_card_less_eq_transitive [|A[omega]|, A[omega], omega] (thm_cardinality_injects [A[omega]]) (lem_image_injects [A, omega]);
+    have p : omega < Cofinality(A(omega)) by rewrite [eqSym e] (thm_cofinality_of_power_class [omega] OmegaSetAx (lem_card_less_eq_reflexive [omega]));
+    show by negE (fwd (unfold def_card_less [omega, Cofinality(A(omega))]) p) (thm_card_less_eq_transitive [Cofinality(A(omega)), |A[omega]|, omega] l m);
+  qed;
+  show by negI n;
+qed;

@@ -3,7 +3,6 @@
    isAlephSequence(A):  for every ordinal b,  A(b) = omega u U{SuccCard(A(c)) | c in b},
    written with members, so that no name for the family is needed.
    The laws are in mktd1/theories/alephs.mktd1. *)
-use "mktd1/library/cardinal_powers.ML";
 use "mktd1/theories/cardinal_induction_cases.mktd1";
 use "mktd1/theories/ordinal_iteration.mktd1";
 local

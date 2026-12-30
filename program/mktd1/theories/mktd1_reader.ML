@@ -159,10 +159,9 @@ struct
             [] => NONE
           | #")" :: rest => if depth = 0 then SOME (List.rev (trim (String.implode (List.rev cur)) :: acc), rest)
                             else args rest (depth - 1) (#")" :: cur) acc
-          | #"(" :: rest => args rest (depth + 1) (#"(" :: cur) acc
           | #"," :: rest => if depth = 0 then args rest depth [] (trim (String.implode (List.rev cur)) :: acc)
                             else args rest depth (#"," :: cur) acc
-          | c :: rest => args rest depth (c :: cur) acc
+          | c :: rest => args rest (if Char.contains "([{" c then depth + 1 else if Char.contains "]}" c then depth - 1 else depth) (c :: cur) acc
       fun subst (env : (string * string) list) (body : string) =
         let
           fun go [] acc = String.concat (List.rev acc)
@@ -716,9 +715,10 @@ struct
       val _ = if length pArgs = m then ()
               else fail where_ (#name r ^ ": expected " ^ Int.toString m ^ " premise proof(s)")
       val ths = List.map (fn AProof th => lift gl th | _ => fail where_ (#name r ^ ": expected a proof argument")) pArgs
-      val instAbbrevs =
+      (* [WHY] The parameters come first and last, because an abbreviation sees only those after it: so it may mention them too. *)
+      val params =
         ListPair.map (fn ((T, _), (xs, t)) => { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
-        @ #abbrevs r
+      val instAbbrevs = params @ #abbrevs r @ params
       val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
       val _ = ListPair.app (fn (th, (h, expected)) =>
         if sameFormula (concl th, expected) then ()
@@ -1017,8 +1017,9 @@ struct
       (* [WHY] A parameter T(x) stands for any term with x; the value (T)(x) of a class T is one without further laws. *)
       fun sample (T, xs) = (xs, List.foldl (fn (x, f) => EInject (CHValOf (f, EVar (variable where_ x)))) (EVar (variable where_ T)) xs)
       val samples = List.map sample cparams
-      val sampleAbbrevs = ListPair.map (fn ((T, _), (xs, t)) =>
-        { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (cparams, samples) @ abbrevs
+      val sampleParams = ListPair.map (fn ((T, _), (xs, t)) =>
+        { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (cparams, samples)
+      val sampleAbbrevs = sampleParams @ abbrevs @ sampleParams
       val premFms = List.map (fn (_, phi) => formula sampleAbbrevs where_ phi) premises
       val gl0 = List.rev premFms
       val samplePremises = List.map (fn fm => AProof (SeqKitBase.hyp gl0 fm)) premFms

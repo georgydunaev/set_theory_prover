@@ -8,9 +8,9 @@ abbrevFm Good (h x) := h in Functions(x, X) /\ (forall u. forall v. u in x --> v
 abbrevTerm H (x) := eps h. (Good(h, x));
 abbrevTerm W (u x) := (x, (H(x))(u));
 abbrevTerm R := {p | exists r. exists s. (s in I /\ r in s) /\ p = (r, W(r, s))};
-lemma thm_infinite_union_bound : forall X I. omega <= X --> I <= X --> (forall x. x in I --> x <= X) --> Union(I) <= X
+lemma lem_union_into_product : forall X I. (forall x. x in I --> x <= X) --> Union(I) <= ClassProduct(I, X)
 proof
-  take X I; assume inf few small;
+  take X I; assume small;
   have good : forall a. a in I --> Good(H(a), a) proof
     take a; assume m;
     note g = lem_set_injection [a, X] (in_set m) (small [a] m);
@@ -40,10 +40,14 @@ proof
     note t = eqTrans (andE2 s) (andE2 (fwd (compr [{s | (H(y))(v) = (H(s))(v)}] [x]) k));
     show by use (andE2 (good [x] (andE1 (andE1 a)))) [u, v] (andE2 (andE1 a)) w t;
   qed;
-  note le = lem_card_less_eq_by_relation [R, Union(I), ClassProduct(I, X)] e i;
-  note mono = thm_class_product_monotone [I, X, X, X] few (thm_subclass_implies_card_less_eq [X, X] (eqSub1 (refl [X])));
-  note square = andE1 (fwd (thm_cardinality_eq_iff [ClassProduct(X, X), X]) (thm_infinite_class_square [X] inf));
-  show Union(I) <= X by thm_card_less_eq_transitive [Union(I), ClassProduct(I, X), X] le (thm_card_less_eq_transitive [ClassProduct(I, X), ClassProduct(X, X), X] mono square);
+  show by lem_card_less_eq_by_relation [R, Union(I), ClassProduct(I, X)] e i;
+qed;
+
+lemma thm_infinite_union_bound : forall X I. omega <= X --> I <= X --> (forall x. x in I --> x <= X) --> Union(I) <= X
+proof
+  take X I; assume inf few small;
+  note mono = thm_class_product_monotone [I, X, X, X] few (lem_card_less_eq_reflexive [X]);
+  show by thm_card_less_eq_transitive [Union(I), ClassProduct(I, X), X] (lem_union_into_product [X, I] small) (thm_card_less_eq_transitive [ClassProduct(I, X), ClassProduct(X, X), X] mono (lem_infinite_square_injects [X] inf));
 qed;
 
 lemma thm_countable_union : forall I. I <= omega --> (forall x. x in I --> x <= omega) --> Union(I) <= omega
