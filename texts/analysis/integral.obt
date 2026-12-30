@@ -717,7 +717,6 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- the function f(-t) ----
-Schema neg_neg_is (x : Scalar) : -(-x) = x := group_neg_neg Group x ;
 Schema minus_one_twice (x : Scalar) : (-1) * (-x) = x :=
   calc (-1) * (-x) = x by algebra ;
 Schema primitive_backwards (f F : Path K (fieldNormed K)) (a b N : Scalar) (N0 : 0 <= N)
@@ -741,8 +740,8 @@ Schema primitive_backwards (f F : Path K (fieldNormed K)) (a b N : Scalar) (N0 :
                 (-a)
                 (C + N))
               (fadd_nonneg K C N (fst x) N0)
-              (backwards_velocity K (fieldNormed K) F f a b C N (snd x) sp (-b) (-a) (neg_neg_is K a)
-                (neg_neg_is K b)))))
+              (backwards_velocity K (fieldNormed K) F f a b C N (snd x) sp (-b) (-a) (double_negative K a)
+                (double_negative K b)))))
         p))) ;
 Schema backwards_growth (F : Path K (fieldNormed K)) (a b : Scalar)
     : F b - F a = (-1) * F (-(-a)) - (-1) * F (-(-b)) :=
@@ -750,8 +749,8 @@ Schema backwards_growth (F : Path K (fieldNormed K)) (a b : Scalar)
     = (-1) * F a - (-1) * F b  by algebra
     = (-1) * F (-(-a)) - (-1) * F (-(-b))
         by (eq_map2 Scalar Scalar Scalar (r. s. (-1) * F r - (-1) * F s) a (-(-a)) b (-(-b))
-          (eq_sym Scalar (-(-a)) a (neg_neg_is K a))
-          (eq_sym Scalar (-(-b)) b (neg_neg_is K b))) ;
+          (eq_sym Scalar (-(-a)) a (double_negative K a))
+          (eq_sym Scalar (-(-b)) b (double_negative K b))) ;
 Schema integral_backwards (f : Path K (fieldNormed K)) (a b N : Scalar) (N0 : 0 <= N)
     (sp : SpeedBelow K (fieldNormed K) f a b N) (J : Scalar) (p : IsIntegral K f a b J)
     : IsIntegral K (fn (u : Scalar) => f (-u)) (-b) (-a) J :=
@@ -795,8 +794,8 @@ Schema tame_backwards (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFun
                   (Forall (u : Scalar) (i : -b <= u) (j : u <= -a) -> |(fn (u : Scalar) => f (-u)) u| <= M)
                   (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f (-u)) (-b) (-a) N)
                   (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
-                    ((((fst (snd x)) (-u)) (flip_first K a (-a) (neg_neg_is K a) u j))
-                      (flip_last K b (-b) (neg_neg_is K b) u i)))
+                    ((((fst (snd x)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
+                      (flip_last K b (-b) (double_negative K b) u i)))
                   (fn (s t : Scalar) (i : -b <= s) (j : s <= t) (k : t <= -a) =>
                     (fle_eq K (|f (-s) - f (-t)|)
                       (norm (fieldNormed K)
@@ -806,9 +805,9 @@ Schema tame_backwards (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFun
                       (N * (t - s))
                       (abs_swap K (f (-s)) (f (-t)))
                       (eq_map (el Group) (el Group) (z. N * z) (-s - (-t)) (t - s) (back_duration K s t))
-                      ((((((snd (snd x)) (-t)) (-s)) (flip_first K a (-a) (neg_neg_is K a) t k))
+                      ((((((snd (snd x)) (-t)) (-s)) (flip_first K a (-a) (double_negative K a) t k))
                          (fle_neg K s t j))
-                        (flip_last K b (-b) (neg_neg_is K b) s i)))))))))
+                        (flip_last K b (-b) (double_negative K b) s i)))))))))
         x1))
     h) ;
 

@@ -302,8 +302,6 @@ Schema below_one_times (a x : Scalar) (a0 : 0 <= a) (a1 : a <= 1) (p : 0 <= x) :
   (fle_eq K (a * x) (a * x) (1 * x) x (refl (a * x)) (rone_left Ring x)
     (fmul_le_both K a 1 x x a0 a1 p (fle_refl K x))) ;
 Schema half_nonneg (x : Scalar) (p : 0 <= x) : 0 <= half * x := fmul_nonneg K half x (fst (fhalf_pos K)) p ;
-Schema half_of_le (x : Scalar) (p : 0 <= x) : half * x <= x :=
-  below_one_times K half x (fst (fhalf_pos K)) (half_below_one K) p ;
 Schema quarter_nonneg : 0 <= quarterPart K := half_nonneg K half (fst (fhalf_pos K)) ;
 Schema eighth_nonneg : 0 <= eighthPart K := half_nonneg K (quarterPart K) (quarter_nonneg K) ;
 Schema sixteenth_pos : 0 < sixteenthPart K :=
@@ -311,16 +309,8 @@ Schema sixteenth_pos : 0 < sixteenthPart K :=
     (fhalf_pos K)) ;
 Schema eighth_below_half : eighthPart K <= half :=
   (fle_trans K (eighthPart K) (quarterPart K) half
-    (half_of_le K (quarterPart K) (quarter_nonneg K))
-    (half_of_le K half (fst (fhalf_pos K)))) ;
-Schema halves_of_product (a x : Scalar) : half * a * x + half * a * x = a * x :=
-  calc half * a * x + half * a * x
-    = half * (a * x) + half * (a * x)
-        by (eq_map2 Scalar Scalar Scalar (y. z. y + z) (half * a * x) (half * (a * x)) (half * a * x)
-          (half * (a * x))
-          (rmul_assoc Ring half a x)
-          (rmul_assoc Ring half a x))
-    = a * x                            by fhalf_sum K (a * x) ;
+    (half_smaller K (quarterPart K) (quarter_nonneg K))
+    (half_smaller K half (fst (fhalf_pos K)))) ;
 Schema near_small_sum (Y W : Scalar)
     : sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W)) = quarterPart K * Y + eighthPart K * W :=
   calc sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))
@@ -331,7 +321,7 @@ Schema near_small_sum (Y W : Scalar)
           (gadd Group (sixteenthPart K * (Y + W)) (sixteenthPart K * (Y + W)))
           (eighthPart K * Y + eighthPart K * W)
           (calc gadd Group (sixteenthPart K * (Y + W)) (sixteenthPart K * (Y + W))
-            = eighthPart K * (Y + W)               by halves_of_product K (eighthPart K) (Y + W)
+            = eighthPart K * (Y + W)               by fhalves_mul K (eighthPart K) (Y + W)
             = eighthPart K * Y + eighthPart K * W  by rdistrib Ring (eighthPart K) Y W))
     = gadd Group (gadd Group (eighthPart K * Y) (eighthPart K * Y)) (eighthPart K * W)
         by sym gassoc Group (eighthPart K * Y) (eighthPart K * Y) (eighthPart K * W)
@@ -339,11 +329,11 @@ Schema near_small_sum (Y W : Scalar)
         by (eq_map Scalar Scalar (z. z + eighthPart K * W)
           (gadd Group (eighthPart K * Y) (eighthPart K * Y))
           (quarterPart K * Y)
-          (halves_of_product K (quarterPart K) Y)) ;
+          (fhalves_mul K (quarterPart K) Y)) ;
 # W <= e X + c (Y + e X) and X <= Y + W, with c = 1/8 and e = 1/16, give W <= Y / 2
 Schema near_small_number (Y W X : Scalar) (W0 : 0 <= W) (X0 : 0 <= X) (h : X <= Y + W)
     (g : W <= sixteenthPart K * X + eighthPart K * (Y + sixteenthPart K * X)) : W <= half * Y :=
-  ((fn (e0 : 0 <= sixteenthPart K) => (fn (p : sixteenthPart K * X <= sixteenthPart K * (Y + W)) => fle_eq K W W (half * half * Y + half * half * Y) (half * Y) (refl W) (halves_of_product K half Y) (half_moved K (half * half * Y) W (fle_trans K W (sixteenthPart K * X + eighthPart K * (Y + sixteenthPart K * X)) (half * half * Y + half * W) g (fle_trans K (sixteenthPart K * X + eighthPart K * (Y + sixteenthPart K * X)) (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (half * half * Y + half * W) (fle_add_both K (sixteenthPart K * X) (sixteenthPart K * (Y + W)) (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + sixteenthPart K * (Y + W)) p (fle_eq K (eighthPart K * Y + eighthPart K * (sixteenthPart K * X)) (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + sixteenthPart K * (Y + W)) (eighthPart K * Y + sixteenthPart K * (Y + W)) (eq_sym Scalar (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + eighthPart K * (sixteenthPart K * X)) (rdistrib Ring (eighthPart K) Y (sixteenthPart K * X))) (refl (eighthPart K * Y + sixteenthPart K * (Y + W))) (fle_add_both K (eighthPart K * Y) (eighthPart K * Y) (eighthPart K * (sixteenthPart K * X)) (sixteenthPart K * (Y + W)) (fle_refl K (eighthPart K * Y)) (fle_trans K (eighthPart K * (sixteenthPart K * X)) (sixteenthPart K * X) (sixteenthPart K * (Y + W)) (below_one_times K (eighthPart K) (sixteenthPart K * X) (eighth_nonneg K) (fle_trans K (eighthPart K) half 1 (eighth_below_half K) (half_below_one K)) (fmul_nonneg K (sixteenthPart K) X e0 X0)) p)))) (fle_eq K (quarterPart K * Y + eighthPart K * W) (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (half * half * Y + half * W) (half * half * Y + half * W) (eq_sym Scalar (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (quarterPart K * Y + eighthPart K * W) (near_small_sum K Y W)) (refl (half * half * Y + half * W)) (fle_add_both K (quarterPart K * Y) (half * half * Y) (eighthPart K * W) (half * W) (fle_refl K (quarterPart K * Y)) (fmul_le_both K (eighthPart K) half W W (eighth_nonneg K) (eighth_below_half K) W0 (fle_refl K W)))))))) (fmul_le K X (Y + W) (sixteenthPart K) e0 h))
+  ((fn (e0 : 0 <= sixteenthPart K) => (fn (p : sixteenthPart K * X <= sixteenthPart K * (Y + W)) => fle_eq K W W (half * half * Y + half * half * Y) (half * Y) (refl W) (fhalves_mul K half Y) (half_moved K (half * half * Y) W (fle_trans K W (sixteenthPart K * X + eighthPart K * (Y + sixteenthPart K * X)) (half * half * Y + half * W) g (fle_trans K (sixteenthPart K * X + eighthPart K * (Y + sixteenthPart K * X)) (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (half * half * Y + half * W) (fle_add_both K (sixteenthPart K * X) (sixteenthPart K * (Y + W)) (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + sixteenthPart K * (Y + W)) p (fle_eq K (eighthPart K * Y + eighthPart K * (sixteenthPart K * X)) (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + sixteenthPart K * (Y + W)) (eighthPart K * Y + sixteenthPart K * (Y + W)) (eq_sym Scalar (eighthPart K * (Y + sixteenthPart K * X)) (eighthPart K * Y + eighthPart K * (sixteenthPart K * X)) (rdistrib Ring (eighthPart K) Y (sixteenthPart K * X))) (refl (eighthPart K * Y + sixteenthPart K * (Y + W))) (fle_add_both K (eighthPart K * Y) (eighthPart K * Y) (eighthPart K * (sixteenthPart K * X)) (sixteenthPart K * (Y + W)) (fle_refl K (eighthPart K * Y)) (fle_trans K (eighthPart K * (sixteenthPart K * X)) (sixteenthPart K * X) (sixteenthPart K * (Y + W)) (below_one_times K (eighthPart K) (sixteenthPart K * X) (eighth_nonneg K) (fle_trans K (eighthPart K) half 1 (eighth_below_half K) (half_below_one K)) (fmul_nonneg K (sixteenthPart K) X e0 X0)) p)))) (fle_eq K (quarterPart K * Y + eighthPart K * W) (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (half * half * Y + half * W) (half * half * Y + half * W) (eq_sym Scalar (sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))) (quarterPart K * Y + eighthPart K * W) (near_small_sum K Y W)) (refl (half * half * Y + half * W)) (fle_add_both K (quarterPart K * Y) (half * half * Y) (eighthPart K * W) (half * W) (fle_refl K (quarterPart K * Y)) (fmul_le_both K (eighthPart K) half W W (eighth_nonneg K) (eighth_below_half K) W0 (fle_refl K W)))))))) (fmul_le K X (Y + W) (sixteenthPart K) e0 h))
     (fst (sixteenth_pos K))) ;
 
 End ;
@@ -388,7 +378,7 @@ Schema near_small_operator (m : ScalingOn Z E) (l : ComplexScaling Z E m) (S : F
       (s (y -_E S' y)))) ;
 Schema half_squared_twice (S : Fun (cf_reals Z) E E) (b : BoundedBy (cf_reals Z) E E S half)
     : BoundedBy (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (eighthPart (cf_reals Z)) :=
-  ((fn (q : BoundedBy (cf_reals Z) E E (squareOf Z E S) (quarterPart (cf_reals Z))) => larger_bound (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (fle_eq (cf_reals Z) (half * (half * quarterPart (cf_reals Z))) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eq_sym Scalar (half * half * quarterPart (cf_reals Z)) (half * (half * quarterPart (cf_reals Z))) (rmul_assoc Ring half half (quarterPart (cf_reals Z)))) (refl (eighthPart (cf_reals Z))) (half_of_le (cf_reals Z) (half * quarterPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)))) (product_bound (cf_reals Z) E E E (squareOf Z E S) (squareOf Z E S) (half * half) (quarterPart (cf_reals Z)) (quarter_nonneg (cf_reals Z)) q q))
+  ((fn (q : BoundedBy (cf_reals Z) E E (squareOf Z E S) (quarterPart (cf_reals Z))) => larger_bound (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (fle_eq (cf_reals Z) (half * (half * quarterPart (cf_reals Z))) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eq_sym Scalar (half * half * quarterPart (cf_reals Z)) (half * (half * quarterPart (cf_reals Z))) (rmul_assoc Ring half half (quarterPart (cf_reals Z)))) (refl (eighthPart (cf_reals Z))) (half_smaller (cf_reals Z) (half * quarterPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)))) (product_bound (cf_reals Z) E E E (squareOf Z E S) (squareOf Z E S) (half * half) (quarterPart (cf_reals Z)) (quarter_nonneg (cf_reals Z)) q q))
     (product_bound (cf_reals Z) E E E S S half half (fst (fhalf_pos (cf_reals Z))) b b)) ;
 
 End ;

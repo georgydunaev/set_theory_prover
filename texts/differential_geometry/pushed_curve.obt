@@ -218,8 +218,6 @@ Schema pushed_acceleration (t : Scalar) (i : T t) : ((DD ((p 0) t)) dt) dt =_E (
 
 End ;
 
-Schema left_zero_drops (B : AbelianGroup) (x : (el B)) : (Id (el B) (gadd B (gzero B) x) x) := (gzero_left B x) ;
-
 Section (sup : ExcludedMiddle) (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (T : (Sets (rel (ring K)))) (W : (Sets (el (vecs E)))) (c : (Path K E)) (c1 : (MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (x : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (Fun K (fieldNormed K) E)))) (pa0 : (IsPatch K (fieldNormed K) E T W c c1 c2)) (p : (Pi (r : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (el (vecs H))))) (ds : (el (vecs H))) (dt : (el (vecs H))) (gr : (IsGrid K H p ds dt)) (sigma : (Fun K H (fieldNormed K))) (tau : (Fun K H (fieldNormed K))) (r : (ReadsGrid K H p sigma tau)) (psi : (Path K (fieldNormed K))) (w : (el (vecs E))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E (pushedSet K H E sigma tau T W c psi w) W (pushedCurve K H E sigma tau c psi w) D DD)) ;
 open normed_signs K ;
 
@@ -265,7 +263,7 @@ Schema pushed_field (t : Scalar) (i : T t) : (D ((p 0) t)) ds =_E psi t \Scaling
           (psi t \Scaling_E w)
           (constant_slope K E (c t) 0)
           (multiple_slope K E hE (psi t \Scaling_E w) 0))
-        (left_zero_drops (vecs E) (psi t \Scaling_E w))))) ;
+        (gzero_left (vecs E) (psi t \Scaling_E w))))) ;
 
 End ;
 

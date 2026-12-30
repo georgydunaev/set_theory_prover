@@ -1044,10 +1044,6 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema line_at_its_start (E : NormedSpace K) (q z : Vec E) : (lineThrough K E q z) 0 =_E q :=
-  calc (lineThrough K E q z) 0
-    =_E q +_E 0_E  by eq_map (Vec E) (Vec E) (y. q +_E y) (0 \Scaling_E z) 0_E (zero_scaled K E z)
-    =_E q          by group_zero_right (vecs E) q ;
 Schema line_at_one (E : NormedSpace K) (q z : Vec E) : (lineThrough K E q z) 1 =_E q +_E z :=
   eq_map (Vec E) (Vec E) (y. q +_E y) (1 \Scaling_E z) z (one_scaled K E z) ;
 Schema last_bounded (E : NormedSpace K) (S : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) S)
@@ -1354,7 +1350,7 @@ Schema segment_value (S : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNorme
           by (eq_map2 (Vec E) Scalar Scalar (x. y. f x - y) ((lineThrough K E q z) 0) q
             (S ((secondMap K (normedProduct K E E) E) (X 0)))
             0
-            (line_at_its_start K E q z)
+            (line_start K E q z)
             (calc S ((secondMap K (normedProduct K E E) E) (X 0))
               = S 0_E
                   by (eq_map (Vec E) (Vec (fieldNormed K)) (y. S y)

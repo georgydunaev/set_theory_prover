@@ -83,8 +83,8 @@ Schema eighth_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <= half * r
     show eighthOf K * r <= half * r by
       calc eighthOf K * r
         = half * (half * (half * r))  by halves_of_eighth K r
-        <= half * (half * r)          by half_below K (half * (half * r)) (fmul_nonneg K half (half * r) h a)
-        <= half * r                   by half_below K (half * r) a
+        <= half * (half * r)          by half_smaller K (half * (half * r)) (fmul_nonneg K half (half * r) h a)
+        <= half * r                   by half_smaller K (half * r) a
   qed ;
 Schema eighth_pos_of (r : Scalar) (r0 : 0 < r) : 0 < eighthOf K * r :=
   fmul_pos K (eighthOf K) r (eighth_of_pos K) r0 ;

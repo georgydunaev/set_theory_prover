@@ -43,28 +43,6 @@ Schema second_slot_scaled (Z : NormedSpace K) (s : Scalar)
       0_Z
       (linear_zero K Z Z (homothety K Z s) (homothety_linear K Z s)))
     (eq_sym Scalar (s * 1) s (ring_one_right Ring s))) ;
-Schema functional_split (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
-    (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P) (x : Vec Z) (s : Scalar)
-    : P (vpair K Z (fieldNormed K) x s) = P (vpair K Z (fieldNormed K) x 0) + s * P (vpair K Z (fieldNormed K) 0_Z 1) :=
-  calc P (vpair K Z (fieldNormed K) x s)
-    = gadd (vecs (fieldNormed K)) (P (vpair K Z (fieldNormed K) x (gzero (vecs (fieldNormed K))))) (P (vpair K Z (fieldNormed K) 0_Z s))
-        by total_parts K Z (fieldNormed K) (fieldNormed K) P l x s
-    = P (vpair K Z (fieldNormed K) x 0) + s * P (vpair K Z (fieldNormed K) 0_Z 1)
-        by (eq_map Scalar Scalar
-          (q. P (vpair K Z (fieldNormed K) x 0) + q)
-          (P (vpair K Z (fieldNormed K) 0_Z s))
-          (s * P (vpair K Z (fieldNormed K) 0_Z 1))
-          (calc P (vpair K Z (fieldNormed K) 0_Z s)
-            = P (scaled (normedProduct K Z (fieldNormed K)) s (vpair K Z (fieldNormed K) 0_Z 1))
-                by (eq_map
-                  (Vec (normedProduct K Z (fieldNormed K)))
-                  (Vec (fieldNormed K))
-                  (q. P q)
-                  (vpair K Z (fieldNormed K) 0_Z s)
-                  (scaled (normedProduct K Z (fieldNormed K)) s (vpair K Z (fieldNormed K) 0_Z 1))
-                  (second_slot_scaled K Z s)) at P (vpair K Z (fieldNormed K) 0_Z s)
-            = s * P (vpair K Z (fieldNormed K) 0_Z 1)
-                by ((snd l) s) (vpair K Z (fieldNormed K) 0_Z 1))) ;
 Schema solve_right (a t c r : Scalar) (e : c * r = 1) : a + (t - a) * r * c = t :=
   calc a + (t - a) * r * c
     = a + (t - a) * (c * r)  by algebra
@@ -88,7 +66,7 @@ Schema solved_value (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNorm
     : P (vpair K Z (fieldNormed K) x ((t - P (vpair K Z (fieldNormed K) x 0)) * r)) = t :=
   calc P (vpair K Z (fieldNormed K) x ((t - P (vpair K Z (fieldNormed K) x 0)) * r))
     = P (vpair K Z (fieldNormed K) x 0) + (t - P (vpair K Z (fieldNormed K) x 0)) * r * P (vpair K Z (fieldNormed K) 0_Z 1)
-        by functional_split K Z P l x ((t - P (vpair K Z (fieldNormed K) x 0)) * r)
+        by functional_on_pair K Z P l x ((t - P (vpair K Z (fieldNormed K) x 0)) * r)
     = t
         by solve_right K (P (vpair K Z (fieldNormed K) x 0)) t (P (vpair K Z (fieldNormed K) 0_Z 1)) r e ;
 Schema solved_back_value (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
@@ -101,7 +79,7 @@ Schema solved_back_value (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fiel
           (q. (q - P (vpair K Z (fieldNormed K) x 0)) * r)
           (P (vpair K Z (fieldNormed K) x s))
           (P (vpair K Z (fieldNormed K) x 0) + s * P (vpair K Z (fieldNormed K) 0_Z 1))
-          (functional_split K Z P l x s))
+          (functional_on_pair K Z P l x s))
         at (P (vpair K Z (fieldNormed K) x s) - P (vpair K Z (fieldNormed K) x 0)) * r
     = s
         by solve_left K (P (vpair K Z (fieldNormed K) x 0)) s (P (vpair K Z (fieldNormed K) 0_Z 1)) r e ;
@@ -199,7 +177,7 @@ Schema last_not_used (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNor
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (x : Vec Z) (s : Scalar)
     : P (vpair K Z (fieldNormed K) x s) = (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) x :=
   calc P (vpair K Z (fieldNormed K) x s)
-    = P (vpair K Z (fieldNormed K) x 0) + s * P (vpair K Z (fieldNormed K) 0_Z 1)  by functional_split K Z P l x s
+    = P (vpair K Z (fieldNormed K) x 0) + s * P (vpair K Z (fieldNormed K) 0_Z 1)  by functional_on_pair K Z P l x s
     = (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) x + s * 0
         by (eq_map (el Group) Scalar
           (q. (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) x + s * q)
@@ -518,14 +496,6 @@ Schema complement_beside (Z Y : NormedSpace K) (hZ : FiniteLike K (normedProduct
 # Counterexample: P = 0.
 abbrevFm IsNonzeroFunctional (E : NormedSpace K) (P : Fun K E (fieldNormed K)) :=
   (Exists (z : Vec E) * P z ≠ 0) ;
-Schema on_others_linear (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
-    (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
-    : IsLinear K Z (fieldNormed K) (fn (x : Vec Z) => P (vpair K Z (fieldNormed K) x 0)) :=
-  (linear_compose K Z (normedProduct K Z (fieldNormed K)) (fieldNormed K) P
-    (onFirstSlot K Z (fieldNormed K))
-    l
-    (pair_linear K Z Z (fieldNormed K) (identityMap K Z) (zeroMap K Z (fieldNormed K)) (identity_linear K Z)
-      (zero_linear K Z (fieldNormed K)))) ;
 Schema others_nonzero (Z : NormedSpace K) (P : Fun K (normedProduct K Z (fieldNormed K)) (fieldNormed K))
     (l : IsLinear K (normedProduct K Z (fieldNormed K)) (fieldNormed K) P)
     (z0 : P (vpair K Z (fieldNormed K) 0_Z 1) = 0) (h : IsNonzeroFunctional K (normedProduct K Z (fieldNormed K)) P)
@@ -564,7 +534,7 @@ Schema line_case (P : Fun K (normedProduct K (zeroNormed K) (fieldNormed K)) (fi
           ((fn (x : OnePoint) => P (vpair K (zeroNormed K) (fieldNormed K) x 0)) x)
           (value_at_point K
             (fn (x : OnePoint) => P (vpair K (zeroNormed K) (fieldNormed K) x 0))
-            (on_others_linear K (zeroNormed K) P l)
+            (functional_first K (zeroNormed K) P l)
             x))))
     h) ;
 
@@ -603,7 +573,7 @@ Schema split_on_next (n : Nat) (r : FunctionalsSplit K n) : FunctionalsSplit K (
           (((r
               (fn (x : Vec (normedPower K (succ n))) =>
                 P (vpair K (normedPower K (succ n)) (fieldNormed K) x 0)))
-             (on_others_linear K (normedPower K (succ n)) P l))
+             (functional_first K (normedPower K (succ n)) P l))
             (others_nonzero K (normedPower K (succ n)) P l z0 h))))
       (m. complement_if_last K (normedPower K (succ n)) P l m)
       (em

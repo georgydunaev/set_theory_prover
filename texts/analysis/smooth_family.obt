@@ -326,14 +326,6 @@ Schema has_bounds (E : NormedSpace K) (A : TimeMaps K E) (s t M N : Scalar) (h :
     (M. (Exists (N : Scalar) * TameBetween K E A s t M N))
     M
     (exists_intro (N. TameBetween K E A s t M N) N h)) ;
-Schema time_between_near (u t d : Scalar) (h : |t - u| < d) (z : Scalar) (l : u <= z) (l' : z <= t) : |z - u| < d :=
-  (fle_lt_trans K (|z - u|) (|t + (-u)|) d
-    (fle_eq K (z - u) (|z - u|) (t + (-u)) (|t + (-u)|)
-      (eq_sym Scalar (|z - u|) (z - u) (fabs_of_nonneg K (z - u) (fsub_nonneg K u z l)))
-      (eq_sym Scalar (|t + (-u)|) (t + (-u))
-        (fabs_of_nonneg K (t + (-u)) (fsub_nonneg K u t (fle_trans K u z t l l'))))
-      (fle_add K z t (-u) l'))
-    h) ;
 Schema bounds_between (E : NormedSpace K) (A : TimeMaps K E) (u d M N : Scalar) (h : TameTimes K E u d M N A)
     (p q : Scalar) (n : (Forall (z : Scalar) (i : p <= z) (j : z <= q) -> |z - u| < d)) : HasBounds K E A p q :=
   (has_bounds K E A p q M N
@@ -465,7 +457,7 @@ Schema smooth_family_tame (complete : SupremumLaw K) (E : NormedSpace K) (hE : F
                         (RelatedWithin K (s. t. OrderedBounds K E A s t) u (half * r))
                         (radius_pos_of K E T A h u r M L b3)
                         (fn (t : Scalar) (n : |t - u| < half * r) =>
-                          ((fn (g : TameTimes K E u (half * r) (inv (half * r) * M) (inv (half * r) * L) A) => both (Forall (l : u <= t) -> OrderedBounds K E A u t) (Forall (l : t <= u) -> OrderedBounds K E A t u) (fn (l : u <= t) => both (u <= t) (HasBounds K E A u t) l (bounds_between K E A u (half * r) (inv (half * r) * M) (inv (half * r) * L) g u t (fn (z : Scalar) (e : u <= z) (e' : z <= t) => time_between_near K u t (half * r) n z e e'))) (fn (l : t <= u) => both (t <= u) (HasBounds K E A t u) l (bounds_between K E A u (half * r) (inv (half * r) * M) (inv (half * r) * L) g t u (fn (z : Scalar) (e : t <= z) (e' : z <= u) => between_near_below K u t (half * r) n z e e'))))
+                          ((fn (g : TameTimes K E u (half * r) (inv (half * r) * M) (inv (half * r) * L) A) => both (Forall (l : u <= t) -> OrderedBounds K E A u t) (Forall (l : t <= u) -> OrderedBounds K E A t u) (fn (l : u <= t) => both (u <= t) (HasBounds K E A u t) l (bounds_between K E A u (half * r) (inv (half * r) * M) (inv (half * r) * L) g u t (fn (z : Scalar) (e : u <= z) (e' : z <= t) => between_near K u t (half * r) n z e e'))) (fn (l : t <= u) => both (t <= u) (HasBounds K E A t u) l (bounds_between K E A u (half * r) (inv (half * r) * M) (inv (half * r) * L) g t u (fn (z : Scalar) (e : t <= z) (e' : z <= u) => between_near_below K u t (half * r) n z e e'))))
                             (tame_times K E T A h u r M L b3))))))
                   b2))
               b1))

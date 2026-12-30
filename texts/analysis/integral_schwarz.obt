@@ -233,7 +233,6 @@ open normed_signs K ;
 
 Schema step_length (s c : Scalar) : s + c - s = c :=
   calc s + c - s = c by algebra ;
-Schema step_low (s c : Scalar) (c0 : 0 <= c) : s <= s + c := fle_add_nonneg K s c c0 ;
 Schema step_high (s c b : Scalar) (h : c <= b - s) : s + c <= b :=
   (fle_eq K (c + s) (s + c) (b - s + s) b
     (eq_sym Scalar (s + c) (c + s) (gcomm Group s c))
@@ -258,7 +257,7 @@ Schema zero_before_end (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (
     (C. x. (below_by_small K (f s) 0 C (fst x)
         (fn (e' : Scalar) (e0 : 0 < e') =>
           (exists_elim
-            (c. y. ((fn (c0 : 0 <= c) => below_small_step K (f s) C (fst x) c e' (fst (snd y)) (quotient_step K c (fst y) (f s) C (((n s) i) (fst j)) (F (s + c) - F s) (primitive_still em K complete f a b n F p e s (s + c) i (step_low K s c c0) (step_high K s c b (snd (snd y)))) (transport Scalar (z. |F (s + c) - F s - z * f s| <= z * (C * z + 0)) (s + c - s) c (step_length K s c) ((((((snd x) s) (s + c)) i) (step_low K s c c0)) (step_high K s c b (snd (snd y)))))))
+            (c. y. ((fn (c0 : 0 <= c) => below_small_step K (f s) C (fst x) c e' (fst (snd y)) (quotient_step K c (fst y) (f s) C (((n s) i) (fst j)) (F (s + c) - F s) (primitive_still em K complete f a b n F p e s (s + c) i (fle_add_nonneg K s c c0) (step_high K s c b (snd (snd y)))) (transport Scalar (z. |F (s + c) - F s - z * f s| <= z * (C * z + 0)) (s + c - s) c (step_length K s c) ((((((snd x) s) (s + c)) i) (fle_add_nonneg K s c c0)) (step_high K s c b (snd (snd y)))))))
                 (fst (fst y))))
             (smaller_above K e' (b - s) 0 e0 (fsub_pos K s b j))))))
     p) ;
@@ -275,10 +274,6 @@ Schema end_low (a b c : Scalar) (h : c <= b - a) : a <= b - c :=
     (fle_eq K 0 0 (b - a - c) (b - c + (-a)) (refl 0)
       (calc b + (-a) + (-c) = b + (-c) + (-a) by algebra)
       (fsub_nonneg K c (b - a) h))) ;
-Schema end_high (b c : Scalar) (c0 : 0 < c) : b - c < b :=
-  (flt_eq K (0 + (b - c)) (b - c) (c + (b - c)) b (gzero_left Group (b + (-c)))
-    (calc c + (b + (-c)) = b by algebra)
-    (flt_add K 0 c (b - c) c0)) ;
 Schema below_with_change (x y z : Scalar) (y0 : y <= 0) (h : |x - y| <= z) : x <= z :=
   (fle_trans K x (x - y) z
     (fle_eq K (y + (x - y)) x (0 + (x - y)) (x - y)
@@ -302,9 +297,9 @@ Schema zero_at_end (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b 
         (c. y. (below_small_step K (f b) N N0 c e' (fst (snd y))
             (below_with_change K (f b) (f (b - c)) (N * c)
               (zero_before_end em K complete f a b n F p e (b - c) (end_low K a b c (snd (snd y)))
-                (end_high K b c (fst y)))
+                (fbelow K b c (fst y)))
               (transport Scalar (z. |f b - f (b - c)| <= N * z) (b - (b - c)) c (end_length K b c)
-                (((((sp (b - c)) b) (end_low K a b c (snd (snd y)))) (fst (end_high K b c (fst y))))
+                (((((sp (b - c)) b) (end_low K a b c (snd (snd y)))) (fst (fbelow K b c (fst y))))
                   (fle_refl K b))))))
         (smaller_above K e' (b - a) 0 e0 (fsub_pos K a b ab))))) ;
 Schema zero_everywhere (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b)
