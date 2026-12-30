@@ -32,8 +32,7 @@ axiom of universes (the core), with a library of the basic theory built on it.
 Maximal programme: as many extensions of the core as can each be defined precisely and
 justified, together with all the others, as adding no inconsistency. The extensions are the
 project's own constructions and principles: formulas about formulas and derivations, quotation
-and antiquotation, coding of syntax, explicit substitution, types as predicates on classes,
-class-functions and families, the Dunaev pair, and others. docs/reference/extensions.txt lists and
+and antiquotation, coding of syntax, choice among all classes, and others. docs/reference/extensions.txt lists and
 classifies them. Today none of them is justified in this sense; they are experimental.
 
 The other systems (defined in FACTBOOK.md section 1): NBGT and BASE are minimal checkers, of the
@@ -127,7 +126,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    workarounds that Standard ML forces.
 
 10. A simple code base.
-   How to tell: a table in PROJECT.dev.md classifies every file in program/ as pedestal, library,
+   How to tell: the table docs/generated/PROGRAM_FILES.md classifies every file in program/ as pedestal, library,
    generator, tool or experiment; unused obsolete files are removed; the quick gate runs in about a
    minute within the memory limit.
 

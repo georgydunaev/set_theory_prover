@@ -46,7 +46,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktd1b/` | `shared/`, `obt/` |
 | `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean3/`, `lean4/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (the labels of `MKTD3.obt` name the MKTD2 records), `obt/` (its pages are read from `MKTD3.obt`) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd3/` |

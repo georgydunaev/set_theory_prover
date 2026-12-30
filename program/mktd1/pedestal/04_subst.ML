@@ -1080,7 +1080,7 @@ in
   case u of
     EVar v   => Variable_simSubst Class_Expression_spec ssz v
   (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
-     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
+     antiquotation (rank 1). Returning it unchanged silently dropped the
      substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
      when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
   (* [WHY] PLAN_9 (#8236): splice a class-term code, as Truth_Expression_simSubst does for
@@ -1235,7 +1235,7 @@ fun
                 (#field_rl ssz)
            then NONE else SOME at)
   (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
-     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
+     antiquotation (rank 1). Returning it unchanged silently dropped the
      substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
      when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
   | EAnti _ =>

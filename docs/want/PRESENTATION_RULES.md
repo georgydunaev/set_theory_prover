@@ -81,7 +81,8 @@ Give each published resource one URL. When moving or replacing it, update caller
 ## Generation
 
 - Everything in `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1A/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN3/`, `LEAN4/`, `HoTT/`, `DIHoTT/`, `AnTT/`, `HiObTT/`, `CuAgda/`, `SimplexTT/`, `ISABELLE/`, `Metamath/` and `generated/` of the site is written by the SML generators.
-  Never edit it by hand, never post-process it with scripts or regular expressions, and never use
+  Never edit it by hand, never post-process it with scripts or regular expressions (except the steps of `tools/publish_pages.py`, which resolve links
+  and cut large outlines into parts), and never use
   CSS or JS to hide or swap formula tokens (whole rows may be hidden, see "Formulas").
 - Regenerate with
   `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`

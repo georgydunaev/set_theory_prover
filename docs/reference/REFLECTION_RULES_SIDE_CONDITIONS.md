@@ -62,9 +62,9 @@ Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot 
   conclusion). On an antiquotation `EAnti` the check conservatively says
   that every variable may occur. So the eigenvariable checks of `ForaR` and `ExisL` refuse a
   variable that occurs in a statement inside `Holds`, and refuse any variable when an
-  antiquotation or evaluation is present.
-- Substitution (`04_subst.ML`): a substitution that would have to pass through an antiquotation or
-  an evaluation in which the variable may occur returns `NONE` and the rule fails, instead of
+  antiquotation is present.
+- Substitution (`04_subst.ML`): a substitution that would have to pass through an antiquotation
+  in which the variable may occur returns `NONE` and the rule fails, instead of
   silently dropping the substitution (#8111).
 
 ## 4. Tests

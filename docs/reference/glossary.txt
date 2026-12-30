@@ -1,8 +1,8 @@
 # Obelisk glossary: the single source of the pages glossary/<part>.html of the site.
 #
 # Format (read by program/mktd1/site/glossary_page.ML):
-#   @ part/id | Term       starts an entry on the page of its part: math, nbgt, base, mktd1,
-#                          mktd2, mktd3, zfct, rocq or lean (tools/site_sections.py); id is the anchor
+#   @ part/id | Term       starts an entry on the page of its part, a key of SECTIONS in
+#                          tools/site_sections.py, such as math or mktd1; id is the anchor
 #                          (lower case, digits, '-')
 #   other lines            text of the entry; an empty line starts a new paragraph
 #   [[id]] [[id|text]]     link to another entry: of the same part, or else of the only part that has id
@@ -211,7 +211,7 @@ A proof of a [[serial-property|serial property]] in two parts: a selector, which
 Reference: [https://arxiv.org/abs/2403.12272|S. Artemov, Serial Properties, Selector Proofs, and the Provability of Consistency].
 
 @ math/cubical-set | Cubical set
-A collection of cubes of all dimensions (points, paths, squares, ...) together with the ways to move them: to take a face, to view a cube as constant in a new direction, to rename directions. In MKTD1A all of these are [[math/cube-substitution|substitutions]]: <<def_cubical_set>>.
+A collection of cubes of all dimensions (points, paths, squares, ...) together with the ways to move them: to take a face, to view a cube as constant in a new direction, to rename directions. All of these are [[math/cube-substitution|substitutions]]: <<def_cubical_set>>.
 
 @ math/cube-substitution | Substitution of coordinates
 A map that sends every coordinate of a cube to a coordinate and leaves the ends 0 and 1 where they are: <<def_substitutions>>. Sending a direction to an end gives a face.
@@ -281,10 +281,10 @@ Names of theories that appear inside MKTD1A statements (𝒯, C ⊢ φ):
 𝒯 is the base theory: a program can list its axioms, and it is assumed to be consistent ([[foundational-assumption]]). ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
 
 @ mktd1/intended-model | Intended model
-Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
+Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness says that every derivable statement is true in all of them; its proof is on paper, for derivations in the fragment L_R, and not yet reviewed by a second reader. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
 @ mktd1/foundational-assumption | Foundational assumption
-The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1A relative to that set theory, never in an absolute sense.
+The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with the soundness proof of the model article, which covers derivations in the fragment L_R and is not yet reviewed by a second reader, it would give the consistency of MKTD1A relative to that set theory, never in an absolute sense.
 
 @ mktd1/base-sort | Base sort
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
@@ -303,10 +303,10 @@ Quotation ‹φ› turns the formula φ into an object that other formulas can s
 Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) is derivable. It is a formula about a statement, not about classes.
 
 @ mktd1/object-level | Object-level and reflective formulas (strata)
-An object-level formula speaks only about classes: it contains no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
+An object-level formula speaks only about classes: it contains no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
 
 @ mktd1/stratification | Stratification
-The pedestal rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
+The pedestal rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
 Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says that G is not provable in ℱ, by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) makes a proof that G is provable in ℱ, while G says the opposite. If ℱ proves ‹¬⟦G⟧›, then ℱ proves that G is provable in ℱ, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
 

@@ -1,6 +1,7 @@
 # Plan 17: the constructible sets in theory files, Con(ZFC + CH)
 
-Issue #20. The proof on paper is `docs/explain/papers/zfct/ch_consistent.tex`. This plan proves the same theorem by a shorter way, chosen because
+Issue #20. The proof on paper is `docs/explain/papers/zfct/ch_consistent.tex`. This plan proves, by a shorter way,
+the part of it that ZFCT can state: each axiom of ZFC and CH hold in L (decision `zfct/lean-proof`). The way was chosen because
 `program/obt/zfct.obt` has formulas only: no terms for sets, no classes, no functions, and no recursion.
 
 ## The way
