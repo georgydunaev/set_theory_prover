@@ -99,23 +99,22 @@ struct
     val builtIn = ["False", "false_intro", "false_elim", "In"]
     val first = ["isSet", "Or", "Kappa", "EmptySet", "BinUnion", "Singleton", "UPair", "set1", "set2", "TaggedElement", "Mark", "DOPair", "Succ", "isIndClass"]
 
-    (* The entries in an order in which each stands after those that it names *)
-    fun sorted (entries : entry list) : entry list =
+    fun entryNamed (entries : entry list) c = List.find (fn e => #name e = c) entries
+    fun named (e : entry) = constsOf (#statement e) @ (case #body e of SOME t => constsOf t | NONE => [])
+
+    (* The entries with the names, each after those that it names; known: the names that need no entry *)
+    fun closure entries known names : entry list =
       let
-        val written = ref builtIn
+        val written = ref known
         val result = ref []
-        fun visit (e : entry) =
-          if List.exists (fn c => c = #name e) (!written) then ()
-          else
-            (written := #name e :: !written;
-             List.app (fn c => case List.find (fn e' => #name e' = c) entries of SOME e' => visit e' | NONE => ())
-               (constsOf (#statement e) @ (case #body e of SOME t => constsOf t | NONE => []));
-             result := e :: !result)
-      in
-        List.app (fn c => Option.app visit (List.find (fn e => #name e = c) entries)) first;
-        List.app visit entries;
-        List.rev (!result)
-      end
+        fun visit c =
+          if List.exists (fn c' => c' = c) (!written) then ()
+          else case entryNamed entries c of
+                 NONE => ()
+               | SOME e => (written := c :: !written; List.app visit (named e); result := e :: !result)
+      in List.app visit names; List.rev (!result) end
+
+    fun sorted (entries : entry list) = closure entries builtIn (first @ List.map #name entries)
 
     fun library () : entry list =
       let

@@ -1023,6 +1023,9 @@ Const bodyBelow (n : Nat) (t : Tm) |- (bodyBelow n t) : (Answer Tm) ;
          =COMP= (onBind (Answer Tm) lamB t (a. b. (bodyBelow n b)) (wrong Tm "a definition without its parameters")) : (Answer Tm) ;
 End ;
 
+# t and u are written in the same way
+abbrevTerm sameText (t : Tm) (u : Tm) : Bool := (eqString (show t "") (show u "")) ;
+
 # (failsForClass m t): the proposition t is false if the variable m is a proper class, because t has a form for which this is clear.
 # [WHY] A proper class is an element of no class, so a definition of the elements of a class must not say otherwise
 # (properClassFalse of dependent_definitions.ML).
@@ -1052,7 +1055,7 @@ Const failsForClass (m : Nat) (t : Tm) |- (failsForClass m t) : Bool ;
     (m : Nat) (k : Recursor) (ts : (List Tm)) (x : Tm) |- (failsForClass m (elim k ts x)) =COMP= false : Bool ;
     (m : Nat) (a : Tm) (b : Tm)
       |- (isSetEqual m a b)
-         =COMP= (onApp Bool a (h. x. (onId Bool b (c. y. z. (andb (isConst "isSet" h) (andb (isClass c) (andb (isBound (succ m) y) (conv 0 (emptyStore Entry) z (shift 1 x)))))) false)) false) : Bool ;
+         =COMP= (onApp Bool a (h. x. (onId Bool b (c. y. z. (andb (isConst "isSet" h) (andb (isClass c) (andb (isBound (succ m) y) (sameText z (shift 1 x)))))) false)) false) : Bool ;
     (m : Nat) (t : Tm)
       |- (failsForEvery m t)
          =COMP= (onBind Bool piB t (a. b. (ite Bool (isBound 1 b) (failsForSome m a) (andb (failsBefore (succ m) 1 a) (onBind Bool piB b (c. d. (andb (isBound 2 d) (failsBefore (succ (succ m)) 2 c))) false)))) false) : Bool ;
@@ -1063,7 +1066,7 @@ End ;
 # The one exception, omega: m is an element of every inductive class. It is false for a proper class, because the class of all sets
 # is inductive.
 abbrevTerm isLeastInductive (m : Nat) (t : Tm) : Bool
-  := (conv 0 (emptyStore Entry) t (pi class (pi (app (const "isIndClass") (bound 0)) (app (app (const "In") (bound (succ (succ m)))) (bound 1))))) ;
+  := (sameText t (pi class (pi (app (const "isIndClass") (bound 0)) (app (app (const "In") (bound (succ (succ m)))) (bound 1))))) ;
 
 Const isNew (s : (Answer Entry)) |- (isNew s) : Bool ;
   Computation
