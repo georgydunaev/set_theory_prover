@@ -2,7 +2,7 @@
 # The proof checker of BASE as a program in a theory file: it reads proofs and prints the theorems that they prove.
 # The language, the axioms and the rules are those of program/base/base_pedestal.ML; what differs, the format of the
 # proofs and how to run it: base_checker.obt.dev.md.
-use "../std/decimal.obt";
+use "proof_words.obt";
 
 # ==== the language ====
 
@@ -327,21 +327,6 @@ abbrevTerm mQ : Form := (meta "Q" (nil Term)) ;
 abbrevTerm mR : Form := (meta "R" (nil Term)) ;
 abbrevTerm mF (t : Term) : Form := (meta "F" (cons Term t (nil Term))) ;
 
-# a formula, or the reason why there is none
-Type Answer (A : type)
-  Formation
-    (Answer A) : type ;
-  Introduction
-    (a : A) |- (done A a) : (Answer A) ;
-    (m : String) |- (wrong A m) : (Answer A) ;
-  Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
-  Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
-  Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
-End ;
-
 # name after name, as in logic_axioms and axioms of base_pedestal.ML
 abbrevTerm axiomNamed (x : String) : (Answer Form)
   := (ite (Answer Form) (eqString x "weakening") (done Form (imp mP (imp mQ mP)))
@@ -498,123 +483,7 @@ Const showForm (p : Form) (r : String) |- (showForm p r) : String ;
     (t : Term) (ts : (List Term)) (r : String) |- (showTerms (cons Term t ts) r) =COMP= (showTerm t (showTerms ts r)) : String ;
 End ;
 
-# ==== the words of a proof ====
-
-# (argument x): the name or the number x, for the instruction that follows; (instruction w): any other word
-Type Word
-  Formation
-    Word : type ;
-  Introduction
-    (x : String) |- (argument x) : Word ;
-    (w : String) |- (instruction w) : Word ;
-  Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
-  Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
-  Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
-End ;
-
-abbrevTerm isBlank (c : Nat) : Bool := (lt c 33) ;
-
-# The words of the text with the codes cs, which are separated by blanks. rs: the codes of the word that is being read, the latest
-# first; begun: a word is being read; isArgument: it began with ' or with a digit
-Const wordsOf (begun : Bool) (isArgument : Bool) (rs : (List Nat)) (cs : (List Nat)) |- (wordsOf begun isArgument rs cs) : (List Word) ;
-  and wordOf (isArgument : Bool) (x : String) |- (wordOf isArgument x) : Word ;
-  and reversed (ns : (List Nat)) (rs : (List Nat)) |- (reversed ns rs) : (List Nat) ;
-  Computation
-    (isArgument : Bool) (rs : (List Nat)) |- (wordsOf false isArgument rs (nil Nat)) =COMP= (nil Word) : (List Word) ;
-    (isArgument : Bool) (rs : (List Nat))
-      |- (wordsOf true isArgument rs (nil Nat)) =COMP= (cons Word (wordOf isArgument (fromCodes (reversed (nil Nat) rs))) (nil Word)) : (List Word) ;
-    (isArgument : Bool) (rs : (List Nat)) (c : Nat) (cs : (List Nat))
-      |- (wordsOf false isArgument rs (cons Nat c cs))
-         =COMP= (ite (List Word) (isBlank c) (wordsOf false false (nil Nat) cs)
-                  (ite (List Word) (eqNat c 39) (wordsOf true true (nil Nat) cs)
-                    (wordsOf true (andb (lt 47 c) (lt c 58)) (cons Nat c (nil Nat)) cs))) : (List Word) ;
-    (isArgument : Bool) (rs : (List Nat)) (c : Nat) (cs : (List Nat))
-      |- (wordsOf true isArgument rs (cons Nat c cs))
-         =COMP= (ite (List Word) (isBlank c) (cons Word (wordOf isArgument (fromCodes (reversed (nil Nat) rs))) (wordsOf false false (nil Nat) cs))
-                  (wordsOf true isArgument (cons Nat c rs) cs)) : (List Word) ;
-    (x : String) |- (wordOf true x) =COMP= (argument x) : Word ;
-    (x : String) |- (wordOf false x) =COMP= (instruction x) : Word ;
-    (ns : (List Nat)) |- (reversed ns (nil Nat)) =COMP= ns : (List Nat) ;
-    (ns : (List Nat)) (r : Nat) (rs : (List Nat)) |- (reversed ns (cons Nat r rs)) =COMP= (reversed (cons Nat r ns) rs) : (List Nat) ;
-End ;
-
-# the number with the digits cs after the number n
-Const numberOf (n : Nat) (cs : (List Nat)) |- (numberOf n cs) : Nat ;
-  Computation
-    (n : Nat) |- (numberOf n (nil Nat)) =COMP= n : Nat ;
-    (n : Nat) (c : Nat) (cs : (List Nat)) |- (numberOf n (cons Nat c cs)) =COMP= (numberOf (plus (times 10 n) (minus c 48)) cs) : Nat ;
-End ;
-
-# ==== what is kept for later ====
-
-# A tree of the elements of A with a number: the value at the end of the digits read so far, and a tree for each digit that may follow.
-Type Store (A : type)
-  Formation
-    (Store A) : type ;
-    (Branches A) : type ;
-  Introduction
-    (v : (Answer A)) (bs : (Branches A)) |- (store A v bs) : (Store A) ;
-    (noBranch A) : (Branches A) ;
-    (c : Nat) (s : (Store A)) (bs : (Branches A)) |- (branch A c s bs) : (Branches A) ;
-  Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
-  Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
-  Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
-End ;
-
-abbrevTerm emptyStore (A : type) : (Store A) := (store A (wrong A "ref: nothing is kept under this number") (noBranch A)) ;
-
-Const recallFrom (A : type) (cs : (List Nat)) (s : (Store A)) |- (recallFrom A cs s) : (Answer A) ;
-  and recallBranch (A : type) (c : Nat) (cs : (List Nat)) (bs : (Branches A)) |- (recallBranch A c cs bs) : (Answer A) ;
-  Computation
-    (A : type) (v : (Answer A)) (bs : (Branches A)) |- (recallFrom A (nil Nat) (store A v bs)) =COMP= v : (Answer A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) (v : (Answer A)) (bs : (Branches A))
-      |- (recallFrom A (cons Nat c cs) (store A v bs)) =COMP= (recallBranch A c cs bs) : (Answer A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) |- (recallBranch A c cs (noBranch A)) =COMP= (wrong A "ref: nothing is kept under this number") : (Answer A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) (d : Nat) (s : (Store A)) (bs : (Branches A))
-      |- (recallBranch A c cs (branch A d s bs)) =COMP= (ite (Answer A) (eqNat c d) (recallFrom A cs s) (recallBranch A c cs bs)) : (Answer A) ;
-End ;
-
-Const keepIn (A : type) (cs : (List Nat)) (a : A) (s : (Store A)) |- (keepIn A cs a s) : (Store A) ;
-  and keepBranch (A : type) (c : Nat) (cs : (List Nat)) (a : A) (bs : (Branches A)) |- (keepBranch A c cs a bs) : (Branches A) ;
-  Computation
-    (A : type) (a : A) (v : (Answer A)) (bs : (Branches A)) |- (keepIn A (nil Nat) a (store A v bs)) =COMP= (store A (done A a) bs) : (Store A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) (a : A) (v : (Answer A)) (bs : (Branches A))
-      |- (keepIn A (cons Nat c cs) a (store A v bs)) =COMP= (store A v (keepBranch A c cs a bs)) : (Store A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) (a : A)
-      |- (keepBranch A c cs a (noBranch A)) =COMP= (branch A c (keepIn A cs a (emptyStore A)) (noBranch A)) : (Branches A) ;
-    (A : type) (c : Nat) (cs : (List Nat)) (a : A) (d : Nat) (s : (Store A)) (bs : (Branches A))
-      |- (keepBranch A c cs a (branch A d s bs))
-         =COMP= (ite (Branches A) (eqNat c d) (branch A d (keepIn A cs a s) bs) (branch A d s (keepBranch A c cs a bs))) : (Branches A) ;
-End ;
-
 # ==== the machine that reads a proof ====
-
-# The first element and the rest of a stack are given to k.
-Const take (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A xs (x. rest. (k x rest))) : String ;
-  Computation
-    (A : type) (k (x : A) (rest : (List A)) : String) |- (take A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
-    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
-End ;
-
-# the text r, if no argument is left
-Const finished (xs : (List String)) (r : String) |- (finished xs r) : String ;
-  Computation
-    (r : String) |- (finished (nil String) r) =COMP= r : String ;
-    (x : String) (xs : (List String)) (r : String) |- (finished (cons String x xs) r) =COMP= "error: an instruction has too many arguments\n" : String ;
-End ;
-
-# what a rule gives, or what was kept, is given to k
-Const recalled (A : type) (a : (Answer A)) (k (x : A) : String) |- (recalled A a (x. (k x))) : String ;
-  Computation
-    (A : type) (x : A) (k (x : A) : String) |- (recalled A (done A x) (x. (k x))) =COMP= (k x) : String ;
-    (A : type) (m : String) (k (x : A) : String) |- (recalled A (wrong A m) (x. (k x))) =COMP= (cat "error: " (cat m "\n")) : String ;
-End ;
 
 # the metavariable m of the last n terms of the stack
 Const metaOf (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String) |- (metaOf m n us ts (p. rest. (k p rest))) : String ;
@@ -623,12 +492,6 @@ Const metaOf (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p 
       |- (metaOf m 0 us ts (p. rest. (k p rest))) =COMP= (k (meta m us) ts) : String ;
     (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String)
       |- (metaOf m (succ n) us ts (p. rest. (k p rest))) =COMP= (take Term ts (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest))))) : String ;
-End ;
-
-Const reversedNames (ys : (List String)) (xs : (List String)) |- (reversedNames ys xs) : (List String) ;
-  Computation
-    (ys : (List String)) |- (reversedNames ys (nil String)) =COMP= ys : (List String) ;
-    (ys : (List String)) (x : String) (xs : (List String)) |- (reversedNames ys (cons String x xs)) =COMP= (reversedNames (cons String x ys) xs) : (List String) ;
 End ;
 
 # the line of a theorem, then the text r. Only a sequent without hypotheses is a theorem.
