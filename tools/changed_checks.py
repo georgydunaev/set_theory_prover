@@ -5,7 +5,7 @@
     python3 tools/changed_checks.py BASE [--list]     # --list only names the checks
 
 - always: the checks of the source text that take seconds (QUICK)
-- a changed theory file (texts/, program/): that file, with those it uses. Files that use it are not checked:
+- a changed theory file (texts/, program/): that file, with those it uses, and its documented syntax. Files that use it are not checked:
   tools/check_texts.py does that
 - a changed test: that test
 - a changed file of tools/, of program/obt/ or of a small pedestal: the quick tests that name it, and those of BY_FOLDER
@@ -112,6 +112,8 @@ def main():
     # [WHY] One command for all theory files: it checks what they share once.
     if theories:
         checks.append((f"{len(theories)} theory files", [*python, "tools/check_texts.py", *theories]))
+        # [WHY] The type checker also accepts forms that the documented syntax does not have.
+        checks.append(("the syntax of the theory files", [*python, "tools/peg.py", "docs/reference/syntaxes/grammars/obt.peg", *theories]))
     checks += [(t, [*python, "-m", "unittest", "discover", "-s", "tests", "-p", f"{t}.py"]) for t in QUICK + tests]
     if args.list:
         print("\n".join([name for name, _ in checks] + [f"  {t}" for t in theories] + [f"left to the gate: {n}" for n in left]))
