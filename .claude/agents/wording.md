@@ -51,7 +51,7 @@ an ordinary text.
 | Text | Change it in |
 |---|---|
 | Pages of the website under `generated/`, a system's folder, `glossary/`, `decisions/`, `papers/`, `costs/` | Their sources here: a generated file names them in its first comment. Never in the generated file |
-| Other pages of the website | The page. A page listed in `PAGES` of its `tools/interface_translations.py` is translated once a month: a changed text is shown in English until then, so change those texts only for a real gain |
+| Other pages of the website | The page. A page listed in `PAGES` of `obeliskproofassistant.github.io/tools/interface_translations.py` is translated once a month: a changed text is shown in English until then, so change those texts only for a real gain |
 | Papers, rules, models, syntaxes | The `.tex` file; its PDF is built again with the next full run |
 | The book and its guide (repository foundations) | The `.tex` file, only what is printed: not comments or `\iffalse` parts |
 | `docs/reference/plain_words.txt`, comments in `texts/` | There, only the sentences; a sentence "in plain words" says exactly what its formula says |
