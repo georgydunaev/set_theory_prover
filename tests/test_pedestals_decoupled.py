@@ -25,8 +25,7 @@ ALONE = {
     "BASE": ["base/base_pedestal.ML"],
     "NBGT": ["nbgt/nbgt_pedestal.ML"],
     "MKTDS": ["mktds/mktds_pedestal.ML"],
-    "MKTD3": ["mktd3/pedestal/dependent_%s.ML" % part for part in
-              ("syntax", "substitution", "reduction", "definitions", "eval", "typechecker")],
+    "MKTD3": ["mktd3/pedestal/mktd3_pedestal.ML"],
 }
 END = "PEDESTAL_ALONE_END"
 
@@ -42,9 +41,9 @@ class TestPedestalsDecoupled(unittest.TestCase):
                     self.assertTrue(g.startswith(own + more), "%s: %s loads %s" % (name, f, g))
 
     def test_mktd3_list_is_complete(self):
-        self.assertEqual(sorted(ALONE["MKTD3"]),
-                         sorted(f for f in layout.tracked()
-                                if f.startswith("mktd3/pedestal/") and f.endswith(".ML")))
+        [load_file], files = ALONE["MKTD3"], layout.tracked()
+        self.assertEqual(sorted([load_file, *layout.loads(load_file, files)]),
+                         sorted(f for f in files if f.startswith("mktd3/pedestal/") and f.endswith(".ML")))
 
     def test_compile_alone(self):
         for name, files in ALONE.items():
