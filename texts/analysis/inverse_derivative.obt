@@ -50,7 +50,7 @@ Schema inverse_linear (L : Fun K E F) (J : Fun K F E) (l : IsLinear K E F L) (i 
     : IsLinear K F E J :=
   (both
     (Forall (x y : Vec F) -> J (x +_F y) =_E J x +_E J y)
-    (Forall (c : Scalar) (x : Vec F) -> J (c *_F x) =_E c *_E J x)
+    (Forall (c : Scalar) (x : Vec F) -> J (c x) =_E c \Scaling_E J x)
     (fn (x y : Vec F) =>
       (calc J (x +_F y)
         =_E J (L (J x +_E J y))
@@ -60,12 +60,12 @@ Schema inverse_linear (L : Fun K E F) (J : Fun K F E) (l : IsLinear K E F L) (i 
             in Vec F
         =_E J x +_E J y          by (snd i) (J x +_E J y)))
     (fn (c : Scalar) (x : Vec F) =>
-      (calc J (c *_F x)
-        =_E J (L (c *_E J x))
-            by sym (calc L (c *_E J x)
-              =_F c *_F L (J x)  by ((snd l) c) (J x)
-              =_F c *_F x        by (fst i) x) in Vec F
-        =_E c *_E J x          by (snd i) (c *_E J x)))) ;
+      (calc J (c x)
+        =_E J (L (c \Scaling_E J x))
+            by sym (calc L (c \Scaling_E J x)
+              =_F c \Scaling_F L (J x)  by ((snd l) c) (J x)
+              =_F c x        by (fst i) x) in Vec F
+        =_E c \Scaling_E J x          by (snd i) (c \Scaling_E J x)))) ;
 # |v| <= b |L(v)|, if |J(w)| <= b |w|
 Schema inverse_lower (L : Fun K E F) (J : Fun K F E) (i : InverseMaps K E F L J) (b : Scalar)
     (h : BoundedBy K F E J b) (v : Vec E) : |v|_E <= b * |L v|_F :=
@@ -265,7 +265,7 @@ Schema difference_linear (M L : Fun K E F) (h : IsLinear K E F M) (l : IsLinear 
     : IsLinear K E F (mapDifference K E F M L) :=
   (both
     (Forall (x y : Vec E) -> M (x +_E y) -_F L (x +_E y) =_F M x -_F L x +_F (M y -_F L y))
-    (Forall (c : Scalar) (x : Vec E) -> M (c *_E x) -_F L (c *_E x) =_F c *_F (M x -_F L x))
+    (Forall (c : Scalar) (x : Vec E) -> M (c x) -_F L (c x) =_F c \Scaling_F (M x -_F L x))
     (fn (x y : Vec E) =>
       (calc M (x +_E y) -_F L (x +_E y)
         =_F M x +_F M y -_F (L x +_F L y)
@@ -273,11 +273,11 @@ Schema difference_linear (M L : Fun K E F) (h : IsLinear K E F M) (l : IsLinear 
               (((fst l) x) y))
         =_F M x -_F L x +_F (M y -_F L y)  by group_sum_sub (vecs F) (M x) (M y) (L x) (L y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc M (c *_E x) -_F L (c *_E x)
-        =_F c *_F M x -_F c *_F L x
-            by (group_sub_eq (vecs F) (M (c *_E x)) (c *_F M x) (L (c *_E x)) (c *_F L x) (((snd h) c) x)
+      (calc M (c x) -_F L (c x)
+        =_F c \Scaling_F M x -_F c \Scaling_F L x
+            by (group_sub_eq (vecs F) (M (c x)) (c \Scaling_F M x) (L (c x)) (c \Scaling_F L x) (((snd h) c) x)
               (((snd l) c) x))
-        =_F c *_F (M x -_F L x)      by sym scaled_sub K F c (M x) (L x)))) ;
+        =_F c \Scaling_F (M x -_F L x)      by sym scaled_sub K F c (M x) (L x)))) ;
 
 End ;
 

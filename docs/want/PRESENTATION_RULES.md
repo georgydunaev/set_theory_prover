@@ -105,6 +105,8 @@ Give each published resource one URL. When moving or replacing it, update caller
   2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link to its symbol page;
   the ASCII form is text in the file, and `js/formula_display.js` gives it the links of the Unicode form (decision `mktd1/ascii`).
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
+- The outlines of the libraries print the operations of a structure as signs: `x + y`, `-x`, `|x|`, `x ≤ y`, `0`, and `c ⋅ x` for a number times a vector
+  (Morty, 2026-12-30; decision `mktd3/scaling`). The sign links to the operation and its tooltip names the structure. The definition of an operation shows its name.
 - Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
   `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets

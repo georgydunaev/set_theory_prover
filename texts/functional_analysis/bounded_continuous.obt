@@ -134,20 +134,20 @@ Schema bound_from_small (T : Fun K E F) (l : IsLinear K E F T) (m d : Scalar) (p
           (ring_one_right Ring (inv m * |x|_E))
           (fmul_le K (m * inv (|x|_E) * |T x|_F) 1 (inv m * |x|_E)
             (fmul_nonneg K (inv m) (|x|_E) (fst (finv_pos K m p)) (norm_nonneg K E x))
-            (fle_eq K (|T (m * inv (|x|_E) *_E x)|_F) (m * inv (|x|_E) * |T x|_F) 1 1
-              (calc |T (m * inv (|x|_E) *_E x)|_F
-                = |m * inv (|x|_E) *_F T x|_F
-                    by (norm_eq K F (T (m * inv (|x|_E) *_E x)) (m * inv (|x|_E) *_F T x)
-                      (((snd l) (m * inv (|x|_E))) x)) at |T (m * inv (|x|_E) *_E x)|_F
+            (fle_eq K (|T ((m * inv (|x|_E)) x)|_F) (m * inv (|x|_E) * |T x|_F) 1 1
+              (calc |T ((m * inv (|x|_E)) x)|_F
+                = |m * inv (|x|_E) \Scaling_F T x|_F
+                    by (norm_eq K F (T ((m * inv (|x|_E)) x)) (m * inv (|x|_E) \Scaling_F T x)
+                      (((snd l) (m * inv (|x|_E))) x)) at |T ((m * inv (|x|_E)) x)|_F
                 = m * inv (|x|_E) * |T x|_F
                     by (norm_scaled_nonneg K F (m * inv (|x|_E)) (T x)
                       (fst (fmul_pos K m (inv (|x|_E)) p (finv_pos K (|x|_E) q)))))
               (refl 1)
               (fst
-                ((h (m * inv (|x|_E) *_E x))
-                  (flt_eq K m (|m * inv (|x|_E) *_E x|_E) d d
-                    (eq_sym Scalar (|m * inv (|x|_E) *_E x|_E) m
-                      (calc |m * inv (|x|_E) *_E x|_E
+                ((h ((m * inv (|x|_E)) x))
+                  (flt_eq K m (|(m * inv (|x|_E)) x|_E) d d
+                    (eq_sym Scalar (|(m * inv (|x|_E)) x|_E) m
+                      (calc |(m * inv (|x|_E)) x|_E
                         = m * inv (|x|_E) * |x|_E
                             by (norm_scaled_nonneg K E (m * inv (|x|_E)) x
                               (fst (fmul_pos K m (inv (|x|_E)) p (finv_pos K (|x|_E) q))))

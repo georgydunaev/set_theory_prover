@@ -20,21 +20,21 @@ open inner_signs E ;
 
 # The operator x -> <z, x> u: its values are multiples of u.
 # Example: in R^2, z = (1, 0) and u = (0, 1) give (x1, x2) -> (0, x1).
-abbrevTerm alongVector (z u : Vec) : Operator E := (fn (x : Vec) => inner z x * u) ;
+abbrevTerm alongVector (z u : Vec) : Operator E := (fn (x : Vec) => inner z x \Scaling u) ;
 # |<z, x> u| <= |z| |x| |u|
 Schema along_norm (n : Map (vectors E) R) (nq : NormOf E n) (z x u : Vec)
-    : n (inner z x * u) <=_Reals n z *_Reals n x *_Reals n u :=
-  (fle_of_square_le Reals (n (inner z x * u)) (n z *_Reals n x *_Reals n u)
+    : n (inner z x \Scaling u) <=_Reals n z *_Reals n x *_Reals n u :=
+  (fle_of_square_le Reals (n (inner z x \Scaling u)) (n z *_Reals n x *_Reals n u)
     (fmul_nonneg Reals (n z *_Reals n x) (n u)
       (fmul_nonneg Reals (n z) (n x) (snd (nq z)) (snd (nq x)))
       (snd (nq u)))
     (fle_eq Reals
       (sqabs (inner z x) *_Reals (n u *_Reals n u))
-      (n (inner z x * u) *_Reals n (inner z x * u))
+      (n (inner z x \Scaling u) *_Reals n (inner z x \Scaling u))
       (n z *_Reals n x *_Reals (n z *_Reals n x) *_Reals (n u *_Reals n u))
       (n z *_Reals n x *_Reals n u *_Reals (n z *_Reals n x *_Reals n u))
       (eq_sym (rel (ring Reals))
-        (n (inner z x * u) *_Reals n (inner z x * u))
+        (n (inner z x \Scaling u) *_Reals n (inner z x \Scaling u))
         (sqabs (inner z x) *_Reals (n u *_Reals n u))
         (inner_scaled_square E n nq (inner z x) u))
       (ring_mul_medial (ring Reals) (n z *_Reals n x) (n z *_Reals n x) (n u) (n u))
@@ -52,9 +52,9 @@ Schema along_complex_linear (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec
     (fn (x y : el (vecs (normedFrom E n nq))) =>
       (eq_trans (el (vecs (normedFrom E n nq)))
         ((alongVector E z u) (gadd (vecs (normedFrom E n nq)) x y))
-        ((inner z x +_C inner z y) * u)
+        ((inner z x +_C inner z y) \Scaling u)
         (gadd (vecs (normedFrom E n nq)) ((alongVector E z u) x) ((alongVector E z u) y))
-        (eq_map Complex Vec (c. c * u)
+        (eq_map Complex Vec (c. c \Scaling u)
           (inner z (gadd (vecs (normedFrom E n nq)) x y))
           (inner z x +_C inner z y)
           (ip_add_right E z x y))
@@ -62,9 +62,9 @@ Schema along_complex_linear (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec
     (fn (c : rel (cf_ring (field_of E))) (x : el (vecs (normedFrom E n nq))) =>
       (eq_trans (el (vecs (normedFrom E n nq)))
         ((alongVector E z u) (((scale_of E) c) x))
-        (c *_C inner z x * u)
+        (c *_C inner z x \Scaling u)
         (((scale_of E) c) ((alongVector E z u) x))
-        (eq_map Complex Vec (d. d * u) (inner z (((scale_of E) c) x)) (c *_C inner z x)
+        (eq_map Complex Vec (d. d \Scaling u) (inner z (((scale_of E) c) x)) (c *_C inner z x)
           (ip_scale_right E c z x))
         ((((fst (snd (inner_complex_scaling E n nq))) c) (inner z x)) u)))) ;
 Schema along_linear (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
@@ -108,7 +108,7 @@ Schema along_bounded (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
         (along_norm E n nq z x u)))) ;
 # |<z, z> u| = |z|^2 |u|
 Schema along_itself (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
-    : Id (rel (ring Reals)) (n (inner z z * u)) (n z *_Reals n z *_Reals n u) :=
+    : Id (rel (ring Reals)) (n (inner z z \Scaling u)) (n z *_Reals n z *_Reals n u) :=
   (inner_scaled_norm E n nq (inner z z) (n z *_Reals n z)
     (fmul_nonneg Reals (n z) (n z) (snd (nq z)) (snd (nq z)))
     (eq_sym (rel (ring Reals)) (sqabs (inner z z))
@@ -162,16 +162,16 @@ abbrevType UnitBallPoint (n : Map (vectors E) R) := (Sigma (y : Vec) * n y <=_Re
 # Counterexample: the quarter turn T(x1, x2) = (-x2, x1) on R^2.
 abbrevFm IsSymmetricOperator (T : Operator E) := Adjoint (vectors E) C (form_of E) T T ;
 Schema symmetric_pointwise (n : Map (vectors E) R) (nq : NormOf E n) (T : Operator E) (s : IsSymmetricOperator E T)
-    (u x y : Vec) (h : n y <=_Reals 1_R) : n (inner (T y) x * u) <=_Reals n (T x) *_Reals n u :=
-  (fle_eq Reals (n (((form_of E) y) (T x) * u)) (n (inner (T y) x * u)) (1_R *_Reals n (T x) *_Reals n u)
+    (u x y : Vec) (h : n y <=_Reals 1_R) : n (inner (T y) x \Scaling u) <=_Reals n (T x) *_Reals n u :=
+  (fle_eq Reals (n (((form_of E) y) (T x) \Scaling u)) (n (inner (T y) x \Scaling u)) (1_R *_Reals n (T x) *_Reals n u)
     (n (T x) *_Reals n u)
-    (eq_map Complex Real (c. n (c * u)) (((form_of E) y) (T x)) (inner (T y) x)
+    (eq_map Complex Real (c. n (c \Scaling u)) (((form_of E) y) (T x)) (inner (T y) x)
       (eq_sym Complex (inner (T y) x) (((form_of E) y) (T x)) ((s y) x)))
     (eq_map (el (additive (ring Reals))) (el (additive (ring Reals))) (c. c *_Reals n u)
       (1_R *_Reals n (T x))
       (n (T x))
       (rone_left (ring Reals) (n (T x))))
-    (fle_trans Reals (n (((form_of E) y) (T x) * u)) (n y *_Reals n (T x) *_Reals n u)
+    (fle_trans Reals (n (((form_of E) y) (T x) \Scaling u)) (n y *_Reals n (T x) *_Reals n u)
       (1_R *_Reals n (T x) *_Reals n u)
       (along_norm E n nq y (T x) u)
       (fmul_le_right Reals (n y *_Reals n (T x)) (1_R *_Reals n (T x)) (n u) (snd (nq u))
@@ -196,7 +196,7 @@ Schema bounded_from_vector (n : Map (vectors E) R) (nq : NormOf E n) (H : Hilber
                   (eq_sym (rel (ring Reals)) r (norm (normedFrom E n nq) (T y)) (snd j))
                   (refl (C *_Reals finv Reals (n u)))
                   (square_absorbed Reals (n (T y)) (n u) u0 C (fst c)
-                    (fle_eq Reals (n (inner (T y) (T y) * u)) (n (T y) *_Reals n (T y) *_Reals n u)
+                    (fle_eq Reals (n (inner (T y) (T y) \Scaling u)) (n (T y) *_Reals n (T y) *_Reals n u)
                       (C *_Reals n (T y))
                       (C *_Reals n (T y))
                       (along_itself E n nq (T y) u)

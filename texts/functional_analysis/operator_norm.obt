@@ -153,8 +153,8 @@ Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 # |c x| = c |x| for c >= 0
-Schema norm_scaled_nonneg (c : Scalar) (x : Vec E) (p : 0 <= c) : |c *_E x|_E = c * |x|_E :=
-  calc |c *_E x|_E
+Schema norm_scaled_nonneg (c : Scalar) (x : Vec E) (p : 0 <= c) : |c x|_E = c * |x|_E :=
+  calc |c x|_E
     = |c| * |x|_E  by norm_scaled K E c x
     = c * |x|_E    by fabs_of_nonneg K c p ;
 
@@ -165,11 +165,11 @@ open normed_signs K ;
 
 # |T(x/|x|)| = |T x|/|x|
 Schema operator_on_unit (T : Fun K E F) (l : IsLinear K E F T) (x : Vec E) (p : 0 < |x|_E)
-    : |T (inv (|x|_E) *_E x)|_F = inv (|x|_E) * |T x|_F :=
-  calc |T (inv (|x|_E) *_E x)|_F
-    = |inv (|x|_E) *_F T x|_F
-        by norm_eq K F (T (inv (|x|_E) *_E x)) (inv (|x|_E) *_F T x) (((snd l) (inv (|x|_E))) x)
-        at |T (inv (|x|_E) *_E x)|_F
+    : |T (inv (|x|_E) \Scaling_E x)|_F = inv (|x|_E) * |T x|_F :=
+  calc |T (inv (|x|_E) \Scaling_E x)|_F
+    = |inv (|x|_E) \Scaling_F T x|_F
+        by norm_eq K F (T (inv (|x|_E) \Scaling_E x)) (inv (|x|_E) \Scaling_F T x) (((snd l) (inv (|x|_E))) x)
+        at |T (inv (|x|_E) \Scaling_E x)|_F
     = inv (|x|_E) * |T x|_F    by norm_scaled_nonneg K F (inv (|x|_E)) (T x) (fst (finv_pos K (|x|_E) p)) ;
 
 Schema unit_bound (T : Fun K E F) (l : IsLinear K E F T) (b : Scalar)
@@ -186,15 +186,15 @@ Schema unit_bound (T : Fun K E F) (l : IsLinear K E F T) (b : Scalar)
           (fquot_mul K (|T x|_F) (|x|_E) p)
           (refl (b * |x|_E))
           (fmul_le_right K (fquot K (|T x|_F) (|x|_E)) b (|x|_E) (norm_nonneg K E x)
-            (fle_eq K (|T (inv (|x|_E) *_E x)|_F) (fquot K (|T x|_F) (|x|_E)) b b
-              (calc |T (inv (|x|_E) *_E x)|_F
+            (fle_eq K (|T (inv (|x|_E) \Scaling_E x)|_F) (fquot K (|T x|_F) (|x|_E)) b b
+              (calc |T (inv (|x|_E) \Scaling_E x)|_F
                 = inv (|x|_E) * |T x|_F      by operator_on_unit K E F T l x p
                 = fquot K (|T x|_F) (|x|_E)  by rmul_comm Ring (inv (|x|_E)) (|T x|_F))
               (refl b)
-              ((h (|T (inv (|x|_E) *_E x)|_F))
-                (in_unit_image K E F T (inv (|x|_E) *_E x)
-                  (fle_of_eq K (|inv (|x|_E) *_E x|_E) 1
-                    (calc |inv (|x|_E) *_E x|_E
+              ((h (|T (inv (|x|_E) \Scaling_E x)|_F))
+                (in_unit_image K E F T (inv (|x|_E) \Scaling_E x)
+                  (fle_of_eq K (|inv (|x|_E) \Scaling_E x|_E) 1
+                    (calc |inv (|x|_E) \Scaling_E x|_E
                       = inv (|x|_E) * |x|_E  by norm_scaled_nonneg K E (inv (|x|_E)) x (fst (finv_pos K (|x|_E) p))
                       = 1                    by finv_left K (|x|_E) (fpos_ne_zero K (|x|_E) p)))))))))
       (fzero_or_pos K (|x|_E) (norm_nonneg K E x)))) ;
@@ -239,7 +239,7 @@ abbrevTerm operatorSum (T S : Fun K E F) : Fun K E F := (fn (x : Vec E) => T x +
 
 # The map x -> a T x, for a number a.
 # Example: for a = 2 and T x = 3 x it is x -> 6 x.
-abbrevTerm operatorMultiple (a : Scalar) (T : Fun K E F) : Fun K E F := (fn (x : Vec E) => a *_F T x) ;
+abbrevTerm operatorMultiple (a : Scalar) (T : Fun K E F) : Fun K E F := (fn (x : Vec E) => a \Scaling_F T x) ;
 
 Schema sum_bound (T S : Fun K E F) (n m : Scalar) (h : BoundedBy K E F T n) (k : BoundedBy K E F S m)
     : BoundedBy K E F (operatorSum K E F T S) (n + m) :=
@@ -262,8 +262,8 @@ Schema operator_norm_triangle (T S : Fun K E F) (lT : IsLinear K E F T) (lS : Is
 Schema multiple_bound (a : Scalar) (T : Fun K E F) (n : Scalar) (h : BoundedBy K E F T n)
     : BoundedBy K E F (operatorMultiple K E F a T) (|a| * n) :=
   (fn (x : Vec E) =>
-    (fle_eq K (|a| * |T x|_F) (|a *_F T x|_F) (|a| * (n * |x|_E)) (|a| * n * |x|_E)
-      (eq_sym Scalar (|a *_F T x|_F) (|a| * |T x|_F) (norm_scaled K F a (T x)))
+    (fle_eq K (|a| * |T x|_F) (|a \Scaling_F T x|_F) (|a| * (n * |x|_E)) (|a| * n * |x|_E)
+      (eq_sym Scalar (|a \Scaling_F T x|_F) (|a| * |T x|_F) (norm_scaled K F a (T x)))
       (eq_sym Scalar (|a| * n * |x|_E) (|a| * (n * |x|_E)) (rmul_assoc Ring (|a|) n (|x|_E)))
       (fmul_le K (|T x|_F) (n * |x|_E) (|a|) (fabs_nonneg K a) (h x)))) ;
 
@@ -280,13 +280,13 @@ Schema bound_of_multiple (a : Scalar) (T : Fun K E F) (c : Scalar) (p : 0 < |a|)
       (calc inv (|a|) * (c * |x|_E)
         = inv (|a|) * c * |x|_E    by sym rmul_assoc Ring (inv (|a|)) c (|x|_E)
         = fquot K c (|a|) * |x|_E  by rmul_comm Ring (inv (|a|)) c)
-      (fle_eq K (inv (|a|) * |a *_F T x|_F) (fquot K (|a| * |T x|_F) (|a|)) (inv (|a|) * (c * |x|_E))
+      (fle_eq K (inv (|a|) * |a \Scaling_F T x|_F) (fquot K (|a| * |T x|_F) (|a|)) (inv (|a|) * (c * |x|_E))
         (inv (|a|) * (c * |x|_E))
-        (calc inv (|a|) * |a *_F T x|_F
+        (calc inv (|a|) * |a \Scaling_F T x|_F
           = inv (|a|) * (|a| * |T x|_F)    by norm_scaled K F a (T x)
           = fquot K (|a| * |T x|_F) (|a|)  by rmul_comm Ring (inv (|a|)) (|a| * |T x|_F))
         (refl (inv (|a|) * (c * |x|_E)))
-        (fmul_le K (|a *_F T x|_F) (c * |x|_E) (inv (|a|)) (fst (finv_pos K (|a|) p)) (h x))))) ;
+        (fmul_le K (|a \Scaling_F T x|_F) (c * |x|_E) (inv (|a|)) (fst (finv_pos K (|a|) p)) (h x))))) ;
 
 # |a T| = |a| |T|
 Schema operator_norm_multiple (a : Scalar) (T : Fun K E F) (l : IsLinear K E F T) (n : Scalar)

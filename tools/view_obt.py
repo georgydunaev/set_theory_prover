@@ -19,8 +19,8 @@ import sys
 import unicodedata
 
 # A string is one piece: the \n in it is no Greek letter.
-TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?P<word>\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
-                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|≠|/=|<=|[():;.*|<=+/-])|(?P<space>\s+)|(?P<other>.)")
+TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?P<word>(?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
+                   r"|(?P<mark>\\Scaling|\|-|:=|->|=>|=COMP=|≠|/=|<=|[():;.*|<=+/-])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
@@ -30,7 +30,7 @@ BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm"
 # local notation (tools/theory_notation.py): words that are names in a block without `calc` or `where`
 PROOF_WORDS = {"calc", "by", "sym", "at", "where", "and"}
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡",
-           "<=": "≤", "/=": "≠"}
+           "<=": "≤", "/=": "≠", "\\Scaling": "⋅"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {
@@ -58,8 +58,8 @@ def read_tokens(text):
         first = i == start
         if first and word in BLOCK_WORDS:
             code[i][2] = BLOCK_WORDS[word]
-            # let x + y := ..., let - x := ... and let |x| := ... declare a sign, no name
-            sign = word == "let" and (at(i + 1) in ("-", "|") or i + 2 < len(code) and code[i + 2][0] == "mark" and at(i + 2) != ":=")
+            # let x + y := ..., let - x := ..., let |x| := ... and let (c : A) \Scaling (x : B) := ... declare a sign, no name
+            sign = word == "let" and (at(i + 1) in ("-", "|", "(") or i + 2 < len(code) and code[i + 2][0] == "mark" and at(i + 2) != ":=")
             if i + 1 < len(code) and word not in ("Section", "open", "End") and not sign:
                 code[i + 1][2] = "name"
             section = None

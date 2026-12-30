@@ -66,10 +66,10 @@ Schema vectors_differences (B : Form (vectors E) C) (s : IsSesquilinear E B) : K
 
 Schema vectors_multiples (B : Form (vectors E) C) (s : IsSesquilinear E B) : KeepsMultiples E (VectorsOf E B) :=
   (fn (c : Complex) (x z : Vec) (u : ((VectorsOf E B) x) z) (y : Vec) =>
-    (calc (B (c * x)) y
+    (calc (B (c x)) y
       =_C conj c *_C (B x) y    by (((fst (snd (snd s))) c) x) y
       =_C conj c *_C inner z y  by u y
-      =_C inner (c * z) y       by sym ip_scale_left E c z y)) ;
+      =_C inner (c z) y       by sym ip_scale_left E c z y)) ;
 
 End ;
 
@@ -257,12 +257,12 @@ Schema inverse_linear (T : Operator E) (l : IsLinear E T) (S : Operator E) (i : 
               = x + y              by group_add_eq (vectors E) (T (S x)) x (T (S y)) y ((fst i) x) ((fst i) y))
         = S x + S y          by (snd i) (S x + S y)))
     (fn (c : Complex) (x : Vec) =>
-      (calc S (c * x)
-        = S (T (c * S x))
-            by sym (calc T (c * S x)
-              = c * T (S x)  by ((snd l) c) (S x)
-              = c * x        by (fst i) x)
-        = c * S x          by (snd i) (c * S x)))) ;
+      (calc S (c x)
+        = S (T (c \Scaling S x))
+            by sym (calc T (c \Scaling S x)
+              = c \Scaling T (S x)  by ((snd l) c) (S x)
+              = c x        by (fst i) x)
+        = c \Scaling S x          by (snd i) (c \Scaling S x)))) ;
 
 # |S y|^2 <= (1/c^2) |y|^2
 Schema solution_bound (B : Form (vectors E) C) (c : Real) (k : Coercive E B c) (S : Operator E)

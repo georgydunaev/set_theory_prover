@@ -220,10 +220,10 @@ abbrevFm LineBound (F : NormedSpace K) (f M : Fun K E F) (C : Scalar) (x v : Vec
 Schema line_distance (x v : Vec E) (s t : Scalar)
     : |(lineThrough K E x v) t -_E (lineThrough K E x v) s|_E = |t - s| * |v|_E :=
   calc |(lineThrough K E x v) t -_E (lineThrough K E x v) s|_E
-    = |(t - s) *_E v|_E
+    = |(t - s) v|_E
         by (norm_eq K E
           ((lineThrough K E x v) t -_E (lineThrough K E x v) s)
-          ((t - s) *_E v)
+          ((t - s) v)
           (line_difference K E x v s t)) at |(lineThrough K E x v) t -_E (lineThrough K E x v) s|_E
     = |t - s| * |v|_E    by norm_scaled K E (t - s) v ;
 Schema line_bound_transitive (F : NormedSpace K) (f M : Fun K E F) (l : IsLinear K E F M) (C : Scalar) (x v : Vec E)
@@ -337,7 +337,7 @@ Schema line_bound_near (F : NormedSpace K) (f M : Fun K E F) (l : IsLinear K E F
 
 # x + 1 (x' - x) = x'
 Schema line_end (x x' : Vec E) : (lineThrough K E x (x' -_E x)) 1 =_E x' :=
-  calc x +_E 1 *_E (x' -_E x)
+  calc x +_E 1 (x' -_E x)
     =_E x +_E (x' -_E x)  by one_scaled K E (x' -_E x)
     =_E x'                by group_add_sub (vecs E) x x' ;
 

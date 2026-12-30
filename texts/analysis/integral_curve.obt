@@ -387,7 +387,7 @@ Schema started_times (Q(d : Scalar)(s : Scalar)(t : Scalar) : prop) (s t : Scala
           (fle_add_nonneg K (s + v) (t - s - v) (fsub_nonneg K v (t - s) l)))))) ;
 Schema started_velocity (E : NormedSpace K) (X A : Path K E) (s t C : Scalar) (h : HasVelocity K E X A s t C)
     : HasVelocity K E (startedAt K E s X) (startedAt K E s A) 0 (t - s) C :=
-  started_times K (d. u. v. |X v -_E X u -_E d *_E A u|_E <= d * (C * d + 0)) s t h ;
+  started_times K (d. u. v. |X v -_E X u -_E d \Scaling_E A u|_E <= d * (C * d + 0)) s t h ;
 Schema started_first (s : Scalar) : s + 0 = s := group_zero_right Group s ;
 Schema started_last (s t : Scalar) : s + (t - s) = t :=
   calc s + (t - s)
@@ -735,10 +735,10 @@ Schema time_back_linear : IsLinear K (fieldNormed K) (fieldNormed K) (timeBack K
     (Forall (c x : Scalar) -> -(c * x) = c * (-x))
     (fn (x y : Scalar) => group_neg_add Group x y)
     (fn (c x : Scalar) => eq_sym Scalar (c * (-x)) (-(c * x)) (ring_mul_neg Ring c x))) ;
-Schema multiple_of_negative (E : NormedSpace K) (v : Vec E) (w : Scalar) : (-w) *_E v =_E w *_E (-_E v) :=
-  calc (-w) *_E v
-    =_E -_E (w *_E v)  by neg_scaled K E w v
-    =_E w *_E (-_E v)  by sym scaled_neg K E w v ;
+Schema multiple_of_negative (E : NormedSpace K) (v : Vec E) (w : Scalar) : (-w) v =_E w (-_E v) :=
+  calc (-w) v
+    =_E -_E (w v)  by neg_scaled K E w v
+    =_E w (-_E v)  by sym scaled_neg K E w v ;
 Schema reversed_derivative (E : NormedSpace K) (X : Path K E) (u : Scalar) (v : Vec E)
     (h : IsDerivative K (fieldNormed K) E X (-u) (multiples K E v))
     : IsDerivative K (fieldNormed K) E (reversed K E X) u (multiples K E (-_E v)) :=

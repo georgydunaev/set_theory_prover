@@ -16,51 +16,51 @@ open inner_signs E ;
 # ---- the laws of a vector space ----
 
 # (a + b) x = a x + b x
-Schema scale_sum_of_scalars (a b : Complex) (x : Vec) : (a +_C b) * x = a * x + b * x :=
+Schema scale_sum_of_scalars (a b : Complex) (x : Vec) : (a +_C b) x = a x + b x :=
   (separates_right (vectors E) C (form_of E) (fst (snd (fst (space_laws E))))
     (snd (snd (snd (snd (snd (fst (space_laws E)))))))
-    ((a +_C b) * x)
-    (a * x + b * x)
-    (w. (calc inner w ((a +_C b) * x)
+    ((a +_C b) x)
+    (a x + b x)
+    (w. (calc inner w ((a +_C b) x)
         =_C (a +_C b) *_C inner w x              by ip_scale_right E (a +_C b) w x
         =_C a *_C inner w x +_C b *_C inner w x  by ring_distrib_right (cf_ring (field_of E)) a b (inner w x)
-        =_C inner w (a * x) +_C inner w (b * x)
-            by (eq_map2 Complex Complex Complex (u. v. u +_C v) (a *_C inner w x) (inner w (a * x))
+        =_C inner w (a x) +_C inner w (b x)
+            by (eq_map2 Complex Complex Complex (u. v. u +_C v) (a *_C inner w x) (inner w (a x))
               (b *_C inner w x)
-              (inner w (b * x))
-              (eq_sym Complex (inner w (a * x)) (a *_C inner w x) (ip_scale_right E a w x))
-              (eq_sym Complex (inner w (b * x)) (b *_C inner w x) (ip_scale_right E b w x)))
-        =_C inner w (a * x + b * x)              by sym ip_add_right E w (a * x) (b * x)))) ;
+              (inner w (b x))
+              (eq_sym Complex (inner w (a x)) (a *_C inner w x) (ip_scale_right E a w x))
+              (eq_sym Complex (inner w (b x)) (b *_C inner w x) (ip_scale_right E b w x)))
+        =_C inner w (a x + b x)              by sym ip_add_right E w (a x) (b x)))) ;
 
 # a (x + y) = a x + a y
-Schema scale_sum_of_vectors (a : Complex) (x y : Vec) : a * (x + y) = a * x + a * y :=
+Schema scale_sum_of_vectors (a : Complex) (x y : Vec) : a (x + y) = a x + a y :=
   (separates_right (vectors E) C (form_of E) (fst (snd (fst (space_laws E))))
     (snd (snd (snd (snd (snd (fst (space_laws E)))))))
-    (a * (x + y))
-    (a * x + a * y)
-    (w. (calc inner w (a * (x + y))
+    (a (x + y))
+    (a x + a y)
+    (w. (calc inner w (a (x + y))
         =_C a *_C inner w (x + y)                by ip_scale_right E a w (x + y)
         =_C a *_C (inner w x +_C inner w y)      by ip_add_right E w x y
         =_C a *_C inner w x +_C a *_C inner w y  by rdistrib (cf_ring (field_of E)) a (inner w x) (inner w y)
-        =_C inner w (a * x) +_C inner w (a * y)
-            by (eq_map2 Complex Complex Complex (u. v. u +_C v) (a *_C inner w x) (inner w (a * x))
+        =_C inner w (a x) +_C inner w (a y)
+            by (eq_map2 Complex Complex Complex (u. v. u +_C v) (a *_C inner w x) (inner w (a x))
               (a *_C inner w y)
-              (inner w (a * y))
-              (eq_sym Complex (inner w (a * x)) (a *_C inner w x) (ip_scale_right E a w x))
-              (eq_sym Complex (inner w (a * y)) (a *_C inner w y) (ip_scale_right E a w y)))
-        =_C inner w (a * x + a * y)              by sym ip_add_right E w (a * x) (a * y)))) ;
+              (inner w (a y))
+              (eq_sym Complex (inner w (a x)) (a *_C inner w x) (ip_scale_right E a w x))
+              (eq_sym Complex (inner w (a y)) (a *_C inner w y) (ip_scale_right E a w y)))
+        =_C inner w (a x + a y)              by sym ip_add_right E w (a x) (a y)))) ;
 
 # a (b x) = (a b) x
-Schema scale_product (a b : Complex) (x : Vec) : a * (b * x) = a *_C b * x :=
+Schema scale_product (a b : Complex) (x : Vec) : a (b x) = (a *_C b) x :=
   (separates_right (vectors E) C (form_of E) (fst (snd (fst (space_laws E))))
     (snd (snd (snd (snd (snd (fst (space_laws E)))))))
-    (a * (b * x))
-    (a *_C b * x)
-    (w. (calc inner w (a * (b * x))
-        =_C a *_C inner w (b * x)    by ip_scale_right E a w (b * x)
+    (a (b x))
+    ((a *_C b) x)
+    (w. (calc inner w (a (b x))
+        =_C a *_C inner w (b x)    by ip_scale_right E a w (b x)
         =_C a *_C (b *_C inner w x)  by ip_scale_right E b w x
         =_C a *_C b *_C inner w x    by sym rmul_assoc (cf_ring (field_of E)) a b (inner w x)
-        =_C inner w (a *_C b * x)    by sym ip_scale_right E (a *_C b) w x))) ;
+        =_C inner w ((a *_C b) x)    by sym ip_scale_right E (a *_C b) w x))) ;
 
 # 1 <x, x> = <x, x>
 Schema real_one_product (x : Vec) : complex 1_R *_C inner x x =_C inner x x :=
@@ -71,28 +71,28 @@ Schema real_one_product (x : Vec) : complex 1_R *_C inner x x =_C inner x x :=
     =_C inner x x                           by square_real E x ;
 
 # <x, 1 x - x> = 0
-Schema real_one_defect (x : Vec) : inner x (complex 1_R * x - x) =_C 0_C :=
-  calc inner x (complex 1_R * x - x)
-    =_C inner x (complex 1_R * x) -_C inner x x
-        by group_hom_sub (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s) (complex 1_R * x) x
+Schema real_one_defect (x : Vec) : inner x (complex 1_R \Scaling x - x) =_C 0_C :=
+  calc inner x (complex 1_R \Scaling x - x)
+    =_C inner x (complex 1_R \Scaling x) -_C inner x x
+        by group_hom_sub (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s) (complex 1_R \Scaling x) x
     =_C complex 1_R *_C inner x x -_C inner x x  by ip_scale_right E (complex 1_R) x x
     =_C inner x x -_C inner x x                  by real_one_product E x
     =_C 0_C                                      by group_neg_right (additive (cf_ring (field_of E))) (inner x x) ;
 
 # 1 x = x
-Schema scale_one (x : Vec) : complex 1_R * x = x :=
-  (group_sub_zero (vectors E) (complex 1_R * x) x
-    (ip_definite E (complex 1_R * x - x)
-      (calc inner (complex 1_R * x - x) (complex 1_R * x - x)
-        =_C inner (complex 1_R * x) (complex 1_R * x - x) -_C inner x (complex 1_R * x - x)
-            by (group_hom_sub (vectors E) C (r. inner r (complex 1_R * x - x))
-              (r. s. ip_add_left E r s (complex 1_R * x - x))
-              (complex 1_R * x)
+Schema scale_one (x : Vec) : complex 1_R \Scaling x = x :=
+  (group_sub_zero (vectors E) (complex 1_R \Scaling x) x
+    (ip_definite E (complex 1_R \Scaling x - x)
+      (calc inner (complex 1_R \Scaling x - x) (complex 1_R \Scaling x - x)
+        =_C inner (complex 1_R \Scaling x) (complex 1_R \Scaling x - x) -_C inner x (complex 1_R \Scaling x - x)
+            by (group_hom_sub (vectors E) C (r. inner r (complex 1_R \Scaling x - x))
+              (r. s. ip_add_left E r s (complex 1_R \Scaling x - x))
+              (complex 1_R \Scaling x)
               x)
-        =_C conj (complex 1_R) *_C inner x (complex 1_R * x - x) -_C inner x (complex 1_R * x - x)
-            by ip_scale_left E (complex 1_R) x (complex 1_R * x - x)
+        =_C conj (complex 1_R) *_C inner x (complex 1_R \Scaling x - x) -_C inner x (complex 1_R \Scaling x - x)
+            by ip_scale_left E (complex 1_R) x (complex 1_R \Scaling x - x)
         =_C conj (complex 1_R) *_C 0_C -_C 0_C
-            by (eq_map Complex Complex (u. conj (complex 1_R) *_C u -_C u) (inner x (complex 1_R * x - x)) 0_C
+            by (eq_map Complex Complex (u. conj (complex 1_R) *_C u -_C u) (inner x (complex 1_R \Scaling x - x)) 0_C
               (real_one_defect E x))
         =_C 0_C +_C 0_C
             by (eq_map2 Complex Complex Complex (h'. k'. h' +_C k') (conj (complex 1_R) *_C 0_C) 0_C (-_C 0_C)
@@ -216,10 +216,10 @@ Schema modulus_of_real (a : Real) : sqabs (complex a) =_R a *_R a :=
 Schema scalar_times_square (c : Complex) (y : Vec) (h : sqabs c =_R 0_R) : c *_C complex (sqnorm y) =_C 0_C :=
   calc c *_C complex (sqnorm y)
     =_C c *_C inner y y  by square_real E y
-    =_C inner y (c * y)  by sym ip_scale_right E c y y
+    =_C inner y (c y)  by sym ip_scale_right E c y y
     =_C inner y 0
-        by (square_definite E (c * y)
-          (calc sqnorm (c * y)
+        by (square_definite E (c y)
+          (calc sqnorm (c y)
             =_R sqabs c *_R sqnorm y  by square_scale E c y
             =_R 0_R *_R sqnorm y      by h
             =_R 0_R                   by ring_zero_mul (ring Reals) (sqnorm y))) in Vec
@@ -254,7 +254,7 @@ Schema product_zero (x y : Vec) (h : sqabs (inner x y) =_R 0_R) : inner x y =_C 
         =_C 0_C        by group_hom_zero (vectors E) C (r. inner x r) (r. s. ip_add_right E x r s)))
     (d. (scalar_zero E (inner x y) y h
         (calc complex 1_R *_C inner x y
-          =_C inner x (complex 1_R * y)  by sym ip_scale_right E (complex 1_R) x y
+          =_C inner x (complex 1_R \Scaling y)  by sym ip_scale_right E (complex 1_R) x y
           =_C inner x y                  by scale_one E y in Vec)
         d))
     (feq_or_ne Reals (sqnorm y) 0_R)) ;

@@ -404,7 +404,7 @@ Schema any_by_sums (m : ScalingOn Z E) (l : ComplexScaling Z E m) (c d : Complex
 Schema any_by_products (m : ScalingOn Z E) (l : ComplexScaling Z E m) (c d : Complex) (x : Vec E)
     : (m (c *_Z d)) x =_E (m c) ((m d) x) := (((fst (snd l)) c) d) x ;
 Schema any_by_reals (m : ScalingOn Z E) (l : ComplexScaling Z E m) (r : Scalar) (x : Vec E)
-    : (m (complex r)) x =_E r *_E x := ((fst (snd (snd l))) r) x ;
+    : (m (complex r)) x =_E r x := ((fst (snd (snd l))) r) x ;
 Schema any_norms (m : ScalingOn Z E) (l : ComplexScaling Z E m) (c : Complex) (x : Vec E)
     : |(m c) x|_E * |(m c) x|_E = sqabs c * (|x|_E * |x|_E) := ((snd (snd (snd l))) c) x ;
 
@@ -423,7 +423,7 @@ Schema scaling_by_products (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexS
     (c d : ComplexPairs K) (x : Vec E) : (M (cmul K c d)) x =_E (M c) ((M d) x) :=
   any_by_products (ComplexNumbers K) E M l c d x ;
 Schema scaling_by_reals (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexScaling (ComplexNumbers K) E M)
-    (r : Scalar) (x : Vec E) : (M (cof K r)) x =_E r *_E x := any_by_reals (ComplexNumbers K) E M l r x ;
+    (r : Scalar) (x : Vec E) : (M (cof K r)) x =_E r x := any_by_reals (ComplexNumbers K) E M l r x ;
 Schema scaling_norms (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexScaling (ComplexNumbers K) E M)
     (c : ComplexPairs K) (x : Vec E) : |(M c) x|_E * |(M c) x|_E = csquare K c * (|x|_E * |x|_E) :=
   any_norms (ComplexNumbers K) E M l c x ;
@@ -447,7 +447,7 @@ Schema space_of_scaling (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexScal
       (fn (c d : ComplexPairs K) (x : Vec E) => scaling_by_products K E M l c d x)
       (fn (x : Vec E) =>
         (calc (M (cof K 1)) x
-          =_E 1 *_E x  by scaling_by_reals K E M l 1 x
+          =_E 1 x  by scaling_by_reals K E M l 1 x
           =_E x        by one_scaled K E x)))) ;
 
 # |T x|^2 <= (B |x|)^2 for all x; T takes the vectors of E to complex numbers.
@@ -510,9 +510,9 @@ Schema complex_norm_sublinear (M : Scaling (ComplexGroup K) (vecs E)) (l : Compl
     (fst (norm_sublinear K E B B0))
     (fn (c : Scalar) (c0 : 0 <= c) (x : Vec E) =>
       (calc B * |(M (cof K c)) x|_E
-        = B * |c *_E x|_E
-            by (eq_map (el Group) (el Group) (z. B * z) (|(M (cof K c)) x|_E) (|c *_E x|_E)
-              (norm_eq K E ((M (cof K c)) x) (c *_E x) (scaling_by_reals K E M l c x)))
+        = B * |c x|_E
+            by (eq_map (el Group) (el Group) (z. B * z) (|(M (cof K c)) x|_E) (|c x|_E)
+              (norm_eq K E ((M (cof K c)) x) (c x) (scaling_by_reals K E M l c x)))
             at B * |(M (cof K c)) x|_E
         = c * (B * |x|_E)  by (((snd (norm_sublinear K E B B0)) c) c0) x))) ;
 
@@ -563,7 +563,7 @@ Schema complex_from_bounded (M : Scaling (ComplexGroup K) (vecs E)) (l : Complex
         (fst (fst b))
         (fn (c : Scalar) (x : Vec E) =>
           (calc L ((M (cof K c)) x)
-            = L (c *_E x)  by scaling_by_reals K E M l c x in Vec E
+            = L (c x)  by scaling_by_reals K E M l c x in Vec E
             = c * L x      by ((snd (fst b)) c) x))))) ;
 
 End ;
@@ -620,14 +620,14 @@ Schema complex_is_real_subspace (M : Scaling (ComplexGroup K) (vecs E)) (l : Com
   (both (U 0_E)
     (Both
       (Forall (x y : Vec E) (h : U x) (k : U y) -> U (x +_E y))
-      (Forall (c : Scalar) (x : Vec E) (h : U x) -> U (c *_E x)))
+      (Forall (c : Scalar) (x : Vec E) (h : U x) -> U (c x)))
     (fst u)
     (both
       (Forall (x y : Vec E) (h : U x) (k : U y) -> U (x +_E y))
-      (Forall (c : Scalar) (x : Vec E) (h : U x) -> U (c *_E x))
+      (Forall (c : Scalar) (x : Vec E) (h : U x) -> U (c x))
       (fst (snd u))
       (fn (c : Scalar) (x : Vec E) (h : U x) =>
-        (transport (Vec E) (z. U z) ((M (cof K c)) x) (c *_E x) (scaling_by_reals K E M l c x)
+        (transport (Vec E) (z. U z) ((M (cof K c)) x) (c x) (scaling_by_reals K E M l c x)
           ((((snd (snd u)) (cof K c)) x) h))))) ;
 
 # T(x) = 0 for each x of the set U.
@@ -723,16 +723,16 @@ Schema real_part_bounded (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexSca
         (Id (Vec (fieldNormed K)) ((realPart K (vecs E) T) (x +_E y))
           (gadd (vecs (fieldNormed K)) ((realPart K (vecs E) T) x) ((realPart K (vecs E) T) y))))
       (Forall (c : Scalar) (x : Vec E) ->
-        (Id (Vec (fieldNormed K)) ((realPart K (vecs E) T) (c *_E x))
+        (Id (Vec (fieldNormed K)) ((realPart K (vecs E) T) (c x))
           (scaled (fieldNormed K) c ((realPart K (vecs E) T) x))))
       (fn (x y : Vec E) => same_real_part K (T (x +_E y)) (cadd K (T x) (T y)) (((fst (fst b)) x) y))
       (fn (c : Scalar) (x : Vec E) =>
-        (eq_trans (Vec (fieldNormed K)) ((realPart K (vecs E) T) (c *_E x)) (re K (cmul K (cof K c) (T x)))
+        (eq_trans (Vec (fieldNormed K)) ((realPart K (vecs E) T) (c x)) (re K (cmul K (cof K c) (T x)))
           (scaled (fieldNormed K) c ((realPart K (vecs E) T) x))
-          (same_real_part K (T (c *_E x)) (cmul K (cof K c) (T x))
-            (eq_trans (ComplexPairs K) (T (c *_E x)) (T ((M (cof K c)) x)) (cmul K (cof K c) (T x))
-              (eq_map (Vec E) (ComplexPairs K) (z. T z) (c *_E x) ((M (cof K c)) x)
-                (eq_sym (Vec E) ((M (cof K c)) x) (c *_E x) (scaling_by_reals K E M l c x)))
+          (same_real_part K (T (c x)) (cmul K (cof K c) (T x))
+            (eq_trans (ComplexPairs K) (T (c x)) (T ((M (cof K c)) x)) (cmul K (cof K c) (T x))
+              (eq_map (Vec E) (ComplexPairs K) (z. T z) (c x) ((M (cof K c)) x)
+                (eq_sym (Vec E) ((M (cof K c)) x) (c x) (scaling_by_reals K E M l c x)))
               (((snd (fst b)) (cof K c)) x)))
           (calc c * re K (T x) + (-(0 * im K (T x)))
             = re K (T x) * c

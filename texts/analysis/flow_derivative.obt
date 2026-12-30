@@ -24,7 +24,7 @@ abbrevFm LinearBelow (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar) :=
 Schema velocity_same (Z A B : Path K E) (a b C : Scalar) (e : SamePath K E A B a b) (h : HasVelocity K E Z A a b C)
     : HasVelocity K E Z B a b C :=
   (on_times_same K E
-    (x. y. s. t. |Z t -_E Z s -_E (t - s) *_E x|_E <= (t - s) * (C * (t - s) + 0))
+    (x. y. s. t. |Z t -_E Z s -_E (t - s) \Scaling_E x|_E <= (t - s) * (C * (t - s) + 0))
     A
     B
     a
@@ -55,7 +55,7 @@ Schema linear_multiple (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar) (d
     b
     (|c| * C)
     (fn (u : Scalar) (l : 0 <= u) (m : u <= b) =>
-      (eq_sym (Vec E) ((D (X u)) (c *_E V u)) (c *_E (D (X u)) (V u))
+      (eq_sym (Vec E) ((D (X u)) (c \Scaling_E V u)) (c \Scaling_E (D (X u)) (V u))
         (((snd (fst ((d (X u)) (((i u) l) m)))) c) (V u))))
     (velocity_scaled K E c V (fieldAlong K E D X V) 0 b C h)) ;
 

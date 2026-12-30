@@ -7,12 +7,13 @@ EQSUB   =_[A-Za-z0-9']+
 PLUSSUB \+_[A-Za-z0-9']+
 NEGSUB  -_[A-Za-z0-9']+
 MULSUB  [*/]_[A-Za-z0-9']+
+SCALING \\Scaling(_[A-Za-z0-9']+)?(?![A-Za-z])
 BARSUB  \|_[A-Za-z0-9']+
 MARK    :=|->|=>|=COMP=|\|-|<=|[():;.*|<=+/-]
 STRING  "([^"\\\n]|\\["\\n])*"
 NUM     [0-9]+
 REASON  [a-z]+(-[a-z]+)+
-NAME    (\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'{])|[A-Za-z0-9_']+
+NAME    ((?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'{])|[A-Za-z0-9_']+
 %syntax
 file      <- use* block* end
 use       <- 'use' STRING ';'
@@ -48,13 +49,14 @@ names     <- 'where' meaning ('and' meaning)*
 let       <- 'let' meaning ';'
 open      <- 'open' NAME atom* ';'
 meaning   <- ('-' / NEGSUB) NAME ':=' expr / '|' NAME ('|' / BARSUB) ':=' expr
+           / '(' NAME ':' expr ')' SCALING '(' NAME ':' expr ')' ':=' expr
            / NAME ('=' / relation / '+' / PLUSSUB / '-' / NEGSUB / EQSUB / '*' / '/' / MULSUB) NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
 group     <- '(' NAME+ ':' expr ')' / '(' NAME ('(' NAME ':' expr ')')+ ':' expr ')'
 relation  <- NOTEQ / '<=' / '<' / RELSUB
 expr      <- 'calc' sum step+ / sum (('=' / EQSUB / relation) sum)?
 step      <- ('=' / EQSUB) sum 'by' 'sym'? apply ('at' sum)? ('in' apply)?
 sum       <- (('-' / NEGSUB) apply / product) (('+' / PLUSSUB / '-' / NEGSUB) product)*
-product   <- apply (('*' / '/' / MULSUB) apply)*
+product   <- apply (('*' / '/' / MULSUB / SCALING) apply)*
 apply     <- ('|' sum ('|' / BARSUB) / atom) operand*
 operand   <- '(' (NAME '.')+ expr ')' / atom
 atom      <- NUM / STRING / !('where' / 'and' / 'by' / 'at' / 'in') NAME / '(' (quantifier / expr) ')'

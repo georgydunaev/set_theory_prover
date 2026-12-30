@@ -16,24 +16,24 @@ Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 abbrevTerm scaledValues (F : NormedSpace K) (c : Scalar) (f : Fun K E F) : Fun K E F :=
-  (fn (x : Vec E) => c *_F f x) ;
-abbrevTerm multiplyBy (c : Scalar) : Fun K E E := (fn (x : Vec E) => c *_E x) ;
-Schema multiply_swap (c d : Scalar) (x : Vec E) : c *_E (d *_E x) =_E d *_E (c *_E x) :=
-  calc c *_E (d *_E x)
-    =_E c * d *_E x      by sym mul_scaled K E c d x
-    =_E d *_E (c *_E x)
-        by sym (calc d *_E (c *_E x)
-          =_E d * c *_E x  by sym mul_scaled K E d c x
-          =_E c * d *_E x  by rmul_comm Ring d c in Scalar) ;
+  (fn (x : Vec E) => c \Scaling_F f x) ;
+abbrevTerm multiplyBy (c : Scalar) : Fun K E E := (fn (x : Vec E) => c x) ;
+Schema multiply_swap (c d : Scalar) (x : Vec E) : c (d x) =_E d (c x) :=
+  calc c (d x)
+    =_E (c * d) x      by sym mul_scaled K E c d x
+    =_E d (c x)
+        by sym (calc d (c x)
+          =_E (d * c) x  by sym mul_scaled K E d c x
+          =_E (c * d) x  by rmul_comm Ring d c in Scalar) ;
 Schema multiply_bounded_linear (c : Scalar) : BoundedLinear K E E (multiplyBy K E c) :=
   (both (IsLinear K E E (multiplyBy K E c)) (Bounded K E E (multiplyBy K E c))
     (both
-      (Forall (x y : Vec E) -> c *_E (x +_E y) =_E c *_E x +_E c *_E y)
-      (Forall (d : Scalar) (x : Vec E) -> c *_E (d *_E x) =_E d *_E (c *_E x))
+      (Forall (x y : Vec E) -> c (x +_E y) =_E c x +_E c y)
+      (Forall (d : Scalar) (x : Vec E) -> c (d x) =_E d (c x))
       (fn (x y : Vec E) => scaled_add K E c x y)
       (fn (d : Scalar) (x : Vec E) => multiply_swap K E c d x))
     (bounded K E E (multiplyBy K E c) (|c|)
-      (fn (x : Vec E) => fle_of_eq K (|c *_E x|_E) (|c| * |x|_E) (norm_scaled K E c x)))) ;
+      (fn (x : Vec E) => fle_of_eq K (|c x|_E) (|c| * |x|_E) (norm_scaled K E c x)))) ;
 Schema multiple_class (F : NormedSpace K) (W : Sets (Vec E)) (k : Nat) (c : Scalar) (f : Fun K E F)
     (h : IsC K E F W k f) : IsC K E F W k (scaledValues K E F c f) :=
   class_linear_after K E F F W k (multiplyBy K F c) (multiply_bounded_linear K F c) f h ;
@@ -63,7 +63,7 @@ Schema tangent_smooth (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNormOpe
 
 # ---- variations for all vectors ----
 
-abbrevTerm shrink (h : Scalar) (v : Vec E) : Vec E := shareOf K (|v|_E) h *_E v ;
+abbrevTerm shrink (h : Scalar) (v : Vec E) : Vec E := shareOf K (|v|_E) h \Scaling_E v ;
 abbrevTerm growBack (h : Scalar) (v : Vec E) : Scalar := partOf K h (|v|_E + 1) ;
 Schema shrink_small (h : Scalar) (p : 0 < h) (v : Vec E) : |shrink K E h v|_E <= h :=
   (fle_eq K (shareOf K (|v|_E) h * |v|_E) (|shrink K E h v|_E) h h
@@ -71,16 +71,16 @@ Schema shrink_small (h : Scalar) (p : 0 < h) (v : Vec E) : |shrink K E h v|_E <=
       (norm_scaled_pos K E (shareOf K (|v|_E) h) v (share_pos K (|v|_E) h (norm_nonneg K E v) p)))
     (refl h)
     (share_times K (|v|_E) h (norm_nonneg K E v) p)) ;
-Schema shrink_undone (h : Scalar) (p : 0 < h) (v : Vec E) : v =_E growBack K E h v *_E shrink K E h v :=
+Schema shrink_undone (h : Scalar) (p : 0 < h) (v : Vec E) : v =_E growBack K E h v \Scaling_E shrink K E h v :=
   (scaled_back K E v (growBack K E h v) (shareOf K (|v|_E) h)
     (parts_undo K (|v|_E + 1) (fsuccessor_pos K (|v|_E) (norm_nonneg K E v)) h p)) ;
 Schema variation_value_multiple (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar)
     (d : LinearBelow K E D S L) (b : Scalar) (p : Vec E) (c : Scalar) (v w : Vec E)
-    (h : VariationValue K E F D S b p v w) : VariationValue K E F D S b p (c *_E v) (c *_E w) :=
+    (h : VariationValue K E F D S b p v w) : VariationValue K E F D S b p (c v) (c w) :=
   (exists_elim
     (X. i. (exists_elim
         (C. j. (exists_elim
-            (q. f. (variation_value K E F D S b p (c *_E v) (c *_E w) X C q (fst f)
+            (q. f. (variation_value K E F D S b p (c v) (c w) X C q (fst f)
                 (variation_multiple K E D S L d X b (fst (snd (fst f))) c v w (snd f))))
             j))
         i))
@@ -90,12 +90,12 @@ Schema variation_exists (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)
     (e : (Forall (v : Vec E) (n : |v|_E <= h) -> (Exists (z' : PairOf K E E) * TangentValue K E F D S b (vpair K E E p v) z')))
     (v : Vec E) : (Exists (w : Vec E) * VariationValue K E F D S b p v w) :=
   (exists_elim
-    (z'. t. (exists_intro (w. VariationValue K E F D S b p v w) (growBack K E h v *_E snd z')
+    (z'. t. (exists_intro (w. VariationValue K E F D S b p v w) (growBack K E h v \Scaling_E snd z')
         (transport (Vec E)
-          (z. VariationValue K E F D S b p z (growBack K E h v *_E snd z'))
-          (growBack K E h v *_E shrink K E h v)
+          (z. VariationValue K E F D S b p z (growBack K E h v \Scaling_E snd z'))
+          (growBack K E h v \Scaling_E shrink K E h v)
           v
-          (eq_sym (Vec E) v (growBack K E h v *_E shrink K E h v) (shrink_undone K E h h0 v))
+          (eq_sym (Vec E) v (growBack K E h v \Scaling_E shrink K E h v) (shrink_undone K E h h0 v))
           (variation_value_multiple K E F D S L d b p (growBack K E h v) (shrink K E h v) (snd z')
             (snd (tangent_flow_value K E F D S b (vpair K E E p (shrink K E h v)) z' t))))))
     ((e (shrink K E h v)) (shrink_small K E h h0 v))) ;
@@ -448,10 +448,10 @@ Schema variations_class (P : Sets (Vec E)) (o : IsNormOpen K E P) (k : Nat) (I :
       (along K E E E I v)
       (fn (p : Vec E) (n : P p) =>
         (eq_sym (Vec E) ((I p) v)
-          (growBack K E h v *_E (I p) (shrink K E h v))
+          (growBack K E h v \Scaling_E (I p) (shrink K E h v))
           (calc (I p) v
-            =_E (I p) (growBack K E h v *_E shrink K E h v)  by shrink_undone K E h h0 v
-            =_E growBack K E h v *_E (I p) (shrink K E h v)
+            =_E (I p) (growBack K E h v \Scaling_E shrink K E h v)  by shrink_undone K E h h0 v
+            =_E growBack K E h v \Scaling_E (I p) (shrink K E h v)
                 by ((snd ((l p) n)) (growBack K E h v)) (shrink K E h v))))
       (multiple_class K E E P k (growBack K E h v) (along K E E E I (shrink K E h v))
         ((c (shrink K E h v)) (shrink_small K E h h0 v))))) ;

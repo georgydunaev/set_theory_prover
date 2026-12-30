@@ -114,10 +114,10 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema scaled_eq (E : NormedSpace K) (s t : Scalar) (e : s = t) (x y : Vec E) (i : x =_E y) : s *_E x =_E t *_E y :=
-  calc s *_E x
-    =_E t *_E x  by e in Scalar
-    =_E t *_E y  by i ;
+Schema scaled_eq (E : NormedSpace K) (s t : Scalar) (e : s = t) (x y : Vec E) (i : x =_E y) : s x =_E t y :=
+  calc s x
+    =_E t x  by e in Scalar
+    =_E t y  by i ;
 
 End ;
 

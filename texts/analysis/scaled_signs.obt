@@ -5,10 +5,10 @@ use "normed_space.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema scaled_neg (c : Scalar) (x : Vec E) : c *_E (-_E x) =_E -_E (c *_E x) :=
-  group_hom_neg (vecs E) (vecs E) (z. c *_E z) (x. y. scaled_add K E c x y) x ;
-Schema neg_scaled (c : Scalar) (x : Vec E) : (-c) *_E x =_E -_E (c *_E x) :=
-  group_hom_neg Group (vecs E) (z. z *_E x) (a. b. add_scaled K E a b x) c ;
+Schema scaled_neg (c : Scalar) (x : Vec E) : c (-_E x) =_E -_E (c x) :=
+  group_hom_neg (vecs E) (vecs E) (z. c \Scaling_E z) (x. y. scaled_add K E c x y) x ;
+Schema neg_scaled (c : Scalar) (x : Vec E) : (-c) x =_E -_E (c x) :=
+  group_hom_neg Group (vecs E) (z. z \Scaling_E x) (a. b. add_scaled K E a b x) c ;
 Schema vector_left_comm (x y z : Vec E) : x +_E (y +_E z) =_E y +_E (x +_E z) :=
   calc x +_E (y +_E z)
     =_E x +_E y +_E z    by sym gassoc (vecs E) x y z

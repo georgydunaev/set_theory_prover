@@ -301,7 +301,7 @@ Schema applies_field (E G : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K 
       (timesMap K E G u (along K E (fieldNormed K) G A 1))
       (applyTo K E (fieldNormed K) G A u)
       (fn (x : Vec E) (w : W x) =>
-        eq_sym (Vec G) ((A x) (u x)) (u x *_G (A x) 1) (linear_at_one K G (A x) ((l x) w) (u x)))
+        eq_sym (Vec G) ((A x) (u x)) (u x \Scaling_G (A x) 1) (linear_at_one K G (A x) ((l x) w) (u x)))
       (class_times K E G W k u (along K E (fieldNormed K) G A 1) h (c 1)))) ;
 
 End ;

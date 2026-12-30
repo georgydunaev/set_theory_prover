@@ -63,9 +63,9 @@ Schema bound_from_one (G : NormedSpace K) (L : Fun K (fieldNormed K) G) (l : IsL
     (fle_eq K (|L 1|_G * |t|) (|L t|_G) (e * |t|) (e * |t|)
       (calc |L 1|_G * |t|
         = |t| * |L 1|_G  by rmul_comm Ring (|L 1|_G) (|t|)
-        = |t *_G L 1|_G  by sym norm_scaled K G t (L 1)
+        = |t \Scaling_G L 1|_G  by sym norm_scaled K G t (L 1)
         = |L t|_G
-            by norm_eq K G (t *_G L 1) (L t) (eq_sym (Vec G) (L t) (t *_G L 1) (linear_at_one K G L l t)) at |t *_G L 1|_G)
+            by norm_eq K G (t \Scaling_G L 1) (L t) (eq_sym (Vec G) (L t) (t \Scaling_G L 1) (linear_at_one K G L l t)) at |t \Scaling_G L 1|_G)
       (refl (e * |t|))
       (fmul_le_right K (|L 1|_G) e (|t|) (fabs_nonneg K t) h))) ;
 Schema uniform_field (E G : NormedSpace K) (W : Sets (Vec E)) : UniformFor K E (fieldNormed K) G W :=

@@ -56,14 +56,14 @@ Schema near_sum (E : NormedSpace K) (d e : Scalar) (x x' y y' : Vec E) (h : IsNe
     (fle_add_both K (|x -_E x'|_E) d (|y -_E y'|_E) e h k)) ;
 # |c x - c y| = |c| |x - y|
 Schema near_scaled (E : NormedSpace K) (c e : Scalar) (x y : Vec E) (h : IsNear K E e x y)
-    : IsNear K E (|c| * e) (c *_E x) (c *_E y) :=
-  (fle_eq K (|c| * |x -_E y|_E) (|c *_E x -_E c *_E y|_E) (|c| * e) (|c| * e)
+    : IsNear K E (|c| * e) (c x) (c y) :=
+  (fle_eq K (|c| * |x -_E y|_E) (|c x -_E c y|_E) (|c| * e) (|c| * e)
     (calc |c| * |x -_E y|_E
-      = |c *_E (x -_E y)|_E      by sym norm_scaled K E c (x -_E y)
-      = |c *_E x -_E c *_E y|_E
-          by (norm_eq K E (c *_E (x -_E y)) (c *_E x -_E c *_E y)
-            (group_hom_sub (vecs E) (vecs E) (z. c *_E z) (z. w. scaled_add K E c z w) x y))
-          at |c *_E (x -_E y)|_E)
+      = |c (x -_E y)|_E      by sym norm_scaled K E c (x -_E y)
+      = |c x -_E c y|_E
+          by (norm_eq K E (c (x -_E y)) (c x -_E c y)
+            (group_hom_sub (vecs E) (vecs E) (z. c \Scaling_E z) (z. w. scaled_add K E c z w) x y))
+          at |c (x -_E y)|_E)
     (refl (|c| * e))
     (fmul_le K (|x -_E y|_E) e (|c|) (fabs_nonneg K c) h)) ;
 # x = y if |x - y| <= e for all e > 0
@@ -125,12 +125,12 @@ Schema share_times (a e : Scalar) (h : 0 <= a) (p : 0 < e) : shareOf K a e * a <
   fst (fquotient_small K (a + 1) e a (fsuccessor_pos K a h) p (fabove K a 1 (fzero_lt_one K))) ;
 
 Schema limit_of_scaled (E : NormedSpace K) (c : Scalar) (u : NormSequence K E) (x : Vec E) (h : HasLimit K E u x)
-    : HasLimit K E (fn (n : Nat) => c *_E u n) (c *_E x) :=
+    : HasLimit K E (fn (n : Nat) => c \Scaling_E u n) (c x) :=
   (fn (e : Scalar) (p : 0 < e) =>
     (eventually_map
       (n. IsNear K E (shareOf K (|c|) e) (u n) x)
-      (n. IsNear K E e (c *_E u n) (c *_E x))
-      (n. b. (fle_trans K (|c *_E u n -_E c *_E x|_E) (|c| * shareOf K (|c|) e) e
+      (n. IsNear K E e (c \Scaling_E u n) (c x))
+      (n. b. (fle_trans K (|c \Scaling_E u n -_E c x|_E) (|c| * shareOf K (|c|) e) e
           (near_scaled K E c (shareOf K (|c|) e) (u n) x b)
           (fle_eq K (shareOf K (|c|) e * |c|) (|c| * shareOf K (|c|) e) e e
             (rmul_comm Ring (shareOf K (|c|) e) (|c|))

@@ -860,67 +860,67 @@ open normed_signs K ;
 
 abbrevTerm backwards (B : Path K E) : Path K E := (fn (u : Scalar) => -_E B (-u)) ;
 Schema backwards_error (x y u v : Vec E) (d : Scalar)
-    : d *_E (v -_E u) -_E (y -_E x -_E d *_E u) =_E x -_E y -_E d *_E (-_E v) :=
-  calc d *_E (v -_E u) -_E (y -_E x -_E d *_E u)
-    =_E d *_E v +_E (x +_E (-_E y))
-        by (calc d *_E (v -_E u) +_E (-_E (y -_E x -_E d *_E u))
-          =_E -_E (d *_E u) +_E d *_E v +_E (-_E (y -_E x -_E d *_E u))
+    : d (v -_E u) -_E (y -_E x -_E d u) =_E x -_E y -_E d (-_E v) :=
+  calc d (v -_E u) -_E (y -_E x -_E d u)
+    =_E d v +_E (x +_E (-_E y))
+        by (calc d (v -_E u) +_E (-_E (y -_E x -_E d u))
+          =_E -_E (d u) +_E d v +_E (-_E (y -_E x -_E d u))
               by (eq_map (Vec E) (Vec E)
-                (hole. hole +_E (-_E (y -_E x -_E d *_E u)))
-                (d *_E (v -_E u))
-                (-_E (d *_E u) +_E d *_E v)
-                (calc d *_E (v -_E u)
-                  =_E d *_E (-_E u +_E v)        by gcomm (vecs E) v (-_E u)
-                  =_E d *_E (-_E u) +_E d *_E v  by scaled_add K E d (-_E u) v
-                  =_E -_E (d *_E u) +_E d *_E v  by scaled_neg K E d u))
-              at d *_E (v -_E u) +_E (-_E (y -_E x -_E d *_E u))
-          =_E -_E (d *_E u) +_E d *_E v +_E (d *_E u +_E (x +_E (-_E y)))
+                (hole. hole +_E (-_E (y -_E x -_E d u)))
+                (d (v -_E u))
+                (-_E (d u) +_E d v)
+                (calc d (v -_E u)
+                  =_E d (-_E u +_E v)        by gcomm (vecs E) v (-_E u)
+                  =_E d (-_E u) +_E d v  by scaled_add K E d (-_E u) v
+                  =_E -_E (d u) +_E d v  by scaled_neg K E d u))
+              at d (v -_E u) +_E (-_E (y -_E x -_E d u))
+          =_E -_E (d u) +_E d v +_E (d u +_E (x +_E (-_E y)))
               by (eq_map (Vec E) (Vec E)
-                (hole. -_E (d *_E u) +_E d *_E v +_E hole)
-                (-_E (y -_E x -_E d *_E u))
-                (d *_E u +_E (x +_E (-_E y)))
-                (calc -_E (y -_E x -_E d *_E u)
-                  =_E -_E (-_E (d *_E u) +_E (-_E x +_E y))
-                      by (calc y -_E x +_E (-_E (d *_E u))
-                        =_E -_E x +_E y +_E (-_E (d *_E u))
-                            by (eq_map (Vec E) (Vec E) (hole. hole +_E (-_E (d *_E u))) (y -_E x) (-_E x +_E y)
-                              (gcomm (vecs E) y (-_E x))) at y -_E x +_E (-_E (d *_E u))
-                        =_E -_E x +_E (y +_E (-_E (d *_E u)))  by gassoc (vecs E) (-_E x) y (-_E (d *_E u))
-                        =_E -_E x +_E (-_E (d *_E u) +_E y)    by gcomm (vecs E) y (-_E (d *_E u))
-                        =_E -_E (d *_E u) +_E (-_E x +_E y)    by vector_left_comm K E (-_E x) (-_E (d *_E u)) y)
-                  =_E -_E (-_E (d *_E u)) +_E (-_E (-_E x +_E y))
-                      by group_neg_add (vecs E) (-_E (d *_E u)) (-_E x +_E y)
-                  =_E d *_E u +_E (-_E (-_E x +_E y))              by group_neg_neg (vecs E) (d *_E u)
-                  =_E d *_E u +_E (x +_E (-_E y))
-                      by (eq_map (Vec E) (Vec E) (hole. d *_E u +_E hole) (-_E (-_E x +_E y)) (x +_E (-_E y))
+                (hole. -_E (d u) +_E d v +_E hole)
+                (-_E (y -_E x -_E d u))
+                (d u +_E (x +_E (-_E y)))
+                (calc -_E (y -_E x -_E d u)
+                  =_E -_E (-_E (d u) +_E (-_E x +_E y))
+                      by (calc y -_E x +_E (-_E (d u))
+                        =_E -_E x +_E y +_E (-_E (d u))
+                            by (eq_map (Vec E) (Vec E) (hole. hole +_E (-_E (d u))) (y -_E x) (-_E x +_E y)
+                              (gcomm (vecs E) y (-_E x))) at y -_E x +_E (-_E (d u))
+                        =_E -_E x +_E (y +_E (-_E (d u)))  by gassoc (vecs E) (-_E x) y (-_E (d u))
+                        =_E -_E x +_E (-_E (d u) +_E y)    by gcomm (vecs E) y (-_E (d u))
+                        =_E -_E (d u) +_E (-_E x +_E y)    by vector_left_comm K E (-_E x) (-_E (d u)) y)
+                  =_E -_E (-_E (d u)) +_E (-_E (-_E x +_E y))
+                      by group_neg_add (vecs E) (-_E (d u)) (-_E x +_E y)
+                  =_E d u +_E (-_E (-_E x +_E y))              by group_neg_neg (vecs E) (d u)
+                  =_E d u +_E (x +_E (-_E y))
+                      by (eq_map (Vec E) (Vec E) (hole. d u +_E hole) (-_E (-_E x +_E y)) (x +_E (-_E y))
                         (calc -_E (-_E x +_E y)
                           =_E -_E (-_E x) +_E (-_E y)  by group_neg_add (vecs E) (-_E x) y
                           =_E x +_E (-_E y)            by group_neg_neg (vecs E) x))
-                      at d *_E u +_E (-_E (-_E x +_E y))))
-              at -_E (d *_E u) +_E d *_E v +_E (-_E (y -_E x -_E d *_E u))
-          =_E -_E (d *_E u) +_E (d *_E v +_E (d *_E u +_E (x +_E (-_E y))))
-              by gassoc (vecs E) (-_E (d *_E u)) (d *_E v) (d *_E u +_E (x +_E (-_E y)))
-          =_E -_E (d *_E u) +_E (d *_E u +_E (d *_E v +_E (x +_E (-_E y))))
-              by (eq_map (Vec E) (Vec E) (hole. -_E (d *_E u) +_E hole)
-                (d *_E v +_E (d *_E u +_E (x +_E (-_E y))))
-                (d *_E u +_E (d *_E v +_E (x +_E (-_E y))))
-                (vector_left_comm K E (d *_E v) (d *_E u) (x +_E (-_E y))))
-              at -_E (d *_E u) +_E (d *_E v +_E (d *_E u +_E (x +_E (-_E y))))
-          =_E -_E (d *_E u) +_E d *_E u +_E (d *_E v +_E (x +_E (-_E y)))
-              by sym gassoc (vecs E) (-_E (d *_E u)) (d *_E u) (d *_E v +_E (x +_E (-_E y)))
-          =_E 0_E +_E (d *_E v +_E (x +_E (-_E y)))                         by gneg_left (vecs E) (d *_E u)
-          =_E d *_E v +_E (x +_E (-_E y))
-              by gzero_left (vecs E) (d *_E v +_E (x +_E (-_E y))))
-    =_E x -_E y -_E d *_E (-_E v)
-        by sym (calc x -_E y +_E (-_E (d *_E (-_E v)))
-          =_E x +_E (-_E y) +_E d *_E v
-              by (eq_map (Vec E) (Vec E) (hole. x +_E (-_E y) +_E hole) (-_E (d *_E (-_E v))) (d *_E v)
-                (calc -_E (d *_E (-_E v))
-                  =_E -_E (-_E (d *_E v))  by scaled_neg K E d v
-                  =_E d *_E v              by group_neg_neg (vecs E) (d *_E v)))
-          =_E x +_E (-_E y +_E d *_E v)    by gassoc (vecs E) x (-_E y) (d *_E v)
-          =_E x +_E (d *_E v +_E (-_E y))  by gcomm (vecs E) (-_E y) (d *_E v)
-          =_E d *_E v +_E (x +_E (-_E y))  by vector_left_comm K E x (d *_E v) (-_E y)) ;
+                      at d u +_E (-_E (-_E x +_E y))))
+              at -_E (d u) +_E d v +_E (-_E (y -_E x -_E d u))
+          =_E -_E (d u) +_E (d v +_E (d u +_E (x +_E (-_E y))))
+              by gassoc (vecs E) (-_E (d u)) (d v) (d u +_E (x +_E (-_E y)))
+          =_E -_E (d u) +_E (d u +_E (d v +_E (x +_E (-_E y))))
+              by (eq_map (Vec E) (Vec E) (hole. -_E (d u) +_E hole)
+                (d v +_E (d u +_E (x +_E (-_E y))))
+                (d u +_E (d v +_E (x +_E (-_E y))))
+                (vector_left_comm K E (d v) (d u) (x +_E (-_E y))))
+              at -_E (d u) +_E (d v +_E (d u +_E (x +_E (-_E y))))
+          =_E -_E (d u) +_E d u +_E (d v +_E (x +_E (-_E y)))
+              by sym gassoc (vecs E) (-_E (d u)) (d u) (d v +_E (x +_E (-_E y)))
+          =_E 0_E +_E (d v +_E (x +_E (-_E y)))                         by gneg_left (vecs E) (d u)
+          =_E d v +_E (x +_E (-_E y))
+              by gzero_left (vecs E) (d v +_E (x +_E (-_E y))))
+    =_E x -_E y -_E d (-_E v)
+        by sym (calc x -_E y +_E (-_E (d (-_E v)))
+          =_E x +_E (-_E y) +_E d v
+              by (eq_map (Vec E) (Vec E) (hole. x +_E (-_E y) +_E hole) (-_E (d (-_E v))) (d v)
+                (calc -_E (d (-_E v))
+                  =_E -_E (-_E (d v))  by scaled_neg K E d v
+                  =_E d v              by group_neg_neg (vecs E) (d v)))
+          =_E x +_E (-_E y +_E d v)    by gassoc (vecs E) x (-_E y) (d v)
+          =_E x +_E (d v +_E (-_E y))  by gcomm (vecs E) (-_E y) (d v)
+          =_E d v +_E (x +_E (-_E y))  by vector_left_comm K E x (d v) (-_E y)) ;
 
 End ;
 
@@ -964,19 +964,19 @@ open normed_signs K ;
 Schema backwards_step (Z B : Path K E) (C N s t : Scalar) (j : s <= t) (h : VelocityAt K E Z B C (-t) (-s))
     (sp : SpeedAt K E B N (-t) (-s)) : VelocityAt K E (reversed K E Z) (backwards K E B) (C + N) s t :=
   (norm_same_below K E
-    ((t - s) *_E (B (-s) -_E B (-t)) -_E (Z (-s) -_E Z (-t) -_E (t - s) *_E B (-t)))
-    (Z (-t) -_E Z (-s) -_E (t - s) *_E (-_E B (-s)))
+    ((t - s) \Scaling_E (B (-s) -_E B (-t)) -_E (Z (-s) -_E Z (-t) -_E (t - s) \Scaling_E B (-t)))
+    (Z (-t) -_E Z (-s) -_E (t - s) \Scaling_E (-_E B (-s)))
     ((t - s) * (N * (t - s)) + (t - s) * (C * (t - s) + 0))
     ((t - s) * ((C + N) * (t - s) + 0))
     (backwards_error K E (Z (-t)) (Z (-s)) (B (-t)) (B (-s)) (t - s))
-    (norm_difference_below K E ((t - s) *_E (B (-s) -_E B (-t)))
-      (Z (-s) -_E Z (-t) -_E (t - s) *_E B (-t))
+    (norm_difference_below K E ((t - s) \Scaling_E (B (-s) -_E B (-t)))
+      (Z (-s) -_E Z (-t) -_E (t - s) \Scaling_E B (-t))
       ((t - s) * (N * (t - s)))
       ((t - s) * (C * (t - s) + 0))
       (multiple_below K E (t - s) (fsub_nonneg K s t j) (B (-s) -_E B (-t)) (N * (t - s))
         (transport Scalar (z. |B (-s) -_E B (-t)|_E <= N * z) (-s - (-t)) (t - s) (back_duration K s t) sp))
       (transport Scalar
-        (z. |Z (-s) -_E Z (-t) -_E z *_E B (-t)|_E <= z * (C * z + 0))
+        (z. |Z (-s) -_E Z (-t) -_E z \Scaling_E B (-t)|_E <= z * (C * z + 0))
         (-s - (-t))
         (t - s)
         (back_duration K s t)
@@ -1052,15 +1052,15 @@ Schema back_maps_twice (A : TimeMaps K E) : BackMaps K E (backMaps K E A) A :=
 Schema negative_linear (f : Fun K E E) (l : IsLinear K E E f) : IsLinear K E E (fn (v : Vec E) => -_E f v) :=
   (both
     (Forall (x y : Vec E) -> -_E f (x +_E y) =_E -_E f x +_E (-_E f y))
-    (Forall (c : Scalar) (x : Vec E) -> -_E f (c *_E x) =_E c *_E (-_E f x))
+    (Forall (c : Scalar) (x : Vec E) -> -_E f (c x) =_E c \Scaling_E (-_E f x))
     (fn (x y : Vec E) =>
       (calc -_E f (x +_E y)
         =_E -_E (f x +_E f y)      by ((fst l) x) y
         =_E -_E f x +_E (-_E f y)  by group_neg_add (vecs E) (f x) (f y)))
     (fn (c : Scalar) (x : Vec E) =>
-      (calc -_E f (c *_E x)
-        =_E -_E (c *_E f x)  by ((snd l) c) x
-        =_E c *_E (-_E f x)  by sym scaled_neg K E c (f x)))) ;
+      (calc -_E f (c x)
+        =_E -_E (c \Scaling_E f x)  by ((snd l) c) x
+        =_E c \Scaling_E (-_E f x)  by sym scaled_neg K E c (f x)))) ;
 Schema negative_below (x : Vec E) (c : Scalar) (h : |x|_E <= c) : | -_E x|_E <= c :=
   transport Scalar (z. z <= c) (|x|_E) (| -_E x|_E) (eq_sym Scalar (| -_E x|_E) (|x|_E) (norm_neg K E x)) h ;
 
@@ -1208,11 +1208,11 @@ open normed_signs K ;
 
 Schema between_multiple (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N : Scalar)
     (h : TameBetween K E A a b L N) (c : Scalar) (p q : Vec E) (t : Transports K E A a b p q)
-    : Transports K E A a b (c *_E p) (c *_E q) :=
+    : Transports K E A a b (c p) (c q) :=
   (transports_same_maps K E (clampedMaps K E A a b) A a b
     (fn (u : Scalar) (i : a <= u) (j : u <= b) (v : Vec E) => clamped_same K E A a b u i j v)
-    (c *_E p)
-    (c *_E q)
+    (c p)
+    (c q)
     (transports_multiple K E (clampedMaps K E A a b) L N (clamped_tame K E A a b ab L N h) c a b p q
       (between_clamped K E A a b p q t))) ;
 Schema between_difference (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N : Scalar)
@@ -1252,7 +1252,7 @@ Schema transport_map_linear (complete : SupremumLaw K) (A : TimeMaps K E) (a b :
     : IsLinear K E E T :=
   (both
     (Forall (x y : Vec E) -> T (x +_E y) =_E T x +_E T y)
-    (Forall (c : Scalar) (x : Vec E) -> T (c *_E x) =_E c *_E T x)
+    (Forall (c : Scalar) (x : Vec E) -> T (c x) =_E c \Scaling_E T x)
     (fn (x y : Vec E) =>
       (sum_from_difference K E (T (x +_E y)) (T y) (T x)
         (between_unique em K E complete A a b ab L N h x (T (x +_E y) -_E T y) (T x)
@@ -1264,7 +1264,7 @@ Schema transport_map_linear (complete : SupremumLaw K) (A : TimeMaps K E) (a b :
             (between_difference K E A a b ab L N h (x +_E y) (T (x +_E y)) y (T y) (t (x +_E y)) (t y)))
           (t x))))
     (fn (c : Scalar) (x : Vec E) =>
-      (between_unique em K E complete A a b ab L N h (c *_E x) (T (c *_E x)) (c *_E T x) (t (c *_E x))
+      (between_unique em K E complete A a b ab L N h (c x) (T (c x)) (c \Scaling_E T x) (t (c x))
         (between_multiple K E A a b ab L N h c x (T x) (t x))))) ;
 
 End ;

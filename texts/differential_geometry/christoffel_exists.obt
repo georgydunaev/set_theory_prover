@@ -358,16 +358,16 @@ Schema change_adds (x : Vec E) (i : V x) (u v a b : Vec E)
       (change_at K E V g dg d x i v b))
     u) ;
 Schema change_scales (x : Vec E) (i : V x) (u v : Vec E) (c : Scalar) (a : Vec E)
-    : (((dg x) u) v) (c *_E a) = c * (((dg x) u) v) a :=
-  (same_changes K E V o (formValue K E g v (c *_E a))
+    : (((dg x) u) v) (c a) = c * (((dg x) u) v) a :=
+  (same_changes K E V o (formValue K E g v (c a))
     (mapAfter K E (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) c) (formValue K E g v a))
     (fn (y : Vec E) (j : V y) => ((snd (metric_linear_right K E V g m y j v)) c) a)
     x
     i
-    ((changeField K E dg v (c *_E a)) x)
+    ((changeField K E dg v (c a)) x)
     (mapAfter K E (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) c)
       ((changeField K E dg v a) x))
-    (change_at K E V g dg d x i v (c *_E a))
+    (change_at K E V g dg d x i v (c a))
     (fst
       (((linear_after_field K E (fieldNormed K) (fieldNormed K) V (multiplyBy K (fieldNormed K) c)
           (multiply_bounded_linear K (fieldNormed K) c)
@@ -388,9 +388,9 @@ Schema change_adds_first (x : Vec E) (i : V x) (u v a b : Vec E)
           (change_symmetric K E V o g m dg d x i u v a)
           (change_symmetric K E V o g m dg d x i u v b)) ;
 Schema change_scales_first (x : Vec E) (i : V x) (u v : Vec E) (c : Scalar) (a : Vec E)
-    : (((dg x) u) (c *_E a)) v = c * (((dg x) u) a) v :=
-  calc (((dg x) u) (c *_E a)) v
-    = (((dg x) u) v) (c *_E a)  by change_symmetric K E V o g m dg d x i u (c *_E a) v
+    : (((dg x) u) (c a)) v = c * (((dg x) u) a) v :=
+  calc (((dg x) u) (c a)) v
+    = (((dg x) u) v) (c a)  by change_symmetric K E V o g m dg d x i u (c a) v
     = c * (((dg x) u) v) a      by change_scales K E V o g m dg d x i u v c a
     = c * (((dg x) u) a) v
         by (eq_map (el Group) (el Group) (z. c * z) ((((dg x) u) v) a) ((((dg x) u) a) v)
@@ -712,10 +712,10 @@ Schema lowered_adds (x : Vec E) (i : V x) (u v a b : Vec E)
           ((((dg x) v) u) b)
           ((((dg x) b) u) v)) ;
 Schema lowered_scales (x : Vec E) (i : V x) (u v : Vec E) (c : Scalar) (a : Vec E)
-    : (lowered K E dg x u v) (c *_E a) = c * (lowered K E dg x u v) a :=
-  calc (lowered K E dg x u v) (c *_E a)
+    : (lowered K E dg x u v) (c a) = c * (lowered K E dg x u v) a :=
+  calc (lowered K E dg x u v) (c a)
     = half3 K (c * (((dg x) u) v) a) (c * (((dg x) v) u) a) (scaled (fieldNormed K) c ((fn (u' : Vec E) => (((dg x) u') u) v) a))
-        by (same_half3 K ((((dg x) u) v) (c *_E a)) ((((dg x) v) u) (c *_E a)) ((((dg x) (c *_E a)) u) v)
+        by (same_half3 K ((((dg x) u) v) (c a)) ((((dg x) v) u) (c a)) ((((dg x) (c a)) u) v)
           (c * (((dg x) u) v) a)
           (c * (((dg x) v) u) a)
           (scaled (fieldNormed K) c ((fn (u' : Vec E) => (((dg x) u') u) v) a))
@@ -730,7 +730,7 @@ Schema lowered_linear (x : Vec E) (i : V x) (u v : Vec E) : IsLinear K E (fieldN
       (Id (Vec (fieldNormed K)) ((lowered K E dg x u v) (x' +_E y))
         (gadd (vecs (fieldNormed K)) ((lowered K E dg x u v) x') ((lowered K E dg x u v) y))))
     (Forall (c : Scalar) (x' : Vec E) ->
-      (Id (Vec (fieldNormed K)) ((lowered K E dg x u v) (c *_E x'))
+      (Id (Vec (fieldNormed K)) ((lowered K E dg x u v) (c x'))
         (scaled (fieldNormed K) c ((lowered K E dg x u v) x'))))
     (fn (a b : Vec E) => lowered_adds K E V o g m dg d x i u v a b)
     (fn (c : Scalar) (a : Vec E) => lowered_scales K E V o g m dg d x i u v c a)) ;
@@ -763,10 +763,10 @@ Schema lowered_adds_first (x : Vec E) (i : V x) (v w a b : Vec E)
           ((((dg x) v) b) w)
           ((((dg x) w) b) v)) ;
 Schema lowered_scales_first (x : Vec E) (i : V x) (v w : Vec E) (c : Scalar) (a : Vec E)
-    : (lowered K E dg x (c *_E a) v) w = c * (lowered K E dg x a v) w :=
-  calc (lowered K E dg x (c *_E a) v) w
+    : (lowered K E dg x (c a) v) w = c * (lowered K E dg x a v) w :=
+  calc (lowered K E dg x (c a) v) w
     = half3 K (scaled (fieldNormed K) c ((fn (u : Vec E) => (((dg x) u) v) w) a)) (c * (((dg x) v) a) w) (c * (((dg x) w) a) v)
-        by (same_half3 K ((((dg x) (c *_E a)) v) w) ((((dg x) v) (c *_E a)) w) ((((dg x) w) (c *_E a)) v)
+        by (same_half3 K ((((dg x) (c a)) v) w) ((((dg x) v) (c a)) w) ((((dg x) w) (c a)) v)
           (scaled (fieldNormed K) c ((fn (u : Vec E) => (((dg x) u) v) w) a))
           (c * (((dg x) v) a) w)
           (c * (((dg x) w) a) v)
@@ -799,7 +799,7 @@ abbrevTerm combinedMap (E F : NormedSpace K) (h : Scalar) (a b c : Fun K E F) : 
   (mapAfter K E F F (multiplyBy K F h)
     (mapSum K E F (mapSum K E F a b) (mapAfter K E F F (negativeMap K F) c))) ;
 abbrevTerm combinedValue (E F : NormedSpace K) (h : Scalar) (a b c : Fun K E F) : Fun K E F :=
-  (fn (x : Vec E) => h *_F (a x +_F b x +_F (0_F -_F c x))) ;
+  (fn (x : Vec E) => h \Scaling_F (a x +_F b x +_F (0_F -_F c x))) ;
 Schema combined_value (E F : NormedSpace K) (h : Scalar) (a b c : Fun K E F)
     : Id (Fun K E F) (combinedMap K E F h a b c) (combinedValue K E F h a b c) :=
   refl (combinedValue K E F h a b c) ;
@@ -869,7 +869,7 @@ Schema form_adds (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec E)
   ((fst (metric_linear_left K E V g m x i w)) a) b ;
 Schema form_scales (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar))
     (m : IsMetric K E V g) (x : Vec E) (i : V x) (c : Scalar) (a w : Vec E)
-    : ((g x) (c *_E a)) w = c * ((g x) a) w := ((snd (metric_linear_left K E V g m x i w)) c) a ;
+    : ((g x) (c a)) w = c * ((g x) a) w := ((snd (metric_linear_left K E V g m x i w)) c) a ;
 
 End ;
 
@@ -901,15 +901,15 @@ Schema symbols_adds (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)
                     (symbol_value K E V o g m dg d T t x i b v w)))))) ;
 Schema symbols_scale (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T)
     (x : Vec E) (i : V x) (v : Vec E) (c : Scalar) (a : Vec E)
-    : (((symbols K E dg T) x) (c *_E a)) v =_E c *_E (((symbols K E dg T) x) a) v :=
-  (metric_separates K E V g m x i ((((symbols K E dg T) x) (c *_E a)) v)
-    (c *_E (((symbols K E dg T) x) a) v)
+    : (((symbols K E dg T) x) (c a)) v =_E c \Scaling_E (((symbols K E dg T) x) a) v :=
+  (metric_separates K E V g m x i ((((symbols K E dg T) x) (c a)) v)
+    (c \Scaling_E (((symbols K E dg T) x) a) v)
     (fn (w : Vec E) =>
-      (calc ((g x) ((((symbols K E dg T) x) (c *_E a)) v)) w
-        = (lowered K E dg x (c *_E a) v) w                by symbol_value K E V o g m dg d T t x i (c *_E a) v w
+      (calc ((g x) ((((symbols K E dg T) x) (c a)) v)) w
+        = (lowered K E dg x (c a) v) w                by symbol_value K E V o g m dg d T t x i (c a) v w
         = c * (lowered K E dg x a v) w                    by lowered_scales_first K E V o g m dg d x i v w c a
-        = ((g x) (c *_E (((symbols K E dg T) x) a) v)) w
-            by sym (calc ((g x) (c *_E (((symbols K E dg T) x) a) v)) w
+        = ((g x) (c \Scaling_E (((symbols K E dg T) x) a) v)) w
+            by sym (calc ((g x) (c \Scaling_E (((symbols K E dg T) x) a) v)) w
               = c * ((g x) ((((symbols K E dg T) x) a) v)) w
                   by form_scales K E V g m x i c ((((symbols K E dg T) x) a) v) w
               = c * (lowered K E dg x a v) w
@@ -933,7 +933,7 @@ Schema symbols_linear_first (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -
     (Forall (x' y : Vec E) ->
       (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (x' +_E y) =_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) x' +_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) y)
     (Forall (c : Scalar) (x' : Vec E) ->
-      (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (c *_E x') =_E c *_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) x')
+      (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (c x') =_E c \Scaling_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) x')
     (fn (p q : Vec E) => symbols_adds K E V o g m dg d T t x i v p q)
     (fn (c : Scalar) (p : Vec E) => symbols_scale K E V o g m dg d T t x i v c p)) ;
 Schema symbols_linear_second (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T)
@@ -942,7 +942,7 @@ Schema symbols_linear_second (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) 
     (Forall (x' y : Vec E) ->
       (((symbols K E dg T) x) u) (x' +_E y) =_E (((symbols K E dg T) x) u) x' +_E (((symbols K E dg T) x) u) y)
     (Forall (c : Scalar) (x' : Vec E) ->
-      (((symbols K E dg T) x) u) (c *_E x') =_E c *_E (((symbols K E dg T) x) u) x')
+      (((symbols K E dg T) x) u) (c x') =_E c \Scaling_E (((symbols K E dg T) x) u) x')
     (fn (p q : Vec E) =>
       (calc (((symbols K E dg T) x) u) (p +_E q)
         =_E (((symbols K E dg T) x) (p +_E q)) u
@@ -957,11 +957,11 @@ Schema symbols_linear_second (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) 
               (((((symbols_torsion_free K E V o g m dg d T t) x) i) p) u)
               (((((symbols_torsion_free K E V o g m dg d T t) x) i) q) u))))
     (fn (c : Scalar) (p : Vec E) =>
-      (calc (((symbols K E dg T) x) u) (c *_E p)
-        =_E (((symbols K E dg T) x) (c *_E p)) u
-            by ((((symbols_torsion_free K E V o g m dg d T t) x) i) u) (c *_E p)
-        =_E c *_E (((symbols K E dg T) x) p) u    by symbols_scale K E V o g m dg d T t x i u c p
-        =_E c *_E (((symbols K E dg T) x) u) p    by ((((symbols_torsion_free K E V o g m dg d T t) x) i) p) u))) ;
+      (calc (((symbols K E dg T) x) u) (c p)
+        =_E (((symbols K E dg T) x) (c p)) u
+            by ((((symbols_torsion_free K E V o g m dg d T t) x) i) u) (c p)
+        =_E c \Scaling_E (((symbols K E dg T) x) p) u    by symbols_scale K E V o g m dg d T t x i u c p
+        =_E c \Scaling_E (((symbols K E dg T) x) u) p    by ((((symbols_torsion_free K E V o g m dg d T t) x) i) p) u))) ;
 Schema symbols_smooth (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T)
     (u v : Vec E) : IsSmooth K E E V (fn (x : Vec E) => (((symbols K E dg T) x) u) v) :=
   ((snd t) (fn (x : Vec E) => lowered K E dg x u v)) (fn (w : Vec E) => lowered_smooth K E V g dg d u v w) ;
@@ -990,7 +990,7 @@ Schema same_linear_map (E : NormedSpace K) (L L' : Fun K E (fieldNormed K)) (e :
     (Forall (x y : Vec E) ->
       Id (Vec (fieldNormed K)) (L' (x +_E y)) (gadd (vecs (fieldNormed K)) (L' x) (L' y)))
     (Forall (c : Scalar) (x : Vec E) ->
-      Id (Vec (fieldNormed K)) (L' (c *_E x)) (scaled (fieldNormed K) c (L' x)))
+      Id (Vec (fieldNormed K)) (L' (c x)) (scaled (fieldNormed K) c (L' x)))
     (fn (a b : Vec E) =>
       (eq_trans (Vec (fieldNormed K)) (L' (a +_E b)) (L (a +_E b))
         (gadd (vecs (fieldNormed K)) (L' a) (L' b))
@@ -1001,9 +1001,9 @@ Schema same_linear_map (E : NormedSpace K) (L L' : Fun K E (fieldNormed K)) (e :
           (((fst l) a) b)
           (eq_map2 Scalar Scalar Scalar (p. q. p + q) (L a) (L' a) (L b) (L' b) (e a) (e b)))))
     (fn (c : Scalar) (a : Vec E) =>
-      (eq_trans (Vec (fieldNormed K)) (L' (c *_E a)) (L (c *_E a)) (scaled (fieldNormed K) c (L' a))
-        (eq_sym (Vec (fieldNormed K)) (L (c *_E a)) (L' (c *_E a)) (e (c *_E a)))
-        (eq_trans (Vec (fieldNormed K)) (L (c *_E a)) (scaled (fieldNormed K) c (L a))
+      (eq_trans (Vec (fieldNormed K)) (L' (c a)) (L (c a)) (scaled (fieldNormed K) c (L' a))
+        (eq_sym (Vec (fieldNormed K)) (L (c a)) (L' (c a)) (e (c a)))
+        (eq_trans (Vec (fieldNormed K)) (L (c a)) (scaled (fieldNormed K) c (L a))
           (scaled (fieldNormed K) c (L' a))
           (((snd l) c) a)
           (eq_map (el Group) (el Group) (z. c * z) (L a) (L' a) (e a)))))) ;

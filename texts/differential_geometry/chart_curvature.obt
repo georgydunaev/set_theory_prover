@@ -291,15 +291,15 @@ Schema symbol_change_adds (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen
 Schema symbol_change_scales (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E)
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
     (x : Vec E) (i : W x) (t u : Vec E) (c : Scalar) (a : Vec E)
-    : (((GG x) t) u) (c *_E a) =_E c *_E (((GG x) t) u) a :=
-  (same_vector_changes K E W o (symbolValue K E G u (c *_E a))
+    : (((GG x) t) u) (c a) =_E c ((((GG x) t) u) a) :=
+  (same_vector_changes K E W o (symbolValue K E G u (c a))
     (mapAfter K E E E (multiplyBy K E c) (symbolValue K E G u a))
     (fn (y : Vec E) (j : W y) => ((snd ((((fst (fst h)) u) y) j)) c) a)
     x
     i
-    ((symbolField K E GG u (c *_E a)) x)
+    ((symbolField K E GG u (c a)) x)
     (mapAfter K E E E (multiplyBy K E c) ((symbolField K E GG u a) x))
-    (symbol_change K E W G GG d x i u (c *_E a))
+    (symbol_change K E W G GG d x i u (c a))
     (fst
       (((linear_after_field K E E E W (multiplyBy K E c) (multiply_bounded_linear K E c)
           (symbolValue K E G u a)
@@ -313,7 +313,7 @@ Schema symbol_change_linear_last (E : NormedSpace K) (W : Sets (Vec E)) (o : IsN
     (d : IsSymbolDerivative K E W G GG) (x : Vec E) (i : W x) (t u : Vec E) : IsLinear K E E (((GG x) t) u) :=
   (both
     (Forall (x' y : Vec E) -> (((GG x) t) u) (x' +_E y) =_E (((GG x) t) u) x' +_E (((GG x) t) u) y)
-    (Forall (c : Scalar) (x' : Vec E) -> (((GG x) t) u) (c *_E x') =_E c *_E (((GG x) t) u) x')
+    (Forall (c : Scalar) (x' : Vec E) -> (((GG x) t) u) (c x') =_E c ((((GG x) t) u) x'))
     (fn (a b : Vec E) => symbol_change_adds K E W o G GG h d x i t u a b)
     (fn (c : Scalar) (a : Vec E) => symbol_change_scales K E W o G GG h d x i t u c a)) ;
 
@@ -870,25 +870,25 @@ Schema same_four (E : NormedSpace K) (a a' b b' c c' d d' : Vec E) (p : a =_E a'
     =_E a' +_E b' -_E (c' +_E d)   by r
     =_E a' +_E b' -_E (c' +_E d')  by s ;
 Schema four_scaled (E : NormedSpace K) (t : Scalar) (a b c d : Vec E)
-    : t *_E a +_E t *_E b -_E (t *_E c +_E t *_E d) =_E t *_E (a +_E b -_E (c +_E d)) :=
-  calc t *_E a +_E t *_E b -_E (t *_E c +_E t *_E d)
+    : t a +_E t b -_E (t c +_E t d) =_E t (a +_E b -_E (c +_E d)) :=
+  calc t a +_E t b -_E (t c +_E t d)
     =_E (multiplyBy K E t) (a +_E b) -_E (multiplyBy K E t) (c +_E d)
-        by (eq_map2 (Vec E) (Vec E) (Vec E) (p. q. p -_E q) (t *_E a +_E t *_E b)
+        by (eq_map2 (Vec E) (Vec E) (Vec E) (p. q. p -_E q) (t a +_E t b)
           ((multiplyBy K E t) (a +_E b))
-          (t *_E c +_E t *_E d)
+          (t c +_E t d)
           ((multiplyBy K E t) (c +_E d))
-          (eq_sym (Vec E) ((multiplyBy K E t) (a +_E b)) (t *_E a +_E t *_E b)
+          (eq_sym (Vec E) ((multiplyBy K E t) (a +_E b)) (t a +_E t b)
             (((fst (fst (multiply_bounded_linear K E t))) a) b))
-          (eq_sym (Vec E) ((multiplyBy K E t) (c +_E d)) (t *_E c +_E t *_E d)
+          (eq_sym (Vec E) ((multiplyBy K E t) (c +_E d)) (t c +_E t d)
             (((fst (fst (multiply_bounded_linear K E t))) c) d)))
-    =_E t *_E (a +_E b -_E (c +_E d))                                 by scaled_minus K E t (a +_E b) (c +_E d) ;
+    =_E t (a +_E b -_E (c +_E d))                                 by scaled_minus K E t (a +_E b) (c +_E d) ;
 Schema four_linear (E : NormedSpace K) (a b c d : Fun K E E) (la : IsLinear K E E a) (lb : IsLinear K E E b)
     (lc : IsLinear K E E c) (ld : IsLinear K E E d) : IsLinear K E E (fourMaps K E a b c d) :=
   (both
     (Forall (x y : Vec E) ->
       (fourMaps K E a b c d) (x +_E y) =_E (fourMaps K E a b c d) x +_E (fourMaps K E a b c d) y)
     (Forall (c' : Scalar) (x : Vec E) ->
-      (fourMaps K E a b c d) (c' *_E x) =_E c' *_E (fourMaps K E a b c d) x)
+      (fourMaps K E a b c d) (c' x) =_E c' \Scaling_E (fourMaps K E a b c d) x)
     (fn (p q : Vec E) =>
       (calc (fourMaps K E a b c d) (p +_E q)
         =_E a p +_E a q +_E (b p +_E b q) -_E (c p +_E c q +_E (d p +_E d q))
@@ -903,16 +903,16 @@ Schema four_linear (E : NormedSpace K) (a b c d : Fun K E E) (la : IsLinear K E 
         =_E (fourMaps K E a b c d) p +_E (fourMaps K E a b c d) q
             by sum_parts4 (vecs E) (a p) (a q) (b p) (b q) (c p) (c q) (d p) (d q)))
     (fn (t : Scalar) (p : Vec E) =>
-      (calc (fourMaps K E a b c d) (t *_E p)
-        =_E t *_E a p +_E t *_E b p -_E (t *_E c p +_E t *_E d p)
-            by (same_four K E (a (t *_E p)) (t *_E a p) (b (t *_E p)) (t *_E b p) (c (t *_E p)) (t *_E c p)
-              (d (t *_E p))
-              (t *_E d p)
+      (calc (fourMaps K E a b c d) (t p)
+        =_E t \Scaling_E a p +_E t \Scaling_E b p -_E (t \Scaling_E c p +_E t \Scaling_E d p)
+            by (same_four K E (a (t p)) (t \Scaling_E a p) (b (t p)) (t \Scaling_E b p) (c (t p)) (t \Scaling_E c p)
+              (d (t p))
+              (t \Scaling_E d p)
               (((snd la) t) p)
               (((snd lb) t) p)
               (((snd lc) t) p)
               (((snd ld) t) p))
-        =_E t *_E (fourMaps K E a b c d) p                         by four_scaled K E t (a p) (b p) (c p) (d p)))) ;
+        =_E t \Scaling_E (fourMaps K E a b c d) p                         by four_scaled K E t (a p) (b p) (c p) (d p)))) ;
 Schema change_linear_middle (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E)
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
     (tf : IsTorsionFree K E W G) (x : Vec E) (i : W x) (t w : Vec E)

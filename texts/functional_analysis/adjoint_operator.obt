@@ -81,14 +81,14 @@ Schema adjoint_at_sum (S T : Operator E) (x u v : Vec) (a : AdjointAt E S x u) (
 
 # (b): (c S)* = d S* with d = conj(c), that is, conj(d) = c
 Schema adjoint_at_multiple (S : Operator E) (c d : Complex) (i : conj d =_C c) (x u : Vec) (a : AdjointAt E S x u)
-    : AdjointAt E (fn (y : Vec) => c * S y) x (d * u) :=
+    : AdjointAt E (fn (y : Vec) => c \Scaling S y) x (d u) :=
   (fn (y : Vec) =>
-    (calc inner (d * u) y
+    (calc inner (d u) y
       =_C conj d *_C inner u y  by ip_scale_left E d u y
       =_C c *_C inner u y
           by eq_map Complex Complex (h'. h' *_C inner u y) (conj d) c i at conj d *_C inner u y
       =_C c *_C inner x (S y)   by a y
-      =_C inner x (c * S y)     by sym ip_scale_right E c x (S y))) ;
+      =_C inner x (c \Scaling S y)     by sym ip_scale_right E c x (S y))) ;
 
 # (c): (S T)* = T* S*
 Schema adjoint_at_product (S T : Operator E) (x u v : Vec) (a : AdjointAt E S x u) (b : AdjointAt E T u v)
@@ -260,14 +260,14 @@ Schema adjoint_kernel_is_perp (S : Operator E) : SameSet (vectors E) (AdjointKer
 Schema adjoint_range_subspace (S : Operator E) : SubspaceOf E (AdjointRange E S) :=
   (pair
     (z. (And (d : ClosedSub (vectors E) (AdjointRange E S)) *
-        (Forall (c : Complex) (x : Vec) (p : (AdjointRange E S) x) -> (AdjointRange E S) (c * x))))
+        (Forall (c : Complex) (x : Vec) (p : (AdjointRange E S) x) -> (AdjointRange E S) (c x))))
     (exists_intro (x'. AdjointAt E S x' 0) 0
       (fn (y : Vec) =>
         (calc inner 0 y
           =_C 0_C            by group_hom_zero (vectors E) C (r. inner r y) (r. s. ip_add_left E r s y)
           =_C inner 0 (S y)  by sym group_hom_zero (vectors E) C (r. inner r (S y)) (r. s. ip_add_left E r s (S y)))))
     (pair
-      (d. (Forall (c : Complex) (x : Vec) (p : (AdjointRange E S) x) -> (AdjointRange E S) (c * x)))
+      (d. (Forall (c : Complex) (x : Vec) (p : (AdjointRange E S) x) -> (AdjointRange E S) (c x)))
       (fn (z z' : Vec) (a : (AdjointRange E S) z) (b : (AdjointRange E S) z') =>
         (exists_elim
           (x. u. (exists_elim
@@ -284,12 +284,12 @@ Schema adjoint_range_subspace (S : Operator E) : SubspaceOf E (AdjointRange E S)
           a))
       (fn (c : Complex) (z : Vec) (a : (AdjointRange E S) z) =>
         (exists_elim
-          (x. u. (exists_intro (x'. AdjointAt E S x' (c * z)) (c * x)
+          (x. u. (exists_intro (x'. AdjointAt E S x' (c z)) (c \Scaling x)
               (fn (w : Vec) =>
-                (calc inner (c * z) w
+                (calc inner (c z) w
                   =_C conj c *_C inner z w      by ip_scale_left E c z w
                   =_C conj c *_C inner x (S w)  by u w
-                  =_C inner (c * x) (S w)       by sym ip_scale_left E c x (S w)))))
+                  =_C inner (c \Scaling x) (S w)       by sym ip_scale_left E c x (S w)))))
           a)))) ;
 
 End ;
