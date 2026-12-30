@@ -27,8 +27,8 @@
 \maketitle
 
 \begin{abstract}
-MKTDS is a natural deduction with schemes. A theorem scheme carries side conditions, and an instance without
-metavariables is a theorem when a proof has removed each of them. This document states every function of the pedestal that makes a
+MKTDS is a natural deduction system with schemes. A theorem scheme carries side conditions, and an instance without
+metavariables is a theorem when a proof has removed each of these conditions. This document states every function of the pedestal that makes a
 theorem. Language: \sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}};
 soundness: \sitelink{models/mktds_model.pdf}{\emph{Models of MKTDS}}.
 \end{abstract}
@@ -45,7 +45,7 @@ the members that are identical to $p$ (\code{without}).
 
 \paragraph{Side conditions in a rule.} A rule first joins the side conditions of its premises to a list
 $C$. The function \code{need} then replaces each side condition $c$ that the rule demands by the list
-$\code{rest}\;C\;c$ and adds these to $C$. The function \code{rest} works as follows. Two variables are known to differ if they are different names, or if
+$\code{rest}\;C\;c$ and adds the members of this list to $C$. The function \code{rest} works as follows. Two variables are known to differ if they are different names, or if
 \code{Distinct} of them is in $C$. In the table, ``nothing'' means the empty list. The first line that applies is taken.
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}

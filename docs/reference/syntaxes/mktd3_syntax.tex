@@ -38,10 +38,12 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the formal syntax of MKTD3, the liberal dependent-type system of Obelisk: its lexical namespaces, the unified term and type grammar
-incorporating both $\LargeType{i}$ and $\Small{n}$ universe hierarchies, binding and
-capture-avoiding substitution, logical connective encodings in $\Prop$, context telescopes,
-program declarations, definition-table forms, and untrusted front-end elaboration boundaries.
+MKTD3 is a formal system for class theory: a classical dependent type theory, with types that are not
+predicates on classes, such as $\Class\to\Class$. This document specifies its syntax: the names of
+variables and constants; the one grammar of terms and types, with the two hierarchies of universes
+$\LargeType{i}$ and $\Small{n}$; binding and capture-avoiding substitution; the encoding of the logical
+connectives in $\Prop$; contexts, declarations and the forms of definitions; and the two surface
+languages, which are translated into this syntax and are not trusted.
 Typing and conversion rules are specified in
 \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}, and set-theoretic models are
 presented in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
@@ -58,7 +60,7 @@ The abstract syntax of MKTD3 is defined once in
 (\code{structure DependentSyntax}).
 \begin{itemize}[nosep]
 \item \emph{Variables versus constants.} A countable set $\mathcal V$ of variable identifiers and a
-      set $\mathcal C$ of constant identifiers are represented by the distinct AST constructors
+      set $\mathcal C$ of constant identifiers are represented by the distinct constructors
       \code{Var of string} and \code{Const of string}. Because the constructors differ, local
       variables and signature constants inhabit separate syntactic namespaces.
 \item \emph{Reserved projection names.} The strings \code{"fst"} and \code{"snd"} are reserved
@@ -71,7 +73,7 @@ The abstract syntax of MKTD3 is defined once in
       bare \code{"Type"} is the meta-level name for all types (FACTBOOK~\S6a) and is not a token of
       the MKTD3 grammar.
 \item \emph{Integer indices.} Universe levels and natural-number literals are stored as Standard ML
-      \code{int} values in the raw datatype; well-formed syntax restricts all universe indices
+      \code{IntInf.int} values in the raw datatype; well-formed syntax restricts all universe indices
       $i,n$ and numeral literals $\underline k$ to nonnegative integers $\mathbb N$.
 \end{itemize}
 
@@ -113,7 +115,7 @@ Likewise, a typing annotation $x{:}\Class$ is a binder domain, whereas class mem
 binary $\Prop$-valued constant application $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}\,x\,y$.
 
 \paragraph{AST constructor table.}
-Every clause of the grammar corresponds bijectively to a constructor of
+The clauses of the grammar correspond one to one to the constructors of the abstract syntax tree (AST)
 \code{DependentSyntax.Term}:
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
@@ -153,7 +155,7 @@ The free-variable set $\mathrm{FV}(t)\subset\mathcal V$ (\code{DependentEval.fre
 by structural recursion on $t$, collecting \code{Var} occurrences outside enclosing binding scopes
 for the same identifier and ignoring \code{Const} nodes. Terms are identified up to
 $\alpha$-equivalence (\code{alphaEq}). Capture-avoiding substitution $t[u/x]$
-(\code{DependentEval.subst}) replaces free \code{Var x} occurrences in $t$ by $u$, freshening any
+(\code{DependentEval.subst}) replaces free \code{Var x} occurrences in $t$ by $u$, renaming any
 enclosing binder $y$ of $t$ whenever $y\in\mathrm{FV}(u)$. When the checker traverses beneath a
 binder $(x{:}A)$ in context $C$, \code{openBinder} renames $x$ to $x'\notin\mathrm{dom}(C)\cup\mathrm{FV}(A)$
 so that extending $C$ with $(x'{:}A)$ never shadows earlier context variables.
@@ -173,10 +175,9 @@ A\vee B := \modellink{MKTD3/symbols/Or.html}{\code{Or}}\,A\,B := \Pi C{:}\Prop.\
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad
 \exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C\quad(C\text{ fresh}).
 \end{gather*}
-Note the syntactic distinction between the impredicative existential $\exists x{:}A.\,B$
-(\code{DependentEval.existsP}), which always forms a $\Prop$-expression even when $A=\Class$, and
-the strong dependent sum $\Sigma x{:}A.\,B$, which is reserved for data pairs and binary
-propositional conjunction.
+The impredicative existential $\exists x{:}A.\,B$ (\code{DependentEval.existsP}) always forms a
+$\Prop$-expression, even when $A=\Class$. The strong dependent sum $\Sigma x{:}A.\,B$ is a different
+term; it is reserved for data pairs and binary propositional conjunction.
 
 \paragraph{Contexts, declarations, and definition table.}
 \begin{itemize}[nosep]
@@ -185,7 +186,7 @@ propositional conjunction.
       signature telescope $\Sigma_0$, such as \code{VerifiedTheorems.globalTheoremContext}).
 \item \emph{Program declarations (\code{DependentSyntax.Decl}):}
       \code{ValDecl} ($\mathsf{val}\ x : A = t$), non-recursive \code{FunDecl}
-      ($\mathsf{fun}\ f\,(x_1{:}A_1)\dots(x_k{:}A_k) : B = t$, where $f\notin\mathrm{FV}(t)$ is
+      ($\mathsf{fun}\ f\,(x_1{:}A_1)\dots(x_k{:}A_k) : B = t$, where $f\notin\mathrm{FV}(t)$; it is
       desugared to nested $\Pi$ and $\lambda$), and \code{TypeDecl}
       ($\mathsf{type}\ T\,(x_1{:}A_1)\dots(x_k{:}A_k) = B$).
 \item \emph{Registered definitions (\code{DependentEval.definitionTable}):}
@@ -203,7 +204,7 @@ propositional conjunction.
 
 \section{Surface languages and front-end boundary}
 
-Two untrusted front-end surface syntaxes compile into \code{DependentSyntax.Term}:
+Two surface languages, which are not trusted, are translated into \code{DependentSyntax.Term}:
 \begin{enumerate}[nosep]
 \item \emph{The \code{.mktd3} surface language}
       (\sourcefile{program/mktd3/surface/proof_expressions.ML}{program/mktd3/surface/proof\_expressions.ML},

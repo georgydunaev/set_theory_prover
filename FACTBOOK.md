@@ -2,10 +2,10 @@
 
 What the entities of the Obelisk project **are**. This file contains definitions and fixed design
 decisions only. It does not contain:
-- counts or "verified" status (see the generated reports listed in `PROJECT.dev.md`);
+- counts or "verified" status (see the generated reports, `docs/generated/`);
 - display rules (see `docs/want/PRESENTATION_RULES.md`);
 - concrete notation tables (see `NOTATION.txt`);
-- workspace procedures (see `/botworkspace/AGENTS.md`).
+- commands and rules of work (see `PROJECT.dev.md`).
 
 **Maintenance rule.** The FACTBOOK and the code must agree. When they disagree, fix whichever is
 wrong in the same commit and say so in the commit message. Every name cited here must exist in the
@@ -220,8 +220,9 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
   limits) says that every derivable statement holds in all of them.
 - *Assumed, not proved* (the **foundational assumption**): an admissible structure exists.
   The article argues on paper: if κ is an inaccessible cardinal that is a limit of
-  inaccessible cardinals, the elements of V_κ as sets and the subsets of V_κ as classes form one. Then the
-  assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
+  inaccessible cardinals, the elements of V_κ as sets and the subsets of V_κ as classes form one. So the
+  assumption follows in ZFC from the existence of such a κ, which is itself assumed. The consistency of ZFC with such a
+  cardinal is a weaker hypothesis: it does not give an admissible structure, only the relative consistency below.
 - *Proved on paper, not yet reviewed by a second reader:* soundness for every admissible structure, for derivations in
   the fragment L_R (#8334), and the existence claim above (`mktd1_model.tex`). Together they give relative consistency:
   if ZFC with such a cardinal is consistent, no derivation in L_R derives `(ℱ, [] ⊢ ⊥)`.

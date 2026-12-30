@@ -1,6 +1,6 @@
 # Notes for the libraries of MKTD1A (`program/mktd1/library/`)
 
-What a library is and how it names those that it uses: `PROJECT.dev.md`, "Libraries". `foundations.ML` lists all of them in
+What a library is and how it names those that it uses: `docs/reference/LIBRARIES.md`. `foundations.ML` lists all of them in
 an order in which they can be loaded. Which theorem or definition is where: `grep -rl NAME program/mktd1/library`; each
 library says in its first comment what it is about.
 

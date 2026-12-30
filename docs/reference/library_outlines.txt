@@ -133,6 +133,7 @@ analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
 analysis/endless_run | Integral curves that last forever
+analysis/cluster_points | Bounded sets in K^n have cluster points
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
@@ -427,6 +428,11 @@ differential_geometry/ray_lands | The rays of the exponential map
 differential_geometry/root_growth | How fast a square root grows along a path
 differential_geometry/smoothed_radius | A smoothed radius around a point
 differential_geometry/short_geodesics | Short geodesics are shortest curves
+differential_geometry/divided_curves | Cutting a curve at a given length
+differential_geometry/first_step | The first step of a shortest geodesic
+differential_geometry/endless_geodesics | Geodesics for all times
+differential_geometry/no_corner | A shortest curve has no corner
+differential_geometry/shortest_geodesic | A shortest geodesic between two points
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
