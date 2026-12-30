@@ -2164,6 +2164,111 @@ If p is the code of a logical axiom, or p is the code of a formula and an elemen
 @ thm_provable_detachment
 For all codes p and q of formulas: if Provable(D, ImplicationCode(p, q)) and Provable(D, p), then Provable(D, q).
 
+@ def_list_conjunction_closed
+= isListConjunctionClosed(R): R contains the pair of the empty list and the code of ‹⋀[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code ConjunctionCode(p, u).
+
+@ def_list_conjunction_pairs
+The least class with isListConjunctionClosed(R): the pairs of the code of a list of formulas and the code of the conjunction of this list.
+
+@ def_list_conjunction_code
+ListConjunctionCode(l) is the code of the conjunction of all formulas in the list with the code l. Here l is a variable: the list may have any length.
+
+@ thm_list_conjunction_pairs_closed
+The class of these pairs satisfies the two rules, for the empty list and for a list with one formula more.
+
+@ thm_list_conjunction_pairs_induction
+A class that satisfies the two rules contains every pair of a list and its conjunction.
+
+@ thm_list_conjunction_pairs_unique
+If u and v are both the code of the conjunction of the list l, then u = v.
+
+@ thm_list_conjunction_code_pair
+For every list l of formulas, l and ListConjunctionCode(l) are such a pair, and ListConjunctionCode(l) is the code of a formula.
+
+@ thm_list_conjunction_code_empty
+ListConjunctionCode of the empty list is the code of the formula ‹⋀[]›.
+
+@ thm_list_conjunction_code_longer
+ListConjunctionCode of the list with p in front of l is ConjunctionCode(p, ListConjunctionCode(l)).
+
+@ thm_list_conjunction_code_is_formula
+If l is the code of a list of formulas, then ListConjunctionCode(l) is the code of a formula.
+
+@ def_list_disjunction_closed
+= isListDisjunctionClosed(R): R contains the pair of the empty list and the code of ‹⋁[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code DisjunctionCode(p, u).
+
+@ def_list_disjunction_pairs
+The least class with isListDisjunctionClosed(R): the pairs of the code of a list of formulas and the code of the disjunction of this list.
+
+@ def_list_disjunction_code
+ListDisjunctionCode(l) is the code of the disjunction of all formulas in the list with the code l. Here l is a variable: the list may have any length.
+
+@ thm_list_disjunction_pairs_closed
+The class of these pairs satisfies the two rules, for the empty list and for a list with one formula more.
+
+@ thm_list_disjunction_pairs_induction
+A class that satisfies the two rules contains every pair of a list and its disjunction.
+
+@ thm_list_disjunction_pairs_unique
+If u and v are both the code of the disjunction of the list l, then u = v.
+
+@ thm_list_disjunction_code_pair
+For every list l of formulas, l and ListDisjunctionCode(l) are such a pair, and ListDisjunctionCode(l) is the code of a formula.
+
+@ thm_list_disjunction_code_empty
+ListDisjunctionCode of the empty list is the code of the formula ‹⋁[]›.
+
+@ thm_list_disjunction_code_longer
+ListDisjunctionCode of the list with p in front of l is DisjunctionCode(p, ListDisjunctionCode(l)).
+
+@ thm_list_disjunction_code_is_formula
+If l is the code of a list of formulas, then ListDisjunctionCode(l) is the code of a formula.
+
+@ thm_derivable_list_cut
+If h derives every formula in the list l, and q is derivable from l, then h derives q. Here l is a variable, so this is a cut for a list of any length.
+
+@ thm_derivable_list_conjunction
+A context g derives the conjunction of the list l if and only if it derives every formula in l.
+
+@ thm_derivable_from_list_conjunction
+A formula q is derivable from the list l if and only if it is derivable from the conjunction of l alone.
+
+@ thm_derivable_empty_list_conjunction
+Every context derives the conjunction of the empty list.
+
+@ thm_derivable_longer_list_conjunction
+A context derives the conjunction of the list with p in front of l if and only if it derives p and the conjunction of l.
+
+@ thm_derivable_one_member_conjunction
+A context derives the conjunction of the list with the one formula p if and only if it derives p.
+
+@ thm_derivable_smaller_list_conjunction
+If every formula in the list l is in the list k, then a context that derives the conjunction of k derives the conjunction of l. So the order and the repetitions of the members do not matter for derivability.
+
+@ thm_derivable_list_disjunction
+If p is in the list l and a context derives p, then it derives the disjunction of l.
+
+@ thm_derivable_from_list_disjunction
+A formula q is derivable from g and the disjunction of the list l if and only if it is derivable from g and p, for every formula p in l.
+
+@ thm_derivable_from_empty_list_disjunction
+From the disjunction of the empty list every formula q is derivable.
+
+@ thm_derivable_from_longer_list_disjunction
+A formula q is derivable from g and the disjunction of the list with p in front of l if and only if it is derivable from g and p, and from g and the disjunction of l.
+
+@ thm_derivable_one_member_disjunction
+A context derives the disjunction of the list with the one formula p if and only if it derives p.
+
+@ thm_derivable_larger_list_disjunction
+If every formula in the list l is in the list k, then a context that derives the disjunction of l derives the disjunction of k. So the order and the repetitions of the members do not matter for derivability.
+
+@ thm_code_of_written_conjunction
+If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹⟦𝛗⟧ ∧ ⟦𝛙⟧› is ListConjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
+
+@ thm_code_of_written_disjunction
+If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹⟦𝛗⟧ ∨ ⟦𝛙⟧› is ListDisjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
+
 @ def_empty_set_code
 The code of the term that denotes the empty set.
 

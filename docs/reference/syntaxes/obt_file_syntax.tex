@@ -28,7 +28,7 @@ $t$ before the translation, and that its proof uses the axioms $a$ and $b$, dire
 The nonterminals from \code{notation} on describe abbreviations of the text. They are written out before anything else is read, and the rest of this article is about
 the result, which has none of them. \code{python3 tools/theory\_notation.py FILE.obt} prints it.
 \begin{itemize}[leftmargin=*]
-\item \code{Section (K : A) ; \dots\ End ;} Each declaration inside takes the parameters of the section, and of the sections around it, before its own; a \code{Thm} with
+\item \code{Section (K : A) ; \dots\ End ;} Each declaration inside takes the parameters of the section, and of the sections around it, before its own; a section may have no parameters; a \code{Thm} with
  parameters becomes a \code{Schema}. A citation gives all arguments, also inside the section. \code{(x y : A)} stands for \code{(x : A) (y : A)}.
 \item \code{let}: from there to the end of the section, the name or the sign on the left stands for the term on the right, with the arguments put for the parameters.
  \code{let inv x := (finv K x) ;} is used as \code{(inv a)}, and \code{let x + y := (radd R x y) ;} as \code{a + b}. A local name may be a numeral.
