@@ -1,0 +1,103 @@
+# texts/functional_analysis/open_mapping_frechet.obt
+# The open mapping theorem for Fréchet spaces: a continuous linear map from one onto another maps open sets to open sets, for real scalars.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Theorem 3.32. The notes cite its proof.
+use "frechet_space.obt";
+use "hilbert_space.obt";
+
+# ---- the distance and multiples ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (p : (Pi (n : Nat) -> SizeOn K V m)) (f : IsSeminormFamily K V m Nat p) (w : (Pi (n : Nat) -> rel (ring K))) (wt : IsNullWeights K w) (g : SizeOn K V m) (cs : IsCutSize K V m vl p f w wt g) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+Schema cut_of_shrunk (c : Scalar) (l : |c| <= 1) (x : el V) : g (m c x) <= g x :=
+  (cut_below K V m vl p f w wt g cs (m c x) (g x) (fn (n : Nat) => (or_elim ((p n) x <= g x) (w n <= g x) (Or ((p n) (m c x) <= g x) (w n <= g x))
+    (h. or_left ((p n) (m c x) <= g x) (w n <= g x) (fle_trans K ((p n) (m c x)) ((p n) x) (g x)
+      (fle_eq K (|c| * (p n) x) ((p n) (m c x)) (1 * (p n) x) ((p n) x) (eq_sym Scalar ((p n) (m c x)) (|c| * (p n) x) (((snd (f n)) c) x)) (calc 1 * (p n) x = (p n) x by algebra)
+        (fmul_le_right K (|c|) 1 ((p n) x) (seminorm_nonneg K V m vl (p n) (f n) x) l)) h))
+    (h. or_right ((p n) (m c x) <= g x) (w n <= g x) h) (member_or_weight K V m vl p f w wt g cs x n)))) ;
+Schema small_multiple (M : Scalar) (M0 : 0 < M) (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> g (m M x) <= e)) :=
+  proof
+    obtain q where s : IsFiniteSum K V m Nat p q and k : (Forall (x : el V) (h : q x <= e) -> g x <= e) by cut_below_sum K V m vl p f w wt g cs e e0
+    obtain (d : Scalar) where d0 : 0 < d and l : (Forall (x : el V) (h : g x <= d) -> q x < inv M * e)
+      by ((small_finite_sum K V m vl p f w wt g cs q s) (inv M * e)) (fmul_pos K (inv M) e (finv_pos K M M0) e0)
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> g (m M x) <= e)) with d by d0 and
+      (fn (x : el V) (h : g x <= d) => (k (m M x)) (transport Scalar (z. q (m M x) <= z) (M * (inv M * e)) e (calc M * (inv M * e) = (inv M * M) * e by algebra = 1 * e by finv_left K M (fpos_ne_zero K M M0) = e by algebra)
+        (seminorm_multiple_below K V m vl q (finite_sum_seminorm K V m vl Nat p f q s) M (fst M0) x (inv M * e) (fst ((l x) h)))))
+  qed ;
+Schema small_fraction (em : ExcludedMiddle) (complete : SupremumLaw K) (x : el V) (e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * g (m (freciprocal K n) x) <= e) :=
+  proof
+    obtain q where s : IsFiniteSum K V m Nat p q and k : (Forall (x : el V) (h : q x <= e) -> g x <= e) by cut_below_sum K V m vl p f w wt g cs e e0
+    let S := (finite_sum_seminorm K V m vl Nat p f q s)
+    obtain (t : Scalar) where t0 : 0 < t and l : q x * t <= e by short_enough K (q x) (seminorm_nonneg K V m vl q S x) e e0
+    obtain N where small : (Forall (k : Nat) -> freciprocal K (nadd N k) <= t) by freciprocals_vanish em K complete t t0
+    show (Exists (n : Nat) * g (m (freciprocal K n) x) <= e) with N by
+      (k (m (freciprocal K N) x)) (fle_trans K (q (m (freciprocal K N) x)) (freciprocal K N * q x) e (seminorm_multiple_below K V m vl q S (freciprocal K N) (fst (freciprocal_pos K N)) x (q x) (fle_refl K (q x)))
+        (fle_trans K (freciprocal K N * q x) (t * q x) e (fmul_le_right K (freciprocal K N) t (q x) (seminorm_nonneg K V m vl q S x) (small zero))
+          (transport Scalar (z. z <= e) (q x * t) (t * q x) (calc q x * t = t * q x by algebra) l)))
+  qed ;
+
+End ;
+
+# ---- from nearly open to open ----
+
+Section (K : OrderedField) (V : AbelianGroup) (V' : AbelianGroup) (g : (Pi (x : el V) -> rel (ring K))) (g' : (Pi (y : el V') -> rel (ring K))) (T : (Pi (x : el V) -> el V')) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# Each v with g' v <= s is a limit of values T x with g x <= r. For each r > 0 there is such an s > 0.
+# Example: T x = x1 from the plane to R, with g and g' the lengths, and s = r.
+# Counterexample: T x = 0 from R to R.
+abbrevFm IsAlmostOpen := (Forall (r : Scalar) (r0 : 0 < r) -> (Exists (s : Scalar) * Both (0 < s) (Forall (v : el V') (h : g' v <= s) (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g x <= r) (g' (v -_V' T x) <= e))))) ;
+# Each v with g' v <= s is a value T x with g x <= r. For each r > 0 there is such an s > 0.
+# Example: T x = x1 from the plane to R, with g and g' the lengths, and s = r.
+# Counterexample: the inclusion of the rational numbers in R.
+abbrevFm IsOpenAtZero := (Forall (r : Scalar) (r0 : 0 < r) -> (Exists (s : Scalar) * Both (0 < s) (Forall (v : el V') (h : g' v <= s) -> (Exists (x : el V) * Both (g x <= r) (T x =_V' v))))) ;
+# For each e > 0 there is d > 0 such that g x <= d gives g' (T x) <= e.
+# Example: T x = 2 x on R with the lengths: d = e/2.
+# Counterexample: T x = 1 for x ≠ 0 and T 0 = 0.
+abbrevFm IsSmallAtZero := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> g' (T x) <= e))) ;
+# y is a limit of values T x with g (a - x) <= t/2.
+# Example: T x = x on R, a = 0, t = 2 and y = 1.
+# Counterexample: the same with y = 2.
+abbrevFm IsNearImage (y : el V') (a : el V) (t : Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g (a -_V x) <= half * t) (g' (y -_V' T x) <= e))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (V : AbelianGroup) (V' : AbelianGroup) (g : (Pi (x : el V) -> rel (ring K))) (g' : (Pi (y : el V') -> rel (ring K))) (T : (Pi (x : el V) -> el V')) (mx : IsMetric K (el V) (fn (x y : el V) => g (gadd V x (gneg V y)))) (my : IsMetric K (el V') (fn (x y : el V') => g' (gadd V' x (gneg V' y)))) (ad : (Forall (x x' : el V) -> Id (el V') (T (gadd V x x')) (gadd V' (T x) (T x')))) (w : (Pi (n : Nat) -> rel (ring K))) (wt : IsNullWeights K w) (ao : IsAlmostOpen K V V' g g' T) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+Schema size_of_difference (x z : el V) : g (x -_V (x +_V z)) = g z :=
+  (eq_trans Scalar (g (x -_V (x +_V z))) (g (x +_V z -_V x)) (g z) (((fst (snd mx)) x) (x +_V z)) (eq_map (el V) Scalar (u. g u) (x +_V z -_V x) z (calc x +_V z -_V x =_V z by algebra))) ;
+Schema near_image_moves (y : el V') (x : el V) (t : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (z : el V) * Both (g z <= half * t) (g' (y -_V' T x -_V' T z) <= e)))) : IsNearImage K V V' g g' T y x t :=
+  proof
+    take (e : Scalar) (e0 : 0 < e)
+    obtain z where a : g z <= half * t and b : g' (y -_V' T x -_V' T z) <= e by (h e) e0
+    have a' : g (x -_V (x +_V z)) <= half * t by transport Scalar (u. u <= half * t) (g z) (g (x -_V (x +_V z))) (eq_sym Scalar (g (x -_V (x +_V z))) (g z) (size_of_difference em K V V' g g' T mx my ad w wt ao x z)) a
+    have same : y -_V' T x -_V' T z =_V' y -_V' T (x +_V z) by eq_trans (el V') (y -_V' T x -_V' T z) (y -_V' (T x +_V' T z)) (y -_V' T (x +_V z)) (calc y -_V' T x -_V' T z =_V' y -_V' (T x +_V' T z) by algebra)
+      (eq_map (el V') (el V') (u. y -_V' u) (T x +_V' T z) (T (x +_V z)) (eq_sym (el V') (T (x +_V z)) (T x +_V' T z) ((ad x) z)))
+    show (Exists (x' : el V) * Both (g (x -_V x') <= half * t) (g' (y -_V' T x') <= e)) with (x +_V z) by a' and (transport (el V') (u. g' u <= e) (y -_V' T x -_V' T z) (y -_V' T (x +_V z)) same b)
+  qed ;
+Schema smaller_ball (a x : el V) (t : Scalar) (t0 : 0 < t) (h : g (a -_V x) <= half * t) (U : (Pi (x : el V) -> prop)) (all : (Forall (x : el V) -> U x))
+    : BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) U (pair (x. Scalar) a t) (pair (x. Scalar) x (eighthOf K * t)) :=
+  proof
+    assume t1 : 0 < t
+    have inside : (Forall (z : el V) (n : g (x -_V z) <= eighthOf K * t) -> Both (U z) (g (a -_V z) <= t)) by
+      proof
+        take (z : el V) (n : g (x -_V z) <= eighthOf K * t)
+        have b : g (a -_V z) <= t by
+          calc g (a -_V z)
+            <= g (a -_V x) + g (x -_V z)  by (((snd (snd mx)) a) x) z
+            <= half * t + half * t        by fle_add_both K (g (a -_V x)) (half * t) (g (x -_V z)) (half * t) h (fle_trans K (g (x -_V z)) (eighthOf K * t) (half * t) n (eighth_below_half K t (fst t0)))
+            = t                           by fhalf_sum K t
+        show Both (U z) (g (a -_V z) <= t) by all z and b
+      qed
+    show Both (0 < eighthOf K * t) (Both (eighthOf K * t <= eighthOf K * t) (Forall (z : el V) (n : g (x -_V z) <= eighthOf K * t) -> Both (U z) (g (a -_V z) <= t)))
+      by eighth_pos_of K t t0 and fle_refl K (eighthOf K * t) and inside
+  qed ;
+
+End ;
