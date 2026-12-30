@@ -31,7 +31,7 @@ Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 Schema mixed_from_sums (s p q r t : Scalar) (e : s = p + q + (r + t)) (a : s = 0) (b : p = 0) (c : t = 0) : q + r = 0 := (calc q + r = (p + q + (r + t)) - p - t by algebra = s - p - t by sym e = 0 - p - t by a = 0 - 0 - t by b = 0 - 0 - 0 by c = 0 by algebra) ;
-Schema two_halves : half + half = 1 := (calc half + half = half * 1 + half * 1 by algebra = 1 by fhalf_sum K 1) ;
+Schema halves_make_one : half + half = 1 := (calc half + half = half * 1 + half * 1 by algebra = 1 by fhalf_sum K 1) ;
 Schema zero_from_both (a : Scalar) (h : 0 <= a) (k : 0 <= -a) : a = 0 := (fle_zero K a h (transport Scalar (z. z <= 0) (-(-a)) a (calc -(-a) = a by algebra) (fneg_nonpos K (-a) k))) ;
 End ;
 
@@ -45,7 +45,7 @@ Schema square_of_imaginary (i : Complex) (u : IsImaginaryNumber E i) : sqabs i =
 Schema imaginary_back (i : Complex) (u : IsImaginaryNumber E i) (x : Vec) : i \Scaling (conj i \Scaling x) = x :=
   (calc i \Scaling (conj i \Scaling x) = (i *_C conj i) \Scaling x by scale_product E i (conj i) x = (conj i *_C i) \Scaling x by rmul_comm (cf_ring (field_of E)) i (conj i) in Complex = complex 1_R \Scaling x by snd u in Complex = x by scale_one E x) ;
 
-Schema shifted_value (G : Relation E) (s : Complex) (x z v : Vec) (a : G x z) (e : z = vsub E (s x) v) : (ValuesOf E (ShiftedGraph E G s)) v :=
+Schema value_in_shift (G : Relation E) (s : Complex) (x z v : Vec) (a : G x z) (e : z = vsub E (s x) v) : (ValuesOf E (ShiftedGraph E G s)) v :=
   (exists_intro (x. (ShiftedGraph E G s) x v) x (transport Vec (z. G x z) z (vsub E (s x) v) e a)) ;
 
 Section (n : Map (vectors E) R) (nq : NormOf E n) ;
@@ -99,7 +99,7 @@ Schema slope_skew (x x' y y' : Vec) (s : HasSlope0 Reals N U x y) (s' : HasSlope
       (eq_sym Complex (inner x (i y') +_C inner (i y') x +_C (inner (i x') y +_C inner y (i x'))) (i *_C inner x y' +_C conj i *_C inner y' x +_C (conj i *_C inner x' y +_C i *_C inner y x')) (group_add_eq C (inner x (i y') +_C inner (i y') x) (i *_C inner x y' +_C conj i *_C inner y' x) (inner (i x') y +_C inner y (i x')) (conj i *_C inner x' y +_C i *_C inner y x')
         (group_add_eq C (inner x (i y')) (i *_C inner x y') (inner (i y') x) (conj i *_C inner y' x) (ip_scale_right E i x y') (ip_scale_left E i y' x)) (group_add_eq C (inner (i x') y) (conj i *_C inner x' y) (inner y (i x')) (i *_C inner y x') (ip_scale_left E i x' y) (ip_scale_right E i y x')))) k
     show inner x y' +_C inner y x' =_C 0_C by skew_from_real_parts (cf_ring (field_of E)) i (conj i) (complex (fhalf Reals)) (inner x y') (inner y' x) (inner y x') (inner x' y) (eq_trans Complex (conj i *_C i) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one) (fst u)
-      (eq_trans Complex (complex (fhalf Reals) +_C complex (fhalf Reals)) (complex 1_R) (rone (cf_ring (field_of E))) (eq_trans Complex (complex (fhalf Reals) +_C complex (fhalf Reals)) (complex (fhalf Reals +_R fhalf Reals)) (complex 1_R) (eq_sym Complex (complex (fhalf Reals +_R fhalf Reals)) (complex (fhalf Reals) +_C complex (fhalf Reals)) (creal_add E (fhalf Reals) (fhalf Reals))) (eq_map Real Complex (z. complex z) (fhalf Reals +_R fhalf Reals) 1_R (two_halves Reals))) one) e f
+      (eq_trans Complex (complex (fhalf Reals) +_C complex (fhalf Reals)) (complex 1_R) (rone (cf_ring (field_of E))) (eq_trans Complex (complex (fhalf Reals) +_C complex (fhalf Reals)) (complex (fhalf Reals +_R fhalf Reals)) (complex 1_R) (eq_sym Complex (complex (fhalf Reals +_R fhalf Reals)) (complex (fhalf Reals) +_C complex (fhalf Reals)) (creal_add E (fhalf Reals) (fhalf Reals))) (eq_map Real Complex (z. complex z) (fhalf Reals +_R fhalf Reals) 1_R (halves_make_one Reals))) one) e f
   qed ;
 
 # The operator A with this graph: U(t) x = x + t i A x + o(t), as i A x = -y for the slope y of U at x.
@@ -131,7 +131,7 @@ let N := (normedFrom E n nq) ;
 Schema difference_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x - y = w))) := (group_onto_reversed em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
 Schema sum_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x + y = w))) := (group_onto em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
 Schema generator_shift_value (s : Complex) (x y v : Vec) (a : HasSlope0 Reals N U x y) (e : i \Scaling y = s x - v) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) s)) v :=
-  (shifted_value E (generatorGraph E n nq U g i u one) s x (i \Scaling y) v (generator_pair E n nq U g i u one x y a) e) ;
+  (value_in_shift E (generatorGraph E n nq U g i u one) s x (i \Scaling y) v (generator_pair E n nq U g i u one x y a) e) ;
 Schema generator_minus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) i)) v :=
   (exists_elim (x. a. (exists_elim (y. b. generator_shift_value em E h n nq cc us uv U g i u one i x y v (fst b) (shifted_minus E n nq U g i u one x y v (snd b))) a)) (difference_reached em E h n nq cc us uv U g i u one (conj i \Scaling v))) ;
 Schema generator_plus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) (conj i))) v :=
