@@ -244,7 +244,7 @@ Schema geodesic_over (p : Vec E) (ip : W p) (q : Vec E) (v : Vec E) (d : Scalar)
     : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => r * d) a b) (Both (c a =_E p) (c b =_E q))) :=
   (exists_elim
     (V. z. (run_evenly K E W g (fst lc) (rayPath K E (fromPoint K E xp p) v) V (endless_unit_moves em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z)) d d0
-        (endless_same_speed em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z) p v (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v) (snd z) d dd)
+        (fn (u : Scalar) (i : 0 <= u) => (endless_same_speed em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z) p v (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v) (snd z) d dd u i))
         p q (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v)
         (eq_trans (Vec E) ((rayPath K E (fromPoint K E xp p) v) 1) ((fromPoint K E xp p) v) q (eq_map (Vec E) (Vec E) (z. (fromPoint K E xp p) z) (1 \Scaling_E v) v (one_scaled K E v)) e)
         a b r r0 one'))
@@ -283,8 +283,8 @@ open normed_signs K ;
 
 # ---- an open set of K^n with a complete metric ----
 # Both directions of 5.1.17: a curve has the least energy exactly if its length is the distance of its end points and its speed is constant.
-# Example: a part of a great circle that is at most half of it has the least energy, in a chart that contains it.
-# Counterexample: a great circle run once: its speed is constant, but the constant curve joins the same points with the energy 0.
+# Example: W = R^2 with the scalar product: a segment run with constant speed has the least energy.
+# Counterexample: the unit circle run once. Its speed is constant, but the constant curve joins the same points with the energy 0.
 Schema power_least_energy (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueChoice K) (W : Sets (Vec (normedPower K n)))
     (G : ConnectionMap K (normedPower K n)) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar))
     (S : CompleteChart K (normedPower K n) W G g) (lc : LeviCivitaIn K (normedPower K n) W g G)
