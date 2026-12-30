@@ -100,4 +100,7 @@ use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_quoted_language.ML";
+use "mktds/mktds_coded_mktds.ML";
+use "mktds/mktds_own_consistency.ML";
 use "mktds/mktds_theorems.ML";
