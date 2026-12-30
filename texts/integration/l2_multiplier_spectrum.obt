@@ -103,6 +103,27 @@ open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 let K := (cf_reals Z) ;
 
+# a number s with |s - conj(s)|^2 = 0 is its real part
+Schema opposite_zero (x : Scalar) (e : x = (rneg (ring K) x)) : x = 0 :=
+  (eq_trans Scalar x ((fhalf K) * (x + x)) 0 (eq_sym Scalar ((fhalf K) * (x + x)) x (fhalf_double K x))
+    (eq_trans Scalar ((fhalf K) * (x + x)) ((fhalf K) * 0) 0
+      (eq_map Scalar Scalar (y. (fhalf K) * y) (x + x) 0 (eq_trans Scalar (x + x) (x + (rneg (ring K) x)) 0 (eq_map Scalar Scalar (y. x + y) x (rneg (ring K) x) e) (group_neg_right (additive (ring K)) x)))
+      (ring_mul_zero (ring K) (fhalf K)))) ;
+Schema real_from_square (s : Complex) (e : (sqabs (s -_Z (conj s))) = 0) : s =_Z complex (rpart s) :=
+  proof
+    have i : (Id Complex (s -_Z (conj s)) 0_Z)
+      by (zero_by_parts Z rpart ipart join p (s -_Z (conj s))
+        (eq_trans Scalar ((rpart (s -_Z (conj s))) * (rpart (s -_Z (conj s))) + (ipart (s -_Z (conj s))) * (ipart (s -_Z (conj s)))) (sqabs (s -_Z (conj s))) 0
+          (eq_sym Scalar (sqabs (s -_Z (conj s))) ((rpart (s -_Z (conj s))) * (rpart (s -_Z (conj s))) + (ipart (s -_Z (conj s))) * (ipart (s -_Z (conj s)))) (square_by_parts Z rpart ipart join p (s -_Z (conj s)))) e))
+    have j : (Id Complex s (conj s)) by group_sub_zero (additive (cf_ring Z)) s (conj s) i
+    have k : (Id Scalar (ipart s) 0)
+      by (opposite_zero em Z complete X L I w rpart ipart join p (ipart s)
+        (eq_trans Scalar (ipart s) (ipart (conj s)) (rneg (ring K) (ipart s)) (eq_map Complex Scalar (z. (ipart z)) s (conj s) j) (conj_imag_part Z rpart ipart join p s)))
+    show s =_Z complex (rpart s)
+      by (parts_equal Z rpart ipart join p s (complex (rpart s)) (eq_sym Scalar (rpart (complex (rpart s))) (rpart s) (real_real_part Z rpart ipart join p (rpart s)))
+        (eq_trans Scalar (ipart s) 0 (ipart (complex (rpart s))) k (eq_sym Scalar (ipart (complex (rpart s))) 0 (real_imag_part Z rpart ipart join p (rpart s)))))
+  qed ;
+
 # t is in the essential range of V.
 # Example: X = K, V(x) = 0 for x < 0 and V(x) = 1 for x >= 0: the numbers 0 and 1. For a continuous V on K each value of V.
 # Counterexample: t = 5, if V(x) = 5 for one x only and V(x) = 0 for all others.
@@ -262,6 +283,48 @@ Schema essential_value_in_spectrum (seen : (SeenBySquares em Z complete X L I w 
               (fn (f : Fun) (a : (InL2 f)) =>
                 (near_part_zero em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t (smallEnough K d) (small_enough_pos K d (fst (snd (snd i)))) d S' i (small_enough_factor K d (fst (snd (snd i)))) f a)))))
         r1)) r)) ;
+
+# ---- the domain is dense ----
+Schema multiplier_one_value (z : Vec) (g : (A (gzero G) z)) : (Id Vec z (gzero G)) :=
+  (exists_elim (f. i.
+      ((fst (snd (snd (snd (fst s))))) ((Mul V) f) (snd (fst i)) z (snd (snd i))
+        (same_from_one Z X L I w f Zero (zero_function em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s f (fst (fst i)) (fst (snd i))) ((Mul V) f) Zero
+          (fn (x : X) (e : (Id Number (f x) (Zero x))) =>
+            (eq_trans Number (complex (V x) *_Z (f x)) (complex (V x) *_Z 0_Z) 0_Z (eq_map Number Number (y. complex (V x) *_Z y) (f x) 0_Z e)
+              (ring_mul_zero (cf_ring Z) (complex (V x))))))))
+    g) ;
+Schema multiplier_domain_dense (h : (HilbertSpace Space)) : (DenseDomain Space A) :=
+  (selfadjoint_domain_dense em Space h A (multiplier_graph_selfadjoint em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V co mV q)
+    (fn (z : Vec) (g : (A (gzero G) z)) => (multiplier_one_value em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV z g))) ;
+
+# ---- the theorem ----
+Schema spectrum_is_essential (h : (HilbertSpace Space)) (uv : (UniqueChoice Vec Vec)) (s' : Number) (n : (InGraphSpectrum Space A s'))
+    : (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t))) :=
+  proof
+    have e : (Id Scalar (imaginarySquare Space s') 0)
+      by (or_elim (Id Scalar (imaginarySquare Space s') 0) (Not (Id Scalar (imaginarySquare Space s') 0)) (Id Scalar (imaginarySquare Space s') 0)
+        (e. e)
+        (no. (false_elim (Id Scalar (imaginarySquare Space s') 0)
+            (n (selfadjoint_resolvent_not_real em Space h A (multiplier_graph_selfadjoint em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V co mV q) uv s' no))))
+        (em (Id Scalar (imaginarySquare Space s') 0)))
+    have r : s' =_Z complex (rpart s') by (real_from_square em Z complete X L I w rpart ipart join p s' e)
+    have v : (EssentialValue em Z complete X L I w rpart ipart join p V (rpart s'))
+      by (fn (e : Scalar) (e0 : 0 < e) (null : (IsNull K X L I (fn (x : X) => (|(rsub (ring K) (rpart s') (V x))| < e)))) =>
+        (n (transport Number (y. (InGraphResolvent Space A y)) (complex (rpart s')) s' (eq_sym Number s' (complex (rpart s')) r)
+            (multiplier_resolvent em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV h uv (rpart s') e e0 null))))
+    show (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t))) with (rpart s') by r and v
+  qed ;
+
+# The spectrum of the multiplication by V is the essential range of V.
+Schema multiplier_spectrum (h : (HilbertSpace Space)) (uv : (UniqueChoice Vec Vec)) (seen : (SeenBySquares em Z complete X L I w rpart ipart join p)) (s' : Number)
+    : (Both (Forall (n : (InGraphSpectrum Space A s')) -> (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t))))
+        (Forall (v : (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t)))) -> (InGraphSpectrum Space A s'))) :=
+  (both (Forall (n : (InGraphSpectrum Space A s')) -> (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t))))
+    (Forall (v : (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t)))) -> (InGraphSpectrum Space A s'))
+    (fn (n : (InGraphSpectrum Space A s')) => (spectrum_is_essential em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV h uv s' n))
+    (fn (v : (Exists (t : Scalar) * (Both (s' =_Z complex t) (EssentialValue em Z complete X L I w rpart ipart join p V t)))) =>
+      (exists_elim (t. a. (transport Number (y. (InGraphSpectrum Space A y)) (complex t) s' (eq_sym Number s' (complex t) (fst a))
+            (essential_value_in_spectrum em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV seen t (snd a)))) v))) ;
 End ;
 End ;
 End ;
