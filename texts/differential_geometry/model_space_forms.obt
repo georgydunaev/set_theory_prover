@@ -15,20 +15,50 @@
 # Compared with the notes: they move the triangle by an isometry to a standard position and compute there; here no isometry is used.
 use "hypersurface.obt";
 
+# The number x_0 y_0 + kap q(x_1, y_1) for two points x = (x_0, x_1) and y = (y_0, y_1). x_0 is a number, x_1 is a vector of F, and q is a form on F.
+# Example: F = R^2 with the scalar product: kap = 1 gives the scalar product of R^3, and kap = -1 gives x_0 y_0 - x_1 y_1 for F = R.
 abbrevTerm modelForm (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (kap : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (y : (PairOf K (fieldNormed K) F)) : (rel (ring K)) :=
   (radd (ring K) (rmul (ring K) (fst x) (fst y)) (rmul (ring K) kap ((q (snd x)) (snd y)))) ;
+
+# The metric on tangent vectors: q(u_1, v_1) + kap u_0 v_0. A pair (t, u) stands for the tangent vector (-kap t, u).
+# Example: F = R^2 with the scalar product and kap = 1: at the point (1, 0, 0) of the unit sphere the pairs (0, (1, 0)) and (0, (0, 1)) have the form 0,
+# so the two directions are orthogonal.
 abbrevTerm tangentForm (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (kap : (rel (ring K))) (u : (PairOf K (fieldNormed K) F)) (v : (PairOf K (fieldNormed K) F)) : (rel (ring K)) :=
   (radd (ring K) ((q (snd u)) (snd v)) (rmul (ring K) kap (rmul (ring K) (fst u) (fst v)))) ;
+
+# The number q(x_1, u_1) - x_0 u_0. It is 0 just if the pair u is tangent at the point x.
+# Example: x = (1, (0, 0)) and u = (0, (1, 0)): it is 0, so u is tangent.
+# Counterexample: x = (1, (0, 0)) and u = (1, (0, 0)): it is -1, so u is not tangent.
 abbrevTerm slopePart (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (x : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) : (rel (ring K)) :=
   (rsub (ring K) ((q (snd x)) (snd u)) (rmul (ring K) (fst x) (fst u))) ;
+
+# The point x lies in the model space: x_0^2 + kap q(x_1, x_1) = 1.
+# Example: F = R^2 with the scalar product: kap = 1 is the unit sphere, kap = 0 the two planes x_0 = 1 and x_0 = -1, and kap = -1 a hyperboloid.
+# Counterexample: kap = 1 and x = (1, (1, 0)): the number is 2.
 abbrevFm OnModel (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (kap : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) :=
   (Id (rel (ring K)) (modelForm K F q kap x x) (rone (ring K))) ;
+
+# The pair u is a tangent vector of length 1 at the point x: q(x_1, u_1) = x_0 u_0, and tangentForm u u = 1.
+# Example: F = R^2 with the scalar product, x = (1, (0, 0)) and u = (0, (1, 0)).
+# Counterexample: u = (0, (2, 0)) at the same point: it is tangent, but its length is 2.
 abbrevFm UnitTangent (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (kap : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) :=
   (Both (Id (rel (ring K)) ((q (snd x)) (snd u)) (rmul (ring K) (fst x) (fst u))) (Id (rel (ring K)) (tangentForm K F q kap u u) (rone (ring K)))) ;
+
+# The point c x + s u that one reaches from x in the direction u; here u stands for the tangent vector (-kap u_0, u_1), and c and s are the generalised
+# cosine and sine of the length.
+# Example: kap = 1, x = (1, (0, 0)) and u = (0, (1, 0)): it is (c, (s, 0)). With c = 0 and s = 1, a quarter of a great circle, it is (0, (1, 0)).
 abbrevTerm movedTo (K : OrderedField) (F : (NormedSpace K)) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) : (PairOf K (fieldNormed K) F) :=
   (vpair K (fieldNormed K) F (rsub (ring K) (rmul (ring K) c (fst x)) (rmul (ring K) kap (rmul (ring K) s (fst u)))) (gadd (vecs F) (scaled F c (snd x)) (scaled F s (snd u)))) ;
+
+# The velocity of the geodesic from x in the direction u, at the point movedTo with the same c and s. As a pair it is (s x_0 + c u_0, -kap s x_1 + c
+# u_1).
+# Example: kap = 1, x = (1, (0, 0)) and u = (0, (1, 0)): it is (s, (c, 0)), which stands for the vector (-s, (c, 0)).
 abbrevTerm velocityOf (K : OrderedField) (F : (NormedSpace K)) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) : (PairOf K (fieldNormed K) F) :=
   (vpair K (fieldNormed K) F (radd (ring K) (rmul (ring K) s (fst x)) (rmul (ring K) c (fst u))) (gadd (vecs F) (scaled F (rneg (ring K) (rmul (ring K) kap s)) (snd x)) (scaled F c (snd u)))) ;
+
+# c and s can be the generalised cosine and sine of a length: c^2 + kap s^2 = 1, and c = 1 if kap = 0.
+# Example: kap = 1: c = 3/5 and s = 4/5. kap = 0: c = 1 and s any number. kap = -1: c = 5/4 and s = 3/4.
+# Counterexample: kap = 0, c = -1 and s = 0: c^2 = 1, but c is not 1.
 abbrevFm CosineSine (K : OrderedField) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) :=
   (Both (Id (rel (ring K)) (radd (ring K) (rmul (ring K) c c) (rmul (ring K) kap (rmul (ring K) s s))) (rone (ring K))) (Forall (z : (Id (rel (ring K)) kap (rzero (ring K)))) -> (Id (rel (ring K)) c (rone (ring K))))) ;
 

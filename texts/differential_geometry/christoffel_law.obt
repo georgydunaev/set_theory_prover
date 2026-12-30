@@ -98,6 +98,10 @@ Schema rule_from_total (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path 
             (total_first K H F G D Z U u z y s h h' e N n b)
             (total_second K H F G D Z U u N n b l y)))
     (total_along K H F G D Z U u N n b z y h h')) ;
+
+# The map (x, v) to D x v, from H x F to G, has a bounded derivative at (x, v). It is HasTotal for three spaces.
+# Example: H = F = G = R and D x v = x^2 v: the derivative at (x, v) sends (r, s) to 2 x r v + x^2 s.
+# Counterexample: D x v = |x| v at (0, 1).
 abbrevFm TotalAt (H F G : NormedSpace K) (D : MapField K H F G) (x : Vec H) (v : Vec F) :=
   (Exists (N : Fun K (normedProduct K H F) G) *
     (Both
@@ -130,34 +134,72 @@ Schema product_slope (H F G : NormedSpace K) (S : Sets (PairOf K H F)) (D : MapF
 
 # ---- the metric along a path ----
 
+# For a fixed vector w, the family of the linear maps v to g x v w, one for each point x.
+# Example: g x v w = x^2 v w on R and w = 3: at x the map v to 3 x^2 v.
 abbrevTerm inFirst (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (w : Vec E)
     : MapField K E E (fieldNormed K) := (fn (x v : Vec E) => ((g x) v) w) ;
+
+# For each pair (x, v) the linear map w to g x v w.
+# Example: g x v w = x^2 v w on R at the pair (2, 3): w to 12 w.
 abbrevTerm inSecond (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar))
     : MapField K (normedProduct K E E) E (fieldNormed K) :=
   (fn (p : PairOf K E E) (w : Vec E) => ((g (fst p)) (snd p)) w) ;
+
+# For each point x in W, the number g x v w is linear in v and linear in w.
+# Example: g x v w = x^2 v w on R.
+# Counterexample: g x v w = |v| |w|.
 abbrevFm FormLinear (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
   (Forall (x : Vec E) (i : W x) ->
     (Both
       (Forall (w : Vec E) -> IsLinear K E (fieldNormed K) (fn (v : Vec E) => ((g x) v) w))
       (Forall (v : Vec E) -> IsLinear K E (fieldNormed K) (fn (w : Vec E) => ((g x) v) w)))) ;
+
+# For all vectors v and w, the number g x v w depends smoothly on x in W.
+# Example: g x v w = x^2 v w on R.
+# Counterexample: g x v w = |x| v w on W = R.
 abbrevFm FormSmooth (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
   (Forall (v w : Vec E) -> IsSmooth K E (fieldNormed K) W (fn (x : Vec E) => ((g x) v) w)) ;
+
+# g x v w = g x w v for each point x in W.
+# Example: g x v w = v_1 w_1 + v_2 w_2 on R^2.
+# Counterexample: g x v w = v_1 w_2 - v_2 w_1.
 abbrevFm FormSymmetric (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
   (Forall (x : Vec E) (i : W x) (v w : Vec E) -> ((g x) v) w = ((g x) w) v) ;
+
+# For each point x in W, a vector a is determined by the numbers g x a w for all w. So the metric is not degenerate.
+# Example: g x v w = v_1 w_1 - v_2 w_2 on R^2, which is not positive.
+# Counterexample: g x v w = v_1 w_1 on R^2: (0, 0) and (0, 1) give the same numbers.
 abbrevFm FormSeparates (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
   (Forall (x : Vec E) (i : W x) (a b : Vec E) (h : (Forall (w : Vec E) -> ((g x) a) w = ((g x) b) w)) ->
     a =_E b) ;
+
+# g is a metric on W, in the coordinates of a chart: linear in both vectors, smooth in the point, symmetric and not degenerate. It need not be positive
+# (semi-Riemannian).
+# Example: g x v w = x^2 v w on the numbers above 0, and v_1 w_1 - v_2 w_2 on R^2.
+# Counterexample: g x v w = x^2 v w on the whole of R: it is 0 at x = 0.
 abbrevFm IsMetric (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
   (Both
     (Both (FormLinear K E W g) (FormSmooth K E W g))
     (Both (FormSymmetric K E W g) (FormSeparates K E W g))) ;
+
+# The linear map u to g x (G x u v) w + g x v (G x u w), for a fixed point x and vectors v and w.
+# Example: g x v w = x^2 v w and G x v w = v w / x on R: the map u to 2 x v w u.
 abbrevTerm metricChangeOf (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (x v w : Vec E) : Fun K E (fieldNormed K) :=
   (fn (u : Vec E) => ((g x) (((G x) u) v)) w + ((g x) v) (((G x) u) w)) ;
+
+# The connection G fits the metric g on W: for all v and w the derivative of g x v w in x is the map u to g x (G x u v) w + g x v (G x u w). This is
+# equation (2.6) of the notes.
+# Example: g x v w = x^2 v w and G x v w = v w / x on the numbers above 0.
+# Counterexample: The same g with G = 0.
 abbrevFm IsMetricConnection (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) :=
   (Forall (x : Vec E) (i : W x) (v w : Vec E) ->
     IsDerivative K E (fieldNormed K) (fn (y : Vec E) => ((g y) v) w) x (metricChangeOf K E g G x v w)) ;
+
+# G x u v = G x v u for each point x in W.
+# Example: G x u v = u v / x on the numbers above 0.
+# Counterexample: On R^2, G x u v = (u_1 v_2, 0).
 abbrevFm IsTorsionFree (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) :=
   (Forall (x : Vec E) (i : W x) (u v : Vec E) -> ((G x) u) v =_E ((G x) v) u) ;
 Schema first_class (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -252,12 +294,24 @@ Schema metric_slope (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
 
 # ---- the equation of the metric, in the other chart ----
 
+# The change of charts h with the derivative D carries the metric g to g': g'(h x)(D x v, D x w) = g x v w for x in W. So both charts describe the same
+# metric.
+# Example: h(x) = x^2/2 and D x v = x v on the numbers above 0, g x v w = x^2 v w and g' = v w.
+# Counterexample: The same h with g = g' = v w.
 abbrevFm KeepsMetric (E : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E)
     (g g' : (Pi (x v w : Vec E) -> Scalar)) :=
   (Forall (x : Vec E) (i : W x) (v w : Vec E) -> ((g' (h x)) ((D x) v)) ((D x) w) = ((g x) v) w) ;
+
+# The derivative of g'(h x)(Dh(x) v, Dh(x) w) in x in the direction u, as the product rule gives it: two terms with G' and two with DD, the second
+# derivative of h.
+# Example: h(x) = x^2/2 on R, g' = v w and G' = 0: it is 2 x u v w.
 abbrevTerm movedSum (E : NormedSpace K) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E)
     (g' : (Pi (x v w : Vec E) -> Scalar)) (G' : ConnectionMap K E) (x u v w : Vec E) : Scalar :=
   ((g' (h x)) (((G' (h x)) ((D x) u)) ((D x) v))) ((D x) w) + ((g' (h x)) ((D x) v)) (((G' (h x)) ((D x) u)) ((D x) w)) + ((g' (h x)) (((DD x) u) v)) ((D x) w) + ((g' (h x)) ((D x) v)) (((DD x) u) w) ;
+
+# At the point x, the derivative of the metric g by its connection G is the one computed in the other chart (movedSum), for all u, v and w.
+# Example: g x v w = x^2 v w, G x v w = v w / x, h(x) = x^2/2, g' = v w and G' = 0: both sides are 2 x u v w.
+# Counterexample: The same with G = 0.
 abbrevFm SameChange (E : NormedSpace K) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E)
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (g' : (Pi (x v w : Vec E) -> Scalar))
     (G' : ConnectionMap K E) (x : Vec E) :=
@@ -345,10 +399,19 @@ Schema same_change (E : NormedSpace K) (hE : FiniteLike K E) (W W' : Sets (Vec E
 
 # ---- the law ----
 
+# For each point x in W, the linear map D x reaches every vector y of E.
+# Example: D x v = x v on the numbers above 0.
+# Counterexample: The same D on W = R: at x = 0 it reaches only 0.
 abbrevFm ReachesAll (E : NormedSpace K) (W : Sets (Vec E)) (D : MapField K E E E) :=
   (Forall (x : Vec E) (i : W x) (y : Vec E) -> (Exists (w : Vec E) * (D x) w =_E y)) ;
+
+# The vector D x (G x u v): the Christoffel symbol of the first chart, carried to the second. It is the left side of ChristoffelLaw.
+# Example: D x v = x v and G x u v = u v / x on R: it is u v.
 abbrevTerm carriedSymbol (E : NormedSpace K) (D : MapField K E E E) (G : ConnectionMap K E) (x u v : Vec E)
     : Vec E := (D x) (((G x) u) v) ;
+
+# The vector DD x u v + G'(h x)(D x u, D x v), the right side of ChristoffelLaw.
+# Example: h(x) = x^2/2 on R and G' = 0: it is u v.
 abbrevTerm lawSymbol (E : NormedSpace K) (h : Fun K E E) (D : MapField K E E E) (DD G' : ConnectionMap K E)
     (x u v : Vec E) : Vec E := ((DD x) u) v +_E ((G' (h x)) ((D x) u)) ((D x) v) ;
 Schema sum_order (p1 p2 q1 q2 : Scalar) : p2 + q2 + p1 + q1 = p1 + p2 + (q1 + q2) :=
@@ -452,11 +515,23 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# G is the connection of Levi-Civita of the metric g on W: g is a metric, and G is torsion-free and fits g.
+# Example: g x v w = x^2 v w and G x v w = v w / x on the numbers above 0.
+# Counterexample: g x v w = v_1 w_1 + v_2 w_2 on R^2 with G x u v = u_1 (-v_2, v_1): it fits g, but it has torsion.
 abbrevFm LeviCivitaIn (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) :=
   Both (IsMetric K E W g) (Both (IsTorsionFree K E W G) (IsMetricConnection K E W g G)) ;
+
+# DD x u v = DD x v u for each point x in W. For a second derivative this is the theorem of Schwarz.
+# Example: DD x u v = u v on R.
+# Counterexample: DD x u v = (u_1 v_2, 0) on R^2, which is no second derivative.
 abbrevFm SecondSymmetric (E : NormedSpace K) (W : Sets (Vec E)) (DD : ConnectionMap K E) :=
   (Forall (x : Vec E) (i : W x) (u v : Vec E) -> ((DD x) u) v =_E ((DD x) v) u) ;
+
+# h sends the open set W into the open set W', it has the first derivative D and the second derivative DD on W, DD is symmetric, and D x reaches every
+# vector.
+# Example: h(x) = x^2/2 on the numbers above 0, with D x v = x v and DD x u v = u v.
+# Counterexample: h(x) = x^3 on W = R: at 0 the derivative is 0.
 abbrevFm IsSmoothChange (E : NormedSpace K) (W W' : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E)
     (DD : ConnectionMap K E) :=
   (Both
@@ -532,6 +607,11 @@ Schema inverse_reaches (E : NormedSpace K) (W W' : Sets (Vec E)) (o' : IsNormOpe
           (j (h x))
           (eq_sym (Vec E) (j (h x)) x ((back x) i))
           ((d x) i))))) ;
+
+# h from the open set W to the open set W' is a smooth change of charts with the derivatives D and DD, and j with the derivative J is its inverse from
+# W' to W.
+# Example: W = W' the numbers above 0, h(x) = x^2/2 and j(y) = sqrt(2 y), so J y v = v / sqrt(2 y).
+# Counterexample: h(x) = x^3 on R: the third root is not differentiable at 0.
 abbrevFm IsChartPair (E : NormedSpace K) (W W' : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E)
     (DD : ConnectionMap K E) (j : Fun K E E) (J : MapField K E E E) :=
   (Both

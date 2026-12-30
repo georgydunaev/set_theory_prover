@@ -1,0 +1,295 @@
+# Tarski's universes: a universe u contains the images and the unions of its elements, and the levels of L in u make a limit level l,
+# which is not in u. Used for Tarski's axiom in L. No axiom beyond ZF is used here.
+use limit.steps
+use injections.steps
+
+# ==== images and unions ====
+
+# Cantor's diagonal: an injection i of u into the image c of r would give a subset of r that is no element of u
+lemma small_image (R/2; u r c) hu: isUniverse(u); hr: r ∈ u; hc: c ⊆ u; t: ∀y∈c. ∃q∈r. R(q, y); fn: ∀q y y'. R(q, y) ∧ R(q, y') → y = y' |- c ∈ u
+  contra no
+  have j: Injects(u, c) by only hu hc no isUniverse isTight
+  obtain i hi: (∀x∈u. ∃y∈c. OPairIn(x, y, i)) ∧ ∀x y z. OPairIn(x, z, i) ∧ OPairIn(y, z, i) → x = y by only j Injects
+  sep d hd: q∈r. ∃y e. R(q, y) ∧ OPairIn(e, y, i) ∧ q ∉ e
+  have du: d ∈ u
+    { have m: d ⊆ r by only hd
+      by only m hr hu isUniverse isHereditary }
+  obtain y hy: y ∈ c ∧ OPairIn(d, y, i) by only hi du
+  obtain q hq: q ∈ r ∧ R(q, y) by only t hy
+  have k1: q ∉ d
+    { assume h
+      obtain y' e h1: R(q, y') ∧ OPairIn(e, y', i) ∧ q ∉ e by only h hd
+      have e1: y' = y by only h1 hq fn
+      have e2: e = d by only h1 e1 hy hi
+      by only h1 e2 h }
+  by only k1 hq hy hd
+
+lemma universe_opair (u p x y) hu: isUniverse(u); hx: x ∈ u; hy: y ∈ u; hp: isOPair(p, x, y) |- p ∈ u
+  have k: ∀q a b. a ∈ u ∧ b ∈ u ∧ isPair(q, a, b) → q ∈ u by only hu isUniverse isPairful pair_same
+  by only k hx hy hp isOPair
+
+lemma universe_value (u g x y) hu: isUniverse(u); hg: g ∈ u; h: OPairIn(x, y, g) |- y ∈ u
+  have tr: ∀a b. a ∈ u ∧ b ∈ a → b ∈ u by only hu isUniverse isTransitive
+  obtain p hp: p ∈ g ∧ isOPair(p, x, y) by only h OPairIn
+  obtain s t hs: isPair(s, x, x) ∧ isPair(t, x, y) ∧ isPair(p, s, t) by only hp isOPair
+  have k: t ∈ u by only tr hg hp hs isPair
+  by only tr k hs isPair
+
+# y is the value at r of a function that j sends into r
+def IsHit(u, j, r, y) := ∃s∈u. ∃m∈r. OPairIn(s, m, j) ∧ IsFunctional(s) ∧ OPairIn(r, y, s)
+
+lemma hits_small (u h j r) hu: isUniverse(u); hj: ∀x y z. OPairIn(x, z, j) ∧ OPairIn(y, z, j) → x = y; hh: h ∈ u; hr: r ∈ h |- ∃c∈u. ∀y. y ∈ c ↔ IsHit(u, j, r, y)
+  sep c hc: y∈u. IsHit(u, j, r, y)
+  have ru: r ∈ u by only hu hh hr isUniverse isTransitive
+  have cu: c ⊆ u by only hc
+  have t: ∀y∈c. ∃m∈r. ∃s∈u. OPairIn(s, m, j) ∧ IsFunctional(s) ∧ OPairIn(r, y, s) by only hc IsHit
+  have fn: ∀m y y'. (∃s∈u. OPairIn(s, m, j) ∧ IsFunctional(s) ∧ OPairIn(r, y, s)) ∧ (∃s∈u. OPairIn(s, m, j) ∧ IsFunctional(s) ∧ OPairIn(r, y', s)) → y = y' by only hj IsFunctional
+  have k: c ∈ u by use small_image[m y. ∃s∈u. OPairIn(s, m, j) ∧ IsFunctional(s) ∧ OPairIn(r, y, s)](u, r, c) only hu ru cu t fn
+  have m: ∀y. IsHit(u, j, r, y) → y ∈ u by only hu universe_value IsHit
+  by only k hc m
+
+lemma small_union (u h l) hu: isUniverse(u); hh: h ∈ u; hl: isUnion(l, h) |- l ∈ u
+  contra no
+  have tr: ∀a b. a ∈ u ∧ b ∈ a → b ∈ u by only hu isUniverse isTransitive
+  have lu: l ⊆ u by only tr hh hl isUnion
+  have i: Injects(u, l) by only hu lu no isUniverse isTight
+  obtain j hj: (∀x∈u. ∃y∈l. OPairIn(x, y, j)) ∧ ∀x y z. OPairIn(x, z, j) ∧ OPairIn(y, z, j) → x = y by only i Injects
+  have c: ∀r∈h. ∃c∈u. ∀y. y ∈ c ↔ IsHit(u, j, r, y) by only hu hj hh hits_small
+  have un: ∀r c c'. (∀y. y ∈ c ↔ IsHit(u, j, r, y)) ∧ (∀y. y ∈ c' ↔ IsHit(u, j, r, y)) → c = c' by eq_ext
+  obtain g hg: (∀r c. OPairIn(r, c, g) ↔ r ∈ h ∧ c ∈ u ∧ ∀y. y ∈ c ↔ IsHit(u, j, r, y)) ∧ ∀p∈g. ∃x y. isOPair(p, x, y) by relation_is[r c. ∀y. y ∈ c ↔ IsHit(u, j, r, y)]
+  have fg: IsFunctional(g) by only hg un IsFunctional
+  have gu: g ∈ u
+    { have s: g ⊆ u
+        { take p assume hp
+          obtain x y h1: isOPair(p, x, y) by only hp hg
+          have h2: x ∈ h ∧ y ∈ u by only h1 hp hg in_opair
+          by only h1 h2 hu hh tr universe_opair }
+      have t: ∀p∈g. ∃r∈h. ∃c. isOPair(p, r, c) ∧ ∀y. y ∈ c ↔ IsHit(u, j, r, y)
+        { take p assume hp
+          obtain x y h1: isOPair(p, x, y) by only hp hg
+          by only h1 hp hg in_opair }
+      have fn: ∀r p p'. (∃c. isOPair(p, r, c) ∧ ∀y. y ∈ c ↔ IsHit(u, j, r, y)) ∧ (∃c. isOPair(p', r, c) ∧ ∀y. y ∈ c ↔ IsHit(u, j, r, y)) → p = p'
+        { take r p p' assume m
+          obtain c1 h1: isOPair(p, r, c1) ∧ ∀y. y ∈ c1 ↔ IsHit(u, j, r, y) by only m
+          obtain c2 h2: isOPair(p', r, c2) ∧ ∀y. y ∈ c2 ↔ IsHit(u, j, r, y) by only m
+          have e: c1 = c2 by only h1 h2 un
+          by only e h1 h2 opair_same }
+      by use small_image[r p. ∃c. isOPair(p, r, c) ∧ ∀y. y ∈ c ↔ IsHit(u, j, r, y)](u, h, g) only hu hh s t fn }
+  obtain m hm: m ∈ l ∧ OPairIn(g, m, j) by only gu hj
+  obtain r hr: r ∈ h ∧ m ∈ r by only hm hl isUnion
+  obtain c1 h1: c1 ∈ u ∧ ∀y. y ∈ c1 ↔ IsHit(u, j, r, y) by only c hr
+  have q: OPairIn(r, c1, g) by only hg hr h1
+  have z: IsHit(u, j, r, c1) by only gu hr hm fg q IsHit
+  by only z h1 not_in_itself
+
+# ==== the levels in a universe ====
+
+# l is the union of the levels in u
+def isPart(l, u) := ∀t. t ∈ l ↔ ∃w∈u. IsLevel(w) ∧ t ∈ w
+
+lemma part_is (u) |- ∃l. isPart(l, u)
+  sep h hh: w∈u. IsLevel(w)
+  obtain l hl: isUnion(l, h) by union_is
+  by only hh hl isUnion isPart
+
+lemma step_in_universe (u w n) hu: isUniverse(u); hw: w ∈ u ∧ IsLevel(w); hn: ∀t. t ∈ n ↔ InStep(t, w) |- n ∈ u
+  obtain p hp: p ∈ u ∧ isPower(p, w) by only hu hw isUniverse isPowerful
+  have k: ∀t. InStep(t, w) → t ⊆ w by only hw InStep Arises level_transitive
+  have m: n ⊆ p by only k hn hp isPower
+  by only m hp hu isUniverse isHereditary
+
+lemma part_levels (u l) hu: isUniverse(u); hl: isPart(l, u) |- ∀w. IsLevel(w) → (w ∈ l ↔ w ∈ u)
+  take w assume lw
+  have k1: w ∈ l → w ∈ u by only hl hu isPart isUniverse isTransitive
+  have k2: w ∈ u → w ∈ l
+    { assume h
+      obtain n hn: IsLevel(n) ∧ ∀t. t ∈ n ↔ InStep(t, w) by only lw next_level
+      have nu: n ∈ u by only hu h lw hn step_in_universe
+      have s: InStep(w, w) by only InStep
+      by only s nu hn hl isPart }
+  by only k1 k2
+
+lemma part_level (u l) hu: isUniverse(u); hl: isPart(l, u) |- IsLevel(l)
+  sep h hh: w∈u. IsLevel(w)
+  have k1: ∀w∈h. IsLevel(w) by only hh
+  have k2: ∀t. t ∈ l → ∃w∈h. InStep(t, w) by only hl hh isPart InStep
+  have k3: ∀t. (∃w∈h. InStep(t, w)) → t ∈ l
+    { take t assume m
+      obtain w hw: w ∈ u ∧ IsLevel(w) ∧ InStep(t, w) by only m hh
+      obtain n hn: IsLevel(n) ∧ ∀t. t ∈ n ↔ InStep(t, w) by only hw next_level
+      have nu: n ∈ u by only hu hw hn step_in_universe
+      by only nu hn hw hl isPart }
+  have k4: isAcc(l, h) by only k2 k3 isAcc
+  by only k1 k4 acc_level
+
+lemma part_not_in (u l) hu: isUniverse(u); hl: isPart(l, u) |- l ∉ u
+  have k: IsLevel(l) by only hu hl part_level
+  by only k hu hl part_levels not_in_itself
+
+lemma part_inside (u l) hu: isUniverse(u); hl: isPart(l, u) |- l ⊆ u ∧ ∀x∈l. ∃w∈l. IsLevel(w) ∧ x ∈ w
+  have k1: l ⊆ u by only hu hl isPart isUniverse isTransitive
+  have k2: ∀x∈l. ∃w∈l. IsLevel(w) ∧ x ∈ w by only hu hl isPart part_levels
+  by only k1 k2
+
+# ==== an element of u that is a subset of l is a subset of a level in l ====
+
+lemma part_bounded (u l h) hu: isUniverse(u); hl: isPart(l, u); hh: h ∈ u; s: h ⊆ l |- ∃r∈l. IsLevel(r) ∧ h ⊆ r
+  contra no
+  have ll: IsLevel(l) by only hu hl part_level
+  have pl: ∀w. IsLevel(w) → (w ∈ l ↔ w ∈ u) by only hu hl part_levels
+  sep b hb: w∈u. ∃q∈h. IsBirth(w, q)
+  have bu: b ∈ u
+    { have m1: b ⊆ u by only hb
+      have m2: ∀w∈b. ∃q∈h. IsBirth(w, q) by only hb
+      have m3: ∀q w w'. IsBirth(w, q) ∧ IsBirth(w', q) → w = w' by only birth_unique
+      by use small_image[q w. IsBirth(w, q)](u, h, b) only hu hh m1 m2 m3 }
+  obtain a ha: isUnion(a, b) by union_is
+  have au: a ∈ u by only hu bu ha small_union
+  have k1: ∀t. t ∈ a → t ∈ l by only ha hb hl isUnion isPart IsBirth
+  have k2: ∀t. t ∈ l → t ∈ a
+    { take t assume ht
+      obtain r hr: r ∈ l ∧ IsLevel(r) ∧ t ∈ r by only ht hu hl part_inside
+      obtain q hq: q ∈ h ∧ q ∉ r by only no hr
+      obtain w hw: w ∈ l ∧ IsBirth(w, q) by only hq s ll birth_is
+      have lw: IsLevel(w) ∧ InStep(q, w) by only hw IsBirth
+      have wu: w ∈ u by only hw lw pl
+      have c: Comparable(r, w) by only hr lw level_linear
+      have c2: w ∉ r by only hr lw hq level_step
+      have tw: t ∈ w by only c c2 hr lw Comparable level_transitive
+      by only tw wu hw hq hb ha isUnion }
+  have e: a = l by only k1 k2 eq_ext(a, l)
+  by only e au hu hl part_not_in
+
+# a level with an injection into an element of l is in l
+lemma part_small_level (u l w v) hu: isUniverse(u); hl: isPart(l, u); hw: w ∈ u; hv: IsLevel(v); i: Injects(v, w) |- v ∈ l
+  contra no
+  have ll: IsLevel(l) by only hu hl part_level
+  have c: Comparable(l, v) by only ll hv level_linear
+  have s: l ⊆ v by only c no hv Comparable level_transitive
+  have k1: Injects(l, w) by only s i injects_subset injects_transitive
+  have lu: l ⊆ u by only hu hl part_inside
+  have tr: w ⊆ u by only hu hw isUniverse isTransitive
+  have tight: ∀b. b ⊆ u → (¬ Injects(u, b) ↔ b ∈ u) by only hu isUniverse isTight
+  have k2: ¬ Injects(u, w) by only tight tr hw
+  have k3: ¬ Injects(u, l) by only k1 k2 injects_transitive
+  by only k3 tight lu hu hl part_not_in
+
+# ==== limit levels in l above each element of l ====
+
+# r is the least level that contains w and the values, which are levels, of f at the elements of m
+def IsRung(w, m, f, r) := (IsLevel(r) ∧ w ∈ r ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ r) ∧ ∀s∈r. IsLevel(s) → ¬ (w ∈ s ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ s)
+
+lemma rung_is (w m f) hw: IsLevel(w) |- ∃r. IsRung(w, m, f, r)
+  obtain a ha: ∀y. y ∈ a ↔ ∃z. OPairIn(z, y, f) by range_is
+  sep b hb: q∈a. IsLevel(q)
+  have k: ∀q∈b. IsConstructible(q) by only hb level_constructible
+  obtain v hv: IsLevel(v) ∧ b ⊆ v by only k level_cover
+  obtain n hn: IsLevel(n) ∧ v ⊆ n ∧ w ∈ n
+    { obtain n1 h1: IsLevel(n1) ∧ w ∈ n1 by only hw level_constructible IsConstructible
+      by only h1 hv common_level }
+  have m1: w ∈ n ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ n by only hn hv hb ha
+  obtain r hr: IsLevel(r) ∧ (w ∈ r ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ r) ∧ ∀s∈r. IsLevel(s) → ¬ (w ∈ s ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ s) by only hn m1 least_level[r. w ∈ r ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ r]
+  by only hr IsRung
+
+lemma rung_unique (w m f r r') h: IsRung(w, m, f, r); k: IsRung(w, m, f, r') |- r = r'
+  have c: Comparable(r, r') by only h k IsRung level_linear
+  have a1: r ∉ r' by only h k IsRung
+  have a2: r' ∉ r by only h k IsRung
+  by only c a1 a2 Comparable
+
+lemma rung_agree (a w m f g r) h: AgreeBelow([x y. x ∈ y], a, m, f, g); s: m ⊆ a; k: IsRung(w, m, f, r) |- IsRung(w, m, g, r)
+  have e: ∀k∈m. ∀q. OPairIn(k, q, f) ↔ OPairIn(k, q, g) by only h s AgreeBelow
+  by only e k IsRung
+
+lemma omega_members (w m) hw: isOmega(w); hm: m ∈ w |- m ⊆ w
+  have k0: ∀e. isEmpty(e) → e ⊆ w by isEmpty
+  have k1: ∀m s. m ∈ w ∧ m ⊆ w ∧ isSucc(s, m) → s ⊆ w by isSucc
+  by only hw hm k0 k1 omega_induction[m. m ⊆ w]
+
+def IsLadder(f, o, w) := IsFunctional(f) ∧ (∀m∈o. ∃r. OPairIn(m, r, f)) ∧ ∀m r. OPairIn(m, r, f) → m ∈ o ∧ IsRung(w, m, f, r)
+
+lemma ladder_is (o w) ho: isOmega(o); hw: IsLevel(w) |- ∃f. IsLadder(f, o, w)
+  have wf: IsWellFounded([x y. x ∈ y], o) by in_well_founded
+  have ex: ∀m∈o. ∀f. ∃r. m ∈ o ∧ IsRung(w, m, f, r) by only hw rung_is
+  have un: ∀m f r r'. (m ∈ o ∧ IsRung(w, m, f, r)) ∧ (m ∈ o ∧ IsRung(w, m, f, r')) → r = r' by only rung_unique
+  have loc: ∀m f g r. AgreeBelow([x y. x ∈ y], o, m, f, g) ∧ (m ∈ o ∧ IsRung(w, m, f, r)) → m ∈ o ∧ IsRung(w, m, g, r) by only ho omega_members rung_agree
+  obtain f hf: IsRecursive([m f r. m ∈ o ∧ IsRung(w, m, f, r)], o, f) by use recursion[m f r. m ∈ o ∧ IsRung(w, m, f, r)][x y. x ∈ y](o) only wf ex un loc
+  by only hf IsRecursive IsLadder
+
+lemma ladder_inside (u l o w f) hu: isUniverse(u); hl: isPart(l, u); ho: isOmega(o); ou: o ∈ u; hw: IsLevel(w) ∧ w ∈ l; hf: IsLadder(f, o, w) |- ∀m r. OPairIn(m, r, f) → r ∈ l
+  contra no
+  have ll: IsLevel(l) by only hu hl part_level
+  have lu: l ⊆ u by only hu hl part_inside
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only hf IsLadder IsFunctional
+  obtain m0 r0 h0: OPairIn(m0, r0, f) ∧ r0 ∉ l by only no
+  have mo: m0 ∈ o by only h0 hf IsLadder
+  obtain m hm: m ∈ o ∧ (∃r. OPairIn(m, r, f) ∧ r ∉ l) ∧ ∀k∈m. k ∈ o → ¬ ∃r. OPairIn(k, r, f) ∧ r ∉ l by only h0 mo minimal[m. ∃r. OPairIn(m, r, f) ∧ r ∉ l]
+  obtain r hr: OPairIn(m, r, f) ∧ r ∉ l by only hm
+  have rr: IsRung(w, m, f, r) by only hr hf IsLadder
+  have mu: m ∈ u by only hm ou hu isUniverse isTransitive
+  have below: ∀k∈m. ∀q. OPairIn(k, q, f) → q ∈ l by only hm hf IsLadder
+  sep b hb: q∈l. ∃k∈m. OPairIn(k, q, f)
+  have bu: b ∈ u
+    { have m1: b ⊆ u by only hb lu
+      have m2: ∀q∈b. ∃k∈m. OPairIn(k, q, f) by only hb
+      by use small_image[k q. OPairIn(k, q, f)](u, m, b) only hu mu m1 m2 fn }
+  have bl: b ⊆ l by only hb
+  obtain s hs: s ∈ l ∧ IsLevel(s) ∧ b ⊆ s by only hu hl bu bl part_bounded
+  obtain t ht: t ∈ l ∧ IsLevel(t) ∧ w ∈ t by only hw hu hl part_inside
+  have big: ∃v∈l. IsLevel(v) ∧ w ∈ v ∧ b ⊆ v
+    { have c: Comparable(s, t) by only hs ht level_linear
+      by only c hs ht Comparable level_transitive }
+  obtain v hv: v ∈ l ∧ IsLevel(v) ∧ w ∈ v ∧ b ⊆ v by only big
+  have q1: w ∈ v ∧ ∀k∈m. ∀q. OPairIn(k, q, f) ∧ IsLevel(q) → q ∈ v by only hv hb below
+  have q2: v ∉ r by only rr q1 hv IsRung
+  have lr: IsLevel(r) by only rr IsRung
+  have c: Comparable(r, v) by only lr hv level_linear
+  by only c q2 hr hv ll Comparable level_transitive
+
+lemma limit_above (u l o w) hu: isUniverse(u); hl: isPart(l, u); ho: isOmega(o); ou: o ∈ u; hw: IsLevel(w) ∧ w ∈ l |- ∃v∈l. IsLimit(v) ∧ w ∈ v
+  obtain f hf: IsLadder(f, o, w) by only ho hw ladder_is
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only hf IsLadder IsFunctional
+  have inside: ∀m r. OPairIn(m, r, f) → r ∈ l by only hu hl ho ou hw hf ladder_inside
+  have val: ∀m r. OPairIn(m, r, f) → m ∈ o ∧ IsRung(w, m, f, r) by only hf IsLadder
+  have tot: ∀m∈o. ∃r. OPairIn(m, r, f) by only hf IsLadder
+  obtain h hh: ∀y. y ∈ h ↔ ∃z. OPairIn(z, y, f) by range_is
+  have lh: ∀r∈h. IsLevel(r) ∧ w ∈ r by only hh val IsRung
+  have up: ∀r∈h. ∃r'∈h. r ∈ r'
+    { take r assume hr
+      obtain m hm: OPairIn(m, r, f) by only hr hh
+      have mo: m ∈ o by only hm val
+      obtain s hs: isSucc(s, m) by succ_is
+      have so: s ∈ o by only ho mo hs omega_succ
+      obtain r' h': OPairIn(s, r', f) by only so tot
+      have q: IsRung(w, s, f, r') by only h' val
+      have ms: m ∈ s by only hs isSucc
+      have k: r ∈ r' by only q ms hm hr lh IsRung
+      by only k h' hh }
+  have hl2: h ⊆ l by only hh inside
+  have lu: l ⊆ u by only hu hl part_inside
+  have hu2: h ∈ u
+    { have m1: h ⊆ u by only hl2 lu
+      have m2: ∀q∈h. ∃k∈o. OPairIn(k, q, f) by only hh val
+      by use small_image[k q. OPairIn(k, q, f)](u, o, h) only hu ou m1 m2 fn }
+  obtain b hb: b ∈ l ∧ IsLevel(b) ∧ h ⊆ b by only hu hl hu2 hl2 part_bounded
+  obtain v hv: isUnion(v, h) by union_is
+  have vh: ∀t. t ∈ v ↔ ∃r∈h. t ∈ r by only hv isUnion
+  have acc: isAcc(v, h)
+    { have m1: ∀t. t ∈ v → ∃r∈h. InStep(t, r) by only vh InStep
+      have m2: ∀t. (∃r∈h. InStep(t, r)) → t ∈ v by only vh up lh level_step
+      by only m1 m2 isAcc }
+  have lv: IsLevel(v)
+    { have m: ∀r∈h. IsLevel(r) by only lh
+      by only m acc acc_level }
+  have some': ∃r. r ∈ h
+    { obtain m hm: m ∈ o by only ho isOmega isInductive
+      by only hm tot hh }
+  have wv: w ∈ v by only some' lh vh
+  have lim: ∀x∈v. ∃r∈v. IsLevel(r) ∧ x ∈ r by only vh up lh
+  have k: IsLimit(v) by only lv wv lim IsLimit
+  have sub: v ⊆ b by only vh hb level_transitive
+  have c: Comparable(b, v) by only hb lv level_linear
+  have c2: b ∉ v by only sub not_in_itself
+  have ll: IsLevel(l) by only hu hl part_level
+  have vl: v ∈ l by only c c2 hb ll Comparable level_transitive
+  by only vl k wv

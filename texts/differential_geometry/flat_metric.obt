@@ -7,6 +7,9 @@
 # Not proved, as in the notes at this place: that each flat metric is constant in some chart.
 use "ricci.obt";
 
+# The form g x v w is the same at all points x of W.
+# Example: The scalar product of R^2, at each point.
+# Counterexample: g x v w = x^2 v w on the numbers above 0. The change of charts x^2/2 makes it constant.
 abbrevFm IsConstantForm (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) :=
   (Forall (x : (el (vecs E))) -> (Forall (i : (W x)) -> (Forall (y : (el (vecs E))) -> (Forall (l : (W y)) -> (Forall (v : (el (vecs E))) -> (Forall (w : (el (vecs E))) -> (Id (rel (ring K)) (((g y) v) w) (((g x) v) w)))))))) ;
 Schema opposite_number (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (e : (Id (rel (ring K)) (radd (ring K) a b) (rzero (ring K)))) : (Id (rel (ring K)) a (rsub (ring K) (rzero (ring K)) b)) :=
@@ -18,6 +21,9 @@ Schema symmetric_and_skew (K : OrderedField) (X : type) (c : (Pi (u : X) -> (Pi 
   (opposite_twice K (((c u) v) w) (((c u) w) v) (((c w) v) u) (rzero (ring K)) (((a u) v) w) (eq_trans (rel (ring K)) (((c u) w) v) (((c w) u) v) (rsub (ring K) (rzero (ring K)) (((c w) v) u)) (((s u) w) v) (((a w) u) v)) (eq_trans (rel (ring K)) (((c w) v) u) (((c v) w) u) (rsub (ring K) (rzero (ring K)) (((c u) v) w)) (((s w) v) u) (eq_trans (rel (ring K)) (((c v) w) u) (rsub (ring K) (rzero (ring K)) (((c v) u) w)) (rsub (ring K) (rzero (ring K)) (((c u) v) w)) (((a v) w) u) (eq_map (rel (ring K)) (rel (ring K)) (z. (rsub (ring K) (rzero (ring K)) z)) (((c v) u) w) (((c u) v) w) (((s v) u) w))))) ;
 Schema constant_form_change (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (q : (IsConstantForm K E W g)) (x : (el (vecs E))) (i : (W x)) (v : (el (vecs E))) (w : (el (vecs E))) (u : (el (vecs E))) : (Id (rel (ring K)) ((metricChangeOf K E g G x v w) u) (rzero (ring K))) :=
   (map_derivative_unique K E (fieldNormed K) (fn (y : (el (vecs E))) => (((g y) v) w)) x (metricChangeOf K E g G x v w) (zeroMap K E (fieldNormed K)) (((((snd (snd lc)) x) i) v) w) (derivative_same K E (fieldNormed K) W o (fn (y : (el (vecs E))) => (((g x) v) w)) (fn (y : (el (vecs E))) => (((g y) v) w)) (fn (y : (el (vecs E))) => (fn (l : (W y)) => (eq_sym (el (vecs (fieldNormed K))) ((fn (y : (el (vecs E))) => (((g y) v) w)) y) ((fn (y : (el (vecs E))) => (((g x) v) w)) y) ((((((q x) i) y) l) v) w)))) x i (zeroMap K E (fieldNormed K)) (map_derivative_constant K E (fieldNormed K) (((g x) v) w) x)) u) ;
+
+# The Christoffel symbols at x with the lowered index: u, v, w to g x (G x u v) w.
+# Example: g x v w = x^2 v w and G x u v = u v / x on R: x u v w.
 abbrevTerm symbolForm (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (x : (el (vecs E))) : (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) :=
   (fn (u : (el (vecs E))) => (fn (v : (el (vecs E))) => (fn (w : (el (vecs E))) => (((g x) (((G x) u) v)) w)))) ;
 Schema symbol_form_value (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (x : (el (vecs E))) (u : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E))) : (Id (rel (ring K)) ((((symbolForm K E g G x) u) v) w) (((g x) (((G x) u) v)) w)) :=

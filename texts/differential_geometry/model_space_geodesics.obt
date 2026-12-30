@@ -33,12 +33,22 @@ Schema sum_of_slopes (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike 
   (slope_through K (normedProduct K E E) E (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)) (pathPair K E X Y) t (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)) (map_derivative_linear K (normedProduct K E E) E (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E)) (sum_linear K (normedProduct K E E) E (firstMap K E E) (secondMap K E E) (fst (first_bounded_linear K E E)) (fst (second_bounded_linear K E E))) (vpair K E E (X t) (Y t))) ((((fst (snd (finite_like_product K E E hE hE))) E) (mapSum K (normedProduct K E E) E (firstMap K E E) (secondMap K E E))) (sum_linear K (normedProduct K E E) E (firstMap K E E) (secondMap K E E) (fst (first_bounded_linear K E E)) (fst (second_bounded_linear K E E)))) (vpair K E E a b) (pair_slope K E X Y t a b h l)) ;
 Schema multiple_of_slope (K : OrderedField) (E : (NormedSpace K)) (f : (Path K (fieldNormed K))) (t : (rel (ring K))) (a : (rel (ring K))) (h : (HasSlopeAt K (fieldNormed K) f t a)) (y : (el (vecs E))) : (HasSlopeAt K E (fn (r : (rel (ring K))) => (scaled E (f r) y)) t (scaled E a y)) :=
   (slope_through K (fieldNormed K) E (multiples K E y) f t (multiples K E y) (map_derivative_linear K (fieldNormed K) E (multiples K E y) (multiples_linear K E y) (f t)) (snd (multiples_bounded_map K E y)) a h) ;
+
+# The path r to f(r) x + g(r) y, for two functions f and g and two vectors x and y.
+# Example: f = cos, g = sin, x = (1, 0) and y = (0, 1): the unit circle.
 abbrevTerm combinedPath (K : OrderedField) (E : (NormedSpace K)) (f : (Path K (fieldNormed K))) (g : (Path K (fieldNormed K))) (x : (el (vecs E))) (y : (el (vecs E))) : (Path K E) :=
   (fn (r : (rel (ring K))) => (gadd (vecs E) (scaled E (f r) x) (scaled E (g r) y))) ;
 Schema combination_slope (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (f : (Path K (fieldNormed K))) (g : (Path K (fieldNormed K))) (t : (rel (ring K))) (a : (rel (ring K))) (b : (rel (ring K))) (h : (HasSlopeAt K (fieldNormed K) f t a)) (l : (HasSlopeAt K (fieldNormed K) g t b)) (x : (el (vecs E))) (y : (el (vecs E))) (z : (el (vecs E))) (m : (Id (el (vecs E)) (gadd (vecs E) (scaled E a x) (scaled E b y)) z)) : (HasSlopeAt K E (combinedPath K E f g x y) t z) :=
   (transport (el (vecs E)) (z. (HasSlopeAt K E (combinedPath K E f g x y) t z)) (gadd (vecs E) (scaled E a x) (scaled E b y)) z m (sum_of_slopes K E hE (fn (r : (rel (ring K))) => (scaled E (f r) x)) (fn (r : (rel (ring K))) => (scaled E (g r) y)) t (scaled E a x) (scaled E b y) (multiple_of_slope K E f t a h x) (multiple_of_slope K E g t b l y))) ;
+
+# The tangent vector for which the pair u stands: (-kap u_0, u_1).
+# Example: kap = 1 and u = (2, (1, 0)): it is (-2, (1, 0)). For kap = 0 the first number is always 0.
 abbrevTerm ambientVector (K : OrderedField) (F : (NormedSpace K)) (kap : (rel (ring K))) (u : (PairOf K (fieldNormed K) F)) : (PairOf K (fieldNormed K) F) :=
   (vpair K (fieldNormed K) F (rneg (ring K) (rmul (ring K) kap (fst u))) (snd u)) ;
+
+# Cs and Sn are functions with Cs' = -kap Sn and Sn' = Cs.
+# Example: kap = 1: cos and sin. kap = 0: 1 and t. kap = -1: cosh and sinh.
+# Counterexample: kap = 1 with Cs = cos and Sn = -sin: Sn' is -cos and not cos.
 abbrevFm TrigFunctions (K : OrderedField) (kap : (rel (ring K))) (Cs : (Path K (fieldNormed K))) (Sn : (Path K (fieldNormed K))) :=
   (Forall (t : (rel (ring K))) -> (Both (HasSlopeAt K (fieldNormed K) Cs t (rmul (ring K) (rneg (ring K) kap) (Sn t))) (HasSlopeAt K (fieldNormed K) Sn t (Cs t)))) ;
 Schema moved_as_sum (K : OrderedField) (F : (NormedSpace K)) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) : (Id (PairOf K (fieldNormed K) F) (gadd (vecs (normedProduct K (fieldNormed K) F)) (scaled (normedProduct K (fieldNormed K) F) c x) (scaled (normedProduct K (fieldNormed K) F) s (ambientVector K F kap u))) (movedTo K F kap c s x u)) :=

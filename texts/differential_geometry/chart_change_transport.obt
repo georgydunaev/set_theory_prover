@@ -17,17 +17,32 @@ use "parallel_across_charts.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# F is a linear map of E with the bound P: |F v| <= P |v|.
+# Example: E = R^2, F(x, y) = (2 x, y) and P = 2.
+# Counterexample: The same map with P = 1.
 abbrevFm BoundedAndLinear (E : NormedSpace K) (F : Fun K E E) (P : Scalar) :=
   Both (IsLinear K E E F) (BoundedBy K E E F P) ;
+
+# On the times from a to b, M u and M' u are linear maps with the bound P, and M' is the velocity of M: for each vector v the path u to M u v has the
+# velocity M' u v, with an error of second order.
+# Example: E = R, M u v = e^(-u) v, M' u v = -e^(-u) v, from 0 to 1 with P = 1.
+# Counterexample: M u v = |u| v from -1 to 1: there is no velocity at 0.
 abbrevFm MovesAlong (E : NormedSpace K) (M M' : TimeMaps K E) (a b P : Scalar) :=
   (Both
     (Forall (u : Scalar) (l : a <= u) (l' : u <= b) ->
       Both (BoundedAndLinear K E (M u) P) (BoundedAndLinear K E (M' u) P))
     (Forall (v : Vec E) ->
       HasVelocity K E (fn (u : Scalar) => (M u) v) (fn (u : Scalar) => (M' u) v) a b (P * |v|_E))) ;
+
+# M carries the equation V' = A V to the equation W' = A' W, on the times from a to b: M' u v + M u (A u v) = A' u (M u v) for each v.
+# Example: E = R, M u v = e^(-u) v, M' u v = -e^(-u) v, A = 0 and A' u w = -w.
+# Counterexample: The same M with A = A' = 0: constants would have to go to constants.
 abbrevFm MovedLaw (E : NormedSpace K) (M M' A A' : TimeMaps K E) (a b : Scalar) :=
   (Forall (u : Scalar) (l : a <= u) (l' : u <= b) (v : Vec E) ->
     (M' u) v +_E (M u) ((A u) v) =_E (A' u) ((M u) v)) ;
+
+# The path u to M u (V u): the path V after the maps M.
+# Example: M u v = e^(-u) v on R and V = 1: the path e^(-u).
 abbrevTerm movedPath (E : NormedSpace K) (M : TimeMaps K E) (V : Path K E) : Path K E :=
   (fn (u : Scalar) => (M u) (V u)) ;
 
@@ -213,7 +228,10 @@ Schema moved_transport (E : NormedSpace K) (M M' A A' : TimeMaps K E) (a b : Sca
 
 # ---- the law of the Christoffel symbols ----
 
-# D x = Dh(x), DD x u v = DDh(x)(u, v)
+# The law by which the Christoffel symbols G change to G' under the change of charts h, on W: Dh(x)(G x u v) = DDh(x)(u, v) + G'(h x)(Dh(x) u, Dh(x) v).
+# D x = Dh(x) and DD x u v = DDh(x)(u, v).
+# Example: The numbers above 0 with G x u v = u v / x and h(x) = x^2/2: Dh(x) u = x u, DDh(x)(u, v) = u v, and G' = 0.
+# Counterexample: G = G' = 0 with the same h: DDh is not 0.
 abbrevFm ChristoffelLaw (E : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E)
     (DD G G' : ConnectionMap K E) :=
   (Forall (x : Vec E) (i : W x) (u v : Vec E) ->
@@ -254,9 +272,16 @@ Schema christoffel_moves (E : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E E) 
 
 # ---- for all charts of a curve ----
 
+# M carries the equation with A to that with A' from the time s to t: there are a velocity M' of M and a bound P for both that satisfy MovedLaw.
+# Example: E = R, M u v = e^(-u) v, A = 0 and A' u w = -w.
+# Counterexample: The same M with A = A' = 0.
 abbrevFm MovedBy (E : NormedSpace K) (M A A' : TimeMaps K E) (s t : Scalar) :=
   (Exists (M' : TimeMaps K E) (P : Scalar) *
     Both (0 <= P) (Both (MovesAlong K E M M' s t P) (MovedLaw K E M M' A A' s t))) ;
+
+# On each piece of time between a and b in the charts i and j, the change L i j carries the equation of i to that of j. This gives ChangesKeepTransport.
+# Example: The curve e^u in the positive numbers with the charts t and log t, and the equations V' = 0 and V' = -V.
+# Counterexample: The same changes with the equation V' = 0 in both charts.
 abbrevFm ChangesMove (E : NormedSpace K) (I : type) (D : (Pi (i : I) (u : Scalar) -> prop))
     (A : (Pi (i : I) -> TimeMaps K E)) (L : (Pi (i j : I) -> TimeMaps K E)) (a b : Scalar) :=
   (Forall (i j : I) (s t : Scalar) (l : a <= s) (m : s <= t) (r : t <= b) (c : CoversTimes K I D i s t) (c' : CoversTimes K I D j s t) ->

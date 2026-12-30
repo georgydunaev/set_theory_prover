@@ -14,13 +14,21 @@ use "chart_topology.obt";
 use "coordinate_space.obt";
 use "../topology/countable_basis.obt";
 
-# countably many of the sets U_a cover M
+# The sets U_a with an index a in S cover M.
+# Example: M = R, U_a the numbers between a - 1 and a + 1 for each real a, and S the integers.
+# Counterexample: With the same sets and S = {0, 1} the number 5 is not covered.
 abbrevFm CoversWith (M : (LargeType 0)) (A : (LargeType 0)) (U(a : A) : (Sets M)) (S : (Sets A)) :=
   (Forall (m : M) -> (Exists (a : A) * (Both (S a) ((U a) m)))) ;
+
+# Countably many of the sets U_a cover M. This is the premise of Proposition 1.1.12.
+# Example: M = R and U_a the numbers between a - 1 and a + 1: the integers a are enough.
+# Counterexample: M = R and U_a = {a}: all of them are needed, and they are not countably many.
 abbrevFm CountablyCovered (M : (LargeType 0)) (A : (LargeType 0)) (U(a : A) : (Sets M)) :=
   (Exists (S : (Sets A)) * (Both (Countable A S) (CoversWith M A U S))) ;
 
-# the map of the chart c is a homeomorphism, for the topology of M
+# The map f of the chart c is a homeomorphism from its domain U to its image V, for the topology of M; the inverse is the map g of the chart.
+# Example: The projection from the north pole, for the usual topology of the sphere.
+# Counterexample: The same map, if every subset of the sphere is taken as open.
 abbrevFm ChartHomeomorphism (M : TopSpace) (E : TopSpace) (c : (Chart (pt M) E)) := (Homeomorphism (subspace M (domainOf c)) (subspace E (codomainOf c)) (mapOf c) (inverseOf c)) ;
 
 # the inverse image under f : U -> V of a set B of points of E is open in M, if B is open
@@ -29,7 +37,10 @@ Schema chart_part_open (M : (LargeType 0)) (O : (Sets (Sets M))) (laws : (IsTopo
   (open_image (mkTopSpace M O laws) (domainOf c) oU (fn (s : (Part M (domainOf c))) => (B (fst ((mapOf c) s))))
     ((cf (traceOf E (codomainOf c) B)) (((continuous_inclusion E (codomainOf c)) B) oB))) ;
 
-# there is a set B in C with f(s) in B and f^{-1}(B) in W
+# For the point s of the chart domain U there is a set B in the collection C, a basis of E, that contains f(s) and whose preimage under f lies in W. So
+# the preimages of the sets in C are small enough to describe the open sets of M.
+# Example: M = E = R with the identity as chart, C the intervals with rational ends, s = 0 and W the numbers between -1 and 1: B from -1/2 to 1/2.
+# Counterexample: With W = {0} there is no such interval.
 abbrevFm BasicPart (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E))
     (C : (Sets (Sets (pt E)))) (W : (Sets M)) (s : (Part M (domainOf c))) :=
   (Exists (B : (Sets (pt E))) * (Both (C B) (Both (B (fst ((mapOf c) s))) (Within M (chartPreimage M E c B) W)))) ;

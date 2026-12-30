@@ -4,6 +4,11 @@
 #   side_back              the same side read from its other end
 use "model_space_geodesics.obt";
 
+# The points x and y are joined by a side with the generalised cosine c and sine s of its length. u is the unit tangent vector at x and v the one at y,
+# both directed into the side.
+# Example: kap = 0 and F = R^2: x = (1, (0, 0)), y = (1, (3, 0)), c = 1, s = 3, u = (0, (1, 0)) and v = (-3, (-1, 0)). In the plane u is the direction
+# (1, 0) and v is (-1, 0).
+# Counterexample: The same points with s = 2: the side ends at (2, 0) and not at (3, 0).
 abbrevFm IsSide (K : OrderedField) (F : (NormedSpace K)) (q : (Pi (a : (el (vecs F))) -> (Pi (b : (el (vecs F))) -> (rel (ring K))))) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) (x : (PairOf K (fieldNormed K) F)) (y : (PairOf K (fieldNormed K) F)) (u : (PairOf K (fieldNormed K) F)) (v : (PairOf K (fieldNormed K) F)) :=
   (Both (UnitTangent K F q kap x u) (Both (Id (PairOf K (fieldNormed K) F) (movedTo K F kap c s x u) y) (Id (PairOf K (fieldNormed K) F) (velocityOf K F kap (rneg (ring K) c) (rneg (ring K) s) x u) v))) ;
 Schema circle_back (K : OrderedField) (kap : (rel (ring K))) (c : (rel (ring K))) (s : (rel (ring K))) (e : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) c c) (rmul (ring K) kap (rmul (ring K) s s))) (rone (ring K)))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (rneg (ring K) c) (rneg (ring K) c)) (rmul (ring K) kap (rmul (ring K) (rneg (ring K) s) (rneg (ring K) s)))) (rone (ring K))) :=

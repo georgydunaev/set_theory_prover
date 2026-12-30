@@ -1,0 +1,104 @@
+# A check of the relativised formulas that a program writes: if every set is in M, then X_in(M, ...) says the same as X.
+use relative.steps
+
+lemma Subset_everywhere (M/1; a b) every: ∀x. M(x) |- Subset_in(M, a, b) ↔ Subset(a, b)
+  have k1: Subset_in(M, a, b) → Subset(a, b) by only every Subset Subset_in 
+  have k2: Subset(a, b) → Subset_in(M, a, b) by only every Subset Subset_in 
+  by only k1 k2
+
+lemma isEmpty_everywhere (M/1; e) every: ∀x. M(x) |- isEmpty_in(M, e) ↔ isEmpty(e)
+  have k1: isEmpty_in(M, e) → isEmpty(e) by only every isEmpty isEmpty_in 
+  have k2: isEmpty(e) → isEmpty_in(M, e) by only every isEmpty isEmpty_in 
+  by only k1 k2
+
+lemma isPair_everywhere (M/1; p x y) every: ∀x. M(x) |- isPair_in(M, p, x, y) ↔ isPair(p, x, y)
+  have k1: isPair_in(M, p, x, y) → isPair(p, x, y) by only every isPair isPair_in 
+  have k2: isPair(p, x, y) → isPair_in(M, p, x, y) by only every isPair isPair_in 
+  by only k1 k2
+
+lemma isOPair_everywhere (M/1; p x y) every: ∀x. M(x) |- isOPair_in(M, p, x, y) ↔ isOPair(p, x, y)
+  have k1: isOPair_in(M, p, x, y) → isOPair(p, x, y) by only every isOPair isOPair_in isPair_everywhere[M]
+  have k2: isOPair(p, x, y) → isOPair_in(M, p, x, y) by only every isOPair isOPair_in isPair_everywhere[M]
+  by only k1 k2
+
+lemma OPairIn_everywhere (M/1; x y g) every: ∀x. M(x) |- OPairIn_in(M, x, y, g) ↔ OPairIn(x, y, g)
+  have k1: OPairIn_in(M, x, y, g) → OPairIn(x, y, g) by only every OPairIn OPairIn_in isOPair_everywhere[M]
+  have k2: OPairIn(x, y, g) → OPairIn_in(M, x, y, g) by only every OPairIn OPairIn_in isOPair_everywhere[M]
+  by only k1 k2
+
+lemma isSucc_everywhere (M/1; s x) every: ∀x. M(x) |- isSucc_in(M, s, x) ↔ isSucc(s, x)
+  have k1: isSucc_in(M, s, x) → isSucc(s, x) by only every isSucc isSucc_in 
+  have k2: isSucc(s, x) → isSucc_in(M, s, x) by only every isSucc isSucc_in 
+  by only k1 k2
+
+lemma isInductive_everywhere (M/1; w) every: ∀x. M(x) |- isInductive_in(M, w) ↔ isInductive(w)
+  have k1: isInductive_in(M, w) → isInductive(w) by only every isInductive isInductive_in isEmpty_everywhere[M] isSucc_everywhere[M]
+  have k2: isInductive(w) → isInductive_in(M, w) by only every isInductive isInductive_in isEmpty_everywhere[M] isSucc_everywhere[M]
+  by only k1 k2
+
+lemma isOmega_everywhere (M/1; w) every: ∀x. M(x) |- isOmega_in(M, w) ↔ isOmega(w)
+  have k1: isOmega_in(M, w) → isOmega(w) by only every isOmega isOmega_in isInductive_everywhere[M] Subset_everywhere[M]
+  have k2: isOmega(w) → isOmega_in(M, w) by only every isOmega isOmega_in isInductive_everywhere[M] Subset_everywhere[M]
+  by only k1 k2
+
+lemma isPower_everywhere (M/1; p x) every: ∀x. M(x) |- isPower_in(M, p, x) ↔ isPower(p, x)
+  have k1: isPower_in(M, p, x) → isPower(p, x) by only every isPower isPower_in Subset_everywhere[M]
+  have k2: isPower(p, x) → isPower_in(M, p, x) by only every isPower isPower_in Subset_everywhere[M]
+  by only k1 k2
+
+lemma Injects_everywhere (M/1; a b) every: ∀x. M(x) |- Injects_in(M, a, b) ↔ Injects(a, b)
+  have e: ∀x y g. OPairIn_in(M, x, y, g) ↔ OPairIn(x, y, g) by only every OPairIn_everywhere[M]
+  have k1: Injects_in(M, a, b) → Injects(a, b)
+    { assume h
+      obtain g hg: (∀x. M(x) → x ∈ a → ∃y. M(y) ∧ y ∈ b ∧ OPairIn_in(M, x, y, g)) ∧ (∀x. M(x) → ∀y. M(y) → ∀z. M(z) → OPairIn_in(M, x, y, g) ∧ OPairIn_in(M, x, z, g) → y = z)
+          ∧ ∀x. M(x) → ∀y. M(y) → ∀z. M(z) → OPairIn_in(M, x, z, g) ∧ OPairIn_in(M, y, z, g) → x = y by only h Injects_in
+      have m1: ∀x∈a. ∃y∈b. OPairIn(x, y, g) by only hg e every
+      have m2: ∀x y z. OPairIn(x, y, g) ∧ OPairIn(x, z, g) → y = z by only hg e every
+      have m3: ∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y by only hg e every
+      by only m1 m2 m3 Injects }
+  have k2: Injects(a, b) → Injects_in(M, a, b)
+    { assume h
+      obtain g hg: (∀x∈a. ∃y∈b. OPairIn(x, y, g)) ∧ (∀x y z. OPairIn(x, y, g) ∧ OPairIn(x, z, g) → y = z) ∧ ∀x y z. OPairIn(x, z, g) ∧ OPairIn(y, z, g) → x = y by only h Injects
+      have m1: ∀x. M(x) → x ∈ a → ∃y. M(y) ∧ y ∈ b ∧ OPairIn_in(M, x, y, g) by only hg e every
+      have m2: ∀x. M(x) → ∀y. M(y) → ∀z. M(z) → OPairIn_in(M, x, y, g) ∧ OPairIn_in(M, x, z, g) → y = z by only hg e
+      have m3: ∀x. M(x) → ∀y. M(y) → ∀z. M(z) → OPairIn_in(M, x, z, g) ∧ OPairIn_in(M, y, z, g) → x = y by only hg e
+      by only m1 m2 m3 every Injects_in }
+  by only k1 k2
+
+lemma CH_everywhere (M/1; ) every: ∀x. M(x) |- CH_in(M) ↔ CH
+  have k1: CH_in(M) → CH by only every CH CH_in isOmega_everywhere[M] isPower_everywhere[M] Subset_everywhere[M] Injects_everywhere[M]
+  have k2: CH → CH_in(M) by only every CH CH_in isOmega_everywhere[M] isPower_everywhere[M] Subset_everywhere[M] Injects_everywhere[M]
+  by only k1 k2
+
+lemma Choice_everywhere (M/1) every: ∀x. M(x) |- Choice_in(M) ↔ Choice
+  have k1: Choice_in(M) → Choice
+    { assume h
+      have k: ∀a. (∀x∈a. ∃z. z ∈ x) ∧ (∀x∈a. ∀y∈a. x ≠ y → ¬ ∃z. z ∈ x ∧ z ∈ y) → ∃c. ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z
+        { take a assume m
+          have m1: ∀x. M(x) → x ∈ a → ∃z. M(z) ∧ z ∈ x by only m every
+          have m2: ∀x. M(x) → x ∈ a → ∀y. M(y) → y ∈ a → x ≠ y → ¬ ∃z. M(z) ∧ z ∈ x ∧ z ∈ y by only m
+          have m3: ∃c. M(c) ∧ ∀x. M(x) → x ∈ a → ∃z. M(z) ∧ ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z) by only h every m1 m2 Choice_in
+          obtain c hc: ∀x. M(x) → x ∈ a → ∃z. M(z) ∧ ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z) by only m3
+          have m4: ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z
+            { take x assume hx
+              obtain z hz: ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z) by only hc hx every
+              have q: ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z by only hz every
+              by only q }
+          by only m4 }
+      by only k Choice }
+  have k2: Choice → Choice_in(M)
+    { assume h
+      have k: ∀a. M(a) → (∀x. M(x) → x ∈ a → ∃z. M(z) ∧ z ∈ x) ∧ (∀x. M(x) → x ∈ a → ∀y. M(y) → y ∈ a → x ≠ y → ¬ ∃z. M(z) ∧ z ∈ x ∧ z ∈ y) → ∃c. M(c) ∧ ∀x. M(x) → x ∈ a → ∃z. M(z) ∧ ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z)
+        { take a assume ma m
+          have m1: ∀x∈a. ∃z. z ∈ x by only m every
+          have m2: ∀x∈a. ∀y∈a. x ≠ y → ¬ ∃z. z ∈ x ∧ z ∈ y by only m every
+          have m3: ∃c. ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z by only h m1 m2 Choice
+          obtain c hc: ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z by only m3
+          have m4: ∀x. M(x) → x ∈ a → ∃z. M(z) ∧ ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z)
+            { take x assume hm hx
+              obtain z hz: ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z by only hc hx
+              have q: ∀t. M(t) → ((t ∈ x ∧ t ∈ c) ↔ t = z) by only hz
+              by only q every }
+          by only m4 every }
+      by only k Choice_in }
+  by only k1 k2

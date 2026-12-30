@@ -19,8 +19,13 @@ Schema rescaled_inside (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (
 
 # ---- the geodesic equation on a ray ----
 
+# The path r to e(r y), for a map e of E and a vector y. If e is the exponential map of a point, it is the geodesic with the velocity y.
+# Example: e(v) = p + v on R^n: the line p + r y.
 abbrevTerm rayPath (K : OrderedField) (E : (NormedSpace K)) (e : (Fun K E E)) (y : (el (vecs E))) : (Path K E) :=
   (fn (r : (rel (ring K))) => (e (scaled E r y))) ;
+
+# The times r with 0 < n r < 1.
+# Example: n = 1/2: the times between 0 and 2.
 abbrevTerm factorTimes (K : OrderedField) (n : (rel (ring K))) : (Sets (rel (ring K))) :=
   (fn (r : (rel (ring K))) => ((openInterval K (rzero (ring K)) (rone (ring K))) (rmul (ring K) n r))) ;
 Schema factor_times_open (K : OrderedField) (n : (rel (ring K))) : (IsNormOpen K (fieldNormed K) (factorTimes K n)) :=
