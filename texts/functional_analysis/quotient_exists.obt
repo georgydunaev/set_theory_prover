@@ -174,3 +174,70 @@ Schema coset_norm_laws (closed : ClosedInNorm K E U V m p) : NormLaws K V (c. v.
         (fn (v : el V) (z : N v = 0) => coset_norm_definite K E U V m p k N n closed v z)))) ;
 
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (U : (Pi (x : el (vecs E)) -> prop)) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (v : el V) -> el V))
+    (p : (Pi (x : el (vecs E)) -> el V)) (k : IsCosetMap K E U V m p) ;
+open normed_signs K ;
+
+# ---- the quotient of E, for given classes ----
+
+Schema coset_norm_exists (complete : SupremumLaw K) (v : el V) : (Exists (r : Scalar) * IsCosetNorm K E U V m p v r) :=
+  (exists_elim
+    (r. i. (exists_intro (r. IsCosetNorm K E U V m p v r) r
+      (both (Forall (x : Vec E) (e : Id (el V) (p x) v) -> r <= |x|_E) (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vec E) * Both (Id (el V) (p x) v) (|x|_E <= r + e)))
+        (fn (x : Vec E) (e : Id (el V) (p x) v) => (fst i) (|x|_E) (exists_intro (y. Both (Id (el V) (p y) v) (|x|_E = |y|_E)) x (both (Id (el V) (p x) v) (|x|_E = |x|_E) e (refl (|x|_E)))))
+        (fn (e : Scalar) (e0 : 0 < e) => (exists_elim
+          (t. j. (exists_elim
+            (x. l. (exists_intro (x. Both (Id (el V) (p x) v) (|x|_E <= r + e)) x (both (Id (el V) (p x) v) (|x|_E <= r + e) (fst l)
+              (fle_eq K t (|x|_E) (r + e) (r + e) (snd l) (refl (r + e)) (snd j)))))
+            (fst j)))
+          ((snd i) e e0))))))
+    (infimum_exists em K complete (t. (Exists (x : Vec E) * Both (Id (el V) (p x) v) (t = |x|_E)))
+      (exists_elim (x. i. (exists_intro (t. (Exists (x : Vec E) * Both (Id (el V) (p x) v) (t = |x|_E))) (|x|_E) (exists_intro (y. Both (Id (el V) (p y) v) (|x|_E = |y|_E)) x (both (Id (el V) (p x) v) (|x|_E = |x|_E) i (refl (|x|_E))))))
+        ((fst (snd (snd k))) v))
+      (exists_intro (b. LowerBound K (t. (Exists (x : Vec E) * Both (Id (el V) (p x) v) (t = |x|_E))) b) 0
+        (fn (t : Scalar) (h : (Exists (x : Vec E) * Both (Id (el V) (p x) v) (t = |x|_E))) => (exists_elim (x. l. (fle_eq K 0 0 (|x|_E) t (refl 0) (eq_sym Scalar t (|x|_E) (snd l)) (norm_nonneg K E x))) h))))) ;
+
+Schema coset_norm_below (v : el V) (r s : Scalar) (i : IsCosetNorm K E U V m p v r) (j : IsCosetNorm K E U V m p v s) : r <= s :=
+  (fle_with_room K r s (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (x. l. (fle_trans K r (|x|_E) (s + e) ((fst i) x (fst l)) (snd l))) ((snd j) e e0)))) ;
+
+Schema coset_norm_function (complete : SupremumLaw K) (un : UniqueChoice (el V) Scalar) : (Exists (N : (Pi (v : el V) -> Scalar)) * (Forall (v : el V) -> IsCosetNorm K E U V m p v (N v))) :=
+  ((un (fn (v : el V) (r : Scalar) => IsCosetNorm K E U V m p v r)) (fn (v : el V) => (exists_elim
+    (r. i. (exists_intro (r. Both (IsCosetNorm K E U V m p v r) (Forall (s : Scalar) (j : IsCosetNorm K E U V m p v s) -> s = r)) r
+      (both (IsCosetNorm K E U V m p v r) (Forall (s : Scalar) (j : IsCosetNorm K E U V m p v s) -> s = r) i
+        (fn (s : Scalar) (j : IsCosetNorm K E U V m p v s) => (fle_antisym K s r (coset_norm_below em K E U V m p k v s r j i) (coset_norm_below em K E U V m p k v r s i j))))))
+    (coset_norm_exists em K E U V m p k complete v)))) ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) (U : (Pi (x : el (vecs E)) -> prop)) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (v : el V) -> el V)) (p : (Pi (x : el (vecs E)) -> el V))
+    (k : IsCosetMap K E U V m p) (N : (Pi (v : el V) -> rel (ring K))) (n : (Forall (v : el V) -> IsCosetNorm K E U V m p v (N v))) (closed : ClosedInNorm K E U V m p) ;
+open normed_signs K ;
+
+# V with the multiples m and the norm N.
+# Example: E = R^2 with |x| = |x1| + |x2|, U the first axis, V = R and N v = |v|: the space R.
+abbrevTerm quotientFrom : NormedSpace K := mkNormedSpace K V (c. v. (m c) v) (v. N v) (coset_norm_laws K E U V m p k N n closed) ;
+
+Schema quotient_from_is : IsQuotient K E (quotientFrom K E U V m p k N n closed) U p :=
+  proof
+    let Q := (quotientFrom K E U V m p k N n closed)
+    have lin : IsLinear K E Q p by
+      (both (Forall (x y : Vec E) -> Id (el V) (p (x +_E y)) (gadd V (p x) (p y))) (Forall (c : Scalar) (x : Vec E) -> Id (el V) (p (c \Scaling_E x)) ((m c) (p x))) (fst k) (fst (snd k)))
+    have kernel : (Forall (x : Vec E) -> Both (Forall (u : U x) -> Id (el V) (p x) (gzero V)) (Forall (e : Id (el V) (p x) (gzero V)) -> U x)) by
+      (fn (x : Vec E) => (both (Forall (u : U x) -> Id (el V) (p x) (gzero V)) (Forall (e : Id (el V) (p x) (gzero V)) -> U x)
+        (fn (u : U x) => (eq_trans (el V) (p x) (p 0_E) (gzero V) ((fst ((snd (snd (snd k))) x 0_E)) (transport (Vec E) (y. U y) x (x -_E 0_E) (calc x =_E x -_E 0_E by algebra) u)) (coset_zero K E U V m p k)))
+        (fn (e : Id (el V) (p x) (gzero V)) => (transport (Vec E) (y. U y) (x -_E 0_E) x (calc x -_E 0_E =_E x by algebra)
+          ((snd ((snd (snd (snd k))) x 0_E)) (eq_trans (el V) (p x) (gzero V) (p 0_E) e (eq_sym (el V) (p 0_E) (gzero V) (coset_zero K E U V m p k))))))))
+    have short : (Forall (x : Vec E) -> N (p x) <= |x|_E) by (fn (x : Vec E) => (fst (n (p x))) x (refl (p x)))
+    have near : (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (Id (el V) (p y) (p x)) (|y|_E <= N (p x) + e))) by (fn (x : Vec E) => snd (n (p x)))
+    show IsQuotient K E Q U p by
+      (both (IsLinear K E Q p) (Both (Forall (v : el V) -> (Exists (x : Vec E) * Id (el V) (p x) v)) (Both (Forall (x : Vec E) -> Both (Forall (u : U x) -> Id (el V) (p x) (gzero V)) (Forall (e : Id (el V) (p x) (gzero V)) -> U x))
+          (Both (Forall (x : Vec E) -> N (p x) <= |x|_E) (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (Id (el V) (p y) (p x)) (|y|_E <= N (p x) + e)))))) lin
+        (both (Forall (v : el V) -> (Exists (x : Vec E) * Id (el V) (p x) v)) (Both (Forall (x : Vec E) -> Both (Forall (u : U x) -> Id (el V) (p x) (gzero V)) (Forall (e : Id (el V) (p x) (gzero V)) -> U x))
+            (Both (Forall (x : Vec E) -> N (p x) <= |x|_E) (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (Id (el V) (p y) (p x)) (|y|_E <= N (p x) + e))))) (fst (snd (snd k)))
+          (both (Forall (x : Vec E) -> Both (Forall (u : U x) -> Id (el V) (p x) (gzero V)) (Forall (e : Id (el V) (p x) (gzero V)) -> U x))
+            (Both (Forall (x : Vec E) -> N (p x) <= |x|_E) (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (Id (el V) (p y) (p x)) (|y|_E <= N (p x) + e)))) kernel
+            (both (Forall (x : Vec E) -> N (p x) <= |x|_E) (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec E) * Both (Id (el V) (p y) (p x)) (|y|_E <= N (p x) + e))) short near))))
+  qed ;
+
+End ;
