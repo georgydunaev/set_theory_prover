@@ -706,6 +706,8 @@ class State:
             return
         if o == "ex":
             if f in self.done or self.witnessed(f[1]):
+                self.remember(f, k)
+                self.match_fact(f, p, k)
                 return
             self.done.add(f)
             g = self.generation(f) + 1
@@ -717,6 +719,7 @@ class State:
             self.trail.append(("open", h, c, p))
             self.add(inst(f[1], [c]), ("h", h))
             self.remember(f, k)
+            self.match_fact(f, p, k)
             return
         if o == "not":
             a = f[1]
@@ -749,6 +752,7 @@ class State:
                 self.trail.append(("not all", h, c, b, p))
                 self.add(("not", b), ("h", h))
                 self.remember(f, k)
+                self.match_fact(f, p, k)
                 return
             elif a[0] == "imp":
                 h, h2 = new_name("h"), new_name("h")
@@ -756,10 +760,12 @@ class State:
                 self.add(a[1], ("h", h))
                 self.add(("not", a[2]), ("h", h2))
                 self.remember(f, k)
+                self.match_fact(f, p, k)
                 return
             elif a[0] == "iff":
                 self.odd.append((f, p))
                 self.remember(f, k)
+                self.match_fact(f, p, k)
                 return
         self.remember(f, k)
         literal = o in ("in", "p") or (o == "not" and f[1][0] in ("in", "p", "eq"))
