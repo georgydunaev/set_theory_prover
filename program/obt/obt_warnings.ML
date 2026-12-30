@@ -1,8 +1,8 @@
 (**
   set_theory_prover/program/obt/obt_warnings.ML
   Warnings about the rules of a theory file that the type checker accepts, after obt_type_checker.ML and
-  obt_files.ML: a rule that no proof can use, a case that no rule of a constant fits, and two rules that fit
-  one term and may disagree.
+  obt_files.ML: a rule that no proof can use, a case that no rule of a constant fits, two rules that fit
+  one term and may disagree, and a constant whose rules may prove anything.
 
   [WHY] A warning is no verdict: a missing case can be intended, and a theorem holds under the equations
   of the file. What is looked at, and what is not: obt_warnings.ML.dev.md.
@@ -388,6 +388,102 @@ struct
             (ListPair.zip (List.tabulate (length rules, fn i => i), rules))) sections)
     | useless _ = []
 
+  (* ---- a constant whose rules may prove anything ---- *)
+
+  (* the first with this property *)
+  fun first f xs = case List.mapPartial f xs of x :: _ => SOME x | [] => NONE
+
+  (* What the left side of the typing rule of a constant leaves open: (k) with (A : prop) |- k : A has every type A,
+     and an equation about k is compared with one of them only. *)
+  fun leftOpen (name, typing : Rule) : Warning option =
+    case undetermined { premises = #premises typing, subject = #subject typing, other = SOME (#ty typing), ty = #ty typing } of
+        [] => NONE
+      | names => SOME { block = name, problem = "nothing in " ^ hd (shown [#subject typing]) ^ " determines " ^ String.concatWith ", " names
+                                                ^ ", so it has more than one type, and its computation rules are checked at one" }
+
+  (* What a term is about: the symbol it begins with, in (f a b) the constant f. *)
+  fun head (Sym ("app", (_, f) :: _)) = head f
+    | head (Sym (f, _)) = SOME f
+    | head _ = NONE
+
+  (* A computation rule of a constant that rewrites a type with rules of its own, or an element that these rules make.
+     [WHY] The rules of the type are then no longer all that holds of it: (And c c) =COMP= False. A symbol without such rules,
+     such as the membership of a class theory, gets its meaning from the constants, (In x c) =COMP= ..., and no warning. *)
+  fun foreignHead (all : Block list) (names : string list) ({ number, rule, ... } : Numbered) : string option =
+    let
+      fun ruled (TypeBlock (_, sections)) =
+            let
+              fun rules s = List.concat (List.map (fn (t, rs) => if t = s then rs else []) sections)
+              fun subjects rs = List.mapPartial (fn { subject = Sym (f, _), ... } : Rule => SOME f | _ => NONE) rs
+              val made = rules "Introduction"
+              fun some rs = not (null (subjects rs))
+            in (if some made orelse some (rules "Elimination") then subjects (rules "Formation") else []) @ subjects made end
+        | ruled _ = []
+    in
+      case head (#subject rule) of
+          SOME f => if List.exists (fn n => n = f) names orelse not (List.exists (List.exists (fn g => g = f) o ruled) all) then NONE
+                    else SOME ("Computation " ^ Int.toString number ^ " rewrites " ^ hd (shown [#subject rule]) ^ ", and " ^ f ^ " has rules of its own")
+        | NONE => NONE
+    end
+
+  (* The universes into which the Elimination rules of a block take an element apart: the S of each premise (C : S) or
+     (C(x : A) : S) whose elements are types. [] if one of them is open, such as (Sort v): then nothing is excluded. *)
+  fun limits (th : Theory) (sections : (string * Rule list) list) : Tm list =
+    let
+      fun universe s = not (same s isType) andalso
+                       List.exists (fn { subject, ... } : Rule => isSome (matchForm empty nothing (subject, s) ([], ([], [])))) (#sorts th)
+                       handle ObtError _ => false
+      fun rules s = List.concat (List.map (fn (t, rs) => if t = s then rs else []) sections)
+      (* the parameters of the block, such as (A : (Sort u)), are premises of each of its rules *)
+      val parameters = List.concat (List.map (List.map #name o #premises) (rules "Formation"))
+      fun results ({ premises, ... } : Rule) =
+        List.mapPartial (fn { name, ty, ... } : Premise =>
+          if List.exists (fn n => n = name) parameters orelse not (universe ty) then NONE else SOME ty) premises
+      val into = List.concat (List.map results (rules "Elimination"))
+    in if List.exists (not o null o metas) into then [] else into end
+
+  (* A rule that takes an element apart, which the Elimination rules of its type do only for results in some universe, or about
+     which an axiom speaks. [WHY] In a theory where the proofs of a proposition are equal, a function that takes the witness out
+     of (Nonempty_intro a) gives 0 = 1; and Quot_sound makes elements equal that a rule on (Quot_mk r a) can tell apart. *)
+  fun takesApart (theory : unit -> Theory) (all : Block list) ({ number, rule, ... } : Numbered) : string option =
+    let
+      fun forms t = case t of
+                        Sym (_, args) => List.concat (List.map (fn (_, u) => (case u of Sym (c, _) => [(c, u)] | _ => []) @ forms u) args)
+                      | _ => []
+      fun made c (TypeBlock (name, sections)) =
+            if List.exists (fn ("Introduction", rs) => List.exists (fn { subject = Sym (f, _), ... } : Rule => f = c | _ => false) rs | _ => false) sections
+            then SOME (name, sections) else NONE
+        | made _ _ = NONE
+      fun axiom c (AxiomBlock (n, _, st)) = if mentions [c] st then SOME n else NONE
+        | axiom _ _ = NONE
+      fun one (c, t) =
+        case first (made c) all of
+            NONE => NONE
+          | SOME (name, sections) =>
+              let
+                val say = "Computation " ^ Int.toString number ^ " takes " ^ hd (shown [t]) ^ " apart, "
+                val th = theory ()
+                fun inside s =
+                  (steps := 0; memory := [];
+                   check th (declarePremises th (#premises rule)) (rigid (#ty rule)) (rigid s); true) handle ObtError _ => false
+              in
+                case limits th sections of
+                    s :: rest =>
+                      if List.exists inside (s :: rest) then NONE
+                      else SOME (say ^ "which the Elimination rules of " ^ name ^ " do only for a result in " ^ hd (shown [s]))
+                  | [] => Option.map (fn n => say ^ "about which the axiom " ^ n ^ " speaks") (first (axiom c) all)
+              end
+    in first one (forms (#subject rule)) end
+
+  fun risky theory (all : Block list) (ConstBlock (typings, rules)) : Warning list =
+        let
+          val names = List.map #1 typings
+          fun about' f r = Option.map (fn m => { block = hd names, problem = m }) (f r)
+          val numbered = number true (hd names) rules
+        in List.mapPartial leftOpen typings @ List.mapPartial (about' (foreignHead all names)) numbered
+           @ List.mapPartial (about' (takesApart theory all)) numbered end
+    | risky _ _ _ = []
+
   (* ---- a file ---- *)
 
   (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.checkEach; the type checker accepts them all. *)
@@ -404,5 +500,5 @@ struct
           | NONE => let val th = #1 (checkFrom empty (List.map ObtFiles.withoutProof (before' @ own))) in made := SOME th; th end
       fun constants (ConstBlock (typings, _)) = typings
         | constants _ = []
-    in List.concat (List.map useless own) @ List.mapPartial (missingCase d) (List.concat (List.map constants own)) @ overlaps theory d end
+    in List.concat (List.map useless own) @ List.concat (List.map (risky theory (before' @ own)) own) @ List.mapPartial (missingCase d) (List.concat (List.map constants own)) @ overlaps theory d end
 end;

@@ -130,6 +130,28 @@ class TestTheoryNotation(unittest.TestCase):
         self.refuses("Schema a (x : A) (y : (P b)) (z : A) : B := c where b := (f z) ;", "z has another meaning here")
         self.refuses("Schema a (x : A) : B := c where x := y ;", "parameter")
 
+    def test_a_local_name_is_no_declared_name(self):
+        """GitHub #348: `bad : False where False := T` would show a proof of False."""
+        said = "False is declared as a symbol or a theorem"
+        block = "Type False Formation False : prop ; End ;\n"
+        self.refuses(block + "Thm bad : False := t where False := T ;", said)
+        self.refuses("Thm bad : False := t where False := T ;\n" + block, said)
+        self.refuses(block + "Section (A : type) ; let False := A ; End ;", said)
+        self.refuses(block + "Thm a : A := proof let False := T show A by t qed ;", said)
+        with self.assertRaisesRegex(theory_notation.NotationError, said):     # declared by a used file
+            theory_notation.written_out("Thm bad : False := t where False := T ;", {}, "t.obt", frozenset(["False"]))
+        # a Notation block may give 1 its meaning in a field
+        self.gives("Type Nat Formation Nat : type ; Introduction 1 : Nat ; End ;\n" + SIGNS +
+                   "Section (M : Mon) ; open signs M ; Thm a : (P 1) := t ; End ;",
+                   "Type Nat Formation Nat : type ; Introduction 1 : Nat ; End ;\nSchema a (M : Mon) : (P (one M)) := t ;")
+
+    def test_declared_symbols(self):
+        self.assertEqual(theory_notation.declared_symbols(
+            "Type Pi (A : type) Formation (Pi (x : A) -> A) : type ; Introduction (b(x : A) : A) |- (fn (x : A) => (b x)) : (Pi (x : A) -> A) ;"
+            " Elimination (f : (Pi (x : A) -> A)) (a : A) |- (f a) : A ; Computation (u : A) |- (g u) =COMP= u : A ; End ;\n"
+            "Const k k : A ; and l (x : A) |- (l x) : A ; Computation k =COMP= (m k) : A ; End ;\n"
+            "Axm a : A ; # Thm no : A := x ;\nabbrevFm F (x : A) := (P x) ;"), {"Pi", "fn", "k", "l", "a", "F"})
+
     def test_no_variable_is_captured(self):
         """A local name means everywhere what it meant where it was declared."""
         head = "Section (K : type) ; let F := (rel K) ; let ex y := (Ex (z : A) -> (R y z)) ; "
@@ -207,7 +229,7 @@ class TestTheoryNotation(unittest.TestCase):
                 "show (Exists (x : X) * (Both (P x) A)) with t by p and q":
                     "((fn (this : (Exists (x : X) * (Both (P x) A))) => this) (exists_intro (x. (Both (P x) A)) t (both (P t) A p q)))"}.items():
             with self.subTest(steps=steps):
-                self.gives(f"Thm a : Z := proof {steps} qed ;", f"Thm a : Z := {expected} ;")
+                self.gives(f"Thm t0 : Z := proof {steps} qed ;", f"Thm t0 : Z := {expected} ;")
         self.gives("Thm a : A := proof have h : B by proof assume k : C show B by k qed show A by h qed ;",
                    "Thm a : A := ((fn (h : B) => ((fn (this : A) => this) h)) (fn (k : C) => ((fn (this : B) => this) k))) ;")
 

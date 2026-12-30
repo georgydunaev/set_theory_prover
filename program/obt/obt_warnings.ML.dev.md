@@ -51,6 +51,23 @@ Not found: rules that fit one term only after something in it is computed, a rul
 another left side, a rule of a `Uniqueness` section, and left sides whose unifier is not found (a premise with parameters is
 solved only where its arguments are different bound names).
 
+## A constant whose rules may prove anything
+
+A constant is an assumption, and its computation rules are checked for their types only (GitHub #347). Three kinds
+proved `False` without another warning:
+
+- `nothing in k determines A, so it has more than one type, and its computation rules are checked at one`: with
+  `(A : prop) |- k : A` and a rule at the type `True`, `k` proves every proposition.
+- `Computation 1 rewrites (Both c c), and Both has rules of its own`: the left side begins with a type that has introduction or
+  elimination rules, or with an element that they make. `(In x c) =COMP= ...` for a membership `In` without such rules
+  is how a class theory says what `c` is, and gives no warning.
+- `Computation 1 takes (some a) apart, which the Elimination rules of Some do only for a result in prop`: a witness taken out of
+  a proof gives 0 = 1 where all proofs of a proposition are equal. Without such a limit, but with an axiom about the
+  elements that are taken apart: `about which the axiom glue speaks`, such as `Quot_sound` of LEAN4.
+
+[WHY] Warnings, not refusals: each kind can be meant, and whether it is wrong depends on the axioms. No file of this
+repository has one of them. Not found: a theorem instead of an axiom that makes two elements equal, and every wrong rule of another kind.
+
 ## Not looked at
 
 Whether a function ends: `obt_termination.ML.dev.md`.

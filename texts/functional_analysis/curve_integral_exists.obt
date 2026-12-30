@@ -140,7 +140,7 @@ Schema means_exist (complete : SupremumLaw K) (u : Path K E) (a b : Scalar) (ab 
 # 4 e.
 # Example: 4 for e = 1.
 abbrevTerm fourTimes (e : Scalar) : Scalar := e + e + (e + e) ;
-Schema apart_near (u F G : Path K E) (a b e r p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (f : HasMeans em K E u F a b e) (g : HasMeans em K E u G a b e)
+Schema curve_apart_near (u F G : Path K E) (a b e r p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (f : HasMeans em K E u F a b e) (g : HasMeans em K E u G a b e)
     (h : (Forall (s : Scalar) (l : p <= s) (m : s <= q) -> IsNear K E e (u s) (u r)))
     : |F q -_E G q -_E (F p -_E G p)|_E <= q * fourTimes em K E e - p * fourTimes em K E e :=
   (norm_same_below K E (F q -_E F p -_E (G q -_E G p)) (F q -_E G q -_E (F p -_E G p)) ((q - p) * (e + e) + (q - p) * (e + e)) (q * fourTimes em K E e - p * fourTimes em K E e)
@@ -159,7 +159,7 @@ Schema means_apart (complete : SupremumLaw K) (u F G : Path K E) (a b e : Scalar
         (d. m. (exists_intro (d. Both (0 < d) (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E (fn (t : Scalar) => F t -_E G t) (t. t * fourTimes em K E e) p q)) d
           (both (0 < d) (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E (fn (t : Scalar) => F t -_E G t) (t. t * fourTimes em K E e) p q) (fst m)
             (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
-              (apart_near em K E u F G a b e r p q ap pq qb f g
+              (curve_apart_near em K E u F G a b e r p q ap pq qb f g
                 (fn (s : Scalar) (l : p <= s) (n : s <= q) => ((snd m) s (fle_trans K a p s ap l) (fle_trans K s q b n qb) (between_close em K E p q r s d l n i j))))))))
         (c r ar rb e e0)))) ;
 Schema means_within (u F : Path K E) (a b a' b' e : Scalar) (l : a <= a') (m : b' <= b) (h : HasMeans em K E u F a b e) : HasMeans em K E u F a' b' e :=
