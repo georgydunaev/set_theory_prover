@@ -469,6 +469,8 @@ differential_geometry/geodesic_submanifolds | Examples of totally geodesic subma
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
+differential_geometry/critical_points | Regular and critical points
+differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
 differential_geometry/model_space_forms | Spaces of constant curvature
 differential_geometry/model_space_numbers | Numbers for the geodesics of a space of constant curvature
 differential_geometry/model_space_geodesics | Geodesics of a space of constant curvature
