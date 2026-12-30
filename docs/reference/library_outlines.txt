@@ -452,6 +452,7 @@ differential_geometry/coordinate_tuple | A point with given coordinates
 differential_geometry/segment_field | The integral along a segment
 differential_geometry/coordinate_factors | A smooth function near a point of K^n
 differential_geometry/derivations | Derivations are directional derivatives
+differential_geometry/manifold_derivations | Derivations on a manifold
 differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
 differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
