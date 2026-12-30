@@ -28,5 +28,7 @@ axm_enc_formula_let
 thm_code_of_variable_x
 thm_code_of_no_self_member
 thm_code_of_no_self_member_is_formula_code
+thm_code_of_written_conjunction
+thm_code_of_written_disjunction
 thm_loeb
 thm_second_incompleteness
