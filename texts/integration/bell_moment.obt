@@ -244,3 +244,91 @@ Schema bell_error_bound (k0 : 0 <= k) : (Exists (C : Scalar) * Both (0 <= C) (Fo
           (fmul_le K (h * (slopes h) y) (h * (C * (bell K d m) y)) h (fst h0) (fmul_le K ((slopes h) y) (C * (bell K d m) y) h (fst h0) (fle_trans K ((slopes h) y) (|(slopes h) y|) (C * (bell K d m) y) (fle_abs K ((slopes h) y)) ((snd p) h h0 h1 y))))))))) (slopes_bound em K complete d i k m m0 l)) ;
 End ;
 End ;
+
+# ---- the same for y e^(-k y^2) ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (k : (rel (ring K))) ;
+open normed_signs K ;
+let e := (bell K d k) ;
+Section (m : (rel (ring K))) (m0 : 0 < m) (l : (((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m))) <= k) (k0 : 0 <= k) ;
+Schema double_level_positive : 0 < m + m := (fadd_pos_right K m m (fst m0) m0) ;
+Schema double_level_below : m + m <= k := (first_level_below em K complete d i k (m + m) (double_level_positive em K complete d i k m m0 l k0) l) ;
+Schema derivative_bound : GaussBound K d m (fn (h y : Scalar) => (-(k + k)) * (y * e y)) :=
+  (bound_multiple K d i m (fn (h y : Scalar) => y * e y) (-(k + k)) (bound_line em K complete d i m m0 (fn (h y : Scalar) => e y) (bound_bell K d i (m + m) k (fst (double_level_positive em K complete d i k m m0 l k0)) (double_level_below em K complete d i k m m0 l k0)))) ;
+Schema shift_part_below (C D h y : Scalar) (C0 : 0 <= C) (h0 : 0 < h) (h1 : h <= 1) (p : |(e (y + h) - e y - h * ((-(k + k)) * (y * e y)))| <= h * (h * (C * (bell K d (m + m)) y))) (q : |C * (bell K d (m + m)) y| <= D * (bell K d m) y) : |h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y)))| <= h * (h * (D * (bell K d m) y)) :=
+  (fle_trans K (|h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y)))|) (h * (h * (h * (C * (bell K d (m + m)) y)))) (h * (h * (D * (bell K d m) y))) (abs_of_product_below K h (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) (h * (h * (C * (bell K d (m + m)) y))) (fst h0) p)
+    (fmul_le K (h * (h * (C * (bell K d (m + m)) y))) (h * (D * (bell K d m) y)) h (fst h0) (fmul_le K (h * (C * (bell K d (m + m)) y)) (D * (bell K d m) y) h (fst h0)
+      (fle_trans K (h * (C * (bell K d (m + m)) y)) (C * (bell K d (m + m)) y) (D * (bell K d m) y) (step_dropped K h (C * (bell K d (m + m)) y) h0 h1 (fmul_nonneg K C ((bell K d (m + m)) y) C0 (bell_nonneg K d i (m + m) y (fst (double_level_positive em K complete d i k m m0 l k0)))))
+        (fle_trans K (C * (bell K d (m + m)) y) (|C * (bell K d (m + m)) y|) (D * (bell K d m) y) (fle_abs K (C * (bell K d (m + m)) y)) q))))) ;
+Schema line_error_at (C C1 C2 C3 h y : Scalar) (C0 : 0 <= C) (h0 : 0 < h) (h1 : h <= 1) (p : |(e (y + h) - e y - h * ((-(k + k)) * (y * e y)))| <= h * (h * (C * (bell K d (m + m)) y)))
+    (p1 : |y * (C * (bell K d (m + m)) y)| <= C1 * (bell K d m) y) (p2 : |C * (bell K d (m + m)) y| <= C2 * (bell K d m) y) (p3 : |(-(k + k)) * (y * e y)| <= C3 * (bell K d m) y)
+    : |(y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))| <= h * (h * ((C1 + (C2 + C3)) * (bell K d m) y)) :=
+  (fle_eq K (|y * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + (h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + h * (h * ((-(k + k)) * (y * e y))))|) (|(y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))|) (h * (h * (C1 * (bell K d m) y)) + (h * (h * (C2 * (bell K d m) y)) + h * (h * (C3 * (bell K d m) y)))) (h * (h * ((C1 + (C2 + C3)) * (bell K d m) y)))
+    (eq_map Scalar Scalar (z. |z|) (y * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + (h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + h * (h * ((-(k + k)) * (y * e y))))) ((y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))) (eq_sym Scalar ((y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))) (y * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + (h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) + h * (h * ((-(k + k)) * (y * e y))))) (line_error_split K (e y) (e (y + h)) ((-(k + k)) * (y * e y)) y h)))
+    (errors_on_bell K h ((bell K d m) y) C1 C2 C3)
+    (three_below K (y * (e (y + h) - e y - h * ((-(k + k)) * (y * e y)))) (h * (e (y + h) - e y - h * ((-(k + k)) * (y * e y)))) (h * (h * ((-(k + k)) * (y * e y)))) (h * (h * (C1 * (bell K d m) y))) (h * (h * (C2 * (bell K d m) y))) (h * (h * (C3 * (bell K d m) y)))
+      (line_part_below K y h (e (y + h) - e y - h * ((-(k + k)) * (y * e y))) (C * (bell K d (m + m)) y) (C1 * (bell K d m) y) h0 p p1 (fmul_nonneg K C ((bell K d (m + m)) y) C0 (bell_nonneg K d i (m + m) y (fst (double_level_positive em K complete d i k m m0 l k0)))))
+      (shift_part_below em K complete d i k m m0 l k0 C C2 h y C0 h0 h1 p p2) (step_twice_below K h ((-(k + k)) * (y * e y)) (C3 * (bell K d m) y) h0 p3))) ;
+Schema line_error_bound : (Exists (D : Scalar) * (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |(y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))| <= h * (h * (D * (bell K d m) y)))) :=
+  (exists_elim (C. c. (exists_elim (C1. c1. (exists_elim (C2. c2. (exists_elim (C3. c3. (exists_intro (D. (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |(y + h) * e (y + h) - y * e y - h * (e y + y * ((-(k + k)) * (y * e y)))| <= h * (h * (D * (bell K d m) y)))) (C1 + (C2 + C3))
+            (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (line_error_at em K complete d i k m m0 l k0 C C1 C2 C3 h y (fst c) h0 h1 ((snd c) h h0 h1 y) ((snd c1) h h0 h1 y) ((snd c2) h h0 h1 y) ((snd c3) h h0 h1 y)))))
+          (derivative_bound em K complete d i k m m0 l k0)))
+        (bound_weaker em K complete d i k m m0 (fn (h y : Scalar) => C * (bell K d (m + m)) y) (bound_multiple K d i (m + m) (fn (h y : Scalar) => (bell K d (m + m)) y) C (bound_bell K d i (m + m) (m + m) (fst (double_level_positive em K complete d i k m m0 l k0)) (fle_refl K (m + m)))))))
+      (bound_line em K complete d i m m0 (fn (h y : Scalar) => C * (bell K d (m + m)) y) (bound_multiple K d i (m + m) (fn (h y : Scalar) => (bell K d (m + m)) y) C (bound_bell K d i (m + m) (m + m) (fst (double_level_positive em K complete d i k m m0 l k0)) (fle_refl K (m + m)))))))
+    (bell_error_bound em K complete d i k (m + m) (double_level_positive em K complete d i k m m0 l k0) l k0)) ;
+End ;
+End ;
+
+# ---- the integrals ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema first_from_derivative (q c z : Scalar) : (-(q)) * ((-(c)) * z) = q * (c * z) := (calc (-(q)) * ((-(c)) * z) = q * (c * z) by algebra) ;
+Schema second_from_derivative (q c u y : Scalar) : q * (u - (u + y * ((-(c)) * (y * u)))) = q * (c * (y * (y * u))) := (calc q * (u - (u + y * ((-(c)) * (y * u)))) = q * (c * (y * (y * u))) by algebra) ;
+Schema halves_doubled (x : Scalar) : half * (half * x) + half * (half * x) + (half * (half * x) + half * (half * x)) = x :=
+  (eq_trans Scalar (half * (half * x) + half * (half * x) + (half * (half * x) + half * (half * x))) (half * x + half * x) x (eq_map Scalar Scalar (z. z + z) (half * (half * x) + half * (half * x)) (half * x) (fhalf_sum K (half * x))) (fhalf_sum K x)) ;
+Schema sixteenths (x : Scalar) (m : Scalar) (e : m = half * (half * (half * (half * x)))) : (((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m))) = x :=
+  (eq_trans Scalar ((((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m)))) (half * (half * x) + half * (half * x) + (half * (half * x) + half * (half * x))) x
+    (eq_map Scalar Scalar (z. z + z + (z + z)) ((m + m) + (m + m)) (half * (half * x)) (transport Scalar (z. (z + z) + (z + z) = half * (half * x)) (half * (half * (half * (half * x)))) m (eq_sym Scalar m (half * (half * (half * (half * x)))) e) (halves_doubled K (half * (half * x)))))
+    (halves_doubled K x)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K))) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
+let w := (line_integral_laws em K complete I v) ;
+Section (k : (rel (ring K))) (k0 : 0 < k) ;
+let e := (bell K d k) ;
+let m := half * (half * (half * (half * k))) ;
+Schema small_level_positive : 0 < m := (fhalf_of_pos K (half * (half * (half * k))) (fhalf_of_pos K (half * (half * k)) (fhalf_of_pos K (half * k) (fhalf_of_pos K k k0)))) ;
+Schema small_level_below : (((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m))) <= k := (transport Scalar (z. z <= k) k ((((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m)))) (eq_sym Scalar ((((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m)))) k (sixteenths K k m (refl m))) (fle_refl K k)) ;
+Schema small_level_first : ((m + m) + (m + m)) + ((m + m) + (m + m)) <= k :=
+  (fle_trans K (((m + m) + (m + m)) + ((m + m) + (m + m))) ((((m + m) + (m + m)) + ((m + m) + (m + m))) + (((m + m) + (m + m)) + ((m + m) + (m + m)))) k
+    (fle_add_nonneg K (((m + m) + (m + m)) + ((m + m) + (m + m))) (((m + m) + (m + m)) + ((m + m) + (m + m)))
+      (fadd_nonneg K ((m + m) + (m + m)) ((m + m) + (m + m)) (fadd_nonneg K (m + m) (m + m) (fadd_nonneg K m m (fst (small_level_positive em K complete d i I v cc un uc k k0)) (fst (small_level_positive em K complete d i I v cc un uc k k0))) (fadd_nonneg K m m (fst (small_level_positive em K complete d i I v cc un uc k k0)) (fst (small_level_positive em K complete d i I v cc un uc k k0)))) (fadd_nonneg K (m + m) (m + m) (fadd_nonneg K m m (fst (small_level_positive em K complete d i I v cc un uc k k0)) (fst (small_level_positive em K complete d i I v cc un uc k k0))) (fadd_nonneg K m m (fst (small_level_positive em K complete d i I v cc un uc k k0)) (fst (small_level_positive em K complete d i I v cc un uc k k0))))))
+    (small_level_below em K complete d i I v cc un uc k k0)) ;
+Schema bell_derivative_total : IntegralIs K Scalar Bump I (fn (y : Scalar) => (-(k + k)) * (y * e y)) 0 :=
+  (exists_elim (A. a. (exists_elim (C. c. (exists_elim (Q. q.
+        (derivative_integral_zero em K complete I v cc un uc e (fn (y : Scalar) => (-(k + k)) * (y * e y)) (fn (y : Scalar) => C * (bell K d m) y) A (C * Q) a (integral_is_multiple em K complete Scalar Bump I w C (bell K d m) Q q) (snd c)))
+        (bell_integrable em K complete d i I v cc un uc m (small_level_positive em K complete d i I v cc un uc k k0))))
+      (bell_error_bound em K complete d i k m (small_level_positive em K complete d i I v cc un uc k k0) (small_level_first em K complete d i I v cc un uc k k0) (fst k0))))
+    (bell_integrable em K complete d i I v cc un uc k k0)) ;
+Schema twice_nonzero : k + k ≠ 0 := (fpos_ne_zero K (k + k) (fadd_pos_right K k k (fst k0) k0)) ;
+# the integral of y e^(-k y^2) is 0
+Schema bell_first_moment : IntegralIs K Scalar Bump I (fn (y : Scalar) => y * e y) 0 :=
+  (transport Scalar (z. IntegralIs K Scalar Bump I (fn (y : Scalar) => y * e y) z) ((-(inv (k + k))) * 0) 0 (calc (-(inv (k + k))) * 0 = 0 by algebra)
+    (integral_is_same em K complete Scalar Bump I w (fn (y : Scalar) => (-(inv (k + k))) * ((-(k + k)) * (y * e y))) ((-(inv (k + k))) * 0) (integral_is_multiple em K complete Scalar Bump I w (-(inv (k + k))) (fn (y : Scalar) => (-(k + k)) * (y * e y)) 0 (bell_derivative_total em K complete d i I v cc un uc k k0))
+      (fn (y : Scalar) => y * e y) (fn (y : Scalar) => (eq_trans Scalar ((-(inv (k + k))) * ((-(k + k)) * (y * e y))) (inv (k + k) * ((k + k) * (y * e y))) (y * e y) (first_from_derivative K (inv (k + k)) (k + k) (y * e y)) (undone_factor K (k + k) (y * e y) (twice_nonzero em K complete d i I v cc un uc k k0)))))) ;
+Schema line_derivative_total : IntegralIs K Scalar Bump I (fn (y : Scalar) => e y + y * ((-(k + k)) * (y * e y))) 0 :=
+  (exists_elim (C. c. (exists_elim (Q. q.
+      (derivative_integral_zero em K complete I v cc un uc (fn (y : Scalar) => y * e y) (fn (y : Scalar) => e y + y * ((-(k + k)) * (y * e y))) (fn (y : Scalar) => C * (bell K d m) y) 0 (C * Q) (bell_first_moment em K complete d i I v cc un uc k k0) (integral_is_multiple em K complete Scalar Bump I w C (bell K d m) Q q) c))
+      (bell_integrable em K complete d i I v cc un uc m (small_level_positive em K complete d i I v cc un uc k k0))))
+    (line_error_bound em K complete d i k m (small_level_positive em K complete d i I v cc un uc k k0) (small_level_below em K complete d i I v cc un uc k k0) (fst k0))) ;
+# the integral of y^2 e^(-k y^2) is A/(2k), where A is the integral of e^(-k y^2)
+Schema bell_second_moment (A : Scalar) (a : IntegralIs K Scalar Bump I e A) : IntegralIs K Scalar Bump I (fn (y : Scalar) => y * (y * e y)) (inv (k + k) * A) :=
+  (transport Scalar (z. IntegralIs K Scalar Bump I (fn (y : Scalar) => y * (y * e y)) z) (inv (k + k) * (A - 0)) (inv (k + k) * A) (calc inv (k + k) * (A - 0) = inv (k + k) * A by algebra)
+    (integral_is_same em K complete Scalar Bump I w (fn (y : Scalar) => inv (k + k) * (e y - (e y + y * ((-(k + k)) * (y * e y))))) (inv (k + k) * (A - 0))
+      (integral_is_multiple em K complete Scalar Bump I w (inv (k + k)) (fn (y : Scalar) => e y - (e y + y * ((-(k + k)) * (y * e y)))) (A - 0) (integral_is_difference em K complete Scalar Bump I w e A a (fn (y : Scalar) => e y + y * ((-(k + k)) * (y * e y))) 0 (line_derivative_total em K complete d i I v cc un uc k k0)))
+      (fn (y : Scalar) => y * (y * e y))
+      (fn (y : Scalar) => (eq_trans Scalar (inv (k + k) * (e y - (e y + y * ((-(k + k)) * (y * e y))))) (inv (k + k) * ((k + k) * (y * (y * e y)))) (y * (y * e y)) (second_from_derivative K (inv (k + k)) (k + k) (e y) y) (undone_factor K (k + k) (y * (y * e y)) (twice_nonzero em K complete d i I v cc un uc k k0)))))) ;
+End ;
+End ;
