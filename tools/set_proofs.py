@@ -466,6 +466,26 @@ class Printer:
         names = [x for x in self.POOL if x not in free(f)][:n]
         return "(" + " ".join(x + "." for x in names) + " " + self.formula(f, tuple(names)) + ")"
 
+    def expanded(self, p, args):
+        """A lemma cited with too few arguments, as the function of the others: a Schema takes all of them at once."""
+        lemma = p[1]
+        f = put_formulas(lemma.fact, {x: g for (x, _), g in zip(lemma.formulas, p[2])})
+        for a in args:
+            f, p = (inst(f[1], [a]), ("at", p, a)) if isinstance(a, str) else (f[2], ("mp", p, a))
+        made = []
+        for _ in range(len(lemma.sets) + len(lemma.premises) - len(args)):
+            if f[0] == "all":
+                x = new_name("e")
+                made.append(("all", x))
+                f, p = inst(f[1], [x]), ("at", p, x)
+            else:
+                h = new_name("h")
+                made.append(("assume", f[1], h))
+                f, p = f[2], ("mp", p, ("h", h))
+        for m in reversed(made):
+            p = m + (p,)
+        return p
+
     def term(self, p):
         o = p[0]
         if o == "h":
@@ -485,14 +505,14 @@ class Printer:
                 shown += [a if isinstance(a, str) else self.term(a) for a in args[:n]]
                 s = f"({lemma.name} {' '.join(shown)})" if shown else lemma.name
                 if len(args) < n:
-                    raise Problem(f"{lemma.name} is cited without all its arguments")
+                    return self.term(self.expanded(q, args))
                 for a in args[n:]:
                     s = f"(at {s} {a})" if isinstance(a, str) else f"(mp {s} {self.term(a)})"
                 return s
             return f"({o} {self.term(p[1])} {p[2] if o == 'at' else self.term(p[2])})"
         if o == "lemma":
             if len(p[1].sets) + len(p[1].premises):
-                raise Problem(f"{p[1].name} is cited without its arguments")
+                return self.term(self.expanded(p, []))
             shown = [self.abstraction(a[2], a[1]) for a in p[2]]
             return f"({p[1].name} {' '.join(shown)})" if shown else p[1].name
         if o in ("left", "right"):
