@@ -105,12 +105,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
 open normed_signs K ;
 
 # ---- the space without 0 ----
-Schema chain_inside (x y : Vec E) (L : Scalar) (h : JoinedByCurve K E W (fn (x : Vec E) => b) x y L) : Forall (i : W x) -> W y :=
-  (((h (fn (x y : Vec E) (L : Scalar) => (Forall (i : W x) -> W y))) (fn (x : Vec E) => fn (i : W x) => i))
-    (fn (x y z : Vec E) (L N : Scalar) (u : (((fn (x y : Vec E) (L : Scalar) => (Forall (i : W x) -> W y)) x) y) L) (q : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) y) z) N) =>
-      fn (i : W x) => (exists_elim (c. h1. (exists_elim (c'. h2. (exists_elim (k. h3. (exists_elim (t. h4. (exists_elim (u. q.
+Schema chain_inside (x y : Vec E) (L : Scalar) (h : JoinedByCurve K E W (fn (x : Vec E) => b) x y L) : (Forall (i : W x) -> W y) :=
+  (((h (fn (x y : Vec E) (L : Scalar) => (Forall (i : W x) -> W y))) (fn (x : Vec E) (i : W x) => i))
+    (fn (x y z : Vec E) (L N : Scalar) (u : (((fn (x y : Vec E) (L : Scalar) => (Forall (i : W x) -> W y)) x) y) L) (q : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) y) z) N) (i : W x) =>
+      (exists_elim (c. h1. (exists_elim (c'. h2. (exists_elim (k. h3. (exists_elim (t. h4. (exists_elim (u. q.
         (transport (Vec E) (z. W z) (c u) z (snd (fst (snd q))) ((((fst (fst (snd (fst q)))) u) (fst (fst q))) (fle_refl K u)))) h4)) h3)) h2)) h1)) q))) ;
-Schema halves_below (r L : Scalar) (h : L <= r + r) : Both (half * L <= r) (L - half * L <= r) :=
+Schema halves_at_most (r L : Scalar) (h : L <= r + r) : Both (half * L <= r) (L - half * L <= r) :=
   (both (half * L <= r) (L - half * L <= r)
     (fle_eq K (half * L) (half * L) (half * (r + r)) r (refl (half * L)) (fhalf_double K r) (fmul_le K L (r + r) half (fst (fhalf_pos K)) h))
     (fle_eq K (half * L) (L - half * L) (half * (r + r)) r
@@ -142,7 +142,7 @@ Schema double_not_positive (x y u v : Scalar) (e : u + v = x + x + (y + y)) (h :
     (fle_add K (u + v) (y + y) (-(y + y)) (fle_add_both K u y v y h k)))) ;
 Schema zero_if_square_low (p : Vec E) (ip : W p) (x : Vec E) (h : (b x) x <= 0) : x =_E 0_E :=
   (or_elim (x =_E 0_E) (x ≠_E 0_E) (x =_E 0_E) (l. l) (l. (false_elim (x =_E 0_E) (flt_not_le K 0 ((b x) x) ((((pos p) ip) x) l) h))) (em (x =_E 0_E))) ;
-Schema half_below (L : Scalar) (L0 : 0 <= L) : half * L <= L :=
+Schema half_not_more (L : Scalar) (L0 : 0 <= L) : half * L <= L :=
   (fle_eq K (half * L) (half * L) (half * L + half * L) L (refl (half * L)) (fhalf_sum K L) (fle_add_nonneg K (half * L) (half * L) (fmul_nonneg K half L (fst (fhalf_pos K)) L0))) ;
 Schema middle_is_zero (p : Vec E) (ip : W p) (r : Scalar) (rr : r * r = (b p) p) (z : Vec E) (h : (b (z -_E p)) (z -_E p) <= r * r) (k : (b (-_E p -_E z)) (-_E p -_E z) <= r * r) : z =_E 0_E :=
   (zero_if_square_low em K complete E hE W b m pos all no p ip z
@@ -155,9 +155,9 @@ Schema opposite_not_reached (p : Vec E) (ip : W p) (r : Scalar) (r0 : 0 <= r) (r
   (or_elim (L <= r + r) (r + r < L) (r + r < L)
     (q. (false_elim (r + r < L)
       (exists_elim (z. u. ((no z) (((chain_inside em K complete E hE W b m pos all no p z (half * L) (fst u)) ip)))
-          (middle_is_zero em K complete E hE W b m pos all no p ip r rr z (square_below_bound em K complete E hE W b m pos all no p ip p z (half * L) r (fst (halves_below em K complete E hE W b m pos all no r L q)) r0 (fst u)) (square_below_bound em K complete E hE W b m pos all no p ip z (-_E p) (L - half * L) r (snd (halves_below em K complete E hE W b m pos all no r L q)) r0 (snd u))))
+          (middle_is_zero em K complete E hE W b m pos all no p ip r rr z (square_below_bound em K complete E hE W b m pos all no p ip p z (half * L) r (fst (halves_at_most em K complete E hE W b m pos all no r L q)) r0 (fst u)) (square_below_bound em K complete E hE W b m pos all no p ip z (-_E p) (L - half * L) r (snd (halves_at_most em K complete E hE W b m pos all no r L q)) r0 (snd u))))
         ((((((chain_divided K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) (curves_divisible em K E complete W (fn (x : Vec E) => b))) p) (-_E p)) L) h (half * L)) (fmul_nonneg K half L (fst (fhalf_pos K)) (chain_nonneg K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) (pieces_are_fair em K complete E W (fn (x : Vec E) => b) m) p (-_E p) L h))
-          (half_below em K complete E hE W b m pos all no L (chain_nonneg K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) (pieces_are_fair em K complete E W (fn (x : Vec E) => b) m) p (-_E p) L h))))))
+          (half_not_more em K complete E hE W b m pos all no L (chain_nonneg K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W (fn (x : Vec E) => b) x y l) (pieces_are_fair em K complete E W (fn (x : Vec E) => b) m) p (-_E p) L h))))))
     (q. q) (fle_or_lt K L (r + r))) ;
 
 End ;
