@@ -76,6 +76,7 @@ class Files:
     def __init__(self):
         self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
         self.notations = {}   # path -> its Notation blocks
+        self.symbols = {}     # path -> the names that its blocks declare
         self.direct = {}
         self.closures = {}    # path -> its closure. [WHY] Without it each way through the `use` lines is walked: minutes for texts/.
         self.keys = {}
@@ -112,8 +113,10 @@ class Files:
             order += [p for p in self.closure(used, above + (path,)) if p not in order]
         if text is not None:
             known = {name: value for p in order for name, value in self.notations[p].items()}
+            self.symbols[path] = theory_notation.declared_symbols(text)
             try:
-                self.texts[path], self.notations[path] = theory_notation.written_out(text, known, path)
+                self.texts[path], self.notations[path] = theory_notation.written_out(
+                    text, known, path, frozenset().union(*(self.symbols[p] for p in order)))
             except theory_notation.NotationError as e:
                 raise UseError(str(e)) from e
         self.closures[path] = order + [path]

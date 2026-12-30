@@ -213,75 +213,75 @@ Schema multiplier_large (W : (NumFun K X)) (e : Scalar) (e0 : 0 < e) (null : (Is
 
 Section (co : (Forall (c : (rel (ring (cf_reals Z)))) -> (IsMeasurable (cf_reals Z) X L I (fn (x : X) => c)))) (V : (NumFun (cf_reals Z) X)) (mV : (IsMeasurable (cf_reals Z) X L I V)) ;
 let A := (Graph V) ;
-let Rest t := (fn (x : X) => (rsub (ring K) t (V x))) ;
+let Shifted t := (fn (x : X) => (rsub (ring K) t (V x))) ;
 
-Schema rest_measurable (t : Scalar) : (IsMeasurable K X L I (Rest t)) :=
+Schema rest_measurable (t : Scalar) : (IsMeasurable K X L I (Shifted t)) :=
   (measurable_difference em K complete X L I w cc un uc (fn (x : X) => t) (co t) V mV) ;
 
 # the multiplication by t - V has the pairs of t - A
-Schema rest_graph_shifted (t : Scalar) (x z : Vec) (g : ((Graph (Rest t)) x z)) : ((ShiftedGraph Space A (complex t)) x z) :=
-  (multiplier_shift em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) V t (fn (x : X) => (shift_back K t (V x) (rsub (ring K) t (V x)) (refl (rsub (ring K) t (V x))))) x z g) ;
-Schema shifted_graph_rest (t : Scalar) (x z : Vec) (g : ((ShiftedGraph Space A (complex t)) x z)) : ((Graph (Rest t)) x z) :=
-  (transport Vec (u. ((Graph (Rest t)) x u)) (gadd G ((m (complex t)) x) (gneg G (gadd G ((m (complex t)) x) (gneg G z)))) z
+Schema rest_graph_shifted (t : Scalar) (x z : Vec) (g : ((Graph (Shifted t)) x z)) : ((ShiftedGraph Space A (complex t)) x z) :=
+  (multiplier_shift em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) V t (fn (x : X) => (shift_back K t (V x) (rsub (ring K) t (V x)) (refl (rsub (ring K) t (V x))))) x z g) ;
+Schema shifted_graph_rest (t : Scalar) (x z : Vec) (g : ((ShiftedGraph Space A (complex t)) x z)) : ((Graph (Shifted t)) x z) :=
+  (transport Vec (u. ((Graph (Shifted t)) x u)) (gadd G ((m (complex t)) x) (gneg G (gadd G ((m (complex t)) x) (gneg G z)))) z
     (double_difference G ((m (complex t)) x) z)
-    (multiplier_shift em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V (Rest t) t (fn (x : X) => (refl (rsub (ring K) t (V x)))) x (gadd G ((m (complex t)) x) (gneg G z)) g)) ;
+    (multiplier_shift em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V (Shifted t) t (fn (x : X) => (refl (rsub (ring K) t (V x)))) x (gadd G ((m (complex t)) x) (gneg G z)) g)) ;
 
 Schema multiplier_resolvent (h : (HilbertSpace Space)) (uv : (UniqueChoice Vec Vec)) (t e : Scalar) (e0 : 0 < e)
     (null : (IsNull K X L I (fn (x : X) => (|(rsub (ring K) t (V x))| < e)))) : (InGraphResolvent Space A (complex t)) :=
   (exists_elim
     (S'. i. (graph_resolvent_intro Space A (complex t) (finv K (e * e)) S'
-        (graph_inverse_same Space (Graph (Rest t)) (ShiftedGraph Space A (complex t))
-          (fn (x z : Vec) (g : ((Graph (Rest t)) x z)) => (rest_graph_shifted em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t x z g))
+        (graph_inverse_same Space (Graph (Shifted t)) (ShiftedGraph Space A (complex t))
+          (fn (x z : Vec) (g : ((Graph (Shifted t)) x z)) => (rest_graph_shifted em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t x z g))
           (fn (x z : Vec) (g : ((ShiftedGraph Space A (complex t)) x z)) => (shifted_graph_rest em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t x z g))
           (finv K (e * e)) S' i)))
-    (selfadjoint_large_inverse em Space h (Graph (Rest t)) (multiplier_graph_selfadjoint em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) q) uv (e * e)
-      (multiplier_large em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q (Rest t) e e0 null))) ;
+    (selfadjoint_large_inverse em Space h (Graph (Shifted t)) (multiplier_graph_selfadjoint em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) q) uv (e * e)
+      (multiplier_large em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q (Shifted t) e e0 null))) ;
 
 # ---- t in the essential range ----
 Section (t e : (rel (ring (cf_reals Z)))) (e0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) e)) ;
-let W := (fn (x : X) => (cut K e (rsub (ring K) t (V x)))) ;
+let Cut := (fn (x : X) => (cut K e (rsub (ring K) t (V x)))) ;
 let P := (fn (x : X) => ((cut K e (rsub (ring K) t (V x))) * (rsub (ring K) t (V x)))) ;
 
-# |P f|^2 <= e e |W f|^2 for the classes
-Schema cut_square_below (f : Fun) (a : (InL2 f)) (y z : Vec) (i : ((R ((Mul W) f)) y)) (j : ((R ((Mul P) f)) z)) : (Q z) <= (e * e) * (Q y) :=
-  (square_below_pointwise em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul W) f) ((Mul P) f)
-    (cut_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a)
-    (cut_product_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) y z i j
+# |P f|^2 <= e e |Cut f|^2 for the classes
+Schema cut_square_below (f : Fun) (a : (InL2 f)) (y z : Vec) (i : ((R ((Mul Cut) f)) y)) (j : ((R ((Mul P) f)) z)) : (Q z) <= (e * e) * (Q y) :=
+  (square_below_pointwise em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul Cut) f) ((Mul P) f)
+    (cut_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a)
+    (cut_product_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) y z i j
     (fn (x : X) => False) (null_empty K X L I w) (e * e)
     (fn (x : X) (n : (Not False)) =>
-      (fle_eq K ((sqabs (f x)) * ((P x) * (P x))) (sqabs (((Mul P) f) x)) ((sqabs (f x)) * ((e * e) * ((W x) * (W x)))) ((e * e) * (sqabs (((Mul W) f) x)))
+      (fle_eq K ((sqabs (f x)) * ((P x) * (P x))) (sqabs (((Mul P) f) x)) ((sqabs (f x)) * ((e * e) * ((Cut x) * (Cut x)))) ((e * e) * (sqabs (((Mul Cut) f) x)))
         (eq_trans Scalar ((sqabs (f x)) * ((P x) * (P x))) ((P x) * (P x) * (sqabs (f x))) (sqabs (((Mul P) f) x))
           (rmul_comm (ring K) (sqabs (f x)) ((P x) * (P x)))
           (eq_sym Scalar (sqabs (((Mul P) f) x)) ((P x) * (P x) * (sqabs (f x))) (real_times_square Z rpart ipart join p (P x) (f x))))
-        (eq_trans Scalar ((sqabs (f x)) * ((e * e) * ((W x) * (W x)))) ((e * e) * ((W x) * (W x) * (sqabs (f x)))) ((e * e) * (sqabs (((Mul W) f) x)))
-          (factors_turned (ring K) (sqabs (f x)) (e * e) ((W x) * (W x)))
-          (eq_map Scalar Scalar (y. (e * e) * y) ((W x) * (W x) * (sqabs (f x))) (sqabs (((Mul W) f) x))
-            (eq_sym Scalar (sqabs (((Mul W) f) x)) ((W x) * (W x) * (sqabs (f x))) (real_times_square Z rpart ipart join p (W x) (f x)))))
-        (fmul_le K ((P x) * (P x)) ((e * e) * ((W x) * (W x))) (sqabs (f x)) (square_nonneg_parts Z rpart ipart join p (f x))
+        (eq_trans Scalar ((sqabs (f x)) * ((e * e) * ((Cut x) * (Cut x)))) ((e * e) * ((Cut x) * (Cut x) * (sqabs (f x)))) ((e * e) * (sqabs (((Mul Cut) f) x)))
+          (factors_turned (ring K) (sqabs (f x)) (e * e) ((Cut x) * (Cut x)))
+          (eq_map Scalar Scalar (y. (e * e) * y) ((Cut x) * (Cut x) * (sqabs (f x))) (sqabs (((Mul Cut) f) x))
+            (eq_sym Scalar (sqabs (((Mul Cut) f) x)) ((Cut x) * (Cut x) * (sqabs (f x))) (real_times_square Z rpart ipart join p (Cut x) (f x)))))
+        (fmul_le K ((P x) * (P x)) ((e * e) * ((Cut x) * (Cut x))) (sqabs (f x)) (square_nonneg_parts Z rpart ipart join p (f x))
           (cut_product_square K e (rsub (ring K) t (V x))))))) ;
 
 # If t - A has an inverse with the bound d and d (e e) < 1, then max(0, e - |t - V|) f is 0 outside of a null set for each f in L^2.
 Section (d : (rel (ring (cf_reals Z)))) (S' : (Map G G)) (i : (IsGraphInverse (mkInnerProductSpace Z G m B Q q) (ShiftedGraph (mkInnerProductSpace Z G m B Q q) (MultiplierGraph em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V) ((cf_real Z) t)) d S')) (b : (flt (cf_reals Z) (rmul (ring (cf_reals Z)) d (rmul (ring (cf_reals Z)) e e)) (rone (ring (cf_reals Z))))) (f : (ComplexFun Z X)) (a : ((IsL2 Z X L I rpart ipart) f)) ;
-let inW := (cut_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) ;
-let inP := (cut_product_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) ;
-Schema cut_class_zero (y z : Vec) (u : ((R ((Mul W) f)) y)) (v : ((R ((Mul P) f)) z)) : (Id Vec y (gzero G)) :=
+let inW := (cut_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) ;
+let inP := (cut_product_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a) ;
+Schema cut_class_zero (y z : Vec) (u : ((R ((Mul Cut) f)) y)) (v : ((R ((Mul P) f)) z)) : (Id Vec y (gzero G)) :=
   (square_definite Space y
-    (squeezed_zero K d (e * e) (Q y) (Q z) (fst (snd (snd i))) (fst ((snd (snd s)) ((Mul W) f) inW y u))
+    (squeezed_zero K d (e * e) (Q y) (Q z) (fst (snd (snd i))) (fst ((snd (snd s)) ((Mul Cut) f) inW y u))
       (graph_inverse_large Space (ShiftedGraph Space A (complex t)) d S' i y z
-        (rest_graph_shifted em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t y z (cut_pair em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Rest t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a y z u v)))
+        (rest_graph_shifted em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t y z (cut_pair em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s (Shifted t) co (rest_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t) e (fst e0) f a y z u v)))
       (cut_square_below em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t e e0 f a y z u v) b)) ;
-Schema cut_function_zero : ((Same ((Mul W) f)) Zero) :=
+Schema cut_function_zero : ((Same ((Mul Cut) f)) Zero) :=
   (exists_elim (y. u. (exists_elim (z. v.
-        (zero_function em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul W) f) inW (transport Vec (r. ((R ((Mul W) f)) r)) y (gzero G) (cut_class_zero em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t e e0 d S' i b f a y z u v) u)))
+        (zero_function em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul Cut) f) inW (transport Vec (r. ((R ((Mul Cut) f)) r)) y (gzero G) (cut_class_zero em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t e e0 d S' i b f a y z u v) u)))
       (function_has_class em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul P) f) inP)))
-    (function_has_class em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul W) f) inW)) ;
+    (function_has_class em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s ((Mul Cut) f) inW)) ;
 # so f is 0 outside of a null set where |t - V| < e
 Schema near_part_zero : (IsNull K X L I (fn (x : X) => (Both (|(rsub (ring K) t (V x))| < e) (Not (f x =_Z 0_Z))))) :=
-  (null_subset K X L I (fn (x : X) => (Not (Id Number (((Mul W) f) x) (Zero x)))) (cut_function_zero em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t e e0 d S' i b f a)
+  (null_subset K X L I (fn (x : X) => (Not (Id Number (((Mul Cut) f) x) (Zero x)))) (cut_function_zero em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s q co V mV t e e0 d S' i b f a)
     (fn (x : X) => (Both (|(rsub (ring K) t (V x))| < e) (Not (f x =_Z 0_Z))))
-    (fn (x : X) (n : (Both (|(rsub (ring K) t (V x))| < e) (Not (f x =_Z 0_Z)))) (c : (Id Number (((Mul W) f) x) (Zero x))) =>
-      ((snd n) (real_factor_cancels em Z complete X L I w rpart ipart join p (W x) (cut_not_zero K e (rsub (ring K) t (V x)) (fst n)) (f x) 0_Z
-          (eq_trans Number (complex (W x) *_Z (f x)) 0_Z (complex (W x) *_Z 0_Z) c (eq_sym Number (complex (W x) *_Z 0_Z) 0_Z (ring_mul_zero (cf_ring Z) (complex (W x))))))))) ;
+    (fn (x : X) (n : (Both (|(rsub (ring K) t (V x))| < e) (Not (f x =_Z 0_Z)))) (c : (Id Number (((Mul Cut) f) x) (Zero x))) =>
+      ((snd n) (real_factor_cancels em Z complete X L I w rpart ipart join p (Cut x) (cut_not_zero K e (rsub (ring K) t (V x)) (fst n)) (f x) 0_Z
+          (eq_trans Number (complex (Cut x) *_Z (f x)) 0_Z (complex (Cut x) *_Z 0_Z) c (eq_sym Number (complex (Cut x) *_Z 0_Z) 0_Z (ring_mul_zero (cf_ring Z) (complex (Cut x))))))))) ;
 End ;
 End ;
 
