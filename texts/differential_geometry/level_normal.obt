@@ -28,8 +28,15 @@ Schema first_is_zero (K : OrderedField) (a : (rel (ring K))) (s : (rel (ring K))
 
 # ---- Lemma 4.4.4 ----
 
+# Each vector z orthogonal to N(x) is tangent to the surface at f(x): z = D x u for some u.
+# Example: The unit sphere in R^3 with N(x) = f(x).
+# Counterexample: A curve in R^3 with N a normal field: the vectors orthogonal to N(x) form a plane, the tangent vectors a line.
 abbrevFm KernelTangent (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (D : (MapField K H H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (N : (Fun K H E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (rel (ring K)) (((g (f x)) (N x)) z) (rzero (ring K)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z)))))) ;
+
+# g(N(x), N(x)) is not 0 for each x of Q.
+# Example: The unit sphere in R^3 with N(x) = f(x): it is 1.
+# Counterexample: The light cone x^2 + y^2 = t^2 with the metric v_1 w_1 + v_2 w_2 - v_3 w_3 and N(x) = f(x): it is 0.
 abbrevFm NotNull (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (N : (Fun K H E)) :=
   (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Not (Id (rel (ring K)) (((g (f x)) (N x)) (N x)) (rzero (ring K)))))) ;
 Schema rest_is_tangent (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (N : (Fun K H E)) (nor : (IsNormalField K H E Q f D g N)) (ker : (KernelTangent K H E Q f D g N)) (nz : (NotNull K H E Q f g N)) (x : (el (vecs H))) (i : (Q x)) (w : (el (vecs E))) : (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) (nsub K E w (scaled E (rmul (ring K) (((g (f x)) w) (N x)) (finv K (((g (f x)) (N x)) (N x)))) (N x))))) :=
@@ -51,8 +58,13 @@ Schema level_hypersurface (K : OrderedField) (H : (NormedSpace K)) (E : (NormedS
 
 # ---- the surface b(x, x) = c ----
 
+# The function x to b(x, x), for a form b.
+# Example: The scalar product of R^2: x^2 + y^2.
 abbrevTerm squareOf (K : OrderedField) (E : (NormedSpace K)) (b : (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) : (Fun K E (fieldNormed K)) :=
   (fn (x : (el (vecs E))) => ((b x) x)) ;
+
+# The derivative of the function b(x, x): at x the map u to b(u, x) + b(x, u).
+# Example: The scalar product of R^2 at (1, 0): u to 2 u_1.
 abbrevTerm squareRate (K : OrderedField) (E : (NormedSpace K)) (b : (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) : (MapField K E E (fieldNormed K)) :=
   (fn (x : (el (vecs E))) => (fn (u : (el (vecs E))) => (radd (ring K) ((b u) x) ((b x) u)))) ;
 Schema left_bounded (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (b : (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : (IsMetric K E W (fn (x : (el (vecs E))) => b))) (x : (el (vecs E))) (i : (W x)) (v : (el (vecs E))) : (BoundedLinear K E (fieldNormed K) (fn (y : (el (vecs E))) => ((b y) v))) :=
@@ -81,6 +93,11 @@ Schema rate_not_zero (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (ve
   (exists_intro (z. (Not (Id (rel (ring K)) (((squareRate K E b) p) z) (rzero (ring K))))) p (fn (z : (Id (rel (ring K)) (((squareRate K E b) p) p) (rzero (ring K)))) => (n (eq_trans (rel (ring K)) c ((b p) p) (rzero (ring K)) (eq_sym (rel (ring K)) ((b p) p) c e) (half_of_zero K ((b p) p) z))))) ;
 Schema quadric_level (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (n : Nat) (uc : (UniqueChoice (PairOf K (normedPower K n) (fieldNormed K)) (el (vecs (normedPower K (succ n)))))) (uc2 : (UniqueChoice (PairOf K (normedProduct K (normedPower K n) (fieldNormed K)) (normedProduct K (normedPower K n) (fieldNormed K))) (el (vecs (normedPower K (succ n)))))) (W : (Sets (el (vecs (normedPower K (succ n)))))) (b : (Pi (v : (el (vecs (normedPower K (succ n))))) -> (Pi (w : (el (vecs (normedPower K (succ n))))) -> (rel (ring K))))) (m : (IsMetric K (normedPower K (succ n)) W (fn (x : (el (vecs (normedPower K (succ n))))) => b))) (o : (IsNormOpen K (normedPower K (succ n)) W)) (p : (el (vecs (normedPower K (succ n))))) (i : (W p)) (c : (rel (ring K))) (e : (Id (rel (ring K)) ((b p) p) c)) (nz : (Not (Id (rel (ring K)) c (rzero (ring K))))) : (LevelHasPatch K (normedPower K n) (normedPower K (succ n)) (fieldNormed K) W (squareOf K (normedPower K (succ n)) b) (squareRate K (normedPower K (succ n)) b) p c) :=
   (level_patch em K complete (normedPower K n) (normedPower K (succ n)) (fieldNormed K) (power_banach K complete (succ n)) (finite_like_power K n) (finite_like_power K (succ n)) (finite_like_field K) uc uc2 W o p i (squareOf K (normedPower K (succ n)) b) (squareRate K (normedPower K (succ n)) b) (square_smooth K (normedPower K (succ n)) (finite_like_power K (succ n)) W b m o p i) (square_field K (normedPower K (succ n)) (finite_like_power K (succ n)) W b m o) ((((functional_has_complement em K n) ((squareRate K (normedPower K (succ n)) b) p)) (square_rate_linear K (normedPower K (succ n)) W b m p i)) (rate_not_zero K (normedPower K (succ n)) W b m p i c e nz)) c) ;
+
+# Near the point p the set b(x, x) = c has a patch f with parameters in H; the induced form of b is a metric there, and the normal vectors at f(x) are
+# the multiples of f(x).
+# Example: The scalar product of R^3, c = 1 and p on the unit sphere, with H = R^2.
+# Counterexample: The metric v_1 w_1 + v_2 w_2 - v_3 w_3 of R^3 with c = 0: on the light cone the induced form is degenerate.
 abbrevFm QuadricPatch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (b : (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (p : (el (vecs E))) (c : (rel (ring K))) :=
   (Exists (U : (Sets (el (vecs E)))) * (Both (U p) (Exists (Q : (Sets (el (vecs H)))) * (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (Both (IsLevelPatch K H E (fieldNormed K) Q W U f D DD (squareOf K E b) (squareRate K E b) c) (Both (Forall (x : (el (vecs H))) -> (Forall (i : (Q x)) -> (Id (rel (ring K)) ((b (f x)) (f x)) c))) (Both (IsMetric K H Q (inducedForm K H E f D (fn (x : (el (vecs E))) => b))) (OneNormal K H E Q f D (fn (x : (el (vecs E))) => b) f)))))))))) ;
 Schema quadric_from_level (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (b : (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : (IsMetric K E W (fn (x : (el (vecs E))) => b))) (p : (el (vecs E))) (c : (rel (ring K))) (nz : (Not (Id (rel (ring K)) c (rzero (ring K))))) (l : (LevelHasPatch K H E (fieldNormed K) W (squareOf K E b) (squareRate K E b) p c)) : (QuadricPatch K H E W b p c) :=

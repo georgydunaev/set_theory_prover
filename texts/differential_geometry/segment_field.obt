@@ -8,18 +8,34 @@ use "transport_back_derivative.obt";
 
 # ---- the field that integrates the derivative along segments ----
 
+# The gradient of a function on K^n with the derivative D: x to the point with the coordinates D x e_i, the partial derivatives.
+# Example: f(x, y) = x^2 + 3 y on R^2: (x, y) to (2 x, 3).
 abbrevTerm gradientOf (K : OrderedField) (n : Nat) (D : (MapField K (normedPower K n) (normedPower K n) (fieldNormed K))) : (Fun K (normedPower K n) (normedPower K n)) :=
   (tupleMap K (normedPower K n) n (fn (i : Nat) => (fn (x : (el (vecs (normedPower K n)))) => ((D x) (axis K n i))))) ;
 Schema gradient_dot (K : OrderedField) (n : Nat) (D : (MapField K (normedPower K n) (normedPower K n) (fieldNormed K))) (x : (el (vecs (normedPower K n)))) (l : (IsLinear K (normedPower K n) (fieldNormed K) (D x))) (z : (el (vecs (normedPower K n)))) : (Id (rel (ring K)) (dotOf K n z (coordinateList K n ((gradientOf K n D) x))) ((D x) z)) :=
   (eq_trans (rel (ring K)) (dotOf K n z (coordinateList K n ((gradientOf K n D) x))) (dotOf K n z (fn (i : Nat) => ((D x) (axis K n i)))) ((D x) z) (((tuple_dots K n) z) (fn (i : Nat) => ((D x) (axis K n i)))) (eq_sym (rel (ring K)) ((D x) z) (dotOf K n z (fn (i : Nat) => ((D x) (axis K n i)))) (linear_expansion K n (fieldNormed K) (D x) l z))) ;
 Schema gradient_smooth (K : OrderedField) (n : Nat) (W : (Sets (el (vecs (normedPower K n))))) (D : (MapField K (normedPower K n) (normedPower K n) (fieldNormed K))) (sD : (Forall (u : (el (vecs (normedPower K n)))) -> (IsSmooth K (normedPower K n) (fieldNormed K) W (atVector K (normedPower K n) (fieldNormed K) D u)))) : (IsSmooth K (normedPower K n) (normedPower K n) W (gradientOf K n D)) :=
   (fn (k : Nat) => (((tuple_class K (normedPower K n) W k n) (fn (i : Nat) => (fn (x : (el (vecs (normedPower K n)))) => ((D x) (axis K n i))))) (fn (i : Nat) => ((sD (axis K n i)) k)))) ;
+
+# The map ((z, w), y) to (0, z): how the direction z and the place w move in segmentField.
+# Example: E = R: ((2, 1), 7) goes to (0, 2).
 abbrevTerm segmentPart (K : OrderedField) (E : (NormedSpace K)) : (Fun K (normedProduct K (normedProduct K E E) E) (normedProduct K E E)) :=
   (pairMap K (normedProduct K (normedProduct K E E) E) E E (constantMap K (normedProduct K (normedProduct K E E) E) E (gzero (vecs E))) (mapAfter K (normedProduct K (normedProduct K E E) E) (normedProduct K E E) E (firstMap K E E) (firstMap K (normedProduct K E E) E))) ;
+
+# The map ((z, w), y) to w, which reads the place from a state. A state has a direction z, a place w and a sum y.
+# Example: E = R: ((2, 1), 7) goes to 1.
 abbrevTerm statePlace (K : OrderedField) (E : (NormedSpace K)) : (Fun K (normedProduct K (normedProduct K E E) E) E) :=
   (mapAfter K (normedProduct K (normedProduct K E E) E) (normedProduct K E E) E (secondMap K E E) (firstMap K (normedProduct K E E) E)) ;
+
+# The vector field ((z, w), y) to ((0, z), G(w)). Its integral curve from ((z, q), 0) runs with w along the segment from q to q + z, and collects in y
+# the integral of G along it.
+# Example: E = R and G(w) = 2 w: from ((z, q), 0) it reaches ((z, q + z), 2 q + z) at the time 1.
 abbrevTerm segmentField (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E)) : (Fun K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E)) :=
   (pairMap K (normedProduct K (normedProduct K E E) E) (normedProduct K E E) E (segmentPart K E) (mapAfter K (normedProduct K (normedProduct K E E) E) E E G (statePlace K E))) ;
+
+# The states ((z, w), y) whose place w lies in W.
+# Example: E = R and W the numbers above 0: ((2, 1), 7).
+# Counterexample: ((2, -1), 7) for the same W.
 abbrevTerm segmentDomain (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) : (Sets (el (vecs (normedProduct K (normedProduct K E E) E)))) :=
   (fn (p : (el (vecs (normedProduct K (normedProduct K E E) E)))) => (W ((statePlace K E) p))) ;
 Schema preimage_is_open (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K E F)) (c : (IsContinuousMap K E F f)) (V : (Sets (el (vecs F)))) (o : (IsNormOpen K F V)) : (IsNormOpen K E (fn (x : (el (vecs E))) => (V (f x)))) :=
@@ -59,10 +75,18 @@ Schema steady_line (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)
 
 # ---- the scalar product with a fixed vector ----
 
+# The linear function y to the scalar product of z and y on K^n.
+# Example: z = (1, 2) in R^2: (3, 4) goes to 11.
 abbrevTerm dotWith (K : OrderedField) (n : Nat) (z : (el (vecs (normedPower K n)))) : (Fun K (normedPower K n) (fieldNormed K)) :=
   (fn (y : (el (vecs (normedPower K n)))) => (dotOf K n z (coordinateList K n y))) ;
+
+# The sum of the a(i) + b(i) is the sum of the a(i) plus that of the b(i), with m terms. This is the statement for one m, for the induction.
+# Example: m = 2: (a(0) + b(0)) + (a(1) + b(1)) = (a(0) + a(1)) + (b(0) + b(1)).
 abbrevFm SumsAdd (K : OrderedField) (m : Nat) :=
   (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Forall (b : (Pi (i : Nat) -> (rel (ring K)))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (radd (ring K) (a i) (b i)))) (radd (ring K) (sumOver (additive (ring K)) m a) (sumOver (additive (ring K)) m b))))) ;
+
+# The sum of the r a(i) is r times the sum of the a(i), with m terms. This is the statement for one m, for the induction.
+# Example: m = 2 and r = 3: 3 a(0) + 3 a(1) = 3 (a(0) + a(1)).
 abbrevFm SumsScale (K : OrderedField) (m : Nat) :=
   (Forall (r : (rel (ring K))) -> (Forall (a : (Pi (i : Nat) -> (rel (ring K)))) -> (Id (rel (ring K)) (sumOver (additive (ring K)) m (fn (i : Nat) => (rmul (ring K) r (a i)))) (rmul (ring K) r (sumOver (additive (ring K)) m a))))) ;
 Schema sums_add_zero (K : OrderedField) : (SumsAdd K 0) :=
@@ -84,10 +108,18 @@ Schema dot_linear (K : OrderedField) (n : Nat) (z : (el (vecs (normedPower K n))
 
 # ---- the solutions ----
 
+# The state ((z, q), 0): the segment from q in the direction z, with the sum 0.
+# Example: E = R, z = 2 and q = 1: ((2, 1), 0).
 abbrevTerm startState (K : OrderedField) (E : (NormedSpace K)) (z : (el (vecs E))) (q : (el (vecs E))) : (el (vecs (normedProduct K (normedProduct K E E) E))) :=
   (vpair K (normedProduct K E E) E (vpair K E E z q) (gzero (vecs E))) ;
+
+# The integral curve of segmentField with the direction 0: s to ((0, q), s G(q)).
+# Example: E = R, G(w) = 2 w and q = 3: at s = 1 the state ((0, 3), 6).
 abbrevTerm centerPath (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E)) (q : (el (vecs E))) : (Path K (normedProduct K (normedProduct K E E) E)) :=
   (fn (s : (rel (ring K))) => (vpair K (normedProduct K E E) E (vpair K E E (gzero (vecs E)) q) (scaled E s (G q)))) ;
+
+# The velocity ((0, 0), G(q)) of centerPath.
+# Example: E = R, G(w) = 2 w and q = 3: ((0, 0), 6).
 abbrevTerm centerSpeed (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E)) (q : (el (vecs E))) : (el (vecs (normedProduct K (normedProduct K E E) E))) :=
   (vpair K (normedProduct K E E) E (vpair K E E (gzero (vecs E)) (gzero (vecs E))) (G q)) ;
 Schema pair_value (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K H E)) (g : (Fun K H F)) (p : (el (vecs H))) : (Id (el (vecs (normedProduct K E F))) ((pairMap K H E F f g) p) (vpair K E F (f p) (g p))) :=
@@ -108,10 +140,16 @@ Schema center_applied (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E))
   (field_value K E G (gzero (vecs E)) q (scaled E s (G q))) ;
 Schema no_step (K : OrderedField) (E : (NormedSpace K)) (x : (el (vecs E))) (r : (rel (ring K))) : (Id (el (vecs E)) (nsub K E (nsub K E x x) (scaled E r (gzero (vecs E)))) (gzero (vecs E))) :=
   (eq_trans (el (vecs E)) (nsub K E (nsub K E x x) (scaled E r (gzero (vecs E)))) (nsub K E (nsub K E x x) (gzero (vecs E))) (gzero (vecs E)) (eq_map (el (vecs E)) (el (vecs E)) (z. (nsub K E (nsub K E x x) z)) (scaled E r (gzero (vecs E))) (gzero (vecs E)) (scaled_zero K E r)) (eq_trans (el (vecs E)) (gadd (vecs E) (gadd (vecs E) x (gneg (vecs E) x)) (gneg (vecs E) (gzero (vecs E)))) (gadd (vecs E) (gzero (vecs E)) (gzero (vecs E))) (gzero (vecs E)) (eq_trans (el (vecs E)) (gadd (vecs E) (gadd (vecs E) x (gneg (vecs E) x)) (gneg (vecs E) (gzero (vecs E)))) (gadd (vecs E) (gzero (vecs E)) (gneg (vecs E) (gzero (vecs E)))) (gadd (vecs E) (gzero (vecs E)) (gzero (vecs E))) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) z (gneg (vecs E) (gzero (vecs E))))) (gadd (vecs E) x (gneg (vecs E) x)) (gzero (vecs E)) (group_neg_right (vecs E) x)) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) (gzero (vecs E)) z)) (gneg (vecs E) (gzero (vecs E))) (gzero (vecs E)) (group_neg_zero (vecs E)))) (gzero_left (vecs E) (gzero (vecs E))))) ;
+
+# The state ((a, b), c), put together from its three parts. It is used for the three parts of an error.
+# Example: E = R: 1, 2 and 3 give ((1, 2), 3).
 abbrevTerm stateError (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (b : (el (vecs E))) (c : (el (vecs E))) : (el (vecs (normedProduct K (normedProduct K E E) E))) :=
   (vpair K (normedProduct K E E) E (vpair K E E a b) c) ;
 Schema state_zero (K : OrderedField) (E : (NormedSpace K)) (a : (el (vecs E))) (b : (el (vecs E))) (c : (el (vecs E))) (ea : (Id (el (vecs E)) a (gzero (vecs E)))) (eb : (Id (el (vecs E)) b (gzero (vecs E)))) (ec : (Id (el (vecs E)) c (gzero (vecs E)))) : (Id (el (vecs (normedProduct K (normedProduct K E E) E))) (stateError K E a b c) (gzero (vecs (normedProduct K (normedProduct K E E) E)))) :=
   (eq_trans (el (vecs (normedProduct K (normedProduct K E E) E))) (stateError K E a b c) (stateError K E (gzero (vecs E)) b c) (gzero (vecs (normedProduct K (normedProduct K E E) E))) (eq_map (el (vecs E)) (el (vecs (normedProduct K (normedProduct K E E) E))) (x. (stateError K E x b c)) a (gzero (vecs E)) ea) (eq_trans (el (vecs (normedProduct K (normedProduct K E E) E))) (stateError K E (gzero (vecs E)) b c) (stateError K E (gzero (vecs E)) (gzero (vecs E)) c) (gzero (vecs (normedProduct K (normedProduct K E E) E))) (eq_map (el (vecs E)) (el (vecs (normedProduct K (normedProduct K E E) E))) (x. (stateError K E (gzero (vecs E)) x c)) b (gzero (vecs E)) eb) (eq_trans (el (vecs (normedProduct K (normedProduct K E E) E))) (stateError K E (gzero (vecs E)) (gzero (vecs E)) c) (stateError K E (gzero (vecs E)) (gzero (vecs E)) (gzero (vecs E))) (gzero (vecs (normedProduct K (normedProduct K E E) E))) (eq_map (el (vecs E)) (el (vecs (normedProduct K (normedProduct K E E) E))) (x. (stateError K E (gzero (vecs E)) (gzero (vecs E)) x)) c (gzero (vecs E)) ec) (refl (gzero (vecs (normedProduct K (normedProduct K E E) E))))))) ;
+
+# The vector (x - x') - d x'': the error, if x is computed from x' with the velocity x'' over the time d.
+# Example: E = R, x = 9, x' = 4, x'' = 4 and d = 1: 1, as for t^2 from 2 to 3.
 abbrevTerm oneError (K : OrderedField) (E : (NormedSpace K)) (d : (rel (ring K))) (x : (el (vecs E))) (x' : (el (vecs E))) (x'' : (el (vecs E))) : (el (vecs E)) :=
   (nsub K E (nsub K E x x') (scaled E d x'')) ;
 Schema pair_minus (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) (x : (el (vecs E))) (x' : (el (vecs E))) (y : (el (vecs F))) (y' : (el (vecs F))) : (Id (el (vecs (normedProduct K E F))) (nsub K (normedProduct K E F) (vpair K E F x y) (vpair K E F x' y')) (vpair K E F (nsub K E x x') (nsub K F y y'))) :=
@@ -132,6 +170,10 @@ Schema constant_speed (K : OrderedField) (E : (NormedSpace K)) (c : (el (vecs E)
   (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (fn (i : (fle K a s)) => (fn (j : (fle K s t)) => (fn (m : (fle K t b)) => (zero_bound K E (nsub K E c c) (group_neg_right (vecs E) c) (rmul (ring K) (rzero (ring K)) (rsub (ring K) t s)) (eq_sym (rel (ring K)) (rmul (ring K) (rzero (ring K)) (radd (ring K) t (rneg (ring K) s))) (rzero (ring K)) (eq_trans (rel (ring K)) (rmul (ring K) (rzero (ring K)) (radd (ring K) t (rneg (ring K) s))) (rmul (ring K) (rzero (ring K)) (radd (ring K) (rneg (ring K) s) t)) (rzero (ring K)) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) (rzero (ring K)) z)) (radd (ring K) t (rneg (ring K) s)) (radd (ring K) (rneg (ring K) s) t) (gcomm (additive (ring K)) t (rneg (ring K) s))) (ring_zero_mul (ring K) (radd (ring K) (rneg (ring K) s) t)))))))))) ;
 Schema center_start (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E)) (q : (el (vecs E))) : (Id (el (vecs (normedProduct K (normedProduct K E E) E))) ((centerPath K E G q) (rzero (ring K))) (startState K E (gzero (vecs E)) q)) :=
   (eq_map (el (vecs E)) (PairOf K (normedProduct K E E) E) (x. (vpair K (normedProduct K E E) E (vpair K E E (gzero (vecs E)) q) x)) (scaled E (rzero (ring K)) (G q)) (gzero (vecs E)) (zero_scaled K E (G q))) ;
+
+# The field segmentField leads from the state p at the time 0 to the state r at the time 1, with all places in W.
+# Example: E = R = W, G(w) = 2 w: from ((2, 1), 0) to ((2, 3), 4), because the mean of 2 w on the segment from 1 to 3 is 4.
+# Counterexample: W the numbers below 2 with the same p.
 abbrevFm SegmentRun (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (G : (Fun K E E)) (p : (el (vecs (normedProduct K (normedProduct K E E) E)))) (r : (el (vecs (normedProduct K (normedProduct K E E) E)))) :=
   (Runs K (normedProduct K (normedProduct K E E) E) (segmentDomain K E W) (segmentField K E G) (rzero (ring K)) (rone (ring K)) p r) ;
 Schema center_same (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E)) (q : (el (vecs E))) : (SamePath K (normedProduct K (normedProduct K E E) E) (fn (s : (rel (ring K))) => (centerSpeed K E G q)) (appliedTo K (normedProduct K (normedProduct K E E) E) (fixedMaps K (normedProduct K (normedProduct K E E) E) (segmentField K E G)) (centerPath K E G q)) (rzero (ring K)) (rone (ring K))) :=
@@ -140,6 +182,10 @@ Schema center_transport (K : OrderedField) (E : (NormedSpace K)) (G : (Fun K E E
   (is_transport K (normedProduct K (normedProduct K E E) E) (fixedMaps K (normedProduct K (normedProduct K E E) E) (segmentField K E G)) (rzero (ring K)) (rone (ring K)) (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K))) (centerPath K E G q) (rzero (ring K)) (rzero (ring K)) (center_start K E G q) (refl ((centerPath K E G q) (rone (ring K)))) (fle_refl K (rzero (ring K))) (fle_refl K (rzero (ring K))) (velocity_same K (normedProduct K (normedProduct K E E) E) (centerPath K E G q) (fn (s : (rel (ring K))) => (centerSpeed K E G q)) (appliedTo K (normedProduct K (normedProduct K E E) E) (fixedMaps K (normedProduct K (normedProduct K E E) E) (segmentField K E G)) (centerPath K E G q)) (rzero (ring K)) (rone (ring K)) (rzero (ring K)) (center_same K E G q) (center_velocity K E G q)) (speed_same K (normedProduct K (normedProduct K E E) E) (fn (s : (rel (ring K))) => (centerSpeed K E G q)) (appliedTo K (normedProduct K (normedProduct K E E) E) (fixedMaps K (normedProduct K (normedProduct K E E) E) (segmentField K E G)) (centerPath K E G q)) (rzero (ring K)) (rone (ring K)) (center_same K E G q) (rzero (ring K)) (constant_speed K (normedProduct K (normedProduct K E E) E) (centerSpeed K E G q) (rzero (ring K)) (rone (ring K))))) ;
 Schema center_runs (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (G : (Fun K E E)) (q : (el (vecs E))) (m : (W q)) : (SegmentRun K E W G (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K)))) :=
   (exists_intro (V. (Exists (C : (rel (ring K))) * (Exists (N : (rel (ring K))) * (IsRun K (normedProduct K (normedProduct K E E) E) (segmentDomain K E W) (segmentField K E G) (rzero (ring K)) (rone (ring K)) (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K))) V C N)))) (centerPath K E G q) (exists_intro (C. (Exists (N : (rel (ring K))) * (IsRun K (normedProduct K (normedProduct K E E) E) (segmentDomain K E W) (segmentField K E G) (rzero (ring K)) (rone (ring K)) (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K))) (centerPath K E G q) C N))) (rzero (ring K)) (exists_intro (N. (IsRun K (normedProduct K (normedProduct K E E) E) (segmentDomain K E W) (segmentField K E G) (rzero (ring K)) (rone (ring K)) (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K))) (centerPath K E G q) (rzero (ring K)) N)) (rzero (ring K)) (both (IsTransport K (normedProduct K (normedProduct K E E) E) (fixedMaps K (normedProduct K (normedProduct K E E) E) (segmentField K E G)) (rzero (ring K)) (rone (ring K)) (startState K E (gzero (vecs E)) q) ((centerPath K E G q) (rone (ring K))) (centerPath K E G q) (rzero (ring K)) (rzero (ring K))) (StaysBetween K (normedProduct K (normedProduct K E E) E) (segmentDomain K E W) (centerPath K E G q) (rzero (ring K)) (rone (ring K))) (center_transport K E G q) (fn (u : (rel (ring K))) => (fn (i : (fle K (rzero (ring K)) u)) => (fn (j : (fle K u (rone (ring K)))) => m))))))) ;
+
+# The states p from which segmentField runs until the time 1 with all places in W. So the segment from w in the direction z lies in W.
+# Example: E = R and W the numbers above 0: ((2, 1), 0).
+# Counterexample: ((-2, 1), 0) for the same W: the segment ends at -1.
 abbrevTerm EndStates (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (G : (Fun K E E)) : (Sets (el (vecs (normedProduct K (normedProduct K E E) E)))) :=
   (fn (p : (el (vecs (normedProduct K (normedProduct K E E) E)))) => (Exists (r : (el (vecs (normedProduct K (normedProduct K E E) E)))) * (SegmentRun K E W G p r))) ;
 Schema end_states_open (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (Fun K E E)) (sG : (IsSmooth K E E W G)) (uc : (AllUniqueChoice K)) : (IsNormOpen K (normedProduct K (normedProduct K E E) E) (EndStates K E W G)) :=

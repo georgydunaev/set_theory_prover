@@ -16,6 +16,9 @@ use "ricci.obt";
 
 # ---- g(P, Y) - g(J, Q) is constant for two Jacobi fields J and Y ----
 
+# The function t to g(P(t), Y(t)) - g(J(t), Q(t)) along the curve c. For two Jacobi fields J and Y with the covariant derivatives P and Q it is
+# constant.
+# Example: R with G = 0 and g = v w, J = t, P = 1, Y = 1 and Q = 0: it is 1.
 abbrevTerm crossTerm (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (c : (Path K E)) (J : (Path K E)) (P : (Path K E)) (Y : (Path K E)) (Q : (Path K E)) : (Path K (fieldNormed K)) :=
   (fn (t : (rel (ring K))) => (rsub (ring K) (((g (c t)) (P t)) (Y t)) (((g (c t)) (J t)) (Q t)))) ;
 Schema tidal_symmetric (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (lc : (LeviCivitaIn K E W g G)) (u : (rel (ring K))) (i : (W (c u))) (x : (el (vecs E))) (y : (el (vecs E))) : (Id (rel (ring K)) (((g (c u)) (((tidalMaps K E G GG c c') u) x)) y) (((g (c u)) x) (((tidalMaps K E G GG c c') u) y))) :=
@@ -27,6 +30,8 @@ Schema cross_term_same (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpac
 
 # ---- a Jacobi field that is 0 on [a, b] has the derivative 0 ----
 
+# The numbers between a and b, without a and b.
+# Example: a = 0 and b = 1: 1/2 is in it, 0 and 1 are not.
 abbrevTerm openInterval (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) : (Sets (rel (ring K))) :=
   (fn (t : (rel (ring K))) => (Both (flt K a t) (flt K t b))) ;
 Schema before_from_near (K : OrderedField) (b : (rel (ring K))) (x : (rel (ring K))) (t : (rel (ring K))) (h : (flt K (fabs K (rsub (ring K) t x)) (rsub (ring K) b x))) : (flt K t b) :=
@@ -48,7 +53,9 @@ Schema zero_field (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K))
 
 # ---- conjugate points (Definition 3.4.15) ----
 
-# a and b are conjugate along c: a Jacobi field is 0 at a and at b, but not everywhere between them
+# The times a and b are conjugate along the curve c: there is a Jacobi field J with J(a) = 0 and J(b) = 0 that is not 0 everywhere between them.
+# Example: A great circle of the unit sphere with speed 1 at the times 0 and pi: the ends are opposite points.
+# Counterexample: Two different times on a straight line in R^n: J(t) = (t - a) q is 0 only at a.
 abbrevFm AreConjugate (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (c : (Path K E)) (c' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Exists (J : (Path K E)) * (Exists (P : (Path K E)) * (Both (IsJacobiField K E G GG c c' J P a b) (Both (Both (Id (el (vecs E)) (J a) (gzero (vecs E))) (Id (el (vecs E)) (J b) (gzero (vecs E)))) (Not (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (Id (el (vecs E)) (J u) (gzero (vecs E))))))))))) ;
 Schema only_zero_field (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (a : (rel (ring K))) (b : (rel (ring K))) (ab : (flt K a b)) (inside : (TimesInside K T a b)) (n : (Not (AreConjugate K E G GG c c' a b))) (J : (Path K E)) (P : (Path K E)) (y : (IsJacobiField K E G GG c c' J P a b)) (e : (Id (el (vecs E)) (J a) (gzero (vecs E)))) (e' : (Id (el (vecs E)) (J b) (gzero (vecs E)))) : (Id (el (vecs E)) (P a) (gzero (vecs E))) :=
@@ -56,6 +63,9 @@ Schema only_zero_field (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpac
 
 # ---- Proposition 3.4.18: the values at both ends ----
 
+# The value J(b) of the Jacobi field with J(a) = 0 and the covariant derivative p at a. M is the linear map that carries the pair (J, P) from the time a
+# to b.
+# Example: R^n from 0 to 1: M(j, p) = (j + p, p), and the value is p.
 abbrevTerm endValue (K : OrderedField) (E : (NormedSpace K)) (M : (Fun K (normedProduct K E E) (normedProduct K E E))) : (Fun K E E) :=
   (fn (p : (el (vecs E))) => (fst (M (vpair K E E (gzero (vecs E)) p)))) ;
 Schema with_zero_linear (K : OrderedField) (E : (NormedSpace K)) : (IsLinear K E (normedProduct K E E) (fn (p : (el (vecs E))) => (vpair K E E (gzero (vecs E)) p))) :=

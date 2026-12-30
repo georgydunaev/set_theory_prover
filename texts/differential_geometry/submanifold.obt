@@ -28,12 +28,27 @@ Schema metric_rule (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K 
 
 # ---- a piece of a submanifold ----
 
+# f is a smooth map from the open set Q of the parameters in H to the open set W of E, with the first derivative D and the second derivative DD. It
+# parametrises a piece of a submanifold.
+# Example: f(x) = (cos x, sin x) from R to R^2, the unit circle.
+# Counterexample: f(x) = (x, |x|) with Q = R.
 abbrevFm IsPatch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) :=
   (Both (Both (IsNormOpen K H Q) (IsNormOpen K E W)) (Both (MapsInto K H E Q W f) (TwiceOn K H E Q f D DD))) ;
+
+# The induced metric of the submanifold in the coordinates of H (Definition 4.2.1): x, v, w to g(D x v, D x w) at the point f(x).
+# Example: f(x) = (cos x, sin x) with the scalar product: v w. For f(x) = (2 cos x, 2 sin x) it is 4 v w.
 abbrevTerm inducedForm (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (f : (Fun K H E)) (D : (MapField K H H E)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) : (Pi (x : (el (vecs H))) -> (Pi (v : (el (vecs H))) -> (Pi (w : (el (vecs H))) -> (rel (ring K))))) :=
   (fn (x : (el (vecs H))) => (fn (v : (el (vecs H))) => (fn (w : (el (vecs H))) => (((g (f x)) ((D x) v)) ((D x) w))))) ;
+
+# The derivative of the coordinate field v of the submanifold in the direction u, with the connection G of the surrounding space: DD x u v + G(D x u, D
+# x v).
+# Example: f(x) = (cos x, sin x) in R^2 with G = 0: -u v (cos x, sin x).
 abbrevTerm ambientSecond (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (x : (el (vecs H))) (u : (el (vecs H))) (v : (el (vecs H))) : (el (vecs E)) :=
   (gadd (vecs E) (((DD x) u) v) (((G (f x)) ((D x) u)) ((D x) v))) ;
+
+# The second fundamental form II(u, v) in coordinates (Definition 4.2.10): ambientSecond minus its tangent part D x (S x u v), where S are the
+# Christoffel symbols of the submanifold.
+# Example: The unit circle f(x) = (cos x, sin x), where S = 0: -u v (cos x, sin x). It points to the centre. For a plane in R^3 it is 0.
 abbrevTerm secondForm (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (S : (ConnectionMap K H)) (x : (el (vecs H))) (u : (el (vecs H))) (v : (el (vecs H))) : (el (vecs E)) :=
   (nsub K E (ambientSecond K H E G f D DD x u v) ((D x) (((S x) u) v))) ;
 Schema patch_slope (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (c : (Path K H)) (t : (rel (ring K))) (i : (Q (c t))) (u : (el (vecs H))) (hc : (HasSlopeAt K H c t u)) : (HasSlopeAt K E (fn (r : (rel (ring K))) => (f (c r))) t ((D (c t)) u)) :=
@@ -98,6 +113,9 @@ Schema derivative_splits (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSp
 
 Schema inner_slope (K : OrderedField) (H : (NormedSpace K)) (hH : (FiniteLike K H)) (Q : (Sets (el (vecs H)))) (o : (IsNormOpen K H Q)) (q : (Pi (x : (el (vecs H))) -> (Pi (v : (el (vecs H))) -> (Pi (w : (el (vecs H))) -> (rel (ring K)))))) (S : (ConnectionMap K H)) (ls : (LeviCivitaIn K H Q q S)) (SS : (Pi (x : (el (vecs H))) -> (Pi (t : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Pi (v : (el (vecs H))) -> (el (vecs H))))))) (hS : (IsConnectionMap K H Q S)) (dS : (IsSymbolDerivative K H Q S SS)) (c : (Path K H)) (t : (rel (ring K))) (i : (Q (c t))) (u : (el (vecs H))) (hc : (HasSlopeAt K H c t u)) (F : (Fun K H (fieldNormed K))) (v : (el (vecs H))) (w : (el (vecs H))) (z : (el (vecs H))) (same : (Forall (y : (el (vecs H))) -> (Forall (j : (Q y)) -> (Id (rel (ring K)) (F y) (((q y) (((S y) v) w)) z))))) (s : (rel (ring K))) (e : (HasSlopeAt K (fieldNormed K) (fn (r : (rel (ring K))) => (F (c r))) t s)) : (Id (rel (ring K)) ((firstSlotChange K H S SS q (c t) v w z) u) s) :=
   ((fn (d1 : (IsDerivative K H (fieldNormed K) (firstSlot K H S q v w z) (c t) (firstSlotChange K H S SS q (c t) v w z))) => (slope_unique K (fieldNormed K) (fn (r : (rel (ring K))) => (F (c r))) t ((firstSlotChange K H S SS q (c t) v w z) u) s (slope_through K H (fieldNormed K) F c t (firstSlotChange K H S SS q (c t) v w z) (derivative_same K H (fieldNormed K) Q o (firstSlot K H S q v w z) F (fn (y : (el (vecs H))) => (fn (j : (Q y)) => (eq_sym (el (vecs (fieldNormed K))) (F y) ((firstSlot K H S q v w z) y) ((same y) j)))) (c t) i (firstSlotChange K H S SS q (c t) v w z) d1) ((((fst (snd hH)) (fieldNormed K)) (firstSlotChange K H S SS q (c t) v w z)) (fst d1)) u hc) e)) (first_slot_derivative K H hH Q o S SS hS dS q ls (c t) i v w z)) ;
+
+# The derivative of x to ambientSecond x v w in the direction u, by the product rule; T is the third derivative of f and GG that of the symbols G.
+# Example: f(x) = (cos x, sin x) with G = 0: u v w (sin x, -cos x).
 abbrevTerm ambientSecondSlope (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (T : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (x : (el (vecs H))) (u : (el (vecs H))) (v : (el (vecs H))) (w : (el (vecs H))) : (el (vecs E)) :=
   (gadd (vecs E) (((T x) u) v) (gadd (vecs E) (gadd (vecs E) ((((GG (f x)) ((D x) u)) ((D x) v)) ((D x) w)) (((G (f x)) (((DD x) u) v)) ((D x) w))) (((G (f x)) ((D x) v)) (((DD x) u) w)))) ;
 Schema ambient_second_slope (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (hG : (IsConnectionMap K E W G)) (dG : (IsSymbolDerivative K E W G GG)) (c : (Path K H)) (t : (rel (ring K))) (i : (Q (c t))) (u : (el (vecs H))) (hc : (HasSlopeAt K H c t u)) (v : (el (vecs H))) (w : (el (vecs H))) (T : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t3 : (SecondPart K H E Q (inDirection K H E DD w) T)) : (HasSlopeAt K E (fn (r : (rel (ring K))) => (ambientSecond K H E G f D DD (c r) v w)) t (ambientSecondSlope K H E G GG f D DD T (c t) u v w)) :=
