@@ -13,8 +13,8 @@ What moves:
 - comments that name an archived plan get its new path
 
 It changes the working files and the index of git, and commits nothing. In the repositories beside this one it corrects the texts written by
-hand, if they are there. The pages of the site come with the next site run. A file that is new since this was written and has no place stops it
-before the first change. Then it deletes itself.
+hand, if they are there. The pages of the site come with the next site run. A file that is new since this was written and has no place, or
+a text of BY_HAND that has changed, stops it before the first change. Then it deletes itself.
 
 [WHY] A program and not a branch: a branch with these moves would conflict with every other branch while it waits.
 """
@@ -256,6 +256,12 @@ def main():
     if lost:
         print("These files have no place yet; give them one in MKTDS or TOOLS:\n  " + "\n  ".join(lost))
         return 1
+    changed = [f"{name}: {(REPO / name).read_text(encoding='utf-8').count(a) if (REPO / name).is_file() else 0} times {a!r}"
+               for name, pairs in BY_HAND.items() for a, _ in pairs
+               if not (REPO / name).is_file() or (REPO / name).read_text(encoding="utf-8").count(a) != 1]
+    if changed:
+        print("These texts of BY_HAND must stand once in their file; correct them here:\n  " + "\n  ".join(changed))
+        return 1
     if "--check" in sys.argv:
         print(f"{len(new)} files would move; every file has a place")
         return 0
@@ -263,7 +269,7 @@ def main():
         print("There are changes that are not committed.")
         return 1
 
-    rules, wrong = patterns(new), []
+    rules = patterns(new)
     for name in files:
         path = REPO / name
         if name == SELF or LEFT.match(name) or path.is_symlink() or path.suffix not in TEXT:
@@ -274,8 +280,6 @@ def main():
             continue
         text = old
         for a, b in BY_HAND.get(name, []):
-            if text.count(a) != 1:
-                wrong.append(f"{name}: {text.count(a)} times {a!r}")
             text = text.replace(a, b)
         for pattern, instead in rules:
             text = pattern.sub(instead, text)
@@ -320,9 +324,7 @@ def main():
         subprocess.run([sys.executable, "-B", f"tools/reports/{register}.py"], cwd=REPO, check=True, stdout=subprocess.DEVNULL)
     git(REPO, "add", "-A")
     print(f"{len(new)} files moved. Next, before the commit:\n" + NEXT)
-    if wrong:
-        print("To be done by hand:\n  " + "\n  ".join(wrong))
-    return 1 if wrong else 0
+    return 0
 
 
 if __name__ == "__main__":
