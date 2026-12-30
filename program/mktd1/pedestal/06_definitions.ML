@@ -811,6 +811,21 @@ struct
   fun is_user_class_symbol_registered (sym: string) : bool =
     is_class_head_registered (EInject (HC (CpSymbol (sym, false, []))))
 
+  (* Does this very symbol have a definition, with its display flag and its number of arguments?
+     [WHY] They belong to the term: isSet with the other flag is printed in the same way, and it is another symbol that no
+     definition describes (GitHub #350). The two functions above go by the name alone, so that no second definition is made. *)
+  fun is_defined_pred (sym, flag, vals) : bool =
+    List.exists (fn (_, c) => case #kind c of
+        PredDef {lhs = EInject (HP (TpSymbol (s, f, vs))), ...} => s = sym andalso f = flag andalso length vs = length vals
+      | _ => false) (entries_at by_pred_symbol sym)
+  fun is_defined_class (sym, flag, vals) : bool =
+    let fun is (EInject (HC (CpSymbol (s, f, vs)))) = s = sym andalso f = flag andalso length vs = length vals
+          | is _ = false
+    in List.exists (fn (_, c) => case #kind c of
+           ClassDef {lhs, ...} => is lhs
+         | MembershipClassDef {lhs_class, ...} => is lhs_class
+         | _ => false) (entries_at by_class_symbol sym) end
+
   (* Every symbol of an expression has a definition; err gets the first one that has none. The right-hand sides are
      object-level, so the forms without a case here are variables.
      [WHY] SOUNDNESS (#8565): a definition may use earlier symbols only. When a symbol without a definition was allowed,
@@ -824,8 +839,8 @@ struct
              | CpEps b => defined_bound err b
              | CpEpsClass b => defined_bound err b
              | CpBinder (_, b) => defined_bound err b
-             | CpSymbol (sym, _, vals) =>
-                 (if is_user_class_symbol_registered sym then () else err sym; List.app (defined_value err) vals)
+             | CpSymbol (sym, flag, vals) =>
+                 (if is_defined_class (sym, flag, vals) then () else err sym; List.app (defined_value err) vals)
              | _ => ())
       | EIf (p, a, b) => (defined_truth err p; defined_class err a; defined_class err b)
       | ESubst (c, value, _) => (defined_value err value; defined_class err c)
@@ -844,8 +859,8 @@ struct
              | TpExis b => defined_bound err b
              | TpBinder (_, b) => defined_bound err b
              | TpIn (a, b) => (defined_class err a; defined_class err b)
-             | TpSymbol (sym, _, vals) =>
-                 (if is_user_pred_symbol_registered sym then () else err sym; List.app (defined_value err) vals)
+             | TpSymbol (sym, flag, vals) =>
+                 (if is_defined_pred (sym, flag, vals) then () else err sym; List.app (defined_value err) vals)
              | _ => ())
       | EIf (p, q, r) => (defined_truth err p; defined_truth err q; defined_truth err r)
       | ESubst (p, value, _) => (defined_value err value; defined_truth err p)
@@ -1012,9 +1027,8 @@ struct
          including proper classes. User membership definitions must expose the
          sethood restriction of class comprehension. Preserve only the exact
          built-in omega formula, whose existence is part of the trusted theory. *)
-      fun is_member_guard (EInject h) =
-            (case destHPSet h of SOME candidate => candidate = elem_term | NONE => false)
-        | is_member_guard _ = false
+      (* [WHY] equality, not destHPSet, which ignores the display flag: is_defined_pred *)
+      fun is_member_guard f = f = EInject (HPSet elem_term)
       val has_member_guard =
         case rhs_expr of
             EInject (HP (TpConj ps)) => List.exists is_member_guard ps
