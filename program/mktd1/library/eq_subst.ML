@@ -49,7 +49,7 @@ struct
     fun weak_g (env: env) (th: Thm) : Thm = Weak (ctx_l (#gl env)) th
 
     (* h :: gl |- h *)
-    fun hyp (h: Truth.Expression) (gl: Truth.Expression list) : Thm = InCtx (ctx_l gl) (Ident Fau h)
+    fun hyp (h: Truth.Expression) (gl: Truth.Expression list) : Thm = Thm.alias "hypothesis" (fn _ => InCtx (ctx_l gl) (Ident Fau h)) []
     (* lift  gl |- phi   to   hs @ gl |- phi *)
     fun lift (hs: Truth.Expression list) (th: Thm) : Thm = Weak (ctx_l hs) th
 
@@ -814,7 +814,7 @@ struct
         val gl = List.rev eq_fms
         fun hyp_at i =
           let val e = List.nth (gl, i)
-          in Weak (ctx_l (List.take (gl, i))) (InCtx (ctx_l (List.drop (gl, i + 1))) (Ident Fau e)) end
+          in Thm.alias "hypothesis" (fn _ => Weak (ctx_l (List.take (gl, i))) (InCtx (ctx_l (List.drop (gl, i + 1))) (Ident Fau e))) [] end
         val env = mk_env (List.tabulate (n, hyp_at))
         (* [WHY] the head being proved must be unfolded, not answered from its own lemma *)
         val _ = lemma_in_progress := name :: !lemma_in_progress

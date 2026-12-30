@@ -23,8 +23,9 @@ struct
   val alias_notes : (string * string) list ref = ref []
   fun alias_rule (nm : string) (note : string) : (Thm list -> Thm) -> Thm list -> Thm =
     (alias_notes := (nm, note) :: !alias_notes; fn rule => fn ths => Thm.alias nm rule ths)
-  (* the aliases of 08_tactics.ML and def_generators.ML, which are loaded before this file *)
-  val _ = alias_notes := [("iff_intro", "gl |- A --> B,  gl |- B --> A  ==>  gl |- A <-> B"),
+  (* the aliases of 08_tactics.ML, 09_entries.ML and def_generators.ML, which are loaded before this file *)
+  val _ = alias_notes := [("iff_forward", "gl |- A <-> B  ==>  gl |- A --> B"), ("iff_backward", "gl |- A <-> B  ==>  gl |- B --> A"),
+                          ("iff_intro", "gl |- A --> B,  gl |- B --> A  ==>  gl |- A <-> B"),
                           ("class_comprehension", "|- forall (phi : Fm) x. x in {x | phi} <-> (x set) /\\ phi")]
   fun bad nm = err ("alias " ^ nm ^ ": wrong number of premises")
 
