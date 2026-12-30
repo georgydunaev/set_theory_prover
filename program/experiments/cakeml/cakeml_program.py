@@ -56,12 +56,14 @@ def main_text(typed):
             '  handle ObtStuck.Stuck m => ObtPlatform.failed ("the computation is stuck: " ^ m ^ "\\n");\n')
 
 
-def program_text(source, target="cakeml", typed=False):
-    """The whole program, runtime included."""
+def extracted(source, target="cakeml", typed=False, whole=False):
+    """The structure Extracted of a theory file, by the extractor in Poly/ML: what main needs, or the whole file."""
     files = theory_files.Files()
     texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.abspath(source)))
     if typed:
         extract = '#1 (ObtExtractTyped.program ["main"] "Extracted" blocks [])'
+    elif whole:
+        extract = 'ObtExtract.program "Extracted" blocks []'
     else:
         extract = 'ObtExtract.programOf ["main"] "Extracted" blocks []'
     with tempfile.TemporaryDirectory() as work:
@@ -86,14 +88,22 @@ def program_text(source, target="cakeml", typed=False):
         if rc != 0 or not os.path.exists(written):
             raise RuntimeError(out + err)
         with open(written, encoding="utf-8") as f:
-            extracted = f.read()
+            return f.read()
+
+
+def with_runtime(text, target="cakeml", typed=False):
+    """The whole program: the runtime, the structure Extracted and the call of main."""
     parts = ["obt_platform_cakeml.cml" if target == "cakeml" else "obt_platform_sml.ML", "obt_runtime_shared.ML"]
-    text = ""
+    runtime = ""
     for part in parts + (["obt_typed_runtime_shared.ML"] if typed else []):
         with open(os.path.join(HERE, part), encoding="utf-8") as f:
-            text += f.read()
+            runtime += f.read()
     # Poly/ML calls main when the program starts (polyc); a CakeML program is its declarations.
-    return text + extracted + ";\n" + main_text(typed) + ("val _ = main ();\n" if target == "cakeml" else "")
+    return runtime + text + ";\n" + main_text(typed) + ("val _ = main ();\n" if target == "cakeml" else "")
+
+
+def program_text(source, target="cakeml", typed=False):
+    return with_runtime(extracted(source, target, typed), target, typed)
 
 
 def compile_cakeml(text, destination, options=()):
