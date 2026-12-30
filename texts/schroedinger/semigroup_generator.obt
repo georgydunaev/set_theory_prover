@@ -13,6 +13,32 @@ use "../functional_analysis/hille_yosida_converse.obt";
 use "../functional_analysis/real_form.obt";
 use "../functional_analysis/vector_space_laws.obt";
 
+Section (K : OrderedField) ;
+open scalar_signs K ;
+# From s <= 2 p + 2 q with p <= (e m)^2 and q <= (k e)^2 the factor e^2 is taken out.
+Schema squares_collected (e m k s p q : Scalar) (b : s <= p + p + (q + q)) (b1 : p <= e * m * (e * m)) (b2 : q <= k * e * (k * e)) : s <= e * e * (m * m + m * m + (k * k + k * k)) :=
+  (fle_eq K s s (e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e))) (e * e * (m * m + m * m + (k * k + k * k))) (refl s)
+    (calc e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e)) = e * e * (m * m + m * m + (k * k + k * k)) by algebra)
+    (fle_trans K s (p + p + (q + q)) (e * m * (e * m) + e * m * (e * m) + (k * e * (k * e) + k * e * (k * e))) b
+      (fle_add_both K (p + p) (e * m * (e * m) + e * m * (e * m)) (q + q) (k * e * (k * e) + k * e * (k * e))
+        (fle_add_both K p (e * m * (e * m)) p (e * m * (e * m)) b1 b1) (fle_add_both K q (k * e * (k * e)) q (k * e * (k * e)) b2 b2)))) ;
+Schema inverse_step (h e a : Scalar) (h0 : 0 < h) (b : a <= h * e) : |inv h| * a <= e :=
+  (fle_eq K (inv h * a) (|inv h| * a) (inv h * (h * e)) e (eq_map Scalar Scalar (r. r * a) (inv h) (|inv h|) (eq_sym Scalar (|inv h|) (inv h) (fabs_of_nonneg K (inv h) (fst (finv_pos K h h0)))))
+    (calc inv h * (h * e) = inv h * h * e by algebra = 1 * e by finv_left K h (fpos_ne_zero K h h0) = e by algebra)
+    (fmul_le K a (h * e) (inv h) (fst (finv_pos K h h0)) b)) ;
+# A number with 0 <= s <= e^2 c for all e > 0 is 0.
+Schema zero_of_squares (s c : Scalar) (s0 : 0 <= s) (c0 : 0 <= c) (b : (Forall (e : Scalar) (e0 : 0 < e) -> s <= e * e * c)) : s = 0 :=
+  (fzero_of_small K s s0 (e. e0. (exists_elim
+    (d. i. (fle_trans K s (d * d * c) e (b d (fst i))
+      (fle_trans K (d * d * c) (d * c) e
+        (fle_eq K (d * c * d) (d * d * c) (d * c * 1) (d * c) (calc d * c * d = d * d * c by algebra) (calc d * c * 1 = d * c by algebra)
+          (fmul_le K d 1 (d * c) (fmul_nonneg K d c (fst (fst i)) c0) (fst (snd i))))
+        (snd (snd i)))))
+    (small_factor K c e c0 e0)))) ;
+Schema double_squares_nonneg (m k : Scalar) : 0 <= m * m + m * m + (k * k + k * k) :=
+  (fadd_nonneg K (m * m + m * m) (k * k + k * k) (fadd_nonneg K (m * m) (m * m) (fsquare_nonneg K m) (fsquare_nonneg K m)) (fadd_nonneg K (k * k) (k * k) (fsquare_nonneg K k) (fsquare_nonneg K k))) ;
+End ;
+
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 Schema errors_collected (hv hz tw wx : Complex) : (hv -_C hz) =_C (tw -_C (wx -_C hv)) +_C ((wx -_C hz) -_C tw) := (calc (hv -_C hz) =_C (tw -_C (wx -_C hv)) +_C ((wx -_C hz) -_C tw) by algebra) ;
@@ -39,4 +65,63 @@ Schema symmetric_errors : complex h *_C (inner v x -_C inner w z) =_C inner (vsu
       (eq_sym Complex (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x +_C inner w (vsub E (vsub E x (complex h \Scaling z)) (S x))) ((inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) +_C ((inner w x -_C complex h *_C inner w z) -_C inner w (S x)))
         (group_add_eq C (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x) (inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) (inner w (vsub E (vsub E x (complex h \Scaling z)) (S x))) ((inner w x -_C complex h *_C inner w z) -_C inner w (S x)) (left_error E S y h w v x z) (right_error E S y h w v x z))))) ;
 End ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
+open inner_signs E ;
+# |<a, x>|^2 <= (r |x|)^2 for |a| <= r
+Schema left_small (a x : Vec) (r : Real) (b : n a <=_R r) : sqabs (inner a x) <=_R r *_R n x *_R (r *_R n x) :=
+  (fle_trans Reals (sqabs (inner a x)) (n a *_R n x *_R (n a *_R n x)) (r *_R n x *_R (r *_R n x)) (cauchy_schwarz_norms E n nq a x)
+    (fsquare_le Reals (n a *_R n x) (r *_R n x) (fmul_nonneg Reals (n a) (n x) (snd (nq a)) (snd (nq x)))
+      (fmul_le_both Reals (n a) r (n x) (n x) (snd (nq a)) b (snd (nq x)) (fle_refl Reals (n x))))) ;
+Schema right_small (w b : Vec) (r : Real) (l : n b <=_R r) : sqabs (inner w b) <=_R n w *_R r *_R (n w *_R r) :=
+  (fle_trans Reals (sqabs (inner w b)) (n w *_R n b *_R (n w *_R n b)) (n w *_R r *_R (n w *_R r)) (cauchy_schwarz_norms E n nq w b)
+    (fsquare_le Reals (n w *_R n b) (n w *_R r) (fmul_nonneg Reals (n w) (n b) (snd (nq w)) (snd (nq b))) (fmul_le Reals (n b) r (n w) (snd (nq w)) l))) ;
+Schema unscaled_small (h e : Real) (h0 : pos E h) (a : Vec) (i : n a <=_R h *_R e) : n (complex (finv Reals h) \Scaling a) <=_R e :=
+  (transport Real (r. r <=_R e) (fabs Reals (finv Reals h) *_R n a) (n (complex (finv Reals h) \Scaling a))
+    (eq_sym Real (n (complex (finv Reals h) \Scaling a)) (fabs Reals (finv Reals h) *_R n a) (norm_scaled Reals (normedFrom E n nq) (finv Reals h) a))
+    (inverse_step Reals h e (n a) h0 i)) ;
+Section (h : Real) (h0 : pos E h) (d : Complex) (a x w b : Vec) (q : complex h *_C d =_C inner a x +_C inner w b) (o : complex 1_R *_C d =_C d) ;
+Schema complex_undone : complex (finv Reals h) *_C (complex h *_C d) =_C d :=
+  (eq_trans Complex (complex (finv Reals h) *_C (complex h *_C d)) (complex (finv Reals h) *_C complex h *_C d) d
+    (eq_sym Complex (complex (finv Reals h) *_C complex h *_C d) (complex (finv Reals h) *_C (complex h *_C d)) (rmul_assoc (cf_ring (field_of E)) (complex (finv Reals h)) (complex h) d))
+    (eq_trans Complex (complex (finv Reals h) *_C complex h *_C d) (complex 1_R *_C d) d
+      (eq_map Complex Complex (r. r *_C d) (complex (finv Reals h) *_C complex h) (complex 1_R)
+        (eq_trans Complex (complex (finv Reals h) *_C complex h) (complex (finv Reals h *_R h)) (complex 1_R) (eq_sym Complex (complex (finv Reals h *_R h)) (complex (finv Reals h) *_C complex h) (creal_mul E (finv Reals h) h))
+          (eq_map Real Complex (r. complex r) (finv Reals h *_R h) 1_R (finv_left Reals h (fpos_ne_zero Reals h h0)))))
+      o)) ;
+Schema scaled_left_factor : inner (complex (finv Reals h) \Scaling a) x =_C complex (finv Reals h) *_C inner a x :=
+  (eq_trans Complex (inner (complex (finv Reals h) \Scaling a) x) (conj (complex (finv Reals h)) *_C inner a x) (complex (finv Reals h) *_C inner a x) (ip_scale_left E (complex (finv Reals h)) a x)
+    (eq_map Complex Complex (r. r *_C inner a x) (conj (complex (finv Reals h))) (complex (finv Reals h)) (cbar_real E (finv Reals h)))) ;
+Schema difference_unscaled : d =_C inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b) :=
+  (eq_trans Complex d (complex (finv Reals h) *_C (inner a x +_C inner w b)) (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b))
+    (eq_trans Complex d (complex (finv Reals h) *_C (complex h *_C d)) (complex (finv Reals h) *_C (inner a x +_C inner w b)) (eq_sym Complex (complex (finv Reals h) *_C (complex h *_C d)) d (complex_undone E n nq h h0 d a x w b q o))
+      (eq_map Complex Complex (r. complex (finv Reals h) *_C r) (complex h *_C d) (inner a x +_C inner w b) q))
+    (eq_trans Complex (complex (finv Reals h) *_C (inner a x +_C inner w b)) (complex (finv Reals h) *_C inner a x +_C complex (finv Reals h) *_C inner w b) (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b))
+      (rdistrib_left (cf_ring (field_of E)) (complex (finv Reals h)) (inner a x) (inner w b))
+      (eq_sym Complex (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b)) (complex (finv Reals h) *_C inner a x +_C complex (finv Reals h) *_C inner w b)
+        (group_add_eq C (inner (complex (finv Reals h) \Scaling a) x) (complex (finv Reals h) *_C inner a x) (inner w (complex (finv Reals h) \Scaling b)) (complex (finv Reals h) *_C inner w b)
+          (scaled_left_factor E n nq h h0 d a x w b q o) (ip_scale_right E (complex (finv Reals h)) w b))))) ;
+# |d|^2 <= 2 e^2 (|x|^2 + |w|^2), if h d = <a, x> + <w, b> and |a|, |b| <= h e
+Schema difference_small (e : Real) (i : n a <=_R h *_R e) (j : n b <=_R h *_R e) : sqabs d <=_R e *_R e *_R (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) :=
+  (squares_collected Reals e (n x) (n w) (sqabs d) (sqabs (inner (complex (finv Reals h) \Scaling a) x)) (sqabs (inner w (complex (finv Reals h) \Scaling b)))
+    (transport Complex (r. sqabs r <=_R sqabs (inner (complex (finv Reals h) \Scaling a) x) +_R sqabs (inner (complex (finv Reals h) \Scaling a) x)
+        +_R (sqabs (inner w (complex (finv Reals h) \Scaling b)) +_R sqabs (inner w (complex (finv Reals h) \Scaling b))))
+      (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b)) d
+      (eq_sym Complex d (inner (complex (finv Reals h) \Scaling a) x +_C inner w (complex (finv Reals h) \Scaling b)) (difference_unscaled E n nq h h0 d a x w b q o))
+      (modulus_of_sum_le E (inner (complex (finv Reals h) \Scaling a) x) (inner w (complex (finv Reals h) \Scaling b))))
+    (left_small E n nq (complex (finv Reals h) \Scaling a) x e (unscaled_small E n nq h e h0 a i))
+    (right_small E n nq w (complex (finv Reals h) \Scaling b) e (unscaled_small E n nq h e h0 b j))) ;
+End ;
+Schema one_acts_difference (w v x z : Vec) : complex 1_R *_C (inner v x -_C inner w z) =_C inner v x -_C inner w z :=
+  (eq_trans Complex (complex 1_R *_C (inner v x -_C inner w z)) (complex 1_R *_C inner v x -_C complex 1_R *_C inner w z) (inner v x -_C inner w z)
+    (ring_mul_sub (cf_ring (field_of E)) (complex 1_R) (inner v x) (inner w z))
+    (group_sub_eq C (complex 1_R *_C inner v x) (inner v x) (complex 1_R *_C inner w z) (inner w z) (one_acts E v x) (one_acts E w z))) ;
+# |<v, x> - <w, z>|^2 <= 2 e^2 (|x|^2 + |w|^2), if S w is near w - h v and S x is near x - h z
+Schema symmetric_slopes (S : Operator E) (y : SymmetricOperator E S) (h e : Real) (h0 : pos E h) (w v x z : Vec)
+    (i : n (vsub E (S w) (vsub E w (complex h \Scaling v))) <=_R h *_R e) (j : n (vsub E (S x) (vsub E x (complex h \Scaling z))) <=_R h *_R e)
+    : sqabs (inner v x -_C inner w z) <=_R e *_R e *_R (n x *_R n x +_R n x *_R n x +_R (n w *_R n w +_R n w *_R n w)) :=
+  (difference_small E n nq h h0 (inner v x -_C inner w z) (vsub E (S w) (vsub E w (complex h \Scaling v))) x w (vsub E (vsub E x (complex h \Scaling z)) (S x)) (symmetric_errors E S y h w v x z) (one_acts_difference E n nq w v x z) e i
+    (transport Real (r. r <=_R h *_R e) (n (vsub E (S x) (vsub E x (complex h \Scaling z)))) (n (vsub E (vsub E x (complex h \Scaling z)) (S x)))
+      (norm_swap_change Reals (normedFrom E n nq) (vsub E x (complex h \Scaling z)) (S x)) j)) ;
 End ;
