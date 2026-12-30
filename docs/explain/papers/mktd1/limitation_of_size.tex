@@ -30,8 +30,8 @@ Tarski's axiom cannot be avoided here, by the countermodel in [U]: the cardinal 
 The strong form proves it, as L\'evy \cite{Levy68} showed, and very few other axioms are needed. The pedestal has checked this proof: \pedestalthm{thm_tightness_implies_union}, file
 \sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
 it uses the axioms \code{axm\_comprehension\_elim}, \code{axm\_comprehension\_intro},
-\code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
-$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The pedestal has checked the equivalence, \pedestalthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction also uses the cardinal form, power sets, infinity, $\in$-induction and global choice.
+\code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}, and through lemmas that it cites also
+$\in$-induction (\code{axm\_regularity}). It does not use power set, choice, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The pedestal has checked the equivalence, \pedestalthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction also uses the cardinal form, power sets, infinity, $\in$-induction and global choice.
 
 \section{Consequences for the system}
 

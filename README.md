@@ -106,7 +106,9 @@ type of numbers with a theorem about all such programs ([explanation](docs/expla
 server that is proved to answer each request in time ([explanation](docs/explain/LATER.md)). The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
-### Check one file
+### Check one file, or what has changed
+
+`./obelisk check` without a file runs the checks that the changes since `main` need.
 
 `./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
 `inspect` and `interpret` (`./obelisk --help`).
@@ -175,7 +177,7 @@ use "../examples/guarded_definitions.ML";
 | `program/` | the SML sources, one folder per system (`nbgt/`, `mktds/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | programs that check, generate and publish: `docs/reference/COMMANDS.md` |
-| `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
+| `docs/` | design documents (see below); `docs/want/STATE.md` the state of the work, `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
 ## Documentation

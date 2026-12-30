@@ -16,6 +16,8 @@ last line (`tools/skipped_tests.py`).
 
 ## What runs again
 
+`./obelisk check` without a file applies this section to your changes; the rule it follows is in the first comment of `tools/check_changes.py`.
+
 (Operator, 2026-12-21 and 2026-12-28.) Pushing a branch waits for no check. Before a merge,
 `--changed` does again only what a change can affect:
 - *Pages.* A system is not rendered again while every file that its last render read, and each of its published pages,

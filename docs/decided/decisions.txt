@@ -5,6 +5,7 @@
 # Each entry: the question as a reader would ask it, then the answer that is used.
 # An entry is about one part. Mathematics names no system; what holds for several systems is in the
 # part "systems". Decisions about the project as a whole are on about.html of the site.
+# Finished plans that an entry names (docs/want/plans/PLAN_N...) are in docs/want/plans/archive/.
 
 # ---- Mathematics (no entry of this part names a system) ----
 

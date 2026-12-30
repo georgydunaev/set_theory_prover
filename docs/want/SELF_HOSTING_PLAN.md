@@ -133,7 +133,7 @@ settled. Track the obligations for the rest of the calculus separately.
   assignments; justify each admitted reflective schema. Keep the agreed
   object-level predicate and one-step explicit substitutions unless a concrete
   proof requires a change. The axiom-table refactor remains a separate proposal
-  in ../plans/PLAN_5_AXIOM_TABLE.md, not a prerequisite to the first small checker.
+  in plans/PLAN_5_AXIOM_TABLE.md, not a prerequisite to the first small checker.
 - Prove or precisely delimit the correspondence of the executable rules to
   these models. A stronger reference calculus does not automatically validate a
   partial implementation, and a hosted implementation does not prove its host
