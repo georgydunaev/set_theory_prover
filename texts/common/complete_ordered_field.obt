@@ -11,6 +11,9 @@ use "complete_ordered_field_laws.obt";
 use "classical.obt";
 use "ring_abbreviations.obt";
 
+# The type of all complete ordered fields: an ordered field field(C) with the law of completeness, SupremumLaw.
+# Example: the real numbers.
+# Counterexample: the rational numbers.
 Type CompleteOrderedField
   Formation
     CompleteOrderedField : type ;
@@ -85,11 +88,18 @@ Schema flt_of_sub_pos (x y : F) (h : 0 < y - x) : x < y :=
 
 # ---- the Archimedean property ----
 
-# the natural numbers in the field: 0, 1, 1 + 1, ...
+# fnat(K, n) is the natural number n as an element of the ordered field K: 0, 1, 1 + 1, and so on.
+# Example: fnat(K, 3) = 1 + 1 + 1.
 abbrevTerm fnat (n : Nat) : F := (nat_rec (k. F) 0 (k. x. x + 1) n) ;
 
+# x is a natural number of the ordered field K: x = 0, x = 1, x = 1 + 1, and so on.
+# Example: 3 in the real numbers.
+# Counterexample: 1/2 and -1.
 abbrevFm IsNatural (x : F) := (Exists (n : Nat) * x = (fnat K n)) ;
-# there is a natural number above x
+
+# There is a natural number n with x < n in the ordered field K. If each x has this property, the field is Archimedean.
+# Example: x = 2.5, with n = 3.
+# Counterexample: in the field of the rational functions, ordered by the values for large t, the element t is above all natural numbers.
 abbrevFm BelowNatural (x : F) := (Exists (n : Nat) * x < (fnat K n)) ;
 
 # if no natural number is above x, then x is an upper bound of the natural numbers
@@ -145,13 +155,19 @@ let sq x := (rsquare R x) ;
 
 # ---- square roots ----
 
-# the x with x^2 <= a
+# x^2 <= a in the ordered field K. For a fixed a >= 0 its supremum is the square root of a.
+# Example: a = 2 and x = 1.4, as 1.96 <= 2.
+# Counterexample: a = 2 and x = 1.5, as 1.5^2 = 2.25.
 abbrevFm SquareBelow (a x : F) := sq x <= a ;
-# r is the square root of a: 0 <= r and r^2 = a
+
+# r is the square root of a in the ordered field K: 0 <= r and r^2 = a.
+# Example: a = 9 and r = 3.
+# Counterexample: a = 9 and r = -3, as r is negative.
 abbrevFm IsSquareRoot (a r : F) := (Both (0 <= r) (sq r = a)) ;
 
 # A better root: for k with a <= k^2 let q = (s k + a) / (s + k). Then q^2 - a = (s^2 - a) (k^2 - a) / (s + k)^2 and q - s = (a - s^2) / (s + k).
 # So q^2 lies on the same side of a as s^2, and q lies nearer to the root. k is a + 1.
+# Example: a = 2, k = 3 and s = 1: q = (3 + 2) / 4 = 1.25, which is nearer to the square root 1.414... than 1 is.
 abbrevTerm betterRoot (a k s : F) : F := (s * k + a) * inv (s + k) ;
 
 # q (s + k) = s k + a
