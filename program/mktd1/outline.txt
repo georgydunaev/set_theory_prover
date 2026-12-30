@@ -438,8 +438,8 @@ def_w_closed
 def_w_type
 def_w_recursion_law
 def_w_algebra_hom
-thm_w_type_introduction
 thm_w_type_induction
+thm_w_type_introduction
 thm_w_type_inversion
 thm_w_type_recursion
 thm_w_type_recursion_unique

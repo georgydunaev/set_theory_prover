@@ -204,8 +204,8 @@ thm_dependent_product_extensionality
 def_function_space
 def_w_closed
 def_w_type
-thm_w_type_introduction
 thm_w_type_induction
+thm_w_type_introduction
 thm_w_type_inversion
 def_w_recursion_law
 def_w_algebra_hom
