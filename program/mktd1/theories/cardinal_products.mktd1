@@ -7,6 +7,7 @@ use "mktd1/theories/class_injection_bounds.mktd1";
 # hold for all classes; equality of cardinal numbers is |X| = |Y|.
 section "Products of classes";
 abbrevTerm X (A B) := ClassProduct(A, B);
+abbrevFm Into (f A C) := f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> (f)(x) in C) /\ (forall x y. x in A --> y in A --> (f)(x) = (f)(y) --> x = y)));
 
 definition def_class_product (A B) : ClassProduct(A, B) = {z | exists a. a in A /\ (exists b. b in B /\ z = (a, b))};
 
@@ -54,8 +55,8 @@ qed;
 lemma thm_class_product_monotone : forall A B C D. A <= C --> B <= D --> ClassProduct(A, B) <= ClassProduct(C, D)
 proof
   take A B C D; assume k l;
-  obtain f where u : f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> f(x) in C) /\ (forall x y. x in A --> y in A --> f(x) = f(y) --> x = y))) by lem_injection_values [A, C] k;
-  obtain h where v : h class-function /\ (B c= Dom(h) /\ ((forall x. x in B --> h(x) in D) /\ (forall x y. x in B --> y in B --> h(x) = h(y) --> x = y))) by lem_injection_values [B, D] l;
+  obtain f where u : Into(f, A, C) by lem_injection_values [A, C] k;
+  obtain h where v : Into(h, B, D) by lem_injection_values [B, D] l;
   note p = andE2 (andE2 u);
   note q = andE2 (andE2 v);
   have r : forall z. z in X(A, B) --> (f(pr1(z)), h(pr2(z))) in X(C, D) proof
@@ -192,13 +193,7 @@ proof
   take A B; assume sa sb;
   have p : forall U x y. x in U --> y in U --> {x, y} in Power(U) proof
     take U x y; assume h k;
-    have t : forall z. z in {x, y} --> z in U proof
-      take z; assume m;
-      cases lem_upair_member_cases [x, y, z] m;
-      case e by rewrite [e] h;
-      case e by rewrite [e] k;
-    qed;
-    show by bwd (lem_member_of_power_class [U, {x, y}]) (andI (PairSetAx [x, y] (andI (in_set h) (in_set k))) (subI t));
+    show by bwd (lem_member_of_power_class [U, {x, y}]) (andI (PairSetAx [x, y] (andI (in_set h) (in_set k))) (lem_pair_of_members_is_subclass [x, y, U] h k));
   qed;
   have r : forall z. z in X(A, B) --> opairK(pr1(z), pr2(z)) in Power(Power(A u+ B)) proof
     take z; assume m;

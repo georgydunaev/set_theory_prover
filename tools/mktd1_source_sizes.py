@@ -61,7 +61,8 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "cardinal_cantor": 9380,
                "cardinal_products": 12201,
                "cardinal_sums": 20298,
-               "exhaustion_by_rank": 11069}
+               "exhaustion_by_rank": 11069,
+               "cardinal_infinite_squares": 17476}
 # [WHY] Files that share one budget: the SML files of ordinal arithmetic had their common steps in the files on sums and products,
 # which the files on powers and limits opened, so only the four together can be compared.
 ONE_BUDGET = [("ordinal_sums", "ordinal_products", "ordinal_powers", "ordinal_limits")]

@@ -2,6 +2,7 @@ theory MKTD1A;
 use "mktd1/library/aleph_sequence.ML";
 use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/ordinal_order.mktd1";
+use "mktd1/theories/cardinal_infinite_squares.mktd1";
 # The alephs: F(b) has the members of omega and of the successor cardinals of the earlier values F(c). Any two such sequences
 # agree on ON, so the values are those of an iteration from omega. The values are the infinite cardinals of ON.
 section "The alephs";
@@ -104,17 +105,6 @@ lemma thm_aleph_strictly_increasing : forall F b c. isAlephSequence(F) --> b in 
 proof
   take F b c; assume h o m;
   show by subE (lem_aleph_contains_step [F, b, c] h o m) (thm_in_own_successor_cardinal [F(c)] (lem_aleph_in_on [F, c] h (lem_ordinal_below [b, c] o m)));
-qed;
-
-lemma lem_cardinal_not_below_member : forall K x. isCard(K) --> x in K --> x in ON --> ~(K <= x)
-proof
-  take K x; assume k m o;
-  have n : K <= x --> Bot proof
-    assume l;
-    have s : K c= |x| by rewrite [eqSym (fwd (thm_cardinal_iff_own_cardinality [K]) k)] (fwd (thm_class_le_iff_cardinality_sub [K, x]) l);
-    show by negE (thm_not_in_self [x]) (subE (lem_ordinal_cardinality_sub [x] o) (subE s m));
-  qed;
-  show by negI n;
 qed;
 
 lemma thm_aleph_is_cardinal : forall F b. isAlephSequence(F) --> b in ON --> (F(b) in ON /\ isCard(F(b))) /\ omega c= F(b)

@@ -178,7 +178,7 @@ in
                   (fn _ => fn _ => fn mu => fn mv => fn same =>
                     let fun isA x = andE2 (fwd (elem def_singleton_cert [a] (subject x)) x)
                     in eqTrans (isA (at mu same)) (eqSym (isA (at mv same))) end)
-                val union = use (use (allE thm_infinite_class_union [a,sng a]) infA) (leTrans one infA)
+                val union = use (use (allE (Mktd1Reader.theorem "thm_infinite_class_union") [a,sng a]) infA) (leTrans one infA)
                 val small = rw (lift gn equal) (le K a) (andE1 (fwd (allE thm_cardinality_eq_iff [succ a,a]) union))
                 val strict = fwd (unf def_card_less_cert [a,K]) (memberSmaller (onK,cardK) (lift gn m))
               in botE (negE strict small) goal end)

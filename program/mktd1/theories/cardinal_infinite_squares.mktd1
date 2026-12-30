@@ -1,0 +1,296 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_successor.mktd1";
+use "mktd1/theories/cardinal_sums.mktd1";
+use "mktd1/theories/exhaustion_by_rank.mktd1";
+use "mktd1/theories/ordinal_products.mktd1";
+# The square of an infinite class has the size of the class; so an infinite class absorbs smaller factors, summands and
+# unions. For an ordinal a the proof is an induction. If |a| is a member of a, the hypothesis for |a| is enough. Otherwise
+# a is a cardinal, and the pairs in a x a have the rank pr1 u+ pr2; the pairs of rank at most d lie in (d + 1) x (d + 1),
+# which is smaller than a: for d in omega it injects into a natural number, otherwise into d, by the hypothesis for d.
+# So thm_exhaustion_by_rank applies.
+section "Squares of infinite classes";
+abbrevTerm P (A B) := ClassProduct(A, B);
+abbrevTerm S (d) := d u+ {d};
+
+# Division with remainder: (x, y) goes to a y + x.
+lemma thm_product_injects_into_ordinal_product : forall a b. a in ON /\ b in ON --> ClassProduct(a, b) <= OrdProd(a, b)
+proof
+  take a b; assume o;
+  have r : forall z. z in P(a, b) --> OrdSum(OrdProd(a, pr2(z)), pr1(z)) in OrdProd(a, b) proof
+    take z; assume m;
+    note j = lem_class_product_projections [a, b, z] m;
+    show by lem_ordinal_product_place [a, b, pr2(z), pr1(z)] o (andE1 (andE2 j)) (andE1 j);
+  qed;
+  have i : forall z w. z in P(a, b) --> w in P(a, b) --> OrdSum(OrdProd(a, pr2(z)), pr1(z)) = OrdSum(OrdProd(a, pr2(w)), pr1(w)) --> z = w proof
+    take z w; assume m n e;
+    note j = lem_class_product_projections [a, b, z] m;
+    note k = lem_class_product_projections [a, b, w] n;
+    note s = thm_on_member_subclass [b] (andE2 o);
+    note d = use (thm_ordinal_division_unique [a, pr2(z), pr2(w)] (andI (andI (andE1 o) (subE s (andE1 (andE2 j)))) (subE s (andE1 (andE2 k))))) [pr1(z), pr1(w)] (andI (andI (andE1 j) (andE1 k)) e);
+    show by lem_class_product_member_eq [a, b, a, b, z, w] m n (andE2 d) (andE1 d);
+  qed;
+  show by injection [P(a, b), OrdProd(a, b), z => OrdSum(OrdProd(a, pr2(z)), pr1(z))] r i;
+qed;
+
+section "Sums and products of natural numbers";
+rule closed_in_omega [T(x)] (z : T(EmptySet) in omega) (s : forall xv. xv in omega --> T(xv) in omega --> T(xv u+ {xv}) in omega) : forall xv. xv in omega --> T(xv) in omega
+proof
+  note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  have a : EmptySet in {xv | xv in omega /\ T(xv) in omega} by bwd (compr [{xv | xv in omega /\ T(xv) in omega}] [EmptySet]) (andI (in_set (andE1 i)) (andI (andE1 i) z));
+  have b : forall a. a in {xv | xv in omega /\ T(xv) in omega} --> a u+ {a} in {xv | xv in omega /\ T(xv) in omega} proof
+    take a; assume m;
+    note h = andE2 (fwd (compr [{xv | xv in omega /\ T(xv) in omega}] [a]) m);
+    note n = use (andE2 i) [a] (andE1 h);
+    show by bwd (compr [{xv | xv in omega /\ T(xv) in omega}] [a u+ {a}]) (andI (in_set n) (andI n (s [a] (andE1 h) (andE2 h))));
+  qed;
+  note c = lem_omega_in_inductive_class [{xv | xv in omega /\ T(xv) in omega}] (bwd (unfold def_inductive_class [{xv | xv in omega /\ T(xv) in omega}]) (andI a b));
+  show proof
+    take xv; assume m;
+    show by andE2 (andE2 (fwd (compr [{xv | xv in omega /\ T(xv) in omega}] [xv]) (subE c m)));
+  qed;
+qed;
+
+lemma thm_omega_closed_under_sum : forall m n. m in omega /\ n in omega --> OrdSum(m, n) in omega
+proof
+  take m n; assume h;
+  note o = thm_on_member_subclass [omega] thm_omega_in_ordinals;
+  have z : OrdSum(m, EmptySet) in omega by rewrite [thm_ordinal_sum_zero [m] (subE o (andE1 h))] (andE1 h);
+  have s : forall k. k in omega --> OrdSum(m, k) in omega --> OrdSum(m, k u+ {k}) in omega proof
+    take k; assume l i;
+    show by rewrite [thm_ordinal_sum_successor [m, k] (andI (subE o (andE1 h)) (subE o l))] (use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [OrdSum(m, k)] i);
+  qed;
+  show by use (closed_in_omega [k => OrdSum(m, k)] z s) [n] (andE2 h);
+qed;
+
+lemma thm_omega_closed_under_product : forall m n. m in omega /\ n in omega --> OrdProd(m, n) in omega
+proof
+  take m n; assume h;
+  note o = thm_on_member_subclass [omega] thm_omega_in_ordinals;
+  have z : OrdProd(m, EmptySet) in omega by rewrite [thm_ordinal_product_zero [m] (subE o (andE1 h))] (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
+  have s : forall k. k in omega --> OrdProd(m, k) in omega --> OrdProd(m, k u+ {k}) in omega proof
+    take k; assume l i;
+    show by rewrite [thm_ordinal_product_successor [m, k] (andI (subE o (andE1 h)) (subE o l))] (thm_omega_closed_under_sum [OrdProd(m, k), m] (andI i (andE1 h)));
+  qed;
+  show by use (closed_in_omega [k => OrdProd(m, k)] z s) [n] (andE2 h);
+qed;
+
+section "Squares of infinite ordinals";
+# A in A x {set0} and B in A x {set1}.
+lemma lem_sum_injects_into_product_with_omega : forall A B. B <= A --> ClassSum(A, B) <= ClassProduct(A, omega)
+proof
+  take A B; assume l;
+  note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
+  have z : set0 in omega by rewrite [unfold def_set0 []] (andE1 i);
+  have u : {set0} c= omega proof
+    parts;
+    part; take x; assume m; show by rewrite [andE2 (fwd (elem def_singleton [set0] [x]) m)] z; qed;
+  qed;
+  have t : set1 in omega by rewrite [eqTrans (unfold def_set1 []) (unfold def_successor [set0])] (use (andE2 i) [set0] z);
+  have w : {set1} c= omega proof
+    parts;
+    part; take x; assume m; show by rewrite [andE2 (fwd (elem def_singleton [set1] [x]) m)] t; qed;
+  qed;
+  note k = thm_card_less_eq_transitive [B, A, P(A, {set1})] l (andE1 (andE2 (lem_tagged_copies [A])));
+  show by lem_class_sum_into_disjoint_parts [A, B, P(A, {set0}), P(A, {set1}), P(A, omega)] (andE1 (andE1 (lem_tagged_copies [A]))) k (lem_class_product_right_subclass [A, {set0}, omega] u) (lem_class_product_right_subclass [A, {set1}, omega] w) (lem_tagged_parts_disjoint [A, A]);
+qed;
+
+lemma lem_sum_from_square : forall A B. omega <= A --> ClassProduct(A, A) <= A --> B <= A --> ClassSum(A, B) <= A
+proof
+  take A B; assume i q l;
+  note a = thm_card_less_eq_transitive [ClassSum(A, B), P(A, omega), P(A, A)] (lem_sum_injects_into_product_with_omega [A, B] l) (thm_class_product_monotone [A, omega, A, A] (lem_card_less_eq_reflexive [A]) i);
+  show by thm_card_less_eq_transitive [ClassSum(A, B), P(A, A), A] a q;
+qed;
+
+lemma lem_singleton_injects : forall A a b. b in A --> {a} <= A
+proof
+  take A a b; assume m;
+  have r : forall x. x in {a} --> b in A proof take x; assume h; show by m; qed;
+  have i : forall x y. x in {a} --> y in {a} --> b = b --> x = y proof
+    take x y; assume h k e;
+    show by eqTrans (andE2 (fwd (elem def_singleton [a] [x]) h)) (eqSym (andE2 (fwd (elem def_singleton [a] [y]) k)));
+  qed;
+  show by injection [{a}, A, x => b] r i;
+qed;
+
+lemma lem_ordinal_union_member : forall a x y. a in ON --> x in a --> y in a --> x u+ y in a
+proof
+  take a x y; assume o m n;
+  note s = thm_on_member_subclass [a] o;
+  note u = lem_ordinal_binary_union [x, y] (andI (subE s m) (subE s n));
+  cases thm_ordinal_member_or_includes [x, y] (subE s m) (subE s n);
+  case h by thm_ordinal_subclass_of_member [x u+ y, y, a] (andI (andI u (subE s n)) o) (lem_binary_union_least [x, y, y] (lem_ordinal_member_is_subclass [y, x] (subE s n) h) (eqSub1 (refl [y]))) n;
+  case h by thm_ordinal_subclass_of_member [x u+ y, x, a] (andI (andI u (subE s m)) o) (lem_binary_union_least [x, y, x] (eqSub1 (refl [x])) h) m;
+qed;
+
+lemma lem_cardinal_not_below_member : forall K x. isCard(K) --> x in K --> x in ON --> ~(K <= x)
+proof
+  take K x; assume k m o;
+  have n : K <= x --> Bot proof
+    assume l;
+    have s : K c= |x| by rewrite [eqSym (fwd (thm_cardinal_iff_own_cardinality [K]) k)] (fwd (thm_class_le_iff_cardinality_sub [K, x]) l);
+    show by negE (thm_not_in_self [x]) (subE (lem_ordinal_cardinality_sub [x] o) (subE s m));
+  qed;
+  show by negI n;
+qed;
+
+# (d + 1) x (d + 1) is too small for the cardinal a.
+lemma lem_successor_square_is_smaller : forall a d. (a in ON /\ (omega c= a /\ isCard(a))) --> (forall b. b in a --> omega c= b --> ClassProduct(b, b) <= b) --> d in a --> ~(a <= ClassProduct(d u+ {d}, d u+ {d}))
+proof
+  take a d; assume o s m;
+  note t = thm_on_member_subclass [a] (andE1 o);
+  have c : forall x. x in a --> ~(a <= x) proof
+    take x; assume h;
+    show by lem_cardinal_not_below_member [a, x] (andE2 (andE2 o)) h (subE t h);
+  qed;
+  have n : a <= P(S(d), S(d)) --> Bot proof
+    assume l;
+    cases thm_ordinal_member_or_includes [d, omega] (subE t m) thm_omega_in_ordinals;
+    case i;
+      note e = use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [d] i;
+      note f = subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) e;
+      note p = subE (andE1 (andE2 o)) (thm_omega_closed_under_product [S(d), S(d)] (andI e e));
+      show by negE (c [OrdProd(S(d), S(d))] p) (thm_card_less_eq_transitive [a, P(S(d), S(d)), OrdProd(S(d), S(d))] l (thm_product_injects_into_ordinal_product [S(d), S(d)] (andI f f)));
+    qed;
+    case i;
+      note q = s [d] m i;
+      note z = subE i (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
+      note u = lem_sum_from_square [d, {d}] (thm_subclass_implies_card_less_eq [omega, d] i) q (lem_singleton_injects [d, d, EmptySet] z);
+      note v = thm_card_less_eq_transitive [S(d), ClassSum(d, {d}), d] (thm_union_injects_into_sum [d, {d}]) u;
+      note w = thm_card_less_eq_transitive [P(S(d), S(d)), P(d, d), d] (thm_class_product_monotone [S(d), S(d), d, d] v v) q;
+      show by negE (c [d] m) (thm_card_less_eq_transitive [a, P(S(d), S(d)), d] l w);
+    qed;
+  qed;
+  show by negI n;
+qed;
+
+lemma lem_infinite_cardinal_square : forall a. (a in ON /\ (omega c= a /\ isCard(a))) --> (forall b. b in a --> omega c= b --> ClassProduct(b, b) <= b) --> ClassProduct(a, a) <= a
+proof
+  take a; assume o s;
+  note t = thm_on_member_subclass [a] (andE1 o);
+  have u : forall z. z in P(a, a) --> pr1(z) u+ pr2(z) in a proof
+    take z; assume m;
+    note j = lem_class_product_projections [a, a, z] m;
+    show by lem_ordinal_union_member [a, pr1(z), pr2(z)] (andE1 o) (andE1 j) (andE1 (andE2 j));
+  qed;
+  have e : forall z. z in P(a, a) --> pr1(z) u+ pr2(z) set proof take z; assume m; show by in_set (u [z] m); qed;
+  obtain R where g : R class-function /\ (Dom(R) = P(a, a) /\ (forall z. z in P(a, a) --> R(z) = pr1(z) u+ pr2(z))) by class_function [P(a, a), z => pr1(z) u+ pr2(z)] e;
+  note v = andE2 (andE2 g);
+  have r : forall z. z in P(a, a) --> R(z) in ON proof
+    take z; assume m;
+    show by rewrite [v [z] m] (subE t (u [z] m));
+  qed;
+  have k : forall w. w in P(a, a) --> ~(a <= {v | v in P(a, a) /\ R(v) c= R(w)}) proof
+    take w; assume m;
+    note d = u [w] m;
+    # the members x of the segment: each part of x is an ordinal in d + 1
+    have p : forall x y. y c= x --> x c= pr1(w) u+ pr2(w) --> y in a --> y in S(pr1(w) u+ pr2(w)) proof
+      take x y; assume h i n;
+      have l : y c= pr1(w) u+ pr2(w) proof parts; part; take z; assume q; show by subE i (subE h q); qed; qed;
+      cases thm_ordinal_subclass_cases [y, pr1(w) u+ pr2(w)] (andI (subE t n) (subE t d)) l;
+      case q by subE (thm_subclass_of_successor [pr1(w) u+ pr2(w)]) q;
+      case q by rewrite [q] (thm_in_own_successor [pr1(w) u+ pr2(w)] (in_set d));
+    qed;
+    have q : forall x. x in {v | v in P(a, a) /\ R(v) c= R(w)} --> x in P(S(pr1(w) u+ pr2(w)), S(pr1(w) u+ pr2(w))) proof
+      take x; assume h;
+      note f = andE2 (fwd (compr [{v | v in P(a, a) /\ R(v) c= R(w)}] [x]) h);
+      note j = lem_class_product_projections [a, a, x] (andE1 f);
+      have i : pr1(x) u+ pr2(x) c= pr1(w) u+ pr2(w) by rewrite [eqSym (v [x] (andE1 f)), eqSym (v [w] m)] (andE2 f);
+      note y = p [pr1(x) u+ pr2(x), pr1(x)] (thm_left_subclass_of_binary_union [pr1(x), pr2(x)]) i (andE1 j);
+      note z = p [pr1(x) u+ pr2(x), pr2(x)] (thm_right_subclass_of_binary_union [pr1(x), pr2(x)]) i (andE1 (andE2 j));
+      show by rewrite [andE2 (andE2 j)] (lem_pair_in_class_product [S(pr1(w) u+ pr2(w)), S(pr1(w) u+ pr2(w)), pr1(x), pr2(x)] y z);
+    qed;
+    have n : a <= {v | v in P(a, a) /\ R(v) c= R(w)} --> Bot proof
+      assume l;
+      show by negE (lem_successor_square_is_smaller [a, pr1(w) u+ pr2(w)] o s d) (thm_card_less_eq_transitive [a, {v | v in P(a, a) /\ R(v) c= R(w)}, P(S(pr1(w) u+ pr2(w)), S(pr1(w) u+ pr2(w)))] l (thm_subclass_implies_card_less_eq [{v | v in P(a, a) /\ R(v) c= R(w)}, P(S(pr1(w) u+ pr2(w)), S(pr1(w) u+ pr2(w)))] (subI q)));
+    qed;
+    show by negI n;
+  qed;
+  show by thm_exhaustion_by_rank [a, P(a, a), R] (andE1 o) r k;
+qed;
+
+lemma lem_square_from_cardinality : forall A. ClassProduct(|A|, |A|) <= |A| --> ClassProduct(A, A) <= A
+proof
+  take A; assume q;
+  note c = lem_class_injects_into_cardinality [A];
+  note l = thm_card_less_eq_transitive [P(|A|, |A|), |A|, A] q (thm_cardinality_injects [A]);
+  show by thm_card_less_eq_transitive [P(A, A), P(|A|, |A|), A] (thm_class_product_monotone [A, A, |A|, |A|] c c) l;
+qed;
+
+lemma lem_infinite_cardinality_contains_omega : forall A. omega <= A --> omega c= |A|
+proof
+  take A; assume l;
+  show by rewrite [eqSym lem_omega_card_eq] (fwd (thm_class_le_iff_cardinality_sub [omega, A]) l);
+qed;
+
+abbrevTerm Good := {b | omega c= b --> ClassProduct(b, b) <= b};
+lemma thm_infinite_ordinal_square : forall a. a in ON --> omega c= a --> ClassProduct(a, a) <= a
+proof
+  have s : forall k. k in ON --> (forall z. z in k --> z in Good) --> k in Good proof
+    take k; assume o h;
+    have i : forall b. b in k --> omega c= b --> P(b, b) <= b proof
+      take b; assume m;
+      show by andE2 (fwd (compr [Good] [b]) (h [b] m));
+    qed;
+    have t : omega c= k --> P(k, k) <= k proof
+      assume w;
+      cases thm_ordinal_subclass_cases [|k|, k] (andI (thm_set_cardinality_in_on [k] (in_set o)) o) (lem_ordinal_cardinality_sub [k] o);
+      case c by lem_square_from_cardinality [k] (i [|k|] c (lem_infinite_cardinality_contains_omega [k] (thm_subclass_implies_card_less_eq [omega, k] w)));
+      case c by lem_infinite_cardinal_square [k] (andI o (andI w (bwd (thm_cardinal_iff_own_cardinality [k]) c))) i;
+    qed;
+    show by bwd (compr [Good] [k]) (andI (in_set o) t);
+  qed;
+  take a; assume o;
+  show by andE2 (fwd (compr [Good] [a]) (subE (lem_ordinal_induction [Good] s) o));
+qed;
+
+section "Infinite products, sums and unions";
+lemma lem_infinite_class_has_member : forall A. omega <= A --> (exists y. y in A)
+proof
+  take A; assume l;
+  obtain f where h : f class-function /\ (omega c= Dom(f) /\ ((forall x. x in omega --> f(x) in A) /\ (forall x y. x in omega --> y in omega --> f(x) = f(y) --> x = y))) by lem_injection_values [omega, A] l;
+  show by exI [f(EmptySet)] (use (andE1 (andE2 (andE2 h))) [EmptySet] (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)));
+qed;
+
+# A set has the size of the ordinal |A|, and all proper classes have one size.
+lemma thm_infinite_class_square : forall A. omega <= A --> |ClassProduct(A, A)| = |A|
+proof
+  take A; assume l;
+  note e = lem_infinite_class_has_member [A] l;
+  have a : A set --> |P(A, A)| = |A| proof
+    assume s;
+    note q = thm_infinite_ordinal_square [|A|] (thm_set_cardinality_in_on [A] s) (lem_infinite_cardinality_contains_omega [A] l);
+    show by thm_cantor_bernstein [P(A, A), A] (lem_square_from_cardinality [A] q) (thm_class_injects_into_product [A, A] e);
+  qed;
+  have b : ~(A set) --> |P(A, A)| = |A| proof
+    assume n;
+    note p = bwd (unfold def_is_proper_class [A]) n;
+    show by thm_proper_classes_same_cardinality [P(A, A), A] (thm_class_product_proper [A, A] p e) p;
+  qed;
+  show by cases a b;
+qed;
+
+lemma lem_infinite_square_injects : forall A. omega <= A --> ClassProduct(A, A) <= A
+proof
+  take A; assume l;
+  show by andE1 (fwd (thm_cardinality_eq_iff [P(A, A), A]) (thm_infinite_class_square [A] l));
+qed;
+
+lemma thm_infinite_class_product : forall A B. omega <= A --> B <= A --> (exists y. y in B) --> |ClassProduct(A, B)| = |A|
+proof
+  take A B; assume i l e;
+  note u = thm_card_less_eq_transitive [P(A, B), P(A, A), A] (thm_class_product_monotone [A, B, A, A] (lem_card_less_eq_reflexive [A]) l) (lem_infinite_square_injects [A] i);
+  show by thm_cantor_bernstein [P(A, B), A] u (thm_class_injects_into_product [A, B] e);
+qed;
+
+lemma thm_infinite_class_sum : forall A B. omega <= A --> B <= A --> |ClassSum(A, B)| = |A|
+proof
+  take A B; assume i l;
+  show by thm_cantor_bernstein [ClassSum(A, B), A] (lem_sum_from_square [A, B] i (lem_infinite_square_injects [A] i) l) (thm_class_injects_into_sum [A, B]);
+qed;
+
+lemma thm_infinite_class_union : forall A B. omega <= A --> B <= A --> |A u+ B| = |A|
+proof
+  take A B; assume i l;
+  note u = thm_card_less_eq_transitive [A u+ B, ClassSum(A, B), A] (thm_union_injects_into_sum [A, B]) (lem_sum_from_square [A, B] i (lem_infinite_square_injects [A] i) l);
+  show by thm_cantor_bernstein [A u+ B, A] u (thm_subclass_implies_card_less_eq [A, A u+ B] (thm_left_subclass_of_binary_union [A, B]));
+qed;

@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/library/cardinal_hausdorff.ML";
+use "mktd1/theories/cardinal_infinite_squares.mktd1";
 # The powers of the cardinals omega, SuccCard(omega), SuccCard(SuccCard(omega)), ...
 # F is any class with these values; a symbol for the aleph function is not needed.
 section "Powers of the first alephs";

@@ -28,6 +28,18 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the SML files, file by file, in the order of the file
 RECORDED = {
+    "choice_along_ordinals.mktd1": [
+        ("lem_equal_values_equal_images",
+         '(forall (F:Class)forall (H:Class)forall (A:Class)((forall (x in A)(F(x)=H(x))) --> (F[A]=H[A])))'),
+    ],
+    "exhaustion_by_rank.mktd1": [
+        ("lem_least_rank_member",
+         '(forall (W:Class)forall (R:Class)((forall (x in W)(R(x) in ON)) --> ((exists (x:Class)(x in W)) --> exists (x in W)forall (y in W)(R(x) c= R(y)))))'),
+        ("lem_image_injects",
+         '(forall (F:Class)forall (A:Class)(F[A] <= A))'),
+        ("thm_exhaustion_by_rank",
+         '(forall (K:Class)forall (W:Class)forall (R:Class)((K in ON) --> ((forall (w in W)(R(w) in ON)) --> ((forall (w in W)~(K <= {v|(v in W) /\\ (R(v) c= R(w))})) --> (W <= K)))))'),
+    ],
     "injections.mktd1": [
         ("lem_card_less_eq_from_injection",
          '(forall (G:Class)forall (A:Class)forall (B:Class)((G class-function) --> ((Dom(G)=A) --> ((G[A] c= B) --> ((G injective) --> (A <= B))))))'),
@@ -189,8 +201,6 @@ RECORDED = {
          '(forall (F:Class)forall (b:Class)(isAlephSequence(F) --> ((b in ON) --> (F(b) in ON))))'),
         ("thm_aleph_strictly_increasing",
          '(forall (F:Class)forall (b:Class)forall (c:Class)(isAlephSequence(F) --> ((b in ON) --> ((c in b) --> (F(c) in F(b))))))'),
-        ("lem_cardinal_not_below_member",
-         '(forall (K:Class)forall (x:Class)(isCard(K) --> ((x in K) --> ((x in ON) --> ~(K <= x)))))'),
         ("thm_aleph_is_cardinal",
          '(forall (F:Class)forall (b:Class)(isAlephSequence(F) --> ((b in ON) --> (((F(b) in ON) /\\ isCard(F(b))) /\\ (omega c= F(b))))))'),
         ("lem_ordinal_sub_aleph",

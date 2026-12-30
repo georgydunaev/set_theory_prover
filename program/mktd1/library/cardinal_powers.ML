@@ -18,7 +18,7 @@
    X < Y is defined as: not Y <~ X.  The last one is kappa < kappa^cf(kappa) when A is an infinite cardinal and S a cofinal subset. *)
 use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/maps_into.ML";
-use "mktd1/library/cardinal_infinite_squares.ML";
+use "mktd1/library/infinite_square_steps.ML";
 use "mktd1/library/class_product_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
