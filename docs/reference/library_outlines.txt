@@ -311,6 +311,8 @@ functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric oper
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
 functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
+functional_analysis/friedrichs_form | The form of a symmetric operator that is bounded below
+functional_analysis/friedrichs_extension | The self-adjoint extension of Friedrichs
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
