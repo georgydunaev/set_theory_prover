@@ -17,7 +17,7 @@ Schema same_rate (w N N' : Line) (c c' : Scalar) (s : (Forall (h : Scalar) -> N 
 Schema two_gaps (p q p' q' : Scalar) : (p - q) - (p' - q') = (p - p') - (q - q') := (calc (p - q) - (p' - q') = (p - p') - (q - q') by algebra) ;
 Schema three_gaps (p q s p' q' s' : Scalar) : (p + q - (s + s)) - (p' + q' - (s' + s')) = (p - p') + (q - q') - ((s - s') + (s - s')) := (calc (p + q - (s + s)) - (p' + q' - (s' + s')) = (p - p') + (q - q') - ((s - s') + (s - s')) by algebra) ;
 Schema minus_speeds (c c' : Scalar) : -(c) - (-(c')) = -(c - c') := (calc -(c) - (-(c')) = -(c - c') by algebra) ;
-Schema sum_step (p q s s' : Scalar) : (p - q) + (s - s') = (p + s) - (q + s') := (calc (p - q) + (s - s') = (p + s) - (q + s') by algebra) ;
+Schema gap_sum_step (p q s s' : Scalar) : (p - q) + (s - s') = (p + s) - (q + s') := (calc (p - q) + (s - s') = (p + s) - (q + s') by algebra) ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (a : (Pi (j : Nat) -> (el (vecs E)))) (r : Nat) ;
@@ -31,7 +31,7 @@ abbrevFm IsHeatAt (u : Motion) (x : Vec E) (t : Scalar) := (Exists (c : Scalar) 
 Schema slope_sum_minus (b b' : Slopes) (k : Nat) : slopeSum K E a r b k - slopeSum K E a r b' k = slopeSum K E a r (fn (j : Nat) => b j - b' j) k :=
   (nat_rec (k. slopeSum K E a r b k - slopeSum K E a r b' k = slopeSum K E a r (fn (j : Nat) => b j - b' j) k) (calc 0 - 0 = 0 by algebra)
     (k. h. (eq_trans Scalar ((slopeSum K E a r b k + b k) - (slopeSum K E a r b' k + b' k)) ((slopeSum K E a r b k - slopeSum K E a r b' k) + (b k - b' k)) (slopeSum K E a r (fn (j : Nat) => b j - b' j) k + (b k - b' k))
-      (eq_sym Scalar ((slopeSum K E a r b k - slopeSum K E a r b' k) + (b k - b' k)) ((slopeSum K E a r b k + b k) - (slopeSum K E a r b' k + b' k)) (sum_step K (slopeSum K E a r b k) (slopeSum K E a r b' k) (b k) (b' k)))
+      (eq_sym Scalar ((slopeSum K E a r b k - slopeSum K E a r b' k) + (b k - b' k)) ((slopeSum K E a r b k + b k) - (slopeSum K E a r b' k + b' k)) (gap_sum_step K (slopeSum K E a r b k) (slopeSum K E a r b' k) (b k) (b' k)))
       (eq_map Scalar Scalar (z. z + (b k - b' k)) (slopeSum K E a r b k - slopeSum K E a r b' k) (slopeSum K E a r (fn (j : Nat) => b j - b' j) k) h))) k) ;
 Section (u v : Motion) (x : Vec E) (t : Scalar) ;
 let w := (fn (x : Vec E) (t : Scalar) => (u x) t - (v x) t) ;
