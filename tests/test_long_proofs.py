@@ -30,6 +30,12 @@ class LongProofs(unittest.TestCase):
                 line = next(i for i, row in enumerate(text.split("\n"), 1) if " two" in row)
                 self.assertEqual(line, found["two"][1])
 
+    def test_a_let_step_does_not_end_a_proof(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".obt") as f:
+            f.write("Schema one : A :=\n  proof\n    let a := (f b)\n    show A by a\n  qed ;\n")
+            f.flush()
+            self.assertEqual([13], [size for size, *_ in long_proofs.proofs(f.name, "obt")])
+
     def test_generated_files_are_left_out(self):
         with tempfile.NamedTemporaryFile("w", suffix=".obt") as f:
             f.write("# Written by tools/set_proofs.py from a.steps.\n" + TEXTS["obt"])

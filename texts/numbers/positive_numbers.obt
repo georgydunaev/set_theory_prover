@@ -482,342 +482,95 @@ Schema num_cross_is (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier 
     : (Id (numCarrier G) (numCrossSum G a b c d) (numAdd G (numMul G a c) (numMul G b d))) :=
   (refl (numCrossSum G a b c d)) ;
 
+Section (G : PositiveNumbers) ;
+let Num := (numCarrier G) ;
+let x + y := (numAdd G x y) ;
+let x * y := (numMul G x y) ;
+let x = y := (Id Num x y) ;
+
 # a + d = c + b and c + f = e + d give a + f = e + b
-Schema equal_difference_trans (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (e : (numCarrier G)) (f : (numCarrier G))
-  (h : (Id (numCarrier G) (numAdd G a d) (numAdd G c b))) (k : (Id (numCarrier G) (numAdd G c f) (numAdd G e d)))
-    : (Id (numCarrier G) (numAdd G a f) (numAdd G e b)) :=
-  (num_add_cancel_left G (numAdd G c d) (numAdd G a f) (numAdd G e b)
-    (eq_trans (numCarrier G) (numAdd G (numAdd G c d) (numAdd G a f)) (numAdd G (numAdd G c a) (numAdd G d f))
-       (numAdd G (numAdd G c d) (numAdd G e b))
-      (num_add_medial G c d a f)
-      (eq_trans (numCarrier G) (numAdd G (numAdd G c a) (numAdd G d f)) (numAdd G (numAdd G a c) (numAdd G d f))
-         (numAdd G (numAdd G c d) (numAdd G e b))
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numAdd G d f))) (numAdd G c a) (numAdd G a c) (num_add_comm G c a))
-        (eq_trans (numCarrier G) (numAdd G (numAdd G a c) (numAdd G d f)) (numAdd G (numAdd G a d) (numAdd G c f))
-           (numAdd G (numAdd G c d) (numAdd G e b))
-          (num_add_medial G a c d f)
-          (eq_trans (numCarrier G) (numAdd G (numAdd G a d) (numAdd G c f)) (numAdd G (numAdd G c b) (numAdd G c f))
-             (numAdd G (numAdd G c d) (numAdd G e b))
-            (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numAdd G c f))) (numAdd G a d) (numAdd G c b) h)
-            (eq_trans (numCarrier G) (numAdd G (numAdd G c b) (numAdd G c f)) (numAdd G (numAdd G c b) (numAdd G e d))
-               (numAdd G (numAdd G c d) (numAdd G e b))
-              (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G c b) u)) (numAdd G c f) (numAdd G e d) k)
-              (eq_trans (numCarrier G) (numAdd G (numAdd G c b) (numAdd G e d))
-                 (numAdd G (numAdd G c b) (numAdd G d e)) (numAdd G (numAdd G c d) (numAdd G e b))
-                (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G c b) u)) (numAdd G e d) (numAdd G d e) (num_add_comm G e d))
-                (eq_trans (numCarrier G) (numAdd G (numAdd G c b) (numAdd G d e))
-                   (numAdd G (numAdd G c d) (numAdd G b e)) (numAdd G (numAdd G c d) (numAdd G e b))
-                  (num_add_medial G c b d e)
-                  (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G c d) u)) (numAdd G b e) (numAdd G e b) (num_add_comm G b e)))))))))) ;
+Schema equal_difference_trans (a b c d e f : Num) (h : a + d = c + b) (k : c + f = e + d) : a + f = e + b :=
+  num_add_cancel_left G (c + d) (a + f) (e + b)
+    (calc c + d + (a + f)
+      = c + a + (d + f)  by num_add_medial G c d a f
+      = a + c + (d + f)  by num_add_comm G c a
+      = a + d + (c + f)  by num_add_medial G a c d f
+      = c + b + (c + f)  by h
+      = c + b + (e + d)  by k
+      = c + b + (d + e)  by num_add_comm G e d
+      = c + d + (b + e)  by num_add_medial G c b d e
+      = c + d + (e + b)  by num_add_comm G b e) ;
 
 # equal differences stay equal when x - y is added
-Schema add_equal_difference (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (x : (numCarrier G)) (y : (numCarrier G))
-  (h : (Id (numCarrier G) (numAdd G a d) (numAdd G c b)))
-    : (Id (numCarrier G) (numAdd G (numAdd G a x) (numAdd G d y)) (numAdd G (numAdd G c x) (numAdd G b y))) :=
-  (eq_trans (numCarrier G) (numAdd G (numAdd G a x) (numAdd G d y)) (numAdd G (numAdd G a d) (numAdd G x y)) (numAdd G (numAdd G c x) (numAdd G b y))
-    (num_add_medial G a x d y)
-    (eq_trans (numCarrier G) (numAdd G (numAdd G a d) (numAdd G x y)) (numAdd G (numAdd G c b) (numAdd G x y))
-       (numAdd G (numAdd G c x) (numAdd G b y))
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numAdd G x y))) (numAdd G a d) (numAdd G c b) h)
-      (num_add_medial G c b x y))) ;
+Schema add_equal_difference (a b c d x y : Num) (h : a + d = c + b) : a + x + (d + y) = c + x + (b + y) :=
+  calc a + x + (d + y)
+    = a + d + (x + y)  by num_add_medial G a x d y
+    = c + b + (x + y)  by h
+    = c + x + (b + y)  by num_add_medial G c b x y ;
 
 # (a x + b y) + (c y + d x) = (a + d) x + (c + b) y
-Schema num_cross_collect (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (x : (numCarrier G)) (y : (numCarrier G))
-    :
-      (Id (numCarrier G) (numAdd G (numCrossSum G a b x y) (numCrossSum G c d y x))
-         (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))) :=
-  (eq_trans (numCarrier G) (numAdd G (numCrossSum G a b x y) (numCrossSum G c d y x))
-     (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numCrossSum G c d y x))
-     (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-    (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numCrossSum G c d y x))) (numCrossSum G a b x y)
-       (numAdd G (numMul G a x) (numMul G b y)) (num_cross_is G a b x y))
-    (eq_trans (numCarrier G) (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numCrossSum G c d y x))
-       (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numAdd G (numMul G c y) (numMul G d x)))
-       (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G (numMul G a x) (numMul G b y)) u))
-         (numCrossSum G c d y x) (numAdd G (numMul G c y) (numMul G d x)) (num_cross_is G c d y x))
-      (eq_trans (numCarrier G)
-         (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numAdd G (numMul G c y) (numMul G d x)))
-         (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numAdd G (numMul G d x) (numMul G c y)))
-         (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G (numMul G a x) (numMul G b y)) u))
-           (numAdd G (numMul G c y) (numMul G d x)) (numAdd G (numMul G d x) (numMul G c y))
-           (num_add_comm G (numMul G c y) (numMul G d x)))
-        (eq_trans (numCarrier G)
-           (numAdd G (numAdd G (numMul G a x) (numMul G b y)) (numAdd G (numMul G d x) (numMul G c y)))
-           (numAdd G (numAdd G (numMul G a x) (numMul G d x)) (numAdd G (numMul G b y) (numMul G c y)))
-           (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-          (num_add_medial G (numMul G a x) (numMul G b y) (numMul G d x) (numMul G c y))
-          (eq_trans (numCarrier G)
-             (numAdd G (numAdd G (numMul G a x) (numMul G d x)) (numAdd G (numMul G b y) (numMul G c y)))
-             (numAdd G (numMul G (numAdd G a d) x) (numAdd G (numMul G b y) (numMul G c y)))
-             (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-            (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numAdd G (numMul G b y) (numMul G c y))))
-               (numAdd G (numMul G a x) (numMul G d x)) (numMul G (numAdd G a d) x)
-               (eq_sym (numCarrier G) (numMul G (numAdd G a d) x) (numAdd G (numMul G a x) (numMul G d x))
-                  (num_distrib_right G a d x)))
-            (eq_trans (numCarrier G) (numAdd G (numMul G (numAdd G a d) x) (numAdd G (numMul G b y) (numMul G c y)))
-               (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G b c) y))
-               (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-              (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G (numAdd G a d) x) u))
-                 (numAdd G (numMul G b y) (numMul G c y)) (numMul G (numAdd G b c) y)
-                 (eq_sym (numCarrier G) (numMul G (numAdd G b c) y) (numAdd G (numMul G b y) (numMul G c y))
-                    (num_distrib_right G b c y)))
-              (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G (numAdd G a d) x) (numMul G u y)))
-                 (numAdd G b c) (numAdd G c b) (num_add_comm G b c)))))))) ;
+Schema num_cross_collect (a b c d x y : Num) : numCrossSum G a b x y + numCrossSum G c d y x = (a + d) * x + (c + b) * y :=
+  calc a * x + b * y + (c * y + d * x)
+    = a * x + b * y + (d * x + c * y)  by num_add_comm G (c * y) (d * x)
+    = a * x + d * x + (b * y + c * y)  by num_add_medial G (a * x) (b * y) (d * x) (c * y)
+    = (a + d) * x + (b * y + c * y)    by sym num_distrib_right G a d x
+    = (a + d) * x + (b + c) * y        by sym num_distrib_right G b c y
+    = (a + d) * x + (c + b) * y        by num_add_comm G b c ;
 
 # equal differences stay equal when they are multiplied by x - y
-Schema num_cross_equal_difference (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (x : (numCarrier G)) (y : (numCarrier G))
-  (h : (Id (numCarrier G) (numAdd G a d) (numAdd G c b)))
-    : (Id (numCarrier G) (numAdd G (numCrossSum G a b x y) (numCrossSum G c d y x)) (numAdd G (numCrossSum G c d x y) (numCrossSum G a b y x))) :=
-  (eq_trans (numCarrier G) (numAdd G (numCrossSum G a b x y) (numCrossSum G c d y x))
-     (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-     (numAdd G (numCrossSum G c d x y) (numCrossSum G a b y x))
-    (num_cross_collect G a b c d x y)
-    (eq_trans (numCarrier G) (numAdd G (numMul G (numAdd G a d) x) (numMul G (numAdd G c b) y))
-       (numAdd G (numMul G (numAdd G c b) x) (numMul G (numAdd G c b) y))
-       (numAdd G (numCrossSum G c d x y) (numCrossSum G a b y x))
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G u x) (numMul G (numAdd G c b) y))) (numAdd G a d) (numAdd G c b) h)
-      (eq_trans (numCarrier G) (numAdd G (numMul G (numAdd G c b) x) (numMul G (numAdd G c b) y))
-         (numAdd G (numMul G (numAdd G c b) x) (numMul G (numAdd G a d) y))
-         (numAdd G (numCrossSum G c d x y) (numCrossSum G a b y x))
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G (numAdd G c b) x) (numMul G u y)))
-           (numAdd G c b) (numAdd G a d) (eq_sym (numCarrier G) (numAdd G a d) (numAdd G c b) h))
-        (eq_sym (numCarrier G) (numAdd G (numCrossSum G c d x y) (numCrossSum G a b y x))
-           (numAdd G (numMul G (numAdd G c b) x) (numMul G (numAdd G a d) y)) (num_cross_collect G c d a b x y))))) ;
+Schema num_cross_equal_difference (a b c d x y : Num) (h : a + d = c + b)
+    : numCrossSum G a b x y + numCrossSum G c d y x = numCrossSum G c d x y + numCrossSum G a b y x :=
+  calc numCrossSum G a b x y + numCrossSum G c d y x
+    = (a + d) * x + (c + b) * y                      by num_cross_collect G a b c d x y
+    = (c + b) * x + (c + b) * y                      by h
+    = (c + b) * x + (a + d) * y                      by sym h
+    = numCrossSum G c d x y + numCrossSum G a b y x  by sym num_cross_collect G c d a b x y ;
 
 # a c + b d = c a + d b
-Schema num_cross_comm (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G)) (d : (numCarrier G))
-    : (Id (numCarrier G) (numCrossSum G a b c d) (numCrossSum G c d a b)) :=
-  (eq_trans (numCarrier G) (numCrossSum G a b c d) (numAdd G (numMul G a c) (numMul G b d)) (numCrossSum G c d a b)
-    (num_cross_is G a b c d)
-    (eq_trans (numCarrier G) (numAdd G (numMul G a c) (numMul G b d)) (numAdd G (numMul G c a) (numMul G b d)) (numCrossSum G c d a b)
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numMul G b d))) (numMul G a c) (numMul G c a) (num_mul_comm G a c))
-      (eq_trans (numCarrier G) (numAdd G (numMul G c a) (numMul G b d)) (numAdd G (numMul G c a) (numMul G d b)) (numCrossSum G c d a b)
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G c a) u)) (numMul G b d) (numMul G d b) (num_mul_comm G b d))
-        (eq_sym (numCarrier G) (numCrossSum G c d a b) (numAdd G (numMul G c a) (numMul G d b)) (num_cross_is G c d a b))))) ;
+Schema num_cross_comm (a b c d : Num) : numCrossSum G a b c d = numCrossSum G c d a b :=
+  calc a * c + b * d
+    = c * a + b * d  by num_mul_comm G a c
+    = c * a + d * b  by num_mul_comm G b d ;
 
 # a d + b c = c b + d a
-Schema num_cross_swap (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G)) (d : (numCarrier G))
-    : (Id (numCarrier G) (numCrossSum G a b d c) (numCrossSum G c d b a)) :=
-  (eq_trans (numCarrier G) (numCrossSum G a b d c) (numAdd G (numMul G a d) (numMul G b c)) (numCrossSum G c d b a)
-    (num_cross_is G a b d c)
-    (eq_trans (numCarrier G) (numAdd G (numMul G a d) (numMul G b c)) (numAdd G (numMul G b c) (numMul G a d)) (numCrossSum G c d b a)
-      (num_add_comm G (numMul G a d) (numMul G b c))
-      (eq_trans (numCarrier G) (numAdd G (numMul G b c) (numMul G a d)) (numAdd G (numMul G c b) (numMul G a d)) (numCrossSum G c d b a)
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numMul G a d))) (numMul G b c) (numMul G c b) (num_mul_comm G b c))
-        (eq_trans (numCarrier G) (numAdd G (numMul G c b) (numMul G a d)) (numAdd G (numMul G c b) (numMul G d a)) (numCrossSum G c d b a)
-          (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G c b) u)) (numMul G a d) (numMul G d a) (num_mul_comm G a d))
-          (eq_sym (numCarrier G) (numCrossSum G c d b a) (numAdd G (numMul G c b) (numMul G d a)) (num_cross_is G c d b a)))))) ;
+Schema num_cross_swap (a b c d : Num) : numCrossSum G a b d c = numCrossSum G c d b a :=
+  calc a * d + b * c
+    = b * c + a * d  by num_add_comm G (a * d) (b * c)
+    = c * b + a * d  by num_mul_comm G b c
+    = c * b + d * a  by num_mul_comm G a d ;
+
+# (a c + b d) e = a (c e) + b (d e)
+Schema num_cross_times (a b c d e : Num) : (a * c + b * d) * e = a * (c * e) + b * (d * e) :=
+  calc (a * c + b * d) * e
+    = a * c * e + b * d * e      by num_distrib_right G (a * c) (b * d) e
+    = a * (c * e) + b * d * e    by num_mul_assoc G a c e
+    = a * (c * e) + b * (d * e)  by num_mul_assoc G b d e ;
 
 # (a c + b d) e + (a d + b c) f = a (c e + d f) + b (c f + d e)
-Schema num_cross_assoc (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (e : (numCarrier G)) (f : (numCarrier G))
-    :
-      (Id (numCarrier G) (numCrossSum G (numCrossSum G a b c d) (numCrossSum G a b d c) e f)
-         (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))) :=
-  (eq_trans (numCarrier G) (numCrossSum G (numCrossSum G a b c d) (numCrossSum G a b d c) e f)
-     (numAdd G (numMul G (numCrossSum G a b c d) e) (numMul G (numCrossSum G a b d c) f))
-     (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-    (num_cross_is G (numCrossSum G a b c d) (numCrossSum G a b d c) e f)
-    (eq_trans (numCarrier G) (numAdd G (numMul G (numCrossSum G a b c d) e) (numMul G (numCrossSum G a b d c) f))
-       (numAdd G (numMul G (numAdd G (numMul G a c) (numMul G b d)) e) (numMul G (numCrossSum G a b d c) f))
-       (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G u e) (numMul G (numCrossSum G a b d c) f)))
-         (numCrossSum G a b c d) (numAdd G (numMul G a c) (numMul G b d)) (num_cross_is G a b c d))
-      (eq_trans (numCarrier G)
-         (numAdd G (numMul G (numAdd G (numMul G a c) (numMul G b d)) e) (numMul G (numCrossSum G a b d c) f))
-         (numAdd G (numMul G (numAdd G (numMul G a c) (numMul G b d)) e)
-            (numMul G (numAdd G (numMul G a d) (numMul G b c)) f))
-         (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-        (eq_map (numCarrier G) (numCarrier G)
-           (u. (numAdd G (numMul G (numAdd G (numMul G a c) (numMul G b d)) e) (numMul G u f)))
-           (numCrossSum G a b d c) (numAdd G (numMul G a d) (numMul G b c)) (num_cross_is G a b d c))
-        (eq_trans (numCarrier G)
-           (numAdd G (numMul G (numAdd G (numMul G a c) (numMul G b d)) e)
-              (numMul G (numAdd G (numMul G a d) (numMul G b c)) f))
-           (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e))
-              (numMul G (numAdd G (numMul G a d) (numMul G b c)) f))
-           (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-          (eq_map (numCarrier G) (numCarrier G)
-             (u. (numAdd G u (numMul G (numAdd G (numMul G a d) (numMul G b c)) f)))
-             (numMul G (numAdd G (numMul G a c) (numMul G b d)) e)
-             (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e))
-             (num_distrib_right G (numMul G a c) (numMul G b d) e))
-          (eq_trans (numCarrier G)
-             (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e))
-                (numMul G (numAdd G (numMul G a d) (numMul G b c)) f))
-             (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e))
-                (numAdd G (numMul G (numMul G a d) f) (numMul G (numMul G b c) f)))
-             (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-            (eq_map (numCarrier G) (numCarrier G)
-               (u. (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e)) u))
-               (numMul G (numAdd G (numMul G a d) (numMul G b c)) f)
-               (numAdd G (numMul G (numMul G a d) f) (numMul G (numMul G b c) f))
-               (num_distrib_right G (numMul G a d) (numMul G b c) f))
-            (eq_trans (numCarrier G)
-               (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e))
-                  (numAdd G (numMul G (numMul G a d) f) (numMul G (numMul G b c) f)))
-               (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G a d) f))
-                  (numAdd G (numMul G (numMul G b d) e) (numMul G (numMul G b c) f)))
-               (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-              (num_add_medial G (numMul G (numMul G a c) e) (numMul G (numMul G b d) e) (numMul G (numMul G a d) f) (numMul G (numMul G b c) f))
-              (eq_trans (numCarrier G)
-                 (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G a d) f))
-                    (numAdd G (numMul G (numMul G b d) e) (numMul G (numMul G b c) f)))
-                 (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G a d) f))
-                    (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                 (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                (eq_map (numCarrier G) (numCarrier G)
-                   (u. (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G a d) f)) u))
-                   (numAdd G (numMul G (numMul G b d) e) (numMul G (numMul G b c) f))
-                   (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e))
-                   (num_add_comm G (numMul G (numMul G b d) e) (numMul G (numMul G b c) f)))
-                (eq_trans (numCarrier G)
-                   (numAdd G (numAdd G (numMul G (numMul G a c) e) (numMul G (numMul G a d) f))
-                      (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                   (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G (numMul G a d) f))
-                      (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                   (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                  (eq_map (numCarrier G) (numCarrier G)
-                     (u.
-                        (numAdd G (numAdd G u (numMul G (numMul G a d) f))
-                           (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e))))
-                     (numMul G (numMul G a c) e) (numMul G a (numMul G c e)) (num_mul_assoc G a c e))
-                  (eq_trans (numCarrier G)
-                     (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G (numMul G a d) f))
-                        (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                     (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                        (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                     (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                    (eq_map (numCarrier G) (numCarrier G)
-                       (u.
-                          (numAdd G (numAdd G (numMul G a (numMul G c e)) u)
-                             (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e))))
-                       (numMul G (numMul G a d) f) (numMul G a (numMul G d f)) (num_mul_assoc G a d f))
-                    (eq_trans (numCarrier G)
-                       (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                          (numAdd G (numMul G (numMul G b c) f) (numMul G (numMul G b d) e)))
-                       (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                          (numAdd G (numMul G b (numMul G c f)) (numMul G (numMul G b d) e)))
-                       (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                      (eq_map (numCarrier G) (numCarrier G)
-                         (u.
-                            (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                               (numAdd G u (numMul G (numMul G b d) e)))) (numMul G (numMul G b c) f)
-                         (numMul G b (numMul G c f)) (num_mul_assoc G b c f))
-                      (eq_trans (numCarrier G)
-                         (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                            (numAdd G (numMul G b (numMul G c f)) (numMul G (numMul G b d) e)))
-                         (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                            (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e))))
-                         (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                        (eq_map (numCarrier G) (numCarrier G)
-                           (u.
-                              (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                                 (numAdd G (numMul G b (numMul G c f)) u))) (numMul G (numMul G b d) e)
-                           (numMul G b (numMul G d e)) (num_mul_assoc G b d e))
-                        (eq_trans (numCarrier G)
-                           (numAdd G (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                              (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e))))
-                           (numAdd G (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                              (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e))))
-                           (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                          (eq_map (numCarrier G) (numCarrier G)
-                             (u. (numAdd G u (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e)))))
-                             (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                             (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                             (eq_sym (numCarrier G) (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                                (numAdd G (numMul G a (numMul G c e)) (numMul G a (numMul G d f)))
-                                (num_distrib G a (numMul G c e) (numMul G d f))))
-                          (eq_trans (numCarrier G)
-                             (numAdd G (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                                (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e))))
-                             (numAdd G (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                                (numMul G b (numAdd G (numMul G c f) (numMul G d e))))
-                             (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                            (eq_map (numCarrier G) (numCarrier G)
-                               (u. (numAdd G (numMul G a (numAdd G (numMul G c e) (numMul G d f))) u))
-                               (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e)))
-                               (numMul G b (numAdd G (numMul G c f) (numMul G d e)))
-                               (eq_sym (numCarrier G) (numMul G b (numAdd G (numMul G c f) (numMul G d e)))
-                                  (numAdd G (numMul G b (numMul G c f)) (numMul G b (numMul G d e)))
-                                  (num_distrib G b (numMul G c f) (numMul G d e))))
-                            (eq_trans (numCarrier G)
-                               (numAdd G (numMul G a (numAdd G (numMul G c e) (numMul G d f)))
-                                  (numMul G b (numAdd G (numMul G c f) (numMul G d e))))
-                               (numAdd G (numMul G a (numCrossSum G c d e f))
-                                  (numMul G b (numAdd G (numMul G c f) (numMul G d e))))
-                               (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                              (eq_map (numCarrier G) (numCarrier G)
-                                 (u. (numAdd G (numMul G a u) (numMul G b (numAdd G (numMul G c f) (numMul G d e)))))
-                                 (numAdd G (numMul G c e) (numMul G d f)) (numCrossSum G c d e f)
-                                 (eq_sym (numCarrier G) (numCrossSum G c d e f)
-                                    (numAdd G (numMul G c e) (numMul G d f)) (num_cross_is G c d e f)))
-                              (eq_trans (numCarrier G)
-                                 (numAdd G (numMul G a (numCrossSum G c d e f))
-                                    (numMul G b (numAdd G (numMul G c f) (numMul G d e))))
-                                 (numAdd G (numMul G a (numCrossSum G c d e f)) (numMul G b (numCrossSum G c d f e)))
-                                 (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                                (eq_map (numCarrier G) (numCarrier G)
-                                   (u. (numAdd G (numMul G a (numCrossSum G c d e f)) (numMul G b u)))
-                                   (numAdd G (numMul G c f) (numMul G d e)) (numCrossSum G c d f e)
-                                   (eq_sym (numCarrier G) (numCrossSum G c d f e)
-                                      (numAdd G (numMul G c f) (numMul G d e)) (num_cross_is G c d f e)))
-                                (eq_sym (numCarrier G)
-                                   (numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e))
-                                   (numAdd G (numMul G a (numCrossSum G c d e f))
-                                      (numMul G b (numCrossSum G c d f e)))
-                                   (num_cross_is G a b (numCrossSum G c d e f)
-                                      (numCrossSum G c d f e)))))))))))))))))) ;
+Schema num_cross_assoc (a b c d e f : Num)
+    : numCrossSum G (numCrossSum G a b c d) (numCrossSum G a b d c) e f =
+      numCrossSum G a b (numCrossSum G c d e f) (numCrossSum G c d f e) :=
+  calc (a * c + b * d) * e + (a * d + b * c) * f
+    = a * (c * e) + b * (d * e) + (a * d + b * c) * f            by num_cross_times G a b c d e
+    = a * (c * e) + b * (d * e) + (a * (d * f) + b * (c * f))    by num_cross_times G a b d c f
+    = a * (c * e) + a * (d * f) + (b * (d * e) + b * (c * f))    by num_add_medial G (a * (c * e)) (b * (d * e)) (a * (d * f)) (b * (c * f))
+    = a * (c * e) + a * (d * f) + (b * (c * f) + b * (d * e))    by num_add_comm G (b * (d * e)) (b * (c * f))
+    = a * (c * e + d * f) + (b * (c * f) + b * (d * e))          by sym num_distrib G a (c * e) (d * f)
+    = a * (c * e + d * f) + b * (c * f + d * e)                  by sym num_distrib G b (c * f) (d * e) ;
 
 # a (c + e) + b (d + f) = (a c + b d) + (a e + b f)
-Schema num_cross_distrib (G : PositiveNumbers) (a : (numCarrier G)) (b : (numCarrier G)) (c : (numCarrier G))
-  (d : (numCarrier G)) (e : (numCarrier G)) (f : (numCarrier G))
-    : (Id (numCarrier G) (numCrossSum G a b (numAdd G c e) (numAdd G d f)) (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))) :=
-  (eq_trans (numCarrier G) (numCrossSum G a b (numAdd G c e) (numAdd G d f))
-     (numAdd G (numMul G a (numAdd G c e)) (numMul G b (numAdd G d f)))
-     (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))
-    (num_cross_is G a b (numAdd G c e) (numAdd G d f))
-    (eq_trans (numCarrier G) (numAdd G (numMul G a (numAdd G c e)) (numMul G b (numAdd G d f)))
-       (numAdd G (numAdd G (numMul G a c) (numMul G a e)) (numMul G b (numAdd G d f)))
-       (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numMul G b (numAdd G d f)))) (numMul G a (numAdd G c e))
-         (numAdd G (numMul G a c) (numMul G a e)) (num_distrib G a c e))
-      (eq_trans (numCarrier G) (numAdd G (numAdd G (numMul G a c) (numMul G a e)) (numMul G b (numAdd G d f)))
-         (numAdd G (numAdd G (numMul G a c) (numMul G a e)) (numAdd G (numMul G b d) (numMul G b f)))
-         (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))
-        (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numAdd G (numMul G a c) (numMul G a e)) u))
-           (numMul G b (numAdd G d f)) (numAdd G (numMul G b d) (numMul G b f)) (num_distrib G b d f))
-        (eq_trans (numCarrier G)
-           (numAdd G (numAdd G (numMul G a c) (numMul G a e)) (numAdd G (numMul G b d) (numMul G b f)))
-           (numAdd G (numAdd G (numMul G a c) (numMul G b d)) (numAdd G (numMul G a e) (numMul G b f)))
-           (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))
-          (num_add_medial G (numMul G a c) (numMul G a e) (numMul G b d) (numMul G b f))
-          (eq_trans (numCarrier G)
-             (numAdd G (numAdd G (numMul G a c) (numMul G b d)) (numAdd G (numMul G a e) (numMul G b f)))
-             (numAdd G (numCrossSum G a b c d) (numAdd G (numMul G a e) (numMul G b f)))
-             (numAdd G (numCrossSum G a b c d) (numCrossSum G a b e f))
-            (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G u (numAdd G (numMul G a e) (numMul G b f))))
-               (numAdd G (numMul G a c) (numMul G b d)) (numCrossSum G a b c d)
-               (eq_sym (numCarrier G) (numCrossSum G a b c d) (numAdd G (numMul G a c) (numMul G b d))
-                  (num_cross_is G a b c d)))
-            (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numCrossSum G a b c d) u))
-               (numAdd G (numMul G a e) (numMul G b f)) (numCrossSum G a b e f)
-               (eq_sym (numCarrier G) (numCrossSum G a b e f) (numAdd G (numMul G a e) (numMul G b f))
-                  (num_cross_is G a b e f)))))))) ;
+Schema num_cross_distrib (a b c d e f : Num)
+    : numCrossSum G a b (c + e) (d + f) = numCrossSum G a b c d + numCrossSum G a b e f :=
+  calc a * (c + e) + b * (d + f)
+    = a * c + a * e + b * (d + f)      by num_distrib G a c e
+    = a * c + a * e + (b * d + b * f)  by num_distrib G b d f
+    = a * c + b * d + (a * e + b * f)  by num_add_medial G (a * c) (a * e) (b * d) (b * f) ;
 
 # 1 c + 0 d = c
-Schema num_cross_one (G : PositiveNumbers) (c : (numCarrier G)) (d : (numCarrier G))
-    : (Id (numCarrier G) (numCrossSum G (numOne G) (numZero G) c d) c) :=
-  (eq_trans (numCarrier G) (numCrossSum G (numOne G) (numZero G) c d) (numAdd G (numMul G (numOne G) c) (numMul G (numZero G) d)) c
-    (num_cross_is G (numOne G) (numZero G) c d)
-    (eq_trans (numCarrier G) (numAdd G (numMul G (numOne G) c) (numMul G (numZero G) d)) (numAdd G (numMul G (numOne G) c) (numZero G)) c
-      (eq_map (numCarrier G) (numCarrier G) (u. (numAdd G (numMul G (numOne G) c) u)) (numMul G (numZero G) d) (numZero G) (num_zero_mul G d))
-      (eq_trans (numCarrier G) (numAdd G (numMul G (numOne G) c) (numZero G)) (numMul G (numOne G) c) c
-        (num_zero_right G (numMul G (numOne G) c))
-        (num_one_left G c)))) ;
+Schema num_cross_one (c d : Num) : numCrossSum G (numOne G) (numZero G) c d = c :=
+  calc numOne G * c + numZero G * d
+    = numOne G * c + numZero G  by num_zero_mul G d
+    = numOne G * c              by num_zero_right G (numOne G * c)
+    = c                         by num_one_left G c ;
+
+End ;

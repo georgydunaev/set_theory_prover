@@ -62,6 +62,20 @@ Schema pairing_near (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (M : Scalar) (M
       (norm_nonneg K F w)
       j)) ;
 
+# Two arguments that differ by little have values that differ by little: |b(x, w) - b(y, w)| <= (M r) q for |x - y| <= r and |w| <= q.
+Schema pairing_left_near (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (M : Scalar) (M0 : 0 <= M)
+    (p : Both (IsPairing K E F b) (PairingBelow K E F b M)) (x y : Vec E) (w : Vec F) (r : Scalar) (r0 : 0 <= r)
+    (q : Scalar) (i : |x -_E y|_E <= r) (j : |w|_F <= q) : |(b x) w - (b y) w| <= M * r * q :=
+  calc |(b x) w - (b y) w|
+    = |(b (x -_E y)) w|  by sym pairing_left K E F b (fst p) x y w
+    <= M * r * q         by pairing_near K E F b M M0 (snd p) (x -_E y) w r r0 q i j ;
+Schema pairing_right_near (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (M : Scalar) (M0 : 0 <= M)
+    (p : Both (IsPairing K E F b) (PairingBelow K E F b M)) (v : Vec E) (x y : Vec F) (r : Scalar) (r0 : 0 <= r)
+    (q : Scalar) (i : |v|_E <= r) (j : |x -_F y|_F <= q) : |(b v) x - (b v) y| <= M * r * q :=
+  calc |(b v) x - (b v) y|
+    = |(b v) (x -_F y)|  by sym pairing_right K E F b (fst p) v x y
+    <= M * r * q         by pairing_near K E F b M M0 (snd p) v (x -_F y) r r0 q i j ;
+
 End ;
 
 Section (K : OrderedField) ;
@@ -121,6 +135,36 @@ Schema six_bounds (d M R C : Scalar)
       (d * (M * R * C * d) + d * (M * R * R * d)) by algebra
     = d * (productRate K M R C * d + 0)                               by rate_sum K d (M * R * R) (M * R * C) ;
 
+# The sum of the six errors. The numbers stand for values of m and n at the time s: ab is m_s(X_t, Y_t), bc is m_s(X_s, Y_s), and so on, as in six_terms.
+Schema six_errors (d : Scalar) (d0 : 0 <= d) (M R C F1 ab bb bc nab nbb nbc zb zc yb : Scalar)
+    (h1 : |F1 - ab - d * nab| <= d * (M * R * R * d + 0)) (h2 : |nab - nbb| <= M * (R * d) * R)
+    (h3 : |nbb - nbc| <= M * R * (R * d)) (h4 : |ab - bb - d * zb| <= M * (d * (C * d + 0)) * R)
+    (h5 : |bb - bc - d * yb| <= M * R * (d * (C * d + 0))) (h6 : |zb - zc| <= M * R * (R * d))
+    : |F1 - bc - d * (nbc + zc + yb)| <= d * (productRate K M R C * d + 0) :=
+  proof
+    let p1 := (d * (M * R * R * d + 0))
+    let p2 := (d * (M * (R * d) * R))
+    let p3 := (d * (M * R * (R * d)))
+    let p4 := (M * (d * (C * d + 0)) * R)
+    let p5 := (M * R * (d * (C * d + 0)))
+    have first : |F1 - ab - d * nab + d * (nab - nbb)| <= p1 + p2
+      by abs_sum K (F1 - ab - d * nab) (d * (nab - nbb)) p1 p2 h1 (abs_times K d d0 (nab - nbb) (M * (R * d) * R) h2)
+    have second : |d * (nbb - nbc) + (ab - bb - d * zb)| <= p3 + p4
+      by abs_sum K (d * (nbb - nbc)) (ab - bb - d * zb) p3 p4 (abs_times K d d0 (nbb - nbc) (M * R * (R * d)) h3) h4
+    have third : |bb - bc - d * yb + d * (zb - zc)| <= p5 + p3
+      by abs_sum K (bb - bc - d * yb) (d * (zb - zc)) p5 p3 h5 (abs_times K d d0 (zb - zc) (M * R * (R * d)) h6)
+    show |F1 - bc - d * (nbc + zc + yb)| <= d * (productRate K M R C * d + 0)
+      by calc |F1 - bc - d * (nbc + zc + yb)|
+        = |F1 - ab - d * nab + d * (nab - nbb) + (d * (nbb - nbc) + (ab - bb - d * zb)) + (bb - bc - d * yb + d * (zb - zc))|
+            by sym six_terms K d F1 ab bb bc nab nbb nbc zb zc yb
+        <= p1 + p2 + (p3 + p4) + (p5 + p3)
+            by abs_sum K (F1 - ab - d * nab + d * (nab - nbb) + (d * (nbb - nbc) + (ab - bb - d * zb)))
+              (bb - bc - d * yb + d * (zb - zc)) (p1 + p2 + (p3 + p4)) (p5 + p3)
+              (abs_sum K (F1 - ab - d * nab + d * (nab - nbb)) (d * (nbb - nbc) + (ab - bb - d * zb)) (p1 + p2) (p3 + p4) first second)
+              third
+        = d * (productRate K M R C * d + 0) by six_bounds K d M R C
+  qed ;
+
 # On the times from a to b: |X| <= R and |A| <= R, the speed of X is at most R, and X has the velocity A with the constant C.
 # Example: X(t) = t^2, A(t) = 2 t, a = 0, b = 1, R = 2 and C = 1.
 # Counterexample: the same with R = 1.
@@ -171,132 +215,52 @@ Schema product_velocity (E F : NormedSpace K) (m n : (Pi (t : Scalar) (v : Vec E
     (h : PairingVelocity K E F m n a b M) (R : Scalar) (R0 : 0 <= R) (C : Scalar) (X A : Path K E)
     (x : PathWithin K E X A a b R C) (Y B : Path K F) (y : PathWithin K F Y B a b R C)
     : HasVelocity K (fieldNormed K) (pairedPath K E F m X Y) (pairedVelocity K E F m n X A Y B) a b (productRate K M R C) :=
-  (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
-    ((fn (d0 : 0 <= t - s) =>
-        (fn (ta : a <= t) =>
-           (fn (sb : s <= b) =>
-              (fn (rd : 0 <= R * (t - s)) =>
-                 fle_eq K
-                   (|((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t) + (t - s) *
-                      (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)) +
-                      ((t - s) * (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)) +
-                         (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t))) +
-                      (((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s) + (t - s) *
-                         (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s)))|)
-                   (norm (fieldNormed K)
-                      (nsub K (fieldNormed K)
-                         (nsub K (fieldNormed K) ((pairedPath K E F m X Y) t) ((pairedPath K E F m X Y) s))
-                         (scaled (fieldNormed K) (t - s) ((pairedVelocity K E F m n X A Y B) s))))
-                   ((t - s) * (M * R * R * (t - s) + 0) + (t - s) * (M * (R * (t - s)) * R) +
-                      ((t - s) * (M * R * (R * (t - s))) + M * ((t - s) * (C * (t - s) + 0)) * R) +
-                      (M * R * ((t - s) * (C * (t - s) + 0)) + (t - s) * (M * R * (R * (t - s)))))
-                   ((t - s) * (productRate K M R C * (t - s) + 0))
-                   (eq_map Scalar Scalar (z. |z|)
-                      (((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t) + (t - s) *
-                         (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)) +
-                         ((t - s) * (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)) +
-                            (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t))) +
-                         (((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s) + (t - s) *
-                            (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s))))
-                      (nsub K (fieldNormed K)
-                         (nsub K (fieldNormed K) ((pairedPath K E F m X Y) t) ((pairedPath K E F m X Y) s))
-                         (scaled (fieldNormed K) (t - s) ((pairedVelocity K E F m n X A Y B) s)))
-                      (six_terms K (t - s) (((m t) (X t)) (Y t)) (((m s) (X t)) (Y t)) (((m s) (X s)) (Y t))
-                         (((m s) (X s)) (Y s)) (((n s) (X t)) (Y t)) (((n s) (X s)) (Y t)) (((n s) (X s)) (Y s))
-                         (((m s) (A s)) (Y t)) (((m s) (A s)) (Y s)) (((m s) (X s)) (B s))))
-                   (six_bounds K (t - s) M R C)
-                   (abs_sum K
-                      (((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t) + (t - s) *
-                         (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)) +
-                         ((t - s) * (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)) +
-                            (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t))))
-                      (((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s) + (t - s) *
-                         (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s)))
-                      ((t - s) * (M * R * R * (t - s) + 0) + (t - s) * (M * (R * (t - s)) * R) +
-                         ((t - s) * (M * R * (R * (t - s))) + M * ((t - s) * (C * (t - s) + 0)) * R))
-                      (M * R * ((t - s) * (C * (t - s) + 0)) + (t - s) * (M * R * (R * (t - s))))
-                      (abs_sum K
-                         (((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t) + (t - s) *
-                            (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)))
-                         ((t - s) * (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)) +
-                            (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t)))
-                         ((t - s) * (M * R * R * (t - s) + 0) + (t - s) * (M * (R * (t - s)) * R))
-                         ((t - s) * (M * R * (R * (t - s))) + M * ((t - s) * (C * (t - s) + 0)) * R)
-                         (abs_sum K (((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t))
-                            ((t - s) * (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)))
-                            ((t - s) * (M * R * R * (t - s) + 0)) ((t - s) * (M * (R * (t - s)) * R))
-                            (fle_trans K (|((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - (t - s) * ((n s) (X t)) (Y t)|)
-                               ((t - s) * (M * |X t|_E * |Y t|_F * (t - s) + 0)) ((t - s) * (M * R * R * (t - s) + 0))
-                               (((((((h (X t)) (Y t)) s) t) i) j) k)
-                               (fmul_le K (M * |X t|_E * |Y t|_F * (t - s) + 0) (M * R * R * (t - s) + 0) (t - s) d0
-                                  (fle_add K (M * |X t|_E * |Y t|_F * (t - s)) (M * R * R * (t - s)) 0
-                                     (fmul_le_right K (M * |X t|_E * |Y t|_F) (M * R * R) (t - s) d0
-                                        (fmul_le_both K (M * |X t|_E) (M * R) (|Y t|_F) R
-                                           (fmul_nonneg K M (|X t|_E) M0 (norm_nonneg K E (X t)))
-                                           (fmul_le K (|X t|_E) R M M0 (fst ((((fst x) t) ta) k)))
-                                           (norm_nonneg K F (Y t)) (fst ((((fst y) t) ta) k)))))))
-                            (abs_times K (t - s) d0 (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t))
-                               (M * (R * (t - s)) * R)
-                               (fle_eq K (|((n s) (X t -_E X s)) (Y t)|) (|((n s) (X t)) (Y t) - ((n s) (X s)) (Y t)|)
-                                  (M * (R * (t - s)) * R) (M * (R * (t - s)) * R)
-                                  (eq_map Scalar Scalar (z. |z|) (((n s) (X t -_E X s)) (Y t))
-                                     (((n s) (X t)) (Y t) - ((n s) (X s)) (Y t))
-                                     (pairing_left K E F (n s) (fst (((tn s) i) sb)) (X t) (X s) (Y t)))
-                                  (refl (M * (R * (t - s)) * R))
-                                  (pairing_near K E F (n s) M M0 (snd (((tn s) i) sb)) (X t -_E X s) (Y t)
-                                     (R * (t - s)) rd R ((((((fst (snd x)) s) t) i) j) k)
-                                     (fst ((((fst y) t) ta) k))))))
-                         (abs_sum K ((t - s) * (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)))
-                            (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t))
-                            ((t - s) * (M * R * (R * (t - s)))) (M * ((t - s) * (C * (t - s) + 0)) * R)
-                            (abs_times K (t - s) d0 (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s))
-                               (M * R * (R * (t - s)))
-                               (fle_eq K (|((n s) (X s)) (Y t -_F Y s)|) (|((n s) (X s)) (Y t) - ((n s) (X s)) (Y s)|)
-                                  (M * R * (R * (t - s))) (M * R * (R * (t - s)))
-                                  (eq_map Scalar Scalar (z. |z|) (((n s) (X s)) (Y t -_F Y s))
-                                     (((n s) (X s)) (Y t) - ((n s) (X s)) (Y s))
-                                     (pairing_right K E F (n s) (fst (((tn s) i) sb)) (X s) (Y t) (Y s)))
-                                  (refl (M * R * (R * (t - s))))
-                                  (pairing_near K E F (n s) M M0 (snd (((tn s) i) sb)) (X s) (Y t -_F Y s) R R0
-                                     (R * (t - s)) (fst ((((fst x) s) i) sb)) ((((((fst (snd y)) s) t) i) j) k))))
-                            (fle_eq K (|((m s) (X t -_E X s -_E (t - s) \Scaling_E A s)) (Y t)|)
-                               (|((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t)|)
-                               (M * ((t - s) * (C * (t - s) + 0)) * R) (M * ((t - s) * (C * (t - s) + 0)) * R)
-                               (eq_map Scalar Scalar (z. |z|) (((m s) (X t -_E X s -_E (t - s) \Scaling_E A s)) (Y t))
-                                  (((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - (t - s) * ((m s) (A s)) (Y t))
-                                  (pairing_left_error K E F (m s) (fst (((tm s) i) sb)) (X t) (X s) (t - s) (A s)
-                                     (Y t))) (refl (M * ((t - s) * (C * (t - s) + 0)) * R))
-                               (pairing_near K E F (m s) M M0 (snd (((tm s) i) sb))
-                                  (X t -_E X s -_E (t - s) \Scaling_E A s) (Y t) ((t - s) * (C * (t - s) + 0))
-                                  (fle_trans K 0 (|X t -_E X s -_E (t - s) \Scaling_E A s|_E)
-                                     ((t - s) * (C * (t - s) + 0))
-                                     (norm_nonneg K E (X t -_E X s -_E (t - s) \Scaling_E A s))
-                                     ((((((snd (snd x)) s) t) i) j) k)) R ((((((snd (snd x)) s) t) i) j) k)
-                                  (fst ((((fst y) t) ta) k))))))
-                      (abs_sum K (((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s))
-                         ((t - s) * (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s)))
-                         (M * R * ((t - s) * (C * (t - s) + 0))) ((t - s) * (M * R * (R * (t - s))))
-                         (fle_eq K (|((m s) (X s)) (Y t -_F Y s -_F (t - s) \Scaling_F B s)|)
-                            (|((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s)|)
-                            (M * R * ((t - s) * (C * (t - s) + 0))) (M * R * ((t - s) * (C * (t - s) + 0)))
-                            (eq_map Scalar Scalar (z. |z|) (((m s) (X s)) (Y t -_F Y s -_F (t - s) \Scaling_F B s))
-                               (((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - (t - s) * ((m s) (X s)) (B s))
-                               (pairing_right_error K E F (m s) (fst (((tm s) i) sb)) (X s) (Y t) (Y s) (t - s)
-                                  (B s))) (refl (M * R * ((t - s) * (C * (t - s) + 0))))
-                            (pairing_near K E F (m s) M M0 (snd (((tm s) i) sb)) (X s)
-                               (Y t -_F Y s -_F (t - s) \Scaling_F B s) R R0 ((t - s) * (C * (t - s) + 0))
-                               (fst ((((fst x) s) i) sb)) ((((((snd (snd y)) s) t) i) j) k)))
-                         (abs_times K (t - s) d0 (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s)) (M * R * (R * (t - s)))
-                            (fle_eq K (|((m s) (A s)) (Y t -_F Y s)|) (|((m s) (A s)) (Y t) - ((m s) (A s)) (Y s)|)
-                               (M * R * (R * (t - s))) (M * R * (R * (t - s)))
-                               (eq_map Scalar Scalar (z. |z|) (((m s) (A s)) (Y t -_F Y s))
-                                  (((m s) (A s)) (Y t) - ((m s) (A s)) (Y s))
-                                  (pairing_right K E F (m s) (fst (((tm s) i) sb)) (A s) (Y t) (Y s)))
-                               (refl (M * R * (R * (t - s))))
-                               (pairing_near K E F (m s) M M0 (snd (((tm s) i) sb)) (A s) (Y t -_F Y s) R R0
-                                  (R * (t - s)) (snd ((((fst x) s) i) sb)) ((((((fst (snd y)) s) t) i) j) k)))))))
-                (fmul_nonneg K R (t - s) R0 d0)) (fle_trans K s t b j k)) (fle_trans K a s t i j))
-      (fsub_nonneg K s t j))) ;
+  proof
+    take (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b)
+    let d := (t - s)
+    let small := (d * (C * d + 0))
+    have d0 : 0 <= d by fsub_nonneg K s t j
+    have sb : s <= b by fle_trans K s t b j k
+    have rd : 0 <= R * d by fmul_nonneg K R d R0 d0
+    have xs : Both (|X s|_E <= R) (|A s|_E <= R) by (((fst x) s) i) sb
+    have xt : |X t|_E <= R by fst ((((fst x) t) (fle_trans K a s t i j)) k)
+    have yt : |Y t|_F <= R by fst ((((fst y) t) (fle_trans K a s t i j)) k)
+    have dx : |X t -_E X s|_E <= R * d by (((((fst (snd x)) s) t) i) j) k
+    have dy : |Y t -_F Y s|_F <= R * d by (((((fst (snd y)) s) t) i) j) k
+    have ex : |X t -_E X s -_E d \Scaling_E A s|_E <= small by (((((snd (snd x)) s) t) i) j) k
+    have ey : |Y t -_F Y s -_F d \Scaling_F B s|_F <= small by (((((snd (snd y)) s) t) i) j) k
+    have small0 : 0 <= small
+      by fle_trans K 0 (|X t -_E X s -_E d \Scaling_E A s|_E) small (norm_nonneg K E (X t -_E X s -_E d \Scaling_E A s)) ex
+    have ms : Both (IsPairing K E F (m s)) (PairingBelow K E F (m s) M) by ((tm s) i) sb
+    have ns : Both (IsPairing K E F (n s)) (PairingBelow K E F (n s) M) by ((tn s) i) sb
+    # the bounds of the six errors
+    have rate : M * |X t|_E * |Y t|_F <= M * R * R
+      by fmul_le_both K (M * |X t|_E) (M * R) (|Y t|_F) R (fmul_nonneg K M (|X t|_E) M0 (norm_nonneg K E (X t)))
+        (fmul_le K (|X t|_E) R M M0 xt) (norm_nonneg K F (Y t)) yt
+    have h1 : |((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - d * ((n s) (X t)) (Y t)| <= d * (M * R * R * d + 0)
+      by calc |((m t) (X t)) (Y t) - ((m s) (X t)) (Y t) - d * ((n s) (X t)) (Y t)|
+        <= d * (M * |X t|_E * |Y t|_F * d + 0) by ((((((h (X t)) (Y t)) s) t) i) j) k
+        <= d * (M * R * R * d + 0)
+            by fmul_le K (M * |X t|_E * |Y t|_F * d + 0) (M * R * R * d + 0) d d0
+              (fle_add K (M * |X t|_E * |Y t|_F * d) (M * R * R * d) 0 (fmul_le_right K (M * |X t|_E * |Y t|_F) (M * R * R) d d0 rate))
+    have h4 : |((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - d * ((m s) (A s)) (Y t)| <= M * small * R
+      by calc |((m s) (X t)) (Y t) - ((m s) (X s)) (Y t) - d * ((m s) (A s)) (Y t)|
+        = |((m s) (X t -_E X s -_E d \Scaling_E A s)) (Y t)| by sym pairing_left_error K E F (m s) (fst ms) (X t) (X s) d (A s) (Y t)
+        <= M * small * R by pairing_near K E F (m s) M M0 (snd ms) (X t -_E X s -_E d \Scaling_E A s) (Y t) small small0 R ex yt
+    have h5 : |((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - d * ((m s) (X s)) (B s)| <= M * R * small
+      by calc |((m s) (X s)) (Y t) - ((m s) (X s)) (Y s) - d * ((m s) (X s)) (B s)|
+        = |((m s) (X s)) (Y t -_F Y s -_F d \Scaling_F B s)| by sym pairing_right_error K E F (m s) (fst ms) (X s) (Y t) (Y s) d (B s)
+        <= M * R * small by pairing_near K E F (m s) M M0 (snd ms) (X s) (Y t -_F Y s -_F d \Scaling_F B s) R R0 small (fst xs) ey
+    show |((m t) (X t)) (Y t) - ((m s) (X s)) (Y s) - d * (((n s) (X s)) (Y s) + ((m s) (A s)) (Y s) + ((m s) (X s)) (B s))| <=
+        d * (productRate K M R C * d + 0)
+      by six_errors K d d0 M R C (((m t) (X t)) (Y t)) (((m s) (X t)) (Y t)) (((m s) (X s)) (Y t)) (((m s) (X s)) (Y s))
+        (((n s) (X t)) (Y t)) (((n s) (X s)) (Y t)) (((n s) (X s)) (Y s)) (((m s) (A s)) (Y t)) (((m s) (A s)) (Y s))
+        (((m s) (X s)) (B s)) h1
+        (pairing_left_near K E F (n s) M M0 ns (X t) (X s) (Y t) (R * d) rd R dx yt)
+        (pairing_right_near K E F (n s) M M0 ns (X s) (Y t) (Y s) R R0 (R * d) (fst xs) dy)
+        h4 h5
+        (pairing_right_near K E F (m s) M M0 ms (A s) (Y t) (Y s) R R0 (R * d) (snd xs) dy)
+  qed ;
 
 End ;
 

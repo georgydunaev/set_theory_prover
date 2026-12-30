@@ -100,7 +100,12 @@ abbrevFm IsFormOf (D : Large) (S : Predicate D) (V : (Pi (x y : D) (c : el (addi
 End ;
 
 # The laws from ten separate facts. The data are given as terms with variables, so that the checker compares each fact by itself.
-Schema semi_inner_intro (Z : ComplexField) (D : (LargeType 0)) (S(x : D) : prop) (E(x : D) (y : D) : prop)
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+let Num := (el (additive (cf_ring Z))) ;
+
+Schema semi_inner_intro (D : Large) (S(x : D) : prop) (E(x : D) (y : D) : prop)
   (add(x : D) (y : D) : D) (zero : D) (neg(x : D) : D) (scale(c : (el (additive (cf_ring Z)))) (x : D) : D)
   (V(x : D) (y : D) (c : (el (additive (cf_ring Z)))) : prop)
   (l0(c : (el (additive (cf_ring Z)))) (x : D) (a : (S x)) : (S (scale c x)))
@@ -129,269 +134,34 @@ Schema semi_inner_intro (Z : ComplexField) (D : (LargeType 0)) (S(x : D) : prop)
      (fn (c : (el (additive (cf_ring Z)))) => (fn (x : D) => (scale c x)))
      (fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c))))) :=
   proof
-    show
-      (Both
-         (Forall (c : (el (additive (cf_ring Z)))) ->
-            (IsUnaryOn D (fn (x : D) => (S x)) (fn (x : D) => (fn (y : D) => (E x y)))
-               ((fn (c : (el (additive (cf_ring Z)))) => (fn (x : D) => (scale c x))) c)))
-         (Both
-            (Forall (x : D) ->
-               (Forall (y : D) ->
-                  (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                     (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                        (Exists (c : (el (additive (cf_ring Z)))) *
-                           ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                               y) c))))))
-            (Both
-               (Forall (x : D) ->
-                  (Forall (y : D) ->
-                     (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                        (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                           (Forall (c : (el (additive (cf_ring Z)))) ->
-                              (Forall (d : (el (additive (cf_ring Z)))) ->
-                                 (Forall
-                                    (u :
-                                       ((((fn (x : D) =>
-                                             (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                           y) c)) ->
-                                    (Forall
-                                       (v :
-                                          ((((fn (x : D) =>
-                                                (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c))))
-                                               x) y) d)) -> (Id (el (additive (cf_ring Z))) c d)))))))))
-               (Both
-                  (Forall (x : D) ->
-                     (Forall (y : D) ->
-                        (Forall (z : D) ->
-                           (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                              (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                                 (Forall (s : ((fn (x : D) => (S x)) z)) ->
-                                    (Forall (c : (el (additive (cf_ring Z)))) ->
-                                       (Forall (e : (((fn (x : D) => (fn (y : D) => (E x y))) x) y)) ->
-                                          (Forall
-                                             (u :
-                                                ((((fn (x : D) =>
-                                                      (fn (y : D) =>
-                                                         (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) z)
-                                                   c)) ->
-                                             ((((fn (x : D) =>
-                                                   (fn (y : D) =>
-                                                      (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) y) z)
-                                                c))))))))))
-                  (Both
-                     (Forall (x : D) ->
-                        (Forall (y : D) ->
-                           (Forall (z : D) ->
-                              (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                 (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                                    (Forall (s : ((fn (x : D) => (S x)) z)) ->
-                                       (Forall (c : (el (additive (cf_ring Z)))) ->
-                                          (Forall (d : (el (additive (cf_ring Z)))) ->
-                                             (Forall
-                                                (u :
-                                                   ((((fn (x : D) =>
-                                                         (fn (y : D) =>
-                                                            (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                                       y) c)) ->
-                                                (Forall
-                                                   (v :
-                                                      ((((fn (x : D) =>
-                                                            (fn (y : D) =>
-                                                               (fn (c : (el (additive (cf_ring Z)))) => (V x y c))))
-                                                           x) z) d)) ->
-                                                   ((((fn (x : D) =>
-                                                         (fn (y : D) =>
-                                                            (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                                       (((fn (x : D) => (fn (y : D) => (add x y))) y) z))
-                                                      (gadd (additive (cf_ring Z)) c d))))))))))))
-                     (Both
-                        (Forall (x : D) ->
-                           (Forall (y : D) ->
-                              (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                 (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                                    (Forall (c : (el (additive (cf_ring Z)))) ->
-                                       (Forall (d : (el (additive (cf_ring Z)))) ->
-                                          (Forall
-                                             (u :
-                                                ((((fn (x : D) =>
-                                                      (fn (y : D) =>
-                                                         (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) y)
-                                                   d)) ->
-                                             ((((fn (x : D) =>
-                                                   (fn (y : D) =>
-                                                      (fn (c : (el (additive (cf_ring Z)))) => (V x y c))))
-                                                  (((fn (c : (el (additive (cf_ring Z)))) =>
-                                                       (fn (x : D) => (scale c x))) c) x)) y)
-                                                (rmul (cf_ring Z) ((cf_conj Z) c) d)))))))))
-                        (Both
-                           (Forall (x : D) ->
-                              (Forall (y : D) ->
-                                 (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                    (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                                       (Forall (c : (el (additive (cf_ring Z)))) ->
-                                          (Forall (d : (el (additive (cf_ring Z)))) ->
-                                             (Forall
-                                                (u :
-                                                   ((((fn (x : D) =>
-                                                         (fn (y : D) =>
-                                                            (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                                       y) d)) ->
-                                                ((((fn (x : D) =>
-                                                      (fn (y : D) =>
-                                                         (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                                    (((fn (c : (el (additive (cf_ring Z)))) =>
-                                                         (fn (x : D) => (scale c x))) c) y))
-                                                   (rmul (cf_ring Z) c d)))))))))
-                           (Both
-                              (Forall (x : D) ->
-                                 (Forall (y : D) ->
-                                    (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                       (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                                          (Forall (c : (el (additive (cf_ring Z)))) ->
-                                             (Forall
-                                                (u :
-                                                   ((((fn (x : D) =>
-                                                         (fn (y : D) =>
-                                                            (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                                                       y) c)) ->
-                                                ((((fn (x : D) =>
-                                                      (fn (y : D) =>
-                                                         (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) y) x)
-                                                   ((cf_conj Z) c))))))))
-                              (Both
-                                 (Forall (x : D) ->
-                                    (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                       (Exists (s : (el (additive (ring (cf_reals Z))))) *
-                                          (Both (fle (cf_reals Z) (rzero (ring (cf_reals Z))) s)
-                                             ((((fn (x : D) =>
-                                                   (fn (y : D) =>
-                                                      (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) x)
-                                                ((cf_real Z) s))))))
-                                 (Forall (x : D) ->
-                                    (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                                       (Forall
-                                          (u :
-                                             ((((fn (x : D) =>
-                                                   (fn (y : D) =>
-                                                      (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) x)
-                                                (rzero (cf_ring Z)))) ->
-                                          (((fn (x : D) => (fn (y : D) => (E x y))) x) zero)))))))))))))
- by
-   (fn (c : (el (additive (cf_ring Z)))) =>
-      (both
-         (Forall (x : D) ->
-            (Forall (a : ((fn (x : D) => (S x)) x)) ->
-               ((fn (x : D) => (S x)) (((fn (c : (el (additive (cf_ring Z)))) => (fn (x : D) => (scale c x))) c) x))))
-         (Forall (x : D) ->
-            (Forall (y : D) ->
-               (Forall (a : ((fn (x : D) => (S x)) x)) ->
-                  (Forall (b : ((fn (x : D) => (S x)) y)) ->
-                     (Forall (e : (((fn (x : D) => (fn (y : D) => (E x y))) x) y)) ->
-                        (((fn (x : D) => (fn (y : D) => (E x y)))
-                            (((fn (c : (el (additive (cf_ring Z)))) => (fn (x : D) => (scale c x))) c) x))
-                           (((fn (c : (el (additive (cf_ring Z)))) => (fn (x : D) => (scale c x))) c) y)))))))
-         (fn (x : D) => (fn (a : ((fn (x : D) => (S x)) x)) => (l0 c x a)))
-         (fn (x : D) =>
-            (fn (y : D) =>
-               (fn (a : ((fn (x : D) => (S x)) x)) =>
-                  (fn (b : ((fn (x : D) => (S x)) y)) =>
-                     (fn (e : (((fn (x : D) => (fn (y : D) => (E x y))) x) y)) => (l0' c x y a b e))))))))
- and (fn (x : D) => (fn (y : D) => (fn (a : ((fn (x : D) => (S x)) x)) => (fn (b : ((fn (x : D) => (S x)) y)) => (l1 x y a b)))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (a : ((fn (x : D) => (S x)) x)) =>
-            (fn (b : ((fn (x : D) => (S x)) y)) =>
-               (fn (c : (el (additive (cf_ring Z)))) =>
-                  (fn (d : (el (additive (cf_ring Z)))) =>
-                     (fn
-                        (u :
-                           ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                               y) c)) =>
-                        (fn
-                           (v :
-                              ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c))))
-                                   x) y) d)) =>
-                           (l2 x y a b c d u v)))))))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (z : D) =>
-            (fn (a : ((fn (x : D) => (S x)) x)) =>
-               (fn (b : ((fn (x : D) => (S x)) y)) =>
-                  (fn (s : ((fn (x : D) => (S x)) z)) =>
-                     (fn (c : (el (additive (cf_ring Z)))) =>
-                        (fn (e : (((fn (x : D) => (fn (y : D) => (E x y))) x) y)) =>
-                           (fn
-                              (u :
-                                 ((((fn (x : D) =>
-                                       (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) z) c))
-                              =>
-                              (l3 x y z a b s c e u))))))))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (z : D) =>
-            (fn (a : ((fn (x : D) => (S x)) x)) =>
-               (fn (b : ((fn (x : D) => (S x)) y)) =>
-                  (fn (s : ((fn (x : D) => (S x)) z)) =>
-                     (fn (c : (el (additive (cf_ring Z)))) =>
-                        (fn (d : (el (additive (cf_ring Z)))) =>
-                           (fn
-                              (u :
-                                 ((((fn (x : D) =>
-                                       (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) y) c))
-                              =>
-                              (fn
-                                 (v :
-                                    ((((fn (x : D) =>
-                                          (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) z)
-                                       d)) =>
-                                 (l4 x y z a b s c d u v)))))))))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (a : ((fn (x : D) => (S x)) x)) =>
-            (fn (b : ((fn (x : D) => (S x)) y)) =>
-               (fn (c : (el (additive (cf_ring Z)))) =>
-                  (fn (d : (el (additive (cf_ring Z)))) =>
-                     (fn
-                        (u :
-                           ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                               y) d)) =>
-                        (l5 x y a b c d u))))))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (a : ((fn (x : D) => (S x)) x)) =>
-            (fn (b : ((fn (x : D) => (S x)) y)) =>
-               (fn (c : (el (additive (cf_ring Z)))) =>
-                  (fn (d : (el (additive (cf_ring Z)))) =>
-                     (fn
-                        (u :
-                           ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x)
-                               y) d)) =>
-                        (l6 x y a b c d u))))))))
- and
-   (fn (x : D) =>
-      (fn (y : D) =>
-         (fn (a : ((fn (x : D) => (S x)) x)) =>
-            (fn (b : ((fn (x : D) => (S x)) y)) =>
-               (fn (c : (el (additive (cf_ring Z)))) =>
-                  (fn
-                     (u :
-                        ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) y)
-                           c)) =>
-                     (l7 x y a b c u)))))))
- and (fn (x : D) => (fn (a : ((fn (x : D) => (S x)) x)) => (l8 x a)))
- and
-   (fn (x : D) =>
-      (fn (a : ((fn (x : D) => (S x)) x)) =>
-         (fn
-            (u :
-               ((((fn (x : D) => (fn (y : D) => (fn (c : (el (additive (cf_ring Z)))) => (V x y c)))) x) x)
-                  (rzero (cf_ring Z)))) =>
-            (l9 x a u)))) qed ;
+    show (Both (Forall (c : Num) -> IsUnaryOn D (fn (x : D) => S x) (fn (x y : D) => E x y) (fn (x : D) => scale c x))
+        (Both (Forall (x y : D) (a : S x) (b : S y) -> (Exists (c : Num) * V x y c))
+        (Both (Forall (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y c) (v : V x y d) -> Id Num c d)
+        (Both (Forall (x y z : D) (a : S x) (b : S y) (s : S z) (c : Num) (e : E x y) (u : V x z c) -> V y z c)
+        (Both (Forall (x y z : D) (a : S x) (b : S y) (s : S z) (c d : Num) (u : V x y c) (v : V x z d) ->
+            V x (add y z) (gadd (additive (cf_ring Z)) c d))
+        (Both (Forall (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y d) -> V (scale c x) y (conj c *_Z d))
+        (Both (Forall (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y d) -> V x (scale c y) (c *_Z d))
+        (Both (Forall (x y : D) (a : S x) (b : S y) (c : Num) (u : V x y c) -> V y x (conj c))
+        (Both (Forall (x : D) (a : S x) -> (Exists (s : el Group) * Both (0 <= s) (V x x (complex s))))
+          (Forall (x : D) (a : S x) (u : V x x 0_Z) -> E x zero))))))))))
+      by (fn (c : Num) =>
+        (both (Forall (x : D) (a : S x) -> S (scale c x))
+          (Forall (x y : D) (a : S x) (b : S y) (e : E x y) -> E (scale c x) (scale c y))
+          (fn (x : D) (a : S x) => l0 c x a)
+          (fn (x y : D) (a : S x) (b : S y) (e : E x y) => l0' c x y a b e)))
+      and (fn (x y : D) (a : S x) (b : S y) => l1 x y a b)
+      and (fn (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y c) (v : V x y d) => l2 x y a b c d u v)
+      and (fn (x y z : D) (a : S x) (b : S y) (s : S z) (c : Num) (e : E x y) (u : V x z c) => l3 x y z a b s c e u)
+      and (fn (x y z : D) (a : S x) (b : S y) (s : S z) (c d : Num) (u : V x y c) (v : V x z d) => l4 x y z a b s c d u v)
+      and (fn (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y d) => l5 x y a b c d u)
+      and (fn (x y : D) (a : S x) (b : S y) (c d : Num) (u : V x y d) => l6 x y a b c d u)
+      and (fn (x y : D) (a : S x) (b : S y) (c : Num) (u : V x y c) => l7 x y a b c u)
+      and (fn (x : D) (a : S x) => l8 x a)
+      and (fn (x : D) (a : S x) (u : V x x 0_Z) => l9 x a u)
+  qed ;
+
+End ;
 
 Section (Z : ComplexField) (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D)))
   (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D))
