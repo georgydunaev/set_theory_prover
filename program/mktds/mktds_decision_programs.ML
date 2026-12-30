@@ -64,30 +64,38 @@ struct
     fun place_of hi rx known constants opened : place = {hx = hi, x = rx, known = known, constants = constants, context = opened}
     (* a rule: |- some k in programs. for all x and proofs u1 ... un of the premises, k gives for (x, (u1, ...)) a proof of the conclusion. All formulas are
        constant, and s is a derivation from the judgements of the premises, with the provers of theorems of PA *)
-    fun rule_text m ps q k =
+    fun rule_text m ns ps q k =
       let val us = List.map (fn (i, _) => Var (V ("u" ^ Int.toString i))) (numbered ps)
-      in (us, all_in x trees (List.foldr (fn (Var u, p) => all_in u trees p | (_, p) => p)
-           (imps (ListPair.map (fn (u, p) => under m vx p u) (us, ps)) (gives_w k (tuple (vx :: us)) (under m vx q))) us)) end
-    fun rule (opened : opened) constants ps q derivation =
+          fun typed (h, p) = case concl h of Node (_, _, [Var x, t]) => all_in x t p | _ => raise MKTDS "rule_text"
+      in (us, all_in x trees (List.foldr typed (List.foldr (fn (Var u, p) => all_in u trees p | (_, p) => p)
+           (imps (ListPair.map (fn (u, p) => under m vx p u) (us, ps)) (gives_w k (tuple (vx :: List.map element ns @ us)) (under m vx q))) us) ns)) end
+    (* ns: |- n in numerals, for variables n *)
+    fun rule_with (opened : opened) ns constants ps q derivation =
       let
         val m = #m opened
-        val (us, _) = rule_text m ps q vk
+        val (us, _) = rule_text m ns ps q vk
         val hus = List.map (assume o is_tree) us
         val premises = ListPair.map (fn (u, p) => assume (under m vx p u)) (us, ps)
+        val n_trees = List.map (allInE T.numerals_are_trees) ns
         val run_ = ref NONE
-        val th = with_input (hx :: hus) (fn (hi, rx :: rus) =>
-            let val p = place_of hi rx rus constants opened
-                val js = ListPair.map (fn (r, (c, h)) => J {tree = M.tree constants c, proof = r, holds = h}) (rus, ListPair.zip (ps, premises))
+        val th = with_input (hx :: n_trees @ hus) (fn (hi, rx :: rs) =>
+            let val p = place_of hi rx rs constants opened
+                val rus = List.drop (rs, length ns)
+                val js = ListPair.map (fn (r, (c, h)) => J {tree = M.tree (n_trees @ constants) c, proof = r, holds = h}) (rus, ListPair.zip (ps, premises))
             in derive_in p (derivation js) (fn j => (run_ := SOME (#proof j); result_is hi (#proof j) (under m vx q) (#holds j))) end
           | _ => raise MKTDS "rule")
         val run = valOf (!run_)
-      in exInI k (#2 (rule_text m ps q vk)) (#program run) (all_trees (hx :: hus) (impIs (List.map concl premises) th)) end
-    (* its use: rx, rus: the runs of x and the proofs; hs: that they are proofs of the premises. The run of the proof, and that it is one *)
-    fun rule_input hi (rx : run) rus = tuple_run hi (rx :: rus)
-    fun use_rule hi (hk, law) rx (rus : run list) hs use =
-      members (impEs (opened_all law (List.map #result (rx :: rus))) hs, fn (hw, h) => use (after hi (rule_input hi rx rus) (hk, hw, andE1 h), andE2 h))
-    and opened_all law hs = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed law) hs
-    fun other_rule hi (hk, _) rx rus = guessed hi (rule_input hi rx rus) hk          (* the same program where the premises fail *)
+      in exInI k (#2 (rule_text m ns ps q vk)) (#program run) (all_trees (hx :: ns @ hus) (impIs (List.map concl premises) th)) end
+    fun rule opened = rule_with opened []
+    (* its use: rx, rns, rus: the runs of x, of the numerals (with |- n in numerals) and of the proofs; hs: that they are proofs of the premises. The run of
+       the proof, and that it is one *)
+    fun rule_input hi (rx : run) rns rus = tuple_run hi (rx :: List.map #1 rns @ rus)
+    fun opened_all law hs = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed law) hs
+    fun use_rule_with hi (hk, law) (rx : run) (rns : (run * thm) list) (rus : run list) hs use =
+      members (impEs (opened_all law (#result rx :: List.map #2 rns @ List.map #result rus)) hs, fn (hw, h) =>
+        use (after hi (rule_input hi rx rns rus) (hk, hw, andE1 h), andE2 h))
+    fun use_rule hi r rx = use_rule_with hi r rx []
+    fun other_rule hi (hk, _) rx rus = guessed hi (rule_input hi rx [] rus) hk          (* the same program where the premises fail *)
 
     (* ---- implication ---- *)
     fun in_pa ts q t = A.in_pa (List.map member_set ts) q t
@@ -131,5 +139,50 @@ struct
                          let val (_, o2, o3) = outcomes (u1, u2) in finish (f1, s1) (f2, s2) (choice_run tx hyes r, o2, o3) (first_of at_ (r, p)) end)))
               end)) end))))))))))
       in domain_all [] (allInI a trees (allInI b trees (impIs [concl a_, concl b_] th))) end
+
+    (* ---- programs for typed inputs ----
+       |- some k in programs. for all hs, if premises, k gives for the input (made of the hs) a result w with q w. body gets the tree of the input, the runs of
+       the hs and the function for the end, which takes a run and |- q of its result *)
+    fun typed_all hs p = List.foldr (fn (h, p) => case concl h of Node (_, _, [Var x, t]) => all_in x t p | _ => raise MKTDS "typed_all") p hs
+    fun as_tree h = case concl h of
+        Node (_, _, [_, Node ("tree_programs", _, _)]) => raise MKTDS "as_tree"
+      | Node (_, _, [_, t]) => if t = trees then h else if t = A.numerals then allInE T.numerals_are_trees h else allInE (open_def (assume (sub t trees))) h
+      | _ => raise MKTDS "as_tree"
+    fun exists_program hs premises input_ q body =
+      let
+        val ts = List.map as_tree hs
+        val hi = M.tree ts input_
+        val run_ = ref NONE
+        val th = body (hi, leaves hi ts (input hi)) (fn (r, h) => (run_ := SOME r; result_is hi r q h))
+        val run = valOf (!run_)
+        val text = typed_all hs (imps premises (gives_w vk input_ q))
+      in exInI k text (#program run) (all_trees hs (impIs premises th)) end
+    fun all_law th hs premises = impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) hs) premises
+    (* use gets the run of the program (|- k in programs, |- for all hs ...) for the run r of its input, and |- q of its result *)
+    fun run_program hi (hk, law) r hs premises use = members (all_law law hs premises, fn (hw, h) => use (after hi r (hk, hw, andE1 h), andE2 h))
+    (* recursion: qs: the typed theorems of the fixed inputs. base: |- some j in programs. for all qs, j gives for (qs) a result with phi 0; step: |- some k in
+       programs. for all qs, m in numerals and v in trees, if phi m v, k gives for (((qs), m), v) a result with phi (S m).
+       |- some p in programs. for all qs and n in numerals, p gives for ((qs), n) a result with phi n. premises: about the qs, in base and step *)
+    val (vm', vv') = (Var (V "m'"), Var (V "v'"))
+    val (hm', hv') = (assume (mem vm' A.numerals), assume (is_tree vv'))
+    fun step_input qs = pair (pair (tuple (List.map element qs)) vm') vv'
+    fun loop qs premises phi base step =
+      let
+        val vn = Var (V "n'") val hn = assume (mem vn A.numerals)
+        val q = tuple (List.map element qs)
+        val tq = M.tree (List.map as_tree qs) q
+        val facts = List.map assume premises
+      in members (base, fn (hj, j_law) => members (step, fn (hk, k_law) => members (allInE (allInE (MKTDSArithmeticLaws.renamed numeral_recursion) hj) hk, fn (hp, law) =>
+        let
+          val p = element hp
+          val law = MKTDSArithmeticLaws.renamed (allInE (open_def law) tq)
+          fun goal u = gives_w p (pair q u) (phi u)
+          fun give u (hy, c, h) = gives_result p (pair q u) (phi u) (hy, c, h)
+          val zero_ = members (all_law j_law qs facts, fn (hy, h) => give A.pa_zero (hy, impE (allInE (andE1 law) hy) (andE1 h), andE2 h))
+          fun next (hm, ih) = members (ih, fn (hv, h) => members (all_law k_law (qs @ [hm, hv]) (facts @ [andE2 h]), fn (hy, h') =>
+            give (A.succ (element hm)) (hy, impEs (List.foldl (fn (h, th) => allInE th h) (andE2 law) [allInE T.numerals_are_trees hm, hv, hy]) [andE1 h, andE1 h'], andE2 h')))
+          val th = MKTDSArithmeticEquations.numeral_induction (V "n'", goal) zero_ next
+          val th = all_trees (qs @ [hn]) (impIs premises (allInE th hn))
+        in exInI k (typed_all (qs @ [hn]) (imps premises (gives_w vk (pair q vn) (phi vn)))) hp th end))) end
   end
 end;
