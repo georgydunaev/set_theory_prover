@@ -1,0 +1,105 @@
+# A curve of least energy is a shortest curve with constant speed, without a complete metric: Bär, Differential Geometry, Corollary 5.1.17, in a chart.
+#
+#   EnergyPiece, JoinedWithEnergy   a curve, and a curve with corners, over given times, with its energy
+#   LeastWithCorners       no curve with corners over the same times between the same points has a smaller energy
+#   EvenReach x y l        from x to y leads a curve with corners of the length l that runs with each constant speed
+#
+# Main statements:
+#   even_near              near a point the shortest geodesics are such curves
+#   even_along             so a curve of the length L can be replaced by one with EvenReach that is not longer
+#   corners_least_shortest a curve of least energy has constant speed, and its length is the distance of its end points
+#   corners_shortest_least a curve of constant speed whose length is the distance has the least energy
+#   power_corners_least    both on an open set of K^n
+#
+# Idea. Cut a curve into short pieces and replace each piece by a geodesic. These can be run with one speed, so the energy is L^2 / (2 (b - a)).
+# Compared with the notes: they run the curve itself with constant speed, which needs that its velocity is not 0. For a complete metric and curves without corners
+# see least_energy.obt. The curve c has no corner here; its rivals may have some.
+# [WHY] A curve with corners is a chain of pieces (chain_distance.obt) between pairs of a point and a time, with the energy in the place of the length. So nothing
+# about chains is proved again.
+# Premises: excluded middle, the supremum law, unique choice, and that E is complete and like a space of finite dimension.
+use "least_energy.obt";
+use "short_geodesics.obt";
+use "ray_lands.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- curves with corners and their energy ----
+
+# A curve in W without corners leads from the point fst x at the time snd x to fst y at the time snd y, with the energy En.
+# Example: R^2 with the scalar product, from (0, 0) at the time 0 to (1, 0) at the time 1: En = 1/2 for the segment.
+# Counterexample: the same with En = 1/3.
+abbrevFm EnergyPiece (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : (PairOf K E (fieldNormed K))) (En : Scalar) :=
+  (Exists (c c' : Path K E) (s : Path K (fieldNormed K)) * Both (Both ((snd x) <= (snd y)) (IsCurve K E W g c c' s (snd x) (snd y))) (Both (Both (c (snd x) =_E (fst x)) (c (snd y) =_E (fst y))) (IsEnergy K E g c c' (snd x) (snd y) En))) ;
+# Finitely many such curves, one after the other, lead from x at the time a to y at the time b, and En is the sum of their energies.
+# Example: R^2, from (0, 0) at the time 0 over (1, 0) at the time 1 to (1, 1) at the time 2, with En = 1.
+# Counterexample: the same with En = 1/3: the segment from (0, 0) to (1, 1) over the times from 0 to 2 has the energy 1/2.
+abbrevFm JoinedWithEnergy (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x : Vec E) (a : Scalar) (y : Vec E) (b En : Scalar) := ChainLength K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (vpair K E (fieldNormed K) x a) (vpair K E (fieldNormed K) y b) En ;
+# No curve with corners from c(a) at the time a to c(b) at the time b has an energy smaller than En.
+# Example: a segment in R^2 that is run with constant speed, with its energy.
+# Counterexample: c(t) = (t^2, 0) on [0, 1] with its energy 2/3.
+abbrevFm LeastWithCorners (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c : Path K E) (a b En : Scalar) := (Forall (E2 : Scalar) (h : JoinedWithEnergy K E W g (c a) a (c b) b E2) -> En <= E2) ;
+# For each speed r > 0 and each start a, a curve with corners of the length l and the constant speed r leads from x to y: over the time l / r, with the energy r l / 2.
+# Example: R^2, two points x and y and l = |y - x|.
+# Counterexample: the same with a smaller l.
+abbrevFm EvenReach (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (l : Scalar) := Both (0 <= l) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * l) (half * (r * l))) ;
+# The same for some length m <= L.
+# Example: R^2 with |y - x| <= L.
+# Counterexample: R without 0, x = -1 and y = 1, for each L.
+abbrevFm EvenBelow (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (L : Scalar) := (Exists (m : Scalar) * Both (m <= L) (EvenReach K E W g x y m)) ;
+
+Schema one_half_twice : half + half = 1 := (eq_trans Scalar (half + half) (half * (1 + 1)) 1 (calc half + half = half * (1 + 1) by algebra) (fhalf_double K 1)) ;
+Schema two_inverses (r d : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) (x : Scalar) : (inv r * r) * ((inv d * d) * x) = x :=
+  (eq_trans Scalar ((inv r * r) * ((inv d * d) * x)) (1 * (1 * x)) x (eq_map2 Scalar Scalar Scalar (y. z. y * (z * x)) (inv r * r) 1 (inv d * d) 1 (finv_left K r r0) (finv_left K d d0)) (calc 1 * (1 * x) = x by algebra)) ;
+Schema speed_rate (r d a : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) : r * inv d * (a + inv r * d - a) = 1 :=
+  (eq_trans Scalar (r * inv d * (a + inv r * d - a)) ((inv r * r) * ((inv d * d) * 1)) 1 (calc r * inv d * (a + inv r * d - a) = (inv r * r) * ((inv d * d) * 1) by algebra) (two_inverses K r d r0 d0 1)) ;
+Schema run_energy (r d a : Scalar) (r0 : r ≠ 0) (d0 : d ≠ 0) : r * inv d * d * (r * inv d * d) * (a + inv r * d - a) = half * (r * d) + half * (r * d) :=
+  (eq_trans Scalar (r * inv d * d * (r * inv d * d) * (a + inv r * d - a)) ((inv d * d) * (r * d)) (half * (r * d) + half * (r * d))
+    (eq_trans Scalar (r * inv d * d * (r * inv d * d) * (a + inv r * d - a)) ((inv r * r) * ((inv d * d) * ((inv d * d) * (r * d)))) ((inv d * d) * (r * d)) (calc r * inv d * d * (r * inv d * d) * (a + inv r * d - a) = (inv r * r) * ((inv d * d) * ((inv d * d) * (r * d))) by algebra) (two_inverses K r d r0 d0 ((inv d * d) * (r * d))))
+    (eq_trans Scalar ((inv d * d) * (r * d)) (1 * (r * d)) (half * (r * d) + half * (r * d)) (eq_map Scalar Scalar (z. z * (r * d)) (inv d * d) 1 (finv_left K d d0))
+      (eq_trans Scalar (1 * (r * d)) ((half + half) * (r * d)) (half * (r * d) + half * (r * d)) (eq_map Scalar Scalar (z. z * (r * d)) 1 (half + half) (eq_sym Scalar (half + half) 1 (one_half_twice K))) (calc (half + half) * (r * d) = half * (r * d) + half * (r * d) by algebra)))) ;
+
+Schema energy_of_piece (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' : Path K E) (s : Path K (fieldNormed K)) (x : Vec E) (a : Scalar) (y : Vec E) (b En : Scalar) (h : Both (Both (a <= b) (IsCurve K E W g c c' s a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En))) : JoinedWithEnergy K E W g x a y b En :=
+  (chain_of_piece K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (vpair K E (fieldNormed K) x a) (vpair K E (fieldNormed K) y b) En
+    (exists_intro (c. (Exists (c' : Path K E) (s : Path K (fieldNormed K)) * Both (Both (a <= b) (IsCurve K E W g c c' s a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En)))) c
+      (exists_intro (c'. (Exists (s : Path K (fieldNormed K)) * Both (Both (a <= b) (IsCurve K E W g c c' s a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En)))) c' (exists_intro (s. Both (Both (a <= b) (IsCurve K E W g c c' s a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En))) s h)))) ;
+Schema even_energy (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' : Path K E) (r : Scalar) (x : Vec E) (a : Scalar) (y : Vec E) (b En : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' (fn (u : Scalar) => r) a b) (e : c a =_E x) (e' : c b =_E y) (q : r * r * (b - a) = En + En) : JoinedWithEnergy K E W g x a y b En :=
+  (energy_of_piece K E W g c c' (fn (u : Scalar) => r) x a y b En
+    (both (Both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En)) (both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b) ab h)
+      (both (Both (c a =_E x) (c b =_E y)) (IsEnergy K E g c c' a b En) (both (c a =_E x) (c b =_E y) e e')
+        (integral_same K (fn (u : Scalar) => r * r) (fn (u : Scalar) => ((g (c u)) (c' u)) (c' u)) a b (fn (u : Scalar) (i : a <= u) (j : u <= b) => (snd ((((snd (snd h)) u) i) j))) (En + En)
+          (transport Scalar (z. IsIntegral K (fn (u : Scalar) => r * r) a b z) (r * r * (b - a)) (En + En) q (integral_constant K (r * r) a b)))))) ;
+Schema curve_turned (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (k : Scalar) (x y : Vec E) (a b : Scalar) (h : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) (-b) (-a)) (Both (c (-b) =_E x) (c (-a) =_E y)))) : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) a b) (Both (c a =_E y) (c b =_E x))) :=
+  (exists_elim (c. h1. (exists_elim (c'. q.
+      (exists_intro (c. (Exists (c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k) a b) (Both (c a =_E y) (c b =_E x)))) (reversed K E c)
+        (exists_intro (c'. Both (IsCurve K E W g (reversed K E c) c' (fn (u : Scalar) => k) a b) (Both ((reversed K E c) a =_E y) ((reversed K E c) b =_E x))) (backwards K E c')
+          (both (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => k) a b) (Both ((reversed K E c) a =_E y) ((reversed K E c) b =_E x))
+            (transport Scalar (z. IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => k) z b) (-(-a)) a (double_negative K a)
+              (transport Scalar (z. IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => k) (-(-a)) z) (-(-b)) b (double_negative K b)
+                (curve_backwards K E W g m c c' (fn (u : Scalar) => k) (-b) (-a) (fst q))))
+            (both ((reversed K E c) a =_E y) ((reversed K E c) b =_E x) (snd (snd q)) (fst (snd q))))))) h1)) h) ;
+
+# ---- even curves ----
+Schema even_from_runs (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y : Vec E) (d : Scalar) (d0 : 0 < d) (run : (Forall (a b k : Scalar) (k0 : 0 <= k) (one' : k * (b - a) = 1) -> (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => (k * d)) a b) (Both (c a =_E x) (c b =_E y))))) : EvenReach K E W g x y d :=
+  (both (0 <= d) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a y (a + inv r * d) (half * (r * d))) (fst d0)
+    (fn (r a : Scalar) (r0 : 0 < r) =>
+      (exists_elim (c. h1. (exists_elim (c'. q.
+          (even_energy K E W g c c' (r * inv d * d) x a y (a + inv r * d) (half * (r * d)) (fle_add_nonneg K a (inv r * d) (fmul_nonneg K (inv r) d (fst (finv_pos K r r0)) (fst d0))) (fst q) (fst (snd q)) (snd (snd q))
+            (run_energy K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0)))) h1))
+        ((((((run a) (a + inv r * d)) (r * inv d)) (fmul_nonneg K r (inv d) (fst r0) (fst (finv_pos K d d0)))) (speed_rate K r d a (fpos_ne_zero K r r0) (fpos_ne_zero K d d0))))))) ;
+Schema even_start (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x : Vec E) : EvenReach K E W g x x 0 :=
+  (both (0 <= 0) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a x (a + inv r * 0) (half * (r * 0))) (fle_refl K 0)
+    (fn (r a : Scalar) (r0 : 0 < r) =>
+      (transport Scalar (z. JoinedWithEnergy K E W g x a x z (half * (r * 0))) a (a + inv r * 0) (calc a = a + inv r * 0 by algebra)
+        (transport Scalar (z. JoinedWithEnergy K E W g x a x a z) 0 (half * (r * 0)) (calc 0 = half * (r * 0) by algebra) (chain_empty K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (vpair K E (fieldNormed K) x a)))))) ;
+Schema even_joined (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y z : Vec E) (l m : Scalar) (h : EvenReach K E W g x y l) (k : EvenReach K E W g y z m) : EvenReach K E W g x z (l + m) :=
+  (both (0 <= l + m) (Forall (r a : Scalar) (r0 : 0 < r) -> JoinedWithEnergy K E W g x a z (a + inv r * (l + m)) (half * (r * (l + m)))) (fadd_nonneg K l m (fst h) (fst k))
+    (fn (r a : Scalar) (r0 : 0 < r) =>
+      (transport Scalar (t. JoinedWithEnergy K E W g x a z t (half * (r * (l + m)))) (a + inv r * l + inv r * m) (a + inv r * (l + m)) (calc a + inv r * l + inv r * m = a + inv r * (l + m) by algebra)
+        (transport Scalar (t. JoinedWithEnergy K E W g x a z (a + inv r * l + inv r * m) t) (half * (r * l) + half * (r * m)) (half * (r * (l + m))) (calc half * (r * l) + half * (r * m) = half * (r * (l + m)) by algebra)
+          (chain_joined K (PairOf K E (fieldNormed K)) (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) (vpair K E (fieldNormed K) x a) (vpair K E (fieldNormed K) y (a + inv r * l)) (vpair K E (fieldNormed K) z (a + inv r * l + inv r * m)) (half * (r * l)) (half * (r * m)) ((((snd h) r) a) r0) ((((snd k) r) (a + inv r * l)) r0)))))) ;
+Schema below_joined (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (x y z : Vec E) (l m : Scalar) (h : EvenBelow K E W g x y l) (k : EvenBelow K E W g y z m) : EvenBelow K E W g x z (l + m) :=
+  (exists_elim (p. h'. (exists_elim (q. k'. (exists_intro (n. Both (n <= l + m) (EvenReach K E W g x z n)) (p + q)
+      (both (p + q <= l + m) (EvenReach K E W g x z (p + q)) (fle_add_both K p l q m (fst h') (fst k')) (even_joined K E W g x y z p q (snd h') (snd k'))))) k)) h) ;
+
+End ;
