@@ -69,6 +69,12 @@ LEFT = re.compile(r"^(docs/generated/|external/|generated/|outlines/|docs/decide
                   r".*CHANGELOG|.*REMOVED_)")
 
 
+NEXT = """  ./obelisk check --base HEAD      the checks that this change needs
+  git diff in foundations and obeliskproofassistant.github.io, which this program has corrected too
+  Commit and merge the three repositories in one step, and tell the other agents (issue 291).
+  Checks that remember results by path start again once; only the next complete run by schedule replaces what is remembered."""
+
+
 def git(repo, *arguments):
     return subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True, text=True, check=True).stdout
 
@@ -111,6 +117,7 @@ def patterns(new):
         # [WHY] `mktd1/pedestal` is also a name in the glossary; there it stands alone, in quotation marks, brackets or after `@ `.
         (re.compile(r'(?<![\w.\-:])(?<!\[\[)(?<!^@ )(?<!")mktd1/' + MKTD1, re.M), "mktd1a/"),
         (re.compile(r'(?<=")mktd1/(?!pedestal")' + MKTD1), "mktd1a/"),
+        (re.compile(r'(?<=")mktd1/(?=")'), "mktd1a/"),    # the beginning of a path, compared by a program
         (re.compile(r"(?<=program/)mktd1(?![\w.\-])"), "mktd1a"),
         (re.compile(r'((?:program"?|\bPROG|\bprog|\bPROGRAM|\bPROGRAM_DIR|HERE, "\.\.", "program")\)?\s*[,/]\s*)"mktd1"'), r'\1"mktd1a"'),
         (re.compile(r"(?<![\w.\-])mktds/(mktds_\w+)"), lambda m: f"mktds/{mktds[m[1]]}/{m[1]}" if m[1] in mktds else m[0]),
@@ -209,11 +216,33 @@ BY_HAND = {
     "tools/check_changes.py": [('PROVERS = {"mktd1": "mktd1/"', 'PROVERS = {"mktd1a": "mktd1a/"'), ("shared/libs/|mktd[13]/", "shared/libs/|mktd(1a|3)/"),
                                ("(?:mktd1|mktd3)/", "(?:mktd1a|mktd3)/"), ('{"mktd1", "shared"} & set(changed) else []', '{"mktd1a", "shared"} & set(changed) else []'),
                                ('for system in ("mktd1", "mktds") if {system, "shared"}', 'for system, folder in (("mktd1", "mktd1a"), ("mktds", "mktds")) if {folder, "shared"}')],
+    "tools/export_site.sh": [('"${system,,}"; [ "${system}" != MKTD1A ] || folder=mktd1   # program/mktd1/ (decision mktd1/two-outlines)', '"${system,,}"')],
+    "PROJECT.dev.md": [("Two folder names mislead: `program/mktd1/` holds MKTD1A, and `program/mktd1b/` the pages of another system, MKTD1B.",
+                        "`program/mktd1a/` holds MKTD1A, and `program/mktd1b/` the pages of another system, MKTD1B.")],
+    "README.md": [("`mktd1/`, `mktd2/`, `mktd3/`), plus", "`mktd1a/`, `mktd2/`, `mktd3/`), plus"),
+                  ("and `experiments/`; layout", "`cakeml/` (the checker compiled by CakeML) and `experiments/`; layout")],
+    "program/README.md": [
+        ("mktds/         MKTDS: pedestal, theorem schemes, proofs of side conditions, site/; loads proofs of base/\n",
+         "mktds/         MKTDS: pedestal/ (trusted base) basis/ (reader, schemes, sets) provability/ arithmetic/ extensions/ programs/ trees/\n"
+         "               coded/ (MKTDS inside MKTDS) site/; mktds_theorems.ML loads all; loads proofs of base/\n"),
+        ("mktd1/         MKTD1A:", "mktd1a/        MKTD1A:"), ("`base/`, `mktd1/` |", "`base/`, `mktd1a/` |"),
+        ("experiments/   kept", "cakeml/        the checkers compiled by CakeML: cakeml.dev.md\nexperiments/   kept"),
+        ("| `experiments/` | `shared/`", "| `cakeml/` | `shared/`, `obt/`, `experiments/` |\n| `experiments/` | `shared/`")],
     "tools/heap_debug.sh": [("(nbgt|base|mktd1|mktd1b", "(nbgt|base|mktd1a|mktd1b")],
     "tools/program_inventory.py": [('"mktd1" if s == "MKTD1A"', '"mktd1a" if s == "MKTD1A"'),
                                    ('("experiments/", "experiment"), ("/examples/", "tool")', '("experiments/", "experiment"), ("cakeml/", "tool"), ("/examples/", "tool")')],
     "tools/library_outlines.py": [('(REPO / SML).glob("mktds_*.ML")', '(REPO / SML).rglob("mktds_*.ML")')],
 }
+
+
+def in_latex(text, rules):
+    """The paths in a LaTeX text, where `_` is written `\\_`."""
+    def path(m):
+        plain = m[0].replace("\\_", "_")
+        for pattern, instead in rules:
+            plain = pattern.sub(instead, plain)
+        return plain.replace("_", "\\_")
+    return re.sub(r"(?<![\w./\\])(?:tools|program|mktds|mktd1)/(?:[\w./]|\\_)*\\_(?:[\w./]|\\_)*", path, text)
 
 
 def write(path, text, old):
@@ -250,6 +279,8 @@ def main():
             text = text.replace(a, b)
         for pattern, instead in rules:
             text = pattern.sub(instead, text)
+        if name.endswith(".tex"):
+            text = in_latex(text, rules)
         if name in new and name.startswith("tools/"):
             text = deeper(text, name)
         if name.endswith(".py"):
@@ -282,10 +313,13 @@ def main():
                 text = old
                 for pattern, instead in rules:
                     text = pattern.sub(instead, text)
-                write(path, text, old)
+                write(path, in_latex(text, rules) if name.endswith(".tex") else text, old)
     git(REPO, "rm", "-qf", SELF)
     git(REPO, "add", "-A")
-    print(f"{len(new)} files moved")
+    for register in ("evidence_register", "program_inventory"):    # they list the files by path, and prove nothing
+        subprocess.run([sys.executable, "-B", f"tools/reports/{register}.py"], cwd=REPO, check=True, stdout=subprocess.DEVNULL)
+    git(REPO, "add", "-A")
+    print(f"{len(new)} files moved. Next, before the commit:\n" + NEXT)
     if wrong:
         print("To be done by hand:\n  " + "\n  ".join(wrong))
     return 1 if wrong else 0
