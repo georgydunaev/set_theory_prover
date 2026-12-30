@@ -9,7 +9,7 @@
 #   radial_estimate        g(w, v)^2 <= g(L(w), L(w)) g(v, v), for the derivative L of exp_p at v
 #   radius_grows_less      r(b) - r(a) <= l(b) - l(a)
 #
-# Compared with the notes: texts/ has no integral, so the length is a function l with the slope s (increasing.obt). The notes choose the part of the curve
+# Compared with the notes: the length is a function l with the slope s (increasing.obt), a primitive of the speed as in ../analysis/integral.obt. The notes choose the part of the curve
 # between p and the sphere of radius r and get L >= r - 0; here it is the estimate for the part from a to b, on which the curve does not meet p.
 # Premises: excluded middle, the supremum law, unique choice, that E is complete and like a space of finite dimension, and that g(x) is not negative.
 use "gauss_lemma.obt";

@@ -13,7 +13,7 @@
 #   riemannian_distance_*  the distance exists for points joined by a curve, d(p, p) = 0, d >= 0, symmetry and the triangle inequality (Theorem 5.1.8 b, c)
 #
 # Compared with the notes: pieces are of the class C^1 with a Lipschitz derivative, and the speed is Lipschitz; this holds for smooth curves with c' never 0.
-# Open: d(p, q) > 0 for different points (5.1.8 a). By distance_positive it needs a function that grows by at most the length of each curve, see Corollary 5.1.7.
+# That d(p, q) > 0 for different points (5.1.8 a) is proved in riemannian_distance.obt.
 # Premises: excluded middle, the supremum law, unique choice for the existence of integrals.
 use "metric_inverse.obt";
 use "../analysis/integral_schwarz.obt";

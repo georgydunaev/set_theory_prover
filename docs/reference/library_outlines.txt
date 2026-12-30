@@ -308,6 +308,8 @@ differential_geometry/gauss_lemma | The Gauss lemma
 differential_geometry/increasing | Functions with a slope that is not negative
 differential_geometry/radial_length | Lengths of curves near a point
 differential_geometry/curve_length | Length, energy and distance
+differential_geometry/metric_lower_bound | A lower bound for a Riemannian metric
+differential_geometry/riemannian_distance | The Riemannian distance is a metric
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
