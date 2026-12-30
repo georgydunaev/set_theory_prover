@@ -118,7 +118,7 @@ struct
     ("a disjunction of guarded conditions", reads "member definition ReadEither (A B : Class) (z : Class) := (Or (In z A) (In z B));\n"),
     ("a disjunction with one unguarded side", fails "proper-class" "member definition ReadHalf (A : Class) (z : Class) := (Or (In z A) (Id Class A A));\n"),
     (* a proof of False, when the parameter was a constant: Trick (True, _) unfolded to the first component of %1 *)
-    ("a file names a parameter as a constant", fails "%1" "definition ReadTrick (p : (Sigma (A : Prop) * A)) : Prop := (fst %1);\n"),
+    ("a file names a parameter as a constant", fails "unexpected character %" "definition ReadTrick (p : (Sigma (A : Prop) * A)) : Prop := (fst %1);\n"),
     ("a file declares the name of a parameter", fails "%1" "constant %1 : Class;\nterm theorem read_percent : (Id Class %1 %1) := (refl %1);\n"),
     ("no type", fails "Prop or Class" "definition ReadNone (A : Class) := A;\n"),
     ("a class with a parameter that is no class", fails "member definition" "definition ReadF (P : Prop) : Class := EmptySet;\n"),
