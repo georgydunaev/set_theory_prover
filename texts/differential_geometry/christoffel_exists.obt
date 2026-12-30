@@ -50,7 +50,11 @@ Schema place_derivative (E : NormedSpace K) (V : Sets (Vec E))
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) N M)
     (v w : Vec E)
-    : IsDerivativeField K E (fieldNormed K) V (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) N (formPlace K E v w)) (fn (x : Vec E) => mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) (M ((formPlace K E v w) x)) (placeMoves K E)) :=
+    : IsDerivativeField K E (fieldNormed K) V
+      (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) N (formPlace K E v w))
+      (fn (x : Vec E) =>
+         mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) (M ((formPlace K E v w) x))
+           (placeMoves K E)) :=
   (chain_field K E
     (normedProduct K (normedProduct K E E) E)
     (fieldNormed K)
@@ -91,7 +95,10 @@ Schema field_value_smooth (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLik
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) N M)
     (v w : Vec E) (c : Vec (normedProduct K (normedProduct K E E) E))
-    : IsSmooth K E (fieldNormed K) V (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) (along K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K) M c) (formPlace K E v w)) :=
+    : IsSmooth K E (fieldNormed K) V
+      (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+         (along K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+            M c) (formPlace K E v w)) :=
   (fn (k : Nat) =>
     (place_value_class K E V hE o v w k
       (along K
@@ -135,7 +142,8 @@ Schema first_form_class (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLike 
     (fn (v : Vec E) => (((snd (fst m)) v) w) k)) ;
 Schema total_form_smooth (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLike K E) (o : IsNormOpen K E V)
     (g : (Pi (x u w : Vec E) -> Scalar)) (m : IsMetric K E V g)
-    : IsSmooth K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) :=
+    : IsSmooth K (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+      (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) :=
   (fn (k : Nat) =>
     (evaluated_class K (normedProduct K E E) E (fieldNormed K)
       (snd (snd (finite_like_product K E E hE hE)))
@@ -202,7 +210,9 @@ abbrevFm FormFieldsSmooth (E : NormedSpace K) (V : Sets (Vec E)) (dg : (Pi (x u 
 abbrevFm IsFormDerivative (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar))
     (dg : (Pi (x u v w : Vec E) -> Scalar)) := Both (FormFields K E V g dg) (FormFieldsSmooth K E V dg) ;
 Schema total_at_place (E : NormedSpace K) (g : (Pi (x u w : Vec E) -> Scalar)) (v w : Vec E)
-    : Id (Fun K E (fieldNormed K)) (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) (totalForm K E g) (formPlace K E v w)) (formValue K E g v w) :=
+    : Id (Fun K E (fieldNormed K))
+      (mapAfter K E (normedProduct K (normedProduct K E E) E) (fieldNormed K) (totalForm K E g) (formPlace K E v w))
+      (formValue K E g v w) :=
   refl (formValue K E g v w) ;
 
 # The family of maps u to M ((x, v), w) ((u, 0), 0): changeOfForm for fixed v and w, written as a composition of maps.
@@ -230,12 +240,15 @@ Schema moved_value (E S : NormedSpace K) (M : MapField K S S (fieldNormed K)) (P
 Schema change_field_of (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (v w : Vec E)
-    : Id (MapField K E E (fieldNormed K)) (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E)) (changeField K E (changeOfForm K E M) v w) :=
+    : Id (MapField K E E (fieldNormed K))
+      (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E))
+      (changeField K E (changeOfForm K E M) v w) :=
   refl (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E)) ;
 Schema field_moved (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (v w : Vec E)
-    : Id (MapField K E E (fieldNormed K)) (fieldAtPlace K E M v w) (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E)) :=
+    : Id (MapField K E E (fieldNormed K)) (fieldAtPlace K E M v w)
+      (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E)) :=
   moved_field K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) ;
 Schema field_at_place (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
@@ -265,12 +278,15 @@ abbrevTerm valueAtPlace (E : NormedSpace K)
 Schema value_moved (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (u v w : Vec E)
-    : Id (Fun K E (fieldNormed K)) (valueAtPlace K E M u v w) (movedValue K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) u) :=
+    : Id (Fun K E (fieldNormed K)) (valueAtPlace K E M u v w)
+      (movedValue K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) u) :=
   moved_value K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) u ;
 Schema change_value_of (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (u v w : Vec E)
-    : Id (Fun K E (fieldNormed K)) (movedValue K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) u) (changeValue K E (changeOfForm K E M) u v w) :=
+    : Id (Fun K E (fieldNormed K))
+      (movedValue K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E) u)
+      (changeValue K E (changeOfForm K E M) u v w) :=
   (eq_map (MapField K E E (fieldNormed K)) (Fun K E (fieldNormed K)) (D. atDirection K E D u)
     (movedField K E (normedProduct K (normedProduct K E E) E) M (formPlace K E v w) (placeMoves K E))
     (changeField K E (changeOfForm K E M) v w)
@@ -296,7 +312,8 @@ Schema same_field_of (E : NormedSpace K) (V : Sets (Vec E)) (f f' : Fun K E (fie
     (transport (Fun K E (fieldNormed K)) (z. IsDerivativeField K E (fieldNormed K) V z D) f f' e d)) ;
 Schema change_is_derivative (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar))
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
-    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
+    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+       (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
     : FormFields K E V g (changeOfForm K E M) :=
   (fn (v w : Vec E) =>
     (same_field_of K E V
@@ -314,7 +331,8 @@ Schema change_is_derivative (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u
 Schema change_is_smooth (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLike K E) (o : IsNormOpen K E V)
     (g : (Pi (x u w : Vec E) -> Scalar)) (m : IsMetric K E V g)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
-    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
+    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+       (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
     : FormFieldsSmooth K E V (changeOfForm K E M) :=
   (fn (u v w : Vec E) (k : Nat) =>
     (class_of_same_map K E (fieldNormed K) V k (valueAtPlace K E M u v w)
@@ -337,13 +355,18 @@ Schema form_derivative_is (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w
 Schema has_derivative_from (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLike K E) (o : IsNormOpen K E V)
     (g : (Pi (x u w : Vec E) -> Scalar)) (m : IsMetric K E V g)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K))
-    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
+    (d : IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+       (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M)
     : FormHasDerivative K E V g :=
   (form_derivative_is K E V g (changeOfForm K E M) (change_is_derivative K E V g M d)
     (change_is_smooth K E V hE o g m M d)) ;
 Schema total_has_derivative (E : NormedSpace K) (V : Sets (Vec E)) (hE : FiniteLike K E) (o : IsNormOpen K E V)
     (g : (Pi (x u w : Vec E) -> Scalar)) (m : IsMetric K E V g)
-    : (Exists (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (fieldNormed K)) * IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M) :=
+    :
+      (Exists
+         (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E)
+            (fieldNormed K)) * IsDerivativeField K (normedProduct K (normedProduct K E E) E) (fieldNormed K)
+         (cylinder K (normedProduct K E E) E (cylinder K E E V)) (totalForm K E g) M) :=
   (exists_elim
     (M. d. (exists_intro
         (M. (IsDerivativeField K
@@ -385,7 +408,13 @@ Schema same_changes (E : NormedSpace K) (V : Sets (Vec E)) (o : IsNormOpen K E V
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema change_symmetric (x : Vec E) (i : V x) (u v w : Vec E) : (((dg x) u) v) w = (((dg x) u) w) v :=
@@ -497,13 +526,21 @@ abbrevTerm lowered (E : NormedSpace K) (dg : (Pi (x u v w : Vec E) -> Scalar)) (
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema lowered_adds (x : Vec E) (i : V x) (u v a b : Vec E)
     : (lowered K E dg x u v) (a +_E b) = (lowered K E dg x u v) a + (lowered K E dg x u v) b :=
   calc (lowered K E dg x u v) (a +_E b)
-    = half3 K ((((dg x) u) v) a + (((dg x) u) v) b) ((((dg x) v) u) a + (((dg x) v) u) b) (gadd (vecs (fieldNormed K)) ((fn (u' : Vec E) => (((dg x) u') u) v) a) ((fn (u' : Vec E) => (((dg x) u') u) v) b))
+    = half3 K ((((dg x) u) v) a + (((dg x) u) v) b) ((((dg x) v) u) a + (((dg x) v) u) b)
+      (gadd (vecs (fieldNormed K)) ((fn (u' : Vec E) => (((dg x) u') u) v) a)
+         ((fn (u' : Vec E) => (((dg x) u') u) v) b))
         by (same_half3 K ((((dg x) u) v) (a +_E b)) ((((dg x) v) u) (a +_E b)) ((((dg x) (a +_E b)) u) v)
           ((((dg x) u) v) a + (((dg x) u) v) b)
           ((((dg x) v) u) a + (((dg x) v) u) b)
@@ -554,7 +591,9 @@ Schema lowered_symmetric (x : Vec E) (i : V x) (u v w : Vec E)
 Schema lowered_adds_first (x : Vec E) (i : V x) (v w a b : Vec E)
     : (lowered K E dg x (a +_E b) v) w = (lowered K E dg x a v) w + (lowered K E dg x b v) w :=
   calc (lowered K E dg x (a +_E b) v) w
-    = half3 K (gadd (vecs (fieldNormed K)) ((fn (u : Vec E) => (((dg x) u) v) w) a) ((fn (u : Vec E) => (((dg x) u) v) w) b)) ((((dg x) v) a) w + (((dg x) v) b) w) ((((dg x) w) a) v + (((dg x) w) b) v)
+    = half3 K
+      (gadd (vecs (fieldNormed K)) ((fn (u : Vec E) => (((dg x) u) v) w) a) ((fn (u : Vec E) => (((dg x) u) v) w) b))
+      ((((dg x) v) a) w + (((dg x) v) b) w) ((((dg x) w) a) v + (((dg x) w) b) v)
         by (same_half3 K ((((dg x) (a +_E b)) v) w) ((((dg x) v) (a +_E b)) w) ((((dg x) w) (a +_E b)) v)
           (gadd (vecs (fieldNormed K))
             ((fn (u : Vec E) => (((dg x) u) v) w) a)
@@ -669,7 +708,13 @@ abbrevTerm symbols (E : NormedSpace K) (dg : (Pi (x u v w : Vec E) -> Scalar))
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema symbol_value (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T) (x : Vec E)
@@ -690,7 +735,13 @@ Schema form_scales (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w : Vec 
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema symbols_adds (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T) (x : Vec E)
@@ -748,7 +799,8 @@ Schema symbols_linear_first (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -
     (x : Vec E) (i : V x) (v : Vec E) : IsLinear K E E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) :=
   (both
     (Forall (x' y : Vec E) ->
-      (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (x' +_E y) =_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) x' +_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) y)
+      (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (x' +_E y) =_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v)
+        x' +_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) y)
     (Forall (c : Scalar) (x' : Vec E) ->
       (fn (u : Vec E) => (((symbols K E dg T) x) u) v) (c x') =_E c \Scaling_E (fn (u : Vec E) => (((symbols K E dg T) x) u) v) x')
     (fn (p q : Vec E) => symbols_adds K E V o g m dg d T t x i v p q)
@@ -854,7 +906,13 @@ Schema derivative_other_map (E : NormedSpace K) (f : Fun K E (fieldNormed K)) (x
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema symbols_metric_value (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T)
@@ -896,7 +954,13 @@ abbrevFm HasSmoothSymbols (E : NormedSpace K) (V : Sets (Vec E)) (g : (Pi (x u w
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V)) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E V g)) (dg : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (d : (IsFormDerivative K E V g dg)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (V : (Sets (el (vecs E)))) (o : (IsNormOpen K E V))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E V g))
+  (dg :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (d : (IsFormDerivative K E V g dg)) ;
 open normed_signs K ;
 
 Schema symbols_exist (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E)) (t : Raises K E V g T)
@@ -908,14 +972,10 @@ Schema symbols_exist (T : (Pi (x : Vec E) (f : Fun K E (fieldNormed K)) -> Vec E
       (IsConnectionMap K E V (symbols K E dg T))
       (LeviCivitaIn K E V g (symbols K E dg T))
       (symbols_connection K E V o g m dg d T t)
-      (both (IsMetric K E V g)
-        (Both (IsTorsionFree K E V (symbols K E dg T)) (IsMetricConnection K E V g (symbols K E dg T)))
-        m
-        (both
-          (IsTorsionFree K E V (symbols K E dg T))
-          (IsMetricConnection K E V g (symbols K E dg T))
-          (symbols_torsion_free K E V o g m dg d T t)
-          (symbols_metric K E V o g m dg d T t))))) ;
+      (proof show (Both (IsMetric K E V g) (Both (IsTorsionFree K E V (symbols K E dg T)) (IsMetricConnection K E V g (symbols K E dg T))))
+ by m
+ and (symbols_torsion_free K E V o g m dg d T t)
+ and (symbols_metric K E V o g m dg d T t) qed))) ;
 
 End ;
 

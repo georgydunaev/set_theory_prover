@@ -144,8 +144,17 @@ local
     if NBGTPedestal.concl (NBGTProof.replay pr) = NBGTProof.concl pr then ()
     else raise Fail ("NBGT.nbgt: proof replay mismatch for " ^ name)) NBGTTheorems.proofs
   val nbgt_source = NBGTPrint.source_file NBGTTheorems.proofs
+  (* where the signs lead (shared/html/sign_links.ML) *)
+  val signs =
+    let val {signs, quantifiers, exists} = SignLinks.class_signs {connective = SignLinks.abbreviated, forall_in = "", forall_sets = "", exists_in = ""}
+    in SignLinks.link
+         {signs = signs @ [(s_bin_inter, "n+", MarkedSigns.Entry "inter", "intersection"), (s_complement, "compl ", MarkedSigns.Entry "compl", "complement"),
+                          (s_times, "*", MarkedSigns.Entry "cross_v", "product with the universal class")], quantifiers = quantifiers, exists = exists,
+          names = fn "E" => SOME "mem_rel" | "V" => SOME "universal_class" | "U" => SOME "universe" | w => SOME w,
+          constants = ["E", "V"], brackets = {class = "", pair = "upair", single = "singleton", image = "image"}}
+    end
 in
-  val _ = publish_labelled NBGTTheorems.discouraged {system = nameNBGT, generator = generator, source = "program/nbgt/",
+  val _ = publish_labelled signs NBGTTheorems.discouraged {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    source_text = SOME nbgt_source,
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
                    articles = ["syntax", "rules", "model"],

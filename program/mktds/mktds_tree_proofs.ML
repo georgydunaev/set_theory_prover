@@ -223,7 +223,7 @@ struct
           | on_bind _ _ = raise MKTDS "on_bind"
         fun on_other e = result (refl vc) e (junk_is_tree, fn _ => no_free [] [sy_] vx junk)
         val step = member sx (by_shape sx (p vc) on_tree on_app on_bind on_other)
-        val every = impE (allE whole Model.part_induction) (allSetI x (allSetE (allSetI c (allI w (impIs (List.map concl [h1, h2, h3]) step))) (set_ vx)))
+        val every = impE (allE whole MKTDSSetInduction.part_induction) (allSetI x (allSetE (allSetI c (allI w (impIs (List.map concl [h1, h2, h3]) step))) (set_ vx)))
       in allSetI c (impE (class_elim z (p vz) vc) (allSetE every (set_ vc))) end
     fun part_tree sc = andE1 (allSetE part_facts sc)
     fun part_absent sc sx no = impE (allSetE (andE2 (allSetE part_facts sc)) sx) no

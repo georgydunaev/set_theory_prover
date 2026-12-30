@@ -95,7 +95,8 @@ Schema vector_length (complete : SupremumLaw K) (uc : AllUniqueChoice K) (q : Sc
     (rt. t. (exists_intro (s. Both (0 <= s) (s * s = q)) (rt 0)
         (both (0 <= rt 0) (rt 0 * rt 0 = q) (fst (t 0)) (eq_trans Scalar (rt 0 * rt 0) (|q|) q (snd (t 0)) (fabs_of_nonneg K q q0)))))
     (root_function em K complete ((uc (fieldNormed K)) (fieldNormed K)) (fn (t : Scalar) => q))) ;
-Schema reached_with (complete : SupremumLaw K) (uc : AllUniqueChoice K) (b : (Pi (v w : Vec E) -> Scalar)) (f : Fun K E E) (x : Vec E) (d : Scalar) (v : Vec E)
+Schema reached_with (complete : SupremumLaw K) (uc : AllUniqueChoice K) (b : (Pi (v w : Vec E) -> Scalar))
+  (f : Fun K E E) (x : Vec E) (d : Scalar) (v : Vec E)
     (n : 0 <= (b v) v) (y : f v =_E x) (sd : (Forall (s : Scalar) (s0 : 0 <= s) (q : s * s = (b v) v) -> s <= d))
     : (Exists (v : Vec E) (s : Scalar) * Both (Both (0 <= s) (s * s = (b v) v)) (Both (s <= d) (f v =_E x))) :=
   (exists_intro (v. (Exists (s : Scalar) * Both (Both (0 <= s) (s * s = (b v) v)) (Both (s <= d) (f v =_E x)))) v
@@ -125,7 +126,13 @@ Schema reached_near (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : AllUn
     (h : IsRadialChart K E g p f log D I U V R r) (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d)
     : (Exists (v : Vec E) (s : Scalar) * Both (Both (0 <= s) (s * s = ((g p) v) v)) (Both (s <= d) (f v =_E x))) :=
   (exists_elim
-    (F. y. ((fn (fr : F x < R) => ((fn (z : Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x))) => reached_at em K E complete hE uc W g p m n f log D I U V R r h x d j (F x) (fst fr) (fst (snd z)) (snd (snd z)) (fst (((fst (regular_maps K E E U V f log D I (fst (fst h)))) x) (fst z))) (snd (((fst (regular_maps K E E U V f log D I (fst (fst h)))) x) (fst z)))) (((snd (snd (snd y))) x) fr)))
+    (F. y.
+       ((fn (fr : F x < R) =>
+           ((fn (z : Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x))) =>
+               reached_at em K E complete hE uc W g p m n f log D I U V R r h x d j (F x) (fst fr) (fst (snd z))
+                 (snd (snd z)) (fst (((fst (regular_maps K E E U V f log D I (fst (fst h)))) x) (fst z)))
+                 (snd (((fst (regular_maps K E E U V f log D I (fst (fst h)))) x) (fst z))))
+              (((snd (snd (snd y))) x) fr)))
         (near_by_radius em K E W (g p) g p f log U V R (half * (R - d)) F (fst y) (snd y) x d j (snd (room_below em K E R d l)))))
     (radius_function em K E complete hE uc W g p m n f log D I U V R r h (half * (R - d)) (fst (room_below em K E R d l)))) ;
 
@@ -143,30 +150,28 @@ Schema short_from_chart (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : A
     (h : IsRadialChart K E g p f log D I U V R r)
     (ray : (Forall (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (q : s * s = ((g p) v) v) -> CurvePiece K E W g p (f v) s))
     : HasShortGeodesics K E W g p f U R :=
-  (both
-    (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (q : s * s = ((g p) v) v) ->
-      Both (U v) (Both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s)))
-    (Both
+  proof show (Both (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (q : s * s = ((g p) v) v) ->
+      Both (U v) (Both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s))) (Both
       (Forall (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) ->
         (Exists (v : Vec E) (s : Scalar) * Both (Both (0 <= s) (s * s = ((g p) v) v)) (Both (s <= d) (f v =_E x))))
       (Forall (v w : Vec E) (s t : Scalar) (a : Both (0 <= s) (s * s = ((g p) v) v)) (b : Both (0 <= t) (t * t = ((g p) w) w)) (k : s < R)
-          (l : t < R) (e : f v =_E f w) -> v =_E w))
-    (fn (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (q : s * s = ((g p) v) v) =>
-      ((fn (u : U v) => both (U v) (Both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s)) u (both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s) (((((ray v) u) s) s0) q) (attained_distance em K E W g p (f v) s (((((ray v) u) s) s0) q) (fn (d : Scalar) (j : JoinedByCurve K E W g p (f v) d) => no_shorter_chain em K E complete hE uc W g p m n f log D I U V R r h v u s s0 (fst l) q d j))))
+          (l : t < R) (e : f v =_E f w) -> v =_E w)))
+ by (fn (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (q : s * s = ((g p) v) v) =>
+      ((fn (u : U v) =>
+          both (U v) (Both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s)) u
+            (both (CurvePiece K E W g p (f v) s) (RiemannianDistance K E W g p (f v) s) (((((ray v) u) s) s0) q)
+               (attained_distance em K E W g p (f v) s (((((ray v) u) s) s0) q)
+                  (fn (d : Scalar) (j : JoinedByCurve K E W g p (f v) d) =>
+                     no_shorter_chain em K E complete hE uc W g p m n f log D I U V R r h v u s s0 (fst l) q d j))))
         (fst (chart_vector em K E g p f log D I U V R r h v s s0 l q))))
-    (both
-      (Forall (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) ->
-        (Exists (v : Vec E) (s : Scalar) * Both (Both (0 <= s) (s * s = ((g p) v) v)) (Both (s <= d) (f v =_E x))))
-      (Forall (v w : Vec E) (s t : Scalar) (a : Both (0 <= s) (s * s = ((g p) v) v)) (b : Both (0 <= t) (t * t = ((g p) w) w)) (k : s < R)
-          (l : t < R) (e : f v =_E f w) -> v =_E w)
-      (fn (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) =>
+ and (fn (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) =>
         reached_near em K E complete hE uc W g p m n f log D I U V R r h x d l j)
-      (fn (v w : Vec E) (s t : Scalar) (a : Both (0 <= s) (s * s = ((g p) v) v)) (b : Both (0 <= t) (t * t = ((g p) w) w)) (k : s < R)
+ and (fn (v w : Vec E) (s t : Scalar) (a : Both (0 <= s) (s * s = ((g p) v) v)) (b : Both (0 <= t) (t * t = ((g p) w) w)) (k : s < R)
           (l : t < R) (e : f v =_E f w) =>
         (eq_trans (Vec E) v (log (f v)) w
           (eq_sym (Vec E) (log (f v)) v (snd (chart_vector em K E g p f log D I U V R r h v s (fst a) k (snd a))))
           (eq_trans (Vec E) (log (f v)) (log (f w)) w (eq_map (Vec E) (Vec E) (z. log z) (f v) (f w) e)
-            (snd (chart_vector em K E g p f log D I U V R r h w t (fst b) l (snd b)))))))) ;
+            (snd (chart_vector em K E g p f log D I U V R r h w t (fst b) l (snd b)))))) qed ;
 
 # ---- the exponential map gives a radial chart ----
 
@@ -207,14 +212,22 @@ Schema chart_from_parts (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (f log 
     (ball : (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x))
     (rb : (Forall (v : Vec E) (u : U v) (n : v ≠_E 0_E) -> RadialBound K E g p v (f v) (D v)))
     : IsRadialChart K E g p f log D I U V R r :=
-  (both (Both (RegularInverse K E E U V f log D I) (Both (U 0_E) (f 0_E =_E p)))
-    (Both (Both (Both (0 < R) (0 < r)) (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (b : ((g p) v) v <= s * s) -> Both (U v) (|f v -_E p|_E < r)))
-      (Both (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x) (Forall (v : Vec E) (u : U v) (n : v ≠_E 0_E) -> RadialBound K E g p v (f v) (D v))))
-    (both (RegularInverse K E E U V f log D I) (Both (U 0_E) (f 0_E =_E p)) ri z)
-    (both (Both (Both (0 < R) (0 < r)) (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (b : ((g p) v) v <= s * s) -> Both (U v) (|f v -_E p|_E < r)))
-      (Both (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x) (Forall (v : Vec E) (u : U v) (n : v ≠_E 0_E) -> RadialBound K E g p v (f v) (D v)))
-      (both (Both (0 < R) (0 < r)) (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (b : ((g p) v) v <= s * s) -> Both (U v) (|f v -_E p|_E < r)) (both (0 < R) (0 < r) R0 r0) small)
-      (both (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x) (Forall (v : Vec E) (u : U v) (n : v ≠_E 0_E) -> RadialBound K E g p v (f v) (D v)) ball rb))) ;
+  proof
+    show
+      (Both (Both (RegularInverse K E E U V f log D I) (Both (U 0_E) (f 0_E =_E p)))
+         (Both
+            (Both (Both (0 < R) (0 < r))
+               (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (b : ((g p) v) v <= s * s) -> Both (U v)
+                  (|f v -_E p|_E < r)))
+      (Both (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x)
+         (Forall (v : Vec E) (u : U v) (n : v ≠_E 0_E) -> RadialBound K E g p v (f v) (D v)))))
+ by (both (RegularInverse K E E U V f log D I) (Both (U 0_E) (f 0_E =_E p)) ri z)
+ and
+   (both (Both (0 < R) (0 < r))
+      (Forall (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < R) (b : ((g p) v) v <= s * s) -> Both (U v)
+         (|f v -_E p|_E < r)) (both (0 < R) (0 < r) R0 r0) small)
+ and ball
+ and rb qed ;
 Schema radial_chart (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (f log : Fun K E E) (D I : MapField K E E E) (U V : Sets (Vec E))
     (ri : RegularInverse K E E U V f log D I) (u0 : U 0_E) (f0 : f 0_E =_E p) (C : Scalar) (C0 : 0 <= C)
     (low : (Forall (v : Vec E) -> |v|_E * |v|_E <= C * ((g p) v) v))
@@ -309,7 +322,9 @@ Schema short_with (low : BoundedBelowNear K E W g p) (GG : (Pi (x t u v : Vec E)
 
 # 5.1.7 and 5.1.10 to 5.1.12: near p the geodesics from p are the shortest curves, and the distance from p is the length of the vector in normal coordinates
 Schema short_geodesics (low : BoundedBelowNear K E W g p)
-    : (Exists (U : Sets (Vec E)) * Both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p)) (Exists (R : Scalar) * Both (0 < R) (HasShortGeodesics K E W g p (fromPoint K E xp p) U R))) :=
+    :
+      (Exists (U : Sets (Vec E)) * Both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p))
+         (Exists (R : Scalar) * Both (0 < R) (HasShortGeodesics K E W g p (fromPoint K E xp p) U R))) :=
   (exists_elim
     (GG. d. (exists_elim
         (D. n. (exists_elim
@@ -317,11 +332,17 @@ Schema short_geodesics (low : BoundedBelowNear K E W g p)
                 (V. v. (exists_elim
                     (log. j. (exists_elim
                         (I. ri. (exists_intro
-                            (U. Both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p)) (Exists (R : Scalar) * Both (0 < R) (HasShortGeodesics K E W g p (fromPoint K E xp p) U R)))
+                            (U.
+                               Both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p))
+                                 (Exists (R : Scalar) * Both (0 < R)
+                                    (HasShortGeodesics K E W g p (fromPoint K E xp p) U R)))
                             U
-                            (both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p)) (Exists (R : Scalar) * Both (0 < R) (HasShortGeodesics K E W g p (fromPoint K E xp p) U R))
+                            (both (Within (Vec E) U (ExpSet K E W (acceleration K E G) p))
+                               (Exists (R : Scalar) * Both (0 < R)
+                                  (HasShortGeodesics K E W g p (fromPoint K E xp p) U R))
                               (snd (fst u))
-                              (short_with em K E complete hE B uc W o G k g lc pos p ip xp ie sx low GG d log D I U V (fst (fst u)) (snd (fst u)) (fst ri)))))
+                              (short_with em K E complete hE B uc W o G k g lc pos p ip xp ie sx low GG d log D I U V
+                                 (fst (fst u)) (snd (fst u)) (fst ri)))))
                         j))
                     v))
                 (snd u)))
@@ -331,7 +352,8 @@ Schema short_geodesics (low : BoundedBelowNear K E W g p)
           p
           ip
           (fromPoint K E xp p)
-          (both (IsExpMap K E W (acceleration K E G) p (fromPoint K E xp p)) (IsSmooth K E E (ExpSet K E W (acceleration K E G) p) (fromPoint K E xp p))
+          (both (IsExpMap K E W (acceleration K E G) p (fromPoint K E xp p))
+             (IsSmooth K E E (ExpSet K E W (acceleration K E G) p) (fromPoint K E xp p))
             (ie p)
             (from_point_smooth em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) xp sx p)))))
     (symbol_derivative_exists K E hE W o G k)) ;
@@ -349,8 +371,13 @@ Schema power_short_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUniqu
     (pos : IsPositive K (normedPower K n) W g) (p : Vec (normedPower K n)) (ip : W p)
     (xp : Fun K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n))
     (ie : IsExponential K (normedPower K n) W (acceleration K (normedPower K n) G) xp)
-    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n) (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
-    : (Exists (U : Sets (Vec (normedPower K n))) * Both (Within (Vec (normedPower K n)) U (ExpSet K (normedPower K n) W (acceleration K (normedPower K n) G) p)) (Exists (R : Scalar) * Both (0 < R) (HasShortGeodesics K (normedPower K n) W g p (fromPoint K (normedPower K n) xp p) U R))) :=
+    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)
+       (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
+    :
+      (Exists (U : Sets (Vec (normedPower K n))) * Both
+         (Within (Vec (normedPower K n)) U (ExpSet K (normedPower K n) W (acceleration K (normedPower K n) G) p))
+         (Exists (R : Scalar) * Both (0 < R)
+            (HasShortGeodesics K (normedPower K n) W g p (fromPoint K (normedPower K n) xp p) U R))) :=
   (short_geodesics em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W o G k g lc pos p ip xp ie sx
     (power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W o g (fst lc) pos p ip)) ;
 

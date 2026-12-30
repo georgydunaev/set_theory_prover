@@ -155,9 +155,14 @@ def separate_names(place, statements, symbols):
         raise SystemExit(f"library_outlines: {place}: a rule, axiom or theorem has the name of a symbol: {', '.join(shared)}")
 
 
+def comment_span(body):
+    """A line of a comment, as outline_comment_span (program/shared/html/html_common.ML) writes it; body: HTML."""
+    return f'<span class="ol-comment"># {body}</span>\n'
+
+
 def comment(text):
     link = lambda m: f'<a href="{m[0]}" target="_blank" rel="noopener">{m[0]}</a>'
-    return f'<span class="ol-comment">{URL.sub(link, html.escape(text))}</span>\n'
+    return comment_span(URL.sub(link, html.escape(text[1:].removeprefix(" "))))
 
 
 def use_line(shown, name):
@@ -226,6 +231,8 @@ class Outlines:
 
         def link(m):
             symbol = html.unescape(m[1])
+            if symbol.startswith("site:"):      # a sign of the judgements: MarkedSigns.page_prefix
+                return f'<a href="../{html.escape(symbol[5:])}"{m[2]}>{m[3]}</a>'
             if symbol in scope:
                 folder, row = scope[symbol]
                 address = f"#{html.escape(row)}" if folder == library.folder else f"../{folder}/outline.html#{html.escape(row)}"
@@ -250,7 +257,7 @@ class Outlines:
                        "".join("  " + comment(n) for n in examples))
             if symbol in laws and self.symbols[path][symbol] == here[row]:     # the row that declares it, not its computation rules
                 links = ", ".join(f'<a href="#{html.escape(here[law][1])}">{html.escape(law)}</a>' for law in laws[symbol])
-                out.append(f'  <span class="ol-comment"># defining law{"s" if len(laws[symbol]) > 1 else ""}: {links}</span>\n')
+                out.append("  " + comment_span(f'defining law{"s" if len(laws[symbol]) > 1 else ""}: {links}'))
             if row in proofs:
                 first, last = proofs[row]
                 out.append(f'<span class="ol-proof">Proof. <a class="ol-dots" href="{page}#L{first}" data-last="L{last}" title="Show the proof">'

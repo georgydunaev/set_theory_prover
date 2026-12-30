@@ -267,7 +267,9 @@ End ;
 # (p - q) = ((p - q) - s) + s
 Schema group_sub_add (G : AbelianGroup) (u : (el G)) (s : (el G)) : (Id (el G) (gadd G (gadd G u (gneg G s)) s) u) :=
   (eq_trans (el G) (gadd G (gadd G u (gneg G s)) s) (gadd G u (gadd G (gneg G s) s)) u (gassoc G u (gneg G s) s)
-    (eq_trans (el G) (gadd G u (gadd G (gneg G s) s)) (gadd G u (gzero G)) u (eq_map (el G) (el G) (t. (gadd G u t)) (gadd G (gneg G s) s) (gzero G) (gneg_left G s)) (group_zero_right G u))) ;
+    (eq_trans (el G) (gadd G u (gadd G (gneg G s) s)) (gadd G u (gzero G)) u
+       (eq_map (el G) (el G) (t. (gadd G u t)) (gadd G (gneg G s) s) (gzero G) (gneg_left G s))
+       (group_zero_right G u))) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -499,12 +501,11 @@ Schema below_three (a b c : Scalar) (i : 0 < a) (j : 0 < b) (k : 0 < c)
   (exists_elim
     (n. h. (exists_elim
         (m. l. (exists_intro (m. BelowThree K a b c m) m
-            (both (0 < m)
-              (Both (m <= a) (Both (m <= b) (m <= c)))
-              (fst l)
-              (both (m <= a) (Both (m <= b) (m <= c))
-                (fle_trans K m n a (fst (snd l)) (fst (snd h)))
-                (both (m <= b) (m <= c) (fle_trans K m n b (fst (snd l)) (snd (snd h))) (snd (snd l)))))))
+            (proof show (Both (0 < m) (Both (m <= a) (Both (m <= b) (m <= c))))
+ by (fst l)
+ and (fle_trans K m n a (fst (snd l)) (fst (snd h)))
+ and (fle_trans K m n b (fst (snd l)) (snd (snd h)))
+ and (snd (snd l)) qed)))
         (smaller_above K n c 0 (fst h) k)))
     (smaller_above K a b 0 i j)) ;
 

@@ -26,13 +26,11 @@ Schema flow_value (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (p q : Vec E) 
 Schema is_flow (F : Fun K E E) (S : Sets (Vec E)) (X : Path K E) (b C : Scalar) (p q : Vec E) (i : X 0 =_E p)
     (e : X b =_E q) (s : StaysIn K E S X b) (C0 : 0 <= C) (h : HasVelocity K E X (alongPath K E F X) 0 b C)
     : IsFlow K E F S X b C p q :=
-  (both (Both (X 0 =_E p) (X b =_E q))
-    (Both (StaysIn K E S X b) (Both (0 <= C) (HasVelocity K E X (alongPath K E F X) 0 b C)))
-    (both (X 0 =_E p) (X b =_E q) i e)
-    (both (StaysIn K E S X b)
-      (Both (0 <= C) (HasVelocity K E X (alongPath K E F X) 0 b C))
-      s
-      (both (0 <= C) (HasVelocity K E X (alongPath K E F X) 0 b C) C0 h))) ;
+  proof show (Both (Both (X 0 =_E p) (X b =_E q)) (Both (StaysIn K E S X b) (Both (0 <= C) (HasVelocity K E X (alongPath K E F X) 0 b C))))
+ by (both (X 0 =_E p) (X b =_E q) i e)
+ and s
+ and C0
+ and h qed ;
 Schema flow_value_within (F : Fun K E E) (S S' : Sets (Vec E)) (s : Within (Vec E) S S') (b : Scalar) (p q : Vec E)
     (h : FlowValue K E F S b p q) : FlowValue K E F S' b p q :=
   (exists_elim

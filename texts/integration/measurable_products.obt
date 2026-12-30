@@ -12,43 +12,314 @@
 use "measurable.obt";
 use "bump_laws.obt";
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+
 # ---- limits of products ----
-Schema product_abs_below (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (p : (rel (ring K))) (q : (rel (ring K))) (h : (fle K (fabs K x) p)) (l : (fle K (fabs K y) q)) : (fle K (fabs K (rmul (ring K) x y)) (rmul (ring K) p q)) :=
-  (fle_trans K (fabs K (rmul (ring K) x y)) (rmul (ring K) (fabs K x) (fabs K y)) (rmul (ring K) p q) (fle_of_eq K (fabs K (rmul (ring K) x y)) (rmul (ring K) (fabs K x) (fabs K y)) (fabs_mul K x y)) (fmul_le_both K (fabs K x) p (fabs K y) q (fabs_nonneg K x) h (fabs_nonneg K y) l)) ;
-Schema product_of_small (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (v : (Pi (n : Nat) -> (rel (ring K)))) (h : (TendsTo K u (rzero (ring K)))) (l : (TendsTo K v (rzero (ring K)))) : (TendsTo K (fn (n : Nat) => (rmul (ring K) (u n) (v n))) (rzero (ring K))) :=
-  (fn (e : (rel (ring K))) => (fn (e0 : (flt K (rzero (ring K)) e)) => (eventually_map (n. (Both (fle K (fabs K (rsub (ring K) (u n) (rzero (ring K)))) e) (fle K (fabs K (rsub (ring K) (v n) (rzero (ring K)))) (rone (ring K))))) (n. (fle K (fabs K (rsub (ring K) (rmul (ring K) (u n) (v n)) (rzero (ring K)))) e)) (n. p. (fle_trans K (fabs K (rsub (ring K) (rmul (ring K) (u n) (v n)) (rzero (ring K)))) (fabs K (rmul (ring K) (rsub (ring K) (u n) (rzero (ring K))) (rsub (ring K) (v n) (rzero (ring K))))) e (fle_of_eq K (fabs K (rsub (ring K) (rmul (ring K) (u n) (v n)) (rzero (ring K)))) (fabs K (rmul (ring K) (rsub (ring K) (u n) (rzero (ring K))) (rsub (ring K) (v n) (rzero (ring K))))) (abs_same K (rsub (ring K) (rmul (ring K) (u n) (v n)) (rzero (ring K))) (rmul (ring K) (rsub (ring K) (u n) (rzero (ring K))) (rsub (ring K) (v n) (rzero (ring K)))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (u n) (v n)) (rneg (ring K) (rzero (ring K)))) (rmul (ring K) (u n) (v n)) (rmul (ring K) (radd (ring K) (u n) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K))))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (u n) (v n)) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (rmul (ring K) (u n) (v n)) (rzero (ring K))) (rmul (ring K) (u n) (v n)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) (u n) (v n)) z)) (rneg (ring K) (rzero (ring K))) (rzero (ring K)) (group_neg_zero (additive (ring K)))) (group_zero_right (additive (ring K)) (rmul (ring K) (u n) (v n)))) (eq_sym (rel (ring K)) (rmul (ring K) (radd (ring K) (u n) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K))))) (rmul (ring K) (u n) (v n)) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) (u n) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K))))) (rmul (ring K) (u n) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K))))) (rmul (ring K) (u n) (v n)) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) z (radd (ring K) (v n) (rneg (ring K) (rzero (ring K)))))) (radd (ring K) (u n) (rneg (ring K) (rzero (ring K)))) (u n) (eq_trans (rel (ring K)) (radd (ring K) (u n) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (u n) (rzero (ring K))) (u n) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (u n) z)) (rneg (ring K) (rzero (ring K))) (rzero (ring K)) (group_neg_zero (additive (ring K)))) (group_zero_right (additive (ring K)) (u n)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) (u n) z)) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K)))) (v n) (eq_trans (rel (ring K)) (radd (ring K) (v n) (rneg (ring K) (rzero (ring K)))) (radd (ring K) (v n) (rzero (ring K))) (v n) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (v n) z)) (rneg (ring K) (rzero (ring K))) (rzero (ring K)) (group_neg_zero (additive (ring K)))) (group_zero_right (additive (ring K)) (v n))))))))) (fle_trans K (fabs K (rmul (ring K) (rsub (ring K) (u n) (rzero (ring K))) (rsub (ring K) (v n) (rzero (ring K))))) (rmul (ring K) e (rone (ring K))) e (product_abs_below K (rsub (ring K) (u n) (rzero (ring K))) (rsub (ring K) (v n) (rzero (ring K))) e (rone (ring K)) (fst p) (snd p)) (fle_of_eq K (rmul (ring K) e (rone (ring K))) e (ring_one_right (ring K) e))))) (eventually_both (n. (fle K (fabs K (rsub (ring K) (u n) (rzero (ring K)))) e)) (n. (fle K (fabs K (rsub (ring K) (v n) (rzero (ring K)))) (rone (ring K)))) ((h e) e0) ((l (rone (ring K))) (fzero_lt_one K)))))) ;
-Schema tends_to_zero (K : OrderedField) (v : (Pi (n : Nat) -> (rel (ring K)))) (a : (rel (ring K))) (h : (TendsTo K v a)) : (TendsTo K (fn (n : Nat) => (rsub (ring K) (v n) a)) (rzero (ring K))) :=
-  (transport (rel (ring K)) (z. (TendsTo K (fn (n : Nat) => (rsub (ring K) (v n) a)) z)) (rsub (ring K) a a) (rzero (ring K)) (group_neg_right (additive (ring K)) a) (tends_difference K v (fn (n : Nat) => a) a a h (tends_constant K a))) ;
-Schema limit_product_split (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (a : (rel (ring K))) (b : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (rsub (ring K) x a) (rsub (ring K) y b)) (rsub (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rmul (ring K) a b))) (rmul (ring K) x y)) :=
-  (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) y (rneg (ring K) b))) (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (rmul (ring K) x y) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) y (rneg (ring K) b))) (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b))))) (rmul (ring K) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) y (rneg (ring K) b))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) y (rneg (ring K) b))) (rmul (ring K) (radd (ring K) (rneg (ring K) a) x) (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) y (rneg (ring K) b))) (rmul (ring K) (radd (ring K) (rneg (ring K) a) x) (radd (ring K) y (rneg (ring K) b))) (rmul (ring K) (radd (ring K) (rneg (ring K) a) x) (radd (ring K) (rneg (ring K) b) y)) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) z (radd (ring K) y (rneg (ring K) b)))) (radd (ring K) x (rneg (ring K) a)) (radd (ring K) (rneg (ring K) a) x) (gcomm (additive (ring K)) x (rneg (ring K) a))) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) (radd (ring K) (rneg (ring K) a) x) z)) (radd (ring K) y (rneg (ring K) b)) (radd (ring K) (rneg (ring K) b) y) (gcomm (additive (ring K)) y (rneg (ring K) b)))) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) (rneg (ring K) a) x) (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rmul (ring K) (rneg (ring K) a) (radd (ring K) (rneg (ring K) b) y)) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (ring_distrib_right (ring K) (rneg (ring K) a) x (radd (ring K) (rneg (ring K) b) y)) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rneg (ring K) a) (radd (ring K) (rneg (ring K) b) y)) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rneg (ring K) a) (radd (ring K) (rneg (ring K) b) y)) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y)))) (rmul (ring K) (rneg (ring K) a) (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (eq_trans (rel (ring K)) (rmul (ring K) (rneg (ring K) a) (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rmul (ring K) (rneg (ring K) a) (rneg (ring K) b)) (rmul (ring K) (rneg (ring K) a) y)) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (rdistrib (ring K) (rneg (ring K) a) (rneg (ring K) b) y) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rneg (ring K) a) (rneg (ring K) b)) (rmul (ring K) (rneg (ring K) a) y)) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) (rneg (ring K) a) y)) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) (rneg (ring K) a) y))) (rmul (ring K) (rneg (ring K) a) (rneg (ring K) b)) (rmul (ring K) a b) (ring_neg_mul_neg (ring K) a b)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (rmul (ring K) (rneg (ring K) a) y) (rneg (ring K) (rmul (ring K) a y)) (ring_neg_mul (ring K) a y))))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y))) z)) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (eq_trans (rel (ring K)) (rmul (ring K) x (radd (ring K) (rneg (ring K) b) y)) (radd (ring K) (rmul (ring K) x (rneg (ring K) b)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (rdistrib (ring K) x (rneg (ring K) b) y) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) x y))) (rmul (ring K) x (rneg (ring K) b)) (rneg (ring K) (rmul (ring K) b x)) (eq_trans (rel (ring K)) (rmul (ring K) x (rneg (ring K) b)) (rneg (ring K) (rmul (ring K) x b)) (rneg (ring K) (rmul (ring K) b x)) (ring_mul_neg (ring K) x b) (eq_map (rel (ring K)) (rel (ring K)) (z. (rneg (ring K) z)) (rmul (ring K) x b) (rmul (ring K) b x) (rmul_comm (ring K) x b))))))) (gassoc (additive (ring K)) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))))))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) z)) (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (gassoc (additive (ring K)) (rmul (ring K) a y) (rmul (ring K) b x) (rneg (ring K) (rmul (ring K) a b))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) b x))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a y) z)) (radd (ring K) (rmul (ring K) b x) (rneg (ring K) (rmul (ring K) a b))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) b x)) (gcomm (additive (ring K)) (rmul (ring K) b x) (rneg (ring K) (rmul (ring K) a b)))) (group_left_comm (additive (ring K)) (rmul (ring K) a y) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) b x)))))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (rmul (ring K) x y) (gassoc (additive (ring K)) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) x y))) (rmul (ring K) x y) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) x y)) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) x y)) (gassoc (additive (ring K)) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) x y)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) z)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (gassoc (additive (ring K)) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) x y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))))) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) z)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (group_left_comm (additive (ring K)) (rmul (ring K) x y) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) z)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) x y) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) b x))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) x y) (rmul (ring K) b x))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))) (group_left_comm (additive (ring K)) (rmul (ring K) x y) (rmul (ring K) a y) (rmul (ring K) b x)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a y) z)) (radd (ring K) (rmul (ring K) x y) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)) (gcomm (additive (ring K)) (rmul (ring K) x y) (rmul (ring K) b x))))))) (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (group_left_comm (additive (ring K)) (rneg (ring K) (rmul (ring K) b x)) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) z)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y)) (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (radd (ring K) (rmul (ring K) a y) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y)))) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y)) (group_left_comm (additive (ring K)) (rneg (ring K) (rmul (ring K) b x)) (rmul (ring K) a y) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a y) z)) (radd (ring K) (rneg (ring K) (rmul (ring K) b x)) (radd (ring K) (rmul (ring K) b x) (rmul (ring K) x y))) (rmul (ring K) x y) (group_neg_add_cancel (additive (ring K)) (rmul (ring K) b x) (rmul (ring K) x y))))))))) (eq_trans (rel (ring K)) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y)))) (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) (rmul (ring K) x y)) (group_left_comm (additive (ring K)) (rneg (ring K) (rmul (ring K) a y)) (rneg (ring K) (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rneg (ring K) (rmul (ring K) a b)) z)) (radd (ring K) (rneg (ring K) (rmul (ring K) a y)) (radd (ring K) (rmul (ring K) a y) (rmul (ring K) x y))) (rmul (ring K) x y) (group_neg_add_cancel (additive (ring K)) (rmul (ring K) a y) (rmul (ring K) x y))))))) (group_add_neg_cancel (additive (ring K)) (rmul (ring K) a b) (rmul (ring K) x y))))) ;
-Schema limit_product_value (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rzero (ring K)) (rsub (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rmul (ring K) a b))) (rmul (ring K) a b)) :=
-  (eq_trans (rel (ring K)) (radd (ring K) (rzero (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (rzero (ring K)) (rmul (ring K) a b)) (rmul (ring K) a b) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rzero (ring K)) z)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rneg (ring K) (rmul (ring K) a b))) (rmul (ring K) a b) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rneg (ring K) (rmul (ring K) a b))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a b)) (rneg (ring K) (rmul (ring K) a b))) (rmul (ring K) a b) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a b)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (rmul (ring K) b a) (rmul (ring K) a b) (rmul_comm (ring K) b a))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a b)) (rneg (ring K) (rmul (ring K) a b))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a b)))) (rmul (ring K) a b) (gassoc (additive (ring K)) (rmul (ring K) a b) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a b))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a b)))) (radd (ring K) (rmul (ring K) a b) (rzero (ring K))) (rmul (ring K) a b) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a b))) (rzero (ring K)) (group_neg_right (additive (ring K)) (rmul (ring K) a b))) (group_zero_right (additive (ring K)) (rmul (ring K) a b)))))) (gzero_left (additive (ring K)) (rmul (ring K) a b))) ;
-Schema tends_product (K : OrderedField) (u : (Pi (n : Nat) -> (rel (ring K)))) (v : (Pi (n : Nat) -> (rel (ring K)))) (a : (rel (ring K))) (b : (rel (ring K))) (h : (TendsTo K u a)) (l : (TendsTo K v b)) : (TendsTo K (fn (n : Nat) => (rmul (ring K) (u n) (v n))) (rmul (ring K) a b)) :=
-  (tends_near K (fn (n : Nat) => (radd (ring K) (rmul (ring K) (rsub (ring K) (u n) a) (rsub (ring K) (v n) b)) (rsub (ring K) (radd (ring K) (rmul (ring K) a (v n)) (rmul (ring K) b (u n))) (rmul (ring K) a b)))) (fn (n : Nat) => (rmul (ring K) (u n) (v n))) (rmul (ring K) a b) (transport (rel (ring K)) (z. (TendsTo K (fn (n : Nat) => (radd (ring K) (rmul (ring K) (rsub (ring K) (u n) a) (rsub (ring K) (v n) b)) (rsub (ring K) (radd (ring K) (rmul (ring K) a (v n)) (rmul (ring K) b (u n))) (rmul (ring K) a b)))) z)) (radd (ring K) (rzero (ring K)) (rsub (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rmul (ring K) a b))) (rmul (ring K) a b) (limit_product_value K a b) (tends_sum K (fn (n : Nat) => (rmul (ring K) (rsub (ring K) (u n) a) (rsub (ring K) (v n) b))) (fn (n : Nat) => (rsub (ring K) (radd (ring K) (rmul (ring K) a (v n)) (rmul (ring K) b (u n))) (rmul (ring K) a b))) (rzero (ring K)) (rsub (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rmul (ring K) a b)) (product_of_small K (fn (n : Nat) => (rsub (ring K) (u n) a)) (fn (n : Nat) => (rsub (ring K) (v n) b)) (tends_to_zero K u a h) (tends_to_zero K v b l)) (tends_difference K (fn (n : Nat) => (radd (ring K) (rmul (ring K) a (v n)) (rmul (ring K) b (u n)))) (fn (n : Nat) => (rmul (ring K) a b)) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) b a)) (rmul (ring K) a b) (tends_sum K (fn (n : Nat) => (rmul (ring K) a (v n))) (fn (n : Nat) => (rmul (ring K) b (u n))) (rmul (ring K) a b) (rmul (ring K) b a) (tends_multiple K a v b l) (tends_multiple K b u a h)) (tends_constant K (rmul (ring K) a b))))) (fn (n : Nat) => (limit_product_split K (u n) (v n) a b))) ;
+Schema product_abs_below (x y p q : Scalar) (h : |x| <= p) (l : |y| <= q) : |x * y| <= p * q :=
+  (fle_trans K (|x * y|) (|x| * |y|) (p * q)
+    (fle_of_eq K (|x * y|) (|x| * |y|) (fabs_mul K x y))
+    (fmul_le_both K (|x|) p (|y|) q (fabs_nonneg K x) h (fabs_nonneg K y) l)) ;
+Schema product_of_small (u v : (Pi (n : Nat) -> Scalar)) (h : TendsTo K u 0) (l : TendsTo K v 0)
+    : TendsTo K (fn (n : Nat) => u n * v n) 0 :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (eventually_map
+      (n. Both (|u n - 0| <= e) (|v n - 0| <= 1))
+      (n. |u n * v n - 0| <= e)
+      (n. p. (fle_trans K (|u n * v n - 0|) (|(u n - 0) * (v n - 0)|) e
+          (fle_of_eq K (|u n * v n - 0|) (|(u n - 0) * (v n - 0)|)
+            (abs_same K (u n * v n - 0) ((u n - 0) * (v n - 0))
+              (calc u n * v n + (-0) = (u n + (-0)) * (v n + (-0)) by algebra)))
+          (fle_trans K (|(u n - 0) * (v n - 0)|) (e * 1) e
+            (product_abs_below K (u n - 0) (v n - 0) e 1 (fst p) (snd p))
+            (fle_of_eq K (e * 1) e (ring_one_right Ring e)))))
+      (eventually_both (n. |u n - 0| <= e) (n. |v n - 0| <= 1) ((h e) e0) ((l 1) (fzero_lt_one K))))) ;
+Schema tends_to_zero (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : TendsTo K v a)
+    : TendsTo K (fn (n : Nat) => v n - a) 0 :=
+  (transport Scalar
+    (z. TendsTo K (fn (n : Nat) => v n - a) z)
+    (a - a)
+    0
+    (group_neg_right Group a)
+    (tends_difference K v (fn (n : Nat) => a) a a h (tends_constant K a))) ;
+Schema limit_product_split (x y a b : Scalar) : (x - a) * (y - b) + (a * y + b * x - a * b) = x * y :=
+  calc (x - a) * (y - b) + (a * y + b * x - a * b) = x * y by algebra ;
+Schema limit_product_value (a b : Scalar) : 0 + (a * b + b * a - a * b) = a * b :=
+  calc 0 + (a * b + b * a - a * b) = a * b by algebra ;
+Schema tends_product (u v : (Pi (n : Nat) -> Scalar)) (a b : Scalar) (h : TendsTo K u a) (l : TendsTo K v b)
+    : TendsTo K (fn (n : Nat) => u n * v n) (a * b) :=
+  (tends_near K
+    (fn (n : Nat) => (u n - a) * (v n - b) + (a * v n + b * u n - a * b))
+    (fn (n : Nat) => u n * v n)
+    (a * b)
+    (transport Scalar
+      (z. TendsTo K (fn (n : Nat) => (u n - a) * (v n - b) + (a * v n + b * u n - a * b)) z)
+      (0 + (a * b + b * a - a * b))
+      (a * b)
+      (limit_product_value K a b)
+      (tends_sum K (fn (n : Nat) => (u n - a) * (v n - b))
+        (fn (n : Nat) => a * v n + b * u n - a * b)
+        0
+        (a * b + b * a - a * b)
+        (product_of_small K (fn (n : Nat) => u n - a) (fn (n : Nat) => v n - b) (tends_to_zero K u a h)
+          (tends_to_zero K v b l))
+        (tends_difference K (fn (n : Nat) => a * v n + b * u n) (fn (n : Nat) => a * b) (a * b + b * a)
+          (a * b)
+          (tends_sum K (fn (n : Nat) => a * v n) (fn (n : Nat) => b * u n) (a * b) (b * a)
+            (tends_multiple K a v b l)
+            (tends_multiple K b u a h))
+          (tends_constant K (a * b)))))
+    (fn (n : Nat) => limit_product_split K (u n) (v n) a b)) ;
 
 # ---- measurable products ----
 # f g is simple for all simple f and g
 # Example: the bumps on a normed space (bump_products).
 # Counterexample: the continuous functions on [0, 1] that are linear on each of finitely many parts. The square of x -> x is not one of them.
-abbrevFm SimpleProducts (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) :=
-  (Forall (f : (NumFun K X)) -> (Forall (h : (L f)) -> (Forall (g : (NumFun K X)) -> (Forall (l : (L g)) -> (L (fn (x : X) => (rmul (ring K) (f x) (g x)))))))) ;
-Schema simple_approximation (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (f : (NumFun K X)) (i : (IsIntegrable K X L I f)) : (Exists (U : (Pi (n : Nat) -> (NumFun K X))) * (Both (Forall (n : Nat) -> (L (U n))) (Exists (T : (Pi (x : X) -> prop)) * (Both (IsNull K X L I T) (Forall (x : X) -> (Forall (t : (Not (T x))) -> (TendsTo K (fn (n : Nat) => ((U n) x)) (f x)))))))) :=
-  (exists_elim (J. j. (exists_elim (s. a. (exists_intro (U. (Both (Forall (n : Nat) -> (L (U n))) (Exists (T : (Pi (x : X) -> prop)) * (Both (IsNull K X L I T) (Forall (x : X) -> (Forall (t : (Not (T x))) -> (TendsTo K (fn (n : Nat) => ((U n) x)) (f x)))))))) (fn (m : Nat) => (fn (x : X) => (psum K (fn (n : Nat) => ((s n) x)) m))) (both (Forall (n : Nat) -> (L ((fn (m : Nat) => (fn (x : X) => (psum K (fn (n : Nat) => ((s n) x)) m))) n))) (Exists (T : (Pi (x : X) -> prop)) * (Both (IsNull K X L I T) (Forall (x : X) -> (Forall (t : (Not (T x))) -> (TendsTo K (fn (n : Nat) => (((fn (m : Nat) => (fn (x : X) => (psum K (fn (n : Nat) => ((s n) x)) m))) n) x)) (f x)))))) (fn (m : Nat) => (fst (simple_psum K X L I w s (fst (fst (fst a))) m))) (exists_intro (T. (Both (IsNull K X L I T) (Forall (x : X) -> (Forall (t : (Not (T x))) -> (TendsTo K (fn (n : Nat) => (((fn (m : Nat) => (fn (x : X) => (psum K (fn (n : Nat) => ((s n) x)) m))) n) x)) (f x)))))) (fn (x : X) => (Not (ConvergesAt K X s x))) (both (IsNull K X L I (fn (x : X) => (Not (ConvergesAt K X s x)))) (Forall (x : X) -> (Forall (t : (Not ((fn (x : X) => (Not (ConvergesAt K X s x))) x))) -> (TendsTo K (fn (n : Nat) => (((fn (m : Nat) => (fn (x : X) => (psum K (fn (n : Nat) => ((s n) x)) m))) n) x)) (f x)))) (exists_intro (s'. (Both (IsSmallSeries K X L I s') (Forall (x : X) -> (Forall (h : ((fn (x : X) => (Not (ConvergesAt K X s x))) x)) -> (Not (ConvergesAt K X s' x)))))) s (both (IsSmallSeries K X L I s) (Forall (x : X) -> (Forall (h : ((fn (x : X) => (Not (ConvergesAt K X s x))) x)) -> (Not (ConvergesAt K X s x)))) (fst (fst a)) (fn (x : X) => (fn (h : ((fn (x : X) => (Not (ConvergesAt K X s x))) x)) => h)))) (fn (x : X) => (fn (t : (Not ((fn (x : X) => (Not (ConvergesAt K X s x))) x))) => (((snd (fst a)) x) (by_contradiction em (ConvergesAt K X s x) (u. (t u))))))))))) j)) i) ;
-Schema integrable_product_measurable (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (u : (NumFun K X)) (iu : (IsIntegrable K X L I u)) (v : (NumFun K X)) (iv : (IsIntegrable K X L I v)) : (IsMeasurable K X L I (fn (x : X) => (rmul (ring K) (u x) (v x)))) :=
-  (exists_elim (U. a. (exists_elim (T. t. (exists_elim (V. b. (exists_elim (R. r. (measurable_limit em K complete X L I w cc un uc (fn (n : Nat) => (fn (x : X) => (rmul (ring K) ((U n) x) ((V n) x)))) (fn (n : Nat) => (integrable_is_measurable em K complete X L I w ((fn (n : Nat) => (fn (x : X) => (rmul (ring K) ((U n) x) ((V n) x)))) n) (exists_intro (J. (IntegralIs K X L I ((fn (n : Nat) => (fn (x : X) => (rmul (ring K) ((U n) x) ((V n) x)))) n) J)) (I (fn (x : X) => (rmul (ring K) ((U n) x) ((V n) x)))) (integral_is_simple em K complete X L I w (fn (x : X) => (rmul (ring K) ((U n) x) ((V n) x))) ((((pr (U n)) ((fst a) n)) (V n)) ((fst b) n)))))) (fn (x : X) => (Or (T x) (R x))) (null_or K X L I w T (fst t) R (fst r)) (fn (x : X) => (rmul (ring K) (u x) (v x))) (fn (x : X) => (fn (n : (Not ((fn (x : X) => (Or (T x) (R x))) x))) => (tends_product K (fn (n : Nat) => ((U n) x)) (fn (n : Nat) => ((V n) x)) (u x) (v x) (((snd t) x) (fn (p : (T x)) => (n (or_left (T x) (R x) p)))) (((snd r) x) (fn (p : (R x)) => (n (or_right (T x) (R x) p))))))))) (snd b))) (simple_approximation em K complete X L I w v iv))) (snd a))) (simple_approximation em K complete X L I w u iu)) ;
-Schema measurable_product (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K X)))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice X (rel (ring K)))) (pr : (SimpleProducts K X L)) (f : (NumFun K X)) (mf : (IsMeasurable K X L I f)) (d : (NumFun K X)) (md : (IsMeasurable K X L I d)) : (IsMeasurable K X L I (fn (x : X) => (rmul (ring K) (f x) (d x)))) :=
-  (measurable_combination em K complete X L I w cc un uc (fn (y : (rel (ring K))) => (fn (z : (rel (ring K))) => (rmul (ring K) y z))) (fn (u : (NumFun K X)) => (fn (iu : (IsIntegrable K X L I u)) => (fn (v : (NumFun K X)) => (fn (iv : (IsIntegrable K X L I v)) => (integrable_product_measurable em K complete X L I w cc un uc pr u iu v iv))))) f mf d md) ;
+abbrevFm SimpleProducts (X : Large) (L : (Pi (f : NumFun K X) -> prop)) :=
+  (Forall (f : NumFun K X) (h : L f) (g : NumFun K X) (l : L g) -> L (fn (x : X) => f x * g x)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema simple_approximation (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))
+    (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I) (f : NumFun K X)
+    (i : IsIntegrable K X L I f)
+    :
+      (Exists (U : (Pi (n : Nat) -> NumFun K X)) * Both (Forall (n : Nat) -> L (U n))
+         (Exists (T : (Pi (x : X) -> prop)) * Both (IsNull K X L I T)
+            (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (U n) x) (f x)))) :=
+  (exists_elim
+    (J. j. (exists_elim
+        (s. a. (exists_intro
+            (U. (Both (Forall (n : Nat) -> L (U n))
+                (Exists (T : (Pi (x : X) -> prop)) *
+                  (Both (IsNull K X L I T)
+                    (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (U n) x) (f x))))))
+            (fn (m : Nat) (x : X) => psum K (fn (n : Nat) => (s n) x) m)
+            (both
+              (Forall (n : Nat) -> L ((fn (m : Nat) (x : X) => psum K (fn (n : Nat) => (s n) x) m) n))
+              (Exists (T : (Pi (x : X) -> prop)) *
+                (Both (IsNull K X L I T)
+                  (Forall (x : X) (t : Not (T x)) ->
+                    (TendsTo K
+                      (fn (n : Nat) => ((fn (m : Nat) (x : X) => psum K (fn (n : Nat) => (s n) x) m) n) x)
+                      (f x)))))
+              (fn (m : Nat) => fst (simple_psum K X L I w s (fst (fst (fst a))) m))
+              (exists_intro
+                (T. (Both (IsNull K X L I T)
+                    (Forall (x : X) (t : Not (T x)) ->
+                      (TendsTo K
+                        (fn (n : Nat) => ((fn (m : Nat) (x : X) => psum K (fn (n : Nat) => (s n) x) m) n) x)
+                        (f x)))))
+                (fn (x : X) => Not (ConvergesAt K X s x))
+                (both
+                  (IsNull K X L I (fn (x : X) => Not (ConvergesAt K X s x)))
+                  (Forall (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) ->
+                    (TendsTo K
+                      (fn (n : Nat) => ((fn (m : Nat) (x : X) => psum K (fn (n : Nat) => (s n) x) m) n) x)
+                      (f x)))
+                  (exists_intro
+                    (s'. (Both (IsSmallSeries K X L I s')
+                        (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) ->
+                          Not (ConvergesAt K X s' x))))
+                    s
+                    (both (IsSmallSeries K X L I s)
+                      (Forall (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) ->
+                        Not (ConvergesAt K X s x))
+                      (fst (fst a))
+                      (fn (x : X) (h : (fn (x : X) => Not (ConvergesAt K X s x)) x) => h)))
+                  (fn (x : X) (t : Not ((fn (x : X) => Not (ConvergesAt K X s x)) x)) =>
+                    ((snd (fst a)) x) (by_contradiction em (ConvergesAt K X s x) (u. t u))))))))
+        j))
+    i) ;
+Schema integrable_product_measurable (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))
+    (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I)
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice X Scalar)
+    (pr : SimpleProducts K X L) (u : NumFun K X) (iu : IsIntegrable K X L I u) (v : NumFun K X)
+    (iv : IsIntegrable K X L I v) : IsMeasurable K X L I (fn (x : X) => u x * v x) :=
+  (exists_elim
+    (U. a. (exists_elim
+        (T. t. (exists_elim
+            (V. b. (exists_elim
+                (R. r. (measurable_limit em K complete X L I w cc un uc
+                    (fn (n : Nat) (x : X) => (U n) x * (V n) x)
+                    (fn (n : Nat) =>
+                      (integrable_is_measurable em K complete X L I w
+                        ((fn (n : Nat) (x : X) => (U n) x * (V n) x) n)
+                        (exists_intro
+                          (J. IntegralIs K X L I ((fn (n : Nat) (x : X) => (U n) x * (V n) x) n) J)
+                          (I (fn (x : X) => (U n) x * (V n) x))
+                          (integral_is_simple em K complete X L I w (fn (x : X) => (U n) x * (V n) x)
+                            ((((pr (U n)) ((fst a) n)) (V n)) ((fst b) n))))))
+                    (fn (x : X) => Or (T x) (R x))
+                    (null_or K X L I w T (fst t) R (fst r))
+                    (fn (x : X) => u x * v x)
+                    (fn (x : X) (n : Not ((fn (x : X) => Or (T x) (R x)) x)) =>
+                      (tends_product K (fn (n : Nat) => (U n) x) (fn (n : Nat) => (V n) x) (u x) (v x)
+                        (((snd t) x) (fn (p : T x) => n (or_left (T x) (R x) p)))
+                        (((snd r) x) (fn (p : R x) => n (or_right (T x) (R x) p)))))))
+                (snd b)))
+            (simple_approximation em K complete X L I w v iv)))
+        (snd a)))
+    (simple_approximation em K complete X L I w u iu)) ;
+Schema measurable_product (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))
+    (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I)
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice X Scalar)
+    (pr : SimpleProducts K X L) (f : NumFun K X) (mf : IsMeasurable K X L I f) (d : NumFun K X)
+    (md : IsMeasurable K X L I d) : IsMeasurable K X L I (fn (x : X) => f x * d x) :=
+  (measurable_combination em K complete X L I w cc un uc (fn (y z : Scalar) => y * z)
+    (fn (u : NumFun K X) (iu : IsIntegrable K X L I u) (v : NumFun K X) (iv : IsIntegrable K X L I v) =>
+      integrable_product_measurable em K complete X L I w cc un uc pr u iu v iv)
+    f
+    mf
+    d
+    md) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
 
 # ---- bumps ----
-Schema product_change_parts (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (c : (rel (ring K))) (d : (rel (ring K))) : (Id (rel (ring K)) (rsub (ring K) (rmul (ring K) a b) (rmul (ring K) c d)) (radd (ring K) (rmul (ring K) a (rsub (ring K) b d)) (rmul (ring K) d (rsub (ring K) a c)))) :=
-  (eq_sym (rel (ring K)) (radd (ring K) (rmul (ring K) a (radd (ring K) b (rneg (ring K) d))) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c)))) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) c d))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) a (radd (ring K) b (rneg (ring K) d))) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d)))) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) c d))) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) a (radd (ring K) b (rneg (ring K) d))) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c)))) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) d (radd (ring K) a (rneg (ring K) c))))) (rmul (ring K) a (radd (ring K) b (rneg (ring K) d))) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (eq_trans (rel (ring K)) (rmul (ring K) a (radd (ring K) b (rneg (ring K) d))) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a (rneg (ring K) d))) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (rdistrib (ring K) a b (rneg (ring K) d)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (rmul (ring K) a (rneg (ring K) d)) (rneg (ring K) (rmul (ring K) a d)) (ring_mul_neg (ring K) a d)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) z)) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d))) (eq_trans (rel (ring K)) (rmul (ring K) d (radd (ring K) a (rneg (ring K) c))) (radd (ring K) (rmul (ring K) d a) (rmul (ring K) d (rneg (ring K) c))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d))) (rdistrib (ring K) d a (rneg (ring K) c)) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) d a) (rmul (ring K) d (rneg (ring K) c))) (radd (ring K) (rmul (ring K) a d) (rmul (ring K) d (rneg (ring K) c))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) d (rneg (ring K) c)))) (rmul (ring K) d a) (rmul (ring K) a d) (rmul_comm (ring K) d a)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a d) z)) (rmul (ring K) d (rneg (ring K) c)) (rneg (ring K) (rmul (ring K) c d)) (eq_trans (rel (ring K)) (rmul (ring K) d (rneg (ring K) c)) (rneg (ring K) (rmul (ring K) d c)) (rneg (ring K) (rmul (ring K) c d)) (ring_mul_neg (ring K) d c) (eq_map (rel (ring K)) (rel (ring K)) (z. (rneg (ring K) z)) (rmul (ring K) d c) (rmul (ring K) c d) (rmul_comm (ring K) d c)))))))) (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d))) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d)))) (radd (ring K) (rmul (ring K) a b) (radd (ring K) (rneg (ring K) (rmul (ring K) a d)) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d))))) (radd (ring K) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) c d))) (gassoc (additive (ring K)) (rmul (ring K) a b) (rneg (ring K) (rmul (ring K) a d)) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d)))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) a b) z)) (radd (ring K) (rneg (ring K) (rmul (ring K) a d)) (radd (ring K) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d)))) (rneg (ring K) (rmul (ring K) c d)) (group_neg_add_cancel (additive (ring K)) (rmul (ring K) a d) (rneg (ring K) (rmul (ring K) c d))))))) ;
-Schema slope_of_product (K : OrderedField) (B : (rel (ring K))) (M : (rel (ring K))) (C : (rel (ring K))) (N : (rel (ring K))) (d : (rel (ring K))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) (rmul (ring K) C (rmul (ring K) N d))) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) d)) :=
-  (eq_sym (rel (ring K)) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) d) (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) (rmul (ring K) C (rmul (ring K) N d))) (eq_trans (rel (ring K)) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) d) (radd (ring K) (rmul (ring K) (rmul (ring K) B M) d) (rmul (ring K) (rmul (ring K) C N) d)) (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) (rmul (ring K) C (rmul (ring K) N d))) (ring_distrib_right (ring K) (rmul (ring K) B M) (rmul (ring K) C N) d) (eq_trans (rel (ring K)) (radd (ring K) (rmul (ring K) (rmul (ring K) B M) d) (rmul (ring K) (rmul (ring K) C N) d)) (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) (rmul (ring K) (rmul (ring K) C N) d)) (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) (rmul (ring K) C (rmul (ring K) N d))) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rmul (ring K) (rmul (ring K) C N) d))) (rmul (ring K) (rmul (ring K) B M) d) (rmul (ring K) B (rmul (ring K) M d)) (rmul_assoc (ring K) B M d)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) (rmul (ring K) B (rmul (ring K) M d)) z)) (rmul (ring K) (rmul (ring K) C N) d) (rmul (ring K) C (rmul (ring K) N d)) (rmul_assoc (ring K) C N d))))) ;
-Schema bump_product_is_bump (K : OrderedField) (E : (NormedSpace K)) (f : (NumFun K (el (vecs E)))) (p : (IsBump K E f)) (g : (NumFun K (el (vecs E)))) (q : (IsBump K E g)) : (IsBump K E (fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x)))) :=
-  (exists_elim (N. a. (exists_elim (R. b. (exists_elim (M. c. (exists_elim (P. h. (exists_elim (B. m. (exists_elim (C. l. (make_bump K E (fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) R (fadd_nonneg K (rmul (ring K) B M) (rmul (ring K) C N) (fmul_nonneg K B M (fst m) (fst (fst h))) (fmul_nonneg K C N (fst l) (fst (fst b)))) (snd (fst b)) (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fle_trans K (fabs K (rsub (ring K) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) x) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) y))) (fabs K (radd (ring K) (rmul (ring K) (f x) (rsub (ring K) (g x) (g y))) (rmul (ring K) (g y) (rsub (ring K) (f x) (f y))))) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) (norm E (nsub K E x y))) (fle_of_eq K (fabs K (rsub (ring K) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) x) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) y))) (fabs K (radd (ring K) (rmul (ring K) (f x) (rsub (ring K) (g x) (g y))) (rmul (ring K) (g y) (rsub (ring K) (f x) (f y))))) (abs_same K (rsub (ring K) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) x) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) y)) (radd (ring K) (rmul (ring K) (f x) (rsub (ring K) (g x) (g y))) (rmul (ring K) (g y) (rsub (ring K) (f x) (f y)))) (product_change_parts K (f x) (g x) (f y) (g y)))) (fle_trans K (fabs K (radd (ring K) (rmul (ring K) (f x) (rsub (ring K) (g x) (g y))) (rmul (ring K) (g y) (rsub (ring K) (f x) (f y))))) (radd (ring K) (fabs K (rmul (ring K) (f x) (rsub (ring K) (g x) (g y)))) (fabs K (rmul (ring K) (g y) (rsub (ring K) (f x) (f y))))) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) (norm E (nsub K E x y))) (fabs_triangle K (rmul (ring K) (f x) (rsub (ring K) (g x) (g y))) (rmul (ring K) (g y) (rsub (ring K) (f x) (f y)))) (fle_trans K (radd (ring K) (fabs K (rmul (ring K) (f x) (rsub (ring K) (g x) (g y)))) (fabs K (rmul (ring K) (g y) (rsub (ring K) (f x) (f y))))) (radd (ring K) (rmul (ring K) B (rmul (ring K) M (norm E (nsub K E x y)))) (rmul (ring K) C (rmul (ring K) N (norm E (nsub K E x y))))) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) (norm E (nsub K E x y))) (fle_add_both K (fabs K (rmul (ring K) (f x) (rsub (ring K) (g x) (g y)))) (rmul (ring K) B (rmul (ring K) M (norm E (nsub K E x y)))) (fabs K (rmul (ring K) (g y) (rsub (ring K) (f x) (f y)))) (rmul (ring K) C (rmul (ring K) N (norm E (nsub K E x y)))) (product_abs_below K (f x) (rsub (ring K) (g x) (g y)) B (rmul (ring K) M (norm E (nsub K E x y))) ((snd m) x) (((fst (snd h)) x) y)) (product_abs_below K (g y) (rsub (ring K) (f x) (f y)) C (rmul (ring K) N (norm E (nsub K E x y))) ((snd l) y) (((fst (snd b)) x) y))) (fle_of_eq K (radd (ring K) (rmul (ring K) B (rmul (ring K) M (norm E (nsub K E x y)))) (rmul (ring K) C (rmul (ring K) N (norm E (nsub K E x y))))) (rmul (ring K) (radd (ring K) (rmul (ring K) B M) (rmul (ring K) C N)) (norm E (nsub K E x y))) (slope_of_product K B M C N (norm E (nsub K E x y))))))))) (fn (x : (el (vecs E))) => (fn (r : (fle K R (norm E x))) => (eq_trans (rel (ring K)) ((fn (x : (el (vecs E))) => (rmul (ring K) (f x) (g x))) x) (rmul (ring K) (rzero (ring K)) (g x)) (rzero (ring K)) (eq_map (el (additive (ring K))) (el (additive (ring K))) (z. (rmul (ring K) z (g x))) (f x) (rzero (ring K)) (((snd (snd b)) x) r)) (ring_zero_mul (ring K) (g x))))))) (bump_bounded K E g q))) (bump_bounded K E f p))) c)) q)) a)) p) ;
-Schema bump_products (K : OrderedField) (E : (NormedSpace K)) : (SimpleProducts K (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f))) :=
-  (fn (f : (NumFun K (el (vecs E)))) => (fn (p : ((fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) f)) => (fn (g : (NumFun K (el (vecs E)))) => (fn (q : ((fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) g)) => (bump_product_is_bump K E f p g q))))) ;
-Schema bump_one_measurable (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (I : (Pi (f : (NumFun K (el (vecs E)))) -> (rel (ring K)))) (w : (BumpIntegral K E I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K (el (vecs E)))))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice (el (vecs E)) (rel (ring K)))) : (IsMeasurable K (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I (fn (x : (el (vecs E))) => (rone (ring K)))) :=
-  (exists_elim (g. a. (measurable_limit em K complete (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w cc un uc g (fn (n : Nat) => (integrable_is_measurable em K complete (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w (g n) (exists_intro (J. (IntegralIs K (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I (g n) J)) (I (g n)) (integral_is_simple em K complete (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w (g n) (fst (a n)))))) (fn (x : (el (vecs E))) => False) (null_empty K (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w) (fn (x : (el (vecs E))) => (rone (ring K))) (fn (x : (el (vecs E))) => (fn (t : (Not ((fn (x : (el (vecs E))) => False) x))) => (tends_eventually K (fn (n : Nat) => ((g n) x)) (rone (ring K)) (eventually_map (n. (fle K (norm E x) (psum K (fn (i : Nat) => (rone (ring K))) n))) (n. (Id (rel (ring K)) ((g n) x) (rone (ring K)))) (n. p. ((snd ((snd (a n)) x)) p)) (constant_sums_exceed em K complete (rone (ring K)) (fzero_lt_one K) (norm E x)))))))) (function_choice K (el (vecs E)) cc (fn (n : Nat) => (fn (g : (NumFun K (el (vecs E)))) => (Both (IsBump K E g) (Forall (x : (el (vecs E))) -> (Both (Both (fle K (rzero (ring K)) (g x)) (fle K (g x) (rone (ring K)))) (Forall (h : (fle K (norm E x) (psum K (fn (i : Nat) => (rone (ring K))) n))) -> (Id (rel (ring K)) (g x) (rone (ring K))))))))) (fn (n : Nat) => (bump_plateau K E (psum K (fn (i : Nat) => (rone (ring K))) n))))) ;
-Schema bump_constant_measurable (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (I : (Pi (f : (NumFun K (el (vecs E)))) -> (rel (ring K)))) (w : (BumpIntegral K E I)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K (el (vecs E)))))) (un : (UniqueChoice Nat (rel (ring K)))) (uc : (UniqueChoice (el (vecs E)) (rel (ring K)))) (c : (rel (ring K))) : (IsMeasurable K (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I (fn (x : (el (vecs E))) => c)) :=
-  (measurable_same em K complete (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w (fn (x : (el (vecs E))) => (rmul (ring K) c (rone (ring K)))) (measurable_multiple em K complete (el (vecs E)) (fn (f : (NumFun K (el (vecs E)))) => (IsBump K E f)) I w cc un uc c (fn (x : (el (vecs E))) => (rone (ring K))) (bump_one_measurable em K complete E I w cc un uc)) (fn (x : (el (vecs E))) => c) (fn (x : (el (vecs E))) => (ring_one_right (ring K) c))) ;
+Schema product_change_parts (a b c d : Scalar) : a * b - c * d = a * (b - d) + d * (a - c) :=
+  calc a * b - c * d = a * (b - d) + d * (a - c) by algebra ;
+Schema slope_of_product (B M C N d : Scalar) : B * (M * d) + C * (N * d) = (B * M + C * N) * d :=
+  calc B * (M * d) + C * (N * d) = (B * M + C * N) * d by algebra ;
+Schema bump_product_is_bump (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K E f) (g : NumFun K (Vec E))
+    (q : IsBump K E g) : IsBump K E (fn (x : Vec E) => f x * g x) :=
+  (exists_elim
+    (N. a. (exists_elim
+        (R. b. (exists_elim
+            (M. c. (exists_elim
+                (P. h. (exists_elim
+                    (B. m. (exists_elim
+                        (C. l. (make_bump K E (fn (x : Vec E) => f x * g x) (B * M + C * N) R
+                            (fadd_nonneg K (B * M) (C * N)
+                              (fmul_nonneg K B M (fst m) (fst (fst h)))
+                              (fmul_nonneg K C N (fst l) (fst (fst b))))
+                            (snd (fst b))
+                            (fn (x y : Vec E) =>
+                              (fle_trans K
+                                (|(fn (x : Vec E) => f x * g x) x - (fn (x : Vec E) => f x * g x) y|)
+                                (|f x * (g x - g y) + g y * (f x - f y)|)
+                                ((B * M + C * N) * |x -_E y|_E)
+                                (fle_of_eq K
+                                  (|(fn (x : Vec E) => f x * g x) x - (fn (x : Vec E) => f x * g x) y|)
+                                  (|f x * (g x - g y) + g y * (f x - f y)|)
+                                  (abs_same K
+                                    ((fn (x : Vec E) => f x * g x) x - (fn (x : Vec E) => f x * g x) y)
+                                    (f x * (g x - g y) + g y * (f x - f y))
+                                    (product_change_parts K (f x) (g x) (f y) (g y))))
+                                (fle_trans K
+                                  (|f x * (g x - g y) + g y * (f x - f y)|)
+                                  (|f x * (g x - g y)| + |g y * (f x - f y)|)
+                                  ((B * M + C * N) * |x -_E y|_E)
+                                  (fabs_triangle K (f x * (g x - g y)) (g y * (f x - f y)))
+                                  (fle_trans K
+                                    (|f x * (g x - g y)| + |g y * (f x - f y)|)
+                                    (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E))
+                                    ((B * M + C * N) * |x -_E y|_E)
+                                    (fle_add_both K (|f x * (g x - g y)|) (B * (M * |x -_E y|_E))
+                                      (|g y * (f x - f y)|)
+                                      (C * (N * |x -_E y|_E))
+                                      (product_abs_below K (f x) (g x - g y) B (M * |x -_E y|_E) ((snd m) x)
+                                        (((fst (snd h)) x) y))
+                                      (product_abs_below K (g y) (f x - f y) C (N * |x -_E y|_E) ((snd l) y)
+                                        (((fst (snd b)) x) y)))
+                                    (fle_of_eq K
+                                      (B * (M * |x -_E y|_E) + C * (N * |x -_E y|_E))
+                                      ((B * M + C * N) * |x -_E y|_E)
+                                      (slope_of_product K B M C N (|x -_E y|_E)))))))
+                            (fn (x : Vec E) (r : R <= |x|_E) =>
+                              (calc (fn (x : Vec E) => f x * g x) x
+                                = 0 * g x
+                                    by eq_map (el Group) (el Group) (z. z * g x) (f x) 0 (((snd (snd b)) x) r)
+                                = 0        by ring_zero_mul Ring (g x)))))
+                        (bump_bounded K E g q)))
+                    (bump_bounded K E f p)))
+                c))
+            q))
+        a))
+    p) ;
+Schema bump_products (E : NormedSpace K) : SimpleProducts K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) :=
+  (fn (f : NumFun K (Vec E)) (p : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (g : NumFun K (Vec E))
+     (q : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) =>
+    bump_product_is_bump K E f p g q) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema bump_one_measurable (complete : SupremumLaw K) (E : NormedSpace K)
+    (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I)
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar)
+    (uc : UniqueChoice (Vec E) Scalar)
+    : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (fn (x : Vec E) => 1) :=
+  (exists_elim
+    (g. a. (measurable_limit em K complete (Vec E)
+        (fn (f : NumFun K (Vec E)) => IsBump K E f)
+        I
+        w
+        cc
+        un
+        uc
+        g
+        (fn (n : Nat) =>
+          (integrable_is_measurable em K complete (Vec E)
+            (fn (f : NumFun K (Vec E)) => IsBump K E f)
+            I
+            w
+            (g n)
+            (exists_intro
+              (J. IntegralIs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (g n) J)
+              (I (g n))
+              (integral_is_simple em K complete (Vec E)
+                (fn (f : NumFun K (Vec E)) => IsBump K E f)
+                I
+                w
+                (g n)
+                (fst (a n))))))
+        (fn (x : Vec E) => False)
+        (null_empty K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I w)
+        (fn (x : Vec E) => 1)
+        (fn (x : Vec E) (t : Not ((fn (x : Vec E) => False) x)) =>
+          (tends_eventually K (fn (n : Nat) => (g n) x) 1
+            (eventually_map
+              (n. |x|_E <= psum K (fn (i : Nat) => 1) n)
+              (n. (g n) x = 1)
+              (n. p. (snd ((snd (a n)) x)) p)
+              (constant_sums_exceed em K complete 1 (fzero_lt_one K) (|x|_E)))))))
+    (function_choice K (Vec E) cc
+      (fn (n : Nat) (g : NumFun K (Vec E)) =>
+        (Both (IsBump K E g)
+          (Forall (x : Vec E) ->
+            (Both (Both (0 <= g x) (g x <= 1))
+              (Forall (h : |x|_E <= psum K (fn (i : Nat) => 1) n) -> g x = 1)))))
+      (fn (n : Nat) => bump_plateau K E (psum K (fn (i : Nat) => 1) n)))) ;
+Schema bump_constant_measurable (complete : SupremumLaw K) (E : NormedSpace K)
+    (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I)
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar)
+    (uc : UniqueChoice (Vec E) Scalar) (c : Scalar)
+    : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (fn (x : Vec E) => c) :=
+  (measurable_same em K complete (Vec E)
+    (fn (f : NumFun K (Vec E)) => IsBump K E f)
+    I
+    w
+    (fn (x : Vec E) => c * 1)
+    (measurable_multiple em K complete (Vec E)
+      (fn (f : NumFun K (Vec E)) => IsBump K E f)
+      I
+      w
+      cc
+      un
+      uc
+      c
+      (fn (x : Vec E) => 1)
+      (bump_one_measurable em K complete E I w cc un uc))
+    (fn (x : Vec E) => c)
+    (fn (x : Vec E) => ring_one_right Ring c)) ;
+
+End ;

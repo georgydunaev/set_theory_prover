@@ -120,29 +120,18 @@ abbrevTerm clampedMaps (A : TimeMaps K E) (a b : Scalar) : TimeMaps K E :=
   (fn (u : Scalar) => A (clampTime K a b u)) ;
 Schema clamped_tame (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N : Scalar) (h : TameBetween K E A a b L N)
     : TameFamily K E (clampedMaps K E A a b) L N :=
-  (both (Both (0 <= L) (0 <= N))
-    (Both
+  proof show (Both (Both (0 <= L) (0 <= N)) (Both
       (Forall (t : Scalar) -> IsLinear K E E (A (clampTime K a b t)))
       (Both
         (Forall (t : Scalar) -> BoundedBy K E E (A (clampTime K a b t)) L)
         (Forall (s t : Scalar) (v : Vec E) ->
-          |(A (clampTime K a b t)) v -_E (A (clampTime K a b s)) v|_E <= N * |v|_E * |t - s|)))
-    (fst h)
-    (both
-      (Forall (t : Scalar) -> IsLinear K E E (A (clampTime K a b t)))
-      (Both
-        (Forall (t : Scalar) -> BoundedBy K E E (A (clampTime K a b t)) L)
-        (Forall (s t : Scalar) (v : Vec E) ->
-          |(A (clampTime K a b t)) v -_E (A (clampTime K a b s)) v|_E <= N * |v|_E * |t - s|))
-      (fn (t : Scalar) =>
+          |(A (clampTime K a b t)) v -_E (A (clampTime K a b s)) v|_E <= N * |v|_E * |t - s|))))
+ by (fst h)
+ and (fn (t : Scalar) =>
         fst ((((snd h) (clampTime K a b t)) (clamp_above K a b t)) (clamp_below K a b ab t)))
-      (both
-        (Forall (t : Scalar) -> BoundedBy K E E (A (clampTime K a b t)) L)
-        (Forall (s t : Scalar) (v : Vec E) ->
-          |(A (clampTime K a b t)) v -_E (A (clampTime K a b s)) v|_E <= N * |v|_E * |t - s|)
-        (fn (t : Scalar) =>
+ and (fn (t : Scalar) =>
           fst (snd ((((snd h) (clampTime K a b t)) (clamp_above K a b t)) (clamp_below K a b ab t))))
-        (fn (s t : Scalar) (v : Vec E) =>
+ and (fn (s t : Scalar) (v : Vec E) =>
           (fle_trans K
             (|(A (clampTime K a b t)) v -_E (A (clampTime K a b s)) v|_E)
             (N * |v|_E * |clampTime K a b t - clampTime K a b s|)
@@ -157,7 +146,7 @@ Schema clamped_tame (A : TimeMaps K E) (a b : Scalar) (ab : a <= b) (L N : Scala
               (|t - s|)
               (N * |v|_E)
               (fmul_nonneg K N (|v|_E) (snd (fst h)) (norm_nonneg K E v))
-              (clamp_shortens K a b s t))))))) ;
+              (clamp_shortens K a b s t)))) qed ;
 Schema maps_same_applied (A A' : TimeMaps K E) (s t : Scalar)
     (e : (Forall (u : Scalar) (i : s <= u) (j : u <= t) (v : Vec E) -> (A u) v =_E (A' u) v)) (V : Path K E)
     : SamePath K E (appliedTo K E A V) (appliedTo K E A' V) s t :=
@@ -636,22 +625,16 @@ Schema back_tame (A : TimeMaps K E) (a b L N : Scalar) (h : TameBetween K E A a 
             | -_E (A (-t)) v -_E (-_E (A (-s)) v)|_E <= N * |v|_E * |t - s|))))
     (fst h)
     (fn (t : Scalar) (i : a' <= t) (j : t <= b') =>
-      (both
-        (IsLinear K E E (fn (v : Vec E) => -_E (A (-t)) v))
-        (Both
+      (proof show (Both (IsLinear K E E (fn (v : Vec E) => -_E (A (-t)) v)) (Both
           (BoundedBy K E E (fn (v : Vec E) => -_E (A (-t)) v) L)
           (Forall (s : Scalar) (i' : a' <= s) (j' : s <= b') (v : Vec E) ->
-            | -_E (A (-t)) v -_E (-_E (A (-s)) v)|_E <= N * |v|_E * |t - s|))
-        (negative_linear K E (A (-t))
+            | -_E (A (-t)) v -_E (-_E (A (-s)) v)|_E <= N * |v|_E * |t - s|)))
+ by (negative_linear K E (A (-t))
           (fst ((((snd h) (-t)) (flip_first K a b' ea t j)) (flip_last K b a' eb t i))))
-        (both
-          (BoundedBy K E E (fn (v : Vec E) => -_E (A (-t)) v) L)
-          (Forall (s : Scalar) (i' : a' <= s) (j' : s <= b') (v : Vec E) ->
-            | -_E (A (-t)) v -_E (-_E (A (-s)) v)|_E <= N * |v|_E * |t - s|)
-          (fn (v : Vec E) =>
+ and (fn (v : Vec E) =>
             (negative_below K E ((A (-t)) v) (L * |v|_E)
               ((fst (snd ((((snd h) (-t)) (flip_first K a b' ea t j)) (flip_last K b a' eb t i)))) v)))
-          (fn (s : Scalar) (i' : a' <= s) (j' : s <= b') (v : Vec E) =>
+ and (fn (s : Scalar) (i' : a' <= s) (j' : s <= b') (v : Vec E) =>
             (negatives_near K E ((A (-t)) v) ((A (-s)) v) (N * |v|_E * |t - s|)
               (transport Scalar
                 (z. |(A (-t)) v -_E (A (-s)) v|_E <= N * |v|_E * z)
@@ -661,7 +644,7 @@ Schema back_tame (A : TimeMaps K E) (a b L N : Scalar) (h : TameBetween K E A a 
                 (((((snd (snd ((((snd h) (-t)) (flip_first K a b' ea t j)) (flip_last K b a' eb t i)))) (-s))
                     (flip_first K a b' ea s j'))
                    (flip_last K b a' eb s i'))
-                  v)))))))) ;
+                  v)))) qed))) ;
 
 End ;
 

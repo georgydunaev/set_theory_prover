@@ -13,21 +13,31 @@ struct
 local
   open ObtTypeChecker MinimalSystemPages
 
+  structure M = MarkedSigns
+
   fun commas xs = String.concatWith ", " xs
-  (* a variable or a premise. [WHY] a binder that the type checker opened has a % in its name *)
-  fun shown_name x = DisplayedNames.mark (hd (String.fields (fn c => c = #"%") x))
 
   fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
     | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
     | numeral _ = NONE
 
+  (* some signs of notation.ML carry a space *)
+  fun bare sign = String.concat (String.tokens Char.isSpace sign)
+  (* a sign that the entry of the symbol explains, and a sign of the judgements, which the glossary explains *)
+  fun sign symbol title (unicode, ascii) = M.sign {unicode = bare unicode, ascii = ascii, meaning = M.Entry symbol, title = title}
+  fun judgement title (unicode, ascii) = M.sign {unicode = bare unicode, ascii = ascii, meaning = M.Page "glossary/math.html#judgement", title = title}
+
   (* [WHY] The symbols of logic and of class theory are shown with their signs, as in the outlines of the other systems.
      The names are those of the theory files; a symbol with another number of arguments, such as Eq of a type theory, is
      shown as an application. *)
   fun infix_sign f =
-    case f of
-        "Implies" => SOME s_impl | "And" => SOME s_and | "Or" => SOME s_or | "Iff" => SOME s_iff
-      | "In" => SOME s_in | "Eq" => SOME "=" | "Subclass" => SOME s_sub | _ => NONE
+    let fun is title forms = SOME (sign f title forms) in
+      case f of
+          "Implies" => is "implies" (s_impl, "->") | "And" => is "and" (s_and, "/\\") | "Or" => is "or" (s_or, "\\/")
+        | "Iff" => is "if and only if" (s_iff, "<->") | "In" => is "is an element of" (s_in, "in") | "Eq" => is "equality" ("=", "=")
+        | "Subclass" => is "is a subclass of" (s_sub, "c=") | _ => NONE
+    end
+  fun negated f = if f = "Eq" then sign "Eq" "is not equal to" (s_neq, "/=") else sign "In" "is not an element of" (s_notin, "notin")
   (* a = b and a in b, negated, are written with one sign *)
   fun is_negated_relation (Sym ("Not", [([], Sym (f, [([], _), ([], _)]))])) = f = "Eq" orelse f = "In"
     | is_negated_relation _ = false
@@ -45,58 +55,84 @@ local
   fun binds (Sym (f, _)) = f = "Pi" orelse f = "Sigma" orelse f = "fn"
     | binds _ = false
 
-  (* a term without outer parentheses *)
-  fun shown_term t =
-    case numeral t of SOME n => IntInf.toString n | NONE =>
+  (* A term without outer parentheses. scope: see MarkedSigns; a variable leads to its declaration, every other sign to its entry. *)
+  fun shown_term (scope : M.scope) t =
+    let
+      val (shown, operand) = (shown_term scope, operand scope)
+      fun word f w = sign f "" (w, w)
+      (* opening, the variable x, closing, and the body, in which x is bound *)
+      fun binder opening x closing b = let val (x, inner) = M.bind scope x in opening ^ x ^ closing ^ body inner b end
+      fun typed opening x a b = binder (opening ^ "(") x (" : " ^ shown a ^ "), ") b
+      fun infixed a sign b = operand a ^ " " ^ sign ^ " " ^ operand b
+      (* the arguments a of f in the parentheses of the entry *)
+      fun application f shown_f args =
+        if List.null args then shown_f else shown_f ^ word f "(" ^ commas (List.map (argument scope) args) ^ word f ")"
+      fun premise m args =
+        if List.null args then M.use_of scope m else M.use_of scope m ^ "(" ^ commas (List.map (fn a => argument scope ([], a)) args) ^ ")"
+      val (for_all, there_exists) = ((g_for_all, "forall "), (s_exis, "exists "))
+      fun bounded f opening x b a = binder (opening) x (" " ^ sign f "is an element of" (s_in, "in") ^ " " ^ operand b ^ ". ") a
+    in
+    case numeral t of SOME n => word (if n = 0 then "0" else "succ") (IntInf.toString n) | NONE =>
     case t of
-        Var x => shown_name x
-      | Meta (m, args) => application (shown_name m) (List.map (fn a => ([], a)) args)
-      | Par (m, args) => application (shown_name m) (List.map (fn a => ([], a)) args)
+        Var x => M.use_of scope x
+      | Meta (m, args) => premise m args
+      | Par (m, args) => premise m args
       | Sym ("Pi", [([], a), ([x], b)]) =>
-          if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ body b
-          else operand a ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
-      | Sym ("Sigma", [([], a), ([x], b)]) => g_greek_cap_sigma ^ binder x a ^ ", " ^ body b
-      | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ body b
-      | Sym ("app", [([], f), ([], a)]) => operand f ^ "(" ^ shown_term a ^ ")"
-      | Sym ("Not", [([], Sym ("Eq", [([], a), ([], b)]))]) => operand a ^ infix_text s_neq ^ operand b
-      | Sym ("Not", [([], Sym ("In", [([], a), ([], b)]))]) => operand a ^ infix_text s_notin ^ operand b
-      | Sym ("Not", [([], a)]) => s_neg ^ operand a
-      | Sym ("All", [([x], a)]) => g_for_all ^ shown_name x ^ ". " ^ body a
-      | Sym ("Ex", [([x], a)]) => s_exis ^ shown_name x ^ ". " ^ body a
-      | Sym ("AllIn", [([], b), ([x], a)]) => g_for_all ^ shown_name x ^ infix_text s_in ^ operand b ^ ". " ^ body a
-      | Sym ("ExIn", [([], b), ([x], a)]) => s_exis ^ shown_name x ^ infix_text s_in ^ operand b ^ ". " ^ body a
+          if occurs x b then typed (sign "Pi" "dependent function type" (g_greek_cap_pi, "Pi ")) x a b
+          else operand a ^ " " ^ sign "Pi" "function type" (g_rightwards_arrow, "->") ^ " " ^ shown b
+      | Sym ("Sigma", [([], a), ([x], b)]) => typed (sign "Sigma" "dependent pair type" (g_greek_cap_sigma, "Sigma ")) x a b
+      | Sym ("fn", [([], a), ([x], b)]) => typed (sign "fn" "function" (g_greek_small_lamda, "fn ")) x a b
+      | Sym ("app", [([], f), ([], a)]) => operand f ^ word "app" "(" ^ shown a ^ word "app" ")"
+      | Sym ("Not", [([], Sym (f as "Eq", [([], a), ([], b)]))]) => infixed a (negated f) b
+      | Sym ("Not", [([], Sym (f as "In", [([], a), ([], b)]))]) => infixed a (negated f) b
+      | Sym ("Not", [([], a)]) => sign "Not" "not" (s_neg, "~") ^ operand a
+      | Sym ("All", [([x], a)]) => binder (sign "All" "for all" for_all) x ". " a
+      | Sym ("Ex", [([x], a)]) => binder (sign "Ex" "there exists" there_exists) x ". " a
+      | Sym ("AllIn", [([], b), ([x], a)]) => bounded "AllIn" (sign "AllIn" "for all elements" for_all) x b a
+      | Sym ("ExIn", [([], b), ([x], a)]) => bounded "ExIn" (sign "ExIn" "there exists an element" there_exists) x b a
       | Sym (f, args as [([], a), ([], b)]) =>
-          (case infix_sign f of
-               SOME sign => operand a ^ infix_text sign ^ operand b
-             | NONE => application f args)
-      | Sym (f, args) => application f args
-  (* some signs of notation.ML carry a space *)
-  and infix_text sign = " " ^ String.concat (String.tokens Char.isSpace sign) ^ " "
-  and binder x a = "(" ^ shown_name x ^ " : " ^ shown_term a ^ ")"
+          (case infix_sign f of SOME sign => infixed a sign b | NONE => application f (word f f) args)
+      | Sym (f, args) => application f (word f f) args
+    end
   (* [WHY] (operator, 2026-12-26) What binds weaker than its surroundings stands in parentheses: a part of a term, behind
      a binder an arrow or a connective, and in a list of arguments a term whose binder is followed by a comma. *)
-  and operand t = if binds t orelse is_infix t orelse is_quantified t then "(" ^ shown_term t ^ ")" else shown_term t
-  and body t = if is_arrow t orelse (is_infix t andalso not (is_relation t)) then operand t else shown_term t
+  and operand scope t = if binds t orelse is_infix t orelse is_quantified t then "(" ^ shown_term scope t ^ ")" else shown_term scope t
+  and body scope t = if is_arrow t orelse (is_infix t andalso not (is_relation t)) then operand scope t else shown_term scope t
   (* (x. (B x)) is shown B, as the file may write it *)
-  and argument (xs, Meta (m, args)) =
-        if not (List.null xs) andalso args = List.map Var xs then shown_name m
-        else String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term (Meta (m, args))
-    | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^
-        (if binds t andalso not (is_arrow t) then operand t else shown_term t)
-  and application f args = if List.null args then f else f ^ "(" ^ commas (List.map argument args) ^ ")"
+  and argument scope (xs, t) =
+    case (xs, t) of
+        (_ :: _, Meta (m, args)) => if args = List.map Var xs then M.use_of scope m else under_binders scope (xs, t)
+      | _ => under_binders scope (xs, t)
+  and under_binders scope ([], t) = if binds t andalso not (is_arrow t) then operand scope t else shown_term scope t
+    | under_binders scope (x :: xs, t) = let val (x, inner) = M.bind scope x in x ^ ". " ^ under_binders inner (xs, t) end
 
-  (* how a system writes its terms. operand: a term in a place where it may need parentheses; definition: the line of an abbreviation
-     in the outline, from its name, its parameters and its body *)
-  type notation = { term : Tm -> string, operand : Tm -> string, definition : string * Premise list * Tm -> string }
-  val standard : notation = { term = shown_term, operand = operand, definition = fn (_, _, body) => shown_term body }
+  (* how a system writes its terms, in a scope. operand: a term in a place where it may need parentheses; definition: the line of an
+     abbreviation in the outline, from its name, its parameters and its body *)
+  type notation = { term : M.scope -> Tm -> string, operand : M.scope -> Tm -> string, definition : string * Premise list * Tm -> string }
+  val standard : notation = { term = shown_term, operand = operand, definition = fn (_, _, body) => shown_term [] body }
 
-  fun typing (N : notation) t a = t ^ " : " ^ #operand N a
-  fun premise N ({ name, params, ty } : Premise) =
-    typing N (if List.null params then shown_name name
-            else shown_name name ^ "(" ^ commas (List.map (fn (x, a) => typing N (shown_name x) a) params) ^ ")") ty
+  (* t : a, where a may be the word type *)
+  fun typing (N : notation) scope t a =
+    t ^ " " ^ judgement "has the type" (":", ":") ^ " " ^
+    (case a of Sym ("type", []) => judgement "is a type" ("type", "type") | _ => #operand N scope a)
+  (* the names with their types, one after the other, each in the scope of those before it *)
+  fun declared one scope items =
+    let val (shown, scope) = List.foldl (fn (item, (shown, scope)) => let val (s, scope) = one scope item in (s :: shown, scope) end) ([], scope) items
+    in (commas (List.rev shown), scope) end
+  fun premise N scope ({ name, params, ty } : Premise) =
+    let
+      fun param scope (x, a) = let val (shown, inner) = M.bind scope x in (typing N scope shown a, inner) end
+      val (shown_params, inner) = declared param scope params
+      val (shown, after) = M.bind scope name
+    in (typing N inner (if List.null params then shown else shown ^ "(" ^ shown_params ^ ")") ty, after) end
+  (* the premises, the turnstile and what is said in their scope *)
+  fun under N premises said =
+    if List.null premises then said []
+    else let val (shown, scope) = declared (premise N) [] premises in shown ^ " " ^ judgement "follows from the premises before it" (s_derives, "|-") ^ " " ^ said scope end
   fun rule_text (N : notation) ({ premises, subject, other, ty } : Rule) =
-    (if List.null premises then "" else commas (List.map (premise N) premises) ^ " " ^ s_derives ^ " ") ^
-    typing N (#operand N subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ #operand N u)) ty
+    under N premises (fn scope =>
+      typing N scope (#operand N scope subject ^ (case other of NONE => "" | SOME u =>
+        " " ^ judgement "is equal by definition to" (s_def_eqv, "=COMP=") ^ " " ^ #operand N scope u)) ty)
 
   (* A rule is named by the symbol it is about and its section, as in eq_formation: a rule never has the name of a symbol (decision
      systems/rule-and-symbol-names). (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
@@ -133,7 +169,7 @@ local
 in
   type notation = notation
   (* for library_rows.ML *)
-  val (premise, rule_text, rule_name, distinct) = (premise, rule_text, rule_name, distinct)
+  val (under, rule_text, rule_name, distinct) = (under, rule_text, rule_name, distinct)
   (* The pages of a theory file. source: how the pages name the file; path: from program/, or an absolute path; source_text: see
      MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
@@ -148,7 +184,8 @@ in
   fun publish_file {system, source, path, source_text, generator, subtitle, about = about_html, articles, title, axioms, operations,
                     notation = N : notation, headings, kind_of, entries} =
     let
-      val (rule_text, premise, shown_term) = (rule_text N, premise N, #term N)
+      val (rule_text, shown_term) = (rule_text N, #term N [])
+      fun statement_text (premises, t) = under N premises (fn scope => #term N scope t)
       val whole = theory_file_text path
       val blocks = read whole
       (* [WHY] The pages say "accepted", so a rejected block stops the export. *)
@@ -260,7 +297,7 @@ in
              text = text}
           end
         end
-      fun parameters premises = if List.null premises then [] else [("Parameters", formula_cell (commas (List.map premise premises)))]
+      fun parameters premises = if List.null premises then [] else [("Parameters", formula_cell (#1 (declared (premise N) [] premises)))]
       fun theorem_record (name, premises, statement) num =
         let val (kind, folder, badge) = Option.getOpt (kind_of name,
               ("Thm", "theorems", ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters")))
@@ -273,7 +310,7 @@ in
                                         ", accepted the proof when this page was generated. " ^ system ^ " has no pedestal.")] @ axioms_field name
                      | fields => fields) @
                   [("Source", in_file)],
-         text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}
+         text = statement_text (premises, statement)}
         end
 
       (* a constant with the computation rules about it; rules: those of its block. [WHY] The rule of a class that is given by its members is
@@ -298,8 +335,7 @@ in
                     [(if proof then "Proof" else "Stands for", formula_cell (shown_term body))] @ where_field (case (proof, ty) of (true, SOME a) => types_of premises @ [a, body] | _ => [body]) @
                     origin_fields name @ [("Source", in_file)],
            (* [WHY] The statement of a proof with parameters holds under them only: they stand before it. *)
-           text = if proof then (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
-                                shown_term (Option.getOpt (ty, body)) else #definition N (name, premises, body)}
+           text = if proof then statement_text (premises, Option.getOpt (ty, body)) else #definition N (name, premises, body)}
         end
       fun definition_records (AbbrevBlock a) = [abbreviation_record a]
         | definition_records (ConstBlock (typings, computations)) =
@@ -364,7 +400,7 @@ in
       publish_with
         {labels = ObtLabels.labels whole, levels = fn i => Vector.sub (levels, i - 1), theory_file = SOME (path, source),
          below = List.map (fn line => "where " ^ line) o below, json = json,
-         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries}
+         also_in = fn name => List.filter (fn s => s <> system) (List.map (#system o #2) (origins_of name)), entry_of = entry_of, entries = entries, signs = fn s => s}
         {system = system, generator = generator, source = source, source_text = source_text,
          subtitle = subtitle, articles = articles, citations = citations,
          about = about_html ^

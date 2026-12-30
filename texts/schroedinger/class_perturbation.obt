@@ -13,11 +13,61 @@
 use "bounded_perturbation.obt";
 use "../functional_analysis/class_operator.obt";
 
-Schema symmetric_perturbation (E : InnerProductSpace) (Y : (PartialOperator E)) (y : (IsSelfAdjoint E Y)) (U : (Operator E)) (s : (Symmetric (vectors E) (Cx E) (form_of E) U)) : (IsSelfAdjoint E (perturbedGraph E Y U)) :=
+Schema symmetric_perturbation (E : InnerProductSpace) (Y : (PartialOperator E)) (y : (IsSelfAdjoint E Y))
+  (U : (Operator E)) (s : (Symmetric (vectors E) (Cx E) (form_of E) U)) : (IsSelfAdjoint E (perturbedGraph E Y U)) :=
   (perturbed_self_adjoint E Y y U s) ;
-Schema perturbation_above (E : InnerProductSpace) (Y : (PartialOperator E)) (m0 : (el (Rx E))) (y : (IsBoundedBelow E Y m0)) (U : (Operator E)) (m : (el (Rx E))) (s : (OperatorAbove E U m)) : (IsBoundedBelow E (perturbedGraph E Y U) (gadd (Rx E) m0 m)) :=
+Schema perturbation_above (E : InnerProductSpace) (Y : (PartialOperator E)) (m0 : (el (Rx E)))
+  (y : (IsBoundedBelow E Y m0)) (U : (Operator E)) (m : (el (Rx E))) (s : (OperatorAbove E U m)) :
+  (IsBoundedBelow E (perturbedGraph E Y U) (gadd (Rx E) m0 m)) :=
   (perturbed_lower_bound E Y U m0 y m s) ;
-Schema class_perturbation (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D)) (scale : (Pi (c : (el (additive (cf_ring Z)))) -> (Pi (x : D) -> D))) (V : (Pi (x : D) -> (Pi (y : D) -> (Pi (c : (el (additive (cf_ring Z)))) -> prop)))) (w : (IsGroupUpTo D S E add zero neg)) (i : (IsSemiInner Z D S E add zero neg scale V)) (B : (Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z)))) (Q : (Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z))))) (b : (IsClassForm T h Z D S E v add zero neg V w B Q)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi)) (Y : (PartialOperator (classSpace T h Z D S E v add zero neg scale V w i B Q b))) (y : (IsSelfAdjoint (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y)) (s : (Forall (x : D) -> (Forall (y : D) -> (Forall (a : (S x)) -> (Forall (b : (S y)) -> (Forall (c : (el (additive (cf_ring Z)))) -> (Forall (u : (((V (phi x)) y) c)) -> (((V x) (phi y)) c)))))))) : (IsSelfAdjoint (classSpace T h Z D S E v add zero neg scale V w i B Q b) (perturbedGraph (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y (classOperator T h D S E v add zero neg w phi f))) :=
-  (symmetric_perturbation (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y y (classOperator T h D S E v add zero neg w phi f) (class_operator_symmetric T h Z D S E v add zero neg scale V w i B Q b phi f s)) ;
-Schema class_perturbation_above (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D)) (scale : (Pi (c : (el (additive (cf_ring Z)))) -> (Pi (x : D) -> D))) (V : (Pi (x : D) -> (Pi (y : D) -> (Pi (c : (el (additive (cf_ring Z)))) -> prop)))) (w : (IsGroupUpTo D S E add zero neg)) (i : (IsSemiInner Z D S E add zero neg scale V)) (B : (Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z)))) (Q : (Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z))))) (b : (IsClassForm T h Z D S E v add zero neg V w B Q)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi)) (Y : (PartialOperator (classSpace T h Z D S E v add zero neg scale V w i B Q b))) (m0 : (el (additive (ring (cf_reals Z))))) (y : (IsBoundedBelow (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y m0)) (m : (el (additive (ring (cf_reals Z))))) (n : (Forall (x : D) -> (Forall (a : (S x)) -> (Forall (s : (el (additive (ring (cf_reals Z))))) -> (Forall (t : (((V x) x) ((cf_real Z) s))) -> (Exists (r : (el (additive (ring (cf_reals Z))))) * (Both (((V (phi x)) x) ((cf_real Z) r)) (fle (cf_reals Z) (rmul (ring (cf_reals Z)) m s) r)))))))) : (IsBoundedBelow (classSpace T h Z D S E v add zero neg scale V w i B Q b) (perturbedGraph (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y (classOperator T h D S E v add zero neg w phi f)) (gadd (additive (ring (cf_reals Z))) m0 m)) :=
-  (perturbation_above (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y m0 y (classOperator T h D S E v add zero neg w phi f) m (class_operator_above T h Z D S E v add zero neg scale V w i B Q b phi f m n)) ;
+Schema class_perturbation (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0))
+  (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E))
+  (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D))
+  (scale : (Pi (c : (el (additive (cf_ring Z)))) -> (Pi (x : D) -> D)))
+  (V : (Pi (x : D) -> (Pi (y : D) -> (Pi (c : (el (additive (cf_ring Z)))) -> prop))))
+  (w : (IsGroupUpTo D S E add zero neg)) (i : (IsSemiInner Z D S E add zero neg scale V))
+  (B : (Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z))))
+  (Q : (Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z)))))
+  (b : (IsClassForm T h Z D S E v add zero neg V w B Q)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi))
+  (Y : (PartialOperator (classSpace T h Z D S E v add zero neg scale V w i B Q b)))
+  (y : (IsSelfAdjoint (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y))
+  (s :
+     (Forall (x : D) ->
+        (Forall (y : D) ->
+           (Forall (a : (S x)) ->
+              (Forall (b : (S y)) ->
+                 (Forall (c : (el (additive (cf_ring Z)))) ->
+                    (Forall (u : (((V (phi x)) y) c)) -> (((V x) (phi y)) c)))))))) :
+  (IsSelfAdjoint (classSpace T h Z D S E v add zero neg scale V w i B Q b)
+     (perturbedGraph (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y
+        (classOperator T h D S E v add zero neg w phi f))) :=
+  (symmetric_perturbation (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y y
+     (classOperator T h D S E v add zero neg w phi f)
+     (class_operator_symmetric T h Z D S E v add zero neg scale V w i B Q b phi f s)) ;
+Schema class_perturbation_above (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0))
+  (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E))
+  (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D))
+  (scale : (Pi (c : (el (additive (cf_ring Z)))) -> (Pi (x : D) -> D)))
+  (V : (Pi (x : D) -> (Pi (y : D) -> (Pi (c : (el (additive (cf_ring Z)))) -> prop))))
+  (w : (IsGroupUpTo D S E add zero neg)) (i : (IsSemiInner Z D S E add zero neg scale V))
+  (B : (Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z))))
+  (Q : (Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z)))))
+  (b : (IsClassForm T h Z D S E v add zero neg V w B Q)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi))
+  (Y : (PartialOperator (classSpace T h Z D S E v add zero neg scale V w i B Q b)))
+  (m0 : (el (additive (ring (cf_reals Z)))))
+  (y : (IsBoundedBelow (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y m0))
+  (m : (el (additive (ring (cf_reals Z)))))
+  (n :
+     (Forall (x : D) ->
+        (Forall (a : (S x)) ->
+           (Forall (s : (el (additive (ring (cf_reals Z))))) ->
+              (Forall (t : (((V x) x) ((cf_real Z) s))) ->
+                 (Exists (r : (el (additive (ring (cf_reals Z))))) *
+                    (Both (((V (phi x)) x) ((cf_real Z) r)) (fle (cf_reals Z) (rmul (ring (cf_reals Z)) m s) r))))))))
+  :
+  (IsBoundedBelow (classSpace T h Z D S E v add zero neg scale V w i B Q b)
+     (perturbedGraph (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y
+        (classOperator T h D S E v add zero neg w phi f)) (gadd (additive (ring (cf_reals Z))) m0 m)) :=
+  (perturbation_above (classSpace T h Z D S E v add zero neg scale V w i B Q b) Y m0 y
+     (classOperator T h D S E v add zero neg w phi f) m
+     (class_operator_above T h Z D S E v add zero neg scale V w i B Q b phi f m n)) ;

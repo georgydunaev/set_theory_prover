@@ -49,18 +49,12 @@ open scalar_signs K ;
 Schema open_subspace_manifold (n : Nat) (W : Sets (pt (coordinateSpace K n))) (o : Open (coordinateSpace K n) W)
     (basis : CountableBasis (subspace (coordinateSpace K n) W))
     : Manifold (subspace (coordinateSpace K n) W) (coordinateSpace K n) :=
-  (both
-    (Hausdorff (subspace (coordinateSpace K n) W))
-    (Both
+  proof show (Both (Hausdorff (subspace (coordinateSpace K n) W)) (Both
       (CountableBasis (subspace (coordinateSpace K n) W))
       (Forall (p : Points (coordinateSpace K n) W) ->
-        HasChart (subspace (coordinateSpace K n) W) (coordinateSpace K n) p))
-    (hausdorff_subspace irr (coordinateSpace K n) W (coordinate_space_hausdorff K n))
-    (both
-      (CountableBasis (subspace (coordinateSpace K n) W))
-      (Forall (p : Points (coordinateSpace K n) W) ->
-        HasChart (subspace (coordinateSpace K n) W) (coordinateSpace K n) p)
-      basis
-      (fn (p : Points (coordinateSpace K n) W) => open_subspace_chart irr (coordinateSpace K n) W o p))) ;
+        HasChart (subspace (coordinateSpace K n) W) (coordinateSpace K n) p)))
+ by (hausdorff_subspace irr (coordinateSpace K n) W (coordinate_space_hausdorff K n))
+ and basis
+ and (fn (p : Points (coordinateSpace K n) W) => open_subspace_chart irr (coordinateSpace K n) W o p) qed ;
 
 End ;

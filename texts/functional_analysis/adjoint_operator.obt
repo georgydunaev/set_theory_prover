@@ -107,9 +107,14 @@ Schema adjoint_at_identity (x : Vec) : AdjointAt E (identityOperator (vectors E)
 End ;
 
 # (f): if S R = I, then R* (S* x) = x; so (S^-1)* is the inverse of S*
-Schema adjoint_at_inverse (E : InnerProductSpace) (S : (Operator E)) (R : (Operator E)) (r : (Forall (y : (Vector E)) -> (Id (Vector E) (S (R y)) y))) (x : (Vector E)) (u : (Vector E)) (a : (AdjointAt E S x u))
+Schema adjoint_at_inverse (E : InnerProductSpace) (S : (Operator E)) (R : (Operator E))
+  (r : (Forall (y : (Vector E)) -> (Id (Vector E) (S (R y)) y))) (x : (Vector E)) (u : (Vector E))
+  (a : (AdjointAt E S x u))
     : (AdjointAt E R u x) :=
-  (fn (y : (Vector E)) => (eq_sym (el (Cx E)) (ip E u (R y)) (ip E x y) (eq_trans (el (Cx E)) (ip E u (R y)) (ip E x (S (R y))) (ip E x y) (a (R y)) (eq_map (Vector E) (el (Cx E)) (h'. (ip E x h')) (S (R y)) y (r y))))) ;
+  (fn (y : (Vector E)) =>
+     (eq_sym (el (Cx E)) (ip E u (R y)) (ip E x y)
+        (eq_trans (el (Cx E)) (ip E u (R y)) (ip E x (S (R y))) (ip E x y) (a (R y))
+           (eq_map (Vector E) (el (Cx E)) (h'. (ip E x h')) (S (R y)) y (r y))))) ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -144,11 +149,10 @@ Schema adjoint_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (S : Oper
     (c : Real) (b : OperatorBoundedBy E S c) : (Exists (T : Operator E) * AdjointOperator E S c T) :=
   (exists_elim
     (T. a. (exists_intro (T. AdjointOperator E S c T) T
-        (both (IsAdjoint E S T)
-          (Both (IsLinearOperator E T) (OperatorBoundedBy E T c))
-          a
-          (both (IsLinearOperator E T) (OperatorBoundedBy E T c) (adjoint_linear E S T a)
-            (adjoint_bound E S c b T a)))))
+        (proof show (Both (IsAdjoint E S T) (Both (IsLinearOperator E T) (OperatorBoundedBy E T c)))
+ by a
+ and (adjoint_linear E S T a)
+ and (adjoint_bound E S c b T a) qed)))
     ((uc (fn (x z : Vec) => AdjointAt E S x z)) (fn (x : Vec) => adjoint_vector em E h S l c b x))) ;
 
 End ;

@@ -365,9 +365,7 @@ abbrevFm OrderCircle (U V : Subset (vectors E)) :=
 
 Schema order_circle (U V : Subset (vectors E)) (s : SubspaceOf E U) (t : SubspaceOf E V) (p : HasParts E U)
     (p' : HasParts E V) : OrderCircle E U V :=
-  (both
-    (Forall (h : Included (vectors E) U V) -> KeepsParts E U V)
-    (Both
+  proof show (Both (Forall (h : Included (vectors E) U V) -> KeepsParts E U V) (Both
       (Forall (h : KeepsParts E U V) -> PartsOfParts E U V)
       (Both
         (Forall (h : PartsOfParts E U V) -> SquaresOrdered E U V)
@@ -375,38 +373,14 @@ Schema order_circle (U V : Subset (vectors E)) (s : SubspaceOf E U) (t : Subspac
           (Forall (h : SquaresOrdered E U V) -> FormsOrdered E U V)
           (Both
             (Forall (h : FormsOrdered E U V) -> DifferenceIdempotent E U V)
-            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V)))))
-    (fn (h : Included (vectors E) U V) => order_keeps E U V t h)
-    (both
-      (Forall (h : KeepsParts E U V) -> PartsOfParts E U V)
-      (Both
-        (Forall (h : PartsOfParts E U V) -> SquaresOrdered E U V)
-        (Both
-          (Forall (h : SquaresOrdered E U V) -> FormsOrdered E U V)
-          (Both
-            (Forall (h : FormsOrdered E U V) -> DifferenceIdempotent E U V)
-            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V))))
-      (fn (h : KeepsParts E U V) => order_parts E U V s (keeps_included E U V p' h))
-      (both
-        (Forall (h : PartsOfParts E U V) -> SquaresOrdered E U V)
-        (Both
-          (Forall (h : SquaresOrdered E U V) -> FormsOrdered E U V)
-          (Both
-            (Forall (h : FormsOrdered E U V) -> DifferenceIdempotent E U V)
-            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V)))
-        (fn (h : PartsOfParts E U V) => parts_squares E U V p h)
-        (both
-          (Forall (h : SquaresOrdered E U V) -> FormsOrdered E U V)
-          (Both
-            (Forall (h : FormsOrdered E U V) -> DifferenceIdempotent E U V)
-            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V))
-          (fn (h : SquaresOrdered E U V) => squares_forms E U V h)
-          (both
-            (Forall (h : FormsOrdered E U V) -> DifferenceIdempotent E U V)
-            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V)
-            (fn (h : FormsOrdered E U V) =>
+            (Forall (h : DifferenceIdempotent E U V) -> Included (vectors E) U V))))))
+ by (fn (h : Included (vectors E) U V) => order_keeps E U V t h)
+ and (fn (h : KeepsParts E U V) => order_parts E U V s (keeps_included E U V p' h))
+ and (fn (h : PartsOfParts E U V) => parts_squares E U V p h)
+ and (fn (h : SquaresOrdered E U V) => squares_forms E U V h)
+ and (fn (h : FormsOrdered E U V) =>
               order_difference E U V s t (squares_included E U V p' (forms_squares E U V h)))
-            (fn (h : DifferenceIdempotent E U V) => difference_included E U V s t p p' h)))))) ;
+ and (fn (h : DifferenceIdempotent E U V) => difference_included E U V s t p p' h) qed ;
 
 End ;
 

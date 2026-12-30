@@ -4,11 +4,13 @@
    The language: 0, S, +, *, =, falsity, implication and "for all", coded as the pedestal codes such expressions. The theory
    is the class peano_arithmetic of its axioms; modus ponens is the only rule. *)
 use "mktds/mktds_selector_proofs.ML";
+use "mktds/mktds_set_induction.ML";
 structure MKTDSArithmetic =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure S = MKTDSSelectorProofs
+    structure I = MKTDSSetInduction
     val [e, f, i, n, t] = List.map V ["e", "f", "i", "n", "t"]
     val [ve, vf, vi, vn, vt] = List.map Var [e, f, i, n, t]
   in
@@ -83,15 +85,7 @@ struct
     val () = define_term ("peano_arithmetic", [], least "isArithmeticClosed")
 
     (* ---- membership ---- *)
-    (* t is a defined class {w | p}: from u in t to p[u/w], and back; back: prove gets the formula p[u/w] *)
-    fun class_of t = let val def = unfold (body_variables t) t
-                     in case definiens def of Node ("Class", [w], [p]) => (def, w, p) | _ => raise MKTDS "class_of" end
-    fun out_of th = case concl th of
-        Node ("In", _, [u, t]) => let val (def, w, p) = class_of t val v = fresh ()
-                                  in impE (class_elim w p u) (swap (mem u (Var v)) v def th) end
-      | _ => raise MKTDS "out_of"
-    fun into_class (u, t) su prove = let val (def, w, p) = class_of t val v = fresh ()
-                                     in swap (mem u (Var v)) v (sym def) (impEs (class_intro w p u) [su, prove (put [] u w p)]) end
+    val (out_of, into_class, member_set, element) = (I.out_of, I.into_class, I.member_set, I.element)
     fun count (Node ("And", _, [_, q])) = 1 + count q | count _ = 1
     fun clauses hr = let val th = open_def hr in parts (count (concl th)) th end
     (* |- u in t for a least class t: build gets the clauses of a closed class r, and lift, from v in t to v in r *)
@@ -103,8 +97,6 @@ struct
       | _ => raise MKTDS "in_least")
     (* u in t and closed(r, ...) give u in r *)
     fun least_in th hr = case concl hr of Node (_, _, r :: _) => impE (allE r (out_of th)) hr | _ => raise MKTDS "least_in"
-    fun member_set th = case concl th of Node ("In", _, [u, t]) => impE (at [u, t] member_is_set) th | _ => raise MKTDS "member_set"
-    fun element th = case concl th of Node (_, _, [u, _]) => u | _ => raise MKTDS "element"
 
     fun step k (f, t) ths =    (* the clause k of the least class t, used at members of t *)
       in_least (f (List.map element ths), t) (is_set (List.map member_set ths) (f (List.map element ths)))
