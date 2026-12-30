@@ -8,7 +8,7 @@
 #   bash tools/verify_pedestals.sh             # every step of the standard gate
 #   bash tools/verify_pedestals.sh --full --because "REASON"   # + step 6 always, + slow tests; else refused
 #
-# Which steps --changed repeats, and why full runs are refused: PROJECT.dev.md, "What runs again".
+# Which steps --changed repeats, and why full runs are refused: docs/reference/CHECKS_AND_RUNS.md, "What runs again".
 #
 # Fast mode:
 #   1. MKTD1A pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
@@ -51,7 +51,7 @@ case "${MODE}" in
     if [ -n "${OBELISK_FULL_RUN:-}" ] && [ "$#" -eq 1 ]; then REASON="scheduled full run"
     elif [ "$#" -eq 3 ] && [ "$2" = --because ] && [ -n "$3" ]; then REASON="$3"
     else
-      echo "Full runs have a schedule (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
+      echo "Full runs have a schedule (docs/reference/CHECKS_AND_RUNS.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
       exit 2
     fi ;;
   *) usage ;;
@@ -392,7 +392,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
 # lists, counts). Fast ones run here; slow ones in step 7 (--full).
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
-FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_open_references test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
+FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_rule_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_open_references test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_nbg_advanced_programs
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext

@@ -55,7 +55,7 @@ describes it, for instance $\ab{isEmpty}(e)$ for $e=\emptyset$.
 \begin{definition}[Binding and substitution]
 $\forall x$ binds $x$ in $\forall x.\,\varphi$; the other occurrences of variables are free. Formulas that
 differ only in the names of bound variables are identified. $\varphi[y/x]$ puts the variable $y$ for every
-free $x$; by the identification, no bound variable of $\varphi$ is $y$. A \emph{sentence} is a formula without
+free $x$; because of the identification, $\varphi$ can be written so that $y$ is not a bound variable of it. A \emph{sentence} is a formula without
 free variables.
 \end{definition}
 
@@ -79,8 +79,8 @@ The set-theoretic abbreviations, from $\ab{Subset}$ to $\ab{isUniverse}$, are li
 
 \section{Classes}
 
-ZFCT has no classes. An expression $\{x\mid\varphi\}$ is not a term; that $y$ is in the class of the $x$ with
-$\varphi$ is said by the formula $\varphi[y/x]$. The two schemas of ZFCT, separation and replacement, have one axiom for
+ZFCT has no classes. An expression $\{x\mid\varphi\}$ is not a term; the formula $\varphi[y/x]$ says that
+$y$ is in the class of the $x$ with $\varphi$. The two schemas of ZFCT, separation and replacement, have one axiom for
 every formula $\varphi$ because the language cannot quantify over classes.
 
 \begin{center}

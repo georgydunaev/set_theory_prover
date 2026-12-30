@@ -13,6 +13,6 @@ The sequent-calculus system over MK + Tarski with typed syntax and quotation; de
 - `site/`: the MKTD1A pages and the PDF extraction; `outline.txt`: the outline of the pages.
 - `mktd1a_proof_words.ML`: the export of the library to the checker written as a theory file (`../obt/checkers/mktd1a_checker.obt.dev.md`).
 - `ansii_parser.ML`: the ASCII formula parser.
-- Check what has changed: `python3 tools/libraries.py check mktd1` (`../../PROJECT.dev.md`, "Libraries"). Single theorems: `bash tools/check_selected.sh --mktd1 NAME...`; full load:
+- Check what has changed: `python3 tools/libraries.py check mktd1` (`../../docs/reference/LIBRARIES.md`). Single theorems: `bash tools/check_selected.sh --mktd1 NAME...`; full load:
   `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null`.
 - May load: `shared/`.

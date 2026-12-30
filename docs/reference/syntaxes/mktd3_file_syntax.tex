@@ -7,8 +7,8 @@
 \sloppy
 \maketitle
 \begin{abstract}
-A \code{.mktd3} file belongs to the theory MKTD3. Two languages share the extension. In the \emph{term language} the library is written: its statements and proofs are terms
-of the pedestal. In the \emph{language of proof expressions} the examples are written: formulas in the notation of set theory, proofs as expressions that are translated into pedestal terms.
+A \code{.mktd3} file belongs to the theory MKTD3. Two languages share the extension. The library is written in the \emph{term language}: its statements and proofs are terms
+of the pedestal. The examples are written in the \emph{language of proof expressions}: formulas in the notation of set theory, proofs as expressions that are translated into pedestal terms.
 After \code{theory} and \code{use} no declaration belongs to both, so the first other declaration tells the language of a file. This article defines both.
 \end{abstract}
 \grammarnotation
@@ -23,7 +23,7 @@ A line \code{equal $v\;w$, \dots} in the first part says that a token $v$ counts
 Let $k\ge i$ be the least place such that $t_{i+1}\dots t_k$ has as many opening as closing brackets, contains no \code{;}, is taken by $a$ as if the text ended at $k$, and for which $s$, then $b$ and then $\code{\&}(f)$
 take tokens from $k$ on. The result is the place after $b$. Brackets are the opening \code{( [ \{ <| << [| let} and the closing \code{) ] \} |> >{}> |] end}, and $t_{i+1}\dots t_k$ closes none that it did not open.
 \end{definition}
-It is needed because \code{=} both states an equality and starts a proof: in \code{B = A = sym(h)} the second one starts the proof.
+\code{split} is needed because \code{=} both states an equality and starts a proof: in \code{B = A = sym(h)} the second one starts the proof.
 \grammarfile{mktd3_proofs}
 
 \subsection*{Classes and formulas}
@@ -61,7 +61,7 @@ The text \code{(A /\textbackslash\ B)} as an argument is a class or a formula; t
 \subsection*{Definitions}
 \code{formula $c$($p_1$, \dots) = $\varphi$} and \code{class $c$($p_1$, \dots) = $a$} make $c$ stand for the formula or the class. A parameter \code{X} or \code{X : Class} is a class, \code{Q : Formula} a formula, and \code{Q(x) : Formula}
 a formula with one class variable; its argument is written \code{u. phi}, or as the name of a formula with one class parameter. Every variable of the body is bound or a parameter. A use is
-replaced by the body with the arguments for the parameters, without capture. A bound variable hides a definition of its name. Names are defined once, and not the names that the grammar or the table above gives a meaning.
+replaced by the body with the arguments for the parameters, without capture. A bound variable hides a definition of its name. A name is defined only once, and a name to which the grammar or the table above gives a meaning is not defined at all.
 
 \subsection*{Proofs}
 In the table $p:\varphi$ says that the expression $p$ proves $\varphi$. An application \code{h k} associates to the left.

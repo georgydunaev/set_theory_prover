@@ -1,0 +1,160 @@
+theory MKTD1A;
+use "mktd1/library/ordinal_arithmetic_iteration.ML";
+use "mktd1/theories/recursion_approximations.mktd1";
+# For every set a and every S there is one class function F on ON with F(b) = a U U {S(F(c)) | c in b}. It is OrdIteration(S, a),
+# the intersection of all solutions, and the common source of the sums, products and powers of ordinals.
+section "Transfinite iteration";
+abbrevTerm Values (S F b) := {y | exists c. c in b /\ y = (S)((F)(c))};
+abbrevTerm Graph (S F b) := {p | exists c. c in b /\ p = (c, (S)((F)(c)))};
+
+lemma lem_iteration_values_set : forall S F b. b set --> Values(S, F, b) set
+proof
+  take S F b; assume h : b set;
+  have v : forall x y. (x, y) in Graph(S, F, b) --> x in b /\ y = (S)((F)(x)) proof
+    take x y; assume m : (x, y) in Graph(S, F, b);
+    obtain c where q : c in b /\ (x, y) = (c, (S)((F)(c))) by andE2 (fwd (compr [Graph(S, F, b)] [(x, y)]) m);
+    note e = use (thm_dunaev_opair_injective [x, y, c, (S)((F)(c))]) (andE2 q);
+    show x in b /\ y = (S)((F)(x)) by rewrite [andE1 e] (andI (andE1 q) (andE2 e));
+  qed;
+  have u : forall x y z. (x, y) in Graph(S, F, b) /\ (x, z) in Graph(S, F, b) --> y = z proof
+    take x y z; assume m : (x, y) in Graph(S, F, b) /\ (x, z) in Graph(S, F, b);
+    show y = z by eqTrans (andE2 (use (inst v [x, y]) (andE1 m))) (eqSym (andE2 (use (inst v [x, z]) (andE2 m))));
+  qed;
+  have s : forall y. y in Values(S, F, b) --> y in Graph(S, F, b)[b] proof
+    take y; assume m : y in Values(S, F, b);
+    obtain d where q : d in b /\ y = (S)((F)(d)) by andE2 (fwd (compr [Values(S, F, b)] [y]) m);
+    have e : (d, y) = (d, (S)((F)(d))) by rewrite [andE2 q] (refl [(d, y)]);
+    note n = bwd (compr [Graph(S, F, b)] [(d, y)]) (andI (use (lem_dunaev_pair_set [d, y]) (andI (in_set (andE1 q)) (in_set m))) (exI {exists c. c in b /\ (d, y) = (c, (S)((F)(c)))} [d] (andI (andE1 q) e)));
+    note v = use (use (lem_single_valued_graph_value [Graph(S, F, b), d, y]) (bwd (unfold def_single_valued [Graph(S, F, b)]) u)) n;
+    have i : (Graph(S, F, b))(d) set by rewrite [eqSym v] (in_set m);
+    show y in Graph(S, F, b)[b] by rewrite [v] (use (use (lem_value_in_image [Graph(S, F, b), b, d]) (andE1 q)) i);
+  qed;
+  show Values(S, F, b) set by use (HeredityAx [Values(S, F, b), Graph(S, F, b)[b]]) (andI (subI s) (use (thm_set_image [Graph(S, F, b), b]) h));
+qed;
+
+lemma lem_equal_iteration_values : forall S F H b. (forall c. c in b --> F(c) = H(c)) --> Values(S, F, b) = Values(S, H, b)
+proof
+  take S F H b; assume h : forall c. c in b --> F(c) = H(c);
+  have l : forall y. y in Values(S, F, b) --> y in Values(S, H, b) proof
+    take y; assume m : y in Values(S, F, b);
+    obtain c where q : c in b /\ y = S(F(c)) by andE2 (fwd (compr [Values(S, F, b)] [y]) m);
+    have e : y = S(H(c)) by rewrite [use (inst h [c]) (andE1 q)] (andE2 q);
+    show y in Values(S, H, b) by bwd (compr [Values(S, H, b)] [y]) (andI (in_set m) (exI {exists c. c in b /\ y = S(H(c))} [c] (andI (andE1 q) e)));
+  qed;
+  have r : forall y. y in Values(S, H, b) --> y in Values(S, F, b) proof
+    take y; assume m : y in Values(S, H, b);
+    obtain c where q : c in b /\ y = S(H(c)) by andE2 (fwd (compr [Values(S, H, b)] [y]) m);
+    have e : y = S(F(c)) by rewrite [eqSym (use (inst h [c]) (andE1 q))] (andE2 q);
+    show y in Values(S, F, b) by bwd (compr [Values(S, F, b)] [y]) (andI (in_set m) (exI {exists c. c in b /\ y = S(F(c))} [c] (andI (andE1 q) e)));
+  qed;
+  show Values(S, F, b) = Values(S, H, b) by eqI (subI l) (subI r);
+qed;
+
+lemma lem_ordinal_iteration_step_set : forall S a f. a set --> f set --> OrdIterationStep(S, a, f) set
+proof
+  take S a f; assume h : a set; assume k : f set;
+  note v = use (lem_iteration_values_set [S, f, Dom(f)]) (use (thm_set_domain [f]) k);
+  show OrdIterationStep(S, a, f) set by rewrite [unfold def_ordinal_iteration_step [S, a, f]] (use (lem_binary_union_set [a, Union(Values(S, f, Dom(f)))]) (andI h (use (lem_union_set_from_tarski [Values(S, f, Dom(f))]) v)));
+qed;
+
+abbrevTerm Steps (S a) := {p | exists f. f set /\ p = (f, OrdIterationStep(S, a, f))};
+lemma lem_ordinal_iteration_step_function : forall S a. a set --> (Steps(S, a) class-function /\ Dom(Steps(S, a)) = V) /\ (forall f. f set --> (Steps(S, a))(f) = OrdIterationStep(S, a, f))
+proof
+  take S a; assume h : a set;
+  have m : forall g. g set --> (g, OrdIterationStep(S, a, g)) in Steps(S, a) proof
+    take g; assume s : g set;
+    show (g, OrdIterationStep(S, a, g)) in Steps(S, a) by bwd (compr [Steps(S, a)] [(g, OrdIterationStep(S, a, g))]) (andI (use (lem_dunaev_pair_set [g, OrdIterationStep(S, a, g)]) (andI s (use (use (lem_ordinal_iteration_step_set [S, a, g]) h) s))) (exI {exists f. f set /\ (g, OrdIterationStep(S, a, g)) = (f, OrdIterationStep(S, a, f))} [g] (andI s (refl [(g, OrdIterationStep(S, a, g))]))));
+  qed;
+  have v : forall x y. (x, y) in Steps(S, a) --> y = OrdIterationStep(S, a, x) proof
+    take x y; assume k : (x, y) in Steps(S, a);
+    obtain f where q : f set /\ (x, y) = (f, OrdIterationStep(S, a, f)) by andE2 (fwd (compr [Steps(S, a)] [(x, y)]) k);
+    note e = use (thm_dunaev_opair_injective [x, y, f, OrdIterationStep(S, a, f)]) (andE2 q);
+    show y = OrdIterationStep(S, a, x) by rewrite [andE1 e] (andE2 e);
+  qed;
+  have p : forall z. z in Steps(S, a) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume k : z in Steps(S, a);
+    obtain f where q : f set /\ z = (f, OrdIterationStep(S, a, f)) by andE2 (fwd (compr [Steps(S, a)] [z]) k);
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [f] (exI {exists b. f set /\ (b set /\ z = (f, b))} [OrdIterationStep(S, a, f)] (andI (andE1 q) (andI (use (use (lem_ordinal_iteration_step_set [S, a, f]) h) (andE1 q)) (andE2 q))));
+  qed;
+  have u : forall x y z. (x, y) in Steps(S, a) /\ (x, z) in Steps(S, a) --> y = z proof
+    take x y z; assume k : (x, y) in Steps(S, a) /\ (x, z) in Steps(S, a);
+    show y = z by eqTrans (use (inst v [x, y]) (andE1 k)) (eqSym (use (inst v [x, z]) (andE2 k)));
+  qed;
+  note s = bwd (unfold def_single_valued [Steps(S, a)]) u;
+  have l : forall x. x in Dom(Steps(S, a)) --> x in V proof
+    take x; assume k : x in Dom(Steps(S, a));
+    show x in V by use (thm_set_in_universal_class [x]) (in_set k);
+  qed;
+  have r : forall x. x in V --> x in Dom(Steps(S, a)) proof
+    take x; assume k : x in V;
+    show x in Dom(Steps(S, a)) by use (lem_first_component_in_domain [Steps(S, a), x, OrdIterationStep(S, a, x)]) (use (inst m [x]) (in_set k));
+  qed;
+  have e : forall f. f set --> (Steps(S, a))(f) = OrdIterationStep(S, a, f) proof
+    take f; assume k : f set;
+    show (Steps(S, a))(f) = OrdIterationStep(S, a, f) by use (use (lem_single_valued_graph_value [Steps(S, a), f, OrdIterationStep(S, a, f)]) s) (use (inst m [f]) k);
+  qed;
+  show (Steps(S, a) class-function /\ Dom(Steps(S, a)) = V) /\ (forall f. f set --> (Steps(S, a))(f) = OrdIterationStep(S, a, f)) by andI (andI (use (use (lem_class_function_from_graph [Steps(S, a)]) (bwd (unfold def_pure_graph [Steps(S, a)]) p)) s) (eqI (subI l) (subI r))) e;
+qed;
+
+lemma lem_ordinal_iteration_solution_exists : forall S a. a set --> (exists F. OrdIterationSolution(S, a, F))
+proof
+  take S a; assume h : a set;
+  note t = use (lem_ordinal_iteration_step_function [S, a]) h;
+  obtain F where f : RecSolution(Steps(S, a), F) by andE1 (uniqueE (use (thm_transfinite_recursion [Steps(S, a)]) (andE1 t)));
+  note d = fwd (unfold def_recursion_solution [Steps(S, a), F]) f;
+  note c = andE1 (andE1 d);
+  have s : forall b. b in ON --> F(b) = a u+ Union(Values(S, F, b)) proof
+    take b; assume m : b in ON;
+    have k : b c= Dom(F) by rewrite [andE2 (andE1 d)] (use (thm_on_member_subclass [b]) m);
+    have v : forall c. c in b --> Restrict(F, b)(c) = F(c) proof
+      take c; assume n : c in b;
+      show Restrict(F, b)(c) = F(c) by use (lem_restriction_value [F, b, c]) (andI c (andI n (subE k n)));
+    qed;
+    note g = use (inst (fwd (lem_recursion_law_values [F, Steps(S, a), ON]) (andE2 d)) [b]) m;
+    note i = use (inst (andE2 t) [Restrict(F, b)]) (use (use (thm_set_restriction [F, b]) c) (in_set m));
+    note j = unfold def_ordinal_iteration_step [S, a, Restrict(F, b)];
+    have w : OrdIterationStep(S, a, Restrict(F, b)) = a u+ Union(Values(S, Restrict(F, b), b)) by rewrite [use (lem_restriction_domain [F, b]) (andI c k)] j;
+    show F(b) = a u+ Union(Values(S, F, b)) by rewrite [use (lem_equal_iteration_values [S, Restrict(F, b), F, b]) v] (eqTrans g (eqTrans i w));
+  qed;
+  show exists F. OrdIterationSolution(S, a, F) by exI {exists F. OrdIterationSolution(S, a, F)} [F] (bwd (unfold def_ordinal_iteration_solution [S, a, F]) (andI (andE1 d) s));
+qed;
+
+lemma lem_ordinal_iteration_solution_unique : forall S a H F. OrdIterationSolution(S, a, H) --> OrdIterationSolution(S, a, F) --> H c= F
+proof
+  take S a H F; assume h : OrdIterationSolution(S, a, H); assume f : OrdIterationSolution(S, a, F);
+  note p = fwd (unfold def_ordinal_iteration_solution [S, a, H]) h;
+  note q = fwd (unfold def_ordinal_iteration_solution [S, a, F]) f;
+  have s : forall k. k in ON --> (forall z. z in k --> z in {b | (H)(b) = (F)(b)}) --> k in {b | (H)(b) = (F)(b)} proof
+    take k; assume m : k in ON; assume i : forall z. z in k --> z in {b | (H)(b) = (F)(b)};
+    have v : forall c. c in k --> H(c) = F(c) proof
+      take c; assume n : c in k;
+      show H(c) = F(c) by andE2 (fwd (compr [{b | (H)(b) = (F)(b)}] [c]) (use (inst i [c]) n));
+    qed;
+    have e : H(k) = a u+ Union(Values(S, F, k)) by rewrite [use (lem_equal_iteration_values [S, H, F, k]) v] (use (inst (andE2 p) [k]) m);
+    show k in {b | (H)(b) = (F)(b)} by bwd (compr [{b | (H)(b) = (F)(b)}] [k]) (andI (in_set m) (eqTrans e (eqSym (use (inst (andE2 q) [k]) m))));
+  qed;
+  have e : forall u. u in ON --> H(u) = F(u) proof
+    take u; assume m : u in ON;
+    show H(u) = F(u) by andE2 (fwd (compr [{b | (H)(b) = (F)(b)}] [u]) (subE (use (lem_ordinal_induction [{b | (H)(b) = (F)(b)}]) s) m));
+  qed;
+  show H c= F by use (use (use (use (lem_class_function_sub [H, F, ON]) (andE1 (andE1 p))) (andE1 (andE1 q))) (andE2 (andE1 p))) e;
+qed;
+
+lemma thm_ordinal_iteration_solution : forall S a. a set --> OrdIterationSolution(S, a, OrdIteration(S, a))
+proof
+  take S a; assume h : a set;
+  obtain H where s : OrdIterationSolution(S, a, H) by use (lem_ordinal_iteration_solution_exists [S, a]) h;
+  have l : forall z. z in OrdIteration(S, a) --> z in H proof
+    take z; assume m : z in OrdIteration(S, a);
+    show z in H by use (inst (andE2 (fwd (elem def_ordinal_iteration [S, a] [z]) m)) [H]) s;
+  qed;
+  have r : forall z. z in H --> z in OrdIteration(S, a) proof
+    take z; assume m : z in H;
+    have t : forall F. OrdIterationSolution(S, a, F) --> z in F proof
+      take F; assume f : OrdIterationSolution(S, a, F);
+      show z in F by subE (use (use (lem_ordinal_iteration_solution_unique [S, a, H, F]) s) f) m;
+    qed;
+    show z in OrdIteration(S, a) by bwd (elem def_ordinal_iteration [S, a] [z]) (andI (in_set m) t);
+  qed;
+  show OrdIterationSolution(S, a, OrdIteration(S, a)) by rewrite [eqI (subI l) (subI r)] s;
+qed;

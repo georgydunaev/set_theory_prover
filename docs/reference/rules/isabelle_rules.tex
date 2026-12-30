@@ -32,8 +32,8 @@
 \sloppy\frenchspacing
 \maketitle
 \begin{abstract}
-The rules of ISABELLE, the logic of the proof assistant Isabelle, release Isabelle2026: the rules of the framework Pure, and the axioms and definitions
-of the object logic HOL. The theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states them with the names given here. It is a part of the logic of Isabelle; the last two
+This article states the rules of ISABELLE, the logic of the proof assistant Isabelle, release Isabelle2026: the rules of the framework Pure, and the axioms and definitions
+of the object logic HOL. The theory file \sitelink{generated/ISABELLE.obt}{\code{program/obt/isabelle.obt}} states them with the names given here. The file covers a part of the logic of Isabelle; the last two
 sections say where it differs and what is left out. The project has no pedestal for ISABELLE, and the authors of Isabelle have not checked this article.
 Types, terms and judgements: \sitelink{syntaxes/isabelle_syntax.pdf}{\emph{Syntax of ISABELLE}}.
 \end{abstract}
@@ -70,7 +70,7 @@ In the file the four rules for $\Imp$ and $\All$ are \code{AbsP}, \code{AppP}, \
 with $\beta$, $(\lambda x{:}\sigma.\,t)\;u\equiv t[u/x]$, and $\eta$, $(\lambda x{:}\sigma.\,f\;x)\equiv f$. The same axioms are the set \code{eq-axs} of the formalised metalogic
 \cite[section 6.2]{NipkowRosskopf21}. By $\ab{equal\_intr}$ equivalent propositions are equal.
 
-\paragraph{Types have elements.} In $\Gamma\vdash A$ the free variables are not listed, so from $\vdash\All x{:}\sigma.\,B$ with $x$ not free in $B$ follows $\vdash B$, for every type $\sigma$; this is the theorem
+\paragraph{Types have elements.} In $\Gamma\vdash A$ the free variables are not listed, so for every type $\sigma$, $\vdash\All x{:}\sigma.\,B$ with $x$ not free in $B$ gives $\vdash B$; this is the theorem
 $\ab{triv\_forall\_equality}$ of Isabelle. In a theory file the variables are listed. The rule $\ab{inhabitant}$ gives an element of each type in place of the variable:
 \[
   \frac{\sigma\text{ is a type}}{\ab{inhabitant}_\sigma:\sigma}
@@ -116,11 +116,11 @@ $\ab{Suc\_Rep\_not\_Zero\_Rep}$ & $\neg\,\ab{Suc\_Rep}\;i=\ab{Zero\_Rep}$ & \\
 \end{tabular}
 \end{center}
 $\ab{True\_or\_False}$ makes HOL classical, $\ab{someI}$ is the axiom of choice, and the axioms of \code{ind} are the axiom of infinity. That equivalent formulas are equal,
-$(P\Imp Q)\Imp(Q\Imp P)\Imp P=Q$, is no axiom: the theorem $\ab{iffI}$ of the file proves it from $\ab{True\_or\_False}$, as Isabelle does.
+$(P\Imp Q)\Imp(Q\Imp P)\Imp P=Q$, is not an axiom: the theorem $\ab{iffI}$ of the file proves it from $\ab{True\_or\_False}$, as Isabelle does.
 
 \section{Type definitions}
 
-Let $A:\sigma\;\ab{set}$ be a term without free variables of which $\exists x.\,x\in A$ is proved. The command \code{typedef t = A} declares a type $t$, constants $\ab{Rep}:t\fun\sigma$ and
+Let $A:\sigma\;\ab{set}$ be a term without free variables for which $\exists x.\,x\in A$ is proved. The command \code{typedef t = A} declares a type $t$, constants $\ab{Rep}:t\fun\sigma$ and
 $\ab{Abs}:\sigma\fun t$, and the axiom
 \[
   (\exists x.\,x\in A)\Imp\ab{type\_definition}\;\ab{Rep}\;\ab{Abs}\;A,
@@ -134,7 +134,7 @@ $\{i.\,\ab{Nat}\;i\}$; $0$ is $\ab{Abs\_Nat}\;\ab{Zero\_Rep}$ (\code{Zero\_nat})
 \section{Where the file differs from Isabelle}
 
 \begin{itemize}[nosep]
-\item \emph{Conversion.} In the file $\beta$, $\eta$ and the unfolding of definitions hold by computing. In Isabelle they are theorems $t\equiv u$, and only terms that differ in the names of bound variables are the same.
+\item \emph{Conversion.} In the file $\beta$, $\eta$ and the unfolding of definitions hold by computing. In Isabelle they are theorems $t\equiv u$, and two terms are the same only if they differ at most in the names of bound variables.
 Each such step of the file has a proof in Pure.
 \item \emph{Rules with premises.} The rules of Pure for equality are propositions with $\Imp$ in Isabelle and rules with premises in the file. By $\ab{AbsP}$ and $\ab{AppP}$ one gives the other.
 \item \emph{Elements of types.} The constant $\ab{inhabitant}$ stands for a free variable, as said above.

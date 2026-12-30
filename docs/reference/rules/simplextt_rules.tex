@@ -28,8 +28,8 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of SimplexTT, a \emph{directed} type theory with a type for the simplex of every dimension. A program of this project, the theory
-factory, wrote them from the category of simplexes, whose laws are proved in the file. The theory file
+This article states the rules of SimplexTT, a \emph{directed} type theory with a type for the simplex of every dimension. A program of this project, the theory
+factory, wrote the rules from the category of simplexes, whose laws are proved in the file. The theory file
 \sitelink{generated/SimplexTT.obt}{\code{program/obt/simplextt.obt}} states the rules with the names given here, without any axiom. The project has no
 pedestal for SimplexTT. Section~\ref{model} says what is proved about the model and what is argued on paper.
 \end{abstract}
@@ -43,7 +43,7 @@ $A:\ab{type}$ says that $A$ is a type. There are dependent functions (\code{Pi})
 
 An object is a number $n$; it stands for the simplex with the corners $0,\dots,n$. An arrow $m\to n$, an element of \code{(Hom m n)}, is a monotone map from the corners of the first
 to those of the second. Maps are data: \code{(Mono a b)} has the monotone maps from $a$ elements to $b$ elements, and each of them is written in exactly one way,
-from the smallest elements on.
+starting with the smallest elements.
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}llp{7.6cm}@{}}
@@ -51,7 +51,7 @@ from the smallest elements on.
 map & type & meaning \\
 \midrule
 \code{done} & \code{(Mono 0 0)} & the map of no elements \\
-\code{(skip f)} & \code{(Mono a (succ b))} & the smallest element of the target is no value; $f$ is the map to the others \\
+\code{(skip f)} & \code{(Mono a (succ b))} & the smallest element of the target is not a value of the map; $f$ is the map to the others \\
 \code{(hit f)} & \code{(Mono (succ a) (succ b))} & the smallest element goes to the smallest; $f$ maps the others, to the same target \\
 \bottomrule
 \end{tabular}
@@ -71,7 +71,7 @@ Only the simplex of dimension $0$ has exactly one element, \code{point}, and an 
 \[
 \ab{point}:\ab{y}(0)\qquad\frac{P(x)\ \ab{type}\ (x:\ab{y}(0))\quad p:P(\ab{point})\quad x:\ab{y}(0)}{\ab{point\_rec}(p,x):P(x)}\qquad \ab{point\_rec}(p,\ab{point})\equiv p .
 \]
-The first rule of \code{act} looks for the word \code{ident}. For an arrow that is equal to an identity only by a proof one applies the theorem \code{act\_ident}.
+The first rule of \code{act} applies only where the arrow is written with \code{ident}. For an arrow that is equal to an identity only by a proof one applies the theorem \code{act\_ident}.
 
 \section{Arrows and triangles}
 

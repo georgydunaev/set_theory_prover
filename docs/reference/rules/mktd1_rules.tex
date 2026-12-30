@@ -43,12 +43,12 @@
 \maketitle
 
 \begin{abstract}
-This document presents the derivation rules of MKTD1A: its sequent judgement $(T,C\vdash\varphi)$,
-structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
-with stratification and restriction-R instance guards, core Morse--Kelley and Tarski universe
-axioms, extension axioms, conservative definition and binder-definition rules (with syntactic
-eliminability of conditionals and syntactic conservativity of registered definitions), named
-theorem citations, and theory-transfer and reflection rules. The expression grammar is defined in
+This document states the derivation rules of MKTD1A, whose judgement is the sequent $(T,C\vdash\varphi)$.
+They are structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
+whose instances are guarded by stratification and by restriction R, the core axioms of Morse--Kelley class theory and
+of Tarski universes, extension axioms, rules for definitions and binder definitions, citations of named
+theorems, and rules for theory transfer and reflection. Section~\ref{sec:conservativity} is also about the syntactic
+eliminability of conditionals and the syntactic conservativity of registered definitions. The expression grammar is defined in
 \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and semantic structures in
 \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \end{abstract}
@@ -76,8 +76,8 @@ preserve arbitrary slots $u\in E_{\Fm}$, including bare formula variables $p{:}\
 
 \paragraph{Context equality and structural comparison.}
 Contexts $C_1,C_2$ are lists of formula slots compared as finite \emph{sets} up to order and
-multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All formula and slot
-comparisons in rule side conditions use immutable structural AST equality. A derivation is a finite
+multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All comparisons of formulas and
+slots in the side conditions of rules use structural equality of syntax trees. A derivation is a finite
 tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_PEDESTAL} in
 \sourcefile{program/mktd1/pedestal/07_theorems.ML}{program/mktd1/pedestal/07\_theorems.ML}).
 
@@ -232,8 +232,8 @@ quotation of an object-level formula. For the eigenvariable conditions, $\aq{\al
 $\alpha$ as its only free code variable; every object variable with a user name counts as free in
 it, and an object variable with a reserved eigenvariable name does not (\code{sion\_isFree}). The
 last clause is sound because, by the instance condition above, the sorts $\Fm$ and
-$\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the model paper must
-state this range (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
+$\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the models paper
+states this range in its paragraph on restriction~R (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
 eigenvariable beside $\aq{\alpha}$. The conditions are tested on the formulas of the sequent, not
 on their codes (\code{sequent\_formula\_isFree}): as a code, $\alpha$ depends on no object
 variable, but the hypothesis $\aq{\alpha}$ may contain each of them.
@@ -331,8 +331,8 @@ forms, all counted as core rules:
       or class binder $\mathcal C$ whose object-level template $\delta$ mentions a body placeholder
       $P$ only under a binder of $x$ or as $P\llparenthesis t/x\rrparenthesis$ (or $P[t/x]$),
       $\proofctor{BinderDef}$ yields $(\F, [\,] \vdash \mathcal B x.\varphi \leftrightarrow \delta[\varphi/P])$
-      or $(\F, [\,] \vdash \mathcal C x.\varphi = \delta[\varphi/P])$ for $\varphi\in\Fm_0$ with
-      fresh auxiliary variables avoiding capture. The registered binders are:
+      or $(\F, [\,] \vdash \mathcal C x.\varphi = \delta[\varphi/P])$ for $\varphi\in\Fm_0$, with
+      auxiliary variables chosen fresh to avoid capture. The registered binders are:
       \begin{align*}
       \exists^{\le 1}x.P &\leftrightarrow \forall x\,\forall y\,((P\wedge P\llparenthesis y/x\rrparenthesis)\to x=y) && (\indexentry{def_at_most_one_binder}),\\
       \exists!x.P &\leftrightarrow \exists x.P \wedge \exists^{\le 1}x.P && (\indexentry{def_exists_unique_binder}),\\
@@ -397,7 +397,7 @@ conservativity here; their soundness is the subject of the models paper. More de
 \paragraph{Named theorem citations ($\proofctor{Thm}$).}
 Calling \code{Thm.name\_theorem nm th} records an already checked theorem \code{th} in an internal
 table under \code{nm} (re-entry is permitted only for the identical statement) and returns the
-citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered strictly
+citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered
 earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
 axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
 the stored proof (\#8220). \code{release\_proof nm} checks the stored proof as $\proofctor{InT}$ does and then deletes it: the citation
@@ -422,7 +422,7 @@ The premises $\mathcal D_j$ are derived in the slot environment of the enclosing
 a premise refers to the enclosing alias), and the body in the environment $S_1,\dots,S_n$; a slot
 outside every alias body, or with $i\ge n$, is refused. The name $\mathit{nm}$ is a display label
 and is not checked. $\proofctor{InT}$ and \code{Thm.name\_theorem} refuse a proof with a slot that
-is not bound by an alias inside it (\#8206), and the plainness test of $\proofctor{InT}$, the
+is not bound by an alias inside it (\#8206), and the plainness test of $\proofctor{InT}$ and the
 axiom, definition and extension footprints visit the nodes of the premises and of the body.
 Neither constructor belongs to an extension (\code{rule\_principle} gives none).
 

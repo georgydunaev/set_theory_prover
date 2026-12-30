@@ -24,7 +24,8 @@ Layout:
   and rules use; the axioms; the rules; then the subjects by size, each one beginning with its own definitions;
 - the outline of every other system starts with its rules; the rules are the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
   ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, Metamath), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
-  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, at the place `[pedestal]`; `pedestal_rules` in `mktd1_outline.ML`);
+  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, at the place `[pedestal]`; `pedestal_rules` in `mktd1_outline.ML`, with links and comments from
+  `tools/constructor_notation.py`);
 - after the rules, and in MKTD1A at the beginning, come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec

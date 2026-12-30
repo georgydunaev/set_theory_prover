@@ -167,7 +167,7 @@ in
              (let
                 val no = hyp (Neg finite :: ge) (Neg finite)
                 val gn = gl_of no
-                val omA = citeLaw thm_ordinal_member_or_includes [a,om] [lift gn onA,lift gn omOn]
+                val omA = citeLaw (Mktd1Reader.theorem "thm_ordinal_member_or_includes") [a,om] [lift gn onA,lift gn omOn]
                 val (l,r) = dest_or (concl omA)
                 val below = orE omA (botE (negE (lift (l :: gn) no) (hyp (l :: gn) l)) r) (hyp (r :: gn) r)
                 val infA = leSub below
@@ -221,7 +221,7 @@ in
         val onL = sizeOn (powSet setX)
         val cardL = lift g (allE thm_cardinality_is_cardinal [P])
         val infP = leTrans inf (lift g (allE thm_class_injects_into_power_class [X]))
-        val omL = rw (lift g thm_omega_card_eq) (Sub om L) (sizeSub infP)
+        val omL = rw (lift g (Mktd1Reader.theorem "lem_omega_card_eq")) (Sub om L) (sizeSub infP)
         val large = citeLaw thm_cardinal_less_cofinal_power [L] [onL,cardL,omL]
         val c = cf L
         val h = le c X

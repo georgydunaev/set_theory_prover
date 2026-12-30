@@ -17,10 +17,10 @@ and the unfolding of defined constants in a type theory. The proofs are on paper
 For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
 
 A \emph{language} $L$ has the expressions built from names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
-further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
+further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as do the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
 $\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBG{} (no class terms, and in a finite axiomatisation no metavariables in $A$) and \MK{} with class terms.
 
-Note that in an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
+In an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
 
 \section{Direct definitions}\label{sec:direct}
 
@@ -111,7 +111,7 @@ The guard $\ab{isSet}(z)$ may be left out if it follows from $\varphi$. The defi
 
 \section{Definition by unique existence}\label{sec:unique}
 
-In a theory without class terms one often can only say: $f(\vec v)$ is the unique $y$ with $\varphi(\vec v,y)$. Let $\exists!y.\,\varphi$ be $\exists y.\,(\varphi(y)\wedge\forall y'(\varphi(y')\to y'=y))$.
+In a theory without class terms one can often only say: $f(\vec v)$ is the unique $y$ with $\varphi(\vec v,y)$. Let $\exists!y.\,\varphi$ be $\exists y.\,(\varphi(y)\wedge\forall y'(\varphi(y')\to y'=y))$.
 
 \begin{theorem}\label{thm:unique}
 Let $L$ have no class terms, $\varphi(\vec v,y)$ a formula of $L$ with no other names, and $T\proves\exists!y.\,\varphi(\vec v,y)$. Let $T+f$ have a new function symbol $f$ and the axiom $f(\vec v)=y\leftrightarrow\varphi(\vec v,y)$. Then $T+f$ is conservative over $T$, and for each formula
@@ -178,7 +178,7 @@ parameters. A parameter of $b$ that receives an argument is not a subterm of the
 \item \emph{A symbol is not a value.} An occurrence of $d$ as a value is allowed only if $A$ is the type of values. The term $b$ has the same type, and the type of an application of $d$ does not change when $d$ is unfolded. So this is preserved.
 \end{enumerate}
 
-So unfolding alone does not respect the first restriction, when a definition with several parameters is applied to some of them
+So unfolding alone does not respect the first restriction when a definition with several parameters is applied to some of them
 and the result is the argument of a symbol. The refused term and the accepted one are convertible, and the theorem above
 holds for both in \MKTDthree{}. We do not prove that contracting the new $\beta$-redexes is always enough.
 \bibliography{references}

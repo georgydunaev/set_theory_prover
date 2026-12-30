@@ -104,7 +104,7 @@ The empty set ∅ is the class with no elements.
 V is the class of all sets.
 
 @ thm_set_in_universal_class
-Every set is a member of the universal class V: if x is a set, then x is in V.
+Every set is an element of the universal class V.
 
 @ thm_not_in_self
 No class x is a member of itself: x is not in x.
@@ -140,7 +140,7 @@ Every subclass of a set is a set.
 The power class of a set is a set.
 
 @ axm_regularity
-A class that contains every set all of whose elements it contains already contains all sets (∈-induction).
+If a class X contains every set all of whose elements are in X, then X contains every set (∈-induction).
 
 @ def_class_eq
 Two classes X and Y are equal when each of them is a subclass of the other.
@@ -155,10 +155,10 @@ An ordinal is a transitive class whose elements are all transitive.
 ON is the class of all ordinals that are sets.
 
 @ thm_ordinals_is_ordinal
-The class ON of all ordinals is itself an ordinal (a proper class one).
+The class ON is itself an ordinal.
 
 @ thm_on_member_subclass
-Every ordinal in ON is a subclass of ON, because ON is transitive.
+Every element of ON is a subclass of ON.
 
 @ thm_burali_forti_on_proper
 The class ON of all ordinals is not a set: it is a proper class (the Burali-Forti paradox).
@@ -170,22 +170,22 @@ The union of K consists of the elements of the elements of K.
 The intersection of K consists of the sets that belong to every element of K.
 
 @ def_big_domain
-The domain of F consists of all x that F pairs with something.
+The domain of F consists of the sets x for which F contains a pair (x, b) for some class b.
 
 @ def_class_conditional
 The class CIF ⟦𝛙⟧ THEN A ELSE B FI is A if ⟦𝛙⟧, and it is B if not ⟦𝛙⟧.
 
 @ thm_simple_conditional_true
-A conditional that chooses between two values of the same type selects the first when the truth value is true.
+The class CIF ⊤ THEN A ELSE B FI is A.
 
 @ thm_dependent_conditional_true
-A conditional whose two branches may have different types gives, when the truth value is true, an element of the first type.
+If x is an element of X, then the class CIF ⊤ THEN x ELSE y FI is an element of the class CIF ⊤ THEN X ELSE Y FI.
 
 @ def_value_at_arg
-F(a) is the union of all values that F pairs with a; if F pairs a with nothing, F(a) is V.
+F(a) is the union of all sets s for which the pair (a, s) is in F. If F contains no pair (a, s), then F(a) is V.
 
 @ def_relational_image
-f[A] consists of the values f(a) for a in A.
+F[A] consists of the values F(a) that are sets, for a in A.
 
 @ def_is_singleton
 A singleton is a class with exactly one element.
@@ -194,13 +194,13 @@ A singleton is a class with exactly one element.
 F is set-valued when its value at every point of its domain is a set.
 
 @ def_has_concentrated_values
-F has concentrated set values when, wherever its value is a set, F pairs the point with exactly one thing.
+F has concentrated set values when, for every x in its domain: if F(x) is a set, then there is exactly one y such that (x, y) is in F.
 
 @ def_flat_values
-F has flat proper values when, wherever its value is a proper class, everything F pairs the point with is a singleton.
+F has flat proper values when, for every x in its domain: if F(x) is a proper class, then every b such that (x, b) is in F is a singleton.
 
 @ def_family
-A family is a class that has concentrated set values and flat proper values and whose members are all pairs of two sets, so that each of its values, set or proper class, is well determined, and the family is determined by its domain and its values.
+A family is a class that has concentrated set values and flat proper values and whose elements are all pairs of two sets.
 
 @ def_class_function
 A class function is a family all of whose values are sets.
@@ -227,13 +227,13 @@ For any class F and any x in its domain, F(x) is the union of the sets s for whi
 For a family F, the pair (x, y) is in the dependent sum of F exactly when x is in the domain of F and y is in F(x).
 
 @ def_card_less_eq
-A ≼ B means that A can be mapped into B without two elements going to the same place.
+A ≼ B, in words "A injects into B", means that there is an injective class map from A to B.
 
 @ def_cardinality
 The cardinality |K| is the least ordinal into which K can be mapped injectively (or ON if there is none).
 
 @ def_card_less
-A ≺ B means that B cannot be mapped injectively into A.
+A ≺ B, in words "A is strictly smaller than B", means that B does not inject into A.
 
 @ axm_size_limitation_elim
 The cardinality of a set is strictly smaller than that of V.
@@ -251,10 +251,10 @@ A class is hereditary when every subclass of an element of it is again an elemen
 A class is powerful when it contains the power class of each of its elements.
 
 @ def_pairful_class
-A class is pairful when it contains {A, B} for any two of its elements A and B.
+A class is pairful when it contains {A, B} for all its elements A and B.
 
 @ def_tight_class
-A class U is tight when a subclass of U is an element of U exactly when it is strictly smaller than U.
+A class U is tight when, for every subclass B of U: B is strictly smaller than U if and only if B is an element of U.
 
 @ def_singleton_set
 {a} is the class whose only possible element is a.
@@ -266,10 +266,10 @@ A class U is tight when a subclass of U is an element of U exactly when it is st
 A natural-number model is a class that contains ∅ and with every n also n ∪ {n}.
 
 @ def_tagged_element
-TaggedElement(a,n) attaches coordinate n to the triple singleton of a. The projections recover a by checking membership of this tagged element.
+TaggedElement(a, n) is the unordered pair of {{{a}}} and the tag n.
 
 @ def_mark
-mark(A,n) tags the elements of A at position n and includes a marker even when A is empty.
+mark(A, n) consists of the pair {set0, n}, which is there even when A is empty, and of TaggedElement(a, n) for every a in A.
 
 @ def_set_valued_domain
 The set-valued domain of F consists of all x at which the value of F is a set.
@@ -287,13 +287,13 @@ G is a class map from A to B if and only if G is a class function with domain A 
 A class map from A to B is a class function whose set-valued domain is A and whose set-valued range is a subclass of B.
 
 @ thm_card_less_eq_iff_injection_on_superdomain
-A cardinal comparison can also be witnessed by an injective function on a larger domain whose values on the source lie in the target.
+A ≼ B if and only if there is an injective class function F such that A is a subclass of the domain of F and F[A] is a subclass of B.
 
 @ def_class_lists
-Lists of classes are built from tagged copies of their entries, so that the entries may be proper classes.
+L is a list of classes when there is a family F such that the domain of F is an element of ω and the elements of L are exactly the elements of mark(F(i), Succ(i)) for i in the domain of F.
 
 @ def_kuratowski_pair
-The Kuratowski pair of a and b is {{a, a}, {a, b}}; it works only for sets.
+The Kuratowski pair of a and b is {{a, a}, {a, b}}.
 
 @ def_binary_union
 A ∪ B consists of the sets that are in A or in B.
@@ -335,43 +335,43 @@ A cardinal is a class that is the cardinality of some class.
 ω, the set of natural numbers, is a cardinal number.
 
 @ thm_subclass_implies_card_less_eq
-The identity on a subclass is an injection into the larger class.
+If X is a subclass of D, then X injects into D.
 
 @ thm_card_less_eq_transitive
-Composing an injection from X into D with one from D into A gives an injection from X into A.
+If X injects into D and D injects into a, then X injects into a.
 
 @ thm_card_le_implies_cardinal_le
-If X can be mapped into D without two elements going to the same place, then |X| can be mapped into |D| in this way.
+If X injects into D, then |X| injects into |D|.
 
 @ thm_set_from_injection_into_set
-Any class that injects into a set is itself a set.
+If X injects into D and D is a set, then X is a set.
 
 @ thm_proper_class_iff_cardinality_ordinals
-A class is proper exactly when its ordinal-valued cardinal is the class of all ordinals.
+A class is proper exactly when its cardinality is ON.
 
 @ thm_cardinality_of_universal_class
-The cardinal assigned to the class of all sets is the class of all ordinals.
+The cardinality of V is ON.
 
 @ thm_set_less_than_universal_class
-There is no injection from all sets into a single set. If one existed, diagonalizing against it would give a subset whose image belongs to that subset exactly when it does not.
+Every set is strictly smaller than V: V does not inject into any set.
 
 @ thm_universal_tightness_iff_proper_class_injections
-V is tight exactly when every proper class can receive a different element for each set.
+V is tight exactly when V injects into every proper class.
 
 @ thm_universal_tightness_implies_ordinal_injection
-If V is tight, its comparison with the proper class of ordinals gives an injection from all sets into the ordinals.
+If V is tight, then V injects into ON.
 
 @ thm_tightness_implies_union
-If V is tight, then the union of every set is a set. The proof uses only comprehension, extensionality, pairs of sets and heredity, not Tarski's axiom.
+If V is tight, then the union of every set is a set.
 
 @ thm_union_iff_tightness
-The union of every set is a set if and only if V is tight, that is, exactly when every class that is not a set receives an injection from all sets. The proof does not use Tarski's axiom; it uses the other axioms, power sets and global choice included.
+The union of every set is a set if and only if V is tight.
 
 @ thm_epsilon_induction_iff_regularity
-Two statements are equivalent: ∈-induction, and the textbook axiom of regularity for classes. The proof uses neither of them as an axiom.
+(∈-induction: for every class X, if 𝒫(X) ⊆ X, then X contains every set) if and only if (regularity: every nonempty class A has an element x such that no element of x is in A).
 
 @ thm_regularity
-Every nonempty class has a member none of whose members lies in the class. This is the textbook axiom of regularity, derived from ∈-induction.
+Every nonempty class has an element none of whose elements is in the class. This is the textbook axiom of regularity.
 
 @ thm_ordinals_cardinal
 The class ON of all ordinals is a cardinal.
@@ -380,10 +380,10 @@ The class ON of all ordinals is a cardinal.
 The class V of all sets is not a cardinal.
 
 @ def_class_preuniverse
-A class-preuniverse is transitive, hereditary, powerful, tight, and closed under unordered pairs.
+A class-preuniverse is a class that is transitive, hereditary, powerful, tight and pairful.
 
 @ thm_omega_not_class_preuniverse
-Unlike the hereditarily finite stage V_ω, the ordinal ω contains 1 = {∅} but not its singleton {1} = {{∅}} (which is not transitive and hence not an ordinal), so ω fails pair closure.
+ω is not a class-preuniverse.
 
 @ def_identity_class_function
 The identity graph consists of the ordered pairs (x, x) for sets x.
@@ -407,7 +407,7 @@ If K is transitive and every subset of A that is an element of K lies in A, then
 If it has been derived in ℱ from the empty context that a statement is derivable, then the statement may be derived.
 
 @ stm_semantic_completeness_of_full_theory
-Every formula 𝛗 without free variables that is true in the intended model is derivable in ℱ from the empty context.
+For every formula 𝛗 without free variables: if ⟦𝛗⟧, then 𝛗 is derivable in ℱ from the empty context.
 
 @ stm_negation_completeness_of_full_theory
 For every formula 𝛗 without free variables: if ‹¬⟦𝛗⟧› is not derivable in ℱ from the empty context, then 𝛗 is derivable in ℱ from the empty context.
@@ -416,25 +416,25 @@ For every formula 𝛗 without free variables: if ‹¬⟦𝛗⟧› is not deri
 For every context C and every formula 𝛗: if 𝛗 is derivable in 𝒯 from C, then 𝛗 is derivable in ℱ from C.
 
 @ def_dunaev_ordered_pair
-The ordered pair (A, B) of two classes, built from tagged copies of their elements, so that A and B may be proper classes.
+The ordered pair (A, B) is the union of mark(A, set1) and mark(B, set2), that is, of tagged copies of the elements of A and of B. Therefore A and B may be proper classes.
 
 @ thm_dunaev_first_projection
-The first component A can be recovered from the pair (A, B).
+The first projection of the pair (A, B) is A.
 
 @ thm_dunaev_second_projection
-The second component B can be recovered from the pair (A, B).
+The second projection of the pair (A, B) is B.
 
 @ thm_dunaev_opair_injective
-If the Dunaev pairs (a, b) and (c, d) are equal, then a = c and b = d.
+If the pairs (A, B) and (C, D) are equal, then A = C and B = D.
 
 @ def_limit_ordinal
-A limit ordinal class contains the successor of each of its elements. This includes the empty ordinal.
+A limit ordinal class is an ordinal that contains the successor of each of its elements. The empty ordinal is one of them.
 
 @ def_nonempty_limit_ordinal_class
 A nonempty limit ordinal class is a limit ordinal class with at least one member.
 
 @ thm_empty_limit_ordinal
-The empty ordinal is closed under successors of its elements.
+The empty set is a limit ordinal class.
 
 @ thm_ordinal_member_or_includes
 For ordinals a and b in ON, a is a member of b or b is a subclass of a.
@@ -455,25 +455,25 @@ If the ordinals a and b in ON have the same successor, then a = b.
 If b is a limit ordinal and c is a member of b, then the successor of c is a member of b.
 
 @ def_indexed_union_closed
-U is closed under indexed unions when the union of values F(i), for i in an index set D in U, is again in U.
+U is closed under indexed unions when, for every D in U and every class function F whose domain contains every i in D: if F(i) is in U for every i in D, then the union of these values F(i) is in U.
 
 @ def_von_neumann_stage_laws
-For a candidate class V, isVStageSequence(V) says that the stage V(α) at each ordinal α is the union of the power sets of all earlier stages.
+isVStageSequence(V) says that, for every ordinal A, V(A) is the union of the power classes of V(b) for b in A. Here V is a variable and not the universal class.
 
 @ def_von_neumann_stage_graph
-An object belongs to VStageGraph exactly when it belongs to every class-function V satisfying isVStageSequence(V).
+VStageGraph consists of the sets that belong to every class function V with isVStageSequence(V). Here V is a variable and not the universal class.
 
 @ def_set_rank_laws
-The laws of the rank function: the rank of a set is an ordinal, determined by the ranks of its elements.
+SetRankLaws(R, V) says that for every set x: R(x) is an ordinal, R(x) is the union of the successors of R(y) for y in x, and x is an element of V(Succ(R(x))). Here V is a variable and not the universal class.
 
 @ def_set_rank_graph
-The graph of the rank function, given by its laws.
+SetRankGraph consists of the sets that belong to every class function R with SetRankLaws(R, VStageGraph).
 
 @ thm_universe_inter_on_is_ordinal
 The ordinals in a class-universe form an ordinal.
 
 @ thm_universe_union_closed_from_indexed_union
-A transitive class closed under indexed unions is closed under unions.
+If a class is transitive and closed under indexed unions, then it contains the union of each of its elements.
 
 @ thm_transitive_successor_sub_power
 If the class a is transitive, then its successor, a together with a itself as a new element, is a subclass of the power class of a.
@@ -482,43 +482,43 @@ If the class a is transitive, then its successor, a together with a itself as a 
 The ordinals in a class-universe form a nonempty limit ordinal.
 
 @ thm_von_neumann_stage_sub_universe
-Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ ON is contained in U.
+Let isVStageSequence(V) hold, let U be transitive, let U ∩ ON be a nonempty limit ordinal class, and let V(a) be in U for every a in U ∩ ON. Then V(U ∩ ON) is a subclass of U. Here V is a variable and not the universal class.
 
 @ thm_universe_sub_von_neumann_stage
-Under the stated hypotheses, U is contained in the stage of the cumulative hierarchy at U ∩ ON.
+Let isVStageSequence(V) and SetRankLaws(R, V) hold, let U ∩ ON be a nonempty limit ordinal class, let V(a) be in U for every a in U ∩ ON, and let R(x) be in U for every x in U. Then U is a subclass of V(U ∩ ON). Here V is a variable and not the universal class.
 
 @ thm_universe_eq_von_neumann_stage_inter_on
-Under the stated hypotheses, a class-universe equals the stage of the cumulative hierarchy at its ordinals.
+Let isVStageSequence(VStageGraph) and SetRankLaws(SetRankGraph, VStageGraph) hold, let U be a class-universe, let VStageGraph(a) be in U for every a in U ∩ ON, and let SetRankGraph(x) be in U for every x in U. Then U ∩ ON is a nonempty limit ordinal class and U = VStageGraph(U ∩ ON).
 
 @ def_domain_restriction
-The restriction of F to A keeps the pairs of F whose first component is in A.
+The restriction of F to A consists of the elements of F whose first projection is in A.
 
 @ def_transfinite_approximation
-An approximation to transfinite recursion with step G is a function on an ordinal whose every value is G applied to the earlier values.
+An approximation to the transfinite recursion with step G is a function g whose domain is an element of ON and whose value at every b in this domain is G applied to the restriction of g to b.
 
 @ def_transfinite_recursion_graph
-The function defined by transfinite recursion with step G: the union of all approximations.
+TransfiniteRec(G), the function defined by transfinite recursion with step G, is the union of all approximations.
 
 @ def_von_neumann_step_generator
-The step of the cumulative hierarchy: the union of the power sets of the earlier stages.
+VonNeumannStepG(F), the step of the cumulative hierarchy, is the union of the power classes of F(b) for b in the domain of F.
 
 @ thm_transfinite_approx_coherence
-Two approximations to the same recursion agree wherever both are defined.
+Let g and h be approximations to the recursion with step G, let GraphAgree(g, h) hold, and let A be in the domains of both. Then g and h have the same restriction to A and the same value at A, and this value is G applied to the restriction.
 
 @ thm_transfinite_recursion_equation
-The function defined by transfinite recursion satisfies its recursion equation.
+Every approximation to the recursion with step G is a set and a subclass of TransfiniteRec(G). If for every B in ON there is an approximation whose domain contains B and which has the same value at B and the same restriction to B as F, then F(A) = G(Restrict(F, A)) for every A in ON.
 
 @ thm_transfinite_recursion_uniqueness
-Two functions on the ordinals that satisfy the same recursion equation are equal.
+Let F and H obey the recursion law of G on ON, and let GraphAgree(F, H) hold. Then F and H have the same restriction to A and the same value at A, for every A in ON.
 
 @ thm_von_neumann_hierarchy_by_transfinite_recursion
-The cumulative hierarchy is obtained by transfinite recursion with the step of entry def_von_neumann_step_generator.
+If the domain of F is empty, then VonNeumannStepG(F) = ∅. If V(A) = VonNeumannStepG(F), the domain of F is A, and F(b) = V(b) for every b in A, then V(A) is the union of the power classes of V(b) for b in A. Here V is a variable and not the universal class.
 
 @ def_power_class
 The power class of K consists of all subsets of K.
 
 @ thm_power_member_subclass
-Every member of the power class of a is a subclass of a.
+Every element of the power class of A is a subclass of A.
 
 @ thm_union
 The union of a set is a set.
@@ -527,13 +527,13 @@ The union of a set is a set.
 If a statement has been derived in a theory, then it may be derived in ℱ from the empty context that the statement is derivable in that theory.
 
 @ def_tagged_projection
-pr(s)(L) recovers the sets whose s-tagged elements belong to L.
+pr(s)(L) consists of the sets x for which TaggedElement(x, s) is in L.
 
 @ def_first_projection
-pr1(L) selects the elements tagged with set1 in L. Applied to the pair (A, B), it recovers A.
+pr1(L) consists of the sets x for which TaggedElement(x, set1) is in L. Applied to the pair (A, B), it gives A.
 
 @ def_second_projection
-pr2(L) selects the elements tagged with set2 in L. Applied to the pair (A, B), it recovers B.
+pr2(L) consists of the sets x for which TaggedElement(x, set2) is in L. Applied to the pair (A, B), it gives B.
 
 @ def_pure_graph
 A class G is a pure graph when every element of it is an ordered pair of two sets.
@@ -572,7 +572,7 @@ Two elements of Π(F) that have the same value at every index of F are equal.
 Arrow(A, X) is the class of set functions from A to X: sets of pairs that give every element of A exactly one value in X.
 
 @ def_w_closed
-WClosed(F, X) says that X contains every tree (r, s) with a label r of F whose subtree function s sends each branch of r into X.
+WClosed(F, X) says that X contains the tree (r, s) for every r in the domain of F and every set function s from F(r) to X.
 
 @ def_w_type
 WType(F) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from F and branches F(a).
@@ -587,10 +587,10 @@ Every class that is closed under forming trees contains all of WType(F).
 Every element of WType(F) is a tree (a, f) with a label a of F and a function f from the branches of a into WType(F).
 
 @ axm_meta_conecessitation
-If it is derivable in ℱ from the empty context that a statement of ℱ is derivable, then the statement is derivable.
+For every context C and every formula 𝛗: if ‹ℱ, C ⊢ 𝛗› is derivable in ℱ from the empty context, then 𝛗 is derivable in ℱ from C.
 
 @ def_at_most_one_binder
-(There is at most one z such that ⟦𝛗⟧) if and only if (any two z such that ⟦𝛗⟧ are equal).
+(There is at most one x such that ⟦𝛗⟧) if and only if (any two x such that ⟦𝛗⟧ are equal).
 
 @ def_exists_unique_binder
 (There is exactly one x such that ⟦𝛗⟧) if and only if ((there is an x such that ⟦𝛗⟧) and (there is at most one x such that ⟦𝛗⟧)).
@@ -605,16 +605,16 @@ For every formula 𝛗 and every class k: if ⟦𝛗⟧ for every class x, then 
 SubstVar(t, x, v) is t if v = x, and it is v otherwise. It is the substitution of t for x in the single variable v, stated for classes.
 
 @ thm_reduced_var_subst_laws
-The two defining cases of SubstVar hold.
+SubstVar(t, x, v) is t if v = x, and it is v if v ≠ x. Moreover, SubstVar(x, x, v) = v and SubstVar(a, x, x) = a.
 
 @ thm_loeb
-Löb's theorem. Let the formulas that its proof needs be provable from the list l, and let p be a formula in which x and y are not free. If it is provable from l that p holds if p is provable from l, then p is provable from l.
+Löb's theorem. Let the formulas that its proof needs be provable from the list l, and let p be the code of a formula in which the variables x and y are not free. If it is provable from l that (if this formula is provable from l, then it holds), then the formula is provable from l.
 
 @ thm_second_incompleteness
 Gödel's second incompleteness theorem. Let the formulas that its proof needs be provable from the list l. If it is provable from l that falsity is not provable from l, then falsity is provable from l.
 
 @ axm_global_choice
-If some set has a property, the choice symbol names one such set.
+For every formula 𝛗: if ⟦𝛗⟧ for some set x, then the class εx.⟦𝛗⟧ is an element of the class {x | ⟦𝛗⟧}.
 
 @ rul_in_t
 If 𝛗 has been derived in ℱ from the context C by a proof that meets the side condition, then 𝛗 may be derived in 𝒯 from C. The side condition is about the proof, not about 𝛗. For example, the proof of ‹⊤› in ℱ by its axiom meets it. If Omnis and then Credo are applied to this proof, the longer proof proves the same statement, but it does not meet the side condition, because it contains Omnis and Credo.
@@ -626,7 +626,7 @@ If exactly one class has a property, the description symbol names it; otherwise 
 If a and b are sets, their unordered pair is a set. A class belongs to it exactly when it equals a or b.
 
 @ thm_singleton_is_set
-If a is a set, the class {a} is a set: it is the unordered pair of a with itself.
+If a is a set, then the class {a} is a set.
 
 @ thm_member_subclass_of_union
 If the set x is a member of the class K, then every element of x is an element of ⋃K.
@@ -650,7 +650,7 @@ Every element of a class a is an element of a ∪ {a}.
 If x is an element of a ∪ {a}, then x is an element of a or x = a.
 
 @ thm_class_function_agreement
-Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
+If G and H are class functions, then for every z: if G and H have the same value at the first projection of z, then (z is an element of G if and only if z is an element of H).
 
 @ thm_pure_graph_components
 Let X be a class whose elements are ordered pairs of sets. If (a, b) is in X, then a and b are sets.
@@ -674,22 +674,22 @@ Let f be a set function from A to X and let a be in A. Then the pair (a, f(a)) i
 If there is a set function from the class A to a class X, then A is a set.
 
 @ thm_approx_coherence_on_overlap
-Two set approximations for one generator have equal restrictions and equal values at each ordinal in both domains.
+Two approximations to the recursion with the same step G have equal restrictions and equal values at each ordinal in both domains.
 
 @ thm_recursion_graph_unique
-Two class functions with domain ON that satisfy the same recursion equation have equal graphs.
+For every G there is at most one class function with domain ON that obeys the recursion law of G on ON.
 
 @ thm_set_by_ordinal_injection_bounds
-Suppose D is a set. If X injects into every set ordinal into which D injects, then X is a set.
+Suppose D is a set. If X injects into every ordinal in ON into which D injects, then X is a set.
 
 @ thm_set_image
-The image of a set under class evaluation is a set. Every member of the image has a chosen preimage in the original set.
+The image F[D] of a set D is a set, for every class F.
 
 @ thm_set_restriction
-Restricting a class function to a set of arguments produces a set graph.
+The restriction of a class function to a set is a set.
 
 @ thm_set_domain
-The domain of a set of graph entries is a set. No functionality hypothesis is required.
+The domain of a set is a set.
 
 @ thm_dependent_type_sizes
 If the indices form a set and each indexed fibre is a set, then the dependent sum and the dependent product are sets.
@@ -698,43 +698,43 @@ If the indices form a set and each indexed fibre is a set, then the dependent su
 A class belongs to the dependent product of F if and only if it is a set function with the same domain as F that takes each index x to a member of F(x).
 
 @ thm_dependent_product_abstraction
-A class function defined on a set domain Dom(G) whose values lie fibrewise in G has a unique member of Pi(G) agreeing with it on Dom(G).
+Let F be a class function, and let the domain of G be a set and a subclass of the domain of F. If F(x) is in G(x) for every x in the domain of G, then exactly one element of Pi(G) has the same value as F at every x in the domain of G.
 
 @ thm_empty_recursion_approximation
-For every generator the empty graph is a recursion approximation and has empty domain.
+For every G the empty set is an approximation to the recursion with step G, and its domain is empty.
 
 @ def_m_paths
-An address is a finite list. The empty word is an address and a letter can be prepended to an address.
+MPaths consists of the addresses, that is, the sets that belong to every class that contains ∅ and, with every q in it and every set c, also (c, q). So an address is a finite list, and (c, q) is the address q with the letter c in front.
 
 @ def_m_tail
-The subtree at a first letter keeps the labels of paths beginning with that letter and removes the letter from their addresses.
+MTail(t, c) is the subtree of t at the first letter c. It consists of the pairs (q, a) for which ((c, q), a) is in t.
 
 @ def_m_keys_enabled
 Every key of the tree t is a finite word that is empty or starts with an enabled letter: the root value of t together with some i in F at that value.
 
 @ def_m_invariant
-Every tree in the collection is a functional graph on finite addresses with an admissible root. Each nonempty address starts with an enabled branch, and every enabled subtree belongs to the collection.
+MInvariant(F, X) says that for every t in X: t is a function, its elements are pairs of two sets, its domain contains ∅, t(∅) is in the domain of F, MKeysEnabled(F, t) holds, and MTail(t, (t(∅), b)) is in X for every b in F(t(∅)).
 
 @ def_m_type
-An M-tree belongs to some collection satisfying the observation invariant for this branch family.
+MType(F) consists of the M-trees for F, that is, the sets that belong to some class X with MInvariant(F, X).
 
 @ thm_m_root
-Reading an M-tree at the empty address gives a label in the domain of the branch family.
+If t is an M-tree for F, then its root label t(∅) is in the domain of F.
 
 @ thm_m_branch
-If a branch index belongs to the fibre at the root of an M-tree, restricting to that branch gives another M-tree for the same family.
+If t is an M-tree for F and b is in F(t(∅)), then the subtree MTail(t, (t(∅), b)) is an M-tree for F.
 
 @ def_universe
 A universe is a class-universe that is a set.
 
 @ thm_successor_recursion_approximation
-For a total class function on V, every recursion approximation on a set ordinal extends to its successor. At the new index the extended function takes the generator’s value on the old graph.
+Let G be a class function with domain V, and let g be an approximation to the recursion with step G and with domain A. Then exactly one approximation h with domain Succ(A) has the restriction g to A and the value G(g) at A.
 
 @ thm_limit_recursion_approximation
-If a recursion approximation exists on every smaller ordinal, a set limit ordinal also carries an approximation for the same generator.
+Let A be a limit ordinal in ON, and let there be, for every x in A, an approximation to the recursion with step G and with domain x. Then there is exactly one approximation h with domain A such that, for every x in A, every approximation with domain x is the restriction of h to x.
 
 @ thm_ordinal_recursion_approximation
-For a total class function on V, every set ordinal is the domain of a set function satisfying the recursion equation.
+Let G be a class function with domain V. Then, for every A in ON, there is exactly one approximation to the recursion with step G and with domain A.
 
 @ thm_m_bisimulation
 If a relation R pairs only M-trees for F with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
@@ -863,19 +863,19 @@ F and G have the same domain and take the same value at every index in it.
 F and G take the same value at every x in A.
 
 @ def_recursion_law
-F obeys the recursion law of G on A: at every B in A, the value of F is G applied to the part of F below B.
+F obeys the recursion law of G on A: for every B in A, F(B) is G applied to the restriction of F to B.
 
 @ def_approximation_on
-f is an approximation of the recursion with G whose domain is exactly A.
+f is an approximation to the recursion with step G, and its domain is A.
 
 @ def_family_membership
-F and G have the same domain, and at every index x in it F(x) belongs to the fibre G(x).
+F and G have the same domain, and F(x) belongs to the fibre G(x) for every x in this domain.
 
 @ def_family_membership_over
 F takes every element x of A to a member of the fibre G(x).
 
 @ def_graph_agreement
-Two classes G and H have the same members whenever their values agree at the first projection of each candidate member.
+For every z: if G and H have the same value at the first projection of z, then (z is an element of G if and only if z is an element of H).
 
 @ def_recursion_solution
 F is a class function with domain ON that obeys the recursion law of G on ON.
@@ -884,10 +884,10 @@ F is a class function with domain ON that obeys the recursion law of G on ON.
 H sends every state x of X to an M-tree in MType(F) with root label a(x) and branch subtrees given by H on the next states s(x)(b) in X.
 
 @ thm_approximation_unique
-For any generator G and any domain A, at most one set approximation of G has domain A.
+For every G and every A there is at most one approximation to the recursion with step G and with domain A.
 
 @ thm_transfinite_recursion
-For every total class function G on V, there exists a unique class function on ON satisfying the recursion law of G.
+For every class function G with domain V there is exactly one class function with domain ON that obeys the recursion law of G on ON.
 
 @ thm_von_neumann_stage_graph_is_class_function
 VStageGraph is a class function whose domain is the class of ordinals.
@@ -899,16 +899,16 @@ VStageGraph satisfies the stage laws: its value at each ordinal class is the uni
 Every set is a subclass of the stage at some member of ON.
 
 @ thm_subclass_of_earlier_stage
-Let a be an ordinal in ON and b a member of a. Then every set x that is a subclass of the stage V(b) is a member of the stage V(a).
+Let a be an ordinal in ON and b a member of a. Then every set x that is a subclass of VStageGraph(b) is a member of VStageGraph(a).
 
 @ thm_von_neumann_stage_monotone
-For ordinals a and b in ON, if a is a subclass of b, then the stage V(a) is a subclass of the stage V(b).
+For ordinals a and b in ON, if a is a subclass of b, then VStageGraph(a) is a subclass of VStageGraph(b).
 
 @ thm_set_rank_graph_is_class_function
 SetRankGraph is a class function whose domain is the class of all sets.
 
 @ thm_set_rank_is_least_stage
-The rank of a set x is the least ordinal whose stage includes x.
+The rank of a set x is the least ordinal in ON such that x is a subclass of the stage at this ordinal.
 
 @ thm_set_rank_graph_laws
 SetRankGraph satisfies the rank laws for the stages given by VStageGraph.
@@ -926,25 +926,25 @@ The rank of the singleton of the empty set is 1, the successor of 0.
 The rank of the singleton of the singleton of the empty set is 2, the successor of 1.
 
 @ thm_class_universe_indexed_union_closed
-If U is a class-universe, I is a member of U, and f sends each member of I to a member of U, then the union of the values of f on I is a member of U.
+Every class-universe is closed under indexed unions.
 
 @ thm_class_universe_eq_von_neumann_stage
 Every class-universe U equals the value of VStageGraph at the intersection of U and ON.
 
 @ thm_hf_not_class_universe
-The stage at ω, the class of hereditarily finite sets, is not a class-universe, because ω is not a member of it.
+The stage at ω, the class of hereditarily finite sets, is not a class-universe.
 
 @ thm_simple_conditional_false
-A conditional that chooses between two values of the same type selects the second when the truth value is false.
+The class CIF ⊥ THEN A ELSE B FI is B.
 
 @ thm_dependent_conditional_false
-A conditional whose two branches may have different types gives, when the truth value is false, an element of the second type.
+If y is an element of Y, then the class CIF ⊥ THEN x ELSE y FI is an element of the class CIF ⊥ THEN X ELSE Y FI.
 
 @ axm_pair_set
 If A and B are sets, their unordered pair {A, B} is a set.
 
 @ thm_card_less_order
-The cardinality of A precedes the cardinality of B exactly when A precedes B.
+The cardinality of X is strictly smaller than the cardinality of Y exactly when X is strictly smaller than Y.
 
 @ thm_cardinality_sub_ordinals
 The cardinality of any class is a subclass of the class of ordinals.
@@ -980,10 +980,10 @@ X is strictly smaller than Y exactly when the cardinality of X is a member of th
 If X is strictly smaller than Y, then X is a set.
 
 @ thm_less_or_equal_then_less
-If X injects into Y and Y has smaller cardinality than K, then X has smaller cardinality than K.
+If X injects into Y and Y is strictly smaller than K, then X is strictly smaller than K.
 
 @ thm_member_of_cardinal_is_smaller
-If the ordinal K in ON is a cardinal and a is a member of K, then a has smaller cardinality than K.
+If the ordinal K in ON is a cardinal and a is a member of K, then a is strictly smaller than K.
 
 @ thm_cardinal_induction
 If a set cardinal has a property as soon as all smaller cardinals have it, then every set cardinal has the property.
@@ -1001,7 +1001,7 @@ If X is a set, then the power class of X does not inject into X.
 A class is strictly smaller than its power class exactly when it is a set.
 
 @ thm_class_injects_into_power_class
-Every class injects into its power class, by sending x to the singleton of x.
+Every class injects into its power class.
 
 @ thm_proper_classes_same_cardinality
 Any two proper classes have the same cardinality.
@@ -1022,7 +1022,7 @@ If X injects into Y, then the power class of X injects into the power class of Y
 If X and Y have the same cardinality, then their power classes have the same cardinality.
 
 @ def_functions_class
-The class of functions from X to A: the functions f whose domain is X and with f(x) in A for every x in X. For sets X and A its size is the cardinal power of the size of A to the size of X.
+Functions(X, A) is the class of functions from X to A: the functions f whose domain is X and with f(x) in A for every x in X. For sets X and A its size is the cardinal power of the size of A to the size of X.
 
 @ def_cofinality
 The cofinality of an ordinal a is the least ordinal b with a function from b to a whose values are cofinal in a: every x in a is contained in one of the values.
@@ -1103,7 +1103,7 @@ A pair (s, t) is in the choice when s is in b and (s, t) is in p, or s is not in
 R contains (s, s) for each state s outside b, and it contains (s, t) whenever s is in b, p leads from s to u, and (u, t) is in R.
 
 @ def_loop_relation
-The pairs (s, t) such that repeating p while the state is in b leads from s to t in finitely many steps: the least class closed under the steps of the loop. A loop that never ends gives no pair.
+LoopRelation(S, b, p) consists of the pairs (s, t) such that repeating p while the state is in b leads from s to t in finitely many steps: it is the least class closed under the steps of the loop. A loop that never ends gives no pair.
 
 @ def_identity_relation
 The identity relation relates each state only to itself.
@@ -1118,34 +1118,34 @@ The relation of an atomic step is the step itself; the relation of a sequence is
 The algebra collects the step of every construct into one function, as recursion on trees needs it.
 
 @ def_program_semantics
-Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes what all such functions have in common; there is exactly one.
+Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes the intersection of all such functions; there is exactly one.
 
 @ def_skip_program
 SkipProgram(S) is the atomic step that leaves every state as it is.
 
 @ thm_w_recursion_no_branches
-The value of a recursive function at a tree without branches is given by the algebra. It holds for every signature, so it stays valid when constructors are added.
+The value of a recursive function at a tree without branches is given by the algebra. This holds for every signature that contains the label.
 
 @ thm_w_recursion_one_branch
-The value of a recursive function at a tree with one branch c is computed from its value at c. It holds for every signature.
+The value of a recursive function at a tree with one branch c is computed from its value at c. This holds for every signature that contains the label.
 
 @ thm_w_recursion_two_branches
-The value of a recursive function at a tree with branches c and d is computed from its values at c and d. It holds for every signature that contains the label.
+The value of a recursive function at a tree with branches c and d is computed from its values at c and d. This holds for every signature that contains the label.
 
 @ thm_step_program
 For every relation r on states, StepProgram(r) is a program.
 
 @ thm_sequence_program
-If c and d are programs, then so is their sequence.
+If c and d are programs, then SequenceProgram(c, d) is a program.
 
 @ thm_if_program
-If b is a set of states and c and d are programs, then if b then c else d is a program.
+If b is a set of states and c and d are programs, then IfProgram(b, c, d) is a program.
 
 @ thm_while_program
-If b is a set of states and c is a program, then while b do c is a program.
+If b is a set of states and c is a program, then WhileProgram(b, c) is a program.
 
 @ thm_if_program_injective
-Two programs of the form if-then-else are equal only when their conditions and their branches are equal: if is syntax.
+If c and d are sets and IfProgram(b, c, d) = IfProgram(p, q, r), then b = p, c = q and d = r.
 
 @ thm_if_program_distinct
 An if is a different tree from every atomic step, every sequence and every while.
@@ -1160,16 +1160,16 @@ The meaning of an atomic step r is r.
 The meaning of a sequence is the composition of the meanings of its parts.
 
 @ thm_meaning_of_if
-The program if b then c else d leads from s to t exactly when s is in b and c leads from s to t, or s is not in b and d leads from s to t.
+IfProgram(b, c, d) leads from s to t exactly when (s is in b and c leads from s to t) or (s is not in b and d leads from s to t).
 
 @ thm_meaning_of_while
-The meaning of while b do c is the least relation that is closed under the steps of the loop.
+The meaning of WhileProgram(b, c) is the least relation that is closed under the steps of the loop.
 
 @ thm_outcomes_of_if
-The outcomes of if b then c else d from the state s are the class conditional CIF: the outcomes of c if s is in b, and the outcomes of d otherwise.
+The outcomes of IfProgram(b, c, d) from s are given by the class conditional CIF: they are the outcomes of c if s is in b, and the outcomes of d otherwise.
 
 @ thm_while_unfolded
-The program while b do c means the same as: if b then (c; while b do c) else do nothing. The two programs are different trees.
+WhileProgram(b, c) has the same meaning as the program that, if the state is in b, runs c and then WhileProgram(b, c), and otherwise does nothing. The two programs are different trees.
 
 @ thm_composition_associative
 Composition of relations is associative: composing p and q, and then r, gives the same as composing p with the composition of q and r.
@@ -1178,10 +1178,10 @@ Composition of relations is associative: composing p and q, and then r, gives th
 The signature lists every label in L together with its branches.
 
 @ def_labelled_trees
-The well-founded trees in which every node has a label in L and one subtree for each branch of its label.
+LabelledTrees(L) is the class of the well-founded trees in which every node has a label in L and one subtree for each branch of its label.
 
 @ def_tree_recursion
-The function on the trees with labels in L that is given by recursion: its value at a tree is computed by a from the label and the values at the subtrees. The definition takes what all such functions have in common; if a gives values in X, there is exactly one.
+TreeRecursion(L, X, a) is the function on the trees with labels in L that is given by recursion: its value at a tree is computed by a from the label and the values at the subtrees. The definition takes the intersection of all such functions; if a gives values in X, there is exactly one.
 
 @ def_states
 A state gives a natural number to each name of a variable in N.
@@ -1193,13 +1193,13 @@ A label says which construct stands at a node of an expression: a variable x in 
 Expressions are trees built from variables in N and natural numbers with sums.
 
 @ def_variable_expression
-The expression that consists of the variable x.
+VariableExpression(x) is the expression that consists of the variable x.
 
 @ def_numeral_expression
-The expression that consists of the natural number n.
+NumeralExpression(n) is the expression that consists of the natural number n.
 
 @ def_sum_expression
-The expression e + f: a tree with the two subtrees e and f.
+SumExpression(e, f) is the expression e + f: a tree with the two subtrees e and f.
 
 @ def_expression_step
 In the state s a variable x has the value s(x), a number has itself as value, and a sum has the ordinal sum of the values of its parts.
@@ -1217,10 +1217,10 @@ A label says which construct stands at a node of a condition: an equation betwee
 Conditions are trees built from equations between expressions with negations. They are syntax and not sets of states.
 
 @ def_equality_condition
-The condition e = f, as in x = 0. It is a tree with a label and no branches; the two expressions stand in the label.
+EqualityCondition(e, f) is the condition e = f, as in x = 0. It is a tree with a label and no branches; the two expressions stand in the label.
 
 @ def_negated_condition
-The condition not b: a tree with the subtree b.
+NegatedCondition(b) is the negation of the condition b: a tree with the subtree b.
 
 @ def_condition_step
 The truth values are set1 for true and set0 for false. An equation is true when its two sides have the same value in the state s; a negation is true when its part is not.
@@ -1235,19 +1235,19 @@ ConditionValue(N, s)(b) is set1 if the condition b is true in the state s, and s
 Updated(s, x, n) gives n to the variable x and leaves the other values of s as they are.
 
 @ def_assignment_relation
-The pairs of a state s and the state that differs from s only in the value of x, which is the value of e in s.
+AssignmentRelation(N, x, e) consists of the pairs (s, Updated(s, x, n)) in which s is a state and n is the value of e in s.
 
 @ def_assignment_program
-The program x := e, as in y := 1. It is the atomic step with the relation of the assignment.
+AssignmentProgram(N, x, e) is the program x := e, as in y := 1. It is the atomic step with the relation of the assignment.
 
 @ def_true_states
-The set of the states in which b is true. It turns the syntax b into the set of states that IfProgram and WhileProgram need.
+TrueStates(N, b) is the set of the states in which b is true. It turns the syntax b into the set of states that IfProgram and WhileProgram need.
 
 @ def_if_zero_program
-The program: if x = 0 then y := 1 else y := 2. The variables x and y may be the same.
+IfZeroProgram(N, x, y) is the program: if x = 0 then y := 1 else y := 2. The variables x and y may be the same.
 
 @ def_hoare_triple
-The triple {P} c {Q} for partial correctness: if c is started in a state in P and ends, then it ends in a state in Q. It does not say that c ends.
+HoareTriple(S, P, c, Q) is the triple {P} c {Q} for partial correctness: if c is started in a state in P and ends, then it ends in a state in Q. It does not say that c ends.
 
 @ thm_variable_expression
 For every x in N the variable x is an expression.
@@ -1271,10 +1271,10 @@ The value of a number n is n in every state.
 The value of e + f is the sum of the value of e and the value of f.
 
 @ thm_equality_condition
-If e and f are expressions, then e = f is a condition.
+If e and f are expressions, then EqualityCondition(e, f) is a condition.
 
 @ thm_negated_condition
-If b is a condition, then so is not b.
+If b is a condition, then NegatedCondition(b) is a condition.
 
 @ thm_condition_value_is_truth_value
 The truth value of a condition is set0 or set1.
@@ -1283,7 +1283,7 @@ The truth value of a condition is set0 or set1.
 The condition e = f is true in s exactly when e and f have the same value in s.
 
 @ thm_value_of_negation
-The condition not b is true in s exactly when b is not true in s.
+NegatedCondition(b) is true in s exactly when b is not true in s.
 
 @ thm_states_set
 If the names of variables form a set, then so do the states.
@@ -1292,7 +1292,7 @@ If the names of variables form a set, then so do the states.
 If s is a state, x a variable and n a natural number, then Updated(s, x, n) is a state.
 
 @ thm_updated_variable
-After the change the variable x has the value n.
+In Updated(s, x, n) the variable x has the value n.
 
 @ thm_other_variables_kept
 A variable y other than x has the same value in Updated(s, x, n) as in s.
@@ -1301,7 +1301,7 @@ A variable y other than x has the same value in Updated(s, x, n) as in s.
 If x is a variable and e an expression, then x := e is a program on the states.
 
 @ thm_meaning_of_assignment
-The program x := e leads from s to t exactly when s is a state and t is s with the value of e in s for x.
+The program x := e leads from s to t exactly when s is a state and t = Updated(s, x, n), where n is the value of e in s.
 
 @ thm_assignment_result
 After x := e the variable x has the value that e had before, and every other variable has the value that it had before.
@@ -1310,16 +1310,16 @@ After x := e the variable x has the value that e had before, and every other var
 The states in which b is true form a set of states, so b can be the condition of an if or a while.
 
 @ thm_true_states_of_equality
-A state is in the set of e = f exactly when e and f have the same value in it.
+A state is in TrueStates(N, EqualityCondition(e, f)) exactly when e and f have the same value in it.
 
 @ thm_true_states_of_negation
-A state is in the set of not b exactly when it is not in the set of b.
+A state is in TrueStates(N, NegatedCondition(b)) exactly when it is not in TrueStates(N, b).
 
 @ thm_if_zero_example
-From every state s the program ends in exactly one state: s with the value 1 for y if s(x) = 0, and s with the value 2 for y otherwise.
+From every state s, IfZeroProgram(N, x, y) ends in exactly one state: s with the value 1 for y if s(x) = 0, and s with the value 2 for y otherwise.
 
 @ thm_if_zero_example_values
-At the end y has the value 1 if x had the value 0 at the start, and the value 2 otherwise. Every other variable keeps its value.
+At the end of IfZeroProgram(N, x, y), y has the value 1 if x had the value 0 at the start, and the value 2 otherwise. Every other variable keeps its value.
 
 @ thm_hoare_step
 The triple {P} r {Q} holds for an atomic step r if r leads from the states in P only to states in Q.
@@ -1328,16 +1328,16 @@ The triple {P} r {Q} holds for an atomic step r if r leads from the states in P 
 The triple {P} x := e {Q} holds when P is the class of the states that the assignment sends into Q.
 
 @ thm_hoare_sequence
-If c leads from P to R and d leads from R to Q, then c followed by d leads from P to Q.
+If the triples {P} c {R} and {R} d {Q} hold, then the triple {P} SequenceProgram(c, d) {Q} holds.
 
 @ thm_hoare_if
-If c leads from the states of P in b to Q, and d leads from the other states of P to Q, then if b then c else d leads from P to Q.
+Let A be the class of the elements of P that are not in b. If the triples {P ∩ b} c {Q} and {A} d {Q} hold, then the triple {P} IfProgram(b, c, d) {Q} holds.
 
 @ thm_hoare_while
-If c, started in a state of P in b, ends only in P, then while b do c, started in P, ends only in states of P outside b. P is the invariant of the loop.
+Let A be the class of the elements of P that are not in b. If the triple {P ∩ b} c {P} holds, then the triple {P} WhileProgram(b, c) {A} holds. P is the invariant of the loop.
 
 @ thm_hoare_consequence
-A triple stays true when the class before the program gets smaller and the class after it gets larger.
+If A is a subclass of P, Q is a subclass of B, and the triple {P} c {Q} holds, then the triple {A} c {B} holds.
 
 @ def_class_product
 The product of A and B is the class of all ordered pairs (a, b) with a in A and b in B.
@@ -1376,13 +1376,13 @@ The product of any class and the empty set is the empty set.
 If A is proper and B has a member, then the product of A and B is proper.
 
 @ def_class_sum
-The sum of A and B is the union of the pairs (a, set0) with a in A and the pairs (b, set1) with b in B.
+The disjoint sum of A and B consists of the pairs (a, set0) with a in A and the pairs (b, set1) with b in B.
 
 @ thm_class_sum_set
 If A and B are sets, then their disjoint sum is a set.
 
 @ thm_class_sum_monotone
-If A injects into C and B injects into D, then the sum of A and B injects into the sum of C and D.
+If A injects into C and B injects into D, then the disjoint sum of A and B injects into the disjoint sum of C and D.
 
 @ thm_class_sum_left_member
 If x is an element of A, then the pair (x, set0) is an element of the disjoint sum of A and B.
@@ -1394,49 +1394,49 @@ If x is an element of B, then the pair (x, set1) is an element of the disjoint s
 The cardinality of a disjoint sum depends only on the cardinalities of the summands.
 
 @ thm_class_sum_commutative
-The sums of A and B and of B and A have the same cardinality.
+The disjoint sums of A and B and of B and A have the same cardinality.
 
 @ thm_class_sum_associative
-The two ways to bracket a sum of three classes give the same cardinality.
+The two ways to bracket a disjoint sum of three classes give the same cardinality.
 
 @ thm_class_sum_empty
-The sum of A and the empty set has the cardinality of A.
+The disjoint sum of A and the empty set has the cardinality of A.
 
 @ thm_exhaustion_by_rank
-Let K be an ordinal and give every member of W an ordinal as its rank. If K injects into no initial segment of W, that is, into no class of all members with rank at most the rank of some w in W, then W injects into K.
+Let K be an ordinal in ON, and let R(w) be an ordinal in ON for every w in W. If, for every w in W, K does not inject into the class of the elements v of W with R(v) ⊆ R(w), then W injects into K.
 
 @ thm_product_injects_into_ordinal_product
-For ordinals a and b, the class of pairs of a and b injects into the ordinal product of a and b.
+For ordinals a and b in ON, the class of the pairs (x, y) with x in a and y in b injects into the ordinal product of a and b.
 
 @ thm_omega_closed_under_sum
-If m and n are in omega, then their ordinal sum is in omega.
+If m and n are in ω, then their ordinal sum is in ω.
 
 @ thm_omega_closed_under_product
-If m and n are in omega, then their ordinal product is in omega.
+If m and n are in ω, then their ordinal product is in ω.
 
 @ thm_infinite_ordinal_square
-If an ordinal a includes omega, then the class of pairs of elements of a injects into a.
+If ω is a subclass of an ordinal a in ON, then the class of pairs of elements of a injects into a.
 
 @ thm_infinite_class_square
-If omega injects into X, then the class of pairs of elements of X has the same cardinality as X. X may be a proper class.
+If ω injects into X, then the class of pairs of elements of X has the same cardinality as X. X may be a proper class.
 
 @ thm_infinite_class_product
-If omega injects into X, Y injects into X and Y is not empty, then the product of X and Y has the same cardinality as X.
+If ω injects into X, Y injects into X and Y is not empty, then the product of X and Y has the same cardinality as X.
 
 @ thm_infinite_class_sum
-If omega injects into X and Y injects into X, then the disjoint sum of X and Y has the same cardinality as X.
+If ω injects into X and Y injects into X, then the disjoint sum of X and Y has the same cardinality as X.
 
 @ thm_infinite_class_union
-If omega injects into X and Y injects into X, then the union of X and Y has the same cardinality as X.
+If ω injects into X and Y injects into X, then the union of X and Y has the same cardinality as X.
 
 @ thm_infinite_union_bound
-Let omega inject into X. If I injects into X and every member of I injects into X, then the union of I injects into X.
+Let ω inject into X. If I injects into X and every member of I injects into X, then the union of I injects into X.
 
 @ thm_countable_union
-If I injects into omega and every member of I injects into omega, then the union of I injects into omega.
+If I injects into ω and every member of I injects into ω, then the union of I injects into ω.
 
 @ thm_successor_cardinal_regular
-Let omega inject into X. A subclass of SuccCard(X) that is smaller than SuccCard(X) has its union in SuccCard(X), so it is bounded there. For a proper class X this says that a set of ordinals is bounded in ON.
+Let ω inject into X. If a subclass of SuccCard(X) is strictly smaller than SuccCard(X), then its union is an element of SuccCard(X), so it is bounded there. For a proper class X this says that a set of ordinals is bounded in ON.
 
 @ thm_functions_agreeing_sub
 If f and g are class functions with domain X and f(x) = g(x) for every x in X, then f is contained in g.
@@ -1445,22 +1445,22 @@ If f and g are class functions with domain X and f(x) = g(x) for every x in X, t
 If f and g are functions from X to A and f(x) = g(x) for every x in X, then f = g.
 
 @ thm_power_class_injects_into_functions
-Let X be a set and let A have two different members. Then P(X) injects into the class of functions from X to A.
+Let X be a set and let A have two different members. Then 𝒫(X) injects into the class of functions from X to A.
 
 @ thm_functions_inject_into_power_of_square
-Let X be a set and let A inject into P(X). Then the class of functions from X to A injects into P(X x X).
+Let X be a set and let A inject into 𝒫(X). Then the class of functions from X to A injects into the power class of the product of X and X.
 
 @ thm_infinite_functions_cardinality
-Let X be an infinite set, let A have two different members and let A inject into P(X). Then the class of functions from X to A has the cardinality of P(X).
+Let X be an infinite set, let A have two different members and let A inject into 𝒫(X). Then the class of functions from X to A has the cardinality of 𝒫(X).
 
 @ thm_koenig
-Let F and G have the same domain, which is a set, and let F(i) be strictly smaller than G(i) for every i in it. Then the sum of all F(i) is strictly smaller than the product of all G(i).
+Let F and G have the same domain, which is a set, and let F(i) be strictly smaller than G(i) for every i in it. Then the dependent sum of F is strictly smaller than the dependent product of G.
 
 @ thm_koenig_cofinality
 Let S be a set whose union contains A, and let every member of S be strictly smaller than A. Then A is strictly smaller than the class of functions from S to A.
 
 @ thm_cofinality
-For every ordinal a in ON, the cofinality of a is an ordinal contained in a, and some function from it to a has values that are cofinal in a.
+For every ordinal a in ON, the cofinality of a is an ordinal contained in a, and there is a function from the cofinality of a to a whose values are cofinal in a.
 
 @ thm_cofinality_least
 Let a be an ordinal in ON and let S be a subclass of a such that every x in a is contained in a member of S. Then the cofinality of a is contained in the cardinality of S.
@@ -1472,13 +1472,13 @@ Every ordinal a in ON has a subclass S such that every x in a is contained in a 
 The cofinality of every ordinal in ON is a cardinal.
 
 @ thm_infinite_cardinal_successor_closed
-Let K be a cardinal in ON that includes the set of natural numbers. If a is a member of K, then the successor of a is a member of K.
+Let K be a cardinal in ON with ω ⊆ K. If a is a member of K, then the successor of a is a member of K.
 
 @ thm_cardinal_less_cofinal_power
-Let K be a cardinal in ON that includes the set of natural numbers. Then K is strictly smaller than the class of functions from the cofinality of K to K.
+Let K be a cardinal in ON with ω ⊆ K. Then K is strictly smaller than the class of functions from the cofinality of K to K.
 
 @ thm_cofinality_of_power_class
-Let X be an infinite set. Then X is strictly smaller than the cofinality of the cardinality of P(X).
+Let X be an infinite set. Then X is strictly smaller than the cofinality of the cardinality of 𝒫(X).
 
 @ thm_cofinality_of_successor_cardinal
 Let X be an infinite set. Then the cofinality of the successor cardinal of X is the successor cardinal of X.
@@ -1508,61 +1508,61 @@ Let X be a set and let p and q be two different sets. Then the class of function
 Let P be a class that contains the empty set, that contains the successor cardinal of each cardinal in P, and that contains each limit cardinal below which all cardinals are in P. Then every cardinal that is a set is in P.
 
 @ thm_in_own_successor_cardinal
-Every ordinal a in ON is a member of SuccCard(a), the least cardinal larger than a.
+Every ordinal X in ON is an element of its successor cardinal.
 
 @ thm_limit_cardinal_closed
 Let k be a limit cardinal that is a set. Then for every cardinal m in k the successor cardinal of m is in k.
 
 @ thm_functions_into_successor_bounded
-Let the set of natural numbers inject into X, let K be the successor cardinal of X, and let Y be a set smaller than K. Then the class of functions from Y to K injects into the product of the class of functions from Y to X and K.
+Let ω inject into X, let K be the successor cardinal of X, and let Y be a set that is strictly smaller than K. Then Functions(Y, K) injects into the product of Functions(Y, X) and K.
 
 @ thm_hausdorff_formula
-Let X and Y be infinite sets and let K be the successor cardinal of X. Then the class of functions from Y to K has the same cardinality as the product of the class of functions from Y to X and K.
+Let X and Y be infinite sets and let K be the successor cardinal of X. Then Functions(Y, K) has the same cardinality as the product of Functions(Y, X) and K.
 
 @ thm_aleph_power
-Let A(0) be the set of natural numbers and let A(n + 1) be the successor cardinal of A(n) for every natural number n. If Y is an infinite set, then for every natural number n the class of functions from Y to A(n) has the same cardinality as the product of P(Y) and A(n).
+Let F(0) = ω, and let F(n + 1) be the successor cardinal of F(n) for every natural number n. If Y is an infinite set, then for every natural number n the class of functions from Y to F(n) has the same cardinality as the product of 𝒫(Y) and F(n).
 
 @ def_aleph_sequence
-A is a sequence of the alephs if, for every ordinal b, A(b) has as members exactly the natural numbers and the members of the successor cardinals of all A(c) with c < b.
+F is a sequence of the alephs if, for every ordinal b in ON, the elements of F(b) are exactly the natural numbers and the elements of the successor cardinals of F(c) for c in b.
 
 @ thm_aleph_sequence_exists
 There is a sequence of the alephs.
 
 @ thm_aleph_is_cardinal
-If A is a sequence of the alephs and b is an ordinal, then A(b) is an ordinal, a cardinal, and includes the set of natural numbers.
+If F is a sequence of the alephs and b is an ordinal in ON, then F(b) is a cardinal in ON and ω ⊆ F(b).
 
 @ thm_aleph_strictly_increasing
-If A is a sequence of the alephs, b is an ordinal and c < b, then A(c) is a member of A(b).
+If F is a sequence of the alephs, b is an ordinal in ON and c is a member of b, then F(c) is a member of F(b).
 
 @ thm_infinite_cardinal_is_aleph
-Let A be a sequence of the alephs. Then every set that is a cardinal and includes the set of natural numbers is A(b) for some ordinal b.
+Let F be a sequence of the alephs. Then every cardinal K in ON with ω ⊆ K is F(b) for some ordinal b in ON.
 
 @ thm_power_of_omega_is_not_aleph_omega
-Let A be a sequence of the alephs. Then the cardinality of the power class of the set of natural numbers is not A(omega).
+Let F be a sequence of the alephs. Then the cardinality of the power class of ω is not F(ω).
 
 @ thm_closed_class_is_tight
-A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
+A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its strictly smaller subclasses.
 
 @ thm_class_universe_iff_grothendieck
-A class is a class-universe exactly when omega is a member of it and it is transitive and closed under pairs, power classes and unions of families indexed by its members. These are the textbook conditions for a Grothendieck universe that contains omega.
+A class is a class-universe exactly when ω is a member of it and it is transitive and closed under pairs, power classes and unions of families indexed by its members. These are the textbook conditions for a Grothendieck universe that contains ω.
 
 @ thm_class_universe_cardinality
-The cardinality of a universe is the class of its ordinals.
+The cardinality of a class-universe U is U ∩ ON, the class of the ordinals in U.
 
 @ thm_class_universe_strong_limit
-If a set belongs to a universe, its power class has fewer members than the universe. So the cardinality of a universe is a strong limit.
+If U is a class-universe and x is an element of U, then the cardinality of the power class of x is an element of the cardinality of U. So the cardinality of a class-universe is a strong limit.
 
 @ thm_class_universe_regular
-A class of ordinals below the cardinality of a universe, with fewer members than the universe, has its union below that cardinality too. So the cardinality of a universe is regular.
+If U is a class-universe, B is a subclass of the cardinality of U, and B is strictly smaller than this cardinality, then the union of B is an element of this cardinality. So the cardinality of a class-universe is regular.
 
 @ thm_inaccessible_above_ordinal
-Every ordinal is below the cardinality of some universe that is a set. So the inaccessible cardinals are unbounded.
+Every ordinal in ON is a member of the cardinality of some universe. So the inaccessible cardinals are unbounded.
 
 @ def_inaccessible
-k is strongly inaccessible if it is a cardinal and a set, the set of natural numbers is a member of k, every member of k has a power class smaller than k, and every subclass of k that is smaller than k has its union in k.
+K is strongly inaccessible if K is a cardinal in ON, ω is a member of K, every member of K has a power class strictly smaller than K, and every subclass of K that is strictly smaller than K has its union in K.
 
 @ thm_inaccessible_stage_is_class_universe
-If k is strongly inaccessible, then the stage of the cumulative hierarchy at k is a class-universe.
+If K is strongly inaccessible, then the stage of the cumulative hierarchy at K is a class-universe.
 
 @ thm_class_universe_cardinality_inaccessible
 If a class-universe is a set, then its cardinality is strongly inaccessible.
@@ -1580,13 +1580,13 @@ If a belongs to V_ω, so does its successor.
 If a and b belong to V_ω, so does their ordered pair. So codes built from numerals by pairs stay in V_ω.
 
 @ def_one_bit_longer
-The lists that have one more bit in front than a list in N.
+OneBitLonger(N) consists of the lists that are made from a list in N by one more bit in front.
 
 @ def_name_closed
 A class is closed under lengthening names if it contains the empty set and, with each code of a name, the code of the name with one more character in front, that is, with eight more bits.
 
 @ def_name_codes
-The code of a name is the list of its bits, eight for each character. This class contains exactly the codes of names: it is the least class that contains the empty list and is closed under adding a character.
+The code of a name is the list of its bits, eight for each character. NameCodes is the class of the codes of names: the least class that contains the empty list and is closed under adding a character.
 
 @ def_variable_codes
 The code of a class variable is the pair of the tag 8 and the code of its name.
@@ -1616,16 +1616,16 @@ Every code of a formula that binds a variable, with its parts taken from T and F
 Every code of a class term that binds a variable, with its parts taken from T and F, belongs to T.
 
 @ def_syntax_closed
-Three classes are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
+Three classes T, F and L are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
 
 @ def_term_codes
-The codes of class terms: the sets that belong to T whenever T, F and L are closed under the formation steps.
+The codes of class terms are the sets that belong to T whenever T, F and L are closed under the formation steps.
 
 @ def_formula_codes
-The codes of formulas: the sets that belong to F whenever T, F and L are closed under the formation steps.
+The codes of formulas are the sets that belong to F whenever T, F and L are closed under the formation steps.
 
 @ def_argument_codes
-The codes of finite lists of class terms, which are the argument lists of defined symbols.
+ArgumentCodes consists of the codes of finite lists of class terms, which are the argument lists of defined symbols.
 
 @ thm_name_codes_closed
 The empty list is the code of a name, and eight bits in front of the code of a name give the code of a name.
@@ -1643,34 +1643,34 @@ If three classes are closed under the formation steps, then the first contains e
 Every code of a term, of a formula or of a list of terms belongs to V_ω.
 
 @ def_other_name_closed
-Every code of a variable, with the tag k, whose name is not x belongs to R.
+R contains (k, p), the code with the tag k of a variable with the name code p, for every name code p other than x.
 
 @ def_not_free_binder_closed
 R contains the code with the tag k that binds the name with the code p in q, whenever q is the code of a formula and (p is x or R contains q).
 
 @ def_not_free_named_binder_closed
-The same rule for a defined binder, whose code also holds the name of the binder.
+For a defined binder with the name code p: R contains the code with the tag k that binds the name with the code q in r, whenever r is the code of a formula and (q is x or R contains r). This code also holds p.
 
 @ def_not_free_binding_closed
 R contains the code with the tag k that gives the name with the code p the value q from V in the body r from S, whenever p is x or R contains r.
 
 @ def_not_free_formula_binder_closed
-The rules for a name with the code x that is not free, for each kind of formula that binds a variable.
+NotFreeFormulaBinderClosed(x, R) states, for each kind of formula that binds a variable, the rules by which R contains the codes in which the name with the code x is not free.
 
 @ def_not_free_term_binder_closed
-The rules for a name with the code x that is not free, for each kind of class term that binds a variable.
+NotFreeTermBinderClosed(x, R) states, for each kind of class term that binds a variable, the rules by which R contains the codes in which the name with the code x is not free.
 
 @ def_not_free_closed
-A class is closed under these rules if it contains every code built in one step from parts in which the name with the code x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
+NotFreeClosed(x, R) says that R contains every code that is built in one step from parts in R, provided the step adds no free occurrence of the name with the code x. Behind a binder of this name the body need not be in R.
 
 @ def_not_free_codes
-The codes of terms, formulas and lists of terms in which the name with the code x does not occur free.
+NotFreeCodes(x) consists of the codes of terms, formulas and lists of terms in which the name with the code x does not occur free.
 
 @ thm_not_free_codes_closed
 Each rule holds: if x is not free in the parts, and the step adds no free x, then x is not free in the code that is built. For example, x is not free in the code of a quantification over x.
 
 @ thm_not_free_codes_induction
-A class closed under the rules for x contains every code in which x is not free.
+Every class R with NotFreeClosed(x, R) contains every code in which the name with the code x is not free.
 
 @ thm_not_free_codes_are_codes
 If the name with the code x is not free in c, then c is the code of a term, of a formula or of a list of terms.
@@ -1697,7 +1697,7 @@ If R relates three parts to three parts, from A, B and C, then it relates the tw
 The connectives, applied to parts that R relates, give codes that R relates.
 
 @ def_variable_substitution
-For variables with the tag k: the variable x becomes s, if s belongs to S, and a variable with another name stays.
+For variables with the tag k: R relates the code of the variable x to s, if s belongs to S, and it relates the code of every variable with another name to itself.
 
 @ def_symbol_compatible
 If R relates two lists of arguments, then it relates the codes of a symbol applied to them.
@@ -1706,28 +1706,28 @@ If R relates two lists of arguments, then it relates the codes of a symbol appli
 R relates the empty list to itself, and two lists if it relates their first members and their rests.
 
 @ def_scope_substitution
-The name y binds, and p and q belong to A. If y is x, nothing changes. If y is another name, R relates p to q, and either x is not free in p or y is not free in s.
+y is the code of a name, p and q belong to A, and one of two cases holds: (y is x and q = p), or (y is not x, R relates p to q, and (x is not free in p or y is not free in s)).
 
 @ def_binder_compatible
 R relates the code that binds y in p to the code that binds y in q, if q is p with s for x in the scope of y.
 
 @ def_named_binder_compatible
-The same rule for a defined binder, whose code also holds the name of the binder.
+For a defined binder, whose code also holds its name: R relates the code that binds y in p to the code that binds y in q and has the same tag k and the same name, if q is p with s for x in the scope of y.
 
 @ def_binding_compatible
 R relates two codes that give y a value in a body, if it relates the values and the second body is the first one with s for x in the scope of y.
 
 @ def_formula_binder_compatible
-The rules for putting s for x, for each kind of formula that binds a variable.
+FormulaBinderCompatible(x, s, R) states the rules for putting s for x, for each kind of formula that binds a variable.
 
 @ def_term_binder_compatible
-The rules for putting s for x, for each kind of class term that binds a variable.
+TermBinderCompatible(x, s, R) states the rules for putting s for x, for each kind of class term that binds a variable.
 
 @ def_substitution_closed
-A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
+SubstitutionClosed(x, s, R) says that the class of pairs R contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
 
 @ def_substitution_pairs
-The pairs (c, d) such that putting s for the free occurrences of the name with the code x in c gives d, and no variable of s becomes bound.
+SubstitutionPairs(x, s) consists of the pairs (c, d) such that putting s for the free occurrences of the name with the code x in c gives d, and no variable of s becomes bound.
 
 @ thm_substitution_pairs_closed
 Each rule holds: the result of a substitution in a code that is built in one step is built in the same way from the results for the parts, if nothing is captured.
@@ -1742,10 +1742,10 @@ Putting s for x in the code of a term gives the code of a term, and likewise for
 If the name with the code x is not free in c, then c is a result of putting s for x in c.
 
 @ def_context_closed
-A class is closed in this sense if it contains the empty list and, with each list, the list with the code of one more formula in front.
+isContextClosed(R) says that R contains the empty list and, with each list, the list with the code of one more formula in front.
 
 @ def_context_codes
-The codes of finite lists of formulas, which are the contexts of sequents.
+ContextCodes consists of the codes of finite lists of formulas, which are the contexts of sequents.
 
 @ thm_context_codes_closed
 The empty list is the code of a context, and the code of a formula in front of the code of a context gives the code of a context.
@@ -1763,7 +1763,7 @@ Every code of a sequent belongs to V_ω.
 R contains the pair of p and a context code that begins with p. If R contains the pair of p and r, it also contains the pair of p and the context code that has q in front of r. Here p and q are codes of formulas and r is the code of a context.
 
 @ def_context_member_pairs
-The pairs of the code of a formula and the code of a context in which the formula stands.
+ContextMemberPairs consists of the pairs of the code of a formula and the code of a context in which the formula stands.
 
 @ thm_context_member_pairs_closed
 The class of the pairs of the code of a formula and the code of a context in which the formula stands is closed under the two rules for such pairs.
@@ -1802,7 +1802,7 @@ If R contains (g, ImplicationCode(p, q)) and (g, p), then R contains (g, q). Her
 If R contains the code of a sequent with p in front of the context g and with the conclusion q, then R contains (g, ImplicationCode(p, q)). Here g is the code of a context, and p and q are codes of formulas.
 
 @ def_propositional_rules
-A class of codes of sequents is closed in this sense if it is closed under four rules: a formula of the context, a larger context, modus ponens, and the discharge of a formula of the context.
+PropositionalRules(R) says that a class R of codes of sequents is closed under four rules: a formula of the context, a larger context, modus ponens, and the discharge of a formula of the context.
 
 @ thm_derivable_identity
 In a class of sequents closed under the propositional rules, p follows from every context that begins with p.
@@ -1841,19 +1841,19 @@ The formula code q is the result of putting the term code s for the name with th
 The formula code q is the result of putting the code of the variable with the name code y for the name with the code x in the formula code p, where y is x itself or is not free in p.
 
 @ def_instance_rule
-What follows for every x follows for each term.
+If R contains (g, UniversalCode(x, p)), and q is p with a term code s put for the name with the code x, then R contains (g, q). Here g is the code of a context.
 
 @ def_generalization_rule
 If R contains (g, q), where q is p with the name y put for x, and y is not free in g, then R contains (g, UniversalCode(x, p)).
 
 @ def_witness_rule
-If p follows for some term, then it follows that there is an x with p.
+If R contains (g, q), where q is p with a term code s put for the name with the code x, then R contains (g, ExistentialCode(x, p)). Here g is the code of a context.
 
 @ def_choice_of_name_rule
 Suppose that R contains (g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, and y is free neither in g nor in r. Then R contains (g, r).
 
 @ def_quantifier_rules
-A class of sequents is closed in this sense if it is closed under the two rules for each quantifier.
+QuantifierRules(R) says that a class R of codes of sequents is closed under the two rules for each quantifier.
 
 @ thm_derivable_instance_left
 Let R be closed under the propositional rules and the quantifier rules. If R contains the code of a sequent with q in front of the context g, and q is p with a term code for the name with the code x, then R contains the code of the sequent with UniversalCode(x, p) in place of q.
@@ -1913,10 +1913,10 @@ z is the code of one of the two axioms about implications alone, ‹⟦𝛗⟧ �
 z is the code of an instance of one of the three axioms about the conjunction of two formulas, or of the axiom ‹⋀[]›.
 
 @ def_disjunction_axiom
-z is the code of an instance of one of the three axioms about the disjunction of two formulas, or of the axiom that ⋁[] gives every formula.
+z is the code of an instance of one of the three axioms about the disjunction of two formulas, or of the axiom ‹⋁[] ⟶ ⟦𝛗⟧› for some formula 𝛗.
 
 @ def_negation_axiom
-z is the code of an instance of an axiom about negation, of the law of the excluded middle, of the axiom that ⊥ gives every formula, or of the axiom ‹⊤›.
+z is the code of an instance of an axiom about negation, of the law of the excluded middle, of the axiom ‹⊥ ⟶ ⟦𝛗⟧› for some formula 𝛗, or of the axiom ‹⊤›.
 
 @ def_biconditional_axiom
 z is the code of an instance of one of the three axioms about biconditionals.
@@ -1928,85 +1928,85 @@ z is the code of an instance of an axiom about the connectives.
 The code of every instance of an axiom about the connectives is the code of a formula.
 
 @ def_bit_0
-The list n of zeros and ones, with 0 written in front of it: the pair of 0 and n.
+Bit0(n) is the list n of zeros and ones with 0 written in front of it: the pair of 0 and n.
 
 @ def_bit_1
-The list n of zeros and ones, with 1 written in front of it: the pair of 1 and n.
+Bit1(n) is the list n of zeros and ones with 1 written in front of it: the pair of 1 and n.
 
 @ def_bits_00
-The list n of zeros and ones, with 0, 0 written in front of it.
+Bits00(n) is the list n of zeros and ones with 0, 0 written in front of it.
 
 @ def_bits_01
-The list n of zeros and ones, with 0, 1 written in front of it.
+Bits01(n) is the list n of zeros and ones with 0, 1 written in front of it.
 
 @ def_bits_10
-The list n of zeros and ones, with 1, 0 written in front of it.
+Bits10(n) is the list n of zeros and ones with 1, 0 written in front of it.
 
 @ def_bits_11
-The list n of zeros and ones, with 1, 1 written in front of it.
+Bits11(n) is the list n of zeros and ones with 1, 1 written in front of it.
 
 @ def_bits_0000
-The list n of zeros and ones, with 0, 0, 0, 0 written in front of it.
+Bits0000(n) is the list n of zeros and ones with 0, 0, 0, 0 written in front of it.
 
 @ def_bits_0001
-The list n of zeros and ones, with 0, 0, 0, 1 written in front of it.
+Bits0001(n) is the list n of zeros and ones with 0, 0, 0, 1 written in front of it.
 
 @ def_bits_0010
-The list n of zeros and ones, with 0, 0, 1, 0 written in front of it.
+Bits0010(n) is the list n of zeros and ones with 0, 0, 1, 0 written in front of it.
 
 @ def_bits_0011
-The list n of zeros and ones, with 0, 0, 1, 1 written in front of it.
+Bits0011(n) is the list n of zeros and ones with 0, 0, 1, 1 written in front of it.
 
 @ def_bits_0100
-The list n of zeros and ones, with 0, 1, 0, 0 written in front of it.
+Bits0100(n) is the list n of zeros and ones with 0, 1, 0, 0 written in front of it.
 
 @ def_bits_0101
-The list n of zeros and ones, with 0, 1, 0, 1 written in front of it.
+Bits0101(n) is the list n of zeros and ones with 0, 1, 0, 1 written in front of it.
 
 @ def_bits_0110
-The list n of zeros and ones, with 0, 1, 1, 0 written in front of it.
+Bits0110(n) is the list n of zeros and ones with 0, 1, 1, 0 written in front of it.
 
 @ def_bits_0111
-The list n of zeros and ones, with 0, 1, 1, 1 written in front of it.
+Bits0111(n) is the list n of zeros and ones with 0, 1, 1, 1 written in front of it.
 
 @ def_bits_1000
-The list n of zeros and ones, with 1, 0, 0, 0 written in front of it.
+Bits1000(n) is the list n of zeros and ones with 1, 0, 0, 0 written in front of it.
 
 @ def_bits_1001
-The list n of zeros and ones, with 1, 0, 0, 1 written in front of it.
+Bits1001(n) is the list n of zeros and ones with 1, 0, 0, 1 written in front of it.
 
 @ def_bits_1010
-The list n of zeros and ones, with 1, 0, 1, 0 written in front of it.
+Bits1010(n) is the list n of zeros and ones with 1, 0, 1, 0 written in front of it.
 
 @ def_bits_1011
-The list n of zeros and ones, with 1, 0, 1, 1 written in front of it.
+Bits1011(n) is the list n of zeros and ones with 1, 0, 1, 1 written in front of it.
 
 @ def_bits_1100
-The list n of zeros and ones, with 1, 1, 0, 0 written in front of it.
+Bits1100(n) is the list n of zeros and ones with 1, 1, 0, 0 written in front of it.
 
 @ def_bits_1101
-The list n of zeros and ones, with 1, 1, 0, 1 written in front of it.
+Bits1101(n) is the list n of zeros and ones with 1, 1, 0, 1 written in front of it.
 
 @ def_bits_1110
-The list n of zeros and ones, with 1, 1, 1, 0 written in front of it.
+Bits1110(n) is the list n of zeros and ones with 1, 1, 1, 0 written in front of it.
 
 @ def_bits_1111
-The list n of zeros and ones, with 1, 1, 1, 1 written in front of it.
+Bits1111(n) is the list n of zeros and ones with 1, 1, 1, 1 written in front of it.
 
 @ def_sethood_name
-The name of the predicate that says that a class is a set, written as a list of zeros and ones.
+SethoodName is the name of the predicate that says that a class is a set, written as a list of zeros and ones.
 
 @ def_equality_name
-The name of the equality of classes, written as a list of zeros and ones.
+EqualityName is the name of the equality of classes, written as a list of zeros and ones.
 
 @ def_at_most_one_name
-The name of the binder 'at most one', written as a list of zeros and ones.
+AtMostOneName is the name of the binder "at most one", written as a list of zeros and ones.
 
 @ def_exists_unique_name
-The name of the binder 'exactly one', written as a list of zeros and ones.
+ExistsUniqueName is the name of the binder "exactly one", written as a list of zeros and ones.
 
 @ def_description_name
-The name of the binder 'the x with p', written as a list of zeros and ones.
+DescriptionName is the name of the binder "the x with p", written as a list of zeros and ones.
 
 @ def_variable_code
 If x is the code of the name of a variable v, then VariableCode(x) is the code of the class term ‹⦃v⦄›.
@@ -2144,7 +2144,7 @@ R contains (g, p) for every context code g and every formula code p that is the 
 R is closed under the axiom rule for D, the propositional rules and the quantifier rules.
 
 @ def_derivable_sequents
-The codes of the sequents that have a derivation from the logical axioms and the formulas whose codes are in D.
+DerivableSequents(D) consists of the codes of the sequents that have a derivation from the logical axioms and the formulas whose codes are in D.
 
 @ def_provable
 Provable(D, p) says that the sequent with the empty context and the conclusion with the code p has a derivation from the logical axioms and the formulas whose codes are in D.
@@ -2165,25 +2165,25 @@ If p is the code of a logical axiom, or p is the code of a formula and an elemen
 For all codes p and q of formulas: if Provable(D, ImplicationCode(p, q)) and Provable(D, p), then Provable(D, q).
 
 @ def_list_conjunction_closed
-= isListConjunctionClosed(R): R contains the pair of the empty list and the code of ‹⋀[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code ConjunctionCode(p, u).
+isListConjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋀[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code ConjunctionCode(p, u).
 
 @ def_list_conjunction_pairs
-The least class with isListConjunctionClosed(R): the pairs of the code of a list of formulas and the code of the conjunction of this list.
+ListConjunctionPairs is the least class R with isListConjunctionClosed(R). It consists of the pairs of the code of a list of formulas and the code of the conjunction of this list.
 
 @ def_list_conjunction_code
 ListConjunctionCode(l) is the code of the conjunction of all formulas in the list with the code l. Here l is a variable: the list may have any length.
 
 @ thm_list_conjunction_pairs_closed
-The class of these pairs satisfies the two rules, for the empty list and for a list with one formula more.
+ListConjunctionPairs is closed under the two rules of isListConjunctionClosed, for the empty list and for a list with one formula more.
 
 @ thm_list_conjunction_pairs_induction
-A class that satisfies the two rules contains every pair of a list and its conjunction.
+Every class R with isListConjunctionClosed(R) contains every pair of a list and its conjunction.
 
 @ thm_list_conjunction_pairs_unique
 If u and v are both the code of the conjunction of the list l, then u = v.
 
 @ thm_list_conjunction_code_pair
-For every list l of formulas, l and ListConjunctionCode(l) are such a pair, and ListConjunctionCode(l) is the code of a formula.
+For every list l of formulas, the pair of l and ListConjunctionCode(l) is in ListConjunctionPairs, and ListConjunctionCode(l) is the code of a formula.
 
 @ thm_list_conjunction_code_empty
 ListConjunctionCode of the empty list is the code of the formula ‹⋀[]›.
@@ -2195,25 +2195,25 @@ ListConjunctionCode of the list with p in front of l is ConjunctionCode(p, ListC
 If l is the code of a list of formulas, then ListConjunctionCode(l) is the code of a formula.
 
 @ def_list_disjunction_closed
-= isListDisjunctionClosed(R): R contains the pair of the empty list and the code of ‹⋁[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code DisjunctionCode(p, u).
+isListDisjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋁[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code DisjunctionCode(p, u).
 
 @ def_list_disjunction_pairs
-The least class with isListDisjunctionClosed(R): the pairs of the code of a list of formulas and the code of the disjunction of this list.
+ListDisjunctionPairs is the least class R with isListDisjunctionClosed(R). It consists of the pairs of the code of a list of formulas and the code of the disjunction of this list.
 
 @ def_list_disjunction_code
 ListDisjunctionCode(l) is the code of the disjunction of all formulas in the list with the code l. Here l is a variable: the list may have any length.
 
 @ thm_list_disjunction_pairs_closed
-The class of these pairs satisfies the two rules, for the empty list and for a list with one formula more.
+ListDisjunctionPairs is closed under the two rules of isListDisjunctionClosed, for the empty list and for a list with one formula more.
 
 @ thm_list_disjunction_pairs_induction
-A class that satisfies the two rules contains every pair of a list and its disjunction.
+Every class R with isListDisjunctionClosed(R) contains every pair of a list and its disjunction.
 
 @ thm_list_disjunction_pairs_unique
 If u and v are both the code of the disjunction of the list l, then u = v.
 
 @ thm_list_disjunction_code_pair
-For every list l of formulas, l and ListDisjunctionCode(l) are such a pair, and ListDisjunctionCode(l) is the code of a formula.
+For every list l of formulas, the pair of l and ListDisjunctionCode(l) is in ListDisjunctionPairs, and ListDisjunctionCode(l) is the code of a formula.
 
 @ thm_list_disjunction_code_empty
 ListDisjunctionCode of the empty list is the code of the formula ‹⋁[]›.
@@ -2270,13 +2270,13 @@ If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formul
 If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹⟦𝛗⟧ ∨ ⟦𝛙⟧› is ListDisjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
 
 @ def_empty_set_code
-The code of the term that denotes the empty set.
+EmptySetCode is the code of the term that denotes the empty set.
 
 @ def_numeral_code
-The code of the numeral whose digits are the name with the code n.
+NumeralCode(n) is the code of the numeral whose digits are the name with the code n.
 
 @ def_pair_code
-The code of the term for the ordered pair of the terms with the codes s and t.
+PairCode(s, t) is the code of the term for the ordered pair of the terms with the codes s and t.
 
 @ def_numeral_codes_1_to_6
 R contains each of the numbers 1 to 6 together with the code of its numeral.
@@ -2294,10 +2294,10 @@ R contains each of the numbers 17 to 21 together with the code of its numeral.
 R contains each of the numbers 22 to 26 together with the code of its numeral.
 
 @ def_code_term_closed
-R contains the empty set and every tag, each with the code of the term that denotes it, and with two sets also their pair.
+R contains the pair of the empty set and the code of its term, and the pair of each number from 1 to 26 and the code of its numeral. If R contains (a, s) and (b, t), then R contains ((a, b), PairCode(s, t)).
 
 @ def_code_term_pairs
-The pairs of a set and the code of a term that denotes it, where the term is built from the empty set, numerals and pairs.
+CodeTermPairs consists of the pairs of a set and the code of a term that denotes it, where the term is built from the empty set, numerals and pairs.
 
 @ thm_code_term_pairs_closed
 The empty set and every tag have a code term, and two sets with code terms have a pair with a code term.
@@ -2333,49 +2333,49 @@ The code of each context has a code term.
 The code of each sequent has a code term.
 
 @ def_code_image
-= CodeImage(x, s, K, a, b): a and b are codes in the class K, and putting s for the variable with the name x takes a to b.
+CodeImage(x, s, K, a, b) says that a and b are codes in the class K, and that putting s for the variable with the name x takes a to b.
 
 @ def_name_codes_code
-The code of the class term for the class of the codes of names.
+NameCodesCode is the code of the class term for the class of the codes of names.
 
 @ def_variable_codes_code
-The code of the class term for the class of the codes of variables.
+VariableCodesCode is the code of the class term for the class of the codes of variables.
 
 @ def_term_codes_code
-The code of the class term for the class of the codes of terms.
+TermCodesCode is the code of the class term for the class of the codes of terms.
 
 @ def_formula_codes_code
-The code of the class term for the class of the codes of formulas.
+FormulaCodesCode is the code of the class term for the class of the codes of formulas.
 
 @ def_argument_codes_code
-The code of the class term for the class of the codes of lists of terms.
+ArgumentCodesCode is the code of the class term for the class of the codes of lists of terms.
 
 @ def_one_bit_longer_code
-The code of the class term for the pairs of a bit and a member of the class with the code t.
+OneBitLongerCode(t) is the code of the class term for the pairs of a bit and a member of the class with the code t.
 
 @ def_closed_term_code
 The set t is the code of a term, and no name is free in t.
 
 @ def_inclusion_code
-The code of the formula that says: every member of the class with the code a is a member of the class with the code b.
+InclusionCode(a, b) is the code of the formula that says: every member of the class with the code a is a member of the class with the code b.
 
 @ def_pair_step_code
-The code of the formula that says: the class with the code r contains every pair of a member of the class with the code a and a member of the class with the code b.
+PairStepCode(a, b, r) is the code of the formula that says: the class with the code r contains every pair of a member of the class with the code a and a member of the class with the code b.
 
 @ def_unary_step_code
-The code of the formula that says: the class with the code r contains (k, p) for every member p of the class with the code a.
+UnaryStepCode(k, a, r) is the code of the formula that says: the class with the code r contains (k, p) for every member p of the class with the code a.
 
 @ def_binary_step_code
-The code of the formula that says: the class with the code r contains (k, (p, q)) for all members p and q of the classes with the codes a and b.
+BinaryStepCode(k, a, b, r) is the code of the formula that says: the class with the code r contains (k, (p, q)) for all members p and q of the classes with the codes a and b.
 
 @ def_ternary_step_at_code
-The code of the formula that says: if s, t and u are members of the classes with the codes a, b and c, then (k, (s, (t, u))) is a member of the class with the code r.
+TernaryStepAtCode(k, a, b, c, r, s, t, u) is the code of the formula that says: if s, t and u are members of the classes with the codes a, b and c, then (k, (s, (t, u))) is a member of the class with the code r.
 
 @ def_ternary_step_code
-The code of the formula that says: the class with the code r contains (k, (p, (q, u))) for all members p, q and u of the classes with the codes a, b and c.
+TernaryStepCode(k, a, b, c, r) is the code of the formula that says: the class with the code r contains (k, (p, (q, u))) for all members p, q and u of the classes with the codes a, b and c.
 
 @ def_bit_step_code
-The code of the formula that says: for every class N, the class OneBitLonger(N) contains the pairs of a bit and a member of N.
+BitStepCode is the code of the formula that says: for every class N, the class OneBitLonger(N) contains the pairs of a bit and a member of N.
 
 @ def_derives_member
 For every code term t of c, the formula that says that t is a member of the class with the code r is provable from D.
@@ -2387,28 +2387,28 @@ A code term of a set is the code of a term in which no name is free.
 If t is a code term of c and the formula that says that t is a member of the class with the code r is provable from D, then DerivesMember(D, c, r) holds.
 
 @ thm_derives_included
-If it is provable from D that c is a member of the class with the code a, and that every member of this class is a member of the class with the code b, then it is provable from D that c is a member of the class with the code b.
+Let a and b be codes of terms in which no name is free. If it is provable from D that c is a member of the class with the code a, and that every member of this class is a member of the class with the code b, then it is provable from D that c is a member of the class with the code b.
 
 @ thm_derives_pair
-If the memberships of c and h, and the formula with the code PairStepCode(a, b, r), are provable from D, then the membership of the pair (c, h) in the class with the code r is provable from D.
+Let a, b and r be codes of terms in which no name is free, and let the formula with the code PairStepCode(a, b, r) be provable from D. If it is provable from D that c is a member of the class with the code a, and that h is a member of the class with the code b, then it is provable from D that (c, h) is a member of the class with the code r.
 
 @ thm_derives_unary
-If the membership of c and the formula with the code UnaryStepCode(t, a, r) are provable from D, where t is a code term of k, then the membership of (k, c) is provable from D.
+Let a and r be codes of terms in which no name is free, let t be a code term of k, and let the formula with the code UnaryStepCode(t, a, r) be provable from D. If it is provable from D that c is a member of the class with the code a, then it is provable from D that (k, c) is a member of the class with the code r.
 
 @ thm_derives_binary
-If the memberships of c and h and the formula with the code BinaryStepCode(t, a, b, r) are provable from D, where t is a code term of k, then the membership of (k, (c, h)) is provable from D.
+Let a, b and r be codes of terms in which no name is free, let t be a code term of k, and let the formula with the code BinaryStepCode(t, a, b, r) be provable from D. If it is provable from D that c is a member of the class with the code a, and that h is a member of the class with the code b, then it is provable from D that (k, (c, h)) is a member of the class with the code r.
 
 @ def_derives_ternary_step
 No name is free in the terms with the codes a, b, c and r, and the formula with the code TernaryStepCode(k, a, b, c, r) is provable from D.
 
 @ thm_derives_ternary
-If DerivesTernaryStep(D, t, a, b, c, r) holds and the memberships of d, h and m are provable from D, where t is a code term of k, then the membership of (k, (d, (h, m))) is provable from D.
+Let t be a code term of k, and let DerivesTernaryStep(D, t, a, b, c, r) hold. If it is provable from D that d, h and m are members of the classes with the codes a, b and c, then it is provable from D that (k, (d, (h, m))) is a member of the class with the code r.
 
 @ def_derives_name_steps
-The formulas that say that the empty set is the code of a name, and that eight more bits before the code of a name give the code of a name, are provable from D.
+The formulas that say the following are provable from D: the empty set is the code of a name; 0 and 1 are members of 2; for every class N, the class OneBitLonger(N) contains the pairs of a bit and a member of N; and eight more bits before the code of a name give the code of a name.
 
 @ thm_derives_one_bit_longer
-If the steps for names and the membership of n in the class with the code a are provable from D, then for each bit b the membership of (b, n) in the class with the code OneBitLongerCode(a) is provable from D.
+Let a be the code of a term in which no name is free, and let the steps for names be provable from D. If b is a bit and it is provable from D that n is a member of the class with the code a, then it is provable from D that (b, n) is a member of the class with the code OneBitLongerCode(a).
 
 @ thm_derives_name_codes
 If the steps for names are provable from D and c is the code of a name, then it is provable from D that c is the code of a name.
@@ -2459,31 +2459,31 @@ If all formation steps are provable from D and c is the code of a formula, then 
 If all formation steps are provable from D and c is the code of a list of terms, then it is provable from D that c is the code of a list of terms.
 
 @ def_bit_list_closed
-R contains the empty set, and with each n the pair of a bit and n.
+R contains the empty set and, with each n in it, also (0, n) and (1, n).
 
 @ def_bit_lists
-The finite lists of bits: the least class that contains the empty set and, with each list, the list with one bit more in front.
+BitLists is the class of the finite lists of bits: the least class that contains the empty set and, with each list, the list with one bit more in front.
 
 @ thm_bit_lists_closed
 The empty set is a list of bits, and a list of bits with one bit more in front is a list of bits.
 
 @ thm_bit_lists_induction
-A class that contains the empty set and, with each n, the pair of a bit and n, contains every list of bits.
+A class that contains the empty set and, with each n in it, also (0, n) and (1, n), contains every list of bits.
 
 @ thm_name_codes_are_bit_lists
 The code of each name is a list of bits.
 
 @ def_pair_not_empty_code
-The code of the formula that says: no pair is equal to the empty set.
+PairNotEmptyCode is the code of the formula that says: no pair is equal to the empty set.
 
 @ def_empty_not_pair_code
-The code of the formula that says: the empty set is not equal to any pair.
+EmptyNotPairCode is the code of the formula that says: the empty set is not equal to any pair.
 
 @ def_first_parts_differ_code
-The code of the formula that says: two pairs with different first parts are different.
+FirstPartsDifferCode is the code of the formula that says: two pairs with different first parts are different.
 
 @ def_second_parts_differ_code
-The code of the formula that says: two pairs with different second parts are different.
+SecondPartsDifferCode is the code of the formula that says: two pairs with different second parts are different.
 
 @ def_derives_pair_facts
 The formulas that say which pairs are different, and that the bits 0 and 1 are different, are provable from D.
@@ -2513,136 +2513,136 @@ If the facts about pairs are provable from D, then the inequality of two differe
 If the facts about pairs are provable from D, then the inequality of the codes of two different names is provable from D.
 
 @ def_not_free_codes_code
-The code of the class term NotFreeCodes(x), for the code t of the class term x.
+NotFreeCodesCode(t) is the code of the class term NotFreeCodes(x), for the code t of the class term x.
 
 @ def_substitution_pairs_code
-The code of the class term SubstitutionPairs(x, s), for the codes t and u of the class terms x and s.
+SubstitutionPairsCode(t, u) is the code of the class term SubstitutionPairs(x, s), for the codes t and u of the class terms x and s.
 
 @ def_letter_x_code
-The code of the variable x, which the closed formulas about free variables and substitution use.
+LetterXCode is the code of the variable x, which the closed formulas about free variables and substitution use.
 
 @ def_letter_y_code
-The code of the variable y, which the closed formulas about free variables and substitution use.
+LetterYCode is the code of the variable y, which the closed formulas about free variables and substitution use.
 
 @ def_letter_s_code
-The code of the variable s, which the closed formulas about free variables and substitution use.
+LetterSCode is the code of the variable s, which the closed formulas about free variables and substitution use.
 
 @ def_letter_p_code
-The code of the variable p, which the closed formulas about free variables and substitution use.
+LetterPCode is the code of the variable p, which the closed formulas about free variables and substitution use.
 
 @ def_letter_q_code
-The code of the variable q, which the closed formulas about free variables and substitution use.
+LetterQCode is the code of the variable q, which the closed formulas about free variables and substitution use.
 
 @ def_letter_u_code
-The code of the variable u, which the closed formulas about free variables and substitution use.
+LetterUCode is the code of the variable u, which the closed formulas about free variables and substitution use.
 
 @ def_letter_v_code
-The code of the variable v, which the closed formulas about free variables and substitution use.
+LetterVCode is the code of the variable v, which the closed formulas about free variables and substitution use.
 
 @ def_letter_a_code
-The code of the variable a, which the closed formulas about free variables and substitution use.
+LetterACode is the code of the variable a, which the closed formulas about free variables and substitution use.
 
 @ def_letter_b_code
-The code of the variable b, which the closed formulas about free variables and substitution use.
+LetterBCode is the code of the variable b, which the closed formulas about free variables and substitution use.
 
 @ def_for_all_variable_code
-The code of the formula "for all x, f", for the code v of the variable x and the code p of the formula f.
+If v is the code of the variable ‹⦃w⦄› and p is the code of a formula 𝛗, then ForAllVariableCode(v, p) is the code of the formula ‹∀⦃w⦄ ⟦𝛗⟧›.
 
 @ def_bound_variable_code
-The code of the pair of the tag of variables and t. It says how the variable with the name t is written in a code.
+BoundVariableCode(t) is the code of the pair of the tag of variables and t. It says how the variable with the name t is written in a code.
 
 @ def_scope_name
-The code of the name of the symbol ScopeSubstitution.
+ScopeName is the code of the name of the symbol ScopeSubstitution.
 
 @ def_scope_code
-The code of the formula that says how a substitution of s for x acts on the part p in the scope of the name y, for the codes of its class terms.
+ScopeCode(x, s, y, a, p, q) is the code of the formula that says how a substitution of s for x acts on the part p in the scope of the name y, for the codes of its class terms.
 
 @ def_if_related_code
-The code of the formula "if p and q are members of a and (p, q) is in SubstitutionPairs(x, s), then u", with the letters x and s.
+IfRelatedCode(a, p, q, u) is the code of the formula that says: if p and q are members of a and (p, q) is in SubstitutionPairs(x, s), then u. Here x and s are the letters of the closed formulas.
 
 @ def_if_not_free_code
-The code of the formula "if p is a member of a and x is not free in p, then u", with the letter x.
+IfNotFreeCode(a, p, u) is the code of the formula that says: if p is a member of a and x is not free in p, then u. Here x is the letter of the closed formulas.
 
 @ def_not_free_nullary_step_code
-The code of the formula that says when x is not free in a code made of no part, for the tag k.
+NotFreeNullaryStepCode(k) is the code of the formula that says that x is not free in a code without parts, for the tag k.
 
 @ def_not_free_unary_step_code
-The code of the formula that says when x is not free in a code made of one part, for the tag k and the class a of the part.
+NotFreeUnaryStepCode(k, a) is the code of the formula that says when x is not free in a code made of one part, for the tag k and the class a of the part.
 
 @ def_not_free_binary_step_code
-The code of the formula that says when x is not free in a code made of two parts, for the tag k and the classes a and b of the parts.
+NotFreeBinaryStepCode(k, a, b) is the code of the formula that says when x is not free in a code made of two parts, for the tag k and the classes a and b of the parts.
 
 @ def_not_free_ternary_step_code
-The code of the formula that says when x is not free in a code made of three parts, for the tag k and the classes a, b and c of the parts.
+NotFreeTernaryStepCode(k, a, b, c) is the code of the formula that says when x is not free in a code made of three parts, for the tag k and the classes a, b and c of the parts.
 
 @ def_not_free_symbol_step_code
-The code of the formula that says when x is not free in a code made of a name and a list, for the tag k and the class a of the part.
+NotFreeSymbolStepCode(k, a) is the code of the formula that says when x is not free in a code made of a name and a list, for the tag k and the class a of the part.
 
 @ def_not_free_variable_step_code
-The code of the formula that says when x is not free in a code made of a name, for the tag k.
+NotFreeVariableStepCode(k) is the code of the formula that says when x is not free in a code made of a name, for the tag k.
 
 @ def_not_free_list_step_code
-The code of the formula that says when x is not free in a code made of a term in front of a list, for the classes a and b of the parts.
+NotFreeListStepCode(a, b) is the code of the formula that says when x is not free in a code made of a term in front of a list, for the classes a and b of the parts.
 
 @ def_not_free_binder_step_code
-The code of the formula that says when x is not free in a code made of a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
+NotFreeBinderStepCode(k, a) is the code of the formula that says when x is not free in a code made of a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
 
 @ def_not_free_named_binder_step_code
-The code of the formula that says when x is not free in a code made of a name, a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
+NotFreeNamedBinderStepCode(k, a) is the code of the formula that says when x is not free in a code made of a name, a bound variable and a formula, for the tag k and the class a of the part. Here the bound variable is any name, and x is not free in the part below it.
 
 @ def_not_free_binding_step_code
-The code of the formula that says when x is not free in a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts. Here the bound variable is any name, and x is not free in the part below it.
+NotFreeBindingStepCode(k, a, b) is the code of the formula that says when x is not free in a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts. Here the bound variable is any name, and x is not free in the part below it.
 
 @ def_own_binder_step_code
-The code of the formula that says that x is not free in a code made of a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
+OwnBinderStepCode(k, a) is the code of the formula that says that x is not free in a code made of a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
 
 @ def_own_named_binder_step_code
-The code of the formula that says that x is not free in a code made of a name, a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
+OwnNamedBinderStepCode(k, a) is the code of the formula that says that x is not free in a code made of a name, a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
 
 @ def_own_binding_step_code
-The code of the formula that says that x is not free in a code made of a bound variable, a value and a body when x itself is the bound variable, for the tag k and the classes a and b of the parts.
+OwnBindingStepCode(k, a, b) is the code of the formula that says that x is not free in a code made of a bound variable, a value and a body when x itself is the bound variable, for the tag k and the classes a and b of the parts.
 
 @ def_substitution_nullary_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of no part, for the tag k.
+SubstitutionNullaryStepCode(k) is the code of the formula that says that the substitution of s for x leaves a code without parts as it is, for the tag k.
 
 @ def_substitution_unary_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of one part, for the tag k and the class a of the part.
+SubstitutionUnaryStepCode(k, a) is the code of the formula that says what the substitution of s for x makes of a code made of one part, for the tag k and the class a of the part.
 
 @ def_substitution_binary_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of two parts, for the tag k and the classes a and b of the parts.
+SubstitutionBinaryStepCode(k, a, b) is the code of the formula that says what the substitution of s for x makes of a code made of two parts, for the tag k and the classes a and b of the parts.
 
 @ def_substitution_ternary_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of three parts, for the tag k and the classes a, b and c of the parts.
+SubstitutionTernaryStepCode(k, a, b, c) is the code of the formula that says what the substitution of s for x makes of a code made of three parts, for the tag k and the classes a, b and c of the parts.
 
 @ def_substitution_symbol_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a name and a list, for the tag k and the class a of the part.
+SubstitutionSymbolStepCode(k, a) is the code of the formula that says what the substitution of s for x makes of a code made of a name and a list, for the tag k and the class a of the part.
 
 @ def_substitution_variable_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a name, for the tag k.
+SubstitutionVariableStepCode(k) is the code of the formula that says what the substitution of s for x makes of a code made of a name, for the tag k.
 
 @ def_substitution_list_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a term in front of a list, for the classes a and b of the parts.
+SubstitutionListStepCode(a, b) is the code of the formula that says what the substitution of s for x makes of a code made of a term in front of a list, for the classes a and b of the parts.
 
 @ def_substitution_binder_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a bound variable and a formula, for the tag k and the class a of the part.
+SubstitutionBinderStepCode(k, a) is the code of the formula that says what the substitution of s for x makes of a code made of a bound variable and a formula, for the tag k and the class a of the part.
 
 @ def_substitution_named_binder_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a name, a bound variable and a formula, for the tag k and the class a of the part.
+SubstitutionNamedBinderStepCode(k, a) is the code of the formula that says what the substitution of s for x makes of a code made of a name, a bound variable and a formula, for the tag k and the class a of the part.
 
 @ def_substitution_binding_step_code
-The code of the formula that says what the substitution of s for x makes of a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts.
+SubstitutionBindingStepCode(k, a, b) is the code of the formula that says what the substitution of s for x makes of a code made of a bound variable, a value and a body, for the tag k and the classes a and b of the parts.
 
 @ def_own_variable_step_code
-The code of the formula that says that the substitution of s for x takes the variable x to s, for the tag k and the class a of s.
+OwnVariableStepCode(k, a) is the code of the formula that says that the substitution of s for x takes the variable x to s, for the tag k and the class a of s.
 
 @ def_bound_scope_code
-The code of the formula that says that the substitution of s for x changes nothing below a binder of x.
+BoundScopeCode is the code of the formula that says that the substitution of s for x changes nothing below a binder of x.
 
 @ def_part_scope_code
-The code of the formula that allows the substitution of s for x below the binder of another name if x is not free there.
+PartScopeCode is the code of the formula that allows the substitution of s for x below the binder of another name if x is not free there.
 
 @ def_value_scope_code
-The code of the formula that allows the substitution of s for x below the binder of another name if this name is not free in s.
+ValueScopeCode is the code of the formula that allows the substitution of s for x below the binder of another name if this name is not free in s.
 
 @ def_derives_not_free_negation_steps
 The formulas that say when x is not free are provable from D, for falsity, truth, the empty conjunction, the empty disjunction and negations.
@@ -2693,7 +2693,7 @@ The formulas that say that x is not free where x itself is bound are provable fr
 All formulas for the formation steps, for the inequality of pairs and for "x is not free" are provable from D.
 
 @ thm_derives_not_free_codes
-If these formulas are provable from D, t is a code term of the name x, and x is not free in c, then it is provable from D that x is not free in c.
+If the formulas of DerivesNotFreeSteps(D) are provable from D, t is a code term of the name x, and x is not free in c, then it is provable from D that x is not free in c.
 
 @ def_derives_substitution_negation_steps
 The formulas that say what a substitution makes of a code are provable from D, for falsity, truth, the empty conjunction, the empty disjunction and negations.
@@ -2729,46 +2729,46 @@ The three formulas for a substitution below a binder, and the two that say that 
 All formulas for "x is not free" and for substitution are provable from D.
 
 @ thm_derives_substitution_pairs
-If these formulas are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
+If the formulas of DerivesSubstitutionSteps(D) are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
 
 @ def_context_members
-= ContextMembers(l): the class of the formulas that are in the context l.
+ContextMembers(l) is the class of the codes of formulas that are in the context code l.
 
 @ def_context_codes_code
-The code of the class term for the class of the codes of contexts.
+ContextCodesCode is the code of the class term for the class of the codes of contexts.
 
 @ def_context_member_pairs_code
-The code of the class term for the class of the pairs of a formula and a context that contains it.
+ContextMemberPairsCode is the code of the class term for the class of the pairs of a formula and a context that contains it.
 
 @ def_context_members_code
-The code of the class term for the formulas of the context l, for the code t of the class term l.
+ContextMembersCode(t) is the code of the class term for the formulas of the context l, for the code t of the class term l.
 
 @ def_context_inclusion_code
-The code of the formula that says that every formula of the context g is in the context h, for the codes s and t of the class terms g and h.
+ContextInclusionCode(s, t) is the code of the formula that says that every formula of the context g is in the context h, for the codes s and t of the class terms g and h.
 
 @ def_not_free_in_context_code
-The code of the formula that says that x is not free in the context g, for the codes s and t of the class terms x and g.
+NotFreeInContextCode(s, t) is the code of the formula that says that x is not free in the context g, for the codes s and t of the class terms x and g.
 
 @ def_first_member_step_code
-The code of the closed formula that says that p is in the context that begins with p.
+FirstMemberStepCode is the code of the closed formula that says that p is in the context that begins with p.
 
 @ def_later_member_step_code
-The code of the closed formula that says that a formula in a context is also in the context with one formula more.
+LaterMemberStepCode is the code of the closed formula that says that a formula in a context is also in the context with one formula more.
 
 @ def_empty_inclusion_step_code
-The code of the closed formula that says that every formula of the empty context is in the context q.
+EmptyInclusionStepCode is the code of the closed formula that says that every formula of the empty context is in the context q.
 
 @ def_longer_inclusion_step_code
-The code of the closed formula that says: if p is in u and every formula of q is in u, then every formula of the context of p and q is in u.
+LongerInclusionStepCode is the code of the closed formula that says: if p is in u and every formula of q is in u, then every formula of the context with p in front of q is in u.
 
 @ def_empty_not_free_step_code
-The code of the closed formula that says that x is not free in the empty context.
+EmptyNotFreeStepCode is the code of the closed formula that says that x is not free in the empty context.
 
 @ def_longer_not_free_step_code
-The code of the closed formula that says: if x is not free in p and not free in the context q, then x is not free in the context of p and q.
+LongerNotFreeStepCode is the code of the closed formula that says: if x is not free in p and not free in the context q, then x is not free in the context with p in front of q.
 
 @ def_member_of_step_code
-The code of the closed formula that says that p is in the class of the formulas of q, if p is in the context q.
+MemberOfStepCode is the code of the closed formula that says that p is in the class of the formulas of q, if p is in the context q.
 
 @ def_derives_context_steps
 The formulas that say how contexts are formed and what is in them, and the formulas about names that are not free, are provable from D.
@@ -2783,10 +2783,10 @@ For all code terms s of y and t of g, the formula that says that s is not free i
 Every formula of the empty context is in h.
 
 @ thm_longer_context_inclusion
-If p is in h, and every formula of the context g is in h, then every formula of the context of p and g is in h.
+If p is in h, and every formula of the context g is in h, then every formula of the context with p in front of g is in h.
 
 @ thm_derives_context_codes
-If the formulas about contexts are provable from D, and g is the code of a context, then it is provable from D that g is one.
+If the formulas about contexts are provable from D, and g is the code of a context, then it is provable from D that g is the code of a context.
 
 @ thm_derives_context_member_pairs
 If the formulas about contexts are provable from D, and c is a pair of a formula and a context that contains it, then it is provable from D that c is such a pair.
@@ -2801,187 +2801,187 @@ If the formulas about contexts are provable from D, g is a context, and every fo
 If the formulas about contexts are provable from D, y is a name, g is a context, and y is not free in g, then this is provable from D for all code terms of y and g.
 
 @ def_universal_code_term
-The code of the class term that is the code of the formula with the universal quantifier, written with pairs, for the codes of its parts.
+UniversalCodeTerm(a, b) is the code of the class term that denotes the code of the formula with the universal quantifier, written with pairs, for the codes of its parts.
 
 @ def_implication_code_term
-The code of the class term that is the code of the implication, written with pairs, for the codes of its parts.
+ImplicationCodeTerm(a, b) is the code of the class term that denotes the code of the implication, written with pairs, for the codes of its parts.
 
 @ def_conjunction_code_term
-The code of the class term that is the code of the conjunction, written with pairs, for the codes of its parts.
+ConjunctionCodeTerm(a, b) is the code of the class term that denotes the code of the conjunction, written with pairs, for the codes of its parts.
 
 @ def_empty_conjunction_code_term
-The code of the class term that is the code of the empty conjunction, written with pairs.
+EmptyConjunctionCodeTerm is the code of the class term that denotes the code of the empty conjunction, written with pairs.
 
 @ def_disjunction_code_term
-The code of the class term that is the code of the disjunction, written with pairs, for the codes of its parts.
+DisjunctionCodeTerm(a, b) is the code of the class term that denotes the code of the disjunction, written with pairs, for the codes of its parts.
 
 @ def_empty_disjunction_code_term
-The code of the class term that is the code of the empty disjunction, written with pairs.
+EmptyDisjunctionCodeTerm is the code of the class term that denotes the code of the empty disjunction, written with pairs.
 
 @ def_negation_code_term
-The code of the class term that is the code of the negation, written with pairs, for the codes of its parts.
+NegationCodeTerm(a) is the code of the class term that denotes the code of the negation, written with pairs, for the code of its part.
 
 @ def_falsity_code_term
-The code of the class term that is the code of falsity, written with pairs.
+FalsityCodeTerm is the code of the class term that denotes the code of falsity, written with pairs.
 
 @ def_truth_code_term
-The code of the class term that is the code of truth, written with pairs.
+TruthCodeTerm is the code of the class term that denotes the code of truth, written with pairs.
 
 @ def_biconditional_code_term
-The code of the class term that is the code of the biconditional, written with pairs, for the codes of its parts.
+BiconditionalCodeTerm(a, b) is the code of the class term that denotes the code of the biconditional, written with pairs, for the codes of its parts.
 
 @ def_membership_code_term
-The code of the class term that is the code of the membership, written with pairs, for the codes of its parts.
+MembershipCodeTerm(a, b) is the code of the class term that denotes the code of the membership, written with pairs, for the codes of its parts.
 
 @ def_variable_code_term
-The code of the class term that is the code of the variable, written with pairs, for the codes of its parts.
+VariableCodeTerm(a) is the code of the class term that denotes the code of the variable, written with pairs, for the code of its name.
 
 @ def_comprehension_code_term
-The code of the class term that is the code of the comprehension, written with pairs, for the codes of its parts.
+ComprehensionCodeTerm(a, b) is the code of the class term that denotes the code of the comprehension, written with pairs, for the codes of its parts.
 
 @ def_sethood_code_term
-The code of the class term that is the code of the formula that says that a class term is a set, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+SethoodCodeTerm(k, a) is the code of the class term that denotes the code of the formula that says that a class term is a set, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_existential_code_term
-The code of the class term that is the code of the formula with the existential quantifier, written with pairs, for the codes of its parts.
+ExistentialCodeTerm(a, b) is the code of the class term that denotes the code of the formula with the existential quantifier, written with pairs, for the codes of its parts.
 
 @ def_epsilon_code_term
-The code of the class term that is the code of the epsilon term for sets, written with pairs, for the codes of its parts.
+EpsilonCodeTerm(a, b) is the code of the class term that denotes the code of the epsilon term for sets, written with pairs, for the codes of its parts.
 
 @ def_formula_substitution_code_term
-The code of the class term that is the code of the explicit substitution in a formula, written with pairs, for the codes of its parts.
+FormulaSubstitutionCodeTerm(a, b, c) is the code of the class term that denotes the code of the explicit substitution in a formula, written with pairs, for the codes of its parts.
 
 @ def_class_epsilon_code_term
-The code of the class term that is the code of the epsilon term for classes, written with pairs, for the codes of its parts.
+ClassEpsilonCodeTerm(a, b) is the code of the class term that denotes the code of the epsilon term for classes, written with pairs, for the codes of its parts.
 
 @ def_equality_code_term
-The code of the class term that is the code of the equality, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+EqualityCodeTerm(k, a, b) is the code of the class term that denotes the code of the equality, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_term_substitution_code_term
-The code of the class term that is the code of the explicit substitution in a class term, written with pairs, for the codes of its parts.
+TermSubstitutionCodeTerm(a, b, c) is the code of the class term that denotes the code of the explicit substitution in a class term, written with pairs, for the codes of its parts.
 
 @ def_formula_let_code_term
-The code of the class term that is the code of the let expression that is a formula, written with pairs, for the codes of its parts.
+FormulaLetCodeTerm(a, b, c) is the code of the class term that denotes the code of the let expression that is a formula, written with pairs, for the codes of its parts.
 
 @ def_term_let_code_term
-The code of the class term that is the code of the let expression that is a class term, written with pairs, for the codes of its parts.
+TermLetCodeTerm(a, b, c) is the code of the class term that denotes the code of the let expression that is a class term, written with pairs, for the codes of its parts.
 
 @ def_conditional_code_term
-The code of the class term that is the code of the conditional class term, written with pairs, for the codes of its parts.
+ConditionalCodeTerm(a, b, c) is the code of the class term that denotes the code of the conditional class term, written with pairs, for the codes of its parts.
 
 @ def_at_most_one_code_term
-The code of the class term that is the code of the formula that says that there is at most one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+AtMostOneCodeTerm(k, a, b) is the code of the class term that denotes the code of the formula that says that there is at most one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_exists_unique_code_term
-The code of the class term that is the code of the formula that says that there is exactly one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+ExistsUniqueCodeTerm(k, a, b) is the code of the class term that denotes the code of the formula that says that there is exactly one, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_description_code_term
-The code of the class term that is the code of the class term for the only class with a property, written with pairs, for the codes of its parts and the code k of the name of its symbol.
+DescriptionCodeTerm(k, a, b) is the code of the class term that denotes the code of the description term, which names the only class with a property, written with pairs, for the codes of its parts and the code k of the name of its symbol.
 
 @ def_logical_axiom_code
-The code of the formula that says that z is a logical axiom, for the code t of the class term z.
+LogicalAxiomCode(t) is the code of the formula that says that z is a logical axiom, for the code t of the class term z.
 
 @ def_implication_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p, then if q, then p.
+ImplicationAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: if p, then (if q, then p).
 
 @ def_implication_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p gives that q gives u, and p gives q, then p gives u.
+ImplicationAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (if p, then (if q, then u)), then (if (if p, then q), then (if p, then u)).
 
 @ def_conjunction_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p and q, then p.
+ConjunctionAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (p and q), then p.
 
 @ def_conjunction_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p and q, then q.
+ConjunctionAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (p and q), then q.
 
 @ def_conjunction_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p, then if q, then p and q.
+ConjunctionAxiomStep3Code is the code of the closed formula that says that every formula of this form is a logical axiom: if p, then (if q, then (p and q)).
 
 @ def_conjunction_axiom_step4_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the empty conjunction.
+ConjunctionAxiomStep4Code is the code of the closed formula that says that the empty conjunction is a logical axiom.
 
 @ def_disjunction_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p, then p or q.
+DisjunctionAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: if p, then (p or q).
 
 @ def_disjunction_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if q, then p or q.
+DisjunctionAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if q, then (p or q).
 
 @ def_disjunction_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p gives u and q gives u, then p or q gives u.
+DisjunctionAxiomStep3Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (if p, then u), then (if (if q, then u), then (if (p or q), then u)).
 
 @ def_disjunction_axiom_step4_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the empty disjunction gives p.
+DisjunctionAxiomStep4Code is the code of the closed formula that says that every formula of this form is a logical axiom: if the empty disjunction, then p.
 
 @ def_negation_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if not p, then p gives falsity.
+NegationAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: if not p, then (if p, then falsity).
 
 @ def_negation_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and p gives not q, then not p.
+NegationAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (if p, then q), then (if (if p, then not q), then not p).
 
 @ def_negation_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: falsity gives p.
+NegationAxiomStep3Code is the code of the closed formula that says that every formula of this form is a logical axiom: if falsity, then p.
 
 @ def_negation_axiom_step4_code
-The code of the closed formula that says that every formula of this form is a logical axiom: p or not p.
+NegationAxiomStep4Code is the code of the closed formula that says that every formula of this form is a logical axiom: p or not p.
 
 @ def_negation_axiom_step5_code
-The code of the closed formula that says that every formula of this form is a logical axiom: truth.
+NegationAxiomStep5Code is the code of the closed formula that says that truth is a logical axiom.
 
 @ def_biconditional_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then p gives q.
+BiconditionalAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (p if and only if q), then (if p, then q).
 
 @ def_biconditional_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p is equivalent to q, then q gives p.
+BiconditionalAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (p if and only if q), then (if q, then p).
 
 @ def_biconditional_axiom_step3_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if p gives q and q gives p, then p is equivalent to q.
+BiconditionalAxiomStep3Code is the code of the closed formula that says that every formula of this form is a logical axiom: if (if p, then q), then (if (if q, then p), then (p if and only if q)).
 
 @ def_comprehension_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: a member of a comprehension has the property.
+ComprehensionAxiomStep1Code is the code of the closed formula that says that every formula of this form is a logical axiom: a member of a comprehension has the property.
 
 @ def_comprehension_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: a set with the property is a member of the comprehension.
+ComprehensionAxiomStep2Code(k) is the code of the closed formula that says that every formula of this form is a logical axiom: a set with the property is a member of the comprehension.
 
 @ def_choice_axiom_step1_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if some set has the property, then the epsilon term is one.
+ChoiceAxiomStep1Code(k) is the code of the closed formula that says that every formula of this form is a logical axiom: if some set has the property, then the epsilon term is a set with the property.
 
 @ def_choice_axiom_step2_code
-The code of the closed formula that says that every formula of this form is a logical axiom: if some class has the property, then the epsilon term for classes has it.
+ChoiceAxiomStep2Code is the code of the closed formula that says that every formula of this form is a logical axiom: if some class has the property, then the epsilon term for classes has it.
 
 @ def_formula_substitution_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a formula is substitution.
+FormulaSubstitutionAxiomStepCode is the code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a formula is substitution.
 
 @ def_term_substitution_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a class term is substitution.
+TermSubstitutionAxiomStepCode(k) is the code of the closed formula that says that every formula of this form is a logical axiom: explicit substitution in a class term is substitution.
 
 @ def_formula_let_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in formulas.
+FormulaLetAxiomStepCode(k) is the code of the closed formula that says that every formula that states the meaning of let in a formula is a logical axiom.
 
 @ def_term_let_axiom_form_code
-The code of the class term for the form of the axiom for let in class terms, at the letters of the closed formula, for the code k of the name of its symbol.
+TermLetAxiomFormCode(k) is the code of the class term for the form of the axiom for let in class terms, at the letters of the closed formula, for the code k of the name of its symbol.
 
 @ def_term_let_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of let in class terms.
+TermLetAxiomStepCode(k) is the code of the closed formula that says that every formula that states the meaning of let in a class term is a logical axiom.
 
 @ def_conditional_axiom_form_code
-The code of the class term for the form of the axiom for the conditional class term, at the letters of the closed formula, for the code k of the name of its symbol.
+ConditionalAxiomFormCode(k) is the code of the class term for the form of the axiom for the conditional class term, at the letters of the closed formula, for the code k of the name of its symbol.
 
 @ def_conditional_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the conditional class term.
+ConditionalAxiomStepCode(k) is the code of the closed formula that says that every formula that states the meaning of a conditional class term is a logical axiom.
 
 @ def_at_most_one_axiom_form_code
-The code of the class term for the form of the axiom for there is at most one, at the letters of the closed formula, for the codes k, m of the names of its symbols.
+AtMostOneAxiomFormCode(k, m) is the code of the class term for the form of the axiom about "there is at most one", at the letters of the closed formula, for the codes k, m of the names of its symbols.
 
 @ def_at_most_one_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is at most one.
+AtMostOneAxiomStepCode(k, m) is the code of the closed formula that says that every formula that states the meaning of "there is at most one" is a logical axiom.
 
 @ def_exists_unique_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of there is exactly one.
+ExistsUniqueAxiomStepCode(k, m) is the code of the closed formula that says that every formula that states the meaning of "there is exactly one" is a logical axiom.
 
 @ def_description_axiom_form_code
-The code of the class term for the form of the axiom for the class term for the only class with a property, at the letters of the closed formula, for the codes k, m, n of the names of its symbols.
+DescriptionAxiomFormCode(k, m, n) is the code of the class term for the form of the axiom about the description term, which names the only class with a property, at the letters of the closed formula, for the codes k, m, n of the names of its symbols.
 
 @ def_description_axiom_step_code
-The code of the closed formula that says that every formula of this form is a logical axiom: the meaning of the class term for the only class with a property.
+DescriptionAxiomStepCode(k, m, n) is the code of the closed formula that says that every formula that states the meaning of a description term, which names the only class with a property, is a logical axiom.
 
 @ def_derives_connective_axiom_steps
 The 10 formulas that say that the forms of the axioms for implication, conjunction and disjunction are logical axioms are provable from D.
@@ -2993,7 +2993,7 @@ The 8 formulas that say that the forms of the axioms for negation and equivalenc
 The 9 formulas that say that the forms of the axioms for comprehension, choice, substitution, let and the conditional class term are logical axioms are provable from D, where a and b stand for the names of the two symbols in them.
 
 @ def_derives_uniqueness_steps
-The 3 formulas that say that the axioms for there is at most one, for there is exactly one and for the only class with a property are logical axioms are provable from D, where b, c, d and e stand for the names of four symbols.
+The 3 formulas that say that the axioms about "there is at most one", about "there is exactly one" and about the description term are logical axioms are provable from D, where b, c, d and e stand for the names of four symbols.
 
 @ def_derives_axiom_steps
 The formulas about substitution and the formulas about all forms of the logical axioms are provable from D.
@@ -3002,94 +3002,94 @@ The formulas about substitution and the formulas about all forms of the logical 
 For every code term t of z, the formula that says that t is a logical axiom is provable from D.
 
 @ thm_derives_logical_axioms
-If the formulas about the logical axioms are provable from D, and z is a logical axiom, then it is provable from D that z is one.
+If the formulas about the logical axioms are provable from D, and z is a logical axiom, then it is provable from D that z is a logical axiom.
 
 @ def_derivable_sequents_code
-The code of the class term for the derivable sequents of D, for the code t of the class term D.
+DerivableSequentsCode(t) is the code of the class term DerivableSequents(D), for the code t of the class term D.
 
 @ def_provable_code
-The code of the formula that says that p is provable from D, for the codes s of the class term D and t of p.
+ProvableCode(s, t) is the code of the formula that says that p is provable from D, for the codes s and t of the class terms D and p.
 
 @ def_term_instance_code
-The code of the formula that says that one formula is the instance of another at a class term, for the codes x, s, p and q of its four arguments.
+TermInstanceCode(x, s, p, q) is the code of the formula that says that one formula is the instance of another at a class term, for the codes x, s, p and q of its four arguments.
 
 @ def_fresh_instance_code
-The code of the formula that says that one formula is the instance of another at a name that is not free, for the codes x, y, p and q of its four arguments.
+FreshInstanceCode(x, y, p, q) is the code of the formula that says that one formula is the instance of another at a name that is not free, for the codes x, y, p and q of its four arguments.
 
 @ def_logical_axiom_step_code
-The code of the closed formula that says: a logical axiom is derivable from every context.
+LogicalAxiomStepCode is the code of the closed formula that says: a logical axiom is derivable from every context.
 
 @ def_member_axiom_step_code
-The code of the closed formula that says: a member of the class a of axioms is derivable from every context.
+MemberAxiomStepCode is the code of the closed formula that says: a member of the class a of axioms is derivable from every context.
 
 @ def_assumption_step_code
-The code of the closed formula that says: a formula of the context is derivable from the context.
+AssumptionStepCode is the code of the closed formula that says: a formula of the context is derivable from the context.
 
 @ def_inclusion_step_code
-The code of the closed formula that says: what is derivable from a context is derivable from every context that includes it.
+InclusionStepCode is the code of the closed formula that says: what is derivable from a context is derivable from every context that includes it.
 
 @ def_detachment_step_code
-The code of the closed formula that says: q is derivable if p and the implication from p to q are derivable.
+DetachmentStepCode is the code of the closed formula that says: q is derivable if p and the implication from p to q are derivable.
 
 @ def_discharge_step_code
-The code of the closed formula that says: the implication from p to q is derivable if q is derivable with p in front of the context.
+DischargeStepCode is the code of the closed formula that says: the implication from p to q is derivable if q is derivable with p in front of the context.
 
 @ def_instance_step_code
-The code of the closed formula that says: an instance of a derivable universal formula is derivable.
+InstanceStepCode is the code of the closed formula that says: an instance of a derivable universal formula is derivable.
 
 @ def_generalization_step_code
-The code of the closed formula that says: a universal formula is derivable if its instance at a name that is not free is derivable.
+GeneralizationStepCode is the code of the closed formula that says: a universal formula is derivable if its instance at a name that is not free is derivable.
 
 @ def_witness_step_code
-The code of the closed formula that says: an existential formula is derivable if an instance of it is derivable.
+WitnessStepCode is the code of the closed formula that says: an existential formula is derivable if an instance of it is derivable.
 
 @ def_choice_of_name_step_code
-The code of the closed formula that says: a formula that is derivable from an instance at a name that is not free is derivable from the existential formula.
+ChoiceOfNameStepCode is the code of the closed formula that says: a formula that is derivable from an instance at a name that is not free is derivable from the existential formula.
 
 @ def_term_instance_step_code
-The code of the closed formula that says: TermInstance follows from its parts.
+TermInstanceStepCode is the code of the closed formula that says: TermInstance follows from its parts.
 
 @ def_fresh_instance_step_code
-The code of the closed formula that says: FreshInstance follows from its parts.
+FreshInstanceStepCode is the code of the closed formula that says: FreshInstance follows from its parts.
 
 @ def_provable_step_code
-The code of the closed formula that says: p is provable from a if the sequent with the empty context and the conclusion p is derivable.
+ProvableStepCode is the code of the closed formula that says: p is provable from a if the sequent with the empty context and the conclusion p is derivable.
 
 @ def_derives_closure
 The formulas about contexts, those about the logical axioms and those about the rules of derivations are provable from D.
 
 @ thm_derives_derivable_sequents
-If the formulas about derivations are provable from D, and T derives from D that each member of E is in the class with the code a, then it is provable from D that each derivable sequent of E is derivable from this class.
+Let the formulas about derivations be provable from D, and let a be the code of a term in which no name is free. If it is provable from D, for each member p of E, that p is in the class with the code a, then it is provable from D that each derivable sequent of E is derivable from this class.
 
 @ thm_derives_provable
-If the formulas about derivations are provable from D, k is a code term of the list l and t is one of p, and p is provable from the formulas of l, then it is provable from D that p is provable from the formulas of l.
+Let the formulas about derivations be provable from D, let k be a code term of the list l, and let t be a code term of p. If p is provable from the formulas of l, then it is provable from D that p is provable from the formulas of l.
 
 @ thm_provable_is_provable
-The third derivability condition: if the formulas about derivations are provable from the formulas of the list l, and p is provable from them, then it is provable from them that p is provable from them.
+The third derivability condition. Let the formulas about derivations be provable from the formulas of the list l. If p is provable from the formulas of l, then it is provable from the formulas of l that p is provable from the formulas of l.
 
 @ def_diagonal_pairs
-The class of the pairs of a code c and the result of putting the code term of c for the name y in c.
+DiagonalPairs(y) consists of the pairs (c, d) in which d is the result of putting a code term of c for the name y in c.
 
 @ def_code_term_pairs_code
-The code of the class term for the pairs of a code and its code term.
+CodeTermPairsCode is the code of the class term for the pairs of a code and its code term.
 
 @ def_diagonal_pairs_code
-The code of the class term DiagonalPairs(y), for the code t of the class term y.
+DiagonalPairsCode(t) is the code of the class term DiagonalPairs(y), for the code t of the class term y.
 
 @ def_pair_term_step_code
-The code of the closed formula that says: code terms of two codes give the code term of their pair. Here n is the code term of the name of the pair.
+PairTermStepCode(n) is the code of the closed formula that says: code terms of two codes give the code term of their pair. Here n is the code term of the name of the pair.
 
 @ def_diagonal_step_code
-The code of the closed formula that says: a pair is in DiagonalPairs(y) if its second part is the result of putting a code term of its first part for y in the first part.
+DiagonalStepCode is the code of the closed formula that says: a pair is in DiagonalPairs(y) if its second part is the result of putting a code term of its first part for y in the first part.
 
 @ def_second_part_step_code
-The code of the closed formula that says: the second part of a pair in DiagonalPairs(y) is a set.
+SecondPartStepCode is the code of the closed formula that says: the second part of a pair in DiagonalPairs(y) is a set.
 
 @ def_same_second_part_step_code
-The code of the closed formula that says: a class that contains one second part of p in DiagonalPairs(y) contains every other one.
+SameSecondPartStepCode is the code of the closed formula that says: a class that contains one second part of p in DiagonalPairs(y) contains every other one.
 
 @ def_derived_code_term_pairs
-The class of the codes z for which it is provable from D that z is in CodeTermPairs.
+DerivedCodeTermPairs(D) is the class of the sets z for which it is provable from D that z is in CodeTermPairs.
 
 @ def_derives_code_term_steps
 It is provable from D that the empty set and the tags have their code terms, and how the code term of a pair is formed.
@@ -3107,28 +3107,28 @@ If t is a code term of c, and d is the result of putting t for y in c, then the 
 Two pairs in DiagonalPairs(y) with the same first part have the same second part.
 
 @ thm_derives_code_term_pairs
-If the facts about code terms are provable from D, then for each member z of CodeTermPairs it is provable from D that z is a member.
+If the facts about code terms are provable from D, then for each member z of CodeTermPairs it is provable from D that z is a member of CodeTermPairs.
 
 @ thm_diagonal_lemma
-If the formulas for the diagonal lemma are provable from D, p is a formula in which the variable x can be put for itself, x is not the name y, and y is not free in p, then there is a formula q with a code term t such that for every instance r of p at t the equivalence of q and r is provable from D.
+Let the formulas for the diagonal lemma be provable from D. Let p be a formula in which the variable x can be put for itself, let x be different from the name y, and let y be not free in p. Then there is a formula q with a code term t such that, for every instance r of p at t, the equivalence of q and r is provable from D.
 
 @ def_derives_closure_code
-The code of the formula DerivesClosure(D), for the code t of the class term D.
+DerivesClosureCode(t) is the code of the formula DerivesClosure(D), for the code t of the class term D.
 
 @ def_detachment_inside_step_code
-The code of the closed formula that says: if p and the implication from p to q are provable from a, then q is provable from a.
+DetachmentInsideStepCode is the code of the closed formula that says: if p and the implication from p to q are provable from a, then q is provable from a.
 
 @ def_provable_code_term
-The code of the code term of the formula "p is provable from the members of l", where v and q are the codes of the code terms of l and p, and n and m are the code terms of the names Provable and ContextMembers.
+ProvableCodeTerm(n, m, v, q) is the code of the code term of the formula that says that p is provable from the members of l, where v and q are the codes of the code terms of l and p, and n and m are the code terms of the names Provable and ContextMembers.
 
 @ def_provable_name
-The code of the name Provable, as a list of bits.
+ProvableName is the code of the name Provable, as a list of bits.
 
 @ def_context_members_name
-The code of the name ContextMembers, as a list of bits.
+ContextMembersName is the code of the name ContextMembers, as a list of bits.
 
 @ def_reflection_step_code
-The code of the closed formula that says: if DerivesClosure holds for the members of a list, then what is provable from them is provably provable from them. Here n and m are the code terms of the names Provable and ContextMembers.
+ReflectionStepCode(n, m) is the code of the closed formula that says: if DerivesClosure holds for the members of a list, then what is provable from them is provably provable from them. Here n and m are the code terms of the names Provable and ContextMembers.
 
 @ def_derives_loeb_steps
 From the members of the list l these are provable: the formulas for the third derivability condition and for the diagonal lemma, detachment for Provable, the third condition itself, and DerivesClosure for the list with the code term k.
@@ -3143,19 +3143,19 @@ F is a class function on the ordinals, and its value at b is the step of the ite
 The iteration of S from a is the class of all sets that belong to every solution of the iteration.
 
 @ def_ordinal_successor_map
-The class of all pairs of an ordinal and its successor.
+OrdSuccessorMap is the class of all pairs of an ordinal in ON and its successor.
 
 @ def_ordinal_sum
 The sum a + b is the value at b of the iteration of the successor map from a.
 
 @ def_ordinal_product_map
-The class of all pairs of an ordinal x and the sum x + a.
+OrdProductMap(a) is the class of all pairs of an ordinal x in ON and the sum x + a.
 
 @ def_ordinal_product
-The product a b is the value at b of the iteration of adding a, starting from 0.
+The product a · b is the value at b of the iteration of adding a, starting from 0.
 
 @ def_ordinal_power_map
-The class of all pairs of an ordinal x and the product x a.
+OrdPowerMap(a) is the class of all pairs of an ordinal x in ON and the product x · a.
 
 @ def_ordinal_power
 The power a^b is the value at b of the iteration of multiplying by a, starting from 1. With this definition 0^b is 1 for every b, while many books take 0^b = 0 for b > 0.
@@ -3194,7 +3194,7 @@ For ordinals a and b, if b is a limit and not 0, then a + b is the union of all 
 Addition is strictly increasing in the right summand.
 
 @ thm_ordinal_sum_reflects_order
-A common left summand can be removed from an inequality.
+For ordinals a, b and c: if a + b < a + c, then b < c.
 
 @ thm_ordinal_sum_left_cancellation
 A common left summand can be cancelled.
@@ -3221,10 +3221,10 @@ Whenever a is at most b, some ordinal c gives a + c = b.
 The product of two ordinals is an ordinal.
 
 @ thm_ordinal_product_one_step
-For ordinals a and b, a set is in a b exactly when it is in a c + a for some c < b.
+For ordinals a and b, a set is in a · b exactly when it is in a · c + a for some c < b.
 
 @ thm_ordinal_product_members
-For ordinals a and b, the members of a b are the ordinals a c + r with c < b and r < a.
+For ordinals a and b, the members of a · b are the ordinals a · c + r with c < b and r < a.
 
 @ thm_ordinal_product_member
 For ordinals a and b, if c is a member of b and d is a member of a, then a · c + d is a member of a · b.
@@ -3236,7 +3236,7 @@ A product with 0 on the right is 0.
 A product with 0 on the left is 0.
 
 @ thm_ordinal_product_successor
-The product of a and the successor of b is a b + a.
+The product of a and the successor of b is a · b + a.
 
 @ thm_ordinal_product_one
 Multiplying by 1 on the right changes nothing.
@@ -3245,7 +3245,7 @@ Multiplying by 1 on the right changes nothing.
 Multiplying by 1 on the left changes nothing.
 
 @ thm_ordinal_product_limit
-For ordinals a and b, if b is a limit, then a b is the union of all a c with c < b.
+For ordinals a and b, if b is a limit, then a · b is the union of all a · c with c < b.
 
 @ thm_ordinal_product_right_monotone
 Multiplication is strictly increasing in the right factor when the left factor is not 0.
@@ -3269,28 +3269,28 @@ For ordinals a and b in ON, if 0 is a member of b, then a is a subclass of a · 
 For ordinals a and b in ON, if 0 is a member of a and of b, then 0 is a member of a · b.
 
 @ thm_ordinal_product_distributive
-Multiplication distributes over a sum on the right.
+For ordinals a, b and c: a · (b + c) = a · b + a · c.
 
 @ thm_ordinal_product_associative
 Multiplication of ordinals is associative.
 
 @ thm_ordinal_product_is_limit
-For ordinals a and b, if b is a limit, then a b is a limit.
+For ordinals a and b, if b is a limit, then a · b is a limit.
 
 @ thm_ordinal_division
-For ordinals a and b with a not 0, there are an ordinal q and some r < a with b = a q + r.
+For ordinals a and b with a not 0, there are an ordinal q and some r < a with b = a · q + r.
 
 @ thm_ordinal_division_unique
-If a b + r = a c + s with r < a and s < a, then b = c and r = s.
+If a · b + r = a · c + s with r < a and s < a, then b = c and r = s.
 
 @ thm_ordinal_power_in_on
 The power of two ordinals is an ordinal.
 
 @ thm_ordinal_power_one_step
-For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c a for some c < b.
+For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c · a for some c < b.
 
 @ thm_ordinal_power_positive
-For ordinals a and b in ON, 0 is a member of the power of a with exponent b.
+For ordinals a and b in ON, 0 is a member of a^b.
 
 @ thm_ordinal_power_zero
 Every ordinal to the power 0 is 1.
@@ -3323,10 +3323,10 @@ For a base greater than 1, equal powers have equal exponents.
 For a base greater than 1, a power is at least its exponent.
 
 @ thm_ordinal_power_of_sum
-A power with a sum as exponent is the product of the two powers.
+For ordinals a, b and c: a^(b + c) = a^b · a^c.
 
 @ thm_ordinal_power_of_product
-A power with a product as exponent is a repeated power.
+For ordinals a, b and c: a^(b · c) = (a^b)^c.
 
 @ thm_ordinal_power_is_limit
 For ordinals a and b, if a is greater than 1 and b is a limit and not 0, then a^b is a limit.
@@ -3338,16 +3338,16 @@ Every class injects into its disjoint sum with any class.
 The union of A and B injects into the disjoint sum of A and B.
 
 @ thm_class_product_distributive
-The product of A with the sum of B and C has the cardinality of the sum of the products of A and B and of A and C.
+The product of A with the disjoint sum of B and C has the cardinality of the disjoint sum of the products of A and B and of A and C.
 
 @ thm_cardinality_injects
-Every class injects its cardinality into itself.
+The cardinality of a class injects into the class.
 
 @ thm_universe_injects_into_ordinals
 The class of all sets injects into the class of ordinals.
 
 @ thm_universal_class_is_tight
-A subclass of the class of all sets is a set exactly when it is smaller than that class.
+V is tight: a subclass of V is a set exactly when it is strictly smaller than V.
 
 @ thm_set1_singleton
 The only member of set1 is the empty set.
@@ -3362,10 +3362,10 @@ Each of set0, set1 and set2 differs from the other two.
 The stage of the cumulative hierarchy at zero is empty.
 
 @ thm_von_neumann_stage_successor
-The stage after a set ordinal is the power class of the stage at that ordinal.
+If isVStageSequence(V) holds, A is an ordinal in ON and V(A) is a set, then the stage V(A ∪ {A}) is the power class of the stage V(A). Here V is a variable and not the universal class.
 
 @ thm_von_neumann_stage_limit
-The stage at a limit ordinal is the union of all earlier stages.
+If isVStageSequence(V) holds, A is a nonempty limit ordinal class and the stage V(B) is a set for every B in A, then the stage V(A) is the union of all earlier stages V(B). Here V is a variable and not the universal class.
 
 @ thm_exists_via_epsilon
 For every formula 𝛗: (there is a set x such that ⟦𝛗⟧) if and only if (the class εx.⟦𝛗⟧ is a set, and ⟦𝛗⟧ holds with it for x).
@@ -3374,10 +3374,10 @@ For every formula 𝛗: (there is a set x such that ⟦𝛗⟧) if and only if (
 For every formula 𝛗: (for every set x: ⟦𝛗⟧) if and only if (if the class εx.¬⟦𝛗⟧ is a set, then ⟦𝛗⟧ holds with it for x).
 
 @ axm_enc_bot
-The code of falsity ⊥ is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of falsity ⊥ is a set: a pair of a number tag and the empty set. A statement of ℱ only.
 
 @ axm_enc_top
-The code of truth ⊤ is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+The code of truth ⊤ is a set: a pair of a number tag and the empty set. A statement of ℱ only.
 
 @ axm_enc_neg
 The code of a negation is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
@@ -3389,13 +3389,13 @@ The code of an implication is a set: a pair of a number tag and the codes of its
 The code of a conjunction of at least one formula is a set: a number tag, the code of the first formula and the code of the conjunction of the others. A statement of ℱ only.
 
 @ axm_enc_and_empty
-The code of the conjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
+The code of the conjunction of no formulas is a set: a pair of a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_or
 The code of a disjunction of at least one formula is a set: a number tag, the code of the first formula and the code of the disjunction of the others. A statement of ℱ only.
 
 @ axm_enc_or_empty
-The code of the disjunction of no formulas is a set: a number tag of its own and the empty set. A statement of ℱ only.
+The code of the disjunction of no formulas is a set: a pair of a number tag of its own and the empty set. A statement of ℱ only.
 
 @ axm_enc_iff
 The code of an equivalence is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
@@ -3455,10 +3455,10 @@ The code of a let-binding in a class term is a set: a pair of a number tag and t
 The code of a let-binding in a formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
 
 @ thm_code_of_variable_x
-The code of the variable x, written out: a number tag and the bits of its name, four at a time. A statement of ℱ only.
+The code of the variable x, written out, is the pair of a number tag and the bits of its name, four at a time. A statement of ℱ only.
 
 @ thm_code_of_no_self_member
-The code of the formula ‹∀x ¬(x ∈ x)›, written with the code of the variable x. The bound x and both of its occurrences have the same code. A statement of ℱ only.
+The code of the formula ‹∀x ¬(x ∈ x)› is written here with the code of the variable x. The bound x and both of its occurrences have the same code. A statement of ℱ only.
 
 @ thm_code_of_no_self_member_is_formula_code
 The code of the formula ‹∀x ¬(x ∈ x)› belongs to the class of codes of formulas. A statement of ℱ only.
@@ -3470,7 +3470,7 @@ The formula x ∈ ω with the empty class substituted for x holds exactly when t
 The class {x} with the empty class substituted for x is equal to the class {∅}.
 
 @ axm_zeta
-For every formula 𝛗 and every class t: ⟦𝛗⟧ with x bound to t by a let holds exactly when there is a class x that is equal to t and ⟦𝛗⟧.
+For every formula 𝛗 and every class t: ⟦𝛗⟧ with x bound to t by a let holds exactly when there is a class x such that (x = t and ⟦𝛗⟧).
 
 @ axm_zeta_class
 The class {x} with x bound to the empty class by a let is the class of all sets z such that z ∈ {x} for some x equal to the empty class.
@@ -3494,19 +3494,19 @@ If s and t are substitutions, then their composition, first s and then t, is a s
 The composition of a substitution s with the identity relation on ω, on either side, is s.
 
 @ def_cube_sizes
-A cube of size n uses the coordinates below n: the ends 0 and 1 and the directions 2, ..., n - 1. A point has size 2, a path size 3, a square size 4.
+CubeSizes consists of the natural numbers n with 1 < n. A cube of size n uses the coordinates below n: the ends 0 and 1 and the directions 2, ..., n - 1. A point has size 2, a path size 3, a square size 4.
 
 @ def_cut
-Cut(n) forgets all directions from n on.
+Cut(n) forgets all directions from n on: it leaves every coordinate below n as it is and sends every other coordinate to 0.
 
 @ thm_substitution_has_size
 If a substitution s sends every coordinate that is not below the size n to 0, then there is a size m such that all values of s are below m.
 
 @ def_walls
-A wall of a cube is given by a direction and one of its two ends.
+Walls(n) consists of the walls of a cube of size n. A wall is a pair (j, c) of a direction j below n and one of its two ends c, 0 or 1.
 
 @ def_open_box
-The open box is the surface of a cube of size n without the wall w. A substitution lies on the wall (j, c) when it sends the direction j to the end c.
+The open box OpenBox(n, w) is the surface of a cube of size n without the wall w. A substitution lies on the wall (j, c) when it sends the direction j to the end c.
 
 @ thm_open_box_stable
 If s lies on the open box of the size n without the wall w, and t is a substitution, then the composition, first s and then t, lies on this open box.
@@ -3527,7 +3527,7 @@ A cubical set is one class with the cubes of all dimensions. Substitutions act o
 The contents of a box give a cube for every substitution on the box, so that the walls fit together.
 
 @ def_box_in
-An open box of the size n without the wall w, together with contents b in X.
+n is a size, w is a wall of a cube of the size n, and b gives contents in X of the open box of the size n without the wall w.
 
 @ def_has_walls
 The cube x agrees with the contents b on the open box.
@@ -3539,7 +3539,7 @@ A filler is a cube whose walls on the open box are the given ones.
 A cubical set is a Kan complex when every open box with contents has a filler.
 
 @ def_cube_on_box
-The contents of a box that a given cube has on its walls.
+CubeOnBox(A, n, w, x) is the contents of a box that the cube x has on its walls.
 
 @ thm_cube_fills_its_walls
 Let a be a cube of the size n in a cubical set. What a has on the open box without the wall w gives contents of this box, and a is a filler of the box with these contents.
@@ -3551,7 +3551,7 @@ The cube z has one direction more than x and y. At the end 0 of this direction i
 The value z at s comes from x at the start of the new direction, from y at its end, and from b on the old walls.
 
 @ def_two_fillers
-Two cubes x and y that fill the same box b.
+In a cubical set, x and y are two cubes that fill the same box b.
 
 @ def_join
 Two fillers of one box become the two ends of a box with one more direction. On the old walls it has the old contents.
@@ -3572,10 +3572,10 @@ The new cubes are marked with 1. Each one records its box and the substitution b
 If the substitution lies on the box, the moved filler is the cube that the box already has there. Otherwise it is a new cube.
 
 @ def_free_action
-A substitution moves a given cube as before. It moves a filler by adding itself to the recorded substitution.
+A substitution moves a given cube as before. It moves a moved filler to the moved filler whose substitution is the composition, first the recorded one and then the new one.
 
 @ def_new_cube
-The data from which a cube of the free Kan complex is made: a box, its contents and a substitution.
+n, w, b and s are the data from which a cube of the free Kan complex is made: a box of the size n without the wall w, its contents b and a substitution s.
 
 @ def_free_closed
 A class is closed when it has all given cubes and, for every box in it, the moved fillers of the box.
@@ -3617,7 +3617,7 @@ Let K be a cubical set and x a filler of a box with the contents b in the free K
 A cubical map sends a cube moved by s to the image of the cube, moved by s.
 
 @ def_image_of_box
-The map g is applied to every cube of the box.
+ImageOfBox(n, u, b, g) is the contents b of a box with the map g applied to every cube.
 
 @ def_filler_choice
 The function c gives one filler for every box.
@@ -3632,7 +3632,7 @@ The map g is defined on the free Kan complex, is f on the given cubes and sends 
 The box d of Y has at every place a cube that R relates to the cube of the box b at this place.
 
 @ def_lifted_box
-A box in the free Kan complex, a box of Y whose cubes are related to it, and a substitution off the box.
+b gives a box in the free Kan complex, d gives a box of Y whose cubes are related to those of b, and s is a substitution that is not on the box.
 
 @ def_given_value
 The pair p consists of a given cube and its image under f.
@@ -3644,13 +3644,13 @@ The pair p consists of a moved filler and the chosen filler of the related box o
 A relation is closed when it relates every given cube to its image under f, and every new filler to the chosen filler of a related box.
 
 @ def_extension
-The extension of f, as the least class of pairs with the two rules.
+The extension of f is the least class of pairs with the two rules: it relates every given cube to its image under f, and every new filler to the chosen filler of a related box.
 
 @ def_extension_data
-What an extension is made of: a cubical map f from K to Y, and a choice c of fillers in Y.
+An extension is made of a cubical map f from a cubical set K to a cubical set Y, and a choice c of fillers in Y.
 
 @ def_uniquely_related
-The members of X that the relation R sends to exactly one value.
+UniquelyRelated(X, R) consists of the members of X that the relation R sends to exactly one value.
 
 @ thm_image_of_box
 If b gives contents of an open box in X and the cubical map k goes from X to Y, then ImageOfBox gives contents of the same open box in Y. Its value at a substitution r on the box is k(b(r)).
@@ -3659,10 +3659,10 @@ If b gives contents of an open box in X and the cubical map k goes from X to Y, 
 Let f be a cubical map from a cubical set K to a cubical set Y, and let c choose a filler for every box in Y. Then there is a cubical map h from the free Kan complex over K to Y that is f on the given cubes and sends every added filler to the chosen filler of the image of its box. Every map with these properties has the same value as h at each cube of the free Kan complex.
 
 @ def_chosen_filler
-The choice operator picks a filler of the box, if there is one.
+ChosenFiller(Y, B, a) is the filler of the box a that the choice operator picks, if there is one.
 
 @ def_chosen_fillers
-The function that gives the chosen filler of every box.
+ChosenFillers(Y, B) is the function that gives the chosen filler of every box.
 
 @ thm_kan_filler_choice
 If Y is a Kan complex, then ChosenFillers(Y, B) gives one filler for every box in Y.
@@ -3671,7 +3671,7 @@ If Y is a Kan complex, then ChosenFillers(Y, B) gives one filler for every box i
 Let f be a cubical map from a cubical set K to a Kan complex Y. Then there is a cubical map h from the free Kan complex over K to Y with h(GivenCube(k)) = f(k) for every k in K.
 
 @ def_point_action
-The cubical set with one cube, a point.
+PointAction is the action of the substitutions on the cubical set with one cube, a point: every substitution leaves this cube as it is.
 
 @ thm_point_cubical_set
 The class whose only element is 0 is a cubical set with the action PointAction.
@@ -3680,13 +3680,13 @@ The class whose only element is 0 is a cubical set with the action PointAction.
 The free Kan complex over the point has a cube that is not equal to GivenCube(k) for any k.
 
 @ def_shift_map
-The shift frees the direction 2, which becomes the direction of a path.
+The shift leaves 0 and 1 as they are and sends every other coordinate to its successor. This frees the direction 2, which becomes the direction of a path.
 
 @ def_prepend
-Every substitution consists of its value at the direction 2 and of the rest.
+Prepend(v, s) sends the direction 2 to v, and it sends the coordinate that is the shift of i to the value of s at i. So every substitution consists of its value at the direction 2 and of the rest.
 
 @ def_lifted_map
-The substitution s acts on a cube of paths and leaves the direction of the paths alone.
+LiftedMap(s) acts on a cube of paths as s does and leaves the direction of the paths alone.
 
 @ def_at_end
 AtEnd(0) gives the start of a path and AtEnd(1) its end.
@@ -3728,10 +3728,10 @@ For every size n of cubes, the composition, first ShiftMap and then Cut(n + 1), 
 For every size n of cubes, LiftedMap(Cut(n)) = Cut(n + 1).
 
 @ def_lifted_wall
-A wall of a cube is also a wall of a path of such cubes.
+LiftedWall(w) is the wall w with the successor of its direction: a wall of a cube is also a wall of a path of such cubes.
 
 @ def_no_wall
-An open box without a missing wall is the whole surface of a cube: a sphere.
+NoWall is the pair (0, 0), which is no wall. An open box without a missing wall is the whole surface of a cube: a sphere.
 
 @ def_wall_above
 The wall v of the larger cube lies over the wall u, and over no other wall.
@@ -3743,19 +3743,19 @@ The value is the path over the rest of s if the rest lies on the box, and otherw
 The paths d stand on the walls of a box. With x at the start and y at the end they form a box with one more direction.
 
 @ def_path_family
-A path of X for every place of an open box, so that moving the place moves the path and keeps its direction.
+d gives a path of X for every place of an open box, so that moving the place moves the path and keeps its direction.
 
 @ def_fits_end
 The walls of the cube x are the ends of the paths d.
 
 @ def_tube_data
-The parts of a tube: a family of paths for its sides, a cube at the start and a cube at the end, which fit together.
+The parts of a tube fit together: a family of paths for its sides, a cube at the start and a cube at the end. If the missing wall v is the start, then nothing is required of the cube at the start.
 
 @ def_fills_tube
 The cube z fills the tube with the sides d and the ends x and y.
 
 @ def_still_point
-A point does not depend on any direction.
+a is a point: a cube of X that does not depend on any direction.
 
 @ def_paths_to
 A cube of paths to a is a cube with one more direction that is a at the end of it.
@@ -3770,7 +3770,7 @@ Let z be a cube of a cubical set, g a substitution, and e one of the ends 0 and 
 If X is a cubical set and a is a cube of X that no substitution changes, then the cubes of paths to a are a cubical set with the action PathAction(A).
 
 @ def_start_map
-The map that sends a path to the cube where it starts.
+StartMap(A) is the map that sends a path to the cube where it starts.
 
 @ thm_start_map_cubical
 If X is a cubical set, then StartMap(A), which sends a cube of paths to a to its start, is a cubical map from PathsTo(X, A, a) to X.
@@ -3779,22 +3779,22 @@ If X is a cubical set, then StartMap(A), which sends a cube of paths to a to its
 A cubical set contracts when all its cubes are joined to one point by paths that agree with the action.
 
 @ def_free_path_box
-An open box of paths of the free Kan complex, all of which end at the point a.
+d gives an open box of paths of the free Kan complex, all of which end at the point a.
 
 @ def_filler_starts_at
 The cube of paths z fills the box d of paths, and its start is the cube x.
 
 @ def_path_filler_from
-The filler of a box d of paths to the point a that starts at the cube x: it is the added filler of the tube around d.
+PathFillerFrom(A, a, n, w, d, x) is the filler of a box d of paths to the point a that starts at the cube x: it is the added filler of the tube around d.
 
 @ thm_sphere_filling
 In a Kan complex that contracts to a point, every sphere has a filler: every box without a missing wall, of any size n.
 
 @ def_path_filler
-The filler of a tube, read as a cube of paths.
+PathFiller(A, a, n, w, d) is the filler of a tube, read as a cube of paths. It starts at the added filler of the box of the starts of the paths d.
 
 @ def_path_fillers
-The function that gives the path filler of every box of paths.
+PathFillers(A, a) is the function that gives the path filler of every box of paths.
 
 @ thm_path_fillers_choice
 Let K be a cubical set and a a cube of the free Kan complex over K that no substitution changes. Then PathFillers(A, a) gives one filler for every box in the cubical set of the paths to a.
@@ -3803,10 +3803,10 @@ Let K be a cubical set and a a cube of the free Kan complex over K that no subst
 The given cubes contract to a point when the added fillers may be used.
 
 @ def_free_contraction
-The map f, which sends the given cubes to paths to a, extended to all cubes of the free Kan complex.
+FreeContraction(K, A, a, f) is the map f, which sends the given cubes to paths to a, extended to all cubes of the free Kan complex.
 
 @ def_contracted_cubes
-The cubes x of the free Kan complex that the extension of f sends to a path that starts at x.
+ContractedCubes(K, A, a, f) consists of the cubes x of the free Kan complex that the extension of f sends to a path that starts at x.
 
 @ thm_free_contraction
 Let K be a cubical set, and let f contract the given cubes to the point a by paths in the free Kan complex over K. Then FreeContraction(K, A, a, f) contracts the free Kan complex to a.
@@ -3818,10 +3818,10 @@ Let K be a cubical set whose given cubes contract to a point by paths in the fre
 In a Kan complex that contracts to a point, let x and y be two cubes of the size n with the same surface b. Then there is a path from x to y that agrees with b on the surface.
 
 @ def_chain
-The infinite chain 0, 1, 2, ... with one path from each number to the next. The end of a path is written as the start of the next one.
+Chain is the infinite chain 0, 1, 2, ... with one path from each number to the next. The end of a path is written as the start of the next one.
 
 @ def_chain_point
-At the coordinate 1 it is the start of the path l + 1.
+ChainPoint(l, m) is the place with the coordinate m on the path l. If m is 1, it is the start of the path l + 1.
 
 @ def_chain_action
 A substitution changes the coordinate on the path and leaves the path.
@@ -3830,10 +3830,10 @@ A substitution changes the coordinate on the path and leaves the path.
 The chain is a cubical set with the action ChainAction.
 
 @ def_chain_square
-The fourth side of the square is a path from l + 1 to 0.
+ChainSquare(l, p) is a filled square over the path l of the chain and the path p. Its fourth side is a path from l + 1 to 0.
 
 @ def_next_path
-It is the inverse of the path l followed by p.
+NextPath(l, p) is the fourth side of ChainSquare(l, p): the inverse of the path l, followed by p.
 
 @ def_path_to_base
 The path p leads from the point l of the chain to the point 0.
@@ -3845,13 +3845,13 @@ The square q contracts the path l of the chain to the point 0; one of its sides 
 Let q be a path, that is, a cube of the size 3, in a cubical set, and let the substitution g send the coordinate v to m. Moving q by AtEnd(v) and then by g gives the same cube as moving q by AtEnd(m).
 
 @ def_chain_paths
-It is defined step by step along the chain.
+ChainPaths is defined step by step along the chain: its value at 0 is the point 0 of the chain, and its value at l + 1 is NextPath(l, p), where p is its value at l.
 
 @ thm_chain_paths
 For every l in ω, ChainPaths(l) is a path from the point l of the chain to the point 0, and ChainPaths(l + 1) = NextPath(l, ChainPaths(l)).
 
 @ def_chain_contraction
-The squares over the paths of the chain, taken together.
+ChainContraction consists of the squares over the paths of the chain, taken together.
 
 @ thm_chain_contracts
 ChainContraction contracts the given cubes of the chain to the point 0 by paths in the free Kan complex over the chain.

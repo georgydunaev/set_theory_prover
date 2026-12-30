@@ -58,7 +58,7 @@ for every base. Part (e) is proved on paper only, like the Cantor normal form an
 
 \section{Cardinals}
 
-$V$ injects into $\On$: \libthm{MKTD1A}{thm_universe_injects_into_ordinals}. Every set is in a von Neumann stage: \libthm{MKTD1A}{thm_every_set_in_von_neumann_stage}. A class is proper iff its cardinality is $\On$: \libthm{MKTD1A}{thm_proper_class_iff_cardinality_ordinals}; the order of cardinals is compared in \libthm{MKTD1A}{thm_card_less_order}; $V$ is not a cardinal: \libthm{MKTD1A}{thm_universal_class_not_cardinal}.
+$V$ injects into $\On$: \libthm{MKTD1A}{thm_universe_injects_into_ordinals}. Every set is included in a von Neumann stage: \libthm{MKTD1A}{thm_every_set_in_von_neumann_stage}. A class $X$ is proper iff $|X|=\On$: \libthm{MKTD1A}{thm_proper_class_iff_cardinality_ordinals}; $|X|\sinj|Y|\leftrightarrow X\sinj Y$ is \libthm{MKTD1A}{thm_card_less_order}; $V$ is not a cardinal: \libthm{MKTD1A}{thm_universal_class_not_cardinal}.
 An induction for all formulas $\varphi$ can be stated as one sentence of \MKTDone, with a quantifier $\forall(\varphi:\ab{Fm})$.
 
 The definitions of size and cardinality are \raw{def_card_less_eq}, \raw{def_card_less}, \raw{def_cardinality} and \raw{def_is_cardinal}. The following theorems belong to the statements of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}:
@@ -90,21 +90,21 @@ components as in the paper, but replaces the well-order $\lhd$ by a general theo
 \pedestalthm{thm_infinite_class_product}, and for unions \pedestalthm{thm_infinite_class_union}.
 \item The bound for a union, for a class $I$ of sets and an infinite class in place of $\kappa$:
 \pedestalthm{thm_infinite_union_bound}; for $\omega$: \pedestalthm{thm_countable_union}.
-\item $\kappa^+$ is regular for infinite $\kappa$, in the form that a subclass of $\kappa^+$ smaller than
-$\kappa^+$ has its union in $\kappa^+$: \pedestalthm{thm_successor_cardinal_regular}.
-\item The laws of $\kappa^\mu$, for the classes of functions from a set to a class:
+\item $\kappa^+$ is regular for infinite $\kappa$, in the form
+$S\subseteq\kappa^+\to(S\sinj\kappa^+\to\bigcup S\in\kappa^+)$: \pedestalthm{thm_successor_cardinal_regular}.
+\item The laws of $\kappa^\mu$, for the classes ${}^YX$ of functions from a set $Y$ to a class $X$:
 \pedestalthm{thm_functions_on_sum}, \pedestalthm{thm_functions_into_product}, \pedestalthm{thm_functions_on_product} and
 $|\Pow(X)|=2^{|X|}$ in the form \pedestalthm{thm_two_valued_functions}. The power is monotone,
 \pedestalthm{thm_functions_monotone_values} and \pedestalthm{thm_functions_monotone_domain} (for a nonempty class of values), and
 depends only on the two cardinalities, \pedestalthm{thm_functions_size_cong}.
 \item Functions with few values, for an infinite set $X$ and a class $A$ with two different members and
-$A\inj\Pow(X)$: there are as many functions from $X$ to $A$ as subsets of $X$,
+$A\inj\Pow(X)$: $|{}^XA|=|\Pow(X)|$,
 \pedestalthm{thm_infinite_functions_cardinality}.
 \item K\"onig's inequality, for class families over a set: \pedestalthm{thm_koenig}. The
-theorem on cofinality, in the form that $A$ is smaller than the class of functions from $S$ to $A$ when
-$A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \pedestalthm{thm_koenig_cofinality}.
-\item Cofinality is defined for every ordinal $a$, as the least ordinal $b$ with a function $g:b\to a$ such that every
-$x\in a$ is contained in some $g(y)$. This agrees with the definition by subsets: $\cf a\subseteq|S|$ for every cofinal
+theorem on cofinality, in the form
+$A\subseteq\bigcup S\to(\forall s{\in}S\,(s\sinj A)\to A\sinj{}^SA)$ for every set $S$ and class $A$: \pedestalthm{thm_koenig_cofinality}.
+\item Cofinality is defined for every ordinal $a$, as the least ordinal $b$ with a function $g:b\to a$ such that
+$\forall x{\in}a\,\exists y{\in}b.\ x\subseteq g(y)$. This agrees with the definition by subsets: $\cf a\subseteq|S|$ for every cofinal
 $S\subseteq a$, and equality holds for some $S$, \pedestalthm{thm_cofinality_least} and
 \pedestalthm{thm_cofinal_subclass_exists}; and $\cf a$ is a cardinal, \pedestalthm{thm_cofinality_is_cardinal}. The
 consequences of K\"onig's inequality for infinite cardinals are $\kappa<\kappa^{\cf\kappa}$,
@@ -115,11 +115,11 @@ $\kappa^+$, $\cf(\kappa^+)=\kappa^+$: \pedestalthm{thm_cofinality_of_successor_c
 machine proof of the case $\mu\le\kappa$ does not count the functions for each bound $\delta$. It chooses for every
 $f:\mu\to\kappa^+$ a bound $\delta$ and for every $\delta<\kappa^+$ an injection $j_\delta:\delta\to\kappa$, and sends $f$ to
 $\pair{j_\delta\circ f}{\delta}$: \pedestalthm{thm_functions_into_successor_bounded}.
-\item The powers of $\aleph_0,\aleph_1,\aleph_2,\dots$: \pedestalthm{thm_aleph_power}. For an infinite set $Y$,
- the class of functions from $Y$ to $\aleph_n$ has the size of $\Pow(Y)\times\aleph_n$.
+\item The powers of $\aleph_0,\aleph_1,\aleph_2,\dots$: \pedestalthm{thm_aleph_power}. For an infinite set $Y$ and $n\in\omega$,
+ $|{}^Y\aleph_n|=|\Pow(Y)\times\aleph_n|$.
 \item The sequence of the alephs, by the single clause $\aleph_b=\omega\cup\bigcup_{c<b}\aleph_c^+$ for every ordinal
  $b$. It exists: \pedestalthm{thm_aleph_sequence_exists}. Every $\aleph_b$ is a cardinal that includes $\omega$, and
- $c<b$ implies $\aleph_c<\aleph_b$: \pedestalthm{thm_aleph_is_cardinal}, \pedestalthm{thm_aleph_strictly_increasing}. Every
+ $c<b\to\aleph_c<\aleph_b$: \pedestalthm{thm_aleph_is_cardinal}, \pedestalthm{thm_aleph_strictly_increasing}. Every
  set that is a cardinal and includes $\omega$ is some $\aleph_b$: \pedestalthm{thm_infinite_cardinal_is_aleph}.
 \item $\omega$ is closed under the ordinal operations: \pedestalthm{thm_omega_closed_under_sum},
 \pedestalthm{thm_omega_closed_under_product}.

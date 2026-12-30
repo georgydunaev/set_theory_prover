@@ -21,7 +21,7 @@ PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "generated", "PROGRAM_FILES.md")
 # [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3) and zfct, rocq, lean, plus shared/,
 # obt/, bridge/, site/ and experiments/ (program/README.md). The MKTD1A theory library
-# (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
+# (mktd1/library/, its own order files) is described in program/README.md instead of row by row.
 UNLISTED = ("program/mktd1/library/",)
 
 # [WHY] One place for the role of every top-level program file; the table is generated.

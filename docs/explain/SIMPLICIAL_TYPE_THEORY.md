@@ -18,13 +18,13 @@ is a function f on `I` with f(i0) = x and f(i1) = y (`hom`).
 | Segal type | two composable arrows are two sides of exactly one triangle; its third side is the composite | `isSegal`, `composite` |
 | covariant family | a value over the beginning of an arrow continues along the arrow in exactly one way | `isCov`, `move` |
 
-`isSegal` and `isCov` are definitions: some types and families have the property, others do not. Neither may be an axiom about all.
+`isSegal` and `isCov` are definitions: some types and families have the property, others do not. Neither may be assumed as an axiom for all types or families.
 
 ## What a programmer gets
 
 1. **Mapping without a proof.** Every function takes arrows to arrows (`map_hom`). There is no instance to write and no law to forget.
 2. **Naturality without a proof.** If the families C and D are covariant, every function g(x) : C(x) -> D(x) commutes with
-   transport (`move_natural`). In Haskell this is a "free theorem" about the language; here it is a theorem inside the
+   transport: g(y)(move(u)) = move(g(x)(u)) for an arrow from x to y and u : C(x) (`move_natural`). In Haskell this is a "free theorem" about the language; here it is a theorem inside the
    theory, which another proof can use.
 3. **Conversion in one direction.** In HoTT a value is transported only between equivalent types. `move` goes along an arrow,
    which need not have an inverse.
@@ -53,7 +53,7 @@ The part of the idea that is useful for programs exists without these costs: `AB
    proved with these rules may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 2. **Direction has to be proved.** Transport along an arrow needs `isCov`. Many families are not covariant: X -> `Nat` goes
    against the arrow, and X -> X goes neither way. Composition needs `isSegal`.
-3. **Programs stop computing.** The order of `I`, that `Nat` is discrete, and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.
+3. **Programs stop computing.** The order of `I`, the discreteness of `Nat` and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.
    The compiler (`./obelisk extract`) accepts such a term, but where an axiom is needed the value is the name of the axiom.
 4. **Proofs of equality are not unique**, as in HoTT.
 
