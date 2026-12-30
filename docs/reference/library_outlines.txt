@@ -214,6 +214,7 @@ functional_analysis/resolvent | The algebra of resolvents
 functional_analysis/normal | Unitary and normal operators
 functional_analysis/polarisation | The polarisation identity
 functional_analysis/complement | Orthogonal complements and sums
+functional_analysis/subset_and_map_examples | Examples for subsets and maps
 functional_analysis/projection | The algebra of orthogonal projections
 functional_analysis/riesz | The algebra of the representation theorem
 # Real and complex scalars
@@ -279,8 +280,10 @@ functional_analysis/uniform_boundedness | The principle of uniform boundedness
 functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
 functional_analysis/dense_convergence | Convergence from a dense set
 functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
+functional_analysis/operator_examples | Examples for operators
 functional_analysis/geometric_tails | Sequences with small steps
 functional_analysis/baire | The category theorem of Baire
+functional_analysis/metric_examples | Examples for sequences and distances
 functional_analysis/g_delta | Countable intersections of open sets in a complete metric space
 functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
