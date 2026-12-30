@@ -300,6 +300,8 @@ functional_analysis/hille_yosida_converse | The converse of the theorem of Hille
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
+functional_analysis/group_from_semigroups | A group from two semigroups
+functional_analysis/stone_converse | The unitary group of a self-adjoint operator
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
