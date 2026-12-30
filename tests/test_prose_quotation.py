@@ -64,7 +64,7 @@ class ProseQuotation(unittest.TestCase):
         bad = []
         with open(os.path.join(ROOT, REF + 'proof_constructors.tsv'), encoding='utf-8') as f:
             for n, line in enumerate(f, 1):
-                if line.strip() and not line.startswith('#'):
+                if line.strip() and line[0] not in '#\t':
                     stem, _, schema = line.split('\t')[:3]
                     words = prose_in_rule(schema)
                     if words:

@@ -1,6 +1,12 @@
-# Constructor stem	Title	Schema of the statement that the constructor proves	Reading	Optional worked instance (backticks mark inline mathematics)
-# The column Schema holds formal text only, no sentence; what needs words stands in the reading (tests/test_prose_quotation.py).
-# The rules for these texts are in docs/want/PRESENTATION_RULES.md, section "Sentences about syntax". The letters:
+# The rules of the MKTD1A pedestal and their comments, for the outline and for the pages of the proof constructors.
+# A row:           constructor stem, tab, title, tab, schema of the statement that the constructor proves.
+# Lines after it:  a tab and one sentence, which is one line of the comment (Morty, 2026-12-30). Backticks mark formulas.
+#   The first line of a rule that is no axiom gives the sort of each letter: `Γ, Δ : Ctx;  φ : Fm`.
+#   Lines that begin with "Example: " are worked instances and stand last.
+# The links are made by tools/constructor_notation.py: a sign leads to its page, a letter to its sort, and some words (WORDS there)
+# and the names of rules to their explanations. [site:PATH|TEXT] is a link to a file of the site.
+# The column Schema holds formal text only, no sentence; what needs words stands in the comment (tests/test_prose_quotation.py).
+# The rules for these texts are in docs/want/PRESENTATION_RULES.md, sections "Sentences about syntax" and "Comments". The letters:
 #   𝒲 a theory; Γ and Δ contexts; φ, ψ, χ and φ₁, …, φₙ formulas; A and B class terms; S and E(i) statements; P a predicate symbol, F a class symbol;
 #   t a term; v, x, y and z variables; X a sort; p₀, …, pₖ₋₁ and b proofs; n a name.
 #   S ⇒ S′: from a proof of the statement S the rule makes a proof of the statement S′. The proofs before ⇒ are the premises.
@@ -8,74 +14,300 @@
 #   program/mktd1/pedestal/07_theorems.ML. In a proof outside the body of an alias the list E is empty.
 # A line "# = Title" begins a group. The MKTD1A outline shows these groups after its axioms (mktd1_outline.ML, pedestal_rules), without the group
 # Axioms, which must be the last: each of its rows is an axiom entry in the section Axioms of the outline.
+# The notes that stand in the outline before the first group:
+	Before the sign `⇒` stand the statements that the premises prove.
+	After it stands the statement that the rule proves.
+	The premises are proofs.
+	Each comment begins with the sorts of the letters, such as `Γ, Δ : Ctx;  φ, ψ, χ : Fm;  A, B : Class.Expression`.
+	`FFI(t, x, φ)` says that `t` is free for `x` in `φ`.
+	`IFV(y, φ)` says that `y` occurs free in `φ`, and `CtxIFV(y, Γ)` that `y` occurs free in a formula of `Γ`.
+	A context is a list of formulas.
+	`Γ ++ Δ` is `Γ` concatenated with `Δ`.
+	`Δ minus φ` is `Δ` without the occurrences of `φ`.
+	The brackets of `⟦φ⟧` insert the expression that the letter names into the quotation around them.
+	`stmt(E, p)` is the statement that the proof `p` proves when `Slot(i)` proves the statement `E(i)`.
+	Outside the body of an alias the list `E` is empty.
+	`Fm₀` and `Class₀` are the object-level formulas and class terms.
+	The axioms of the pedestal are in the section Axioms.
+	Every formula, term and context given to a rule must satisfy restriction R ([site:models/mktd1_model.pdf|model of MKTD1A]).
 # = Structural rules
-Weakening	Add one assumption	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, [φ] ++ Γ ⊢ ψ)	The new context is `[φ]` concatenated with `Γ`.	From a proof of `(𝒲, [ψ] ⊢ ψ)` and the formula `φ` the rule makes a proof of `(𝒲, [φ, ψ] ⊢ ψ)`.
-Weak	Prepend a context	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, Δ ++ Γ ⊢ ψ)	The new context is `Δ` concatenated with `Γ`.
-InCtx	Append a context	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, Γ ++ Δ ⊢ ψ)	The new context is `Γ` concatenated with `Δ`.
-Ident	Identity	(𝒲, [φ] ⊢ φ)	The rule has no premise. The only formula of the context is the conclusion.	For `‹⟦ψ⟧ ∧ ⟦χ⟧›` as `φ` the rule makes a proof of `(𝒲, [‹⟦ψ⟧ ∧ ⟦χ⟧›] ⊢ ‹⟦ψ⟧ ∧ ⟦χ⟧›)`.
-Cut	Cut	(𝒲, Γ ⊢ φ) and (𝒲, Δ ⊢ ψ) ⇒ (𝒲, Γ ++ (Δ minus φ) ⊢ ψ)	The formula `φ`, which the first premise proves, must occur in the context `Δ` of the second premise. The new context is `Γ` concatenated with the list `Δ` without the occurrences of `φ`.	From proofs of `(𝒲, [φ] ⊢ φ)` and `(𝒲, [φ, ψ] ⊢ ψ)` the rule makes a proof of `(𝒲, [φ, ψ] ⊢ ψ)`: the new context is `[φ]` concatenated with `[ψ]`.
+Weakening	Add one assumption	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, [φ] ++ Γ ⊢ ψ)
+	`𝒲 : Theory;  Γ : Ctx;  φ, ψ : Fm`
+	Example: `(𝒲, [ψ] ⊢ ψ) ⇒ (𝒲, [φ, ψ] ⊢ ψ)`
+Weak	Prepend a context	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, Δ ++ Γ ⊢ ψ)
+	`𝒲 : Theory;  Γ, Δ : Ctx;  ψ : Fm`
+	Example: `(𝒲, [ψ] ⊢ ψ) ⇒ (𝒲, [φ, χ, ψ] ⊢ ψ)`
+InCtx	Append a context	(𝒲, Γ ⊢ ψ) ⇒ (𝒲, Γ ++ Δ ⊢ ψ)
+	`𝒲 : Theory;  Γ, Δ : Ctx;  ψ : Fm`
+	Example: `(𝒲, [ψ] ⊢ ψ) ⇒ (𝒲, [ψ, φ, χ] ⊢ ψ)`
+Ident	Identity	(𝒲, [φ] ⊢ φ)
+	`𝒲 : Theory;  φ : Fm`
+	The rule has no premise.
+	Example: `(𝒲, [‹⟦ψ⟧ ∧ ⟦χ⟧›] ⊢ ‹⟦ψ⟧ ∧ ⟦χ⟧›)`
+Cut	Cut	(𝒲, Γ ⊢ φ) and (𝒲, Δ ⊢ ψ) ⇒ (𝒲, Γ ++ (Δ minus φ) ⊢ ψ)
+	`𝒲 : Theory;  Γ, Δ : Ctx;  φ, ψ : Fm`
+	The context `Δ` must contain `φ`.
+	`Δ minus φ` is `Δ` without the occurrences of `φ`.
+	Example: `(𝒲, [φ] ⊢ φ) and (𝒲, [φ, ψ] ⊢ ψ) ⇒ (𝒲, [φ, ψ] ⊢ ψ)`
 # = Connectives
-ConjL	Use one member of a conjunction	(𝒲, [φₖ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⋀[⟦φ₁⟧, …, ⟦φₙ⟧]›] ++ Γ ⊢ χ)	The first formula `φₖ` of the context is replaced by the conjunction of a list of formulas in which `φₖ` has the number k, counted from 1. The formulas before it and after it are arguments of the rule.
-ConjR	Prove a conjunction	(𝒲, Γ ⊢ φ₁), …, (𝒲, Γ ⊢ φₙ) ⇒ (𝒲, Γ ⊢ ‹⋀[⟦φ₁⟧, …, ⟦φₙ⟧]›)	The rule has one premise for each formula of the list. The premises have the same theory, and their contexts are compared as in MP. The statement that the rule proves has the context of the first premise. Without premises the rule proves `(ℱ, [] ⊢ ‹⋀[]›)`.	From proofs of `(𝒲, Γ ⊢ φ)` and `(𝒲, Γ ⊢ ψ)` the rule makes a proof of `(𝒲, Γ ⊢ ‹⟦φ⟧ ∧ ⟦ψ⟧›)`, where `‹⟦φ⟧ ∧ ⟦ψ⟧›` is the formula `‹⋀[⟦φ⟧, ⟦ψ⟧]›`.
-DisjR	Introduce a disjunction	(𝒲, Γ ⊢ φₖ) ⇒ (𝒲, Γ ⊢ ‹⋁[⟦φ₁⟧, …, ⟦φₙ⟧]›)	The premise proves the formula `φₖ`, which has the number k, counted from 1, in the list. The formulas before it and after it are arguments of the rule.
-DisjL	Reason by cases	(𝒲, [φ₁] ++ Γ ⊢ χ), …, (𝒲, [φₙ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⋁[⟦φ₁⟧, …, ⟦φₙ⟧]›] ++ Γ ⊢ χ)	The rule has one premise for each formula of the list. The premises have the same theory and the same formula `χ`. The rests of their contexts are compared as in MP; the rest of the first context is kept. Without premises the rule proves `(ℱ, [‹⋁[]›] ⊢ ‹⊥›)`.
-MP	Modus ponens	(𝒲, Γ ⊢ φ) and (𝒲, Γ ⊢ ‹⟦φ⟧ → ⟦ψ⟧›) ⇒ (𝒲, Γ ⊢ ψ)	The two premises have the same theory. Their contexts must contain the same formulas; order and repetitions do not matter. The statement that the rule proves has the context of the first premise.
-ImplL	Implication on the left	(𝒲, Γ ⊢ φ) and (𝒲, [ψ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⟦φ⟧ → ⟦ψ⟧›] ++ Γ ⊢ χ)	The first formula `ψ` of the second context is replaced by the implication from `φ` to `ψ`. The context of the first premise is compared with the rest of the second context as in MP; the rest of the second context is kept.	For `[φ]` as `Γ`: from proofs of `(𝒲, [φ] ⊢ φ)` and `(𝒲, [ψ, φ] ⊢ ψ)` the rule makes a proof of `(𝒲, [‹⟦φ⟧ → ⟦ψ⟧›, φ] ⊢ ψ)`.
-ImplR	Implication on the right	(𝒲, [φ] ++ Γ ⊢ ψ) ⇒ (𝒲, Γ ⊢ ‹⟦φ⟧ → ⟦ψ⟧›)	The first formula `φ` of the context is removed from the context and becomes the antecedent of the implication.	From a proof of `(𝒲, [φ] ⊢ φ)` the rule makes a proof of `(𝒲, [] ⊢ ‹⟦φ⟧ → ⟦φ⟧›)`.
-NegL	Use a negated assumption	(𝒲, Γ ⊢ φ) ⇒ (𝒲, [‹¬⟦φ⟧›] ++ Γ ⊢ ψ)	The new context is `[‹¬⟦φ⟧›]` concatenated with `Γ`. The formula `ψ` is an argument of the rule and may be any formula.
-NegR	Prove a negation	(𝒲, [φ] ++ Γ ⊢ ‹⊥›) ⇒ (𝒲, Γ ⊢ ‹¬⟦φ⟧›)	The premise proves falsity. The first formula `φ` of the context is removed from the context, and its negation is proved.
+ConjL	Use one member of a conjunction	(𝒲, [φₖ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⋀[⟦φ₁⟧, …, ⟦φₙ⟧]›] ++ Γ ⊢ χ)
+	`𝒲 : Theory;  Γ : Ctx;  φ₁, …, φₙ, χ : Fm`
+	`1 ≤ k ≤ n`
+	The formulas before `φₖ` and after it are arguments of the rule.
+	Example: `(𝒲, [ψ, φ] ⊢ ψ) ⇒ (𝒲, [‹⟦φ⟧ ∧ ⟦ψ⟧›, φ] ⊢ ψ)`
+ConjR	Prove a conjunction	(𝒲, Γ ⊢ φ₁), …, (𝒲, Γ ⊢ φₙ) ⇒ (𝒲, Γ ⊢ ‹⋀[⟦φ₁⟧, …, ⟦φₙ⟧]›)
+	`𝒲 : Theory;  Γ : Ctx;  φ₁, …, φₙ : Fm`
+	The contexts of the premises are compared as in MP, and the first one is kept.
+	For `n = 0` the rule proves `(ℱ, [] ⊢ ‹⋀[]›)`.
+	Example: `(𝒲, Γ ⊢ φ) and (𝒲, Γ ⊢ ψ) ⇒ (𝒲, Γ ⊢ ‹⟦φ⟧ ∧ ⟦ψ⟧›)`, where `‹⟦φ⟧ ∧ ⟦ψ⟧› = ‹⋀[⟦φ⟧, ⟦ψ⟧]›`
+DisjR	Introduce a disjunction	(𝒲, Γ ⊢ φₖ) ⇒ (𝒲, Γ ⊢ ‹⋁[⟦φ₁⟧, …, ⟦φₙ⟧]›)
+	`𝒲 : Theory;  Γ : Ctx;  φ₁, …, φₙ : Fm`
+	`1 ≤ k ≤ n`
+	The formulas before `φₖ` and after it are arguments of the rule.
+	Example: `(𝒲, Γ ⊢ ψ) ⇒ (𝒲, Γ ⊢ ‹⟦φ⟧ ∨ ⟦ψ⟧›)`
+DisjL	Reason by cases	(𝒲, [φ₁] ++ Γ ⊢ χ), …, (𝒲, [φₙ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⋁[⟦φ₁⟧, …, ⟦φₙ⟧]›] ++ Γ ⊢ χ)
+	`𝒲 : Theory;  Γ : Ctx;  φ₁, …, φₙ, χ : Fm`
+	The contexts `Γ` of the premises are compared as in MP, and the first one is kept.
+	For `n = 0` the rule proves `(ℱ, [‹⋁[]›] ⊢ ‹⊥›)`.
+	Example: `(𝒲, [φ] ++ Γ ⊢ χ) and (𝒲, [ψ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⟦φ⟧ ∨ ⟦ψ⟧›] ++ Γ ⊢ χ)`
+MP	Modus ponens	(𝒲, Γ ⊢ φ) and (𝒲, Γ ⊢ ‹⟦φ⟧ → ⟦ψ⟧›) ⇒ (𝒲, Γ ⊢ ψ)
+	`𝒲 : Theory;  Γ : Ctx;  φ, ψ : Fm`
+	The contexts of the two premises must contain the same formulas.
+	Order and repetitions do not matter.
+	The conclusion has the context of the first premise.
+ImplL	Implication on the left	(𝒲, Γ ⊢ φ) and (𝒲, [ψ] ++ Γ ⊢ χ) ⇒ (𝒲, [‹⟦φ⟧ → ⟦ψ⟧›] ++ Γ ⊢ χ)
+	`𝒲 : Theory;  Γ : Ctx;  φ, ψ, χ : Fm`
+	The contexts `Γ` of the premises are compared as in MP, and the second one is kept.
+	Example: `(𝒲, [φ] ⊢ φ) and (𝒲, [ψ, φ] ⊢ ψ) ⇒ (𝒲, [‹⟦φ⟧ → ⟦ψ⟧›, φ] ⊢ ψ)`
+ImplR	Implication on the right	(𝒲, [φ] ++ Γ ⊢ ψ) ⇒ (𝒲, Γ ⊢ ‹⟦φ⟧ → ⟦ψ⟧›)
+	`𝒲 : Theory;  Γ : Ctx;  φ, ψ : Fm`
+	Example: `(𝒲, [φ] ⊢ φ) ⇒ (𝒲, [] ⊢ ‹⟦φ⟧ → ⟦φ⟧›)`
+NegL	Use a negated assumption	(𝒲, Γ ⊢ φ) ⇒ (𝒲, [‹¬⟦φ⟧›] ++ Γ ⊢ ψ)
+	`𝒲 : Theory;  Γ : Ctx;  φ, ψ : Fm`
+	The formula `ψ` is an argument of the rule and may be any formula.
+	Example: `(𝒲, [φ] ⊢ φ) ⇒ (𝒲, [‹¬⟦φ⟧›, φ] ⊢ ψ)`
+NegR	Prove a negation	(𝒲, [φ] ++ Γ ⊢ ‹⊥›) ⇒ (𝒲, Γ ⊢ ‹¬⟦φ⟧›)
+	`𝒲 : Theory;  Γ : Ctx;  φ : Fm`
+	Example: `(𝒲, [‹⊥›] ⊢ ‹⊥›) ⇒ (𝒲, [] ⊢ ‹¬⊥›)`
 # = Quantifiers
-ForaL	Use a universal assumption	(𝒲, Γ ++ [φ[t/x]] ++ Δ ⊢ ψ) ⇒ (𝒲, Γ ++ [‹∀(⦃x⦄:⟦X⟧) ⟦φ⟧›] ++ Δ ⊢ ψ)	The first occurrence of the formula `φ[t/x]` in the context is replaced by the universal formula. `X` is the sort of `t`, and `t` must be free for `x` in `φ`. If the only reflective parts of `φ` are antiquoted variables, the same must hold of a class term `t`, and no variable antiquoted in `t` may have a reserved eigenvariable name. For a variable over formulas, class terms or contexts, `t` is a variable, a quotation of an object-level expression (a quoted formula may antiquote variables) or a literal context of variables and such quotations without antiquotations, and no reserved eigenvariable name is free in it. For a variable over theories, `t` is 𝒯, ℱ or a variable.
-ExisR	Give an existential witness	(𝒲, Γ ⊢ φ[t/x]) ⇒ (𝒲, Γ ⊢ ‹∃(⦃x⦄:⟦X⟧) ⟦φ⟧›)	`X` is the sort of `t`, and `t` must be free for `x` in `φ`. The other conditions on `t` are those of ForaL.
-ForaR	Prove a universal statement	(𝒲, Γ ⊢ φ[y/x]) ⇒ (𝒲, Γ ⊢ ‹∀(⦃x⦄:⟦X⟧) ⟦φ⟧›)	`y` is a variable of the sort `X`, called the eigenvariable. It must be free for `x` in `φ`, and it must not occur free in the theory 𝒲, in a formula of the context `Γ` or in the universal formula.
-ExisL	Use an existential assumption	(𝒲, Γ ++ [φ[y/x]] ++ Δ ⊢ ψ) ⇒ (𝒲, Γ ++ [‹∃(⦃x⦄:⟦X⟧) ⟦φ⟧›] ++ Δ ⊢ ψ)	The first occurrence of the formula `φ[y/x]` in the context is replaced by the existential formula. The eigenvariable `y` has the sort `X` and must be free for `x` in `φ`. It must not occur free in the theory 𝒲, in `ψ`, in the existential formula or in a formula of `Γ` or `Δ`.
+ForaL	Use a universal assumption	(𝒲, Γ ++ [φ[t/x]] ++ Δ ⊢ ψ) ⇒ (𝒲, Γ ++ [‹∀(⦃x⦄:⟦X⟧) ⟦φ⟧›] ++ Δ ⊢ ψ)
+	`𝒲 : Theory;  Γ, Δ : Ctx;  φ, ψ : Fm;  X : Type;  x : Variable;  t : X.Expression`
+	`φ[t/x]` is replaced at its first occurrence in the context.
+	Condition: `FFI(t, x, φ)`
+	If `X = Class` and the only reflective parts of `φ` are antiquoted variables, the same must hold of `t`.
+	In this case no variable antiquoted in `t` may have a reserved eigenvariable name.
+	If `x` is a variable over formulas, class terms or contexts, then `t` must be a variable, a quotation or a literal context.
+	Such a quotation is one of an object-level expression, and a quoted formula may antiquote variables.
+	Such a literal context consists of variables and of quotations of object-level expressions without antiquotations.
+	No reserved eigenvariable name may be free in such a `t`.
+	If `X = Theory`, then `t` must be `𝒯`, `ℱ` or a variable.
+	Example: `(𝒲, [‹y ∈ V›] ⊢ ‹y ∈ V›) ⇒ (𝒲, [‹∀(x:Class) (x ∈ V)›] ⊢ ‹y ∈ V›)` for `‹x ∈ V›` as `φ` and `‹y›` as `t`
+ExisR	Give an existential witness	(𝒲, Γ ⊢ φ[t/x]) ⇒ (𝒲, Γ ⊢ ‹∃(⦃x⦄:⟦X⟧) ⟦φ⟧›)
+	`𝒲 : Theory;  Γ : Ctx;  φ : Fm;  X : Type;  x : Variable;  t : X.Expression`
+	Condition: `FFI(t, x, φ)`
+	The other conditions on `t` are those of ForaL.
+	Example: `(𝒲, Γ ⊢ ‹∅ ∈ V›) ⇒ (𝒲, Γ ⊢ ‹∃(x:Class) (x ∈ V)›)` for `‹x ∈ V›` as `φ` and `‹∅›` as `t`
+ForaR	Prove a universal statement	(𝒲, Γ ⊢ φ[y/x]) ⇒ (𝒲, Γ ⊢ ‹∀(⦃x⦄:⟦X⟧) ⟦φ⟧›)
+	`𝒲 : Theory;  Γ : Ctx;  φ : Fm;  X : Type;  x, y : Variable`
+	The variable `y` ranges over `X` and is called the eigenvariable.
+	Condition: `FFI(y, x, φ)`
+	Condition: `y ≠ 𝒲`
+	Condition: `¬CtxIFV(y, Γ)`
+	Condition: `¬IFV(y, ‹∀(⦃x⦄:⟦X⟧) ⟦φ⟧›)`
+ExisL	Use an existential assumption	(𝒲, Γ ++ [φ[y/x]] ++ Δ ⊢ ψ) ⇒ (𝒲, Γ ++ [‹∃(⦃x⦄:⟦X⟧) ⟦φ⟧›] ++ Δ ⊢ ψ)
+	`𝒲 : Theory;  Γ, Δ : Ctx;  φ, ψ : Fm;  X : Type;  x, y : Variable`
+	`φ[y/x]` is replaced at its first occurrence in the context.
+	The variable `y` ranges over `X` and is called the eigenvariable.
+	Condition: `FFI(y, x, φ)`
+	Condition: `y ≠ 𝒲`
+	Condition: `¬CtxIFV(y, Γ ++ Δ)`
+	Condition: `¬IFV(y, ψ)`
+	Condition: `¬IFV(y, ‹∃(⦃x⦄:⟦X⟧) ⟦φ⟧›)`
 # = Theories and derivability
-Omnis	Record a derivation inside ℱ	S ⇒ (ℱ, [] ⊢ ‹Holds(⟦S⟧)›)	`S` is a statement, and `‹Holds(⟦S⟧)›` is the formula which says that `S` is derivable. The pedestal refuses an `S` with a free variable over names or types, with a part whose free variables it cannot see, or with one name used at two sorts.	From a proof of `(𝒯, [φ] ⊢ φ)` the rule makes a proof of `(ℱ, [] ⊢ ‹Holds(𝒯, [φ] ⊢ φ)›)`.
-Credo	Recover a reflected statement	(ℱ, [] ⊢ ‹Holds(⟦S⟧)›) ⇒ S	The premise is a proof in the theory ℱ, from the empty context, that the statement `S` is derivable. The rule makes a proof of `S`. If the theory of `S` is not ℱ, `S` must pass the check of Omnis and have no free variable over formulas, class terms, contexts or theories.	From a proof of `(ℱ, [] ⊢ ‹Holds(𝒯, [φ] ⊢ φ)›)` the rule makes a proof of `(𝒯, [φ] ⊢ φ)`.
-InT	Transfer a derivation to the base theory	(ℱ, Γ ⊢ φ) ⇒ (𝒯, Γ ⊢ φ)	The premise must be a proof that contains neither Omnis nor Credo, no axiom about Enc and no unchecked postulate. This is a condition on the proof, not on the statement that it proves.	From the proof of `(ℱ, [φ] ⊢ φ)` by Ident the rule makes a proof of `(𝒯, [φ] ⊢ φ)`.
+Omnis	Record a derivation inside ℱ	S ⇒ (ℱ, [] ⊢ ‹Holds(⟦S⟧)›)
+	`S : Stmt;  ‹Holds(⟦S⟧)› : Fm`
+	`‹Holds(⟦S⟧)›` says that the statement `S` is derivable.
+	The pedestal refuses an `S` with a free variable over names or types.
+	It refuses an `S` with a part whose free variables it cannot see.
+	It refuses an `S` in which one name is used at two sorts.
+	Example: `(𝒯, [φ] ⊢ φ) ⇒ (ℱ, [] ⊢ ‹Holds(𝒯, [φ] ⊢ φ)›)`
+Credo	Recover a reflected statement	(ℱ, [] ⊢ ‹Holds(⟦S⟧)›) ⇒ S
+	`S : Stmt;  ‹Holds(⟦S⟧)› : Fm`
+	The context of the premise must be empty.
+	If the theory of `S` is not `ℱ`, then `S` must pass the check of Omnis.
+	In this case `S` must also have no free variable over formulas, class terms, contexts or theories.
+	Example: `(ℱ, [] ⊢ ‹Holds(𝒯, [φ] ⊢ φ)›) ⇒ (𝒯, [φ] ⊢ φ)`
+InT	Transfer a derivation to the base theory	(ℱ, Γ ⊢ φ) ⇒ (𝒯, Γ ⊢ φ)
+	`Γ : Ctx;  φ : Fm`
+	The proof of the premise must contain neither Omnis nor Credo.
+	It must contain no axiom about `Enc` and no unchecked postulate.
+	These are conditions on the proof, not on the statement that it proves.
+	Example: `(ℱ, [φ] ⊢ φ) ⇒ (𝒯, [φ] ⊢ φ)`, if the premise is proved by Ident
 # = Definitions, explicit substitution and let
-PedestalDef	Instantiate a registered definition	(ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ (P(⦃v₁⦄, …, ⦃vₖ⦄) ↔ ⟦φ⟧)›) or (ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ (F(⦃v₁⦄, …, ⦃vₖ⦄) = ⟦A⟧)›) or (ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ ∀⦃z⦄ ((⦃z⦄ ∈ F(⦃v₁⦄, …, ⦃vₖ⦄)) ↔ ⟦φ⟧)›)	PedestalDef(n, v) uses the definition that is registered in the pedestal under the name n. It defines a predicate symbol `P` by a formula φ, a class symbol `F` by a class term `A`, or a class symbol `F` by a formula φ about its members `z`. The list v gives the names of all variables of the statement: first v₁, …, vₖ, then `z` in the third form, then the variables that are bound inside φ or `A`. They are pairwise distinct. The name n can also belong to an unchecked postulate; then the statement is (ℱ, [] ⊢ 𝛉) for the registered formula 𝛉, which need not have one of the three forms.
-BinderDef	Instantiate a binder definition	(ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) ↔ ⟦δ[φ/P]⟧›) or (ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) = ⟦δ[φ/P]⟧›)	BinderDef(n, x, φ, v) uses the binder ℬ that is registered in the pedestal under the name n. The first form is for a binder that makes a formula, the second for a binder that makes a class. The right side δ of the definition contains the letter P for the body, and δ[φ/P] is δ with the formula φ in the places of P; at a place P`[t/x]` it has φ`[t/x]`. The variable `x` of φ is bound there by the binders of `x` in δ, and no other free variable of φ may be captured. The list v gives the names of the other bound variables of δ. The formula φ is object-level.
-IfDef	Define a class conditional	(ℱ, [] ⊢ ‹(CIF ⟦φ⟧ THEN ⟦A⟧ ELSE ⟦B⟧ FI) = {⦃z⦄ | (⟦φ⟧ ∧ (⦃z⦄ ∈ ⟦A⟧)) ∨ (¬⟦φ⟧ ∧ (⦃z⦄ ∈ ⟦B⟧))}›)	The formula φ and the class terms `A` and `B` are object-level, and the variable `z` occurs free in none of them.
-SigmaAx	Explicit substitution in a formula	(ℱ, [] ⊢ ‹⟦φ⟧(|⟦t⟧/⦃x⦄|) ↔ ⟦φ[t/x]⟧›)	The left side contains the explicit substitution as a part of the formula. The right side is the result φ`[t/x]` of the substitution, which the pedestal computes. The formula φ and the class term `t` are object-level, and `t` is free for `x` in φ.	For `‹x ∈ V›` as φ and `‹∅›` as `t` the axiom is `‹(x ∈ V)(|∅/x|) ↔ (∅ ∈ V)›`.
-SigmaClassAx	Explicit substitution in a class term	(ℱ, [] ⊢ ‹⟦A⟧(|⟦t⟧/⦃x⦄|) = ⟦A[t/x]⟧›)	The left side contains the explicit substitution as a part of the class term. The right side is the result `A[t/x]` of the substitution, which the pedestal computes. The class terms `A` and `t` are object-level, and `t` is free for `x` in `A`.	For `‹x›` as `A` and `‹∅›` as `t` the axiom is `‹x(|∅/x|) = ∅›`.
-ZetaAx	Expand a formula let-binding	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀⦃t⦄ ((let ⦃x⦄ = ⦃t⦄ in ⟦𝛗⟧) ↔ (∃⦃x⦄ ((⦃x⦄ = ⦃t⦄) ∧ ⟦𝛗⟧)))›)	The arguments of the axiom are the variables `x` and `t`. They must differ from each other and from the variable 𝛗. The rule ForaL refuses to put for `t` a class term in which `x` occurs free.	For `‹x ∈ V›` as 𝛗 and `‹∅›` as the value of `t` the instance is `‹(let x = ∅ in x ∈ V) ↔ (∃x ((x = ∅) ∧ (x ∈ V)))›`.
-ZetaClassAx	Expand a class let-binding	(ℱ, [] ⊢ ‹(let ⦃x⦄ = ⟦t⟧ in ⟦A⟧) = {⦃z⦄ | ∃⦃x⦄ ((⦃x⦄ = ⟦t⟧) ∧ (⦃z⦄ ∈ ⟦A⟧))}›)	The class terms `A` and `t` are object-level. The variable `x` does not occur free in `t`. The variable `z` differs from `x` and occurs free neither in `A` nor in `t`.	For `‹x›` as `A` and `‹∅›` as `t` the axiom is `‹(let x = ∅ in x) = {z | ∃x ((x = ∅) ∧ (z ∈ x))}›`.
+PedestalDef	Instantiate a registered definition	(ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ (P(⦃v₁⦄, …, ⦃vₖ⦄) ↔ ⟦φ⟧)›) or (ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ (F(⦃v₁⦄, …, ⦃vₖ⦄) = ⟦A⟧)›) or (ℱ, [] ⊢ ‹∀⦃v₁⦄ … ∀⦃vₖ⦄ ∀⦃z⦄ ((⦃z⦄ ∈ F(⦃v₁⦄, …, ⦃vₖ⦄)) ↔ ⟦φ⟧)›)
+	`v₁, …, vₖ, z : Variable;  φ : Fm;  A : Class.Expression`
+	`PedestalDef(n, v)` uses the definition that is registered in the pedestal under the name `n`.
+	In the first form the formula `φ` defines a predicate symbol `P`.
+	In the second form the class term `A` defines a class symbol `F`.
+	In the third form the formula `φ` about the members `z` defines a class symbol `F`.
+	The list `v` gives the names of all variables of the statement.
+	They are `v₁, …, vₖ`, then `z` in the third form, then the variables that are bound inside `φ` or `A`.
+	These names are pairwise distinct.
+	The name `n` can also belong to an unchecked postulate.
+	Then the statement is `(ℱ, [] ⊢ 𝛉)` for the registered formula `𝛉`, which need not have one of the three forms.
+BinderDef	Instantiate a binder definition	(ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) ↔ ⟦δ[φ/P]⟧›) or (ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) = ⟦δ[φ/P]⟧›)
+	`x : Variable;  φ : Fm₀;  δ : Fm` in the first form, `δ : Class.Expression` in the second form
+	`BinderDef(n, x, φ, v)` uses the binder `ℬ` that is registered in the pedestal under the name `n`.
+	The first form is for a binder that makes a formula.
+	The second form is for a binder that makes a class.
+	The right side `δ` of the definition contains the letter `P` for the body.
+	`δ[φ/P]` is `δ` with `φ` in the places of `P`, and with `φ[t/x]` in a place `P[t/x]`.
+	The variable `x` of `φ` is bound there by the binders of `x` in `δ`.
+	No other free variable of `φ` may be captured.
+	The list `v` gives the names of the other bound variables of `δ`.
+IfDef	Define a class conditional	(ℱ, [] ⊢ ‹(CIF ⟦φ⟧ THEN ⟦A⟧ ELSE ⟦B⟧ FI) = {⦃z⦄ | (⟦φ⟧ ∧ (⦃z⦄ ∈ ⟦A⟧)) ∨ (¬⟦φ⟧ ∧ (⦃z⦄ ∈ ⟦B⟧))}›)
+	`φ : Fm₀;  A, B : Class₀;  z : Variable`
+	Condition: `¬IFV(z, φ)`
+	Condition: `¬IFV(z, A)`
+	Condition: `¬IFV(z, B)`
+SigmaAx	Explicit substitution in a formula	(ℱ, [] ⊢ ‹⟦φ⟧(|⟦t⟧/⦃x⦄|) ↔ ⟦φ[t/x]⟧›)
+	`φ : Fm₀;  t : Class₀;  x : Variable`
+	The left side contains the explicit substitution as a part of the formula.
+	The right side is the result of the substitution, which the pedestal computes.
+	Condition: `FFI(t, x, φ)`
+	Example: `‹(x ∈ V)(|∅/x|) ↔ (∅ ∈ V)›` for `‹x ∈ V›` as `φ` and `‹∅›` as `t`
+SigmaClassAx	Explicit substitution in a class term	(ℱ, [] ⊢ ‹⟦A⟧(|⟦t⟧/⦃x⦄|) = ⟦A[t/x]⟧›)
+	`A, t : Class₀;  x : Variable`
+	The left side contains the explicit substitution as a part of the class term.
+	The right side is the result of the substitution, which the pedestal computes.
+	Condition: `FFI(t, x, A)`
+	Example: `‹x(|∅/x|) = ∅›` for `‹x›` as `A` and `‹∅›` as `t`
+ZetaAx	Expand a formula let-binding	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀⦃t⦄ ((let ⦃x⦄ = ⦃t⦄ in ⟦𝛗⟧) ↔ (∃⦃x⦄ ((⦃x⦄ = ⦃t⦄) ∧ ⟦𝛗⟧)))›)
+	`x, t : Variable;  𝛗 : Fm`
+	The variables `x` and `t` are the arguments of the axiom.
+	Condition: `x ≠ t`
+	Condition: `x ≠ 𝛗`
+	Condition: `t ≠ 𝛗`
+	The rule ForaL refuses to put for `t` a class term in which `x` occurs free.
+	Example: `‹(let x = ∅ in x ∈ V) ↔ (∃x ((x = ∅) ∧ (x ∈ V)))›` for `‹x ∈ V›` as `𝛗` and `‹∅›` as the value of `t`
+ZetaClassAx	Expand a class let-binding	(ℱ, [] ⊢ ‹(let ⦃x⦄ = ⟦t⟧ in ⟦A⟧) = {⦃z⦄ | ∃⦃x⦄ ((⦃x⦄ = ⟦t⟧) ∧ (⦃z⦄ ∈ ⟦A⟧))}›)
+	`A, t : Class₀;  x, z : Variable`
+	Condition: `¬IFV(x, t)`
+	Condition: `z ≠ x`
+	Condition: `¬IFV(z, A)`
+	Condition: `¬IFV(z, t)`
+	Example: `‹(let x = ∅ in x) = {z | ∃x ((x = ∅) ∧ (z ∈ x))}›` for `‹x›` as `A` and `‹∅›` as `t`
 # = Syntactic judgements
-ReflDec	Decide a syntactic judgement	(ℱ, [] ⊢ p) or (ℱ, [] ⊢ ‹¬⟦p⟧›), where p is ‹IFV(v, e)›, ‹CtxIFV(v, [φ₁, …, φₙ])› or ‹FFI(t, x, e)›	The formula p says that the variable v occurs free in e, that v occurs free in one of φ₁, …, φₙ, or that the class term t is free for the variable x in e. The pedestal computes whether this is so. If it is so, the rule proves p; otherwise it proves the negation of p. The arguments must be literal: v and x are written names, and e, t and φ₁, …, φₙ are written as quotations of object-level expressions. The pedestal refuses other arguments.	The rule proves `(ℱ, [] ⊢ ‹IFV(x, ‹x ∈ y›)›)` and `(ℱ, [] ⊢ ‹¬IFV(x, ‹y ∈ y›)›)`.
+ReflDec	Decide a syntactic judgement	(ℱ, [] ⊢ p) or (ℱ, [] ⊢ ‹¬⟦p⟧›), where p is ‹IFV(v, e)›, ‹CtxIFV(v, [φ₁, …, φₙ])› or ‹FFI(t, x, e)›
+	`p, φ₁, …, φₙ : Fm;  v, x : Variable;  t : Class.Expression`, and `e` is a formula or a class term
+	`‹IFV(v, e)›` says that the variable `v` occurs free in `e`.
+	`‹CtxIFV(v, [φ₁, …, φₙ])›` says that `v` occurs free in one of `φ₁, …, φₙ`.
+	`‹FFI(t, x, e)›` says that `t` is free for `x` in `e`.
+	The pedestal computes whether `p` holds.
+	If it holds, the rule proves `p`; otherwise it proves `‹¬⟦p⟧›`.
+	The arguments must be literal: `v` and `x` are written names, and `e`, `t` and `φ₁, …, φₙ` are written as quotations of object-level expressions.
+	Example: `(ℱ, [] ⊢ ‹IFV(x, ‹x ∈ y›)›)`
+	Example: `(ℱ, [] ⊢ ‹¬IFV(x, ‹y ∈ y›)›)`
 # = Citations and proof aliases
-Thm	Cite a named theorem	stmt(E, Thm(n)) = stmt([], pₙ)	pₙ is the proof that the pedestal has stored under the name n together with its statement, after it has checked the proof (Thm.name_theorem). The axioms, definitions and assumptions that Thm(n) uses are those of pₙ.
-Alias	Use a proof alias	stmt(E, Alias(n, [p₀, …, pₖ₋₁], b)) = stmt([stmt(E, p₀), …, stmt(E, pₖ₋₁)], b)	The proofs p₀, …, pₖ₋₁ are the premises, and the proof b is the body. The alias proves the statement that b proves when Slot(i) proves the statement of the premise pᵢ, for each i from 0 to k − 1. The name n is the name of the SML function that made the body (Thm.alias); it does not influence the statement. The pedestal computes the statement of the body at every use. A derivation page shows the use as one step with its premises and a link to the page of the alias.
-Slot	Premise slot of an alias	stmt(E, Slot(i)) = E(i)	E(i) is the statement with the number i in the list E; the numbers start at 0. In the body of an alias, E is the list of the statements that the premises of this alias prove. Outside the body of an alias E is empty, and the pedestal refuses the slot.
+Thm	Cite a named theorem	stmt(E, Thm(n)) = stmt([], pₙ)
+	`E : List(Stmt);  pₙ : Prf`
+	The proof `pₙ` is stored in the pedestal under the name `n`, together with its statement.
+	The pedestal has checked the proof before it stores it (Thm.name_theorem).
+	The axioms, definitions and assumptions that `Thm(n)` uses are those of `pₙ`.
+Alias	Use a proof alias	stmt(E, Alias(n, [p₀, …, pₖ₋₁], b)) = stmt([stmt(E, p₀), …, stmt(E, pₖ₋₁)], b)
+	`E : List(Stmt);  p₀, …, pₖ₋₁, b : Prf`
+	The proofs `p₀, …, pₖ₋₁` are the premises.
+	The proof `b` is the body.
+	In the body, `Slot(i)` proves the statement `stmt(E, pᵢ)`, where `0 ≤ i < k`.
+	The name `n` is the name of the SML function that made the body (Thm.alias).
+	It does not influence the statement.
+	The pedestal computes the statement of the body at every use.
+	A derivation page shows the use as one step with its premises and a link to the page of the alias.
+Slot	Premise slot of an alias	stmt(E, Slot(i)) = E(i)
+	`E : List(Stmt);  E(i) : Stmt`
+	`E(i)` is the statement with the number `i` in the list `E`.
+	The numbers start at 0.
+	In the body of an alias, `E` is the list of the statements that the premises of this alias prove.
+	Outside the body of an alias `E = []`, and the pedestal refuses the slot.
 # = Axioms
-A0	Nonempty domain	(ℱ, [] ⊢ ‹∃(K:Class) ⊤›)	There is a class.
-A1	Retain the first hypothesis	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛃⟧ → ⟦𝛂⟧))›)	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (if ⟦𝛃⟧, then ⟦𝛂⟧).
-A2	Distribute implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ∀(𝛄:Fm) ((⟦𝛂⟧ → (⟦𝛃⟧ → ⟦𝛄⟧)) → ((⟦𝛂⟧ → ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛄⟧)))›)	For all formulas 𝛂, 𝛃 and 𝛄: if (if ⟦𝛂⟧, then (if ⟦𝛃⟧, then ⟦𝛄⟧)), then (if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if ⟦𝛂⟧, then ⟦𝛄⟧)).
-A3	First projection of a conjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ∧ ⟦𝛃⟧) → ⟦𝛂⟧)›)	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ and ⟦𝛃⟧), then ⟦𝛂⟧.	For `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹(⟦φ⟧ ∧ ¬⟦ψ⟧) → ⟦φ⟧›`.
-A4	Second projection of a conjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ∧ ⟦𝛃⟧) → ⟦𝛃⟧)›)	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ and ⟦𝛃⟧), then ⟦𝛃⟧.	For `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹(⟦φ⟧ ∧ ¬⟦ψ⟧) → ¬⟦ψ⟧›`.
-A5	Conjunction introduction as an implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛃⟧ → (⟦𝛂⟧ ∧ ⟦𝛃⟧)))›)	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (if ⟦𝛃⟧, then (⟦𝛂⟧ and ⟦𝛃⟧)).	For `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹⟦φ⟧ → (¬⟦ψ⟧ → (⟦φ⟧ ∧ ¬⟦ψ⟧))›`.
-A6	Left injection into a disjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛂⟧ ∨ ⟦𝛃⟧))›)	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (⟦𝛂⟧ or ⟦𝛃⟧).	For `φ` as 𝛂 and `‹¬⟦φ⟧›` as 𝛃 the instance is `‹⟦φ⟧ → (⟦φ⟧ ∨ ¬⟦φ⟧)›`.
-A7	Right injection into a disjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛃⟧ → (⟦𝛂⟧ ∨ ⟦𝛃⟧))›)	For all formulas 𝛂 and 𝛃: if ⟦𝛃⟧, then (⟦𝛂⟧ or ⟦𝛃⟧).	For `φ` as 𝛂 and `‹¬⟦φ⟧›` as 𝛃 the instance is `‹¬⟦φ⟧ → (⟦φ⟧ ∨ ¬⟦φ⟧)›`.
-A8	Disjunction elimination as an implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ∀(𝛄:Fm) ((⟦𝛂⟧ → ⟦𝛄⟧) → ((⟦𝛃⟧ → ⟦𝛄⟧) → ((⟦𝛂⟧ ∨ ⟦𝛃⟧) → ⟦𝛄⟧)))›)	For all formulas 𝛂, 𝛃 and 𝛄: if (if ⟦𝛂⟧, then ⟦𝛄⟧), then (if (if ⟦𝛃⟧, then ⟦𝛄⟧), then (if (⟦𝛂⟧ or ⟦𝛃⟧), then ⟦𝛄⟧)).
-A9	Contradiction from a formula and its negation	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (¬⟦𝛂⟧ → (⟦𝛂⟧ → ⊥))›)	For every formula 𝛂: if not ⟦𝛂⟧, then (if ⟦𝛂⟧, then ⊥).
-A10	Negation by contradictory consequences	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ → ⟦𝛃⟧) → ((⟦𝛂⟧ → ¬⟦𝛃⟧) → ¬⟦𝛂⟧))›)	For all formulas 𝛂 and 𝛃: if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if (if ⟦𝛂⟧, then not ⟦𝛃⟧), then not ⟦𝛂⟧).
-A11	Eliminate falsity	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (⊥ → ⟦𝛂⟧)›)	For every formula 𝛂: if ⊥, then ⟦𝛂⟧.
-A12	Excluded middle	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (⟦𝛂⟧ ∨ ¬⟦𝛂⟧)›)	For every formula 𝛂: ⟦𝛂⟧ or not ⟦𝛂⟧.
-A13	Truth	(ℱ, [] ⊢ ‹⊤›)	⊤ holds.
-ComprElimAx	A member satisfies the formula	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀x ((x ∈ {x | ⟦𝛗⟧}) → ⟦𝛗⟧)›)	For every formula 𝛗 and every class `x`: if `x` is an element of the class `{x | ⟦𝛗⟧}`, then ⟦𝛗⟧. The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
-ComprIntroAx	A set that satisfies the formula is a member	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀x (isSet(x) → (⟦𝛗⟧ → (x ∈ {x | ⟦𝛗⟧})))›)	For every formula 𝛗 and every class `x`: if `x` is a set, then (if ⟦𝛗⟧, then `x` is an element of the class `{x | ⟦𝛗⟧}`). The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
-EpsIndAx	Membership induction	(ℱ, [] ⊢ ‹∀X ((𝒫(X) ⊆ X) → (V ⊆ X))›)	For every class `X`: if every subset of `X` is an element of `X`, then every set is an element of `X`.
-PowSetAx	Power set	(ℱ, [] ⊢ ‹∀X (isSet(X) → isSet(𝒫(X)))›)	For every class `X`: if `X` is a set, then its power class `𝒫(X)` is a set.
-IffFwd	Biconditional elimination, forward	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛃⟧))›)	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ if and only if ⟦𝛃⟧), then (if ⟦𝛂⟧, then ⟦𝛃⟧).
-IffBwd	Biconditional elimination, backward	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛃⟧ → ⟦𝛂⟧))›)	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ if and only if ⟦𝛃⟧), then (if ⟦𝛃⟧, then ⟦𝛂⟧).
-IffIntro	Biconditional introduction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ → ⟦𝛃⟧) → ((⟦𝛃⟧ → ⟦𝛂⟧) → (⟦𝛂⟧ ↔ ⟦𝛃⟧)))›)	For all formulas 𝛂 and 𝛃: if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if (if ⟦𝛃⟧, then ⟦𝛂⟧), then (⟦𝛂⟧ if and only if ⟦𝛃⟧)).
-EqElemAx	Substitute equal elements	(ℱ, [] ⊢ ‹∀X ∀Y ∀W ((X = Y) → ((X ∈ W) → (Y ∈ W)))›)	For all classes `X`, `Y` and `W`: if `X = Y`, then (if `X` is an element of `W`, then `Y` is an element of `W`).
-HeredityAx	Subclasses of sets are sets	(ℱ, [] ⊢ ‹∀A ∀B (((A ⊆ B) ∧ isSet(B)) → isSet(A))›)	For all classes `A` and `B`: if (`A` is a subclass of `B` and `B` is a set), then `A` is a set.
-SizeLimElimAx	A set is smaller than V	(ℱ, [] ⊢ ‹∀X ((X ∈ V) → (|X| < |V|))›)	For every class `X`: if `X` is an element of `V`, then the cardinality of `X` is smaller than the cardinality of `V`.
-SizeLimIntroAx	A class smaller than V is a set	(ℱ, [] ⊢ ‹∀X ((|X| < |V|) → (X ∈ V))›)	For every class `X`: if the cardinality of `X` is smaller than the cardinality of `V`, then `X` is an element of `V`.
-PairSetAx	Sethood of an unordered pair	(ℱ, [] ⊢ ‹∀A ∀B ((isSet(A) ∧ isSet(B)) → isSet({A,B}))›)	For all classes `A` and `B`: if (`A` is a set and `B` is a set), then the class `{A,B}` is a set.
-OmegaSetAx	Sethood of the natural numbers	(ℱ, [] ⊢ ‹isSet(ω)›)	The class ω of the natural numbers is a set.
-TarskiAx	Tarski’s universe axiom	(ℱ, [] ⊢ ‹∀x (isSet(x) → (∃u (isUniverse(u) ∧ (x ∈ u))))›)	For every class `x`: if `x` is a set, then there is a class `u` such that (`u` is a universe and `x` is an element of `u`). A universe is a set by its definition.
-EpsChoiceAx	Choose a satisfying set	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ((∃x (isSet(x) ∧ ⟦𝛗⟧)) → ((εx.⟦𝛗⟧) ∈ {x | ⟦𝛗⟧}))›)	For every formula 𝛗: if there is a set `x` such that ⟦𝛗⟧, then the class `εx.⟦𝛗⟧` is an element of the class `{x | ⟦𝛗⟧}`. The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
-EpsClassAx	Choose a satisfying class	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ((∃x ⟦𝛗⟧) → ⟦𝛗⟧(|ϵx.⟦𝛗⟧/x|))›)	For every formula 𝛗: if there is a class `x` such that ⟦𝛗⟧, then ⟦𝛗⟧ holds with the class `ϵx.⟦𝛗⟧` for `x`. This class need not be a set. The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.	For `‹x ⊆ V›` as 𝛗 the instance is `‹(∃x (x ⊆ V)) → (x ⊆ V)(|ϵx.(x ⊆ V)/x|)›`.
-EncAx	Code of a former	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (Enc(‹¬⟦𝛂⟧›) = (set2, Enc(𝛂)))›), (ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (Enc(‹⟦𝛂⟧ → ⟦𝛃⟧›) = (set3, (Enc(𝛂), Enc(𝛃))))›), (ℱ, [] ⊢ ‹∀(𝛂:Fm) (Enc(‹∀x ⟦𝛂⟧›) = (set10, (Enc(‹x›), Enc(𝛂))))›), …	There is one axiom for each former; three are shown. A former is a sign that builds a formula or a class term from its parts. For an object-level formula or class term `e`, Enc(`e`) is a set, the code of `e`. The axiom of a former says that the code of an expression built by it is the ordered pair of a numeral, the tag of the former, and the codes of the parts. The parts of a conjunction of at least one formula are the first formula and the conjunction of the others; the parts of a disjunction are formed in the same way. The code of a name is the list of its bits. The axiom of a binder has the bound variable as an argument, and the axiom of a defined symbol has its definition.	The code of the formula `‹¬⊥›` is `(set2, (set0, ∅))`.
+A0	Nonempty domain	(ℱ, [] ⊢ ‹∃(K:Class) ⊤›)
+	There is a class.
+A1	Retain the first hypothesis	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛃⟧ → ⟦𝛂⟧))›)
+	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (if ⟦𝛃⟧, then ⟦𝛂⟧).
+A2	Distribute implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ∀(𝛄:Fm) ((⟦𝛂⟧ → (⟦𝛃⟧ → ⟦𝛄⟧)) → ((⟦𝛂⟧ → ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛄⟧)))›)
+	For all formulas 𝛂, 𝛃 and 𝛄: if (if ⟦𝛂⟧, then (if ⟦𝛃⟧, then ⟦𝛄⟧)), then (if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if ⟦𝛂⟧, then ⟦𝛄⟧)).
+A3	First projection of a conjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ∧ ⟦𝛃⟧) → ⟦𝛂⟧)›)
+	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ and ⟦𝛃⟧), then ⟦𝛂⟧.
+	Example: for `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹(⟦φ⟧ ∧ ¬⟦ψ⟧) → ⟦φ⟧›`.
+A4	Second projection of a conjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ∧ ⟦𝛃⟧) → ⟦𝛃⟧)›)
+	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ and ⟦𝛃⟧), then ⟦𝛃⟧.
+	Example: for `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹(⟦φ⟧ ∧ ¬⟦ψ⟧) → ¬⟦ψ⟧›`.
+A5	Conjunction introduction as an implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛃⟧ → (⟦𝛂⟧ ∧ ⟦𝛃⟧)))›)
+	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (if ⟦𝛃⟧, then (⟦𝛂⟧ and ⟦𝛃⟧)).
+	Example: for `φ` as 𝛂 and `‹¬⟦ψ⟧›` as 𝛃 the instance is `‹⟦φ⟧ → (¬⟦ψ⟧ → (⟦φ⟧ ∧ ¬⟦ψ⟧))›`.
+A6	Left injection into a disjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛂⟧ → (⟦𝛂⟧ ∨ ⟦𝛃⟧))›)
+	For all formulas 𝛂 and 𝛃: if ⟦𝛂⟧, then (⟦𝛂⟧ or ⟦𝛃⟧).
+	Example: for `φ` as 𝛂 and `‹¬⟦φ⟧›` as 𝛃 the instance is `‹⟦φ⟧ → (⟦φ⟧ ∨ ¬⟦φ⟧)›`.
+A7	Right injection into a disjunction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (⟦𝛃⟧ → (⟦𝛂⟧ ∨ ⟦𝛃⟧))›)
+	For all formulas 𝛂 and 𝛃: if ⟦𝛃⟧, then (⟦𝛂⟧ or ⟦𝛃⟧).
+	Example: for `φ` as 𝛂 and `‹¬⟦φ⟧›` as 𝛃 the instance is `‹¬⟦φ⟧ → (⟦φ⟧ ∨ ¬⟦φ⟧)›`.
+A8	Disjunction elimination as an implication	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ∀(𝛄:Fm) ((⟦𝛂⟧ → ⟦𝛄⟧) → ((⟦𝛃⟧ → ⟦𝛄⟧) → ((⟦𝛂⟧ ∨ ⟦𝛃⟧) → ⟦𝛄⟧)))›)
+	For all formulas 𝛂, 𝛃 and 𝛄: if (if ⟦𝛂⟧, then ⟦𝛄⟧), then (if (if ⟦𝛃⟧, then ⟦𝛄⟧), then (if (⟦𝛂⟧ or ⟦𝛃⟧), then ⟦𝛄⟧)).
+A9	Contradiction from a formula and its negation	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (¬⟦𝛂⟧ → (⟦𝛂⟧ → ⊥))›)
+	For every formula 𝛂: if not ⟦𝛂⟧, then (if ⟦𝛂⟧, then ⊥).
+A10	Negation by contradictory consequences	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ → ⟦𝛃⟧) → ((⟦𝛂⟧ → ¬⟦𝛃⟧) → ¬⟦𝛂⟧))›)
+	For all formulas 𝛂 and 𝛃: if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if (if ⟦𝛂⟧, then not ⟦𝛃⟧), then not ⟦𝛂⟧).
+A11	Eliminate falsity	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (⊥ → ⟦𝛂⟧)›)
+	For every formula 𝛂: if ⊥, then ⟦𝛂⟧.
+A12	Excluded middle	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (⟦𝛂⟧ ∨ ¬⟦𝛂⟧)›)
+	For every formula 𝛂: ⟦𝛂⟧ or not ⟦𝛂⟧.
+A13	Truth	(ℱ, [] ⊢ ‹⊤›)
+	⊤ holds.
+ComprElimAx	A member satisfies the formula	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀x ((x ∈ {x | ⟦𝛗⟧}) → ⟦𝛗⟧)›)
+	For every formula 𝛗 and every class `x`: if `x` is an element of the class `{x | ⟦𝛗⟧}`, then ⟦𝛗⟧.
+	The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
+ComprIntroAx	A set that satisfies the formula is a member	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ∀x (isSet(x) → (⟦𝛗⟧ → (x ∈ {x | ⟦𝛗⟧})))›)
+	For every formula 𝛗 and every class `x`: if `x` is a set, then (if ⟦𝛗⟧, then `x` is an element of the class `{x | ⟦𝛗⟧}`).
+	The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
+EpsIndAx	Membership induction	(ℱ, [] ⊢ ‹∀X ((𝒫(X) ⊆ X) → (V ⊆ X))›)
+	For every class `X`: if every subset of `X` is an element of `X`, then every set is an element of `X`.
+PowSetAx	Power set	(ℱ, [] ⊢ ‹∀X (isSet(X) → isSet(𝒫(X)))›)
+	For every class `X`: if `X` is a set, then its power class `𝒫(X)` is a set.
+IffFwd	Biconditional elimination, forward	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛃⟧))›)
+	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ if and only if ⟦𝛃⟧), then (if ⟦𝛂⟧, then ⟦𝛃⟧).
+IffBwd	Biconditional elimination, backward	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛃⟧ → ⟦𝛂⟧))›)
+	For all formulas 𝛂 and 𝛃: if (⟦𝛂⟧ if and only if ⟦𝛃⟧), then (if ⟦𝛃⟧, then ⟦𝛂⟧).
+IffIntro	Biconditional introduction	(ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ → ⟦𝛃⟧) → ((⟦𝛃⟧ → ⟦𝛂⟧) → (⟦𝛂⟧ ↔ ⟦𝛃⟧)))›)
+	For all formulas 𝛂 and 𝛃: if (if ⟦𝛂⟧, then ⟦𝛃⟧), then (if (if ⟦𝛃⟧, then ⟦𝛂⟧), then (⟦𝛂⟧ if and only if ⟦𝛃⟧)).
+EqElemAx	Substitute equal elements	(ℱ, [] ⊢ ‹∀X ∀Y ∀W ((X = Y) → ((X ∈ W) → (Y ∈ W)))›)
+	For all classes `X`, `Y` and `W`: if `X = Y`, then (if `X` is an element of `W`, then `Y` is an element of `W`).
+HeredityAx	Subclasses of sets are sets	(ℱ, [] ⊢ ‹∀A ∀B (((A ⊆ B) ∧ isSet(B)) → isSet(A))›)
+	For all classes `A` and `B`: if (`A` is a subclass of `B` and `B` is a set), then `A` is a set.
+SizeLimElimAx	A set is smaller than V	(ℱ, [] ⊢ ‹∀X ((X ∈ V) → (|X| < |V|))›)
+	For every class `X`: if `X` is an element of `V`, then the cardinality of `X` is smaller than the cardinality of `V`.
+SizeLimIntroAx	A class smaller than V is a set	(ℱ, [] ⊢ ‹∀X ((|X| < |V|) → (X ∈ V))›)
+	For every class `X`: if the cardinality of `X` is smaller than the cardinality of `V`, then `X` is an element of `V`.
+PairSetAx	Sethood of an unordered pair	(ℱ, [] ⊢ ‹∀A ∀B ((isSet(A) ∧ isSet(B)) → isSet({A,B}))›)
+	For all classes `A` and `B`: if (`A` is a set and `B` is a set), then the class `{A,B}` is a set.
+OmegaSetAx	Sethood of the natural numbers	(ℱ, [] ⊢ ‹isSet(ω)›)
+	The class ω of the natural numbers is a set.
+TarskiAx	Tarski’s universe axiom	(ℱ, [] ⊢ ‹∀x (isSet(x) → (∃u (isUniverse(u) ∧ (x ∈ u))))›)
+	For every class `x`: if `x` is a set, then there is a class `u` such that (`u` is a universe and `x` is an element of `u`).
+	A universe is a set by its definition.
+EpsChoiceAx	Choose a satisfying set	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ((∃x (isSet(x) ∧ ⟦𝛗⟧)) → ((εx.⟦𝛗⟧) ∈ {x | ⟦𝛗⟧}))›)
+	For every formula 𝛗: if there is a set `x` such that ⟦𝛗⟧, then the class `εx.⟦𝛗⟧` is an element of the class `{x | ⟦𝛗⟧}`.
+	The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
+EpsClassAx	Choose a satisfying class	(ℱ, [] ⊢ ‹∀(𝛗:Fm) ((∃x ⟦𝛗⟧) → ⟦𝛗⟧(|ϵx.⟦𝛗⟧/x|))›)
+	For every formula 𝛗: if there is a class `x` such that ⟦𝛗⟧, then ⟦𝛗⟧ holds with the class `ϵx.⟦𝛗⟧` for `x`.
+	This class need not be a set.
+	The axiom is shown for the variable `x`; its argument may be any variable except 𝛗.
+	Example: for `‹x ⊆ V›` as 𝛗 the instance is `‹(∃x (x ⊆ V)) → (x ⊆ V)(|ϵx.(x ⊆ V)/x|)›`.
+EncAx	Code of a former	(ℱ, [] ⊢ ‹∀(𝛂:Fm) (Enc(‹¬⟦𝛂⟧›) = (set2, Enc(𝛂)))›), (ℱ, [] ⊢ ‹∀(𝛂:Fm) ∀(𝛃:Fm) (Enc(‹⟦𝛂⟧ → ⟦𝛃⟧›) = (set3, (Enc(𝛂), Enc(𝛃))))›), (ℱ, [] ⊢ ‹∀(𝛂:Fm) (Enc(‹∀x ⟦𝛂⟧›) = (set10, (Enc(‹x›), Enc(𝛂))))›), …
+	There is one axiom for each former; three are shown.
+	A former is a sign that builds a formula or a class term from its parts.
+	For an object-level formula or class term `e`, Enc(`e`) is a set, the code of `e`.
+	The axiom of a former says that the code of an expression built by it is the ordered pair of a numeral, the tag of the former, and the codes of the parts.
+	The parts of a conjunction of at least one formula are the first formula and the conjunction of the others; the parts of a disjunction are formed in the same way.
+	The code of a name is the list of its bits.
+	The axiom of a binder has the bound variable as an argument, and the axiom of a defined symbol has its definition.
+	Example: the code of the formula `‹¬⊥›` is `(set2, (set0, ∅))`.
