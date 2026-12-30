@@ -32,27 +32,40 @@ Schema class_operator_at (T : prop) (h : (EqualityPremises T)) (D : (LargeType 0
      (classOf T D S E (phi x) d)) :=
   (lift_unary T h D S E v phi f x a d) ;
 # the same for a group that is given by its parts
-Schema built_maps_vectors (Z : ComplexField) (D : (LargeType 0)) (S : (Predicate D)) (A : (LargeType 0))
-  (plus(p : A) (q : A) : A) (null : A) (minus(p : A) : A) (laws : (GroupLaws A plus null minus))
-  (m(c : (el (additive (cf_ring Z)))) (p : A) : A) (R(x : D) (p : A) : prop) (phi(x : D) : D) (F(p : A) : A)
-  (k(x : D) (a : (S x)) (p : A) (u : (R x p)) : (R (phi x) (F p))) :
-  (MapsVectors D S (mkAbelianGroup A plus null minus laws) (fn (x : D) => (fn (p : A) => (R x p)))
-     (fn (x : D) => (phi x)) (fn (p : A) => (F p))) :=
-  (fn (x : D) =>
-     (fn (a : (S x)) =>
-        (fn (p : (el (mkAbelianGroup A plus null minus laws))) =>
-           (fn (u : (((fn (x : D) => (fn (p : A) => (R x p))) x) p)) => (k x a p u))))) ;
-Schema class_maps_vectors (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0))
-  (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E))
-  (add : (Pi (x : D) -> (Pi (y : D) -> D))) (zero : D) (neg : (Pi (x : D) -> D))
-  (w : (IsGroupUpTo D S E add zero neg)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi)) :
-  (MapsVectors D S (classGroup T h D S E v add zero neg w)
-     (fn (x : D) => (fn (p : (ClassesOf T D S E)) => (IsClassAt T D S E x p))) phi
-     (classOperator T h D S E v add zero neg w phi f)) :=
-  (built_maps_vectors Z D S (ClassesOf T D S E) (p. q. (liftBinary T h D S E v add (fst (fst w)) p q))
-     (classOf T D S E zero (fst (snd w))) (p. (liftUnary T h D S E v neg (snd (fst w)) p))
-     (class_group_laws T h D S E v add zero neg w) (c. p. p) (x. p. (IsClassAt T D S E x p)) (x. (phi x))
-     (p. (liftUnary T h D S E v phi f p)) (x. a. p. u. (class_at_map T h D S E v phi f x a p u))) ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema built_maps_vectors (D : Large) (S : Predicate D) (A : Large) (plus(p : A)(q : A) : A) (null : A)
+    (minus(p : A) : A) (laws : GroupLaws A plus null minus) (m(c : el (additive (cf_ring Z)))(p : A) : A)
+    (R(x : D)(p : A) : prop) (phi(x : D) : D) (F(p : A) : A) (k(x : D)(a : S x)(p : A)(u : R x p) : R (phi x) (F p))
+    : MapsVectors D S (mkAbelianGroup A plus null minus laws) (fn (x : D) (p : A) => R x p) (fn (x : D) => phi x) (fn (p : A) => F p) :=
+  (fn (x : D) (a : S x) (p : el (mkAbelianGroup A plus null minus laws)) (u : ((fn (x : D) (p : A) => R x p) x) p) =>
+    k x a p u) ;
+
+End ;
+Section (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema class_maps_vectors (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predicate D))
+    (v : IsEquivalenceOn D S E) (add : (Pi (x y : D) -> D)) (zero : D) (neg : (Pi (x : D) -> D))
+    (w : IsGroupUpTo D S E add zero neg) (phi : (Pi (x : D) -> D)) (f : IsUnaryOn D S E phi)
+    : MapsVectors D S (classGroup T h D S E v add zero neg w)
+      (fn (x : D) (p : ClassesOf T D S E) => IsClassAt T D S E x p) phi
+      (classOperator T h D S E v add zero neg w phi f) :=
+  (built_maps_vectors Z D S (ClassesOf T D S E)
+    (p. q. liftBinary T h D S E v add (fst (fst w)) p q)
+    (classOf T D S E zero (fst (snd w)))
+    (p. liftUnary T h D S E v neg (snd (fst w)) p)
+    (class_group_laws T h D S E v add zero neg w)
+    (c. p. p)
+    (x. p. IsClassAt T D S E x p)
+    (x. phi x)
+    (p. liftUnary T h D S E v phi f p)
+    (x. a. p. u. class_at_map T h D S E v phi f x a p u)) ;
+
+End ;
 
 Section (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType 0)) (S : (Predicate D))
   (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (add : (Pi (x : D) -> (Pi (y : D) -> D)))
