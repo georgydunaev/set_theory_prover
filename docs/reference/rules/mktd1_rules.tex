@@ -17,6 +17,7 @@
 \newtheorem{definition}{Definition}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
 \newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
@@ -47,8 +48,8 @@ This document states the derivation rules of MKTD1A, whose judgement is the sequ
 They are structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
 whose instances are guarded by stratification and by restriction R, the core axioms of Morse--Kelley class theory and
 of Tarski universes, extension axioms, rules for definitions and binder definitions, citations of named
-theorems, and rules for theory transfer and reflection. Section~\ref{sec:conservativity} is also about the syntactic
-eliminability of conditionals and the syntactic conservativity of registered definitions. The expression grammar is defined in
+theorems, and rules for theory transfer and reflection. Section~\ref{sec:conservativity} also proves that registered
+definitions, the conditional, $\mathsf{let}$ and explicit substitution are conservative and can be eliminated. The expression grammar is defined in
 \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and semantic structures in
 \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \end{abstract}
@@ -366,31 +367,130 @@ see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_condit
 \indexentry{thm_dependent_conditional_true}, \indexentry{thm_dependent_conditional_false}).
 \end{proof}
 
-\begin{theorem}[Syntactic conservativity of checked definitions]
-Let $\T_0$ be the base calculus without defined symbols and $\T_1$ its extension by definitions of
-forms 1--5 accepted by \code{PedestalDefinitions}. Consider only formulas without quotations, variables
-for codes, $\varepsilon$ and explicit substitution, and derivations in which all formulas are of this
-kind; they do not use $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates. For these, $\T_1$
-is a conservative extension of $\T_0$, and every formula $e$ of $\T_1$ has a $\T_0$-translation $e^*$
-such that $\T_1$ derives $e\leftrightarrow e^*$.
+\paragraph{Plain formulas and plain derivations.}
+The two theorems below are about the following part of the core. A formula or class term is \emph{plain} if it has no
+$\Holds$, no $\mathsf{Enc}$, no syntactic predicate ($\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV}$) and
+no $\epsilon$; its only syntax variables are formula variables $\alpha$, which occur only as $\aq{\alpha}$, free or bound by
+$\forall(\alpha{:}\Fm)$ or $\exists(\alpha{:}\Fm)$; every other binder binds a variable of type $\Class$; and the value $t$ in
+$\mathsf{let}\ x=t\ \mathsf{in}\ e$ and $e\llparenthesis t/x\rrparenthesis$ is a class term. The formula variables are needed because the axioms are
+closed by $\forall(\alpha{:}\Fm)$. A derivation is \emph{plain here} if all its formulas are plain, its instances of formula variables are
+variables or $\q{\psi}$ with $\psi$ plain, and it does not use $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{ReflDec}$, $\proofctor{EncAx}$ or
+$\proofctor{EpsClassAx}$. Citations and aliases are expanded.
+
+The derivations that the proofs construct belong to the calculus with exact freeness and substitution of the models paper (paragraph ``The
+calculus consulted by $\Holds(\T,\cdot)$''). It contains every derivation of the pedestal, so consistency passes from it to the pedestal.
+A translation can make two formulas of a context equal. Then a rule that removes or
+replaces a formula acts on more copies than before; the paragraph on context change there restores the context.
+
+\begin{lemma}[Leibniz and renaming]\label{lem:leibniz}
+Let $e$ be a plain formula or class term without $\aq{\alpha}$, $\mathsf{let}$ and explicit substitution.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item Suppose that $x$ is not free inside an $\varepsilon$-term of $e$, also after the defined symbols are unfolded. If $e[t/x]$ is
+      defined, the core proves $x=t\to(e\leftrightarrow e[t/x])$, or $x=t\to e=e[t/x]$ if $e$ is a class term.
+\item If $e$ has no $\varepsilon$, also after unfolding, and $e'$ is $e$ with bound variables renamed, the core proves
+      $e\leftrightarrow e'$, or $e=e'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) is the theorem on Leibniz equality in
+\sitelink{papers/mktd1/equality_and_definitions.pdf}{\emph{Equality, Definitions and Constants in MKTD1A}}, proved by recursion on $e$. An
+$\varepsilon$-term in which $x$ is not free is the same term on both sides, so the recursion ends there.
+(b) Induction on $e$. For $\forall x.\varphi$ and $\forall y.\varphi[y/x]$ instantiate one with a fresh variable and generalize, and in the same way for
+$\exists$. For $\{x\mid\varphi\}$ use comprehension and extensionality. Equal parts may be exchanged by~(a).
+\end{proof}
+
+\begin{theorem}[Explicit substitution and let are conservative]\label{thm:let}
+Let $\mathcal C_1$ be the core, and $\mathcal C_0$ the core without $\mathsf{let}$, without explicit substitution and without the axioms $\proofctor{SigmaAx}$,
+$\proofctor{SigmaClassAx}$, $\proofctor{ZetaAx}$, $\proofctor{ZetaClassAx}$. Let $S$ have a plain derivation in $\mathcal C_1$ such that,
+in each use of $\proofctor{SigmaAx}$ or $\proofctor{SigmaClassAx}$ for $e\llparenthesis t/x\rrparenthesis$, the variable $x$ is not free inside an
+$\varepsilon$-term of $e$, also after the defined symbols are unfolded.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item $\mathcal C_0$ derives a translation $S^\circ$ of $S$, and $S^\circ=S$ if $S$ contains neither $\mathsf{let}$ nor explicit substitution. (If the
+      right side $\delta$ of a definition contains one of them, the definition in $\mathcal C_0$ has the right side $\delta^\circ$.)
+\item For a plain $e$ without $\aq{\alpha}$ and without $\varepsilon$, also after unfolding, $\mathcal C_1$ proves $e\leftrightarrow e^\circ$, or $e=e^\circ$ if $e$
+      is a class term.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{The translation.} Choose two reserved variable names $y$, $z$ that occur nowhere in the derivation and in the definitions it uses.
+Let $(\cdot)^\circ$ commute with every constructor except
+\begin{align*}
+(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)^\circ=(\varphi\llparenthesis t/x\rrparenthesis)^\circ
+  &= \exists y\,(y=t^\circ\wedge\exists x\,(x=y\wedge\varphi^\circ)),\\
+(\mathsf{let}\ x=t\ \mathsf{in}\ A)^\circ=(A\llparenthesis t/x\rrparenthesis)^\circ
+  &= \{z\mid\exists y\,(y=t^\circ\wedge\exists x\,(x=y\wedge z\in A^\circ))\}.
+\end{align*}
+The outer quantifier is there because $x$ may be free in $t$: in $\mathsf{let}$ and explicit substitution $x$ is bound in the body and not in the value.
+
+\emph{Properties.} (1) $e$ and $e^\circ$ have the same free variables, since $y$ and $z$ are not free in any $\varphi^\circ$, $A^\circ$, $t^\circ$.
+(2) If the pedestal computes $e[o/v]$ for a class term $o$, then $(e[o/v])^\circ=e^\circ[o^\circ/v]$, literally. For
+$e=\varphi\llparenthesis t/x\rrparenthesis$ and $v\ne x$ the pedestal gives $\varphi[o/v]\llparenthesis t[o/v]/x\rrparenthesis$, and refuses if this captures a free $x$
+of $o$; for $v=x$ it substitutes in $t$ only. The right side of the translation behaves in the same way, because $y$ and $z$ are not free in $o^\circ$.
+The other cases are immediate. (3) $(e[\q{\psi}/\alpha])^\circ=e^\circ[\q{\psi^\circ}/\alpha]$. The new binders of $y$ and $z$ around $\aq{\alpha}$ capture
+nothing, since these names do not occur in $\psi$, and the binder of $x$ captures $x$ on both sides.
+
+\emph{Rules.} The structural and propositional rules are schemata in formulas, and $(\cdot)^\circ$ commutes with the connectives. For the quantifier rules
+use (1) for the eigenvariable, (2) and (3) for the instance; $o^\circ$ and $\q{\psi^\circ}$ satisfy the instance guard if $o$ and $\q{\psi}$ do, because $y$ and $z$ are not free in them.
+$\proofctor{InT}$ changes only the theory. The axioms of the core other than the four about $\mathsf{let}$ and explicit substitution contain neither, so they are their own translations.
+A checked definition with right side $\delta$ goes to the one with $\delta^\circ$, which passes the same checks by~(1). $\proofctor{IfDef}$ and
+$\proofctor{BinderDef}$ go to instances of the same rules at $\varphi^\circ$, $A^\circ$, $B^\circ$, by~(1) and~(2).
+
+\emph{$\proofctor{ZetaAx}$.} The translation is the closure under $\forall(\varphi{:}\Fm)\,\forall t$ of
+$\exists y\,(y=t\wedge\exists x\,(x=y\wedge\aq{\varphi}))\leftrightarrow\exists x\,(x=t\wedge\aq{\varphi})$, with $t$ a variable other than $x$. From left to right use transitivity of
+equality, with $x$ itself as the eigenvariable, so that $\aq{\varphi}$ is not changed. From right to left take $t$ for $y$.
+
+\emph{$\proofctor{ZetaClassAx}$.} Here $x$ is not free in $t$. By comprehension a set $u$ belongs to the left side iff
+$\exists y\,(y=t^\circ\wedge\exists x\,(x=y\wedge u\in A^\circ))$ and to the right side iff $\exists x\,(x=t^\circ\wedge u\in A^\circ)$. These are equivalent as before, and extensionality gives the equation.
+
+\emph{$\proofctor{SigmaAx}$.} By~(2) the translation is $\exists y\,(y=t^\circ\wedge\exists x\,(x=y\wedge\varphi^\circ))\leftrightarrow\varphi^\circ[t^\circ/x]$. From left to right,
+$x=t^\circ$ and $\varphi^\circ$ give $\varphi^\circ[t^\circ/x]$ by Lemma~\ref{lem:leibniz}(a). From right to left let $w$ be a new variable. If
+$w=t^\circ$ and $\varphi^\circ[t^\circ/x]$, then $\varphi^\circ[w/x]$ by the same lemma, so $\exists x\,(x=w\wedge\varphi^\circ)$, and $w$ is a value for $y$. Now
+generalize over $w$ and take $t^\circ$ for $w$; no binder of $x$ stands around $w$ then, so nothing is captured. The definitions have no $\mathsf{let}$ here, and
+$x$ is not free inside an $\varepsilon$-term of $\varphi^\circ$, because the translation adds no such term. $\proofctor{SigmaClassAx}$ follows in the same way for the formula $u\in A$, by comprehension and
+extensionality. This proves~(a).
+
+(b) For a variable $w$ that does not occur in $\varphi$, $\proofctor{ZetaAx}$ gives
+$(\mathsf{let}\ x=w\ \mathsf{in}\ \varphi)\leftrightarrow\exists x\,(x=w\wedge\varphi)$, and $\proofctor{SigmaAx}$ gives
+$\varphi\llparenthesis w/x\rrparenthesis\leftrightarrow\varphi[w/x]$. In both cases the left side is equivalent to $\exists y\,(y=w\wedge\exists x\,(x=y\wedge\varphi))$. Generalize over $w$ and
+take $t$ for $w$: $w$ stands only in the place of the value, so this is no capture, also when $x$ is free in $t$. The class terms are treated in the same way with
+$\proofctor{ZetaClassAx}$ and $\proofctor{SigmaClassAx}$. Now replace the parts of $\varphi$ and $t$ by their translations, by induction and Lemma~\ref{lem:leibniz}; connectives,
+quantifiers and comprehension preserve equivalences.
+\end{proof}
+
+Part~(a) allows $\varepsilon$ everywhere for $\mathsf{let}$. The condition for explicit substitution is there because Lemma~\ref{lem:leibniz}(a) fails to give
+$x=t\to\varepsilon v.\psi=\varepsilon v.\psi[t/x]$: nothing in the core says that $\varepsilon$ has equal values for equivalent formulas. If it is derived in
+$\mathcal C_0$ that $t^\circ$ is a set, the condition is not needed, since equal sets belong to the same classes $\{x\mid\varphi^\circ\}$. For the remaining case,
+$x$ free in an $\varepsilon$-term and $t$ possibly a proper class, we claim no conservativity here; its soundness is proved in the models paper.
+
+\begin{theorem}[Syntactic conservativity of checked definitions]\label{thm:definitions}
+Let $\mathcal C_0$ be as in Theorem~\ref{thm:let}, and let $\mathcal B$ be $\mathcal C_0$ without defined symbols, so that $\mathcal C_0$ is the extension of $\mathcal B$ by definitions of
+forms 1--5 accepted by \code{PedestalDefinitions}. Consider plain derivations without $\varepsilon$, also after unfolding. For these, $\mathcal C_0$
+is a conservative extension of $\mathcal B$, and every plain formula $e$ of $\mathcal C_0$ has a translation $e^*$ into $\mathcal B$
+such that $\mathcal C_0$ derives $e\leftrightarrow e^*$.
 \end{theorem}
 \begin{proof}
 Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by comprehension (\indexentry{thm_class_comprehension}) and
 extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{isIndClass}(q)\to z\in q)$ at
 $q=V$); forms~4 and~5 are instances of forms~1 and~2 parameterized by an object-level formula.
-Define $e^*$ by replacing, innermost first, every defined head by its definiens
-with capture-avoiding substitution. Termination follows from the strict registration order
-(acyclicity), and capture-freeness from closedness of each definiens outside its parameters. Then
-$e^*=e$ for $e$ in $\T_0$; $(\cdot)^*$ commutes with capture-avoiding substitution on object-level
-syntax; the translation of every defining axiom is either a propositional tautology or an instance
+Define $e^*$ by replacing, innermost first, every defined head by its definiens, whose bound variables get reserved names that
+occur nowhere in the derivation. So nothing is captured, not even an object variable of a code put for $\aq{\alpha}$ in an argument.
+Termination follows from the strict registration order
+(acyclicity). Then
+$e^*=e$ for $e$ in $\mathcal B$; $(\cdot)^*$ commutes with substitution of class terms and of codes; the translation of every defining axiom is, up to
+the names of bound variables (Lemma~\ref{lem:leibniz}(b)), a propositional tautology or an instance
 of comprehension (\indexentry{thm_class_comprehension}) and extensionality; and every other axiom and inference rule used in these
-derivations is closed under $(\cdot)^*$. Induction on $\T_1$-derivations yields $\T_0\vdash S^*$ whenever
-$\T_1\vdash S$, establishing conservativity; unfolding the defining equivalences in $\T_1$ derives
+derivations is closed under $(\cdot)^*$. Induction on derivations yields $\mathcal B\vdash S^*$ whenever
+$\mathcal C_0\vdash S$, establishing conservativity; unfolding the defining equivalences in $\mathcal C_0$ derives
 $e\leftrightarrow e^*$.
 \end{proof}
-The proof does not extend to $\proofctor{Omnis}$. From a derivation of $u$ this rule gives a statement
-about the text of $u$, and the translated derivation gives the statement about the text of $u^*$, which
-is another statement if $u$ contains a defined symbol. For derivations with quotations we claim no
+
+\begin{corollary}
+If the core derives $S$ by a plain derivation without $\varepsilon$, also after unfolding, then $\mathcal B$ derives $(S^\circ)^*$. This is $S$ itself if $S$ has no defined symbol, no
+$\mathsf{let}$ and no explicit substitution. So the definition mechanisms of the core prove nothing new about membership.
+\end{corollary}
+The proofs do not extend to $\proofctor{Omnis}$. From a derivation of $u$ this rule gives a statement
+about the text of $u$, and the translated derivation gives the statement about the text of $u^*$ or $u^\circ$, which
+is another statement if $u$ contains a defined symbol, a $\mathsf{let}$ or an explicit substitution. For derivations with quotations we claim no
 conservativity here; their soundness is the subject of the models paper. More details are in
 \sitelink{papers/mktd1/equality_and_definitions.pdf}{\emph{Equality, Definitions and Constants in MKTD1A}}.
 
