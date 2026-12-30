@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/class_of_ordinals.ML";
+use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/library/power_and_union_members.ML";
 # No class is a member of itself; ON and V are proper.
 section "Proper classes";

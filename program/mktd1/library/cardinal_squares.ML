@@ -15,7 +15,7 @@ local
     let val (t,a) = dest_in (concl member)
     in use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [a,t]) (at onA member)) member end
   fun inOn onA member =
-    let val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
+    let val onTrans = fwd (unf def_transitive_class_cert [on]) (Mktd1Reader.theorem "lem_ordinals_transitive")
         val (_,a) = dest_in (concl member)
     in subE (use (allE (at onTrans member) [a]) (at onA member)) member end
 in

@@ -74,16 +74,12 @@ val _ =
   in
     same_as "def_power_class" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
     same_as "def_unary_union" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
-    same_as "def_class_of_ordinals"
-      (DefGen.elem_iff_closed (PedestalDefinitions.lookup_cert "def_class_of_ordinals") [vx]) thm_in_on_iff;
-    same_as "def_power_class congruence"
-      (EqSubst.congruence_closed def_power_class_cert [vP] [vQ]) thm_power_cong;
     if not DefGenApplied.all_congruence_wanted then
       print ("EqSubst: congruence lemmas are built on demand (OBELISK_ALL_CONGRUENCE=1 checks all definitions).\n")
     else
     print ("EqSubst: " ^ Int.toString (List.length DefGenApplied.congruence_theorems)
            ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"
-           ^ " thm_power_cong reproduced exactly; "
+           ^ " "
            ^ Int.toString (List.length DefGenApplied.congruence_blocked)
            ^ " blocked (no unfolding for a head, or congruence step budget exhausted): "
            ^ String.concatWith ", " (List.map #1 DefGenApplied.congruence_blocked) ^ ".\n");

@@ -5,6 +5,7 @@ use "mktd1/library/indexed_unions.ML";
 use "mktd1/library/stage_laws.ML";
 use "mktd1/theories/universe_is_a_stage.mktd1";
 use "mktd1/library/set_images.ML";
+use "mktd1/library/universe_projections.ML";
 local
   open GlobVar ThmWithPrf SeqKit SeqKit.Steps
   fun pow t = EInject (CHPower t)
@@ -100,7 +101,7 @@ local
     (* V(x) = U {P(V(b)) | b in x}: each P(V(b)) is in u, and u is closed under indexed unions *)
     fun step x member smaller = let
       val both = andE2 (fwd (elem def_bininter_cert [u,on] x) member)
-      val ord = use (allE thm_in_on_to_ordinal [x]) (andE2 both)
+      val ord = use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [x]) (andE2 both)
       val law = use (allE (lift (gl_of member) laws) [x]) ord
     in indexedValues u closed (andE1 both) law (pow o app f) (fn bIn => powerIn u powerful (smaller bIn)) end
   in allI vF (allI vU (impI (boundByInduction u f k trans step))) end
@@ -121,7 +122,7 @@ local
         val ry = app r y
         val ord = use (allE (andE1 laws) [y]) (in_set yIn)
         val tr = andE1 (fwd (unf def_ordinal_class_cert [ry]) ord)
-        val bound = use (allE thm_transitive_successor_sub_power [ry]) tr
+        val bound = use (allE (Mktd1Reader.theorem "thm_transitive_successor_sub_power") [ry]) tr
         (* ry + 1 c= P(ry), so ry + 1 is in P(P(ry)), a member of u *)
         val powerRank = powerIn u powerful (smaller yIn)
         val succSet = use (allE (HeredityAx (vA) (vB)) [succ ry,pow ry])

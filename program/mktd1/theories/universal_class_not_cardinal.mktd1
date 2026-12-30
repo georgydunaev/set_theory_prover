@@ -1,7 +1,8 @@
 theory MKTD1A;
-use "mktd1/library/empty_set.ML";
-use "mktd1/library/ordinal_successor.ML";
-use "mktd1/library/binary_intersection.ML";
+use "mktd1/theories/empty_set.mktd1";
+use "mktd1/theories/ordinal_successor.mktd1";
+use "mktd1/theories/binary_intersection.mktd1";
+use "mktd1/theories/class_of_ordinals.mktd1";
 # V is no cardinal: a cardinal is a class of ordinals, and the set {{0}} is no ordinal.
 section "V and cardinals";
 abbrevTerm One := {EmptySet};

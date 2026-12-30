@@ -14,7 +14,7 @@ local
   fun img f t = EInject (CHImage (f,t))
   fun proper t = EInject (HPProper t)
   fun ctxOf th = gl_of th
-  val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
+  val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")))
   fun inV m =
     let val (t,_) = dest_in (concl m)
     in use (allE thm_set_in_universal_class [t]) (in_set m) end
@@ -225,7 +225,7 @@ local
       val inter = case rhs of EInject e => #2 (valOf (destCHBinInter e)) | _ => err "cardinality"
       val eligible = case inter of EInject e => valOf (destCHInter e) | _ => err "ordinal bounds"
       val decomposed = rw (lift (ctxOf m) cardDef) (In z rhs) m
-      val parts = fwd (allE thm_in_bininter_iff [on,inter,z]) decomposed
+      val parts = fwd (allE (Mktd1Reader.theorem "lem_member_of_intersection") [on,inter,z]) decomposed
       fun notBelow aOn le =
         let val (a,_) = dest_in (concl aOn)
             val el = bwd (kappa_iff eligible a) (andI (in_set aOn) (andI aOn le))

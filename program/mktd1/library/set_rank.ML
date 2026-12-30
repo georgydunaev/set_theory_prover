@@ -276,7 +276,7 @@ in
     fun fromRank x m k =
       choose (citeLaw lem_member_of_rank_family [x,#1 (dest_in (concl m))] [m]) (fn y => fn info =>
         k y (andE1 info) (andE2 info))
-    val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
+    val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")))
     fun setSingleton s = use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [(valOf (setPart (concl s)))]) s
     val zv = DefGen.fresh_var ()
     val z = EVar zv
@@ -284,8 +284,8 @@ in
       let
         val U = cup (successors Q emp)
         val down = subI U emp zv (fromRank emp (hyp [In z U] (In z U)) (fn y => fn my => fn _ =>
-          botE (negE (lift (gl_of my) (allE thm_not_in_emptyset [y])) my) (In z emp)))
-      in eqTrans (rankEq setEmpty) (eqI down (allE thm_emptyset_subclass_all [U])) end
+          botE (negE (lift (gl_of my) (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [y])) my) (In z emp)))
+      in eqTrans (rankEq setEmpty) (eqI down (allE (Mktd1Reader.theorem "thm_empty_set_is_subclass") [U])) end
     val thm_set_rank_singleton = DefGen.verify "thm_set_rank_singleton" (generalize vy (fn y =>
       let
         val g = [Set y]

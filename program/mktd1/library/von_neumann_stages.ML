@@ -10,12 +10,13 @@ use "mktd1/library/stage_and_rank_graphs.ML";
 use "mktd1/library/von_neumann_step.ML";
 use "mktd1/theories/class_preuniverses.mktd1";
 use "mktd1/library/limit_recursion_approximation.ML";
+use "mktd1/theories/von_neumann_hierarchy.mktd1";
 (* A member of ON is a subclass of ON: ON is transitive. *)
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules
 in
   val thm_on_member_subclass = DefGen.verify "thm_on_member_subclass"
-    (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
+    (fwd (unf def_transitive_class_cert [on]) (Mktd1Reader.theorem "lem_ordinals_transitive"))
 end;
 
 (* Helpers shared with mktd1/library/set_rank.ML and mktd1/library/class_universe_stages.ML. *)
@@ -77,7 +78,7 @@ in
     in choose (andE2 (fwd (elem def_unary_union_cert [K] x) m)) k end
 
   (* Ordinals. *)
-  fun ordOf m = use (allE thm_in_on_to_ordinal [#1 (dest_in (concl m))]) m
+  fun ordOf m = use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [#1 (dest_in (concl m))]) m
   fun transOrd ord =
     let val b = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
@@ -104,7 +105,7 @@ in
         byCases (trichotomy ma mb) (fn l => orI1 (Sub b a) l) (fn e => orI2 (In a b) (eq_sub2 e))
           (fn r => orI2 (In a b) (inside r (lift (gl_of r) ma)))
       | _ => err "ordinals") | _ => err "ordinals")
-  val onInductive = andE2 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
+  val onInductive = andE2 (fwd (unf def_inductive_class_cert [on]) (Mktd1Reader.theorem "thm_ordinals_inductive"))
   fun succOn m = use (allE onInductive [#1 (dest_in (concl m))]) m
   val thm_in_own_successor = lawUnder "thm_in_own_successor" [va]
     (fn [a] => [EInject (HPSet a)] | _ => err "successor")
@@ -335,13 +336,13 @@ local
       val g = [ordP A]
       val ordA = hyp g (ordP A)
       val gs = Set A :: g
-      val small = orI1 (Eq A on) (use (allE thm_set_ord_to_in_on [A])
+      val small = orI1 (Eq A on) (use (allE (Mktd1Reader.theorem "lem_set_ordinal_in_ordinals") [A])
                     (andI (hyp gs (Set A)) (lift gs ordA)))
       val gp = Neg (Set A) :: g
       val large = hyp gp (Neg (Set A))
       fun memberOn m =
-        use (allE thm_set_ord_to_in_on [#1 (dest_in (concl m))])
-            (andI (in_set m) (use (allE thm_elem_of_ordinal_is_ordinal [A,#1 (dest_in (concl m))])
+        use (allE (Mktd1Reader.theorem "lem_set_ordinal_in_ordinals") [#1 (dest_in (concl m))])
+            (andI (in_set m) (use (allE (Mktd1Reader.theorem "lem_member_of_ordinal_is_ordinal") [A,#1 (dest_in (concl m))])
                                   (both ordA m)))
       val tv = DefGen.fresh_var () and zv = DefGen.fresh_var ()
       val t = EVar tv and z = EVar zv
@@ -388,7 +389,7 @@ local
           in andE1 (fwd (unf def_ordinal_class_cert [b]) (ordOf bOn)) end)))
       val ordS = bwd rule (andI transitive memberTransitive)
       val setS = use (allE thm_union_set_from_tarski [T]) (andE1 facts)
-    in renamed [vA] (allI Tv (impI (use (allE thm_set_ord_to_in_on [S]) (andI setS ordS)))) end
+    in renamed [vA] (allI Tv (impI (use (allE (Mktd1Reader.theorem "lem_set_ordinal_in_ordinals") [S]) (andI setS ordS)))) end
 in
   val lem_von_neumann_step_set = DefGen.verify "lem_von_neumann_step_set" stepSet
   val lem_restriction_domain = DefGen.verify "lem_restriction_domain" restrictionDomain
@@ -428,7 +429,7 @@ local
       val step2 = value (setInV Rset)
       val qDom = rw (eqSym Fdom) (Sub q (dom F)) (onSub mq)
       val domR = use (allE lem_restriction_domain [F,q]) (both Fcf qDom)
-      val onStage = allE thm_von_neumann_step_g_on_stage [Rq,F,q]
+      val onStage = allE (Mktd1Reader.theorem "lem_von_neumann_step_on_stage") [Rq,F,q]
       val (bv,body) = dest_fora (#2 (dest_and (#1 (dest_impl (concl onStage)))))
       val values = generalize bv (fn b =>
         let val mb = hyp (In b q :: gq) (In b q)

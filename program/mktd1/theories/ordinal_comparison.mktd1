@@ -1,7 +1,7 @@
 theory MKTD1A;
-use "mktd1/library/class_of_ordinals.ML";
+use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/theories/class_induction.mktd1";
-use "mktd1/library/binary_intersection.ML";
+use "mktd1/theories/binary_intersection.mktd1";
 # Two ordinals are comparable, and a nonempty class of ordinals has a least member.
 section "Comparison of ordinals";
 

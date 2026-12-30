@@ -26,7 +26,7 @@
   Bound-variable names matter: the pedestal compares formulas syntactically, not up to renaming.
 **)
 use "mktd1/library/class_injections.ML";
-use "mktd1/library/binary_intersection.ML";
+use "mktd1/theories/binary_intersection.mktd1";
 use "mktd1/library/omega_ordinal.ML";
 use "mktd1/theories/class_maps.mktd1";
 use "mktd1/library/ordered_pairs.ML";
@@ -43,13 +43,13 @@ local
 
 
   (* ---------------- omega and ON basics ---------------- *)
-  val th_ind_omega_unf = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
+  val th_ind_omega_unf = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
   val th_emp_in_omega = andE1 th_ind_omega_unf
   fun succ_in_omega thIn =
     let val (n, _) = dest_in (concl thIn)
     in mp (allE (lift (gl_of thIn) (andE2 th_ind_omega_unf)) [n]) thIn end
 
-  fun on_ord thIn = let val (t, _) = dest_in (concl thIn) in use (allE thm_in_on_to_ordinal [t]) thIn end
+  fun on_ord thIn = let val (t, _) = dest_in (concl thIn) in use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [t]) thIn end
   fun ord_tr thOrd = andE1 (fwd (unf def_ordinal_class_cert [concl_arg thOrd]) thOrd)
   and concl_arg th = case concl th of EInject f => (case destHPOrd f of SOME t => t | NONE => err "concl_arg") | _ => err "concl_arg"
   (* gl |- y in ON  ==>  gl |- forall B. (B in y --> B c= y) *)
@@ -61,9 +61,9 @@ local
     let
       val (y, _) = dest_in (concl thYx)
       val (x, _) = dest_in (concl thXon)
-      val th_ord_y = use (allE thm_elem_of_ordinal_is_ordinal [x, y]) (andI (on_ord thXon) thYx)
+      val th_ord_y = use (allE (Mktd1Reader.theorem "lem_member_of_ordinal_is_ordinal") [x, y]) (andI (on_ord thXon) thYx)
     in
-      use (allE thm_set_ord_to_in_on [y]) (andI (in_set thYx) th_ord_y)
+      use (allE (Mktd1Reader.theorem "lem_set_ordinal_in_ordinals") [y]) (andI (in_set thYx) th_ord_y)
     end
 
   (* successor membership *)
@@ -129,7 +129,7 @@ local
   val l1_base =
     let
       val gl = [Sub y emp, In y on]
-      val th = use (allE thm_subclass_emptyset_to_eq_emptyset [y]) (hyp gl (Sub y emp))
+      val th = use (allE (Mktd1Reader.theorem "lem_subclass_of_empty_set_is_empty") [y]) (hyp gl (Sub y emp))
     in
       allI vy (impI (impI (orI1 (In y emp) th)))
     end
@@ -310,7 +310,7 @@ local
             val th_set = inj_val_set (lift g th_inj) th_pd
             val th_in_img = img_intro f th_pX th_set
           in
-            negE (lift g (allE thm_not_in_emptyset [vof f p])) (subE (lift g th_img) th_in_img)
+            negE (lift g (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [vof f p])) (subE (lift g th_img) th_in_img)
           end)
     in
       allI vf (allI vX (negI th_bot))
@@ -724,7 +724,7 @@ local
       (* |omega| c= omega *)
       val g1 = [In z card_om]
       val th_z_rhs = rw (lift g1 th_cdef) (In z rhs) (hyp g1 (In z card_om))
-      val th_z_inter = andE2 (fwd (allE thm_in_bininter_iff [on, eInter, z]) th_z_rhs)
+      val th_z_inter = andE2 (fwd (allE (Mktd1Reader.theorem "lem_member_of_intersection") [on, eInter, z]) th_z_rhs)
       val th_all = andE2 (fwd inter_iff th_z_inter)
       val th_om_S = bwd (kappa_iff eS om) (andI (lift g1 (Thm.OmegaSetAx ())) (andI (lift g1 thm_3_63_omega_in_on) (lift g1 th_l4)))
       val th_sub1 = subI card_om om vz (mp (allE th_all [om]) th_om_S)
@@ -766,7 +766,7 @@ local
              botE th_bot (In z y)
            end)
       val th_z_inter2 = bwd inter_iff (andI (in_set th_zom) (allI vy (impI th_zy)))
-      val th_z_rhs2 = bwd (allE thm_in_bininter_iff [on, eInter, z]) (andI th_z_on th_z_inter2)
+      val th_z_rhs2 = bwd (allE (Mktd1Reader.theorem "lem_member_of_intersection") [on, eInter, z]) (andI th_z_on th_z_inter2)
       val th_z_card = rw (eqSym (lift g2 th_cdef)) (In z card_om) th_z_rhs2
       val th_sub2 = subI om card_om vz th_z_card
     in

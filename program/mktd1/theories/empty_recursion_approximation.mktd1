@@ -1,9 +1,10 @@
 theory MKTD1A;
 use "mktd1/library/class_definitions.ML";
-use "mktd1/library/empty_set.ML";
+use "mktd1/theories/empty_set.mktd1";
 use "mktd1/library/recursion_definitions.ML";
-use "mktd1/library/omega_inductive.ML";
+use "mktd1/theories/omega_inductive.mktd1";
 use "mktd1/theories/mktd1_reader.ML";
+use "mktd1/theories/class_of_ordinals.mktd1";
 # The empty graph is a recursion approximation on zero for every generator.
 section "Empty recursion approximation";
 
@@ -12,7 +13,7 @@ proof
   have nd : forall x. x in Dom(0) --> Bot proof
     take x; assume d : x in Dom(0);
     obtain y where m : (x, y) in 0 by andE2 (fwd (elem def_big_domain [0] [x]) d);
-    show Bot by negE (thm_not_in_emptyset [(x, y)]) m;
+    show Bot by negE (lem_empty_set_has_no_member [(x, y)]) m;
   qed;
   have c1 : forall x. x in Dom(0) --> 0(x) set --> exists! y. (x, y) in 0 proof
     take x; assume d : x in Dom(0);
@@ -24,7 +25,7 @@ proof
   qed;
   have c3 : forall z. z in 0 --> exists a b. a set /\ (b set /\ z = (a, b)) proof
     take z; assume m : z in 0;
-    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (thm_not_in_emptyset [z]) m);
+    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (lem_empty_set_has_no_member [z]) m);
   qed;
   have c4 : forall x. x in Dom(0) --> 0(x) set proof
     take x; assume d : x in Dom(0); show 0(x) set by botE (use (inst nd [x]) d);
@@ -36,7 +37,7 @@ proof
     take x; assume d : x in Dom(0); show x in 0 by botE (use (inst nd [x]) d);
   qed;
   have de : Dom(0) = 0 by eqI (subI s) (thm_empty_set_is_subclass [Dom(0)]);
-  have dOn : Dom(0) in ON by rewrite [eqSym de] (use (thm_set_ord_to_in_on [0]) (andI es thm_emptyset_is_ordinal));
+  have dOn : Dom(0) in ON by rewrite [eqSym de] (use (lem_set_ordinal_in_ordinals [0]) (andI es lem_empty_set_is_ordinal));
   take G;
   have law : forall B X. B in Dom(0) /\ X = Restrict(0, B) --> 0(B) = G(X) proof
     take B X; assume h : B in Dom(0) /\ X = Restrict(0, B);

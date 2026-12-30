@@ -34,7 +34,18 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "universal_class_not_cardinal": 7664,
                "universal_class_inductive": 2599,
                "universe_ordinals": 31115,
-               "universe_is_a_stage": 20699}
+               "universe_is_a_stage": 20699,
+               "empty_set": 4055,
+               "binary_intersection": 5350,
+               "class_of_ordinals": 6150,
+               "ordinal_successor": 26776,
+               "intensionality": 2168,
+               "omega_inductive": 3184,
+               "ordinals_inductive": 2771,
+               "recursion_coherence": 21674,
+               "recursion_coherence": 11705,
+               "von_neumann_hierarchy": 16382,
+               "union_closure": 13636}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

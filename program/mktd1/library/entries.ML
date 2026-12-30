@@ -3942,7 +3942,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_set_rank_graph",              set_rank_graph_def_entry),
   ("thm_universe_inter_on_is_ordinal",  universe_inter_on_ord_thm_entry),
   ("thm_universe_union_closed_from_indexed_union", universe_union_closed_from_indexed_union_thm_entry),
-  ("thm_transitive_successor_sub_power", checked_class_law "The successor of a transitive class is contained in its power class" thm_transitive_successor_sub_power),
+  ("thm_transitive_successor_sub_power", checked_class_law "The successor of a transitive class is contained in its power class" (Mktd1Reader.theorem "thm_transitive_successor_sub_power")),
   ("thm_von_neumann_stage_zero", checked_class_law "The von Neumann stage at zero is empty" thm_von_neumann_stage_zero),
   ("thm_von_neumann_stage_successor", checked_class_law "The von Neumann stage at a successor is the power class of the previous stage" thm_von_neumann_stage_successor),
   ("thm_von_neumann_stage_limit", checked_class_law "The von Neumann stage at a limit is the union of the earlier stages" thm_von_neumann_stage_limit),

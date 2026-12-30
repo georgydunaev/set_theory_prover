@@ -336,7 +336,7 @@ in
         (* |- its domain is a part of set(k+1), and it is single-valued *)
         fun isTable k =
           let
-            fun none m = botE (negE (at (allE thm_not_in_emptyset [subject m]) m) m)
+            fun none m = botE (negE (at (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [subject m]) m) m)
             val before_k = if k > 0 then isTable (k - 1) else
               andI (domainSub [] emp emp (fn m => none m (In (#1 (pairParts (subject m))) emp)))
                    (singleValuedI emp (fn (x,y,z) => suppose [] (And (In (pr (x,y)) emp) (In (pr (x,z)) emp)) (fn h => none (andE1 h) (Eq y z))))
@@ -430,7 +430,7 @@ in
     fun glOf facts = if null facts then [] else gl_of (hd facts)
     fun subset K prove = let val v = DefGen.fresh_var () in subI K dom v (prove (Ident Fau (In (EVar v) K))) end
     (* m : x in setk ==> x has a code term *)
-    fun memberIn 0 m = botE (negE (at (allE thm_not_in_emptyset [subject m]) m) (rw zero (In (subject m) emp) m)) (In (subject m) dom)
+    fun memberIn 0 m = botE (negE (at (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [subject m]) m) (rw zero (In (subject m) emp) m)) (In (subject m) dom)
       | memberIn k m =
           let val (x,a) = (subject m,num (k - 1))
               val m = rw (Thm.PedestalDef (List.nth (numeral_certs,k)) []) (In x (ord_succ_of a)) m
