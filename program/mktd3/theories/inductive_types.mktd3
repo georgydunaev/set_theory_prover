@@ -3,6 +3,14 @@ use "families.mktd3";
 
 section "Natural numbers, lists and trees encoded as W-types";
 
+type Sum;
+type Tree;
+type W;
+type SetSort;
+type Level;
+type SmallType;
+type LargeType;
+
 constant pst_proof_irrelevance : (Pi (P : Prop) (p q : P) -> (Id P p q));
 
 # Every u : Unit is Tt.
