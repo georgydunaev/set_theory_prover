@@ -195,7 +195,7 @@ val def_recursion_solution_cert : PedestalDefinitions.def_cert =
 
 (* [WHY] "TransfiniteApprox(G, f) /\ Dom(f) = A" was written out three times
    in thm_limit_recursion_approximation and twice in lem_recursion_approximation_glue (and once in thm_ordinal_recursion_approximation). ApproxOn(G, f, A)
-   reads "f is a G-approximation with domain A"; mktd1/library/limit_recursion_approximation.ML builds
+   reads "f is a G-approximation with domain A"; mktd1/theories/recursion_approximations.mktd1 builds
    its stages with it. *)
 fun fmApproxOn (G_t: Class.Expression, f_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (

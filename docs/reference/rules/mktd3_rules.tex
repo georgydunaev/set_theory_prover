@@ -43,12 +43,12 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the derivation rules of MKTD3: its Pure Type System sort structure across
-$\Prop$, $\LargeType i$ and $\Small n$, one-way small-to-large subsumption, signature telescope and
-declaration checking rules, bidirectional typing rules for dependent products, strong sums,
-inductive data types, W-types and $\Prop$-restricted identity transport, the conversion relation and
-fuel-bounded normalization discipline, syntactic preservation properties, the postulated global
-signature, and remaining syntactic implementation differences. Raw term syntax is specified in
+This document specifies the derivation rules of MKTD3. Its sorts
+$\Prop$, $\LargeType i$ and $\Small n$ have the structure of a pure type system, with a one-way subsumption from small to large. The document states the rules that check
+signatures and declarations, and the bidirectional typing rules for dependent products, strong sums,
+inductive data types, W-types and identity transport restricted to $\Prop$. Then come the conversion relation, with
+normalization bounded by fuel, syntactic preservation properties, the postulated global
+signature, and the remaining syntactic differences of the implementation. Raw term syntax is specified in
 \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and set-theoretic models in
 \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
 \end{abstract}
@@ -106,7 +106,7 @@ Checking against universe sorts adds two rules:
 \inferrule{C\vdash A\Rightarrow \Small m \\ i\in\mathbb N}
   {C\vdash A\Leftarrow \LargeType i}\ \text{(Small-to-Large)}
 \end{mathpar}
-Subsumption is strictly one-way: a large type never checks against $\Small n$. So
+Subsumption is one-way: a large type never checks against $\Small n$. So
 $\Nat\Rightarrow\LargeType 0$ under inference, and $\Nat\Leftarrow\Small 0$ by (Small-Check).
 
 \section{Signatures, contexts, and bidirectional typing rules}
@@ -124,7 +124,7 @@ sort $s\in\mathcal S$.
 
 \paragraph{Bidirectional judgements.}
 Relative to an immutable signature $\Sigma_0$ and local variable context $C$, the checker derives
-type inference $C\vdash t\Rightarrow A$ and type checking $C\vdash t\Leftarrow A$. Write
+judgements of type inference, $C\vdash t\Rightarrow A$, and of type checking, $C\vdash t\Leftarrow A$. Write
 $C\vdash A\ \mathsf{sort}\ s$ when $C\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$
 (\code{sortOf}). Because $\Sigma_0$ and $C$ are carried separately, local variables never shadow or
 become signature constants.
@@ -231,7 +231,7 @@ $\modellink{MKTD3/symbols/False.html}{\code{False}}$ is a type of its own, not a
 Its only constructor is $\code{false\_intro}:(\Pi P{:}\Prop.\,P)\to\code{False}$, its eliminator is
 $\code{false\_elim}:\Pi P{:}\Prop.\,\code{False}\to P$, and
 $\code{false\_elim}\,P\,(\code{false\_intro}\,f)\to f\,P$. A proof of \code{False} cannot be applied to a
-proposition directly; the eliminator is written.
+proposition directly; the eliminator has to be written.
 
 \paragraph{Identity eliminator into $\Prop$ (M2).}
 MKTD3 provides equality transport restricted to $\Prop$-valued motives rather than unrestricted

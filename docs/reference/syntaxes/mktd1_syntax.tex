@@ -44,12 +44,14 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the formal syntax of MKTD1A: its sort hierarchy closed under
-$s\mapsto\Expr{s}$, the raw expression grammar of class terms, formulas, type annotations,
-contexts, statements and theories, the uniform binder structure, quotation and antiquotation,
-explicit and implicit substitution and local binding, the syntactic stratification into
-object-level and reflective expressions, and the Standard ML abstract syntax tree representation.
-Derivation rules are specified in \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}
+MKTD1A is a formal system whose core is Morse--Kelley class theory with global choice and Tarski's
+axiom of universes; its formulas can also speak about formulas and about derivability. This document
+specifies its syntax: the sorts, which are closed under $s\mapsto\Expr{s}$; the grammar of class terms,
+formulas, type annotations, contexts, statements and theories; binders; quotation, which turns a
+formula into an object that other formulas can speak about, and antiquotation, the inverse step;
+substitution and local binding; the distinction between object-level expressions, which contain no
+symbol about syntax or derivability, and reflective ones; and the representation of expressions in
+Standard ML. Derivation rules are specified in \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}
 and semantic interpretations in \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
 \end{abstract}
 
@@ -196,7 +198,8 @@ set of free variables of $e$. Two expressions are $\alpha$-equivalent if they di
 capture-avoiding renaming of binding sites together with their bound occurrences.
 
 \paragraph{Four constructs for substitution and local binding.}
-MKTD1A distinguishes two AST constructors from two meta-level syntactic operations:
+MKTD1A distinguishes two constructors of the abstract syntax tree (AST) from two meta-level syntactic
+operations:
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -232,12 +235,12 @@ Any expression in $E_{\mathsf{Bool}}\setminus\Fm_0$ or $E_{\Class}\setminus\Clas
 \emph{reflective}.
 \end{definition}
 
-Stratum is orthogonal to metalevel: both $\varphi\in\Fm_0$ and $\Holds(S)\in E_{\mathsf{Bool}}\setminus\Fm_0$
+The stratum is a separate notion from the metalevel: both $\varphi\in\Fm_0$ and $\Holds(S)\in E_{\mathsf{Bool}}\setminus\Fm_0$
 belong to $E_{\mathsf{Bool}}$ and therefore have syntactic sort $\Fm$ (metalevel~$1$). Being
 object-level is a decidable syntactic predicate on raw trees, not a separate grammar sort.
-For syntactic complexity measures after expanding acyclic defined symbols, $|e|$ counts total AST
-nodes and $m(e)$ counts occurrences of the eight reflective constructors above (including occurrences
-inside quotations).
+For an expression $e$ in which the defined symbols, whose definitions are acyclic, have been expanded,
+$|e|$ is the number of AST nodes and $m(e)$ the number of occurrences of the eight reflective
+constructors above (including occurrences inside quotations).
 
 \section{Standard ML AST correspondence}
 

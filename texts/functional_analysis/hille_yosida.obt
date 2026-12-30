@@ -639,11 +639,12 @@ Schema generated_parts (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l 
             j))))) ;
 
 # T(t) A x = A T(t) x: if T has the slope y at x, it has the slope T(t) y at T(t) x
-Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T) (c : IsContraction K E T)
-    (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
+Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T)
+    (t : Scalar) (t0 : 0 <= t) (C : Scalar) (C0 : 0 <= C) (c : BoundedBy K E E (T t) C) (x y : Vec E) (h : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
   proof
     take (e : Scalar) (e0 : 0 < e)
-    obtain (d : Scalar) where d0 : 0 < d and near : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) x) (x -_E r y)) by h e e0
+    obtain (f : Scalar) where f0 : 0 < f and small : C * f <= e by short_enough K C C0 e e0
+    obtain (d : Scalar) where d0 : 0 < d and near : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * f) ((T r) x) (x -_E r y)) by h f f0
     have all : (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) by
       proof
         take (r : Scalar) (r0 : 0 <= r) (i : r <= d)
@@ -657,9 +658,11 @@ Schema slope_moves (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigrou
             =_E (T t) x -_E (T t) (r y)          by linear_sub K E E (T t) (l t) x (r y)
             =_E (T t) x -_E r \Scaling_E (T t) y  by ((snd (l t)) r) y
         show IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y) by
-          transport Scalar (q. IsNear K E q ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)) (1 * (r * e)) (r * e) (rone_left Ring (r * e))
-            (near_replaced K E (1 * (r * e)) ((T t) ((T r) x)) ((T r) ((T t) x)) ((T t) (x -_E r y)) ((T t) x -_E r \Scaling_E (T t) y) swapped value
-              (near_through K E (T t) (l t) 1 (fst (fzero_lt_one K)) (c t t0) (r * e) ((T r) x) (x -_E r y) (near r r0 i)))
+          near_less K E (C * (r * f)) (r * e)
+            (fle_eq K (r * (C * f)) (C * (r * f)) (r * e) (r * e) (calc r * (C * f) = C * (r * f) by algebra) (refl (r * e)) (fmul_le K (C * f) e r r0 small))
+            ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)
+            (near_replaced K E (C * (r * f)) ((T t) ((T r) x)) ((T r) ((T t) x)) ((T t) (x -_E r y)) ((T t) x -_E r \Scaling_E (T t) y) swapped value
+              (near_through K E (T t) (l t) C C0 c (r * f) ((T r) x) (x -_E r y) (near r r0 i)))
       qed
     show (Exists (d : Scalar) * Both (0 < d) (Forall (r : Scalar) (r0 : 0 <= r) (i : r <= d) -> IsNear K E (r * e) ((T r) ((T t) x)) ((T t) x -_E r \Scaling_E (T t) y)))
       with d by d0 and all
@@ -670,7 +673,7 @@ Schema generated_keeps_graph (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K 
     (g : IsGeneratedBy K E (x. y. G x y) T) (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : G x y)
     : G ((T t) x) ((T t) y) :=
   ((snd (snd (snd (snd (snd g))))) ((T t) x) ((T t) y)
-    (slope_moves K E T (fst g) (fst (snd g)) (fst (snd (snd g))) t t0 x y ((fst (snd (snd (snd (snd g))))) x y h))) ;
+    (slope_moves K E T (fst g) (fst (snd g)) t t0 1 (fst (fzero_lt_one K)) ((fst (snd (snd g))) t t0) x y ((fst (snd (snd (snd (snd g))))) x y h))) ;
 
 End ;
 

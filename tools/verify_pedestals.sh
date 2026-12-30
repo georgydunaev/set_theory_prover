@@ -8,7 +8,7 @@
 #   bash tools/verify_pedestals.sh             # every step of the standard gate
 #   bash tools/verify_pedestals.sh --full --because "REASON"   # + step 6 always, + slow tests; else refused
 #
-# Which steps --changed repeats, and why full runs are refused: PROJECT.dev.md, "What runs again".
+# Which steps --changed repeats, and why full runs are refused: docs/reference/CHECKS_AND_RUNS.md, "What runs again".
 #
 # Fast mode:
 #   1. MKTD1A pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
@@ -51,7 +51,7 @@ case "${MODE}" in
     if [ -n "${OBELISK_FULL_RUN:-}" ] && [ "$#" -eq 1 ]; then REASON="scheduled full run"
     elif [ "$#" -eq 3 ] && [ "$2" = --because ] && [ -n "$3" ]; then REASON="$3"
     else
-      echo "Full runs have a schedule (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
+      echo "Full runs have a schedule (docs/reference/CHECKS_AND_RUNS.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
       exit 2
     fi ;;
   *) usage ;;
@@ -250,7 +250,7 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 
 # 3. MKTD3 chain
 cat > "${TMP}/m2.ML" <<'EOF'
-use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML"; use "mktd3/pedestal/dependent_substitution.ML"; use "mktd3/pedestal/dependent_reduction.ML"; use "mktd3/pedestal/dependent_definitions.ML"; use "mktd3/pedestal/dependent_eval.ML"; use "mktd3/pedestal/dependent_typechecker.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
 use "mktd3/library/verified_theorems.ML"; use "mktd3/surface/proof_expressions.ML"; use "bridge/variant_bridge.ML";
 use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of

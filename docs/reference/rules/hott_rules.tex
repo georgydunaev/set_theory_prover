@@ -28,7 +28,7 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of HoTT, homotopy type theory, after the appendix ``Formal type theory'' of the book \emph{Homotopy Type Theory:
+This article states the rules of HoTT, homotopy type theory, after the appendix ``Formal type theory'' of the book \emph{Homotopy Type Theory:
 Univalent Foundations of Mathematics} \cite{HoTT13}. The theory file
 \sitelink{generated/HoTT.obt}{\code{program/obt/hott.obt}} states them with the names given here. Its only axiom is univalence;
 function extensionality is a theorem. The project has no pedestal for HoTT.
@@ -118,16 +118,16 @@ The axiom of the appendix says more: the function $(f=g)\to\Pi x{:}A.\;f(x)=g(x)
 
 \section{What HoTT does not have}
 
-Two proofs of $a=_A b$ need not be equal. The rule or axiom that they are, which holds in
+Two proofs of $a=_A b$ need not be equal. A rule or axiom that they are equal, as it holds in
 \sitelink{rules/lean4_rules.pdf}{LEAN4} for proofs of a proposition, contradicts univalence for types.
-So no theorem of HoTT that uses univalence may be carried to a system that has it.
+So no theorem of HoTT that uses univalence may be carried to a system that has such a rule or axiom.
 
 In HoTT univalence is an axiom, so a term that uses it need not compute. In \sitelink{rules/antt_rules.pdf}{AnTT} a path between
 equivalent types is built from other rules, and transport along it has computation rules.
 
 \section{What the file leaves out}
 
-Higher inductive types, $W$-types and the general scheme of inductive types. The file compares levels with variables by
+The file leaves out higher inductive types, $W$-types and the general scheme of inductive types. It compares levels with variables by
 the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there.
 \paragraph{Sources.} Identity types are from \cite{MartinLof75}.
 

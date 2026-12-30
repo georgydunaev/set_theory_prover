@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-The theorems of BASE form a Boolean hyperdoctrine with equality. Two features of BASE have a categorical
+The formulas of BASE, up to provable equivalence, form a Boolean hyperdoctrine with equality. Two features of BASE have a categorical
 meaning. A metavariable is a generic predicate: the rule \rulename{inst\_meta} is reindexing along a
 substitution of predicates. Comprehension and extensionality say together that classes represent the predicates
 on sets. The arguments are given on paper and are not machine-checked.
@@ -137,9 +137,9 @@ $\{\chi\in P(A\times\Gamma)\mid\chi\le\pi^*S\}$, natural in $\Gamma$; here $\pi:
 
 So the object $V=(\{y\};\emptyset)$ is a power object of $\Set$ with membership $x\in y$. Here $\chi$ may
 quantify over classes. In NBG, whose comprehension admits only $\chi$ without class quantifiers, the same map is
-injective, but NBG does not prove that $\{x\mid\chi\}$ exists for every $\chi$. The
+injective, but NBG, if consistent, does not prove that $\{x\mid\chi\}$ exists for every $\chi$. The
 condition $\chi\le\Set(x)$ cannot be dropped: by Russell's argument there is no term $t$ with
-$x\in t\sim x\notin x$.
+$x\in t\sim x\notin x$, if BASE is consistent.
 
 \code{global\_choice} adds a morphism $\varepsilon:V\to V$ with
 $\Set(x)\wedge\exists y\,(y\in x)\le\varepsilon(x)\in x$.

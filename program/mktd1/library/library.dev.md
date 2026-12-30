@@ -1,6 +1,6 @@
 # Notes for the libraries of MKTD1A (`program/mktd1/library/`)
 
-What a library is and how it names those that it uses: `PROJECT.dev.md`, "Libraries". `foundations.ML` lists all of them in
+What a library is and how it names those that it uses: `docs/reference/LIBRARIES.md`. `foundations.ML` lists all of them in
 an order in which they can be loaded. Which theorem or definition is where: `grep -rl NAME program/mktd1/library`; each
 library says in its first comment what it is about.
 
@@ -22,7 +22,7 @@ inside, not `Inter({graph | laws})`: the latter collects only graphs that are se
 take the variable of the graph and that of the member (`[vV, vz]` and `[vR, vz]`). This is the impredicative comprehension of MK, not a construction of
 elementary NBG.
 
-`thm_v_stage_graph_sub_witness` and `thm_set_rank_graph_sub_witness` prove that each class function with the laws includes the graph, also when it is a proper class.
-They do not prove that such a function exists: `von_neumann_stages.ML` and `set_rank.ML` construct it by transfinite
+By definition each class function with the laws includes the graph, also when it is a proper class. That such a function exists
+is no part of the definition: `stage_functions.mktd1` and `set_rank.mktd1` (`mktd1/theories/`) construct it by transfinite
 recursion and state the laws without hypotheses, and `class_universe_stages.ML` then removes the premises about stages, rank
 and indexed unions from `thm_universe_eq_von_neumann_stage_inter_on`.

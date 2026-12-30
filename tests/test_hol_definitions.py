@@ -61,12 +61,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/dependent_syntax.ML";
-        use "mktd3/pedestal/dependent_substitution.ML";
-        use "mktd3/pedestal/dependent_reduction.ML";
-        use "mktd3/pedestal/dependent_definitions.ML";
-        use "mktd3/pedestal/dependent_eval.ML";
-        use "mktd3/pedestal/dependent_typechecker.ML";
+        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/pedestal/mktd3_pedestal.ML";
         use "mktd3/library/verified_theorems.ML";
         open VerifiedTheorems;
         val expanded = Lam ("A", TProp, Lam ("B", TProp, Lam ("p", And (Var "A") (Var "B"), Fst (Var "p"))));

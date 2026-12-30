@@ -79,8 +79,8 @@ Schema runs_join (W : Sets (Vec E)) (F : Fun K E E) (s m t : Scalar) (i : s <= m
         h1))
     h) ;
 Schema run_later (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar)
-    (h : IsRun K E W F 0 (t - s) p q V C N) : IsRun K E W F s t p q (shifted K E V s) C N :=
-  (is_run K E W F s t p q (shifted K E V s) C N
+    (h : IsRun K E W F 0 (t - s) p q V C N) : IsRun K E W F s t p q (laterPath K E V s) C N :=
+  (is_run K E W F s t p q (laterPath K E V s) C N
     (later_transport K E (fixedMaps K E F) s t p q V C N (fst h))
     (fn (u : Scalar) (i : s <= u) (j : u <= t) =>
       (((snd h) (u - s)) (fsub_nonneg K s u i)
@@ -92,7 +92,7 @@ Schema runs_later (W : Sets (Vec E)) (F : Fun K E E) (s t : Scalar) (p q : Vec E
   (exists_elim
     (V. i. (exists_elim
         (C. j. (exists_elim
-            (N. k. runs_by K E W F s t p q (shifted K E V s) C N (run_later K E W F s t p q V C N k))
+            (N. k. runs_by K E W F s t p q (laterPath K E V s) C N (run_later K E W F s t p q V C N k))
             j))
         i))
     h) ;

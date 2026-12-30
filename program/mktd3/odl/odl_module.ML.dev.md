@@ -26,4 +26,4 @@ cannot construct a module by supplying unchecked entries.
 
 Regression coverage: module slice af, transparent-let slice al, facade slice an
 and the serialized bytecode/proof boundary tests. Commands are owned by
-`PROJECT.dev.md`; the user walkthrough is `docs/reference/bootstrap/BOOTSTRAP.md`.
+`docs/reference/COMMANDS.md`; the user walkthrough is `docs/reference/bootstrap/BOOTSTRAP.md`.

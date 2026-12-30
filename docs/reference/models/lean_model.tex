@@ -106,7 +106,7 @@ The type $A$ in the last clause is not written in the term; it is an implicit ar
 $x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.
 
 \begin{theorem}[Soundness]\label{thm:sound}
-Let $\rho$ satisfy the context. If $t:A$ is derived with the rules of the theory file and proof irrelevance, then $\sem t_\rho\in\sem A_\rho$. If $t\equiv u:A$ is, then
+Let $\rho$ satisfy the context. If $t:A$ is derived with the rules of the theory file and proof irrelevance, then $\sem t_\rho\in\sem A_\rho$. If $t\equiv u:A$ is derived, then
 $\sem t_\rho=\sem u_\rho$.
 \end{theorem}
 \begin{proof}
@@ -135,7 +135,7 @@ The rules of the theory file, with proof irrelevance, do not derive a term of ty
 \end{theorem}
 \begin{proof}
 By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT proves that there is a strongly inaccessible cardinal above every ordinal
-(\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so also the sequence $\kappa_0<\kappa_1<\cdots$.
+(\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so it also proves that a sequence $\kappa_0<\kappa_1<\cdots$ of them exists.
 \end{proof}
 
 \begin{remark}[How strong \LEAN{} is]

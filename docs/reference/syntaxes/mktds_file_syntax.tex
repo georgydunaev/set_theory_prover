@@ -57,18 +57,18 @@ The texts on the left stand for what is on the right.
 \end{definition}
 
 \section{Declarations}
-Let $C$ be the list of the conditions stated behind \code{if}, empty if there are none. Every formula and term of a proof is evaluated under $C$
+Let $C$ be the list of the conditions stated after \code{if}, empty if there are none. Every formula and term of a proof is evaluated under $C$
 (\sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}, evaluation), so $P\langle x/x\rangle$ and $P$ are the same there.
 \begin{definition}[Correct files]
 A \code{scheme} or \code{theorem} $n$ with the statement $\varphi$ is \emph{correct} if each of its steps proves something by Definition~\ref{def:steps}, its steps have
-different names, no declaration before it has the name $n$, and the step named behind \code{qed} proves $\varphi$ without hypotheses, under side conditions that are all in $C$. The text behind $n$ says in
+different names, no earlier declaration has the name $n$, and the step named after \code{qed} proves $\varphi$ without hypotheses, under side conditions that are all in $C$. The text after $n$ says in
 English what the statement means. A \code{theorem} is correct only if, in addition, every side condition that its steps leave open has a metalemma, which the reader proves.
 A file is correct if all its declarations are.
 \end{definition}
 A condition in $C$ that no step needs stays a side condition of the scheme.
 
-\code{discouraged $n$ : $r$ use $a_1$ \dots\ allowed $b_1$ \dots;} says that new proofs should not cite $n$, for the reason $r$, one of a fixed list, that they should cite $a_1$, \dots\ instead, and
-that the proofs $b_1$, \dots\ may cite it. It changes no theorem.
+\code{discouraged $n$ : $r$ use $a_1$ \dots\ allowed $b_1$ \dots;} says that new proofs should cite $a_1$, \dots\ instead of $n$, and that the proofs $b_1$, \dots\ may cite $n$. The reason $r$ is one of a
+fixed list. The declaration changes no theorem.
 
 \section{Steps}
 \begin{definition}[Steps]\label{def:steps}
