@@ -357,14 +357,6 @@ abbrevFm HoldsInCharts (I : type) (D : (Pi (i : I) (u : Scalar) -> prop)) (R(s :
 abbrevFm HoldsForJoined (R(s : Scalar)(t : Scalar) : prop) (a b : Scalar) :=
   (Forall (r s t : Scalar) (l : a <= r) (m : r <= s) (m' : s <= t) (l' : t <= b) (h : R r s) (h' : R s t) ->
     R r t) ;
-Schema between_near_above (u t d : Scalar) (h : |t - u| < d) (z : Scalar) (l : u <= z) (l' : z <= t) : |z - u| < d :=
-  (fle_lt_trans K (|z - u|) (|t + (-u)|) d
-    (fle_eq K (z - u) (|z - u|) (t + (-u)) (|t + (-u)|)
-      (eq_sym Scalar (|z - u|) (z - u) (fabs_of_nonneg K (z - u) (fsub_nonneg K u z l)))
-      (eq_sym Scalar (|t + (-u)|) (t + (-u))
-        (fabs_of_nonneg K (t + (-u)) (fsub_nonneg K u t (fle_trans K u z t l l'))))
-      (fle_add K z t (-u) l'))
-    h) ;
 
 End ;
 
@@ -394,7 +386,7 @@ Schema holds_near (I : type) (D : (Pi (i : I) (u : Scalar) -> prop)) (R(s : Scal
                         (fn (o : a <= u) (o' : t <= b) =>
                           (((((((h i) u) t) o) m) o')
                             (fn (z : Scalar) (j : u <= z) (j' : z <= t) =>
-                              (((((snd g) z) (between_near_above K u t d near z j j'))
+                              (((((snd g) z) (between_near K u t d near z j j'))
                                  (fle_trans K a u z l j))
                                 (fle_trans K z t b j' o')))))))
                     (fn (m : t <= u) =>

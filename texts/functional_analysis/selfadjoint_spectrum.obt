@@ -125,14 +125,6 @@ Schema divide_bound_left (m u v : Scalar) (p : Positive K m) (h : u <= m * v) : 
 Schema four_times (a n : Scalar) : (a + a + (a + a)) * n = a * n + a * n + (a * n + a * n) :=
   calc (a + a + (a + a)) * n = a * n + a * n + (a * n + a * n) by algebra ;
 
-# a + a <= b + b gives a <= b
-Schema halves_le (a b : Scalar) (h : a + a <= b + b) : a <= b :=
-  (or_elim (a <= b) (b < a) (a <= b) (i. i)
-    (i. (fle_eq K a a a b (refl a)
-        (fdouble_cancel K a b (fle_antisym K (a + a) (b + b) h (fle_add_both K b a b a (fst i) (fst i))))
-        (fle_refl K a)))
-    (fle_or_lt K a b)) ;
-
 # n (D n) <= 4 n t gives (D/4) n <= t
 Schema quarter_bound (D n t : Scalar) (n0 : 0 <= n) (t0 : 0 <= t)
     (h : n * (D * n) <= n * t + n * t + (n * t + n * t)) : fquarter K D * n <= t :=
@@ -144,8 +136,8 @@ Schema quarter_bound (D n t : Scalar) (n0 : 0 <= n) (t0 : 0 <= t)
             = 0                 by ring_mul_zero Ring (fquarter K D)))
         (refl t)
         t0))
-    (d. (halves_le K (fquarter K D * n) t
-        (halves_le K (fquarter K D * n + fquarter K D * n) (t + t)
+    (d. (fdouble_le_cancel K (fquarter K D * n) t
+        (fdouble_le_cancel K (fquarter K D * n + fquarter K D * n) (t + t)
           (fle_eq K (D * n)
             (fquarter K D * n + fquarter K D * n + (fquarter K D * n + fquarter K D * n))
             (t + t + (t + t))

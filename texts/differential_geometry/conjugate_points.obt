@@ -130,11 +130,6 @@ Schema before_from_near (b x t : Scalar) (h : |t - x| < b - x) : t < b :=
 Schema after_from_near (a x t : Scalar) (h : |t - x| < x - a) : a < t :=
   ((fn (e : -(t - x) < x - a) => fle_lt_trans K a (-(t - x) + (t - x + a)) t (fle_eq K (-(t - x) + (t - x + a)) a (-(t - x) + (t - x + a)) (-(t - x) + (t - x + a)) (calc -(t + (-x)) + (t + (-x) + a) = a  by algebra) (refl (-(t - x) + (t - x + a))) (fle_refl K (-(t - x) + (t - x + a)))) (flt_le_trans K (-(t - x) + (t - x + a)) (x - a + (t - x + a)) t (flt_add K (-(t - x)) (x - a) (t - x + a) e) (fle_eq K t (x - a + (t - x + a)) t t (eq_sym Scalar (x + (-a) + (t + (-x) + a)) t (calc x + (-a) + (t + (-x) + a) = t  by algebra)) (refl t) (fle_refl K t))))
     (fle_lt_trans K (-(t - x)) (|t - x|) (x - a) (fneg_le_abs K (t - x)) h)) ;
-Schema difference_pos (a x : Scalar) (h : a < x) : 0 < x - a :=
-  (fle_lt_trans K 0 (a + (-a)) (x - a)
-    (fle_eq K (a + (-a)) 0 (a + (-a)) (a + (-a)) (group_neg_right Group a) (refl (a + (-a)))
-      (fle_refl K (a + (-a))))
-    (flt_add K a x (-a) h)) ;
 Schema interval_is_open (a b : Scalar) : IsNormOpen K (fieldNormed K) (openInterval K a b) :=
   (fn (x : Vec (fieldNormed K)) (i : (openInterval K a b) x) =>
     (exists_elim
@@ -149,10 +144,10 @@ Schema interval_is_open (a b : Scalar) : IsNormOpen K (fieldNormed K) (openInter
               (both (a < t) (t < b)
                 (after_from_near K a x t (flt_le_trans K (|t - x|) e (x - a) n (fst (snd l))))
                 (before_from_near K b x t (flt_le_trans K (|t - x|) e (b - x) n (snd (snd l)))))))))
-      (smaller_above K (x - a) (b - x) 0 (difference_pos K a x (fst i)) (difference_pos K x b (snd i))))) ;
+      (smaller_above K (x - a) (b - x) 0 (fsub_pos K a x (fst i)) (fsub_pos K x b (snd i))))) ;
 Schema middle_inside (a b : Scalar) (ab : a < b) : (openInterval K a b) (a + half * (b - a)) :=
-  ((fn (d : 0 < b - a) => both (a < a + half * (b - a)) (a + half * (b - a) < b) (later_than K a (half * (b - a)) (fhalf_of_pos K (b - a) d)) (flt_le_trans K (a + half * (b - a)) (a + (b - a)) b (flt_add_left K (half * (b - a)) (b - a) a (fhalf_less K (b - a) d)) (fle_eq K b (a + (b - a)) b b (eq_sym Scalar (a + (b + (-a))) b (calc a + (b + (-a)) = b  by algebra)) (refl b) (fle_refl K b))))
-    (difference_pos K a b ab)) ;
+  ((fn (d : 0 < b - a) => both (a < a + half * (b - a)) (a + half * (b - a) < b) (fabove K a (half * (b - a)) (fhalf_of_pos K (b - a) d)) (flt_le_trans K (a + half * (b - a)) (a + (b - a)) b (flt_add_left K (half * (b - a)) (b - a) a (fhalf_less K (b - a) d)) (fle_eq K b (a + (b - a)) b b (eq_sym Scalar (a + (b + (-a))) b (calc a + (b + (-a)) = b  by algebra)) (refl b) (fle_refl K b))))
+    (fsub_pos K a b ab)) ;
 Schema slope_of_zero (E : NormedSpace K) (J : Path K E) (a b : Scalar)
     (z : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> J u =_E 0_E)) (u : Scalar) (i : (openInterval K a b) u)
     : HasSlopeAt K E J u 0_E :=

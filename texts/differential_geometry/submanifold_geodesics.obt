@@ -143,18 +143,6 @@ Schema acceleration_value (E : NormedSpace K) (G : ConnectionMap K E) (x v : Vec
 
 End ;
 
-Section (B : AbelianGroup) ;
-open group_signs B ;
-
-Schema zero_from_sum (a b : E) (e : a + b = 0) : a = -b :=
-  calc a
-    = a + b - b  by algebra
-    = 0 - b      by e
-    = -b         by gzero_left B (-b) ;
-Schema minus_plus (b : E) : -b + b = 0 := gneg_left B b ;
-
-End ;
-
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (S : (ConnectionMap K H)) (ls : (LeviCivitaIn K H Q (inducedForm K H E f D g) S)) ;
 open normed_signs K ;
 
@@ -163,14 +151,14 @@ Schema geodesic_if_normal (c V : Path K H) (a b : Scalar) (A : Path K H) (P : Pa
     (data : (Forall (t : Scalar) (l : a < t) (l' : t < b) -> Both (Q (c t)) (Both (HasSlopeAt K H c t (V t)) (Both (HasSlopeAt K H V t (A t)) (Both (HasSlopeAt K E (movedAlong K H E D c V) t (P t)) (IsNormal K H E f D g (c t) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)))))))))
     : IsGeodesic K H Q (acceleration K H S) c V a b :=
   (fn (t : Scalar) (l : a < t) (l' : t < b) =>
-    ((fn (d : Both (Q (c t)) (Both (HasSlopeAt K H c t (V t)) (Both (HasSlopeAt K H V t (A t)) (Both (HasSlopeAt K E (movedAlong K H E D c V) t (P t)) (IsNormal K H E f D g (c t) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)))))))) => both (Q (c t)) (Both (HasSlopeAt K H c t (V t)) (HasSlopeAt K H V t ((acceleration K H S) (vpair K H H (c t) (V t))))) (fst d) (both (HasSlopeAt K H c t (V t)) (HasSlopeAt K H V t ((acceleration K H S) (vpair K H H (c t) (V t)))) (fst (snd d)) (slope_value K H V t (A t) ((acceleration K H S) (vpair K H H (c t) (V t))) (fst (snd (snd d))) (calc A t =_H -_H ((S (c t)) (V t)) (V t) by zero_from_sum (vecs H) (A t) (((S (c t)) (V t)) (V t)) (normal_tangent_zero em K complete H E hH hE Q W f D DD p g G lc S ls (c t) (fst d) (A t +_H ((S (c t)) (V t)) (V t)) (V t) (V t) (fn (w : Vec H) => (calc ((g (f (c t))) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t))) ((D (c t)) w) = ((g (f (c t))) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)))) ((D (c t)) w) by eq_map (Vec E) Scalar (q. ((g (f (c t))) q) ((D (c t)) w)) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t)) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))) (eq_sym (Vec E) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t)) (rate_of_slope em K complete H E hH hE Q W f D DD p g G lc S ls c V t (fst d) (V t) (A t) (fst (snd d)) (fst (snd (snd d))) (P t) (fst (snd (snd (snd d)))))) = 0 by (snd (snd (snd (snd d)))) w))) =_H (acceleration K H S) (vpair K H H (c t) (V t)) by sym acceleration_value K H S (c t) (V t)))))
+    ((fn (d : Both (Q (c t)) (Both (HasSlopeAt K H c t (V t)) (Both (HasSlopeAt K H V t (A t)) (Both (HasSlopeAt K E (movedAlong K H E D c V) t (P t)) (IsNormal K H E f D g (c t) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)))))))) => both (Q (c t)) (Both (HasSlopeAt K H c t (V t)) (HasSlopeAt K H V t ((acceleration K H S) (vpair K H H (c t) (V t))))) (fst d) (both (HasSlopeAt K H c t (V t)) (HasSlopeAt K H V t ((acceleration K H S) (vpair K H H (c t) (V t)))) (fst (snd d)) (slope_value K H V t (A t) ((acceleration K H S) (vpair K H H (c t) (V t))) (fst (snd (snd d))) (calc A t =_H -_H ((S (c t)) (V t)) (V t) by group_sum_zero (vecs H) (A t) (((S (c t)) (V t)) (V t)) (normal_tangent_zero em K complete H E hH hE Q W f D DD p g G lc S ls (c t) (fst d) (A t +_H ((S (c t)) (V t)) (V t)) (V t) (V t) (fn (w : Vec H) => (calc ((g (f (c t))) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t))) ((D (c t)) w) = ((g (f (c t))) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)))) ((D (c t)) w) by eq_map (Vec E) Scalar (q. ((g (f (c t))) q) ((D (c t)) w)) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t)) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))) (eq_sym (Vec E) (P t +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))) ((D (c t)) (A t +_H ((S (c t)) (V t)) (V t)) +_E secondForm K H E G f D DD S (c t) (V t) (V t)) (rate_of_slope em K complete H E hH hE Q W f D DD p g G lc S ls c V t (fst d) (V t) (A t) (fst (snd d)) (fst (snd (snd d))) (P t) (fst (snd (snd (snd d)))))) = 0 by (snd (snd (snd (snd d)))) w))) =_H (acceleration K H S) (vpair K H H (c t) (V t)) by sym acceleration_value K H S (c t) (V t)))))
       (((data t) l) l'))) ;
 Schema geodesic_rate_zero (c V : Path K H) (t : Scalar)
     (n : HasSlopeAt K H V t ((acceleration K H S) (vpair K H H (c t) (V t))))
     : (acceleration K H S) (vpair K H H (c t) (V t)) +_H ((S (c t)) (V t)) (V t) =_H 0_H :=
   calc (acceleration K H S) (vpair K H H (c t) (V t)) +_H ((S (c t)) (V t)) (V t)
     =_H -_H ((S (c t)) (V t)) (V t) +_H ((S (c t)) (V t)) (V t)  by acceleration_value K H S (c t) (V t)
-    =_H 0_H                                                      by minus_plus (vecs H) (((S (c t)) (V t)) (V t)) ;
+    =_H 0_H                                                      by gneg_left (vecs H) (((S (c t)) (V t)) (V t)) ;
 # the covariant acceleration of a geodesic of M in the surrounding manifold is II(c', c')
 Schema geodesic_moved_slope (c V : Path K H) (a b : Scalar) (geo : IsGeodesic K H Q (acceleration K H S) c V a b)
     (t : Scalar) (l : a < t) (l' : t < b)
@@ -283,7 +271,7 @@ Schema moved_geodesic_at (c V : Path K H) (t : Scalar) (i : Q (c t)) (a : Vec H)
       =_E -_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t)) +_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))
           by acceleration_value K E G (f (c t)) ((D (c t)) (V t))
       =_E 0_E
-          by minus_plus (vecs E) (((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))))) ;
+          by gneg_left (vecs E) (((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (V t))))) ;
 
 End ;
 
@@ -552,7 +540,7 @@ Schema totally_keeps_parallel (z : TotallyGeodesic K H E Q G f D DD S) (c V X : 
                     (secondForm K H E G f D DD S (c t) (V t) (X t))
                     0_E
                     (calc (D (c t)) (-_H ((S (c t)) (V t)) (X t) +_H ((S (c t)) (V t)) (X t))
-                      =_E (D (c t)) 0_H  by minus_plus (vecs H) (((S (c t)) (V t)) (X t)) in Vec H
+                      =_E (D (c t)) 0_H  by gneg_left (vecs H) (((S (c t)) (V t)) (X t)) in Vec H
                       =_E 0_E
                           by (linear_zero K H E (D (c t))
                             (patch_linear K H E Q W f D DD p (c t) (fst (((runs t) l) l')))))
@@ -567,7 +555,7 @@ Schema totally_parallel_back (z : TotallyGeodesic K H E Q G f D DD S) (c V X : P
     : ParallelAlong K H S c V X a b :=
   (fn (t : Scalar) (l : a < t) (l' : t < b) =>
     (slope_value K H X t (A t) (((alongCurve K H S c V) t) (X t)) (((sX t) l) l')
-      (zero_from_sum (vecs H) (A t) (((S (c t)) (V t)) (X t))
+      (group_sum_zero (vecs H) (A t) (((S (c t)) (V t)) (X t))
         (fst
           (tangent_plus_zero em K complete H E hH hE Q W f D DD p g G lc S ls (c t) (fst (((runs t) l) l'))
             (A t +_H ((S (c t)) (V t)) (X t))
@@ -584,7 +572,7 @@ Schema totally_parallel_back (z : TotallyGeodesic K H E Q G f D DD S) (c V X : P
                     (-_E ((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (X t)))
                     (((par t) l) l'))
               =_E 0_E
-                  by minus_plus (vecs E) (((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (X t))))))))) ;
+                  by gneg_left (vecs E) (((G (f (c t))) ((D (c t)) (V t))) ((D (c t)) (X t))))))))) ;
 
 End ;
 

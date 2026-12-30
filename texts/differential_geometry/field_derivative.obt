@@ -434,8 +434,6 @@ Schema symmetric_times_vector (complete : SupremumLaw K) (E : NormedSpace K) (hE
 
 End ;
 
-Schema minus_self (G : AbelianGroup) (a : (el G)) : (Id (el G) (gadd G a (gneg G a)) (gzero G)) := (group_neg_right G a) ;
-
 Section (K : OrderedField) ;
 open normed_signs K ;
 
@@ -446,7 +444,7 @@ Schema difference_kills (E : NormedSpace K) (a b : Scalar) (e : Vec E) (h : a e 
         by linear_sub K (fieldNormed K) E (multiples K E e) (multiples_linear K E e) a b
     =_E b e -_E b e
         by eq_map (Vec E) (Vec E) (z. z -_E b e) ((multiples K E e) a) (b e) h
-    =_E 0_E                                          by minus_self (vecs E) (b e) ;
+    =_E 0_E                                          by group_neg_right (vecs E) (b e) ;
 Schema killed_by_number (E : NormedSpace K) (c : Scalar) (n : c ≠ 0) (e : Vec E) (h : c e =_E 0_E) : e =_E 0_E :=
   calc e
     =_E 1 e              by sym one_scaled K E e
