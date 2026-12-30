@@ -52,6 +52,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Median size of a theorem in each system, and the statements above 3 times the median | `python3 tools/theorem_size_median.py [GENERATED_DIR] [--list]` |
 | Find claims without evidence, or with less than their wording says, in given texts (an agent of Claude Code, reads only) | ask Claude Code for the agent `unsubstantiated-claims` (`.claude/agents/unsubstantiated-claims.md`) and name the texts |
 | Find the ten most costly unnecessary repetitions in the code (an agent of Claude Code, reads only) | ask Claude Code for the agent `unnecessary-repetitions` (`.claude/agents/unnecessary-repetitions.md`); `python3 tools/repeated_statements.py` lists the theorems of `texts/` that are stated twice |
+| List the theorems with the longest proofs of every system, measured in the sources in seconds; an agent of Claude Code says why each is long and what shortens it (reads only) | `python3 tools/long_proofs.py [--rows N] [SYSTEM or FOLDER or FILE ...]`; ask Claude Code for the agent `long-proofs` (`.claude/agents/long-proofs.md`) |
 | Improve the wording of given texts, here, in the book or on the website, without changing what they claim (an agent of Claude Code, edits files) | ask Claude Code for the agent `wording` (`.claude/agents/wording.md`) and name the texts; read its changes before the commit |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` |
 
