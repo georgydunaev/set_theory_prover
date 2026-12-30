@@ -17,12 +17,21 @@ use "linear_transport.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# At each time u in T the map A(u) is linear, and for each v the path u -> A(u)(v) is smooth on T.
+# Example: A(u)(v) = u^2 v and T = R.
+# Counterexample: A(u)(v) = |u| v and T = R.
 abbrevFm SmoothFamily (E : NormedSpace K) (T : Sets Scalar) (A : TimeMaps K E) :=
   (Both (AllLinear K (fieldNormed K) E E T A)
     (Forall (v : Vec E) -> IsSmooth K (fieldNormed K) E T (along K (fieldNormed K) E E A v))) ;
+
+# The map (x, v) -> (0, A(x)(v)) on H × E.
+# Example: A(x)(v) = x v: (2, 3) -> (0, 6).
 abbrevTerm evaluatedField (H E : NormedSpace K) (A : MapField K H E E)
     : Fun K (normedProduct K H E) (normedProduct K H E) :=
   pairMap K (normedProduct K H E) H E (constantMap K (normedProduct K H E) H 0_H) (evaluated K H E E A) ;
+
+# The map (u, v) -> (0, A(u)(v)) on K × E, for a family A over the times.
+# Example: A(u)(v) = u^2 v: (2, 3) -> (0, 12).
 abbrevTerm familyField (E : NormedSpace K) (A : TimeMaps K E)
     : Fun K (normedProduct K (fieldNormed K) E) (normedProduct K (fieldNormed K) E) :=
   evaluatedField K (fieldNormed K) E A ;
@@ -55,6 +64,10 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# For the times t and s nearer than d to u: A(t) is linear, |A(t)(v)| <= M |v|, and |A(t)(v) - A(s)(v)| <= N |v| |t - s|. The numbers M and N are not
+# negative.
+# Example: A(t)(v) = t v, u = 0, d = 1, M = 1 and N = 1.
+# Counterexample: the same with d = 2.
 abbrevFm TameTimes (E : NormedSpace K) (u d M N : Scalar) (A : TimeMaps K E) :=
   (Both (Both (0 <= M) (0 <= N))
     (Forall (t : Scalar) (n : |t - u| < d) ->
@@ -345,6 +358,9 @@ Schema tame_times (E : NormedSpace K) (T : Sets Scalar) (A : TimeMaps K E) (h : 
 
 # ---- from short intervals to long ones ----
 
+# There are M and N for which A is tame on the times from s to t (TameBetween, linear_transport.obt).
+# Example: A(u)(v) = u^2 v, for all s and t.
+# Counterexample: A(u)(v) = v/u with A(0) = 0, for s = 0 and t = 1.
 abbrevFm HasBounds (E : NormedSpace K) (A : TimeMaps K E) (s t : Scalar) :=
   (Exists (M N : Scalar) * TameBetween K E A s t M N) ;
 Schema has_bounds (E : NormedSpace K) (A : TimeMaps K E) (s t M N : Scalar) (h : TameBetween K E A s t M N)
@@ -403,6 +419,10 @@ Schema distance_split (s m t : Scalar) (i : s <= m) (j : m <= t) : |t - m| + |m 
                 = -s + t                 by group_neg_add_cancel Group m (-s + t))
           = t + (-s)  by sym gcomm Group t (-s))
     = |t - s|          by sym fabs_of_nonneg K (t - s) (fsub_nonneg K s t (fle_trans K s m t i j)) ;
+
+# |A(t)(v) - A(s)(v)| <= N |v| |t - s| for all v and two fixed times s and t.
+# Example: A(u)(v) = u^2 v, s = 0, t = 1 and N = 1.
+# Counterexample: the same with s = 1, t = 2 and N = 1.
 abbrevFm ChangeBelow (E : NormedSpace K) (A : TimeMaps K E) (N s t : Scalar) :=
   (Forall (v : Vec E) -> |(A t) v -_E (A s) v|_E <= N * |v|_E * |t - s|) ;
 Schema change_flip (E : NormedSpace K) (A : TimeMaps K E) (N s t : Scalar) (h : ChangeBelow K E A N s t)
@@ -508,6 +528,9 @@ Schema tame_joined (E : NormedSpace K) (A : TimeMaps K E) (p m q M N : Scalar) (
     : TameBetween K E A p q (M + M') (N + N') :=
   ((fn (l1 : M <= M + M') => (fn (l2 : M' <= M + M') => (fn (n1 : N <= N + N') => (fn (n2 : N' <= N + N') => (fn (c1 : (Forall (s : Scalar) (i : p <= s) (j : s <= m) (t : Scalar) (i' : p <= t) (j' : t <= m) -> ChangeBelow K E A (N + N') s t)) => (fn (c2 : (Forall (s : Scalar) (i : m <= s) (j : s <= q) (t : Scalar) (i' : m <= t) (j' : t <= q) -> ChangeBelow K E A (N + N') s t)) => (fn (over : (Forall (s : Scalar) (i : p <= s) (j : s <= m) (t : Scalar) (i' : m <= t) (j' : t <= q) -> ChangeBelow K E A (N + N') s t)) => both (Both (0 <= M + M') (0 <= N + N')) (Forall (t : Scalar) (i : p <= t) (j : t <= q) -> Both (IsLinear K E E (A t)) (Both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|))) (both (0 <= M + M') (0 <= N + N') (fadd_nonneg K M M' (fst (fst h)) (fst (fst h'))) (fadd_nonneg K N N' (snd (fst h)) (snd (fst h')))) (fn (t : Scalar) (i : p <= t) (j : t <= q) => or_elim (t <= m) (m <= t) (Both (IsLinear K E E (A t)) (Both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|))) (l. both (IsLinear K E E (A t)) (Both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|)) (fst ((((snd h) t) i) l)) (both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|) (fn (w : Vec E) => fle_trans K (|(A t) w|_E) (M * |w|_E) ((M + M') * |w|_E) ((fst (snd ((((snd h) t) i) l))) w) (fmul_le_right K M (M + M') (|w|_E) (norm_nonneg K E w) l1)) (fn (s : Scalar) (i' : p <= s) (j' : s <= q) => or_elim (s <= m) (m <= s) (Forall (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|) (e. (((((c1 s) i') e) t) i) l) (e. change_flip K E A (N + N') t s ((((((over t) i) l) s) e) j')) (fle_total K s m)))) (l. both (IsLinear K E E (A t)) (Both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|)) (fst ((((snd h') t) l) j)) (both (BoundedBy K E E (A t) (M + M')) (Forall (s : Scalar) (i' : p <= s) (j' : s <= q) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|) (fn (w : Vec E) => fle_trans K (|(A t) w|_E) (M' * |w|_E) ((M + M') * |w|_E) ((fst (snd ((((snd h') t) l) j))) w) (fmul_le_right K M' (M + M') (|w|_E) (norm_nonneg K E w) l2)) (fn (s : Scalar) (i' : p <= s) (j' : s <= q) => or_elim (s <= m) (m <= s) (Forall (v : Vec E) -> |(A t) v -_E (A s) v|_E <= (N + N') * |v|_E * |t - s|) (e. (((((over s) i') e) t) l) j) (e. (((((c2 s) e) j') t) l) j) (fle_total K s m)))) (fle_total K t m))) (fn (s : Scalar) (i : p <= s) (j : s <= m) (t : Scalar) (i' : m <= t) (j' : t <= q) => change_over K E A (N + N') s m t j i' ((((((c1 s) i) j) m) pm) (fle_refl K m)) ((((((c2 m) (fle_refl K m)) mq) t) i') j'))) (fn (s : Scalar) (i : m <= s) (j : s <= q) (t : Scalar) (i' : m <= t) (j' : t <= q) => change_more K E A N' (N + N') n2 s t (change_in K E A m q M' N' h' s i j t i' j'))) (fn (s : Scalar) (i : p <= s) (j : s <= m) (t : Scalar) (i' : p <= t) (j' : t <= m) => change_more K E A N (N + N') n1 s t (change_in K E A p m M N h s i j t i' j'))) (fle_eq K (gadd Group (gzero Group) N') N' (N + N') (N + N') (gzero_left Group N') (refl (N + N')) (fle_add K (gzero Group) N N' (snd (fst h))))) (fle_add_nonneg K N N' (snd (fst h')))) (fle_eq K (gadd Group (gzero Group) M') M' (M + M') (M + M') (gzero_left Group M') (refl (M + M')) (fle_add K (gzero Group) M M' (fst (fst h)))))
     (fle_add_nonneg K M M' (fst (fst h')))) ;
+
+# s <= t, and A has bounds on the times from s to t.
+# Example: A(u)(v) = u^2 v, s = 0 and t = 1.
 abbrevFm OrderedBounds (E : NormedSpace K) (A : TimeMaps K E) (s t : Scalar) :=
   Both (s <= t) (HasBounds K E A s t) ;
 Schema bounds_transitive (E : NormedSpace K) (A : TimeMaps K E)

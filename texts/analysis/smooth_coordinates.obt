@@ -13,7 +13,8 @@ open normed_signs K ;
 
 # ---- the coordinates of a map ----
 
-# x |-> f_j(x)
+# The coordinate with the number j of a map f with values in K^m, as a function x -> f_j(x). The coordinates are numbered from the last one.
+# Example: f(x) = (x, x^2): f_0(x) = x^2 and f_1(x) = x.
 abbrevTerm componentOf (E : NormedSpace K) (m : Nat) (f : Fun K E (normedPower K m)) (j : Nat)
     : Fun K E (fieldNormed K) := (fn (x : Vec E) => coordinate K m j (f x)) ;
 
@@ -31,8 +32,14 @@ Schema class_component (E : NormedSpace K) (W : Sets (Vec E)) (m k : Nat) (f : F
     f
     h) ;
 
+# Each coordinate f_j of the map f is of class C^k on W.
+# Example: f(x) = (x, x^2) for each k.
+# Counterexample: f(x) = (x, |x|) for k = 1 and W = R.
 abbrevFm ComponentsAre (E : NormedSpace K) (W : Sets (Vec E)) (m k : Nat) (f : Fun K E (normedPower K m)) :=
   (Forall (j : Nat) -> IsC K E (fieldNormed K) W k (componentOf K E m f j)) ;
+
+# A map with values in K^m is of class C^k on W if all its coordinates are. It is proved for all k and m.
+# Example: x -> (x, x^2), as x and x^2 are C^k.
 abbrevFm FromComponents (E : NormedSpace K) (W : Sets (Vec E)) (k m : Nat) :=
   (Forall (f : Fun K E (normedPower K m)) (h : ComponentsAre K E W m k f) ->
     IsC K E (normedPower K m) W k f) ;
@@ -78,9 +85,17 @@ Schema class_from_components (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormO
 
 # ---- finite sums ----
 
+# The type of the sequences c(0), c(1), ... of maps from E to F.
+# Example: c(i)(x) = x^i on R.
 abbrevTerm MapFamily (E F : NormedSpace K) : Large := (Pi (i : Nat) -> Fun K E F) ;
+
+# The map x -> c(0)(x) + ... + c(n-1)(x).
+# Example: c(i)(x) = x^i and n = 3: x -> 1 + x + x^2.
 abbrevTerm sumOfMaps (E F : NormedSpace K) (n : Nat) (c : MapFamily K E F) : Fun K E F :=
   (fn (x : Vec E) => sumOver (vecs F) n (fn (i : Nat) => (c i) x)) ;
+
+# A sum of n maps from E to F of class C^k on W is of class C^k on W. It is proved for all k and n.
+# Example: each polynomial, as the sum of the multiples of the powers of x.
 abbrevFm SumsAre (E F : NormedSpace K) (W : Sets (Vec E)) (k n : Nat) :=
   (Forall (c : MapFamily K E F) (h : (Forall (i : Nat) -> IsC K E F W k (c i))) ->
     IsC K E F W k (sumOfMaps K E F n c)) ;
@@ -104,21 +119,40 @@ Schema class_sum_over (E F : NormedSpace K) (W : Sets (Vec E)) (k n : Nat) (c : 
 
 # ---- partial derivatives ----
 
-# g i j is the partial derivative of f_j in the direction e_i, at each point
+# The type of the families g of functions on K^n, with two numbers i and j. In use, g(i, j) is the partial derivative of f_j in the direction e_i.
+# Example: f(x, y) = x^2 y from R^2 to R, where y has the number 0 and x the number 1: g(0, 0) = x^2 and g(1, 0) = 2 x y.
 abbrevTerm PartialFamily (n : Nat) : Large := (Pi (i j : Nat) -> Fun K (normedPower K n) (fieldNormed K)) ;
+
+# At each point a of W and for all i and j, g(i, j)(a) is the partial derivative of f_j at a in the direction e_i.
+# Example: f(x, y) = x^2 y with g(0, 0) = x^2 and g(1, 0) = 2 x y.
+# Counterexample: f(x, y) = |x| on R^2: there is no such g, as f has no partial derivative at 0 in the direction of x.
 abbrevFm ArePartials (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m) (g : PartialFamily K n) :=
   (Forall (a : Coordinates K n) (w : W a) (i j : Nat) -> PartialDerivative K n m f a i j (((g i) j) a)) ;
+
+# All the functions g(i, j) are of class C^k on W.
+# Example: g(0, 0) = x^2 and g(1, 0) = 2 x y on R^2.
 abbrevFm PartialsAre (n : Nat) (W : Sets (Coordinates K n)) (k : Nat) (g : PartialFamily K n) :=
   (Forall (i j : Nat) -> IsC K (normedPower K n) (fieldNormed K) W k ((g i) j)) ;
+
+# The type of the functions D that give each point a of K^n a map D(a) from K^n to K^m.
+# Example: D(a, b)(u, v) = 2 a b u + a^2 v, the derivatives of f(x, y) = x^2 y.
 abbrevTerm CoordinateField (n m : Nat) : Large :=
   MapField K (normedPower K n) (normedPower K n) (normedPower K m) ;
+
+# At each point a of W the map D(a) is the derivative of f.
+# Example: f(x, y) = x^2 y and D(a, b)(u, v) = 2 a b u + a^2 v.
 abbrevFm IsCoordinateDerivative (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m)
     (D : CoordinateField K n m) :=
   (Forall (a : Coordinates K n) (w : W a) -> CoordinateDerivative K n m f a (D a)) ;
+
+# f has a derivative at each point of W.
+# Example: f(x, y) = x^2 y on R^2.
+# Counterexample: f(x) = |x| on R.
 abbrevFm Differentiable (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m) :=
   (Exists (D : CoordinateField K n m) * IsCoordinateDerivative K n m W f D) ;
 
-# the entries of the matrix of D(a), as functions of a
+# The entries of the matrices of the maps D(a), as functions of a: the entry (i, j) is the coordinate j of D(a)(e_i).
+# Example: D(a, b)(u, v) = 2 a b u + a^2 v: the entry (0, 0) is a^2 and the entry (1, 0) is 2 a b.
 abbrevTerm entries (n m : Nat) (D : CoordinateField K n m) : PartialFamily K n :=
   (fn (i j : Nat) (a : Coordinates K n) => jacobianEntry K n m (D a) j i) ;
 
@@ -145,7 +179,8 @@ Schema class_partials (n m : Nat) (W : Sets (Coordinates K n)) (k : Nat) (f : Co
                 j))))))
     h) ;
 
-# D(a)(v)_j is the sum of the v_i (entry j i)
+# The functions a -> v_i (entry (i, j) of D(a)), for a fixed vector v. Their sum over i is D(a)(v)_j.
+# Example: D(a, b)(u, v) = 2 a b u + a^2 v and the vector (3, 5): the terms 5 a^2 and 6 a b.
 abbrevTerm rowTerms (n m : Nat) (D : CoordinateField K n m) (v : Coordinates K n) (j : Nat)
     : MapFamily K (normedPower K n) (fieldNormed K) :=
   (fn (i : Nat) =>
@@ -212,6 +247,9 @@ Schema identity_linear (E : NormedSpace K) : IsLinear K E E (fn (x : Vec E) => x
     (fn (x y : Vec E) => refl (x +_E y))
     (fn (c : Scalar) (x : Vec E) => refl (c x))) ;
 
+# The map f from K^n to K^m is smooth on W.
+# Example: f(x, y) = (x + y, x y).
+# Counterexample: f(x, y) = |x| on R^2.
 abbrevFm SmoothCoordinates (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m) :=
   IsSmooth K (normedPower K n) (normedPower K m) W f ;
 Schema smooth_component (n m : Nat) (W : Sets (Coordinates K n)) (f : CoordinateMap K n m)
