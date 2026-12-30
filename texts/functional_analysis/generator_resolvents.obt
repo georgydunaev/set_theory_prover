@@ -221,4 +221,104 @@ Schema moved_twice (M : Path K E) (m : IsTwicePrimitive K E F b M) (q t : Scalar
             (eq_map (Vec E) (Vec E) (z. M (t + q) +_E t \Scaling_E v -_E z) (M (0 + q) +_E 0 \Scaling_E v) (M q) d) (calc M (t + q) +_E t \Scaling_E v -_E M q =_E M (t + q) -_E M q +_E t \Scaling_E v by algebra))))
   qed ;
 
+
+# ---- M(h) is in the domain ----
+
+# G(r + q) - G(r) is q u up to q e for all small q >= 0, if G has the slope u at r
+Schema step_right (u G : Path K E) (h : IsCurvePrimitive K E u G 0 b) (r : Scalar) (r0 : 0 <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e)
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : r + q <= b) -> IsNear K E (q * e) (G (r + q) -_E G r) (q \Scaling_E (u r)))) :=
+  (exists_elim
+    (d. i. (exists_intro (d. Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : r + q <= b) -> IsNear K E (q * e) (G (r + q) -_E G r) (q \Scaling_E (u r)))) (half * d)
+      (both (0 < half * d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= half * d) (j : r + q <= b) -> IsNear K E (q * e) (G (r + q) -_E G r) (q \Scaling_E (u r)))
+        (fmul_pos K half d (fhalf_pos K) (fst i))
+        (fn (q : Scalar) (q0 : 0 <= q) (k : q <= half * d) (j : r + q <= b) =>
+          (transport Scalar (z. IsNear K E (z * e) (G (r + q) -_E G r) (z \Scaling_E (u r))) (r + q - r) q (calc r + q - r = q by algebra)
+            ((snd i) r (r + q) r0 (fle_add_nonneg K r q q0) j (close_to_itself K E r d (fst i))
+              (transport Scalar (z. z < d) q (|r + q - r|)
+                (eq_trans Scalar q (|q|) (|r + q - r|) (eq_sym Scalar (|q|) q (fabs_of_nonneg K q q0)) (eq_map Scalar Scalar (z. |z|) q (r + q - r) (calc q = r + q - r by algebra)))
+                (fle_lt_trans K q (half * d) d k (fhalf_less K d (fst i))))))))))
+    (h r r0 rb e e0)) ;
+
+Schema first_step (G : Path K E) (o : G 0 =_E 0_E) (q : Scalar) : G (0 + q) -_E G 0 =_E G q :=
+  (calc G (0 + q) -_E G 0 =_E G q -_E G 0 by (calc 0 + q = q by algebra) in Scalar =_E G q -_E 0_E by o =_E G q by algebra) ;
+
+# G(q) is q u up to q e for all small q >= 0, if G(0) = 0 and G has the slope u at 0
+Schema step_from_zero (b0 : 0 <= b) (u G : Path K E) (h : IsCurvePrimitive K E u G 0 b) (o : G 0 =_E 0_E) (e : Scalar) (e0 : 0 < e)
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : q <= b) -> IsNear K E (q * e) (G q) (q \Scaling_E (u 0)))) :=
+  (exists_elim
+    (d. i. (exists_intro (d. Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : q <= b) -> IsNear K E (q * e) (G q) (q \Scaling_E (u 0)))) d
+      (both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : q <= b) -> IsNear K E (q * e) (G q) (q \Scaling_E (u 0))) (fst i)
+        (fn (q : Scalar) (q0 : 0 <= q) (k : q <= d) (j : q <= b) =>
+          (near_replaced K E (q * e) (G (0 + q) -_E G 0) (G q) (q \Scaling_E (u 0)) (q \Scaling_E (u 0)) (first_step em K E complete T l g c w b F f G o q) (refl (q \Scaling_E (u 0)))
+            ((snd i) q q0 k (fle_eq K q (0 + q) b b (calc q = 0 + q by algebra) (refl b) j)))))))
+    (step_right em K E complete T l g c w b F f u G h 0 (fle_refl K 0) b0 e e0)) ;
+
+# T(q) M(h) = M(h) - q (h w - F(h)) up to q e for one small q
+Schema twice_step_near (M : Path K E) (m : IsTwicePrimitive K E F b M) (h q e k r : Scalar) (h0 : 0 <= h) (q0 : 0 <= q) (hb : h + q <= b) (i : k + k <= half * e) (j : h * r <= half * e)
+    (na : IsNear K E (q * k) (M (h + q) -_E M h) (q \Scaling_E (F h))) (nm : IsNear K E (q * k) (M q) (q \Scaling_E (F 0))) (nf : IsNear K E (q * r) (F q) (q \Scaling_E ((T 0) w)))
+    : IsNear K E (q * e) ((T q) (M h)) (M h -_E q \Scaling_E (h w -_E F h)) :=
+  (slope_combined K E h q e k r h0 q0 i j (M (h + q) -_E M h) (M h) (M q) (F q) (F h) w ((T q) (M h)) na
+    (near_replaced K E (q * k) (M q) (M q) (q \Scaling_E (F 0)) 0_E (refl (M q))
+      (eq_trans (Vec E) (q \Scaling_E (F 0)) (q \Scaling_E 0_E) 0_E (eq_map (Vec E) (Vec E) (z. q \Scaling_E z) (F 0) 0_E (snd f)) (scaled_zero K E q)) nm)
+    (near_replaced K E (q * r) (F q) (F q) (q \Scaling_E ((T 0) w)) (q w) (refl (F q)) (eq_map (Vec E) (Vec E) (z. q \Scaling_E z) ((T 0) w) w ((fst g) w)) nf)
+    (eq_trans (Vec E) ((T q) (M h)) (M (h + q) -_E M q +_E h \Scaling_E (-_E (F q))) (M (h + q) -_E M h +_E M h -_E M q +_E h \Scaling_E (-_E (F q)))
+      (moved_twice em K E complete T l g c w b F f M m q h q0 h0 hb)
+      (calc M (h + q) -_E M q +_E h \Scaling_E (-_E (F q)) =_E M (h + q) -_E M h +_E M h -_E M q +_E h \Scaling_E (-_E (F q)) by algebra))) ;
+
+Schema four_below (d1 d2 d3 d4 : Scalar) (p1 : 0 < d1) (p2 : 0 < d2) (p3 : 0 < d3) (p4 : 0 < d4)
+    : (Exists (d : Scalar) * Both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4)))) :=
+  (exists_elim
+    (x. i. (exists_elim
+      (y. j. (exists_elim
+        (d. k. (exists_intro (d. Both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4)))) d
+          (both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4))) (fst k)
+            (both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4))
+              (both (d <= d1) (d <= d2) (fle_trans K d x d1 (fst (snd k)) (fst (snd i))) (fle_trans K d x d2 (fst (snd k)) (snd (snd i))))
+              (both (d <= d3) (d <= d4) (fle_trans K d y d3 (snd (snd k)) (fst (snd j))) (fle_trans K d y d4 (snd (snd k)) (snd (snd j))))))))
+        (smaller_above K x y 0 (fst i) (fst j))))
+      (smaller_above K d3 d4 0 p3 p4)))
+    (smaller_above K d1 d2 0 p1 p2)) ;
+
+Schema within_rest (h q : Scalar) (n : q <= b - h) : h + q <= b :=
+  (fle_eq K (q + h) (h + q) (b - h + h) b (calc q + h = h + q by algebra) (calc b - h + h = b by algebra) (fle_add K q (b - h) h n)) ;
+Schema second_below_sum (h q : Scalar) (h0 : 0 <= h) : q <= h + q :=
+  (fle_eq K (0 + q) q (h + q) (h + q) (calc 0 + q = q by algebra) (refl (h + q)) (fle_add K 0 h q h0)) ;
+
+Schema twice_slope_from (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Scalar) (h0 : 0 <= h) (hb : h < b) (e k r : Scalar) (i : k + k <= half * e) (j : h * r <= half * e)
+    (s1 : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : h + q <= b) -> IsNear K E (q * k) (M (h + q) -_E M h) (q \Scaling_E (F h)))))
+    (s2 : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : q <= b) -> IsNear K E (q * k) (M q) (q \Scaling_E (F 0)))))
+    (s3 : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : q <= b) -> IsNear K E (q * r) (F q) (q \Scaling_E ((T 0) w)))))
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) -> IsNear K E (q * e) ((T q) (M h)) (M h -_E q \Scaling_E (h w -_E F h)))) :=
+  (exists_elim
+    (d1. n1. (exists_elim
+      (d2. n2. (exists_elim
+        (d3. n3. (exists_elim
+          (d. n. (exists_intro (d. Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) -> IsNear K E (q * e) ((T q) (M h)) (M h -_E q \Scaling_E (h w -_E F h)))) d
+            (both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) -> IsNear K E (q * e) ((T q) (M h)) (M h -_E q \Scaling_E (h w -_E F h))) (fst n)
+              (fn (q : Scalar) (q0 : 0 <= q) (qd : q <= d) =>
+                ((fn (hq : h + q <= b) => ((fn (qb : q <= b) =>
+                    (twice_step_near em K E complete T l g c w b F f M m h q e k r h0 q0 hq i j
+                      ((snd n1) q q0 (fle_trans K q d d1 qd (fst (fst (snd n)))) hq)
+                      ((snd n2) q q0 (fle_trans K q d d2 qd (snd (fst (snd n)))) qb)
+                      ((snd n3) q q0 (fle_trans K q d d3 qd (fst (snd (snd n)))) qb)))
+                    (fle_trans K q (h + q) b (second_below_sum em K E complete T l g c w b F f h q h0) hq)))
+                  (within_rest em K E complete T l g c w b F f h q (fle_trans K q d (b - h) qd (snd (snd (snd n))))))))))
+          (four_below em K E complete T l g c w b F f d1 d2 d3 (b - h) (fst n1) (fst n2) (fst n3) (fsub_pos K h b hb))))
+        s3))
+      s2))
+    s1) ;
+
+# M(h) is in the domain of A, and A M(h) = h w - F(h)
+Schema twice_primitive_slope (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Scalar) (h0 : 0 <= h) (hb : h < b) : HasSlope0 K E T (M h) (h w -_E F h) :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    ((fn (e20 : 0 < half * e) => ((fn (k0 : 0 < half * (half * e)) => (exists_elim
+        (r. n. (twice_slope_from em K E complete T l g c w b F f M m h h0 hb e (half * (half * e)) r
+          (fle_of_eq K (half * (half * e) + half * (half * e)) (half * e) (fhalf_sum K (half * e))) (snd n)
+          (step_right em K E complete T l g c w b F f F M (fst m) h h0 (fst hb) (half * (half * e)) k0)
+          (step_from_zero em K E complete T l g c w b F f (fle_trans K 0 h b h0 (fst hb)) F M (fst m) (snd m) (half * (half * e)) k0)
+          (step_from_zero em K E complete T l g c w b F f (fle_trans K 0 h b h0 (fst hb)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) r (fst n))))
+        (short_enough K h h0 (half * e) e20)))
+      (fmul_pos K half (half * e) (fhalf_pos K) e20)))
+      (fmul_pos K half e (fhalf_pos K) e0))) ;
+
 End ;
