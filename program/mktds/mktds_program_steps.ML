@@ -68,8 +68,9 @@ struct
        A term without variables is a constant; a symbol with arguments has a program of its own, program_of_f, defined at its first use. *)
     fun closed_term u = case u of Var _ => false | Node (_, [], us) => List.all closed_term us | _ => false
     val closed_trees = ref [] : (expr * thm) list ref
+    val shared_trees = ref [] : thm list ref          (* [WHY] for large closed terms, which must not be opened inside others: a library adds them here *)
     fun closed_tree u = case List.find (fn (v, _) => v = u) (!closed_trees) of
-        SOME (_, th) => th | NONE => let val th = M.tree [] u in (closed_trees := (u, th) :: !closed_trees; th) end
+        SOME (_, th) => th | NONE => let val th = M.tree (!shared_trees) u in (closed_trees := (u, th) :: !closed_trees; th) end
     val symbol_programs = ref [] : (string * (thm * thm)) list ref
     fun tuple [u] = u | tuple (u :: us) = pair u (tuple us) | tuple [] = zero
     fun tuple_tree hs = M.tree hs (tuple (List.map element hs))
