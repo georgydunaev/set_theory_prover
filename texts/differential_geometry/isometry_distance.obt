@@ -715,35 +715,29 @@ Schema isometry_shortens (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fi
 
 End ;
 
-Schema isometry_keeps_distance (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K))
-  (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (V : (Sets (el (vecs E))))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (g2 : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E)) (r : (KeepsLengths K E W V g g2 phi L LL))
-  (psi : (Fun K E E)) (M : (MapField K E E E)) (MM : (ConnectionMap K E)) (r2 : (KeepsLengths K E V W g2 g psi M MM))
-  (inv : (Forall (x : (el (vecs E))) -> (Forall (i : (W x)) -> (Id (el (vecs E)) (psi (phi x)) x))))
-  (x : (el (vecs E))) (ix : (W x)) (y : (el (vecs E))) (iy : (W y)) (d : (rel (ring K)))
-  (h : (RiemannianDistance K E W g x y d)) : (RiemannianDistance K E V g2 (phi x) (phi y) d) :=
-  (distance_carried K (el (vecs E))
-     (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l))))
-     (fn (x : (el (vecs E))) => (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E V g2 x y l))))
-     phi
-     (fn (a1 : (el (vecs E))) =>
-        (fn (b1 : (el (vecs E))) =>
-           (fn (l1 : (rel (ring K))) =>
-              (fn
-                 (q1 :
-                    ((((fn (x : (el (vecs E))) =>
-                          (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E W g x y l)))) a1) b1)
-                       l1)) =>
-                 (isometry_piece em K complete E hE W V phi L LL (fst r) g g2 (snd r) a1 b1 l1 q1))))) psi
-     (fn (a1 : (el (vecs E))) =>
-        (fn (b1 : (el (vecs E))) =>
-           (fn (l1 : (rel (ring K))) =>
-              (fn
-                 (q1 :
-                    ((((fn (x : (el (vecs E))) =>
-                          (fn (y : (el (vecs E))) => (fn (l : (rel (ring K))) => (CurvePiece K E V g2 x y l)))) a1)
-                        b1) l1)) =>
-                 (isometry_piece em K complete E hE V W psi M MM (fst r2) g2 g (snd r2) a1 b1 l1 q1))))) x y
-     ((inv x) ix) ((inv y) iy) d h) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema isometry_keeps_distance (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E)
+    (W V : Sets (Vec E)) (g g2 : (Pi (x v w : Vec E) -> Scalar)) (phi : Fun K E E) (L : MapField K E E E)
+    (LL : ConnectionMap K E) (r : KeepsLengths K E W V g g2 phi L LL) (psi : Fun K E E) (M : MapField K E E E)
+    (MM : ConnectionMap K E) (r2 : KeepsLengths K E V W g2 g psi M MM)
+    (inv : (Forall (x : Vec E) (i : W x) -> psi (phi x) =_E x)) (x : Vec E) (ix : W x) (y : Vec E) (iy : W y)
+    (d : Scalar) (h : RiemannianDistance K E W g x y d) : RiemannianDistance K E V g2 (phi x) (phi y) d :=
+  (distance_carried K (Vec E)
+    (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
+    (fn (x y : Vec E) (l : Scalar) => CurvePiece K E V g2 x y l)
+    phi
+    (fn (a1 b1 : Vec E) (l1 : Scalar) (q1 : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) a1) b1) l1) =>
+      isometry_piece em K complete E hE W V phi L LL (fst r) g g2 (snd r) a1 b1 l1 q1)
+    psi
+    (fn (a1 b1 : Vec E) (l1 : Scalar) (q1 : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E V g2 x y l) a1) b1) l1) =>
+      isometry_piece em K complete E hE V W psi M MM (fst r2) g2 g (snd r2) a1 b1 l1 q1)
+    x
+    y
+    ((inv x) ix)
+    ((inv y) iy)
+    d
+    h) ;
+
+End ;

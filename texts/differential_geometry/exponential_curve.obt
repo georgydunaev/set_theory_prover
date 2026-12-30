@@ -174,73 +174,37 @@ Schema smooth_path_speed (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
 
 End ;
 
-Schema curve_is_run (em : ExcludedMiddle) (K : OrderedField) (H : (NormedSpace K)) (complete : (SupremumLaw K))
-  (hH : (FiniteLike K H)) (S : (Sets (el (vecs H)))) (F : (Fun K H H)) (sF : (IsSmooth K H H S F)) (Z : (Path K H))
-  (a : (rel (ring K))) (b : (rel (ring K))) (cu : (IsIntegralCurve K H S F Z a b)) (a0 : (flt K a (rzero (ring K))))
-  (b1 : (flt K (rone (ring K)) b)) (x : (el (vecs H))) (q : (el (vecs H)))
-  (e0 : (Id (el (vecs H)) (Z (rzero (ring K))) x)) (e1 : (Id (el (vecs H)) (Z (rone (ring K))) q)) :
-  (Exists (C : (rel (ring K))) *
-     (Exists (N : (rel (ring K))) * (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z C N))) :=
-  ((fn (in : (TimesInside K (interval K a b) (rzero (ring K)) (rone (ring K)))) =>
-      ((fn (sV : (IsSmooth K (fieldNormed K) H (interval K a b) Z)) =>
-          (exists_elim
-             (N. n.
-                (exists_intro
-                   (C. (Exists (N : (rel (ring K))) * (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z C N)))
-                   (aboveTwice K N)
-                   (exists_intro (N'. (IsRun K H S F (rzero (ring K)) (rone (ring K)) x q Z (aboveTwice K N) N')) N
-                      (both
-                         (IsTransport K H (fixedMaps K H F) (rzero (ring K)) (rone (ring K)) x q Z (aboveTwice K N) N)
-                         (StaysBetween K H S Z (rzero (ring K)) (rone (ring K)))
-                         (both
-                            (Both (Id (el (vecs H)) (Z (rzero (ring K))) x) (Id (el (vecs H)) (Z (rone (ring K))) q))
-                            (Both (Both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N))
-                               (Both
-                                  (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K))
-                                     (rone (ring K)) (aboveTwice K N))
-                                  (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K))
-                                     N)))
-                            (both (Id (el (vecs H)) (Z (rzero (ring K))) x) (Id (el (vecs H)) (Z (rone (ring K))) q)
-                               e0 e1)
-                            (both (Both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N))
-                               (Both
-                                  (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K))
-                                     (rone (ring K)) (aboveTwice K N))
-                                  (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K))
-                                     N))
-                               (both (fle K (rzero (ring K)) (aboveTwice K N)) (fle K (rzero (ring K)) N)
-                                  (fst (above_twice_pos K N (fst n))) (fst n))
-                               (both
-                                  (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K))
-                                     (rone (ring K)) (aboveTwice K N))
-                                  (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) (rzero (ring K)) (rone (ring K))
-                                     N)
-                                  (velocity_from_slope em K H complete Z (alongPath K H F Z) (rzero (ring K))
-                                     (rone (ring K))
-                                     (fn (u : (rel (ring K))) =>
-                                        (fn (l : (fle K (rzero (ring K)) u)) =>
-                                           (fn (l' : (fle K u (rone (ring K)))) =>
-                                              (snd
-                                                 (((cu u) (flt_le_trans K a (rzero (ring K)) u a0 l))
-                                                    (fle_lt_trans K u (rone (ring K)) b l' b1)))))) N (fst n) (snd n))
-                                  (snd n))))
-                         (fn (u : (rel (ring K))) =>
-                            (fn (l : (fle K (rzero (ring K)) u)) =>
-                               (fn (l' : (fle K u (rone (ring K)))) =>
-                                  (fst
-                                     (((cu u) (flt_le_trans K a (rzero (ring K)) u a0 l))
-                                        (fle_lt_trans K u (rone (ring K)) b l' b1))))))))))
-             (smooth_path_speed em K H complete hH (interval K a b) (interval_is_open K a b) (alongPath K H F Z)
-                (along_a_path K H H (snd (snd hH)) (interval K a b) (interval_is_open K a b) S F sF Z sV
-                   (fn (u : (el (vecs (fieldNormed K)))) =>
-                      (fn (i : ((interval K a b) u)) => (fst (((cu u) (fst i)) (snd i)))))) in)))
-         (curve_smooth K H (snd (snd hH)) S F sF Z a b cu (interval K a b) (interval_is_open K a b)
-            (fn (u : (rel (ring K))) => (fn (i : ((interval K a b) u)) => i)))))
-     (fn (u : (rel (ring K))) =>
-        (fn (l : (fle K (rzero (ring K)) u)) =>
-           (fn (l' : (fle K u (rone (ring K)))) =>
-              (both (flt K a u) (flt K u b) (flt_le_trans K a (rzero (ring K)) u a0 l)
-                 (fle_lt_trans K u (rone (ring K)) b l' b1)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema curve_is_run (H : NormedSpace K) (complete : SupremumLaw K) (hH : FiniteLike K H) (S : Sets (Vec H))
+    (F : Fun K H H) (sF : IsSmooth K H H S F) (Z : Path K H) (a b : Scalar) (cu : IsIntegralCurve K H S F Z a b)
+    (a0 : a < 0) (b1 : 1 < b) (x q : Vec H) (e0 : Z 0 =_H x) (e1 : Z 1 =_H q)
+    : (Exists (C N : Scalar) * IsRun K H S F 0 1 x q Z C N) :=
+  ((fn (inside : TimesInside K (interval K a b) 0 1) =>
+      (fn (sV : IsSmooth K (fieldNormed K) H (interval K a b) Z) =>
+         exists_elim
+           (N. n.
+              exists_intro (C. (Exists (N : Scalar) * IsRun K H S F 0 1 x q Z C N)) (aboveTwice K N)
+                (exists_intro (N'. IsRun K H S F 0 1 x q Z (aboveTwice K N) N') N
+                   (both (IsTransport K H (fixedMaps K H F) 0 1 x q Z (aboveTwice K N) N) (StaysBetween K H S Z 0 1)
+                      (proof
+                         show
+                           (Both (Both (Z 0 =_H x) (Z 1 =_H q))
+                              (Both (Both (0 <= aboveTwice K N) (0 <= N))
+                                 (Both (HasVelocity K H Z (appliedTo K H (fixedMaps K H F) Z) 0 1 (aboveTwice K N))
+                                    (SpeedBelow K H (appliedTo K H (fixedMaps K H F) Z) 0 1 N))))
+ by (both (Z 0 =_H x) (Z 1 =_H q) e0 e1)
+ and (both (0 <= aboveTwice K N) (0 <= N) (fst (above_twice_pos K N (fst n))) (fst n))
+ and
+   (velocity_from_slope em K H complete Z (alongPath K H F Z) 0 1
+      (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
+         snd (((cu u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1))) N (fst n) (snd n))
+ and (snd n) qed) (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => fst (((cu u) (flt_le_trans K a 0 u a0 l)) (fle_lt_trans K u 1 b l' b1)))))) (smooth_path_speed em K H complete hH (interval K a b) (interval_is_open K a b) (alongPath K H F Z) (along_a_path K H H (snd (snd hH)) (interval K a b) (interval_is_open K a b) S F sF Z sV (fn (u : Vec (fieldNormed K)) (i : (interval K a b) u) => fst (((cu u) (fst i)) (snd i)))) inside)) (curve_smooth K H (snd (snd hH)) S F sF Z a b cu (interval K a b) (interval_is_open K a b) (fn (u : Scalar) (i : (interval K a b) u) => i)))
+    (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
+      both (a < u) (u < b) (flt_le_trans K a 0 u a0 l) (fle_lt_trans K u 1 b l' b1))) ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;

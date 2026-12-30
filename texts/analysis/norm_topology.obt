@@ -372,38 +372,72 @@ Schema from_coordinates_succ (K : OrderedField) (k : Nat) (q : (Pairs (coordinat
   (Id (PairOf K (normedPower K k) (fieldNormed K)) ((fromCoordinates K (succ k)) q)
      ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) :=
   (refl ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) ;
-Schema from_to_succ (K : OrderedField) (k : Nat) (p : (PairOf K (normedPower K k) (fieldNormed K)))
-  (h :
-     (Id (PairOf K (normedPower K k) (fieldNormed K))
-        ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k))
-           ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)) p)) :
-  (Id (PairOf K (normedPower K k) (fieldNormed K)) ((fromCoordinates K (succ k)) ((toCoordinates K (succ k)) p)) p) :=
-  (eq_trans (PairOf K (normedPower K k) (fieldNormed K)) ((fromCoordinates K (succ k)) ((toCoordinates K (succ k)) p))
-     ((fromCoordinates K (succ k)) ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)) p
-    (eq_map (Pairs (coordinateSpace K k) (orderSpace K)) (PairOf K (normedPower K k) (fieldNormed K))
-       (q. ((fromCoordinates K (succ k)) q)) ((toCoordinates K (succ k)) p)
-       ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p) (to_coordinates_succ K k p))
-    (eq_trans (PairOf K (normedPower K k) (fieldNormed K))
-       ((fromCoordinates K (succ k)) ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p))
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema from_to_succ (k : Nat) (p : PairOf K (normedPower K k) (fieldNormed K))
+    (h : Id (PairOf K (normedPower K k) (fieldNormed K))
        ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k))
-          ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)) p
-       (from_coordinates_succ K k ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)) h)) ;
-Schema to_from_succ (K : OrderedField) (k : Nat) (q : (Pairs (coordinateSpace K k) (orderSpace K)))
-  (h :
-     (Id (Pairs (coordinateSpace K k) (orderSpace K))
-        ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k))
-           ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) q)) :
-  (Id (Pairs (coordinateSpace K k) (orderSpace K)) ((toCoordinates K (succ k)) ((fromCoordinates K (succ k)) q)) q) :=
-  (eq_trans (Pairs (coordinateSpace K k) (orderSpace K)) ((toCoordinates K (succ k)) ((fromCoordinates K (succ k)) q))
-     ((toCoordinates K (succ k)) ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) q
-    (eq_map (PairOf K (normedPower K k) (fieldNormed K)) (Pairs (coordinateSpace K k) (orderSpace K))
-       (p. ((toCoordinates K (succ k)) p)) ((fromCoordinates K (succ k)) q)
-       ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q) (from_coordinates_succ K k q))
-    (eq_trans (Pairs (coordinateSpace K k) (orderSpace K))
-       ((toCoordinates K (succ k)) ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q))
+          ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)) p)
+    : Id (PairOf K (normedPower K k) (fieldNormed K)) ((fromCoordinates K (succ k)) ((toCoordinates K (succ k)) p)) p :=
+  (eq_trans
+    (PairOf K (normedPower K k) (fieldNormed K))
+    ((fromCoordinates K (succ k)) ((toCoordinates K (succ k)) p))
+    ((fromCoordinates K (succ k))
+      ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p))
+    p
+    (eq_map
+      (Pairs (coordinateSpace K k) (orderSpace K))
+      (PairOf K (normedPower K k) (fieldNormed K))
+      (q. (fromCoordinates K (succ k)) q)
+      ((toCoordinates K (succ k)) p)
+      ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p)
+      (to_coordinates_succ K k p))
+    (eq_trans
+      (PairOf K (normedPower K k) (fieldNormed K))
+      ((fromCoordinates K (succ k))
+        ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p))
+      ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k))
+        ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p))
+      p
+      (from_coordinates_succ K k
+        ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k)) p))
+      h)) ;
+
+End ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema to_from_succ (k : Nat) (q : Pairs (coordinateSpace K k) (orderSpace K))
+    (h : Id (Pairs (coordinateSpace K k) (orderSpace K))
        ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k))
-          ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) q
-       (to_coordinates_succ K k ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) h)) ;
+          ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)) q)
+    : Id (Pairs (coordinateSpace K k) (orderSpace K)) ((toCoordinates K (succ k)) ((fromCoordinates K (succ k)) q)) q :=
+  (eq_trans
+    (Pairs (coordinateSpace K k) (orderSpace K))
+    ((toCoordinates K (succ k)) ((fromCoordinates K (succ k)) q))
+    ((toCoordinates K (succ k))
+      ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q))
+    q
+    (eq_map
+      (PairOf K (normedPower K k) (fieldNormed K))
+      (Pairs (coordinateSpace K k) (orderSpace K))
+      (p. (toCoordinates K (succ k)) p)
+      ((fromCoordinates K (succ k)) q)
+      ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q)
+      (from_coordinates_succ K k q))
+    (eq_trans
+      (Pairs (coordinateSpace K k) (orderSpace K))
+      ((toCoordinates K (succ k))
+        ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q))
+      ((intoPairs K (normedPower K k) (coordinateSpace K k) (toCoordinates K k))
+        ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q))
+      q
+      (to_coordinates_succ K k
+        ((fromPairs K (normedPower K k) (coordinateSpace K k) (fromCoordinates K k)) q))
+      h)) ;
+
+End ;
 
 Schema to_coordinates_continuous (K : OrderedField) (k : Nat)
   (c :

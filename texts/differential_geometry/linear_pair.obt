@@ -565,55 +565,55 @@ Schema solution_moves (E : NormedSpace K) (hE : FiniteLike K E) (complete : Supr
 
 End ;
 
-Schema pair_solution_unique (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (T : (Sets (rel (ring K)))) (o : (IsNormOpen K (fieldNormed K) T)) (A : (TimeMaps K E))
-  (B : (TimeMaps K E)) (fa : (SmoothFamily K E T A)) (fb : (SmoothFamily K E T B)) (J : (Path K E)) (P : (Path K E))
-  (J' : (Path K E)) (P' : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) (inside : (TimesInside K T a b))
-  (t0 : (rel (ring K))) (l : (fle K a t0)) (l' : (fle K t0 b)) (h : (IsPairSolution K E A B J P a b))
-  (h' : (IsPairSolution K E A B J' P' a b))
-  (same : (Id (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0))) (u : (rel (ring K)))
-  (i : (fle K a u)) (j : (fle K u b)) : (Id (PairOf K E E) ((pathPair K E J P) u) ((pathPair K E J' P') u)) :=
-  (or_elim (fle K t0 u) (fle K u t0) (Id (PairOf K E E) ((pathPair K E J P) u) ((pathPair K E J' P') u))
-     (r.
-        ((fn (in : (TimesInside K T t0 u)) =>
-            (exists_elim
-               (L. e.
-                  (exists_elim
-                     (N. tame.
-                        (between_unique em K (normedProduct K E E) complete (systemMaps K E A B) t0 u r L N tame
-                           ((pathPair K E J P) t0) ((pathPair K E J P) u) ((pathPair K E J' P') u)
-                           (solution_moves em K E hE complete T o A B fa fb J P t0 u r in
-                              (solution_shorter K E A B J P a b h t0 u l j))
-                           (transport (PairOf K E E)
-                              (z.
-                                 (Transports K (normedProduct K E E) (systemMaps K E A B) t0 u z
-                                    ((pathPair K E J' P') u))) ((pathPair K E J' P') t0) ((pathPair K E J P) t0)
-                              (eq_sym (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0) same)
-                              (solution_moves em K E hE complete T o A B fa fb J' P' t0 u r in
-                                 (solution_shorter K E A B J' P' a b h' t0 u l j))))) e))
-               (system_bounds em K E hE complete T o A B fa fb t0 u r in)))
-           (fn (s : (rel (ring K))) =>
-              (fn (i' : (fle K t0 s)) =>
-                 (fn (j' : (fle K s u)) => (((inside s) (fle_trans K a t0 s l i')) (fle_trans K s u b j' j)))))))
-     (r.
-        ((fn (in : (TimesInside K T u t0)) =>
-            (exists_elim
-               (L. e.
-                  (exists_elim
-                     (N. tame.
-                        (transport_back_unique em K (normedProduct K E E) complete (systemMaps K E A B) u t0 r L N
-                           tame ((pathPair K E J P) u) ((pathPair K E J' P') u) ((pathPair K E J P) t0)
-                           (solution_moves em K E hE complete T o A B fa fb J P u t0 r in
-                              (solution_shorter K E A B J P a b h u t0 i l'))
-                           (transport (PairOf K E E)
-                              (z.
-                                 (Transports K (normedProduct K E E) (systemMaps K E A B) u t0
-                                    ((pathPair K E J' P') u) z)) ((pathPair K E J' P') t0) ((pathPair K E J P) t0)
-                              (eq_sym (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0) same)
-                              (solution_moves em K E hE complete T o A B fa fb J' P' u t0 r in
-                                 (solution_shorter K E A B J' P' a b h' u t0 i l'))))) e))
-               (system_bounds em K E hE complete T o A B fa fb u t0 r in)))
-           (fn (s : (rel (ring K))) =>
-              (fn (i' : (fle K u s)) =>
-                 (fn (j' : (fle K s t0)) => (((inside s) (fle_trans K a u s i i')) (fle_trans K s t0 b j' l')))))))
-     (fle_total K t0 u)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema pair_solution_unique (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (T : Sets Scalar)
+    (o : IsNormOpen K (fieldNormed K) T) (A B : TimeMaps K E) (fa : SmoothFamily K E T A)
+    (fb : SmoothFamily K E T B) (J P J' P' : Path K E) (a b : Scalar) (inside : TimesInside K T a b) (t0 : Scalar)
+    (l : a <= t0) (l' : t0 <= b) (h : IsPairSolution K E A B J P a b) (h' : IsPairSolution K E A B J' P' a b)
+    (same : Id (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0)) (u : Scalar) (i : a <= u)
+    (j : u <= b) : Id (PairOf K E E) ((pathPair K E J P) u) ((pathPair K E J' P') u) :=
+  (or_elim (t0 <= u) (u <= t0)
+    (Id (PairOf K E E) ((pathPair K E J P) u) ((pathPair K E J' P') u))
+    (r.
+       ((fn (inside' : TimesInside K T t0 u) =>
+           exists_elim
+             (L. e.
+                exists_elim
+                  (N. tame.
+                     between_unique em K (normedProduct K E E) complete (systemMaps K E A B) t0 u r L N tame
+                       ((pathPair K E J P) t0) ((pathPair K E J P) u) ((pathPair K E J' P') u)
+                       (solution_moves em K E hE complete T o A B fa fb J P t0 u r inside'
+                          (solution_shorter K E A B J P a b h t0 u l j))
+                       (transport (PairOf K E E)
+                          (z. Transports K (normedProduct K E E) (systemMaps K E A B) t0 u z ((pathPair K E J' P') u))
+                          ((pathPair K E J' P') t0) ((pathPair K E J P) t0)
+                          (eq_sym (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0) same)
+                          (solution_moves em K E hE complete T o A B fa fb J' P' t0 u r inside'
+                             (solution_shorter K E A B J' P' a b h' t0 u l j)))) e)
+             (system_bounds em K E hE complete T o A B fa fb t0 u r inside'))
+        (fn (s : Scalar) (i' : t0 <= s) (j' : s <= u) =>
+          ((inside s) (fle_trans K a t0 s l i')) (fle_trans K s u b j' j))))
+    (r.
+       ((fn (inside' : TimesInside K T u t0) =>
+           exists_elim
+             (L. e.
+                exists_elim
+                  (N. tame.
+                     transport_back_unique em K (normedProduct K E E) complete (systemMaps K E A B) u t0 r L N tame
+                       ((pathPair K E J P) u) ((pathPair K E J' P') u) ((pathPair K E J P) t0)
+                       (solution_moves em K E hE complete T o A B fa fb J P u t0 r inside'
+                          (solution_shorter K E A B J P a b h u t0 i l'))
+                       (transport (PairOf K E E)
+                          (z. Transports K (normedProduct K E E) (systemMaps K E A B) u t0 ((pathPair K E J' P') u) z)
+                          ((pathPair K E J' P') t0) ((pathPair K E J P) t0)
+                          (eq_sym (PairOf K E E) ((pathPair K E J P) t0) ((pathPair K E J' P') t0) same)
+                          (solution_moves em K E hE complete T o A B fa fb J' P' u t0 r inside'
+                             (solution_shorter K E A B J' P' a b h' u t0 i l')))) e)
+             (system_bounds em K E hE complete T o A B fa fb u t0 r inside'))
+        (fn (s : Scalar) (i' : u <= s) (j' : s <= t0) =>
+          ((inside s) (fle_trans K a u s i i')) (fle_trans K s t0 b j' l'))))
+    (fle_total K t0 u)) ;
+
+End ;
