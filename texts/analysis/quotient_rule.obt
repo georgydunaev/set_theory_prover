@@ -23,7 +23,8 @@ let x - y := (rsub R x y) ;
 
 # ---- 1/y for y near b ----
 
-# |b|/2
+# |b|/2, a distance around b ≠ 0 in which no number is 0.
+# Example: b = -4 gives 2: for |y + 4| < 2 one has y < -2.
 abbrevTerm halfAbs (b : F) : F := half * |b| ;
 Schema half_abs_pos (b : F) (n : Nonzero K b) : 0 < halfAbs K b := fhalf_of_pos K (|b|) (fabs_pos K b n) ;
 
@@ -68,7 +69,8 @@ Schema inverse_bounded (m y : F) (h : 0 < m) (k : m <= |y|) (n : Nonzero K y) : 
           = 1            by fabs_of_nonneg K 1 (fst (fzero_lt_one K)))
         (fmul_le_both K m (|y|) (|inv y|) (|inv y|) (fst h) k (fabs_nonneg K (inv y)) (fle_refl K (|inv y|)))))) ;
 
-# 1/y - 1/b = -(1/y)(1/b) (y - b)
+# -(1/y)(1/b), the slope of the function 1/x between b and y: 1/y - 1/b = -(1/y)(1/b) (y - b).
+# Example: b = 1 and y = 2: -1/2, and 1/2 - 1 = -1/2 * 1.
 abbrevTerm inverseSlope (b y : F) : F := -(inv y * inv b) ;
 Schema inverse_difference (b y : F) (k : Nonzero K b) (n : Nonzero K y)
     : inv y - inv b = inverseSlope K b y * (y - b) :=
@@ -92,8 +94,12 @@ Schema inverse_difference (b y : F) (k : Nonzero K b) (n : Nonzero K y)
 
 # ---- 1/x is continuous at b ≠ 0 ----
 
+# The function y -> 1/y on the ordered field K. For y = 0 the law of the inverse says nothing about its value.
+# Example: 4 goes to 1/4.
 abbrevTerm inverseMap : FieldMap K := (fn (y : F) => inv y) ;
-# the bound of |inverseSlope| for |y - b| < |b|/2
+
+# (2/|b|) (1/|b|), a bound for the size of the slope of 1/x between b and y, for |y - b| < |b|/2.
+# Example: b = 2: 1/2. For y between 1 and 3 the slope 1/(2 y) is at most 1/2.
 abbrevTerm inverseBound (b : F) : F := inv (halfAbs K b) * |inv b| ;
 Schema inverse_bound_pos (b : F) (n : Nonzero K b) : 0 < inverseBound K b :=
   (fmul_pos K (inv (halfAbs K b)) (|inv b|)
@@ -147,7 +153,8 @@ Schema continuous_inverse (b : F) (n : Nonzero K b) : ContinuousAt (orderSpace K
 
 # ---- the derivative of 1/x ----
 
-# -(1/b)^2
+# -(1/b)^2, the derivative of 1/x at b ≠ 0.
+# Example: b = 2: -1/4.
 abbrevTerm inverseDerivative (b : F) : F := inverseSlope K b b ;
 Schema derivative_inverse (b : F) (n : Nonzero K b) : HasDerivative K (inverseMap K) b (inverseDerivative K b) :=
   (derivative_from_limit K (inverseMap K) b (inverseDerivative K b)
@@ -184,7 +191,8 @@ Schema inverse_square (z : F) (n : Nonzero K z) : inv z * inv z * rsquare R z = 
     = 1 * 1                    by ring_mul_eq R (inv z * z) 1 (inv z * z) 1 (finv_left K z n) (finv_left K z n)
     = 1                        by rone_left R 1 ;
 
-# (c z - x d)/z^2, for x = f(a) and z = g(a)
+# (c z - x d)/z^2, the derivative of f/g at a, for x = f(a), z = g(a), c = f'(a) and d = g'(a).
+# Example: f(y) = y, g(y) = y + 1 and a = 1: x = 1, z = 2 and c = d = 1 give 1/4.
 abbrevTerm quotientDerivative (x z c d : F) : F := fquot K (c * z - x * d) (rsquare R z) ;
 # the product rule for f and 1/g gives this value
 Schema quotient_derivative_value (x z c d : F) (n : Nonzero K z)
@@ -219,6 +227,8 @@ Schema quotient_derivative_value (x z c d : F) (n : Nonzero K z)
                 = c * z                by rone_left R (c * z)))
         = c * z - x * d                                                   by gcomm G (-(x * d)) (c * z)))) ;
 
+# The function y -> f(y)/g(y) on the ordered field K. Where g(y) = 0 nothing is said about its value.
+# Example: f(y) = y and g(y) = y + 1: 1 goes to 1/2.
 abbrevTerm quotientOf (f g : FieldMap K) : FieldMap K := (fn (y : F) => fquot K (f y) (g y)) ;
 Schema derivative_quotient (f g : FieldMap K) (a c d : F) (h : HasDerivative K f a c) (k : HasDerivative K g a d)
     (n : Nonzero K (g a)) : HasDerivative K (quotientOf K f g) a (quotientDerivative K (f a) (g a) c d) :=

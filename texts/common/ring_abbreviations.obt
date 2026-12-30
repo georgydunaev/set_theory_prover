@@ -7,7 +7,12 @@ Section (R : CommutativeRing) ;
 open ring_signs R ;
 let x - y := (rsub R x y) ;
 
+# rsub(R, x, y) = x - y = x + (-y), the difference in the ring R.
+# Example: 2 - 5 = -3 in the ring of the integers.
 abbrevTerm rsub (x y : F) : F := x + (-y) ;
+
+# rsquare(R, x) = x^2 = x x, the square in the ring R.
+# Example: (-3)^2 = 9 in the ring of the integers.
 abbrevTerm rsquare (x : F) : F := x * x ;
 
 # (x - y) + y = x

@@ -13,6 +13,9 @@ open normed_signs K ;
 
 # ---- continuous maps ----
 
+# The map f from E to F is continuous at each point.
+# Example: f(x) = |x| on R.
+# Counterexample: f(x) = 1 for x > 0 and 0 otherwise.
 abbrevFm IsContinuousMap (E F : NormedSpace K) (f : Fun K E F) :=
   (Forall (a : Vec E) -> NormContinuousAt K E F f a) ;
 
@@ -31,9 +34,15 @@ Schema continuous_after (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) 
           ((k d) (fst i))))
       ((h e) p))) ;
 
-# [WHY] Function extensionality is not assumed, and a map matters only on an open set W here (smooth_map.obt). So a property of f at a point of W is
-# carried over to a map with the same values on W by a proof.
+# The set W of vectors of E is open: it contains a ball around each of its points. [WHY] Function extensionality is not assumed, and a map matters only
+# on an open set W here (smooth_map.obt). So a property of f at a point of W is carried over to a map with the same values on W by a proof.
+# Example: in R^2 the set of the (x, y) with x > 0.
+# Counterexample: in R^2 the line y = 0.
 abbrevFm IsNormOpen (E : NormedSpace K) (W : Sets (Vec E)) := (normOpens K E) W ;
+
+# The maps f and g from E to F have the same values on the set W.
+# Example: f(x) = |x| and g(x) = x on R, with W the x > 0.
+# Counterexample: the same f and g with W all of R.
 abbrevFm SameOn (E F : NormedSpace K) (W : Sets (Vec E)) (f g : Fun K E F) :=
   (Forall (x : Vec E) (w : W x) -> f x =_F g x) ;
 Schema same_difference (E F : NormedSpace K) (W : Sets (Vec E)) (f g : Fun K E F) (same : SameOn K E F W f g)
@@ -121,6 +130,8 @@ Schema product_distance (E F : NormedSpace K) (p q : PairOf K E F)
     = |fst q -_E fst p|_E + |snd q -_F snd p|_F
         by product_norm_is K E F (vpair K E F (fst q -_E fst p) (snd q -_F snd p)) ;
 
+# The map x -> (f(x), g(x)) from E to F × G.
+# Example: f(x) = x and g(x) = x^2 on R: 3 goes to (3, 9).
 abbrevTerm pairMap (E F G : NormedSpace K) (f : Fun K E F) (g : Fun K E G) : Fun K E (normedProduct K F G) :=
   (fn (x : Vec E) => vpair K F G (f x) (g x)) ;
 
@@ -279,9 +290,17 @@ Schema bounded_after (E F G : NormedSpace K) (M : Fun K F G) (L : Fun K E F) (h 
 
 # ---- the projections and the sum, as linear maps on E x F ----
 
+# The linear map (x, y) -> x from E × F to E.
+# Example: (3, 5) goes to 3.
 abbrevTerm firstMap (E F : NormedSpace K) : Fun K (normedProduct K E F) E := (fn (p : PairOf K E F) => fst p) ;
+
+# The linear map (x, y) -> y from E × F to F.
+# Example: (3, 5) goes to 5.
 abbrevTerm secondMap (E F : NormedSpace K) : Fun K (normedProduct K E F) F :=
   (fn (p : PairOf K E F) => snd p) ;
+
+# The linear map (x, y) -> x + y from F × F to F.
+# Example: F = R: (3, 5) goes to 8.
 abbrevTerm addMap (F : NormedSpace K) : Fun K (normedProduct K F F) F :=
   (fn (p : PairOf K F F) => fst p +_F snd p) ;
 
@@ -352,11 +371,21 @@ Schema scaled_sub (F : NormedSpace K) (c : Scalar) (v w : Vec F) : c (v -_F w) =
 Schema sub_scaled (F : NormedSpace K) (c d : Scalar) (v : Vec F) : (c - d) v =_F c v -_F d v :=
   group_hom_sub Group (vecs F) (t. t \Scaling_F v) (s. t. add_scaled K F s t v) c d ;
 
+# The type of the pairs (t, v) of a number t of K and a vector v of F.
+# Example: F = R^2: (3, (1, 2)).
 abbrevTerm ScalarPair (F : NormedSpace K) : Large := PairOf K (fieldNormed K) F ;
+
+# The normed space K × F, with |(t, v)| = |t| + |v|.
+# Example: F = R^2: (3, (1, -2)) has the norm 6.
 abbrevTerm scalarProduct (F : NormedSpace K) : NormedSpace K := normedProduct K (fieldNormed K) F ;
+
+# The map (t, v) -> t v from K × F to F. It is not linear, but linear in each of its arguments.
+# Example: F = R^2: (3, (1, 2)) goes to (3, 6).
 abbrevTerm scaleMap (F : NormedSpace K) : Fun K (scalarProduct K F) F :=
   (fn (p : ScalarPair K F) => fst p \Scaling_F snd p) ;
-# (s, w) |-> s v + t w
+
+# The derivative of the map (t, v) -> t v at p = (t, v): the linear map (s, w) -> s v + t w.
+# Example: F = R and p = (3, 5): (s, w) -> 5 s + 3 w.
 abbrevTerm scaleDerivative (F : NormedSpace K) (p : ScalarPair K F) : Fun K (scalarProduct K F) F :=
   (fn (q : ScalarPair K F) => fst q \Scaling_F snd p +_F fst p \Scaling_F snd q) ;
 
@@ -506,6 +535,8 @@ Schema scale_has_derivative (F : NormedSpace K) (p : ScalarPair K F)
 
 # ---- the product rule for s(x) f(x) ----
 
+# The map x -> s(x) f(x) from E to F, for a function s from E to K and a map f from E to F.
+# Example: s(x) = x and f(x) = (1, x) from R to R^2: x -> (x, x^2).
 abbrevTerm timesMap (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) : Fun K E F :=
   (fn (x : Vec E) => s x \Scaling_F f x) ;
 
@@ -520,7 +551,8 @@ Schema times_continuous (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f :
       (scale_derivative_bounded K F (vpair K (fieldNormed K) F (s a) (f a))))
     (pair_continuous K E (fieldNormed K) F s f a h k)) ;
 
-# v |-> S(v) f(a) + s(a) L(v)
+# The derivative of x -> s(x) f(x) at a: the linear map v -> S(v) f(a) + s(a) L(v), where S and L are the derivatives of s and f at a.
+# Example: s(x) = x and f(x) = x^2 on R, a = 1, S(v) = v and L(v) = 2 v: v -> v + 2 v = 3 v.
 abbrevTerm timesDerivative (E F : NormedSpace K) (s : Fun K E (fieldNormed K)) (f : Fun K E F) (a : Vec E)
     (S : Fun K E (fieldNormed K)) (L : Fun K E F) : Fun K E F :=
   (fn (v : Vec E) => S v \Scaling_F f a +_F s a \Scaling_F L v) ;
