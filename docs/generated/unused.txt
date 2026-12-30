@@ -1,0 +1,172 @@
+# Names that are declared and that nothing else refers to.
+# GENERATED FILE - do not edit by hand. Written by tools/unused_names.py; MKTD1A only with --mktd1a.
+#
+# Listed: definitions, abbreviations, lemmas, axioms, rules, constants, and the symbols of the rules of a type.
+# Not listed: theorems, which are the results (Thm; in theory files also Schema, in MKTDS also a theorem scheme), and examples.
+# Left out too: `main`, where a program starts, and the files *_model.obt, which declare the names of a Type block again to check its rules.
+# A name is used when it stands in another declaration of a file that can see it: in a statement, a definition or a proof.
+# - Its own declaration does not count, nor a comment, a label (discouraged, checked), a test, or a program that makes the pages.
+# - A rule of a type has no name in a proof, so it counts as used when its symbol is. A type and its rules are one declaration.
+# - In a theory file the local notation is written out first: a law that `by algebra` or `calc` needs is used.
+# - A name that only examples use is marked "(only in examples)".
+# - MKTD1A: a definition is used when another proof cites it or its symbol stands in another statement; a lemma or an axiom, when a proof of
+#   the library cites it. That a program could cite it, or shows an example of a rule, does not count.
+# - BASE, NBGT and MKTDS are written in Standard ML: there a name is a word of the program, or a value that holds it. The definitions that the
+#   programs of MKTDS make for the library Selector proofs are not looked at.
+# In doubt a name counts as used. That a name stands here is no fault: a definition or an axiom may be there for its readers.
+
+== Systems given as theory files: 123
+program/obt/antt.obt
+  Symbol of Cof: and
+  Symbol of Holds: abort
+  Symbol of Sub: in_s
+  Const: split, ind_Circle
+  Symbol of Sigma: pair
+  Symbol of V: vin, vproj
+  Def: ap
+program/obt/cuagda.obt
+  Symbol of IsOne: empty
+  Symbol of Sub: inS, in_empty
+  Const: split, inv, ind_S1
+  Symbol of ConstOn: const_i0
+  Symbol of Glue: glue, unglue
+  Type: Sum
+  Symbol of Sum: inl, inr, ind_Sum
+  Def: sym, subst
+program/obt/hott.obt
+  Symbol of Sum: inl, inr
+  Symbol of Unit: ind_Unit
+program/obt/dihott.obt
+  Axm: leq_trans, leq_total
+program/obt/hiobtt.obt
+  Symbol of Nat: suc_eq
+  Def: transport
+program/obt/isabelle.obt
+  Symbol of Pure_eq: abstract_rule, symmetric, transitive
+  Axm: the_eq_trivial, eq_reflection, Collect_mem_eq, Suc_Rep_inject
+program/obt/lean3.obt
+  Type: False
+  Symbol of False: False_rec
+  Symbol of Nonempty: Nonempty_intro, Nonempty_elim
+  Const: Acc_rec, choice
+  Symbol of Quot: Quot_lift, Quot_ind
+  Axm: propext, Quot_sound
+program/obt/lean4.obt
+  Type: False
+  Symbol of False: False_rec
+  Symbol of And: And_rec
+  Symbol of Nonempty: Nonempty_intro, Nonempty_elim
+  Const: Prod_rec, Acc_rec, choice
+  Symbol of Acc: Acc_intro
+  Symbol of Quot: Quot_lift, Quot_ind
+  Axm: propext, Quot_sound
+program/obt/metamath.obt
+  Symbol of Apart: apart_none, apart_also, apart_rest
+  Symbol of Distinct: distinct_none, distinct_also, distinct_first, distinct_rest
+  Const: d_wi, d_wb, d_wa, d_wo, d_wal, d_wex, d_cab, d_wcel, d_wsb
+  Axm: df_bi, df_an, df_or, df_ex, ax_8, ax_9, ax_10, ax_11, ax_12, ax_13, df_sb, df_clab, df_cleq, df_clel, ax_ext, ax_rep, ax_sep, ax_nul, ax_pow,
+      ax_pr, ax_un, ax_reg, ax_inf, ax_ac
+program/obt/mktd1b.obt
+  Symbol of And: right
+  Symbol of Or: inr
+  Symbol of Description: The
+  Symbol of Let: LetFm, LetClass
+  Symbol of DOPair: TaggedElement, mark
+  Symbol of Graph: Image
+  Symbol of Function: isSingleton, isSetValued, isConcentrated, isFlat, isFamily, isClassFunction
+  Symbol of isUniverse: isHereditary, isPowerful, isPairful, isTight, isClassPreuniverse, isClassUniverse
+program/obt/rocq.obt
+  Type: False
+  Symbol of False: False_rect
+
+== MKTD3: 4
+program/mktd3/theories/mktd3_types.obt
+  Symbol of False: false_intro
+  Symbol of W: w_rec, w_ind
+program/mktd3/theories/prelude.mktd3
+  Def: Impl
+
+== BASE, NBGT and MKTDS: 17
+program/nbgt/nbgt_pedestal.ML
+  Axm: mem_rel_members, domain, product_by_v, circular_permutation, transposition, image_members, union_members, power_members, replacement,
+      union_set, power_set, infinity, omega_inductive, omega_least, global_choice, universe_least
+program/mktds/mktds_pedestal.ML
+  Axm: set_exists
+
+== The libraries in texts/: 7
+texts/common/logic.obt
+  Abbreviation of a proof: both_left, both_right (only in examples)
+texts/analysis/smooth_inverse_family.obt
+  Def: InverseFamily
+texts/continuum_hypothesis/relativisation.obt
+  Def: separation_in
+texts/differential_geometry/smooth_bounds.obt
+  Def: SlopesOn
+texts/numbers/real_numbers.obt
+  Def: Real
+texts/integration/l2_classes.obt
+  Def: l2Space
+
+== Programs written as theory files: 17
+program/obt/std/pairs.obt
+  Type: Sum (only in examples)
+  Symbol of Sum: inl, inr, sum_rec
+program/obt/categories/arrow.obt
+  Const: f
+program/obt/std/string.obt
+  Symbol of Bit: bit_rec
+  Symbol of UChar8: uchar8_rec
+  Const: charString
+program/obt/std/decimal.obt
+  Const: numbers (only in examples)
+program/obt/obt_type_checker.obt
+  Type: Id
+  Symbol of Id: refl
+  Symbol of Ans: ansTm, ansBool, ansSol, ansTheory, ansUnit
+program/obt/std/later.obt
+  Def: always
+
+== MKTD1A, abbreviations and derived rules of its files: 2
+program/mktd1/theories/cubical_tube.mktd1
+  Def: Id
+program/mktd1/theories/m_type_bisimulation.mktd1
+  Def: Related
+
+== MKTD1A, from its loaded library: 157
+  Rul (6): Weakening, ImplL, Omnis, Credo, InT, ReflDec
+  Def (11): def_class_injection, def_class_lists, def_semi_singleton_subclass, def_natural_number_models, def_at_most_one_member,
+      def_exists_unique_member, axm_meta_conecessitation, def_normal_ord_func, def_veblen_fixed_point_property, def_ord_exp_graph,
+      def_description_binder
+  Axm (27): axm_prop_weakening, axm_prop_frege, axm_prop_conj_intro, axm_prop_disj_left, axm_prop_disj_right, axm_prop_neg_intro,
+      axm_discourse_non_empty, axm_sigma_class, axm_zeta_class, axm_enc_top, axm_enc_impl, axm_enc_iff, axm_enc_formula_variable, axm_enc_exists,
+      axm_enc_comprehension, axm_enc_set_epsilon, axm_enc_class_epsilon, axm_enc_operator, axm_enc_predicate, axm_enc_class_binder,
+      axm_enc_formula_binder, axm_enc_class_conditional, axm_enc_formula_conditional, axm_enc_class_substitution, axm_enc_formula_substitution,
+      axm_enc_class_let, axm_enc_formula_let
+  Lem (16): lem_member_of_ordinals_is_set, lem_member_of_unary_union, lem_pure_part_pure, lem_pure_part_pairs, lem_pure_part_fixed,
+      lem_pure_graph_rejects_nonpair, lem_class_epsilon_quantifiers_by_let, lem_proper_universe_eq_von_neumann_stage,
+      lem_universal_class_indexed_union_closed, lem_sequent_code, lem_derivable_by_witness, lem_derivable_by_choice_of_name, lem_one_not_zero,
+      lem_power_class_membership, lem_w_type_membership, lem_m_type_membership
+  Lem, made by a program, so its name stands in no file (97): lem_universal_class_is_tight_from_union, lem_bits_1010_longer, lem_bits_1011_longer,
+      lem_empty_set_membership, lem_universal_class_membership, lem_class_of_ordinals_membership, lem_unary_union_membership,
+      lem_unary_intersection_membership, lem_singleton_set_membership, lem_unordered_pair_membership, lem_binary_union_membership,
+      lem_binary_intersection_membership, lem_big_domain_membership, lem_relational_image_membership, lem_set_valued_domain_membership,
+      lem_von_neumann_stage_graph_membership, lem_set_rank_graph_membership, lem_tagged_projection_membership, lem_domain_restriction_membership,
+      lem_reduced_var_subst_membership, lem_pure_part_membership, lem_dependent_sum_membership, lem_dependent_product_membership,
+      lem_function_space_membership, lem_m_paths_membership, lem_m_tail_membership, lem_ordinal_iteration_membership,
+      lem_identity_class_function_membership, lem_successor_cardinal_membership, lem_ordinal_successor_map_membership,
+      lem_ordinal_product_map_membership, lem_ordinal_power_map_membership, lem_class_product_membership, lem_functions_class_membership,
+      lem_one_bit_longer_membership, lem_name_codes_membership, lem_variable_codes_membership, lem_term_codes_membership,
+      lem_formula_codes_membership, lem_argument_codes_membership, lem_not_free_codes_membership, lem_substitution_pairs_membership,
+      lem_context_codes_membership, lem_sequent_codes_membership, lem_context_member_pairs_membership, lem_derivable_sequents_membership,
+      lem_code_term_pairs_membership, lem_bit_lists_membership, lem_context_members_membership, lem_list_conjunction_pairs_membership,
+      lem_list_disjunction_pairs_membership, lem_diagonal_pairs_membership, lem_derived_code_term_pairs_membership, lem_program_labels_membership,
+      lem_program_signature_membership, lem_relation_composition_membership, lem_relation_choice_membership, lem_loop_relation_membership,
+      lem_identity_relation_membership, lem_outcomes_membership, lem_program_algebra_membership, lem_program_semantics_membership,
+      lem_substitutions_membership, lem_cube_sizes_membership, lem_cut_membership, lem_walls_membership, lem_open_box_membership,
+      lem_cube_on_box_membership, lem_join_membership, lem_free_action_membership, lem_free_kan_membership, lem_image_of_box_membership,
+      lem_extension_membership, lem_uniquely_related_membership, lem_chosen_fillers_membership, lem_point_action_membership, lem_shift_map_membership,
+      lem_prepend_membership, lem_tube_membership, lem_paths_to_membership, lem_path_action_membership, lem_start_map_membership,
+      lem_path_fillers_membership, lem_contracted_cubes_membership, lem_chain_membership, lem_chain_action_membership, lem_chain_paths_membership,
+      lem_chain_contraction_membership, lem_branch_signature_membership, lem_tree_recursion_membership, lem_expression_labels_membership,
+      lem_expression_algebra_membership, lem_condition_labels_membership, lem_condition_algebra_membership, lem_updated_membership,
+      lem_assignment_relation_membership, lem_true_states_membership

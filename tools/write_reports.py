@@ -36,6 +36,7 @@ COMMANDS = [["python3", "tools/mktd3_library_to_obt.py", "--theories"],
             ["python3", "tools/repetitions.py", "--mktd1"],
             ["poly", "-q", "--error-exit", "--maxheap", "1500", "--use", "tools/mktd2_strict_report.ML"],
             ["poly", "-q", "--error-exit", "--maxheap", "1500", "--use", "tools/mktd3_axiom_footprint.ML"],
+            ["python3", "tools/unused_names.py", "--mktd1a"],
             ["python3", "tools/evidence_register.py"],
             ["python3", "tools/mktd1_source_sizes.py"],
             ["python3", "tools/program_inventory.py"]]
