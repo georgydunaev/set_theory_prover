@@ -135,6 +135,33 @@ class TestObtWarnings(unittest.TestCase):
         self.assertEqual(self.warnings(TYPES + same % "(n : Nat)"), ["Computation 1 can never be used: nothing determines n in (h m m)"])
         self.assertEqual(self.warnings(TYPES + same % ""), [])
 
+    def test_constants_whose_rules_may_prove_anything(self):
+        """GitHub #347. Each text proves False when the theory has the usual axioms, and nothing else warns about it."""
+        logic = ("Type prop Formation prop : type ; Elimination (P : prop) |- P : type ; End ;\n"
+                 "Type False Formation False : prop ; End ; Type True Formation True : prop ; Introduction yes : True ; End ;\n"
+                 "Type Both (A : prop) (B : prop) Formation (Both A B) : prop ; Introduction (a : A) (b : B) |- (both a b) : (Both A B) ;"
+                 "  Elimination (p : (Both A B)) |- (left p) : A ; End ;\n"
+                 "Type Some (A : type) Formation (Some A) : prop ; Introduction (a : A) |- (some a) : (Some A) ;"
+                 "  Elimination (C : prop) (c(x : A) : C) (h : (Some A)) |- (from c h) : C ; End ;\n"
+                 "Type In Formation (x : Nat) (c : Nat) |- (In x c) : prop ; End ;\n")
+        quotient = ("Type Quot Formation Quot : type ; Introduction (n : Nat) |- (cls n) : Quot ;"
+                    "  Elimination (C : type) (c(n : Nat) : C) (q : Quot) |- (lift c q) : C ; End ;\n"
+                    "Type Same Formation (p : Quot) (q : Quot) |- (Same p q) : prop ; End ; Axm glue (m : Nat) (n : Nat) : (Same (cls m) (cls n)) ;\n")
+        for text, expected in (
+                ("Const k (A : prop) |- k : A ; Computation k =COMP= yes : True ; End ;",
+                 ["nothing in k determines A, so it has more than one type, and its computation rules are checked at one"]),
+                ("Const k (A : prop) (a : A) |- (k a) : A ; End ;", []),      # the type of a determines A
+                ("Const c c : prop ; Computation (Both c c) =COMP= False : prop ; End ;",
+                 ["Computation 1 rewrites (Both c c), and Both has rules of its own"]),
+                ("Const c c : Nat ; Computation (x : Nat) |- (In x c) =COMP= False : prop ; End ;", []),
+                ("Const w (h : (Some Nat)) |- (w h) : Nat ; Computation (a : Nat) |- (w (some a)) =COMP= a : Nat ; End ;",
+                 ["Computation 1 takes (some a) apart, which the Elimination rules of Some do only for a result in prop"]),
+                ("Const w (h : (Some Nat)) |- (w h) : True ; Computation (a : Nat) |- (w (some a)) =COMP= yes : True ; End ;", []),
+                (quotient + "Const r (q : Quot) |- (r q) : Nat ; Computation (n : Nat) |- (r (cls n)) =COMP= n : Nat ; End ;",
+                 ["Computation 1 takes (cls n) apart, about which the axiom glue speaks"])):
+            with self.subTest(text):
+                self.assertEqual(self.warnings(TYPES + logic + text), expected)
+
     def test_types_of_a_used_file(self):
         self.write("types.obt", TYPES + "Const old (n : Nat) |- (old n) : Nat ; Computation (old 0) =COMP= 0 : Nat ; End ;")
         text = 'use "types.obt";\n' + MISSING["successor"][0]

@@ -52,11 +52,11 @@ derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rul
 
 \section{The class-predicate semantic principle}
 
-MKTD2 is designed around a single semantic invariant: \emph{every type denotes a definable predicate
+\emph{Every type of MKTD2 denotes a definable predicate
 on the domain of classes of an MKTD1A model, and every inhabitant of a type is a class}. Unlike
 MKTD3 (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}), which interprets $\Class\to\Class$
-and $\mathsf{LargeType}_i$ using external inaccessible universes above the class domain, MKTD2 lives
-entirely inside the ontology of MKTD1A:
+and $\mathsf{LargeType}_i$ using external inaccessible universes above the class domain, MKTD2 is
+interpreted entirely in a model of MKTD1A:
 \begin{itemize}[nosep]
 \item \emph{Why the arguments of data functions are sets.} An inhabitant of a function type can be a class only
       when it is encoded as a class of ordered pairs. The function with the values $b(a)$ is the class of the pairs
@@ -86,7 +86,7 @@ entirely inside the ontology of MKTD1A:
 \section{Interpretation in MKTD1A}
 
 Fix an admissible model $M$ of MKTD1A (\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}})
-with class domain $D = M$'s classes, and let $\rho$ map local variables of a strict context $C$ to
+let $D$ be its domain of classes, and let $\rho$ map local variables of a strict context $C$ to
 classes in $D$. Each well-formed MKTD2 type $A$ is interpreted by an MKTD1A formula
 $\sem{A}_\rho(z)$ with one distinguished free class variable $z$, each proposition $P:\Prop$
 additionally by its truth formula $\sem{P}^{\mathrm{tr}}_\rho$, and each term $t$ by a class
@@ -96,7 +96,7 @@ denotation $\sem{t}_\rho\in D$.
 Let $U_0$ denote the least Tarski universe in $M$ and $U_{n+1}$ the least Tarski universe containing
 $U_n$ (guaranteed by \indexentry{axm_tarski_universes} and \indexentry{def_universe}; in the
 set-theoretic model $M_\kappa$, $U_n = V_{\mu_n}$ where $\mu_n<\kappa$ is the $n$-th inaccessible
-cardinal).
+cardinal, counted from $n=0$).
 For classes $z,a,b$ put
 \[
 z[a]=\{y\mid (a,y)\in z\},\qquad
@@ -116,7 +116,7 @@ $\Nat$ & $z\in\omega$ (\indexentry{def_omega}) \\
 $\Prop$ & $z\in\{\emptyset,\{\emptyset\}\}$ \\
 Proposition $P:\Prop$ & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho$ \\
 $\Small n$ & $z\in U_n$ (decoded for $a\in U_n$ as $z\in a$, with truth values decoded as subsets of $\{\emptyset\}$) \\
-$\Pi x{:}A.\,B$ (data, R1) & every member of $z$ is a pair $(a,y)$ with $\sem{A}_\rho(a)$, $\wedge\ \forall a\,(\sem{A}_\rho(a)\to\sem{B}_{\rho[x\mapsto a]}(z[a]))$ \\
+$\Pi x{:}A.\,B$ (data, R1) & every member of $z$ is a pair $(a,y)$ with $\sem{A}_\rho(a)$, and $\forall a\,(\sem{A}_\rho(a)\to\sem{B}_{\rho[x\mapsto a]}(z[a]))$ \\
 $\Pi x{:}A.\,P$ ($\Prop$, R2) & $z=\emptyset \wedge \forall x\,(\sem{A}_\rho(x)\to\sem{P}^{\mathrm{tr}}_{\rho[x\mapsto x]})$ \\
 $\Sigma x{:}A.\,B$ (data, R3) & $\exists a\,\exists b\,(z=\langle a,b\rangle\wedge\sem{A}_\rho(a)\wedge\sem{B}_{\rho[x\mapsto a]}(b))$ \\
 $\Sigma x{:}P.\,Q$ ($\Prop$, R3) & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho \wedge \sem{Q}^{\mathrm{tr}}_{\rho[x\mapsto\emptyset]}$ \\

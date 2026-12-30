@@ -329,11 +329,11 @@ Schema outside_open (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X 
     have close : (Forall (no : Not Goal) -> MetricClosure K X d M x) by
       proof
         take (no : Not Goal) (e : Scalar) (e0 : 0 < e)
-        let Near := (Exists (z : X) * Both (M z) ((d x) z <= e))
+        let NearPoint := (Exists (z : X) * Both (M z) ((d x) z <= e))
         have h0 : 0 < half * e by fhalf_of_pos K e e0
-        have some : (Forall (f : Not Near) -> False) by
+        have some : (Forall (f : Not NearPoint) -> False) by
           proof
-            assume f : Not Near
+            assume f : Not NearPoint
             have away : (Forall (z : X) (i : (d x) z <= half * e) -> Not (MetricClosure K X d M z)) by
               proof
                 take (z : X) (i : (d x) z <= half * e) (k : MetricClosure K X d M z)
@@ -343,13 +343,13 @@ Schema outside_open (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X 
                     <= (d x) z + (d z) w    by (((snd (snd m)) x) z) w
                     <= half * e + half * e  by fle_add_both K ((d x) z) (half * e) ((d z) w) (half * e) i zw
                     = e                     by fhalf_sum K e
-                have near : Near with w by wM and xw
+                have near : NearPoint with w by wM and xw
                 show False by f near
               qed
             have open_ball : Goal with (half * e) by h0 and away
             show False by no open_ball
           qed
-        show Near by by_contradiction em Near (f. some f)
+        show NearPoint by by_contradiction em NearPoint (f. some f)
       qed
     show Goal by by_contradiction em Goal (no. c (close no))
   qed ;

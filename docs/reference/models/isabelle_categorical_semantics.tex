@@ -87,8 +87,8 @@ Equality satisfies its two conditions by $\ab{refl}$ and $\ab{subst}$. (2) A for
 (2) says that $\ab{bool}$ represents the predicates; this distinguishes HOL from first-order systems such as \sitelink{catmodels/zfct_categorical_semantics.pdf}{ZFCT}, where predicates are not elements of an object. (3) is the axiom of choice.
 
 \begin{remark}[Type definitions]
-Let $A$ be a term of the type $\sigma\;\ab{set}$ without free variables, with $\exists x.\,x\in A$ proved. In the extension by the type definition $t=A$ the morphism $\ab{Rep}:t\to\sigma$ is a monomorphism, and a morphism $f:\Gamma\to\sigma$ is $\ab{Rep}\circ g$ for a morphism $g$, which is then unique, iff
-$f\in A$ is $\top$ in $P(\Gamma)$: take $g=\ab{Abs}\circ f$. For $A=\{i.\,\ab{Nat}\;i\}$ this is the type $\ab{nat}$ of the theory file.
+Let $A$ be a term of the type $\sigma\;\ab{set}$ without free variables, with $\exists x.\,x\in A$ proved. In the extension by the type definition $t=A$ the morphism $\ab{Rep}:t\to\sigma$ is a monomorphism, and a morphism $f:\Gamma\to\sigma$ has the form $\ab{Rep}\circ g$ iff
+$f\in A$ is $\top$ in $P(\Gamma)$: take $g=\ab{Abs}\circ f$. The morphism $g$ is then unique. For $A=\{i.\,\ab{Nat}\;i\}$ this is the type $\ab{nat}$ of the theory file.
 \end{remark}
 
 \section{The set model}

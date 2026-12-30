@@ -2,10 +2,10 @@
 
 What the entities of the Obelisk project **are**. This file contains definitions and fixed design
 decisions only. It does not contain:
-- counts or "verified" status (see the generated reports listed in `PROJECT.dev.md`);
+- counts or "verified" status (see the generated reports, `docs/generated/`);
 - display rules (see `docs/want/PRESENTATION_RULES.md`);
 - concrete notation tables (see `NOTATION.txt`);
-- workspace procedures (see `/botworkspace/AGENTS.md`).
+- commands and rules of work (see `PROJECT.dev.md`).
 
 **Maintenance rule.** The FACTBOOK and the code must agree. When they disagree, fix whichever is
 wrong in the same commit and say so in the commit message. Every name cited here must exist in the
@@ -220,8 +220,9 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
   limits) says that every derivable statement holds in all of them.
 - *Assumed, not proved* (the **foundational assumption**): an admissible structure exists.
   The article argues on paper: if κ is an inaccessible cardinal that is a limit of
-  inaccessible cardinals, the elements of V_κ as sets and the subsets of V_κ as classes form one. Then the
-  assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
+  inaccessible cardinals, the elements of V_κ as sets and the subsets of V_κ as classes form one. So the
+  assumption follows in ZFC from the existence of such a κ, which is itself assumed. The consistency of ZFC with such a
+  cardinal is a weaker hypothesis: it does not give an admissible structure, only the relative consistency below.
 - *Proved on paper, not yet reviewed by a second reader:* soundness for every admissible structure, for derivations in
   the fragment L_R (#8334), and the existence claim above (`mktd1_model.tex`). Together they give relative consistency:
   if ZFC with such a cardinal is consistent, no derivation in L_R derives `(ℱ, [] ⊢ ⊥)`.
@@ -442,7 +443,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   Instances of comprehension and of quantifiers over an object-level formula may also contain
   `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
   (`docs/reference/models/mktd1_model.tex`, "Schematic formulas").
-- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1A
+- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/archive/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1A
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
@@ -663,7 +664,7 @@ cannot make a wrong statement accepted.
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
-- the files of `program/mktd3/pedestal/`, in load order: `dependent_syntax.ML`, `dependent_substitution.ML`,
+- the files of `program/mktd3/pedestal/`, in load order (`mktd3_pedestal.ML` loads them): `dependent_syntax.ML`, `dependent_substitution.ML`,
   `dependent_reduction.ML`, `dependent_definitions.ML` (with the `definitionTable`), `dependent_eval.ML`
   (definitional equality) and `dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is

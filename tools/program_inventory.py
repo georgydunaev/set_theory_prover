@@ -21,7 +21,7 @@ PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "generated", "PROGRAM_FILES.md")
 # [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3) and zfct, rocq, lean, plus shared/,
 # obt/, bridge/, site/ and experiments/ (program/README.md). The MKTD1A theory library
-# (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
+# (mktd1/library/, its own order files) is described in program/README.md instead of row by row.
 UNLISTED = ("program/mktd1/library/",)
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
@@ -201,6 +201,7 @@ ROLES = {
     "mktd1/mktd1a_proof_words.ML": ("tool", "MKTD1A library exported to the checker that is written as a theory file (obt/checkers/mktd1a_checker.obt)"),
     "nbgt/nbgt_proof_words.ML": ("tool", "NBGT proofs exported to the checker that is written as a theory file (obt/checkers/nbgt_checker.obt)"),
     "mktd3/mktd3_proof_words.ML": ("tool", "MKTD3 library exported to the checker that is written as a theory file (obt/checkers/mktd3_checker.obt)"),
+    "mktd3/pedestal/mktd3_pedestal.ML": ("pedestal", "MKTD3 pedestal: loads its files in order"),
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),
     "mktd3/pedestal/dependent_substitution.ML": ("pedestal", "MKTD3 pedestal: free variables, substitution, alpha-equivalence"),
     "mktd3/pedestal/dependent_reduction.ML": ("pedestal", "MKTD3 pedestal: evaluation and normalization"),

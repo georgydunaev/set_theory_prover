@@ -731,7 +731,8 @@ struct
 
   (* [WHY] #8231: the strict rules of MKTD2 (docs/reference/rules/mktd2_rules.tex, R1, R4, R5, R7) as a
      pass over a term the liberal checker has accepted. Strict is a restriction of liberal, and
-     every type a term forms occurs in the term or in a definition it uses (checked separately), except the types of
+     every type a term forms occurs in the term or in a definition it uses (whose body
+     MKTD2Classification.constantFault judges, GitHub #349), except the types of
      Pair and Refl, which dataValue checks through their components (GitHub #211), so
      "liberal check + no violation" is the strict check, and the liberal rules stay unchanged.
      Motives of recursors and W arities are parts of their formers, not data values: they are

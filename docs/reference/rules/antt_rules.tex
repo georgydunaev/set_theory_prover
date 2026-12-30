@@ -28,13 +28,13 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of AnTT, the type theory of Anthropic's proof assistant AnTT: a predicative Cartesian cubical type theory. They are
-written after the description of the theory in the repository of AnTT,
+This article states the rules of AnTT, the type theory of Anthropic's proof assistant AnTT. It is a predicative Cartesian cubical type theory. The rules
+follow the description of the theory in the repository of AnTT,
 \href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory.md}{antt/docs/kernel/theory.md} and
 \href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory-universe.md}{theory-universe.md} (Apache License 2.0); a
-name in brackets, as [H2], is a row of their tables. That description in turn follows the doctoral thesis of Jonathan Sterling
+name in brackets, such as [H2], is a row of their tables. That description in turn follows the doctoral thesis of Jonathan Sterling
 \cite{Sterling21}. The theory file
-\sitelink{generated/AnTT.obt}{\code{program/obt/antt.obt}} states the rules with the names given here. It is a part of AnTT: the last
+\sitelink{generated/AnTT.obt}{\code{program/obt/antt.obt}} states the rules with the names given here. The file covers a part of AnTT: the last
 section says what is left out. The project has no pedestal for AnTT, and Anthropic has not checked this article.
 \end{abstract}
 
@@ -56,7 +56,7 @@ on dimensions [C1--C8]:
 \]
 They are written \code{top}, \code{bot}, \code{(eq r s)}, \code{(and phi psi)}, \code{(or phi psi)}. $(r=r)$ computes to $\top$ and $(0=1)$ to
 $\bot$; $\wedge$ and $\vee$ compute when one side is $\top$ or $\bot$. $[\varphi]$ (\code{Holds}) has a proof, \code{tt}, if $\varphi$ is
-$\top$. From a proof of $[\bot]$ follows an element of every type (\code{abort}) [L1]. $\mathbb I$, the cofibrations and $[\varphi]$ are in no
+$\top$. A proof of $[\bot]$ gives an element of every type (\code{abort}) [L1]. $\mathbb I$, the cofibrations and $[\varphi]$ are in no
 universe, so no type of a universe is a type of dimensions.
 
 \section{Extents and systems}
@@ -90,7 +90,7 @@ what AnTT concludes from it; in AnTT they need no rule of their own.
 \ab{coe}^{r\to r}_A\,a\equiv a\qquad \ab{hcom}^{r\to r}_A\,[\varphi\mapsto u]\,a\equiv\ab{out}(a)\qquad
 \ab{hcom}^{r\to s}_A\,[\varphi\mapsto u]\,a\equiv u(s)\ \text{ if }\varphi\equiv\top .
 \]
-\code{com} [H3] is composition along a line of types, defined by the two. They compute at the types as follows; $x_z$ is
+\code{com} [H3] is composition along a line of types, defined from these two. Coercion and composition compute at the types as follows; $x_z$ is
 $\ab{coe}^{s\to z}_A\,x$, and $p_z$ is $\ab{coe}^{r\to z}_A(p.0)$.
 \[
 \begin{array}{l@{\quad\equiv\quad}l}
@@ -101,7 +101,7 @@ $\ab{coe}^{s\to z}_A\,x$, and $p_z$ is $\ab{coe}^{r\to z}_A(p.0)$.
 \ab{coe}^{r\to s}_{z.\,\ab{Path}_{A(z)}(a(z),b(z))}\,p & \langle i\rangle\,\ab{com}^{r\to s}_{z.\,A(z,i)}\,[i=0\mapsto a,\;i=1\mapsto b]\,(p\,@\,i)
 \end{array}
 \]
-Along one and the same type $A$, $\ab{coe}$ is in general not the identity by computing. The file proves a path between them,
+Along a constant line $A$, $\ab{coe}$ in general does not compute to the identity. The file proves a path between the two,
 \code{coe\_constant}.
 
 \section{Types}
@@ -169,7 +169,7 @@ prove that \code{ua} itself is an equivalence.
 \item Composites of types: $\ab{hcom}$ at a universe is a type with elements \code{box} and the use \code{cap} [P7].
 \item $\ab{hcom}$ at $\Sigma$, paths, $\ab V$ and data types, and $\ab{coe}$ at $\ab V$ in general [HV1--HV3, G1--G8].
 \item The schema of data types, with parameters, indices and constructors of paths [$\Delta3$]; $\mathbb N$ and $S^1$ are instances.
-\item Level parameters are ordinary variables here, and $\max(k,l)$ and $\max(l,k)$ are not the same; in AnTT they are [T5].
+\item The equality of $\max(k,l)$ and $\max(l,k)$, which holds in AnTT [T5]: level parameters are ordinary variables here.
 \item Sealed definitions and the proposition symbols that control their unfolding [$\Delta6$, $\Delta7$].
 \end{itemize}
 \paragraph{Sources.} Cartesian cubical type theory and its models are described in \cite{Angiuli21}.

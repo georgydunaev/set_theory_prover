@@ -46,6 +46,10 @@ def folder(rel):
 
 
 def tracked():
+    # [WHY] The gate runs a test again when a folder that it listed has a new file (tools/step_memory.py); it does not see
+    # what git lists. So the folders are listed here too.
+    for _ in os.walk(os.path.join(ROOT, "program")):
+        pass
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "program"], capture_output=True,
                          text=True, check=True).stdout.split()
     return [f[len("program/"):] for f in out]

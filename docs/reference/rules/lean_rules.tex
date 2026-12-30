@@ -32,7 +32,7 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The typing rules, the definitional equality and the axioms of \LEAN{}, the type theory of the proof assistant Lean \leanversion. The theory file
+This article states the typing rules, the definitional equality and the axioms of \LEAN{}, the type theory of the proof assistant Lean \leanversion. The theory file
 \sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}} states them with the names given here; where it says less than
 Lean, this is stated. The project has no pedestal for \LEAN{}. Terms and judgements:
 \sitelink{syntaxes/lean\leanversion_syntax.pdf}{\emph{Syntax of \LEAN{}}}. \three{A full
@@ -122,7 +122,7 @@ last equation $\ab{Acc.rec}\,C\,m\,a$ unfolds without end, also when $a$ is a va
 transitive \cite[3.1]{Carneiro19}. The equation in the file is the one for $\ab{intro}\,h$.
 
 \paragraph{No $\eta$ for structures.} The parts of a pair are functions, defined with $\ab{Prod.rec}$. $\ab{mk}\,(\ab{fst}\,p)\,(\ab{snd}\,p)=p$ has a proof by cases, the theorem \code{Prod\_unique}
-of the file, but the two sides are not equal by definition; two elements of $\ab{Unit}$ also not (\code{Unit\_unique}).}{\paragraph{Structures.} A type with one constructor, no index and no recursive argument is a
+of the file, but the two sides are not equal by definition. The same holds for two elements of $\ab{Unit}$ (\code{Unit\_unique}).}{\paragraph{Structures.} A type with one constructor, no index and no recursive argument is a
 \emph{structure}. It has projections, with $(\ab{mk}\,a\,b).1\equiv a$ and $(\ab{mk}\,a\,b).2\equiv b$, and the rule $\eta$:
 \[
   \ab{mk}\,p.1\,p.2\equiv p\quad\text{for }p:A\times B\qquad\qquad x\equiv y\quad\text{for }x,y:\ab{Unit}.
@@ -154,7 +154,7 @@ middle (R.~Diaconescu's argument, which uses all three).
 
 \section{What the file leaves out}
 
-Definitional proof irrelevance, as said above; the general scheme of inductive types\three{}{; $\eta$ for $\ab{Unit}$ and for structures other than $\ab{And}$ and $\ab{Prod}$}; $\ab{let}$. The file
+The file leaves out definitional proof irrelevance, as said above; the general scheme of inductive types\three{}{; $\eta$ for $\ab{Unit}$ and for structures other than $\ab{And}$ and $\ab{Prod}$}; and $\ab{let}$. It
 compares levels with variables by the equations of \code{max} and \code{imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
 always compute to a number.
 \three{}{\section{Comparison}\label{sec:compare}
@@ -190,7 +190,7 @@ universe of the type; so $\exists$, a proposition with an argument of any univer
 Section~\ref{sec:ind}. (2) A \emph{proof} is wrong: that a term has only one type up to $\equiv$, and that $\Pi x{:}A.\,B\equiv\Pi x{:}A'.\,B'$ implies $A\equiv A'$ and $B\equiv B'$. A lemma in it fails, and the
 two statements are conjectures in \cite{Carneiro26}. This changes no rule.
 
-\paragraph{What is proved about the theory.} The thesis has a proof on paper of consistency, relative to inaccessible cardinals; the error does not affect it, because it can be done without unique typing \cite[2.5]{Carneiro26}. Lean4Lean \cite{Carneiro26} states the
+\paragraph{What is proved about the theory.} The thesis has a proof on paper of consistency, relative to inaccessible cardinals; the error does not affect this proof, because it can be done without unique typing \cite[2.5]{Carneiro26}. Lean4Lean \cite{Carneiro26} states the
 typing rules in Lean, without a specification of inductive types, and proves parts of a type checker correct. In \cite{CarneiroEtAl26} the injectivity of $\Pi$ is proved in a new way, for small theories and some
 extensions; the authors say that all of Lean is still a challenge. Metalean \cite{Metalean} states in Lean a theory with the rules of LEAN4, with nested and mutual inductive types, and proves in Lean that types are unique up to
 $\equiv$, that terms have normal forms, that $\equiv$ and typing are decidable, and that no term has the type $\Pi P{:}\ab{Prop}.\,P$. We built these proofs with Lean 4.38.0-rc2: they use the three axioms of Lean, and for consistency one more, that there is an increasing sequence of
