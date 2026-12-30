@@ -108,14 +108,6 @@ Schema raised_dense (G : Relation E) (M : Real) (d : DenseDomain E G) : DenseDom
             (snd i))))
       (d x e p))) ;
 
-# a real multiple of a symmetric operator is symmetric
-Schema symmetric_real_multiple (r : Real) (S : Operator E) (s : SymmetricOperator E S) : SymmetricOperator E (fn (x : Vec) => complex r \Scaling S x) :=
-  (fn (x y : Vec) =>
-    (calc inner (complex r \Scaling S x) y
-      =_C complex r *_C inner (S x) y       by real_moves_left E r (S x) y
-      =_C complex r *_C inner x (S y)       by (s x) y
-      =_C inner x (complex r \Scaling S y)  by sym ip_scale_right E (complex r) x (S y))) ;
-
 # ---- the theorem ----
 
 # T is the semigroup e^(-tA) of the operator A with the graph G, with |T(t) x| <= |x| / d(t), and each T(t) is symmetric.
