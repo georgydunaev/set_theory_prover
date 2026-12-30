@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/cardinal_successor.mktd1";
 use "mktd1/library/grothendieck_universe.ML";
+use "mktd1/theories/class_preuniverses.mktd1";
 # The height U n+ ON of a universe U is an inaccessible cardinal: |U| = U n+ ON is a strong limit, and regular (a subclass
 # smaller than |U| is bounded in it). U may be proper: then |U| = ON.
 section "The height of a universe";

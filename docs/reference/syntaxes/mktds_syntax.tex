@@ -113,8 +113,8 @@ A ground side condition holds or does not hold, by Definition~\ref{def:free}.
 
 \section{Assignments}
 
-An \emph{assignment} (\code{assignment}) puts a variable for some metavariables of the kind
-\code{MV}, and an expression of the same sort for some metavariables of the kind \code{Meta}, all at
+An \emph{assignment} (\code{assignment}) replaces some metavariables of the kind \code{MV} by
+variables, and some metavariables of the kind \code{Meta} by expressions of the same sort, all at
 once (\code{assign}, \code{assign\_cond}). A bound \code{MV} is replaced too, and a name that is bound in an expression put for a
 metavariable stays as it is.
 
@@ -135,7 +135,7 @@ the result is the literal $e[t/x]$.
 
 A definition (\code{define}) gives a new symbol $s$, a list of different arguments $A_1,\dots,A_n$ and a
 body. The body is an expression of the sort of $s$, built from symbols that exist already. Its metavariables of the kind \code{Meta} are terms among the $A_i$. Each of its
-variables is a \code{MV} and is bound in it. It contains no postponed substitution. So what is
+variables is an \code{MV} and is bound in it. It contains no postponed substitution. So what is
 free in the body is an argument, and a symbol does not occur in its own body. A name that has been given to a symbol is refused. The defining sentence
 is stated in \sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules of MKTDS}}.
 
@@ -195,7 +195,8 @@ The \emph{statement} of a ground side condition (\code{statement}) is a formula 
 A side condition with a metavariable has no statement.
 
 \section{Files}
-MKTDS has no source format. Its proofs are SML programs over the pedestal, \code{program/mktds/}. The formats of the
+Some theorem schemes and theorems of MKTDS are written with their proofs in the source format \code{.mktds}
+(\sitelink{syntaxes/mktds_file_syntax.pdf}{\emph{Syntax of .mktds files}}). The other proofs are SML programs over the pedestal, \code{program/mktds/}. The formats of the
 other systems: \sitelink{syntaxes/index.html}{the list of the formats}.
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38},
 the ordered pair from \cite{Kuratowski21}.

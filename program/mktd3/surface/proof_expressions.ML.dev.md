@@ -1,6 +1,6 @@
 # Local Development Context for `program/mktd3/surface/proof_expressions.ML`
 
-> **Parent Ruleset**: Read `/botworkspace/AGENTS.md` and `PROJECT.dev.md` first.
+> **Parent Ruleset**: Read `PROJECT.dev.md` first.
 
 ## NBG front-end boundary
 - **`[WHY:CLOSED_INFERENCE_CONSTRUCTORS]`**:

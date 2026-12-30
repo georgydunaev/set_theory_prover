@@ -70,10 +70,10 @@ terms.
 
 Work in ZFC and assume a strongly inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$ there is a
 strongly inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Inaccessible cardinals are uncountable here. Let
-$M=V_\kappa$ and $E$ be membership. We use that $V_\kappa$ is transitive, contains every subset of each of its
-elements, and contains a subset $b\subseteq V_\kappa$ iff $|b|<\kappa$: $|V_\kappa|=\kappa$, the ranks of fewer than
-$\kappa$ elements are bounded below the regular $\kappa$, and every element of $V_\kappa$ has cardinality below the
-strong limit $\kappa$.
+$M=V_\kappa$ and $E$ be membership. We use that $V_\kappa$ is transitive, that it contains every subset of each of its
+elements, and that $b\in V_\kappa$ iff $|b|<\kappa$, for every $b\subseteq V_\kappa$. The last holds because
+$|V_\kappa|=\kappa$, the ranks of fewer than $\kappa$ elements are bounded below the regular $\kappa$, and every element
+of $V_\kappa$ has cardinality below the strong limit $\kappa$.
 
 \begin{lemma}[Absoluteness]\label{lem:abs}
 For elements of $V_\kappa$, each of the abbreviations $\ab{Subset}$, $\ab{isEmpty}$, $\ab{isPair}$, $\ab{isOPair}$,
@@ -84,7 +84,7 @@ $(V_\kappa,\in)$ iff it is true.
 In the first seven, every quantifier can be restricted, without changing the meaning, to the parameters, their
 elements and the elements of these, which are in $V_\kappa$ because it is transitive; the two sets $s=\{x\}$,
 $t=\{x,y\}$ of $\ab{isOPair}$ are in $V_\kappa$ with $x$ and $y$. $\ab{isOmega}(w)$ quantifies over the inductive sets
-$v$ of $V_\kappa$; $\omega\in V_\kappa$ is one of them and is contained in every inductive set, so in $V_\kappa$ and outside
+$v$ of $V_\kappa$; $\omega\in V_\kappa$ is one of them and is contained in every inductive set, so both in $V_\kappa$ and outside it
 $\ab{isOmega}(w)$ says $w=\omega$. $\ab{Injects}(a,b)$ asks for a set $g$; if some $g$ exists, the set of those of
 its elements that are pairs $\langle x,y\rangle$ with $x\in a$, $y\in b$ has the same properties for $a$ and $b$, and it
 is a subset of $a\times b$, which is in $V_\kappa$. In $\ab{isUniverse}(u)$ the quantifiers over all sets range over
@@ -95,7 +95,7 @@ subsets of $u$ or of elements of $u$, or over the elements of a power set; all t
 $(V_\kappa,\in)$ is a model of ZFCT.
 \end{theorem}
 \begin{proof}
-Axiom by axiom, with the names of the axioms paper. By Lemma~\ref{lem:abs} the abbreviations may be read as
+We check each axiom, under its name in the axioms paper. By Lemma~\ref{lem:abs} the abbreviations may be read as
 they stand.
 \begin{itemize}[nosep]
 \item \emph{extensionality}: the elements of $a,b\in V_\kappa$ are in $V_\kappa$, so sets with the same elements in
@@ -122,7 +122,8 @@ $b\subseteq V_\lambda$, $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there
 If ZFC with a cardinal $\kappa$ as above is consistent, then ZFCT is consistent.
 \end{theorem}
 \begin{proof}
-Soundness and Theorem~\ref{thm:model}: $\bot$ holds in no model.
+By Theorem~\ref{thm:model} that extension of ZFC proves that ZFCT has a model. By soundness every theorem of ZFCT holds
+in it, and $\bot$ holds in no model.
 \end{proof}
 
 \section{Universes in a model}

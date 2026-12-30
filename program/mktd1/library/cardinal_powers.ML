@@ -16,6 +16,7 @@
    thm_koenig_cofinality:           S set, A c= U(S), s < A for every s in S
                                                                      -->  A < Functions(S,A)
    X < Y is defined as: not Y <~ X.  The last one is kappa < kappa^cf(kappa) when A is an infinite cardinal and S a cofinal subset. *)
+use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/maps_into.ML";
 use "mktd1/library/cardinal_infinite_squares.ML";
 local
@@ -336,7 +337,7 @@ in
               val family = TypeFormerModels.family_intro TypeFormerModels.family_membership (f,G)
                 (eqTrans domain (eqSym domG)) (bwd over (allI xv (impI
                 (rw (eqSym (value mI)) (In (app f (EVar xv)) (app G (EVar xv))) (andE1 (fact mI))))))
-              val inP = bwd (allE thm_dependent_product_characterization [G,f])
+              val inP = bwd (allE (Mktd1Reader.theorem "thm_dependent_product_characterization") [G,f])
                 (andI function family)
               val m = andE1 (andE1 (parts inP))
               val i = subject m

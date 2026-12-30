@@ -98,10 +98,10 @@ struct
     | "thm_universal_class_inductive"   => SOME (Mktd1Reader.theorem "thm_universal_class_inductive")
     | "thm_omega_inductive"            => SOME (Mktd1Reader.theorem "thm_omega_inductive")
     | "thm_ordinals_inductive"         => SOME (Mktd1Reader.theorem "thm_ordinals_inductive")
-    | "thm_omega_transitive"           => SOME thm_3_61_omega_transitive
-    | "thm_omega_ordinal"              => SOME thm_3_62_omega_ordinal
-    | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
-    | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
+    | "thm_omega_transitive"           => SOME (Mktd1Reader.theorem "thm_omega_transitive")
+    | "thm_omega_ordinal"              => SOME (Mktd1Reader.theorem "thm_omega_ordinal")
+    | "thm_omega_in_ordinals"           => SOME (Mktd1Reader.theorem "thm_omega_in_ordinals")
+    | "thm_omega_cardinal"             => SOME (Mktd1Reader.theorem "thm_omega_cardinal")
     | "thm_card_le_implies_cardinal_le" => SOME lem_card_le_implies_cardinal_le
     | "thm_universal_class_not_cardinal" => SOME (Mktd1Reader.theorem "thm_universal_class_not_cardinal")
     | "thm_transitive_class_induction"  => SOME (Mktd1Reader.theorem "thm_transitive_class_induction")

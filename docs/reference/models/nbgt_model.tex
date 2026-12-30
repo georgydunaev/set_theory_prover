@@ -84,8 +84,8 @@ for every assignment $s$, $s\models\varphi$.
 \end{theorem}
 \begin{proof}
 The type is abstract, so every value is the result of finitely many applications of the axiom
-schemas and the two rules of \sourcefile{program/nbgt/nbgt_pedestal.ML}{nbgt\_pedestal.ML}. Induction
-on that construction; every formula from the user is checked to be well formed.
+schemas and the two rules of \sourcefile{program/nbgt/nbgt_pedestal.ML}{nbgt\_pedestal.ML}. The proof is
+by induction on that construction; every formula from the user is checked to be well formed.
 \begin{itemize}[nosep]
 \item \rulename{axiom}: the axiom holds in the model. \rulename{refl}: $[\![t]\!]_s=[\![t]\!]_s$.
 \item \rulename{weakening}, \rulename{frege}, \rulename{double\_negation}: classical tautologies,
@@ -149,12 +149,13 @@ successor is $x\cup\{x\}$.
 $(V_{\kappa+1},\in)$ with these functions is a model of NBGT.
 \end{theorem}
 \begin{proof}
-Axiom by axiom, with the names of the rules paper.
+We check each axiom, under its name in the rules paper.
 \begin{itemize}[nosep]
-\item \code{extensionality}: classes are sets of ZFC with the same elements in $V_\kappa$.
+\item \code{extensionality}: every element of $M$ is a subset of $V_\kappa$, so two of them
+with the same elements are equal.
 \item The axioms of the first group (\code{upair\_members} to \code{power\_members}) hold by the
-definitions above. For \code{mem\_rel\_members}, \code{circular\_permutation} and \code{transposition}
-the Kuratowski pair is injective on sets.
+definitions above. \code{mem\_rel\_members}, \code{circular\_permutation} and \code{transposition}
+also use that the Kuratowski pair is injective on sets.
 \item \code{pairing}, \code{union\_set}, \code{power\_set}, \code{infinity}: $V_\kappa$ is closed
 under pairs, unions and power sets and contains $\omega$, because $\kappa$ is an uncountable
 strong limit.
@@ -167,16 +168,16 @@ number.
 \item \code{regularity}: foundation in ZFC.
 \item \code{global\_choice}: by the definition of $\varepsilon^M$.
 \item \code{tarski}, \code{universe\_contains}: for $x\in V_\kappa$ the inaccessible $\lambda$
-exists by the choice of $\kappa$, and $x\in V_\lambda\in V_\kappa$. $u=V_\lambda$ satisfies
-$\ab{isUniverse}$: $\omega\in u$, $u$ is transitive, contains every subclass of its members,
-the power set and the pair of its members, and is $\ab{isTight}$: for $b\subseteq V_\lambda$,
+exists by the choice of $\kappa$, and $x\in V_\lambda\in V_\kappa$. The set $u=V_\lambda$ satisfies
+$\ab{isUniverse}$: it contains $\omega$, is transitive, and contains every subclass and the power set
+of each of its members and the pair of any two of them. It is $\ab{isTight}$: for $b\subseteq V_\lambda$,
 $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$;
 every such injection is a subset of $V_\kappa$, so it is in $M$, and $M$ sees the same
 injections as ZFC.
 \item \code{universe\_least}: a set $u$ with $\ab{isUniverse}(u)$ in $M$ is transitive, closed
 under subsets and power sets of its members, contains $\omega$ and every subset of smaller
 cardinality; by Tarski's theorem it is $V_\mu$ for a strongly inaccessible $\mu$. If $x\in V_\mu$,
-then $\lambda\le\mu$ for the least $\lambda$ of $U^M(x)$, so $U^M(x)=V_\lambda\subseteq V_\mu$.
+then $\lambda\le\mu$ for the least inaccessible $\lambda$ with $x\in V_\lambda$, so $U^M(x)=V_\lambda\subseteq V_\mu$.
 \qedhere
 \end{itemize}
 \end{proof}
@@ -186,7 +187,8 @@ If ZFC with the cardinal $\kappa$ above is consistent, the pedestal cannot build
 $\vdash\bot$.
 \end{theorem}
 \begin{proof}
-Soundness in the model of the previous theorem.
+By soundness every theorem $\vdash\varphi$ holds in the model of the previous theorem, and $\bot$ holds in no
+model.
 \end{proof}
 \paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
 

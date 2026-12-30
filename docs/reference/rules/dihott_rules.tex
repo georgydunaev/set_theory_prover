@@ -28,10 +28,10 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of DIHoTT, homotopy type theory with a directed interval. This \emph{directed} type theory is by Riehl and Shulman \cite{RiehlShulman17}; the
-literature calls it simplicial type theory (STT) or sHoTT. They follow
+This article states the rules of DIHoTT, homotopy type theory with a directed interval. This \emph{directed} type theory is by Riehl and Shulman \cite{RiehlShulman17}; the
+literature calls it simplicial type theory (STT) or sHoTT. The rules follow
 Definition 2.1 of Gratzer, Weinberger and Buchholtz \cite{GratzerWeinbergerBuchholtz24}. The theory file
-\sitelink{generated/DIHoTT.obt}{\code{program/obt/dihott.obt}} states the rules with the names given here. It is a part of the theory: the last
+\sitelink{generated/DIHoTT.obt}{\code{program/obt/dihott.obt}} states the rules with the names given here. The file covers a part of the theory: the last
 section says what is left out. The project has no pedestal for DIHoTT, and the authors of the papers have not checked this article.
 \end{abstract}
 
@@ -73,7 +73,7 @@ An arrow from $x$ to $y$ is a function on $\mathbb I$ with these values at the e
 \[
 \ab{hom}_A(x,y)\;:=\;\Sigma f{:}\mathbb I\to A.\;(f(0)=x)\times(f(1)=y).
 \]
-The ends are given by paths. In \cite{RiehlShulman17} they hold by definition, because the interval is there in a layer of its own.
+The ends are given by paths. In \cite{RiehlShulman17} they hold by definition, because there the interval is in a layer of its own.
 Proved in the file:
 \begin{itemize}[nosep]
 \item Every path gives an arrow (\code{path\_to\_hom}).
@@ -118,7 +118,7 @@ along an arrow, which in general has no inverse. Proved in the file:
 \code{no\_excluded\_middle}: from an element of $P+(P\to\mathbf 0)$ for every proposition $P:\mathcal U_0$ the file constructs an element of $\mathbf 0$.
 \begin{enumerate}[nosep]
 \item For every $t:\mathbb I$ the proposition $t\le0$ would be decided. Let $d(t):\mathbb N$ be $0$ if it holds and $1$ if not.
-\item $d(0)=0$, because $0\le0$. And $d(1)=1$: from $1\le0$ and $0\le1$ follows $0=1$, which \code{ends\_differ} excludes.
+\item $d(0)=0$, because $0\le0$. Also $d(1)=1$, because $1\le0$ and $0\le1$ would give $0=1$, which \code{ends\_differ} excludes.
 \item $\mathbb N$ is discrete, so $d(0)=d(1)$ (\code{discrete\_ends}). Hence $0=1$ in $\mathbb N$, which is absurd (\code{zero\_not\_one}).
 \end{enumerate}
 The axiom of choice implies excluded middle (Diaconescu; \cite{HoTT13}, theorem 10.1.14), so it contradicts the rules too; the file does not prove this. Therefore

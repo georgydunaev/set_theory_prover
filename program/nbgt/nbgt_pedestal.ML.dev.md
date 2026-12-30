@@ -4,7 +4,7 @@
 
 A minimal implementation of the finite axiomatization of NBG with Tarski's axiom, in Hilbert style
 after the MKTD1A outline: seven axiom schemas of logic and two rules; natural deduction is derived,
-outside the pedestal. Each axiom speaks about a term (the 14 function symbols and 24 axioms below)
+outside the pedestal. Each axiom except extensionality and regularity speaks about a term (the 14 function symbols and 24 axioms below)
 instead of saying "there exists". `isSingleValued` and `isOneToOne` quantify over sets: over all
 classes they were false for every f with some (x,x) in it, because (x,y) = (x,x) for a proper
 class y, and replacement did not apply to such an f.

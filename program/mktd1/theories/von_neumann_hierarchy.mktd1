@@ -7,24 +7,29 @@ section "The hierarchy by recursion";
 abbrevTerm Powers (F A) := {y | exists b. b in A /\ y = Power((F)(b))};
 abbrevTerm W := [|V|];
 
+lemma lem_equal_stage_families : forall H F A. (forall b. b in A --> (H)(b) = (F)(b)) --> Union(Powers(H, A)) = Union(Powers(F, A))
+proof
+  take H F A; assume h : forall b. b in A --> (H)(b) = (F)(b);
+  have l : forall y. y in (Powers(H, A)) --> y in (Powers(F, A)) proof
+    take y; assume m : y in (Powers(H, A));
+    obtain b where q : b in A /\ y = Power((H)(b)) by andE2 (fwd (compr [Powers(H, A)] [y]) m);
+    have e : y = Power((F)(b)) by rewrite [eqSym (use (inst h [b]) (andE1 q))] (andE2 q);
+    show y in (Powers(F, A)) by bwd (compr [Powers(F, A)] [y]) (andI (in_set m) (exI {exists b. b in A /\ y = Power((F)(b))} [b] (andI (andE1 q) e)));
+  qed;
+  have r : forall y. y in (Powers(F, A)) --> y in (Powers(H, A)) proof
+    take y; assume m : y in (Powers(F, A));
+    obtain b where q : b in A /\ y = Power((F)(b)) by andE2 (fwd (compr [Powers(F, A)] [y]) m);
+    have e : y = Power((H)(b)) by rewrite [use (inst h [b]) (andE1 q)] (andE2 q);
+    show y in (Powers(H, A)) by bwd (compr [Powers(H, A)] [y]) (andI (in_set m) (exI {exists b. b in A /\ y = Power((H)(b))} [b] (andI (andE1 q) e)));
+  qed;
+  show Union(Powers(H, A)) = Union(Powers(F, A)) by rewrite [eqI (subI l) (subI r)] (refl [Union(Powers(F, A))]);
+qed;
+
 lemma lem_von_neumann_step_on_stage : forall f V A. Dom(f) = A /\ (forall b. b in A --> f(b) = (W)(b)) --> VonNeumannStepG(f) = Union(Powers(W, A))
 proof
   take f V A; assume h : Dom(f) = A /\ (forall b. b in A --> f(b) = (W)(b));
-  have l : forall y. y in (Powers(f, Dom(f))) --> y in (Powers(W, A)) proof
-    take y; assume m : y in (Powers(f, Dom(f)));
-    obtain b where q : b in Dom(f) /\ y = Power(f(b)) by andE2 (fwd (compr [Powers(f, Dom(f))] [y]) m);
-    note n = subE (eqSub1 (andE1 h)) (andE1 q);
-    have e : y = Power((W)(b)) by rewrite [eqSym (use (inst (andE2 h) [b]) n)] (andE2 q);
-    show y in (Powers(W, A)) by bwd (compr [Powers(W, A)] [y]) (andI (in_set m) (exI {exists b. b in A /\ y = Power((W)(b))} [b] (andI n e)));
-  qed;
-  have r : forall y. y in (Powers(W, A)) --> y in (Powers(f, Dom(f))) proof
-    take y; assume m : y in (Powers(W, A));
-    obtain b where q : b in A /\ y = Power((W)(b)) by andE2 (fwd (compr [Powers(W, A)] [y]) m);
-    have e : y = Power(f(b)) by rewrite [use (inst (andE2 h) [b]) (andE1 q)] (andE2 q);
-    show y in (Powers(f, Dom(f))) by bwd (compr [Powers(f, Dom(f))] [y]) (andI (in_set m) (exI {exists b. b in Dom(f) /\ y = Power(f(b))} [b] (andI (subE (eqSub2 (andE1 h)) (andE1 q)) e)));
-  qed;
-  have e : Union(Powers(f, Dom(f))) = Union(Powers(W, A)) by rewrite [eqI (subI l) (subI r)] (refl [Union(Powers(W, A))]);
-  show VonNeumannStepG(f) = Union(Powers(W, A)) by eqTrans (unfold def_von_neumann_step_generator [f]) e;
+  have e : VonNeumannStepG(f) = Union(Powers(f, A)) by rewrite [eqSym (andE1 h)] (unfold def_von_neumann_step_generator [f]);
+  show VonNeumannStepG(f) = Union(Powers(W, A)) by eqTrans e (use (lem_equal_stage_families [f, W, A]) (andE2 h));
 qed;
 
 lemma thm_von_neumann_hierarchy_by_transfinite_recursion : forall F V A. ((forall b. ~ (b in Dom(F))) --> VonNeumannStepG(F) = EmptySet) /\ ((W)(A) = VonNeumannStepG(F) /\ (Dom(F) = A /\ FamEqOver(F, W, A)) --> VonNeumannStepG(F) = Union(Powers(W, A)) /\ (W)(A) = Union(Powers(W, A)))
