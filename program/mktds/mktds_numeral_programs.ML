@@ -42,6 +42,11 @@ struct
     type argument = {term : thm, absent : thm list, sets : thm list}
     fun numeral_argument hn : argument = let val cn = E.closed_numeral hn
       in {term = E.term_of cn, absent = List.map (fn y => E.not_free_in (is_set [] y) cn) sentence_names, sets = [member_set hn]} end
+    (* as K.put_with, but the names of connectives are opened too *)
+    val formula_names = ["code_neg", "code_and", "code_or"] @ A.language
+    fun raw_code u = case #1 (opened formula_names (eq u u)) of Node (_, _, [_, v]) => v | _ => raise MKTDS "raw_code"
+    fun put_with facts sets (e, c, y, t) =
+      E.given sets (up_to formula_names (A.substitution e c y t) (MKTDSSelectorProofs.substitution_theorem_with (facts, []) sets y (raw_code t) (raw_code c)))
     fun put_code y t c = if c = A.variable y then t else case c of Node (f, [], us) => Node (f, [], List.map (put_code y t) us) | _ => c
     (* the derivation of c with the arguments for its outer quantifiers, from a derivation of "for all y1 ... yn, c" *)
     fun instantiated (s, c) (args : argument list) =
@@ -50,7 +55,7 @@ struct
         fun go s c [] = (s, c)
           | go s (Node ("code_forall", _, [y, body])) ({term, ...} :: more) =
               let val t = element term val e = put_code y t body
-              in go (Mp (Ax (A.instantiation_member (F.name_of y) term (K.put_with facts [] sets (e, body, y, t))), s)) e more end
+              in go (Mp (Ax (A.instantiation_member (F.name_of y) term (put_with facts sets (e, body, y, t))), s)) e more end
           | go _ _ _ = raise MKTDS "instantiated"
       in #1 (go s c args) end
     fun detached s js = List.foldl (fn (j, s) => Mp (s, j)) s js

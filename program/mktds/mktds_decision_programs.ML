@@ -60,6 +60,8 @@ struct
     val tx = allInE (open_def h_domain) hxd
     fun domain_all xs th = List.foldr (fn (x, th) => allI x th) (impIs [concl h_context, concl h_domain] th) (m :: d :: xs)
     fun some_decider c body = close_def_with [k] (decidable vm vd c) (program_for_all (decider vm vd c (oneg c)) [x, w] [hxd] [] body)
+    (* the same, where done takes a run and |- its result is a choice *)
+    fun some_decision c body = some_decider c (fn done => body tx (fn (r, h) => done (r, result_is tx r (choice_under vm vx c (oneg c)) h)))
     (* a place for the input x of the class d itself, and for the input (x, ...) of a rule *)
     fun place_of hi rx known constants opened : place = {hx = hi, x = rx, known = known, constants = constants, context = opened}
     (* a rule: |- some k in programs. for all x and proofs u1 ... un of the premises, k gives for (x, (u1, ...)) a proof of the conclusion. All formulas are
