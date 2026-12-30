@@ -71,15 +71,25 @@ local
   val factCount = ref 0                                                                    (* the facts since the last forgetFacts *)
   fun apply goal lemma ts facts = (factCount := !factCount + 1; if concl lemma = goal then lemma else applyRule goal (SyntaxNamedCodeKit.ruleOf lemma) ts facts)
 
+  (* [WHY] A named fact, and its proof is checked and released: such a proof has a step for each half letter, 60 kB, and with 25,000 pairs of names
+     they took two thirds of the memory (GitHub #111). *)
+  fun named nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
+  (* The fact that compute gives, with a name if it took five steps or more since the last names.
+     [WHY] The proof of a named part of a derivation is checked with the proofs of all facts that it cites: without names here, half of the time
+     went into checking the same facts again (GitHub #111). *)
+  val (factSteps,factNames) = (ref 0,ref 0)
+  fun inPart (compute : unit -> Thm) =
+    let val before = !factSteps val () = factSteps := 0 val th = compute () val steps = !factSteps + 1
+    in if steps < 5 then (factSteps := before + steps; th) else
+         (factSteps := before; factNames := !factNames + 1; named ("lem_code_fact_" ^ Int.toString (!factNames)) th) end
+
   fun definition c = case definitionOf c of SOME d => d | NONE => no "a name without a constant"
   val nameTerms = table 4096 : Class.Expression table
   fun nameTerm s = remember nameTerms [nameNumber s] (fn () => codeConstant (SyntaxNameKit.nameTerm s))
   val nameFacts = table 4096 : Thm table
   fun nameFact s = remember nameFacts [nameNumber s] (fn () => 
-    let val (e,raw) = definition (nameTerm s) in use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s)) end)
-  (* [WHY] A named fact, and its proof is checked and released: such a proof has a step for each half letter, 60 kB, and with 25,000 pairs of names
-     they took two thirds of the memory (GitHub #111). *)
-  fun named nm th = let val th = ThmWithPrf.name_theorem nm th in ThmWithPrf.release_proof nm; th end
+    let val (e,raw) = definition (nameTerm s) in named ("lem_name_code_" ^ Int.toString (nameNumber s))
+         (use (allE SyntaxNameStepKit.lem_name_constant [nameTerm s,raw]) (andI e (SyntaxNameStepKit.nameMember s))) end)
   val differences = table 65536 : Thm table
   fun namesDiffer (s,t) = remember differences [nameNumber s,nameNumber t] (fn () =>
     let val (a,b) = (nameTerm s,nameTerm t) val ((e,m),(f,n)) = (definition a,definition b)
@@ -166,13 +176,13 @@ local
   fun partCode (Name' s) = nameTerm s | partCode (Tree t) = codeOf t
   fun sortFact (t as Node {step,parts,sort,...}) : Thm =
     case !sort of SOME th => th | NONE =>
-      let val th = apply (In (codeOf t) (sortOf (#result (Vector.sub (steps,step))))) (#formed (Vector.sub (R.stepRules,step))) (map partCode parts) (map partFact parts)
+      let val th = inPart (fn () => apply (In (codeOf t) (sortOf (#result (Vector.sub (steps,step))))) (#formed (Vector.sub (R.stepRules,step))) (map partCode parts) (map partFact parts))
       in sort := SOME th; th end
   and partFact (Name' s) = nameFact s
     | partFact (Tree t) = sortFact t
   val freeFacts = table 16384 : Thm table
   (* the code of t is in NotFreeCodes(y) *)
-  fun notFree y (t as Node {id,step,parts,...}) : Thm = remember freeFacts [nameNumber y,id] (fn () =>
+  fun notFree y (t as Node {id,step,parts,...}) : Thm = remember freeFacts [nameNumber y,id] (fn () => inPart (fn () =>
     let
       val goal = In (codeOf t) (notFreeCodes (nameTerm y))
       val _ = if isFree y t then no ("the name " ^ y ^ " is free") else ()
@@ -185,7 +195,7 @@ local
         (case parts of [Name' s] => apply goal rule [nameTerm s,nameTerm y] [nameFact y,nameFact s,namesDiffer (s,y)] | _ => no "a variable")
       else if bound = SOME y then apply goal (valOf binderNotFree) (map partCode parts) (map partFact parts @ trees true)
       else apply goal rule (map partCode parts @ [nameTerm y]) (nameFact y :: map partFact parts @ trees false)
-    end)
+    end))
   val images = table 16384 : (tree * Thm) table
   (* the tree t with s for x, and the fact that the two codes are in SubstitutionPairs(x,s) *)
   fun substitute x s (t as Node {id,step,parts,...}) : tree * Thm =
@@ -201,8 +211,8 @@ local
           (case List.nth (parts,b) of Name' y => [namesDiffer (y,x),notFree y s] | _ => no "a binder")
           val new' = treeOf step parts'
       in (new',
-          apply (image new') (valOf (#substitution (Vector.sub (R.stepRules,step)))) ([nameTerm x,codeOf s] @ map partCode parts @ map (codeOf o #1) new)
-            (map partFact parts @ map (sortFact o #1) new @ map #2 new @ scope)) end end) end
+          inPart (fn () => apply (image new') (valOf (#substitution (Vector.sub (R.stepRules,step)))) ([nameTerm x,codeOf s] @ map partCode parts @ map (codeOf o #1) new)
+            (map partFact parts @ map (sortFact o #1) new @ map #2 new @ scope))) end end) end
 
   (* ---- nodes of a proof ---- *)
   datatype node = Proof of {id : int, rule : Prf, below : node list, statement : (tree list * tree) option ref, stated : Stmt.Expression option ref,
@@ -342,7 +352,9 @@ local
     (contextCount := !contextCount + 1;
      let val code = codeConstant (pr (codeOf p,contextCode g))
      in More {id = !contextCount,first = p,rest = g,code = code,length = lengthOf g + 1,
-              fact = apply (In code contextCodes) R.lem_translated_context [contextCode g,codeOf p] [contextFact g,sortFact p]} end))
+              (* [WHY] Named: each step below cites it, and its proof holds the sorts of all formulas in g. *)
+              fact = named ("lem_context_" ^ Int.toString (!contextCount))
+                       (apply (In code contextCodes) R.lem_translated_context [contextCode g,codeOf p] [contextFact g,sortFact p])} end))
   (* g is an end of h *)
   fun within g h = lengthOf g <= lengthOf h andalso
     (contextId g = contextId h orelse (case h of More {rest,...} => within g rest | Empty' => false))
@@ -356,10 +368,14 @@ local
   (* Forget the facts about codes when there are many.
      [WHY] Each one holds its whole proof, 4 kB, and most of them serve one theorem: without this, a proof of 4 million nodes needs 30 GB (GitHub #111).
      The trees stay, since their codes are constants, and a constant is defined only once. *)
-  fun forgetFacts () = if !factCount < 100000 then () else
+  val forgotten = ref false                                                                (* forgetOlder has run since the last forgetFacts *)
+  fun forgetOlder () = if !factCount < 300000 then () else
     let fun clear t = Array.modify (fn _ => []) t
-    in factCount := 0; clear freeFacts; clear images; clear freeContexts; clear contexts;
+    in factCount := 0; forgotten := true; clear freeFacts; clear images; clear freeContexts;
        Array.app (List.app (fn (_,Node {sort,...}) => sort := NONE)) trees end
+  (* after a theorem; forgetOlder is for the middle of one, where the contexts stay: the derivations compare them by their numbers *)
+  fun forgetFacts () = if !factCount < 300000 andalso not (!forgotten) then () else
+    (factCount := 300000; forgetOlder (); forgotten := false; Array.modify (fn _ => []) contexts)
   datatype value = Derived of derivation | Schema of Large.Obj.Expression -> value
 
   val rulesUsed = ref ([] : (string * int ref) list)
@@ -401,7 +417,8 @@ in
           SOME (_,r) => r
         | NONE => let val r = SyntaxNamedCodeKit.specialised (nm ^ "_for_" ^ suffix) D (SyntaxNamedCodeKit.ruleOf lemma)
                   in rules := (nm,r) :: !rules; r end end
-    fun rule goal name lemma ts facts = (tally name; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
+    val own = ref 0                                                                        (* the steps since the last named part, see recent *)
+    fun rule goal name lemma ts facts = (tally name; own := !own + 1; applyRule (sequentAt goal) (ruleAt lemma) ts facts)
     fun into g (d as {context,formula,sequent} : derivation) : derivation =
       if contextId context = contextId g then d else
       case (context,g) of
@@ -505,6 +522,11 @@ in
       | _ => make f
     val translated = ref ([] : (string * value) list)
     fun ofTree make f = let val t = formulaTree f in if isCoded t then Derived (make t) else no "an axiom at a formula without a code" end
+    (* [WHY] A long proof is made in parts: a derivation that took 30 steps or more gets a name, and its proof is checked and released. A shorter one
+       stays in the table recent for a while and is then made again when it is needed. The table of all derivations held every step of a theorem,
+       and the 359,000 nodes of thm_derives_substitution_pairs did not fit into 13 GB (GitHub #111). *)
+    val recent = table 16384 : derivation list ref table
+    val recentCount = ref 0
     val memo = table 65536 : derivation list ref table
     val schemas = table 16384 : value table
     val instancesMade = ref ([] : value table list)
@@ -517,12 +539,23 @@ in
               Schema f => let val made = table 16 in instancesMade := made :: !instancesMade; Schema (fn a => remember made [idOf (valueTree a)] (fn () => f a)) end
             | v => v)
          else
-           let val clash = case rule of
+           (* [WHY] The tables are for formulas, not for nodes: a derivation of the same formula in an end of g serves for each node, and a proof
+              with its aliases opened proves the same facts again and again (GitHub #111). So does a hypothesis with a value. *)
+           case List.find (fn (p,_) => same (p,formula)) env of SOME (_,v as Derived _) => v | _ =>
+           let val key = [idOf formula]
+               val clash = case rule of
                    PForaR_prf (_,y,_,_,_) => freeInContext (stringOf y) g | PExisL_prf (_,y,_,_,_) => freeInContext (stringOf y) g | _ => false
-               val known = remember memo [id] (fn () => ref [])
-           in case List.find (fn d => within (#context d) g andalso same (#formula d,formula)) (!known) of
-                SOME d => Derived d
-              | NONE => let val d = derived ((if clash then apart else make) env g n) in known := d :: !known; Derived d end end
+               fun known t = case find t key of SOME l => !l | NONE => []
+               fun add t d = let val l = remember t key (fn () => ref []) in l := d :: !l end
+               fun fits (d : derivation) = within (#context d) g
+               fun compute () =
+                 let val before = !own val () = own := 1
+                     val d as {context,formula,sequent} = derived ((if clash then apart else make) env g n)
+                 in if !own >= 30 then
+                      let val d = {context = context,formula = formula,sequent = keep "part" sequent} in own := before; add memo d; forgetOlder (); d end
+                    else (own := before + !own; recentCount := !recentCount + 1;
+                          if !recentCount mod 5000 = 0 then Array.modify (fn _ => []) recent else (); add recent d; d) end
+           in Derived (case List.find fits (known memo) of SOME d => d | NONE => (case List.find fits (known recent) of SOME d => d | NONE => compute ())) end
       end
     (* The new name of the last rule is free in g, not in the hypotheses of the sequent, which are fewer: the node is translated in a context
        of its own, made of these hypotheses, and they are discharged and replaced by their values.
@@ -655,7 +688,7 @@ in
     and named' nm (Derived {context,formula,sequent}) = Derived {context = context,formula = formula,sequent = keep nm sequent}
       | named' nm (Schema f) = let val known = table 16 in Schema (fn a => remember known [idOf (valueTree a)] (fn () => named' nm (f a))) end
     (* [WHY] The nodes of a finished proof do not come back, but these tables keep all their sequents: gigabytes for a large proof *)
-    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear schemas; clear instances; List.app clear (!instancesMade); forgetFacts () end
+    fun forget () = let fun clear t = Array.modify (fn _ => []) t in clear memo; clear recent; clear schemas; clear instances; List.app clear (!instancesMade); forgetFacts () end
   in {named = theorem,proof = fn nm => ofProof nm,forget = forget,instance = instance,ofCode = ofCode,apply = apply'} end
   fun provableByCode D (Derived {context = Empty',formula,sequent}) = bwd (unf def_provable_cert [D,codeOf formula]) sequent
     | provableByCode _ _ = no "a theorem with a quantifier over formulas has no code"

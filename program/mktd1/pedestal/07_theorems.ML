@@ -501,21 +501,22 @@ struct
      when the whole subproof has no more than these, then NodeMemo does not store it (node_memo.ML).  The hash is
      never trusted, so the catch-all is harmless.
      [WHY] The names count with all their letters: the steps of a proof on codes differ only in the constants that they cite, and with the
-     length alone thousands of them were in one bucket (GitHub #38). *)
+     length alone thousands of them were in one bucket (GitHub #38).
+     [WHY] Words, not int: in Poly/ML 5.7.1 a mod on int is a call of the run-time system, and it took 60% of the time of a long check (GitHub #111). *)
   fun node_hash (p : Prf) : int option =
     let
-      fun name_hash (s : string) = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 1000003) 0 s
+      fun name_hash (s : string) = CharVector.foldl (fn (c, h) => h * 0w31 + Word.fromInt (Char.ord c)) 0w0 s
       fun mark (Prf_id q) =
         case q of
-            PPedestalDef_prf (nm, _) => 100 + name_hash nm
-          | PThm_prf nm => 200 + name_hash nm
-          | PAlias_prf (nm, _, _) => 300 + name_hash nm
-          | PSlot_prf i => 400 + i
-          | _ => ProofPasses.ctor_index q
+            PPedestalDef_prf (nm, _) => 0w100 + name_hash nm
+          | PThm_prf nm => 0w200 + name_hash nm
+          | PAlias_prf (nm, _, _) => 0w300 + name_hash nm
+          | PSlot_prf i => 0w400 + Word.fromInt i
+          | _ => Word.fromInt (ProofPasses.ctor_index q)
       fun go (_, [], _) = NONE
-        | go (0, _, h) = SOME h
-        | go (n, q :: qs, h) = go (n - 1, qs @ prev_proofs q, (h * 31 + mark q) mod 1000003)
-    in go (24, [p], 7) end
+        | go (0, _, h) = SOME (Word.toInt (Word.andb (h, 0wx3FFFFFFF)))
+        | go (n, q :: qs, h) = go (n - 1, qs @ prev_proofs q, h * 0w31 + mark q)
+    in go (24, [p], 0w7) end
 
   (* every node of a proof, in the order of the first visit; only a node of a small subproof (node_hash)
      can occur more than once *)
