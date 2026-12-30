@@ -8,7 +8,7 @@
 #   IsHeatOf               D(i) is the heat semigroup of the direction a(i), for each i
 #   heats_exist            there are such D
 #   several_directions     the statement above on the product of the first k of them
-# NOT proved here: that A(i) is a multiple of minus the second derivative in the direction a(i), on smooth functions.
+# That A(i) is a multiple of minus the second derivative in the direction a(i), on smooth functions, is proved in smooth_laplacian.obt.
 # Premises: as in l2_heat.obt, and countable choice for the families D(i).
 use "l2_heat.obt";
 use "heat_commute.obt";

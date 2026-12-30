@@ -79,12 +79,6 @@ Schema positive_step_grows (G : Relation E) (p : PositiveGraph E G) (h : Real) (
           =_C inner x (complex h \Scaling z)  by sym ip_scale_right E (complex h) x z)))
     ((snd p) x z g)) ;
 
-# (-c) x = -(c x) for a real number c
-Schema scale_real_neg (c : Real) (x : Vec) : complex (gneg R c) \Scaling x = - (complex c \Scaling x) :=
-  calc complex (gneg R c) \Scaling x
-    = gneg C (complex c) \Scaling x  by group_hom_neg R C (a. complex a) (a. b. creal_add E a b) c in Complex
-    = - (complex c \Scaling x)
-        by group_hom_neg C (vectors E) (r. r \Scaling x) (r. s. scale_sum_of_scalars E r s x) (complex c) ;
 
 # c x + ((-c) x - w) = -w
 Schema shift_moved_back (c : Real) (x w : Vec) : complex c \Scaling x + vsub E (complex (gneg R c) \Scaling x) w = - w :=
@@ -92,10 +86,6 @@ Schema shift_moved_back (c : Real) (x w : Vec) : complex c \Scaling x + vsub E (
     = complex c \Scaling x + vsub E (- (complex c \Scaling x)) w  by scale_real_neg E c x
     = - w  by (calc complex c \Scaling x + (- (complex c \Scaling x) - w) = - w by algebra) ;
 
-Schema square_real_multiple (c : Real) (x : Vec) : sqnorm (complex c \Scaling x) =_R (c *_R c) *_R sqnorm x :=
-  calc sqnorm (complex c \Scaling x)
-    =_R sqabs (complex c) *_R sqnorm x  by square_scale E (complex c) x
-    =_R (c *_R c) *_R sqnorm x          by modulus_of_real E c ;
 
 # c^2 |x|^2 <= |-c x - T x|^2 for c > 0
 Schema positive_shift_large (G : Relation E) (p : PositiveGraph E G) (c : Real) (c0 : pos E c)

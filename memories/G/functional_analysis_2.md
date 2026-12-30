@@ -9,7 +9,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 |---|---|---|
 | 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
 | 1.2, 1.11 | functional calculus | open; only positive roots (`operator_root.obt`) and the family below |
-| 1.3 to 1.5 | compact operators | open |
+| 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; part: finite multiplicity only as "no orthonormal sequence of eigenvectors has eigenvalues that stay away from 0" |
+| 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`; part: the operator is 0 off its eigenvectors; the orthonormal system and the sum (1.10) are open |
 | 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
 | 1.14, 1.15 | spectral projections | `spectral_family.obt`; part: for the sets of all numbers up to r, not for all Borel sets |
 | 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |
@@ -33,7 +34,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
-| 2.74 to 2.81 | theorem of Stone | open |
+| 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
+| 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; it is not compared with e^(itA) of the functional calculus, which is open |
+| 2.80, 2.81 | cores from invariant domains | open |
 | 2.88 to 2.96 | commuting operators, Weyl relation | open |
 | 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
 
