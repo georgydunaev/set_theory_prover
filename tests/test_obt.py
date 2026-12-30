@@ -391,7 +391,7 @@ class TestRocqAndLean(unittest.TestCase):
         "lean3_no_witness_from_exists": (
             "lean3", "(Pi (e : (Nonempty Nat)) -> Nat)"
                     " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
-        "lean3_choice": ("lean3", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
+        "lean3_choice": ("lean3", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice e))", True),
         "lean3_proofs_are_equal": (
             "lean3", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
                     " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel P h k))))", True),
@@ -406,7 +406,7 @@ class TestRocqAndLean(unittest.TestCase):
         "lean4_no_witness_from_exists": (
             "lean4", "(Pi (e : (Nonempty Nat)) -> Nat)"
                     " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
-        "lean4_choice": ("lean4", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
+        "lean4_choice": ("lean4", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice e))", True),
         "lean4_proofs_are_equal": (
             "lean4", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
                     " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel P h k))))", True),
