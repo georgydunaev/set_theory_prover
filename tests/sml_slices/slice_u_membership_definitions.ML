@@ -9,6 +9,8 @@ struct
   open GlobVar
   fun set c = EInject (HPSet c)
   fun head name = EInject (HC (CpSymbol (name, false, [])))
+  (* GitHub #350: isSet with another display flag is printed like isSet, but no definition describes it *)
+  fun otherSet c = EInject (HP (TpSymbol ("isSet", false, [EInject (HLO (VClass c))])))
   fun rejected action = (action (); false) handle PedestalDefinitions.PedestalDefinitionError _ => true
   fun define name body = PedestalDefinitions.new_membership_class_definition {
     name = name, params = [], elem_var = vx, extra_bound = [],
@@ -25,6 +27,12 @@ struct
       (define "WrongMemberGuard" (fn _ => fn _ => And (set (EInject (CHEmptySet))) Top)))),
     ("a disjunctive guard is insufficient", rejected (fn () => ignore
       (define "OrMemberGuard" (fn x => fn _ => Or (set x) Top)))),
+    ("isSet with the other display flag guards nothing", rejected (fn () => ignore
+      (define "OtherSetGuard" (fn x => fn _ => And (otherSet x) Top)))),
+    ("isSet with the other display flag has no definition", rejected (fn () => ignore
+      (define "OtherSetUsed" (fn x => fn _ => And (set x) (otherSet x))))),
+    ("isSet without an argument has no definition", rejected (fn () => ignore
+      (define "NoArgumentUsed" (fn x => fn _ => And (set x) (EInject (HP (TpSymbol ("isSet", true, []))))))),
     ("guarded membership keeps its exact definition", PedestalDefinitions.def_formula good =
       Fora (TyVariable_id (vx,TClass)) (Iff (In (EVar vx) (head "GuardedMembership")) (And (set (EVar vx)) Top))),
     ("guarded definition proof reconstructs", Thm.derive (Thm.prf (Thm.PedestalDef good [vx])) =
