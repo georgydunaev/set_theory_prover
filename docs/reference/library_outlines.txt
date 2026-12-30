@@ -518,6 +518,8 @@ differential_geometry/no_corner | A shortest curve has no corner
 differential_geometry/shortest_geodesic | A shortest geodesic between two points
 differential_geometry/least_energy | Curves of least energy
 differential_geometry/least_with_corners | Curves of least energy without completeness
+differential_geometry/flat_distance | Distances for a constant metric, and the space without a point
+differential_geometry/open_ball | The open ball: shortest curves without completeness
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
