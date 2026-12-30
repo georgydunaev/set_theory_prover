@@ -1,0 +1,205 @@
+theory MKTD1A;
+use "mktd1/theories/closed_classes.mktd1";
+use "mktd1/theories/universe_height.mktd1";
+use "mktd1/theories/cardinal_regular.mktd1";
+# The stage of the cumulative hierarchy at a strongly inaccessible cardinal is a universe, GitLab #8253, and the cardinality
+# of a universe that is a set is inaccessible.
+# K is inaccessible: a cardinal in ON with omega in K, Power(a) < K for every a in K (strong limit), and Union(B) in K for
+# every B c= K with B < K (regular).
+section "Inaccessible cardinals";
+
+definition def_inaccessible (K) : isInaccessible(K) <--> ((K in ON /\ isCard(K)) /\ omega in K) /\ ((forall a. a in K --> Power(a) < K) /\ (forall B. B c= K --> B < K --> Union(B) in K));
+
+abbrevTerm S (a) := (VStageGraph)(a);
+abbrevTerm R (x) := (SetRankGraph)(x);
+abbrevTerm N := |Power(S(b))|;
+
+lemma lem_inaccessible_contains_smaller_cardinalities : forall K X. isInaccessible(K) --> X < K --> |X| in K
+proof
+  take K X; assume i l;
+  note c = andE2 (andE1 (andE1 (fwd (unfold def_inaccessible [K]) i)));
+  show by subE (eqSub1 (fwd (thm_cardinal_iff_own_cardinality [K]) c)) (fwd (thm_class_less_iff_cardinality_member [X, K]) l);
+qed;
+
+# By induction on a: S(a) is the union of the classes Power(S(b)) with b in a. Their cardinalities form a subclass of K that
+# is not larger than a, so its union u is in K, and S(a) injects into the union of u, a and omega.
+abbrevTerm Good := {a | a in K --> S(a) < K};
+lemma lem_inaccessible_stage_step : forall K a. isInaccessible(K) --> a in K --> (forall b. b in a --> S(b) < K) --> S(a) < K
+proof
+  take K a; assume i m e;
+  note h = fwd (unfold def_inaccessible [K]) i;
+  note k = andE1 (andE1 (andE1 h));
+  note o = lem_ordinal_below [K, a] k m;
+  have p : forall b. b in a --> N in K proof
+    take b; assume n;
+    note t = lem_inaccessible_contains_smaller_cardinalities [K, S(b)] i (e [b] n);
+    note j = thm_power_class_monotone [S(b), |S(b)|] (lem_class_injects_into_cardinality [S(b)]);
+    show by lem_inaccessible_contains_smaller_cardinalities [K, Power(S(b))] i (thm_less_or_equal_then_less [Power(S(b)), Power(|S(b)|), K] j (use (andE1 (andE2 h)) [|S(b)|] t));
+  qed;
+  have q : forall b. b in a --> N set proof take b; assume n; show by in_set (p [b] n); qed;
+  obtain F where f : F class-function /\ (Dom(F) = a /\ (forall b. b in a --> F(b) = N)) by class_function [a, b => N] q;
+  have r : forall b. b in a --> Power(S(b)) set proof
+    take b; assume n; show by PowSetAx [S(b)] (lem_von_neumann_stage_set [b] (lem_ordinal_below [a, b] o n));
+  qed;
+  obtain G where g : G class-function /\ (Dom(G) = a /\ (forall b. b in a --> G(b) = Power(S(b)))) by class_function [a, b => Power(S(b))] r;
+  have c : forall z. z in F[a] --> z in K proof
+    take z; assume n;
+    obtain b where w : b in a /\ F(b) = z by andE2 (fwd (elem def_relational_image [F, a] [z]) n);
+    show by rewrite [eqTrans (eqSym (andE2 w)) (use (andE2 (andE2 f)) [b] (andE1 w))] (p [b] (andE1 w));
+  qed;
+  note s = thm_less_or_equal_then_less [F[a], a, K] (lem_image_injects [F, a]) (thm_member_of_cardinal_is_smaller [K, a] k (andE2 (andE1 (andE1 h))) m);
+  note u = use (andE2 (andE2 h)) [F[a]] (subI c) s;
+  note v = lem_ordinal_union_member [K, a, omega] k m (andE2 (andE1 h));
+  note l = lem_ordinal_union_member [K, Union(F[a]), a u+ omega] k u v;
+  have x : forall z. z in a u+ omega --> z in Union(F[a]) u+ (a u+ omega) proof take z; assume n; show by subE (thm_right_subclass_of_binary_union [Union(F[a]), a u+ omega]) n; qed;
+  have x1 : forall z. z in a --> z in Union(F[a]) u+ (a u+ omega) proof take z; assume n; show by x [z] (subE (thm_left_subclass_of_binary_union [a, omega]) n); qed;
+  have x2 : forall z. z in omega --> z in Union(F[a]) u+ (a u+ omega) proof take z; assume n; show by x [z] (subE (thm_right_subclass_of_binary_union [a, omega]) n); qed;
+  note y1 = thm_card_less_eq_transitive [G[a], a, Union(F[a]) u+ (a u+ omega)] (lem_image_injects [G, a]) (thm_subclass_implies_card_less_eq [a, Union(F[a]) u+ (a u+ omega)] (subI x1));
+  note y2 = thm_subclass_implies_card_less_eq [omega, Union(F[a]) u+ (a u+ omega)] (subI x2);
+  have y3 : forall z. z in G[a] --> z <= Union(F[a]) u+ (a u+ omega) proof
+    take z; assume n;
+    obtain b where w : b in a /\ G(b) = z by andE2 (fwd (elem def_relational_image [G, a] [z]) n);
+    have t : forall d. d in N --> d in Union(F[a]) u+ (a u+ omega) proof
+      take d; assume dn;
+      note j = use (andE2 (andE2 f)) [b] (andE1 w);
+      have js : F(b) set by rewrite [j] (q [b] (andE1 w));
+      have jd : d in F(b) by rewrite [j] dn;
+      note ju = subE (thm_member_subclass_of_union [F[a], F(b)] (lem_value_in_image [F, a, b] (andE1 w) js)) jd;
+      show by subE (thm_left_subclass_of_binary_union [Union(F[a]), a u+ omega]) ju;
+    qed;
+    note tt = thm_card_less_eq_transitive [Power(S(b)), N, Union(F[a]) u+ (a u+ omega)] (lem_class_injects_into_cardinality [Power(S(b))]) (thm_subclass_implies_card_less_eq [N, Union(F[a]) u+ (a u+ omega)] (subI t));
+    show by rewrite [eqTrans (eqSym (andE2 w)) (use (andE2 (andE2 g)) [b] (andE1 w))] tt;
+  qed;
+  have z : forall x. x in S(a) --> x in Union(G[a]) proof
+    take x; assume n;
+    obtain b where w : b in a /\ x c= S(b) by lem_stage_member_below [a, x] o n;
+    note j = use (andE2 (andE2 g)) [b] (andE1 w);
+    have js : G(b) set by rewrite [j] (r [b] (andE1 w));
+    have jd : x in G(b) by rewrite [j] (bwd (lem_member_of_power_class [S(b), x]) (andI (in_set n) (andE2 w)));
+    show by subE (thm_member_subclass_of_union [G[a], G(b)] (lem_value_in_image [G, a, b] (andE1 w) js)) jd;
+  qed;
+  note b1 = thm_card_less_eq_transitive [S(a), Union(G[a]), Union(F[a]) u+ (a u+ omega)] (thm_subclass_implies_card_less_eq [S(a), Union(G[a])] (subI z)) (thm_infinite_union_bound [Union(F[a]) u+ (a u+ omega), G[a]] y2 y1 y3);
+  show by thm_less_or_equal_then_less [S(a), Union(F[a]) u+ (a u+ omega), K] b1 (thm_member_of_cardinal_is_smaller [K, Union(F[a]) u+ (a u+ omega)] k (andE2 (andE1 (andE1 h))) l);
+qed;
+
+lemma lem_inaccessible_stage_smaller : forall K. isInaccessible(K) --> (forall a. a in K --> S(a) < K)
+proof
+  take K; assume i;
+  note k = andE1 (andE1 (andE1 (fwd (unfold def_inaccessible [K]) i)));
+  have g : forall a. a in ON --> (forall z. z in a --> z in Good) --> a in Good proof
+    take a; assume o h;
+    have w : a in K --> S(a) < K proof
+      assume m;
+      have e : forall b. b in a --> S(b) < K proof
+        take b; assume n;
+        show by use (andE2 (fwd (compr [Good] [b]) (h [b] n))) (subE (lem_ordinal_member_is_subclass [K, a] k m) n);
+      qed;
+      show by lem_inaccessible_stage_step [K, a] i m e;
+    qed;
+    show by bwd (compr [Good] [a]) (andI (in_set o) w);
+  qed;
+  show forall a. a in K --> S(a) < K proof
+    take a; assume m;
+    show by use (andE2 (fwd (compr [Good] [a]) (subE (lem_ordinal_induction [Good] g) (lem_ordinal_below [K, a] k m)))) m;
+  qed;
+qed;
+
+# A family f indexed by D in S(K) has fewer than K values, so their ranks have a bound in K.
+lemma lem_inaccessible_stage_indexed_union_closed : forall K. isInaccessible(K) --> isIndexedUnionClosed(S(K))
+proof
+  take K; assume i;
+  note h = fwd (unfold def_inaccessible [K]) i;
+  note k = andE1 (andE1 (andE1 h));
+  have r : forall x. x in S(K) --> R(x) in K proof
+    take x; assume m;
+    obtain b where q : b in K /\ x c= S(b) by lem_stage_member_below [K, x] k m;
+    note l = thm_set_rank_is_least_stage [x] (in_set m);
+    show by lem_ordinal_under_member [R(x), b, K] (andI (andE1 (andE1 l)) k) (use (andE2 l) [b] (andI (lem_ordinal_below [K, b] k (andE1 q)) (andE2 q))) (andE1 q);
+  qed;
+  have c : forall D F. D in S(K) /\ (F class-function /\ (D c= Dom(F) /\ F[D] c= S(K))) --> Union(F[D]) in S(K) proof
+    take D F; assume a;
+    note s = andE2 (andE2 (andE2 a));
+    obtain b where q : b in K /\ D c= S(b) by lem_stage_member_below [K, D] k (andE1 a);
+    note j = thm_less_or_equal_then_less [D, S(b), K] (thm_subclass_implies_card_less_eq [D, S(b)] (andE2 q)) (lem_inaccessible_stage_smaller [K] i [b] (andE1 q));
+    note l = thm_less_or_equal_then_less [SetRankGraph[F[D]], F[D], K] (lem_image_injects [SetRankGraph, F[D]]) (thm_less_or_equal_then_less [F[D], D, K] (lem_image_injects [F, D]) j);
+    have t : forall z. z in SetRankGraph[F[D]] --> z in K proof
+      take z; assume m;
+      obtain x where e : x in F[D] /\ R(x) = z by andE2 (fwd (elem def_relational_image [SetRankGraph, F[D]] [z]) m);
+      show by rewrite [eqSym (andE2 e)] (r [x] (subE s (andE1 e)));
+    qed;
+    note u = use (andE2 (andE2 h)) [SetRankGraph[F[D]]] (subI t) l;
+    note uo = lem_ordinal_below [K, Union(SetRankGraph[F[D]])] k u;
+    have v : forall z. z in Union(F[D]) --> z in S(Union(SetRankGraph[F[D]])) proof
+      take z; assume m;
+      obtain x where e : x in F[D] /\ z in x by andE2 (fwd (elem def_unary_union [F[D]] [z]) m);
+      note w = r [x] (subE s (andE1 e));
+      note n = thm_member_subclass_of_union [SetRankGraph[F[D]], R(x)] (lem_value_in_image [SetRankGraph, F[D], x] (andE1 e) (in_set w));
+      note y = subE (andE2 (andE1 (thm_set_rank_is_least_stage [x] (in_set (andE1 e))))) (andE2 e);
+      show by subE (thm_von_neumann_stage_monotone [R(x), Union(SetRankGraph[F[D]])] (lem_ordinal_below [K, R(x)] k w) uo n) y;
+    qed;
+    note p = HeredityAx [Union(F[D]), S(Union(SetRankGraph[F[D]]))] (andI (subI v) (lem_von_neumann_stage_set [Union(SetRankGraph[F[D]])] uo));
+    show by thm_subclass_of_earlier_stage [K, Union(SetRankGraph[F[D]]), Union(F[D])] k u (subI v) p;
+  qed;
+  show by bwd (unfold def_indexed_union_closed [S(K)]) c;
+qed;
+
+lemma thm_inaccessible_stage_is_class_universe : forall K. isInaccessible(K) --> S(K) class-universe
+proof
+  take K; assume i;
+  note h = fwd (unfold def_inaccessible [K]) i;
+  note k = andE1 (andE1 (andE1 h));
+  note w = lem_ordinal_member_is_subclass [K, omega] k (andE2 (andE1 h));
+  have o : forall a. a in K --> a in ON proof take a; assume m; show by lem_ordinal_below [K, a] k m; qed;
+  have n : forall b. b in K --> b u+ {b} in K proof take b; assume m; show by thm_infinite_cardinal_successor_closed [K, b] k (andE2 (andE1 (andE1 h))) w m; qed;
+  have t : forall B. B in S(K) --> B c= S(K) proof
+    take B; assume m;
+    obtain b where q : b in K /\ B c= S(b) by lem_stage_member_below [K, B] k m;
+    note u = thm_von_neumann_stage_monotone [b, K] (o [b] (andE1 q)) k (lem_ordinal_member_is_subclass [K, b] k (andE1 q));
+    have v : forall z. z in B --> z in S(K) proof take z; assume zx; show by subE u (subE (andE2 q) zx); qed;
+    show by subI v;
+  qed;
+  have p : forall B. B in S(K) --> Power(B) in S(K) proof
+    take B; assume m;
+    obtain b where q : b in K /\ B c= S(b) by lem_stage_member_below [K, B] k m;
+    note j = n [b] (andE1 q);
+    have v : forall z. z in Power(B) --> z in S(b u+ {b}) proof
+      take z; assume zx;
+      have a : forall y. y in z --> y in S(b) proof take y; assume yz; show by subE (andE2 q) (subE (thm_power_member_subclass [B, z] zx) yz); qed;
+      show by thm_subclass_of_earlier_stage [b u+ {b}, b, z] (o [b u+ {b}] j) (thm_in_own_successor [b] (in_set (andE1 q))) (subI a) (in_set zx);
+    qed;
+    show by thm_subclass_of_earlier_stage [K, b u+ {b}, Power(B)] k j (subI v) (PowSetAx [B] (in_set m));
+  qed;
+  have a : forall A B. A in S(K) /\ B in S(K) --> {A, B} in S(K) proof
+    take A B; assume m;
+    obtain b where q : b in K /\ A c= S(b) by lem_stage_member_below [K, A] k (andE1 m);
+    obtain c where r : c in K /\ B c= S(c) by lem_stage_member_below [K, B] k (andE2 m);
+    note d = lem_ordinal_union_member [K, b, c] k (andE1 q) (andE1 r);
+    note j = n [b u+ c] d;
+    have f : forall e z. e in K --> e c= b u+ c --> z c= S(e) --> z set --> z in S((b u+ c) u+ {b u+ c}) proof
+      take e z; assume en es zs zt;
+      note u = thm_von_neumann_stage_monotone [e, b u+ c] (o [e] en) (o [b u+ c] d) es;
+      have v : forall g. g in z --> g in S(b u+ c) proof take g; assume gz; show by subE u (subE zs gz); qed;
+      show by thm_subclass_of_earlier_stage [(b u+ c) u+ {b u+ c}, b u+ c, z] (o [(b u+ c) u+ {b u+ c}] j) (thm_in_own_successor [b u+ c] (in_set d)) (subI v) zt;
+    qed;
+    note f1 = f [b, A] (andE1 q) (thm_left_subclass_of_binary_union [b, c]) (andE2 q) (in_set (andE1 m));
+    note f2 = f [c, B] (andE1 r) (thm_right_subclass_of_binary_union [b, c]) (andE2 r) (in_set (andE2 m));
+    show by thm_subclass_of_earlier_stage [K, (b u+ c) u+ {b u+ c}, {A, B}] k j (lem_pair_of_members_is_subclass [A, B, S((b u+ c) u+ {b u+ c})] f1 f2) (PairSetAx [A, B] (andI (in_set (andE1 m)) (in_set (andE2 m))));
+  qed;
+  note z = thm_subclass_of_earlier_stage [K, omega, omega] k (andE2 (andE1 h)) (lem_ordinal_sub_stage [omega] thm_omega_in_ordinals) OmegaSetAx;
+  show by bwd (thm_class_universe_iff_grothendieck [S(K)]) (andI z (andI (bwd (unfold def_transitive_class [S(K)]) t) (andI (bwd (unfold def_pairful_class [S(K)]) a) (andI (bwd (unfold def_powerful_class [S(K)]) p) (lem_inaccessible_stage_indexed_union_closed [K] i)))));
+qed;
+
+lemma thm_class_universe_cardinality_inaccessible : forall U. U class-universe /\ U set --> isInaccessible(|U|)
+proof
+  take U; assume h;
+  note e = thm_class_universe_cardinality [U] (andE1 h);
+  note o = andI (thm_set_cardinality_in_on [U] (andE2 h)) (thm_cardinality_is_cardinal [U]);
+  note g = andE1 (fwd (thm_class_universe_iff_grothendieck [U]) (andE1 h));
+  have w : omega in |U| by rewrite [e] (bwd (lem_member_of_intersection [U, ON, omega]) (andI g thm_omega_in_ordinals));
+  have s : forall a. a in |U| --> Power(a) < |U| proof
+    take a; assume m;
+    note u = andE1 (fwd (lem_member_of_intersection [U, ON, a]) (subE (eqSub1 e) m));
+    show by bwd (thm_class_less_iff_cardinality_member [Power(a), |U|]) (subE (eqSub2 (thm_cardinality_idempotent [U])) (thm_class_universe_strong_limit [U] (andE1 h) [a] u));
+  qed;
+  show by bwd (unfold def_inaccessible [|U|]) (andI (andI o w) (andI s (thm_class_universe_regular [U] (andE1 h))));
+qed;

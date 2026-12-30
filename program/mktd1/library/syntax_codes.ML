@@ -17,7 +17,7 @@
    Unique reading is thm_dunaev_opair_injective with lem_dunaev_pair_not_empty and, for two tags,
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
-use "mktd1/library/inaccessible_stages.ML";
+use "mktd1/library/stage_member_steps.ML";
 use "mktd1/library/ordinal_arithmetic_steps.ML";
 structure SyntaxCodeKit =
 struct
@@ -428,7 +428,7 @@ local
   fun climb (nIn,sub) =
     (succIn nIn,use (use (allE lem_power_class_in_next_stage [#1 (dest_sub (concl sub)),subject nIn]) nIn) sub)
 in
-  val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (allE lem_ordinal_sub_stage [om]) omOn)
+  val thm_omega_sub_hf = DefGen.verify "thm_omega_sub_hf" (use (allE (Mktd1Reader.theorem "lem_ordinal_sub_stage") [om]) omOn)
 
   val thm_hf_empty_member = DefGen.verify "thm_hf_empty_member" (into thm_omega_sub_hf (andE1 omegaClosed))
 

@@ -1,6 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/class_of_ordinals.mktd1";
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 # No class is a member of itself; ON and V are proper.
 section "Proper classes";
 abbrevTerm W := {u | ~ (u in u)};

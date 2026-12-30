@@ -6,19 +6,6 @@ section "Successor cardinals";
 
 definition def_successor_cardinal (X) : SuccCard(X) = {a | a in ON /\ a <= X};
 
-# The cardinality of an ordinal is contained in the ordinal.
-lemma lem_ordinal_cardinality_sub : forall a. a in ON --> |a| c= a
-proof
-  take a; assume o;
-  parts;
-  part;
-    take z; assume h;
-    have m : z in (ON n+ Inter({b | b in ON /\ a <= b})) by rewrite [unfold def_cardinality [a]] h;
-    note i = fwd (elem def_unary_intersection [{b | b in ON /\ a <= b}] [z]) (andE2 (fwd (lem_member_of_intersection [ON, Inter({b | b in ON /\ a <= b}), z]) m));
-    show by use (andE2 i) [a] (bwd (compr [{b | b in ON /\ a <= b}] [a]) (andI (in_set o) (andI o (thm_subclass_implies_card_less_eq [a, a] (eqSub1 (refl [a]))))));
-  qed;
-qed;
-
 lemma lem_successor_cardinal_member : forall X a. a in SuccCard(X) <--> a in ON /\ a <= X
 proof
   take X a;
@@ -85,7 +72,7 @@ qed;
 lemma thm_successor_cardinal_set : forall X. X set --> SuccCard(X) set
 proof
   take X; assume x;
-  note p = lem_power_set_from_tarski [X] x;
+  note p = PowSetAx [X] x;
   note s = lem_successor_cardinal_sub_larger_set [X, Power(X)] p (bwd (thm_cantor [X]) x);
   show by thm_set_from_injection_into_set [SuccCard(X), |Power(X)|] (thm_subclass_implies_card_less_eq [SuccCard(X), |Power(X)|] s) (in_set (thm_set_cardinality_in_on [Power(X)] p));
 qed;

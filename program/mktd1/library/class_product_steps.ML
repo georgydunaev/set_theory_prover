@@ -1,5 +1,6 @@
 (* Steps with members of a class product (mktd1/theories/cardinal_products.mktd1) for the SML files. *)
 use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/library/size_steps.ML";
 structure ClassProduct = struct
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit CardinalMaps
@@ -26,11 +27,11 @@ in
   (* Same cardinality from two injections. *)
   fun sameSize xy yx =
     let val (a,b) = leParts xy
-    in use (use (allE thm_cantor_bernstein [a,b]) xy) yx end
+    in use (use (allE (Mktd1Reader.theorem "thm_cantor_bernstein") [a,b]) xy) yx end
   fun sizeParts e =
     let val (a,b) = dest_eq (concl e)
         fun k t = case t of EInject h => valOf (destCHCard h) | _ => err "cardinality"
-        val h = fwd (allE thm_cardinality_eq_iff [k a,k b]) e
+        val h = fwd (allE (Mktd1Reader.theorem "thm_cardinality_eq_iff") [k a,k b]) e
     in (andE1 h,andE2 h) end
 end
 end;

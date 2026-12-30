@@ -79,10 +79,10 @@ struct
       case ename of
       "thm_empty_set_is_subclass"        => SOME (Mktd1Reader.theorem "thm_empty_set_is_subclass")
     | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
-    | "thm_union"                     => SOME thm_union_set_from_tarski
+    | "thm_union"                     => SOME (Mktd1Reader.theorem "lem_union_set_from_tarski")
     | "thm_intensionality"            => SOME (Mktd1Reader.theorem "thm_intensionality")
     | "thm_ordinals_is_ordinal"         => SOME (Mktd1Reader.theorem "thm_ordinals_is_ordinal")
-    | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "thm_family_evaluation"          => SOME (Mktd1Reader.theorem "thm_family_evaluation")
     | "thm_sigma_model"                => SOME (Mktd1Reader.theorem "lem_sigma_model")
     | "thm_projections_of_pair"        => SOME thm_projections_of_pair
     | "thm_m_root"                     => SOME thm_m_root

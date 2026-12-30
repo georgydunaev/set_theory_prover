@@ -36,7 +36,7 @@ in
     in andE2 (fwd (kappa_iff (CKappa pred) (CEps pred)) (use choice nonempty)) end
 
   (* Powers and unions. *)
-  fun powSet setX = use (allE lem_power_set_from_tarski [valOf (setPart (concl setX))]) setX
+  fun powSet setX = use (PowSetAx (valOf (setPart (concl setX)))) setX
   fun powIntro sub setX =
     let val (x,d) = dest_sub (concl sub)
     in bwd (elem def_power_class_cert [d] x) (both setX sub) end

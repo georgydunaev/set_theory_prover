@@ -1,6 +1,6 @@
 (* The laws of the stages V(A). *)
-use "mktd1/library/power_and_union_members.ML";
-use "mktd1/library/union_from_tarski.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
+use "mktd1/theories/union_from_tarski.mktd1";
 use "mktd1/library/limit_ordinals.ML";
 use "mktd1/theories/empty_set.mktd1";
 use "mktd1/theories/class_of_ordinals.mktd1";

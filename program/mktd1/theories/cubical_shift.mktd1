@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_kan.mktd1";
+use "mktd1/theories/omega_cardinal.mktd1";
 # One direction, set2, is set apart as the direction of a path; ShiftMap moves the other directions up by one to make room.
 # Prepend(v, s) sends the direction of the path to v and the shifted coordinates as s does.
 section "Room for the direction of a path";

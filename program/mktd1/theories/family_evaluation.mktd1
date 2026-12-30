@@ -1,0 +1,14 @@
+theory MKTD1A;
+use "mktd1/library/conditional_from_comprehension.ML";
+use "mktd1/library/class_equality.ML";
+# At a member x of the domain, F(x) is the union of all s with (x, s) in F.
+section "Evaluation of a family";
+abbrevFm Has (F x) := exists s. (x, s) in F;
+abbrevTerm At (F x) := {s | (x, s) in F};
+
+lemma thm_family_evaluation : forall F x. x in Dom(F) --> F(x) = Union(At(F, x))
+proof
+  take F x; assume m;
+  obtain b where p : (x, b) in F by andE2 (fwd (elem def_big_domain [F] [x]) m);
+  show by eqTrans (unfold def_value_at_arg [F, x]) (use (if_true {Has(F, x)} [Union(At(F, x)), V]) (exI {Has(F, x)} [b] p));
+qed;

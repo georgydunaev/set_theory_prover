@@ -3,7 +3,7 @@ use "mktd1/library/set_images.ML";
 use "mktd1/library/stage_and_rank_graphs.ML";
 use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/binary_unions.mktd1";
-use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/power_and_union_members.mktd1";
 use "mktd1/theories/class_function_values.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/proper_universe.mktd1";
@@ -125,7 +125,7 @@ lemma lem_member_of_stage_function : forall H a b x. Stages(H) --> a in ON --> b
 proof
   take H a b x; assume h m n k s;
   have d : b in Dom(H) by rewrite [andE2 (andE1 h)] (subE (thm_on_member_subclass [a] m) n);
-  show by subE (eqSub2 (use (andE2 h) [a] m)) (lem_member_of_stage_family [H, a, b, x] n (bwd (elem def_power_class [(H)(b)] [x]) (andI k s)) (lem_power_set_from_tarski [(H)(b)] (thm_class_function_value_is_set [H, b] (andE1 (andE1 h)) d)));
+  show by subE (eqSub2 (use (andE2 h) [a] m)) (lem_member_of_stage_family [H, a, b, x] n (bwd (elem def_power_class [(H)(b)] [x]) (andI k s)) (PowSetAx [(H)(b)] (thm_class_function_value_is_set [H, b] (andE1 (andE1 h)) d)));
 qed;
 
 lemma lem_stage_function_monotone : forall H b c. Stages(H) --> b in ON --> c in ON --> b c= c --> (H)(b) c= (H)(c)
@@ -192,7 +192,7 @@ proof
     take x; assume m;
     obtain a where q : a in ON /\ x c= (H)(a) by lem_stage_function_covers [H] h [x] (in_set m);
     have d : a in Dom(H) by rewrite [andE2 (andE1 h)] (andE1 q);
-    show by lem_member_of_stage_family [H, ON, a, x] (andE1 q) (bwd (elem def_power_class [(H)(a)] [x]) (andI (in_set m) (andE2 q))) (lem_power_set_from_tarski [(H)(a)] (thm_class_function_value_is_set [H, a] (andE1 (andE1 h)) d));
+    show by lem_member_of_stage_family [H, ON, a, x] (andE1 q) (bwd (elem def_power_class [(H)(a)] [x]) (andI (in_set m) (andE2 q))) (PowSetAx [(H)(a)] (thm_class_function_value_is_set [H, a] (andE1 (andE1 h)) d));
   qed;
   have r : forall x. x in Union(Powers(H, ON)) --> x in V proof
     take x; assume m;
