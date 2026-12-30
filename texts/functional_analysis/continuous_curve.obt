@@ -120,6 +120,51 @@ Schema integral_stretched (u : Path K E) (t : Scalar) (t0 : 0 <= t) (w : Vec E) 
           (transport Scalar (z. F t -_E F 0 =_E F z -_E F (t * 0)) t (t * 1) (calc t = t * 1 by algebra)
             (transport Scalar (z. F t -_E F 0 =_E F t -_E F z) 0 (t * 0) (calc 0 = t * 0 by algebra) (refl (F t -_E F 0)))))))) h) ;
 
+# ---- sums, multiples and equal curves ----
+Schema curves_add_continuous (u v : Path K E) (a b : Scalar) (h : CurveContinuous K E u a b) (k : CurveContinuous K E v a b) : CurveContinuous K E (fn (t : Scalar) => u t +_E v t) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (d1. i. (exists_elim
+        (d2. j. (exists_elim
+          (d. m. (exists_intro (d. Both (0 < d) (CurveNear K E (fn (t : Scalar) => u t +_E v t) a b r e d)) d
+            (both (0 < d) (CurveNear K E (fn (t : Scalar) => u t +_E v t) a b r e d) (fst m)
+              (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) =>
+                (near_less K E (half * e + half * e) e (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)) (u s +_E v s) (u r +_E v r)
+                  (near_sum K E (half * e) (half * e) (u s) (u r) (v s) (v r) ((snd i) s as sb (flt_le_trans K (|s - r|) d d1 l (fst (snd m))))
+                    ((snd j) s as sb (flt_le_trans K (|s - r|) d d2 l (snd (snd m))))))))))
+          (smaller_above K d1 d2 0 (fst i) (fst j))))
+        (k r ar rb (half * e) (fmul_pos K half e (fhalf_pos K) e0))))
+      (h r ar rb (half * e) (fmul_pos K half e (fhalf_pos K) e0)))) ;
+Schema constant_curve_continuous (x : Vec E) (a b : Scalar) : CurveContinuous K E (fn (t : Scalar) => x) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    (exists_intro (d. Both (0 < d) (CurveNear K E (fn (t : Scalar) => x) a b r e d)) 1
+      (both (0 < 1) (CurveNear K E (fn (t : Scalar) => x) a b r e 1) (fzero_lt_one K)
+        (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < 1) => (near_itself K E e (fst e0) x x (refl x)))))) ;
+Schema integral_same (u v : Path K E) (a b : Scalar) (w : Vec E) (e : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> u r =_E v r)) (h : IsCurveIntegral K E u a b w) : IsCurveIntegral K E v a b w :=
+  (exists_elim
+    (F. i. (exists_intro (F. Both (IsCurvePrimitive K E v F a b) (w =_E F b -_E F a)) F
+      (both (IsCurvePrimitive K E v F a b) (w =_E F b -_E F a)
+        (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => (transport (Vec E) (z. (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (SlopeNear K E F a b z e r d)))) (u r) (v r) (e r ar rb) ((fst i) r ar rb)))
+        (snd i)))) h) ;
+Schema integral_sum (u v : Path K E) (a b : Scalar) (x y : Vec E) (h : IsCurveIntegral K E u a b x) (k : IsCurveIntegral K E v a b y) : IsCurveIntegral K E (fn (t : Scalar) => u t +_E v t) a b (x +_E y) :=
+  (exists_elim
+    (F. i. (exists_elim
+      (G. j. (exists_intro (F. Both (IsCurvePrimitive K E (fn (t : Scalar) => u t +_E v t) F a b) (x +_E y =_E F b -_E F a)) (fn (t : Scalar) => F t +_E G t)
+        (both (IsCurvePrimitive K E (fn (t : Scalar) => u t +_E v t) (fn (t : Scalar) => F t +_E G t) a b) (x +_E y =_E F b +_E G b -_E (F a +_E G a))
+          (primitive_sum K E u v F G a b (fst i) (fst j))
+          (transport (Vec E) (z. z +_E y =_E F b +_E G b -_E (F a +_E G a)) (F b -_E F a) x (eq_sym (Vec E) x (F b -_E F a) (snd i))
+            (transport (Vec E) (z. F b -_E F a +_E z =_E F b +_E G b -_E (F a +_E G a)) (G b -_E G a) y (eq_sym (Vec E) y (G b -_E G a) (snd j))
+              (calc F b -_E F a +_E (G b -_E G a) =_E F b +_E G b -_E (F a +_E G a) by algebra))))))
+      k)) h) ;
+Schema integral_through (L : Fun K E E) (l : IsLinear K E E L) (C : Scalar) (C0 : 0 <= C) (m : BoundedBy K E E L C) (u : Path K E) (a b : Scalar) (x : Vec E)
+    (h : IsCurveIntegral K E u a b x) : IsCurveIntegral K E (fn (t : Scalar) => L (u t)) a b (L x) :=
+  (exists_elim
+    (F. i. (exists_intro (F. Both (IsCurvePrimitive K E (fn (t : Scalar) => L (u t)) F a b) (L x =_E F b -_E F a)) (fn (t : Scalar) => L (F t))
+      (both (IsCurvePrimitive K E (fn (t : Scalar) => L (u t)) (fn (t : Scalar) => L (F t)) a b) (L x =_E L (F b) -_E L (F a))
+        (primitive_through K E L l C C0 m u F a b (fst i))
+        (eq_trans (Vec E) (L x) (L (F b -_E F a)) (L (F b) -_E L (F a)) (eq_map (Vec E) (Vec E) (z. L z) x (F b -_E F a) (snd i)) (linear_sub K E E L l (F b) (F a))))))
+    h) ;
+
 # ---- a function J that gives each curve with an integral over [0, 1] this integral ----
 abbrevFm IsUnitIntegral (J : (Pi (u : Path K E) -> Vec E)) := (Forall (u : Path K E) (w : Vec E) (h : IsCurveIntegral K E u 0 1 w) -> J u =_E w) ;
 abbrevFm UnitValue (u : Path K E) (x : Vec E) :=
