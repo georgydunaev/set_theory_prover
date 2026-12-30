@@ -242,6 +242,29 @@ term theorem thm_iteration_monotone :
                    (thm_subset_member (S d (OrdIter A S d)) (OrdIter A S b)
                      (thm_iteration_below_subset C A S b d H ob (thm_subset_member c b s d (fst hd))) x (snd hd)))))))));
 
+# The value at b + 1 has no elements but those of the value at b and those of the step at b.
+term theorem thm_iteration_successor_subset :
+  (Pi (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (b : Class) (_ : (iterable C A S)) (_ : (In b ON)) ->
+    (Subclass (OrdIter A S (Succ b)) (BinUnion (OrdIter A S b) (S b (OrdIter A S b)))))
+  := (fn (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (b : Class) (H : (iterable C A S)) (ob : (In b ON)) =>
+       (typed (Subclass (OrdIter A S (Succ b)) (BinUnion (OrdIter A S b) (S b (OrdIter A S b))))
+         (fn (x : Class) (h : (In x (OrdIter A S (Succ b)))) =>
+           ((fn (old : (Pi (_ : (In x (OrdIter A S b))) -> (In x (BinUnion (OrdIter A S b) (S b (OrdIter A S b)))))) =>
+              (or_elim (In x A) (Exists Class (fn (c : Class) => (below_iterated A S (Succ b) x c)))
+                ((fst (thm_iteration_member C A S (Succ b) H (thm_successor_is_ordinal b ob) x)) h) (In x (BinUnion (OrdIter A S b) (S b (OrdIter A S b))))
+                (fn (hA : (In x A)) => (old (thm_subset_member A (OrdIter A S b) (thm_iteration_start_subset C A S b H ob) x hA)))
+                (fn (hE : (Exists Class (fn (c : Class) => (below_iterated A S (Succ b) x c)))) =>
+                  (hE (In x (BinUnion (OrdIter A S b) (S b (OrdIter A S b))))
+                    (fn (c : Class) (hc : (below_iterated A S (Succ b) x c)) =>
+                      (or_elim (In c b) (Id Class c b) (thm_successor_member_cases c b (fst hc)) (In x (BinUnion (OrdIter A S b) (S b (OrdIter A S b))))
+                        (fn (l : (In c b)) =>
+                          (old (thm_subset_member (S c (OrdIter A S c)) (OrdIter A S b) (thm_iteration_below_subset C A S b c H ob l) x (snd hc))))
+                        (fn (e : (Id Class c b)) =>
+                          (thm_subset_member (S b (OrdIter A S b)) (BinUnion (OrdIter A S b) (S b (OrdIter A S b)))
+                            (thm_union_subset_right (OrdIter A S b) (S b (OrdIter A S b))) x
+                            (transport Class (fn (w : Class) => (In x (S w (OrdIter A S w)))) c b e (snd hc))))))))))
+             (thm_subset_member (OrdIter A S b) (BinUnion (OrdIter A S b) (S b (OrdIter A S b))) (thm_union_subset_left (OrdIter A S b) (S b (OrdIter A S b))) x)))));
+
 term theorem thm_iteration_successor :
   (Pi (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (b : Class) (_ : (iterable C A S)) (_ : (In b ON)) (_ : (Subclass (OrdIter A S b) (S b (OrdIter A S b)))) ->
     (Id Class (OrdIter A S (Succ b)) (S b (OrdIter A S b))))
@@ -249,19 +272,10 @@ term theorem thm_iteration_successor :
        (axm_extensionality (OrdIter A S (Succ b)) (S b (OrdIter A S b))
          (fn (x : Class) =>
            ((fn (h : (In x (OrdIter A S (Succ b)))) =>
-               (or_elim (In x A) (Exists Class (fn (c : Class) => (below_iterated A S (Succ b) x c)))
-                 ((fst (thm_iteration_member C A S (Succ b) H (thm_successor_is_ordinal b ob) x)) h) (In x (S b (OrdIter A S b)))
-                 (fn (hA : (In x A)) =>
-                   (thm_subset_member (OrdIter A S b) (S b (OrdIter A S b)) inc x
-                     (thm_subset_member A (OrdIter A S b) (thm_iteration_start_subset C A S b H ob) x hA)))
-                 (fn (hE : (Exists Class (fn (c : Class) => (below_iterated A S (Succ b) x c)))) =>
-                   (hE (In x (S b (OrdIter A S b)))
-                     (fn (c : Class) (hc : (below_iterated A S (Succ b) x c)) =>
-                       (or_elim (In c b) (Id Class c b) (thm_successor_member_cases c b (fst hc)) (In x (S b (OrdIter A S b)))
-                         (fn (l : (In c b)) =>
-                           (thm_subset_member (OrdIter A S b) (S b (OrdIter A S b)) inc x
-                             (thm_subset_member (S c (OrdIter A S c)) (OrdIter A S b) (thm_iteration_below_subset C A S b c H ob l) x (snd hc))))
-                         (fn (e : (Id Class c b)) => (transport Class (fn (w : Class) => (In x (S w (OrdIter A S w)))) c b e (snd hc))))))))),
+               (or_elim (In x (OrdIter A S b)) (In x (S b (OrdIter A S b)))
+                 ((fst (def_binary_union (OrdIter A S b) (S b (OrdIter A S b)) x)) (ms_restrict (OrdIter A S (Succ b)) (BinUnion (OrdIter A S b) (S b (OrdIter A S b))) x (thm_iteration_successor_subset C A S b H ob) h)) (In x (S b (OrdIter A S b)))
+                 (fn (old : (In x (OrdIter A S b))) => (thm_subset_member (OrdIter A S b) (S b (OrdIter A S b)) inc x old))
+                 (fn (new : (In x (S b (OrdIter A S b)))) => new))),
              (fn (h : (In x (S b (OrdIter A S b)))) =>
                (thm_subset_member (S b (OrdIter A S b)) (OrdIter A S (Succ b))
                  (thm_iteration_below_subset C A S (Succ b) b H (thm_successor_is_ordinal b ob) (thm_member_of_successor b (fst ob))) x h))))));
@@ -303,23 +317,25 @@ term theorem thm_iteration_limit :
 subsection "An iteration of an iteration";
 # [WHY] The sum, the product and the power are iterations, so h below is each of a + x, a . x and a ^ x; the
 # laws of ordinal arithmetic follow from this theorem and thm_iteration_of_sum without an induction of their own.
-# With h x = OrdIter B R x: if h A = D and h (S d x) = T d (h x), then h carries the iteration of S from A to
-# the iteration of T from D.
-abbrevFm carries_iteration (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) :=
+# u has the elements of t, and else only elements of w.
+abbrevFm equal_over (w t u : Class) := (And (Subclass t u) (Subclass u (BinUnion w t)));
+# With h x = OrdIter B R x: if h A = D and h (S d x) = T d (h x), up to elements of h x, then h carries the
+# iteration of S from A to the iteration of T from D.
+abbrevFm nearly_carries_iteration (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) :=
   (And (Id Class (OrdIter B R A) D)
-    (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x)))));
-term theorem thm_iteration_transfer :
+    (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (equal_over (OrdIter B R x) (T d (OrdIter B R x)) (OrdIter B R (S d x)))));
+term theorem thm_iteration_general_transfer :
   (Pi (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable ON B R)) (_ : (iterable ON A S)) (_ : (iterable ON D T))
-      (_ : (carries_iteration B A D R S T))
+      (_ : (nearly_carries_iteration B A D R S T))
       (c : Class) (_ : (In c ON)) ->
     (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
   := (fn (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (HR : (iterable ON B R)) (HS : (iterable ON A S)) (HT : (iterable ON D T))
-         (carried : (carries_iteration B A D R S T)) =>
+         (carried : (nearly_carries_iteration B A D R S T)) =>
        (thm_transfinite_induction (fn (c : Class) => (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
          (fn (c : Class) (hc : (In c ON)) (ih : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter B R (OrdIter A S d)) (OrdIter D T d)))) =>
            ((fn (oa : (In A ON)) (ov : (In (OrdIter A S c) ON))
                (next : (Pi (d : Class) (_ : (In d c)) -> (In (S d (OrdIter A S d)) ON)))
-               (value : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d))))) =>
+               (value : (Pi (d : Class) (_ : (In d c)) -> (equal_over (OrdIter D T d) (T d (OrdIter D T d)) (OrdIter B R (S d (OrdIter A S d)))))) =>
               (axm_extensionality (OrdIter B R (OrdIter A S c)) (OrdIter D T c)
                 (fn (x : Class) =>
                   ((fn (h : (In x (OrdIter B R (OrdIter A S c)))) =>
@@ -336,11 +352,15 @@ term theorem thm_iteration_transfer :
                                    (fn (t : (Exists Class (fn (d : Class) => (below_iterated A S c e d)))) =>
                                      (t (In x (OrdIter D T c))
                                        (fn (d : Class) (hd : (below_iterated A S c e d)) =>
-                                         (ms_restrict (T d (OrdIter D T d)) (OrdIter D T c) x (thm_iteration_below_subset ON D T c d HT hc (fst hd))
-                                           (in_equal x (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d))
-                                             (ms_restrict (R e (OrdIter B R e)) (OrdIter B R (S d (OrdIter A S d))) x
-                                               (thm_iteration_below_subset ON B R (S d (OrdIter A S d)) e HR (next d (fst hd)) (snd hd)) (snd he))
-                                             (value d (fst hd)))))))))))))
+                                         (or_elim (In x (OrdIter D T d)) (In x (T d (OrdIter D T d)))
+                                           ((fst (def_binary_union (OrdIter D T d) (T d (OrdIter D T d)) x))
+                                             (ms_restrict (OrdIter B R (S d (OrdIter A S d))) (BinUnion (OrdIter D T d) (T d (OrdIter D T d))) x (snd (value d (fst hd)))
+                                               (ms_restrict (R e (OrdIter B R e)) (OrdIter B R (S d (OrdIter A S d))) x
+                                                 (thm_iteration_below_subset ON B R (S d (OrdIter A S d)) e HR (next d (fst hd)) (snd hd)) (snd he))))
+                                           (In x (OrdIter D T c))
+                                           (thm_subset_member (OrdIter D T d) (OrdIter D T c)
+                                             (thm_iteration_monotone ON D T c d HT hc (on_below c d hc (fst hd)) (thm_trans_member_subset c d (fst (snd hc)) (fst hd))) x)
+                                           (thm_subset_member (T d (OrdIter D T d)) (OrdIter D T c) (thm_iteration_below_subset ON D T c d HT hc (fst hd)) x)))))))))))
                         (fn (l : (In x (OrdIter B R A))) =>
                           (ms_restrict D (OrdIter D T c) x (thm_iteration_start_subset ON D T c HT hc) (in_equal x (OrdIter B R A) D l (fst carried)))))),
                     (fn (h : (In x (OrdIter D T c))) =>
@@ -355,10 +375,27 @@ term theorem thm_iteration_transfer :
                             (fn (d : Class) (hd : (below_iterated D T c x d)) =>
                               (ms_restrict (OrdIter B R (S d (OrdIter A S d))) (OrdIter B R (OrdIter A S c)) x
                                 (thm_iteration_monotone ON B R (OrdIter A S c) (S d (OrdIter A S d)) HR ov (next d (fst hd)) (thm_iteration_below_subset ON A S c d HS hc (fst hd)))
-                                (in_equal x (T d (OrdIter D T d)) (OrdIter B R (S d (OrdIter A S d))) (snd hd)
-                                  (eq_sym (OrdIter B R (S d (OrdIter A S d))) (T d (OrdIter D T d)) (value d (fst hd))))))))))))))
+                                (ms_restrict (T d (OrdIter D T d)) (OrdIter B R (S d (OrdIter A S d))) x (fst (value d (fst hd))) (snd hd))))))))))))
              (fst (snd HS)) (thm_iteration_in_class ON A S c HS hc)
              (fn (d : Class) (hd : (In d c)) => ((snd (snd HS)) d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd))))
              (fn (d : Class) (hd : (In d c)) =>
-               (transport Class (fn (w : Class) => (Id Class (OrdIter B R (S d (OrdIter A S d))) (T d w))) (OrdIter B R (OrdIter A S d)) (OrdIter D T d) (ih d hd)
+               (transport Class (fn (w : Class) => (equal_over w (T d w) (OrdIter B R (S d (OrdIter A S d))))) (OrdIter B R (OrdIter A S d)) (OrdIter D T d) (ih d hd)
                  ((snd carried) d (OrdIter A S d) (on_below c d hc hd) (thm_iteration_in_class ON A S d HS (on_below c d hc hd)))))))));
+
+abbrevFm carries_iteration (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) :=
+  (And (Id Class (OrdIter B R A) D)
+    (Pi (d x : Class) (_ : (In d ON)) (_ : (In x ON)) -> (Id Class (OrdIter B R (S d x)) (T d (OrdIter B R x)))));
+term theorem thm_iteration_transfer :
+  (Pi (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable ON B R)) (_ : (iterable ON A S)) (_ : (iterable ON D T))
+      (_ : (carries_iteration B A D R S T))
+      (c : Class) (_ : (In c ON)) ->
+    (Id Class (OrdIter B R (OrdIter A S c)) (OrdIter D T c)))
+  := (fn (B A D : Class) (R S T : (Pi (_ : Class) (_ : Class) -> Class)) (HR : (iterable ON B R)) (HS : (iterable ON A S)) (HT : (iterable ON D T))
+         (carried : (carries_iteration B A D R S T)) =>
+       (thm_iteration_general_transfer B A D R S T HR HS HT
+         ((fst carried),
+           (fn (d x : Class) (hd : (In d ON)) (hx : (In x ON)) =>
+             (transport Class (fn (u : Class) => (equal_over (OrdIter B R x) (T d (OrdIter B R x)) u)) (T d (OrdIter B R x)) (OrdIter B R (S d x))
+               (eq_sym (OrdIter B R (S d x)) (T d (OrdIter B R x)) ((snd carried) d x hd hx))
+               ((typed (Subclass (T d (OrdIter B R x)) (T d (OrdIter B R x))) (fn (z : Class) (hz : (In z (T d (OrdIter B R x)))) => hz)),
+                 (thm_union_subset_right (OrdIter B R x) (T d (OrdIter B R x)))))))));

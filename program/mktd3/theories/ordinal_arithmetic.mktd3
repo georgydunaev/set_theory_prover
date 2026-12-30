@@ -147,53 +147,13 @@ term theorem thm_iteration_of_sum :
   (Pi (A : Class) (F : (Pi (_ : Class) -> Class)) (b c : Class) (_ : (iterable ON A (repeat F))) (_ : (In b ON)) (_ : (In c ON)) ->
     (Id Class (OrdIter A (repeat F) (OrdSum b c)) (OrdIter (OrdIter A (repeat F) b) (repeat F) c)))
   := (fn (A : Class) (F : (Pi (_ : Class) -> Class)) (b c : Class) (H : (iterable ON A (repeat F))) (hb : (In b ON)) =>
-       ((fn (K : (iterable ON (OrdIter A (repeat F) b) (repeat F))) =>
-         (thm_transfinite_induction (fn (c : Class) => (Id Class (OrdIter A (repeat F) (OrdSum b c)) (OrdIter (OrdIter A (repeat F) b) (repeat F) c)))
-           (fn (c : Class) (hc : (In c ON)) (ih : (Pi (d : Class) (_ : (In d c)) -> (Id Class (OrdIter A (repeat F) (OrdSum b d)) (OrdIter (OrdIter A (repeat F) b) (repeat F) d)))) =>
-             ((fn (os : (In (OrdSum b c) ON))
-                 (value : (Pi (d : Class) (_ : (In d c)) -> (Id Class (F (OrdIter A (repeat F) (OrdSum b d))) (F (OrdIter (OrdIter A (repeat F) b) (repeat F) d))))) =>
-                (axm_extensionality (OrdIter A (repeat F) (OrdSum b c)) (OrdIter (OrdIter A (repeat F) b) (repeat F) c)
-                  (fn (x : Class) =>
-                    ((fn (h : (In x (OrdIter A (repeat F) (OrdSum b c)))) =>
-                        ((fn (low : (Pi (_ : (In x (OrdIter A (repeat F) b))) -> (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c)))) =>
-                           (or_elim (In x A) (Exists Class (fn (e : Class) => (below_iterated A (repeat F) (OrdSum b c) x e)))
-                             ((fst (thm_iteration_member ON A (repeat F) (OrdSum b c) H os x)) h) (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c))
-                             (fn (l : (In x A)) => (low (ms_restrict A (OrdIter A (repeat F) b) x (thm_iteration_start_subset ON A (repeat F) b H hb) l)))
-                             (fn (r : (Exists Class (fn (e : Class) => (below_iterated A (repeat F) (OrdSum b c) x e)))) =>
-                               (r (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c))
-                                 (fn (e : Class) (he : (below_iterated A (repeat F) (OrdSum b c) x e)) =>
-                                   (or_elim (In e b) (sum_tail b c e) ((fst (thm_ordinal_sum_member b c hb hc e)) (fst he)) (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c))
-                                     (fn (k : (In e b)) => (low (ms_restrict (F (OrdIter A (repeat F) e)) (OrdIter A (repeat F) b) x (thm_iteration_below_subset ON A (repeat F) b e H hb k) (snd he))))
-                                     (fn (t : (sum_tail b c e)) =>
-                                       (t (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c))
-                                         (fn (d : Class) (hd : (is_sum b c e d)) =>
-                                           (ms_restrict (F (OrdIter (OrdIter A (repeat F) b) (repeat F) d)) (OrdIter (OrdIter A (repeat F) b) (repeat F) c) x
-                                             (thm_iteration_below_subset ON (OrdIter A (repeat F) b) (repeat F) c d K hc (fst hd))
-                                             (in_equal x (F (OrdIter A (repeat F) (OrdSum b d))) (F (OrdIter (OrdIter A (repeat F) b) (repeat F) d))
-                                               (transport Class (fn (w : Class) => (In x (F (OrdIter A (repeat F) w)))) e (OrdSum b d) (snd hd) (snd he))
-                                               (value d (fst hd)))))))))))))
-                          (fn (l : (In x (OrdIter A (repeat F) b))) =>
-                            (ms_restrict (OrdIter A (repeat F) b) (OrdIter (OrdIter A (repeat F) b) (repeat F) c) x
-                              (thm_iteration_start_subset ON (OrdIter A (repeat F) b) (repeat F) c K hc) l)))),
-                      (fn (h : (In x (OrdIter (OrdIter A (repeat F) b) (repeat F) c))) =>
-                        (or_elim (In x (OrdIter A (repeat F) b)) (Exists Class (fn (d : Class) => (below_iterated (OrdIter A (repeat F) b) (repeat F) c x d)))
-                          ((fst (thm_iteration_member ON (OrdIter A (repeat F) b) (repeat F) c K hc x)) h) (In x (OrdIter A (repeat F) (OrdSum b c)))
-                          (fn (l : (In x (OrdIter A (repeat F) b))) =>
-                            (ms_restrict (OrdIter A (repeat F) b) (OrdIter A (repeat F) (OrdSum b c)) x
-                              (thm_iteration_monotone ON A (repeat F) (OrdSum b c) b H os hb (thm_ordinal_sum_left_subset b c hb hc)) l))
-                          (fn (r : (Exists Class (fn (d : Class) => (below_iterated (OrdIter A (repeat F) b) (repeat F) c x d)))) =>
-                            (r (In x (OrdIter A (repeat F) (OrdSum b c)))
-                              (fn (d : Class) (hd : (below_iterated (OrdIter A (repeat F) b) (repeat F) c x d)) =>
-                                (ms_restrict (F (OrdIter A (repeat F) (OrdSum b d))) (OrdIter A (repeat F) (OrdSum b c)) x
-                                  (thm_iteration_below_subset ON A (repeat F) (OrdSum b c) (OrdSum b d) H os (thm_ordinal_sum_strictly_monotone b c d hb hc (fst hd)))
-                                  (in_equal x (F (OrdIter (OrdIter A (repeat F) b) (repeat F) d)) (F (OrdIter A (repeat F) (OrdSum b d))) (snd hd)
-                                    (eq_sym (F (OrdIter A (repeat F) (OrdSum b d))) (F (OrdIter (OrdIter A (repeat F) b) (repeat F) d)) (value d (fst hd))))))))))))))
-               (thm_ordinal_sum_is_ordinal b c hb hc)
-               (fn (d : Class) (hd : (In d c)) =>
-                 (transport Class (fn (w : Class) => (Id Class (F (OrdIter A (repeat F) (OrdSum b d))) (F w))) (OrdIter A (repeat F) (OrdSum b d)) (OrdIter (OrdIter A (repeat F) b) (repeat F) d)
-                   (ih d hd) (refl (F (OrdIter A (repeat F) (OrdSum b d))))))))
-           c))
-         ((fst H), ((thm_iteration_in_class ON A (repeat F) b H hb), (snd (snd H))))));
+       (thm_iteration_general_transfer A b (OrdIter A (repeat F) b) (repeat F) sum_step (repeat F) H (thm_sum_iterable b hb)
+         ((fst H), ((thm_iteration_in_class ON A (repeat F) b H hb), (snd (snd H))))
+         ((refl (OrdIter A (repeat F) b)),
+           (fn (d x : Class) (hd : (In d ON)) (hx : (In x ON)) =>
+             ((thm_iteration_below_subset ON A (repeat F) (Succ x) x H (thm_successor_is_ordinal x hx) (thm_member_of_successor x (fst hx))),
+               (thm_iteration_successor_subset ON A (repeat F) x H hx))))
+         c));
 
 term theorem thm_ordinal_sum_associative :
   (Pi (a b c : Class) (_ : (In a ON)) (_ : (In b ON)) (_ : (In c ON)) -> (Id Class (OrdSum (OrdSum a b) c) (OrdSum a (OrdSum b c))))
