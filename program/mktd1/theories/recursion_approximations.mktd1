@@ -1,6 +1,6 @@
 theory MKTD1A;
 use "mktd1/library/limit_ordinals.ML";
-use "mktd1/library/ordinal_induction.ML";
+use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/binary_unions.mktd1";
 use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/theories/recursion_uniqueness.mktd1";

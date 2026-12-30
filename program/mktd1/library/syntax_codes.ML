@@ -18,8 +18,8 @@
    lem_member_not_equal at memberOfNumeral.  [WHY] No theorem says at once that all tags differ: it would be one
    conjunction over all pairs of tags (#8536). *)
 use "mktd1/theories/hereditarily_finite_sets.mktd1";
-use "mktd1/library/stage_member_steps.ML";
-use "mktd1/library/ordinal_arithmetic_steps.ML";
+use "mktd1/library/size_steps.ML";
+use "mktd1/library/von_neumann_stages.ML";
 use "mktd1/theories/omega_successors.mktd1";
 use "mktd1/theories/hereditarily_finite_sets.mktd1";
 structure SyntaxCodeKit =
@@ -483,7 +483,7 @@ local
   fun setsOf facts = map in_set facts
   val names3 = [va,vb,vd]
   (* the bits 0 and 1 are members of 2, a member of omega *)
-  val bitSub = inside (numeralInOmega 2) OrdinalArithmeticKit.omOn
+  val bitSub = inside (numeralInOmega 2) (Mktd1Reader.theorem "thm_omega_in_ordinals")
   val numeralSub = Mktd1Reader.theorem "thm_omega_sub_hf"
 in
   val thm_name_codes_closed = DefGen.verify "thm_name_codes_closed"
