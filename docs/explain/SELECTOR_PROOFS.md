@@ -153,7 +153,7 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
      relation m is `proof_names`: the name of (u, a) is the number of this pair.
 4. A formula p that is true of a number exactly if it is the number of a proof and of its last formula.
    - A *judgement* is a statement such as "x is not free in c", "e is the result of that substitution", "u is a proof of a", written as a
-     tree. 50 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
+     tree. 70 rules give exactly the true ones, each from judgements with smaller numbers: done, in `mktds_judgements.ML` and
      `mktds_judgement_rules.ML`.
    - A *certificate* for a number n is a finite set of numbers up to n: each of them is in the set exactly if a rule gives it from smaller
      members. So one certificate answers yes or no. One formula of PA with bounded quantifiers says "a rule gives n from smaller members":
@@ -168,7 +168,7 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
 8. The second and the third condition are statements about all numbers inside PA, also for certificates that no numeral names. Done:
    `second_derivability_condition`, `third_derivability_condition`. No proof in PA is written down. By a completeness theorem,
    `in_complete_extensions_is_provable`, it is enough to show that the formula is in each complete extension of PA, and the numbers of such an extension are a model of
-   PA in which MKTDS can reason. The third condition is an induction along the 50 rules there: PA proves each rule as a formula, so from
+   PA in which MKTDS can reason. The third condition is an induction along the 70 rules there: PA proves each rule as a formula, so from
    "PA proves the premises" follows "PA proves the conclusion".
 9. All conditions together: `provability_is_operator`, `operator_has_fixed_points`.
 10. The consistency scheme. The third condition speaks of true statements "x is a proof of a". The scheme needs the same for the others: if x is no proof of a, PA proves

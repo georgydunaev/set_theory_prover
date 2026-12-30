@@ -22,7 +22,7 @@ MKTDS as a coded theory inside MKTDS, and its own consistency scheme. What this 
 
 ## What is not proved
 
-That a formula of MKTDS is a provability operator for `extended_mktds`, with fixed points, and recognises proofs. For PA this took the 50 rules of `mktds_judgements.ML`; here the theory
+That a formula of MKTDS is a provability operator for `extended_mktds`, with fixed points, and recognises proofs. For PA this took the 70 rules of `mktds_judgements.ML`; here the theory
 itself can speak of proofs, but its proofs about them would have to be made as codes. So `own_scheme_provable` has hypotheses.
 
 ## Traps

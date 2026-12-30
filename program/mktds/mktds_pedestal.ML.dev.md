@@ -34,7 +34,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_arithmetic_truth.ML` | truth of a formula in an environment, as provability in PA (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_formulas.ML` | what a given formula with bounded quantifiers says (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_order.ML` | the number of a part of a tree is smaller (`mktds_selector_proofs.ML.dev.md`) | no |
-| `mktds_judgements.ML` | 50 rules for judgements about names, terms and proofs of PA (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_added_axioms.ML` | a coded theory with a class of axioms, and the deduction theorem for it (`mktds_set_theory.ML.dev.md`) | no |
+| `mktds_set_theory.ML` | ZF with the numbers of PA as a coded theory (`mktds_set_theory.ML.dev.md`) | no |
+| `mktds_judgements.ML` | 70 rules for judgements about names, terms and proofs of PA (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_judgement_rules.ML` | each true judgement comes from smaller ones by a rule (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_proofs.ML` | a tree that PA proves has a proof that is a tree (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -55,7 +57,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_certificates.ML` | certificates there: they exist for each number and agree (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_truths.ML` | the true numbers there, and the rules that lead to them (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_order.ML` | the number of a part is smaller, there (`mktds_complete_extensions.ML.dev.md`) | no |
-| `mktds_extension_rules.ML` | the 50 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_rules.ML` | the 70 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_inversion.ML` | induction along the rules (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_proofs.ML` | true statements about trees, substitutions and proofs (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_quotations.ML` | each number of a tree has one quotation there (`mktds_complete_extensions.ML.dev.md`) | no |

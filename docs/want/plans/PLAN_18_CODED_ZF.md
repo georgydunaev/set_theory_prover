@@ -1,7 +1,7 @@
 # Plan 18: ZF as a coded theory, and its own consistency scheme
 
 The ZF part of item 6 of issue #39: S. Artemov, arXiv:2403.12272, Section 4.1, says that ZF proves its own consistency scheme as PA does. For PA and PA with one more axiom
-this is done (`program/mktds/mktds_added_axiom.ML.dev.md`). Written on 2026-12-30; nothing is built.
+this is done (`program/mktds/mktds_added_axiom.ML.dev.md`). Written on 2026-12-30. State: `program/mktds/mktds_set_theory.ML.dev.md`.
 
 ## What to code
 
@@ -29,10 +29,10 @@ said about lists.
 
 ## Steps
 
-1. The deduction theorem for PA with a class z of axioms.
-2. The general theorem, the first half of Section 4.1: if PA recognises the conjunctions of members of z (it proves for each number that it is one, or that it is none, and proves
-   that it does so), then PA with z proves its own consistency scheme. "Recognises" is a hypothesis here, as `isProofFormula` was one at first.
-3. The theory `set_theory`.
-4. The hypothesis of step 2 for it. It needs about 30 more rules, for the kinds of judgement "a is an axiom for sets" and "k is a conjunction of axioms for sets", in
-   `mktds_judgements.ML` and `mktds_judgement_rules.ML`. The files after them go through the list of rules, so they should follow without a change; this is the first thing to try.
-   The cost: a check of nearly all MKTDS libraries takes 7 minutes with 50 rules, and would take longer with 80.
+1. Done: the deduction theorem for a theory with a class z of axioms (`mktds_added_axioms.ML`).
+2. Done: the theory `set_theory` (`mktds_set_theory.ML`).
+3. Done: 20 more rules in `mktds_judgements.ML`, for the axioms for sets, their conjunctions, and proofs from them. `[WHY]` Not a general theorem for each class z that PA recognises:
+   what "recognises" asks for is what the rules give, so only their kinds of judgement could satisfy it.
+4. The scheme: `set_theory` proves for each x that "x is no proof of ⊥ from the axioms of `set_theory`" is provable in it.
+5. It does not prove its consistency as one formula, if it is consistent. This needs the conditions of Löb for "provable in `set_theory`", and that each theorem which is a tree has a
+   proof which is a tree (`mktds_tree_proofs.ML` has this for PA).

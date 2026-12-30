@@ -431,7 +431,7 @@ It means that Peano arithmetic proves the formula with numerals put for its vari
 mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-50 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+70 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
