@@ -14,9 +14,17 @@ use "complete_product.obt";
 use "hilbert_space.obt";
 use "complex_numbers.obt";
 
+# The scalars of Z with their addition, as an abelian group.
+# Example: for Z = the complex numbers, (C, +).
 abbrevTerm Scalars (Z : ComplexField) : AbelianGroup := (additive (cf_ring Z)) ;
+
+# The conjugate of the scalar a of Z.
+# Example: conj(2 + 3 i) = 2 - 3 i.
 abbrevTerm conjOf (Z : ComplexField) (a : (el (Scalars Z))) : (el (Scalars Z)) := ((cf_conj Z) a) ;
-# conj(a b) = conj(a) conj(b); conj(conj(a)) = a; |a|^2 = 0 only for a = 0
+
+# conj(a b) = conj(a) conj(b), for a map conj of the ring C into itself.
+# Example: the conjugation of the complex numbers.
+# Counterexample: a -> -a on R: -(1 1) = -1, but (-1) (-1) = 1.
 abbrevFm ConjProducts (C : CommutativeRing) (conj : (Map (additive C) (additive C))) :=
   (Forall (a : (rel C)) -> (Forall (b : (rel C)) -> (Id (rel C) (conj (rmul C a b)) (rmul C (conj a) (conj b))))) ;
 
@@ -24,12 +32,23 @@ Section (Z : ComplexField) ;
 open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 
+# conj(conj(a)) = a for each scalar a of Z.
+# Example: the complex numbers: conj(conj(i)) = conj(-i) = i.
 abbrevFm ConjTwice := (Forall (a : el (Scalars Z)) -> Id (el (Scalars Z)) (conjOf Z (conjOf Z a)) a) ;
+
+# |a|^2 = 0 only for a = 0, for the scalars a of Z.
+# Example: the complex numbers.
+# Counterexample: the numbers a + b w with w w = 0 and conj(a + b w) = a - b w, for real a and b: |w|^2 = 0.
 abbrevFm OnlyZeroSquare := (Forall (a : el (Scalars Z)) (e : sqabs a = 0) -> Id (el (Scalars Z)) a 0_Z) ;
+
+# The three laws above together, for the scalars Z.
+# Example: the real numbers and the complex numbers.
 abbrevFm ConjugationLaws :=
   Both (ConjProducts (cf_ring Z) (cf_conj Z)) (Both (ConjTwice Z) (OnlyZeroSquare Z)) ;
 
 # ---- K as a space over itself ----
+# <x, y> = conj(x) y on the scalars of Z.
+# Example: <i, 1> = -i in the complex numbers.
 abbrevTerm scalarForm : Form (Scalars Z) (Scalars Z) := (fn (x y : el (Scalars Z)) => conjOf Z x *_Z y) ;
 
 # the laws of an inner product, one by one
@@ -122,6 +141,8 @@ Schema scalar_space_laws (k : ConjugationLaws Z)
               (scalar_definite Z k))))))
     (snd (snd (snd (snd (snd (complex_laws Z))))))) ;
 
+# The scalars Z as an inner product space over themselves; k is the proof of ConjugationLaws.
+# Example: C with <x, y> = conj(x) y.
 abbrevTerm ScalarSpace (k : ConjugationLaws Z) : InnerProductSpace :=
   (mkInnerProductSpace Z (Scalars Z) (RingMul (cf_ring Z)) (scalarForm Z) (cf_square Z)
     (scalar_space_laws Z k)) ;
@@ -132,7 +153,12 @@ Section (G : AbelianGroup) ;
 open group_signs G ;
 
 # ---- pairs ----
+# The pairs of an element of the abelian group G and one of H.
+# Example: for G = R^2 and H = R, ((1, 2), 3).
 abbrevType VectorPair (H : AbelianGroup) := (Sigma (x : E) * el H) ;
+
+# The pair with the parts x from G and y from H.
+# Example: mkPair((1, 2), 3) = ((1, 2), 3).
 abbrevTerm mkPair (H : AbelianGroup) (x : E) (y : el H) : VectorPair G H := pair (x. el H) x y ;
 
 # equal parts give equal pairs
@@ -140,8 +166,13 @@ Schema group_pair_eq (H : AbelianGroup) (x : E) (y : el H) (x' : E) (y' : el H) 
     : Id (VectorPair G H) (mkPair G H x y) (mkPair G H x' y') :=
   eq_map2 E (el H) (VectorPair G H) (r. s'. mkPair G H r s') x x' y y' e d ;
 
+# The sum of two pairs, part by part.
+# Example: (1, 2) + (3, 4) = (4, 6), for G = H = R.
 abbrevTerm groupPairAdd (H : AbelianGroup) (x y : VectorPair G H) : VectorPair G H :=
   mkPair G H (fst x + fst y) (gadd H (snd x) (snd y)) ;
+
+# The negative of a pair, part by part.
+# Example: -(1, 2) = (-1, -2), for G = H = R.
 abbrevTerm groupPairNeg (H : AbelianGroup) (x : VectorPair G H) : VectorPair G H :=
   mkPair G H (-fst x) (gneg H (snd x)) ;
 
@@ -179,6 +210,8 @@ Schema pair_group_laws (H : AbelianGroup)
     (fn (x : VectorPair G H) => pair_add_zero G H x)
     (fn (x : VectorPair G H) => pair_add_neg G H x)) ;
 
+# The pairs of elements of G and H as an abelian group.
+# Example: for G = H = R it is R^2.
 abbrevTerm PairGroup (H : AbelianGroup) : AbelianGroup :=
   (mkAbelianGroup (VectorPair G H) (x. y. groupPairAdd G H x y) (mkPair G H 0 (gzero H))
     (x. groupPairNeg G H x)
@@ -191,12 +224,23 @@ open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 
 # ---- one more coordinate: H x K ----
+# H with one more coordinate from the scalars of Z.
+# Example: from C^2 it makes C^3.
 abbrevTerm Extended (H : AbelianGroup) : AbelianGroup := PairGroup H (Scalars Z) ;
+
+# c (x, a) = (c x, c a), where s is the multiplication of the vectors of H by scalars.
+# Example: 2 ((1, 0), 3) = ((2, 0), 6).
 abbrevTerm extendScale (H : AbelianGroup) (s : Scaling (Scalars Z) H) : Scaling (Scalars Z) (Extended Z H) :=
   (fn (c : el (Scalars Z)) (p : el (Extended Z H)) => mkPair H (Scalars Z) ((s c) (fst p)) (c *_Z snd p)) ;
+
+# <(x, a), (y, b)> = <x, y> + conj(a) b, where g is the form on H.
+# Example: for H = R with g x y = x y it is the inner product of R^2.
 abbrevTerm extendForm (H : AbelianGroup) (g : Form H (Scalars Z)) : Form (Extended Z H) (Scalars Z) :=
   (fn (p q : el (Extended Z H)) =>
     gadd (Scalars Z) ((g (fst p)) (fst q)) (((scalarForm Z) (snd p)) (snd q))) ;
+
+# |(x, a)|^2 = |x|^2 + |a|^2, where q x is |x|^2 in H.
+# Example: |(3, 4)|^2 = 9 + 16 = 25.
 abbrevTerm extendSquare (H : AbelianGroup) (q : Map H Group) : Map (Extended Z H) Group :=
   (fn (p : el (Extended Z H)) => q (fst p) + sqabs (snd p)) ;
 
@@ -363,6 +407,8 @@ Schema extended_laws (k : ConjugationLaws (field_of E))
         (fadd_nonneg Reals (sqnorm (fst x)) (sqabs (snd x)) (square_nonneg E (fst x))
           (modulus_nonneg E (snd x)))))) ;
 
+# The inner product space E with one more coordinate; k is the proof of ConjugationLaws for its scalars.
+# Example: from C^2 it makes C^3.
 abbrevTerm ExtendedSpace (k : ConjugationLaws (field_of E)) : InnerProductSpace :=
   (mkInnerProductSpace (field_of E) (Extended (field_of E) (vectors E))
     (extendScale (field_of E) (vectors E) (scale_of E))
@@ -377,26 +423,43 @@ open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 
 # ---- K^(n+1), by recursion on n ----
+# The vectors of the space with n + 1 coordinates from Z, with their addition.
+# Example: for n = 0 the scalars, for n = 1 the pairs, for n = 2 the triples ((a, b), c).
 abbrevTerm CoordinateGroup (n : Nat) : AbelianGroup :=
   nat_rec (j. AbelianGroup) (Scalars Z) (j. H. Extended Z H) n ;
+
+# The multiplication by scalars in the space with n + 1 coordinates.
+# Example: 2 (1, 3) = (2, 6) for n = 1.
 abbrevTerm coordinateScale (n : Nat) : Scaling (Scalars Z) (CoordinateGroup Z n) :=
   (nat_rec
     (j. Scaling (Scalars Z) (CoordinateGroup Z j))
     (RingMul (cf_ring Z))
     (j. s. extendScale Z (CoordinateGroup Z j) s)
     n) ;
+
+# <x, y> = conj(x_0) y_0 + ... + conj(x_n) y_n.
+# Example: <(1, i), (1, i)> = 1 + 1 = 2 for n = 1.
 abbrevTerm coordinateForm (n : Nat) : Form (CoordinateGroup Z n) (Scalars Z) :=
   (nat_rec
     (j. Form (CoordinateGroup Z j) (Scalars Z))
     (scalarForm Z)
     (j. g. extendForm Z (CoordinateGroup Z j) g)
     n) ;
+
+# |x|^2 = |x_0|^2 + ... + |x_n|^2.
+# Example: |(1, i)|^2 = 2 for n = 1.
 abbrevTerm coordinateSquare (n : Nat) : Map (CoordinateGroup Z n) Group :=
   (nat_rec (j. Map (CoordinateGroup Z j) Group) (cf_square Z)
     (j. q. extendSquare Z (CoordinateGroup Z j) q)
     n) ;
+
+# The operations on the space with n + 1 coordinates have the laws of an inner product space.
+# Example: it holds for each n if Z are the real or the complex numbers.
 abbrevFm CoordinateLaws (n : Nat) :=
   SpaceLaws Z (CoordinateGroup Z n) (coordinateScale Z n) (coordinateForm Z n) (coordinateSquare Z n) ;
+
+# The inner product space with n + 1 coordinates from Z; l is the proof of its laws.
+# Example: for Z = the real numbers and n = 1, R^2.
 abbrevTerm spaceFrom (n : Nat) (l : CoordinateLaws Z n) : InnerProductSpace :=
   (mkInnerProductSpace Z (CoordinateGroup Z n) (coordinateScale Z n) (coordinateForm Z n)
     (coordinateSquare Z n)
@@ -405,6 +468,8 @@ abbrevTerm spaceFrom (n : Nat) (l : CoordinateLaws Z n) : InnerProductSpace :=
 Schema coordinate_laws (k : ConjugationLaws Z) (n : Nat) : CoordinateLaws Z n :=
   nat_rec (j. CoordinateLaws Z j) (scalar_space_laws Z k) (j. l. extended_laws (spaceFrom Z j l) k) n ;
 
+# The same space with the proof of its laws made from k, the proof of ConjugationLaws.
+# Example: for Z = the complex numbers and n = 2, C^3.
 abbrevTerm CoordinateSpace (k : ConjugationLaws Z) (n : Nat) : InnerProductSpace :=
   spaceFrom Z n (coordinate_laws Z k n) ;
 
@@ -414,6 +479,8 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # ---- completeness ----
+# |x - y|^2 as a squared distance on the vectors of E.
+# Example: on R^2, 25 for x = (3, 4) and y = (0, 0).
 abbrevTerm spaceDistance : SquaredDistance Reals Vec := (fn (x y : Vec) => dsq E x y) ;
 
 Schema space_distance_laws : DistanceLaws Reals Vec (spaceDistance E) :=
@@ -429,8 +496,12 @@ Schema complete_from_nested (c : NestedComplete E) : CompleteFor Reals Vec (spac
 
 Schema nested_from_complete (c : CompleteFor Reals Vec (spaceDistance E)) : NestedComplete E := c ;
 
-# |(x, c) - (y, d)|^2 = |x - y|^2 + |c - d|^2
+# |x - y|^2 as a squared distance on the scalars of E.
+# Example: 2 for x = 1 and y = i in the complex numbers.
 abbrevTerm scalarDistance : SquaredDistance Reals Complex := (fn (x y : Complex) => sqabs (csub E x y)) ;
+
+# The squared distance of two vectors of E with one more coordinate: |(x, c) - (y, d)|^2 = |x - y|^2 + |c - d|^2.
+# Example: for E = R, 25 for (3, 4) and (0, 0).
 abbrevTerm extendedDistance : SquaredDistance Reals (VectorPair (vectors E) (Scalars (field_of E))) :=
   (fn (x y : VectorPair (vectors E) (Scalars (field_of E))) =>
     dsq E (fst x) (fst y) +_R ((scalarDistance E) (snd x)) (snd y)) ;
@@ -493,6 +564,9 @@ open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 
 # completeness in terms of the group and the squares alone, for the recursion
+# H with the squared distance q(x - y) is complete. It speaks of completeness in terms of the group and the squares alone, for the recursion on n.
+# Example: H = R^n with q x = |x|^2.
+# Counterexample: the rational numbers with q x = x^2.
 abbrevFm SquareComplete (H : AbelianGroup) (q : Map H Group) :=
   CompleteFor (cf_reals Z) (el H) (fn (x y : el H) => q (gadd H x (gneg H y))) ;
 
@@ -561,6 +635,8 @@ Schema real_field_laws
             (fn (a b : Scalar) => refl (a + b))
             (fn (a : Scalar) => pair (h'. 0 <= a * a) (refl (a * a)) (fsquare_nonneg F a))))))) ;
 
+# The ordered field F as a ComplexField: the conjugation and the inclusion of the reals are the identity, and |a|^2 = a a.
+# Example: with it the theorems about a ComplexField hold for real spaces.
 abbrevTerm RealNumbers : ComplexField :=
   (mkComplexField F Ring (fn (a : Scalar) => a) (fn (a : Scalar) => a) (fn (a : Scalar) => a * a)
     (real_field_laws F)) ;
@@ -637,6 +713,8 @@ Schema complex_conjugation : ConjugationLaws (ComplexNumbers F) :=
       (complex_only_zero_square F))) ;
 
 # |x - y|^2 is the sum of the squares for the real and the imaginary parts
+# |x - y|^2 for two complex numbers x and y, given as pairs.
+# Example: 2 for x = 1 and y = i.
 abbrevTerm complexDistance : SquaredDistance F (ComplexPairs F) :=
   (fn (x y : ComplexPairs F) => csquare F (cadd F x (cneg F y))) ;
 

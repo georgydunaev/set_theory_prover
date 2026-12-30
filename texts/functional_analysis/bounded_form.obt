@@ -19,14 +19,29 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # Definition 7.4.1: linear in the second and conjugate linear in the first argument
+# B is a form on E with values in its scalars.
+# Example: B(x, y) = <x, y>; B(x, y) = <T x, y> for a linear T.
+# Counterexample: B(x, y) = <y, x> in a complex space, which is linear in x.
 abbrevFm IsSesquilinear (B : Form (vectors E) C) :=
   (And (l : AdditiveLeft (vectors E) C B) (r : AdditiveRight (vectors E) C B) (sl : ScalesLeft (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) B) *
     ScalesRight (vectors E) C (scale_of E) (RingMul (cf_ring (field_of E))) B) ;
+
+# |B(x, y)|^2 <= c |x|^2 |y|^2 with c >= 0; c is the square of a bound in the usual sense.
+# Example: B(x, y) = 3 <x, y> with c = 9.
+# Counterexample: the same B with c = 3.
 abbrevFm FormBoundedBy (B : Form (vectors E) C) (c : Real) :=
   Both (0_R <=_R c) (Forall (x y : Vec) -> sqabs ((B x) y) <=_R c *_R sqnorm x *_R sqnorm y) ;
+
+# |T x|^2 <= c |x|^2 with c >= 0, for a map T of E into itself.
+# Example: T x = 3 x with c = 9.
+# Counterexample: the same T with c = 3.
 abbrevFm OperatorBoundedBy (T : Operator E) (c : Real) :=
   Both (0_R <=_R c) (Forall (x : Vec) -> sqnorm (T x) <=_R c *_R sqnorm x) ;
+
 # B(x, y) = <T x, y> for all x and y
+# B is the form that belongs to T.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2 and B(x, y) = 2 x1 y1 + 3 x2 y2.
+# Counterexample: the same T with B(x, y) = <x, y>.
 abbrevFm FormOf (T : Operator E) (B : Form (vectors E) C) :=
   (Forall (x y : Vec) -> inner (T x) y =_C (B x) y) ;
 
@@ -126,6 +141,9 @@ Schema operator_bound (B : Form (vectors E) C) (T : Operator E) (r : FormOf E T 
         (form_functional_bound E B c b x)))) ;
 
 # T is linear, bounded by c, and gives B
+# c is a number, B a form on E and T a map of E into itself.
+# Example: T(x1, x2) = (2 x1, 3 x2) on R^2, B(x, y) = 2 x1 y1 + 3 x2 y2, c = 9.
+# Counterexample: the same with c = 4, as |T(0, 1)|^2 = 9.
 abbrevFm OperatorOf (B : Form (vectors E) C) (c : Real) (T : Operator E) :=
   Both (FormOf E T B) (Both (IsLinear E T) (OperatorBoundedBy E T c)) ;
 

@@ -17,25 +17,53 @@ use "../analysis/smooth_map.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The type of the maps from the vectors H of an inner product space into the normed space E over K.
+# Example: for H = E = R^2, the identity.
 abbrevTerm IntoNormed (H : AbelianGroup) (E : NormedSpace K) : Large := (Pi (x : el H) -> Vec E) ;
+
+# The type of the maps back, from the normed space E to H.
+# Example: for H = E = R^2, the identity.
 abbrevTerm FromNormed (H : AbelianGroup) (E : NormedSpace K) : Large := (Pi (x : Vec E) -> el H) ;
+
+# The multiplications of the vectors of H by the numbers of K.
+# Example: c (x1, x2) = (c x1, c x2) for H = R^2.
 abbrevType ScaleBy (H : AbelianGroup) := Scaling Group H ;
+
+# The functions from H to the numbers of K; here they stand for |x|^2.
+# Example: q(x1, x2) = x1^2 + x2^2 for H = R^2.
 abbrevType SquareOn (H : AbelianGroup) := Map H Group ;
 
+# f keeps sums and multiples; s is the multiplication by numbers in H. In this and the next three definitions q is the square of the norm in H.
+# Example: f(x1, x2) = (x2, x1) on R^2.
+# Counterexample: f x = x + a with a ≠ 0.
 abbrevFm LinkLinear (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) :=
   (Both
     (Forall (x y : el H) -> f (gadd H x y) =_E f x +_E f y)
     (Forall (c : Scalar) (x : el H) -> f ((s c) x) =_E c *_E f x)) ;
+
+# f maps H to E, and g maps E back to H; each undoes the other.
+# Example: f x = 2 x and g y = y/2 on R.
+# Counterexample: f(x1, x2) = x1 from R^2 to R has no such g.
 abbrevFm LinkInverse (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) (g : FromNormed K H E) :=
   Both (Forall (x : el H) -> Id (el H) (g (f x)) x) (Forall (y : Vec E) -> f (g y) =_E y) ;
+
+# q x <= |f x|^2 <= C q x, so the norms of H and E are equivalent through f.
+# Example: H = R^2 with q x = x1^2 + x2^2, E = R^2 with the norm |x1| + |x2|, f the identity, C = 2.
+# Counterexample: the same with C = 1, as |(1, 1)|^2 is 2 in H and 4 in E.
 abbrevFm LinkBounds (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) (C : Scalar) :=
   Both (1 <= C) (Forall (x : el H) -> Both (q x <= |f x|_E * |f x|_E) (|f x|_E * |f x|_E <= C * q x)) ;
+
+# f and g are linear, inverse to each other, and change norms by at most the factor C, for squares.
+# Example: f = g = the identity of R^2, as in the example of LinkBounds, with C = 2.
 abbrevFm IsLink (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K) (f : IntoNormed K H E)
     (g : FromNormed K H E) (C : Scalar) :=
   Both (Both (LinkLinear K H s q E f) (LinkInverse K H s q E f g)) (LinkBounds K H s q E f C) ;
+
+# The same for some number C.
+# Example: the identity of R^2 between the norms sqrt(x1^2 + x2^2) and |x1| + |x2|.
 abbrevFm HasLink (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K) (f : IntoNormed K H E)
     (g : FromNormed K H E) := (Exists (C : Scalar) * IsLink K H s q E f g C) ;
 Schema has_link (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K) (f : IntoNormed K H E)
@@ -390,13 +418,24 @@ Schema doubled_above_one (C : Scalar) (c : 1 <= C) : 1 <= C + C :=
 # ---- one more coordinate ----
 
 # [WHY] The group H x K is written with K itself, not with the scalars of (RealNumbers K): with these in its place the type checker gives up.
+# From the multiplication s of H by numbers, that of the pairs (x, a) with a in K.
+# Example: 2 (1, 3) = (2, 6) for H = R.
 abbrevTerm stepScale (H : AbelianGroup) (s : ScaleBy K H) : ScaleBy K (PairGroup H Group) :=
   (fn (c : Scalar) (p : VectorPair H Group) => mkPair H Group ((s c) (fst p)) (c * snd p)) ;
+
+# |(x, a)|^2 = |x|^2 + a^2, where q x is |x|^2 in H.
+# Example: 25 for (3, 4) with H = R.
 abbrevTerm stepSquare (H : AbelianGroup) (q : SquareOn K H) : SquareOn K (PairGroup H Group) :=
   (fn (p : VectorPair H Group) => q (fst p) + snd p * snd p) ;
+
+# (x, a) -> (f x, a), from the pairs over H to the product of E and K.
+# Example: for f x = 2 x on R it takes (1, 3) to (2, 3).
 abbrevTerm stepTo (H : AbelianGroup) (E : NormedSpace K) (f : IntoNormed K H E)
     : IntoNormed K (PairGroup H Group) (normedProduct K E (fieldNormed K)) :=
   (fn (p : el (PairGroup H Group)) => vpair K E (fieldNormed K) (f (fst p)) (snd p)) ;
+
+# (y, a) -> (g y, a), from the product of E and K to the pairs over H.
+# Example: for g y = y/2 on R it takes (2, 3) to (1, 3).
 abbrevTerm stepFrom (H : AbelianGroup) (E : NormedSpace K) (g : FromNormed K H E)
     : FromNormed K (PairGroup H Group) (normedProduct K E (fieldNormed K)) :=
   (fn (y : PairOf K E (fieldNormed K)) => mkPair H Group (g (fst y)) (snd y)) ;
@@ -458,6 +497,10 @@ Schema step_norm (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : No
     (x : VectorPair H Group)
     : |f (fst x)|_E + |snd x| = norm (normedProduct K E (fieldNormed K)) ((stepTo K H E f) x) :=
   refl (|f (fst x)|_E + |snd x|) ;
+
+# v <= u^2 <= C v, for three numbers of K.
+# Example: C = 2, u = 2, v = 2.
+# Counterexample: C = 1, u = 2, v = 2.
 abbrevFm BetweenSquares (C u v : Scalar) := Both (v <= u * u) (u * u <= C * v) ;
 Schema step_between (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) (C : Scalar) (b : LinkBounds K H s q E f C) (x : VectorPair H Group)
@@ -504,8 +547,13 @@ Schema step_link (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : No
     h) ;
 # ---- one coordinate ----
 
+# From K to the normed space with one coordinate, which is built as the product of the space {0} and K.
+# Example: it takes 5 to (0, 5).
 abbrevTerm oneTo : IntoNormed K Group (normedProduct K (zeroNormed K) (fieldNormed K)) :=
   (fn (a : Scalar) => vpair K (zeroNormed K) (fieldNormed K) (nil False) a) ;
+
+# The map back.
+# Example: it takes (0, 5) to 5.
 abbrevTerm oneFrom : FromNormed K Group (normedProduct K (zeroNormed K) (fieldNormed K)) :=
   (fn (y : PairOf K (zeroNormed K) (fieldNormed K)) => snd y) ;
 Schema one_linear
@@ -557,19 +605,30 @@ Schema one_bounds
 
 # ---- n + 1 coordinates ----
 
+# The vectors with n + 1 coordinates from K, with their addition.
+# Example: R^2 for n = 1 and K = R.
 abbrevTerm HilbertGroup (n : Nat) : AbelianGroup := CoordinateGroup (RealNumbers K) n ;
+
+# The map from the space with the norm sqrt(x_0^2 + ... + x_n^2) to the same vectors with the norm |x_0| + ... + |x_n|.
+# Example: for n = 1 it takes (3, 4), of norm 5, to (3, 4), of norm 7.
 abbrevTerm toPower (n : Nat) : IntoNormed K (HilbertGroup K n) (normedPower K (succ n)) :=
   (nat_rec
     (j. IntoNormed K (HilbertGroup K j) (normedPower K (succ j)))
     (oneTo K)
     (j. f. stepTo K (HilbertGroup K j) (normedPower K (succ j)) f)
     n) ;
+
+# The map back.
+# Example: for n = 1 it takes (3, 4), of norm 7, to (3, 4), of norm 5.
 abbrevTerm fromPower (n : Nat) : FromNormed K (HilbertGroup K n) (normedPower K (succ n)) :=
   (nat_rec
     (j. FromNormed K (HilbertGroup K j) (normedPower K (succ j)))
     (oneFrom K)
     (j. g. stepFrom K (HilbertGroup K j) (normedPower K (succ j)) g)
     n) ;
+
+# toPower and fromPower are linear, inverse to each other, and bounded.
+# Example: for n = 1 the constant C = 2 serves.
 abbrevFm PowerLink (n : Nat) :=
   (HasLink K (HilbertGroup K n) (coordinateScale (RealNumbers K) n) (coordinateSquare (RealNumbers K) n)
     (normedPower K (succ n))
@@ -584,16 +643,34 @@ Schema power_link_one : PowerLink K zero :=
     (one_linear K)
     (one_inverse K)
     (one_bounds K)) ;
+
 # [WHY] The data of a link are one term here, so that the type checker compares them once. For (HasLink ...) itself it gives up.
+# The pairs of a map f from H to E and a map g back.
+# Example: (the identity, the identity) for H = E = R^2.
 abbrevType LinkMaps (E : NormedSpace K) (H : AbelianGroup) :=
   (Sigma (f : IntoNormed K H E) * FromNormed K H E) ;
+
+# The same with a function q on H before it.
+# Example: (q, f, g) with q x = |x|^2.
 abbrevType LinkSquare (E : NormedSpace K) (H : AbelianGroup) := (Sigma (q : SquareOn K H) * LinkMaps K E H) ;
+
+# The same with a multiplication s of H by numbers before it.
+# Example: (s, q, f, g).
 abbrevType LinkRest (E : NormedSpace K) (H : AbelianGroup) := (Sigma (s : ScaleBy K H) * LinkSquare K E H) ;
+
+# The same with the group H before it: all data of a link to the normed space E in one element.
+# Example: (R^2, s, q, the identity, the identity) for E = R^2.
 abbrevType LinkData (E : NormedSpace K) := (Sigma (H : AbelianGroup) * LinkRest K E H) ;
+
+# The element of LinkData with the given parts.
+# Example: linkData(H, s, q, E, f, g) = (H, s, q, f, g).
 abbrevTerm linkData (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
     (f : IntoNormed K H E) (g : FromNormed K H E) : LinkData K E :=
   (pair (H. LinkRest K E H) H
     (pair (s. LinkSquare K E H) s (pair (q. LinkMaps K E H) q (pair (f. FromNormed K H E) f g)))) ;
+
+# HasLink for the parts of d.
+# Example: d = (R^2, s, q, the identity, the identity) for E = R^2 with the norm |x1| + |x2|.
 abbrevFm DataLinked (E : NormedSpace K) (d : LinkData K E) :=
   HasLink K (fst d) (fst (snd d)) (fst (snd (snd d))) E (fst (snd (snd (snd d)))) (snd (snd (snd (snd d)))) ;
 Schema data_linked (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : NormedSpace K)
@@ -771,6 +848,10 @@ Schema link_from_linear (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun
     (Forall (c : Scalar) (y : Vec E) -> g (c *_E y) =_D c *_D g y)
     (fn (y z : Vec E) => link_from_add K D E q f g l i y z)
     (fn (c : Scalar) (y : Vec E) => link_from_scale K D E q f g l i c y)) ;
+
+# q x = |x|^2 for each vector x of the normed space D.
+# Example: D = R^2 with the usual norm and q x = x1^2 + x2^2.
+# Counterexample: the same q for the norm |x1| + |x2|.
 abbrevFm SquareOfNorm (D : NormedSpace K) (q : SquareOn K (vecs D)) :=
   (Forall (x : Vec D) -> |x|_D * |x|_D = q x) ;
 Schema link_to_bound (D E : NormedSpace K) (q : SquareOn K (vecs D)) (f : Fun K D E) (g : Fun K E D)
@@ -812,10 +893,17 @@ Schema linked_norm (H : AbelianGroup) (s : ScaleBy K H) (q : SquareOn K H) (E : 
     (f : IntoNormed K H E) (g : FromNormed K H E) (h : HasLink K H s q E f g)
     : Both (BoundedLinear K (mkNormedSpace K H (c. x. (s c) x) (x. m x) laws) E f) (BoundedLinear K E (mkNormedSpace K H (c. x. (s c) x) (x. m x) laws) g) :=
   link_bounded K (mkNormedSpace K H (c. x. (s c) x) (x. m x) laws) E q f g e h ;
+
+# The vectors with n + 1 coordinates as a normed space with the norm m; laws is the proof that m is a norm.
+# Example: for m x = sqrt(x_0^2 + ... + x_n^2), the usual R^(n+1).
 abbrevTerm EuclideanNormed (n : Nat) (m : SquareOn K (HilbertGroup K n))
     (laws : NormLaws K (HilbertGroup K n) (c. x. ((coordinateScale (RealNumbers K) n) c) x) (x. m x))
     : NormedSpace K :=
   mkNormedSpace K (HilbertGroup K n) (c. x. ((coordinateScale (RealNumbers K) n) c) x) (x. m x) laws ;
+
+# m x is a root of x_0^2 + ... + x_n^2 for each x.
+# Example: m x = sqrt(x_0^2 + ... + x_n^2).
+# Counterexample: m x = |x_0| + |x_1| for n = 1.
 abbrevFm IsEuclidean (n : Nat) (m : SquareOn K (HilbertGroup K n)) :=
   (Forall (x : el (HilbertGroup K n)) -> m x * m x = (coordinateSquare (RealNumbers K) n) x) ;
 Schema power_maps_bounded (n : Nat) (m : SquareOn K (HilbertGroup K n))

@@ -17,9 +17,16 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # c > 0 and (c |x|^2)^2 <= |B(x, x)|^2
+# |B(x, x)| >= c |x|^2, written with squares; B is a form on E.
+# Example: B(x, y) = 2 x1 y1 + 3 x2 y2 on R^2 with c = 2.
+# Counterexample: B(x, y) = x1 y1 on R^2, as B(x, x) = 0 for x = (0, 1).
 abbrevFm Coercive (B : Form (vectors E) C) (c : Real) :=
   Both (pos E c) (Forall (x : Vec) -> rsquare (ring Reals) (c *_R sqnorm x) <=_R sqabs ((B x) x)) ;
+
 # B(x, x) is a real number r >= c |x|^2
+# B is a form on E, c a real number, x a vector.
+# Example: B(x, y) = 2 x1 y1 + 3 x2 y2 on R^2, x = (1, 1), c = 2, r = 5, as 5 >= 2 2.
+# Counterexample: the same with c = 3, as 5 < 3 2.
 abbrevFm RealAbove (B : Form (vectors E) C) (c : Real) (x : Vec) (r : Real) :=
   Both (complex r =_C (B x) x) (c *_R sqnorm x <=_R r) ;
 
@@ -44,6 +51,8 @@ Schema coercive_from_real (B : Form (vectors E) C) (c : Real) (p : pos E c)
         (h x)))) ;
 
 # G x z: z is the vector with B(x, y) = <z, y> for all y
+# The relation between x and the vector z that represents B(x, .).
+# Example: for B(x, y) = 2 x1 y1 + 3 x2 y2 on R^2, x = (1, 1) has the value z = (2, 3).
 abbrevTerm VectorsOf (B : Form (vectors E) C) : Relation E := (fn (x z : Vec) => RepresentedBy E (B x) z) ;
 
 Schema vectors_differences (B : Form (vectors E) C) (s : IsSesquilinear E B) : KeepsDifferences E (VectorsOf E B) :=
@@ -206,6 +215,9 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # ---- the inverse of the operator ----
+# T and S are maps of E into itself, and each undoes the other.
+# Example: T x = 2 x and S x = x/2.
+# Counterexample: the shifts on l^2, S(x1, x2, ...) = (0, x1, ...) and T(x1, x2, ...) = (x2, x3, ...): T(S x) = x, but S(T x) is not always x.
 abbrevFm InverseOf (T S : Operator E) :=
   Both (Forall (y : Vec) -> T (S y) = y) (Forall (x : Vec) -> S (T x) = x) ;
 
@@ -275,6 +287,9 @@ Schema solution_bound (B : Form (vectors E) C) (c : Real) (k : Coercive E B c) (
           (fst (finv_pos Reals (c *_R c) (fmul_pos Reals c c (fst k) (fst k))))
           ((((snd (vectors_large E B c k)) (S y)) y) (v y)))))) ;
 
+# S is the inverse of T, linear, and |S y|^2 <= d |y|^2.
+# Example: T x = 2 x, S x = x/2, d = 1/4.
+# Counterexample: the same with d = 1/8.
 abbrevFm LinearInverse (T : Operator E) (d : Real) (S : Operator E) :=
   Both (InverseOf E T S) (Both (IsLinear E S) (OperatorBoundedBy E S d)) ;
 

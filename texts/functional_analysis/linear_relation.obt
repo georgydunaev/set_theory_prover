@@ -12,20 +12,52 @@ use "closed_subspace.obt";
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# G x z says that z is a value of x; x and z are vectors of E. A map T is the relation z = T x, but a relation may have no value or several.
+# Example: G x z = (z = 2 x); G x z = (<x, z> = 0), where each x has many values.
 abbrevType Relation := (Pi (x : Vec) -> Subset (vectors E)) ;
+
+# If z is a value of x and z' one of x', then z - z' is a value of x - x'.
+# Example: G x z = (z = 2 x).
+# Counterexample: G x z = (z = x + a) with a ≠ 0.
 abbrevFm KeepsDifferences (G : Relation E) :=
   (Forall (x x' z z' : Vec) (a : (G x) z) (b : (G x') z') -> (G (vsub E x x')) (vsub E z z')) ;
+
+# If z is a value of x, then c z is one of c x.
+# Example: G x z = (z = 2 x).
+# Counterexample: G x z = (z = x + a) with a ≠ 0.
 abbrevFm KeepsMultiples (G : Relation E) :=
   (Forall (c : Complex) (x z : Vec) (a : (G x) z) -> (G (c * x)) (c * z)) ;
+
+# Each x has a value.
+# Example: G x z = (z = 2 x).
+# Counterexample: on R, G x z = (z z = x), as -1 has no value.
 abbrevFm HasValues (G : Relation E) := (Forall (x : Vec) -> (Exists (z : Vec) * (G x) z)) ;
+
+# G keeps differences and multiples, and each x has a value.
+# Example: G x z = (z = T x) for a linear T.
+# Counterexample: G x z = (z = x + a) with a ≠ 0.
 abbrevFm IsLinearRelation (G : Relation E) :=
   Both (KeepsDifferences E G) (Both (KeepsMultiples E G) (HasValues E G)) ;
-# |z|^2 <= c |x|^2, and m |x|^2 <= |z|^2 with m > 0, if G x z
+
+# |z|^2 <= c |x|^2 if G x z, with c >= 0.
+# Example: G x z = (z = 2 x) with c = 4.
+# Counterexample: G x z = (z = 2 x) with c = 2.
 abbrevFm ValuesBounded (G : Relation E) (c : Real) :=
   Both (0_R <=_R c) (Forall (x z : Vec) (a : (G x) z) -> sqnorm z <=_R c *_R sqnorm x) ;
+
+# m |x|^2 <= |z|^2 if G x z, with m > 0. So only x = 0 has the value 0.
+# Example: G x z = (z = 2 x) with m = 4.
+# Counterexample: G x z = (z = 0) on R, for every m > 0.
 abbrevFm ValuesLarge (G : Relation E) (m : Real) :=
   Both (pos E m) (Forall (x z : Vec) (a : (G x) z) -> m *_R sqnorm x <=_R sqnorm z) ;
+
+# The set of all vectors that are a value of some x.
+# Example: for G x z = (z = (x1, 0)) on R^2 the first axis.
 abbrevTerm ValuesOf (G : Relation E) : Subset (vectors E) := (fn (z : Vec) => (Exists (x : Vec) * (G x) z)) ;
+
+# A is a set of vectors of E.
+# Example: A = the two unit vectors of R^2.
+# Counterexample: A = the first axis in R^2.
 abbrevFm OnlyZeroPerp (A : Subset (vectors E)) := (Forall (w : Vec) (o : (PerpOf E A) w) -> w = 0) ;
 
 End ;
@@ -85,6 +117,8 @@ Schema values_subspace (G : Relation E) (l : IsLinearRelation E G) : SubspaceOf 
 
 # ---- the values are closed ----
 # the x with a value z such that |z - y|^2 <= e
+# For each e the set of these x; y is a fixed vector.
+# Example: for G x z = (z = 2 x) on R and y = 2, the x with (2 x - 2)^2 <= e, near 1.
 abbrevTerm ValueNear (G : Relation E) (y : Vec) : SubsetFamily E :=
   (fn (e : Real) (x : Vec) => (Exists (z : Vec) * PointNear E (G x) y e z)) ;
 

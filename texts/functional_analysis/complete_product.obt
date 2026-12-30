@@ -14,30 +14,72 @@ use "real_estimates.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 
+# The functions that take two elements x and y of the set X to a number of the ordered field K. They stand for |x - y|^2; no law is part of the type.
+# Example: on X = R, (x - y)^2.
 abbrevType SquaredDistance (X : type) := (Pi (x y : X) -> Scalar) ;
+
+# (A e) is a set of elements of X for each number e; it is given as a property.
+# Example: (A e) = the numbers x with x^2 <= e, for X = R.
 abbrevType SetFamily (X : type) := (Pi (e : Scalar) (x : X) -> prop) ;
+
+# (A e) has an element for each e > 0.
+# Example: the numbers x with x^2 <= e, as 0 is one.
+# Counterexample: in R, (A e) = the x with x <= 0 and x >= e.
 abbrevFm EachInhabited (X : type) (A : SetFamily K X) :=
   (Forall (e : Scalar) (p : Positive K e) -> (Exists (x : X) * (A e) x)) ;
+
+# For a smaller number the set is smaller.
+# Example: the numbers x with x^2 <= e.
+# Counterexample: the numbers x with x^2 >= e.
 abbrevFm EachNested (X : type) (A : SetFamily K X) :=
   (Forall (d e : Scalar) (h : d <= e) (x : X) (a : (A d) x) -> (A e) x) ;
+
+# Any two elements of the set B have a squared distance of at most e.
+# Example: B = the numbers x with 0 <= x <= 2 in R, with e = 4.
+# Counterexample: the same B with e = 2.
 abbrevFm DiameterLe (X : type) (d : SquaredDistance K X) (B : (Pi (x : X) -> prop)) (e : Scalar) :=
   (Forall (x y : X) (a : B x) (b : B y) -> (d x) y <= e) ;
+
+# Some set (A c) has a diameter as small as one likes; d is the squared distance of X.
+# Example: in R, (A e) = the numbers x with x^2 <= e.
+# Counterexample: (A e) = R for every e.
 abbrevFm SomeSmall (X : type) (d : SquaredDistance K X) (A : SetFamily K X) :=
   (Forall (e : Scalar) (p : Positive K e) ->
     (Exists (c : Scalar) * Both (Positive K c) (DiameterLe K X d (A c) e))) ;
+
+# The sets (A e) are not empty, become smaller with e, and have a diameter as small as one likes.
+# Example: in R, (A e) = the numbers x > 0 with x <= e.
 abbrevFm CauchySets (X : type) (d : SquaredDistance K X) (A : SetFamily K X) :=
   Both (EachInhabited K X A) (Both (EachNested K X A) (SomeSmall K X d A)) ;
-# y is in B, and its squared distance from x is <= e; x is in the closure of B; x is in the closure of every set
+
+# y is in the set B, and its squared distance from x is at most e.
+# Example: in R, B = the numbers > 0, x = 0, y = 1/10, e = 1/100.
+# Counterexample: the same with y = 0, which is not in B.
 abbrevFm MemberNear (X : type) (d : SquaredDistance K X) (B : (Pi (x : X) -> prop)) (x : X) (e : Scalar) (y : X) :=
   Both (B y) ((d y) x <= e) ;
+
+# x is in the closure of the set B: B has elements as near to x as one likes.
+# Example: x = 0 for B = the numbers > 0 in R.
+# Counterexample: x = -1 for the same B.
 abbrevFm InClosure (X : type) (d : SquaredDistance K X) (B : (Pi (x : X) -> prop)) (x : X) :=
   (Forall (e : Scalar) (p : Positive K e) -> (Exists (y : X) * MemberNear K X d B x e y)) ;
+
+# x is in the closure of every set (A e) with e > 0.
+# Example: x = 0 for (A e) = the numbers x > 0 with x <= e in R.
+# Counterexample: x = 1 for the same family.
 abbrevFm InAllClosures (X : type) (d : SquaredDistance K X) (A : SetFamily K X) (x : X) :=
   (Forall (e : Scalar) (p : Positive K e) -> InClosure K X d (A e) x) ;
+
+# The set X with the squared distance d is complete: each family of nested sets with small diameters closes in on some x.
+# Example: R with (x - y)^2.
+# Counterexample: the numbers x > 0 with (x - y)^2: the sets 0 < x <= e close in on 0, which is missing.
 abbrevFm CompleteFor (X : type) (d : SquaredDistance K X) :=
   (Forall (A : SetFamily K X) (c : CauchySets K X d A) -> (Exists (x : X) * InAllClosures K X d A x)) ;
 
 # c > 0 is below a and b
+# a, b and c are numbers of K.
+# Example: a = 1, b = 1/2, c = 1/2.
+# Counterexample: a = 1, b = 0: no c > 0 is below b.
 abbrevFm BelowBoth (a b c : Scalar) := Both (Positive K c) (Both (c <= a) (c <= b)) ;
 
 Schema below_both (a b : Scalar) (p : Positive K a) (q : Positive K b) : (Exists (c : Scalar) * BelowBoth K a b c) :=
@@ -50,8 +92,14 @@ Schema below_both (a b : Scalar) (p : Positive K a) (q : Positive K b) : (Exists
     (fle_total K a b)) ;
 
 # ---- images of a family under a map p : X -> Y that does not increase distances ----
+# The sets of the values p x for x in (A e); they are sets of elements of Y.
+# Example: for p(x1, x2) = x1 on R^2 and (A e) = the discs |x|^2 <= e, the numbers y with y^2 <= e.
 abbrevTerm ImageSets (X Y : type) (p : (Pi (x : X) -> Y)) (A : SetFamily K X) : SetFamily K Y :=
   (fn (e : Scalar) (y : Y) => (Exists (x : X) * Both ((A e) x) (Id Y (p x) y))) ;
+
+# The map p from X to Y makes no distance larger; d is the squared distance of X, d' that of Y.
+# Example: p(x1, x2) = x1 from R^2 to R.
+# Counterexample: p x = 2 x on R.
 abbrevFm NotIncreasing (X Y : type) (d : SquaredDistance K X) (d' : SquaredDistance K Y) (p : (Pi (x : X) -> Y)) :=
   (Forall (x y : X) -> (d' (p x)) (p y) <= (d x) y) ;
 
@@ -119,22 +167,42 @@ Schema image_near (X Y : type) (d' : SquaredDistance K Y) (p : (Pi (x : X) -> Y)
     ((h e) q)) ;
 
 # ---- products ----
+# No squared distance of Y is negative.
+# Example: (x - y)^2 on R.
+# Counterexample: x - y on R.
 abbrevFm NotNegative (Y : type) (d : SquaredDistance K Y) := (Forall (x y : Y) -> 0 <= (d x) y) ;
+
 # distances <= e/4 from x to y and from y to z give a distance <= e from x to z
+# The inequality of the triangle for squared distances, as it is used here.
+# Example: (x - y)^2 on R: two numbers that are at most sqrt(e)/2 away from y are at most sqrt(e) away from each other.
+# Counterexample: (x - y)^4 on R: from 0 to 1 and from 1 to 2 it is 1 = e/4 for e = 4, but from 0 to 2 it is 16.
 abbrevFm QuarterTriangle (Y : type) (d : SquaredDistance K Y) :=
   (Forall (x y z : Y) (e : Scalar) (a : (d x) y <= fquarter K e) (b : (d y) z <= fquarter K e) ->
     (d x) z <= e) ;
+
 # the squared distance of X is the sum of those of the images under p and q
+# d, d1 and d2 are three functions of two elements of X.
+# Example: on R^2, |x - y|^2 = (x1 - y1)^2 + (x2 - y2)^2.
+# Counterexample: |x - y| on R^2 is not |x1 - y1| + |x2 - y2|.
 abbrevFm SumOfDistances (X : type) (d d1 d2 : SquaredDistance K X) :=
   (Forall (x y : X) -> (d x) y = (d1 x) y + (d2 x) y) ;
+
+# The squared distance in Y of the images p x and p y.
+# Example: for p(x1, x2) = x1 from R^2 to R it is (x1 - y1)^2.
 abbrevTerm PulledBack (X Y : type) (d : SquaredDistance K Y) (p : (Pi (x : X) -> Y)) : SquaredDistance K X :=
   (fn (x y : X) => (d (p x)) (p y)) ;
+
+# The two laws NotNegative and QuarterTriangle together, for the squared distance d of Y.
+# Example: (x - y)^2 on R.
 abbrevFm DistanceLaws (Y : type) (d : SquaredDistance K Y) :=
   Both (NotNegative K Y d) (QuarterTriangle K Y d) ;
 
 End ;
 
 # every pair (y, z) comes from some x
+# p maps X to Y and q maps X to Z; each pair of values is reached at once.
+# Example: X = R^2 with p(x1, x2) = x1 and q(x1, x2) = x2.
+# Counterexample: X = R with p x = q x = x: no x has p x = 0 and q x = 1.
 abbrevFm AllPairs (X : type) (Y : type) (Z : type) (p : (Pi (x : X) -> Y)) (q : (Pi (x : X) -> Z)) :=
   (Forall (y : Y) -> (Forall (z : Z) -> (Exists (x : X) * (Both (Id Y (p x) y) (Id Z (q x) z))))) ;
 
@@ -197,6 +265,8 @@ Schema joined_common (X : type) (d d1 d2 : SquaredDistance K X) (s : SumOfDistan
           (below_both K g e (fst h) q)))
       (((snd (snd c)) (fquarter K (fquarter K e'))) (fquarter_pos K (fquarter K e') (fquarter_pos K e' q'))))) ;
 
+# The squared distance d of X is the sum of dy for the images under p and dz for those under q.
+# Example: X = R^2 with the two coordinates as p and q.
 abbrevFm SumOfImages (X : type) (d : SquaredDistance K X) (Y : type) (dy : SquaredDistance K Y)
     (p : (Pi (x : X) -> Y)) (Z : type) (dz : SquaredDistance K Z) (q : (Pi (x : X) -> Z)) :=
   SumOfDistances K X d (PulledBack K X Y dy p) (PulledBack K X Z dz q) ;
@@ -255,11 +325,21 @@ Schema product_complete (X : type) (d : SquaredDistance K X) (Y : type) (dy : Sq
           c)))) ;
 
 # ---- the real numbers ----
+# (x - y)^2, the squared distance of two numbers of K.
+# Example: realDistance(5, 3) = 4.
 abbrevTerm realDistance : SquaredDistance K Scalar := (fn (x y : Scalar) => rsquare Ring (x + (-y))) ;
+
 # b is a lower bound of one of the sets
+# A is a family of sets of numbers.
+# Example: b = -1/2 for (A e) = the numbers x with -e <= x <= e, as it is a lower bound of A(1/2).
+# Counterexample: b = 1 for the same family, as 0 is in each set.
 abbrevFm LowerForSome (A : SetFamily K Scalar) (b : Scalar) :=
   (Exists (e : Scalar) * Both (Positive K e) (Forall (x : Scalar) (a : (A e) x) -> b <= x)) ;
+
 # r > 0 with r^2 <= e
+# e and r are numbers of K.
+# Example: e = 2 and r = 1; r^2 need not be equal to e.
+# Counterexample: e = 2 and r = 3/2, as 9/4 > 2.
 abbrevFm RootBelow (e r : Scalar) := Both (Positive K r) (r * r <= e) ;
 
 Schema root_below (e : Scalar) (p : Positive K e) : (Exists (r : Scalar) * RootBelow K e r) :=
@@ -288,6 +368,9 @@ Schema distance_of_le (x y r : Scalar) (h : x <= y + r) (k : y <= x + r) : (x + 
           (fsub_le_of_le_add K y x r k))))) ;
 
 # z is in A(d), which has a squared diameter <= r^2
+# d > 0, and z is a number in the set (A d), whose elements are at most r apart.
+# Example: (A e) = the numbers x with 0 <= x <= e, d = 1/2, r = 1/2, z = 1/4.
+# Counterexample: the same with r = 1/4.
 abbrevFm MemberOfSmall (A : SetFamily K Scalar) (d r z : Scalar) :=
   Both (Positive K d) (Both (DiameterLe K Scalar (realDistance K) (A d) (r * r)) ((A d) z)) ;
 

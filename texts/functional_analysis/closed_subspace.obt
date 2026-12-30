@@ -194,9 +194,19 @@ Schema dense_perp_zero (U : Subset (vectors E)) (d : (Forall (x : Vec) -> (Closu
 
 # ---- Corollary 7.2.9: the orthogonal projection onto M ----
 # P x is the part of x in M
+# P x is in M and x - P x is orthogonal to M, for each x; M is a subset of the vectors of E, P a map of E into itself.
+# Example: M = the first axis in R^2 and P(x1, x2) = (x1, 0).
+# Counterexample: the same M with P x = 0.
 abbrevFm GivesParts (M : Subset (vectors E)) (P : Operator E) := Splits (vectors E) C (form_of E) M P ;
+
+# P(x + y) = P x + P y and P(c x) = c P x, for a map P of E into itself.
+# Example: each matrix with n rows and columns on R^n.
+# Counterexample: P x = x + a with a ≠ 0.
 abbrevFm IsLinear (P : Operator E) := LinearOperator (vectors E) C (scale_of E) P ;
-# P is linear and an orthogonal projection (Definition 7.2.8) with range M and kernel M^perp
+
+# P is linear, and the orthogonal projection (Definition 7.2.8) with range M and kernel M^perp.
+# Example: M = the first axis in R^2 and P(x1, x2) = (x1, 0).
+# Counterexample: the same M with P(x1, x2) = (x1 + x2, 0).
 abbrevFm ProjectionOnto (M : Subset (vectors E)) (P : Operator E) :=
   Both (GivesParts E M P) (Both (IsLinear E P) (OrthogonalProjection E P)) ;
 
@@ -273,10 +283,19 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
-# I - P
+# I - P, the map x -> x - P x.
+# Example: for P(x1, x2) = (x1, 0) it is (x1, x2) -> (0, x2).
 abbrevTerm Rest (P : Operator E) : Operator E := (fn (x : Vec) => vsub E x (P x)) ;
-# |P| = 1: the squares do not grow, and |P x| = |x| for some x that is not 0
+
+# x is not 0, and |P x| = |x|.
+# Example: P(x1, x2) = (x1, 0) and x = (1, 0).
+# Counterexample: the same P with x = (1, 1).
 abbrevFm KeepsSquare (P : Operator E) (x : Vec) := Both (x ≠ 0) (sqnorm (P x) =_R sqnorm x) ;
+
+# |P| = 1: the squares do not grow, and |P x| = |x| for some x that is not 0. In general |P| = 1 does not need such an x, but a projection that is not 0
+# has one.
+# Example: P(x1, x2) = (x1, 0) on R^2.
+# Counterexample: P x = 0, whose norm is 0.
 abbrevFm NormOne (P : Operator E) :=
   Both (Forall (x : Vec) -> sqnorm (P x) <=_R sqnorm x) (Exists (x : Vec) * KeepsSquare E P x) ;
 

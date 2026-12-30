@@ -18,6 +18,9 @@ Section (F : AbelianGroup) ;
 open groups_signs ;
 
 # T (c x) = c (T x), for two groups with multiplications by the same scalars
+# F is the group of the scalars, sG and sH are the multiplications in G and in H.
+# Example: T(x1, x2) = x1 from R^2 to R.
+# Counterexample: the conjugation of C with complex scalars.
 abbrevFm KeepsMultiples (G H : AbelianGroup) (sG : Scaling F G) (sH : Scaling F H) (T : Map G H) :=
   (Forall (c : el F) (x : el G) -> T ((sG c) x) =_H (sH c) (T x)) ;
 
@@ -26,25 +29,45 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
+# S(x + y) = S x + S y and S(c x) = c S x, for a map S from E to F.
+# Example: S x = (x, 0) from R to R^2.
+# Counterexample: S x = (x, 1).
 abbrevFm LinearInto (F : SpaceOver (field_of E)) (S : MapInto E F) :=
   (Both
     (Additive (vectors E) (vectorsOver F) S)
     (KeepsMultiples C (vectors E) (vectorsOver F) (scale_of E) (scaleOver F) S)) ;
+
+# The same for a map T from F to E.
+# Example: T(x1, x2) = x1 from F = R^2 to E = R.
+# Counterexample: T(x1, x2) = x1 x2.
 abbrevFm LinearFrom (F : SpaceOver (field_of E)) (T : MapFrom E F) :=
   (Both
     (Additive (vectorsOver F) (vectors E) T)
     (KeepsMultiples C (vectorsOver F) (vectors E) (scaleOver F) (scale_of E) T)) ;
-# |S y|^2 <= c |y|^2 and |T x|^2 <= c |x|^2
+
+# |S y|^2 <= c |y|^2 with c >= 0, for a map S from E to F.
+# Example: S x = (3 x, 4 x) from R to R^2 with c = 25.
+# Counterexample: the same S with c = 5.
 abbrevFm BoundedInto (F : SpaceOver (field_of E)) (S : MapInto E F) (c : Real) :=
   Both (0_R <=_R c) (Forall (y : Vec) -> nsqOver E F (S y) <=_R c *_R sqnorm y) ;
+
+# |T x|^2 <= c |x|^2 with c >= 0, for a map T from F to E.
+# Example: T(x1, x2) = x1 from R^2 to R with c = 1.
+# Counterexample: the same T with c = 1/2.
 abbrevFm BoundedFrom (F : SpaceOver (field_of E)) (T : MapFrom E F) (c : Real) :=
   Both (0_R <=_R c) (Forall (x : VectorOver E F) -> sqnorm (T x) <=_R c *_R nsqOver E F x) ;
 
 # ---- the vector S* x ----
 
+# <z, y> = <x, S y> for all y: z is the value of the adjoint of S at x; x is a vector of F, z one of E.
+# Example: S y = (y, 0) from R to R^2, x = (3, 4), z = 3.
+# Counterexample: the same S and x with z = 4.
 abbrevFm AdjointVector (F : SpaceOver (field_of E)) (S : MapInto E F) (x : VectorOver E F) (z : Vec) :=
   (Forall (y : Vec) -> inner z y =_C ipOver E F x (S y)) ;
+
 # y -> <x, S y>
+# It is linear if S is, and the vector that represents it is S* x.
+# Example: for S y = (y, 0) from R to R^2 and x = (3, 4) it is y -> 3 y.
 abbrevTerm adjointFunctional (F : SpaceOver (field_of E)) (S : MapInto E F) (x : VectorOver E F)
     : Map (vectors E) C := (fn (y : Vec) => ipOver E F x (S y)) ;
 
@@ -121,6 +144,9 @@ open inner_signs E ;
 
 # ---- Definition 7.4.5: the operator S* ----
 
+# T is the adjoint of S: <T x, y> = <x, S y> for all x of F and y of E.
+# Example: S y = (y, 0) from R to R^2 and T(x1, x2) = x1.
+# Counterexample: the same S with T(x1, x2) = x1 + x2, though T(S y) = y for both.
 abbrevFm AdjointMap (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F) :=
   (Forall (x : VectorOver E F) -> AdjointVector E F S x (T x)) ;
 
@@ -162,9 +188,16 @@ Schema adjoint_map_bound (F : SpaceOver (field_of E)) (S : MapInto E F) (T : Map
         (adjoint_functional_bound E F S c b x)))) ;
 
 # S is linear and bounded by c
+# c is the square of a bound in the usual sense.
+# Example: S x = (3 x, 4 x) from R to R^2 with c = 25.
+# Counterexample: S x = (x, 1), which is not linear.
 abbrevFm BoundedLinearInto (F : SpaceOver (field_of E)) (S : MapInto E F) (c : Real) :=
   Both (LinearInto E F S) (BoundedInto E F S c) ;
+
 # T is the adjoint of S, linear and bounded by c
+# S maps E to F, and T maps F to E.
+# Example: S y = (y, 0) from R to R^2, T(x1, x2) = x1, c = 1.
+# Counterexample: the same with c = 1/2.
 abbrevFm IsAdjointOperator (F : SpaceOver (field_of E)) (S : MapInto E F) (c : Real) (T : MapFrom E F) :=
   Both (AdjointMap E F S T) (Both (LinearFrom E F T) (BoundedFrom E F T c)) ;
 
@@ -270,7 +303,8 @@ Schema adjoint_map_bound_back (F : SpaceOver (field_of E)) (S : MapInto E F) (T 
             (square_nonneg E y)
             (fle_refl Reals (sqnorm y))))))) ;
 
-# (h): k is a bound of S if and only if k^2 is one of S* S
+# (h): S* S, the map y -> T(S y) of E into itself, where T is the adjoint of S. k is a bound of S if and only if k^2 is one of S* S.
+# Example: for S x = (3 x, 4 x) from R to R^2 and T(x1, x2) = 3 x1 + 4 x2 it is x -> 25 x.
 abbrevTerm starProduct (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F) : Operator E :=
   (fn (y : Vec) => T (S y)) ;
 Schema star_bound (F : SpaceOver (field_of E)) (S : MapInto E F) (T : MapFrom E F) (t : AdjointMap E F S T)
