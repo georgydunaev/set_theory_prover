@@ -56,6 +56,20 @@ Schema complex_part_laws (K : OrderedField) : (PartLaws K (ComplexRing K) (conjM
   (part_laws_intro K (ComplexRing K) (z. (cconj K z)) (s. (cof K s)) (z. (re K z)) (z. (im K z)) (s. t. (cpair K s t)) (z. w. u. v. (complex_equal_parts K z w u v)) (z. w. (complex_sum_re K z w)) (z. w. (complex_sum_im K z w)) (z. w. (complex_product_re K z w)) (z. w. (complex_product_im K z w)) (z. (complex_conj_re K z)) (z. (complex_conj_im K z)) (s. (complex_real_re K s)) (s. (complex_real_im K s)) (s. t. (complex_join_re K s t)) (complex_join_im K)) ;
 Schema complex_has_parts (K : OrderedField) : (HasRealParts (ComplexNumbers K) (fn (z : (ComplexPairs K)) => (re K z)) (fn (z : (ComplexPairs K)) => (im K z)) (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (cpair K s t)))) :=
   (built_parts K (ComplexRing K) (conjMap K) (realMap K) (squareMap K) (complex_laws_hold K) (fn (z : (ComplexPairs K)) => (re K z)) (fn (z : (ComplexPairs K)) => (im K z)) (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (cpair K s t))) (complex_part_laws K)) ;
+# The parts of a complex number, and the number with given parts, typed as numbers of ComplexNumbers F.
+# [WHY] In a theorem on L^2 the checker compares these names. Written out as re, im and cpair they take it more than its 100000 steps.
+Section (F : OrderedField) ;
+let Number := (rel (cf_ring (ComplexNumbers F))) ;
+let Real := (rel (ring (cf_reals (ComplexNumbers F)))) ;
+# Example: the real part of 2 + 3 i is 2.
+abbrevTerm complexRe : (Pi (z : Number) -> Real) := (fn (z : Number) => (re F z)) ;
+# Example: the imaginary part of 2 + 3 i is 3.
+abbrevTerm complexIm : (Pi (z : Number) -> Real) := (fn (z : Number) => (im F z)) ;
+# Example: from 2 and 3 the number 2 + 3 i.
+abbrevTerm complexJoin : (Pi (s t : Real) -> Number) := (fn (s t : Real) => (cpair F s t)) ;
+Schema complex_parts_hold : (HasRealParts (ComplexNumbers F) (complexRe F) (complexIm F) (complexJoin F)) := (complex_has_parts F) ;
+End ;
+
 # ---- one name for each equation ----
 Schema parts_equal (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))) (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) (w : (rel (cf_ring Z))) (a : (Id (rel (ring (cf_reals Z))) (rpart z) (rpart w))) (b : (Id (rel (ring (cf_reals Z))) (ipart z) (ipart w))) : (Id (rel (cf_ring Z)) z w) :=
   (((((fst p) z) w) a) b) ;
