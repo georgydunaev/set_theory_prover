@@ -56,6 +56,7 @@ ROLES = {
     "mktds/mktds_proof_codes.ML": ("library", "MKTDS proofs of a coded theory as sets, and derivations inside such a theory"),
     "mktds/mktds_proof_steps.ML": ("library", "MKTDS proof steps and terms that many libraries of coded theories use"),
     "mktds/mktds_selector_proofs.ML": ("library", "MKTDS serial properties, selector proofs and provability operators, after S. Artemov"),
+    "mktds/mktds_set_induction.ML": ("library", "MKTDS members of classes, and induction on the elements of sets"),
     "mktds/mktds_truth_classes.ML": ("library", "MKTDS examples that satisfy the hypotheses of mktds_selector_proofs.ML"),
     "mktds/mktds_explicit_selectors.ML": ("library", "MKTDS the consistency results with explicit selectors: 's(x) is a proof of e(x)'"),
     "mktds/mktds_arithmetic.ML": ("library", "MKTDS Peano arithmetic as a coded theory: language, axioms, instances"),

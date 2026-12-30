@@ -42,6 +42,11 @@ struct
       (contradiction [closed_ a] (A.arithmetic ("successor_axioms", 0) (E.term_of (closed_ a)) A.zero_term) (assume (is (succ va) zero)))
     fun numeral_cases x p use_zero use_succ = E.numeral_induction (x, p) use_zero (fn (h, _) => use_succ h)
     fun sum_is k r n = ex_in r numerals (is (plus k (Var r)) n)
+    (* h: k + r = n for a numeral r.  |- k + r' = S(n) for a numeral r', from the theorems that k and n are closed terms *)
+    fun sum_grows y (ck, cn) h = members (h, fn (hr, e) =>
+      let
+        val (k, n, r, hs) = (A.element ck, A.element cn, A.element hr, [number_closed hr, ck, cn])
+      in exInI y (is (plus k (Var y)) (succ n)) (E.succ_numeral hr) (L.chain hs [L.law_at L.plus_succ hs [k, r] [], L.rewritten hs [e] (succ (plus k r))]) end)
     (* k <= n or n < k *)
     val numerals_compare =
       let

@@ -65,9 +65,7 @@ struct
                        (L.chain hs [L.calculate hs (plus (succ vu) r) (plus vu (succ r)), less_one hs (succ r)]))) end
                 val th = numeral_cases k goal same less
               in impI (below vu (succ i)) (members (assume (below vu (succ i)), fn (hr, e) => impE (allInE th hr) e)) end
-            val widen = impI (below vu i) (members (assume (below vu i), fn (hr, e) =>
-              let val r = A.element hr val hs = number_closed hr :: hs
-              in exInI y (is (plus (succ vu) vy) (succ i)) (E.succ_numeral hr) (L.chain hs [L.law_at L.plus_succ hs [succ vu, r] [], L.rewritten hs [e] (succ (plus (succ vu) r))]) end))
+            val widen = impI (below vu i) (sum_grows y (E.succ_closed cu, number_closed hi) (assume (below vu i)))
             (* what is said about u = i, and about i *)
             fun at_i f th = impI (eq vu i) (move f (sym (assume (eq vu i))) th)
             val i_in = conj (mem i vs) (at_most i vn)
