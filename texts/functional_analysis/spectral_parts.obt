@@ -381,14 +381,14 @@ open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
-Schema choice_for_vectors (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) : UniqueChoice Vec Vec :=
+Schema unique_choice_for_vectors (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) : UniqueChoice Vec Vec :=
   (fn (U : (Pi (x : Vec) -> (Pi (y : Vec) -> prop))) (h : (Forall (x : Vec) -> (Exists (y : Vec) * Both ((U x) y) (Forall (z : Vec) (k : (U x) z) -> z = y)))) =>
     (exists_elim
       (F. f. (exists_intro (g. (Forall (x : Vec) -> (U x) (g x))) (fn (x : Vec) => F (pair (r. Vec) 0_R x)) (fn (x : Vec) => f (pair (r. Vec) 0_R x))))
       ((uc (fn (q : (Sigma (r : Real) * Vec)) (y : Vec) => (U (snd q)) y)) (fn (q : (Sigma (r : Real) * Vec)) => h (snd q))))) ;
 
 Schema moduli_exist (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (V B : Op) (b : IsWeightedPair E V B) : HasModuli E V B :=
-  (fn (r : Real) => modulus_exists em E uc h (weightedLess E V B r) (weighted_bounded E V B (fst (fst b)) (snd (fst b)) r)) ;
+  (fn (r : Real) => operator_modulus_exists em E uc h (weightedLess E V B r) (weighted_bounded E V B (fst (fst b)) (snd (fst b)) r)) ;
 
 Schema weighted_part_exists (h : HilbertSpace E) (V B : Op) (b : IsWeightedPair E V B) (m : HasModuli E V B) (r : Real) (x : Vec)
     : (Exists (u : Vec) * Both (PartIn E (NonpositivePart E (weightedLess E V B r)) x u)
@@ -411,6 +411,6 @@ Schema weighted_family_exists (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (
     : (Exists (P : Family) * IsWeightedFamily E V B P) :=
   ((fn (m : HasModuli E V B) =>
      (exists_elim (P. g. (exists_intro (P. IsWeightedFamily E V B P) P (parts_are_weighted_family E V B b m P g))) (weighted_parts_exist em E uc h V B b m)))
-    (moduli_exist em E (choice_for_vectors em E uc) h V B b)) ;
+    (moduli_exist em E (unique_choice_for_vectors em E uc) h V B b)) ;
 
 End ;

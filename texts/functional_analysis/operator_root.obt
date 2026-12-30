@@ -24,7 +24,7 @@ Schema mean_below (a b s : Scalar) (h : a <= s) (k : b <= s) : half * (a + b) <=
     (calc half * (s + s) = (half + half) * s by algebra = 1 * s by fhalf_and_half K = s by algebra)
     (fmul_le K (a + b) (s + s) half (fst (fhalf_pos K)) (fle_add_both K a s b s h k))) ;
 
-Schema below_one_times (a s : Scalar) (h : a <= s) : a <= 1 * s := fle_eq K a a s (1 * s) (refl a) (calc s = 1 * s by algebra) h ;
+Schema below_one_multiple (a s : Scalar) (h : a <= s) : a <= 1 * s := fle_eq K a a s (1 * s) (refl a) (calc s = 1 * s by algebra) h ;
 
 # u <= 1 a and a <= s give u <= s
 Schema through_one (u a s : Scalar) (h : u <= 1 * a) (k : a <= s) : u <= s :=
@@ -86,7 +86,7 @@ Schema shift_right_same (a b c : Vec) : vsub E a b = vsub E (a + c) (b + c) := (
 Schema shift_left_same (a b c : Vec) : vsub E a b = vsub E (c + a) (c + b) := (calc a - b = c + a - (c + b) by algebra) ;
 Schema telescoping (b p q r : Vec) : vsub E p q + vsub E q r = vsub E (b + p) (b + r) := (calc p - q + (q - r) = b + p - (b + r) by algebra) ;
 Schema without_first (a b : Vec) : b = a + b + (- a) := (calc b = a + b + (- a) by algebra) ;
-Schema first_step (a : Vec) : halve a = vsub E (halve (a + 0)) 0 :=
+Schema first_root_step (a : Vec) : halve a = vsub E (halve (a + 0)) 0 :=
   (calc halve a = halve (a + 0) by (calc a = a + 0 by algebra) = halve (a + 0) - 0 by algebra) ;
 Schema form_value_nothing (x : Vec) : formValue E (fn (x : Vec) => 0) x =_R 0_R :=
   form_value_unique E (fn (x : Vec) => 0) (symmetric_nothing E) x 0_R
@@ -160,7 +160,7 @@ Schema difference_of_squares (Y Z : Op) (y : SymmetricOperator E Y) (z : Symmetr
 
 Schema steps_growing (B : Op) (b : IsPositive E B) (n : Nat) : InCone E B (fn (x : Vec) => vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x)) :=
   (nat_rec (n. InCone E B (fn (x : Vec) => vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x)))
-    (cone_same E B (fn (x : Vec) => halve (B x)) (fn (x : Vec) => vsub E (halve (B x + 0)) 0) (fn (x : Vec) => first_step E (B x))
+    (cone_same E B (fn (x : Vec) => halve (B x)) (fn (x : Vec) => vsub E (halve (B x + 0)) 0) (fn (x : Vec) => first_root_step E (B x))
       (cone_half E B B (cone_itself E B)))
     (n. m. (cone_same E B
         (fn (x : Vec) => halve ((rootSteps E B (succ n)) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x))
@@ -194,7 +194,7 @@ Schema square_value (Y : Op) (y : SymmetricOperator E Y) (x : Vec) : formValue E
 # <x, Y x> <= |x|^2 gives |Y x|^2 <= |x|^2, for a positive Y
 Schema positive_contracts (Y : Op) (y : IsPositive E Y) (h : (Forall (x : Vec) -> formValue E Y x <=_R sqnorm x)) (x : Vec) : sqnorm (Y x) <=_R sqnorm x :=
   (through_one Reals (sqnorm (Y x)) (formValue E Y x) (sqnorm x)
-    (positive_square_small E Y y 1_R (fst (fzero_lt_one Reals)) (fn (x : Vec) => below_one_times Reals (formValue E Y x) (sqnorm x) (h x)) x)
+    (positive_square_small E Y y 1_R (fst (fzero_lt_one Reals)) (fn (x : Vec) => below_one_multiple Reals (formValue E Y x) (sqnorm x) (h x)) x)
     (h x)) ;
 
 Schema next_value (B Y : Op) (b : SymmetricOperator E B) (y : SymmetricOperator E Y) (x : Vec)
@@ -228,7 +228,7 @@ Schema step_within_one (B : Op) (b : IsPositive E B) (h : (Forall (x : Vec) -> f
     (transport Real (r. r <=_R 1_R *_R sqnorm x) (formValue E (rootSteps E B n) x) (fabs Reals (formValue E (rootSteps E B n) x))
       (eq_sym Real (fabs Reals (formValue E (rootSteps E B n) x)) (formValue E (rootSteps E B n) x)
         (fabs_of_nonneg Reals (formValue E (rootSteps E B n) x) (form_value_nonneg E (rootSteps E B n) (step_positive E B b n) x)))
-      (below_one_times Reals (formValue E (rootSteps E B n) x) (sqnorm x) ((steps_below_one E B b h n) x)))) ;
+      (below_one_multiple Reals (formValue E (rootSteps E B n) x) (sqnorm x) ((steps_below_one E B b h n) x)))) ;
 
 # ---- the limit of the steps ----
 
@@ -285,7 +285,7 @@ Schema identity_within_one : FormWithin E (fn (x : Vec) => x) 1_R :=
       (eq_sym Real (formValue E (fn (x : Vec) => x) x) (sqnorm x) (form_value_identity E x))
       (transport Real (r. r <=_R 1_R *_R sqnorm x) (sqnorm x) (fabs Reals (sqnorm x))
         (eq_sym Real (fabs Reals (sqnorm x)) (sqnorm x) (fabs_of_nonneg Reals (sqnorm x) (square_nonneg E x)))
-        (below_one_times Reals (sqnorm x) (sqnorm x) (fle_refl Reals (sqnorm x)))))) ;
+        (below_one_multiple Reals (sqnorm x) (sqnorm x) (fle_refl Reals (sqnorm x)))))) ;
 
 # ---- roots ----
 
@@ -300,7 +300,7 @@ abbrevFm IsPositiveRoot (A W : Op) := Both (IsPositive E W) (Forall (x : Vec) ->
 abbrevFm CommutesAlong (A W : Op) := (Forall (S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S A) -> Commute (vectors E) S W) ;
 
 # a limit of operators that commute with S commutes with S
-Schema limit_commutes (T : (Pi (n : Nat) -> Op)) (Y : Op) (l : ConvergesAtEach E T Y) (S : Op) (s : SymmetricOperator E S)
+Schema operator_limit_commutes (T : (Pi (n : Nat) -> Op)) (Y : Op) (l : ConvergesAtEach E T Y) (S : Op) (s : SymmetricOperator E S)
     (c : (Forall (n : Nat) -> Commute (vectors E) S (T n))) : Commute (vectors E) S Y :=
   (fn (x : Vec) =>
     (equal_from_products E (S (Y x)) (Y (S x))
@@ -351,7 +351,7 @@ Schema root_from_limit (A : Op) (a : IsPositive E A) (h : (Forall (x : Vec) -> f
           = A x                        by twice_complement E x (A x))))
     (fn (S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S A) =>
       (complement_commutes E S Y s
-        (limit_commutes E (fn (n : Nat) => rootSteps E (fn (x : Vec) => vsub E x (A x)) n) Y l S s
+        (operator_limit_commutes E (fn (n : Nat) => rootSteps E (fn (x : Vec) => vsub E x (A x)) n) Y l S s
           (fn (n : Nat) =>
             (cone_commutes E (fn (x : Vec) => vsub E x (A x)) S s (complement_commutes E S A s c) (rootSteps E (fn (x : Vec) => vsub E x (A x)) n)
               (steps_in_cone E (fn (x : Vec) => vsub E x (A x)) n))))))) ;
