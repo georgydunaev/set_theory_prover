@@ -44,7 +44,7 @@ MKTDS = [
 ]
 TOOLS = {
     "": "verify_pedestals.sh check_selected.sh check_changes.py changed_checks.py check_texts.py libraries.py file_commands.py export_site.sh "
-        "regen_site_detached.sh publish_pdfs_detached.sh full_run_cloud.sh push_branches_detached.sh heap_debug.sh run_progress.py",
+        "regen_site_detached.sh publish_pdfs_detached.sh full_run_cloud.sh push_branches_detached.sh heap_debug.sh run_progress.py workspace_paths.py",
     "checks": "check_base_in_obt.py check_base_in_rocq.py check_cakeml_subset.py check_document_paths.py check_gate_coverage.py check_mktd1a_in_obt.py "
               "check_mktd3_in_obt.py check_nbgt_in_obt.py check_notation_links.py check_references.py check_statement_sizes.py check_symbol_ctors.py "
               "entry_numbers.py entry_numbers_ignore.txt gate_progress.py mktd1_check.sh obt_checkers.py pedestal_pass.py skipped_tests.py "
@@ -57,7 +57,7 @@ TOOLS = {
     "theories": "generate_obt_examples.py mktd3_library_to_obt.py mktd3_theory_export.sh peg.py proofs_in_l.py proved_category.py set_proofs.py "
                 "theory_algebra.py theory_check.py theory_factory.py theory_files.py theory_notation.py view_obt.py",
     "sml": "gen_codec.py gen_proof_passes.py install_cakeml.sh polyml.py run_ml_safe.py run_ml_safe.sh run_odl.ML run_odl.sh run_odl_bytecode.py "
-           "run_odl_proof.py sml_utils.py workspace_paths.py",
+           "run_odl_proof.py sml_utils.py",
 }
 FOLDER = {name: folder for folder, names in TOOLS.items() for name in names.split()}
 MKTD1 = r"(?=(?:pedestal|tactics|library|main|site|theories|outline\.txt|ansii_parser|mktd1a_proof_words|README)\b)"
@@ -65,7 +65,7 @@ TEXT = {".ML", ".py", ".sh", ".md", ".txt", ".tex", ".tsv", ".yml", ".obt", ".mk
         ".html", ".odl", ".peg", ".cat", ".cls", ""}
 # Written by programs, or a text that keeps the words of its time.
 LEFT = re.compile(r"^(docs/generated/|external/|generated/|outlines/|docs/decided/|(ZFCT|NBGT|MKTDS|MKTD\w+|BASE|ROCQ|LEAN\d|HoTT|DIHoTT|AnTT|HiObTT|CuAgda|SimplexTT|"
-                  r"ISABELLE|Metamath|mathematics|glossary|decisions|texts|Analysis|\w+Analysis|\w*Geometry|SelectorProofs|costs|papers|models|rules|syntaxes)/[^/]*\.html|"
+                  r"ISABELLE|Metamath|mathematics|glossary|decisions|texts|Analysis|\w+Analysis|\w*Geometry|SelectorProofs|costs|papers|models|rules|syntaxes)/.*\.html|"
                   r".*CHANGELOG|.*REMOVED_)")
 
 
@@ -108,7 +108,9 @@ def patterns(new):
     names = "|".join(re.escape(n) for n in sorted(tools, key=len, reverse=True))
     plans = "|".join(p.name for p in (REPO / "docs/want/plans/archive").glob("PLAN_*.md"))
     return [
-        (re.compile(r"(?<![\w.\-:])mktd1/" + MKTD1), "mktd1a/"),
+        # [WHY] `mktd1/pedestal` is also a name in the glossary; there it stands alone, in quotation marks, brackets or after `@ `.
+        (re.compile(r'(?<![\w.\-:])(?<!\[\[)(?<!^@ )(?<!")mktd1/' + MKTD1, re.M), "mktd1a/"),
+        (re.compile(r'(?<=")mktd1/(?!pedestal")' + MKTD1), "mktd1a/"),
         (re.compile(r"(?<=program/)mktd1(?![\w.\-])"), "mktd1a"),
         (re.compile(r'((?:program"?|\bPROG|\bprog|\bPROGRAM|\bPROGRAM_DIR|HERE, "\.\.", "program")\)?\s*[,/]\s*)"mktd1"'), r'\1"mktd1a"'),
         (re.compile(r"(?<![\w.\-])mktds/(mktds_\w+)"), lambda m: f"mktds/{mktds[m[1]]}/{m[1]}" if m[1] in mktds else m[0]),
@@ -184,15 +186,29 @@ def deeper(text, name):
 # What no pattern says: file (its old path) -> (old text, new text), each once.
 BY_HAND = {
     "tests/test_program_layout.py": [('"mktd1": {"shared"},', '"mktd1a": {"shared"},'), ('"base", "mktd1", "mktd2"', '"base", "mktd1a", "mktd2"'),
-                                     ('    "": None, ', '    "cakeml": {"shared", "obt"},\n    "": None, ')],
+                                     ('    "": None, ', '    "cakeml": {"shared", "obt", "experiments"},\n    "": None, ')],
     "tests/test_defining_axioms.py": [('{"MKTD1A": ["mktd1"]', '{"MKTD1A": ["mktd1a"]')],
     "tests/test_check_changes.py": [('slices(["mktd1"])', 'slices(["mktd1a"])')],
-    "tests/test_mktd1_reader.py": [],
+    "tests/test_codec.py": [('os.path.join(ROOT, "tools", tool)', 'os.path.join(ROOT, "tools", "sml", tool)')],
+    "tests/test_cakeml_subset.py": [('os.path.join(TOOLS_DIR, "check_cakeml_subset.py")', 'os.path.join(TOOLS_DIR, "checks", "check_cakeml_subset.py")')],
+    "tests/test_theorem_lookup.py": [('shutil.copyfile(TOOL.with_name("workspace_paths.py"), self.tool.with_name("workspace_paths.py"))',
+                                      'shutil.copyfile(TOOL.parents[1] / "workspace_paths.py", self.tool.parents[1] / "workspace_paths.py")')],
+    "tests/test_export_pedestal_gate.py": [
+        ('        (self.repo / "tools").mkdir()\n', '        for folder in ("checks", "theories"):\n            (self.repo / "tools" / folder).mkdir(parents=True)\n'),
+        ('shutil.copy(ROOT / "tools/pedestal_pass.py", self.repo / "tools")', 'shutil.copy(ROOT / "tools/pedestal_pass.py", self.repo / "tools/checks")')],
+    "program/experiments/cakeml/cakeml_program.py": [("os.path.dirname(os.path.dirname(os.path.dirname(HERE)))", "os.path.dirname(os.path.dirname(HERE))")],
+    "tools/evidence_register.py": [("if __package__:\n    from .sml_escapes import tokens\nelse:\n    from sml_escapes import tokens\n", "from sml_escapes import tokens\n")],
+    "tools/run_ml_safe.py": [("if __package__:\n    from .sml_utils import sml_string\nelse:\n    from sml_utils import sml_string\n", "from sml_utils import sml_string\n")],
+    "tools/changed_checks.py": [('["check_gate_coverage.py"], ["check_document_paths.py"], ["check_symbol_ctors.py"]',
+                                 '["checks/check_gate_coverage.py"], ["checks/check_document_paths.py"], ["checks/check_symbol_ctors.py"]'),
+                                ('["evidence_register.py", "--check"], ["program_inventory.py", "--check"]',
+                                 '["reports/evidence_register.py", "--check"], ["reports/program_inventory.py", "--check"]')],
     "tools/check_changes.py": [('PROVERS = {"mktd1": "mktd1/"', 'PROVERS = {"mktd1a": "mktd1a/"'), ("shared/libs/|mktd[13]/", "shared/libs/|mktd(1a|3)/"),
                                ("(?:mktd1|mktd3)/", "(?:mktd1a|mktd3)/"), ('{"mktd1", "shared"} & set(changed) else []', '{"mktd1a", "shared"} & set(changed) else []'),
                                ('for system in ("mktd1", "mktds") if {system, "shared"}', 'for system, folder in (("mktd1", "mktd1a"), ("mktds", "mktds")) if {folder, "shared"}')],
     "tools/heap_debug.sh": [("(nbgt|base|mktd1|mktd1b", "(nbgt|base|mktd1a|mktd1b")],
-    "tools/program_inventory.py": [('"mktd1" if s == "MKTD1A"', '"mktd1a" if s == "MKTD1A"')],
+    "tools/program_inventory.py": [('"mktd1" if s == "MKTD1A"', '"mktd1a" if s == "MKTD1A"'),
+                                   ('("experiments/", "experiment"), ("/examples/", "tool")', '("experiments/", "experiment"), ("cakeml/", "tool"), ("/examples/", "tool")')],
     "tools/library_outlines.py": [('(REPO / SML).glob("mktds_*.ML")', '(REPO / SML).rglob("mktds_*.ML")')],
 }
 
@@ -207,10 +223,6 @@ def main():
     new, lost = moves(files)
     if lost:
         print("These files have no place yet; give them one in MKTDS or TOOLS:\n  " + "\n  ".join(lost))
-        return 1
-    clash = [i for i in re.findall(r"^@ (mktd1/\S+)", (REPO / "docs/decided/decisions.txt").read_text(encoding="utf-8"), re.M) if re.match(r"mktd1/" + MKTD1, i)]
-    if clash:
-        print("A decision has the name of a folder: " + ", ".join(clash))
         return 1
     if "--check" in sys.argv:
         print(f"{len(new)} files would move; every file has a place")
@@ -247,6 +259,12 @@ def main():
         folders.setdefault(str(Path(target).parent), []).append(old)
     for folder, names in folders.items():
         git(REPO, "mv", *names, folder)
+    for folder in ("program/mktd1", "program/experiments/cakeml"):    # git leaves the empty folders
+        for path in sorted((REPO / folder).rglob("*"), reverse=True):
+            if path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+        if (REPO / folder).is_dir() and not any((REPO / folder).iterdir()):
+            (REPO / folder).rmdir()
     for beside in ("foundations", "obeliskproofassistant.github.io"):
         repo = REPO.parent / beside
         for name in tracked(repo) if (repo / ".git").exists() else []:
