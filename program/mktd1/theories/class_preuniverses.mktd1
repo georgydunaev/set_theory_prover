@@ -22,18 +22,18 @@ lemma thm_omega_not_class_preuniverse : ~ (omega class-preuniverse)
 proof
   note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
   note z = andE1 i;
-  have o : One in omega by use (inst (andE2 i) [EmptySet]) z;
-  have s : EmptySet in One by bwd (elem def_binary_union [EmptySet, {EmptySet}] [EmptySet]) (andI (in_set z) (orI2 {EmptySet in EmptySet} (bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set z) (refl [EmptySet])))));
+  have o : One in omega by use (andE2 i) [EmptySet] z;
+  have s : EmptySet in One by bwd (elem def_binary_union [EmptySet, {EmptySet}] [EmptySet]) (andI (in_set z) (orI2 (bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set z) (refl [EmptySet])))));
   have n : EmptySet = One --> Bot proof
     assume e : EmptySet = One;
     show Bot by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 e) s);
   qed;
   have b : omega class-preuniverse --> Bot proof
     assume h : omega class-preuniverse;
-    have p : {One, One} in omega by use (inst (fwd (unfold def_pairful_class [omega]) (andE2 (fwd (unfold def_class_preuniverse [omega]) h))) [One, One]) (andI o o);
-    note t = andE1 (fwd (unfold def_ordinal_class [{One, One}]) (use (lem_member_of_ordinal_is_ordinal [omega, {One, One}]) (andI thm_omega_ordinal p)));
-    note c = use (inst (fwd (unfold def_transitive_class [{One, One}]) t) [One]) (use (lem_upair_member_left [One, One]) (in_set o));
-    show Bot by orE (use (lem_upair_member_cases [One, One, EmptySet]) (subE c s)) n n;
+    have p : {One, One} in omega by use (fwd (unfold def_pairful_class [omega]) (andE2 (fwd (unfold def_class_preuniverse [omega]) h))) [One, One] (andI o o);
+    note t = andE1 (fwd (unfold def_ordinal_class [{One, One}]) (lem_member_of_ordinal_is_ordinal [omega, {One, One}] (andI thm_omega_ordinal p)));
+    note c = use (fwd (unfold def_transitive_class [{One, One}]) t) [One] (lem_upair_member_left [One, One] (in_set o));
+    show Bot by orE (lem_upair_member_cases [One, One, EmptySet] (subE c s)) n n;
   qed;
   show ~ (omega class-preuniverse) by negI b;
 qed;
@@ -46,37 +46,37 @@ proof
   note d = unfold def_identity_class_function [];
   have m : forall a. a in V --> (a, a) in J proof
     take a; assume h : a in V;
-    show (a, a) in J by bwd (compr [J] [(a, a)]) (andI (use (lem_dunaev_pair_set [a, a]) (andI (in_set h) (in_set h))) (exI {exists x. x in V /\ (a, a) = (x, x)} [a] (andI h (refl [(a, a)]))));
+    show (a, a) in J by bwd (compr [J] [(a, a)]) (andI (lem_dunaev_pair_set [a, a] (andI (in_set h) (in_set h))) (exI [a] (andI h (refl [(a, a)]))));
   qed;
   have e : forall a b. (a, b) in J --> a = b proof
     take a b; assume h : (a, b) in J;
     obtain w where q : w in V /\ (a, b) = (w, w) by andE2 (fwd (compr [J] [(a, b)]) h);
-    note r = use (thm_dunaev_opair_injective [a, b, w, w]) (andE2 q);
+    note r = thm_dunaev_opair_injective [a, b, w, w] (andE2 q);
     show a = b by eqTrans (andE1 r) (eqSym (andE2 r));
   qed;
   have p : forall z. z in J --> exists a b. a set /\ (b set /\ z = (a, b)) proof
     take z; assume h : z in J;
     obtain w where q : w in V /\ z = (w, w) by andE2 (fwd (compr [J] [z]) h);
     note s = in_set (andE1 q);
-    show exists a b. a set /\ (b set /\ z = (a, b)) by exI {exists a b. a set /\ (b set /\ z = (a, b))} [w] (exI {exists b. w set /\ (b set /\ z = (w, b))} [w] (andI s (andI s (andE2 q))));
+    show exists a b. a set /\ (b set /\ z = (a, b)) by exI [w] (exI [w] (andI s (andI s (andE2 q))));
   qed;
   have u : forall x y z. (x, y) in J /\ (x, z) in J --> y = z proof
     take x y z; assume h : (x, y) in J /\ (x, z) in J;
-    show y = z by eqTrans (eqSym (use (inst e [x, y]) (andE1 h))) (use (inst e [x, z]) (andE2 h));
+    show y = z by eqTrans (eqSym (e [x, y] (andE1 h))) (e [x, z] (andE2 h));
   qed;
   note sv = bwd (unfold def_single_valued [J]) u;
-  note cf = use (use (lem_class_function_from_graph [J]) (bwd (unfold def_pure_graph [J]) p)) sv;
+  note cf = lem_class_function_from_graph [J] (bwd (unfold def_pure_graph [J]) p) sv;
   have i : forall x. x in Dom(J) --> x in V proof
     take x; assume h : x in Dom(J);
-    show x in V by use (thm_set_in_universal_class [x]) (in_set h);
+    show x in V by thm_set_in_universal_class [x] (in_set h);
   qed;
   have o : forall x. x in V --> x in Dom(J) proof
     take x; assume h : x in V;
-    show x in Dom(J) by bwd (elem def_big_domain [J] [x]) (andI (in_set h) (exI {exists b. (x, b) in J} [x] (use (inst m [x]) h)));
+    show x in Dom(J) by bwd (elem def_big_domain [J] [x]) (andI (in_set h) (exI [x] (m [x] h)));
   qed;
   have v : forall a. a in V --> (J)(a) = a proof
     take a; assume h : a in V;
-    show (J)(a) = a by use (use (lem_single_valued_graph_value [J, a, a]) sv) (use (inst m [a]) h);
+    show (J)(a) = a by lem_single_valued_graph_value [J, a, a] sv (m [a] h);
   qed;
   show I class-function /\ Dom(I) = V /\ (forall a. a in V --> (I)(a) = a) by rewrite [eqSym d] (andI cf (eqI (subI i) (subI o)) v);
 qed;
@@ -85,5 +85,5 @@ lemma thm_universe_union_closed_from_indexed_union : forall U. isTransClass(U) /
 proof
   take U; assume h : isTransClass(U) /\ isIndexedUnionClosed(U);
   note i = thm_identity_class_function;
-  show forall x. x in U --> Union(x) in U by use (lem_union_closed_from_identity_witness [U, I]) (andI h (andI (andE1 i) (andI (eqSub2 (andE2 i)) (andE3 i))));
+  show forall x. x in U --> Union(x) in U by lem_union_closed_from_identity_witness [U, I] (andI h (andI (andE1 i) (andI (eqSub2 (andE2 i)) (andE3 i))));
 qed;

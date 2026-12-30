@@ -18,9 +18,9 @@ proof
       take y; assume hy : y in SV(D);
       note u = fwd (compr [SV(D)] [y]) hy;
       have yOn : y in ON by andE1 (andE2 u);
-      have xFits : X <= y by use (use (b [y]) yOn) (andE2 (andE2 u));
+      have xFits : X <= y by b [y] yOn (andE2 (andE2 u));
       have hx : y in SV(X) by bwd (compr [SV(X)] [y]) (andI (andE1 u) (andI yOn xFits));
-      show z in y by use (inst allOld [y]) hx;
+      show z in y by allOld [y] hx;
     qed;
     have zi : z in Inter(SV(D)) by bwd (elem def_unary_intersection [SV(D)] [z]) (andI (in_set zx) vac);
     have zr : z in ON n+ Inter(SV(D)) by bwd (lem_member_of_intersection [ON, Inter(SV(D)), z]) (andI (andE1 p) zi);
@@ -32,9 +32,9 @@ qed;
 lemma thm_set_by_ordinal_injection_bounds : forall X D. D set --> (forall a. a in ON --> D <= a --> X <= a) --> X set
 proof
   take X D; assume sd : D set; assume b : forall a. a in ON --> D <= a --> X <= a;
-  have dV : D in V by use (thm_set_in_universal_class [D]) sd;
+  have dV : D in V by thm_set_in_universal_class [D] sd;
   have noInj : ~ (|V| <= |D|) by fwd (unfold def_card_less [|D|, |V|]) (fwd (SizeLimIff [D]) dV);
-  have inc : |X| c= |D| by use (lem_cardinality_inclusion_from_ordinal_bounds [X, D]) b;
+  have inc : |X| c= |D| by lem_cardinality_inclusion_from_ordinal_bounds [X, D] b;
   have bad : |V| <= |X| --> Bot proof
     assume inj : |V| <= |X|;
     obtain g where w : g:(|V|) -> |X| /\ g injective by fwd (unfold def_card_less_eq [|V|, |X|]) inj;
@@ -44,7 +44,7 @@ proof
       show q in |D| by subE inc (subE (andE2 mf) hq);
     qed;
     have wider : g:(|V|) -> |D| /\ g injective by andI (bwd (thm_class_map_by_image [g, |V|, |D|]) (andI (andE1 mf) (subI sub))) (andE2 w);
-    have le : |V| <= |D| by bwd (unfold def_card_less_eq [|V|, |D|]) (exI {exists G. G:(|V|) -> |D| /\ G injective} [g] wider);
+    have le : |V| <= |D| by bwd (unfold def_card_less_eq [|V|, |D|]) (exI [g] wider);
     show Bot by negE noInj le;
   qed;
   have smX : |X| < |V| by bwd (unfold def_card_less [|X|, |V|]) (negI bad);

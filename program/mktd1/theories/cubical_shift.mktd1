@@ -15,54 +15,54 @@ definition def_at_end (v) : AtEnd(v) = Prepend(v, IdentityRelation(omega));
 lemma lem_two_members : set0 in set2 /\ set1 in set2 /\ set2 in omega
 proof
   note n = lem_numerals_in_omega;
-  have a : set0 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_left [set0, set1]) (in_set (andE1 n)));
-  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_right [set0, set1]) (in_set (andE2 n)));
+  have a : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 n)));
+  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 n)));
   show set0 in set2 /\ set1 in set2 /\ set2 in omega by andI a b (andE3 n);
 qed;
 
 lemma lem_successor_member : forall n. n set --> n in Succ(n)
 proof
   take n; assume h : n set;
-  show n in Succ(n) by use (lem_member_of_successor [n]) h;
+  show n in Succ(n) by lem_member_of_successor [n] h;
 qed;
 
 lemma lem_no_cycle : forall i l. l in omega --> i in l --> l in i --> Bot
 proof
   take i l; assume h : l in omega; assume a : i in l; assume b : l in i;
-  show Bot by negE (thm_not_in_self [l]) (use (use (use (lem_omega_member_transitive [l, i, l]) h) a) b);
+  show Bot by negE (thm_not_in_self [l]) (lem_omega_member_transitive [l, i, l] h a b);
 qed;
 
 lemma lem_successor_injective : forall i l. i in omega --> l in omega --> Succ(i) = Succ(l) --> i = l
 proof
   take i l; assume hi : i in omega; assume hl : l in omega; assume e : Succ(i) = Succ(l);
-  have a : i in Succ(l) by rewrite [e] (use (lem_successor_member [i]) (in_set hi));
-  have b : l in Succ(i) by rewrite [eqSym e] (use (lem_successor_member [l]) (in_set hl));
+  have a : i in Succ(l) by rewrite [e] (lem_successor_member [i] (in_set hi));
+  have b : l in Succ(i) by rewrite [eqSym e] (lem_successor_member [l] (in_set hl));
   have c1 : i in l --> i = l proof
     assume m : i in l;
     have d1 : l in i --> i = l proof
       assume q : l in i;
-      show i = l by botE (use (use (use (lem_no_cycle [i, l]) hl) m) q);
+      show i = l by botE (lem_no_cycle [i, l] hl m q);
     qed;
     have d2 : l = i --> i = l proof
       assume q : l = i;
       show i = l by eqSym q;
     qed;
-    show i = l by orE (use (lem_successor_cases [l, i]) b) d1 d2;
+    show i = l by orE (lem_successor_cases [l, i] b) d1 d2;
   qed;
-  show i = l by orE (use (lem_successor_cases [i, l]) a) c1 (id {i = l});
+  show i = l by orE (lem_successor_cases [i, l] a) c1 (id {i = l});
 qed;
 
 lemma lem_omega_cases : forall m. m in omega --> m = set0 \/ (exists i. i in omega /\ m = Succ(i))
 proof
   take m; assume h : m in omega;
-  have a : set0 in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} by bwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (andI (andE1 lem_numerals_in_omega) (orI1 {exists i. i in omega /\ set0 = Succ(i)} (refl [set0]))));
+  have a : set0 in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} by bwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (andI (andE1 lem_numerals_in_omega) (orI1 (refl [set0]))));
   have b : forall n. n in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} --> Succ(n) in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} proof
     take n; assume q : n in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))};
     note o = andE1 (andE2 (fwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [n]) q));
-    note s = use (lem_successor_in_omega [n]) o;
-    show Succ(n) in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} by bwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [Succ(n)]) (andI (in_set s) (andI s (orI2 {Succ(n) = set0} (exI {exists i. i in omega /\ Succ(n) = Succ(i)} [n] (andI o (refl [Succ(n)]))))));
+    note s = lem_successor_in_omega [n] o;
+    show Succ(n) in {n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))} by bwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [Succ(n)]) (andI (in_set s) (andI s (orI2 (exI [n] (andI o (refl [Succ(n)]))))));
   qed;
-  show m = set0 \/ (exists i. i in omega /\ m = Succ(i)) by andE2 (andE2 (fwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [m]) (subE (use (use (lem_omega_induction [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}]) a) b) h)));
+  show m = set0 \/ (exists i. i in omega /\ m = Succ(i)) by andE2 (andE2 (fwd (compr [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] [m]) (subE (lem_omega_induction [{n | n in omega /\ (n = set0 \/ (exists i. i in omega /\ n = Succ(i)))}] a b) h)));
 qed;
 
 lemma lem_below_two : forall j. j in set2 --> j = set0 \/ j = set1
@@ -74,7 +74,7 @@ qed;
 lemma lem_member_in_successor_all : forall i x. x in i --> x in Succ(i)
 proof
   take i x; assume h : x in i;
-  show x in Succ(i) by use (lem_member_in_successor [x, i]) h;
+  show x in Succ(i) by lem_member_in_successor [x, i] h;
 qed;
 
 lemma lem_successor_monotone : forall i c. c in omega --> (i in c --> Succ(i) in Succ(c)) /\ (Succ(i) in Succ(c) --> i in c)
@@ -82,37 +82,37 @@ proof
   take i c; assume h : c in omega;
   have a : i in c --> Succ(i) in Succ(c) proof
     assume m : i in c;
-    note io = use (use (lem_omega_member [i, c]) h) m;
-    note so = use (lem_successor_in_omega [c]) h;
+    note io = lem_omega_member [i, c] h m;
+    note so = lem_successor_in_omega [c] h;
     have d : Succ(c) c= Succ(i) --> Succ(i) in Succ(c) proof
       assume q : Succ(c) c= Succ(i);
-      have k : c in Succ(i) by subE q (use (lem_successor_member [c]) (in_set h));
+      have k : c in Succ(i) by subE q (lem_successor_member [c] (in_set h));
       have d1 : c in i --> Succ(i) in Succ(c) proof
         assume r : c in i;
-        show Succ(i) in Succ(c) by botE (use (use (use (lem_no_cycle [i, c]) h) m) r);
+        show Succ(i) in Succ(c) by botE (lem_no_cycle [i, c] h m r);
       qed;
       have d2 : c = i --> Succ(i) in Succ(c) proof
         assume r : c = i;
         have g : i in i by rewrite [r] m;
         show Succ(i) in Succ(c) by botE (negE (thm_not_in_self [i]) g);
       qed;
-      show Succ(i) in Succ(c) by orE (use (lem_successor_cases [c, i]) k) d1 d2;
+      show Succ(i) in Succ(c) by orE (lem_successor_cases [c, i] k) d1 d2;
     qed;
-    show Succ(i) in Succ(c) by orE (use (inst (use (lem_on_omega_compare [Succ(c)]) (use (lem_ordinal_from_omega [Succ(c)]) so)) [Succ(i)]) (use (lem_successor_in_omega [i]) io)) (id {Succ(i) in Succ(c)}) d;
+    show Succ(i) in Succ(c) by orE (lem_on_omega_compare [Succ(c)] (lem_ordinal_from_omega [Succ(c)] so) [Succ(i)] (lem_successor_in_omega [i] io)) (id {Succ(i) in Succ(c)}) d;
   qed;
   have b : Succ(i) in Succ(c) --> i in c proof
     assume m : Succ(i) in Succ(c);
-    note is = use (HeredityAx [i, Succ(i)]) (andI (subI (lem_member_in_successor_all [i])) (in_set m));
-    note k = use (lem_successor_member [i]) is;
+    note is = HeredityAx [i, Succ(i)] (andI (subI (lem_member_in_successor_all [i])) (in_set m));
+    note k = lem_successor_member [i] is;
     have d1 : Succ(i) in c --> i in c proof
       assume q : Succ(i) in c;
-      show i in c by use (use (use (lem_omega_member_transitive [i, Succ(i), c]) h) q) k;
+      show i in c by lem_omega_member_transitive [i, Succ(i), c] h q k;
     qed;
     have d2 : Succ(i) = c --> i in c proof
       assume q : Succ(i) = c;
       show i in c by rewrite [q] k;
     qed;
-    show i in c by orE (use (lem_successor_cases [Succ(i), c]) m) d1 d2;
+    show i in c by orE (lem_successor_cases [Succ(i), c] m) d1 d2;
   qed;
   show (i in c --> Succ(i) in Succ(c)) /\ (Succ(i) in Succ(c) --> i in c) by andI a b;
 qed;
@@ -122,28 +122,28 @@ lemma lem_shift_cases : forall i l. (i, l) in ShiftMap --> i in omega /\ ((i in 
 proof
   take i l; assume h : (i, l) in ShiftMap;
   obtain a b where q : (i, l) = (a, b) /\ (a in omega /\ ((a in set2 /\ b = a) \/ (~(a in set2) /\ b = Succ(a)))) by andE2 (fwd (elem def_shift_map [] [(i, l)]) h);
-  note e = use (thm_dunaev_opair_injective [i, l, a, b]) (andE1 q);
+  note e = thm_dunaev_opair_injective [i, l, a, b] (andE1 q);
   show i in omega /\ ((i in set2 /\ l = i) \/ (~(i in set2) /\ l = Succ(i))) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
 qed;
 
 lemma lem_shift_pair : forall i l. i in omega --> l set --> (i in set2 /\ l = i) \/ (~(i in set2) /\ l = Succ(i)) --> (i, l) in ShiftMap
 proof
   take i l; assume h : i in omega; assume s : l set; assume c : (i in set2 /\ l = i) \/ (~(i in set2) /\ l = Succ(i));
-  have t : (i, l) set by use (lem_dunaev_pair_set [i, l]) (andI (in_set h) s);
-  show (i, l) in ShiftMap by bwd (elem def_shift_map [] [(i, l)]) (andI t (exI { exists j k. (i, l) = (j, k) /\ (j in omega /\ ((j in set2 /\ k = j) \/ (~(j in set2) /\ k = Succ(j))))} [i] (exI {exists k. (i, l) = (i, k) /\ (i in omega /\ ((i in set2 /\ k = i) \/ (~(i in set2) /\ k = Succ(i))))} [l] (andI (refl [(i, l)]) (andI h c)))));
+  have t : (i, l) set by lem_dunaev_pair_set [i, l] (andI (in_set h) s);
+  show (i, l) in ShiftMap by bwd (elem def_shift_map [] [(i, l)]) (andI t (exI [i] (exI [l] (andI (refl [(i, l)]) (andI h c)))));
 qed;
 
 lemma lem_shift_end : forall i. i in set2 --> (i, i) in ShiftMap
 proof
   take i; assume h : i in set2;
-  note o = use (use (lem_omega_member [i, set2]) (andE3 lem_two_members)) h;
-  show (i, i) in ShiftMap by use (use (use (lem_shift_pair [i, i]) o) (in_set h)) (orI1 {~(i in set2) /\ i = Succ(i)} (andI h (refl [i])));
+  note o = lem_omega_member [i, set2] (andE3 lem_two_members) h;
+  show (i, i) in ShiftMap by lem_shift_pair [i, i] o (in_set h) (orI1 {~(i in set2) /\ i = Succ(i)} (andI h (refl [i])));
 qed;
 
 lemma lem_shift_direction : forall i. i in omega --> ~(i in set2) --> (i, Succ(i)) in ShiftMap
 proof
   take i; assume o : i in omega; assume h : ~(i in set2);
-  show (i, Succ(i)) in ShiftMap by use (use (use (lem_shift_pair [i, Succ(i)]) o) (in_set (use (lem_successor_in_omega [i]) o))) (orI2 {i in set2 /\ Succ(i) = i} (andI h (refl [Succ(i)])));
+  show (i, Succ(i)) in ShiftMap by lem_shift_pair [i, Succ(i)] o (in_set (lem_successor_in_omega [i] o)) (orI2 {i in set2 /\ Succ(i) = i} (andI h (refl [Succ(i)])));
 qed;
 
 lemma lem_shift_in_substitutions : ShiftMap in M
@@ -158,26 +158,26 @@ proof
     qed;
     have c2 : ~(a in set2) /\ b = Succ(a) --> b in omega proof
       assume k : ~(a in set2) /\ b = Succ(a);
-      show b in omega by rewrite [eqSym (andE2 k)] (use (lem_successor_in_omega [a]) (andE1 (andE2 r)));
+      show b in omega by rewrite [eqSym (andE2 k)] (lem_successor_in_omega [a] (andE1 (andE2 r)));
     qed;
-    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI { exists u v. z = (u, v) /\ (u in omega /\ v in omega)} [a] (exI {exists v. z = (a, v) /\ (a in omega /\ v in omega)} [b] (andI (andE1 r) (andI (andE1 (andE2 r)) (orE (andE2 (andE2 r)) c1 c2))));
+    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI [a] (exI [b] (andI (andE1 r) (andI (andE1 (andE2 r)) (orE (andE2 (andE2 r)) c1 c2))));
   qed;
   have t : forall x. x in omega --> exists y. (x, y) in ShiftMap proof
     take x; assume m : x in omega;
     have c1 : x in set2 --> exists y. (x, y) in ShiftMap proof
       assume k : x in set2;
-      show exists y. (x, y) in ShiftMap by exI {exists y. (x, y) in ShiftMap} [x] (use (lem_shift_end [x]) k);
+      show exists y. (x, y) in ShiftMap by exI [x] (lem_shift_end [x] k);
     qed;
     have c2 : ~(x in set2) --> exists y. (x, y) in ShiftMap proof
       assume k : ~(x in set2);
-      show exists y. (x, y) in ShiftMap by exI {exists y. (x, y) in ShiftMap} [Succ(x)] (use (use (lem_shift_direction [x]) m) k);
+      show exists y. (x, y) in ShiftMap by exI [Succ(x)] (lem_shift_direction [x] m k);
     qed;
     show exists y. (x, y) in ShiftMap by cases c1 c2;
   qed;
   have u : forall x y z. (x, y) in ShiftMap /\ (x, z) in ShiftMap --> y = z proof
     take x y z; assume m : (x, y) in ShiftMap /\ (x, z) in ShiftMap;
-    note a = andE2 (use (lem_shift_cases [x, y]) (andE1 m));
-    note b = andE2 (use (lem_shift_cases [x, z]) (andE2 m));
+    note a = andE2 (lem_shift_cases [x, y] (andE1 m));
+    note b = andE2 (lem_shift_cases [x, z] (andE2 m));
     have c1 : x in set2 /\ y = x --> y = z proof
       assume k : x in set2 /\ y = x;
       have d1 : x in set2 /\ z = x --> y = z proof
@@ -204,22 +204,22 @@ proof
     qed;
     show y = z by orE a c1 c2;
   qed;
-  have a : ShiftMap in Arrow(omega, omega) by use (use (use (use (lem_arrow_from_pairs [omega, omega, ShiftMap]) (in_set thm_omega_in_ordinals)) p) t) (bwd (unfold def_single_valued [ShiftMap]) u);
-  show ShiftMap in M by use (use (use (lem_substitution_from_parts [ShiftMap]) a) (use (lem_shift_end [set0]) (andE1 tw))) (use (lem_shift_end [set1]) (andE2 tw));
+  have a : ShiftMap in Arrow(omega, omega) by lem_arrow_from_pairs [omega, omega, ShiftMap] (in_set thm_omega_in_ordinals) p t (bwd (unfold def_single_valued [ShiftMap]) u);
+  show ShiftMap in M by lem_substitution_from_parts [ShiftMap] a (lem_shift_end [set0] (andE1 tw)) (lem_shift_end [set1] (andE2 tw));
 qed;
 
 lemma lem_shift_clash : forall i l k. i in set2 /\ k = i --> ~(l in set2) /\ k = Succ(l) --> l in omega --> Bot
 proof
   take i l k; assume a : i in set2 /\ k = i; assume b : ~(l in set2) /\ k = Succ(l); assume o : l in omega;
   have e : Succ(l) in set2 by rewrite [eqTrans (eqSym (andE2 a)) (andE2 b)] (andE1 a);
-  show Bot by negE (andE1 b) (use (use (use (lem_omega_member_transitive [l, Succ(l), set2]) (andE3 lem_two_members)) e) (use (lem_successor_member [l]) (in_set o)));
+  show Bot by negE (andE1 b) (lem_omega_member_transitive [l, Succ(l), set2] (andE3 lem_two_members) e (lem_successor_member [l] (in_set o)));
 qed;
 
 lemma lem_shift_injective : forall i l k. (i, k) in ShiftMap --> (l, k) in ShiftMap --> i = l
 proof
   take i l k; assume h : (i, k) in ShiftMap; assume m : (l, k) in ShiftMap;
-  note a = use (lem_shift_cases [i, k]) h;
-  note b = use (lem_shift_cases [l, k]) m;
+  note a = lem_shift_cases [i, k] h;
+  note b = lem_shift_cases [l, k] m;
   have c1 : i in set2 /\ k = i --> i = l proof
     assume p : i in set2 /\ k = i;
     have d1 : l in set2 /\ k = l --> i = l proof
@@ -228,7 +228,7 @@ proof
     qed;
     have d2 : ~(l in set2) /\ k = Succ(l) --> i = l proof
       assume q : ~(l in set2) /\ k = Succ(l);
-      show i = l by botE (use (use (use (lem_shift_clash [i, l, k]) p) q) (andE1 b));
+      show i = l by botE (lem_shift_clash [i, l, k] p q (andE1 b));
     qed;
     show i = l by orE (andE2 b) d1 d2;
   qed;
@@ -236,11 +236,11 @@ proof
     assume p : ~(i in set2) /\ k = Succ(i);
     have d1 : l in set2 /\ k = l --> i = l proof
       assume q : l in set2 /\ k = l;
-      show i = l by botE (use (use (use (lem_shift_clash [l, i, k]) q) p) (andE1 a));
+      show i = l by botE (lem_shift_clash [l, i, k] q p (andE1 a));
     qed;
     have d2 : ~(l in set2) /\ k = Succ(l) --> i = l proof
       assume q : ~(l in set2) /\ k = Succ(l);
-      show i = l by use (use (use (lem_successor_injective [i, l]) (andE1 a)) (andE1 b)) (eqTrans (eqSym (andE2 p)) (andE2 q));
+      show i = l by lem_successor_injective [i, l] (andE1 a) (andE1 b) (eqTrans (eqSym (andE2 p)) (andE2 q));
     qed;
     show i = l by orE (andE2 b) d1 d2;
   qed;
@@ -250,7 +250,7 @@ qed;
 lemma lem_shift_misses_two : forall i. (i, set2) in ShiftMap --> Bot
 proof
   take i; assume h : (i, set2) in ShiftMap;
-  note a = use (lem_shift_cases [i, set2]) h;
+  note a = lem_shift_cases [i, set2] h;
   have c1 : i in set2 /\ set2 = i --> Bot proof
     assume p : i in set2 /\ set2 = i;
     have q : i in i by rewrite [andE2 p] (andE1 p);
@@ -258,7 +258,7 @@ proof
   qed;
   have c2 : ~(i in set2) /\ set2 = Succ(i) --> Bot proof
     assume p : ~(i in set2) /\ set2 = Succ(i);
-    have q : i in set2 by rewrite [eqSym (andE2 p)] (use (lem_successor_member [i]) (in_set (andE1 a)));
+    have q : i in set2 by rewrite [eqSym (andE2 p)] (lem_successor_member [i] (in_set (andE1 a)));
     show Bot by negE (andE1 p) q;
   qed;
   show Bot by orE (andE2 a) c1 c2;
@@ -270,7 +270,7 @@ proof
   take k; assume h : k in omega;
   have a : k in set2 --> k = set2 \/ (exists i. (i, k) in ShiftMap) proof
     assume m : k in set2;
-    show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI2 {k = set2} (exI {exists i. (i, k) in ShiftMap} [k] (use (lem_shift_end [k]) m));
+    show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI2 (exI [k] (lem_shift_end [k] m));
   qed;
   have b : ~(k in set2) --> k = set2 \/ (exists i. (i, k) in ShiftMap) proof
     assume m : ~(k in set2);
@@ -287,7 +287,7 @@ proof
         have d0 : l = set0 --> k = set2 \/ (exists i. (i, k) in ShiftMap) proof
           assume u : l = set0;
           have zo : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0])));
-          have v : Succ(set0) in Succ(set1) by use (andE1 (use (lem_successor_monotone [set0, set1]) (andE2 lem_numerals_in_omega))) zo;
+          have v : Succ(set0) in Succ(set1) by use (andE1 (lem_successor_monotone [set0, set1] (andE2 lem_numerals_in_omega))) zo;
           have w : Succ(l) in set2 by rewrite [eqSym u, eqSym (unfold def_set2 [])] v;
           have w2 : k in set2 by rewrite [eqSym (andE2 q)] w;
           show k = set2 \/ (exists i. (i, k) in ShiftMap) by botE (negE m w2);
@@ -295,18 +295,18 @@ proof
         have d1 : l = set1 --> k = set2 \/ (exists i. (i, k) in ShiftMap) proof
           assume u : l = set1;
           have v : k = Succ(set1) by rewrite [u] (andE2 q);
-          show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI1 {exists i. (i, k) in ShiftMap} (eqTrans v (eqSym (unfold def_set2 [])));
+          show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI1 (eqTrans v (eqSym (unfold def_set2 [])));
         qed;
-        show k = set2 \/ (exists i. (i, k) in ShiftMap) by orE (use (lem_below_two [l]) r) d0 d1;
+        show k = set2 \/ (exists i. (i, k) in ShiftMap) by orE (lem_below_two [l] r) d0 d1;
       qed;
       have c2 : ~(l in set2) --> k = set2 \/ (exists i. (i, k) in ShiftMap) proof
         assume r : ~(l in set2);
-        have v : (l, k) in ShiftMap by rewrite [eqSym (andE2 q)] (use (use (lem_shift_direction [l]) (andE1 q)) r);
-        show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI2 {k = set2} (exI {exists i. (i, k) in ShiftMap} [l] v);
+        have v : (l, k) in ShiftMap by rewrite [eqSym (andE2 q)] (lem_shift_direction [l] (andE1 q) r);
+        show k = set2 \/ (exists i. (i, k) in ShiftMap) by orI2 (exI [l] v);
       qed;
       show k = set2 \/ (exists i. (i, k) in ShiftMap) by cases c1 c2;
     qed;
-    show k = set2 \/ (exists i. (i, k) in ShiftMap) by orE (use (lem_omega_cases [k]) h) b0 b1;
+    show k = set2 \/ (exists i. (i, k) in ShiftMap) by orE (lem_omega_cases [k] h) b0 b1;
   qed;
   show k = set2 \/ (exists i. (i, k) in ShiftMap) by cases a b;
 qed;
@@ -316,21 +316,21 @@ lemma lem_prepend_cases : forall v s i l. (i, l) in Prepend(v, s) --> (i = set2 
 proof
   take v s c d; assume h : (c, d) in Prepend(v, s);
   obtain a b where q : (c, d) = (a, b) /\ ((a = set2 /\ b = v) \/ (exists i. (i, a) in ShiftMap /\ (i, b) in s)) by andE2 (fwd (elem def_prepend [v, s] [(c, d)]) h);
-  note e = use (thm_dunaev_opair_injective [c, d, a, b]) (andE1 q);
+  note e = thm_dunaev_opair_injective [c, d, a, b] (andE1 q);
   show (c = set2 /\ d = v) \/ (exists k0. (k0, c) in ShiftMap /\ (k0, d) in s) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
 qed;
 
 lemma lem_prepend_pair : forall v s c d. (c, d) set --> (c = set2 /\ d = v) \/ (exists i. (i, c) in ShiftMap /\ (i, d) in s) --> (c, d) in Prepend(v, s)
 proof
   take v s c d; assume t : (c, d) set; assume h : (c = set2 /\ d = v) \/ (exists i. (i, c) in ShiftMap /\ (i, d) in s);
-  show (c, d) in Prepend(v, s) by bwd (elem def_prepend [v, s] [(c, d)]) (andI t (exI { exists j k. (c, d) = (j, k) /\ ((j = set2 /\ k = v) \/ (exists i. (i, j) in ShiftMap /\ (i, k) in s))} [c] (exI {exists k. (c, d) = (c, k) /\ ((c = set2 /\ k = v) \/ (exists i. (i, c) in ShiftMap /\ (i, k) in s))} [d] (andI (refl [(c, d)]) h))));
+  show (c, d) in Prepend(v, s) by bwd (elem def_prepend [v, s] [(c, d)]) (andI t (exI [c] (exI [d] (andI (refl [(c, d)]) h))));
 qed;
 
 lemma lem_prepend_two : forall v s. v set --> (set2, v) in Prepend(v, s)
 proof
   take v s; assume h : v set;
-  have t : (set2, v) set by use (lem_dunaev_pair_set [set2, v]) (andI (in_set (andE3 lem_two_members)) h);
-  show (set2, v) in Prepend(v, s) by use (use (lem_prepend_pair [v, s, set2, v]) t) (orI1 {exists i. (i, set2) in ShiftMap /\ (i, v) in s} (andI (refl [set2]) (refl [v])));
+  have t : (set2, v) set by lem_dunaev_pair_set [set2, v] (andI (in_set (andE3 lem_two_members)) h);
+  show (set2, v) in Prepend(v, s) by lem_prepend_pair [v, s, set2, v] t (orI1 {exists i. (i, set2) in ShiftMap /\ (i, v) in s} (andI (refl [set2]) (refl [v])));
 qed;
 
 lemma lem_prepend_shifted : forall v s a c d. (a, c) in ShiftMap --> (a, d) in s --> (c, d) in Prepend(v, s)
@@ -338,14 +338,14 @@ proof
   take v s a c d; assume h : (a, c) in ShiftMap; assume m : (a, d) in s;
   note p = fwd (lem_dunaev_pair_set_iff [a, c]) (in_set h);
   note q = fwd (lem_dunaev_pair_set_iff [a, d]) (in_set m);
-  show (c, d) in Prepend(v, s) by use (use (lem_prepend_pair [v, s, c, d]) (use (lem_dunaev_pair_set [c, d]) (andI (andE2 p) (andE2 q)))) (orI2 {c = set2 /\ d = v} (exI {exists i. (i, c) in ShiftMap /\ (i, d) in s} [a] (andI h m)));
+  show (c, d) in Prepend(v, s) by lem_prepend_pair [v, s, c, d] (lem_dunaev_pair_set [c, d] (andI (andE2 p) (andE2 q))) (orI2 {c = set2 /\ d = v} (exI {exists i. (i, c) in ShiftMap /\ (i, d) in s} [a] (andI h m)));
 qed;
 
 # Prepend(v, s) is a substitution; its value at the direction of the path is v, and after the shift it is s.
 lemma thm_prepend_in_substitutions : forall c s. c in omega --> s in M --> Prepend(c, s) in M
 proof
   take c s; assume hv : c in omega; assume hs : s in M;
-  note sp = use (lem_substitution_parts [s]) hs;
+  note sp = lem_substitution_parts [s] hs;
   have p : forall z. z in Prepend(c, s) --> exists u v. z = (u, v) /\ (u in omega /\ v in omega) proof
     take z; assume m : z in Prepend(c, s);
     obtain a b where r : z = (a, b) /\ ((a = set2 /\ b = c) \/ (exists i. (i, a) in ShiftMap /\ (i, b) in s)) by andE2 (fwd (elem def_prepend [c, s] [z]) m);
@@ -358,32 +358,32 @@ proof
     have c2 : (exists i. (i, a) in ShiftMap /\ (i, b) in s) --> a in omega /\ b in omega proof
       assume k : exists i. (i, a) in ShiftMap /\ (i, b) in s;
       obtain j where q : (j, a) in ShiftMap /\ (j, b) in s by k;
-      note k1 = use (use (lem_arrow_pair [omega, omega, ShiftMap, j, a]) (andE1 (use (lem_substitution_parts [ShiftMap]) lem_shift_in_substitutions))) (andE1 q);
-      note k2 = use (use (lem_arrow_pair [omega, omega, s, j, b]) (andE1 sp)) (andE2 q);
+      note k1 = lem_arrow_pair [omega, omega, ShiftMap, j, a] (andE1 (lem_substitution_parts [ShiftMap] lem_shift_in_substitutions)) (andE1 q);
+      note k2 = lem_arrow_pair [omega, omega, s, j, b] (andE1 sp) (andE2 q);
       show a in omega /\ b in omega by andI (andE2 k1) (andE2 k2);
     qed;
-    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI { exists u v. z = (u, v) /\ (u in omega /\ v in omega)} [a] (exI {exists v. z = (a, v) /\ (a in omega /\ v in omega)} [b] (andI (andE1 r) (orE (andE2 r) c1 c2)));
+    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI [a] (exI [b] (andI (andE1 r) (orE (andE2 r) c1 c2)));
   qed;
   have t : forall x. x in omega --> exists y. (x, y) in Prepend(c, s) proof
     take x; assume m : x in omega;
     have c1 : x = set2 --> exists y. (x, y) in Prepend(c, s) proof
       assume k : x = set2;
-      have q : (x, c) in Prepend(c, s) by rewrite [k] (use (lem_prepend_two [c, s]) (in_set hv));
-      show exists y. (x, y) in Prepend(c, s) by exI {exists y. (x, y) in Prepend(c, s)} [c] q;
+      have q : (x, c) in Prepend(c, s) by rewrite [k] (lem_prepend_two [c, s] (in_set hv));
+      show exists y. (x, y) in Prepend(c, s) by exI [c] q;
     qed;
     have c2 : (exists i. (i, x) in ShiftMap) --> exists y. (x, y) in Prepend(c, s) proof
       assume k : exists i. (i, x) in ShiftMap;
       obtain j where q : (j, x) in ShiftMap by k;
-      note o = andE1 (use (lem_shift_cases [j, x]) q);
-      note r = use (use (lem_arrow_value_pair [omega, omega, s, j]) (andE1 sp)) o;
-      show exists y. (x, y) in Prepend(c, s) by exI {exists y. (x, y) in Prepend(c, s)} [s(j)] (use (use (lem_prepend_shifted [c, s, j, x, s(j)]) q) r);
+      note o = andE1 (lem_shift_cases [j, x] q);
+      note r = lem_arrow_value_pair [omega, omega, s, j] (andE1 sp) o;
+      show exists y. (x, y) in Prepend(c, s) by exI [s(j)] (lem_prepend_shifted [c, s, j, x, s(j)] q r);
     qed;
-    show exists y. (x, y) in Prepend(c, s) by orE (use (lem_shift_covers [x]) m) c1 c2;
+    show exists y. (x, y) in Prepend(c, s) by orE (lem_shift_covers [x] m) c1 c2;
   qed;
   have u : forall x y z. (x, y) in Prepend(c, s) /\ (x, z) in Prepend(c, s) --> y = z proof
     take x y z; assume m : (x, y) in Prepend(c, s) /\ (x, z) in Prepend(c, s);
-    note a = use (lem_prepend_cases [c, s, x, y]) (andE1 m);
-    note b = use (lem_prepend_cases [c, s, x, z]) (andE2 m);
+    note a = lem_prepend_cases [c, s, x, y] (andE1 m);
+    note b = lem_prepend_cases [c, s, x, z] (andE2 m);
     have c1 : x = set2 /\ y = c --> y = z proof
       assume k : x = set2 /\ y = c;
       have d1 : x = set2 /\ z = c --> y = z proof
@@ -394,7 +394,7 @@ proof
         assume l : exists k0. (k0, x) in ShiftMap /\ (k0, z) in s;
         obtain j where q : (j, x) in ShiftMap /\ (j, z) in s by l;
         have r : (j, set2) in ShiftMap by rewrite [eqSym (andE1 k)] (andE1 q);
-        show y = z by botE (use (lem_shift_misses_two [j]) r);
+        show y = z by botE (lem_shift_misses_two [j] r);
       qed;
       show y = z by orE b d1 d2;
     qed;
@@ -404,71 +404,71 @@ proof
       have d1 : x = set2 /\ z = c --> y = z proof
         assume l : x = set2 /\ z = c;
         have r : (j, set2) in ShiftMap by rewrite [eqSym (andE1 l)] (andE1 q);
-        show y = z by botE (use (lem_shift_misses_two [j]) r);
+        show y = z by botE (lem_shift_misses_two [j] r);
       qed;
       have d2 : (exists k0. (k0, x) in ShiftMap /\ (k0, z) in s) --> y = z proof
         assume l : exists k0. (k0, x) in ShiftMap /\ (k0, z) in s;
         obtain i where r : (i, x) in ShiftMap /\ (i, z) in s by l;
-        note e = use (use (lem_shift_injective [j, i, x]) (andE1 q)) (andE1 r);
+        note e = lem_shift_injective [j, i, x] (andE1 q) (andE1 r);
         have q2 : (i, y) in s by rewrite [eqSym e] (andE2 q);
-        show y = z by use (use (use (lem_substitution_values [s, i, y, z]) hs) q2) (andE2 r);
+        show y = z by lem_substitution_values [s, i, y, z] hs q2 (andE2 r);
       qed;
       show y = z by orE b d1 d2;
     qed;
     show y = z by orE a c1 c2;
   qed;
-  have a : Prepend(c, s) in Arrow(omega, omega) by use (use (use (use (lem_arrow_from_pairs [omega, omega, Prepend(c, s)]) (in_set thm_omega_in_ordinals)) p) t) (bwd (unfold def_single_valued [Prepend(c, s)]) u);
+  have a : Prepend(c, s) in Arrow(omega, omega) by lem_arrow_from_pairs [omega, omega, Prepend(c, s)] (in_set thm_omega_in_ordinals) p t (bwd (unfold def_single_valued [Prepend(c, s)]) u);
   note tw = lem_two_members;
-  show Prepend(c, s) in M by use (use (use (lem_substitution_from_parts [Prepend(c, s)]) a) (use (use (lem_prepend_shifted [c, s, set0, set0, set0]) (use (lem_shift_end [set0]) (andE1 tw))) (andE2 sp))) (use (use (lem_prepend_shifted [c, s, set1, set1, set1]) (use (lem_shift_end [set1]) (andE2 tw))) (andE3 sp));
+  show Prepend(c, s) in M by lem_substitution_from_parts [Prepend(c, s)] a (lem_prepend_shifted [c, s, set0, set0, set0] (lem_shift_end [set0] (andE1 tw)) (andE2 sp)) (lem_prepend_shifted [c, s, set1, set1, set1] (lem_shift_end [set1] (andE2 tw)) (andE3 sp));
 qed;
 
 # s consists of its value at the direction of the path and of the rest, Then(ShiftMap, s).
 lemma thm_prepend_eta : forall v s. s in M --> (set2, v) in s --> s = Prepend(v, Then(ShiftMap, s))
 proof
   take v s; assume hs : s in M; assume h : (set2, v) in s;
-  note pr = use (use (lem_arrow_pair [omega, omega, s, set2, v]) (andE1 (use (lem_substitution_parts [s]) hs))) h;
-  note tm = use (use (thm_substitution_composition [ShiftMap, s]) lem_shift_in_substitutions) hs;
-  note pm = use (use (thm_prepend_in_substitutions [v, Then(ShiftMap, s)]) (andE2 pr)) tm;
+  note pr = lem_arrow_pair [omega, omega, s, set2, v] (andE1 (lem_substitution_parts [s] hs)) h;
+  note tm = thm_substitution_composition [ShiftMap, s] lem_shift_in_substitutions hs;
+  note pm = thm_prepend_in_substitutions [v, Then(ShiftMap, s)] (andE2 pr) tm;
   have i : forall x y. (x, y) in s --> (x, y) in Prepend(v, Then(ShiftMap, s)) proof
     take x y; assume m : (x, y) in s;
-    note o = andE1 (use (use (lem_arrow_pair [omega, omega, s, x, y]) (andE1 (use (lem_substitution_parts [s]) hs))) m);
+    note o = andE1 (lem_arrow_pair [omega, omega, s, x, y] (andE1 (lem_substitution_parts [s] hs)) m);
     have c1 : x = set2 --> (x, y) in Prepend(v, Then(ShiftMap, s)) proof
       assume e : x = set2;
       have m2 : (set2, y) in s by rewrite [eqSym e] m;
-      note f = use (use (use (lem_substitution_values [s, set2, y, v]) hs) m2) h;
-      show (x, y) in Prepend(v, Then(ShiftMap, s)) by rewrite [e, f] (use (lem_prepend_two [v, Then(ShiftMap, s)]) (in_set (andE2 pr)));
+      note f = lem_substitution_values [s, set2, y, v] hs m2 h;
+      show (x, y) in Prepend(v, Then(ShiftMap, s)) by rewrite [e, f] (lem_prepend_two [v, Then(ShiftMap, s)] (in_set (andE2 pr)));
     qed;
     have c2 : (exists i. (i, x) in ShiftMap) --> (x, y) in Prepend(v, Then(ShiftMap, s)) proof
       assume k : exists i. (i, x) in ShiftMap;
       obtain j where q : (j, x) in ShiftMap by k;
-      show (x, y) in Prepend(v, Then(ShiftMap, s)) by use (use (lem_prepend_shifted [v, Then(ShiftMap, s), j, x, y]) q) (use (use (lem_composition_pair [ShiftMap, s, j, x, y]) q) m);
+      show (x, y) in Prepend(v, Then(ShiftMap, s)) by lem_prepend_shifted [v, Then(ShiftMap, s), j, x, y] q (lem_composition_pair [ShiftMap, s, j, x, y] q m);
     qed;
-    show (x, y) in Prepend(v, Then(ShiftMap, s)) by orE (use (lem_shift_covers [x]) o) c1 c2;
+    show (x, y) in Prepend(v, Then(ShiftMap, s)) by orE (lem_shift_covers [x] o) c1 c2;
   qed;
-  show s = Prepend(v, Then(ShiftMap, s)) by use (use (use (lem_substitution_sub_equal [s, Prepend(v, Then(ShiftMap, s))]) hs) pm) i;
+  show s = Prepend(v, Then(ShiftMap, s)) by lem_substitution_sub_equal [s, Prepend(v, Then(ShiftMap, s))] hs pm i;
 qed;
 
 lemma thm_shift_prepend : forall v s. v in omega --> s in M --> Then(ShiftMap, Prepend(v, s)) = s
 proof
   take v s; assume hv : v in omega; assume hs : s in M;
   note sm = lem_shift_in_substitutions;
-  note pm = use (use (thm_prepend_in_substitutions [v, s]) hv) hs;
+  note pm = thm_prepend_in_substitutions [v, s] hv hs;
   have i : forall x y. (x, y) in s --> (x, y) in Then(ShiftMap, Prepend(v, s)) proof
     take x y; assume m : (x, y) in s;
-    note o = andE1 (use (use (lem_arrow_pair [omega, omega, s, x, y]) (andE1 (use (lem_substitution_parts [s]) hs))) m);
-    note q = use (use (lem_arrow_value_pair [omega, omega, ShiftMap, x]) (andE1 (use (lem_substitution_parts [ShiftMap]) sm))) o;
-    show (x, y) in Then(ShiftMap, Prepend(v, s)) by use (use (lem_composition_pair [ShiftMap, Prepend(v, s), x, (ShiftMap)(x), y]) q) (use (use (lem_prepend_shifted [v, s, x, (ShiftMap)(x), y]) q) m);
+    note o = andE1 (lem_arrow_pair [omega, omega, s, x, y] (andE1 (lem_substitution_parts [s] hs)) m);
+    note q = lem_arrow_value_pair [omega, omega, ShiftMap, x] (andE1 (lem_substitution_parts [ShiftMap] sm)) o;
+    show (x, y) in Then(ShiftMap, Prepend(v, s)) by lem_composition_pair [ShiftMap, Prepend(v, s), x, (ShiftMap)(x), y] q (lem_prepend_shifted [v, s, x, (ShiftMap)(x), y] q m);
   qed;
-  show Then(ShiftMap, Prepend(v, s)) = s by eqSym (use (use (use (lem_substitution_sub_equal [s, Then(ShiftMap, Prepend(v, s))]) hs) (use (use (thm_substitution_composition [ShiftMap, Prepend(v, s)]) sm) pm)) i);
+  show Then(ShiftMap, Prepend(v, s)) = s by eqSym (lem_substitution_sub_equal [s, Then(ShiftMap, Prepend(v, s))] hs (thm_substitution_composition [ShiftMap, Prepend(v, s)] sm pm) i);
 qed;
 
 lemma thm_prepend_then : forall v l s t. v in omega --> s in M --> t in M --> (v, l) in t --> Then(Prepend(v, s), t) = Prepend(l, Then(s, t))
 proof
   take v l s t; assume hv : v in omega; assume hs : s in M; assume ht : t in M; assume h : (v, l) in t;
-  note pm = use (use (thm_prepend_in_substitutions [v, s]) hv) hs;
-  note cm = use (use (thm_substitution_composition [Prepend(v, s), t]) pm) ht;
-  note e = use (use (thm_prepend_eta [l, Then(Prepend(v, s), t)]) cm) (use (use (lem_composition_pair [Prepend(v, s), t, set2, v, l]) (use (lem_prepend_two [v, s]) (in_set hv))) h);
-  have f : Then(ShiftMap, Then(Prepend(v, s), t)) = Then(s, t) by rewrite [eqSym (use (use (thm_shift_prepend [v, s]) hv) hs)] (eqSym (thm_composition_associative [ShiftMap, Prepend(v, s), t]));
+  note pm = thm_prepend_in_substitutions [v, s] hv hs;
+  note cm = thm_substitution_composition [Prepend(v, s), t] pm ht;
+  note e = thm_prepend_eta [l, Then(Prepend(v, s), t)] cm (lem_composition_pair [Prepend(v, s), t, set2, v, l] (lem_prepend_two [v, s] (in_set hv)) h);
+  have f : Then(ShiftMap, Then(Prepend(v, s), t)) = Then(s, t) by rewrite [eqSym (thm_shift_prepend [v, s] hv hs)] (eqSym (thm_composition_associative [ShiftMap, Prepend(v, s), t]));
   show Then(Prepend(v, s), t) = Prepend(l, Then(s, t)) by rewrite [eqSym f] e;
 qed;
 
@@ -477,16 +477,16 @@ section "Paths";
 lemma thm_lifted_map_in_substitutions : forall s. s in M --> LiftedMap(s) in M
 proof
   take s; assume h : s in M;
-  show LiftedMap(s) in M by rewrite [unfold def_lifted_map [s]] (use (use (thm_prepend_in_substitutions [set2, Then(s, ShiftMap)]) (andE3 lem_two_members)) (use (use (thm_substitution_composition [s, ShiftMap]) h) lem_shift_in_substitutions));
+  show LiftedMap(s) in M by rewrite [unfold def_lifted_map [s]] (thm_prepend_in_substitutions [set2, Then(s, ShiftMap)] (andE3 lem_two_members) (thm_substitution_composition [s, ShiftMap] h lem_shift_in_substitutions));
 qed;
 
 lemma thm_lifted_map_prepend : forall v s t. v in omega --> s in M --> t in M --> Then(LiftedMap(s), Prepend(v, t)) = Prepend(v, Then(s, t))
 proof
   take v s t; assume hv : v in omega; assume hs : s in M; assume ht : t in M;
   note sm = lem_shift_in_substitutions;
-  note pm = use (use (thm_prepend_in_substitutions [v, t]) hv) ht;
-  note a = use (use (use (use (thm_prepend_then [set2, v, Then(s, ShiftMap), Prepend(v, t)]) (andE3 lem_two_members)) (use (use (thm_substitution_composition [s, ShiftMap]) hs) sm)) pm) (use (lem_prepend_two [v, t]) (in_set hv));
-  have b0 : Then(s, Then(ShiftMap, Prepend(v, t))) = Then(s, t) by rewrite [use (use (thm_shift_prepend [v, t]) hv) ht] (refl [Then(s, t)]);
+  note pm = thm_prepend_in_substitutions [v, t] hv ht;
+  note a = thm_prepend_then [set2, v, Then(s, ShiftMap), Prepend(v, t)] (andE3 lem_two_members) (thm_substitution_composition [s, ShiftMap] hs sm) pm (lem_prepend_two [v, t] (in_set hv));
+  have b0 : Then(s, Then(ShiftMap, Prepend(v, t))) = Then(s, t) by rewrite [thm_shift_prepend [v, t] hv ht] (refl [Then(s, t)]);
   note b = eqTrans (thm_composition_associative [s, ShiftMap, Prepend(v, t)]) b0;
   show Then(LiftedMap(s), Prepend(v, t)) = Prepend(v, Then(s, t)) by rewrite [unfold def_lifted_map [s], eqSym b] a;
 qed;
@@ -494,7 +494,7 @@ qed;
 lemma thm_lifted_map_then : forall s t. s in M --> t in M --> Then(LiftedMap(s), LiftedMap(t)) = LiftedMap(Then(s, t))
 proof
   take s t; assume hs : s in M; assume ht : t in M;
-  note a = use (use (use (thm_lifted_map_prepend [set2, s, Then(t, ShiftMap)]) (andE3 lem_two_members)) hs) (use (use (thm_substitution_composition [t, ShiftMap]) ht) lem_shift_in_substitutions);
+  note a = thm_lifted_map_prepend [set2, s, Then(t, ShiftMap)] (andE3 lem_two_members) hs (thm_substitution_composition [t, ShiftMap] ht lem_shift_in_substitutions);
   show Then(LiftedMap(s), LiftedMap(t)) = LiftedMap(Then(s, t)) by rewrite [unfold def_lifted_map [t], unfold def_lifted_map [Then(s, t)], thm_composition_associative [s, t, ShiftMap]] a;
 qed;
 
@@ -502,30 +502,30 @@ lemma thm_lifted_map_identity : LiftedMap(Id) = Id
 proof
   note im = lem_identity_in_substitutions;
   note sm = lem_shift_in_substitutions;
-  note a = use (use (thm_prepend_eta [set2, Id]) im) (use (lem_identity_pair [set2]) (andE3 lem_two_members));
-  have b : Then(ShiftMap, Id) = Then(Id, ShiftMap) by eqTrans (andE1 (use (thm_substitution_identity [ShiftMap]) sm)) (eqSym (andE2 (use (thm_substitution_identity [ShiftMap]) sm)));
+  note a = thm_prepend_eta [set2, Id] im (lem_identity_pair [set2] (andE3 lem_two_members));
+  have b : Then(ShiftMap, Id) = Then(Id, ShiftMap) by eqTrans (andE1 (thm_substitution_identity [ShiftMap] sm)) (eqSym (andE2 (thm_substitution_identity [ShiftMap] sm)));
   show LiftedMap(Id) = Id by rewrite [unfold def_lifted_map [Id], eqSym b] (eqSym a);
 qed;
 
 lemma thm_end_then : forall v l t. v in omega --> t in M --> (v, l) in t --> Then(AtEnd(v), t) = Prepend(l, t)
 proof
   take v l t; assume hv : v in omega; assume ht : t in M; assume h : (v, l) in t;
-  note a = use (use (use (use (thm_prepend_then [v, l, Id, t]) hv) lem_identity_in_substitutions) ht) h;
-  show Then(AtEnd(v), t) = Prepend(l, t) by rewrite [unfold def_at_end [v], eqSym (andE2 (use (thm_substitution_identity [t]) ht))] a;
+  note a = thm_prepend_then [v, l, Id, t] hv lem_identity_in_substitutions ht h;
+  show Then(AtEnd(v), t) = Prepend(l, t) by rewrite [unfold def_at_end [v], eqSym (andE2 (thm_substitution_identity [t] ht))] a;
 qed;
 
 lemma thm_lifted_map_end : forall v s. v in omega --> s in M --> Then(LiftedMap(s), AtEnd(v)) = Prepend(v, s)
 proof
   take v s; assume hv : v in omega; assume hs : s in M;
-  note a = use (use (use (thm_lifted_map_prepend [v, s, Id]) hv) hs) lem_identity_in_substitutions;
-  have b : Prepend(v, Then(s, Id)) = Prepend(v, s) by rewrite [andE1 (use (thm_substitution_identity [s]) hs)] (refl [Prepend(v, s)]);
+  note a = thm_lifted_map_prepend [v, s, Id] hv hs lem_identity_in_substitutions;
+  have b : Prepend(v, Then(s, Id)) = Prepend(v, s) by rewrite [andE1 (thm_substitution_identity [s] hs)] (refl [Prepend(v, s)]);
   show Then(LiftedMap(s), AtEnd(v)) = Prepend(v, s) by rewrite [unfold def_at_end [v]] (eqTrans a b);
 qed;
 
 lemma lem_end_in_substitutions : forall v. v in omega --> AtEnd(v) in M
 proof
   take v; assume hv : v in omega;
-  show AtEnd(v) in M by rewrite [unfold def_at_end [v]] (use (use (thm_prepend_in_substitutions [v, Id]) hv) lem_identity_in_substitutions);
+  show AtEnd(v) in M by rewrite [unfold def_at_end [v]] (thm_prepend_in_substitutions [v, Id] hv lem_identity_in_substitutions);
 qed;
 
 section "Sizes and boxes under the shift";
@@ -533,14 +533,14 @@ section "Sizes and boxes under the shift";
 lemma lem_two_below : forall n. n in CubeSizes --> set2 in Succ(n)
 proof
   take n; assume h : n in CubeSizes;
-  note p = use (lem_size_parts [n]) h;
-  show set2 in Succ(n) by rewrite [unfold def_set2 []] (use (andE1 (use (lem_successor_monotone [set1, n]) (andE1 p))) (andE3 p));
+  note p = lem_size_parts [n] h;
+  show set2 in Succ(n) by rewrite [unfold def_set2 []] (use (andE1 (lem_successor_monotone [set1, n] (andE1 p))) (andE3 p));
 qed;
 
 lemma lem_end_below : forall n j. n in CubeSizes --> j in set2 --> j in n
 proof
   take n j; assume h : n in CubeSizes; assume m : j in set2;
-  note p = use (lem_size_parts [n]) h;
+  note p = lem_size_parts [n] h;
   have a : j = set0 --> j in n proof
     assume e : j = set0;
     show j in n by rewrite [e] (andE2 p);
@@ -549,21 +549,21 @@ proof
     assume e : j = set1;
     show j in n by rewrite [e] (andE3 p);
   qed;
-  show j in n by orE (use (lem_below_two [j]) m) a b;
+  show j in n by orE (lem_below_two [j] m) a b;
 qed;
 
 lemma lem_shift_below : forall n i k. n in CubeSizes --> (i, k) in ShiftMap --> (i in n --> k in Succ(n)) /\ (k in Succ(n) --> i in n)
 proof
   take n i k; assume h : n in CubeSizes; assume m : (i, k) in ShiftMap;
-  note a = use (lem_shift_cases [i, k]) m;
-  note o = andE1 (use (lem_size_parts [n]) h);
-  note mono = use (lem_successor_monotone [i, n]) o;
+  note a = lem_shift_cases [i, k] m;
+  note o = andE1 (lem_size_parts [n] h);
+  note mono = lem_successor_monotone [i, n] o;
   have c1 : i in set2 /\ k = i --> (i in n --> k in Succ(n)) /\ (k in Succ(n) --> i in n) proof
     assume q : i in set2 /\ k = i;
-    note r = use (use (lem_end_below [n, i]) h) (andE1 q);
+    note r = lem_end_below [n, i] h (andE1 q);
     have x1 : i in n --> k in Succ(n) proof
       assume u : i in n;
-      show k in Succ(n) by rewrite [andE2 q] (use (lem_below_successor [i, n]) u);
+      show k in Succ(n) by rewrite [andE2 q] (lem_below_successor [i, n] u);
     qed;
     have x2 : k in Succ(n) --> i in n proof
       assume u : k in Succ(n);
@@ -582,21 +582,21 @@ lemma thm_shift_cut : forall n. n in CubeSizes --> Then(ShiftMap, Cut(Succ(n))) 
 proof
   take n; assume h : n in CubeSizes;
   note sm = lem_shift_in_substitutions;
-  note cn = use (lem_cut_in_substitutions [n]) h;
-  note cs = use (lem_cut_in_substitutions [Succ(n)]) (use (lem_successor_size [n]) h);
-  note m1 = use (use (thm_substitution_composition [Cut(n), ShiftMap]) cn) sm;
-  note m2 = use (use (thm_substitution_composition [ShiftMap, Cut(Succ(n))]) sm) cs;
+  note cn = lem_cut_in_substitutions [n] h;
+  note cs = lem_cut_in_substitutions [Succ(n)] (lem_successor_size [n] h);
+  note m1 = thm_substitution_composition [Cut(n), ShiftMap] cn sm;
+  note m2 = thm_substitution_composition [ShiftMap, Cut(Succ(n))] sm cs;
   have i : forall x y. (x, y) in Then(Cut(n), ShiftMap) --> (x, y) in Then(ShiftMap, Cut(Succ(n))) proof
     take x y; assume m : (x, y) in Then(Cut(n), ShiftMap);
-    note o = andE1 (use (use (lem_arrow_pair [omega, omega, Then(Cut(n), ShiftMap), x, y]) (andE1 (use (lem_substitution_parts [Then(Cut(n), ShiftMap)]) m1))) m);
-    note q = use (use (lem_arrow_value_pair [omega, omega, ShiftMap, x]) (andE1 (use (lem_substitution_parts [ShiftMap]) sm))) o;
-    note qo = andE2 (use (use (lem_arrow_pair [omega, omega, ShiftMap, x, (ShiftMap)(x)]) (andE1 (use (lem_substitution_parts [ShiftMap]) sm))) q);
-    note bl = use (use (lem_shift_below [n, x, (ShiftMap)(x)]) h) q;
+    note o = andE1 (lem_arrow_pair [omega, omega, Then(Cut(n), ShiftMap), x, y] (andE1 (lem_substitution_parts [Then(Cut(n), ShiftMap)] m1)) m);
+    note q = lem_arrow_value_pair [omega, omega, ShiftMap, x] (andE1 (lem_substitution_parts [ShiftMap] sm)) o;
+    note qo = andE2 (lem_arrow_pair [omega, omega, ShiftMap, x, (ShiftMap)(x)] (andE1 (lem_substitution_parts [ShiftMap] sm)) q);
+    note bl = lem_shift_below [n, x, (ShiftMap)(x)] h q;
     have c1 : x in n /\ (x, y) in ShiftMap --> (x, y) in Then(ShiftMap, Cut(Succ(n))) proof
       assume u : x in n /\ (x, y) in ShiftMap;
-      note e = use (use (use (lem_substitution_values [ShiftMap, x, (ShiftMap)(x), y]) sm) q) (andE2 u);
-      note r = use (use (lem_cut_below [Succ(n), (ShiftMap)(x)]) qo) (use (andE1 bl) (andE1 u));
-      show (x, y) in Then(ShiftMap, Cut(Succ(n))) by rewrite [eqSym e] (use (use (lem_composition_pair [ShiftMap, Cut(Succ(n)), x, (ShiftMap)(x), (ShiftMap)(x)]) q) r);
+      note e = lem_substitution_values [ShiftMap, x, (ShiftMap)(x), y] sm q (andE2 u);
+      note r = lem_cut_below [Succ(n), (ShiftMap)(x)] qo (use (andE1 bl) (andE1 u));
+      show (x, y) in Then(ShiftMap, Cut(Succ(n))) by rewrite [eqSym e] (lem_composition_pair [ShiftMap, Cut(Succ(n)), x, (ShiftMap)(x), (ShiftMap)(x)] q r);
     qed;
     have c2 : ~(x in n) /\ y = set0 --> (x, y) in Then(ShiftMap, Cut(Succ(n))) proof
       assume u : ~(x in n) /\ y = set0;
@@ -605,17 +605,17 @@ proof
         show Bot by negE (andE1 u) (use (andE2 bl) v);
       qed;
       note nb = negI nbq;
-      show (x, y) in Then(ShiftMap, Cut(Succ(n))) by rewrite [andE2 u] (use (use (lem_composition_pair [ShiftMap, Cut(Succ(n)), x, (ShiftMap)(x), set0]) q) (use (use (lem_cut_above [Succ(n), (ShiftMap)(x)]) qo) nb));
+      show (x, y) in Then(ShiftMap, Cut(Succ(n))) by rewrite [andE2 u] (lem_composition_pair [ShiftMap, Cut(Succ(n)), x, (ShiftMap)(x), set0] q (lem_cut_above [Succ(n), (ShiftMap)(x)] qo nb));
     qed;
-    show (x, y) in Then(ShiftMap, Cut(Succ(n))) by orE (use (use (lem_cut_then_cases [n, ShiftMap, x, y]) sm) m) c1 c2;
+    show (x, y) in Then(ShiftMap, Cut(Succ(n))) by orE (lem_cut_then_cases [n, ShiftMap, x, y] sm m) c1 c2;
   qed;
-  show Then(ShiftMap, Cut(Succ(n))) = Then(Cut(n), ShiftMap) by eqSym (use (use (use (lem_substitution_sub_equal [Then(Cut(n), ShiftMap), Then(ShiftMap, Cut(Succ(n)))]) m1) m2) i);
+  show Then(ShiftMap, Cut(Succ(n))) = Then(Cut(n), ShiftMap) by eqSym (lem_substitution_sub_equal [Then(Cut(n), ShiftMap), Then(ShiftMap, Cut(Succ(n)))] m1 m2 i);
 qed;
 
 lemma thm_lifted_cut : forall n. n in CubeSizes --> LiftedMap(Cut(n)) = Cut(Succ(n))
 proof
   take n; assume h : n in CubeSizes;
-  note cs = use (lem_cut_in_substitutions [Succ(n)]) (use (lem_successor_size [n]) h);
-  note a = use (use (thm_prepend_eta [set2, Cut(Succ(n))]) cs) (use (use (lem_cut_below [Succ(n), set2]) (andE3 lem_two_members)) (use (lem_two_below [n]) h));
-  show LiftedMap(Cut(n)) = Cut(Succ(n)) by rewrite [unfold def_lifted_map [Cut(n)], eqSym (use (thm_shift_cut [n]) h)] (eqSym a);
+  note cs = lem_cut_in_substitutions [Succ(n)] (lem_successor_size [n] h);
+  note a = thm_prepend_eta [set2, Cut(Succ(n))] cs (lem_cut_below [Succ(n), set2] (andE3 lem_two_members) (lem_two_below [n] h));
+  show LiftedMap(Cut(n)) = Cut(Succ(n)) by rewrite [unfold def_lifted_map [Cut(n)], eqSym (thm_shift_cut [n] h)] (eqSym a);
 qed;

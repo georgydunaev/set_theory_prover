@@ -17,9 +17,9 @@ proof
   take F; assume c : F class-function;
   have l : forall p. p in F --> p in Restrict(F, Dom(F)) proof
     take p; assume m : p in F;
-    note e = use (inst (use (lem_class_function_member_pair [F]) c) [p]) m;
+    note e = lem_class_function_member_pair [F] c [p] m;
     have n : (pr1(p), F(pr1(p))) in F by rewrite [e] m;
-    show p in Restrict(F, Dom(F)) by bwd (elem def_domain_restriction [F, Dom(F)] [p]) (andI (in_set m) (andI m (use (lem_first_component_in_domain [F, pr1(p), F(pr1(p))]) n)));
+    show p in Restrict(F, Dom(F)) by bwd (elem def_domain_restriction [F, Dom(F)] [p]) (andI (in_set m) (andI m (lem_first_component_in_domain [F, pr1(p), F(pr1(p))] n)));
   qed;
   show Restrict(F, Dom(F)) = F by eqI (lem_restriction_is_subclass [F, Dom(F)]) (subI l);
 qed;
@@ -27,7 +27,7 @@ qed;
 lemma lem_set_class_function : forall F. F class-function --> Dom(F) set --> F function
 proof
   take F; assume c : F class-function; assume s : Dom(F) set;
-  show F function by rewrite [use (lem_restriction_to_domain [F]) c] (use (use (lem_restriction_is_function [F, Dom(F)]) c) s);
+  show F function by rewrite [lem_restriction_to_domain [F] c] (lem_restriction_is_function [F, Dom(F)] c s);
 qed;
 
 lemma lem_restriction_of_larger_function : forall f F x. f class-function /\ F class-function --> f c= F --> x c= Dom(f) --> Restrict(F, x) = Restrict(f, x)
@@ -36,10 +36,10 @@ proof
   have l : forall p. p in Restrict(F, x) --> p in Restrict(f, x) proof
     take p; assume m : p in Restrict(F, x);
     note q = andE2 (fwd (elem def_domain_restriction [F, x] [p]) m);
-    note n = use (use (thm_class_function_graph_pair [f, pr1(p)]) (andE1 c)) (subE d (andE2 q));
-    note e = use (use (thm_class_function_pair_value [F, pr1(p), f(pr1(p))]) (andE2 c)) (subE s n);
+    note n = thm_class_function_graph_pair [f, pr1(p)] (andE1 c) (subE d (andE2 q));
+    note e = thm_class_function_pair_value [F, pr1(p), f(pr1(p))] (andE2 c) (subE s n);
     have j : (pr1(p), F(pr1(p))) in f by rewrite [e] n;
-    have k : p in f by rewrite [eqSym (use (inst (use (lem_class_function_member_pair [F]) (andE2 c)) [p]) (andE1 q))] j;
+    have k : p in f by rewrite [eqSym (lem_class_function_member_pair [F] (andE2 c) [p] (andE1 q))] j;
     show p in Restrict(f, x) by bwd (elem def_domain_restriction [f, x] [p]) (andI (in_set m) (andI k (andE2 q)));
   qed;
   have r : forall p. p in Restrict(f, x) --> p in Restrict(F, x) proof
@@ -53,7 +53,7 @@ qed;
 lemma lem_restriction_of_larger_graph : forall f F A. f class-function --> F class-function --> f c= F --> Dom(f) = A --> Restrict(F, A) = f
 proof
   take f F A; assume c : f class-function; assume d : F class-function; assume s : f c= F; assume e : Dom(f) = A;
-  show Restrict(F, A) = f by rewrite [e] (eqTrans (use (use (use (lem_restriction_of_larger_function [f, F, Dom(f)]) (andI c d)) s) (eqSub1 (refl [Dom(f)]))) (use (lem_restriction_to_domain [f]) c));
+  show Restrict(F, A) = f by rewrite [e] (eqTrans (lem_restriction_of_larger_function [f, F, Dom(f)] (andI c d) s (eqSub1 (refl [Dom(f)]))) (lem_restriction_to_domain [f] c));
 qed;
 
 abbrevFm Law (F G A) := forall B. B in A --> (F)(B) = (G)(Restrict(F, B));
@@ -64,14 +64,14 @@ proof
     assume h : RecursionLaw(F, G, A);
     show Law(F, G, A) proof
       take B; assume m : B in A;
-      show F(B) = G(Restrict(F, B)) by use (inst (fwd (unfold def_recursion_law [F, G, A]) h) [B, Restrict(F, B)]) (andI m (refl [Restrict(F, B)]));
+      show F(B) = G(Restrict(F, B)) by use (fwd (unfold def_recursion_law [F, G, A]) h) [B, Restrict(F, B)] (andI m (refl [Restrict(F, B)]));
     qed;
   qed;
   have r : Law(F, G, A) --> RecursionLaw(F, G, A) proof
     assume h : Law(F, G, A);
     have s : forall B X. B in A /\ X = Restrict(F, B) --> F(B) = G(X) proof
       take B X; assume q : B in A /\ X = Restrict(F, B);
-      show F(B) = G(X) by rewrite [eqSym (andE2 q)] (use (inst h [B]) (andE1 q));
+      show F(B) = G(X) by rewrite [eqSym (andE2 q)] (h [B] (andE1 q));
     qed;
     show RecursionLaw(F, G, A) by bwd (unfold def_recursion_law [F, G, A]) s;
   qed;
@@ -94,7 +94,7 @@ proof
     note e = eqSym (andE2 (andE1 h));
     have s : Dom(f) set by rewrite [e] (in_set (andE1 (andE2 h)));
     have o : Dom(f) in ON /\ (forall B. forall X. B in Dom(f) /\ X = Restrict(f, B) --> f(B) = G(X)) by rewrite [e] (andI (andE1 (andE2 h)) (fwd (unfold def_recursion_law [f, G, A]) (bwd (lem_recursion_law_values [f, G, A]) (andE2 (andE2 h)))));
-    show ApproxOn(G, f, A) by bwd (unfold def_approximation_on [G, f, A]) (andI (bwd (unfold def_transfinite_approximation [G, f]) (andI (use (use (lem_set_class_function [f]) (andE1 (andE1 h))) s) o)) (andE2 (andE1 h)));
+    show ApproxOn(G, f, A) by bwd (unfold def_approximation_on [G, f, A]) (andI (bwd (unfold def_transfinite_approximation [G, f]) (andI (lem_set_class_function [f] (andE1 (andE1 h)) s) o)) (andE2 (andE1 h)));
   qed;
   show ApproxOn(G, f, A) <--> Approx(G, f, A) by iff l r;
 qed;
@@ -105,7 +105,7 @@ proof
   note s = fwd (unfold def_approximation_on [G, f, a]) p;
   note t = fwd (unfold def_approximation_on [G, h, b]) q;
   have i : x in Dom(f) n+ Dom(h) by bwd (elem def_binary_intersection [Dom(f), Dom(h)] [x]) (andI (in_set m) (andI (subE (eqSub2 (andE2 s)) m) (subE (eqSub2 (andE2 t)) n)));
-  show f(x) = h(x) by andE2 (andE2 (use (use (use (lem_approx_coherence_on_overlap [G, f, h, x]) (andE1 s)) (andE1 t)) i));
+  show f(x) = h(x) by andE2 (andE2 (lem_approx_coherence_on_overlap [G, f, h, x] (andE1 s) (andE1 t) i));
 qed;
 
 lemma lem_approximation_unique : forall G f h A. ApproxOn(G, f, A) --> ApproxOn(G, h, A) --> f = h
@@ -113,15 +113,15 @@ proof
   take G f h A; assume p : ApproxOn(G, f, A); assume q : ApproxOn(G, h, A);
   have s : forall x. x in A --> f(x) = h(x) proof
     take x; assume m : x in A;
-    show f(x) = h(x) by use (use (use (use (lem_approximation_value [G, f, h, A, A, x]) p) q) m) m;
+    show f(x) = h(x) by lem_approximation_value [G, f, h, A, A, x] p q m m;
   qed;
   have t : forall x. x in A --> h(x) = f(x) proof
     take x; assume m : x in A;
-    show h(x) = f(x) by eqSym (use (inst s [x]) m);
+    show h(x) = f(x) by eqSym (s [x] m);
   qed;
   note a = andE1 (fwd (lem_approximation_expanded [G, f, A]) p);
   note b = andE1 (fwd (lem_approximation_expanded [G, h, A]) q);
-  show f = h by eqI (use (use (use (use (lem_class_function_sub [f, h, A]) (andE1 a)) (andE1 b)) (andE2 a)) s) (use (use (use (use (lem_class_function_sub [h, f, A]) (andE1 b)) (andE1 a)) (andE2 b)) t);
+  show f = h by eqI (lem_class_function_sub [f, h, A] (andE1 a) (andE1 b) (andE2 a) s) (lem_class_function_sub [h, f, A] (andE1 b) (andE1 a) (andE2 b) t);
 qed;
 
 abbrevFm Stage (G f b) := ApproxOn(G, f, b u+ {b});
@@ -134,7 +134,7 @@ proof
     take b f; assume m : b in A; assume s : Stage(G, f, b);
     have j : forall p. p in f --> p in Glue(G, A) proof
       take p; assume n : p in f;
-      show p in Glue(G, A) by bwd (compr [Glue(G, A)] [p]) (andI (in_set n) (exI {exists b. exists f. b in A /\ (Stage(G, f, b) /\ p in f)} [b] (exI {exists f. b in A /\ (Stage(G, f, b) /\ p in f)} [f] (andI m (andI s n)))));
+      show p in Glue(G, A) by bwd (compr [Glue(G, A)] [p]) (andI (in_set n) (exI [b] (exI [f] (andI m (andI s n)))));
     qed;
     show f c= Glue(G, A) by subI j;
   qed;
@@ -142,28 +142,28 @@ proof
     take x y; assume n : (x, y) in Glue(G, A);
     obtain b f where q : b in A /\ (Stage(G, f, b) /\ (x, y) in f) by andE2 (fwd (compr [Glue(G, A)] [(x, y)]) n);
     note a = andE1 (fwd (lem_approximation_expanded [G, f, b u+ {b}]) (andE1 (andE2 q)));
-    note d = subE (eqSub1 (andE2 a)) (use (lem_first_component_in_domain [f, x, y]) (andE2 (andE2 q)));
-    note v = use (use (thm_class_function_pair_value [f, x, y]) (andE1 a)) (andE2 (andE2 q));
-    show exists b. exists f. (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by exI {exists b. exists f. (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x))} [b] (exI {exists f. (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x))} [f] (andI (andI (andE1 q) (andE1 (andE2 q))) (andI d v)));
+    note d = subE (eqSub1 (andE2 a)) (lem_first_component_in_domain [f, x, y] (andE2 (andE2 q)));
+    note v = thm_class_function_pair_value [f, x, y] (andE1 a) (andE2 (andE2 q));
+    show exists b. exists f. (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by exI [b] (exI [f] (andI (andI (andE1 q) (andE1 (andE2 q))) (andI d v)));
   qed;
   have p : forall z. z in Glue(G, A) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
     take z; assume n : z in Glue(G, A);
     obtain b f where q : b in A /\ (Stage(G, f, b) /\ z in f) by andE2 (fwd (compr [Glue(G, A)] [z]) n);
     note a = andE1 (andE1 (fwd (lem_approximation_expanded [G, f, b u+ {b}]) (andE1 (andE2 q))));
-    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by use (inst (fwd (unfold def_pure_graph [f]) (use (lem_class_function_pure_graph [f]) a)) [z]) (andE2 (andE2 q));
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by use (fwd (unfold def_pure_graph [f]) (lem_class_function_pure_graph [f] a)) [z] (andE2 (andE2 q));
   qed;
   have u : forall x y z. (x, y) in Glue(G, A) /\ (x, z) in Glue(G, A) --> y = z proof
     take x y z; assume n : (x, y) in Glue(G, A) /\ (x, z) in Glue(G, A);
-    obtain b f where q : (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by use (inst e [x, y]) (andE1 n);
-    obtain c k where r : (c in A /\ Stage(G, k, c)) /\ (x in c u+ {c} /\ z = k(x)) by use (inst e [x, z]) (andE2 n);
-    note w = use (use (use (use (lem_approximation_value [G, f, k, b u+ {b}, c u+ {c}, x]) (andE2 (andE1 q))) (andE2 (andE1 r))) (andE1 (andE2 q))) (andE1 (andE2 r));
+    obtain b f where q : (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by e [x, y] (andE1 n);
+    obtain c k where r : (c in A /\ Stage(G, k, c)) /\ (x in c u+ {c} /\ z = k(x)) by e [x, z] (andE2 n);
+    note w = lem_approximation_value [G, f, k, b u+ {b}, c u+ {c}, x] (andE2 (andE1 q)) (andE2 (andE1 r)) (andE1 (andE2 q)) (andE1 (andE2 r));
     show y = z by eqTrans (andE2 (andE2 q)) (eqTrans w (eqSym (andE2 (andE2 r))));
   qed;
   have l : forall x. x in Dom(Glue(G, A)) --> x in A proof
     take x; assume n : x in Dom(Glue(G, A));
     obtain y where m : (x, y) in Glue(G, A) by andE2 (fwd (elem def_big_domain [Glue(G, A)] [x]) n);
-    obtain b f where q : (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by use (inst e [x, y]) m;
-    note s = use (inst (fwd (unfold def_transitive_class [A]) (andE1 h)) [b]) (andE1 (andE1 q));
+    obtain b f where q : (b in A /\ Stage(G, f, b)) /\ (x in b u+ {b} /\ y = f(x)) by e [x, y] m;
+    note s = use (fwd (unfold def_transitive_class [A]) (andE1 h)) [b] (andE1 (andE1 q));
     have t : x = b --> x in A proof
       assume a : x = b;
       show x in A by rewrite [eqSym a] (andE1 (andE1 q));
@@ -172,16 +172,16 @@ proof
       assume a : x in b;
       show x in A by subE s a;
     qed;
-    show x in A by orE (use (thm_successor_member_cases [b, x]) (andE1 (andE2 q))) g t;
+    show x in A by orE (thm_successor_member_cases [b, x] (andE1 (andE2 q))) g t;
   qed;
   have r : forall x. x in A --> x in Dom(Glue(G, A)) proof
     take x; assume n : x in A;
-    obtain f where s : Stage(G, f, x) by use (inst (andE2 h) [x]) n;
+    obtain f where s : Stage(G, f, x) by use (andE2 h) [x] n;
     note a = andE1 (fwd (lem_approximation_expanded [G, f, x u+ {x}]) s);
-    note d = subE (eqSub2 (andE2 a)) (use (thm_in_own_successor [x]) (in_set n));
-    show x in Dom(Glue(G, A)) by use (lem_first_component_in_domain [Glue(G, A), x, f(x)]) (subE (use (use (inst i [x, f]) n) s) (use (use (thm_class_function_graph_pair [f, x]) (andE1 a)) d));
+    note d = subE (eqSub2 (andE2 a)) (thm_in_own_successor [x] (in_set n));
+    show x in Dom(Glue(G, A)) by lem_first_component_in_domain [Glue(G, A), x, f(x)] (subE (i [x, f] n s) (thm_class_function_graph_pair [f, x] (andE1 a) d));
   qed;
-  note c = use (use (lem_class_function_from_graph [Glue(G, A)]) (bwd (unfold def_pure_graph [Glue(G, A)]) p)) (bwd (unfold def_single_valued [Glue(G, A)]) u);
+  note c = lem_class_function_from_graph [Glue(G, A)] (bwd (unfold def_pure_graph [Glue(G, A)]) p) (bwd (unfold def_single_valued [Glue(G, A)]) u);
   show (Glue(G, A) class-function /\ Dom(Glue(G, A)) = A) /\ (forall b. forall f. b in A --> Stage(G, f, b) --> f c= Glue(G, A)) by andI (andI c (eqI (subI l) (subI r))) i;
 qed;
 
@@ -191,50 +191,50 @@ proof
   take G f F b B; assume p : ApproxOn(G, f, b); assume c : F class-function; assume s : f c= F; assume m : B in b;
   note a = fwd (lem_approximation_expanded [G, f, b]) p;
   note d = subE (eqSub2 (andE2 (andE1 a))) m;
-  note v = use (use (thm_class_function_pair_value [F, B, f(B)]) c) (subE s (use (use (thm_class_function_graph_pair [f, B]) (andE1 (andE1 a))) d));
-  have t : B c= Dom(f) by rewrite [eqSym (andE2 (andE1 a))] (use (use (lem_ordinal_member_is_subclass [b, B]) (andE1 (andE2 a))) m);
-  note r = use (use (use (lem_restriction_of_larger_function [f, F, B]) (andI (andE1 (andE1 a)) c)) s) t;
-  show F(B) = G(Restrict(F, B)) by rewrite [eqSym r] (eqTrans (eqSym v) (use (inst (andE2 (andE2 a)) [B]) m));
+  note v = thm_class_function_pair_value [F, B, f(B)] c (subE s (thm_class_function_graph_pair [f, B] (andE1 (andE1 a)) d));
+  have t : B c= Dom(f) by rewrite [eqSym (andE2 (andE1 a))] (lem_ordinal_member_is_subclass [b, B] (andE1 (andE2 a)) m);
+  note r = lem_restriction_of_larger_function [f, F, B] (andI (andE1 (andE1 a)) c) s t;
+  show F(B) = G(Restrict(F, B)) by rewrite [eqSym r] (eqTrans (eqSym v) (use (andE2 (andE2 a)) [B] m));
 qed;
 
 lemma lem_glued_law : forall G A. Cover(G, A) --> Law(Glue(G, A), G, A)
 proof
   take G A; assume h : Cover(G, A);
-  note g = use (lem_glued_function [G, A]) h;
+  note g = lem_glued_function [G, A] h;
   show Law(Glue(G, A), G, A) proof
     take B; assume m : B in A;
-    obtain f where s : Stage(G, f, B) by use (inst (andE2 h) [B]) m;
-    show (Glue(G, A))(B) = G(Restrict(Glue(G, A), B)) by use (use (use (use (lem_law_of_larger_function [G, f, Glue(G, A), B u+ {B}, B]) s) (andE1 (andE1 g))) (use (use (inst (andE2 g) [B, f]) m) s)) (use (thm_in_own_successor [B]) (in_set m));
+    obtain f where s : Stage(G, f, B) by use (andE2 h) [B] m;
+    show (Glue(G, A))(B) = G(Restrict(Glue(G, A), B)) by lem_law_of_larger_function [G, f, Glue(G, A), B u+ {B}, B] s (andE1 (andE1 g)) (use (andE2 g) [B, f] m s) (thm_in_own_successor [B] (in_set m));
   qed;
 qed;
 
 lemma lem_recursion_approximation_glue : forall G A. A in ON --> (forall x. x in A --> (exists f. ApproxOn(G, f, x u+ {x}))) --> (exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f)))
 proof
   take G A; assume o : A in ON; assume c : forall x. x in A --> (exists f. ApproxOn(G, f, x u+ {x}));
-  note t = andE1 (fwd (unfold def_ordinal_class [A]) (use (lem_member_of_ordinals_is_ordinal [A]) o));
-  note g = use (lem_glued_function [G, A]) (andI t c);
+  note t = andE1 (fwd (unfold def_ordinal_class [A]) (lem_member_of_ordinals_is_ordinal [A] o));
+  note g = lem_glued_function [G, A] (andI t c);
   have r : forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(Glue(G, A), x) = f) proof
     take x; assume m : x in A;
     show forall f. ApproxOn(G, f, x) --> Restrict(Glue(G, A), x) = f proof
       take f; assume s : ApproxOn(G, f, x);
-      obtain k where q : Stage(G, k, x) by use (inst c [x]) m;
+      obtain k where q : Stage(G, k, x) by c [x] m;
       note a = andE1 (fwd (lem_approximation_expanded [G, f, x]) s);
       note b = andE1 (fwd (lem_approximation_expanded [G, k, x u+ {x}]) q);
       have v : forall u. u in x --> f(u) = k(u) proof
         take u; assume n : u in x;
-        show f(u) = k(u) by use (use (use (use (lem_approximation_value [G, f, k, x, x u+ {x}, u]) s) q) n) (subE (thm_subclass_of_successor [x]) n);
+        show f(u) = k(u) by lem_approximation_value [G, f, k, x, x u+ {x}, u] s q n (subE (thm_subclass_of_successor [x]) n);
       qed;
-      note i = use (use (use (use (lem_class_function_sub [f, k, x]) (andE1 a)) (andE1 b)) (andE2 a)) v;
-      note j = use (use (inst (andE2 g) [x, k]) m) q;
+      note i = lem_class_function_sub [f, k, x] (andE1 a) (andE1 b) (andE2 a) v;
+      note j = use (andE2 g) [x, k] m q;
       have w : forall p. p in f --> p in Glue(G, A) proof
         take p; assume n : p in f;
         show p in Glue(G, A) by subE j (subE i n);
       qed;
-      show Restrict(Glue(G, A), x) = f by use (use (use (use (lem_restriction_of_larger_graph [f, Glue(G, A), x]) (andE1 a)) (andE1 (andE1 g))) (subI w)) (andE2 a);
+      show Restrict(Glue(G, A), x) = f by lem_restriction_of_larger_graph [f, Glue(G, A), x] (andE1 a) (andE1 (andE1 g)) (subI w) (andE2 a);
     qed;
   qed;
-  note l = bwd (lem_approximation_expanded [G, Glue(G, A), A]) (andI (andE1 g) (andI o (use (lem_glued_law [G, A]) (andI t c))));
-  show exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f)) by exI {exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f))} [Glue(G, A)] (andI l r);
+  note l = bwd (lem_approximation_expanded [G, Glue(G, A), A]) (andI (andE1 g) (andI o (lem_glued_law [G, A] (andI t c))));
+  show exists h. ApproxOn(G, h, A) /\ (forall x. x in A --> (forall f. ApproxOn(G, f, x) --> Restrict(h, x) = f)) by exI [Glue(G, A)] (andI l r);
 qed;
 
 # On the successor of A the approximation g gets one new pair, (A, G(g)).
@@ -247,33 +247,33 @@ proof
   note f = andE1 (andE1 a);
   note o = andE1 (andE2 a);
   have gs : g set by andE2 (fwd (unfold def_function [g]) (andE1 (fwd (unfold def_transfinite_approximation [G, g]) (andE1 (fwd (unfold def_approximation_on [G, g, A]) h)))));
-  have v : (G)(g) set by use (use (thm_class_function_value_is_set [G, g]) c) (subE (eqSub2 d) (use (thm_set_in_universal_class [g]) gs));
+  have v : (G)(g) set by thm_class_function_value_is_set [G, g] c (subE (eqSub2 d) (thm_set_in_universal_class [g] gs));
   note l = thm_left_subclass_of_binary_union [g, {(A, (G)(g))}];
-  note ps = use (lem_dunaev_pair_set [A, (G)(g)]) (andI (in_set o) v);
+  note ps = lem_dunaev_pair_set [A, (G)(g)] (andI (in_set o) v);
   note n = subE (thm_right_subclass_of_binary_union [g, {(A, (G)(g))}]) (bwd (elem def_singleton [(A, (G)(g))] [(A, (G)(g))]) (andI ps (refl [(A, (G)(g))])));
   have e : forall x y. (x, y) in Next(G, g, A) --> (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) proof
     take x y; assume m : (x, y) in Next(G, g, A);
     have s : (x, y) in g --> (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) proof
       assume q : (x, y) in g;
-      show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orI1 {x = A /\ y = (G)(g)} (andI (subE (eqSub1 (andE2 (andE1 a))) (use (lem_first_component_in_domain [g, x, y]) q)) (use (use (thm_class_function_pair_value [g, x, y]) f) q));
+      show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orI1 (andI (subE (eqSub1 (andE2 (andE1 a))) (lem_first_component_in_domain [g, x, y] q)) (thm_class_function_pair_value [g, x, y] f q));
     qed;
     have t : (x, y) in {(A, (G)(g))} --> (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) proof
       assume q : (x, y) in {(A, (G)(g))};
-      show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orI2 {x in A /\ y = g(x)} (use (thm_dunaev_opair_injective [x, y, A, (G)(g)]) (andE2 (fwd (elem def_singleton [(A, (G)(g))] [(x, y)]) q)));
+      show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orI2 (thm_dunaev_opair_injective [x, y, A, (G)(g)] (andE2 (fwd (elem def_singleton [(A, (G)(g))] [(x, y)]) q)));
     qed;
-    show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orE (use (thm_binary_union_member_cases [g, {(A, (G)(g))}, (x, y)]) m) s t;
+    show (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) by orE (thm_binary_union_member_cases [g, {(A, (G)(g))}, (x, y)] m) s t;
   qed;
   have p : forall z. z in Next(G, g, A) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
     take z; assume m : z in Next(G, g, A);
     have s : z in {(A, (G)(g))} --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
       assume q : z in {(A, (G)(g))};
-      show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [A] (exI {exists b. A set /\ (b set /\ z = (A, b))} [(G)(g)] (andI (in_set o) (andI v (andE2 (fwd (elem def_singleton [(A, (G)(g))] [z]) q)))));
+      show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI [A] (exI [(G)(g)] (andI (in_set o) (andI v (andE2 (fwd (elem def_singleton [(A, (G)(g))] [z]) q)))));
     qed;
-    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by orE (use (thm_binary_union_member_cases [g, {(A, (G)(g))}, z]) m) (inst (fwd (unfold def_pure_graph [g]) (use (lem_class_function_pure_graph [g]) f)) [z]) s;
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by orE (thm_binary_union_member_cases [g, {(A, (G)(g))}, z] m) (use (fwd (unfold def_pure_graph [g]) (lem_class_function_pure_graph [g] f)) [z]) s;
   qed;
   have w : forall x y z. (x, y) in Next(G, g, A) /\ (x, z) in Next(G, g, A) --> y = z proof
     take x y z; assume m : (x, y) in Next(G, g, A) /\ (x, z) in Next(G, g, A);
-    note k = use (inst e [x, z]) (andE2 m);
+    note k = e [x, z] (andE2 m);
     have no : x in A --> x = A --> y = z proof
       assume i : x in A; assume j : x = A;
       have w : A in A by rewrite [j] i;
@@ -282,19 +282,19 @@ proof
     have s : x in A /\ y = g(x) --> y = z proof
       assume q : x in A /\ y = g(x);
       have i : x in A /\ z = g(x) --> y = z proof assume r : x in A /\ z = g(x); show y = z by eqTrans (andE2 q) (eqSym (andE2 r)); qed;
-      have j : x = A /\ z = (G)(g) --> y = z proof assume r : x = A /\ z = (G)(g); show y = z by use (use no (andE1 q)) (andE1 r); qed;
+      have j : x = A /\ z = (G)(g) --> y = z proof assume r : x = A /\ z = (G)(g); show y = z by no (andE1 q) (andE1 r); qed;
       show y = z by orE k i j;
     qed;
     have t : x = A /\ y = (G)(g) --> y = z proof
       assume q : x = A /\ y = (G)(g);
-      have i : x in A /\ z = g(x) --> y = z proof assume r : x in A /\ z = g(x); show y = z by use (use no (andE1 r)) (andE1 q); qed;
+      have i : x in A /\ z = g(x) --> y = z proof assume r : x in A /\ z = g(x); show y = z by no (andE1 r) (andE1 q); qed;
       have j : x = A /\ z = (G)(g) --> y = z proof assume r : x = A /\ z = (G)(g); show y = z by eqTrans (andE2 q) (eqSym (andE2 r)); qed;
       show y = z by orE k i j;
     qed;
-    show y = z by orE (use (inst e [x, y]) (andE1 m)) s t;
+    show y = z by orE (e [x, y] (andE1 m)) s t;
   qed;
   note sv = bwd (unfold def_single_valued [Next(G, g, A)]) w;
-  note cf = use (use (lem_class_function_from_graph [Next(G, g, A)]) (bwd (unfold def_pure_graph [Next(G, g, A)]) p)) sv;
+  note cf = lem_class_function_from_graph [Next(G, g, A)] (bwd (unfold def_pure_graph [Next(G, g, A)]) p) sv;
   have i : forall x. x in Dom(Next(G, g, A)) --> x in A u+ {A} proof
     take x; assume m : x in Dom(Next(G, g, A));
     obtain y where q : (x, y) in Next(G, g, A) by andE2 (fwd (elem def_big_domain [Next(G, g, A)] [x]) m);
@@ -304,24 +304,24 @@ proof
     qed;
     have t : x = A /\ y = (G)(g) --> x in A u+ {A} proof
       assume r : x = A /\ y = (G)(g);
-      show x in A u+ {A} by rewrite [eqSym (andE1 r)] (use (thm_in_own_successor [A]) (in_set o));
+      show x in A u+ {A} by rewrite [eqSym (andE1 r)] (thm_in_own_successor [A] (in_set o));
     qed;
-    show x in A u+ {A} by orE (use (inst e [x, y]) q) s t;
+    show x in A u+ {A} by orE (e [x, y] q) s t;
   qed;
   have j : forall x. x in A u+ {A} --> x in Dom(Next(G, g, A)) proof
     take x; assume m : x in A u+ {A};
     have s : x in A --> x in Dom(Next(G, g, A)) proof
       assume q : x in A;
-      show x in Dom(Next(G, g, A)) by use (lem_first_component_in_domain [Next(G, g, A), x, g(x)]) (subE l (use (use (thm_class_function_graph_pair [g, x]) f) (subE (eqSub2 (andE2 (andE1 a))) q)));
+      show x in Dom(Next(G, g, A)) by lem_first_component_in_domain [Next(G, g, A), x, g(x)] (subE l (thm_class_function_graph_pair [g, x] f (subE (eqSub2 (andE2 (andE1 a))) q)));
     qed;
     have t : x = A --> x in Dom(Next(G, g, A)) proof
       assume q : x = A;
-      show x in Dom(Next(G, g, A)) by rewrite [eqSym q] (use (lem_first_component_in_domain [Next(G, g, A), A, (G)(g)]) n);
+      show x in Dom(Next(G, g, A)) by rewrite [eqSym q] (lem_first_component_in_domain [Next(G, g, A), A, (G)(g)] n);
     qed;
-    show x in Dom(Next(G, g, A)) by orE (use (thm_successor_member_cases [A, x]) m) s t;
+    show x in Dom(Next(G, g, A)) by orE (thm_successor_member_cases [A, x] m) s t;
   qed;
-  note r = use (use (use (use (lem_restriction_of_larger_graph [g, Next(G, g, A), A]) f) cf) l) (andE2 (andE1 a));
-  note y = use (use (lem_single_valued_graph_value [Next(G, g, A), A, (G)(g)]) sv) n;
+  note r = lem_restriction_of_larger_graph [g, Next(G, g, A), A] f cf l (andE2 (andE1 a));
+  note y = lem_single_valued_graph_value [Next(G, g, A), A, (G)(g)] sv n;
   have la : (Next(G, g, A))(A) = (G)(Restrict(Next(G, g, A), A)) by rewrite [r] y;
   have law : forall B. B in A u+ {A} --> (Next(G, g, A))(B) = (G)(Restrict(Next(G, g, A), B)) proof
     take B; assume m : B in A u+ {A};
@@ -329,21 +329,21 @@ proof
       assume q : B = A;
       show (Next(G, g, A))(B) = (G)(Restrict(Next(G, g, A), B)) by rewrite [q] la;
     qed;
-    show (Next(G, g, A))(B) = (G)(Restrict(Next(G, g, A), B)) by orE (use (thm_successor_member_cases [A, B]) m) (use (use (use (lem_law_of_larger_function [G, g, Next(G, g, A), A, B]) h) cf) l) t;
+    show (Next(G, g, A))(B) = (G)(Restrict(Next(G, g, A), B)) by orE (thm_successor_member_cases [A, B] m) (lem_law_of_larger_function [G, g, Next(G, g, A), A, B] h cf l) t;
   qed;
-  note so = use (inst (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [A]) o;
+  note so = use (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [A] o;
   note z = bwd (lem_approximation_expanded [G, Next(G, g, A), A u+ {A}]) (andI (andI cf (eqI (subI i) (subI j))) (andI so law));
-  show exists h. Extends(G, g, A, h) by exI {exists h. Extends(G, g, A, h)} [Next(G, g, A)] (andI z (andI r y));
+  show exists h. Extends(G, g, A, h) by exI [Next(G, g, A)] (andI z (andI r y));
 qed;
 
 lemma thm_successor_recursion_approximation : forall G g A. G class-function --> Dom(G) = V --> ApproxOn(G, g, A) --> (exists! h. ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g)))
 proof
   take G g A; assume c : G class-function; assume d : Dom(G) = V; assume h : ApproxOn(G, g, A);
-  obtain k where q : Extends(G, g, A, k) by use (use (use (lem_successor_recursion_approximation [G, g, A]) c) d) h;
+  obtain k where q : Extends(G, g, A, k) by lem_successor_recursion_approximation [G, g, A] c d h;
   have e : ApproxOn(G, k, Succ(A)) /\ (Restrict(k, A) = g /\ k(A) = G(g)) by rewrite [unfold def_successor [A]] q;
   have u : forall h z. (ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g))) /\ (ApproxOn(G, z, Succ(A)) /\ (Restrict(z, A) = g /\ z(A) = G(g))) --> h = z proof
     take h z; assume m : (ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g))) /\ (ApproxOn(G, z, Succ(A)) /\ (Restrict(z, A) = g /\ z(A) = G(g)));
-    show h = z by use (use (lem_approximation_unique [G, h, z, Succ(A)]) (andE1 (andE1 m))) (andE1 (andE2 m));
+    show h = z by lem_approximation_unique [G, h, z, Succ(A)] (andE1 (andE1 m)) (andE1 (andE2 m));
   qed;
   show exists! h. ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g)) by uniqueI {exists! h. ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g))} (exI {exists h. ApproxOn(G, h, Succ(A)) /\ (Restrict(h, A) = g /\ h(A) = G(g))} [k] e) u;
 qed;
@@ -356,16 +356,16 @@ proof
     take k; assume m : k in ON; assume h : forall z. z in k --> z in Reached(G);
     have t : forall x. x in k --> (exists f. ApproxOn(G, f, x u+ {x})) proof
       take x; assume n : x in k;
-      obtain f where a : ApproxOn(G, f, x) by andE2 (fwd (compr [Reached(G)] [x]) (use (inst h [x]) n));
-      obtain y where q : Extends(G, f, x, y) by use (use (use (lem_successor_recursion_approximation [G, f, x]) c) d) a;
-      show exists f. ApproxOn(G, f, x u+ {x}) by exI {exists f. ApproxOn(G, f, x u+ {x})} [y] (andE1 q);
+      obtain f where a : ApproxOn(G, f, x) by andE2 (fwd (compr [Reached(G)] [x]) (h [x] n));
+      obtain y where q : Extends(G, f, x, y) by lem_successor_recursion_approximation [G, f, x] c d a;
+      show exists f. ApproxOn(G, f, x u+ {x}) by exI [y] (andE1 q);
     qed;
-    obtain y where q : ApproxOn(G, y, k) /\ (forall x. x in k --> (forall f. ApproxOn(G, f, x) --> Restrict(y, x) = f)) by use (use (lem_recursion_approximation_glue [G, k]) m) t;
-    show k in Reached(G) by bwd (compr [Reached(G)] [k]) (andI (in_set m) (exI {exists f. ApproxOn(G, f, k)} [y] (andE1 q)));
+    obtain y where q : ApproxOn(G, y, k) /\ (forall x. x in k --> (forall f. ApproxOn(G, f, x) --> Restrict(y, x) = f)) by lem_recursion_approximation_glue [G, k] m t;
+    show k in Reached(G) by bwd (compr [Reached(G)] [k]) (andI (in_set m) (exI [y] (andE1 q)));
   qed;
   show forall A. A in ON --> (exists f. ApproxOn(G, f, A)) proof
     take A; assume m : A in ON;
-    show exists f. ApproxOn(G, f, A) by andE2 (fwd (compr [Reached(G)] [A]) (subE (use (lem_ordinal_induction [Reached(G)]) s) m));
+    show exists f. ApproxOn(G, f, A) by andE2 (fwd (compr [Reached(G)] [A]) (subE (lem_ordinal_induction [Reached(G)] s) m));
   qed;
 qed;
 
@@ -376,9 +376,9 @@ proof
     take A; assume m : A in ON;
     have u : forall f z. ApproxOn(G, f, A) /\ ApproxOn(G, z, A) --> f = z proof
       take f z; assume h : ApproxOn(G, f, A) /\ ApproxOn(G, z, A);
-      show f = z by use (use (lem_approximation_unique [G, f, z, A]) (andE1 h)) (andE2 h);
+      show f = z by lem_approximation_unique [G, f, z, A] (andE1 h) (andE2 h);
     qed;
-    show exists! f. ApproxOn(G, f, A) by uniqueI {exists! f. ApproxOn(G, f, A)} (use (inst (use (use (lem_ordinal_recursion_approximation [G]) c) d) [A]) m) u;
+    show exists! f. ApproxOn(G, f, A) by uniqueI {exists! f. ApproxOn(G, f, A)} (lem_ordinal_recursion_approximation [G] c d [A] m) u;
   qed;
 qed;
 
@@ -388,13 +388,13 @@ proof
   take G A; assume o : A in ON; assume l : isLimitOrd(A); assume h : forall x. x in A --> (exists f. ApproxOn(G, f, x));
   have s : forall x. x in A --> (exists f. ApproxOn(G, f, x u+ {x})) proof
     take x; assume m : x in A;
-    show exists f. ApproxOn(G, f, x u+ {x}) by use (inst h [x u+ {x}]) (use (use (thm_limit_ordinal_successor [A, x]) l) m);
+    show exists f. ApproxOn(G, f, x u+ {x}) by h [x u+ {x}] (thm_limit_ordinal_successor [A, x] l m);
   qed;
   have u : forall h z. Limit(G, A, h) /\ Limit(G, A, z) --> h = z proof
     take h z; assume m : Limit(G, A, h) /\ Limit(G, A, z);
-    show h = z by use (use (lem_approximation_unique [G, h, z, A]) (andE1 (andE1 m))) (andE1 (andE2 m));
+    show h = z by lem_approximation_unique [G, h, z, A] (andE1 (andE1 m)) (andE1 (andE2 m));
   qed;
-  show exists! h. Limit(G, A, h) by uniqueI {exists! h. Limit(G, A, h)} (use (use (lem_recursion_approximation_glue [G, A]) o) s) u;
+  show exists! h. Limit(G, A, h) by uniqueI {exists! h. Limit(G, A, h)} (lem_recursion_approximation_glue [G, A] o s) u;
 qed;
 
 lemma thm_transfinite_recursion : forall G. G class-function /\ Dom(G) = V --> (exists! F. RecSolution(G, F))
@@ -402,16 +402,16 @@ proof
   take G; assume h : G class-function /\ Dom(G) = V;
   have c : forall x. x in ON --> (exists f. ApproxOn(G, f, x u+ {x})) proof
     take x; assume m : x in ON;
-    show exists f. ApproxOn(G, f, x u+ {x}) by use (inst (use (use (lem_ordinal_recursion_approximation [G]) (andE1 h)) (andE2 h)) [x u+ {x}]) (use (inst (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [x]) m);
+    show exists f. ApproxOn(G, f, x u+ {x}) by lem_ordinal_recursion_approximation [G] (andE1 h) (andE2 h) [x u+ {x}] (use (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [x] m);
   qed;
   note k = andI lem_ordinals_transitive c;
-  note l = bwd (lem_recursion_law_values [Glue(G, ON), G, ON]) (use (lem_glued_law [G, ON]) k);
-  note s = bwd (unfold def_recursion_solution [G, Glue(G, ON)]) (andI (andE1 (use (lem_glued_function [G, ON]) k)) l);
+  note l = bwd (lem_recursion_law_values [Glue(G, ON), G, ON]) (lem_glued_law [G, ON] k);
+  note s = bwd (unfold def_recursion_solution [G, Glue(G, ON)]) (andI (andE1 (lem_glued_function [G, ON] k)) l);
   have u : forall F z. RecSolution(G, F) /\ RecSolution(G, z) --> F = z proof
     take F z; assume m : RecSolution(G, F) /\ RecSolution(G, z);
     note a = fwd (unfold def_recursion_solution [G, F]) (andE1 m);
     note b = fwd (unfold def_recursion_solution [G, z]) (andE2 m);
-    show F = z by use (use (use (use (use (lem_recursion_graph_unique [G, F, z]) (andE1 (andE1 a))) (andE1 (andE1 b))) (andE2 (andE1 a))) (andE2 (andE1 b))) (andI (andE2 a) (andE2 b));
+    show F = z by lem_recursion_graph_unique [G, F, z] (andE1 (andE1 a)) (andE1 (andE1 b)) (andE2 (andE1 a)) (andE2 (andE1 b)) (andI (andE2 a) (andE2 b));
   qed;
   show exists! F. RecSolution(G, F) by uniqueI {exists! F. RecSolution(G, F)} (exI {exists F. RecSolution(G, F)} [Glue(G, ON)] s) u;
 qed;

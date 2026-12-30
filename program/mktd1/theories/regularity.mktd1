@@ -29,9 +29,9 @@ proof
           qed;
           show w in Comp(A) by bwd (compr [Comp(A)] [w]) (andI (in_set wp) (negI nw));
         qed;
-        have allV : V c= Comp(A) by use (inst ind [Comp(A)]) (subI step);
+        have allV : V c= Comp(A) by ind [Comp(A)] (subI step);
         obtain x where xa : x in A by inh;
-        have xV : x in V by use (thm_set_in_universal_class [x]) (in_set xa);
+        have xV : x in V by thm_set_in_universal_class [x] (in_set xa);
         show HasLeast(A) by botE (negE (andE2 (fwd (compr [Comp(A)] [x]) (subE allV xV))) xa) {HasLeast(A)};
       qed;
       show HasLeast(A) by classical cl;
@@ -46,13 +46,13 @@ proof
         have c : ~ (w in X) --> w in X proof
           assume nw : ~ (w in X);
           have wc : w in Comp(X) by bwd (compr [Comp(X)] [w]) (andI (in_set wV) nw);
-          obtain m where hm : Least(Comp(X), m) by use (inst reg [Comp(X)]) (exI {exists x. x in Comp(X)} [w] wc);
+          obtain m where hm : Least(Comp(X), m) by reg [Comp(X)] (exI {exists x. x in Comp(X)} [w] wc);
           have sub : forall u. u in m --> u in X proof
             take u; assume um : u in m;
             have cu : ~ (u in X) --> u in X proof
               assume nu : ~ (u in X);
               have uc : u in Comp(X) by bwd (compr [Comp(X)] [u]) (andI (in_set um) nu);
-              show u in X by botE (negE (use (inst (andE2 hm) [u]) um) uc) {u in X};
+              show u in X by botE (negE (use (andE2 hm) [u] um) uc) {u in X};
             qed;
             show u in X by classical cu;
           qed;

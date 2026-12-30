@@ -15,11 +15,11 @@ proof
     qed;
     show x in W by bwd (compr [W] [x]) (andI (in_set p) (negI n));
   qed;
-  note v = use (inst EpsIndAx [W]) (subI s);
+  note v = EpsIndAx [W] (subI s);
   take x;
   have n : x in x --> Bot proof
     assume m : x in x;
-    show Bot by negE (andE2 (fwd (compr [W] [x]) (subE v (use (thm_set_in_universal_class [x]) (in_set m))))) m;
+    show Bot by negE (andE2 (fwd (compr [W] [x]) (subE v (thm_set_in_universal_class [x] (in_set m))))) m;
   qed;
   show ~ (x in x) by negI n;
 qed;
@@ -28,7 +28,7 @@ lemma thm_burali_forti_on_proper : ON proper
 proof
   have n : ON set --> Bot proof
     assume s : ON set;
-    show Bot by negE (thm_not_in_self [ON]) (use (lem_set_ordinal_in_ordinals [ON]) (andI s thm_ordinals_is_ordinal));
+    show Bot by negE (thm_not_in_self [ON]) (lem_set_ordinal_in_ordinals [ON] (andI s thm_ordinals_is_ordinal));
   qed;
   show ON proper by bwd (unfold def_is_proper_class [ON]) (negI n);
 qed;
@@ -37,7 +37,7 @@ lemma thm_v_is_proper_class : V proper
 proof
   have n : V set --> Bot proof
     assume s : V set;
-    show Bot by negE (thm_not_in_self [V]) (use (thm_set_in_universal_class [V]) s);
+    show Bot by negE (thm_not_in_self [V]) (thm_set_in_universal_class [V] s);
   qed;
   show V proper by bwd (unfold def_is_proper_class [V]) (negI n);
 qed;

@@ -15,7 +15,7 @@ proof
   have s : forall a. a in (Below) --> a u+ {a} in (Below) proof
     take a; assume m : a in (Below);
     note p = andE2 (fwd (compr [Below] [a]) m);
-    note n = use (inst (andE2 w) [a]) (andE1 p);
+    note n = use (andE2 w) [a] (andE1 p);
     have c : forall x. x in (a u+ {a}) --> x in omega proof
       take x; assume k : x in (a u+ {a});
       have l : x in a --> x in omega proof
@@ -30,7 +30,7 @@ proof
     qed;
     show a u+ {a} in (Below) by bwd (compr [Below] [a u+ {a}]) (andI (in_set n) (andI n (subI c)));
   qed;
-  note i = use (lem_omega_in_inductive_class [Below]) (bwd (unfold def_inductive_class [Below]) (andI z s));
+  note i = lem_omega_in_inductive_class [Below] (bwd (unfold def_inductive_class [Below]) (andI z s));
   have t : forall B. B in omega --> B c= omega proof
     take B; assume m : B in omega;
     show B c= omega by andE2 (andE2 (fwd (compr [Below] [B]) (subE i m)));
@@ -42,7 +42,7 @@ lemma thm_omega_ordinal : isOrdClass(omega)
 proof
   have e : forall B. B in omega --> isTransClass(B) proof
     take B; assume m : B in omega;
-    note o = use (lem_member_of_ordinals_is_ordinal [B]) (subE (use (lem_omega_in_inductive_class [ON]) thm_ordinals_inductive) m);
+    note o = lem_member_of_ordinals_is_ordinal [B] (subE (lem_omega_in_inductive_class [ON] thm_ordinals_inductive) m);
     show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) o);
   qed;
   show isOrdClass(omega) by bwd (unfold def_ordinal_class [omega]) (andI thm_omega_transitive e);
@@ -50,5 +50,5 @@ qed;
 
 lemma thm_omega_in_ordinals : omega in ON
 proof
-  show omega in ON by use (lem_set_ordinal_in_ordinals [omega]) (andI OmegaSetAx thm_omega_ordinal);
+  show omega in ON by lem_set_ordinal_in_ordinals [omega] (andI OmegaSetAx thm_omega_ordinal);
 qed;

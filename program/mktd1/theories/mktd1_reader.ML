@@ -22,8 +22,8 @@
       obtain v1 ... vn where h : FORMULA by J;   opens an existential (no take/assume after)
       show FORMULA by J;        the last step (or show FORMULA proof ... qed)
   and a justification J is a word with its arguments: a fact or hypothesis h, a named theorem
-  with its instance (NAME [t1, t2]), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
-  a procedure of the table in word (use J1 J2, andI J1 J2, orE J F G, rewrite [h1, h2] J,
+  with its arguments (NAME [t1, t2] J1 J2: instance, then premises), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
+  a procedure of the table in word (use J [t1] J1, andI J1 J2, orE J F G, rewrite [h1, h2] J,
   compr [{y | phi}] [t], eqSub1 J, eqSub2 J, if_true {phi} [A, B], top, ...). Formulas and classes are written in the
   ASCII notation of NOTATION.txt and read by mktd1/ansii_parser.ML; "forall x y. phi" is short
   for "forall x. forall y. phi". Comments: # to the end of the line. Invariants: mktd1_reader.ML.dev.md.
@@ -313,7 +313,34 @@ struct
           (case List.map (class (#abbrevs env) where_) (items z) of
                [zz] => lift (#gl env) (SeqKitBase.elem (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)) zz)
              | _ => fail where_ "elem DEF [t1, ..., tn] [z]")
+      (* [WHY] exI, orI1 and orI2 without their formula, and the arguments of andI, bwd and these: the formula to show says
+         what each part must prove, so exI, orI, botE and rewrite may stand inside them. A goal that does not fit is
+         kept as it is; the formula that the whole step proves is compared in any case. *)
+      | ["exI", ts, j] =>
+          (case items ts of
+               [t] => let val x = class (#abbrevs env) where_ t
+                          val goal' = SeqKitBase.Steps.witnessed (#goal env) x
+                            handle _ => fail where_ "exI [t] J without {phi}: the formula to show is no existential"
+                      in SeqKitBase.exI (#goal env) x (lift (#gl env) (toShow where_ env goal' j)) end
+             | _ => fail where_ "exI [t] J")
+      | [w as "orI1", j] => disjunct where_ env w j
+      | [w as "orI2", j] => disjunct where_ env w j
+      | ["andI", a, b] =>
+          (case SOME (SeqKitBase.dest_and (#goal env)) handle _ => NONE of
+               SOME (l, r) => SeqKitBase.andI (lift (#gl env) (toShow where_ env l a)) (lift (#gl env) (toShow where_ env r b))
+             | NONE => word where_ env "andI" (List.map (argument where_ env) [a, b]))
+      | ["bwd", rule, j] =>
+          let val th = argument where_ env rule
+              val goal' = (case th of AProof i => #2 (SeqKitBase.dest_iff (concl i)) | _ => #goal env) handle _ => #goal env
+          in word where_ env "bwd" [th, AProof (toShow where_ env goal' j)] end
       | w :: args => word where_ env w (List.map (argument where_ env) args)
+  and toShow where_ ({ facts, gl, goal = _, abbrevs } : Env) goal (j : string) =
+    proof where_ { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs } j
+  and disjunct where_ (env : Env) w j =
+    let val (a, b) = SeqKitBase.dest_or (#goal env)
+          handle _ => fail where_ (w ^ " J without {phi}: the formula to show is no disjunction of two")
+        val (here, other, rule) = if w = "orI1" then (a, b, SeqKitBase.orI1) else (b, a, SeqKitBase.orI2)
+    in rule other (lift (#gl env) (toShow where_ env here j)) end
   and argument where_ (env : Env) (a : string) : Arg =
     if String.isPrefix "[" a then AClasses (List.map (class (#abbrevs env) where_) (items a))
     else if String.isPrefix "{" a then AFormula (formula (#abbrevs env) where_ (inner a))
@@ -326,9 +353,6 @@ struct
       fun p (AProof th) = lift gl th | p _ = fail where_ (w ^ ": expected a proof argument")
       fun cs (AClasses ts) = ts | cs _ = fail where_ (w ^ ": expected [classes]")
       fun f (AFormula phi) = phi | f _ = fail where_ (w ^ ": expected {formula}")
-      fun instance th [] = th
-        | instance th [ts] = SeqKitBase.allE th (cs ts)
-        | instance _ _ = fail where_ (w ^ ": a theorem takes one instance [t1, ..., tn]")
       (* "andE3" -> SOME 3 *)
       fun memberNumber w =
         if String.isPrefix "andE" w andalso CharVector.all Char.isDigit (String.extract (w, 4, NONE))
@@ -353,11 +377,16 @@ struct
              | _ => (case SeqKitBase.dest_impl (concl rule) of (premise, _) => step rule (rebind premise fact)) handle _ =>
                fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
                                  ^ " does not apply to " ^ AnsiiParser.printAnsiiTruth (concl fact))
+      (* a theorem or fact and its arguments, from left to right: [t1, ..., tn] instantiates it, J discharges its next premise *)
+      fun apply th [] = th
+        | apply th (AClasses ts :: more) = apply (allE th ts) more
+        | apply th (a :: more) = apply (applied use th (p a)) more
     in
       case (w, args) of
           ("top", []) => A13 (cx gl)
         | ("not_bot", []) => negI (hyp [Bot] Bot)
-        | ("use", [a, b]) => applied use (p a) (p b)
+        (* use J A1 ... An: the same for a theorem that is not a name *)
+        | ("use", a :: more) => apply (p a) more
         | ("fwd", [a, b]) => applied fwd (p a) (p b)
         | ("bwd", [a, b]) => applied bwd (p a) (p b)
         (* andI J1 ... Jn: the conjunction of the list; andE<k> J: its member number k, from 1 on *)
@@ -437,7 +466,7 @@ struct
                SOME r => applyRule where_ gl r args
              | NONE =>
                  (case named () of
-                      SOME th => lift gl (instance th args)
+                      SOME th => apply (lift gl th) args
                     | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)")))
     end
 

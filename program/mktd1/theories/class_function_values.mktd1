@@ -8,13 +8,13 @@ section "Values of class functions";
 lemma thm_class_function_value_is_set : forall F x. F class-function --> x in Dom(F) --> F(x) set
 proof
   take F x; assume c : F class-function;
-  show x in Dom(F) --> F(x) set by inst (fwd (unfold def_is_set_valued [F]) (andE2 (fwd (unfold def_class_function [F]) c))) [x];
+  show x in Dom(F) --> F(x) set by use (fwd (unfold def_is_set_valued [F]) (andE2 (fwd (unfold def_class_function [F]) c))) [x];
 qed;
 
 lemma lem_value_in_image : forall F A x. x in A --> F(x) set --> F(x) in F[A]
 proof
   take F A x; assume m : x in A; assume s : F(x) set;
-  show F(x) in F[A] by bwd (elem def_relational_image [F, A] [F(x)]) (andI s (exI {exists a. a in A /\ F(a) = F(x)} [x] (andI m (refl [F(x)]))));
+  show F(x) in F[A] by bwd (elem def_relational_image [F, A] [F(x)]) (andI s (exI [x] (andI m (refl [F(x)]))));
 qed;
 
 lemma lem_class_function_pure_graph : forall F. F class-function --> isPureGraph(F)
@@ -26,26 +26,26 @@ qed;
 lemma lem_first_component_in_domain : forall F x y. (x, y) in F --> x in Dom(F)
 proof
   take F x y; assume m : (x, y) in F;
-  show x in Dom(F) by bwd (elem def_big_domain [F] [x]) (andI (andE1 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) (exI {exists b. (x, b) in F} [y] m));
+  show x in Dom(F) by bwd (elem def_big_domain [F] [x]) (andI (andE1 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) (exI [y] m));
 qed;
 
 lemma thm_class_function_pair_value : forall F x y. F class-function --> (x, y) in F --> y = F(x)
 proof
   take F x y; assume c : F class-function; assume m : (x, y) in F;
-  note d = use (lem_first_component_in_domain [F, x, y]) m;
-  note e = use (use (inst (fwd (unfold def_has_concentrated_values [F]) (andE1 (fwd (unfold def_family [F]) (andE1 (fwd (unfold def_class_function [F]) c))))) [x]) d) (use (use (thm_class_function_value_is_set [F, x]) c) d);
+  note d = lem_first_component_in_domain [F, x, y] m;
+  note e = use (fwd (unfold def_has_concentrated_values [F]) (andE1 (fwd (unfold def_family [F]) (andE1 (fwd (unfold def_class_function [F]) c))))) [x] d (thm_class_function_value_is_set [F, x] c d);
   have u : forall z. (x, z) in F --> z = y proof
     take z; assume n : (x, z) in F;
-    show z = y by use (inst (andE2 (uniqueE e)) [z, y]) (andI n m);
+    show z = y by use (andE2 (uniqueE e)) [z, y] (andI n m);
   qed;
-  show y = F(x) by eqSym (use (lem_eval_unique_pair [F, x, y]) (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u)));
+  show y = F(x) by eqSym (lem_eval_unique_pair [F, x, y] (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u)));
 qed;
 
 lemma thm_class_function_graph_pair : forall F x. F class-function --> x in Dom(F) --> (x, F(x)) in F
 proof
   take F x; assume c : F class-function; assume d : x in Dom(F);
   obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);
-  show (x, F(x)) in F by rewrite [use (use (thm_class_function_pair_value [F, x, y]) c) m] m;
+  show (x, F(x)) in F by rewrite [thm_class_function_pair_value [F, x, y] c m] m;
 qed;
 
 lemma lem_class_function_member_pair : forall F. F class-function --> (forall p. p in F --> p = (pr1(p), F(pr1(p))))
@@ -53,11 +53,11 @@ proof
   take F; assume c : F class-function;
   have s : forall p. p in F --> p = (pr1(p), F(pr1(p))) proof
     take p; assume m : p in F;
-    obtain a b where q : a set /\ (b set /\ p = (a, b)) by use (inst (fwd (unfold def_pure_graph [F]) (use (lem_class_function_pure_graph [F]) c)) [p]) m;
+    obtain a b where q : a set /\ (b set /\ p = (a, b)) by use (fwd (unfold def_pure_graph [F]) (lem_class_function_pure_graph [F] c)) [p] m;
     note e = andE2 (andE2 q);
     have n : (a, b) in F by rewrite [e] m;
     have f : pr1(p) = a by rewrite [eqSym e] (thm_dunaev_first_projection [a, b]);
-    have g : p = (a, F(a)) by rewrite [use (use (thm_class_function_pair_value [F, a, b]) c) n] e;
+    have g : p = (a, F(a)) by rewrite [thm_class_function_pair_value [F, a, b] c n] e;
     show p = (pr1(p), F(pr1(p))) by rewrite [eqSym f] g;
   qed;
   show forall p. p in F --> p = (pr1(p), F(pr1(p))) by s;
@@ -68,10 +68,10 @@ proof
   take H F D; assume h : H class-function; assume f : F class-function; assume d : Dom(H) = D; assume e : forall u. u in D --> H(u) = F(u);
   have s : forall p. p in H --> p in F proof
     take p; assume m : p in H;
-    note q = use (inst (use (lem_class_function_member_pair [H]) h) [p]) m;
+    note q = lem_class_function_member_pair [H] h [p] m;
     have n : (pr1(p), H(pr1(p))) in H by rewrite [q] m;
-    note k = use (lem_first_component_in_domain [H, pr1(p), H(pr1(p))]) n;
-    show p in F by fwd (use (inst (use (use (lem_class_function_agreement [H, F]) h) f) [p]) (use (inst e [pr1(p)]) (subE (eqSub1 d) k))) m;
+    note k = lem_first_component_in_domain [H, pr1(p), H(pr1(p))] n;
+    show p in F by fwd (lem_class_function_agreement [H, F] h f [p] (e [pr1(p)] (subE (eqSub1 d) k))) m;
   qed;
   show H c= F by subI s;
 qed;
@@ -79,7 +79,7 @@ qed;
 lemma lem_restriction_graph_pair : forall F a x. F class-function --> x in a --> x in Dom(F) --> (x, F(x)) in Restrict(F, a)
 proof
   take F a x; assume c : F class-function; assume m : x in a; assume d : x in Dom(F);
-  note p = use (use (thm_class_function_graph_pair [F, x]) c) d;
+  note p = thm_class_function_graph_pair [F, x] c d;
   have k : pr1((x, F(x))) in a by rewrite [eqSym (thm_dunaev_first_projection [x, F(x)])] m;
   show (x, F(x)) in Restrict(F, a) by bwd (elem def_domain_restriction [F, a] [(x, F(x))]) (andI (in_set p) (andI p k));
 qed;
@@ -94,7 +94,7 @@ proof
   qed;
   have r : forall x. x in a --> x in Dom(Restrict(F, a)) proof
     take x; assume m : x in a;
-    show x in Dom(Restrict(F, a)) by use (lem_first_component_in_domain [Restrict(F, a), x, F(x)]) (use (use (use (lem_restriction_graph_pair [F, a, x]) (andE1 h)) m) (subE (andE2 h) m));
+    show x in Dom(Restrict(F, a)) by lem_first_component_in_domain [Restrict(F, a), x, F(x)] (lem_restriction_graph_pair [F, a, x] (andE1 h) m (subE (andE2 h) m));
   qed;
   show Dom(Restrict(F, a)) = a by eqI (subI l) (subI r);
 qed;
@@ -102,10 +102,10 @@ qed;
 lemma lem_restriction_value : forall F a b. F class-function /\ (b in a /\ b in Dom(F)) --> Restrict(F, a)(b) = F(b)
 proof
   take F a b; assume h : F class-function /\ (b in a /\ b in Dom(F));
-  note p = use (use (use (lem_restriction_graph_pair [F, a, b]) (andE1 h)) (andE1 (andE2 h))) (andE2 (andE2 h));
+  note p = lem_restriction_graph_pair [F, a, b] (andE1 h) (andE1 (andE2 h)) (andE2 (andE2 h));
   have u : forall z. (b, z) in Restrict(F, a) --> z = F(b) proof
     take z; assume m : (b, z) in Restrict(F, a);
-    show z = F(b) by use (use (thm_class_function_pair_value [F, b, z]) (andE1 h)) (subE (lem_restriction_is_subclass [F, a]) m);
+    show z = F(b) by thm_class_function_pair_value [F, b, z] (andE1 h) (subE (lem_restriction_is_subclass [F, a]) m);
   qed;
-  show Restrict(F, a)(b) = F(b) by use (lem_eval_unique_pair [Restrict(F, a), b, F(b)]) (andI p (andI (use (use (thm_class_function_value_is_set [F, b]) (andE1 h)) (andE2 (andE2 h))) u));
+  show Restrict(F, a)(b) = F(b) by lem_eval_unique_pair [Restrict(F, a), b, F(b)] (andI p (andI (thm_class_function_value_is_set [F, b] (andE1 h) (andE2 (andE2 h))) u));
 qed;

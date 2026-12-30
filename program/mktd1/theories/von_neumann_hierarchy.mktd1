@@ -13,14 +13,14 @@ proof
   have l : forall y. y in (Powers(H, A)) --> y in (Powers(F, A)) proof
     take y; assume m : y in (Powers(H, A));
     obtain b where q : b in A /\ y = Power((H)(b)) by andE2 (fwd (compr [Powers(H, A)] [y]) m);
-    have e : y = Power((F)(b)) by rewrite [eqSym (use (inst h [b]) (andE1 q))] (andE2 q);
-    show y in (Powers(F, A)) by bwd (compr [Powers(F, A)] [y]) (andI (in_set m) (exI {exists b. b in A /\ y = Power((F)(b))} [b] (andI (andE1 q) e)));
+    have e : y = Power((F)(b)) by rewrite [eqSym (h [b] (andE1 q))] (andE2 q);
+    show y in (Powers(F, A)) by bwd (compr [Powers(F, A)] [y]) (andI (in_set m) (exI [b] (andI (andE1 q) e)));
   qed;
   have r : forall y. y in (Powers(F, A)) --> y in (Powers(H, A)) proof
     take y; assume m : y in (Powers(F, A));
     obtain b where q : b in A /\ y = Power((F)(b)) by andE2 (fwd (compr [Powers(F, A)] [y]) m);
-    have e : y = Power((H)(b)) by rewrite [use (inst h [b]) (andE1 q)] (andE2 q);
-    show y in (Powers(H, A)) by bwd (compr [Powers(H, A)] [y]) (andI (in_set m) (exI {exists b. b in A /\ y = Power((H)(b))} [b] (andI (andE1 q) e)));
+    have e : y = Power((H)(b)) by rewrite [h [b] (andE1 q)] (andE2 q);
+    show y in (Powers(H, A)) by bwd (compr [Powers(H, A)] [y]) (andI (in_set m) (exI [b] (andI (andE1 q) e)));
   qed;
   show Union(Powers(H, A)) = Union(Powers(F, A)) by rewrite [eqI (subI l) (subI r)] (refl [Union(Powers(F, A))]);
 qed;
@@ -29,7 +29,7 @@ lemma lem_von_neumann_step_on_stage : forall f V A. Dom(f) = A /\ (forall b. b i
 proof
   take f V A; assume h : Dom(f) = A /\ (forall b. b in A --> f(b) = (W)(b));
   have e : VonNeumannStepG(f) = Union(Powers(f, A)) by rewrite [eqSym (andE1 h)] (unfold def_von_neumann_step_generator [f]);
-  show VonNeumannStepG(f) = Union(Powers(W, A)) by eqTrans e (use (lem_equal_stage_families [f, W, A]) (andE2 h));
+  show VonNeumannStepG(f) = Union(Powers(W, A)) by eqTrans e (lem_equal_stage_families [f, W, A] (andE2 h));
 qed;
 
 lemma thm_von_neumann_hierarchy_by_transfinite_recursion : forall F V A. ((forall b. ~ (b in Dom(F))) --> VonNeumannStepG(F) = EmptySet) /\ ((W)(A) = VonNeumannStepG(F) /\ (Dom(F) = A /\ FamEqOver(F, W, A)) --> VonNeumannStepG(F) = Union(Powers(W, A)) /\ (W)(A) = Union(Powers(W, A)))
@@ -41,17 +41,17 @@ proof
       take z; assume m : z in Union(Powers(F, Dom(F)));
       obtain y where p : y in (Powers(F, Dom(F))) /\ z in y by andE2 (fwd (elem def_unary_union [Powers(F, Dom(F))] [z]) m);
       obtain b where q : b in Dom(F) /\ y = Power(F(b)) by andE2 (fwd (compr [Powers(F, Dom(F))] [y]) (andE1 p));
-      show z in EmptySet by botE (negE (inst n [b]) (andE1 q));
+      show z in EmptySet by botE (negE (n [b]) (andE1 q));
     qed;
-    show VonNeumannStepG(F) = EmptySet by eqTrans (unfold def_von_neumann_step_generator [F]) (use (lem_subclass_of_empty_set_is_empty [Union(Powers(F, Dom(F)))]) (subI s));
+    show VonNeumannStepG(F) = EmptySet by eqTrans (unfold def_von_neumann_step_generator [F]) (lem_subclass_of_empty_set_is_empty [Union(Powers(F, Dom(F)))] (subI s));
   qed;
   have r : (W)(A) = VonNeumannStepG(F) /\ (Dom(F) = A /\ FamEqOver(F, W, A)) --> VonNeumannStepG(F) = Union(Powers(W, A)) /\ (W)(A) = Union(Powers(W, A)) proof
     assume h : (W)(A) = VonNeumannStepG(F) /\ (Dom(F) = A /\ FamEqOver(F, W, A));
     note f = fwd (unfold def_family_equality_over [F, W, A]) (andE2 (andE2 h));
     have g : forall b. b in A --> F(b) = (W)(b) proof
-      take b; show b in A --> F(b) = (W)(b) by inst f [b];
+      take b; show b in A --> F(b) = (W)(b) by f [b];
     qed;
-    note e = use (lem_von_neumann_step_on_stage [F, W, A]) (andI (andE1 (andE2 h)) g);
+    note e = lem_von_neumann_step_on_stage [F, W, A] (andI (andE1 (andE2 h)) g);
     show VonNeumannStepG(F) = Union(Powers(W, A)) /\ (W)(A) = Union(Powers(W, A)) by andI e (eqTrans (andE1 h) e);
   qed;
   show ((forall b. ~ (b in Dom(F))) --> VonNeumannStepG(F) = EmptySet) /\ ((W)(A) = VonNeumannStepG(F) /\ (Dom(F) = A /\ FamEqOver(F, W, A)) --> VonNeumannStepG(F) = Union(Powers(W, A)) /\ (W)(A) = Union(Powers(W, A))) by andI l r;

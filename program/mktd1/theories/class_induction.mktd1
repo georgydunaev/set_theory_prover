@@ -12,7 +12,7 @@ proof
     take x; assume p : x in Power(W(K, A));
     have g : x in K --> x in A proof
       assume k : x in K;
-      note t = use (inst (fwd (unfold def_transitive_class [K]) (andE1 h)) [x]) k;
+      note t = use (fwd (unfold def_transitive_class [K]) (andE1 h)) [x] k;
       have b : forall y. y in x --> y in A proof
         take y; assume m : y in x;
         show y in A by use (andE2 (fwd (compr [W(K, A)] [y]) (subE (andE2 (fwd (elem def_power_class [W(K, A)] [x]) p)) m))) (subE t m);
@@ -22,10 +22,10 @@ proof
     qed;
     show x in (W(K, A)) by bwd (compr [W(K, A)] [x]) (andI (in_set p) g);
   qed;
-  note v = use (inst EpsIndAx [W(K, A)]) (subI s);
+  note v = EpsIndAx [W(K, A)] (subI s);
   have c : forall x. x in K --> x in A proof
     take x; assume k : x in K;
-    show x in A by use (andE2 (fwd (compr [W(K, A)] [x]) (subE v (use (thm_set_in_universal_class [x]) (in_set k))))) k;
+    show x in A by use (andE2 (fwd (compr [W(K, A)] [x]) (subE v (thm_set_in_universal_class [x] (in_set k))))) k;
   qed;
   show K c= A by subI c;
 qed;

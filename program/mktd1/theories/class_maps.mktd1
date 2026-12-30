@@ -11,7 +11,7 @@ proof
   have a : (exists s. (x, s) in F) --> x in Dom(F) proof
     assume e : exists s. (x, s) in F;
     obtain y where m : (x, y) in F by e;
-    show x in Dom(F) by bwd (elem def_big_domain [F] [x]) (andI xs (exI {exists b. (x, b) in F} [y] m));
+    show x in Dom(F) by bwd (elem def_big_domain [F] [x]) (andI xs (exI [y] m));
   qed;
   have b : ~ (exists s. (x, s) in F) --> x in Dom(F) proof
     assume n : ~ (exists s. (x, s) in F);
@@ -27,11 +27,11 @@ proof
   take F; assume s : F set-valued;
   have i : forall x. x in dom(F) --> x in Dom(F) proof
     take x; assume h : x in dom(F);
-    show x in Dom(F) by use (use (lem_set_value_in_domain [F, x]) (in_set h)) (andE2 (fwd (elem def_set_valued_domain [F] [x]) h));
+    show x in Dom(F) by lem_set_value_in_domain [F, x] (in_set h) (andE2 (fwd (elem def_set_valued_domain [F] [x]) h));
   qed;
   have o : forall x. x in Dom(F) --> x in dom(F) proof
     take x; assume h : x in Dom(F);
-    show x in dom(F) by bwd (elem def_set_valued_domain [F] [x]) (andI (in_set h) (use (inst (fwd (unfold def_is_set_valued [F]) s) [x]) h));
+    show x in dom(F) by bwd (elem def_set_valued_domain [F] [x]) (andI (in_set h) (use (fwd (unfold def_is_set_valued [F]) s) [x] h));
   qed;
   show dom(F) = Dom(F) by eqI (subI i) (subI o);
 qed;
@@ -41,7 +41,7 @@ proof
   take G A B;
   have q : G class-function --> dom(G) = Dom(G) proof
     assume c : G class-function;
-    show dom(G) = Dom(G) by use (thm_set_valued_domain [G]) (andE2 (fwd (unfold def_class_function [G]) c));
+    show dom(G) = Dom(G) by thm_set_valued_domain [G] (andE2 (fwd (unfold def_class_function [G]) c));
   qed;
   have r : dom(G) = A --> ran(G) = G[A] proof
     assume d : dom(G) = A;
@@ -51,13 +51,13 @@ proof
     assume m : G:A -> B;
     note u = fwd (unfold def_class_map [G, A, B]) m;
     have d : dom(G) = A by andE1 (andE2 u);
-    have i : G[A] c= B by rewrite [use r d] (andE2 (andE2 u));
-    show (G class-function /\ Dom(G) = A) /\ G[A] c= B by andI (andI (andE1 u) (eqTrans (eqSym (use q (andE1 u))) d)) i;
+    have i : G[A] c= B by rewrite [r d] (andE2 (andE2 u));
+    show (G class-function /\ Dom(G) = A) /\ G[A] c= B by andI (andI (andE1 u) (eqTrans (eqSym (q (andE1 u))) d)) i;
   qed;
   have b : ((G class-function /\ Dom(G) = A) /\ G[A] c= B) --> G:A -> B proof
     assume m : (G class-function /\ Dom(G) = A) /\ G[A] c= B;
-    have d : dom(G) = A by eqTrans (use q (andE1 (andE1 m))) (andE2 (andE1 m));
-    have s : ran(G) c= B by rewrite [use r d] (andE2 m);
+    have d : dom(G) = A by eqTrans (q (andE1 (andE1 m))) (andE2 (andE1 m));
+    have s : ran(G) c= B by rewrite [r d] (andE2 m);
     show G:A -> B by bwd (unfold def_class_map [G, A, B]) (andI (andE1 (andE1 m)) (andI d s));
   qed;
   show G:A -> B <--> ((G class-function /\ Dom(G) = A) /\ G[A] c= B) by iff f b;

@@ -31,7 +31,9 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   hypothesis of the block, a theorem named in the pedestal (`Thm.named_theorems`, cited by
   `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the
   file that proves it is translated), or a pedestal axiom with class parameters (`axiom`). A theorem
-  or a fact is instantiated with `[t1, ..., tn]`; its bound variables are renamed only if a term would be captured.
+  or a fact takes arguments from left to right: `[t1, ..., tn]` instantiates it, a justification discharges its next premise,
+  so `NAME [a, b] h k` is modus ponens twice. `use J ...` does the same when `J` is not a name. The bound variables
+  are renamed only if a term would be captured.
   `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a pedestal definition;
   `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `choice [{x | phi}]` gives the instance
   `(exists x. x set /\ phi) --> (eps x. phi) in {x | phi}` of the axiom of global choice; `eqSub1` and `eqSub2` turn
@@ -43,6 +45,9 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
   implications, proved by blocks.
 - A variable may have a name like `\Gamma_1` or `A_{ij}` (`shared/libs/display_name.ML`, #8606). It is one word here and in
   the lexer; a malformed one is refused. The name in the syntax tree is the string of the file.
+- `exI [t] J`, `orI1 J` and `orI2 J` take their formula from the formula to show; `exI {phi} [t] J`, `orI1 {B} J` and
+  `orI2 {A} J` name it, which a `note` and a premise need. The formula to show is passed on through `andI J1 J2`, `bwd RULE J` and
+  these three, so they, `botE` and `rewrite` may stand inside one another.
 - Formulas are read by `mktd1/ansii_parser.ML` after two expansions: abbreviations
   (`abbrevFm`, `abbrevTerm`, replaced by their bodies in parentheses) and `forall x y.` into
   `forall x. forall y.`. The parser takes one variable per quantifier and `CIF ... FI` without

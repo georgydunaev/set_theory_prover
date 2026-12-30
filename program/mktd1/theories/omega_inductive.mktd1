@@ -13,7 +13,7 @@ proof
     take a; assume m : a in omega;
     have q : forall Q. isIndClass(Q) --> a u+ {a} in Q proof
       take Q; assume i : isIndClass(Q);
-      show a u+ {a} in Q by use (inst (andE2 (fwd (unfold def_inductive_class [Q]) i)) [a]) (use (inst (fwd (unfold def_omega [a]) m) [Q]) i);
+      show a u+ {a} in Q by use (andE2 (fwd (unfold def_inductive_class [Q]) i)) [a] (use (fwd (unfold def_omega [a]) m) [Q] i);
     qed;
     show a u+ {a} in omega by bwd (unfold def_omega [a u+ {a}]) q;
   qed;
@@ -25,7 +25,7 @@ proof
   take Q; assume i : isIndClass(Q);
   have s : forall x. x in omega --> x in Q proof
     take x; assume m : x in omega;
-    show x in Q by use (inst (fwd (unfold def_omega [x]) m) [Q]) i;
+    show x in Q by use (fwd (unfold def_omega [x]) m) [Q] i;
   qed;
   show omega c= Q by subI s;
 qed;

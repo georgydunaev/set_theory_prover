@@ -27,14 +27,14 @@ proof
   have p : forall b a. isOrdClass(b) /\ a in b --> isOrdClass(a) proof
     take b a; assume h : isOrdClass(b) /\ a in b;
     note o = fwd (unfold def_ordinal_class [b]) (andE1 h);
-    note s = use (inst (fwd (unfold def_transitive_class [b]) (andE1 o)) [a]) (andE2 h);
+    note s = use (fwd (unfold def_transitive_class [b]) (andE1 o)) [a] (andE2 h);
     have e : forall B. B in a --> isTransClass(B) proof
       take B; assume m : B in a;
-      show isTransClass(B) by use (inst (andE2 o) [B]) (subE s m);
+      show isTransClass(B) by use (andE2 o) [B] (subE s m);
     qed;
-    show isOrdClass(a) by bwd (unfold def_ordinal_class [a]) (andI (use (inst (andE2 o) [a]) (andE2 h)) e);
+    show isOrdClass(a) by bwd (unfold def_ordinal_class [a]) (andI (use (andE2 o) [a] (andE2 h)) e);
   qed;
-  show isOrdClass(B) /\ a in B --> isOrdClass(a) by inst p [B, a];
+  show isOrdClass(B) /\ a in B --> isOrdClass(a) by p [B, a];
 qed;
 
 lemma lem_ordinals_transitive : isTransClass(ON)
@@ -43,7 +43,7 @@ proof
     take B; assume m : B in ON;
     have s : forall a. a in B --> a in ON proof
       take a; assume n : a in B;
-      show a in ON by use (lem_set_ordinal_in_ordinals [a]) (andI (in_set n) (use (lem_member_of_ordinal_is_ordinal [B, a]) (andI (use (lem_member_of_ordinals_is_ordinal [B]) m) n)));
+      show a in ON by lem_set_ordinal_in_ordinals [a] (andI (in_set n) (lem_member_of_ordinal_is_ordinal [B, a] (andI (lem_member_of_ordinals_is_ordinal [B] m) n)));
     qed;
     show B c= ON by subI s;
   qed;
@@ -54,7 +54,7 @@ lemma thm_ordinals_is_ordinal : isOrdClass(ON)
 proof
   have e : forall B. B in ON --> isTransClass(B) proof
     take B; assume m : B in ON;
-    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (use (lem_member_of_ordinals_is_ordinal [B]) m));
+    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (lem_member_of_ordinals_is_ordinal [B] m));
   qed;
   show isOrdClass(ON) by bwd (unfold def_ordinal_class [ON]) (andI lem_ordinals_transitive e);
 qed;

@@ -10,8 +10,8 @@ proof
   take F a B; assume c : F class-function; assume s : a set; assume d : a c= Dom(F); assume h : forall x. x in a --> F(x) in B;
   have v : forall x. x in a --> Restrict(F, a)(x) in B proof
     take x; assume m : x in a;
-    show Restrict(F, a)(x) in B by rewrite [use (lem_restriction_value [F, a, x]) (andI c (andI m (subE d m)))] (use (inst h [x]) m);
+    show Restrict(F, a)(x) in B by rewrite [lem_restriction_value [F, a, x] (andI c (andI m (subE d m)))] (h [x] m);
   qed;
-  note f = use (use (lem_restriction_is_function [F, a]) c) s;
-  show Restrict(F, a) in Functions(a, B) by bwd (elem def_functions_class [a, B] [Restrict(F, a)]) (andI (use (use (thm_set_restriction [F, a]) c) s) (andI f (andI (use (lem_restriction_domain [F, a]) (andI c d)) (bwd (unfold def_maps_into [Restrict(F, a), a, B]) v))));
+  note f = lem_restriction_is_function [F, a] c s;
+  show Restrict(F, a) in Functions(a, B) by bwd (elem def_functions_class [a, B] [Restrict(F, a)]) (andI (thm_set_restriction [F, a] c s) (andI f (andI (lem_restriction_domain [F, a] (andI c d)) (bwd (unfold def_maps_into [Restrict(F, a), a, B]) v))));
 qed;

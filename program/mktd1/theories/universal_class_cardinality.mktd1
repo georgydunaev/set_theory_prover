@@ -17,8 +17,8 @@ proof
     have vac : forall y. y in SV --> x in y proof
       take y; assume hy : y in SV;
       note u = fwd (compr [SV] [y]) hy;
-      have yV : y in V by use (thm_set_in_universal_class [y]) (andE1 u);
-      have notLe : ~ (V <= y) by fwd (unfold def_card_less [y, V]) (use (thm_set_less_than_universal_class [y]) yV);
+      have yV : y in V by thm_set_in_universal_class [y] (andE1 u);
+      have notLe : ~ (V <= y) by fwd (unfold def_card_less [y, V]) (thm_set_less_than_universal_class [y] yV);
       show x in y by botE (negE notLe (andE2 (andE2 u))) {x in y};
     qed;
     have hi : x in Inter(SV) by bwd (elem def_unary_intersection [SV] [x]) (andI (in_set hx) vac);
@@ -30,5 +30,5 @@ qed;
 
 lemma thm_ordinals_cardinal : isCard(ON)
 proof
-  show isCard(ON) by bwd (unfold def_is_cardinal [ON]) (exI {exists K. |K| = ON} [V] thm_cardinality_of_universal_class);
+  show isCard(ON) by bwd (unfold def_is_cardinal [ON]) (exI [V] thm_cardinality_of_universal_class);
 qed;

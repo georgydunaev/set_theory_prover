@@ -11,13 +11,13 @@ proof
   take R A B; assume e : forall x. x in A --> (exists y. y in B /\ (x, y) in R); assume i : forall x y z. (x, z) in R --> (y, z) in R --> x = y;
   have c : forall x. x in A --> C(x) in B /\ (x, C(x)) in R proof
     take x; assume m : x in A;
-    obtain y where h : y in B /\ (x, y) in R by use (inst e [x]) m;
+    obtain y where h : y in B /\ (x, y) in R by e [x] m;
     show C(x) in B /\ (x, C(x)) in R by andE2 (fwd (compr [{t | t in B /\ (x, t) in R}] [C(x)]) (use (choice [{t | t in B /\ (x, t) in R}]) (exI {exists t. t set /\ (t in B /\ (x, t) in R)} [y] (andI (in_set (andE1 h)) h))));
   qed;
   have q : forall x y. (x, y) in G --> x in A /\ y = C(x) proof
     take x y; assume m : (x, y) in G;
     obtain a where h : a in A /\ (x, y) = (a, C(a)) by andE2 (fwd (compr [G] [(x, y)]) m);
-    note s = use (thm_dunaev_opair_injective [x, y, a, C(a)]) (andE2 h);
+    note s = thm_dunaev_opair_injective [x, y, a, C(a)] (andE2 h);
     have k : x in {s | C(s) = C(a)} by rewrite [andE1 s] (bwd (compr [{s | C(s) = C(a)}] [a]) (andI (in_set (andE1 h)) (refl [C(a)])));
     have t : x in A by rewrite [andE1 s] (andE1 h);
     show x in A /\ y = C(x) by andI t (eqTrans (andE2 s) (eqSym (andE2 (fwd (compr [{s | C(s) = C(a)}] [x]) k))));
@@ -25,45 +25,45 @@ proof
   have p : forall z. z in G --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
     take z; assume m : z in G;
     obtain a where h : a in A /\ z = (a, C(a)) by andE2 (fwd (compr [G] [z]) m);
-    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [a] (exI {exists b. a set /\ (b set /\ z = (a, b))} [C(a)] (andI (in_set (andE1 h)) (andI (in_set (andE1 (use (inst c [a]) (andE1 h)))) (andE2 h))));
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI [a] (exI [C(a)] (andI (in_set (andE1 h)) (andI (in_set (andE1 (c [a] (andE1 h)))) (andE2 h))));
   qed;
   have u : forall x y z. (x, y) in G /\ (x, z) in G --> y = z proof
     take x y z; assume m : (x, y) in G /\ (x, z) in G;
-    show y = z by eqTrans (andE2 (use (inst q [x, y]) (andE1 m))) (eqSym (andE2 (use (inst q [x, z]) (andE2 m))));
+    show y = z by eqTrans (andE2 (q [x, y] (andE1 m))) (eqSym (andE2 (q [x, z] (andE2 m))));
   qed;
   note single = bwd (unfold def_single_valued [G]) u;
   have pair : forall x. x in A --> (x, C(x)) in G proof
     take x; assume m : x in A;
-    show (x, C(x)) in G by bwd (compr [G] [(x, C(x))]) (andI (use (lem_dunaev_pair_set [x, C(x)]) (andI (in_set m) (in_set (andE1 (use (inst c [x]) m))))) (exI {exists s. s in A /\ (x, C(x)) = (s, C(s))} [x] (andI m (refl [(x, C(x))]))));
+    show (x, C(x)) in G by bwd (compr [G] [(x, C(x))]) (andI (lem_dunaev_pair_set [x, C(x)] (andI (in_set m) (in_set (andE1 (c [x] m))))) (exI [x] (andI m (refl [(x, C(x))]))));
   qed;
   have v : forall x. x in A --> (G)(x) = C(x) proof
     take x; assume m : x in A;
-    show (G)(x) = C(x) by use (use (lem_single_valued_graph_value [G, x, C(x)]) single) (use (inst pair [x]) m);
+    show (G)(x) = C(x) by lem_single_valued_graph_value [G, x, C(x)] single (pair [x] m);
   qed;
   have d1 : forall x. x in Dom(G) --> x in A proof
     take x; assume m : x in Dom(G);
     obtain y where h : (x, y) in G by andE2 (fwd (elem def_big_domain [G] [x]) m);
-    show x in A by andE1 (use (inst q [x, y]) h);
+    show x in A by andE1 (q [x, y] h);
   qed;
   have d2 : forall x. x in A --> x in Dom(G) proof
     take x; assume m : x in A;
-    show x in Dom(G) by bwd (elem def_big_domain [G] [x]) (andI (in_set m) (exI {exists b. (x, b) in G} [C(x)] (use (inst pair [x]) m)));
+    show x in Dom(G) by bwd (elem def_big_domain [G] [x]) (andI (in_set m) (exI [C(x)] (pair [x] m)));
   qed;
   have r : forall y. y in (G)[A] --> y in B proof
     take y; assume m : y in (G)[A];
     obtain a where h : a in A /\ (G)(a) = y by andE2 (fwd (elem def_relational_image [G, A] [y]) m);
-    show y in B by rewrite [eqTrans (eqSym (andE2 h)) (use (inst v [a]) (andE1 h))] (andE1 (use (inst c [a]) (andE1 h)));
+    show y in B by rewrite [eqTrans (eqSym (andE2 h)) (v [a] (andE1 h))] (andE1 (c [a] (andE1 h)));
   qed;
   have one : forall x y. (x in Dom(G) /\ y in Dom(G)) /\ (G)(x) = (G)(y) --> x = y proof
     take x y; assume m : (x in Dom(G) /\ y in Dom(G)) /\ (G)(x) = (G)(y);
-    note a = use (inst d1 [x]) (andE1 (andE1 m));
-    note b = use (inst d1 [y]) (andE2 (andE1 m));
-    have s : C(x) = C(y) by eqTrans (eqSym (use (inst v [x]) a)) (eqTrans (andE2 m) (use (inst v [y]) b));
-    have t : (x, C(y)) in R by rewrite [eqSym s] (andE2 (use (inst c [x]) a));
-    show x = y by use (use (inst i [x, y, C(y)]) t) (andE2 (use (inst c [y]) b));
+    note a = d1 [x] (andE1 (andE1 m));
+    note b = d1 [y] (andE2 (andE1 m));
+    have s : C(x) = C(y) by eqTrans (eqSym (v [x] a)) (eqTrans (andE2 m) (v [y] b));
+    have t : (x, C(y)) in R by rewrite [eqSym s] (andE2 (c [x] a));
+    show x = y by i [x, y, C(y)] t (andE2 (c [y] b));
   qed;
-  note f = use (use (lem_class_function_from_graph [G]) (bwd (unfold def_pure_graph [G]) p)) single;
-  show A <= B by use (use (use (use (lem_card_less_eq_from_injection [G, A, B]) f) (eqI (subI d1) (subI d2))) (subI r)) (use (lem_injective_from_values [G]) one);
+  note f = lem_class_function_from_graph [G] (bwd (unfold def_pure_graph [G]) p) single;
+  show A <= B by lem_card_less_eq_from_injection [G, A, B] f (eqI (subI d1) (subI d2)) (subI r) (lem_injective_from_values [G] one);
 qed;
 
 # A set that injects into X does so by a member of Functions(a, X).
@@ -76,14 +76,14 @@ proof
   note dom = eqSub2 (andE2 (andE1 k));
   have val : forall u. u in a --> g(u) in X proof
     take u; assume h : u in a;
-    show g(u) in X by subE (andE2 k) (use (use (lem_value_in_image [g, a, u]) h) (use (use (thm_class_function_value_is_set [g, u]) cf) (subE dom h)));
+    show g(u) in X by subE (andE2 k) (lem_value_in_image [g, a, u] h (thm_class_function_value_is_set [g, u] cf (subE dom h)));
   qed;
   have one : forall u v. u in a --> v in a --> Restrict(g, a)(u) = Restrict(g, a)(v) --> u = v proof
     take u v; assume hu : u in a; assume hv : v in a; assume h : Restrict(g, a)(u) = Restrict(g, a)(v);
-    note c = use (lem_restriction_value [g, a, u]) (andI cf (andI hu (subE dom hu)));
-    note b = use (lem_restriction_value [g, a, v]) (andI cf (andI hv (subE dom hv)));
-    show u = v by use (inst (use (lem_injective_values [g]) (andE2 w)) [u, v]) (andI (andI (subE dom hu) (subE dom hv)) (eqTrans (eqSym c) (eqTrans h b)));
+    note c = lem_restriction_value [g, a, u] (andI cf (andI hu (subE dom hu)));
+    note b = lem_restriction_value [g, a, v] (andI cf (andI hv (subE dom hv)));
+    show u = v by lem_injective_values [g] (andE2 w) [u, v] (andI (andI (subE dom hu) (subE dom hv)) (eqTrans (eqSym c) (eqTrans h b)));
   qed;
-  note f = use (use (use (use (lem_restriction_in_functions [g, a, X]) cf) s) dom) val;
-  show exists h. h set /\ (h in Functions(a, X) /\ (forall u. forall v. u in a --> v in a --> h(u) = h(v) --> u = v)) by exI {exists h. h set /\ (h in Functions(a, X) /\ (forall u. forall v. u in a --> v in a --> h(u) = h(v) --> u = v))} [Restrict(g, a)] (andI (in_set f) (andI f one));
+  note f = lem_restriction_in_functions [g, a, X] cf s dom val;
+  show exists h. h set /\ (h in Functions(a, X) /\ (forall u. forall v. u in a --> v in a --> h(u) = h(v) --> u = v)) by exI [Restrict(g, a)] (andI (in_set f) (andI f one));
 qed;

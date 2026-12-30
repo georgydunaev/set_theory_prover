@@ -7,14 +7,14 @@ section "Tightness of the universal class";
 lemma thm_universal_tightness_iff_proper_class_injections : isTight(V) <--> (forall B. B proper --> V <= B)
 proof
   have s : forall B x. x in B --> x in V proof
-    take B x; assume m : x in B; show x in V by use (thm_set_in_universal_class [x]) (in_set m); qed;
+    take B x; assume m : x in B; show x in V by thm_set_in_universal_class [x] (in_set m); qed;
   have n : isTight(V) --> (forall B. B proper --> V <= B) proof
     assume t : isTight(V);
     show forall B. B proper --> V <= B proof
       take B; assume p : B proper;
       have c : ~ (V <= B) --> V <= B proof
         assume q : ~ (V <= B);
-        have m : B in V by fwd (use (inst (fwd (unfold def_tight_class [V]) t) [B]) (subI (s [B]))) (bwd (unfold def_card_less [B, V]) q);
+        have m : B in V by fwd (use (fwd (unfold def_tight_class [V]) t) [B] (subI (s [B]))) (bwd (unfold def_card_less [B, V]) q);
         show V <= B by botE (negE (fwd (unfold def_is_proper_class [B]) p) (in_set m)) {V <= B};
       qed;
       show V <= B by classical c;
@@ -29,7 +29,7 @@ proof
         have y : B set --> B in V by thm_set_in_universal_class [B];
         have z : ~ (B set) --> B in V proof
           assume k : ~ (B set);
-          show B in V by botE (negE (fwd (unfold def_card_less [B, V]) l) (use (g [B]) (bwd (unfold def_is_proper_class [B]) k))) {B in V};
+          show B in V by botE (negE (fwd (unfold def_card_less [B, V]) l) (g [B] (bwd (unfold def_is_proper_class [B]) k))) {B in V};
         qed;
         show B in V by cases y z;
       qed;
@@ -43,5 +43,5 @@ qed;
 lemma thm_universal_tightness_implies_ordinal_injection : isTight(V) --> V <= ON
 proof
   assume t : isTight(V);
-  show V <= ON by use (inst (fwd thm_universal_tightness_iff_proper_class_injections t) [ON]) thm_burali_forti_on_proper;
+  show V <= ON by use (fwd thm_universal_tightness_iff_proper_class_injections t) [ON] thm_burali_forti_on_proper;
 qed;

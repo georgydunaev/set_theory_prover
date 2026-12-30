@@ -11,27 +11,27 @@ section "A filler of the tube";
 lemma lem_end_facts : forall e. e in set2 --> AtEnd(e) in M /\ (set2, e) in AtEnd(e) /\ Rest(AtEnd(e)) = Id
 proof
   take e; assume h : e in set2;
-  note o = use (use (lem_omega_member [e, set2]) (andE3 lem_two_members)) h;
+  note o = lem_omega_member [e, set2] (andE3 lem_two_members) h;
   note im = lem_identity_in_substitutions;
-  have p : (set2, e) in AtEnd(e) by rewrite [unfold def_at_end [e]] (use (lem_prepend_two [e, Id]) (in_set h));
-  have q : Rest(AtEnd(e)) = Id by rewrite [unfold def_at_end [e]] (use (use (thm_shift_prepend [e, Id]) o) im);
-  show AtEnd(e) in M /\ (set2, e) in AtEnd(e) /\ Rest(AtEnd(e)) = Id by andI (use (lem_end_in_substitutions [e]) o) p q;
+  have p : (set2, e) in AtEnd(e) by rewrite [unfold def_at_end [e]] (lem_prepend_two [e, Id] (in_set h));
+  have q : Rest(AtEnd(e)) = Id by rewrite [unfold def_at_end [e]] (thm_shift_prepend [e, Id] o im);
+  show AtEnd(e) in M /\ (set2, e) in AtEnd(e) /\ Rest(AtEnd(e)) = Id by andI (lem_end_in_substitutions [e] o) p q;
 qed;
 
 lemma lem_lifted_facts : forall r. r in M --> LiftedMap(r) in M /\ (set2, set2) in LiftedMap(r) /\ Rest(LiftedMap(r)) = Then(r, ShiftMap)
 proof
   take r; assume h : r in M;
-  note m = use (use (thm_substitution_composition [r, ShiftMap]) h) lem_shift_in_substitutions;
-  have p : (set2, set2) in LiftedMap(r) by rewrite [unfold def_lifted_map [r]] (use (lem_prepend_two [set2, Then(r, ShiftMap)]) (in_set (andE3 lem_two_members)));
-  have q : Rest(LiftedMap(r)) = Then(r, ShiftMap) by rewrite [unfold def_lifted_map [r]] (use (use (thm_shift_prepend [set2, Then(r, ShiftMap)]) (andE3 lem_two_members)) m);
-  show LiftedMap(r) in M /\ (set2, set2) in LiftedMap(r) /\ Rest(LiftedMap(r)) = Then(r, ShiftMap) by andI (use (thm_lifted_map_in_substitutions [r]) h) p q;
+  note m = thm_substitution_composition [r, ShiftMap] h lem_shift_in_substitutions;
+  have p : (set2, set2) in LiftedMap(r) by rewrite [unfold def_lifted_map [r]] (lem_prepend_two [set2, Then(r, ShiftMap)] (in_set (andE3 lem_two_members)));
+  have q : Rest(LiftedMap(r)) = Then(r, ShiftMap) by rewrite [unfold def_lifted_map [r]] (thm_shift_prepend [set2, Then(r, ShiftMap)] (andE3 lem_two_members) m);
+  show LiftedMap(r) in M /\ (set2, set2) in LiftedMap(r) /\ Rest(LiftedMap(r)) = Then(r, ShiftMap) by andI (thm_lifted_map_in_substitutions [r] h) p q;
 qed;
 
 lemma lem_lifted_shift_end : Then(LiftedMap(ShiftMap), AtEnd(set2)) = Id
 proof
-  note a = use (use (thm_lifted_map_end [set2, ShiftMap]) (andE3 lem_two_members)) lem_shift_in_substitutions;
-  note b = use (use (thm_prepend_eta [set2, Id]) lem_identity_in_substitutions) (use (lem_identity_pair [set2]) (andE3 lem_two_members));
-  have c : Prepend(set2, Then(ShiftMap, Id)) = Prepend(set2, ShiftMap) by rewrite [andE1 (use (thm_substitution_identity [ShiftMap]) lem_shift_in_substitutions)] (refl [Prepend(set2, ShiftMap)]);
+  note a = thm_lifted_map_end [set2, ShiftMap] (andE3 lem_two_members) lem_shift_in_substitutions;
+  note b = thm_prepend_eta [set2, Id] lem_identity_in_substitutions (lem_identity_pair [set2] (andE3 lem_two_members));
+  have c : Prepend(set2, Then(ShiftMap, Id)) = Prepend(set2, ShiftMap) by rewrite [andE1 (thm_substitution_identity [ShiftMap] lem_shift_in_substitutions)] (refl [Prepend(set2, ShiftMap)]);
   show Then(LiftedMap(ShiftMap), AtEnd(set2)) = Id by eqTrans a (eqSym (eqTrans b c));
 qed;
 
@@ -42,24 +42,24 @@ proof
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note hf = fwd (unfold def_path_family [X, A, n, u, d]) (andE4 hd);
   note f = fwd (unfold def_fills_tube [X, A, n, q0, u, d, x, y, z0]) f0;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) (andE1 hd));
-  note fp = use (lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0]) f;
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
+  note fp = lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0] f;
   note tw = lem_two_members;
   have p1 : forall r. r in OpenBox(n, u) --> A((z0, LiftedMap(r))) = d(r) proof
     take r; assume m : r in OpenBox(n, u);
-    note rm = andE1 (use (lem_box_parts [n, u, r]) m);
-    note lf = use (lem_lifted_facts [r]) rm;
+    note rm = andE1 (lem_box_parts [n, u, r] m);
+    note lf = lem_lifted_facts [r] rm;
     note sm = lem_shift_in_substitutions;
-    have m2 : Rest(LiftedMap(r)) in OpenBox(n, u) by rewrite [andE3 lf] (use (use (thm_open_box_stable [n, u, r, ShiftMap]) m) sm);
-    note bx = use (use (use (use (lem_box_from_rest [n, u, q0, LiftedMap(r)]) (andE2 hd)) (andE3 hd)) (andE1 lf)) m2;
-    note e1 = eqTrans (use (inst (andE3 fp) [LiftedMap(r)]) bx) (eqTrans (use (use (lem_tube_at [X, A, n, q0, u, d, x, y, LiftedMap(r)]) h) bx) (use (lem_tube_side [A, n, u, d, x, y, LiftedMap(r)]) m2));
-    note v2 = andE1 (use (use (lem_value_at [LiftedMap(r), set2, set2]) (andE1 lf)) (andE2 lf));
+    have m2 : Rest(LiftedMap(r)) in OpenBox(n, u) by rewrite [andE3 lf] (thm_open_box_stable [n, u, r, ShiftMap] m sm);
+    note bx = lem_box_from_rest [n, u, q0, LiftedMap(r)] (andE2 hd) (andE3 hd) (andE1 lf) m2;
+    note e1 = eqTrans (use (andE3 fp) [LiftedMap(r)] bx) (eqTrans (lem_tube_at [X, A, n, q0, u, d, x, y, LiftedMap(r)] h bx) (lem_tube_side [A, n, u, d, x, y, LiftedMap(r)] m2));
+    note v2 = andE1 (lem_value_at [LiftedMap(r), set2, set2] (andE1 lf) (andE2 lf));
     have e2 : A((d(Rest(LiftedMap(r))), AtEnd((LiftedMap(r))(set2)))) = A((d(Then(r, ShiftMap)), AtEnd(set2))) by rewrite [andE3 lf, v2] (refl [A((d(Then(r, ShiftMap)), AtEnd(set2)))]);
-    have e3 : A((d(Then(r, ShiftMap)), AtEnd(set2))) = A((A((d(r), LiftedMap(ShiftMap))), AtEnd(set2))) by rewrite [use (use (inst (andE2 hf) [r, ShiftMap]) m) sm] (refl [A((A((d(r), LiftedMap(ShiftMap))), AtEnd(set2)))]);
-    note dm = andE1 (use (inst (andE1 hf) [r]) m);
-    note e4 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [d(r), LiftedMap(ShiftMap), AtEnd(set2)]) dm) (use (thm_lifted_map_in_substitutions [ShiftMap]) sm)) (use (lem_end_in_substitutions [set2]) (andE3 tw));
+    have e3 : A((d(Then(r, ShiftMap)), AtEnd(set2))) = A((A((d(r), LiftedMap(ShiftMap))), AtEnd(set2))) by rewrite [use (andE2 hf) [r, ShiftMap] m sm] (refl [A((A((d(r), LiftedMap(ShiftMap))), AtEnd(set2)))]);
+    note dm = andE1 (use (andE1 hf) [r] m);
+    note e4 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [d(r), LiftedMap(ShiftMap), AtEnd(set2)] dm (thm_lifted_map_in_substitutions [ShiftMap] sm) (lem_end_in_substitutions [set2] (andE3 tw));
     have e5 : A((d(r), Then(LiftedMap(ShiftMap), AtEnd(set2)))) = A((d(r), Id)) by rewrite [lem_lifted_shift_end] (refl [A((d(r), Id))]);
-    show A((z0, LiftedMap(r))) = d(r) by eqTrans e1 (eqTrans e2 (eqTrans e3 (eqTrans e4 (eqTrans e5 (use (inst (andE2 l) [d(r)]) dm)))));
+    show A((z0, LiftedMap(r))) = d(r) by eqTrans e1 (eqTrans e2 (eqTrans e3 (eqTrans e4 (eqTrans e5 (use (andE2 l) [d(r)] dm)))));
   qed;
   show forall r. r in OpenBox(n, u) --> A((z0, LiftedMap(r))) = d(r) by p1;
 qed;
@@ -69,18 +69,18 @@ proof
   take X A n q0 u d x y z0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume f0 : FillsTube(X, A, n, q0, u, d, x, y, z0);
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note f = fwd (unfold def_fills_tube [X, A, n, q0, u, d, x, y, z0]) f0;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) (andE1 hd));
-  note fp = use (lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0]) f;
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
+  note fp = lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0] f;
   note tw = lem_two_members;
   have p2 : ~((set2, set0) = q0) --> A((z0, AtEnd(set0))) = x proof
     assume m : ~((set2, set0) = q0);
-    note ef = use (lem_end_facts [set0]) (andE1 tw);
+    note ef = lem_end_facts [set0] (andE1 tw);
     note ff = use (andE5 hd) m;
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) ff;
-    note bx = use (use (use (use (use (lem_box_from_end [n, q0, AtEnd(set0), set0]) (andE2 hd)) (andE1 ef)) (andE1 tw)) (andE2 ef)) m;
-    note e1 = eqTrans (use (inst (andE3 fp) [AtEnd(set0)]) bx) (eqTrans (use (use (lem_tube_at [X, A, n, q0, u, d, x, y, AtEnd(set0)]) h) bx) (use (use (use (lem_tube_start [X, A, n, u, d, x, y, AtEnd(set0)]) (andE1 ef)) (andE2 ef)) ff));
+    note bx = lem_box_from_end [n, q0, AtEnd(set0), set0] (andE2 hd) (andE1 ef) (andE1 tw) (andE2 ef) m;
+    note e1 = eqTrans (use (andE3 fp) [AtEnd(set0)] bx) (eqTrans (lem_tube_at [X, A, n, q0, u, d, x, y, AtEnd(set0)] h bx) (lem_tube_start [X, A, n, u, d, x, y, AtEnd(set0)] (andE1 ef) (andE2 ef) ff));
     have e2 : A((x, Rest(AtEnd(set0)))) = A((x, Id)) by rewrite [andE3 ef] (refl [A((x, Id))]);
-    show A((z0, AtEnd(set0))) = x by eqTrans e1 (eqTrans e2 (use (inst (andE2 l) [x]) (andE1 fo)));
+    show A((z0, AtEnd(set0))) = x by eqTrans e1 (eqTrans e2 (use (andE2 l) [x] (andE1 fo)));
   qed;
   show ~((set2, set0) = q0) --> A((z0, AtEnd(set0))) = x by p2;
 qed;
@@ -90,18 +90,18 @@ proof
   take X A n q0 u d x y z0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume f0 : FillsTube(X, A, n, q0, u, d, x, y, z0);
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note f = fwd (unfold def_fills_tube [X, A, n, q0, u, d, x, y, z0]) f0;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) (andE1 hd));
-  note fp = use (lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0]) f;
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
+  note fp = lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y), z0] f;
   note tw = lem_two_members;
   have p3 : ~((set2, set1) = q0) --> A((z0, AtEnd(set1))) = y proof
     assume m : ~((set2, set1) = q0);
-    note ef = use (lem_end_facts [set1]) (andE2 tw);
+    note ef = lem_end_facts [set1] (andE2 tw);
     note ff = andE6 hd;
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) ff;
-    note bx = use (use (use (use (use (lem_box_from_end [n, q0, AtEnd(set1), set1]) (andE2 hd)) (andE1 ef)) (andE2 tw)) (andE2 ef)) m;
-    note e1 = eqTrans (use (inst (andE3 fp) [AtEnd(set1)]) bx) (eqTrans (use (use (lem_tube_at [X, A, n, q0, u, d, x, y, AtEnd(set1)]) h) bx) (use (use (use (lem_tube_end [X, A, n, u, d, x, y, AtEnd(set1)]) (andE1 ef)) (andE2 ef)) ff));
+    note bx = lem_box_from_end [n, q0, AtEnd(set1), set1] (andE2 hd) (andE1 ef) (andE2 tw) (andE2 ef) m;
+    note e1 = eqTrans (use (andE3 fp) [AtEnd(set1)] bx) (eqTrans (lem_tube_at [X, A, n, q0, u, d, x, y, AtEnd(set1)] h bx) (lem_tube_end [X, A, n, u, d, x, y, AtEnd(set1)] (andE1 ef) (andE2 ef) ff));
     have e2 : A((y, Rest(AtEnd(set1)))) = A((y, Id)) by rewrite [andE3 ef] (refl [A((y, Id))]);
-    show A((z0, AtEnd(set1))) = y by eqTrans e1 (eqTrans e2 (use (inst (andE2 l) [y]) (andE1 fo)));
+    show A((z0, AtEnd(set1))) = y by eqTrans e1 (eqTrans e2 (use (andE2 l) [y] (andE1 fo)));
   qed;
   show ~((set2, set1) = q0) --> A((z0, AtEnd(set1))) = y by p3;
 qed;
@@ -127,34 +127,34 @@ qed;
 lemma lem_path_action : forall X A z0 g0. CubicalSet(X, A) --> z0 in X --> g0 in M --> (PathAction(A))((z0, g0)) = A((z0, LiftedMap(g0)))
 proof
   take X A z0 g0; assume c : CubicalSet(X, A); assume h : z0 in X; assume k : g0 in M;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
-  note v = use (use (inst (andE1 l) [z0, LiftedMap(g0)]) h) (use (thm_lifted_map_in_substitutions [g0]) k);
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
+  note v = use (andE1 l) [z0, LiftedMap(g0)] h (thm_lifted_map_in_substitutions [g0] k);
   have u : forall x y z. (x, y) in PathAction(A) /\ (x, z) in PathAction(A) --> y = z proof
     take x y z; assume q : (x, y) in PathAction(A) /\ (x, z) in PathAction(A);
     obtain a1 b1 where i : b1 in M /\ (x, y) = ((a1, b1), A((a1, LiftedMap(b1)))) by andE2 (fwd (elem def_path_action [A] [(x, y)]) (andE1 q));
     obtain a2 b2 where j : b2 in M /\ (x, z) = ((a2, b2), A((a2, LiftedMap(b2)))) by andE2 (fwd (elem def_path_action [A] [(x, z)]) (andE2 q));
-    note e1 = use (thm_dunaev_opair_injective [x, y, (a1, b1), A((a1, LiftedMap(b1)))]) (andE2 i);
-    note e2 = use (thm_dunaev_opair_injective [x, z, (a2, b2), A((a2, LiftedMap(b2)))]) (andE2 j);
-    note e3 = use (thm_dunaev_opair_injective [a1, b1, a2, b2]) (eqTrans (eqSym (andE1 e1)) (andE1 e2));
+    note e1 = thm_dunaev_opair_injective [x, y, (a1, b1), A((a1, LiftedMap(b1)))] (andE2 i);
+    note e2 = thm_dunaev_opair_injective [x, z, (a2, b2), A((a2, LiftedMap(b2)))] (andE2 j);
+    note e3 = thm_dunaev_opair_injective [a1, b1, a2, b2] (eqTrans (eqSym (andE1 e1)) (andE1 e2));
     have e4 : A((a1, LiftedMap(b1))) = A((a2, LiftedMap(b2))) by rewrite [andE1 e3, andE2 e3] (refl [A((a2, LiftedMap(b2)))]);
     show y = z by eqTrans (andE2 e1) (eqTrans e4 (eqSym (andE2 e2)));
   qed;
-  have t : ((z0, g0), A((z0, LiftedMap(g0)))) set by use (lem_dunaev_pair_set [(z0, g0), A((z0, LiftedMap(g0)))]) (andI (use (lem_dunaev_pair_set [z0, g0]) (andI (in_set h) (in_set k))) (in_set v));
-  have i : ((z0, g0), A((z0, LiftedMap(g0)))) in PathAction(A) by bwd (elem def_path_action [A] [((z0, g0), A((z0, LiftedMap(g0))))]) (andI t (exI { exists k s. s in Substitutions /\ ((z0, g0), A((z0, LiftedMap(g0)))) = ((k, s), A((k, LiftedMap(s))))} [z0] (exI {exists s. s in Substitutions /\ ((z0, g0), A((z0, LiftedMap(g0)))) = ((z0, s), A((z0, LiftedMap(s))))} [g0] (andI k (refl [((z0, g0), A((z0, LiftedMap(g0))))])))));
-  show (PathAction(A))((z0, g0)) = A((z0, LiftedMap(g0))) by use (use (lem_single_valued_graph_value [PathAction(A), (z0, g0), A((z0, LiftedMap(g0)))]) (bwd (unfold def_single_valued [PathAction(A)]) u)) i;
+  have t : ((z0, g0), A((z0, LiftedMap(g0)))) set by lem_dunaev_pair_set [(z0, g0), A((z0, LiftedMap(g0)))] (andI (lem_dunaev_pair_set [z0, g0] (andI (in_set h) (in_set k))) (in_set v));
+  have i : ((z0, g0), A((z0, LiftedMap(g0)))) in PathAction(A) by bwd (elem def_path_action [A] [((z0, g0), A((z0, LiftedMap(g0))))]) (andI t (exI [z0] (exI [g0] (andI k (refl [((z0, g0), A((z0, LiftedMap(g0))))])))));
+  show (PathAction(A))((z0, g0)) = A((z0, LiftedMap(g0))) by lem_single_valued_graph_value [PathAction(A), (z0, g0), A((z0, LiftedMap(g0)))] (bwd (unfold def_single_valued [PathAction(A)]) u) i;
 qed;
 
 # The end e of a path moved by g0 is the end e of the path, moved by g0.
 lemma thm_end_of_moved_path : forall X A z0 g0 e. CubicalSet(X, A) --> z0 in X --> g0 in M --> e in set2 --> A((A((z0, LiftedMap(g0))), AtEnd(e))) = A((A((z0, AtEnd(e))), g0))
 proof
   take X A z0 g0 e; assume c : CubicalSet(X, A); assume h : z0 in X; assume k : g0 in M; assume m : e in set2;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
-  note o = use (use (lem_omega_member [e, set2]) (andE3 lem_two_members)) m;
-  note em = use (lem_end_in_substitutions [e]) o;
-  note e1 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [z0, LiftedMap(g0), AtEnd(e)]) h) (use (thm_lifted_map_in_substitutions [g0]) k)) em;
-  note e2 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [z0, AtEnd(e), g0]) h) em) k;
-  note g1 = use (use (thm_lifted_map_end [e, g0]) o) k;
-  note g2 = use (use (use (thm_end_then [e, e, g0]) o) k) (use (use (lem_ends_fixed [g0, e]) k) m);
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
+  note o = lem_omega_member [e, set2] (andE3 lem_two_members) m;
+  note em = lem_end_in_substitutions [e] o;
+  note e1 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [z0, LiftedMap(g0), AtEnd(e)] h (thm_lifted_map_in_substitutions [g0] k) em;
+  note e2 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [z0, AtEnd(e), g0] h em k;
+  note g1 = thm_lifted_map_end [e, g0] o k;
+  note g2 = thm_end_then [e, e, g0] o k (lem_ends_fixed [g0, e] k m);
   have e3 : A((z0, Then(LiftedMap(g0), AtEnd(e)))) = A((z0, Then(AtEnd(e), g0))) by rewrite [eqTrans g1 (eqSym g2)] (refl [A((z0, Then(AtEnd(e), g0)))]);
   show A((A((z0, LiftedMap(g0))), AtEnd(e))) = A((A((z0, AtEnd(e))), g0)) by eqTrans e1 (eqTrans e3 (eqSym e2));
 qed;
@@ -162,53 +162,53 @@ qed;
 lemma thm_paths_cubical_set : forall X A a. CubicalSet(X, A) --> StillPoint(X, A, a) --> CubicalSet(PathsTo(X, A, a), PathAction(A))
 proof
   take X A a; assume c : CubicalSet(X, A); assume st : StillPoint(X, A, a);
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   note sp = fwd (unfold def_still_point [X, A, a]) st;
   have p1 : forall x s. x in PathsTo(X, A, a) --> s in M --> (PathAction(A))((x, s)) in PathsTo(X, A, a) proof
     take x s; assume h : x in PathsTo(X, A, a); assume k : s in M;
-    note m = use (lem_path_member [X, A, a, x]) h;
-    note v = use (use (inst (andE1 l) [x, LiftedMap(s)]) (andE1 m)) (use (thm_lifted_map_in_substitutions [s]) k);
-    note e = use (use (use (use (thm_end_of_moved_path [X, A, x, s, set1]) c) (andE1 m)) k) (andE2 lem_two_members);
-    have f : A((A((x, AtEnd(set1))), s)) = a by rewrite [andE2 m] (use (inst (andE2 sp) [s]) k);
-    show (PathAction(A))((x, s)) in PathsTo(X, A, a) by rewrite [use (use (use (lem_path_action [X, A, x, s]) c) (andE1 m)) k] (use (use (lem_path_member_intro [X, A, a, A((x, LiftedMap(s)))]) v) (eqTrans e f));
+    note m = lem_path_member [X, A, a, x] h;
+    note v = use (andE1 l) [x, LiftedMap(s)] (andE1 m) (thm_lifted_map_in_substitutions [s] k);
+    note e = thm_end_of_moved_path [X, A, x, s, set1] c (andE1 m) k (andE2 lem_two_members);
+    have f : A((A((x, AtEnd(set1))), s)) = a by rewrite [andE2 m] (use (andE2 sp) [s] k);
+    show (PathAction(A))((x, s)) in PathsTo(X, A, a) by rewrite [lem_path_action [X, A, x, s] c (andE1 m) k] (lem_path_member_intro [X, A, a, A((x, LiftedMap(s)))] v (eqTrans e f));
   qed;
   have p2 : forall x. x in PathsTo(X, A, a) --> (PathAction(A))((x, Id)) = x proof
     take x; assume h : x in PathsTo(X, A, a);
-    note m = use (lem_path_member [X, A, a, x]) h;
-    have f : A((x, LiftedMap(Id))) = x by rewrite [thm_lifted_map_identity] (use (inst (andE2 l) [x]) (andE1 m));
-    show (PathAction(A))((x, Id)) = x by eqTrans (use (use (use (lem_path_action [X, A, x, Id]) c) (andE1 m)) lem_identity_in_substitutions) f;
+    note m = lem_path_member [X, A, a, x] h;
+    have f : A((x, LiftedMap(Id))) = x by rewrite [thm_lifted_map_identity] (use (andE2 l) [x] (andE1 m));
+    show (PathAction(A))((x, Id)) = x by eqTrans (lem_path_action [X, A, x, Id] c (andE1 m) lem_identity_in_substitutions) f;
   qed;
   have p3 : forall x s t. x in PathsTo(X, A, a) --> s in M --> t in M --> (PathAction(A))(((PathAction(A))((x, s)), t)) = (PathAction(A))((x, Then(s, t))) proof
     take x s t; assume h : x in PathsTo(X, A, a); assume k : s in M; assume q : t in M;
-    note m = use (lem_path_member [X, A, a, x]) h;
-    note ls = use (thm_lifted_map_in_substitutions [s]) k;
-    note lt = use (thm_lifted_map_in_substitutions [t]) q;
-    note v = use (use (inst (andE1 l) [x, LiftedMap(s)]) (andE1 m)) ls;
-    note e1 = use (use (use (lem_path_action [X, A, x, s]) c) (andE1 m)) k;
-    note e2 = use (use (use (lem_path_action [X, A, A((x, LiftedMap(s))), t]) c) v) q;
-    note e3 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, LiftedMap(s), LiftedMap(t)]) (andE1 m)) ls) lt;
-    have e4 : A((x, Then(LiftedMap(s), LiftedMap(t)))) = A((x, LiftedMap(Then(s, t)))) by rewrite [use (use (thm_lifted_map_then [s, t]) k) q] (refl [A((x, LiftedMap(Then(s, t))))]);
-    note e5 = use (use (use (lem_path_action [X, A, x, Then(s, t)]) c) (andE1 m)) (use (use (thm_substitution_composition [s, t]) k) q);
+    note m = lem_path_member [X, A, a, x] h;
+    note ls = thm_lifted_map_in_substitutions [s] k;
+    note lt = thm_lifted_map_in_substitutions [t] q;
+    note v = use (andE1 l) [x, LiftedMap(s)] (andE1 m) ls;
+    note e1 = lem_path_action [X, A, x, s] c (andE1 m) k;
+    note e2 = lem_path_action [X, A, A((x, LiftedMap(s))), t] c v q;
+    note e3 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, LiftedMap(s), LiftedMap(t)] (andE1 m) ls lt;
+    have e4 : A((x, Then(LiftedMap(s), LiftedMap(t)))) = A((x, LiftedMap(Then(s, t)))) by rewrite [thm_lifted_map_then [s, t] k q] (refl [A((x, LiftedMap(Then(s, t))))]);
+    note e5 = lem_path_action [X, A, x, Then(s, t)] c (andE1 m) (thm_substitution_composition [s, t] k q);
     show (PathAction(A))(((PathAction(A))((x, s)), t)) = (PathAction(A))((x, Then(s, t))) by rewrite [e1] (eqTrans e2 (eqTrans e3 (eqTrans e4 (eqSym e5))));
   qed;
   have p4 : forall x. x in PathsTo(X, A, a) --> (exists n. HasSize(PathAction(A), n, x)) proof
     take x; assume h : x in PathsTo(X, A, a);
-    note m = use (lem_path_member [X, A, a, x]) h;
-    obtain n where s : HasSize(A, n, x) by use (use (lem_cube_has_size [X, A, x]) c) (andE1 m);
+    note m = lem_path_member [X, A, a, x] h;
+    obtain n where s : HasSize(A, n, x) by lem_cube_has_size [X, A, x] c (andE1 m);
     note nn = andE1 (fwd (unfold def_has_size [A, n, x]) s);
-    note s2 = andE2 (fwd (unfold def_has_size [A, Succ(n), x]) (use (use (use (lem_size_successor [X, A, n, x]) c) (andE1 m)) s));
-    have f : A((x, LiftedMap(Cut(n)))) = x by rewrite [use (thm_lifted_cut [n]) nn] s2;
-    note e = use (use (use (lem_path_action [X, A, x, Cut(n)]) c) (andE1 m)) (use (lem_cut_in_substitutions [n]) nn);
-    show exists n. HasSize(PathAction(A), n, x) by exI {exists n. HasSize(PathAction(A), n, x)} [n] (bwd (unfold def_has_size [PathAction(A), n, x]) (andI nn (eqTrans e f)));
+    note s2 = andE2 (fwd (unfold def_has_size [A, Succ(n), x]) (lem_size_successor [X, A, n, x] c (andE1 m) s));
+    have f : A((x, LiftedMap(Cut(n)))) = x by rewrite [thm_lifted_cut [n] nn] s2;
+    note e = lem_path_action [X, A, x, Cut(n)] c (andE1 m) (lem_cut_in_substitutions [n] nn);
+    show exists n. HasSize(PathAction(A), n, x) by exI [n] (bwd (unfold def_has_size [PathAction(A), n, x]) (andI nn (eqTrans e f)));
   qed;
-  show CubicalSet(PathsTo(X, A, a), PathAction(A)) by use (use (lem_cubical_set_intro [PathsTo(X, A, a), PathAction(A)]) (use (use (use (lem_substitution_action_intro [PathsTo(X, A, a), PathAction(A)]) p1) p2) (use (lem_moves_compose_intro [PathsTo(X, A, a), PathAction(A)]) p3))) p4;
+  show CubicalSet(PathsTo(X, A, a), PathAction(A)) by lem_cubical_set_intro [PathsTo(X, A, a), PathAction(A)] (lem_substitution_action_intro [PathsTo(X, A, a), PathAction(A)] p1 p2 (lem_moves_compose_intro [PathsTo(X, A, a), PathAction(A)] p3)) p4;
 qed;
 
 lemma lem_still_size : forall X A a n. StillPoint(X, A, a) --> n in CubeSizes --> HasSize(A, n, a)
 proof
   take X A a n; assume h : StillPoint(X, A, a); assume k : n in CubeSizes;
   note sp = fwd (unfold def_still_point [X, A, a]) h;
-  show HasSize(A, n, a) by bwd (unfold def_has_size [A, n, a]) (andI k (use (inst (andE2 sp) [Cut(n)]) (use (lem_cut_in_substitutions [n]) k)));
+  show HasSize(A, n, a) by bwd (unfold def_has_size [A, n, a]) (andI k (use (andE2 sp) [Cut(n)] (lem_cut_in_substitutions [n] k)));
 qed;
 
 # The contents of a box of paths are a family of paths that end at the point a.
@@ -219,30 +219,30 @@ proof
   note sp = fwd (unfold def_still_point [X, A, a]) st;
   have p0 : forall r. r in OpenBox(n, u) --> d(r) in PathsTo(X, A, a) proof
     take r; assume m : r in OpenBox(n, u);
-    show d(r) in PathsTo(X, A, a) by use (use (lem_function_space_value [OpenBox(n, u), PathsTo(X, A, a), d, r]) (andE1 k)) m;
+    show d(r) in PathsTo(X, A, a) by lem_function_space_value [OpenBox(n, u), PathsTo(X, A, a), d, r] (andE1 k) m;
   qed;
   have p1 : forall r. r in OpenBox(n, u) --> d(r) in X proof
     take r; assume m : r in OpenBox(n, u);
-    show d(r) in X by andE1 (use (lem_path_member [X, A, a, d(r)]) (use (inst p0 [r]) m));
+    show d(r) in X by andE1 (lem_path_member [X, A, a, d(r)] (p0 [r] m));
   qed;
   have p2 : forall r t. r in OpenBox(n, u) --> t in M --> d(Then(r, t)) = A((d(r), LiftedMap(t))) proof
     take r t; assume m : r in OpenBox(n, u); assume q : t in M;
-    show d(Then(r, t)) = A((d(r), LiftedMap(t))) by eqTrans (use (use (inst (andE2 k) [r, t]) m) q) (use (use (use (lem_path_action [X, A, d(r), t]) c) (use (inst p1 [r]) m)) q);
+    show d(Then(r, t)) = A((d(r), LiftedMap(t))) by eqTrans (use (andE2 k) [r, t] m q) (lem_path_action [X, A, d(r), t] c (p1 [r] m) q);
   qed;
   have p3 : forall r. r in OpenBox(n, u) --> d(Then(Cut(n), r)) = d(r) proof
     take r; assume m : r in OpenBox(n, u);
-    show d(Then(Cut(n), r)) = d(r) by use (inst (andE3 k) [r]) m;
+    show d(Then(Cut(n), r)) = d(r) by use (andE3 k) [r] m;
   qed;
   have p13 : forall r. r in OpenBox(n, u) --> d(r) in X /\ d(Then(Cut(n), r)) = d(r) proof
     take r; assume m : r in OpenBox(n, u);
-    show d(r) in X /\ d(Then(Cut(n), r)) = d(r) by andI (use (inst p1 [r]) m) (use (inst p3 [r]) m);
+    show d(r) in X /\ d(Then(Cut(n), r)) = d(r) by andI (p1 [r] m) (p3 [r] m);
   qed;
   have p4 : forall r. r in OpenBox(n, u) --> A((a, r)) = A((d(r), AtEnd(set1))) proof
     take r; assume m : r in OpenBox(n, u);
-    note e1 = use (inst (andE2 sp) [r]) (andE1 (use (lem_box_parts [n, u, r]) m));
-    show A((a, r)) = A((d(r), AtEnd(set1))) by eqTrans e1 (eqSym (andE2 (use (lem_path_member [X, A, a, d(r)]) (use (inst p0 [r]) m))));
+    note e1 = use (andE2 sp) [r] (andE1 (lem_box_parts [n, u, r] m));
+    show A((a, r)) = A((d(r), AtEnd(set1))) by eqTrans e1 (eqSym (andE2 (lem_path_member [X, A, a, d(r)] (p0 [r] m))));
   qed;
-  show (forall r. r in OpenBox(n, u) --> d(r) in PathsTo(X, A, a)) /\ PathFamily(X, A, n, u, d) /\ FitsEnd(X, A, n, u, d, set1, a) by andI p0 (bwd (unfold def_path_family [X, A, n, u, d]) (andI p13 p2)) (bwd (unfold def_fits_end [X, A, n, u, d, set1, a]) (andI (andE1 sp) (use (use (lem_still_size [X, A, a, n]) st) hn) p4));
+  show (forall r. r in OpenBox(n, u) --> d(r) in PathsTo(X, A, a)) /\ PathFamily(X, A, n, u, d) /\ FitsEnd(X, A, n, u, d, set1, a) by andI p0 (bwd (unfold def_path_family [X, A, n, u, d]) (andI p13 p2)) (bwd (unfold def_fits_end [X, A, n, u, d, set1, a]) (andI (andE1 sp) (lem_still_size [X, A, a, n] st hn) p4));
 qed;
 
 # A filler of the tube around a box of paths to a is a filler of this box, as a cube of paths.
@@ -251,17 +251,17 @@ proof
   take X A a n q0 u d x z0; assume h : TubeData(X, A, n, q0, u, d, x, a); assume st : StillPoint(X, A, a); assume ne : ~((set2, set1) = q0); assume f : FillsTube(X, A, n, q0, u, d, x, a, z0);
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, a]) h;
   note fi = fwd (unfold def_fills_tube [X, A, n, q0, u, d, x, a, z0]) f;
-  note fp = use (lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, a), z0]) fi;
-  note t = andI (use (use (lem_tube_filler_sides [X, A, n, q0, u, d, x, a, z0]) h) f) (use (use (lem_tube_filler_start [X, A, n, q0, u, d, x, a, z0]) h) f) (use (use (lem_tube_filler_end [X, A, n, q0, u, d, x, a, z0]) h) f);
-  note m = use (use (lem_path_member_intro [X, A, a, z0]) (andE1 fp)) (use (andE3 t) ne);
+  note fp = lem_filler_parts [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, a), z0] fi;
+  note t = andI (lem_tube_filler_sides [X, A, n, q0, u, d, x, a, z0] h f) (lem_tube_filler_start [X, A, n, q0, u, d, x, a, z0] h f) (lem_tube_filler_end [X, A, n, q0, u, d, x, a, z0] h f);
+  note m = lem_path_member_intro [X, A, a, z0] (andE1 fp) (use (andE3 t) ne);
   note hn = andE2 hd;
-  have e1 : A((z0, LiftedMap(Cut(n)))) = z0 by rewrite [use (thm_lifted_cut [n]) hn] (andE2 (fwd (unfold def_has_size [A, Succ(n), z0]) (andE2 fp)));
-  note e2 = use (use (use (lem_path_action [X, A, z0, Cut(n)]) (andE1 hd)) (andE1 fp)) (use (lem_cut_in_substitutions [n]) hn);
+  have e1 : A((z0, LiftedMap(Cut(n)))) = z0 by rewrite [thm_lifted_cut [n] hn] (andE2 (fwd (unfold def_has_size [A, Succ(n), z0]) (andE2 fp)));
+  note e2 = lem_path_action [X, A, z0, Cut(n)] (andE1 hd) (andE1 fp) (lem_cut_in_substitutions [n] hn);
   have w : forall s. s in OpenBox(n, u) --> (PathAction(A))((z0, s)) = d(s) proof
     take s; assume q : s in OpenBox(n, u);
-    show (PathAction(A))((z0, s)) = d(s) by eqTrans (use (use (use (lem_path_action [X, A, z0, s]) (andE1 hd)) (andE1 fp)) (andE1 (use (lem_box_parts [n, u, s]) q))) (use (inst (andE1 t) [s]) q);
+    show (PathAction(A))((z0, s)) = d(s) by eqTrans (lem_path_action [X, A, z0, s] (andE1 hd) (andE1 fp) (andE1 (lem_box_parts [n, u, s] q))) (use (andE1 t) [s] q);
   qed;
-  show Filler(PathsTo(X, A, a), PathAction(A), n, u, d, z0) by use (use (use (lem_filler_intro [PathsTo(X, A, a), PathAction(A), n, u, d, z0]) m) (bwd (unfold def_has_size [PathAction(A), n, z0]) (andI hn (eqTrans e2 e1)))) w;
+  show Filler(PathsTo(X, A, a), PathAction(A), n, u, d, z0) by lem_filler_intro [PathsTo(X, A, a), PathAction(A), n, u, d, z0] m (bwd (unfold def_has_size [PathAction(A), n, z0]) (andI hn (eqTrans e2 e1))) w;
 qed;
 
 section "Every sphere has a filler";
@@ -275,44 +275,44 @@ proof
     take x y z; assume m : (x, y) in StartMap(A) /\ (x, z) in StartMap(A);
     obtain a1 where i : (x, y) = (a1, A((a1, AtEnd(set0)))) by andE2 (fwd (elem def_start_map [A] [(x, y)]) (andE1 m));
     obtain a2 where j : (x, z) = (a2, A((a2, AtEnd(set0)))) by andE2 (fwd (elem def_start_map [A] [(x, z)]) (andE2 m));
-    note e1 = use (thm_dunaev_opair_injective [x, y, a1, A((a1, AtEnd(set0)))]) i;
-    note e2 = use (thm_dunaev_opair_injective [x, z, a2, A((a2, AtEnd(set0)))]) j;
+    note e1 = thm_dunaev_opair_injective [x, y, a1, A((a1, AtEnd(set0)))] i;
+    note e2 = thm_dunaev_opair_injective [x, z, a2, A((a2, AtEnd(set0)))] j;
     have e3 : A((a1, AtEnd(set0))) = A((a2, AtEnd(set0))) by rewrite [eqTrans (eqSym (andE1 e1)) (andE1 e2)] (refl [A((a2, AtEnd(set0)))]);
     show y = z by eqTrans (andE2 e1) (eqTrans e3 (eqSym (andE2 e2)));
   qed;
-  have t : (z0, A((z0, AtEnd(set0)))) set by use (lem_dunaev_pair_set [z0, A((z0, AtEnd(set0)))]) (andI h q);
-  have i : (z0, A((z0, AtEnd(set0)))) in StartMap(A) by bwd (elem def_start_map [A] [(z0, A((z0, AtEnd(set0))))]) (andI t (exI {exists k. (z0, A((z0, AtEnd(set0)))) = (k, A((k, AtEnd(set0))))} [z0] (refl [(z0, A((z0, AtEnd(set0))))])));
-  show (StartMap(A))(z0) = A((z0, AtEnd(set0))) by use (use (lem_single_valued_graph_value [StartMap(A), z0, A((z0, AtEnd(set0)))]) (bwd (unfold def_single_valued [StartMap(A)]) u)) i;
+  have t : (z0, A((z0, AtEnd(set0)))) set by lem_dunaev_pair_set [z0, A((z0, AtEnd(set0)))] (andI h q);
+  have i : (z0, A((z0, AtEnd(set0)))) in StartMap(A) by bwd (elem def_start_map [A] [(z0, A((z0, AtEnd(set0))))]) (andI t (exI [z0] (refl [(z0, A((z0, AtEnd(set0))))])));
+  show (StartMap(A))(z0) = A((z0, AtEnd(set0))) by lem_single_valued_graph_value [StartMap(A), z0, A((z0, AtEnd(set0)))] (bwd (unfold def_single_valued [StartMap(A)]) u) i;
 qed;
 
 lemma lem_start_map_in : forall X A z0. CubicalSet(X, A) --> z0 in X --> A((z0, AtEnd(set0))) in X /\ (StartMap(A))(z0) = A((z0, AtEnd(set0)))
 proof
   take X A z0; assume c : CubicalSet(X, A); assume h : z0 in X;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
-  note v = use (use (inst (andE1 l) [z0, AtEnd(set0)]) h) (andE1 (use (lem_end_facts [set0]) (andE1 lem_two_members)));
-  show A((z0, AtEnd(set0))) in X /\ (StartMap(A))(z0) = A((z0, AtEnd(set0))) by andI v (use (use (lem_start_map_value [A, z0]) (in_set h)) (in_set v));
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
+  note v = use (andE1 l) [z0, AtEnd(set0)] h (andE1 (lem_end_facts [set0] (andE1 lem_two_members)));
+  show A((z0, AtEnd(set0))) in X /\ (StartMap(A))(z0) = A((z0, AtEnd(set0))) by andI v (lem_start_map_value [A, z0] (in_set h) (in_set v));
 qed;
 
 lemma thm_start_map_cubical : forall X A a. CubicalSet(X, A) --> CubicalMap(PathsTo(X, A, a), PathAction(A), X, A, StartMap(A))
 proof
   take X A a; assume c : CubicalSet(X, A);
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   have p1 : forall x. x in PathsTo(X, A, a) --> (StartMap(A))(x) in X proof
     take x; assume h : x in PathsTo(X, A, a);
-    note v = use (use (lem_start_map_in [X, A, x]) c) (andE1 (use (lem_path_member [X, A, a, x]) h));
+    note v = lem_start_map_in [X, A, x] c (andE1 (lem_path_member [X, A, a, x] h));
     show (StartMap(A))(x) in X by rewrite [andE2 v] (andE1 v);
   qed;
   have p2 : forall x s. x in PathsTo(X, A, a) --> s in M --> (StartMap(A))((PathAction(A))((x, s))) = A(((StartMap(A))(x), s)) proof
     take x s; assume h : x in PathsTo(X, A, a); assume k : s in M;
-    note xm = andE1 (use (lem_path_member [X, A, a, x]) h);
-    note v = use (use (lem_start_map_in [X, A, x]) c) xm;
-    note e1 = use (use (use (lem_path_action [X, A, x, s]) c) xm) k;
-    note ym = use (use (inst (andE1 l) [x, LiftedMap(s)]) xm) (use (thm_lifted_map_in_substitutions [s]) k);
-    note w = use (use (lem_start_map_in [X, A, A((x, LiftedMap(s)))]) c) ym;
-    note e2 = use (use (use (use (thm_end_of_moved_path [X, A, x, s, set0]) c) xm) k) (andE1 lem_two_members);
+    note xm = andE1 (lem_path_member [X, A, a, x] h);
+    note v = lem_start_map_in [X, A, x] c xm;
+    note e1 = lem_path_action [X, A, x, s] c xm k;
+    note ym = use (andE1 l) [x, LiftedMap(s)] xm (thm_lifted_map_in_substitutions [s] k);
+    note w = lem_start_map_in [X, A, A((x, LiftedMap(s)))] c ym;
+    note e2 = thm_end_of_moved_path [X, A, x, s, set0] c xm k (andE1 lem_two_members);
     show (StartMap(A))((PathAction(A))((x, s))) = A(((StartMap(A))(x), s)) by rewrite [e1, andE2 v] (eqTrans (andE2 w) e2);
   qed;
-  show CubicalMap(PathsTo(X, A, a), PathAction(A), X, A, StartMap(A)) by use (use (lem_cubical_map_intro [PathsTo(X, A, a), PathAction(A), X, A, StartMap(A)]) p1) p2;
+  show CubicalMap(PathsTo(X, A, a), PathAction(A), X, A, StartMap(A)) by lem_cubical_map_intro [PathsTo(X, A, a), PathAction(A), X, A, StartMap(A)] p1 p2;
 qed;
 
 # A contraction to the point a: a cubical map h that sends each cube x to a path from x to a.
@@ -331,38 +331,38 @@ proof
   take X A a k0 n b; assume kc : KanComplex(X, A); assume ct : Contraction(X, A, a, k0); assume hn : n in CubeSizes; assume hb : BoxContents(X, A, n, NoWall, b);
   note kan = fwd (unfold def_kan_complex [X, A]) kc;
   note c = andE1 kan;
-  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
+  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   note cp = fwd (unfold def_contraction [X, A, a, k0]) ct;
   note st = andE1 cp;
   note cb = fwd (unfold def_box_contents [X, A, n, NoWall, b]) hb;
-  note im = use (use (use (thm_image_of_box [X, A, PathsTo(X, A, a), PathAction(A), n, NoWall, b, k0]) hn) hb) (andE2 cp);
-  note fam = use (use (use (use (lem_paths_are_family [X, A, a, n, NoWall, ImageOfBox(n, NoWall, b, k0)]) c) st) hn) (andE1 im);
-  note nw = use (lem_no_wall [n]) hn;
+  note im = thm_image_of_box [X, A, PathsTo(X, A, a), PathAction(A), n, NoWall, b, k0] hn hb (andE2 cp);
+  note fam = lem_paths_are_family [X, A, a, n, NoWall, ImageOfBox(n, NoWall, b, k0)] c st hn (andE1 im);
+  note nw = lem_no_wall [n] hn;
   have vac : ~((set2, set0) = (set2, set0)) --> FitsEnd(X, A, n, NoWall, ImageOfBox(n, NoWall, b, k0), set0, a) proof
     assume q : ~((set2, set0) = (set2, set0));
     show FitsEnd(X, A, n, NoWall, ImageOfBox(n, NoWall, b, k0), set0, a) by botE (negE q (refl [(set2, set0)]));
   qed;
   have td : TubeData(X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a) by bwd (unfold def_tube_data [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a]) (andI c hn (andE2 nw) (andE2 fam) vac (andE3 fam));
-  note tc = use (lem_tube_contents [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a]) td;
-  obtain z0 where f : Filler(X, A, Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a), z0) by use (use (use (inst (andE2 kan) [Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a)]) (use (lem_successor_size [n]) hn)) (andE1 nw)) tc;
-  note fp = use (lem_filler_parts [X, A, Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a), z0]) f;
+  note tc = lem_tube_contents [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a] td;
+  obtain z0 where f : Filler(X, A, Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a), z0) by use (andE2 kan) [Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a)] (lem_successor_size [n] hn) (andE1 nw) tc;
+  note fp = lem_filler_parts [X, A, Succ(n), (set2, set0), Tube(A, OpenBox(Succ(n), (set2, set0)), OpenBox(n, NoWall), ImageOfBox(n, NoWall, b, k0), a, a), z0] f;
   note f1 = bwd (unfold def_fills_tube [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) f;
-  note tf = andI (use (use (lem_tube_filler_sides [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) td) f1) (use (use (lem_tube_filler_start [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) td) f1) (use (use (lem_tube_filler_end [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0]) td) f1);
-  note em = use (use (inst (andE1 l) [z0, AtEnd(set0)]) (andE1 fp)) (andE1 (use (lem_end_facts [set0]) (andE1 lem_two_members)));
+  note tf = andI (lem_tube_filler_sides [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0] td f1) (lem_tube_filler_start [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0] td f1) (lem_tube_filler_end [X, A, n, (set2, set0), NoWall, ImageOfBox(n, NoWall, b, k0), a, a, z0] td f1);
+  note em = use (andE1 l) [z0, AtEnd(set0)] (andE1 fp) (andE1 (lem_end_facts [set0] (andE1 lem_two_members)));
   have w : forall s. s in OpenBox(n, NoWall) --> A((A((z0, AtEnd(set0))), s)) = b(s) proof
     take s; assume m : s in OpenBox(n, NoWall);
-    note sm = andE1 (use (lem_box_parts [n, NoWall, s]) m);
-    note bm = use (use (lem_function_space_value [OpenBox(n, NoWall), X, b, s]) (andE1 cb)) m;
-    note e1 = eqSym (use (use (use (use (thm_end_of_moved_path [X, A, z0, s, set0]) c) (andE1 fp)) sm) (andE1 lem_two_members));
-    have e2 : A((A((z0, LiftedMap(s))), AtEnd(set0))) = A((k0(b(s)), AtEnd(set0))) by rewrite [eqTrans (use (inst (andE1 tf) [s]) m) (use (inst (andE2 im) [s]) m)] (refl [A((k0(b(s)), AtEnd(set0)))]);
-    show A((A((z0, AtEnd(set0))), s)) = b(s) by eqTrans e1 (eqTrans e2 (use (inst (andE3 cp) [b(s)]) bm));
+    note sm = andE1 (lem_box_parts [n, NoWall, s] m);
+    note bm = lem_function_space_value [OpenBox(n, NoWall), X, b, s] (andE1 cb) m;
+    note e1 = eqSym (thm_end_of_moved_path [X, A, z0, s, set0] c (andE1 fp) sm (andE1 lem_two_members));
+    have e2 : A((A((z0, LiftedMap(s))), AtEnd(set0))) = A((k0(b(s)), AtEnd(set0))) by rewrite [eqTrans (use (andE1 tf) [s] m) (use (andE2 im) [s] m)] (refl [A((k0(b(s)), AtEnd(set0)))]);
+    show A((A((z0, AtEnd(set0))), s)) = b(s) by eqTrans e1 (eqTrans e2 (use (andE3 cp) [b(s)] bm));
   qed;
-  note cm = use (lem_cut_in_substitutions [n]) hn;
-  note g1 = eqSym (use (use (use (use (thm_end_of_moved_path [X, A, z0, Cut(n), set0]) c) (andE1 fp)) cm) (andE1 lem_two_members));
-  have g2 : A((z0, LiftedMap(Cut(n)))) = z0 by rewrite [use (thm_lifted_cut [n]) hn] (andE2 (fwd (unfold def_has_size [A, Succ(n), z0]) (andE2 fp)));
+  note cm = lem_cut_in_substitutions [n] hn;
+  note g1 = eqSym (thm_end_of_moved_path [X, A, z0, Cut(n), set0] c (andE1 fp) cm (andE1 lem_two_members));
+  have g2 : A((z0, LiftedMap(Cut(n)))) = z0 by rewrite [thm_lifted_cut [n] hn] (andE2 (fwd (unfold def_has_size [A, Succ(n), z0]) (andE2 fp)));
   have g3 : A((A((z0, LiftedMap(Cut(n)))), AtEnd(set0))) = A((z0, AtEnd(set0))) by rewrite [g2] (refl [A((z0, AtEnd(set0)))]);
   note sz = bwd (unfold def_has_size [A, n, A((z0, AtEnd(set0)))]) (andI hn (eqTrans g1 g3));
-  show exists z. Filler(X, A, n, NoWall, b, z) by exI {exists z. Filler(X, A, n, NoWall, b, z)} [A((z0, AtEnd(set0)))] (use (use (use (lem_filler_intro [X, A, n, NoWall, b, A((z0, AtEnd(set0)))]) em) sz) w);
+  show exists z. Filler(X, A, n, NoWall, b, z) by exI [A((z0, AtEnd(set0)))] (lem_filler_intro [X, A, n, NoWall, b, A((z0, AtEnd(set0)))] em sz w);
 qed;
 
 section "The free Kan complex contracts if the given cubes do";
@@ -393,20 +393,20 @@ proof
   note hn = andE3 bq;
   note hw = andE4 bq;
   note hd = andE5 bq;
-  note c = use (thm_free_cubical_set [K, A]) ck;
-  note fam = use (use (use (use (lem_paths_are_family [F(K, A), D(A), a, n, w, d]) c) st) hn) hd;
-  note lw = use (use (lem_lifted_wall [n, w]) hn) hw;
+  note c = thm_free_cubical_set [K, A] ck;
+  note fam = lem_paths_are_family [F(K, A), D(A), a, n, w, d] c st hn hd;
+  note lw = lem_lifted_wall [n, w] hn hw;
   have fx2 : ~((set2, set0) = LiftedWall(w)) --> FitsEnd(F(K, A), D(A), n, w, d, set0, x) proof
     assume q : ~((set2, set0) = LiftedWall(w));
     show FitsEnd(F(K, A), D(A), n, w, d, set0, x) by fx;
   qed;
   have td : TubeData(F(K, A), D(A), n, LiftedWall(w), w, d, x, a) by bwd (unfold def_tube_data [F(K, A), D(A), n, LiftedWall(w), w, d, x, a]) (andI c hn (andE2 lw) (andE2 fam) fx2 (andE3 fam));
-  note tc = use (lem_tube_contents [F(K, A), D(A), n, LiftedWall(w), w, d, x, a]) td;
-  note f = use (use (use (thm_free_filler [K, A, Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a)]) (use (lem_successor_size [n]) hn)) (andE1 lw)) tc;
+  note tc = lem_tube_contents [F(K, A), D(A), n, LiftedWall(w), w, d, x, a] td;
+  note f = thm_free_filler [K, A, Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a)] (lem_successor_size [n] hn) (andE1 lw) tc;
   note f1 = bwd (unfold def_fills_tube [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) f;
-  note tf = andI (use (use (lem_tube_filler_sides [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) td) f1) (use (use (lem_tube_filler_start [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) td) f1) (use (use (lem_tube_filler_end [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) td) f1);
-  note g = use (use (use (use (lem_tube_filler_of_paths [F(K, A), D(A), a, n, LiftedWall(w), w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) td) st) (inst (andE3 lw) [set1])) f1;
-  show FillerStartsAt(K, A, a, n, w, d, x, PathFillerFrom(A, a, n, w, d, x)) by rewrite [unfold def_path_filler_from [A, a, n, w, d, x]] (bwd (unfold def_filler_starts_at [K, A, a, n, w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) (andI g (use (andE2 tf) (inst (andE3 lw) [set0]))));
+  note tf = andI (lem_tube_filler_sides [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))] td f1) (lem_tube_filler_start [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))] td f1) (lem_tube_filler_end [F(K, A), D(A), n, LiftedWall(w), w, d, x, a, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))] td f1);
+  note g = lem_tube_filler_of_paths [F(K, A), D(A), a, n, LiftedWall(w), w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))] td st (use (andE3 lw) [set1]) f1;
+  show FillerStartsAt(K, A, a, n, w, d, x, PathFillerFrom(A, a, n, w, d, x)) by rewrite [unfold def_path_filler_from [A, a, n, w, d, x]] (bwd (unfold def_filler_starts_at [K, A, a, n, w, d, x, MovedFiller(Succ(n), LiftedWall(w), Tube(D(A), OpenBox(Succ(n), LiftedWall(w)), OpenBox(n, w), d, x, a), Cut(Succ(n)))]) (andI g (use (andE2 tf) (use (andE3 lw) [set0]))));
 qed;
 
 lemma lem_starts : forall K A a n w d. FreePathBox(K, A, a, n, w, d) --> BoxContents(F(K, A), D(A), n, w, Starts(A, n, w, d)) /\ (forall r. r in OpenBox(n, w) --> (Starts(A, n, w, d))(r) = (D(A))((d(r), AtEnd(set0))))
@@ -416,13 +416,13 @@ proof
   note ck = andE1 bq;
   note hn = andE3 bq;
   note hd = andE5 bq;
-  note c = use (thm_free_cubical_set [K, A]) ck;
+  note c = thm_free_cubical_set [K, A] ck;
   note k = fwd (unfold def_box_contents [Y(K, A, a), B(A), n, w, d]) hd;
-  note im = use (use (use (thm_image_of_box [Y(K, A, a), B(A), F(K, A), D(A), n, w, d, StartMap(D(A))]) hn) hd) (use (thm_start_map_cubical [F(K, A), D(A), a]) c);
+  note im = thm_image_of_box [Y(K, A, a), B(A), F(K, A), D(A), n, w, d, StartMap(D(A))] hn hd (thm_start_map_cubical [F(K, A), D(A), a] c);
   have v : forall r. r in OpenBox(n, w) --> (Starts(A, n, w, d))(r) = (D(A))((d(r), AtEnd(set0))) proof
     take r; assume m : r in OpenBox(n, w);
-    note dm = andE1 (use (lem_path_member [F(K, A), D(A), a, d(r)]) (use (use (lem_function_space_value [OpenBox(n, w), Y(K, A, a), d, r]) (andE1 k)) m));
-    show (Starts(A, n, w, d))(r) = (D(A))((d(r), AtEnd(set0))) by (eqTrans (use (inst (andE2 im) [r]) m) (andE2 (use (use (lem_start_map_in [F(K, A), D(A), d(r)]) c) dm)));
+    note dm = andE1 (lem_path_member [F(K, A), D(A), a, d(r)] (lem_function_space_value [OpenBox(n, w), Y(K, A, a), d, r] (andE1 k) m));
+    show (Starts(A, n, w, d))(r) = (D(A))((d(r), AtEnd(set0))) by eqTrans (use (andE2 im) [r] m) (andE2 (lem_start_map_in [F(K, A), D(A), d(r)] c dm));
   qed;
   show BoxContents(F(K, A), D(A), n, w, Starts(A, n, w, d)) /\ (forall r. r in OpenBox(n, w) --> (Starts(A, n, w, d))(r) = (D(A))((d(r), AtEnd(set0)))) by andI (andE1 im) v;
 qed;
@@ -436,13 +436,13 @@ proof
   note hn = andE3 bq;
   note hw = andE4 bq;
   note hd = andE5 bq;
-  note s0 = use (lem_starts [K, A, a, n, w, d]) bp;
-  note f = use (lem_filler_parts [F(K, A), D(A), n, w, Starts(A, n, w, d), StartCube(A, n, w, d)]) (use (use (use (thm_free_filler [K, A, n, w, Starts(A, n, w, d)]) hn) hw) (andE1 s0));
+  note s0 = lem_starts [K, A, a, n, w, d] bp;
+  note f = lem_filler_parts [F(K, A), D(A), n, w, Starts(A, n, w, d), StartCube(A, n, w, d)] (thm_free_filler [K, A, n, w, Starts(A, n, w, d)] hn hw (andE1 s0));
   have q : forall r. r in OpenBox(n, w) --> (D(A))((StartCube(A, n, w, d), r)) = (D(A))((d(r), AtEnd(set0))) proof
     take r; assume m : r in OpenBox(n, w);
-    show (D(A))((StartCube(A, n, w, d), r)) = (D(A))((d(r), AtEnd(set0))) by eqTrans (use (inst (andE3 f) [r]) m) (use (inst (andE2 s0) [r]) m);
+    show (D(A))((StartCube(A, n, w, d), r)) = (D(A))((d(r), AtEnd(set0))) by eqTrans (use (andE3 f) [r] m) (use (andE2 s0) [r] m);
   qed;
-  note g = use (use (lem_free_tube [K, A, a, n, w, d, StartCube(A, n, w, d)]) bp) (use (use (use (lem_fits_end_intro [F(K, A), D(A), n, w, d, set0, StartCube(A, n, w, d)]) (andE1 f)) (andE2 f)) q);
+  note g = lem_free_tube [K, A, a, n, w, d, StartCube(A, n, w, d)] bp (lem_fits_end_intro [F(K, A), D(A), n, w, d, set0, StartCube(A, n, w, d)] (andE1 f) (andE2 f) q);
   show FillerStartsAt(K, A, a, n, w, d, StartCube(A, n, w, d), PathFiller(A, a, n, w, d)) by rewrite [unfold def_path_filler [A, a, n, w, d]] g;
 qed;
 
@@ -453,16 +453,16 @@ proof
     take x y z; assume m : (x, y) in PathFillers(A, a) /\ (x, z) in PathFillers(A, a);
     obtain n1 w1 d1 where i : (x, y) = (((n1, w1), d1), PathFiller(A, a, n1, w1, d1)) by andE2 (fwd (elem def_path_fillers [A, a] [(x, y)]) (andE1 m));
     obtain n2 w2 d2 where j : (x, z) = (((n2, w2), d2), PathFiller(A, a, n2, w2, d2)) by andE2 (fwd (elem def_path_fillers [A, a] [(x, z)]) (andE2 m));
-    note e1 = use (thm_dunaev_opair_injective [x, y, ((n1, w1), d1), PathFiller(A, a, n1, w1, d1)]) i;
-    note e2 = use (thm_dunaev_opair_injective [x, z, ((n2, w2), d2), PathFiller(A, a, n2, w2, d2)]) j;
-    note e3 = use (thm_dunaev_opair_injective [(n1, w1), d1, (n2, w2), d2]) (eqTrans (eqSym (andE1 e1)) (andE1 e2));
-    note e4 = use (thm_dunaev_opair_injective [n1, w1, n2, w2]) (andE1 e3);
+    note e1 = thm_dunaev_opair_injective [x, y, ((n1, w1), d1), PathFiller(A, a, n1, w1, d1)] i;
+    note e2 = thm_dunaev_opair_injective [x, z, ((n2, w2), d2), PathFiller(A, a, n2, w2, d2)] j;
+    note e3 = thm_dunaev_opair_injective [(n1, w1), d1, (n2, w2), d2] (eqTrans (eqSym (andE1 e1)) (andE1 e2));
+    note e4 = thm_dunaev_opair_injective [n1, w1, n2, w2] (andE1 e3);
     have e5 : PathFiller(A, a, n1, w1, d1) = PathFiller(A, a, n2, w2, d2) by rewrite [andE1 e4, andE2 e4, andE2 e3] (refl [PathFiller(A, a, n2, w2, d2)]);
     show y = z by eqTrans (andE2 e1) (eqTrans e5 (eqSym (andE2 e2)));
   qed;
-  have t : (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) set by use (lem_dunaev_pair_set [((n0, w0), d0), PathFiller(A, a, n0, w0, d0)]) (andI (use (lem_dunaev_pair_set [(n0, w0), d0]) (andI (use (lem_dunaev_pair_set [n0, w0]) (andI h1 h2)) h3)) h4);
-  have i : (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) in PathFillers(A, a) by bwd (elem def_path_fillers [A, a] [(((n0, w0), d0), PathFiller(A, a, n0, w0, d0))]) (andI t (exI { exists n w d. (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) = (((n, w), d), PathFiller(A, a, n, w, d))} [n0] (exI { exists w d. (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) = (((n0, w), d), PathFiller(A, a, n0, w, d))} [w0] (exI {exists d. (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) = (((n0, w0), d), PathFiller(A, a, n0, w0, d))} [d0] (refl [(((n0, w0), d0), PathFiller(A, a, n0, w0, d0))])))));
-  show (PathFillers(A, a))(((n0, w0), d0)) = PathFiller(A, a, n0, w0, d0) by use (use (lem_single_valued_graph_value [PathFillers(A, a), ((n0, w0), d0), PathFiller(A, a, n0, w0, d0)]) (bwd (unfold def_single_valued [PathFillers(A, a)]) u)) i;
+  have t : (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) set by lem_dunaev_pair_set [((n0, w0), d0), PathFiller(A, a, n0, w0, d0)] (andI (lem_dunaev_pair_set [(n0, w0), d0] (andI (lem_dunaev_pair_set [n0, w0] (andI h1 h2)) h3)) h4);
+  have i : (((n0, w0), d0), PathFiller(A, a, n0, w0, d0)) in PathFillers(A, a) by bwd (elem def_path_fillers [A, a] [(((n0, w0), d0), PathFiller(A, a, n0, w0, d0))]) (andI t (exI [n0] (exI [w0] (exI [d0] (refl [(((n0, w0), d0), PathFiller(A, a, n0, w0, d0))])))));
+  show (PathFillers(A, a))(((n0, w0), d0)) = PathFiller(A, a, n0, w0, d0) by lem_single_valued_graph_value [PathFillers(A, a), ((n0, w0), d0), PathFiller(A, a, n0, w0, d0)] (bwd (unfold def_single_valued [PathFillers(A, a)]) u) i;
 qed;
 
 lemma lem_path_fillers_at : forall K A a n w d. FreePathBox(K, A, a, n, w, d) --> (PathFillers(A, a))(((n, w), d)) = PathFiller(A, a, n, w, d)
@@ -474,10 +474,10 @@ proof
   note hn = andE3 bq;
   note hw = andE4 bq;
   note hd = andE5 bq;
-  note p = andE1 (fwd (unfold def_filler_starts_at [K, A, a, n, w, d, StartCube(A, n, w, d), PathFiller(A, a, n, w, d)]) (use (lem_path_filler [K, A, a, n, w, d]) bp));
-  note m = in_set (andE1 (use (lem_filler_parts [Y(K, A, a), B(A), n, w, d, PathFiller(A, a, n, w, d)]) p));
+  note p = andE1 (fwd (unfold def_filler_starts_at [K, A, a, n, w, d, StartCube(A, n, w, d), PathFiller(A, a, n, w, d)]) (lem_path_filler [K, A, a, n, w, d] bp));
+  note m = in_set (andE1 (lem_filler_parts [Y(K, A, a), B(A), n, w, d, PathFiller(A, a, n, w, d)] p));
   note ds = in_set (andE1 (fwd (unfold def_box_contents [Y(K, A, a), B(A), n, w, d]) hd));
-  show (PathFillers(A, a))(((n, w), d)) = PathFiller(A, a, n, w, d) by use (use (use (use (lem_path_fillers_value [A, a, n, w, d]) (in_set hn)) (in_set hw)) ds) m;
+  show (PathFillers(A, a))(((n, w), d)) = PathFiller(A, a, n, w, d) by lem_path_fillers_value [A, a, n, w, d] (in_set hn) (in_set hw) ds m;
 qed;
 
 lemma thm_path_fillers_choice : forall K A a. CubicalSet(K, A) --> StillPoint(F(K, A), D(A), a) --> FillerChoice(Y(K, A, a), B(A), PathFillers(A, a))
@@ -486,7 +486,7 @@ proof
   have m : forall n w b. n in CubeSizes --> w in Walls(n) --> BoxContents(Y(K, A, a), B(A), n, w, b) --> Filler(Y(K, A, a), B(A), n, w, b, (PathFillers(A, a))(((n, w), b))) proof
     take n w b; assume hn : n in CubeSizes; assume hw : w in Walls(n); assume hd : BoxContents(Y(K, A, a), B(A), n, w, b);
     note bp = bwd (unfold def_free_path_box [K, A, a, n, w, b]) (andI ck st hn hw hd);
-    show Filler(Y(K, A, a), B(A), n, w, b, (PathFillers(A, a))(((n, w), b))) by rewrite [use (lem_path_fillers_at [K, A, a, n, w, b]) bp] (andE1 (fwd (unfold def_filler_starts_at [K, A, a, n, w, b, StartCube(A, n, w, b), PathFiller(A, a, n, w, b)]) (use (lem_path_filler [K, A, a, n, w, b]) bp)));
+    show Filler(Y(K, A, a), B(A), n, w, b, (PathFillers(A, a))(((n, w), b))) by rewrite [lem_path_fillers_at [K, A, a, n, w, b] bp] (andE1 (fwd (unfold def_filler_starts_at [K, A, a, n, w, b, StartCube(A, n, w, b), PathFiller(A, a, n, w, b)]) (lem_path_filler [K, A, a, n, w, b] bp)));
   qed;
   show FillerChoice(Y(K, A, a), B(A), PathFillers(A, a)) by bwd (unfold def_filler_choice [Y(K, A, a), B(A), PathFillers(A, a)]) m;
 qed;
@@ -514,9 +514,9 @@ lemma lem_free_contraction_extends : forall K A a f. CubicalSet(K, A) --> Contra
 proof
   take K A a f; assume ck : CubicalSet(K, A); assume h : ContractsInFree(K, A, a, f);
   note p = fwd (unfold def_contracts_in_free [K, A, a, f]) h;
-  note c = use (thm_free_cubical_set [K, A]) ck;
-  note yc = use (use (thm_paths_cubical_set [F(K, A), D(A), a]) c) (andE1 p);
-  note e = use (lem_free_extension_exists [K, A, Y(K, A, a), B(A), f, PathFillers(A, a)]) (bwd (unfold def_extension_data [K, A, Y(K, A, a), B(A), f, PathFillers(A, a)]) (andI ck yc (andE2 p) (use (use (thm_path_fillers_choice [K, A, a]) ck) (andE1 p))));
+  note c = thm_free_cubical_set [K, A] ck;
+  note yc = thm_paths_cubical_set [F(K, A), D(A), a] c (andE1 p);
+  note e = lem_free_extension_exists [K, A, Y(K, A, a), B(A), f, PathFillers(A, a)] (bwd (unfold def_extension_data [K, A, Y(K, A, a), B(A), f, PathFillers(A, a)]) (andI ck yc (andE2 p) (thm_path_fillers_choice [K, A, a] ck (andE1 p))));
   show FreeExtension(K, A, Y(K, A, a), B(A), f, PathFillers(A, a), FreeContraction(K, A, a, f)) by rewrite [unfold def_free_contraction [K, A, a, f]] e;
 qed;
 
@@ -529,27 +529,27 @@ proof
   note hw = andE2 bi;
   note hb = andE3 bi;
   note st = andE1 (fwd (unfold def_contracts_in_free [K, A, a, f]) h);
-  note ex = fwd (unfold def_free_extension [K, A, Y(K, A, a), B(A), f, PathFillers(A, a), FreeContraction(K, A, a, f)]) (use (use (lem_free_contraction_extends [K, A, a, f]) ck) h);
-  note im = use (use (use (thm_image_of_box [F(K, A), D(A), Y(K, A, a), B(A), n, w, b, FreeContraction(K, A, a, f)]) hn) hb) (andE1 ex);
+  note ex = fwd (unfold def_free_extension [K, A, Y(K, A, a), B(A), f, PathFillers(A, a), FreeContraction(K, A, a, f)]) (lem_free_contraction_extends [K, A, a, f] ck h);
+  note im = thm_image_of_box [F(K, A), D(A), Y(K, A, a), B(A), n, w, b, FreeContraction(K, A, a, f)] hn hb (andE1 ex);
   note bp = bwd (unfold def_free_path_box [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))]) (andI ck st hn hw (andE1 im));
   note pf = fwd (unfold def_preserves_fillers [K, A, Y(K, A, a), B(A), PathFillers(A, a), FreeContraction(K, A, a, f)]) (andE3 ex);
-  note e1 = use (inst pf [n, w, b]) bo;
-  note e2 = use (lem_path_fillers_at [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))]) bp;
-  note e3 = andE2 (fwd (unfold def_filler_starts_at [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f)), StartCube(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))), PathFiller(A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f)))]) (use (lem_path_filler [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))]) bp));
-  note s0 = use (lem_starts [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))]) bp;
+  note e1 = pf [n, w, b] bo;
+  note e2 = lem_path_fillers_at [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))] bp;
+  note e3 = andE2 (fwd (unfold def_filler_starts_at [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f)), StartCube(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))), PathFiller(A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f)))]) (lem_path_filler [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))] bp));
+  note s0 = lem_starts [K, A, a, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))] bp;
   note a1 = andE1 (fwd (unfold def_box_contents [F(K, A), D(A), n, w, Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f)))]) (andE1 s0));
   note a2 = andE1 (fwd (unfold def_box_contents [F(K, A), D(A), n, w, b]) hb);
   note a3 = andE1 (fwd (unfold def_box_contents [ContractedCubes(K, A, a, f), D(A), n, w, b]) hg);
   have v : forall x. x in OpenBox(n, w) --> (Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))))(x) = b(x) proof
     take x; assume m : x in OpenBox(n, w);
-    note g = andE2 (use (lem_contracted_member [K, A, a, f, b(x)]) (use (use (lem_function_space_value [OpenBox(n, w), ContractedCubes(K, A, a, f), b, x]) a3) m));
-    have g2 : (D(A))(((ImageOfBox(n, w, b, FreeContraction(K, A, a, f)))(x), AtEnd(set0))) = (D(A))(((FreeContraction(K, A, a, f))(b(x)), AtEnd(set0))) by rewrite [use (inst (andE2 im) [x]) m] (refl [(D(A))(((FreeContraction(K, A, a, f))(b(x)), AtEnd(set0)))]);
-    show (Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))))(x) = b(x) by eqTrans (use (inst (andE2 s0) [x]) m) (eqTrans g2 g);
+    note g = andE2 (lem_contracted_member [K, A, a, f, b(x)] (lem_function_space_value [OpenBox(n, w), ContractedCubes(K, A, a, f), b, x] a3 m));
+    have g2 : (D(A))(((ImageOfBox(n, w, b, FreeContraction(K, A, a, f)))(x), AtEnd(set0))) = (D(A))(((FreeContraction(K, A, a, f))(b(x)), AtEnd(set0))) by rewrite [use (andE2 im) [x] m] (refl [(D(A))(((FreeContraction(K, A, a, f))(b(x)), AtEnd(set0)))]);
+    show (Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))))(x) = b(x) by eqTrans (use (andE2 s0) [x] m) (eqTrans g2 g);
   qed;
-  note eb = use (use (use (lem_arrow_equal [OpenBox(n, w), F(K, A), F(K, A), Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))), b]) a1) a2) v;
+  note eb = lem_arrow_equal [OpenBox(n, w), F(K, A), F(K, A), Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))), b] a1 a2 v;
   have e4 : MovedFiller(n, w, Starts(A, n, w, ImageOfBox(n, w, b, FreeContraction(K, A, a, f))), Cut(n)) = MovedFiller(n, w, b, Cut(n)) by rewrite [eb] (refl [MovedFiller(n, w, b, Cut(n))]);
   have e5 : (D(A))(((FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), AtEnd(set0))) = MovedFiller(n, w, b, Cut(n)) by rewrite [eqTrans e1 e2] (eqTrans e3 e4);
-  show MovedFiller(n, w, b, Cut(n)) in ContractedCubes(K, A, a, f) by use (use (lem_contracted_intro [K, A, a, f, MovedFiller(n, w, b, Cut(n))]) (use (lem_free_moved_member [K, A, n, w, b, Cut(n)]) (use (use (use (lem_filler_is_new_cube [F(K, A), A, n, w, b]) hn) hw) hb))) e5;
+  show MovedFiller(n, w, b, Cut(n)) in ContractedCubes(K, A, a, f) by lem_contracted_intro [K, A, a, f, MovedFiller(n, w, b, Cut(n))] (lem_free_moved_member [K, A, n, w, b, Cut(n)] (lem_filler_is_new_cube [F(K, A), A, n, w, b] hn hw hb)) e5;
 qed;
 
 # The contraction extends to the free Kan complex.
@@ -557,61 +557,61 @@ lemma thm_free_contraction : forall K A a f. CubicalSet(K, A) --> ContractsInFre
 proof
   take K A a f; assume ck : CubicalSet(K, A); assume h : ContractsInFree(K, A, a, f);
   note p = fwd (unfold def_contracts_in_free [K, A, a, f]) h;
-  note c = use (thm_free_cubical_set [K, A]) ck;
-  note l = fwd (unfold def_substitution_action [F(K, A), D(A)]) (use (lem_cubical_action [F(K, A), D(A)]) c);
-  note ex = fwd (unfold def_free_extension [K, A, Y(K, A, a), B(A), f, PathFillers(A, a), FreeContraction(K, A, a, f)]) (use (use (lem_free_contraction_extends [K, A, a, f]) ck) h);
+  note c = thm_free_cubical_set [K, A] ck;
+  note l = fwd (unfold def_substitution_action [F(K, A), D(A)]) (lem_cubical_action [F(K, A), D(A)] c);
+  note ex = fwd (unfold def_free_extension [K, A, Y(K, A, a), B(A), f, PathFillers(A, a), FreeContraction(K, A, a, f)]) (lem_free_contraction_extends [K, A, a, f] ck h);
   note cm = fwd (unfold def_cubical_map [F(K, A), D(A), Y(K, A, a), B(A), FreeContraction(K, A, a, f)]) (andE1 ex);
   have q1 : forall k. k in K --> GivenCube(k) in ContractedCubes(K, A, a, f) proof
     take k; assume m : k in K;
-    have e : (D(A))(((FreeContraction(K, A, a, f))(GivenCube(k)), AtEnd(set0))) = GivenCube(k) by rewrite [use (inst (andE2 ex) [k]) m] (use (inst (andE3 p) [k]) m);
-    show GivenCube(k) in ContractedCubes(K, A, a, f) by use (use (lem_contracted_intro [K, A, a, f, GivenCube(k)]) (use (lem_free_given_member [K, A, k]) m)) e;
+    have e : (D(A))(((FreeContraction(K, A, a, f))(GivenCube(k)), AtEnd(set0))) = GivenCube(k) by rewrite [use (andE2 ex) [k] m] (use (andE3 p) [k] m);
+    show GivenCube(k) in ContractedCubes(K, A, a, f) by lem_contracted_intro [K, A, a, f, GivenCube(k)] (lem_free_given_member [K, A, k] m) e;
   qed;
   have sub : ContractedCubes(K, A, a, f) c= F(K, A) proof
     have i : forall x. x in ContractedCubes(K, A, a, f) --> x in F(K, A) proof
       take x; assume m : x in ContractedCubes(K, A, a, f);
-      show x in F(K, A) by andE1 (use (lem_contracted_member [K, A, a, f, x]) m);
+      show x in F(K, A) by andE1 (lem_contracted_member [K, A, a, f, x] m);
     qed;
     show ContractedCubes(K, A, a, f) c= F(K, A) by subI i;
   qed;
   have q2 : forall n w b s. NewCube(ContractedCubes(K, A, a, f), A, n, w, b, s) --> MovedFiller(n, w, b, s) in ContractedCubes(K, A, a, f) proof
     take n w b s; assume m : NewCube(ContractedCubes(K, A, a, f), A, n, w, b, s);
     note np = fwd (unfold def_new_cube [ContractedCubes(K, A, a, f), A, n, w, b, s]) m;
-    note m2 = use (use (lem_new_cube_larger [ContractedCubes(K, A, a, f), F(K, A), A, n, w, b, s]) sub) m;
+    note m2 = lem_new_cube_larger [ContractedCubes(K, A, a, f), F(K, A), A, n, w, b, s] sub m;
     note np2 = fwd (unfold def_new_cube [F(K, A), A, n, w, b, s]) m2;
-    note m3 = use (use (use (lem_filler_is_new_cube [F(K, A), A, n, w, b]) (andE1 np)) (andE2 np)) (andE3 np2);
-    note x0 = use (lem_free_moved_member [K, A, n, w, b, Cut(n)]) m3;
-    note e1 = andE2 (use (lem_contracted_member [K, A, a, f, MovedFiller(n, w, b, Cut(n))]) (use (use (use (use (lem_contracted_filler [K, A, a, f, n, w, b]) ck) h) (andE3 np)) (bwd (unfold def_box_in [F(K, A), D(A), n, w, b]) (andI (andE1 np) (andE2 np) (andE3 np2)))));
+    note m3 = lem_filler_is_new_cube [F(K, A), A, n, w, b] (andE1 np) (andE2 np) (andE3 np2);
+    note x0 = lem_free_moved_member [K, A, n, w, b, Cut(n)] m3;
+    note e1 = andE2 (lem_contracted_member [K, A, a, f, MovedFiller(n, w, b, Cut(n))] (lem_contracted_filler [K, A, a, f, n, w, b] ck h (andE3 np) (bwd (unfold def_box_in [F(K, A), D(A), n, w, b]) (andI (andE1 np) (andE2 np) (andE3 np2)))));
     have e0 : MovedFiller(n, w, b, Then(Cut(n), s)) = MovedFiller(n, w, b, s) by rewrite [andE5 np] (refl [MovedFiller(n, w, b, s)]);
-    have e2 : (D(A))((MovedFiller(n, w, b, Cut(n)), s)) = MovedFiller(n, w, b, s) by eqTrans (use (use (thm_moved_filler_action [F(K, A), A, n, w, b, Cut(n), s]) m3) (andE4 np)) e0;
-    note ym = andE1 (use (lem_path_member [F(K, A), D(A), a, (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n)))]) (use (inst (andE1 cm) [MovedFiller(n, w, b, Cut(n))]) x0));
-    note e3 = eqTrans (use (use (inst (andE2 cm) [MovedFiller(n, w, b, Cut(n)), s]) x0) (andE4 np)) (use (use (use (lem_path_action [F(K, A), D(A), (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), s]) c) ym) (andE4 np));
-    note e4 = use (use (use (use (thm_end_of_moved_path [F(K, A), D(A), (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), s, set0]) c) ym) (andE4 np)) (andE1 lem_two_members);
+    have e2 : (D(A))((MovedFiller(n, w, b, Cut(n)), s)) = MovedFiller(n, w, b, s) by eqTrans (thm_moved_filler_action [F(K, A), A, n, w, b, Cut(n), s] m3 (andE4 np)) e0;
+    note ym = andE1 (lem_path_member [F(K, A), D(A), a, (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n)))] (use (andE1 cm) [MovedFiller(n, w, b, Cut(n))] x0));
+    note e3 = eqTrans (use (andE2 cm) [MovedFiller(n, w, b, Cut(n)), s] x0 (andE4 np)) (lem_path_action [F(K, A), D(A), (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), s] c ym (andE4 np));
+    note e4 = thm_end_of_moved_path [F(K, A), D(A), (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), s, set0] c ym (andE4 np) (andE1 lem_two_members);
     have e5 : (D(A))(((D(A))(((FreeContraction(K, A, a, f))(MovedFiller(n, w, b, Cut(n))), AtEnd(set0))), s)) = MovedFiller(n, w, b, s) by rewrite [e1] e2;
     have e6 : (D(A))(((FreeContraction(K, A, a, f))((D(A))((MovedFiller(n, w, b, Cut(n)), s))), AtEnd(set0))) = MovedFiller(n, w, b, s) by rewrite [e3] (eqTrans e4 e5);
     have e8 : (FreeContraction(K, A, a, f))(MovedFiller(n, w, b, s)) = (FreeContraction(K, A, a, f))((D(A))((MovedFiller(n, w, b, Cut(n)), s))) by rewrite [e2] (refl [(FreeContraction(K, A, a, f))(MovedFiller(n, w, b, s))]);
     have e7 : (D(A))(((FreeContraction(K, A, a, f))(MovedFiller(n, w, b, s)), AtEnd(set0))) = MovedFiller(n, w, b, s) by rewrite [e8] e6;
-    show MovedFiller(n, w, b, s) in ContractedCubes(K, A, a, f) by use (use (lem_contracted_intro [K, A, a, f, MovedFiller(n, w, b, s)]) (use (lem_free_moved_member [K, A, n, w, b, s]) m2)) e7;
+    show MovedFiller(n, w, b, s) in ContractedCubes(K, A, a, f) by lem_contracted_intro [K, A, a, f, MovedFiller(n, w, b, s)] (lem_free_moved_member [K, A, n, w, b, s] m2) e7;
   qed;
-  note all = use (use (lem_free_closed_intro [K, A, ContractedCubes(K, A, a, f)]) q1) q2;
+  note all = lem_free_closed_intro [K, A, ContractedCubes(K, A, a, f)] q1 q2;
   have q3 : forall x. x in F(K, A) --> (D(A))(((FreeContraction(K, A, a, f))(x), AtEnd(set0))) = x proof
     take x; assume m : x in F(K, A);
-    show (D(A))(((FreeContraction(K, A, a, f))(x), AtEnd(set0))) = x by andE2 (use (lem_contracted_member [K, A, a, f, x]) (subE all m));
+    show (D(A))(((FreeContraction(K, A, a, f))(x), AtEnd(set0))) = x by andE2 (lem_contracted_member [K, A, a, f, x] (subE all m));
   qed;
-  show Contraction(F(K, A), D(A), a, FreeContraction(K, A, a, f)) by use (use (use (lem_contraction_intro [F(K, A), D(A), a, FreeContraction(K, A, a, f)]) (andE1 p)) (andE1 ex)) q3;
+  show Contraction(F(K, A), D(A), a, FreeContraction(K, A, a, f)) by lem_contraction_intro [F(K, A), D(A), a, FreeContraction(K, A, a, f)] (andE1 p) (andE1 ex) q3;
 qed;
 
 # All coherence at once: if the given cubes contract in the free Kan complex, then every sphere in it, of every dimension, has a filler.
 lemma thm_free_spheres : forall K A a f n b. CubicalSet(K, A) --> ContractsInFree(K, A, a, f) --> n in CubeSizes --> BoxContents(F(K, A), D(A), n, NoWall, b) --> (exists z. Filler(F(K, A), D(A), n, NoWall, b, z))
 proof
   take K A a f n b; assume ck : CubicalSet(K, A); assume h : ContractsInFree(K, A, a, f); assume hn : n in CubeSizes; assume hb : BoxContents(F(K, A), D(A), n, NoWall, b);
-  show exists z. Filler(F(K, A), D(A), n, NoWall, b, z) by use (use (use (use (thm_sphere_filling [F(K, A), D(A), a, FreeContraction(K, A, a, f), n, b]) (use (thm_free_kan_complex [K, A]) ck)) (use (use (thm_free_contraction [K, A, a, f]) ck) h)) hn) hb;
+  show exists z. Filler(F(K, A), D(A), n, NoWall, b, z) by thm_sphere_filling [F(K, A), D(A), a, FreeContraction(K, A, a, f), n, b] (thm_free_kan_complex [K, A] ck) (thm_free_contraction [K, A, a, f] ck h) hn hb;
 qed;
 
 section "Coherence for every pair of parallel cubes";
 lemma lem_direction_not_in_two : forall n. n in CubeSizes --> ~(n in set2)
 proof
   take n; assume hn : n in CubeSizes;
-  note p = use (lem_size_parts [n]) hn;
+  note p = lem_size_parts [n] hn;
   have g : n in set2 --> Bot proof
     assume m : n in set2;
     have e0 : n = set0 --> Bot proof
@@ -624,7 +624,7 @@ proof
       have k : set1 in set1 by rewrite [e] (andE3 p);
       show Bot by negE (thm_not_in_self [set1]) k;
     qed;
-    show Bot by orE (use (lem_below_two [n]) m) e0 e1;
+    show Bot by orE (lem_below_two [n] m) e0 e1;
   qed;
   show ~(n in set2) by negI g;
 qed;
@@ -632,15 +632,15 @@ qed;
 lemma lem_on_end_wall : forall n c s. n in CubeSizes --> c in set2 --> s in M --> (n, c) in s --> s in OpenBox(Succ(n), NoWall)
 proof
   take n c s; assume hn : n in CubeSizes; assume hc : c in set2; assume hs : s in M; assume h : (n, c) in s;
-  note nt = use (lem_direction_not_in_two [n]) hn;
-  note m = use (lem_member_of_successor [n]) (in_set hn);
+  note nt = lem_direction_not_in_two [n] hn;
+  note m = lem_member_of_successor [n] (in_set hn);
   have g : (n, c) = NoWall --> Bot proof
     assume e : (n, c) = NoWall;
-    note i = use (thm_dunaev_opair_injective [n, c, set0, set0]) (eqTrans e (unfold def_no_wall []));
+    note i = thm_dunaev_opair_injective [n, c, set0, set0] (eqTrans e (unfold def_no_wall []));
     have k : n in set2 by rewrite [andE1 i] (andE1 lem_two_members);
     show Bot by negE nt k;
   qed;
-  show s in OpenBox(Succ(n), NoWall) by use (use (use (use (lem_box_from_wall [Succ(n), NoWall, s, (n, c)]) hs) (use (use (use (lem_wall_from_parts [Succ(n), n, c]) m) nt) hc)) (negI g)) h;
+  show s in OpenBox(Succ(n), NoWall) by lem_box_from_wall [Succ(n), NoWall, s, (n, c)] hs (lem_wall_from_parts [Succ(n), n, c] m nt hc) (negI g) h;
 qed;
 
 # Two cubes x and y with the same surface b are the ends of a path that is constant on the surface. Two composites of the same
@@ -649,24 +649,24 @@ lemma thm_parallel_cubes : forall X A a h n b x y. KanComplex(X, A) --> Contract
 proof
   take X A a k0 n b x y; assume hk : KanComplex(X, A); assume ct : Contraction(X, A, a, k0); assume h : TwoFillers(X, A, n, NoWall, b, x, y);
   note hn = andE2 (fwd (unfold def_two_fillers [X, A, n, NoWall, b, x, y]) h);
-  note j = use (thm_join_contents [X, A, n, NoWall, b, x, y]) h;
-  obtain z where f : Filler(X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z) by use (use (use (use (thm_sphere_filling [X, A, a, k0, Succ(n), Join(A, n, NoWall, b, x, y)]) hk) ct) (use (lem_successor_size [n]) hn)) j;
-  note p = use (lem_filler_parts [X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z]) f;
+  note j = thm_join_contents [X, A, n, NoWall, b, x, y] h;
+  obtain z where f : Filler(X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z) by thm_sphere_filling [X, A, a, k0, Succ(n), Join(A, n, NoWall, b, x, y)] hk ct (lem_successor_size [n] hn) j;
+  note p = lem_filler_parts [X, A, Succ(n), NoWall, Join(A, n, NoWall, b, x, y), z] f;
   have e0 : forall s. s in M --> (n, set0) in s --> A((z, s)) = A((x, s)) proof
     take s; assume hs : s in M; assume m : (n, set0) in s;
-    note o = use (use (use (use (lem_on_end_wall [n, set0, s]) hn) (andE1 lem_two_members)) hs) m;
-    show A((z, s)) = A((x, s)) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE1 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o))) m);
+    note o = lem_on_end_wall [n, set0, s] hn (andE1 lem_two_members) hs m;
+    show A((z, s)) = A((x, s)) by eqTrans (use (andE3 p) [s] o) (use (andE1 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (lem_join_value [X, A, n, NoWall, b, x, y, s] h o))) m);
   qed;
   have e1 : forall s. s in M --> (n, set1) in s --> A((z, s)) = A((y, s)) proof
     take s; assume hs : s in M; assume m : (n, set1) in s;
-    note o = use (use (use (use (lem_on_end_wall [n, set1, s]) hn) (andE2 lem_two_members)) hs) m;
-    show A((z, s)) = A((y, s)) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE2 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o))) m);
+    note o = lem_on_end_wall [n, set1, s] hn (andE2 lem_two_members) hs m;
+    show A((z, s)) = A((y, s)) by eqTrans (use (andE3 p) [s] o) (use (andE2 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (lem_join_value [X, A, n, NoWall, b, x, y, s] h o))) m);
   qed;
   have e2 : forall s. s in OpenBox(n, NoWall) --> A((z, s)) = b(s) proof
     take s; assume m : s in OpenBox(n, NoWall);
-    note o = use (lem_box_successor [n, NoWall, s]) m;
-    show A((z, s)) = b(s) by eqTrans (use (inst (andE3 p) [s]) o) (use (andE3 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (use (use (lem_join_value [X, A, n, NoWall, b, x, y, s]) h) o))) m);
+    note o = lem_box_successor [n, NoWall, s] m;
+    show A((z, s)) = b(s) by eqTrans (use (andE3 p) [s] o) (use (andE3 (fwd (unfold def_join_law [A, n, NoWall, b, x, y, s, (Join(A, n, NoWall, b, x, y))(s)]) (lem_join_value [X, A, n, NoWall, b, x, y, s] h o))) m);
   qed;
   have r : PathOfCubes(X, A, n, x, y, z) by bwd (unfold def_path_of_cubes [X, A, n, x, y, z]) (andI (andE1 p) (andE2 p) e0 e1);
-  show exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z) by exI {exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z)} [z] (andI r (bwd (unfold def_has_walls [A, n, NoWall, b, z]) e2));
+  show exists z. PathOfCubes(X, A, n, x, y, z) /\ HasWalls(A, n, NoWall, b, z) by exI [z] (andI r (bwd (unfold def_has_walls [A, n, NoWall, b, z]) e2));
 qed;

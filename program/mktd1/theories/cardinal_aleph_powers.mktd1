@@ -13,18 +13,18 @@ proof
   take F Y; assume v : F(EmptySet) = omega /\ (forall x. x in omega --> F(x u+ {x}) = SuccCard(F(x))); assume h : omega <= Y /\ Y set;
   note ind = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
   note z = andE1 ind;
-  note one = use (inst (andE2 ind) [EmptySet]) z;
+  note one = use (andE2 ind) [EmptySet] z;
   have start : EmptySet in Fits proof
-    note i = use (use (thm_card_less_eq_transitive [omega, Y, P]) (andE1 h)) (thm_class_injects_into_power_class [Y]);
+    note i = thm_card_less_eq_transitive [omega, Y, P] (andE1 h) (thm_class_injects_into_power_class [Y]);
     have d : EmptySet = EmptySet u+ {EmptySet} --> Bot proof
       assume e : EmptySet = EmptySet u+ {EmptySet};
-      have m : EmptySet in EmptySet by rewrite [e] (use (thm_in_own_successor [EmptySet]) (in_set z));
+      have m : EmptySet in EmptySet by rewrite [e] (thm_in_own_successor [EmptySet] (in_set z));
       show Bot by negE (lem_empty_set_has_no_member [EmptySet]) m;
     qed;
-    note f = use (use (use (thm_infinite_functions_cardinality [Y, omega, EmptySet, EmptySet u+ {EmptySet}]) h) (andI (andI z one) (negI d))) i;
-    note g = use (use (use (thm_infinite_class_product [P, omega]) i) i) (exI {exists y. y in omega} [EmptySet] z);
+    note f = thm_infinite_functions_cardinality [Y, omega, EmptySet, EmptySet u+ {EmptySet}] h (andI (andI z one) (negI d)) i;
+    note g = thm_infinite_class_product [P, omega] i i (exI {exists y. y in omega} [EmptySet] z);
     have m : EmptySet in F(EmptySet) by rewrite [andE1 v] z;
-    have l : omega <= F(EmptySet) by rewrite [andE1 v] (use (thm_subclass_implies_card_less_eq [omega, omega]) (eqSub1 (refl [omega])));
+    have l : omega <= F(EmptySet) by rewrite [andE1 v] (thm_subclass_implies_card_less_eq [omega, omega] (eqSub1 (refl [omega])));
     have s : F(EmptySet) set by rewrite [andE1 v] (in_set thm_omega_in_ordinals);
     have c : |Functions(Y, F(EmptySet))| = |ClassProduct(P, F(EmptySet))| by rewrite [andE1 v] (eqTrans f (eqSym g));
     show EmptySet in Fits by bwd (compr [Fits] [EmptySet]) (andI (in_set z) (andI z m l s c));
@@ -32,31 +32,31 @@ proof
   have next : forall a. a in Fits --> a u+ {a} in Fits proof
     take a; assume q0 : a in Fits;
     note q = andE2 (fwd (compr [Fits] [a]) q0);
-    note e = use (inst (andE2 v) [a]) (andE1 q);
+    note e = use (andE2 v) [a] (andE1 q);
     have back : SuccCard(F(a)) <= F(a) --> F(a) <= SuccCard(F(a)) proof
       assume r : SuccCard(F(a)) <= F(a);
-      show F(a) <= SuccCard(F(a)) by botE (negE (fwd (unfold def_card_less [F(a), SuccCard(F(a))]) (use (thm_set_less_than_successor_cardinal [F(a)]) (andE4 q))) r);
+      show F(a) <= SuccCard(F(a)) by botE (negE (fwd (unfold def_card_less [F(a), SuccCard(F(a))]) (thm_set_less_than_successor_cardinal [F(a)] (andE4 q))) r);
     qed;
     note up = orE (thm_class_size_comparable [F(a), SuccCard(F(a))]) (id {F(a) <= SuccCard(F(a))}) back;
-    note i = use (use (thm_card_less_eq_transitive [omega, F(a), SuccCard(F(a))]) (andE3 q)) up;
-    note f1 = use (use (thm_hausdorff_formula [F(a), Y]) (andI (andE3 q) (andE4 q))) h;
-    note f2 = use (use (thm_class_product_cardinality_cong [Functions(Y, F(a)), SuccCard(F(a)), ClassProduct(P, F(a)), SuccCard(F(a))]) (andE5 q)) (refl [|SuccCard(F(a))|]);
+    note i = thm_card_less_eq_transitive [omega, F(a), SuccCard(F(a))] (andE3 q) up;
+    note f1 = thm_hausdorff_formula [F(a), Y] (andI (andE3 q) (andE4 q)) h;
+    note f2 = thm_class_product_cardinality_cong [Functions(Y, F(a)), SuccCard(F(a)), ClassProduct(P, F(a)), SuccCard(F(a))] (andE5 q) (refl [|SuccCard(F(a))|]);
     note f3 = thm_class_product_associative [P, F(a), SuccCard(F(a))];
-    note g = use (use (use (thm_infinite_class_product [SuccCard(F(a)), F(a)]) i) up) (exI {exists y. y in F(a)} [EmptySet] (andE2 q));
-    note f4 = use (use (thm_class_product_cardinality_cong [P, ClassProduct(F(a), SuccCard(F(a))), P, SuccCard(F(a))]) (refl [|P|])) (eqTrans (thm_class_product_commutative [F(a), SuccCard(F(a))]) g);
-    note o = use (thm_subclass_implies_card_less_eq [EmptySet, F(a)]) (thm_empty_set_is_subclass [F(a)]);
-    note z1 = bwd (elem def_successor_cardinal [F(a)] [EmptySet]) (andI (in_set z) (andI (subE (use (thm_on_member_subclass [omega]) thm_omega_in_ordinals) z) o));
+    note g = thm_infinite_class_product [SuccCard(F(a)), F(a)] i up (exI {exists y. y in F(a)} [EmptySet] (andE2 q));
+    note f4 = thm_class_product_cardinality_cong [P, ClassProduct(F(a), SuccCard(F(a))), P, SuccCard(F(a))] (refl [|P|]) (eqTrans (thm_class_product_commutative [F(a), SuccCard(F(a))]) g);
+    note o = thm_subclass_implies_card_less_eq [EmptySet, F(a)] (thm_empty_set_is_subclass [F(a)]);
+    note z1 = bwd (elem def_successor_cardinal [F(a)] [EmptySet]) (andI (in_set z) (andI (subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) z) o));
     have m : EmptySet in F(a u+ {a}) by rewrite [e] z1;
     have l : omega <= F(a u+ {a}) by rewrite [e] i;
-    have s : F(a u+ {a}) set by rewrite [e] (use (thm_successor_cardinal_set [F(a)]) (andE4 q));
+    have s : F(a u+ {a}) set by rewrite [e] (thm_successor_cardinal_set [F(a)] (andE4 q));
     have c : |Functions(Y, F(a u+ {a}))| = |ClassProduct(P, F(a u+ {a}))| by rewrite [e] (eqTrans f1 (eqTrans f2 (eqTrans f3 f4)));
-    note k = use (inst (andE2 ind) [a]) (andE1 q);
+    note k = use (andE2 ind) [a] (andE1 q);
     show a u+ {a} in Fits by bwd (compr [Fits] [a u+ {a}]) (andI (in_set k) (andI k m l s c));
   qed;
   note closed = bwd (unfold def_inductive_class [Fits]) (andI start next);
   have all : forall x. x in omega --> |Functions(Y, F(x))| = |ClassProduct(P, F(x))| proof
     take x; assume m : x in omega;
-    show |Functions(Y, F(x))| = |ClassProduct(P, F(x))| by andE5 (andE2 (fwd (compr [Fits] [x]) (use (inst (fwd (unfold def_omega [x]) m) [Fits]) closed)));
+    show |Functions(Y, F(x))| = |ClassProduct(P, F(x))| by andE5 (andE2 (fwd (compr [Fits] [x]) (use (fwd (unfold def_omega [x]) m) [Fits] closed)));
   qed;
   show forall x. x in omega --> |Functions(Y, F(x))| = |ClassProduct(P, F(x))| by all;
 qed;

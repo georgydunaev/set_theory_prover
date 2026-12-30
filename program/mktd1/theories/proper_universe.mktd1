@@ -16,15 +16,15 @@ proof
     note sx = in_set (andE1 both);
     have ni : U <= x --> Bot proof
       assume inj : U <= x;
-      show Bot by negE ns (use (use (thm_set_from_injection_into_set [U, x]) inj) sx);
+      show Bot by negE ns (thm_set_from_injection_into_set [U, x] inj sx);
     qed;
     have sm : x < U by bwd (unfold def_card_less [x, U]) (negI ni);
-    show x in U by fwd (use (inst (fwd (unfold def_tight_class [U]) (andE2 h)) [x]) sub) sm;
+    show x in U by fwd (use (fwd (unfold def_tight_class [U]) (andE2 h)) [x] sub) sm;
   qed;
-  have vs : V c= U by use (thm_transitive_class_induction [V, U]) (andI v_universe_lemma_2_transitive (subI cl));
+  have vs : V c= U by thm_transitive_class_induction [V, U] (andI v_universe_lemma_2_transitive (subI cl));
   have us : forall x. x in U --> x in V proof
     take x; assume xu : x in U;
-    show x in V by use (thm_set_in_universal_class [x]) (in_set xu);
+    show x in V by thm_set_in_universal_class [x] (in_set xu);
   qed;
   show U = V by eqI (subI us) vs;
 qed;
@@ -34,7 +34,7 @@ proof
   take U; assume h : U proper /\ U class-universe;
   note pre = andE2 (fwd (unfold def_class_universe [U]) (andE2 h));
   note tg = andE2 (andE2 (andE1 (fwd (unfold def_class_preuniverse [U]) pre)));
-  have eqV : U = V by use (lem_proper_tight_class_is_universal [U]) (andI (andE1 h) tg);
+  have eqV : U = V by lem_proper_tight_class_is_universal [U] (andI (andE1 h) tg);
   have s1 : forall x. x in U n+ ON --> x in ON proof
     take x; assume m : x in U n+ ON;
     show x in ON by andE2 (andE2 (fwd (elem def_binary_intersection [U, ON] [x]) m));
@@ -42,10 +42,10 @@ proof
   have s2 : forall x. x in ON --> x in U n+ ON proof
     take x; assume m : x in ON;
     note sx = in_set m;
-    have xu : x in U by rewrite [eqSym eqV] (use (thm_set_in_universal_class [x]) sx);
+    have xu : x in U by rewrite [eqSym eqV] (thm_set_in_universal_class [x] sx);
     show x in U n+ ON by bwd (elem def_binary_intersection [U, ON] [x]) (andI sx (andI xu m));
   qed;
   have tr : U n+ ON = ON by eqI (subI s1) (subI s2);
   have st : U = (VStageGraph)(U n+ ON) by rewrite [eqSym tr] (eqTrans eqV (eqSym lem_von_neumann_stage_at_on));
-  show isNonemptyLimitOrd(U n+ ON) /\ U = (VStageGraph)(U n+ ON) by andI (use (thm_universe_inter_on_is_limit_ordinal [U]) (andE2 h)) st;
+  show isNonemptyLimitOrd(U n+ ON) /\ U = (VStageGraph)(U n+ ON) by andI (thm_universe_inter_on_is_limit_ordinal [U] (andE2 h)) st;
 qed;

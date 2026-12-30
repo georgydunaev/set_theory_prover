@@ -20,11 +20,11 @@ proof
     qed;
     show z in {a,b} <--> z = a \/ z = b by iff f g;
   qed;
-  show {a,b} set /\ (forall z. z in {a,b} <--> z = a \/ z = b) by andI (use (PairSetAx [a, b]) h) l;
+  show {a,b} set /\ (forall z. z in {a,b} <--> z = a \/ z = b) by andI (PairSetAx [a, b] h) l;
 qed;
 
 lemma thm_singleton_is_set : forall a. a set --> {a} set
 proof
   take a; assume h : a set;
-  show {a} set by rewrite [eqSym (lem_pair_of_equals_is_singleton [a])] (andE1 (use (thm_unordered_set_pair [a, a]) (andI h h)));
+  show {a} set by rewrite [eqSym (lem_pair_of_equals_is_singleton [a])] (andE1 (thm_unordered_set_pair [a, a] (andI h h)));
 qed;

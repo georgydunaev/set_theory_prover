@@ -15,22 +15,22 @@ proof
   take A B X; assume s : A set; assume t : B set; assume h : forall z. z in X --> (exists a. exists b. a in A /\ (b in B /\ z = (a, b)));
   have i : forall z. z in X --> z in Power(Power(Power(Power(Power(W(A, B)))))) proof
     take z; assume m : z in X;
-    obtain a b where q : a in A /\ (b in B /\ z = (a, b)) by use (inst h [z]) m;
+    obtain a b where q : a in A /\ (b in B /\ z = (a, b)) by h [z] m;
     have l : forall x. x in a --> x in (W(A, B)) proof
       take x; assume n : x in a;
-      show x in (W(A, B)) by bwd (elem def_binary_union [Union(A), Union(B)] [x]) (andI (in_set n) (orI1 {x in Union(B)} (subE (use (thm_member_subclass_of_union [A, a]) (andE1 q)) n)));
+      show x in (W(A, B)) by bwd (elem def_binary_union [Union(A), Union(B)] [x]) (andI (in_set n) (orI1 (subE (thm_member_subclass_of_union [A, a] (andE1 q)) n)));
     qed;
     have r : forall x. x in b --> x in (W(A, B)) proof
       take x; assume n : x in b;
-      show x in (W(A, B)) by bwd (elem def_binary_union [Union(A), Union(B)] [x]) (andI (in_set n) (orI2 {x in Union(A)} (subE (use (thm_member_subclass_of_union [B, b]) (andE1 (andE2 q))) n)));
+      show x in (W(A, B)) by bwd (elem def_binary_union [Union(A), Union(B)] [x]) (andI (in_set n) (orI2 (subE (thm_member_subclass_of_union [B, b] (andE1 (andE2 q))) n)));
     qed;
-    have p : z c= Power(Power(Power(Power(W(A, B))))) by rewrite [andE2 (andE2 q)] (use (lem_dunaev_pair_in_powers [a, b, W(A, B)]) (andI (subI l) (subI r)));
+    have p : z c= Power(Power(Power(Power(W(A, B))))) by rewrite [andE2 (andE2 q)] (lem_dunaev_pair_in_powers [a, b, W(A, B)] (andI (subI l) (subI r)));
     show z in Power(Power(Power(Power(Power(W(A, B)))))) by bwd (elem def_power_class [Power(Power(Power(Power(W(A, B)))))] [z]) (andI (in_set m) p);
   qed;
-  note w = use (lem_binary_union_set [Union(A), Union(B)]) (andI (use (lem_union_set_from_tarski [A]) s) (use (lem_union_set_from_tarski [B]) t));
-  note p = use (PowSetAx [Power(W(A, B))]) (use (PowSetAx [W(A, B)]) w);
-  note q = use (PowSetAx [Power(Power(Power(W(A, B))))]) (use (PowSetAx [Power(Power(W(A, B)))]) p);
-  show X set by use (HeredityAx [X, Power(Power(Power(Power(Power(W(A, B))))))]) (andI (subI i) (use (PowSetAx [Power(Power(Power(Power(W(A, B)))))]) q));
+  note w = lem_binary_union_set [Union(A), Union(B)] (andI (lem_union_set_from_tarski [A] s) (lem_union_set_from_tarski [B] t));
+  note p = PowSetAx [Power(W(A, B))] (PowSetAx [W(A, B)] w);
+  note q = PowSetAx [Power(Power(Power(W(A, B))))] (PowSetAx [Power(Power(W(A, B)))] p);
+  show X set by HeredityAx [X, Power(Power(Power(Power(Power(W(A, B))))))] (andI (subI i) (PowSetAx [Power(Power(Power(Power(W(A, B)))))] q));
 qed;
 
 lemma thm_set_restriction : forall F D. F class-function --> D set --> Restrict(F, D) set
@@ -39,12 +39,12 @@ proof
   have h : forall z. z in Restrict(F, D) --> (exists a. exists b. a in D /\ (b in F[D] /\ z = (a, b))) proof
     take z; assume m : z in Restrict(F, D);
     note p = andE2 (fwd (elem def_domain_restriction [F, D] [z]) m);
-    note e = use (inst (use (lem_class_function_member_pair [F]) c) [z]) (andE1 p);
+    note e = lem_class_function_member_pair [F] c [z] (andE1 p);
     have n : (pr1(z), F(pr1(z))) in F by rewrite [e] (andE1 p);
-    note v = use (use (lem_value_in_image [F, D, pr1(z)]) (andE2 p)) (andE2 (fwd (lem_dunaev_pair_set_iff [pr1(z), F(pr1(z))]) (in_set n)));
-    show exists a. exists b. a in D /\ (b in F[D] /\ z = (a, b)) by exI {exists a. exists b. a in D /\ (b in F[D] /\ z = (a, b))} [pr1(z)] (exI {exists b. pr1(z) in D /\ (b in F[D] /\ z = (pr1(z), b))} [F(pr1(z))] (andI (andE2 p) (andI v e)));
+    note v = lem_value_in_image [F, D, pr1(z)] (andE2 p) (andE2 (fwd (lem_dunaev_pair_set_iff [pr1(z), F(pr1(z))]) (in_set n)));
+    show exists a. exists b. a in D /\ (b in F[D] /\ z = (a, b)) by exI [pr1(z)] (exI [F(pr1(z))] (andI (andE2 p) (andI v e)));
   qed;
-  show Restrict(F, D) set by use (use (use (lem_class_of_pairs_is_set [D, F[D], Restrict(F, D)]) s) (use (thm_set_image [F, D]) s)) h;
+  show Restrict(F, D) set by lem_class_of_pairs_is_set [D, F[D], Restrict(F, D)] s (thm_set_image [F, D] s) h;
 qed;
 
 lemma lem_restriction_is_function : forall F D. F class-function --> D set --> Restrict(F, D) function
@@ -53,13 +53,13 @@ proof
   note r = lem_restriction_is_subclass [F, D];
   have p : forall z. z in Restrict(F, D) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
     take z; assume m : z in Restrict(F, D);
-    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by use (inst (fwd (unfold def_pure_graph [F]) (use (lem_class_function_pure_graph [F]) c)) [z]) (subE r m);
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by use (fwd (unfold def_pure_graph [F]) (lem_class_function_pure_graph [F] c)) [z] (subE r m);
   qed;
   have u : forall x y z. (x, y) in Restrict(F, D) /\ (x, z) in Restrict(F, D) --> y = z proof
     take x y z; assume m : (x, y) in Restrict(F, D) /\ (x, z) in Restrict(F, D);
-    show y = z by eqTrans (use (use (thm_class_function_pair_value [F, x, y]) c) (subE r (andE1 m))) (eqSym (use (use (thm_class_function_pair_value [F, x, z]) c) (subE r (andE2 m))));
+    show y = z by eqTrans (thm_class_function_pair_value [F, x, y] c (subE r (andE1 m))) (eqSym (thm_class_function_pair_value [F, x, z] c (subE r (andE2 m))));
   qed;
-  show Restrict(F, D) function by bwd (unfold def_function [Restrict(F, D)]) (andI (use (use (lem_class_function_from_graph [Restrict(F, D)]) (bwd (unfold def_pure_graph [Restrict(F, D)]) p)) (bwd (unfold def_single_valued [Restrict(F, D)]) u)) (use (use (thm_set_restriction [F, D]) c) s));
+  show Restrict(F, D) function by bwd (unfold def_function [Restrict(F, D)]) (andI (lem_class_function_from_graph [Restrict(F, D)] (bwd (unfold def_pure_graph [Restrict(F, D)]) p) (bwd (unfold def_single_valued [Restrict(F, D)]) u)) (thm_set_restriction [F, D] c s));
 qed;
 
 lemma thm_dependent_type_sizes : forall F. Dom(F) set --> F set-valued --> Sigma(F) set /\ Pi(F) set
@@ -68,16 +68,16 @@ proof
   have h : forall z. z in Sigma(F) --> (exists a. exists b. a in Dom(F) /\ (b in Union(F[Dom(F)]) /\ z = (a, b))) proof
     take z; assume m : z in Sigma(F);
     obtain a b where q : z = (a, b) /\ (a in Dom(F) /\ b in F(a)) by andE2 (fwd (elem def_dependent_sum [F] [z]) m);
-    note i = use (use (lem_value_in_image [F, Dom(F), a]) (andE1 (andE2 q))) (use (inst (fwd (unfold def_is_set_valued [F]) v) [a]) (andE1 (andE2 q)));
-    note j = subE (use (thm_member_subclass_of_union [F[Dom(F)], F(a)]) i) (andE2 (andE2 q));
-    show exists a. exists b. a in Dom(F) /\ (b in Union(F[Dom(F)]) /\ z = (a, b)) by exI {exists a. exists b. a in Dom(F) /\ (b in Union(F[Dom(F)]) /\ z = (a, b))} [a] (exI {exists b. a in Dom(F) /\ (b in Union(F[Dom(F)]) /\ z = (a, b))} [b] (andI (andE1 (andE2 q)) (andI j (andE1 q))));
+    note i = lem_value_in_image [F, Dom(F), a] (andE1 (andE2 q)) (use (fwd (unfold def_is_set_valued [F]) v) [a] (andE1 (andE2 q)));
+    note j = subE (thm_member_subclass_of_union [F[Dom(F)], F(a)] i) (andE2 (andE2 q));
+    show exists a. exists b. a in Dom(F) /\ (b in Union(F[Dom(F)]) /\ z = (a, b)) by exI [a] (exI [b] (andI (andE1 (andE2 q)) (andI j (andE1 q))));
   qed;
-  note s = use (use (use (lem_class_of_pairs_is_set [Dom(F), Union(F[Dom(F)]), Sigma(F)]) d) (use (lem_union_set_from_tarski [F[Dom(F)]]) (use (thm_set_image [F, Dom(F)]) d))) h;
+  note s = lem_class_of_pairs_is_set [Dom(F), Union(F[Dom(F)]), Sigma(F)] d (lem_union_set_from_tarski [F[Dom(F)]] (thm_set_image [F, Dom(F)] d)) h;
   have p : forall f. f in Pi(F) --> f in Power(Sigma(F)) proof
     take f; assume m : f in Pi(F);
     show f in Power(Sigma(F)) by bwd (elem def_power_class [Sigma(F)] [f]) (andI (in_set m) (andE1 (andE2 (fwd (elem def_dependent_product [F] [f]) m))));
   qed;
-  show Sigma(F) set /\ Pi(F) set by andI s (use (HeredityAx [Pi(F), Power(Sigma(F))]) (andI (subI p) (use (PowSetAx [Sigma(F)]) s)));
+  show Sigma(F) set /\ Pi(F) set by andI s (HeredityAx [Pi(F), Power(Sigma(F))] (andI (subI p) (PowSetAx [Sigma(F)] s)));
 qed;
 
 lemma lem_family_membership_on_domain : forall F G. FamIn(F, G) <--> Dom(F) = Dom(G) /\ (forall x. x in Dom(G) --> F(x) in G(x))
@@ -88,7 +88,7 @@ proof
     note p = fwd (unfold def_family_membership [F, G]) h;
     have s : forall x. x in Dom(G) --> F(x) in G(x) proof
       take x; assume m : x in Dom(G);
-      show F(x) in G(x) by use (inst (fwd (unfold def_family_membership_over [F, G, Dom(F) n+ Dom(G)]) (andE2 p)) [x]) (bwd (elem def_binary_intersection [Dom(F), Dom(G)] [x]) (andI (in_set m) (andI (subE (eqSub2 (andE1 p)) m) m)));
+      show F(x) in G(x) by use (fwd (unfold def_family_membership_over [F, G, Dom(F) n+ Dom(G)]) (andE2 p)) [x] (bwd (elem def_binary_intersection [Dom(F), Dom(G)] [x]) (andI (in_set m) (andI (subE (eqSub2 (andE1 p)) m) m)));
     qed;
     show Dom(F) = Dom(G) /\ (forall x. x in Dom(G) --> F(x) in G(x)) by andI (andE1 p) s;
   qed;
@@ -96,7 +96,7 @@ proof
     assume h : Dom(F) = Dom(G) /\ (forall x. x in Dom(G) --> F(x) in G(x));
     have s : forall x. x in (Dom(F) n+ Dom(G)) --> F(x) in G(x) proof
       take x; assume m : x in (Dom(F) n+ Dom(G));
-      show F(x) in G(x) by use (inst (andE2 h) [x]) (andE2 (andE2 (fwd (elem def_binary_intersection [Dom(F), Dom(G)] [x]) m)));
+      show F(x) in G(x) by use (andE2 h) [x] (andE2 (andE2 (fwd (elem def_binary_intersection [Dom(F), Dom(G)] [x]) m)));
     qed;
     show FamIn(F, G) by bwd (unfold def_family_membership [F, G]) (andI (andE1 h) (bwd (unfold def_family_membership_over [F, G, Dom(F) n+ Dom(G)]) s));
   qed;
@@ -117,18 +117,18 @@ proof
     qed;
     have b : forall x. x in Dom(F) --> x in Dom(f) proof
       take x; assume m : x in Dom(F);
-      show x in Dom(f) by use (lem_first_component_in_domain [f, x, f(x)]) (andE1 (use (lem_pi_app [F, f, x]) (andI h m)));
+      show x in Dom(f) by lem_first_component_in_domain [f, x, f(x)] (andE1 (lem_pi_app [F, f, x] (andI h m)));
     qed;
     have c : forall x. x in Dom(F) --> f(x) in F(x) proof
       take x; assume m : x in Dom(F);
-      show f(x) in F(x) by andE2 (use (lem_pi_app [F, f, x]) (andI h m));
+      show f(x) in F(x) by andE2 (lem_pi_app [F, f, x] (andI h m));
     qed;
     have g : forall z. z in f --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
       take z; assume m : z in f;
       obtain a b where q : z = (a, b) /\ (a in Dom(F) /\ b in F(a)) by andE2 (fwd (elem def_dependent_sum [F] [z]) (subE s m));
-      show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [a] (exI {exists b. a set /\ (b set /\ z = (a, b))} [b] (andI (in_set (andE1 (andE2 q))) (andI (in_set (andE2 (andE2 q))) (andE1 q))));
+      show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI [a] (exI [b] (andI (in_set (andE1 (andE2 q))) (andI (in_set (andE2 (andE2 q))) (andE1 q))));
     qed;
-    note k = use (use (lem_class_function_from_graph [f]) (bwd (unfold def_pure_graph [f]) g)) (bwd (unfold def_single_valued [f]) (andE2 (andE2 (andE2 p))));
+    note k = lem_class_function_from_graph [f] (bwd (unfold def_pure_graph [f]) g) (bwd (unfold def_single_valued [f]) (andE2 (andE2 (andE2 p))));
     show f function /\ FamIn(f, F) by andI (bwd (unfold def_function [f]) (andI k (in_set h))) (bwd (lem_family_membership_on_domain [f, F]) (andI (eqI (subI a) (subI b)) c));
   qed;
   have r : f function /\ FamIn(f, F) --> f in Pi(F) proof
@@ -137,18 +137,18 @@ proof
     note m = fwd (lem_family_membership_on_domain [f, F]) (andE2 h);
     have s : forall z. z in f --> z in Sigma(F) proof
       take z; assume n : z in f;
-      note e = use (inst (use (lem_class_function_member_pair [f]) (andE1 k)) [z]) n;
+      note e = lem_class_function_member_pair [f] (andE1 k) [z] n;
       have p : (pr1(z), f(pr1(z))) in f by rewrite [e] n;
-      note d = subE (eqSub1 (andE1 m)) (use (lem_first_component_in_domain [f, pr1(z), f(pr1(z))]) p);
-      show z in Sigma(F) by rewrite [eqSym e] (fwd (lem_sigma_pair [F, pr1(z), f(pr1(z))]) (andI d (use (inst (andE2 m) [pr1(z)]) d)));
+      note d = subE (eqSub1 (andE1 m)) (lem_first_component_in_domain [f, pr1(z), f(pr1(z))] p);
+      show z in Sigma(F) by rewrite [eqSym e] (fwd (lem_sigma_pair [F, pr1(z), f(pr1(z))]) (andI d (use (andE2 m) [pr1(z)] d)));
     qed;
     have t : forall x. x in Dom(F) --> (exists y. (x, y) in f) proof
       take x; assume n : x in Dom(F);
-      show exists y. (x, y) in f by exI {exists y. (x, y) in f} [f(x)] (use (use (thm_class_function_graph_pair [f, x]) (andE1 k)) (subE (eqSub2 (andE1 m)) n));
+      show exists y. (x, y) in f by exI [f(x)] (thm_class_function_graph_pair [f, x] (andE1 k) (subE (eqSub2 (andE1 m)) n));
     qed;
     have u : forall x y z. (x, y) in f /\ (x, z) in f --> y = z proof
       take x y z; assume n : (x, y) in f /\ (x, z) in f;
-      show y = z by eqTrans (use (use (thm_class_function_pair_value [f, x, y]) (andE1 k)) (andE1 n)) (eqSym (use (use (thm_class_function_pair_value [f, x, z]) (andE1 k)) (andE2 n)));
+      show y = z by eqTrans (thm_class_function_pair_value [f, x, y] (andE1 k) (andE1 n)) (eqSym (thm_class_function_pair_value [f, x, z] (andE1 k) (andE2 n)));
     qed;
     show f in Pi(F) by bwd (elem def_dependent_product [F] [f]) (andI (andE2 k) (andI (subI s) (andI t u)));
   qed;
@@ -163,7 +163,7 @@ proof
     take k; assume m : k in Pi(F);
     show k family by andE1 (fwd (unfold def_class_function [k]) (andE1 (fwd (unfold def_function [k]) (andE1 (fwd (thm_dependent_product_characterization [F, k]) m)))));
   qed;
-  show f = g by use (use (use (lem_family_ext [f, g]) (use (inst a [f]) (andE1 (andE1 h)))) (use (inst a [g]) (andE2 (andE1 h)))) (andE2 h);
+  show f = g by lem_family_ext [f, g] (a [f] (andE1 (andE1 h))) (a [g] (andE2 (andE1 h))) (andE2 h);
 qed;
 
 abbrevTerm R (F G) := Restrict(F, Dom(G));
@@ -173,26 +173,26 @@ proof
   note c = andE1 (andE1 h);
   have e : forall x. x in Dom(G) --> R(F, G)(x) = F(x) proof
     take x; assume m : x in Dom(G);
-    show R(F, G)(x) = F(x) by use (lem_restriction_value [F, Dom(G), x]) (andI c (andI m (subE (andE1 (andE2 h)) m)));
+    show R(F, G)(x) = F(x) by lem_restriction_value [F, Dom(G), x] (andI c (andI m (subE (andE1 (andE2 h)) m)));
   qed;
   have i : forall x. x in Dom(G) --> R(F, G)(x) in G(x) proof
     take x; assume m : x in Dom(G);
-    show R(F, G)(x) in G(x) by rewrite [use (inst e [x]) m] (use (inst (fwd (unfold def_family_membership_over [F, G, Dom(G)]) (andE2 (andE2 h))) [x]) m);
+    show R(F, G)(x) in G(x) by rewrite [e [x] m] (use (fwd (unfold def_family_membership_over [F, G, Dom(G)]) (andE2 (andE2 h))) [x] m);
   qed;
-  note p = bwd (thm_dependent_product_characterization [G, R(F, G)]) (andI (use (use (lem_restriction_is_function [F, Dom(G)]) c) (andE2 (andE1 h))) (bwd (lem_family_membership_on_domain [R(F, G), G]) (andI (use (lem_restriction_domain [F, Dom(G)]) (andI c (andE1 (andE2 h)))) i)));
+  note p = bwd (thm_dependent_product_characterization [G, R(F, G)]) (andI (lem_restriction_is_function [F, Dom(G)] c (andE2 (andE1 h))) (bwd (lem_family_membership_on_domain [R(F, G), G]) (andI (lem_restriction_domain [F, Dom(G)] (andI c (andE1 (andE2 h)))) i)));
   have u : forall f g. (f in Pi(G) /\ FamEqOver(f, F, Dom(G))) /\ (g in Pi(G) /\ FamEqOver(g, F, Dom(G))) --> f = g proof
     take f g; assume q : (f in Pi(G) /\ FamEqOver(f, F, Dom(G))) /\ (g in Pi(G) /\ FamEqOver(g, F, Dom(G)));
     have d : forall k. k in Pi(G) --> Dom(k) = Dom(G) proof
       take k; assume m : k in Pi(G);
       show Dom(k) = Dom(G) by andE1 (fwd (lem_family_membership_on_domain [k, G]) (andE2 (fwd (thm_dependent_product_characterization [G, k]) m)));
     qed;
-    note a = use (inst d [f]) (andE1 (andE1 q));
+    note a = d [f] (andE1 (andE1 q));
     have v : forall x. x in (Dom(f) n+ Dom(g)) --> f(x) = g(x) proof
       take x; assume m : x in (Dom(f) n+ Dom(g));
       note n = subE (eqSub1 a) (andE1 (andE2 (fwd (elem def_binary_intersection [Dom(f), Dom(g)] [x]) m)));
-      show f(x) = g(x) by eqTrans (use (inst (fwd (unfold def_family_equality_over [f, F, Dom(G)]) (andE2 (andE1 q))) [x]) n) (eqSym (use (inst (fwd (unfold def_family_equality_over [g, F, Dom(G)]) (andE2 (andE2 q))) [x]) n));
+      show f(x) = g(x) by eqTrans (use (fwd (unfold def_family_equality_over [f, F, Dom(G)]) (andE2 (andE1 q))) [x] n) (eqSym (use (fwd (unfold def_family_equality_over [g, F, Dom(G)]) (andE2 (andE2 q))) [x] n));
     qed;
-    show f = g by use (thm_dependent_product_extensionality [G, f, g]) (andI (andI (andE1 (andE1 q)) (andE1 (andE2 q))) (bwd (unfold def_family_equality [f, g]) (andI (eqTrans a (eqSym (use (inst d [g]) (andE1 (andE2 q))))) (bwd (unfold def_family_equality_over [f, g, Dom(f) n+ Dom(g)]) v))));
+    show f = g by thm_dependent_product_extensionality [G, f, g] (andI (andI (andE1 (andE1 q)) (andE1 (andE2 q))) (bwd (unfold def_family_equality [f, g]) (andI (eqTrans a (eqSym (d [g] (andE1 (andE2 q))))) (bwd (unfold def_family_equality_over [f, g, Dom(f) n+ Dom(g)]) v))));
   qed;
   show exists! f. f in Pi(G) /\ FamEqOver(f, F, Dom(G)) by uniqueI {exists! f. f in Pi(G) /\ FamEqOver(f, F, Dom(G))} (exI {exists f. f in Pi(G) /\ FamEqOver(f, F, Dom(G))} [R(F, G)] (andI p (bwd (unfold def_family_equality_over [R(F, G), F, Dom(G)]) e))) u;
 qed;

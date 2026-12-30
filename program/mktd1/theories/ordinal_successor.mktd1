@@ -9,7 +9,7 @@ proof
   take a; assume t : isTransClass(a);
   have s : forall x. x in (a u+ {a}) --> x in Power(a) proof
     take x; assume m : x in (a u+ {a});
-    have l : x in a --> x c= a by inst (fwd (unfold def_transitive_class [a]) t) [x];
+    have l : x in a --> x c= a by use (fwd (unfold def_transitive_class [a]) t) [x];
     have r : x in {a} --> x c= a proof
       assume k : x in {a};
       show x c= a by eqSub1 (andE2 (fwd (elem def_singleton [a] [x]) k));
@@ -28,7 +28,7 @@ proof
   qed;
   have r : forall x. x in {a} --> x in {a, a} proof
     take x; assume m : x in {a};
-    show x in {a, a} by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 {x = a} (andE2 (fwd (elem def_singleton [a] [x]) m))));
+    show x in {a, a} by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 (andE2 (fwd (elem def_singleton [a] [x]) m))));
   qed;
   show {a, a} = {a} by eqI (subI l) (subI r);
 qed;
@@ -39,23 +39,23 @@ proof
   have p : forall b. isOrdClass(b) --> isOrdClass(b u+ {b}) proof
     take b; assume h : isOrdClass(b);
     note o = fwd (unfold def_ordinal_class [b]) h;
-    note p = use (thm_transitive_successor_sub_power [b]) (andE1 o);
+    note p = thm_transitive_successor_sub_power [b] (andE1 o);
     have i : forall z. z in b --> z in (b u+ {b}) proof
       take z; assume m : z in b;
-      show z in (b u+ {b}) by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 {z in {b}} m));
+      show z in (b u+ {b}) by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 m));
     qed;
     have t : forall B. B in (b u+ {b}) --> B c= (b u+ {b}) proof
       take B; assume m : B in (b u+ {b});
       note c = andE2 (fwd (elem def_power_class [b] [B]) (subE p m));
       have s : forall z. z in B --> z in (b u+ {b}) proof
         take z; assume k : z in B;
-        show z in (b u+ {b}) by use (inst i [z]) (subE c k);
+        show z in (b u+ {b}) by i [z] (subE c k);
       qed;
       show B c= (b u+ {b}) by subI s;
     qed;
     have e : forall B. B in (b u+ {b}) --> isTransClass(B) proof
       take B; assume m : B in (b u+ {b});
-      have l : B in b --> isTransClass(B) by inst (andE2 o) [B];
+      have l : B in b --> isTransClass(B) by use (andE2 o) [B];
       have r : B in {b} --> isTransClass(B) proof
         assume k : B in {b};
         show isTransClass(B) by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
@@ -64,11 +64,11 @@ proof
     qed;
     show isOrdClass(b u+ {b}) by bwd (unfold def_ordinal_class [b u+ {b}]) (andI (bwd (unfold def_transitive_class [b u+ {b}]) t) e);
   qed;
-  show isOrdClass(B) --> isOrdClass(B u+ {B}) by inst p [B];
+  show isOrdClass(B) --> isOrdClass(B u+ {B}) by p [B];
 qed;
 
 lemma thm_in_own_successor : forall a. a set --> a in (a u+ {a})
 proof
   take a; assume s : a set;
-  show a in (a u+ {a}) by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 {a in a} (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
+  show a in (a u+ {a}) by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
 qed;
