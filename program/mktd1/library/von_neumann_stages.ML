@@ -5,6 +5,7 @@
    same equation holds at the proper class ON.  H agrees with every class
    function satisfying isVStageSequence, hence H is the graph VStageGraph. *)
 use "mktd1/library/stage_laws.ML";
+use "mktd1/library/ordinal_induction.ML";
 use "mktd1/library/stage_and_rank_graphs.ML";
 use "mktd1/library/von_neumann_step.ML";
 use "mktd1/theories/class_preuniverses.mktd1";
@@ -15,19 +16,6 @@ local
 in
   val thm_on_member_subclass = DefGen.verify "thm_on_member_subclass"
     (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
-end;
-
-(* A member of an ordinal in ON is a subclass of it: an ordinal is transitive. *)
-local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules
-  val a = EVar va
-  val b = EVar vb
-  val g = [In b a, In a on]
-  val ordA = use (allE thm_in_on_to_ordinal [a]) (hyp g (In a on))
-  val trans = fwd (unf def_transitive_class_cert [a]) (andE1 (fwd (unf def_ordinal_class_cert [a]) ordA))
-in
-  val lem_ordinal_member_is_subclass = DefGen.verify "lem_ordinal_member_is_subclass"
-    (allI va (allI vb (impI (impI (use (allE trans [b]) (hyp g (In b a)))))))
 end;
 
 (* Helpers shared with mktd1/library/set_rank.ML and mktd1/library/class_universe_stages.ML. *)
@@ -95,11 +83,11 @@ in
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
   fun onSub m = use (allE thm_on_member_subclass [#1 (dest_in (concl m))]) m
   (* m : a in b,  n : b in ON  ==>  a c= b;  a in ON *)
-  fun inside m n = use (use (allE lem_ordinal_member_is_subclass [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
+  fun inside m n = use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = into (onSub n) m
   fun trichotomy ma mb =
     let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
-    in use (allE (use (allE lem_ordinal_trichotomy [a]) ma) [b]) mb end
+    in use (allE (use (allE (Mktd1Reader.theorem "lem_ordinal_trichotomy") [a]) ma) [b]) mb end
   (* m : a in a  ==>  Bot *)
   fun absurdSelf m = negE (lift (gl_of m) (allE thm_not_in_self [#1 (dest_in (concl m))])) m
   (* a in b \/ (a = b \/ b in a) *)

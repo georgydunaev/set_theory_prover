@@ -28,6 +28,20 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the SML files, file by file, in the order of the file
 RECORDED = {
+    "ordinal_comparison.mktd1": [
+        ("lem_ordinal_induction",
+         TODO),
+        ("lem_ordinal_comparison_symmetric",
+         TODO),
+        ("lem_ordinal_inclusion_from_comparison",
+         TODO),
+        ("lem_ordinal_trichotomy",
+         '(forall (A in ON)forall (B in ON)((A in B) \\/ ((A=B) \\/ (B in A))))'),
+        ("lem_nonempty_ordinal_subclass_has_least_element",
+         '(forall (S:Class)((S c= ON) --> ((exists (z:Class)(z in S)) --> exists (m in S)forall (y in S)((m=y) \\/ (m in y)))))'),
+        ("lem_nonempty_ordinal_subclass_contains_intersection",
+         '(forall (S:Class)((S c= ON) --> ((exists (z:Class)(z in S)) --> (InterS in S))))'),
+    ],
     "cardinal_bounds.mktd1": [
         ("lem_cardinality_inclusion_from_ordinal_bounds",
          '(forall (X:Class)forall (D:Class)((forall (a in ON)((D <= a) --> (X <= a))) --> (|X| c= |D|)))'),

@@ -134,7 +134,7 @@ local
   open GlobVar ThmWithPrf SeqKit CardinalKit
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
-    in use (use (allE lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
+    in use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [a,t]) (at onA member)) member end
   fun cardOf setX = use (allE lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
   fun properCard X properX =
     fwd (lift (gl_of properX) (allE thm_proper_class_iff_cardinality_ordinals [X])) properX
@@ -156,7 +156,7 @@ in
           let
             val onB = andE1 (cardOf setY)
             val onA = at (andE1 (cardOf setX)) setY
-            val tri = use (allE (use (allE lem_ordinal_trichotomy [a]) onA) [b]) onB
+            val tri = use (allE (use (allE (Mktd1Reader.theorem "lem_ordinal_trichotomy") [a]) onA) [b]) onB
             val (l,rest) = dest_or (concl tri)
             val (e,r) = dest_or rest
             val g = gl_of tri
@@ -192,7 +192,7 @@ in
             (fn setY =>
               let
                 val onA = at (andE1 (cardOf setX)) setY and onB = andE1 (cardOf setY)
-                val tri = use (allE (use (allE lem_ordinal_trichotomy [a]) onA) [b]) onB
+                val tri = use (allE (use (allE (Mktd1Reader.theorem "lem_ordinal_trichotomy") [a]) onA) [b]) onB
                 val (l,rest) = dest_or (concl tri)
                 val (e,r) = dest_or rest
                 val g = gl_of tri
@@ -288,7 +288,7 @@ in
             val onC = andE1 (cardOf (in_set m))
         in bwd (kappa_iff S (CCard x)) (andI (in_set onC) (andI onC
              (exI (sizeOf (CCard x)) x (andI m (eqRefl (gl_of m) (CCard x)))))) end
-      val minimum = allE lem_nonempty_ordinal_subclass_has_least_element [S]
+      val minimum = allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_has_least_element") [S]
       val g0 = [some]
       val nonempty = choose (hyp g0 some) (fn x => fn m =>
         exI (#1 (dest_impl (#2 (dest_impl (concl minimum))))) (CCard x) (sizeIn m))
@@ -304,7 +304,7 @@ in
               val g = gl_of either
               val cb = Sub c b
               val sub = orE either (eq_sub1 (hyp (e :: g) e))
-                (use (use (allE lem_ordinal_member_is_subclass [b,c])
+                (use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [b,c])
                    (at (andE1 (cardOf (in_set m))) (hyp (l :: g) l))) (hyp (l :: g) l))
               val xb = rw (eqSym (at (andE2 xInfo) sub)) (Sub (CCard x) b) sub
             in bwd (allE thm_class_le_iff_cardinality_sub [x,y]) xb end))
