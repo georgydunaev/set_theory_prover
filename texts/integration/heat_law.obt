@@ -1,0 +1,142 @@
+# texts/integration/heat_law.obt
+# The Chapman-Kolmogorov law of the heat kernel, from chapter 2 of the author's thesis on Schroedinger operators (#8468), in a form without the square root of pi:
+# for a, b > 0, s = b / (a + b) and m = s a (so that 1/m = 1/a + 1/b) and each bounded Lipschitz function phi
+#   the integral of e^(-a y^2) psi(y) dy  =  D times the integral of e^(-m w^2) phi(w) dw,   where psi(y) is the integral of e^(-b (w - y)^2) phi(w) dw
+# and D is the integral of e^(-(a + b) y^2).
+#
+#   complete_square      a y^2 + b (w - y)^2 = (a + b) (y - s w)^2 + m w^2
+#   pair_integrable      e^(-a y^2) e^(-b (w - y)^2) is integrable on the plane
+#   two_bells            the law
+#
+# Proof: both sides are iterated integrals of e^(-a y^2) e^(-b (w - y)^2) phi(w) on the plane (Fubini and Tonelli, tonelli.obt).
+# [WHY] With a = 1/(4s), b = 1/(4t) this is p_s * p_t = p_(s+t) up to a constant factor; the factor is 1 after each kernel is divided by its integral, which
+# follows from the case phi = 1.
+# Letters: as in bell_product.obt.
+use "bell_product.obt";
+use "line_orders.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema square_opened (c y z : Scalar) : c * ((y - z) * (y - z)) = c * (y * y) - c * (z * y) - c * (z * y) + c * (z * z) := (calc c * ((y - z) * (y - z)) = c * (y * y) - c * (z * y) - c * (z * y) + c * (z * z) by algebra) ;
+Schema share_once (c s w y b : Scalar) (e : s * c = b) : c * ((s * w) * y) = b * (w * y) :=
+  (eq_trans Scalar (c * ((s * w) * y)) ((s * c) * (w * y)) (b * (w * y)) (calc c * ((s * w) * y) = (s * c) * (w * y) by algebra) (eq_map Scalar Scalar (z. z * (w * y)) (s * c) b e)) ;
+Schema share_twice (c s w b : Scalar) (e : s * c = b) : c * ((s * w) * (s * w)) = (s * b) * (w * w) :=
+  (eq_trans Scalar (c * ((s * w) * (s * w))) ((s * (s * c)) * (w * w)) ((s * b) * (w * w)) (calc c * ((s * w) * (s * w)) = (s * (s * c)) * (w * w) by algebra) (eq_map Scalar Scalar (z. (s * z) * (w * w)) (s * c) b e)) ;
+Schema share_square (c s y w b : Scalar) (e : s * c = b) : c * ((y - s * w) * (y - s * w)) = c * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w) :=
+  (eq_trans Scalar (c * ((y - s * w) * (y - s * w))) (c * (y * y) - c * ((s * w) * y) - c * ((s * w) * y) + c * ((s * w) * (s * w))) (c * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w)) (square_opened K c y (s * w))
+    (eq_trans Scalar (c * (y * y) - c * ((s * w) * y) - c * ((s * w) * y) + c * ((s * w) * (s * w))) (c * (y * y) - b * (w * y) - b * (w * y) + c * ((s * w) * (s * w))) (c * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w))
+      (eq_map Scalar Scalar (z. c * (y * y) - z - z + c * ((s * w) * (s * w))) (c * ((s * w) * y)) (b * (w * y)) (share_once K c s w y b e))
+      (eq_map Scalar Scalar (z. c * (y * y) - b * (w * y) - b * (w * y) + z) (c * ((s * w) * (s * w))) ((s * b) * (w * w)) (share_twice K c s w b e)))) ;
+Schema squares_collected (a b s y w : Scalar) : (a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w) + (s * a) * (w * w) = (a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * (a + b)) * (w * w) :=
+  (calc (a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w) + (s * a) * (w * w) = (a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * (a + b)) * (w * w) by algebra) ;
+Schema gap_square_expanded (a b y w : Scalar) : (a + b) * (y * y) - b * (w * y) - b * (w * y) + b * (w * w) = a * (y * y) + b * ((w - y) * (w - y)) :=
+  (calc (a + b) * (y * y) - b * (w * y) - b * (w * y) + b * (w * w) = a * (y * y) + b * ((w - y) * (w - y)) by algebra) ;
+Schema complete_square (a b s y w : Scalar) (e : s * (a + b) = b) : a * (y * y) + b * ((w - y) * (w - y)) = (a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w) :=
+  (eq_sym Scalar ((a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w)) (a * (y * y) + b * ((w - y) * (w - y)))
+    (eq_trans Scalar ((a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w)) ((a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w) + (s * a) * (w * w)) (a * (y * y) + b * ((w - y) * (w - y)))
+      (eq_map Scalar Scalar (z. z + (s * a) * (w * w)) ((a + b) * ((y - s * w) * (y - s * w))) ((a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w)) (share_square K (a + b) s y w b e))
+      (eq_trans Scalar ((a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * b) * (w * w) + (s * a) * (w * w)) ((a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * (a + b)) * (w * w)) (a * (y * y) + b * ((w - y) * (w - y)))
+        (squares_collected K a b s y w)
+        (eq_trans Scalar ((a + b) * (y * y) - b * (w * y) - b * (w * y) + (s * (a + b)) * (w * w)) ((a + b) * (y * y) - b * (w * y) - b * (w * y) + b * (w * w)) (a * (y * y) + b * ((w - y) * (w - y)))
+          (eq_map Scalar Scalar (z. (a + b) * (y * y) - b * (w * y) - b * (w * y) + z * (w * w)) (s * (a + b)) b e) (gap_square_expanded K a b y w))))) ;
+Schema weight_below (q u c : Scalar) (q0 : 0 <= q) (h : |u| <= c) : |q * u| <= c * q :=
+  (fle_eq K (q * |u|) (|q * u|) (q * c) (c * q) (eq_sym Scalar (|q * u|) (q * |u|) (eq_trans Scalar (|q * u|) (|q| * |u|) (q * |u|) (fabs_mul K q u) (eq_map Scalar Scalar (z. z * |u|) (|q|) q (fabs_of_nonneg K q q0))))
+    (rmul_comm (ring K) q c) (fmul_le K (|u|) c q q0 h)) ;
+Schema three_factors (x y z : Scalar) : x * (y * z) = (x * y) * z := (calc x * (y * z) = (x * y) * z by algebra) ;
+Schema factors_reordered (x y z : Scalar) : (x * y) * z = (z * x) * y := (calc (x * y) * z = (z * x) * y by algebra) ;
+Section (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+Schema bells_combine (a b s y w : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (s0 : 0 <= s) (e : s * (a + b) = b)
+    : (bell K d a) y * (bell K d b) (w - y) = (bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w :=
+  (eq_trans Scalar ((bell K d a) y * (bell K d b) (w - y)) (d (a * (y * y) + b * ((w - y) * (w - y)))) ((bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w)
+    (eq_sym Scalar (d (a * (y * y) + b * ((w - y) * (w - y)))) ((bell K d a) y * (bell K d b) (w - y)) ((snd (fst i)) (a * (y * y)) (b * ((w - y) * (w - y))) (bell_argument_nonneg K d i a y a0) (bell_argument_nonneg K d i b (w - y) b0)))
+    (eq_trans Scalar (d (a * (y * y) + b * ((w - y) * (w - y)))) (d ((a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w))) ((bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w)
+      (eq_map Scalar Scalar (z. d z) (a * (y * y) + b * ((w - y) * (w - y))) ((a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w)) (complete_square K a b s y w e))
+      ((snd (fst i)) ((a + b) * ((y - s * w) * (y - s * w))) ((s * a) * (w * w)) (bell_argument_nonneg K d i (a + b) (y - s * w) (fadd_nonneg K a b a0 b0)) (bell_argument_nonneg K d i (s * a) w (fmul_nonneg K s a s0 a0))))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K)))))
+    (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (rel (ring K)) (rel (ring K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K)))
+    (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let Plane := (normedProduct K Line Line) ;
+let Pt := (XYPairs Scalar Scalar) ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K Line f)) ;
+let Bump2 := (fn (f : NumFun K Pt) => (IsBump K Plane f)) ;
+let I2 := (fn (f : NumFun K Pt) => (iterated K Scalar Scalar I I f)) ;
+let w1 := (line_integral_laws em K complete I v) ;
+Schema plane_integral : (BumpIntegral K Plane I2) := (bump_product K Line Line I w1 I w1) ;
+Section (a b A B : (rel (ring K))) (a0 : 0 < a) (b0 : 0 < b) (jA : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d a) A)) (jB : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d b) B)) ;
+let pr := (fn (p : Pt) => (bell K d a) (fst p) * (bell K d b) (snd p - fst p)) ;
+Schema pair_measurable : (IsMeasurable K Pt Bump2 I2 pr) :=
+  (measurable_product em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (bump_products K Plane)
+    (fn (p : Pt) => (bell K d a) (fst p))
+    (bell_along em K complete d i Plane I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (fn (p : Pt) => (fst p)) (first_slope K Line Line (fn (x : Scalar) => x) 1 (fst (fzero_lt_one K)) (line_slope K)) a (fst a0))
+    (fn (p : Pt) => (bell K d b) (snd p - fst p))
+    (bell_along em K complete d i Plane I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (fn (p : Pt) => (snd p - fst p)) (gap_slope K) b (fst b0))) ;
+Schema pair_nonneg (p : Pt) : 0 <= pr p := (fmul_nonneg K ((bell K d a) (fst p)) ((bell K d b) (snd p - fst p)) (bell_nonneg K d i a (fst p) (fst a0)) (bell_nonneg K d i b (snd p - fst p) (fst b0))) ;
+Schema pair_slice (y : Scalar) : (IntegralIs K Scalar Bump I (fn (w : Scalar) => |(bell K d a) y * (bell K d b) (w - y)|) (B * (bell K d a) y)) :=
+  (transport Scalar (z. (IntegralIs K Scalar Bump I (fn (w : Scalar) => |(bell K d a) y * (bell K d b) (w - y)|) z)) ((bell K d a) y * B) (B * (bell K d a) y) (rmul_comm (ring K) ((bell K d a) y) B)
+    (integral_is_same em K complete Scalar Bump I w1 (fn (w : Scalar) => (bell K d a) y * (bell K d b) (w + (-y))) ((bell K d a) y * B)
+      (integral_is_multiple em K complete Scalar Bump I w1 ((bell K d a) y) (fn (w : Scalar) => (bell K d b) (w + (-y))) B (line_moves em K complete I v (bell K d b) B (-y) jB))
+      (fn (w : Scalar) => |(bell K d a) y * (bell K d b) (w - y)|)
+      (fn (w : Scalar) => (eq_sym Scalar (|(bell K d a) y * (bell K d b) (w - y)|) ((bell K d a) y * (bell K d b) (w - y))
+        (fabs_of_nonneg K ((bell K d a) y * (bell K d b) (w - y)) (pair_nonneg em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB (xyPair Scalar Scalar y w))))))) ;
+Schema pair_integrable : (Exists (R : Scalar) * (IntegralIs K Pt Bump2 I2 pr R)) :=
+  (exists_elim (R. r. (exists_intro (R. (IntegralIs K Pt Bump2 I2 pr R)) R (fst r)))
+    (tonelli_line em K complete Line up uq I w1 (line_integrates K I v) I w1 cc un ux pr (pair_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB) (B * A)
+      (exists_intro (g. (Both (IntegralIs K Scalar Bump I g (B * A)) (Exists (N : (Pi (x : Scalar) -> prop)) * (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K Scalar Bump I (slice K Scalar Scalar (fn (p : Pt) => |pr p|) x) (g x)))))))
+        (fn (y : Scalar) => B * (bell K d a) y)
+        (both (IntegralIs K Scalar Bump I (fn (y : Scalar) => B * (bell K d a) y) (B * A)) (Exists (N : (Pi (x : Scalar) -> prop)) * (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K Scalar Bump I (slice K Scalar Scalar (fn (p : Pt) => |pr p|) x) (B * (bell K d a) x)))))
+          (integral_is_multiple em K complete Scalar Bump I w1 B (bell K d a) A jA)
+          (exists_intro (N. (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K Scalar Bump I (slice K Scalar Scalar (fn (p : Pt) => |pr p|) x) (B * (bell K d a) x))))) (fn (x : Scalar) => False)
+            (both (IsNull K Scalar Bump I (fn (x : Scalar) => False)) (Forall (x : Scalar) (n : (Not False)) -> (IntegralIs K Scalar Bump I (slice K Scalar Scalar (fn (p : Pt) => |pr p|) x) (B * (bell K d a) x)))
+              (null_empty K Scalar Bump I w1) (fn (x : Scalar) (n : (Not False)) => (pair_slice em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB x)))))))) ;
+
+# ---- with a bounded Lipschitz function phi ----
+Section (phi : NumFun K (rel (ring K))) (N C : (rel (ring K))) (N0 : 0 <= N) (sl : BumpSlope K (fieldNormed K) phi N) (bd : (Forall (x : (rel (ring K))) -> |phi x| <= C)) ;
+let weighted := (fn (p : Pt) => pr p * phi (snd p)) ;
+Schema weight_measurable : (IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => phi (snd p))) :=
+  (lipschitz_measurable em K complete Plane I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (fn (p : Pt) => phi (snd p)) N N0 C (second_slope K Line Line phi N N0 sl) (fn (p : Pt) => (bd (snd p)))) ;
+Schema weighted_measurable : (IsMeasurable K Pt Bump2 I2 weighted) :=
+  (measurable_product em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) cc un uq (bump_products K Plane) pr (pair_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB) (fn (p : Pt) => phi (snd p)) (weight_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd)) ;
+Schema weighted_bound (p : Pt) : |weighted p| <= C * pr p :=
+  (weight_below K (pr p) (phi (snd p)) C (pair_nonneg em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB p) (bd (snd p))) ;
+Schema bound_integrable : (IsIntegrable K Pt Bump2 I2 (fn (p : Pt) => C * pr p)) :=
+  (exists_elim (S. r. (exists_intro (J. (IntegralIs K Pt Bump2 I2 (fn (p : Pt) => C * pr p) J)) (C * S) (integral_is_multiple em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) C pr S r)))
+    (pair_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB)) ;
+Schema weighted_integrable : (IsIntegrable K Pt Bump2 I2 weighted) :=
+  (measurable_is_integrable em K complete Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up) (fn (p : Pt) => False) (null_empty K Pt Bump2 I2 (plane_integral em K complete d i I v cc un ux uq up)) weighted (weighted_measurable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd)
+    (fn (p : Pt) => C * pr p) (bound_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd) (fn (p : Pt) (t : (Not False)) => (weighted_bound em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd p))) ;
+Section (s D : (rel (ring K))) (s0 : 0 <= s) (e : s * (a + b) = b) (jD : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (a + b)) D))
+    (psi : NumFun K (rel (ring K))) (jpsi : (Forall (y : (rel (ring K))) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (fn (w : (rel (ring K))) => (bell K d b) (w - y) * phi w) (psi y)))) ;
+Schema first_order (R y r : Scalar) (m : (IntegralIs K Scalar Bump I (slice K Scalar Scalar weighted y) r)) : (bell K d a) y * psi y = r :=
+  (integral_determined em K complete Scalar Bump I w1 (slice K Scalar Scalar weighted y) ((bell K d a) y * psi y) r
+    (integral_is_same em K complete Scalar Bump I w1 (fn (w : Scalar) => (bell K d a) y * ((bell K d b) (w - y) * phi w)) ((bell K d a) y * psi y)
+      (integral_is_multiple em K complete Scalar Bump I w1 ((bell K d a) y) (fn (w : Scalar) => (bell K d b) (w - y) * phi w) (psi y) (jpsi y))
+      (slice K Scalar Scalar weighted y) (fn (w : Scalar) => (three_factors K ((bell K d a) y) ((bell K d b) (w - y)) (phi w)))) m) ;
+Schema second_order (R w r : Scalar) (m : (IntegralIs K Scalar Bump I (slice K Scalar Scalar (swapped K Scalar Scalar weighted) w) r)) : D * ((bell K d (s * a)) w * phi w) = r :=
+  (integral_determined em K complete Scalar Bump I w1 (slice K Scalar Scalar (swapped K Scalar Scalar weighted) w) (D * ((bell K d (s * a)) w * phi w)) r
+    (transport Scalar (z. (IntegralIs K Scalar Bump I (slice K Scalar Scalar (swapped K Scalar Scalar weighted) w) z)) (((bell K d (s * a)) w * phi w) * D) (D * ((bell K d (s * a)) w * phi w)) (rmul_comm (ring K) ((bell K d (s * a)) w * phi w) D)
+      (integral_is_same em K complete Scalar Bump I w1 (fn (y : Scalar) => ((bell K d (s * a)) w * phi w) * (bell K d (a + b)) (y + (-(s * w)))) (((bell K d (s * a)) w * phi w) * D)
+        (integral_is_multiple em K complete Scalar Bump I w1 ((bell K d (s * a)) w * phi w) (fn (y : Scalar) => (bell K d (a + b)) (y + (-(s * w)))) D (line_moves em K complete I v (bell K d (a + b)) D (-(s * w)) jD))
+        (slice K Scalar Scalar (swapped K Scalar Scalar weighted) w)
+        (fn (y : Scalar) => (eq_trans Scalar (((bell K d (s * a)) w * phi w) * (bell K d (a + b)) (y - s * w)) (((bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w) * phi w) (((bell K d a) y * (bell K d b) (w - y)) * phi w)
+          (factors_reordered K ((bell K d (s * a)) w) (phi w) ((bell K d (a + b)) (y - s * w)))
+          (eq_map Scalar Scalar (z. z * phi w) ((bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w) ((bell K d a) y * (bell K d b) (w - y))
+            (eq_sym Scalar ((bell K d a) y * (bell K d b) (w - y)) ((bell K d (a + b)) (y - s * w) * (bell K d (s * a)) w) (bells_combine K d i a b s y w (fst a0) (fst b0) s0 e))))))) m) ;
+# the two iterated integrals
+Schema two_bells : (Exists (R : Scalar) * (Both (IntegralIs K Scalar Bump I (fn (y : Scalar) => (bell K d a) y * psi y) R) (IntegralIs K Scalar Bump I (fn (w : Scalar) => D * ((bell K d (s * a)) w * phi w)) R))) :=
+  (exists_elim (R. r. (exists_intro (R. (Both (IntegralIs K Scalar Bump I (fn (y : Scalar) => (bell K d a) y * psi y) R) (IntegralIs K Scalar Bump I (fn (w : Scalar) => D * ((bell K d (s * a)) w * phi w)) R))) R
+      ((fn (o : (Both (HasIteratedIntegral K Scalar Scalar Bump I Bump I weighted R) (HasIteratedIntegral K Scalar Scalar Bump I Bump I (swapped K Scalar Scalar weighted) R))) =>
+        (both (IntegralIs K Scalar Bump I (fn (y : Scalar) => (bell K d a) y * psi y) R) (IntegralIs K Scalar Bump I (fn (w : Scalar) => D * ((bell K d (s * a)) w * phi w)) R)
+          ((snd (fst o)) (fn (y : Scalar) => (bell K d a) y * psi y) (fn (y r : Scalar) (m : (IntegralIs K Scalar Bump I (slice K Scalar Scalar weighted y) r)) => (first_order em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd s D s0 e jD psi jpsi R y r m)))
+          ((snd (snd o)) (fn (w : Scalar) => D * ((bell K d (s * a)) w * phi w)) (fn (w r : Scalar) (m : (IntegralIs K Scalar Bump I (slice K Scalar Scalar (swapped K Scalar Scalar weighted) w) r)) => (second_order em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd s D s0 e jD psi jpsi R w r m)))))
+        (fubini_line em K complete Line up uq I w1 (line_integrates K I v) I w1 weighted R r))))
+    (weighted_integrable em K complete d i I v cc un ux uq up a b A B a0 b0 jA jB phi N C N0 sl bd)) ;
+End ;
+End ;
+End ;
+End ;
