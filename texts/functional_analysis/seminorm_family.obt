@@ -19,6 +19,7 @@
 use "../topology/topological_space.obt";
 use "hahn_banach.obt";
 use "../analysis/normed_limits.obt";
+use "../analysis/limit_in_field.obt";
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) ;
 open scalar_signs K ;
@@ -70,8 +71,8 @@ Schema seminorm_minus (x : el V) : q (-_V x) = q x :=
     = q x           by algebra ;
 Schema seminorm_nonneg (x : el V) : 0 <= q x :=
   (fdouble_le_cancel K 0 (q x)
-    (fle_eq K (q (x +_V -_V x)) (0 + 0) (q x + q (-_V x)) (q x + q x)
-      (calc q (x +_V -_V x) = q 0_V by seminorm_same K V m vl q s (x +_V -_V x) 0_V (group_neg_right V x) at q (x +_V -_V x) = 0 by seminorm_zero K V m vl q s = 0 + 0 by algebra)
+    (fle_eq K (q (x +_V (-_V x))) (0 + 0) (q x + q (-_V x)) (q x + q x)
+      (calc q (x +_V (-_V x)) = q 0_V by seminorm_same K V m vl q s (x +_V (-_V x)) 0_V (group_neg_right V x) at q (x +_V (-_V x)) = 0 by seminorm_zero K V m vl q s = 0 + 0 by algebra)
       (eq_map Scalar Scalar (z. q x + z) (q (-_V x)) (q x) (seminorm_minus K V m vl q s x))
       (((fst s) x) (-_V x)))) ;
 # q (x - z) <= q (x - y) + q (y - z)
@@ -82,7 +83,7 @@ Schema seminorm_between (x y z : el V) : q (x -_V z) <= q (x -_V y) + q (y -_V z
 Schema seminorm_swap (x y : el V) : q (x -_V y) = q (y -_V x) :=
   (eq_trans Scalar (q (x -_V y)) (q (-_V (y -_V x))) (q (y -_V x))
     (seminorm_same K V m vl q s (x -_V y) (-_V (y -_V x)) (eq_sym (el V) (-_V (y -_V x)) (x -_V y) (group_neg_sub V y x))) (seminorm_minus K V m vl q s (y -_V x))) ;
-Schema ball_center (c : el V) (e : Scalar) (e0 : 0 < e) : (seminormBall K V m q c e) c :=
+Schema seminorm_ball_center (c : el V) (e : Scalar) (e0 : 0 < e) : (seminormBall K V m q c e) c :=
   (flt_eq K 0 (q (c -_V c)) e e (eq_sym Scalar (q (c -_V c)) 0 (eq_trans Scalar (q (c -_V c)) (q 0_V) 0 (seminorm_same K V m vl q s (c -_V c) 0_V (group_neg_right V c)) (seminorm_zero K V m vl q s))) (refl e) e0) ;
 
 # ---- balls are convex ----
@@ -246,7 +247,146 @@ Schema locally_convex (W : Sets (el V)) (o : (familyOpens K V m I p) W) (c : el 
       (proof show (Both ((familyOpens K V m I p) (seminormBall K V m q c e)) (Both (IsConvex K V m (seminormBall K V m q c e)) (Both ((seminormBall K V m q c e) c) (Within (el V) (seminormBall K V m q c e) W))))
        by (seminorm_ball_open K V m vl I p f q (fst i) c e)
        and (seminorm_ball_convex K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) c e)
-       and (ball_center K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) c e (fst j))
+       and (seminorm_ball_center K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) c e (fst j))
        and (snd j) qed))) (snd i))) ((o c) w)) ;
+
+End ;
+
+# ---- x + y and c x are continuous ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x))
+    (I : (LargeType 0)) (p : (Pi (i : I) -> SizeOn K V m)) (f : IsSeminormFamily K V m I p) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+Schema half_balls (q : SizeOn K V m) (s : IsSeminorm K V m q) (x y x' y' : el V) (e : Scalar) (h : (seminormBall K V m q x (half * e)) x') (k : (seminormBall K V m q y (half * e)) y')
+    : (seminormBall K V m q (x +_V y) e) (x' +_V y') :=
+  (fle_lt_trans K (q (x' +_V y' -_V (x +_V y))) (q (x' -_V x) + q (y' -_V y)) e
+    (fle_eq K (q (x' -_V x +_V (y' -_V y))) (q (x' +_V y' -_V (x +_V y))) (q (x' -_V x) + q (y' -_V y)) (q (x' -_V x) + q (y' -_V y))
+      (seminorm_same K V m vl q s (x' -_V x +_V (y' -_V y)) (x' +_V y' -_V (x +_V y)) (eq_sym (el V) (x' +_V y' -_V (x +_V y)) (x' -_V x +_V (y' -_V y)) (group_sum_sub V x' y' x y)))
+      (refl (q (x' -_V x) + q (y' -_V y))) (((fst s) (x' -_V x)) (y' -_V y)))
+    (flt_eq K (q (x' -_V x) + q (y' -_V y)) (q (x' -_V x) + q (y' -_V y)) (half * e + half * e) e (refl (q (x' -_V x) + q (y' -_V y))) (fhalf_sum K e)
+      (flt_add_both K (q (x' -_V x)) (half * e) (q (y' -_V y)) (half * e) h k))) ;
+
+# If x + y is in the open set W, then x' + y' is in W for all x' near x and y' near y.
+Schema family_sum_continuous (W : Sets (el V)) (o : (familyOpens K V m I p) W) (x y : el V) (w : W (x +_V y)) :
+    (Exists (A : Sets (el V)) * (Exists (B : Sets (el V)) * Both (Both ((familyOpens K V m I p) A) (A x)) (Both (Both ((familyOpens K V m I p) B) (B y))
+      (Forall (x' y' : el V) (h : A x') (k : B y') -> W (x' +_V y'))))) :=
+  (exists_elim (q. i. (exists_elim (e. j.
+    (exists_intro (A. (Exists (B : Sets (el V)) * Both (Both ((familyOpens K V m I p) A) (A x)) (Both (Both ((familyOpens K V m I p) B) (B y))
+      (Forall (x' y' : el V) (h : A x') (k : B y') -> W (x' +_V y'))))) (seminormBall K V m q x (half * e))
+     (exists_intro (B. Both (Both ((familyOpens K V m I p) (seminormBall K V m q x (half * e))) ((seminormBall K V m q x (half * e)) x)) (Both (Both ((familyOpens K V m I p) B) (B y))
+      (Forall (x' y' : el V) (h : (seminormBall K V m q x (half * e)) x') (k : B y') -> W (x' +_V y')))) (seminormBall K V m q y (half * e))
+      (proof show (Both (Both ((familyOpens K V m I p) (seminormBall K V m q x (half * e))) ((seminormBall K V m q x (half * e)) x))
+          (Both (Both ((familyOpens K V m I p) (seminormBall K V m q y (half * e))) ((seminormBall K V m q y (half * e)) y))
+            (Forall (x' y' : el V) (h : (seminormBall K V m q x (half * e)) x') (k : (seminormBall K V m q y (half * e)) y') -> W (x' +_V y'))))
+       by (both ((familyOpens K V m I p) (seminormBall K V m q x (half * e))) ((seminormBall K V m q x (half * e)) x) (seminorm_ball_open K V m vl I p f q (fst i) x (half * e))
+         (seminorm_ball_center K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) x (half * e) (fhalf_of_pos K e (fst j))))
+       and (both ((familyOpens K V m I p) (seminormBall K V m q y (half * e))) ((seminormBall K V m q y (half * e)) y) (seminorm_ball_open K V m vl I p f q (fst i) y (half * e))
+         (seminorm_ball_center K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) y (half * e) (fhalf_of_pos K e (fst j))))
+       and (fn (x' y' : el V) (h : (seminormBall K V m q x (half * e)) x') (k : (seminormBall K V m q y (half * e)) y') =>
+         ((snd j) (x' +_V y')) (half_balls K V m vl I p f q (finite_sum_seminorm K V m vl I p f q (fst i)) x y x' y' e h k)) qed)))) (snd i))) ((o (x +_V y)) w)) ;
+
+# c' x' - c x = c' (x' - x) + (c' - c) x
+Schema multiple_change (c c' : Scalar) (x x' : el V) : m c' x' -_V m c x =_V m c' (x' -_V x) +_V m (c' - c) x :=
+  (eq_sym (el V) (m c' (x' -_V x) +_V m (c' - c) x) (m c' x' -_V m c x)
+    (eq_trans (el V) (m c' (x' -_V x) +_V m (c' - c) x) (m c' x' -_V m c' x +_V (m c' x -_V m c x)) (m c' x' -_V m c x)
+      (eq_map2 (el V) (el V) (el V) (u. v. u +_V v) (m c' (x' -_V x)) (m c' x' -_V m c' x) (m (c' - c) x) (m c' x -_V m c x)
+        (group_hom_sub V V (z. m c' z) (x. y. ((((fst (fst vl)) c') x) y)) x' x) (group_hom_sub Group V (z. m z x) (a. b. ((((snd (fst vl)) a) b) x)) c' c))
+      (group_sub_split V (m c' x') (m c' x) (m c x)))) ;
+Schema multiple_change_size (q : SizeOn K V m) (s : IsSeminorm K V m q) (c c' : Scalar) (x x' : el V) : q (m c' x' -_V m c x) <= |c'| * q (x' -_V x) + |c' - c| * q x :=
+  (fle_eq K (q (m c' (x' -_V x) +_V m (c' - c) x)) (q (m c' x' -_V m c x)) (q (m c' (x' -_V x)) + q (m (c' - c) x)) (|c'| * q (x' -_V x) + |c' - c| * q x)
+    (seminorm_same K V m vl q s (m c' (x' -_V x) +_V m (c' - c) x) (m c' x' -_V m c x) (eq_sym (el V) (m c' x' -_V m c x) (m c' (x' -_V x) +_V m (c' - c) x) (multiple_change K V m vl I p f c c' x x')))
+    (eq_map2 Scalar Scalar Scalar (u. v. u + v) (q (m c' (x' -_V x))) (|c'| * q (x' -_V x)) (q (m (c' - c) x)) (|c' - c| * q x) (((snd s) c') (x' -_V x)) (((snd s) (c' - c)) x))
+    (((fst s) (m c' (x' -_V x))) (m (c' - c) x))) ;
+# |c'| <= |c| + 1 for |c' - c| < d <= 1
+Schema nearby_number (c c' d : Scalar) (d1 : d <= 1) (h : |c' - c| < d) : |c'| <= |c| + 1 :=
+  (fle_trans K (|c'|) (|c| + |c' - c|) (|c| + 1)
+    (fle_eq K (|c + (c' - c)|) (|c'|) (|c| + |c' - c|) (|c| + |c' - c|) (eq_map Scalar Scalar (z. |z|) (c + (c' - c)) c' (group_add_sub Group c c')) (refl (|c| + |c' - c|)) (fabs_triangle K c (c' - c)))
+    (fle_add_both K (|c|) (|c|) (|c' - c|) 1 (fle_refl K (|c|)) (fle_trans K (|c' - c|) d 1 (fst h) d1))) ;
+Schema nearby_multiple (q : SizeOn K V m) (s : IsSeminorm K V m q) (c c' : Scalar) (x x' : el V) (d : Scalar) (d1 : d <= 1) (h : |c' - c| < d) (k : q (x' -_V x) < d)
+    : q (m c' x' -_V m c x) <= (|c| + 1 + q x) * d :=
+  (fle_trans K (q (m c' x' -_V m c x)) (|c'| * q (x' -_V x) + |c' - c| * q x) ((|c| + 1 + q x) * d) (multiple_change_size K V m vl I p f q s c c' x x')
+    (fle_eq K (|c'| * q (x' -_V x) + |c' - c| * q x) (|c'| * q (x' -_V x) + |c' - c| * q x) ((|c| + 1) * d + d * q x) ((|c| + 1 + q x) * d) (refl (|c'| * q (x' -_V x) + |c' - c| * q x))
+      (calc (|c| + 1) * d + d * q x = (|c| + 1 + q x) * d by algebra)
+      (fle_add_both K (|c'| * q (x' -_V x)) ((|c| + 1) * d) (|c' - c| * q x) (d * q x)
+        (fmul_le_both K (|c'|) (|c| + 1) (q (x' -_V x)) d (fabs_nonneg K c') (nearby_number K V m vl I p f c c' d d1 h) (seminorm_nonneg K V m vl q s (x' -_V x)) (fst k))
+        (fmul_le_both K (|c' - c|) d (q x) (q x) (fabs_nonneg K (c' - c)) (fst h) (seminorm_nonneg K V m vl q s x) (fle_refl K (q x)))))) ;
+
+# With C = |c| + 1 + q x and C t <= e/2, each radius d <= t, 1 keeps c' x' in the ball around c x with the radius e.
+Schema multiple_in_ball (q : SizeOn K V m) (s : IsSeminorm K V m q) (c c' : Scalar) (x x' : el V) (e t d : Scalar) (e0 : 0 < e) (C0 : 0 <= |c| + 1 + q x) (r : (|c| + 1 + q x) * t <= half * e)
+    (dt : d <= t) (d1 : d <= 1) (h : |c' - c| < d) (k : q (x' -_V x) < d) : q (m c' x' -_V m c x) < e :=
+  (fle_lt_trans K (q (m c' x' -_V m c x)) (half * e) e
+    (fle_trans K (q (m c' x' -_V m c x)) ((|c| + 1 + q x) * d) (half * e) (nearby_multiple K V m vl I p f q s c c' x x' d d1 h k)
+      (fle_trans K ((|c| + 1 + q x) * d) ((|c| + 1 + q x) * t) (half * e) (fmul_le K d t (|c| + 1 + q x) C0 dt) r))
+    (fhalf_less K e e0)) ;
+
+# For all c' with |c' - c| < d and all x' with q (x' - x) < d: q (c' x' - c x) < e.
+# Example: q x = |x| on R, c = x = 1, e = 1 and d = 1/3, as 4/3 * 4/3 = 16/9 < 2.
+# Counterexample: the same with d = 1, as 1.9 * 1.9 > 2.
+abbrevFm KeepsMultipleNear (q : SizeOn K V m) (c : Scalar) (x : el V) (e d : Scalar) :=
+  (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : q (x' -_V x) < d) -> q (m c' x' -_V m c x) < e) ;
+Schema bound_nonneg (q : SizeOn K V m) (s : IsSeminorm K V m q) (c : Scalar) (x : el V) : 0 <= |c| + 1 + q x :=
+  (fadd_nonneg K (|c| + 1) (q x) (fadd_nonneg K (|c|) 1 (fabs_nonneg K c) (fst (fzero_lt_one K))) (seminorm_nonneg K V m vl q s x)) ;
+Schema multiple_radius (q : SizeOn K V m) (s : IsSeminorm K V m q) (c : Scalar) (x : el V) (e : Scalar) (e0 : 0 < e)
+    : (Exists (d : Scalar) * Both (0 < d) (KeepsMultipleNear K V m vl I p f q c x e d)) :=
+  (exists_elim (t. i. (exists_elim (d. n.
+      (exists_intro (d. Both (0 < d) (KeepsMultipleNear K V m vl I p f q c x e d)) d (both (0 < d) (KeepsMultipleNear K V m vl I p f q c x e d) (fst n)
+        (fn (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : q (x' -_V x) < d) =>
+          multiple_in_ball K V m vl I p f q s c c' x x' e t d e0 (bound_nonneg K V m vl I p f q s c x) (snd i) (fst (snd n)) (snd (snd n)) h k))))
+      (smaller_above K t 1 0 (fst i) (fzero_lt_one K)))) (short_enough K (|c| + 1 + q x) (bound_nonneg K V m vl I p f q s c x) (half * e) (fhalf_of_pos K e e0))) ;
+
+# If c x is in the open set W, then c' x' is in W for all c' near c and x' near x.
+Schema family_multiple_continuous (W : Sets (el V)) (o : (familyOpens K V m I p) W) (c : Scalar) (x : el V) (w : W (m c x)) :
+    (Exists (d : Scalar) * Both (0 < d) (Exists (B : Sets (el V)) * Both (Both ((familyOpens K V m I p) B) (B x))
+      (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : B x') -> W (m c' x')))) :=
+  (exists_elim (q. i. (exists_elim (e. j. (exists_elim (d. n.
+    (exists_intro (d. Both (0 < d) (Exists (B : Sets (el V)) * Both (Both ((familyOpens K V m I p) B) (B x))
+      (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : B x') -> W (m c' x')))) d
+     (both (0 < d) (Exists (B : Sets (el V)) * Both (Both ((familyOpens K V m I p) B) (B x)) (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : B x') -> W (m c' x'))) (fst n)
+      (exists_intro (B. Both (Both ((familyOpens K V m I p) B) (B x)) (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : B x') -> W (m c' x'))) (seminormBall K V m q x d)
+       (both (Both ((familyOpens K V m I p) (seminormBall K V m q x d)) ((seminormBall K V m q x d) x)) (Forall (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : (seminormBall K V m q x d) x') -> W (m c' x'))
+        (both ((familyOpens K V m I p) (seminormBall K V m q x d)) ((seminormBall K V m q x d) x) (seminorm_ball_open K V m vl I p f q (fst i) x d)
+          (seminorm_ball_center K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) x d (fst n)))
+        (fn (c' : Scalar) (x' : el V) (h : |c' - c| < d) (k : (seminormBall K V m q x d) x') => ((snd j) (m c' x')) ((((((snd n) c') x') h) k)))))))) 
+    (multiple_radius K V m vl I p f q (finite_sum_seminorm K V m vl I p f q (fst i)) c x e (fst j)))) (snd i))) ((o (m c x)) w)) ;
+
+# ---- the Hausdorff property ----
+
+# Only x = 0 has p i x = 0 for all i.
+# Example: p i x = |xi| on R^2 for i = 1, 2.
+# Counterexample: the family with the one member |x1| on R^2, as (0, 1) has the value 0.
+abbrevFm IsSeparatingFamily := (Forall (x : el V) (z : (Forall (i : I) -> (p i) x = 0)) -> x =_V 0_V) ;
+
+Schema balls_apart (q : SizeOn K V m) (s : IsSeminorm K V m q) (x y z : el V) (h : (seminormBall K V m q x (half * q (x -_V y))) z) (k : (seminormBall K V m q y (half * q (x -_V y))) z) : False :=
+  ((snd (flt_eq K (q (x -_V y)) (q (x -_V y)) (half * q (x -_V y) + half * q (x -_V y)) (q (x -_V y)) (refl (q (x -_V y))) (fhalf_sum K (q (x -_V y)))
+    (fle_lt_trans K (q (x -_V y)) (q (x -_V z) + q (z -_V y)) (half * q (x -_V y) + half * q (x -_V y)) (seminorm_between K V m vl q s x z y)
+      (flt_add_both K (q (x -_V z)) (half * q (x -_V y)) (q (z -_V y)) (half * q (x -_V y))
+        (flt_eq K (q (z -_V x)) (q (x -_V z)) (half * q (x -_V y)) (half * q (x -_V y)) (seminorm_swap K V m vl q s z x) (refl (half * q (x -_V y))) h) k))))
+    (refl (q (x -_V y)))) ;
+
+Schema apart_by_member (i : I) (x y : el V) (n : (p i) (x -_V y) ≠ 0) : Separated (familySpace K V m vl I p f) x y :=
+  ((fn (e0 : 0 < half * (p i) (x -_V y)) =>
+    (separated (familySpace K V m vl I p f) x y (seminormBall K V m (p i) x (half * (p i) (x -_V y))) (seminormBall K V m (p i) y (half * (p i) (x -_V y)))
+      (seminorm_ball_open K V m vl I p f (p i) (finite_sum_one K V m I p i) x (half * (p i) (x -_V y))) (seminorm_ball_open K V m vl I p f (p i) (finite_sum_one K V m I p i) y (half * (p i) (x -_V y)))
+      (seminorm_ball_center K V m vl (p i) (f i) x (half * (p i) (x -_V y)) e0) (seminorm_ball_center K V m vl (p i) (f i) y (half * (p i) (x -_V y)) e0)
+      (fn (z : el V) (h : (seminormBall K V m (p i) x (half * (p i) (x -_V y))) z) (k : (seminormBall K V m (p i) y (half * (p i) (x -_V y))) z) => balls_apart K V m vl I p f (p i) (f i) x y z h k)))
+    (fhalf_of_pos K ((p i) (x -_V y)) (fpos_of_nonneg K ((p i) (x -_V y)) (seminorm_nonneg K V m vl (p i) (f i) (x -_V y)) n))) ;
+
+Schema family_hausdorff (em : ExcludedMiddle) (t : IsSeparatingFamily K V m vl I p f) : Hausdorff (familySpace K V m vl I p f) :=
+  (fn (x y : el V) (n : Not (x =_V y)) => (by_contradiction em (Separated (familySpace K V m vl I p f) x y) (no. (n (group_sub_zero V x y ((t (x -_V y))
+    (fn (i : I) => (by_contradiction em ((p i) (x -_V y) = 0) (k. no (apart_by_member K V m vl I p f i x y k)))))))))) ;
+
+Schema sums_vanish (x : el V) (z : (Forall (i : I) -> (p i) x = 0)) (q : SizeOn K V m) (g : IsFiniteSum K V m I p q) : q x = 0 :=
+  (g (fn (r : SizeOn K V m) => r x = 0) (refl 0) z (fn (r r' : SizeOn K V m) (h : r x = 0) (k : r' x = 0) => (calc r x + r' x = 0 + r' x by h = 0 + 0 by k = 0 by algebra))) ;
+# If p i x = 0 for all i, each open set around 0 has x.
+Schema inseparable_from_zero (x : el V) (z : (Forall (i : I) -> (p i) x = 0)) (W : Sets (el V)) (o : (familyOpens K V m I p) W) (w : W 0_V) : W x :=
+  (exists_elim (q. i. (exists_elim (e. j. (((snd j) x) (flt_eq K 0 (q (x -_V 0_V)) e e
+      (eq_sym Scalar (q (x -_V 0_V)) 0 (eq_trans Scalar (q (x -_V 0_V)) (q x) 0 (seminorm_same K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) (x -_V 0_V) x (calc x -_V 0_V =_V x by algebra))
+        (sums_vanish K V m vl I p f x z q (fst i)))) (refl e) (fst j)))) (snd i))) ((o 0_V) w)) ;
+Schema family_separating (em : ExcludedMiddle) (h : Hausdorff (familySpace K V m vl I p f)) : IsSeparatingFamily K V m vl I p f :=
+  (fn (x : el V) (z : (Forall (i : I) -> (p i) x = 0)) => (by_contradiction em (x =_V 0_V) (n.
+    (exists_elim (A. a. (exists_elim (B. b. (((snd (snd b)) x) (fst (fst (snd b)))) (inseparable_from_zero K V m vl I p f x z B (snd (fst b)) (snd (fst (snd b)))) ) a)) (((h x) 0_V) n))))) ;
 
 End ;
