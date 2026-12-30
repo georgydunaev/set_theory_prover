@@ -7,7 +7,9 @@ use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
 (* [WHY] loaded as libraries, so that mktds_all.ML does not load the pedestal again without the record *)
-val _ = List.app Libraries.load ["mktds/mktds_pedestal.ML", "mktds/mktds_axioms_used.ML"];
+val use = Libraries.load;
+use "mktds/mktds_pedestal.ML";
+use "mktds/mktds_axioms_used.ML";
 use "mktds/mktds_all.ML";
 
 local
