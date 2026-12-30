@@ -96,11 +96,11 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
   says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
 - Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;
-  `true_judgements` has the true ones. The list `rules` has 50 rules. Each is sound (`soundness`), and each true judgement comes by one of them
+  `true_judgements` has the true ones. The list `rules` has 70 rules. Each is sound (`soundness`), and each true judgement comes by one of them
   from judgements with smaller numbers (`by_rules`). `[WHY]` The numbers must get smaller, because the certificate is checked from below;
   the trees `says_...` are padded for this (comment there).
 - `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
-  about the certificate. `code_step` is the disjunction of the 50 formulas, and `rules_describe_true_numbers` says what it means.
+  about the certificate. `code_step` is the disjunction of the 70 formulas, and `rules_describe_true_numbers` says what it means.
 - The proof predicate (`mktds_proof_formula.ML`): a certificate for x is the number y of a triple (a, b, c); the formula `code_certificate`
   says what a, b and c are, and `code_proof_predicate` is `code_least` of it. `[WHY]` One number y for the three: `code_least` searches one number.
 - `[WHY]` `step_is_decided` has no hypothesis about a and b. The search meets numbers y that are no certificates, and PA must refute them.
