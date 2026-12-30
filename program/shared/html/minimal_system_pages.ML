@@ -58,6 +58,21 @@ struct
                 | RemarkPart of string
   val type_declaration = "TypeDeclaration"
   fun is_declaration ({kind, ...} : record) = kind = type_declaration
+  (* The lines of a TypeDeclaration in an outline, as html and as text: each rule with its name in a column. href: the page of a rule. *)
+  fun declaration_lines {href, address} parts =
+    let
+      val width = List.foldl Int.max 0 (List.map (fn RulePart (n, _) => size n | EmptyPart (n, _) => size n | RemarkPart _ => 0) parts) + 2
+      fun column n = StringCvt.padRight #" " width n
+      fun spaces n = String.extract (column n, size n, NONE)
+      fun part (RulePart (n, rule)) =
+            [("  " ^ htSpanA [htAttr "id" n] (htAA [htAttr "class" "ol-name", htAttr "href" (href n)] (html_escape n)) ^ spaces n ^
+              MarkedSigns.html address rule, "  " ^ column n ^ MarkedSigns.plain rule)]
+        | part (EmptyPart (_, [])) = []
+        | part (EmptyPart (n, first :: more)) =
+            let fun line start said = (start ^ outline_comment_html said, start ^ outline_comment_text said)
+            in line ("  " ^ column n) first :: List.map (line ("  " ^ column "")) more end
+        | part (RemarkPart said) = [("  " ^ outline_comment_html said, "  " ^ outline_comment_text said)]
+    in List.concat (List.map part parts) end
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
                  also_in : string -> string list, entry_of : string -> string option, entries : string, signs : string -> string,
@@ -223,22 +238,9 @@ struct
       (* the width of the column of kinds; a kind of more than four letters is followed by a space *)
       val kind_width = List.foldl Int.max 4 (List.map (fn k => if size k > 4 then size k + 1 else 4) (List.filter (fn k => k <> type_declaration) kinds))
       fun kind_cell (rc : record) = if is_declaration rc then type_declaration ^ " " else pad kind_width (#kind rc)
-      (* the statement of an entry; a TypeDeclaration has its parameters behind its name and each rule on a line, its name in a column *)
+      (* a TypeDeclaration has its parameters behind its name and each rule on a line *)
       fun part_lines (rc : record) =
-        let
-          val parts = if is_declaration rc then parts (#name rc) else []
-          val width = List.foldl Int.max 0 (List.map (fn RulePart (n, _) => size n | EmptyPart (n, _) => size n | RemarkPart _ => 0) parts) + 2
-          fun column n = StringCvt.padRight #" " width n
-          fun spaces n = String.extract (column n, size n, NONE)
-        in List.concat (List.map
-             (fn RulePart (n, rule) =>
-                   [("  " ^ htSpanA [htAttr "id" n] (htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc ^ "#" ^ n)] (html_escape n)) ^ spaces n ^
-                     MarkedSigns.html row_address rule, "  " ^ column n ^ MarkedSigns.plain rule)]
-               | EmptyPart (n, said) =>
-                   ListPair.map (fn (i, line) =>
-                     let val start = "  " ^ (if i = 1 then column n else column "")
-                     in (start ^ outline_comment_html line, start ^ outline_comment_text line) end) (upto (List.length said), said)
-               | RemarkPart line => [("  " ^ outline_comment_html line, "  " ^ outline_comment_text line)]) parts) end
+        if is_declaration rc then declaration_lines {href = fn n => record_href rc ^ "#" ^ n, address = row_address} (parts (#name rc)) else []
       fun statement_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.html row_address (#text rc) ^ "\n"
       fun plain_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.plain (#text rc) ^ "\n"
       fun behind_name shown rc = if is_declaration rc andalso #text rc <> "" then " " ^ shown (#text rc) else ""
@@ -296,7 +298,7 @@ struct
             SOME (path, _) => (outline_theory_file system, outline_intro_text system ^ "\n" ^ theory_file_text path)
           | NONE => (outline_text_file system,
                      outline_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
-                                   sections = NONE, kinds = String.concatWith " " kinds, rules = "", tree = tree})
+                                   sections = NONE, kinds = String.concatWith " " kinds, tree = tree})
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
         "\", \"statement\": \"" ^ json_escape (MarkedSigns.plain (#text rc)) ^ "\"" ^
@@ -325,11 +327,7 @@ struct
       val _ = write download download_text
       val _ = (case source_text of SOME text => write (outline_source_file system) text | NONE => ())
       val _ = write (outline_stem ^ ".html")
-                (outline_document (system, outline_number_width tree,
-                  (* [WHY] The rules stand first only where no entry shows them: ZFCT. *)
-                  (case (theory_file, if List.exists is_declaration all_records then NONE else fragment "rules") of
-                       (SOME (_, name), SOME html) => outline_rules_html name [] html | _ => "") ^
-                  outline_tree_html tree))
+                (outline_document (system, outline_number_width tree, outline_tree_html tree))
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end

@@ -131,7 +131,7 @@ struct
       val (above, out, waiting) = ready ([], declared)
       val os = TextIO.openOut target
       val _ = (TextIO.output (os, String.concatWith "\n"
-                 ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." ::
+                 ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." :: "" ::
                   first @ out @ assembled (theorems, above, waiting) @ List.map discouraged labels)); TextIO.closeOut os)
     in { written = List.length (List.filter (fn ThmItem r => #proof r <> Const (#name r) | _ => false) items)
                    - List.length (List.filter (fn (n, _) => List.exists (fn r : Theorem => #name r = n) records) (!leftOut)),
