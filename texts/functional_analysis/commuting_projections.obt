@@ -94,16 +94,6 @@ End ;
 
 # ---- Theorem 2.89 ----
 
-Section (E : InnerProductSpace) ;
-open inner_signs E ;
-let Op := (Operator E) ;
-let Fam := (Pi (r : Real) -> Operator E) ;
-Schema symmetric_is_operator (Q : Op) (q : SymmetricOperator E Q) : IsLinearOperator E Q :=
-  (both (Forall (x y : Vec) -> Q (x + y) = Q x + Q y) (Forall (c : Complex) (x : Vec) -> Q (c \Scaling x) = c \Scaling (Q x)) (fn (x y : Vec) => symmetric_additive E Q q x y) (fn (c : Complex) (x : Vec) => symmetric_multiples E Q q c x)) ;
-Schema family_bounded_by_one (P : Fam) (f : IsProjectionFamily E P) (r : Real) : OperatorBoundedBy E (P r) 1_R :=
-  (both (0_R <=_R 1_R) (Forall (x : Vec) -> sqnorm ((P r) x) <=_R 1_R *_R sqnorm x) (fst (fzero_lt_one Reals)) (fn (x : Vec) => transport Real (z. sqnorm ((P r) x) <=_R z) (sqnorm x) (1_R *_R sqnorm x) (eq_sym Real (1_R *_R sqnorm x) (sqnorm x) (rone_left (ring Reals) (sqnorm x))) (step_contracts E (P r) ((fst f) r) (fn (y : Vec) => family_twice E P f r y) x))) ;
-End ;
-
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) ;
 open inner_signs E ;
 let Op := (Operator E) ;
