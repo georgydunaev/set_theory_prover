@@ -56,6 +56,16 @@ Schema bells_combine (a b s y w : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (s0 : 0 <=
       (eq_map Scalar Scalar (z. d z) (a * (y * y) + b * ((w - y) * (w - y))) ((a + b) * ((y - s * w) * (y - s * w)) + (s * a) * (w * w)) (complete_square K a b s y w e))
       ((snd (fst i)) ((a + b) * ((y - s * w) * (y - s * w))) ((s * a) * (w * w)) (bell_argument_nonneg K d i (a + b) (y - s * w) (fadd_nonneg K a b a0 b0)) (bell_argument_nonneg K d i (s * a) w (fmul_nonneg K s a s0 a0))))) ;
 End ;
+# (x, y) -> f(y) is continuous with f
+Section (E F : NormedSpace K) ;
+let Both2 := (normedProduct K E F) ;
+Schema second_near (p a : Vec Both2) (r : Scalar) (l : |p -_Both2 a|_Both2 < r) : |snd p -_F snd a|_F < r :=
+  (fle_lt_trans K (|snd p -_F snd a|_F) (|p -_Both2 a|_Both2) r (second_moves_less K E F p a) l) ;
+Schema second_within (f : NumFun K (Vec F)) (a : Vec Both2) (e r : Scalar) (h : NormWithin K F (fieldNormed K) f (snd a) e r) : (NormWithin K Both2 (fieldNormed K) (fn (p : Vec Both2) => f (snd p)) a e r) :=
+  (fn (p : Vec Both2) (l : |p -_Both2 a|_Both2 < r) => (h (snd p) (second_near K E F p a r l))) ;
+Schema second_continuous (f : NumFun K (Vec F)) (c : IsContinuousMap K F (fieldNormed K) f) : (IsContinuousMap K Both2 (fieldNormed K) (fn (p : Vec Both2) => f (snd p))) :=
+  (fn (a : Vec Both2) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h. (norm_within_intro K Both2 (fieldNormed K) (fn (p : Vec Both2) => f (snd p)) a e r (fst h) (second_within K E F f a e r (snd h)))) (c (snd a) e e0))) ;
+End ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
