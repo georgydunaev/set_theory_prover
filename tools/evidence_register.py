@@ -82,14 +82,16 @@ RECHECK = {
     ("MKTD1A", "MP"): "slice aj: the ODL K/S/MP checker re-checks the same finite proof trees",
 }
 
-# BASE: Rocq checks all theorems again (program/base/base_rocq.ML.dev.md). The axioms and rules that they rest on;
+# BASE: Rocq checks all theorems again (program/base/base_rocq.ML.dev.md), and so does a checker written as a theory file
+# (program/obt/checkers/base_checker.obt.dev.md). The axioms and rules that they rest on;
 # global_choice is used by none of them.
 RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: Rocq checks the proofs of all theorems of BASE that use it"
+                             "; tools/check_base_in_obt.py: so does a program written as a theory file"
                 for n in ("weakening frege double_negation instantiation quantified_implication refl leibniz "
                           "extensionality comprehension_elim comprehension_intro set_exists replacement union_set "
                           "regularity tarski mp gen").split()})
 RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: there an instance is the application of a function, "
-                             "not a declared rule" for n in ("inst_term", "inst_meta")})
+                             "not a declared rule; tools/check_base_in_obt.py: a program written as a theory file checks each use" for n in ("inst_term", "inst_meta")})
 
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
