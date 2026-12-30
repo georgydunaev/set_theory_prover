@@ -1,4 +1,4 @@
-# program/mktds/mktds_partial_truth.ML, mktds_truth_definitions.ML, mktds_extension_sets.ML, mktds_extension_assignments.ML, mktds_extension_term_values.ML, mktds_extension_matching.ML, mktds_extension_sentences.ML, mktds_extension_truth_clauses.ML, mktds_extension_definable_truth.ML
+# program/mktds/mktds_partial_truth.ML, mktds_contentual_proofs.ML, mktds_extension_conclusions.ML, mktds_truth_definitions.ML, mktds_extension_sets.ML, mktds_extension_assignments.ML, mktds_extension_term_values.ML, mktds_extension_matching.ML, mktds_extension_sentences.ML, mktds_extension_truth_clauses.ML, mktds_extension_definable_truth.ML
 
 Partial truth definitions for formulas of PA: item 3 of issue #39, plan `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`. The method, reasoning inside a complete extension h
 of PA, and its words (point, reading, atom, numeral): `mktds_complete_extensions.ML.dev.md`.
@@ -39,6 +39,17 @@ of PA, and its words (point, reading, atom, numeral): `mktds_complete_extensions
   MKTDS, by Tarski's conditions (`mktds_extension_truth_clauses.ML`).
 - `truth_definition_is_correct`: this for sentences, as a theorem of PA, by completeness. `[WHY]` Sentences only, at the assignment without entries, `no_assignment`. The value
   of the free variables of a formula would have to be collected in an assignment by another formula.
+
+## The proof of consistency for a given proof
+
+Section 3 of the paper, for a proof u of a sentence c of level n (`mktds_contentual_proofs.ML`):
+
+- `what_a_proof_proves_is_true`: PA proves "each formula that u proves is true, by `truth_definition(n)`". It needs that u proves c only: `proof_has_one_conclusion`, which holds
+  in h for each number as a proof, by induction along the rules.
+- `truth_excludes_falsity`: from this and `falsity_is_never_true` PA proves that u is no proof of ⊥. Only this step says ⊥.
+- `[WHY]` The formula that u proves, and not all formulas in u, as in the paper with its conjunction E. A formula inside u is what a part of u proves, and the part is a proof too. So the
+  conjunction adds nothing here, where "consistent" says that no proof has ⊥ as its last formula.
+- `[WHY]` Not a new fact: PA decides "u is a proof of ⊥" for each tree u without any truth definition (`consistency_instances_provable`). New is the reason.
 
 ## Traps
 

@@ -2,7 +2,7 @@
 
 Item 3 of issue #39: Section 3 of S. Artemov, arXiv:2403.12272, read on 2026-12-30.
 
-State, 2026-12-30: steps 1 to 3 of stage A are built, `program/mktds/mktds_partial_truth.ML` with the files that its notes name. Open: step 4 and stage B. The selector that was
+State, 2026-12-30: stage A is built, `program/mktds/mktds_partial_truth.ML` and `mktds_contentual_proofs.ML` with the files that their notes name. Open: stage B. The selector that was
 there before: `docs/explain/SELECTOR_PROOFS.md`.
 
 ## What the paper does
@@ -33,7 +33,8 @@ have formulas of each level, so this needs cut elimination in PA besides.
    theorem about substitutions.
 3. Done for sentences: PA proves Tr_n(φ) ⟷ φ for each sentence φ of level n (`truth_definition_is_correct`), and ¬Tr_n(⊥) (`falsity_is_never_true`). For formulas with free
    variables it holds in each complete extension at each assignment (`truth_is_defined`). Step 4 needs no more, because E is a sentence.
-4. The level of a proof, the conjunction E, and the selector as a function on proofs that are trees. The proof of `least_consistency_proof_is_unique` is not used.
+4. Done for each proof of a sentence, without the conjunction E (reason: the notes named above): `mktds_contentual_proofs.ML`. Not done: this selector as a function, and that it is
+   primitive recursive. What was planned: the level of a proof, the conjunction E, and the selector as a function on proofs that are trees. The proof of `least_consistency_proof_is_unique` is not used.
 
 ## Stage B: the verification in PA
 

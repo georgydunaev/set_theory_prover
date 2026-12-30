@@ -464,6 +464,8 @@ truth_definition(n) is a formula of Peano arithmetic: "the formula of level n wi
 mktds/mktds_extension_truth_clauses | Tarski's conditions
 mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions are right
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
+mktds/mktds_contentual_proofs | A given proof proves only what is true
+For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom

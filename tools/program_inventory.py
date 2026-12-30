@@ -127,6 +127,8 @@ ROLES = {
     "mktds/mktds_extension_truth_clauses.ML": ("library", "MKTDS Tarski's conditions for the truth definitions, there"),
     "mktds/mktds_extension_definable_truth.ML": ("library", "MKTDS the truth definition n is the truth of the formulas of level n, there"),
     "mktds/mktds_partial_truth.ML": ("library", "MKTDS PA proves that truth definition n is right for the sentences of level n"),
+    "mktds/mktds_extension_conclusions.ML": ("library", "MKTDS a number there is a proof of one formula at most"),
+    "mktds/mktds_contentual_proofs.ML": ("library", "MKTDS PA proves that what a given proof proves is true, so it is not falsity"),
     "mktds/mktds_provability_conditions.ML": ("library", "MKTDS PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA"),
     "mktds/mktds_open_provability.ML": ("library", "MKTDS a provability operator of PA that keeps a free variable"),
     "mktds/mktds_consistency_selector.ML": ("library", "MKTDS isProofFormula for PA, its consistency scheme, and a selector for it as a formula"),

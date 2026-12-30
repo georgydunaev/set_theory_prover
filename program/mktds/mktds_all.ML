@@ -127,4 +127,6 @@ use "mktds/mktds_truth_definitions.ML";
 use "mktds/mktds_extension_truth_clauses.ML";
 use "mktds/mktds_extension_definable_truth.ML";
 use "mktds/mktds_partial_truth.ML";
+use "mktds/mktds_extension_conclusions.ML";
+use "mktds/mktds_contentual_proofs.ML";
 use "mktds/mktds_theorems.ML";
