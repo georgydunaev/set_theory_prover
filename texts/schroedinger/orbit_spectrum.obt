@@ -114,7 +114,7 @@ Schema real_no_perp (T : Operator E) (t : SelfAdjoint E T) (s : Complex) (e : im
               (eq_trans Vec ((shiftOf E T s) w) ((shiftOf E T (conj s)) w) 0 (real_shift_same E T s e w)
                 (ip_definite E ((shiftOf E T (conj s)) w)
                   (eq_trans Complex (inner ((shiftOf E T (conj s)) w) ((shiftOf E T (conj s)) w)) (inner w ((shiftOf E T s) ((shiftOf E T (conj s)) w))) 0_C
-                    (shift_adjoint E T T t s w ((shiftOf E T (conj s)) w)) (o ((shiftOf E T (conj s)) w))))))
+                    ((shift_adjoint E T T t s) w ((shiftOf E T (conj s)) w)) (o ((shiftOf E T (conj s)) w))))))
             (square_zero E)))))) ;
 
 # a bounded inverse gives a lower bound: |x|^2 = |J A x|^2 <= (1 + d) |A x|^2
