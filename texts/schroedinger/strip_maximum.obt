@@ -1,5 +1,10 @@
 # texts/schroedinger/strip_maximum.obt
-# The maximum principle of the heat equation on the strip 0 <= t <= T: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# What the maximum principle (strip_principle.obt) needs of the cylinder |x| <= R, 0 <= t <= T and of differences of functions: from chapter 2 of the author's thesis
+# on Schroedinger operators (#8468).
+#
+#   minus_upper        u - g is upper continuous if u is, and if g falls at most linearly below each point
+#   cylinder_closed    the cylinder is closed
+#   cylinder_bounded   |(x, t)| <= R + T on it
 use "heat_maximum.obt";
 use "strong_potentials.obt";
 

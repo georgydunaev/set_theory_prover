@@ -1,3 +1,10 @@
+# texts/schroedinger/heat_strip.obt
+# The barrier e (Q(x) + C t) on the cylinder |x| <= R, 0 <= t <= T: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+#
+#   cylinder_inner        (x, t) with |x| < R and 0 < t <= T is an inner point of the cylinder
+#   motion_falls          the barrier falls at most linearly below each point (x, t)
+#   pair_falls_linearly   the same as a function of the pair (x, t)
+#   far_below             u - e (Q(x) + C t) <= B for |x| >= R, if u <= M and M <= B + e (R - N)
 use "strip_maximum.obt";
 
 Section (K : OrderedField) ;

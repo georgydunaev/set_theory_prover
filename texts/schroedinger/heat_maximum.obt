@@ -1,6 +1,11 @@
 # texts/schroedinger/heat_maximum.obt
-# The maximum principle of the heat equation: from chapter 2 of the author's thesis on Schroedinger operators (#8468). A solution of u_t <= sum of the second
-# derivatives of u is nowhere larger than its start, if it is bounded above on the strip 0 <= t <= T.
+# Comparison of a solution of the heat inequality with a barrier: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+#
+#   heat_comparison      u_t <= sum of the second derivatives of u, and > for g, at each inner point of D where u - g > B: if u - g has a maximum on D, it is <= B
+#   barrier_heat_above   g(x, t) = e (Q(x) + C t) is such a barrier if Q is a sum of squares and C is large (square_barrier.obt)
+#
+# [WHY] D and u are conditions and functions of x and t, and become functions of the pair (x, t) by pairPart and onPairs only where a theorem on the space E x K is
+# used: the type checker gives up on terms that mix pairs with their parts.
 use "heat_inequality.obt";
 use "maximum_exists.obt";
 use "square_barrier.obt";
@@ -8,7 +13,6 @@ use "square_barrier.obt";
 Section (K : OrderedField) (E : NormedSpace K) (a : (Pi (j : Nat) -> (el (vecs E)))) (r : Nat) ;
 open normed_signs K ;
 let P := (normedProduct K E (fieldNormed K)) ;
-let place x t := (vpair K E (fieldNormed K) x t) ;
 let Motion := (Pi (x : Vec E) (t : Scalar) -> Scalar) ;
 Section (D : (Pi (x : Vec E) (t : Scalar) -> prop)) ;
 # D contains with (x, t) also (x, t - h) and (x + h a(j), t), (x - h a(j), t) for all small h > 0 and all j.
@@ -93,7 +97,6 @@ End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (a : Family K E) (r : Nat) (Q : (Pi (x : (el (vecs E))) -> (rel (ring K)))) (N : (rel (ring K))) (b : IsBarrier K E a Q N) (e : (rel (ring K))) (e0 : Positive K e) ;
 open normed_signs K ;
-let twiceAxis := (fn (j : Nat) => Q (a j) + Q (a j)) ;
 let S := (slopeSum K E a r (fn (j : Nat) => Q (a j) + Q (a j)) r) ;
 let g := (barrierMotion K E a r Q (S + 1) e) ;
 Schema barrier_past (x : Vec E) (t : Scalar) : HasPastSlope K E a r g x t (e * (S + 1)) :=
