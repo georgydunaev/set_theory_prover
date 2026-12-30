@@ -117,4 +117,6 @@ use "mktds/mktds_consistency_tower.ML";
 use "mktds/mktds_quoted_language.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_term_values.ML";
 use "mktds/mktds_theorems.ML";
