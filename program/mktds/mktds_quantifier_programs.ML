@@ -22,7 +22,7 @@ struct
   in
     (* ---- names ----
        isInnerName(y): y is none of the names that the theorems here use, or that code_checked has. isInnerFormula(p): p is a code without these names. *)
-    val used_names = sentence_names @ [F.z_]
+    val used_names = term_names
     val outer_names = [F.n_, F.a_, F.b_, F.d_, F.q_]
     val [p, t'] = List.map V ["p", "t'"]
     val [vp, vt'] = List.map Var [p, t']
@@ -139,7 +139,7 @@ struct
       in prove (oimp n_ (oneg b)) (Lam (n_, Lam (b, App (#1 (at_ (App (Known all_y, C.pair_of (n_, b) (Hyp n_, Hyp b)), A.forall vy (oneg e)) arg_c),
             Known (A.reflexivity (#term arg_c)))))) end
     (* the bound t with the value c *)
-    val bound_absent = List.map (fn x => assume (no_ x vt')) [vy, F.z_]
+    val bound_absent = [assume (no_ vy vt')]
     val arg_t : argument = let val {term, absent, sets} = term_argument h_term in {term = term, absent = absent @ bound_absent, sets = sets} end
     val at_bound = tools [arg_t]
     val (every_bound, not_every_bound) =

@@ -129,10 +129,11 @@ struct
                              [j, judged p [] (List.map #1 [s, n, d]) (equal (plus (element (#2 s)) (element (#2 n))) (element (#2 d))) u]) (fn j => use (d, j)))) | _ => wrong)))
 
     (* ---- the values of terms ----
-       isInnerTerm(t): t is a term of PA without the names of the theorems above *)
-    val () = define_form ("isInnerTerm", ["t'"], conjs (mem vt' A.terms :: List.map (fn y => sy "NotFreeIn" [y, vt']) sentence_names))
+       isInnerTerm(t): t is a term of PA without the names of the theorems above, and without z_, which the quantifiers with a bound use *)
+    val term_names = sentence_names @ [F.z_]
+    val () = define_form ("isInnerTerm", ["t'"], conjs (mem vt' A.terms :: List.map (fn y => sy "NotFreeIn" [y, vt']) term_names))
     fun inner_term t = sy "isInnerTerm" [t]
-    fun term_argument h : argument = let val th = parts 7 (open_def h) in {term = hd th, absent = tl th, sets = [member_set (hd th)]} end
+    fun term_argument h : argument = let val th = parts (1 + length term_names) (open_def h) in {term = hd th, absent = tl th, sets = [member_set (hd th)]} end
     fun term_tree h = allInE MKTDSJudgements.terms_are_trees (#term (term_argument h))
     val h_domain = assume (sub vd trees)
     val hxd = assume (mem vx vd)

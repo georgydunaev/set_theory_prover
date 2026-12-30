@@ -125,7 +125,7 @@ struct
     val checked_is_decidable =
       let
         val bound_names = F.z_ :: outer_names
-        val outer_absent = List.map (fn x => assume (no_ x vt')) bound_names
+        val outer_absent = List.map (fn x => assume (no_ x vt')) outer_names
         val c = G.code_checked vt'
         val arg_p : argument = let val {term, absent, sets} = term_argument h_term in {term = term, absent = absent @ outer_absent, sets = sets} end
         fun numeral_ hn : argument = let val {term, absent, sets} = numeral_argument hn in
