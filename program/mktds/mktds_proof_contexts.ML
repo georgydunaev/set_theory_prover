@@ -83,7 +83,7 @@ struct
     fun result_is hx (r : run) q hq = gives_result (program_of r) (element hx) q (#result r, #computes r, hq)
     (* a program for the input (x1, ..., xn): hs: |- the xi are trees; r: the run for the input hx and its parts *)
     fun with_input hs f = let val hx = tuple_tree hs in f (hx, leaves hx hs (input hx)) end
-    fun all_trees hs th = List.foldr (fn (h, th) => case element h of Var x => allInI x trees th | _ => raise MKTDS "all_trees") th hs
+    fun all_trees hs th = List.foldr (fn (h, th) => case concl h of Node (_, _, [Var x, t]) => allInI x t th | _ => raise MKTDS "all_trees") th hs
     fun some_ q (r : run) th = exInI k (q vk) (#program r) th
     (* |- some k in programs. q(k), for a definition q(k) = "for all inputs hs in trees, if premises, the program k gives ...": body gets the function that
        takes the run and |- the program gives ...; names: for the definition *)
@@ -247,5 +247,45 @@ struct
             val program_ = allInE (allInE (renamed layer_is_program) hm) ty
           in close_def_with [k, c] (context m') (andIs [program_, detachment, axioms, allInI c trees (impI (concl hp) theorems)]) end)
       in allInI y A.names (allI m (impI (concl h_context) th)) end
+
+    (* ---- the new assumption, and what holds without it ---- *)
+    fun layer_law hs =           (* hs: |- m in programs and |- y, x, h, c in trees. |- all u. c under (x, h) in the layer <-> ... *)
+      let val [hm, hy, hx, hh, hc] = hs
+          val hz = M.tree [hx, hh] (pair (element hx) (element hh))
+      in impEs (List.foldl (fn (h, th) => allInE th h) (renamed under_layer) [hm, hy, hz, hx, hh, hc]) [part_left (hx, hh), part_right (hx, hh)] end
+    fun out_of_layer hs th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE1 (allE u (layer_law hs))) th | _ => raise MKTDS "out_of_layer"
+    fun into_layer hs th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE2 (allE u (layer_law hs))) th | _ => raise MKTDS "into_layer"
+    fun assumption_input k = gives_w k (pair vx vh) (under (layer vm vy) (pair vx vh) vh)
+    fun lift_input k = gives_w k (tuple [vx, vh, vc, vu]) (under (layer vm vy) (pair vx vh) vc)
+    val () = List.app define_form
+      [("isAssumptionProver", ["m", "y", "k"], all_in x trees (all_in h trees (assumption_input vk))),
+       ("isLift", ["m", "y", "k"], all_in x trees (all_in h trees (all_in c trees (all_in u trees
+          (imps [not_free vy vc, under vm vx vc vu] (lift_input vk))))))]
+    fun vacuous_member hy sc no = let val (y, c) = (element hy, case concl sc of Node (_, _, [c]) => c | c => c) val q = oimp c (A.forall y c)
+      in A.axiom_member "vacuous_axioms" q [member_set hy, sc] [y, c] [hy, sc, no, refl q] end
+    val (assumption_provers, lifts) =      (* all y in names. all m. isContext(m) --> there are such programs *)
+      let
+        val hy = assume sort_y
+        val ty = allInE names_are_trees hy
+        val h_context = assume (context vm)
+        val hm = hd (parts 4 (open_def h_context))
+        fun closed_ th = allInI y A.names (allI m (impI (concl h_context) th))
+        fun q name k = sy name [vm, vy, k]
+        val first = open_context h_context (fn opened => with_input [hx, hh] (fn (hi, parts as [rx, _]) =>
+          program_for_all (q "isAssumptionProver") [x, h, w] [hx, hh] [] (fn done =>
+            let val p = {hx = hi, x = rx, known = parts, constants = [ty], context = opened}
+                fun ax m = Ax (general_member hy m)
+            in derive_in p (under_mp hy [ty, hh] (vh, oimp vh vh, vh) (ax (axiom_k [hh] (vh, oimp vh vh))) (ax (axiom_k [hh] (vh, vh)))) (fn j =>
+                 done (#proof j, result_is hi (#proof j) (under (layer vm vy) (pair vx vh) vh) (into_layer [hm, ty, hx, hh, hh] (#holds j)))) end)
+            | _ => raise MKTDS "assumption_provers"))
+        val (no, holds_) = (assume (not_free vy vc), assume (under vm vx vc vu))
+        val second = open_context h_context (fn opened => with_input [hx, hh, hc, hu] (fn (hi, parts as [rx, _, _, ru]) =>
+          program_for_all (q "isLift") [x, h, c, u, w] [hx, hh, hc, hu] [concl no, concl holds_] (fn done =>
+            let val p = {hx = hi, x = rx, known = parts, constants = [ty], context = opened}
+                val every = Mp (Ax (vacuous_member hy (member_set hc) no), J {tree = hc, proof = ru, holds = holds_})
+            in derive_in p (weakened hy [ty, hh, hc] (vh, vc) every) (fn j =>
+                 done (#proof j, result_is hi (#proof j) (under (layer vm vy) (pair vx vh) vc) (into_layer [hm, ty, hx, hh, hc] (#holds j)))) end)
+            | _ => raise MKTDS "lifts"))
+      in (closed_ first, closed_ second) end
   end
 end;

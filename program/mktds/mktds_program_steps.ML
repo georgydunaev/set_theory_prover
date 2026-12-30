@@ -170,5 +170,22 @@ struct
             in recursion_at_pair (first, second) (hx, ha, hb) (h1, c1) (h2, c2) (hy, #computes whole) end))
           val th = move (fn w => computes w (pair vx (pair va vb)) vy) (sym (opened_choice vj vk)) th
       in List.foldr (fn ((x, t), th) => allInI x t th) (impI (concl c) th) [(j, programs), (k, programs), (x, trees), (a, trees), (b, trees), (y, trees)] end
+
+    (* the run after which nothing is known of the result but that it exists: the assumptions of the result stay in result and computes, but
+       program has none of them *)
+    fun guessed hx r hj : run = let val y = Var (fresh ()) in after hx r (hj, assume (is_tree y), assume (computes (element hj) (result_of r) y)) end
+    datatype side = Leaf of thm | Pair of thm * thm          (* |- f is a leaf, or |- a, b in trees for f = (a, b) *)
+    (* the choice between the runs r1 and r2 by the result f of the run flag *)
+    fun choose hx (flag : run) (r1 : run, r2 : run) side : run =
+      let val hp = allInE (allInE choice_is_program (#program r1)) (#program r2)
+          fun law th hs facts = impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) hs) facts
+          val both_ = [#program r1, #program r2, hx]
+          val (hy, c) = case side of
+              Leaf l => (#result r1, law choice_at_leaf (both_ @ [#result flag, #result r1]) [l, #computes r1])
+            | Pair (ha, hb) => (#result r2, law choice_at_pair (both_ @ [ha, hb, #result r2]) [#computes r2])
+      in after hx (both hx (input hx) flag) (hp, hy, c) end
+    (* a run with another name for its result, from |- result = u *)
+    fun renamed_result e (r : run) : run = let val x = case concl (#computes r) of Node (_, _, [Node (_, _, [_, Node (_, _, [x, _])]), _]) => x | _ => raise MKTDS "renamed_result"
+      in {program = #program r, result = move is_tree e (#result r), computes = move (computes (program_of r) x) e (#computes r)} end
   end
 end;
