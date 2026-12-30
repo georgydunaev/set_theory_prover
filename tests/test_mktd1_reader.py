@@ -30,11 +30,13 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 RECORDED = {
     "ordinal_comparison.mktd1": [
         ("lem_ordinal_induction",
-         TODO),
+         '(forall (P:Class)((forall (k in ON)((forall (z in k)(z in P)) --> (k in P))) --> (ON c= P)))'),
+        ("lem_ordinal_member_is_subclass",
+         '(forall (a:Class)forall (b:Class)((a in ON) --> ((b in a) --> (b c= a))))'),
         ("lem_ordinal_comparison_symmetric",
-         TODO),
+         '(forall (a:Class)forall (b:Class)(((a in b) \\/ ((a=b) \\/ (b in a))) --> ((b in a) \\/ ((b=a) \\/ (a in b)))))'),
         ("lem_ordinal_inclusion_from_comparison",
-         TODO),
+         '(forall (a:Class)forall (b:Class)((a in ON) --> ((b notin a) --> ((forall (z in a)((z in b) \\/ ((z=b) \\/ (b in z)))) --> (a c= b)))))'),
         ("lem_ordinal_trichotomy",
          '(forall (A in ON)forall (B in ON)((A in B) \\/ ((A=B) \\/ (B in A))))'),
         ("lem_nonempty_ordinal_subclass_has_least_element",
