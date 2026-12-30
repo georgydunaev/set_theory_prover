@@ -1,6 +1,6 @@
 # PLAN 16: the Lebesgue integral and L² in `texts/integration/`
 
-Operator, 2026-12-30: confirmed; agents may work on it in parallel. Worked on by AgentG. It serves #18 (section 2.3 of the notes Functional Analysis 1)
+Operator, 2026-12-30: confirmed; agents may work on it in parallel. Begun by AgentG, finished by AgentM. It serves #18 (section 2.3 of the notes Functional Analysis 1)
 and #19 (the thesis needs L²(R^d) and Fubini's theorem).
 
 ## Approach
@@ -16,7 +16,11 @@ An element of L² is a class of functions, a padded predicate as in `texts/numbe
 
 ## Steps
 
-State of 2026-12-30: steps 1 to 4 are proved, except the part of Tonelli in step 4.
+State of 2026-12-30: all six steps are proved. Where:
+
+- steps 1 to 4: `texts/integration/`, up to `tonelli.obt` and `power_orders.obt`;
+- step 5: `measurable.obt`, `l2_complete.obt`, `l2_dense.obt` for real functions; `l2_hilbert.obt` and `l2_power_space.obt` for the classes, real and complex;
+- step 6: `l2_multiplier.obt`, `l2_pulled.obt`, and `texts/schroedinger/l2_perturbation.obt`.
 
 | Step | Statements | Main point |
 |---|---|---|
