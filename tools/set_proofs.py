@@ -1464,6 +1464,21 @@ def definability_text(n):
               f"  have h3: Definable{k}([{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]) by only h2 definable_not{k}[{xs}. ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]\n"
               f"  have e: ∀{xs}. (¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}) ↔ {every} by only\n"
               f"  by only h3 e definable_same{k}[{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}][{xs}. {every}]")
+        # a variable of P gets a fixed value
+        five = " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x + [y], g + ["l"]))
+        whole = f"∃{xs} {y}. {five} ∧ {qx}"
+        fixed = f"P({', '.join(x + ['c'])})"
+        after = f"∃{xs}. " + " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x, g)) + f" ∧ {fixed}"
+        value = f"P({', '.join(v + ['c'])})"
+        lemma(f"definable_fix{k}", [f"P/{k + 1}"], ["c"], ["hc: IsConstructible(c)", f"hp: Definable{k + 1}(P)"], f"Definable{k}([{xs}. {fixed}])",
+              f"take a {gs} assume h\n  obtain l n: IsMap(l, a) ∧ ∀s v. OPairIn(s, v, l) ↔ s ∈ a ∧ v = c by only h hc map_constant\n"
+              f"  have h1: IsSeparable([s. {whole}], a) by use hp(a, {', '.join(g + ['l'])}) only h n\n"
+              f"  have e: ∀s∈a. ({whole}) ↔ ({after})\n"
+              f"    {{ take s assume hs obtain {vs} hv: {read} by use has_values{k}(a, s, {', '.join(g)}) only hs h\n"
+              f"      have w: OPairIn(s, c, l) by only n hs\n"
+              f"      have r1: ({whole}) ↔ {value} by use read{k + 1}[P](a, s, {', '.join(g + ['l'] + v + ['c'])}) only w h hv n\n"
+              f"      have r2: ({after}) ↔ {value} by use read{k}[{xs}. {fixed}](a, s, {', '.join(g + v)}) only h hv\n      by prop only r1 r2 }}\n"
+              f"  by only h1 e separable_same[s. {whole}][s. {after}]")
     return "".join(out) + """
 lemma definable_in |- Definable2([x y. x ∈ y])
   take a g f assume h
