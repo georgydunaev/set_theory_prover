@@ -295,6 +295,11 @@ functional_analysis/minkowski | The Minkowski functional of a convex set
 functional_analysis/vector_topology | Topological vector spaces with a convex base
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
+functional_analysis/nets | Nets and continuity
+functional_analysis/dual_pairs | Dual pairs of vector spaces
+functional_analysis/countable_seminorms | The distance of countably many seminorms
+functional_analysis/metrizable_space | Metrizable locally convex spaces
+functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator

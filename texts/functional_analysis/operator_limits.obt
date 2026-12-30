@@ -80,12 +80,19 @@ Schema half_doubled (x y : Vec) : complex (fhalf Reals) *_C (inner x y +_C inner
     =_C complex 1_R *_C inner x y                            by fhalf_and_half Reals in Real
     =_C inner x y                                            by one_acts E x y ;
 
-Schema form_value_real (T : Operator E) (s : SymmetricOperator E T) (x : Vec) : complex (formValue E T x) =_C inner x (T x) :=
-  calc complex (fhalf Reals *_R Cross E x (T x))
-    =_C complex (fhalf Reals) *_C complex (Cross E x (T x))          by creal_mul E (fhalf Reals) (Cross E x (T x))
-    =_C complex (fhalf Reals) *_C (inner x (T x) +_C inner (T x) x)  by cross_real E x (T x)
-    =_C complex (fhalf Reals) *_C (inner x (T x) +_C inner x (T x))  by (s x) x
-    =_C inner x (T x)                                                by half_doubled E x (T x) ;
+# Half of 2 Re <x, z>. For z = A x with A symmetric it is <x, A x>.
+# Example: x = (1, 1) and z = (2, 3) in R^2: 5.
+abbrevTerm graphValue (x z : Vec) : Real := fhalf Reals *_R Cross E x z ;
+
+# <x, z> is real, so it is the graph value
+Schema graph_value_real (x z : Vec) (h : inner z x =_C inner x z) : complex (graphValue E x z) =_C inner x z :=
+  calc complex (fhalf Reals *_R Cross E x z)
+    =_C complex (fhalf Reals) *_C complex (Cross E x z)      by creal_mul E (fhalf Reals) (Cross E x z)
+    =_C complex (fhalf Reals) *_C (inner x z +_C inner z x)  by cross_real E x z
+    =_C complex (fhalf Reals) *_C (inner x z +_C inner x z)  by h
+    =_C inner x z                                            by half_doubled E x z ;
+
+Schema form_value_real (T : Operator E) (s : SymmetricOperator E T) (x : Vec) : complex (formValue E T x) =_C inner x (T x) := graph_value_real E x (T x) ((s x) x) ;
 
 Schema form_value_unique (T : Operator E) (s : SymmetricOperator E T) (x : Vec) (a : Real) (h : complex a =_C inner x (T x)) : formValue E T x =_R a :=
   creal_injective E (formValue E T x) a (calc complex (formValue E T x) =_C inner x (T x) by form_value_real E T s x =_C complex a by sym h) ;
