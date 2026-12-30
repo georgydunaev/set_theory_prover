@@ -226,7 +226,7 @@ open normed_signs K ;
 
 # On S the map D(x) gives F up to a quadratic remainder: |F(y) - F(x) - D(x)(y - x)| <= Q |y - x|^2 for all x and y in S.
 # Example: F(x) = x^2, D(x)(v) = 2 x v and Q = 1 on R, as the remainder is (y - x)^2.
-# Counterexample: F(x) = |x| on R, for all D and Q.
+# Counterexample: F(x) = |x| on R, for all D and Q, if D(0) is linear.
 abbrevFm QuadraticOn (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (Q : Scalar) :=
   (Forall (x : Vec E) (i : S x) (y : Vec E) (j : S y) ->
     |remainder K E E F x (D x) y|_E <= Q * (|y -_E x|_E * |y -_E x|_E)) ;

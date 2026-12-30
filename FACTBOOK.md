@@ -78,7 +78,7 @@ ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of t
 **ROCQ**, **LEAN3** and **LEAN4** (operator, 2026-12-17 and 2026-12-25) are the type theories of the proof assistants
 Rocq, Lean 3 and Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
 file (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`), which has instances of the scheme of inductive types,
-not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN3 and LEAN4 have no
+not the scheme. ROCQ has cumulative universes and no axioms. LEAN3 and LEAN4 have no
 cumulativity; they have definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
 quotients and three axioms. LEAN3 is the theory of Carneiro's thesis; LEAN4 is that of Lean 4.38, which has eta for
 structures, eliminates `Acc` only into propositions, and has no quotient that is a proposition. There is no `.mktd3` theory of these names, and no theorem of the MKTD systems
@@ -146,9 +146,9 @@ the classification). The system names are
 written once, `program/shared/libs/system_names.ML`.
 
 **MKTD1A and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
-global choice and Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
-notation and new principles of its own, listed and classified in `docs/reference/extensions.txt` (the
-Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
+global choice and Tarski's axiom of universes. The core includes its definition mechanisms, so also
+definitions such as the Dunaev pair (section 7; decision `mktd1/core`). To the core the project adds **extensions**: new
+principles of its own, listed and classified in `docs/reference/extensions.txt`. The letters recall Morse, Kelley, Tarski and Dunaev.
 Use MKTD1A or MKTD3 for the relevant system, and name both when a statement applies to both.
 The systems share a mathematical domain and differ in their primitive judgment.
 
@@ -210,20 +210,20 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
 `docs/reference/models/mktd1_model.tex`, section "Admissible structures"; decided 2026-11-30, GitLab #8124).
 - *Admissible structures.* An admissible structure is a model of the object-level axioms of the
   pedestal (classes, sets, membership) in which the reflective vocabulary has its literal meaning:
-  quotation, antiquotation, `eval`, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
+  quotation, antiquotation, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
   `Holds(W, S)` is true exactly when S holds in W (for 𝒯: follows in first-order logic from the
   axioms of 𝒯; for ℱ: is true in the structure).
 - *The intended model* M is one admissible structure, fixed but arbitrary, and ℱ = Th(M).
   Informally, M is the universe of classes the axioms are meant to describe. Mathematically
-  nothing depends on which admissible structure is fixed: soundness, once proved, says that
-  every derivable statement holds in all of them.
+  nothing depends on which admissible structure is fixed: soundness (below, with its
+  limits) says that every derivable statement holds in all of them.
 - *Assumed, not proved* (the **foundational assumption**): an admissible structure exists.
-  Expected, to be checked axiom by axiom: if κ is an inaccessible cardinal that is a limit of
+  The article argues on paper: if κ is an inaccessible cardinal that is a limit of
   inaccessible cardinals, the sets V_κ with the subsets of V_κ as classes form one. Then the
   assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
-- *To be proved on paper and reviewed:* soundness of every rule for every admissible structure
-  (#8334), and the existence claim above. Together they give relative consistency:
-  if ZFC with such a cardinal is consistent, the pedestal does not derive `(ℱ, [] ⊢ ⊥)`.
+- *Proved on paper, not yet reviewed by a second reader:* soundness for every admissible structure, for derivations in
+  the fragment L_R (#8334), and the existence claim above (`mktd1_model.tex`). Together they give relative consistency:
+  if ZFC with such a cardinal is consistent, no derivation in L_R derives `(ℱ, [] ⊢ ⊥)`.
 - *Limits of the claim:* Gödel II concerns self-consistency for a sufficiently strong,
   consistent, effectively axiomatised theory with an appropriate arithmetised provability
   predicate and derivability conditions. It does not forbid external consistency proofs or
@@ -353,7 +353,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   so a library cannot redefine, say, `ω := V`. The library uses their certificates (`def_omega_cert`, …).
 - Stratification: pedestal definitions accept only object-level formulas
   (`PedestalDefinitions.is_object_level_fm0`). This rejects the nodes `TpHolds`, `TpFFI`, `TpIFV`,
-  `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`. Class comprehension, global choice
+  `TpCtxIFV`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`. Class comprehension, global choice
   and the class choice axiom are closed statements `∀(𝛗 : Fm). …` (PLAN 9, #8239); `ForaL`
   instantiates `𝛗` only by a variable or a quoted formula that `is_schematic_level_fm0` accepts,
   which rejects the same nodes except `⟦v⟧` for a variable `v`. So the
@@ -407,7 +407,7 @@ is built, so its premises and its conclusion are all syntactic sorts: `Class.Exp
 Class.Expression)`. The semantic type of the same symbol is a separate statement over `Class`,
 `Bool`, `Type` (e.g. `∈ : Class × Class → Bool`). A rule never mixes the two levels, except the
 rules whose purpose is to change the level by exactly one: quotation `‹𝛗› : Fm.Expression` for `𝛗 : Fm`,
-and antiquotation and `eval` (`Fm.Expression` to `Fm`). Typing rules of MKTD3 (`t : A`) are judgements, not grammar.
+and antiquotation (`Fm.Expression` to `Fm`). Typing rules of MKTD3 (`t : A`) are judgements, not grammar.
 
 **A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι ε λ Π Σ`,
 in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the scope are occurrences,
@@ -433,7 +433,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   the formula it stands for. Likewise `(X : Class)` and `[X @ Class.Expression]`.
 - **Stratum of a formula**: whether it speaks only about classes. Stratum 0, the
   **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,
-  `Enc`, `eval`, antiquotation. A formula that contains one of them is **reflective**: it speaks
+  `Enc`, antiquotation. A formula that contains one of them is **reflective**: it speaks
   about syntax or derivability. Every formula, object-level or reflective, has metalevel 1. The
   same holds for class terms (`Class₀`). Definitions take only stratum 0 (section 3).
   Instances of comprehension and of quantifiers over an object-level formula may also contain
@@ -573,8 +573,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 - The two model articles describe intended interpretations and explicit
   departures. Their carrier assignments, passing pedestal checks and finite
   tests are not a completed soundness or relative-consistency proof.
-  Reflective semantic well-foundedness for MKTD1A remains a separate obligation
-  (#8161). For MKTD3 the article gives, on paper, the check of every postulate of
+  For MKTD1A the proof on paper covers only derivations in the fragment L_R, to which the pedestal
+  restricts the parameters of rules (#8161, #8260). For MKTD3 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
   for the rules of its reference calculus (#8155); that the type checker implements exactly those rules is
   not proved.

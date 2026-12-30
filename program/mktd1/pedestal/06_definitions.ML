@@ -85,7 +85,7 @@ sig
   (* the free variables of sorts Fm, Class.Expression, Ctx and Theory of a statement; raises
      PedestalDefinitionError outside the fragment admitted by Omnis and Credo (#8239) *)
   val free_codes_stmt : Stmt.Expression -> Variable list
-  (* restriction R on let, explicit substitution and eval (fragment L_R, #8260); raise
+  (* restriction R on let and explicit substitution (fragment L_R, #8260); raise
      PedestalDefinitionError outside L_R *)
   val lr_fm : Truth.Expression -> unit
   val lr_cl : Class.Expression -> unit
@@ -267,7 +267,7 @@ struct
           free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
       | ESubst (ct, va, b) => free_vars_lo bound va @ free_vars_class (bind_value va b bound) ct
       | ELet (ct, va, b) => free_vars_lo bound va @ free_vars_class (bind_value va b bound) ct
-      (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
+      (* [WHY] #8112: a variable directly under an antiquotation, or free in a
          quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
       | EAnti u => free_vars_ccode bound u
       | _ => []
@@ -368,7 +368,7 @@ struct
      variables of sorts Fm, Class.Expression, Ctx and Theory. It fails for the sorts Variable and
      Type: a step may use that a generic name differs from another name. This traversal is a
      whitelist. It returns the free variables of the four sorts and raises an error for a free
-     variable of sort Variable or Type, for a node whose variables it cannot see (eval, a computed
+     variable of sort Variable or Type, for a node whose variables it cannot see (a computed
      antiquotation, FV, Enc, FFI, IFV, ...), and for one name used at two sorts: an EVar carries
      no sort, so a binder of that name would bind both uses. env lists the binders with their
      types, uses the free occurrences with their sorts; TClass stands for all object sorts. *)

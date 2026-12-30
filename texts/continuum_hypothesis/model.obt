@@ -13,5 +13,5 @@ Thm choice_holds_in_l : (Choice_in (x. (IsConstructible x)))
 
 Thm continuum_holds_in_l : (CH_in (x. (IsConstructible x))) := (continuum_from_l_in_l constructible_in_l) ;
 
-# the definition of Choice is the axiom of choice; the only use of an axiom beyond ZF in this folder
+# the definition of Choice is the axiom of choice; the only use of choice in this folder (model_with_tarski.obt uses tarski)
 Thm choice_is_the_axiom : Choice := choice ;

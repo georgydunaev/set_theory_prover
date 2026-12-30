@@ -446,13 +446,13 @@ Schema class_field (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (h :
 
 # s > 0, Q >= 0, and on the open ball of radius s around a the remainder of F is at most Q |y - x|^2.
 # Example: F(x) = x^3, D(x)(v) = 3 x^2 v, a = 0, s = 1 and Q = 3, as the remainder is (y - x)^2 (y + 2 x).
-# Counterexample: F(x) = |x| on R with a = 0, for all D, s and Q.
+# Counterexample: F(x) = |x| on R with a = 0, for all D, s and Q, if D(0) is linear.
 abbrevFm QuadraticBall (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) (s Q : Scalar) :=
   Both (0 < s) (Both (0 <= Q) (QuadraticOn K E F D (normBall K E a s) Q)) ;
 
 # There are a ball around a and a number Q with the property QuadraticBall.
 # Example: F(x) = x^3 with D(x)(v) = 3 x^2 v, at each a.
-# Counterexample: F(x) = |x| on R at a = 0, for each D.
+# Counterexample: F(x) = |x| on R at a = 0, for each D with D(0) linear.
 abbrevFm HasQuadraticBall (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E E) (a : Vec E) :=
   (Exists (s Q : Scalar) * QuadraticBall K E F D a s Q) ;
 Schema center_pair_within (E : NormedSpace K) (W : Sets (Vec E)) (a : Vec E) (r : Scalar) (p : 0 < r)

@@ -387,7 +387,7 @@ struct
      2. a Proved statement is exactly the entry formula (by construction of proof_of);
      3. every axiom, definition and inference rule has a proof term;
      4. every name in the tables above is an index entry (no misspelt row);
-     5. the registry and the displayed sections (types/order_sec1-5.txt) list the same entries;
+     5. the registry and the displayed sections (order_sec1.txt to order_sec5.txt) list the same entries;
      6. a name starts with the prefix of its kind (Axm, Def, Thm, Rul, Stm);
      7. the kind agrees with the proof: a rule entry has a rule proof with at least one premise;
         an axiom or definition entry has either a proof that uses that entry alone or a rule proof

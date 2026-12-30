@@ -8,7 +8,7 @@
    - the sort is an index (Tm : Srt -> Type), so one parameter replaces the 12;
    - "expre" is the sort former SExpr, so Fm = Truth_Expre sion expre sion is Tm (SExpr SFm), and
      the metalevel of a sort is the number of SExpr in it (lvl);
-   - the "sion" constructors (EVar, EAnti, EEval, ESubst, ELet, EIf, ELOS) exist once, for every sort;
+   - the "sion" constructors (EVar, EAnti, ESubst, ELet, EIf, ELOS) exist once, for every sort;
    - families that SML instantiates once per metalevel (Prf_p, Large_Obj_p, Small_Obj_p, the typed
      binder) have constructors quantified over the level n, with sorts up n S;
    - small and large types share the type constructors through ColKind;
@@ -57,7 +57,6 @@ Inductive Tm : Srt -> Type :=
   (* sion: variables and delayed computations, at every sort *)
   | EVar {s : Srt} (x : Name) : Tm s
   | EAnti {s : Srt} (e : Tm (SExpr s)) : Tm s
-  | EEval {s : Srt} (e : Tm (SExpr s)) : Tm s
   | ESubst {s : Srt} (e : Tm s) (t : Tm SLO) (x : Tm SVar) : Tm s  (* e(|t/x|) *)
   | ELet {s : Srt} (e : Tm s) (t : Tm SLO) (x : Tm SVar) : Tm s  (* let x = t in e *)
   | EIf {s : Srt} (c : Tm SFm) (a : Tm s) (b : Tm s) : Tm s
@@ -231,7 +230,6 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   match t with
   | EVar x => String.eqb needle x
   | EAnti e => occurs needle e
-  | EEval e => occurs needle e
   | ESubst e t x => orb (occurs needle e) (orb (occurs needle t) (occurs needle x))
   | ELet e t x => orb (occurs needle e) (orb (occurs needle t) (occurs needle x))
   | EIf c a b => orb (occurs needle c) (orb (occurs needle a) (occurs needle b))

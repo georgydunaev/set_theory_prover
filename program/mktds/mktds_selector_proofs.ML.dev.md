@@ -169,7 +169,7 @@ used: the model gives a truth value to every set.
   on such a pair gives the parts of the quotation and of the code together.
 - `provesCodeRules(d)`: d proves the clauses of the least classes `NotFreeIn` and `FreeForIn` and the facts about bits. `[WHY]` Only for
   quotations, because a class theory proves them only for terms that denote sets.
-- That the coded theory MKTDS proves these formulas is not shown; it is not coded yet (issue #39, item 7).
+- That the coded theory MKTDS (`mktds_coded_mktds.ML.dev.md`) proves these formulas is not shown.
 - The negation is a ⟶ ⊥ (`code_neg`), as everywhere here. So "x and y are different" is not coded with the symbol `Not` as the pedestal would.
 - `[WHY]` `not_free_parts` and `free_for_parts` are needed because the least classes only say how a code gets in, not what its parts are.
 - `verified condition` gives the theorem for one condition without metavariables; the test compares its formula with the code by the pedestal.
