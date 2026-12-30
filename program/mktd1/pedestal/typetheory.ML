@@ -1452,6 +1452,28 @@ signature Type_Base = Type_Base_1;
 
 
 
+(* [WHY] SOUNDNESS (#334): some functions that decide side conditions are used before the file that
+   defines them. An open reference for such a function could be assigned by any later program, which
+   then proves Bot. So the reference is hidden: [later what default] gives a function that reads it
+   and one that assigns it, and the second refuses after [finish], the last line of 07_theorems.ML.
+   References that only choose how something is printed stay open (dStr_ref, for the page generator).
+   tests/open_references.ML lists every reference that a loaded pedestal leaves open. *)
+structure PedestalLoading :>
+sig
+  val later : string -> 'a -> (unit -> 'a) * ('a -> unit)
+  val finish : unit -> unit
+end =
+struct
+  val finished = ref false;
+  fun finish () = finished := true;
+  fun later what default =
+    let val r = ref default
+    in (fn () => !r,
+        fn f => if !finished then raise Fail (what ^ " can be defined only while the pedestal is loading")
+                else r := f)
+    end;
+end;
+
 (** blank type functions **)
 
 fun blank_dStr (nm:string) : 'dStr_state -> 'a -> string =
@@ -1480,19 +1502,17 @@ struct
     ref (blank_dStr sName);
   fun dStr dsz ah = !dStr_ref dsz ah;
 
-  val isFree_ref : (isFree_state -> t -> bool) ref =
-    ref blank_isFree;
-  fun isFree ifz ah = !isFree_ref ifz ah;
+  val (theIsFree : unit -> isFree_state -> t -> bool, setIsFree) =
+    PedestalLoading.later (sName ^ ".isFree") blank_isFree;
+  fun isFree ifz ah = theIsFree () ifz ah;
 
-  val simSubst_ref : (simSubst_state -> t -> t option) ref =
-    ref blank_simSubst;
-  fun simSubst ssz ah = !simSubst_ref ssz ah;
+  val (theSimSubst : unit -> simSubst_state -> t -> t option, setSimSubst) =
+    PedestalLoading.later (sName ^ ".simSubst") blank_simSubst;
+  fun simSubst ssz ah = theSimSubst () ssz ah;
 
   (*Truth_Expression_Expression_subst va Nat.zero x tA*)
 
-  val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
-    ref (fn a1 => (fn a2 => (a1=a2)));
-  fun eq  a1 a2 = !eq_ref  a1 a2;
+  fun eq (a1 : t) (a2 : t) = (a1 = a2);
 
   (*(A_simSubst : simSubst_state -> ''a -> ''a option)*)
 

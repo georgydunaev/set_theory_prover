@@ -1540,8 +1540,8 @@ end;
 
 (* [WHY] PLAN_9 step 3 (#8236): 04_subst.ML splices only quotations of object-level formulas
    and class terms. *)
-val _ = fm_code_splice_ok_ref := PedestalDefinitions.is_schematic_level_fm0;
-val _ = class_code_splice_ok_ref := PedestalDefinitions.is_object_level_class0;
+val _ = set_fm_code_splice_ok PedestalDefinitions.is_schematic_level_fm0;
+val _ = set_class_code_splice_ok PedestalDefinitions.is_object_level_class0;
 
 (* Core foundational certificates registered at pedestal load time so SetDef, SubDef, EqDef, and PowClassDef
    work immediately via PPedestalDef_prf in 07_theorems.ML and 09_entries.ML before types/ is loaded: *)

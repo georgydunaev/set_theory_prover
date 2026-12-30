@@ -11,9 +11,8 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
 
-(* [WHY] The generated syntax modules expose mutable eq_ref hooks. Pedestal
-   equality must use immutable structural comparison: changing a presentation
-   hook must never turn Top and Bot into equal premises (MP/Cut/DisjL). *)
+(* [WHY] Structural comparison, which nothing can replace: Top and Bot must never become equal
+   premises (MP/Cut/DisjL). *)
 fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
 
 (* D6: contexts are compared as sets (04_subst.ML, ctx_list_same_set). *)
