@@ -2264,10 +2264,10 @@ A context derives the disjunction of the list with the one formula p if and only
 If every formula in the list l is in the list k, then a context that derives the disjunction of l derives the disjunction of k. So the order and the repetitions of the members do not matter for derivability.
 
 @ thm_code_of_written_conjunction
-If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹𝛗 ∧ 𝛙› is ListConjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
+If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹⟦𝛗⟧ ∧ ⟦𝛙⟧› is ListConjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
 
 @ thm_code_of_written_disjunction
-If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹𝛗 ∨ 𝛙› is ListDisjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
+If the codes of 𝛗 and 𝛙 are codes of formulas, then the code of the formula ‹⟦𝛗⟧ ∨ ⟦𝛙⟧› is ListDisjunctionCode of the list of the codes of 𝛗 and 𝛙. The proof is the same for every other written length. A statement of ℱ only.
 
 @ def_empty_set_code
 The code of the term that denotes the empty set.
