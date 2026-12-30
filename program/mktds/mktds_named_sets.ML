@@ -13,7 +13,6 @@ struct
     open E.Numbers
     val zero = A.pa_zero
     val one = succ zero
-    fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     open MKTDSArithmeticDivisibility MKTDSArithmeticSets
   in
     (* each finite set of numerals has such numbers. For i = 0, 1, ... the number a is the product of the moduli of the members

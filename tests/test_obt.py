@@ -486,7 +486,18 @@ class TestRocqAndLean(unittest.TestCase):
                     self.assertIn(f"\\code{{{symbol}}}", article)
 
 
-class TestHoTT(unittest.TestCase):
+class CasesAfterText:
+    """CASES is checked after `text`, the text of a theory file: name -> (type and term, is it accepted)."""
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
+class TestHoTT(CasesAfterText, unittest.TestCase):
     """program/obt/hott.obt: univalence is its only axiom, and function extensionality is proved from it."""
 
     PATH = "(Pi (A : (U 0)) -> (Pi (a : A) -> (Pi (p : (Id A a a)) -> (Id (Id A a a) p (refl a)))))"
@@ -528,13 +539,6 @@ class TestHoTT(unittest.TestCase):
         refused = [b["block"] for b in blocks if b["problem"]]
         self.assertEqual(refused, ["post_equiv", "functions_to_contractible", "funext"])
 
-    def test_cases(self):
-        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
-        problems = {b["block"]: b["problem"] for b in blocks}
-        for k, (_, accepted) in self.CASES.items():
-            with self.subTest(k):
-                self.assertEqual(problems[k] is None, accepted, problems[k])
-
 
 class TestDIHoTT(unittest.TestCase):
     """program/obt/dihott.obt: HoTT with a directed interval; excluded middle contradicts it."""
@@ -572,7 +576,7 @@ Thm absurd : Empty
         self.assertEqual(self.problems(self.text + self.ONE_EDGE_FROM_EVERY_POINT), {})
 
 
-class TestAnTT(unittest.TestCase):
+class TestAnTT(CasesAfterText, unittest.TestCase):
     """program/obt/antt.obt: paths are lines, and neither function extensionality nor ua needs an axiom."""
 
     CASES = {
@@ -612,15 +616,8 @@ class TestAnTT(unittest.TestCase):
         self.assertEqual([kinds.get("funext"), kinds.get("ua_beta")], ["theorem", "theorem"])
         self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
 
-    def test_cases(self):
-        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
-        problems = {b["block"]: b["problem"] for b in blocks}
-        for k, (_, accepted) in self.CASES.items():
-            with self.subTest(k):
-                self.assertEqual(problems[k] is None, accepted, problems[k])
 
-
-class TestHiObTT(unittest.TestCase):
+class TestHiObTT(CasesAfterText, unittest.TestCase):
     """program/obt/hiobtt.obt: equality computes by the form of the type; path induction and ua are no axioms."""
 
     CASES = {
@@ -678,15 +675,8 @@ class TestHiObTT(unittest.TestCase):
         self.assertEqual([kinds.get("funext"), kinds.get("J_refl"), kinds.get("ua_beta")], ["theorem"] * 3)
         self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
 
-    def test_cases(self):
-        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
-        problems = {b["block"]: b["problem"] for b in blocks}
-        for k, (_, accepted) in self.CASES.items():
-            with self.subTest(k):
-                self.assertEqual(problems[k] is None, accepted, problems[k])
 
-
-class TestCuAgda(unittest.TestCase):
+class TestCuAgda(CasesAfterText, unittest.TestCase):
     """program/obt/cuagda.obt: paths are lines, transp and hcomp compute, and ua comes from Glue types."""
 
     CASES = {
@@ -732,13 +722,6 @@ class TestCuAgda(unittest.TestCase):
         kinds = {b["block"]: b["kind"] for b in blocks}
         self.assertEqual([kinds.get("funExt"), kinds.get("J_refl"), kinds.get("ua_beta")], ["theorem"] * 3)
         self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
-
-    def test_cases(self):
-        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
-        problems = {b["block"]: b["problem"] for b in blocks}
-        for k, (_, accepted) in self.CASES.items():
-            with self.subTest(k):
-                self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
 class TestIsabelle(unittest.TestCase):

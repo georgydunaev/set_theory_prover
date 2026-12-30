@@ -8,33 +8,21 @@ relations, strict well-orderings, and initial segments with Dunaev Tagged Ordere
 """
 
 import os
-import subprocess
 import sys
 import unittest
 
-REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
-sys.path.insert(0, os.path.join(REPO_DIR, "tests"))
-import run_ml_safe
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nbg_library  # noqa: E402
 
 
 class TestNBGOrders(unittest.TestCase):
     def test_orders_in_polyml(self):
-        poly_bin = run_ml_safe.get_poly_bin()
-        self.assertIsNotNone(poly_bin, "Poly/ML binary not found")
-        sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_orders.ML')}";
-        open ProofExpressions;
-        open ProofExpressionTactics;
+        nbg_library.run(self, [
+            "mktd3/library/nbg_functions.ML",
+            "mktd3/library/nbg_relational_algebra.ML",
+            "mktd3/library/nbg_function_spaces.ML",
+            "mktd3/library/nbg_quotients.ML",
+            "mktd3/library/nbg_orders.ML"], """
         open NBGFunctions;
         open NBGRelationalAlgebra;
         open NBGFunctionSpaces;
@@ -104,23 +92,7 @@ class TestNBGOrders(unittest.TestCase):
         val wf = isWellFoundedOn (FVar "A", FVar "R");
         val wo = isWellOrderOn (FVar "A", FVar "R");
         val init_seg = mkInitialSegment (FVar "A", FVar "R", FVar "a0");
-
-        val _ = print "NBG_ORDERS_VERIFIED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
-        """
-        env = os.environ.copy()
-        env["LD_LIBRARY_PATH"] = "/tmp/polyml_extracted/usr/lib/x86_64-linux-gnu:" + env.get("LD_LIBRARY_PATH", "")
-        res = subprocess.run(
-            [poly_bin, "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100,
-            cwd=REPO_DIR,
-            env=env,
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_ORDERS_VERIFIED_OK", res.stdout)
+        """)
 
 
 if __name__ == "__main__":

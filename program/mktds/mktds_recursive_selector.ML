@@ -21,7 +21,7 @@ struct
     fun tree_of h = allInE T.numerals_are_trees h
     val closed = E.closed_numeral
     val quotation = Pr.quotation
-    val quotation_closed = fn h => MKTDSExtensionTrees.closed_number (MKTDSExtensionTrees.quotation_number h)
+    val quotation_closed = MKTDSExtensionTrees.quotation_closed
     open MKTDSQuotationSizes MKTDSLeastProofBounds
   in
     (* ---- the least proof ---- *)

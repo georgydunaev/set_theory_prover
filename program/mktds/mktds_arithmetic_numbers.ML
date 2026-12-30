@@ -20,7 +20,6 @@ struct
     val [vk, vl, vm, vn, vw] = List.map Var [k, l, m, n, w]
     open E.Numbers
     val p0 = A.pa_zero
-    fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     val hc = N.hc
     val absurd = N.absurd
   in

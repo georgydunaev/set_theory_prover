@@ -30,17 +30,11 @@ class TestAnsiiParser(unittest.TestCase):
         self.assertIn("signature ANSII_PARSER", text)
         self.assertIn("structure AnsiiParser :> ANSII_PARSER", text)
 
-    def test_whitespace_padded_in_and_notin_in_generators_and_parser(self):
+    def test_whitespace_padded_in_and_notin_in_parser(self):
         with open(ANSII_PARSER_ML, "r", encoding="utf-8") as f:
             parser_src = f.read()
         self.assertIn('" in "', parser_src)
         self.assertIn('" notin "', parser_src)
-
-        html_gen = os.path.join(PROGRAM_DIR, "mktd1/site/mktd1_linked_text.ML")
-        with open(html_gen, "r", encoding="utf-8") as f:
-            html_src = f.read()
-        self.assertIn('" in "', html_src)
-        self.assertIn('" notin "', html_src)
 
     def test_polyml_ansii_lexer_parser_and_alpha_roundtrip(self):
         sml_script = r"""
@@ -59,6 +53,9 @@ fun assertTrue (name: string) (cond: bool) : unit =
 (* 1. Strip ANSI escape sequences and tokenize whitespace-delimited in / notin vs identifiers *)
 val colored = "\027[0;91m(x in isIndClass)\027[0m /\\ (y notin Inter(A))";
 val stripped = AnsiiParser.stripAnsi colored;
+(* the two orders by cardinality have different ASCII forms, here and on the pages, which read the same table *)
+val _ = assertTrue "ASCII forms of the orders"
+          (AnsiiParser.unicodeToAnsii ("a" ^ g_precedes ^ "b" ^ g_precedes_or_equal_to ^ "c") = "a < b <= c");
 val _ = assertTrue "stripAnsi removes escape sequences" (stripped = "(x in isIndClass) /\\ (y notin Inter(A))");
 
 val toks = AnsiiParser.tokenize "forall(x:Class), (x in injective) -> (x notin iota(y, (y = x)))";
