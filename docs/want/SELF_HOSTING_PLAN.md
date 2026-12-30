@@ -29,7 +29,22 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    - It stays an experiment (operator, 2026-12-23): clarity counts more here than speed. To become the extractor it would have
      to be written in `program/obt/obt_type_checker.obt` too, or the fixpoint of step 4 is lost.
 
+6. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
+
    Separate: CakeML as the target (#8523), a termination checker as an external tool (#8524).
+
+## The proof checkers of the provers
+
+Each prover gets a checker in `program/obt/checkers/`: a theory file that states the language, the axioms and the rules, and is a program
+that reads recorded proofs and prints the theorems. The SML provers stay as they are, as the reference and as the place where proofs are
+found. A checker is done when it accepts every recorded theorem of its system, prints the same statements as the prover, and
+refuses broken proofs; a differential test with random steps compares the rules one by one.
+
+| System | State |
+|---|---|
+| BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds |
+| MKTD3 | next |
+| MKTD1A | after MKTD3 |
 
 ## The route through ODL (proposal of 2026-12-03)
 

@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import check_base_in_obt as base  # noqa: E402
@@ -50,6 +51,11 @@ class TestBaseChecker(unittest.TestCase):
     def printed(self, proofs):
         return base.check(self.program, proofs)
 
+    def each(self, proofs):
+        """What is printed for each proof. [WHY] Threads: a program made by Poly/ML waits 0.4 seconds before it ends."""
+        with ThreadPoolExecutor(16) as pool:
+            return list(pool.map(self.printed, proofs))
+
     def test_all_theorems(self):
         printed, expected = self.printed(self.text("proofs.txt")), self.text("theorems.txt")
         self.assertIn("\nrussell_class_is_proper : ", expected)
@@ -65,14 +71,13 @@ class TestBaseChecker(unittest.TestCase):
         self.assertGreater(len(bad), 100)
         # one run for all that are accepted; a run ends at the first proof that is refused
         self.assertEqual(self.printed("\n".join(w for w, _ in good)).splitlines(), [line for _, line in good] + ["end"])
-        for words, _ in bad:
+        for (words, _), printed in zip(bad, self.each(w for w, _ in bad)):
             with self.subTest(words):
-                self.assertRegex(self.printed(words), r"\Aerror: ")
+                self.assertRegex(printed, r"\Aerror: ")
 
     def test_refused(self):
-        for what, proof, message in REFUSED:
+        for (what, _, message), printed in zip(REFUSED, self.each(proof for _, proof, _ in REFUSED)):
             with self.subTest(what):
-                printed = self.printed(proof)
                 self.assertRegex(printed, r"\Aerror: ")
                 self.assertIn(message, printed)
 
@@ -83,11 +88,10 @@ class TestBaseChecker(unittest.TestCase):
         self.assertEqual(self.printed("".join(lines[:end + 1])).splitlines(), expected[:end + 1] + ["end"])
         words = "".join(lines[:end + 1]).split()
         # a proof without one of its rules does not prove the same theorems
-        for i in [i for i, w in enumerate(words) if w in ("impE", "impI", "allI", "instTerm", "instMeta")][::11]:
+        rules = [i for i, w in enumerate(words) if w in ("impE", "impI", "allI", "instTerm", "instMeta")][::11]
+        for i, printed in zip(rules, self.each(" ".join(words[:i] + words[i + 1:]) for i in rules)):
             with self.subTest(i):
-                printed = self.printed(" ".join(words[:i] + words[i + 1:])).splitlines()
-                self.assertNotEqual(printed, expected[:end + 1] + ["end"])
-                self.assertRegex(printed[-1], "error: ")
+                self.assertRegex(printed.splitlines()[-1], "error: ")
 
 
 if __name__ == "__main__":
