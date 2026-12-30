@@ -63,6 +63,10 @@ class LibraryOutlines(unittest.TestCase):
         self.assertNotIn("# Defining", one)
         self.assertIn('href="../texts/base/pairs.html#L14" data-last="L14"', one)
         self.assertIn('href="#Same"', one)
+        # the page names the files of another library at its beginning, each section the files that it uses
+        line = 'use &quot;<a href="../texts/base/pairs.html">../base/pairs.obt</a>&quot;;'
+        self.assertEqual((one.count("use &quot;"), two.count(line)), (1, 2))
+        self.assertLess(two.index(line), two.index("Chapter"))
         # the sign of an operation leads to it and names the structure; its definition and a use without a sign show the name
         self.assertIn('<a href="#scaled" class="sym-link" title="a number times a vector of E">⋅</a>', one)
         self.assertIn("(c ⋅ (c ⋅ x)) = x", re.sub(r"<[^>]+>", "", one))
