@@ -43,4 +43,23 @@ in
     (case lookup "axm_extensionality" of
        SOME {kind = RecordedAxiom, href, ...} => href = recordPage "axm_extensionality"
      | _ => false)
+  (* GitHub #349: a quantifier over predicates on classes, hidden in the body of a definition (Leib), and a definition
+     that uses this one (Uses). Both have a type that MKTD2 allows. *)
+  local
+    open DependentSyntax DependentDefinitions
+    val c = Var "%1" and d = Var "%2"
+    val leib = Pi ("P", Pi ("w", TClass, TProp), Pi ("h", App (Var "P", c), App (Var "P", d)))
+    val ctx = List.foldl (fn (x, g) => DependentTypeChecker.define g x) VerifiedTheorems.globalTheoremContext
+                [DefPred ("LeibTest", 2, leib),
+                 DefPred ("UsesLeibTest", 1, App (App (Const "LeibTest", c), c)),
+                 DefPred ("PlainTest", 2, Pi ("z", TClass, Pi ("h", App (App (Const "In", Var "z"), c), App (App (Const "In", Var "z"), d))))]
+    val fault = MKTD2Classification.constantFault
+  in
+    val _ = List.app (fn n => check (n ^ ": its type alone is allowed")
+              (case MKTD2Classification.classifyConstant (DependentTypeChecker.infer ctx (Const n)) of
+                 MKTD2Classification.NotStrict _ => false | _ => true)) ["LeibTest", "UsesLeibTest", "PlainTest"]
+    val _ = check "a definition that quantifies over predicates is outside MKTD2" (isSome (fault "LeibTest"))
+    val _ = check "so is a definition that uses it" (isSome (fault "UsesLeibTest"))
+    val _ = check "an ordinary definition is in MKTD2" (fault "PlainTest" = NONE)
+  end
 end;
