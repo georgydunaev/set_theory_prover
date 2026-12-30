@@ -18,9 +18,13 @@
 # sets f_a(W and U_a) are open in E for all a.
 use "chart.obt";
 
-# f(W and U), a set of points of E, and the set of the points of U that f sends into Z, a set of points of M
+# The set f(W and U) of points of E, for the chart c with the map f from U to V: the images of the points of W that lie in the chart domain U.
+# Example: The chart (x, y) to x of the upper half of the circle, and W the right half, x > 0: the image is the interval from 0 to 1.
 abbrevTerm chartImage (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (W : (Sets M)) : (Sets (pt E)) :=
   (fn (e : (pt E)) => (Exists (s : (Part M (domainOf c))) * (Both (W (fst s)) (Id (pt E) (fst ((mapOf c) s)) e)))) ;
+
+# The set of the points of U that f sends into Z, a set of points of E.
+# Example: The chart (x, y) to x of the upper half of the circle and Z the numbers above 0: the quarter of the circle with x > 0 and y > 0.
 abbrevTerm chartPreimage (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (Z : (Sets (pt E))) : (Sets M) :=
   (fn (m : M) => (Exists (h : ((domainOf c) m)) * (Z (fst ((mapOf c) (part M (domainOf c) m h)))))) ;
 
@@ -61,12 +65,18 @@ Schema image_inverse (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace)
 
 # ---- the change of charts from f : U -> V to f' : U' -> V' ----
 
-# the point of W that f sends to t, for t in f(W and U)
+# The point of W that f sends to t, for a point t of the image f(W and U). It is g(t), together with a proof that it lies in W; irr says that two proofs
+# of a proposition are equal.
+# Example: For the chart (x, y) to x of the upper half of the circle, W the right half and t = 0.6, it is the point (0.6, 0.8).
 abbrevTerm overlapPoint (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (W : (Sets M))
     (t : (Points E (chartImage M E c W))) : (Part M W) :=
   (part M W (fst ((inverseOf c) (point E (codomainOf c) (fst t) (image_in_codomain M E c W (fst t) (snd t)))))
     (image_inverse irr M E c W (point E (codomainOf c) (fst t) (image_in_codomain M E c W (fst t) (snd t))) (snd t))) ;
 
+# The change from the chart c to the chart d is continuous: the map f' after g, on the set f(U' and U), where f, g belong to c and U', f' to d.
+# Example: The charts (x, y) to x on the upper half and (x, y) to y on the right half of the circle: the change is x to sqrt(1 - x^2), from 0 < x < 1.
+# Counterexample: M = R with the identity as one chart, and as the other the map that exchanges 0 and 1 and keeps all other numbers: the change is not
+# continuous at 0.
 abbrevFm TransitionContinuous (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E))
     (d : (Chart M E)) :=
   (Continuous (subspace E (chartImage M E c (domainOf d))) E
@@ -103,7 +113,10 @@ Schema transition_open (irr : ProofIrrelevance) (M : (LargeType 0)) (E : TopSpac
 
 # ---- the topology of M ----
 
-# W is open if the sets f_a(W and U_a) are open
+# The topology that the charts give to the set M, as the set of its open sets: W is open if f_a(W and U_a) is open in E for every index a.
+# Example: One chart, the identity of R: these are the usual open sets of R.
+# Counterexample: One chart, the map that exchanges 0 and 1 and keeps all other numbers: the interval from -1/2 to 1/2 is not open, because its image
+# contains 1 and no other number near 1.
 abbrevTerm chartOpens (M : (LargeType 0)) (E : TopSpace) (A : type) (c(a : A) : (Chart M E)) : (Sets (Sets M)) :=
   (fn (W : (Sets M)) => (Forall (a : A) -> (Open E (chartImage M E (c a) W)))) ;
 
@@ -176,7 +189,10 @@ Schema chart_inverse_continuous (irr : ProofIrrelevance) (M : (LargeType 0)) (E 
           (chart_inverse_value M E (c b) t)))
         (t. h. (image_inverse irr M E (c b) W t h)))))) ;
 
-# the U_a are open and the f_a are homeomorphisms, for the topology O of M
+# The topology of M with the open sets O fits the charts c(a): every chart domain U_a is open, and every f_a is a homeomorphism from U_a to V_a. laws is
+# the proof that O is a topology.
+# Example: The usual topology of the sphere and the projections from its two poles.
+# Counterexample: The topology in which every set is open, for M = R and the identity as the only chart: the identity is not a homeomorphism to R.
 abbrevFm FitsCharts (M : (LargeType 0)) (O : (Sets (Sets M))) (laws : (IsTopology M O)) (E : TopSpace) (A : type) (c(a : A) : (Chart M E)) :=
   (Forall (a : A) -> (Both (O (domainOf (c a))) (Homeomorphism (subspace (mkTopSpace M O laws) (domainOf (c a))) (subspace E (codomainOf (c a))) (mapOf (c a)) (inverseOf (c a))))) ;
 
@@ -237,13 +253,21 @@ Schema chart_open_in_fitting (irr : ProofIrrelevance) (M : (LargeType 0)) (E : T
 
 # ---- Theorem 1.1.10 and Proposition 1.1.13 ----
 
+# The two topologies O and O' of M have the same open sets.
+# Example: The topologies of R^2 that come from discs and from squares.
+# Counterexample: The usual topology of R, and the one in which every set is open.
 abbrevFm SameOpens (M : (LargeType 0)) (O : (Sets (Sets M))) (O' : (Sets (Sets M))) := (Forall (W : (Sets M)) -> (Iff (O W) (O' W))) ;
-# O fits the charts, and every topology that fits them has the same open sets
+
+# The topology O fits the charts c(a), and every topology of M that fits them has the same open sets as O. This is the conclusion of Theorem 1.1.10.
+# Example: The usual topology of the sphere, for the projections from its two poles.
+# Counterexample: If the chart domains do not cover M, it fails in general: M = R^2 and no chart at all, where every topology fits.
 abbrevFm UniqueFitting (M : (LargeType 0)) (O : (Sets (Sets M))) (laws : (IsTopology M O)) (E : TopSpace) (A : type) (c(a : A) : (Chart M E)) :=
   (Both (FitsCharts M O laws E A c)
     (Forall (O' : (Sets (Sets M))) -> (Forall (laws' : (IsTopology M O')) -> (Forall (fit : (FitsCharts M O' laws' E A c)) -> (SameOpens M O' O))))) ;
 
-# any two points lie in a common U_a
+# Any two points p and q of M lie in a common set U_a. This is a premise of Proposition 1.1.13, which says that M is a Hausdorff space.
+# Example: The sphere with the projections from all its points: a point different from p and q exists.
+# Counterexample: The sphere with the projections from the two poles only: no domain contains both poles.
 abbrevFm CommonDomains (M : (LargeType 0)) (A : type) (U(a : A) : (Sets M)) :=
   (Forall (p : M) -> (Forall (q : M) -> (Exists (a : A) * (Both ((U a) p) ((U a) q))))) ;
 

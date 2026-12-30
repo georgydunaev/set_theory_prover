@@ -21,19 +21,38 @@ use "chart_topology.obt";
 
 # ---- one map in one pair of charts ----
 
+# A map from the points of U, a set of points of M, to the normed space E: a chart seen as a map with values in E. That it is one-to-one is not part of
+# it.
+# Example: The angle on the circle without (1, 0), with E = R.
 abbrevTerm Reading (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) : (LargeType 0) := (Pi (s : (Part M U)) -> (el (vecs E))) ;
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (U : (Sets M)) (x : (Reading K M E U)) (N : (LargeType 0)) (F : (NormedSpace K)) (U' : (Sets N)) (y : (Reading K N F U')) (phi(m : M) : N) ;
 open normed_signs K ;
 
-# y(phi(t)) = h(x(t)) for the t in U with x(t) in W
+# In the coordinates of the charts x and y, the map phi is h on W: for every point t of U with x(t) in W, phi(t) lies in the chart domain U' of N and
+# y(phi(t)) = h(x(t)).
+# Example: M = N the positive numbers, phi(t) = t^2, and the logarithm as both charts: h(r) = 2 r.
+# Counterexample: If phi sends a point t of this kind outside of U', no h has the property.
 abbrevFm ReadsAs (W : Sets (Vec E)) (h : Fun K E F) :=
   (Forall (t : Part M U) (w : W (x t)) ->
     (Exists (k : U' (phi (fst t))) * h (x t) =_F y (part N U' (phi (fst t)) k))) ;
+
+# h is a smooth local form of the map phi at the point s: W is an open set of E that contains x(s), h is smooth on W, and y(phi(t)) = h(x(t)) for the
+# points t of U with x(t) in W.
+# Example: phi(z) = z^2 on the circle, with the angle as chart near a point with a small angle: h(r) = 2 r.
+# Counterexample: phi(t) = |t| on R with the identity as both charts: at s = 0 the only candidate |r| is not smooth.
 abbrevFm IsLocalForm (s : Part M U) (W : Sets (Vec E)) (h : Fun K E F) :=
   Both (Both (IsNormOpen K E W) (W (x s))) (Both (IsSmooth K E F W h) (ReadsAs K M E U x N F U' y phi W h)) ;
+
+# phi has a smooth local form at s on the given open set W of E.
+# Example: phi(t) = |t| on R with the identity as charts, s = 1 and W the numbers above 0: the form is h(r) = r.
+# Counterexample: The same with W = R.
 abbrevFm FormOn (s : Part M U) (W : Sets (Vec E)) :=
   (Exists (h : Fun K E F) * IsLocalForm K M E U x N F U' y phi s W h) ;
+
+# phi has a smooth local form at the point s, on some open set around x(s): phi is smooth near s, read in the two charts x and y.
+# Example: phi(t) = |t| on R at s = 1.
+# Counterexample: phi(t) = |t| on R at s = 0.
 abbrevFm HasLocalForm (s : Part M U) := (Exists (W : Sets (Vec E)) * FormOn K M E U x N F U' y phi s W) ;
 
 Schema local_form (s : Part M U) (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (w : W (x s))
@@ -54,6 +73,8 @@ open normed_signs K ;
 
 # ---- the part of W that h sends into W' ----
 
+# The points of W that the map h sends into W'. It is the set on which a composition of two local forms is formed.
+# Example: W = R, h(r) = r^2 and W' the numbers below 1: the numbers between -1 and 1.
 abbrevTerm partSentInto (E F : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E F) (W' : Sets (Vec F))
     : Sets (Vec E) := meet (Vec E) W (fn (e : Vec E) => W' (h e)) ;
 Schema part_sent_open (E F : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (h : Fun K E F)
@@ -80,6 +101,8 @@ End ;
 
 # ---- composition ----
 
+# The value of the composition of the two maps at the point m: psi(phi(m)).
+# Example: phi(t) = t + 1 and psi(t) = t^2 on R: at m = 2 it is 9.
 abbrevTerm setAfter (M : (LargeType 0)) (N : (LargeType 0)) (P : (LargeType 0)) (psi(q : N) : P) (phi(m : M) : N) (m : M) : P := (psi (phi m)) ;
 
 Section (K : OrderedField) ;
@@ -182,11 +205,19 @@ End ;
 
 # ---- smooth maps, in all charts ----
 
+# The sets U(a) cover M: every point of M lies in one of them.
+# Example: The domains of the projections of the sphere from its two poles.
+# Counterexample: The domain of one of them alone: its pole is missing.
 abbrevFm Covers (M : (LargeType 0)) (A : type) (U(a : A) : (Sets M)) := (Forall (m : M) -> (Exists (a : A) * ((U a) m))) ;
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (x(a : A) : (Reading K M E (U a))) ;
 open normed_signs K ;
 
+# The map phi from M to N is smooth, for the charts x(a) of M and y(b) of N: it has a smooth local form at every point s, in every chart around s and
+# every chart around phi(s).
+# Example: The map z to z^2 on the circle, with angles as charts, and the inclusion of the sphere into R^3.
+# Counterexample: t to the third root of t on R, with the identity as chart: it is not differentiable at 0. With the chart t to t^3 for the N side, it
+# is smooth.
 abbrevFm SmoothBetween (N : Large) (F : NormedSpace K) (B : type) (U'(b : B) : Sets N)
     (y(b : B) : Reading K N F (U' b)) (phi(m : M) : N) :=
   (Forall (a : A) (b : B) (s : Part M (U a)) (k : (U' b) (phi (fst s))) ->
@@ -228,8 +259,16 @@ Schema smooth_between_constant (N : Large) (F : NormedSpace K) (B : type) (U'(b 
 
 # ---- smooth atlases ----
 
+# The charts x(a) are a smooth atlas of M: their domains cover M, and all changes of charts are smooth, which is said as: the identity of M is smooth
+# from the charts to themselves.
+# Example: The projections of the sphere from its two poles.
+# Counterexample: The two charts t and t^3 of R: the change from t^3 to t is the third root, which is not smooth at 0.
 abbrevFm SmoothAtlas := Both (Covers M A U) (SmoothBetween K M E A U x M E A U x (m. m)) ;
-# two families of charts of the same set M: the identity is smooth in both directions
+
+# Two families of charts x(a) and y(b) of the same set M give the same notion of smoothness: the identity of M is smooth in both directions. For smooth
+# atlases this says that they are equivalent.
+# Example: The atlas of the sphere from two poles, and the one from the six half spheres with their projections to planes.
+# Counterexample: The atlases of R with the one chart t, and with the one chart t^3.
 abbrevFm SameSmoothness (F : NormedSpace K) (B : type) (U'(b : B) : Sets M) (y(b : B) : Reading K M F (U' b)) :=
   Both (SmoothBetween K M E A U x M F B U' y (m. m)) (SmoothBetween K M F B U' y M E A U x (m. m)) ;
 
@@ -280,11 +319,17 @@ End ;
 
 # ---- diffeomorphisms ----
 
+# The maps phi from M to N and psi from N to M are inverse to each other.
+# Example: t to t^3 on R and the third root.
 abbrevFm SetInverse (M : (LargeType 0)) (N : (LargeType 0)) (phi(m : M) : N) (psi(q : N) : M) := (Both (Forall (m : M) -> (Id M (psi (phi m)) m)) (Forall (q : N) -> (Id N (phi (psi q)) q))) ;
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (U(a : A) : (Sets M)) (x(a : A) : (Reading K M E (U a))) ;
 open normed_signs K ;
 
+# phi is a diffeomorphism from M to N with the inverse psi: the two maps are inverse to each other and both are smooth, for the given charts.
+# Example: t to 2 t on R, and exp from R to the positive numbers.
+# Counterexample: t to t^3 on R with the identity as chart: it is smooth, but its inverse is not. With the chart t^3 for M and t for N it is a
+# diffeomorphism.
 abbrevFm Diffeomorphism (N : Large) (F : NormedSpace K) (B : type) (U'(b : B) : Sets N)
     (y(b : B) : Reading K N F (U' b)) (phi(m : M) : N) (psi(q : N) : M) :=
   (Both (SetInverse M N phi psi)
@@ -352,8 +397,12 @@ open normed_signs K ;
 
 # ---- the manifold K^n ----
 
-# one chart, the identity
+# The domain of the only chart of the space E, the whole of E; a is the only index.
+# Example: For E = R^2 the whole plane.
 abbrevTerm wholeDomain (E : NormedSpace K) (a : OnePoint) : Sets (Vec E) := (fn (e : Vec E) => e =_E e) ;
+
+# The only chart of the normed space E, the identity; a is the only index. So E itself is a set with a smooth atlas.
+# Example: For E = R^2 the coordinates of a point are the point itself.
 abbrevTerm wholeChart (E : NormedSpace K) (a : OnePoint) : Reading K (Vec E) E (wholeDomain K E a) :=
   (fn (s : Part (Vec E) (wholeDomain K E a)) => fst s) ;
 Schema whole_covers (E : NormedSpace K) : Covers (Vec E) OnePoint (a. wholeDomain K E a) :=
