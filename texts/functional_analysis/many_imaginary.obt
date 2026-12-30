@@ -1,0 +1,24 @@
+# texts/functional_analysis/many_imaginary.obt
+# A space E with complex scalars has purely imaginary scalars that are as large as one likes (many_imaginary). This is the premise ManyImaginary of the
+# theorem of Kato and Rellich (kato_rellich.obt), and by it the criterion selfadjoint_from_shifts of unbounded_selfadjoint.obt can be used.
+#
+# The scalars are given by their parts (complex_parts.obt). real : NotAllReal says that some scalar has an imaginary part other than 0; for the complex numbers this
+# is complex_not_all_real.
+# The proof: s = i t with t = |r| + 1 has conj(s) = -s and |s|^2 = t^2 >= r.
+use "complex_parts.obt";
+use "kato_rellich.obt";
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+
+# t = |r| + 1 has t > 0 and t t >= r
+Schema large_root_pos (r : Scalar) : 0 < |r| + 1 := (fadd_pos_right K (|r|) 1 (fabs_nonneg K r) (fzero_lt_one K)) ;
+Schema large_root_square (r : Scalar) : r <= (|r| + 1) * (|r| + 1) :=
+  (fle_trans K r (|r| + 1) ((|r| + 1) * (|r| + 1))
+    (fle_trans K r (|r|) (|r| + 1) (fle_abs K r) (fle_add_nonneg K (|r|) 1 (fst (fzero_lt_one K))))
+    (fle_eq K ((|r| + 1) * 1) (|r| + 1) ((|r| + 1) * (|r| + 1)) ((|r| + 1) * (|r| + 1))
+      (calc (|r| + 1) * 1 = |r| + 1 by algebra) (refl ((|r| + 1) * (|r| + 1)))
+      (fmul_le K 1 (|r| + 1) (|r| + 1) (fst (large_root_pos K r))
+        (fle_eq K 1 1 (1 + |r|) (|r| + 1) (refl 1) (calc 1 + |r| = |r| + 1 by algebra) (fle_add_nonneg K 1 (|r|) (fabs_nonneg K r)))))) ;
+
+End ;

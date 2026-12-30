@@ -21,9 +21,17 @@
 # [WHY] The squared bounds are those of the other files here. |B u| <= a |A u| + b |u| gives them with (1 + e) a^2 < 1 in place of a, where 2 e = 1 - a.
 # [WHY] For real scalars there is no imaginary s, and selfadjoint_from_shifts has nothing to say.
 # NOT formalised: that A + B is bounded from below if A is.
-# Premises: em (excluded middle), h (E is a HilbertSpace), im (ManyImaginary E; many_imaginary in kato_rellich_complex.obt gives it).
+# Premises: em (excluded middle), h (E is a HilbertSpace), im (ManyImaginary E; many_imaginary.obt proves it for the complex numbers).
 use "near_identity.obt";
 use "unbounded_selfadjoint.obt";
+
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+
+Schema factors_moved (c d a b q r : F) : c * (a * q * (a * q)) + d * (b * r * (b * r)) = c * (a * a) * (q * q) + d * (b * b) * (r * r) :=
+  (calc c * (a * q * (a * q)) + d * (b * r * (b * r)) = c * (a * a) * (q * q) + d * (b * b) * (r * r) by algebra) ;
+
+End ;
 
 Section (G : AbelianGroup) ;
 open group_signs G ;
@@ -296,6 +304,56 @@ Schema middle_large (a b r : Scalar) (a0 : 0 <= a) (a1 : a < 1) (r0 : 0 <= r) (h
 
 End ;
 
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+
+# (u + v)^2 <= (1 + e) u^2 + (1 + 1/e) v^2, as the difference is (e u - v)^2 / e; i is 1/e
+Schema square_split (e i u v : Scalar) (i0 : 0 <= i) (h : i * e = 1) : (u + v) * (u + v) <= (1 + e) * (u * u) + (1 + i) * (v * v) :=
+  (fle_eq K ((u + v) * (u + v)) ((u + v) * (u + v)) ((u + v) * (u + v) + i * ((e * u - v) * (e * u - v))) ((1 + e) * (u * u) + (1 + i) * (v * v))
+    (refl ((u + v) * (u + v)))
+    (calc (u + v) * (u + v) + i * ((e * u - v) * (e * u - v))
+      = (u + v) * (u + v) + ((i * e) * (e * (u * u) - (u * v + u * v)) + i * (v * v))  by algebra
+      = (u + v) * (u + v) + (1 * (e * (u * u) - (u * v + u * v)) + i * (v * v))        by h
+      = (1 + e) * (u * u) + (1 + i) * (v * v)  by algebra)
+    (fle_add_nonneg K ((u + v) * (u + v)) (i * ((e * u - v) * (e * u - v))) (fmul_nonneg K i ((e * u - v) * (e * u - v)) i0 (fsquare_nonneg K (e * u - v))))) ;
+
+# the factors of |A x|^2 and |x|^2 that come from |B x| <= a |A x| + b |x|
+abbrevTerm firstFactor (a : Scalar) : Scalar := (1 + halfRest K a) * (a * a) ;
+abbrevTerm secondFactor (a b : Scalar) : Scalar := (1 + inv (halfRest K a)) * (b * b) ;
+
+Schema first_factor_nonneg (a : Scalar) (a1 : a < 1) : 0 <= firstFactor K a :=
+  (fmul_nonneg K (1 + halfRest K a) (a * a) (fst (one_more_pos K (halfRest K a) (half_rest_pos K a a1))) (fsquare_nonneg K a)) ;
+
+Schema first_factor_below (a : Scalar) (a0 : 0 <= a) (a1 : a < 1) : firstFactor K a < 1 :=
+  proof
+    let e := (halfRest K a)
+    have e0 : 0 <= e by fst (half_rest_pos K a a1)
+    have i : a * a <= a by fle_eq K (a * a) (a * a) (a * 1) a (refl (a * a)) (calc a * 1 = a by algebra) (fmul_le K a 1 a a0 (fst a1))
+    have j : e * (a * a) <= e
+      by (fle_eq K (e * (a * a)) (e * (a * a)) (e * 1) e (refl (e * (a * a))) (calc e * 1 = e by algebra)
+        (fmul_le K (a * a) 1 e e0 (fle_trans K (a * a) a 1 i (fst a1))))
+    show firstFactor K a < 1
+      by (fle_lt_trans K (firstFactor K a) (middleBound K a) 1
+        (fle_eq K (a * a + e * (a * a)) (firstFactor K a) (a + e) (middleBound K a) (calc a * a + e * (a * a) = (1 + e) * (a * a) by algebra)
+          (refl (a + e)) (fle_add_both K (a * a) a (e * (a * a)) e i j))
+        (middle_below_one K a a1))
+  qed ;
+
+Schema squares_from_sum (a b p q r : Scalar) (a1 : a < 1) (p0 : 0 <= p) (h : p <= a * q + b * r)
+    : p * p <= firstFactor K a * (q * q) + secondFactor K a b * (r * r) :=
+  (fle_trans K (p * p) ((a * q + b * r) * (a * q + b * r)) (firstFactor K a * (q * q) + secondFactor K a b * (r * r))
+    (fsquare_le K p (a * q + b * r) p0 h)
+    (fle_eq K ((a * q + b * r) * (a * q + b * r)) ((a * q + b * r) * (a * q + b * r))
+      ((1 + halfRest K a) * (a * q * (a * q)) + (1 + inv (halfRest K a)) * (b * r * (b * r)))
+      (firstFactor K a * (q * q) + secondFactor K a b * (r * r))
+      (refl ((a * q + b * r) * (a * q + b * r)))
+      (factors_moved Ring (1 + halfRest K a) (1 + inv (halfRest K a)) a b q r)
+      (square_split K (halfRest K a) (inv (halfRest K a)) (a * q) (b * r) (fst (finv_pos K (halfRest K a) (half_rest_pos K a a1)))
+        (finv_left K (halfRest K a) (fpos_ne_zero K (halfRest K a) (half_rest_pos K a a1)))))) ;
+
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 
@@ -337,5 +395,19 @@ Schema kato_rellich (h : HilbertSpace E) (im : ManyImaginary E) (G H : Relation 
         (s. i. (selfadjoint_from_shifts E (GraphSum E G H) (graph_sum_symmetric E G H (fst t) y) s (onto s i) (onto (conj s) (imaginary_conj E r s i))))
         (im r))
   qed ;
+
+# the same with the norm n and the bound |B x| <= a |A x| + b |x|, as in the book of Kato
+Schema kato_rellich_norm (h : HilbertSpace E) (im : ManyImaginary E) (n : Map (vectors E) R) (nq : NormOf E n) (G H : Relation E)
+    (t : SelfAdjointGraph E G) (l : IsLinearGraph E H) (y : SymmetricGraph E H) (d : DomainWithin E G H) (a b : Real) (a0 : 0_R <=_R a)
+    (a1 : flt Reals a 1_R) (k : (Forall (x z u : Vec) (g : G x z) (j : H x u) -> n u <=_R a *_R n z +_R b *_R n x))
+    : SelfAdjointGraph E (GraphSum E G H) :=
+  (kato_rellich em E h im G H t l y d (firstFactor Reals a) (secondFactor Reals a b) (first_factor_nonneg Reals a a1) (first_factor_below Reals a a0 a1)
+    (fn (x z u : Vec) (g : G x z) (j : H x u) =>
+      (fle_eq Reals (n u *_R n u) (sqnorm u) (firstFactor Reals a *_R (n z *_R n z) +_R secondFactor Reals a b *_R (n x *_R n x))
+        (firstFactor Reals a *_R sqnorm z +_R secondFactor Reals a b *_R sqnorm x)
+        (fst (nq u))
+        (eq_map2 Real Real Real (p. q. firstFactor Reals a *_R p +_R secondFactor Reals a b *_R q) (n z *_R n z) (sqnorm z) (n x *_R n x) (sqnorm x)
+          (fst (nq z)) (fst (nq x)))
+        (squares_from_sum Reals a b (n u) (n z) (n x) a1 (snd (nq u)) (k x z u g j))))) ;
 
 End ;
