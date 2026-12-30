@@ -140,6 +140,20 @@ RECORDED = {
     ],
     "least_classes.mktd1": [
     ],
+    "m_type_bisimulation.mktd1": [
+        ("lem_m_type_tree",
+         '(forall (F:Class)forall (t in MType(F))(((t function) /\\ isPureGraph(t)) /\\ ((EmptySet in Dom(t)) /\\ MKeysEnabled(F,t))))'),
+        ("lem_m_root_pair",
+         '(forall (F:Class)forall (t:Class)forall (a:Class)((t in MType(F)) --> (((EmptySet,a) in t) <--> (a=t(EmptySet)))))'),
+        ("lem_m_branch_pair",
+         '(forall (F:Class)forall (t:Class)forall (c:Class)forall (r:Class)forall (l:Class)((t in MType(F)) --> ((((c,r),l) in t) --> exists (i in F(t(EmptySet)))((c=(t(EmptySet),i)) /\\ ((r,l) in MTail(t,(t(EmptySet),i)))))))'),
+        ("lem_m_tail_pair",
+         '(forall (t:Class)forall (c:Class)forall (r:Class)forall (l:Class)(((r,l) in MTail(t,c)) --> (((c,r),l) in t)))'),
+        ("thm_m_bisimulation",
+         '(forall (F:Class)forall (R:Class)((forall (t:Class)forall (u:Class)(((t,u) in R) --> ((t in MType(F)) /\\ ((u in MType(F)) /\\ ((t(EmptySet)=u(EmptySet)) /\\ forall (b in F(t(EmptySet)))((MTail(t,(t(EmptySet),b)),MTail(u,(u(EmptySet),b))) in R)))))) --> forall (t:Class)forall (u:Class)(((t,u) in R) --> (t=u))))'),
+        ("thm_m_corecursion_unique",
+         '(forall (F:Class)forall (X:Class)forall (a:Class)forall (s:Class)forall (H:Class)forall (G:Class)((MCoalgHom(F,X,a,s,H) /\\ MCoalgHom(F,X,a,s,G)) --> FamEqOver(H,G,X)))'),
+    ],
     "m_type_corecursion.mktd1": [
         ("lem_m_paths_closed",
          '((EmptySet in MPaths) /\\ forall (c:Class)forall (q:Class)(((c set) /\\ (q in MPaths)) --> ((c,q) in MPaths)))'),
