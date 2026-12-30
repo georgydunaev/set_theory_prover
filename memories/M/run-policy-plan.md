@@ -13,3 +13,4 @@ description: Partial checks, full run every two weeks, cost page; read before ch
 - Export times 2026-12-28: MKTD1A library load 6 min, its pages 512 s, of them the derivations 377 s, since 2026-12-29 about 79 s (#107, PR 133, 175, 189; no complete export has run with it yet), MKTD3 pages 60 s. MLton is not faster than Poly/ML (#14, closed).
 - `strace` is needed by --changed and is in the standard cloud image.
 - Learned: hooks in a repository's .claude/settings.json do not run in the threads of a Claude project.
+- Checks before a merge (2026-12-30; choice of AgentM's coordinator, the operator left it open): a change to a prover or its libraries gets `tools/verify_pedestals.sh --changed`, everything else the smallest test that covers it. Reason: a fault in a prover can let wrong proofs pass. Proposed to AgentG on issue #291; its answer is open.
