@@ -257,9 +257,9 @@ Schema model_space_finite (F : NormedSpace K) (hF : FiniteLike K F)
 Schema scaled_slope_at (kap : Scalar) (f : Path K (fieldNormed K)) (t a : Scalar)
     (h : HasSlopeAt K (fieldNormed K) f t a)
     : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => kap * f r) t (kap * a) :=
-  (slope_through K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) kap) f t
-    (homothety K (fieldNormed K) kap)
-    (map_derivative_linear K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) kap)
+  (slope_through K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) kap) f t
+    (multiplyBy K (fieldNormed K) kap)
+    (map_derivative_linear K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) kap)
       (homothety_linear K (fieldNormed K) kap)
       (f t))
     (homothety_bounded K (fieldNormed K) kap)

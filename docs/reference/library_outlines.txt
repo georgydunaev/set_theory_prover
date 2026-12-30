@@ -30,6 +30,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/natural_successor | The successor of a natural number
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
@@ -87,6 +88,7 @@ analysis/quotient_rule | The quotient rule
 analysis/differentiable_map | Differentiable maps between normed spaces
 analysis/derivative_as_linear_map | The two notions of derivative agree
 analysis/partial_derivative | Partial derivatives and the Jacobian matrix
+analysis/finite_sums | Finite sums of numbers
 analysis/map_pair | Pairs of continuous maps
 analysis/mean_value | The mean value inequality
 analysis/smooth_map | Maps of class C^k and smooth maps
@@ -258,6 +260,7 @@ functional_analysis/baire | The category theorem of Baire
 functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
+functional_analysis/closed_operator | Closed operators and their resolvent set
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space

@@ -366,8 +366,22 @@ struct
   local
     val table : Definition list ref = ref pedestalDefinitions
     val taken : bool ref = ref false
+    val lock = Thread.Mutex.mutex ()
   in
     fun definitionTable () : Definition list = !table
+    (* f (), while no other thread is in f () of another call. f must not call alone.
+       [WHY] GitHub #317: with a test that a name is new and then, in a second step, its entry, two threads could both pass the
+       test, and one name had two definitions. Threads are an addition of Poly/ML; Standard ML without them needs no lock. *)
+    fun alone (f : unit -> 'a) : 'a = ThreadLib.protect lock f ()
+    (* f (), computed with one state of the table: if another thread has added a definition in between, it is computed again.
+       [WHY] The type checker compares the context with the definitions first and unfolds them later. A definition that came
+       between the two would be unfolded without that comparison. The table only grows, so its length is its state. *)
+    fun withOneTable (f : unit -> 'a) : 'a =
+      let
+        fun state () = alone (fn () => List.length (!table))
+        val before' = state ()
+        val result = f ()
+      in if state () = before' then result else withOneTable f end
     fun takeAppendDefinition () : Definition -> unit =
       if !taken then raise Fail "only DependentTypeChecker.define adds a definition"
       else (taken := true; fn d => table := !table @ [d])
@@ -436,6 +450,24 @@ struct
       andalso only isSuccDefinition "Succ" andalso only isIndClassDefinition "isIndClass"
   end
 
+  (* t with a new name for every binder: no two binders have one name, and none has the name of a free variable of t. *)
+  fun bindersApart (t : Term) : Term =
+    let
+      val used = ref (freeVars t)
+      fun apart t = mapTerm open' t
+      and opened (x, b) =
+        let val x' = fresh "%b" (!used)
+        in used := x' :: !used; (x', apart (subst x (Var x') b)) end
+      and open' (Pi (x, a, b)) = let val (x', b') = opened (x, b) in SOME (Pi (x', apart a, b')) end
+        | open' (Sigma (x, a, b)) = let val (x', b') = opened (x, b) in SOME (Sigma (x', apart a, b')) end
+        | open' (Lam (x, a, b)) = let val (x', b') = opened (x, b) in SOME (Lam (x', apart a, b')) end
+        | open' (Let (x, ty, e1, e2)) = let val (x', e2') = opened (x, e2) in SOME (Let (x', apart ty, apart e1, e2')) end
+        | open' _ = NONE
+    in apart t end
+
+  (* [WHY] GitHub #316: go compares names, so it reads the body with its binders apart: then equal names are the same variable,
+     whatever the names in the definition. Before, a variable %0 bound by a Sigma counted as the member %0:
+     z in R == not (z in z) and (Sigma (%0 : Class) * isSet %0) was accepted, and R is Russell's class. *)
   fun properClassFalse (m: string) (body: Term) : bool =
     let
       fun isM (Var x) = x = m
@@ -444,18 +476,18 @@ struct
         case t of
           App (Const "isSet", x) => isM x
         | App (App (Const "In", x), _) => isM x
-        | Sigma (_, App (Const "isSet", a), Id (TClass, x, a')) => isM x andalso a = a'
+        | Sigma (_, App (Const "isSet", a), Id (TClass, x, a')) => isM x andalso alphaEq a a'
         | Sigma (_, a, b) => go a orelse go b
         | App (App (Const "Or", a), b) => go a andalso go b
         (* orP: Pi C:Prop. (a -> C) -> (b -> C) -> C *)
         | Pi (c, TProp, Pi (_, Pi (_, a, Var c1), Pi (_, Pi (_, b, Var c2), Var c3))) =>
             c = c1 andalso c = c2 andalso c = c3 andalso go a andalso go b
-        (* existsP: Pi C:Prop. (Pi x:A. b -> C) -> C, with x not the member variable *)
-        | Pi (c, TProp, Pi (_, Pi (x, _, Pi (_, b, Var c1)), Var c2)) =>
-            c = c1 andalso c = c2 andalso x <> m andalso go b
+        (* existsP: Pi C:Prop. (Pi x:A. b -> C) -> C, *)
+        | Pi (c, TProp, Pi (_, Pi (_, _, Pi (_, b, Var c1)), Var c2)) =>
+            c = c1 andalso c = c2 andalso go b
         | _ => false
     in
-      go body
+      go (bindersApart body)
     end
 
   (* NONE when the definition passes the membership guard condition, SOME reason otherwise *)

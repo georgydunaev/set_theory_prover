@@ -16,11 +16,6 @@ open scalar_signs K ;
 # Counterexample: 0.
 abbrevFm Positive (e : Scalar) := 0 < e ;
 
-# e/4
-# A quarter of the number e.
-# Example: fquarter(1) = 1/4. Two of them, used in the inequality |x - z|^2 <= 2 |x - y|^2 + 2 |y - z|^2, give e.
-abbrevTerm fquarter (e : Scalar) : Scalar := half * (half * e) ;
-
 # 1/2 + 1/2 = 1
 Schema fhalf_and_half : half + half = 1 :=
   calc half + half

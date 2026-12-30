@@ -26,7 +26,7 @@ abbrevTerm bump (a b : Scalar) : Path K (fieldNormed K) :=
       (constantMap K (fieldNormed K) (fieldNormed K) (-a)))
     (mapSum K (fieldNormed K) (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1)))) ;
+      (multiplyBy K (fieldNormed K) (-1)))) ;
 Schema bump_is (a b t : Scalar) : (bump K a b) t = (t - a) * (b - t) :=
   (transport Scalar (z. z = (t - a) * (b - t)) ((bump K a b) t) ((bump K a b) t) (refl ((bump K a b) t))
     (calc (t + (-a)) * (b + (-1) * t) = (t + (-a)) * (b + (-t)) by algebra)) ;
@@ -36,7 +36,7 @@ Schema bump_smooth (a b : Scalar) (T : Sets Scalar) : IsSmooth K (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) (-a)))
     (mapSum K (fieldNormed K) (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1)))
+      (multiplyBy K (fieldNormed K) (-1)))
     (smooth_sum K (fieldNormed K) (fieldNormed K) T (identityMap K (fieldNormed K))
       (constantMap K (fieldNormed K) (fieldNormed K) (-a))
       (smooth_linear K (fieldNormed K) (fieldNormed K) T (identityMap K (fieldNormed K))
@@ -44,12 +44,12 @@ Schema bump_smooth (a b : Scalar) (T : Sets Scalar) : IsSmooth K (fieldNormed K)
       (smooth_constant K (fieldNormed K) (fieldNormed K) T (-a)))
     (smooth_sum K (fieldNormed K) (fieldNormed K) T
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1))
+      (multiplyBy K (fieldNormed K) (-1))
       (smooth_constant K (fieldNormed K) (fieldNormed K) T b)
-      (smooth_linear K (fieldNormed K) (fieldNormed K) T (homothety K (fieldNormed K) (-1))
+      (smooth_linear K (fieldNormed K) (fieldNormed K) T (multiplyBy K (fieldNormed K) (-1))
         (both
-          (IsLinear K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) (-1)))
-          (Bounded K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) (-1)))
+          (IsLinear K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-1)))
+          (Bounded K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-1)))
           (homothety_linear K (fieldNormed K) (-1))
           (homothety_bounded K (fieldNormed K) (-1)))))) ;
 Schema bump_start (a b : Scalar) : (bump K a b) a = 0 :=

@@ -2,6 +2,7 @@
 #
 #   tupleOf K n c            the point of K^n with the coordinates c(0), ..., c(n-1)
 use "field_derivative.obt";
+use "../analysis/finite_sums.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -52,28 +53,6 @@ Schema sum_next (m : Nat) (c : (Pi (i : Nat) -> Scalar))
     : sumOver Group (succ m) c = sumOver Group m (fn (i : Nat) => c (succ i)) + c zero :=
   refl (sumOver Group (succ m) c) ;
 
-# Two sums with m terms are equal if a(i) = b(i) for all i. This is the statement for one m, for the induction.
-# Example: m = 2: a(0) + a(1) = b(0) + b(1).
-abbrevFm SumsSame (m : Nat) :=
-  (Forall (a b : (Pi (i : Nat) -> Scalar)) (e : (Forall (i : Nat) -> a i = b i)) ->
-    sumOver Group m a = sumOver Group m b) ;
-Schema sums_same_next (m : Nat) (r : SumsSame K m) : SumsSame K (succ m) :=
-  (fn (a b : (Pi (i : Nat) -> Scalar)) (e : (Forall (i : Nat) -> a i = b i)) =>
-    (calc sumOver Group (succ m) a
-      = sumOver Group m (fn (i : Nat) => a (succ i)) + a zero  by sum_next K m a
-      = sumOver Group m (fn (i : Nat) => b (succ i)) + b zero
-          by (eq_map2 Scalar Scalar Scalar (p. q. p + q)
-            (sumOver Group m (fn (i : Nat) => a (succ i)))
-            (sumOver Group m (fn (i : Nat) => b (succ i)))
-            (a zero)
-            (b zero)
-            (((r (fn (i : Nat) => a (succ i))) (fn (i : Nat) => b (succ i))) (fn (i : Nat) => e (succ i)))
-            (e zero))
-      = sumOver Group (succ m) b                               by sym sum_next K m b)) ;
-Schema sums_same_zero : SumsSame K zero :=
-  (fn (a b : (Pi (i : Nat) -> Scalar)) (e : (Forall (i : Nat) -> a i = b i)) => refl 0) ;
-Schema sums_same (m : Nat) : SumsSame K m :=
-  nat_rec (m. SumsSame K m) (sums_same_zero K) (m. r. sums_same_next K m r) m ;
 Schema products_next (m : Nat) (a a' : (Pi (i : Nat) -> Scalar)) (x : Scalar) (c c' : (Pi (i : Nat) -> Scalar))
     (y : Scalar) (e : (Forall (i : Nat) -> a (succ i) = a' i)) (e0 : a zero = x)
     (d : (Forall (i : Nat) -> c (succ i) = c' i)) (d0 : c zero = y)
@@ -86,7 +65,7 @@ Schema products_next (m : Nat) (a a' : (Pi (i : Nat) -> Scalar)) (x : Scalar) (c
           (productSum K m a' c')
           ((fn (i : Nat) => a i * c i) zero)
           (x * y)
-          ((((sums_same K m) (fn (i : Nat) => a (succ i) * c (succ i))) (fn (i : Nat) => a' i * c' i))
+          ((((equal_sums K m) (fn (i : Nat) => a (succ i) * c (succ i))) (fn (i : Nat) => a' i * c' i))
             (fn (i : Nat) =>
               eq_map2 Scalar Scalar Scalar (p. q. p * q) (a (succ i)) (a' i) (c (succ i)) (c' i) (e i) (d i)))
           (eq_map2 Scalar Scalar Scalar (p. q. p * q) (a zero) x (c zero) y e0 d0)) ;

@@ -4,6 +4,7 @@ val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems"]);
 val _ = OS.FileSys.chDir "..";
+use "tests/two_threads.ML";
 structure SliceQ =
 struct
   open GlobVar
@@ -60,7 +61,34 @@ struct
           name = "InnerReentry", params = [], extra_bound = [], lhs = cls "Reentry",
           rhs = fn _ => fn _ => EInject (CHEmptySet)});
          EInject (CHSets))}))
+  (* GitHub #317: two threads give one symbol, or one name, two meanings *)
+  fun race kind pair = TwoThreads.exclude 300 (fn i => pair (kind ^ Int.toString i))
+  fun class_as name sym t () = PedestalDefinitions.new_class_definition {
+    name = name, params = [], extra_bound = [], lhs = fn _ => cls sym [], rhs = fn _ => fn _ => t}
+  fun pred_as name sym f () = PedestalDefinitions.new_pred_definition {
+    name = name, params = [], extra_bound = [], lhs = fn _ => pred sym [], rhs = fn _ => fn _ => f}
+  fun member_as name sym f () = PedestalDefinitions.new_membership_class_definition {
+    name = name, params = [], elem_var = lv vy, extra_bound = [], lhs_class = fn _ => cls sym [],
+    rhs = fn _ => fn y => fn _ => And (EInject (HPSet y)) f}
+  fun binder_as name sym f () = PedestalDefinitions.new_formula_binder_definition {
+    name = name, symbol = sym, var = vx, body_var = GlobVar.valpha, aux_bound = [], rhs = f}
+  val body = EVar GlobVar.valpha
+  val identity = Thm.A0_closed
+  val another = Thm.A1_closed
   val results = [
+    ("two threads: a predicate as true and as false", race "RacePred" (fn s => (pred_as (s ^ "_a") s Top, pred_as (s ^ "_b") s Bot))),
+    ("two threads: a class with two values",
+      race "RaceClass" (fn s => (class_as (s ^ "_a") s (EInject (CHSets)), class_as (s ^ "_b") s (EInject (CHEmptySet))))),
+    ("two threads: a class with two conditions", race "RaceMember" (fn s => (member_as (s ^ "_a") s Top, member_as (s ^ "_b") s Bot))),
+    ("two threads: a class by its value and by its members",
+      race "RaceMixed" (fn s => (class_as (s ^ "_a") s (EInject (CHSets)), member_as (s ^ "_b") s Bot))),
+    ("two threads: a binder with two meanings",
+      race "RaceBinder" (fn s => (binder_as (s ^ "_a") s (all vx body), binder_as (s ^ "_b") s (Exis (TyVariable_id (vx, TClass)) body)))),
+    ("two threads: one name for two definitions", race "RaceName" (fn s => (pred_as s (s ^ "_a") Top, pred_as s (s ^ "_b") Bot))),
+    ("two threads: one name for two theorems",
+      race "RaceTheorem" (fn s => (fn () => Thm.name_theorem s identity, fn () => Thm.name_theorem s another))),
+    ("one thread: the second definition of a symbol", 
+      TwoThreads.succeeds (pred_as "OnceA" "Once" Top) andalso not (TwoThreads.succeeds (pred_as "OnceB" "Once" Bot))),
     ("class callback cannot change certificate", PedestalDefinitions.def_formula c = c0),
     ("predicate callback cannot change certificate", PedestalDefinitions.def_formula p = p0),
     ("membership callback cannot change certificate", PedestalDefinitions.def_formula m = m0),

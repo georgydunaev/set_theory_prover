@@ -24,7 +24,7 @@ abbrevTerm chartImage (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (W : 
   (fn (e : (pt E)) => (Exists (s : (Part M (domainOf c))) * (Both (W (fst s)) (Id (pt E) (fst ((mapOf c) s)) e)))) ;
 
 # The set of the points of U that f sends into Z, a set of points of E.
-# Example: The chart (x, y) to x of the upper half of the circle and Z the numbers above 0: the quarter of the circle with x > 0 and y > 0.
+# Example: The chart (x, y) to x of the upper half of the circle and Z the numbers above 0: the fquarter of the circle with x > 0 and y > 0.
 abbrevTerm chartPreimage (M : (LargeType 0)) (E : TopSpace) (c : (Chart M E)) (Z : (Sets (pt E))) : (Sets M) :=
   (fn (m : M) => (Exists (h : ((domainOf c) m)) * (Z (fst ((mapOf c) (part M (domainOf c) m h)))))) ;
 

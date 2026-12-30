@@ -30,13 +30,13 @@ open normed_signs K ;
 # Example: E = R and c = 2: (1, 3) goes to (1, 6).
 abbrevTerm slowerVelocity (c : Scalar) : Fun K (normedProduct K E E) (normedProduct K E E) :=
   (pairMap K (normedProduct K E E) E E (firstMap K E E)
-    (mapAfter K (normedProduct K E E) E E (homothety K E c) (secondMap K E E))) ;
+    (mapAfter K (normedProduct K E E) E E (multiplyBy K E c) (secondMap K E E))) ;
 Schema slower_velocity_linear (c : Scalar)
     : IsLinear K (normedProduct K E E) (normedProduct K E E) (slowerVelocity K E c) :=
   (pair_linear K (normedProduct K E E) E E (firstMap K E E)
-    (mapAfter K (normedProduct K E E) E E (homothety K E c) (secondMap K E E))
+    (mapAfter K (normedProduct K E E) E E (multiplyBy K E c) (secondMap K E E))
     (first_linear K E E)
-    (linear_compose K (normedProduct K E E) E E (homothety K E c) (secondMap K E E) (homothety_linear K E c)
+    (linear_compose K (normedProduct K E E) E E (multiplyBy K E c) (secondMap K E E) (homothety_linear K E c)
       (second_linear K E E))) ;
 Schema slower_norm (c : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (x v : Vec E) : |x|_E + |c v|_E <= |x|_E + |v|_E :=
   (transport Scalar (z. |x|_E + z <= |x|_E + |v|_E) (|c| * |v|_E) (|c v|_E)
