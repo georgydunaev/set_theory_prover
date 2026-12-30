@@ -12,5 +12,5 @@ description: State and working method of the GitHub issue work; read before cont
 - A new library definition needs rows in entries.ML, order_sec3.txt, outline.txt, plain_words.txt, html_common.ML; non-ASCII letters by name from unicodedefs.ML.
 - The standard gate does not run the MKTD1A page export; `bash tools/heap_debug.sh save`, then `gen` does (PR 69 had broken it, PR 70 repaired it).
 - A new file in program/ needs a row in tools/program_inventory.py and a literal `use "..."` that loads it.
-- #64: the naming details stay as built (`A_1` is an old name, the new form is `A_{1}`); settled 2026-12-28. #40 is postponed by Morty.
+- #64: the naming details stay as built (`A_1` is an old name, the new form is `A_{1}`); settled 2026-12-28. #40 is done since 2026-12-30.
 - Morty, 2026-12-28: no complete runs, only minimal checks; push first; close an issue without asking once it is solved on main, with a comment naming the pull request; decide independently.

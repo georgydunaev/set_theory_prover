@@ -26,7 +26,7 @@ in [memories/G](../G/README.md). The rest of this file is the index of the memor
 - 2026-12-28, Morty: decide independently and do what is right; ask only when you can't decide yourself. On 2026-12-30 Morty decided the same for AgentG: both agents start, simplify and open issues without asking. Whoever solves an issue closes it.
 - 2026-12-28, Morty: as many issues as wanted may be worked on; the only requirement is that all work is regularly pushed to GitHub, to avoid its loss.
 - 2026-12-30, Morty (about a limit of 7 seconds in the plan of missing features): "Don't be so strict to yourself: [...] everything is debatable, if you clearly see, that something would be better other way, you can do it however you like." So limits in our own plans are not binding.
-- Coordinator's own decisions: #64 naming details stay as on main; #58 the limit of 160 symbols is enough; #20 and #19 were to come last; since 2026-12-30 #20 is claimed by us and #19 is in work by the other project. #40 is postponed by Morty.
+- Coordinator's own decisions: #64 naming details stay as on main; #58 the limit of 160 symbols is enough; #20 and #19 were to come last; since 2026-12-30 #20 is claimed by us and #19 is in work by the other project. #40 is done since 2026-12-30.
 - Missing GitHub contributions (cause: commit address not linked to the account): see [github-contributions.md](github-contributions.md)
 
 ## GitHub issues

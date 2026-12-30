@@ -868,7 +868,7 @@ ForaR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
+  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
