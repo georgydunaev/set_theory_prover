@@ -39,7 +39,7 @@ Schema slope_moved_at (t : Scalar) (t0 : 0 <= t) (h e : Scalar) (h0 : 0 <= h) (x
   (near_replaced K E e ((T t) ((T h) x)) ((T h) ((T t) x)) ((T t) (x -_E h y)) ((T t) x -_E h \Scaling_E (T t) y) (semigroup_order K E T l g c t h t0 h0 x)
     (eq_trans (Vec E) ((T t) (x -_E h y)) ((T t) x -_E (T t) (h y)) ((T t) x -_E h \Scaling_E (T t) y) (linear_sub K E E (T t) (l t) x (h y)) (eq_map (Vec E) (Vec E) (z. (T t) x -_E z) ((T t) (h y)) (h \Scaling_E (T t) y) ((snd (l t)) h y)))
     (contraction_near_values K E T l c t t0 e ((T h) x) (x -_E h y) n)) ;
-Schema slope_moved (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (s : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
+Schema slope_carried (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (s : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. a. (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((T h) ((T t) x)) ((T t) x -_E h \Scaling_E (T t) y))) d (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((T h) ((T t) x)) ((T t) x -_E h \Scaling_E (T t) y)) (fst a)
     (fn (h : Scalar) (h0 : 0 <= h) (i : h <= d) => slope_moved_at K E T l g c t t0 h (h * e) h0 x y ((snd a) h h0 i))))) (s e e0))) ;
 
@@ -65,7 +65,7 @@ Schema reached_moved (t : Scalar) (t0 : 0 <= t) (w : Vec E) (b : ReachedFrom K E
   proof
     obtain (x : Vec E) where x1 : (Exists (y : Vec E) * Both (D x) (Both (HasSlope0 K E T x y) (x +_E y =_E w))) by b
     obtain (y : Vec E) where p : D x and s : HasSlope0 K E T x y and e : x +_E y =_E w by x1
-    show ReachedFrom K E T (x. D x) ((T t) w) by reached_by K E T l g c (x. D x) d ((T t) x) ((T t) y) ((T t) w) ((fst (snd (snd d))) t t0 x p) (slope_moved K E T l g c t t0 x y s) (calc (T t) x +_E (T t) y =_E (T t) (x +_E y) by sym (fst (l t)) x y =_E (T t) w by e)
+    show ReachedFrom K E T (x. D x) ((T t) w) by reached_by K E T l g c (x. D x) d ((T t) x) ((T t) y) ((T t) w) ((fst (snd (snd d))) t t0 x p) (slope_carried K E T l g c t t0 x y s) (calc (T t) x +_E (T t) y =_E (T t) (x +_E y) by sym (fst (l t)) x y =_E (T t) w by e)
   qed ;
 
 # ---- the distance from the reached vectors ----
