@@ -17,7 +17,7 @@ use "resolvent_and_projections.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema half_of_twice (a q : Scalar) : half * (a * (q + q)) = a * q := (calc half * (a * (q + q)) = a * (half * (q + q)) by algebra = a * q by fhalf_double K q) ;
+Schema half_of_two_multiples (a q : Scalar) : half * (a * (q + q)) = a * q := (calc half * (a * (q + q)) = a * (half * (q + q)) by algebra = a * q by fhalf_double K q) ;
 Schema whole_step (a c : Scalar) : a - (a - c) = c := (calc a - (a - c) = c by algebra) ;
 # c <= 1 and c (2 q + 2) <= t give c^2 u <= t for u <= 2 q + 2
 Schema square_step_bound (c q u t : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (q0 : 0 <= q) (h : c * (q + q + (1 + 1)) <= t) (k : u <= q + q + (1 + 1)) : c * c * u <= t :=
@@ -44,7 +44,7 @@ Schema value_at_multiple (a : Real) (x : Vec) : graphValue E x (complex a \Scali
   (eq_trans Real (graphValue E x (complex a \Scaling x)) (fhalf Reals *_R (a *_R (sqnorm x +_R sqnorm x))) (a *_R sqnorm x)
     (eq_map Real Real (v. fhalf Reals *_R v) (Cross E x (complex a \Scaling x)) (a *_R (sqnorm x +_R sqnorm x))
       (eq_trans Real (Cross E x (complex a \Scaling x)) (a *_R Cross E x x) (a *_R (sqnorm x +_R sqnorm x)) (cross_scale E x x a) (eq_map Real Real (v. a *_R v) (Cross E x x) (sqnorm x +_R sqnorm x) (cross_self E x))))
-    (half_of_twice Reals a (sqnorm x))) ;
+    (half_of_two_multiples Reals a (sqnorm x))) ;
 Schema near_length (u x : Vec) (h : dsq E u x <=_R 1_R) : sqnorm u <=_R sqnorm x +_R sqnorm x +_R (1_R +_R 1_R) :=
   (transport Vec (v. sqnorm v <=_R sqnorm x +_R sqnorm x +_R (1_R +_R 1_R)) (x + vsub E u x) u (group_add_sub (vectors E) x u)
     (fle_trans Reals (sqnorm (x + vsub E u x)) (sqnorm x +_R sqnorm x +_R (dsq E u x +_R dsq E u x)) (sqnorm x +_R sqnorm x +_R (1_R +_R 1_R)) (square_of_sum_le E x (vsub E u x))
