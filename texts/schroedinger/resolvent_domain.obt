@@ -27,6 +27,11 @@ open normed_signs K ;
 abbrevFm IsUnitResolvent (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) :=
   (Both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1))) ;
 
+Schema unit_resolvent_parts (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) (c : KeepsCombinations K E (x. y. G x y)) (o : IsStep K E (x. y. G x y) 1 J)
+    (r : BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) : IsUnitResolvent K E (x. y. G x y) J :=
+  (both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1)) c
+    (both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) o r)) ;
+
 # w - J w, that is, A J w for J = (1 + A)^(-1).
 # Example: on R with J w = w/3: 2 w/3.
 abbrevTerm restOf (J : Fun K E E) : Fun K E E := (fn (w : Vec E) => w -_E J w) ;
@@ -60,7 +65,7 @@ Schema resolvent_whole (w : Vec E) : J w +_E 1 \Scaling_E (w -_E J w) =_E w :=
 Schema resolvent_back (x y : Vec E) (g : G x y) : J (x +_E y) =_E x :=
   calc J (x +_E y) =_E J (x +_E 1 \Scaling_E y) by sym one_scaled K E y in Vec E =_E x by (snd (fst (fst (snd u)))) x y g ;
 
-Schema resolvent_linear : IsLinear K E E J :=
+Schema unit_resolvent_linear : IsLinear K E E J :=
   (both (Forall (x y : Vec E) -> J (x +_E y) =_E J x +_E J y) (Forall (c : Scalar) (x : Vec E) -> J (c x) =_E c \Scaling_E J x)
     (fn (w w' : Vec E) => (inverse_additive K E (x. y. G x y) (fst u) 1 J (snd (fst (fst (snd u)))) (J w) (J w') (w -_E J w) (w' -_E J w') w w'
         (resolvent_pair K E (x. y. G x y) J u w) (resolvent_pair K E (x. y. G x y) J u w') (resolvent_whole K E (x. y. G x y) J u w) (resolvent_whole K E (x. y. G x y) J u w')))
@@ -69,7 +74,7 @@ Schema resolvent_linear : IsLinear K E E J :=
 
 Schema rest_linear : IsLinear K E E (restOf K E J) :=
   proof
-    have l : IsLinear K E E J by resolvent_linear K E (x. y. G x y) J u
+    have l : IsLinear K E E J by unit_resolvent_linear K E (x. y. G x y) J u
     show IsLinear K E E (restOf K E J)
       by (both (Forall (x y : Vec E) -> x +_E y -_E J (x +_E y) =_E x -_E J x +_E (y -_E J y)) (Forall (c : Scalar) (x : Vec E) -> c x -_E J (c x) =_E c \Scaling_E (x -_E J x))
         (fn (x y : Vec E) =>
