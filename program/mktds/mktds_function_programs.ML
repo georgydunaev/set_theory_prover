@@ -66,10 +66,21 @@ struct
                   val c' = case concl h' of Node (_, _, [_, _, c, _]) => c | _ => wrong ()
               in go more h' (M.tree (hc :: ts) c') end
       in go (List.rev (ListPair.map (fn (ctx, (x, hn)) => (ctx, x, element hn)) (contexts, ListPair.zip (F.places, hns)))) h hc end
+    (* a closed term r, where only |- r in closed_terms is known: its value is a constant, so it can stand in f *)
+    val closed_values = List.map (fn hr =>
+      let val r = element hr val term = E.term_of hr
+          val inner_ = close_def_with [] (inner_term r) (andIs (term :: List.map (fn x => E.not_free_in (is_set [] x) hr) term_names))
+          val value_ = open_context h_context (fn opened => members (allInE E.closed_terms_have_values hr, fn (hn, h) =>
+                with_sentence opened (M.tree [allInE MKTDSJudgements.terms_are_trees term, tree_of hn] (equal r (element hn)), h) (fn (law, _) => some_evaluator r (fn (hi, _) => fn done =>
+                  derive_in (place_of hi (input hi) [] [] opened) law (fn j => done (value_result hi (vm, vx, r) (constant hi (tree_of hn), hn) (#proof j, #holds j)))))))
+      in (inner_, domain_all value_) end) MKTDSExtensionTruth.closed_variables
+    fun occurs t u = t = u orelse (case u of Node (_, _, us) => List.exists (occurs t) us | _ => false)
+    fun closed_values_in own f = List.mapPartial (fn (i, v) => case (concl i, List.map (hd o subject) own) of
+        (Node (_, _, [r]), [m, d]) => if occurs r f then SOME (i, use_ v [m, d] own) else NONE | _ => wrong ()) closed_values
     (* |- some k in programs. for all numerals hns, k gives for them a numeral q with value_is hns f q *)
     fun function_program hns f =
       let
-        val start : value_level = {own = [context0, all_trees_], values = []}
+        val start : value_level = {own = [context0, all_trees_], values = closed_values_in [context0, all_trees_] f}
         val xs = List.take (F.places, length hns)
         val levels = List.rev (List.foldl (fn (x, l :: ls) => value_level_after x l :: l :: ls | (_, []) => []) [start] xs)
         val {own, values} = List.last levels

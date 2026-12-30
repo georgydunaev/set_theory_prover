@@ -166,7 +166,11 @@ struct
     val first_level : level = {m = vm, d = vd, own = start, values = [(inner_known F.n_, h_n)], lookup = h_lookup}
     val inner_names_ = List.map (fn x => (x, close_def_with [] (inner_name x) (andIs (F.name_of x :: List.map (F.apart x) (used_names @ outer_names))))) F.places
     fun inner_name_of x = #2 (valOf (List.find (fn (y, _) => y = x) inner_names_))
-    fun absent_term x (i, _) = F.absent_of [] [] x (case concl i of Node (_, _, [t]) => t | _ => wrong ())
+    (* a variable is the name of a closed term: MKTDSExtensionTruth.closed_variables *)
+    fun absent_term x (i, _) = case concl i of
+        Node (_, _, [Var y]) => (case List.find (fn h => element h = Var y) MKTDSExtensionTruth.closed_variables of SOME h => E.not_free_in (is_set [] x) h | NONE => wrong ())
+      | Node (_, _, [t]) => F.absent_of [] [] x t
+      | _ => wrong ()
     fun next_level ({m, d, own, values, lookup} : level) x : level =
       let val hx = inner_name_of x
           val given_ = own @ [hx]
