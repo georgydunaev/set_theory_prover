@@ -4,9 +4,11 @@ use "mktds/mktds_extension_smaller.ML";
 structure MKTDSExtensionDerivations =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSProver MKTDSSteps
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSSteps
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionRulesProvable MKTDSExtensionSmaller
+    open MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums MKTDSExtensionNamed
+         MKTDSExtensionTuples MKTDSExtensionSmaller
+    open MKTDSExtensionTuples.Words
   in
     (* p and q are points for formulas. Assumed p: a hypothesis; Proved th: |- p is provable; Under (p, t): p --> q, where t derives q and may use the
        hypothesis p; Twice p: not not p --> p. In the theorem that comes out, not p is p --> falsity. *)

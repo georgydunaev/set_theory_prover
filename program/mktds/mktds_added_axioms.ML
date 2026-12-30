@@ -1,5 +1,5 @@
 (* program/mktds/mktds_added_axioms.ML: a theory d with a class z of axioms. It proves c exactly if d proves k --> c for a conjunction k of members of z
-   (the deduction theorem). Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_added_axioms.ML.dev.md. *)
+   (the deduction theorem). Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_set_theory.ML.dev.md. *)
 use "mktds/mktds_selector_proofs.ML";
 use "mktds/mktds_arithmetic.ML";
 use "mktds/mktds_arithmetic_laws.ML";

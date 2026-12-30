@@ -430,6 +430,10 @@ mktds/mktds_arithmetic_truth | Truth of formulas with bounded quantifiers
 It means that Peano arithmetic proves the formula with numerals put for its variables. Such a formula is proved or refuted.
 mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
+mktds/mktds_added_axioms | A theory with a class of axioms
+theory_with_axioms(d, z) is the coded theory d with the members of z as axioms. It proves c exactly if d proves k ⟶ c for a conjunction k of members of z.
+mktds/mktds_set_theory | ZF with numbers as a coded theory
+set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
 70 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
@@ -482,6 +486,8 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_set_provability | ZF proves its own consistency scheme
+For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom

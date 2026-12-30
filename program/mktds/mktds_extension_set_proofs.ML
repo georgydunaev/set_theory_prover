@@ -14,6 +14,7 @@ struct
     val [va, vb, vw] = List.map Var [a, b, w]
     val [ha, hb, hw] = List.map point_of [va, vb, vw]
     val [ta, tb] = List.map (assume o tree) [va, vb]
+    open MKTDSExtensionTuples.Words
   in
     fun proves_set (w, a) = judgement ("says_set_proof", [w, a])
     fun is_assumption k = judgement ("says_assumption", [k])

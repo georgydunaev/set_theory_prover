@@ -10,6 +10,8 @@ use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_contentual_proofs.ML";
+use "mktds/mktds_added_axioms.ML";
+use "mktds/mktds_set_provability.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
@@ -164,6 +166,12 @@ struct
             MKTDSContentualProofs.what_a_proof_proves_is_true),
            ("truth_excludes_falsity", "if PA proves that each formula that u proves is true, it proves that u is no proof of falsity",
             MKTDSContentualProofs.truth_excludes_falsity),
+           ("deduction_theorem_for_classes", "a theory with a class z of axioms proves c exactly if the theory proves k --> c for a conjunction k of members of z",
+            MKTDSAddedAxioms.deduction_theorem),
+           ("proofs_of_set_theory", "set_theory, which is ZF with numbers, proves c exactly if some w is a proof of c from its axioms",
+            MKTDSSetProvability.proofs_of_set_theory),
+           ("set_theory_proves_consistency_scheme", "set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
+            MKTDSSetProvability.set_theory_proves_consistency_scheme),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
