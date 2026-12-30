@@ -100,5 +100,38 @@ Schema translation_unitary_group : (IsUnitaryGroup Space U) :=
     (fn (y : Real) => (translations_unitary em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU y))
     (both (Forall (v : (el G)) -> (Id (el G) ((U (rzero (ring K))) v) v)) (Forall (y z : Real) (v : (el G)) -> (Id (el G) ((U (radd (ring K) y z)) v) ((U y) ((U z) v))))
       (fn (v : (el G)) => (translation_none em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU v)) (fn (y z : Real) (v : (el G)) => (translation_twice em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU y z v)))) ;
+Schema parts_from_halves (f g : Fun) (e : Real) (h : (SquareNear K X Bump I (fn (x : X) => (rpart (f x))) (fn (x : X) => (rpart (g x))) (rmul (ring K) (fhalf K) e)))
+    (h' : (SquareNear K X Bump I (fn (x : X) => (ipart (f x))) (fn (x : X) => (ipart (g x))) (rmul (ring K) (fhalf K) e))) : (PartsNear Z X Bump I rpart ipart f g e) :=
+  (exists_elim (A. i. (exists_elim (C. j. (exists_intro (A. (Exists (C : Real) * (Both (Both (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (rpart (f x)) (rpart (g x))) (rsub (ring K) (rpart (f x)) (rpart (g x))))) A) (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (ipart (f x)) (ipart (g x))) (rsub (ring K) (ipart (f x)) (ipart (g x))))) C)) (fle K (radd (ring K) A C) e)))) A
+      (exists_intro (C. (Both (Both (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (rpart (f x)) (rpart (g x))) (rsub (ring K) (rpart (f x)) (rpart (g x))))) A) (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (ipart (f x)) (ipart (g x))) (rsub (ring K) (ipart (f x)) (ipart (g x))))) C)) (fle K (radd (ring K) A C) e))) C
+        (both (Both (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (rpart (f x)) (rpart (g x))) (rsub (ring K) (rpart (f x)) (rpart (g x))))) A) (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (ipart (f x)) (ipart (g x))) (rsub (ring K) (ipart (f x)) (ipart (g x))))) C)) (fle K (radd (ring K) A C) e)
+          (both (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (rpart (f x)) (rpart (g x))) (rsub (ring K) (rpart (f x)) (rpart (g x))))) A) (IntegralIs K X Bump I (fn (x : X) => (rmul (ring K) (rsub (ring K) (ipart (f x)) (ipart (g x))) (rsub (ring K) (ipart (f x)) (ipart (g x))))) C) (fst i) (fst j))
+          (transport Real (r. (fle K (radd (ring K) A C) r)) (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e (fhalf_sum K e)
+            (fle_add_both K A (rmul (ring K) (fhalf K) e) C (rmul (ring K) (fhalf K) e) (snd i) (snd j))))))) h')) h) ;
+Section (r : Fun) (b : (HasSimpleParts Z X Bump rpart ipart r)) (v : (el G)) (i : ((R r) v)) ;
+let in2 := (simple_parts_in_l2 em Z complete X Bump I w rpart ipart join p (bump_products K E) r b) ;
+Schema translation_near (e : Real) (y : Real) (n : (PartsNear Z X Bump I rpart ipart r ((P y) r) e)) : (fle K (dsq Space v ((U y) v)) e) :=
+  (l2_vectors_near em Z complete X Bump I w rpart ipart join p cc un uc (bump_products K E) l G m B Q R s r in2 v i ((P y) r) (shifted_in em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a y r in2) ((U y) v) ((((jU y r) in2) v) i) e n) ;
+let Bound d := (rmul (ring K) (finv K (radd (ring K) (norm E a) (rone (ring K)))) (rmul (ring K) (fhalf K) d)) ;
+Schema bound_positive (d : Real) (d0 : (Positive K d)) : (Positive K (Bound d)) :=
+  (fmul_pos K (finv K (radd (ring K) (norm E a) (rone (ring K)))) (rmul (ring K) (fhalf K) d) (finv_pos K (radd (ring K) (norm E a) (rone (ring K))) (fadd_pos_right K (norm E a) (rone (ring K)) (norm_nonneg K E a) (fzero_lt_one K))) (fhalf_of_pos K d d0)) ;
+# U(y) v -> v for y -> 0, if v is the class of a function with bumps as real and imaginary parts
+Schema translations_still : (StillAt Space U v) :=
+  (fn (e : Real) (e0 : (Positive K e)) => (exists_elim (d1. h1. (exists_elim (d2. h2. (exists_elim
+      (d. k. (exists_intro (r. (Both (Positive K r) (Forall (y : Real) (l : (flt K (fabs K y) r)) -> (fle K (dsq Space v ((U y) v)) e)))) (Bound d)
+        (both (Positive K (Bound d)) (Forall (y : Real) (l : (flt K (fabs K y) (Bound d))) -> (fle K (dsq Space v ((U y) v)) e)) (bound_positive em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r b v i d (fst k))
+          (fn (y : Real) (t : (flt K (fabs K y) (Bound d))) => (translation_near em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r b v i e y (parts_from_halves em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r ((P y) r) e
+            ((snd h1) (step y) (flt_le_trans K (norm E (step y)) d d1 (short_step K E a d (fst k) y t) (fst (snd k)))) ((snd h2) (step y) (flt_le_trans K (norm E (step y)) d d2 (short_step K E a d (fst k) y t) (snd (snd k))))))))))
+      (smaller_above K d1 d2 (rzero (ring K)) (fst h1) (fst h2))))
+      (shift_square_near em K complete E I w (fn (x : X) => (ipart (r x))) (snd b) (rmul (ring K) (fhalf K) e) (fhalf_of_pos K e e0))))
+      (shift_square_near em K complete E I w (fn (x : X) => (rpart (r x))) (fst b) (rmul (ring K) (fhalf K) e) (fhalf_of_pos K e e0)))) ;
+End ;
+Schema still_vectors_dense (v : (el G)) (e : Real) (e0 : (Positive K e)) : (Exists (u : (el G)) * (Both (fle K (dsq Space v u) e) (StillAt Space U u))) :=
+  (exists_elim (r. h. (exists_elim (u. k. (exists_intro (u. (Both (fle K (dsq Space v u) e) (StillAt Space U u))) u
+      (both (fle K (dsq Space v u) e) (StillAt Space U u) (snd k) (translations_still em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU r (fst (fst k)) u (snd (fst k)))))) h))
+    (l2_simple_vectors_dense em Z complete X Bump I w rpart ipart join p cc un uc (bump_products K E) l G m B Q R s v e e0)) ;
+# The translations in the direction a are a strongly continuous group of isometries of L^2.
+Schema translations_isometric (n : (Map (vectors Space) (Rx Space))) (nq : (NormOf Space n)) : (IsIsometricGroup K (normedFrom Space n nq) U) :=
+  (unitary_group_isometric Space n nq U (translation_unitary_group em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU) (fn (v : (el G)) (e : Real) (e0 : (Positive K e)) => (still_vectors_dense em Z complete rpart ipart join p E I w inv cc un uc G m B Q R s q l a U jU v e e0))) ;
 End ;
 End ;
