@@ -44,8 +44,8 @@ proved") is right, unless it says too much even so. Do not report such a sentenc
    about 500 lines, because many claims use none of these words.
 2. For each candidate write down the exact sentence, then what would have to exist if it were true, then look for it.
    Follow the reference that the text gives first. If it gives none, search for one before you call the claim bare.
-   Where a test is said to cover "every file" or "all theorems", read the function that makes its list. This is where
-   the claims of this project were most often too wide.
+   Where a test is said to cover "every file" or "all theorems", read the function that makes its list. Once
+   "every `.obt` file of the repository" meant 39 of 434 (2026-12-30).
 3. Try to refute each finding before you report it. Usual mistakes: the evidence is one paragraph above, in the file
    that the text links to, in a `.dev.md` file beside the source, in the decisions (`docs/decided/decisions.txt`) or in
    the message of the commit that added the sentence (`git log -S"part of the sentence" -- FILE`); the word "checked"
