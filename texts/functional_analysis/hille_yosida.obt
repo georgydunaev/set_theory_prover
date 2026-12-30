@@ -25,6 +25,7 @@ use "resolvent_steps.obt";
 use "dense_convergence.obt";
 use "geometric_tails.obt";
 use "spectral_radius_theorem.obt";
+use "real_estimates.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -345,6 +346,179 @@ Schema step_limit_exists (complete : SupremumLaw K) (B : IsBanach K E) (uc : Uni
       (fn (t : Scalar) (t0 : 0 <= t) =>
         transport Scalar (r. IsPointwiseLimit K E E (stepsAt K E J r) (T t)) (|t|) t (fabs_of_nonneg K t t0) (values t))
     show (Exists (T : TimeFamily K E) * Both (FamilyLinear K E T) (IsStepLimit K E J T)) with T by linear and limits
+  qed ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) ;
+open normed_signs K ;
+
+# ---- the limit for small t ----
+
+Schema limit_contraction (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (T : TimeFamily K E) (l : IsStepLimit K E J T) : IsContraction K E T :=
+  (fn (t : Scalar) (t0 : 0 <= t) =>
+    limit_operator_bound K E E (stepsAt K E J t) (T t) (l t t0) 1 (fn (k : Nat) => steps_at_bound K E (x. y. G x y) J s t t0 k)) ;
+
+# |T(t) x - x| <= t |A x|
+Schema limit_start (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (T : TimeFamily K E) (l : IsStepLimit K E J T) : StartsSlowly K E (x. y. G x y) T :=
+  (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) =>
+    limit_stays_near K E (valuesAt K E E (stepsAt K E J t) x) ((T t) x) x (t * |y|_E) (l t t0 x)
+      (fn (k : Nat) => (doubled_steps_start K E (x. y. G x y) J s k) t t0 x y g)) ;
+
+# |T(t) x - (x - t A x)| <= t^2 |A^2 x|
+Schema limit_second (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (T : TimeFamily K E) (l : IsStepLimit K E J T) : IsSecondOrder K E (x. y. G x y) T :=
+  (fn (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (g : IsTwice K E (x. y. G x y) x y z) =>
+    limit_stays_near K E (valuesAt K E E (stepsAt K E J t) x) ((T t) x) (x -_E t y) (t * (t * |z|_E)) (l t t0 x)
+      (fn (k : Nat) => (doubled_steps_second K E (x. y. G x y) J s k) t t0 x y z g)) ;
+
+Schema family_at_zero (T : TimeFamily K E) (c : StronglyContinuous K E T) (x : Vec E) : (T 0) x =_E x :=
+  (near_equal K E ((T 0) x) x
+    (fn (e : Scalar) (e0 : 0 < e) =>
+      (exists_elim (d. h. (snd h) 0 (fle_refl K 0) (fst (fst h))) (c x e e0)))) ;
+
+# ---- the generator ----
+
+Schema keeps_difference (G(x : Vec E)(y : Vec E) : prop) (c : KeepsCombinations K E (x. y. G x y)) (x x' y y' : Vec E)
+    (g : G x y) (g' : G x' y') : G (x -_E x') (y -_E y') :=
+  (fst c) x (-_E x') y (-_E y') g
+    (transport (Vec E) (v. G v (-_E y')) ((-1) x') (-_E x') (scaled_minus_one K E x')
+      (transport (Vec E) (v. G ((-1) x') v) ((-1) y') (-_E y') (scaled_minus_one K E y') ((snd c) (-1) x' y' g'))) ;
+
+Schema slope_parts (t : Scalar) (x a y b : Vec E) : x -_E a +_E (a -_E t b) -_E (x -_E t y) =_E t (y -_E b) :=
+  calc x -_E a +_E (a -_E t b) -_E (x -_E t y)
+    =_E t y +_E (-_E (t b))      by algebra
+    =_E t y +_E t (-_E b)        by sym group_hom_neg (vecs E) (vecs E) (v. t \Scaling_E v) (v. w. scaled_add K E t v w) b
+    =_E t (y -_E b)              by sym scaled_add K E t y (-_E b) ;
+
+Schema slope_shares (t e : Scalar) : t * (half * (half * e)) + t * (half * e) + t * (half * (half * e)) = t * e :=
+  calc t * (half * (half * e)) + t * (half * e) + t * (half * (half * e))
+    = t * (half * e) + (half * (t * (half * e)) + half * (t * (half * e)))  by algebra
+    = t * (half * e) + t * (half * e)                                       by fhalf_sum K (t * (half * e))
+    = half * (t * e) + half * (t * e)                                       by algebra
+    = t * e                                                                 by fhalf_sum K (t * e) ;
+
+# T(t) x is near x - t y, if T(t) (x - a) is near x - a, T(t) a is near a - t b, and b is near y
+Schema slope_from_parts (L : Fun K E E) (l : IsLinear K E E L) (t : Scalar) (t0 : 0 <= t) (p q r : Scalar) (x a y b : Vec E)
+    (n : IsNear K E p (L (x -_E a)) (x -_E a)) (m : IsNear K E q (L a) (a -_E t b)) (k : |y -_E b|_E <= r)
+    : IsNear K E (p + q + t * r) (L x) (x -_E t y) :=
+  proof
+    have whole : L (x -_E a) +_E L a =_E L x by
+      calc L (x -_E a) +_E L a
+        =_E L (x -_E a +_E a)  by sym ((fst l) (x -_E a)) a
+        =_E L x                by (calc x -_E a +_E a =_E x by algebra)
+    have rest : IsNear K E (t * r) (x -_E a +_E (a -_E t b)) (x -_E t y) by
+      calc |x -_E a +_E (a -_E t b) -_E (x -_E t y)|_E
+        = |t (y -_E b)|_E
+            by (norm_eq K E (x -_E a +_E (a -_E t b) -_E (x -_E t y)) (t (y -_E b)) (slope_parts K E t x a y b))
+            at |x -_E a +_E (a -_E t b) -_E (x -_E t y)|_E
+        <= t * r  by multiple_below K E t t0 (y -_E b) r k
+    show IsNear K E (p + q + t * r) (L x) (x -_E t y) by
+      near_trans K E (p + q) (t * r) (L x) (x -_E a +_E (a -_E t b)) (x -_E t y)
+        (near_replaced K E (p + q) (L (x -_E a) +_E L a) (L x) (x -_E a +_E (a -_E t b)) (x -_E a +_E (a -_E t b)) whole
+          (refl (x -_E a +_E (a -_E t b)))
+          (near_sum K E p q (L (x -_E a)) (x -_E a) (L a) (a -_E t b) n m))
+        rest
+  qed ;
+
+# the same with the bounds of limit_start and limit_second, for G a b and G b c
+Schema slope_near (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T)
+    (start : StartsSlowly K E (x. y. G x y) T) (second : IsSecondOrder K E (x. y. G x y) T) (e : Scalar)
+    (x y a b c : Vec E) (gd : G (x -_E a) (y -_E b)) (g : IsTwice K E (x. y. G x y) a b c)
+    (close : |y -_E b|_E <= half * (half * e)) (t : Scalar) (t0 : 0 <= t) (rate : t * |c|_E <= half * e)
+    : IsNear K E (t * e) ((T t) x) (x -_E t y) :=
+  (transport Scalar (r. IsNear K E r ((T t) x) (x -_E t y))
+    (t * (half * (half * e)) + t * (half * e) + t * (half * (half * e)))
+    (t * e)
+    (slope_shares K E t e)
+    (slope_from_parts K E (T t) (l t) t t0 (t * (half * (half * e))) (t * (half * e)) (half * (half * e)) x a y b
+      (near_less K E (t * |y -_E b|_E) (t * (half * (half * e))) (fmul_le K (|y -_E b|_E) (half * (half * e)) t t0 close)
+        ((T t) (x -_E a)) (x -_E a)
+        (start t t0 (x -_E a) (y -_E b) gd))
+      (near_less K E (t * (t * |c|_E)) (t * (half * e)) (fmul_le K (t * |c|_E) (half * e) t t0 rate) ((T t) a)
+        (a -_E t b)
+        (second t t0 a b c g))
+      close)) ;
+
+# there is such a d > 0 for given x, y, a, b and c
+Schema slope_from_near (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T)
+    (start : StartsSlowly K E (x. y. G x y) T) (second : IsSecondOrder K E (x. y. G x y) T) (e : Scalar) (e0 : 0 < e)
+    (x y a b c : Vec E) (gd : G (x -_E a) (y -_E b)) (g : IsTwice K E (x. y. G x y) a b c)
+    (close : |y -_E b|_E <= half * (half * e))
+    : (Exists (d : Scalar) *
+        Both (0 < d) (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (t * e) ((T t) x) (x -_E t y))) :=
+  proof
+    obtain (d : Scalar) where d0 : 0 < d and short : |c|_E * d <= half * e by
+      short_enough K (|c|_E) (norm_nonneg K E c) (half * e) (fhalf_of_pos K e e0)
+    have rate : (Forall (t : Scalar) (i : t <= d) -> t * |c|_E <= half * e) by
+      (fn (t : Scalar) (i : t <= d) =>
+        (calc t * |c|_E
+          <= d * |c|_E  by fmul_le_right K t d (|c|_E) (norm_nonneg K E c) i
+          = |c|_E * d   by rmul_comm Ring d (|c|_E)
+          <= half * e   by short))
+    have all : (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (t * e) ((T t) x) (x -_E t y)) by
+      (fn (t : Scalar) (t0 : 0 <= t) (i : t <= d) =>
+        slope_near K E (x. y. G x y) T l start second e x y a b c gd g close t t0 (rate t i))
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (t0 : 0 <= t) (i : t <= d) -> IsNear K E (t * e) ((T t) x) (x -_E t y)))
+      with d by d0 and all
+  qed ;
+
+# T(t) x = x - t A x + o(t) for all x in the domain of A, if this holds with the two rates
+Schema slope_on_graph (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
+    (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (T : TimeFamily K E) (l : FamilyLinear K E T)
+    (start : StartsSlowly K E (x. y. G x y) T) (second : IsSecondOrder K E (x. y. G x y) T) (x y : Vec E) (g : G x y)
+    : HasSlope0 K E T x y :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim
+      (r. n. (exists_elim
+          (c. i. (slope_from_near K E (x. y. G x y) T l start second e e0 x y ((J r) x) ((J r) y) c
+              (keeps_difference K E (x. y. G x y) (fst s) x ((J r) x) y ((J r) y) g
+                (step_keeps_graph K E (x. y. G x y) J s r (fst (fst n)) x y g))
+              (both (G ((J r) x) ((J r) y)) (G ((J r) y) c)
+                (step_keeps_graph K E (x. y. G x y) J s r (fst (fst n)) x y g)
+                (fst i))
+              (near_flip K E (half * (half * e)) ((J r) y) y ((snd n) r (fst (fst n)) (fle_refl K r)))))
+          (step_forward K E (x. y. G x y) J s r (fst n) y)))
+      ((steps_continuous K E (x. y. G x y) J s dense) y (half * (half * e))
+        (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0))))) ;
+
+# if x' = x - a and y - v = a - x, then T(h) x' is near x' + h x'
+Schema opposite_slope (h : Scalar) (x y a v : Vec E) (e : a +_E v =_E x +_E y) : x -_E h y -_E (a -_E h v) =_E x -_E a +_E h (x -_E a) :=
+  proof
+    have turn : v -_E y =_E x -_E a by
+      calc v -_E y
+        =_E a +_E v -_E a -_E y    by algebra
+        =_E x +_E y -_E a -_E y    by e
+        =_E x -_E a                by algebra
+    show x -_E h y -_E (a -_E h v) =_E x -_E a +_E h (x -_E a) by
+      calc x -_E h y -_E (a -_E h v)
+        =_E x -_E a +_E (h v +_E (-_E (h y)))  by algebra
+        =_E x -_E a +_E (h v +_E h (-_E y))    by sym group_hom_neg (vecs E) (vecs E) (v. h \Scaling_E v) (v. w. scaled_add K E h v w) y
+        =_E x -_E a +_E h (v -_E y)            by sym scaled_add K E h v (-_E y)
+        =_E x -_E a +_E h (x -_E a)            by turn
+  qed ;
+
+# |L d| <= |d| and L d near d + h d give d small: h |d| <= h e + h e
+Schema growth_is_small (L : Fun K E E) (b : BoundedBy K E E L 1) (h : Scalar) (h0 : 0 < h) (e : Scalar) (d : Vec E)
+    (n : IsNear K E (h * e + h * e) (L d) (d +_E h d)) : |d|_E <= e + e :=
+  proof
+    have grown : d +_E h d =_E (1 + h) d by
+      calc d +_E h d =_E 1 d +_E h d by sym one_scaled K E d =_E (1 + h) d by sym add_scaled K E 1 h d
+    have h1 : 0 <= 1 + h by fadd_nonneg K 1 h (fst (fzero_lt_one K)) (fst h0)
+    have total : h * |d|_E + |d|_E <= h * (e + e) + |d|_E by
+      calc h * |d|_E + |d|_E
+        = (1 + h) * |d|_E                                  by algebra
+        = |1 + h| * |d|_E                                  by sym fabs_of_nonneg K (1 + h) h1
+        = |(1 + h) d|_E                                    by sym norm_scaled K E (1 + h) d
+        = |d +_E h d|_E                                    by (norm_eq K E ((1 + h) d) (d +_E h d) (eq_sym (Vec E) (d +_E h d) ((1 + h) d) grown)) at |(1 + h) d|_E
+        <= h * e + h * e + |L d|_E                         by near_norm K E (h * e + h * e) (d +_E h d) (L d) (near_flip K E (h * e + h * e) (L d) (d +_E h d) n)
+        <= h * e + h * e + |d|_E
+            by (fle_add_both K (h * e + h * e) (h * e + h * e) (|L d|_E) (|d|_E) (fle_refl K (h * e + h * e)) (below_itself K E L b d))
+        = h * (e + e) + |d|_E                              by algebra
+    show |d|_E <= e + e by
+      fle_cancel_left_factor K h (|d|_E) (e + e) (fst h0) (fpos_ne_zero K h h0) (fle_add_cancel K (h * |d|_E) (h * (e + e)) (|d|_E) total)
   qed ;
 
 End ;
