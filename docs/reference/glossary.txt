@@ -303,7 +303,7 @@ Quotation ‹φ› turns the formula φ into an object that other formulas can s
 Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) is derivable. It is a formula about a statement, not about classes.
 
 @ mktd1/object-level | Object-level and reflective formulas (strata)
-An object-level formula speaks only about classes: it contains no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
+An object-level formula speaks only about classes: it contains no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀; the class terms with the same property are written Class₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
 
 @ mktd1/stratification | Stratification
 The pedestal rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
