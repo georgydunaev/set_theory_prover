@@ -103,3 +103,51 @@ Schema below_joined (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec
       (both (p + q <= l + m) (EvenReach K E W g x z (p + q)) (fle_add_both K p l q m (fst h') (fst k')) (even_joined K E W g x y z p q (snd h') (snd k'))))) k)) h) ;
 
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (m : IsMetric K E W g) ;
+open normed_signs K ;
+
+# ---- a geodesic, run evenly in both directions ----
+
+# Both directions between x and y have the property EvenBelow with the length L.
+# Example: R^2 with |y - x| <= L.
+# Counterexample: R without 0, x = -1 and y = 1, for each L.
+abbrevFm EvenBothWays (x y : Vec E) (L : Scalar) := Both (EvenBelow K E W g x y L) (EvenBelow K E W g y x L) ;
+Schema ray_forward (X V : Path K E) (moves : CurveMoves K E W X V 0 1) (d : Scalar) (d0 : 0 < d) (speed : (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q) : EvenReach K E W g p q d :=
+  (even_from_runs K E W g p q d d0 (fn (a b k : Scalar) (k0 : 0 <= k) (one' : k * (b - a) = 1) => (run_evenly K E W g m X V moves d (fst d0) speed p q start e a b k k0 one'))) ;
+Schema ray_backward (X V : Path K E) (moves : CurveMoves K E W X V 0 1) (d : Scalar) (d0 : 0 < d) (speed : (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q) : EvenReach K E W g q p d :=
+  (even_from_runs K E W g q p d d0 (fn (a b k : Scalar) (k0 : 0 <= k) (one' : k * (b - a) = 1) =>
+      (curve_turned K E W g m (k * d) p q a b (run_evenly K E W g m X V moves d (fst d0) speed p q start e (-b) (-a) k k0
+          (eq_trans Scalar (k * (-a - (-b))) (k * (b - a)) 1 (calc k * (-a + (-(-b))) = k * (b + (-a)) by algebra) one'))))) ;
+Schema below_of_reach (x y : Vec E) (l L : Scalar) (i : l <= L) (h : EvenReach K E W g x y l) : EvenBelow K E W g x y L :=
+  (exists_intro (n. Both (n <= L) (EvenReach K E W g x y n)) l (both (l <= L) (EvenReach K E W g x y l) i h)) ;
+Schema ray_both_ways (X V : Path K E) (moves : CurveMoves K E W X V 0 1) (d : Scalar) (d0 : 0 < d) (speed : (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q) (L : Scalar) (i : d <= L) : EvenBothWays em K E W g m p q L :=
+  (both (EvenBelow K E W g p q L) (EvenBelow K E W g q p L) (below_of_reach em K E W g m p q d L i (ray_forward em K E W g m X V moves d d0 speed p q start e)) (below_of_reach em K E W g m q p d L i (ray_backward em K E W g m X V moves d d0 speed p q start e))) ;
+Schema same_both_ways (x y : Vec E) (e : x =_E y) (L : Scalar) (L0 : 0 <= L) : EvenBothWays em K E W g m x y L :=
+  (transport (Vec E) (z. EvenBothWays em K E W g m x z L) x y e
+    (both (EvenBelow K E W g x x L) (EvenBelow K E W g x x L) (below_of_reach em K E W g m x x 0 L L0 (even_zero K E W g x)) (below_of_reach em K E W g m x x 0 L L0 (even_zero K E W g x)))) ;
+
+# ---- near a point ----
+
+# Each point x that a curve of a length d < R joins with p is joined with p, in both directions, by evenly run curves that are not longer than d.
+# Example: R^2 with the scalar product, for each R > 0.
+# Counterexample: the plane without a point z at the distance 1 from p, and R = 3: between p and the point behind z there is no shortest curve.
+abbrevFm EvenWithin (p : Vec E) (R : Scalar) := Both (0 < R) (Forall (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) -> EvenBothWays em K E W g m p x d) ;
+
+# ---- along a curve ----
+
+# The part of the curve c from the time s to the time t can be replaced by an evenly run curve that is not longer; l is a primitive of the speed of c.
+# Example: c(t) = (t^2, 0) in the plane, with l(t) = t^2, a = s = 0 and b = t = 1.
+# Counterexample: the same curve with l(t) = t^2 / 2.
+abbrevFm EvenPart (c : Path K E) (l : Path K (fieldNormed K)) (a b s t : Scalar) := Both (s <= t) (Forall (i : a <= s) (j : t <= b) -> EvenBelow K E W g (c s) (c t) (l t - l s)) ;
+Schema even_part_on (c : Path K E) (l : Path K (fieldNormed K)) (a b q s t : Scalar) (h : EvenPart em K E W g m c l a b q s) (k : EvenPart em K E W g m c l a b s t) : EvenPart em K E W g m c l a b q t :=
+  (both (q <= t) (Forall (i : a <= q) (j : t <= b) -> EvenBelow K E W g (c q) (c t) (l t - l q)) (fle_trans K q s t (fst h) (fst k))
+    (fn (i : a <= q) (j : t <= b) =>
+      (transport Scalar (z. EvenBelow K E W g (c q) (c t) z) (l s - l q + (l t - l s)) (l t - l q) (calc l s - l q + (l t - l s) = l t - l q by algebra)
+        (below_joined K E W g (c q) (c s) (c t) (l s - l q) (l t - l s) (((snd h) i) (fle_trans K s t b (fst k) j)) (((snd k) (fle_trans K a q s i (fst h))) j))))) ;
+Schema length_small (l : Path K (fieldNormed K)) (a b M : Scalar) (M0 : 0 <= M) (sp : SpeedBelow K (fieldNormed K) l a b M) (R0 : Scalar) (r0 : 0 < R0) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b) (n : t - s < inv (M + 1) * (half * R0)) : l t - l s < R0 :=
+  (fle_lt_trans K (l t - l s) (half * R0) R0
+    (fle_trans K (l t - l s) (|l t - l s|) (half * R0) (fle_abs K (l t - l s)) (fle_trans K (|l t - l s|) (M * (t - s)) (half * R0) (((((sp s) t) i) st) j) (share_small K M M0 (half * R0) (t - s) (fsub_nonneg K s t st) n)))
+    (flt_eq K (half * R0 + 0) (half * R0) (half * R0 + half * R0) R0 (group_zero_right Group (half * R0)) (fhalf_sum K R0) (flt_add_left K 0 (half * R0) (half * R0) (fhalf_of_pos K R0 r0)))) ;
+
+End ;
