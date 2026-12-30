@@ -525,6 +525,8 @@ differential_geometry/isometry_linear | Isometries of a quadric are linear
 differential_geometry/sphere_isometries | The isometries of spheres and hyperbolic spaces
 differential_geometry/riemannian_isometry | A Riemannian isometry keeps the geodesics
 differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudohyperbolic spaces
+differential_geometry/model_isometries | Rotations and Lorentz boosts
+differential_geometry/sphere_diameter | The diameter of the sphere
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
