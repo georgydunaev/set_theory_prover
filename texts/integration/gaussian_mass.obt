@@ -27,6 +27,10 @@ let quarter := half * half ;
 Schema decay_times (t : Scalar) (t0 : 0 <= t) : t * d t <= 1 :=
   (decay_half_right em K complete d i (fn (u : Scalar) => d t) t (t * d t) t0 (fn (u : Scalar) (a : 0 <= u) (b : u <= t) => (decay_falls K d i u t a b))
     (transport Scalar (z. IsIntegral K (fn (u : Scalar) => d t) 0 t z) (d t * (t - 0)) (t * d t) (calc d t * (t - 0) = t * d t by algebra) (integral_constant K (d t) 0 t))) ;
+# t e^(-t) <= 1 - e^(-t)
+Schema decay_drop (t : Scalar) (t0 : 0 <= t) : t * d t <= 1 - d t :=
+  (transport Scalar (z. z <= 1 - d t) (d t * (t - 0)) (t * d t) (calc d t * (t - 0) = t * d t by algebra)
+    (integral_compare em K complete (fn (u : Scalar) => d t) d 0 t t0 (fn (u : Scalar) (a : 0 <= u) (b : u <= t) => (decay_falls K d i u t a b)) (d t * (t - 0)) (1 - d t) (integral_constant K (d t) 0 t) (decay_primitive K d i t))) ;
 Schema one_half_twice : half * (1 + 1) = 1 := (fhalf_double K 1) ;
 Schema four_times_quarter (u : Scalar) : four * (quarter * u) = u :=
   (eq_trans Scalar (four * (quarter * u)) ((half * (1 + 1)) * ((half * (1 + 1)) * u)) u (calc four * (quarter * u) = (half * (1 + 1)) * ((half * (1 + 1)) * u) by algebra)

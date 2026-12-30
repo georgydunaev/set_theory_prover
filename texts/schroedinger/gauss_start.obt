@@ -40,9 +40,6 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
 open normed_signs K ;
-Schema decay_drop (t : Scalar) (t0 : 0 <= t) : t * d t <= 1 - d t :=
-  (transport Scalar (z. z <= 1 - d t) (d t * (t - 0)) (t * d t) (calc d t * (t - 0) = t * d t by algebra)
-    (integral_compare em K complete (fn (u : Scalar) => d t) d 0 t t0 (fn (u : Scalar) (a : 0 <= u) (b : u <= t) => (decay_falls K d i u t a b)) (d t * (t - 0)) (1 - d t) (integral_constant K (d t) 0 t) (decay_primitive K d i t))) ;
 Section (E : NormedSpace K) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) (f : (el (vecs E))) (r c : (rel (ring K))) (r0 : 0 < r) (near : (Forall (y : (rel (ring K))) (l : |y| < r) -> |(U y) f -_E f|_E < c)) ;
 let drop := ((r * r) * d (r * r)) ;
 let F := ((|f|_E + |f|_E) * (|f|_E + |f|_E)) ;
