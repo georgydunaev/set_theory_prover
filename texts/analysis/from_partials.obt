@@ -118,9 +118,7 @@ Schema first_axis_point (E : NormedSpace K) (x : Vec E) (w : Scalar) (u : Vec E)
       (z. vpair K E (fieldNormed K) (x +_E t u) z)
       (w + t * 0)
       w
-      (calc w + t * 0
-        = w + 0  by ring_mul_zero Ring t
-        = w      by group_zero_right Group w))) ;
+      (calc w + t * 0 = w by algebra))) ;
 Schema along_value (E G : NormedSpace K) (f : Fun K E G) (x u : Vec E) (t : Scalar)
     : (alongLine K E G f x u) t =_G f ((lineThrough K E x u) t) := refl (f ((lineThrough K E x u) t)) ;
 Schema along_level (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G) (x : Vec E) (w : Scalar)
@@ -167,9 +165,7 @@ Schema last_axis_point (E : NormedSpace K) (x : Vec E) (w z : Scalar)
       (calc x +_E (z - w) \Scaling_E 0_E
         =_E x +_E 0_E  by scaled_zero K E (z - w)
         =_E x          by group_zero_right (vecs E) x)
-      (calc w + (z - w) * 1
-        = w + (z - w)  by ring_one_right Ring (z - w)
-        = z            by group_add_sub Group w z))) ;
+      (calc w + (z - w) * 1 = z by algebra))) ;
 Schema along_remainder (E G : NormedSpace K) (f : Fun K E G) (x u : Vec E) (M : Fun K (fieldNormed K) G)
     (z : Scalar)
     : remainder K (fieldNormed K) G (alongLine K E G f x u) 0 M z =_G f ((lineThrough K E x u) z) -_G f ((lineThrough K E x u) 0) -_G M (z - 0) :=

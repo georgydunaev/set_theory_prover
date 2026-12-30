@@ -99,8 +99,7 @@ Schema three_roots (p q d : Scalar) (n : Nonzero K d) (h : parabola K 0 p q d = 
                         = 0             by root_factor K p q d n h
                         = p + (-d) * q  by sym root_factor K p q (-d) (fneg_ne_zero K d n) k)) at d * q
                 = -(d * q)  by ring_neg_mul Ring d q))
-        = 0              by group_neg_right Group (d * q)
-        = 0 + 0          by sym gzero_left Group 0))) ;
+        = 0 + 0  by algebra))) ;
 
 # e/2 and -e/2 are nearer to 0 than e
 Schema half_near (e : Scalar) (h : 0 < e) : (ball K 0 e) (half * e) :=
@@ -197,9 +196,7 @@ Schema diagonal_quadratic (V : AbelianGroup) (scale(c : Scalar)(u : el V) : el V
           = parabola K (B x x) (B x v + B v x) (B v v) t
               by (eq_map Scalar Scalar (u. B x x + u) (t * B x v + t * (B v x + t * B v v))
                 (t * (B x v + B v x + t * B v v))
-                (calc t * B x v + t * (B v x + t * B v v)
-                  = t * (B x v + (B v x + t * B v v))  by sym rdistrib Ring t (B x v) (B v x + t * B v v)
-                  = t * (B x v + B v x + t * B v v)    by sym gassoc Group (B x v) (B v x) (t * B v v))))))) ;
+                (calc t * B x v + t * (B v x + t * B v v) = t * (B x v + B v x + t * B v v) by algebra)))))) ;
 
 # g(x) = 0 for each x with f(x) not 0.
 # Example: On R: f(x) is the larger of x and 0, and g(x) is the smaller of x and 0.

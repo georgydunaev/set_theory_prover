@@ -1,6 +1,6 @@
 # texts/continuum_hypothesis/model.obt
-# The constructible sets are a model of ZFC + CH, proved from the axioms of ZF alone: axioms_in_l.obt has the axioms of ZF in L, and
-# this file has choice and the continuum hypothesis in L. X_in is X with each quantifier restricted to a class (relative.obt; checked by
+# The constructible sets are a model of ZFC + CH, proved from the axioms of ZF alone: axioms_in_l.obt has the axioms of ZF in L
+# (separation for each formula that is definable over L), and this file has choice and the continuum hypothesis in L. X_in is X with each quantifier restricted to a class (relative.obt; checked by
 # relative_check.obt).
 use "continuum_in_l.obt";
 

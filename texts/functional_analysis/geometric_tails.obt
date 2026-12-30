@@ -82,10 +82,7 @@ open group_signs G ;
 # ---- sequences with small steps ----
 
 Schema sum_moved (a t : E) : a + (t + t) = t + a + t :=
-  (eq_sym E (t + a + t) (a + (t + t))
-    (calc t + a + t
-      = a + t + t    by gcomm G t a
-      = a + (t + t)  by gassoc G a t t)) ;
+  calc a + (t + t) = t + a + t by algebra ;
 
 End ;
 
@@ -115,23 +112,7 @@ Schema tail_step (c : Scalar) (c0 : 0 <= c) (E : NormedSpace K) (u : NormSequenc
           (norm_eq K E
             (u (succ (nadd n j)) -_E u (nadd n j) +_E (u (nadd n j) -_E u n))
             (u (succ (nadd n j)) -_E u n)
-            (calc u (succ (nadd n j)) +_E (-_E u (nadd n j)) +_E (u (nadd n j) +_E (-_E u n))
-              =_E -_E u (nadd n j) +_E u (succ (nadd n j)) +_E (u (nadd n j) +_E (-_E u n))
-                  by (eq_map (Vec E) (Vec E) (z. z +_E (u (nadd n j) +_E (-_E u n)))
-                    (u (succ (nadd n j)) +_E (-_E u (nadd n j)))
-                    (-_E u (nadd n j) +_E u (succ (nadd n j)))
-                    (gcomm (vecs E) (u (succ (nadd n j))) (-_E u (nadd n j))))
-                  at u (succ (nadd n j)) +_E (-_E u (nadd n j)) +_E (u (nadd n j) +_E (-_E u n))
-              =_E -_E u (nadd n j) +_E (u (succ (nadd n j)) +_E (u (nadd n j) +_E (-_E u n)))
-                  by gassoc (vecs E) (-_E u (nadd n j)) (u (succ (nadd n j))) (u (nadd n j) +_E (-_E u n))
-              =_E -_E u (nadd n j) +_E (u (nadd n j) +_E (u (succ (nadd n j)) +_E (-_E u n)))
-                  by (eq_map (Vec E) (Vec E) (z. -_E u (nadd n j) +_E z)
-                    (u (succ (nadd n j)) +_E (u (nadd n j) +_E (-_E u n)))
-                    (u (nadd n j) +_E (u (succ (nadd n j)) +_E (-_E u n)))
-                    (group_left_comm (vecs E) (u (succ (nadd n j))) (u (nadd n j)) (-_E u n)))
-                  at -_E u (nadd n j) +_E (u (succ (nadd n j)) +_E (u (nadd n j) +_E (-_E u n)))
-              =_E u (succ (nadd n j)) +_E (-_E u n)
-                  by group_neg_add_cancel (vecs E) (u (nadd n j)) (u (succ (nadd n j)) +_E (-_E u n))))
+            (calc u (succ (nadd n j)) +_E (-_E u (nadd n j)) +_E (u (nadd n j) +_E (-_E u n)) =_E u (succ (nadd n j)) +_E (-_E u n) by algebra))
           (refl (|u (succ (nadd n j)) -_E u (nadd n j)|_E + |u (nadd n j) -_E u n|_E))
           (norm_triangle K E (u (succ (nadd n j)) -_E u (nadd n j)) (u (nadd n j) -_E u n)))
         (fle_add_both K

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The type checker written as a theory file (program/obt/obt_type_checker.obt), extracted as a program, gives
-the same answers as obt_type_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
-the repository and texts with errors (the tokens and the blocks that read gives, or the error)."""
+the same answers as obt_type_checker.ML: on random terms (occurs, same, subst), and on every .obt file
+directly in program/obt, program/obt/std and examples/obt and texts with errors (the tokens and the blocks that read gives, or the error)."""
 
 import os
 import subprocess

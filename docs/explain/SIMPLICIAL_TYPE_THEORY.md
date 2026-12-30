@@ -14,7 +14,7 @@ is a function f on `I` with f(i0) = x and f(i1) = y (`hom`).
 | Notion | Meaning | Name |
 |---|---|---|
 | arrow | a function on `I` with given ends | `hom` |
-| discrete type | a type with only constant arrows, such as `Nat` | `isDiscrete` |
+| discrete type | a type with only constant arrows, such as `Nat` (by the axiom `nat_discrete`) | `isDiscrete` |
 | Segal type | two composable arrows are two sides of exactly one triangle; its third side is the composite | `isSegal`, `composite` |
 | covariant family | a value over the beginning of an arrow continues along the arrow in exactly one way | `isCov`, `move` |
 
@@ -40,8 +40,8 @@ constructed with modalities, which the file does not have.
 ## Is there a use case?
 
 Yes, a narrow one: libraries of verified generic code, where many proofs say only that an operation respects a
-conversion, and proofs about categories. For ordinary programs there is none: types with parametric polymorphism give most of
-the benefit at no cost, and programs of this theory do not compute (below).
+conversion, and proofs about categories. For ordinary programs there is none: types with parametric polymorphism give, in our judgement, much of
+the benefit without these costs, and programs of this theory do not compute (below).
 
 The part of the idea that is useful for programs exists without these costs: `ABSTRACT_PROGRAMS.md`.
 
@@ -53,7 +53,7 @@ The part of the idea that is useful for programs exists without these costs: `AB
    proved with these rules may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or BASE.
 2. **Direction has to be proved.** Transport along an arrow needs `isCov`. Many families are not covariant: X -> `Nat` goes
    against the arrow, and X -> X goes neither way. Composition needs `isSegal`.
-3. **Programs stop computing.** The order of `I` and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.
+3. **Programs stop computing.** The order of `I`, that `Nat` is discrete, and univalence are axioms, so a closed term of type `Nat` need not compute to a numeral.
    The compiler (`./obelisk extract`) accepts such a term, but where an axiom is needed the value is the name of the axiom.
 4. **Proofs of equality are not unique**, as in HoTT.
 

@@ -32,14 +32,7 @@ Schema scaled_below (E : NormedSpace K) (d : Scalar) (d0 : 0 <= d) (x : Vec E) (
     (refl (d * M))
     (fmul_le K (|x|_E) M d d0 h)) ;
 Schema step_sum (E : NormedSpace K) (x y z : Vec E) : x -_E y -_E z +_E z =_E x -_E y :=
-  calc x +_E (-_E y) +_E (-_E z) +_E z
-    =_E x +_E (-_E y +_E (-_E z)) +_E z  by gassoc (vecs E) x (-_E y) (-_E z)
-    =_E x +_E (-_E y +_E (-_E z) +_E z)  by gassoc (vecs E) x (-_E y +_E (-_E z)) z
-    =_E x +_E (-_E y)
-        by (calc -_E y +_E (-_E z) +_E z
-          =_E -_E y +_E (-_E z +_E z)  by gassoc (vecs E) (-_E y) (-_E z) z
-          =_E -_E y +_E 0_E            by gneg_left (vecs E) z
-          =_E -_E y                    by group_zero_right (vecs E) (-_E y)) ;
+  calc x -_E y -_E z +_E z =_E x -_E y by algebra ;
 
 End ;
 
@@ -75,24 +68,12 @@ open normed_signs K ;
 # ---- a solution of V' = A(t) V for a short time ----
 
 Schema double_plain (d b : Scalar) : d + 0 * b + (d + 0 * b) = d + d :=
-  calc d + 0 * b + (d + 0 * b)
-    = d + (d + 0 * b)
-        by (calc d + 0 * b
-          = d + 0  by ring_zero_mul Ring b
-          = d      by group_zero_right Group d)
-    = d + d
-        by (calc d + 0 * b
-          = d + 0  by ring_zero_mul Ring b
-          = d      by group_zero_right Group d) ;
+  calc d + 0 * b + (d + 0 * b) = d + d by algebra ;
 Schema inside_shift (s t : Scalar) (l0 : s <= t) (u : Scalar) (i : 0 <= u) (j : u <= t - s)
     : Both (s <= s + u) (s + u <= t) :=
   (both (s <= s + u) (s + u <= t) (fle_add_nonneg K s u i)
     (fle_eq K (u + s) (s + u) (t - s + s) t (gcomm Group u s)
-      (calc t + (-s) + s
-        = -s + t + s    by gcomm Group t (-s)
-        = -s + (t + s)  by gassoc Group (-s) t s
-        = -s + (s + t)  by gcomm Group t s
-        = t             by group_neg_add_cancel Group s t)
+      (calc t + (-s) + s = t by algebra)
       (fle_add K u (t - s) s j))) ;
 
 End ;
@@ -127,12 +108,7 @@ Schema solution_twice (E : NormedSpace K) (complete : SupremumLaw K) (A : TimeMa
                (L * |V (s + u)|_E)
                (L * |(startedAt K E s V) u|_E + 0)
                (refl (|(startedAt K E s (appliedTo K E A V)) u|_E))
-               (calc L * |V (s + u)|_E
-                 = |V (s + u)|_E * L      by rmul_comm Ring L (|V (s + u)|_E)
-                 = L * |V (s + u)|_E + 0
-                     by sym (calc L * |V (s + u)|_E + 0
-                       = |V (s + u)|_E * L + 0  by rmul_comm Ring L (|V (s + u)|_E)
-                       = |V (s + u)|_E * L      by group_zero_right Group (|V (s + u)|_E * L)))
+               (calc L * |V (s + u)|_E = L * |V (s + u)|_E + 0 by algebra)
                ((fst
                   (snd
                     ((((snd h) (s + u)) (fst (inside_shift K s t l0 u i j)))
@@ -166,30 +142,7 @@ open normed_signs K ;
 abbrevTerm steadyPath (E : NormedSpace K) (w : Vec E) : Path K E := (fn (u : Scalar) => u w) ;
 Schema steady_step (E : NormedSpace K) (w : Vec E) (u r : Scalar) : 0_E =_E r w -_E u w -_E (r - u) w :=
   calc 0_E
-    =_E r w -_E u w -_E (r w -_E u w)
-        by (eq_sym (Vec E)
-          (r w +_E (-_E (u w)) +_E (-_E (r w +_E (-_E (u w)))))
-          0_E
-          (calc r w +_E (-_E (u w)) +_E (-_E (r w +_E (-_E (u w))))
-            =_E r w +_E (-_E (u w)) +_E (-_E (r w) +_E u w)
-                by (eq_map (Vec E) (Vec E) (z. r w +_E (-_E (u w)) +_E z)
-                  (-_E (r w +_E (-_E (u w))))
-                  (-_E (r w) +_E u w)
-                  (calc -_E (r w +_E (-_E (u w)))
-                    =_E -_E (r w) +_E (-_E (-_E (u w)))  by group_neg_add (vecs E) (r w) (-_E (u w))
-                    =_E -_E (r w) +_E u w                by group_neg_neg (vecs E) (u w)))
-                at r w +_E (-_E (u w)) +_E (-_E (r w +_E (-_E (u w))))
-            =_E r w +_E (-_E (u w) +_E (-_E (r w) +_E u w))
-                by gassoc (vecs E) (r w) (-_E (u w)) (-_E (r w) +_E u w)
-            =_E r w +_E (-_E (r w))
-                by (calc -_E (u w) +_E (-_E (r w) +_E u w)
-                  =_E -_E (r w) +_E 0_E
-                      by (calc -_E (u w) +_E (-_E (r w) +_E u w)
-                        =_E -_E (r w) +_E (-_E (u w) +_E u w)
-                            by group_left_comm (vecs E) (-_E (u w)) (-_E (r w)) (u w)
-                        =_E -_E (r w) +_E 0_E                          by gneg_left (vecs E) (u w))
-                  =_E -_E (r w)          by group_zero_right (vecs E) (-_E (r w)))
-            =_E 0_E                                                          by group_neg_right (vecs E) (r w)))
+    =_E r w -_E u w -_E (r w -_E u w)  by algebra
     =_E r w -_E u w -_E (r - u) w
         by sym (eq_map (Vec E) (Vec E) (z. r w -_E u w -_E z) ((r - u) w) (r w -_E u w)
           (sub_scaled K E r u w)) at r w -_E u w -_E (r w -_E u w) ;
@@ -206,42 +159,9 @@ Schema steady_velocity (E : NormedSpace K) (w : Vec E) (s t : Scalar)
               (steady_step K E w u r))
             at |(steadyPath K E w) r -_E (steadyPath K E w) u -_E (r - u) \Scaling_E (fn (u : Scalar) => w) u|_E
         = 0                            by norm_zero K E
-        = (r - u) * (0 * (r - u) + 0)
-            by (eq_sym Scalar ((r + (-u)) * (0 * (r + (-u)) + 0)) 0
-              (calc (r + (-u)) * (0 * (r + (-u)) + 0)
-                = (r + (-u)) * 0
-                    by (eq_map Scalar Scalar (z. (r + (-u)) * z) (0 * (r + (-u)) + 0) 0
-                      (calc 0 * (r + (-u)) + 0
-                        = 0 + 0  by ring_zero_mul Ring (r + (-u))
-                        = 0      by gzero_left Group 0)) at (r + (-u)) * (0 * (r + (-u)) + 0)
-                = r * 0 + (-u) * 0  by ring_distrib_right Ring r (-u) 0
-                = 0 + 0
-                    by (calc r * 0 + (-u) * 0
-                      = 0 + (-u) * 0
-                          by eq_map Scalar Scalar (z. z + (-u) * 0) (r * 0) 0 (ring_mul_zero Ring r) at r * 0 + (-u) * 0
-                      = 0 + 0         by ring_mul_zero Ring (-u))
-                = 0                 by gzero_left Group 0))))) ;
+        = (r - u) * (0 * (r - u) + 0)  by algebra))) ;
 Schema drift_numbers (L N m n d : Scalar) : L * (m * d) + N * n * d = (L * m + N * n) * d :=
-  calc L * (m * d) + N * n * d
-    = L * (d * m) + N * (d * n)
-        by (calc L * (m * d) + N * n * d
-          = L * (d * m) + N * n * d
-              by eq_map Scalar Scalar (z. L * z) (m * d) (d * m) (rmul_comm Ring m d) at L * (m * d)
-          = L * (d * m) + N * (d * n)
-              by (calc N * n * d
-                = N * (n * d)  by rmul_assoc Ring N n d
-                = N * (d * n)  by rmul_comm Ring n d))
-    = (L * m + N * n) * d
-        by sym (calc (L * m + N * n) * d
-          = L * m * d + N * n * d      by ring_distrib_right Ring (L * m) (N * n) d
-          = L * (d * m) + N * n * d
-              by (calc L * m * d
-                = L * (m * d)  by rmul_assoc Ring L m d
-                = L * (d * m)  by rmul_comm Ring m d)
-          = L * (d * m) + N * (d * n)
-              by (calc N * n * d
-                = N * (n * d)  by rmul_assoc Ring N n d
-                = N * (d * n)  by rmul_comm Ring n d)) ;
+  calc L * (m * d) + N * n * d = (L * m + N * n) * d by algebra ;
 
 End ;
 
@@ -295,42 +215,7 @@ open normed_signs K ;
 Schema steady_apart (E : NormedSpace K) (x y w : Vec E) (s t : Scalar)
     : x -_E t w -_E (y -_E s w) =_E x -_E y -_E (t - s) w :=
   calc x -_E t w -_E (y -_E s w)
-    =_E x -_E y -_E (t w -_E s w)
-        by (calc x +_E (-_E (t w)) +_E (-_E (y +_E (-_E (s w))))
-          =_E s w +_E (-_E (t w) +_E (x +_E (-_E y)))
-              by (calc x +_E (-_E (t w)) +_E (-_E (y +_E (-_E (s w))))
-                =_E -_E (t w) +_E x +_E (s w +_E (-_E y))
-                    by (calc x +_E (-_E (t w)) +_E (-_E (y +_E (-_E (s w))))
-                      =_E -_E (t w) +_E x +_E (-_E (y +_E (-_E (s w))))  by gcomm (vecs E) x (-_E (t w))
-                      =_E -_E (t w) +_E x +_E (s w +_E (-_E y))
-                          by (calc -_E (y +_E (-_E (s w)))
-                            =_E -_E (-_E (s w) +_E y)        by gcomm (vecs E) y (-_E (s w))
-                            =_E -_E (-_E (s w)) +_E (-_E y)  by group_neg_add (vecs E) (-_E (s w)) y
-                            =_E s w +_E (-_E y)              by group_neg_neg (vecs E) (s w)))
-                =_E -_E (t w) +_E (x +_E (s w +_E (-_E y)))
-                    by gassoc (vecs E) (-_E (t w)) x (s w +_E (-_E y))
-                =_E -_E (t w) +_E (s w +_E (x +_E (-_E y)))  by group_left_comm (vecs E) x (s w) (-_E y)
-                =_E s w +_E (-_E (t w) +_E (x +_E (-_E y)))
-                    by group_left_comm (vecs E) (-_E (t w)) (s w) (x +_E (-_E y)))
-          =_E x +_E (-_E y) +_E (-_E (t w +_E (-_E (s w))))
-              by sym (calc x +_E (-_E y) +_E (-_E (t w +_E (-_E (s w))))
-                =_E x +_E (-_E y) +_E (s w +_E (-_E (t w)))
-                    by (calc -_E (t w +_E (-_E (s w)))
-                      =_E -_E (-_E (s w) +_E t w)          by gcomm (vecs E) (t w) (-_E (s w))
-                      =_E -_E (-_E (s w)) +_E (-_E (t w))
-                          by group_neg_add (vecs E) (-_E (s w)) (t w)
-                      =_E s w +_E (-_E (t w))              by group_neg_neg (vecs E) (s w))
-                =_E x +_E (-_E y +_E (s w +_E (-_E (t w))))
-                    by gassoc (vecs E) x (-_E y) (s w +_E (-_E (t w)))
-                =_E x +_E (s w +_E (-_E (t w) +_E (-_E y)))
-                    by (calc -_E y +_E (s w +_E (-_E (t w)))
-                      =_E s w +_E (-_E y +_E (-_E (t w)))
-                          by group_left_comm (vecs E) (-_E y) (s w) (-_E (t w))
-                      =_E s w +_E (-_E (t w) +_E (-_E y))  by gcomm (vecs E) (-_E y) (-_E (t w)))
-                =_E s w +_E (x +_E (-_E (t w) +_E (-_E y)))
-                    by group_left_comm (vecs E) x (s w) (-_E (t w) +_E (-_E y))
-                =_E s w +_E (-_E (t w) +_E (x +_E (-_E y)))
-                    by group_left_comm (vecs E) x (-_E (t w)) (-_E y)))
+    =_E x -_E y -_E (t w -_E s w)  by algebra
     =_E x -_E y -_E (t - s) w
         by sym (eq_map (Vec E) (Vec E) (z. x -_E y -_E z) ((t - s) w) (t w -_E s w)
           (sub_scaled K E t s w)) at x -_E y -_E (t w -_E s w) ;
@@ -506,15 +391,8 @@ open normed_signs K ;
 Schema from_half (n B : Scalar) (h : n <= B + half * n) : n <= B + B :=
   ((fn (g : half * n <= B) => fle_eq K (half * n + half * n) n (B + B) (B + B) (fhalf_sum K n) (refl (B + B)) (fle_add_both K (half * n) B (half * n) B g g))
     (fle_eq K (half * n + half * n + (-(half * n))) (half * n) (B + half * n + (-(half * n))) B
-      (calc half * n + half * n + (-(half * n))
-        = half * n + (half * n + (-(half * n)))  by gassoc Group (half * n) (half * n) (-(half * n))
-        = half * n + 0                           by group_neg_right Group (half * n)
-        = half * n                               by group_zero_right Group (half * n))
-      (calc B + half * n + (-(half * n))
-        = half * n + B + (-(half * n))    by gcomm Group B (half * n)
-        = half * n + (B + (-(half * n)))  by gassoc Group (half * n) B (-(half * n))
-        = half * n + (-(half * n) + B)    by gcomm Group B (-(half * n))
-        = B                               by group_add_neg_cancel Group (half * n) B)
+      (calc half * n + half * n + (-(half * n)) = half * n by algebra)
+      (calc B + half * n + (-(half * n)) = B by algebra)
       (fle_add K (half * n + half * n) (B + half * n) (-(half * n))
         (fle_eq K n (half * n + half * n) (B + half * n) (B + half * n)
           (eq_sym Scalar (half * n + half * n) n (fhalf_sum K n))
@@ -522,17 +400,7 @@ Schema from_half (n B : Scalar) (h : n <= B + half * n) : n <= B + B :=
           h)))) ;
 Schema quarter_double (n : Scalar) : half * half * (n + n) = half * n :=
   calc half * half * (n + n)
-    = half * (half * (n + n))
-        by (calc half * half * (n + n)
-          = half * (half * n) + half * (half * n)
-              by (calc half * half * (n + n)
-                = half * half * n + half * half * n      by rdistrib Ring (half * half) n n
-                = half * (half * n) + half * half * n    by rmul_assoc Ring half half n
-                = half * (half * n) + half * (half * n)  by rmul_assoc Ring half half n)
-          = half * (half * (n + n))
-              by sym (calc half * (half * (n + n))
-                = half * (half * n + half * n)           by rdistrib Ring half n n
-                = half * (half * n) + half * (half * n)  by rdistrib Ring half (half * n) (half * n)))
+    = half * (half * (n + n))  by algebra
     = half * n
         by eq_map (el Group) (el Group) (z. half * z) (half * (n + n)) n (fhalf_double K n) at half * (half * (n + n)) ;
 
@@ -546,17 +414,7 @@ Schema transports_start_below (E : NormedSpace K) (complete : SupremumLaw K) (A 
     (r : Transports K E A s t p q) (B : Scalar) (e : |q|_E <= B) : |p|_E <= B + B :=
   (from_half K (|p|_E) B
     (norm_same_below K E (q -_E (q -_E p)) p (B + half * |p|_E) (B + half * |p|_E)
-      (calc q +_E (-_E (q +_E (-_E p)))
-        =_E q +_E (p +_E (-_E q))
-            by (calc -_E (q +_E (-_E p))
-              =_E -_E (-_E p +_E q)        by gcomm (vecs E) q (-_E p)
-              =_E -_E (-_E p) +_E (-_E q)  by group_neg_add (vecs E) (-_E p) q
-              =_E p +_E (-_E q)            by group_neg_neg (vecs E) p)
-        =_E p +_E 0_E
-            by (calc q +_E (p +_E (-_E q))
-              =_E p +_E (q +_E (-_E q))  by group_left_comm (vecs E) q p (-_E q)
-              =_E p +_E 0_E              by group_neg_right (vecs E) q)
-        =_E p                      by group_zero_right (vecs E) p)
+      (calc q +_E (-_E (q +_E (-_E p))) =_E p by algebra)
       (norm_difference_below K E q (q -_E p) B (half * |p|_E) e
         (fle_trans K (|q -_E p|_E) (L * (|p|_E + |p|_E) * (t - s)) (half * |p|_E)
           (transports_step em K E complete A s t l0 L N h (quarter_half K (L * (t - s)) l) p q r (|p|_E)
@@ -564,89 +422,7 @@ Schema transports_start_below (E : NormedSpace K) (complete : SupremumLaw K) (A 
           (fle_eq K (L * (t - s) * (|p|_E + |p|_E)) (L * (|p|_E + |p|_E) * (t - s))
             (half * half * (|p|_E + |p|_E))
             (half * |p|_E)
-            (calc L * (t + (-s)) * (|p|_E + |p|_E)
-              = -(|p|_E * (L * s)) + (-(|p|_E * (L * s)) + (|p|_E * (L * t) + |p|_E * (L * t)))
-                  by (calc L * (t + (-s)) * (|p|_E + |p|_E)
-                    = (-(L * s) + L * t) * (|p|_E + |p|_E)
-                        by (calc L * (t + (-s))
-                          = L * (-s + t)      by gcomm Group t (-s)
-                          = L * (-s) + L * t  by rdistrib Ring L (-s) t
-                          = -(L * s) + L * t  by ring_mul_neg Ring L s)
-                    = (-(L * s)) * (|p|_E + |p|_E) + L * t * (|p|_E + |p|_E)
-                        by ring_distrib_right Ring (-(L * s)) (L * t) (|p|_E + |p|_E)
-                    = -(|p|_E * (L * s)) + (-(|p|_E * (L * s))) + (|p|_E * (L * t) + |p|_E * (L * t))
-                        by (calc (-(L * s)) * (|p|_E + |p|_E) + L * t * (|p|_E + |p|_E)
-                          = -(|p|_E * (L * s)) + (-(|p|_E * (L * s))) + L * t * (|p|_E + |p|_E)
-                              by (calc (-(L * s)) * (|p|_E + |p|_E)
-                                = (-(L * s)) * |p|_E + (-(L * s)) * |p|_E
-                                    by rdistrib Ring (-(L * s)) (|p|_E) (|p|_E)
-                                = -(|p|_E * (L * s)) + (-(L * s)) * |p|_E
-                                    by (calc (-(L * s)) * |p|_E
-                                      = -(L * s * |p|_E)    by ring_neg_mul Ring (L * s) (|p|_E)
-                                      = -(|p|_E * (L * s))
-                                          by (calc L * s * |p|_E
-                                            = L * (s * |p|_E)  by rmul_assoc Ring L s (|p|_E)
-                                            = L * (|p|_E * s)  by rmul_comm Ring s (|p|_E)
-                                            = |p|_E * (L * s)  by ring_mul_left_comm Ring L (|p|_E) s))
-                                = -(|p|_E * (L * s)) + (-(|p|_E * (L * s)))
-                                    by (calc (-(L * s)) * |p|_E
-                                      = -(L * s * |p|_E)    by ring_neg_mul Ring (L * s) (|p|_E)
-                                      = -(|p|_E * (L * s))
-                                          by (calc L * s * |p|_E
-                                            = L * (s * |p|_E)  by rmul_assoc Ring L s (|p|_E)
-                                            = L * (|p|_E * s)  by rmul_comm Ring s (|p|_E)
-                                            = |p|_E * (L * s)  by ring_mul_left_comm Ring L (|p|_E) s)))
-                          = -(|p|_E * (L * s)) + (-(|p|_E * (L * s))) + (|p|_E * (L * t) + |p|_E * (L * t))
-                              by (calc L * t * (|p|_E + |p|_E)
-                                = L * t * |p|_E + L * t * |p|_E      by rdistrib Ring (L * t) (|p|_E) (|p|_E)
-                                = |p|_E * (L * t) + L * t * |p|_E
-                                    by (calc L * t * |p|_E
-                                      = L * (t * |p|_E)  by rmul_assoc Ring L t (|p|_E)
-                                      = L * (|p|_E * t)  by rmul_comm Ring t (|p|_E)
-                                      = |p|_E * (L * t)  by ring_mul_left_comm Ring L (|p|_E) t)
-                                = |p|_E * (L * t) + |p|_E * (L * t)
-                                    by (calc L * t * |p|_E
-                                      = L * (t * |p|_E)  by rmul_assoc Ring L t (|p|_E)
-                                      = L * (|p|_E * t)  by rmul_comm Ring t (|p|_E)
-                                      = |p|_E * (L * t)  by ring_mul_left_comm Ring L (|p|_E) t)))
-                    = -(|p|_E * (L * s)) + (-(|p|_E * (L * s)) + (|p|_E * (L * t) + |p|_E * (L * t)))
-                        by (gassoc Group (-(|p|_E * (L * s))) (-(|p|_E * (L * s)))
-                          (|p|_E * (L * t) + |p|_E * (L * t))))
-              = L * (|p|_E + |p|_E) * (t + (-s))
-                  by sym (calc L * (|p|_E + |p|_E) * (t + (-s))
-                    = (|p|_E * L + |p|_E * L) * (-s + t)
-                        by (calc L * (|p|_E + |p|_E) * (t + (-s))
-                          = (|p|_E * L + |p|_E * L) * (t + (-s))
-                              by (calc L * (|p|_E + |p|_E)
-                                = L * |p|_E + L * |p|_E  by rdistrib Ring L (|p|_E) (|p|_E)
-                                = |p|_E * L + L * |p|_E  by rmul_comm Ring L (|p|_E)
-                                = |p|_E * L + |p|_E * L  by rmul_comm Ring L (|p|_E))
-                          = (|p|_E * L + |p|_E * L) * (-s + t)    by gcomm Group t (-s))
-                    = |p|_E * L * (-s + t) + |p|_E * L * (-s + t)
-                        by ring_distrib_right Ring (|p|_E * L) (|p|_E * L) (-s + t)
-                    = -(|p|_E * (L * s)) + |p|_E * (L * t) + (-(|p|_E * (L * s)) + |p|_E * (L * t))
-                        by (calc |p|_E * L * (-s + t) + |p|_E * L * (-s + t)
-                          = -(|p|_E * (L * s)) + |p|_E * (L * t) + |p|_E * L * (-s + t)
-                              by (calc |p|_E * L * (-s + t)
-                                = |p|_E * L * (-s) + |p|_E * L * t      by rdistrib Ring (|p|_E * L) (-s) t
-                                = -(|p|_E * (L * s)) + |p|_E * L * t
-                                    by (calc |p|_E * L * (-s)
-                                      = -(|p|_E * L * s)    by ring_mul_neg Ring (|p|_E * L) s
-                                      = -(|p|_E * (L * s))  by rmul_assoc Ring (|p|_E) L s)
-                                = -(|p|_E * (L * s)) + |p|_E * (L * t)  by rmul_assoc Ring (|p|_E) L t)
-                          = -(|p|_E * (L * s)) + |p|_E * (L * t) + (-(|p|_E * (L * s)) + |p|_E * (L * t))
-                              by (calc |p|_E * L * (-s + t)
-                                = |p|_E * L * (-s) + |p|_E * L * t      by rdistrib Ring (|p|_E * L) (-s) t
-                                = -(|p|_E * (L * s)) + |p|_E * L * t
-                                    by (calc |p|_E * L * (-s)
-                                      = -(|p|_E * L * s)    by ring_mul_neg Ring (|p|_E * L) s
-                                      = -(|p|_E * (L * s))  by rmul_assoc Ring (|p|_E) L s)
-                                = -(|p|_E * (L * s)) + |p|_E * (L * t)  by rmul_assoc Ring (|p|_E) L t))
-                    = -(|p|_E * (L * s)) + (|p|_E * (L * t) + (-(|p|_E * (L * s)) + |p|_E * (L * t)))
-                        by (gassoc Group (-(|p|_E * (L * s))) (|p|_E * (L * t))
-                          (-(|p|_E * (L * s)) + |p|_E * (L * t)))
-                    = -(|p|_E * (L * s)) + (-(|p|_E * (L * s)) + (|p|_E * (L * t) + |p|_E * (L * t)))
-                        by group_left_comm Group (|p|_E * (L * t)) (-(|p|_E * (L * s))) (|p|_E * (L * t))))
+            (calc L * (t + (-s)) * (|p|_E + |p|_E) = L * (|p|_E + |p|_E) * (t + (-s)) by algebra)
             (quarter_double K (|p|_E))
             (fmul_le_right K (L * (t - s)) (half * half) (|p|_E + |p|_E)
               (fadd_nonneg K (|p|_E) (|p|_E) (norm_nonneg K E p) (norm_nonneg K E p))
@@ -664,202 +440,14 @@ Schema right_parts (E : NormedSpace K) (p q x x' a1 a0 : Vec E) (d : Scalar)
     : q -_E x -_E d x' -_E (q -_E p -_E d a1) -_E d (a1 -_E a0) =_E p -_E x -_E d (x' -_E a0) :=
   calc q -_E x -_E d x' -_E (q -_E p -_E d a1) -_E d (a1 -_E a0)
     =_E q -_E x -_E d x' -_E (q -_E p -_E d a1) -_E (d a1 -_E d a0)  by scaled_sub K E d a1 a0
-    =_E p -_E x -_E (d x' -_E d a0)
-        by (calc q +_E (-_E x) +_E (-_E (d x')) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1)))) +_E (-_E (d a1 +_E (-_E (d a0))))
-          =_E d a0 +_E (-_E (d x') +_E (p +_E (-_E x)))
-              by (calc q +_E (-_E x) +_E (-_E (d x')) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1)))) +_E (-_E (d a1 +_E (-_E (d a0))))
-                =_E d a1 +_E (-_E (d x') +_E (p +_E (-_E x))) +_E (d a0 +_E (-_E (d a1)))
-                    by (calc q +_E (-_E x) +_E (-_E (d x')) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1)))) +_E (-_E (d a1 +_E (-_E (d a0))))
-                      =_E d a1 +_E (-_E (d x') +_E (p +_E (-_E x))) +_E (-_E (d a1 +_E (-_E (d a0))))
-                          by (calc q +_E (-_E x) +_E (-_E (d x')) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1))))
-                            =_E -_E (d x') +_E (q +_E (-_E x)) +_E (d a1 +_E (p +_E (-_E q)))
-                                by (calc q +_E (-_E x) +_E (-_E (d x')) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1))))
-                                  =_E -_E (d x') +_E (q +_E (-_E x)) +_E (-_E (q +_E (-_E p) +_E (-_E (d a1))))
-                                      by (calc q +_E (-_E x) +_E (-_E (d x'))
-                                        =_E q +_E (-_E x +_E (-_E (d x')))
-                                            by gassoc (vecs E) q (-_E x) (-_E (d x'))
-                                        =_E q +_E (-_E (d x') +_E (-_E x))
-                                            by gcomm (vecs E) (-_E x) (-_E (d x'))
-                                        =_E -_E (d x') +_E (q +_E (-_E x))
-                                            by group_left_comm (vecs E) q (-_E (d x')) (-_E x))
-                                  =_E -_E (d x') +_E (q +_E (-_E x)) +_E (d a1 +_E (p +_E (-_E q)))
-                                      by (calc -_E (q +_E (-_E p) +_E (-_E (d a1)))
-                                        =_E -_E (-_E (d a1) +_E (-_E p +_E q))
-                                            by (calc q +_E (-_E p) +_E (-_E (d a1))
-                                              =_E -_E p +_E q +_E (-_E (d a1))    by gcomm (vecs E) q (-_E p)
-                                              =_E -_E p +_E (q +_E (-_E (d a1)))
-                                                  by gassoc (vecs E) (-_E p) q (-_E (d a1))
-                                              =_E -_E p +_E (-_E (d a1) +_E q)
-                                                  by gcomm (vecs E) q (-_E (d a1))
-                                              =_E -_E (d a1) +_E (-_E p +_E q)
-                                                  by group_left_comm (vecs E) (-_E p) (-_E (d a1)) q)
-                                        =_E -_E (-_E (d a1)) +_E (-_E (-_E p +_E q))
-                                            by group_neg_add (vecs E) (-_E (d a1)) (-_E p +_E q)
-                                        =_E d a1 +_E (-_E (-_E p +_E q))
-                                            by group_neg_neg (vecs E) (d a1)
-                                        =_E d a1 +_E (p +_E (-_E q))
-                                            by (calc -_E (-_E p +_E q)
-                                              =_E -_E (-_E p) +_E (-_E q)  by group_neg_add (vecs E) (-_E p) q
-                                              =_E p +_E (-_E q)            by group_neg_neg (vecs E) p)))
-                            =_E -_E (d x') +_E (q +_E (-_E x) +_E (d a1 +_E (p +_E (-_E q))))
-                                by (gassoc (vecs E) (-_E (d x')) (q +_E (-_E x))
-                                  (d a1 +_E (p +_E (-_E q))))
-                            =_E -_E (d x') +_E (d a1 +_E (p +_E (-_E x)))
-                                by (calc q +_E (-_E x) +_E (d a1 +_E (p +_E (-_E q)))
-                                  =_E q +_E (-_E x +_E (d a1 +_E (p +_E (-_E q))))
-                                      by gassoc (vecs E) q (-_E x) (d a1 +_E (p +_E (-_E q)))
-                                  =_E q +_E (d a1 +_E (p +_E (-_E q +_E (-_E x))))
-                                      by (calc -_E x +_E (d a1 +_E (p +_E (-_E q)))
-                                        =_E d a1 +_E (-_E x +_E (p +_E (-_E q)))
-                                            by group_left_comm (vecs E) (-_E x) (d a1) (p +_E (-_E q))
-                                        =_E d a1 +_E (p +_E (-_E q +_E (-_E x)))
-                                            by (calc -_E x +_E (p +_E (-_E q))
-                                              =_E p +_E (-_E x +_E (-_E q))
-                                                  by group_left_comm (vecs E) (-_E x) p (-_E q)
-                                              =_E p +_E (-_E q +_E (-_E x))  by gcomm (vecs E) (-_E x) (-_E q)))
-                                  =_E d a1 +_E (q +_E (p +_E (-_E q +_E (-_E x))))
-                                      by group_left_comm (vecs E) q (d a1) (p +_E (-_E q +_E (-_E x)))
-                                  =_E d a1 +_E (p +_E (-_E x))
-                                      by (calc q +_E (p +_E (-_E q +_E (-_E x)))
-                                        =_E p +_E (q +_E (-_E q +_E (-_E x)))
-                                            by group_left_comm (vecs E) q p (-_E q +_E (-_E x))
-                                        =_E p +_E (-_E x)
-                                            by group_add_neg_cancel (vecs E) q (-_E x)))
-                            =_E d a1 +_E (-_E (d x') +_E (p +_E (-_E x)))
-                                by group_left_comm (vecs E) (-_E (d x')) (d a1) (p +_E (-_E x)))
-                      =_E d a1 +_E (-_E (d x') +_E (p +_E (-_E x))) +_E (d a0 +_E (-_E (d a1)))
-                          by (calc -_E (d a1 +_E (-_E (d a0)))
-                            =_E -_E (-_E (d a0) +_E d a1)
-                                by gcomm (vecs E) (d a1) (-_E (d a0))
-                            =_E -_E (-_E (d a0)) +_E (-_E (d a1))
-                                by group_neg_add (vecs E) (-_E (d a0)) (d a1)
-                            =_E d a0 +_E (-_E (d a1))              by group_neg_neg (vecs E) (d a0)))
-                =_E d a1 +_E (-_E (d x') +_E (p +_E (-_E x)) +_E (d a0 +_E (-_E (d a1))))
-                    by (gassoc (vecs E) (d a1) (-_E (d x') +_E (p +_E (-_E x)))
-                      (d a0 +_E (-_E (d a1))))
-                =_E d a1 +_E (d a0 +_E (-_E (d a1) +_E (-_E (d x') +_E (p +_E (-_E x)))))
-                    by (calc -_E (d x') +_E (p +_E (-_E x)) +_E (d a0 +_E (-_E (d a1)))
-                      =_E -_E (d x') +_E (p +_E (-_E x) +_E (d a0 +_E (-_E (d a1))))
-                          by gassoc (vecs E) (-_E (d x')) (p +_E (-_E x)) (d a0 +_E (-_E (d a1)))
-                      =_E -_E (d x') +_E (d a0 +_E (-_E (d a1) +_E (p +_E (-_E x))))
-                          by (calc p +_E (-_E x) +_E (d a0 +_E (-_E (d a1)))
-                            =_E p +_E (-_E x +_E (d a0 +_E (-_E (d a1))))
-                                by gassoc (vecs E) p (-_E x) (d a0 +_E (-_E (d a1)))
-                            =_E p +_E (d a0 +_E (-_E (d a1) +_E (-_E x)))
-                                by (calc -_E x +_E (d a0 +_E (-_E (d a1)))
-                                  =_E d a0 +_E (-_E x +_E (-_E (d a1)))
-                                      by group_left_comm (vecs E) (-_E x) (d a0) (-_E (d a1))
-                                  =_E d a0 +_E (-_E (d a1) +_E (-_E x))
-                                      by gcomm (vecs E) (-_E x) (-_E (d a1)))
-                            =_E d a0 +_E (p +_E (-_E (d a1) +_E (-_E x)))
-                                by group_left_comm (vecs E) p (d a0) (-_E (d a1) +_E (-_E x))
-                            =_E d a0 +_E (-_E (d a1) +_E (p +_E (-_E x)))
-                                by group_left_comm (vecs E) p (-_E (d a1)) (-_E x))
-                      =_E d a0 +_E (-_E (d x') +_E (-_E (d a1) +_E (p +_E (-_E x))))
-                          by (group_left_comm (vecs E) (-_E (d x')) (d a0)
-                            (-_E (d a1) +_E (p +_E (-_E x))))
-                      =_E d a0 +_E (-_E (d a1) +_E (-_E (d x') +_E (p +_E (-_E x))))
-                          by group_left_comm (vecs E) (-_E (d x')) (-_E (d a1)) (p +_E (-_E x)))
-                =_E d a0 +_E (d a1 +_E (-_E (d a1) +_E (-_E (d x') +_E (p +_E (-_E x)))))
-                    by (group_left_comm (vecs E) (d a1) (d a0)
-                      (-_E (d a1) +_E (-_E (d x') +_E (p +_E (-_E x)))))
-                =_E d a0 +_E (-_E (d x') +_E (p +_E (-_E x)))
-                    by group_add_neg_cancel (vecs E) (d a1) (-_E (d x') +_E (p +_E (-_E x))))
-          =_E p +_E (-_E x) +_E (-_E (d x' +_E (-_E (d a0))))
-              by sym (calc p +_E (-_E x) +_E (-_E (d x' +_E (-_E (d a0))))
-                =_E p +_E (-_E x) +_E (d a0 +_E (-_E (d x')))
-                    by (calc -_E (d x' +_E (-_E (d a0)))
-                      =_E -_E (-_E (d a0) +_E d x')          by gcomm (vecs E) (d x') (-_E (d a0))
-                      =_E -_E (-_E (d a0)) +_E (-_E (d x'))
-                          by group_neg_add (vecs E) (-_E (d a0)) (d x')
-                      =_E d a0 +_E (-_E (d x'))              by group_neg_neg (vecs E) (d a0))
-                =_E p +_E (-_E x +_E (d a0 +_E (-_E (d x'))))
-                    by gassoc (vecs E) p (-_E x) (d a0 +_E (-_E (d x')))
-                =_E p +_E (d a0 +_E (-_E (d x') +_E (-_E x)))
-                    by (calc -_E x +_E (d a0 +_E (-_E (d x')))
-                      =_E d a0 +_E (-_E x +_E (-_E (d x')))
-                          by group_left_comm (vecs E) (-_E x) (d a0) (-_E (d x'))
-                      =_E d a0 +_E (-_E (d x') +_E (-_E x))  by gcomm (vecs E) (-_E x) (-_E (d x')))
-                =_E d a0 +_E (p +_E (-_E (d x') +_E (-_E x)))
-                    by group_left_comm (vecs E) p (d a0) (-_E (d x') +_E (-_E x))
-                =_E d a0 +_E (-_E (d x') +_E (p +_E (-_E x)))
-                    by group_left_comm (vecs E) p (-_E (d x')) (-_E x)))
+    =_E p -_E x -_E (d x' -_E d a0)  by algebra
     =_E p -_E x -_E d (x' -_E a0)
         by sym (eq_map (Vec E) (Vec E) (z. p -_E x -_E z) (d (x' -_E a0)) (d x' -_E d a0)
           (scaled_sub K E d x' a0)) at p -_E x -_E (d x' -_E d a0) ;
 Schema right_numbers (e d r l m : Scalar) : e * d + r * d * d + d * (l * (m * d)) = e * d + (r + l * m) * d * d :=
-  calc e * d + r * d * d + d * (l * (m * d))
-    = d * (d * (l * m)) + (d * (d * r) + d * e)
-        by (calc e * d + r * d * d + d * (l * (m * d))
-          = d * (d * r) + d * e + d * (d * (l * m))
-              by (calc e * d + r * d * d + d * (l * (m * d))
-                = d * (d * r) + d * e + d * (l * (m * d))
-                    by (calc e * d + r * d * d
-                      = d * e + d * (d * r)
-                          by (calc e * d + r * d * d
-                            = d * e + r * d * d    by rmul_comm Ring e d
-                            = d * e + d * (d * r)
-                                by (calc r * d * d
-                                  = d * r * d    by rmul_comm Ring r d
-                                  = d * (r * d)  by rmul_assoc Ring d r d
-                                  = d * (d * r)  by rmul_comm Ring r d))
-                      = d * (d * r) + d * e  by gcomm Group (d * e) (d * (d * r)))
-                = d * (d * r) + d * e + d * (d * (l * m))
-                    by (eq_map Scalar Scalar (z. d * z) (l * (m * d)) (d * (l * m))
-                      (calc l * (m * d)
-                        = l * (d * m)  by rmul_comm Ring m d
-                        = d * (l * m)  by ring_mul_left_comm Ring l d m)) at d * (l * (m * d)))
-          = d * (d * r) + (d * e + d * (d * (l * m)))  by gassoc Group (d * (d * r)) (d * e) (d * (d * (l * m)))
-          = d * (d * r) + (d * (d * (l * m)) + d * e)  by gcomm Group (d * e) (d * (d * (l * m)))
-          = d * (d * (l * m)) + (d * (d * r) + d * e)
-              by group_left_comm Group (d * (d * r)) (d * (d * (l * m))) (d * e))
-    = e * d + (r + l * m) * d * d
-        by sym (calc e * d + (r + l * m) * d * d
-          = d * e + (d * (d * (l * m)) + d * (d * r))
-              by (calc e * d + (r + l * m) * d * d
-                = d * e + (r + l * m) * d * d                by rmul_comm Ring e d
-                = d * e + (d * (d * (l * m)) + d * (d * r))
-                    by (calc (r + l * m) * d * d
-                      = (d * (l * m) + d * r) * d
-                          by (calc (r + l * m) * d
-                            = (l * m + r) * d      by gcomm Group r (l * m)
-                            = l * m * d + r * d    by ring_distrib_right Ring (l * m) r d
-                            = d * (l * m) + r * d
-                                by (calc l * m * d
-                                  = l * (m * d)  by rmul_assoc Ring l m d
-                                  = l * (d * m)  by rmul_comm Ring m d
-                                  = d * (l * m)  by ring_mul_left_comm Ring l d m)
-                            = d * (l * m) + d * r  by rmul_comm Ring r d)
-                      = d * (l * m) * d + d * r * d      by ring_distrib_right Ring (d * (l * m)) (d * r) d
-                      = d * (d * (l * m)) + d * r * d
-                          by (calc d * (l * m) * d
-                            = d * (l * m * d)    by rmul_assoc Ring d (l * m) d
-                            = d * (d * (l * m))
-                                by (calc l * m * d
-                                  = l * (m * d)  by rmul_assoc Ring l m d
-                                  = l * (d * m)  by rmul_comm Ring m d
-                                  = d * (l * m)  by ring_mul_left_comm Ring l d m))
-                      = d * (d * (l * m)) + d * (d * r)
-                          by (calc d * r * d
-                            = d * (r * d)  by rmul_assoc Ring d r d
-                            = d * (d * r)  by rmul_comm Ring r d)))
-          = d * (d * (l * m)) + (d * e + d * (d * r))
-              by group_left_comm Group (d * e) (d * (d * (l * m))) (d * (d * r))
-          = d * (d * (l * m)) + (d * (d * r) + d * e)  by gcomm Group (d * e) (d * (d * r))) ;
+  calc e * d + r * d * d + d * (l * (m * d)) = e * d + (r + l * m) * d * d by algebra ;
 Schema step_from_x (E : NormedSpace K) (p q x : Vec E) : q -_E x -_E (q -_E p) =_E p -_E x :=
-  calc q +_E (-_E x) +_E (-_E (q +_E (-_E p)))
-    =_E q +_E (-_E x) +_E (p +_E (-_E q))
-        by (calc -_E (q +_E (-_E p))
-          =_E -_E (-_E p +_E q)        by gcomm (vecs E) q (-_E p)
-          =_E -_E (-_E p) +_E (-_E q)  by group_neg_add (vecs E) (-_E p) q
-          =_E p +_E (-_E q)            by group_neg_neg (vecs E) p)
-    =_E q +_E (-_E x +_E (p +_E (-_E q)))  by gassoc (vecs E) q (-_E x) (p +_E (-_E q))
-    =_E q +_E (p +_E (-_E q +_E (-_E x)))
-        by (calc -_E x +_E (p +_E (-_E q))
-          =_E p +_E (-_E x +_E (-_E q))  by group_left_comm (vecs E) (-_E x) p (-_E q)
-          =_E p +_E (-_E q +_E (-_E x))  by gcomm (vecs E) (-_E x) (-_E q))
-    =_E p +_E (q +_E (-_E q +_E (-_E x)))  by group_left_comm (vecs E) q p (-_E q +_E (-_E x))
-    =_E p +_E (-_E x)                      by group_add_neg_cancel (vecs E) q (-_E x) ;
+  calc q -_E x -_E (q -_E p) =_E p -_E x by algebra ;
 Schema sum_steps (a b d : Scalar) : a * d + b * d = (a + b) * d :=
   eq_sym Scalar ((a + b) * d) (a * d + b * d) (ring_distrib_right Ring a b d) ;
 
@@ -885,15 +473,7 @@ Schema back_time (E : NormedSpace K) (s t : Scalar) (x : Vec E) : (s - t) x =_E 
   calc (s - t) x
     =_E 0 x -_E (t - s) x
         by (calc (s - t) x
-          =_E (0 - (t - s)) x
-              by (eq_sym Scalar (0 + (-(t + (-s)))) (s + (-t))
-                (calc 0 + (-(t + (-s)))
-                  = 0 + (s + (-t))
-                      by (calc -(t + (-s))
-                        = -(-s + t)     by gcomm Group t (-s)
-                        = -(-s) + (-t)  by group_neg_add Group (-s) t
-                        = s + (-t)      by group_neg_neg Group s)
-                  = s + (-t)        by gzero_left Group (s + (-t)))) in Scalar
+          =_E (0 - (t - s)) x  by algebra
           =_E 0 x -_E (t - s) x  by sub_scaled K E 0 (t - s) x)
     =_E 0_E -_E (t - s) x      by zero_scaled K E x
     =_E -_E ((t - s) x)        by gzero_left (vecs E) (-_E ((t - s) x)) ;
@@ -901,110 +481,7 @@ Schema left_parts (E : NormedSpace K) (p q x x' a1 a0 : Vec E) (s t : Scalar)
     : q -_E p -_E (t - s) a1 +_E (p -_E x -_E (s - t) x') +_E (t - s) (a1 -_E a0) =_E q -_E x -_E (s - t) (x' -_E a0) :=
   calc q -_E p -_E (t - s) a1 +_E (p -_E x -_E (s - t) x') +_E (t - s) (a1 -_E a0)
     =_E q -_E p -_E (t - s) a1 +_E (p -_E x -_E (s - t) x') +_E ((t - s) a1 -_E (t - s) a0)  by scaled_sub K E (t - s) a1 a0
-    =_E q -_E x -_E ((s - t) x' -_E (-_E ((t - s) a0)))
-        by (calc q +_E (-_E p) +_E (-_E ((t - s) a1)) +_E (p +_E (-_E x) +_E (-_E ((s - t) x'))) +_E ((t - s) a1 +_E (-_E ((t - s) a0)))
-          =_E -_E ((s - t) x') +_E (-_E ((t - s) a0) +_E (q +_E (-_E x)))
-              by (calc q +_E (-_E p) +_E (-_E ((t - s) a1)) +_E (p +_E (-_E x) +_E (-_E ((s - t) x'))) +_E ((t - s) a1 +_E (-_E ((t - s) a0)))
-                =_E -_E ((s - t) x') +_E (-_E ((t - s) a1) +_E (q +_E (-_E x))) +_E (-_E ((t - s) a0) +_E (t - s) a1)
-                    by (calc q +_E (-_E p) +_E (-_E ((t - s) a1)) +_E (p +_E (-_E x) +_E (-_E ((s - t) x'))) +_E ((t - s) a1 +_E (-_E ((t - s) a0)))
-                      =_E -_E ((s - t) x') +_E (-_E ((t - s) a1) +_E (q +_E (-_E x))) +_E ((t - s) a1 +_E (-_E ((t - s) a0)))
-                          by (calc q +_E (-_E p) +_E (-_E ((t - s) a1)) +_E (p +_E (-_E x) +_E (-_E ((s - t) x')))
-                            =_E -_E ((t - s) a1) +_E (-_E p +_E q) +_E (-_E ((s - t) x') +_E (p +_E (-_E x)))
-                                by (calc q +_E (-_E p) +_E (-_E ((t - s) a1)) +_E (p +_E (-_E x) +_E (-_E ((s - t) x')))
-                                  =_E -_E ((t - s) a1) +_E (-_E p +_E q) +_E (p +_E (-_E x) +_E (-_E ((s - t) x')))
-                                      by (calc q +_E (-_E p) +_E (-_E ((t - s) a1))
-                                        =_E -_E p +_E q +_E (-_E ((t - s) a1))    by gcomm (vecs E) q (-_E p)
-                                        =_E -_E p +_E (q +_E (-_E ((t - s) a1)))
-                                            by gassoc (vecs E) (-_E p) q (-_E ((t - s) a1))
-                                        =_E -_E p +_E (-_E ((t - s) a1) +_E q)
-                                            by gcomm (vecs E) q (-_E ((t - s) a1))
-                                        =_E -_E ((t - s) a1) +_E (-_E p +_E q)
-                                            by group_left_comm (vecs E) (-_E p) (-_E ((t - s) a1)) q)
-                                  =_E -_E ((t - s) a1) +_E (-_E p +_E q) +_E (-_E ((s - t) x') +_E (p +_E (-_E x)))
-                                      by (calc p +_E (-_E x) +_E (-_E ((s - t) x'))
-                                        =_E p +_E (-_E x +_E (-_E ((s - t) x')))
-                                            by gassoc (vecs E) p (-_E x) (-_E ((s - t) x'))
-                                        =_E p +_E (-_E ((s - t) x') +_E (-_E x))
-                                            by gcomm (vecs E) (-_E x) (-_E ((s - t) x'))
-                                        =_E -_E ((s - t) x') +_E (p +_E (-_E x))
-                                            by group_left_comm (vecs E) p (-_E ((s - t) x')) (-_E x)))
-                            =_E -_E ((t - s) a1) +_E (-_E p +_E q +_E (-_E ((s - t) x') +_E (p +_E (-_E x))))
-                                by (gassoc (vecs E) (-_E ((t - s) a1)) (-_E p +_E q)
-                                  (-_E ((s - t) x') +_E (p +_E (-_E x))))
-                            =_E -_E ((t - s) a1) +_E (-_E ((s - t) x') +_E (q +_E (-_E x)))
-                                by (calc -_E p +_E q +_E (-_E ((s - t) x') +_E (p +_E (-_E x)))
-                                  =_E -_E p +_E (q +_E (-_E ((s - t) x') +_E (p +_E (-_E x))))
-                                      by gassoc (vecs E) (-_E p) q (-_E ((s - t) x') +_E (p +_E (-_E x)))
-                                  =_E -_E p +_E (-_E ((s - t) x') +_E (p +_E (q +_E (-_E x))))
-                                      by (calc q +_E (-_E ((s - t) x') +_E (p +_E (-_E x)))
-                                        =_E -_E ((s - t) x') +_E (q +_E (p +_E (-_E x)))
-                                            by (group_left_comm (vecs E) q (-_E ((s - t) x'))
-                                              (p +_E (-_E x)))
-                                        =_E -_E ((s - t) x') +_E (p +_E (q +_E (-_E x)))
-                                            by group_left_comm (vecs E) q p (-_E x))
-                                  =_E -_E ((s - t) x') +_E (-_E p +_E (p +_E (q +_E (-_E x))))
-                                      by (group_left_comm (vecs E) (-_E p) (-_E ((s - t) x'))
-                                        (p +_E (q +_E (-_E x))))
-                                  =_E -_E ((s - t) x') +_E (q +_E (-_E x))
-                                      by group_neg_add_cancel (vecs E) p (q +_E (-_E x)))
-                            =_E -_E ((s - t) x') +_E (-_E ((t - s) a1) +_E (q +_E (-_E x)))
-                                by (group_left_comm (vecs E) (-_E ((t - s) a1)) (-_E ((s - t) x'))
-                                  (q +_E (-_E x))))
-                      =_E -_E ((s - t) x') +_E (-_E ((t - s) a1) +_E (q +_E (-_E x))) +_E (-_E ((t - s) a0) +_E (t - s) a1)
-                          by gcomm (vecs E) ((t - s) a1) (-_E ((t - s) a0)))
-                =_E -_E ((s - t) x') +_E (-_E ((t - s) a1) +_E (q +_E (-_E x)) +_E (-_E ((t - s) a0) +_E (t - s) a1))
-                    by (gassoc (vecs E) (-_E ((s - t) x'))
-                      (-_E ((t - s) a1) +_E (q +_E (-_E x)))
-                      (-_E ((t - s) a0) +_E (t - s) a1))
-                =_E -_E ((s - t) x') +_E (-_E ((t - s) a0) +_E (q +_E (-_E x)))
-                    by (calc -_E ((t - s) a1) +_E (q +_E (-_E x)) +_E (-_E ((t - s) a0) +_E (t - s) a1)
-                      =_E -_E ((t - s) a1) +_E (q +_E (-_E x) +_E (-_E ((t - s) a0) +_E (t - s) a1))
-                          by (gassoc (vecs E) (-_E ((t - s) a1)) (q +_E (-_E x))
-                            (-_E ((t - s) a0) +_E (t - s) a1))
-                      =_E -_E ((t - s) a1) +_E (-_E ((t - s) a0) +_E ((t - s) a1 +_E (q +_E (-_E x))))
-                          by (calc q +_E (-_E x) +_E (-_E ((t - s) a0) +_E (t - s) a1)
-                            =_E q +_E (-_E x +_E (-_E ((t - s) a0) +_E (t - s) a1))
-                                by gassoc (vecs E) q (-_E x) (-_E ((t - s) a0) +_E (t - s) a1)
-                            =_E q +_E (-_E ((t - s) a0) +_E ((t - s) a1 +_E (-_E x)))
-                                by (calc -_E x +_E (-_E ((t - s) a0) +_E (t - s) a1)
-                                  =_E -_E ((t - s) a0) +_E (-_E x +_E (t - s) a1)
-                                      by (group_left_comm (vecs E) (-_E x) (-_E ((t - s) a0))
-                                        ((t - s) a1))
-                                  =_E -_E ((t - s) a0) +_E ((t - s) a1 +_E (-_E x))
-                                      by gcomm (vecs E) (-_E x) ((t - s) a1))
-                            =_E -_E ((t - s) a0) +_E (q +_E ((t - s) a1 +_E (-_E x)))
-                                by (group_left_comm (vecs E) q (-_E ((t - s) a0))
-                                  ((t - s) a1 +_E (-_E x)))
-                            =_E -_E ((t - s) a0) +_E ((t - s) a1 +_E (q +_E (-_E x)))
-                                by group_left_comm (vecs E) q ((t - s) a1) (-_E x))
-                      =_E -_E ((t - s) a0) +_E (-_E ((t - s) a1) +_E ((t - s) a1 +_E (q +_E (-_E x))))
-                          by (group_left_comm (vecs E) (-_E ((t - s) a1)) (-_E ((t - s) a0))
-                            ((t - s) a1 +_E (q +_E (-_E x))))
-                      =_E -_E ((t - s) a0) +_E (q +_E (-_E x))
-                          by group_neg_add_cancel (vecs E) ((t - s) a1) (q +_E (-_E x))))
-          =_E q +_E (-_E x) +_E (-_E ((s - t) x' +_E (-_E (-_E ((t - s) a0)))))
-              by sym (calc q +_E (-_E x) +_E (-_E ((s - t) x' +_E (-_E (-_E ((t - s) a0)))))
-                =_E q +_E (-_E x) +_E (-_E ((s - t) x') +_E (-_E ((t - s) a0)))
-                    by (calc -_E ((s - t) x' +_E (-_E (-_E ((t - s) a0))))
-                      =_E -_E ((s - t) x' +_E (t - s) a0)
-                          by (eq_map (Vec E) (Vec E) (z. (s - t) x' +_E z) (-_E (-_E ((t - s) a0)))
-                            ((t - s) a0)
-                            (group_neg_neg (vecs E) ((t - s) a0)))
-                          at (s - t) x' +_E (-_E (-_E ((t - s) a0)))
-                      =_E -_E ((s - t) x') +_E (-_E ((t - s) a0))
-                          by group_neg_add (vecs E) ((s - t) x') ((t - s) a0))
-                =_E q +_E (-_E x +_E (-_E ((s - t) x') +_E (-_E ((t - s) a0))))
-                    by gassoc (vecs E) q (-_E x) (-_E ((s - t) x') +_E (-_E ((t - s) a0)))
-                =_E q +_E (-_E ((s - t) x') +_E (-_E ((t - s) a0) +_E (-_E x)))
-                    by (calc -_E x +_E (-_E ((s - t) x') +_E (-_E ((t - s) a0)))
-                      =_E -_E ((s - t) x') +_E (-_E x +_E (-_E ((t - s) a0)))
-                          by group_left_comm (vecs E) (-_E x) (-_E ((s - t) x')) (-_E ((t - s) a0))
-                      =_E -_E ((s - t) x') +_E (-_E ((t - s) a0) +_E (-_E x))
-                          by gcomm (vecs E) (-_E x) (-_E ((t - s) a0)))
-                =_E -_E ((s - t) x') +_E (q +_E (-_E ((t - s) a0) +_E (-_E x)))
-                    by group_left_comm (vecs E) q (-_E ((s - t) x')) (-_E ((t - s) a0) +_E (-_E x))
-                =_E -_E ((s - t) x') +_E (-_E ((t - s) a0) +_E (q +_E (-_E x)))
-                    by group_left_comm (vecs E) q (-_E ((t - s) a0)) (-_E x)))
+    =_E q -_E x -_E ((s - t) x' -_E (-_E ((t - s) a0)))  by algebra
     =_E q -_E x -_E (s - t) (x' -_E a0)
         by sym (eq_map (Vec E) (Vec E) (z. q -_E x -_E z) ((s - t) (x' -_E a0))
           ((s - t) x' -_E (-_E ((t - s) a0)))
@@ -1014,96 +491,7 @@ Schema left_parts (E : NormedSpace K) (p q x x' a1 a0 : Vec E) (s t : Scalar)
         at q -_E x -_E ((s - t) x' -_E (-_E ((t - s) a0))) ;
 Schema left_numbers (e d r l m g : Scalar)
     : r * d * d + e * d + d * (l * (m * d) + g * d) = e * d + (r + (l * m + g)) * d * d :=
-  calc r * d * d + e * d + d * (l * (m * d) + g * d)
-    = d * (d * g) + (d * (d * (l * m)) + (d * (d * r) + d * e))
-        by (calc r * d * d + e * d + d * (l * (m * d) + g * d)
-          = d * (d * r) + d * e + (d * (d * g) + d * (d * (l * m)))
-              by (calc r * d * d + e * d + d * (l * (m * d) + g * d)
-                = d * (d * r) + d * e + d * (l * (m * d) + g * d)
-                    by (calc r * d * d + e * d
-                      = d * (d * r) + e * d
-                          by (calc r * d * d
-                            = d * r * d    by rmul_comm Ring r d
-                            = d * (r * d)  by rmul_assoc Ring d r d
-                            = d * (d * r)  by rmul_comm Ring r d)
-                      = d * (d * r) + d * e  by rmul_comm Ring e d)
-                = d * (d * r) + d * e + (d * (d * g) + d * (d * (l * m)))
-                    by (calc d * (l * (m * d) + g * d)
-                      = d * (d * g + d * (l * m))
-                          by (calc l * (m * d) + g * d
-                            = d * (l * m) + d * g
-                                by (calc l * (m * d) + g * d
-                                  = d * (l * m) + g * d
-                                      by (calc l * (m * d)
-                                        = l * (d * m)  by rmul_comm Ring m d
-                                        = d * (l * m)  by ring_mul_left_comm Ring l d m)
-                                  = d * (l * m) + d * g  by rmul_comm Ring g d)
-                            = d * g + d * (l * m)  by gcomm Group (d * (l * m)) (d * g))
-                      = d * (d * g) + d * (d * (l * m))  by rdistrib Ring d (d * g) (d * (l * m))))
-          = d * (d * r) + (d * e + (d * (d * g) + d * (d * (l * m))))
-              by gassoc Group (d * (d * r)) (d * e) (d * (d * g) + d * (d * (l * m)))
-          = d * (d * r) + (d * (d * g) + (d * (d * (l * m)) + d * e))
-              by (calc d * e + (d * (d * g) + d * (d * (l * m)))
-                = d * (d * g) + (d * e + d * (d * (l * m)))
-                    by group_left_comm Group (d * e) (d * (d * g)) (d * (d * (l * m)))
-                = d * (d * g) + (d * (d * (l * m)) + d * e)  by gcomm Group (d * e) (d * (d * (l * m))))
-          = d * (d * g) + (d * (d * r) + (d * (d * (l * m)) + d * e))
-              by group_left_comm Group (d * (d * r)) (d * (d * g)) (d * (d * (l * m)) + d * e)
-          = d * (d * g) + (d * (d * (l * m)) + (d * (d * r) + d * e))
-              by group_left_comm Group (d * (d * r)) (d * (d * (l * m))) (d * e))
-    = e * d + (r + (l * m + g)) * d * d
-        by sym (calc e * d + (r + (l * m + g)) * d * d
-          = d * e + (d * (d * g) + (d * (d * (l * m)) + d * (d * r)))
-              by (calc e * d + (r + (l * m + g)) * d * d
-                = d * e + (r + (l * m + g)) * d * d                          by rmul_comm Ring e d
-                = d * e + (d * (d * g) + (d * (d * (l * m)) + d * (d * r)))
-                    by (calc (r + (l * m + g)) * d * d
-                      = (d * g + (d * (l * m) + d * r)) * d
-                          by (calc (r + (l * m + g)) * d
-                            = (g + (l * m + r)) * d
-                                by (calc r + (l * m + g)
-                                  = r + (g + l * m)  by gcomm Group (l * m) g
-                                  = g + (r + l * m)  by group_left_comm Group r g (l * m)
-                                  = g + (l * m + r)  by gcomm Group r (l * m))
-                            = g * d + (l * m + r) * d        by ring_distrib_right Ring g (l * m + r) d
-                            = d * g + (l * m + r) * d        by rmul_comm Ring g d
-                            = d * g + (d * (l * m) + d * r)
-                                by (calc (l * m + r) * d
-                                  = l * m * d + r * d    by ring_distrib_right Ring (l * m) r d
-                                  = d * (l * m) + r * d
-                                      by (calc l * m * d
-                                        = l * (m * d)  by rmul_assoc Ring l m d
-                                        = l * (d * m)  by rmul_comm Ring m d
-                                        = d * (l * m)  by ring_mul_left_comm Ring l d m)
-                                  = d * (l * m) + d * r  by rmul_comm Ring r d))
-                      = d * g * d + (d * (l * m) + d * r) * d
-                          by ring_distrib_right Ring (d * g) (d * (l * m) + d * r) d
-                      = d * (d * g) + (d * (l * m) + d * r) * d
-                          by (calc d * g * d
-                            = d * (g * d)  by rmul_assoc Ring d g d
-                            = d * (d * g)  by rmul_comm Ring g d)
-                      = d * (d * g) + (d * (d * (l * m)) + d * (d * r))
-                          by (calc (d * (l * m) + d * r) * d
-                            = d * (l * m) * d + d * r * d      by ring_distrib_right Ring (d * (l * m)) (d * r) d
-                            = d * (d * (l * m)) + d * r * d
-                                by (calc d * (l * m) * d
-                                  = d * (l * m * d)    by rmul_assoc Ring d (l * m) d
-                                  = d * (d * (l * m))
-                                      by (calc l * m * d
-                                        = l * (m * d)  by rmul_assoc Ring l m d
-                                        = l * (d * m)  by rmul_comm Ring m d
-                                        = d * (l * m)  by ring_mul_left_comm Ring l d m))
-                            = d * (d * (l * m)) + d * (d * r)
-                                by (calc d * r * d
-                                  = d * (r * d)  by rmul_assoc Ring d r d
-                                  = d * (d * r)  by rmul_comm Ring r d))))
-          = d * (d * g) + (d * e + (d * (d * (l * m)) + d * (d * r)))
-              by group_left_comm Group (d * e) (d * (d * g)) (d * (d * (l * m)) + d * (d * r))
-          = d * (d * g) + (d * (d * (l * m)) + (d * (d * r) + d * e))
-              by (calc d * e + (d * (d * (l * m)) + d * (d * r))
-                = d * (d * (l * m)) + (d * e + d * (d * r))
-                    by group_left_comm Group (d * e) (d * (d * (l * m))) (d * (d * r))
-                = d * (d * (l * m)) + (d * (d * r) + d * e)  by gcomm Group (d * e) (d * (d * r)))) ;
+  calc r * d * d + e * d + d * (l * (m * d) + g * d) = e * d + (r + (l * m + g)) * d * d by algebra ;
 
 End ;
 
@@ -1240,223 +628,7 @@ Schema more_right (L N : Scalar) (L0 : 0 <= L) (N0 : 0 <= N) (B : Scalar) (B0 : 
       (carryRate K L N B M)
       (refl (rateK K L N B + (L * M + N * B)))
       (calc rateK K L N B + (L * M + N * B) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
-        = rateK K L N (B + B) + (rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))))
-            by (calc rateK K L N B + (L * M + N * B) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
-              = rateK K L N B + (B * N + L * M) + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                  by (calc rateK K L N B + (L * M + N * B) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
-                    = rateK K L N B + (B * N + L * M) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
-                        by (eq_map Scalar Scalar (z. rateK K L N B + z) (L * M + N * B) (B * N + L * M)
-                          (calc L * M + N * B
-                            = L * M + B * N  by rmul_comm Ring N B
-                            = B * N + L * M  by gcomm Group (L * M) (B * N)))
-                        at rateK K L N B + (L * M + N * B)
-                    = rateK K L N B + (B * N + L * M) + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                        by (eq_map Scalar Scalar (z. rateK K L N (B + B) + z) (L * (M + L * (B + B + (B + B))))
-                          (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                          (calc L * (M + L * (B + B + (B + B)))
-                            = L * (B * L + (B * L + (B * L + (B * L + M))))
-                                by (calc M + L * (B + B + (B + B))
-                                  = M + (B * L + (B * L + (B * L + B * L)))
-                                      by (calc L * (B + B + (B + B))
-                                        = L * (B + (B + (B + B)))            by gassoc Group B B (B + B)
-                                        = L * B + L * (B + (B + B))          by rdistrib Ring L B (B + (B + B))
-                                        = B * L + L * (B + (B + B))          by rmul_comm Ring L B
-                                        = B * L + (B * L + (B * L + B * L))
-                                            by (calc L * (B + (B + B))
-                                              = L * B + L * (B + B)      by rdistrib Ring L B (B + B)
-                                              = B * L + L * (B + B)      by rmul_comm Ring L B
-                                              = B * L + (B * L + B * L)
-                                                  by (calc L * (B + B)
-                                                    = L * B + L * B  by rdistrib Ring L B B
-                                                    = B * L + L * B  by rmul_comm Ring L B
-                                                    = B * L + B * L  by rmul_comm Ring L B)))
-                                  = B * L + (M + (B * L + (B * L + B * L)))
-                                      by group_left_comm Group M (B * L) (B * L + (B * L + B * L))
-                                  = B * L + (B * L + (B * L + (B * L + M)))
-                                      by (calc M + (B * L + (B * L + B * L))
-                                        = B * L + (M + (B * L + B * L))
-                                            by group_left_comm Group M (B * L) (B * L + B * L)
-                                        = B * L + (B * L + (B * L + M))
-                                            by (calc M + (B * L + B * L)
-                                              = B * L + (M + B * L)  by group_left_comm Group M (B * L) (B * L)
-                                              = B * L + (B * L + M)  by gcomm Group M (B * L))))
-                            = L * (B * L) + L * (B * L + (B * L + (B * L + M)))
-                                by rdistrib Ring L (B * L) (B * L + (B * L + (B * L + M)))
-                            = B * (L * L) + L * (B * L + (B * L + (B * L + M)))
-                                by ring_mul_left_comm Ring L B L
-                            = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))
-                                by (calc L * (B * L + (B * L + (B * L + M)))
-                                  = L * (B * L) + L * (B * L + (B * L + M))
-                                      by rdistrib Ring L (B * L) (B * L + (B * L + M))
-                                  = B * (L * L) + L * (B * L + (B * L + M))
-                                      by ring_mul_left_comm Ring L B L
-                                  = B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))
-                                      by (calc L * (B * L + (B * L + M))
-                                        = L * (B * L) + L * (B * L + M)
-                                            by rdistrib Ring L (B * L) (B * L + M)
-                                        = B * (L * L) + L * (B * L + M)        by ring_mul_left_comm Ring L B L
-                                        = B * (L * L) + (B * (L * L) + L * M)
-                                            by (calc L * (B * L + M)
-                                              = L * (B * L) + L * M  by rdistrib Ring L (B * L) M
-                                              = B * (L * L) + L * M  by ring_mul_left_comm Ring L B L)))))
-                        at rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
-              = rateK K L N B + (B * N + L * M + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))))
-                  by (gassoc Group (rateK K L N B) (B * N + L * M)
-                    (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))))
-              = rateK K L N B + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))))
-                  by (calc B * N + L * M + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                    = B * N + (L * M + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))))
-                        by (gassoc Group (B * N) (L * M)
-                          (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))))
-                    = B * N + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M))))))
-                        by (calc L * M + (rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                          = rateK K L N (B + B) + (L * M + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                              by (group_left_comm Group (L * M) (rateK K L N (B + B))
-                                (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))))
-                          = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M)))))
-                              by (calc L * M + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                                = B * (L * L) + (L * M + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                                    by (group_left_comm Group (L * M) (B * (L * L))
-                                      (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                                = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M))))
-                                    by (calc L * M + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))
-                                      = B * (L * L) + (L * M + (B * (L * L) + (B * (L * L) + L * M)))
-                                          by (group_left_comm Group (L * M) (B * (L * L))
-                                            (B * (L * L) + (B * (L * L) + L * M)))
-                                      = B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M)))
-                                          by (calc L * M + (B * (L * L) + (B * (L * L) + L * M))
-                                            = B * (L * L) + (L * M + (B * (L * L) + L * M))
-                                                by (group_left_comm Group (L * M) (B * (L * L))
-                                                  (B * (L * L) + L * M))
-                                            = B * (L * L) + (B * (L * L) + (L * M + L * M))
-                                                by group_left_comm Group (L * M) (B * (L * L)) (L * M)))))
-                    = rateK K L N (B + B) + (B * N + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M))))))
-                        by (group_left_comm Group (B * N) (rateK K L N (B + B))
-                          (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M))))))
-                    = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))))
-                        by (calc B * N + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M)))))
-                          = B * (L * L) + (B * N + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M)))))
-                              by (group_left_comm Group (B * N) (B * (L * L))
-                                (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M)))))
-                          = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))
-                              by (calc B * N + (B * (L * L) + (B * (L * L) + (B * (L * L) + (L * M + L * M))))
-                                = B * (L * L) + (B * N + (B * (L * L) + (B * (L * L) + (L * M + L * M))))
-                                    by (group_left_comm Group (B * N) (B * (L * L))
-                                      (B * (L * L) + (B * (L * L) + (L * M + L * M))))
-                                = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))
-                                    by (calc B * N + (B * (L * L) + (B * (L * L) + (L * M + L * M)))
-                                      = B * (L * L) + (B * N + (B * (L * L) + (L * M + L * M)))
-                                          by (group_left_comm Group (B * N) (B * (L * L))
-                                            (B * (L * L) + (L * M + L * M)))
-                                      = B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))
-                                          by group_left_comm Group (B * N) (B * (L * L)) (L * M + L * M)))))
-              = rateK K L N (B + B) + (rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))))
-                  by (group_left_comm Group (rateK K L N B) (rateK K L N (B + B))
-                    (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))))))
-        = rateK K L N (B + B) + L * (M + L * (B + B + (B + B))) + (rateK K L N B + (L * M + N * B))
-            by sym (calc rateK K L N (B + B) + L * (M + L * (B + B + (B + B))) + (rateK K L N B + (L * M + N * B))
-              = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))) + (rateK K L N B + (B * N + L * M))
-                  by (calc rateK K L N (B + B) + L * (M + L * (B + B + (B + B))) + (rateK K L N B + (L * M + N * B))
-                    = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))) + (rateK K L N B + (L * M + N * B))
-                        by (eq_map Scalar Scalar (z. rateK K L N (B + B) + z) (L * (M + L * (B + B + (B + B))))
-                          (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                          (calc L * (M + L * (B + B + (B + B)))
-                            = L * (B * L + (B * L + (B * L + (B * L + M))))
-                                by (calc M + L * (B + B + (B + B))
-                                  = M + (B * L + (B * L + (B * L + B * L)))
-                                      by (calc L * (B + B + (B + B))
-                                        = L * (B + (B + (B + B)))            by gassoc Group B B (B + B)
-                                        = L * B + L * (B + (B + B))          by rdistrib Ring L B (B + (B + B))
-                                        = B * L + L * (B + (B + B))          by rmul_comm Ring L B
-                                        = B * L + (B * L + (B * L + B * L))
-                                            by (calc L * (B + (B + B))
-                                              = L * B + L * (B + B)      by rdistrib Ring L B (B + B)
-                                              = B * L + L * (B + B)      by rmul_comm Ring L B
-                                              = B * L + (B * L + B * L)
-                                                  by (calc L * (B + B)
-                                                    = L * B + L * B  by rdistrib Ring L B B
-                                                    = B * L + L * B  by rmul_comm Ring L B
-                                                    = B * L + B * L  by rmul_comm Ring L B)))
-                                  = B * L + (M + (B * L + (B * L + B * L)))
-                                      by group_left_comm Group M (B * L) (B * L + (B * L + B * L))
-                                  = B * L + (B * L + (B * L + (B * L + M)))
-                                      by (calc M + (B * L + (B * L + B * L))
-                                        = B * L + (M + (B * L + B * L))
-                                            by group_left_comm Group M (B * L) (B * L + B * L)
-                                        = B * L + (B * L + (B * L + M))
-                                            by (calc M + (B * L + B * L)
-                                              = B * L + (M + B * L)  by group_left_comm Group M (B * L) (B * L)
-                                              = B * L + (B * L + M)  by gcomm Group M (B * L))))
-                            = L * (B * L) + L * (B * L + (B * L + (B * L + M)))
-                                by rdistrib Ring L (B * L) (B * L + (B * L + (B * L + M)))
-                            = B * (L * L) + L * (B * L + (B * L + (B * L + M)))
-                                by ring_mul_left_comm Ring L B L
-                            = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))
-                                by (calc L * (B * L + (B * L + (B * L + M)))
-                                  = L * (B * L) + L * (B * L + (B * L + M))
-                                      by rdistrib Ring L (B * L) (B * L + (B * L + M))
-                                  = B * (L * L) + L * (B * L + (B * L + M))
-                                      by ring_mul_left_comm Ring L B L
-                                  = B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))
-                                      by (calc L * (B * L + (B * L + M))
-                                        = L * (B * L) + L * (B * L + M)
-                                            by rdistrib Ring L (B * L) (B * L + M)
-                                        = B * (L * L) + L * (B * L + M)        by ring_mul_left_comm Ring L B L
-                                        = B * (L * L) + (B * (L * L) + L * M)
-                                            by (calc L * (B * L + M)
-                                              = L * (B * L) + L * M  by rdistrib Ring L (B * L) M
-                                              = B * (L * L) + L * M  by ring_mul_left_comm Ring L B L)))))
-                        at rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))
-                    = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))) + (rateK K L N B + (B * N + L * M))
-                        by (eq_map Scalar Scalar (z. rateK K L N B + z) (L * M + N * B) (B * N + L * M)
-                          (calc L * M + N * B
-                            = L * M + B * N  by rmul_comm Ring N B
-                            = B * N + L * M  by gcomm Group (L * M) (B * N)))
-                        at rateK K L N B + (L * M + N * B))
-              = rateK K L N (B + B) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))) + (rateK K L N B + (B * N + L * M)))
-                  by (gassoc Group (rateK K L N (B + B))
-                    (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))))
-                    (rateK K L N B + (B * N + L * M)))
-              = rateK K L N (B + B) + (rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))))
-                  by (calc B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M))) + (rateK K L N B + (B * N + L * M))
-                    = B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)) + (rateK K L N B + (B * N + L * M)))
-                        by (gassoc Group (B * (L * L))
-                          (B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)))
-                          (rateK K L N B + (B * N + L * M)))
-                    = B * (L * L) + (rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))))
-                        by (calc B * (L * L) + (B * (L * L) + (B * (L * L) + L * M)) + (rateK K L N B + (B * N + L * M))
-                          = B * (L * L) + (B * (L * L) + (B * (L * L) + L * M) + (rateK K L N B + (B * N + L * M)))
-                              by (gassoc Group (B * (L * L)) (B * (L * L) + (B * (L * L) + L * M))
-                                (rateK K L N B + (B * N + L * M)))
-                          = B * (L * L) + (rateK K L N B + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))
-                              by (calc B * (L * L) + (B * (L * L) + L * M) + (rateK K L N B + (B * N + L * M))
-                                = B * (L * L) + (B * (L * L) + L * M + (rateK K L N B + (B * N + L * M)))
-                                    by (gassoc Group (B * (L * L)) (B * (L * L) + L * M)
-                                      (rateK K L N B + (B * N + L * M)))
-                                = B * (L * L) + (rateK K L N B + (B * (L * L) + (B * N + (L * M + L * M))))
-                                    by (calc B * (L * L) + L * M + (rateK K L N B + (B * N + L * M))
-                                      = B * (L * L) + (L * M + (rateK K L N B + (B * N + L * M)))
-                                          by (gassoc Group (B * (L * L)) (L * M)
-                                            (rateK K L N B + (B * N + L * M)))
-                                      = B * (L * L) + (rateK K L N B + (B * N + (L * M + L * M)))
-                                          by (calc L * M + (rateK K L N B + (B * N + L * M))
-                                            = rateK K L N B + (L * M + (B * N + L * M))
-                                                by (group_left_comm Group (L * M) (rateK K L N B)
-                                                  (B * N + L * M))
-                                            = rateK K L N B + (B * N + (L * M + L * M))
-                                                by group_left_comm Group (L * M) (B * N) (L * M))
-                                      = rateK K L N B + (B * (L * L) + (B * N + (L * M + L * M)))
-                                          by (group_left_comm Group (B * (L * L)) (rateK K L N B)
-                                            (B * N + (L * M + L * M))))
-                                = rateK K L N B + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))
-                                    by (group_left_comm Group (B * (L * L)) (rateK K L N B)
-                                      (B * (L * L) + (B * N + (L * M + L * M)))))
-                          = rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))
-                              by (group_left_comm Group (B * (L * L)) (rateK K L N B)
-                                (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))))
-                    = rateK K L N B + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M))))))
-                        by (group_left_comm Group (B * (L * L)) (rateK K L N B)
-                          (B * (L * L) + (B * (L * L) + (B * (L * L) + (B * N + (L * M + L * M)))))))))
+        = rateK K L N (B + B) + L * (M + L * (B + B + (B + B))) + (rateK K L N B + (L * M + N * B))  by algebra)
       (fle_add_nonneg K (rateK K L N B + (L * M + N * B))
         (rateK K L N (B + B) + L * (M + L * (B + B + (B + B))))
         (fadd_nonneg K (rateK K L N (B + B)) (L * (M + L * (B + B + (B + B))))
@@ -1532,11 +704,7 @@ Schema abs_back (s t : Scalar) (ts : t <= s) : |t - s| = s - t :=
         by (fabs_of_nonpos K (t - s)
           (fle_eq K (t - s) (t - s) (s - s) 0 (refl (t - s)) (group_neg_right Group s)
             (fle_add_both K t s (-s) (-s) ts (fle_refl K (-s)))))
-    = s - t
-        by (calc -(t + (-s))
-          = -(-s + t)     by gcomm Group t (-s)
-          = -(-s) + (-t)  by group_neg_add Group (-s) t
-          = s + (-t)      by group_neg_neg Group s) ;
+    = s - t  by algebra ;
 
 End ;
 
@@ -1643,90 +811,30 @@ Schema near_from_one (E : NormedSpace K) (X : Path K E) (s : Scalar) (x' : Vec E
     (norm_sum_below K E (X t -_E X s -_E (t - s) x') ((t - s) x') (1 * |t - s|) (|t - s| * |x'|_E) h
       (fle_of_eq K (|(t - s) x'|_E) (|t - s| * |x'|_E) (norm_scaled K E (t - s) x')))
     (fle_of_eq K (1 * |t - s| + |t - s| * |x'|_E) ((1 + |x'|_E) * |t - s|)
-      (calc 1 * |t - s| + |t - s| * |x'|_E
-        = |t - s| + |t - s| * |x'|_E  by rone_left Ring (|t - s|)
-        = (1 + |x'|_E) * |t - s|
-            by sym (calc (1 + |x'|_E) * |t - s|
-              = 1 * |t - s| + |x'|_E * |t - s|  by ring_distrib_right Ring 1 (|x'|_E) (|t - s|)
-              = |t - s| + |x'|_E * |t - s|      by rone_left Ring (|t - s|)
-              = |t - s| + |t - s| * |x'|_E      by rmul_comm Ring (|x'|_E) (|t - s|))))) ;
+      (calc 1 * |t - s| + |t - s| * |x'|_E = (1 + |x'|_E) * |t - s| by algebra))) ;
 Schema one_more_nonneg (E : NormedSpace K) (x' : Vec E) : 0 <= 1 + |x'|_E :=
   fadd_nonneg K 1 (|x'|_E) (fst (fzero_lt_one K)) (norm_nonneg K E x') ;
 Schema near_below (E : NormedSpace K) (X : Path K E) (s : Scalar) (x' : Vec E) (t : Scalar)
     (h : |X t -_E X s|_E <= (1 + |x'|_E) * |t - s|) (l : |t - s| <= 1) : |X t|_E <= |X s|_E + (1 + |x'|_E) :=
   (norm_same_below K E (X s +_E (X t -_E X s)) (X t) (|X s|_E + (1 + |x'|_E)) (|X s|_E + (1 + |x'|_E))
-    (calc X s +_E (X t +_E (-_E X s))
-      =_E X s +_E (-_E X s +_E X t)  by gcomm (vecs E) (X t) (-_E X s)
-      =_E X t                        by group_add_neg_cancel (vecs E) (X s) (X t))
+    (calc X s +_E (X t +_E (-_E X s)) =_E X t by algebra)
     (norm_sum_below K E (X s) (X t -_E X s) (|X s|_E) (1 + |x'|_E) (fle_refl K (|X s|_E))
       (fle_trans K (|X t -_E X s|_E) ((1 + |x'|_E) * |t - s|) (1 + |x'|_E) h
         (fle_eq K ((1 + |x'|_E) * |t - s|) ((1 + |x'|_E) * |t - s|) ((1 + |x'|_E) * 1) (1 + |x'|_E)
           (refl ((1 + |x'|_E) * |t - s|))
-          (calc (1 + |x'|_E) * 1
-            = 1 * 1 + |x'|_E * 1  by ring_distrib_right Ring 1 (|x'|_E) 1
-            = 1 + |x'|_E * 1      by rone_left Ring 1
-            = 1 + |x'|_E          by ring_one_right Ring (|x'|_E))
+          (calc (1 + |x'|_E) * 1 = 1 + |x'|_E by algebra)
           (fmul_le K (|t - s|) 1 (1 + |x'|_E) (one_more_nonneg K E x') l))))
     (fle_refl K (|X s|_E + (1 + |x'|_E)))) ;
 Schema time_in_interval (a b s t : Scalar) (l : |t - s| <= s - a) (l' : |t - s| <= b - s) : Both (a <= t) (t <= b) :=
   (both (a <= t) (t <= b)
     (fle_eq K (-(t - s) + (t + a + (-s))) a (s - a + (t + a + (-s))) t
-      (calc -(t + (-s)) + (t + a + (-s))
-        = s + (-t) + (a + (-s + t))
-            by (calc -(t + (-s)) + (t + a + (-s))
-              = s + (-t) + (t + a + (-s))
-                  by (calc -(t + (-s))
-                    = -(-s + t)     by gcomm Group t (-s)
-                    = -(-s) + (-t)  by group_neg_add Group (-s) t
-                    = s + (-t)      by group_neg_neg Group s)
-              = s + (-t) + (a + (-s + t))
-                  by (calc t + a + (-s)
-                    = a + t + (-s)    by gcomm Group t a
-                    = a + (t + (-s))  by gassoc Group a t (-s)
-                    = a + (-s + t)    by gcomm Group t (-s)))
-        = s + (-t + (a + (-s + t)))  by gassoc Group s (-t) (a + (-s + t))
-        = s + (a + (-s))
-            by (calc -t + (a + (-s + t))
-              = a + (-t + (-s + t))  by group_left_comm Group (-t) a (-s + t)
-              = a + (-s)
-                  by (calc -t + (-s + t)
-                    = -s + 0
-                        by (calc -t + (-s + t)
-                          = -s + (-t + t)  by group_left_comm Group (-t) (-s) t
-                          = -s + 0         by gneg_left Group t)
-                    = -s      by group_zero_right Group (-s)))
-        = a + 0
-            by (calc s + (a + (-s))
-              = a + (s + (-s))  by group_left_comm Group s a (-s)
-              = a + 0           by group_neg_right Group s)
-        = a                          by group_zero_right Group a)
-      (calc s + (-a) + (t + a + (-s))
-        = -a + s + (a + (-s + t))
-            by (calc s + (-a) + (t + a + (-s))
-              = -a + s + (t + a + (-s))  by gcomm Group s (-a)
-              = -a + s + (a + (-s + t))
-                  by (calc t + a + (-s)
-                    = a + t + (-s)    by gcomm Group t a
-                    = a + (t + (-s))  by gassoc Group a t (-s)
-                    = a + (-s + t)    by gcomm Group t (-s)))
-        = -a + (s + (a + (-s + t)))  by gassoc Group (-a) s (a + (-s + t))
-        = -a + (a + t)
-            by (calc s + (a + (-s + t))
-              = a + (s + (-s + t))  by group_left_comm Group s a (-s + t)
-              = a + t               by group_add_neg_cancel Group s t)
-        = t                          by group_neg_add_cancel Group a t)
+      (calc -(t + (-s)) + (t + a + (-s)) = a by algebra)
+      (calc s + (-a) + (t + a + (-s)) = t by algebra)
       (fle_add K (-(t - s)) (s - a) (t + a + (-s))
         (fle_trans K (-(t - s)) (|t - s|) (s - a) (fneg_le_abs K (t - s)) l)))
     (fle_eq K (t - s + s) t (b - s + s) b
-      (calc t + (-s) + s
-        = -s + t + s    by gcomm Group t (-s)
-        = -s + (t + s)  by gassoc Group (-s) t s
-        = -s + (s + t)  by gcomm Group t s
-        = t             by group_neg_add_cancel Group s t)
-      (calc b + (-s) + s
-        = b + (-s + s)  by gassoc Group b (-s) s
-        = b + 0         by gneg_left Group s
-        = b             by group_zero_right Group b)
+      (calc t + (-s) + s = t by algebra)
+      (calc b + (-s) + s = b by algebra)
       (fle_add K (t - s) (b - s) s (fle_trans K (t - s) (|t - s|) (b - s) (fle_abs K (t - s)) l')))) ;
 Schema half_and_half (e d : Scalar) (d0 : 0 <= d) (r : Scalar) (l : r * d <= half * e)
     : half * e * d + r * d * d <= e * d :=
@@ -1735,29 +843,7 @@ Schema half_and_half (e d : Scalar) (d0 : 0 <= d) (r : Scalar) (l : r * d <= hal
       (fmul_le_right K (r * d) (half * e) d d0 l))
     (fle_of_eq K (half * e * d + half * e * d) (e * d)
       (calc half * e * d + half * e * d
-        = (half * e + half * e) * d
-            by (calc half * e * d + half * e * d
-              = half * (d * e) + half * (d * e)
-                  by (calc half * e * d + half * e * d
-                    = half * (d * e) + half * e * d
-                        by (calc half * e * d
-                          = half * (e * d)  by rmul_assoc Ring half e d
-                          = half * (d * e)  by rmul_comm Ring e d)
-                    = half * (d * e) + half * (d * e)
-                        by (calc half * e * d
-                          = half * (e * d)  by rmul_assoc Ring half e d
-                          = half * (d * e)  by rmul_comm Ring e d))
-              = (half * e + half * e) * d
-                  by sym (calc (half * e + half * e) * d
-                    = half * e * d + half * e * d      by ring_distrib_right Ring (half * e) (half * e) d
-                    = half * (d * e) + half * e * d
-                        by (calc half * e * d
-                          = half * (e * d)  by rmul_assoc Ring half e d
-                          = half * (d * e)  by rmul_comm Ring e d)
-                    = half * (d * e) + half * (d * e)
-                        by (calc half * e * d
-                          = half * (e * d)  by rmul_assoc Ring half e d
-                          = half * (d * e)  by rmul_comm Ring e d)))
+        = (half * e + half * e) * d  by algebra
         = e * d
             by eq_map (el Group) (el Group) (z. z * d) (half * e + half * e) e (fhalf_sum K e) at (half * e + half * e) * d))) ;
 

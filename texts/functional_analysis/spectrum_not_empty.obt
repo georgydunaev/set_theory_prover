@@ -100,7 +100,7 @@ Schema negative_turn (m : ScalingOn Z E) (l : ComplexScaling Z E m) (w : Complex
 Schema square_solution (m : ScalingOn Z E) (l : ComplexScaling Z E m) (S : Fun (cf_reals Z) E E)
     (k : IsComplexLinear Z E m E m S) (w z : Complex) (e : w *_Z w =_Z z) (x v u : Vec E)
     (h : SolvesAt Z E m S w x v) (j : SolvesAt Z E m S (-_Z w) v u) : SolvesAt Z E m (squareOf Z E S) z x u :=
-  ((fn (a : v =_E u +_E (m w) (S u)) => group_cancel_right (vecs E) u (x +_E (m z) ((squareOf Z E S) u)) ((m w) (S u)) (calc u +_E (m w) (S u) =_E v by sym a =_E x +_E (m w) (S v) by h =_E x +_E (m w) (S (u +_E (m w) (S u))) by a =_E x +_E ((m w) (S u) +_E (m z) (S (S u))) by (calc (m w) (S (u +_E (m w) (S u))) =_E (m w) (S u +_E S ((m w) (S u))) by ((fst k) u) ((m w) (S u)) =_E (m w) (S u) +_E (m w) (S ((m w) (S u))) by (((fst (fst l)) w) (S u)) (S ((m w) (S u))) =_E (m w) (S u) +_E (m z) (S (S u)) by eq_map (Vec E) (Vec E) (y. (m w) (S u) +_E y) ((m w) (S ((m w) (S u)))) ((m z) (S (S u))) (turned_twice Z E m l S k w z e u) at (m w) (S u) +_E (m w) (S ((m w) (S u)))) =_E x +_E (m z) ((squareOf Z E S) u) +_E (m w) (S u) by (calc x +_E ((m w) (S u) +_E (m z) (S (S u))) =_E (m w) (S u) +_E ((m z) (S (S u)) +_E x) by (calc x +_E ((m w) (S u) +_E (m z) (S (S u))) =_E (m w) (S u) +_E (x +_E (m z) (S (S u))) by group_left_comm (vecs E) x ((m w) (S u)) ((m z) (S (S u))) =_E (m w) (S u) +_E ((m z) (S (S u)) +_E x) by eq_map (Vec E) (Vec E) (z. (m w) (S u) +_E z) (x +_E (m z) (S (S u))) ((m z) (S (S u)) +_E x) (gcomm (vecs E) x ((m z) (S (S u)))) at (m w) (S u) +_E (x +_E (m z) (S (S u)))) =_E x +_E (m z) (S (S u)) +_E (m w) (S u) by sym (calc x +_E (m z) (S (S u)) +_E (m w) (S u) =_E (m z) (S (S u)) +_E x +_E (m w) (S u) by eq_map (Vec E) (Vec E) (z. z +_E (m w) (S u)) (x +_E (m z) (S (S u))) ((m z) (S (S u)) +_E x) (gcomm (vecs E) x ((m z) (S (S u)))) at x +_E (m z) (S (S u)) +_E (m w) (S u) =_E (m z) (S (S u)) +_E (x +_E (m w) (S u)) by gassoc (vecs E) ((m z) (S (S u))) x ((m w) (S u)) =_E (m z) (S (S u)) +_E ((m w) (S u) +_E x) by eq_map (Vec E) (Vec E) (z'. (m z) (S (S u)) +_E z') (x +_E (m w) (S u)) ((m w) (S u) +_E x) (gcomm (vecs E) x ((m w) (S u))) at (m z) (S (S u)) +_E (x +_E (m w) (S u)) =_E (m w) (S u) +_E ((m z) (S (S u)) +_E x) by group_left_comm (vecs E) ((m z) (S (S u))) ((m w) (S u)) x))))
+  ((fn (a : v =_E u +_E (m w) (S u)) => group_cancel_right (vecs E) u (x +_E (m z) ((squareOf Z E S) u)) ((m w) (S u)) (calc u +_E (m w) (S u) =_E v by sym a =_E x +_E (m w) (S v) by h =_E x +_E (m w) (S (u +_E (m w) (S u))) by a =_E x +_E ((m w) (S u) +_E (m z) (S (S u))) by (calc (m w) (S (u +_E (m w) (S u))) =_E (m w) (S u +_E S ((m w) (S u))) by ((fst k) u) ((m w) (S u)) =_E (m w) (S u) +_E (m w) (S ((m w) (S u))) by (((fst (fst l)) w) (S u)) (S ((m w) (S u))) =_E (m w) (S u) +_E (m z) (S (S u)) by eq_map (Vec E) (Vec E) (y. (m w) (S u) +_E y) ((m w) (S ((m w) (S u)))) ((m z) (S (S u))) (turned_twice Z E m l S k w z e u) at (m w) (S u) +_E (m w) (S ((m w) (S u)))) =_E x +_E (m z) ((squareOf Z E S) u) +_E (m w) (S u) by (calc x +_E ((m w) (S u) +_E (m z) (S (S u))) =_E x +_E (m z) (S (S u)) +_E (m w) (S u)  by algebra)))
     (eq_sym (Vec E) (u +_E (m w) (S u)) v
       (calc u +_E (m w) (S u)
         =_E v +_E (-_E (m w) (S u)) +_E (m w) (S u)
@@ -108,14 +108,7 @@ Schema square_solution (m : ScalingOn Z E) (l : ComplexScaling Z E m) (S : Fun (
               (calc u
                 =_E v +_E (m (-_Z w)) (S u)  by j
                 =_E v +_E (-_E (m w) (S u))  by negative_turn Z E m l w (S u))) at u +_E (m w) (S u)
-        =_E -_E (m w) (S u) +_E v +_E (m w) (S u)
-            by (eq_map (Vec E) (Vec E) (z. z +_E (m w) (S u)) (v +_E (-_E (m w) (S u))) (-_E (m w) (S u) +_E v)
-              (gcomm (vecs E) v (-_E (m w) (S u)))) at v +_E (-_E (m w) (S u)) +_E (m w) (S u)
-        =_E -_E (m w) (S u) +_E (v +_E (m w) (S u))  by gassoc (vecs E) (-_E (m w) (S u)) v ((m w) (S u))
-        =_E -_E (m w) (S u) +_E ((m w) (S u) +_E v)
-            by (eq_map (Vec E) (Vec E) (z. -_E (m w) (S u) +_E z) (v +_E (m w) (S u)) ((m w) (S u) +_E v)
-              (gcomm (vecs E) v ((m w) (S u)))) at -_E (m w) (S u) +_E (v +_E (m w) (S u))
-        =_E v                                        by group_neg_add_cancel (vecs E) ((m w) (S u)) v))) ;
+        =_E v  by algebra))) ;
 Schema square_solvable (m : ScalingOn Z E) (l : ComplexScaling Z E m) (complete : SupremumLaw (cf_reals Z))
     (i : Complex) (ii : IsImaginaryUnit Z i) (S : Fun (cf_reals Z) E E) (k : IsComplexLinear Z E m E m S)
     (h : SolvableOnCircle Z E m i S) : SolvableOnCircle Z E m i (squareOf Z E S) :=
@@ -165,15 +158,7 @@ Section (G : AbelianGroup) ;
 open group_signs G ;
 
 Schema sum_and_difference (d p : E) : d + p + (d - p) = d + d :=
-  calc d + p + (d - p)
-    = d + (p + (d - p))  by gassoc G d p (d - p)
-    = d + d
-        by (calc p + (d - p)
-          = d + 0
-              by (calc p + (d - p)
-                = d + (p - p)  by group_left_comm G p d (-p)
-                = d + 0        by group_neg_right G p)
-          = d      by group_zero_right G d) ;
+  calc d + p + (d - p) = d + d by algebra ;
 
 End ;
 
@@ -189,21 +174,7 @@ Schema half_sum_near (u u' p p' : Vec E) (b : Scalar) (h : |u' +_E p' -_E (u +_E
       (b + b)
       (b + b)
       (calc |u' +_E p' +_E (-_E (u +_E p)) +_E (u' +_E (-_E p') +_E (-_E (u +_E (-_E p))))|_E
-        = |u' -_E u +_E (u' -_E u)|_E
-            by (norm_eq K E
-              (u' +_E p' +_E (-_E (u +_E p)) +_E (u' +_E (-_E p') +_E (-_E (u +_E (-_E p)))))
-              (u' -_E u +_E (u' -_E u))
-              (calc u' +_E p' +_E (-_E (u +_E p)) +_E (u' +_E (-_E p') +_E (-_E (u +_E (-_E p))))
-                =_E u' +_E (-_E u) +_E (p' +_E (-_E p)) +_E (u' +_E (-_E u) +_E (-_E (p' +_E (-_E p))))
-                    by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) (u' +_E p' +_E (-_E (u +_E p)))
-                      (u' +_E (-_E u) +_E (p' +_E (-_E p)))
-                      (u' +_E (-_E p') +_E (-_E (u +_E (-_E p))))
-                      (u' +_E (-_E u) +_E (-_E (p' +_E (-_E p))))
-                      (group_sum_sub (vecs E) u' p' u p)
-                      (group_sub_exchange (vecs E) u' p' u p))
-                =_E u' -_E u +_E (u' -_E u)
-                    by sum_and_difference (vecs E) (u' -_E u) (p' -_E p)))
-            at |u' +_E p' +_E (-_E (u +_E p)) +_E (u' +_E (-_E p') +_E (-_E (u +_E (-_E p))))|_E
+        = |u' -_E u +_E (u' -_E u)|_E  by algebra
         = |u' -_E u|_E + |u' -_E u|_E  by norm_of_double K E (u' -_E u))
       (refl (b + b))
       (fle_trans K
@@ -394,32 +365,7 @@ open group_signs G ;
 Schema value_from_solutions (y w s u : E) (q : u = y - w + s) : y - u + s = w :=
   calc y - u + s
     = y - (y - w + s) + s  by q
-    = -s + w + s
-        by (calc y - (y - w + s)
-          = y + (-s + (w - y))
-              by (calc -(y - w + s)
-                = -(s + (-w + y))
-                    by (calc y - w + s
-                      = -w + y + s    by gcomm G y (-w)
-                      = -w + (y + s)  by gassoc G (-w) y s
-                      = -w + (s + y)  by gcomm G y s
-                      = s + (-w + y)  by group_left_comm G (-w) s y)
-                = -s - (-w + y)    by group_neg_add G s (-w + y)
-                = -s + (w - y)
-                    by (calc -(-w + y)
-                      = -(-w) - y  by group_neg_add G (-w) y
-                      = w - y      by group_neg_neg G w))
-          = -s + (y + (w - y))  by group_left_comm G y (-s) (w - y)
-          = -s + w
-              by (calc y + (w - y)
-                = w + 0
-                    by (calc y + (w - y)
-                      = w + (y - y)  by group_left_comm G y w (-y)
-                      = w + 0        by group_neg_right G y)
-                = w      by group_zero_right G w))
-    = -s + (w + s)         by gassoc G (-s) w s
-    = -s + (s + w)         by gcomm G w s
-    = w                    by group_neg_add_cancel G s w ;
+    = w  by algebra ;
 
 End ;
 
@@ -435,7 +381,7 @@ Schema near_small_operator (m : ScalingOn Z E) (l : ComplexScaling Z E m) (S : F
     : BoundedBy (cf_reals Z) E E S' half :=
   (fn (y : Vec E) =>
     (exists_elim
-      (u. j. ((fn (q : u =_E y -_E S' y +_E S u) => (fn (d : |y -_E u|_E <= sixteenthPart (cf_reals Z) * |y -_E S' y|_E) => near_small_number (cf_reals Z) (|y|_E) (|S' y|_E) (|y -_E S' y|_E) (norm_nonneg (cf_reals Z) E (S' y)) (norm_nonneg (cf_reals Z) E (y -_E S' y)) (norm_sub_le (cf_reals Z) E y (S' y)) (fle_trans (cf_reals Z) (|S' y|_E) (|y -_E u|_E + |S u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E + eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) (fle_eq (cf_reals Z) (|y +_E (-_E u) +_E S u|_E) (|S' y|_E) (|y -_E u|_E + |S u|_E) (|y -_E u|_E + |S u|_E) (norm_eq (cf_reals Z) E (y +_E (-_E u) +_E S u) (S' y) (value_from_solutions (vecs E) y (S' y) (S u) u q)) (refl (|y -_E u|_E + |S u|_E)) (norm_triangle (cf_reals Z) E (y -_E u) (S u))) (fle_add_both (cf_reals Z) (|y -_E u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (|S u|_E) (eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) d (fle_trans (cf_reals Z) (|S u|_E) (eighthPart (cf_reals Z) * |u|_E) (eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) (b u) (fmul_le (cf_reals Z) (|u|_E) (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (eighthPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)) (fle_trans (cf_reals Z) (|u|_E) (|y|_E + |y -_E u|_E) (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (fle_eq (cf_reals Z) (|y -_E (y -_E u)|_E) (|u|_E) (|y|_E + |y -_E u|_E) (|y|_E + |y -_E u|_E) (norm_eq (cf_reals Z) E (y -_E (y -_E u)) u (calc y +_E (-_E (y +_E (-_E u))) =_E y +_E (u +_E (-_E y)) by (calc -_E (y +_E (-_E u)) =_E -_E (-_E u +_E y) by gcomm (vecs E) y (-_E u) =_E -_E (-_E u) +_E (-_E y) by group_neg_add (vecs E) (-_E u) y =_E u +_E (-_E y) by group_neg_neg (vecs E) u) =_E u +_E 0_E by (calc y +_E (u +_E (-_E y)) =_E u +_E (y +_E (-_E y)) by group_left_comm (vecs E) y u (-_E y) =_E u +_E 0_E by eq_map (Vec E) (Vec E) (z. u +_E z) (y +_E (-_E y)) 0_E (group_neg_right (vecs E) y) at u +_E (y +_E (-_E y))) =_E u by group_zero_right (vecs E) u)) (refl (|y|_E + |y -_E u|_E)) (norm_sub_le (cf_reals Z) E y (y -_E u))) (fle_add_both (cf_reals Z) (|y|_E) (|y|_E) (|y -_E u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (fle_refl (cf_reals Z) (|y|_E)) d))))))) (((((h (y -_E S' y)) u) y) j) (eq_sym (Vec E) (y -_E S' y +_E (m (complex 1)) (S' y)) y (calc y -_E S' y +_E (m (complex 1)) (S' y) =_E y -_E S' y +_E S' y by real_one_turns Z E m l (S' y) =_E y by (calc y +_E (-_E S' y) +_E S' y =_E -_E S' y +_E y +_E S' y by gcomm (vecs E) y (-_E S' y) =_E -_E S' y +_E (y +_E S' y) by gassoc (vecs E) (-_E S' y) y (S' y) =_E -_E S' y +_E (S' y +_E y) by gcomm (vecs E) y (S' y) =_E y by group_neg_add_cancel (vecs E) (S' y) y)))))
+      (u. j. ((fn (q : u =_E y -_E S' y +_E S u) => (fn (d : |y -_E u|_E <= sixteenthPart (cf_reals Z) * |y -_E S' y|_E) => near_small_number (cf_reals Z) (|y|_E) (|S' y|_E) (|y -_E S' y|_E) (norm_nonneg (cf_reals Z) E (S' y)) (norm_nonneg (cf_reals Z) E (y -_E S' y)) (norm_sub_le (cf_reals Z) E y (S' y)) (fle_trans (cf_reals Z) (|S' y|_E) (|y -_E u|_E + |S u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E + eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) (fle_eq (cf_reals Z) (|y +_E (-_E u) +_E S u|_E) (|S' y|_E) (|y -_E u|_E + |S u|_E) (|y -_E u|_E + |S u|_E) (norm_eq (cf_reals Z) E (y +_E (-_E u) +_E S u) (S' y) (value_from_solutions (vecs E) y (S' y) (S u) u q)) (refl (|y -_E u|_E + |S u|_E)) (norm_triangle (cf_reals Z) E (y -_E u) (S u))) (fle_add_both (cf_reals Z) (|y -_E u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (|S u|_E) (eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) d (fle_trans (cf_reals Z) (|S u|_E) (eighthPart (cf_reals Z) * |u|_E) (eighthPart (cf_reals Z) * (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E)) (b u) (fmul_le (cf_reals Z) (|u|_E) (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (eighthPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)) (fle_trans (cf_reals Z) (|u|_E) (|y|_E + |y -_E u|_E) (|y|_E + sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (fle_eq (cf_reals Z) (|y -_E (y -_E u)|_E) (|u|_E) (|y|_E + |y -_E u|_E) (|y|_E + |y -_E u|_E) (norm_eq (cf_reals Z) E (y -_E (y -_E u)) u (calc y +_E (-_E (y +_E (-_E u))) =_E u  by algebra)) (refl (|y|_E + |y -_E u|_E)) (norm_sub_le (cf_reals Z) E y (y -_E u))) (fle_add_both (cf_reals Z) (|y|_E) (|y|_E) (|y -_E u|_E) (sixteenthPart (cf_reals Z) * |y -_E S' y|_E) (fle_refl (cf_reals Z) (|y|_E)) d))))))) (((((h (y -_E S' y)) u) y) j) (eq_sym (Vec E) (y -_E S' y +_E (m (complex 1)) (S' y)) y (calc y -_E S' y +_E (m (complex 1)) (S' y) =_E y -_E S' y +_E S' y by real_one_turns Z E m l (S' y) =_E y  by algebra))))
           (calc u
             =_E y -_E S' y +_E (m (complex 1)) (S u)  by j
             =_E y -_E S' y +_E S u                    by real_one_turns Z E m l (S u))))
@@ -529,17 +475,7 @@ open ring_signs R ;
 let x - y := (rsub R x y) ;
 
 Schema factor_out (t w c : F) : t * w + c * (t * w) = t * ((1 + c) * w) :=
-  calc t * w + c * (t * w)
-    = c * (t * w) + t * w  by gcomm G (t * w) (c * (t * w))
-    = t * ((1 + c) * w)
-        by sym (calc t * ((1 + c) * w)
-          = t * (c * w + w)
-              by (calc (1 + c) * w
-                = 1 * w + c * w  by ring_distrib_right R 1 c w
-                = w + c * w      by rone_left R w
-                = c * w + w      by gcomm G w (c * w))
-          = t * (c * w) + t * w  by rdistrib R t (c * w) w
-          = c * (t * w) + t * w  by ring_mul_left_comm R t c w) ;
+  calc t * w + c * (t * w) = t * ((1 + c) * w) by algebra ;
 
 End ;
 
@@ -572,7 +508,7 @@ Schema points_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) 
     (M : Scalar) (B : BoundedBy (cf_reals Z) E E T M) (a b a' b' t : Scalar) (h : |a - a'| <= t) (j : |b - b'| <= t)
     : MapsWithin (cf_reals Z) E (((pointMultiple Z E m i T) a) b) (((pointMultiple Z E m i T) a') b') (t * (turnBound Z i * M)) :=
   (fn (v : Vec E) =>
-    ((fn (t0 : 0 <= t) => fle_eq (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (|(((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v|_E) (t * (turnBound Z i * M) * |v|_E) (t * (turnBound Z i * M) * |v|_E) (norm_eq (cf_reals Z) E ((m (complexOf Z i (a - a') (b - b'))) (T v)) ((((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v) (calc (m (complexOf Z i (a - a') (b - b'))) (T v) =_E (m (complexOf Z i a b -_Z complexOf Z i a' b')) (T v) by eq_map (el (additive (cf_ring Z))) (Vec E) (z. (m z) (T v)) (complexOf Z i (a - a') (b - b')) (complexOf Z i a b -_Z complexOf Z i a' b') (eq_sym (el (additive (cf_ring Z))) (complexOf Z i a b -_Z complexOf Z i a' b') (complexOf Z i (a - a') (b - b')) (complex_of_difference Z i a b a' b')) =_E (((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v by group_hom_sub (additive (cf_ring Z)) (vecs E) (c. (m c) (T v)) (c. d. (((snd (fst l)) c) d) (T v)) (complexOf Z i a b) (complexOf Z i a' b'))) (refl (t * (turnBound Z i * M) * |v|_E)) (fle_trans (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * M) * |v|_E) (complex_of_bound Z E m l i (a - a') (b - b') t h j (T v)) (fle_eq (cf_reals Z) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * (M * |v|_E))) (t * (turnBound Z i * M) * |v|_E) (refl (t * (turnBound Z i * |T v|_E))) (calc t * (turnBound Z i * (M * |v|_E)) = t * (turnBound Z i * M * |v|_E) by eq_map (el Group) (el Group) (z. t * z) (turnBound Z i * (M * |v|_E)) (turnBound Z i * M * |v|_E) (eq_sym (el Group) (turnBound Z i * M * |v|_E) (turnBound Z i * (M * |v|_E)) (rmul_assoc Ring (turnBound Z i) M (|v|_E))) at t * (turnBound Z i * (M * |v|_E)) = t * (turnBound Z i * M) * |v|_E by sym rmul_assoc Ring t (turnBound Z i * M) (|v|_E)) (fmul_le (cf_reals Z) (turnBound Z i * |T v|_E) (turnBound Z i * (M * |v|_E)) t t0 (fmul_le (cf_reals Z) (|T v|_E) (M * |v|_E) (turnBound Z i) (turn_bound_nonneg Z i) (B v))))))
+    ((fn (t0 : 0 <= t) => fle_eq (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (|(((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v|_E) (t * (turnBound Z i * M) * |v|_E) (t * (turnBound Z i * M) * |v|_E) (norm_eq (cf_reals Z) E ((m (complexOf Z i (a - a') (b - b'))) (T v)) ((((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v) (calc (m (complexOf Z i (a - a') (b - b'))) (T v) =_E (m (complexOf Z i a b -_Z complexOf Z i a' b')) (T v) by eq_map (el (additive (cf_ring Z))) (Vec E) (z. (m z) (T v)) (complexOf Z i (a - a') (b - b')) (complexOf Z i a b -_Z complexOf Z i a' b') (eq_sym (el (additive (cf_ring Z))) (complexOf Z i a b -_Z complexOf Z i a' b') (complexOf Z i (a - a') (b - b')) (complex_of_difference Z i a b a' b')) =_E (((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v by group_hom_sub (additive (cf_ring Z)) (vecs E) (c. (m c) (T v)) (c. d. (((snd (fst l)) c) d) (T v)) (complexOf Z i a b) (complexOf Z i a' b'))) (refl (t * (turnBound Z i * M) * |v|_E)) (fle_trans (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * M) * |v|_E) (complex_of_bound Z E m l i (a - a') (b - b') t h j (T v)) (fle_eq (cf_reals Z) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * (M * |v|_E))) (t * (turnBound Z i * M) * |v|_E) (refl (t * (turnBound Z i * |T v|_E))) (calc t * (turnBound Z i * (M * |v|_E)) = t * (turnBound Z i * M) * |v|_E  by algebra) (fmul_le (cf_reals Z) (turnBound Z i * |T v|_E) (turnBound Z i * (M * |v|_E)) t t0 (fmul_le (cf_reals Z) (|T v|_E) (M * |v|_E) (turnBound Z i) (turn_bound_nonneg Z i) (B v))))))
       (fle_trans (cf_reals Z) 0 (|a - a'|) t (fabs_nonneg (cf_reals Z) (a - a')) h))) ;
 Schema points_steady (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (T : Fun (cf_reals Z) E E)
     (M : Scalar) (B : BoundedBy (cf_reals Z) E E T M)
@@ -611,7 +547,7 @@ Schema point_solution (m : ScalingOn Z E) (l : ComplexScaling Z E m) (T : Fun (c
     (e : s *_Z w =_Z complex 1) (J : Fun (cf_reals Z) E E)
     (h : (Forall (y : Vec E) -> (shifted Z E m T s) (J y) =_E y)) (x : Vec E)
     : (Exists (u : Vec E) * u =_E x +_E (m w) (T u)) :=
-  ((fn (e' : w *_Z s =_Z complex 1) => exists_intro (u. u =_E x +_E (m w) (T u)) (J ((m s) x)) (calc J ((m s) x) =_E J ((m s) x) -_E (m w) (T (J ((m s) x))) +_E (m w) (T (J ((m s) x))) by eq_sym (Vec E) (J ((m s) x) +_E (-_E (m w) (T (J ((m s) x)))) +_E (m w) (T (J ((m s) x)))) (J ((m s) x)) (calc J ((m s) x) +_E (-_E (m w) (T (J ((m s) x)))) +_E (m w) (T (J ((m s) x))) =_E -_E (m w) (T (J ((m s) x))) +_E J ((m s) x) +_E (m w) (T (J ((m s) x))) by gcomm (vecs E) (J ((m s) x)) (-_E (m w) (T (J ((m s) x)))) =_E -_E (m w) (T (J ((m s) x))) +_E (J ((m s) x) +_E (m w) (T (J ((m s) x)))) by gassoc (vecs E) (-_E (m w) (T (J ((m s) x)))) (J ((m s) x)) ((m w) (T (J ((m s) x)))) =_E -_E (m w) (T (J ((m s) x))) +_E ((m w) (T (J ((m s) x))) +_E J ((m s) x)) by gcomm (vecs E) (J ((m s) x)) ((m w) (T (J ((m s) x)))) =_E J ((m s) x) by group_neg_add_cancel (vecs E) ((m w) (T (J ((m s) x)))) (J ((m s) x))) =_E x +_E (m w) (T (J ((m s) x))) by (calc J ((m s) x) -_E (m w) (T (J ((m s) x))) =_E (m w) ((m s) (J ((m s) x) -_E (m w) (T (J ((m s) x))))) by sym turned_back Z E m l w s e' (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E (m w) ((m s) x) by (calc (m s) (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E (m s) (J ((m s) x)) -_E T (J ((m s) x)) by shift_turned Z E m l T s w e (J ((m s) x)) =_E (m s) x by h ((m s) x)) at (m s) (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E x by turned_back Z E m l w s e' x)))
+  ((fn (e' : w *_Z s =_Z complex 1) => exists_intro (u. u =_E x +_E (m w) (T u)) (J ((m s) x)) (calc J ((m s) x) =_E J ((m s) x) -_E (m w) (T (J ((m s) x))) +_E (m w) (T (J ((m s) x)))  by algebra =_E x +_E (m w) (T (J ((m s) x))) by (calc J ((m s) x) -_E (m w) (T (J ((m s) x))) =_E (m w) ((m s) (J ((m s) x) -_E (m w) (T (J ((m s) x))))) by sym turned_back Z E m l w s e' (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E (m w) ((m s) x) by (calc (m s) (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E (m s) (J ((m s) x)) -_E T (J ((m s) x)) by shift_turned Z E m l T s w e (J ((m s) x)) =_E (m s) x by h ((m s) x)) at (m s) (J ((m s) x) -_E (m w) (T (J ((m s) x)))) =_E x by turned_back Z E m l w s e' x)))
     (calc w *_Z s
       =_Z s *_Z w    by rmul_comm (cf_ring Z) w s
       =_Z complex 1  by e)) ;
@@ -698,39 +634,9 @@ open ring_signs R ;
 let x - y := (rsub R x y) ;
 
 Schema inverse_real_part (x y q : F) : x * q * x - (-(y * q)) * y = q * (x * x + y * y) :=
-  calc x * q * x + (-((-(y * q)) * y))
-    = q * (x * x) + q * (y * y)
-        by (calc x * q * x + (-((-(y * q)) * y))
-          = q * (x * x) + (-((-(y * q)) * y))
-              by (calc x * q * x
-                = q * x * x    by rmul_comm R x q
-                = q * (x * x)  by rmul_assoc R q x x)
-          = q * (x * x) + q * (y * y)
-              by (calc -((-(y * q)) * y)
-                = -(-(q * (y * y)))
-                    by (calc (-(y * q)) * y
-                      = (-(q * y)) * y  by eq_map F F (z. -z) (y * q) (q * y) (rmul_comm R y q) at -(y * q)
-                      = -(q * y * y)    by ring_neg_mul R (q * y) y
-                      = -(q * (y * y))  by rmul_assoc R q y y)
-                = q * (y * y)        by group_neg_neg G (q * (y * y))))
-    = q * (x * x + y * y)        by sym rdistrib R q (x * x) (y * y) ;
+  calc x * q * x - (-(y * q)) * y = q * (x * x + y * y) by algebra ;
 Schema inverse_imaginary_part (x y q : F) : x * q * y + (-(y * q)) * x = 0 :=
-  calc x * q * y + (-(y * q)) * x
-    = q * (x * y) + (-(q * (x * y)))
-        by (calc x * q * y + (-(y * q)) * x
-          = q * (x * y) + (-(y * q)) * x
-              by (calc x * q * y
-                = q * x * y    by rmul_comm R x q
-                = q * (x * y)  by rmul_assoc R q x y)
-          = q * (x * y) + (-(q * (x * y)))
-              by (calc (-(y * q)) * x
-                = (-(q * y)) * x  by eq_map F F (z. -z) (y * q) (q * y) (rmul_comm R y q) at -(y * q)
-                = -(q * y * x)    by ring_neg_mul R (q * y) x
-                = -(q * (x * y))
-                    by (calc q * y * x
-                      = q * (y * x)  by rmul_assoc R q y x
-                      = q * (x * y)  by rmul_comm R y x)))
-    = 0                               by group_neg_right G (q * (x * y)) ;
+  calc x * q * y + (-(y * q)) * x = 0 by algebra ;
 
 End ;
 
@@ -795,21 +701,7 @@ Schema turned_in_disc (a b : Scalar) (e : UnitParts K a b) (t q : Scalar) (t0 : 
       = (a * a + b * b) * (t * t)
           by (eq_map (el Group) (el Group) (z. z * (t * t)) 1 (a * a + b * b)
             (eq_sym (el Group) (a * a + b * b) 1 e)) at 1 * (t * t)
-      = a * (a * (t * t)) + b * (b * (t * t))
-          by (calc (a * a + b * b) * (t * t)
-            = a * a * (t * t) + b * b * (t * t)      by ring_distrib_right Ring (a * a) (b * b) (t * t)
-            = a * (a * (t * t)) + b * b * (t * t)    by rmul_assoc Ring a a (t * t)
-            = a * (a * (t * t)) + b * (b * (t * t))  by rmul_assoc Ring b b (t * t))
-      = a * t * (a * t) + b * t * (b * t)
-          by sym (calc a * t * (a * t) + b * t * (b * t)
-            = a * (a * (t * t)) + b * t * (b * t)
-                by (calc a * t * (a * t)
-                  = a * (t * (a * t))  by rmul_assoc Ring a t (a * t)
-                  = a * (a * (t * t))  by ring_mul_left_comm Ring t a t)
-            = a * (a * (t * t)) + b * (b * (t * t))
-                by (calc b * t * (b * t)
-                  = b * (t * (b * t))  by rmul_assoc Ring b t (b * t)
-                  = b * (b * (t * t))  by ring_mul_left_comm Ring t b t)))
+      = a * t * (a * t) + b * t * (b * t)  by algebra)
     (refl (q * q))
     (fsquare_le K t q t0 l)) ;
 
@@ -877,25 +769,7 @@ open ring_signs R ;
 let x - y := (rsub R x y) ;
 
 Schema near_factor (C d L x : F) : C * (d * L * (C * x)) = C * (L * C) * d * x :=
-  calc C * (d * L * (C * x))
-    = C * (C * (L * (d * x)))
-        by (calc d * L * (C * x)
-          = L * d * (C * x)    by rmul_comm R d L
-          = L * (d * (C * x))  by rmul_assoc R L d (C * x)
-          = L * (C * (d * x))  by ring_mul_left_comm R d C x
-          = C * (L * (d * x))  by ring_mul_left_comm R L C (d * x))
-    = C * (L * C) * d * x
-        by sym (calc C * (L * C) * d * x
-          = C * (C * (L * d)) * x
-              by (calc C * (L * C) * d
-                = C * (C * L) * d    by eq_map F F (z. C * z) (L * C) (C * L) (rmul_comm R L C) at C * (L * C)
-                = C * (C * L * d)    by rmul_assoc R C (C * L) d
-                = C * (C * (L * d))  by rmul_assoc R C L d)
-          = C * (C * (L * d) * x)    by rmul_assoc R C (C * (L * d)) x
-          = C * (C * (L * (d * x)))
-              by (calc C * (L * d) * x
-                = C * (L * d * x)    by rmul_assoc R C (L * d) x
-                = C * (L * (d * x))  by rmul_assoc R L d x)) ;
+  calc C * (d * L * (C * x)) = C * (L * C) * d * x by algebra ;
 
 End ;
 

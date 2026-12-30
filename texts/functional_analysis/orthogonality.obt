@@ -33,13 +33,7 @@ Schema cross_scale (w v : Vec) (t : Real) : Cross E w (complex t \Scaling v) =_R
 Schema square_on_line (w v : Vec) (t : Real)
     : sqnorm (w + complex t \Scaling v) =_R sqnorm w +_R (t *_R sqnorm v +_R Cross E w v) *_R t :=
   calc sqnorm (w + complex t \Scaling v)
-    =_R sqnorm w +_R (sqnorm (complex t \Scaling v) +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))
-        by sym (calc sqnorm w +_R (sqnorm (complex t \Scaling v) +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))
-          =_R sqnorm w +_R sqnorm (complex t \Scaling v) +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v)))
-              by sym (gassoc R (sqnorm w) (sqnorm (complex t \Scaling v))
-                (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))
-          =_R sqnorm (w + complex t \Scaling v)
-              by group_add_sub R (sqnorm w +_R sqnorm (complex t \Scaling v)) (sqnorm (w + complex t \Scaling v)))
+    =_R sqnorm w +_R (sqnorm (complex t \Scaling v) +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))  by algebra
     =_R sqnorm w +_R (sqabs (complex t) *_R sqnorm v +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))  by square_scale E (complex t) v
     =_R sqnorm w +_R (t *_R t *_R sqnorm v +_R (sqnorm (w + complex t \Scaling v) -_R (sqnorm w +_R sqnorm (complex t \Scaling v))))  by modulus_of_real E t
     =_R sqnorm w +_R (t *_R t *_R sqnorm v +_R t *_R Cross E w v)     by cross_scale E w v t
@@ -63,9 +57,7 @@ Schema slope_step (w v : Vec) (t : Real) (p : pos E t) (h : sqnorm w <=_R sqnorm
     (t *_R sqnorm v +_R Cross E w v -_R Cross E w v)
     (t *_R sqnorm v)
     (gzero_left (additive (ring Reals)) (-_R Cross E w v))
-    (calc t *_R sqnorm v +_R Cross E w v -_R Cross E w v
-      =_R Cross E w v +_R t *_R sqnorm v -_R Cross E w v  by gcomm R (t *_R sqnorm v) (Cross E w v)
-      =_R t *_R sqnorm v                                  by group_sum_minus_first R (Cross E w v) (t *_R sqnorm v))
+    (calc t *_R sqnorm v +_R Cross E w v -_R Cross E w v =_R t *_R sqnorm v by algebra)
     (fle_add Reals 0_R (t *_R sqnorm v +_R Cross E w v) (-_R Cross E w v)
       (fnonneg_of_mul_pos Reals (t *_R sqnorm v +_R Cross E w v) t p
         (fle_eq Reals 0_R 0_R
@@ -232,9 +224,7 @@ Schema line_to_between (x0 x y : Vec) (t : Real)
         by sym group_sub_of_sub (vectors E) x0 x (complex t \Scaling x - complex t \Scaling y)
     = x0 - between E t y x
         by (calc x - (complex t \Scaling x - complex t \Scaling y)
-          = x - complex t \Scaling x + complex t \Scaling y
-              by group_sub_of_sub (vectors E) x (complex t \Scaling x) (complex t \Scaling y)
-          = complex t \Scaling y + (x - complex t \Scaling x)      by gcomm (vectors E) (x - complex t \Scaling x) (complex t \Scaling y)
+          = complex t \Scaling y + (x - complex t \Scaling x)  by algebra
           = complex t \Scaling y + complex (1_R -_R t) \Scaling x  by sym scale_one_minus E t x) ;
 
 # Lemma 7.2.6, (i) => (ii)

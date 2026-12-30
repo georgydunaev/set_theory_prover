@@ -102,9 +102,7 @@ Schema value_below (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el
               (group_neg_right V x))
             (transport Scalar (z. (G (gadd V x (m (-1) x))) z) (r + (-1) * s) (r - s)
               (eq_map Scalar Scalar (z. r + z) ((-1) * s) (-s)
-                (calc (-1) * s
-                  = -(1 * s)  by ring_neg_mul Ring 1 s
-                  = -s        by rone_left Ring s))
+                (calc (-1) * s = -s by algebra))
               (((((((fst (snd (fst pf))) x) (m (-1) x)) r) ((-1) * s)) g)
                 (((((snd (snd (fst pf))) (-1)) x) s) h)))))))) ;
 Schema value_is_unique (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
@@ -161,18 +159,14 @@ Schema with_vector_extends (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V)
       (eq_trans (el V) (gadd V x (m 0 w)) (gadd V x (gzero V)) x
         (eq_map (el V) (el V) (z. gadd V x z) (m 0 w) (gzero V) (zero_multiple K V (c. x. m c x) vl w))
         (group_zero_right V x))
-      (calc r + 0 * b
-        = r + 0  by ring_zero_mul Ring b
-        = r      by group_zero_right Group r))) ;
+      (calc r + 0 * b = r by algebra))) ;
 Schema with_vector_value (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
     (vl : VectorSpaceLaws K V (c. x. m c x)) (G : GraphOn K V)
     (pf : IsPartialFunctional K V (c. x. m c x) (x. p x) G) (w : el V) (b : Scalar)
     : ((withVector K V (c. x. m c x) G w b) w) b :=
   (with_vector K V (c. x. m c x) G w b w b (gzero V) 0 1 (fst (fst pf))
     (eq_trans (el V) (gadd V (gzero V) (m 1 w)) (m 1 w) w (gzero_left V (m 1 w)) ((snd (snd vl)) w))
-    (calc 0 + 1 * b
-      = 0 + b  by rone_left Ring b
-      = b      by gzero_left Group b)) ;
+    (calc 0 + 1 * b = b by algebra)) ;
 Schema with_vector_linear (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
     (vl : VectorSpaceLaws K V (c. x. m c x)) (G : GraphOn K V)
     (pf : IsPartialFunctional K V (c. x. m c x) (x. p x) G) (w : el V) (b : Scalar)
@@ -278,41 +272,7 @@ Schema with_vector_linear (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p
                                         (fst (snd i))
                                         (fst (snd i')))))
                                   (calc r + r' + (c + c') * b
-                                    = r + c * b + (r' + c' * b)
-                                        by (calc r + r' + (c + c') * b
-                                          = b * c + (b * c' + (r + r'))
-                                              by (calc r + r' + (c + c') * b
-                                                = r + r' + (b * c + b * c')
-                                                    by (calc (c + c') * b
-                                                      = c * b + c' * b  by ring_distrib_right Ring c c' b
-                                                      = b * c + c' * b  by rmul_comm Ring c b
-                                                      = b * c + b * c'  by rmul_comm Ring c' b)
-                                                = r + (r' + (b * c + b * c'))  by gassoc Group r r' (b * c + b * c')
-                                                = r + (b * c + (b * c' + r'))
-                                                    by (calc r' + (b * c + b * c')
-                                                      = b * c + (r' + b * c')
-                                                          by group_left_comm Group r' (b * c) (b * c')
-                                                      = b * c + (b * c' + r')  by gcomm Group r' (b * c'))
-                                                = b * c + (r + (b * c' + r'))
-                                                    by group_left_comm Group r (b * c) (b * c' + r')
-                                                = b * c + (b * c' + (r + r'))
-                                                    by group_left_comm Group r (b * c') r')
-                                          = r + c * b + (r' + c' * b)
-                                              by sym (calc r + c * b + (r' + c' * b)
-                                                = b * c + r + (b * c' + r')
-                                                    by (calc r + c * b + (r' + c' * b)
-                                                      = b * c + r + (r' + c' * b)
-                                                          by (calc r + c * b
-                                                            = r + b * c  by rmul_comm Ring c b
-                                                            = b * c + r  by gcomm Group r (b * c))
-                                                      = b * c + r + (b * c' + r')
-                                                          by (calc r' + c' * b
-                                                            = r' + b * c'  by rmul_comm Ring c' b
-                                                            = b * c' + r'  by gcomm Group r' (b * c')))
-                                                = b * c + (r + (b * c' + r'))
-                                                    by gassoc Group (b * c) r (b * c' + r')
-                                                = b * c + (b * c' + (r + r'))
-                                                    by group_left_comm Group r (b * c') r'))
+                                    = r + c * b + (r' + c' * b)  by algebra
                                     = t + t'
                                         by (eq_map2 Scalar Scalar Scalar (a. b. a + b) (r + c * b) t
                                           (r' + c' * b)
@@ -339,28 +299,7 @@ Schema with_vector_linear (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p
                             ((((fst (fst vl)) d) x) (m c w)))
                           (eq_map (el V) (el V) (a. m d a) (gadd V x (m c w)) z (fst (snd i)))))
                       (calc d * r + d * c * b
-                        = d * (r + c * b)
-                            by (calc d * r + d * c * b
-                              = b * (c * d) + d * r
-                                  by (calc d * r + d * c * b
-                                    = d * r + b * (c * d)
-                                        by (calc d * c * b
-                                          = c * d * b    by rmul_comm Ring d c
-                                          = c * (d * b)  by rmul_assoc Ring c d b
-                                          = c * (b * d)  by rmul_comm Ring d b
-                                          = b * (c * d)  by ring_mul_left_comm Ring c b d)
-                                    = b * (c * d) + d * r  by gcomm Group (d * r) (b * (c * d)))
-                              = d * (r + c * b)
-                                  by sym (calc d * (r + c * b)
-                                    = d * (b * c + r)
-                                        by (calc r + c * b
-                                          = r + b * c  by rmul_comm Ring c b
-                                          = b * c + r  by gcomm Group r (b * c))
-                                    = d * (b * c) + d * r  by rdistrib Ring d (b * c) r
-                                    = b * (c * d) + d * r
-                                        by (calc d * (b * c)
-                                          = b * (d * c)  by ring_mul_left_comm Ring d b c
-                                          = b * (c * d)  by rmul_comm Ring d c)))
+                        = d * (r + c * b)  by algebra
                         = d * t
                             by eq_map (el Group) (el Group) (a. d * a) (r + c * b) t (snd (snd i)) at d * (r + c * b))))
                   i))
@@ -380,10 +319,7 @@ Schema with_vector_below (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(
                   (or_elim (c = 0) (c ≠ 0) (r + c * b <= p (gadd V x (m c w)))
                     (e. (fle_eq K r (r + c * b) (p x) (p (gadd V x (m c w)))
                         (calc r
-                          = r + 0 * b
-                              by sym (calc r + 0 * b
-                                = r + 0  by ring_zero_mul Ring b
-                                = r      by group_zero_right Group r)
+                          = r + 0 * b  by algebra
                           = r + c * b  by sym e in el Group)
                         (eq_map (el V) Scalar (a. p a) x (gadd V x (m c w))
                           (eq_trans (el V) x (gadd V x (gzero V)) (gadd V x (m c w))
@@ -400,7 +336,7 @@ Schema with_vector_below (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(
                             x
                             r
                             (fst i)))
-                        (l. ((fn (d0 : 0 < -c) => fle_eq K (r + (-c) * (-b)) (r + c * b) (p (gadd V x (m (-c) (gneg V w)))) (p (gadd V x (m c w))) (calc r + (-c) * (-b) = b * c + r by (calc r + (-c) * (-b) = r + b * c by (calc (-c) * (-b) = c * b by ring_neg_mul_neg Ring c b = b * c by rmul_comm Ring c b) = b * c + r by gcomm Group r (b * c)) = r + c * b by sym (calc r + c * b = r + b * c by rmul_comm Ring c b = b * c + r by gcomm Group r (b * c))) (eq_map (el V) Scalar (a. p (gadd V x a)) (m (-c) (gneg V w)) (m c w) (eq_trans (el V) (m (-c) (gneg V w)) (m (-c) (m (-1) w)) (m c w) (eq_map (el V) (el V) (a. m (-c) a) (gneg V w) (m (-1) w) (eq_sym (el V) (m (-1) w) (gneg V w) (minus_multiple K V (c. x. m c x) vl w))) (eq_trans (el V) (m (-c) (m (-1) w)) (m ((-c) * (-1)) w) (m c w) (eq_sym (el V) (m ((-c) * (-1)) w) (m (-c) (m (-1) w)) ((((fst (snd vl)) (-c)) (-1)) w)) (eq_map Scalar (el V) (a. m a w) ((-c) * (-1)) c (calc (-c) * (-1) = c * 1 by ring_neg_mul_neg Ring c 1 = c by ring_one_right Ring c))))) (below_multiple K V (c. x. m c x) (x. p x) vl sub G pf (gneg V w) (-b) h' (-c) d0 x r (fst i)))
+                        (l. ((fn (d0 : 0 < -c) => fle_eq K (r + (-c) * (-b)) (r + c * b) (p (gadd V x (m (-c) (gneg V w)))) (p (gadd V x (m c w))) (calc r + (-c) * (-b) = r + c * b  by algebra) (eq_map (el V) Scalar (a. p (gadd V x a)) (m (-c) (gneg V w)) (m c w) (eq_trans (el V) (m (-c) (gneg V w)) (m (-c) (m (-1) w)) (m c w) (eq_map (el V) (el V) (a. m (-c) a) (gneg V w) (m (-1) w) (eq_sym (el V) (m (-1) w) (gneg V w) (minus_multiple K V (c. x. m c x) vl w))) (eq_trans (el V) (m (-c) (m (-1) w)) (m ((-c) * (-1)) w) (m c w) (eq_sym (el V) (m ((-c) * (-1)) w) (m (-c) (m (-1) w)) ((((fst (snd vl)) (-c)) (-1)) w)) (eq_map Scalar (el V) (a. m a w) ((-c) * (-1)) c (calc (-c) * (-1) = c  by algebra))))) (below_multiple K V (c. x. m c x) (x. p x) vl sub G pf (gneg V w) (-b) h' (-c) d0 x r (fst i)))
                             (both (0 <= -c) (0 ≠ -c) (fneg_nonneg K c l)
                               (fn (e : 0 = -c) =>
                                 (n
@@ -419,26 +355,8 @@ Schema with_vector_below (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(
 Schema rgcomm (a b : Scalar) : a + b = b + a := eq_sym Scalar (b + a) (a + b) (gcomm Group b a) ;
 Schema shift_value (r b t : Scalar) (h : r - t <= b) : r + (-b) <= t + 0 :=
   (fle_eq K (r - t + (t + (-b))) (r + (-b)) (b + (t + (-b))) (t + 0)
-    (calc r + (-t) + (t + (-b))
-      = -b + r
-          by (calc r + (-t) + (t + (-b))
-            = r + (-t) + (-b + t)  by gcomm Group t (-b)
-            = r + (-t + (-b + t))  by gassoc Group r (-t) (-b + t)
-            = r + (-b)
-                by (calc -t + (-b + t)
-                  = -b + 0
-                      by (calc -t + (-b + t)
-                        = -b + (-t + t)  by group_left_comm Group (-t) (-b) t
-                        = -b + 0         by gneg_left Group t)
-                  = -b      by group_zero_right Group (-b))
-            = -b + r               by gcomm Group r (-b))
-      = r + (-b)  by sym gcomm Group r (-b))
-    (calc b + (t + (-b))
-      = t
-          by (calc b + (t + (-b))
-            = b + (-b + t)  by gcomm Group t (-b)
-            = t             by group_add_neg_cancel Group b t)
-      = t + 0  by sym group_zero_right Group t)
+    (calc r + (-t) + (t + (-b)) = r + (-b) by algebra)
+    (calc b + (t + (-b)) = t + 0 by algebra)
     (fle_add K (r - t) b (t + (-b)) h)) ;
 Schema values_apart (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : el V) : Scalar)
     (sub : IsSublinear K V (c. x. m c x) (x. p x)) (G : GraphOn K V)
@@ -452,31 +370,11 @@ Schema values_apart (V : AbelianGroup) (m(c : Scalar)(x : el V) : el V) (p(x : e
       (eq_sym Scalar
         (r + (-p (gadd V x (gneg V w))) + (p (gadd V x (gneg V w)) + s))
         (r + s)
-        (calc r + (-p (gadd V x (gneg V w))) + (p (gadd V x (gneg V w)) + s)
-          = -p (gadd V x (gneg V w)) + r + (p (gadd V x (gneg V w)) + s)
-              by gcomm Group r (-p (gadd V x (gneg V w)))
-          = -p (gadd V x (gneg V w)) + (r + (p (gadd V x (gneg V w)) + s))
-              by gassoc Group (-p (gadd V x (gneg V w))) r (p (gadd V x (gneg V w)) + s)
-          = -p (gadd V x (gneg V w)) + (p (gadd V x (gneg V w)) + (r + s))
-              by group_left_comm Group r (p (gadd V x (gneg V w))) s
-          = r + s
-              by group_neg_add_cancel Group (p (gadd V x (gneg V w))) (r + s)))
+        (calc r + (-p (gadd V x (gneg V w))) + (p (gadd V x (gneg V w)) + s) = r + s by algebra))
       (eq_sym Scalar
         (p (gadd V y w) + (-s) + (p (gadd V x (gneg V w)) + s))
         (p (gadd V x (gneg V w)) + p (gadd V y w))
-        (calc p (gadd V y w) + (-s) + (p (gadd V x (gneg V w)) + s)
-          = p (gadd V y w) + (-s + (p (gadd V x (gneg V w)) + s))
-              by gassoc Group (p (gadd V y w)) (-s) (p (gadd V x (gneg V w)) + s)
-          = p (gadd V y w) + p (gadd V x (gneg V w))
-              by (calc -s + (p (gadd V x (gneg V w)) + s)
-                = p (gadd V x (gneg V w)) + 0
-                    by (calc -s + (p (gadd V x (gneg V w)) + s)
-                      = p (gadd V x (gneg V w)) + (-s + s)
-                          by group_left_comm Group (-s) (p (gadd V x (gneg V w))) s
-                      = p (gadd V x (gneg V w)) + 0         by gneg_left Group s)
-                = p (gadd V x (gneg V w))      by group_zero_right Group (p (gadd V x (gneg V w))))
-          = p (gadd V x (gneg V w)) + p (gadd V y w)
-              by gcomm Group (p (gadd V y w)) (p (gadd V x (gneg V w)))))
+        (calc p (gadd V y w) + (-s) + (p (gadd V x (gneg V w)) + s) = p (gadd V x (gneg V w)) + p (gadd V y w) by algebra))
       (fle_trans K (r + s) (p (gadd V x y))
         (p (gadd V x (gneg V w)) + p (gadd V y w))
         ((((snd pf) (gadd V x y)) (r + s)) (((((((fst (snd (fst pf))) x) y) r) s) g) h))
@@ -532,10 +430,7 @@ Schema middle_value (complete : SupremumLaw K) (V : AbelianGroup) (m(c : Scalar)
             (fle_eq K (b + s) (s + b) (p (gadd V y w)) (p (gadd V y w)) (rgcomm K b s)
               (refl (p (gadd V y w)))
               (fle_eq K (b + s) (b + s) (p (gadd V y w) - s + s) (p (gadd V y w)) (refl (b + s))
-                (calc p (gadd V y w) + (-s) + s
-                  = p (gadd V y w) + (-s + s)  by gassoc Group (p (gadd V y w)) (-s) s
-                  = p (gadd V y w) + 0         by gneg_left Group s
-                  = p (gadd V y w)             by group_zero_right Group (p (gadd V y w)))
+                (calc p (gadd V y w) + (-s) + s = p (gadd V y w) by algebra)
                 (fle_add K b (p (gadd V y w) - s) s
                   (((snd i) (p (gadd V y w) - s))
                     (fn (t : Scalar) (j : (fn (t : Scalar) => (Exists (x : el V) (r : Scalar) * Both ((G x) r) (r - p (gadd V x (gneg V w)) = t))) t) =>

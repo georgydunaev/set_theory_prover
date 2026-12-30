@@ -92,8 +92,7 @@ Schema skew_diagonal (scale(c : F)(u : el V) : el V) (B(u : el V)(v : el V) : F)
   (((halve (B x x)) 0)
     (calc B x x + B x x
       = B x x - B x x  by ((snd h) x) x
-      = 0              by group_neg_right G (B x x)
-      = 0 + 0          by sym gzero_left G 0)) ;
+      = 0 + 0  by algebra)) ;
 
 # B(x, c x + d y) = d B(x, y) and B(y, c x + d y) = -(c B(x, y))
 Schema skew_first_basis (scale(c : F)(u : el V) : el V) (B(u : el V)(v : el V) : F) (halve : Halving K)
@@ -137,16 +136,10 @@ Schema skew_change_of_basis (scale(c : F)(u : el V) : el V) (B(u : el V)(v : el 
           (-(B x y * (b * c)))
           (calc a * B x (comb K V scale c d x y)
             = a * (d * B x y)  by skew_first_basis K V scale (u. v. B u v) halve h c d x y
-            = a * d * B x y    by sym rmul_assoc K a d (B x y)
-            = B x y * (a * d)  by rmul_comm K (a * d) (B x y))
+            = B x y * (a * d)  by algebra)
           (calc b * B y (comb K V scale c d x y)
             = b * (-(c * B x y))  by skew_second_basis K V scale (u. v. B u v) halve h c d x y
-            = -(b * (c * B x y))  by ring_mul_neg K b (c * B x y)
-            = -(B x y * (b * c))
-                by (group_neg_eq G (b * (c * B x y)) (B x y * (b * c))
-                  (calc b * (c * B x y)
-                    = b * c * B x y    by sym rmul_assoc K b c (B x y)
-                    = B x y * (b * c)  by rmul_comm K (b * c) (B x y))) at -(b * (c * B x y))))
+            = -(B x y * (b * c))  by algebra))
     = B x y * det K a b c d                                           by sym ring_mul_sub K (B x y) (a * d) (b * c)
     = det K a b c d * B x y                                           by rmul_comm K (B x y) (det K a b c d) ;
 
@@ -431,8 +424,7 @@ Schema quotient_same_factor (r q r' q' m i i' : F) (er : r' = m * r) (eq : q' = 
         by (calc r'
           = m * r  by er
           = r * m  by rmul_comm K m r)
-    = r * (m * i')            by rmul_assoc K r m i'
-    = r * (m * i') * 1        by sym ring_one_right K (r * (m * i'))
+    = r * (m * i') * 1  by algebra
     = r * (m * i') * (i * q)
         by sym (calc i * q
           = q * i  by rmul_comm K i q
@@ -440,9 +432,7 @@ Schema quotient_same_factor (r q r' q' m i i' : F) (er : r' = m * r) (eq : q' = 
     = r * i * (m * i' * q)    by ring_mul_medial K r (m * i') i q
     = r * i * 1
         by (calc m * i' * q
-          = q * (m * i')  by rmul_comm K (m * i') q
-          = m * (q * i')  by ring_mul_left_comm K q m i'
-          = m * q * i'    by sym rmul_assoc K m q i'
+          = m * q * i'  by algebra
           = q' * i'       by sym eq
           = 1             by e')
     = r * i                   by ring_one_right K (r * i) ;

@@ -286,7 +286,7 @@ Not in the files:
 \item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains. For the same reason separation in $L$ is proved for each given formula, and not for all formulas in one theorem.
 \item That the definition of $L$ by $\Def$ and $L_\alpha$ and the one by \raw{IsConstructible} give the same class. The proof in the files does not need it.
 \end{enumerate}
-So the only step on paper is the induction on derivations of Lemma~\ref{lem:interpret}.
+So two steps are on paper: the induction on derivations of Lemma~\ref{lem:interpret}, and the induction on formulas which shows that each formula, with its quantifiers restricted to $L$, is definable over $L$. The files have the lemmas for the second one for formulas with up to 8 variables; the program can write them for more.
 
 \section{A second proof, checked by Lean}\label{sec:lean}
 

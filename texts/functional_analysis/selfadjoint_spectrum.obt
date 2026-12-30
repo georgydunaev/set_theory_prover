@@ -123,10 +123,7 @@ Schema divide_bound_left (m u v : Scalar) (p : Positive K m) (h : u <= m * v) : 
 
 # (4 a) n = 4 (a n)
 Schema four_times (a n : Scalar) : (a + a + (a + a)) * n = a * n + a * n + (a * n + a * n) :=
-  calc (a + a + (a + a)) * n
-    = (a + a) * n + (a + a) * n        by ring_distrib_right Ring (a + a) (a + a) n
-    = a * n + a * n + (a * n + a * n)
-        by eq_map Scalar Scalar (u. u + u) ((a + a) * n) (a * n + a * n) (ring_distrib_right Ring a a n) ;
+  calc (a + a + (a + a)) * n = a * n + a * n + (a * n + a * n) by algebra ;
 
 # a + a <= b + b gives a <= b
 Schema halves_le (a b : Scalar) (h : a + a <= b + b) : a <= b :=
@@ -161,11 +158,7 @@ Schema quarter_bound (D n t : Scalar) (n0 : 0 <= n) (t0 : 0 <= t)
               (fle_eq K (n * (D * n)) (n * (D * n)) (n * t + n * t + (n * t + n * t))
                 (n * (t + t + (t + t)))
                 (refl (n * (D * n)))
-                (calc n * t + n * t + (n * t + n * t)
-                  = t * n + t * n + (t * n + t * n)
-                      by eq_map Scalar Scalar (u. u + u + (u + u)) (n * t) (t * n) (rmul_comm Ring n t)
-                  = (t + t + (t + t)) * n            by sym four_times K t n
-                  = n * (t + t + (t + t))            by rmul_comm Ring (t + t + (t + t)) n)
+                (calc n * t + n * t + (n * t + n * t) = n * (t + t + (t + t)) by algebra)
                 h))))))
     (feq_or_ne K n 0)) ;
 

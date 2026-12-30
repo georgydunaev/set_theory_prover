@@ -173,9 +173,7 @@ Schema small_homogeneous_zero (E F : NormedSpace K) (D : Fun K E F) (hom : IsHom
 
 # (a + x) - a = x
 Schema vector_shift (E : NormedSpace K) (a x : Vec E) : a +_E x -_E a =_E x :=
-  calc a +_E x -_E a
-    =_E a +_E (x -_E a)  by gassoc (vecs E) a x (-_E a)
-    =_E x                by group_add_sub (vecs E) a x ;
+  calc a +_E x -_E a =_E x by algebra ;
 
 # The map x -> M(x) - L(x) from E to F.
 # Example: M(x) = 3 x and L(x) = 2 x on R: x -> x.
@@ -615,9 +613,7 @@ Schema map_derivative_constant (E F : NormedSpace K) (b : Vec F) (a : Vec E)
     (SmallRemainder K E F (fn (x : Vec E) => b) a (zeroMap K E F))
     (zero_linear K E F)
     (small_of_zero K E F (fn (x : Vec E) => b) a (zeroMap K E F)
-      (y. (calc b -_F b -_F 0_F
-          =_F 0_F -_F 0_F  by group_neg_right (vecs F) b
-          =_F 0_F          by group_neg_right (vecs F) 0_F)))) ;
+      (y. (calc b -_F b -_F 0_F =_F 0_F by algebra)))) ;
 
 # The map x -> f(x) + g(x) from E to F.
 # Example: f(x) = x^2 and g(x) = x on R: x -> x^2 + x.

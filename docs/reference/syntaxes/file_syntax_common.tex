@@ -5,7 +5,7 @@
 \usepackage[margin=2cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array,fancyvrb,longtable}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array,fvextra,longtable}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
@@ -16,7 +16,8 @@
 \newcommand{\ab}[1]{\mathrm{#1}}
 \newcommand{\sem}[1]{\llbracket #1\rrbracket}
 \newcommand{\fail}{\mathsf{fail}}
-\newcommand{\grammarfile}[1]{\VerbatimInput[fontsize=\scriptsize,frame=lines,framesep=2mm]{grammars/#1.peg}}
+% [WHY] Some rules are longer than a printed line. They break at a blank or after | and ), and a hook marks the continuation.
+\newcommand{\grammarfile}[1]{\VerbatimInput[fontsize=\scriptsize,frame=lines,framesep=2mm,breaklines,breakafter=|),breakindentnchars=12]{grammars/#1.peg}}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 \newtheorem{remark}[definition]{Remark}
