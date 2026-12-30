@@ -26,7 +26,7 @@ Schema difference_below_plateau (f h : NumFun K (Vec E)) (R e : Scalar) (e0 : 0 
     (i. (fle_eq K (|h x - f x|) (|f x - h x|) e (e * plateau K E R x) (abs_swap_change K (f x) (h x))
       (eq_sym Scalar (e * plateau K E R x) e (eq_trans Scalar (e * plateau K E R x) (e * 1) e (eq_map Scalar Scalar (u. e * u) (plateau K E R x) 1 (plateau_one K E R x i)) (calc e * 1 = e by algebra))) (n x)))
     (fle_total K R (|x|_E))) ;
-Schema scaled_square (e g : Scalar) : (e * g) * (e * g) = (e * e) * (g * g) := (calc (e * g) * (e * g) = (e * e) * (g * g) by algebra) ;
+Schema tent_scaled_square (e g : Scalar) : (e * g) * (e * g) = (e * e) * (g * g) := (calc (e * g) * (e * g) = (e * e) * (g * g) by algebra) ;
 Schema plateau_square_bump (R : Scalar) (R0 : 0 <= R) : IsBump K E (fn (x : Vec E) => plateau K E R x * plateau K E R x) :=
   (bump_product_is_bump K E (fn (x : Vec E) => plateau K E R x) (plateau_is_bump K E R R0) (fn (x : Vec E) => plateau K E R x) (plateau_is_bump K E R R0)) ;
 Schema plateau_total_nonneg (R : Scalar) (R0 : 0 <= R) : 0 <= I (fn (x : Vec E) => plateau K E R x * plateau K E R x) :=
@@ -39,7 +39,7 @@ Schema square_integral_below (f h : NumFun K (Vec E)) (bf : IsBump K E f) (bh : 
     (snd (simple_multiple K (Vec E) Bump I w (e * e) (fn (x : Vec E) => plateau K E R x * plateau K E R x) (plateau_square_bump em K complete E I w R R0)))
     (simple_below K (Vec E) Bump I w (fn (x : Vec E) => (f x - h x) * (f x - h x)) (difference_square_bump em K complete E I w f h bf bh) (fn (x : Vec E) => (e * e) * (plateau K E R x * plateau K E R x))
       (fst (simple_multiple K (Vec E) Bump I w (e * e) (fn (x : Vec E) => plateau K E R x * plateau K E R x) (plateau_square_bump em K complete E I w R R0)))
-      (fn (x : Vec E) => (transport Scalar (r. (f x - h x) * (f x - h x) <= r) ((e * plateau K E R x) * (e * plateau K E R x)) ((e * e) * (plateau K E R x * plateau K E R x)) (scaled_square em K complete E I w e (plateau K E R x))
+      (fn (x : Vec E) => (transport Scalar (r. (f x - h x) * (f x - h x) <= r) ((e * plateau K E R x) * (e * plateau K E R x)) ((e * e) * (plateau K E R x * plateau K E R x)) (tent_scaled_square em K complete E I w e (plateau K E R x))
         (square_from_abs em K complete E I w (f x - h x) (e * plateau K E R x) (difference_below_plateau em K complete E I w f h R e e0 z z' n x)))))) ;
 Schema near_everywhere_near (f h : NumFun K (Vec E)) (bf : IsBump K E f) (bh : IsBump K E h) (R e d : Scalar) (R0 : 0 <= R) (e0 : 0 <= e) (z : VanishesFrom K E f R) (z' : VanishesFrom K E h R) (n : (Forall (x : Vec E) -> |h x - f x| <= e))
     (s : (e * e) * I (fn (x : Vec E) => plateau K E R x * plateau K E R x) <= d) : SquareNear K (Vec E) Bump I f h d :=

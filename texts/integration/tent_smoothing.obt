@@ -132,7 +132,7 @@ Schema mean_keeps_second (i : J (fn (s : Scalar) => (wideTent K d s)) = d * d + 
                     (J (fn (s : Scalar) => (wideTent K d s) * (((f ((x +_E s \Scaling_E a) +_E y \Scaling_E b) + f ((x +_E s \Scaling_E a) +_E (-y) \Scaling_E b)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - (y * y) * g (x +_E s \Scaling_E a))))
                     ((((tentMean K E J a d f) (x +_E y \Scaling_E b) + (tentMean K E J a d f) (x +_E (-y) \Scaling_E b)) - ((tentMean K E J a d f) x + (tentMean K E J a d f) x)) - (y * y) * (tentMean K E J a d g) x)
                     (snd (mean_gap K E J w m a d f g p q x (y \Scaling_E b) ((-y) \Scaling_E b) (y * y)))
-                    (mean_below K J w d i (fn (s : Scalar) => ((f ((x +_E s \Scaling_E a) +_E y \Scaling_E b) + f ((x +_E s \Scaling_E a) +_E (-y) \Scaling_E b)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - (y * y) * g (x +_E s \Scaling_E a))
+                    (tent_mean_below K J w d i (fn (s : Scalar) => ((f ((x +_E s \Scaling_E a) +_E y \Scaling_E b) + f ((x +_E s \Scaling_E a) +_E (-y) \Scaling_E b)) - (f (x +_E s \Scaling_E a) + f (x +_E s \Scaling_E a))) - (y * y) * g (x +_E s \Scaling_E a))
                       (fst (mean_gap K E J w m a d f g p q x (y \Scaling_E b) ((-y) \Scaling_E b) (y * y))) (c' * (y * y)) (fn (s : Scalar) (j : |s| <= |d|) => ((((snd t) y) l) (x +_E s \Scaling_E a)))))
                   (scaled_error K E J w m a d f g p q c c' y (d * d + d * d) (snd (snd k))))))))
         ((h c') (fst k))))
@@ -160,11 +160,11 @@ Schema second_multiple (E : NormedSpace K) (a : Vec E) (f g : NumFun K (Vec E)) 
         ((h c') (fst k))))
       (small_factor K (|c|) e (fabs_nonneg K c) e0))) ;
 Schema product_out (c x y : Scalar) : c * x - c * y = c * (x - y) := (calc c * x - c * y = c * (x - y) by algebra) ;
-Schema scaled_below (c q x B : Scalar) (c0 : 0 <= c) (e : c * q = 1) (l : |x| <= B * q) : |c * x| <= B :=
+Schema tent_scaled_below (c q x B : Scalar) (c0 : 0 <= c) (e : c * q = 1) (l : |x| <= B * q) : |c * x| <= B :=
   (fle_eq K (c * |x|) (|c * x|) (c * (B * q)) B (eq_trans Scalar (c * |x|) (|c| * |x|) (|c * x|) (eq_map Scalar Scalar (z. z * |x|) c (|c|) (eq_sym Scalar (|c|) c (fabs_of_nonneg K c c0))) (eq_sym Scalar (|c * x|) (|c| * |x|) (fabs_mul K c x)))
     (eq_trans Scalar (c * (B * q)) (B * (c * q)) B (calc c * (B * q) = B * (c * q) by algebra) (eq_trans Scalar (B * (c * q)) (B * 1) B (eq_map Scalar Scalar (z. B * z) (c * q) 1 e) (calc B * 1 = B by algebra)))
     (fmul_le K (|x|) (B * q) c c0 l)) ;
-Schema divided_back (c q x h : Scalar) (e : c * q = 1) : c * (x - h * q) = c * x - h :=
+Schema tent_divided_back (c q x h : Scalar) (e : c * q = 1) : c * (x - h * q) = c * x - h :=
   (eq_trans Scalar (c * (x - h * q)) (c * x - h * (c * q)) (c * x - h) (calc c * (x - h * q) = c * x - h * (c * q) by algebra) (eq_trans Scalar (c * x - h * (c * q)) (c * x - h * 1) (c * x - h) (eq_map Scalar Scalar (z. c * x - h * z) (c * q) 1 e) (calc c * x - h * 1 = c * x - h by algebra))) ;
 End ;
 
@@ -187,18 +187,18 @@ Schema ray_near (x : Vec E) (s : Scalar) (l : |s| <= |d|) : |f (x +_E s \Scaling
     (fmul_le K (|s \Scaling_E a|_E) (|a|_E * |d|) N N0 (shift_length_below K E a d s l))) ;
 Schema mean_close (i : J (fn (s : Scalar) => (wideTent K d s)) = d * d + d * d) (x : Vec E) : |(tentMean K E J a d f) x - f x * (d * d + d * d)| <= (N * (|a|_E * |d|)) * (d * d + d * d) :=
   (transport Scalar (z. |(tentMean K E J a d f) x - z| <= (N * (|a|_E * |d|)) * (d * d + d * d)) (J (fn (s : Scalar) => (wideTent K d s) * f x)) (f x * (d * d + d * d)) (snd (constant_mean K E J w m a d f p N N0 h i (f x)))
-    (means_near K J w d i (fn (s : Scalar) => f (x +_E s \Scaling_E a)) (fn (s : Scalar) => f x) (ray_weighted K E J w m a d f p d x) (fst (constant_mean K E J w m a d f p N N0 h i (f x))) (N * (|a|_E * |d|)) (fn (s : Scalar) (l : |s| <= |d|) => (ray_near K E J w m a d f p N N0 h x s l)))) ;
+    (tent_means_near K J w d i (fn (s : Scalar) => f (x +_E s \Scaling_E a)) (fn (s : Scalar) => f x) (ray_weighted K E J w m a d f p d x) (fst (constant_mean K E J w m a d f p N N0 h i (f x))) (N * (|a|_E * |d|)) (fn (s : Scalar) (l : |s| <= |d|) => (ray_near K E J w m a d f p N N0 h x s l)))) ;
 Section (i : J (fn (s : Scalar) => (wideTent K d s)) = d * d + d * d) (c : (rel (ring K))) (c0 : fle K (rzero (ring K)) c) (e : c * (d * d + d * d) = 1) ;
 Schema scaled_mean_slope : BumpSlope K E (fn (x : Vec E) => c * (tentMean K E J a d f) x) N :=
   (fn (x y : Vec E) =>
     (transport Scalar (z. |z| <= N * |x -_E y|_E) (c * ((tentMean K E J a d f) x - (tentMean K E J a d f) y)) (c * (tentMean K E J a d f) x - c * (tentMean K E J a d f) y)
       (eq_sym Scalar (c * (tentMean K E J a d f) x - c * (tentMean K E J a d f) y) (c * ((tentMean K E J a d f) x - (tentMean K E J a d f) y)) (product_out K c ((tentMean K E J a d f) x) ((tentMean K E J a d f) y)))
-      (scaled_below K c (d * d + d * d) ((tentMean K E J a d f) x - (tentMean K E J a d f) y) (N * |x -_E y|_E) c0 e
+      (tent_scaled_below K c (d * d + d * d) ((tentMean K E J a d f) x - (tentMean K E J a d f) y) (N * |x -_E y|_E) c0 e
         (transport Scalar (z. |(tentMean K E J a d f) x - (tentMean K E J a d f) y| <= z) ((N * (d * d + d * d)) * |x -_E y|_E) ((N * |x -_E y|_E) * (d * d + d * d)) (calc (N * (d * d + d * d)) * |x -_E y|_E = (N * |x -_E y|_E) * (d * d + d * d) by algebra)
           (((tent_mean_slope K E J w m a d i f p N h) x) y))))) ;
 Schema scaled_mean_close (x : Vec E) : |c * (tentMean K E J a d f) x - f x| <= N * (|a|_E * |d|) :=
-  (transport Scalar (z. |z| <= N * (|a|_E * |d|)) (c * ((tentMean K E J a d f) x - f x * (d * d + d * d))) (c * (tentMean K E J a d f) x - f x) (divided_back K c (d * d + d * d) ((tentMean K E J a d f) x) (f x) e)
-    (scaled_below K c (d * d + d * d) ((tentMean K E J a d f) x - f x * (d * d + d * d)) (N * (|a|_E * |d|)) c0 e (mean_close K E J w m a d f p N N0 h i x))) ;
+  (transport Scalar (z. |z| <= N * (|a|_E * |d|)) (c * ((tentMean K E J a d f) x - f x * (d * d + d * d))) (c * (tentMean K E J a d f) x - f x) (tent_divided_back K c (d * d + d * d) ((tentMean K E J a d f) x) (f x) e)
+    (tent_scaled_below K c (d * d + d * d) ((tentMean K E J a d f) x - f x * (d * d + d * d)) (N * (|a|_E * |d|)) c0 e (mean_close K E J w m a d f p N N0 h i x))) ;
 End ;
 End ;
 

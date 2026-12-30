@@ -4,7 +4,7 @@
 #
 #   tent_steps_exchanged   with T(d)(s) = |s + d| + |s - d| - 2 |s|: the second difference of T(d) with the step y is that of T(y) with the step d
 #   average_exchanged      so for A(c) = the integral of T(d)(s) F(s + c), A(y) + A(-y) - 2 A(0) is the integral of T(y)(s) (F(s + d) + F(s - d) - 2 F(s))
-#   average_near           and that is near 2 y^2 (F(d) + F(-d) - 2 F(0)), with an error of at most N |y| 2 y^2 if F(s + d) + F(s - d) - 2 F(s) has the
+#   tent_average_near      and that is near 2 y^2 (F(d) + F(-d) - 2 F(0)), with an error of at most N |y| 2 y^2 if F(s + d) + F(s - d) - 2 F(s) has the
 #                          Lipschitz constant N at 0
 # F is a function on the line whose products with bumps are bumps, for example each bounded function with a Lipschitz constant.
 # [WHY] So the average has a second derivative although F has no first one, and no derivative of a kernel occurs.
@@ -18,7 +18,7 @@ Schema tents_swapped (a1 a2 a3 a4 b1 b2 c1 c2 e : Scalar)
   (calc (((a1 + a2) + (-(b1 + b1))) + ((a3 + a4) + (-(b2 + b2)))) + (-(((c1 + c2) + (-(e + e))) + ((c1 + c2) + (-(e + e)))))
       = (((a1 + a3) + (-(c1 + c1))) + ((a2 + a4) + (-(c2 + c2)))) + (-(((b1 + b2) + (-(e + e))) + ((b1 + b2) + (-(e + e))))) by algebra) ;
 Schema abs_order (s y d : Scalar) : |(s + y) + d| = |(s + d) + y| := (eq_map Scalar Scalar (z. |z|) ((s + y) + d) ((s + d) + y) (calc (s + y) + d = (s + d) + y by algebra)) ;
-Schema four_moved (a1 a2 a3 a4 x1 x2 x3 x4 b1 b2 q : Scalar) (e1 : a1 = x1) (e2 : a2 = x2) (e3 : a3 = x3) (e4 : a4 = x4)
+Schema tent_four_moved (a1 a2 a3 a4 x1 x2 x3 x4 b1 b2 q : Scalar) (e1 : a1 = x1) (e2 : a2 = x2) (e3 : a3 = x3) (e4 : a4 = x4)
     : (((a1 + a2) + (-(b1 + b1))) + ((a3 + a4) + (-(b2 + b2)))) + (-q) = (((x1 + x2) + (-(b1 + b1))) + ((x3 + x4) + (-(b2 + b2)))) + (-q) :=
   (eq_trans Scalar ((((a1 + a2) + (-(b1 + b1))) + ((a3 + a4) + (-(b2 + b2)))) + (-q)) ((((x1 + x2) + (-(b1 + b1))) + ((a3 + a4) + (-(b2 + b2)))) + (-q)) ((((x1 + x2) + (-(b1 + b1))) + ((x3 + x4) + (-(b2 + b2)))) + (-q))
     (eq_map2 Scalar Scalar Scalar (x. y. (((x + y) + (-(b1 + b1))) + ((a3 + a4) + (-(b2 + b2)))) + (-q)) a1 x1 a2 x2 e1 e2)
@@ -29,7 +29,7 @@ Schema tent_steps_exchanged (d y s : Scalar)
   (eq_trans Scalar (((wideTent K d (s + y)) + (wideTent K d (s + (-y)))) + (-((wideTent K d s) + (wideTent K d s))))
     ((((|(s + d) + y| + |(s + (-d)) + y|) + (-(|s + y| + |s + y|))) + ((|(s + d) + (-y)| + |(s + (-d)) + (-y)|) + (-(|s + (-y)| + |s + (-y)|)))) + (-((wideTent K d s) + (wideTent K d s))))
     (((wideTent K y (s + d)) + (wideTent K y (s + (-d)))) + (-((wideTent K y s) + (wideTent K y s))))
-    (four_moved K (|(s + y) + d|) (|(s + y) + (-d)|) (|(s + (-y)) + d|) (|(s + (-y)) + (-d)|) (|(s + d) + y|) (|(s + (-d)) + y|) (|(s + d) + (-y)|) (|(s + (-d)) + (-y)|) (|s + y|) (|s + (-y)|)
+    (tent_four_moved K (|(s + y) + d|) (|(s + y) + (-d)|) (|(s + (-y)) + d|) (|(s + (-y)) + (-d)|) (|(s + d) + y|) (|(s + (-d)) + y|) (|(s + d) + (-y)|) (|(s + (-d)) + (-y)|) (|s + y|) (|s + (-y)|)
       ((wideTent K d s) + (wideTent K d s)) (abs_order K s y d) (abs_order K s y (-d)) (abs_order K s (-y) d) (abs_order K s (-y) (-d)))
     (tents_swapped K (|(s + d) + y|) (|(s + (-d)) + y|) (|(s + d) + (-y)|) (|(s + (-d)) + (-y)|) (|s + y|) (|s + (-y)|) (|s + d|) (|s + (-d)|) (|s|))) ;
 
@@ -41,7 +41,7 @@ abbrevFm MultipliesBumps (F : NumFun K (Vec (fieldNormed K))) := (Forall (t : Nu
 # Example: the usual integral.
 # Counterexample: J(f) = f(0).
 abbrevFm SameWhenMoved (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) := (Forall (f : NumFun K (Vec (fieldNormed K))) (b : IsBump K (fieldNormed K) f) (c : Scalar) -> J (fn (s : Scalar) => f (s + c)) = J f) ;
-Schema moved_back (s c : Scalar) : (s + c) + (-c) = s := (calc (s + c) + (-c) = s by algebra) ;
+Schema tent_moved_back (s c : Scalar) : (s + c) + (-c) = s := (calc (s + c) + (-c) = s by algebra) ;
 Schema moved_on (s c : Scalar) : (s + (-c)) + c = s := (calc (s + (-c)) + c = s by algebra) ;
 End ;
 
@@ -54,11 +54,11 @@ Schema moved_tent_bump (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scal
 Schema product_moved_bump (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scalar) : IsBump K Line (fn (s : Scalar) => t s * F (s + c)) :=
   (bump_same K Line (fn (s : Scalar) => t ((s + c) + (-c)) * F (s + c)) (fn (s : Scalar) => t s * F (s + c))
     (bump_translated K Line (fn (s : Scalar) => t (s + (-c)) * F s) (moved_tent_bump K J w m F k t b c) c)
-    (fn (s : Scalar) => (eq_map Scalar Scalar (z. t z * F (s + c)) ((s + c) + (-c)) s (moved_back K s c)))) ;
-Schema product_moved (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scalar) : J (fn (s : Scalar) => t s * F (s + c)) = J (fn (s : Scalar) => t (s + (-c)) * F s) :=
+    (fn (s : Scalar) => (eq_map Scalar Scalar (z. t z * F (s + c)) ((s + c) + (-c)) s (tent_moved_back K s c)))) ;
+Schema tent_product_moved (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scalar) : J (fn (s : Scalar) => t s * F (s + c)) = J (fn (s : Scalar) => t (s + (-c)) * F s) :=
   (eq_trans Scalar (J (fn (s : Scalar) => t s * F (s + c))) (J (fn (s : Scalar) => t ((s + c) + (-c)) * F (s + c))) (J (fn (s : Scalar) => t (s + (-c)) * F s))
     (snd (simple_same K (Vec Line) OnLine J w (fn (s : Scalar) => t s * F (s + c)) (product_moved_bump K J w m F k t b c) (fn (s : Scalar) => t ((s + c) + (-c)) * F (s + c))
-      (fn (s : Scalar) => (eq_map Scalar Scalar (z. t z * F (s + c)) s ((s + c) + (-c)) (eq_sym Scalar ((s + c) + (-c)) s (moved_back K s c))))))
+      (fn (s : Scalar) => (eq_map Scalar Scalar (z. t z * F (s + c)) s ((s + c) + (-c)) (eq_sym Scalar ((s + c) + (-c)) s (tent_moved_back K s c))))))
     (((m (fn (s : Scalar) => t (s + (-c)) * F s)) (moved_tent_bump K J w m F k t b c)) c)) ;
 End ;
 
@@ -80,9 +80,9 @@ Section (K : OrderedField) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring 
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let OnLine := (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) ;
-Schema product_moved_back (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scalar) : J (fn (s : Scalar) => t s * F (s + (-c))) = J (fn (s : Scalar) => t (s + c) * F s) :=
+Schema tent_product_moved_back (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Scalar) : J (fn (s : Scalar) => t s * F (s + (-c))) = J (fn (s : Scalar) => t (s + c) * F s) :=
   (eq_trans Scalar (J (fn (s : Scalar) => t s * F (s + (-c)))) (J (fn (s : Scalar) => t (s + (-(-c))) * F s)) (J (fn (s : Scalar) => t (s + c) * F s))
-    (product_moved K J w m F k t b (-c))
+    (tent_product_moved K J w m F k t b (-c))
     (snd (simple_same K (Vec Line) OnLine J w (fn (s : Scalar) => t (s + (-(-c))) * F s) (moved_tent_bump K J w m F k t b (-c)) (fn (s : Scalar) => t (s + c) * F s)
       (fn (s : Scalar) => (eq_map Scalar Scalar (z. t (s + z) * F s) (-(-c)) c (group_neg_neg Group c)))))) ;
 Schema gathered_right (a b c f : Scalar) : ((a * f) + (b * f)) + (-((c * f) + (c * f))) = ((b + a) + (-(c + c))) * f := (calc ((a * f) + (b * f)) + (-((c * f) + (c * f))) = ((b + a) + (-(c + c))) * f by algebra) ;
@@ -96,7 +96,7 @@ Schema second_on_weight (t : NumFun K (Vec Line)) (b : IsBump K Line t) (c : Sca
     ((J (fn (s : Scalar) => t (s + (-c)) * F s) + J (fn (s : Scalar) => t (s + c) * F s)) + (-(J (fn (s : Scalar) => t s * F s) + J (fn (s : Scalar) => t s * F s))))
     (J (fn (s : Scalar) => ((t (s + c) + t (s + (-c))) + (-(t s + t s))) * F s))
     (eq_map2 Scalar Scalar Scalar (x. y. (x + y) + (-(J (fn (s : Scalar) => t s * F s) + J (fn (s : Scalar) => t s * F s)))) (J (fn (s : Scalar) => t s * F (s + c))) (J (fn (s : Scalar) => t (s + (-c)) * F s)) (J (fn (s : Scalar) => t s * F (s + (-c)))) (J (fn (s : Scalar) => t (s + c) * F s))
-      (product_moved K J w m F k t b c) (product_moved_back K J w m F k t b c))
+      (tent_product_moved K J w m F k t b c) (tent_product_moved_back K J w m F k t b c))
     (eq_trans Scalar ((J (fn (s : Scalar) => t (s + (-c)) * F s) + J (fn (s : Scalar) => t (s + c) * F s)) + (-(J (fn (s : Scalar) => t s * F s) + J (fn (s : Scalar) => t s * F s))))
       (J (fn (s : Scalar) => ((t (s + (-c)) * F s) + (t (s + c) * F s)) + (-((t s * F s) + (t s * F s)))))
       (J (fn (s : Scalar) => ((t (s + c) + t (s + (-c))) + (-(t s + t s))) * F s))
@@ -175,7 +175,7 @@ Schema tent_gap_below (y s : Scalar) (N0 : 0 <= N) (h : |G s + (-(G 0))| <= N * 
         (fmul_le K (|G s + (-(G 0))|) (N * |y|) (wideTent K y s) (tent_nonneg K y s) (fle_trans K (|G s + (-(G 0))|) (N * |s|) (N * |y|) h (fmul_le K (|s|) (|y|) N N0 i)))))
       (i. (weight_zero_order K J w G N (|G s + (-(G 0))|) (N * |y|) (wideTent K y s) (tent_far K y s i)))
       (fle_total K (|s|) (|y|)))) ;
-Schema average_near (N0 : 0 <= N) (h : (Forall (s : Scalar) -> |G s + (-(G 0))| <= N * |s|)) (y : Scalar) (i : J (fn (s : Scalar) => (wideTent K y s)) = y * y + y * y) (b : IsBump K Line (fn (s : Scalar) => (wideTent K y s) * G s))
+Schema tent_average_near (N0 : 0 <= N) (h : (Forall (s : Scalar) -> |G s + (-(G 0))| <= N * |s|)) (y : Scalar) (i : J (fn (s : Scalar) => (wideTent K y s)) = y * y + y * y) (b : IsBump K Line (fn (s : Scalar) => (wideTent K y s) * G s))
     : |J (fn (s : Scalar) => (wideTent K y s) * G s) + (-(G 0 * (y * y + y * y)))| <= (N * |y|) * (y * y + y * y) :=
   ((fn (c : Both (IsBump K Line (fn (s : Scalar) => (wideTent K y s) * G s - G 0 * (wideTent K y s))) (J (fn (s : Scalar) => (wideTent K y s) * G s - G 0 * (wideTent K y s)) = J (fn (s : Scalar) => (wideTent K y s) * G s) - J (fn (s : Scalar) => G 0 * (wideTent K y s))))
        (c2 : Both (IsBump K Line (fn (s : Scalar) => (N * |y|) * (wideTent K y s))) (J (fn (s : Scalar) => (N * |y|) * (wideTent K y s)) = (N * |y|) * J (fn (s : Scalar) => (wideTent K y s)))) =>
