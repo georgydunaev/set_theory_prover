@@ -206,5 +206,16 @@ struct
           val names = G.rule_symbol r :: G.short_symbols
           val u = G.rule_code r
       in (up_to names (inner_formula u) i, up_to names (decidable vm vd u) d_) end
+    val decided_rules = List.map rule_is_decidable J.rules
+    (* "a rule leads to n from the smaller numbers in the set": all rules, joined as code_step joins them *)
+    val (step_is_inner, step_is_decidable) =
+      let fun either ((i1, d1), (i2, d2)) =
+            let val [a, b] = List.map (fn h => case concl h of Node (_, _, [u]) => u | _ => wrong ()) [i1, i2]
+            in (use_ (#1 or_lemma) [a, b] [i1, i2], use_ (#2 or_lemma) [vm, vd, a, b] (start @ [i1, i2, d1, d2])) end
+          fun join [x] = x | join (x :: xs) = either (x, join xs) | join [] = wrong ()
+          val names = MKTDSTrueNumbers.step_symbols
+          val (i, th) = join decided_rules
+      in (up_to names (inner_formula MKTDSTrueNumbers.code_step) i,
+          allIs [m, d] (impIs (List.map concl (start @ [h_lookup, h_n])) (up_to names (decidable vm vd MKTDSTrueNumbers.code_step) th))) end
   end
 end;
