@@ -3,14 +3,16 @@
 # operators on a Hilbert space E: if T is a strong limit of operators U_n S U_n^(-1) with unitary U_n, and T is self-adjoint, then
 #   the spectrum of T is contained in that of S          limit_spectrum_inclusion
 #   and if S is such a limit of T too, they are equal    limit_spectra_equal
-# In the thesis S and T are the semigroups at a time t of -Laplacian + V_x and -Laplacian + V_y for a point y of the closure of the orbit of x, and the U_n are
-# translations (translation_covariant in l2_covariance.obt).
+# For the semigroups: let U_k be unitary operators that commute with A, and let U_k V U_k^(-1) u -> V' u for each u. Then
+#   e^(-t(A + V')) is such a limit of e^(-t(A + V))      semigroup_is_limit, by the convergence of the semigroups (strong_potentials.obt)
+#   and its spectrum is contained in that of e^(-t(A + V))   orbit_spectrum
+# In the thesis V = V_x and V' = V_y for a point y of the closure of the orbit of x, the U_k are translations, and A is minus the Laplacian.
 #
 # How to read the names: IsLimitOfMoved T S says that for each vector x and each e > 0 there is a unitary U, with inverse W, such that |T x - U S W x|^2 <= e.
 # [WHY] So no sequence is needed, and the theorem holds for nets of unitary operators too.
 # Proof: if s - S has a bounded inverse, then m |x|^2 <= |(s - S) x|^2 for some m > 0. This passes to U S W, and with m/2 to the limit T. A self-adjoint T with
 # such a bound has a bounded inverse of s - T (lower_bound_inverse in selfadjoint_spectrum.obt).
-# NOT formalised: the step from the spectrum of the semigroup to that of its generator, and part (2) on ergodic measures.
+# NOT formalised: that the translations of V_x converge to V_y as operators on L^2, the step from the spectrum of the semigroup to that of its generator, and part (2) on ergodic measures.
 # Premises: em (excluded middle), uc (unique choice, to make the inverse a function).
 use "strong_potentials.obt";
 use "../functional_analysis/selfadjoint_spectrum.obt";
@@ -174,7 +176,7 @@ let a k := (snd (snd (pairs k))) ;
 
 Schema back_is_unitary (k : Nat) : IsUnitaryOperator E (W k) :=
   (both (Forall (x y : Vec) -> inner ((W k) x) ((W k) y) =_C inner x y) (Forall (y : Vec) -> (Exists (x : Vec) * (W k) x = y))
-    (fn (x y : Vec) => calc inner ((W k) x) ((W k) y) =_C inner x ((U k) ((W k) y)) by (a k) x ((W k) y) =_C inner x y by unitary_forth E (U k) (W k) (l k) (a k) y)
+    (fn (x y : Vec) => eq_trans Complex (inner ((W k) x) ((W k) y)) (inner x ((U k) ((W k) y))) (inner x y) ((a k) x ((W k) y)) (eq_map Vec Complex (b. inner x b) ((U k) ((W k) y)) y (unitary_forth E (U k) (W k) (l k) (a k) y)))
     (fn (y : Vec) => exists_intro (x. (W k) x = y) ((U k) y) (unitary_back E (U k) (W k) (l k) (a k) y))) ;
 Schema moved_symmetric (k : Nat) : SymmetricOperator E (Moved k) :=
   (fn (x y : Vec) =>
@@ -198,7 +200,7 @@ Schema moved_semigroups (k : Nat) : IsGrowingSemigroup Reals N (x. y. (SumWith E
   (exists_elim (T. g. moved_back_growing em E h n nq uc G s dense p (Moved k) (moved_symmetric em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k) M M0
       (moved_bounded em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k) d i V T S g gS (W k) (U k)
       (back_is_unitary em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k) (unitary_adjoint_back E (U k) (W k) (l k) (a k))
-      (back_keeps em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k)
+      (fn (x y : Vec) (g : G x y) => back_keeps em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k x y g)
       (fn (x : Vec) => eq_sym Vec ((W k) ((U k) (V ((W k) x)))) (V ((W k) x)) (unitary_back E (U k) (W k) (l k) (a k) (V ((W k) x)))))
     (perturbed_semigroup_exists em E h n nq uc G s dense p (Moved k) (moved_symmetric em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k) M M0
       (moved_bounded em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z k) d i)) ;
@@ -218,7 +220,8 @@ Schema semigroup_is_limit : IsLimitOfMoved E (S' t) (S t) :=
 # the spectrum of e^(-t(A + V')) is contained in that of e^(-t(A + V))
 Schema orbit_spectrum (ux : UniqueChoice Vec Vec) (r : Complex) (j : InSpectrumOf E (S' t) r) : InSpectrumOf E (S t) r :=
   (limit_spectrum_inclusion em E ux h (S' t) (adjoint_linear E (S' t) (S' t) ((snd gS') t t0)) (finv Reals (d t) *_R finv Reals (d t))
-    (squares_of_norm_bound E n nq (S' t) (finv Reals (d t)) ((fst (snd (snd (fst gS')))) t t0)) ((snd gS') t t0) (S t)
+    (both (0_R <=_R finv Reals (d t) *_R finv Reals (d t)) (Forall (x : Vec) -> sqnorm ((S' t) x) <=_R finv Reals (d t) *_R finv Reals (d t) *_R sqnorm x)
+      (fsquare_nonneg Reals (finv Reals (d t))) (squares_of_norm_bound E n nq (S' t) (finv Reals (d t)) ((fst (snd (snd (fst gS')))) t t0))) ((snd gS') t t0) (S t)
     (semigroup_is_limit em E h n nq uc G s dense p M M0 d i V sV v V' sV' v' S S' gS gS' U W pairs keeps z cc uv t t0) r j) ;
 End ;
 End ;
