@@ -241,7 +241,7 @@ Schema products_constant (V U : Path K E) (hV : FollowsMaps K E (interval K a b)
     (hU : FollowsMaps K E (interval K a b) (alongCurve K E G c c') U) (s t : Scalar) (i : (interval K a b) s) (j : (interval K a b) t)
     : ((g (c s)) (V s)) (U s) = ((g (c t)) (V t)) (U t) :=
   (constant_inside em K complete (fn (t : Scalar) => ((g (c t)) (V t)) (U t)) a b
-    (parallel_product_slope em K E complete hE W o G g lc c c' a b w hc V U hV hU) s t i j) ;
+    (fn (u : Scalar) (i : (interval K a b) u) => parallel_product_slope em K E complete hE W o G g lc c c' a b w hc V U hV hU u i) s t i j) ;
 Schema parallel_zero (pos : IsPositive K E W g) (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (s t : Scalar)
     (i : (interval K a b) s) (j : (interval K a b) t) (z : V s =_E 0_E) : V t =_E 0_E :=
   (or_elim (V t =_E 0_E) (V t ≠_E 0_E) (V t =_E 0_E) (e. e)
@@ -259,7 +259,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete :
     (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
     (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
     (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
-    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : a <= u) (j : u <= b) -> T u)) ;
+    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
 open normed_signs K ;
 
 # ---- a parallel orthonormal basis ----
@@ -288,7 +288,7 @@ Schema frame_spans (m : Nat) (e : (Pi (i : Nat) -> Path K E))
               (eq_map (Vec E) (Vec E) (v. Y t +_E v) (-_E combination K E m (fn (i : Nat) => (e i) t) r)
                 ((-1) \Scaling_E combination K E m (fn (i : Nat) => (e i) t) r)
                 (eq_sym (Vec E) ((-1) \Scaling_E combination K E m (fn (i : Nat) => (e i) t) r) (-_E combination K E m (fn (i : Nat) => (e i) t) r)
-                  (minus_one_scaled K E (combination K E m (fn (i : Nat) => (e i) t) r))))
+                  (scaled_minus_one K E (combination K E m (fn (i : Nat) => (e i) t) r))))
               (parallel_zero em K E complete hE W o G g lc c c' a b
                 (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins u i))
                 (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins u i))
@@ -307,9 +307,19 @@ Schema frame_spans (m : Nat) (e : (Pi (i : Nat) -> Path K E))
                   (eq_map (Vec E) (Vec E) (v. Y s +_E (-1) \Scaling_E v) (combination K E m (fn (i : Nat) => (e i) s) r) (Y s)
                     (eq_sym (Vec E) (Y s) (combination K E m (fn (i : Nat) => (e i) s) r) z))
                   (eq_trans (Vec E) (Y s +_E (-1) \Scaling_E Y s) (Y s -_E Y s) 0_E
-                    (eq_map (Vec E) (Vec E) (v. Y s +_E v) ((-1) \Scaling_E Y s) (-_E Y s) (minus_one_scaled K E (Y s)))
+                    (eq_map (Vec E) (Vec E) (v. Y s +_E v) ((-1) \Scaling_E Y s) (-_E Y s) (scaled_minus_one K E (Y s)))
                     (group_neg_right (vecs E) (Y s))))))))))
       (sp (Y s))))
     (parallel_exists_at em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins t j x)) ;
+
+End ;
+
+Section (A : type) ;
+
+# If for each i some x has P(i, x), then there is a sequence e with P(i, e(i)) for each i < m. No choice principle is needed, as m is a number.
+# Example: P(i, x) is x > i: e(i) = i + 1.
+abbrevFm ChosenBelow (m : Nat) :=
+  (Forall (P : (Pi (i : Nat) (x : A) -> prop)) (h : (Forall (i : Nat) -> (Exists (x : A) * (P i) x))) ->
+    (Exists (e : (Pi (i : Nat) -> A)) * (Forall (i : Nat) (l : IndexBelow i m) -> (P i) (e i)))) ;
 
 End ;
