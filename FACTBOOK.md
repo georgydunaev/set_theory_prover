@@ -2,10 +2,10 @@
 
 What the entities of the Obelisk project **are**. This file contains definitions and fixed design
 decisions only. It does not contain:
-- counts or "verified" status (see the generated reports listed in `PROJECT.dev.md`);
+- counts or "verified" status (see the generated reports, `docs/generated/`);
 - display rules (see `docs/want/PRESENTATION_RULES.md`);
 - concrete notation tables (see `NOTATION.txt`);
-- workspace procedures (see `/botworkspace/AGENTS.md`).
+- commands and rules of work (see `PROJECT.dev.md`).
 
 **Maintenance rule.** The FACTBOOK and the code must agree. When they disagree, fix whichever is
 wrong in the same commit and say so in the commit message. Every name cited here must exist in the

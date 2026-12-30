@@ -30,7 +30,7 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
    the project. Naming a notion ("a hyperdoctrine", "a CwF") explains nothing.
 2. **Define once.** A definition used by several documents is written in one document (its own
    PDF if needed, e.g. `docs/reference/models/categorical_definitions.tex`); the others link to it by
-   number and do not repeat it (AGENTS.md, principle 7).
+   number and do not repeat it.
 3. **Every sentence carries mathematics:** a definition, a statement, a proof step, an example,
    or a reference. Sentences that only announce, motivate, summarise or reassure are deleted.
 4. **Short sentences.** One claim per sentence. A formula is preferred to a paraphrase of it.
@@ -89,7 +89,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   and cut large outlines into parts), and never use
   CSS or JS to hide or swap formula tokens (whole rows may be hidden, see "Formulas").
 - Regenerate with
-  `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
+  `bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
   late.
 - Every generated file starts with a comment naming its sources, its generator and the exact
