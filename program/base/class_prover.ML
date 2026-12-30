@@ -80,8 +80,29 @@ sig
   val default : tm                                      (* for an unknown that the search left open *)
 end;
 
+(* what the proof search needs of the sequents; base_recorder.ML has a second structure with this signature *)
+signature CLASS_SEQUENTS =
+sig
+  structure H : HILBERT
+  type seq
+  val hyps : seq -> H.form list
+  val goal : seq -> H.form
+  val of_thm : H.thm -> seq
+  val assume : H.form -> seq
+  val impE : seq -> seq -> seq
+  val impI : H.form -> seq -> seq
+  val raa : H.form -> H.form -> seq -> seq
+  val allI : string -> seq -> seq
+  val allE : H.term -> seq -> seq
+  val rewrite : string -> H.form -> H.term -> H.term -> seq -> seq -> seq
+  val cut : seq -> seq -> seq
+  val member : H.form -> H.form list -> bool
+  val theorem : seq -> H.thm
+end;
+
 functor ClassSequents (H : HILBERT) =
 struct
+  structure H = H
   open H
   datatype seq = Seq of form list * form * thm
   fun hyps (Seq (h, _, _)) = h
@@ -181,10 +202,11 @@ struct
     | theorem _ = bad "theorem: hypotheses are left"
 end;
 
-functor ClassProver (H : HILBERT) =
+functor ClassProver (S : CLASS_SEQUENTS) =
 struct
-  structure S = ClassSequents (H)
-  open S
+  structure H = S.H
+  open H S
+  fun bad s = raise HILBERT s
 
   open ClassSurface
 
