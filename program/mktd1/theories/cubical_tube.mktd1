@@ -294,6 +294,29 @@ proof
   show (set2, s(set2)) in s /\ s(set2) in omega /\ AtEnd(s(set2)) in M by andI m o (use (lem_end_in_substitutions [s(set2)]) o);
 qed;
 
+# An end x of the tube, moved by s and then by t, or cut to the size of the tube before.
+lemma lem_end_moved : forall X A n u d e x s t. CubicalSet(X, A) --> FitsEnd(X, A, n, u, d, e, x) --> s in M --> t in M --> A((x, Rest(Then(s, t)))) = A((A((x, Rest(s))), t))
+proof
+  take X A n u d e x s t; assume c : CubicalSet(X, A); assume f : FitsEnd(X, A, n, u, d, e, x); assume hs : s in M; assume ht : t in M;
+  note l = fwd (unfold def_substitution_action [X, A]) (use (lem_cubical_action [X, A]) c);
+  note m = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, Rest(s), t]) (andE1 (fwd (unfold def_fits_end [X, A, n, u, d, e, x]) f))) (use (lem_rest_in_substitutions [s]) hs)) ht;
+  show A((x, Rest(Then(s, t)))) = A((A((x, Rest(s))), t)) by rewrite [thm_composition_associative [ShiftMap, s, t]] (eqSym m);
+qed;
+
+lemma lem_rest_cut : forall n s. n in CubeSizes --> Rest(Then(Cut(Succ(n)), s)) = Then(Cut(n), Rest(s))
+proof
+  take n s; assume h : n in CubeSizes;
+  have e : Then(Then(ShiftMap, Cut(Succ(n))), s) = Then(Then(Cut(n), ShiftMap), s) by rewrite [use (thm_shift_cut [n]) h] (refl [Then(Then(Cut(n), ShiftMap), s)]);
+  show Rest(Then(Cut(Succ(n)), s)) = Then(Cut(n), Rest(s)) by eqTrans (eqSym (thm_composition_associative [ShiftMap, Cut(Succ(n)), s])) (eqTrans e (thm_composition_associative [Cut(n), ShiftMap, s]));
+qed;
+
+lemma lem_end_cut : forall X A n u d e x s. CubicalSet(X, A) --> n in CubeSizes --> FitsEnd(X, A, n, u, d, e, x) --> s in M --> A((x, Rest(Then(Cut(Succ(n)), s)))) = A((x, Rest(s)))
+proof
+  take X A n u d e x s; assume c : CubicalSet(X, A); assume hn : n in CubeSizes; assume f : FitsEnd(X, A, n, u, d, e, x); assume hs : s in M;
+  note p = fwd (unfold def_fits_end [X, A, n, u, d, e, x]) f;
+  show A((x, Rest(Then(Cut(Succ(n)), s)))) = A((x, Rest(s))) by rewrite [use (lem_rest_cut [n, s]) hn] (use (use (use (use (lem_size_action [X, A, n, x, Rest(s)]) c) (andE1 p)) (andE2 p)) (use (lem_rest_in_substitutions [s]) hs));
+qed;
+
 lemma lem_tube_value_in : forall X A n q0 u d x y g0. TubeData(X, A, n, q0, u, d, x, y) --> g0 in OpenBox(Succ(n), q0) --> TubeValue(A, OpenBox(n, u), d, x, y, g0) in X
 proof
   take X A n q0 u d x y g0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume m : g0 in OpenBox(Succ(n), q0);
@@ -334,22 +357,18 @@ proof
   have c0 : (set2, set0) in g0 /\ ~((set2, set0) = q0) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
     assume q : (set2, set0) in g0 /\ ~((set2, set0) = q0);
     note f = use (andE5 hd) (andE2 q);
-    note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
     note e1 = use (use (use (lem_tube_start [X, A, n, u, d, x, y, g0]) sm) (andE1 q)) f;
     note e2 = use (use (use (lem_tube_start [X, A, n, u, d, x, y, Then(g0, h0)]) tm) (use (use (lem_composition_pair [g0, h0, set2, set0, set0]) (andE1 q)) (andE2 tp))) f;
-    note e3 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, Rest(g0), h0]) (andE1 fo)) rm) k;
-    have e4 : A((x, Rest(Then(g0, h0)))) = A((x, Then(Rest(g0), h0))) by rewrite [as] (refl [A((x, Then(Rest(g0), h0)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
+    note e3 = use (use (use (use (lem_end_moved [X, A, n, u, d, set0, x, g0, h0]) (andE1 hd)) f) sm) k;
+    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 e3);
   qed;
   have c1 : (set2, set1) in g0 --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
     assume q : (set2, set1) in g0;
     note f = andE6 hd;
-    note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) f;
     note e1 = use (use (use (lem_tube_end [X, A, n, u, d, x, y, g0]) sm) q) f;
     note e2 = use (use (use (lem_tube_end [X, A, n, u, d, x, y, Then(g0, h0)]) tm) (use (use (lem_composition_pair [g0, h0, set2, set1, set1]) q) (andE3 tp))) f;
-    note e3 = use (use (use (inst (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [y, Rest(g0), h0]) (andE1 fo)) rm) k;
-    have e4 : A((y, Rest(Then(g0, h0)))) = A((y, Then(Rest(g0), h0))) by rewrite [as] (refl [A((y, Then(Rest(g0), h0)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
+    note e3 = use (use (use (use (lem_end_moved [X, A, n, u, d, set1, y, g0, h0]) (andE1 hd)) f) sm) k;
+    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 e3);
   qed;
   have c2 : Rest(g0) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
     assume q : Rest(g0) in OpenBox(n, u);
@@ -384,27 +403,22 @@ proof
   note cs = use (lem_cut_in_substitutions [Succ(n)]) (use (lem_successor_size [n]) (andE2 hd));
   note tm = use (use (thm_substitution_composition [Cut(Succ(n)), g0]) cs) sm;
   note tb = use (lem_two_below [n]) (andE2 hd);
-  have as1 : Then(Then(ShiftMap, Cut(Succ(n))), g0) = Then(Then(Cut(n), ShiftMap), g0) by rewrite [use (thm_shift_cut [n]) (andE2 hd)] (refl [Then(Then(Cut(n), ShiftMap), g0)]);
-  note as = eqTrans (eqSym (thm_composition_associative [ShiftMap, Cut(Succ(n)), g0])) (eqTrans as1 (thm_composition_associative [Cut(n), ShiftMap, g0]));
+  note as = use (lem_rest_cut [n, g0]) (andE2 hd);
   have c0 : (set2, set0) in g0 /\ ~((set2, set0) = q0) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
     assume q : (set2, set0) in g0 /\ ~((set2, set0) = q0);
     note f = use (andE5 hd) (andE2 q);
-    note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
     note e1 = use (use (use (lem_tube_start [X, A, n, u, d, x, y, g0]) sm) (andE1 q)) f;
     note e2 = use (use (use (lem_tube_start [X, A, n, u, d, x, y, Then(Cut(Succ(n)), g0)]) tm) (use (use (use (lem_cut_then_below [Succ(n), g0, set2, set0]) sm) tb) (andE1 q))) f;
-    note e3 = use (use (use (use (lem_size_action [X, A, n, x, Rest(g0)]) (andE1 hd)) (andE1 fo)) (andE2 fo)) rm;
-    have e4 : A((x, Rest(Then(Cut(Succ(n)), g0)))) = A((x, Then(Cut(n), Rest(g0)))) by rewrite [as] (refl [A((x, Then(Cut(n), Rest(g0))))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
+    note e3 = use (use (use (use (lem_end_cut [X, A, n, u, d, set0, x, g0]) (andE1 hd)) (andE2 hd)) f) sm;
+    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e3 (eqSym e1));
   qed;
   have c1 : (set2, set1) in g0 --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
     assume q : (set2, set1) in g0;
     note f = andE6 hd;
-    note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) f;
     note e1 = use (use (use (lem_tube_end [X, A, n, u, d, x, y, g0]) sm) q) f;
     note e2 = use (use (use (lem_tube_end [X, A, n, u, d, x, y, Then(Cut(Succ(n)), g0)]) tm) (use (use (use (lem_cut_then_below [Succ(n), g0, set2, set1]) sm) tb) q)) f;
-    note e3 = use (use (use (use (lem_size_action [X, A, n, y, Rest(g0)]) (andE1 hd)) (andE1 fo)) (andE2 fo)) rm;
-    have e4 : A((y, Rest(Then(Cut(Succ(n)), g0)))) = A((y, Then(Cut(n), Rest(g0)))) by rewrite [as] (refl [A((y, Then(Cut(n), Rest(g0))))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
+    note e3 = use (use (use (use (lem_end_cut [X, A, n, u, d, set1, y, g0]) (andE1 hd)) (andE2 hd)) f) sm;
+    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e3 (eqSym e1));
   qed;
   have c2 : Rest(g0) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
     assume q : Rest(g0) in OpenBox(n, u);
