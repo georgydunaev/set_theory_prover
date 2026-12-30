@@ -593,251 +593,91 @@ Schema fit_bounds (J R D M H d v w : Scalar)
 End ;
 
 # the pairings t -> g(c(t)) have the velocity g(c(t))(G(c', v), w) + g(c(t))(v, G(c', w))
-Schema metric_velocity (K : OrderedField) (E : (NormedSpace K))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (G : (ConnectionMap K E)) (c : (Path K E)) (c' : (Path K E)) (W : (Sets (el (vecs E)))) (M : (rel (ring K)))
-  (M0 : (fle K (rzero (ring K)) M)) (k : (ConnectionWithin K E W G M)) (D : (rel (ring K)))
-  (D0 : (fle K (rzero (ring K)) D)) (h : (MetricWithin K E W g D)) (a : (rel (ring K))) (b : (rel (ring K)))
-  (R : (rel (ring K))) (R0 : (fle K (rzero (ring K)) R)) (P : (rel (ring K))) (q : (CurveWithin K E c c' a b W R P))
-  (H : (rel (ring K))) (y : (HasVelocity K E c c' a b H)) (J : (rel (ring K))) (J0 : (fle K (rzero (ring K)) J))
-  (f : (MetricFits K E W g G J)) :
-  (PairingVelocity K E E (metricAlong K E g c) (metricRate K E g G c c') a b (fitConstant K J R D M H)) :=
-  (fn (v : (el (vecs E))) =>
-     (fn (w : (el (vecs E))) =>
-        (fn (s : (rel (ring K))) =>
-           (fn (t : (rel (ring K))) =>
-              (fn (i : (fle K a s)) =>
-                 (fn (j : (fle K s t)) =>
-                    (fn (l : (fle K t b)) =>
-                       ((fn (d0 : (fle K (rzero (ring K)) (rsub (ring K) t s))) =>
-                           ((fn (at : (fle K a t)) =>
-                               ((fn (sb : (fle K s b)) =>
-                                   ((fn (ps : (W (c s))) =>
-                                       ((fn (pt' : (W (c t))) =>
-                                           ((fn
-                                               (u :
-                                                  (fle K (norm E (nsub K E (c t) (c s)))
-                                                     (rmul (ring K) R (rsub (ring K) t s)))) =>
-                                               (fle_eq K
-                                                  (fabs K
-                                                     (radd (ring K)
-                                                        (rsub (ring K)
-                                                           (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                           (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w))
-                                                        ((fn (u : (el (vecs E))) =>
-                                                            (metricChange K E g G (c s) u v w))
-                                                           (nsub K E (nsub K E (c t) (c s))
-                                                              (scaled E (rsub (ring K) t s) (c' s))))))
-                                                  (norm (fieldNormed K)
-                                                     (nsub K (fieldNormed K)
-                                                        (nsub K (fieldNormed K)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricAlong K E g c) t) v) w)) t)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricAlong K E g c) t) v) w)) s))
-                                                        (scaled (fieldNormed K) (rsub (ring K) t s)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricRate K E g G c c') t) v) w)) s))))
-                                                  (radd (ring K)
-                                                     (rmul (ring K)
-                                                        (rmul (ring K)
-                                                           (rmul (ring K) J
-                                                              (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                 (rmul (ring K) R (rsub (ring K) t s)))) (norm E v))
-                                                        (norm E w))
-                                                     (rmul (ring K)
-                                                        (rmul (ring K)
-                                                           (radd (ring K)
-                                                              (rmul (ring K) D
-                                                                 (rmul (ring K) M
-                                                                    (rmul (ring K) (rsub (ring K) t s)
-                                                                       (radd (ring K)
-                                                                          (rmul (ring K) H (rsub (ring K) t s))
-                                                                          (rzero (ring K))))))
-                                                              (rmul (ring K) D
-                                                                 (rmul (ring K) M
-                                                                    (rmul (ring K) (rsub (ring K) t s)
-                                                                       (radd (ring K)
-                                                                          (rmul (ring K) H (rsub (ring K) t s))
-                                                                          (rzero (ring K))))))) (norm E v))
-                                                        (norm E w)))
-                                                  (rmul (ring K) (rsub (ring K) t s)
-                                                     (radd (ring K)
-                                                        (rmul (ring K)
-                                                           (rmul (ring K)
-                                                              (rmul (ring K) (fitConstant K J R D M H) (norm E v))
-                                                              (norm E w)) (rsub (ring K) t s)) (rzero (ring K))))
-                                                  (eq_map (rel (ring K)) (rel (ring K)) (z. (fabs K z))
-                                                     (radd (ring K)
-                                                        (rsub (ring K)
-                                                           (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                           (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w))
-                                                        ((fn (u : (el (vecs E))) =>
-                                                            (metricChange K E g G (c s) u v w))
-                                                           (nsub K E (nsub K E (c t) (c s))
-                                                              (scaled E (rsub (ring K) t s) (c' s)))))
-                                                     (nsub K (fieldNormed K)
-                                                        (nsub K (fieldNormed K)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricAlong K E g c) t) v) w)) t)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricAlong K E g c) t) v) w)) s))
-                                                        (scaled (fieldNormed K) (rsub (ring K) t s)
-                                                           ((fn (t : (rel (ring K))) =>
-                                                               ((((metricRate K E g G c c') t) v) w)) s)))
-                                                     (eq_trans (rel (ring K))
-                                                        (radd (ring K)
-                                                           (rsub (ring K)
-                                                              (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                              (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w))
-                                                           ((fn (u : (el (vecs E))) =>
-                                                               (metricChange K E g G (c s) u v w))
-                                                              (nsub K E (nsub K E (c t) (c s))
-                                                                 (scaled E (rsub (ring K) t s) (c' s)))))
-                                                        (radd (ring K)
-                                                           (rsub (ring K)
-                                                              (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                              (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w))
-                                                           (nsub K (fieldNormed K)
-                                                              ((fn (u : (el (vecs E))) =>
-                                                                  (metricChange K E g G (c s) u v w))
-                                                                 (nsub K E (c t) (c s)))
-                                                              (scaled (fieldNormed K) (rsub (ring K) t s)
-                                                                 ((fn (u : (el (vecs E))) =>
-                                                                     (metricChange K E g G (c s) u v w)) (c' s)))))
-                                                        (nsub K (fieldNormed K)
-                                                           (nsub K (fieldNormed K)
-                                                              ((fn (t : (rel (ring K))) =>
-                                                                  ((((metricAlong K E g c) t) v) w)) t)
-                                                              ((fn (t : (rel (ring K))) =>
-                                                                  ((((metricAlong K E g c) t) v) w)) s))
-                                                           (scaled (fieldNormed K) (rsub (ring K) t s)
-                                                              ((fn (t : (rel (ring K))) =>
-                                                                  ((((metricRate K E g G c c') t) v) w)) s)))
-                                                        (eq_map (rel (ring K)) (rel (ring K))
-                                                           (z.
-                                                              (radd (ring K)
-                                                                 (rsub (ring K)
-                                                                    (rsub (ring K) (((g (c t)) v) w)
-                                                                       (((g (c s)) v) w))
-                                                                    (metricChange K E g G (c s) (nsub K E (c t) (c s))
-                                                                       v w)) z))
-                                                           ((fn (u : (el (vecs E))) =>
-                                                               (metricChange K E g G (c s) u v w))
-                                                              (nsub K E (nsub K E (c t) (c s))
-                                                                 (scaled E (rsub (ring K) t s) (c' s))))
-                                                           (nsub K (fieldNormed K)
-                                                              ((fn (u : (el (vecs E))) =>
-                                                                  (metricChange K E g G (c s) u v w))
-                                                                 (nsub K E (c t) (c s)))
-                                                              (scaled (fieldNormed K) (rsub (ring K) t s)
-                                                                 ((fn (u : (el (vecs E))) =>
-                                                                     (metricChange K E g G (c s) u v w)) (c' s))))
-                                                           (linear_error K E (fieldNormed K)
-                                                              (fn (u : (el (vecs E))) =>
-                                                                 (metricChange K E g G (c s) u v w))
-                                                              (change_direction K E g G W M M0 k D D0 h (c s) ps v w)
-                                                              (nsub K E (c t) (c s)) (rsub (ring K) t s) (c' s)))
-                                                        (fit_error K
-                                                           (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                           (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w)
-                                                           (rmul (ring K) (rsub (ring K) t s)
-                                                              (metricChange K E g G (c s) (c' s) v w)))))
-                                                  (fit_bounds K J R D M H (rsub (ring K) t s) (norm E v) (norm E w))
-                                                  (abs_sum K
-                                                     (rsub (ring K)
-                                                        (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                        (metricChange K E g G (c s) (nsub K E (c t) (c s)) v w))
-                                                     ((fn (u : (el (vecs E))) => (metricChange K E g G (c s) u v w))
-                                                        (nsub K E (nsub K E (c t) (c s))
-                                                           (scaled E (rsub (ring K) t s) (c' s))))
-                                                     (rmul (ring K)
-                                                        (rmul (ring K)
-                                                           (rmul (ring K) J
-                                                              (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                 (rmul (ring K) R (rsub (ring K) t s)))) (norm E v))
-                                                        (norm E w))
-                                                     (rmul (ring K)
-                                                        (rmul (ring K)
-                                                           (radd (ring K)
-                                                              (rmul (ring K) D
-                                                                 (rmul (ring K) M
-                                                                    (rmul (ring K) (rsub (ring K) t s)
-                                                                       (radd (ring K)
-                                                                          (rmul (ring K) H (rsub (ring K) t s))
-                                                                          (rzero (ring K))))))
-                                                              (rmul (ring K) D
-                                                                 (rmul (ring K) M
-                                                                    (rmul (ring K) (rsub (ring K) t s)
-                                                                       (radd (ring K)
-                                                                          (rmul (ring K) H (rsub (ring K) t s))
-                                                                          (rzero (ring K))))))) (norm E v))
-                                                        (norm E w))
-                                                     (fle_trans K
-                                                        (fabs K
-                                                           (rsub (ring K)
-                                                              (rsub (ring K) (((g (c t)) v) w) (((g (c s)) v) w))
-                                                              (metricChange K E g G (c s) (nsub K E (c t) (c s)) v
-                                                                 w)))
-                                                        (rmul (ring K)
-                                                           (rmul (ring K)
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (norm E (nsub K E (c t) (c s)))
-                                                                    (norm E (nsub K E (c t) (c s))))) (norm E v))
-                                                           (norm E w))
-                                                        (rmul (ring K)
-                                                           (rmul (ring K)
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (rmul (ring K) R (rsub (ring K) t s))))
-                                                              (norm E v)) (norm E w))
-                                                        ((((((f (c s)) (c t)) ps) pt') v) w)
-                                                        (fmul_le_right K
-                                                           (rmul (ring K)
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (norm E (nsub K E (c t) (c s)))
-                                                                    (norm E (nsub K E (c t) (c s))))) (norm E v))
-                                                           (rmul (ring K)
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (rmul (ring K) R (rsub (ring K) t s))))
-                                                              (norm E v)) (norm E w) (norm_nonneg K E w)
-                                                           (fmul_le_right K
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (norm E (nsub K E (c t) (c s)))
-                                                                    (norm E (nsub K E (c t) (c s)))))
-                                                              (rmul (ring K) J
-                                                                 (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (rmul (ring K) R (rsub (ring K) t s)))) (norm E v)
-                                                              (norm_nonneg K E v)
-                                                              (fmul_le K
-                                                                 (rmul (ring K) (norm E (nsub K E (c t) (c s)))
-                                                                    (norm E (nsub K E (c t) (c s))))
-                                                                 (rmul (ring K) (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (rmul (ring K) R (rsub (ring K) t s))) J J0
-                                                                 (fmul_le_both K (norm E (nsub K E (c t) (c s)))
-                                                                    (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (norm E (nsub K E (c t) (c s)))
-                                                                    (rmul (ring K) R (rsub (ring K) t s))
-                                                                    (norm_nonneg K E (nsub K E (c t) (c s))) u
-                                                                    (norm_nonneg K E (nsub K E (c t) (c s))) u)))))
-                                                     (change_below K E g G W M M0 k D D0 h (c s) ps
-                                                        (nsub K E (nsub K E (c t) (c s))
-                                                           (scaled E (rsub (ring K) t s) (c' s)))
-                                                        (rmul (ring K) (rsub (ring K) t s)
-                                                           (radd (ring K) (rmul (ring K) H (rsub (ring K) t s))
-                                                              (rzero (ring K)))) (((((y s) t) i) j) l) v w))))
-                                              (fle_eq K (norm E (nsub K E (c t) (c s)))
-                                                 (norm E (nsub K E (c t) (c s)))
-                                                 (rmul (ring K) R (fabs K (rsub (ring K) t s)))
-                                                 (rmul (ring K) R (rsub (ring K) t s))
-                                                 (refl (norm E (nsub K E (c t) (c s))))
-                                                 (eq_map (el (additive (ring K))) (el (additive (ring K)))
-                                                    (z. (rmul (ring K) R z)) (fabs K (rsub (ring K) t s))
-                                                    (rsub (ring K) t s) (fabs_of_nonneg K (rsub (ring K) t s) d0))
-                                                 (fst (((((((snd q) s) t) i) sb) at) l)))))
-                                          (fst ((((fst q) t) at) l)))) (fst ((((fst q) s) i) sb))))
-                                  (fle_trans K s t b j l))) (fle_trans K a s t i j))) (fsub_nonneg K s t j))))))))) ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema metric_velocity (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
+    (c c' : Path K E) (W : Sets (Vec E)) (M : Scalar) (M0 : 0 <= M) (k : ConnectionWithin K E W G M) (D : Scalar)
+    (D0 : 0 <= D) (h : MetricWithin K E W g D) (a b R : Scalar) (R0 : 0 <= R) (P : Scalar)
+    (q : CurveWithin K E c c' a b W R P) (H : Scalar) (y : HasVelocity K E c c' a b H) (J : Scalar) (J0 : 0 <= J)
+    (f : MetricFits K E W g G J)
+    : PairingVelocity K E E (metricAlong K E g c) (metricRate K E g G c c') a b (fitConstant K J R D M H) :=
+  (fn (v w : Vec E) (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
+    ((fn (d0 : 0 <= t - s) =>
+        (fn (there : a <= t) =>
+           (fn (sb : s <= b) =>
+              (fn (ps : W (c s)) =>
+                 (fn (pt' : W (c t)) =>
+                    (fn (u : |c t -_E c s|_E <= R * (t - s)) =>
+                       fle_eq K
+                         (|((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w +
+                            (fn (u : Vec E) => metricChange K E g G (c s) u v w)
+                            (c t -_E c s -_E (t - s) \Scaling_E c' s)|)
+                         (norm (fieldNormed K)
+                            (nsub K (fieldNormed K)
+                               (nsub K (fieldNormed K) ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) t)
+                                  ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) s))
+                               (scaled (fieldNormed K) (t - s)
+                                  ((fn (t : Scalar) => (((metricRate K E g G c c') t) v) w) s))))
+                         (J * (R * (t - s) * (R * (t - s))) * |v|_E * |w|_E +
+                            (D * (M * ((t - s) * (H * (t - s) + 0))) + D * (M * ((t - s) * (H * (t - s) + 0)))) *
+                            |v|_E * |w|_E) ((t - s) * (fitConstant K J R D M H * |v|_E * |w|_E * (t - s) + 0))
+                         (eq_map Scalar Scalar (z. |z|)
+                            (((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w +
+                               (fn (u : Vec E) => metricChange K E g G (c s) u v w)
+                               (c t -_E c s -_E (t - s) \Scaling_E c' s))
+                            (nsub K (fieldNormed K)
+                               (nsub K (fieldNormed K) ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) t)
+                                  ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) s))
+                               (scaled (fieldNormed K) (t - s)
+                                  ((fn (t : Scalar) => (((metricRate K E g G c c') t) v) w) s)))
+                            (calc ((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w +
+                               (fn (u : Vec E) => metricChange K E g G (c s) u v w)
+                               (c t -_E c s -_E (t - s) \Scaling_E c' s)
+                               = ((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w +
+                                 nsub K (fieldNormed K)
+                                 ((fn (u : Vec E) => metricChange K E g G (c s) u v w) (c t -_E c s))
+                                 (scaled (fieldNormed K) (t - s)
+                                    ((fn (u : Vec E) => metricChange K E g G (c s) u v w) (c' s))) by linear_error K E
+                                 (fieldNormed K) (fn (u : Vec E) => metricChange K E g G (c s) u v w)
+                                 (change_direction K E g G W M M0 k D D0 h (c s) ps v w) (c t -_E c s) (t - s) (c' s)
+                               = nsub K (fieldNormed K)
+                                 (nsub K (fieldNormed K) ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) t)
+                                    ((fn (t : Scalar) => (((metricAlong K E g c) t) v) w) s))
+                                 (scaled (fieldNormed K) (t - s)
+                                    ((fn (t : Scalar) => (((metricRate K E g G c c') t) v) w) s)) by fit_error K
+                                 (((g (c t)) v) w - ((g (c s)) v) w) (metricChange K E g G (c s) (c t -_E c s) v w)
+                                 ((t - s) * metricChange K E g G (c s) (c' s) v w)))
+                         (fit_bounds K J R D M H (t - s) (|v|_E) (|w|_E))
+                         (abs_sum K (((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w)
+                            ((fn (u : Vec E) => metricChange K E g G (c s) u v w)
+                               (c t -_E c s -_E (t - s) \Scaling_E c' s))
+                            (J * (R * (t - s) * (R * (t - s))) * |v|_E * |w|_E)
+                            ((D * (M * ((t - s) * (H * (t - s) + 0))) + D * (M * ((t - s) * (H * (t - s) + 0)))) *
+                               |v|_E * |w|_E)
+                            (fle_trans K
+                               (|((g (c t)) v) w - ((g (c s)) v) w - metricChange K E g G (c s) (c t -_E c s) v w|)
+                               (J * (|c t -_E c s|_E * |c t -_E c s|_E) * |v|_E * |w|_E)
+                               (J * (R * (t - s) * (R * (t - s))) * |v|_E * |w|_E)
+                               ((((((f (c s)) (c t)) ps) pt') v) w)
+                               (fmul_le_right K (J * (|c t -_E c s|_E * |c t -_E c s|_E) * |v|_E)
+                                  (J * (R * (t - s) * (R * (t - s))) * |v|_E) (|w|_E) (norm_nonneg K E w)
+                                  (fmul_le_right K (J * (|c t -_E c s|_E * |c t -_E c s|_E))
+                                     (J * (R * (t - s) * (R * (t - s)))) (|v|_E) (norm_nonneg K E v)
+                                     (fmul_le K (|c t -_E c s|_E * |c t -_E c s|_E) (R * (t - s) * (R * (t - s))) J J0
+                                        (fmul_le_both K (|c t -_E c s|_E) (R * (t - s)) (|c t -_E c s|_E)
+                                           (R * (t - s)) (norm_nonneg K E (c t -_E c s)) u
+                                           (norm_nonneg K E (c t -_E c s)) u)))))
+                            (change_below K E g G W M M0 k D D0 h (c s) ps (c t -_E c s -_E (t - s) \Scaling_E c' s)
+                               ((t - s) * (H * (t - s) + 0)) (((((y s) t) i) j) l) v w)))
+                      (fle_eq K (|c t -_E c s|_E) (|c t -_E c s|_E) (R * |t - s|) (R * (t - s))
+                         (refl (|c t -_E c s|_E))
+                         (eq_map (el Group) (el Group) (z. R * z) (|t - s|) (t - s) (fabs_of_nonneg K (t - s) d0))
+                         (fst (((((((snd q) s) t) i) sb) there) l)))) (fst ((((fst q) t) there) l)))
+                (fst ((((fst q) s) i) sb))) (fle_trans K s t b j l)) (fle_trans K a s t i j))
+      (fsub_nonneg K s t j))) ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;

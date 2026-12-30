@@ -81,7 +81,8 @@ Schema value_in_other_chart (X : FieldFamily K M E A c) (hX : IsVectorField K M 
     (s : Part M (domainOf (c a))) (U : Sets (Vec E)) (H : Fun K E E) (i : ChangeForm K M E A c a b s U H)
     (D : MapField K E E E) (d : IsDerivativeField K E E U H D) (m : M) (k : (domainOf (c a)) m)
     (l : (domainOf (c b)) m) (u : U (coordinatesOf K M E A c a (part M (domainOf (c a)) m k)))
-    : (D (coordinatesOf K M E A c a (part M (domainOf (c a)) m k))) ((X m) (pair (a. (domainOf (c a)) m) a k)) =_E (X m) (pair (a. (domainOf (c a)) m) b l) :=
+    : (D (coordinatesOf K M E A c a (part M (domainOf (c a)) m k))) ((X m) (pair (a. (domainOf (c a)) m) a k)) =_E
+      (X m) (pair (a. (domainOf (c a)) m) b l) :=
   (((((hX m) (pair (a. (domainOf (c a)) m) a k)) (pair (a. (domainOf (c a)) m) b l))
      (D (coordinatesOf K M E A c a (part M (domainOf (c a)) m k))))
     (has_derivative_at K M E (c a) M E (c b) (x. x) (part M (domainOf (c a)) m k) U H
@@ -202,9 +203,46 @@ Schema form_value_moved (M : Large) (E : NormedSpace K) (A : type) (c(a : A) : C
 
 End ;
 
-Schema field_smooth_at (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (hE : (AlwaysApplies K E)) (at : (SmoothChartAtlas K M E A c)) (X : (FieldFamily K M E A c)) (hX : (IsVectorField K M E A c X)) (b : A) (m : M) (l : ((domainOf (c b)) m)) (n : (HasFormNear K M E A c X m)) : (HasFieldForm K M E A c X b (part M (domainOf (c b)) m l)) :=
-  (exists_elim (a. n. (exists_elim (k. n. (exists_elim (W. n. (exists_elim (F. f. (exists_elim (U. i. (exists_elim (H. i. (exists_elim (D. d. (exists_elim (V. j. (exists_elim (h. j. (exists_elim (k'. e.
-    (form_in_other_chart K M E A c hE X hX a b m k l U H i D (fst d) W F f V h j (form_value_moved irr K M E A c a m k k' (h (coordinatesOf K M E A c b (part M (domainOf (c b)) m l))) e)))
-    (((snd (snd j)) (part M (domainOf (c b)) m l)) (snd (fst j))))) j)) ((((snd (snd at)) b) a) (part M (domainOf (c b)) m l) k))) ((fst (snd i)) 1))) i)) ((((snd (snd at)) a) b) (part M (domainOf (c a)) m k) l))) n)) n)) n)) n) ;
-Schema field_smooth_from_charts (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : type) (c(a : A) : (Chart M (normSpace K E))) (hE : (AlwaysApplies K E)) (at : (SmoothChartAtlas K M E A c)) (X : (FieldFamily K M E A c)) (hX : (IsVectorField K M E A c X)) (near : (Forall (m : M) -> (HasFormNear K M E A c X m))) : (IsSmoothField K M E A c X) :=
+Section (irr : ProofIrrelevance) (K : OrderedField) ;
+open normed_signs K ;
+
+Schema field_smooth_at (M : Large) (E : NormedSpace K) (A : type) (c(a : A) : Chart M (normSpace K E))
+    (hE : AlwaysApplies K E) (there : SmoothChartAtlas K M E A c) (X : FieldFamily K M E A c)
+    (hX : IsVectorField K M E A c X) (b : A) (m : M) (l : (domainOf (c b)) m) (n : HasFormNear K M E A c X m)
+    : HasFieldForm K M E A c X b (part M (domainOf (c b)) m l) :=
+  (exists_elim
+    (a. n. (exists_elim
+        (k. n. (exists_elim
+            (W. n. (exists_elim
+                (F. f. (exists_elim
+                    (U. i. (exists_elim
+                        (H. i. (exists_elim
+                            (D. d. (exists_elim
+                                (V. j. (exists_elim
+                                    (h. j. (exists_elim
+                                        (k'. e. (form_in_other_chart K M E A c hE X hX a b m k l U H i D (fst d) W
+                                            F
+                                            f
+                                            V
+                                            h
+                                            j
+                                            (form_value_moved irr K M E A c a m k k'
+                                              (h (coordinatesOf K M E A c b (part M (domainOf (c b)) m l)))
+                                              e)))
+                                        (((snd (snd j)) (part M (domainOf (c b)) m l)) (snd (fst j)))))
+                                    j))
+                                ((((snd (snd there)) b) a) (part M (domainOf (c b)) m l) k)))
+                            ((fst (snd i)) one)))
+                        i))
+                    ((((snd (snd there)) a) b) (part M (domainOf (c a)) m k) l)))
+                n))
+            n))
+        n))
+    n) ;
+
+End ;
+Schema field_smooth_from_charts (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K))
+  (A : type) (c(a : A) : (Chart M (normSpace K E))) (hE : (AlwaysApplies K E)) (at : (SmoothChartAtlas K M E A c))
+  (X : (FieldFamily K M E A c)) (hX : (IsVectorField K M E A c X))
+  (near : (Forall (m : M) -> (HasFormNear K M E A c X m))) : (IsSmoothField K M E A c X) :=
   (fn (b : A) => (fn (s : (Part M (domainOf (c b)))) => (field_smooth_at irr K M E A c hE at X hX b (fst s) (snd s) (near (fst s))))) ;
