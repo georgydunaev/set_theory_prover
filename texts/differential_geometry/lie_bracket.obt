@@ -50,14 +50,6 @@ Schema bracket_skew (E : NormedSpace K) (X : Fun K E E) (A : MapField K E E E) (
 
 End ;
 
-Section (G : AbelianGroup) ;
-open group_signs G ;
-
-Schema split_difference (a a' b b' : E) : a + a' - (b + b') = a - b + (a' - b') :=
-  calc a + a' - (b + b') = a - b + (a' - b') by algebra ;
-
-End ;
-
 Section (K : OrderedField) ;
 open normed_signs K ;
 
@@ -79,7 +71,7 @@ Schema bracket_adds (E : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E E) (A : 
         by (same_minus K E ((B x) (X x) +_E (C x) (X x)) ((A x) (Y x +_E Z x)) ((A x) (Y x) +_E (A x) (Z x))
           (((fst (field_linear K E E W X A a x i)) (Y x)) (Z x)))
     =_E (bracketOf K E X A Y B) x +_E (bracketOf K E X A Z C) x
-        by split_difference (vecs E) ((B x) (X x)) ((C x) (X x)) ((A x) (Y x)) ((A x) (Z x)) ;
+        by group_sum_sub (vecs E) ((B x) (X x)) ((C x) (X x)) ((A x) (Y x)) ((A x) (Z x)) ;
 
 # The derivative of the field r Y, for a function r with the derivative S and a field Y with the derivative B: at x the map u to (S x u) Y(x) + r(x) (B
 # x u).

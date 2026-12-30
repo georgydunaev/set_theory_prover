@@ -115,29 +115,29 @@ open normed_signs K ;
 Schema lipschitz_in_ball (E F : NormedSpace K) (complete : SupremumLaw K) (W : Sets (Vec E)) (f : Fun K E F)
     (D : MapField K E E F) (d : IsDerivativeField K E F W f D) (a : Vec E) (w : W a) (r : Scalar) (p : 0 < r)
     (g : GoodBall K E F W D a 1 r) (B : Scalar) (B0 : 0 < B) (b : BoundedBy K E F (D a) B)
-    : LipschitzBall K E F W f D a (quarterOf K r) (oneMore K B) :=
+    : LipschitzBall K E F W f D a (fquarter K r) (oneMore K B) :=
   (both
-    (Both (0 < quarterOf K r) (0 < oneMore K B))
+    (Both (0 < fquarter K r) (0 < oneMore K B))
     (Both
-      (Within (Vec E) (normBall K E a (quarterOf K r)) W)
+      (Within (Vec E) (normBall K E a (fquarter K r)) W)
       (Both
-        (LipschitzOn K E F f (normBall K E a (quarterOf K r)) (oneMore K B))
-        (Forall (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) -> BoundedBy K E F (D x) (oneMore K B))))
-    (both (0 < quarterOf K r) (0 < oneMore K B) (quarter_pos K r p) (one_more_pos K B B0))
+        (LipschitzOn K E F f (normBall K E a (fquarter K r)) (oneMore K B))
+        (Forall (x : Vec E) (n : (normBall K E a (fquarter K r)) x) -> BoundedBy K E F (D x) (oneMore K B))))
+    (both (0 < fquarter K r) (0 < oneMore K B) (quarter_pos K r p) (one_more_pos K B B0))
     (both
-      (Within (Vec E) (normBall K E a (quarterOf K r)) W)
+      (Within (Vec E) (normBall K E a (fquarter K r)) W)
       (Both
-        (LipschitzOn K E F f (normBall K E a (quarterOf K r)) (oneMore K B))
-        (Forall (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) -> BoundedBy K E F (D x) (oneMore K B)))
-      (fn (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) =>
+        (LipschitzOn K E F f (normBall K E a (fquarter K r)) (oneMore K B))
+        (Forall (x : Vec E) (n : (normBall K E a (fquarter K r)) x) -> BoundedBy K E F (D x) (oneMore K B)))
+      (fn (x : Vec E) (n : (normBall K E a (fquarter K r)) x) =>
         ((fst g) x) (((smaller_ball K E a r p) x) n))
       (both
-        (LipschitzOn K E F f (normBall K E a (quarterOf K r)) (oneMore K B))
-        (Forall (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) -> BoundedBy K E F (D x) (oneMore K B))
-        (fn (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) (y : Vec E) (m : (normBall K E a (quarterOf K r)) y) =>
+        (LipschitzOn K E F f (normBall K E a (fquarter K r)) (oneMore K B))
+        (Forall (x : Vec E) (n : (normBall K E a (fquarter K r)) x) -> BoundedBy K E F (D x) (oneMore K B))
+        (fn (x : Vec E) (n : (normBall K E a (fquarter K r)) x) (y : Vec E) (m : (normBall K E a (fquarter K r)) y) =>
           (near_map_below K E F (D a) B b (x -_E y) (f x -_F f y)
             (((((nearly_linear_in_ball em K E F complete W f D d a w 1 (fzero_lt_one K) r p g) y) m) x) n)))
-        (fn (x : Vec E) (n : (normBall K E a (quarterOf K r)) x) (v : Vec E) =>
+        (fn (x : Vec E) (n : (normBall K E a (fquarter K r)) x) (v : Vec E) =>
           (near_map_below K E F (D a) B b v ((D x) v)
             ((snd
                (((near_invertible_in_ball K E F W D
@@ -175,9 +175,9 @@ Schema lipschitz_near (E F : NormedSpace K) (complete : SupremumLaw K) (u : Alwa
     (B. b. (exists_elim
         (r. g. (exists_intro
             (r. (Exists (L : Scalar) * LipschitzBall K E F W f D a r L))
-            (quarterOf K r)
+            (fquarter K r)
             (exists_intro
-              (L. LipschitzBall K E F W f D a (quarterOf K r) L)
+              (L. LipschitzBall K E F W f D a (fquarter K r) L)
               (oneMore K B)
               (lipschitz_in_ball em K E F complete W f D d a w r (fst g) (snd g) B (fst b) (snd b)))))
         (good_ball_exists K E F W o a w D
@@ -309,7 +309,7 @@ Schema quadratic_where_apart (E F : NormedSpace K) (complete : SupremumLaw K) (W
     (D : MapField K E E F) (d : IsDerivativeField K E F W f D) (a : Vec E) (s : Scalar) (p : 0 < s)
     (h : Within (Vec E) (normBall K E a s) W) (q : Scalar) (q0 : 0 < q)
     (c : (Forall (x : Vec E) (n : (normBall K E a s) x) (y : Vec E) (m : (normBall K E a s) y) -> BoundedBy K E F (mapDifference K E F (D x) (D y)) (q * |x -_E y|_E)))
-    (x : Vec E) (n : (normBall K E a (quarterOf K s)) x) (y : Vec E) (m : (normBall K E a (quarterOf K s)) y)
+    (x : Vec E) (n : (normBall K E a (fquarter K s)) x) (y : Vec E) (m : (normBall K E a (fquarter K s)) y)
     (e : 0 < |y -_E x|_E) : RemainderAt K E F f x (D x) (twice K q * |y -_E x|_E) y :=
   (mean_value em K E F complete f (D x)
     (fst (fst ((d x) ((h x) (((smaller_ball K E a s p) x) n)))))
@@ -379,7 +379,7 @@ Schema quadratic_in_ball (E F : NormedSpace K) (complete : SupremumLaw K) (W : S
     (D : MapField K E E F) (d : IsDerivativeField K E F W f D) (a : Vec E) (s : Scalar) (p : 0 < s)
     (h : Within (Vec E) (normBall K E a s) W) (q : Scalar) (q0 : 0 < q)
     (c : (Forall (x : Vec E) (n : (normBall K E a s) x) (y : Vec E) (m : (normBall K E a s) y) -> BoundedBy K E F (mapDifference K E F (D x) (D y)) (q * |x -_E y|_E)))
-    (x : Vec E) (n : (normBall K E a (quarterOf K s)) x) (y : Vec E) (m : (normBall K E a (quarterOf K s)) y)
+    (x : Vec E) (n : (normBall K E a (fquarter K s)) x) (y : Vec E) (m : (normBall K E a (fquarter K s)) y)
     : |remainder K E F f x (D x) y|_F <= twice K q * (|y -_E x|_E * |y -_E x|_E) :=
   (or_elim (|y -_E x|_E <= 0) (0 < |y -_E x|_E)
     (|remainder K E F f x (D x) y|_F <= twice K q * (|y -_E x|_E * |y -_E x|_E))
@@ -449,18 +449,18 @@ Schema quadratic_from_ball (E : NormedSpace K) (complete : SupremumLaw K) (W : S
     : HasQuadraticBall K E F D a :=
   (exists_intro
     (s. (Exists (Q : Scalar) * QuadraticBall K E F D a s Q))
-    (quarterOf K (half * r))
+    (fquarter K (half * r))
     (exists_intro
-      (Q. QuadraticBall K E F D a (quarterOf K (half * r)) Q)
+      (Q. QuadraticBall K E F D a (fquarter K (half * r)) Q)
       (twice K (fieldRate K r L))
-      (both (0 < quarterOf K (half * r))
+      (both (0 < fquarter K (half * r))
         (Both (0 <= twice K (fieldRate K r L))
-          (QuadraticOn K E F D (normBall K E a (quarterOf K (half * r))) (twice K (fieldRate K r L))))
+          (QuadraticOn K E F D (normBall K E a (fquarter K (half * r))) (twice K (fieldRate K r L))))
         (quarter_pos K (half * r) (fhalf_of_pos K r p))
         (both (0 <= twice K (fieldRate K r L))
-          (QuadraticOn K E F D (normBall K E a (quarterOf K (half * r))) (twice K (fieldRate K r L)))
+          (QuadraticOn K E F D (normBall K E a (fquarter K (half * r))) (twice K (fieldRate K r L)))
           (fst (fdouble_pos K (fieldRate K r L) (field_rate_pos K r p L L0)))
-          (fn (x : Vec E) (n : (normBall K E a (quarterOf K (half * r))) x) (y : Vec E) (m : (normBall K E a (quarterOf K (half * r))) y) =>
+          (fn (x : Vec E) (n : (normBall K E a (fquarter K (half * r))) x) (y : Vec E) (m : (normBall K E a (fquarter K (half * r))) y) =>
             (quadratic_in_ball em K E E complete W F D d a (half * r) (fhalf_of_pos K r p) h
               (fieldRate K r L)
               (field_rate_pos K r p L L0)

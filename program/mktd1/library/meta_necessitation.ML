@@ -14,6 +14,7 @@ val def_meta_conecessitation_cert : PedestalDefinitions.def_cert =
       body = fn [gGamma, gphi] =>
         let
           val localctx = EVar gGamma
+          val empctx = Ctx_EQuote (XCtx [])
           val inner_stmt =
             EInject (HP (TpHolds (
               EInject (HA (ApStmt (EInject (HI IpFau), localctx, EVar gphi))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)

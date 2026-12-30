@@ -124,7 +124,7 @@ Schema normal_spans : OneNormal K H E Q f D g N :=
   (fn (x : Vec H) (i : Q x) (n : Vec E) (z : IsNormal K H E f D g x n) =>
     (exists_intro (m. n =_E m \Scaling_E N x)
       (((g (f x)) n) (N x) * inv (((g (f x)) (N x)) (N x)))
-      (equal_of_difference (vecs E) n
+      (group_sub_zero (vecs E) n
         (((g (f x)) n) (N x) * inv (((g (f x)) (N x)) (N x)) \Scaling_E N x)
         (orthogonal_is_zero K H E Q W f D DD p g m N nor ker nz x i
           (n -_E ((g (f x)) n) (N x) * inv (((g (f x)) (N x)) (N x)) \Scaling_E N x)
@@ -146,7 +146,7 @@ Schema normal_spans : OneNormal K H E Q f D g N :=
             n))))) ;
 Schema normal_separates (j : Immersed K H E Q D) : FormSeparates K H Q (inducedForm K H E f D g) :=
   (fn (x : Vec H) (i : Q x) (a b : Vec H) (e : (Forall (w : Vec H) -> (((inducedForm K H E f D g) x) a) w = (((inducedForm K H E f D g) x) b) w)) =>
-    (equal_of_difference (vecs H) a b
+    (group_sub_zero (vecs H) a b
       ((((j x) i) (gsub (vecs H) a b))
         (orthogonal_is_zero K H E Q W f D DD p g m N nor ker nz x i ((D x) (gsub (vecs H) a b))
           (fn (u : Vec H) =>

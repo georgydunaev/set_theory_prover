@@ -37,23 +37,23 @@ Schema velocity_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec 
         k))) ;
 Schema geodesic_smooth_in (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (h : IsConnectionMap K E W G) (c c' : Path K E) (a b : Scalar)
-    (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) : SmoothIn K E W (openInterval K a b) c c' :=
+    (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) : SmoothIn K E W (interval K a b) c c' :=
   (both
-    (Both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (openInterval K a b)))
+    (Both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b)))
     (Both
       (Both
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c)
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c'))
-      (Forall (u : Scalar) (i : (openInterval K a b) u) -> W (c u)))
-    (both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (openInterval K a b)) o (interval_is_open K a b))
+        (IsSmooth K (fieldNormed K) E (interval K a b) c)
+        (IsSmooth K (fieldNormed K) E (interval K a b) c'))
+      (Forall (u : Scalar) (i : (interval K a b) u) -> W (c u)))
+    (both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) (interval K a b)) o (interval_is_open K a b))
     (both
       (Both
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c)
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c'))
-      (Forall (u : Scalar) (i : (openInterval K a b) u) -> W (c u))
+        (IsSmooth K (fieldNormed K) E (interval K a b) c)
+        (IsSmooth K (fieldNormed K) E (interval K a b) c'))
+      (Forall (u : Scalar) (i : (interval K a b) u) -> W (c u))
       (both
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c)
-        (IsSmooth K (fieldNormed K) E (openInterval K a b) c')
+        (IsSmooth K (fieldNormed K) E (interval K a b) c)
+        (IsSmooth K (fieldNormed K) E (interval K a b) c')
         (geodesic_smooth K E hE W (acceleration K E G)
           (acceleration_smooth K E (snd (snd hE)) W o G h)
           c
@@ -61,9 +61,9 @@ Schema geodesic_smooth_in (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (V
           a
           b
           g0
-          (openInterval K a b)
+          (interval K a b)
           (interval_is_open K a b)
-          (fn (u : Scalar) (i : (openInterval K a b) u) => i))
+          (fn (u : Scalar) (i : (interval K a b) u) => i))
         (velocity_smooth K E hE W (acceleration K E G)
           (acceleration_smooth K E (snd (snd hE)) W o G h)
           c
@@ -71,14 +71,14 @@ Schema geodesic_smooth_in (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (V
           a
           b
           g0
-          (openInterval K a b)
+          (interval K a b)
           (interval_is_open K a b)
-          (fn (u : Scalar) (i : (openInterval K a b) u) => i)))
-      (fn (u : Scalar) (i : (openInterval K a b) u) => fst (((g0 u) (fst i)) (snd i))))) ;
+          (fn (u : Scalar) (i : (interval K a b) u) => i)))
+      (fn (u : Scalar) (i : (interval K a b) u) => fst (((g0 u) (fst i)) (snd i))))) ;
 
 # ---- the setting ----
 
-Schema unit_times_inside (a b : Scalar) (a0 : a < 0) (b1 : 1 < b) : TimesInside K (openInterval K a b) 0 1 :=
+Schema unit_times_inside (a b : Scalar) (a0 : a < 0) (b1 : 1 < b) : TimesInside K (interval K a b) 0 1 :=
   (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) =>
     both (a < u) (u < b) (flt_le_trans K a 0 u a0 i) (fle_lt_trans K u 1 b j b1)) ;
 Schema geodesic_parallel_within (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (c c' : Path K E)
@@ -130,7 +130,7 @@ Schema ray_field_product (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0
     : ((g (c u)) (J u)) (c' u) = u * ((g (c 0)) (P 0)) (c' 0) :=
   calc ((g (c u)) (J u)) (c' u)
     = (fn (t : Scalar) => ((g (c t)) (J t)) (c' t)) 0 + (u - 0) * (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) 0
-        by (jacobi_part_line em K E hE complete W (openInterval K a b) c c'
+        by (jacobi_part_line em K E hE complete W (interval K a b) c c'
           (geodesic_smooth_in K E hE W o G h c c' a b g0)
           G
           GG
@@ -140,7 +140,7 @@ Schema ray_field_product (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0
           0
           1
           (unit_times_inside K a b a0 b1)
-          (fn (u : Scalar) (i : (openInterval K a b) u) => fst (snd (((g0 u) (fst i)) (snd i))))
+          (fn (u : Scalar) (i : (interval K a b) u) => fst (snd (((g0 u) (fst i)) (snd i))))
           (geodesic_parallel_within K E W G c c' a b g0 a0 b1)
           g
           lc
@@ -209,7 +209,7 @@ Schema gauss_product (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E
                   lc)
             = ((g (c 0)) w) (c' 0)          by eq_map (Vec E) Scalar (z. ((g (c 0)) z) (c' 0)) (P 0) w (snd (fst q))))
         h1))
-    (jacobi_exists em K E hE complete W (openInterval K a b) c c'
+    (jacobi_exists em K E hE complete W (interval K a b) c c'
       (geodesic_smooth_in K E hE W o G h c c' a b g0)
       G
       GG
@@ -245,7 +245,7 @@ Schema gauss_along : L (c' 0) =_E c' u :=
           by (gauss_slope em K E complete hE B uc W o G h GG d tf c c' a b g0 a0 b1 xp ie sx u u0 u1 L dL
             (fn (t : Scalar) => (0 + t * 1) \Scaling_E c' t)
             (fn (t : Scalar) => 1 \Scaling_E c' t)
-            (jacobi_tangential K E hE complete W (openInterval K a b) c c'
+            (jacobi_tangential K E hE complete W (interval K a b) c c'
               (geodesic_smooth_in K E hE W o G h c c' a b g0)
               G
               GG

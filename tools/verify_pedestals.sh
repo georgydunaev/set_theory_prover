@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # set_theory_prover/tools/verify_pedestals.sh -- one-command pedestal verification (GitLab #8082).
 #
-# The local GitLab server has no CI runners, so this script is the gate to run before
+# GitHub runs only the small checks of tools/changed_checks.py, so this script is the gate to run before
 # merging pedestal changes (--changed) or regenerating obeliskproofassistant.github.io/generated/.
 #
 #   bash tools/verify_pedestals.sh --changed   # before a merge: only the steps that read a changed file
@@ -297,11 +297,11 @@ step "4m. exporter certificate integration regressions" &&
 if python3 -B -m unittest discover -v -s "${REPO}/tests" -p test_export_pedestal_gate.py > "${TMP}/export.log" 2>&1; then ok "${TMP}/export.log"
 else bad "${TMP}/export.log"; fi
 
-slice "4n. immutable ordinary definition certificates (slice q)" 90 2000 tests/sml_slices/slice_q_frozen_definitions.ML
+slice "4n. immutable ordinary definition certificates, two threads (slice q)" 90 2000 tests/sml_slices/slice_q_frozen_definitions.ML
 slice "4o. MKTD3 simultaneous definition instantiation (slice r)" 60 1500 tests/sml_slices/slice_r_mktd3_instantiation.ML
-slice "4p. MKTD3 class membership sethood guards (slice s)" 60 1500 tests/sml_slices/slice_s_mktd3_membership_guards.ML
+slice "4p. MKTD3 class membership sethood guards (slice s, GitHub #316)" 60 1500 tests/sml_slices/slice_s_mktd3_membership_guards.ML
 slice "4q. MKTD1A membership definition guards (slice u)" 90 2000 tests/sml_slices/slice_u_membership_definitions.ML
-slice "4r. immutable pedestal equality (slice v)" 90 2000 tests/sml_slices/slice_v_pedestal_equality.ML
+slice "4r. pedestal equality by structure (slice v)" 90 2000 tests/sml_slices/slice_v_pedestal_equality.ML
 
 step "4s. Peano report provenance and downloadable SML bundle" &&
 if python3 -B -m unittest discover -v -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok "${TMP}/peano.log"; else bad "${TMP}/peano.log"; fi
@@ -325,7 +325,7 @@ slice "4ab2. MKTD3 W-types: formation, sup, wrec and its computation (slice ak, 
 slice "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)" 90 1500 tests/sml_slices/slice_ao_small_types.ML
 slice "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)" 90 1500 tests/sml_slices/slice_ap_strict_mktd2.ML
 slice "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)" 90 1500 tests/sml_slices/slice_aq_mktd3_definitions.ML
-slice "4ab7. MKTD3 signatures, levels of propositions, uniqueness of pairs, large types as values (slice as, GitHub #206 to #213)" 90 1500 tests/sml_slices/slice_as_mktd3_signatures.ML
+slice "4ab7. MKTD3 signatures, levels of propositions, uniqueness of pairs, large types as values, two threads (slice as, GitHub #206 to #213, #317)" 90 1500 tests/sml_slices/slice_as_mktd3_signatures.ML
 
 slice "4ac. ODL modules and arithmetic compiler bootstrap (slice af)" 90 1500 tests/sml_slices/slice_af_odl_bootstrap.ML
 slice "4ad. full normalization, bounded conversion and witness inspection (slice ag)" 90 1500 tests/sml_slices/slice_ag_mktd3_normalization.ML
@@ -392,12 +392,12 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
 # lists, counts). Fast ones run here; slow ones in step 7 (--full).
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
-FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
+FAST_TESTS="test_book_citations test_formula_names test_linked_comments test_program_layout test_shared_names test_pedestals_decoupled test_entry_numbers test_file_syntaxes test_codec test_pedestal_ml test_open_references test_nbgt_pedestal test_mktds_pedestal test_base_pedestal test_odl_compiler test_cakeml_compatibility test_cakeml_subset test_polyml test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_nbg_advanced_programs
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
-  test_run_ml_safe test_skipped_tests test_cost_page test_soundness_audit test_step_memory test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_skipped_tests test_cost_page test_soundness_audit test_step_memory test_changed_checks test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_theory_notation test_defining_axioms test_outline_pdfs test_outline_parts test_outline_order test_library_outlines test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_base_checker test_mktd3_checker test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile

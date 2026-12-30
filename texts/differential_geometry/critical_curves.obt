@@ -26,7 +26,7 @@ abbrevTerm bump (a b : Scalar) : Path K (fieldNormed K) :=
       (constantMap K (fieldNormed K) (fieldNormed K) (-a)))
     (mapSum K (fieldNormed K) (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1)))) ;
+      (multiplyBy K (fieldNormed K) (-1)))) ;
 Schema bump_is (a b t : Scalar) : (bump K a b) t = (t - a) * (b - t) :=
   (transport Scalar (z. z = (t - a) * (b - t)) ((bump K a b) t) ((bump K a b) t) (refl ((bump K a b) t))
     (calc (t + (-a)) * (b + (-1) * t) = (t + (-a)) * (b + (-t)) by algebra)) ;
@@ -36,7 +36,7 @@ Schema bump_smooth (a b : Scalar) (T : Sets Scalar) : IsSmooth K (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) (-a)))
     (mapSum K (fieldNormed K) (fieldNormed K)
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1)))
+      (multiplyBy K (fieldNormed K) (-1)))
     (smooth_sum K (fieldNormed K) (fieldNormed K) T (identityMap K (fieldNormed K))
       (constantMap K (fieldNormed K) (fieldNormed K) (-a))
       (smooth_linear K (fieldNormed K) (fieldNormed K) T (identityMap K (fieldNormed K))
@@ -44,12 +44,12 @@ Schema bump_smooth (a b : Scalar) (T : Sets Scalar) : IsSmooth K (fieldNormed K)
       (smooth_constant K (fieldNormed K) (fieldNormed K) T (-a)))
     (smooth_sum K (fieldNormed K) (fieldNormed K) T
       (constantMap K (fieldNormed K) (fieldNormed K) b)
-      (homothety K (fieldNormed K) (-1))
+      (multiplyBy K (fieldNormed K) (-1))
       (smooth_constant K (fieldNormed K) (fieldNormed K) T b)
-      (smooth_linear K (fieldNormed K) (fieldNormed K) T (homothety K (fieldNormed K) (-1))
+      (smooth_linear K (fieldNormed K) (fieldNormed K) T (multiplyBy K (fieldNormed K) (-1))
         (both
-          (IsLinear K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) (-1)))
-          (Bounded K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) (-1)))
+          (IsLinear K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-1)))
+          (Bounded K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-1)))
           (homothety_linear K (fieldNormed K) (-1))
           (homothety_bounded K (fieldNormed K) (-1)))))) ;
 Schema bump_start (a b : Scalar) : (bump K a b) a = 0 :=
@@ -135,11 +135,6 @@ abbrevFm IsCritical (H E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : V
     (p : (Pi (r u : Scalar) -> Vec H)) (dt : Vec H) (c : Path K E) (a b : Scalar) :=
   (Forall (Q : Sets (Vec H)) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 a b) (st : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> C ((p 0) t) =_E c t)) (fx : EndsStay K H E C p 0 a b) (En : Path K (fieldNormed K)) (e : EnergiesOf K H E C D g p dt 0 a b En) ->
     HasSlopeAt K (fieldNormed K) En 0 0) ;
-Schema halves_same (x y : Scalar) (h : x + x = y + y) : x = y :=
-  calc x
-    = half * (x + x)  by sym fhalf_double K x
-    = half * (y + y)  by eq_map (el Group) (el Group) (z. half * z) (x + x) (y + y) h at half * (x + x)
-    = y               by fhalf_double K y ;
 
 # The relation R between y and e where N(y) holds, and e = 0 where N(y) does not hold. So a function that is given only for y in N becomes a function of
 # all numbers.
@@ -238,7 +233,7 @@ Schema energy_function (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Fi
             IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e)
           (snd x)
           (fn (y e e' : Scalar) (q : ((fn (y e : Scalar) => IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y) e) (q' : ((fn (y e : Scalar) => IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y) e') =>
-            (halves_same K e' e
+            (fdouble_cancel K e' e
               (integral_unique em K complete
                 (fn (t : Scalar) => ((g (C ((p y) t))) ((D ((p y) t)) dt)) ((D ((p y) t)) dt))
                 a
@@ -619,7 +614,6 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- the theorem ----
-Schema not_zero_pos (x : Scalar) (h : 0 < x) : x ≠ 0 := (fn (e : x = 0) => (snd h) (eq_sym Scalar x 0 e)) ;
 
 End ;
 
@@ -642,7 +636,7 @@ Schema tested_direction (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fin
             (((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
             (fmul_zero K ((bump K a b) t)
               (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
-              (not_zero_pos K ((bump K a b) t) (bump_pos K a b t i j))
+              (fpos_ne_zero K ((bump K a b) t) (bump_pos K a b t i j))
               (calc (bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
                 = (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) t
                     by sym (pushed_square em K complete E hE T W c c1 c2 pa0 g G lc hG H hH p ds dt gr sigma tau r
@@ -692,17 +686,6 @@ Schema no_acceleration (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fini
 
 End ;
 
-Section (B : AbelianGroup) ;
-open group_signs B ;
-
-Schema solved_sum (x y : E) (h : x + y = 0) : x = -y :=
-  calc x
-    = x + y - y  by algebra
-    = 0 - y      by h
-    = -y         by gzero_left B (-y) ;
-
-End ;
-
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
@@ -738,7 +721,7 @@ Schema geodesic_if_critical (complete : SupremumLaw K) (E : NormedSpace K) (hE :
             1
             (own_slope K t)
             1)
-          (solved_sum (vecs E) (((c2 t) 1) 1)
+          (group_sum_zero (vecs E) (((c2 t) 1) 1)
             (((G (fst (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t))))
                (snd (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t))))
               (snd (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t))))

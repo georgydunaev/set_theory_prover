@@ -22,7 +22,7 @@ open normed_signs K ;
 # Example: e = 2: the number 5 becomes 2, and 1 stays 1.
 abbrevTerm cappedAt (e a : Scalar) : Scalar := -max (-a) (-e) ;
 Schema capped_low (e a : Scalar) : cappedAt K e a <= e :=
-  (fle_eq K (cappedAt K e a) (cappedAt K e a) (-(-e)) e (refl (cappedAt K e a)) (neg_neg_is K e)
+  (fle_eq K (cappedAt K e a) (cappedAt K e a) (-(-e)) e (refl (cappedAt K e a)) (double_negative K e)
     (fle_neg K (-e) (max (-a) (-e)) (fle_max_right K (-a) (-e)))) ;
 Schema capped_far (e a : Scalar) (h : e <= a) : cappedAt K e a = e :=
   calc cappedAt K e a
@@ -31,7 +31,7 @@ Schema capped_far (e a : Scalar) (h : e <= a) : cappedAt K e a = e :=
           (fle_antisym K (max (-a) (-e)) (-e)
             (fmax_le K (-a) (-e) (-e) (fle_neg K e a h) (fle_refl K (-e)))
             (fle_max_right K (-a) (-e))))
-    = e      by neg_neg_is K e ;
+    = e      by double_negative K e ;
 Schema shifted_negative (a b z : Scalar) (h : a <= b + z) : -b <= -a + z :=
   (fle_eq K (a + (-b - a)) (-b) (b + z + (-b - a)) (-a + z)
     (calc a + (-b + (-a)) = -b by algebra)
@@ -512,7 +512,7 @@ open normed_signs K ;
 
 # ---- Theorem 5.1.8 ----
 Schema capped_below (e a : Scalar) : cappedAt K e a <= a :=
-  (fle_eq K (cappedAt K e a) (cappedAt K e a) (-(-a)) a (refl (cappedAt K e a)) (neg_neg_is K a)
+  (fle_eq K (cappedAt K e a) (cappedAt K e a) (-(-a)) a (refl (cappedAt K e a)) (double_negative K a)
     (fle_neg K (-a) (max (-a) (-e)) (fle_max_left K (-a) (-e)))) ;
 Schema capped_positive (e a : Scalar) (e0 : 0 < e) (a0 : 0 < a) : 0 < cappedAt K e a :=
   (or_elim (e <= a) (a < e) (0 < cappedAt K e a)
@@ -525,7 +525,7 @@ Schema capped_positive (e a : Scalar) (e0 : 0 < e) (a0 : 0 < a) : 0 < cappedAt K
                   (fle_antisym K (max (-a) (-e)) (-a)
                     (fmax_le K (-a) (-e) (-a) (fle_refl K (-a)) (fle_neg K a e (fst l)))
                     (fle_max_left K (-a) (-e))))
-            = a      by neg_neg_is K a))
+            = a      by double_negative K a))
         a0))
     (fle_or_lt K e a)) ;
 Schema scaled_growth (D : Scalar) (D0 : 0 < D) (x y L : Scalar) (h : y <= x + D * L) : inv D * y <= inv D * x + L :=

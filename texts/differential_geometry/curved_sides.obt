@@ -8,8 +8,6 @@ open normed_signs K ;
 
 Schema isolated (a b : Scalar) : a = a + b - b :=
   calc a = a + b - b by algebra ;
-Schema isolated_right (a b : Scalar) : b = a + b - a :=
-  calc b = a + b - a by algebra ;
 Schema circle_of_sum (kap cb cc sc w : Scalar)
     : (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) + kap * ((sc * cb - cc * w) * (sc * cb - cc * w)) = (cc * cc + kap * (sc * sc)) * (cb * cb + kap * (w * w)) :=
   calc (cc * cb + kap * (sc * w)) * (cc * cb + kap * (sc * w)) + kap * ((sc * cb - cc * w) * (sc * cb - cc * w))
@@ -35,7 +33,7 @@ Schema curved_scaled (kap ca sa cb sb cc sc w : Scalar) (ea : ca * ca + kap * (s
     : kap * (sa * sa) = kap * ((sc * cb - cc * w) * (sc * cb - cc * w) + (sb * sb - w * w)) :=
   calc kap * (sa * sa)
     = ca * ca + kap * (sa * sa) - ca * ca
-        by isolated_right K (ca * ca) (kap * (sa * sa))
+        by sum_minus_first K (ca * ca) (kap * (sa * sa))
     = cb * cb + kap * (sb * sb) - ca * ca
         by (calc ca * ca + kap * (sa * sa)
           = 1                          by ea

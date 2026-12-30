@@ -375,6 +375,10 @@ Schema fhalf_double (x : F) : half * (x + x) = x :=
     = half * (1 + 1) * x  by algebra
     = 1 * x                 by finv_left K (1 + 1) (fpos_ne_zero K (1 + 1) (ftwo_pos K))
     = x                     by rone_left R x ;
+# x + x <= y + y gives x <= y
+Schema fdouble_le_cancel (a b : F) (h : a + a <= b + b) : a <= b :=
+  (fle_eq K (half * (a + a)) a (half * (b + b)) b (fhalf_double K a) (fhalf_double K b)
+    (fmul_le K (a + a) (b + b) half (fst (fhalf_pos K)) h)) ;
 
 # x/2 + x/2 = x
 Schema fhalf_sum (x : F) : half * x + half * x = x :=

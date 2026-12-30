@@ -268,18 +268,6 @@ abbrevFm IsPairSolution (E : NormedSpace K) (A B : TimeMaps K E) (J P : Path K E
 # Counterexample: The same T with a = 0.
 abbrevFm TimesInside (T : Sets Scalar) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> T u) ;
-Schema later_than (b e : Scalar) (h : 0 < e) : b < b + e :=
-  (fle_lt_trans K b (b + 0) (b + e)
-    (fle_eq K (gadd Group b (gzero Group)) b (b + 0) (b + 0) (group_zero_right Group b) (refl (b + 0))
-      (fle_refl K (b + 0)))
-    (flt_add_left K 0 e b h)) ;
-Schema earlier_than (b e : Scalar) (h : 0 < e) : b - e < b :=
-  (flt_le_trans K (b - e) (b - e + e) b (later_than K (b - e) e h)
-    (fle_eq K b (b - e + e) b b
-      (eq_sym Scalar (b + (-e) + e) b
-        (calc b + (-e) + e = b by algebra))
-      (refl b)
-      (fle_refl K b))) ;
 Schema apart_after (b h u : Scalar) (j : b <= u) (l : u <= b + h) : |u - b| <= h :=
   (fle_eq K (u - b) (|u - b|) h h
     (eq_sym Scalar (|u - b|) (u - b) (fabs_of_nonneg K (u - b) (fsub_nonneg K b u j)))
@@ -304,7 +292,7 @@ Schema later_time (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T) (b : Sc
         (b + half * e)
         (both (b < b + half * e)
           (Forall (u : Scalar) (j : b <= u) (l : u <= b + half * e) -> T u)
-          (later_than K b (half * e) (fhalf_of_pos K e (fst h)))
+          (fabove K b (half * e) (fhalf_of_pos K e (fst h)))
           (fn (u : Scalar) (j : b <= u) (l : u <= b + half * e) =>
             (((snd h) u)
               (fle_lt_trans K
@@ -322,7 +310,7 @@ Schema earlier_time (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T) (b : 
         (b - half * e)
         (both (b - half * e < b)
           (Forall (u : Scalar) (j : b - half * e <= u) (l : u <= b) -> T u)
-          (earlier_than K b (half * e) (fhalf_of_pos K e (fst h)))
+          (fbelow K b (half * e) (fhalf_of_pos K e (fst h)))
           (fn (u : Scalar) (j : b - half * e <= u) (l : u <= b) =>
             (((snd h) u)
               (fle_lt_trans K

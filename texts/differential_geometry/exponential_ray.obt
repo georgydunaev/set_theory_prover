@@ -34,7 +34,7 @@ Schema run_is_geodesic (E : NormedSpace K) (W : Sets (Vec E)) (A : Fun K (normed
     (run_is_curve K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) (vpair K E E x y') q Z C N r)) ;
 Schema rescaled_inside (E : NormedSpace K) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E)
     (s : IsSpray K E W A) (X V : Path K E) (g : IsGeodesic K E W A X V 0 1) (n u : Scalar)
-    (m : (openInterval K 0 1) (n * u))
+    (m : (interval K 0 1) (n * u))
     : Both (HasSlopeAt K E (rescaled K E X n) u ((rescaledVelocity K E V n) u)) (HasSlopeAt K E (rescaledVelocity K E V n) u (A (vpair K E E ((rescaled K E X n) u) ((rescaledVelocity K E V n) u)))) :=
   (rescaled_at K E W A s X V n u (X (n * u)) (fst (((g (n * u)) (fst m)) (snd m))) (V (n * u))
     (fst (snd (((g (n * u)) (fst m)) (snd m))))
@@ -49,13 +49,13 @@ abbrevTerm rayPath (E : NormedSpace K) (e : Fun K E E) (y : Vec E) : Path K E :=
 
 # The times r with 0 < n r < 1.
 # Example: n = 1/2: the times between 0 and 2.
-abbrevTerm factorTimes (n : Scalar) : Sets Scalar := (fn (r : Scalar) => (openInterval K 0 1) (n * r)) ;
+abbrevTerm factorTimes (n : Scalar) : Sets Scalar := (fn (r : Scalar) => (interval K 0 1) (n * r)) ;
 Schema factor_times_open (n : Scalar) : IsNormOpen K (fieldNormed K) (factorTimes K n) :=
-  (preimage_is_open K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) n)
-    (linear_continuous K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) n)
+  (preimage_is_open K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) n)
+    (linear_continuous K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) n)
       (fst (homothety_bounded_linear K (fieldNormed K) n))
       (snd (homothety_bounded_linear K (fieldNormed K) n)))
-    (openInterval K 0 1)
+    (interval K 0 1)
     (interval_is_open K 0 1)) ;
 Schema ray_factor (E : NormedSpace K) (y y' : Vec E) (n : Scalar) (ey : y =_E n \Scaling_E y') (r : Scalar)
     : n * r \Scaling_E y' =_E r \Scaling_E y :=
@@ -200,7 +200,7 @@ Schema ray_second_away (E : NormedSpace K) (complete : SupremumLaw K) (W : Sets 
     (u : Scalar) (a : Vec E) (ha : HasSlopeAt K E D u a) (m : (ExpSet K E W A x) (u \Scaling_E y)) (n : u ≠ 0)
     : a =_E A (vpair K E E ((rayPath K E e y) u) (D u)) :=
   (exists_elim
-    (c. g. ((fn (p : 0 < 1 + c) => (fn (one : inv (1 + c) * (1 + c) = 1) => (fn (f : inv (1 + c) = inv (1 + c) * inv u * u) => exists_elim (q. l. exists_elim (Z. l1. exists_elim (C. l2. exists_elim (N. r. ray_second_run em K E complete W A tame s x ((1 + c) \Scaling_E (u \Scaling_E y)) q Z C N r e i y (inv (1 + c) * inv u) (factor_undone K E (inv (1 + c)) (1 + c) (inv u) u one (finv_left K u n) y) D hD u a ha (transport Scalar (z. (openInterval K 0 1) z) (inv (1 + c)) (inv (1 + c) * inv u * u) f (both (0 < inv (1 + c)) (inv (1 + c) < 1) (finv_pos K (1 + c) p) (part_below_one K (inv (1 + c)) c (finv_pos K (1 + c) p) (fst g) one)))) l2) l1) l) (snd g)) (eq_sym Scalar (inv (1 + c) * inv u * u) (inv (1 + c)) (calc inv (1 + c) * inv u * u = inv (1 + c) * (inv u * u) by rmul_assoc Ring (inv (1 + c)) (inv u) u = inv (1 + c) * 1 by eq_map (el Group) (el Group) (z. inv (1 + c) * z) (inv u * u) 1 (finv_left K u n) at inv (1 + c) * (inv u * u) = inv (1 + c) by ring_one_right Ring (inv (1 + c))))) (finv_left K (1 + c) (fpos_ne_zero K (1 + c) p)))
+    (c. g. ((fn (p : 0 < 1 + c) => (fn (one : inv (1 + c) * (1 + c) = 1) => (fn (f : inv (1 + c) = inv (1 + c) * inv u * u) => exists_elim (q. l. exists_elim (Z. l1. exists_elim (C. l2. exists_elim (N. r. ray_second_run em K E complete W A tame s x ((1 + c) \Scaling_E (u \Scaling_E y)) q Z C N r e i y (inv (1 + c) * inv u) (factor_undone K E (inv (1 + c)) (1 + c) (inv u) u one (finv_left K u n) y) D hD u a ha (transport Scalar (z. (interval K 0 1) z) (inv (1 + c)) (inv (1 + c) * inv u * u) f (both (0 < inv (1 + c)) (inv (1 + c) < 1) (finv_pos K (1 + c) p) (part_below_one K (inv (1 + c)) c (finv_pos K (1 + c) p) (fst g) one)))) l2) l1) l) (snd g)) (eq_sym Scalar (inv (1 + c) * inv u * u) (inv (1 + c)) (calc inv (1 + c) * inv u * u = inv (1 + c) * (inv u * u) by rmul_assoc Ring (inv (1 + c)) (inv u) u = inv (1 + c) * 1 by eq_map (el Group) (el Group) (z. inv (1 + c) * z) (inv u * u) 1 (finv_left K u n) at inv (1 + c) * (inv u * u) = inv (1 + c) by ring_one_right Ring (inv (1 + c))))) (finv_left K (1 + c) (fpos_ne_zero K (1 + c) p)))
         (fle_lt_trans K 0 (0 + c) (1 + c)
           (fle_eq K 0 0 c (0 + c) (refl 0) (eq_sym Scalar (0 + c) c (gzero_left Group c)) (fst (fst g)))
           (flt_add K 0 1 c (fzero_lt_one K)))))
@@ -216,7 +216,7 @@ Schema zero_by_limit (E : NormedSpace K) (F : Path K E) (co : NormContinuousAt K
         (exists_elim
           (e. l. (exists_elim
               (d. l'. (exists_elim
-                  (m. g. ((fn (w : (openInterval K 0 m) (0 + half * (m - 0))) => (fn (b : norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) = 0 + half * (m - 0)) => (snd (((snd l') (0 + half * (m - 0))) (transport Scalar (z. z < d) (0 + half * (m - 0)) (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (eq_sym Scalar (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (0 + half * (m - 0)) b) (flt_le_trans K (0 + half * (m - 0)) m d (snd w) (snd (snd g)))))) (calc |F (0 + half * (m - 0)) -_E F 0|_E = | -_E F 0|_E by norm_eq K E (F (0 + half * (m - 0)) -_E F 0) (-_E F 0) (calc F (0 + half * (m - 0)) -_E F 0 =_E 0_E -_E F 0 by ((z (0 + half * (m - 0))) (((snd l) (0 + half * (m - 0))) (transport Scalar (z. z < e) (0 + half * (m - 0)) (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (eq_sym Scalar (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (0 + half * (m - 0)) b) (flt_le_trans K (0 + half * (m - 0)) m e (snd w) (fst (snd g)))))) (fn (q : 0 + half * (m - 0) = 0) => (snd (fst w)) (eq_sym Scalar (0 + half * (m - 0)) 0 q)) =_E -_E F 0 by gzero_left (vecs E) (-_E F 0)) at |F (0 + half * (m - 0)) -_E F 0|_E = |F 0|_E by norm_neg K E (F 0) at | -_E F 0|_E)) (calc norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) = |0 + half * (m - 0)| by eq_map Scalar Scalar (z. |z|) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) (0 + half * (m - 0)) (calc 0 + half * (m + (-0)) + (-0) = 0 + half * (m + (-0))  by algebra) = 0 + half * (m - 0) by fabs_of_nonneg K (0 + half * (m - 0)) (fst (fst w))))
+                  (m. g. ((fn (w : (interval K 0 m) (0 + half * (m - 0))) => (fn (b : norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) = 0 + half * (m - 0)) => (snd (((snd l') (0 + half * (m - 0))) (transport Scalar (z. z < d) (0 + half * (m - 0)) (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (eq_sym Scalar (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (0 + half * (m - 0)) b) (flt_le_trans K (0 + half * (m - 0)) m d (snd w) (snd (snd g)))))) (calc |F (0 + half * (m - 0)) -_E F 0|_E = | -_E F 0|_E by norm_eq K E (F (0 + half * (m - 0)) -_E F 0) (-_E F 0) (calc F (0 + half * (m - 0)) -_E F 0 =_E 0_E -_E F 0 by ((z (0 + half * (m - 0))) (((snd l) (0 + half * (m - 0))) (transport Scalar (z. z < e) (0 + half * (m - 0)) (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (eq_sym Scalar (norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0)) (0 + half * (m - 0)) b) (flt_le_trans K (0 + half * (m - 0)) m e (snd w) (fst (snd g)))))) (fn (q : 0 + half * (m - 0) = 0) => (snd (fst w)) (eq_sym Scalar (0 + half * (m - 0)) 0 q)) =_E -_E F 0 by gzero_left (vecs E) (-_E F 0)) at |F (0 + half * (m - 0)) -_E F 0|_E = |F 0|_E by norm_neg K E (F 0) at | -_E F 0|_E)) (calc norm (fieldNormed K) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) = |0 + half * (m - 0)| by eq_map Scalar Scalar (z. |z|) (nsub K (fieldNormed K) (0 + half * (m - 0)) 0) (0 + half * (m - 0)) (calc 0 + half * (m + (-0)) + (-0) = 0 + half * (m + (-0))  by algebra) = 0 + half * (m - 0) by fabs_of_nonneg K (0 + half * (m - 0)) (fst (fst w))))
                       (middle_inside K 0 m (fst g))))
                   (smaller_above K e d 0 (fst l) (fst l'))))
               ((co (|F 0|_E))

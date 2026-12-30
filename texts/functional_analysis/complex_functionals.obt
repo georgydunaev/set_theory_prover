@@ -582,7 +582,7 @@ open normed_signs K ;
 Schema complex_dense (complete : SupremumLaw K) (E : NormedSpace K) (zorn : ZornLaw (GraphOn K (vecs E)))
     (uc : UniqueChoice (Vec E) Scalar) (M : Scaling (ComplexGroup K) (vecs E))
     (l : ComplexScaling (ComplexNumbers K) E M) (U : (Pi (x : Vec E) -> prop))
-    (u : IsComplexSubspace K (vecs E) M U) (o : OnlyComplexZeroVanishes K E M U) : IsDense K E U :=
+    (u : IsComplexSubspace K (vecs E) M U) (o : OnlyComplexZeroVanishes K E M U) : MeetsEachBall K E U :=
   (fn (w : Vec E) (e : Scalar) (p : 0 < e) =>
     (by_contradiction em
       (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))
@@ -631,7 +631,7 @@ Schema real_part_bounded (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexSca
     (fn (x : Vec E) =>
       part_below_square K (T x) (B * |x|_E) (fmul_nonneg K B (|x|_E) B0 (norm_nonneg K E x)) ((snd b) x))) ;
 Schema complex_vanish_on_dense (M : Scaling (ComplexGroup K) (vecs E)) (l : ComplexScaling (ComplexNumbers K) E M)
-    (U : (Pi (x : Vec E) -> prop)) (h : IsDense K E U) : OnlyComplexZeroVanishes K E M U :=
+    (U : (Pi (x : Vec E) -> prop)) (h : MeetsEachBall K E U) : OnlyComplexZeroVanishes K E M U :=
   (fn (T : (Pi (x : Vec E) -> ComplexPairs K)) (B : Scalar) (B0 : 0 <= B) (b : ComplexBounded K E M T B) (z : ZeroOnSet K E U T) (x : Vec E) =>
     ((fn (o : (Forall (x : Vec E) -> re K (T x) = 0)) => eq_trans (ComplexPairs K) (T x) (cpair K (re K (T x)) (-re K (cmul K (ci K) (T x)))) (cof K 0) (eq_sym (ComplexPairs K) (cpair K (re K (T x)) (-re K (cmul K (ci K) (T x)))) (T x) (real_of_i_times K (T x))) (cpair_eq K (re K (T x)) (-re K (cmul K (ci K) (T x))) 0 0 (o x) (calc -re K (cmul K (ci K) (T x)) = -0 by (calc re K (cmul K (ci K) (T x)) = re K (T ((M (ci K)) x)) by sym same_real_part K (T ((M (ci K)) x)) (cmul K (ci K) (T x)) (((snd (fst b)) (ci K)) x) at re K (cmul K (ci K) (T x)) = 0 by o ((M (ci K)) x)) = 0 by group_neg_zero Group)))
       (((((functionals_vanish_on_dense K E U h) (realPart K (vecs E) T)) B)

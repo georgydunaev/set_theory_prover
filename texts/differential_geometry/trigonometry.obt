@@ -169,7 +169,7 @@ Schema angle_numbers (sa cb sb cc sc X Y Z y y' : Scalar) (n : sa ≠ 0) (p : sa
 # A, B, C are three points of the model space with three sides between them. (ca, sa) are the generalised cosine and sine of the length of the side from
 # B to C, (cb, sb') of the side from C to A, and (cc, sc) of the side from A to B. The unit tangent vectors are: u at A to B, u' at B to A, r at B to C,
 # r' at C to B, w' at C to A, w at A to C.
-# Example: kap = 1 and the unit sphere: A = (1, 0, 0), B = (0, 1, 0), C = (0, 0, 1). Each side is a quarter of a great circle, so each cosine is 0 and
+# Example: kap = 1 and the unit sphere: A = (1, 0, 0), B = (0, 1, 0), C = (0, 0, 1). Each side is a fquarter of a great circle, so each cosine is 0 and
 # each sine is 1; the three angles are right angles.
 abbrevFm IsTriangle (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (kap : Scalar)
     (A B C : PairOf K (fieldNormed K) F) (ca sa cb sb' cc sc : Scalar) (u u' r r' w' w : PairOf K (fieldNormed K) F) :=

@@ -262,6 +262,11 @@ Schema linear_compose (E F G : NormedSpace K) (M : Fun K F G) (L : Fun K E F) (h
 abbrevFm BoundedBy (E F : NormedSpace K) (L : Fun K E F) (C : Scalar) :=
   (Forall (x : Vec E) -> |L x|_F <= C * |x|_E) ;
 
+# C is positive, and |L(x)| <= C |x| for all x.
+# Example: L(x, y) = 2 x + 3 y from R^2 to R and C = 3.
+# Counterexample: the map L = 0 with C = 0, as C must be positive.
+abbrevFm PositiveBound (E F : NormedSpace K) (L : Fun K E F) (C : Scalar) := Both (0 < C) (BoundedBy K E F L C) ;
+
 # The map L from E to F is bounded: |L(x)| <= C |x| for all x, for some C > 0.
 # Example: L(x) = 2 x on R, with C = 2.
 # Counterexample: L(x) = x^2 on R, as x^2 <= C |x| fails for x = C + 1.

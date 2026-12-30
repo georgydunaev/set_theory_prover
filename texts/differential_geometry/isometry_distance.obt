@@ -186,23 +186,23 @@ Schema image_velocity_at (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E
     (Q0 : 0 <= Q) (L : Scalar) (L0 : 0 <= L) (qu : QuadraticOn K E F D S Q) (c c' : Path K E) (P C p q : Scalar)
     (h0 : 0 <= q - p) (ip : S (c p)) (iq : S (c q)) (l : IsLinear K E E (D (c p)))
     (bd : BoundedBy K E E (D (c p)) L) (nb : |c q -_E c p|_E <= P * (q - p)) (ve : VelocityAt K E c c' C p q)
-    : VelocityAt K E (movedCurve K E E F c) (movedAlong K E E D c c') (Q * (P * P) + L * C) p q :=
+    : VelocityAt K E (pathThrough K E E F c) (movedAlong K E E D c c') (Q * (P * P) + L * C) p q :=
   (fle_trans K
-    (|(movedCurve K E E F c) q -_E (movedCurve K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
+    (|(pathThrough K E E F c) q -_E (pathThrough K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
     (|remainder K E E F (c p) (D (c p)) (c q)|_E + |(D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p)|_E)
     ((q - p) * ((Q * (P * P) + L * C) * (q - p) + 0))
     (fle_eq K
       (|remainder K E E F (c p) (D (c p)) (c q) +_E (D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p)|_E)
-      (|(movedCurve K E E F c) q -_E (movedCurve K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
+      (|(pathThrough K E E F c) q -_E (pathThrough K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
       (|remainder K E E F (c p) (D (c p)) (c q)|_E + |(D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p)|_E)
       (|remainder K E E F (c p) (D (c p)) (c q)|_E + |(D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p)|_E)
       (eq_sym Scalar
-        (|(movedCurve K E E F c) q -_E (movedCurve K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
+        (|(pathThrough K E E F c) q -_E (pathThrough K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p|_E)
         (|remainder K E E F (c p) (D (c p)) (c q) +_E (D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p)|_E)
         (eq_map (Vec E) Scalar (z. |z|_E)
-          ((movedCurve K E E F c) q -_E (movedCurve K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p)
+          ((pathThrough K E E F c) q -_E (pathThrough K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p)
           (remainder K E E F (c p) (D (c p)) (c q) +_E (D (c p)) (c q -_E c p -_E (q - p) \Scaling_E c' p))
-          (calc (movedCurve K E E F c) q -_E (movedCurve K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p
+          (calc (pathThrough K E E F c) q -_E (pathThrough K E E F c) p -_E (q - p) \Scaling_E (movedAlong K E E D c c') p
             =_E F (c q) +_E (-_E F (c p)) +_E (-_E (D (c p)) (c q -_E c p)) +_E ((D (c p)) (c q -_E c p) +_E (-_E ((q - p) \Scaling_E (D (c p)) (c' p))))
                 by (image_error (vecs E) (F (c q)) (F (c p)) ((D (c p)) (c q -_E c p))
                   ((q - p) \Scaling_E (D (c p)) (c' p)))
@@ -248,14 +248,14 @@ Schema tame_set_velocity (E : NormedSpace K) (F : Fun K E E) (D : MapField K E E
     (lin : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> IsLinear K E E (D (c u)))) (S : Sets (Vec E))
     (s t : Scalar) (l : a <= s) (m : s <= t) (r : t <= b)
     (cs : CoversTimes K (Sets (Vec E)) (fn (S : Sets (Vec E)) (u : Scalar) => InTameSet K E F D c S u) S s t)
-    : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') s t B)) :=
+    : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') s t B)) :=
   (exists_elim
     (Q. y. (exists_elim
         (L. x. (exists_intro
-            (B. Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') s t B))
+            (B. Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') s t B))
             (Q * (P * P) + L * C)
             (both (0 <= Q * (P * P) + L * C)
-              (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') s t (Q * (P * P) + L * C))
+              (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') s t (Q * (P * P) + L * C))
               (fadd_nonneg K (Q * (P * P)) (L * C)
                 (fmul_nonneg K Q (P * P) (fst (fst x)) (fmul_nonneg K P P P0 P0))
                 (fmul_nonneg K L C (snd (fst x)) C0))
@@ -307,19 +307,19 @@ Schema velocity_of_moved (complete : SupremumLaw K) (E : NormedSpace K) (F : Fun
     (lin : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> IsLinear K E E (D (c u))))
     (near : ChartsNear K (Sets (Vec E)) (fn (S : Sets (Vec E)) (u : Scalar) => InTameSet K E F D c S u) a b)
     (N : Scalar) (N0 : 0 <= N) (sm : SpeedBelow K E (movedAlong K E E D c c') a b N)
-    : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') a b B)) :=
+    : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') a b B)) :=
   (holds_on_curve em K complete (Sets (Vec E))
     (fn (S : Sets (Vec E)) (u : Scalar) => InTameSet K E F D c S u)
     (s. t. (Exists (B : Scalar) *
-        Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') s t B)))
+        Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') s t B)))
     a
     b
     ab
     near
     (fn (S : Sets (Vec E)) (s t : Scalar) (l : a <= s) (m : s <= t) (r : t <= b) (cs : CoversTimes K (Sets (Vec E)) (fn (S : Sets (Vec E)) (u : Scalar) => InTameSet K E F D c S u) S s t) =>
       tame_set_velocity K E F D c c' a b P P0 sp C C0 hc lin S s t l m r cs)
-    (fn (r s t : Scalar) (l : a <= r) (m : r <= s) (m' : s <= t) (l' : t <= b) (h1 : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') r s B))) (h2 : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (movedCurve K E E F c) (movedAlong K E E D c c') s t B))) =>
-      (has_velocity_joined K E (movedCurve K E E F c) (movedAlong K E E D c c') N N0 r s t m m'
+    (fn (r s t : Scalar) (l : a <= r) (m : r <= s) (m' : s <= t) (l' : t <= b) (h1 : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') r s B))) (h2 : (Exists (B : Scalar) * Both (0 <= B) (HasVelocity K E (pathThrough K E E F c) (movedAlong K E E D c c') s t B))) =>
+      (has_velocity_joined K E (pathThrough K E E F c) (movedAlong K E E D c c') N N0 r s t m m'
         (speed_on_part K E (movedAlong K E E D c c') N a b sm r s l (fle_trans K s t b m' l'))
         h1
         h2))) ;
@@ -518,10 +518,10 @@ Schema field_along_speed (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fi
 Schema moved_curve_moves (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets (Vec E))
     (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL)
     (c c' : Path K E) (a b : Scalar) (ab : a <= b) (cm : CurveMoves K E W c c' a b)
-    : CurveMoves K E V (movedCurve K E E phi c) (movedAlong K E E L c c') a b :=
+    : CurveMoves K E V (pathThrough K E E phi c) (movedAlong K E E L c c') a b :=
   (exists_elim
     (C. x1. (exists_elim
-        (N. x. ((fn (P0 : 0 <= |c' a|_E + N * (b - a) + C * (b - a)) => (fn (sp : SpeedBelow K E c a b (|c' a|_E + N * (b - a) + C * (b - a))) => exists_elim (M. y. exists_elim (B. z. both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> V ((movedCurve K E E phi c) u)) (Exists (C N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (movedCurve K E E phi c) (movedAlong K E E L c c') a b C) (SpeedBelow K E (movedAlong K E E L c c') a b N))) (fn (u : Scalar) (i : a <= u) (j : u <= b) => ((fst (snd q)) (c u)) ((((fst cm) u) i) j)) (exists_intro (C. (Exists (N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (movedCurve K E E phi c) (movedAlong K E E L c c') a b C) (SpeedBelow K E (movedAlong K E E L c c') a b N)))) B (exists_intro (N. Both (Both (0 <= B) (0 <= N)) (Both (HasVelocity K E (movedCurve K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b N))) M (both (Both (0 <= B) (0 <= M)) (Both (HasVelocity K E (movedCurve K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b M)) (both (0 <= B) (0 <= M) (fst z) (fst y)) (both (HasVelocity K E (movedCurve K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b M) (snd z) (snd y)))))) (velocity_of_moved em K complete E phi L c c' a b (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp ab C (fst (fst x)) (fst (snd x)) (fn (u : Scalar) (i : a <= u) (j : u <= b) => part_is_linear K E W phi L (patch_first K E W V phi L LL q) (c u) ((((fst cm) u) i) j)) (tame_sets_near em K complete E hE W (fst (fst q)) phi L (patch_first K E W V phi L LL q) c a b (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp (fst cm)) M (fst y) (snd y))) (field_along_speed em K complete E hE W (fst (fst q)) phi L (patch_first K E W V phi L LL q) c c' a b ab (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp N (snd (fst x)) (snd (snd x)) (fst cm))) (curve_speed K E c c' a b C (fst (fst x)) (fst (snd x)) N (snd (fst x)) (snd (snd x))))
+        (N. x. ((fn (P0 : 0 <= |c' a|_E + N * (b - a) + C * (b - a)) => (fn (sp : SpeedBelow K E c a b (|c' a|_E + N * (b - a) + C * (b - a))) => exists_elim (M. y. exists_elim (B. z. both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> V ((pathThrough K E E phi c) u)) (Exists (C N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (pathThrough K E E phi c) (movedAlong K E E L c c') a b C) (SpeedBelow K E (movedAlong K E E L c c') a b N))) (fn (u : Scalar) (i : a <= u) (j : u <= b) => ((fst (snd q)) (c u)) ((((fst cm) u) i) j)) (exists_intro (C. (Exists (N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E (pathThrough K E E phi c) (movedAlong K E E L c c') a b C) (SpeedBelow K E (movedAlong K E E L c c') a b N)))) B (exists_intro (N. Both (Both (0 <= B) (0 <= N)) (Both (HasVelocity K E (pathThrough K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b N))) M (both (Both (0 <= B) (0 <= M)) (Both (HasVelocity K E (pathThrough K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b M)) (both (0 <= B) (0 <= M) (fst z) (fst y)) (both (HasVelocity K E (pathThrough K E E phi c) (movedAlong K E E L c c') a b B) (SpeedBelow K E (movedAlong K E E L c c') a b M) (snd z) (snd y)))))) (velocity_of_moved em K complete E phi L c c' a b (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp ab C (fst (fst x)) (fst (snd x)) (fn (u : Scalar) (i : a <= u) (j : u <= b) => part_is_linear K E W phi L (patch_first K E W V phi L LL q) (c u) ((((fst cm) u) i) j)) (tame_sets_near em K complete E hE W (fst (fst q)) phi L (patch_first K E W V phi L LL q) c a b (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp (fst cm)) M (fst y) (snd y))) (field_along_speed em K complete E hE W (fst (fst q)) phi L (patch_first K E W V phi L LL q) c c' a b ab (|c' a|_E + N * (b - a) + C * (b - a)) P0 sp N (snd (fst x)) (snd (snd x)) (fst cm))) (curve_speed K E c c' a b C (fst (fst x)) (fst (snd x)) N (snd (fst x)) (snd (snd x))))
             (fadd_nonneg K (|c' a|_E + N * (b - a)) (C * (b - a))
               (fadd_nonneg K (|c' a|_E) (N * (b - a)) (norm_nonneg K E (c' a))
                 (fmul_nonneg K N (b - a) (snd (fst x)) (fsub_nonneg K a b ab)))
@@ -534,22 +534,22 @@ Schema isometry_curve (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finit
     (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL)
     (g g2 : (Pi (x v w : Vec E) -> Scalar)) (is : KeepsMetric K E W phi L g g2) (c c' : Path K E)
     (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' s a b)
-    : IsCurve K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b :=
+    : IsCurve K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b :=
   (both
-    (CurveMoves K E V (movedCurve K E E phi c) (movedAlong K E E L c c') a b)
+    (CurveMoves K E V (pathThrough K E E phi c) (movedAlong K E E L c c') a b)
     (Both (IsTameFunction K s a b)
-      (IsSpeed K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b))
+      (IsSpeed K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b))
     (moved_curve_moves em K complete E hE W V phi L LL q c c' a b ab (fst h))
     (both (IsTameFunction K s a b)
-      (IsSpeed K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b)
+      (IsSpeed K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b)
       (fst (snd h))
       (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
         (both (0 <= s u)
-          (s u * s u = ((g2 ((movedCurve K E E phi c) u)) ((movedAlong K E E L c c') u)) ((movedAlong K E E L c c') u))
+          (s u * s u = ((g2 ((pathThrough K E E phi c) u)) ((movedAlong K E E L c c') u)) ((movedAlong K E E L c c') u))
           (fst ((((snd (snd h)) u) i) j))
           (calc s u * s u
             = ((g (c u)) (c' u)) (c' u)                                       by snd ((((snd (snd h)) u) i) j)
-            = ((g2 ((movedCurve K E E phi c) u)) ((movedAlong K E E L c c') u)) ((movedAlong K E E L c c') u)
+            = ((g2 ((pathThrough K E E phi c) u)) ((movedAlong K E E L c c') u)) ((movedAlong K E E L c c') u)
                 by sym (((is (c u)) ((((fst (fst h)) u) i) j)) (c' u)) (c' u)))))) ;
 Schema isometry_piece (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets (Vec E))
     (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL)
@@ -560,28 +560,28 @@ Schema isometry_piece (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finit
         (c'. h2. (exists_elim
             (s. h3. (exists_elim
                 (a. h4. (exists_elim
-                    (b. z. (piece_of K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b (phi x)
+                    (b. z. (piece_of K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b (phi x)
                         (phi y)
                         l
                         (both
                           (Both (a <= b)
-                            (IsCurve K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b))
+                            (IsCurve K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b))
                           (Both
-                            (Both ((movedCurve K E E phi c) a =_E phi x)
-                              ((movedCurve K E E phi c) b =_E phi y))
+                            (Both ((pathThrough K E E phi c) a =_E phi x)
+                              ((pathThrough K E E phi c) b =_E phi y))
                             (IsLength K s a b l))
                           (both (a <= b)
-                            (IsCurve K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b)
+                            (IsCurve K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b)
                             (fst (fst z))
                             (isometry_curve em K complete E hE W V phi L LL q g g2 is c c' s a b
                               (fst (fst z))
                               (snd (fst z))))
                           (both
-                            (Both ((movedCurve K E E phi c) a =_E phi x)
-                              ((movedCurve K E E phi c) b =_E phi y))
+                            (Both ((pathThrough K E E phi c) a =_E phi x)
+                              ((pathThrough K E E phi c) b =_E phi y))
                             (IsLength K s a b l)
-                            (both ((movedCurve K E E phi c) a =_E phi x)
-                              ((movedCurve K E E phi c) b =_E phi y)
+                            (both ((pathThrough K E E phi c) a =_E phi x)
+                              ((pathThrough K E E phi c) b =_E phi y)
                               (eq_map (Vec E) (Vec E) (q. phi q) (c a) x (fst (fst (snd z))))
                               (eq_map (Vec E) (Vec E) (q. phi q) (c b) y (snd (fst (snd z)))))
                             (snd (snd z))))))
@@ -643,9 +643,9 @@ Schema isometry_keeps_length (complete : SupremumLaw K) (E : NormedSpace K) (hE 
     (q : IsPatch K E E W V phi L LL) (g g2 : (Pi (x v w : Vec E) -> Scalar)) (is : KeepsMetric K E W phi L g g2)
     (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' s a b)
     (l : Scalar) (i : IsLength K s a b l)
-    : Both (IsCurve K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b) (IsLength K s a b l) :=
+    : Both (IsCurve K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b) (IsLength K s a b l) :=
   (both
-    (IsCurve K E V g2 (movedCurve K E E phi c) (movedAlong K E E L c c') s a b)
+    (IsCurve K E V g2 (pathThrough K E E phi c) (movedAlong K E E L c c') s a b)
     (IsLength K s a b l)
     (isometry_curve em K complete E hE W V phi L LL q g g2 is c c' s a b ab h)
     i) ;

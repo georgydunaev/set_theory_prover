@@ -30,6 +30,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/natural_successor | The successor of a natural number
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
@@ -87,6 +88,7 @@ analysis/quotient_rule | The quotient rule
 analysis/differentiable_map | Differentiable maps between normed spaces
 analysis/derivative_as_linear_map | The two notions of derivative agree
 analysis/partial_derivative | Partial derivatives and the Jacobian matrix
+analysis/finite_sums | Finite sums of numbers
 analysis/map_pair | Pairs of continuous maps
 analysis/mean_value | The mean value inequality
 analysis/smooth_map | Maps of class C^k and smooth maps
@@ -130,6 +132,7 @@ analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
 analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
+analysis/endless_run | Integral curves that last forever
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
@@ -166,6 +169,16 @@ integration/measurable_products | Products of measurable functions
 integration/square_integrable | Square-integrable functions
 integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
 integration/l2_dense | Simple functions are dense in the square-integrable ones
+integration/bounded_multiplier | Products with a bounded function
+integration/pulled_functions | Square-integrable functions after translations and reflections
+integration/complex_integral | The integral of complex functions
+integration/l2_space | Square-integrable complex functions and their inner product
+integration/l2_limits | The theorem of Riesz and Fischer for complex functions
+integration/l2_classes | The space L^2 of classes
+integration/l2_hilbert | L^2 is a Hilbert space
+integration/l2_multiplier | Multiplication by a bounded function on L^2
+integration/l2_pulled | Unitary operators from maps that keep integrals
+integration/l2_power_space | L^2(K^n) for complex and real functions
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -258,6 +271,11 @@ functional_analysis/baire | The category theorem of Baire
 functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
+functional_analysis/closed_operator | Closed operators and their resolvent set
+functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
+functional_analysis/near_identity | Operators near the identity
+functional_analysis/kato_rellich | The theorem of Kato and Rellich
+functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space
@@ -267,6 +285,11 @@ functional_analysis/class_group | The group of the classes
 functional_analysis/semi_inner_space | Inner products up to an equivalence
 functional_analysis/class_space | The inner product space of the classes
 functional_analysis/class_space_complete | Completeness of the space of the classes
+functional_analysis/space_of_classes | The space of the classes, described by equations
+functional_analysis/hilbert_of_classes | A Hilbert space of classes
+functional_analysis/semi_inner_operator | Operators from maps of the elements
+functional_analysis/class_operator | Operators on the space of the classes
+functional_analysis/vector_map_exists | Such operators exist
 functional_analysis/semi_inner_example | Every inner product space has these laws
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
@@ -377,6 +400,8 @@ differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/distance_topology | The distance and the open sets
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
+differential_geometry/geodesic_lasts | How long geodesics last
+differential_geometry/complete_geodesics | Geodesics of a complete metric
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments

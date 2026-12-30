@@ -352,11 +352,6 @@ Schema distance_flip (x y : Scalar) : |x - y| <= |y - x| :=
       = |gneg Group (gadd Group y (gneg Group x))|  by sym group_neg_sub Group y x
       = |y - x|
           by fabs_neg K (y - x) at |gneg Group (gadd Group y (gneg Group x))|)) ;
-Schema times_share_below (a : Scalar) (a0 : 0 <= a) (e : Scalar) (p : 0 < e) (b : Scalar) (l : b <= shareOf K a e)
-    : a * b <= e :=
-  (fle_trans K (a * b) (a * shareOf K a e) e (fmul_le K b (shareOf K a e) a a0 l)
-    (fle_eq K (shareOf K a e * a) (a * shareOf K a e) e e (rmul_comm Ring (shareOf K a e) a) (refl e)
-      (share_times K a e a0 p))) ;
 Schema disc_near_inside (E : NormedSpace K) (g : OperatorFamily K E) (L : Scalar) (L0 : 0 <= L)
     (y : SteadyFamily K E g L) (q t s C : Scalar) (C0 : 0 <= C) (h : KeepsApart K E ((g t) s) C)
     : BoundNear K (C. t. s. ApartInDisc K E g q C t s) t s :=
@@ -381,7 +376,7 @@ Schema disc_near_inside (E : NormedSpace K) (g : OperatorFamily K E) (L : Scalar
             (fle_eq K (C * L * shareOf K (C * L) half) (C * (shareOf K (C * L) half * L)) half half
               (calc C * L * shareOf K (C * L) half = C * (shareOf K (C * L) half * L) by algebra)
               (refl half)
-              (times_share_below K (C * L) (fmul_nonneg K C L C0 L0) half (fhalf_pos K)
+              (share_below K (C * L) (fmul_nonneg K C L C0 L0) half (fhalf_pos K)
                 (shareOf K (C * L) half)
                 (fle_refl K (shareOf K (C * L) half))))))))) ;
 # x^2 <= y^2 + 2 |x| d if |y - x| <= d
@@ -436,7 +431,7 @@ Schema outside_stays (q t s G : Scalar) (e : t * t + s * s - q * q = G) (p : 0 <
               ((|t| + |t| + (|s| + |s|)) * shareOf K (twiceParts K t s) (half * G))
               (half * G)
               i
-              (times_share_below K (twiceParts K t s) (twice_parts_nonneg K t s) (half * G)
+              (share_below K (twiceParts K t s) (twice_parts_nonneg K t s) (half * G)
                 (fhalf_of_pos K G p)
                 (shareOf K (twiceParts K t s) (half * G))
                 (fle_refl K (shareOf K (twiceParts K t s) (half * G)))))))))) ;

@@ -315,17 +315,6 @@ Schema product_inverse_part (a b : Scalar) (na : a ≠ 0) (nb : b ≠ 0) (p : Sc
     = 1 * inv b
         by eq_map (el Group) (el Group) (z. z * inv b) (p * inv p) 1 (finv_right K p np) at p * inv p * inv b
     = inv b                    by rone_left Ring (inv b) ;
-Schema product_not_zero (a b : Scalar) (na : a ≠ 0) (nb : b ≠ 0) : a * b ≠ 0 :=
-  (fn (e : a * b = 0) =>
-    (nb
-      (calc b
-        = 1 * b            by sym rone_left Ring b
-        = a * inv a * b
-            by (eq_map (el Group) (el Group) (z. z * b) 1 (a * inv a)
-              (eq_sym (el Group) (a * inv a) 1 (finv_right K a na))) at 1 * b
-        = inv a * (a * b)  by algebra
-        = inv a * 0        by eq_map (el Group) (el Group) (z. inv a * z) (a * b) 0 e at inv a * (a * b)
-        = 0                by ring_mul_zero Ring (inv a)))) ;
 Schema area_orthogonal (a b p q : Scalar) (e : p = 0) : a * b - p * q = a * b :=
   calc a * b - p * q
     = a * b - 0 * q  by e in el Group
@@ -338,7 +327,7 @@ Schema one_plane (a b : Scalar) (na : a ≠ 0) (nb : b ≠ 0) (p : Scalar) (e : 
           (eq_sym (el Group) (a * inv p) (inv b)
             (product_inverse_part K a b na nb p
               (fn (o : p = 0) =>
-                ((product_not_zero K a b na nb)
+                ((fmul_ne_zero K a b na nb)
                   (calc a * b
                     = p  by sym e
                     = 0  by o)))
@@ -360,7 +349,7 @@ Schema plane_term (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : Sy
     (area_orthogonal K ((g (e zero)) (e zero)) ((g (e (succ i))) (e (succ i))) ((g (e zero)) (e (succ i)))
       ((g (e (succ i))) (e zero))
       ((((((snd (snd b)) zero) (below_first m)) (succ i)) (below_next i m l))
-        (fn (o : Id Nat zero (succ i)) => (next_not_zero i) (eq_sym Nat zero (succ i) o))))
+        (fn (o : Id Nat zero (succ i)) => (succ_not_zero i) (eq_sym Nat zero (succ i) o))))
     ((g (((C (e zero)) (e (succ i))) (e (succ i)))) (e zero))) ;
 Schema same_vectors_zero (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (C : (Pi (u v w : Vec E) -> Vec E)) (r : CurvatureRules K E g C) (x y z : Vec E) : (g (((C x) x) y)) z = 0 :=
