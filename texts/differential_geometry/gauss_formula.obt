@@ -4,7 +4,7 @@
 # for the curvature R of a semi-Riemannian submanifold M and the curvature R' of the surrounding manifold.
 #
 # The manifolds, the fields and the connections are NOT formalised. What the proof uses of them are the
-# premises below, so this is the algebra of Theorem 4.2.14 and not the theorem. How to read the parameters:
+# premises below, so this is the algebra of Theorem 4.2.14 and not the theorem. In charts, without these premises: submanifold.obt. How to read the parameters:
 #   F             the tangent vector fields of M, near p
 #   W             the vector fields along M with values in the tangent spaces of the surrounding manifold
 #   R             the smooth functions on M as an abelian group
