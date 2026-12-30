@@ -11,7 +11,6 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/predicate_formulas.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_theory_formulas.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/judgement_formulas.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/example_derivations.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit_base.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/thm_store.ML";
@@ -33,7 +32,6 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/class_definitions.ML";
    their lemmas with Mktd1Reader.theorem. The reader stands as early as its own libraries allow. *)
 val _ = CheckSelection.useIfNeeded "mktd1/library/singleton_models.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/unique_members.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/meta_necessitation.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universal_class_closure.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_projections.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/definition_theorems.ML";

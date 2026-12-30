@@ -38,11 +38,6 @@ sig
   (* proof inspection *)
   val axioms_used : Prf -> string list
   val defs_used : Prf -> string list
-  (* The unchecked statements a proof depends on, directly or through other theorems: the
-     general definitions on PedestalDefinitions.general_definition_allowlist (axm_meta_conecessitation, ...).
-     Computed from the proof inside the sealed Thm, so no code outside the pedestal can hide the dependency. Empty means
-     the proof is fully checked. *)
-  val unchecked_assumptions : Prf -> string list
   (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/reference/extensions.txt)
      that the last rule of a proof belongs to, NONE for a core rule; and the extensions a whole
      proof uses.  Empty means the proof uses only core axioms, core rules and definitions. *)
@@ -227,7 +222,7 @@ struct
      quantifier rules substitute an instance admitted by quant_inst_guard (substitution acts
      inside a quotation only on syntax variables), and SigmaAx, SigmaClassAx and ZetaClassAx are
      checked on the substitution or let they build. So by induction every derived statement lies
-     in L_R, apart from the statements of the unchecked general definitions. One function, called by the rules and by the replay
+     in L_R. One function, called by the rules and by the replay
      (inference_conclusion), so neither path can skip it. *)
   fun lr_node (Prf_id p : Prf) : unit =
     (case p of
@@ -469,7 +464,7 @@ struct
      (axioms, definitions, extensions, the InT condition) are those of the stored proof, computed
      once per name; nothing a citation stands for is hidden. *)
   type named_entry = {stmt : Stmt.Expression, proof : Prf option ref,
-                      axioms : string list option ref, defs : string list option ref, unchecked : string list option ref,
+                      axioms : string list option ref, defs : string list option ref,
                       exts : string list option ref, in_t : bool ref, size : LargeInt.int option ref}
   (* [WHY] Buckets by a hash of the name: every rule on a citation reads its statement here, and with one list of 20000 names that search took four
      fifths of the time of the program for the codes of proofs (GitHub #111). *)
@@ -551,7 +546,7 @@ struct
             else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
         | NONE =>
             let
-              val e = {stmt = st, proof = ref (SOME pr), axioms = ref NONE, defs = ref NONE, unchecked = ref NONE, exts = ref NONE,
+              val e = {stmt = st, proof = ref (SOME pr), axioms = ref NONE, defs = ref NONE, exts = ref NONE,
                        in_t = ref false, size = ref NONE}
               val i = named_bucket nm
             in Array.update (named_table, i, (nm, e) :: Array.sub (named_table, i)); named_order := nm :: !named_order end);
@@ -559,8 +554,7 @@ struct
 
   (* [WHY] D7: T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
-     Credo, and the general definitions that are unchecked assumptions (axm_meta_conecessitation, ...), are
-     specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
+     Credo, and the axioms about Enc, are specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
   fun InT_guard (pp : Prf) : unit =
     (closed_proof "InT" pp; List.app InT_guard_rule (distinct_nodes pp))
@@ -569,10 +563,7 @@ struct
        POmnis_prf _ => raise (excErr "InT: this proof uses Omnis")
      | PCredo_prf _ => raise (excErr "InT: this proof uses Credo")
      | PPedestalDef_prf (nm, _) =>
-         if not (PedestalDefinitions.is_registered nm) then raise (excErr ("InT: unregistered definition " ^ nm)) else
-         (case PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm) of
-            NONE => ()
-          | SOME name => raise (excErr ("InT: this proof cites unchecked postulate " ^ name)))
+         if not (PedestalDefinitions.is_registered nm) then raise (excErr ("InT: unregistered definition " ^ nm)) else ()
      (* [WHY] no catch-all: every rule is listed, so a new rule must be classified here.  The
         logical and structural rules, the axioms and the checked definitions belong to T (D7). *)
      | PWeakening_prf _ => ()
@@ -644,7 +635,7 @@ struct
      Tarski's axiom, and the core's conservative mechanisms: checked definitions (PedestalDef with a
      checked definition, BinderDef, IfDef) and the object-level let and substitution axioms
      (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx) (by docs/decided/decisions.txt, mktd1/core).  SOME name: a new principle
-     beyond MK, an item heading of docs/reference/extensions.txt, or an unchecked postulate by name. *)
+     beyond MK, an item heading of docs/reference/extensions.txt. *)
   fun rule_principle (Prf_id p : Prf) : string option =
     case p of
        POmnis_prf _ => SOME "Reflection rules Omnis and Credo"
@@ -655,10 +646,7 @@ struct
      | PZetaAx_prf _ => NONE
      | PZetaClassAx_prf _ => NONE
      | PPedestalDef_prf (nm, _) =>
-         if not (PedestalDefinitions.is_registered nm) then SOME ("Unregistered definition " ^ nm) else
-         (case PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm) of
-            NONE => NONE
-          | SOME a => SOME ("Unchecked postulate " ^ a))
+         if not (PedestalDefinitions.is_registered nm) then SOME ("Unregistered definition " ^ nm) else NONE
      | PWeakening_prf _ => NONE
      | PWeak_prf _ => NONE
      | PInCtx_prf _ => NONE
@@ -1114,14 +1102,6 @@ struct
 
   val axioms_used = uses_of #axioms (fn q => case rule_use q of UsesAxiom a => SOME a | _ => NONE)
   val defs_used = uses_of #defs (fn q => case rule_use q of UsesDefinition d => SOME d | _ => NONE)
-
-  (* [WHY] Read from the certificate that a step cites, not from the names in defs_used: an alias must not hide a
-     postulate, and the rule IfDef is no use of the unchecked schema def_class_conditional. *)
-  val unchecked_assumptions = uses_of #unchecked
-    (fn Prf_id (PPedestalDef_prf (nm, _)) =>
-          if PedestalDefinitions.is_registered nm
-          then PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert nm) else NONE
-      | _ => NONE)
 
   (* [WHY] #8225: a citation counts 1 in the proof as written; expanded, it counts the size of the
      proof it stands for, computed once per name. The expanded size grows exponentially with the

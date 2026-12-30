@@ -68,8 +68,7 @@ fun plain_words_row base_href (ename : string) : string =
                     let val root = if String.isPrefix "../" base_href then "../" else ""
                         fun term (id, label) = htAA [htAttr "href" (root ^ "glossary.html#" ^ id)] label
                     in " Glossary: " ^ String.concatWith ", " (List.map term
-                      [("inference-rule", "inference rule"), ("side-condition", "side condition"),
-                       ("postulate", "unchecked postulate")]) ^ "." end
+                      [("inference-rule", "inference rule"), ("side-condition", "side condition")]) ^ "." end
                   else "")) ^ "\n            ") ^ "\n";
 
 fun alias_page name = "alias_" ^ name ^ ".html";

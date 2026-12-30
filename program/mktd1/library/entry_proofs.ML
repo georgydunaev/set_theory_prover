@@ -199,6 +199,7 @@ struct
         | "axm_enc_class_let" => SOME (Thm.EncAx "class_let" "class" [vx])
         | "axm_enc_formula_let" => SOME (Thm.EncAx "formula_let" "class" [vx])
         | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
+        | "def_class_conditional"         => SOME def_class_conditional_thm
         | "def_at_most_one_binder"        => SOME (Thm.BinderDef "def_at_most_one_binder" vx top [vy])
         | "def_exists_unique_binder"      => SOME (Thm.BinderDef "def_exists_unique_binder" vx top [])
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description_binder" vx top [vz])
@@ -331,14 +332,6 @@ struct
         SOME (_, r) => r
       | NONE => let val r = summary_uncached ename in summary_cache := (ename, r) :: !summary_cache; r end
 
-  (* The unchecked statements an entry depends on: the pedestal's flag Thm.unchecked_assumptions of
-     its proof, so a dependency is visible on every entry that uses one, however indirectly. *)
-  fun unchecked (ename: string) : string list =
-    case proof_of ename of
-        Proved th => Thm.unchecked_assumptions (Thm.prf th)
-      | Rule th => Thm.unchecked_assumptions (Thm.prf th)
-      | NoProof _ => []
-
   (* [WHY] (by #8195) A quarantined entry is kept in the index, but the pedestal
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
@@ -362,24 +355,13 @@ struct
           else (case Option.map #field_yty (entry_of ename) of
                     SOME YDef => "Definition Schema (Pedestal Rule Without Premises)"
                   | _ => "Axiom Schema (Pedestal Rule Without Premises)")
-      | Proved th =>
-          let
-            val u = Thm.unchecked_assumptions (Thm.prf th)
-            val others = List.filter (fn n => n <> ename) u
-            val base =
-              if List.exists (fn n => n = ename) u
-              then "Postulated (Unchecked Pedestal Schema, Not Derived)"
-              else
-                case Option.map #field_yty (entry_of ename) of
-                    SOME YAxm => "Postulated (Pedestal Axiom)"
-                  | SOME YDef => "Definitional (Pedestal AST)"
-                  | SOME YThm => "Verified"
-                  | SOME YRul => "Primitive / Derived Rule (Pedestal)"
-                  | _ => "Formalized Statement (Pedestal AST)"
-          in
-            if null others then base
-            else base ^ " (Depends on Unchecked: " ^ String.concatWith ", " others ^ ")"
-          end
+      | Proved _ =>
+          (case Option.map #field_yty (entry_of ename) of
+               SOME YAxm => "Postulated (Pedestal Axiom)"
+             | SOME YDef => "Definitional (Pedestal AST)"
+             | SOME YThm => "Verified"
+             | SOME YRul => "Primitive / Derived Rule (Pedestal)"
+             | _ => "Formalized Statement (Pedestal AST)")
 
   (* Load-time check of every entry:
      1. every proof term (Proved or Rule) is accepted by the pedestal: derive (prf th) is its

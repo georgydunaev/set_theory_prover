@@ -35,22 +35,12 @@ sig
       rhs : Class.Expression list -> Class.Expression -> Variable list -> Truth.Expression
     } -> def_cert
 
-  val new_general_definition :
-    {
-      name : string,
-      bound_vars : Variable list,
-      body : Variable list -> Truth.Expression
-    } -> def_cert
-
-  (* names whose GeneralDef body is an unchecked postulate (see new_general_definition) *)
-  val general_definition_allowlist : string list
   val register_alias : string -> def_cert -> def_cert
   (* true for a name registered by register_alias (a second name of an existing definition) *)
   val is_alias : string -> bool
   (* the name under which the definition was made; the name itself if it is no alias *)
   val canonical_name : string -> string
   val lookup_cert : string -> def_cert
-  val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
   val def_named_head : def_cert -> PrintOccurrence.symbol option
   val def_arity : def_cert -> int
@@ -155,14 +145,9 @@ struct
         lhs_class : Class.Expression,
         rhs : Truth.Expression
       }
-    | GeneralDef of {
-        bound_vars : Variable list,
-        body : Variable list -> Truth.Expression
-      }
 
   type def_cert = {
     name : string,
-    unchecked_assumption : string option,
     kind : def_kind
   }
 
@@ -196,7 +181,6 @@ struct
         | PredDef _ => raise PedestalDefinitionError ("Definition '" ^ #name cert ^ "' defines no symbol.")
         | ClassDef {lhs, ...} => operator lhs
         | MembershipClassDef {lhs_class, ...} => operator lhs_class
-        | GeneralDef _ => NONE
     end
   (* alias: only the name is new; the certificate defines the symbol of an earlier one, in the same way *)
   fun enter {alias: bool} (name: string, cert: def_cert) : unit =
@@ -967,7 +951,6 @@ struct
       val _ = defined_truth (undefined_symbol name) rhs_expr
       val cert : def_cert = {
         name = name,
-        unchecked_assumption = NONE,
         kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
       val _ = enter {alias = false} (name, cert)
@@ -997,7 +980,6 @@ struct
       val _ = defined_class_side (undefined_symbol name) rhs_expr
       val cert : def_cert = {
         name = name,
-        unchecked_assumption = NONE,
         kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
       val _ = enter {alias = false} (name, cert)
@@ -1048,7 +1030,6 @@ struct
       val _ = defined_truth (undefined_symbol name) rhs_expr
       val cert : def_cert = {
         name = name,
-        unchecked_assumption = NONE,
         kind = MembershipClassDef {
           params = params,
           elem_var = elem_var,
@@ -1056,50 +1037,6 @@ struct
           lhs_class = lhs_c,
           rhs = rhs_expr
         }
-      }
-      val _ = enter {alias = false} (name, cert)
-    in
-      cert
-    end
-
-  (* [WHY] A GeneralDef is not checked for conservativity: its closed body is emitted
-     as a theorem by PPedestalDef_prf, so it is an axiom schema in all but name (a body
-     FBot would make the pedestal inconsistent).  The names allowed to use it are therefore
-     fixed here, inside the pedestal: adding one is a reviewed pedestal change, never a side
-     effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
-     MKTD1A-theory; reports must not call the corresponding entries "verified". *)
-  val general_definition_allowlist : string list =
-    [ (* conditional def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
-         derived from rule IfDef (mktd1/theories/type_conditionals.mktd1) *)
-      "def_class_conditional",
-      (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/theories/family_models.mktd1). *)
-      (* a reflective principle. The one for class comprehension left this list on 2026-12-13 (#8241) and the one for instantiation
-         on 2026-12-29 (#3): their contents are the theorems thm_class_comprehension_at_class and thm_forall_at_class
-         (mktd1/library/epsilon_quantifiers.ML). The one for generalisation left it on 2026-12-29 too: its content is the rule ForaR. *)
-      "axm_meta_conecessitation"
-      (* the definitions of the binders AtMostOne and ExistsUnique are instances of the rule BinderDef *)
-      (* thm_loeb and thm_second_incompleteness left this list on 2026-12-28: they are theorems of T about codes (mktd1/library/syntax_code_loeb.ML) *) ]
-
-  fun new_general_definition {name, bound_vars, body} : def_cert =
-    let
-      val _ =
-        if List.exists (fn n => n = name) general_definition_allowlist then ()
-        else raise PedestalDefinitionError
-          ("General definition '" ^ name ^ "' is not in the pedestal allowlist: an unchecked closed body is an axiom (06_definitions.ML).")
-      val _ = validate_name_and_vars name bound_vars
-      val b_vars = List.map lvar_to_var bound_vars
-      val fm = body bound_vars
-      (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
-         bound_vars as bound accepted a body in which a listed variable was never bound *)
-      val fvs = free_vars_truth [] fm
-      val _ =
-        if not (List.null fvs) then
-          raise PedestalDefinitionError ("General definition '" ^ name ^ "' is not closed: free variables remain.")
-        else ()
-      val cert : def_cert = {
-        name = name,
-        unchecked_assumption = SOME name,
-        kind = GeneralDef {bound_vars = bound_vars, body = body}
       }
       val _ = enter {alias = false} (name, cert)
     in
@@ -1122,10 +1059,7 @@ struct
         else if is_registered alias_name then
           raise PedestalDefinitionError ("Symbol/definition '" ^ alias_name ^ "' is already registered.")
         else ()
-      (* [WHY] Aliases must preserve the canonical postulate dependency, even
-         through multiple aliases; a new display name is not a checked proof. *)
-      val cert : def_cert = {name = alias_name, kind = #kind c,
-                            unchecked_assumption = #unchecked_assumption c}
+      val cert : def_cert = {name = alias_name, kind = #kind c}
       val _ = enter {alias = true} (alias_name, cert)
       val _ = alone (fn () => alias_names := (alias_name, canonical_name (#name c)) :: !alias_names)
     in
@@ -1136,8 +1070,6 @@ struct
     case lookup_raw name of
         SOME c => c
       | NONE => raise PedestalDefinitionError ("Unregistered pedestal definition: " ^ name)
-
-  fun def_unchecked_assumption (c: def_cert) = #unchecked_assumption c
 
   fun def_name (c: def_cert) : string = #name c
 
@@ -1159,7 +1091,6 @@ struct
         PredDef r => List.length (#params r)
       | ClassDef r => List.length (#params r)
       | MembershipClassDef r => List.length (#params r)
-      | GeneralDef r => List.length (#bound_vars r)
 
   (* [WHY] The stored left side fixes the style flag and the arity, so the symbol name determines the whole head. *)
   fun def_symbol_at (c: def_cert) (args: Class.Expression list) : string * Large.Obj.Expression =
@@ -1184,7 +1115,6 @@ struct
         PredDef r => List.length (#params r) + List.length (#extra_bound r)
       | ClassDef r => List.length (#params r) + List.length (#extra_bound r)
       | MembershipClassDef r => List.length (#params r) + 1 + List.length (#extra_bound r)
-      | GeneralDef r => List.length (#bound_vars r)
 
   fun def_is_predicate (c: def_cert) : bool =
     case #kind c of
@@ -1278,8 +1208,6 @@ struct
             (ignore (rename_class collect lhs); ignore (rename_class collect rhs))
         | MembershipClassDef {lhs_class, rhs, ...} =>
             (ignore (rename_class collect lhs_class); ignore (rename_truth collect rhs))
-        | GeneralDef _ => raise PedestalDefinitionError
-            "Variable enumeration is supported only for ordinary definitions."
     in dedup_vars (!seen) end
 
   fun build_formula_with_vars (c: def_cert) (vars: Variable list) : Truth.Expression =
@@ -1338,16 +1266,6 @@ struct
             in
               wrap_foralls (p_lvars @ [elem_lvar]) core
             end
-        | GeneralDef {bound_vars, body} =>
-            let
-              val use_vars = if List.null vars then bound_vars else vars
-              val _ =
-                if List.length use_vars <> List.length bound_vars then
-                  raise PedestalDefinitionError ("Arity mismatch instantiating general definition '" ^ #name c ^ "'.")
-                else ()
-            in
-              body use_vars
-            end
     end
 
   fun def_formula (c: def_cert) : Truth.Expression =
@@ -1358,15 +1276,12 @@ struct
           build_formula_with_vars c (params @ extra_bound)
       | MembershipClassDef {params, elem_var, extra_bound, ...} =>
           build_formula_with_vars c (params @ [elem_var] @ extra_bound)
-      | GeneralDef {bound_vars, ...} =>
-          build_formula_with_vars c bound_vars
 
   fun def_vars (c: def_cert) : Variable list =
     case #kind c of
         PredDef {params, extra_bound, ...} => params @ extra_bound
       | ClassDef {params, extra_bound, ...} => params @ extra_bound
       | MembershipClassDef {params, elem_var, extra_bound, ...} => params @ [elem_var] @ extra_bound
-      | GeneralDef {bound_vars, ...} => bound_vars
 
   fun def_stmt (c: def_cert) (vars: Variable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((build_formula_with_vars c vars))

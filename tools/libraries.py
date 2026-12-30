@@ -49,7 +49,7 @@ SYSTEMS = {
               "environment": {"OBELISK_CHECK_UPTO": "nothing", "OBELISK_ALL_CONGRUENCE": "1"}, "then": "val () = CheckSelection.passedUpto := false;"},
 }
 # A library that looks into the proofs of others depends on them, not on the statements alone.
-READS_PROOFS = re.compile(r"\b(PThm_prf|axioms_used|defs_used|principles_used|unchecked_assumptions)\b")
+READS_PROOFS = re.compile(r"\b(PThm_prf|axioms_used|defs_used|principles_used)\b")
 
 
 class Wrong(Exception):

@@ -1,48 +1,22 @@
 (* Definitions of classes that no axiom of the pedestal uses: conditional, function, cardinal; and second names of others.
     The certificates that the pedestal needs itself are in mktd1/pedestal/06_definitions.ML. PedestalDefinitions accepts only
-    conservative definitions: distinct variables, no free variable on the right that is not on the left, no circle. *)
+    conservative definitions: distinct variables, no free variable on the right that is not on the left, no circle.
+    The conditional is defined by the pedestal rule IfDef. *)
 
-(* def_class_conditional:
-   forall (W:Theory) (Gamma:Ctx) (v:Variable) (psi:Fm) (A:Class) (B:Class),
-     (~(v in FV(psi)) /\ ~(v in FV(A)) /\ ~(v in FV(B))) ->
-     (W, Gamma |- (if psi then A else B fi) = {v | (psi /\ (v in A)) \/ (~psi /\ (v in B))})
-   [WHY] v names a variable, and it may name A or B. With psi = Top and v = A the equation says
-   A = {A | A in A}, which is false, so v must not be free in the class terms <A> and <B> either.
-   These are the conditions of the rule IfDef, which derives the instances. *)
-val def_class_conditional_cert : PedestalDefinitions.def_cert =
+(* def_class_conditional: the rule IfDef for a Boolean variable p and class variables A, B, closed:
+     forall (p:Bool) (A:Class) (B:Class), (if p then A else B fi) = {z | (p /\ (z in A)) \/ (~p /\ (z in B))}
+   [WHY] IfDef also gives the equation for each object-level formula and class terms in the places of p, A and B, if z is
+   not free in them. Here no condition is needed, because p, A, B are variables other than z. *)
+val def_class_conditional_thm : Thm =
   let
     open GlobVar
+    fun close (v, ty, th) =
+      case Thm.Stmt_Expression th of
+        EInject (HA (ApStmt (_, _, formula))) => Thm.ForaR formula v v ty th
+      | _ => raise (excErr "def_class_conditional: not a sequent")
   in
-    PedestalDefinitions.new_general_definition {
-      name = "def_class_conditional",
-      bound_vars = [vTheory, vGamma, vv, vpsi, vA, vB],
-      body = fn [gW, gGamma, gv, gpsi, gA, gB] =>
-        let
-          val varused = IVariable_t (EVar gv)
-          val ant = EIf (EAnti (EVar gpsi), EVar gA, EVar gB)
-          val fir = EInject (HP (TpConj [EAnti (EVar gpsi), EInject (HP (TpIn (EVar varused, EVar gA)))]))
-          val sec = EInject (HP (TpConj [EInject (HP (TpNeg (EAnti (EVar gpsi)))), EInject (HP (TpIn (EVar varused, EVar gB)))]))
-          val kon = EInject (HC (CpKappa (ClassBound varused (EInject (HP (TpDisj [fir, sec]))))))
-          fun not_free_in e = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT e)))))))
-          val v_is_fresh = EInject (HP (TpConj [not_free_in (VFm (EVar gpsi)),
-                                                not_free_in (VClass_Expr (mk_quote (EVar gA))),
-                                                not_free_in (VClass_Expr (mk_quote (EVar gB)))]))
-          val eq_stmt = EInject (HPEq (ant, kon))
-          val localctx = EVar gGamma
-          val holds_stmt = Holds (EInject (HA (ApStmt (EVar gW, localctx, Fm_EQuote eq_stmt))))
-          val body_fm = Impl v_is_fresh holds_stmt
-        in
-          Fora (TyVariable_id (gW, TTheory)) (
-          Fora (TyVariable_id (gGamma, TCtx)) (
-          Fora (TyVariable_id (gv, TVariable)) (
-          Fora (TyVariable_id (gpsi, TTruth_Expression)) (
-          Fora (TyVariable_id (gA, TClass)) (
-          Fora (TyVariable_id (gB, TClass)) (
-            body_fm
-          ))))))
-        end
-       | _ => raise (excErr "def_class_conditional: bound_vars mismatch")
-    }
+    List.foldl (fn ((v, ty), th) => close (v, ty, th)) (Thm.IfDef (EVar vp) (EVar vA) (EVar vB) vz)
+      [(vB, TClass), (vA, TClass), (vp, TTruth)]
   end;
 
 val _ = PedestalDefinitions.register_alias "def_set_valued" def_set_valued_cert;
