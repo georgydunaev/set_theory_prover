@@ -48,7 +48,7 @@ Schema square_bound_limit (u m q : Scalar) (m0 : 0 <= m) (q0 : 0 <= q) (h : (For
       have a : e * ((e + (m + m)) * q) <= t by fle_trans K (e * ((e + (m + m)) * q)) (e * (n * q)) t (fmul_le K ((e + (m + m)) * q) (n * q) e (fst (fst he)) (factor_le K (e + (m + m)) n q q0 (fle_add K e 1 (m + m) (fst (snd he))))) (snd (snd he))
       show u <= m * m * q + t by fle_trans K u ((e + m) * (e + m) * q) (m * m * q + t) (h e (fst he)) (fle_eq K (m * m * q + e * ((e + (m + m)) * q)) ((e + m) * (e + m) * q) (m * m * q + t) (m * m * q + t) (calc m * m * q + e * ((e + (m + m)) * q) = (e + m) * (e + m) * q by algebra) (refl (m * m * q + t)) (fle_add_both K (m * m * q) (m * m * q) (e * ((e + (m + m)) * q)) t (fle_refl K (m * m * q)) a))
     qed)) ;
-Schema square_from_abs (x m : Scalar) (h : |x| <= m) : x * x <= m * m := (transport Scalar (z. z <= m * m) (|x| * |x|) (x * x) (fabs_square K x) (fsquare_le K (|x|) m (fabs_nonneg K x) h)) ;
+Schema square_from_absolute (x m : Scalar) (h : |x| <= m) : x * x <= m * m := (transport Scalar (z. z <= m * m) (|x| * |x|) (x * x) (fabs_square K x) (fsquare_le K (|x|) m (fabs_nonneg K x) h)) ;
 Schema square_factors_moved (m e q : Scalar) : m * m * (e * e * q) = m * e * (m * e) * q := (calc m * m * (e * e * q) = m * e * (m * e) * q by algebra) ;
 Schema sum_with_cross (t p q : Scalar) : t = p + q + (t - (p + q)) := (calc t = p + q + (t - (p + q)) by algebra) ;
 Schema four_of_these (e k q : Scalar) : k * (e * e * q) + k * (e * e * q) + (e * e * (k * q) + e * e * (k * q)) = e * e * (k * q + k * q + (k * q + k * q)) :=
@@ -349,7 +349,7 @@ Schema commutes_with_function (f : RealFun) (T : Op) (h : IsFunctionOf E P f c T
 abbrevFm IsFunctionWithin (f : RealFun) (m : Real) := Both (0_R <=_R m) (Forall (a : Real) (k : IsWithinOne Reals c a) -> fabs Reals (f a) <=_R m) ;
 Schema multiple_within (b m : Real) (h : fabs Reals b <=_R m) (y : Vec) : sqnorm (complex b \Scaling y) <=_R m *_R m *_R sqnorm y :=
   (fle_eq Reals (b *_R b *_R sqnorm y) (sqnorm (complex b \Scaling y)) (m *_R m *_R sqnorm y) (m *_R m *_R sqnorm y) (eq_sym Real (sqnorm (complex b \Scaling y)) (b *_R b *_R sqnorm y) (square_real_multiple E b y)) (refl (m *_R m *_R sqnorm y))
-    (factor_le Reals (b *_R b) (m *_R m) (sqnorm y) (square_nonneg E y) (square_from_abs Reals b m h))) ;
+    (factor_le Reals (b *_R b) (m *_R m) (sqnorm y) (square_nonneg E y) (square_from_absolute Reals b m h))) ;
 Schema near_multiple_within (b m e : Real) (m0 : 0_R <=_R m) (e0 : 0_R <=_R e) (h : fabs Reals b <=_R m) (u y : Vec) (k : dsq E u (complex b \Scaling y) <=_R e *_R e *_R sqnorm y) : sqnorm u <=_R (e +_R m) *_R (e +_R m) *_R sqnorm y :=
   (transport Vec (v. sqnorm v <=_R (e +_R m) *_R (e +_R m) *_R sqnorm y) (vsub E u (complex b \Scaling y) + complex b \Scaling y) u (eq_sym Vec u (vsub E u (complex b \Scaling y) + complex b \Scaling y) (less_and_back_again E u (complex b \Scaling y)))
     (lengths_add E (vsub E u (complex b \Scaling y)) (complex b \Scaling y) e m (sqnorm y) e0 m0 (square_nonneg E y) k (multiple_within em E sup P p c w b m h y))) ;

@@ -53,7 +53,6 @@ End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-Schema conj_imaginary (i : Complex) (u : IsImaginaryNumber E i) : conj (conj i) =_C i := (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i =_C -_C (-_C i) by fst u in Complex =_C i by algebra) ;
 Schema other_imaginary (i : Complex) (u : IsImaginaryNumber E i) : IsImaginaryNumber E (conj i) :=
   (both (conj (conj i) =_C -_C (conj i)) (conj (conj i) *_C conj i =_C complex 1_R) (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i)
     (calc conj (conj i) *_C conj i =_C i *_C conj i by conj_imaginary E i u =_C conj i *_C i by rmul_comm (cf_ring (field_of E)) i (conj i) =_C complex 1_R by snd u)) ;

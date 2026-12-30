@@ -136,7 +136,7 @@ Schema error_of_multiple (u t a b e : Real) (y : Vec) (h : fabs Reals (a -_R b) 
         (eq_map Vec Vec (z. vsub E z (complex b \Scaling v)) ((stepOf E P u t) (complex a \Scaling y)) (complex a \Scaling v) (symmetric_multiples E (stepOf E P u t) (step_symmetric E P p u t) (complex a) y)) (multiple_of_difference E a b v))
     show sqnorm (stepError E P u t b y (complex a \Scaling y)) <=_R e *_R e *_R sqnorm v by transport Vec (z. sqnorm z <=_R e *_R e *_R sqnorm v) (complex (a -_R b) \Scaling v) (stepError E P u t b y (complex a \Scaling y)) q
       (fle_eq Reals ((a -_R b) *_R (a -_R b) *_R sqnorm v) (sqnorm (complex (a -_R b) \Scaling v)) (e *_R e *_R sqnorm v) (e *_R e *_R sqnorm v) (eq_sym Real (sqnorm (complex (a -_R b) \Scaling v)) ((a -_R b) *_R (a -_R b) *_R sqnorm v) (square_real_multiple E (a -_R b) v)) (refl (e *_R e *_R sqnorm v))
-        (factor_le Reals ((a -_R b) *_R (a -_R b)) (e *_R e) (sqnorm v) (square_nonneg E v) (square_from_abs Reals (a -_R b) e h)))
+        (factor_le Reals ((a -_R b) *_R (a -_R b)) (e *_R e) (sqnorm v) (square_nonneg E v) (square_from_absolute Reals (a -_R b) e h)))
   qed ;
 Schema real_multiple_of_nothing (a : Real) (v : Vec) (h : v = 0) : complex a \Scaling v = 0 :=
   (eq_trans Vec (complex a \Scaling v) (complex a \Scaling 0) 0 (eq_map Vec Vec (z. complex a \Scaling z) v 0 h) (group_hom_zero (vectors E) (vectors E) (r. complex a \Scaling r) (r. t. scale_sum_of_vectors E (complex a) r t))) ;
