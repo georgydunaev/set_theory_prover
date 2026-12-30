@@ -143,8 +143,8 @@ struct
                  let val g = result_of hg
                      val g_code = result_is_code x_ cr code_c hg
                      (* r is a tree: a closed term *)
-                     val tr = allInE M.codes_are_trees (allInE S.closed_terms_are_codes cr)
-                     val tg = allInE M.codes_are_trees g_code
+                     val tr = M.code_tree (allInE S.closed_terms_are_codes cr)
+                     val tg = M.code_tree g_code
                  in O.with_number (M.tree [tg, tr] (pair g r)) (fn pn =>
                       let
                         val n = A.element (#1 pn)
@@ -271,7 +271,7 @@ struct
         fun with_i (d, code_) h th = put_closed x_ (closed hi) code_ (fn k => impE (allE (result_of k) (allI d (impI (concl h) th))) k)
         val inner = with_i (d1, code1) h1 (with_i (d2, code2) h2 (given [result_set h1, result_set h2, A.member_set hi, A.member_set hf, A.member_set ha, is_set [] zero] inner))
         (* the number of the code *)
-        val tree_c = allInE M.codes_are_trees whole_code
+        val tree_c = M.code_tree whole_code
         val th = O.with_number tree_c (fn (hn, h, _) =>
           let val n = (case A.element h of Node (_, _, [_, n]) => n | _ => raise MKTDS "fixed_points_exist")
               val th = allSetIs [c', i] (impIs [concl same_c, concl code_c, concl h_name] inner)

@@ -8,7 +8,7 @@ use "mktds/mktds_extension_tuples.ML";
 structure MKTDSExtensionRefutation =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure F = MKTDSArithmeticFormulas
@@ -20,24 +20,10 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples
-    val element = A.element
-    val points = P.points
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
+    open MKTDSExtensionTuples.Words
     val (a, b, k, n, p, s, t) = (V "a", V "b", V "k", V "n", V "p", V "s", V "t")
     val [va, vb, vk, vn, vp, vs, vt] = List.map Var [a, b, k, n, p, s, t]
     val [ha, hb, hk, hn, hp, hs_, ht] = List.map point_of [va, vb, vk, vn, vp, vs, vt]
-    val [xx, xy, xz, _, _, _] = List.map v rule_names
-    val [n1, n2, n3, _, _, _] = rule_names
-    val (equal, plus, succ) = (A.equal, A.plus, A.succ)
-    val xn = v bound_name
-    val (pa_pair, pair_) = (F.pa_pair, R.point_pair)
-    fun p_pair s t = symbol "pa_pair" [s, t]
-    fun p_imp a b = symbol "code_imp" [a, b]
-    val truth_ = truth_predicate
   in
     (* ---- the logic of PA inside a complete extension: for all numbers a, b, c of trees ---- *)
     val p_bot = symbol "code_bot" []
@@ -111,7 +97,7 @@ struct
                let val hs = hj :: hq :: hs
                    val k' = move (named (p_sum vs (element hq))) e (name_by hs [h2, k] (p_sum vs (element hq), sum vn (element hj)))
                in follow [smaller] hs too_large [h1, h2, k] [use_law same_value_is_proved hs [vt, p_sum vs (element hq), vp] [h1, k']] end)))
-            (fn h => members (at_points numerals_exist [hp], fn (hq, kq) =>
+            (fn h => cut_members (at_points numerals_exist [hp], fn (hq, kq) =>
                let val hs = hq :: hs val k = name_of_numeral hs kq
                    val not_t = notI (is_true vp) (notE no (andI2 h (assume (is_true vp))))
                    val r = impE (allInE (impEs (allInE below hp) [h, not_t]) hq) kq

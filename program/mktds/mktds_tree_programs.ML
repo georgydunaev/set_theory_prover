@@ -394,7 +394,7 @@ struct
           in exInI j (body c vj) hj (allInI n numerals (allSetI e (impI (concl h) th))) end
         fun equal_to e_ (hj, th) = (hj, move (fn w => computes (element hj) vn w) (sym e_) th)
         fun absent hc no = pack [member_set hc] (element hc) (fn ps =>
-          equal_to (impE (hd ps) no) (program_for tn ([], [allInE M.codes_are_trees hc], []) (element hc)))
+          equal_to (impE (hd ps) no) (program_for tn ([], [M.code_tree hc], []) (element hc)))
         fun not_free facts sets c = #not_free (MKTDSSideConditions.prover (facts @ sets)) zero c
         (* |- the code of the kind i is in codes; facts: |- in names or in codes for its parts *)
         fun code i us = sy (List.nth (["code_var", "code_const", "code_app", "code_bind"], i)) us
@@ -466,7 +466,7 @@ struct
             val at_n = impE (allSetE (allInE th hn) sf) (allInE are hn)
             val tn = allInE numerals_are_trees hn
             val whole = by_mp (by_axiom (oimp (code_all vc) fn_)) vu
-            val constant = [allInE M.codes_are_trees hc, hu]
+            val constant = [M.code_tree hc, hu]
             val (hj', th') = program_for tn ([(hj, at_n)], constant, [sf]) whole
             val s_is = A.instance_selector_value [member_set hn, sf, member_set hu, member_set hc] (vf, vu, vc) vn
             val th' = move (fn w => computes (element hj') vn w) (sym s_is) th'

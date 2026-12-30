@@ -12,11 +12,11 @@ struct
     structure O = MKTDSExtensionOrder
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion
     val variable = A.variable
-    fun number f us = sy ("number_" ^ f) us
     fun place i = List.nth (F.places, i)
     fun names n = List.take (F.places, n)
     val v = variable o place
   in
+    fun number f us = sy ("number_" ^ f) us                         (* the term of PA for f, as symbol f is its point *)
     fun arguments_of th = case concl th of Node (_, _, [_, Node (_, _, _ :: us)]) => us | _ => raise MKTDS "arguments_of"
     fun symbol f us = sy ("point_" ^ f) (vh_ :: us)
     fun judgement (s, us) = is_true (number_says (s, us))

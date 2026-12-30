@@ -6,7 +6,7 @@ use "mktds/mktds_extension_named.ML";
 structure MKTDSExtensionTuples =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure M = MKTDSArithmeticNumbers
@@ -15,12 +15,7 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed
-    val element = A.element
-    val points = P.points
     val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
     val (m, t, s, x) = (V "m", V "t", V "s", V "x")
     val [vm, vt, vs, vx] = List.map Var [m, t, s, x]
     val [hm, ht, hs_, hx] = List.map point_of [vm, vt, vs, vx]
@@ -35,7 +30,7 @@ struct
     type predicate = {code : expr, plain : thm, tree : thm, point : expr, known : expr -> expr * thm * thm}
     fun opaque_code given_ plain : predicate =
       let val c = element plain
-          val tree = allInE M.codes_are_trees (R.plain_is_code plain)
+          val tree = plain_tree plain
           val is_tree_ = truth [tree] ("says_tree", [c]) []
           val point_ = tree_point c
           val table = ref [] : (expr * thm) list ref
@@ -64,7 +59,7 @@ struct
           | go (#"i" :: more) hs es (Node (_, _, [p, q])) = impI p (go more hs (assume p :: es) q)
           | go _ _ _ _ = raise MKTDS "theorem_about: another form"
         val (hc, th) = by_points c (go (String.explode pattern) [] [])
-        val tc = allInE M.codes_are_trees (R.plain_is_code hc)
+        val tc = plain_tree hc
       in move provable_point (point_of_tree_term (List.map #tree ps) (element hc)) (impE (allInE theorem_is_provable tc) th) end
     fun instance_about ps hs th qs = at_terms (List.map (tree_point_in o #tree) ps @ hs) (fn x => List.map (fn p : predicate => #known p x) ps) th qs
     fun detached_about ps hs th ths = detached (List.map (tree_point_in o #tree) ps @ hs) th ths
@@ -99,7 +94,7 @@ struct
     fun core' a b = let val k = next (sum a b) in sum (sum (product k k) k) (next a) end
     fun some_two f u = ex_in a points (ex_in b points (eq u (f va vb)))
     fun two_intro f u (h1, h2) e = exInI a (ex_in b points (eq u (f va vb))) h1 (exInI b (eq u (f (element h1) vb)) h2 e)
-    fun with_two th use = members (th, fn (h1, th) => members (th, fn (h2, e) => use (h1, h2, e)))
+    fun with_two th use = cut_members (th, fn (h1, th) => cut_members (th, fn (h2, e) => use (h1, h2, e)))
     val cores =
       let
         fun own i = disj (some_two core i) (some_two core' i)
@@ -163,7 +158,7 @@ struct
             | go (Node (_, [u], [_, p])) (h :: hs) = exInI u p h (go (put [] (element h) u p) hs)
             | go _ _ = raise MKTDS "tuple_intro"
       in go (some_tuple (length hs) m) hs end
-    fun with_tuple j th use = let fun go 0 hs th = use (List.rev hs, th) | go j hs th = members (th, fn (h, th) => go (j - 1) (h :: hs) th) in go j [] th end
+    fun with_tuple j th use = let fun go 0 hs th = use (List.rev hs, th) | go j hs th = cut_members (th, fn (h, th) => go (j - 1) (h :: hs) th) in go j [] th end
     (* no_tuple j: n_ is the tuple of no j numbers *)
     val no_tuples = List.map (fn j =>
       let val xs = List.take (rule_names, j)
@@ -182,7 +177,7 @@ struct
     fun decision j prove = all_points [m, t] (let val h = assume (named vt vm) val goal = decided j vm vt
           in impI (concl h) (case goal of Node (_, _, [p, q]) => prove (h, p, q) | _ => raise MKTDS "decision") end)
     fun numeral_of hs u use = (* use gets |- q in points and |- q is a name of the point u *)
-      members (at_points numerals_exist [point hs u], fn (hq, k) => use (hq, name_of_numeral [hq, point hs u] k))
+      cut_members (at_points numerals_exist [point hs u], fn (hq, k) => use (hq, name_of_numeral [hq, point hs u] k))
     fun use_lemma th hs us ths = impEs (at_points th (List.map (point hs) us)) ths
     val changes = List.map (fn (j, p) => (j, change_lemma p)) no_tuples
     fun change j hs (h1, h2) th = (* |- what no_tuple j says of the name h2, from what it says of the name h1 *)
@@ -222,5 +217,18 @@ struct
                (orI2 p (follow [no_pair, this] hs not_pair [h] [assume (#2 pair_case)])) end)
       in th end
     val tuples_are_decided = List.foldl next_decision pairs_are_decided [3, 4, 5, 6]        (* all m t. t is a name of m --> m is a tuple of 6, or PA proves that t is none *)
+    (* the words of the files after this one *)
+    structure Words =
+    struct
+      val v = A.variable
+      val [n1, n2, n3, _, _, _] = rule_names
+      val [xx, xy, xz, _, _, _] = List.map v rule_names
+      val xn = v bound_name
+      val (equal, plus, succ) = (A.equal, A.plus, A.succ)
+      val (pa_pair, pair_) = (F.pa_pair, R.point_pair)
+      fun p_pair s t = symbol "pa_pair" [s, t]
+      fun p_imp a b = symbol "code_imp" [a, b]
+      val truth_ = truth_predicate
+    end
   end
 end;

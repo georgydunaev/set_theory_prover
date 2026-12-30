@@ -18,10 +18,8 @@ struct
     structure TP = MKTDSTreeProofs
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations
          MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable
-    fun code_tree hc = allInE M.codes_are_trees hc
     val (n_, p_, f_) = (F.n_, F.x_, F.y_)
     val v = A.variable
-    fun number f us = sy ("number_" ^ f) us
     val r_ = element R.closed_variable
     val point_in_r = allInE P.point_in (allInE E.closed_terms_are_terms R.closed_variable)
     val point_r = P.point r_
@@ -115,15 +113,15 @@ struct
         val a = TP.part va
         val r = Pr.quotation a
         val closed_r = closed_number (quotation_number ta)
-        val t_r = code_tree (R.plain_is_code (allInE R.closed_are_plain closed_r))
+        val t_r = M.code_tree (R.plain_is_code (allInE R.closed_are_plain closed_r))
         val both = allInE proved_is_provable closed_r
         val pb = move (fn w => mem w R.plain_codes) (box_def va) (box_is_plain sa)
         val b = Pr.provable r
-        val t_b = code_tree (R.plain_is_code pb)
+        val t_b = M.code_tree (R.plain_is_code pb)
         val (whole, plain_whole) = (andE2 both, andE1 both)
         val code = element plain_whole
         val ts = [T_tree, t_r, t_b]
-        val start = move provable_point (point_of_tree_term ts code) (impE (allInE theorem_is_provable (code_tree (R.plain_is_code plain_whole))) whole)
+        val start = move provable_point (point_of_tree_term ts code) (impE (allInE theorem_is_provable (M.code_tree (R.plain_is_code plain_whole))) whole)
         val (hA, hr) = (tree_point_in ta, tree_point_in t_r)
         val hb = tree_point_in t_b
         val quoted_a = truth [t_r, ta] ("says_quotation", [r, a]) [andE2 (allInE Pr.quotation_of_tree ta)]
@@ -149,7 +147,7 @@ struct
                 val hq' = quote_by hs [h, quoted_a, #is_tree q, tf, truth [t_r] ("says_tree", [r]) [], truth [ta] ("says_tree", [a]) []] (t, n)
                 val th = detached hs inst [use_reflected hs ih hq']                                (* the point of b is provable *)
                 val th = move (fn w => provable_point (tree_point w)) (sym (box_def va)) th
-                val th = move (fn w => provable_point (tree_point w)) (sym (TP.is_part (code_tree (R.plain_is_code pa_)))) th
+                val th = move (fn w => provable_point (tree_point w)) (sym (TP.is_part (M.code_tree (R.plain_is_code pa_)))) th
               in impE (iffE2 (box_meaning sb)) th end) end))
       in allSetIs [V "a"] (E.given (sb :: List.map A.member_set [closed_r, ta, t_r, t_b]) (shown (proved_by_completeness (plain_implication (pa_, pbb)) th))) end
   end

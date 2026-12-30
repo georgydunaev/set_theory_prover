@@ -6,7 +6,7 @@ use "mktds/mktds_extension_rules_provable.ML";
 structure MKTDSExtensionNumerals =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeCodes
     structure F = MKTDSArithmeticFormulas
@@ -14,13 +14,7 @@ struct
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionSteps MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionProvability
-    val element = A.element
-    val points = P.points
     val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
     val [j, m, n, p, q] = List.map V ["j", "m", "n", "p", "q"]
     val [vj, vm, vn, vp, vq] = List.map Var [j, m, n, p, q]
     val vt = Var (V "t")
@@ -91,7 +85,7 @@ struct
     fun by_numeral_rule h goal case1 case2 =
       let val th = opened_fresh h
           val (q1, q2) = (case concl th of Node (_, _, [q1, q2]) => (q1, q2) | _ => raise MKTDS "by_numeral_rule")
-      in orE2 th (case1 (assume q1)) (members (assume q2, fn (hq, th) => members (andE2 th, fn (hx, th) => case2 (hq, hx) (andE1 (andE2 th)) (andE2 (andE2 th))))) end
+      in orE2 th (case1 (assume q1)) (cut_members (assume q2, fn (hq, th) => cut_members (andE2 th, fn (hx, th) => case2 (hq, hx) (andE1 (andE2 th)) (andE2 (andE2 th))))) end
     (* ---- sets with one more number ---- *)
     val x2 = R.number 2
     fun empty_beyond (a, b, c) w (a', b') x = imp (at_most x w) (iff (member_of x (a', b')) (conj (at_most x c) (member_of x (a, b))))
@@ -117,12 +111,12 @@ struct
         val base = shown_ zero_point (ha, hb) (fn (hz, h) =>
           let val small = move (fn w => at_most (element hz) w) (allInE P.sum_zero hc) h
           in by [small] (iff (member_of (element hz) (va, vb)) (conj (at_most (element hz) vc) (member_of (element hz) (va, vb)))) end)
-        fun step (hm, ih) = members (ih, fn (h1, th) => members (th, fn (h2, th) =>
+        fun step (hm, ih) = cut_members (ih, fn (h1, th) => cut_members (th, fn (h2, th) =>
           let val (a1, b1, m') = (element h1, element h2, element hm)
               val w = sum vc m'
               val hw = point [hm] w
               val e_w = at_points P.sum_next [hc, hm]
-          in members (at_points sets_can_be_extended [h1, h2, hw, point [] one_], fn (h3, th') => members (th', fn (h4, th') =>
+          in cut_members (at_points sets_can_be_extended [h1, h2, hw, point [] one_], fn (h3, th') => cut_members (th', fn (h4, th') =>
                shown_ (point [hm] (next m')) (h3, h4) (fn (hz, h) =>
                  let val z = element hz
                      val new = impE (allInE th' hz) (move (fn u => at_most z u) e_w h)
@@ -149,8 +143,8 @@ struct
         val th = with_most h (fn (hk, e) =>
           let val k = element hk val w = sum vp k val hw = point [hk] w
               val e_n = combine [hp, hk, hn] [(one_, e)] (next w, vn)
-          in members (at_points sets_can_be_longer [ha, hb, hp, hk], fn (h1, th) => members (th, fn (h2, old) =>
-               members (at_points sets_can_be_extended [h1, h2, hw, zero_point], fn (h3, th') => members (th', fn (h4, new) =>
+          in cut_members (at_points sets_can_be_longer [ha, hb, hp, hk], fn (h1, th) => cut_members (th, fn (h2, old) =>
+               cut_members (at_points sets_can_be_extended [h1, h2, hw, zero_point], fn (h3, th') => cut_members (th', fn (h4, new) =>
                  let val hz = point_of (Var x2) val z = Var x2
                      val s = assume (at_most z vn)
                      val s' = move (at_most z) (sym e_n) s
@@ -164,11 +158,11 @@ struct
                      val inner = all_in x2 points (set_with (va, vb, vp) vn (element h3, Var y2) (Var x2))
                  in some_member some h3 (exInI y2 inner h4 (allInI x2 points (impI (concl s) body))) end)))) end)
       in all_points [a, b, p, n] (impI (concl h) th) end
-    fun with_number (ha, hb, hp, hn) less_ use = members (impE (at_points sets_can_get_a_number [ha, hb, hp, hn]) less_, fn (h1, th) => members (th, fn (h2, th) => use (h1, h2, th)))
+    fun with_number (ha, hb, hp, hn) less_ use = cut_members (impE (at_points sets_can_get_a_number [ha, hb, hp, hn]) less_, fn (h1, th) => cut_members (th, fn (h2, th) => use (h1, h2, th)))
 
     (* ---- the numerals ---- *)
     fun with_numeral h use =          (* use gets |- a, b in points, |- the set of a and b is right up to n and |- n is in it *)
-      members (opened_fresh h, fn (ha, th) => members (th, fn (hb, th) => members (th, fn (hc, th) =>
+      cut_members (opened_fresh h, fn (ha, th) => cut_members (th, fn (hb, th) => cut_members (th, fn (hc, th) =>
         let val [e, s, m] = parts 3 th
         in use (ha, hb, move (numeral_set (element ha, element hb)) e s, move (fn w => member_of w (element ha, element hb)) e m) end)))
     fun numeral_intro hn (ha, hb) s m =
@@ -267,6 +261,6 @@ struct
           val th = impE (at_points numeral_forms [point hs q, point hs x]) h
           val (g1, g2) = (case concl th of Node (_, _, [g1, g2]) => (g1, g2) | _ => raise MKTDS "by_numeral")
       in orE2 th (case0 (andE1 (assume g1), andE2 (assume g1)))
-           (members (assume g2, fn (h1, th) => members (th, fn (h2, th) => let val [e1, e2, k] = parts 3 th in case1 (h1, h2) (e1, e2, k) end))) end
+           (cut_members (assume g2, fn (h1, th) => cut_members (th, fn (h2, th) => let val [e1, e2, k] = parts 3 th in case1 (h1, h2) (e1, e2, k) end))) end
   end
 end;

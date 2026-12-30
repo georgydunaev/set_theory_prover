@@ -5,7 +5,7 @@ use "mktds/mktds_provability_conditions.ML";
 structure MKTDSOpenProvability =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -18,19 +18,8 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas
-    val element = A.element
-    val points = P.points
+    open MKTDSExtensionTuples.Words
     val shows = E.shows
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    fun code_tree hc = allInE M.codes_are_trees (R.plain_is_code hc)
-    val [xx, xy, xz, _, _, _] = List.map v rule_names
-    val [n1, n2, n3, _, _, _] = rule_names
-    fun number f us = sy ("number_" ^ f) us
-    val truth_ = truth_predicate
     val [hr, hr', hr''] = R.closed_variables
     val [r, r', r''] = List.map element R.closed_variables
     val hb = assume (mem vb M.trees)
@@ -56,7 +45,7 @@ struct
           val (_, th) = open_theorem (provable_formula r) (fn hn => fn q =>
             let val th = impE (allInE theorem_is_provable ha) h
                 val n = element hn
-            in members (at_points numerals_exist [hn], fn (hq, kq) =>
+            in cut_members (at_points numerals_exist [hn], fn (hq, kq) =>
                  let val tq = #is_tree (numeral_term [hq, hn] kq)
                      val th = use_law provable_everywhere [hq, tree_point_in ha] [tree_point va, element hq] [is_tree ha, tq, th]
                  in renamed_to q (move (fn w => provable_at w n) (sym e) (at_intro (tree_point va) n hq kq th)) end) end)
@@ -105,14 +94,14 @@ struct
                       val k = said h1 (point [hq, hx] (R.point_pair (element hq) x))
                       val th = provable_by hf (said h2 (point [hf, hr_, hq] u))
                   in impI e (move (fn w => provable_at pr w) (sym (assume e)) (at_intro pr x hq k th)) end | _ => raise MKTDS "reflection") | _ => raise MKTDS "reflection")
-          val tb = code_tree (R.over [] (provable_formula r))
+          val tb = plain_tree (R.over [] (provable_formula r))
           val e' = point_of_quotation (r', tb)
           val pr = tree_point_in (#tree number_r)
           val name_r = name_of_r ha
           val (_, th) = open_theorem (oimp (provable_formula r) (provable_formula r')) (fn hn => fn q => case q of
               Node (_, _, [p1, p2]) =>
                 let val n = element hn val h = assume p1
-                in impI p1 (with_at h (fn (hq, kq, th) => with_proof th (fn (hf, pf) => members (at_points numerals_exist [hq], fn (hk, kk) => members (at_points numerals_exist [hf], fn (hj, kj) =>
+                in impI p1 (with_at h (fn (hq, kq, th) => with_proof th (fn (hf, pf) => cut_members (at_points numerals_exist [hq], fn (hk, kk) => cut_members (at_points numerals_exist [hf], fn (hj, kj) =>
                      let val hs = [hk, hj, hq, hf, hn, pr, point_theorem hr, tree_point_in (#tree at_r)]
                          val (name_n, name_q, name_f) = (name_of_numeral hs kq, name_of_numeral hs kk, name_of_numeral hs kj)
                          val first = impE (at_points (impE (at_points numeral_is_proved [hn, hq]) kq) [hk]) kk
@@ -151,9 +140,9 @@ struct
           val th = boxed va (fn w => shows (oimp (box i) (oimp w (raw vc)))) th
       in allSetIs [a, c] (boxed vc (fn w => shows (oimp (box i) (oimp (box va) w))) th) end
     fun part_of_box sa = let val a = (case concl sa of Node (_, _, [a]) => a | _ => raise MKTDS "part_of_box")
-      in trans (TP.is_part (code_tree (box_is_plain sa))) (box_def a) end       (* |- the tree part of box(a) is the definition of box(a) *)
+      in trans (TP.is_part (plain_tree (box_is_plain sa))) (box_def a) end       (* |- the tree part of box(a) is the definition of box(a) *)
     val third_condition =                (* all sets a. PA proves box(a) --> box(box(a)) *)
-      let val tb = code_tree (allInE formula_is_plain (closed_number (quotation_number tta)))
+      let val tb = plain_tree (allInE formula_is_plain (closed_number (quotation_number tta)))
           val th = at_quotations (allInE reflection_at_numerals tta) [tta, tb]
           val th = move (fn w => shows (oimp (raw va) (code_provable_at (Pr.quotation w)))) (sym (part_of_box sa)) th
           val th = boxed (box va) (fn w => shows (oimp (raw va) w)) th

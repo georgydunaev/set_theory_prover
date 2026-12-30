@@ -64,14 +64,13 @@ struct
           val body = allInI name points (impI (concl h) (move (fn w => provable_point (for_point w)) (sym same) th))
           val ys = body_variables u
       in impE (fold ys u) (renamed_to (left_side (fold ys u)) body) end handle Bind => raise MKTDS "reflected_by"
-    and left_side th = case concl th of Node (_, _, [p, _]) => p | _ => raise MKTDS "left_side"
     (* for points v0, ... that are trees: if the numbers of the premises are reflected, that of the conclusion is *)
     fun rule_reflects r =
       let
         val vs = List.take (leaves, #n r)
         val hs = List.map (point_of o Var) vs
         val (code, hc, theorem) = rule_in_arithmetic r
-        val whole = move provable_point (point_of_tree_term [T_tree] code) (impE (allInE theorem_is_provable (allInE M.codes_are_trees hc)) theorem)
+        val whole = move provable_point (point_of_tree_term [T_tree] code) (impE (allInE theorem_is_provable (M.code_tree hc)) theorem)
         fun premises_of q = case q of Node ("Imp", _, [Node (_, _, [_, p]), q]) => let val (ps, c) = premises_of q in (p :: ps, c) end
           | Node (_, _, [_, c]) => ([], c) | _ => raise MKTDS "rule_reflects"
         val (ps, c) = premises_of (concl (at_points (law_of r) hs))

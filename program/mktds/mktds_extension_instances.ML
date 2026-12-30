@@ -6,7 +6,7 @@ use "mktds/mktds_extension_conditions.ML";
 structure MKTDSExtensionInstances =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
     structure P = MKTDSExtensionPoints
@@ -15,25 +15,11 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
          MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionRefutation MKTDSExtensionSearch
-    val element = A.element
-    val points = P.points
-    val v = A.variable
-    fun point_of u = assume (mem u points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
+    open MKTDSExtensionTuples.Words
     val (k, n, q, t, a, y, s, x) = (V "k", V "n", V "q", V "t", V "a", V "y", V "s", V "x")
     val [vk, vn, vq, vt, va, vy, vs, vx] = List.map Var [k, n, q, t, a, y, s, x]
     val [hk, hn, hq, ht, ha, hy, hs_, hx] = List.map point_of [vk, vn, vq, vt, va, vy, vs, vx]
-    val [xx, xy, _, _, _, _] = List.map v rule_names
-    val [n1, n2, _, _, _, _] = rule_names
-    val (equal, succ) = (A.equal, A.succ)
-    val xn = v bound_name
-    val (pa_pair, pair_) = (F.pa_pair, R.point_pair)
-    fun p_pair s t = symbol "pa_pair" [s, t]
-    fun number f us = sy ("number_" ^ f) us
     fun place i = List.nth ([F.y_, F.u_, F.t_], i)              (* [WHY] not F.places: code_provable binds the first of them *)
-    val truth_ = truth_predicate
-    fun p_imp a b = symbol "code_imp" [a, b]
   in
     fun quotation_closed hs h = let val [t1, t2, a] = facts_of_quotation hs h val q = hd (arguments_of h)
           in renamed_to (closed_facts q) (andIs [t1, t2, a]) end
@@ -59,7 +45,7 @@ struct
                  let val us = List.map (point hs) (arguments_of true_)
                      val th = ih (us, less_, true_)
                      val [h1, h2] = us
-                 in members (at_points numerals_exist [h2], fn (hr, kr) =>
+                 in cut_members (at_points numerals_exist [h2], fn (hr, kr) =>
                       name_intro (element h1, element h2) (quotation_closed hs true_) hr kr (impE (at_points th [hr]) kr)) end
                val names_ = List.map name_of (quotes_in premises)
                val name = name_by hs names_ (q', n')
@@ -69,12 +55,12 @@ struct
       | _ => raise MKTDS "quotation_has_numeral")
     val quotation_is_named = all_points [q, n] (      (* the quotation of a number is a name of it *)
       let val h = assume (quotes_ vq vn) val hs = [hq, hn]
-      in impI (concl h) (members (at_points numerals_exist [hn], fn (hr, kr) =>
+      in impI (concl h) (cut_members (at_points numerals_exist [hn], fn (hr, kr) =>
            name_intro (vq, vn) (quotation_closed hs h) hr kr (impE (at_points (impE (at_points quotation_has_numeral hs) h) [hr]) kr))) end)
     val change_truth = change_lemma truth_
     val true_is_proved =           (* n true and a tree, t a name of n: PA proves that n is true, said with t *)
       let val hs = [hn, ht] val [h, tn, name] = [assume (is_true vn), assume (tree vn), assume (named vt vn)]
-      in all_points [n, t] (impIs (List.map concl [h, tn, name]) (members (impE (at_points quotations_exist [hn]) tn, fn (hq', h') =>
+      in all_points [n, t] (impIs (List.map concl [h, tn, name]) (cut_members (impE (at_points quotations_exist [hn]) tn, fn (hq', h') =>
            let val hs = hq' :: hs
                val th = use_reflected hs (impE (at_points MKTDSExtensionConditions.true_is_reflected [hn]) h) h'
            in use_law change_truth hs [element hq', vt, vn] [use_law quotation_is_named hs [element hq', vn] [h'], name, th] end))) end
@@ -84,7 +70,7 @@ struct
             | _ => raise MKTDS "refuted_at_equal")
     val untrue_is_refuted_at =     (* n not true, t a name of n: PA proves that n is not true, said with t *)
       let val hs = [hn, ht] val [no, name] = [assume (neg (is_true vn)), assume (named vt vn)]
-      in all_points [n, t] (impIs (List.map concl [no, name]) (members (at_points numerals_exist [hn], fn (hr, kr) =>
+      in all_points [n, t] (impIs (List.map concl [no, name]) (cut_members (at_points numerals_exist [hn], fn (hr, kr) =>
            let val hs = hr :: hs val name' = name_of_numeral hs kr
            in follow [truth_] hs refuted_at_equal [name', name] [use_law same_value_is_proved hs [element hr, vt, vn] [name', name],
                 impE (at_points (impE (at_points untrue_is_refuted [hn]) no) [hr]) kr] end))) end
@@ -152,7 +138,7 @@ struct
           fun step (hm, ih) =
             let val m = element hm in prove_ (point [hm] (next m)) (fn (h1, n1, n2) =>
               let val hs = [hm, hk, hq]
-              in next_parts hs h1 (goal w0 (vk, vq)) (fn hq' => fn e => fn kq => members (at_points numerals_exist [hq'], fn (hk', kk) =>
+              in next_parts hs h1 (goal w0 (vk, vq)) (fn hq' => fn e => fn kq => cut_members (at_points numerals_exist [hq'], fn (hk', kk) =>
                    let val hs = hq' :: hk' :: hs
                        val (q', k') = (element hq', element hk')
                        val th = impE (at_points (impE (at_points ih [hq']) kq) [hk']) kk
