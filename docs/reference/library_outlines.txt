@@ -15,6 +15,7 @@ common/logic | Negation, conjunction, disjunction
 common/equality | Equality
 common/classical | Principles beyond the core, as premises
 common/choice_on_set | Unique choice on a set
+common/logic_examples | Examples for negation, conjunction and disjunction
 # Algebra
 common/abelian_group_laws | Laws of an abelian group
 common/abelian_group | Abelian groups
@@ -23,6 +24,7 @@ common/commutative_ring | Commutative rings
 common/ring_abbreviations | Differences and squares in a ring
 common/ordered_field_laws | Laws of an ordered field
 common/ordered_field | Ordered fields
+common/order_examples | Examples for the laws of an order
 common/positive_cone | An order from the elements that are not negative
 common/complete_ordered_field_laws | Suprema and the law of completeness
 common/complete_ordered_field | Complete ordered fields
@@ -31,12 +33,14 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/natural_successor | The successor of a natural number
+common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
 numbers/integers | The ring of the integers
+numbers/integer_examples | Examples for sums, products and differences
 numbers/integer_order | The order of the integers
 numbers/fractions | Fractions over a ring
 numbers/fraction_codes | A list of natural numbers for each fraction below one

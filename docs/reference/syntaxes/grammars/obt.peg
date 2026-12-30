@@ -17,7 +17,7 @@ NAME    ((?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\})
 %syntax
 file      <- use* block* end
 use       <- 'use' STRING ';'
-block     <- type / constants / axiom / schema / theorem / abbrev / discouraged / checked / notation / section / local names ';'
+block     <- type / constants / axiom / schema / theorem / abbrev / discouraged / checked / notation / section / local names ';' / example names? ';'
 type      <- 'Type' NAME premise* part* 'End' ';'
 part      <- ('Formation' / 'Introduction' / 'Elimination') (!stop typing)*
            / ('Computation' / 'Uniqueness') (!stop equation)*
@@ -41,10 +41,11 @@ binder    <- ('W' / 'M') '(' NAME ':' term ')' '|' term
 argument  <- '(' (NAME '.')+ body ')' / term
 body      <- &NAME inside / term
 notation  <- 'Notation' NAME group* ';' (let / open)* 'End' ';'
-section   <- 'Section' group* ';' (let / open / section / discouraged / checked / local names? ';')* 'End' ';'
+section   <- 'Section' group* ';' (let / open / section / discouraged / checked / (example / local) names? ';')* 'End' ';'
 local     <- 'Axm' NAME group* ':' expr
            / ('Schema' / 'Thm' / 'abbrevTerm' / 'abbrevPrf') NAME group* ':' expr ':=' expr
            / ('abbrevType' / 'abbrevFm') NAME group* ':=' expr
+example   <- ('Example' / 'Counterexample') NAME 'of' NAME group* ':' expr ':=' expr
 names     <- 'where' meaning ('and' meaning)*
 let       <- 'let' meaning ';'
 open      <- 'open' NAME atom* ';'
