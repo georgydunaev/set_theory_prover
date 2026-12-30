@@ -18,6 +18,8 @@ open normed_signs K ;
 
 # ---- the image of an open set ----
 
+# The set f(U) of the values f(x) for x in U.
+# Example: f(x) = x^2 and U the numbers -1 < x < 2: the numbers 0 <= y < 4.
 abbrevTerm imageOf (E F : NormedSpace K) (U : Sets (Vec E)) (f : Fun K E F) : Sets (Vec F) :=
   (fn (y : Vec F) => (Exists (x : Vec E) * Both (U x) (f x =_F y))) ;
 Schema in_map_image (E F : NormedSpace K) (U : Sets (Vec E)) (f : Fun K E F) (y : Vec F) (x : Vec E) (u : U x)
@@ -27,6 +29,9 @@ Schema half_ball_within (E : NormedSpace K) (U : Sets (Vec E)) (x : Vec E) (e : 
     (k : Within (Vec E) (normBall K E x e) U) : Within (Vec E) (closedBall K E x (half * e)) U :=
   (fn (z : Vec E) (h : IsNear K E (half * e) z x) =>
     (k z) (fle_lt_trans K (|z -_E x|_E) (half * e) e h (fhalf_less K e p))) ;
+
+# The number e/(4 b).
+# Example: b = 2 and e = 1: 1/8.
 abbrevTerm imageRadius (b e : Scalar) : Scalar := partOf K b (half * (half * e)) ;
 Schema image_radius_pos (b : Scalar) (p : 0 < b) (e : Scalar) (h : 0 < e) : 0 < imageRadius K b e :=
   fquotient_pos K b (half * (half * e)) p (fhalf_of_pos K (half * e) (fhalf_of_pos K e h)) ;
@@ -69,6 +74,9 @@ open normed_signs K ;
 
 # ---- the inverse map ----
 
+# For each y in f(U), g(y) is a point of U with f(g(y)) = y.
+# Example: f(x) = x^2, U the positive numbers and g(y) the square root of y.
+# Counterexample: the same f and U with g(y) = y, as g(4) = 4 and f(4) = 16.
 abbrevFm IsLocalInverse (E F : NormedSpace K) (U : Sets (Vec E)) (f : Fun K E F) (g : Fun K F E) :=
   (Forall (y : Vec F) (v : (imageOf K E F U f) y) -> Both (U (g y)) (f (g y) =_F y)) ;
 Schema one_solution (E F : NormedSpace K) (U : Sets (Vec E)) (f M : Fun K E F) (A : Fun K F E) (b c : Scalar)
@@ -141,6 +149,8 @@ Schema local_inverse_continuous (E F : NormedSpace K) (U : Sets (Vec E)) (f M : 
 
 # ---- the inverses of the derivatives ----
 
+# For each x in U the map D(x) is linear, and |D(x)(v) - M(v)| <= c |v| for all v.
+# Example: D(x)(v) = 2 x v, M(v) = 2 v and U the numbers with |x - 1| < c/2.
 abbrevFm NearInvertible (E F : NormedSpace K) (U : Sets (Vec E)) (D : MapField K E E F) (M : Fun K E F) (c : Scalar) :=
   (Forall (x : Vec E) (u : U x) ->
     Both (IsLinear K E F (D x)) (BoundedBy K E F (mapDifference K E F (D x) M) c)) ;
@@ -167,7 +177,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# H(y, w) solves D(g(y))(x) = w
+# For all y in V and w, the vector H(y, w) solves the equation D(g(y))(x) = w.
+# Example: D(x)(v) = 2 x v, g(y) the square root of y and V the positive numbers: H(y, w) = w/(2 g(y)).
 abbrevFm SolvesFields (E F : NormedSpace K) (V : Sets (Vec F)) (g : Fun K F E) (D : MapField K E E F)
     (H : (Pi (q : PairOf K F F) -> Vec E)) :=
   (Forall (q : PairOf K F F) (v : V (fst q)) -> (D (g (fst q))) (H q) =_F snd q) ;
@@ -194,6 +205,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The maps y -> (w -> H(y, w)), from a function H of pairs.
+# Example: H(y, w) = y w: at y = 3 the map w -> 3 w.
 abbrevTerm fieldFrom (E F : NormedSpace K) (H : (Pi (q : PairOf K F F) -> Vec E)) : MapField K F F E :=
   (fn (y w : Vec F) => H (vpair K F F y w)) ;
 Schema solved_inverse_fields (E F : NormedSpace K) (M : Fun K E F) (A : Fun K F E) (b c : Scalar)
@@ -215,6 +228,9 @@ Schema solved_inverse_fields (E F : NormedSpace K) (M : Fun K E F) (A : Fun K F 
 
 # ---- the inverse on a set where f is nearly linear ----
 
+# f from U to V has an inverse g with all the properties of RegularInverse (inverse_derivative.obt), for some I.
+# Example: f(x) = x^2, with U and V the positive numbers.
+# Counterexample: f(x) = x^3, with U = V = R.
 abbrevFm HasInverseOn (E F : NormedSpace K) (U : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F)
     (D : MapField K E E F) :=
   (Exists (g : Fun K F E) (I : MapField K F F E) * RegularInverse K E F U V f g D I) ;
@@ -262,7 +278,9 @@ open normed_signs K ;
 
 # ---- a ball where f is nearly linear ----
 
-# the ball of radius r around a is in W, and |D(x)(v) - D(a)(v)| <= (c/2) |v| there
+# The ball of radius r around a is a subset of W, and |D(x)(v) - D(a)(v)| <= (c/2) |v| for all x in it and all v.
+# Example: D(x)(v) = 2 x v, W the positive numbers, a = 1, c = 1 and r = 1/4.
+# Counterexample: the same D, W, a and c with r = 1, as D(1.9)(1) - D(1)(1) = 1.8.
 abbrevFm GoodBall (E F : NormedSpace K) (W : Sets (Vec E)) (D : MapField K E E F) (a : Vec E) (c r : Scalar) :=
   (Both (Within (Vec E) (normBall K E a r) W)
     (Forall (x : Vec E) (n : (normBall K E a r) x) ->
@@ -290,6 +308,9 @@ Schema good_ball_exists (E F : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen
         (((uniform_difference K E E F W D l a w u (fn (v : Vec E) => ((k v) a) w)) (half * c))
           (fhalf_of_pos K c p))))
     ((o a) w)) ;
+
+# The number r/4.
+# Example: r = 1: 1/4.
 abbrevTerm quarterOf (r : Scalar) : Scalar := half * (half * r) ;
 Schema quarter_pos (r : Scalar) (p : 0 < r) : 0 < quarterOf K r :=
   fhalf_of_pos K (half * r) (fhalf_of_pos K r p) ;
@@ -373,6 +394,9 @@ Schema near_invertible_in_ball (E F : NormedSpace K) (W : Sets (Vec E)) (D : Map
 
 # ---- the theorem ----
 
+# There are a subset U of W that contains a and a set V such that f from U to V has an inverse with the properties of RegularInverse.
+# Example: f(x) = x^2 on R at a = 1.
+# Counterexample: f(x) = x^2 on R at a = 0.
 abbrevFm HasLocalInverse (E F : NormedSpace K) (W : Sets (Vec E)) (a : Vec E) (f : Fun K E F) (D : MapField K E E F) :=
   (Exists (U : Sets (Vec E)) *
     Both (Both (U a) (Within (Vec E) U W)) (Exists (V : Sets (Vec F)) * HasInverseOn K E F U V f D)) ;

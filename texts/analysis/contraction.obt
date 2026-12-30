@@ -13,6 +13,9 @@ use "fixed_point.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# q is a number with 0 <= q < 1.
+# Example: q = 9/10.
+# Counterexample: q = 1: T(x) = x + 1 keeps all distances and has no fixed point.
 abbrevFm IsFactor (q : Scalar) := Both (0 <= q) (0 < 1 - q) ;
 Schema factor_inverse_nonneg (q : Scalar) (f : IsFactor K q) : 0 <= inv (1 - q) :=
   fst (finv_pos K (1 - q) (snd f)) ;
@@ -41,7 +44,13 @@ Schema factor_smaller (q : Scalar) (f : IsFactor K q) (a : Scalar) (h : 0 <= a) 
 
 # ---- q^n c becomes small ----
 
+# The number q^n c, by recursion on n.
+# Example: q = 1/3, c = 9 and n = 2: 1.
 abbrevTerm powered (q c : Scalar) (n : Nat) : Scalar := nat_rec (j. Scalar) c (j. h. q * h) n ;
+
+# x is one of the numbers c, q c, q^2 c, ...
+# Example: q = 1/3, c = 9 and x = 1.
+# Counterexample: q = 1/3, c = 9 and x = 2.
 abbrevFm IsPowered (q c x : Scalar) := (Exists (n : Nat) * powered K q c n = x) ;
 Schema powered_nonneg (q : Scalar) (f : IsFactor K q) (c : Scalar) (h : 0 <= c) (n : Nat) : 0 <= powered K q c n :=
   nat_rec (j. 0 <= powered K q c j) h (j. r. fmul_nonneg K q (powered K q c j) (fst f) r) n ;
@@ -110,6 +119,9 @@ open normed_signs K ;
 
 # ---- maps that contract ----
 
+# |T(x) - T(y)| <= q |x - y| for all vectors x and y.
+# Example: T(x) = 0.9 x + 1 on R with q = 0.9.
+# Counterexample: T(x) = x^2 on R, for each q.
 abbrevFm Contracts (T : Fun K E E) (q : Scalar) :=
   (Forall (x y : Vec E) -> |T x -_E T y|_E <= q * |x -_E y|_E) ;
 Schema contraction_distance (q : Scalar) (f : IsFactor K q) (T : Fun K E E) (h : Contracts K E T q) (x y : Vec E)

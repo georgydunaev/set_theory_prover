@@ -15,10 +15,17 @@ use "linear_transport.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# b(v, w) is linear in v for each w, and linear in w for each v.
+# Example: b(v, w) = v w on R.
+# Counterexample: b(v, w) = v + w.
 abbrevFm IsPairing (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) :=
   (Both
     (Forall (w : Vec F) -> IsLinear K E (fieldNormed K) (fn (v : Vec E) => (b v) w))
     (Forall (v : Vec E) -> IsLinear K F (fieldNormed K) (fn (w : Vec F) => (b v) w))) ;
+
+# |b(v, w)| <= M |v| |w| for all v and w.
+# Example: b(v, w) = 3 v w on R and M = 3.
+# Counterexample: the same with M = 2.
 abbrevFm PairingBelow (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (M : Scalar) :=
   (Forall (v : Vec E) (w : Vec F) -> |(b v) w| <= M * |v|_E * |w|_F) ;
 Schema pairing_left (b : (Pi (v : Vec E) (w : Vec F) -> Scalar)) (p : IsPairing K E F b) (x y : Vec E) (w : Vec F)
@@ -80,6 +87,8 @@ Schema six_terms (K : OrderedField) (d : (rel (ring K))) (F1 : (rel (ring K))) (
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The number 4 M R^2 + 2 M R C. It is the constant of the velocity in the product rule.
+# Example: M = 1, R = 1 and C = 1: 6.
 abbrevTerm productRate (M R C : Scalar) : Scalar :=
   M * R * R + M * R * R + (M * R * R + M * R * R) + (M * R * C + M * R * C) ;
 Schema rate_sum (d p q : Scalar)
@@ -335,6 +344,10 @@ Schema six_bounds (d M R C : Scalar)
             (rate_right_error K d (M * R) C)
             (rate_right K d (M * R) R)))
     = d * (productRate K M R C * d + 0)                               by rate_sum K d (M * R * R) (M * R * C) ;
+
+# On the times from a to b: |X| <= R and |A| <= R, the speed of X is at most R, and X has the velocity A with the constant C.
+# Example: X(t) = t^2, A(t) = 2 t, a = 0, b = 1, R = 2 and C = 1.
+# Counterexample: the same with R = 1.
 abbrevFm PathWithin (E : NormedSpace K) (X A : Path K E) (a b R C : Scalar) :=
   (Both
     (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> Both (|X u|_E <= R) (|A u|_E <= R))
@@ -345,15 +358,29 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# For all v and w the path t -> m(t)(v, w) has the velocity n(t)(v, w) on the times from a to b, with the constant M |v| |w|.
+# Example: m(t)(v, w) = t^2 v w, n(t)(v, w) = 2 t v w and M = 1.
+# Counterexample: the same m with n(t)(v, w) = 0, for a < b.
 abbrevFm PairingVelocity (m n : (Pi (t : Scalar) (v : Vec E) (w : Vec F) -> Scalar)) (a b M : Scalar) :=
   (Forall (v : Vec E) (w : Vec F) ->
     (HasVelocity K (fieldNormed K) (fn (t : Scalar) => ((m t) v) w) (fn (t : Scalar) => ((n t) v) w) a b
       (M * |v|_E * |w|_F))) ;
+
+# For each time from a to b, m(u) is linear in both arguments and |m(u)(v, w)| <= M |v| |w|.
+# Example: m(t)(v, w) = t v w, a = 0, b = 1 and M = 1.
+# Counterexample: the same with b = 2.
 abbrevFm TamePairings (m : (Pi (t : Scalar) (v : Vec E) (w : Vec F) -> Scalar)) (a b M : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) ->
     Both (IsPairing K E F (m u)) (PairingBelow K E F (m u) M)) ;
+
+# The path t -> m(t)(X(t), Y(t)) in K.
+# Example: m(t)(v, w) = t v w, X(t) = t and Y(t) = t^2: t^4.
 abbrevTerm pairedPath (m : (Pi (t : Scalar) (v : Vec E) (w : Vec F) -> Scalar)) (X : Path K E) (Y : Path K F)
     : Path K (fieldNormed K) := (fn (t : Scalar) => ((m t) (X t)) (Y t)) ;
+
+# The path t -> n(t)(X, Y) + m(t)(A, Y) + m(t)(X, B), all at the time t. With the velocities n of m, A of X and B of Y, it is the velocity of
+# pairedPath.
+# Example: m(t)(v, w) = t v w, X(t) = t and Y(t) = t^2, where n(t)(v, w) = v w, A(t) = 1 and B(t) = 2 t: t^3 + t^3 + 2 t^3 = 4 t^3.
 abbrevTerm pairedVelocity (m n : (Pi (t : Scalar) (v : Vec E) (w : Vec F) -> Scalar)) (X A : Path K E)
     (Y B : Path K F) : Path K (fieldNormed K) :=
   (fn (t : Scalar) => ((n t) (X t)) (Y t) + ((m t) (A t)) (Y t) + ((m t) (X t)) (B t)) ;

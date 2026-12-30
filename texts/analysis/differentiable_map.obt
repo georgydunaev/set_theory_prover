@@ -15,16 +15,34 @@ open normed_signs K ;
 
 # ---- the definition ----
 
-# r(y) = (f(y) - f(a)) - L(y - a)
+# The remainder r(y) = f(y) - f(a) - L(y - a): what is left if f is replaced near a by its value at a and the linear map L. f and L are maps from E to
+# F, a and y vectors of E.
+# Example: f(y) = y^2 on R, a = 1 and L(h) = 2 h: y^2 - 1 - 2 (y - 1) = (y - 1)^2.
 abbrevTerm remainder (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) (y : Vec E) : Vec F :=
   f y -_F f a -_F L (y -_E a) ;
+
+# |r(y)| <= e |y - a| for the remainder r of f at a with the map L.
+# Example: f(y) = y^2 on R, a = 1, L(h) = 2 h, e = 0.1 and y = 1.05: 0.0025 <= 0.005.
+# Counterexample: the same with y = 2: 1 <= 0.1 is false.
 abbrevFm RemainderAt (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) (e : Scalar) (y : Vec E) :=
   |remainder K E F f a L y|_F <= e * |y -_E a|_E ;
+
+# |r(y)| <= e |y - a| for all y with |y - a| < d, for the remainder r of f at a with the map L.
+# Example: f(y) = y^2 on R, a = 1, L(h) = 2 h, and d = e: (y - 1)^2 <= e |y - 1|.
+# Counterexample: the same with e = 0.1 and d = 1.
 abbrevFm RemainderWithin (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) (e d : Scalar) :=
   (Forall (y : Vec E) (h : |y -_E a|_E < d) -> RemainderAt K E F f a L e y) ;
+
+# For each e > 0 the remainder has |r(y)| <= e |y - a| for all y near a: it is small in comparison with the distance.
+# Example: f(y) = y^2 on R, a = 1 and L(h) = 2 h.
+# Counterexample: the same f and a with L(h) = 3 h, as r(y) = (y - 1)^2 - (y - 1).
 abbrevFm SmallRemainder (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) :=
   (Forall (e : Scalar) (h : 0 < e) ->
     (Exists (d : Scalar) * Both (0 < d) (RemainderWithin K E F f a L e d))) ;
+
+# The linear map L from E to F is the derivative of f at a: f(y) = f(a) + L(y - a) + r(y) with a small remainder r.
+# Example: f(x, y) = x y on R^2, a = (1, 2) and L(h, k) = 2 h + k.
+# Counterexample: f(x) = |x| on R and a = 0, for each L.
 abbrevFm IsDerivative (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) :=
   Both (IsLinear K E F L) (SmallRemainder K E F f a L) ;
 
@@ -59,16 +77,31 @@ Schema norm_sub_le (E : NormedSpace K) (x y : Vec E) : |x -_E y|_E <= |x|_E + |y
 
 # ---- uniqueness ----
 
-# |D(x)| <= e |x|
+# |D(x)| <= e |x| for the map D from E to F, the number e and the vector x.
+# Example: D(x) = x^2 on R, e = 0.1 and x = 0.05.
+# Counterexample: the same D and e with x = 1.
 abbrevFm SmallAt (E F : NormedSpace K) (D : Fun K E F) (e : Scalar) (x : Vec E) := |D x|_F <= e * |x|_E ;
+
+# |D(x)| <= e |x| for all x with |x| < d.
+# Example: D(x) = x^2 on R, e = 0.1 and d = 0.1.
+# Counterexample: the same D and e with d = 1.
 abbrevFm SmallWithin (E F : NormedSpace K) (D : Fun K E F) (e d : Scalar) :=
   (Forall (x : Vec E) (h : |x|_E < d) -> |D x|_F <= e * |x|_E) ;
-# |D(x)| <= e |x| for x near 0, for each e > 0
+
+# For each e > 0 the map D has |D(x)| <= e |x| for all x near 0. A linear map with this property is 0, which shows that a derivative is unique.
+# Example: D(x) = x^2 on R.
+# Counterexample: D(x) = x on R, for e = 1/2.
 abbrevFm SmallMap (E F : NormedSpace K) (D : Fun K E F) :=
   (Forall (e : Scalar) (h : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (SmallWithin K E F D e d))) ;
+
+# D(c x) = c D(x) for each number c and each vector x of E.
+# Example: D(x, y) = 2 x + 3 y on R^2.
+# Counterexample: D(x) = x^2 on R, as D(2 * 1) = 4, but 2 D(1) = 2.
 abbrevFm IsHomogeneous (E F : NormedSpace K) (D : Fun K E F) :=
   (Forall (c : Scalar) (x : Vec E) -> D (c x) =_F c \Scaling_F D x) ;
 
+# |x| + 1, a positive number that is larger than |x|. The proofs divide by it.
+# Example: x = (3, -4) in R^2: 8.
 abbrevTerm normPlus (E : NormedSpace K) (x : Vec E) : Scalar := |x|_E + 1 ;
 
 # |t x| = t |x| for t > 0
@@ -144,6 +177,8 @@ Schema vector_shift (E : NormedSpace K) (a x : Vec E) : a +_E x -_E a =_E x :=
     =_E a +_E (x -_E a)  by gassoc (vecs E) a x (-_E a)
     =_E x                by group_add_sub (vecs E) a x ;
 
+# The map x -> M(x) - L(x) from E to F.
+# Example: M(x) = 3 x and L(x) = 2 x on R: x -> x.
 abbrevTerm mapDifference (E F : NormedSpace K) (M L : Fun K E F) : Fun K E F :=
   (fn (x : Vec E) => M x -_F L x) ;
 
@@ -239,7 +274,9 @@ Schema group_sub_add (G : AbelianGroup) (u : (el G)) (s : (el G)) : (Id (el G) (
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# |f(y) - f(a)| <= (1 + B) |y - a| if |r(y)| <= 1 |y - a| and |L(x)| <= B |x|
+# |f(y) - f(a)| <= c |y - a| for the map f from E to F.
+# Example: f(y) = y^2 on R, a = 1, c = 3 and y = 2: 3 <= 3.
+# Counterexample: the same with y = 3: 8 <= 6 is false.
 abbrevFm GrowthAt (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (c : Scalar) (y : Vec E) :=
   |f y -_F f a|_F <= c * |y -_E a|_E ;
 Schema growth_at (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) (B : Scalar)
@@ -263,14 +300,28 @@ Schema growth_at (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E 
       (fle_add_both K (|remainder K E F f a L y|_F) (1 * |y -_E a|_E) (|L (y -_E a)|_F) (B * |y -_E a|_E) h
         (b (y -_E a))))) ;
 
-# near a, |f(y) - f(a)| <= c |y - a| for some c > 0
-# c is positive and |f(y) - f(a)| <= c |y - a|
+# c is positive, and |f(y) - f(a)| <= c |y - a|.
+# Example: f(y) = y^2 on R, a = 1, c = 3 and y = 2.
+# Counterexample: the same with y = 3.
 abbrevFm GrowsBy (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (c : Scalar) (y : Vec E) :=
   Both (0 < c) (GrowthAt K E F f a c y) ;
+
+# |f(y) - f(a)| <= c |y - a| for all y with |y - a| < d.
+# Example: f(y) = y^2 on R, a = 1, c = 3 and d = 1.
+# Counterexample: the same with d = 2, for y = 2.5.
 abbrevFm GrowthWithin (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (c d : Scalar) :=
   (Forall (y : Vec E) (h : |y -_E a|_E < d) -> GrowthAt K E F f a c y) ;
+
+# |f(y) - f(a)| <= c |y - a| for all y near a.
+# Example: f(y) = y^2 on R, a = 1 and c = 3.
+# Counterexample: the same with c = 1, as f(y) - f(1) = (y + 1) (y - 1).
 abbrevFm GrowthNear (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (c : Scalar) :=
   (Exists (d : Scalar) * Both (0 < d) (GrowthWithin K E F f a c d)) ;
+
+# Near a the map f changes at most in proportion to the distance: |f(y) - f(a)| <= c |y - a| for some c > 0 and all y near a. A map with a bounded
+# derivative at a has this property.
+# Example: f(y) = |y| on R and a = 0, with c = 1.
+# Counterexample: f(y) the square root of |y| on R and a = 0.
 abbrevFm LinearGrowth (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) :=
   (Exists (c : Scalar) * Both (0 < c) (GrowthNear K E F f a c)) ;
 
@@ -292,9 +343,15 @@ Schema linear_growth (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun 
         (((snd h) 1) (fzero_lt_one K))))
     b) ;
 
-# A map with a bounded derivative at a is continuous at a.
+# |f(y) - f(a)| < e for all y with |y - a| < d.
+# Example: f(y) = 2 y on R, a = 0, e = 1 and d = 1/2.
+# Counterexample: the same with d = 1.
 abbrevFm NormWithin (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (e d : Scalar) :=
   (Forall (y : Vec E) (h : |y -_E a|_E < d) -> |f y -_F f a|_F < e) ;
+
+# The map f from E to F is continuous at a: for each e > 0 there is a d > 0 with |f(y) - f(a)| < e for all y with |y - a| < d.
+# Example: f(y) = |y| on R and a = 0.
+# Counterexample: f(y) = 1 for y > 0 and 0 otherwise, at a = 0.
 abbrevFm NormContinuousAt (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) :=
   (Forall (e : Scalar) (h : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (NormWithin K E F f a e d))) ;
 
@@ -323,11 +380,18 @@ Schema map_derivative_continuous (E F : NormedSpace K) (f : Fun K E F) (a : Vec 
 
 # ---- the chain rule ----
 
+# The map x -> g(f(x)) from E to G, for f from E to F and g from F to G.
+# Example: f(x) = x + 1 and g(y) = y^2 on R: x -> (x + 1)^2.
 abbrevTerm mapAfter (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) : Fun K E G :=
   (fn (x : Vec E) => g (f x)) ;
 
+# The remainder of the outer map g at f(a) with the linear map M, taken at the point f(y): g(f(y)) - g(f(a)) - M(f(y) - f(a)).
+# Example: f(y) = 2 y and g(z) = z^2 on R, a = 1 and M(h) = 4 h: (2 y - 2)^2.
 abbrevTerm outerRemainder (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : Vec E) (M : Fun K F G)
     (y : Vec E) : Vec G := remainder K F G g (f a) M (f y) ;
+
+# The remainder of the composition g(f(x)) at a with the linear map M(L(h)). It is the sum of outerRemainder and M applied to the remainder of f.
+# Example: f(y) = 2 y and g(z) = z^2 on R, a = 1, L(h) = 2 h and M(h) = 4 h: 4 y^2 - 4 - 8 (y - 1) = 4 (y - 1)^2.
 abbrevTerm chainRemainder (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : Vec E) (M : Fun K F G)
     (L : Fun K E F) (y : Vec E) : Vec G := remainder K E G (mapAfter K E F G g f) a (mapAfter K E F G M L) y ;
 
@@ -358,17 +422,28 @@ Schema fle_through (C e h u v : Scalar) (p : 0 < C) (j : v <= C * u) (k : u <= i
     (fle_eq K (C * u) (C * u) (C * (inv C * e * h)) (e * h) (refl (C * u)) (fquotient_mul K C e h p)
       (fmul_le K u (inv C * e * h) C (fst p) k))) ;
 
-# u <= (e/2) |y - a|
+# u <= (e/2) |y - a|: the number u is at most one half of what is allowed for a remainder.
+# Example: on R with a = 0, y = 1 and e = 1: u = 0.4.
+# Counterexample: the same with u = 0.6.
 abbrevFm HalfBound (E : NormedSpace K) (a : Vec E) (e : Scalar) (y : Vec E) (u : Scalar) :=
   u <= half * e * |y -_E a|_E ;
 
+# The first part of the remainder of g(f(x)), that of g, is at most (e/2) |y - a|.
+# Example: f(y) = 2 y and g(z) = z^2 on R, a = 1, M(h) = 4 h, e = 1 and y = 1.1: 0.04 <= 0.05.
 abbrevFm HalfOuter (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : Vec E) (M : Fun K F G) (e : Scalar)
     (y : Vec E) := HalfBound K E a e y (|outerRemainder K E F G g f a M y|_G) ;
+
+# The second part of the remainder of g(f(x)), M applied to the remainder of f, is at most (e/2) |y - a|.
+# Example: f(y) = y^2 on R, a = 1, L(h) = 2 h, M(h) = 4 h, e = 1 and y = 1.1: 4 * 0.01 = 0.04 <= 0.05.
 abbrevFm HalfInner (E F G : NormedSpace K) (f : Fun K E F) (a : Vec E) (M : Fun K F G) (L : Fun K E F) (e : Scalar)
     (y : Vec E) := HalfBound K E a e y (|M (remainder K E F f a L y)|_G) ;
-# (e/2) / c
+
+# (e/2)/c: the bound for the remainder of g that gives (e/2) |y - a| if f grows by the factor c.
+# Example: c = 2 and e = 1: 1/4.
 abbrevTerm halfOver (c e : Scalar) : Scalar := inv c * (half * e) ;
 
+# The remainder of g at f(a), taken at f(y), is at most ((e/2)/c) |f(y) - f(a)|.
+# Example: f(y) = 2 y and g(z) = z^2 on R, a = 1, M(h) = 4 h, c = 2, e = 1 and y = 1.1: 0.04 <= 1/4 * 0.2 = 0.05.
 abbrevFm OuterAt (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : Vec E) (M : Fun K F G) (c e : Scalar)
     (y : Vec E) := RemainderAt K F G g (f a) M (halfOver K c e) (f y) ;
 
@@ -381,6 +456,9 @@ Schema outer_small (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : 
     h
     (fquotient_le K c (half * e) (|y -_E a|_E) (|f y -_F f a|_F) (fst i) (fhalf_of_pos K e p) (snd i))) ;
 
+# C is positive, and |L(x)| <= C |x| for all x.
+# Example: L(x, y) = 2 x + 3 y from R^2 to R and C = 3.
+# Counterexample: the map L = 0 with C = 0, as C must be positive.
 abbrevFm BoundedWith (E F : NormedSpace K) (L : Fun K E F) (C : Scalar) := Both (0 < C) (BoundedBy K E F L C) ;
 Schema inner_small (E F G : NormedSpace K) (f : Fun K E F) (a : Vec E) (M : Fun K F G) (L : Fun K E F) (e : Scalar)
     (y : Vec E) (C : Scalar) (b : BoundedWith K F G M C) (k : RemainderAt K E F f a L (halfOver K C e) y)
@@ -390,7 +468,9 @@ Schema inner_small (E F G : NormedSpace K) (f : Fun K E F) (a : Vec E) (M : Fun 
     ((snd b) (remainder K E F f a L y))
     k) ;
 
-# |w| <= |u| + |v|
+# |w| <= |u| + |v| for three vectors of E. It holds if w = u + v.
+# Example: w = 3, u = 1 and v = 2 in R.
+# Counterexample: w = 3 and u = v = 1 in R.
 abbrevFm NormSum (E : NormedSpace K) (w u v : Vec E) := |w|_E <= |u|_E + |v|_E ;
 Schema chain_triangle (E F G : NormedSpace K) (g : Fun K F G) (f : Fun K E F) (a : Vec E) (M : Fun K F G)
     (L : Fun K E F) (hM : IsLinear K F G M) (y : Vec E)
@@ -416,7 +496,9 @@ Schema half_bounds (E : NormedSpace K) (a : Vec E) (e : Scalar) (y : Vec E) (u v
     (fhalves_mul K e (|y -_E a|_E))
     (fle_add_both K u (half * e * |y -_E a|_E) v (half * e * |y -_E a|_E) h k)) ;
 
-# three positive numbers have a positive lower bound
+# m is positive and at most each of the numbers a, b and c. If three estimates hold within the distances a, b and c, all hold within m.
+# Example: a = 1, b = 2, c = 0.5 and m = 0.5.
+# Counterexample: the same a, b and c with m = 1.
 abbrevFm BelowThree (a b c m : Scalar) := Both (0 < m) (Both (m <= a) (Both (m <= b) (m <= c))) ;
 Schema below_three (a b c : Scalar) (i : 0 < a) (j : 0 < b) (k : 0 < c)
     : (Exists (m : Scalar) * BelowThree K a b c m) :=
@@ -518,6 +600,8 @@ Schema map_derivative_linear (E F : NormedSpace K) (L : Fun K E F) (h : IsLinear
           =_F L y -_F L a -_F (L y -_F L a)  by linear_sub K E F L h y a
           =_F 0_F                            by group_neg_right (vecs F) (L y -_F L a))))) ;
 
+# The map from E to F with the value 0 everywhere.
+# Example: it is the derivative of each constant map.
 abbrevTerm zeroMap (E F : NormedSpace K) : Fun K E F := (fn (x : Vec E) => 0_F) ;
 Schema zero_linear (E F : NormedSpace K) : IsLinear K E F (zeroMap K E F) :=
   (both
@@ -535,6 +619,8 @@ Schema map_derivative_constant (E F : NormedSpace K) (b : Vec F) (a : Vec E)
           =_F 0_F -_F 0_F  by group_neg_right (vecs F) b
           =_F 0_F          by group_neg_right (vecs F) 0_F)))) ;
 
+# The map x -> f(x) + g(x) from E to F.
+# Example: f(x) = x^2 and g(x) = x on R: x -> x^2 + x.
 abbrevTerm mapSum (E F : NormedSpace K) (f g : Fun K E F) : Fun K E F := (fn (x : Vec E) => f x +_F g x) ;
 Schema sum_linear (E F : NormedSpace K) (L M : Fun K E F) (h : IsLinear K E F L) (k : IsLinear K E F M)
     : IsLinear K E F (mapSum K E F L M) :=
@@ -566,8 +652,13 @@ Schema sum_remainder (E F : NormedSpace K) (f g : Fun K E F) (a : Vec E) (L M : 
     =_F remainder K E F f a L y +_F remainder K E F g a M y
         by group_sum_sub (vecs F) (f y -_F f a) (g y -_F g a) (L (y -_E a)) (M (y -_E a)) ;
 
+# The remainder of f + g at a with the linear map L + M is at most e |y - a|.
+# Example: f(y) = y^2 and g(y) = y on R, a = 1, L(h) = 2 h, M(h) = h, e = 0.1 and y = 1.05: the remainder is 0.0025.
 abbrevFm SumAt (E F : NormedSpace K) (f g : Fun K E F) (a : Vec E) (L M : Fun K E F) (e : Scalar) (y : Vec E) :=
   RemainderAt K E F (mapSum K E F f g) a (mapSum K E F L M) e y ;
+
+# The remainder of f at a with the map L is at most (e/2) |y - a|. Two such estimates give one for a sum.
+# Example: f(y) = y^2 on R, a = 1, L(h) = 2 h, e = 0.1 and y = 1.05: 0.0025 <= 0.0025.
 abbrevFm HalfRemainder (E F : NormedSpace K) (f : Fun K E F) (a : Vec E) (L : Fun K E F) (e : Scalar) (y : Vec E) :=
   HalfBound K E a e y (|remainder K E F f a L y|_F) ;
 Schema sum_at (E F : NormedSpace K) (f g : Fun K E F) (a : Vec E) (L M : Fun K E F) (e : Scalar) (y : Vec E)
@@ -618,10 +709,21 @@ Schema map_derivative_sum (E F : NormedSpace K) (f g : Fun K E F) (a : Vec E) (L
 
 # ---- maps between K^n and K^m ----
 
+# The type of the maps from K^n to K^m.
+# Example: n = 2 and m = 1 over the real numbers: (x, y) -> x y.
 abbrevTerm CoordinateMap (n m : Nat) : Large := Fun K (normedPower K n) (normedPower K m) ;
+
+# The type of the vectors of K^n.
+# Example: n = 3 over the real numbers: (1, 2, 5).
 abbrevTerm Coordinates (n : Nat) : Large := Vec (normedPower K n) ;
+
+# The linear map L is the derivative at a of the map f from K^n to K^m.
+# Example: f(x, y) = x y from R^2 to R, a = (1, 2) and L(h, k) = 2 h + k.
 abbrevFm CoordinateDerivative (n m : Nat) (f : CoordinateMap K n m) (a : Coordinates K n) (L : CoordinateMap K n m) :=
   IsDerivative K (normedPower K n) (normedPower K m) f a L ;
+
+# The map x -> g(f(x)) from K^n to K^p, for f from K^n to K^m and g from K^m to K^p.
+# Example: f(x) = (x, x^2) and g(y, z) = y + z over the real numbers: x -> x + x^2.
 abbrevTerm coordinateAfter (n m p : Nat) (g : CoordinateMap K m p) (f : CoordinateMap K n m) : CoordinateMap K n p :=
   mapAfter K (normedPower K n) (normedPower K m) (normedPower K p) g f ;
 

@@ -12,6 +12,9 @@ use "regular_near.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# Some solution of X' = F(X) that stays in S leads from p to q in the time b.
+# Example: F(x) = x, S = R, b = 1, p = 1 and q = e.
+# Counterexample: the same with q = 2.
 abbrevFm FlowValue (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (p q : Vec E) :=
   (Exists (X : Path K E) (C : Scalar) * IsFlow K E F S X b C p q) ;
 Schema flow_value (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (p q : Vec E) (X : Path K E) (C : Scalar)
@@ -49,12 +52,19 @@ open normed_signs K ;
 
 # ---- short times ----
 
+# b >= 0, L b <= 1/2 and M b <= r/2: the time b is short enough for the theorems on solutions in a ball of radius r.
+# Example: r = 1, M = 1, L = 2 and b = 1/4.
+# Counterexample: the same with b = 1/2, as L b = 1.
 abbrevFm ShortTime (r M L b : Scalar) := Both (0 <= b) (Both (L * b <= half) (M * b <= half * r)) ;
 Schema share_below (a : Scalar) (a0 : 0 <= a) (e : Scalar) (p : 0 < e) (b : Scalar) (l : b <= shareOf K a e)
     : a * b <= e :=
   (fle_trans K (a * b) (a * shareOf K a e) e (fmul_le K b (shareOf K a e) a a0 l)
     (fle_eq K (shareOf K a e * a) (a * shareOf K a e) e e (rmul_comm Ring (shareOf K a e) a) (refl e)
       (share_times K a e a0 p))) ;
+
+# t > 0, and all times b with 0 <= b <= t are short.
+# Example: r = 1, M = 1, L = 2 and t = 1/4.
+# Counterexample: the same with t = 1/2.
 abbrevFm ShortTimes (r M L t : Scalar) :=
   Both (0 < t) (Forall (b : Scalar) (b0 : 0 <= b) (l : b <= t) -> ShortTime K r M L b) ;
 Schema short_times (r : Scalar) (r0 : 0 < r) (M : Scalar) (M0 : 0 <= M) (L : Scalar) (L0 : 0 <= L)
@@ -140,6 +150,9 @@ open normed_signs K ;
 
 # ---- the linear equation along a solution ----
 
+# V leads from v to w in the time b, and it has the velocity D(X(u))(V(u)) with the constant A >= 0.
+# Example: F(x) = x with D(x)(v) = v, V(u) = 3 e^u, b = 1, v = 3 and w = 3 e.
+# Counterexample: the same with V(u) = 3 and w = 3.
 abbrevFm IsVariation (D : MapField K E E E) (X V : Path K E) (b A : Scalar) (v w : Vec E) :=
   Both (Both (V 0 =_E v) (V b =_E w)) (Both (0 <= A) (LinearPath K E D X V b A)) ;
 Schema is_variation (D : MapField K E E E) (X V : Path K E) (b A : Scalar) (v w : Vec E) (i : V 0 =_E v)
@@ -148,6 +161,10 @@ Schema is_variation (D : MapField K E E E) (X V : Path K E) (b A : Scalar) (v w 
     (Both (0 <= A) (LinearPath K E D X V b A))
     (both (V 0 =_E v) (V b =_E w) i e)
     (both (0 <= A) (LinearPath K E D X V b A) A0 h)) ;
+
+# Along the path X some solution V of V' = D(X) V leads from v to w in the time b.
+# Example: D(x)(v) = v, b = 1, v = 3 and w = 3 e, for each X.
+# Counterexample: the same with w = 4.
 abbrevFm HasVariation (D : MapField K E E E) (X : Path K E) (b : Scalar) (v w : Vec E) :=
   (Exists (V : Path K E) (A : Scalar) * IsVariation K E D X V b A v w) ;
 Schema has_variation (D : MapField K E E E) (X : Path K E) (b : Scalar) (v w : Vec E) (V : Path K E) (A : Scalar)
@@ -233,6 +250,9 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# There are a solution X of X' = F(X) in S that begins at p, and a solution V of V' = D(X) V along it that leads from v to w in the time b.
+# Example: F(x) = x^2, D(x)(v) = 2 x v, S = R, b = 1/2, p = 1, v = 1 and w = 4: X(u) = 1/(1 - u) and V(u) = 1/(1 - u)^2.
+# Counterexample: the same with w = 2.
 abbrevFm VariationValue (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (b : Scalar) (p v w : Vec E) :=
   (Exists (X : Path K E) (C : Scalar) (q : Vec E) *
     Both (IsFlow K E F S X b C p q) (HasVariation K E D X b v w)) ;

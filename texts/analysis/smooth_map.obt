@@ -21,26 +21,58 @@ open normed_signs K ;
 # ---- the classes ----
 
 # [WHY] The parts of the recursion have names, as in partial_derivative.obt: the type checker gives up on the unfolded forms.
+# Example: (f is continuous at 0), as a property of the maps f from R to R.
 abbrevTerm MapPredicate : Large := (Pi (f : Fun K E F) -> prop) ;
+
+# The type of the functions A that give each vector x of E a map A(x) from F to G, for example the derivatives of a map at all its points.
+# Example: A(x)(v) = 2 x v on R, the derivatives of x -> x^2.
 abbrevTerm MapField (G : NormedSpace K) : Large := (Pi (x : Vec E) -> Fun K F G) ;
+
+# At each point x of the set W the map D(x) is the derivative of f, and it is bounded.
+# Example: f(x) = x^2 and D(x)(v) = 2 x v on R.
+# Counterexample: f(x) = |x| on R: no D has this property, as f has no derivative at 0.
 abbrevFm IsDerivativeField (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) :=
   (Forall (x : Vec E) (w : W x) -> Both (IsDerivative K E F f x (D x)) (Bounded K E F (D x))) ;
-# continuous at the points of W
+
+# f is continuous at each point of the set W, as a map on all of E.
+# Example: f(x) = 1/x with f(0) = 0, on the numbers x > 0.
+# Counterexample: f(x) = 1 for 0 <= x <= 1 and 0 elsewhere, with W the numbers 0 <= x <= 1: the values outside of W count at the point 0.
 abbrevFm ContinuousOn (W : Sets (Vec E)) (f : Fun K E F) :=
   (Forall (x : Vec E) (w : W x) -> NormContinuousAt K E F f x) ;
-# x |-> A(x)(v)
+
+# The map x -> A(x)(v) for a fixed vector v.
+# Example: A(x)(v) = 2 x v and v = 3: the map x -> 6 x.
 abbrevTerm along (G : NormedSpace K) (A : MapField K E F G) (v : Vec F) : Fun K E G :=
   (fn (x : Vec E) => (A x) v) ;
+
+# For each fixed vector v the map x -> A(x)(v) has the property P.
+# Example: A(x)(v) = 2 x v and P continuity: each map x -> 2 x v is continuous.
 abbrevFm AlongAll (G : NormedSpace K) (P : MapPredicate K E G) (A : MapField K E F G) :=
   (Forall (v : Vec F) -> P (along K E F G A v)) ;
+
+# f has a bounded derivative D(x) at each point x of W, and for each v the map x -> D(x)(v) has the property P. If P means C^k, this is C^(k+1).
+# Example: P is continuity on R and f(x) = x^2: D(x)(v) = 2 x v is continuous in x.
+# Counterexample: f(x) = |x| on R, for each P.
 abbrevFm NextClass (W : Sets (Vec E)) (P : MapPredicate K E F) (f : Fun K E F) :=
   (Exists (D : MapField K E E F) * Both (IsDerivativeField K E F W f D) (AlongAll K E E F P D)) ;
+
+# The property (to be of class C^k on W), by recursion on k: continuity on W for k = 0, and NextClass of the property before for k + 1.
+# Example: x -> x |x| is C^1 on R, with the derivative 2 |x|.
+# Counterexample: it is not C^2, as 2 |x| has no derivative at 0.
 abbrevTerm classC (W : Sets (Vec E)) (k : Nat) : MapPredicate K E F :=
   (nat_rec (j. MapPredicate K E F)
     (fn (f : Fun K E F) => ContinuousOn K E F W f)
     (j. P. (fn (f : Fun K E F) => NextClass K E F W P f))
     k) ;
+
+# The map f is of class C^k on the set W: it is k times differentiable there, and the k-th derivatives are continuous.
+# Example: each polynomial on R, for each k.
+# Counterexample: |x| for k = 1 and W = R; it is C^1 on the numbers x > 0.
 abbrevFm IsC (W : Sets (Vec E)) (k : Nat) (f : Fun K E F) := (classC K E F W k) f ;
+
+# f is of class C^k on W for each k.
+# Example: each polynomial on R.
+# Counterexample: x -> x |x| on R, which is only C^1.
 abbrevFm IsSmooth (W : Sets (Vec E)) (f : Fun K E F) := (Forall (k : Nat) -> IsC K E F W k f) ;
 
 Schema class_next (W : Sets (Vec E)) (k : Nat) (f : Fun K E F) (D : MapField K E E F)
@@ -54,7 +86,8 @@ Schema derivative_field_continuous (W : Sets (Vec E)) (f : Fun K E F) (D : MapFi
     (d : IsDerivativeField K E F W f D) : ContinuousOn K E F W f :=
   (fn (a : Vec E) (w : W a) => map_derivative_continuous K E F f a (D a) (fst ((d a) w)) (snd ((d a) w))) ;
 
-# C^(k+1) implies C^k
+# Each map from E to F of class C^(k+1) on W is of class C^k on W. It is proved for each k.
+# Example: k = 0: a differentiable map is continuous.
 abbrevFm Lowers (W : Sets (Vec E)) (k : Nat) :=
   (Forall (f : Fun K E F) (h : IsC K E F W (succ k) f) -> IsC K E F W k f) ;
 Schema lowers_zero (W : Sets (Vec E)) : Lowers K E F W zero :=
@@ -88,7 +121,12 @@ Schema class_same (W : Sets (Vec E)) (o : IsNormOpen K E W) (k : Nat) (f g : Fun
 
 # ---- constants and linear maps ----
 
+# The map from E to F with the same value b everywhere.
+# Example: b = 5: x -> 5.
 abbrevTerm constantMap (b : Vec F) : Fun K E F := (fn (x : Vec E) => b) ;
+
+# All constant maps from E to F are of class C^k on W. It is proved for each k.
+# Example: x -> 5 on R has the derivative 0 everywhere, which is constant again.
 abbrevFm ConstantsAre (W : Sets (Vec E)) (k : Nat) :=
   (Forall (b : Vec F) -> IsC K E F W k (constantMap K E F b)) ;
 Schema constants_next (W : Sets (Vec E)) (k : Nat) (r : ConstantsAre K E F W k) : ConstantsAre K E F W (succ k) :=
@@ -108,6 +146,9 @@ Schema class_constant (W : Sets (Vec E)) (k : Nat) (b : Vec F) : IsC K E F W k (
      k)
     b) ;
 
+# L is linear, and |L(x)| <= C |x| for some number C and all x.
+# Example: L(x, y) = 2 x + 3 y on R^2 with |x| + |y|, and C = 3.
+# Counterexample: L(x) = x + 1, which is not linear.
 abbrevFm BoundedLinear (L : Fun K E F) := Both (IsLinear K E F L) (Bounded K E F L) ;
 Schema class_linear (W : Sets (Vec E)) (k : Nat) (L : Fun K E F) (h : BoundedLinear K E F L) : IsC K E F W k L :=
   (nat_rec (j. IsC K E F W j L)
@@ -122,12 +163,18 @@ Schema class_linear (W : Sets (Vec E)) (k : Nat) (L : Fun K E F) (h : BoundedLin
 
 # ---- a bounded linear map after a C^k map ----
 
+# For each map f of class C^k on W, x -> M(f(x)) is of class C^k on W. It is proved for bounded linear maps M.
+# Example: M(y) = 2 y.
+# Counterexample: M(y) = |y| for k = 1 and W = R: f(x) = x is C^1, but |x| is not.
 abbrevFm LinearAfter (G : NormedSpace K) (W : Sets (Vec E)) (M : Fun K F G) (k : Nat) :=
   (Forall (f : Fun K E F) (h : IsC K E F W k f) -> IsC K E G W k (mapAfter K E F G M f)) ;
 Schema linear_after_zero (G : NormedSpace K) (W : Sets (Vec E)) (M : Fun K F G) (b : BoundedLinear K F G M)
     : LinearAfter K E F G W M zero :=
   (fn (f : Fun K E F) (h : IsC K E F W zero f) (a : Vec E) (w : W a) =>
     continuous_after K E F G M f a ((linear_continuous K F G M (fst b) (snd b)) (f a)) ((h a) w)) ;
+
+# At each point x the map M(x) after D(x). With M(x) the derivative of g at f(x), this is the chain rule for x -> g(f(x)).
+# Example: f(x) = x^3 and g(y) = y^2: D(x)(v) = 3 x^2 v and M(x)(v) = 2 x^3 v give v -> 6 x^5 v.
 abbrevTerm fieldAfter (G : NormedSpace K) (M : MapField K E F G) (D : MapField K E E F) : MapField K E E G :=
   (fn (x : Vec E) => mapAfter K E F G (M x) (D x)) ;
 Schema linear_after_field (G : NormedSpace K) (W : Sets (Vec E)) (M : Fun K F G) (b : BoundedLinear K F G M)
@@ -162,12 +209,17 @@ Schema class_linear_after (G : NormedSpace K) (W : Sets (Vec E)) (k : Nat) (M : 
 
 # ---- pairs and sums ----
 
+# If f and g are of class C^k on W, then x -> (f(x), g(x)) is too. It is proved for each k.
+# Example: x -> (x, x^2) from R to R^2.
 abbrevFm PairsAre (G : NormedSpace K) (W : Sets (Vec E)) (k : Nat) :=
   (Forall (f : Fun K E F) (g : Fun K E G) (h : IsC K E F W k f) (l : IsC K E G W k g) ->
     IsC K E (normedProduct K F G) W k (pairMap K E F G f g)) ;
 Schema pairs_zero (G : NormedSpace K) (W : Sets (Vec E)) : PairsAre K E F G W zero :=
   (fn (f : Fun K E F) (g : Fun K E G) (h : IsC K E F W zero f) (l : IsC K E G W zero g) (a : Vec E) (w : W a) =>
     pair_continuous K E F G f g a ((h a) w) ((l a) w)) ;
+
+# At each point x the map v -> (D(x)(v), D'(x)(v)).
+# Example: D(x)(v) = v and D'(x)(v) = 2 x v: v -> (v, 2 x v), the derivative of x -> (x, x^2).
 abbrevTerm pairField (G : NormedSpace K) (D : MapField K E E F) (D' : MapField K E E G)
     : MapField K E E (normedProduct K F G) := (fn (x : Vec E) => pairMap K E F G (D x) (D' x)) ;
 Schema pair_field (G : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (g : Fun K E G) (D : MapField K E E F)
@@ -220,12 +272,17 @@ Schema second_bounded_linear : BoundedLinear K (normedProduct K E F) F (secondMa
 
 # ---- products s(x) f(x) ----
 
+# If the function s with values in K and the map f are of class C^k on W, then x -> s(x) f(x) is too. It is proved for each k.
+# Example: s(x) = x and f(x) = (1, x): x -> (x, x^2).
 abbrevFm TimesAre (W : Sets (Vec E)) (k : Nat) :=
   (Forall (s : Fun K E (fieldNormed K)) (f : Fun K E F) (h : IsC K E (fieldNormed K) W k s) (l : IsC K E F W k f) ->
     IsC K E F W k (timesMap K E F s f)) ;
 Schema times_zero (W : Sets (Vec E)) : TimesAre K E F W zero :=
   (fn (s : Fun K E (fieldNormed K)) (f : Fun K E F) (h : IsC K E (fieldNormed K) W zero s) (l : IsC K E F W zero f) (a : Vec E) (w : W a) =>
     times_continuous K E F s f a ((h a) w) ((l a) w)) ;
+
+# At each point x the derivative v -> S(x)(v) f(x) + s(x) D(x)(v) of the product s f, from the derivatives S of s and D of f.
+# Example: s(x) = x and f(x) = x^2: v -> v x^2 + x (2 x v) = 3 x^2 v.
 abbrevTerm fieldTimes (s : Fun K E (fieldNormed K)) (f : Fun K E F) (S : MapField K E E (fieldNormed K))
     (D : MapField K E E F) : MapField K E E F := (fn (x : Vec E) => timesDerivative K E F s f x (S x) (D x)) ;
 Schema times_field (W : Sets (Vec E)) (s : Fun K E (fieldNormed K)) (f : Fun K E F)
@@ -267,14 +324,28 @@ Schema class_times (W : Sets (Vec E)) (k : Nat) (s : Fun K E (fieldNormed K)) (f
 
 # ---- x |-> A(x)(u(x)) for linear maps A(x) : F -> G ----
 
+# The map x -> A(x)(u(x)).
+# Example: A(x)(v) = x v and u(x) = x^2: x -> x^3.
 abbrevTerm applyTo (G : NormedSpace K) (A : MapField K E F G) (u : Fun K E F) : Fun K E G :=
   (fn (x : Vec E) => (A x) (u x)) ;
+
+# At each point x of W the map A(x) is linear.
+# Example: A(x)(v) = x v.
+# Counterexample: A(x)(v) = x + v on R.
 abbrevFm AllLinear (G : NormedSpace K) (W : Sets (Vec E)) (A : MapField K E F G) :=
   (Forall (x : Vec E) (w : W x) -> IsLinear K F G (A x)) ;
-# if all x |-> A(x)(v) are C^k, and u is, then x |-> A(x)(u(x)) is C^k
+
+# If the maps A(x) are linear for x in W, x -> A(x)(v) is C^k on W for each v, and u is C^k on W, then x -> A(x)(u(x)) is C^k on W.
+# Example: A(x)(v) = x v and u(x) = x^2: x -> x^3.
 abbrevFm AppliesAt (G : NormedSpace K) (W : Sets (Vec E)) (k : Nat) (A : MapField K E F G) :=
   (Forall (l : AllLinear K E F G W A) (c : AlongAll K E F G (classC K E G W k) A) (u : Fun K E F) (h : IsC K E F W k u) ->
     IsC K E G W k (applyTo K E F G A u)) ;
+
+# The property AppliesAt for all maps A(x) from F to G. It is proved for F = K^n and W open.
+# Example: F = R^2 and A(x)(v1, v2) = x v1 + x^2 v2.
+# Counterexample: k = 0 and F the sequences with finitely many terms that are not 0, with the largest absolute value as norm. Let A(0) = 0 and A(1/n)(v)
+# = n^2 v_n, linear in x between these points. Then x -> A(x)(v) is continuous for each v. The map u with u(0) = 0 and u(1/n) = 1/n in the place n,
+# linear between them, is continuous too. But A(1/n)(u(1/n)) = n.
 abbrevFm AppliesTo (G : NormedSpace K) (W : Sets (Vec E)) (k : Nat) :=
   (Forall (A : MapField K E F G) -> AppliesAt K E F G W k A) ;
 
@@ -309,13 +380,23 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
-# A(x)(y, z) = A(x)(y, 0) + A(x)(0, z)
+# The maps y -> A(x)(y, 0): A(x) on the first part of F × H. For linear maps A(x)(y, z) = A(x)(y, 0) + A(x)(0, z).
+# Example: A(x)(y, z) = x y + 5 z: y -> x y.
 abbrevTerm fieldOnFirst (H G : NormedSpace K) (A : MapField K E (normedProduct K F H) G) : MapField K E F G :=
   (fn (x : Vec E) (y : Vec F) => (A x) (vpair K F H y 0_H)) ;
+
+# The maps z -> A(x)(0, z): A(x) on the second part of F × H.
+# Example: A(x)(y, z) = x y + 5 z: z -> 5 z.
 abbrevTerm fieldOnSecond (H G : NormedSpace K) (A : MapField K E (normedProduct K F H) G) : MapField K E H G :=
   (fn (x : Vec E) (z : Vec H) => (A x) (vpair K F H 0_F z)) ;
+
+# The first part of a map u with values in F × H.
+# Example: u(x) = (x, x^2): x -> x.
 abbrevTerm firstPart (H : NormedSpace K) (u : Fun K E (normedProduct K F H)) : Fun K E F :=
   (fn (x : Vec E) => fst (u x)) ;
+
+# The second part of a map u with values in F × H.
+# Example: u(x) = (x, x^2): x -> x^2.
 abbrevTerm secondPart (H : NormedSpace K) (u : Fun K E (normedProduct K F H)) : Fun K E H :=
   (fn (x : Vec E) => snd (u x)) ;
 Schema class_first (H : NormedSpace K) (W : Sets (Vec E)) (k : Nat) (u : Fun K E (normedProduct K F H))
@@ -336,6 +417,9 @@ Schema along_first (H G : NormedSpace K) (P : MapPredicate K E G) (A : MapField 
 Schema along_second (H G : NormedSpace K) (P : MapPredicate K E G) (A : MapField K E (normedProduct K F H) G)
     (c : AlongAll K E (normedProduct K F H) G P A) : AlongAll K E H G P (fieldOnSecond K E F H G A) :=
   (fn (v : Vec H) => c (vpair K F H 0_F v)) ;
+
+# The map x -> A(x)(u1(x), 0) + A(x)(0, u2(x)), where u1 and u2 are the parts of u. For linear maps A(x) it is x -> A(x)(u(x)).
+# Example: A(x)(y, z) = x y + 5 z and u(x) = (x, x^2): x -> x^2 + 5 x^2.
 abbrevTerm appliedParts (H G : NormedSpace K) (A : MapField K E (normedProduct K F H) G)
     (u : Fun K E (normedProduct K F H)) : Fun K E G :=
   (mapSum K E G
@@ -458,17 +542,27 @@ open normed_signs K ;
 
 # ---- compositions ----
 
-# f maps W into W'
+# f maps each point of W to a point of W'.
+# Example: f(x) = 2 x, W the numbers 0 < x < 1 and W' the numbers 0 < y < 2.
+# Counterexample: f(x) = 3 x with the same sets, as f(0.9) = 2.7.
 abbrevFm MapsInto (W : Sets (Vec E)) (W' : Sets (Vec F)) (f : Fun K E F) :=
   (Forall (x : Vec E) (w : W x) -> W' (f x)) ;
+
+# The property AppliesTo for each k.
+# Example: F = R^n and W an open set.
 abbrevFm AppliesAll (G : NormedSpace K) (W : Sets (Vec E)) := (Forall (k : Nat) -> AppliesTo K E F G W k) ;
+
+# If g is C^k on W', f is C^k on W and f maps W into W', then x -> g(f(x)) is C^k on W. It is proved for W open and F = K^m.
+# Example: f(x) = x^2 + 1 on R and g(y) = 1/y on the numbers y > 0: x -> 1/(x^2 + 1).
 abbrevFm Composes (G : NormedSpace K) (W : Sets (Vec E)) (W' : Sets (Vec F)) (k : Nat) :=
   (Forall (g : Fun K F G) (f : Fun K E F) (m : MapsInto K E F W W' f) (h : IsC K F G W' k g) (l : IsC K E F W k f) ->
     IsC K E G W k (mapAfter K E F G g f)) ;
 Schema composes_zero (G : NormedSpace K) (W : Sets (Vec E)) (W' : Sets (Vec F)) : Composes K E F G W W' zero :=
   (fn (g : Fun K F G) (f : Fun K E F) (m : MapsInto K E F W W' f) (h : IsC K F G W' zero g) (l : IsC K E F W zero f) (a : Vec E) (w : W a) =>
     continuous_after K E F G g f a ((h (f a)) ((m a) w)) ((l a) w)) ;
-# x |-> D'(f(x)), for the derivatives D' of g
+
+# The maps x -> D'(f(x)). With the derivatives D' of g, D'(f(x)) is the derivative of g at the point f(x).
+# Example: g(y) = y^2 with D'(y)(v) = 2 y v, and f(x) = x^3: D'(f(x))(v) = 2 x^3 v.
 abbrevTerm fieldAt (G : NormedSpace K) (D' : MapField K F F G) (f : Fun K E F) : MapField K E F G :=
   (fn (x : Vec E) => D' (f x)) ;
 Schema chain_field (G : NormedSpace K) (W : Sets (Vec E)) (W' : Sets (Vec F)) (g : Fun K F G) (f : Fun K E F)
@@ -574,7 +668,9 @@ open normed_signs K ;
 
 # ---- smaller sets ----
 
-# what is C^k on V is C^k on each subset W
+# Each map of class C^k on V is of class C^k on W. It is proved for W a subset of V.
+# Example: V = R and W the numbers x > 0.
+# Counterexample: V the numbers x ≠ 0, W = R and k = 1: |x| is C^1 on V but not on W.
 abbrevFm Restricts (W V : Sets (Vec E)) (k : Nat) :=
   (Forall (f : Fun K E F) (h : IsC K E F V k f) -> IsC K E F W k f) ;
 Schema class_restrict (W V : Sets (Vec E)) (s : Within (Vec E) W V) (k : Nat) : Restricts K E F W V k :=

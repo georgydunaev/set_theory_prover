@@ -11,6 +11,8 @@ use "differentiable_map.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The map x -> -F(x). Its solutions are those of F with the time reversed.
+# Example: F(x) = x: x -> -x.
 abbrevTerm negativeField (F : Fun K E E) : Fun K E E := (fn (x : Vec E) => -_E F x) ;
 Schema negative_difference (x y : Vec E) : -_E (x -_E y) =_E -_E x -_E (-_E y) :=
   calc -_E (x -_E y)
@@ -41,6 +43,8 @@ Schema negative_tame (F : Fun K E E) (S : Sets (Vec E)) (M L : Scalar) (tm : Tam
 
 # ---- a path run backwards ----
 
+# The path u -> X(-u): X with the time reversed.
+# Example: X(t) = e^t: u -> e^(-u).
 abbrevTerm reversed (X : Path K E) : Path K E := (fn (u : Scalar) => X (-u)) ;
 
 End ;
@@ -290,6 +294,8 @@ Schema follows_reversed (F : Fun K E E) (o : Vec E) (r M L : Scalar) (M0 : 0 <= 
 
 # ---- the two halves together ----
 
+# The path X(u) for u >= 0, and X(0) + Y(-u) - Y(0) for u <= 0.
+# Example: X(t) = e^t and Y(t) = e^(-t): the path e^u for all times u.
 abbrevTerm bothWays (X Y : Path K E) : Path K E :=
   (fn (u : Scalar) => X (positivePart K u) +_E (Y (positivePart K (-u)) -_E Y 0)) ;
 Schema both_ways_after (X Y : Path K E) (u : Scalar) (i : 0 <= u) : (bothWays K E X Y) u =_E X u :=
@@ -320,6 +326,10 @@ Schema both_ways_before (X Y : Path K E) (e : Y 0 =_E X 0) (u : Scalar) (i : u <
     =_E X 0 +_E (Y (-u) -_E X 0)
         by eq_map (Vec E) (Vec E) (z. X 0 +_E (Y (-u) -_E z)) (Y 0) (X 0) e at X 0 +_E (Y (-u) -_E Y 0)
     =_E Y (-u)                                     by group_add_sub (vecs E) (X 0) (Y (-u)) ;
+
+# X(0) = p, and X has a speed of at most M and solves X'(t) = F(X(t)) with the constant C for the times -b <= t <= b.
+# Example: F(x) = x, X(t) = e^t, p = 1, b = 1, M = 3 and C = 2.
+# Counterexample: F(x) = x and X(t) = e^|t|, which solves the equation only for t >= 0.
 abbrevFm IsTwoSided (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C : Scalar) :=
   Both (X 0 =_E p) (Both (SpeedBelow K E X (-b) b M) (Follows K E F X (-b) b C 0)) ;
 Schema two_sided (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C : Scalar) (i : X 0 =_E p)

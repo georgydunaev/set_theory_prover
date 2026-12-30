@@ -11,4 +11,5 @@ description: Section, let, Notation/open, where, calc, subscripts; how to conver
 - Converter (scratch): /mnt/project-files/texts-tools/fold/. Copy it to /tmp/w; `REPO=<checkout> python3 /tmp/w/go3.py FILE...` converts files that are still in core form on origin/main, chooses the sections, and compares: "up to bound names: True" is the condition. Then `python3 tools/check_texts.py <folder>` (geometry takes about 4 minutes).
 - New texts by the other project (#15, #18) may come in core form; convert them after they are merged.
 - Not converted: model files, topology, numbers, continuum_hypothesis, schroedinger.
-- Not done in the language: chains of <= in calc, implicit arguments, Type and Const blocks inside a Section.
+- Since PR 290 (2026-12-30): calc also takes <= and <, and proofs in named steps (proof take/assume/have/obtain/let/show qed); example texts/functional_analysis/baire.obt.
+- Not done in the language: implicit arguments, Type and Const blocks inside a Section.

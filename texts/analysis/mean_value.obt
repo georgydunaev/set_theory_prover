@@ -35,18 +35,39 @@ Schema fnear_above (s t d : Scalar) (p : 0 < d) (h : s <= t) (k : t < s + d) : |
 
 # ---- real induction ----
 
-# R(s, t) for s <= t, and R(t, s) for t <= s, if |t - s| < d
+# The relation R holds between the numbers s and t in their order: R(s, t) if s <= t, and R(t, s) if t <= s.
+# Example: R(s, t) for t - s <= 1, with s = 2 and t = 1.5.
+# Counterexample: the same R with s = 0 and t = 3.
 abbrevFm NearRelated (R(s : Scalar)(t : Scalar) : prop) (s t : Scalar) :=
   Both (Forall (l : s <= t) -> R s t) (Forall (l : t <= s) -> R t s) ;
+
+# R holds in their order between s and each t with |t - s| < d.
+# Example: R(s, t) for t - s <= 1, with d = 1.
+# Counterexample: the same R with d = 3.
 abbrevFm RelatedWithin (R(s : Scalar)(t : Scalar) : prop) (s d : Scalar) :=
   (Forall (t : Scalar) (h : |t - s| < d) -> NearRelated K R s t) ;
+
+# R holds in their order between s and all numbers t near s.
+# Example: R(s, t) for t - s <= 1, at each s, with d = 1.
+# Counterexample: R(s, t) for t < s, as R(s, s) is false.
 abbrevFm LocallyRelated (R(s : Scalar)(t : Scalar) : prop) (s : Scalar) :=
   (Exists (d : Scalar) * Both (0 < d) (RelatedWithin K R s d)) ;
+
+# If R(r, s) and R(s, t), then R(r, t), for a relation R between numbers of the ordered field K.
+# Example: R(s, t) for |f(t) - f(s)| <= C (t - s), for a function f and a number C.
+# Counterexample: R(s, t) for t - s <= 1: it holds for 0, 1 and for 1, 2, but not for 0, 2.
 abbrevFm TransitiveRelation (R(s : Scalar)(t : Scalar) : prop) :=
   (Forall (r s t : Scalar) (h : R r s) (k : R s t) -> R r t) ;
+
+# At each s with a <= s <= b the relation R holds between s and the numbers near s. If R is transitive, it then holds between a and b.
+# Example: R(s, t) for t^2 - s^2 <= 5 (t - s), with a = 0 and b = 2: near s it says t + s <= 5.
+# Counterexample: the same R with a = 0 and b = 3, as at s = 3 it fails.
 abbrevFm AlongInterval (R(s : Scalar)(t : Scalar) : prop) (a b : Scalar) :=
   (Forall (s : Scalar) (h : a <= s) (k : s <= b) -> LocallyRelated K R s) ;
-# the t in [a, b] with R(a, t)
+
+# t lies between a and b, and R(a, t) holds: the relation reaches from a to t. The proof takes the supremum of these t.
+# Example: R(s, t) for t^2 - s^2 <= 5 (t - s), a = 0, b = 10 and t = 5.
+# Counterexample: the same with t = 6, as 36 is more than 30.
 abbrevFm Reached (R(s : Scalar)(t : Scalar) : prop) (a b t : Scalar) := Both (Both (a <= t) (t <= b)) (R a t) ;
 
 Schema related_itself (R(s : Scalar)(t : Scalar) : prop) (s : Scalar) (h : LocallyRelated K R s) : R s s :=
@@ -207,12 +228,22 @@ Schema remainder_swap (F : NormedSpace K) (f M : Fun K E F) (l : IsLinear K E F 
 
 # ---- the mean value inequality ----
 
-# the bound of the remainder with M near y
+# |f(z) - f(y) - M(z - y)| <= C |z - y| for all z near y. f and M are maps from E to F. With M = 0 it bounds the growth of f.
+# Example: f(z) = z^2 on R, y = 1, M = 0 and C = 3.
+# Counterexample: the same with C = 1.
 abbrevFm RemainderNear (F : NormedSpace K) (f : Fun K E F) (y : Vec E) (M : Fun K E F) (C : Scalar) :=
   (Exists (d : Scalar) * Both (0 < d) (RemainderWithin K E F f y M C d)) ;
+
+# The property P holds at each point x + s v with 0 <= s <= 1: on the segment from x to x + v.
+# Example: in R^2, P(y) for |y| <= 1, x = (1, 0) and v = (-1, 1), where |y| = |y1| + |y2|.
+# Counterexample: the same P and x with v = (1, 0).
 abbrevFm OnSegment (P(y : Vec E) : prop) (x v : Vec E) :=
   (Forall (s : Scalar) (h : 0 <= s) (k : s <= 1) -> P ((lineThrough K E x v) s)) ;
-# |r(x + s v, x + t v)| <= C |v| (t - s)
+
+# The remainder of f between the points x + s v and x + t v with the map M is at most C |v| (t - s). As a relation between s and t it is transitive, if
+# M is linear.
+# Example: f(z) = z^2 on R, M = 0, x = 0, v = 1, C = 2, s = 0 and t = 1: 1 <= 2.
+# Counterexample: the same with t = 3: 9 is more than 6.
 abbrevFm LineBound (F : NormedSpace K) (f M : Fun K E F) (C : Scalar) (x v : Vec E) (s t : Scalar) :=
   |remainder K E F f ((lineThrough K E x v) s) M ((lineThrough K E x v) t)|_F <= C * |v|_E * (t - s) ;
 

@@ -11,7 +11,8 @@
 - One MKTD1A library: `bash tools/heap_debug.sh save` once (3 to 5 minutes, a checked load of everything), then load that
   state in `poly` and `use` the file (about 20 s). Rename new lemmas in the test copy, since a name cannot get a second
   statement. A `.mktd1` file: `Mktd1Reader.readEntries PATH`, about a second.
-- MKTDS: from `program/`, load `shared/libs/000_use_all_libs.ML`, then `mktds/mktds_all.ML` (74 s and 2 GB on 2026-12-29).
+- MKTDS: from `program/`, load `shared/libs/000_use_all_libs.ML`, then `mktds/mktds_all.ML` (4 to 5 minutes on
+  2026-12-30; 74 s and 2 GB the day before, with fewer libraries).
 - MKTD3 records: `tools/check_selected.sh --mktd3` with the names, a few seconds.
 - One theory file: `./obelisk compile texts/FOLDER/FILE.obt` from the root, 4 to 60 s, a few of them minutes. Write the
   output to a file: piping it to `head` gives a harmless BrokenPipe trace.

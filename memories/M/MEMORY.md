@@ -1,6 +1,6 @@
 # Memory of Morty's Claude project OPA_Foundations
 
-**This is a copy, made on 2026-12-30.** The sessions go on with their own memory, so this folder can fall behind. Some
+**This is a copy, made on 2026-12-30 and corrected the same day.** The sessions go on with their own memory, so this folder can fall behind. Some
 notes were already old when they were copied, and say "open" or "started" about work that has ended since. Check a note
 against the repository before relying on it: where a note and the code, `docs/decided/decisions.txt` or an issue
 disagree, the note is wrong.
@@ -23,23 +23,23 @@ in [memories/G](../G/README.md). The rest of this file is the index of the memor
 - Morty, 2026-12-28: the 75% limit does not apply to token usage; it means "behave nice to the Cloud" (understood as: do not overload machines, one heavy job at a time per machine).
 - 2026-12-28, Morty wants partial development and pushes over long testing, and a cost dashboard on the site, and approved the whole plan for it. Plan and findings: see [run-policy-plan.md](run-policy-plan.md)
 - 2026-12-28, Morty: push to GitHub regularly, so that no work is stuck in the cloud. "Complete runs are forbidden, only minimal. Solve issues, and push first." The scheduled full run stays: "Make it once in two weeks, and not today."
-- 2026-12-28, Morty: decide independently and do what is right; ask only when you can't decide yourself. Whoever solves an issue closes it.
+- 2026-12-28, Morty: decide independently and do what is right; ask only when you can't decide yourself. On 2026-12-30 Morty decided the same for AgentG: both agents start, simplify and open issues without asking. Whoever solves an issue closes it.
 - 2026-12-28, Morty: as many issues as wanted may be worked on; the only requirement is that all work is regularly pushed to GitHub, to avoid its loss.
 - 2026-12-30, Morty (about a limit of 7 seconds in the plan of missing features): "Don't be so strict to yourself: [...] everything is debatable, if you clearly see, that something would be better other way, you can do it however you like." So limits in our own plans are not binding.
-- Coordinator's own decisions: #64 naming details stay as on main; #58 the limit of 160 symbols is enough; #20 (Lean already proves it) and #19 (find out from the repository which thesis text is current) come last. #40 is postponed by Morty.
+- Coordinator's own decisions: #64 naming details stay as on main; #58 the limit of 160 symbols is enough; #20 and #19 were to come last; since 2026-12-30 #20 is claimed by us and #19 is in work by the other project. #40 is postponed by Morty.
 - Missing GitHub contributions (cause: commit address not linked to the account): see [github-contributions.md](github-contributions.md)
 
 ## GitHub issues
 - Issues branch merged to main 2026-12-28 (PR 68). The new names of derivations needed a patch in the site repository in the same step as the next publication (#27): docs/want/plans/derivation_names_site.patch. Since PR 74 the site run applies it itself, but older script copies do not. Morty was told not to start site runs on their own machine and to restart its container, whose old script still runs nightly. After the first publication, delete the patch file and its mention in CLOUD_HANDOVER.md.
-- State and method of the GitHub issue work (plan 10, #34 to #38, #7, #8): see [plan10-issues.md](plan10-issues.md)
+- Plan 10 (#34 to #38, #5, #7, #8, #111), all closed 2026-12-30, and its working method: see [plan10-issues.md](plan10-issues.md)
 - Which open issues can run side by side or be closed: see [issue-groups.md](issue-groups.md)
-- Who else works on the repositories: see [other-sessions-audit.md](other-sessions-audit.md)
+- Who else works on the repositories, and the message board with the other project (issue #291): see [other-sessions-audit.md](other-sessions-audit.md)
 - #22 and #14 solved and closed 2026-12-28 (PR 99). #107 (slow MKTD1A derivation pages): page generator only. #38, #33, #6 closed (PR 108). Foundations #2 is closed. The cost work is finished (PR 76; the full run was never tried as a complete run).
 - MKTD1A library (all finished except #21), how to translate files to .mktd1: see [mktd1a-library-work.md](mktd1a-library-work.md)
 - Outline header button is merged and published (site PR 2).
 - #60 and #64 for .obt, NBGT, BASE, MKTD2, MKTD3 are finished (PR 79, 88, 90; #64 closed, #60 open only for more MKTD1A labels): see [other-systems-issues.md](other-systems-issues.md)
 - MKTDS issues: #30 and #31 closed, MKTDS part of #60 and #64 done, #39 left open: see [mktds-issues.md](mktds-issues.md)
-- #39: items 4, 7 and 6 for PA merged (PR 276, 280, 284); left: item 3 (coordinator's choice 2026-12-30: stays a plan, PLAN_15_PARTIAL_TRUTH.md, Morty told) and ZF of item 6.
+- #39: items 4, 7 and 6 for PA merged (PR 276, 280, 284); left, claimed by us 2026-12-30: item 3 (PLAN_15_PARTIAL_TRUTH.md) and ZF of item 6.
 - Article texts (#17 closed, #18 and #15 advanced, new #93 to #95), state and method: see [article-texts.md](article-texts.md)
 - MKTD3 pages are printed from the theory file (#9 finished and closed, old generator deleted): see [mktd3-pages.md](mktd3-pages.md)
 - MKTD3 proofs of False (#206, #207, #124) closed and checked 2026-12-29 (PR 216, 235); the gate passes again: see [mktd3-kernel-soundness.md](mktd3-kernel-soundness.md)
@@ -51,4 +51,4 @@ in [memories/G](../G/README.md). The rest of this file is the index of the memor
 - Comments and examples for each definition of the functional analysis outline (PR 277, 278): see [definition-comments.md](definition-comments.md)
 - No rule or axiom may have the same name as a symbol, in any system; rename where needed. An axiom is a kind of rule, only without premises. Done, PR 281: see [shared-names.md](shared-names.md)
 - Scaling sign (\Scaling, space bar) and links from each symbol to its defining axioms: see [scaling-and-symbol-links.md](scaling-and-symbol-links.md)
-- Features that only some systems have, proposal what to build next (not approved yet when noted): see [features-between-systems.md](features-between-systems.md)
+- Features that only some systems have, what is built (PR 290) and what is next: see [features-between-systems.md](features-between-systems.md)

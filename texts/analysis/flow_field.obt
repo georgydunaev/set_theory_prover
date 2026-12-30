@@ -12,8 +12,14 @@ use "flow_exists.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# For each p in P, a solution in S leads from p to g(p) in the time b.
+# Example: F(x) = x, S = P = R, b = 1 and g(p) = e p.
+# Counterexample: the same with g(p) = 2 p.
 abbrevFm IsFlowMap (F : Fun K E E) (S : Sets (Vec E)) (b : Scalar) (P : Sets (Vec E)) (g : Fun K E E) :=
   (Forall (p : Vec E) (n : P p) -> FlowValue K E F S b p (g p)) ;
+
+# For each p in P and each v, the variation along a solution from p leads from v to I(p)(v) in the time b.
+# Example: F(x) = x with D(x)(v) = v, S = P = R, b = 1 and I(p)(v) = e v.
 abbrevFm IsVariationMap (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (b : Scalar) (P : Sets (Vec E))
     (I : MapField K E E E) :=
   (Forall (p : Vec E) (n : P p) (v : Vec E) -> VariationValue K E F D S b p v ((I p) v)) ;
@@ -90,6 +96,9 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# On S the map F has the Lipschitz constant L, and D(x) is linear with |D(x)(v)| <= L |v|.
+# Example: F(x) = x^2, D(x)(v) = 2 x v, S the numbers 0 <= x <= 1 and L = 2.
+# Counterexample: the same with S = R.
 abbrevFm GoodField (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (L : Scalar) :=
   Both (LipschitzOn K E E F S L) (LinearBelow K E D S L) ;
 
@@ -204,6 +213,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The number 8 Q b, written as a sum.
+# Example: Q = 1 and b = 1/4: 2.
 abbrevTerm flowRate (Q b : Scalar) : Scalar :=
   Q * b + Q * b + (Q * b + Q * b) + (Q * b + Q * b + (Q * b + Q * b)) ;
 Schema flow_rate_same (Q b h : Scalar)
@@ -528,8 +539,13 @@ open normed_signs K ;
 
 # ---- the flow of the tangent field ----
 
+# The first part of a path in E × E.
+# Example: Z(u) = (u, u^2): u -> u.
 abbrevTerm firstTrack (Z : Path K (normedProduct K E E)) : Path K E :=
   pathThrough K (normedProduct K E E) E (firstMap K E E) Z ;
+
+# The second part of a path in E × E.
+# Example: Z(u) = (u, u^2): u -> u^2.
 abbrevTerm secondTrack (Z : Path K (normedProduct K E E)) : Path K E :=
   pathThrough K (normedProduct K E E) E (secondMap K E E) Z ;
 Schema first_along (F : Fun K E E) (D : MapField K E E E) (Z : Path K (normedProduct K E E))
@@ -580,6 +596,9 @@ Schema tangent_second (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) 
           b
           C
           (snd (snd (snd f))))))) ;
+
+# Some solution of the equation of the tangent map, (x, v)' = (F(x), D(x)(v)), leads from z to z' in the time b, with x in S.
+# Example: F(x) = x with D(x)(v) = v, S = R and b = 1: from (1, 3) to (e, 3 e).
 abbrevFm TangentValue (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (b : Scalar) (z z' : PairOf K E E) :=
   FlowValue K (normedProduct K E E) (tangentMap K E E F D) (cylinder K E E S) b z z' ;
 Schema tangent_flow_value (F : Fun K E E) (D : MapField K E E E) (S : Sets (Vec E)) (b : Scalar)

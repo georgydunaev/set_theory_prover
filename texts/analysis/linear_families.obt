@@ -15,18 +15,38 @@ open normed_signs K ;
 
 # ---- small families ----
 
-# u(x) is small for x in W near a
+# |u(x)| <= e for all x in W with |x - a| < d.
+# Example: u(x) = x^2 on R, a = 0, d = 0.1 and e = 0.01.
+# Counterexample: the same u, a and e with d = 1, as u(0.5) = 0.25.
 abbrevFm ValuesBelow (E G : NormedSpace K) (W : Sets (Vec E)) (u : Fun K E G) (a : Vec E) (e d : Scalar) :=
   (Forall (x : Vec E) (w : W x) (n : |x -_E a|_E < d) -> |u x|_G <= e) ;
+
+# The property of a map u that u(x) tends to 0 for x in W near a: for each e > 0 there is a d > 0 with |u(x)| <= e for all x in W with |x - a| < d.
+# Example: u(x) = x^2 for a = 0.
+# Counterexample: u(x) = x + 1 for a = 0.
 abbrevTerm smallNear (E G : NormedSpace K) (W : Sets (Vec E)) (a : Vec E) : MapPredicate K E G :=
   (fn (u : Fun K E G) =>
     (Forall (e : Scalar) (p : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (ValuesBelow K E G W u a e d)))) ;
+
+# For each vector v, A(x)(v) tends to 0 for x in W near a. How near x must be may depend on v.
+# Example: A(x)(v) = x v on R and a = 0.
 abbrevFm SmallAlong (E F G : NormedSpace K) (W : Sets (Vec E)) (A : MapField K E F G) (a : Vec E) :=
   AlongAll K E F G (smallNear K E G W a) A ;
+
+# |A(x)(v)| <= e |v| for all vectors v and all x in W with |x - a| < d.
+# Example: A(x)(v) = x v on R, a = 0 and d = e.
 abbrevFm BoundsBelow (E F G : NormedSpace K) (W : Sets (Vec E)) (A : MapField K E F G) (a : Vec E) (e d : Scalar) :=
   (Forall (x : Vec E) (w : W x) (n : |x -_E a|_E < d) -> BoundedBy K F G (A x) e) ;
+
+# For each e > 0 there is a d > 0 such that |A(x)(v)| <= e |v| for all v and all x in W with |x - a| < d. The same d serves all vectors v.
+# Example: A(x)(v) = x v on R and a = 0.
+# Counterexample: the maps A(x) in the counterexample at AppliesTo in smooth_map.obt with a = 0: A(x)(v) tends to 0 for each v, but A(1/n) has the value
+# n^2 on a vector of length 1.
 abbrevFm SmallUniformly (E F G : NormedSpace K) (W : Sets (Vec E)) (A : MapField K E F G) (a : Vec E) :=
   (Forall (e : Scalar) (p : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (BoundsBelow K E F G W A a e d))) ;
+
+# For linear maps A(x) from F to G, x in W, SmallAlong implies SmallUniformly.
+# Example: F = R^n: the values on the n unit vectors decide.
 abbrevFm UniformFor (E F G : NormedSpace K) (W : Sets (Vec E)) :=
   (Forall (A : MapField K E F G) (a : Vec E) (l : AllLinear K E F G W A) (s : SmallAlong K E F G W A a) ->
     SmallUniformly K E F G W A a) ;
@@ -124,11 +144,27 @@ Schema uniform_product (E F H G : NormedSpace K) (W : Sets (Vec E)) (h : Uniform
 
 # ---- spaces like K^n ----
 
+# The property UniformFor of the space F, for all E, G and W.
+# Example: R^n.
+# Counterexample: the sequences with finitely many terms that are not 0, by the counterexample at SmallUniformly.
 abbrevFm AlwaysUniform (F : NormedSpace K) :=
   (Forall (E G : NormedSpace K) (W : Sets (Vec E)) -> UniformFor K E F G W) ;
+
+# Each linear map from F to a normed space is bounded.
+# Example: R^n.
+# Counterexample: the sequences with finitely many terms that are not 0, with the largest absolute value as norm: the sum of the terms is linear, and it
+# is n on the sequence of n ones, which has the norm 1.
 abbrevFm AlwaysBounded (F : NormedSpace K) := (Forall (G : NormedSpace K) -> LinearBounded K F G) ;
+
+# If W is open, x -> A(x)(v) is C^k on W for each v, and u is C^k on W, then x -> A(x)(u(x)) is C^k on W, for all linear maps A(x) from F and each k.
+# Example: R^n.
+# Counterexample: the space F in the counterexample at AppliesTo in smooth_map.obt.
 abbrevFm AlwaysApplies (F : NormedSpace K) :=
   (Forall (E G : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) -> AppliesAll K E F G W) ;
+
+# F has the three properties AlwaysUniform, AlwaysBounded and AlwaysApplies, as K^n has.
+# Example: R^n, and products of such spaces.
+# Counterexample: the sequences with finitely many terms that are not 0.
 abbrevFm FiniteLike (F : NormedSpace K) :=
   Both (AlwaysUniform K F) (Both (AlwaysBounded K F) (AlwaysApplies K F)) ;
 Schema finite_like (F : NormedSpace K) (u : AlwaysUniform K F) (b : AlwaysBounded K F) (c : AlwaysApplies K F)

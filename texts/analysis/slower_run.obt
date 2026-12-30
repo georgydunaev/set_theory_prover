@@ -14,8 +14,13 @@ use "../functional_analysis/real_estimates.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The path t -> X(c t): X, run at the speed c.
+# Example: X(t) = t^2 and c = 1/2: t -> t^2/4.
 abbrevTerm rescaled (E : NormedSpace K) (X : Path K E) (c : Scalar) : Path K E :=
   (fn (u : Scalar) => X (c * u)) ;
+
+# The path t -> c V(c t). If V is the velocity of X, it is the velocity of t -> X(c t).
+# Example: V(t) = 2 t and c = 1/2: t -> t/2.
 abbrevTerm rescaledVelocity (E : NormedSpace K) (V : Path K E) (c : Scalar) : Path K E :=
   (fn (u : Scalar) => c \Scaling_E V (c * u)) ;
 
@@ -398,10 +403,16 @@ Schema speed_slower (E : NormedSpace K) (A : Path K E) (N : Scalar) (N0 : 0 <= N
 
 # ---- a linear map L with F(L(z)) = c L(F(z)) ----
 
+# L is linear with |L(z)| <= |z|, and for z in W, L(z) is in W with F(L(z)) = c L(F(z)). So L makes from a solution one with the speed c.
+# Example: F(x, v) = (v, 0), the field of the straight lines, L(x, v) = (x, c v) and 0 <= c <= 1.
+# Counterexample: F(x) = 1 and L(x) = x on R with c = 1/2, as 1 = 1/2 is false.
 abbrevFm SlowsDown (E : NormedSpace K) (W : Sets (Vec E)) (F L : Fun K E E) (c : Scalar) :=
   (Both
     (Both (IsLinear K E E L) (Shortens K E E L))
     (Forall (z : Vec E) (w : W z) -> Both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)))) ;
+
+# The path t -> L(V(c t)).
+# Example: V(t) = (t, 1), L(x, v) = (x, v/2) and c = 1/2: t -> (t/2, 1/2).
 abbrevTerm slowed (E : NormedSpace K) (L : Fun K E E) (V : Path K E) (c : Scalar) : Path K E :=
   rescaled K E (pathThrough K E E L V) c ;
 Schema speed_through (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L) (n : Shortens K E E L)
@@ -671,6 +682,10 @@ Schema slopes_close (E : NormedSpace K) (x u v : Vec E) (s : Scalar) (s0 : 0 < s
             (fadd_nonneg K (s * m - |x -_E s v|_E) (s * n - |x -_E s u|_E)
               (fsub_nonneg K (|x -_E s v|_E) (s * m) h)
               (fsub_nonneg K (|x -_E s u|_E) (s * n) k))))))) ;
+
+# |f(s v) - f(0) - s v| <= C s^2 for 0 <= s <= 1: from 0 in the direction v, f moves as s v up to an error of second order.
+# Example: f(x) = x + x^2 on R, v = 1 and C = 1.
+# Counterexample: f(x) = 2 x on R with v = 1, for each C.
 abbrevFm NearlyStraight (E : NormedSpace K) (f : Fun K E E) (v : Vec E) (C : Scalar) :=
   (Forall (s : Scalar) (i : 0 <= s) (j : s <= 1) ->
     |f (s v) -_E f 0_E -_E s v|_E <= s * (C * s + 0)) ;
@@ -691,7 +706,10 @@ Schema ray_length (E : NormedSpace K) (v : Vec E) (s : Scalar) (s0 : 0 < s) : |s
             =_E s v +_E 0_E  by vector_neg_zero K E
             =_E s v          by group_zero_right (vecs E) (s v))) at |s v -_E 0_E|_E
     = s * |v|_E    by norm_scaled_pos K E s v s0 ;
-# one number s for both estimates
+
+# One number s for both estimates: 0 < s <= 1, C s <= e and s |v| < d.
+# Example: C = 2, e = 1, |v| = 1, d = 1 and s = 1/2.
+# Counterexample: the same with s = 1.
 abbrevFm RayStep (E : NormedSpace K) (v : Vec E) (C e d s : Scalar) :=
   Both (Both (0 < s) (s <= 1)) (Both (C * s <= e) (s * |v|_E < d)) ;
 Schema ray_step (E : NormedSpace K) (v : Vec E) (C : Scalar) (C0 : 0 <= C) (e : Scalar) (e0 : 0 < e) (d : Scalar)

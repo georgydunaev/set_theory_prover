@@ -16,12 +16,26 @@ use "complete_spaces.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The type of the functions A that give each time t a map A(t) from E to E.
+# Example: A(t)(v) = t v.
 abbrevTerm TimeMaps : Large := (Pi (t : Scalar) -> Fun K E E) ;
+
+# The path u -> A(u)(V(u)).
+# Example: A(t)(v) = t v and V(u) = u^2: u -> u^3.
 abbrevTerm appliedTo (A : TimeMaps K E) (V : Path K E) : Path K E := (fn (u : Scalar) => (A u) (V u)) ;
+
+# V has the velocity A(u)(V(u)) between the times s and t with the constant C, leads from p to q, and A(u)(V(u)) has a speed of at most N. The numbers C
+# and N are not negative.
+# Example: A(u)(v) = v, V(u) = e^u, s = 0, t = 1, p = 1, q = e, C = 2 and N = 3.
+# Counterexample: the same A with V(u) = 1 and q = 1.
 abbrevFm IsTransport (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar) :=
   (Both (Both (V s =_E p) (V t =_E q))
     (Both (Both (0 <= C) (0 <= N))
       (Both (HasVelocity K E V (appliedTo K E A V) s t C) (SpeedBelow K E (appliedTo K E A V) s t N)))) ;
+
+# Some solution V of V'(u) = A(u) V(u) leads from p at the time s to q at the time t.
+# Example: A(u)(v) = v, s = 0, t = 1, p = 1 and q = e.
+# Counterexample: the same with q = 2.
 abbrevFm Transports (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) :=
   (Exists (V : Path K E) (C N : Scalar) * IsTransport K E A s t p q V C N) ;
 Schema transports_by (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar)
@@ -771,6 +785,9 @@ Schema second_glued (V W : Path K E) (m t : Scalar) (e : W m =_E V m)
         =_E W m  by started_first K m in Scalar
         =_E V m  by e)
       t)) ;
+
+# The path V up to the time m, and after it V(m) + W(u) - W(m). If V(m) = W(m), this is W.
+# Example: m = 1, V(u) = u and W(u) = 1: u up to the time 1, and then 1.
 abbrevTerm glued (m : Scalar) (V W : Path K E) : Path K E := joined K E m V (startedAt K E m W) ;
 Schema glued_transport (A : TimeMaps K E) (s m t : Scalar) (i : s <= m) (j : m <= t) (p q r : Vec E) (V : Path K E)
     (C N : Scalar) (h : IsTransport K E A s m p q V C N) (W : Path K E) (C' N' : Scalar)
@@ -817,6 +834,9 @@ Schema transports_join (A : TimeMaps K E) (s m t : Scalar) (i : s <= m) (j : m <
 
 # ---- a linear equation as an equation without t ----
 
+# For all times each A(t) is linear with |A(t)(v)| <= L |v|, and |A(t)(v) - A(s)(v)| <= N |v| |t - s|, where L and N are not negative.
+# Example: A(t)(v) = 3 v with L = 3 and N = 0.
+# Counterexample: A(t)(v) = t v, which has no such L for all times.
 abbrevFm TameFamily (A : TimeMaps K E) (L N : Scalar) :=
   (Both (Both (0 <= L) (0 <= N))
     (Both
@@ -824,7 +844,13 @@ abbrevFm TameFamily (A : TimeMaps K E) (L N : Scalar) :=
       (Both
         (Forall (t : Scalar) -> BoundedBy K E E (A t) L)
         (Forall (s t : Scalar) (v : Vec E) -> |(A t) v -_E (A s) v|_E <= N * |v|_E * |t - s|)))) ;
+
+# The space E × K of the pairs (x, t) of a point and a time.
+# Example: E = R: the plane.
 abbrevTerm TimesSpace : NormedSpace K := normedProduct K E (fieldNormed K) ;
+
+# The map (x, t) -> (A(t)(x), 1). A solution of its equation is a solution of V' = A V together with a clock.
+# Example: A(t)(v) = t v: (x, t) -> (t x, 1).
 abbrevTerm clockField (A : TimeMaps K E) : Fun K (TimesSpace K E) (TimesSpace K E) :=
   (fn (z : PairOf K E (fieldNormed K)) => vpair K E (fieldNormed K) ((A (snd z)) (fst z)) 1) ;
 
@@ -848,7 +874,12 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The number 2 L + 1. It bounds clockField on the ball of radius 1 around a point (p, s) with |p| <= 1.
+# Example: L = 1: 3, as |x| <= 2 there.
 abbrevTerm clockSpeed (L : Scalar) : Scalar := L * (1 + 1) + 1 ;
+
+# The number L + 2 N, a Lipschitz constant of clockField where |x| <= 2.
+# Example: L = 1 and N = 1: 3.
 abbrevTerm clockRate (L N : Scalar) : Scalar := L + N * (1 + 1) ;
 
 End ;
@@ -1062,6 +1093,9 @@ Schema clock_field_apart (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E 
         (|fst z -_E fst w|_E + |snd z - snd w|)
         (pair_distance K E z w)))
     (family_apart_pairs K E A L N tm (snd w) (snd z) (fst z) (fst w) h)) ;
+
+# The point (p, 0): the point p at the time 0.
+# Example: p = 5: (5, 0).
 abbrevTerm clockStart (p : Vec E) : PairOf K E (fieldNormed K) := vpair K E (fieldNormed K) p 0 ;
 Schema clock_tame (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E A L N) (p : Vec E) (n : |p|_E <= 1)
     : TameOn K (TimesSpace K E) (clockField K E A) (closedBall K (TimesSpace K E) (clockStart K E p) 1) (clockSpeed K L) (clockRate K L N) :=
@@ -1120,7 +1154,12 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The path u -> u in K.
+# Example: at the time 3 it is at 3.
 abbrevTerm timeItself : Path K (fieldNormed K) := (fn (u : Scalar) => u) ;
+
+# The path in K that is always at 1. It is the velocity of timeItself.
+# Example: at the time 3 it is at 1.
 abbrevTerm alwaysOne : Path K (fieldNormed K) := (fn (u : Scalar) => 1) ;
 Schema no_drift (d : Scalar) : 0 = d - d * 1 :=
   (eq_sym Scalar (d - d * 1) 0
@@ -1203,14 +1242,23 @@ Schema speed_first (F : NormedSpace K) (Z : Path K (normedProduct K E F)) (a b M
     : SpeedBelow K E (pathThrough K (normedProduct K E F) E (firstMap K E F) Z) a b M :=
   (fn (s t : Scalar) (i : a <= s) (j : s <= t) (l : t <= b) =>
     near_first K E F (Z t) (Z s) (M * (t - s)) (((((h s) t) i) j) l)) ;
+
+# The part in E of a path in E × K.
+# Example: Z(u) = (u^2, u): u -> u^2.
 abbrevTerm placeOf (Z : Path K (TimesSpace K E)) : Path K E :=
   pathThrough K (TimesSpace K E) E (firstMap K E (fieldNormed K)) Z ;
+
+# The part in K of a path in E × K, the time that its clock shows.
+# Example: Z(u) = (u^2, u): u -> u.
 abbrevTerm clockOf (Z : Path K (TimesSpace K E)) : Path K (fieldNormed K) :=
   pathThrough K (TimesSpace K E) (fieldNormed K) (secondMap K E (fieldNormed K)) Z ;
 Schema clock_velocity (A : TimeMaps K E) (Z : Path K (TimesSpace K E)) (b C : Scalar)
     (h : HasVelocity K (TimesSpace K E) Z (alongPath K (TimesSpace K E) (clockField K E A) Z) 0 b C)
     : HasVelocity K (fieldNormed K) (clockOf K E Z) (alwaysOne K) 0 b C :=
   velocity_second K E (fieldNormed K) Z (alongPath K (TimesSpace K E) (clockField K E A) Z) 0 b C h ;
+
+# The path u -> A(t)(x), where Z(u) = (x, t). It is the velocity that V' = A V asks for.
+# Example: A(t)(v) = t v and Z(u) = (u^2, u): u -> u^3.
 abbrevTerm placeVelocity (A : TimeMaps K E) (Z : Path K (TimesSpace K E)) : Path K E :=
   (pathThrough K (TimesSpace K E) E (firstMap K E (fieldNormed K))
     (alongPath K (TimesSpace K E) (clockField K E A) Z)) ;
@@ -1273,6 +1321,10 @@ Schema clock_speed_nonneg (L : Scalar) (L0 : 0 <= L) : 0 <= clockSpeed K L :=
   fadd_nonneg K (L * (1 + 1)) 1 (fmul_nonneg K L (1 + 1) L0 (two_nonneg K)) (fst (fzero_lt_one K)) ;
 Schema clock_rate_nonneg (L N : Scalar) (L0 : 0 <= L) (N0 : 0 <= N) : 0 <= clockRate K L N :=
   fadd_nonneg K L (N * (1 + 1)) L0 (fmul_nonneg K N (1 + 1) N0 (two_nonneg K)) ;
+
+# The length h of a step is short enough for a solution of clockField in a ball of radius 1: h >= 0, (L + 2 N) h <= 1/2 and (2 L + 1) h <= 1/2.
+# Example: L = 1, N = 0 and h = 1/6.
+# Counterexample: L = 1, N = 0 and h = 1.
 abbrevFm GoodStep (L N h : Scalar) := ShortTime K 1 (clockSpeed K L) (clockRate K L N) h ;
 
 End ;
@@ -1440,6 +1492,9 @@ Schema transports_multiple (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K 
             j))
         i))
     h) ;
+
+# The number |p| + 1. The vector p divided by it has a norm of at most 1.
+# Example: p = 4 in R: 5.
 abbrevTerm scaleOf (p : Vec E) : Scalar := oneMore K (|p|_E) ;
 Schema scale_pos (p : Vec E) : 0 < scaleOf K E p := fsuccessor_pos K (|p|_E) (norm_nonneg K E p) ;
 Schema scaled_down (p : Vec E) : |inv (scaleOf K E p) \Scaling_E p|_E <= 1 :=
@@ -1461,6 +1516,9 @@ Schema scale_undone (p : Vec E) : scaleOf K E p \Scaling_E (inv (scaleOf K E p) 
     =_E 1 p
         by finv_right K (scaleOf K E p) (fpos_ne_zero K (scaleOf K E p) (scale_pos K E p)) in Scalar
     =_E p                                          by one_scaled K E p ;
+
+# For each p some solution of V' = A V leads from p at the time s to some q at the time t.
+# Example: A(u)(v) = v on R: q = e^(t - s) p, for s <= t.
 abbrevFm Leads (A : TimeMaps K E) (s t : Scalar) :=
   (Forall (p : Vec E) -> (Exists (q : Vec E) * Transports K E A s t p q)) ;
 
@@ -1488,6 +1546,8 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The family u -> A(s + u): A, with the time s as the new time 0.
+# Example: A(t)(v) = t v and s = 1: at the time u the map v -> (1 + u) v.
 abbrevTerm laterMaps (s : Scalar) (A : TimeMaps K E) : TimeMaps K E := (fn (u : Scalar) => A (s + u)) ;
 Schema later_tame (s : Scalar) (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E A L N)
     : TameFamily K E (laterMaps K E s A) L N :=
@@ -1607,6 +1667,10 @@ Schema leads_join (A : TimeMaps K E) (s m t : Scalar) (i : s <= m) (j : m <= t) 
           (r. k'. exists_intro (r. Transports K E A s t p r) r (transports_join K E A s m t i j p q r h' k'))
           (k q)))
       (h p))) ;
+
+# s <= t, and from each p there is a solution of V' = A V from s to t.
+# Example: A(u)(v) = v, s = 0 and t = 10.
+# Counterexample: s = 1 and t = 0, for each A.
 abbrevFm Reaches (A : TimeMaps K E) (s t : Scalar) := Both (s <= t) (Leads K E A s t) ;
 Schema reaches_transitive (A : TimeMaps K E) : TransitiveRelation K (s. t. Reaches K E A s t) :=
   (fn (r s t : Scalar) (h : Reaches K E A r s) (k : Reaches K E A s t) =>
@@ -1768,6 +1832,10 @@ Schema transports_difference (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily 
             h2))
         h1))
     h) ;
+
+# s <= t, and if s and t are between a and b and Z(s) = 0, then Z(t) = 0.
+# Example: Z(u) = 0 for all u.
+# Counterexample: Z(u) = u with a = 0, b = 1, s = 0 and t = 1.
 abbrevFm ZeroStays (Z : Path K E) (a b s t : Scalar) :=
   Both (s <= t) (Forall (i : a <= s) (j : t <= b) (e : Z s =_E 0_E) -> Z t =_E 0_E) ;
 Schema zero_stays_transitive (Z : Path K E) (a b : Scalar) : TransitiveRelation K (s. t. ZeroStays K E Z a b s t) :=

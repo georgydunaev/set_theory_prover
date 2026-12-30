@@ -6,7 +6,12 @@ Section (K : OrderedField) ;
 open field_signs K ;
 let x - y := (rsub R x y) ;
 
+# fquot(K, x, y) = x / y = x y^(-1), the quotient in the ordered field K. For y = 0 the law of the inverse says nothing about its value.
+# Example: 6 / 4 = 1.5 in the real numbers.
 abbrevTerm fquot (x y : F) : F := x * inv y ;
+
+# fmid(K, x, y) = (x + y) / 2, the number halfway between x and y in the ordered field K.
+# Example: halfway between 1 and 4 is 2.5.
 abbrevTerm fmid (x y : F) : F := half * (x + y) ;
 
 # 0 <= x <= 0 gives x = 0
@@ -85,9 +90,14 @@ Schema fbelow (x d : F) (h : 0 < d) : x - d < x :=
 Schema fabove (x d : F) (h : 0 < d) : x < x + d :=
   (flt_eq K (0 + x) x (d + x) (x + d) (gzero_left G x) (gcomm G d x) (flt_add K 0 d x h)) ;
 
-# a < x and b < x give a c < x that is at least a and b; and the same above x
+# There is a number c < x with a <= c and b <= c, in the ordered field K. This holds if a < x and b < x.
+# Example: a = 1, b = 2 and x = 3, with c = 2.
+# Counterexample: a = 1, b = 3 and x = 3, as c would have 3 <= c < 3.
 abbrevFm LargerBelow (a b x : F) := (Exists (c : F) * (Both (c < x) (Both (a <= c) (b <= c)))) ;
 
+# There is a number c > x with c <= a and c <= b, in the ordered field K. This holds if x < a and x < b.
+# Example: x = 0, a = 1 and b = 2, with c = 1.
+# Counterexample: x = 0, a = 0 and b = 1, as c would have 0 < c <= 0.
 abbrevFm SmallerAbove (a b x : F) := (Exists (c : F) * (Both (x < c) (Both (c <= a) (c <= b)))) ;
 
 Schema larger_below (a b x : F) (h : a < x) (k : b < x) : (LargerBelow K a b x) :=
@@ -180,6 +190,9 @@ Schema product_difference (x y u v : F) : u * v - x * y = u * (v - y) + y * (u -
 
 # ---- elements that are not 0 ----
 
+# r is not 0, in the ordered field K.
+# Example: r = 1.
+# Counterexample: r = 1 - 1.
 abbrevFm Nonzero (r : F) := r ≠ 0 ;
 
 Schema fabs_pos (a : F) (n : (Nonzero K a)) : 0 < |a| :=
