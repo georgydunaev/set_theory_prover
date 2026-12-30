@@ -78,8 +78,6 @@ Schema shorter_time (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : 
 Schema pair_distance_from (q x w : Vec E)
     : norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E x w) (vpair K E E q 0_E)) = |x -_E q|_E + |w -_E 0_E|_E :=
   product_distance K E E (vpair K E E q 0_E) (vpair K E E x w) ;
-Schema norm_from_zero (w : Vec E) : |w -_E 0_E|_E = |w|_E :=
-  norm_eq K E (w -_E 0_E) w (calc w -_E 0_E =_E w by algebra) ;
 Schema sum_of_halves (a b d : Scalar) (h : a < half * d) (k : b < half * d) : a + b < d :=
   calc a + b < half * d + half * d by flt_add_both K a (half * d) b (half * d) h k = d by fhalf_sum K d ;
 Schema pair_near (q x w : Vec E) (d : Scalar) (h : |x -_E q|_E < half * d) (k : |w|_E < half * d)
@@ -95,15 +93,10 @@ Schema pair_near (q x w : Vec E) (d : Scalar) (h : |x -_E q|_E < half * d) (k : 
         (|x -_E q|_E + |w -_E 0_E|_E)
         (|x -_E q|_E + |w|_E)
         (pair_distance_from K E q x w)
-        (eq_map Scalar Scalar (z. |x -_E q|_E + z) (|w -_E 0_E|_E) (|w|_E) (norm_from_zero K E w))))
+        (eq_map Scalar Scalar (z. |x -_E q|_E + z) (|w -_E 0_E|_E) (|w|_E) (sub_zero_norm K E w))))
     (sum_of_halves K E (|x -_E q|_E) (|w|_E) d h k)) ;
 Schema above_zero_next (R : Scalar) (R0 : 0 <= R) : 0 < R + 1 :=
   calc 0 < 1 by fzero_lt_one K <= 1 + R by fle_add_nonneg K 1 R R0 = R + 1 by algebra ;
-Schema half_is_less (m : Scalar) (m0 : 0 < m) : half * m < m :=
-  calc half * m
-    = 0 + half * m           by algebra
-    < half * m + half * m    by flt_add K 0 (half * m) (half * m) (fhalf_of_pos K m m0)
-    = m                      by fhalf_sum K m ;
 Schema shortened_by (R d e : Scalar) (e0 : 0 <= e) (w : Vec E) (h : |w|_E <= R) (l : (R + 1) * e < d) : |e w|_E < d :=
   (fle_lt_trans K (|e w|_E) (e * R) d (norm_scaled_below K E e w R e0 h)
     (calc e * R <= e * R + e by fle_add_nonneg K (e * R) e e0 = (R + 1) * e by algebra < d by l)) ;
@@ -114,7 +107,7 @@ Schema shortened_velocity (R : Scalar) (R0 : 0 <= R) (d : Scalar) (d0 : 0 < d) (
     w
     h
     (fmul_lt_of_quotient K (R + 1) (half * (inv (R + 1) * d)) d (above_zero_next K E R R0)
-      (half_is_less K E (inv (R + 1) * d) (fquotient_pos K (R + 1) d (above_zero_next K E R R0) d0)))) ;
+      (fhalf_less K (inv (R + 1) * d) (fquotient_pos K (R + 1) d (above_zero_next K E R R0) d0)))) ;
 
 Schema open_holds_ball (H : NormedSpace K) (U : Sets (Vec H)) (o : IsNormOpen K H U) (z0 : Vec H) (u : U z0)
     : (Exists (d : Scalar) * Both (0 < d) (Forall (z : Vec H) (l : |z -_H z0|_H < d) -> U z)) := (o z0) u ;

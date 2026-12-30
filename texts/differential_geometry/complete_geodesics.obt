@@ -144,19 +144,14 @@ open normed_signs K ;
 abbrevTerm timeNear (T : Scalar) (n : Nat) : Scalar := T - halved K (half * T) n ;
 Schema halved_above_zero (c : Scalar) (c0 : 0 < c) (n : Nat) : 0 < halved K c n :=
   nat_rec (j. 0 < halved K c j) c0 (j. h. fhalf_of_pos K (halved K c j) h) n ;
-Schema below_by_positive (T x : Scalar) (x0 : 0 < x) : T - x < T :=
-  flt_of_sub_pos K (T - x) T (flt_eq K 0 0 x (T - (T - x)) (refl 0) (calc x = T - (T - x) by algebra) x0) ;
 Schema time_near_below (T : Scalar) (T0 : 0 < T) (n : Nat) : timeNear K T n < T :=
-  below_by_positive K T (halved K (half * T) n) (halved_above_zero K (half * T) (fhalf_of_pos K T T0) n) ;
-Schema half_time_less (T : Scalar) (T0 : 0 < T) : half * T < T :=
-  (flt_eq K (half * T + 0) (half * T) (half * T + half * T) T (calc half * T + 0 = half * T by algebra) (fhalf_sum K T)
-    (flt_add_left K 0 (half * T) (half * T) (fhalf_of_pos K T T0))) ;
+  fbelow K T (halved K (half * T) n) (halved_above_zero K (half * T) (fhalf_of_pos K T T0) n) ;
 Schema time_near_above (T : Scalar) (T0 : 0 < T) (n : Nat) : 0 < timeNear K T n :=
   (fsub_pos K (halved K (half * T) n) T
     (fle_lt_trans K (halved K (half * T) n) (half * T) T
       (transport Nat (j. halved K (half * T) j <= half * T) (nadd zero n) n (nadd_zero_left n)
         (halved_decreases K (half * T) (fst (fhalf_of_pos K T T0)) zero n))
-      (half_time_less K T T0))) ;
+      (fhalf_less K T T0))) ;
 Schema time_difference (T x y : Scalar) : (T - x) - (T - y) = y - x :=
   calc (T - x) - (T - y) = y - x by algebra ;
 Schema time_left (T x : Scalar) : T = (T - x) + x := calc T = (T - x) + x by algebra ;
@@ -208,7 +203,7 @@ Schema times_within (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (h
         (transport Scalar (z. z <= shareOf K r (half * e)) (y - x) ((T - x) - (T - y))
           (eq_sym Scalar ((T - x) - (T - y)) (y - x) (time_difference K T x y))
           (less_by_nonneg K x y (shareOf K r (half * e)) x0 k)))
-      (half_time_less K e e0))) ;
+      (fhalf_less K e e0))) ;
 Schema times_cauchy (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (T0 : 0 < T)
     (h : JoinedAtSpeed K V Q c r T) : IsCauchyIn K V Q (fn (n : Nat) => c (timeNear K T n)) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
@@ -261,7 +256,7 @@ Schema late_and_near (c : (Pi (t : Scalar) -> V)) (T : Scalar) (T0 : 0 < T) (q :
           (transport Nat (j. halved K (half * T) j <= halved K (half * T) M) (nadd M N) n (nadd_comm M N)
             (halved_decreases K (half * T) (fst (fhalf_of_pos K T T0)) M N))
           small)
-        (half_time_less K e e0))
+        (fhalf_less K e e0))
     have late : T < timeNear K T n + e by
       (flt_eq K (timeNear K T n + halved K (half * T) n) T (timeNear K T n + e) (timeNear K T n + e)
         (eq_sym Scalar T (timeNear K T n + halved K (half * T) n) (time_left K T (halved K (half * T) n)))
@@ -489,7 +484,7 @@ Schema geodesic_has_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (W : 
       T
       r0
       T0
-      (geodesic_pieces em K E complete hE W o G g m n z T Z h geo (half * T) (fhalf_of_pos K T T0) (half_time_less K T T0)
+      (geodesic_pieces em K E complete hE W o G g m n z T Z h geo (half * T) (fhalf_of_pos K T T0) (fhalf_less K T T0)
         r
         r0
         e))) ;
@@ -503,14 +498,14 @@ Schema speed_all_times (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Set
     (eq_trans Scalar (r * r) ((speedSquare K E g c c') (half * T)) ((speedSquare K E g c c') t) e
       (geodesic_speed_same em K E complete hE W o G g m n c c' 0 T geo t (half * T) t0 i
         (fhalf_of_pos K T T0)
-        (half_time_less K T T0)))) ;
+        (fhalf_less K T T0)))) ;
 Schema speed_exists (complete : SupremumLaw K) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E)
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (pos : IsPositive K E W g) (T : Scalar) (T0 : 0 < T)
     (c c' : Path K E) (geo : IsGeodesic K E W A c c' 0 T)
     : (Exists (r : Scalar) * IsSquareRoot K ((speedSquare K E g c c') (half * T)) r) :=
   (square_root_exists (mkCompleteOrderedField K complete) ((speedSquare K E g c c') (half * T))
     (square_not_negative em K E W g m pos (c (half * T))
-      (fst (((geo (half * T)) (fhalf_of_pos K T T0)) (half_time_less K T T0)))
+      (fst (((geo (half * T)) (fhalf_of_pos K T T0)) (fhalf_less K T T0)))
       (c' (half * T)))) ;
 Schema path_goes_on (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
     (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
