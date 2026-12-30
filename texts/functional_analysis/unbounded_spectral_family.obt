@@ -137,3 +137,134 @@ Schema product_at_preimage (x z : Vec) (g : G x z) : formValue E B (vsub E (s \S
     =_R sqnorm x                             by (snd (fst p)) x z g in Vec) ;
 
 End ;
+
+Section (E : InnerProductSpace) (G : Relation E) (h : SymmetricGraph E G) (one : (Forall (z : el (vectors E)) (g : G (gzero (vectors E)) z) -> Id (el (vectors E)) z (gzero (vectors E))))
+    (s : el (Cx E)) (S S' : Operator E) (p : IsResolventPair E G s S S') (P : (Pi (r : el (Rx E)) -> Operator E))
+    (f : IsWeightedFamily E (resolventValue E s S S') (resolventProduct E S S') P) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let V := (resolventValue E s S S') ;
+let B := (resolventProduct E S S') ;
+
+# ---- the family of the pair V, B is one of A ----
+
+Schema pair_projection_symmetric (r : Real) : SymmetricOperator E (P r) := (fst (fst (fst f))) r ;
+Schema pair_projection_first (b : IsWeightedPair E V B) (r : Real) : Commute (vectors E) (P r) S :=
+  (pair_commutes_with_first E G h s S S' p (P r) (pair_projection_symmetric E G h one s S S' p P f r)
+    (commutes_back E V (P r) ((snd (snd f)) r V (fst (fst (fst b))) (fn (x : Vec) => refl (V (V x))) (fst (snd b))))
+    (commutes_back E B (P r) ((snd (snd f)) r B (fst (snd (fst b))) (commutes_back E V B (fst (snd b))) (fn (x : Vec) => refl (B (B x)))))) ;
+
+# for y = s x - A x: P(r) y = y if P(r) x = x, and P(r) y = 0 if P(r) x = 0
+Schema fixed_preimage (b : IsWeightedPair E V B) (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = x) : (P r) (vsub E (s \Scaling x) z) = vsub E (s \Scaling x) z :=
+  proof
+    let y := (vsub E (s \Scaling x) z)
+    have k : S y = x by (snd (fst p)) x z g
+    show (P r) y = y by
+      (group_sub_zero (vectors E) ((P r) y) y
+        (second_injective E G one s S (fst p) (vsub E ((P r) y) y)
+          (calc S (vsub E ((P r) y) y)
+            = vsub E (S ((P r) y)) (S y)  by first_subtracts E G h s S S' p ((P r) y) y
+            = vsub E ((P r) (S y)) (S y)  by sym (pair_projection_first E G h one s S S' p P f b r) y
+            = vsub E ((P r) x) (S y)      by k at S y
+            = vsub E x (S y)              by e
+            = vsub E x x                  by k
+            = 0                           by nothing_left E x)))
+  qed ;
+Schema killed_preimage (b : IsWeightedPair E V B) (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = 0) : (P r) (vsub E (s \Scaling x) z) = 0 :=
+  (second_injective E G one s S (fst p) ((P r) (vsub E (s \Scaling x) z))
+    (calc S ((P r) (vsub E (s \Scaling x) z))
+      = (P r) (S (vsub E (s \Scaling x) z))  by sym (pair_projection_first E G h one s S S' p P f b r) (vsub E (s \Scaling x) z)
+      = (P r) x                             by (snd (fst p)) x z g
+      = 0                                   by e)) ;
+
+Schema pair_family_splits_graph (b : IsWeightedPair E V B) : SplitsGraph E G P :=
+  (both (Forall (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = x) -> graphValue E x z <=_R r *_R sqnorm x)
+    (Forall (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = 0) -> r *_R sqnorm x <=_R graphValue E x z)
+    (fn (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = x) =>
+      (fle_eq Reals (formValue E V (vsub E (s \Scaling x) z)) (graphValue E x z) (r *_R formValue E B (vsub E (s \Scaling x) z)) (r *_R sqnorm x)
+        (value_at_preimage E G h s S S' p x z g) (eq_map Real Real (t. r *_R t) (formValue E B (vsub E (s \Scaling x) z)) (sqnorm x) (product_at_preimage E G h s S S' p x z g))
+        ((fst (fst (snd f))) r (vsub E (s \Scaling x) z) (fixed_preimage E G h one s S S' p P f b r x z g e))))
+    (fn (r : Real) (x z : Vec) (g : G x z) (e : (P r) x = 0) =>
+      (fle_eq Reals (r *_R formValue E B (vsub E (s \Scaling x) z)) (r *_R sqnorm x) (formValue E V (vsub E (s \Scaling x) z)) (graphValue E x z)
+        (eq_map Real Real (t. r *_R t) (formValue E B (vsub E (s \Scaling x) z)) (sqnorm x) (product_at_preimage E G h s S S' p x z g))
+        (value_at_preimage E G h s S S' p x z g)
+        ((snd (fst (snd f))) r (vsub E (s \Scaling x) z) (killed_preimage E G h one s S S' p P f b r x z g e))))) ;
+
+Schema pair_family_of_graph (b : IsWeightedPair E V B) : IsSpectralFamilyOf E G P :=
+  (both (Both (IsProjectionFamily E P) (IsRightContinuous E P)) (Both (Forall (r : Real) -> KeepsGraph E G (P r)) (SplitsGraph E G P)) (fst f)
+    (both (Forall (r : Real) -> KeepsGraph E G (P r)) (SplitsGraph E G P)
+      (fn (r : Real) =>
+        (commuting_keeps_graph E G s S (fst p) (P r) (pair_projection_symmetric E G h one s S S' p P f r) (pair_projection_first E G h one s S S' p P f b r)))
+      (pair_family_splits_graph E G h one s S S' p P f b))) ;
+
+# ---- there is only one ----
+
+# Q symmetric that keeps the graph of A commutes with each P(r)
+Schema keeping_commutes_with_family (Q : Op) (q : SymmetricOperator E Q) (k : KeepsGraph E G Q) (r : Real) : Commute (vectors E) Q (P r) :=
+  proof
+    have c : Commute (vectors E) Q S by keeping_commutes E G s S (fst p) Q q k
+    have c' : Commute (vectors E) Q S' by keeping_commutes E G (conj s) S' (snd p) Q q k
+    show Commute (vectors E) Q (P r) by
+      ((snd (snd f)) r Q q
+        (commutes_with_value E s S S' Q (fn (x y : Vec) => symmetric_sub E Q q x y) (fn (c : Complex) (x : Vec) => symmetric_multiples E Q q c x) c c')
+        (commutes_with_product E S S' Q c c'))
+  qed ;
+
+End ;
+
+Section (E : InnerProductSpace) (G : Relation E) (h : SymmetricGraph E G) (one : (Forall (z : el (vectors E)) (g : G (gzero (vectors E)) z) -> Id (el (vectors E)) z (gzero (vectors E))))
+    (s : el (Cx E)) (S S' : Operator E) (p : IsResolventPair E G s S S') ;
+open inner_signs E ;
+let Family := (Pi (r : Real) -> Operator E) ;
+
+# y with P(r) y = y and Q(t) y = 0 is 0 for r < t: this holds for S y, which is in the domain
+Schema graph_between_zero (P Q : Family) (a : IsSpectralFamilyOf E G P) (b : IsSpectralFamilyOf E G Q) (r t : Real) (l : r <_Reals t) (y : Vec)
+    (e : (P r) y = y) (e' : (Q t) y = 0) : y = 0 :=
+  proof
+    let z := (vsub E (s \Scaling S y) y)
+    have g : G (S y) z by (fst (fst p)) y
+    have k : (P r) (S y) = S y by
+      (calc (P r) (S y)
+        = S ((P r) y)  by (keeping_commutes E G s S (fst p) (P r) ((fst (fst (fst a))) r) ((fst (snd a)) r)) y
+        = S y          by e)
+    have k' : (Q t) (S y) = 0 by
+      (calc (Q t) (S y)
+        = S ((Q t) y)  by (keeping_commutes E G s S (fst p) (Q t) ((fst (fst (fst b))) t) ((fst (snd b)) t)) y
+        = S 0          by e'
+        = 0            by first_at_zero E G h s S S' p)
+    show y = 0 by
+      (second_injective E G one s S (fst p) y
+        (square_definite E (S y)
+          (squeezed_square Reals r t (sqnorm (S y)) (graphValue E (S y) z) l (square_nonneg E (S y)) ((snd (snd (snd b))) t (S y) z g k') ((fst (snd (snd a))) r (S y) z g k))))
+  qed ;
+
+Schema graph_range_in_range (P Q : Family) (a : IsSpectralFamilyOf E G P) (b : IsSpectralFamilyOf E G Q)
+    (c : (Forall (r t : Real) -> Commute (vectors E) (P r) (Q t))) (r : Real) (x : Vec) (e : (P r) x = x) : (Q r) x = x :=
+  ((snd (fst b)) r x
+    (fn (t : Real) (l : r <_Reals t) =>
+      (eq_sym Vec x ((Q t) x)
+        (group_sub_zero (vectors E) x ((Q t) x)
+          (graph_between_zero E G h one s S S' p P Q a b r t l (vsub E x ((Q t) x))
+            (calc (P r) (vsub E x ((Q t) x))
+              = vsub E ((P r) x) ((P r) ((Q t) x))  by symmetric_sub E (P r) ((fst (fst (fst a))) r) x ((Q t) x)
+              = vsub E ((P r) x) ((Q t) ((P r) x))  by (c r t) x
+              = vsub E x ((Q t) ((P r) x))          by e at (P r) x
+              = vsub E x ((Q t) x)                  by e)
+            (rest_in_kernel E Q (fst (fst b)) t x)))))) ;
+
+# A has only one spectral family.
+Schema graph_family_unique (P Q : Family) (f : IsWeightedFamily E (resolventValue E s S S') (resolventProduct E S S') P) (a : IsSpectralFamilyOf E G P)
+    (b : IsSpectralFamilyOf E G Q) (r : Real) (x : Vec) : (Q r) x = (P r) x :=
+  proof
+    have c : (Forall (t r : Real) -> Commute (vectors E) (Q t) (P r)) by
+      (fn (t r : Real) => keeping_commutes_with_family E G h one s S S' p P f (Q t) ((fst (fst (fst b))) t) ((fst (snd b)) t) r)
+    show (Q r) x = (P r) x by
+      (calc (Q r) x
+        = (P r) ((Q r) x)  by sym graph_range_in_range E G h one s S S' p Q P b a c r ((Q r) x) (family_twice E Q (fst (fst b)) r x)
+        = (Q r) ((P r) x)  by sym (c r r) x
+        = (P r) x
+            by (graph_range_in_range E G h one s S S' p P Q a b (fn (r t : Real) => commutes_back E (Q t) (P r) (c t r)) r ((P r) x)
+              (family_twice E P (fst (fst a)) r x)))
+  qed ;
+
+End ;

@@ -77,6 +77,7 @@ Schema value_square (X : Op) (x0 : SymmetricOperator E X) (x : Vec) : sqabs (inn
 # x = a - (a - x)
 Schema back_to_value (a x : Vec) : x = vsub E a (vsub E a x) := (calc x = a - (a - x) by algebra) ;
 
+Schema nothing_left (x : Vec) : vsub E x x = 0 := (calc x - x = 0 by algebra) ;
 Schema through_both (a b x : Vec) : x = vsub E a b + vsub E b (vsub E a x) := (calc x = a - b + (b - (a - x)) by algebra) ;
 Schema difference_of_difference (a b x : Vec) : vsub E a b + x = vsub E a (vsub E b x) := (calc a - b + x = a - (b - x) by algebra) ;
 Schema same_after_shift (a b x : Vec) : vsub E a x = vsub E b (vsub E b a + x) := (calc a - x = b - (b - a + x) by algebra) ;
@@ -134,6 +135,12 @@ Schema adjoint_moves_back (S S' : Op) (h : (Forall (x y : Vec) -> inner (S x) y 
   (eq_trans Complex (inner x (S y)) (conj (inner (S y) x)) (inner (S' x) y) (ip_hermitian E x (S y))
     (eq_trans Complex (conj (inner (S y) x)) (conj (inner y (S' x))) (inner (S' x) y)
       (eq_map Complex Complex (r. conj r) (inner (S y) x) (inner y (S' x)) (h y x)) (eq_sym Complex (inner (S' x) y) (conj (inner y (S' x))) (ip_hermitian E (S' x) y)))) ;
+
+Schema first_subtracts (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (x y : Vec)
+    : S (vsub E x y) = vsub E (S x) (S y) :=
+  group_hom_sub (vectors E) (vectors E) (x. S x) (x. y. adjoint_pair_adds E S S' (fn (x y : Vec) => resolvents_adjoint E G h s S S' p x y) x y) x y ;
+Schema first_at_zero (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') : S 0 = 0 :=
+  group_hom_zero (vectors E) (vectors E) (x. S x) (x. y. adjoint_pair_adds E S S' (fn (x y : Vec) => resolvents_adjoint E G h s S S' p x y) x y) ;
 
 # S' is linear too
 Schema second_moves (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (x y : Vec) : inner (S' x) y =_C inner x (S y) :=
