@@ -1,16 +1,16 @@
 (* program/mktds/mktds_added_axioms.ML: a theory d with a class z of axioms. It proves c exactly if d proves k --> c for a conjunction k of members of z
    (the deduction theorem). Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_added_axioms.ML.dev.md. *)
-use "mktds/mktds_added_axiom.ML";
-use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_selector_proofs.ML";
+use "mktds/mktds_arithmetic.ML";
+use "mktds/mktds_arithmetic_laws.ML";
 structure MKTDSAddedAxioms =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
-    structure K = MKTDSArithmeticBounds
     val element = A.element
-    val (c, d, k, m, r, z) = (V "c", V "d", V "k", V "m", V "r", V "z")
-    val [vc, vd, vk, vm, vr, vz] = List.map Var [c, d, k, m, r, z]
+    val (k, m, z) = (V "k", V "m", V "z")
+    val [vk, vm, vz] = List.map Var [k, m, z]
   in
     (* ---- the conjunctions of members of z ----
        The least class with code_true and each member of z, that has the conjunction of any two of its members. *)
@@ -98,6 +98,5 @@ struct
           let val more = with_proof th (fn (w, hw) => proves_intro (impEs (at [Var w, oimp (element hk) vc, vd, whole] (MKTDSArithmeticLaws.renamed MKTDSSelectorProofs.more_axioms)) [old_axioms_stay, hw]))
           in in_theory (whole, still_a_theory) [sc, A.member_set hk] vc (App (Known more, Known (allInE conjunctions_are_provable hk))) end)
       in allIs [d, z] (impI (theory vd) (allSetI c (iffI (impI (concl h) forth) (impI (provable vc) back)))) end
-    val () = Q_.show deduction_theorem
   end
 end;

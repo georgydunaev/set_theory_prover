@@ -15,9 +15,11 @@ struct
     fun sub_ e c y t = sy "isSubstitution" [e, c, y, t]
     fun absent y a = sy "NotFreeIn" [y, a]
     (* names that no formula has to avoid: a formula in a scheme can have its bound variables renamed *)
-    val [n0, n1, n2, n3, n4] = [zero, sy "bit0" [zero], sy "bit1" [zero], sy "bit0" [sy "bit0" [zero]], sy "bit1" [sy "bit0" [zero]]]
-    val [x0, x1, x2, x3, x4] = List.map variable [n0, n1, n2, n3, n4]
+    val [n0, n1, n2, n3] = [zero, sy "bit0" [zero], sy "bit1" [zero], sy "bit0" [sy "bit0" [zero]]]
+    val [x0, x1, x2, x3] = List.map variable [n0, n1, n2, n3]
   in
+    (* the name that is_number binds, and the names that the formula in a separation axiom and in a collection axiom must not have free *)
+    val (bound_name, separated, collected) = (n0, n1, n3)
     (* ---- the language ---- *)
     val () = List.app define_term
       [("membership_sign", [], A.sign "In" 2), ("set_universal_sign", [], A.sign "AllSet" 1),
@@ -79,5 +81,74 @@ struct
     val () = define_term ("set_theory", [], AA.with_axioms A.pa set_axioms)
     val set_theory = sy "set_theory" []
     val set_theory_is_theory = move theory (sym (unfold [] set_theory)) (impE (allE set_axioms (allE A.pa AA.theory_with_axioms_is_theory)) A.arithmetic_is_theory)
+
+    (* ---- membership ---- *)
+    val count = length scheme_names
+    fun position s = let fun at k (r :: rs) = if r = s then k else at (k + 1) rs | at _ [] = raise MKTDS "position" in at 0 scheme_names end
+    fun clause k (cs : thm list) = List.nth (cs, k)
+    (* |- q in set_axioms, for an axiom q of the class s, the witnesses of its description and the facts about them *)
+    fun axiom_member s q sets witnesses facts =
+      let
+        val sq = is_set sets q
+        fun some (Node ("Ex", [y], [r])) (w :: ws) = exI y r w (some (put [] w y r) ws)
+          | some p _ = (case p of Node ("Ex", _, _) => raise MKTDS "axiom_member" | _ => by facts p)
+        val inside = A.into_class (q, sy s []) sq (fn goal => some goal witnesses)
+      in A.in_least (q, set_axioms) sq (fn (cs, _) => allInE (open_def (clause (position s) cs)) inside) end
+    val single_member = A.in_least (set_axiom, set_axioms) (is_set [] set_axiom) (fn (cs, _) => clause count cs)
+    (* |- "for all y, a" in set_axioms, from |- y in names and |- a in set_axioms; for sets y, if for_sets *)
+    fun general_member for_sets hy ha =
+      let val q = (if for_sets then for_all_sets else forall) (A.element hy) (A.element ha)
+      in A.in_least (q, set_axioms) (is_set [A.member_set hy, A.member_set ha] q) (fn (cs, lift) =>
+           allInE (allInE (clause (count + (if for_sets then 2 else 1)) cs) hy) (lift ha)) end
+
+    (* ---- each axiom has one of these forms ---- *)
+    fun some2 (y, a) (t, k) u f = ex_in y t (ex_in a k (eq u (f (Var y) (Var a))))
+    fun axiom_forms u = List.map (fn s => mem u (sy s [])) scheme_names
+          @ [eq u set_axiom, some2 (y, a) (names, set_axioms) u forall, some2 (y, a) (names, set_axioms) u for_all_sets]
+    fun ors ps = Node ("Or", [], ps)
+    val set_axiom_rules =
+      let
+        val z' = fresh ()
+        fun says u = conj (mem u set_axioms) (ors (axiom_forms u))
+        val whole = class z' (says (Var z'))
+        fun enter su u th = impEs (class_intro z' (says (Var z')) u) [su, th]
+        fun out u h = impE (class_elim z' (says (Var z')) u) h
+        fun scheme (i, s) =
+          let
+            val m = assume (mem vx (sy s []))
+            val inside = A.in_least (vx, set_axioms) (A.member_set m) (fn (cs, _) => allInE (open_def (clause (i - 1) cs)) m)
+          in close_def_with [x] (sub (sy s []) whole) (allInI x (sy s []) (enter (A.member_set m) vx (andI2 inside (by [m] (ors (axiom_forms vx)))))) end
+        val single = enter (is_set [] set_axiom) set_axiom (andI2 single_member (by [refl set_axiom] (ors (axiom_forms set_axiom))))
+        val (y', a') = (fresh (), fresh ())     (* new names, since the forms bind y and a *)
+        fun general for_sets =
+          let
+            val f = if for_sets then for_all_sets else forall
+            val (hy, ha) = (assume (mem (Var y') names), assume (mem (Var a') whole))
+            val m = andE1 (out (Var a') ha)
+            val u = f (Var y') (Var a')
+            val some = exInI y (ex_in a set_axioms (eq u (f vy va))) hy (exInI a (eq u (f (Var y') va)) m (refl u))
+          in allInI y' names (allInI a' whole (enter (is_set [A.member_set hy, A.member_set m] u) u
+               (andI2 (general_member for_sets hy m) (by [some] (ors (axiom_forms u)))))) end
+        val closed_ = close_def_with [y', a'] (sy "isSetAxiomClosed" [whole]) (andIs (List.map scheme (numbered scheme_names) @ [single, general false, general true]))
+        val m = assume (mem vx set_axioms)
+      in allInI x set_axioms (andE2 (out vx (A.least_in m closed_))) end
+
+    (* ---- the conjunctions of these axioms ---- *)
+    val assumptions = AA.conjunctions set_axioms
+    val assumption_rules =
+      let
+        val own = AA.conjunctions vz
+        fun forms u = ors [eq u AA.code_true, mem u vz, some2 (s, e) (own, own) u AA.both]     (* [WHY] not a and b: the induction speaks of members a and b *)
+        val th = AA.conjunction_induction forms
+          (by [refl AA.code_true] (forms AA.code_true), fn h => by [h] (forms (A.element h)),
+           fn (ha, _) => fn (hb, _) =>
+             let val u = AA.both (A.element ha) (A.element hb)
+                 val some = exInI s (ex_in e own (eq u (AA.both vs ve))) ha (exInI e (eq u (AA.both (A.element ha) ve)) hb (refl u))
+             in by [some] (forms u) end)
+      in allE set_axioms (allI z th) end
+    val true_code = AA.code_true
+    val true_assumption = allE set_axioms AA.nothing_is_conjunction
+    val axiom_assumption = allE set_axioms AA.axiom_is_conjunction
+    val two_assumptions = allE set_axioms AA.two_are_conjunction
   end
 end;
