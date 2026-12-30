@@ -1,12 +1,13 @@
 # The exponential map and Jacobi fields: Bär, Differential Geometry, Propositions 3.4.12 and 3.4.13 and Corollary 3.4.14, in a chart.
 #
-#   FollowsExponential K E ex p v c c'   c(u) = exp_p(u v) for 0 <= u <= 1, and c' is the slope of c
+#   FollowsExponential K E ex p v c c'   c(u) = exp_p(u v) for 0 <= u <= 1, c' is the slope of c, and c' has a slope too
 #   geodesic_follows                     each geodesic c on an open interval around [0, 1] is of this kind, with p = c(0) and v = c'(0)
 #   IsVariational                        J is the field dC/ds at s = 0 of a geodesic variation C with C(0, u) = c(u)
 #   jacobi_is_variational                3.4.12, the direction left open in geodesic_variation.obt: each Jacobi field along c is variational
 #   exponential_slope_jacobi             3.4.13: the derivative L of exp_p at u v gives u L(z) = J(u), for the Jacobi field J with J(0) = 0 and derivative z at 0
-#   exponential_kernel                   3.4.14: L(z) = 0 for the derivative L of exp_p at v exactly if J(1) = 0
-#   exponential_conjugate                the consequence after 3.4.15: L has a kernel exactly if 0 and 1 are conjugate along c
+#   exponential_kernel                   3.4.14: the same for u = 1, L(z) = J(1), so L(z) = 0 exactly if J(1) = 0
+#   kernel_gives_conjugate, conjugate_gives_kernel    the consequence after 3.4.15: L(z) = 0 for some z different from 0 exactly if 0 and 1 are conjugate along c
+#   ray_follows, geodesic_jacobi_variational          c can be the ray u -> exp_p(u v) itself; 3.4.12 for a geodesic, without the exponential map in the statement
 #
 # Idea: a Jacobi field is determined by J(0) and its covariant derivative at 0, and the variation of exponential_variation.obt has any wanted values there.
 # Compared with the notes: c is defined on [0, 1]; for another interval change the time of c (geodesic_rescaled in geodesic.obt). 3.4.13 is written without the
