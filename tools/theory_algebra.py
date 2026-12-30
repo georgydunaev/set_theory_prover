@@ -45,8 +45,8 @@ def operation(t):
 class Laws:
     """The normal forms and their proofs in one ring or group."""
 
-    def __init__(self, structure, shown):
-        self.structure, self.shown = structure, shown
+    def __init__(self, structure, shown, squares):
+        self.structure, self.shown, self.squares = structure, shown, squares     # squares: whether (rsquare R x) is x * x here, or a letter
         kind, self.s = structure
         self.ring = kind == "ring"
         self.group = app("additive", self.s) if self.ring else self.s
@@ -128,9 +128,6 @@ class Laws:
     def multiply(self, p, q):
         return self.both("ring_mul_eq", self.times, p, q)
 
-    def step(self, left, right, proof):
-        return left, right, proof
-
     # ---- normal forms ----
     # A sum is [(minus, factors), ...] in the order of `key`, with no two opposite summands. Each function gives (sum, proof).
     @staticmethod
@@ -139,7 +136,7 @@ class Laws:
 
     def normal(self, t):
         found = operation(t)
-        if not found or found[1] != self.structure:
+        if not found or found[1] != self.structure or found[0] == "^2" and not self.squares:
             return [(False, [(self.shown(t), t)])], self.same(t)
         sign, _, arguments = found
         if sign == "0":
@@ -302,9 +299,13 @@ def equal(a, b, shown, name):
     found = operation(a) or operation(b)
     if not found:
         raise AlgebraError(f"no side of {shown(a)} = {shown(b)} is a sum, a difference or a product")
-    laws = Laws(found[1], shown)
-    (s, p), (t, q) = laws.normal(a), laws.normal(b)
-    if [(m, [k for k, _ in f]) for m, f in s] != [(m, [k for k, _ in f]) for m, f in t]:
+    for squares in (False, True):
+        # [WHY] A square is first tried as a letter: most identities do not need x * x, and the proof is much shorter then.
+        laws = Laws(found[1], shown, squares)
+        (s, p), (t, q) = laws.normal(a), laws.normal(b)
+        if [(m, [k for k, _ in f]) for m, f in s] == [(m, [k for k, _ in f]) for m, f in t]:
+            break
+    else:
         raise AlgebraError(f"the laws of the {laws.structure[0]} {shown(laws.s)} do not give {shown(a)} = {shown(b)}: "
                            f"the sides become {shown(laws.sum(s))} and {shown(laws.sum(t))}")
     proof = laws.then(p, laws.back(q))[2]
