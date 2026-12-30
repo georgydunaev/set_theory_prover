@@ -1,4 +1,4 @@
-(* The premise of Loeb's theorem for one list l, from the state that mktd1_closure_list.sh saves (GitHub #111). Result:
+(* The premise of Loeb's theorem for one list l, from the state that mktd1_loeb_second_list.sh saves (GitHub #111). Result:
      thm_closure_of_the_list          DerivesClosure(ContextMembers(l)),
      thm_loeb_steps_of_the_list       DerivesLoebSteps(l,k), where k is a code term of l,
      thm_loeb_of_the_list             Loeb's theorem for l,
@@ -115,7 +115,7 @@ in
       val th = rw (sameCode [k,t] (given,treeCode p)) (provable (D,treeCode p)) (forConstant (provable (D,given)) d3)
       val th = finished ("lem_inside_given_" ^ Int.toString i) th
     in #apply translation step (#ofCode translation p th) end
-  val codesInside = ref ([] : (int * value) list)
+  val codesInside = ref []
   (* The first one: the list satisfies DerivesClosure. The second one: all closed formulas inside, 12 s for each; those in the table are not made again. *)
   fun closureOfTheList () = named "thm_closure_of_the_list" (premise (fn () => err "no premise inside here") (derivesClosure X))
   fun prepare () =
@@ -156,4 +156,5 @@ in
   and at' h th = lift (gl_of h) th
 end
 end;
-val () = ignore (LoebPremiseExperiment.assemble ());
+(* mktd1_loeb_second_list.sh saves the state now, and calls assemble in the next piece *)
+val () = LoebPremiseExperiment.prepare ();
