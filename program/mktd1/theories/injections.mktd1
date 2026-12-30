@@ -1,0 +1,108 @@
+theory MKTD1A;
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/class_maps.mktd1";
+use "mktd1/library/class_injections.ML";
+# A <= B says that a class function maps A into B one to one. Here it is made from a term, x |-> T(x), and taken apart again.
+section "Injections";
+
+lemma lem_card_less_eq_from_injection : forall G A B. G class-function --> Dom(G) = A --> G[A] c= B --> G injective --> A <= B
+proof
+  take G A B; assume f d r i;
+  show by bwd (unfold def_card_less_eq [A, B]) (exI [G] (andI (bwd (thm_class_map_by_image [G, A, B]) (andI (andI f d) r)) i));
+qed;
+
+# A class of pairs that is one to one, with all members of A on the left and members of B on the right.
+lemma lem_card_less_eq_by_graph : forall G A B. (forall p. p in G --> (exists a. exists b. p = (a, b) /\ (a in A /\ b in B))) --> (forall x. x in A --> (exists y. (x, y) in G)) --> (forall x y z. (x, y) in G --> (x, z) in G --> y = z) --> (forall x y z. (x, z) in G --> (y, z) in G --> x = y) --> A <= B
+proof
+  take G A B; assume p e s i;
+  have q : forall x y. (x, y) in G --> x in A /\ y in B proof
+    take x y; assume m;
+    obtain a b where h : (x, y) = (a, b) /\ (a in A /\ b in B) by p [(x, y)] m;
+    note j = thm_dunaev_opair_injective [x, y, a, b] (andE1 h);
+    show by andI (subE (eqSub1 (refl [A])) (rewrite [andE1 j] (andE1 (andE2 h)))) (rewrite [andE2 j] (andE2 (andE2 h)));
+  qed;
+  have g : forall z. z in G --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m;
+    obtain a b where h : z = (a, b) /\ (a in A /\ b in B) by p [z] m;
+    show by exI [a] (exI [b] (andI (in_set (andE1 (andE2 h))) (andI (in_set (andE2 (andE2 h))) (andE1 h))));
+  qed;
+  have u : forall x y z. (x, y) in G /\ (x, z) in G --> y = z proof
+    take x y z; assume m;
+    show by s [x, y, z] (andE1 m) (andE2 m);
+  qed;
+  note f = lem_class_function_from_graph [G] (bwd (unfold def_pure_graph [G]) g) (bwd (unfold def_single_valued [G]) u);
+  have d : forall x. x in Dom(G) --> x in A proof
+    take x; assume m;
+    show by andE1 (q [x, (G)(x)] (thm_class_function_graph_pair [G, x] f m));
+  qed;
+  have c : forall x. x in A --> x in Dom(G) proof
+    take x; assume m;
+    obtain y where h : (x, y) in G by e [x] m;
+    show by lem_first_component_in_domain [G, x, y] h;
+  qed;
+  have r : forall y. y in (G)[A] --> y in B proof
+    take y; assume m;
+    obtain a where h : a in A /\ (G)(a) = y by andE2 (fwd (elem def_relational_image [G, A] [y]) m);
+    show by rewrite [eqSym (andE2 h)] (andE2 (q [a, (G)(a)] (thm_class_function_graph_pair [G, a] f (c [a] (andE1 h)))));
+  qed;
+  have o : forall x y. (x in Dom(G) /\ y in Dom(G)) /\ (G)(x) = (G)(y) --> x = y proof
+    take x y; assume m;
+    have t : (y, (G)(x)) in G by rewrite [andE2 m] (thm_class_function_graph_pair [G, y] f (andE2 (andE1 m)));
+    show by i [x, y, (G)(x)] (thm_class_function_graph_pair [G, x] f (andE1 (andE1 m))) t;
+  qed;
+  show by lem_card_less_eq_from_injection [G, A, B] f (eqI (subI d) (subI c)) (subI r) (lem_injective_from_values [G] o);
+qed;
+
+# A is mapped into B by x |-> T(x). [WHY] sv is a name that no term T uses: T must not bind it.
+rule injection [A B T(x)] (r : forall x. x in A --> T(x) in B) (i : forall x. forall y. x in A --> y in A --> T(x) = T(y) --> x = y) : A <= B
+proof
+  have q : forall x y. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> x in A /\ y = T(x) proof
+    take x y; assume m;
+    obtain a where h : a in A /\ (x, y) = (a, T(a)) by andE2 (fwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [(x, y)]) m);
+    note j = thm_dunaev_opair_injective [x, y, a, T(a)] (andE2 h);
+    have m : x in A by rewrite [andE1 j] (andE1 h);
+    # [WHY] T may bind variables, where no equation is rewritten: a = x acts on the member of a class instead.
+    have k : x in {sv | T(sv) = T(a)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(a)}] [a]) (andI (in_set (andE1 h)) (refl [T(a)])));
+    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(a)}] [x]) k))));
+  qed;
+  have p : forall p. p in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (exists a. exists b. p = (a, b) /\ (a in A /\ b in B)) proof
+    take p; assume m;
+    obtain a where h : a in A /\ p = (a, T(a)) by andE2 (fwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [p]) m);
+    show by exI [a] (exI [T(a)] (andI (andE2 h) (andI (andE1 h) (r [a] (andE1 h)))));
+  qed;
+  have e : forall x. x in A --> (exists y. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))}) proof
+    take x; assume m;
+    show by exI [T(x)] (bwd (compr [{p | exists sv. sv in A /\ p = (sv, T(sv))}] [(x, T(x))]) (andI (lem_dunaev_pair_set [x, T(x)] (andI (in_set m) (in_set (r [x] m)))) (exI [x] (andI m (refl [(x, T(x))])))));
+  qed;
+  have s : forall x y z. (x, y) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (x, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> y = z proof
+    take x y z; assume m n;
+    show by eqTrans (andE2 (q [x, y] m)) (eqSym (andE2 (q [x, z] n)));
+  qed;
+  have o : forall x y z. (x, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> (y, z) in {p | exists sv. sv in A /\ p = (sv, T(sv))} --> x = y proof
+    take x y z; assume m n;
+    note a = q [x, z] m;
+    note b = q [y, z] n;
+    show by i [x, y] (andE1 a) (andE1 b) (eqTrans (eqSym (andE2 a)) (andE2 b));
+  qed;
+  show by lem_card_less_eq_by_graph [{p | exists sv. sv in A /\ p = (sv, T(sv))}, A, B] p e s o;
+qed;
+
+# An injection is used through its values.
+lemma lem_injection_values : forall A B. A <= B --> (exists f. f class-function /\ (A c= Dom(f) /\ ((forall x. x in A --> f(x) in B) /\ (forall x y. x in A --> y in A --> f(x) = f(y) --> x = y))))
+proof
+  take A B; assume l;
+  obtain g where w : g:A -> B /\ g injective by fwd (unfold def_card_less_eq [A, B]) l;
+  note k = fwd (thm_class_map_by_image [g, A, B]) (andE1 w);
+  note cf = andE1 (andE1 k);
+  note dom = eqSub2 (andE2 (andE1 k));
+  have v : forall x. x in A --> g(x) in B proof
+    take x; assume h;
+    show by subE (andE2 k) (lem_value_in_image [g, A, x] h (thm_class_function_value_is_set [g, x] cf (subE dom h)));
+  qed;
+  have i : forall x y. x in A --> y in A --> g(x) = g(y) --> x = y proof
+    take x y; assume hx hy h;
+    show by lem_injective_values [g] (andE2 w) [x, y] (andI (andI (subE dom hx) (subE dom hy)) h);
+  qed;
+  show by exI [g] (andI cf (andI dom (andI v i)));
+qed;

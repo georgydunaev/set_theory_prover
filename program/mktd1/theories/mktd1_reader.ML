@@ -54,7 +54,7 @@ struct
 
   type Abbrev = { name : string, params : string list, body : string, raw : bool }
   type RuleDef =
-    { name : string, cparams : string list, premises : (string * string) list,
+    { name : string, cparams : (string * string list) list, premises : (string * string) list,
       concl : string, pieces : string list, abbrevs : Abbrev list, file : string }
   val rules : RuleDef list ref = ref []
 
@@ -204,7 +204,10 @@ struct
   fun expandBinders (s : string) : string =
     let
       val ws = String.tokens Char.isSpace s
-      fun quant w = w = "forall" orelse w = "exists"
+      (* the quantifier may stand right after opening parentheses: "((forall" is "((" and "forall" *)
+      fun split w = let val (ps, q) = Substring.splitl (fn c => c = #"(") (Substring.full w)
+                    in (Substring.string ps, Substring.string q) end
+      fun quant w = let val (_, q) = split w in q = "forall" orelse q = "exists" end
       fun isName w = case wordAt (String.explode w) of SOME (_, []) => true | _ => false
       fun go [] acc = String.concatWith " " (List.rev acc)
         | go (q :: rest) acc =
@@ -215,8 +218,9 @@ struct
                       else if isName w then vars r (w :: vs) else NONE
                   | vars [] _ = NONE
               in case vars rest [] of
-                     SOME (vs, r) => go r (List.rev (List.map (fn v => q ^ " " ^ v ^ ".") vs) @ acc)
-                   | NONE => go rest (q :: acc)
+                     SOME (v :: vs, r) =>
+                       go r (List.rev (q ^ " " ^ v ^ "." :: List.map (fn v => #2 (split q) ^ " " ^ v ^ ".") vs) @ acc)
+                   | _ => go rest (q :: acc)
               end
             else go rest (q :: acc)
     in go ws [] end
@@ -234,7 +238,9 @@ struct
 
   (* ---- justifications ---- *)
 
+  (* ATerms: the instances of a rule with an argument T(x), each with its variables: [A, x => {x}] *)
   datatype Arg = AProof of Thm | AClasses of Class.Expression list | AFormula of Truth.Expression
+               | ATerms of (string list * Class.Expression) list
 
   (* the arguments of a word: (J), [t1, ..., tn], {phi} or a name *)
   fun argTexts where_ (s : string) : string list =
@@ -357,7 +363,16 @@ struct
         val (here, other, rule) = if w = "orI1" then (a, b, SeqKitBase.orI1) else (b, a, SeqKitBase.orI2)
     in rule other (lift (#gl env) (toShow where_ env here j)) end
   and argument where_ (env : Env) (a : string) : Arg =
-    if String.isPrefix "[" a then AClasses (List.map (class (#abbrevs env) where_) (items a))
+    if String.isPrefix "[" a then
+      let
+        fun arrow t = let val (before_, after) = Substring.position " => " (Substring.full t)
+                      in if Substring.isEmpty after then NONE
+                         else SOME (Substring.string before_, trim (Substring.string (Substring.triml 4 after))) end
+        fun term t = case arrow t of
+            NONE => ([], class (#abbrevs env) where_ t)
+          | SOME (xs, body) => (String.tokens Char.isSpace xs, class (#abbrevs env) where_ body)
+        val ts = List.map term (items a)
+      in if List.all (null o #1) ts then AClasses (List.map #2 ts) else ATerms ts end
     else if String.isPrefix "{" a then AFormula (formula (#abbrevs env) where_ (inner a))
     else if String.isPrefix "(" a then AProof (proof where_ env (inner a))
     else AProof (word where_ env a [])
@@ -674,19 +689,20 @@ struct
       val (ts, pArgs) =
         if k > 0 then
           (case args of
-               AClasses ts :: rest =>
-                 if length ts = k then (ts, rest)
-                 else fail where_ (#name r ^ ": expected " ^ Int.toString k ^ " class argument(s)")
+               AClasses ts :: rest => (List.map (fn t => ([], t)) ts, rest)
+             | ATerms ts :: rest => (ts, rest)
              | _ => fail where_ (#name r ^ ": expected [t1, ..., tn] before premise proofs"))
         else
           (case args of
                AClasses [] :: rest => ([], rest)
              | _ => ([], args))
+      val _ = if List.map (length o #2) (#cparams r) = List.map (length o #1) ts then ()
+              else fail where_ (#name r ^ ": expected " ^ Int.toString k ^ " class argument(s), x => T for a parameter with an argument")
       val _ = if length pArgs = m then ()
               else fail where_ (#name r ^ ": expected " ^ Int.toString m ^ " premise proof(s)")
       val ths = List.map (fn AProof th => lift gl th | _ => fail where_ (#name r ^ ": expected a proof argument")) pArgs
       val instAbbrevs =
-        ListPair.map (fn (x, t) => { name = x, params = [], body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
+        ListPair.map (fn ((T, _), (xs, t)) => { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
         @ #abbrevs r
       val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
       val _ = ListPair.app (fn (th, (h, expected)) =>
@@ -941,11 +957,20 @@ struct
     let
       val (name, more0) = firstWord rest
       val where_ = file ^ ": rule " ^ name
+      (* the parameters A B T(x y): spaces inside parentheses separate nothing *)
+      fun parameters cs =
+        let fun go [] _ w = [String.implode (List.rev w)]
+              | go (c :: r) d w = if Char.isSpace c andalso d = 0 then String.implode (List.rev w) :: go r 0 []
+                                  else go r (if c = #"(" then d + 1 else if c = #")" then d - 1 else d) (c :: w)
+        in List.filter (fn w => w <> "") (go cs 0 []) end
+      fun parameter w =
+        case String.tokens (fn c => Char.isSpace c orelse c = #"(" orelse c = #")") w of
+            T :: xs => (T, xs) | [] => fail where_ "a rule parameter without a name"
       val (cparams, more1) =
         if String.isPrefix "[" more0 then
           case CharVector.findi (fn (_, c) => c = #"]") more0 of
               SOME (i, _) =>
-                (String.tokens Char.isSpace (String.substring (more0, 1, i - 1)),
+                (List.map parameter (parameters (String.explode (String.substring (more0, 1, i - 1)))),
                  trim (String.extract (more0, i + 1, NONE)))
             | NONE => fail where_ "unclosed '[' in rule class parameters"
         else ([], more0)
@@ -974,15 +999,21 @@ struct
         { name = name, cparams = cparams, premises = premises, concl = conclText,
           pieces = rulePieces, abbrevs = abbrevs, file = file }
       (* Check the rule body once at declaration time through Thm.alias on placeholder hypotheses. *)
-      val premFms = List.map (fn (_, phi) => formula abbrevs where_ phi) premises
+      (* [WHY] A parameter T(x) stands for any term with x; the value (T)(x) of a class T is one without further laws. *)
+      fun sample (T, xs) = (xs, List.foldl (fn (x, f) => EInject (CHValOf (f, EVar (variable where_ x)))) (EVar (variable where_ T)) xs)
+      val samples = List.map sample cparams
+      val sampleAbbrevs = ListPair.map (fn ((T, _), (xs, t)) =>
+        { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (cparams, samples) @ abbrevs
+      val premFms = List.map (fn (_, phi) => formula sampleAbbrevs where_ phi) premises
       val gl0 = List.rev premFms
       val samplePremises = List.map (fn fm => AProof (SeqKitBase.hyp gl0 fm)) premFms
       val sampleArgs =
         if null cparams then samplePremises
-        else AClasses (List.map (EVar o variable where_) cparams) :: samplePremises
+        else ATerms samples :: samplePremises
       val _ = applyRule where_ gl0 r sampleArgs
+      fun shown (T, xs) = T ^ (if null xs then "" else "(" ^ String.concatWith " " xs ^ ")")
       val note =
-        (if null cparams then "" else "[" ^ String.concatWith " " cparams ^ "] ") ^
+        (if null cparams then "" else "[" ^ String.concatWith " " (List.map shown cparams) ^ "] ") ^
         (if null premises then "|- " else String.concatWith ", " (List.map #2 premises) ^ " ==> ") ^
         conclText
       val () = SeqKitBase.alias_notes := (name, note) :: !SeqKitBase.alias_notes

@@ -81,6 +81,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/projection_sets.mktd1"
 val _ = CheckSelection.useIfNeeded "mktd1/library/ordered_pairs.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/type_former_models.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/class_function_graphs.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/injections.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/set_images.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/class_function_values.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/ordinal_unions.mktd1";

@@ -81,5 +81,7 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
 - `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
   recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
+  A parameter with arguments, `rule NAME [A B T(x)]`, stands for a term with the variable x; the instance is
+  `NAME [A, B, x => {x}] J1 ...`. `injection` in `injections.mktd1` is such a rule.
 
 Test: `tests/test_mktd1_reader.py` (saves the MKTD1A heap with `tools/heap_debug.sh` if it is stale).

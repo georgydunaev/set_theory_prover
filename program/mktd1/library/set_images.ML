@@ -5,6 +5,7 @@ use "mktd1/library/class_injections.ML";
 use "mktd1/theories/cardinal_bounds.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/injections.mktd1";
 local
 open GlobVar ThmWithPrf SeqKit SeqKit.Steps DunaevPairRules
 fun dom t = EInject (CHDom t)
@@ -93,23 +94,6 @@ fun functionGraph base D term setAt =
   in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain,
       pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
 
-(* [WHY] #8448: the last step of every injection, proved once (it unfolded def_card_less_eq and
-   def_class_map at each use: 32106 symbols, 58 times in MKTD1A_PROOF_REPETITIONS).
-   G class function, Dom G = D, G[D] c= C, G injective  ==>  D <= C *)
-val lem_card_less_eq_from_injection =
-  let
-    val (gv, dv, cv) = (DefGen.fresh_var (), DefGen.fresh_var (), DefGen.fresh_var ())
-    val (G, D, C) = (EVar gv, EVar dv, EVar cv)
-    val (cfF, domF, subF, injF) =
-      (EInject (HPClassFunc G), Eq (dom G) D, Sub (img G D) C, EInject (HPInjective G))
-    val g = [injF, subF, domF, cfF]
-    val result = unf def_card_lesseq_cert [D,C]
-    val mapping = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [G,D,C])
-                      (andI (andI (hyp g cfF) (hyp g domF)) (hyp g subF))
-    val body = bwd result (exI (rhsOf result) G (andI mapping (hyp g injF)))
-  in DefGen.verify "lem_card_less_eq_from_injection"
-       (allI gv (allI dv (allI cv (impI (impI (impI (impI body))))))) end
-
 fun injectionCore base D C term range injective =
   let
     val {graph,cf,value,inDomain,fromDomain,...} =
@@ -136,7 +120,7 @@ fun injectionCore base D C term range injective =
       let val m = andE1 info
           val eq = eqTrans (eqSym (value m)) (andE2 info)
       in rw eq (In n C) (range m) end)
-  in use (use (use (use (allE lem_card_less_eq_from_injection [graph,D,C]) cf)
+  in use (use (use (use (allE (Mktd1Reader.theorem "lem_card_less_eq_from_injection") [graph,D,C]) cf)
                    exactDomain) (subI im C nv bounded)) inj end
 
 (* D injects into C by the map u |-> term u.  range and injective are proved once, at fresh points, and
