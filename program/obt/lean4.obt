@@ -296,7 +296,7 @@ Axm propext (P : (Sort 0)) (Q : (Sort 0)) (f : (Pi (p : P) -> Q)) (g : (Pi (q : 
 Axm Quot_sound (u : Level) (A : (Sort u)) (R(x : A) (y : A) : (Sort 0)) (a : A) (b : A) (r : (R a b))
   : (Eq (Quot A R) (Quot_mk R a) (Quot_mk R b)) ;
 
-Axm choice (u : Level) (A : (Sort u)) (h : (Nonempty A)) : A ;
+Const choice (u : Level) (A : (Sort u)) (h : (Nonempty A)) |- (choice h) : A ; End ;
 
 # ==== theorems ====
 

@@ -493,7 +493,7 @@ struct
          ("extensionality", [], all a (all b (imp (all x' (iff (mem vx' va) (mem vx' vb))) (eq va vb)))),
          ("set_exists", [], ex x' (set vx')),
          ("replacement", [], all f (imp (sy "isSingleValued" [vf]) (all_set a (set (sy "image" [vf, va]))))),
-         ("union", [], all_set a (set (sy "union" [va]))),
+         ("union_set", [], all_set a (set (sy "union" [va]))),
          ("regularity", [], all a (imp (ex u' (mem vu' va))
             (ex_in u' va (neg (ex x' (conj (mem vx' vu') (mem vx' va))))))),
          ("global_choice", [], all_set x' (imp (ex y' (mem vy' vx')) (mem (choice vx') vx'))),

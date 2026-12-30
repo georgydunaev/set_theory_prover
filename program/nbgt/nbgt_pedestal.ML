@@ -181,7 +181,7 @@ struct
        (* the class-forming symbols *)
        ("upair_members",
         all "x" (all "y" (all "z" (iff (mem z (upair x y)) (conj (set z) (disj (eq z x) (eq z y))))))),
-       ("membership",
+       ("mem_rel_members",
         all_set "x" (all_set "y" (iff (mem (pair x y) mem_rel) (mem x y)))),
        ("intersection",
         all "a" (all "b" (all "x" (iff (mem x (inter a b)) (conj (mem x a) (mem x b)))))),
@@ -208,7 +208,7 @@ struct
         all_set "x" (all_set "y" (set (upair x y)))),
        ("replacement",
         all "f" (all_set "a" (Imp (use_abbr single_valued [f], set (image f a))))),
-       ("union",
+       ("union_set",
         all_set "a" (set (union a))),
        ("power_set",
         all_set "a" (set (power a))),

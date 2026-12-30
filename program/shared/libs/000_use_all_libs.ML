@@ -14,6 +14,7 @@ PolyML.use "shared/libs/node_memo.ML";
 PolyML.use "shared/libs/libraries.ML";    (* libraries that name the libraries they use *)
 PolyML.use "shared/libs/check_selection.ML";  (* OBELISK_CHECK_ONLY: selected checking *)
 PolyML.use "shared/libs/discouraged_usage.ML";  (* the labels "usage discouraged" *)
+PolyML.use "shared/libs/entry_names.ML";  (* no rule, axiom or theorem has the name of a symbol *)
 PolyML.use "shared/libs/colors.ML";
 PolyML.use "shared/libs/notation.ML";     (* roles: s_derives, s_impl, ... *)
 PolyML.use "shared/libs/nat.ML";

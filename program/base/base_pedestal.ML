@@ -239,7 +239,7 @@ struct
        ("comprehension_intro", all_set "x" (Imp (mF x, mem x (class "y" (mF y))))),
        ("set_exists", ex "x" (set x)),
        ("replacement", all "f" (Imp (use_abbr single_valued [f], all_set "a" (set (image f a))))),
-       ("union", all_set "a" (set (union a))),
+       ("union_set", all_set "a" (set (union a))),
        ("regularity",
         all "a" (Imp (ex "u" (mem u a), ex_in "u" a (neg (ex "x" (conj (mem x u) (mem x a))))))),
        ("global_choice", all_set "x" (Imp (ex "y" (mem y x), mem (choice x) x))),

@@ -268,5 +268,8 @@ struct
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
     val entries : entry list = system_entries @ library_entries
+    val () = EntryNames.check "MKTDS"
+      {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,
+       symbols = List.map (fn s : symbol => #name s) primitives @ List.map (fn d : definition => #name d) (MKTDSPedestal.definitions ())}
   end
 end;
