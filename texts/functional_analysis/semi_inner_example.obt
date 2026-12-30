@@ -2,55 +2,22 @@
 # A check of the laws of semi_inner_space.obt: every inner product space F has them, with all vectors admitted, = in the place of E, and V x y c for
 # <x, y> = c. So the laws do not contradict each other, and they ask nothing that fails in an inner product space.
 use "semi_inner_space.obt";
-Schema space_equivalence (F : InnerProductSpace) :
-  (IsEquivalenceOn (Vector F) (fn (x : (Vector F)) => (Id (Vector F) x x))
-     (fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y)))) :=
+Section (F : InnerProductSpace) ;
+
+Schema space_equivalence : IsEquivalenceOn (Vector F) (fn (x : Vector F) => Id (Vector F) x x) (fn (x y : Vector F) => Id (Vector F) x y) :=
   proof
-    show
-      (Both
-         (Forall (x : (Vector F)) ->
-            (Forall (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) ->
-               (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x) x)))
-         (Both
-            (Forall (x : (Vector F)) ->
-               (Forall (y : (Vector F)) ->
-                  (Forall (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) ->
-                     (Forall (b : ((fn (x : (Vector F)) => (Id (Vector F) x x)) y)) ->
-                        (Forall (e : (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x) y)) ->
-                           (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) y) x))))))
-            (Forall (x : (Vector F)) ->
-               (Forall (y : (Vector F)) ->
-                  (Forall (z : (Vector F)) ->
-                     (Forall (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) ->
-                        (Forall (b : ((fn (x : (Vector F)) => (Id (Vector F) x x)) y)) ->
-                           (Forall (c : ((fn (x : (Vector F)) => (Id (Vector F) x x)) z)) ->
-                              (Forall
-                                 (e : (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x) y))
-                                 ->
-                                 (Forall
-                                    (d :
-                                       (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) y) z))
-                                    ->
-                                    (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x)
-                                       z)))))))))))
- by (fn (x : (Vector F)) => (fn (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) => (refl x)))
- and
-   (fn (x : (Vector F)) =>
-      (fn (y : (Vector F)) =>
-         (fn (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) =>
-            (fn (b : ((fn (x : (Vector F)) => (Id (Vector F) x x)) y)) =>
-               (fn (e : (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x) y)) =>
-                  (eq_sym (Vector F) x y e))))))
- and
-   (fn (x : (Vector F)) =>
-      (fn (y : (Vector F)) =>
-         (fn (z : (Vector F)) =>
-            (fn (a : ((fn (x : (Vector F)) => (Id (Vector F) x x)) x)) =>
-               (fn (b : ((fn (x : (Vector F)) => (Id (Vector F) x x)) y)) =>
-                  (fn (c : ((fn (x : (Vector F)) => (Id (Vector F) x x)) z)) =>
-                     (fn (e : (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) x) y)) =>
-                        (fn (d : (((fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y))) y) z)) =>
-                           (eq_trans (Vector F) x y z e d))))))))) qed ;
+    let S := (fn (x : Vector F) => Id (Vector F) x x)
+    let x = y := (Id (Vector F) x y)
+    show (Both (Forall (x : Vector F) (a : S x) -> x = x)
+        (Both (Forall (x y : Vector F) (a : S x) (b : S y) (e : x = y) -> y = x)
+          (Forall (x y z : Vector F) (a : S x) (b : S y) (c : S z) (e : x = y) (d : y = z) -> x = z)))
+      by (fn (x : Vector F) (a : S x) => refl x)
+      and (fn (x y : Vector F) (a : S x) (b : S y) (e : x = y) => eq_sym (Vector F) x y e)
+      and (fn (x y z : Vector F) (a : S x) (b : S y) (c : S z) (e : x = y) (d : y = z) => eq_trans (Vector F) x y z e d)
+  qed ;
+
+End ;
+
 Schema space_group_up_to (F : InnerProductSpace) :
   (IsGroupUpTo (Vector F) (fn (x : (Vector F)) => (Id (Vector F) x x))
      (fn (x : (Vector F)) => (fn (y : (Vector F)) => (Id (Vector F) x y)))
