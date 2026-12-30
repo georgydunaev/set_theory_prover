@@ -86,7 +86,7 @@ struct
        [WHY] The arguments stand in an order, and some of them several times, for which the premises of each rule have smaller numbers than its
        conclusion: a premise fits into the conclusion part by part. 0 and S(variable u) are there since "0 is put for y" and "S(y) is put for y"
        are premises of the axiom of induction. *)
-    val tags = let fun next 0 t = [] | next n t = t :: next (n - 1) (pair zero t) in zero :: next 11 (one zero) end
+    val tags = let fun next 0 t = [] | next n t = t :: next (n - 1) (pair zero t) in zero :: next 12 (one zero) end
     fun padded u = pair u (pair u (pair (pair A.pa_zero (A.succ (variable u))) (pair u u)))
     val kinds =     (* the name, the number of arguments, the body, and the facts that make it true *)
       [("says_tree", 1, fn us => hd us, fn us => []),
@@ -101,7 +101,8 @@ struct
        ("says_diagonal", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair c (pair w (pair w (pair w c))) end,
           fn us => [sy "isDiagonal" us]),
        ("says_set_axiom", 1, fn us => padded (hd us), fn us => [mem (hd us) ST.set_axioms]),
-       ("says_assumption", 1, fn us => pair (padded (hd us)) (padded (hd us)), fn us => [mem (hd us) ST.assumptions])]
+       ("says_assumption", 1, fn us => pair (padded (hd us)) (padded (hd us)), fn us => [mem (hd us) ST.assumptions]),
+       ("says_set_proof", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c)) end, fn us => [sy "isSetProof" us])]
     fun kind s = valOf (List.find (fn (s', _, _, _) => s' = s) kinds)
     fun tag_of s = let fun at ((s', _, _, _) :: ks, t :: ts) = if s' = s then t else at (ks, ts) | at _ = raise MKTDS "tag_of" in at (kinds, tags) end
     fun says (s, us) = sy s us
@@ -347,7 +348,9 @@ struct
           rule "assumption_true" 0 (fn _ => as_ ST.true_code) none (fn _ => [ST.true_assumption]),
           rule "assumption_axiom" 1 (fn us => as_ (hd us)) (fn us => [sx (hd us)]) (fn (_, _, hs) => [allInE ST.axiom_assumption (hd hs)]),
           rule "assumption_two" 2 (fn [a, b] => as_ (ST.both_ a b) | _ => bad ()) (fn us => List.map as_ us)
-            (fn (_, _, [ha, hb]) => [allInE (allInE ST.two_assumptions ha) hb] | _ => bad ())] end
+            (fn (_, _, [ha, hb]) => [allInE (allInE ST.two_assumptions ha) hb] | _ => bad ()),
+          rule "set_proof" 3 (fn [u, k, c] => ("says_set_proof", [pair u k, c]) | _ => bad ()) (fn [u, k, c] => [as_ k, pr_ (u, oimp k c)] | _ => bad ())
+            (fn ([u, k, c], _, hs) => [ST.set_proof_intro (u, k, c) hs] | _ => bad ())] end
     val rules : rule list = tree_rules @ name_rules @ difference_rules @ quotation_rules @ term_rules @ absence_rules @ substitution_rules @ axiom_rules @ proof_rules @ diagonal_rules @ set_axiom_rules
     (* |- the conclusion is true, from the variables as trees, the true premises, and the theorems not u = v *)
     fun rule_is_sound ({conclusion, premises, prove, ...} : rule) us (ts, hs) =

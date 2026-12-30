@@ -7,6 +7,7 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
+    structure ST = MKTDSSetTheory
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
     structure O = MKTDSTreeOrder
@@ -236,8 +237,48 @@ struct
                     fn h => opened_form 6 h (fn ([y, a, p], [e2, e1, sy_, d, n, h1]) =>
                       let val ts = ts_ (e1, e2) (sy_ :: set_parts h1)
                       in at (e1, e2) (finish "put_binder" [] [x, t, y, a, p] ts [J "says_different" [y, x] ts [d], J "says_absent" [y, t] ts [n], S ts h1]) end | _ => bad ())] end
-             | ("says_axiom", [u], [tu, mu]) =>
+             | ("says_set_proof", [w, c], [tw, tc, h]) =>
+                 opened_form 3 (open_def h) (fn ([u, k], [e, hk, hp]) =>
+                   let val ts = tc :: tree_parts [A.member_set hk, #1 (proof_sets hp)] (move tr e tw)
+                   in move (fn w => G [w, c]) (sym e) (finish "set_proof" [] [u, k, c] ts
+                        [J "says_assumption" [k] ts [hk], J "says_proof" [u, oimp k c] ts [hp]]) end | _ => bad ())
+             | ("says_assumption", [u], [tu, mu]) =>
                  let
+                   fun at e th = at_1 (fn w => [w]) e th
+                 in alternatives whole (allInE ST.assumption_rules mu)
+                   [fn e => at e (finish "assumption_true" [] [] [] []),
+                    fn h => finish "assumption_axiom" [] [u] [tu] [J "says_set_axiom" [u] [tu] [h]],
+                    fn h => member_form h (fn (ha, h) => member_form h (fn (hb, e) =>
+                      let val ts = tree_parts (List.map A.member_set [ha, hb]) (move tr e tu)
+                      in at e (finish "assumption_two" [] (els [ha, hb]) ts (List.map (fn h => J "says_assumption" (els [h]) ts [h]) [ha, hb])) end))] end
+             | ("says_proof", [u, a], [tu, ta, hp]) =>
+                 let
+                   fun at e th = at_1 (fn w => [w, a]) e th
+                   fun P ts h = case concl h of Node (_, _, [u, a, _]) => J "says_proof" [u, a] ts [h] | _ => raise MKTDS "by_rules"
+                 in alternatives whole (impE (at_with [] [pa, u, a] R.proof_rules) hp)
+                   [fn h => at (andE2 h) (finish "proof_axiom" [] [a] [ta] [J "says_axiom" [a] [ta] [andE1 h]]),
+                    fn h => opened_form 3 h (fn ([v, w, c], [e, h1, h2]) =>
+                      let
+                        val ((sv, _), (sw, sc)) = (proof_sets h1, proof_sets h2)
+                        val ts = ta :: tree_parts [sv, sw] (move tr e tu)
+                        fun formula h v = case concl h of Node (_, _, [_, a, _]) =>
+                              impE (impE (at_with [] [v, a] formula_is_below) h) (M.tree ts v) | _ => raise MKTDS "by_rules"
+                        val (k1, k2) = (formula h1 v, formula h2 w)          (* c --> a is a tree below v, and c one below w *)
+                        val ts = andE1 k2 :: ts
+                        val u' = by_mp v w
+                        (* (v, c --> a) and (w, c) are below ((v, w), a), which is below (u', a) *)
+                        fun first_step (_, th) k x = impE (allE x (allInE (allInE (allInE th (M.tree ts v)) (M.tree ts w)) ta)) (andE2 k)
+                        fun up th = case concl th of Node (_, _, [s, m]) =>
+                              O.joined (s, m, pair u' a) (SOME th, SOME (below ts [] (m, pair u' a))) | _ => raise MKTDS "by_rules"
+                        val hyps = [up (first_step (#first O.doubled_pairs) k1 (oimp c a)), up (first_step (#second O.doubled_pairs) k2 c), andE2 k2]
+                      in at e (finish "proof_detachment" hyps [v, w, a, c] ts [P ts h1, P ts h2]) end | _ => bad ())] end
+             | (kind, [u], [tu, mu]) =>          (* says_axiom or says_set_axiom, which share some of their axioms *)
+                 let
+                   val for_sets = (kind = "says_set_axiom")
+                   val finish = fn name => finish (if not for_sets then name else case name of
+                         "axiom_first" => "set_first" | "axiom_second" => "set_second" | "axiom_classical" => "set_classical" | "axiom_distribution" => "set_distribution_numbers"
+                       | "axiom_vacuous" => "set_vacuous_numbers" | "axiom_replacement" => "set_replacement" | "axiom_induction" => "set_induction"
+                       | "axiom_general" => "set_general_numbers" | _ => name)
                    fun at e th = at_1 (fn w => [w]) e th
                    fun ts_ e more = tree_parts more (move tr e tu)
                    fun set_parts h = [hd (parts 3 (open_def h)), List.nth (parts 3 (open_def h), 1)]
@@ -293,34 +334,33 @@ struct
                          let fun one_ (name, n) e = let val hs = List.take ([h1, h2], n)
                                in at e (finish name [] (List.take ([s, t], n)) (List.map (fn h => allInE terms_are_trees h) hs) (List.map T hs)) end
                          in alternatives whole h [one_ (name0, n0), one_ (name1, n1)] end | _ => bad ())
-                   fun general h = member_form h (fn (hy, h) => member_form h (fn (ha, e) =>
+                   fun general_by name h = member_form h (fn (hy, h) => member_form h (fn (ha, e) =>
                          let val ts = M.name_tree hy :: ts_ e (names_sets [hy, ha])
-                         in at e (finish "axiom_general" [] (els [hy, ha]) ts [N hy, J "says_axiom" (els [ha]) ts [ha]]) end))
-                 in alternatives whole (allInE R.arithmetic_rules mu)
+                         in at e (finish name [] (els [hy, ha]) ts [N hy, J kind (els [ha]) ts [ha]]) end))
+                   val general = general_by "axiom_general"
+                   (* the axioms for sets only *)
+                   fun guarded h = opened_form 5 h (fn (us as [y, c, v, e'], [hy, hv, no, hs_, e]) =>
+                         let val ts = List.map M.name_tree [hy, hv] @ ts_ e (names_sets [hy, hv] @ set_parts hs_)
+                         in at e (finish "set_guarded_instance" [] us ts [N hy, N hv, J "says_different" [v, ST.bound_name] ts [no], S ts hs_]) end | _ => bad ())
+                   fun set_instance h = opened_form 4 h (fn (us as [y, c, t, e'], [hy, ht, hs_, e]) =>
+                         let val ts = M.name_tree hy :: allInE terms_are_trees ht :: ts_ e (names_sets [hy, ht] @ set_parts hs_)
+                         in at e (finish "set_instance" [] us ts [N hy, T ht, S ts hs_]) end | _ => bad ())
+                   fun set_distribution h = opened_form 4 h (fn (us as [y, a, b], [hy, sa, sb, e]) =>
+                         at e (finish "set_distribution" [] us (M.name_tree hy :: ts_ e (sa :: sb :: names_sets [hy])) [N hy]) | _ => bad ())
+                   fun set_vacuous h = opened_form 4 h (fn (us as [y, a], [hy, sa, no, e]) =>
+                         let val ts = M.name_tree hy :: ts_ e (sa :: names_sets [hy])
+                         in at e (finish "set_vacuous" [] us ts [N hy, J "says_absent" us ts [no]]) end | _ => bad ())
+                   fun avoiding name y h = opened_form 3 h (fn (us as [c], [sc, no, e]) =>
+                         let val ts = ts_ e [sc] in at e (finish name [] us ts [J "says_absent" [y, c] ts [no]]) end | _ => bad ())
+                 in if for_sets
+                    then alternatives whole (allInE ST.set_axiom_rules mu)
+                           (List.map of_class [propositional, distribution_, vacuous, replacement, induction_, guarded, set_instance, set_distribution, set_vacuous,
+                              avoiding "set_separation" ST.separated, avoiding "set_collection" ST.collected]
+                            @ [fn e => at e (finish "set_single" [] [] [] []), general, general_by "set_general"])
+                    else alternatives whole (allInE R.arithmetic_rules mu)
                       (List.map of_class [propositional, instance, distribution_, vacuous, reflexivity, replacement, induction_,
                          equations ("axiom_not_zero", 1) ("axiom_injective", 2), equations ("axiom_plus_zero", 1) ("axiom_plus_successor", 2),
                          equations ("axiom_times_zero", 1) ("axiom_times_successor", 2)] @ [general]) end
-             | ("says_proof", [u, a], [tu, ta, hp]) =>
-                 let
-                   fun at e th = at_1 (fn w => [w, a]) e th
-                   fun P ts h = case concl h of Node (_, _, [u, a, _]) => J "says_proof" [u, a] ts [h] | _ => raise MKTDS "by_rules"
-                 in alternatives whole (impE (at_with [] [pa, u, a] R.proof_rules) hp)
-                   [fn h => at (andE2 h) (finish "proof_axiom" [] [a] [ta] [J "says_axiom" [a] [ta] [andE1 h]]),
-                    fn h => opened_form 3 h (fn ([v, w, c], [e, h1, h2]) =>
-                      let
-                        val ((sv, _), (sw, sc)) = (proof_sets h1, proof_sets h2)
-                        val ts = ta :: tree_parts [sv, sw] (move tr e tu)
-                        fun formula h v = case concl h of Node (_, _, [_, a, _]) =>
-                              impE (impE (at_with [] [v, a] formula_is_below) h) (M.tree ts v) | _ => raise MKTDS "by_rules"
-                        val (k1, k2) = (formula h1 v, formula h2 w)          (* c --> a is a tree below v, and c one below w *)
-                        val ts = andE1 k2 :: ts
-                        val u' = by_mp v w
-                        (* (v, c --> a) and (w, c) are below ((v, w), a), which is below (u', a) *)
-                        fun first_step (_, th) k x = impE (allE x (allInE (allInE (allInE th (M.tree ts v)) (M.tree ts w)) ta)) (andE2 k)
-                        fun up th = case concl th of Node (_, _, [s, m]) =>
-                              O.joined (s, m, pair u' a) (SOME th, SOME (below ts [] (m, pair u' a))) | _ => raise MKTDS "by_rules"
-                        val hyps = [up (first_step (#first O.doubled_pairs) k1 (oimp c a)), up (first_step (#second O.doubled_pairs) k2 c), andE2 k2]
-                      in at e (finish "proof_detachment" hyps [v, w, a, c] ts [P ts h1, P ts h2]) end | _ => bad ())] end
              | _ => raise MKTDS "by_rules" end
       in by_kinds h (goal (A.element h)) (fn (s, us) => fn e => fn hs => move goal (sym e) (by_kind (s, us, hs))) end
   end

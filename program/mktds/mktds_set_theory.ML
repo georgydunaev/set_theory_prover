@@ -51,6 +51,7 @@ struct
     val () = List.app (fn (s, u) => define_term ("axiom_of_" ^ s, [], u)) axiom_list
     val single_axioms = List.map (fn (s, _) => sy ("axiom_of_" ^ s) []) axiom_list
     val () = define_term ("set_axiom", [], List.foldl (fn (u, w) => both_ u w) (hd single_axioms) (tl single_axioms))
+    val () = constructors := !constructors @ List.map (fn (s, _) => "axiom_of_" ^ s) axiom_list @ ["set_axiom"]
     val set_axiom = sy "set_axiom" []
 
     (* ---- the schemes, and the class of axioms ----
@@ -150,5 +151,16 @@ struct
     val true_assumption = allE set_axioms AA.nothing_is_conjunction
     val axiom_assumption = allE set_axioms AA.axiom_is_conjunction
     val two_assumptions = allE set_axioms AA.two_are_conjunction
+
+    (* ---- proofs ----
+       A proof w of c from the set axioms is a pair of a conjunction k of them and a proof of k --> c in PA (deduction_theorem). *)
+    val (k, w) = (V "k", V "w")
+    fun proof_from u k w c = conjs [eq w (pair u k), mem k assumptions, proof u (oimp k c) A.pa]
+    val () = define_form ("isSetProof", ["w", "c"], ex u (ex k (proof_from vu (Var k) (Var w) vc)))
+    fun set_proof w c = sy "isSetProof" [w, c]
+    fun set_proof_intro (u, k, c) facts =         (* from |- k in assumptions and |- u is a proof of k --> c *)
+      let val goal = set_proof (pair u k) c val ys as [u', k'] = body_variables goal
+          fun body (u'', k'') = proof_from u'' k'' (pair u k) c
+      in close_def_with ys goal (exI u' (ex k' (body (Var u', Var k'))) u (exI k' (body (u, Var k')) k (andIs (refl (pair u k) :: facts)))) end
   end
 end;
