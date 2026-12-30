@@ -354,6 +354,8 @@ functional_analysis/unbounded_spectral_family | The spectral family of a self-ad
 functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
+functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
+functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow

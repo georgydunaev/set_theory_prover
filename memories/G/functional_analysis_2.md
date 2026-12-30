@@ -8,7 +8,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | Number | Subject | Where, and what is missing |
 |---|---|---|
 | 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
-| 1.2, 1.11 | functional calculus | open; only positive roots (`operator_root.obt`) and the family below |
+| 1.2, 1.11 | functional calculus | `operator_functions.obt`: what f(A) is for real f, only one, sums, products, norm bound; open: that f(A) exists for each continuous f, and 1.11 |
 | 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; part: finite multiplicity only as "no orthonormal sequence of eigenvectors has eigenvalues that stay away from 0" |
 | 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`, `compact_deflation.obt`, `compact_sum.obt`; formula (1.10) with convergence in the operator norm; open: an orthonormal basis of the kernel (1.4), and (1.11) with the projections on the whole eigenspaces |
 | 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
