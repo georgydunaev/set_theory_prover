@@ -16,6 +16,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_proof_steps.ML` | proof steps and terms that many of the files below use, in groups (nested structures); a step that a second file needs is moved here, not copied | no |
+| `mktds_set_induction.ML` | from u in {x \| p} to p[u/x] and back, and induction on the elements of sets | no |
 | `mktds_explicit_selectors.ML` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |

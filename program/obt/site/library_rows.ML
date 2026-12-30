@@ -12,11 +12,9 @@ local
   open ObtTypeChecker
   structure P = TypeTheoryPages
   val N = MKTD3Pages.notation
-  val term = #term N
+  val term = #term N []
 
-  fun under premises shown =
-    if List.null premises then shown
-    else String.concatWith ", " (List.map (P.premise N) premises) ^ " " ^ s_derives ^ " " ^ shown
+  fun under premises t = P.under N premises (fn scope => #term N scope t)
 
   (* (kind, name, the block, the symbol that the row gives a type or a meaning, or "", statement) *)
   fun rules_of (block, rules) =
@@ -28,10 +26,10 @@ local
     | rows (ConstBlock (typings, computations)) =
         List.map (fn (n, r) => ("Def", n, n, n, P.rule_text N r)) typings @
         rules_of (#1 (hd typings), List.map (fn r => ("Computation", r)) computations)
-    | rows (AxiomBlock (n, premises, t)) = [("Axm", n, n, n, under premises (term t))]
+    | rows (AxiomBlock (n, premises, t)) = [("Axm", n, n, n, under premises t)]
     | rows (TheoremBlock (n, t, _)) = [("Thm", n, n, n, term t)]
-    | rows (SchemaBlock (n, premises, t, _)) = [("Thm", n, n, n, under premises (term t))]
-    | rows (AbbrevBlock ("abbrevPrf", n, premises, SOME t, _)) = [("Thm", n, n, n, under premises (term t))]
+    | rows (SchemaBlock (n, premises, t, _)) = [("Thm", n, n, n, under premises t)]
+    | rows (AbbrevBlock ("abbrevPrf", n, premises, SOME t, _)) = [("Thm", n, n, n, under premises t)]
     | rows (AbbrevBlock (_, n, premises, _, body)) = [("Def", n, n, n, #definition N (n, premises, body))]
 
   fun content path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end

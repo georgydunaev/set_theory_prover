@@ -268,7 +268,7 @@ def prose(text, linked, root):
 def inline(text, stem, *, linked=None, root=FROM_PROOFS):
     """Backticks in authored explanations mark mathematical spans within prose."""
     linked = set() if linked is None else linked
-    return "".join(formula(s, stem, root=root) if i % 2 else prose(s, linked, root)
+    return "".join(f'<span class="formula">{formula(s, stem, root=root)}</span>' if i % 2 else prose(s, linked, root)
                    for i, s in enumerate(text.split("`")))
 
 

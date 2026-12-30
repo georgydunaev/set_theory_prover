@@ -230,6 +230,17 @@ term theorem thm_class_map_total :
     (has_value_in f x B))
   := (fn (f A B : Class) (m : (ClassMap f A B)) => (snd (snd (typed (class_map_unfolded f A B) m))));
 
+term theorem thm_pigraph_domain :
+  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Id Class (Dom f) (Dom F)))
+  := (fn (F f : Class) (h : (In f (PiGraph F))) =>
+       (thm_subset_antisym (Dom f) (Dom F)
+         (((snd (def_subclass (Dom f) (Dom F)))
+             (fn (x : Class) (hx : (In x (Dom f))) =>
+               ((snd (typed (And (isSet x) (has_value f x)) hx)) (In x (Dom F)) (fn (y : Class) (hy : (In (DOPair x y) f)) => (fst (thm_pigraph_value F f x y h hy)))))),
+           ((snd (def_subclass (Dom F) (Dom f)))
+             (fn (x : Class) (hx : (In x (Dom F))) =>
+               (typed (In x (Dom f)) (typed (And (isSet x) (has_value f x)) ((thm_member_is_set x (Dom F) hx), (thm_pigraph_total F f x h hx)))))))));
+
 # The members of the product are the set functions f with FamIn f F, as in MKTD1A.
 term theorem thm_pigraph_characterization :
   (Pi (F f : Class) -> (Iff (In f (PiGraph F)) (And (isSet f) (And (isClassFunction f) (FamIn f F)))))
@@ -258,14 +269,7 @@ term theorem thm_pigraph_characterization :
                   (domains,
                     (fn (x : Class) (hx : (In x (BinInter (Dom f) (Dom F)))) =>
                       (thm_pigraph_application F f x h (snd ((fst (def_binary_inter (Dom f) (Dom F) x)) hx))))))))
-             (thm_subset_antisym (Dom f) (Dom F)
-               (((snd (def_subclass (Dom f) (Dom F)))
-                   (fn (x : Class) (hx : (In x (Dom f))) =>
-                     ((snd (typed (And (isSet x) (has_value f x)) hx)) (In x (Dom F))
-                       (fn (y : Class) (hy : (In (DOPair x y) f)) => (fst (thm_pigraph_value F f x y h hy)))))),
-                 ((snd (def_subclass (Dom F) (Dom f)))
-                   (fn (x : Class) (hx : (In x (Dom F))) =>
-                     (typed (In x (Dom f)) (typed (And (isSet x) (has_value f x)) ((thm_member_is_set x (Dom F) hx), (thm_pigraph_total F f x h hx)))))))))),
+             (thm_pigraph_domain F f h))),
          (fn (h : (And (isSet f) (And (isClassFunction f) (FamIn f F)))) =>
            ((fn (m : (ClassMap f (Dom f) V)) (domains : (Id Class (Dom f) (Dom F))) (values : (FamInOver f F (BinInter (Dom f) (Dom F)))) =>
               (thm_pigraph_intro F f (fst h)

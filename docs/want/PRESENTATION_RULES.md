@@ -103,15 +103,19 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Formulas
 
-- A statement has at most 160 symbols: a name, a number or a sign is one symbol (operator, 2026-12-24; `tools/check_statement_sizes.py`). A larger one is split: name its parts by definitions, and prove a long conjunction as several theorems. The entries that were larger when the limit was set are in `tests/oversized_statements.txt`; no name is added there.
+- A statement has at most 160 signs: a name, a number, a variable or a parenthesis counts as one (operator, 2026-12-24; `tools/check_statement_sizes.py`). A larger one is split: name its parts by definitions, and prove a long conjunction as several theorems. The entries that were larger when the limit was set are in `tests/oversized_statements.txt`; no name is added there.
 
 - A formula is shown in Unicode and in ASCII, never in LaTeX. On the page of an entry or a symbol the ASCII forms and the
   rows "Formula with Sorts" are hidden at first; the buttons "Show ASCII" and "Show sorts" show and hide them (operator,
-  2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link to its symbol page;
+  2026-12-28; `js/formula_display.js` and `css/formula_display.css` of the site). Without JavaScript they are visible. Every token of both is a link: a symbol to its page, a variable, a parenthesis or a colon to its declaration or to the page that explains it;
   the ASCII form is text in the file, and `js/formula_display.js` gives it the links of the Unicode form (decision `mktd1/ascii`).
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
 - The outlines of the libraries print the operations of a structure as signs: `x + y`, `-x`, `|x|`, `x ≤ y`, `0`, and `c ⋅ x` for a number times a vector
   (Morty, 2026-12-30; decision `mktd3/scaling`). The sign links to the operation and its tooltip names the structure. The definition of an operation shows its name.
+- A variable, a parenthesis, a comma or a colon in a formula may be a link, but no text calls it a symbol: a symbol is a symbol of a
+  mathematical theory or of its logic, such as `∈`, `isSet` or `∀` (Morty, 2026-12-30). The others are called by their names: variable, parenthesis,
+  bracket, comma, colon, or together notation. A variable leads to its declaration, a parenthesis to the entry of the symbol whose arguments it encloses, and
+  a colon to the glossary entry "Judgement" or to the page of the notation.
 - Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
   `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets
@@ -173,6 +177,8 @@ An explanation is written once. A comment that needs it links to it: to a row of
 The markup is that of the glossary (top of `docs/reference/glossary.txt`), and an unknown target stops the export. It can be
 used in the sentences "in plain words" and in the comments that `mktd1_outline.ML` writes. In a note of `entries.ML` the
 name of an entry becomes a link by itself.
+
+A comment is green, with its `#`. The formulas, the symbols and the links in it are not: they have the colours that they have elsewhere (Morty, 2026-12-30).
 
 The comment of a rule has one sentence, or one condition, on each line (Morty, 2026-12-30). Its first line gives the sorts of the letters:
 `Γ, Δ : Ctx;  φ : Fm`. Formulas may stand in it, and their signs are links as in the rule itself. A letter leads to its sort, a word that

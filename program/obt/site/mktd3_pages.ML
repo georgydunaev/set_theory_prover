@@ -68,36 +68,28 @@ local
   (* [WHY] A binder that is named _ in the file is no binder for the reader: A -> B, A * B. *)
   fun is_quantified t = case quantifier t of SOME (_, x, _, _) => x <> "_" | NONE => false
 
-  val binders = ref 0
-  (* scope: the variables in scope, the innermost first, with the numbers of their binders *)
-  type scope = (string * int) list
-
-  fun name_of x = DisplayedNames.mark x
-  fun variable meaning x = M.sign {unicode = name_of x, ascii = x, meaning = meaning, title = ""}
   fun commas xs = String.concatWith ", " xs
 
-  fun term_in (scope : scope) t : string =
+  fun term_in (scope : M.scope) t : string =
     let
       val sub = term_in scope
       fun quantified a = if is_quantified a then "(" ^ sub a ^ ")" else sub a
       fun infix_of a sign b = "(" ^ a ^ " " ^ sign ^ " " ^ b ^ ")"
-      fun bind (scope : scope) x = let val n = !binders in binders := n + 1; (variable (M.Declared n) x, (x, n) :: scope) end
       (* opening, the variable x, closing, and the body, in which x is bound *)
-      fun binder opening x closing body = let val (shown, inner) = bind scope x in opening ^ shown ^ closing ^ term_in inner body end
+      fun binder opening x closing body = let val (shown, inner) = M.bind scope x in opening ^ shown ^ closing ^ term_in inner body end
       (* (x. (B x)) is shown B, as the file may write it *)
       fun argument (xs, Meta (m, ys)) =
             if not (null xs) andalso ys = List.map Var xs then sub (Meta (m, [])) else under xs (Meta (m, ys))
         | argument (xs, a) = under xs a
       and under [] a = sub a
         | under xs a =
-            let val (shown, inner) = List.foldl (fn (x, (shown, scope)) => let val (s, scope) = bind scope x in (shown ^ s ^ ". ", scope) end)
+            let val (shown, inner) = List.foldl (fn (x, (shown, scope)) => let val (s, scope) = M.bind scope x in (shown ^ s ^ ". ", scope) end)
                                        ("", scope) xs
             in shown ^ term_in inner a end
       fun applied c [] = sign c "" (spelling c)
         | applied c args = sign c "" (spelling c) ^ word c "" "(" ^ commas (List.map argument args) ^ word c "" ")"
-      fun premise_name m = case List.find (fn (y, _) => y = m) scope of SOME (_, n) => variable (M.Bound n) m | NONE => name_of m
-      fun premise m [] = premise_name m
-        | premise m args = premise_name m ^ "(" ^ commas (List.map sub args) ^ ")"
+      fun premise m [] = M.use_of scope m
+        | premise m args = M.use_of scope m ^ "(" ^ commas (List.map sub args) ^ ")"
       (* the quantifier is bounded when the first premise or part says that the variable is an element of a class *)
       fun guarded x (Sym ("In", [([], Var u), ([], domain)])) = if u = x andalso not (occurs x domain) then SOME domain else NONE
         | guarded _ _ = NONE
@@ -135,7 +127,7 @@ local
           SOME q => shown_quantifier q
         | NONE =>
       case t of
-          Var x => (case List.find (fn (y, _) => y = x) scope of SOME (_, n) => variable (M.Bound n) x | NONE => variable M.Plain x)
+          Var x => M.use_of scope x
         | Meta (m, args) => premise m args
         | Par (m, args) => premise m args
         | Sym ("fn", [([], a), ([x], b)]) =>
@@ -208,7 +200,7 @@ local
                nameMKTD3 ^ " assumes until it is derived there.") ^
           htPre (html_escape (String.concatWith "\n" (until (from lines))))) end
 in
-  val notation : TypeTheoryPages.notation = { term = term, operand = term, definition = definition }
+  val notation : TypeTheoryPages.notation = { term = term_in, operand = term_in, definition = definition }
 
   (* stage1: the folder in which tools/mktd3_library_to_obt.py --write has written MKTD3.obt and MKTD3.mktd3 *)
   fun publish stage1 =
