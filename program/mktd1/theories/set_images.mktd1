@@ -1,0 +1,103 @@
+theory MKTD1A;
+use "mktd1/theories/union_from_tarski.mktd1";
+use "mktd1/theories/cardinal_bounds.mktd1";
+use "mktd1/theories/ordinal_comparison.mktd1";
+use "mktd1/theories/injections.mktd1";
+# The values of a class on a set form a set, and so do the first components of the pairs of a set.
+section "Images of sets";
+
+# Let D be mapped one to one by j into an ordinal. The code of y in F[D] is the least j(u) with F(u) = y. It determines y, so F[D] injects
+# into the same ordinal. [WHY] #8603: the code is a defined term. A preimage chosen by epsilon brought axm_global_choice into every
+# theorem on images, transfinite recursion and ordinal arithmetic.
+abbrevTerm Codes (y) := {kv | exists u. u in D /\ (F(u) = y /\ j(u) = kv)};
+lemma thm_set_image : forall F D. D set --> F[D] set
+proof
+  take F D; assume s;
+  have b : forall a. a in ON --> D <= a --> F[D] <= a proof
+    take a; assume o l;
+    obtain j where q : j class-function /\ (D c= Dom(j) /\ ((forall x. x in D --> j(x) in a) /\ (forall x y. x in D --> y in D --> j(x) = j(y) --> x = y))) by lem_injection_values [D, a] l;
+    note r = andE1 (andE2 (andE2 q));
+    note oa = use (fwd (unfold def_transitive_class [ON]) lem_ordinals_transitive) [a] o;
+    have p : forall y. y in F[D] --> (exists u. u in D /\ (F(u) = y /\ j(u) = Inter(Codes(y)))) proof
+      take y; assume m;
+      have c : forall v. v in Codes(y) --> v in ON proof
+        take v; assume n;
+        obtain u where e : u in D /\ (F(u) = y /\ j(u) = v) by andE2 (fwd (compr [Codes(y)] [v]) n);
+        show by rewrite [eqSym (andE2 (andE2 e))] (subE oa (r [u] (andE1 e)));
+      qed;
+      obtain x where e : x in D /\ F(x) = y by andE2 (fwd (elem def_relational_image [F, D] [y]) m);
+      note k = bwd (compr [Codes(y)] [j(x)]) (andI (in_set (r [x] (andE1 e))) (exI {exists u. u in D /\ (F(u) = y /\ j(u) = j(x))} [x] (andI (andE1 e) (andI (andE2 e) (refl [j(x)])))));
+      note i = lem_nonempty_ordinal_subclass_contains_intersection [Codes(y)] (subI c) (exI {exists z. z in Codes(y)} [j(x)] k);
+      show by andE2 (fwd (compr [Codes(y)] [Inter(Codes(y))]) i);
+    qed;
+    have t : forall y. y in F[D] --> Inter(Codes(y)) in a proof
+      take y; assume m;
+      obtain u where e : u in D /\ (F(u) = y /\ j(u) = Inter(Codes(y))) by p [y] m;
+      show by rewrite [eqSym (andE2 (andE2 e))] (r [u] (andE1 e));
+    qed;
+    have i : forall y z. y in F[D] --> z in F[D] --> Inter(Codes(y)) = Inter(Codes(z)) --> y = z proof
+      take y z; assume m n h;
+      obtain u where e : u in D /\ (F(u) = y /\ j(u) = Inter(Codes(y))) by p [y] m;
+      obtain v where f : v in D /\ (F(v) = z /\ j(v) = Inter(Codes(z))) by p [z] n;
+      note g = use (andE2 (andE2 (andE2 q))) [u, v] (andE1 e) (andE1 f) (eqTrans (andE2 (andE2 e)) (eqTrans h (eqSym (andE2 (andE2 f)))));
+      have w : F(u) = z by rewrite [g] (andE1 (andE2 f));
+      show by eqTrans (eqSym (andE1 (andE2 e))) w;
+    qed;
+    show by injection [F[D], a, y => Inter(Codes(y))] t i;
+  qed;
+  show by thm_set_by_ordinal_injection_bounds [F[D], D] s b;
+qed;
+
+abbrevTerm First := {z | exists a b. z = ((a, b), a)};
+lemma thm_set_domain : forall D. D set --> Dom(D) set
+proof
+  take D; assume s;
+  have p : forall x y. (x, y) in First --> (exists a b. x = (a, b) /\ y = a) proof
+    take x y; assume m;
+    obtain a b where e : (x, y) = ((a, b), a) by andE2 (fwd (compr [First] [(x, y)]) m);
+    show by exI [a] (exI [b] (thm_dunaev_opair_injective [x, y, (a, b), a] e));
+  qed;
+  have v : isSingleValued(First) proof
+    have t : forall x y z. (x, y) in First /\ (x, z) in First --> y = z proof
+      take x y z; assume m;
+      obtain a b where e : x = (a, b) /\ y = a by p [x, y] (andE1 m);
+      obtain c d where f : x = (c, d) /\ z = c by p [x, z] (andE2 m);
+      note i = andE1 (thm_dunaev_opair_injective [a, b, c, d] (eqTrans (eqSym (andE1 e)) (andE1 f)));
+      show by eqTrans (andE2 e) (eqTrans i (eqSym (andE2 f)));
+    qed;
+    show by bwd (unfold def_single_valued [First]) t;
+  qed;
+  have c : forall x. x in Dom(D) --> x in First[D] proof
+    take x; assume m;
+    obtain y where e : (x, y) in D by andE2 (fwd (elem def_big_domain [D] [x]) m);
+    note k = bwd (compr [First] [((x, y), x)]) (andI (lem_dunaev_pair_set [(x, y), x] (andI (in_set e) (in_set m))) (exI {exists a b. ((x, y), x) = ((a, b), a)} [x] (exI {exists b. ((x, y), x) = ((x, b), x)} [y] (refl [((x, y), x)]))));
+    show by bwd (elem def_relational_image [First, D] [x]) (andI (in_set m) (exI [(x, y)] (andI e (lem_single_valued_graph_value [First, (x, y), x] v k))));
+  qed;
+  show by HeredityAx [Dom(D), First[D]] (andI (subI c) (thm_set_image [First, D] s));
+qed;
+
+lemma thm_card_less_eq_iff_injection_on_superdomain : forall A B. A <= B <--> (exists F. ((F class-function /\ A c= Dom(F)) /\ F[A] c= B) /\ F injective)
+proof
+  take A B; parts;
+  part;
+    assume l;
+    obtain G where q : G : A -> B /\ G injective by fwd (unfold def_card_less_eq [A, B]) l;
+    note m = fwd (thm_class_map_by_image [G, A, B]) (andE1 q);
+    show by exI [G] (andI (andI (andI (andE1 (andE1 m)) (eqSub2 (andE2 (andE1 m)))) (andE2 m)) (andE2 q));
+  qed;
+  part;
+    assume l;
+    obtain F where q : ((F class-function /\ A c= Dom(F)) /\ F[A] c= B) /\ F injective by l;
+    note d = andE2 (andE1 (andE1 q));
+    note c = andE1 (andE1 (andE1 q));
+    have t : forall x. x in A --> F(x) in B proof
+      take x; assume m;
+      show by subE (andE2 (andE1 q)) (lem_value_in_image [F, A, x] m (thm_class_function_value_is_set [F, x] c (subE d m)));
+    qed;
+    have i : forall x y. x in A --> y in A --> F(x) = F(y) --> x = y proof
+      take x y; assume m n e;
+      show by use (lem_injective_values [F] (andE2 q)) [x, y] (andI (andI (subE d m) (subE d n)) e);
+    qed;
+    show by injection [A, B, x => F(x)] t i;
+  qed;
+qed;

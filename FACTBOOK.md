@@ -539,7 +539,7 @@ The name of a constructor or of the function that builds a node shows the stage.
 The same objects are described from several points of view: pure class ontology (MKTD1A),
 conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
 `def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `mktd1/library/type_former_models.ML`
-and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
+and `mktd1/theories/dependent_products.mktd1`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`, without a decoding, decision `mktd1/dec`;
 `def_reduced_var_subst`).

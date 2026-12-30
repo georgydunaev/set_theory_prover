@@ -181,38 +181,44 @@ proof
   qed;
 qed;
 
+lemma lem_iteration_members : forall S a b z. a set --> b in ON --> (forall c. c in b --> (S)(OrdIteration(S, a)(c)) set) --> (z in OrdIteration(S, a)(b) <--> z in a \/ (exists c. c in b /\ z in (S)(OrdIteration(S, a)(c))))
+proof
+  take S a b z; assume h m k;
+  note e = use (andE2 (fwd (unfold def_ordinal_iteration_solution [S, a, OrdIteration(S, a)]) (thm_ordinal_iteration_solution [S, a] h))) [b] m;
+  parts;
+  part;
+    assume n;
+    cases thm_binary_union_member_cases [a, Union(Values(S, OrdIteration(S, a), b)), z] (subE (eqSub1 e) n);
+    case i by orI1 i;
+    case i;
+      obtain y where p : y in Values(S, OrdIteration(S, a), b) /\ z in y by andE2 (fwd (elem def_unary_union [Values(S, OrdIteration(S, a), b)] [z]) i);
+      obtain c where q : c in b /\ y = (S)((OrdIteration(S, a))(c)) by andE2 (fwd (compr [Values(S, OrdIteration(S, a), b)] [y]) (andE1 p));
+      show by orI2 (exI [c] (andI (andE1 q) (subE (eqSub1 (andE2 q)) (andE2 p))));
+    qed;
+  qed;
+  part;
+    assume n;
+    cases n;
+    case i by subE (eqSub2 e) (subE (thm_left_subclass_of_binary_union [a, Union(Values(S, OrdIteration(S, a), b))]) i);
+    case i;
+      obtain g where q : g in b /\ z in (S)(OrdIteration(S, a)(g)) by i;
+      note j = bwd (compr [Values(S, OrdIteration(S, a), b)] [(S)((OrdIteration(S, a))(g))]) (andI (k [g] (andE1 q)) (exI {exists c. c in b /\ (S)((OrdIteration(S, a))(g)) = (S)((OrdIteration(S, a))(c))} [g] (andI (andE1 q) (refl [(S)((OrdIteration(S, a))(g))]))));
+      show by subE (eqSub2 e) (subE (thm_right_subclass_of_binary_union [a, Union(Values(S, OrdIteration(S, a), b))]) (subE (thm_member_subclass_of_union [Values(S, OrdIteration(S, a), b), (S)((OrdIteration(S, a))(g))] j) (andE2 q)));
+    qed;
+  qed;
+qed;
+
 lemma thm_ordinal_iteration_members : forall S a. a in ON --> Closed(S) --> (forall b. b in ON --> (forall z. z in OrdIteration(S, a)(b) <--> z in a \/ (exists c. c in b /\ z in (S)(OrdIteration(S, a)(c)))))
 proof
   take S a; assume h k;
-  note d = andE2 (fwd (unfold def_ordinal_iteration_solution [S, a, OrdIteration(S, a)]) (thm_ordinal_iteration_solution [S, a] (in_set h)));
   show forall b. b in ON --> (forall z. z in OrdIteration(S, a)(b) <--> z in a \/ (exists c. c in b /\ z in (S)(OrdIteration(S, a)(c)))) proof
     take b; assume m;
-    show forall z. z in OrdIteration(S, a)(b) <--> z in a \/ (exists c. c in b /\ z in (S)(OrdIteration(S, a)(c))) proof
-      take z;
-      note e = d [b] m;
-      parts;
-      part;
-        assume n;
-        cases thm_binary_union_member_cases [a, Union(Values(S, OrdIteration(S, a), b)), z] (subE (eqSub1 e) n);
-        case i by orI1 i;
-        case i;
-          obtain y where p : y in Values(S, OrdIteration(S, a), b) /\ z in y by andE2 (fwd (elem def_unary_union [Values(S, OrdIteration(S, a), b)] [z]) i);
-          obtain c where q : c in b /\ y = (S)((OrdIteration(S, a))(c)) by andE2 (fwd (compr [Values(S, OrdIteration(S, a), b)] [y]) (andE1 p));
-          show by orI2 (exI [c] (andI (andE1 q) (subE (eqSub1 (andE2 q)) (andE2 p))));
-        qed;
-      qed;
-      part;
-        assume n;
-        cases n;
-        case i by subE (eqSub2 e) (subE (thm_left_subclass_of_binary_union [a, Union(Values(S, OrdIteration(S, a), b))]) i);
-        case i;
-          obtain g where q : g in b /\ z in (S)(OrdIteration(S, a)(g)) by i;
-          note o = k [OrdIteration(S, a)(g)] (thm_ordinal_iteration_in_on [S, a] h k [g] (subE (thm_on_member_subclass [b] m) (andE1 q)));
-          note j = bwd (compr [Values(S, OrdIteration(S, a), b)] [(S)((OrdIteration(S, a))(g))]) (andI (in_set o) (exI {exists c. c in b /\ (S)((OrdIteration(S, a))(g)) = (S)((OrdIteration(S, a))(c))} [g] (andI (andE1 q) (refl [(S)((OrdIteration(S, a))(g))]))));
-          show by subE (eqSub2 e) (subE (thm_right_subclass_of_binary_union [a, Union(Values(S, OrdIteration(S, a), b))]) (subE (thm_member_subclass_of_union [Values(S, OrdIteration(S, a), b), (S)((OrdIteration(S, a))(g))] j) (andE2 q)));
-        qed;
-      qed;
+    have s : forall c. c in b --> (S)(OrdIteration(S, a)(c)) set proof
+      take c; assume n;
+      show by in_set (k [OrdIteration(S, a)(c)] (thm_ordinal_iteration_in_on [S, a] h k [c] (subE (thm_on_member_subclass [b] m) n)));
     qed;
+    show forall z. z in OrdIteration(S, a)(b) <--> z in a \/ (exists c. c in b /\ z in (S)(OrdIteration(S, a)(c))) proof
+      take z; show by lem_iteration_members [S, a, b, z] (in_set h) m s; qed;
   qed;
 qed;
 

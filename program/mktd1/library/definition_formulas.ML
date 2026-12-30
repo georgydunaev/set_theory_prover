@@ -124,7 +124,7 @@ fun sss_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_sss_cert;
 
 (* thm_pi_predicate_model removed 2026-12-10: superseded by thm_dependent_product_characterization
-   (f in Pi(B) <-> f function /\ FamIn(f, B)), proved in set_images.ML. *)
+   (f in Pi(B) <-> f function /\ FamIn(f, B)), proved in dependent_products.mktd1. *)
 
 fun lesseq_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_card_lesseq_cert;

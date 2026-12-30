@@ -1,0 +1,49 @@
+theory MKTD1A;
+use "mktd1/theories/mktd1_reader.ML";
+use "mktd1/theories/binary_intersection.mktd1";
+# Inductive definitions: a monotone operator N on classes has a least closed class L. It is a fixed point of N, and a class P with
+# N(L n+ P) c= P contains L.
+section "Least closed classes";
+
+abbrevTerm Least := {zv | forall cv. N(cv) c= cv --> zv in cv};
+rule least_class [N(C)] (m : forall cv dv. cv c= dv --> N(cv) c= N(dv)) : exists lv. (forall zv. zv in lv <--> zv in N(lv)) /\ (forall pv. N(lv n+ pv) c= pv --> lv c= pv)
+proof
+  have a : forall cv. N(cv) c= cv --> Least c= cv proof
+    take cv; assume h;
+    parts; part;
+      take zv; assume k;
+      show by use (andE2 (fwd (compr [Least] [zv]) k)) [cv] h;
+    qed;
+  qed;
+  have b : N(Least) c= Least proof
+    parts; part;
+      take zv; assume k;
+      have c : forall cv. N(cv) c= cv --> zv in cv proof
+        take cv; assume h;
+        show by subE h (subE (m [Least, cv] (a [cv] h)) k);
+      qed;
+      show by bwd (compr [Least] [zv]) (andI (in_set k) c);
+    qed;
+  qed;
+  note d = a [N(Least)] (m [N(Least), Least] b);
+  have e : forall zv. zv in Least <--> zv in N(Least) proof
+    take zv; parts;
+    part; assume k; show by subE d k; qed;
+    part; assume k; show by subE b k; qed;
+  qed;
+  have i : forall pv. N(Least n+ pv) c= pv --> Least c= pv proof
+    take pv; assume h;
+    have j : forall xv. xv in Least n+ pv --> xv in Least /\ xv in pv proof
+      take xv; assume k; show by fwd (lem_member_of_intersection [Least, pv, xv]) k; qed;
+    have l : Least n+ pv c= Least proof parts; part; take xv; assume k; show by andE1 (j [xv] k); qed; qed;
+    have n : N(Least n+ pv) c= Least n+ pv proof
+      parts; part;
+        take xv; assume k;
+        show by bwd (lem_member_of_intersection [Least, pv, xv]) (andI (subE b (subE (m [Least n+ pv, Least] l) k)) (subE h k));
+      qed;
+    qed;
+    note q = a [Least n+ pv] n;
+    parts; part; take xv; assume k; show by andE2 (j [xv] (subE q k)); qed;
+  qed;
+  show by exI [Least] (andI e i);
+qed;

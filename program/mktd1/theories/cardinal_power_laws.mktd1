@@ -183,7 +183,7 @@ proof
     qed;
     show by function_code [X, A, x => pr1(p)((x, pr2(p)))] (andE1 s) q;
   qed;
-  have d : forall xv. xv in P(F(P(X, Y), A), Y) --> Row(xv) set proof take xv; assume m; show by in_set (andE1 (b [xv] m)); qed;
+  have d : forall p. p in P(F(P(X, Y), A), Y) --> Row(p) set proof take p; assume m; show by in_set (andE1 (b [p] m)); qed;
   obtain R where h : R class-function /\ (Dom(R) = P(F(P(X, Y), A), Y) /\ (forall xv. xv in P(F(P(X, Y), A), Y) --> R(xv) = Row(xv))) by class_function [P(F(P(X, Y), A), Y), p => Row(p)] d;
   have c : forall f y. f in F(P(X, Y), A) --> y in Y --> R((f, y)) in F(X, A) /\ (forall xv. xv in X --> R((f, y))(xv) = f((xv, y))) proof
     take f y; assume m n;
