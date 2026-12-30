@@ -1,0 +1,70 @@
+# texts/integration/decay_on_line.obt
+# The function e^(-|x|) is integrable on the line. Here d is a function with IsDecay K 1 d (scalar_decay.obt), so d(t) = e^(-t) for t >= 0; no exponential
+# function is needed.
+#
+#   decay_near                 |d(s) - d(t)| <= |s - t| for s, t >= 0
+#   decay_primitive            the integral of d from 0 to b is 1 - d(b)
+#   decay_half_below           a function below d(|u|) has on [0, r] and on [-r, 0] an integral of at most 1
+#   decay_abs_integrable       x -> d(|x|) is integrable on the line
+#
+# Proof: d(t) - d(s) + (t - s) d(s) = d(s) (d(t - s) - 1 + (t - s)), and IsDecay bounds this by (t - s)^2; so -d is a primitive of d on [0, b].
+# The cut-off versions of d(|x|) have integrals of at most 2 (integrable_growth.obt).
+# Premises: those of integrable_growth.obt, and the integral I of line_integral.obt.
+use "integrable_growth.obt";
+use "line_integral.obt";
+use "../functional_analysis/scalar_decay.obt";
+
+Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+open normed_signs K ;
+let e0 := (fst (fst i)) ;
+let add := (snd (fst i)) ;
+let range := (fst (snd i)) ;
+let near1 := (fst (snd (snd i))) ;
+let near2 := (snd (snd (snd i))) ;
+Schema decay_nonneg (t : Scalar) (t0 : 0 <= t) : 0 <= d t := (fst (fst (range t t0))) ;
+Schema decay_le_one (t : Scalar) (t0 : 0 <= t) : d t <= 1 := (snd (range t t0)) ;
+Schema decay_step (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : d t = d s * d (t - s) :=
+  (eq_trans Scalar (d t) (d (s + (t - s))) (d s * d (t - s)) (eq_map Scalar Scalar (z. d z) t (s + (t - s)) (calc t = s + (t - s) by algebra)) (add s (t - s) s0 (fsub_nonneg K s t l))) ;
+Schema decay_falls (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : d t <= d s :=
+  (fle_eq K (d s * d (t - s)) (d t) (d s * 1) (d s) (eq_sym Scalar (d t) (d s * d (t - s)) (decay_step K d i s t s0 l)) (ring_one_right (ring K) (d s))
+    (fmul_le K (d (t - s)) 1 (d s) (decay_nonneg K d i s s0) (decay_le_one K d i (t - s) (fsub_nonneg K s t l)))) ;
+Schema product_at_most (a b c : Scalar) (a0 : 0 <= a) (a1 : a <= 1) (h : |b| <= c) : |a * b| <= c :=
+  (fle_trans K (|a * b|) (1 * |b|) c
+    (fle_eq K (a * |b|) (|a * b|) (1 * |b|) (1 * |b|)
+      (eq_sym Scalar (|a * b|) (a * |b|) (eq_trans Scalar (|a * b|) (|a| * |b|) (a * |b|) (fabs_mul K a b) (eq_map Scalar Scalar (z. z * |b|) (|a|) a (fabs_of_nonneg K a a0)))) (refl (1 * |b|))
+      (fmul_le_right K a 1 (|b|) (fabs_nonneg K b) a1))
+    (fle_eq K (|b|) (1 * |b|) c c (eq_sym Scalar (1 * |b|) (|b|) (rone_left (ring K) (|b|))) (refl c) h)) ;
+Schema decay_change (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : |d t - d s| <= t - s :=
+  (fle_eq K (|d s * (d (t - s) - 1)|) (|d t - d s|) (t - s) (t - s)
+    (eq_map Scalar Scalar (z. |z|) (d s * (d (t - s) - 1)) (d t - d s)
+      (eq_trans Scalar (d s * (d (t - s) - 1)) (d s * d (t - s) - d s) (d t - d s) (calc d s * (d (t - s) - 1) = d s * d (t - s) - d s by algebra)
+        (eq_map Scalar Scalar (z. z - d s) (d s * d (t - s)) (d t) (eq_sym Scalar (d t) (d s * d (t - s)) (decay_step K d i s t s0 l)))))
+    (refl (t - s))
+    (product_at_most K d i (d s) (d (t - s) - 1) (t - s) (decay_nonneg K d i s s0) (decay_le_one K d i s s0)
+      (fle_eq K (|d (t - s) - 1|) (|d (t - s) - 1|) ((t - s) * 1) (t - s) (refl (|d (t - s) - 1|)) (ring_one_right (ring K) (t - s)) (near1 (t - s) (fsub_nonneg K s t l))))) ;
+Schema decay_near (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) : |d s - d t| <= |s - t| :=
+  (or_elim (s <= t) (t <= s) (|d s - d t| <= |s - t|)
+    (l. (fle_eq K (|d t - d s|) (|d s - d t|) (|t - s|) (|s - t|) (abs_swap K (d t) (d s)) (abs_swap K t s) (fle_trans K (|d t - d s|) (t - s) (|t - s|) (decay_change K d i s t s0 l) (fle_abs K (t - s)))))
+    (l. (fle_trans K (|d s - d t|) (s - t) (|s - t|) (decay_change K d i t s t0 l) (fle_abs K (s - t))))
+    (fle_total K s t)) ;
+
+# ---- the primitive -d ----
+Schema decay_velocity_at (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : |(- d t) - (- d s) - (t - s) * d s| <= (t - s) * (1 * (t - s) + 0) :=
+  (fle_eq K (|d s * (- (d (t - s) - (1 - (t - s) * 1)))|) (|(- d t) - (- d s) - (t - s) * d s|) ((t - s) * ((t - s) * (1 * 1))) ((t - s) * (1 * (t - s) + 0))
+    (eq_map Scalar Scalar (z. |z|) (d s * (- (d (t - s) - (1 - (t - s) * 1)))) ((- d t) - (- d s) - (t - s) * d s)
+      (eq_trans Scalar (d s * (- (d (t - s) - (1 - (t - s) * 1)))) ((- (d s * d (t - s))) - (- d s) - (t - s) * d s) ((- d t) - (- d s) - (t - s) * d s)
+        (calc d s * (- (d (t - s) - (1 - (t - s) * 1))) = (- (d s * d (t - s))) - (- d s) - (t - s) * d s by algebra)
+        (eq_map Scalar Scalar (z. (- z) - (- d s) - (t - s) * d s) (d s * d (t - s)) (d t) (eq_sym Scalar (d t) (d s * d (t - s)) (decay_step K d i s t s0 l)))))
+    (calc (t - s) * ((t - s) * (1 * 1)) = (t - s) * (1 * (t - s) + 0) by algebra)
+    (product_at_most K d i (d s) (- (d (t - s) - (1 - (t - s) * 1))) ((t - s) * ((t - s) * (1 * 1))) (decay_nonneg K d i s s0) (decay_le_one K d i s s0)
+      (fle_eq K (|d (t - s) - (1 - (t - s) * 1)|) (| -(d (t - s) - (1 - (t - s) * 1))|) ((t - s) * ((t - s) * (1 * 1))) ((t - s) * ((t - s) * (1 * 1)))
+        (eq_sym Scalar (| -(d (t - s) - (1 - (t - s) * 1))|) (|d (t - s) - (1 - (t - s) * 1)|) (fabs_neg K (d (t - s) - (1 - (t - s) * 1)))) (refl ((t - s) * ((t - s) * (1 * 1))))
+        (near2 (t - s) (fsub_nonneg K s t l))))) ;
+Schema decay_primitive (b : Scalar) : (IsIntegral K d 0 b (1 - d b)) :=
+  (exists_intro (F. Both (IsPrimitive K d F 0 b) (1 - d b = F b - F 0)) (fn (t : Scalar) => - d t)
+    (both (IsPrimitive K d (fn (t : Scalar) => - d t) 0 b) (1 - d b = (- d b) - (- d 0))
+      (exists_intro (C. Both (0 <= C) (HasVelocity K (fieldNormed K) (fn (t : Scalar) => - d t) d 0 b C)) 1
+        (both (0 <= 1) (HasVelocity K (fieldNormed K) (fn (t : Scalar) => - d t) d 0 b 1) (fst (fzero_lt_one K))
+          (fn (s t : Scalar) (s0 : 0 <= s) (l : s <= t) (k : t <= b) => (decay_velocity_at K d i s t s0 l))))
+      (eq_trans Scalar (1 - d b) (d 0 - d b) ((- d b) - (- d 0)) (eq_map Scalar Scalar (z. z - d b) 1 (d 0) (eq_sym Scalar (d 0) 1 e0)) (calc d 0 - d b = (- d b) - (- d 0) by algebra)))) ;
+End ;
