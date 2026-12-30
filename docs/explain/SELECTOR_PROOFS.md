@@ -87,7 +87,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
 | Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a (so also with finitely many); "u is a proof of c in T" is "u is a proof of a ⟶ c in PA" |
-| Section 4.1, the same for ZF | `set_theory_proves_consistency_scheme`, `proofs_of_set_theory` | no hypotheses; for `set_theory`, ZF with a quantifier for numbers (`program/mktds/mktds_set_theory.ML.dev.md`); see section 6 |
+| Section 4.1, the same for ZF | `set_theory_proves_consistency_scheme`, `set_theory_does_not_prove_consistency`, `proofs_of_set_theory` | hypothesis of the second: `set_theory` is consistent; for `set_theory`, ZF with a quantifier for numbers (`program/mktds/mktds_set_theory.ML.dev.md`); see section 6 |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
 | the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_instances`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
@@ -132,8 +132,8 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 The selector of Section 3 (plan: `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, and with them
 {¬ x:□⊥} for PA.
 
-ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That `set_theory` does not prove its consistency as one formula is not shown
-yet (`docs/want/plans/PLAN_18_CODED_ZF.md`, step 5). Other extensions of PA with infinitely many axioms, such as the union of the tower, are not shown to prove
+ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
+Other extensions of PA with infinitely many axioms, such as the union of the tower, are not shown to prove
 their own schemes: the proof predicate must say what the axioms are.
 
 MKTDS as a coded theory: that a formula of it says "is provable in MKTDS" and satisfies the conditions of Hilbert, Bernays and Löb, as

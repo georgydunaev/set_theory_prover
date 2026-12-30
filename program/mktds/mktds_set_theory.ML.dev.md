@@ -1,4 +1,4 @@
-# program/mktds/mktds_set_theory.ML, mktds_added_axioms.ML, mktds_extension_derivations.ML, mktds_extension_set_proofs.ML, mktds_set_provability.ML
+# program/mktds/mktds_set_theory.ML, mktds_added_axioms.ML, mktds_extension_derivations.ML, mktds_extension_set_proofs.ML, mktds_set_provability.ML, mktds_set_consistency.ML
 
 ZF as a coded theory that proves its own consistency scheme: the ZF part of item 6 of issue #39. Plan, with the choice between ways to code ZF: `docs/want/plans/PLAN_18_CODED_ZF.md`.
 
@@ -32,3 +32,9 @@ the numeral of n_". The proof is one of PA, found in a complete extension of PA 
 
 `[WHY]` No use of `consistency_scheme_provable`, the general theorem behind the scheme of PA: it asks for a provability operator, and the two cases need less.
 `MKTDSExtensionDerivations` turns a derivation with hypotheses into a theorem about provability in the extension, by combinators; the older files do such steps one by one.
+
+## Not as one formula
+
+`set_theory_does_not_prove_consistency`. `[WHY]` No fixed points and no conditions of Löb for "provable in `set_theory`": a proof in `set_theory` that falsity is not provable there uses one
+conjunction k of axioms. PA proves that falsity is provable in `set_theory` if it is provable from k (`consistency_of_assumption`). So PA with the one axiom k proves its own
+consistency, and `extension_does_not_prove_consistency` applies.

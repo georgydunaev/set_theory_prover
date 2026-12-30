@@ -134,6 +134,7 @@ ROLES = {
     "mktds/mktds_extension_derivations.ML": ("library", "MKTDS propositional derivations inside a complete extension of PA"),
     "mktds/mktds_extension_set_proofs.ML": ("library", "MKTDS provability in ZF with numbers, inside a complete extension of PA"),
     "mktds/mktds_set_provability.ML": ("library", "MKTDS ZF with numbers proves its own consistency scheme"),
+    "mktds/mktds_set_consistency.ML": ("library", "MKTDS ZF with numbers does not prove its consistency as one formula"),
     "mktds/mktds_provability_conditions.ML": ("library", "MKTDS PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA"),
     "mktds/mktds_open_provability.ML": ("library", "MKTDS a provability operator of PA that keeps a free variable"),
     "mktds/mktds_consistency_selector.ML": ("library", "MKTDS isProofFormula for PA, its consistency scheme, and a selector for it as a formula"),

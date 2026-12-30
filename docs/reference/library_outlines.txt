@@ -494,6 +494,8 @@ mktds/mktds_operator_with_axiom | Provability from one more axiom
 "c is provable from a" says that a ⟶ c is provable. If b is a provability operator of d with fixed points, this is one of d with the axiom a.
 mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
+mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
+If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability

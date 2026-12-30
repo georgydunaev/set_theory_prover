@@ -12,6 +12,7 @@ use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_contentual_proofs.ML";
 use "mktds/mktds_added_axioms.ML";
 use "mktds/mktds_set_provability.ML";
+use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
@@ -172,6 +173,8 @@ struct
             MKTDSSetProvability.proofs_of_set_theory),
            ("set_theory_proves_consistency_scheme", "set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
             MKTDSSetProvability.set_theory_proves_consistency_scheme),
+           ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
+            MKTDSSetConsistency.set_theory_does_not_prove_consistency),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),

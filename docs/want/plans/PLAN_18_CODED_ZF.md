@@ -34,5 +34,4 @@ said about lists.
 3. Done: 20 more rules in `mktds_judgements.ML`, for the axioms for sets, their conjunctions, and proofs from them. `[WHY]` Not a general theorem for each class z that PA recognises:
    what "recognises" asks for is what the rules give, so only their kinds of judgement could satisfy it.
 4. Done (`mktds_set_provability.ML`): `set_theory` proves for each x that "x is no proof of ⊥ from the axioms of `set_theory`" is provable in it.
-5. It does not prove its consistency as one formula, if it is consistent. This needs the conditions of Löb for "provable in `set_theory`", and that each theorem which is a tree has a
-   proof which is a tree (`mktds_tree_proofs.ML` has this for PA).
+5. Done (`mktds_set_consistency.ML`): it does not prove its consistency as one formula, if it is consistent.
