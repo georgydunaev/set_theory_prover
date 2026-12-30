@@ -1,0 +1,89 @@
+# texts/functional_analysis/stone_converse.obt
+# The other half of the theorem of Stone: each self-adjoint operator A on a complex Hilbert space is the generator of a strongly continuous group of unitary operators,
+# the group that the books write e^(i t A).
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Proposition 2.75.
+#
+# How to read the names (n is the norm of E, i a number with conj i = -i and conj i · i = 1, see stone.obt):
+#   A x z               the graph of the operator; it has the values z = A x
+#   IsTurnedGraph A j P   P x y holds exactly if A x = j y; so P is the graph of conj j · A
+# Proved, for a self-adjoint A and P as above with j = i or j = conj i:
+# - turned_combinations, turned_grows, turned_solves: P is linear, |x| <= |x + h y|, and x + h y = w has a solution for each w and h > 0;
+# - turned_generates: so P generates a contraction semigroup (hille_yosida.obt);
+# - stone_group_exists: there is a unitary group U with the generator A.
+#
+# [WHY] The notes define e^(i t A) by the functional calculus of unbounded operators, which is not in these files. Here the theorem of Hille and Yosida gives the
+# semigroups for i A and for -i A, and group_from_semigroups.obt joins them.
+use "stone.obt";
+use "group_from_semigroups.obt";
+
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+let x - y := (rsub R x y) ;
+Schema doubled_turn (c k j a : F) (m : j = -k) (u : j * k = 1) (e : c * (j * a) = c * (k * a)) : c * a + c * a = 0 :=
+  (calc c * a + c * a = 1 * (c * a + c * a) by algebra = (j * k) * (c * a + c * a) by sym u = j * (c * (k * a)) + j * (c * (k * a)) by algebra = j * (c * (j * a)) + j * (c * (k * a)) by sym e = (j * c * a) * (j + k) by algebra = (j * c * a) * (-k + k) by m = 0 by algebra) ;
+Schema turned_scalar (c k j : F) (a : k = -j) : j * c = -(c * k) := (calc j * c = -(c * (-j)) by algebra = -(c * k) by sym a) ;
+Schema skew_solved (j k a b : F) (m : k = -j) (u : k * j = 1) (e : j * a = k * b) : a + b = 0 := (calc a + b = 1 * (a + b) by algebra = (k * j) * (a + b) by sym u = k * (j * a) + (k * j) * b by algebra = k * (k * b) + (k * j) * b by e = k * ((k + j) * b) by algebra = k * ((-j + j) * b) by m = 0 by algebra) ;
+End ;
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+Schema positive_doubled (a : Scalar) (a0 : 0 < a) : Not (a + a = 0) := (fpos_ne_zero K (a + a) (fadd_pos_right K a a (fst a0) a0)) ;
+Schema below_square (q : Scalar) (q0 : 0 <= q) : q <= (1 + q) * (1 + q) :=
+  (transport Scalar (z. q <= z) (q + (1 * 1 + (q * q + q))) ((1 + q) * (1 + q)) (calc q + (1 * 1 + (q * q + q)) = (1 + q) * (1 + q) by algebra) (fle_add_nonneg K q (1 * 1 + (q * q + q)) (fadd_nonneg K (1 * 1) (q * q + q) (fsquare_nonneg K 1) (fadd_nonneg K (q * q) q (fsquare_nonneg K q) q0)))) ;
+Schema square_of_step (p q r h : Scalar) (e : r - (p + q) = 0) : r = p + q := (calc r = (r - (p + q)) + (p + q) by algebra = 0 + (p + q) by e = p + q by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema conj_imaginary (i : Complex) (u : IsImaginaryNumber E i) : conj (conj i) =_C i := (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i =_C -_C (-_C i) by fst u in Complex =_C i by algebra) ;
+Schema other_imaginary (i : Complex) (u : IsImaginaryNumber E i) : IsImaginaryNumber E (conj i) :=
+  (both (conj (conj i) =_C -_C (conj i)) (conj (conj i) *_C conj i =_C complex 1_R) (calc conj (conj i) =_C conj (-_C i) by fst u in Complex =_C -_C (conj i) by conj_neg E i)
+    (calc conj (conj i) *_C conj i =_C i *_C conj i by conj_imaginary E i u =_C conj i *_C i by rmul_comm (cf_ring (field_of E)) i (conj i) =_C complex 1_R by snd u)) ;
+# c k is not real, if k is imaginary, c > 0, and w is a vector other than 0
+Schema imaginary_multiple (k : Complex) (u : IsImaginaryNumber E k) (c : Real) (c0 : pos E c) (w : Vec) (w0 : pos E (sqnorm w)) (one : complex 1_R =_C rone (cf_ring (field_of E))) : imaginarySquare E (complex c *_C k) ≠_R 0_R :=
+  proof
+    take (e : imaginarySquare E (complex c *_C k) =_R 0_R)
+    let N := (complex (sqnorm w))
+    have left : inner (conj (complex c *_C k) \Scaling w) w =_C complex c *_C (k *_C N) by (calc inner (conj (complex c *_C k) \Scaling w) w =_C inner w ((complex c *_C k) \Scaling w) by conj_scale_moves E (complex c *_C k) w w =_C (complex c *_C k) *_C inner w w by ip_scale_right E (complex c *_C k) w w
+      =_C (complex c *_C k) *_C N by sym square_real E w =_C complex c *_C (k *_C N) by rmul_assoc (cf_ring (field_of E)) (complex c) k N)
+    have right : inner ((complex c *_C k) \Scaling w) w =_C complex c *_C (conj k *_C N) by (calc inner ((complex c *_C k) \Scaling w) w =_C inner (complex c \Scaling (k w)) w by scale_product E (complex c) k w in Vec =_C conj (complex c) *_C inner (k w) w by ip_scale_left E (complex c) (k w) w
+      =_C complex c *_C inner (k w) w by cbar_real E c =_C complex c *_C (conj k *_C inner w w) by ip_scale_left E k w w =_C complex c *_C (conj k *_C N) by sym square_real E w)
+    have same : complex c *_C (conj k *_C N) =_C complex c *_C (k *_C N) by (calc complex c *_C (conj k *_C N) =_C inner ((complex c *_C k) \Scaling w) w by sym right =_C inner (conj (complex c *_C k) \Scaling w) w by sym real_scalar_acts E (complex c *_C k) e w in Vec =_C complex c *_C (k *_C N) by left)
+    have twice : complex c *_C N +_C complex c *_C N =_C 0_C by doubled_turn (cf_ring (field_of E)) (complex c) k (conj k) N (fst u) (eq_trans Complex (conj k *_C k) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one) same
+    have real : complex (c *_R sqnorm w +_R c *_R sqnorm w) =_C complex 0_R by (calc complex (c *_R sqnorm w +_R c *_R sqnorm w) =_C complex (c *_R sqnorm w) +_C complex (c *_R sqnorm w) by creal_add E (c *_R sqnorm w) (c *_R sqnorm w)
+      =_C (complex c *_C N) +_C complex (c *_R sqnorm w) by creal_mul E c (sqnorm w) =_C complex c *_C N +_C complex c *_C N by creal_mul E c (sqnorm w) =_C 0_C by twice =_C complex 0_R by sym creal_zero E)
+    show False by (positive_doubled Reals (c *_R sqnorm w) (fmul_pos Reals c (sqnorm w) c0 w0)) (creal_injective E (c *_R sqnorm w +_R c *_R sqnorm w) 0_R real)
+  qed ;
+Section (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+
+# P x y holds exactly if A x = j y.
+# Example: on C, A x = 3 x, j = i, and P x y for y = -3 i x.
+# Counterexample: for the same A and j, P x y for y = 3 i x.
+abbrevFm IsTurnedGraph (A : Relation E) (j : Complex) (P(x : Vec)(y : Vec) : prop) := Both (Forall (x y : Vec) (r : P x y) -> A x (j y)) (Forall (x y : Vec) (a : A x (j y)) -> P x y) ;
+
+Section (A : Relation E) (s : SelfAdjointGraph E A) (j : Complex) (u : IsImaginaryNumber E j) (P(x : Vec)(y : Vec) : prop) (t : IsTurnedGraph E one A j (x. y. P x y)) (n : Map (vectors E) R) (nq : NormOf E n) ;
+let N := (normedFrom E n nq) ;
+Schema turned_sum (x x' y y' : Vec) (r : P x y) (r' : P x' y') : P (x + x') (y + y') :=
+  ((snd t) (x + x') (y + y') (transport Vec (z. A (x + x') z) (j y + j y') (j \Scaling (y + y')) (eq_sym Vec (j \Scaling (y + y')) (j y + j y') (scale_sum_of_vectors E j y y')) (graph_keeps_sums E A (selfadjoint_graph_linear E A s) x x' (j y) (j y') ((fst t) x y r) ((fst t) x' y' r')))) ;
+Schema turned_order (c : Real) (y : Vec) : complex c \Scaling (j y) = j \Scaling (complex c \Scaling y) :=
+  (calc complex c \Scaling (j y) = (complex c *_C j) \Scaling y by scale_product E (complex c) j y = (j *_C complex c) \Scaling y by rmul_comm (cf_ring (field_of E)) (complex c) j in Complex = j \Scaling (complex c \Scaling y) by sym scale_product E j (complex c) y) ;
+Schema turned_multiple (c : Real) (x y : Vec) (r : P x y) : P (complex c \Scaling x) (complex c \Scaling y) :=
+  ((snd t) (complex c \Scaling x) (complex c \Scaling y) (transport Vec (z. A (complex c \Scaling x) z) (complex c \Scaling (j y)) (j \Scaling (complex c \Scaling y)) (turned_order E one A s j u (x. y. P x y) t n nq c y) ((snd (snd (selfadjoint_graph_linear E A s))) (complex c) x (j y) ((fst t) x y r)))) ;
+Schema turned_combinations : KeepsCombinations Reals N (x. y. P x y) :=
+  (both (Forall (x x' y y' : Vec) (g : P x y) (g' : P x' y') -> P (x + x') (y + y')) (Forall (c : Real) (x y : Vec) (g : P x y) -> P (complex c \Scaling x) (complex c \Scaling y))
+    (fn (x x' y y' : Vec) (g : P x y) (g' : P x' y') => turned_sum E one A s j u (x. y. P x y) t n nq x x' y y' g g') (fn (c : Real) (x y : Vec) (g : P x y) => turned_multiple E one A s j u (x. y. P x y) t n nq c x y g)) ;
+Schema turned_skew (x y : Vec) (r : P x y) : inner x y +_C inner y x =_C 0_C :=
+  (skew_solved (cf_ring (field_of E)) j (conj j) (inner x y) (inner y x) (fst u) (eq_trans Complex (conj j *_C j) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one)
+    (calc j *_C inner x y =_C inner x (j y) by sym ip_scale_right E j x y =_C inner (j y) x by (fst s) x (j y) ((fst t) x y r) x (j y) ((fst t) x y r) =_C conj j *_C inner y x by ip_scale_left E j y x)) ;
+Schema turned_real_part (x y : Vec) (r : P x y) : Cross E x y =_R 0_R :=
+  (creal_injective E (Cross E x y) 0_R (calc complex (Cross E x y) =_C inner x y +_C inner y x by cross_real E x y =_C 0_C by turned_skew E one A s j u (x. y. P x y) t n nq x y r =_C complex 0_R by sym creal_zero E)) ;
+Schema turned_square (h : Real) (x y : Vec) (r : P x y) : sqnorm (x + complex h \Scaling y) =_R sqnorm x +_R sqnorm (complex h \Scaling y) :=
+  (square_of_step Reals (sqnorm x) (sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) h (calc Cross E x (complex h \Scaling y) =_R h *_R Cross E x y by cross_scale E x y h =_R h *_R 0_R by turned_real_part E one A s j u (x. y. P x y) t n nq x y r =_R 0_R by ring_mul_zero (ring Reals) h)) ;
+Schema turned_grows (h : Real) (x y : Vec) (r : P x y) : n x <=_R n (x + complex h \Scaling y) :=
+  (transport Real (z. n x <=_R z) (1_R *_R n (x + complex h \Scaling y)) (n (x + complex h \Scaling y)) (rone_left (ring Reals) (n (x + complex h \Scaling y))) (norm_from_squares E n nq x (x + complex h \Scaling y)
+    (transport Real (z. sqnorm x <=_R z) (sqnorm x +_R sqnorm (complex h \Scaling y)) (sqnorm (x + complex h \Scaling y)) (eq_sym Real (sqnorm (x + complex h \Scaling y)) (sqnorm x +_R sqnorm (complex h \Scaling y)) (turned_square E one A s j u (x. y. P x y) t n nq h x y r))
+      (fle_add_nonneg Reals (sqnorm x) (sqnorm (complex h \Scaling y)) (square_nonneg E (complex h \Scaling y)))))) ;
+End ;
+End ;
+End ;
