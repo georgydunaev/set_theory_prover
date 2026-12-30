@@ -53,10 +53,10 @@ class LibraryOutlines(unittest.TestCase):
             one, two = [made.page(library) for library in made.libraries]
         self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("scaled", "1.3"), ("gzero", "1.4"), ("twice", "1.5"), ("again", "2.1")])
         self.assertIn(library_outlines.REST + " (1)", one)
-        self.assertIn("# Said of the file.", one)
+        self.assertIn('# Said of the file.', one)
         self.assertNotIn("Not on the page", one)
         self.assertIn('  <span class="ol-comment"># the same element</span>', one)
-        said = [one.index(text) for text in ("# the same element", ' := ', "# Example: x and x,", "# for each x.", "# Counterexample: 0 and 1.")]
+        said = [one.index(text) for text in ('# the same element', ' := ', '# Example: x and x,', '# for each x.', '# Counterexample: 0 and 1.')]
         self.assertEqual(said, sorted(said), "the examples stand after the statement")
         self.assertIn('<a class="ol-name" href="../texts/base/pairs.html#L13">same</a>', one)
         self.assertIn('  <span class="ol-comment"># defining law: <a href="#same">same</a></span>\n', one)
@@ -89,7 +89,7 @@ class LibraryOutlines(unittest.TestCase):
             made = library_outlines.MktdsOutline(spec, folder, rows)
             page = made.page(made.libraries[0])
         self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', page), [("by_axiom", "1.1"), ("axiom_lemma", "1.2"), ("graph", "2.1"), ("code_eq", "2.2")])
-        for text in ('code_const("=")', "# Said of the file.", "# what it means", library_outlines.REST + " (2)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
+        for text in ('code_const("=")', '# Said of the file.', '# what it means', library_outlines.REST + " (2)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
                      '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
                      '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. '):
             self.assertIn(text, page)

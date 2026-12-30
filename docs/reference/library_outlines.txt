@@ -282,6 +282,8 @@ functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adj
 functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
+functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
+functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator
@@ -433,6 +435,7 @@ differential_geometry/second_variation | The second variation of the energy
 differential_geometry/pushed_curve | A curve pushed in one direction
 differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/distance_topology | The distance and the open sets
+differential_geometry/broken_critical | Critical curves with corners
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
@@ -446,6 +449,7 @@ differential_geometry/first_step | The first step of a shortest geodesic
 differential_geometry/endless_geodesics | Geodesics for all times
 differential_geometry/no_corner | A shortest curve has no corner
 differential_geometry/shortest_geodesic | A shortest geodesic between two points
+differential_geometry/least_energy | Curves of least energy
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
