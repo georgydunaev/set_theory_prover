@@ -292,3 +292,188 @@ Schema slopes_cancel (J : (Pi (i : Nat) -> Scalar))
     (pushed_pieces em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr psi w sp jz)) ;
 
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema neg_one_zero (x : Scalar) (h : (-1) * x = 0) : x = 0 :=
+  (neg_zero_is K x (eq_trans Scalar (-x) ((-1) * x) 0 (calc -x = (-1) * x by algebra) h)) ;
+Schema minus_from_zeros (x y z : Scalar) (e : x = 0) (e' : y = 0) : (-1) * z = x - y - z :=
+  (eq_trans Scalar ((-1) * z) (0 - 0 - z) (x - y - z) (calc (-1) * z = 0 - 0 - z by algebra)
+    (eq_sym Scalar (x - y - z) (0 - 0 - z) (eq_map2 Scalar Scalar Scalar (a. b. a - b - z) x 0 y 0 e e'))) ;
+# a vector whose product with each vector is 0 is 0
+Schema separated_zero (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
+    (x : Vec E) (i : W x) (v : Vec E) (h : (Forall (w : Vec E) -> ((g x) w) v = 0)) : v =_E 0_E :=
+  ((((((snd (snd (fst lc))) x) i) v) 0_E)
+    (fn (w : Vec E) =>
+      (eq_trans Scalar (((g x) v) w) 0 (((g x) 0_E) w) (eq_trans Scalar (((g x) v) w) (((g x) w) v) 0 (((((fst (snd (fst lc))) x) i) v) w) (h w))
+        (eq_sym Scalar (((g x) 0_E) w) 0 (product_zero_left K E W g G lc x i 0_E w (refl 0_E)))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- a tame function that is 0 between a and b is 0 at a and at b ----
+Schema small_is_zero (x N : Scalar) (N0 : 0 <= N) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |x| <= N * e)) : x = 0 :=
+  (or_elim (|x| <= 0) (0 < |x|) (x = 0) (l. fabs_definite K x (fle_antisym K (|x|) 0 l (fabs_nonneg K x)))
+    (l. (false_elim (x = 0)
+        (flt_not_le K (0 + (|x| - 0) * inv (N + 1) * N) (|x|) (snd (small_share K (|x|) 0 N N0 l))
+          (fle_eq K (|x|) (|x|) (N * ((|x| - 0) * inv (N + 1))) (0 + (|x| - 0) * inv (N + 1) * N) (refl (|x|))
+            (calc N * ((|x| - 0) * inv (N + 1)) = 0 + (|x| - 0) * inv (N + 1) * N by algebra)
+            ((h ((|x| - 0) * inv (N + 1))) (fst (small_share K (|x|) 0 N N0 l)))))))
+    (fle_or_lt K (|x|) 0)) ;
+Schema short_step (a b e : Scalar) (ab : a < b) (e0 : 0 < e) : (Exists (h : Scalar) * Both (0 < h) (Both (h <= e) (h < b - a))) :=
+  (exists_elim (c. x. (exists_intro (h. Both (0 < h) (Both (h <= e) (h < b - a))) (half * c)
+        (both (0 < half * c) (Both (half * c <= e) (half * c < b - a)) (fhalf_of_pos K c (fst x))
+          (both (half * c <= e) (half * c < b - a) (fle_trans K (half * c) c e (fst (fhalf_less K c (fst x))) (fst (snd x)))
+            (flt_le_trans K (half * c) c (b - a) (fhalf_less K c (fst x)) (snd (snd x)))))))
+    (smaller_above K e (b - a) 0 e0 (fsub_pos K a b ab))) ;
+Schema tame_ends_zero (f : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsTameFunction K f a b)
+    (z : (Forall (t : Scalar) (i : a < t) (j : t < b) -> f t = 0)) : Both (f a = 0) (f b = 0) :=
+  (exists_elim (M. x1. (exists_elim (N. x.
+        (both (f a = 0) (f b = 0)
+          (small_is_zero em K (f a) N (snd (fst x))
+            (fn (e : Scalar) (e0 : 0 < e) =>
+              (exists_elim (h. y.
+                  (fle_trans K (|f a|) (N * h) (N * e)
+                    (fle_eq K (|f (a + h) - f a|) (|f a|) (N * (a + h - a)) (N * h)
+                      (eq_trans Scalar (|f (a + h) - f a|) (| -(f a)|) (|f a|)
+                        (eq_map Scalar Scalar (z. |z|) (f (a + h) - f a) (-(f a))
+                          (eq_trans Scalar (f (a + h) - f a) (0 - f a) (-(f a))
+                            (eq_map Scalar Scalar (z. z - f a) (f (a + h)) 0
+                              ((z (a + h))
+                                (flt_eq K (a + 0) a (a + h) (a + h) (calc a + 0 = a by algebra) (refl (a + h)) (flt_add_left K 0 h a (fst y)))
+                                (flt_eq K (a + h) (a + h) (a + (b - a)) b (refl (a + h)) (calc a + (b - a) = b by algebra) (flt_add_left K h (b - a) a (snd (snd y))))))
+                            (calc 0 - f a = -(f a) by algebra)))
+                        (fabs_neg K (f a)))
+                      (calc N * (a + h - a) = N * h by algebra)
+                      ((((((snd (snd x)) a) (a + h)) (fle_refl K a))
+                        (fle_eq K (a + 0) a (a + h) (a + h) (calc a + 0 = a by algebra) (refl (a + h)) (fst (flt_add_left K 0 h a (fst y)))))
+                        (fle_eq K (a + h) (a + h) (a + (b - a)) b (refl (a + h)) (calc a + (b - a) = b by algebra) (fst (flt_add_left K h (b - a) a (snd (snd y)))))))
+                    (fmul_le K h e N (snd (fst x)) (fst (snd y)))))
+                (short_step em K a b e ab e0))))
+          (small_is_zero em K (f b) N (snd (fst x))
+            (fn (e : Scalar) (e0 : 0 < e) =>
+              (exists_elim (h. y.
+                  (fle_trans K (|f b|) (N * h) (N * e)
+                    (fle_eq K (|f b - f (b - h)|) (|f b|) (N * (b - (b - h))) (N * h)
+                      (eq_map Scalar Scalar (z. |z|) (f b - f (b - h)) (f b)
+                        (eq_trans Scalar (f b - f (b - h)) (f b - 0) (f b)
+                          (eq_map Scalar Scalar (z. f b - z) (f (b - h)) 0
+                            ((z (b - h))
+                              (flt_eq K (a - h + h) a (a - h + (b - a)) (b - h) (calc a - h + h = a by algebra)
+                                (calc a - h + (b - a) = b - h by algebra) (flt_add_left K h (b - a) (a - h) (snd (snd y))))
+                              (flt_eq K (b - h + 0) (b - h) (b - h + h) b (calc b - h + 0 = b - h by algebra) (calc b - h + h = b by algebra) (flt_add_left K 0 h (b - h) (fst y)))))
+                          (calc f b - 0 = f b by algebra)))
+                      (calc N * (b - (b - h)) = N * h by algebra)
+                      ((((((snd (snd x)) (b - h)) b)
+                        (fst (flt_eq K (a - h + h) a (a - h + (b - a)) (b - h) (calc a - h + h = a by algebra)
+                          (calc a - h + (b - a) = b - h by algebra) (flt_add_left K h (b - a) (a - h) (snd (snd y))))))
+                        (fst (flt_eq K (b - h + 0) (b - h) (b - h + h) b (calc b - h + 0 = b - h by algebra) (calc b - h + h = b by algebra) (flt_add_left K 0 h (b - h) (fst y)))))
+                        (fle_refl K b)))
+                    (fmul_le K h e N (snd (fst x)) (fst (snd y)))))
+                (short_step em K a b e ab e0))))))
+      x1)) h) ;
+Schema tame_closed_zero (f : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsTameFunction K f a b)
+    (z : (Forall (t : Scalar) (i : a < t) (j : t < b) -> f t = 0)) (t : Scalar) (i : a <= t) (j : t <= b) : f t = 0 :=
+  (or_elim (t <= a) (a < t) (f t = 0)
+    (l. (eq_trans Scalar (f t) (f a) 0 (eq_map Scalar Scalar (z. f z) t a (fle_antisym K t a l i)) (fst (tame_ends_zero em K f a b ab h z))))
+    (l. (or_elim (b <= t) (t < b) (f t = 0)
+        (k. (eq_trans Scalar (f t) (f b) 0 (eq_map Scalar Scalar (z. f z) t b (fle_antisym K t b j k)) (snd (tame_ends_zero em K f a b ab h z))))
+        (k. (((z t) l) k)) (fle_or_lt K b t)))
+    (fle_or_lt K t a)) ;
+Schema smooth_tame_between (complete : SupremumLaw K) (H : NormedSpace K) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
+    (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau) (S : Sets Scalar) (o : IsNormOpen K (fieldNormed K) S) (f : Path K (fieldNormed K))
+    (s : IsSmooth K (fieldNormed K) (fieldNormed K) S f) (a b : Scalar) (ab : a <= b) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> S t))
+    : IsTameFunction K f a b :=
+  (tame_same K (fn (t : Scalar) => (atTime K H (fieldNormed K) tau f) ((p 0) t)) f a b ab
+    (fn (t : Scalar) (i : a <= t) (j : t <= b) => (eq_map Scalar Scalar (z. f z) (tau ((p 0) t)) t (snd (((snd r) 0) t))))
+    (smooth_tame_at em K complete H p ds dt gr (fn (x : Vec H) => S (tau x)) (times_open K H tau (snd (fst r)) S o) 0 a b ab
+      (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+        (transport Scalar (z. S z) t (tau ((p 0) t)) (eq_sym Scalar (tau ((p 0) t)) t (snd (((snd r) 0) t))) ((ins t) i j)))
+      (atTime K H (fieldNormed K) tau f) (at_time_smooth K H (fieldNormed K) tau (snd (fst r)) S (times_open K H tau (snd (fst r)) S o) f s))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : NormedSpace K) (E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
+    (O : (Pi (i : Nat) -> Sets (rel (ring K)))) (W : Sets (el (vecs E))) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (i : Nat) (x u : (rel (ring K))) -> Fun K (fieldNormed K) E))
+    (T : (Pi (i : Nat) -> (rel (ring K)))) (m : Nat)
+    (br : BrokenCurve K E O W c c1 c2 T m)
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt)
+    (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uk : UniqueChoice (rel (ring K)) (rel (ring K)))
+    (cr : IsBrokenCritical K H E W g p dt c T m) ;
+open normed_signs K ;
+
+# ---- the first variation: psi_i(t) = (t - T_i)(T_(i+1) - t) g(w, nabla c_i') ----
+Schema piece_pairing_smooth (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) : IsSmooth K (fieldNormed K) (fieldNormed K) (O i) (fn (t : Scalar) => ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) :=
+  (product_along_smooth K (fieldNormed K) E (finite_like_field K) hE (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) g (fst lc) (fn (t : Scalar) => w)
+    (accelerationOf K E G (c i) (c1 i) (c2 i)) (smooth_constant K (fieldNormed K) E (O i) w)
+    (second_smooth em K complete (fieldNormed K) E (finite_like_field K) hE (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) G hG 1 1)) ;
+Schema piece_tame (i : Nat) (l : IndexBelow i (succ m)) (f : Path K (fieldNormed K)) (s : IsSmooth K (fieldNormed K) (fieldNormed K) (O i) f)
+    : IsTameFunction K f (T i) (T (succ i)) :=
+  (smooth_tame_between em K complete H p ds dt gr sigma tau r (O i) (fst (fst (fst ((fst br) i l)))) f s (T i) (T (succ i)) (fst (fst (snd ((fst br) i l)))) (snd (snd ((fst br) i l)))) ;
+Schema test_piece_smooth (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) : IsSmooth K (fieldNormed K) (fieldNormed K) (O i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) :=
+  (test_smooth em K complete E hE (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) g G lc hG w (T i) (T (succ i))) ;
+Schema test_fields_meet (w : Vec E) : FieldsMeet K (fn (i : Nat) => (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i)))) T m :=
+  (both (Forall (i : Nat) (l : IndexBelow i m) -> (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) (T (succ i)) = (testFunction K E g G (c (succ i)) (c1 (succ i)) (c2 (succ i)) w (T (succ i)) (T (succ (succ i)))) (T (succ i)))
+    (Both ((testFunction K E g G (c zero) (c1 zero) (c2 zero) w (T zero) (T (succ zero))) (T zero) = 0) ((testFunction K E g G (c m) (c1 m) (c2 m) w (T m) (T (succ m))) (T (succ m)) = 0))
+    (fn (i : Nat) (l : IndexBelow i m) =>
+      (eq_trans Scalar ((testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) (T (succ i))) 0 ((testFunction K E g G (c (succ i)) (c1 (succ i)) (c2 (succ i)) w (T (succ i)) (T (succ (succ i)))) (T (succ i))) (test_end K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i)))
+        (eq_sym Scalar ((testFunction K E g G (c (succ i)) (c1 (succ i)) (c2 (succ i)) w (T (succ i)) (T (succ (succ i)))) (T (succ i))) 0 (test_start K E g G (c (succ i)) (c1 (succ i)) (c2 (succ i)) w (T (succ i)) (T (succ (succ i)))))))
+    (both ((testFunction K E g G (c zero) (c1 zero) (c2 zero) w (T zero) (T (succ zero))) (T zero) = 0) ((testFunction K E g G (c m) (c1 m) (c2 m) w (T m) (T (succ m))) (T (succ m)) = 0) (test_start K E g G (c zero) (c1 zero) (c2 zero) w (T zero) (T (succ zero)))
+      (test_end K E g G (c m) (c1 m) (c2 m) w (T m) (T (succ m))))) ;
+Schema test_inside_square (w : Vec E) (i : Nat) (t : Scalar) : (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t = (bump K (T i) (T (succ i))) t * (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) :=
+  (square_form K ((bump K (T i) (T (succ i))) t) (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))) ;
+Schema test_inside_nonneg (w : Vec E) (i : Nat) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) : 0 <= (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t :=
+  (fle_eq K 0 0 ((bump K (T i) (T (succ i))) t * (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))) ((insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t) (refl 0)
+    (eq_sym Scalar ((insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t) ((bump K (T i) (T (succ i))) t * (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))) (test_inside_square em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i t))
+    (fmul_nonneg K ((bump K (T i) (T (succ i))) t) (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) (bump_nonneg K (T i) (T (succ i)) t x y) (fsquare_nonneg K (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))))) ;
+Schema test_inside_tame (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) : IsTameFunction K (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) :=
+  (piece_tame em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr i l (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w)
+    (smooth_times K (fieldNormed K) (fieldNormed K) (O i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) (fn (t : Scalar) => ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) (test_piece_smooth em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l) (piece_pairing_smooth em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l))) ;
+Schema test_integrals (w : Vec E) : (Exists (J : (Pi (i : Nat) -> Scalar)) * (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) (J i))) :=
+  ((choice_below Scalar 0 (succ m)) (fn (i : Nat) (B : Scalar) => IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) B)
+    (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+      (integral_exists em K complete uc (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) (fst (fst (snd ((fst br) i l)))) (test_inside_tame em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l)))) ;
+Schema test_end_zero (w : Vec E) (i : Nat) : endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T (succ i)) = 0 :=
+  (zero_factor K ((testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) (T (succ i))) (((g ((c i) (T (succ i)))) w) (((c1 i) (T (succ i))) 1)) (test_end K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i)))) ;
+Schema test_start_zero (w : Vec E) (i : Nat) : endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T i) = 0 :=
+  (zero_factor K ((testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) (T i)) (((g ((c i) (T i))) w) (((c1 i) (T i)) 1)) (test_start K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i)))) ;
+Schema test_total_zero (w : Vec E) (J : (Pi (i : Nat) -> Scalar))
+    (q : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) (J i))) : sumOver Group (succ m) J = 0 :=
+  (neg_one_zero K (sumOver Group (succ m) J)
+    (eq_trans Scalar ((-1) * sumOver Group (succ m) J) (sumOver Group (succ m) (fn (i : Nat) => (-1) * J i)) 0
+      (eq_sym Scalar (sumOver Group (succ m) (fn (i : Nat) => (-1) * J i)) ((-1) * sumOver Group (succ m) J) (((scaled_sums K (succ m)) (-1)) J))
+      (eq_trans Scalar (sumOver Group (succ m) (fn (i : Nat) => (-1) * J i)) (sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T (succ i)) - endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T i) - J i)) 0
+        ((((equal_sums K (succ m)) (fn (i : Nat) => (-1) * J i)) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T (succ i)) - endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T i) - J i))
+          (fn (i : Nat) => (minus_from_zeros K (endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T (succ i))) (endTerm K E g (c i) (c1 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w (T i)) (J i) (test_end_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i) (test_start_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i))))
+        (slopes_cancel em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr (fn (i : Nat) => (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i)))) w (fn (i : Nat) (l : IndexBelow i (succ m)) => (test_piece_smooth em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l)) (test_fields_meet em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w) J q)))) ;
+Schema test_inside_zero (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) : (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t = 0 :=
+  (exists_elim (J. q. (((((integral_zero em K complete (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) (fst (snd ((fst br) i l))) (test_inside_tame em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l)
+            (fn (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) => (test_inside_nonneg em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i t x y))
+            (transport Scalar (z. IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) z) (J i) 0
+              ((((snd (((nonneg_terms K (succ m)) J)
+                (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+                  (integral_nonneg em K complete (insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) (T i) (T (succ i)) (fst (fst (snd ((fst br) i l)))) (fn (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) => (test_inside_nonneg em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i t x y)) (J i) ((q i) l)))))
+                (test_total_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w J q)) i) l) ((q i) l))) t) x) y)))
+    (test_integrals em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w)) ;
+Schema pairing_zero_inside (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i < t) (y : t < T (succ i)) : ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) = 0 :=
+  (fsquare_zero K (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))
+    (fmul_zero K ((bump K (T i) (T (succ i))) t) (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))
+      (fpos_ne_zero K ((bump K (T i) (T (succ i))) t) (bump_pos K (T i) (T (succ i)) t x y))
+      (eq_trans Scalar ((bump K (T i) (T (succ i))) t * (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))) ((insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t) 0
+        (eq_sym Scalar ((insideTerm K E g G (c i) (c1 i) (c2 i) (testFunction K E g G (c i) (c1 i) (c2 i) w (T i) (T (succ i))) w) t) ((bump K (T i) (T (succ i))) t * (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) * ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t))) (test_inside_square em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i t))
+        (test_inside_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l t (fst x) (fst y))))) ;
+Schema pairing_zero (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) : ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t) = 0 :=
+  (tame_closed_zero em K (fn (t : Scalar) => ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) (T i) (T (succ i)) (fst (snd ((fst br) i l)))
+    (piece_tame em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr i l (fn (t : Scalar) => ((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) (piece_pairing_smooth em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l))
+    (fn (t : Scalar) (x : T i < t) (y : t < T (succ i)) => (pairing_zero_inside em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l t x y)) t x y) ;
+Schema piece_acceleration_zero (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) : (accelerationOf K E G (c i) (c1 i) (c2 i)) t =_E 0_E :=
+  (separated_zero K E W g G lc ((c i) t) (((fst (snd (fst ((fst br) i l)))) t) ((snd (snd ((fst br) i l))) t x y)) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)
+    (fn (w : Vec E) => (pairing_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l t x y))) ;
+
+End ;
