@@ -40,5 +40,5 @@ here may stand in a file beside the one given.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
 
-Open: 4.4.23 for mixed signatures (4.4.22 is false there, so the proof of the notes fails), 5.1.17 without completeness, the compactness in 5.4.4, and the examples.
+Open: 4.4.23 for mixed signatures (4.4.22 is false there, so the proof of the notes fails), 5.1.17 without completeness, the compactness in 5.4.4, and the examples of chapters 4 and 5.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
