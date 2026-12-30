@@ -1,5 +1,5 @@
 (* program/obt/checkers/proof_words.ML: proofs as text for the checkers of this directory (format: base_checker.obt.dev.md).
-   Used by program/base/base_proof_words.ML and program/mktd3/mktd3_proof_words.ML. Untrusted: the checkers check the proofs. *)
+   Used by program/base/base_proof_words.ML, program/mktd3/mktd3_proof_words.ML and program/mktd1/mktd1a_proof_words.ML. Untrusted: the checkers check the proofs. *)
 
 structure ProofWords =
 struct
