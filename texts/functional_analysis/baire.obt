@@ -76,7 +76,7 @@ abbrevFm BallStep (X : type) (d : (Pi (x y : X) -> Scalar)) (U : (Pi (x : X) -> 
     (Both (0 < snd q)
       (Both (snd q <= eighthOf K * snd p)
         (Forall (z : X) (n : (d (fst q)) z <= snd q) -> Both (U z) ((d (fst p)) z <= snd p))))) ;
-Schema eighth_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <= half * r :=
+Schema eighth_multiple_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <= half * r :=
   proof
     have h : 0 <= half by fst (fhalf_pos K)
     have a : 0 <= half * r by fmul_nonneg K half r h r0
@@ -105,7 +105,7 @@ Schema ball_inside (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X d
           calc (d y) z
             <= s               by n
             <= eighthOf K * r  by sr
-            <= half * r        by eighth_below_half K r (fst r0)
+            <= half * r        by eighth_multiple_below_half K r (fst r0)
         have xz : (d x) z <= r by
           calc (d x) z
             <= (d x) y + (d y) z    by (((snd (snd m)) x) y) z
