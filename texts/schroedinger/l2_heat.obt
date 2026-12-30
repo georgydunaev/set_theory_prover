@@ -22,6 +22,9 @@ let A T := (slopeGraph Space n nq T) ;
 abbrevFm IsDirectionalHeat (U T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) :=
   (Both (Both (IsTranslationFamily Z E I rpart ipart G R a U) (IsHeatFamily (cf_reals Z) (normedFrom Space n nq) (x. y. (rpart (ip Space x y))) d J U T))
     (Both (IsSymmetricSemigroup Space n nq (A T) T) (Both (SelfAdjointGraph Space (A T)) (Both (PositiveGraph Space (A T)) (DenseDomain Space (A T)))))) ;
+Schema directional_translations (U T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) (h : (IsDirectionalHeat Z E I rpart ipart G m B Q R q n nq d J a U T)) : (IsTranslationFamily Z E I rpart ipart G R a U) := (fst (fst h)) ;
+Schema directional_averages (U T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) (h : (IsDirectionalHeat Z E I rpart ipart G m B Q R q n nq d J a U T)) : (IsHeatFamily (cf_reals Z) (normedFrom Space n nq) (x. y. (rpart (ip Space x y))) d J U T) := (snd (fst h)) ;
+Schema directional_semigroup (U T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) (h : (IsDirectionalHeat Z E I rpart ipart G m B Q R q n nq d J a U T)) : (IsSymmetricSemigroup Space n nq (A T) T) := (fst (snd h)) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))

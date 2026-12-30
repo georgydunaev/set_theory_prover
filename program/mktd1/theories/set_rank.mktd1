@@ -12,223 +12,215 @@ abbrevTerm K (R x) := {z | exists y. y in x /\ z = S(R, y)};
 
 lemma lem_least_von_neumann_stage : forall x. x set --> IsRank(Least(x), x)
 proof
-  take x; assume s : x set;
-  show IsRank(Least(x), x) by use (lem_least_stage [VStageGraph, x]) (use (thm_every_set_in_von_neumann_stage [x]) s);
+  take x; assume s;
+  show by lem_least_stage [VStageGraph, x] (thm_every_set_in_von_neumann_stage [x] s);
 qed;
 
 lemma lem_set_rank_function_exists : exists R. (R class-function /\ Dom(R) = V) /\ Ranks(R)
 proof
-  obtain R where h : R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x)) by exI {exists R. R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x))} [{p | exists y. (exists a. a in ON /\ y c= (VStageGraph)(a)) /\ p = (y, Least(y))}] (lem_least_stage_function [VStageGraph]);
+  obtain R where h : R class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) --> x in Dom(R) /\ R(x) = Least(x)) by lem_least_stage_function [VStageGraph];
   have g : forall x. x set --> x in Dom(R) /\ R(x) = Least(x) proof
-    take x; assume s : x set;
-    show x in Dom(R) /\ R(x) = Least(x) by use (use (inst (andE2 h) [x]) s) (use (thm_every_set_in_von_neumann_stage [x]) s);
+    take x; assume s;
+    show by use (andE2 h) [x] s (thm_every_set_in_von_neumann_stage [x] s);
   qed;
   have l : forall x. x in Dom(R) --> x in V proof
-    take x; assume m : x in Dom(R);
-    show x in V by use (thm_set_in_universal_class [x]) (in_set m);
+    take x; assume m;
+    show by thm_set_in_universal_class [x] (in_set m);
   qed;
   have r : forall x. x in V --> x in Dom(R) proof
-    take x; assume m : x in V;
-    show x in Dom(R) by andE1 (use (inst g [x]) (in_set m));
+    take x; assume m;
+    show by andE1 (g [x] (in_set m));
   qed;
   have k : Ranks(R) proof
     take x; assume s : x set;
-    show IsRank(R(x), x) by rewrite [andE2 (use (inst g [x]) s)] (use (lem_least_von_neumann_stage [x]) s);
+    show IsRank(R(x), x) by rewrite [andE2 (g [x] s)] (lem_least_von_neumann_stage [x] s);
   qed;
-  show exists R. (R class-function /\ Dom(R) = V) /\ Ranks(R) by exI {exists R. (R class-function /\ Dom(R) = V) /\ Ranks(R)} [R] (andI (andI (andE1 h) (eqI (subI l) (subI r))) k);
+  show exists R. (R class-function /\ Dom(R) = V) /\ Ranks(R) by exI [R] (andI (andI (andE1 h) (eqI (subI l) (subI r))) k);
 qed;
 
 lemma lem_successor_of_rank_in_family : forall R x a. a in x --> S(R, a) set --> S(R, a) in K(R, x)
 proof
-  take R x a; assume m : a in x; assume s : S(R, a) set;
-  show S(R, a) in K(R, x) by bwd (compr [K(R, x)] [S(R, a)]) (andI s (exI {exists y. y in x /\ S(R, a) = S(R, y)} [a] (andI m (refl [S(R, a)]))));
+  take R x a; assume m s;
+  show by bwd (compr [K(R, x)] [S(R, a)]) (andI s (exI [a] (andI m (refl [S(R, a)]))));
 qed;
 
 lemma lem_member_of_rank_family : forall R x z. z in Union(K(R, x)) --> (exists y. y in x /\ z in S(R, y))
 proof
-  take R x z; assume m : z in Union(K(R, x));
+  take R x z; assume m;
   obtain w where p : w in K(R, x) /\ z in w by andE2 (fwd (elem def_unary_union [K(R, x)] [z]) m);
   obtain y where q : y in x /\ w = S(R, y) by andE2 (fwd (compr [K(R, x)] [w]) (andE1 p));
-  show exists y. y in x /\ z in S(R, y) by exI {exists y. y in x /\ z in S(R, y)} [y] (andI (andE1 q) (subE (eqSub1 (andE2 q)) (andE2 p)));
+  show by exI [y] (andI (andE1 q) (subE (eqSub1 (andE2 q)) (andE2 p)));
 qed;
 
 lemma lem_successor_in_ordinals : forall a. a in ON --> (a u+ {a}) in ON
 proof
-  show forall a. a in ON --> (a u+ {a}) in ON by andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive);
+  show by andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive);
 qed;
 
 # The members of the family are parts of I u+ U I, where I is the image R[x].
 lemma lem_union_of_ranks_in_ordinals : forall R x. Ranks(R) --> x set --> Union(K(R, x)) in ON
 proof
-  take R x; assume h : Ranks(R); assume s : x set;
-  note i = use (thm_set_image [R, x]) s;
-  note j = use (lem_power_set_from_tarski [R[x] u+ Union(R[x])]) (use (lem_binary_union_set [R[x], Union(R[x])]) (andI i (use (lem_union_set_from_tarski [R[x]]) i)));
+  take R x; assume h s;
+  note i = thm_set_image [R, x] s;
+  note j = lem_power_set_from_tarski [R[x] u+ Union(R[x])] (lem_binary_union_set [R[x], Union(R[x])] (andI i (lem_union_set_from_tarski [R[x]] i)));
   have p : forall z. z in K(R, x) --> z in Power(R[x] u+ Union(R[x])) /\ z in ON proof
-    take z; assume m : z in K(R, x);
+    take z; assume m;
     obtain y where q : y in x /\ z = S(R, y) by andE2 (fwd (compr [K(R, x)] [z]) m);
-    note o = andE1 (andE1 (use (inst h [y]) (in_set (andE1 q))));
+    note o = andE1 (andE1 (h [y] (in_set (andE1 q))));
     note r = bwd (elem def_relational_image [R, x] [R(y)]) (andI (in_set o) (exI {exists a. a in x /\ R(a) = R(y)} [y] (andI (andE1 q) (refl [R(y)]))));
     have t : forall w. w in z --> w in (R[x] u+ Union(R[x])) proof
-      take w; assume n : w in z;
+      take w; assume n;
       have a : w in R(y) --> w in R[x] \/ w in Union(R[x]) proof
-        assume k : w in R(y);
-        show w in R[x] \/ w in Union(R[x]) by orI2 {w in R[x]} (subE (use (thm_member_subclass_of_union [R[x], R(y)]) r) k);
+        assume k;
+        show by orI2 (subE (thm_member_subclass_of_union [R[x], R(y)] r) k);
       qed;
       have b : w = R(y) --> w in R[x] \/ w in Union(R[x]) proof
-        assume k : w = R(y);
+        assume k;
         have l : w in R[x] by rewrite [k] r;
-        show w in R[x] \/ w in Union(R[x]) by orI1 {w in Union(R[x])} l;
+        show by orI1 l;
       qed;
-      show w in (R[x] u+ Union(R[x])) by bwd (elem def_binary_union [R[x], Union(R[x])] [w]) (andI (in_set n) (orE (use (thm_successor_member_cases [R(y), w]) (subE (eqSub1 (andE2 q)) n)) a b));
+      show by bwd (elem def_binary_union [R[x], Union(R[x])] [w]) (andI (in_set n) (orE (thm_successor_member_cases [R(y), w] (subE (eqSub1 (andE2 q)) n)) a b));
     qed;
-    have v : z in ON by rewrite [andE2 q] (use (lem_successor_in_ordinals [R(y)]) o);
+    have v : z in ON by rewrite [andE2 q] (lem_successor_in_ordinals [R(y)] o);
     show z in Power(R[x] u+ Union(R[x])) /\ z in ON by andI (bwd (elem def_power_class [R[x] u+ Union(R[x])] [z]) (andI (in_set m) (subI t))) v;
   qed;
   have a : forall z. z in K(R, x) --> z in Power(R[x] u+ Union(R[x])) proof
-    take z; assume m : z in K(R, x);
-    show z in Power(R[x] u+ Union(R[x])) by andE1 (use (inst p [z]) m);
+    take z; assume m;
+    show by andE1 (p [z] m);
   qed;
   have b : forall z. z in K(R, x) --> z in ON proof
-    take z; assume m : z in K(R, x);
-    show z in ON by andE2 (use (inst p [z]) m);
+    take z; assume m;
+    show by andE2 (p [z] m);
   qed;
-  show Union(K(R, x)) in ON by use (lem_union_of_ordinal_set_in_on [K(R, x)]) (andI (use (HeredityAx [K(R, x), Power(R[x] u+ Union(R[x]))]) (andI (subI a) j)) (subI b));
+  show Union(K(R, x)) in ON by lem_union_of_ordinal_set_in_on [K(R, x)] (andI (HeredityAx [K(R, x), Power(R[x] u+ Union(R[x]))] (andI (subI a) j)) (subI b));
 qed;
 
 # For y in x, y c= VStageGraph(b) for some b in R(x), so R(y) c= b, and R(y) in R(x).
 lemma lem_rank_of_member : forall R x y. Ranks(R) --> x set --> y in x --> R(y) in R(x)
 proof
-  take R x y; assume h : Ranks(R); assume s : x set; assume m : y in x;
-  note r = use (inst h [x]) s;
-  note q = use (inst h [y]) (in_set m);
+  take R x y; assume h s m;
+  note r = h [x] s;
+  note q = h [y] (in_set m);
   note o = andE1 (andE1 r);
-  obtain b where p : b in R(x) /\ (y in Power((VStageGraph)(b)) /\ Power((VStageGraph)(b)) set) by use (use (use (lem_member_of_stage [VStageGraph, R(x), y]) thm_von_neumann_stage_graph_laws) (use (lem_member_of_ordinals_is_ordinal [R(x)]) o)) (subE (andE2 (andE1 r)) m);
-  note l = use (inst (andE2 q) [b]) (andI (subE (use (thm_on_member_subclass [R(x)]) o) (andE1 p)) (andE2 (fwd (elem def_power_class [(VStageGraph)(b)] [y]) (andE1 (andE2 p)))));
-  have c : R(x) c= R(y) --> R(y) in R(x) proof
-    assume k : R(x) c= R(y);
-    show R(y) in R(x) by botE (negE (thm_not_in_self [b]) (subE l (subE k (andE1 p))));
-  qed;
-  show R(y) in R(x) by orE (use (use (thm_ordinal_member_or_includes [R(y), R(x)]) (andE1 (andE1 q))) o) (id {R(y) in R(x)}) c;
+  obtain b where p : b in R(x) /\ (y in Power((VStageGraph)(b)) /\ Power((VStageGraph)(b)) set) by lem_member_of_stage [VStageGraph, R(x), y] thm_von_neumann_stage_graph_laws (lem_member_of_ordinals_is_ordinal [R(x)] o) (subE (andE2 (andE1 r)) m);
+  note l = use (andE2 q) [b] (andI (subE (thm_on_member_subclass [R(x)] o) (andE1 p)) (andE2 (fwd (elem def_power_class [(VStageGraph)(b)] [y]) (andE1 (andE2 p)))));
+  cases thm_ordinal_member_or_includes [R(y), R(x)] (andE1 (andE1 q)) o;
+  case h by h;
+  case k by botE (negE (thm_not_in_self [b]) (subE l (subE k (andE1 p))));
 qed;
 
 lemma lem_least_rank_satisfies_rank_laws : forall R. Ranks(R) --> SetRankLaws(R, VStageGraph)
 proof
-  take R; assume h : Ranks(R);
+  take R; assume h;
   have a : forall x. x set --> isOrdClass(R(x)) proof
-    take x; assume s : x set;
-    show isOrdClass(R(x)) by use (lem_member_of_ordinals_is_ordinal [R(x)]) (andE1 (andE1 (use (inst h [x]) s)));
+    take x; assume s;
+    show by lem_member_of_ordinals_is_ordinal [R(x)] (andE1 (andE1 (h [x] s)));
   qed;
   have b : forall x. x set --> R(x) = Union(K(R, x)) proof
-    take x; assume s : x set;
-    note o = use (use (lem_union_of_ranks_in_ordinals [R, x]) h) s;
-    note q = use (inst h [x]) s;
+    take x; assume s;
+    note o = lem_union_of_ranks_in_ordinals [R, x] h s;
+    note q = h [x] s;
     have i : forall y. y in x --> y in (VStageGraph)(Union(K(R, x))) proof
-      take y; assume m : y in x;
-      note p = andE1 (use (inst h [y]) (in_set m));
-      note t = in_set (use (lem_successor_in_ordinals [R(y)]) (andE1 p));
-      note u = subE (use (thm_member_subclass_of_union [K(R, x), S(R, y)]) (use (use (lem_successor_of_rank_in_family [R, x, y]) m) t)) (use (thm_in_own_successor [R(y)]) (in_set (andE1 p)));
-      show y in (VStageGraph)(Union(K(R, x))) by use (use (use (use (use (lem_member_of_stage_function [VStageGraph, Union(K(R, x)), R(y), y]) lem_von_neumann_stage_graph_function) o) u) (in_set m)) (andE2 p);
+      take y; assume m;
+      note p = andE1 (h [y] (in_set m));
+      note t = in_set (lem_successor_in_ordinals [R(y)] (andE1 p));
+      note u = subE (thm_member_subclass_of_union [K(R, x), S(R, y)] (lem_successor_of_rank_in_family [R, x, y] m t)) (thm_in_own_successor [R(y)] (in_set (andE1 p)));
+      show by lem_member_of_stage_function [VStageGraph, Union(K(R, x)), R(y), y] lem_von_neumann_stage_graph_function o u (in_set m) (andE2 p);
     qed;
     have j : forall z. z in Union(K(R, x)) --> z in R(x) proof
-      take z; assume m : z in Union(K(R, x));
-      obtain y where p : y in x /\ z in S(R, y) by use (lem_member_of_rank_family [R, x, z]) m;
-      note r = use (use (use (lem_rank_of_member [R, x, y]) h) s) (andE1 p);
-      have l : z in R(y) --> z in R(x) proof
-        assume k : z in R(y);
-        show z in R(x) by subE (use (use (lem_ordinal_member_is_subclass [R(x), R(y)]) (andE1 (andE1 q))) r) k;
-      qed;
-      have e : z = R(y) --> z in R(x) proof
-        assume k : z = R(y);
-        show z in R(x) by rewrite [k] r;
-      qed;
-      show z in R(x) by orE (use (thm_successor_member_cases [R(y), z]) (andE2 p)) l e;
+      take z; assume m;
+      obtain y where p : y in x /\ z in S(R, y) by lem_member_of_rank_family [R, x, z] m;
+      note r = lem_rank_of_member [R, x, y] h s (andE1 p);
+      cases thm_successor_member_cases [R(y), z] (andE2 p);
+      case k by subE (lem_ordinal_member_is_subclass [R(x), R(y)] (andE1 (andE1 q)) r) k;
+      case k by rewrite [k] r;
     qed;
-    show R(x) = Union(K(R, x)) by eqI (use (inst (andE2 q) [Union(K(R, x))]) (andI o (subI i))) (subI j);
+    show R(x) = Union(K(R, x)) by eqI (use (andE2 q) [Union(K(R, x))] (andI o (subI i))) (subI j);
   qed;
   have c : forall x. x set --> x in (VStageGraph)(S(R, x)) proof
-    take x; assume s : x set;
-    note p = andE1 (use (inst h [x]) s);
-    show x in (VStageGraph)(S(R, x)) by use (use (use (use (use (lem_member_of_stage_function [VStageGraph, S(R, x), R(x), x]) lem_von_neumann_stage_graph_function) (use (lem_successor_in_ordinals [R(x)]) (andE1 p))) (use (thm_in_own_successor [R(x)]) (in_set (andE1 p)))) s) (andE2 p);
+    take x; assume s;
+    note p = andE1 (h [x] s);
+    show by lem_member_of_stage_function [VStageGraph, S(R, x), R(x), x] lem_von_neumann_stage_graph_function (lem_successor_in_ordinals [R(x)] (andE1 p)) (thm_in_own_successor [R(x)] (in_set (andE1 p))) s (andE2 p);
   qed;
   show SetRankLaws(R, VStageGraph) by bwd (unfold def_set_rank_laws [R, VStageGraph]) (andI a (andI b c));
 qed;
 
 lemma lem_rank_family_inclusion : forall R F x. (forall y. y in x --> R(y) = F(y)) --> Union(K(R, x)) c= Union(K(F, x))
 proof
-  take R F x; assume h : forall y. y in x --> R(y) = F(y);
-  have s : forall z. z in Union(K(R, x)) --> z in Union(K(F, x)) proof
-    take z; assume m : z in Union(K(R, x));
+  take R F x; assume h;
+  parts;
+  part;
+    take z; assume m;
     obtain w where p : w in K(R, x) /\ z in w by andE2 (fwd (elem def_unary_union [K(R, x)] [z]) m);
     note k = fwd (compr [K(R, x)] [w]) (andE1 p);
     obtain y where q : y in x /\ w = S(R, y) by andE2 k;
-    have e : w = S(F, y) by rewrite [eqSym (use (inst h [y]) (andE1 q))] (andE2 q);
-    have n : w in K(F, x) by bwd (compr [K(F, x)] [w]) (andI (andE1 k) (exI {exists y. y in x /\ w = S(F, y)} [y] (andI (andE1 q) e)));
-    show z in Union(K(F, x)) by subE (use (thm_member_subclass_of_union [K(F, x), w]) n) (andE2 p);
+    have e : w = S(F, y) by rewrite [eqSym (h [y] (andE1 q))] (andE2 q);
+    have n : w in K(F, x) by bwd (compr [K(F, x)] [w]) (andI (andE1 k) (exI [y] (andI (andE1 q) e)));
+    show by subE (thm_member_subclass_of_union [K(F, x), w] n) (andE2 p);
   qed;
-  show Union(K(R, x)) c= Union(K(F, x)) by subI s;
 qed;
 
 lemma lem_set_rank_function_unique : forall R. (R class-function /\ Dom(R) = V) /\ SetRankLaws(R, VStageGraph) --> (forall F. F class-function /\ SetRankLaws(F, VStageGraph) --> R c= F)
 proof
-  take R; assume h : (R class-function /\ Dom(R) = V) /\ SetRankLaws(R, VStageGraph);
+  take R; assume h;
   show forall F. F class-function /\ SetRankLaws(F, VStageGraph) --> R c= F proof
-    take F; assume f : F class-function /\ SetRankLaws(F, VStageGraph);
+    take F; assume f;
     have s : forall x. x in Power({x | R(x) = F(x)}) --> x in {x | R(x) = F(x)} proof
-      take x; assume m : x in Power({x | R(x) = F(x)});
+      take x; assume m;
       note p = fwd (elem def_power_class [{x | R(x) = F(x)}] [x]) m;
       have a : forall y. y in x --> R(y) = F(y) proof
-        take y; assume n : y in x;
-        show R(y) = F(y) by andE2 (fwd (compr [{x | R(x) = F(x)}] [y]) (subE (andE2 p) n));
+        take y; assume n;
+        show by andE2 (fwd (compr [{x | R(x) = F(x)}] [y]) (subE (andE2 p) n));
       qed;
       have b : forall y. y in x --> F(y) = R(y) proof
-        take y; assume n : y in x;
-        show F(y) = R(y) by eqSym (use (inst a [y]) n);
+        take y; assume n;
+        show by eqSym (a [y] n);
       qed;
-      note l = use (inst (andE1 (andE2 (fwd (unfold def_set_rank_laws [R, VStageGraph]) (andE2 h)))) [x]) (andE1 p);
-      note r = use (inst (andE1 (andE2 (fwd (unfold def_set_rank_laws [F, VStageGraph]) (andE2 f)))) [x]) (andE1 p);
-      note e = eqI (use (lem_rank_family_inclusion [R, F, x]) a) (use (lem_rank_family_inclusion [F, R, x]) b);
+      note l = use (andE1 (andE2 (fwd (unfold def_set_rank_laws [R, VStageGraph]) (andE2 h)))) [x] (andE1 p);
+      note r = use (andE1 (andE2 (fwd (unfold def_set_rank_laws [F, VStageGraph]) (andE2 f)))) [x] (andE1 p);
+      note e = eqI (lem_rank_family_inclusion [R, F, x] a) (lem_rank_family_inclusion [F, R, x] b);
       show x in {x | R(x) = F(x)} by bwd (compr [{x | R(x) = F(x)}] [x]) (andI (in_set m) (eqTrans l (eqTrans e (eqSym r))));
     qed;
     have e : forall u. u in V --> R(u) = F(u) proof
-      take u; assume m : u in V;
-      show R(u) = F(u) by andE2 (fwd (compr [{x | R(x) = F(x)}] [u]) (subE (use (inst EpsIndAx [{x | R(x) = F(x)}]) (subI s)) m));
+      take u; assume m;
+      show by andE2 (fwd (compr [{x | R(x) = F(x)}] [u]) (subE (EpsIndAx [{x | R(x) = F(x)}] (subI s)) m));
     qed;
-    show R c= F by use (use (use (use (lem_class_function_sub [R, F, V]) (andE1 (andE1 h))) (andE1 f)) (andE2 (andE1 h))) e;
+    show R c= F by lem_class_function_sub [R, F, V] (andE1 (andE1 h)) (andE1 f) (andE2 (andE1 h)) e;
   qed;
 qed;
 
 lemma lem_set_rank_graph_function : (SetRankGraph class-function /\ Dom(SetRankGraph) = V) /\ Ranks(SetRankGraph)
 proof
   obtain H where h : (H class-function /\ Dom(H) = V) /\ Ranks(H) by lem_set_rank_function_exists;
-  note w = use (lem_least_rank_satisfies_rank_laws [H]) (andE2 h);
+  note w = lem_least_rank_satisfies_rank_laws [H] (andE2 h);
   have l : forall z. z in SetRankGraph --> z in H proof
-    take z; assume m : z in SetRankGraph;
-    show z in H by use (inst (andE2 (fwd (elem def_set_rank_graph [] [z]) m)) [H]) (andI (andE1 (andE1 h)) w);
+    take z; assume m;
+    show by use (andE2 (fwd (elem def_set_rank_graph [] [z]) m)) [H] (andI (andE1 (andE1 h)) w);
   qed;
   have r : forall z. z in H --> z in SetRankGraph proof
-    take z; assume m : z in H;
+    take z; assume m;
     have s : forall R. R class-function /\ SetRankLaws(R, VStageGraph) --> z in R proof
-      take R; assume v : R class-function /\ SetRankLaws(R, VStageGraph);
-      show z in R by subE (use (inst (use (lem_set_rank_function_unique [H]) (andI (andE1 h) w)) [R]) v) m;
+      take R; assume v;
+      show by subE (lem_set_rank_function_unique [H] (andI (andE1 h) w) [R] v) m;
     qed;
-    show z in SetRankGraph by bwd (elem def_set_rank_graph [] [z]) (andI (in_set m) s);
+    show by bwd (elem def_set_rank_graph [] [z]) (andI (in_set m) s);
   qed;
   show (SetRankGraph class-function /\ Dom(SetRankGraph) = V) /\ Ranks(SetRankGraph) by rewrite [eqI (subI l) (subI r)] h;
 qed;
 
 lemma thm_set_rank_graph_is_class_function : SetRankGraph class-function /\ Dom(SetRankGraph) = V
 proof
-  show SetRankGraph class-function /\ Dom(SetRankGraph) = V by andE1 lem_set_rank_graph_function;
+  show by andE1 lem_set_rank_graph_function;
 qed;
 
 lemma thm_set_rank_is_least_stage : Ranks(SetRankGraph)
 proof
-  show Ranks(SetRankGraph) by andE2 lem_set_rank_graph_function;
+  show by andE2 lem_set_rank_graph_function;
 qed;
 
 lemma thm_set_rank_graph_laws : SetRankLaws(SetRankGraph, VStageGraph)
 proof
-  show SetRankLaws(SetRankGraph, VStageGraph) by use (lem_least_rank_satisfies_rank_laws [SetRankGraph]) thm_set_rank_is_least_stage;
+  show by lem_least_rank_satisfies_rank_laws [SetRankGraph] thm_set_rank_is_least_stage;
 qed;
 
 subsection "The ranks of the first numerals";
@@ -236,49 +228,49 @@ abbrevTerm Q := SetRankGraph;
 
 lemma lem_set_rank_equation : forall x. x set --> (Q)(x) = Union(K(Q, x))
 proof
-  show forall x. x set --> (Q)(x) = Union(K(Q, x)) by andE1 (andE2 (fwd (unfold def_set_rank_laws [Q, VStageGraph]) thm_set_rank_graph_laws));
+  show by andE1 (andE2 (fwd (unfold def_set_rank_laws [Q, VStageGraph]) thm_set_rank_graph_laws));
 qed;
 
 lemma thm_set_rank_singleton : forall y. y set --> (Q)({y}) = S(Q, y)
 proof
   # c is not the bound variable of the family
   have g : forall c. c set --> (Q)({c}) = S(Q, c) proof
-    take c; assume s : c set;
+    take c; assume s;
     have l : forall z. z in Union(K(Q, {c})) --> z in S(Q, c) proof
-      take z; assume m : z in Union(K(Q, {c}));
-      obtain w where p : w in {c} /\ z in S(Q, w) by use (lem_member_of_rank_family [Q, {c}, z]) m;
-      show z in S(Q, c) by rewrite [andE2 (fwd (elem def_singleton [c] [w]) (andE1 p))] (andE2 p);
+      take z; assume m;
+      obtain w where p : w in {c} /\ z in S(Q, w) by lem_member_of_rank_family [Q, {c}, z] m;
+      show by rewrite [andE2 (fwd (elem def_singleton [c] [w]) (andE1 p))] (andE2 p);
     qed;
-    note o = in_set (use (lem_successor_in_ordinals [(Q)(c)]) (andE1 (andE1 (use (inst thm_set_rank_is_least_stage [c]) s))));
-    note r = use (thm_member_subclass_of_union [K(Q, {c}), S(Q, c)]) (use (use (lem_successor_of_rank_in_family [Q, {c}, c]) (bwd (elem def_singleton [c] [c]) (andI s (refl [c])))) o);
-    show (Q)({c}) = S(Q, c) by eqTrans (use (lem_set_rank_equation [{c}]) (use (thm_singleton_is_set [c]) s)) (eqI (subI l) r);
+    note o = in_set (lem_successor_in_ordinals [(Q)(c)] (andE1 (andE1 (thm_set_rank_is_least_stage [c] s))));
+    note r = thm_member_subclass_of_union [K(Q, {c}), S(Q, c)] (lem_successor_of_rank_in_family [Q, {c}, c] (bwd (elem def_singleton [c] [c]) (andI s (refl [c]))) o);
+    show by eqTrans (lem_set_rank_equation [{c}] (thm_singleton_is_set [c] s)) (eqI (subI l) r);
   qed;
-  show forall y. y set --> (Q)({y}) = S(Q, y) proof
-    take y; show y set --> (Q)({y}) = S(Q, y) by inst g [y];
+  show proof
+    take y; show by g [y];
   qed;
 qed;
 
 lemma lem_empty_set_is_set : EmptySet set
 proof
-  show EmptySet set by in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
+  show by in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
 qed;
 
 lemma thm_set_rank_emptyset : (Q)(EmptySet) = EmptySet
 proof
   have l : forall z. z in Union(K(Q, EmptySet)) --> z in EmptySet proof
-    take z; assume m : z in Union(K(Q, EmptySet));
-    obtain y where p : y in EmptySet /\ z in S(Q, y) by use (lem_member_of_rank_family [Q, EmptySet, z]) m;
-    show z in EmptySet by botE (negE (lem_empty_set_has_no_member [y]) (andE1 p));
+    take z; assume m;
+    obtain y where p : y in EmptySet /\ z in S(Q, y) by lem_member_of_rank_family [Q, EmptySet, z] m;
+    show by botE (negE (lem_empty_set_has_no_member [y]) (andE1 p));
   qed;
-  show (Q)(EmptySet) = EmptySet by eqTrans (use (lem_set_rank_equation [EmptySet]) lem_empty_set_is_set) (use (lem_subclass_of_empty_set_is_empty [Union(K(Q, EmptySet))]) (subI l));
+  show by eqTrans (lem_set_rank_equation [EmptySet] lem_empty_set_is_set) (lem_subclass_of_empty_set_is_empty [Union(K(Q, EmptySet))] (subI l));
 qed;
 
 lemma thm_set_rank_one : (Q)({EmptySet}) = (EmptySet u+ {EmptySet})
 proof
-  show (Q)({EmptySet}) = (EmptySet u+ {EmptySet}) by rewrite [eqSym thm_set_rank_emptyset] (use (thm_set_rank_singleton [EmptySet]) lem_empty_set_is_set);
+  show by rewrite [eqSym thm_set_rank_emptyset] (thm_set_rank_singleton [EmptySet] lem_empty_set_is_set);
 qed;
 
 lemma thm_set_rank_two : (Q)({{EmptySet}}) = ((EmptySet u+ {EmptySet}) u+ {EmptySet u+ {EmptySet}})
 proof
-  show (Q)({{EmptySet}}) = ((EmptySet u+ {EmptySet}) u+ {EmptySet u+ {EmptySet}}) by rewrite [eqSym thm_set_rank_one] (use (thm_set_rank_singleton [{EmptySet}]) (use (thm_singleton_is_set [EmptySet]) lem_empty_set_is_set));
+  show by rewrite [eqSym thm_set_rank_one] (thm_set_rank_singleton [{EmptySet}] (thm_singleton_is_set [EmptySet] lem_empty_set_is_set));
 qed;

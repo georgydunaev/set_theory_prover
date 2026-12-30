@@ -1,0 +1,164 @@
+theory MKTD1A;
+use "mktd1/library/ordinal_operations.ML";
+use "mktd1/library/limit_ordinals.ML";
+use "mktd1/theories/ordinal_unions.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+use "mktd1/theories/ordinal_sums.mktd1";
+use "mktd1/theories/ordinal_products.mktd1";
+use "mktd1/theories/ordinal_powers.mktd1";
+# The values of the three operations at a limit ordinal b: the union of the values at the members of b. Together with the laws
+# of zero and of the successor these are the usual recursion clauses. A value of a strictly increasing operation at a limit
+# is a limit too: each of its members lies in an earlier value, which is itself a member.
+section "Limits of sums, products and powers";
+
+lemma lem_equal_to_union : forall K T. (forall y. y in K --> y c= T) --> (forall z. z in T --> (exists y. y in K /\ z in y)) --> T = Union(K)
+proof
+  take K T; assume s e;
+  parts;
+  part;
+    take z; assume m;
+    obtain y where q : y in K /\ z in y by e [z] m;
+    show by subE (thm_member_subclass_of_union [K, y] (andE1 q)) (andE2 q);
+  qed;
+  part;
+    take z; assume m;
+    obtain y where q : y in K /\ z in y by andE2 (fwd (elem def_unary_union [K] [z]) m);
+    show by subE (s [y] (andE1 q)) (andE2 q);
+  qed;
+qed;
+
+lemma lem_limit_of_values : forall K T. T in ON --> T = Union(K) --> (forall z. forall y. z in T --> y in K --> y in T) --> isLimitOrd(T)
+proof
+  take K T; assume o e; assume s : forall z y. z in T --> y in K --> y in T;
+  have r : forall B. B in T --> B u+ {B} in T proof
+    take B; assume m;
+    obtain y where q : y in K /\ B in y by andE2 (fwd (elem def_unary_union [K] [B]) (subE (eqSub1 e) m));
+    note n = s [B, y] m (andE1 q);
+    note k = lem_ordinal_below [T, y] o n;
+    note h = lem_ordinal_below [y, B] k (andE2 q);
+    show by lem_ordinal_under_member [B u+ {B}, y, T] (andI (lem_ordinal_successor [B] h) o) (thm_ordinal_successor_subclass [B, y] (andI h k) (andE2 q)) n;
+  qed;
+  show by bwd (lem_limit_ordinal_expanded [T]) (andI (lem_member_of_ordinals_is_ordinal [T] o) r);
+qed;
+
+lemma lem_successor_in_limit : forall b c. b in ON /\ isLimitOrd(b) --> c in b --> (c in ON /\ c u+ {c} in ON) /\ (c u+ {c} in b /\ c in c u+ {c})
+proof
+  take b c; assume h m;
+  note o = lem_ordinal_below [b, c] (andE1 h) m;
+  show by andI (andI o (lem_ordinal_successor [c] o)) (andI (thm_limit_ordinal_successor [b, c] (andE2 h) m) (thm_in_own_successor [c] (in_set o)));
+qed;
+
+abbrevTerm SumValues (a b) := {y | exists c. c in b /\ y = OrdSum(a, c)};
+lemma thm_ordinal_sum_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> 0 in b --> OrdSum(a, b) = Union(SumValues(a, b))
+proof
+  take a b; assume h l p;
+  have s : forall y. y in SumValues(a, b) --> y c= OrdSum(a, b) proof
+    take y; assume m;
+    obtain c where q : c in b /\ y = OrdSum(a, c) by andE2 (fwd (compr [SumValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (lem_ordinal_member_is_subclass [OrdSum(a, b), OrdSum(a, c)] (thm_ordinal_sum_in_on [a, b] h) (lem_ordinal_sum_member_right [a, b, c] h (andE1 q)));
+  qed;
+  have v : forall d x. d in b --> x in OrdSum(a, d) --> (exists y. y in SumValues(a, b) /\ x in y) proof
+    take d x; assume m n;
+    note i = in_set (thm_ordinal_sum_in_on [a, d] (andI (andE1 h) (lem_ordinal_below [b, d] (andE2 h) m)));
+    show by exI [OrdSum(a, d)] (andI (bwd (compr [SumValues(a, b)] [OrdSum(a, d)]) (andI i (exI [d] (andI m (refl [OrdSum(a, d)]))))) n);
+  qed;
+  have e : forall z. z in OrdSum(a, b) --> (exists y. y in SumValues(a, b) /\ z in y) proof
+    take z; assume m;
+    cases fwd (thm_ordinal_sum_members [a, b] h [z]) m;
+    case q by v [0, z] p (subE (thm_ordinal_sum_contains_left [a, 0] (andI (andE1 h) lem_zero_ordinal)) q);
+    case j;
+      obtain c where q : c in b /\ z = OrdSum(a, c) by j;
+      note k = lem_successor_in_limit [b, c] (andI (andE2 h) l) (andE1 q);
+      have w : z in OrdSum(a, c u+ {c}) by rewrite [andE2 q] (lem_ordinal_sum_member_right [a, c u+ {c}, c] (andI (andE1 h) (andE2 (andE1 k))) (andE2 (andE2 k)));
+      show by v [c u+ {c}, z] (andE1 (andE2 k)) w;
+    qed;
+  qed;
+  show OrdSum(a, b) = Union(SumValues(a, b)) by lem_equal_to_union [SumValues(a, b), OrdSum(a, b)] s e;
+qed;
+
+lemma thm_ordinal_sum_is_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> 0 in b --> isLimitOrd(OrdSum(a, b))
+proof
+  take a b; assume h l p;
+  have s : forall z y. z in OrdSum(a, b) --> y in SumValues(a, b) --> y in OrdSum(a, b) proof
+    take z y; assume n m;
+    obtain c where q : c in b /\ y = OrdSum(a, c) by andE2 (fwd (compr [SumValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (lem_ordinal_sum_member_right [a, b, c] h (andE1 q));
+  qed;
+  show by lem_limit_of_values [SumValues(a, b), OrdSum(a, b)] (thm_ordinal_sum_in_on [a, b] h) (thm_ordinal_sum_limit [a, b] h l p) s;
+qed;
+
+abbrevTerm ProdValues (a b) := {y | exists c. c in b /\ y = OrdProd(a, c)};
+lemma thm_ordinal_product_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> OrdProd(a, b) = Union(ProdValues(a, b))
+proof
+  take a b; assume h l;
+  have s : forall y. y in ProdValues(a, b) --> y c= OrdProd(a, b) proof
+    take y; assume m;
+    obtain c where q : c in b /\ y = OrdProd(a, c) by andE2 (fwd (compr [ProdValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (thm_ordinal_product_right_weakly_monotone [a, c, b] (andI (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) (andE1 q))) (andE2 h)) (lem_ordinal_member_is_subclass [b, c] (andE2 h) (andE1 q)));
+  qed;
+  have v : forall d x. d in b --> x in OrdProd(a, d) --> (exists y. y in ProdValues(a, b) /\ x in y) proof
+    take d x; assume m n;
+    note i = in_set (thm_ordinal_product_in_on [a, d] (andI (andE1 h) (lem_ordinal_below [b, d] (andE2 h) m)));
+    show by exI [OrdProd(a, d)] (andI (bwd (compr [ProdValues(a, b)] [OrdProd(a, d)]) (andI i (exI [d] (andI m (refl [OrdProd(a, d)]))))) n);
+  qed;
+  have e : forall z. z in OrdProd(a, b) --> (exists y. y in ProdValues(a, b) /\ z in y) proof
+    take z; assume m;
+    obtain c where q : c in b /\ (exists v. v in a /\ z = OrdSum(OrdProd(a, c), v)) by lem_ordinal_product_split [a, b, z] h m;
+    obtain r where j : r in a /\ z = OrdSum(OrdProd(a, c), r) by andE2 q;
+    note k = lem_successor_in_limit [b, c] (andI (andE2 h) l) (andE1 q);
+    have w : z in OrdProd(a, c u+ {c}) by rewrite [andE2 j] (lem_ordinal_product_place [a, c u+ {c}, c, r] (andI (andE1 h) (andE2 (andE1 k))) (andE2 (andE2 k)) (andE1 j));
+    show by v [c u+ {c}, z] (andE1 (andE2 k)) w;
+  qed;
+  show OrdProd(a, b) = Union(ProdValues(a, b)) by lem_equal_to_union [ProdValues(a, b), OrdProd(a, b)] s e;
+qed;
+
+lemma thm_ordinal_product_is_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> isLimitOrd(OrdProd(a, b))
+proof
+  take a b; assume h l;
+  have s : forall z y. z in OrdProd(a, b) --> y in ProdValues(a, b) --> y in OrdProd(a, b) proof
+    take z y; assume n m;
+    obtain u where i : u in b /\ (exists v. v in a /\ z = OrdSum(OrdProd(a, u), v)) by lem_ordinal_product_split [a, b, z] h n;
+    obtain r where j : r in a /\ z = OrdSum(OrdProd(a, u), r) by andE2 i;
+    obtain c where q : c in b /\ y = OrdProd(a, c) by andE2 (fwd (compr [ProdValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (lem_ordinal_product_start [a, b, c] h (lem_ordinal_with_member_contains_zero [a, r] (andE1 h) (andE1 j)) (andE1 q));
+  qed;
+  show by lem_limit_of_values [ProdValues(a, b), OrdProd(a, b)] (thm_ordinal_product_in_on [a, b] h) (thm_ordinal_product_limit [a, b] h l) s;
+qed;
+
+abbrevTerm PowValues (a b) := {y | exists c. c in b /\ y = OrdPow(a, c)};
+lemma thm_ordinal_power_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> 0 in b --> OrdPow(a, b) = Union(PowValues(a, b))
+proof
+  take a b; assume h l p;
+  have s : forall y. y in PowValues(a, b) --> y c= OrdPow(a, b) proof
+    take y; assume m;
+    obtain c where q : c in b /\ y = OrdPow(a, c) by andE2 (fwd (compr [PowValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (thm_ordinal_power_right_weakly_monotone [a, c, b] (andI (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) (andE1 q))) (andE2 h)) (lem_ordinal_member_is_subclass [b, c] (andE2 h) (andE1 q)));
+  qed;
+  have v : forall d x. d in b --> x in OrdPow(a, d) --> (exists y. y in PowValues(a, b) /\ x in y) proof
+    take d x; assume m n;
+    note i = in_set (thm_ordinal_power_in_on [a, d] (andI (andE1 h) (lem_ordinal_below [b, d] (andE2 h) m)));
+    show by exI [OrdPow(a, d)] (andI (bwd (compr [PowValues(a, b)] [OrdPow(a, d)]) (andI i (exI [d] (andI m (refl [OrdPow(a, d)]))))) n);
+  qed;
+  have e : forall z. z in OrdPow(a, b) --> (exists y. y in PowValues(a, b) /\ z in y) proof
+    take z; assume m;
+    cases fwd (thm_ordinal_power_one_step [a, b] h [z]) m;
+    case q by v [0, z] p (subE (lem_ordinal_power_contains_one [a, 0] (andI (andE1 h) lem_zero_ordinal)) q);
+    case j;
+      obtain c where q : c in b /\ z in OrdProd(OrdPow(a, c), a) by j;
+      note k = lem_successor_in_limit [b, c] (andI (andE2 h) l) (andE1 q);
+      show by v [c u+ {c}, z] (andE1 (andE2 k)) (subE (lem_ordinal_power_step [a, c u+ {c}, c] (andI (andE1 h) (andE2 (andE1 k))) (andE2 (andE2 k))) (andE2 q));
+    qed;
+  qed;
+  show OrdPow(a, b) = Union(PowValues(a, b)) by lem_equal_to_union [PowValues(a, b), OrdPow(a, b)] s e;
+qed;
+
+lemma thm_ordinal_power_is_limit : forall a b. a in ON /\ b in ON --> isLimitOrd(b) --> 0 in b --> 0 u+ {0} in a --> isLimitOrd(OrdPow(a, b))
+proof
+  take a b; assume h l p g;
+  have s : forall z y. z in OrdPow(a, b) --> y in PowValues(a, b) --> y in OrdPow(a, b) proof
+    take z y; assume n m;
+    obtain c where q : c in b /\ y = OrdPow(a, c) by andE2 (fwd (compr [PowValues(a, b)] [y]) m);
+    show by rewrite [andE2 q] (lem_ordinal_power_less [a, b, c] h g (andE1 q));
+  qed;
+  show by lem_limit_of_values [PowValues(a, b), OrdPow(a, b)] (thm_ordinal_power_in_on [a, b] h) (thm_ordinal_power_limit [a, b] h l p) s;
+qed;

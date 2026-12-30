@@ -51,7 +51,29 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "set_rank": 16844,
                "dependent_products": 19708,
                "omega_cardinal": 37458,
-               "recursion_approximations": 11202 + 22173}
+               "recursion_approximations": 11202 + 22173,
+               "ordinal_sums": 17067 + 11451,
+               "ordinal_products": 9974 + 16597,
+               "ordinal_powers": 16698,
+               "ordinal_limits": 6816,
+               "alephs": 12006,
+               "class_injection_bounds": 10126,
+               "cardinal_cantor": 9380,
+               "cardinal_products": 12201,
+               "cardinal_sums": 20298,
+               "exhaustion_by_rank": 11069,
+               "cardinal_infinite_squares": 17476,
+               "cardinal_powers": 23149,
+               "cardinal_power_laws": 17448,
+               "cardinal_hausdorff": 12123,
+               "cardinal_cofinality_laws": 19580}
+# [WHY] Files that share one budget: the SML files of ordinal arithmetic had their common steps in the files on sums and products,
+# which the files on powers and limits opened, so only the four together can be compared.
+# cardinal_powers.ML had the steps on classes of functions and the inequality of Koenig, now function_classes.mktd1 and koenig_inequality.mktd1,
+# and lemmas on squares and cofinality that these files share moved to the files on squares and cofinality.
+ONE_BUDGET = [("ordinal_sums", "ordinal_products", "ordinal_powers", "ordinal_limits"),
+              ("function_classes", "cardinal_powers", "koenig_inequality", "cardinal_power_laws", "cardinal_hausdorff",
+               "cardinal_infinite_squares", "cardinal_cofinality", "cardinal_cofinality_laws")]
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 
@@ -73,6 +95,15 @@ def size(name):
         return sum(len(line) for line in f if not line.startswith(b'use "'))
 
 
+def within_budget(name, budget):
+    """The file is not longer than its budget, or the files that share a budget with it are together not longer than theirs."""
+    stem = name[: -len(".mktd1")]
+    together = next((group for group in ONE_BUDGET if stem in group), None)
+    if together:
+        return sum(size(f + ".mktd1") for f in together) <= sum(DELETED_SML.get(f, 0) for f in together)
+    return size(name) <= budget
+
+
 def rows():
     for name in sorted(os.listdir(THEORIES)):
         if name.endswith(".mktd1"):
@@ -90,6 +121,7 @@ def main():
     lines = ["GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd1_source_sizes.py",
              "The .mktd1 files of program/mktd1/theories/ and the SML library files they translate, in bytes (PLAN 12).",
              "Budget: the .mktd1 file is not longer than the SML file; for a deleted SML file, its size at the deletion.",
+             "The files " + "; ".join(", ".join(group) for group in ONE_BUDGET) + " share one budget.",
              "A shared file of general lemmas has no budget of its own; it is counted in the total, with the files citing it.", ""]
     over = []
     total_src = total_sml = 0
@@ -100,8 +132,8 @@ def main():
             continue
         total_src += src
         total_sml += sml
-        verdict = "within budget" if src <= sml else "OVER BUDGET"
-        if src > sml:
+        verdict = "OVER BUDGET" if not within_budget(name, sml) else "within budget" if src <= sml else "within a shared budget"
+        if not within_budget(name, sml):
             over.append(name)
         lines.append(f"{name:40} {src:7} of {sml:7} ({100 * src // sml:3}%)  {verdict}{note}")
     if total_sml:

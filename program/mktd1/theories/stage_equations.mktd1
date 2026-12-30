@@ -17,108 +17,108 @@ proof
   take V A b x;
   # c is not the bound variable of the family
   have g : forall c. c in A --> x in Power((W)(c)) --> Power((W)(c)) set --> x in Union(Powers(A)) proof
-    take c; assume m : c in A; assume k : x in Power((W)(c)); assume s : Power((W)(c)) set;
-    have p : Power((W)(c)) in (Powers(A)) by bwd (compr [Powers(A)] [Power((W)(c))]) (andI s (exI {exists b. b in A /\ Power((W)(c)) = Power((W)(b))} [c] (andI m (refl [Power((W)(c))]))));
-    show x in Union(Powers(A)) by bwd (elem def_unary_union [Powers(A)] [x]) (andI (in_set k) (exI {exists y. y in (Powers(A)) /\ x in y} [Power((W)(c))] (andI p k)));
+    take c; assume m k s;
+    have p : Power((W)(c)) in (Powers(A)) by bwd (compr [Powers(A)] [Power((W)(c))]) (andI s (exI [c] (andI m (refl [Power((W)(c))]))));
+    show by bwd (elem def_unary_union [Powers(A)] [x]) (andI (in_set k) (exI [Power((W)(c))] (andI p k)));
   qed;
-  show b in A --> x in Power((W)(b)) --> Power((W)(b)) set --> x in Union(Powers(A)) by inst g [b];
+  show by g [b];
 qed;
 
 lemma lem_member_of_stage : forall V A x. isVStageSequence(W) --> isOrdClass(A) --> x in (W)(A) --> exists b. b in A /\ (x in Power((W)(b)) /\ Power((W)(b)) set)
 proof
-  take V A x; assume v : isVStageSequence(W); assume o : isOrdClass(A); assume m : x in (W)(A);
-  note l = use (inst (fwd (unfold def_von_neumann_stage_laws [W]) v) [A]) o;
+  take V A x; assume v o m;
+  note l = use (fwd (unfold def_von_neumann_stage_laws [W]) v) [A] o;
   obtain y where p : y in (Powers(A)) /\ x in y by andE2 (fwd (elem def_unary_union [Powers(A)] [x]) (subE (eqSub1 l) m));
   note q = fwd (compr [Powers(A)] [y]) (andE1 p);
   obtain b where r : b in A /\ y = Power((W)(b)) by andE2 q;
   note e = eqSym (andE2 r);
   have k : x in Power((W)(b)) by rewrite [e] (andE2 p);
   have s : Power((W)(b)) set by rewrite [e] (andE1 q);
-  show exists b. b in A /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by exI {exists b. b in A /\ (x in Power((W)(b)) /\ Power((W)(b)) set)} [b] (andI (andE1 r) (andI k s));
+  show by exI [b] (andI (andE1 r) (andI k s));
 qed;
 
 lemma lem_member_of_later_stage : forall V A b x. isVStageSequence(W) --> isOrdClass(A) --> b in A --> x in Power((W)(b)) --> Power((W)(b)) set --> x in (W)(A)
 proof
-  take V A b x; assume v : isVStageSequence(W); assume o : isOrdClass(A); assume m : b in A; assume k : x in Power((W)(b)); assume s : Power((W)(b)) set;
-  note l = use (inst (fwd (unfold def_von_neumann_stage_laws [W]) v) [A]) o;
-  show x in (W)(A) by subE (eqSub2 l) (use (use (use (lem_member_of_stage_family [W, A, b, x]) m) k) s);
+  take V A b x; assume v o m k s;
+  note l = use (fwd (unfold def_von_neumann_stage_laws [W]) v) [A] o;
+  show by subE (eqSub2 l) (lem_member_of_stage_family [W, A, b, x] m k s);
 qed;
 
 lemma lem_stage_monotone : forall V B C. isVStageSequence(W) --> isOrdClass(B) --> isOrdClass(C) --> B c= C --> (W)(B) c= (W)(C)
 proof
-  take V B C; assume v : isVStageSequence(W); assume o : isOrdClass(B); assume p : isOrdClass(C); assume s : B c= C;
-  have i : forall x. x in (W)(B) --> x in (W)(C) proof
-    take x; assume m : x in (W)(B);
-    obtain d where q : d in B /\ (x in Power((W)(d)) /\ Power((W)(d)) set) by use (use (use (lem_member_of_stage [W, B, x]) v) o) m;
-    show x in (W)(C) by use (use (use (use (use (lem_member_of_later_stage [W, C, d, x]) v) p) (subE s (andE1 q))) (andE1 (andE2 q))) (andE2 (andE2 q));
+  take V B C; assume v o p s;
+  parts;
+  part;
+    take x; assume m;
+    obtain d where q : d in B /\ (x in Power((W)(d)) /\ Power((W)(d)) set) by lem_member_of_stage [W, B, x] v o m;
+    show by lem_member_of_later_stage [W, C, d, x] v p (subE s (andE1 q)) (andE1 (andE2 q)) (andE2 (andE2 q));
   qed;
-  show (W)(B) c= (W)(C) by subI i;
 qed;
 
 lemma thm_von_neumann_stage_zero : forall V. isVStageSequence(W) --> (W)(EmptySet) = EmptySet
 proof
-  take V; assume v : isVStageSequence(W);
+  take V; assume v;
   have i : forall x. x in (W)(EmptySet) --> x in EmptySet proof
-    take x; assume m : x in (W)(EmptySet);
-    obtain b where q : b in EmptySet /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by use (use (use (lem_member_of_stage [W, EmptySet, x]) v) lem_empty_set_is_ordinal) m;
-    show x in EmptySet by botE (negE (lem_empty_set_has_no_member [b]) (andE1 q));
+    take x; assume m;
+    obtain b where q : b in EmptySet /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by lem_member_of_stage [W, EmptySet, x] v lem_empty_set_is_ordinal m;
+    show by botE (negE (lem_empty_set_has_no_member [b]) (andE1 q));
   qed;
-  show (W)(EmptySet) = EmptySet by use (lem_subclass_of_empty_set_is_empty [(W)(EmptySet)]) (subI i);
+  show by lem_subclass_of_empty_set_is_empty [(W)(EmptySet)] (subI i);
 qed;
 
 lemma thm_von_neumann_stage_successor : forall V. isVStageSequence(W) --> forall A. A in ON /\ (W)(A) set --> (W)(A u+ {A}) = Power((W)(A))
 proof
-  take V; assume v : isVStageSequence(W);
+  take V; assume v;
   show forall A. A in ON /\ (W)(A) set --> (W)(A u+ {A}) = Power((W)(A)) proof
-    take A; assume h : A in ON /\ (W)(A) set;
-    note o = use (lem_member_of_ordinals_is_ordinal [A]) (andE1 h);
-    note p = use (lem_successor_of_ordinal_is_ordinal [A]) o;
-    have l : forall x. x in (W)(A u+ {A}) --> x in Power((W)(A)) proof
-      take x; assume m : x in (W)(A u+ {A});
-      obtain b where q : b in (A u+ {A}) /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by use (use (use (lem_member_of_stage [W, A u+ {A}, x]) v) p) m;
-      note i = subE (use (thm_transitive_successor_sub_power [A]) (andE1 (fwd (unfold def_ordinal_class [A]) o))) (andE1 q);
-      note c = use (lem_member_of_ordinal_is_ordinal [A u+ {A}, b]) (andI p (andE1 q));
-      note t = use (use (use (use (lem_stage_monotone [W, b, A]) v) c) o) (use (thm_power_member_subclass [A, b]) i);
-      note u = use (thm_power_member_subclass [(W)(b), x]) (andE1 (andE2 q));
+    take A; assume h;
+    note o = lem_member_of_ordinals_is_ordinal [A] (andE1 h);
+    note p = lem_successor_of_ordinal_is_ordinal [A] o;
+    parts;
+    part;
+      take x; assume m;
+      obtain b where q : b in (A u+ {A}) /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by lem_member_of_stage [W, A u+ {A}, x] v p m;
+      note i = subE (thm_transitive_successor_sub_power [A] (andE1 (fwd (unfold def_ordinal_class [A]) o))) (andE1 q);
+      note c = lem_member_of_ordinal_is_ordinal [A u+ {A}, b] (andI p (andE1 q));
+      note t = lem_stage_monotone [W, b, A] v c o (thm_power_member_subclass [A, b] i);
+      note u = thm_power_member_subclass [(W)(b), x] (andE1 (andE2 q));
       have s : forall z. z in x --> z in (W)(A) proof
-        take z; assume k : z in x;
-        show z in (W)(A) by subE t (subE u k);
+        take z; assume k;
+        show by subE t (subE u k);
       qed;
-      show x in Power((W)(A)) by bwd (elem def_power_class [(W)(A)] [x]) (andI (in_set m) (subI s));
+      show by bwd (elem def_power_class [(W)(A)] [x]) (andI (in_set m) (subI s));
     qed;
-    have r : forall x. x in Power((W)(A)) --> x in (W)(A u+ {A}) proof
-      take x; assume m : x in Power((W)(A));
-      show x in (W)(A u+ {A}) by use (use (use (use (use (lem_member_of_later_stage [W, A u+ {A}, A, x]) v) p) (use (thm_in_own_successor [A]) (in_set (andE1 h)))) m) (use (lem_power_set_from_tarski [(W)(A)]) (andE2 h));
+    part;
+      take x; assume m;
+      show by lem_member_of_later_stage [W, A u+ {A}, A, x] v p (thm_in_own_successor [A] (in_set (andE1 h))) m (lem_power_set_from_tarski [(W)(A)] (andE2 h));
     qed;
-    show (W)(A u+ {A}) = Power((W)(A)) by eqI (subI l) (subI r);
   qed;
 qed;
 
 abbrevTerm Stages (A) := {Y | exists B. B in A /\ Y = (W)(B)};
 lemma thm_von_neumann_stage_limit : forall V. isVStageSequence(W) --> forall A. isNonemptyLimitOrd(A) /\ (forall B. B in A --> (W)(B) set) --> (W)(A) = Union(Stages(A))
 proof
-  take V; assume v : isVStageSequence(W);
+  take V; assume v;
   show forall A. isNonemptyLimitOrd(A) /\ (forall B. B in A --> (W)(B) set) --> (W)(A) = Union(Stages(A)) proof
-    take A; assume h : isNonemptyLimitOrd(A) /\ (forall B. B in A --> (W)(B) set);
+    take A; assume h;
     note l = fwd (unfold def_limit_ordinal [A]) (andE1 (fwd (unfold def_nonempty_limit_ordinal_class [A]) (andE1 h)));
     note t = andE1 (fwd (unfold def_ordinal_class [A]) (andE1 l));
-    have f : forall x. x in (W)(A) --> x in Union(Stages(A)) proof
-      take x; assume m : x in (W)(A);
-      obtain b where q : b in A /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by use (use (use (lem_member_of_stage [W, A, x]) v) (andE1 l)) m;
-      note s = use (inst (andE2 l) [b]) (andE1 q);
-      note o = use (lem_member_of_ordinal_is_ordinal [A, b u+ {b}]) (andI (andE1 l) s);
-      note k = use (use (use (use (use (lem_member_of_later_stage [W, b u+ {b}, b, x]) v) o) (use (thm_in_own_successor [b]) (in_set (andE1 q)))) (andE1 (andE2 q))) (andE2 (andE2 q));
-      have p : (W)(b u+ {b}) in (Stages(A)) by bwd (compr [Stages(A)] [(W)(b u+ {b})]) (andI (use (inst (andE2 h) [b u+ {b}]) s) (exI {exists B. B in A /\ (W)(b u+ {b}) = (W)(B)} [b u+ {b}] (andI s (refl [(W)(b u+ {b})]))));
-      show x in Union(Stages(A)) by bwd (elem def_unary_union [Stages(A)] [x]) (andI (in_set m) (exI {exists y. y in (Stages(A)) /\ x in y} [(W)(b u+ {b})] (andI p k)));
+    parts;
+    part;
+      take x; assume m;
+      obtain b where q : b in A /\ (x in Power((W)(b)) /\ Power((W)(b)) set) by lem_member_of_stage [W, A, x] v (andE1 l) m;
+      note s = use (andE2 l) [b] (andE1 q);
+      note o = lem_member_of_ordinal_is_ordinal [A, b u+ {b}] (andI (andE1 l) s);
+      note k = lem_member_of_later_stage [W, b u+ {b}, b, x] v o (thm_in_own_successor [b] (in_set (andE1 q))) (andE1 (andE2 q)) (andE2 (andE2 q));
+      have p : (W)(b u+ {b}) in (Stages(A)) by bwd (compr [Stages(A)] [(W)(b u+ {b})]) (andI (use (andE2 h) [b u+ {b}] s) (exI [b u+ {b}] (andI s (refl [(W)(b u+ {b})]))));
+      show by bwd (elem def_unary_union [Stages(A)] [x]) (andI (in_set m) (exI [(W)(b u+ {b})] (andI p k)));
     qed;
-    have r : forall x. x in Union(Stages(A)) --> x in (W)(A) proof
-      take x; assume m : x in Union(Stages(A));
+    part;
+      take x; assume m;
       obtain y where p : y in (Stages(A)) /\ x in y by andE2 (fwd (elem def_unary_union [Stages(A)] [x]) m);
       obtain B where q : B in A /\ y = (W)(B) by andE2 (fwd (compr [Stages(A)] [y]) (andE1 p));
-      note o = use (lem_member_of_ordinal_is_ordinal [A, B]) (andI (andE1 l) (andE1 q));
-      note s = use (use (use (use (lem_stage_monotone [W, B, A]) v) o) (andE1 l)) (use (inst (fwd (unfold def_transitive_class [A]) t) [B]) (andE1 q));
-      show x in (W)(A) by subE s (subE (eqSub1 (andE2 q)) (andE2 p));
+      note o = lem_member_of_ordinal_is_ordinal [A, B] (andI (andE1 l) (andE1 q));
+      note s = lem_stage_monotone [W, B, A] v o (andE1 l) (use (fwd (unfold def_transitive_class [A]) t) [B] (andE1 q));
+      show by subE s (subE (eqSub1 (andE2 q)) (andE2 p));
     qed;
-    show (W)(A) = Union(Stages(A)) by eqI (subI f) (subI r);
   qed;
 qed;

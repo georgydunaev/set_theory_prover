@@ -1,0 +1,77 @@
+theory MKTD1A;
+use "mktd1/theories/injections.mktd1";
+use "mktd1/theories/cardinal_bounds.mktd1";
+# Injections compose. So a class that injects into a set has the bounds of that set, and is a set itself.
+section "Bounds from injections";
+
+lemma thm_subclass_implies_card_less_eq : forall X D. X c= D --> X <= D
+proof
+  take X D; assume s;
+  have r : forall x. x in X --> x in D by fwd (unfold def_subclass [X, D]) s;
+  have i : forall x y. x in X --> y in X --> x = y --> x = y proof
+    take x y; assume hx hy h;
+    show by h;
+  qed;
+  show by injection [X, D, x => x] r i;
+qed;
+
+lemma thm_card_less_eq_transitive : forall X D a. X <= D --> D <= a --> X <= a
+proof
+  take X D a; assume l k;
+  obtain f where u : f class-function /\ (X c= Dom(f) /\ ((forall x. x in X --> f(x) in D) /\ (forall x y. x in X --> y in X --> f(x) = f(y) --> x = y))) by lem_injection_values [X, D] l;
+  obtain g where v : g class-function /\ (D c= Dom(g) /\ ((forall x. x in D --> g(x) in a) /\ (forall x y. x in D --> y in D --> g(x) = g(y) --> x = y))) by lem_injection_values [D, a] k;
+  note p = andE2 (andE2 u);
+  note q = andE2 (andE2 v);
+  have r : forall x. x in X --> g(f(x)) in a proof
+    take x; assume m;
+    show by use (andE1 q) [f(x)] (use (andE1 p) [x] m);
+  qed;
+  have i : forall x y. x in X --> y in X --> g(f(x)) = g(f(y)) --> x = y proof
+    take x y; assume m n h;
+    show by use (andE2 p) [x, y] m n (use (andE2 q) [f(x), f(y)] (use (andE1 p) [x] m) (use (andE1 p) [y] n) h);
+  qed;
+  show by injection [X, a, x => g(f(x))] r i;
+qed;
+
+lemma lem_card_less_eq_reflexive : forall X. X <= X
+proof
+  take X;
+  show by thm_subclass_implies_card_less_eq [X, X] (eqSub1 (refl [X]));
+qed;
+
+lemma lem_injection_implies_cardinality_inclusion : forall X D. X <= D --> |X| c= |D|
+proof
+  take X D; assume l;
+  have b : forall a. a in ON --> D <= a --> X <= a proof
+    take a; assume o k;
+    show by thm_card_less_eq_transitive [X, D, a] l k;
+  qed;
+  show by lem_cardinality_inclusion_from_ordinal_bounds [X, D] b;
+qed;
+
+# The converse needs global choice (thm_card_less_order).
+lemma lem_card_le_implies_cardinal_le : forall X D. X <= D --> |X| <= |D|
+proof
+  take X D; assume l;
+  show by thm_subclass_implies_card_less_eq [|X|, |D|] (lem_injection_implies_cardinality_inclusion [X, D] l);
+qed;
+
+lemma lem_strict_cardinal_comparison_implies_class_comparison : forall X D. |X| < |D| --> X < D
+proof
+  take X D; assume l;
+  have n : D <= X --> Bot proof
+    assume k;
+    show by negE (fwd (unfold def_card_less [|X|, |D|]) l) (lem_card_le_implies_cardinal_le [D, X] k);
+  qed;
+  show by bwd (unfold def_card_less [X, D]) (negI n);
+qed;
+
+lemma thm_set_from_injection_into_set : forall X D. X <= D --> D set --> X set
+proof
+  take X D; assume l s;
+  have b : forall a. a in ON --> D <= a --> X <= a proof
+    take a; assume o k;
+    show by thm_card_less_eq_transitive [X, D, a] l k;
+  qed;
+  show by thm_set_by_ordinal_injection_bounds [X, D] s b;
+qed;

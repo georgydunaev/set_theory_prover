@@ -10,64 +10,64 @@ abbrevTerm Comp (C) := {v | ~ (v in C)};
 
 lemma thm_epsilon_induction_iff_regularity : IndAx <--> RegAx
 proof
-  have fwdDir : IndAx --> RegAx proof
-    assume ind : IndAx;
+  parts;
+  part;
+    assume ind;
     show RegAx proof
       take A; assume inh : exists x. x in A;
       have cl : ~ HasLeast(A) --> HasLeast(A) proof
-        assume none : ~ HasLeast(A);
+        assume none;
         have step : forall w. w in Pow(Comp(A)) --> w in Comp(A) proof
-          take w; assume wp : w in Pow(Comp(A));
+          take w; assume wp;
           note sub = andE2 (fwd (elem def_power_class [Comp(A)] [w]) wp);
           have nw : w in A --> Bot proof
-            assume wa : w in A;
+            assume wa;
             have out : forall y. y in w --> ~ (y in A) proof
-              take y; assume yw : y in w;
-              show ~ (y in A) by andE2 (fwd (compr [Comp(A)] [y]) (subE sub yw));
+              take y; assume yw;
+              show by andE2 (fwd (compr [Comp(A)] [y]) (subE sub yw));
             qed;
-            show Bot by negE none (exI {HasLeast(A)} [w] (andI wa out));
+            show by negE none (exI {HasLeast(A)} [w] (andI wa out));
           qed;
-          show w in Comp(A) by bwd (compr [Comp(A)] [w]) (andI (in_set wp) (negI nw));
+          show by bwd (compr [Comp(A)] [w]) (andI (in_set wp) (negI nw));
         qed;
-        have allV : V c= Comp(A) by use (inst ind [Comp(A)]) (subI step);
+        have allV : V c= Comp(A) by ind [Comp(A)] (subI step);
         obtain x where xa : x in A by inh;
-        have xV : x in V by use (thm_set_in_universal_class [x]) (in_set xa);
+        have xV : x in V by thm_set_in_universal_class [x] (in_set xa);
         show HasLeast(A) by botE (negE (andE2 (fwd (compr [Comp(A)] [x]) (subE allV xV))) xa) {HasLeast(A)};
       qed;
       show HasLeast(A) by classical cl;
     qed;
   qed;
-  have bwdDir : RegAx --> IndAx proof
-    assume reg : RegAx;
+  part;
+    assume reg;
     show IndAx proof
       take X; assume cl : Pow(X) c= X;
-      have step : forall w. w in V --> w in X proof
-        take w; assume wV : w in V;
+      parts;
+      part;
+        take w; assume wV;
         have c : ~ (w in X) --> w in X proof
-          assume nw : ~ (w in X);
+          assume nw;
           have wc : w in Comp(X) by bwd (compr [Comp(X)] [w]) (andI (in_set wV) nw);
-          obtain m where hm : Least(Comp(X), m) by use (inst reg [Comp(X)]) (exI {exists x. x in Comp(X)} [w] wc);
+          obtain m where hm : Least(Comp(X), m) by reg [Comp(X)] (exI {exists x. x in Comp(X)} [w] wc);
           have sub : forall u. u in m --> u in X proof
-            take u; assume um : u in m;
+            take u; assume um;
             have cu : ~ (u in X) --> u in X proof
-              assume nu : ~ (u in X);
+              assume nu;
               have uc : u in Comp(X) by bwd (compr [Comp(X)] [u]) (andI (in_set um) nu);
-              show u in X by botE (negE (use (inst (andE2 hm) [u]) um) uc) {u in X};
+              show by botE (negE (use (andE2 hm) [u] um) uc) {u in X};
             qed;
-            show u in X by classical cu;
+            show by classical cu;
           qed;
           have mp : m in Pow(X) by bwd (elem def_power_class [X] [m]) (andI (in_set (andE1 hm)) (subI sub));
-          show w in X by botE (negE (andE2 (fwd (compr [Comp(X)] [m]) (andE1 hm))) (subE cl mp)) {w in X};
+          show by botE (negE (andE2 (fwd (compr [Comp(X)] [m]) (andE1 hm))) (subE cl mp)) {w in X};
         qed;
         show w in X by classical c;
       qed;
-      show V c= X by subI step;
     qed;
   qed;
-  show IndAx <--> RegAx by iff fwdDir bwdDir;
 qed;
 
 lemma thm_regularity : RegAx
 proof
-  show RegAx by fwd thm_epsilon_induction_iff_regularity EpsIndAx;
+  show by fwd thm_epsilon_induction_iff_regularity EpsIndAx;
 qed;

@@ -1,0 +1,147 @@
+theory MKTD1A;
+use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/theories/dependent_products.mktd1";
+# Functions(X, A) is the class of the functions f with domain X and f(x) in A for every x in X.
+# For sets X and A its size is the cardinal power |A|^|X|.
+section "Classes of functions";
+
+definition def_functions_class (X A) : Functions(X, A) = {f | f function /\ (Dom(f) = X /\ MapsInto(f, X, A))};
+
+lemma lem_member_of_functions : forall X A f. f in Functions(X, A) --> f function /\ (Dom(f) = X /\ (forall x. x in X --> f(x) in A))
+proof
+  take X A f; assume m;
+  note h = andE2 (fwd (elem def_functions_class [X, A] [f]) m);
+  show by andI (andE1 h) (andI (andE1 (andE2 h)) (fwd (unfold def_maps_into [f, X, A]) (andE2 (andE2 h))));
+qed;
+
+lemma lem_functions_intro : forall X A f. f function --> Dom(f) = X --> (forall x. x in X --> f(x) in A) --> f in Functions(X, A)
+proof
+  take X A f; assume c d v;
+  show by bwd (elem def_functions_class [X, A] [f]) (andI (andE2 (fwd (unfold def_function [f]) c)) (andI c (andI d (bwd (unfold def_maps_into [f, X, A]) v))));
+qed;
+
+lemma thm_functions_agreeing_sub : forall X f g. (f class-function /\ g class-function) /\ (Dom(f) = X /\ Dom(g) = X) --> (forall x. x in X --> f(x) = g(x)) --> f c= g
+proof
+  take X f g; assume h e;
+  note r = lem_equal_restrictions [f, g, X] (thm_class_function_agreement [f, g] (andE1 (andE1 h)) (andE2 (andE1 h))) e;
+  have a : Restrict(f, X) = f by rewrite [eqSym (andE1 (andE2 h))] (lem_restriction_to_domain [f] (andE1 (andE1 h)));
+  have b : Restrict(g, X) = g by rewrite [eqSym (andE2 (andE2 h))] (lem_restriction_to_domain [g] (andE2 (andE1 h)));
+  show by eqSub1 (eqTrans (eqSym a) (eqTrans r b));
+qed;
+
+lemma thm_functions_extensional : forall X A f g. f in Functions(X, A) /\ g in Functions(X, A) --> (forall x. x in X --> f(x) = g(x)) --> f = g
+proof
+  take X A f g; assume h e;
+  note a = lem_member_of_functions [X, A, f] (andE1 h);
+  note b = lem_member_of_functions [X, A, g] (andE2 h);
+  note c = andE1 (fwd (unfold def_function [f]) (andE1 a));
+  note d = andE1 (fwd (unfold def_function [g]) (andE1 b));
+  have i : forall x. x in X --> g(x) = f(x) proof take x; assume m; show by eqSym (e [x] m); qed;
+  show by eqI (thm_functions_agreeing_sub [X, f, g] (andI (andI c d) (andI (andE1 (andE2 a)) (andE1 (andE2 b)))) e) (thm_functions_agreeing_sub [X, g, f] (andI (andI d c) (andI (andE1 (andE2 b)) (andE1 (andE2 a)))) i);
+qed;
+
+# The function x |-> T(x) on a set X. [WHY] The names xv, fv, ...: a bound name that occurs in X, A, T stops the instance.
+rule function_on [X T(x)] (s : X set) (t : forall xv. xv in X --> T(xv) set) : exists fv. fv function /\ (Dom(fv) = X /\ (forall xv. xv in X --> fv(xv) = T(xv)))
+proof
+  obtain fv where g : fv class-function /\ (Dom(fv) = X /\ (forall xv. xv in X --> fv(xv) = T(xv))) by class_function [X, xv => T(xv)] t;
+  have d : Dom(fv) set by rewrite [andE1 (andE2 g)] s;
+  have f : fv function by rewrite [eqSym (lem_restriction_to_domain [fv] (andE1 g))] (lem_restriction_is_function [fv, Dom(fv)] (andE1 g) d);
+  show by exI [fv] (andI f (andE2 g));
+qed;
+
+# [WHY] The function is chosen with eps, so that the same T always gives the same term.
+abbrevTerm Code := eps hv. (hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = T(nv)));
+rule function_code [X A T(x)] (s : X set) (r : forall xv. xv in X --> T(xv) in A) : Code in Functions(X, A) /\ (forall xv. xv in X --> (Code)(xv) = T(xv))
+proof
+  have t : forall xv. xv in X --> T(xv) set proof take xv; assume m; show by in_set (r [xv] m); qed;
+  obtain gv where g : gv function /\ (Dom(gv) = X /\ (forall xv. xv in X --> gv(xv) = T(xv))) by function_on [X, xv => T(xv)] s t;
+  have v : forall x. x in X --> gv(x) in A proof
+    take xv; assume m;
+    show by rewrite [use (andE2 (andE2 g)) [xv] m] (r [xv] m);
+  qed;
+  note i = lem_functions_intro [X, A, gv] (andE1 g) (andE1 (andE2 g)) v;
+  have w : forall nv. nv in X --> gv(nv) = T(nv) proof take nv; assume m; show by use (andE2 (andE2 g)) [nv] m; qed;
+  show by andE2 (fwd (compr [{hv | hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = T(nv))}] [Code]) (use (choice [{hv | hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = T(nv))}]) (exI {exists hv. hv set /\ (hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = T(nv)))} [gv] (andI (in_set i) (andI i w)))));
+qed;
+
+# p goes to the function x |-> T(p, x). [WHY] The names kv, lv: class_function binds pv, which must not occur in T.
+abbrevTerm CodeAt (p) := eps hv. (hv in Functions(X, A) /\ (forall nv. nv in X --> hv(nv) = T(p, nv)));
+rule into_functions [D X A T(p x)] (s : X set) (r : forall kv xv. kv in D --> xv in X --> T(kv, xv) in A) (i : forall kv lv. kv in D --> lv in D --> (forall xv. xv in X --> T(kv, xv) = T(lv, xv)) --> kv = lv) : D <= Functions(X, A)
+proof
+  have c : forall kv. kv in D --> CodeAt(kv) in Functions(X, A) /\ (forall xv. xv in X --> CodeAt(kv)(xv) = T(kv, xv)) proof
+    take kv; assume m;
+    have q : forall xv. xv in X --> T(kv, xv) in A proof take xv; assume n; show by r [kv, xv] m n; qed;
+    show by function_code [X, A, xv => T(kv, xv)] s q;
+  qed;
+  have a : forall kv. kv in D --> CodeAt(kv) in Functions(X, A) proof
+    take kv; assume m;
+    show by andE1 (c [kv] m);
+  qed;
+  have b : forall kv lv. kv in D --> lv in D --> CodeAt(kv) = CodeAt(lv) --> kv = lv proof
+    take kv lv; assume m n e;
+    have v : forall xv. xv in X --> T(kv, xv) = T(lv, xv) proof
+      take xv; assume o;
+      have w : CodeAt(kv)(xv) = T(lv, xv) by rewrite [e] (use (andE2 (c [lv] n)) [xv] o);
+      show by eqTrans (eqSym (use (andE2 (c [kv] m)) [xv] o)) w;
+    qed;
+    show by i [kv, lv] m n v;
+  qed;
+  show by injection [D, Functions(X, A), kv => CodeAt(kv)] a b;
+qed;
+
+# p goes to the pair of the functions x |-> T(p, x) and x |-> U(p, x).
+abbrevTerm CodeU (p) := eps hv. (hv in Functions(Y, B) /\ (forall nv. nv in Y --> hv(nv) = U(p, nv)));
+rule into_function_pairs [D X A Y B T(p x) U(p x)] (s : X set) (t : Y set) (r : forall kv xv. kv in D --> xv in X --> T(kv, xv) in A) (q : forall kv xv. kv in D --> xv in Y --> U(kv, xv) in B) (i : forall kv lv. kv in D --> lv in D --> (forall xv. xv in X --> T(kv, xv) = T(lv, xv)) --> (forall xv. xv in Y --> U(kv, xv) = U(lv, xv)) --> kv = lv) : D <= ClassProduct(Functions(X, A), Functions(Y, B))
+proof
+  have c : forall kv. kv in D --> CodeAt(kv) in Functions(X, A) /\ (forall xv. xv in X --> CodeAt(kv)(xv) = T(kv, xv)) proof
+    take kv; assume m;
+    have k : forall xv. xv in X --> T(kv, xv) in A proof take xv; assume n; show by r [kv, xv] m n; qed;
+    show by function_code [X, A, xv => T(kv, xv)] s k;
+  qed;
+  have d : forall kv. kv in D --> CodeU(kv) in Functions(Y, B) /\ (forall xv. xv in Y --> CodeU(kv)(xv) = U(kv, xv)) proof
+    take kv; assume m;
+    have k : forall xv. xv in Y --> U(kv, xv) in B proof take xv; assume n; show by q [kv, xv] m n; qed;
+    show by function_code [Y, B, xv => U(kv, xv)] t k;
+  qed;
+  have a : forall kv. kv in D --> (CodeAt(kv), CodeU(kv)) in ClassProduct(Functions(X, A), Functions(Y, B)) proof
+    take kv; assume m;
+    show by lem_pair_in_class_product [Functions(X, A), Functions(Y, B), CodeAt(kv), CodeU(kv)] (andE1 (c [kv] m)) (andE1 (d [kv] m));
+  qed;
+  have b : forall kv lv. kv in D --> lv in D --> (CodeAt(kv), CodeU(kv)) = (CodeAt(lv), CodeU(lv)) --> kv = lv proof
+    take kv lv; assume m n e;
+    note j = thm_dunaev_opair_injective [CodeAt(kv), CodeU(kv), CodeAt(lv), CodeU(lv)] e;
+    have v : forall xv. xv in X --> T(kv, xv) = T(lv, xv) proof
+      take xv; assume o;
+      have w : CodeAt(kv)(xv) = T(lv, xv) by rewrite [andE1 j] (use (andE2 (c [lv] n)) [xv] o);
+      show by eqTrans (eqSym (use (andE2 (c [kv] m)) [xv] o)) w;
+    qed;
+    have u : forall xv. xv in Y --> U(kv, xv) = U(lv, xv) proof
+      take xv; assume o;
+      have w : CodeU(kv)(xv) = U(lv, xv) by rewrite [andE2 j] (use (andE2 (d [lv] n)) [xv] o);
+      show by eqTrans (eqSym (use (andE2 (d [kv] m)) [xv] o)) w;
+    qed;
+    show by i [kv, lv] m n v u;
+  qed;
+  show by injection [D, ClassProduct(Functions(X, A), Functions(Y, B)), kv => (CodeAt(kv), CodeU(kv))] a b;
+qed;
+
+# A function of Functions(X, A) is a set of pairs of X x A.
+lemma lem_functions_set : forall X A. X set --> A set --> Functions(X, A) set
+proof
+  take X A; assume s t;
+  note p = thm_class_product_set [X, A] s t;
+  have q : forall f. f in Functions(X, A) --> f in Power(ClassProduct(X, A)) proof
+    take f; assume m;
+    note h = lem_member_of_functions [X, A, f] m;
+    note c = andE1 (fwd (unfold def_function [f]) (andE1 h));
+    have z : forall z. z in f --> z in ClassProduct(X, A) proof
+      take z; assume n;
+      note e = use (lem_class_function_member_pair [f] c) [z] n;
+      have k : (pr1(z), (f)(pr1(z))) in f by rewrite [eqSym e] n;
+      have d : pr1(z) in X by rewrite [eqSym (andE1 (andE2 h))] (lem_first_component_in_domain [f, pr1(z), (f)(pr1(z))] k);
+      show by rewrite [e] (lem_pair_in_class_product [X, A, pr1(z), (f)(pr1(z))] d (use (andE2 (andE2 h)) [pr1(z)] d));
+    qed;
+    show by bwd (lem_member_of_power_class [ClassProduct(X, A), f]) (andI (in_set m) (subI z));
+  qed;
+  show by HeredityAx [Functions(X, A), Power(ClassProduct(X, A))] (andI (subI q) (lem_power_set_from_tarski [ClassProduct(X, A)] p));
+qed;

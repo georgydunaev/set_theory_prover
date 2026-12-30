@@ -7,71 +7,59 @@ section "Comparison of ordinals";
 
 lemma lem_ordinal_induction : forall P. (forall k. k in ON --> (forall z. z in k --> z in P) --> k in P) --> ON c= P
 proof
-  take P; assume h : forall k. k in ON --> (forall z. z in k --> z in P) --> k in P;
+  take P; assume h;
   have s : forall k. k in (ON n+ Power(P)) --> k in P proof
-    take k; assume m : k in (ON n+ Power(P));
+    take k; assume m;
     note i = fwd (lem_member_of_intersection [ON, Power(P), k]) m;
     note c = andE2 (fwd (elem def_power_class [P] [k]) (andE2 i));
     have e : forall z. z in k --> z in P proof
-      take z; assume q : z in k;
-      show z in P by subE c q;
+      take z; assume q;
+      show by subE c q;
     qed;
-    show k in P by use (use (inst h [k]) (andE1 i)) e;
+    show by h [k] (andE1 i) e;
   qed;
-  show ON c= P by use (thm_transitive_class_induction [ON, P]) (andI lem_ordinals_transitive (subI s));
+  show by thm_transitive_class_induction [ON, P] (andI lem_ordinals_transitive (subI s));
 qed;
 
 lemma lem_ordinal_member_is_subclass : forall a b. a in ON --> b in a --> b c= a
 proof
-  take a b; assume o : a in ON;
-  show b in a --> b c= a by inst (fwd (unfold def_transitive_class [a]) (andE1 (fwd (unfold def_ordinal_class [a]) (use (lem_member_of_ordinals_is_ordinal [a]) o)))) [b];
+  take a b; assume o;
+  show by use (fwd (unfold def_transitive_class [a]) (andE1 (fwd (unfold def_ordinal_class [a]) (lem_member_of_ordinals_is_ordinal [a] o)))) [b];
 qed;
 
 abbrevFm C (a b) := a in b \/ (a = b \/ b in a);
 lemma lem_ordinal_comparison_symmetric : forall a b. C(a, b) --> C(b, a)
 proof
-  take a b; assume h : C(a, b);
-  have l : a in b --> C(b, a) proof
-    assume m : a in b;
-    show C(b, a) by orI2 {b in a} (orI2 {b = a} m);
+  take a b; assume h;
+  cases h;
+  case m by orI2 (orI2 m);
+  case m;
+    cases m;
+    case q by orI2 (orI1 (eqSym q));
+    case q by orI1 q;
   qed;
-  have r : a = b \/ b in a --> C(b, a) proof
-    assume m : a = b \/ b in a;
-    have e : a = b --> C(b, a) proof
-      assume q : a = b;
-      show C(b, a) by orI2 {b in a} (orI1 {a in b} (eqSym q));
-    qed;
-    have k : b in a --> C(b, a) proof
-      assume q : b in a;
-      show C(b, a) by orI1 {b = a \/ a in b} q;
-    qed;
-    show C(b, a) by orE m e k;
-  qed;
-  show C(b, a) by orE h l r;
 qed;
 
 # If b is not in a and each member of a is comparable with b, then a is contained in b.
 lemma lem_ordinal_inclusion_from_comparison : forall a b. a in ON --> ~(b in a) --> (forall z. z in a --> C(z, b)) --> a c= b
 proof
-  take a b; assume o : a in ON; assume n : ~(b in a); assume h : forall z. z in a --> C(z, b);
-  have s : forall z. z in a --> z in b proof
-    take z; assume m : z in a;
-    have r : z = b \/ b in z --> z in b proof
-      assume q : z = b \/ b in z;
+  take a b; assume o n h;
+  parts;
+  part;
+    take z; assume m;
+    cases h [z] m;
+    case h by h;
+    case q;
       have e : z = b --> z in b proof
-        assume k : z = b;
+        assume k;
         have w : b in a by rewrite [k] m;
-        show z in b by botE (negE n w);
+        show by botE (negE n w);
       qed;
-      have k : b in z --> z in b proof
-        assume l : b in z;
-        show z in b by botE (negE n (subE (use (use (lem_ordinal_member_is_subclass [a, z]) o) m) l));
-      qed;
-      show z in b by orE q e k;
+      cases q;
+      case h by e h;
+      case l by botE (negE n (subE (lem_ordinal_member_is_subclass [a, z] o m) l));
     qed;
-    show z in b by orE (use (inst h [z]) m) (id {z in b}) r;
   qed;
-  show a c= b by subI s;
 qed;
 
 abbrevTerm I (a) := {y | C(a, y)};
@@ -79,41 +67,41 @@ abbrevTerm O := {x | forall B. B in ON --> C(x, B)};
 lemma lem_ordinal_trichotomy : forall A. A in ON --> (forall B. B in ON --> C(A, B))
 proof
   have outer : forall a. a in ON --> (forall z. z in a --> z in O) --> a in O proof
-    take a; assume o : a in ON; assume h : forall z. z in a --> z in O;
+    take a; assume o h;
     have inner : forall b. b in ON --> (forall z. z in b --> z in (I(a))) --> b in (I(a)) proof
-      take b; assume p : b in ON; assume k : forall z. z in b --> z in (I(a));
+      take b; assume p k;
       have n : ~(C(a, b)) --> C(a, b) proof
-        assume q : ~(C(a, b));
+        assume q;
         have na : a in b --> Bot proof
-          assume m : a in b;
-          show Bot by negE q (orI1 {a = b \/ b in a} m);
+          assume m;
+          show by negE q (orI1 {a = b \/ b in a} m);
         qed;
         have nb : b in a --> Bot proof
-          assume m : b in a;
-          show Bot by negE q (orI2 {a in b} (orI2 {a = b} m));
+          assume m;
+          show by negE q (orI2 {a in b} (orI2 {a = b} m));
         qed;
         have ca : forall z. z in a --> C(z, b) proof
-          take z; assume m : z in a;
-          show C(z, b) by use (inst (andE2 (fwd (compr [O] [z]) (use (inst h [z]) m))) [b]) p;
+          take z; assume m;
+          show by use (andE2 (fwd (compr [O] [z]) (h [z] m))) [b] p;
         qed;
         have cb : forall z. z in b --> C(z, a) proof
-          take z; assume m : z in b;
-          show C(z, a) by use (lem_ordinal_comparison_symmetric [a, z]) (andE2 (fwd (compr [I(a)] [z]) (use (inst k [z]) m)));
+          take z; assume m;
+          show by lem_ordinal_comparison_symmetric [a, z] (andE2 (fwd (compr [I(a)] [z]) (k [z] m)));
         qed;
-        note i = use (use (use (lem_ordinal_inclusion_from_comparison [a, b]) o) (negI nb)) ca;
-        note j = use (use (use (lem_ordinal_inclusion_from_comparison [b, a]) p) (negI na)) cb;
-        show C(a, b) by orI2 {a in b} (orI1 {b in a} (eqI i j));
+        note i = lem_ordinal_inclusion_from_comparison [a, b] o (negI nb) ca;
+        note j = lem_ordinal_inclusion_from_comparison [b, a] p (negI na) cb;
+        show C(a, b) by orI2 (orI1 (eqI i j));
       qed;
       show b in (I(a)) by bwd (compr [I(a)] [b]) (andI (in_set p) (classical n));
     qed;
     have all : forall B. B in ON --> C(a, B) proof
-      take B; assume p : B in ON;
-      show C(a, B) by andE2 (fwd (compr [I(a)] [B]) (subE (use (lem_ordinal_induction [I(a)]) inner) p));
+      take B; assume p;
+      show by andE2 (fwd (compr [I(a)] [B]) (subE (lem_ordinal_induction [I(a)] inner) p));
     qed;
     show a in O by bwd (compr [O] [a]) (andI (in_set o) all);
   qed;
-  take A; assume o : A in ON;
-  show forall B. B in ON --> C(A, B) by andE2 (fwd (compr [O] [A]) (subE (use (lem_ordinal_induction [O]) outer) o));
+  take A; assume o;
+  show forall B. B in ON --> C(A, B) by andE2 (fwd (compr [O] [A]) (subE (lem_ordinal_induction [O] outer) o));
 qed;
 
 # From a member of S, descend to a smaller member or stop at a least one. S need not be a set.
@@ -121,72 +109,56 @@ abbrevFm Least (S) := exists m. m in S /\ (forall y. y in S --> (m = y \/ m in y
 abbrevTerm L (S) := {x | x in S --> Least(S)};
 lemma lem_nonempty_ordinal_subclass_has_least_element : forall S. S c= ON --> (exists z. z in S) --> Least(S)
 proof
-  take S; assume s : S c= ON; assume e : exists z. z in S;
+  take S; assume s e;
   have step : forall a. a in ON --> (forall z. z in a --> z in (L(S))) --> a in (L(S)) proof
-    take a; assume o : a in ON; assume h : forall z. z in a --> z in (L(S));
+    take a; assume o h;
     have c : a in S --> Least(S) proof
-      assume m : a in S;
+      assume m;
       have d : (exists w. w in a /\ w in S) --> Least(S) proof
-        assume q : exists w. w in a /\ w in S;
+        assume q;
         obtain w where k : w in a /\ w in S by q;
-        show Least(S) by use (andE2 (fwd (compr [L(S)] [w]) (use (inst h [w]) (andE1 k)))) (andE2 k);
+        show by use (andE2 (fwd (compr [L(S)] [w]) (h [w] (andE1 k)))) (andE2 k);
       qed;
       have n : ~(exists w. w in a /\ w in S) --> Least(S) proof
-        assume q : ~(exists w. w in a /\ w in S);
+        assume q;
         have l : forall y. y in S --> (a = y \/ a in y) proof
-          take y; assume k : y in S;
-          have x : a = y \/ y in a --> a = y \/ a in y proof
-            assume t : a = y \/ y in a;
-            have u : a = y --> a = y \/ a in y proof
-              assume v : a = y;
-              show a = y \/ a in y by orI1 {a in y} v;
-            qed;
-            have b : y in a --> a = y \/ a in y proof
-              assume v : y in a;
-              show a = y \/ a in y by botE (negE q (exI {exists w. w in a /\ w in S} [y] (andI v k)));
-            qed;
-            show a = y \/ a in y by orE t u b;
+          take y; assume k;
+          cases lem_ordinal_trichotomy [a] o [y] (subE s k);
+          case v by orI2 v;
+          case t;
+            cases t;
+            case v by orI1 v;
+            case v by botE (negE q (exI {exists w. w in a /\ w in S} [y] (andI v k)));
           qed;
-          have i : a in y --> a = y \/ a in y proof
-            assume v : a in y;
-            show a = y \/ a in y by orI2 {a = y} v;
-          qed;
-          show a = y \/ a in y by orE (use (inst (use (lem_ordinal_trichotomy [a]) o) [y]) (subE s k)) i x;
         qed;
-        show Least(S) by exI {Least(S)} [a] (andI m l);
+        show Least(S) by exI [a] (andI m l);
       qed;
       show Least(S) by cases d n;
     qed;
     show a in (L(S)) by bwd (compr [L(S)] [a]) (andI (in_set o) c);
   qed;
   obtain a where m : a in S by e;
-  show Least(S) by use (andE2 (fwd (compr [L(S)] [a]) (subE (use (lem_ordinal_induction [L(S)]) step) (subE s m)))) m;
+  show Least(S) by use (andE2 (fwd (compr [L(S)] [a]) (subE (lem_ordinal_induction [L(S)] step) (subE s m)))) m;
 qed;
 
 # A least member m is contained in every other member, so the intersection of S is m.
 lemma lem_nonempty_ordinal_subclass_contains_intersection : forall S. S c= ON --> (exists z. z in S) --> Inter(S) in S
 proof
-  take S; assume s : S c= ON; assume e : exists z. z in S;
-  obtain m where h : m in S /\ (forall y. y in S --> (m = y \/ m in y)) by use (use (lem_nonempty_ordinal_subclass_has_least_element [S]) s) e;
+  take S; assume s e;
+  obtain m where h : m in S /\ (forall y. y in S --> (m = y \/ m in y)) by lem_nonempty_ordinal_subclass_has_least_element [S] s e;
   have i : forall z. z in Inter(S) --> z in m proof
-    take z; assume k : z in Inter(S);
-    show z in m by use (inst (andE2 (fwd (elem def_unary_intersection [S] [z]) k)) [m]) (andE1 h);
+    take z; assume k;
+    show by use (andE2 (fwd (elem def_unary_intersection [S] [z]) k)) [m] (andE1 h);
   qed;
   have j : forall z. z in m --> z in Inter(S) proof
-    take z; assume k : z in m;
+    take z; assume k;
     have l : forall y. y in S --> z in y proof
-      take y; assume q : y in S;
-      have a : m = y --> z in y proof
-        assume t : m = y;
-        show z in y by rewrite [t] k;
-      qed;
-      have b : m in y --> z in y proof
-        assume t : m in y;
-        show z in y by subE (use (use (lem_ordinal_member_is_subclass [y, m]) (subE s q)) t) k;
-      qed;
-      show z in y by orE (use (inst (andE2 h) [y]) q) a b;
+      take y; assume q;
+      cases use (andE2 h) [y] q;
+      case t by rewrite [t] k;
+      case t by subE (lem_ordinal_member_is_subclass [y, m] (subE s q) t) k;
     qed;
-    show z in Inter(S) by bwd (elem def_unary_intersection [S] [z]) (andI (in_set k) l);
+    show by bwd (elem def_unary_intersection [S] [z]) (andI (in_set k) l);
   qed;
   show Inter(S) in S by rewrite [eqI (subI i) (subI j)] (andE1 h);
 qed;

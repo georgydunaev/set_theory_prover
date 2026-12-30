@@ -1,37 +1,98 @@
 theory MKTD1A;
 use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/class_function_values.mktd1";
 # A class of pairs of sets that gives each first component one second component is a class function,
 # and its value there is that second component.
 section "Class functions from their graphs";
 
 lemma lem_single_valued_graph_value : forall F x y. isSingleValued(F) --> (x, y) in F --> F(x) = y
 proof
-  take F x y; assume s : isSingleValued(F); assume m : (x, y) in F;
+  take F x y; assume s m;
   have u : forall z. (x, z) in F --> z = y proof
-    take z; assume n : (x, z) in F;
-    show z = y by eqSym (use (inst (fwd (unfold def_single_valued [F]) s) [x, y, z]) (andI m n));
+    take z; assume n;
+    show by eqSym (use (fwd (unfold def_single_valued [F]) s) [x, y, z] (andI m n));
   qed;
-  show F(x) = y by use (lem_eval_unique_pair [F, x, y]) (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
+  show by lem_eval_unique_pair [F, x, y] (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
 qed;
 
 lemma lem_class_function_from_graph : forall F. isPureGraph(F) --> isSingleValued(F) --> F class-function
 proof
-  take F; assume p : isPureGraph(F); assume s : isSingleValued(F);
+  take F; assume p s;
   have v : forall x. x in Dom(F) --> F(x) set proof
-    take x; assume d : x in Dom(F);
+    take x; assume d;
     obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);
-    show F(x) set by rewrite [eqSym (use (use (lem_single_valued_graph_value [F, x, y]) s) m)] (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m)));
+    show by rewrite [eqSym (lem_single_valued_graph_value [F, x, y] s m)] (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m)));
   qed;
   have c : forall x. x in Dom(F) --> F(x) set --> exists! y. (x, y) in F proof
-    take x; assume d : x in Dom(F); assume i : F(x) set;
-    have u : forall y z. (x, y) in F /\ (x, z) in F --> y = z by inst (fwd (unfold def_single_valued [F]) s) [x];
+    take x; assume d i;
+    have u : forall y z. (x, y) in F /\ (x, z) in F --> y = z by use (fwd (unfold def_single_valued [F]) s) [x];
     obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);
-    show exists! y. (x, y) in F by uniqueI {exists! y. (x, y) in F} (exI {exists y. (x, y) in F} [y] m) u;
+    show by uniqueI {exists! y. (x, y) in F} (exI {exists y. (x, y) in F} [y] m) u;
   qed;
   have f : forall x. x in Dom(F) --> F(x) proper --> forall b. (x, b) in F --> b singleton proof
-    take x; assume d : x in Dom(F); assume i : F(x) proper;
-    show forall b. (x, b) in F --> b singleton by botE (negE (fwd (unfold def_is_proper_class [F(x)]) i) (use (inst v [x]) d));
+    take x; assume d i;
+    show by botE (negE (fwd (unfold def_is_proper_class [F(x)]) i) (v [x] d));
   qed;
   have fam : F family by bwd (unfold def_family [F]) (andI (bwd (unfold def_has_concentrated_values [F]) c) (andI (bwd (unfold def_flat_values [F]) f) p));
   show F class-function by bwd (unfold def_class_function [F]) (andI fam (bwd (unfold def_is_set_valued [F]) v));
+qed;
+
+# The same with rare names. [WHY] A proof of a rule must not take a name that is free where the rule is used.
+lemma lem_class_function_from_pairs : forall F. (forall pv. pv in F --> (exists av. exists bv. av set /\ (bv set /\ pv = (av, bv)))) --> (forall xv yv zv. (xv, yv) in F --> (xv, zv) in F --> yv = zv) --> F class-function /\ isSingleValued(F)
+proof
+  take F; assume p s;
+  have g : forall z. z in F --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume m;
+    obtain a b where h : a set /\ (b set /\ z = (a, b)) by p [z] m;
+    show by exI [a] (exI [b] h);
+  qed;
+  have u : forall x y z. (x, y) in F /\ (x, z) in F --> y = z proof
+    take x y z; assume m;
+    show by s [x, y, z] (andE1 m) (andE2 m);
+  qed;
+  note v = bwd (unfold def_single_valued [F]) u;
+  show by andI (lem_class_function_from_graph [F] (bwd (unfold def_pure_graph [F]) g) v) v;
+qed;
+
+# The class function x |-> T(x) on A. [WHY] The names xv, yv, ...: a bound name that occurs in the terms A, T stops the instance.
+abbrevTerm Graph := {pv | exists sv. sv in A /\ pv = (sv, T(sv))};
+rule class_function [A T(x)] (s : forall xv. xv in A --> T(xv) set) : exists fv. fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv)))
+proof
+  have q : forall xv yv. (xv, yv) in Graph --> xv in A /\ yv = T(xv) proof
+    take xv yv; assume m;
+    obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [Graph] [(xv, yv)]) m);
+    note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
+    have m : xv in A by rewrite [andE1 j] (andE1 h);
+    # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
+    have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
+    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
+  qed;
+  have p : forall pv. pv in Graph --> (exists av. exists bv. av set /\ (bv set /\ pv = (av, bv))) proof
+    take pv; assume m;
+    obtain av where h : av in A /\ pv = (av, T(av)) by andE2 (fwd (compr [Graph] [pv]) m);
+    show by exI [av] (exI [T(av)] (andI (in_set (andE1 h)) (andI (s [av] (andE1 h)) (andE2 h))));
+  qed;
+  have o : forall xv yv zv. (xv, yv) in Graph --> (xv, zv) in Graph --> yv = zv proof
+    take xv yv zv; assume m n;
+    show by eqTrans (andE2 (q [xv, yv] m)) (eqSym (andE2 (q [xv, zv] n)));
+  qed;
+  note g = lem_class_function_from_pairs [Graph] p o;
+  have e : forall xv. xv in A --> (xv, T(xv)) in Graph proof
+    take xv; assume m;
+    show by bwd (compr [Graph] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (s [xv] m))) (exI [xv] (andI m (refl [(xv, T(xv))]))));
+  qed;
+  have d : forall xv. xv in Dom(Graph) --> xv in A proof
+    take xv; assume m;
+    obtain yv where h : (xv, yv) in Graph by andE2 (fwd (elem def_big_domain [Graph] [xv]) m);
+    show by andE1 (q [xv, yv] h);
+  qed;
+  have c : forall xv. xv in A --> xv in Dom(Graph) proof
+    take xv; assume m;
+    show by lem_first_component_in_domain [Graph, xv, T(xv)] (e [xv] m);
+  qed;
+  have v : forall xv. xv in A --> (Graph)(xv) = T(xv) proof
+    take xv; assume m;
+    show by lem_single_valued_graph_value [Graph, xv, T(xv)] (andE2 g) (e [xv] m);
+  qed;
+  show by exI [Graph] (andI (andE1 g) (andI (eqI (subI d) (subI c)) v));
 qed;
