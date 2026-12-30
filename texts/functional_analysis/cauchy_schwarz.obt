@@ -11,6 +11,7 @@
 #   (le E a b)    a <= b for real numbers
 use "inner_product_space.obt";
 use "polarisation.obt";
+use "real_estimates.obt";
 
 # n(x) >= 0 and n(x)^2 = |x|^2
 # n is the norm of E: a function from the vectors to the real numbers.
@@ -32,22 +33,6 @@ Schema ring_four (a b : F)
     (group_add_eq G (gadd G a a * b) (gadd G (a * b) (a * b)) (gadd G a a * b) (gadd G (a * b) (a * b))
       (ring_distrib_right R a a b)
       (ring_distrib_right R a a b))) ;
-
-End ;
-
-Section (F : OrderedField) ;
-open scalar_signs F ;
-
-# 0 <= a d gives 0 <= d, if a >= 0 is not 0.
-Schema nonneg_factor (a d : Scalar) (h : gzero Group <= a) (n : Not (Id (el Group) a (gzero Group)))
-    (k : gzero Group <= a * d) : gzero Group <= d :=
-  (fle_eq F (gzero Group) (gzero Group) (inv a * (a * d)) d (refl (gzero Group))
-    (eq_trans (el Group) (inv a * (a * d)) (inv a * a * d) d
-      (eq_sym (el Group) (inv a * a * d) (inv a * (a * d)) (rmul_assoc Ring (inv a) a d))
-      (eq_trans (el Group) (inv a * a * d) (1 * d) d
-        (eq_map (el Group) (el Group) (t. t * d) (inv a * a) 1 (finv_left F a n))
-        (rone_left Ring d)))
-    (fmul_nonneg F (inv a) (a * d) (fst (finv_pos F a (fpos_of_nonneg F a h n))) k)) ;
 
 End ;
 
