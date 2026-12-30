@@ -1,0 +1,49 @@
+# texts/schroedinger/dyson.obt
+use "duhamel.obt";
+use "../functional_analysis/continuous_curve.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) ;
+open normed_signs K ;
+Section (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (c : IsContraction K E P) ;
+
+# ---- t -> (the integral of P(t - s) g(s) over 0 <= s <= t) is continuous ----
+abbrevTerm movedCurve (g : Path K E) (t : Scalar) : Path K E := (fn (s : Scalar) => (P (t - s)) (g s)) ;
+Section (g : Path K E) (b G f d : Scalar) (m : (Forall (s : Scalar) (s0 : 0 <= s) (sb : s <= b) -> |g s|_E <= G))
+    (n : (Forall (p q : Scalar) (ap : 0 <= p) (pb : p <= b) (aq : 0 <= q) (qb : q <= b) (h : |q - p| < d) -> IsNear K E f (g q) (g p))) ;
+Schema moved_values_near (r t s : Scalar) (s0 : 0 <= s) (sr : s <= r) (rt : r <= t) (tb : t <= b) (h : |t - r| < d)
+    : IsNear K E f ((P (t - (t - s))) (g (t - s))) ((P (r - (r - s))) (g (r - s))) :=
+  (near_replaced K E f ((P s) (g (t - s))) ((P (t - (t - s))) (g (t - s))) ((P s) (g (r - s))) ((P (r - (r - s))) (g (r - s)))
+    (eq_map Scalar (Vec E) (z. (P z) (g (t - s))) s (t - (t - s)) (calc s = t - (t - s) by algebra))
+    (eq_map Scalar (Vec E) (z. (P z) (g (r - s))) s (r - (r - s)) (calc s = r - (r - s) by algebra))
+    (semigroup_near K E P lP sP cP c s s0 f (g (t - s)) (g (r - s))
+      (n (r - s) (t - s) (fsub_nonneg K s r sr) (fle_trans K (r - s) r b (time_left_below K E P lP sP cP c r s s0) (fle_trans K r t b rt tb))
+        (fsub_nonneg K s t (fle_trans K s r t sr rt)) (fle_trans K (t - s) t b (time_left_below K E P lP sP cP c t s s0) tb)
+        (flt_eq K (|t - r|) (|t - s - (r - s)|) d d (eq_map Scalar Scalar (z. |z|) (t - r) (t - s - (r - s)) (calc t - r = t - s - (r - s) by algebra)) (refl d) h)))) ;
+Schema moved_values_below (t s : Scalar) (s0 : 0 <= s) (st : s <= t) (tb : t <= b) : |(P (t - (t - s))) (g (t - s))|_E <= G :=
+  (fle_trans K (|(P (t - (t - s))) (g (t - s))|_E) (1 * |g (t - s)|_E) G
+    (c (t - (t - s)) (fle_eq K 0 0 s (t - (t - s)) (refl 0) (calc s = t - (t - s) by algebra) s0) (g (t - s)))
+    (fle_eq K (|g (t - s)|_E) (1 * |g (t - s)|_E) G G (calc |g (t - s)|_E = 1 * |g (t - s)|_E by algebra) (refl G)
+      (m (t - s) (fsub_nonneg K s t st) (fle_trans K (t - s) t b (time_left_below K E P lP sP cP c t s s0) tb)))) ;
+Schema moved_integrals_near (r t : Scalar) (r0 : 0 <= r) (rt : r <= t) (tb : t <= b) (h : |t - r| < d) (x y : Vec E)
+    (i : IsCurveIntegral K E (movedCurve em K E complete P lP sP cP c g t) 0 t y) (j : IsCurveIntegral K E (movedCurve em K E complete P lP sP cP c g r) 0 r x)
+    : IsNear K E ((t - r) * G + (r - 0) * f) y x :=
+  (exists_elim
+    (F. k. (near_replaced K E ((t - r) * G + (r - 0) * f) (F t -_E F r +_E (F r -_E F 0)) y (0_E +_E x) x
+      (eq_trans (Vec E) (F t -_E F r +_E (F r -_E F 0)) (F t -_E F 0) y (calc F t -_E F r +_E (F r -_E F 0) =_E F t -_E F 0 by algebra) (eq_sym (Vec E) y (F t -_E F 0) (snd k)))
+      (calc 0_E +_E x =_E x by algebra)
+      (near_sum K E ((t - r) * G) ((r - 0) * f) (F t -_E F r) 0_E (F r -_E F 0) x
+        (norm_same_below K E (F t -_E F r) (F t -_E F r -_E 0_E) ((t - r) * G) ((t - r) * G) (calc F t -_E F r =_E F t -_E F r -_E 0_E by algebra)
+          (flat_bound em K E complete (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) F G r t rt
+            (primitive_within K E (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) F 0 t r t r0 (fle_refl K t) (fst k))
+            (fn (s : Scalar) (rs : r <= s) (st : s <= t) => (moved_values_below em K E complete P lP sP cP c g b G f d m n t s (fle_trans K 0 r s r0 rs) st tb)))
+          (fle_refl K ((t - r) * G)))
+        (integral_difference_bound em K E complete (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) (fn (s : Scalar) => (P (r - (r - s))) (g (r - s))) f 0 r r0 (F r -_E F 0) x
+          (exists_intro (F'. Both (IsCurvePrimitive K E (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) F' 0 r) (F r -_E F 0 =_E F' r -_E F' 0)) F
+            (both (IsCurvePrimitive K E (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) F 0 r) (F r -_E F 0 =_E F r -_E F 0)
+              (primitive_within K E (fn (s : Scalar) => (P (t - (t - s))) (g (t - s))) F 0 t 0 r (fle_refl K 0) rt (fst k)) (refl (F r -_E F 0))))
+          (integral_mirrored em K E (movedCurve em K E complete P lP sP cP c g r) r x j)
+          (fn (s : Scalar) (s0 : 0 <= s) (sr : s <= r) => (moved_values_near em K E complete P lP sP cP c g b G f d m n r t s s0 sr rt tb h))))))
+    (integral_mirrored em K E (movedCurve em K E complete P lP sP cP c g t) t y i)) ;
+End ;
+End ;
+End ;
