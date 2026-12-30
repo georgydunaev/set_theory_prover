@@ -80,14 +80,22 @@ abbrevTerm covariantThird (H E : NormedSpace K) (G : ConnectionMap K E) (GG : (P
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema third_product_slope (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG) (Z : Path K H) (r : Scalar) (i : Q (Z r)) (u : Vec H)
     (hz : HasSlopeAt K H Z r u) (v w : Vec H) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD w) T) (z : Vec H)
-    : HasSlopeAt K (fieldNormed K) (fn (y : Scalar) => ((g (C (Z y))) (ambientSecond K H E G C D DD (Z y) v w)) ((D (Z y)) z)) r (((g (C (Z r))) (covariantThird K H E G GG C D DD T (Z r) u v w)) ((D (Z r)) z) + ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) v w)) (ambientSecond K H E G C D DD (Z r) u z)) :=
+    : HasSlopeAt K (fieldNormed K)
+      (fn (y : Scalar) => ((g (C (Z y))) (ambientSecond K H E G C D DD (Z y) v w)) ((D (Z y)) z)) r
+      (((g (C (Z r))) (covariantThird K H E G GG C D DD T (Z r) u v w)) ((D (Z r)) z) +
+         ((g (C (Z r))) (ambientSecond K H E G C D DD (Z r) v w)) (ambientSecond K H E G C D DD (Z r) u z)) :=
   (metric_rule K E hE W (snd (fst pa)) g G lc (fn (y : Scalar) => C (Z y))
     (fn (y : Scalar) => ambientSecond K H E G C D DD (Z y) v w)
     (fn (y : Scalar) => (D (Z y)) z)
@@ -103,14 +111,28 @@ Schema derivatives_commute (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnec
     (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w : Vec H) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD w) T)
     (t2 : TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)
-    : covariantThird K H E G GG C D DD T x u v w -_E covariantThird K H E G GG C D DD T x v u w =_E curvatureAt K E G GG (C x) ((D x) u) ((D x) v) ((D x) w) :=
+    : covariantThird K H E G GG C D DD T x u v w -_E covariantThird K H E G GG C D DD T x v u w =_E curvatureAt K E G
+      GG (C x) ((D x) u) ((D x) v) ((D x) w) :=
   calc covariantThird K H E G GG C D DD T x u v w -_E covariantThird K H E G GG C D DD T x v u w
-    =_E ambientSecondSlope K H E G GG C D DD T x u v w +_E (((withDirection K E G ((D x) u)) (C x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (C x)) (((G (C x)) ((D x) v)) ((D x) w))) -_E (((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x)) (((G (C x)) ((D x) u)) ((D x) w))))
+    =_E ambientSecondSlope K H E G GG C D DD T x u v w +_E
+      (((withDirection K E G ((D x) u)) (C x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (C x))
+         (((G (C x)) ((D x) v)) ((D x) w))) -_E
+      (((T x) u) v +_E
+         ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+            ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E
+         (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x))
+            (((G (C x)) ((D x) u)) ((D x) w))))
         by (eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a -_E b)
           (covariantThird K H E G GG C D DD T x u v w)
-          (ambientSecondSlope K H E G GG C D DD T x u v w +_E (((withDirection K E G ((D x) u)) (C x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (C x)) (((G (C x)) ((D x) v)) ((D x) w))))
+          (ambientSecondSlope K H E G GG C D DD T x u v w +_E
+             (((withDirection K E G ((D x) u)) (C x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (C x))
+                (((G (C x)) ((D x) v)) ((D x) w))))
           (covariantThird K H E G GG C D DD T x v u w)
-          (((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x)) (((G (C x)) ((D x) u)) ((D x) w))))
+          (((T x) u) v +_E
+             ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+                ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E
+             (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x))
+                (((G (C x)) ((D x) u)) ((D x) w))))
           (eq_map (Vec E) (Vec E)
             (q. ambientSecondSlope K H E G GG C D DD T x u v w +_E q)
             (((G (C x)) ((D x) u)) (ambientSecond K H E G C D DD x v w))
@@ -118,9 +140,15 @@ Schema derivatives_commute (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnec
             (((fst ((((fst (fst hG)) ((D x) u)) (C x)) (((fst (snd pa)) x) i))) (((DD x) v) w))
               (((G (C x)) ((D x) v)) ((D x) w))))
           (calc covariantThird K H E G GG C D DD T x v u w
-            =_E ((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v)) (ambientSecond K H E G C D DD x u w)
+            =_E ((T x) u) v +_E
+              ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+                 ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v)) (ambientSecond K H E G C D DD x u w)
                 by (eq_map2 (Vec E) (Vec E) (Vec E)
-                  (a. b. a +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) b) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v)) (ambientSecond K H E G C D DD x u w))
+                  (a. b.
+                     a +_E
+                       ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) b) ((D x) w) +_E
+                          ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v))
+                       (ambientSecond K H E G C D DD x u w))
                   (((T x) v) u)
                   (((T x) u) v)
                   (((DD x) v) u)
@@ -134,14 +162,25 @@ Schema derivatives_commute (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnec
                     v
                     u)
                   (mixed_derivatives em K complete H E hH hE Q (fst (fst pa)) C D DD (snd (snd pa)) x i v u))
-            =_E ((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x)) (((G (C x)) ((D x) u)) ((D x) w)))
+            =_E ((T x) u) v +_E
+              ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+                 ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E
+              (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x))
+                 (((G (C x)) ((D x) u)) ((D x) w)))
                 by (eq_map (Vec E) (Vec E)
-                  (q. ((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E q)
+                  (q.
+                     ((T x) u) v +_E
+                       ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+                          ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E q)
                   (((G (C x)) ((D x) v)) (ambientSecond K H E G C D DD x u w))
-                  (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x)) (((G (C x)) ((D x) u)) ((D x) w)))
+                  (((withDirection K E G ((D x) v)) (C x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (C x))
+                     (((G (C x)) ((D x) u)) ((D x) w)))
                   (((fst ((((fst (fst hG)) ((D x) v)) (C x)) (((fst (snd pa)) x) i))) (((DD x) u) w))
                     (((G (C x)) ((D x) u)) ((D x) w))))
-                at ((T x) u) v +_E ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v)) (ambientSecond K H E G C D DD x u w)))
+                at ((T x) u) v +_E
+                  ((((GG (C x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (C x)) (((DD x) u) v)) ((D x) w) +_E
+                     ((G (C x)) ((D x) u)) (((DD x) v) w)) +_E ((G (C x)) ((D x) v))
+                  (ambientSecond K H E G C D DD x u w)))
     =_E curvatureAt K E G GG (C x) ((D x) u) ((D x) v) ((D x) w)
         by (curvature_terms (vecs E) (((T x) u) v)
           ((((GG (C x)) ((D x) u)) ((D x) v)) ((D x) w))
@@ -160,8 +199,26 @@ open normed_signs K ;
 Schema third_exists (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
     (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (w : Vec H)
-    : (Exists (T : (Pi (x u : Vec H) -> Fun K H E)) * Both (SecondPart K H E Q (inDirection K H E DD w) T) (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)) :=
-  ((fn (f1 : FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) => exists_elim (T. l. exists_intro (T. Both (SecondPart K H E Q (inDirection K H E DD w) T) (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)) T (both (SecondPart K H E Q (inDirection K H E DD w) T) (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T) l (both (IsSmooth K H E Q (along K H H E D w)) (Both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) (SecondPart K H E Q (inDirection K H E DD w) T)) ((snd (fst (snd (snd (snd pa))))) w) (both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) (SecondPart K H E Q (inDirection K H E DD w) T) f1 l)))) (second_exists K H E hH Q (fst (fst pa)) (along K H H E D w) (inDirection K H E DD w) f1))
+    :
+      (Exists (T : (Pi (x u : Vec H) -> Fun K H E)) * Both (SecondPart K H E Q (inDirection K H E DD w) T)
+         (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)) :=
+  ((fn (f1 : FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) =>
+      exists_elim
+        (T. l.
+           exists_intro
+             (T.
+                Both (SecondPart K H E Q (inDirection K H E DD w) T)
+                  (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)) T
+             (both (SecondPart K H E Q (inDirection K H E DD w) T)
+                (TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T) l
+                (proof
+                   show
+                     (Both (IsSmooth K H E Q (along K H H E D w))
+                        (Both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w))
+                           (SecondPart K H E Q (inDirection K H E DD w) T)))
+ by ((snd (fst (snd (snd (snd pa))))) w)
+ and f1
+ and l qed))) (second_exists K H E hH Q (fst (fst pa)) (along K H H E D w) (inDirection K H E DD w) f1))
     (second_in_direction K H E Q C D DD (snd (snd pa)) w)) ;
 
 End ;
@@ -180,15 +237,23 @@ Schema numbers_split (a b a2 z m q : Scalar) (e1 : a + (-a2) = -q) (e2 : b = m) 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema curvature_turned (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG) (ds dt x : Vec H) (i : Q x) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
     (t2 : TwiceOn K H E Q (along K H H E D ds) (inDirection K H E DD ds) T)
-    : ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) + (-((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt)) = -((g (C x)) (curvatureAt K E G GG (C x) ((D x) ds) ((D x) dt) ((D x) dt))) ((D x) ds) :=
-  calc ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) + (-((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt))
+    : ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) +
+      (-((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt)) =
+      -((g (C x)) (curvatureAt K E G GG (C x) ((D x) ds) ((D x) dt) ((D x) dt))) ((D x) ds) :=
+  calc ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) +
+    (-((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt))
     = ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds -_E covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt)
         by sym (form_of_difference K E W g (fst lc) (C x) (((fst (snd pa)) x) i)
           (covariantThird K H E G GG C D DD T x ds dt ds)
@@ -211,7 +276,12 @@ Schema integrand_splits (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectio
     (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
     (t2 : TwiceOn K H E Q (along K H H E D ds) (inDirection K H E DD ds) T)
     (geo : ambientSecond K H E G C D DD x dt dt =_E 0_E)
-    : ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) + ((g (C x)) (ambientSecond K H E G C D DD x dt ds)) (ambientSecond K H E G C D DD x ds dt) = ((g (C x)) (ambientSecond K H E G C D DD x dt ds)) (ambientSecond K H E G C D DD x dt ds) - ((g (C x)) (curvatureAt K E G GG (C x) ((D x) ds) ((D x) dt) ((D x) dt))) ((D x) ds) + (((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt) + ((g (C x)) (ambientSecond K H E G C D DD x ds ds)) (ambientSecond K H E G C D DD x dt dt)) :=
+    : ((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt) +
+      ((g (C x)) (ambientSecond K H E G C D DD x dt ds)) (ambientSecond K H E G C D DD x ds dt) =
+      ((g (C x)) (ambientSecond K H E G C D DD x dt ds)) (ambientSecond K H E G C D DD x dt ds) -
+      ((g (C x)) (curvatureAt K E G GG (C x) ((D x) ds) ((D x) dt) ((D x) dt))) ((D x) ds) +
+      (((g (C x)) (covariantThird K H E G GG C D DD T x dt ds ds)) ((D x) dt) +
+         ((g (C x)) (ambientSecond K H E G C D DD x ds ds)) (ambientSecond K H E G C D DD x dt dt)) :=
   (numbers_split K
     (((g (C x)) (covariantThird K H E G GG C D DD T x ds dt ds)) ((D x) dt))
     (((g (C x)) (ambientSecond K H E G C D DD x dt ds)) (ambientSecond K H E G C D DD x ds dt))
@@ -270,14 +340,33 @@ Schema cg_sum_zero (E : NormedSpace K) (x : Vec E) (e : x =_E 0_E) : 0_E +_E x =
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema standing_second (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (hG : IsConnectionMap K E W G) (s0 t d : Scalar) (d0 : 0 < d) (iq : IsGridPart K H Q p s0 t d) (q : Vec E)
     (e : (Forall (y : Scalar) (n : |y - s0| < d) -> C ((p y) t) =_E q))
     : ambientSecond K H E G C D DD ((p s0) t) ds ds =_E 0_E :=
-  ((fn (z : (Forall (y : Scalar) (n : |y - s0| < d) -> (D ((p y) t)) ds =_E 0_E)) => (fn (n0 : |s0 - s0| < d) => eq_trans (Vec E) (ambientSecond K H E G C D DD ((p s0) t) ds ds) (0_E +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E) 0_E (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) y) (((DD ((p s0) t)) ds) ds) 0_E ((D ((p s0) t)) ds) 0_E (slope_of_standing K E (fn (r : Scalar) => (D ((p r) t)) ds) 0_E s0 d z s0 n0 (((DD ((p s0) t)) ds) ds) (patch_field_slope K H E Q W C D DD pa (fn (r : Scalar) => (p r) t) s0 ((iq s0) n0) ds (((fst (snd gr)) s0) t) ds)) ((z s0) n0)) (eq_trans (Vec E) (0_E +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E) 0_E 0_E (cg_sum_zero K E (((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E) (linear_zero K E E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) ((((fst (fst hG)) ((D ((p s0) t)) ds)) (C ((p s0) t))) (((fst (snd pa)) ((p s0) t)) ((iq s0) n0))))) (refl 0_E))) (fle_lt_trans K (|s0 - s0|) 0 d (self_near K s0 0 (fle_refl K 0)) d0))
+  ((fn (z : (Forall (y : Scalar) (n : |y - s0| < d) -> (D ((p y) t)) ds =_E 0_E)) =>
+      (fn (n0 : |s0 - s0| < d) =>
+         eq_trans (Vec E) (ambientSecond K H E G C D DD ((p s0) t) ds ds)
+           (0_E +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E) 0_E
+           (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) y)
+              (((DD ((p s0) t)) ds) ds) 0_E ((D ((p s0) t)) ds) 0_E
+              (slope_of_standing K E (fn (r : Scalar) => (D ((p r) t)) ds) 0_E s0 d z s0 n0 (((DD ((p s0) t)) ds) ds)
+                 (patch_field_slope K H E Q W C D DD pa (fn (r : Scalar) => (p r) t) s0 ((iq s0) n0) ds
+                    (((fst (snd gr)) s0) t) ds)) ((z s0) n0))
+           (eq_trans (Vec E) (0_E +_E ((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E) 0_E 0_E
+              (cg_sum_zero K E (((G (C ((p s0) t))) ((D ((p s0) t)) ds)) 0_E)
+                 (linear_zero K E E ((G (C ((p s0) t))) ((D ((p s0) t)) ds))
+                    ((((fst (fst hG)) ((D ((p s0) t)) ds)) (C ((p s0) t)))
+                       (((fst (snd pa)) ((p s0) t)) ((iq s0) n0))))) (refl 0_E)))
+        (fle_lt_trans K (|s0 - s0|) 0 d (self_near K s0 0 (fle_refl K 0)) d0))
     (fn (y : Scalar) (n : |y - s0| < d) =>
       (slope_of_standing K E (fn (r : Scalar) => C ((p r) t)) q s0 d e y n ((D ((p y) t)) ds)
         (patch_slope K H E Q W C D DD pa (fn (r : Scalar) => (p r) t) y ((iq y) n) ds (((fst (snd gr)) y) t))))) ;
@@ -326,7 +415,12 @@ abbrevTerm secondProduct (H E : NormedSpace K) (C : Fun K H E) (D : MapField K H
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema second_product_smooth (hG : IsConnectionMap K E W G) (u v z : Vec H)
@@ -377,17 +471,25 @@ Schema time_part_zero (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
     (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
-    : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) a b 0 :=
+    : IsIntegral K
+      (fn (t : Scalar) =>
+         ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+           ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+           (ambientSecond K H E G C D DD ((p s0) t) dt dt)) a b 0 :=
   (transport Scalar
     (z. (IsIntegral K
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+            ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt dt))
         a
         b
         z))
-    (((g (C ((p s0) b))) (ambientSecond K H E G C D DD ((p s0) b) ds ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) (ambientSecond K H E G C D DD ((p s0) a) ds ds)) ((D ((p s0) a)) dt))
+    (((g (C ((p s0) b))) (ambientSecond K H E G C D DD ((p s0) b) ds ds)) ((D ((p s0) b)) dt) -
+       ((g (C ((p s0) a))) (ambientSecond K H E G C D DD ((p s0) a) ds ds)) ((D ((p s0) a)) dt))
     0
-    (calc ((g (C ((p s0) b))) (ambientSecond K H E G C D DD ((p s0) b) ds ds)) ((D ((p s0) b)) dt) - ((g (C ((p s0) a))) (ambientSecond K H E G C D DD ((p s0) a) ds ds)) ((D ((p s0) a)) dt)
+    (calc ((g (C ((p s0) b))) (ambientSecond K H E G C D DD ((p s0) b) ds ds)) ((D ((p s0) b)) dt) -
+       ((g (C ((p s0) a))) (ambientSecond K H E G C D DD ((p s0) a) ds ds)) ((D ((p s0) a)) dt)
       = 0 - 0
           by (eq_map2 Scalar Scalar Scalar (x. y. x - y)
             (((g (C ((p s0) b))) (ambientSecond K H E G C D DD ((p s0) b) ds ds)) ((D ((p s0) b)) dt))
@@ -411,7 +513,9 @@ Schema time_part_zero (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
       (secondProduct K H E C D DD g G ds ds dt)
       (second_product_smooth em K complete H E hH hE Q W C D DD pa g G lc hG ds ds dt)
       (fn (t : Scalar) =>
-        ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+        ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+          (ambientSecond K H E G C D DD ((p s0) t) dt dt))
       (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
         (third_product_slope em K complete H E hH hE Q W C D DD pa g G lc GG hG dG (p s0) t (((sg t) i) j)
           dt
@@ -428,12 +532,24 @@ Schema whole_integral (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
     (t2 : TwiceOn K H E Q (along K H H E D ds) (inDirection K H E DD ds) T) (I : Scalar)
-    (i0 : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) a b I)
-    : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt)) a b I :=
+    (i0 : IsIntegral K
+       (fn (t : Scalar) =>
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+            ((g (C ((p s0) t)))
+               (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+            ((D ((p s0) t)) ds)) a b I)
+    : IsIntegral K
+      (fn (t : Scalar) =>
+         ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) +
+           ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+           (ambientSecond K H E G C D DD ((p s0) t) ds dt)) a b I :=
   (transport Scalar
     (z. (IsIntegral K
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt))
+          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) +
+            ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) ds dt))
         a
         b
         z))
@@ -442,16 +558,40 @@ Schema whole_integral (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
     (group_zero_right Group I)
     (integral_same K
       (fn (t : Scalar) =>
-        (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) t + (fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
+        (fn (t : Scalar) =>
+           ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+             (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+             ((g (C ((p s0) t)))
+                (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+             ((D ((p s0) t)) ds)) t +
+          (fn (t : Scalar) =>
+             ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+               ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+               (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
       (fn (t : Scalar) =>
-        ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt))
+        ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) +
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+          (ambientSecond K H E G C D DD ((p s0) t) ds dt))
       a
       b
       (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
         (eq_sym Scalar
-          ((fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt))
+          ((fn (t : Scalar) =>
+              ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) +
+                ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+                (ambientSecond K H E G C D DD ((p s0) t) ds dt))
             t)
-          ((fn (t : Scalar) => (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) t + (fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
+          ((fn (t : Scalar) =>
+              (fn (t : Scalar) =>
+                 ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+                   (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+                   ((g (C ((p s0) t)))
+                      (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt)
+                         ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) t +
+                (fn (t : Scalar) =>
+                   ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+                     ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+                     (ambientSecond K H E G C D DD ((p s0) t) dt dt)) t)
             t)
           (integrand_splits em K complete H E hH hE Q W C D DD pa g G lc GG hG dG ds dt ((p s0) t)
             (((sg t) i) j)
@@ -462,9 +602,15 @@ Schema whole_integral (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
       (I + 0)
       (integral_sum K
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds))
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+            ((g (C ((p s0) t)))
+               (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+            ((D ((p s0) t)) ds))
         (fn (t : Scalar) =>
-          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds)) (ambientSecond K H E G C D DD ((p s0) t) dt dt))
+          ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) dt ds ds)) ((D ((p s0) t)) dt) +
+            ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) ds ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt dt))
         a
         b
         I
@@ -477,9 +623,18 @@ Schema second_variation_short (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsCon
     (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (E1 : Path K (fieldNormed K)) (d : Scalar) (d0 : 0 < d)
-    (q : (Forall (y : Scalar) (n : |y - s0| < d) -> IsIntegral K (fn (t : Scalar) => ((g (C ((p y) t))) (ambientSecond K H E G C D DD ((p y) t) dt ds)) ((D ((p y) t)) dt)) a b (E1 y)))
+    (q :
+       (Forall (y : Scalar) (n : |y - s0| < d) -> IsIntegral K
+          (fn (t : Scalar) => ((g (C ((p y) t))) (ambientSecond K H E G C D DD ((p y) t) dt ds)) ((D ((p y) t)) dt)) a
+          b (E1 y)))
     (I : Scalar)
-    (i0 : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) a b I)
+    (i0 : IsIntegral K
+       (fn (t : Scalar) =>
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+            ((g (C ((p s0) t)))
+               (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+            ((D ((p s0) t)) ds)) a b I)
     : HasSlopeAt K (fieldNormed K) E1 s0 I :=
   (exists_elim
     (T. t23. (exists_elim
@@ -494,7 +649,9 @@ Schema second_variation_short (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsCon
             I
             (integral_same K
               (fn (t : Scalar) =>
-                ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt))
+                ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) +
+                  ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+                  (ambientSecond K H E G C D DD ((p s0) t) ds dt))
               (fn (t : Scalar) => (Dq ((p s0) t)) ds)
               a
               b
@@ -503,7 +660,10 @@ Schema second_variation_short (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsCon
                   (fn (y : Scalar) =>
                     ((g (C ((p y) t))) (ambientSecond K H E G C D DD ((p y) t) dt ds)) ((D ((p y) t)) dt))
                   s0
-                  ((fn (t : Scalar) => ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds)) ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) ds dt))
+                  ((fn (t : Scalar) =>
+                      ((g (C ((p s0) t))) (covariantThird K H E G GG C D DD T ((p s0) t) ds dt ds))
+                        ((D ((p s0) t)) dt) + ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+                        (ambientSecond K H E G C D DD ((p s0) t) ds dt))
                     t)
                   ((fn (t : Scalar) => (Dq ((p s0) t)) ds) t)
                   (third_product_slope em K complete H E hH hE Q W C D DD pa g G lc GG hG dG
@@ -562,7 +722,12 @@ Schema near_inside (s0 y z d : Scalar) (h : |z - y| < d - |y - s0|) : |z - s0| <
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K)) (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H : (NormedSpace K))
+  (E : (NormedSpace K)) (hH : (FiniteLike K H)) (hE : (FiniteLike K E)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E Q W C D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
 
 Schema energy_slope_at
@@ -603,7 +768,13 @@ Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectio
     (e : EnergiesOf K H E C D g p dt s0 a b En) (E1 : Path K (fieldNormed K))
     (s1 : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - s0| < d) -> HasSlopeAt K (fieldNormed K) En y (E1 y))))
     (I : Scalar)
-    (i0 : IsIntegral K (fn (t : Scalar) => ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds)) (ambientSecond K H E G C D DD ((p s0) t) dt ds) - ((g (C ((p s0) t))) (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt))) ((D ((p s0) t)) ds)) a b I)
+    (i0 : IsIntegral K
+       (fn (t : Scalar) =>
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+            ((g (C ((p s0) t)))
+               (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+            ((D ((p s0) t)) ds)) a b I)
     : HasSlopeAt K (fieldNormed K) E1 s0 I :=
   (exists_elim
     (d1. x1. (exists_elim
@@ -630,7 +801,33 @@ Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectio
                                     r
                                     (fst w)
                                     (fn (y : Scalar) (n : |y - s0| < r) =>
-                                      ((fn (n1 : |y - s0| < m) => (fn (n2 : |y - s0| < m') => energy_slope_at em K complete H E hH hE Q W C D DD pa g G lc uc p ds dt gr y a b ab (fn (t : Scalar) (i : a <= t) (j : t <= b) => fst ((((((snd x4) y) t) (flt_le_trans K (|y - s0|) m' d4 n2 (snd (snd z')))) i) j)) En (exists_intro (d. Both (0 < d) (Forall (y' : Scalar) (n : |y' - y| < d) -> IsEnergy K E g (fn (t : Scalar) => C ((p y') t)) (fn (t : Scalar) => (D ((p y') t)) dt) a b (En y'))) (d1 - |y - s0|) (both (0 < d1 - |y - s0|) (Forall (y' : Scalar) (n : |y' - y| < d1 - |y - s0|) -> IsEnergy K E g (fn (t : Scalar) => C ((p y') t)) (fn (t : Scalar) => (D ((p y') t)) dt) a b (En y')) (fsub_pos K (|y - s0|) d1 (flt_le_trans K (|y - s0|) m d1 n1 (fst (snd z)))) (fn (q : Scalar) (l : |q - y| < d1 - |y - s0|) => ((snd x1) q) (near_inside K s0 y q d1 l)))) (E1 y) (((snd x2) y) (flt_le_trans K (|y - s0|) m d2 n1 (snd (snd z)))) (((snd x3) y) (flt_le_trans K (|y - s0|) m' d3 n2 (fst (snd z'))))) (flt_le_trans K (|y - s0|) r m' n (snd (snd w))))
+                                      ((fn (n1 : |y - s0| < m) =>
+                                          (fn (n2 : |y - s0| < m') =>
+                                             energy_slope_at em K complete H E hH hE Q W C D DD pa g G lc uc p ds dt
+                                               gr y a b ab
+                                               (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+                                                  fst
+                                                    ((((((snd x4) y) t)
+                                                         (flt_le_trans K (|y - s0|) m' d4 n2 (snd (snd z')))) i) j))
+                                               En
+                                               (exists_intro
+                                                  (d.
+                                                     Both (0 < d)
+                                                       (Forall (y' : Scalar) (n : |y' - y| < d) -> IsEnergy K E g
+                                                          (fn (t : Scalar) => C ((p y') t))
+                                                          (fn (t : Scalar) => (D ((p y') t)) dt) a b (En y')))
+                                                  (d1 - |y - s0|)
+                                                  (both (0 < d1 - |y - s0|)
+                                                     (Forall (y' : Scalar) (n : |y' - y| < d1 - |y - s0|) -> IsEnergy
+                                                        K E g (fn (t : Scalar) => C ((p y') t))
+                                                        (fn (t : Scalar) => (D ((p y') t)) dt) a b (En y'))
+                                                     (fsub_pos K (|y - s0|) d1
+                                                        (flt_le_trans K (|y - s0|) m d1 n1 (fst (snd z))))
+                                                     (fn (q : Scalar) (l : |q - y| < d1 - |y - s0|) =>
+                                                        ((snd x1) q) (near_inside K s0 y q d1 l)))) (E1 y)
+                                               (((snd x2) y) (flt_le_trans K (|y - s0|) m d2 n1 (snd (snd z))))
+                                               (((snd x3) y) (flt_le_trans K (|y - s0|) m' d3 n2 (fst (snd z')))))
+                                            (flt_le_trans K (|y - s0|) r m' n (snd (snd w))))
                                         (flt_le_trans K (|y - s0|) r m n (fst (snd w)))))
                                     I
                                     i0))

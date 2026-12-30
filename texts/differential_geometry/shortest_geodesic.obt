@@ -40,17 +40,21 @@ Schema square_continuous_from (g : (Pi (x v w : Vec E) -> Scalar)) (F : Fun K (n
               (transport Scalar (y. |((g p) v) v - y| < e) (F (tripleOf K E p u u)) (((g p) u) u) (((at' p) u) u)
                 (transport Scalar (y. |y - F (tripleOf K E p u u)| < e) (F (tripleOf K E p v v)) (((g p) v) v) (((at' p) v) v)
                   (((snd x) (tripleOf K E p v v))
-                    (triple_within K E p v p u d (fst x) (center_near K E p (half * (half * d)) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst x)))) j))))))))
+                    (triple_within K E p v p u d (fst x)
+                       (center_near K E p (half * (half * d)) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst x))))
+                       j))))))))
       ((co e) e0))) ;
 Schema square_continuous (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (p : Vec E) (ip : W p) (u : Vec E) : NormContinuousAt K E (fieldNormed K) (fn (v : Vec E) => ((g p) v) v) u :=
   (square_continuous_from K E g (totalForm K E g) (fn (x v w : Vec E) => total_form_at K E g x v w) p u
     (((smooth_continuous_on K (normedProduct K (normedProduct K E E) E) (fieldNormed K) (cylinder K (normedProduct K E E) E (cylinder K E E W))
         (totalForm K E g) (total_form_smooth K E W hE o g m)) (tripleOf K E p u u)) ip)) ;
-Schema shortened_to_unit (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (p : Vec E) (ip : W p) (u : Vec E) (s : Scalar)
+Schema shortened_to_unit (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (p : Vec E)
+  (ip : W p) (u : Vec E) (s : Scalar)
     (s0 : 0 < s) (h : ((g p) u) u = s * s) : ((g p) (inv s \Scaling_E u)) (inv s \Scaling_E u) = 1 :=
   (eq_trans Scalar (((g p) (inv s \Scaling_E u)) (inv s \Scaling_E u)) (inv s * (inv s * (((g p) u) u))) 1 (scaled_square K E W g m p ip (inv s) u)
-    (eq_trans Scalar (inv s * (inv s * (((g p) u) u))) (inv s * (inv s * (s * s))) 1 (eq_map Scalar Scalar (z. inv s * (inv s * z)) (((g p) u) u) (s * s) h)
+    (eq_trans Scalar (inv s * (inv s * (((g p) u) u))) (inv s * (inv s * (s * s))) 1
+       (eq_map Scalar Scalar (z. inv s * (inv s * z)) (((g p) u) u) (s * s) h)
       (eq_trans Scalar (inv s * (inv s * (s * s))) (inv s * s * (inv s * s)) 1 (calc inv s * (inv s * (s * s)) = inv s * s * (inv s * s) by algebra)
         (eq_trans Scalar (inv s * s * (inv s * s)) (1 * 1) 1 (eq_map Scalar Scalar (z. z * z) (inv s * s) 1 (finv_left K s (fpos_ne_zero K s s0)))
           (calc 1 * 1 = 1 by algebra))))) ;
@@ -73,14 +77,16 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete :
     (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) ;
 open normed_signs K ;
 
-Schema reached_on_ray (X V : Path K E) (h : UnitRay K E W G g X V) (a b : Scalar) (a0 : 0 <= a) (ab : a <= b) : ReachedBy K E W g (X a) (X b) (b - a) :=
+Schema reached_on_ray (X V : Path K E) (h : UnitRay K E W G g X V) (a b : Scalar) (a0 : 0 <= a) (ab : a <= b) :
+  ReachedBy K E W g (X a) (X b) (b - a) :=
   (reached_by_chain K E W g (X a) (X b) (b - a)
     (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (X a) (X b) (b - a)
       (endless_piece em K E complete hE W o G k g (fst lc) (snd (snd lc)) X V (fst h) (snd h) a b a0 ab))) ;
 Schema reached_backwards (X V : Path K E) (h : UnitRay K E W G g X V) (a b : Scalar) (a0 : 0 <= a) (ab : a <= b)
     : ReachedBy K E W g (X b) (X a) (b - a) :=
   (reached_by_chain K E W g (X b) (X a) (b - a)
-    (chain_reversed K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (pieces_are_fair em K complete E W g (fst lc)) (X a) (X b) (b - a)
+    (chain_reversed K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
+       (pieces_are_fair em K complete E W g (fst lc)) (X a) (X b) (b - a)
       (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (X a) (X b) (b - a)
         (endless_piece em K E complete hE W o G k g (fst lc) (snd (snd lc)) X V (fst h) (snd h) a b a0 ab)))) ;
 Schema distance_left (X V : Path K E) (h : UnitRay K E W G g X V) (q : Vec E) (d : Scalar)
@@ -108,24 +114,29 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete :
 open normed_signs K ;
 
 Schema ray_from_step (p : Vec E) (ip : W p) (u : Vec E) (m : Scalar) (m0 : 0 < m) (h : ((g p) u) u = m * m)
-    : (Exists (V : Path K E) * RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) :=
+    :
+      (Exists (V : Path K E) * RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m
+         (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) :=
   proof
     let w := (inv m \Scaling_E u)
     let e := (fromPoint K E xp p)
     have start : (rayPath K E e w) 0 =_E p by
-      ray_start em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) (acceleration_spray K E W G k) p ip e (ie p) w
+      ray_start em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)
+        (acceleration_spray K E W G k) p ip e (ie p) w
     show (Exists (V : Path K E) * RayThrough K E W G g p w (e u) m (rayPath K E e w) V) by
       (exists_elim
         (V. x. (exists_intro (V. RayThrough K E W G g p w (e u) m (rayPath K E e w) V) V
-            (both (UnitRay K E W G g (rayPath K E e w) V) (Both (Both ((rayPath K E e w) 0 =_E p) (V 0 =_E w)) ((rayPath K E e w) m =_E e u))
-              (both (EndlessGeodesic K E W (acceleration K E G) (rayPath K E e w) V) ((speedSquare K E g (rayPath K E e w) V) 0 = 1) (fst x)
+            (proof
+               show
+                 (Both (UnitRay K E W G g (rayPath K E e w) V)
+                    (Both (Both ((rayPath K E e w) 0 =_E p) (V 0 =_E w)) ((rayPath K E e w) m =_E e u)))
+ by (both (EndlessGeodesic K E W (acceleration K E G) (rayPath K E e w) V) ((speedSquare K E g (rayPath K E e w) V) 0 = 1) (fst x)
                 (eq_trans Scalar ((speedSquare K E g (rayPath K E e w) V) 0) (((g p) w) w) 1
                   (eq_map2 (Vec E) (Vec E) Scalar (p. v. ((g p) v) v) ((rayPath K E e w) 0) p (V 0) w start (snd x))
                   (shortened_to_unit K E W g (fst lc) p ip u m m0 h)))
-              (both (Both ((rayPath K E e w) 0 =_E p) (V 0 =_E w)) ((rayPath K E e w) m =_E e u)
-                (both ((rayPath K E e w) 0 =_E p) (V 0 =_E w) start (snd x))
-                (eq_map (Vec E) (Vec E) (z. e z) (m \Scaling_E (inv m \Scaling_E u)) u
-                  (velocity_back K E m (inv m) (finv_right K m (fpos_ne_zero K m m0)) u))))))
+ and (both ((rayPath K E e w) 0 =_E p) (V 0 =_E w) start (snd x))
+ and (eq_map (Vec E) (Vec E) (z. e z) (m \Scaling_E (inv m \Scaling_E u)) u
+                  (velocity_back K E m (inv m) (finv_right K m (fpos_ne_zero K m m0)) u)) qed)))
         (exponential_endless em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)
           (acceleration_spray K E W G k) p ip e (ie p)
           (from_point_smooth em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) xp sx p)
@@ -233,29 +244,63 @@ Schema small_radius (R c : Scalar) (R0 : 0 < R) (c0 : 0 < c) : (Exists (m : Scal
     (smaller_above K R c 0 R0 c0)) ;
 # for each point there is a small step, and the unit ray along it
 Schema step_ray (p : Vec E) (ip : W p) (q : Vec E) (d : Scalar) (d0 : 0 < d) (di : RiemannianDistance K E W g p q d)
-    : (Exists (m : Scalar) (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m)))) :=
+    :
+      (Exists (m : Scalar) (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d))
+         (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m))))
+      :=
   proof
     obtain (U : Sets (Vec E)) where u1 by short_geodesics em K E complete hE B uc W o G k g lc pos p ip xp ie sx ((bb p) ip)
     obtain (R : Scalar) where u2 by snd u1
     obtain (m : Scalar) where mm by small_radius em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl R d (fst u2) d0
     obtain (u : Vec E) where s by
-      first_step em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip q U R (snd u2) d m (fst (fst mm)) (fst (snd mm)) (snd (snd mm)) di
+      first_step em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip q U R (snd u2) d m (fst (fst mm))
+        (fst (snd mm)) (snd (snd mm)) di
     obtain (V : Path K E) where r by
       ray_from_step em K E complete hE B uc W o G k g lc pos xp ie sx all cm p ip u m (fst mm) (fst s)
-    show (Exists (m : Scalar) (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m)))) by
-      (exists_intro (m. (Exists (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m))))) m
-        (exists_intro (w. (Exists (y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m))))) (inv m \Scaling_E u)
-          (exists_intro (y. (Exists (V : Path K E) * Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p (inv m \Scaling_E u) y m (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) (ReachedBy K E W g y q (d - m))))) ((fromPoint K E xp p) u)
-            (exists_intro (V. Both (Both (0 < m) (m <= d)) (Both (RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) (ReachedBy K E W g ((fromPoint K E xp p) u) q (d - m)))) V
-              (both (Both (0 < m) (m <= d))
-                (Both (RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) (ReachedBy K E W g ((fromPoint K E xp p) u) q (d - m)))
-                (both (0 < m) (m <= d) (fst mm) (snd (snd mm)))
-                (both (RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V)
-                  (ReachedBy K E W g ((fromPoint K E xp p) u) q (d - m)) r (snd s)))))))
+    show
+      (Exists (m : Scalar) (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d))
+         (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V) (ReachedBy K E W g y q (d - m))))
+      by
+      (exists_intro
+         (m.
+            (Exists (w y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d))
+               (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V)
+                  (ReachedBy K E W g y q (d - m))))) m
+        (exists_intro
+           (w.
+              (Exists (y : Vec E) (V : Path K E) * Both (Both (0 < m) (m <= d))
+                 (Both (RayThrough K E W G g p w y m (rayPath K E (fromPoint K E xp p) w) V)
+                    (ReachedBy K E W g y q (d - m))))) (inv m \Scaling_E u)
+          (exists_intro
+             (y.
+                (Exists (V : Path K E) * Both (Both (0 < m) (m <= d))
+                   (Both
+                      (RayThrough K E W G g p (inv m \Scaling_E u) y m
+                         (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V) (ReachedBy K E W g y q (d - m)))))
+             ((fromPoint K E xp p) u)
+            (exists_intro
+               (V.
+                  Both (Both (0 < m) (m <= d))
+                    (Both
+                       (RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m
+                          (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V)
+                       (ReachedBy K E W g ((fromPoint K E xp p) u) q (d - m)))) V
+              (proof
+                 show
+                   (Both (Both (0 < m) (m <= d))
+                      (Both
+                         (RayThrough K E W G g p (inv m \Scaling_E u) ((fromPoint K E xp p) u) m
+                            (rayPath K E (fromPoint K E xp p) (inv m \Scaling_E u)) V)
+                         (ReachedBy K E W g ((fromPoint K E xp p) u) q (d - m))))
+ by (both (0 < m) (m <= d) (fst mm) (snd (snd mm)))
+ and r
+ and (snd s) qed)))))
   qed ;
 Schema goes_further (X V : Path K E) (h : UnitRay K E W G g X V) (q : Vec E) (d : Scalar)
     (low : (Forall (L : Scalar) (j : JoinedByCurve K E W g (X 0) q L) -> d <= L)) (t : Scalar) (t0 : 0 < t) (td : t < d)
-    (r : ReachedBy K E W g (X t) q (d - t)) : (Exists (t' : Scalar) * Both (t < t') (GoodTime em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl X q d t')) :=
+    (r : ReachedBy K E W g (X t) q (d - t)) :
+      (Exists (t' : Scalar) * Both (t < t')
+         (GoodTime em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl X q d t')) :=
   proof
     have it : W (X t) by fst ((fst h) t)
     obtain (m : Scalar) where y1 by
@@ -279,11 +324,11 @@ Schema goes_further (X V : Path K E) (h : UnitRay K E W G g X V) (q : Vec E) (d 
       (flt_eq K (t + 0) t (t + m) (t + m) (calc t + 0 = t by algebra) (refl (t + m)) (flt_add_left K 0 m t (fst (fst z))))
     show (Exists (t' : Scalar) * Both (t < t') (GoodTime em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl X q d t')) by
       (exists_intro (t'. Both (t < t') (Both (Both (0 <= t') (t' <= d)) (ReachedBy K E W g (X t') q (d - t')))) (t + m)
-        (both (t < t + m) (Both (Both (0 <= t + m) (t + m <= d)) (ReachedBy K E W g (X (t + m)) q (d - (t + m)))) later
-          (both (Both (0 <= t + m) (t + m <= d)) (ReachedBy K E W g (X (t + m)) q (d - (t + m)))
-            (both (0 <= t + m) (t + m <= d) (fle_trans K 0 t (t + m) (fst t0) (fst later))
+        (proof show (Both (t < t + m) (Both (Both (0 <= t + m) (t + m <= d)) (ReachedBy K E W g (X (t + m)) q (d - (t + m)))))
+ by later
+ and (both (0 <= t + m) (t + m <= d) (fle_trans K 0 t (t + m) (fst t0) (fst later))
               (le_by_shift K E m (d - t) (t + m) d (snd (fst z)) (calc d - t - m = d - (t + m) by algebra)))
-            far)))
+ and far qed))
   qed ;
 
 
@@ -377,18 +422,23 @@ Schema step_of_zero (p : Vec E) (ip : W p) (q : Vec E) (d : Scalar) (z : d = 0) 
         (eq_sym Scalar (((g p) 0_E) 0_E) 0 (linear_zero K E (fieldNormed K) ((g p) 0_E) (metric_linear_right K E W g (fst lc) p ip 0_E))))
       (eq_trans (Vec E) ((fromPoint K E xp p) 0_E) p q
         (exponential_at_zero em K E complete W (acceleration K E G)
-          (spray_tame em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)) (acceleration_spray K E W G k) p ip
+          (spray_tame em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k))
+            (acceleration_spray K E W G k) p ip
           (fromPoint K E xp p) (ie p))
         (nothing_left em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip q d z (snd di))))) ;
 # 5.3.2: v is a vector at p of the length d(p, q) with exp_p(v) = q, and the geodesic t -> exp_p(t v) from 0 to 1 is a curve from p to q of this length
 Schema shortest_geodesic (p : Vec E) (ip : W p) (q : Vec E) (l : Scalar) (j : JoinedByCurve K E W g p q l)
-    : (Exists (v : Vec E) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v)) (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)))) :=
+    :
+      (Exists (v : Vec E) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v))
+         (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d))))
+      :=
   proof
     have fair : PiecesAreFair K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) by pieces_are_fair em K complete E W g (fst lc)
     obtain (d : Scalar) where di by distance_exists em K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) complete fair p q l j
     have d0 : 0 <= d by
       (bound_of_reach K E W g p q 0 d (snd di)
-        (fn (L : Scalar) (j : JoinedByCurve K E W g p q L) => chain_nonneg K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) fair p q L j))
+        (fn (L : Scalar) (j : JoinedByCurve K E W g p q L) =>
+           chain_nonneg K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) fair p q L j))
     obtain (v : Vec E) where x by
       (or_elim (d <= 0) (0 < d) (Exists (v : Vec E) * Both (d * d = ((g p) v) v) ((fromPoint K E xp p) v =_E q))
         (n. (step_of_zero em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip q d (fle_antisym K d 0 n d0) di))
@@ -397,13 +447,29 @@ Schema shortest_geodesic (p : Vec E) (ip : W p) (q : Vec E) (l : Scalar) (j : Jo
     have piece : CurvePiece K E W g p q d by
       (transport (Vec E) (y. CurvePiece K E W g p y d) ((fromPoint K E xp p) v) q (snd x)
         (exponential_ray_piece em K E complete hE B uc W o G k g lc pos p ip xp ie sx v (((all p) ip) v) d d0 (fst x)))
-    show (Exists (v : Vec E) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v)) (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)))) by
-      (exists_intro (v. (Exists (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v)) (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d))))) v
-        (exists_intro (d. Both (Both (0 <= d) (d * d = ((g p) v) v)) (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)))) d
-          (both (Both (0 <= d) (d * d = ((g p) v) v)) (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)))
-            (both (0 <= d) (d * d = ((g p) v) v) d0 (fst x))
-            (both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)) (snd x)
-              (both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d) di piece)))))
+    show
+      (Exists (v : Vec E) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v))
+         (Both ((fromPoint K E xp p) v =_E q) (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d))))
+      by
+      (exists_intro
+         (v.
+            (Exists (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v))
+               (Both ((fromPoint K E xp p) v =_E q)
+                  (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d))))) v
+        (exists_intro
+           (d.
+              Both (Both (0 <= d) (d * d = ((g p) v) v))
+                (Both ((fromPoint K E xp p) v =_E q)
+                   (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d)))) d
+          (proof
+             show
+               (Both (Both (0 <= d) (d * d = ((g p) v) v))
+                  (Both ((fromPoint K E xp p) v =_E q)
+                     (Both (RiemannianDistance K E W g p q d) (CurvePiece K E W g p q d))))
+ by (both (0 <= d) (d * d = ((g p) v) v) d0 (fst x))
+ and (snd x)
+ and di
+ and piece qed)))
   qed ;
 
 End ;
@@ -419,16 +485,22 @@ Schema power_shortest_geodesic (complete : SupremumLaw K) (n : Nat) (uc : AllUni
     (S : CompleteChart K (normedPower K n) W G g) (lc : LeviCivitaIn K (normedPower K n) W g G)
     (xp : Fun K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n))
     (ie : IsExponential K (normedPower K n) W (acceleration K (normedPower K n) G) xp)
-    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n) (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
+    (sx : IsSmooth K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)
+       (FlowSet K (normedPower K n) W (acceleration K (normedPower K n) G)) xp)
     (p : Vec (normedPower K n)) (ip : W p) (q : Vec (normedPower K n)) (l : Scalar) (j : JoinedByCurve K (normedPower K n) W g p q l)
-    : (Exists (v : Vec (normedPower K n)) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v)) (Both (Id (Vec (normedPower K n)) ((fromPoint K (normedPower K n) xp p) v) q) (Both (RiemannianDistance K (normedPower K n) W g p q d) (CurvePiece K (normedPower K n) W g p q d)))) :=
-  (shortest_geodesic em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W (fst (fst (fst S))) G (snd (fst (fst S))) g lc
+    :
+      (Exists (v : Vec (normedPower K n)) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v))
+         (Both (Id (Vec (normedPower K n)) ((fromPoint K (normedPower K n) xp p) v) q)
+            (Both (RiemannianDistance K (normedPower K n) W g p q d) (CurvePiece K (normedPower K n) W g p q d)))) :=
+  (shortest_geodesic em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W
+     (fst (fst (fst S))) G (snd (fst (fst S))) g lc
     (fst (snd S)) xp ie sx
     (fn (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n)) =>
       exponential_from_complete em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) uc W G g S p ip v)
     (fst (snd (snd S)))
     (fn (p : Vec (normedPower K n)) (ip : W p) =>
-      power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W (fst (fst (fst S))) g (fst lc) (fst (snd S)) p ip)
+      power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W
+        (fst (fst (fst S))) g (fst lc) (fst (snd S)) p ip)
     (clusters_power em K complete n) p ip q l j) ;
 
 End ;

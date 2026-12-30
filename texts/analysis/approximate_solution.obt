@@ -334,10 +334,10 @@ abbrevFm GoodPath (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (p : Vec E)
   Both (X 0 =_E p) (Both (SpeedBelow K E X 0 b M) (Follows K E F X 0 b C e)) ;
 Schema good_path (E : NormedSpace K) (F : Fun K E E) (X : Path K E) (p : Vec E) (b M C e : Scalar) (i : X 0 =_E p)
     (j : SpeedBelow K E X 0 b M) (k : Follows K E F X 0 b C e) : GoodPath K E F X p b M C e :=
-  (both (X 0 =_E p)
-    (Both (SpeedBelow K E X 0 b M) (Follows K E F X 0 b C e))
-    i
-    (both (SpeedBelow K E X 0 b M) (Follows K E F X 0 b C e) j k)) ;
+  proof show (Both (X 0 =_E p) (Both (SpeedBelow K E X 0 b M) (Follows K E F X 0 b C e)))
+ by i
+ and j
+ and k qed ;
 Schema good_joined (E : NormedSpace K) (F : Fun K E E) (o : Vec E) (r M L : Scalar) (M0 : 0 <= M) (L0 : 0 <= L)
     (tm : TameOn K E F (closedBall K E o r) M L) (X Y : Path K E) (p : Vec E) (h k : Scalar) (h0 : 0 <= h)
     (k0 : 0 <= k) (e : Scalar) (q : HasRoom K E o r M p (h + k)) (g : GoodPath K E F X p h M (L * M) e)

@@ -16,8 +16,8 @@
 # [WHY] As in the notes: a sequence of balls, each in the one before and the n-th in O(n), with radii that go to 0. The centres are a Cauchy sequence, and the
 # limit lies in each ball. The balls are closed, so the limit is in the ball at once. The factor is 1/8 and not 1/2, only to use the lemmas of geometric_tails.obt.
 # norm_is_metric: |x - y| is such a distance, so the theorems hold in each Banach space.
-# Compared with the notes: the same theorems, for distances in any ordered field with suprema. Corollary 4.1.6 (sets that are countable intersections of open sets)
-# and Lemma 4.1.9 are not here.
+# Compared with the notes: the same theorems, for distances in any ordered field with suprema. Countable intersections of open sets (4.1.6) are in
+# g_delta.obt; Lemma 4.1.9 is not here.
 # Premises: em (excluded middle), complete (the law of the supremum), and dc (dependent choice for numbered pairs of a point and a radius).
 use "geometric_tails.obt";
 use "../common/dependent_choice.obt";

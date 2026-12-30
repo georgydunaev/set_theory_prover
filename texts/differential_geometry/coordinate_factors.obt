@@ -264,8 +264,11 @@ Schema factors_formula (n : Nat) (complete : SupremumLaw K) (W : Sets (Vec (norm
     (f : Fun K (normedPower K n) (fieldNormed K))
     (D : MapField K (normedPower K n) (normedPower K n) (fieldNormed K))
     (d : IsDerivativeField K (normedPower K n) (fieldNormed K) W f D) (q : Vec (normedPower K n))
-    (g : Fun K (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)) (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)))
-    (h : EndMap K (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)) (segmentDomain K (normedPower K n) W) (segmentField K (normedPower K n) (gradientOf K n D)) (EndStates K (normedPower K n) W (gradientOf K n D)) 1 g)
+    (g : Fun K (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n))
+       (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n)))
+    (h : EndMap K (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (normedPower K n))
+       (segmentDomain K (normedPower K n) W) (segmentField K (normedPower K n) (gradientOf K n D))
+       (EndStates K (normedPower K n) W (gradientOf K n D)) 1 g)
     : FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) (factorMap K (normedPower K n) g q) :=
   (fn (x : Vec (normedPower K n)) (m : (FactorSet K (normedPower K n) W (gradientOf K n D) q) x) =>
     (exists_elim
@@ -287,14 +290,61 @@ Schema factors_with_field (n : Nat) (complete : SupremumLaw K) (uc : AllUniqueCh
     (f : Fun K (normedPower K n) (fieldNormed K)) (s : IsSmooth K (normedPower K n) (fieldNormed K) W f)
     (q : Vec (normedPower K n)) (m : W q) (D : MapField K (normedPower K n) (normedPower K n) (fieldNormed K))
     (h : FirstPart K (normedPower K n) (fieldNormed K) W f D) : FactorsNear K n f q (D q) :=
-  ((fn (sG : IsSmooth K (normedPower K n) (normedPower K n) W (gradientOf K n D)) => exists_elim (g. i. exists_intro (U. Both (Both (IsNormOpen K (normedPower K n) U) (U q)) (Exists (Y : Fun K (normedPower K n) (normedPower K n)) * Both (IsSmooth K (normedPower K n) (normedPower K n) U Y) (Both (FactorsOn K n f q U Y) (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z)))) (FactorSet K (normedPower K n) W (gradientOf K n D) q) (both (Both (IsNormOpen K (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q)) ((FactorSet K (normedPower K n) W (gradientOf K n D) q) q)) (Exists (Y : Fun K (normedPower K n) (normedPower K n)) * Both (IsSmooth K (normedPower K n) (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y) (Both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y) (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z))) (both (IsNormOpen K (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q)) ((FactorSet K (normedPower K n) W (gradientOf K n D) q) q) (factor_set_open em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) W o (gradientOf K n D) sG uc q) (center_in_factor_set K (normedPower K n) W (gradientOf K n D) q m)) (exists_intro (Y. Both (IsSmooth K (normedPower K n) (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y) (Both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y) (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z))) (factorMap K (normedPower K n) g q) (both (IsSmooth K (normedPower K n) (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q) (factorMap K (normedPower K n) g q)) (Both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) (factorMap K (normedPower K n) g q)) (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n ((factorMap K (normedPower K n) g q) q)) = (D q) z)) (factor_map_smooth em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) W o (gradientOf K n D) sG uc g (snd i) q) (both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) (factorMap K (normedPower K n) g q)) (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n ((factorMap K (normedPower K n) g q) q)) = (D q) z) (factors_formula em K n complete W f D (fst h) q g (fst i)) (fn (z : Vec (normedPower K n)) => (calc dotOf K n z (coordinateList K n ((factorMap K (normedPower K n) g q) q)) = (dotWith K n z) ((gradientOf K n D) q) by eq_map (Vec (normedPower K n)) (Vec (fieldNormed K)) (y. (dotWith K n z) y) ((factorMap K (normedPower K n) g q) q) ((gradientOf K n D) q) (factor_at_center em K (normedPower K n) complete W (gradientOf K n D) g (fst i) q (center_in_factor_set K (normedPower K n) W (gradientOf K n D) q m)) = (D q) z by gradient_dots K n W f D (fst h) z q m))))))) (segment_end_map em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) W o (gradientOf K n D) sG uc))
+  ((fn (sG : IsSmooth K (normedPower K n) (normedPower K n) W (gradientOf K n D)) =>
+      exists_elim
+        (g. i.
+           exists_intro
+             (U.
+                Both (Both (IsNormOpen K (normedPower K n) U) (U q))
+                  (Exists (Y : Fun K (normedPower K n) (normedPower K n)) * Both
+                     (IsSmooth K (normedPower K n) (normedPower K n) U Y)
+                     (Both (FactorsOn K n f q U Y)
+                        (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z))))
+             (FactorSet K (normedPower K n) W (gradientOf K n D) q)
+             (both
+                (Both (IsNormOpen K (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q))
+                   ((FactorSet K (normedPower K n) W (gradientOf K n D) q) q))
+                (Exists (Y : Fun K (normedPower K n) (normedPower K n)) * Both
+                   (IsSmooth K (normedPower K n) (normedPower K n)
+                      (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y)
+                   (Both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y)
+                      (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z)))
+                (both (IsNormOpen K (normedPower K n) (FactorSet K (normedPower K n) W (gradientOf K n D) q))
+                   ((FactorSet K (normedPower K n) W (gradientOf K n D) q) q)
+                   (factor_set_open em K (normedPower K n) complete (finite_like_power K n)
+                      (power_banach K complete n) W o (gradientOf K n D) sG uc q)
+                   (center_in_factor_set K (normedPower K n) W (gradientOf K n D) q m))
+                (exists_intro
+                   (Y.
+                      Both
+                        (IsSmooth K (normedPower K n) (normedPower K n)
+                           (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y)
+                        (Both (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q) Y)
+                           (Forall (z : Vec (normedPower K n)) -> dotOf K n z (coordinateList K n (Y q)) = (D q) z)))
+                   (factorMap K (normedPower K n) g q)
+                   (proof
+                      show
+                        (Both
+                           (IsSmooth K (normedPower K n) (normedPower K n)
+                              (FactorSet K (normedPower K n) W (gradientOf K n D) q)
+                              (factorMap K (normedPower K n) g q))
+                           (Both
+                              (FactorsOn K n f q (FactorSet K (normedPower K n) W (gradientOf K n D) q)
+                                 (factorMap K (normedPower K n) g q))
+                              (Forall (z : Vec (normedPower K n)) -> dotOf K n z
+                                 (coordinateList K n ((factorMap K (normedPower K n) g q) q)) = (D q) z)))
+ by (factor_map_smooth em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) W o (gradientOf K n D) sG uc g (snd i) q)
+ and (factors_formula em K n complete W f D (fst h) q g (fst i))
+ and (fn (z : Vec (normedPower K n)) => (calc dotOf K n z (coordinateList K n ((factorMap K (normedPower K n) g q) q)) = (dotWith K n z) ((gradientOf K n D) q) by eq_map (Vec (normedPower K n)) (Vec (fieldNormed K)) (y. (dotWith K n z) y) ((factorMap K (normedPower K n) g q) q) ((gradientOf K n D) q) (factor_at_center em K (normedPower K n) complete W (gradientOf K n D) g (fst i) q (center_in_factor_set K (normedPower K n) W (gradientOf K n D) q m)) = (D q) z by gradient_dots K n W f D (fst h) z q m)) qed)))) (segment_end_map em K (normedPower K n) complete (finite_like_power K n) (power_banach K complete n) W o (gradientOf K n D) sG uc))
     (gradient_smooth K n W D (snd h))) ;
 # Lemma 1.4.9: near q, f(x) = f(q) + sum_i (x_i - q_i) Y_i(x) with Y smooth, and sum_i z_i Y_i(q) is the derivative of f at q along z
 Schema coordinate_factors (n : Nat) (complete : SupremumLaw K) (uc : AllUniqueChoice K)
     (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)
     (f : Fun K (normedPower K n) (fieldNormed K)) (s : IsSmooth K (normedPower K n) (fieldNormed K) W f)
     (q : Vec (normedPower K n)) (m : W q)
-    : (Exists (D : MapField K (normedPower K n) (normedPower K n) (fieldNormed K)) * Both (FirstPart K (normedPower K n) (fieldNormed K) W f D) (FactorsNear K n f q (D q))) :=
+    :
+      (Exists (D : MapField K (normedPower K n) (normedPower K n) (fieldNormed K)) * Both
+         (FirstPart K (normedPower K n) (fieldNormed K) W f D) (FactorsNear K n f q (D q))) :=
   (exists_elim
     (D. h. (exists_intro
         (D. Both (FirstPart K (normedPower K n) (fieldNormed K) W f D) (FactorsNear K n f q (D q)))

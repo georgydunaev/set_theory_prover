@@ -77,11 +77,10 @@ Schema field_form (X : FieldFamily K M E A c) (a : A) (s : Part M (domainOf (c a
     (g : GivesValues K M E A c X a W F) : HasFieldForm K M E A c X a s :=
   (exists_intro (W. FieldFormOn K M E A c X a s W) W
     (exists_intro (F. IsFieldForm K M E A c X a s W F) F
-      (both
-        (Both (IsNormOpen K E W) (W (coordinatesOf K M E A c a s)))
-        (Both (IsSmooth K E E W F) (GivesValues K M E A c X a W F))
-        (both (IsNormOpen K E W) (W (coordinatesOf K M E A c a s)) o w)
-        (both (IsSmooth K E E W F) (GivesValues K M E A c X a W F) f g)))) ;
+      (proof show (Both (Both (IsNormOpen K E W) (W (coordinatesOf K M E A c a s))) (Both (IsSmooth K E E W F) (GivesValues K M E A c X a W F)))
+ by (both (IsNormOpen K E W) (W (coordinatesOf K M E A c a s)) o w)
+ and f
+ and g qed))) ;
 
 # ---- sums, multiples and products with functions ----
 
@@ -212,23 +211,17 @@ Schema constant_function_smooth (h : SmoothChartAtlas K M E A c) (t : Scalar) : 
       (exists_intro
         (R. FunctionForm K M E A c (m. t) a s (codomainOf (c a)) R)
         (constantMap K E (fieldNormed K) t)
-        (both
-          (Both (IsNormOpen K E (codomainOf (c a))) ((codomainOf (c a)) (coordinatesOf K M E A c a s)))
-          (Both
+        (proof show (Both (Both (IsNormOpen K E (codomainOf (c a))) ((codomainOf (c a)) (coordinatesOf K M E A c a s))) (Both
             (IsSmooth K E (fieldNormed K) (codomainOf (c a)) (constantMap K E (fieldNormed K) t))
             (Forall (s : Part M (domainOf (c a))) (w : (codomainOf (c a)) (coordinatesOf K M E A c a s)) ->
-              (constantMap K E (fieldNormed K) t) (coordinatesOf K M E A c a s) = t))
-          (both (IsNormOpen K E (codomainOf (c a)))
+              (constantMap K E (fieldNormed K) t) (coordinatesOf K M E A c a s) = t)))
+ by (both (IsNormOpen K E (codomainOf (c a)))
             ((codomainOf (c a)) (coordinatesOf K M E A c a s))
             ((fst h) a)
             (snd ((mapOf (c a)) s)))
-          (both
-            (IsSmooth K E (fieldNormed K) (codomainOf (c a)) (constantMap K E (fieldNormed K) t))
-            (Forall (s : Part M (domainOf (c a))) (w : (codomainOf (c a)) (coordinatesOf K M E A c a s)) ->
-              (constantMap K E (fieldNormed K) t) (coordinatesOf K M E A c a s) = t)
-            (smooth_constant K E (fieldNormed K) (codomainOf (c a)) t)
-            (fn (s : Part M (domainOf (c a))) (w : (codomainOf (c a)) (coordinatesOf K M E A c a s)) =>
-              refl t)))))) ;
+ and (smooth_constant K E (fieldNormed K) (codomainOf (c a)) t)
+ and (fn (s : Part M (domainOf (c a))) (w : (codomainOf (c a)) (coordinatesOf K M E A c a s)) =>
+              refl t) qed)))) ;
 Schema field_multiple_smooth (h : SmoothChartAtlas K M E A c) (t : Scalar) (X : FieldFamily K M E A c)
     (hX : IsSmoothField K M E A c X) : IsSmoothField K M E A c (fieldMultiple K M E A c t X) :=
   field_product_smooth K M E A c (m. t) X (constant_function_smooth K M E A c h t) hX ;
@@ -311,7 +304,9 @@ Schema path_reading (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E)
     (fn (t : Scalar) (v : V t) => coordinates_value irr M (normSpace K E) c (Y t) (f t) ((h t) ((i t) v)))) ;
 Schema path_form (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E)) (f : (Pi (t : Scalar) -> M))
     (V : Sets Scalar) (Y : Path K E) (r : CurveReading K M E c f V Y) (t : Scalar) (v : V t)
-    : IsLocalForm K Scalar (fieldNormed K) (domainOf (spaceChart irr K (fieldNormed K))) (reading K Scalar (fieldNormed K) (spaceChart irr K (fieldNormed K))) M E (domainOf c) (reading K M E c) (t. f t) (part Scalar (domainOf (spaceChart irr K (fieldNormed K))) t (refl t)) V Y :=
+    : IsLocalForm K Scalar (fieldNormed K) (domainOf (spaceChart irr K (fieldNormed K)))
+      (reading K Scalar (fieldNormed K) (spaceChart irr K (fieldNormed K))) M E (domainOf c) (reading K M E c)
+      (t. f t) (part Scalar (domainOf (spaceChart irr K (fieldNormed K))) t (refl t)) V Y :=
   (form_on_line K
     (domainOf (spaceChart irr K (fieldNormed K)))
     (reading K Scalar (fieldNormed K) (spaceChart irr K (fieldNormed K)))

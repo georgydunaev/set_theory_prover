@@ -63,7 +63,8 @@ Schema over_pairs_value (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec
     (connection_value_class K E hE W o G h one w)) ;
 Schema over_pairs_class (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (h : IsConnectionMap K E W G)
-    : IsC K (normedProduct K (normedProduct K E E) E) E (cylinder K (normedProduct K E E) E (cylinder K E E W)) one (evaluated K (normedProduct K E E) E E (overPairs K E G)) :=
+    : IsC K (normedProduct K (normedProduct K E E) E) E (cylinder K (normedProduct K E E) E (cylinder K E E W)) one
+      (evaluated K (normedProduct K E E) E E (overPairs K E G)) :=
   (evaluated_class K (normedProduct K E E) E E (product_applies K E hE) (snd (snd hE)) (cylinder K E E W)
     (cylinder_open K E E W o)
     one
@@ -189,16 +190,35 @@ abbrevTerm geodesicForce (E : NormedSpace K) (G : ConnectionMap K E) (H : Normed
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (H : (NormedSpace K)) (hH : (FiniteLike K H)) (ds : (el (vecs H))) (dt : (el (vecs H))) (Q : (Sets (el (vecs H)))) (oQ : (IsNormOpen K H Q)) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E Q C D DD)) (m : (MapsInto K H E Q W C)) (geo : (GeodesicVariation K E G H dt Q C D DD)) (DD2 : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t2 : (TwiceOn K H E Q (along K H H E D dt) (inDirection K H E DD dt) DD2)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K))
+  (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
+  (H : (NormedSpace K)) (hH : (FiniteLike K H)) (ds : (el (vecs H))) (dt : (el (vecs H))) (Q : (Sets (el (vecs H))))
+  (oQ : (IsNormOpen K H Q)) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E Q C D DD))
+  (m : (MapsInto K H E Q W C)) (geo : (GeodesicVariation K E G H dt Q C D DD))
+  (DD2 : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E))))
+  (t2 : (TwiceOn K H E Q (along K H H E D dt) (inDirection K H E DD dt) DD2)) ;
 open normed_signs K ;
 
 Schema force_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u ds)
-    : HasSlopeAt K E (fn (r : Scalar) => 0_E -_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z dt)) r) u (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
+    : HasSlopeAt K E
+      (fn (r : Scalar) =>
+         0_E -_E
+           (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z dt)) r)
+      u
+      (0_E -_E
+         ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+            ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
   (slope_minus K E hE (fn (r : Scalar) => 0_E)
     (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z dt))
     u
     0_E
-    ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))
+    ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+       ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))
     (constant_slope K E 0_E u)
     (symbol_slope K E hE W o G GG h d (variedPoint K E H C Z) (variedDirection K E H D Z dt)
       (variedDirection K E H D Z dt)
@@ -236,12 +256,16 @@ Schema force_through (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt 
     ds
     hz) ;
 Schema acceleration_moved (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u ds)
-    : ((DD2 (Z u)) ds) dt =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
+    : ((DD2 (Z u)) ds) dt =_E 0_E -_E
+      ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+         ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
   (slope_unique K E
     (pathThrough K H E (geodesicForce K E G H dt C D) Z)
     u
     (((DD2 (Z u)) ds) dt)
-    (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    (0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
     (force_through em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i hz)
     (force_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i hz)) ;
 Schema variation_first_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u dt)
@@ -251,10 +275,17 @@ Schema variation_first_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : Has
       hz)
     (mixed_derivatives em K complete H E hH hE Q oQ C D DD t (Z u) i dt ds)) ;
 Schema variation_mixed_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u dt)
-    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
-    : HasSlopeAt K E (variedSecond K E H DD Z ds dt) u (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
+    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    : HasSlopeAt K E (variedSecond K E H DD Z ds dt) u
+      (0_E -_E
+         ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+            ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
   (slope_value K E (variedSecond K E H DD Z ds dt) u (((DD2 (Z u)) dt) ds)
-    (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    (0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
     (slope_of_field K E H Q
       (along K H H E (inDirection K H E DD dt) ds)
       (inDirection K H E DD2 ds)
@@ -272,9 +303,15 @@ Schema variation_mixed_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : Has
             i
             dt
             ds)
-      =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))  by acc)) ;
+      =_E 0_E -_E
+        ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+           ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) by acc)) ;
 Schema variation_symbol_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u dt)
-    : HasSlopeAt K E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) u ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
+    : HasSlopeAt K E
+      (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) u
+      ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E
+         ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E
+         ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
   (symbol_slope K E hE W o G GG h d (variedPoint K E H C Z) (variedDirection K E H D Z dt)
     (variedDirection K E H D Z ds)
     u
@@ -291,13 +328,29 @@ Schema variation_symbol_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : Ha
       ((geo (Z u)) i))
     (variation_first_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i hz)) ;
 Schema variation_second_slope (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u dt)
-    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
-    : HasSlopeAt K E (fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) +_E ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
+    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    : HasSlopeAt K E
+      (fn (r : Scalar) =>
+         (variedSecond K E H DD Z ds dt) r +_E
+           (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
+      u
+      (0_E -_E
+         ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+            ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) +_E
+         ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E
+            ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E
+            ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))) :=
   (slope_plus K E hE (variedSecond K E H DD Z ds dt)
     (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds))
     u
-    (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
-    ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))
+    (0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E
+       ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E
+       ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))
     (variation_mixed_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i hz
       acc)
     (variation_symbol_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i
@@ -311,7 +364,9 @@ open normed_signs K ;
 Schema variation_identity (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E)
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
     (tf : IsTorsionFree K E W G) (x : Vec E) (i : W x) (v j y : Vec E)
-    : 0_E -_E ((((GG x) j) v) v +_E ((G x) y) v +_E ((G x) v) y) +_E ((((GG x) v) v) j +_E ((G x) (-_E ((G x) v) v)) j +_E ((G x) v) y) =_E curvatureAt K E G GG x v j v +_E (-_E ((G x) v) (y +_E ((G x) v) j)) :=
+    : 0_E -_E ((((GG x) j) v) v +_E ((G x) y) v +_E ((G x) v) y) +_E
+      ((((GG x) v) v) j +_E ((G x) (-_E ((G x) v) v)) j +_E ((G x) v) y) =_E curvatureAt K E G GG x v j v +_E
+      (-_E ((G x) v) (y +_E ((G x) v) j)) :=
   calc 0_E -_E ((((GG x) j) v) v +_E ((G x) y) v +_E ((G x) v) y) +_E ((((GG x) v) v) j +_E ((G x) (-_E ((G x) v) v)) j +_E ((G x) v) y)
     =_E 0_E -_E ((((GG x) j) v) v +_E ((G x) v) y +_E ((G x) v) y) +_E ((((GG x) v) j) v +_E (-_E ((G x) j) (((G x) v) v)) +_E ((G x) v) y)
         by (eq_map2 (Vec E) (Vec E) (Vec E)
@@ -330,7 +385,8 @@ Schema variation_identity (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen
               =_E ((G x) j) (-_E ((G x) v) v)  by (((tf x) i) (-_E ((G x) v) v)) j
               =_E -_E ((G x) j) (((G x) v) v)
                   by linear_negative K E E ((G x) j) ((((fst (fst h)) j) x) i) (((G x) v) v))))
-    =_E (((GG x) v) j) v +_E ((G x) v) (((G x) v) j) -_E ((((GG x) j) v) v +_E ((G x) j) (((G x) v) v)) +_E (-_E (((G x) v) y +_E ((G x) v) (((G x) v) j)))  by algebra
+    =_E (((GG x) v) j) v +_E ((G x) v) (((G x) v) j) -_E ((((GG x) j) v) v +_E ((G x) j) (((G x) v) v)) +_E
+      (-_E (((G x) v) y +_E ((G x) v) (((G x) v) j))) by algebra
     =_E curvatureAt K E G GG x v j v +_E (-_E ((G x) v) (y +_E ((G x) v) j))
         by (eq_map2 (Vec E) (Vec E) (Vec E)
           (p. q. (((GG x) v) j) v +_E ((G x) v) p -_E ((((GG x) j) v) v +_E ((G x) j) (((G x) v) v)) +_E (-_E q))
@@ -345,31 +401,90 @@ Schema variation_identity (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (H : (NormedSpace K)) (hH : (FiniteLike K H)) (ds : (el (vecs H))) (dt : (el (vecs H))) (Q : (Sets (el (vecs H)))) (oQ : (IsNormOpen K H Q)) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E Q C D DD)) (m : (MapsInto K H E Q W C)) (geo : (GeodesicVariation K E G H dt Q C D DD)) (DD2 : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t2 : (TwiceOn K H E Q (along K H H E D dt) (inDirection K H E DD dt) DD2)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K))
+  (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
+  (H : (NormedSpace K)) (hH : (FiniteLike K H)) (ds : (el (vecs H))) (dt : (el (vecs H))) (Q : (Sets (el (vecs H))))
+  (oQ : (IsNormOpen K H Q)) (C : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E Q C D DD))
+  (m : (MapsInto K H E Q W C)) (geo : (GeodesicVariation K E G H dt Q C D DD))
+  (DD2 : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E))))
+  (t2 : (TwiceOn K H E Q (along K H H E D dt) (inDirection K H E DD dt) DD2)) ;
 open normed_signs K ;
 
 Schema variation_at (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K H Z u dt)
-    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
-    : Both (HasSlopeAt K E (variedDirection K E H D Z ds) u ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u))) (HasSlopeAt K E (fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u) +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u))) :=
+    (acc : ((DD2 (Z u)) ds) dt =_E 0_E -_E
+       ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+          ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+    : Both
+      (HasSlopeAt K E (variedDirection K E H D Z ds) u
+         ((fn (r : Scalar) =>
+             (variedSecond K E H DD Z ds dt) r +_E
+               (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)
+                  (variedDirection K E H D Z ds)) r) u +_E
+            ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+            ((variedDirection K E H D Z ds) u)))
+      (HasSlopeAt K E
+         (fn (r : Scalar) =>
+            (variedSecond K E H DD Z ds dt) r +_E
+              (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds))
+              r) u
+         (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+            ((variedDirection K E H D Z ds) u) +_E
+            ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+            ((fn (r : Scalar) =>
+                (variedSecond K E H DD Z ds dt) r +_E
+                  (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)
+                     (variedDirection K E H D Z ds)) r) u))) :=
   (both
     (HasSlopeAt K E (variedDirection K E H D Z ds) u
-      ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u)))
+      ((fn (r : Scalar) =>
+          (variedSecond K E H DD Z ds dt) r +_E
+            (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds))
+            r) u +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((variedDirection K E H D Z ds) u)))
     (HasSlopeAt K E
       (fn (r : Scalar) =>
-        (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
+        (variedSecond K E H DD Z ds dt) r +_E
+          (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
       u
-      (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u) +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u)))
+      (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((variedDirection K E H D Z ds) u) +_E
+         ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((fn (r : Scalar) =>
+             (variedSecond K E H DD Z ds dt) r +_E
+               (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)
+                  (variedDirection K E H D Z ds)) r) u)))
     (slope_value K E (variedDirection K E H D Z ds) u (((DD (Z u)) ds) dt)
-      ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u))
+      ((fn (r : Scalar) =>
+          (variedSecond K E H DD Z ds dt) r +_E
+            (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds))
+            r) u +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((variedDirection K E H D Z ds) u))
       (variation_first_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i
         hz)
       (jacobi_sum_first (vecs E) (((DD (Z u)) ds) dt) (((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) ds))))
     (slope_value K E
       (fn (r : Scalar) =>
-        (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
+        (variedSecond K E H DD Z ds dt) r +_E
+          (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
       u
-      (0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) +_E ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
-      (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((variedDirection K E H D Z ds) u) +_E ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u) ((fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) u))
+      (0_E -_E
+         ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+            ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) +_E
+         ((((GG (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt)) ((D (Z u)) ds) +_E
+            ((G (C (Z u))) (-_E ((G (C (Z u))) ((D (Z u)) dt)) ((D (Z u)) dt))) ((D (Z u)) ds) +_E
+            ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)))
+      (((tidalMaps K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((variedDirection K E H D Z ds) u) +_E
+         ((alongCurve K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)) u)
+         ((fn (r : Scalar) =>
+             (variedSecond K E H DD Z ds dt) r +_E
+               (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt)
+                  (variedDirection K E H D Z ds)) r) u))
       (variation_second_slope em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 t2 Z u i
         hz
         acc)
@@ -377,9 +492,14 @@ Schema variation_at (Z : Path K H) (u : Scalar) (i : Q (Z u)) (hz : HasSlopeAt K
         (((DD (Z u)) ds) dt)))) ;
 Schema variation_crossed (Z : Path K H) (u : Scalar) (i : Q (Z u)) (Y : Path K H) (s : Scalar) (e : Y s =_H Z u)
     (hy : HasSlopeAt K H Y s ds)
-    : ((DD2 (Z u)) ds) dt =_E 0_E -_E ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
+    : ((DD2 (Z u)) ds) dt =_E 0_E -_E
+      ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt) +_E ((G (C (Z u))) (((DD (Z u)) ds) dt))
+         ((D (Z u)) dt) +_E ((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt)) :=
   (transport (Vec H)
-    (z. ((DD2 z) ds) dt =_E 0_E -_E ((((GG (C z)) ((D z) ds)) ((D z) dt)) ((D z) dt) +_E ((G (C z)) (((DD z) ds) dt)) ((D z) dt) +_E ((G (C z)) ((D z) dt)) (((DD z) ds) dt)))
+    (z.
+       ((DD2 z) ds) dt =_E 0_E -_E
+         ((((GG (C z)) ((D z) ds)) ((D z) dt)) ((D z) dt) +_E ((G (C z)) (((DD z) ds) dt)) ((D z) dt) +_E
+            ((G (C z)) ((D z) dt)) (((DD z) ds) dt)))
     (Y s)
     (Z u)
     e
@@ -389,7 +509,11 @@ Schema variation_crossed (Z : Path K H) (u : Scalar) (i : Q (Z u)) (Y : Path K H
 Schema variation_solves (Z : Path K H) (a b : Scalar)
     (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Both (Q (Z u)) (HasSlopeAt K H Z u dt)))
     (cross : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> (Exists (Y : Path K H) (s : Scalar) * Both (Y s =_H Z u) (HasSlopeAt K H Y s ds))))
-    : IsJacobiField K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds) (fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) a b :=
+    : IsJacobiField K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)
+      (fn (r : Scalar) =>
+         (variedSecond K E H DD Z ds dt) r +_E
+           (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
+      a b :=
   (fn (u : Scalar) (l : a <= u) (l' : u <= b) =>
     (exists_elim
       (Y. hY. (exists_elim
@@ -419,8 +543,23 @@ Schema variation_jacobi (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fin
     (m : MapsInto K H E Q W C) (geo : GeodesicVariation K E G H dt Q C D DD) (Z : Path K H) (a b : Scalar)
     (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Both (Q (Z u)) (HasSlopeAt K H Z u dt)))
     (cross : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> (Exists (Y : Path K H) (s : Scalar) * Both (Y s =_H Z u) (HasSlopeAt K H Y s ds))))
-    : IsJacobiField K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds) (fn (r : Scalar) => (variedSecond K E H DD Z ds dt) r +_E (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r) a b :=
-  ((fn (f : FirstPart K H E Q (along K H H E D dt) (inDirection K H E DD dt)) => exists_elim (DD2. l. variation_solves em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2 (both (IsSmooth K H E Q (along K H H E D dt)) (Both (FirstPart K H E Q (along K H H E D dt) (inDirection K H E DD dt)) (SecondPart K H E Q (inDirection K H E DD dt) DD2)) ((snd (fst (snd t))) dt) (both (FirstPart K H E Q (along K H H E D dt) (inDirection K H E DD dt)) (SecondPart K H E Q (inDirection K H E DD dt) DD2) f l)) Z a b line cross) (second_exists K H E hH Q oQ (along K H H E D dt) (inDirection K H E DD dt) f))
+    : IsJacobiField K E G GG (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)
+      (fn (r : Scalar) =>
+         (variedSecond K E H DD Z ds dt) r +_E
+           (pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z ds)) r)
+      a b :=
+  ((fn (f : FirstPart K H E Q (along K H H E D dt) (inDirection K H E DD dt)) =>
+      exists_elim
+        (DD2. l.
+           variation_solves em K complete E hE W o G GG h d tf H hH ds dt Q oQ C D DD t m geo DD2
+             (proof
+                show
+                  (Both (IsSmooth K H E Q (along K H H E D dt))
+                     (Both (FirstPart K H E Q (along K H H E D dt) (inDirection K H E DD dt))
+                        (SecondPart K H E Q (inDirection K H E DD dt) DD2)))
+ by ((snd (fst (snd t))) dt)
+ and f
+ and l qed) Z a b line cross) (second_exists K H E hH Q oQ (along K H H E D dt) (inDirection K H E DD dt) f))
     (second_in_direction K H E Q C D DD t dt)) ;
 
 End ;
@@ -431,12 +570,16 @@ open normed_signs K ;
 # ---- the pairs (s, t) ----
 
 Schema moving_time (s u : Scalar)
-    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (t : Scalar) => vpair K (fieldNormed K) (fieldNormed K) s t) u (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
+    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K))
+      (fn (t : Scalar) => vpair K (fieldNormed K) (fieldNormed K) s t) u (vpair K (fieldNormed K) (fieldNormed K) 0 1)
+      :=
   (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => s) (fn (t : Scalar) => t) u 0 1
     (constant_slope K (fieldNormed K) s u)
     (own_slope K u)) ;
 Schema moving_parameter (s u : Scalar)
-    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (r : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) s (vpair K (fieldNormed K) (fieldNormed K) 1 0) :=
+    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K))
+      (fn (r : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) s (vpair K (fieldNormed K) (fieldNormed K) 1 0)
+      :=
   (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (r : Scalar) => r) (fn (t : Scalar) => u) s 1 0
     (own_slope K s)
     (constant_slope K (fieldNormed K) u s)) ;
@@ -451,7 +594,11 @@ abbrevTerm timeLine (s : Scalar) : Path K (normedProduct K (fieldNormed K) (fiel
 abbrevTerm parameterLine (u : Scalar) : Path K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
   (fn (r : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) ;
 Schema lines_cross (s u : Scalar)
-    : (Exists (Y : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (r : Scalar) * Both (Id (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (Y r) ((timeLine K s) u)) (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) Y r (vpair K (fieldNormed K) (fieldNormed K) 1 0))) :=
+    :
+      (Exists (Y : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (r : Scalar) * Both
+         (Id (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (Y r) ((timeLine K s) u))
+         (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) Y r
+            (vpair K (fieldNormed K) (fieldNormed K) 1 0))) :=
   (exists_intro
     (Y. (Exists (r : Scalar) *
         (Both
@@ -488,7 +635,10 @@ Schema lines_cross (s u : Scalar)
         (moving_parameter K s u)))) ;
 Schema line_moves (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (s a b : Scalar)
     (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Q ((timeLine K s) u)))
-    : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Both (Q ((timeLine K s) u)) (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (timeLine K s) u (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
+    :
+      (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Both (Q ((timeLine K s) u))
+         (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (timeLine K s) u
+            (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
   (fn (u : Scalar) (l : a <= u) (l' : u <= b) =>
     (both (Q ((timeLine K s) u))
       (HasSlopeAt K
@@ -516,7 +666,19 @@ Schema geodesic_variation_jacobi (complete : SupremumLaw K) (E : NormedSpace K) 
     (m : MapsInto K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q W C)
     (geo : GeodesicVariation K E G (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) Q C D DD)
     (s a b : Scalar) (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Q ((timeLine K s) u)))
-    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (fn (r : Scalar) => (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) r +_E (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) r) a b :=
+    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s))
+      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
+         (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
+         (vpair K (fieldNormed K) (fieldNormed K) 1 0))
+      (fn (r : Scalar) =>
+         (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K s)
+            (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) r +_E
+           (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s))
+              (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
+                 (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+              (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
+                 (vpair K (fieldNormed K) (fieldNormed K) 1 0))) r) a b :=
   (variation_jacobi em K complete E hE W o G GG h d tf
     (normedProduct K (fieldNormed K) (fieldNormed K))
     (finite_like_product K (fieldNormed K) (fieldNormed K) (finite_like_field K) (finite_like_field K))

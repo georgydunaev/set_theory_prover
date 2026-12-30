@@ -36,10 +36,10 @@ Schema has_derivative (f : FieldMap K) (a : F) (q : FieldMap K) (s : IsSlope K f
   (exists_intro
     (q. Both (IsSlope K f a q) (Both (ContinuousAt (orderSpace K) (orderSpace K) q a) (q a = d)))
     q
-    (both (IsSlope K f a q)
-      (Both (ContinuousAt (orderSpace K) (orderSpace K) q a) (q a = d))
-      s
-      (both (ContinuousAt (orderSpace K) (orderSpace K) q a) (q a = d) c e))) ;
+    (proof show (Both (IsSlope K f a q) (Both (ContinuousAt (orderSpace K) (orderSpace K) q a) (q a = d)))
+ by s
+ and c
+ and e qed)) ;
 
 # ---- the limit of the difference quotient ----
 

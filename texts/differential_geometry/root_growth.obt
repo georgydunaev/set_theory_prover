@@ -465,12 +465,12 @@ Schema smaller_of_four (a b c d : Scalar) (a0 : 0 < a) (b0 : 0 < b) (c0 : 0 < c)
     (x. p. (exists_elim
         (y. q. (exists_elim
             (m. r. (exists_intro (m. Both (0 < m) (Both (Both (m <= a) (m <= b)) (Both (m <= c) (m <= d)))) m
-                (both (0 < m) (Both (Both (m <= a) (m <= b)) (Both (m <= c) (m <= d))) (fst r)
-                  (both (Both (m <= a) (m <= b)) (Both (m <= c) (m <= d))
-                    (both (m <= a) (m <= b) (fle_trans K m x a (fst (snd r)) (fst (snd p)))
+                (proof show (Both (0 < m) (Both (Both (m <= a) (m <= b)) (Both (m <= c) (m <= d))))
+ by (fst r)
+ and (both (m <= a) (m <= b) (fle_trans K m x a (fst (snd r)) (fst (snd p)))
                       (fle_trans K m x b (fst (snd r)) (snd (snd p))))
-                    (both (m <= c) (m <= d) (fle_trans K m y c (snd (snd r)) (fst (snd q)))
-                      (fle_trans K m y d (snd (snd r)) (snd (snd q)))))))) 
+ and (fle_trans K m y c (snd (snd r)) (fst (snd q)))
+ and (fle_trans K m y d (snd (snd r)) (snd (snd q))) qed))) 
             (smaller_above K x y 0 (fst p) (fst q))))
         (smaller_above K c d 0 c0 d0)))
     (smaller_above K a b 0 a0 b0)) ;

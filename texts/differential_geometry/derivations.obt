@@ -76,7 +76,8 @@ abbrevFm IsDerivation (E : NormedSpace K) (q : Vec E) (d : (Pi (f : Fun K E (fie
 # Example: R^2, q = 0 and v = (1, 2): d(f) = f_x(0) + 2 f_y(0).
 # Counterexample: d(f) = f''(0) on R, for each v.
 abbrevFm IsDirectional (E : NormedSpace K) (q v : Vec E) (d : (Pi (f : Fun K E (fieldNormed K)) -> Scalar)) :=
-  (Forall (f : Fun K E (fieldNormed K)) (s : SmoothNear K E q f) (L : Fun K E (fieldNormed K)) (h : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) ->
+  (Forall (f : Fun K E (fieldNormed K)) (s : SmoothNear K E q f) (L : Fun K E (fieldNormed K))
+     (h : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) ->
     d f = L v) ;
 
 # ---- smooth functions on one open set ----
@@ -436,7 +437,10 @@ open normed_signs K ;
 Schema derivation_is_directional (n : Nat) (complete : SupremumLaw K) (uc : AllUniqueChoice K)
     (q : Vec (normedPower K n)) (d : (Pi (f : Fun K (normedPower K n) (fieldNormed K)) -> Scalar))
     (h : IsDerivation K (normedPower K n) q d) : IsDirectional K (normedPower K n) q (directionOf K n d) d :=
-  (fn (f : Fun K (normedPower K n) (fieldNormed K)) (sf : SmoothNear K (normedPower K n) q f) (L : Fun K (normedPower K n) (fieldNormed K)) (l : Both (IsDerivative K (normedPower K n) (fieldNormed K) f q L) (Bounded K (normedPower K n) (fieldNormed K) L)) =>
+  (fn (f : Fun K (normedPower K n) (fieldNormed K)) (sf : SmoothNear K (normedPower K n) q f)
+     (L : Fun K (normedPower K n) (fieldNormed K))
+     (l : Both (IsDerivative K (normedPower K n) (fieldNormed K) f q L)
+        (Bounded K (normedPower K n) (fieldNormed K) L)) =>
     (exists_elim
       (W'. w. (exists_elim
           (D. a. (exists_elim
@@ -511,24 +515,20 @@ Schema both_smooth_near (E : NormedSpace K) (q : Vec E) (f : Fun K E (fieldNorme
             (U. (Both (OpenAround K E q U)
                 (Both (IsSmooth K E (fieldNormed K) U f) (IsSmooth K E (fieldNormed K) U g))))
             (meet (Vec E) U V)
-            (both (OpenAround K E q (meet (Vec E) U V))
-              (Both
+            (proof show (Both (OpenAround K E q (meet (Vec E) U V)) (Both
                 (IsSmooth K E (fieldNormed K) (meet (Vec E) U V) f)
-                (IsSmooth K E (fieldNormed K) (meet (Vec E) U V) g))
-              (both (IsNormOpen K E (meet (Vec E) U V)) ((meet (Vec E) U V) q)
+                (IsSmooth K E (fieldNormed K) (meet (Vec E) U V) g)))
+ by (both (IsNormOpen K E (meet (Vec E) U V)) ((meet (Vec E) U V) q)
                 (((((norm_meet K E) U) V) (fst (fst u))) (fst (fst m)))
                 (both (U q) (V q) (snd (fst u)) (snd (fst m))))
-              (both
-                (IsSmooth K E (fieldNormed K) (meet (Vec E) U V) f)
-                (IsSmooth K E (fieldNormed K) (meet (Vec E) U V) g)
-                (smooth_restrict K E (fieldNormed K) (meet (Vec E) U V) U
+ and (smooth_restrict K E (fieldNormed K) (meet (Vec E) U V) U
                   (fn (x : Vec E) (i : (meet (Vec E) U V) x) => fst i)
                   f
                   (snd u))
-                (smooth_restrict K E (fieldNormed K) (meet (Vec E) U V) V
+ and (smooth_restrict K E (fieldNormed K) (meet (Vec E) U V) V
                   (fn (x : Vec E) (i : (meet (Vec E) U V) x) => snd i)
                   g
-                  (snd m))))))
+                  (snd m)) qed)))
         sg))
     sf) ;
 Schema combined_near (E : NormedSpace K) (q : Vec E) (f : Fun K E (fieldNormed K)) (sf : SmoothNear K E q f)
@@ -656,16 +656,16 @@ Schema directional_leibniz (E : NormedSpace K) (q v : Vec E) (d : (Pi (f : Fun K
       (smooth_derivative_at K E q f s))) ;
 Schema directional_is_derivation (E : NormedSpace K) (q v : Vec E)
     (d : (Pi (f : Fun K E (fieldNormed K)) -> Scalar)) (h : IsDirectional K E q v d) : IsDerivation K E q d :=
-  (both (IsLocal K E q d)
-    (Both (KeepsCombinations K E q d) (LeibnizRule K E q d))
-    (directional_local K E q v d h)
-    (both (KeepsCombinations K E q d) (LeibnizRule K E q d) (directional_combinations K E q v d h)
-      (directional_leibniz K E q v d h))) ;
+  proof show (Both (IsLocal K E q d) (Both (KeepsCombinations K E q d) (LeibnizRule K E q d)))
+ by (directional_local K E q v d h)
+ and (directional_combinations K E q v d h)
+ and (directional_leibniz K E q v d h) qed ;
 Schema directional_adds (E : NormedSpace K) (q v : Vec E) (d : (Pi (f : Fun K E (fieldNormed K)) -> Scalar))
     (h : IsDirectional K E q v d) (v' : Vec E) (d' : (Pi (f : Fun K E (fieldNormed K)) -> Scalar))
     (h' : IsDirectional K E q v' d') (a b : Scalar)
     : IsDirectional K E q (a \Scaling_E v +_E b \Scaling_E v') (fn (f : Fun K E (fieldNormed K)) => a * d f + b * d' f) :=
-  (fn (f : Fun K E (fieldNormed K)) (s : SmoothNear K E q f) (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) =>
+  (fn (f : Fun K E (fieldNormed K)) (s : SmoothNear K E q f) (L : Fun K E (fieldNormed K))
+     (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) =>
     (calc (fn (f : Fun K E (fieldNormed K)) => a * d f + b * d' f) f
       = a * L v + b * L v'
           by (eq_map2 (el Group) (el Group) Scalar (x. y. a * x + b * y) (d f) (L v) (d' f) (L v')
@@ -683,23 +683,38 @@ Schema directional_adds (E : NormedSpace K) (q v : Vec E) (d : (Pi (f : Fun K E 
                   (((snd (fst (fst l))) b) v'))))) ;
 Schema one_directional_value (E : NormedSpace K) (q v : Vec E) (f : Fun K E (fieldNormed K))
     (s : SmoothNear K E q f)
-    : OneRelated (Fun K E (fieldNormed K)) Scalar (f. y. (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> y = L v)) f :=
+    : OneRelated (Fun K E (fieldNormed K)) Scalar
+      (f. y.
+         (Forall (L : Fun K E (fieldNormed K))
+            (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> y = L v)) f :=
   (exists_elim
     (M. m. (exists_intro
         (y. (Both
             (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) ->
               y = L v)
-            (Forall (z : Scalar) (k : (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v)) ->
+            (Forall (z : Scalar)
+               (k :
+                  (Forall (L : Fun K E (fieldNormed K))
+                     (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v))
+               ->
               z = y)))
         (M v)
         (both
           (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) ->
             M v = L v)
-          (Forall (z : Scalar) (k : (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v)) ->
+          (Forall (z : Scalar)
+             (k :
+                (Forall (L : Fun K E (fieldNormed K))
+                   (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v))
+             ->
             z = M v)
           (fn (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) =>
             map_derivative_unique K E (fieldNormed K) f q M L (fst m) (fst l) v)
-          (fn (z : Scalar) (r : (Forall (L : Fun K E (fieldNormed K)) (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v)) =>
+          (fn (z : Scalar)
+             (r :
+                (Forall (L : Fun K E (fieldNormed K))
+                   (l : Both (IsDerivative K E (fieldNormed K) f q L) (Bounded K E (fieldNormed K) L)) -> z = L v))
+             =>
             (r M) m))))
     (smooth_derivative_at K E q f s)) ;
 
@@ -805,7 +820,10 @@ open normed_signs K ;
 Schema derivation_has_one_direction (n : Nat) (complete : SupremumLaw K) (uc : AllUniqueChoice K)
     (q : Vec (normedPower K n)) (d : (Pi (f : Fun K (normedPower K n) (fieldNormed K)) -> Scalar))
     (h : IsDerivation K (normedPower K n) q d)
-    : (Exists (v : Vec (normedPower K n)) * Both (IsDirectional K (normedPower K n) q v d) (Forall (w : Vec (normedPower K n)) (h' : IsDirectional K (normedPower K n) q w d) -> Id (Vec (normedPower K n)) w v)) :=
+    :
+      (Exists (v : Vec (normedPower K n)) * Both (IsDirectional K (normedPower K n) q v d)
+         (Forall (w : Vec (normedPower K n)) (h' : IsDirectional K (normedPower K n) q w d) -> Id
+            (Vec (normedPower K n)) w v)) :=
   (exists_intro
     (v. (Both
         (IsDirectional K (normedPower K n) q v d)

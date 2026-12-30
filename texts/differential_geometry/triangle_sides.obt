@@ -23,7 +23,8 @@ Schema circle_back (kap c s : Scalar) (e : c * c + kap * (s * s) = 1) : (-c) * (
     = c * c + kap * (s * s)  by algebra
     = 1                      by e ;
 Schema combined_twice (F : NormedSpace K) (a b c d c' d' : Scalar) (x u : Vec F)
-    : a \Scaling_F (c \Scaling_F x +_F d \Scaling_F u) +_F b \Scaling_F (c' \Scaling_F x +_F d' \Scaling_F u) =_F (a * c + b * c') \Scaling_F x +_F (a * d + b * d') \Scaling_F u :=
+    : a \Scaling_F (c \Scaling_F x +_F d \Scaling_F u) +_F b \Scaling_F (c' \Scaling_F x +_F d' \Scaling_F u) =_F
+      (a * c + b * c') \Scaling_F x +_F (a * d + b * d') \Scaling_F u :=
   calc a \Scaling_F (c \Scaling_F x +_F d \Scaling_F u) +_F b \Scaling_F (c' \Scaling_F x +_F d' \Scaling_F u)
     =_F a * c \Scaling_F x +_F a * d \Scaling_F u +_F (b * c' \Scaling_F x +_F b * d' \Scaling_F u)
         by (eq_map2 (Vec F) (Vec F) (Vec F) (y. z. y +_F z)
@@ -125,12 +126,14 @@ Schema unit_back (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : Sy
     (ut : UnitTangent K F q kap x u) (c s : Scalar) (e : c * c + kap * (s * s) = 1)
     : UnitTangent K F q kap (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u) :=
   (both
-    ((q (snd (movedTo K F kap c s x u))) (snd (velocityOf K F kap (-c) (-s) x u)) = fst (movedTo K F kap c s x u) * fst (velocityOf K F kap (-c) (-s) x u))
+    ((q (snd (movedTo K F kap c s x u))) (snd (velocityOf K F kap (-c) (-s) x u)) = fst (movedTo K F kap c s x u) *
+       fst (velocityOf K F kap (-c) (-s) x u))
     (tangentForm K F q kap (velocityOf K F kap (-c) (-s) x u) (velocityOf K F kap (-c) (-s) x u) = 1)
     (numbers_equal K
       ((q (snd (movedTo K F kap c s x u))) (snd (velocityOf K F kap (-c) (-s) x u)))
       (fst (movedTo K F kap c s x u) * fst (velocityOf K F kap (-c) (-s) x u))
-      (calc (q (snd (movedTo K F kap c s x u))) (snd (velocityOf K F kap (-c) (-s) x u)) + (-(fst (movedTo K F kap c s x u) * fst (velocityOf K F kap (-c) (-s) x u)))
+      (calc (q (snd (movedTo K F kap c s x u))) (snd (velocityOf K F kap (-c) (-s) x u)) +
+         (-(fst (movedTo K F kap c s x u) * fst (velocityOf K F kap (-c) (-s) x u)))
         = s * (-c) * tangentForm K F q kap u u - c * (-s)
             by moved_slope_part K F q sb kap x m u (fst ut) u (fst ut) c s (-c) (-s)
         = s * (-c) * 1 - c * (-s)                          by snd ut in el Group
@@ -151,24 +154,15 @@ Schema side_back (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : Sy
       (velocityOf K F kap (-c) (-s) x u)
       w
       (snd (snd h))
-      (both
-        (UnitTangent K F q kap (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u))
-        (Both
+      (proof show (Both (UnitTangent K F q kap (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u)) (Both
           (Id (PairOf K (fieldNormed K) F)
             (movedTo K F kap c s (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u))
             x)
           (Id (PairOf K (fieldNormed K) F)
             (velocityOf K F kap (-c) (-s) (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u))
-            u))
-        (unit_back K F q sb kap x m u (fst h) c s e)
-        (both
-          (Id (PairOf K (fieldNormed K) F)
-            (movedTo K F kap c s (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u))
-            x)
-          (Id (PairOf K (fieldNormed K) F)
-            (velocityOf K F kap (-c) (-s) (movedTo K F kap c s x u) (velocityOf K F kap (-c) (-s) x u))
-            u)
-          (point_back K F kap c s e x u)
-          (direction_back K F kap c s e x u))))) ;
+            u)))
+ by (unit_back K F q sb kap x m u (fst h) c s e)
+ and (point_back K F kap c s e x u)
+ and (direction_back K F kap c s e x u) qed))) ;
 
 End ;
