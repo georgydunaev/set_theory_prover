@@ -1,0 +1,106 @@
+theory MKTD1A;
+use "mktd1/library/ordinal_induction.ML";
+use "mktd1/theories/binary_unions.mktd1";
+use "mktd1/theories/ordinals_inductive.mktd1";
+use "mktd1/theories/regularity.mktd1";
+use "mktd1/theories/proper_classes.mktd1";
+# The order of the ordinals: inclusion is "less or equal", and the successor is the next ordinal.
+section "The order of the ordinals";
+
+lemma lem_zero_ordinal : 0 in ON
+proof
+  show by andE1 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive);
+qed;
+
+lemma lem_ordinal_successor : forall a. a in ON --> a u+ {a} in ON
+proof
+  show by andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive);
+qed;
+
+lemma lem_not_in_subclass : forall a b. b in a --> ~(a c= b)
+proof
+  take a b; assume m;
+  have n : a c= b --> Bot proof
+    assume s;
+    show by negE (thm_not_in_self [b]) (subE s m);
+  qed;
+  show by negI n;
+qed;
+
+lemma thm_ordinal_subclass_cases : forall a b. a in ON /\ b in ON --> a c= b --> a in b \/ a = b
+proof
+  take a b; assume h s;
+  have r : b in a --> a = b proof
+    assume m;
+    show by botE (negE (lem_not_in_subclass [a, b] m) s);
+  qed;
+  cases lem_ordinal_trichotomy [a] (andE1 h) [b] (andE2 h);
+  case q by orI1 q;
+  case q by orI2 (orE q (id {a = b}) r);
+qed;
+
+lemma thm_ordinal_subclass_of_member : forall a b c. (a in ON /\ b in ON) /\ c in ON --> a c= b --> b in c --> a in c
+proof
+  take a b c; assume h s m;
+  cases thm_ordinal_subclass_cases [a, b] (andE1 h) s;
+  case n by subE (lem_ordinal_member_is_subclass [c, b] (andE2 h) m) n;
+  case e by rewrite [e] m;
+qed;
+
+lemma thm_ordinal_successor_subclass : forall b c. b in ON /\ c in ON --> b in c --> b u+ {b} c= c
+proof
+  take b c; assume h m;
+  parts;
+  part;
+    take x; assume n;
+    cases thm_successor_member_cases [b, x] n;
+    case q by subE (lem_ordinal_member_is_subclass [c, b] (andE2 h) m) q;
+    case q by rewrite [q] m;
+  qed;
+qed;
+
+# An operation that respects "less than" on ordinals is one to one: no member of ON lies in itself.
+lemma lem_equal_if_not_less : forall a b. a in ON /\ b in ON --> ~(a in b) --> ~(b in a) --> a = b
+proof
+  take a b; assume h p q;
+  have r : b in a --> a = b proof
+    assume m;
+    show by botE (negE q m);
+  qed;
+  cases lem_ordinal_trichotomy [a] (andE1 h) [b] (andE2 h);
+  case m by botE (negE p m);
+  case m by orE m (id {a = b}) r;
+qed;
+
+lemma thm_ordinal_successor_injective : forall a b. a in ON /\ b in ON --> a u+ {a} = b u+ {b} --> a = b
+proof
+  take A B; assume h : A in ON /\ B in ON; assume e : A u+ {A} = B u+ {B};
+  have n : forall a b. a in ON /\ b in ON --> a u+ {a} = b u+ {b} --> a in b --> Bot proof
+    take a b; assume k q m;
+    note s = thm_ordinal_successor_subclass [a, b] k m;
+    show by negE (thm_not_in_self [b]) (subE s (subE (eqSub2 q) (thm_in_own_successor [b] (in_set (andE2 k)))));
+  qed;
+  note l = negI (n [A, B] h e);
+  note r = negI (n [B, A] (andI (andE2 h) (andE1 h)) (eqSym e));
+  show A = B by lem_equal_if_not_less [A, B] h l r;
+qed;
+
+lemma lem_ordinal_with_member_contains_zero : forall a x. a in ON --> x in a --> 0 in a
+proof
+  take a x; assume h m;
+  cases thm_ordinal_member_or_includes [0, a] lem_zero_ordinal h;
+  case h by h;
+  case s by botE (negE (lem_empty_set_has_no_member [x]) (subE s m));
+qed;
+
+lemma lem_ordinal_below : forall b c. b in ON --> c in b --> c in ON
+proof
+  take b c; assume h m;
+  show by subE (thm_on_member_subclass [b] h) m;
+qed;
+
+lemma lem_ordinal_under_member : forall a b c. a in ON /\ c in ON --> a c= b --> b in c --> a in c
+proof
+  take a b c; assume h s m;
+  show by thm_ordinal_subclass_of_member [a, b, c] (andI (andI (andE1 h) (lem_ordinal_below [c, b] (andE2 h) m)) (andE2 h)) s m;
+qed;

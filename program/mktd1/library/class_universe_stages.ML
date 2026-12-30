@@ -4,7 +4,7 @@
    member t(i) of U that is not the value at i of any member of U sent into f(i).  The
    graph T of t belongs to U because it injects into d; the index j with e(T) in f(j)
    then contradicts the choice of t(j). *)
-use "mktd1/library/class_injection_bounds.ML";
+use "mktd1/theories/class_injection_bounds.mktd1";
 use "mktd1/library/universe_hierarchy_closure.ML";
 use "mktd1/theories/set_rank.mktd1";
 use "mktd1/theories/omega_ordinal.mktd1";
@@ -111,9 +111,9 @@ local
                   val inside = cases gc (In c D) (hyp (In c D :: gc) (In c D))
                     (botE (negE (hyp ga (Neg goal))
                        (exI goal c (andI (hyp ga (In c u)) (hyp ga (Neg (In c D)))))) (In c D))
-                  val cover = use (allE thm_subclass_implies_card_less_eq [u,D])
+                  val cover = use (allE (Mktd1Reader.theorem "thm_subclass_implies_card_less_eq") [u,D])
                                   (subI u D cv inside)
-                  val through = use (use (allE thm_card_less_eq_transitive [u,D,app f i]) cover)
+                  val through = use (use (allE (Mktd1Reader.theorem "thm_card_less_eq_transitive") [u,D,app f i]) cover)
                                     (lift gn bounded)
                   val found = cases gm goal (hyp (goal :: gm) goal)
                     (botE (negE (lift gn (smallAt (valueIn m))) through) goal)
@@ -149,7 +149,7 @@ local
               val graphBound = classInjectionGraph g2 T d (fn p => CEps (origin p))
                                  (fn m => andE1 (preimage m)) sameImage
               val gT = le u T :: g2
-              val tooLarge = use (use (allE thm_card_less_eq_transitive [u,T,d])
+              val tooLarge = use (use (allE (Mktd1Reader.theorem "thm_card_less_eq_transitive") [u,T,d])
                                       (hyp gT (le u T))) (lift gT graphBound)
               val graphIn = tightIn graphSub (negI (negE (lift gT (smallAt dIn)) tooLarge))
 

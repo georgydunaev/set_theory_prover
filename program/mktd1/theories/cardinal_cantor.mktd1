@@ -1,0 +1,148 @@
+theory MKTD1A;
+use "mktd1/library/cardinal_induction.ML";
+use "mktd1/theories/injections.mktd1";
+use "mktd1/theories/class_injection_bounds.mktd1";
+use "mktd1/theories/cardinality_of_sets.mktd1";
+# Cantor's theorem and its consequences for all classes: X < Power(X) exactly when X is a set, all proper classes have the
+# size of V, and there is no set of all cardinals.
+section "Cantor's theorem";
+abbrevTerm Missed (f X) := {y | exists s. s in Power(X) /\ (f(s) = y /\ ~(y in s))};
+abbrevTerm Cards := {k | k in ON /\ isCard(k)};
+abbrevTerm U := Union(Cards);
+abbrevTerm P := Power(U);
+
+# The values f(s) of the parts s of X that do not contain f(s) form a part D of X, and f(D) is in D exactly when it is not.
+lemma thm_cantor_no_injection : forall X. X set --> ~(Power(X) <= X)
+proof
+  take X; assume xs;
+  have n : Power(X) <= X --> Bot proof
+    assume l;
+    obtain f where w : f class-function /\ (Power(X) c= Dom(f) /\ ((forall x. x in Power(X) --> f(x) in X) /\ (forall x y. x in Power(X) --> y in Power(X) --> f(x) = f(y) --> x = y))) by lem_injection_values [Power(X), X] l;
+    note v = andE1 (andE2 (andE2 w));
+    have s : forall y. y in Missed(f, X) --> y in X proof
+      take y; assume m;
+      obtain s where h : s in Power(X) /\ (f(s) = y /\ ~(y in s)) by andE2 (fwd (compr [Missed(f, X)] [y]) m);
+      show by rewrite [eqSym (andE1 (andE2 h))] (v [s] (andE1 h));
+    qed;
+    obtain D where e : D = Missed(f, X) by exI {exists D. D = Missed(f, X)} [Missed(f, X)] (refl [Missed(f, X)]);
+    have d : D c= X by rewrite [e] (subI s);
+    note p = bwd (lem_member_of_power_class [X, D]) (andI (HeredityAx [D, X] (andI d xs)) d);
+    have a : f(D) in D --> Bot proof
+      assume m;
+      obtain s where h : s in Power(X) /\ (f(s) = f(D) /\ ~(f(D) in s)) by andE2 (fwd (compr [Missed(f, X)] [f(D)]) (subE (eqSub1 e) m));
+      have k : ~(f(D) in D) by rewrite [eqSym (use (andE2 (andE2 (andE2 w))) [s, D] (andE1 h) p (andE1 (andE2 h)))] (andE2 (andE2 h));
+      show by negE k m;
+    qed;
+    have m : f(D) in Missed(f, X) by bwd (compr [Missed(f, X)] [f(D)]) (andI (in_set (v [D] p)) (exI [D] (andI p (andI (refl [f(D)]) (negI a)))));
+    show by a (subE (eqSub2 e) m);
+  qed;
+  show by negI n;
+qed;
+
+lemma thm_cantor : forall X. X < Power(X) <--> X set
+proof
+  take X;
+  parts;
+  part by (thm_smaller_class_is_set [X, Power(X)]);
+  part;
+    assume s;
+    show by bwd (unfold def_card_less [X, Power(X)]) (thm_cantor_no_injection [X] s);
+  qed;
+qed;
+
+# x |-> {x}
+lemma thm_class_injects_into_power_class : forall X. X <= Power(X)
+proof
+  take X;
+  have r : forall x. x in X --> {x} in Power(X) proof
+    take x; assume m;
+    have s : forall z. z in {x} --> z in X proof
+      take z; assume h;
+      show by rewrite [andE2 (fwd (elem def_singleton [x] [z]) h)] m;
+    qed;
+    show by bwd (lem_member_of_power_class [X, {x}]) (andI (thm_singleton_is_set [x] (in_set m)) (subI s));
+  qed;
+  have i : forall x y. x in X --> y in X --> {x} = {y} --> x = y proof
+    take x y; assume m n h;
+    show by andE2 (fwd (elem def_singleton [y] [x]) (subE (eqSub1 h) (bwd (elem def_singleton [x] [x]) (andI (in_set m) (refl [x])))));
+  qed;
+  show by injection [X, Power(X), x => {x}] r i;
+qed;
+
+lemma thm_proper_classes_same_cardinality : forall X Y. X proper --> Y proper --> |X| = |Y|
+proof
+  take X Y; assume p q;
+  show by eqTrans (fwd (thm_proper_class_iff_cardinality_ordinals [X]) p) (eqSym (fwd (thm_proper_class_iff_cardinality_ordinals [Y]) q));
+qed;
+
+lemma thm_proper_power_class_same_cardinality : forall X. X proper --> |Power(X)| = |X|
+proof
+  take X; assume p;
+  have n : Power(X) set --> Bot proof
+    assume s;
+    show by negE (fwd (unfold def_is_proper_class [X]) p) (thm_set_from_injection_into_set [X, Power(X)] (thm_class_injects_into_power_class [X]) s);
+  qed;
+  show by thm_proper_classes_same_cardinality [Power(X), X] (bwd (unfold def_is_proper_class [Power(X)]) (negI n)) p;
+qed;
+
+lemma thm_no_largest_set_size : forall X. X set --> (exists Y. Y set /\ X < Y)
+proof
+  take X; assume s;
+  show by exI [Power(X)] (andI (lem_power_set_from_tarski [X] s) (bwd (thm_cantor [X]) s));
+qed;
+
+# If C were the set of these cardinals, then P = |Power(Union(C))| would be in C, a part of Union(C), too small for Power(Union(C)).
+lemma thm_set_cardinals_proper : {k | k in ON /\ isCard(k)} proper
+proof
+  have n : Cards set --> Bot proof
+    assume s;
+    note u = lem_union_set_from_tarski [Cards] s;
+    note p = lem_power_set_from_tarski [U] u;
+    note o = thm_set_cardinality_in_on [P] p;
+    note m = bwd (compr [Cards] [|P|]) (andI (in_set o) (andI o (thm_cardinality_is_cardinal [P])));
+    note i = thm_subclass_implies_card_less_eq [|P|, U] (thm_member_subclass_of_union [Cards, |P|] m);
+    show by negE (thm_cantor_no_injection [U] u) (thm_card_less_eq_transitive [P, |P|, U] (lem_class_injects_into_cardinality [P]) i);
+  qed;
+  show by bwd (unfold def_is_proper_class [Cards]) (negI n);
+qed;
+
+# An injection f of X into Y maps the part s of X to the part f[s] of Y.
+lemma thm_power_class_monotone : forall X Y. X <= Y --> Power(X) <= Power(Y)
+proof
+  take X Y; assume l;
+  obtain f where w : f class-function /\ (X c= Dom(f) /\ ((forall x. x in X --> f(x) in Y) /\ (forall x y. x in X --> y in X --> f(x) = f(y) --> x = y))) by lem_injection_values [X, Y] l;
+  note v = andE1 (andE2 (andE2 w));
+  have r : forall s. s in Power(X) --> f[s] in Power(Y) proof
+    take s; assume m;
+    note p = fwd (lem_member_of_power_class [X, s]) m;
+    have t : forall y. y in f[s] --> y in Y proof
+      take y; assume h;
+      obtain a where k : a in s /\ f(a) = y by andE2 (fwd (elem def_relational_image [f, s] [y]) h);
+      show by rewrite [eqSym (andE2 k)] (v [a] (subE (andE2 p) (andE1 k)));
+    qed;
+    show by bwd (lem_member_of_power_class [Y, f[s]]) (andI (thm_set_image [f, s] (andE1 p)) (subI t));
+  qed;
+  have h : forall s t. s in Power(X) --> t in Power(X) --> f[s] = f[t] --> s c= t proof
+    take s t; assume m n e;
+    note p = andE2 (fwd (lem_member_of_power_class [X, s]) m);
+    note q = andE2 (fwd (lem_member_of_power_class [X, t]) n);
+    parts;
+    part;
+      take z; assume k;
+      obtain a where j : a in t /\ f(a) = f(z) by andE2 (fwd (elem def_relational_image [f, t] [f(z)]) (subE (eqSub1 e) (lem_value_in_image [f, s, z] k (in_set (v [z] (subE p k))))));
+      show by rewrite [eqSym (use (andE2 (andE2 (andE2 w))) [a, z] (subE q (andE1 j)) (subE p k) (andE2 j))] (andE1 j);
+    qed;
+  qed;
+  have i : forall s t. s in Power(X) --> t in Power(X) --> f[s] = f[t] --> s = t proof
+    take s t; assume m n e;
+    show by eqI (h [s, t] m n e) (h [t, s] n m (eqSym e));
+  qed;
+  show by injection [Power(X), Power(Y), s => f[s]] r i;
+qed;
+
+lemma thm_power_class_cardinality_cong : forall X Y. |X| = |Y| --> |Power(X)| = |Power(Y)|
+proof
+  take X Y; assume e;
+  note b = fwd (thm_cardinality_eq_iff [X, Y]) e;
+  show by bwd (thm_cardinality_eq_iff [Power(X), Power(Y)]) (andI (thm_power_class_monotone [X, Y] (andE1 b)) (thm_power_class_monotone [Y, X] (andE2 b)));
+qed;

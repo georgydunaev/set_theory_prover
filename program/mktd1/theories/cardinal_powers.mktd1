@@ -1,0 +1,90 @@
+theory MKTD1A;
+use "mktd1/theories/function_classes.mktd1";
+use "mktd1/theories/cardinal_infinite_squares.mktd1";
+use "mktd1/theories/cardinal_cantor.mktd1";
+# Functions with two values are as many as subsets, and functions from X into A are at most as many as the subsets of X x X
+# if A is not larger than P(X).
+section "Classes of functions and power classes";
+abbrevTerm Tag (s x) := CIF x in s THEN p ELSE q FI;
+
+# The subset S of X goes to the function that is p on S and q elsewhere.
+lemma thm_power_class_injects_into_functions : forall X A p q. X set --> (p in A /\ q in A) /\ ~(p = q) --> Power(X) <= Functions(X, A)
+proof
+  take X A p q; assume s h;
+  have r : forall t x. t in Power(X) --> x in X --> Tag(t, x) in A proof
+    take t x; assume m n;
+    have a : x in t --> Tag(t, x) in A proof assume i; show by rewrite [use (if_true {x in t} [p, q]) i] (andE1 (andE1 h)); qed;
+    have b : ~(x in t) --> Tag(t, x) in A proof assume i; show by rewrite [use (if_false {x in t} [p, q]) i] (andE2 (andE1 h)); qed;
+    show by cases a b;
+  qed;
+  have k : forall t u. t in Power(X) --> (forall x. x in X --> Tag(t, x) = Tag(u, x)) --> t c= u proof
+    take t u; assume m e;
+    parts;
+    part;
+      take x; assume i;
+      note v = eqTrans (eqSym (use (if_true {x in t} [p, q]) i)) (e [x] (subE (andE2 (fwd (lem_member_of_power_class [X, t]) m)) i));
+      have a : ~(x in u) --> x in u proof
+        assume j;
+        show by botE (negE (andE2 h) (eqTrans v (use (if_false {x in u} [p, q]) j)));
+      qed;
+      show by classical a;
+    qed;
+  qed;
+  have i : forall t u. t in Power(X) --> u in Power(X) --> (forall x. x in X --> Tag(t, x) = Tag(u, x)) --> t = u proof
+    take t u; assume m n e;
+    have f : forall x. x in X --> Tag(u, x) = Tag(t, x) proof take x; assume o; show by eqSym (e [x] o); qed;
+    show by eqI (k [t, u] m e) (k [u, t] n f);
+  qed;
+  show by into_functions [Power(X), X, A, t x => Tag(t, x)] s r i;
+qed;
+
+# With an injection e of A into P(X), f goes to {(x, y) | y in e(f(x))}.
+abbrevTerm Below (f) := {z | z in ClassProduct(X, X) /\ pr2(z) in (e)((f)(pr1(z)))};
+lemma thm_functions_inject_into_power_of_square : forall X A. X set --> A <= Power(X) --> Functions(X, A) <= Power(ClassProduct(X, X))
+proof
+  take X A; assume s l;
+  obtain e where h : e class-function /\ (A c= Dom(e) /\ ((forall x. x in A --> e(x) in Power(X)) /\ (forall x y. x in A --> y in A --> e(x) = e(y) --> x = y))) by lem_injection_values [A, Power(X)] l;
+  note v = andE2 (andE2 h);
+  have r : forall f. f in Functions(X, A) --> Below(f) in Power(ClassProduct(X, X)) proof
+    take f; assume m;
+    have b : Below(f) c= ClassProduct(X, X) proof
+      parts;
+      part; take z; assume n; show by andE1 (andE2 (fwd (compr [Below(f)] [z]) n)); qed;
+    qed;
+    show by bwd (lem_member_of_power_class [ClassProduct(X, X), Below(f)]) (andI (HeredityAx [Below(f), ClassProduct(X, X)] (andI b (thm_class_product_set [X, X] s s))) b);
+  qed;
+  # y in e(f(x)) is carried over by (x, y)
+  have k : forall f g x. f in Functions(X, A) --> Below(f) = Below(g) --> x in X --> e(f(x)) c= e(g(x)) proof
+    take f g x; assume m q n;
+    parts;
+    part;
+      take y; assume i;
+      note a = use (andE2 (andE2 (lem_member_of_functions [X, A, f] m))) [x] n;
+      note j = lem_pair_in_class_product [X, X, x, y] n (subE (andE2 (fwd (lem_member_of_power_class [X, e(f(x))]) (use (andE1 v) [f(x)] a))) i);
+      note p1 = thm_dunaev_first_projection [x, y];
+      note p2 = thm_dunaev_second_projection [x, y];
+      have w : pr2((x, y)) in e(f(pr1((x, y)))) by rewrite [p1, p2] i;
+      have u : (x, y) in Below(g) by rewrite [eqSym q] (bwd (compr [Below(f)] [(x, y)]) (andI (in_set j) (andI j w)));
+      show by rewrite [p1, p2] (andE2 (andE2 (fwd (compr [Below(g)] [(x, y)]) u)));
+    qed;
+  qed;
+  have i : forall f g. f in Functions(X, A) --> g in Functions(X, A) --> Below(f) = Below(g) --> f = g proof
+    take f g; assume m n q;
+    have w : forall x. x in X --> f(x) = g(x) proof
+      take x; assume o;
+      note a = use (andE2 (andE2 (lem_member_of_functions [X, A, f] m))) [x] o;
+      note b = use (andE2 (andE2 (lem_member_of_functions [X, A, g] n))) [x] o;
+      show by use (andE2 v) [f(x), g(x)] a b (eqI (k [f, g, x] m q o) (k [g, f, x] n (eqSym q) o));
+    qed;
+    show by thm_functions_extensional [X, A, f, g] (andI m n) w;
+  qed;
+  show by injection [Functions(X, A), Power(ClassProduct(X, X)), f => Below(f)] r i;
+qed;
+
+lemma thm_infinite_functions_cardinality : forall X A p q. omega <= X /\ X set --> (p in A /\ q in A) /\ ~(p = q) --> A <= Power(X) --> |Functions(X, A)| = |Power(X)|
+proof
+  take X A p q; assume i h l;
+  note a = thm_functions_inject_into_power_of_square [X, A] (andE2 i) l;
+  note b = thm_power_class_monotone [ClassProduct(X, X), X] (lem_infinite_square_injects [X] (andE1 i));
+  show by thm_cantor_bernstein [Functions(X, A), Power(X)] (thm_card_less_eq_transitive [Functions(X, A), Power(ClassProduct(X, X)), Power(X)] a b) (thm_power_class_injects_into_functions [X, A, p, q] (andE2 i) h);
+qed;

@@ -1,5 +1,5 @@
 theory MKTD1A;
-use "mktd1/library/cardinal_powers.ML";
+use "mktd1/theories/function_classes.mktd1";
 use "mktd1/theories/dependent_products.mktd1";
 # The restriction of a class function to a set in its domain is a function on that set. With the identity on V and the other
 # class functions of the library it gives members of Functions(a, B) for later files.
@@ -7,11 +7,10 @@ section "Functions by restriction";
 
 lemma lem_restriction_in_functions : forall F a B. F class-function --> a set --> a c= Dom(F) --> (forall x. x in a --> F(x) in B) --> Restrict(F, a) in Functions(a, B)
 proof
-  take F a B; assume c : F class-function; assume s : a set; assume d : a c= Dom(F); assume h : forall x. x in a --> F(x) in B;
+  take F a B; assume c s d h;
   have v : forall x. x in a --> Restrict(F, a)(x) in B proof
-    take x; assume m : x in a;
-    show Restrict(F, a)(x) in B by rewrite [use (lem_restriction_value [F, a, x]) (andI c (andI m (subE d m)))] (use (inst h [x]) m);
+    take x; assume m;
+    show by rewrite [lem_restriction_value [F, a, x] (andI c (andI m (subE d m)))] (h [x] m);
   qed;
-  note f = use (use (lem_restriction_is_function [F, a]) c) s;
-  show Restrict(F, a) in Functions(a, B) by bwd (elem def_functions_class [a, B] [Restrict(F, a)]) (andI (use (use (thm_set_restriction [F, a]) c) s) (andI f (andI (use (lem_restriction_domain [F, a]) (andI c d)) (bwd (unfold def_maps_into [Restrict(F, a), a, B]) v))));
+  show by lem_functions_intro [a, B, Restrict(F, a)] (lem_restriction_is_function [F, a] c s) (lem_restriction_domain [F, a] (andI c d)) v;
 qed;

@@ -12,71 +12,71 @@ abbrevFm Step (G F H A) := Restrict(F, A) = Restrict(H, A) /\ (F(A) = G(Restrict
 lemma lem_restriction_is_subclass : forall F A. Restrict(F, A) c= F
 proof
   take F A;
-  have s : forall z. z in Restrict(F, A) --> z in F proof
-    take z; assume m : z in Restrict(F, A);
-    show z in F by andE1 (andE2 (fwd (elem def_domain_restriction [F, A] [z]) m));
+  parts;
+  part;
+    take z; assume m;
+    show by andE1 (andE2 (fwd (elem def_domain_restriction [F, A] [z]) m));
   qed;
-  show Restrict(F, A) c= F by subI s;
 qed;
 
 lemma lem_equal_restrictions : forall F H B. GraphAgree(F, H) --> (forall C. C in B --> F(C) = H(C)) --> Restrict(F, B) = Restrict(H, B)
 proof
-  take F H B; assume g : GraphAgree(F, H); assume e : forall C. C in B --> F(C) = H(C);
+  take F H B; assume g e;
   note a = fwd (unfold def_graph_agreement [F, H]) g;
-  have l : forall z. z in Restrict(F, B) --> z in Restrict(H, B) proof
-    take z; assume m : z in Restrict(F, B);
+  parts;
+  part;
+    take z; assume m;
     note p = andE2 (fwd (elem def_domain_restriction [F, B] [z]) m);
-    show z in Restrict(H, B) by bwd (elem def_domain_restriction [H, B] [z]) (andI (in_set m) (andI (fwd (use (inst a [z]) (use (inst e [pr1(z)]) (andE2 p))) (andE1 p)) (andE2 p)));
+    show by bwd (elem def_domain_restriction [H, B] [z]) (andI (in_set m) (andI (fwd (a [z] (e [pr1(z)] (andE2 p))) (andE1 p)) (andE2 p)));
   qed;
-  have r : forall z. z in Restrict(H, B) --> z in Restrict(F, B) proof
-    take z; assume m : z in Restrict(H, B);
+  part;
+    take z; assume m;
     note p = andE2 (fwd (elem def_domain_restriction [H, B] [z]) m);
-    show z in Restrict(F, B) by bwd (elem def_domain_restriction [F, B] [z]) (andI (in_set m) (andI (bwd (use (inst a [z]) (use (inst e [pr1(z)]) (andE2 p))) (andE1 p)) (andE2 p)));
+    show by bwd (elem def_domain_restriction [F, B] [z]) (andI (in_set m) (andI (bwd (a [z] (e [pr1(z)] (andE2 p))) (andE1 p)) (andE2 p)));
   qed;
-  show Restrict(F, B) = Restrict(H, B) by eqI (subI l) (subI r);
 qed;
 
 # Induction on K n L: below A the values agree, so the restrictions to A are equal, and the laws give equal values at A.
 lemma lem_recursion_solutions_agree : forall G F H K L. RecursionLaw(F, G, K) --> RecursionLaw(H, G, L) --> isTransClass(K n+ L) --> GraphAgree(F, H) --> (forall A. A in (K n+ L) --> Step(G, F, H, A))
 proof
-  take G F H K L; assume f : RecursionLaw(F, G, K); assume h : RecursionLaw(H, G, L); assume t : isTransClass(K n+ L); assume g : GraphAgree(F, H);
+  take G F H K L; assume f h t g;
   have s : forall A. A in (K n+ L) --> A c= (Same(F, H)) --> Step(G, F, H, A) proof
-    take A; assume m : A in (K n+ L); assume c : A c= (Same(F, H));
+    take A; assume m c;
     note p = fwd (lem_member_of_intersection [K, L, A]) m;
     have e : forall C. C in A --> F(C) = H(C) proof
-      take C; assume k : C in A;
-      show F(C) = H(C) by andE2 (fwd (compr [Same(F, H)] [C]) (subE c k));
+      take C; assume k;
+      show by andE2 (fwd (compr [Same(F, H)] [C]) (subE c k));
     qed;
-    note r = use (use (lem_equal_restrictions [F, H, A]) g) e;
-    note u = use (inst (fwd (unfold def_recursion_law [F, G, K]) f) [A, Restrict(F, A)]) (andI (andE1 p) (refl [Restrict(F, A)]));
-    note v = use (inst (fwd (unfold def_recursion_law [H, G, L]) h) [A, Restrict(F, A)]) (andI (andE2 p) r);
-    show Step(G, F, H, A) by andI r (andI u (eqTrans u (eqSym v)));
+    note r = lem_equal_restrictions [F, H, A] g e;
+    note u = use (fwd (unfold def_recursion_law [F, G, K]) f) [A, Restrict(F, A)] (andI (andE1 p) (refl [Restrict(F, A)]));
+    note v = use (fwd (unfold def_recursion_law [H, G, L]) h) [A, Restrict(F, A)] (andI (andE2 p) r);
+    show by andI r (andI u (eqTrans u (eqSym v)));
   qed;
   have i : forall A. A in ((K n+ L) n+ Power(Same(F, H))) --> A in (Same(F, H)) proof
-    take A; assume m : A in ((K n+ L) n+ Power(Same(F, H)));
+    take A; assume m;
     note p = fwd (lem_member_of_intersection [K n+ L, Power(Same(F, H)), A]) m;
-    show A in (Same(F, H)) by bwd (compr [Same(F, H)] [A]) (andI (in_set m) (andE2 (andE2 (use (use (inst s [A]) (andE1 p)) (andE2 (fwd (elem def_power_class [Same(F, H)] [A]) (andE2 p)))))));
+    show by bwd (compr [Same(F, H)] [A]) (andI (in_set m) (andE2 (andE2 (s [A] (andE1 p) (andE2 (fwd (elem def_power_class [Same(F, H)] [A]) (andE2 p)))))));
   qed;
-  note w = use (thm_transitive_class_induction [K n+ L, Same(F, H)]) (andI t (subI i));
+  note w = thm_transitive_class_induction [K n+ L, Same(F, H)] (andI t (subI i));
   show forall A. A in (K n+ L) --> Step(G, F, H, A) proof
-  take A; assume m : A in (K n+ L);
+  take A; assume m;
   have c : forall z. z in A --> z in (Same(F, H)) proof
-    take z; assume k : z in A;
-    show z in (Same(F, H)) by subE w (subE (use (inst (fwd (unfold def_transitive_class [K n+ L]) t) [A]) m) k);
+    take z; assume k;
+    show by subE w (subE (use (fwd (unfold def_transitive_class [K n+ L]) t) [A] m) k);
   qed;
-  show Step(G, F, H, A) by use (use (inst s [A]) m) (subI c);
+  show by s [A] m (subI c);
   qed;
 qed;
 
 lemma thm_transfinite_approx_coherence : forall G g h A. TransfiniteApprox(G, g) /\ (TransfiniteApprox(G, h) /\ (GraphAgree(g, h) /\ A in (Dom(g) n+ Dom(h)))) --> Step(G, g, h, A)
 proof
-  take G g h A; assume a : TransfiniteApprox(G, g) /\ (TransfiniteApprox(G, h) /\ (GraphAgree(g, h) /\ A in (Dom(g) n+ Dom(h))));
+  take G g h A; assume a;
   note p = andE2 (fwd (unfold def_transfinite_approximation [G, g]) (andE1 a));
   note q = andE2 (fwd (unfold def_transfinite_approximation [G, h]) (andE1 (andE2 a)));
-  note s = andE1 (fwd (unfold def_ordinal_class [Dom(g)]) (use (lem_member_of_ordinals_is_ordinal [Dom(g)]) (andE1 p)));
-  note t = andE1 (fwd (unfold def_ordinal_class [Dom(h)]) (use (lem_member_of_ordinals_is_ordinal [Dom(h)]) (andE1 q)));
-  note r = use (use (use (use (lem_recursion_solutions_agree [G, g, h, Dom(g), Dom(h)]) (bwd (unfold def_recursion_law [g, G, Dom(g)]) (andE2 p))) (bwd (unfold def_recursion_law [h, G, Dom(h)]) (andE2 q))) (use (lem_intersection_transitive [Dom(g), Dom(h)]) (andI s t))) (andE1 (andE2 (andE2 a)));
-  show Step(G, g, h, A) by use (inst r [A]) (andE2 (andE2 (andE2 a)));
+  note s = andE1 (fwd (unfold def_ordinal_class [Dom(g)]) (lem_member_of_ordinals_is_ordinal [Dom(g)] (andE1 p)));
+  note t = andE1 (fwd (unfold def_ordinal_class [Dom(h)]) (lem_member_of_ordinals_is_ordinal [Dom(h)] (andE1 q)));
+  note r = lem_recursion_solutions_agree [G, g, h, Dom(g), Dom(h)] (bwd (unfold def_recursion_law [g, G, Dom(g)]) (andE2 p)) (bwd (unfold def_recursion_law [h, G, Dom(h)]) (andE2 q)) (lem_intersection_transitive [Dom(g), Dom(h)] (andI s t)) (andE1 (andE2 (andE2 a)));
+  show by r [A] (andE2 (andE2 (andE2 a)));
 qed;
 
 abbrevFm Near (G F B) := exists h. TransfiniteApprox(G, h) /\ (B in Dom(h) /\ (F(B) = h(B) /\ Restrict(F, B) = Restrict(h, B)));
@@ -85,30 +85,30 @@ lemma thm_transfinite_recursion_equation : forall G g F A. (TransfiniteApprox(G,
 proof
   take G g F A;
   have l : TransfiniteApprox(G, g) --> g set /\ g c= TransfiniteRec(G) proof
-    assume a : TransfiniteApprox(G, g);
+    assume a;
     note s = andE2 (fwd (unfold def_set_function [g]) (andE1 (fwd (unfold def_transfinite_approximation [G, g]) a)));
     have c : forall z. z in g --> z in Union(Approx(G)) proof
-      take z; assume m : z in g;
-      show z in Union(Approx(G)) by bwd (elem def_unary_union [Approx(G)] [z]) (andI (in_set m) (exI {exists y. y in (Approx(G)) /\ z in y} [g] (andI (bwd (compr [Approx(G)] [g]) (andI s a)) m)));
+      take z; assume m;
+      show by bwd (elem def_unary_union [Approx(G)] [z]) (andI (in_set m) (exI [g] (andI (bwd (compr [Approx(G)] [g]) (andI s a)) m)));
     qed;
     have r : g c= TransfiniteRec(G) by rewrite [unfold def_transfinite_recursion_graph [G]] (subI c);
-    show g set /\ g c= TransfiniteRec(G) by andI s r;
+    show by andI s r;
   qed;
   have r : (forall B. B in ON --> Near(G, F, B)) /\ A in ON --> F(A) = G(Restrict(F, A)) proof
-    assume a : (forall B. B in ON --> Near(G, F, B)) /\ A in ON;
-    obtain h where b : TransfiniteApprox(G, h) /\ (A in Dom(h) /\ (F(A) = h(A) /\ Restrict(F, A) = Restrict(h, A))) by use (inst (andE1 a) [A]) (andE2 a);
+    assume a;
+    obtain h where b : TransfiniteApprox(G, h) /\ (A in Dom(h) /\ (F(A) = h(A) /\ Restrict(F, A) = Restrict(h, A))) by use (andE1 a) [A] (andE2 a);
     note k = andE2 (andE2 (fwd (unfold def_transfinite_approximation [G, h]) (andE1 b)));
-    note v = use (inst k [A, Restrict(F, A)]) (andI (andE1 (andE2 b)) (andE2 (andE2 (andE2 b))));
-    show F(A) = G(Restrict(F, A)) by eqTrans (andE1 (andE2 (andE2 b))) v;
+    note v = k [A, Restrict(F, A)] (andI (andE1 (andE2 b)) (andE2 (andE2 (andE2 b))));
+    show by eqTrans (andE1 (andE2 (andE2 b))) v;
   qed;
   show (TransfiniteApprox(G, g) --> g set /\ g c= TransfiniteRec(G)) /\ ((forall B. B in ON --> Near(G, F, B)) /\ A in ON --> F(A) = G(Restrict(F, A))) by andI l r;
 qed;
 
 lemma thm_transfinite_recursion_uniqueness : forall G F H A. (RecursionLaw(F, G, ON) /\ RecursionLaw(H, G, ON)) /\ (GraphAgree(F, H) /\ A in ON) --> Restrict(F, A) = Restrict(H, A) /\ F(A) = H(A)
 proof
-  take G F H A; assume a : (RecursionLaw(F, G, ON) /\ RecursionLaw(H, G, ON)) /\ (GraphAgree(F, H) /\ A in ON);
-  note t = use (lem_intersection_transitive [ON, ON]) (andI lem_ordinals_transitive lem_ordinals_transitive);
-  note r = use (use (use (use (lem_recursion_solutions_agree [G, F, H, ON, ON]) (andE1 (andE1 a))) (andE2 (andE1 a))) t) (andE1 (andE2 a));
-  note s = use (inst r [A]) (bwd (lem_member_of_intersection [ON, ON, A]) (andI (andE2 (andE2 a)) (andE2 (andE2 a))));
-  show Restrict(F, A) = Restrict(H, A) /\ F(A) = H(A) by andI (andE1 s) (andE2 (andE2 s));
+  take G F H A; assume a;
+  note t = lem_intersection_transitive [ON, ON] (andI lem_ordinals_transitive lem_ordinals_transitive);
+  note r = lem_recursion_solutions_agree [G, F, H, ON, ON] (andE1 (andE1 a)) (andE2 (andE1 a)) t (andE1 (andE2 a));
+  note s = r [A] (bwd (lem_member_of_intersection [ON, ON, A]) (andI (andE2 (andE2 a)) (andE2 (andE2 a))));
+  show by andI (andE1 s) (andE2 (andE2 s));
 qed;

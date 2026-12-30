@@ -6,26 +6,26 @@ section "omega is inductive";
 lemma thm_omega_inductive : isIndClass(omega)
 proof
   have z : forall Q. isIndClass(Q) --> EmptySet in Q proof
-    take Q; assume i : isIndClass(Q);
-    show EmptySet in Q by andE1 (fwd (unfold def_inductive_class [Q]) i);
+    take Q; assume i;
+    show by andE1 (fwd (unfold def_inductive_class [Q]) i);
   qed;
   have s : forall a. a in omega --> a u+ {a} in omega proof
-    take a; assume m : a in omega;
+    take a; assume m;
     have q : forall Q. isIndClass(Q) --> a u+ {a} in Q proof
-      take Q; assume i : isIndClass(Q);
-      show a u+ {a} in Q by use (inst (andE2 (fwd (unfold def_inductive_class [Q]) i)) [a]) (use (inst (fwd (unfold def_omega [a]) m) [Q]) i);
+      take Q; assume i;
+      show by use (andE2 (fwd (unfold def_inductive_class [Q]) i)) [a] (use (fwd (unfold def_omega [a]) m) [Q] i);
     qed;
-    show a u+ {a} in omega by bwd (unfold def_omega [a u+ {a}]) q;
+    show by bwd (unfold def_omega [a u+ {a}]) q;
   qed;
-  show isIndClass(omega) by bwd (unfold def_inductive_class [omega]) (andI (bwd (unfold def_omega [EmptySet]) z) s);
+  show by bwd (unfold def_inductive_class [omega]) (andI (bwd (unfold def_omega [EmptySet]) z) s);
 qed;
 
 lemma lem_omega_in_inductive_class : forall Q. isIndClass(Q) --> omega c= Q
 proof
-  take Q; assume i : isIndClass(Q);
-  have s : forall x. x in omega --> x in Q proof
-    take x; assume m : x in omega;
-    show x in Q by use (inst (fwd (unfold def_omega [x]) m) [Q]) i;
+  take Q; assume i;
+  parts;
+  part;
+    take x; assume m;
+    show by use (fwd (unfold def_omega [x]) m) [Q] i;
   qed;
-  show omega c= Q by subI s;
 qed;

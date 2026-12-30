@@ -5,6 +5,7 @@ use "mktd1/library/class_injections.ML";
 use "mktd1/theories/cardinal_bounds.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/injections.mktd1";
 local
 open GlobVar ThmWithPrf SeqKit SeqKit.Steps DunaevPairRules
 fun dom t = EInject (CHDom t)
@@ -93,23 +94,6 @@ fun functionGraph base D term setAt =
   in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain,
       pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
 
-(* [WHY] #8448: the last step of every injection, proved once (it unfolded def_card_less_eq and
-   def_class_map at each use: 32106 symbols, 58 times in MKTD1A_PROOF_REPETITIONS).
-   G class function, Dom G = D, G[D] c= C, G injective  ==>  D <= C *)
-val lem_card_less_eq_from_injection =
-  let
-    val (gv, dv, cv) = (DefGen.fresh_var (), DefGen.fresh_var (), DefGen.fresh_var ())
-    val (G, D, C) = (EVar gv, EVar dv, EVar cv)
-    val (cfF, domF, subF, injF) =
-      (EInject (HPClassFunc G), Eq (dom G) D, Sub (img G D) C, EInject (HPInjective G))
-    val g = [injF, subF, domF, cfF]
-    val result = unf def_card_lesseq_cert [D,C]
-    val mapping = bwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [G,D,C])
-                      (andI (andI (hyp g cfF) (hyp g domF)) (hyp g subF))
-    val body = bwd result (exI (rhsOf result) G (andI mapping (hyp g injF)))
-  in DefGen.verify "lem_card_less_eq_from_injection"
-       (allI gv (allI dv (allI cv (impI (impI (impI (impI body))))))) end
-
 fun injectionCore base D C term range injective =
   let
     val {graph,cf,value,inDomain,fromDomain,...} =
@@ -136,7 +120,7 @@ fun injectionCore base D C term range injective =
       let val m = andE1 info
           val eq = eqTrans (eqSym (value m)) (andE2 info)
       in rw eq (In n C) (range m) end)
-  in use (use (use (use (allE lem_card_less_eq_from_injection [graph,D,C]) cf)
+  in use (use (use (use (allE (Mktd1Reader.theorem "lem_card_less_eq_from_injection") [graph,D,C]) cf)
                    exactDomain) (subI im C nv bounded)) inj end
 
 (* D injects into C by the map u |-> term u.  range and injective are proved once, at fresh points, and
@@ -354,4 +338,42 @@ in
           let val th = hyp (h :: gl_of ex) h in exI wanted (EVar v) (andI (andE1 th) (andE2 th)) end)
     in andE2 (fwd (kappa_iff (CKappa pred) (CEps pred)) (use choice nonempty)) end
 end
+end;
+
+(* k g f valueIn cancel, for an injection f of source into target: valueIn from u in source to f(u) in target, cancel from
+   two members of source with the same value to their equality. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  fun app f x = EInject (CHValOf (f,x))
+in
+  fun withClassInjection source target comparison derive =
+    let
+      val existence = fwd (unf def_card_lesseq_cert [source,target]) comparison
+      val fv = DefGen.fresh_var ()
+      val f = EVar fv
+    in exE_as fv existence (fn h =>
+         let
+           val g = h :: gl_of comparison
+           val witness = hyp g h
+           val mapping = fwd (allE (Mktd1Reader.theorem "thm_class_map_by_image") [f,source,target]) (andE1 witness)
+           val domain = eq_sub2 (andE2 (andE1 mapping))
+           val setValue = fwd (unf def_set_valued_cert [f])
+             (andE2 (fwd (unf def_class_function_cert [f]) (andE1 (andE1 mapping))))
+           val single = injective_values f (andE2 witness)
+           fun inDomain m = subE (lift (gl_of m) domain) m
+           fun valueIn m =
+             let
+               val u = #1 (dest_in (concl m))
+               val result = app f u
+               val ims = elem def_relational_image_cert [f,source] result
+               val ex = case concl ims of EInject (HP (TpIff (_,EInject (HP (TpConj [_,e]))))) => e
+                                        | _ => err "image membership"
+               val valueSet = use (allE setValue [u]) (inDomain m)
+               val member = bwd ims (andI valueSet (exI ex u (andI m (eqRefl (gl_of m) result))))
+             in subE (lift (gl_of m) (andE2 mapping)) member end
+           fun cancel u v same =
+             use (allE single [#1 (dest_in (concl u)),#1 (dest_in (concl v))])
+                 (andI (andI (inDomain u) (inDomain v)) same)
+         in derive g (app f) valueIn cancel end)
+    end
 end;

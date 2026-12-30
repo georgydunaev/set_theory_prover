@@ -21,9 +21,14 @@
       note h = J;               a fact, the formula that J proves
       obtain v1 ... vn where h : FORMULA by J;   opens an existential (no take/assume after)
       show FORMULA by J;        the last step (or show FORMULA proof ... qed)
+      cases J;                  instead of show: J proves A1 \/ ... \/ An, and for each Ai follows a branch
+        case h; STEP; ... qed;  or  case h by J;    with the hypothesis h : Ai
+      parts;                    instead of show: a branch "part; STEP; ... qed;" or "part by J;" for each part of
+                                A <--> B, X = Y, X c= Y (the inclusions as forall z. z in X --> z in Y) or A1 /\ ... /\ An
+      assume h k;   show by J;  the same without the formulas: the next premises, and what is left to show
   and a justification J is a word with its arguments: a fact or hypothesis h, a named theorem
-  with its instance (NAME [t1, t2]), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
-  a procedure of the table in word (use J1 J2, andI J1 J2, orE J F G, rewrite [h1, h2] J,
+  with its arguments (NAME [t1, t2] J1 J2: instance, then premises), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
+  a procedure of the table in word (use J [t1] J1, andI J1 J2, orE J F G, rewrite [h1, h2] J,
   compr [{y | phi}] [t], eqSub1 J, eqSub2 J, if_true {phi} [A, B], top, ...). Formulas and classes are written in the
   ASCII notation of NOTATION.txt and read by mktd1/ansii_parser.ML; "forall x y. phi" is short
   for "forall x. forall y. phi". Comments: # to the end of the line. Invariants: mktd1_reader.ML.dev.md.
@@ -49,7 +54,7 @@ struct
 
   type Abbrev = { name : string, params : string list, body : string, raw : bool }
   type RuleDef =
-    { name : string, cparams : string list, premises : (string * string) list,
+    { name : string, cparams : (string * string list) list, premises : (string * string) list,
       concl : string, pieces : string list, abbrevs : Abbrev list, file : string }
   val rules : RuleDef list ref = ref []
 
@@ -154,10 +159,9 @@ struct
             [] => NONE
           | #")" :: rest => if depth = 0 then SOME (List.rev (trim (String.implode (List.rev cur)) :: acc), rest)
                             else args rest (depth - 1) (#")" :: cur) acc
-          | #"(" :: rest => args rest (depth + 1) (#"(" :: cur) acc
           | #"," :: rest => if depth = 0 then args rest depth [] (trim (String.implode (List.rev cur)) :: acc)
                             else args rest depth (#"," :: cur) acc
-          | c :: rest => args rest depth (c :: cur) acc
+          | c :: rest => args rest (if Char.contains "([{" c then depth + 1 else if Char.contains "]}" c then depth - 1 else depth) (c :: cur) acc
       fun subst (env : (string * string) list) (body : string) =
         let
           fun go [] acc = String.concat (List.rev acc)
@@ -199,7 +203,10 @@ struct
   fun expandBinders (s : string) : string =
     let
       val ws = String.tokens Char.isSpace s
-      fun quant w = w = "forall" orelse w = "exists"
+      (* the quantifier may stand right after opening parentheses: "((forall" is "((" and "forall" *)
+      fun split w = let val (ps, q) = Substring.splitl (fn c => c = #"(") (Substring.full w)
+                    in (Substring.string ps, Substring.string q) end
+      fun quant w = let val (_, q) = split w in q = "forall" orelse q = "exists" end
       fun isName w = case wordAt (String.explode w) of SOME (_, []) => true | _ => false
       fun go [] acc = String.concatWith " " (List.rev acc)
         | go (q :: rest) acc =
@@ -210,8 +217,9 @@ struct
                       else if isName w then vars r (w :: vs) else NONE
                   | vars [] _ = NONE
               in case vars rest [] of
-                     SOME (vs, r) => go r (List.rev (List.map (fn v => q ^ " " ^ v ^ ".") vs) @ acc)
-                   | NONE => go rest (q :: acc)
+                     SOME (v :: vs, r) =>
+                       go r (List.rev (q ^ " " ^ v ^ "." :: List.map (fn v => #2 (split q) ^ " " ^ v ^ ".") vs) @ acc)
+                   | _ => go rest (q :: acc)
               end
             else go rest (q :: acc)
     in go ws [] end
@@ -229,7 +237,9 @@ struct
 
   (* ---- justifications ---- *)
 
+  (* ATerms: the instances of a rule with an argument T(x), each with its variables: [A, x => {x}] *)
   datatype Arg = AProof of Thm | AClasses of Class.Expression list | AFormula of Truth.Expression
+               | ATerms of (string list * Class.Expression) list
 
   (* the arguments of a word: (J), [t1, ..., tn], {phi} or a name *)
   fun argTexts where_ (s : string) : string list =
@@ -293,6 +303,16 @@ struct
     let val (a, _) = SeqKitBase.dest_impl (concl f)
     in SeqKitBase.use f (SeqKitBase.hyp (a :: gl) a) end
 
+  (* X c= Y from forall v. v in X --> v in Y *)
+  fun inclusion where_ th =
+    case DefGen.strip_fora (concl th) of
+        ([v], body) =>
+          let open SeqKitBase
+              val (vx, vy) = dest_impl body
+              val (_, x) = dest_in vx val (_, y) = dest_in vy
+          in bwd (sub_iff x y v) th end
+      | _ => fail where_ "subI: expected forall v. v in X --> v in Y"
+
   (* J may be proved in fewer hypotheses than the block has: a cited theorem has none, a fact has those of the place where it
      was made. [WHY] The rules below lift such a proof themselves, inside their one step; only where two proofs must have the
      same hypotheses is a step made of it (p in word, justified in block). *)
@@ -316,9 +336,45 @@ struct
           (case List.map (class (#abbrevs env) where_) (items z) of
                [zz] => SeqKitBase.elem (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)) zz
              | _ => fail where_ "elem DEF [t1, ..., tn] [z]")
+      (* [WHY] exI, orI1 and orI2 without their formula, and the arguments of andI, bwd and these: the formula to show says
+         what each part must prove, so exI, orI, botE and rewrite may stand inside them. A goal that does not fit is
+         kept as it is; the formula that the whole step proves is compared in any case. *)
+      | ["exI", ts, j] =>
+          (case items ts of
+               [t] => let val x = class (#abbrevs env) where_ t
+                          val goal' = SeqKitBase.Steps.witnessed (#goal env) x
+                            handle _ => fail where_ "exI [t] J without {phi}: the formula to show is no existential"
+                      in SeqKitBase.exI (#goal env) x (lift (#gl env) (toShow where_ env goal' j)) end
+             | _ => fail where_ "exI [t] J")
+      | [w as "orI1", j] => disjunct where_ env w j
+      | [w as "orI2", j] => disjunct where_ env w j
+      | ["andI", a, b] =>
+          (case SOME (SeqKitBase.dest_and (#goal env)) handle _ => NONE of
+               SOME (l, r) => SeqKitBase.andI (lift (#gl env) (toShow where_ env l a)) (lift (#gl env) (toShow where_ env r b))
+             | NONE => word where_ env "andI" (List.map (argument where_ env) [a, b]))
+      | ["bwd", rule, j] =>
+          let val th = argument where_ env rule
+              val goal' = (case th of AProof i => #2 (SeqKitBase.dest_iff (concl i)) | _ => #goal env) handle _ => #goal env
+          in word where_ env "bwd" [th, AProof (toShow where_ env goal' j)] end
       | w :: args => word where_ env w (List.map (argument where_ env) args)
+  and toShow where_ ({ facts, gl, goal = _, abbrevs } : Env) goal (j : string) =
+    proof where_ { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs } j
+  and disjunct where_ (env : Env) w j =
+    let val (a, b) = SeqKitBase.dest_or (#goal env)
+          handle _ => fail where_ (w ^ " J without {phi}: the formula to show is no disjunction of two")
+        val (here, other, rule) = if w = "orI1" then (a, b, SeqKitBase.orI1) else (b, a, SeqKitBase.orI2)
+    in rule other (lift (#gl env) (toShow where_ env here j)) end
   and argument where_ (env : Env) (a : string) : Arg =
-    if String.isPrefix "[" a then AClasses (List.map (class (#abbrevs env) where_) (items a))
+    if String.isPrefix "[" a then
+      let
+        fun arrow t = let val (before_, after) = Substring.position " => " (Substring.full t)
+                      in if Substring.isEmpty after then NONE
+                         else SOME (Substring.string before_, trim (Substring.string (Substring.triml 4 after))) end
+        fun term t = case arrow t of
+            NONE => ([], class (#abbrevs env) where_ t)
+          | SOME (xs, body) => (String.tokens Char.isSpace xs, class (#abbrevs env) where_ body)
+        val ts = List.map term (items a)
+      in if List.all (null o #1) ts then AClasses (List.map #2 ts) else ATerms ts end
     else if String.isPrefix "{" a then AFormula (formula (#abbrevs env) where_ (inner a))
     else if String.isPrefix "(" a then AProof (proof where_ env (inner a))
     else AProof (word where_ env a [])
@@ -330,9 +386,6 @@ struct
       fun p a = lift gl (raw a)
       fun cs (AClasses ts) = ts | cs _ = fail where_ (w ^ ": expected [classes]")
       fun f (AFormula phi) = phi | f _ = fail where_ (w ^ ": expected {formula}")
-      fun instance th [] = th
-        | instance th [ts] = SeqKitBase.allE th (cs ts)
-        | instance _ _ = fail where_ (w ^ ": a theorem takes one instance [t1, ..., tn]")
       (* "andE3" -> SOME 3 *)
       fun memberNumber w =
         if String.isPrefix "andE" w andalso CharVector.all Char.isDigit (String.extract (w, 4, NONE))
@@ -345,11 +398,26 @@ struct
             else case List.find (fn (n, _) => n = w) (!DefGen.cited) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w
-      (* [WHY] the lemmas of class_injections.ML bind generated names, which a text cannot write: a fact forall x. P that a rule wants
-         with other names of the leading variables is generalized again over those names *)
+      (* A fact in the words of the premise: the same formula, with the names that the premise gives to the variables of its
+         quantifiers. [WHY] A rule compares formulas literally, and some lemmas bind generated names, which a text cannot
+         write. Names bound by a class stay: no rule renames them. *)
       fun rebind premise fact =
-        let val (v, body) = SeqKitBase.dest_fora premise in allI v (rebind body (allE fact [EVar v])) end
-        handle _ => fact
+        if concl fact = premise then fact
+        else let
+          open SeqKitBase
+          fun hypOf th h = hyp (h :: gl_of th) h
+        in case premise of
+            EInject (HP (TpFora _)) =>
+              let val (v, body) = dest_fora premise
+                  val w = DefGen.fresh_var ()
+              in Steps.renamed [v] (allI w (rebind (Steps.substv w v body) (allE fact [EVar w]))) end
+          | EInject (HP (TpExis _)) =>
+              Steps.choose fact (fn w => fn h => exI premise w (rebind (Steps.witnessed premise w) h))
+          | EInject (HP (TpImpl (a, b))) =>
+              impI (rebind b (use (lift (a :: gl_of fact) fact) (rebind (#1 (dest_impl (concl fact))) (hypOf fact a))))
+          | EInject (HP (TpConj ps)) => conjI (ListPair.map (fn (p, k) => rebind p (conjE k fact)) (ps, List.tabulate (length ps, fn i => i + 1)))
+          | _ => fact
+        end
       (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
          name or in an unfolded definition: both are shown *)
       fun applied step rule fact = step rule fact
@@ -357,11 +425,16 @@ struct
              | _ => (case SeqKitBase.dest_impl (concl rule) of (premise, _) => step rule (rebind premise fact)) handle _ =>
                fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
                                  ^ " does not apply to " ^ AnsiiParser.printAnsiiTruth (concl fact))
+      (* a theorem or fact and its arguments, from left to right: [t1, ..., tn] instantiates it, J discharges its next premise *)
+      fun apply th [] = th
+        | apply th (AClasses ts :: more) = apply (allE th ts) more
+        | apply th (a :: more) = apply (applied use th (p a)) more
     in
       case (w, args) of
           ("top", []) => A13 (cx gl)
         | ("not_bot", []) => negI (hyp [Bot] Bot)
-        | ("use", [a, b]) => applied use (raw a) (p b)
+        (* use J A1 ... An: the same for a theorem that is not a name *)
+        | ("use", a :: more) => apply (raw a) more
         | ("fwd", [a, b]) => applied fwd (raw a) (p b)
         | ("bwd", [a, b]) => applied bwd (raw a) (p b)
         (* andI J1 ... Jn: the conjunction of the list; andE<k> J: its member number k, from 1 on *)
@@ -411,13 +484,7 @@ struct
                  [EInject (HC (CpKappa b))] => EpsChoiceAx b
                | _ => fail where_ "choice [{x | phi}]")
         (* subI f: f proves forall v. v in X --> v in Y *)
-        | ("subI", [a]) =>
-            (case DefGen.strip_fora (concl (p a)) of
-                 ([v], body) =>
-                   let val (vx, y) = dest_impl body
-                       val (_, x) = dest_in vx val (_, yy) = dest_in y
-                   in bwd (sub_iff x yy v) (p a) end
-               | _ => fail where_ "subI: expected forall v. v in X --> v in Y")
+        | ("subI", [a]) => inclusion where_ (p a)
         | ("exI", [fm, t, a]) => (case cs t of [x] => exI (f fm) x (p a) | _ => fail where_ "exI {phi} [t] J")
         (* uniqueE J: J proves exists! y. phi; gives the two parts from which uniqueI makes it *)
         | ("uniqueE", [a]) =>
@@ -441,7 +508,7 @@ struct
                SOME r => applyRule where_ gl r args
              | NONE =>
                  (case named () of
-                      SOME th => instance th args
+                      SOME th => apply th args
                     | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)")))
     end
 
@@ -468,8 +535,26 @@ struct
         handle Mktd1Error m => raise Mktd1Error m
              | e => fail where_ (what ^ " by " ^ trim j ^ ": " ^ exnMessage e)
       fun justified gl facts goal what j = lift gl (proved gl facts goal what j)
-      (* a have or show: by J, or a block of its own *)
+      (* [WHY] what is left to show after the takes and assumes: "assume h;" and "show by J;" read their formula from it, so
+         that a formula stated one line above is not written again. NONE if the statement has another form. *)
+      val target : Truth.Expression option ref = ref (SOME head)
+      fun passTo step = target := (case !target of NONE => NONE | SOME fm => (SOME (step fm) handle _ => NONE))
+      fun left_ what = case !target of SOME fm => fm | NONE => fail where_ (what ^ " without a formula: the statement does not give it")
+      fun taken v fm =
+        let val (u, body) = SeqKitBase.dest_fora fm
+        in if u = variable where_ v then body
+           else valOf (Truth_Expression_subst (SeqKitBase.lo (EVar (variable where_ v))) Nat.zero u body) end
+      (* a have or show: by J, or a block of its own; without a formula, what is left to show *)
       fun claim gl facts what text rest =
+        if String.isPrefix "by " text then
+          let val fm = left_ what
+          in (fm, checked what fm (justified gl facts fm what (String.extract (text, 3, NONE))), rest) end
+        else if text = "proof" orelse String.isPrefix "proof " text then
+          let val fm = left_ what
+              val first = trim (String.extract (text, 5, NONE))
+              val (th, after) = block file (where_ ^ ", " ^ what) abbrevs gl facts fm (if first = "" then rest else first :: rest)
+          in (fm, th, after) end
+        else
         case splitProof text of
             SOME (phi, first) =>
               let val fm = formula abbrevs where_ phi
@@ -487,12 +572,26 @@ struct
                    ("qed", SOME th) => (vars, gl, th, rest)
                  | ("qed", NONE) => fail where_ "no show step"
                  | (_, SOME _) => fail where_ ("a step after show: " ^ s)
-                 | ("take", _) => go rest (vars @ String.tokens Char.isSpace more) gl facts NONE
+                 | ("take", _) =>
+                     let val vs = String.tokens Char.isSpace more
+                     in List.app (fn v => passTo (taken v)) vs; go rest (vars @ vs) gl facts NONE end
                  | ("assume", _) =>
-                     let val (h, phi) = splitColon where_ more
-                         val fm = formula abbrevs where_ phi
-                         val gl' = fm :: gl
-                     in go rest vars gl' ((h, SeqKitBase.hyp gl' fm) :: facts) NONE end
+                     let
+                       fun hypothesis (h, fm) (gl, facts) =
+                         let val gl' = fm :: gl
+                         in passTo (#2 o SeqKitBase.dest_impl);
+                            (gl', (h, SeqKitBase.hyp gl' fm) :: facts) end
+                       (* assume h k: the next premises *)
+                       fun premises [] state = state
+                         | premises (h :: hs) state =
+                             premises hs (hypothesis (h, #1 (SeqKitBase.dest_impl (left_ ("assume " ^ h)))
+                                                         handle Mktd1Error m => raise Mktd1Error m
+                                                              | _ => fail where_ ("assume " ^ h ^ ": no premise is left")) state)
+                       val (gl', facts') =
+                         if CharVector.exists (fn c => c = #":") more
+                         then let val (h, phi) = splitColon where_ more in hypothesis (h, formula abbrevs where_ phi) (gl, facts) end
+                         else premises (String.tokens Char.isSpace more) (gl, facts)
+                     in go rest vars gl' facts' NONE end
                  | ("have", _) =>
                      let val (h, text) = splitColon where_ more
                          val (_, th, after) = claim gl facts ("have " ^ h) text rest
@@ -511,8 +610,55 @@ struct
                  | ("show", _) =>
                      let val (_, th, after) = claim gl facts "show" more rest
                      in go after vars gl facts (SOME th) end
+                 (* cases J: J proves A1 \/ ... \/ An; a branch "case h" for each Ai shows what is left to show from h : Ai *)
+                 | ("cases", _) =>
+                     let val th = justified gl facts Bot "cases" more
+                         val members = case concl th of
+                                           EInject (HP (TpDisj ms)) => ms
+                                         | f => fail where_ ("cases: no disjunction, " ^ AnsiiParser.printAnsiiTruth f)
+                         val goal = left_ "cases"
+                         val (proofs, after) =
+                           branches "case" gl facts (List.map (fn m => EInject (HP (TpImpl (m, goal)))) members) rest
+                     in go after vars gl facts (SOME (SeqKitBase.disjE th (List.map (under gl) proofs))) end
+                 (* parts: a branch "part" for each part of what is left to show *)
+                 | ("parts", _) =>
+                     let val (heads, join) = partsOf (left_ "parts")
+                         val (proofs, after) = branches "part" gl facts heads rest
+                     in go after vars gl facts (SOME (join proofs)) end
                  | _ => fail where_ ("unknown step " ^ w)
             end
+      (* a branch: "case h; STEPS; qed", "part; STEPS; qed" or, with one step, "case h by J" and "part by J" *)
+      and branches _ _ _ [] rest = ([], rest)
+        | branches kw _ _ _ [] = fail where_ ("too few branches: " ^ kw ^ " expected")
+        | branches kw gl facts (fm :: fms) (s :: rest) =
+            let
+              val (w, more) = firstWord s
+              val _ = if w = kw then () else fail where_ ("expected the branch " ^ kw ^ ", got " ^ s)
+              val (h, own) =
+                if String.isPrefix "by " more then ("", ["show " ^ more, "qed"])
+                else let val (h, r) = firstWord more in (h, if r = "" then [] else ["show " ^ r, "qed"]) end
+              val first = if kw = "case" then if h = "" then fail where_ "case h" else ["assume " ^ h] else []
+              val (th, after) = block file (where_ ^ ", " ^ s) abbrevs gl facts fm (first @ own @ rest)
+              val (ths, last) = branches kw gl facts fms after
+            in (th :: ths, last) end
+      (* A <--> B: the two implications; X c= Y: forall v. v in X --> v in Y; X = Y: the two inclusions, each in this form;
+         A1 /\ ... /\ An: the members *)
+      and partsOf fm =
+        let
+          fun impl (a, b) = EInject (HP (TpImpl (a, b)))
+          fun inside_ (x, y) =
+            let val v = DefGen.fresh_var ()
+            in EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, TClass),
+                 impl (EInject (HP (TpIn (EVar v, x))), EInject (HP (TpIn (EVar v, y))))))))) end
+          fun one f = (SOME (f fm)) handle _ => NONE
+        in case (one SeqKitBase.dest_iff, one SeqKitBase.dest_eq, one SeqKitBase.dest_sub, fm) of
+               (SOME (a, b), _, _, _) => ([impl (a, b), impl (b, a)], fn [x, y] => DefGen.iff_intro x y | _ => fail where_ "parts")
+             | (_, SOME (x, y), _, _) => ([inside_ (x, y), inside_ (y, x)], fn [a, b] => SeqKitBase.eqI (inclusion where_ a) (inclusion where_ b)
+                                                                           | _ => fail where_ "parts")
+             | (_, _, SOME xy, _) => ([inside_ xy], fn [a] => inclusion where_ a | _ => fail where_ "parts")
+             | (_, _, _, EInject (HP (TpConj ms))) => (ms, SeqKitBase.conjI)
+             | _ => fail where_ ("parts: no parts of " ^ AnsiiParser.printAnsiiTruth fm)
+        end
       (* [WHY] exE_as discharges the witness hypothesis of the rest of the block, so no take or
          assume may follow: the hypotheses after the rest are those before obtain *)
       and obtain rest vars gl facts more =
@@ -522,14 +668,16 @@ struct
                                | NONE => fail where_ ("obtain v where h : FORMULA by J, got obtain " ^ more)
           val ws = String.tokens Char.isSpace head
           val _ = if null ws then fail where_ ("obtain needs at least one variable: obtain " ^ more) else ()
-          val (h, claimText) = splitColon where_ text
-          val (phi, j) = splitBy where_ claimText
-          val stated = formula abbrevs where_ phi
+          val (h, claimText) = splitBy where_ text
+          val (h, stated, j) =
+            if CharVector.exists (fn c => c = #":") h
+            then let val (h, phi) = splitColon where_ h in (h, SOME (formula abbrevs where_ phi), claimText) end
+            else (h, NONE, claimText)      (* "obtain v where h by J": the formula that J gives *)
           val ex = justified gl facts Bot ("obtain " ^ h) j
           val after = ref ([] : string list)
           (* opens the variables one by one; the last witness is the hypothesis h *)
           fun open_ [] gl' th =
-                if sameFormula (concl th, stated) then
+                if (case stated of SOME fm => sameFormula (concl th, fm) | NONE => true) then
                   let val (vars', gl'', result, rest') =
                         go rest vars gl' ((h, th) :: facts) NONE
                   in if vars' = vars andalso gl'' = gl' then (after := rest'; result)
@@ -560,20 +708,22 @@ struct
       val (ts, pArgs) =
         if k > 0 then
           (case args of
-               AClasses ts :: rest =>
-                 if length ts = k then (ts, rest)
-                 else fail where_ (#name r ^ ": expected " ^ Int.toString k ^ " class argument(s)")
+               AClasses ts :: rest => (List.map (fn t => ([], t)) ts, rest)
+             | ATerms ts :: rest => (ts, rest)
              | _ => fail where_ (#name r ^ ": expected [t1, ..., tn] before premise proofs"))
         else
           (case args of
                AClasses [] :: rest => ([], rest)
              | _ => ([], args))
+      val _ = if List.map (length o #2) (#cparams r) = List.map (length o #1) ts then ()
+              else fail where_ (#name r ^ ": expected " ^ Int.toString k ^ " class argument(s), x => T for a parameter with an argument")
       val _ = if length pArgs = m then ()
               else fail where_ (#name r ^ ": expected " ^ Int.toString m ^ " premise proof(s)")
       val ths = List.map (fn AProof th => lift gl th | _ => fail where_ (#name r ^ ": expected a proof argument")) pArgs
-      val instAbbrevs =
-        ListPair.map (fn (x, t) => { name = x, params = [], body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
-        @ #abbrevs r
+      (* [WHY] The parameters come first and last, because an abbreviation sees only those after it: so it may mention them too. *)
+      val params =
+        ListPair.map (fn ((T, _), (xs, t)) => { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
+      val instAbbrevs = params @ #abbrevs r @ params
       val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
       val _ = ListPair.app (fn (th, (h, expected)) =>
         if sameFormula (concl th, expected) then ()
@@ -810,7 +960,9 @@ struct
   (* Collect pieces of a proof ... qed block up to its matching qed (handling nested blocks). *)
   fun collectRulePieces where_ (pieces0 : string list) : string list * string list =
     let
-      fun opensProof s = Option.isSome (splitProof s)
+      fun opensProof s =
+        Option.isSome (splitProof s)
+        orelse (case String.tokens Char.isSpace s of ["part"] => true | ["case", _] => true | _ => false)
       fun go [] _ _ = fail where_ "no qed"
         | go (s :: rest) depth acc =
             let val (w, _) = firstWord s in
@@ -825,11 +977,20 @@ struct
     let
       val (name, more0) = firstWord rest
       val where_ = file ^ ": rule " ^ name
+      (* the parameters A B T(x y): spaces inside parentheses separate nothing *)
+      fun parameters cs =
+        let fun go [] _ w = [String.implode (List.rev w)]
+              | go (c :: r) d w = if Char.isSpace c andalso d = 0 then String.implode (List.rev w) :: go r 0 []
+                                  else go r (if c = #"(" then d + 1 else if c = #")" then d - 1 else d) (c :: w)
+        in List.filter (fn w => w <> "") (go cs 0 []) end
+      fun parameter w =
+        case String.tokens (fn c => Char.isSpace c orelse c = #"(" orelse c = #")") w of
+            T :: xs => (T, xs) | [] => fail where_ "a rule parameter without a name"
       val (cparams, more1) =
         if String.isPrefix "[" more0 then
           case CharVector.findi (fn (_, c) => c = #"]") more0 of
               SOME (i, _) =>
-                (String.tokens Char.isSpace (String.substring (more0, 1, i - 1)),
+                (List.map parameter (parameters (String.explode (String.substring (more0, 1, i - 1)))),
                  trim (String.extract (more0, i + 1, NONE)))
             | NONE => fail where_ "unclosed '[' in rule class parameters"
         else ([], more0)
@@ -858,15 +1019,22 @@ struct
         { name = name, cparams = cparams, premises = premises, concl = conclText,
           pieces = rulePieces, abbrevs = abbrevs, file = file }
       (* Check the rule body once at declaration time through Thm.alias on placeholder hypotheses. *)
-      val premFms = List.map (fn (_, phi) => formula abbrevs where_ phi) premises
+      (* [WHY] A parameter T(x) stands for any term with x; the value (T)(x) of a class T is one without further laws. *)
+      fun sample (T, xs) = (xs, List.foldl (fn (x, f) => EInject (CHValOf (f, EVar (variable where_ x)))) (EVar (variable where_ T)) xs)
+      val samples = List.map sample cparams
+      val sampleParams = ListPair.map (fn ((T, _), (xs, t)) =>
+        { name = T, params = xs, body = AnsiiParser.printAnsiiClass t, raw = true }) (cparams, samples)
+      val sampleAbbrevs = sampleParams @ abbrevs @ sampleParams
+      val premFms = List.map (fn (_, phi) => formula sampleAbbrevs where_ phi) premises
       val gl0 = List.rev premFms
       val samplePremises = List.map (fn fm => AProof (SeqKitBase.hyp gl0 fm)) premFms
       val sampleArgs =
         if null cparams then samplePremises
-        else AClasses (List.map (EVar o variable where_) cparams) :: samplePremises
+        else ATerms samples :: samplePremises
       val _ = applyRule where_ gl0 r sampleArgs
+      fun shown (T, xs) = T ^ (if null xs then "" else "(" ^ String.concatWith " " xs ^ ")")
       val note =
-        (if null cparams then "" else "[" ^ String.concatWith " " cparams ^ "] ") ^
+        (if null cparams then "" else "[" ^ String.concatWith " " (List.map shown cparams) ^ "] ") ^
         (if null premises then "|- " else String.concatWith ", " (List.map #2 premises) ^ " ==> ") ^
         conclText
       val () = SeqKitBase.alias_notes := (name, note) :: !SeqKitBase.alias_notes

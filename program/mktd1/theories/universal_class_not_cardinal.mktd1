@@ -10,22 +10,22 @@ abbrevTerm In (K) := Inter({a | a in ON /\ K <= a});
 
 lemma lem_singleton_of_set_is_set : forall a. a set --> {a} set
 proof
-  take a; assume s : a set;
-  show {a} set by rewrite [eqSym (lem_pair_of_equals_is_singleton [a])] (use (inst PairSetAx [a, a]) (andI s s));
+  take a; assume s;
+  show by rewrite [eqSym (lem_pair_of_equals_is_singleton [a])] (PairSetAx [a, a] (andI s s));
 qed;
 
 lemma thm_universal_class_not_cardinal : ~ isCard(V)
 proof
-  have z : EmptySet in One by bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set (use (lem_set_ordinal_in_ordinals [EmptySet]) (andI (use (inst HeredityAx [EmptySet, omega]) (andI (thm_empty_set_is_subclass [omega]) OmegaSetAx)) lem_empty_set_is_ordinal))) (refl [EmptySet]));
-  note s = use (lem_singleton_of_set_is_set [EmptySet]) (in_set z);
+  have z : EmptySet in One by bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set (lem_set_ordinal_in_ordinals [EmptySet] (andI (HeredityAx [EmptySet, omega] (andI (thm_empty_set_is_subclass [omega]) OmegaSetAx)) lem_empty_set_is_ordinal))) (refl [EmptySet]));
+  note s = lem_singleton_of_set_is_set [EmptySet] (in_set z);
   have n : isCard(V) --> Bot proof
-    assume c : isCard(V);
+    assume c;
     obtain K where e : |K| = V by fwd (unfold def_is_cardinal [V]) c;
-    note v = use (thm_set_in_universal_class [{One}]) (use (lem_singleton_of_set_is_set [One]) s);
+    note v = thm_set_in_universal_class [{One}] (lem_singleton_of_set_is_set [One] s);
     note o = andE1 (fwd (lem_member_of_intersection [ON, In(K), {One}]) (subE (eqSub1 (unfold def_cardinality [K])) (subE (eqSub2 e) v)));
-    note t = fwd (unfold def_transitive_class [{One}]) (andE1 (fwd (unfold def_ordinal_class [{One}]) (use (lem_member_of_ordinals_is_ordinal [{One}]) o)));
-    note m = subE (use (inst t [One]) (bwd (elem def_singleton [One] [One]) (andI s (refl [One])))) z;
-    show Bot by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 (andE2 (fwd (elem def_singleton [One] [EmptySet]) m))) z);
+    note t = fwd (unfold def_transitive_class [{One}]) (andE1 (fwd (unfold def_ordinal_class [{One}]) (lem_member_of_ordinals_is_ordinal [{One}] o)));
+    note m = subE (t [One] (bwd (elem def_singleton [One] [One]) (andI s (refl [One])))) z;
+    show by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 (andE2 (fwd (elem def_singleton [One] [EmptySet]) m))) z);
   qed;
-  show ~ isCard(V) by negI n;
+  show by negI n;
 qed;

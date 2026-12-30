@@ -7,6 +7,7 @@
    The cardinals that are sets are therefore well-ordered by membership, which gives induction on
    cardinals and induction on the size of sets. *)
 use "mktd1/library/card_order_choice.ML";
+use "mktd1/theories/cardinality_of_sets.mktd1";
 structure CardinalKit = struct
 local
   open GlobVar ThmWithPrf SeqKit
@@ -43,7 +44,7 @@ in
     in cases gl s (whenSet (hyp (s :: gl) s))
          (cut (bwd (lift g rule) (hyp g (Neg s))) whenProper) end
   and cut th k = use (suppose (gl_of th) (concl th) k) th
-  fun leRefl gl a = use (allE (lift [] thm_subclass_implies_card_less_eq) [a,a])
+  fun leRefl gl a = use (allE (lift [] (Mktd1Reader.theorem "thm_subclass_implies_card_less_eq")) [a,a])
     (let val v = DefGen.fresh_var () in subI a a v (hyp (In (EVar v) a :: gl) (In (EVar v) a)) end)
   fun subRefl gl a =
     let val v = DefGen.fresh_var () in subI a a v (hyp (In (EVar v) a :: gl) (In (EVar v) a)) end
@@ -59,9 +60,9 @@ in
   fun leTrans ab bc =
     let val (a,b) = leParts ab and (_,c) = leParts bc
         val g = gl_of (both ab bc)
-    in use (use (allE thm_card_less_eq_transitive [a,b,c]) (lift g ab)) (lift g bc) end
+    in use (use (allE (Mktd1Reader.theorem "thm_card_less_eq_transitive") [a,b,c]) (lift g ab)) (lift g bc) end
   fun leSub sub = let val (a,b) = dest_sub (concl sub)
-    in use (allE thm_subclass_implies_card_less_eq [a,b]) sub end
+    in use (allE (Mktd1Reader.theorem "thm_subclass_implies_card_less_eq") [a,b]) sub end
 end
 end;
 
@@ -83,7 +84,7 @@ in
   (* X <~ Y  iff  |X| c= |Y| *)
   val thm_class_le_iff_cardinality_sub = law2 "thm_class_le_iff_cardinality_sub" (vX,vY) (fn X => fn Y =>
     let
-      val ahead = allE lem_injection_implies_cardinality_inclusion [X,Y]
+      val ahead = allE (Mktd1Reader.theorem "lem_injection_implies_cardinality_inclusion") [X,Y]
       val back = suppose [] (Sub (CCard X) (CCard Y)) (fn sub =>
         leTrans (at (allE lem_class_injects_into_cardinality [X]) sub)
           (leTrans (leSub sub) (at (allE thm_cardinality_injects [Y]) sub)))
@@ -92,7 +93,7 @@ in
   val thm_cantor_bernstein = law2 "thm_cantor_bernstein" (vX,vY) (fn X => fn Y =>
     suppose [] (le X Y) (fn xy => suppose (gl_of xy) (le Y X) (fn yx =>
       let fun inclusion m = let val (a,b) = leParts m
-            in use (allE lem_injection_implies_cardinality_inclusion [a,b]) m end
+            in use (allE (Mktd1Reader.theorem "lem_injection_implies_cardinality_inclusion") [a,b]) m end
       in eqI (at (inclusion xy) yx) (inclusion yx) end)))
 
   (* |X| = |Y|  iff  X <~ Y and Y <~ X *)
@@ -135,9 +136,9 @@ local
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
     in use (use (allE (Mktd1Reader.theorem "lem_ordinal_member_is_subclass") [a,t]) (at onA member)) member end
-  fun cardOf setX = use (allE lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
+  fun cardOf setX = use (allE (Mktd1Reader.theorem "lem_set_injects_into_ordinal_cardinal") [valOf (setPart (concl setX))]) setX
   fun properCard X properX =
-    fwd (lift (gl_of properX) (allE thm_proper_class_iff_cardinality_ordinals [X])) properX
+    fwd (lift (gl_of properX) (allE (Mktd1Reader.theorem "thm_proper_class_iff_cardinality_ordinals") [X])) properX
   (* p : |X| = ON  ==>  |Y| c= |X| *)
   fun belowProper Y eqX =
     let val sub = lift (gl_of eqX) (allE thm_cardinality_sub_ordinals [Y])
@@ -221,7 +222,7 @@ end;
 (* ---- Induction on cardinals ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
-  fun cardOf setX = use (allE lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
+  fun cardOf setX = use (allE (Mktd1Reader.theorem "lem_set_injects_into_ordinal_cardinal") [valOf (setPart (concl setX))]) setX
 in
   (* Strong induction on the cardinals that are sets: if a cardinal k has P as soon as every
      smaller cardinal has P, then every set cardinal has P. *)
@@ -309,4 +310,20 @@ in
               val xb = rw (eqSym (at (andE2 xInfo) sub)) (Sub (CCard x) b) sub
             in bwd (allE thm_class_le_iff_cardinality_sub [x,y]) xb end))
         in exI least x (andI (andE1 xInfo) bound) end))) end)
+end;
+
+structure CardinalMaps = struct
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit
+in
+  (* Injection of D into C given by a term, from
+       range   : fn u => fn m => ..   with m : u in D          |- term u in C
+       cancel  : fn u => fn v => fn mu => fn mv => fn same => ..       |- u = v *)
+  fun injection base D C term range cancel =
+    let fun name m = #1 (dest_in (concl m))
+    in classInjectionGraph base D C term (fn m => range (name m) m)
+         (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
+  (* setA : A set  ==>  {A} set *)
+  fun singletonSet setA = use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [(valOf (setPart (concl setA)))]) setA
+end
 end;
