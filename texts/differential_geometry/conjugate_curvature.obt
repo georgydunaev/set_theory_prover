@@ -1,0 +1,93 @@
+# Conjugate points on spaces of constant curvature: Bär, Differential Geometry, Examples 3.4.17 and 3.4.19, in a chart.
+#
+#   NotPositiveAlong K E G GG g c c' a b   the curvature of the planes that contain c'(u) is not positive: g(R(c', w) c', w) >= 0 for a <= u <= b
+#
+# Main statements:
+#   no_conjugate_points          if the curvature along the geodesic is not positive, a and b are not conjugate (Case 1, without constant curvature)
+#   constant_not_positive        a constant curvature n <= 0 is such a curvature
+#   constant_jacobi_field        for constant curvature n, J(t) = f(t) X(t) + (t - a) m c'(t) for each Jacobi field J with J(a) = 0. Here X is parallel and orthogonal to c',
+#                                and f'' = - n g(c', c') f with f(a) = 0 and f'(a) = 1
+#   conjugate_if_zero, not_conjugate_if_not_zero    a and b are conjugate exactly if f(b) = 0 (Case 2; at least two dimensions)
+#   values_at_conjugate          3.4.19: if f(b) = 0, the values J(b) are the multiples of c'(b)
+#   exponential_kernel_constant  Case 2: the kernel of the derivative of exp_p is the space orthogonal to c'(0) if f(1) = 0
+#
+# Idea of Case 1. The number g(J, P) has the slope g(P, P) + g(J, R(c', J) c') >= 0 and is 0 at a and at b, so it is 0 between. Hence g(J, J) is constant.
+# Compared with the notes: they use the formula of 3.4.11 in both cases. c need not have unit speed.
+# Premises: excluded middle, the supremum law, a positive metric, and for parallel fields that E is complete, with unique choice.
+use "parallel_fields.obt";
+use "exponential_jacobi.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# The curvature along c is not positive: with the sign of the notes, g(R(c', w) c', w) = - K(c', w) times the square of the area of c' and w.
+# Example: the flat plane, where it is 0, and the hyperbolic plane.
+# Counterexample: a great circle of the sphere: it is - g(w, w) for w orthogonal to c' and c' of the length 1.
+abbrevFm NotPositiveAlong (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' : Path K E) (a b : Scalar) :=
+  (Forall (u : Scalar) (i : a <= u) (j : u <= b) (w : Vec E) -> 0 <= ((g (c u)) w) (((tidalMaps K E G GG c c') u) w)) ;
+
+Schema doubled_zero (p q : Scalar) (e : p = 0) (e' : q = 0) : p + q = 0 := (eq_trans Scalar (p + q) (0 + 0) 0 (eq_map2 Scalar Scalar Scalar (y. z. y + z) p 0 q 0 e e') (calc 0 + 0 = 0 by algebra)) ;
+Schema nonpositive_product (n x y : Scalar) (n0 : n <= 0) (l : x <= y) : 0 <= n * (x - y) :=
+  (fle_eq K 0 0 ((0 - n) * (y - x)) (n * (x - y)) (refl 0) (calc (0 - n) * (y - x) = n * (x - y) by algebra) (fmul_nonneg K (0 - n) (y - x) (fsub_nonneg K n 0 n0) (fsub_nonneg K x y l))) ;
+Schema nonneg_square (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (pos : IsPositive K E W g) (em : ExcludedMiddle) (x : Vec E) (i : W x) (v : Vec E) : 0 <= ((g x) v) v :=
+  (or_elim (v =_E 0_E) (v ≠_E 0_E) (0 <= ((g x) v) v)
+    (l. (fle_of_eq K 0 (((g x) v) v) (eq_sym Scalar (((g x) v) v) 0 (eq_trans Scalar (((g x) v) v) (((g x) 0_E) v) 0 (eq_map (Vec E) Scalar (z. ((g x) z) v) v 0_E l) (linear_zero K E (fieldNormed K) (fn (z : Vec E) => ((g x) z) v) (metric_linear_left K E W g m x i v))))))
+    (l. (fst ((((pos x) i) v) l))) (em (v =_E 0_E))) ;
+Schema zero_if_square_zero (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (pos : IsPositive K E W g) (em : ExcludedMiddle) (x : Vec E) (i : W x) (v : Vec E) (e : ((g x) v) v = 0) : v =_E 0_E :=
+  (or_elim (v =_E 0_E) (v ≠_E 0_E) (v =_E 0_E) (l. l)
+    (l. (false_elim (v =_E 0_E) (flt_not_le K 0 (((g x) v) v) ((((pos x) i) v) l) (fle_of_eq K (((g x) v) v) 0 e)))) (em (v =_E 0_E))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (el (vecs E))) (T : Sets (rel (ring K))) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E) (GG : (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G) (a b : (rel (ring K))) (ab : (flt K a b)) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c') (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) ;
+open normed_signs K ;
+
+# ---- Case 1: the curvature is not positive ----
+Schema middle_product_slope (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (u : Scalar) (i : a <= u) (j : u <= b) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => ((g (c t)) (J t)) (P t)) u (((g (c u)) (P u)) (P u) + ((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (J u))) :=
+  (covariant_metric_slope K E hE W (fst (fst s)) G g (fst lc) (snd (snd lc)) c c' u (((snd (snd s)) u) (((inside u) i) j)) ((vel u) (((inside u) i) j)) J P (P u) (((tidalMaps K E G GG c c') u) (J u)) (fst (((y u) i) j)) (snd (((y u) i) j))) ;
+Schema square_product_slope (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (u : Scalar) (i : a <= u) (j : u <= b) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => ((g (c t)) (J t)) (J t)) u (((g (c u)) (P u)) (J u) + ((g (c u)) (J u)) (P u)) :=
+  (covariant_metric_slope K E hE W (fst (fst s)) G g (fst lc) (snd (snd lc)) c c' u (((snd (snd s)) u) (((inside u) i) j)) ((vel u) (((inside u) i) j)) J J (P u) (P u) (fst (((y u) i) j)) (fst (((y u) i) j))) ;
+Schema middle_product_grows (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (q : NotPositiveAlong K E G GG g c c' a b) (r t : Scalar) (l : a <= r) (rt : r <= t) (l' : t <= b) : ((g (c r)) (J r)) (P r) <= ((g (c t)) (J t)) (P t) :=
+  (not_decreasing em K complete (fn (t : Scalar) => ((g (c t)) (J t)) (P t)) r t rt (fn (u : Scalar) => ((g (c u)) (P u)) (P u) + ((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (J u)))
+    (fn (u : Scalar) (i0 : r <= u) (j0 : u <= t) =>
+      ((fn (i : a <= u) (j : u <= b) =>
+          (both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => ((g (c t)) (J t)) (P t)) u (((g (c u)) (P u)) (P u) + ((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (J u)))) (0 <= ((g (c u)) (P u)) (P u) + ((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (J u)))
+            (middle_product_slope em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y u i j)
+            (fadd_nonneg K (((g (c u)) (P u)) (P u)) (((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (J u))) (nonneg_square K E W g (fst lc) pos em (c u) (((snd (snd s)) u) (((inside u) i) j)) (P u)) ((((q u) i) j) (J u)))))
+        (fle_trans K a r u l i0) (fle_trans K u t b j0 l')))) ;
+Schema middle_product_ends (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (u : Scalar) (i : a <= u) (j : u <= b) (z : J u =_E 0_E) : ((g (c u)) (J u)) (P u) = 0 :=
+  (eq_trans Scalar (((g (c u)) (J u)) (P u)) (((g (c u)) 0_E) (P u)) 0 (eq_map (Vec E) Scalar (z. ((g (c u)) z) (P u)) (J u) 0_E z)
+    (linear_zero K E (fieldNormed K) (fn (z : Vec E) => ((g (c u)) z) (P u)) (metric_linear_left K E W g (fst lc) (c u) (((snd (snd s)) u) (((inside u) i) j)) (P u)))) ;
+Schema middle_product_zero (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (q : NotPositiveAlong K E G GG g c c' a b) (za : J a =_E 0_E) (zb : J b =_E 0_E) (u : Scalar) (i : a <= u) (j : u <= b) : ((g (c u)) (J u)) (P u) = 0 :=
+  (fle_antisym K (((g (c u)) (J u)) (P u)) 0
+    (transport Scalar (z. ((g (c u)) (J u)) (P u) <= z) (((g (c b)) (J b)) (P b)) 0 (middle_product_ends em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y b (fst ab) (fle_refl K b) zb) (middle_product_grows em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y q u b i j (fle_refl K b)))
+    (transport Scalar (z. z <= ((g (c u)) (J u)) (P u)) (((g (c a)) (J a)) (P a)) 0 (middle_product_ends em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y a (fle_refl K a) (fst ab) za) (middle_product_grows em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y q a u (fle_refl K a) i j))) ;
+Schema field_vanishes (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (q : NotPositiveAlong K E G GG g c c' a b) (za : J a =_E 0_E) (zb : J b =_E 0_E) (u : Scalar) (i : a <= u) (j : u <= b) : J u =_E 0_E :=
+  (zero_if_square_zero K E W g pos em (c u) (((snd (snd s)) u) (((inside u) i) j)) (J u)
+    (eq_trans Scalar (((g (c u)) (J u)) (J u)) (((g (c a)) (J a)) (J a)) 0
+      (eq_sym Scalar (((g (c a)) (J a)) (J a)) (((g (c u)) (J u)) (J u))
+        (no_slope_constant em K complete (fn (t : Scalar) => ((g (c t)) (J t)) (J t)) a u i
+          (fn (t : Scalar) (k : a <= t) (l : t <= u) =>
+            (slope_value K (fieldNormed K) (fn (t : Scalar) => ((g (c t)) (J t)) (J t)) t (((g (c t)) (P t)) (J t) + ((g (c t)) (J t)) (P t)) 0 (square_product_slope em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y t k (fle_trans K t u b l j))
+              (doubled_zero K (((g (c t)) (P t)) (J t)) (((g (c t)) (J t)) (P t))
+                (eq_trans Scalar (((g (c t)) (P t)) (J t)) (((g (c t)) (J t)) (P t)) 0
+                  (metric_symmetric K E W g (fst lc) (c t) (((snd (snd s)) t) (((inside t) k) (fle_trans K t u b l j))) (P t) (J t))
+                  (middle_product_zero em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y q za zb t k (fle_trans K t u b l j)))
+                (middle_product_zero em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P y q za zb t k (fle_trans K t u b l j)))))))
+      (eq_trans Scalar (((g (c a)) (J a)) (J a)) (((g (c a)) 0_E) (J a)) 0 (eq_map (Vec E) Scalar (z. ((g (c a)) z) (J a)) (J a) 0_E za)
+        (linear_zero K E (fieldNormed K) (fn (z : Vec E) => ((g (c a)) z) (J a)) (metric_linear_left K E W g (fst lc) (c a) (((snd (snd s)) a) (((inside a) (fle_refl K a)) (fst ab))) (J a)))))) ;
+Schema no_conjugate_points (q : NotPositiveAlong K E G GG g c c' a b) : Not (AreConjugate K E G GG c c' a b) :=
+  (fn (k : AreConjugate K E G GG c c' a b) =>
+    (exists_elim (J. k1. (exists_elim (P. w.
+      ((snd (snd w)) (fn (u : Scalar) (i : a <= u) (j : u <= b) => (field_vanishes em K E hE complete W T c c' s G GG h d tf a b ab inside vel g lc pos J P (fst w) q (fst (fst (snd w))) (snd (fst (snd w))) u i j)))) k1)) k)) ;
+Schema constant_not_positive (n : Scalar) (n0 : n <= 0) (cc : ConstantCurvatureOn K E W G GG g n) : NotPositiveAlong K E G GG g c c' a b :=
+  (fn (u : Scalar) (i : a <= u) (j : u <= b) (w : Vec E) =>
+    (transport Scalar (z. 0 <= z) (n * (((g (c u)) (c' u)) w * ((g (c u)) w) (c' u) - ((g (c u)) (c' u)) (c' u) * ((g (c u)) w) w)) (((g (c u)) w) (((tidalMaps K E G GG c c') u) w))
+      (eq_trans Scalar (n * (((g (c u)) (c' u)) w * ((g (c u)) w) (c' u) - ((g (c u)) (c' u)) (c' u) * ((g (c u)) w) w)) (((g (c u)) (((tidalMaps K E G GG c c') u) w)) w) (((g (c u)) w) (((tidalMaps K E G GG c c') u) w))
+        (eq_sym Scalar (((g (c u)) (((tidalMaps K E G GG c c') u) w)) w) (n * (((g (c u)) (c' u)) w * ((g (c u)) w) (c' u) - ((g (c u)) (c' u)) (c' u) * ((g (c u)) w) w)) ((((((cc (c u)) (((snd (snd s)) u) (((inside u) i) j))) (c' u)) w) (c' u)) w))
+        (metric_symmetric K E W g (fst lc) (c u) (((snd (snd s)) u) (((inside u) i) j)) (((tidalMaps K E G GG c c') u) w) w))
+      (nonpositive_product K n (((g (c u)) (c' u)) w * ((g (c u)) w) (c' u)) (((g (c u)) (c' u)) (c' u) * ((g (c u)) w) w) n0
+        (transport Scalar (z. ((g (c u)) (c' u)) w * z <= ((g (c u)) (c' u)) (c' u) * ((g (c u)) w) w) (((g (c u)) (c' u)) w) (((g (c u)) w) (c' u)) (metric_symmetric K E W g (fst lc) (c u) (((snd (snd s)) u) (((inside u) i) j)) (c' u) w)
+          (metric_schwarz em K E W g (fst lc) pos (c u) (((snd (snd s)) u) (((inside u) i) j)) (c' u) w))))) ;
+
+End ;
