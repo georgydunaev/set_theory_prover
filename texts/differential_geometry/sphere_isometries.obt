@@ -12,6 +12,7 @@
 #   sphere_linear_isometry              each linear map that keeps B is an isometry of the sphere
 #
 # An isometry is here a map onto the surface that carries geodesics to geodesics with the same speed (IsGeodesicMap in isometry_linear.obt).
+# That a Riemannian isometry, given by its derivative, is such a map is proved in riemannian_isometry.obt.
 # Compared with the notes: the other signatures are open, because there Lemma 4.4.22 is false (not_joined.obt).
 # Premises: excluded middle, the supremum law, unique choice, and tangent vectors at each point (HasOrthogonal), so that the dimension is at least 1.
 use "isometry_linear.obt";
