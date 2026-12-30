@@ -11,7 +11,7 @@
 #   H, H2, K      the vector spaces and the complex numbers, as abelian groups
 #   iH, iK        multiplication by the imaginary unit i in H and in K; other scalars are not needed
 #   Sesquilinear  additive in both arguments, <x, i y> = i <x, y> and <i x, y> = -i <x, y>
-#   Halving       a + a = b + b gives a = b
+#   HalvingGroup  a + a = b + b gives a = b
 use "operators.obt";
 use "inner_product.obt";
 use "normal.obt";
@@ -28,11 +28,11 @@ abbrevFm ImaginaryUnit (iK : Map K K) :=
 # a + a = b + b gives a = b in the group K, so half of an element is determined.
 # Example: the real and the complex numbers.
 # Counterexample: the integers modulo 2, where 0 + 0 = 1 + 1.
-abbrevFm Halving := (Forall (a b : el K) (e : a +_K a =_K b +_K b) -> a =_K b) ;
+abbrevFm HalvingGroup := (Forall (a b : el K) (e : a +_K a =_K b +_K b) -> a =_K b) ;
 
 # What this file uses of the complex numbers K: iK is the multiplication by i, and halves are determined.
 # Example: K = C with iK a = i a.
-abbrevFm ComplexScalars (iK : Map K K) := (And (iu : ImaginaryUnit K iK) * Halving K) ;
+abbrevFm ComplexScalars (iK : Map K K) := (And (iu : ImaginaryUnit K iK) * HalvingGroup K) ;
 
 End ;
 

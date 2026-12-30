@@ -308,7 +308,7 @@ abbrevFm InUnit (c : Scalar) := Both (0 <= c) (c <= 1) ;
 # f is a function from the numbers of K to themselves.
 # Example: for f(c) = 2 c, each t with 0 <= t <= 2.
 # Counterexample: for f(c) = 2 c, t = 3.
-abbrevFm UnitValue (f(x : Scalar) : Scalar) (t : Scalar) :=
+abbrevFm AdditiveUnitValue (f(x : Scalar) : Scalar) (t : Scalar) :=
   (Exists (c : Scalar) * Both (InUnit K c) (t = |f c|)) ;
 
 # f(1) = 0: a bound of |f| on [0, 1] is a bound at 2 c, which is at most 1, or 1 more than an element of [0, 1]
@@ -330,7 +330,7 @@ Schema double_bound (f(x : Scalar) : Scalar) (f_add(x : Scalar)(y : Scalar) : f 
     (fle_or_lt K (c + c) 1)) ;
 
 # so half of the bound is a bound too
-Schema half_bound (f(x : Scalar) : Scalar) (f_add(x : Scalar)(y : Scalar) : f (x + y) = f x + f y) (f_one : f 1 = 0)
+Schema additive_half_bound (f(x : Scalar) : Scalar) (f_add(x : Scalar)(y : Scalar) : f (x + y) = f x + f y) (f_one : f 1 = 0)
     (s : Scalar) (b(c : Scalar)(i : InUnit K c) : |f c| <= s) (c : Scalar) (i : InUnit K c) : |f c| <= half * s :=
   (fabs_le K (f c) (half * s)
     (fle_half K (f c) s
@@ -348,22 +348,22 @@ Schema half_bound (f(x : Scalar) : Scalar) (f_add(x : Scalar)(y : Scalar) : f (x
           (fneg_le_abs K (f (c + c))))
         (double_bound K f f_add f_one s b c i)))) ;
 
-# |f(c)| is a UnitValue, and a bound of |f| on [0, 1] is an UpperBound of these values
-Schema unit_value (f(x : Scalar) : Scalar) (d : Scalar) (i : InUnit K d) : UnitValue K f (|f d|) :=
+# |f(c)| is a AdditiveUnitValue, and a bound of |f| on [0, 1] is an UpperBound of these values
+Schema unit_value (f(x : Scalar) : Scalar) (d : Scalar) (i : InUnit K d) : AdditiveUnitValue K f (|f d|) :=
   exists_intro (c. Both (InUnit K c) (|f d| = |f c|)) d (both (InUnit K d) (|f d| = |f d|) i (refl (|f d|))) ;
 
 Schema unit_values_bounded (f(x : Scalar) : Scalar) (m : Scalar) (b(c : Scalar)(i : InUnit K c) : |f c| <= m)
-    : UpperBound K (t. UnitValue K f t) m :=
-  (fn (t : Scalar) (v : UnitValue K f t) =>
+    : UpperBound K (t. AdditiveUnitValue K f t) m :=
+  (fn (t : Scalar) (v : AdditiveUnitValue K f t) =>
     exists_elim (c. p. fle_eq K (|f c|) t m m (eq_sym Scalar t (|f c|) (snd p)) (refl m) (b c (fst p))) v) ;
 
 # the supremum s of these values is at most s/2, so it is at most 0
 Schema unit_values_supremum (f(x : Scalar) : Scalar) (f_add(x : Scalar)(y : Scalar) : f (x + y) = f x + f y)
-    (f_one : f 1 = 0) (s : Scalar) (h : IsSupremum K (t. UnitValue K f t) s) : s <= 0 :=
+    (f_one : f 1 = 0) (s : Scalar) (h : IsSupremum K (t. AdditiveUnitValue K f t) s) : s <= 0 :=
   (fle_half_self K s
     (((snd h) (half * s))
       (unit_values_bounded K f (half * s)
-        (c. i. half_bound K f f_add f_one s (c. i. ((fst h) (|f c|)) (unit_value K f c i)) c i)))) ;
+        (c. i. additive_half_bound K f f_add f_one s (c. i. ((fst h) (|f c|)) (unit_value K f c i)) c i)))) ;
 
 # an additive function with f(1) = 0 that is bounded on [0, 1] is 0 there, if K has suprema
 Schema additive_bounded_zero (sup : SupremumLaw K) (f(x : Scalar) : Scalar)
@@ -375,9 +375,9 @@ Schema additive_bounded_zero (sup : SupremumLaw K) (f(x : Scalar) : Scalar)
           (fle_trans K (|f d|) s 0
             (((fst h) (|f d|)) (unit_value K f d j))
             (unit_values_supremum K f f_add f_one s h)))))
-    (((sup (fn (t : Scalar) => UnitValue K f t))
-       (exists_intro (t. UnitValue K f t) (|f d|) (unit_value K f d j)))
-      (exists_intro (b'. UpperBound K (t. UnitValue K f t) b') m (unit_values_bounded K f m b)))) ;
+    (((sup (fn (t : Scalar) => AdditiveUnitValue K f t))
+       (exists_intro (t. AdditiveUnitValue K f t) (|f d|) (unit_value K f d j)))
+      (exists_intro (b'. UpperBound K (t. AdditiveUnitValue K f t) b') m (unit_values_bounded K f m b)))) ;
 
 End ;
 
