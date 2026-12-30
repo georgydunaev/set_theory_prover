@@ -45,11 +45,14 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.2 | sums and multiples are continuous | `family_sum_continuous`, `family_multiple_continuous` |
 | 3.4 | examples | vii) and viii) in `weak_topology.obt` |
 | 3.5 | Hausdorff property | i) <=> ii) (`family_hausdorff`, `family_separating`) |
-| 3.6, 3.7 | Minkowski functional | open |
-| 3.8 to 3.14 | continuous seminorms, nets, linear maps | open |
+| 3.6 | Minkowski functional | `minkowski.obt` |
+| 3.7 | convex base and seminorms | `vector_topology.obt` |
+| 3.8 to 3.10, 3.14 | continuous seminorms, linear maps | `continuous_seminorms.obt` |
+| 3.11 to 3.13 | nets | open |
 | 3.15 | continuous functionals | `continuous_below_sum`, `below_sum_continuous` |
 | 3.17 | Hahn-Banach | `extended_functional` |
-| 3.18 to 3.20, 3.22 | separating hyperplanes | open |
+| 3.18, 3.20, 3.22 | separating hyperplanes | `separating_hyperplane.obt`, without 3.20 iv) (compact set) |
+| 3.19 | open set and its functional | `minkowski_continuous` |
 | 3.21 | functionals separate points | `functional_not_zero` |
 | 3.23 to 3.25 | dual pairs | the topology of a family of functionals in `functional_span.obt` |
 | 3.26 | a functional in the span | i) <=> ii), for sums, as part of `functional_span.obt` |

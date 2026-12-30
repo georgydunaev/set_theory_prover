@@ -2,20 +2,17 @@
 # Continuous seminorms and continuous linear maps on locally convex spaces (seminorm_family.obt, with the names V, m, I, p), for real scalars, and when two
 # families of seminorms give the same topology.
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Lemma 3.8, Definition 3.9, Corollary 3.10,
-# Proposition 3.14, Lemma 3.19 and Proposition 3.7. The notes allow complex scalars and have the maximum of finitely many seminorms in place of a sum.
+# Proposition 3.14 and Lemma 3.19. The notes allow complex scalars and have the maximum of finitely many seminorms in place of a sum.
 #
 # How to read the names:
 #   IsCoarser p r         each set that is open for the family r is open for the family p
 #   pulledFamily r T      the seminorms x -> r j (T x) on V, for a linear map T from V to V'
-#   IsConvexSystem O      O is a system of sets of vectors whose members can be moved and stretched, and each member around 0 has a subset in O that is
-#                         convex, balanced and absorbing (ConvexMember)
 # Proved:
 # - seminorm_below_sum, below_seminorm_continuous: a seminorm q is continuous exactly if q <= C s for a finite sum s of the family; for that it is enough that
 #   the set q < 1 has a ball around 0;
 # - coarser_from_below, below_from_coarser: IsCoarser p r holds exactly if each r j is below such a multiple; so the topologies are equal if this holds both ways;
 # - map_continuous, map_below: a linear T is continuous exactly if each r j (T x) is below such a multiple;
-# - minkowski_continuous: the Minkowski functional of an open, convex, balanced set around 0 is continuous;
-# - convex_system_family: a topology with IsConvexSystem is that of the Minkowski functionals of the convex sets in it.
+# - minkowski_continuous: the Minkowski functional of an open, convex, balanced set around 0 is continuous.
 use "seminorm_functionals.obt";
 use "minkowski.obt";
 
