@@ -34,6 +34,7 @@ Schema same (A : type) (x : A) : (Same A x x) :=
   (refl A x) ;
 abbrevTerm scaled (E : type) (c : E) (x : E) : E := x ;
 abbrevTerm gzero (E : type) (e : E) : E := e ;
+Example same_zero of Same : (Same Nat 0 0) := (refl 0) ;
 Schema twice (E : type) (c : E) (x : E) : (Id E (scaled E c (scaled E c x)) x) := (refl E x) ;
 '''
 USES = '''use "../base/pairs.obt";
@@ -51,7 +52,7 @@ class LibraryOutlines(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
             made = library_outlines.Outlines(SPEC, texts, folder)
             one, two = [made.page(library) for library in made.libraries]
-        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("scaled", "1.3"), ("gzero", "1.4"), ("twice", "1.5"), ("again", "2.1")])
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', one), [("Same", "1.1"), ("same", "1.2"), ("scaled", "1.3"), ("gzero", "1.4"), ("same_zero", "1.5"), ("twice", "1.6"), ("again", "2.1")])
         self.assertIn(library_outlines.REST + " (1)", one)
         self.assertIn('# Said of the file.', one)
         self.assertNotIn("Not on the page", one)
@@ -74,6 +75,21 @@ class LibraryOutlines(unittest.TestCase):
         self.assertIn('href="../MKTD3/outline.html"', one)
         self.assertIn('href="../One/outline.html#Same"', two)
         self.assertNotIn('href="@', one + two)
+
+    def test_a_definition_and_its_example_link_to_each_other(self):
+        with tempfile.TemporaryDirectory() as folder:
+            texts = Path(folder) / "texts"
+            for name, text in (("base/pairs", PAIRS), ("more/uses", USES + "Counterexample other of Same : (Forall (h : (Same Nat 1 0)) -> False) := p ;\n")):
+                path = texts / (name + ".obt")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            made = library_outlines.Outlines(SPEC, texts, folder)
+            one, two = [made.page(library) for library in made.libraries]
+        self.assertIn('<span class="ol-kind ol-Thm">Example </span><a class="ol-name" href="../texts/base/pairs.html#L17">same_zero</a>'
+                      ' <span class="ol-kind ol-Thm">of</span> <a href="#Same" class="sym-link">Same</a>\n', one)
+        self.assertIn('# Example, proved: <a href="#same_zero">same_zero</a>', one)
+        self.assertIn('# Counterexample, proved: <a href="../Two/outline.html#other">other</a>', one)
+        self.assertIn('<span class="ol-kind ol-Thm">of</span> <a href="../One/outline.html#Same" class="sym-link">Same</a>', two)
 
     def test_the_library_over_mktds(self):
         spec = "@ Lib | Lib | program/mktds\nAbout.\n# Chapter\nmktds/mktds_proof_codes | Codes\nSaid of the file.\n"

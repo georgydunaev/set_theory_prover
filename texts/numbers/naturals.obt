@@ -7,11 +7,9 @@ use "../common/logic.obt";
 use "../common/natural_successor.obt";
 
 # plus(m, n) = m + n, by recursion on m: 0 + n = n and (m + 1) + n = (m + n) + 1.
-# Example: plus(2, 3) = 5.
 abbrevTerm plus (m : Nat) (n : Nat) : Nat := (nat_rec (k. Nat) n (k. h. (succ h)) m) ;
 
 # times(m, n) = m n, by recursion on m: 0 n = 0 and (m + 1) n = n + m n.
-# Example: times(2, 3) = 3 + (3 + 0) = 6.
 abbrevTerm times (m : Nat) (n : Nat) : Nat := (nat_rec (k. Nat) 0 (k. h. (plus n h)) m) ;
 
 # ---- sums ----

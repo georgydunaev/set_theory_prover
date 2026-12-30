@@ -45,7 +45,7 @@ def main():
             continue
         used[path] = {os.path.realpath(p) for p in files.closure(path)}
         with open(path, encoding="utf-8") as f:
-            own = set(re.findall(r"^\s*(?:Thm|Schema|Def|abbrev\w*)\s+([\w']+)", f.read(), re.M))
+            own = set(re.findall(r"^\s*(?:Thm|Schema|Example|Counterexample|Def|abbrev\w*)\s+([\w']+)", f.read(), re.M))
         # the whole text has the local notation written out, so statements of two files can be compared
         for kind, name, body in BLOCK.findall(files.whole(path)):
             if name in own:
