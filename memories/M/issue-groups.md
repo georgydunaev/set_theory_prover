@@ -6,7 +6,7 @@ Checked 2026-12-30 12:30 UTC. # = set_theory_prover; the other repositories had 
 - Morty, 2026-12-28: whoever solves an issue checks it and closes it; decide independently.
 
 Open (8, and the board #291, which stays open):
-- #39: ours. Done: items 1, 2, 4, 5, 7, 8 and item 6 for PA (PR 234 to 284). Left, claimed by us 2026-12-30: item 3 (docs/want/plans/PLAN_15_PARTIAL_TRUTH.md) and ZF of item 6. See [mktds-issues.md](mktds-issues.md).
+- #39: ours. Done: items 1, 2, 4, 5, 7, 8 and item 6 for PA (PR 234 to 284). Left, claimed by us 2026-12-30: item 3 (docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md) and ZF of item 6. See [mktds-issues.md](mktds-issues.md).
 - #15: other project, branch cmydk6 (23:39 UTC, Ricci curvature). New on main: Christoffel symbols of a metric, Lie bracket, curvature, derivations (PR 244, 246, 248, 252, 254). Left: later chapters. Our branch pj78xn: do not merge.
 - #18: other project, last new theorems 17:32 UTC (PR 228). Left: later chapters, part 2, quotients.
 - #19: other project. In work: the Lebesgue integral, Fubini and L^2 (plan 16, texts/integration). Left besides: chapters 1, 2, 4 to 6, most of 3.
