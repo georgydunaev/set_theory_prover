@@ -1,7 +1,7 @@
 # PLAN 14: many small libraries
 
 Operator, 2026-12-30: "not a few of bigger libraries, but many of smaller libraries". The rules for a library and its
-`use` lines are in `PROJECT.dev.md`, "Libraries"; the reasons are in the decision `systems/libraries`. This plan says what is cut, in which
+`use` lines are in `docs/reference/LIBRARIES.md`; the reasons are in the decision `systems/libraries`. This plan says what is cut, in which
 order, and how a cut is checked.
 
 ## What was measured (2026-12-30)

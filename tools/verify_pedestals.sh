@@ -8,7 +8,7 @@
 #   bash tools/verify_pedestals.sh             # every step of the standard gate
 #   bash tools/verify_pedestals.sh --full --because "REASON"   # + step 6 always, + slow tests; else refused
 #
-# Which steps --changed repeats, and why full runs are refused: PROJECT.dev.md, "What runs again".
+# Which steps --changed repeats, and why full runs are refused: docs/reference/CHECKS_AND_RUNS.md, "What runs again".
 #
 # Fast mode:
 #   1. MKTD1A pedestal layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_PEDESTAL)
@@ -51,7 +51,7 @@ case "${MODE}" in
     if [ -n "${OBELISK_FULL_RUN:-}" ] && [ "$#" -eq 1 ]; then REASON="scheduled full run"
     elif [ "$#" -eq 3 ] && [ "$2" = --because ] && [ -n "$3" ]; then REASON="$3"
     else
-      echo "Full runs have a schedule (PROJECT.dev.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
+      echo "Full runs have a schedule (docs/reference/CHECKS_AND_RUNS.md, \"What runs again\"). Use --changed, or give a reason: --full --because \"REASON\"" >&2
       exit 2
     fi ;;
   *) usage ;;
