@@ -23,7 +23,7 @@ Delete this file when the issues in work are closed.
 | #30 | Done: a scheme that uses a scheme derives the conditions of the used one (`program/mktds/mktds_schemes.ML`; decision `mktds/regress` extended); one metalemma for all conditions, shared parts of proofs, and metalemmas with metavariables (`program/mktds/mktds_side_conditions.ML`) |
 | #60 | Done: the shared list of reasons, the labels of MKTD3 and the glossary. MKTDS has labels too. Theory files, NBGT and BASE too (PR 79). MKTD1A has labels for the definitions of the W-types, the M-types, the disjoint sum and the ordinal operations, and for theorems that another one replaces |
 | #61 | Done; merged here. Together with it #30 uses the rules of lists |
-| #31 | Done: the three articles, with the soundness proof on paper; the format `.mktds` (`program/mktds/mktds_reader.ML`, `library.mktds`, article `mktds_file_syntax.tex`). `tools/build_models.sh --publish` adds the articles to the index pages of the site together with their PDFs (`docs/want/plans/mktds_articles_site.patch`); delete the patch after that |
+| #31 | Done: the three articles, with the soundness proof on paper; the format `.mktds` (`program/mktds/mktds_reader.ML`, `library.mktds`, article `mktds_file_syntax.tex`). The articles are on the site, with links on its index pages |
 | #32 | Done, under stated premises on D that steps 4.5 and 4.10 have to supply |
 | #59 | Done: expressions, conditions, assignments, the example and the Hoare rules. Global choice enters by `thm_w_type_recursion`. Open: more operators, completeness of the Hoare rules |
 | #33 to #38, #7 | Done: PLAN 10, section 5, with the figures |
