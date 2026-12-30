@@ -1,19 +1,21 @@
 # set_theory_prover (Obelisk)
 
-Obelisk is a proof assistant for **MKTD1A, MKTD2 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
+Obelisk is a proof assistant for **MKTD1A, MKTD2 and MKTD3**. These systems formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
-`docs/reference/extensions.txt`. It is written in Standard ML and runs with Poly/ML; a linter
-keeps the one-file bundle of MKTD3 within the part that CakeML should accept, but CakeML has not compiled it yet. The project website, generated from this repository, is
+`docs/reference/extensions.txt`. Obelisk is written in Standard ML and runs with Poly/ML. A linter
+keeps the one-file bundle of MKTD3 within the part of the language that the verified compiler CakeML should accept, but CakeML has not compiled it yet. The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
-checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
-metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms and
-theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE; all but MKTD2, a part of
-MKTD3, have a pedestal of their own (`FACTBOOK.md` §1).
+checker for Morse–Kelley class theory with global choice and Tarski's axiom. Each of its axioms is a single formula, some with
+metavariables; it has no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms and
+theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3, BASE. Each
+except MKTD2, which is a part of MKTD3, has its own *pedestal*: the small part that decides whether a proof is correct
+(`FACTBOOK.md` §1).
+
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no pedestal and is written down as a theory
-file (`program/obt/zfct.obt`). **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
+file (`program/obt/zfct.obt`), which declares the rules by which it is checked. **ROCQ**, **LEAN3** and **LEAN4** are the type theories of the proof assistants Rocq,
 Lean 3 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `lean3.obt`, `lean4.obt`). **HoTT** is homotopy type
 theory, with function extensionality proved from univalence (`program/obt/hott.obt`), and **DIHoTT** extends it with a directed interval (`program/obt/dihott.obt`). **AnTT** is the cubical
 type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`). **HiObTT** is higher observational type theory (`program/obt/hiobtt.obt`), and **CuAgda**
@@ -22,16 +24,12 @@ made from the category of simplexes (`program/obt/simplextt.obt`, `docs/explain/
 **ISABELLE** is the logic of the proof assistant Isabelle: the framework Pure with the object logic HOL (`program/obt/isabelle.obt`).
 **Metamath** is the language Metamath with the axioms of its database `set.mm` (`program/obt/metamath.obt`).
 
-What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
-general) and `GOALS_DETAILED.txt` (in detail).
-Proposed release acceptance
-requirements are in `docs/want/REQUIREMENTS.txt`.
+`GOALS.txt` (in general) and `GOALS_DETAILED.txt` (in detail) say what the project aims at and how to tell
+whether each aim is reached. The proposed requirements for accepting a release are in `docs/want/REQUIREMENTS.txt`.
 
 The systems use different judgments (see `FACTBOOK.md` §1):
 - **NBGT**: classical first-order logic with an abstract type of theorems. Pedestal:
   `program/nbgt/nbgt_pedestal.ML`.
-- **BASE**: the same kind of logic with metavariables and class terms. Pedestal:
-  `program/base/base_pedestal.ML`.
 - **MKTDS**: natural deduction with metavariables, schemes and definitions. Pedestal:
   `program/mktds/mktds_pedestal.ML`.
 - **MKTD1A**: a classical sequent calculus with explicit derivation trees. Pedestal:
@@ -40,10 +38,12 @@ The systems use different judgments (see `FACTBOOK.md` §1):
   Pedestal: `program/mktd3/pedestal/`.
 - **MKTD2**: the part of MKTD3 in which every type is a predicate on classes. It uses the MKTD3
   pedestal and a strict check (`program/mktd2/mktd2_classification.ML`).
+- **BASE**: the same kind of logic as NBGT, with metavariables and class terms. Pedestal:
+  `program/base/base_pedestal.ML`.
 
 ## Tutorials
 
-A short tutorial for each system, for readers with a programming background: install, a first
+A short tutorial for each system but MKTDS, for readers with a programming background: install, a first
 proof, a rejected proof, and the commands.
 - `docs/explain/tutorials/nbgt_tutorial.pdf`, `docs/explain/tutorials/base_tutorial.pdf`: proofs as Standard ML
   programs that call a minimal pedestal, run with `poly`.
@@ -51,15 +51,17 @@ proof, a rejected proof, and the commands.
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with
   `./obelisk compile --strict FILE.mktd3`.
-- `program/obt/std/`: the standard library of theory files, which declare their types by their rules and prove theorems
-  from them. Check it with `./obelisk compile FILE.obt`; show it with colours with
-  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page). `./obelisk obt FILE.mktd3 -o FILE.obt`
-  writes the theorems of a `.mktd3` file in this form; `examples/obt/` is generated so. Tutorial:
-  `docs/explain/tutorials/obt_tutorial.pdf`.
 - `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.mktd3` files, checked with
   `./obelisk compile FILE.mktd3`.
+- `docs/explain/tutorials/obt_tutorial.pdf`: theory files, which declare their types by their rules and prove theorems
+  from them, checked with `./obelisk compile FILE.obt`. `./obelisk view FILE.obt` shows a file with colours
+  (`--html PAGE.html` writes a page). `./obelisk obt FILE.mktd3 -o FILE.obt`
+  writes the theorems of a `.mktd3` file in this form; the files of `examples/obt/` that say so at their beginning are generated in this way. The standard library of theory
+  files is `program/obt/std/`.
 
-Their examples are `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
+Programs in theory files have their own tutorial, `docs/explain/tutorials/compiler_tutorial.pdf`.
+
+The examples of the tutorials are in `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
 typesets the PDFs with the outputs the tools print.
 
 ## Verify
@@ -76,17 +78,17 @@ What is proved, and from which axioms, is reported only by generated output:
   constructors, axioms used and definitions used.
 - `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
 
-With the website checked out alongside this repository, look up an identifier
-together with the producer revision and local checkout revisions:
+With the website checked out alongside this repository, this command looks up an identifier
+and also shows the revision that produced the reports and the revisions of the local checkouts:
 
 ```sh
 python3 tools/theorem_lookup.py --provenance thm_universal_class_is_class_universe
 ```
 
 The lookup checks the report digests when the export includes a fingerprint.
-To validate the reports against this checkout and its pedestal pass receipt (after a full site run, whose commit the
-receipt names), run
-`python3 tools/pedestal_pass.py check-reports ../obeliskproofassistant.github.io/generated`.
+To validate the reports against this checkout and its pedestal pass receipt, run
+`python3 tools/pedestal_pass.py check-reports ../obeliskproofassistant.github.io/generated`. Do this after a full site
+run; the receipt names the commit of that run.
 
 ### Run an extracted program
 
@@ -111,8 +113,8 @@ also shows how to export the standalone Standard ML source.
 ./obelisk check program/mktd3/examples/verified_proofs_of.mktd3 --json
 ```
 
-A proof in pedestal-term notation is checked by the MKTD3 pedestal (`DependentTypeChecker`) as written; a proof
-expression is first translated to a pedestal term (`ProofExpressionToPedestal`), and the pedestal checks that term against its declared
+A proof in pedestal-term notation is checked by the MKTD3 pedestal (`DependentTypeChecker`) as written. A proof
+expression is first translated to a pedestal term (`ProofExpressionToPedestal`); then the pedestal checks that term against its declared
 statement (names: FACTBOOK, "The parts of MKTD3"). A `.mktd3` file is of the theory MKTD3 (`theory MKTD3;`).
 A `.obt` file is checked by the rules it declares or uses. A `.ML` file is only run: that establishes no
 theorem by itself.
@@ -151,7 +153,7 @@ bound-variable list in your callbacks, as with ordinary definitions.
   `partial_certificate` expose the ordinary checked definition certificate.
 
 Partial definitions use **explicit domains with totalized class values**: their
-value outside the domain is `V`. This does not introduce undefined terms, and
+value outside the domain is `V`, the class of all sets. This does not introduce undefined terms, and
 `f(args) = V` does not imply that the arguments are outside the domain. `V` may
 also be a valid value inside it. Branch proofs use existing conditional rules
 and equality transitivity, without new axioms or unchecked postulates. This is

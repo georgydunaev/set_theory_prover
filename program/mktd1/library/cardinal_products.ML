@@ -171,7 +171,7 @@ in
       val P = prod (A,emp)
       val zv = DefGen.fresh_var ()
       val z = EVar zv
-      fun none m = negE (at (allE thm_not_in_emptyset [#1 (dest_in (concl m))]) m) m
+      fun none m = negE (at (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [#1 (dest_in (concl m))]) m) m
       val m1 = hyp [In z P] (In z P) and m2 = hyp [In z emp] (In z emp)
     in eqI (subI P emp zv (botE (none (#second (projections m1))) (In z emp)))
            (subI emp P zv (botE (none m2) (In z P))) end)

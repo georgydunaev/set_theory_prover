@@ -28,7 +28,24 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "family_models": 5103, "class_preuniverses": 4864,
                "universe_height": 6585, "cardinal_aleph_powers": 4966, "cardinal_induction_cases": 5821,
                "cardinal_successor": 10760, "cardinal_cofinality": 3169, "cardinal_regular": 6472,
-               "ordinal_comparison": 8366 + 547}
+               "ordinal_comparison": 8366 + 547,
+               "proper_classes": 4690,
+               "class_induction": 6902,
+               "universal_class_not_cardinal": 7664,
+               "universal_class_inductive": 2599,
+               "universe_ordinals": 31115,
+               "universe_is_a_stage": 20699,
+               "empty_set": 4055,
+               "binary_intersection": 5350,
+               "class_of_ordinals": 6150,
+               "ordinal_successor": 26776,
+               "intensionality": 2168,
+               "omega_inductive": 3184,
+               "ordinals_inductive": 2771,
+               "recursion_coherence": 21674,
+               "recursion_coherence": 11705,
+               "von_neumann_hierarchy": 16382,
+               "union_closure": 13636}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

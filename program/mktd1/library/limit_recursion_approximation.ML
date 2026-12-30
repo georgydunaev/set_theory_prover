@@ -77,7 +77,7 @@ local
   val base = [cover,In L on]
   fun trans b ordinal = fwd (unf def_transitive_class_cert [b])
     (andE1 (fwd (unf def_ordinal_class_cert [b]) ordinal))
-  val transL = trans L (use (allE thm_in_on_to_ordinal [L]) (hyp base (In L on)))
+  val transL = trans L (use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [L]) (hyp base (In L on)))
   fun facts t proof = fwd (unf def_transfinite_approx_cert [G,t]) proof
   fun func t proof = fwd (unf def_function_cert [t]) (andE1 (facts t proof))
   fun localGraph b = approximationUnion (G,succ b)
@@ -143,7 +143,7 @@ local
   val t = localGraph b
   val rt = eRestrict (t,b)
   val localLaw = use (allE (andE2 (andE2 (facts t ap))) [b,rt]) (andI bd (eqRefl (gl_of hh) rt))
-  val ordD = use (allE thm_in_on_to_ordinal [dom t]) (andE1 (andE2 (facts t ap)))
+  val ordD = use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [dom t]) (andE1 (andE2 (facts t ap)))
   val zrt = eqTrans (andE2 hh) (restriction t ap b (use (allE transL [b]) bL)
                     (use (allE (trans (dom t) ordD) [b]) bd))
   val equation = rw (eqSym zrt) (Eq (value h b) (value G z)) (eqTrans (evalH bL) localLaw)
@@ -169,7 +169,7 @@ local
     let val dr = elem def_big_domain_cert [f] k
         val ex = #2 (dest_and (#2 (dest_iff (concl dr))))
     in bwd dr (andI small (exI ex (value f k) (lift g pair))) end)
-  val full = eqI (lift gl (allE thm_restrict_subclass [f,x]))
+  val full = eqI (lift gl (allE (Mktd1Reader.theorem "lem_restriction_is_subclass") [f,x]))
     (subI f (eRestrict (f,x)) pv (bwd (elem def_domain_restriction_cert [f,x] p)
        (andI (in_set member) (andI member (rw df (In k x) kd)))))
   val extends = allI i (impI (allI j (impI (eqTrans onDomain full))))
@@ -201,7 +201,7 @@ local
   val assumptions = [total,generator]
   fun existsAt a = Ex j (atStage a f)
   val stages = CKappa (ClassBound i (existsAt x))
-  val induction = allE thm_3_71_transitive_class_induction [on,stages]
+  val induction = allE (Mktd1Reader.theorem "thm_transitive_class_induction") [on,stages]
   val (inter,_) = dest_sub (#2 (dest_and (#1 (dest_impl (concl induction)))))
   val power = EInject (CHPower stages)
   val gl = In L inter :: assumptions
@@ -226,7 +226,7 @@ local
     exI (existsAt L) (EVar w) (andE1 (hyp (row :: gl) row)))
   val closed = subI inter stages vA (bwd (kappa_iff stages L)
                  (andI (in_set (andE1 components)) existsL))
-  val allStages = use induction (andI (lift assumptions thm_on_is_transitive) closed)
+  val allStages = use induction (andI (lift assumptions (Mktd1Reader.theorem "lem_ordinals_transitive")) closed)
   val gL = In L on :: assumptions
   val atL = andE2 (fwd (kappa_iff stages L)
                   (subE (lift gL allStages) (hyp gL (In L on))))
@@ -279,8 +279,8 @@ val thm_transfinite_recursion =
     val base = [hypFm]
     val h0 = hyp base hypFm
     val hCF = andE1 h0 and hTot = andE2 h0
-    val onInd = andE2 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
-    val transOn = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
+    val onInd = andE2 (fwd (unf def_inductive_class_cert [on]) (Mktd1Reader.theorem "thm_ordinals_inductive"))
+    val transOn = fwd (unf def_transitive_class_cert [on]) (Mktd1Reader.theorem "lem_ordinals_transitive")
     fun trans b ordinal = fwd (unf def_transitive_class_cert [b])
       (andE1 (fwd (unf def_ordinal_class_cert [b]) ordinal))
     fun facts t proof = fwd (unf def_transfinite_approx_cert [G, t]) proof
@@ -361,7 +361,7 @@ val thm_transfinite_recursion =
     val t = localGraph b
     val rt = eRestrict (t, b)
     val localLaw = use (allE (andE2 (andE2 (facts t ap))) [b, rt]) (andI bd (eqRefl gp rt))
-    val ordD = use (allE thm_in_on_to_ordinal [dom t]) (andE1 (andE2 (facts t ap)))
+    val ordD = use (allE (Mktd1Reader.theorem "lem_member_of_ordinals_is_ordinal") [dom t]) (andE1 (andE2 (facts t ap)))
     val zrt = eqTrans (andE2 hh)
                 (restriction t ap b (use (allE (lift gp transOn) [b]) bOn)
                    (use (allE (trans (dom t) ordD) [b]) bd))
@@ -380,7 +380,7 @@ val thm_transfinite_recursion =
 (* At omega only the earlier-stage existence premise remains. *)
 local
   open GlobVar ThmWithPrf SeqKit SeqKit.Steps
-  val inductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
+  val inductive = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
   val sz = EVar vB
   val closed = allI vB (impI (use (allE (andE2 inductive) [sz]) (hyp [In sz om] (In sz om))))
   val limit = bwd (unf def_limit_ord_cert [om])

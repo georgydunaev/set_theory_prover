@@ -44,8 +44,8 @@ in
     in List.foldl (fn (e,t) => use t (lift g e)) start extras end
 
   fun contradiction bot goal = botE bot goal
-  fun emptyMember m goal = botE (negE (lift (gl_of m) (allE thm_not_in_emptyset [subject m])) m) goal
-  val zeroOn = andE1 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
+  fun emptyMember m goal = botE (negE (lift (gl_of m) (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [subject m])) m) goal
+  val zeroOn = andE1 (fwd (unf def_inductive_class_cert [on]) (Mktd1Reader.theorem "thm_ordinals_inductive"))
   val zeroSet = in_set zeroOn
   val thm_ordinal_subclass_of_member = DefGen.verify "thm_ordinal_subclass_of_member"
     (lawIf [va,vb,vc] (fn [a,b,c] => [Sub a b,In b c] | _ => err "law")
@@ -99,7 +99,7 @@ in
     let
       val qv = DefGen.fresh_var ()
       val Q = CKappa (ClassBound qv (And (In (EVar qv) om) (property (EVar qv))))
-      val omInd = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
+      val omInd = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
       val zeroOm = andE1 omInd and succOm = andE2 omInd
       val zeroQ = lift base (in_set zeroOm)
       val start = bwd (kappa_iff Q emp) (andI zeroQ (andI (lift base zeroOm) zero))
@@ -116,7 +116,7 @@ in
       val all = fwd (unf def_omega_cert [t]) (hyp g (In t om))
       val inQ = use (allE all [Q]) (lift g inductive)
     in allI resultVar (impI (andE2 (andE2 (fwd (kappa_iff Q t) inQ)))) end
-  val omInductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
+  val omInductive = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
   val zeroOm = andE1 omInductive
   fun succOm m = use (allE (andE2 omInductive) [subject m]) m
   val omOn = thm_3_63_omega_in_on

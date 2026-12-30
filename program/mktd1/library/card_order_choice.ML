@@ -14,7 +14,7 @@ local
   fun img f t = EInject (CHImage (f,t))
   fun proper t = EInject (HPProper t)
   fun ctxOf th = gl_of th
-  val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
+  val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")))
   fun inV m =
     let val (t,_) = dest_in (concl m)
     in use (allE thm_set_in_universal_class [t]) (in_set m) end
@@ -225,7 +225,7 @@ local
       val inter = case rhs of EInject e => #2 (valOf (destCHBinInter e)) | _ => err "cardinality"
       val eligible = case inter of EInject e => valOf (destCHInter e) | _ => err "ordinal bounds"
       val decomposed = rw (lift (ctxOf m) cardDef) (In z rhs) m
-      val parts = fwd (allE thm_in_bininter_iff [on,inter,z]) decomposed
+      val parts = fwd (allE (Mktd1Reader.theorem "lem_member_of_intersection") [on,inter,z]) decomposed
       fun notBelow aOn le =
         let val (a,_) = dest_in (concl aOn)
             val el = bwd (kappa_iff eligible a) (andI (in_set aOn) (andI aOn le))
@@ -387,7 +387,7 @@ local
                            (In w CR))
             val vSub = use (EpsIndAx CR) (subI P CR wv wIn)
             val vSet = hereditary vSub (lift gn CRset)
-            val alphaNew = cases gl na (hyp (na :: gl) na) (botE (notProper thm_v_is_proper_class vSet) na)
+            val alphaNew = cases gl na (hyp (na :: gl) na) (botE (notProper (Mktd1Reader.theorem "thm_v_is_proper_class") vSet) na)
             val alphaInL = bwd (kappa_iff L alpha) (andI (in_set m) (andI m alphaNew))
             val lm = hyp (In (EVar lv) L :: gl) (In (EVar lv) L)
             val LsubOn = subI L on lv (andE1 (andE2 (fwd (kappa_iff L (EVar lv)) lm)))
@@ -469,7 +469,7 @@ local
                        (In t PU))
         val onSet = hereditary (subI on PU tv tIn) (lift gs PUset)
         val someB = cases gn nonempty (hyp (nonempty :: gn) nonempty)
-                      (botE (notProper thm_burali_forti_on_proper onSet) nonempty)
+                      (botE (notProper (Mktd1Reader.theorem "thm_burali_forti_on_proper") onSet) nonempty)
         val bot = choose someB (fn b => fn bS =>
           let
             val g2 = ctxOf bS
@@ -572,7 +572,7 @@ local
             fun range m = use (allE (lift (ctxOf m) valAll) [#1 (dest_in (concl m))]) m
             val onInj = classInjectionGraph g2 on (pw (img F b)) (app F) range distinctOn
             val onSet = use (use (allE thm_set_from_injection_into_set [on, pw (img F b)]) onInj) (powSet FbSet)
-          in notProper thm_burali_forti_on_proper onSet end)
+          in notProper (Mktd1Reader.theorem "thm_burali_forti_on_proper") onSet end)
         val wInK = cases gw (In w K) (hyp (In w K :: gw) (In w K)) (botE bot (In w K))
         val vSubK = use (EpsIndAx K) (subI (pw K) K wv wInK)
         val vOn = surjection g1 F on eSets vSubK

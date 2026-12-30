@@ -1,9 +1,10 @@
 (* omega is transitive, an ordinal and a member of ON. *)
 use "mktd1/library/eq_subst.ML";
 use "mktd1/library/checked_twice.ML";
-use "mktd1/library/empty_set.ML";
-use "mktd1/library/class_of_ordinals.ML";
-use "mktd1/library/ordinal_successor.ML";
+use "mktd1/theories/empty_set.mktd1";
+use "mktd1/theories/class_of_ordinals.mktd1";
+use "mktd1/theories/ordinal_successor.mktd1";
+use "mktd1/theories/mktd1_reader.ML";
 
 local
     open GlobVar
@@ -57,7 +58,7 @@ local
     (*    which simultaneously establishes a c= omega and isOrdClass(a) for all      *)
     (*    a in omega without needing any union-set axiom!                     *)
     (* ---------------------------------------------------------------------- *)
-    val th_emp_sub_omega = inst (lo_class eOmega) thm_emptyset_subclass_all
+    val th_emp_sub_omega = inst (lo_class eOmega) (Mktd1Reader.theorem "thm_empty_set_is_subclass")
     val th_emp_set =
       MP (AndR th_emp_sub_omega (OmegaSetAx ()))
          (inst (lo_class eOmega) (inst (lo_class eEmptySet) (HeredityAx vA vB)))
@@ -69,7 +70,7 @@ local
     val th_emp_in_T3 =
       def_to_intro
         (inst (lo_class eEmptySet) th_u_in_T3_iff)
-        (AndR th_emp_set (AndR th_emp_in_omega (AndR th_emp_sub_omega thm_emptyset_is_ordinal)))
+        (AndR th_emp_set (AndR th_emp_in_omega (AndR th_emp_sub_omega (Mktd1Reader.theorem "lem_empty_set_is_ordinal"))))
     val fm_a_in_T3 = In cta eT3
     val c_a_T3 = ctx1 fm_a_in_T3
     val th_aT3_unf =
@@ -83,7 +84,7 @@ local
       MP th_aT3_in_omega (Weak c_a_T3 (inst (lo_class cta) th_fa_a_omega_succ))
     val th_aT3_succ_set = in_to_set e_succ_a eOmega th_aT3_succ_in_omega
     val th_aT3_succ_ord =
-      MP th_aT3_ord (Weak c_a_T3 (inst (lo_class cta) thm_ord_succ_is_ordinal))
+      MP th_aT3_ord (Weak c_a_T3 (inst (lo_class cta) (Mktd1Reader.theorem "lem_successor_of_ordinal_is_ordinal")))
     (* Show (a u {a}) c= omega in c_a_T3:
        for any x in (a u {a}), either x in a (hence x in omega by a c= omega)
        or x in {a} (hence x = a, so x in omega by LeftInSound and a in omega). *)
@@ -180,7 +181,7 @@ local
     (* thm_omega_in_ordinals: omega in ON *)
     val th_3_63_omega_in_on =
       MP (AndR (OmegaSetAx ()) th_3_62_omega_ord)
-         (inst (lo_class eOmega) thm_set_ord_to_in_on)
+         (inst (lo_class eOmega) (Mktd1Reader.theorem "lem_set_ordinal_in_ordinals"))
 in
 val thm_3_61_omega_transitive = th_3_61_omega_tr;
 val thm_3_62_omega_ordinal = th_3_62_omega_ord;

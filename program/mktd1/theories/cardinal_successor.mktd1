@@ -59,7 +59,7 @@ proof
   qed;
   have e : forall B. B in SuccCard(X) --> isTransClass(B) proof
     take B; assume m : B in SuccCard(X);
-    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (use (thm_in_on_to_ordinal [B]) (subE (lem_successor_cardinal_sub_ordinals [X]) m)));
+    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (use (lem_member_of_ordinals_is_ordinal [B]) (subE (lem_successor_cardinal_sub_ordinals [X]) m)));
   qed;
   show isOrdClass(SuccCard(X)) by bwd (unfold def_ordinal_class [SuccCard(X)]) (andI (bwd (unfold def_transitive_class [SuccCard(X)]) t) e);
 qed;
@@ -93,7 +93,7 @@ qed;
 lemma thm_successor_cardinal_in_on : forall X. X set --> SuccCard(X) in ON
 proof
   take X; assume x : X set;
-  show SuccCard(X) in ON by use (thm_set_ord_to_in_on [SuccCard(X)]) (andI (use (thm_successor_cardinal_set [X]) x) (thm_successor_cardinal_ordinal [X]));
+  show SuccCard(X) in ON by use (lem_set_ordinal_in_ordinals [SuccCard(X)]) (andI (use (thm_successor_cardinal_set [X]) x) (thm_successor_cardinal_ordinal [X]));
 qed;
 
 # For a proper class the successor cardinal is ON.
