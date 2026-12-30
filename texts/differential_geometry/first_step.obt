@@ -1,10 +1,13 @@
 # The first step of a shortest geodesic: Bär, Differential Geometry, Theorem 5.3.2, the point on a small sphere around p that is nearest to q.
 #
 #   ReachedBy W g x y t        for each e > 0 a chain of curves of a length at most t + e leads from x to y; so the distance is at most t
-#   StepsTowards               (in words) u is a step of the length m from p towards q: |u| = m, and exp_p(u) is nearer to q by m
+#   StepsTowards W g p q f d m u   u is a step of the length m from p towards q: |u| = m, and exp_p(u) is nearer to q by m
 #
-# Main statement:
-#   first_step                 if q has the distance d from p, then for each small m <= d there is a step of the length m towards q
+# Main statements:
+#   nearly_step_exists         if q has the distance d from p, then for each e > 0 there is a u with |u| <= m whose end reaches q by d - m + e
+#   nearly_steps_bounded       these u are a bounded family of sets
+#   cluster_reaches            the end of a cluster point u of the family reaches q by d - m
+# The step itself is first_step in shortest_geodesic.obt.
 #
 # [WHY] The notes take the minimum of the distance to q on the sphere of radius m. Here the vectors u with |u| <= m whose end reaches q by d - m + e are a family of
 # sets, and a cluster point of it is the step. It has the length m, because d <= |u| + (d - m).
