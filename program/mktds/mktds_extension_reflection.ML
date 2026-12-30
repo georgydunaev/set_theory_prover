@@ -59,6 +59,7 @@ struct
     (* the variables of the formulas of the rules: names that code_step does not have free *)
     val rule_names = [F.x_, F.y_, F.z_, F.u_, F.w_, F.t_]
     val bound_name = F.n_
+    val seventh_name = F.q_                  (* one more variable, for formulas with n next to the six variables of a rule *)
     val T = code_truth (variable bound_name)
     val step_facts = List.map (fn x => Cert.step_absent x) rule_names
     val T_plain = R.over [] T
@@ -68,7 +69,7 @@ struct
     fun truth ts (s, us) facts =
       move is_true (point_of_tree_term ts (J.says (s, us))) (allInE truths_are_true (J.state (s, us) (List.map (M.tree ts) us @ facts)))
     fun name_point x = right_side (point_of_tree_term [] x)
-    val names_ = rule_names @ [bound_name]
+    val names_ = rule_names @ [seventh_name, bound_name]
     val name_facts = List.concat (List.map (fn x => truth [] ("says_name", [x]) [F.name_of x] :: truth [] ("says_tree", [x]) [] ::
           List.mapPartial (fn y => if x = y then NONE else SOME (truth [] ("says_different", [x, y]) [F.apart x y])) names_) names_)
     val T_facts = truth [T_tree] ("says_tree", [T]) [] :: List.map (fn x => truth [T_tree] ("says_absent", [x, T]) [absent_in step_facts x T]) rule_names
