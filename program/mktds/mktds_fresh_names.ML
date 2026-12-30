@@ -32,30 +32,7 @@ struct
     val () = define_term ("codes_over", ["n"], class x (all r (imp (sy "isCodeClosedOver" [vr, vn]) (mem vx vr))))
     fun codes_over n = sy "codes_over" [n]
     (* |- all c in codes_over(n). p(c), as K.least_induction: a fact about codes_over(n) comes with p *)
-    fun induction_over n p cases =
-      let
-        val least = codes_over n
-        val (x, x') = (fresh (), c)
-        val body = conj (mem (Var x) least) (p (Var x))
-        val whole = class x body
-        val goal = sy "isCodeClosedOver" [whole, n]
-        val ys = body_variables goal
-        fun walk i g facts =
-          case g of
-            Node ("AllIn", [y], [k, g]) =>
-              let val h = assume (mem (Var y) k)
-                  val fact = if k = whole then let val th = impE (class_elim x body (Var y)) h in (andE1 th, SOME (andE2 th)) end else (h, NONE)
-              in allInI y k (walk i g (facts @ [fact])) end
-          | Node ("In", _, [u, _]) =>
-              let
-                val su = is_set (List.map (set_of o #1) facts) u
-                val own = A.in_least (u, least) su (fn (cs, lift) =>
-                  List.foldl (fn ((h, SOME _), c) => allInE c (lift h) | ((h, NONE), c) => allInE c h) (List.nth (cs, i)) facts)
-              in impEs (class_intro x body u) [su, andI2 own (List.nth (cases, i) facts)] end
-          | _ => raise MKTDS "induction_over"
-        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
-        val h = assume (mem (Var x') least)
-      in allInI x' least (andE2 (impE (class_elim x body (Var x')) (A.least_in h closed_))) end
+    fun induction_over n = K.least_induction_of (fn k => sy "isCodeClosedOver" [k, n], codes_over n)
     (* |- u in codes_over(n), by the clause i, from hs for its parts *)
     fun over_clause n i u hs = A.in_least (u, codes_over n) (is_set (List.map set_of hs) u) (fn (cs, lift) =>
       List.foldl (fn (h, c) => allInE c (case concl h of Node (_, _, [_, t]) => if t = codes_over n then lift h else h | _ => h)) (List.nth (cs, i)) hs)

@@ -16,7 +16,6 @@ struct
     open E.Numbers
     val zero = A.pa_zero
     val one = succ zero
-    fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     open MKTDSArithmeticDivisibility
   in
     (* ---- finite sets ---- *)

@@ -21,14 +21,14 @@ struct
     val names = A.names
   in
     (* ---- substitution in codes ---- *)
-    (* |- all x in the least class. p(x). cases: for each clause, from the facts about its variables; a fact about the least class
-       comes with p *)
-    fun least_induction (closed_name, least) p cases =
+    (* |- all x in the least class. p(x), where closed(k) is the formula "k is closed under the clauses". cases: for
+       each clause, from the facts about its variables; a fact about the least class comes with p *)
+    fun least_induction_of (closed, least) p cases =
       let
         val (x, x') = (fresh (), c)
         val body = conj (mem (Var x) least) (p (Var x))
         val whole = class x body
-        val goal = sy closed_name [whole]
+        val goal = closed whole
         val ys = body_variables goal
         fun walk i g facts =
           case g of
@@ -46,6 +46,7 @@ struct
         val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
         val h = assume (mem (Var x') least)
       in allInI x' least (andE2 (impE (class_elim x body (Var x')) (A.least_in h closed_))) end
+    fun least_induction (closed_name, least) = least_induction_of (fn k => sy closed_name [k], least)
     val code_induction = least_induction ("isCodeClosed", V.codes)
     (* th from the hypothesis s = t, and from its negation *)
     fun by_cases s t yes no = orE2 (by [] (disj (eq s t) (neg (eq s t)))) (yes (assume (eq s t))) (no (assume (neg (eq s t))))

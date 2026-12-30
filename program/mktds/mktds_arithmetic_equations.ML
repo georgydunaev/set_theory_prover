@@ -226,6 +226,7 @@ struct
       fun closed_ x = assume (mem (Var x) closed_terms)
       fun number x = assume (mem (Var x) numerals)
       val number_closed = closed_numeral
+      fun contradiction hs no e = A.in_pa (List.map A.member_set hs) code_bot (App (Known no, Known e))    (* PA |- not p, PA |- p *)
     end
   end
 end;
