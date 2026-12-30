@@ -1,0 +1,119 @@
+# texts/schroedinger/arzela_ascoli.obt
+# The theorem of Arzela and Ascoli on K^r, which chapter 4 of the author's thesis on Schroedinger operators (#8468) uses for the hull of a potential: a sequence
+# f_0, f_1, ... of functions with a common bound and a common modulus of continuity has a cluster function g. That is, for each ball, e > 0 and N there is an
+# n >= N with |f_n - g| <= e on the ball.
+#
+#   IsFrequent P             the set P of numbers is infinite: it has a member n >= N for each N
+#   frequent_split           if P is infinite and contained in the union of A and C, then A or C is infinite
+#   values_close             infinitely many members of a sequence in a covered set are close to each other
+#   functions_close          infinitely many of the f_n are close to each other on a covered set, so on a ball (functions_close_on_ball)
+#   chain_exists             infinite sets s(0), s(1), ..., each contained in the one before, whose f_n come closer on growing balls
+#   cluster_function         the statement above
+#
+# [WHY] No subsequence is chosen. g(x) is the supremum of all t with t <= f_n(x) for all n in some s(m).
+# Premises: em (excluded middle), complete (the law of the supremum), dc (dependent choice, for s) and uc (unique choice, for g as a function).
+use "finite_cover.obt";
+use "../common/dependent_choice.obt";
+
+# ---- infinite sets of numbers ----
+
+# For each N the set P has a member N + k.
+# Example: the even numbers.
+# Counterexample: {0, 1, 2}.
+abbrevFm IsFrequent (P : (Pi (n : Nat) -> prop)) := (Forall (N : Nat) -> (Exists (k : Nat) * (P (nadd N k)))) ;
+Schema index_reordered (N : Nat) (M : Nat) (k : Nat) : (Id Nat (nadd (nadd M N) k) (nadd N (nadd M k))) :=
+  (eq_trans Nat (nadd (nadd M N) k) (nadd (nadd N M) k) (nadd N (nadd M k)) (eq_map Nat Nat (z. (nadd z k)) (nadd M N) (nadd N M) (nadd_comm M N)) (nadd_assoc N M k)) ;
+Section (em : ExcludedMiddle) (P A C : (Pi (n : Nat) -> prop)) (p : (IsFrequent P)) (i : (Forall (n : Nat) (a : (P n)) -> (Or (A n) (C n)))) ;
+let FA := (IsFrequent A) ;
+let FC := (IsFrequent C) ;
+# if C has no member from M on, then A is infinite
+Schema other_frequent (M : Nat) (none : (Not (Exists (k : Nat) * (C (nadd M k))))) : FA :=
+  (fn (N : Nat) => (exists_elim (k. a. (or_elim (A (nadd (nadd M N) k)) (C (nadd (nadd M N) k)) (Exists (j : Nat) * (A (nadd N j)))
+      (b. (exists_intro (j. (A (nadd N j))) (nadd M k) (transport Nat (z. (A z)) (nadd (nadd M N) k) (nadd N (nadd M k)) (index_reordered N M k) b)))
+      (b. (false_elim (Exists (j : Nat) * (A (nadd N j))) (none (exists_intro (j. (C (nadd M j))) (nadd N k) (transport Nat (z. (C z)) (nadd (nadd M N) k) (nadd M (nadd N k)) (nadd_assoc M N k) b)))))
+      (i (nadd (nadd M N) k) a))) (p (nadd M N)))) ;
+Schema frequent_split : (Or FA FC) :=
+  (or_elim FA (Not FA) (Or FA FC) (a. (or_left FA FC a))
+    (no. (or_right FA FC (fn (M : Nat) =>
+      (or_elim (Exists (k : Nat) * (C (nadd M k))) (Not (Exists (k : Nat) * (C (nadd M k)))) (Exists (k : Nat) * (C (nadd M k))) (c. c)
+        (none. (false_elim (Exists (k : Nat) * (C (nadd M k))) (no (other_frequent em P A C p i M none))))
+        (em (Exists (k : Nat) * (C (nadd M k))))))))
+    (em FA)) ;
+End ;
+
+Section (P : (Pi (n : Nat) -> prop)) (c(i : Nat) (j : Nat) : prop) ;
+# Q is an infinite subset of P, and the pairs of its members satisfy the relation c.
+# Example: P all numbers, c(i, j) for "i and j have the same parity", and Q the even numbers.
+# Counterexample: the same with Q all numbers.
+abbrevFm IsRefined (Q : (Pi (n : Nat) -> prop)) :=
+  (Both (IsFrequent Q) (Both (Forall (n : Nat) (a : (Q n)) -> (P n)) (Forall (i : Nat) (j : Nat) (a : (Q i)) (b : (Q j)) -> (c i j)))) ;
+Schema refined_intro (Q : (Pi (n : Nat) -> prop)) (q : (IsFrequent Q)) (h : (Forall (n : Nat) (a : (Q n)) -> (P n))) (k : (Forall (i : Nat) (j : Nat) (a : (Q i)) (b : (Q j)) -> (c i j)))
+    : (Exists (Q : (Pi (n : Nat) -> prop)) * (IsRefined P (i. j. (c i j)) Q)) :=
+  (exists_intro (Q. (IsRefined P (i. j. (c i j)) Q)) Q
+    (both (IsFrequent Q) (Both (Forall (n : Nat) (a : (Q n)) -> (P n)) (Forall (i : Nat) (j : Nat) (a : (Q i)) (b : (Q j)) -> (c i j))) q
+      (both (Forall (n : Nat) (a : (Q n)) -> (P n)) (Forall (i : Nat) (j : Nat) (a : (Q i)) (b : (Q j)) -> (c i j)) h k))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+let Numbers := (Pi (n : Nat) -> prop) ;
+
+# ---- a sequence of points ----
+Section (u : (Pi (n : Nat) -> Vec E)) (e : Scalar) ;
+# Each infinite set of numbers n with u(n) in S has an infinite part where the u(n) have at most the distance e from each other.
+# Example: S = [0, 1] on the line, for each u and e > 0.
+# Counterexample: S the whole line, u(n) = n and e = 1/2.
+abbrevFm ValuesRefine (S : (Pi (x : Vec E) -> prop)) := (Forall (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) (h : (Forall (n : Nat) (a : P n) -> S (u n))) -> (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P (i. j. |u i -_E u j|_E <= e) Q)) ;
+Schema values_small (S : (Pi (x : Vec E) -> prop)) (s : IsSmallSet K E e S) : ValuesRefine em K E u e S :=
+  (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) (h : (Forall (n : Nat) (a : P n) -> S (u n))) =>
+    (refined_intro P (i. j. |u i -_E u j|_E <= e) P p (fn (n : Nat) (a : P n) => a) (fn (i j : Nat) (a : P i) (b : P j) => (s (u i) (u j) (h i a) (h j b))))) ;
+Schema refined_larger (P P' : (Pi (n : Nat) -> prop)) (i : (Forall (n : Nat) (a : P' n) -> P n)) (h : (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P' (i. j. |u i -_E u j|_E <= e) Q)) : (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P (i. j. |u i -_E u j|_E <= e) Q) :=
+  (exists_elim (Q. q. (refined_intro P (i. j. |u i -_E u j|_E <= e) Q (fst q) (fn (n : Nat) (a : Q n) => (i n ((fst (snd q)) n a))) (snd (snd q)))) h) ;
+Schema values_keep : KeepsUnions (Vec E) (fn (S : (Pi (x : Vec E) -> prop)) => ValuesRefine em K E u e S) :=
+  (both (Forall (S T : (Pi (x : Vec E) -> prop)) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : ValuesRefine em K E u e T) -> ValuesRefine em K E u e S)
+      (Forall (S T : (Pi (x : Vec E) -> prop)) (h : ValuesRefine em K E u e S) (k : ValuesRefine em K E u e T) -> ValuesRefine em K E u e (fn (x : Vec E) => Or (S x) (T x)))
+    (fn (S T : (Pi (x : Vec E) -> prop)) (i : (Forall (x : Vec E) (a : S x) -> T x)) (r : ValuesRefine em K E u e T) => (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) (h : (Forall (n : Nat) (a : P n) -> S (u n))) => (r P p (fn (n : Nat) (a : P n) => (i (u n) (h n a))))))
+    (fn (S T : (Pi (x : Vec E) -> prop)) (r : ValuesRefine em K E u e S) (r' : ValuesRefine em K E u e T) => (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) (h : (Forall (n : Nat) (a : P n) -> Or (S (u n)) (T (u n)))) =>
+      (or_elim (IsFrequent (fn (n : Nat) => Both (P n) (S (u n)))) (IsFrequent (fn (n : Nat) => Both (P n) (T (u n)))) (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P (i. j. |u i -_E u j|_E <= e) Q)
+        (f. (refined_larger em K E u e P (fn (n : Nat) => Both (P n) (S (u n))) (fn (n : Nat) (a : Both (P n) (S (u n))) => fst a) (r (fn (n : Nat) => Both (P n) (S (u n))) f (fn (n : Nat) (a : Both (P n) (S (u n))) => snd a))))
+        (f. (refined_larger em K E u e P (fn (n : Nat) => Both (P n) (T (u n))) (fn (n : Nat) (a : Both (P n) (T (u n))) => fst a) (r' (fn (n : Nat) => Both (P n) (T (u n))) f (fn (n : Nat) (a : Both (P n) (T (u n))) => snd a))))
+        (frequent_split em P (fn (n : Nat) => Both (P n) (S (u n))) (fn (n : Nat) => Both (P n) (T (u n))) p
+          (fn (n : Nat) (a : P n) => (or_elim (S (u n)) (T (u n)) (Or (Both (P n) (S (u n))) (Both (P n) (T (u n)))) (b. (or_left (Both (P n) (S (u n))) (Both (P n) (T (u n))) (both (P n) (S (u n)) a b))) (b. (or_right (Both (P n) (S (u n))) (Both (P n) (T (u n))) (both (P n) (T (u n)) a b))) (h n a)))))))) ;
+Schema values_close (S : (Pi (x : Vec E) -> prop)) (c : CoveredBy K E e S) : ValuesRefine em K E u e S :=
+  (c (fn (S : (Pi (x : Vec E) -> prop)) => ValuesRefine em K E u e S) (values_keep em K E u e) (fn (S : (Pi (x : Vec E) -> prop)) (s : IsSmallSet K E e S) => (values_small em K E u e S s))) ;
+End ;
+
+# ---- a sequence of functions ----
+Section (f : (Pi (n : Nat) (x : Vec E) -> Scalar)) (e r : Scalar) (near : (Forall (n : Nat) (x y : Vec E) (l : |x -_E y|_E <= r) -> |(f n) x - (f n) y| <= e))
+    (M : Scalar) (bound : (Forall (n : Nat) (x : Vec E) -> |(f n) x| <= M)) (c : CoveredBy K (fieldNormed K) e (ballSet K (fieldNormed K) M)) ;
+# Each infinite set of numbers has an infinite part whose f_n differ by at most 3 e on S.
+# Example: f_n = 1/(n + 1) for each S and e > 0.
+# Counterexample: f_n(x) = n with e = 1/4.
+abbrevFm FunctionsRefine (S : (Pi (x : Vec E) -> prop)) := (Forall (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) -> (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P (i. j. (Forall (x : Vec E) (a : S x) -> |(f i) x - (f j) x| <= e + e + e)) Q)) ;
+Schema through_point (S : (Pi (x : Vec E) -> prop)) (s : IsSmallSet K E r S) (z x : Vec E) (a : S z) (b : S x) (i j : Nat) (l : |(f i) z - (f j) z| <= e) : |(f i) x - (f j) x| <= e + e + e :=
+  (near_trans K (fieldNormed K) (e + e) e ((f i) x) ((f j) z) ((f j) x) (near_trans K (fieldNormed K) e e ((f i) x) ((f i) z) ((f j) z) (near i x z (s x z b a)) l) (near j z x (s z x a b))) ;
+Schema functions_small (S : (Pi (x : Vec E) -> prop)) (s : IsSmallSet K E r S) : FunctionsRefine em K E f e r near M bound c S :=
+  (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) =>
+    (or_elim (Exists (z : Vec E) * S z) (Not (Exists (z : Vec E) * S z)) (Exists (Q : (Pi (n : Nat) -> prop)) * IsRefined P (i. j. (Forall (x : Vec E) (a : S x) -> |(f i) x - (f j) x| <= e + e + e)) Q)
+      (some. (exists_elim (z. a. (exists_elim (Q. q. (refined_intro P (i. j. (Forall (x : Vec E) (a : S x) -> |(f i) x - (f j) x| <= e + e + e)) Q (fst q) (fst (snd q))
+            (fn (i j : Nat) (b : Q i) (b' : Q j) => (fn (x : Vec E) (a' : S x) => (through_point em K E f e r near M bound c S s z x a a' i j ((snd (snd q)) i j b b'))))))
+          ((values_close em K (fieldNormed K) (fn (n : Nat) => (f n) z) e (ballSet K (fieldNormed K) M) c) P p (fn (n : Nat) (b : P n) => bound n z)))) some))
+      (none. (refined_intro P (i. j. (Forall (x : Vec E) (a : S x) -> |(f i) x - (f j) x| <= e + e + e)) P p (fn (n : Nat) (a : P n) => a)
+        (fn (i j : Nat) (b : P i) (b' : P j) => (fn (x : Vec E) (a : S x) => (false_elim (|(f i) x - (f j) x| <= e + e + e) (none (exists_intro (z. S z) x a)))))))
+      (em (Exists (z : Vec E) * S z)))) ;
+Schema functions_union (S T : (Pi (x : Vec E) -> prop)) (h : FunctionsRefine em K E f e r near M bound c S) (k : FunctionsRefine em K E f e r near M bound c T) : FunctionsRefine em K E f e r near M bound c (fn (x : Vec E) => Or (S x) (T x)) :=
+  (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) => (exists_elim (Q. q. (exists_elim (Q'. q'. (refined_intro P (i. j. (Forall (x : Vec E) (a : Or (S x) (T x)) -> |(f i) x - (f j) x| <= e + e + e)) Q' (fst q') (fn (n : Nat) (a : Q' n) => ((fst (snd q)) n ((fst (snd q')) n a)))
+      (fn (i j : Nat) (b : Q' i) (b' : Q' j) => (fn (x : Vec E) (a : Or (S x) (T x)) => (or_elim (S x) (T x) (|(f i) x - (f j) x| <= e + e + e) (d. ((snd (snd q)) i j ((fst (snd q')) i b) ((fst (snd q')) j b') x d)) (d. ((snd (snd q')) i j b b' x d)) a)))))
+    (k Q (fst q)))) (h P p))) ;
+Schema functions_part (S T : (Pi (x : Vec E) -> prop)) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : FunctionsRefine em K E f e r near M bound c T) : FunctionsRefine em K E f e r near M bound c S :=
+  (fn (P : (Pi (n : Nat) -> prop)) (p : IsFrequent P) => (exists_elim (Q. q. (refined_intro P (i. j. (Forall (x : Vec E) (a : S x) -> |(f i) x - (f j) x| <= e + e + e)) Q (fst q) (fst (snd q))
+    (fn (k j : Nat) (b : Q k) (b' : Q j) => (fn (x : Vec E) (a : S x) => ((snd (snd q)) k j b b' x (i x a)))))) (h P p))) ;
+Schema functions_close (S : (Pi (x : Vec E) -> prop)) (o : CoveredBy K E r S) : FunctionsRefine em K E f e r near M bound c S :=
+  (o (fn (S : (Pi (x : Vec E) -> prop)) => FunctionsRefine em K E f e r near M bound c S)
+    (both (Forall (S T : (Pi (x : Vec E) -> prop)) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : FunctionsRefine em K E f e r near M bound c T) -> FunctionsRefine em K E f e r near M bound c S)
+        (Forall (S T : (Pi (x : Vec E) -> prop)) (h : FunctionsRefine em K E f e r near M bound c S) (k : FunctionsRefine em K E f e r near M bound c T) -> FunctionsRefine em K E f e r near M bound c (fn (x : Vec E) => Or (S x) (T x)))
+      (fn (S T : (Pi (x : Vec E) -> prop)) (i : (Forall (x : Vec E) (a : S x) -> T x)) (h : FunctionsRefine em K E f e r near M bound c T) => (functions_part em K E f e r near M bound c S T i h))
+      (fn (S T : (Pi (x : Vec E) -> prop)) (h : FunctionsRefine em K E f e r near M bound c S) (k : FunctionsRefine em K E f e r near M bound c T) => (functions_union em K E f e r near M bound c S T h k)))
+    (fn (S : (Pi (x : Vec E) -> prop)) (s : IsSmallSet K E r S) => (functions_small em K E f e r near M bound c S s))) ;
+End ;
+End ;
