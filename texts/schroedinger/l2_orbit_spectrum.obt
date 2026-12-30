@@ -10,12 +10,14 @@
 #   moved_potentials_converge    so U_k V U_k' u -> V' u for each u in L^2, if V(chi_k(x)) -> V'(x)
 #   l2_orbit_spectrum            the inclusion of the spectra, for maps chi_k that keep the integral
 #   translation_orbit_spectrum   the case chi_k(x) = x + c_k on K^n
+#   l2_operator_orbit_spectrum, translation_operator_orbit_spectrum   the same for the spectra of A + V' and A + V themselves
 #
-# Proof: l2_potentials_converge.obt gives the convergence of the operators, orbit_spectrum.obt the rest.
-# NOT formalised: that minus the Laplacian is such an A, and the step from the spectrum of e^(-t(A + V)) to that of A + V.
+# Proof: l2_potentials_converge.obt gives the convergence of the operators, orbit_spectrum.obt the rest, and operator_orbit_spectrum.obt for A + V itself.
+# That minus the Laplacian is such an A is proved in laplacian_translations.obt and used in laplace_schroedinger.obt.
 # How to read the names: as in l2_covariance.obt.
 use "l2_potentials_converge.obt";
 use "orbit_spectrum.obt";
+use "operator_orbit_spectrum.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -89,6 +91,11 @@ Schema moves_are_unitary (k : Nat) : (IsUnitaryPair Space (U k) (U' k)) :=
     (both (IsUnitaryOperator Space (U k)) (IsAdjoint Space (U k) (U' k))
       (pulled_operator_unitary em Z complete X L I w rpart ipart join p (chi k) (psi k) (bc k) (bp k) (e k) l G m B Q R s q (U k) (jU k) (e' k))
       (pulled_operator_inverse em Z complete X L I w rpart ipart join p (chi k) (psi k) (bc k) (bp k) (e k) l G m B Q R s q (U k) (jU k) (e' k) (U' k) (jU' k)))) ;
+# The spectrum of A + V' is contained in that of A + V, where A need not be >= 0.
+Schema l2_operator_orbit_spectrum (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (ux : (UniqueChoice (el G) (el G))) (A : (Relation (mkInnerProductSpace Z G m B Q q))) (sA : (SelfAdjointGraph (mkInnerProductSpace Z G m B Q q) A))
+    (keeps : (Forall (k : Nat) (x z : (el G)) (g : (A x z)) -> (A ((U k) x) ((U k) z)))) (z : Number) (j : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) A W') z)) : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) A W) z) :=
+  (operator_orbit_spectrum em Space h ux A sA W W' (multiplier_operator_symmetric em Z complete X L I w rpart ipart join p V' T null cc un uc pr (limit_potential_measurable em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V mV M T null b chi psi bc bp e e' V' t W jW W' jW' U jU U' jU') M (limit_potential_bounded em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V mV M T null b chi psi bc bp e e' V' t W jW W' jW' U jU U' jU') l G m B Q R s q W' jW')
+    n nq U U' (fn (k : Nat) => (moves_are_unitary em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V mV M T null b chi psi bc bp e e' V' t W jW W' jW' U jU U' jU' q n nq k)) keeps (fn (v : (el G)) => (moved_potentials_converge em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V mV M T null b chi psi bc bp e e' V' t W jW W' jW' U jU U' jU' q n nq v)) z j) ;
 Section (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (up : (UniqueChoice (Sigma (t : Real) * (el G)) (el G)))
     (A : (Relation (mkInnerProductSpace Z G m B Q q))) (sA : (SelfAdjointGraph (mkInnerProductSpace Z G m B Q q) A)) (dA : (DenseDomain (mkInnerProductSpace Z G m B Q q) A)) (pA : (PositiveGraph (mkInnerProductSpace Z G m B Q q) A))
     (M0 : (fle K (rzero (ring K)) M)) (d : (Pi (t : Real) -> Real)) (i : (IsDecay K M d)) (S S' : (Pi (t : Real) -> (Map G G)))
@@ -141,5 +148,24 @@ Schema translation_orbit_spectrum (z : Number) (j : (InSpectrumOf (mkInnerProduc
     (fn (k : Nat) => ((power_translated em K complete J v a) (c k))) (fn (k : Nat) => ((power_translated em K complete J v a) (-_P (c k))))
     (fn (k : Nat) (x : Points) => (translated_back K (normedPower K a) (c k) x)) (fn (k : Nat) (x : Points) => (back_translated K (normedPower K a) (c k) x))
     V' t W jW W' jW' U jU U' jU' q n nq h up A sA dA pA M0 d i S S' gS gS' keeps cp uv ux r r0 z j) ;
+End ;
+Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (UniqueChoice Nat Real)) (uc : (UniqueChoice Points Real))
+    (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring K)))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsL2Space Z Points Simple Power rpart ipart G m B Q R))
+    (V : (NumFun K Points)) (mV : (IsMeasurable K Points Simple Power V)) (M : Real) (T : (Pi (x : Points) -> prop)) (null : (IsNull K Points Simple Power T)) (b : (Forall (x : Points) -> (fle K (fabs K (V x)) M)))
+    (c : (Pi (k : Nat) -> Points)) (V' : (NumFun K Points)) (t : (Forall (x : Points) (o : (Not (T x))) -> (TendsTo K (fn (k : Nat) => (V (x +_P (c k)))) (V' x))))
+    (W : (Map G G)) (jW : (MapsVectors Fun InL2 G R (mulReal Z Points V) W)) (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z Points V') W'))
+    (U : (Pi (k : Nat) -> (Map G G))) (jU : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (c k)))) (U k))))
+    (U' : (Pi (k : Nat) -> (Map G G))) (jU' : (Forall (k : Nat) -> (MapsVectors Fun InL2 G R (pullBy Z Points (fn (x : Points) => (x +_P (-_P (c k))))) (U' k))))
+    (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q)))
+    (ux : (UniqueChoice (el G) (el G))) (A : (Relation (mkInnerProductSpace Z G m B Q q))) (sA : (SelfAdjointGraph (mkInnerProductSpace Z G m B Q q) A))
+    (keeps : (Forall (k : Nat) (x z : (el G)) (g : (A x z)) -> (A ((U k) x) ((U k) z)))) ;
+# The same for the spectrum of A + V itself, where A need not be >= 0
+Schema translation_operator_orbit_spectrum (z : Number) (j : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) A W') z)) : (InGraphSpectrum (mkInnerProductSpace Z G m B Q q) (SumWith (mkInnerProductSpace Z G m B Q q) A W) z) :=
+  (l2_operator_orbit_spectrum em Z complete Points Simple Power (power_simple_integral em Z complete rpart ipart join p J v a) rpart ipart join p cc un uc (bump_products K (normedPower K a))
+    (power_l2_laws em Z complete rpart ipart join p J v a cc un uc) G m B Q R s V mV M T null b
+    (fn (k : Nat) (x : Points) => (x +_P (c k))) (fn (k : Nat) (x : Points) => (x +_P (-_P (c k))))
+    (fn (k : Nat) => ((power_translated em K complete J v a) (c k))) (fn (k : Nat) => ((power_translated em K complete J v a) (-_P (c k))))
+    (fn (k : Nat) (x : Points) => (translated_back K (normedPower K a) (c k) x)) (fn (k : Nat) (x : Points) => (back_translated K (normedPower K a) (c k) x))
+    V' t W jW W' jW' U jU U' jU' q n nq h ux A sA keeps z j) ;
 End ;
 End ;

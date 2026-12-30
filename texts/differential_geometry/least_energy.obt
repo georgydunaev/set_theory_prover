@@ -11,7 +11,7 @@
 # Idea. For a curve on [a, b] with the length L and the energy En, L^2 <= 2 (b - a) En, with equality only for constant speed (energy_equality). The shortest
 # geodesic between the end points, run over [a, b] with constant speed, has 2 (b - a) En = d^2. So a curve of least energy has L^2 <= d^2.
 # Compared with the notes: they need no completeness, as they run each curve with constant speed. Here a curve whose speed has zeros cannot be run so, and the
-# shortest geodesic is compared instead.
+# shortest geodesic is compared instead. Without completeness: least_with_corners.obt.
 # Premises: excluded middle, the supremum law, unique choice, and that E is like a space of finite dimension.
 use "shortest_geodesic.obt";
 
@@ -103,7 +103,7 @@ Schema joined_by_curve_of (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)
 
 # a curve on [0, 1] with the constant speed d, run over [a, b]
 Schema run_evenly (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (X V : Path K E) (moves : CurveMoves K E W X V 0 1)
-    (d : Scalar) (d0 : 0 <= d) (speed : (Forall (u : Scalar) (i : 0 <= u) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q)
+    (d : Scalar) (d0 : 0 <= d) (speed : (Forall (u : Scalar) (i : 0 <= u) (j : u <= 1) -> d * d = ((g (X u)) (V u)) (V u))) (p q : Vec E) (start : X 0 =_E p) (e : X 1 =_E q)
     (a b k' : Scalar) (k0 : 0 <= k') (one' : k' * (b - a) = 1) : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => k' * d) a b) (Both (c a =_E p) (c b =_E q))) :=
   proof
     have run : Both (IsCurve K E W g (fn (t : Scalar) => X (runTime K k' a t)) (fn (t : Scalar) => k' \Scaling_E V (runTime K k' a t)) (fn (u : Scalar) => k' * d) a b) (Both ((fn (t : Scalar) => X (runTime K k' a t)) a =_E p) ((fn (t : Scalar) => X (runTime K k' a t)) b =_E q)) by
@@ -117,7 +117,7 @@ Schema run_evenly (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : I
               (eq_trans Scalar (k' * d * (k' * d)) (k' * (k' * (d * d))) (k' * (k' * (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))))
                 (calc k' * d * (k' * d) = k' * (k' * (d * d)) by algebra)
                 (eq_map Scalar Scalar (z. k' * (k' * z)) (d * d) (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))
-                  ((speed (runTime K k' a u)) (run_time_start K k' a u k0 i))))
+                  (((speed (runTime K k' a u)) (run_time_start K k' a u k0 i)) (run_time_end K E k' a b u k0 one' j))))
               (eq_sym Scalar (((g (X (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u))) (k' \Scaling_E V (runTime K k' a u)))
                 (k' * (k' * (((g (X (runTime K k' a u))) (V (runTime K k' a u))) (V (runTime K k' a u)))))
                 (scaled_square K E W g m (X (runTime K k' a u)) (((fst moves) (runTime K k' a u)) (run_time_start K k' a u k0 i) (run_time_end K E k' a b u k0 one' j)) k' (V (runTime K k' a u)))))))
@@ -244,7 +244,7 @@ Schema geodesic_over (p : Vec E) (ip : W p) (q : Vec E) (v : Vec E) (d : Scalar)
     : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => r * d) a b) (Both (c a =_E p) (c b =_E q))) :=
   (exists_elim
     (V. z. (run_evenly K E W g (fst lc) (rayPath K E (fromPoint K E xp p) v) V (endless_unit_moves em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z)) d d0
-        (fn (u : Scalar) (i : 0 <= u) => (endless_same_speed em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z) p v (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v) (snd z) d dd u i))
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => (endless_same_speed em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (rayPath K E (fromPoint K E xp p) v) V (fst z) p v (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v) (snd z) d dd u i))
         p q (exponential_start em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl p ip v)
         (eq_trans (Vec E) ((rayPath K E (fromPoint K E xp p) v) 1) ((fromPoint K E xp p) v) q (eq_map (Vec E) (Vec E) (z. (fromPoint K E xp p) z) (1 \Scaling_E v) v (one_scaled K E v)) e)
         a b r r0 one'))

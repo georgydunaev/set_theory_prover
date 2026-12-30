@@ -302,9 +302,15 @@ functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
+functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
+functional_analysis/invariant_core | Invariant domains are cores
+functional_analysis/unitary_core | Cores of self-adjoint operators
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
+functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
+functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
@@ -315,6 +321,7 @@ functional_analysis/weak_topology | The weak topology of a normed space
 functional_analysis/minkowski | The Minkowski functional of a convex set
 functional_analysis/vector_topology | Topological vector spaces with a convex base
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
+functional_analysis/compact_separation | A compact and a closed convex set
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
 functional_analysis/nets | Nets and continuity
 functional_analysis/dual_pairs | Dual pairs of vector spaces
@@ -458,6 +465,7 @@ differential_geometry/angle_functions | The number pi in the sum of the angles
 differential_geometry/parallel_fields | Parallel fields and frames
 differential_geometry/field_variation | The variation of a curve in the direction of a field
 differential_geometry/cosine_smooth | Cosine and sine are smooth
+differential_geometry/conjugate_curvature | Conjugate points for constant curvature
 differential_geometry/short_variation | Variations of a shortest geodesic
 differential_geometry/index_form | The second variation of a shortest geodesic
 differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
@@ -481,6 +489,7 @@ differential_geometry/even_time | A time in which the speed is constant
 differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
 differential_geometry/taylor_second | Taylor's formula of the second order
 differential_geometry/normal_metric | The metric in normal coordinates
+differential_geometry/normal_rays | Normal coordinates of the exponential map
 differential_geometry/intermediate_value | The intermediate value theorem
 differential_geometry/turn_functions | Cosine and sine, and the hyperbolic functions
 differential_geometry/not_joined | Points that no geodesic joins
@@ -503,6 +512,7 @@ differential_geometry/endless_geodesics | Geodesics for all times
 differential_geometry/no_corner | A shortest curve has no corner
 differential_geometry/shortest_geodesic | A shortest geodesic between two points
 differential_geometry/least_energy | Curves of least energy
+differential_geometry/least_with_corners | Curves of least energy without completeness
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments

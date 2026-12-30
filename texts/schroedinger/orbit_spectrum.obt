@@ -12,7 +12,8 @@
 # [WHY] So no sequence is needed, and the theorem holds for nets of unitary operators too.
 # Proof: if s - S has a bounded inverse, then m |x|^2 <= |(s - S) x|^2 for some m > 0. This passes to U S W, and with m/2 to the limit T. A self-adjoint T with
 # such a bound has a bounded inverse of s - T (lower_bound_inverse in selfadjoint_spectrum.obt).
-# NOT formalised: that the translations of V_x converge to V_y as operators on L^2, the step from the spectrum of the semigroup to that of its generator, and part (2) on ergodic measures.
+# For the translations of V_x on L^2 see l2_orbit_spectrum.obt and, with the Laplacian, laplace_schroedinger.obt.
+# For the spectrum of A + V itself see operator_orbit_spectrum.obt. NOT formalised: part (2) on ergodic measures.
 # Premises: em (excluded middle), uc (unique choice, to make the inverse a function).
 use "strong_potentials.obt";
 use "../functional_analysis/selfadjoint_spectrum.obt";
@@ -92,35 +93,6 @@ Schema limit_lower_bound (T S : Operator E) (c : IsLimitOfMoved E T S) (s : Comp
     (fhalf_of_pos Reals m (fst k))
     (fn (x : Vec) => half_of_double_bound Reals m (sqnorm x) (sqnorm ((shiftOf E T s) x)) (limit_estimate E T S c s m k x))) ;
 
-# ---- real s: only 0 is orthogonal to the range of s - T ----
-
-# If s - conj(s) has the square 0, then (conj(s) - T) w = (s - T) w
-Schema real_shift_same (T : Operator E) (s : Complex) (e : imaginarySquare E s =_R 0_R) (w : Vec) : (shiftOf E T s) w = (shiftOf E T (conj s)) w :=
-  group_sub_zero (vectors E) ((shiftOf E T s) w) ((shiftOf E T (conj s)) w)
-    (eq_trans Vec ((shiftOf E T s) w - (shiftOf E T (conj s)) w) ((s -_C conj s) \Scaling w) 0
-      (calc (s w - T w) - (conj s \Scaling w - T w)
-        = s w + (-(conj s \Scaling w)) by algebra
-        = s w + (gneg C (conj s)) \Scaling w by sym group_hom_neg C (vectors E) (z. z \Scaling w) (a. b. scale_sum_of_scalars E a b w) (conj s)
-        = (s -_C conj s) \Scaling w by sym scale_sum_of_scalars E s (gneg C (conj s)) w)
-      (square_definite E ((s -_C conj s) \Scaling w)
-        (eq_trans Real (sqnorm ((s -_C conj s) \Scaling w)) (imaginarySquare E s *_R sqnorm w) 0_R (square_scale E (s -_C conj s) w)
-          (eq_trans Real (imaginarySquare E s *_R sqnorm w) (0_R *_R sqnorm w) 0_R (eq_map Real Real (z. z *_R sqnorm w) (imaginarySquare E s) 0_R e) (ring_zero_mul (ring Reals) (sqnorm w)))))) ;
-
-# w orthogonal to all (s - T) y gives (conj(s) - T) w = 0, so (s - T) w = 0, and w = 0 by the lower bound
-Schema real_no_perp (T : Operator E) (t : SelfAdjoint E T) (s : Complex) (e : imaginarySquare E s =_R 0_R) (m : Real) (k : HasLowerBound E (shiftOf E T s) m)
-    : RangeHasNoPerp E (shiftOf E T s) :=
-  (fn (w : Vec) (o : (Forall (y : Vec) -> inner w ((shiftOf E T s) y) =_C 0_C)) =>
-    square_definite E w (zero_of_multiple Reals m (sqnorm w) (fst k) (square_nonneg E w)
-      (fle_trans Reals (m *_R sqnorm w) (sqnorm ((shiftOf E T s) w)) 0_R ((snd k) w)
-        (fle_of_eq Reals (sqnorm ((shiftOf E T s) w)) 0_R
-          (eq_trans Real (sqnorm ((shiftOf E T s) w)) (sqnorm 0) 0_R
-            (eq_map Vec Real (z. sqnorm z) ((shiftOf E T s) w) 0
-              (eq_trans Vec ((shiftOf E T s) w) ((shiftOf E T (conj s)) w) 0 (real_shift_same E T s e w)
-                (ip_definite E ((shiftOf E T (conj s)) w)
-                  (eq_trans Complex (inner ((shiftOf E T (conj s)) w) ((shiftOf E T (conj s)) w)) (inner w ((shiftOf E T s) ((shiftOf E T (conj s)) w))) 0_C
-                    ((shift_adjoint E T T t s) w ((shiftOf E T (conj s)) w)) (o ((shiftOf E T (conj s)) w))))))
-            (square_zero E)))))) ;
-
 # a bounded inverse gives a lower bound: |x|^2 = |J A x|^2 <= (1 + d) |A x|^2
 Schema inverse_gives_bound (A : Operator E) (d : Real) (J : Operator E) (i : LinearInverse E A d J) : HasLowerBound E A (finv Reals (1_R +_R d)) :=
   (both (pos E (finv Reals (1_R +_R d))) (Forall (x : Vec) -> finv Reals (1_R +_R d) *_R sqnorm x <=_R sqnorm (A x))
@@ -139,7 +111,7 @@ Schema limit_in_resolvent (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (T : 
       (exists_intro (d. (Exists (S : Operator E) * LinearInverse E (shiftOf E T s) d S)) (finv Reals (fhalf Reals *_R finv Reals (1_R +_R d)))
         (lower_bound_inverse em E uc h (shiftOf E T s) (shift_linear E T l s) (shiftBound E b s) (shift_bounded E T b bT s) (fhalf Reals *_R finv Reals (1_R +_R d))
           (limit_lower_bound E T S c s (finv Reals (1_R +_R d)) (inverse_gives_bound E (shiftOf E S s) d J i))
-          (real_no_perp E T t s e (fhalf Reals *_R finv Reals (1_R +_R d)) (limit_lower_bound E T S c s (finv Reals (1_R +_R d)) (inverse_gives_bound E (shiftOf E S s) d J i)))))) a) r)
+          (real_shift_no_perp E T t s e (fhalf Reals *_R finv Reals (1_R +_R d)) (limit_lower_bound E T S c s (finv Reals (1_R +_R d)) (inverse_gives_bound E (shiftOf E S s) d J i)))))) a) r)
     (n. selfadjoint_resolvent em E uc h T l b bT t s n)
     (feq_or_ne Reals (imaginarySquare E s) 0_R)) ;
 

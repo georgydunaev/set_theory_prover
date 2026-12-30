@@ -22,7 +22,7 @@ Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 
 # For each x the line t -> t x is a geodesic for the times near 0.
-# Example: G = 0, the plane in Cartesian coordinates. The coordinates of the exponential map have this property too, which is not proved here.
+# Example: G = 0, the plane in Cartesian coordinates. The coordinates of the exponential map have this property too (normal_rays.obt).
 # Counterexample: G(x)(u, v) = u v on R: (t x)'' = 0, but - G(t x)(x, x) = - x^2 is not 0 for x = 1.
 abbrevFm RaysAreGeodesics (W : Sets (Vec E)) (G : ConnectionMap K E) :=
   (Forall (x : Vec E) -> (Exists (r : Scalar) * Both (0 < r) (IsGeodesic K E W (acceleration K E G) (fn (t : Scalar) => t \Scaling_E x) (fn (t : Scalar) => x) (-r) r))) ;

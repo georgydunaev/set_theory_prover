@@ -11,9 +11,9 @@ them. Numbers below are theirs. Differences from the notes stand in the heads of
 - **Geometry, on K^n or in charts**: 1.4.8 and 1.4.9 (an integral is replaced by the flow of a field at time 1), parallel
   transport and 2.5.4 to 2.5.6 also along curves over several charts, 2.5.8, 2.6.13, uniqueness of geodesics on a manifold
   (2.6.15), smooth Christoffel symbols of each metric and their law under a change of charts, the Lie bracket, curvature
-  (3.1.2, 3.1.4, 3.1.7, 3.1.8, 3.1.11, all of 3.3), Jacobi fields 3.4.1 to 3.4.15 and 3.4.18. For chapters 4 and 5 see
+  (3.1.2, 3.1.4, 3.1.7, 3.1.8, 3.1.11, all of 3.3), Jacobi fields 3.4.1 to 3.4.19. For chapters 4 and 5 see
   [geometry_chapters_4_5.md](geometry_chapters_4_5.md).
-- **Open in geometry**: derivations (1.4) on a manifold, the examples 3.4.17 and 3.4.19, the dimension 2n of the
+- **Open in geometry**: derivations (1.4) on a manifold, the dimension 2n of the
   space of Jacobi fields as a number.
 - **G's thesis** (#19): `texts/schroedinger/`. The folder is in no library outline and has no rows in
   `docs/reference/formalised.tsv`, because the thesis is no document of the site.
