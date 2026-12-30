@@ -20,6 +20,12 @@ Three things of the paper are avoided: satisfaction of coded formulas, ordinals 
    No ordinal and no ω₁ is used.
 7. **CH in L.** The proofs of points 5 and 6, with each quantifier restricted to L. A program writes them from the proofs (Lemma 2.1 of the paper, carried out for these proofs), and
    the type checker checks the result.
+8. **Tarski's axiom in L** (from ZF and `tarski`; no cardinals and no regularity as a notion). Let x ∈ L, let v be a level with x and ω in it, and u a universe with v ∈ u. Let l be the union of the levels in u.
+   - u contains each image of an element of u that is a subset of u (Cantor's diagonal), and the union of each element h of u: let j be an injection of u into ⋃h, and for r ∈ h let c(r) be the set of all s(r) with
+     j(s) ∈ r. Then r ↦ c(r) is an element s of u, so j(s) ∈ r for some r ∈ h, and c(r) ∈ c(r).
+   - So l ∉ u is a limit level, each h ∈ u with h ⊆ l is a subset of a level in l, and there are limit levels in l above each element of l.
+   - From V = L: a subset z of a limit level w is in a level that has an injection into w (the hull of w ∪ {z} and its collapse, as in point 6). In L this puts each z ∈ L with z ⊆ y ∈ l into l, because l has no
+     injection into an element of u. From this and point 6 the properties of a universe follow for l in L.
 
 ## Steps
 
