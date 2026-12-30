@@ -349,7 +349,7 @@ Schema plane_term (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : Sy
     (area_orthogonal K ((g (e zero)) (e zero)) ((g (e (succ i))) (e (succ i))) ((g (e zero)) (e (succ i)))
       ((g (e (succ i))) (e zero))
       ((((((snd (snd b)) zero) (below_first m)) (succ i)) (below_next i m l))
-        (fn (o : Id Nat zero (succ i)) => (next_not_zero i) (eq_sym Nat zero (succ i) o))))
+        (fn (o : Id Nat zero (succ i)) => (succ_not_zero i) (eq_sym Nat zero (succ i) o))))
     ((g (((C (e zero)) (e (succ i))) (e (succ i)))) (e zero))) ;
 Schema same_vectors_zero (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (C : (Pi (u v w : Vec E) -> Vec E)) (r : CurvatureRules K E g C) (x y z : Vec E) : (g (((C x) x) y)) z = 0 :=

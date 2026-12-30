@@ -23,11 +23,11 @@ abbrevFm InSpan (E : NormedSpace K) (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (x :
 
 End ;
 
-Schema zero_not_next (n : Nat) (e : (Id Nat 0 (succ n))) : False := ((next_not_zero n) (eq_sym Nat 0 (succ n) e)) ;
+Schema zero_not_next (n : Nat) (e : (Id Nat 0 (succ n))) : False := ((succ_not_zero n) (eq_sym Nat 0 (succ n) e)) ;
 Schema none_below (i : Nat) (l : (IndexBelow i 0)) : False :=
   (exists_elim (k. e. ((nat_rec (i. (Forall (e : (Id Nat 0 (beyond i k))) -> False)) (fn (e : (Id Nat 0 (beyond 0 k))) => (zero_not_next k e)) (i. r. (fn (e : (Id Nat 0 (beyond (succ i) k))) => (zero_not_next (beyond i k) e))) i) e)) l) ;
 Schema below_before (i : Nat) (n : Nat) (l : (IndexBelow (succ i) (succ n))) : (IndexBelow i n) :=
-  (exists_elim (k. e. (exists_intro (k. (Id Nat n (beyond i k))) k (eq_map Nat Nat (u. (numberBefore u)) (succ n) (succ (beyond i k)) e))) l) ;
+  (exists_elim (k. e. (exists_intro (k. (Id Nat n (beyond i k))) k (eq_map Nat Nat (u. (before u)) (succ n) (succ (beyond i k)) e))) l) ;
 
 # The sequence that begins with a and goes on with h: a, h(0), h(1), ...
 # Example: a = 7 and h the numbers 0, 1, 2, ...: 7, 0, 1, 2, ...

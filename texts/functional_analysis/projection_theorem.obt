@@ -178,17 +178,17 @@ open inner_signs E ;
 # x0 and y are vectors of E, d and e real numbers.
 # Example: in R^2, x0 = (0, 2), y = (0, 0), d = 4, e = 0.
 # Counterexample: the same with y = (1, 0), where the squared distance is 5.
-abbrevFm Within (x0 : Vec) (d e : Real) (y : Vec) := dsq E x0 y <=_R d +_R e ;
+abbrevFm WithinDistance (x0 : Vec) (d e : Real) (y : Vec) := dsq E x0 y <=_R d +_R e ;
 
 # |x0 - y|^2, |x0 - z|^2 <= d + e/4 and d <= |x0 - m|^2 give |z - y|^2 <= e
 Schema almost_nearest_near (x0 y z m : Vec) (i : m + m = y + z) (d e : Real) (l : d <=_R dsq E x0 m)
-    (h : Within E x0 d (quarter E e) y) (k : Within E x0 d (quarter E e) z) : dsq E z y <=_R e :=
+    (h : WithinDistance E x0 d (quarterReal E e) y) (k : WithinDistance E x0 d (quarterReal E e) z) : dsq E z y <=_R e :=
   (fquarter_sum Reals (dsq E z y) (dsq E x0 y -_R d) (dsq E x0 z -_R d) e
     (excess_estimate Reals (dsq E z y) (dsq E x0 m) (dsq E x0 y) (dsq E x0 z) d
       (median_identity E x0 y z m i)
       l)
-    (fsub_le_of_le_add Reals (dsq E x0 y) d (quarter E e) h)
-    (fsub_le_of_le_add Reals (dsq E x0 z) d (quarter E e) k)) ;
+    (fsub_le_of_le_add Reals (dsq E x0 y) d (quarterReal E e) h)
+    (fsub_le_of_le_add Reals (dsq E x0 z) d (quarterReal E e) k)) ;
 
 # ---- the nearest point ----
 # r is the squared distance of x0 from an element of A
@@ -207,7 +207,7 @@ abbrevFm IsDistance (A : Subset (vectors E)) (x0 : Vec) (d : Real) :=
 # For each e the points of A whose squared distance from x0 is at most d + e.
 # Example: in R^2, A = the first axis, x0 = (0, 2), d = 4: the points (y, 0) with y^2 <= e.
 abbrevTerm AlmostNearest (A : Subset (vectors E)) (x0 : Vec) (d : Real) : SubsetFamily E :=
-  (fn (e : Real) (y : Vec) => Both (A y) (Within E x0 d e y)) ;
+  (fn (e : Real) (y : Vec) => Both (A y) (WithinDistance E x0 d e y)) ;
 
 # The set A of vectors is not empty.
 # Example: each subspace, as it contains 0.
@@ -267,11 +267,11 @@ Schema almost_nearest_small (A : Subset (vectors E)) (g : HasMiddles E A) (x0 : 
   (fn (e : Real) (p : pos E e) =>
     (exists_intro
       (c. Both (pos E c) (SmallSet E ((AlmostNearest E A x0 d) c) e))
-      (quarter E e)
-      (both (pos E (quarter E e))
-        (SmallSet E ((AlmostNearest E A x0 d) (quarter E e)) e)
+      (quarterReal E e)
+      (both (pos E (quarterReal E e))
+        (SmallSet E ((AlmostNearest E A x0 d) (quarterReal E e)) e)
         (fquarter_pos Reals e p)
-        (fn (z y : Vec) (b : ((AlmostNearest E A x0 d) (quarter E e)) z) (a : ((AlmostNearest E A x0 d) (quarter E e)) y) =>
+        (fn (z y : Vec) (b : ((AlmostNearest E A x0 d) (quarterReal E e)) z) (a : ((AlmostNearest E A x0 d) (quarterReal E e)) y) =>
           (exists_elim
             (m. j. (almost_nearest_near E x0 y z m (snd j) d e
                 (((fst i) (dsq E x0 m))

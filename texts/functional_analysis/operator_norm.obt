@@ -14,12 +14,6 @@ open normed_signs K ;
 
 # ---- the definition ----
 
-# c > 0 and |T x| <= c |x| for all x
-# T is a map between the normed spaces E and F over the ordered field K, c a number of K.
-# Example: T x = 3 x on R with c = 3 or c = 5.
-# Counterexample: the same T with c = 2; T = 0 with c = 0, as c must be > 0.
-abbrevFm PositiveBound (T : Fun K E F) (c : Scalar) := Both (0 < c) (BoundedBy K E F T c) ;
-
 # b <= c for all these c
 # b is a number that is at most as large as each positive bound of T.
 # Example: for T x = 3 x on R, b = 3 and b = 1.

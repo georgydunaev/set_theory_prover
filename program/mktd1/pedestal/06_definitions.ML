@@ -169,6 +169,10 @@ struct
   (* The definitions, the newest one first, and the same entries by their names and by the symbols that they define.
      [WHY] SOUNDNESS: enter is the only function that writes here, and an entry is compared as before; the hash only says where to look.
      A symbol is entered first: if the program is interrupted in between, the symbol counts as defined and never gets a definition.
+     [WHY] SOUNDNESS (GitHub #317): enter tests that the name and the symbol are new, and holds a lock from the test to the last entry. When
+     only its callers tested this, two threads could both pass the test, and one symbol was defined as true and as false. So the test here is
+     the one that counts, also after a callback of the caller has made a definition. Threads are an addition of Poly/ML; Standard ML without
+     them needs no lock.
      [WHY] An index: every formula of a new definition asks for each of its symbols. With a list alone, the search was
      80% of the time of a proof on codes, which makes thousands of definitions (GitHub #38). *)
   type definition_index = (string * def_cert) list Array.array
@@ -178,20 +182,39 @@ struct
   val by_class_symbol : definition_index = Array.array (65536, [])
   fun index_slot (s: string) : int = CharVector.foldl (fn (c, h) => (h * 31 + Char.ord c) mod 65536) 0 s
   fun entries_at (index: definition_index) (s: string) = Array.sub (index, index_slot s)
-  fun enter (name: string, cert: def_cert) : unit =
+  local val lock = Thread.Mutex.mutex () in
+    fun alone (f: unit -> unit) : unit = ThreadLib.protect lock f ()  (* f must not call alone *)
+  end
+  (* the symbol that a certificate defines, with the index of its kind *)
+  fun symbol_entry (cert: def_cert) : (definition_index * string) option =
     let
-      fun add index key = Array.update (index, index_slot key, (name, cert) :: entries_at index key)
-      fun add_class (EInject (HC (CpSymbol (sym, _, _)))) = add by_class_symbol sym
-        | add_class _ = raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
+      fun operator (EInject (HC (CpSymbol (sym, _, _)))) = SOME (by_class_symbol, sym)
+        | operator _ = raise PedestalDefinitionError ("Definition '" ^ #name cert ^ "' defines no symbol.")
     in
-      (case #kind cert of
-           PredDef {lhs = EInject (HP (TpSymbol (sym, _, _))), ...} => add by_pred_symbol sym
-         | PredDef _ => raise PedestalDefinitionError ("Definition '" ^ name ^ "' defines no symbol.")
-         | ClassDef {lhs, ...} => add_class lhs
-         | MembershipClassDef {lhs_class, ...} => add_class lhs_class
-         | GeneralDef _ => ());
-      add by_name name;
-      registry := (name, cert) :: !registry
+      case #kind cert of
+          PredDef {lhs = EInject (HP (TpSymbol (sym, _, _))), ...} => SOME (by_pred_symbol, sym)
+        | PredDef _ => raise PedestalDefinitionError ("Definition '" ^ #name cert ^ "' defines no symbol.")
+        | ClassDef {lhs, ...} => operator lhs
+        | MembershipClassDef {lhs_class, ...} => operator lhs_class
+        | GeneralDef _ => NONE
+    end
+  (* alias: only the name is new; the certificate defines the symbol of an earlier one, in the same way *)
+  fun enter {alias: bool} (name: string, cert: def_cert) : unit =
+    let
+      val symbol = symbol_entry cert
+      fun add (index, key) = Array.update (index, index_slot key, (name, cert) :: entries_at index key)
+      fun taken (index, key) = List.exists (fn (_, c) => symbol_entry c = symbol) (entries_at index key)
+    in
+      alone (fn () =>
+        (if List.exists (fn (n, _) => n = name) (entries_at by_name name)
+         then raise PedestalDefinitionError ("Symbol/definition '" ^ name ^ "' is already registered.") else ();
+         case symbol of
+             NONE => ()
+           | SOME s => if taken s andalso not alias
+                       then raise PedestalDefinitionError ("The symbol '" ^ #2 s ^ "' of '" ^ name ^ "' is already defined.")
+                       else add s;
+         add (by_name, name);
+         registry := (name, cert) :: !registry))
     end
 
   datatype binder_rhs = BinderFormula of Truth.Expression | BinderClass of Class.Expression
@@ -919,9 +942,6 @@ struct
         else ()
       val _ = validate_pred_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
-      (* [WHY] A registration callback can re-enter the store. Recheck freshness
-         after the last caller function, before admitting its sampled syntax. *)
-      val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
           raise PedestalDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/FFI/IFV).")
@@ -930,15 +950,12 @@ struct
       val rhs_fvs = free_vars_truth [] rhs_expr
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
       val _ = defined_truth (undefined_symbol name) rhs_expr
-      val _ = if is_pred_head_registered lhs_expr then
-        raise PedestalDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
-        else ()
       val cert : def_cert = {
         name = name,
         unchecked_assumption = NONE,
         kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = enter (name, cert)
+      val _ = enter {alias = false} (name, cert)
     in
       cert
     end
@@ -955,9 +972,6 @@ struct
         else ()
       val _ = validate_class_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
-      (* [WHY] A registration callback can re-enter the store. Recheck freshness
-         after the last caller function, before admitting its sampled syntax. *)
-      val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
           raise PedestalDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/FFI/IFV).")
@@ -966,15 +980,12 @@ struct
       val rhs_fvs = free_vars_class [] rhs_expr
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
       val _ = defined_class_side (undefined_symbol name) rhs_expr
-      val _ = if is_class_head_registered lhs_expr then
-        raise PedestalDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
-        else ()
       val cert : def_cert = {
         name = name,
         unchecked_assumption = NONE,
         kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
-      val _ = enter (name, cert)
+      val _ = enter {alias = false} (name, cert)
     in
       cert
     end
@@ -993,7 +1004,6 @@ struct
         else ()
       val _ = validate_class_lhs_head name lhs_c
       val rhs_expr = rhs param_terms elem_term extra_bound
-      val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
           raise PedestalDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/FFI/IFV).")
@@ -1022,9 +1032,6 @@ struct
       val rhs_fvs = free_vars_truth [] rhs_expr
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn w => w <> TyVariable_id (elem_v, TClass)) rhs_fvs)
       val _ = defined_truth (undefined_symbol name) rhs_expr
-      val _ = if is_class_head_registered lhs_c then
-        raise PedestalDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
-        else ()
       val cert : def_cert = {
         name = name,
         unchecked_assumption = NONE,
@@ -1036,7 +1043,7 @@ struct
           rhs = rhs_expr
         }
       }
-      val _ = enter (name, cert)
+      val _ = enter {alias = false} (name, cert)
     in
       cert
     end
@@ -1068,7 +1075,6 @@ struct
       val _ = validate_name_and_vars name bound_vars
       val b_vars = List.map lvar_to_var bound_vars
       val fm = body bound_vars
-      val _ = validate_name_and_vars name bound_vars
       (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
          bound_vars as bound accepted a body in which a listed variable was never bound *)
       val fvs = free_vars_truth [] fm
@@ -1081,7 +1087,7 @@ struct
         unchecked_assumption = SOME name,
         kind = GeneralDef {bound_vars = bound_vars, body = body}
       }
-      val _ = enter (name, cert)
+      val _ = enter {alias = false} (name, cert)
     in
       cert
     end
@@ -1106,8 +1112,8 @@ struct
          through multiple aliases; a new display name is not a checked proof. *)
       val cert : def_cert = {name = alias_name, kind = #kind c,
                             unchecked_assumption = #unchecked_assumption c}
-      val _ = enter (alias_name, cert)
-      val _ = alias_names := (alias_name, canonical_name (#name c)) :: !alias_names
+      val _ = enter {alias = true} (alias_name, cert)
+      val _ = alone (fn () => alias_names := (alias_name, canonical_name (#name c)) :: !alias_names)
     in
       cert
     end
@@ -1483,9 +1489,10 @@ struct
           BinderFormula f => free_vars_truth [] (itruth f)
         | BinderClass c => free_vars_class [] (iclass c)
       val _ = if List.null inst_free then () else err "the body occurs outside a binder of the bound variable"
-      val _ = if is_binder_definition name orelse is_binder_symbol symbol then err "the name was registered by a callback" else ()
       val cert : binder_cert = {name = name, symbol = symbol, var = var, body_var = body_var, aux_bound = aux_bound, rhs = rhs}
-      val _ = binder_registry := (!binder_registry) @ [(name, cert)]
+      val _ = alone (fn () =>
+        if is_binder_definition name orelse is_registered name orelse is_binder_symbol symbol then err "the name or the symbol is already defined"
+        else binder_registry := (!binder_registry) @ [(name, cert)])
     in cert end
 
   fun new_formula_binder_definition {name, symbol, var, body_var, aux_bound, rhs} =

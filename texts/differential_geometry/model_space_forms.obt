@@ -52,7 +52,7 @@ open normed_signs K ;
 
 # The point c x + s u that one reaches from x in the direction u; here u stands for the tangent vector (-kap u_0, u_1), and c and s are the generalised
 # cosine and sine of the length.
-# Example: kap = 1, x = (1, (0, 0)) and u = (0, (1, 0)): it is (c, (s, 0)). With c = 0 and s = 1, a quarter of a great circle, it is (0, (1, 0)).
+# Example: kap = 1, x = (1, (0, 0)) and u = (0, (1, 0)): it is (c, (s, 0)). With c = 0 and s = 1, a fquarter of a great circle, it is (0, (1, 0)).
 abbrevTerm movedTo (F : NormedSpace K) (kap c s : Scalar) (x u : PairOf K (fieldNormed K) F)
     : PairOf K (fieldNormed K) F :=
   vpair K (fieldNormed K) F (c * fst x - kap * (s * fst u)) (c \Scaling_F snd x +_F s \Scaling_F snd u) ;

@@ -147,7 +147,7 @@ written once, `program/shared/libs/system_names.ML`.
 
 **MKTD1A and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 global choice and Tarski's axiom of universes. The core includes its definition mechanisms, so also
-definitions such as the Dunaev pair (section 7; decision `mktd1/core`). To the core the project adds **extensions**: new
+definitions such as the Dunaev pair (section 7; decisions `mktd1/core` and `mktd3/core`). To the core the project adds **extensions**: new
 principles of its own, listed and classified in `docs/reference/extensions.txt`. The letters recall Morse, Kelley, Tarski and Dunaev.
 Use MKTD1A or MKTD3 for the relevant system, and name both when a statement applies to both.
 The systems share a mathematical domain and differ in their primitive judgment.

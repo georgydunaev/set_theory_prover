@@ -41,7 +41,7 @@ Schema second_slot_scaled (Z : NormedSpace K) (s : Scalar)
     (eq_sym (Vec Z)
       (s \Scaling_Z fst (vpair K Z (fieldNormed K) 0_Z 1))
       0_Z
-      (linear_zero K Z Z (homothety K Z s) (homothety_linear K Z s)))
+      (linear_zero K Z Z (multiplyBy K Z s) (homothety_linear K Z s)))
     (eq_sym Scalar (s * 1) s (ring_one_right Ring s))) ;
 Schema solve_right (a t c r : Scalar) (e : c * r = 1) : a + (t - a) * r * c = t :=
   calc a + (t - a) * r * c
@@ -648,10 +648,6 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# The map x to (x, q) from H to H x Y: the slice at the height q.
-# Example: H = Y = R and q = 2: x to (x, 2).
-abbrevTerm sliceAt (H Y : NormedSpace K) (q : Vec Y) : Fun K H (normedProduct K H Y) :=
-  pairMap K H H Y (identityMap K H) (constantMap K H Y q) ;
 Schema identity_continuous_at (H : NormedSpace K) (x : Vec H) : NormContinuousAt K H H (identityMap K H) x :=
   (fn (e : Scalar) (h : 0 < e) =>
     (exists_intro
@@ -662,17 +658,17 @@ Schema identity_continuous_at (H : NormedSpace K) (x : Vec H) : NormContinuousAt
         h
         (fn (y : Vec H) (j : |y -_H x|_H < e) => j)))) ;
 Schema slice_continuous (H Y : NormedSpace K) (q : Vec Y)
-    : IsContinuousMap K H (normedProduct K H Y) (sliceAt K H Y q) :=
+    : IsContinuousMap K H (normedProduct K H Y) (withSecondPoint K H Y q) :=
   (fn (x : Vec H) =>
     (pair_continuous K H H Y (identityMap K H) (constantMap K H Y q) x (identity_continuous_at K H x)
       ((constant_continuous K H Y q) x))) ;
 Schema slice_smooth (H Y : NormedSpace K) (q : Vec Y) (Q : Sets (Vec H))
-    : IsSmooth K H (normedProduct K H Y) Q (sliceAt K H Y q) :=
+    : IsSmooth K H (normedProduct K H Y) Q (withSecondPoint K H Y q) :=
   (smooth_pair K H H Y Q (identityMap K H) (constantMap K H Y q)
     (smooth_linear K H H Q (identityMap K H) (identity_bounded_linear K H))
     (smooth_constant K H Y Q q)) ;
 Schema slice_field (H Y : NormedSpace K) (q : Vec Y) (Q : Sets (Vec H))
-    : IsDerivativeField K H (normedProduct K H Y) Q (sliceAt K H Y q) (fn (x : Vec H) => onFirstSlot K H Y) :=
+    : IsDerivativeField K H (normedProduct K H Y) Q (withSecondPoint K H Y q) (fn (x : Vec H) => onFirstSlot K H Y) :=
   (pair_field K H H Y Q (identityMap K H) (constantMap K H Y q) (fn (x : Vec H) => identityMap K H)
     (fn (x : Vec H) => zeroMap K H Y)
     (fn (x : Vec H) (i : Q x) =>
@@ -686,27 +682,27 @@ Schema level_slice_open (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E 
     (pi : Fun K E H) (V : Sets (PairOf K H Y)) (g : Fun K (normedProduct K H Y) E)
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
-    (q : Vec Y) : IsNormOpen K H (fn (x : Vec H) => V ((sliceAt K H Y q) x)) :=
-  (preimage_is_open K H (normedProduct K H Y) (sliceAt K H Y q) (slice_continuous K H Y q) V
+    (q : Vec Y) : IsNormOpen K H (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) :=
+  (preimage_is_open K H (normedProduct K H Y) (withSecondPoint K H Y q) (slice_continuous K H Y q) V
     (snd (fst (fst rg)))) ;
 Schema slice_inverse_smooth (H E Y : NormedSpace K) (hH : FiniteLike K H) (hY : FiniteLike K Y) (U : Sets (Vec E))
     (F : Fun K E Y) (P : MapField K E E Y) (pi : Fun K E H) (V : Sets (PairOf K H Y))
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (sg : IsSmooth K (normedProduct K H Y) E V g) (q : Vec Y)
-    : IsSmooth K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) :=
+    : IsSmooth K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) :=
   (fn (n : Nat) =>
     (class_compose K H (normedProduct K H Y) E
-      (fn (x : Vec H) => V ((sliceAt K H Y q) x))
+      (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
       V
-      (((((snd (snd (finite_like_product K H Y hH hY))) H) E) (fn (x : Vec H) => V ((sliceAt K H Y q) x)))
+      (((((snd (snd (finite_like_product K H Y hH hY))) H) E) (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)))
         (level_slice_open K H E Y U F P pi V g I rg q))
       n
       g
-      (sliceAt K H Y q)
-      (fn (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) => i)
+      (withSecondPoint K H Y q)
+      (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) => i)
       (sg n)
-      ((slice_smooth K H Y q (fn (x : Vec H) => V ((sliceAt K H Y q) x))) n))) ;
+      ((slice_smooth K H Y q (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))) n))) ;
 Schema slice_chain (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y)
     (pi : Fun K E H) (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (g : Fun K H E) (x : Vec H)
     (j : U (g x)) (d : Fun K H E) (dg : Both (IsDerivative K H E g x d) (Bounded K H E d))
@@ -727,51 +723,51 @@ Schema slice_same (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P 
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y)
-    : SameOn K H (normedProduct K H Y) (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q))) (sliceAt K H Y q) :=
-  (fn (y : Vec H) (j : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) y) =>
-    snd (((fst (snd (fst rg))) ((sliceAt K H Y q) y)) j)) ;
+    : SameOn K H (normedProduct K H Y) (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (withSecondPoint K H Y q) :=
+  (fn (y : Vec H) (j : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) y) =>
+    snd (((fst (snd (fst rg))) ((withSecondPoint K H Y q) y)) j)) ;
 Schema slice_rate (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y) (pi : Fun K E H)
     (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (V : Sets (PairOf K H Y))
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D)
-    (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (u : Vec H)
-    : Id (PairOf K H Y) (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) ((D x) u)) (vpair K H Y u 0_Y) :=
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H)
+    : Id (PairOf K H Y) (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) ((D x) u)) (vpair K H Y u 0_Y) :=
   (same_rate K H (normedProduct K H Y)
-    (fn (x : Vec H) => V ((sliceAt K H Y q) x))
+    (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))
     (level_slice_open K H E Y U F P pi V g I rg q)
     (mapAfter K H E (normedProduct K H Y) (pairMap K E H Y pi F)
-      (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)))
-    (sliceAt K H Y q)
+      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)))
+    (withSecondPoint K H Y q)
     (slice_same K H E Y U F P pi V g I rg q)
     x
     i
     (mapAfter K H E (normedProduct K H Y)
       ((pairField K E H Y (fn (x : Vec E) => pi) P)
-        ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x))
+        ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
       (D x))
     (onFirstSlot K H Y)
     (slice_chain K H E Y U F P pi b dF
-      (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q))
+      (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))
       x
-      (fst (((fst (snd (fst rg))) ((sliceAt K H Y q) x)) i))
+      (fst (((fst (snd (fst rg))) ((withSecondPoint K H Y q) x)) i))
       (D x)
       ((d x) i))
-    (fst (((slice_field K H Y q (fn (x : Vec H) => V ((sliceAt K H Y q) x))) x) i))
+    (fst (((slice_field K H Y q (fn (x : Vec H) => V ((withSecondPoint K H Y q) x))) x) i))
     u) ;
 Schema slice_immersed (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y)
     (pi : Fun K E H) (b : BoundedLinear K E H pi) (dF : IsDerivativeField K E Y U F P) (V : Sets (PairOf K H Y))
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D)
-    (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) : u =_H 0_H :=
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) : u =_H 0_H :=
   calc u
-    =_H fst (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) ((D x) u))
+    =_H fst (((pairField K E H Y (fn (x : Vec E) => pi) P) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) ((D x) u))
         by sym (eq_map (PairOf K H Y) (Vec H) (a. fst a)
           (((pairField K E H Y (fn (x : Vec E) => pi) P)
-             ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x))
+             ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
             ((D x) u))
           (vpair K H Y u 0_Y)
           (slice_rate K H E Y U F P pi b dF V g I rg q D d x i u))
@@ -783,40 +779,40 @@ Schema slice_kernel (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D)
-    (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (z : Vec E)
-    (l : (P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z =_Y 0_Y) : (D x) (pi z) =_E z :=
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E)
+    (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) : (D x) (pi z) =_E z :=
   calc (D x) (pi z)
-    =_E (I ((sliceAt K H Y q) x)) (((pairField K E H Y (fn (x : Vec E) => pi) P) (g ((sliceAt K H Y q) x))) ((D x) (pi z)))
-        by sym (snd (((snd (snd (snd rg))) ((sliceAt K H Y q) x)) i)) ((D x) (pi z))
-    =_E (I ((sliceAt K H Y q) x)) (vpair K H Y (pi z) ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z))
+    =_E (I ((withSecondPoint K H Y q) x)) (((pairField K E H Y (fn (x : Vec E) => pi) P) (g ((withSecondPoint K H Y q) x))) ((D x) (pi z)))
+        by sym (snd (((snd (snd (snd rg))) ((withSecondPoint K H Y q) x)) i)) ((D x) (pi z))
+    =_E (I ((withSecondPoint K H Y q) x)) (vpair K H Y (pi z) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z))
         by (eq_trans (Vec (normedProduct K H Y))
-          (((pairField K E H Y (fn (x : Vec E) => pi) P) (g ((sliceAt K H Y q) x))) ((D x) (pi z)))
+          (((pairField K E H Y (fn (x : Vec E) => pi) P) (g ((withSecondPoint K H Y q) x))) ((D x) (pi z)))
           (vpair K H Y (pi z) 0_Y)
-          (vpair K H Y (pi z) ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z))
+          (vpair K H Y (pi z) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z))
           (slice_rate K H E Y U F P pi b dF V g I rg q D d x i (pi z))
           (eq_map (Vec Y) (PairOf K H Y) (a. vpair K H Y (pi z) a) 0_Y
-            ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z)
-            (eq_sym (Vec Y) ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z) 0_Y l)))
+            ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z)
+            (eq_sym (Vec Y) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z) 0_Y l)))
         in Vec (normedProduct K H Y)
     =_E z
-        by (snd (((snd (snd (snd rg))) ((sliceAt K H Y q) x)) i)) z ;
+        by (snd (((snd (snd (snd rg))) ((withSecondPoint K H Y q) x)) i)) z ;
 Schema slice_covers (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) (P : MapField K E E Y)
     (pi : Fun K E H) (V : Sets (PairOf K H Y)) (g : Fun K (normedProduct K H Y) E)
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (z : Vec E) (j : U z) (l : F z =_Y q)
-    : (Exists (x : Vec H) * Both ((fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x =_E z)) :=
+    : (Exists (x : Vec H) * Both ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z)) :=
   (exists_intro
     (x. (Both
-        ((fn (x : Vec H) => V ((sliceAt K H Y q) x)) x)
-        ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x =_E z)))
+        ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
+        ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x =_E z)))
     (pi z)
     (both
-      ((fn (x : Vec H) => V ((sliceAt K H Y q) x)) (pi z))
-      ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) (pi z) =_E z)
+      ((fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (pi z))
+      ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (pi z) =_E z)
       (transport (Vec Y) (a. V (vpair K H Y (pi z) a)) (F z) q l (fst (((snd (snd (fst rg))) z) j)))
-      (calc (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) (pi z)
+      (calc (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (pi z)
         =_E g (vpair K H Y (pi z) (F z))
             by (eq_map (Vec Y) (Vec E) (a. g (vpair K H Y (pi z) a)) ((constantMap K H Y q) (pi z)) (F z)
               (eq_sym (Vec Y) (F z) ((constantMap K H Y q) (pi z)) l))
@@ -825,21 +821,21 @@ Schema slice_on_level (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y)
     (pi : Fun K E H) (V : Sets (PairOf K H Y)) (g : Fun K (normedProduct K H Y) E)
     (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
-    (q : Vec Y) (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x)
-    : Both (U ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) (F ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x) =_Y q) :=
+    (q : Vec Y) (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x)
+    : Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q) :=
   (both
-    (U ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x))
-    (F ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x) =_Y q)
-    (fst (((fst (snd (fst rg))) ((sliceAt K H Y q) x)) i))
+    (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x))
+    (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) =_Y q)
+    (fst (((fst (snd (fst rg))) ((withSecondPoint K H Y q) x)) i))
     (eq_map (PairOf K H Y) (Vec Y) (a. snd a)
-      ((pairMap K E H Y pi F) (g ((sliceAt K H Y q) x)))
-      ((sliceAt K H Y q) x)
-      (snd (((fst (snd (fst rg))) ((sliceAt K H Y q) x)) i)))) ;
+      ((pairMap K E H Y pi F) (g ((withSecondPoint K H Y q) x)))
+      ((withSecondPoint K H Y q) x)
+      (snd (((fst (snd (fst rg))) ((withSecondPoint K H Y q) x)) i)))) ;
 
 End ;
 
-Schema slice_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD)) : (IsPatch K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD) :=
-  (both (Both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x)))) (IsNormOpen K E W)) (Both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD)) (both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x)))) (IsNormOpen K E W) (level_slice_open K H E Y U F P pi V g I rg q) o) (both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) => ((in ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) (fst (slice_on_level K H E Y U F P pi V g I rg q x i))))) t)) ;
+Schema slice_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) : (IsPatch K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) :=
+  (both (Both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x)))) (IsNormOpen K E W)) (Both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) (both (IsNormOpen K H (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x)))) (IsNormOpen K E W) (level_slice_open K H E Y U F P pi V g I rg q) o) (both (MapsInto K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q))) (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) => ((in ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (fst (slice_on_level K H E Y U F P pi V g I rg q x i))))) t)) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -849,23 +845,23 @@ Schema slice_tangent (H E Y : NormedSpace K) (U : Sets (Vec E)) (F : Fun K E Y) 
     (g : Fun K (normedProduct K H Y) E) (I : MapField K (normedProduct K H Y) (normedProduct K H Y) E)
     (rg : RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : Vec E) => pi) P) I)
     (q : Vec Y) (D : MapField K H H E)
-    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D)
-    : Both (Immersed K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) D) (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z =_Y 0_Y) -> (Exists (u : Vec H) * (D x) u =_E z)) :=
+    (d : IsDerivativeField K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D)
+    : Both (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D) (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) -> (Exists (u : Vec H) * (D x) u =_E z)) :=
   (both
-    (Immersed K H E (fn (x : Vec H) => V ((sliceAt K H Y q) x)) D)
-    (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z =_Y 0_Y) ->
+    (Immersed K H E (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) D)
+    (Forall (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) ->
       (Exists (u : Vec H) * (D x) u =_E z))
-    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) =>
+    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (u : Vec H) (z : (D x) u =_E 0_E) =>
       slice_immersed K H E Y U F P pi b dF V g I rg q D d x i u z)
-    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((sliceAt K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z =_Y 0_Y) =>
+    (fn (x : Vec H) (i : (fn (x : Vec H) => V ((withSecondPoint K H Y q) x)) x) (z : Vec E) (l : (P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z =_Y 0_Y) =>
       exists_intro (u. (D x) u =_E z) (pi z) (slice_kernel K H E Y U F P pi b dF V g I rg q D d x i z l))) ;
 
 End ;
 
-Schema slice_is_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (b : (BoundedLinear K E H pi)) (dF : (IsDerivativeField K E Y U F P)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD)) : (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD F P q) :=
-  (both (IsPatch K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD) (Both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z)))))))) (slice_patch K H E Y W o U in F P pi V g I rg q D DD t) (both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z))))))) (both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) x) z)))))) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) x)) => (slice_on_level K H E Y U F P pi V g I rg q x i))) (fn (z : (el (vecs E))) => (fn (j : (U z)) => (fn (l : (Id (el (vecs Y)) (F z) q)) => (slice_covers K H E Y U F P pi V g I rg q z j l))))) (slice_tangent K H E Y U F P pi b dF V g I rg q D (fst (fst (snd t)))))) ;
+Schema slice_is_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (b : (BoundedLinear K E H pi)) (dF : (IsDerivativeField K E Y U F P)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (q : (el (vecs Y))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD)) : (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q) :=
+  (both (IsPatch K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD) (Both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z)))))))) (slice_patch K H E Y W o U in F P pi V g I rg q D DD t) (both (Both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z))))))) (Both (Immersed K H E (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) D) (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Forall (z : (el (vecs E))) -> (Forall (l : (Id (el (vecs Y)) ((P ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) z) (gzero (vecs Y)))) -> (Exists (u : (el (vecs H))) * (Id (el (vecs E)) ((D x) u) z))))))) (both (Forall (x : (el (vecs H))) -> (Forall (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) -> (Both (U ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) (Id (el (vecs Y)) (F ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x)) q)))) (Forall (z : (el (vecs E))) -> (Forall (i : (U z)) -> (Forall (l : (Id (el (vecs Y)) (F z) q)) -> (Exists (x : (el (vecs H))) * (Both ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x) (Id (el (vecs E)) ((mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) x) z)))))) (fn (x : (el (vecs H))) => (fn (i : ((fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) x)) => (slice_on_level K H E Y U F P pi V g I rg q x i))) (fn (z : (el (vecs E))) => (fn (j : (U z)) => (fn (l : (Id (el (vecs Y)) (F z) q)) => (slice_covers K H E Y U F P pi V g I rg q z j l))))) (slice_tangent K H E Y U F P pi b dF V g I rg q D (fst (fst (snd t)))))) ;
 Schema slice_gives_patch (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Y : (NormedSpace K)) (hH : (FiniteLike K H)) (hY : (FiniteLike K Y)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (U : (Sets (el (vecs E)))) (in : (Within (el (vecs E)) U W)) (F : (Fun K E Y)) (P : (MapField K E E Y)) (pi : (Fun K E H)) (b : (BoundedLinear K E H pi)) (dF : (IsDerivativeField K E Y U F P)) (V : (Sets (PairOf K H Y))) (g : (Fun K (normedProduct K H Y) E)) (I : (MapField K (normedProduct K H Y) (normedProduct K H Y) E)) (rg : (RegularInverse K E (normedProduct K H Y) U V (pairMap K E H Y pi F) g (pairField K E H Y (fn (x : (el (vecs E))) => pi) P) I)) (sg : (IsSmooth K (normedProduct K H Y) E V g)) (q : (el (vecs Y))) : (Exists (Q : (Sets (el (vecs H)))) * (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y Q W U f D DD F P q))))) :=
-  (exists_elim (D. h1. (exists_elim (DD. t. (exists_intro (Q. (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y Q W U f D DD F P q))))) (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (exists_intro (f. (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W U f D DD F P q)))) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) (exists_intro (D. (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD F P q))) D (exists_intro (DD. (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) D DD F P q)) DD (slice_is_patch K H E Y W o U in F P pi b dF V g I rg q D DD t)))))) h1)) (twice_exists K H E hH (fn (x : (el (vecs H))) => (V ((sliceAt K H Y q) x))) (level_slice_open K H E Y U F P pi V g I rg q) (mapAfter K H (normedProduct K H Y) E g (sliceAt K H Y q)) (slice_inverse_smooth K H E Y hH hY U F P pi V g I rg sg q))) ;
+  (exists_elim (D. h1. (exists_elim (DD. t. (exists_intro (Q. (Exists (f : (Fun K H E)) * (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y Q W U f D DD F P q))))) (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (exists_intro (f. (Exists (D : (MapField K H H E)) * (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U f D DD F P q)))) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (exists_intro (D. (Exists (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) * (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q))) D (exists_intro (DD. (IsLevelPatch K H E Y (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) W U (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) D DD F P q)) DD (slice_is_patch K H E Y W o U in F P pi b dF V g I rg q D DD t)))))) h1)) (twice_exists K H E hH (fn (x : (el (vecs H))) => (V ((withSecondPoint K H Y q) x))) (level_slice_open K H E Y U F P pi V g I rg q) (mapAfter K H (normedProduct K H Y) E g (withSecondPoint K H Y q)) (slice_inverse_smooth K H E Y hH hY U F P pi V g I rg sg q))) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;

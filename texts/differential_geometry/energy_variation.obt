@@ -118,9 +118,9 @@ open normed_signs K ;
 # ---- the derivative of the energy ----
 Schema scale_slope (c : Scalar) (f : Path K (fieldNormed K)) (t a : Scalar) (h : HasSlopeAt K (fieldNormed K) f t a)
     : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => c * f r) t (c * a) :=
-  (slope_through K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) c) f t
-    (homothety K (fieldNormed K) c)
-    (map_derivative_linear K (fieldNormed K) (fieldNormed K) (homothety K (fieldNormed K) c)
+  (slope_through K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) c) f t
+    (multiplyBy K (fieldNormed K) c)
+    (map_derivative_linear K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) c)
       (homothety_linear K (fieldNormed K) c)
       (f t))
     (homothety_bounded K (fieldNormed K) c)

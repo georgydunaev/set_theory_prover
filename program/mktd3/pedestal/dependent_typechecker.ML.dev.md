@@ -72,7 +72,7 @@ it while accepting the alpha-renamed term's correct type.
 
 Definition instantiation in `dependent_definitions.ML` is simultaneous: internal `%0`, `%1`, ...
 placeholders are renamed to fresh temporary variables before inserting arguments. Those
-strings are legal in user-created ASTs and cannot be treated as reserved names. Slice r
+strings are legal in ASTs built by a program (a theory file cannot write them) and cannot be treated as reserved names. Slice r
 checks permutations, capture avoidance, membership candidates, and an arbitrary-subset
 proof that sequential substitution incorrectly accepted.
 
@@ -84,6 +84,17 @@ The singleton inclusion and intersection inclusion statements retain their
 wording; their proofs extract or construct the guard. Slice s rejects the old all-classes-set
 proof and checks both guarded introductions and rejection of unguarded conditions. No
 postulate was added to perform these repairs.
+
+The guard of membership definitions (`membershipGuardViolation`) compares names, so it reads the body with its binders
+apart (`bindersApart`): no two binders share a name, and none has the name of the member. A new clause of `properClassFalse` needs no
+test of names of its own. Before, a variable `%0` bound by a Sigma counted as the member `%0`, and Russell's class of all classes was
+accepted (GitHub #316; slice s keeps the proof of `False`).
+
+## Threads
+
+The table of definitions, the names declared and the types that definitions use are the only state of the type checker. A name is tested and
+entered in one step (`alone`), and a check that saw two states of the table is done again (`withOneTable`), so every public entry that reads the
+table must go through `withOneTable`, and every new writer through `alone`. GitHub #317; slice as.
 
 ## Numeric syntax/model boundary (2026-12-03)
 
