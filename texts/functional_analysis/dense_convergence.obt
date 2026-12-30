@@ -16,11 +16,6 @@ use "banach_steinhaus.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# U is a set of vectors of E, given as a property; it is dense.
-# Example: the rational numbers in R.
-# Counterexample: the integers in R, for w = 1/2 and e = 1/4.
-abbrevFm MeetsEachBall (E : NormedSpace K) (U : (Pi (x : Vec E) -> prop)) :=
-  (Forall (w : Vec E) (e : Scalar) (p : 0 < e) -> (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))) ;
 Schema values_near (E F : NormedSpace K) (T : OperatorSequence K E F) (l : AllLinearOperators K E F T) (C : Scalar)
     (C0 : 0 <= C) (b : (Forall (n : Nat) -> BoundedBy K E F (T n) C)) (e t : Scalar) (h : C * t <= e) (n : Nat)
     (x u : Vec E) (g : IsNear K E t x u) : IsNear K F e ((T n) x) ((T n) u) :=

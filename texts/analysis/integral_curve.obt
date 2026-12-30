@@ -460,28 +460,25 @@ Schema apart_pos (E : NormedSpace K) (x y : Vec E) (n : x ≠_E y) : 0 < |x -_E 
     (h. h)
     (fzero_or_pos K (|x -_E y|_E) (norm_nonneg K E (x -_E y)))) ;
 
-# The number c/4.
-# Example: c = 1: 1/4.
-abbrevTerm quarter (c : Scalar) : Scalar := half * (half * c) ;
-Schema quarters_below (c : Scalar) (p : 0 < c) : quarter K c + quarter K c < c :=
-  (below_with_more K (quarter K c + quarter K c) (quarter K c + quarter K c) (half * c)
-    (fle_refl K (quarter K c + quarter K c))
+Schema quarters_below (c : Scalar) (p : 0 < c) : fquarter K c + fquarter K c < c :=
+  (below_with_more K (fquarter K c + fquarter K c) (fquarter K c + fquarter K c) (half * c)
+    (fle_refl K (fquarter K c + fquarter K c))
     (fhalf_of_pos K c p)
     c
     (calc half * (half * c) + half * (half * c) + half * c
       = half * c + half * c  by fhalf_sum K (half * c)
       = c                    by fhalf_sum K c)) ;
 Schema no_common_point (E : NormedSpace K) (x y z : Vec E) (p : 0 < |x -_E y|_E)
-    (h : |z -_E x|_E <= quarter K (|x -_E y|_E)) (k : |z -_E y|_E <= quarter K (|x -_E y|_E)) : False :=
+    (h : |z -_E x|_E <= fquarter K (|x -_E y|_E)) (k : |z -_E y|_E <= fquarter K (|x -_E y|_E)) : False :=
   (flt_not_le K
-    (quarter K (|x -_E y|_E) + quarter K (|x -_E y|_E))
+    (fquarter K (|x -_E y|_E) + fquarter K (|x -_E y|_E))
     (|x -_E y|_E)
     (quarters_below K (|x -_E y|_E) p)
-    (norm_through K E x z y (quarter K (|x -_E y|_E)) (quarter K (|x -_E y|_E))
-      (quarter K (|x -_E y|_E) + quarter K (|x -_E y|_E))
-      (near_flip K E (quarter K (|x -_E y|_E)) z x h)
+    (norm_through K E x z y (fquarter K (|x -_E y|_E)) (fquarter K (|x -_E y|_E))
+      (fquarter K (|x -_E y|_E) + fquarter K (|x -_E y|_E))
+      (near_flip K E (fquarter K (|x -_E y|_E)) z x h)
       k
-      (fle_refl K (quarter K (|x -_E y|_E) + quarter K (|x -_E y|_E))))) ;
+      (fle_refl K (fquarter K (|x -_E y|_E) + fquarter K (|x -_E y|_E))))) ;
 Schema related_near (E : NormedSpace K) (X Y : Path K E) (a b s d : Scalar) (p : 0 < d)
     (h : (Forall (t : Scalar) (k : |t - s| < d) -> NearRelated K (s. t. StepAgrees K E X Y a b s t) s t))
     : LocallyRelated K (s. t. StepAgrees K E X Y a b s t) s :=
@@ -562,12 +559,12 @@ Schema apart_near (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (X Y : 
                     (no_common_point K E (X s) (Y s) (X t) (apart_pos K E (X s) (Y s) n)
                       (fst (fst (((snd k) t) l)))
                       (transport (Vec E)
-                        (z. |z -_E Y s|_E <= quarter K (|X s -_E Y s|_E))
+                        (z. |z -_E Y s|_E <= fquarter K (|X s -_E Y s|_E))
                         (Y t)
                         (X t)
                         (eq_sym (Vec E) (X t) (Y t) e')
                         (fst (snd (((snd k) t) l)))))))))))))
-    (near_both K E W F X Y a b hX hY s i j (quarter K (|X s -_E Y s|_E))
+    (near_both K E W F X Y a b hX hY s i j (fquarter K (|X s -_E Y s|_E))
       (fhalf_of_pos K (half * |X s -_E Y s|_E)
         (fhalf_of_pos K (|X s -_E Y s|_E) (apart_pos K E (X s) (Y s) n))))) ;
 

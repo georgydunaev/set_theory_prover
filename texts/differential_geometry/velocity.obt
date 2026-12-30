@@ -314,48 +314,45 @@ open normed_signs K ;
 
 # ---- each tangent vector is a velocity ----
 
-# The linear map t to t u from K to E, for a vector u of E.
-# Example: E = R^2 and u = (1, 2): t to (t, 2 t).
-abbrevTerm lineMap (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E := (fn (t : Scalar) => t u) ;
-Schema line_linear (E : NormedSpace K) (u : Vec E) : IsLinear K (fieldNormed K) E (lineMap K E u) :=
+Schema line_linear (E : NormedSpace K) (u : Vec E) : IsLinear K (fieldNormed K) E (multiples K E u) :=
   (both
     (Forall (x y : Scalar) -> (x + y) u =_E x u +_E y u)
     (Forall (r x : Scalar) -> (r * x) u =_E r (x u))
     (fn (x y : Scalar) => add_scaled K E x y u)
     (fn (r x : Scalar) => mul_scaled K E r x u)) ;
-Schema line_bounded_linear (E : NormedSpace K) (u : Vec E) : BoundedLinear K (fieldNormed K) E (lineMap K E u) :=
+Schema line_bounded_linear (E : NormedSpace K) (u : Vec E) : BoundedLinear K (fieldNormed K) E (multiples K E u) :=
   (both
-    (IsLinear K (fieldNormed K) E (lineMap K E u))
-    (Bounded K (fieldNormed K) E (lineMap K E u))
+    (IsLinear K (fieldNormed K) E (multiples K E u))
+    (Bounded K (fieldNormed K) E (multiples K E u))
     (line_linear K E u)
-    (bounded_on_field K E (lineMap K E u) (line_linear K E u))) ;
+    (bounded_on_field K E (multiples K E u) (line_linear K E u))) ;
 
 # The map t to b + t u from K to E: the straight line through b with the direction u.
 # Example: E = R^2, b = (1, 0) and u = (0, 1): t to (1, t).
 abbrevTerm straightLine (E : NormedSpace K) (b u : Vec E) : Fun K (fieldNormed K) E :=
-  mapSum K (fieldNormed K) E (constantMap K (fieldNormed K) E b) (lineMap K E u) ;
+  mapSum K (fieldNormed K) E (constantMap K (fieldNormed K) E b) (multiples K E u) ;
 
 # The derivative of the straight line t to b + t u, as a linear map on K: r to r u. It is written as 0 + r u, as the sum rule gives it.
 # Example: u = (0, 1) in R^2: r to (0, r).
 abbrevTerm straightSlope (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E :=
-  mapSum K (fieldNormed K) E (zeroMap K (fieldNormed K) E) (lineMap K E u) ;
+  mapSum K (fieldNormed K) E (zeroMap K (fieldNormed K) E) (multiples K E u) ;
 Schema straight_smooth (E : NormedSpace K) (b u : Vec E) (W : Sets Scalar)
     : IsSmooth K (fieldNormed K) E W (straightLine K E b u) :=
-  (smooth_sum K (fieldNormed K) E W (constantMap K (fieldNormed K) E b) (lineMap K E u)
+  (smooth_sum K (fieldNormed K) E W (constantMap K (fieldNormed K) E b) (multiples K E u)
     (smooth_constant K (fieldNormed K) E W b)
-    (smooth_linear K (fieldNormed K) E W (lineMap K E u) (line_bounded_linear K E u))) ;
+    (smooth_linear K (fieldNormed K) E W (multiples K E u) (line_bounded_linear K E u))) ;
 Schema straight_derivative (E : NormedSpace K) (b u : Vec E) (t : Scalar)
     : Both (IsDerivative K (fieldNormed K) E (straightLine K E b u) t (straightSlope K E u)) (Bounded K (fieldNormed K) E (straightSlope K E u)) :=
   (both
     (IsDerivative K (fieldNormed K) E (straightLine K E b u) t (straightSlope K E u))
     (Bounded K (fieldNormed K) E (straightSlope K E u))
-    (map_derivative_sum K (fieldNormed K) E (constantMap K (fieldNormed K) E b) (lineMap K E u) t
+    (map_derivative_sum K (fieldNormed K) E (constantMap K (fieldNormed K) E b) (multiples K E u) t
       (zeroMap K (fieldNormed K) E)
-      (lineMap K E u)
+      (multiples K E u)
       (map_derivative_constant K (fieldNormed K) E b t)
-      (map_derivative_linear K (fieldNormed K) E (lineMap K E u) (line_linear K E u) t))
+      (map_derivative_linear K (fieldNormed K) E (multiples K E u) (line_linear K E u) t))
     (bounded_on_field K E (straightSlope K E u)
-      (sum_linear K (fieldNormed K) E (zeroMap K (fieldNormed K) E) (lineMap K E u)
+      (sum_linear K (fieldNormed K) E (zeroMap K (fieldNormed K) E) (multiples K E u)
         (zero_linear K (fieldNormed K) E)
         (line_linear K E u)))) ;
 Schema straight_slope_one (E : NormedSpace K) (u : Vec E) : (straightSlope K E u) 1 =_E u :=

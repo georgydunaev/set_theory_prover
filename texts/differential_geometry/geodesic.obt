@@ -26,20 +26,17 @@ open normed_signs K ;
 
 # ---- multiplication by a number is a bounded linear map ----
 
-# The map v to c v of E, for a number c.
-# Example: c = 2 on R^2: (x, y) to (2 x, 2 y).
-abbrevTerm homothety (c : Scalar) : Fun K E E := (fn (v : Vec E) => c v) ;
-Schema homothety_linear (c : Scalar) : IsLinear K E E (homothety K E c) :=
+Schema homothety_linear (c : Scalar) : IsLinear K E E (multiplyBy K E c) :=
   (both
     (Forall (x y : Vec E) -> c (x +_E y) =_E c x +_E c y)
     (Forall (d : Scalar) (x : Vec E) -> c (d x) =_E d (c x))
     (fn (x y : Vec E) => scaled_add K E c x y)
     (fn (d : Scalar) (x : Vec E) => scaled_exchange K E c d x)) ;
-Schema homothety_bounded (c : Scalar) : Bounded K E E (homothety K E c) :=
-  (bounded K E E (homothety K E c) (|c|)
+Schema homothety_bounded (c : Scalar) : Bounded K E E (multiplyBy K E c) :=
+  (bounded K E E (multiplyBy K E c) (|c|)
     (fn (x : Vec E) => fle_of_eq K (|c x|_E) (|c| * |x|_E) (norm_scaled K E c x))) ;
-Schema homothety_bounded_linear (c : Scalar) : BoundedLinear K E E (homothety K E c) :=
-  (both (IsLinear K E E (homothety K E c)) (Bounded K E E (homothety K E c)) (homothety_linear K E c)
+Schema homothety_bounded_linear (c : Scalar) : BoundedLinear K E E (multiplyBy K E c) :=
+  (both (IsLinear K E E (multiplyBy K E c)) (Bounded K E E (multiplyBy K E c)) (homothety_linear K E c)
     (homothety_bounded K E c)) ;
 
 # ---- connection maps and their acceleration ----
@@ -97,18 +94,18 @@ Schema on_diagonal_class (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNorm
     (class_linear K (normedProduct K E E) E (cylinder K E E W) k (secondMap K E E)
       (second_bounded_linear K E E))) ;
 Schema acceleration_same (W : Sets (Vec E)) (G : ConnectionMap K E)
-    : SameOn K (normedProduct K E E) E (cylinder K E E W) (mapAfter K (normedProduct K E E) E E (homothety K E (-1)) (applyTo K (normedProduct K E E) E E (atVelocity K E G) (secondMap K E E))) (acceleration K E G) :=
+    : SameOn K (normedProduct K E E) E (cylinder K E E W) (mapAfter K (normedProduct K E E) E E (multiplyBy K E (-1)) (applyTo K (normedProduct K E E) E E (atVelocity K E G) (secondMap K E E))) (acceleration K E G) :=
   (fn (p : PairOf K E E) (w : (cylinder K E E W) p) => scaled_minus_one K E (((G (fst p)) (snd p)) (snd p))) ;
 Schema acceleration_smooth (hE : AlwaysApplies K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (h : IsConnectionMap K E W G)
     : IsSmooth K (normedProduct K E E) E (cylinder K E E W) (acceleration K E G) :=
   (fn (k : Nat) =>
     (class_same K (normedProduct K E E) E (cylinder K E E W) (cylinder_open K E E W o) k
-      (mapAfter K (normedProduct K E E) E E (homothety K E (-1))
+      (mapAfter K (normedProduct K E E) E E (multiplyBy K E (-1))
         (applyTo K (normedProduct K E E) E E (atVelocity K E G) (secondMap K E E)))
       (acceleration K E G)
       (acceleration_same K E W G)
-      (class_linear_after K (normedProduct K E E) E E (cylinder K E E W) k (homothety K E (-1))
+      (class_linear_after K (normedProduct K E E) E E (cylinder K E E W) k (multiplyBy K E (-1))
         (homothety_bounded_linear K E (-1))
         (applyTo K (normedProduct K E E) E E (atVelocity K E G) (secondMap K E E))
         (on_diagonal_class K E hE W o G h k)))) ;
@@ -426,7 +423,7 @@ Schema rescaled_slope (X : Path K E) (c u : Scalar) (v : Vec E) (h : HasSlopeAt 
           (homothety_bounded K (fieldNormed K) c))))) ;
 Schema velocity_slope (V : Path K E) (c u : Scalar) (a : Vec E) (h : HasSlopeAt K E V (c * u) a)
     : HasSlopeAt K E (rescaledVelocity K E V c) u (c (c a)) :=
-  (linear_slope K E E (homothety K E c) (homothety_bounded_linear K E c) (rescaled K E V c) u (c a)
+  (linear_slope K E E (multiplyBy K E c) (homothety_bounded_linear K E c) (rescaled K E V c) u (c a)
     (rescaled_slope K E V c u a h)) ;
 
 End ;

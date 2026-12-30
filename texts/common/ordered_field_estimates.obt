@@ -14,6 +14,14 @@ abbrevTerm fquot (x y : F) : F := x * inv y ;
 # Example: halfway between 1 and 4 is 2.5.
 abbrevTerm fmid (x y : F) : F := half * (x + y) ;
 
+# The number c/4.
+# Example: c = 1: 1/4.
+abbrevTerm fquarter (c : F) : F := half * (half * c) ;
+
+# The number x if x >= 0, and 0 elsewhere.
+# Example: 3 gives 3, and -3 gives 0.
+abbrevTerm positivePart (x : F) : F := max x 0 ;
+
 # 0 <= x <= 0 gives x = 0
 Schema fle_zero (x : F) (h : 0 <= x) (k : x <= 0) : x = 0 := (fle_antisym K x 0 k h) ;
 
