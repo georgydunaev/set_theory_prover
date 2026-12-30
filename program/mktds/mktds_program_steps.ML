@@ -72,6 +72,9 @@ struct
         | NONE =>
           if closed_term u then constant hx (closed_tree u) else case u of
             Node ("pair", _, [s, t]) => both hx (run_for hx known constants s) (run_for hx known constants t)
+          | Node ("singleton", _, [Node ("singleton", _, [t])]) =>
+              let val {program, computes = c, ...} = run_for hx known constants (pair t t)
+              in {program = program, result = M.tree (constants @ List.map #result known) u, computes = move (computes (element program) (element hx)) (M.doubled t) c} end
           | Node (f, [], us) =>
               let val (hp, th) = symbol_program (f, length us)
                   val rs = List.map (run_for hx known constants) us
@@ -107,7 +110,13 @@ struct
     fun with_program th use = members (th, use)
     fun some_program p (r : run) prove = exInI j (p vj) (#program r) prove
     (* a result that is only known to exist: for |- j in programs and a run r *)
-    fun with_result hx r hj use = members (allInE (allInE T.programs_are_total hj) (#result r), fn (hy, c) => use (after hx r (hj, hy, c)))
+    val total =      (* [WHY] the same as programs_are_total with unusual bound names, so that no input is caught *)
+      let val [j', x', y'] = List.map V ["@j", "@x", "@y"]
+          val (hj, hx) = (assume (is_program (Var j')), assume (is_tree (Var x')))
+      in allInI j' programs (allInI x' trees (members (allInE (allInE T.programs_are_total hj) hx, fn (hy, c) =>
+           exInI y' (computes (Var j') (Var x') (Var y')) hy c))) end
+    fun with_total hj hx use = members (allInE (allInE total hj) hx, use)
+    fun with_result hx r hj use = with_total hj (#result r) (fn (hy, c) => use (after hx r (hj, hy, c)))
 
     (* ---- a choice ----
        choice(j, k) has for the input (x, f) the result of j for x, if f is a leaf, else that of k for x. *)
