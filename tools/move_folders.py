@@ -32,7 +32,7 @@ SELF = "tools/move_folders.py"
 MKTDS = [
     ("pedestal", r"pedestal"),
     ("", r"all|theorems"),
-    ("basis", r"deduction|print|schemes|base_proofs|base_recorder|from_base|set_facts|set_induction|side_conditions|reader|prover|axioms_used"),
+    ("basis", r"deduction|print|schemes|base_proofs|base_recorder|from_base|set_facts|side_conditions|reader|prover|axioms_used"),
     ("provability", r"arithmetic_extensions|(open_|true_|set_)?provability(_conditions)?|diagonal_.*|.*consistency.*|explicit_selectors|operator_with_axiom"),
     ("arithmetic", r"arithmetic.*|named_sets"),
     ("extensions", r"(complete_)?extensions?(_.*)?|fresh_names|partial_truth|contentual_proofs|truth_definitions"),
@@ -40,7 +40,7 @@ MKTDS = [
                  r"|recursive_selector|refuted_steps|closed_instances|program_steps"),
     ("trees", r"tree_.*|judgements?(_rules)?|rule_formulas|true_numbers|proof_(rules|formula|predicate|number_pairs)"),
     ("coded", r"proof_codes|proof_steps|selector_proofs|truth_classes|metalemma_verifier|substitution_values|theory_towers|coded_mktds|quoted_language"
-              r"|added_axioms?|set_theory|iteration"),
+              r"|added_axioms?|set_theory|set_induction|iteration"),
 ]
 TOOLS = {
     "": "verify_pedestals.sh check_selected.sh check_changes.py changed_checks.py check_texts.py libraries.py file_commands.py export_site.sh "
