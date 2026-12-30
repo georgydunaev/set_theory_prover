@@ -70,11 +70,7 @@ Schema steps_add_up (E : NormedSpace K) (F : Fun K E E) (l : IsLinear K E E F) (
           (refl
             (|(iterates K E F ((iterates K E F f) (succ n))) m -_E (iterates K E F ((iterates K E T f) (succ n))) m|_E))
           (eq_sym Scalar ((fnat K n + 1) * (B * e)) (fnat K n * (B * e) + B * e)
-            (calc (fnat K n + 1) * (B * e)
-              = (1 + fnat K n) * (B * e)          by gcomm Group (fnat K n) 1
-              = 1 * (B * e) + fnat K n * (B * e)  by ring_distrib_right Ring 1 (fnat K n) (B * e)
-              = B * e + fnat K n * (B * e)        by rone_left Ring (B * e)
-              = fnat K n * (B * e) + B * e        by gcomm Group (B * e) (fnat K n * (B * e))))
+            (calc (fnat K n + 1) * (B * e) = fnat K n * (B * e) + B * e by algebra))
           (near_trans K E (fnat K n * (B * e)) (B * e)
             ((iterates K E F (F ((iterates K E F f) n))) m)
             ((iterates K E F (F ((iterates K E T f) n))) m)
@@ -106,11 +102,7 @@ Schema count_nonneg (n : Nat) (h : Scalar) (h0 : 0 <= h) : 0 <= fnat K n * h :=
     (fle_of_eq K 0 (fnat K zero * h) (eq_sym Scalar (0 * h) 0 (ring_zero_mul Ring h)))
     (n. i. (fle_eq K 0 0 (fnat K n * h + h) (fnat K (succ n) * h) (refl 0)
         (eq_sym Scalar ((fnat K n + 1) * h) (fnat K n * h + h)
-          (calc (fnat K n + 1) * h
-            = (1 + fnat K n) * h    by gcomm Group (fnat K n) 1
-            = 1 * h + fnat K n * h  by ring_distrib_right Ring 1 (fnat K n) h
-            = h + fnat K n * h      by rone_left Ring h
-            = fnat K n * h + h      by gcomm Group h (fnat K n * h)))
+          (calc (fnat K n + 1) * h = fnat K n * h + h by algebra))
         (fadd_nonneg K (fnat K n * h) h i h0)))
     n) ;
 Schema fewer_steps (h : Scalar) (h0 : 0 <= h) (n k : Nat) : fnat K n * h <= fnat K (nadd n k) * h :=
@@ -122,11 +114,7 @@ Schema fewer_steps (h : Scalar) (h0 : 0 <= h) (n k : Nat) : fnat K n * h <= fnat
           (fnat K (nadd n (succ k)) * h)
           (refl (fnat K (nadd n k) * h))
           (eq_sym Scalar ((fnat K (nadd n k) + 1) * h) (fnat K (nadd n k) * h + h)
-            (calc (fnat K (nadd n k) + 1) * h
-              = (1 + fnat K (nadd n k)) * h    by gcomm Group (fnat K (nadd n k)) 1
-              = 1 * h + fnat K (nadd n k) * h  by ring_distrib_right Ring 1 (fnat K (nadd n k)) h
-              = h + fnat K (nadd n k) * h      by rone_left Ring h
-              = fnat K (nadd n k) * h + h      by gcomm Group h (fnat K (nadd n k) * h)))
+            (calc (fnat K (nadd n k) + 1) * h = fnat K (nadd n k) * h + h by algebra))
           (fle_add_nonneg K (fnat K (nadd n k) * h) h h0))))
     k) ;
 # T(h)^n = T(n h)
@@ -148,14 +136,7 @@ Schema power_of_semigroup (E : NormedSpace K) (T : TimeFamily K E) (s : IsSemigr
         =_E (T (h + fnat K n * h)) x      by sym (((((snd s) h) (fnat K n * h)) h0) (count_nonneg K n h h0)) x
         =_E (T (fnat K (succ n) * h)) x
             by (eq_map Scalar (Vec E) (z. (T z) x) (h + fnat K n * h) (fnat K (succ n) * h)
-              (calc h + fnat K n * h
-                = fnat K n * h + h    by gcomm Group h (fnat K n * h)
-                = (fnat K n + 1) * h
-                    by sym (calc (fnat K n + 1) * h
-                      = (1 + fnat K n) * h    by gcomm Group (fnat K n) 1
-                      = 1 * h + fnat K n * h  by ring_distrib_right Ring 1 (fnat K n) h
-                      = h + fnat K n * h      by rone_left Ring h
-                      = fnat K n * h + h      by gcomm Group h (fnat K n * h))))))
+              (calc h + fnat K n * h = (fnat K n + 1) * h by algebra))))
     n) ;
 
 # the bound B of F(h)^n for n h <= b
@@ -186,7 +167,7 @@ Schema converges_along (E : NormedSpace K) (F T : TimeFamily K E) (l : FamilyLin
               d
               (both (0 < d) (PowersNear K E F T b f e d) (fst q)
                 (fn (n : Nat) (h : Scalar) (h0 : 0 <= h) (i : h <= d) (j : fnat K n * h <= b) =>
-                  ((fn (part : (Forall (m k : Nat) (g : Id Nat (nadd m k) n) -> fnat K m * h <= b)) => fle_trans K (|(iterates K E (F h) f) n -_E (iterates K E (T h) f) n|_E) (fnat K n * (B * (h * c))) e (((steps_add_up K E (F h) (l h) (T h) f n B B0 (fn (m k : Nat) (g : Id Nat (nadd m k) n) => (((p m) h) h0) (((part m) k) g)) (h * c) (fn (k j : Nat) (g : Id Nat (nadd (succ k) j) n) => near_replaced K E (h * c) ((F h) ((T (fnat K j * h)) f)) ((F h) ((iterates K E (T h) f) j)) ((T h) ((T (fnat K j * h)) f)) ((T h) ((iterates K E (T h) f) j)) (eq_map (Vec E) (Vec E) (z. (F h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (eq_map (Vec E) (Vec E) (z. (T h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (((((((snd q) h) h0) i) (fnat K j * h)) (count_nonneg K j h h0)) (((part j) (succ k)) (eq_trans Nat (nadd j (succ k)) (nadd (succ k) j) n (nadd_comm j (succ k)) g)))) n) zero) (nadd_zero_left n)) (fle_trans K (fnat K n * (B * (h * c))) (b * B * c) e (fle_eq K (fnat K n * h * (B * c)) (fnat K n * (B * (h * c))) (b * (B * c)) (b * B * c) (calc fnat K n * h * (B * c) = fnat K n * (B * (c * h)) by (calc fnat K n * h * (B * c) = fnat K n * (h * (B * c)) by rmul_assoc Ring (fnat K n) h (B * c) = fnat K n * (B * (c * h)) by (calc h * (B * c) = B * (h * c) by ring_mul_left_comm Ring h B c = B * (c * h) by rmul_comm Ring h c)) = fnat K n * (B * (h * c)) by sym eq_map Scalar Scalar (z. fnat K n * z) (B * (h * c)) (B * (c * h)) (eq_map Scalar Scalar (z. B * z) (h * c) (c * h) (rmul_comm Ring h c)) at fnat K n * (B * (c * h))) (calc b * (B * c) = B * (b * c) by ring_mul_left_comm Ring b B c = b * B * c by sym (calc b * B * c = B * b * c by rmul_comm Ring b B = B * (b * c) by rmul_assoc Ring B b c)) (fmul_le_right K (fnat K n * h) b (B * c) (fmul_nonneg K B c B0 (fst (fst r))) j)) (snd r)))
+                  ((fn (part : (Forall (m k : Nat) (g : Id Nat (nadd m k) n) -> fnat K m * h <= b)) => fle_trans K (|(iterates K E (F h) f) n -_E (iterates K E (T h) f) n|_E) (fnat K n * (B * (h * c))) e (((steps_add_up K E (F h) (l h) (T h) f n B B0 (fn (m k : Nat) (g : Id Nat (nadd m k) n) => (((p m) h) h0) (((part m) k) g)) (h * c) (fn (k j : Nat) (g : Id Nat (nadd (succ k) j) n) => near_replaced K E (h * c) ((F h) ((T (fnat K j * h)) f)) ((F h) ((iterates K E (T h) f) j)) ((T h) ((T (fnat K j * h)) f)) ((T h) ((iterates K E (T h) f) j)) (eq_map (Vec E) (Vec E) (z. (F h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (eq_map (Vec E) (Vec E) (z. (T h) z) ((T (fnat K j * h)) f) ((iterates K E (T h) f) j) (eq_sym (Vec E) ((iterates K E (T h) f) j) ((T (fnat K j * h)) f) (power_of_semigroup K E T s h h0 f j))) (((((((snd q) h) h0) i) (fnat K j * h)) (count_nonneg K j h h0)) (((part j) (succ k)) (eq_trans Nat (nadd j (succ k)) (nadd (succ k) j) n (nadd_comm j (succ k)) g)))) n) zero) (nadd_zero_left n)) (fle_trans K (fnat K n * (B * (h * c))) (b * B * c) e (fle_eq K (fnat K n * h * (B * c)) (fnat K n * (B * (h * c))) (b * (B * c)) (b * B * c) (calc fnat K n * h * (B * c) = fnat K n * (B * (h * c))  by algebra) (calc b * (B * c) = b * B * c  by algebra) (fmul_le_right K (fnat K n * h) b (B * c) (fmul_nonneg K B c B0 (fst (fst r))) j)) (snd r)))
                     (fn (m k : Nat) (g : Id Nat (nadd m k) n) =>
                       (fle_trans K (fnat K m * h) (fnat K (nadd m k) * h) b (fewer_steps K h h0 m k)
                         (fle_eq K (fnat K n * h) (fnat K (nadd m k) * h) b b
@@ -372,7 +353,7 @@ Schema step_moves (E : NormedSpace K) (F T : TimeFamily K E) (D : NormedSpace K)
     (l : FamilyLinear K E F) (k : FamilyLinear K E T) (m : IsLinear K D E J) (h : Scalar) (u u' : Vec D)
     (e e' : Scalar) (n : StepNear K E F T e h (J u')) (n' : StepNear K E F T e' h (J (u -_D u')))
     : StepNear K E F T (e + e') h (J u) :=
-  ((fn (split : (Forall (L : Fun K E E) (l : IsLinear K E E L) -> L (J u') +_E L (J (u -_D u')) =_E L (J u))) => fle_eq K (|(F h) (J u) -_E (T h) (J u)|_E) (|(F h) (J u) -_E (T h) (J u)|_E) (h * e + h * e') (h * (e + e')) (refl (|(F h) (J u) -_E (T h) (J u)|_E)) (calc h * e + h * e' = e * h + e' * h by (calc h * e + h * e' = e * h + h * e' by rmul_comm Ring h e = e * h + e' * h by rmul_comm Ring h e') = h * (e + e') by sym (calc h * (e + e') = h * e + h * e' by rdistrib Ring h e e' = e * h + h * e' by rmul_comm Ring h e = e * h + e' * h by rmul_comm Ring h e')) (near_replaced K E (h * e + h * e') ((F h) (J u') +_E (F h) (J (u -_D u'))) ((F h) (J u)) ((T h) (J u') +_E (T h) (J (u -_D u'))) ((T h) (J u)) ((split (F h)) (l h)) ((split (T h)) (k h)) (near_sum K E (h * e) (h * e') ((F h) (J u')) ((T h) (J u')) ((F h) (J (u -_D u'))) ((T h) (J (u -_D u'))) n n')))
+  ((fn (split : (Forall (L : Fun K E E) (l : IsLinear K E E L) -> L (J u') +_E L (J (u -_D u')) =_E L (J u))) => fle_eq K (|(F h) (J u) -_E (T h) (J u)|_E) (|(F h) (J u) -_E (T h) (J u)|_E) (h * e + h * e') (h * (e + e')) (refl (|(F h) (J u) -_E (T h) (J u)|_E)) (calc h * e + h * e' = h * (e + e')  by algebra) (near_replaced K E (h * e + h * e') ((F h) (J u') +_E (F h) (J (u -_D u'))) ((F h) (J u)) ((T h) (J u') +_E (T h) (J (u -_D u'))) ((T h) (J u)) ((split (F h)) (l h)) ((split (T h)) (k h)) (near_sum K E (h * e) (h * e') ((F h) (J u')) ((T h) (J u')) ((F h) (J (u -_D u'))) ((T h) (J (u -_D u'))) n n')))
     (fn (L : Fun K E E) (l : IsLinear K E E L) =>
       (calc L (J u') +_E L (J (u -_D u'))
         =_E (fn (x : Vec D) => L (J x)) (u' +_D (u -_D u'))

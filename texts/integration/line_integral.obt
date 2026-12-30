@@ -91,14 +91,9 @@ Schema bump_zero_near (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldN
                         (eq_map Scalar Scalar (z. |z|) (f c - f u) (f c)
                           (calc f c - f u
                             = f c - 0  by snd q
-                            = f c
-                                by (calc f c + (-0)
-                                  = f c + 0  by group_neg_zero Group
-                                  = f c      by group_zero_right Group (f c))))
+                            = f c  by algebra))
                         (eq_sym Scalar (0 + e * N) (N * e)
-                          (calc 0 + e * N
-                            = 0 + N * e  by rmul_comm Ring e N
-                            = N * e      by gzero_left Group (N * e)))
+                          (calc 0 + e * N = N * e by algebra))
                         (fle_trans K (|f c - f u|) (N * |c - u|) (N * e) (((fst (snd y)) c) u)
                           (fmul_le K (|c - u|) e N (fst (fst y)) (fst q)))))
                     ((h e) e0))))
@@ -108,21 +103,12 @@ Schema bump_zero_near (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldN
 Schema abs_step_down (c e : Scalar) (e0 : 0 < e) : |c - (c - e)| <= e :=
   (fle_of_eq K (|c - (c - e)|) e
     (calc |c - (c - e)|
-      = |e|
-          by (calc c + (-(c + (-e)))
-            = c + (-c + e)
-                by (calc -(c + (-e))
-                  = -c + (-(-e))  by group_neg_add Group c (-e)
-                  = -c + e        by group_neg_neg Group e)
-            = e             by group_add_neg_cancel Group c e)
+      = |e|  by algebra
       = e    by fabs_of_nonneg K e (fst e0))) ;
 Schema abs_step_up (c e : Scalar) (e0 : 0 < e) : |c - (c + e)| <= e :=
   (fle_of_eq K (|c - (c + e)|) e
     (calc |c - (c + e)|
-      = | -e|
-          by (calc c + (-(c + e))
-            = c + (-c + (-e))  by group_neg_add Group c e
-            = -e               by group_add_neg_cancel Group c (-e))
+      = | -e|  by algebra
       = |e|    by fabs_neg K e at | -e|
       = e      by fabs_of_nonneg K e (fst e0))) ;
 Schema equal_or_below (u a : Scalar) (h : u <= a) (P : prop) (l(k : u < a) : P) (e(k : a = u) : P) : P :=
@@ -159,9 +145,7 @@ Schema integral_of_zero (f : NumFun K (Vec (fieldNormed K))) (a b : Scalar)
     0
     (zero_integral_value K a b)) ;
 Schema widened_value (J : Scalar) : 0 + J + 0 = J :=
-  calc 0 + J + 0
-    = J + 0  by gzero_left Group J
-    = J      by group_zero_right Group J ;
+  calc 0 + J + 0 = J by algebra ;
 
 End ;
 
@@ -433,16 +417,7 @@ Schema bump_near_value (f : NumFun K (Vec (fieldNormed K))) (N : Scalar) (N0 : 0
       (refl (h + (f u - f c)))
       (fle_add K (f c) h (f u - f c) l))
     (fle_eq K (f u - f c + h) (h + (f u - f c)) (h + h) (h + h)
-      (calc f u + (-f c) + h
-        = -f c + (f u + h)
-            by (calc f u + (-f c) + h
-              = -f c + f u + h    by gcomm Group (f u) (-f c)
-              = -f c + (f u + h)  by gassoc Group (-f c) (f u) h)
-        = h + (f u + (-f c))
-            by sym (calc h + (f u + (-f c))
-              = h + (-f c + f u)  by gcomm Group (f u) (-f c)
-              = -f c + (h + f u)  by group_left_comm Group h (-f c) (f u)
-              = -f c + (f u + h)  by gcomm Group h (f u)))
+      (calc f u + (-f c) + h = h + (f u + (-f c)) by algebra)
       (refl (h + h))
       (fle_add K (f u - f c) h h
         (fle_trans K (f u - f c) (|f u - f c|) h (fle_abs K (f u - f c))
@@ -454,47 +429,11 @@ Schema share_total (C : Scalar) (C0 : 0 <= C) (e : Scalar) (e0 : 0 < e) : C * (i
       (C * (inv (C + 1) * e) + inv (C + 1) * e)
       ((C + 1) * (inv (C + 1) * e))
       (refl (C * (inv (C + 1) * e)))
-      (calc C * (inv (C + 1) * e) + inv (C + 1) * e
-        = inv (C + 1) * (C * e) + inv (C + 1) * e  by ring_mul_left_comm Ring C (inv (C + 1)) e
-        = (C + 1) * (inv (C + 1) * e)
-            by sym (calc (C + 1) * (inv (C + 1) * e)
-              = (1 + C) * (inv (C + 1) * e)                    by gcomm Group C 1
-              = 1 * (inv (C + 1) * e) + C * (inv (C + 1) * e)  by ring_distrib_right Ring 1 C (inv (C + 1) * e)
-              = inv (C + 1) * e + inv (C + 1) * (C * e)
-                  by (calc 1 * (inv (C + 1) * e) + C * (inv (C + 1) * e)
-                    = inv (C + 1) * e + C * (inv (C + 1) * e)  by rone_left Ring (inv (C + 1) * e)
-                    = inv (C + 1) * e + inv (C + 1) * (C * e)  by ring_mul_left_comm Ring C (inv (C + 1)) e)
-              = inv (C + 1) * (C * e) + inv (C + 1) * e
-                  by gcomm Group (inv (C + 1) * e) (inv (C + 1) * (C * e))))
+      (calc C * (inv (C + 1) * e) + inv (C + 1) * e = (C + 1) * (inv (C + 1) * e) by algebra)
       (fle_add_nonneg K (C * (inv (C + 1) * e)) (inv (C + 1) * e) (fst (share_positive K C C0 e e0))))
     (fle_of_eq K ((C + 1) * (inv (C + 1) * e)) e
       (calc (C + 1) * (inv (C + 1) * e)
-        = (C + 1) * inv (C + 1) * e
-            by (calc (C + 1) * (inv (C + 1) * e)
-              = inv (C + 1) * (C * e) + inv (C + 1) * e
-                  by (calc (C + 1) * (inv (C + 1) * e)
-                    = (1 + C) * (inv (C + 1) * e)                    by gcomm Group C 1
-                    = 1 * (inv (C + 1) * e) + C * (inv (C + 1) * e)
-                        by ring_distrib_right Ring 1 C (inv (C + 1) * e)
-                    = inv (C + 1) * e + inv (C + 1) * (C * e)
-                        by (calc 1 * (inv (C + 1) * e) + C * (inv (C + 1) * e)
-                          = inv (C + 1) * e + C * (inv (C + 1) * e)  by rone_left Ring (inv (C + 1) * e)
-                          = inv (C + 1) * e + inv (C + 1) * (C * e)  by ring_mul_left_comm Ring C (inv (C + 1)) e)
-                    = inv (C + 1) * (C * e) + inv (C + 1) * e
-                        by gcomm Group (inv (C + 1) * e) (inv (C + 1) * (C * e)))
-              = (C + 1) * inv (C + 1) * e
-                  by sym (calc (C + 1) * inv (C + 1) * e
-                    = (inv (C + 1) + inv (C + 1) * C) * e
-                        by (calc (C + 1) * inv (C + 1)
-                          = (1 + C) * inv (C + 1)              by gcomm Group C 1
-                          = 1 * inv (C + 1) + C * inv (C + 1)  by ring_distrib_right Ring 1 C (inv (C + 1))
-                          = inv (C + 1) + C * inv (C + 1)      by rone_left Ring (inv (C + 1))
-                          = inv (C + 1) + inv (C + 1) * C      by rmul_comm Ring C (inv (C + 1)))
-                    = inv (C + 1) * e + inv (C + 1) * C * e
-                        by ring_distrib_right Ring (inv (C + 1)) (inv (C + 1) * C) e
-                    = inv (C + 1) * e + inv (C + 1) * (C * e)  by rmul_assoc Ring (inv (C + 1)) C e
-                    = inv (C + 1) * (C * e) + inv (C + 1) * e
-                        by gcomm Group (inv (C + 1) * e) (inv (C + 1) * (C * e))))
+        = (C + 1) * inv (C + 1) * e  by algebra
         = 1 * e
             by (eq_map (el Group) (el Group) (z. z * e) ((C + 1) * inv (C + 1)) 1
               (finv_right K (C + 1) (fpos_ne_zero K (C + 1) (fadd_pos_right K C 1 C0 (fzero_lt_one K)))))

@@ -62,10 +62,7 @@ Schema shifted_member (M : Large) (emb(x : M) : Scalar) (S : Predicate Scalar) (
     (e : t - a = emb x) (i : S t) : (Shifted K M emb S a) x :=
   (transport Scalar (u. S u) t (emb x + a)
     (calc t
-      = -a + (a + t)  by sym ring_neg_add_cancel Ring a t
-      = -a + (t + a)  by gcomm Group a t
-      = -a + t + a    by sym gassoc Group (-a) t a
-      = t - a + a     by gcomm Group (-a) t
+      = t - a + a  by algebra
       = emb x + a     by e)
     i) ;
 
@@ -81,9 +78,7 @@ Schema shifted_upper (S : Predicate Scalar) (a b : Scalar) (c : M) (u : UpperBou
   (fn (x : M) (i : (Shifted K M emb S a) x) =>
     ((snd (((snd (snd w)) x) c))
       (fle_eq K (emb x + a - a) (emb x) (b - a) (emb c)
-        (calc emb x + a - a
-          = a + emb x - a  by gcomm Group (emb x) a
-          = emb x          by group_sum_minus_first Group a (emb x))
+        (calc emb x + a - a = emb x by algebra)
         e
         (fle_add K (emb x + a) b (-a) ((u (emb x + a)) i))))) ;
 

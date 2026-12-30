@@ -21,24 +21,13 @@ Schema abs_below_change (x y : Scalar) : |x| - |y| <= |x - y| :=
       (fabs_triangle K y (x - y)))) ;
 Schema abs_swap_change (x y : Scalar) : |y - x| = |x - y| :=
   calc |y - x|
-    = | -(x - y)|
-        by (calc y + (-x)
-          = -x + y       by gcomm Group y (-x)
-          = -(x + (-y))
-              by sym (calc -(x + (-y))
-                = -x + (-(-y))  by group_neg_add Group x (-y)
-                = -x + y        by group_neg_neg Group y))
+    = | -(x - y)|  by algebra
     = |x - y|      by fabs_neg K (x - y) at | -(x - y)| ;
 # two bounds for a difference
 Schema abs_of_both (x y c : Scalar) (h : x - y <= c) (k : y - x <= c) : |x - y| <= c :=
   (fabs_le K (x - y) c h
     (fle_eq K (y - x) (-(x - y)) c c
-      (calc y + (-x)
-        = -x + y       by gcomm Group y (-x)
-        = -(x + (-y))
-            by sym (calc -(x + (-y))
-              = -x + (-(-y))  by group_neg_add Group x (-y)
-              = -x + y        by group_neg_neg Group y))
+      (calc y + (-x) = -(x + (-y)) by algebra)
       (refl c)
       k)) ;
 Schema abs_moves_less (x y : Scalar) : ||x| - |y|| <= |x - y| :=
@@ -81,9 +70,7 @@ Schema bump_zero (E : NormedSpace K) : IsBump K E (fn (x : Vec E) => 0) :=
         (0 * |x -_E y|_E)
         (calc |(fn (x : Vec E) => 0) x - (fn (x : Vec E) => 0) y|
           = |0|
-              by (calc 0 + (-0)
-                = 0 + 0  by group_neg_zero Group
-                = 0      by gzero_left Group 0)
+              by (calc 0 + (-0) = 0 by algebra)
           = 0                by fabs_zero K
           = 0 * |x -_E y|_E  by sym ring_zero_mul Ring (|x -_E y|_E))))
     (fn (x : Vec E) (h : 0 <= |x|_E) => refl 0)) ;
@@ -117,18 +104,7 @@ Schema bump_smaller_change (E : NormedSpace K) (f g : NumFun K (Vec E)) (c : Sca
               (fle_trans K (|g x - g y|) (c * |f x - f y|) (c * N * |x -_E y|_E) ((h x) y)
                 (fle_eq K (c * |f x - f y|) (c * |f x - f y|) (c * (N * |x -_E y|_E)) (c * N * |x -_E y|_E)
                   (refl (c * |f x - f y|))
-                  (calc c * (N * |x -_E y|_E)
-                    = |x -_E y|_E * (N * c)
-                        by (calc c * (N * |x -_E y|_E)
-                          = c * (|x -_E y|_E * N)  by rmul_comm Ring N (|x -_E y|_E)
-                          = |x -_E y|_E * (c * N)  by ring_mul_left_comm Ring c (|x -_E y|_E) N
-                          = |x -_E y|_E * (N * c)  by rmul_comm Ring c N)
-                    = c * N * |x -_E y|_E
-                        by sym (calc c * N * |x -_E y|_E
-                          = N * c * |x -_E y|_E    by rmul_comm Ring c N
-                          = N * (c * |x -_E y|_E)  by rmul_assoc Ring N c (|x -_E y|_E)
-                          = N * (|x -_E y|_E * c)  by rmul_comm Ring c (|x -_E y|_E)
-                          = |x -_E y|_E * (N * c)  by ring_mul_left_comm Ring N (|x -_E y|_E) c))
+                  (calc c * (N * |x -_E y|_E) = c * N * |x -_E y|_E by algebra)
                   (fmul_le K (|f x - f y|) (N * |x -_E y|_E) c c0 (((fst (snd b)) x) y)))))
             (fn (x : Vec E) (k : R <= |x|_E) => (z x) (((snd (snd b)) x) k))))
         a))
@@ -149,28 +125,8 @@ Schema bump_sum (E : NormedSpace K) (f g : NumFun K (Vec E)) (p : IsBump K E f) 
                         (N * |x -_E y|_E + M * |x -_E y|_E)
                         ((N + M) * |x -_E y|_E)
                         (eq_map Scalar Scalar (z. |z|) (f x - f y + (g x - g y)) (f x + g x - (f y + g y))
-                          (calc f x + (-f y) + (g x + (-g y))
-                            = f x + (-f y + (g x + (-g y)))  by gassoc Group (f x) (-f y) (g x + (-g y))
-                            = f x + g x + (-(f y + g y))
-                                by sym (calc f x + g x + (-(f y + g y))
-                                  = f x + g x + (-f y + (-g y))    by group_neg_add Group (f y) (g y)
-                                  = f x + (g x + (-f y + (-g y)))  by gassoc Group (f x) (g x) (-f y + (-g y))
-                                  = f x + (-f y + (g x + (-g y)))  by group_left_comm Group (g x) (-f y) (-g y))))
-                        (calc N * |x -_E y|_E + M * |x -_E y|_E
-                          = |x -_E y|_E * M + |x -_E y|_E * N
-                              by (calc N * |x -_E y|_E + M * |x -_E y|_E
-                                = |x -_E y|_E * N + |x -_E y|_E * M
-                                    by (calc N * |x -_E y|_E + M * |x -_E y|_E
-                                      = |x -_E y|_E * N + M * |x -_E y|_E  by rmul_comm Ring N (|x -_E y|_E)
-                                      = |x -_E y|_E * N + |x -_E y|_E * M  by rmul_comm Ring M (|x -_E y|_E))
-                                = |x -_E y|_E * M + |x -_E y|_E * N
-                                    by gcomm Group (|x -_E y|_E * N) (|x -_E y|_E * M))
-                          = (N + M) * |x -_E y|_E
-                              by sym (calc (N + M) * |x -_E y|_E
-                                = (M + N) * |x -_E y|_E              by gcomm Group N M
-                                = M * |x -_E y|_E + N * |x -_E y|_E  by ring_distrib_right Ring M N (|x -_E y|_E)
-                                = |x -_E y|_E * M + N * |x -_E y|_E  by rmul_comm Ring M (|x -_E y|_E)
-                                = |x -_E y|_E * M + |x -_E y|_E * N  by rmul_comm Ring N (|x -_E y|_E)))
+                          (calc f x + (-f y) + (g x + (-g y)) = f x + g x + (-(f y + g y)) by algebra))
+                        (calc N * |x -_E y|_E + M * |x -_E y|_E = (N + M) * |x -_E y|_E by algebra)
                         (abs_sum K (f x - f y) (g x - g y) (N * |x -_E y|_E) (M * |x -_E y|_E)
                           (((fst (snd b)) x) y)
                           (((fst (snd c)) x) y))))
@@ -200,20 +156,7 @@ Schema bump_multiple (E : NormedSpace K) (c : Scalar) (f : NumFun K (Vec E)) (p 
         (|c| * |f x - f y|)
         (calc |(fn (x : Vec E) => c * f x) x - (fn (x : Vec E) => c * f x) y|
           = |c * (f x - f y)|
-              by (calc c * f x + (-(c * f y))
-                = f x * c + (-(f y * c))
-                    by (calc c * f x + (-(c * f y))
-                      = f x * c + (-(c * f y))  by rmul_comm Ring c (f x)
-                      = f x * c + (-(f y * c))
-                          by eq_map Scalar Scalar (z. -z) (c * f y) (f y * c) (rmul_comm Ring c (f y)) at -(c * f y))
-                = c * (f x + (-f y))
-                    by sym (calc c * (f x + (-f y))
-                      = c * f x + c * (-f y)    by rdistrib Ring c (f x) (-f y)
-                      = f x * c + c * (-f y)    by rmul_comm Ring c (f x)
-                      = f x * c + (-(f y * c))
-                          by (calc c * (-f y)
-                            = -(c * f y)  by ring_mul_neg Ring c (f y)
-                            = -(f y * c)  by rmul_comm Ring c (f y))))
+              by (calc c * f x + (-(c * f y)) = c * (f x + (-f y)) by algebra)
           = |c| * |f x - f y|  by fabs_mul K c (f x - f y))))
     (fn (x : Vec E) (e : f x = 0) =>
       (calc (fn (x : Vec E) => c * f x) x
@@ -248,16 +191,11 @@ Schema bump_difference (E : NormedSpace K) (f g : NumFun K (Vec E)) (p : IsBump 
     (bump_sum K E f (fn (x : Vec E) => (-1) * g x) p (bump_multiple K E (-1) g q))
     (fn (x : Vec E) =>
       (eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x)
-        (calc (-1) * g x
-          = -(1 * g x)  by ring_neg_mul Ring 1 (g x)
-          = -g x        by rone_left Ring (g x))))) ;
+        (calc (-1) * g x = -g x by algebra)))) ;
 
 # ---- bounds ----
 Schema norm_from_zero (E : NormedSpace K) (x : Vec E) : |x -_E 0_E|_E = |x|_E :=
-  (norm_eq K E (x -_E 0_E) x
-    (calc x +_E (-_E 0_E)
-      =_E x +_E 0_E  by group_neg_zero (vecs E)
-      =_E x          by group_zero_right (vecs E) x)) ;
+  calc |x -_E 0_E|_E = |x|_E by algebra ;
 Schema abs_from_point (u v c : Scalar) (h : |u - v| <= c) : |u| <= |v| + c :=
   (fle_eq K (|v + (u - v)|) (|u|) (|v| + c) (|v| + c)
     (eq_map Scalar Scalar (z. |z|) (v + (u - v)) u (fadd_sub K u v))
@@ -277,24 +215,12 @@ Schema norm_below_change (E : NormedSpace K) (x y : Vec E) : |x|_E - |y|_E <= |x
   (fsub_le_of_le_add K (|x|_E) (|y|_E) (|x -_E y|_E)
     (fle_eq K (|y +_E (x -_E y)|_E) (|x|_E) (|y|_E + |x -_E y|_E) (|y|_E + |x -_E y|_E)
       (norm_eq K E (y +_E (x -_E y)) x
-        (calc y +_E (x +_E (-_E y))
-          =_E x +_E 0_E
-              by (calc y +_E (x +_E (-_E y))
-                =_E x +_E (y +_E (-_E y))  by group_left_comm (vecs E) y x (-_E y)
-                =_E x +_E 0_E              by group_neg_right (vecs E) y)
-          =_E x          by group_zero_right (vecs E) x))
+        (calc y +_E (x +_E (-_E y)) =_E x by algebra))
       (refl (|y|_E + |x -_E y|_E))
       (norm_triangle K E y (x -_E y)))) ;
 Schema norm_swap_change (E : NormedSpace K) (x y : Vec E) : |y -_E x|_E = |x -_E y|_E :=
   calc |y -_E x|_E
-    = | -_E (x -_E y)|_E
-        by (norm_eq K E (y -_E x) (-_E (x -_E y))
-          (calc y +_E (-_E x)
-            =_E -_E x +_E y          by gcomm (vecs E) y (-_E x)
-            =_E -_E (x +_E (-_E y))
-                by sym (calc -_E (x +_E (-_E y))
-                  =_E -_E x +_E (-_E (-_E y))  by group_neg_add (vecs E) x (-_E y)
-                  =_E -_E x +_E y              by group_neg_neg (vecs E) y))) at |y -_E x|_E
+    = | -_E (x -_E y)|_E  by algebra
     = |x -_E y|_E         by norm_neg K E (x -_E y) at | -_E (x -_E y)|_E ;
 Schema norm_moves_less (E : NormedSpace K) (x y : Vec E) : ||x|_E - |y|_E| <= |x -_E y|_E :=
   (abs_of_both K (|x|_E) (|y|_E) (|x -_E y|_E) (norm_below_change K E x y)
@@ -308,33 +234,10 @@ Schema norm_moves_less (E : NormedSpace K) (x y : Vec E) : ||x|_E - |y|_E| <= |x
 abbrevTerm plateau (E : NormedSpace K) (R : Scalar) (x : Vec E) : Scalar := max 0 (1 - max 0 (|x|_E - R)) ;
 Schema minus_moves_same (c x y : Scalar) : |c - x - (c - y)| = |x - y| :=
   calc |c - x - (c - y)|
-    = |y - x|
-        by (calc c + (-x) + (-(c + (-y)))
-          = -x + y
-              by (calc c + (-x) + (-(c + (-y)))
-                = c + (-x) + (-c + y)
-                    by (calc -(c + (-y))
-                      = -c + (-(-y))  by group_neg_add Group c (-y)
-                      = -c + y        by group_neg_neg Group y)
-                = c + (-x + (-c + y))  by gassoc Group c (-x) (-c + y)
-                = c + (-c + (-x + y))  by group_left_comm Group (-x) (-c) y
-                = -x + y               by group_add_neg_cancel Group c (-x + y))
-          = y + (-x)  by sym gcomm Group y (-x))
+    = |y - x|  by algebra
     = |x - y|  by abs_swap_change K x y at |y - x| ;
 Schema shift_moves_same (c x y : Scalar) : |x - c - (y - c)| = |x - y| :=
-  (eq_map Scalar Scalar (z. |z|) (x - c - (y - c)) (x - y)
-    (calc x + (-c) + (-(y + (-c)))
-      = -c + x + (c + (-y))
-          by (calc x + (-c) + (-(y + (-c)))
-            = -c + x + (-(y + (-c)))  by gcomm Group x (-c)
-            = -c + x + (c + (-y))
-                by (calc -(y + (-c))
-                  = -(-c + y)     by gcomm Group y (-c)
-                  = -(-c) + (-y)  by group_neg_add Group (-c) y
-                  = c + (-y)      by group_neg_neg Group c))
-      = -c + (x + (c + (-y)))  by gassoc Group (-c) x (c + (-y))
-      = -c + (c + (x + (-y)))  by group_left_comm Group x c (-y)
-      = x + (-y)               by group_neg_add_cancel Group c (x + (-y)))) ;
+  calc |x - c - (y - c)| = |x - y| by algebra ;
 Schema plateau_slope (E : NormedSpace K) (R : Scalar) : BumpSlope K E (fn (x : Vec E) => plateau K E R x) 1 :=
   (fn (x y : Vec E) =>
     (below_once K
@@ -371,23 +274,11 @@ Schema plateau_vanishes (E : NormedSpace K) (R : Scalar)
     (fmax_left K 0 (1 - max 0 (|x|_E - R))
       (fle_of_sub K (1 - max 0 (|x|_E - R)) 0
         (fle_eq K 0 0 (max 0 (|x|_E - R) - 1) (0 - (1 - max 0 (|x|_E - R))) (refl 0)
-          (calc max 0 (|x|_E - R) + (-1)
-            = -1 + max 0 (|x|_E - R)             by gcomm Group (max 0 (|x|_E - R)) (-1)
-            = 0 + (-(1 + (-max 0 (|x|_E - R))))
-                by sym (calc 0 + (-(1 + (-max 0 (|x|_E - R))))
-                  = 0 + (-1 + max 0 (|x|_E - R))
-                      by (calc -(1 + (-max 0 (|x|_E - R)))
-                        = -1 + (-(-max 0 (|x|_E - R)))  by group_neg_add Group 1 (-max 0 (|x|_E - R))
-                        = -1 + max 0 (|x|_E - R)        by group_neg_neg Group (max 0 (|x|_E - R)))
-                  = -1 + max 0 (|x|_E - R)        by gzero_left Group (-1 + max 0 (|x|_E - R))))
+          (calc max 0 (|x|_E - R) + (-1) = 0 + (-(1 + (-max 0 (|x|_E - R)))) by algebra)
           (fsub_nonneg K 1 (max 0 (|x|_E - R))
             (fle_trans K 1 (|x|_E - R) (max 0 (|x|_E - R))
               (fle_eq K (R + 1 - R) 1 (|x|_E - R) (|x|_E - R)
-                (calc R + 1 + (-R)
-                  = 1 + R + (-R)    by gcomm Group R 1
-                  = 1 + (R + (-R))  by gassoc Group 1 R (-R)
-                  = 1 + 0           by group_neg_right Group R
-                  = 1               by group_zero_right Group 1)
+                (calc R + 1 + (-R) = 1 by algebra)
                 (refl (|x|_E - R))
                 (fle_add K (R + 1) (|x|_E) (-R) h))
               (fle_max_right K 0 (|x|_E - R)))))))) ;
@@ -408,10 +299,7 @@ Schema plateau_one (E : NormedSpace K) (R : Scalar) (x : Vec E) (h : |x|_E <= R)
               (fle_eq K (|x|_E) (|x|_E) R (R + 0) (refl (|x|_E))
                 (eq_sym Scalar (R + 0) R (group_zero_right Group R))
                 h))))
-    = max 0 1
-        by (calc 1 + (-0)
-          = 1 + 0  by group_neg_zero Group
-          = 1      by group_zero_right Group 1)
+    = max 0 1  by algebra
     = 1              by fmax_right K 0 1 (fst (fzero_lt_one K)) ;
 Schema bump_plateau (E : NormedSpace K) (R : Scalar)
     : (Exists (g : NumFun K (Vec E)) * Both (IsBump K E g) (Forall (x : Vec E) -> Both (Both (0 <= g x) (g x <= 1)) (Forall (h : |x|_E <= R) -> g x = 1))) :=

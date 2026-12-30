@@ -171,20 +171,19 @@ Schema growth_below (b s : Scalar) (s0 : 0 <= s) (sb : s <= b) : inv (d s) <= in
     <= inv (d s) * inv (d (b - s))
         by fmul_le K 1 (inv (d (b - s))) (inv (d s)) (fst (growth_positive K M d i s s0)) (growth_at_least_one K M d i (b - s) (fsub_nonneg K s b sb))
     = inv (d (s + (b - s)))        by sym (inverse_decay_products K (fieldNormed K) M d i) s (b - s) s0 (fsub_nonneg K s b sb)
-    = inv (d b)                    by (calc s + (b - s) = b by algebra) in Scalar ;
+    = inv (d b)  by algebra ;
 
 # (e^(Mh))^n = e^(M n h)
 Schema growth_powers (h : Scalar) (h0 : 0 <= h) (n : Nat) : powered K (inv (d h)) 1 n = inv (d (fnat K n * h)) :=
   (nat_rec (n. powered K (inv (d h)) 1 n = inv (d (fnat K n * h)))
     (calc 1
       = inv (d 0)        by sym inverse_decay_start K (fieldNormed K) M d i
-      = inv (d (0 * h))  by (calc 0 = 0 * h by algebra) in Scalar)
+      = inv (d (0 * h))  by algebra)
     (n. e. (calc inv (d h) * powered K (inv (d h)) 1 n
         = inv (d h) * inv (d (fnat K n * h))  by e
         = inv (d (h + fnat K n * h))
             by sym (inverse_decay_products K (fieldNormed K) M d i) h (fnat K n * h) h0 (count_nonneg K n h h0)
-        = inv (d ((fnat K n + 1) * h))
-            by (calc h + fnat K n * h = (fnat K n + 1) * h by algebra) in Scalar))
+        = inv (d ((fnat K n + 1) * h))  by algebra))
     n) ;
 
 Schema growth_rate_below (b : Scalar) : RateBelow K (growthOf K M d i) b (inv (d b)) :=

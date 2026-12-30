@@ -104,7 +104,7 @@ Schema bump_slice (E F : NormedSpace K) (f : NumFun K (XYPairs (Vec E) (Vec F)))
 Schema bump_near (F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     (g g' h : NumFun K (Vec F)) (c : Scalar) (bg : IsBump K F g) (bg' : IsBump K F g') (bh : IsBump K F h)
     (n : (Forall (y : Vec F) -> |g y - g' y| <= c * h y)) : |J g - J g'| <= c * J h :=
-  ((fn (m : Both (IsBump K F (fn (y : Vec F) => c * h y)) (J (fn (y : Vec F) => c * h y) = c * J h)) => (fn (one : (Forall (g g' : NumFun K (Vec F)) (bg : IsBump K F g) (bg' : IsBump K F g') (n : (Forall (y : Vec F) -> g y - g' y <= c * h y)) -> J g - J g' <= c * J h)) => fabs_le K (J g - J g') (c * J h) (((((one g) g') bg) bg') (fn (y : Vec F) => fle_trans K (g y - g' y) (|g y - g' y|) (c * h y) (fle_abs K (g y - g' y)) (n y))) (fle_eq K (J g' - J g) (-(J g - J g')) (c * J h) (c * J h) (eq_sym Scalar (-(J g + (-J g'))) (J g' + (-J g)) (calc -(J g + (-J g')) = -(-J g' + J g) by gcomm Group (J g) (-J g') = -(-J g') + (-J g) by group_neg_add Group (-J g') (J g) = J g' + (-J g) by group_neg_neg Group (J g'))) (refl (c * J h)) (((((one g') g) bg') bg) (fn (y : Vec F) => fle_eq K (-(g y - g' y)) (g' y - g y) (c * h y) (c * h y) (calc -(g y + (-g' y)) = -g y + g' y by (calc -(g y + (-g' y)) = -g y + (-(-g' y)) by group_neg_add Group (g y) (-g' y) = -g y + g' y by group_neg_neg Group (g' y)) = g' y + (-g y) by sym gcomm Group (g' y) (-g y)) (refl (c * h y)) (fle_trans K (-(g y - g' y)) (|g y - g' y|) (c * h y) (fneg_le_abs K (g y - g' y)) (n y)))))) (fn (g g' : NumFun K (Vec F)) (bg : IsBump K F g) (bg' : IsBump K F g') (n : (Forall (y : Vec F) -> g y - g' y <= c * h y)) => (fn (d : Both (IsBump K F (fn (y : Vec F) => g y - g' y)) (J (fn (y : Vec F) => g y - g' y) = J g - J g')) => fle_eq K (J (fn (y : Vec F) => g y - g' y)) (J g - J g') (J (fn (y : Vec F) => c * h y)) (c * J h) (snd d) (snd m) (simple_below K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (fn (y : Vec F) => g y - g' y) (fst d) (fn (y : Vec F) => c * h y) (fst m) n)) (simple_difference K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T g bg g' bg')))
+  ((fn (m : Both (IsBump K F (fn (y : Vec F) => c * h y)) (J (fn (y : Vec F) => c * h y) = c * J h)) => (fn (one : (Forall (g g' : NumFun K (Vec F)) (bg : IsBump K F g) (bg' : IsBump K F g') (n : (Forall (y : Vec F) -> g y - g' y <= c * h y)) -> J g - J g' <= c * J h)) => fabs_le K (J g - J g') (c * J h) (((((one g) g') bg) bg') (fn (y : Vec F) => fle_trans K (g y - g' y) (|g y - g' y|) (c * h y) (fle_abs K (g y - g' y)) (n y))) (fle_eq K (J g' - J g) (-(J g - J g')) (c * J h) (c * J h) (eq_sym Scalar (-(J g + (-J g'))) (J g' + (-J g)) (calc -(J g + (-J g')) = J g' + (-J g)  by algebra)) (refl (c * J h)) (((((one g') g) bg') bg) (fn (y : Vec F) => fle_eq K (-(g y - g' y)) (g' y - g y) (c * h y) (c * h y) (calc -(g y + (-g' y)) = g' y + (-g y)  by algebra) (refl (c * h y)) (fle_trans K (-(g y - g' y)) (|g y - g' y|) (c * h y) (fneg_le_abs K (g y - g' y)) (n y)))))) (fn (g g' : NumFun K (Vec F)) (bg : IsBump K F g) (bg' : IsBump K F g') (n : (Forall (y : Vec F) -> g y - g' y <= c * h y)) => (fn (d : Both (IsBump K F (fn (y : Vec F) => g y - g' y)) (J (fn (y : Vec F) => g y - g' y) = J g - J g')) => fle_eq K (J (fn (y : Vec F) => g y - g' y)) (J g - J g') (J (fn (y : Vec F) => c * h y)) (c * J h) (snd d) (snd m) (simple_below K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (fn (y : Vec F) => g y - g' y) (fst d) (fn (y : Vec F) => c * h y) (fst m) n)) (simple_difference K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T g bg g' bg')))
     (simple_multiple K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T c h bh)) ;
 Schema bump_zero_integral (F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     (g : NumFun K (Vec F)) (e : (Forall (y : Vec F) -> g y = 0)) : J g = 0 :=
@@ -138,18 +138,7 @@ Schema partial_change (E F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> S
       (N * |x -_E x'|_E * J h)
       (N * J h * |x -_E x'|_E)
       (refl (|(partialIntegral K (Vec E) (Vec F) J f) x - (partialIntegral K (Vec E) (Vec F) J f) x'|))
-      (calc N * |x -_E x'|_E * J h
-        = J h * (|x -_E x'|_E * N)
-            by (calc N * |x -_E x'|_E * J h
-              = |x -_E x'|_E * N * J h    by rmul_comm Ring N (|x -_E x'|_E)
-              = |x -_E x'|_E * (N * J h)  by rmul_assoc Ring (|x -_E x'|_E) N (J h)
-              = |x -_E x'|_E * (J h * N)  by rmul_comm Ring N (J h)
-              = J h * (|x -_E x'|_E * N)  by ring_mul_left_comm Ring (|x -_E x'|_E) (J h) N)
-        = N * J h * |x -_E x'|_E
-            by sym (calc N * J h * |x -_E x'|_E
-              = J h * N * |x -_E x'|_E    by rmul_comm Ring N (J h)
-              = J h * (N * |x -_E x'|_E)  by rmul_assoc Ring (J h) N (|x -_E x'|_E)
-              = J h * (|x -_E x'|_E * N)  by rmul_comm Ring N (|x -_E x'|_E)))
+      (calc N * |x -_E x'|_E * J h = N * J h * |x -_E x'|_E by algebra)
       (bump_near K F J T (slice K (Vec E) (Vec F) f x) (slice K (Vec E) (Vec F) f x') h (N * |x -_E x'|_E)
         (bump_slice K E F f b x)
         (bump_slice K E F f b x')
@@ -165,10 +154,7 @@ Schema partial_change (E F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> S
               (calc |(slice K (Vec E) (Vec F) f x) y - (slice K (Vec E) (Vec F) f x') y|
                 = |0 - (slice K (Vec E) (Vec F) f x') y|  by ((slice_vanishes K E F f R v x) y) i
                 = |0 - 0|                                 by ((slice_vanishes K E F f R v x') y) i
-                = |0|
-                    by (calc 0 + (-0)
-                      = 0 + 0  by group_neg_zero Group
-                      = 0      by gzero_left Group 0)
+                = |0|  by algebra
                 = 0                                       by fabs_zero K))))))) ;
 Schema partial_vanishes (E F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     (f : NumFun K (XYPairs (Vec E) (Vec F))) (R : Scalar) (v : VanishesFrom K (normedProduct K E F) f R)

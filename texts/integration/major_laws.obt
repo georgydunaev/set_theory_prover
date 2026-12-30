@@ -52,35 +52,14 @@ Schema bounded_left (u v : (Pi (n : Nat) -> Scalar)) (v0 : (Forall (n : Nat) -> 
   (bounded_below K u (fn (n : Nat) => u n + v n)
     (fn (n : Nat) =>
       (le_from K (u n) ((fn (n : Nat) => u n + v n) n) 0 (v n) (v0 n)
-        (calc u n + v n + (-u n)
-          = v n
-              by (calc u n + v n + (-u n)
-                = u n + (v n + (-u n))  by gassoc Group (u n) (v n) (-u n)
-                = u n + (-u n + v n)
-                    by eq_map Scalar Scalar (z. u n + z) (v n + (-u n)) (-u n + v n) (gcomm Group (v n) (-u n))
-                    at u n + (v n + (-u n))
-                = v n                   by group_add_neg_cancel Group (u n) (v n))
-          = v n + (-0)
-              by sym (calc v n + (-0)
-                = v n + 0  by group_neg_zero Group
-                = v n      by group_zero_right Group (v n)))))
+        (calc u n + v n + (-u n) = v n + (-0) by algebra)))
     b) ;
 Schema bounded_right (u v : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) -> 0 <= u n))
     (b : SumsBounded K (fn (n : Nat) => u n + v n)) : SumsBounded K v :=
   (bounded_below K v (fn (n : Nat) => u n + v n)
     (fn (n : Nat) =>
       (le_from K (v n) ((fn (n : Nat) => u n + v n) n) 0 (u n) (u0 n)
-        (calc u n + v n + (-v n)
-          = u n
-              by (calc u n + v n + (-v n)
-                = u n + (v n + (-v n))  by gassoc Group (u n) (v n) (-v n)
-                = u n + 0
-                    by eq_map Scalar Scalar (z. u n + z) (v n + (-v n)) 0 (group_neg_right Group (v n)) at u n + (v n + (-v n))
-                = u n                   by group_zero_right Group (u n))
-          = u n + (-0)
-              by sym (calc u n + (-0)
-                = u n + 0  by eq_map Scalar Scalar (z. u n + z) (-0) 0 (group_neg_zero Group) at u n + (-0)
-                = u n      by group_zero_right Group (u n)))))
+        (calc u n + v n + (-v n) = u n + (-0) by algebra)))
     b) ;
 Schema bounded_values_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (P Q : (Pi (n : Nat) -> NumFun K X)) (Pl : (Forall (n : Nat) -> L (P n)))
@@ -157,26 +136,7 @@ Schema series_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
 Schema abs_room (c : Scalar) : 0 <= |c| + 1 :=
   (le_from K 0 (|c| + 1) (0 + 0) (|c| + 1)
     (fle_add_both K 0 (|c|) 0 1 (fabs_nonneg K c) (fst (fzero_lt_one K)))
-    (calc |c| + 1 + (-0)
-      = 1 + |c|
-          by (calc |c| + 1 + (-0)
-            = 1 + |c| + 0
-                by (calc |c| + 1 + (-0)
-                  = 1 + |c| + (-0)  by gcomm Group (|c|) 1
-                  = 1 + |c| + 0     by group_neg_zero Group)
-            = 1 + (|c| + 0)  by gassoc Group 1 (|c|) 0
-            = 1 + |c|        by group_zero_right Group (|c|))
-      = |c| + 1 + (-(0 + 0))
-          by sym (calc |c| + 1 + (-(0 + 0))
-            = 1 + |c| + 0
-                by (calc |c| + 1 + (-(0 + 0))
-                  = 1 + |c| + (-(0 + 0))  by gcomm Group (|c|) 1
-                  = 1 + |c| + 0
-                      by (calc -(0 + 0)
-                        = -0  by gzero_left Group 0
-                        = 0   by group_neg_zero Group))
-            = 1 + (|c| + 0)  by gassoc Group 1 (|c|) 0
-            = 1 + |c|        by group_zero_right Group (|c|)))) ;
+    (calc |c| + 1 + (-0) = |c| + 1 + (-(0 + 0)) by algebra)) ;
 Schema abs_multiple_room (c y p : Scalar) (h : |y| <= p) : |c * y| <= (|c| + 1) * p :=
   (fle_trans K (|c * y|) (|c| * |y|) ((|c| + 1) * p)
     (fle_of_eq K (|c * y|) (|c| * |y|) (fabs_mul K c y))
@@ -184,22 +144,7 @@ Schema abs_multiple_room (c y p : Scalar) (h : |y| <= p) : |c * y| <= (|c| + 1) 
       (fmul_le K (|y|) p (|c|) (fabs_nonneg K c) h)
       (le_from K (|c| * p) ((|c| + 1) * p) 0 p
         (fle_trans K 0 (|y|) p (fabs_nonneg K y) h)
-        (calc (|c| + 1) * p + (-(|c| * p))
-          = p
-              by (calc (|c| + 1) * p + (-(|c| * p))
-                = |c| * p + p + (-(|c| * p))
-                    by (calc (|c| + 1) * p
-                      = (1 + |c|) * p    by gcomm Group (|c|) 1
-                      = 1 * p + |c| * p  by ring_distrib_right Ring 1 (|c|) p
-                      = p + |c| * p      by rone_left Ring p
-                      = |c| * p + p      by gcomm Group p (|c| * p))
-                = |c| * p + (p + (-(|c| * p)))  by gassoc Group (|c| * p) p (-(|c| * p))
-                = |c| * p + (-(|c| * p) + p)    by gcomm Group p (-(|c| * p))
-                = p                             by group_add_neg_cancel Group (|c| * p) p)
-          = p + (-0)
-              by sym (calc p + (-0)
-                = p + 0  by group_neg_zero Group
-                = p      by group_zero_right Group p))))) ;
+        (calc (|c| + 1) * p + (-(|c| * p)) = p + (-0) by algebra)))) ;
 Schema series_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (c : Scalar) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P)
@@ -256,25 +201,10 @@ Schema series_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
                     (calc (|c| + 1) * (P n) x + (-(fn (n : Nat) => (P n) x) n)
                       = (P n) x * |c|
                           by (calc (|c| + 1) * (P n) x + (-(fn (n : Nat) => (P n) x) n)
-                            = (P n) x + (P n) x * |c| + (-(fn (n : Nat) => (P n) x) n)
-                                by (calc (|c| + 1) * (P n) x
-                                  = (1 + |c|) * (P n) x          by gcomm Group (|c|) 1
-                                  = 1 * (P n) x + |c| * (P n) x  by ring_distrib_right Ring 1 (|c|) ((P n) x)
-                                  = (P n) x + |c| * (P n) x      by rone_left Ring ((P n) x)
-                                  = (P n) x + (P n) x * |c|      by rmul_comm Ring (|c|) ((P n) x))
-                            = (P n) x + ((P n) x * |c| + (-(fn (n : Nat) => (P n) x) n))
-                                by gassoc Group ((P n) x) ((P n) x * |c|) (-(fn (n : Nat) => (P n) x) n)
-                            = (P n) x + (-(fn (n : Nat) => (P n) x) n + (P n) x * |c|)
-                                by gcomm Group ((P n) x * |c|) (-(fn (n : Nat) => (P n) x) n)
+                            = (P n) x + (-(fn (n : Nat) => (P n) x) n + (P n) x * |c|)  by algebra
                             = (P n) x * |c|
                                 by group_add_neg_cancel Group ((P n) x) ((P n) x * |c|))
-                      = |c| * (P n) x + (-0)
-                          by sym (calc |c| * (P n) x + (-0)
-                            = (P n) x * |c| + 0
-                                by (calc |c| * (P n) x + (-0)
-                                  = (P n) x * |c| + (-0)  by rmul_comm Ring (|c|) ((P n) x)
-                                  = (P n) x * |c| + 0     by group_neg_zero Group)
-                            = (P n) x * |c|      by group_zero_right Group ((P n) x * |c|)))))
+                      = |c| * (P n) x + (-0)  by algebra)))
                 b))))))) ;
 Schema values_of_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
@@ -309,11 +239,7 @@ Schema values_of_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (
 Schema abs_opposite (y : Scalar) : |(-1) * y| <= |y| :=
   (fle_of_eq K (|(-1) * y|) (|y|)
     (calc |(-1) * y|
-      = | -y|
-          by (abs_same K ((-1) * y) (-y)
-            (calc (-1) * y
-              = -(1 * y)  by ring_neg_mul Ring 1 y
-              = -y        by rone_left Ring y)) at |(-1) * y|
+      = | -y|  by algebra
       = |y|    by fabs_neg K y at | -y|)) ;
 Schema series_opposite (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
@@ -373,7 +299,7 @@ Schema major_below (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K
     (d : (Forall (x : X) (h : SumsBounded K (fn (n : Nat) => (P n) x)) (k : SumsBounded K (fn (n : Nat) => (Q n) x)) -> f x <= g x))
     (J : Scalar) (s : SumsTo K (fn (n : Nat) => I (W n)) J) (H : Scalar) (t : SumsTo K (fn (n : Nat) => I (V n)) H)
     : J <= H :=
-  ((fn (r : MajorSeries K X L I (fn (x : X) => (-1) * f x + g x) (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x)) => le_from K J H 0 ((-1) * J + H) (major_positive em K complete X L I w (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x) (fst (fst r)) (snd (fst r)) (fst (snd (snd r))) (fst (snd r)) (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) => exists_intro (r. Both (0 <= r) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) r)) ((-1) * f x + g x) (both (0 <= (-1) * f x + g x) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) ((-1) * f x + g x)) (le_from K 0 ((-1) * f x + g x) (f x) (g x) (((d x) (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w g V Q b n x) c)) (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x) c)) (calc (-1) * f x + g x + (-0) = -f x + g x by (calc (-1) * f x + g x + (-0) = -f x + g x + 0 by (calc (-1) * f x + g x + (-0) = -f x + g x + (-0) by eq_map Scalar Scalar (z. z + g x) ((-1) * f x) (-f x) (calc (-1) * f x = -(1 * f x) by ring_neg_mul Ring 1 (f x) = -f x by rone_left Ring (f x)) at (-1) * f x + g x = -f x + g x + 0 by group_neg_zero Group) = -f x + (g x + 0) by gassoc Group (-f x) (g x) 0 = -f x + g x by group_zero_right Group (g x)) = g x + (-f x) by sym gcomm Group (g x) (-f x))) (((snd (snd (snd r))) x) c))) ((-1) * J + H) (values_of_sum K X L I w (fn (x : X) => (-1) * f x) (fn (n : Nat) (x : X) => (-1) * (W n) x) P (series_opposite K X L I w f W P a) g V Q b ((-1) * J) (values_of_multiple K X L I w (-1) f W P a J s) H t)) (eq_sym Scalar ((-1) * J + H + (-0)) (H + (-J)) (calc (-1) * J + H + (-0) = H + (-J) + 0 by (calc (-1) * J + H + (-0) = H + (-J) + (-0) by (calc (-1) * J + H = -J + H by (calc (-1) * J = -(1 * J) by ring_neg_mul Ring 1 J = -J by rone_left Ring J) = H + (-J) by gcomm Group (-J) H) = H + (-J) + 0 by group_neg_zero Group) = H + (-J + 0) by gassoc Group H (-J) 0 = H + (-J) by group_zero_right Group (-J))))
+  ((fn (r : MajorSeries K X L I (fn (x : X) => (-1) * f x + g x) (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x)) => le_from K J H 0 ((-1) * J + H) (major_positive em K complete X L I w (fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x) (fst (fst r)) (snd (fst r)) (fst (snd (snd r))) (fst (snd r)) (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) => exists_intro (r. Both (0 <= r) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) r)) ((-1) * f x + g x) (both (0 <= (-1) * f x + g x) (SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x + (V n) x) n) x) ((-1) * f x + g x)) (le_from K 0 ((-1) * f x + g x) (f x) (g x) (((d x) (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w g V Q b n x) c)) (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x) (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x) c)) (calc (-1) * f x + g x + (-0) = g x + (-f x)  by algebra)) (((snd (snd (snd r))) x) c))) ((-1) * J + H) (values_of_sum K X L I w (fn (x : X) => (-1) * f x) (fn (n : Nat) (x : X) => (-1) * (W n) x) P (series_opposite K X L I w f W P a) g V Q b ((-1) * J) (values_of_multiple K X L I w (-1) f W P a J s) H t)) (eq_sym Scalar ((-1) * J + H + (-0)) (H + (-J)) (calc (-1) * J + H + (-0) = H + (-J)  by algebra)))
     (series_sum K X L I w (fn (x : X) => (-1) * f x)
       (fn (n : Nat) (x : X) => (-1) * (W n) x)
       P
@@ -445,14 +371,7 @@ Schema series_wider (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f 
             (|(W n) x| + 0)
             ((P n) x + (R n) x)
             (fle_add_both K (|(W n) x|) ((P n) x) 0 ((R n) x) (((fst (snd (snd a))) n) x) ((R0 n) x))
-            (calc (P n) x + (R n) x + (-|(W n) x|)
-              = (P n) x + ((R n) x + (-|(W n) x|))      by gassoc Group ((P n) x) ((R n) x) (-|(W n) x|)
-              = (P n) x + (R n) x + (-(|(W n) x| + 0))
-                  by sym (calc (P n) x + (R n) x + (-(|(W n) x| + 0))
-                    = (P n) x + (R n) x + (-|(W n) x|)
-                        by (eq_map Scalar Scalar (z. -z) (|(W n) x| + 0) (|(W n) x|)
-                          (group_zero_right Group (|(W n) x|))) at -(|(W n) x| + 0)
-                    = (P n) x + ((R n) x + (-|(W n) x|))  by gassoc Group ((P n) x) ((R n) x) (-|(W n) x|)))))
+            (calc (P n) x + (R n) x + (-|(W n) x|) = (P n) x + (R n) x + (-(|(W n) x| + 0)) by algebra)))
         (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) =>
           (transport Scalar
             (z. SumsTo K (fn (n : Nat) => (W n) x) z)
@@ -487,24 +406,13 @@ Schema partial_abs_sums (u : (Pi (n : Nat) -> Scalar)) (n : Nat)
               (nat_rec (k. Scalar) 0 (k. s. s + (fn (n : Nat) => |psum K u (succ n)| - |psum K u n|) k) n)
               (|psum K u n|)
               h)
-        = |psum K u (succ n)|
-            by (calc |psum K u n| + (|psum K u (succ n)| + (-|psum K u n|))
-              = |psum K u n| + (-|psum K u n| + |psum K u (succ n)|)
-                  by (eq_map Scalar Scalar (z. |psum K u n| + z) (|psum K u (succ n)| + (-|psum K u n|))
-                    (-|psum K u n| + |psum K u (succ n)|)
-                    (gcomm Group (|psum K u (succ n)|) (-|psum K u n|)))
-                  at |psum K u n| + (|psum K u (succ n)| + (-|psum K u n|))
-              = |psum K u (succ n)|
-                  by group_add_neg_cancel Group (|psum K u n|) (|psum K u (succ n)|))))
+        = |psum K u (succ n)|  by algebra))
     n) ;
 Schema partial_abs_step (s y : Scalar) : ||s + y| - |s|| <= |y| :=
   (fle_trans K (||s + y| - |s||) (|s + y - s|) (|y|) (abs_difference K (s + y) s)
     (fle_of_eq K (|s + y - s|) (|y|)
       (abs_same K (s + y - s) y
-        (calc s + y + (-s)
-          = s + (y + (-s))  by gassoc Group s y (-s)
-          = s + (-s + y)    by gcomm Group y (-s)
-          = y               by group_add_neg_cancel Group s y)))) ;
+        (calc s + y + (-s) = y by algebra)))) ;
 Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P)

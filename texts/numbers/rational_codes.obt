@@ -219,17 +219,11 @@ let x - y := (rsub R x y) ;
 # c - q/m = z/n if q/m = p/n and z + p = c n
 Schema ceiling_value (c z p q m n : F) (h : q * n = p * m) (k : z + p = c * n) : (c * m - q) * n = z * m :=
   calc (c * m - q) * n
-    = c * m * n + (-q) * n     by ring_distrib_right R (c * m) (-q) n
-    = c * m * n - q * n        by eq_map F F (u. c * m * n + u) ((-q) * n) (-(q * n)) (ring_neg_mul R q n)
+    = c * m * n - q * n  by algebra
     = c * m * n - p * m        by h
-    = c * (m * n) - p * m      by rmul_assoc R c m n
-    = c * (n * m) - p * m      by rmul_comm R m n
-    = c * n * m - p * m        by sym rmul_assoc R c n m
+    = c * n * m - p * m  by algebra
     = (z + p) * m - p * m      by sym k
-    = z * m + p * m - p * m    by ring_distrib_right R z p m
-    = z * m + (p * m - p * m)  by gassoc G (z * m) (p * m) (-(p * m))
-    = z * m + 0                by group_neg_right G (p * m)
-    = z * m                    by group_zero_right G (z * m) ;
+    = z * m  by algebra ;
 
 End ;
 
@@ -287,14 +281,9 @@ Schema ceiling_difference (c d p q m n : F) (h : (c * m - p) * n = (d * n - q) *
     = p * n
         by (group_sub_solve G (c * (m * n)) (p * n) (d * (m * n)) (q * m)
           (calc c * (m * n) + (-(p * n))
-            = c * m * n + (-(p * n))    by sym rmul_assoc R c m n
-            = (c * m + (-p)) * n        by sym ring_sub_mul R (c * m) p n
+            = (c * m + (-p)) * n  by algebra
             = (d * n + (-q)) * m        by h
-            = d * n * m + (-(q * m))    by ring_sub_mul R (d * n) q m
-            = d * (m * n) + (-(q * m))
-                by (calc d * n * m
-                  = d * (n * m)  by rmul_assoc R d n m
-                  = d * (m * n)  by rmul_comm R n m))) ;
+            = d * (m * n) + (-(q * m))  by algebra)) ;
 
 End ;
 

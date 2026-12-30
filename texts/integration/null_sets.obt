@@ -31,17 +31,7 @@ Schema halves_step (s h e : Scalar) (d : s + h = e) : s + half * h + half * h = 
   calc s + half * h + half * h
     = s + h
         by (calc s + half * h + half * h
-          = s + (half * h + half * h)
-              by (calc s + half * h + half * h
-                = half * h + (half * h + s)
-                    by (calc s + half * h + half * h
-                      = half * h + s + half * h    by gcomm Group s (half * h)
-                      = half * h + (s + half * h)  by gassoc Group (half * h) s (half * h)
-                      = half * h + (half * h + s)  by gcomm Group s (half * h))
-                = s + (half * h + half * h)
-                    by sym (calc s + (half * h + half * h)
-                      = half * h + (s + half * h)  by group_left_comm Group s (half * h) (half * h)
-                      = half * h + (half * h + s)  by gcomm Group s (half * h)))
+          = s + (half * h + half * h)  by algebra
           = s + h                      by fhalf_sum K h)
     = e      by d ;
 Schema halves_total (e : Scalar) (n : Nat) : psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n = e :=
@@ -69,44 +59,7 @@ Schema halves_sum (e : Scalar) (e0 : 0 < e) : PartialSumsBelow K (fn (n : Nat) =
         (fle_of_eq K (psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n) e (halves_total K e n))
         (fst (halves_pos K e e0 n)))
       (calc e + (-psum K (fn (n : Nat) => halves K e (succ n)) n)
-        = -psum K (fn (n : Nat) => halves K e (succ n)) n + e
-            by gcomm Group e (-psum K (fn (n : Nat) => halves K e (succ n)) n)
-        = e + halves K e n + (-(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0))
-            by sym (calc e + halves K e n + (-(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0))
-              = halves K e n + e + (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-                  by (calc e + halves K e n + (-(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0))
-                    = halves K e n + e + (-(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0))
-                        by gcomm Group e (halves K e n)
-                    = halves K e n + e + (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-                        by (calc -(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0)
-                          = -(halves K e n + psum K (fn (n : Nat) => halves K e (succ n)) n)
-                              by (calc psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0
-                                = halves K e n + psum K (fn (n : Nat) => halves K e (succ n)) n + 0
-                                    by (gcomm Group
-                                      (psum K (fn (n : Nat) => halves K e (succ n)) n)
-                                      (halves K e n))
-                                = halves K e n + (psum K (fn (n : Nat) => halves K e (succ n)) n + 0)
-                                    by (gassoc Group (halves K e n)
-                                      (psum K (fn (n : Nat) => halves K e (succ n)) n)
-                                      0)
-                                = halves K e n + psum K (fn (n : Nat) => halves K e (succ n)) n
-                                    by group_zero_right Group (psum K (fn (n : Nat) => halves K e (succ n)) n))
-                          = -halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n)
-                              by (group_neg_add Group (halves K e n)
-                                (psum K (fn (n : Nat) => halves K e (succ n)) n))))
-              = halves K e n + (e + (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n)))
-                  by (gassoc Group (halves K e n) e
-                    (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n)))
-              = halves K e n + (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n + e))
-                  by (calc e + (-halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-                    = -halves K e n + (e + (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-                        by (group_left_comm Group e (-halves K e n)
-                          (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-                    = -halves K e n + (-psum K (fn (n : Nat) => halves K e (succ n)) n + e)
-                        by gcomm Group e (-psum K (fn (n : Nat) => halves K e (succ n)) n))
-              = -psum K (fn (n : Nat) => halves K e (succ n)) n + e
-                  by (group_add_neg_cancel Group (halves K e n)
-                    (-psum K (fn (n : Nat) => halves K e (succ n)) n + e)))))) ;
+        = e + halves K e n + (-(psum K (fn (n : Nat) => halves K e (succ n)) n + halves K e n + 0))  by algebra))) ;
 
 # ---- null sets ----
 Schema null_by_positive (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
@@ -176,20 +129,7 @@ Schema null_or (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : Num
                 (|(s n) x| + |(t n) x|)
                 (fle_add_both K 0 (|(s n) x|) 0 (|(t n) x|) (fabs_nonneg K ((s n) x))
                   (fabs_nonneg K ((t n) x)))
-                (calc |(s n) x| + |(t n) x| + (-0)
-                  = |(s n) x| + |(t n) x|
-                      by (calc |(s n) x| + |(t n) x| + (-0)
-                        = |(s n) x| + |(t n) x| + 0    by group_neg_zero Group
-                        = |(s n) x| + (|(t n) x| + 0)  by gassoc Group (|(s n) x|) (|(t n) x|) 0
-                        = |(s n) x| + |(t n) x|        by group_zero_right Group (|(t n) x|))
-                  = |(s n) x| + |(t n) x| + (-(0 + 0))
-                      by sym (calc |(s n) x| + |(t n) x| + (-(0 + 0))
-                        = |(s n) x| + |(t n) x| + 0
-                            by (calc -(0 + 0)
-                              = -0  by gzero_left Group 0
-                              = 0   by group_neg_zero Group)
-                        = |(s n) x| + (|(t n) x| + 0)  by gassoc Group (|(s n) x|) (|(t n) x|) 0
-                        = |(s n) x| + |(t n) x|        by group_zero_right Group (|(t n) x|)))))
+                (calc |(s n) x| + |(t n) x| + (-0) = |(s n) x| + |(t n) x| + (-(0 + 0)) by algebra)))
             (bounded_values_sum K X L I w (fn (n : Nat) (x : X) => |(s n) x|)
               (fn (n : Nat) (x : X) => |(t n) x|)
               (fn (n : Nat) => simple_abs K X L I w (s n) ((fst (fst a)) n))

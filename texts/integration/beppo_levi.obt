@@ -117,98 +117,19 @@ Schema levi_cover (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
                             (l n)
                             ((halves_sum K 1 (fzero_lt_one K)) n)))
                         (calc B + 1 + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n)
-                          = 1 + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n + B)
-                              by (calc B + 1 + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n)
-                                = 1 + B + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n)  by gcomm Group B 1
-                                = 1 + (B + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n))
-                                    by gassoc Group 1 B (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n)
-                                = 1 + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n + B)
-                                    by gcomm Group B (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n))
+                          = 1 + (-psum K (fn (i : Nat) => H i + halves K 1 (succ i)) n + B)  by algebra
                           = psum K H n + psum K (fn (i : Nat) => halves K 1 (succ i)) n + (B + 1) + (-(psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)))
                               by sym (calc psum K H n + psum K (fn (i : Nat) => halves K 1 (succ i)) n + (B + 1) + (-(psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)))
-                                = 1 + (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B)) + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                    by (calc psum K H n + psum K (fn (i : Nat) => halves K 1 (succ i)) n + (B + 1) + (-(psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)))
-                                      = 1 + (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B)) + (-(psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)))
-                                          by (calc psum K H n + psum K (fn (i : Nat) => halves K 1 (succ i)) n + (B + 1)
-                                            = psum K H n + psum K (fn (i : Nat) => halves K 1 (succ i)) n + (1 + B)
-                                                by gcomm Group B 1
-                                            = psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + (1 + B))
-                                                by (gassoc Group (psum K H n)
-                                                  (psum K (fn (i : Nat) => halves K 1 (succ i)) n)
-                                                  (1 + B))
-                                            = psum K H n + (1 + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B))
-                                                by (group_left_comm Group
-                                                  (psum K (fn (i : Nat) => halves K 1 (succ i)) n)
-                                                  1
-                                                  B)
-                                            = 1 + (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B))
-                                                by (group_left_comm Group (psum K H n) 1
-                                                  (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B)))
-                                      = 1 + (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B)) + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                          by (calc -(psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n))
-                                            = -(psum K H n + (psum K (fn (n : Nat) => halves K 1 (succ n)) n + psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                by (calc psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + (psum K H n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)
-                                                  = psum K H n + (psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + psum K (fn (n : Nat) => halves K 1 (succ n)) n)
-                                                      by (group_left_comm Group
-                                                        (psum K
-                                                          (fn (i : Nat) =>
-                                                            H i + (fn (i : Nat) => halves K 1 (succ i)) i)
-                                                          n)
-                                                        (psum K H n)
-                                                        (psum K (fn (n : Nat) => halves K 1 (succ n)) n))
-                                                  = psum K H n + (psum K (fn (n : Nat) => halves K 1 (succ n)) n + psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)
-                                                      by (gcomm Group
-                                                        (psum K
-                                                          (fn (i : Nat) =>
-                                                            H i + (fn (i : Nat) => halves K 1 (succ i)) i)
-                                                          n)
-                                                        (psum K (fn (n : Nat) => halves K 1 (succ n)) n)))
-                                            = -psum K H n + (-(psum K (fn (n : Nat) => halves K 1 (succ n)) n + psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                by (group_neg_add Group (psum K H n)
-                                                  (psum K (fn (n : Nat) => halves K 1 (succ n)) n + psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                            = -psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                by (group_neg_add Group
-                                                  (psum K (fn (n : Nat) => halves K 1 (succ n)) n)
-                                                  (psum K
-                                                    (fn (i : Nat) =>
-                                                      H i + (fn (i : Nat) => halves K 1 (succ i)) i)
-                                                    n))))
                                 = 1 + (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B) + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
-                                    by (gassoc Group 1
-                                      (psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B))
-                                      (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
+                                    by algebra
                                 = 1 + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)
                                     by (calc psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B) + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
                                       = psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
-                                          by (gassoc Group (psum K H n)
-                                            (psum K (fn (i : Nat) => halves K 1 (succ i)) n + B)
-                                            (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
+                                          by algebra
                                       = psum K H n + (-psum K H n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B))
                                           by (calc psum K (fn (i : Nat) => halves K 1 (succ i)) n + B + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                            = psum K (fn (i : Nat) => halves K 1 (succ i)) n + (B + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
-                                                by (gassoc Group
-                                                  (psum K (fn (i : Nat) => halves K 1 (succ i)) n)
-                                                  B
-                                                  (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
-                                            = psum K (fn (i : Nat) => halves K 1 (succ i)) n + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)))
-                                                by (calc B + (-psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                                  = -psum K H n + (B + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                                      by (group_left_comm Group B (-psum K H n)
-                                                        (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n)))
-                                                  = -psum K H n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B))
-                                                      by (calc B + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                        = -psum K (fn (n : Nat) => halves K 1 (succ n)) n + (B + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                            by (group_left_comm Group B
-                                                              (-psum K (fn (n : Nat) => halves K 1 (succ n)) n)
-                                                              (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))
-                                                        = -psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)
-                                                            by (gcomm Group B
-                                                              (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n))))
                                             = -psum K H n + (psum K (fn (i : Nat) => halves K 1 (succ i)) n + (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)))
-                                                by (group_left_comm Group
-                                                  (psum K (fn (i : Nat) => halves K 1 (succ i)) n)
-                                                  (-psum K H n)
-                                                  (-psum K (fn (n : Nat) => halves K 1 (succ n)) n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)))
+                                                by algebra
                                             = -psum K H n + (-psum K (fn (i : Nat) => H i + (fn (i : Nat) => halves K 1 (succ i)) i) n + B)
                                                 by (group_add_neg_cancel Group
                                                   (psum K (fn (i : Nat) => halves K 1 (succ i)) n)
@@ -282,7 +203,7 @@ Schema series_at_points (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi
     (e : (Forall (x : X) (t : Not (T x)) (c : SumsBounded K (fn (n : Nat) => (P n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x)))
     : (Exists (Q : (Pi (n : Nat) -> NumFun K X)) * MajorSeries K X L I g W Q) :=
   (exists_elim
-    (s. z. ((fn (r : (Forall (n : Nat) -> L (fn (x : X) => |(s n) x|))) => exists_intro (Q. MajorSeries K X L I g W Q) (fn (n : Nat) (x : X) => (P n) x + |(s n) x|) (both (Both (Forall (n : Nat) -> L (W n)) (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x)))) (both (Forall (n : Nat) -> L (W n)) (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n)) Wl (fn (n : Nat) => fst (simple_sum K X L I w (P n) (Pl n) (fn (x : X) => |(s n) x|) (r n)))) (both (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x))) (bounded_values_sum K X L I w P (fn (n : Nat) (x : X) => |(s n) x|) Pl r b (snd (fst z))) (both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x)) (fn (n : Nat) (x : X) => le_from K (|(W n) x|) (((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (|(W n) x| + 0) ((P n) x + |(s n) x|) (fle_add_both K (|(W n) x|) ((P n) x) 0 (|(s n) x|) ((h n) x) (fabs_nonneg K ((s n) x))) (calc (P n) x + |(s n) x| + (-|(W n) x|) = (P n) x + (-|(W n) x| + |(s n) x|) by (calc (P n) x + |(s n) x| + (-|(W n) x|) = (P n) x + (|(s n) x| + (-|(W n) x|)) by gassoc Group ((P n) x) (|(s n) x|) (-|(W n) x|) = (P n) x + (-|(W n) x| + |(s n) x|) by gcomm Group (|(s n) x|) (-|(W n) x|)) = (P n) x + |(s n) x| + (-(|(W n) x| + 0)) by sym (calc (P n) x + |(s n) x| + (-(|(W n) x| + 0)) = (P n) x + |(s n) x| + (-|(W n) x|) by eq_map Scalar Scalar (z. -z) (|(W n) x| + 0) (|(W n) x|) (group_zero_right Group (|(W n) x|)) at -(|(W n) x| + 0) = (P n) x + (|(s n) x| + (-|(W n) x|)) by gassoc Group ((P n) x) (|(s n) x|) (-|(W n) x|) = (P n) x + (-|(W n) x| + |(s n) x|) by gcomm Group (|(s n) x|) (-|(W n) x|)))) (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) => ((e x) (fn (t : T x) => (((snd z) x) t) (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => |(s n) x|) (fn (n : Nat) => fle_trans K 0 (|(W n) x|) ((fn (n : Nat) => (P n) x) n) (fabs_nonneg K ((W n) x)) ((h n) x)) c))) (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => |(s n) x|) (fn (n : Nat) => fabs_nonneg K ((s n) x)) c))))))
+    (s. z. ((fn (r : (Forall (n : Nat) -> L (fn (x : X) => |(s n) x|))) => exists_intro (Q. MajorSeries K X L I g W Q) (fn (n : Nat) (x : X) => (P n) x + |(s n) x|) (both (Both (Forall (n : Nat) -> L (W n)) (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x)))) (both (Forall (n : Nat) -> L (W n)) (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n)) Wl (fn (n : Nat) => fst (simple_sum K X L I w (P n) (Pl n) (fn (x : X) => |(s n) x|) (r n)))) (both (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n))) (Both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x))) (bounded_values_sum K X L I w P (fn (n : Nat) (x : X) => |(s n) x|) Pl r b (snd (fst z))) (both (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) -> SumsTo K (fn (n : Nat) => (W n) x) (g x)) (fn (n : Nat) (x : X) => le_from K (|(W n) x|) (((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x) (|(W n) x| + 0) ((P n) x + |(s n) x|) (fle_add_both K (|(W n) x|) ((P n) x) 0 (|(s n) x|) ((h n) x) (fabs_nonneg K ((s n) x))) (calc (P n) x + |(s n) x| + (-|(W n) x|) = (P n) x + |(s n) x| + (-(|(W n) x| + 0))  by algebra)) (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + |(s n) x|) n) x)) => ((e x) (fn (t : T x) => (((snd z) x) t) (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => |(s n) x|) (fn (n : Nat) => fle_trans K 0 (|(W n) x|) ((fn (n : Nat) => (P n) x) n) (fabs_nonneg K ((W n) x)) ((h n) x)) c))) (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => |(s n) x|) (fn (n : Nat) => fabs_nonneg K ((s n) x)) c))))))
         (fn (n : Nat) => simple_abs K X L I w (s n) ((fst (fst z)) n))))
     null) ;
 

@@ -42,7 +42,7 @@ Schema cut_product_bounded (n v : Scalar) (n0 : 0 <= n) : |cut K n v * v| <= n *
   (or_elim (n <= |v|) (|v| <= n) (|cut K n v * v| <= n * n)
     (h. (fle_eq K 0 (|cut K n v * v|) (n * n) (n * n)
         (calc 0 = |0|              by sym fabs_zero K
-          = |0 * v|                by (calc 0 = 0 * v by algebra)
+          = |0 * v|  by algebra
           = |cut K n v * v|        by sym cut_zero K n v h)
         (refl (n * n)) (fsquare_nonneg K n)))
     (h. (product_abs_below K (cut K n v) v n n (cut_bounded K n v n0) h))

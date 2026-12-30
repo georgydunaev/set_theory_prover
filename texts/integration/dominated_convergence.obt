@@ -23,13 +23,7 @@ Schema opposite_integral (complete : SupremumLaw K) (X : Large) (L : (Pi (f : Nu
     (integral_is_multiple em K complete X L I w (-1) (fn (x : X) => (-1) * f x) J j)
     f
     (fn (x : X) =>
-      (calc (-1) * ((-1) * f x)
-        = (-1) * (-f x)
-            by (calc (-1) * f x
-              = -(1 * f x)  by ring_neg_mul Ring 1 (f x)
-              = -f x        by rone_left Ring (f x))
-        = 1 * f x        by ring_neg_mul_neg Ring 1 (f x)
-        = f x            by rone_left Ring (f x)))) ;
+      (calc (-1) * ((-1) * f x) = f x by algebra))) ;
 
 End ;
 
@@ -41,65 +35,17 @@ Schema upper_estimate (u v : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat) ->
   (eventually_map (n. |v n - a| <= e) (n. u n <= a + e)
     (n. p. (le_from K (u n) (a + e) (u n + (v n - a)) (v n + e)
         (fle_add_both K (u n) (v n) (v n - a) e (h n) (abs_high K (v n - a) e p))
-        (calc a + e + (-u n)
-          = -u n + (a + e)
-              by (calc a + e + (-u n)
-                = a + (e + (-u n))  by gassoc Group a e (-u n)
-                = a + (-u n + e)    by gcomm Group e (-u n)
-                = -u n + (a + e)    by group_left_comm Group a (-u n) e)
-          = v n + e + (-(u n + (v n + (-a))))
-              by sym (calc v n + e + (-(u n + (v n + (-a))))
-                = v n + e + (-u n + (-v n + a))
-                    by (calc -(u n + (v n + (-a)))
-                      = -u n + (-(v n + (-a)))  by group_neg_add Group (u n) (v n + (-a))
-                      = -u n + (-v n + a)
-                          by (eq_map Scalar Scalar (z. -u n + z) (-(v n + (-a))) (-v n + a)
-                            (calc -(v n + (-a))
-                              = -v n + (-(-a))  by group_neg_add Group (v n) (-a)
-                              = -v n + a        by group_neg_neg Group a)) at -u n + (-(v n + (-a))))
-                = v n + (e + (-u n + (-v n + a)))  by gassoc Group (v n) e (-u n + (-v n + a))
-                = v n + (-u n + (-v n + (a + e)))
-                    by (calc e + (-u n + (-v n + a))
-                      = -u n + (e + (-v n + a))  by group_left_comm Group e (-u n) (-v n + a)
-                      = -u n + (-v n + (a + e))
-                          by (eq_map Scalar Scalar (z. -u n + z) (e + (-v n + a)) (-v n + (a + e))
-                            (calc e + (-v n + a)
-                              = -v n + (e + a)  by group_left_comm Group e (-v n) a
-                              = -v n + (a + e)  by gcomm Group e a)) at -u n + (e + (-v n + a)))
-                = -u n + (v n + (-v n + (a + e)))  by group_left_comm Group (v n) (-u n) (-v n + (a + e))
-                = -u n + (a + e)
-                    by (eq_map Scalar Scalar (z. -u n + z) (v n + (-v n + (a + e))) (a + e)
-                      (group_add_neg_cancel Group (v n) (a + e))) at -u n + (v n + (-v n + (a + e)))))))
+        (calc a + e + (-u n) = v n + e + (-(u n + (v n + (-a)))) by algebra)))
     ((t e) e0)) ;
 Schema opposite_tends (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (t : TendsTo K (fn (n : Nat) => (-1) * v n) a)
     : TendsTo K v ((-1) * a) :=
   (tends_near K (fn (n : Nat) => (-1) * ((-1) * v n)) v ((-1) * a)
     (tends_multiple K (-1) (fn (n : Nat) => (-1) * v n) a t)
     (fn (n : Nat) =>
-      (calc (-1) * ((-1) * v n)
-        = (-1) * (-v n)
-            by (calc (-1) * v n
-              = -(1 * v n)  by ring_neg_mul Ring 1 (v n)
-              = -v n        by rone_left Ring (v n))
-        = 1 * v n        by ring_neg_mul_neg Ring 1 (v n)
-        = v n            by rone_left Ring (v n)))) ;
+      (calc (-1) * ((-1) * v n) = v n by algebra))) ;
 Schema opposite_le (y z : Scalar) (h : y <= z) : (-1) * z <= (-1) * y :=
   (le_from K ((-1) * z) ((-1) * y) y z h
-    (calc (-1) * y + (-((-1) * z))
-      = -y + z
-          by (calc (-1) * y + (-((-1) * z))
-            = -y + (-((-1) * z))
-                by (calc (-1) * y
-                  = -(1 * y)  by ring_neg_mul Ring 1 y
-                  = -y        by rone_left Ring y)
-            = -y + z
-                by (calc -((-1) * z)
-                  = -(-z)
-                      by (calc (-1) * z
-                        = -(1 * z)  by ring_neg_mul Ring 1 z
-                        = -z        by rone_left Ring z)
-                  = z      by group_neg_neg Group z))
-      = z + (-y)  by sym gcomm Group z (-y))) ;
+    (calc (-1) * y + (-((-1) * z)) = z + (-y) by algebra)) ;
 
 End ;
 
@@ -174,58 +120,9 @@ Schema limit_from_both (u : (Pi (n : Nat) -> Scalar)) (a : Scalar)
       (n. |u n - a| <= e)
       (n. p. (fabs_le K (u n - a) e
           (le_from K (u n - a) e (u n) (a + e) (fst p)
-            (calc e + (-(u n + (-a)))
-              = -u n + (a + e)
-                  by (calc e + (-(u n + (-a)))
-                    = e + (-u n + a)
-                        by (calc -(u n + (-a))
-                          = -u n + (-(-a))  by group_neg_add Group (u n) (-a)
-                          = -u n + a
-                              by eq_map Scalar Scalar (z. -u n + z) (-(-a)) a (group_neg_neg Group a) at -u n + (-(-a)))
-                    = -u n + (e + a)  by group_left_comm Group e (-u n) a
-                    = -u n + (a + e)
-                        by eq_map Scalar Scalar (z. -u n + z) (e + a) (a + e) (gcomm Group e a) at -u n + (e + a))
-              = a + e + (-u n)
-                  by sym (calc a + e + (-u n)
-                    = a + (e + (-u n))  by gassoc Group a e (-u n)
-                    = a + (-u n + e)    by gcomm Group e (-u n)
-                    = -u n + (a + e)    by group_left_comm Group a (-u n) e)))
+            (calc e + (-(u n + (-a))) = a + e + (-u n) by algebra))
           (le_from K (-(u n - a)) e ((-1) * u n) ((-1) * a + e) (snd p)
-            (calc e + (-(-(u n + (-a))))
-              = u n + (-a + e)
-                  by (calc e + (-(-(u n + (-a))))
-                    = e + (u n + (-a))
-                        by (calc -(-(u n + (-a)))
-                          = -(-u n + a)
-                              by (calc -(u n + (-a))
-                                = -u n + (-(-a))  by group_neg_add Group (u n) (-a)
-                                = -u n + a
-                                    by eq_map Scalar Scalar (z. -u n + z) (-(-a)) a (group_neg_neg Group a) at -u n + (-(-a)))
-                          = -(-u n) + (-a)  by group_neg_add Group (-u n) a
-                          = u n + (-a)      by group_neg_neg Group (u n))
-                    = u n + (e + (-a))  by group_left_comm Group e (u n) (-a)
-                    = u n + (-a + e)
-                        by eq_map Scalar Scalar (z. u n + z) (e + (-a)) (-a + e) (gcomm Group e (-a)) at u n + (e + (-a)))
-              = (-1) * a + e + (-((-1) * u n))
-                  by sym (calc (-1) * a + e + (-((-1) * u n))
-                    = -a + e + u n
-                        by (calc (-1) * a + e + (-((-1) * u n))
-                          = -a + e + (-((-1) * u n))
-                              by (eq_map Scalar Scalar (z. z + (-((-1) * u n))) ((-1) * a + e) (-a + e)
-                                (eq_map Scalar Scalar (z. z + e) ((-1) * a) (-a)
-                                  (calc (-1) * a
-                                    = -(1 * a)  by ring_neg_mul Ring 1 a
-                                    = -a        by rone_left Ring a))) at (-1) * a + e + (-((-1) * u n))
-                          = -a + e + u n
-                              by (calc -((-1) * u n)
-                                = -(-u n)
-                                    by (calc (-1) * u n
-                                      = -(1 * u n)  by ring_neg_mul Ring 1 (u n)
-                                      = -u n        by rone_left Ring (u n))
-                                = u n      by group_neg_neg Group (u n)))
-                    = -a + (e + u n)  by gassoc Group (-a) e (u n)
-                    = -a + (u n + e)  by gcomm Group e (u n)
-                    = u n + (-a + e)  by group_left_comm Group (-a) (u n) e)))))
+            (calc e + (-(-(u n + (-a)))) = (-1) * a + e + (-((-1) * u n)) by algebra))))
       (eventually_both (n. u n <= a + e) (n. (-1) * u n <= (-1) * a + e) ((h e) e0) ((k e) e0)))) ;
 
 End ;
@@ -272,21 +169,7 @@ Schema dominated_convergence (complete : SupremumLaw K) (X : Large) (L : (Pi (f 
               (-(F n) x)
               (g x)
               (abs_low K ((F n) x) (g x) (((gb x) p) n))
-              (calc g x + (-((-1) * (F n) x))
-                = (F n) x + g x
-                    by (calc g x + (-((-1) * (F n) x))
-                      = g x + (F n) x
-                          by (calc -((-1) * (F n) x)
-                            = -(-(F n) x)
-                                by (calc (-1) * (F n) x
-                                  = -(1 * (F n) x)  by ring_neg_mul Ring 1 ((F n) x)
-                                  = -(F n) x        by rone_left Ring ((F n) x))
-                            = (F n) x      by group_neg_neg Group ((F n) x))
-                      = (F n) x + g x  by gcomm Group (g x) ((F n) x))
-                = g x + (-(-(F n) x))
-                    by sym (calc g x + (-(-(F n) x))
-                      = g x + (F n) x  by group_neg_neg Group ((F n) x)
-                      = (F n) x + g x  by gcomm Group (g x) ((F n) x)))))
+              (calc g x + (-((-1) * (F n) x)) = g x + (-(-(F n) x)) by algebra)))
           (fn (x : X) => (-1) * g x)
           ((-1) * H)
           (integral_is_multiple em K complete X L I w (-1) g H h)
@@ -296,21 +179,7 @@ Schema dominated_convergence (complete : SupremumLaw K) (X : Large) (L : (Pi (f 
               ((F n) x)
               (g x)
               (abs_high K ((F n) x) (g x) (((gb x) p) n))
-              (calc (-1) * (F n) x + (-((-1) * g x))
-                = -(F n) x + g x
-                    by (calc (-1) * (F n) x + (-((-1) * g x))
-                      = -(F n) x + (-((-1) * g x))
-                          by (calc (-1) * (F n) x
-                            = -(1 * (F n) x)  by ring_neg_mul Ring 1 ((F n) x)
-                            = -(F n) x        by rone_left Ring ((F n) x))
-                      = -(F n) x + g x
-                          by (calc -((-1) * g x)
-                            = -(-g x)
-                                by (calc (-1) * g x
-                                  = -(1 * g x)  by ring_neg_mul Ring 1 (g x)
-                                  = -g x        by rone_left Ring (g x))
-                            = g x      by group_neg_neg Group (g x)))
-                = g x + (-(F n) x)  by sym gcomm Group (g x) (-(F n) x))))
+              (calc (-1) * (F n) x + (-((-1) * g x)) = g x + (-(F n) x) by algebra)))
           (fn (x : X) => (-1) * f x)
           (fn (x : X) (p : Not (T x)) => tends_multiple K (-1) (fn (n : Nat) => (F n) x) (f x) ((l x) p)))))
     (integral_above_limit em K complete X L I w cc un uc F J j T null g H h
@@ -321,18 +190,7 @@ Schema dominated_convergence (complete : SupremumLaw K) (X : Large) (L : (Pi (f 
       (fn (x : X) (p : Not (T x)) (n : Nat) =>
         (le_from K ((fn (x : X) => (-1) * g x) x) ((F n) x) (-(F n) x) (g x)
           (abs_low K ((F n) x) (g x) (((gb x) p) n))
-          (calc (F n) x + (-((-1) * g x))
-            = (F n) x + g x
-                by (calc -((-1) * g x)
-                  = -(-g x)
-                      by (calc (-1) * g x
-                        = -(1 * g x)  by ring_neg_mul Ring 1 (g x)
-                        = -g x        by rone_left Ring (g x))
-                  = g x      by group_neg_neg Group (g x))
-            = g x + (-(-(F n) x))
-                by sym (calc g x + (-(-(F n) x))
-                  = g x + (F n) x  by group_neg_neg Group ((F n) x)
-                  = (F n) x + g x  by gcomm Group (g x) ((F n) x)))))
+          (calc (F n) x + (-((-1) * g x)) = g x + (-(-(F n) x)) by algebra)))
       f
       l)) ;
 
@@ -350,38 +208,8 @@ Schema distance_below (y z g : Scalar) (h : |y| <= g) : ||y - z|| <= g + |z| :=
         (le_from K (|y| + | -z|) (g + |z|) (|y| + | -z|) (g + |z|)
           (fle_add_both K (|y|) g (| -z|) (|z|) h (fle_of_eq K (| -z|) (|z|) (fabs_neg K z)))
           (calc g + |z| + (-(|y| + | -z|))
-            = -| -z| + (-|y| + (|z| + g))
-                by (calc g + |z| + (-(|y| + | -z|))
-                  = |z| + g + (-| -z| + (-|y|))
-                      by (calc g + |z| + (-(|y| + | -z|))
-                        = |z| + g + (-(|y| + | -z|))   by gcomm Group g (|z|)
-                        = |z| + g + (-| -z| + (-|y|))
-                            by (calc -(|y| + | -z|)
-                              = -(| -z| + |y|)   by gcomm Group (|y|) (| -z|)
-                              = -| -z| + (-|y|)  by group_neg_add Group (| -z|) (|y|)))
-                  = |z| + (g + (-| -z| + (-|y|)))  by gassoc Group (|z|) g (-| -z| + (-|y|))
-                  = |z| + (-| -z| + (-|y| + g))
-                      by (calc g + (-| -z| + (-|y|))
-                        = -| -z| + (g + (-|y|))  by group_left_comm Group g (-| -z|) (-|y|)
-                        = -| -z| + (-|y| + g)    by gcomm Group g (-|y|))
-                  = -| -z| + (|z| + (-|y| + g))    by group_left_comm Group (|z|) (-| -z|) (-|y| + g)
-                  = -| -z| + (-|y| + (|z| + g))    by group_left_comm Group (|z|) (-|y|) g)
-            = g + |z| + (-(|y| + | -z|))
-                by sym (calc g + |z| + (-(|y| + | -z|))
-                  = |z| + g + (-| -z| + (-|y|))
-                      by (calc g + |z| + (-(|y| + | -z|))
-                        = |z| + g + (-(|y| + | -z|))   by gcomm Group g (|z|)
-                        = |z| + g + (-| -z| + (-|y|))
-                            by (calc -(|y| + | -z|)
-                              = -(| -z| + |y|)   by gcomm Group (|y|) (| -z|)
-                              = -| -z| + (-|y|)  by group_neg_add Group (| -z|) (|y|)))
-                  = |z| + (g + (-| -z| + (-|y|)))  by gassoc Group (|z|) g (-| -z| + (-|y|))
-                  = |z| + (-| -z| + (-|y| + g))
-                      by (calc g + (-| -z| + (-|y|))
-                        = -| -z| + (g + (-|y|))  by group_left_comm Group g (-| -z|) (-|y|)
-                        = -| -z| + (-|y| + g)    by gcomm Group g (-|y|))
-                  = -| -z| + (|z| + (-|y| + g))    by group_left_comm Group (|z|) (-| -z|) (-|y| + g)
-                  = -| -z| + (-|y| + (|z| + g))    by group_left_comm Group (|z|) (-|y|) g)))))) ;
+            = -| -z| + (-|y| + (|z| + g))  by algebra
+            = g + |z| + (-(|y| + | -z|))  by algebra))))) ;
 Schema distance_tends (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : TendsTo K v a)
     : TendsTo K (fn (n : Nat) => |v n - a|) 0 :=
   (transport Scalar
@@ -447,38 +275,11 @@ Schema fatou (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) ->
     : (Exists (G : Scalar) * Both (IntegralIs K X L I f G) (G <= C)) :=
   (exists_elim
     (t. o. (exists_elim
-        (U. a. ((fn (c : (Forall (n : Nat) -> (-1) * U n <= C)) => exists_elim (G. s. exists_intro (G. Both (IntegralIs K X L I f G) (G <= C)) G (both (IntegralIs K X L I f G) (G <= C) (snd s) (tends_le K (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => C) G C (fst s) (tends_constant K C) c))) (monotone_convergence em K complete X L I w cc (fn (n : Nat) (x : X) => (-1) * (t n) x) (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => integral_is_multiple em K complete X L I w (-1) (t n) (U n) (fst (snd (a n)))) C c T null (fn (x : X) (p : Not (T x)) (n : Nat) => opposite_le K ((t (succ n)) x) ((t n) x) (tails_decrease K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) n)) f (fn (x : X) (p : Not (T x)) => tends_near K (fn (n : Nat) => (-1) * (t n) x) (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (t n) x) n) x) (f x) (transport Scalar (z. TendsTo K (fn (n : Nat) => (-1) * (t n) x) z) ((-1) * ((-1) * f x)) (f x) (calc (-1) * ((-1) * f x) = (-1) * (-f x) by (calc (-1) * f x = -(1 * f x) by ring_neg_mul Ring 1 (f x) = -f x by rone_left Ring (f x)) = 1 * f x by ring_neg_mul_neg Ring 1 (f x) = f x by rone_left Ring (f x)) (tends_multiple K (-1) (fn (n : Nat) => (t n) x) ((-1) * f x) (tails_tend K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) ((-1) * f x) (tends_multiple K (-1) (fn (n : Nat) => (F n) x) (f x) ((l x) p))))) (fn (n : Nat) => refl ((fn (n : Nat) => (-1) * (t n) x) n)))))
+        (U. a. ((fn (c : (Forall (n : Nat) -> (-1) * U n <= C)) => exists_elim (G. s. exists_intro (G. Both (IntegralIs K X L I f G) (G <= C)) G (both (IntegralIs K X L I f G) (G <= C) (snd s) (tends_le K (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => C) G C (fst s) (tends_constant K C) c))) (monotone_convergence em K complete X L I w cc (fn (n : Nat) (x : X) => (-1) * (t n) x) (fn (n : Nat) => (-1) * U n) (fn (n : Nat) => integral_is_multiple em K complete X L I w (-1) (t n) (U n) (fst (snd (a n)))) C c T null (fn (x : X) (p : Not (T x)) (n : Nat) => opposite_le K ((t (succ n)) x) ((t n) x) (tails_decrease K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) n)) f (fn (x : X) (p : Not (T x)) => tends_near K (fn (n : Nat) => (-1) * (t n) x) (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (t n) x) n) x) (f x) (transport Scalar (z. TendsTo K (fn (n : Nat) => (-1) * (t n) x) z) ((-1) * ((-1) * f x)) (f x) (calc (-1) * ((-1) * f x) = f x  by algebra) (tends_multiple K (-1) (fn (n : Nat) => (t n) x) ((-1) * f x) (tails_tend K (fn (n : Nat) => (-1) * (F n) x) (fn (n : Nat) => (t n) x) (fn (n : Nat) => ((fst (a n)) x) p) ((-1) * f x) (tends_multiple K (-1) (fn (n : Nat) => (F n) x) (f x) ((l x) p))))) (fn (n : Nat) => refl ((fn (n : Nat) => (-1) * (t n) x) n)))))
             (fn (n : Nat) =>
               (le_from K ((-1) * U n) C (J n + (fn (n : Nat) => (-1) * J n) n) (C + U n)
                 (fle_add_both K (J n) C ((fn (n : Nat) => (-1) * J n) n) (U n) (b n) (fst (snd (snd (a n)))))
-                (calc C + (-((-1) * U n))
-                  = U n + C
-                      by (calc C + (-((-1) * U n))
-                        = C + U n
-                            by (calc -((-1) * U n)
-                              = -(-U n)
-                                  by (calc (-1) * U n
-                                    = -(1 * U n)  by ring_neg_mul Ring 1 (U n)
-                                    = -U n        by rone_left Ring (U n))
-                              = U n      by group_neg_neg Group (U n))
-                        = U n + C  by gcomm Group C (U n))
-                  = C + U n + (-(J n + (-1) * J n))
-                      by sym (calc C + U n + (-(J n + (-1) * J n))
-                        = U n + C + 0
-                            by (calc C + U n + (-(J n + (-1) * J n))
-                              = U n + C + (-(J n + (-1) * J n))  by gcomm Group C (U n)
-                              = U n + C + 0
-                                  by (calc -(J n + (-1) * J n)
-                                    = -0
-                                        by (calc J n + (-1) * J n
-                                          = J n + (-J n)
-                                              by (calc (-1) * J n
-                                                = -(1 * J n)  by ring_neg_mul Ring 1 (J n)
-                                                = -J n        by rone_left Ring (J n))
-                                          = 0             by group_neg_right Group (J n))
-                                    = 0   by group_neg_zero Group))
-                        = U n + (C + 0)  by gassoc Group (U n) C 0
-                        = U n + C        by group_zero_right Group C))))))
+                (calc C + (-((-1) * U n)) = C + U n + (-(J n + (-1) * J n)) by algebra)))))
         o))
     (tail_suprema em K complete X L I w cc un uc
       (fn (n : Nat) (x : X) => (-1) * (F n) x)
@@ -501,20 +302,6 @@ Schema fatou (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) ->
           0
           ((F n) x)
           (((pos x) p) n)
-          (calc 0 + (-((-1) * (F n) x))
-            = (F n) x
-                by (calc 0 + (-((-1) * (F n) x))
-                  = 0 + (F n) x
-                      by (calc -((-1) * (F n) x)
-                        = -(-(F n) x)
-                            by (calc (-1) * (F n) x
-                              = -(1 * (F n) x)  by ring_neg_mul Ring 1 ((F n) x)
-                              = -(F n) x        by rone_left Ring ((F n) x))
-                        = (F n) x      by group_neg_neg Group ((F n) x))
-                  = (F n) x      by gzero_left Group ((F n) x))
-            = (F n) x + (-0)
-                by sym (calc (F n) x + (-0)
-                  = (F n) x + 0  by group_neg_zero Group
-                  = (F n) x      by group_zero_right Group ((F n) x))))))) ;
+          (calc 0 + (-((-1) * (F n) x)) = (F n) x + (-0) by algebra))))) ;
 
 End ;

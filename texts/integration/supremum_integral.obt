@@ -309,41 +309,8 @@ Schema tails_tend (u t : (Pi (n : Nat) -> Scalar))
                       (eq_sym Nat (nadd (nadd N k) m) (nadd N (nadd k m)) (nadd_assoc N k m))
                       (le_from K (u (nadd N (nadd k m))) (a + e) (u (nadd N (nadd k m)) - a) e
                         (abs_high K (u (nadd N (nadd k m)) - a) e (i (nadd k m)))
-                        (calc a + e + (-u (nadd N (nadd k m)))
-                          = -u (nadd N (nadd k m)) + (a + e)
-                              by (calc a + e + (-u (nadd N (nadd k m)))
-                                = a + (e + (-u (nadd N (nadd k m))))  by gassoc Group a e (-u (nadd N (nadd k m)))
-                                = a + (-u (nadd N (nadd k m)) + e)    by gcomm Group e (-u (nadd N (nadd k m)))
-                                = -u (nadd N (nadd k m)) + (a + e)
-                                    by group_left_comm Group a (-u (nadd N (nadd k m))) e)
-                          = e + (-(u (nadd N (nadd k m)) + (-a)))
-                              by sym (calc e + (-(u (nadd N (nadd k m)) + (-a)))
-                                = e + (-u (nadd N (nadd k m)) + a)
-                                    by (calc -(u (nadd N (nadd k m)) + (-a))
-                                      = -u (nadd N (nadd k m)) + (-(-a))
-                                          by group_neg_add Group (u (nadd N (nadd k m))) (-a)
-                                      = -u (nadd N (nadd k m)) + a
-                                          by (eq_map Scalar Scalar (z. -u (nadd N (nadd k m)) + z) (-(-a)) a
-                                            (group_neg_neg Group a)) at -u (nadd N (nadd k m)) + (-(-a)))
-                                = -u (nadd N (nadd k m)) + (e + a)
-                                    by group_left_comm Group e (-u (nadd N (nadd k m))) a
-                                = -u (nadd N (nadd k m)) + (a + e)
-                                    by (eq_map Scalar Scalar (z. -u (nadd N (nadd k m)) + z) (e + a) (a + e)
-                                      (gcomm Group e a)) at -u (nadd N (nadd k m)) + (e + a)))))))
-                (calc e + (-(t (nadd N k) + (-a)))
-                  = -t (nadd N k) + (a + e)
-                      by (calc e + (-(t (nadd N k) + (-a)))
-                        = e + (-t (nadd N k) + a)
-                            by (calc -(t (nadd N k) + (-a))
-                              = -t (nadd N k) + (-(-a))  by group_neg_add Group (t (nadd N k)) (-a)
-                              = -t (nadd N k) + a        by group_neg_neg Group a)
-                        = -t (nadd N k) + (e + a)  by group_left_comm Group e (-t (nadd N k)) a
-                        = -t (nadd N k) + (a + e)  by gcomm Group e a)
-                  = a + e + (-t (nadd N k))
-                      by sym (calc a + e + (-t (nadd N k))
-                        = a + (e + (-t (nadd N k)))  by gassoc Group a e (-t (nadd N k))
-                        = a + (-t (nadd N k) + e)    by gcomm Group e (-t (nadd N k))
-                        = -t (nadd N k) + (a + e)    by group_left_comm Group a (-t (nadd N k)) e)))
+                        (calc a + e + (-u (nadd N (nadd k m))) = e + (-(u (nadd N (nadd k m)) + (-a))) by algebra)))))
+                (calc e + (-(t (nadd N k) + (-a))) = a + e + (-t (nadd N k)) by algebra))
               (le_from K (-(t (nadd N k) - a)) e
                 (-(u (nadd N k) - a) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
                 (e + t (nadd N k))
@@ -353,59 +320,22 @@ Schema tails_tend (u t : (Pi (n : Nat) -> Scalar))
                   (abs_low K (u (nadd N k) - a) e (i k))
                   ((fst (h (nadd N k))) zero))
                 (calc e + (-(-(t (nadd N k) + (-a))))
-                  = t (nadd N k) + (-a + e)
-                      by (calc e + (-(-(t (nadd N k) + (-a))))
-                        = e + (t (nadd N k) + (-a))
-                            by (calc -(-(t (nadd N k) + (-a)))
-                              = -(-t (nadd N k) + a)
-                                  by (calc -(t (nadd N k) + (-a))
-                                    = -t (nadd N k) + (-(-a))  by group_neg_add Group (t (nadd N k)) (-a)
-                                    = -t (nadd N k) + a        by group_neg_neg Group a)
-                              = -(-t (nadd N k)) + (-a)  by group_neg_add Group (-t (nadd N k)) a
-                              = t (nadd N k) + (-a)      by group_neg_neg Group (t (nadd N k)))
-                        = t (nadd N k) + (e + (-a))  by group_left_comm Group e (t (nadd N k)) (-a)
-                        = t (nadd N k) + (-a + e)    by gcomm Group e (-a))
+                  = t (nadd N k) + (-a + e)  by algebra
                   = e + t (nadd N k) + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
                       by sym (calc e + t (nadd N k) + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
                         = t (nadd N k) + e + (-a)
                             by (calc e + t (nadd N k) + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
-                              = t (nadd N k) + e + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
-                                  by (eq_map Scalar Scalar
-                                    (z. z + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)))
-                                    (e + t (nadd N k))
-                                    (t (nadd N k) + e)
-                                    (gcomm Group e (t (nadd N k))))
-                                  at e + t (nadd N k) + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
+                              = t (nadd N k) + e + (-(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))  by algebra
                               = t (nadd N k) + e + (-a)
                                   by (eq_map Scalar Scalar (z. -z)
                                     (-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
                                     a
                                     (calc -(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero
-                                      = -u (nadd N k) + a + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero
-                                          by (eq_map Scalar Scalar
-                                            (z. z + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
-                                            (-(u (nadd N k) + (-a)))
-                                            (-u (nadd N k) + a)
-                                            (calc -(u (nadd N k) + (-a))
-                                              = -u (nadd N k) + (-(-a))  by group_neg_add Group (u (nadd N k)) (-a)
-                                              = -u (nadd N k) + a
-                                                  by (eq_map Scalar Scalar (z. -u (nadd N k) + z) (-(-a)) a
-                                                    (group_neg_neg Group a)) at -u (nadd N k) + (-(-a))))
-                                          at -(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero
-                                      = -u (nadd N k) + (a + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
-                                          by (gassoc Group (-u (nadd N k)) a
-                                            ((fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
-                                      = -u (nadd N k) + ((fn (k' : Nat) => u (nadd (nadd N k) k')) zero + a)
-                                          by (eq_map Scalar Scalar (z. -u (nadd N k) + z)
-                                            (a + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
-                                            ((fn (k' : Nat) => u (nadd (nadd N k) k')) zero + a)
-                                            (gcomm Group a ((fn (k' : Nat) => u (nadd (nadd N k) k')) zero)))
-                                          at -u (nadd N k) + (a + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero)
+                                      = -u (nadd N k) + ((fn (k' : Nat) => u (nadd (nadd N k) k')) zero + a)  by algebra
                                       = a
                                           by group_neg_add_cancel Group (u (nadd N k)) a))
                                   at -(-(u (nadd N k) + (-a)) + (fn (k' : Nat) => u (nadd (nadd N k) k')) zero))
-                        = t (nadd N k) + (e + (-a))  by gassoc Group (t (nadd N k)) e (-a)
-                        = t (nadd N k) + (-a + e)    by gcomm Group e (-a))))))))
+                        = t (nadd N k) + (-a + e)  by algebra)))))))
       ((l e) e0))) ;
 
 End ;

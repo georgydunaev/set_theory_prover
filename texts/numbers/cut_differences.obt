@@ -60,13 +60,7 @@ Schema closed_multiples (T : prop) (x : Cut K T) (e : Scalar) (c : ClosedUnder K
   (nat_rec (n. Mem K T x (fnat K n * e))
     (mem_eq K T x 0 (0 * e) (eq_sym Scalar (0 * e) 0 (ring_zero_mul Ring e)) (mem_zero K T x))
     (n. i. (mem_eq K T x (fnat K n * e + e) ((fnat K n + 1) * e)
-        (calc fnat K n * e + e
-          = e * fnat K n + e      by rmul_comm Ring (fnat K n) e
-          = e + e * fnat K n      by gcomm Group (e * fnat K n) e
-          = e + fnat K n * e      by rmul_comm Ring e (fnat K n)
-          = 1 * e + fnat K n * e  by sym rone_left Ring e
-          = (1 + fnat K n) * e    by sym ring_distrib_right Ring 1 (fnat K n) e
-          = (fnat K n + 1) * e    by gcomm Group 1 (fnat K n))
+        (calc fnat K n * e + e = (fnat K n + 1) * e by algebra)
         ((c (fnat K n * e)) i)))
     n) ;
 
@@ -121,10 +115,7 @@ Schema cut_cancel_member (T : prop) (h : EqualityPremises T) (ar : Archimedean K
               (fle_eq K (a + b) (q + (s + (r - q))) (a + (s + (r - q))) (a + (s + (r - q)))
                 (calc a + b
                   = r + s               by sym fst i0
-                  = q + (-q + (r + s))  by sym ring_add_neg_cancel Ring q (r + s)
-                  = q + (-q + (s + r))  by gcomm Group r s
-                  = q + (s + (-q + r))  by ring_add_left_comm Ring (-q) s r
-                  = q + (s + (r - q))   by gcomm Group (-q) r)
+                  = q + (s + (r - q))  by algebra)
                 (refl (a + (s + (r - q))))
                 (fst
                   (flt_add_left K b (s + (r - q)) a
@@ -216,10 +207,7 @@ Schema sub_open_witness (T : prop) (x y : Cut K T) (q r : Scalar) (w : Both (Out
   (exists_elim
     (t. m. ((fn (l : q < t - r) => above K (SubValues K T x y) q (t - r) (both (0 <= t - r) (Or (t - r = 0) (SubWitness K T x y (t - r))) (fst (fle_lt_trans K 0 q (t - r) (fst p) l)) (or_right (t - r = 0) (SubWitness K T x y (t - r)) (exists_intro (z. Both (Outside K T y z) (Mem K T x (t - r + z))) r (both (Outside K T y r) (Mem K T x (t - r + r)) (both (0 <= r) (Not (Mem K T y r)) (fst (fst w)) (snd (fst w))) (mem_eq K T x t (t - r + r) (eq_sym Scalar (t - r + r) t (ring_sub_add Ring t r)) (fst m)))))) l)
         (flt_eq K (q + r - r) q (t - r) (t - r)
-          (calc q + r - r
-            = q + (r - r)  by gassoc Group q r (-r)
-            = q + 0        by group_neg_right Group r
-            = q            by group_zero_right Group q)
+          (calc q + r - r = q by algebra)
           (refl (t - r))
           (flt_add K (q + r) t (-r) (snd m)))))
     (mem_open K T x (q + r) (snd w) (flt_le_trans K 0 q (q + r) p (fle_add_nonneg K q r (fst (fst w)))))) ;
@@ -316,17 +304,7 @@ Schema member_sub_add_gap (T : prop) (h : EqualityPremises T) (x y : Cut K T) (t
             (fadd_nonneg K s (r - t) (mem_nonneg K T y s (fst g)) (fsub_nonneg K t r (fst k)))
             (snd g))
           (mem_eq K T x r (t - s + (s + (r - t)))
-            (calc r
-              = r + 0                     by sym group_zero_right Group r
-              = r + (-s + s)              by sym gneg_left Group s
-              = -s + (r + s)              by ring_add_left_comm Ring r (-s) s
-              = -s + (r + (s + 0))        by sym group_zero_right Group s
-              = -s + (r + (s + (t - t)))  by sym group_neg_right Group t
-              = -s + (r + (t + (s - t)))  by ring_add_left_comm Ring s t (-t)
-              = -s + (t + (r + (s - t)))  by ring_add_left_comm Ring r t (s - t)
-              = -s + t + (r + (s - t))    by sym gassoc Group (-s) t (r + (s - t))
-              = -s + t + (s + (r - t))    by ring_add_left_comm Ring r s (-t)
-              = t - s + (s + (r - t))     by gcomm Group (-s) t)
+            (calc r = t - s + (s + (r - t)) by algebra)
             m)))
       (fst g))) ;
 

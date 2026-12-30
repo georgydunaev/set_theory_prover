@@ -16,11 +16,7 @@ Schema moved_far (E : NormedSpace K) (c : Vec E) (r : Scalar) (x : Vec E) (h : r
     (fle_trans K (r + |c|_E) (|x|_E) (|x +_E c|_E + |c|_E) h
       (fle_eq K (|x +_E c +_E (-_E c)|_E) (|x|_E) (|x +_E c|_E + | -_E c|_E) (|x +_E c|_E + |c|_E)
         (norm_eq K E (x +_E c +_E (-_E c)) x
-          (calc x +_E c +_E (-_E c)
-            =_E c +_E x +_E (-_E c)    by gcomm (vecs E) x c
-            =_E c +_E (x +_E (-_E c))  by gassoc (vecs E) c x (-_E c)
-            =_E c +_E (-_E c +_E x)    by gcomm (vecs E) x (-_E c)
-            =_E x                      by group_add_neg_cancel (vecs E) c x))
+          (calc x +_E c +_E (-_E c) =_E x by algebra))
         (eq_map Scalar Scalar (z. |x +_E c|_E + z) (| -_E c|_E) (|c|_E) (norm_neg K E c))
         (norm_triangle K E (x +_E c) (-_E c))))) ;
 Schema bump_translated (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K E f) (c : Vec E)
@@ -38,17 +34,7 @@ Schema bump_translated (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K 
                 (refl (|(fn (x : Vec E) => f (x +_E c)) x - (fn (x : Vec E) => f (x +_E c)) y|))
                 (eq_map (el Group) (el Group) (z. N * z) (|x +_E c -_E (y +_E c)|_E) (|x -_E y|_E)
                   (norm_eq K E (x +_E c -_E (y +_E c)) (x -_E y)
-                    (calc x +_E c +_E (-_E (y +_E c))
-                      =_E c +_E x +_E (-_E c +_E (-_E y))
-                          by (calc x +_E c +_E (-_E (y +_E c))
-                            =_E c +_E x +_E (-_E (y +_E c))      by gcomm (vecs E) x c
-                            =_E c +_E x +_E (-_E c +_E (-_E y))
-                                by (calc -_E (y +_E c)
-                                  =_E -_E (c +_E y)      by gcomm (vecs E) y c
-                                  =_E -_E c +_E (-_E y)  by group_neg_add (vecs E) c y))
-                      =_E c +_E (x +_E (-_E c +_E (-_E y)))  by gassoc (vecs E) c x (-_E c +_E (-_E y))
-                      =_E c +_E (-_E c +_E (x +_E (-_E y)))  by group_left_comm (vecs E) x (-_E c) (-_E y)
-                      =_E x +_E (-_E y)                      by group_add_neg_cancel (vecs E) c (x +_E (-_E y)))))
+                    (calc x +_E c +_E (-_E (y +_E c)) =_E x +_E (-_E y) by algebra)))
                 (((fst (snd b)) (x +_E c)) (y +_E c))))
             (fn (x : Vec E) (h : r + |c|_E <= |x|_E) => ((snd (snd b)) (x +_E c)) (moved_far K E c r x h))))
         a))
@@ -68,12 +54,7 @@ Schema bump_reflected (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K E
                 (eq_map (el Group) (el Group) (z. N * z) (| -_E x -_E (-_E y)|_E) (|x -_E y|_E)
                   (eq_trans (el Group) (| -_E x -_E (-_E y)|_E) (| -_E (x -_E y)|_E) (|x -_E y|_E)
                     (norm_eq K E (-_E x -_E (-_E y)) (-_E (x -_E y))
-                      (calc -_E x +_E (-_E (-_E y))
-                        =_E -_E x +_E y          by group_neg_neg (vecs E) y
-                        =_E -_E (x +_E (-_E y))
-                            by sym (calc -_E (x +_E (-_E y))
-                              =_E -_E x +_E (-_E (-_E y))  by group_neg_add (vecs E) x (-_E y)
-                              =_E -_E x +_E y              by group_neg_neg (vecs E) y)))
+                      (calc -_E x +_E (-_E (-_E y)) =_E -_E (x +_E (-_E y)) by algebra))
                     (norm_neg K E (x -_E y))))
                 (((fst (snd b)) (-_E x)) (-_E y))))
             (fn (x : Vec E) (h : r <= |x|_E) =>
@@ -86,23 +67,7 @@ Schema bump_reflected (E : NormedSpace K) (f : NumFun K (Vec E)) (p : IsBump K E
 
 # ---- translations on the line ----
 Schema moved_time (s t c : Scalar) : t + c - (s + c) = t - s :=
-  calc t + c + (-(s + c))
-    = -s + t
-        by (calc t + c + (-(s + c))
-          = c + t + (-c + (-s))
-              by (calc t + c + (-(s + c))
-                = c + t + (-(s + c))   by gcomm Group t c
-                = c + t + (-c + (-s))
-                    by (calc -(s + c)
-                      = -(c + s)   by gcomm Group s c
-                      = -c + (-s)  by group_neg_add Group c s))
-          = c + (t + (-c + (-s)))  by gassoc Group c t (-c + (-s))
-          = c + (-c + (-s + t))
-              by (calc t + (-c + (-s))
-                = -c + (t + (-s))  by group_left_comm Group t (-c) (-s)
-                = -c + (-s + t)    by gcomm Group t (-s))
-          = -s + t                 by group_add_neg_cancel Group c (-s + t))
-    = t + (-s)  by sym gcomm Group t (-s) ;
+  calc t + c - (s + c) = t - s by algebra ;
 Schema velocity_translated (f F : NumFun K (Vec (fieldNormed K))) (a b c C : Scalar)
     (h : HasVelocity K (fieldNormed K) F f (a + c) (b + c) C)
     : HasVelocity K (fieldNormed K) (fn (u : Scalar) => F (u + c)) (fn (u : Scalar) => f (u + c)) a b C :=
@@ -144,30 +109,18 @@ Schema integral_moved (f : NumFun K (Vec (fieldNormed K))) (a b c J : Scalar) (q
     q) ;
 Schema moved_below (u a c : Scalar) (h : u < a + c) : u - c < a :=
   (flt_eq K (u - c) (u - c) (a + c - c) a (refl (u - c))
-    (calc a + c + (-c)
-      = a + (c + (-c))  by gassoc Group a c (-c)
-      = a + 0           by group_neg_right Group c
-      = a               by group_zero_right Group a)
+    (calc a + c + (-c) = a by algebra)
     (flt_add K u (a + c) (-c) h)) ;
 Schema moved_above (u b c : Scalar) (h : b + c < u) : b < u - c :=
   (flt_eq K (b + c - c) b (u - c) (u - c)
-    (calc b + c + (-c)
-      = b + (c + (-c))  by gassoc Group b c (-c)
-      = b + 0           by group_neg_right Group c
-      = b               by group_zero_right Group b)
+    (calc b + c + (-c) = b by algebra)
     (refl (u - c))
     (flt_add K (b + c) u (-c) h)) ;
 Schema moved_zero (f : NumFun K (Vec (fieldNormed K))) (a b c : Scalar)
     (z : ZeroOutside K (fn (u : Scalar) => f (u + c)) a b) : ZeroOutside K f (a + c) (b + c) :=
   (fn (u : Scalar) (h : Or (u < a + c) (b + c < u)) =>
     (calc f u
-      = f (u - c + c)
-          by (eq_sym Scalar (u + (-c) + c) u
-            (calc u + (-c) + c
-              = -c + u + c    by gcomm Group u (-c)
-              = -c + (u + c)  by gassoc Group (-c) u c
-              = -c + (c + u)  by gcomm Group u c
-              = u             by group_neg_add_cancel Group c u)) in Vec (fieldNormed K)
+      = f (u - c + c)  by algebra
       = 0
           by ((z (u - c))
             (or_elim (u < a + c) (b + c < u) (Or (u - c < a) (b < u - c))

@@ -350,9 +350,7 @@ Schema distrib_member (x y z : Cut K T) (a a' b c : Scalar) (l : Between K a' a)
       (fmul_nonneg K a' c (mem_nonneg K T x a' m) (mem_nonneg K T z c t)))
     (fle_eq K (b * a + a' * c) (a * b + a' * c) (b * a' + a' * c) (a' * (b + c))
       (eq_map Scalar Scalar (u. u + a' * c) (b * a) (a * b) (rmul_comm Ring b a))
-      (calc b * a' + a' * c
-        = a' * b + a' * c  by rmul_comm Ring b a'
-        = a' * (b + c)     by sym rdistrib Ring a' b c)
+      (calc b * a' + a' * c = a' * (b + c) by algebra)
       (fle_add K (b * a) (b * a') (a' * c) (fmul_le K a a' b (mem_nonneg K T y b s) (snd l))))) ;
 
 Schema distrib_member_any (x y z : Cut K T) (a a' b c : Scalar) (r : Mem K T x a) (m : Mem K T x a')

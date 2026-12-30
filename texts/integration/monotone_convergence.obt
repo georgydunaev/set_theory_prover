@@ -31,10 +31,7 @@ Schema step_abs_integral (complete : SupremumLaw K) (X : Large) (L : (Pi (f : Nu
         ((fn (x : X) => (F (succ i)) x - (F i) x) x)
         (fabs_of_nonneg K ((F (succ i)) x - (F i) x)
           (le_from K 0 ((F (succ i)) x - (F i) x) ((F i) x) ((F (succ i)) x) (((g x) t) i)
-            (calc (F (succ i)) x + (-(F i) x) + (-0)
-              = (F (succ i)) x + (-(F i) x) + 0  by group_neg_zero Group
-              = (F (succ i)) x + (-(F i) x + 0)  by gassoc Group ((F (succ i)) x) (-(F i) x) 0
-              = (F (succ i)) x + (-(F i) x)      by group_zero_right Group (-(F i) x))))))) ;
+            (calc (F (succ i)) x + (-(F i) x) + (-0) = (F (succ i)) x + (-(F i) x) by algebra)))))) ;
 
 End ;
 
@@ -72,12 +69,7 @@ Schema tends_from_steps (v : (Pi (n : Nat) -> Scalar)) (a : Scalar)
               (psum K (fn (n : Nat) => v (succ n) - v n) n)
               (v n - v zero)
               (steps_sum K v n))
-        = v n
-            by (calc v n + (-v zero) + v zero
-              = -v zero + v n + v zero    by gcomm Group (v n) (-v zero)
-              = -v zero + (v n + v zero)  by gassoc Group (-v zero) (v n) (v zero)
-              = -v zero + (v zero + v n)  by gcomm Group (v n) (v zero)
-              = v n                       by group_neg_add_cancel Group (v zero) (v n))))) ;
+        = v n  by algebra))) ;
 
 End ;
 
@@ -110,11 +102,7 @@ Schema monotone_convergence (complete : SupremumLaw K) (X : Large) (L : (Pi (f :
               (j zero))
             f
             (fn (x : X) =>
-              (calc f x + (-(F zero) x) + (F zero) x
-                = -(F zero) x + f x + (F zero) x    by gcomm Group (f x) (-(F zero) x)
-                = -(F zero) x + (f x + (F zero) x)  by gassoc Group (-(F zero) x) (f x) ((F zero) x)
-                = -(F zero) x + ((F zero) x + f x)  by gcomm Group (f x) ((F zero) x)
-                = f x                               by group_neg_add_cancel Group ((F zero) x) (f x)))))))
+              (calc f x + (-(F zero) x) + (F zero) x = f x by algebra))))))
     (levi_sum em K complete X L I w cc
       (fn (i : Nat) (x : X) => (F (succ i)) x - (F i) x)
       (fn (i : Nat) => J (succ i) - J i)
@@ -138,43 +126,9 @@ Schema monotone_convergence (complete : SupremumLaw K) (X : Large) (L : (Pi (f :
               (fle_of_eq K (psum K (fn (n : Nat) => J (succ n) - J n) n) (J n - J zero) (steps_sum K J n))
               (b n))
             (calc C + (-J zero) + (-psum K (fn (i : Nat) => J (succ i) - J i) n)
-              = -J zero + (-psum K (fn (i : Nat) => J (succ i) - J i) n + C)
-                  by (calc C + (-J zero) + (-psum K (fn (i : Nat) => J (succ i) - J i) n)
-                    = -J zero + C + (-psum K (fn (i : Nat) => J (succ i) - J i) n)    by gcomm Group C (-J zero)
-                    = -J zero + (C + (-psum K (fn (i : Nat) => J (succ i) - J i) n))
-                        by gassoc Group (-J zero) C (-psum K (fn (i : Nat) => J (succ i) - J i) n)
-                    = -J zero + (-psum K (fn (i : Nat) => J (succ i) - J i) n + C)
-                        by gcomm Group C (-psum K (fn (i : Nat) => J (succ i) - J i) n))
+              = -J zero + (-psum K (fn (i : Nat) => J (succ i) - J i) n + C)  by algebra
               = J n + (-J zero) + C + (-(psum K (fn (n : Nat) => J (succ n) - J n) n + J n))
                   by sym (calc J n + (-J zero) + C + (-(psum K (fn (n : Nat) => J (succ n) - J n) n + J n))
-                    = -J zero + (J n + C) + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                        by (calc J n + (-J zero) + C + (-(psum K (fn (n : Nat) => J (succ n) - J n) n + J n))
-                          = -J zero + (J n + C) + (-(psum K (fn (n : Nat) => J (succ n) - J n) n + J n))
-                              by (calc J n + (-J zero) + C
-                                = -J zero + J n + C    by gcomm Group (J n) (-J zero)
-                                = -J zero + (J n + C)  by gassoc Group (-J zero) (J n) C)
-                          = -J zero + (J n + C) + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                              by (calc -(psum K (fn (n : Nat) => J (succ n) - J n) n + J n)
-                                = -(J n + psum K (fn (n : Nat) => J (succ n) - J n) n)
-                                    by gcomm Group (psum K (fn (n : Nat) => J (succ n) - J n) n) (J n)
-                                = -J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n)
-                                    by group_neg_add Group (J n) (psum K (fn (n : Nat) => J (succ n) - J n) n)))
-                    = -J zero + (J n + C + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n)))
-                        by (gassoc Group (-J zero) (J n + C)
-                          (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n)))
-                    = -J zero + (-psum K (fn (n : Nat) => J (succ n) - J n) n + C)
-                        by (calc J n + C + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                          = J n + (C + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n)))
-                              by gassoc Group (J n) C (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                          = J n + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n + C))
-                              by (calc C + (-J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                                = -J n + (C + (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                                    by (group_left_comm Group C (-J n)
-                                      (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                                = -J n + (-psum K (fn (n : Nat) => J (succ n) - J n) n + C)
-                                    by gcomm Group C (-psum K (fn (n : Nat) => J (succ n) - J n) n))
-                          = -psum K (fn (n : Nat) => J (succ n) - J n) n + C
-                              by (group_add_neg_cancel Group (J n)
-                                (-psum K (fn (n : Nat) => J (succ n) - J n) n + C)))))))))) ;
+                    = -J zero + (-psum K (fn (n : Nat) => J (succ n) - J n) n + C)  by algebra))))))) ;
 
 End ;

@@ -24,36 +24,7 @@ Schema half_from_double (t : Scalar) (h : 0 <= t + t) : 0 <= t :=
     (fle_add_both K 0 (half * (t + t)) (half * t + half * t) t
       (fmul_nonneg K half (t + t) (fst (fhalf_pos K)) h)
       (fle_of_eq K (half * t + half * t) t (fhalf_sum K t)))
-    (calc t + (-0)
-      = t
-          by (calc t + (-0)
-            = t + 0  by group_neg_zero Group
-            = t      by group_zero_right Group t)
-      = half * (t + t) + t + (-(0 + (half * t + half * t)))
-          by sym (calc half * (t + t) + t + (-(0 + (half * t + half * t)))
-            = half * t + (half * t + t) + (-(half * t) + (-(half * t)))
-                by (calc half * (t + t) + t + (-(0 + (half * t + half * t)))
-                  = half * t + (half * t + t) + (-(0 + (half * t + half * t)))
-                      by (calc half * (t + t) + t
-                        = half * t + half * t + t    by rdistrib Ring half t t
-                        = half * t + (half * t + t)  by gassoc Group (half * t) (half * t) t)
-                  = half * t + (half * t + t) + (-(half * t) + (-(half * t)))
-                      by (calc -(0 + (half * t + half * t))
-                        = -(half * t + half * t)       by gzero_left Group (half * t + half * t)
-                        = -(half * t) + (-(half * t))  by group_neg_add Group (half * t) (half * t)))
-            = half * t + (half * t + t + (-(half * t) + (-(half * t))))
-                by gassoc Group (half * t) (half * t + t) (-(half * t) + (-(half * t)))
-            = half * t + (-(half * t) + t)
-                by (calc half * t + t + (-(half * t) + (-(half * t)))
-                  = half * t + (t + (-(half * t) + (-(half * t))))
-                      by gassoc Group (half * t) t (-(half * t) + (-(half * t)))
-                  = half * t + (-(half * t) + (-(half * t) + t))
-                      by (calc t + (-(half * t) + (-(half * t)))
-                        = -(half * t) + (t + (-(half * t)))  by group_left_comm Group t (-(half * t)) (-(half * t))
-                        = -(half * t) + (-(half * t) + t)    by gcomm Group t (-(half * t)))
-                  = -(half * t) + t
-                      by group_add_neg_cancel Group (half * t) (-(half * t) + t))
-            = t                                                          by group_add_neg_cancel Group (half * t) t))) ;
+    (calc t + (-0) = half * (t + t) + t + (-(0 + (half * t + half * t))) by algebra)) ;
 Schema product_below_squares (x y : Scalar) : x * y <= x * x + y * y :=
   (le_from K (x * y) (x * x + y * y) 0 (x * x + y * y - x * y)
     (half_from_double K (x * x + y * y - x * y)
@@ -64,186 +35,19 @@ Schema product_below_squares (x y : Scalar) : x * y <= x * x + y * y :=
         (fle_add_both K 0 ((x - y) * (x - y)) (0 + 0) (x * x + y * y) (fsquare_nonneg K (x - y))
           (fle_add_both K 0 (x * x) 0 (y * y) (fsquare_nonneg K x) (fsquare_nonneg K y)))
         (calc x * x + y * y + (-(x * y)) + (x * x + y * y + (-(x * y))) + (-0)
-          = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))))
-              by (calc x * x + y * y + (-(x * y)) + (x * x + y * y + (-(x * y))) + (-0)
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + 0
-                    by (calc x * x + y * y + (-(x * y)) + (x * x + y * y + (-(x * y))) + (-0)
-                      = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + (-0)
-                          by (calc x * x + y * y + (-(x * y)) + (x * x + y * y + (-(x * y)))
-                            = x * x + (-(x * y) + y * y) + (x * x + (-(x * y) + y * y))
-                                by (calc x * x + y * y + (-(x * y)) + (x * x + y * y + (-(x * y)))
-                                  = x * x + (-(x * y) + y * y) + (x * x + y * y + (-(x * y)))
-                                      by (calc x * x + y * y + (-(x * y))
-                                        = x * x + (y * y + (-(x * y)))  by gassoc Group (x * x) (y * y) (-(x * y))
-                                        = x * x + (-(x * y) + y * y)    by gcomm Group (y * y) (-(x * y)))
-                                  = x * x + (-(x * y) + y * y) + (x * x + (-(x * y) + y * y))
-                                      by (calc x * x + y * y + (-(x * y))
-                                        = x * x + (y * y + (-(x * y)))  by gassoc Group (x * x) (y * y) (-(x * y))
-                                        = x * x + (-(x * y) + y * y)    by gcomm Group (y * y) (-(x * y))))
-                            = x * x + (-(x * y) + y * y + (x * x + (-(x * y) + y * y)))
-                                by gassoc Group (x * x) (-(x * y) + y * y) (x * x + (-(x * y) + y * y))
-                            = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))))
-                                by (calc -(x * y) + y * y + (x * x + (-(x * y) + y * y))
-                                  = -(x * y) + (y * y + (x * x + (-(x * y) + y * y)))
-                                      by gassoc Group (-(x * y)) (y * y) (x * x + (-(x * y) + y * y))
-                                  = -(x * y) + (x * x + (-(x * y) + (y * y + y * y)))
-                                      by (calc y * y + (x * x + (-(x * y) + y * y))
-                                        = x * x + (y * y + (-(x * y) + y * y))
-                                            by group_left_comm Group (y * y) (x * x) (-(x * y) + y * y)
-                                        = x * x + (-(x * y) + (y * y + y * y))
-                                            by group_left_comm Group (y * y) (-(x * y)) (y * y))
-                                  = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))
-                                      by group_left_comm Group (-(x * y)) (x * x) (-(x * y) + (y * y + y * y))))
-                      = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + 0  by group_neg_zero Group)
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))) + 0)
-                    by gassoc Group (x * x) (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) 0
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))))
-                    by (calc x * x + (-(x * y) + (-(x * y) + (y * y + y * y))) + 0
-                      = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)) + 0)
-                          by gassoc Group (x * x) (-(x * y) + (-(x * y) + (y * y + y * y))) 0
-                      = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))
-                          by (calc -(x * y) + (-(x * y) + (y * y + y * y)) + 0
-                            = -(x * y) + (-(x * y) + (y * y + y * y) + 0)
-                                by gassoc Group (-(x * y)) (-(x * y) + (y * y + y * y)) 0
-                            = -(x * y) + (-(x * y) + (y * y + y * y))
-                                by (calc -(x * y) + (y * y + y * y) + 0
-                                  = -(x * y) + (y * y + y * y + 0)  by gassoc Group (-(x * y)) (y * y + y * y) 0
-                                  = -(x * y) + (y * y + y * y)
-                                      by (calc y * y + y * y + 0
-                                        = y * y + (y * y + 0)  by gassoc Group (y * y) (y * y) 0
-                                        = y * y + y * y        by group_zero_right Group (y * y))))))
-          = (x + (-y)) * (x + (-y)) + (x * x + y * y) + (-(0 + (0 + 0)))
-              by sym (calc (x + (-y)) * (x + (-y)) + (x * x + y * y) + (-(0 + (0 + 0)))
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + 0
-                    by (calc (x + (-y)) * (x + (-y)) + (x * x + y * y) + (-(0 + (0 + 0)))
-                      = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + (-(0 + (0 + 0)))
-                          by (calc (x + (-y)) * (x + (-y)) + (x * x + y * y)
-                            = x * x + (-(x * y) + (-(x * y) + y * y)) + (x * x + y * y)
-                                by (calc (x + (-y)) * (x + (-y))
-                                  = x * (x + (-y)) + (-y) * (x + (-y))
-                                      by ring_distrib_right Ring x (-y) (x + (-y))
-                                  = x * x + (-(x * y)) + (-(x * y) + y * y)
-                                      by (calc x * (x + (-y)) + (-y) * (x + (-y))
-                                        = x * x + (-(x * y)) + (-y) * (x + (-y))
-                                            by (calc x * (x + (-y))
-                                              = x * x + x * (-y)    by rdistrib Ring x x (-y)
-                                              = x * x + (-(x * y))  by ring_mul_neg Ring x y)
-                                        = x * x + (-(x * y)) + (-(x * y) + y * y)
-                                            by (calc (-y) * (x + (-y))
-                                              = (-y) * x + (-y) * (-y)  by rdistrib Ring (-y) x (-y)
-                                              = -(x * y) + (-y) * (-y)
-                                                  by (calc (-y) * x
-                                                    = -(y * x)  by ring_neg_mul Ring y x
-                                                    = -(x * y)  by rmul_comm Ring y x)
-                                              = -(x * y) + y * y        by ring_neg_mul_neg Ring y y))
-                                  = x * x + (-(x * y) + (-(x * y) + y * y))
-                                      by gassoc Group (x * x) (-(x * y)) (-(x * y) + y * y))
-                            = x * x + (-(x * y) + (-(x * y) + y * y) + (x * x + y * y))
-                                by gassoc Group (x * x) (-(x * y) + (-(x * y) + y * y)) (x * x + y * y)
-                            = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))))
-                                by (calc -(x * y) + (-(x * y) + y * y) + (x * x + y * y)
-                                  = -(x * y) + (-(x * y) + y * y + (x * x + y * y))
-                                      by gassoc Group (-(x * y)) (-(x * y) + y * y) (x * x + y * y)
-                                  = -(x * y) + (x * x + (-(x * y) + (y * y + y * y)))
-                                      by (calc -(x * y) + y * y + (x * x + y * y)
-                                        = -(x * y) + (y * y + (x * x + y * y))
-                                            by gassoc Group (-(x * y)) (y * y) (x * x + y * y)
-                                        = -(x * y) + (x * x + (y * y + y * y))
-                                            by group_left_comm Group (y * y) (x * x) (y * y)
-                                        = x * x + (-(x * y) + (y * y + y * y))
-                                            by group_left_comm Group (-(x * y)) (x * x) (y * y + y * y))
-                                  = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))
-                                      by group_left_comm Group (-(x * y)) (x * x) (-(x * y) + (y * y + y * y))))
-                      = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) + 0
-                          by (calc -(0 + (0 + 0))
-                            = -0
-                                by (calc 0 + (0 + 0)
-                                  = 0 + 0  by gzero_left Group 0
-                                  = 0      by gzero_left Group 0)
-                            = 0   by group_neg_zero Group))
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))) + 0)
-                    by gassoc Group (x * x) (x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))) 0
-                = x * x + (x * x + (-(x * y) + (-(x * y) + (y * y + y * y))))
-                    by (calc x * x + (-(x * y) + (-(x * y) + (y * y + y * y))) + 0
-                      = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)) + 0)
-                          by gassoc Group (x * x) (-(x * y) + (-(x * y) + (y * y + y * y))) 0
-                      = x * x + (-(x * y) + (-(x * y) + (y * y + y * y)))
-                          by (calc -(x * y) + (-(x * y) + (y * y + y * y)) + 0
-                            = -(x * y) + (-(x * y) + (y * y + y * y) + 0)
-                                by gassoc Group (-(x * y)) (-(x * y) + (y * y + y * y)) 0
-                            = -(x * y) + (-(x * y) + (y * y + y * y))
-                                by (calc -(x * y) + (y * y + y * y) + 0
-                                  = -(x * y) + (y * y + y * y + 0)  by gassoc Group (-(x * y)) (y * y + y * y) 0
-                                  = -(x * y) + (y * y + y * y)
-                                      by (calc y * y + y * y + 0
-                                        = y * y + (y * y + 0)  by gassoc Group (y * y) (y * y) 0
-                                        = y * y + y * y        by group_zero_right Group (y * y)))))))))
-    (calc x * x + y * y + (-(x * y))
-      = x * x + (-(x * y) + y * y)
-          by (calc x * x + y * y + (-(x * y))
-            = x * x + (y * y + (-(x * y)))  by gassoc Group (x * x) (y * y) (-(x * y))
-            = x * x + (-(x * y) + y * y)    by gcomm Group (y * y) (-(x * y)))
-      = x * x + y * y + (-(x * y)) + (-0)
-          by sym (calc x * x + y * y + (-(x * y)) + (-0)
-            = x * x + (-(x * y) + y * y) + 0
-                by (calc x * x + y * y + (-(x * y)) + (-0)
-                  = x * x + (-(x * y) + y * y) + (-0)
-                      by (calc x * x + y * y + (-(x * y))
-                        = x * x + (y * y + (-(x * y)))  by gassoc Group (x * x) (y * y) (-(x * y))
-                        = x * x + (-(x * y) + y * y)    by gcomm Group (y * y) (-(x * y)))
-                  = x * x + (-(x * y) + y * y) + 0     by group_neg_zero Group)
-            = x * x + (-(x * y) + y * y + 0)  by gassoc Group (x * x) (-(x * y) + y * y) 0
-            = x * x + (-(x * y) + y * y)
-                by (calc -(x * y) + y * y + 0
-                  = -(x * y) + (y * y + 0)  by gassoc Group (-(x * y)) (y * y) 0
-                  = -(x * y) + y * y        by group_zero_right Group (y * y))))) ;
+          = (x + (-y)) * (x + (-y)) + (x * x + y * y) + (-(0 + (0 + 0)))  by algebra)))
+    (calc x * x + y * y + (-(x * y)) = x * x + y * y + (-(x * y)) + (-0) by algebra)) ;
 Schema product_abs_squares (x y : Scalar) : |x * y| <= x * x + y * y :=
   (fabs_le K (x * y) (x * x + y * y) (product_below_squares K x y)
     (le_from K (-(x * y)) (x * x + y * y) ((-x) * y) ((-x) * (-x) + y * y) (product_below_squares K (-x) y)
-      (calc x * x + y * y + (-(-(x * y)))
-        = x * x + (x * y + y * y)
-            by (calc x * x + y * y + (-(-(x * y)))
-              = x * x + y * y + x * y    by group_neg_neg Group (x * y)
-              = x * x + (y * y + x * y)  by gassoc Group (x * x) (y * y) (x * y)
-              = x * x + (x * y + y * y)  by gcomm Group (y * y) (x * y))
-        = (-x) * (-x) + y * y + (-((-x) * y))
-            by sym (calc (-x) * (-x) + y * y + (-((-x) * y))
-              = x * x + y * y + x * y
-                  by (calc (-x) * (-x) + y * y + (-((-x) * y))
-                    = x * x + y * y + (-((-x) * y))
-                        by (eq_map Scalar Scalar (z. z + y * y) ((-x) * (-x)) (x * x)
-                          (ring_neg_mul_neg Ring x x)) at (-x) * (-x) + y * y
-                    = x * x + y * y + x * y
-                        by (calc -((-x) * y)
-                          = -(-(x * y))  by ring_neg_mul Ring x y
-                          = x * y        by group_neg_neg Group (x * y)))
-              = x * x + (y * y + x * y)  by gassoc Group (x * x) (y * y) (x * y)
-              = x * x + (x * y + y * y)  by gcomm Group (y * y) (x * y))))) ;
+      (calc x * x + y * y + (-(-(x * y))) = (-x) * (-x) + y * y + (-((-x) * y)) by algebra))) ;
 Schema cancel_positive_factor (m : Scalar) (m0 : 0 < m) (a : Scalar) (h : 0 <= m * a) : 0 <= a :=
   (or_elim (0 <= a) (a < 0) (0 <= a) (l. l)
     (l. (false_elim (0 <= a)
         (flt_not_le K 0 (m * (0 - a))
           (fmul_pos K m (0 - a) m0 (fsub_pos K a 0 l))
           (le_from K (m * (0 - a)) 0 0 (m * a) h
-            (calc 0 + (-(m * (0 + (-a))))
-              = a * m
-                  by (calc 0 + (-(m * (0 + (-a))))
-                    = 0 + a * m
-                        by (calc -(m * (0 + (-a)))
-                          = -(-(a * m))
-                              by (calc m * (0 + (-a))
-                                = m * (-a)  by gzero_left Group (-a)
-                                = -(m * a)  by ring_mul_neg Ring m a
-                                = -(a * m)  by rmul_comm Ring m a)
-                          = a * m        by group_neg_neg Group (a * m))
-                    = a * m      by gzero_left Group (a * m))
-              = m * a + (-0)
-                  by sym (calc m * a + (-0)
-                    = a * m + 0
-                        by (calc m * a + (-0)
-                          = a * m + (-0)  by rmul_comm Ring m a
-                          = a * m + 0     by group_neg_zero Group)
-                    = a * m      by group_zero_right Group (a * m)))))))
+            (calc 0 + (-(m * (0 + (-a)))) = m * a + (-0) by algebra)))))
     (fle_or_lt K 0 a)) ;
 
 # ---- square-integrable functions ----
@@ -285,32 +89,9 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema square_of_two_terms (x y : Scalar) : x * x + y * y + (x * y + x * y) = (x + y) * (x + y) :=
-  calc x * x + y * y + (x * y + x * y)
-    = x * x + (x * y + (x * y + y * y))
-        by (calc x * x + y * y + (x * y + x * y)
-          = x * x + (y * y + (x * y + x * y))  by gassoc Group (x * x) (y * y) (x * y + x * y)
-          = x * x + (x * y + (x * y + y * y))
-              by (calc y * y + (x * y + x * y)
-                = x * y + (y * y + x * y)  by group_left_comm Group (y * y) (x * y) (x * y)
-                = x * y + (x * y + y * y)  by gcomm Group (y * y) (x * y)))
-    = (x + y) * (x + y)
-        by sym (calc (x + y) * (x + y)
-          = x * (x + y) + y * (x + y)          by ring_distrib_right Ring x y (x + y)
-          = x * x + x * y + (x * y + y * y)
-              by (calc x * (x + y) + y * (x + y)
-                = x * x + x * y + y * (x + y)      by rdistrib Ring x x y
-                = x * x + x * y + (x * y + y * y)
-                    by (calc y * (x + y)
-                      = y * x + y * y  by rdistrib Ring y x y
-                      = x * y + y * y  by rmul_comm Ring y x))
-          = x * x + (x * y + (x * y + y * y))  by gassoc Group (x * x) (x * y) (x * y + y * y)) ;
+  calc x * x + y * y + (x * y + x * y) = (x + y) * (x + y) by algebra ;
 Schema square_of_multiple (c x : Scalar) : c * c * (x * x) = c * x * (c * x) :=
-  calc c * c * (x * x)
-    = c * (c * (x * x))  by rmul_assoc Ring c c (x * x)
-    = c * x * (c * x)
-        by sym (calc c * x * (c * x)
-          = c * (x * (c * x))  by rmul_assoc Ring c x (c * x)
-          = c * (c * (x * x))  by ring_mul_left_comm Ring x c x) ;
+  calc c * c * (x * x) = c * x * (c * x) by algebra ;
 
 End ;
 
@@ -398,9 +179,7 @@ Schema square_integrable_difference (cc : CountableChoice (Pi (n : Nat) -> NumFu
     (fn (x : X) => f x - g x)
     (fn (x : X) =>
       (eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x)
-        (calc (-1) * g x
-          = -(1 * g x)  by ring_neg_mul Ring 1 (g x)
-          = -g x        by rone_left Ring (g x))))) ;
+        (calc (-1) * g x = -g x by algebra)))) ;
 Schema square_integrable_abs (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat Scalar)
     (uc : UniqueChoice X Scalar) (f : NumFun K X) (sf : IsSquareIntegrable K X L I f)
     : IsSquareIntegrable K X L I (fn (x : X) => |f x|) :=
@@ -482,147 +261,9 @@ open normed_signs K ;
 # ---- the inequality of Cauchy and Schwarz ----
 Schema square_of_weighted_terms (x y B C : Scalar)
     : C * C * (x * x) + B * B * (y * y) + (-(C * B + C * B)) * (x * y) = (C * x - B * y) * (C * x - B * y) :=
-  calc C * C * (x * x) + B * B * (y * y) + (-(C * B + C * B)) * (x * y)
-    = B * (B * (y * y)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y))) + C * (C * (x * x))))
-        by (calc C * C * (x * x) + B * B * (y * y) + (-(C * B + C * B)) * (x * y)
-          = B * (B * (y * y)) + C * (C * (x * x)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y)))))
-              by (calc C * C * (x * x) + B * B * (y * y) + (-(C * B + C * B)) * (x * y)
-                = B * (B * (y * y)) + C * (C * (x * x)) + (-(C * B + C * B)) * (x * y)
-                    by (calc C * C * (x * x) + B * B * (y * y)
-                      = C * (C * (x * x)) + B * (B * (y * y))
-                          by (calc C * C * (x * x) + B * B * (y * y)
-                            = C * (C * (x * x)) + B * B * (y * y)    by rmul_assoc Ring C C (x * x)
-                            = C * (C * (x * x)) + B * (B * (y * y))  by rmul_assoc Ring B B (y * y))
-                      = B * (B * (y * y)) + C * (C * (x * x))
-                          by gcomm Group (C * (C * (x * x))) (B * (B * (y * y))))
-                = B * (B * (y * y)) + C * (C * (x * x)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y)))))
-                    by (calc (-(C * B + C * B)) * (x * y)
-                      = (-(B * C) + (-(B * C))) * (x * y)
-                          by (calc -(C * B + C * B)
-                            = -(B * C + B * C)
-                                by (calc C * B + C * B
-                                  = B * C + C * B  by rmul_comm Ring C B
-                                  = B * C + B * C  by rmul_comm Ring C B)
-                            = -(B * C) + (-(B * C))  by group_neg_add Group (B * C) (B * C))
-                      = (-(B * C)) * (x * y) + (-(B * C)) * (x * y)
-                          by ring_distrib_right Ring (-(B * C)) (-(B * C)) (x * y)
-                      = -(B * (C * (x * y))) + (-(B * C)) * (x * y)
-                          by (calc (-(B * C)) * (x * y)
-                            = -(B * C * (x * y))    by ring_neg_mul Ring (B * C) (x * y)
-                            = -(B * (C * (x * y)))  by rmul_assoc Ring B C (x * y))
-                      = -(B * (C * (x * y))) + (-(B * (C * (x * y))))
-                          by (calc (-(B * C)) * (x * y)
-                            = -(B * C * (x * y))    by ring_neg_mul Ring (B * C) (x * y)
-                            = -(B * (C * (x * y)))  by rmul_assoc Ring B C (x * y))))
-          = B * (B * (y * y)) + (C * (C * (x * x)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y))))))
-              by (gassoc Group (B * (B * (y * y))) (C * (C * (x * x)))
-                (-(B * (C * (x * y))) + (-(B * (C * (x * y))))))
-          = B * (B * (y * y)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y))) + C * (C * (x * x))))
-              by (calc C * (C * (x * x)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y)))))
-                = -(B * (C * (x * y))) + (C * (C * (x * x)) + (-(B * (C * (x * y)))))
-                    by group_left_comm Group (C * (C * (x * x))) (-(B * (C * (x * y)))) (-(B * (C * (x * y))))
-                = -(B * (C * (x * y))) + (-(B * (C * (x * y))) + C * (C * (x * x)))
-                    by gcomm Group (C * (C * (x * x))) (-(B * (C * (x * y))))))
-    = (C * x + (-(B * y))) * (C * x + (-(B * y)))
-        by sym (calc (C * x + (-(B * y))) * (C * x + (-(B * y)))
-          = (-(B * y) + C * x) * (-(B * y) + C * x)
-              by (calc (C * x + (-(B * y))) * (C * x + (-(B * y)))
-                = (-(B * y) + C * x) * (C * x + (-(B * y)))  by gcomm Group (C * x) (-(B * y))
-                = (-(B * y) + C * x) * (-(B * y) + C * x)    by gcomm Group (C * x) (-(B * y)))
-          = (-(B * y)) * (-(B * y) + C * x) + C * x * (-(B * y) + C * x)
-              by ring_distrib_right Ring (-(B * y)) (C * x) (-(B * y) + C * x)
-          = B * (B * (y * y)) + (-(B * (C * (x * y)))) + (-(B * (C * (x * y))) + C * (C * (x * x)))
-              by (calc (-(B * y)) * (-(B * y) + C * x) + C * x * (-(B * y) + C * x)
-                = B * (B * (y * y)) + (-(B * (C * (x * y)))) + C * x * (-(B * y) + C * x)
-                    by (calc (-(B * y)) * (-(B * y) + C * x)
-                      = (-(B * y)) * (-(B * y)) + (-(B * y)) * (C * x)
-                          by rdistrib Ring (-(B * y)) (-(B * y)) (C * x)
-                      = B * (B * (y * y)) + (-(B * y)) * (C * x)
-                          by (calc (-(B * y)) * (-(B * y))
-                            = B * y * (B * y)    by ring_neg_mul_neg Ring (B * y) (B * y)
-                            = B * (y * (B * y))  by rmul_assoc Ring B y (B * y)
-                            = B * (B * (y * y))  by ring_mul_left_comm Ring y B y)
-                      = B * (B * (y * y)) + (-(B * (C * (x * y))))
-                          by (calc (-(B * y)) * (C * x)
-                            = -(B * y * (C * x))    by ring_neg_mul Ring (B * y) (C * x)
-                            = -(B * (C * (x * y)))
-                                by (calc B * y * (C * x)
-                                  = B * (y * (C * x))  by rmul_assoc Ring B y (C * x)
-                                  = B * (C * (x * y))
-                                      by (calc y * (C * x)
-                                        = C * (y * x)  by ring_mul_left_comm Ring y C x
-                                        = C * (x * y)  by rmul_comm Ring y x))))
-                = B * (B * (y * y)) + (-(B * (C * (x * y)))) + (-(B * (C * (x * y))) + C * (C * (x * x)))
-                    by (calc C * x * (-(B * y) + C * x)
-                      = C * x * (-(B * y)) + C * x * (C * x)      by rdistrib Ring (C * x) (-(B * y)) (C * x)
-                      = -(B * (C * (x * y))) + C * x * (C * x)
-                          by (calc C * x * (-(B * y))
-                            = -(C * x * (B * y))    by ring_mul_neg Ring (C * x) (B * y)
-                            = -(B * (C * (x * y)))
-                                by (calc C * x * (B * y)
-                                  = C * (x * (B * y))  by rmul_assoc Ring C x (B * y)
-                                  = C * (B * (x * y))  by ring_mul_left_comm Ring x B y
-                                  = B * (C * (x * y))  by ring_mul_left_comm Ring C B (x * y)))
-                      = -(B * (C * (x * y))) + C * (C * (x * x))
-                          by (calc C * x * (C * x)
-                            = C * (x * (C * x))  by rmul_assoc Ring C x (C * x)
-                            = C * (C * (x * x))  by ring_mul_left_comm Ring x C x)))
-          = B * (B * (y * y)) + (-(B * (C * (x * y))) + (-(B * (C * (x * y))) + C * (C * (x * x))))
-              by (gassoc Group (B * (B * (y * y))) (-(B * (C * (x * y))))
-                (-(B * (C * (x * y))) + C * (C * (x * x))))) ;
+  calc C * C * (x * x) + B * B * (y * y) + (-(C * B + C * B)) * (x * y) = (C * x - B * y) * (C * x - B * y) by algebra ;
 Schema combination_value (A B C : Scalar) : C * C * A + B * B * C + (-(C * B + C * B)) * B = C * (A * C - B * B) :=
-  calc C * C * A + B * B * C + (-(C * B + C * B)) * B
-    = A * (C * C) + (-(B * (B * C)))
-        by (calc C * C * A + B * B * C + (-(C * B + C * B)) * B
-          = A * (C * C) + B * (B * C) + (-(B * (B * C)) + (-(B * (B * C))))
-              by (calc C * C * A + B * B * C + (-(C * B + C * B)) * B
-                = A * (C * C) + B * (B * C) + (-(C * B + C * B)) * B
-                    by (calc C * C * A + B * B * C
-                      = A * (C * C) + B * B * C
-                          by (calc C * C * A
-                            = C * (C * A)  by rmul_assoc Ring C C A
-                            = C * (A * C)  by rmul_comm Ring C A
-                            = A * (C * C)  by ring_mul_left_comm Ring C A C)
-                      = A * (C * C) + B * (B * C)  by rmul_assoc Ring B B C)
-                = A * (C * C) + B * (B * C) + (-(B * (B * C)) + (-(B * (B * C))))
-                    by (calc (-(C * B + C * B)) * B
-                      = (-(B * C) + (-(B * C))) * B
-                          by (calc -(C * B + C * B)
-                            = -(B * C + B * C)
-                                by (calc C * B + C * B
-                                  = B * C + C * B  by rmul_comm Ring C B
-                                  = B * C + B * C  by rmul_comm Ring C B)
-                            = -(B * C) + (-(B * C))  by group_neg_add Group (B * C) (B * C))
-                      = (-(B * C)) * B + (-(B * C)) * B    by ring_distrib_right Ring (-(B * C)) (-(B * C)) B
-                      = -(B * (B * C)) + (-(B * C)) * B
-                          by (calc (-(B * C)) * B
-                            = -(B * C * B)    by ring_neg_mul Ring (B * C) B
-                            = -(B * (B * C))
-                                by (calc B * C * B
-                                  = B * (C * B)  by rmul_assoc Ring B C B
-                                  = B * (B * C)  by rmul_comm Ring C B))
-                      = -(B * (B * C)) + (-(B * (B * C)))
-                          by (calc (-(B * C)) * B
-                            = -(B * C * B)    by ring_neg_mul Ring (B * C) B
-                            = -(B * (B * C))
-                                by (calc B * C * B
-                                  = B * (C * B)  by rmul_assoc Ring B C B
-                                  = B * (B * C)  by rmul_comm Ring C B))))
-          = A * (C * C) + (B * (B * C) + (-(B * (B * C)) + (-(B * (B * C)))))
-              by gassoc Group (A * (C * C)) (B * (B * C)) (-(B * (B * C)) + (-(B * (B * C))))
-          = A * (C * C) + (-(B * (B * C)))
-              by group_add_neg_cancel Group (B * (B * C)) (-(B * (B * C))))
-    = C * (A * C + (-(B * B)))
-        by sym (calc C * (A * C + (-(B * B)))
-          = C * (A * C) + C * (-(B * B))    by rdistrib Ring C (A * C) (-(B * B))
-          = A * (C * C) + C * (-(B * B))    by ring_mul_left_comm Ring C A C
-          = A * (C * C) + (-(B * (B * C)))
-              by (calc C * (-(B * B))
-                = -(C * (B * B))  by ring_mul_neg Ring C (B * B)
-                = -(B * (B * C))
-                    by (calc C * (B * B)
-                      = B * (C * B)  by ring_mul_left_comm Ring C B B
-                      = B * (B * C)  by rmul_comm Ring C B))) ;
+  calc C * C * A + B * B * C + (-(C * B + C * B)) * B = C * (A * C - B * B) by algebra ;
 
 End ;
 
@@ -675,7 +316,7 @@ Schema integral_cauchy_schwarz (cc : CountableChoice (Pi (n : Nat) -> NumFun K X
     (b : IntegralIs K X L I (fn (x : X) => f x * g x) B) (C : Scalar)
     (c : IntegralIs K X L I (fn (x : X) => g x * g x) C) : B * B <= A * C :=
   (or_elim (C <= 0) (0 < C) (B * B <= A * C)
-    (h. ((fn (z : C = 0) => fle_of_eq K (B * B) (A * C) (calc B * B = 0 * 0 by eq_map (el Group) (el Group) (s. s * s) B 0 (integral_determined em K complete X L I w (fn (x : X) => f x * g x) B 0 b (product_integral_zero em K complete X L I w cc f g (transport Scalar (s. IntegralIs K X L I (fn (x : X) => g x * g x) s) C 0 z c))) = A * 0 by (calc 0 * 0 = 0 by ring_zero_mul Ring 0 = A * 0 by sym ring_mul_zero Ring A) at 0 * 0 = A * C by eq_map (el Group) (el Group) (s. A * s) 0 C (eq_sym (el Group) C 0 z) at A * 0))
+    (h. ((fn (z : C = 0) => fle_of_eq K (B * B) (A * C) (calc B * B = 0 * 0 by eq_map (el Group) (el Group) (s. s * s) B 0 (integral_determined em K complete X L I w (fn (x : X) => f x * g x) B 0 b (product_integral_zero em K complete X L I w cc f g (transport Scalar (s. IntegralIs K X L I (fn (x : X) => g x * g x) s) C 0 z c))) = A * 0  by algebra = A * C by eq_map (el Group) (el Group) (s. A * s) 0 C (eq_sym (el Group) C 0 z) at A * 0))
         (fle_antisym K C 0 h
           (integral_is_nonneg em K complete X L I w (fn (x : X) => g x * g x) C c
             (fn (x : X) => fsquare_nonneg K (g x))))))
@@ -687,10 +328,7 @@ Schema integral_cauchy_schwarz (cc : CountableChoice (Pi (n : Nat) -> NumFun K X
             (combination_integral em K complete X L I w f g A a B b C c)
             (fn (x : X) => fsquare_nonneg K (C * f x - B * g x))))
         (eq_sym Scalar (A * C + (-(B * B)) + (-0)) (A * C + (-(B * B)))
-          (calc A * C + (-(B * B)) + (-0)
-            = A * C + (-(B * B)) + 0  by group_neg_zero Group
-            = A * C + (-(B * B) + 0)  by gassoc Group (A * C) (-(B * B)) 0
-            = A * C + (-(B * B))      by group_zero_right Group (-(B * B))))))
+          (calc A * C + (-(B * B)) + (-0) = A * C + (-(B * B)) by algebra))))
     (fle_or_lt K C 0)) ;
 
 End ;
@@ -702,101 +340,7 @@ open normed_signs K ;
 Schema square_sum_below (x y : Scalar) : (x + y) * (x + y) <= x * x + x * x + (y * y + y * y) :=
   (le_from K ((x + y) * (x + y)) (x * x + x * x + (y * y + y * y)) 0 ((x - y) * (x - y))
     (fsquare_nonneg K (x - y))
-    (calc x * x + x * x + (y * y + y * y) + (-((x + y) * (x + y)))
-      = x * x + (-(x * y) + (-(x * y) + y * y))
-          by (calc x * x + x * x + (y * y + y * y) + (-((x + y) * (x + y)))
-            = x * x + (x * x + (y * y + y * y)) + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                by (calc x * x + x * x + (y * y + y * y) + (-((x + y) * (x + y)))
-                  = x * x + (x * x + (y * y + y * y)) + (-((x + y) * (x + y)))
-                      by gassoc Group (x * x) (x * x) (y * y + y * y)
-                  = x * x + (x * x + (y * y + y * y)) + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                      by (calc -((x + y) * (x + y))
-                        = -(x * x + (x * y + (x * y + y * y)))
-                            by (calc (x + y) * (x + y)
-                              = x * (x + y) + y * (x + y)          by ring_distrib_right Ring x y (x + y)
-                              = x * x + x * y + (x * y + y * y)
-                                  by (calc x * (x + y) + y * (x + y)
-                                    = x * x + x * y + y * (x + y)      by rdistrib Ring x x y
-                                    = x * x + x * y + (x * y + y * y)
-                                        by (calc y * (x + y)
-                                          = y * x + y * y  by rdistrib Ring y x y
-                                          = x * y + y * y  by rmul_comm Ring y x))
-                              = x * x + (x * y + (x * y + y * y))  by gassoc Group (x * x) (x * y) (x * y + y * y))
-                        = -(x * x) + (-(x * y + (x * y + y * y)))
-                            by group_neg_add Group (x * x) (x * y + (x * y + y * y))
-                        = -(x * x) + (-(x * y) + (-(x * y) + (-(y * y))))
-                            by (calc -(x * y + (x * y + y * y))
-                              = -(x * y) + (-(x * y + y * y))       by group_neg_add Group (x * y) (x * y + y * y)
-                              = -(x * y) + (-(x * y) + (-(y * y)))  by group_neg_add Group (x * y) (y * y))))
-            = x * x + (x * x + (y * y + y * y) + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y))))))
-                by (gassoc Group (x * x) (x * x + (y * y + y * y))
-                  (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y))))))
-            = x * x + (-(x * y) + (-(x * y) + y * y))
-                by (calc x * x + (y * y + y * y) + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                  = x * x + (y * y + y * y + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y))))))
-                      by gassoc Group (x * x) (y * y + y * y) (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                  = x * x + (-(x * x) + (-(x * y) + (-(x * y) + y * y)))
-                      by (calc y * y + y * y + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                        = y * y + (y * y + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y))))))
-                            by gassoc Group (y * y) (y * y) (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                        = y * y + (-(x * x) + (-(x * y) + (-(x * y))))
-                            by (calc y * y + (-(x * x) + (-(x * y) + (-(x * y) + (-(y * y)))))
-                              = -(x * x) + (y * y + (-(x * y) + (-(x * y) + (-(y * y)))))
-                                  by (group_left_comm Group (y * y) (-(x * x))
-                                    (-(x * y) + (-(x * y) + (-(y * y)))))
-                              = -(x * x) + (-(x * y) + (-(x * y)))
-                                  by (calc y * y + (-(x * y) + (-(x * y) + (-(y * y))))
-                                    = -(x * y) + (y * y + (-(x * y) + (-(y * y))))
-                                        by group_left_comm Group (y * y) (-(x * y)) (-(x * y) + (-(y * y)))
-                                    = -(x * y) + (-(x * y))
-                                        by (calc y * y + (-(x * y) + (-(y * y)))
-                                          = -(x * y) + 0
-                                              by (calc y * y + (-(x * y) + (-(y * y)))
-                                                = -(x * y) + (y * y + (-(y * y)))
-                                                    by group_left_comm Group (y * y) (-(x * y)) (-(y * y))
-                                                = -(x * y) + 0                     by group_neg_right Group (y * y))
-                                          = -(x * y)      by group_zero_right Group (-(x * y)))))
-                        = -(x * x) + (y * y + (-(x * y) + (-(x * y))))
-                            by group_left_comm Group (y * y) (-(x * x)) (-(x * y) + (-(x * y)))
-                        = -(x * x) + (-(x * y) + (-(x * y) + y * y))
-                            by (calc y * y + (-(x * y) + (-(x * y)))
-                              = -(x * y) + (y * y + (-(x * y)))
-                                  by group_left_comm Group (y * y) (-(x * y)) (-(x * y))
-                              = -(x * y) + (-(x * y) + y * y)    by gcomm Group (y * y) (-(x * y))))
-                  = -(x * y) + (-(x * y) + y * y)
-                      by group_add_neg_cancel Group (x * x) (-(x * y) + (-(x * y) + y * y))))
-      = (x + (-y)) * (x + (-y)) + (-0)
-          by sym (calc (x + (-y)) * (x + (-y)) + (-0)
-            = x * x + (-(x * y) + (-(x * y) + y * y)) + 0
-                by (calc (x + (-y)) * (x + (-y)) + (-0)
-                  = x * x + (-(x * y) + (-(x * y) + y * y)) + (-0)
-                      by (calc (x + (-y)) * (x + (-y))
-                        = x * (x + (-y)) + (-y) * (x + (-y))       by ring_distrib_right Ring x (-y) (x + (-y))
-                        = x * x + (-(x * y)) + (-(x * y) + y * y)
-                            by (calc x * (x + (-y)) + (-y) * (x + (-y))
-                              = x * x + (-(x * y)) + (-y) * (x + (-y))
-                                  by (calc x * (x + (-y))
-                                    = x * x + x * (-y)    by rdistrib Ring x x (-y)
-                                    = x * x + (-(x * y))  by ring_mul_neg Ring x y)
-                              = x * x + (-(x * y)) + (-(x * y) + y * y)
-                                  by (calc (-y) * (x + (-y))
-                                    = (-y) * x + (-y) * (-y)  by rdistrib Ring (-y) x (-y)
-                                    = -(x * y) + (-y) * (-y)
-                                        by (calc (-y) * x
-                                          = -(y * x)  by ring_neg_mul Ring y x
-                                          = -(x * y)  by rmul_comm Ring y x)
-                                    = -(x * y) + y * y        by ring_neg_mul_neg Ring y y))
-                        = x * x + (-(x * y) + (-(x * y) + y * y))
-                            by gassoc Group (x * x) (-(x * y)) (-(x * y) + y * y))
-                  = x * x + (-(x * y) + (-(x * y) + y * y)) + 0     by group_neg_zero Group)
-            = x * x + (-(x * y) + (-(x * y) + y * y) + 0)  by gassoc Group (x * x) (-(x * y) + (-(x * y) + y * y)) 0
-            = x * x + (-(x * y) + (-(x * y) + y * y))
-                by (calc -(x * y) + (-(x * y) + y * y) + 0
-                  = -(x * y) + (-(x * y) + y * y + 0)  by gassoc Group (-(x * y)) (-(x * y) + y * y) 0
-                  = -(x * y) + (-(x * y) + y * y)
-                      by (calc -(x * y) + y * y + 0
-                        = -(x * y) + (y * y + 0)  by gassoc Group (-(x * y)) (y * y) 0
-                        = -(x * y) + y * y        by group_zero_right Group (y * y)))))) ;
+    (calc x * x + x * x + (y * y + y * y) + (-((x + y) * (x + y))) = (x + (-y)) * (x + (-y)) + (-0) by algebra)) ;
 
 End ;
 

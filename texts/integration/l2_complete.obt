@@ -43,238 +43,21 @@ abbrevFm SquareTends (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
 
 # ---- numbers ----
 Schema swapped_square (x y : Scalar) : (x - y) * (x - y) = (y - x) * (y - x) :=
-  calc (x + (-y)) * (x + (-y))
-    = x * x + (-(x * y) + (-(x * y) + y * y))
-        by (calc (x + (-y)) * (x + (-y))
-          = x * (x + (-y)) + (-y) * (x + (-y))       by ring_distrib_right Ring x (-y) (x + (-y))
-          = x * x + (-(x * y)) + (-(x * y) + y * y)
-              by (calc x * (x + (-y)) + (-y) * (x + (-y))
-                = x * x + (-(x * y)) + (-y) * (x + (-y))
-                    by (calc x * (x + (-y))
-                      = x * x + x * (-y)    by rdistrib Ring x x (-y)
-                      = x * x + (-(x * y))  by ring_mul_neg Ring x y)
-                = x * x + (-(x * y)) + (-(x * y) + y * y)
-                    by (calc (-y) * (x + (-y))
-                      = (-y) * x + (-y) * (-y)  by rdistrib Ring (-y) x (-y)
-                      = -(x * y) + (-y) * (-y)
-                          by (calc (-y) * x
-                            = -(y * x)  by ring_neg_mul Ring y x
-                            = -(x * y)  by rmul_comm Ring y x)
-                      = -(x * y) + y * y        by ring_neg_mul_neg Ring y y))
-          = x * x + (-(x * y) + (-(x * y) + y * y))  by gassoc Group (x * x) (-(x * y)) (-(x * y) + y * y))
-    = (y + (-x)) * (y + (-x))
-        by sym (calc (y + (-x)) * (y + (-x))
-          = (-x + y) * (-x + y)
-              by (calc (y + (-x)) * (y + (-x))
-                = (-x + y) * (y + (-x))  by gcomm Group y (-x)
-                = (-x + y) * (-x + y)    by gcomm Group y (-x))
-          = (-x) * (-x + y) + y * (-x + y)           by ring_distrib_right Ring (-x) y (-x + y)
-          = x * x + (-(x * y)) + (-(x * y) + y * y)
-              by (calc (-x) * (-x + y) + y * (-x + y)
-                = x * x + (-(x * y)) + y * (-x + y)
-                    by (calc (-x) * (-x + y)
-                      = (-x) * (-x) + (-x) * y  by rdistrib Ring (-x) (-x) y
-                      = x * x + (-x) * y        by ring_neg_mul_neg Ring x x
-                      = x * x + (-(x * y))      by ring_neg_mul Ring x y)
-                = x * x + (-(x * y)) + (-(x * y) + y * y)
-                    by (calc y * (-x + y)
-                      = y * (-x) + y * y  by rdistrib Ring y (-x) y
-                      = -(x * y) + y * y
-                          by (calc y * (-x)
-                            = -(y * x)  by ring_mul_neg Ring y x
-                            = -(x * y)  by rmul_comm Ring y x)))
-          = x * x + (-(x * y) + (-(x * y) + y * y))  by gassoc Group (x * x) (-(x * y)) (-(x * y) + y * y)) ;
+  calc (x - y) * (x - y) = (y - x) * (y - x) by algebra ;
 Schema weighted_square_parts (r h a : Scalar)
     : r * ((a - h) * (a - h)) = r * (a * a) - (h * r * a + h * r * a) + h * r * h :=
-  calc r * ((a + (-h)) * (a + (-h)))
-    = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)) + h * (h * r)))
-        by (calc r * ((a + (-h)) * (a + (-h)))
-          = r * (a * a + (-(a * h) + (-(a * h) + h * h)))
-              by (calc (a + (-h)) * (a + (-h))
-                = a * (a + (-h)) + (-h) * (a + (-h))       by ring_distrib_right Ring a (-h) (a + (-h))
-                = a * a + (-(a * h)) + (-(a * h) + h * h)
-                    by (calc a * (a + (-h)) + (-h) * (a + (-h))
-                      = a * a + (-(a * h)) + (-h) * (a + (-h))
-                          by (calc a * (a + (-h))
-                            = a * a + a * (-h)    by rdistrib Ring a a (-h)
-                            = a * a + (-(a * h))  by ring_mul_neg Ring a h)
-                      = a * a + (-(a * h)) + (-(a * h) + h * h)
-                          by (calc (-h) * (a + (-h))
-                            = (-h) * a + (-h) * (-h)  by rdistrib Ring (-h) a (-h)
-                            = -(a * h) + (-h) * (-h)
-                                by (calc (-h) * a
-                                  = -(h * a)  by ring_neg_mul Ring h a
-                                  = -(a * h)  by rmul_comm Ring h a)
-                            = -(a * h) + h * h        by ring_neg_mul_neg Ring h h))
-                = a * a + (-(a * h) + (-(a * h) + h * h))  by gassoc Group (a * a) (-(a * h)) (-(a * h) + h * h))
-          = r * (a * a) + r * (-(a * h) + (-(a * h) + h * h))
-              by rdistrib Ring r (a * a) (-(a * h) + (-(a * h) + h * h))
-          = a * (a * r) + r * (-(a * h) + (-(a * h) + h * h))
-              by (calc r * (a * a)
-                = a * (r * a)  by ring_mul_left_comm Ring r a a
-                = a * (a * r)  by rmul_comm Ring r a)
-          = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)) + h * (h * r)))
-              by (calc r * (-(a * h) + (-(a * h) + h * h))
-                = r * (-(a * h)) + r * (-(a * h) + h * h)          by rdistrib Ring r (-(a * h)) (-(a * h) + h * h)
-                = -(a * (h * r)) + r * (-(a * h) + h * h)
-                    by (calc r * (-(a * h))
-                      = -(r * (a * h))  by ring_mul_neg Ring r (a * h)
-                      = -(a * (h * r))
-                          by (calc r * (a * h)
-                            = a * (r * h)  by ring_mul_left_comm Ring r a h
-                            = a * (h * r)  by rmul_comm Ring r h))
-                = -(a * (h * r)) + (-(a * (h * r)) + h * (h * r))
-                    by (calc r * (-(a * h) + h * h)
-                      = r * (-(a * h)) + r * (h * h)  by rdistrib Ring r (-(a * h)) (h * h)
-                      = -(a * (h * r)) + r * (h * h)
-                          by (calc r * (-(a * h))
-                            = -(r * (a * h))  by ring_mul_neg Ring r (a * h)
-                            = -(a * (h * r))
-                                by (calc r * (a * h)
-                                  = a * (r * h)  by ring_mul_left_comm Ring r a h
-                                  = a * (h * r)  by rmul_comm Ring r h))
-                      = -(a * (h * r)) + h * (h * r)
-                          by (calc r * (h * h)
-                            = h * (r * h)  by ring_mul_left_comm Ring r h h
-                            = h * (h * r)  by rmul_comm Ring r h))))
-    = r * (a * a) + (-(h * r * a + h * r * a)) + h * r * h
-        by sym (calc r * (a * a) + (-(h * r * a + h * r * a)) + h * r * h
-          = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)))) + h * (h * r)
-              by (calc r * (a * a) + (-(h * r * a + h * r * a)) + h * r * h
-                = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)))) + h * r * h
-                    by (calc r * (a * a) + (-(h * r * a + h * r * a))
-                      = a * (a * r) + (-(h * r * a + h * r * a))
-                          by (calc r * (a * a)
-                            = a * (r * a)  by ring_mul_left_comm Ring r a a
-                            = a * (a * r)  by rmul_comm Ring r a)
-                      = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r))))
-                          by (calc -(h * r * a + h * r * a)
-                            = -(a * (h * r) + a * (h * r))
-                                by (calc h * r * a + h * r * a
-                                  = a * (h * r) + h * r * a
-                                      by (calc h * r * a
-                                        = h * (r * a)  by rmul_assoc Ring h r a
-                                        = h * (a * r)  by rmul_comm Ring r a
-                                        = a * (h * r)  by ring_mul_left_comm Ring h a r)
-                                  = a * (h * r) + a * (h * r)
-                                      by (calc h * r * a
-                                        = h * (r * a)  by rmul_assoc Ring h r a
-                                        = h * (a * r)  by rmul_comm Ring r a
-                                        = a * (h * r)  by ring_mul_left_comm Ring h a r))
-                            = -(a * (h * r)) + (-(a * (h * r)))  by group_neg_add Group (a * (h * r)) (a * (h * r))))
-                = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)))) + h * (h * r)
-                    by (calc h * r * h
-                      = h * (r * h)  by rmul_assoc Ring h r h
-                      = h * (h * r)  by rmul_comm Ring r h))
-          = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r))) + h * (h * r))
-              by gassoc Group (a * (a * r)) (-(a * (h * r)) + (-(a * (h * r)))) (h * (h * r))
-          = a * (a * r) + (-(a * (h * r)) + (-(a * (h * r)) + h * (h * r)))
-              by gassoc Group (-(a * (h * r))) (-(a * (h * r))) (h * (h * r))) ;
+  calc r * ((a - h) * (a - h)) = r * (a * a) - (h * r * a + h * r * a) + h * r * h by algebra ;
 Schema weighted_square_one (r h a : Scalar) (e : h * r = 1) : r * ((a - h) * (a - h)) = r * (a * a) - (a + a) + h :=
   calc r * ((a - h) * (a - h))
     = r * (a * a) - (h * r * a + h * r * a) + h * r * h  by weighted_square_parts K r h a
     = r * (a * a) - (1 * a + 1 * a) + 1 * h
         by eq_map (el Group) Scalar (z. r * (a * a) - (z * a + z * a) + z * h) (h * r) 1 e
-    = r * (a * a) - (a + a) + h
-        by (calc r * (a * a) + (-(1 * a + 1 * a)) + 1 * h
-          = -a + (-a + (a * (a * r) + h))
-              by (calc r * (a * a) + (-(1 * a + 1 * a)) + 1 * h
-                = -a + (-a + a * (a * r)) + h
-                    by (calc r * (a * a) + (-(1 * a + 1 * a)) + 1 * h
-                      = -a + (-a + a * (a * r)) + 1 * h
-                          by (calc r * (a * a) + (-(1 * a + 1 * a))
-                            = a * (a * r) + (-a + (-a))
-                                by (calc r * (a * a) + (-(1 * a + 1 * a))
-                                  = a * (a * r) + (-(1 * a + 1 * a))
-                                      by (calc r * (a * a)
-                                        = a * (r * a)  by ring_mul_left_comm Ring r a a
-                                        = a * (a * r)  by rmul_comm Ring r a)
-                                  = a * (a * r) + (-a + (-a))
-                                      by (calc -(1 * a + 1 * a)
-                                        = -(a + a)
-                                            by (calc 1 * a + 1 * a
-                                              = a + 1 * a  by rone_left Ring a
-                                              = a + a      by rone_left Ring a)
-                                        = -a + (-a)  by group_neg_add Group a a))
-                            = -a + (a * (a * r) + (-a))  by group_left_comm Group (a * (a * r)) (-a) (-a)
-                            = -a + (-a + a * (a * r))    by gcomm Group (a * (a * r)) (-a))
-                      = -a + (-a + a * (a * r)) + h      by rone_left Ring h)
-                = -a + (-a + a * (a * r) + h)    by gassoc Group (-a) (-a + a * (a * r)) h
-                = -a + (-a + (a * (a * r) + h))  by gassoc Group (-a) (a * (a * r)) h)
-          = r * (a * a) + (-(a + a)) + h
-              by sym (calc r * (a * a) + (-(a + a)) + h
-                = -a + (-a + a * (a * r)) + h
-                    by (calc r * (a * a) + (-(a + a))
-                      = a * (a * r) + (-a + (-a))
-                          by (calc r * (a * a) + (-(a + a))
-                            = a * (a * r) + (-(a + a))
-                                by (calc r * (a * a)
-                                  = a * (r * a)  by ring_mul_left_comm Ring r a a
-                                  = a * (a * r)  by rmul_comm Ring r a)
-                            = a * (a * r) + (-a + (-a))  by group_neg_add Group a a)
-                      = -a + (a * (a * r) + (-a))  by group_left_comm Group (a * (a * r)) (-a) (-a)
-                      = -a + (-a + a * (a * r))    by gcomm Group (a * (a * r)) (-a))
-                = -a + (-a + a * (a * r) + h)    by gassoc Group (-a) (-a + a * (a * r)) h
-                = -a + (-a + (a * (a * r) + h))  by gassoc Group (-a) (a * (a * r)) h)) ;
+    = r * (a * a) - (a + a) + h  by algebra ;
 Schema below_by_square (a h p q : Scalar) (u : 0 <= q) (e : q = p - (a + a) + h) (a0 : 0 <= a) : a <= h + p :=
   (le_from K a (h + p) (0 + (q + 0)) (q + (p - (a + a) + h + a))
     (fle_add_both K 0 q (q + 0) (p - (a + a) + h + a) u
       (fle_add_both K q (p - (a + a) + h) 0 a (fle_of_eq K q (p - (a + a) + h) e) a0))
-    (calc h + p + (-a)
-      = -a + (h + p)
-          by (calc h + p + (-a)
-            = h + (p + (-a))  by gassoc Group h p (-a)
-            = h + (-a + p)    by gcomm Group p (-a)
-            = -a + (h + p)    by group_left_comm Group h (-a) p)
-      = q + (p + (-(a + a)) + h + a) + (-(0 + (q + 0)))
-          by sym (calc q + (p + (-(a + a)) + h + a) + (-(0 + (q + 0)))
-            = -a + (h + (p + q)) + (-q)
-                by (calc q + (p + (-(a + a)) + h + a) + (-(0 + (q + 0)))
-                  = -a + (h + (p + q)) + (-(0 + (q + 0)))
-                      by (calc q + (p + (-(a + a)) + h + a)
-                        = q + (-a + (h + p))
-                            by (calc p + (-(a + a)) + h + a
-                              = -a + (-a + (h + p)) + a
-                                  by (calc p + (-(a + a)) + h
-                                    = -a + (-a + p) + h
-                                        by (calc p + (-(a + a))
-                                          = p + (-a + (-a))  by group_neg_add Group a a
-                                          = -a + (p + (-a))  by group_left_comm Group p (-a) (-a)
-                                          = -a + (-a + p)    by gcomm Group p (-a))
-                                    = -a + (-a + p + h)    by gassoc Group (-a) (-a + p) h
-                                    = -a + (-a + (h + p))
-                                        by (calc -a + p + h
-                                          = -a + (p + h)  by gassoc Group (-a) p h
-                                          = -a + (h + p)  by gcomm Group p h))
-                              = -a + (-a + (h + p) + a)  by gassoc Group (-a) (-a + (h + p)) a
-                              = -a + (h + p)
-                                  by (calc -a + (h + p) + a
-                                    = -a + (h + p + a)    by gassoc Group (-a) (h + p) a
-                                    = -a + (a + (h + p))
-                                        by (calc h + p + a
-                                          = h + (p + a)  by gassoc Group h p a
-                                          = h + (a + p)  by gcomm Group p a
-                                          = a + (h + p)  by group_left_comm Group h a p)
-                                    = h + p               by group_neg_add_cancel Group a (h + p)))
-                        = -a + (q + (h + p))  by group_left_comm Group q (-a) (h + p)
-                        = -a + (h + (p + q))
-                            by (calc q + (h + p)
-                              = h + (q + p)  by group_left_comm Group q h p
-                              = h + (p + q)  by gcomm Group q p))
-                  = -a + (h + (p + q)) + (-q)
-                      by (eq_map Scalar Scalar (z. -z) (0 + (q + 0)) q
-                        (calc 0 + (q + 0)
-                          = 0 + q  by group_zero_right Group q
-                          = q      by gzero_left Group q)) at -(0 + (q + 0)))
-            = -a + (h + (p + q) + (-q))  by gassoc Group (-a) (h + (p + q)) (-q)
-            = -a + (h + p)
-                by (calc h + (p + q) + (-q)
-                  = h + (p + q + (-q))  by gassoc Group h (p + q) (-q)
-                  = h + p
-                      by (calc p + q + (-q)
-                        = p + (q + (-q))  by gassoc Group p q (-q)
-                        = p + 0           by group_neg_right Group q
-                        = p               by group_zero_right Group p))))) ;
+    (calc h + p + (-a) = q + (p + (-(a + a)) + h + a) + (-(0 + (q + 0))) by algebra)) ;
 Schema abs_by_weighted_square (r h : Scalar) (r0 : 0 <= r) (e : h * r = 1) (t : Scalar) : |t| <= h + r * (t * t) :=
   (transport Scalar (z. |t| <= h + r * z) (|t| * |t|) (t * t) (fabs_square K t)
     (below_by_square K (|t|) h (r * (|t| * |t|)) (r * ((|t| - h) * (|t| - h)))
@@ -296,10 +79,7 @@ Schema weighted_bound (h : Scalar) (h0 : 0 < h) (d : Scalar) (l : d <= h * h) : 
       (calc inv h * (h * h)
         = 1 * h
             by (calc inv h * (h * h)
-              = h * inv h * h
-                  by sym (calc h * inv h * h
-                    = inv h * h * h    by rmul_comm Ring h (inv h)
-                    = inv h * (h * h)  by rmul_assoc Ring (inv h) h h)
+              = h * inv h * h  by algebra
               = 1 * h
                   by eq_map (el Group) (el Group) (z. z * h) (h * inv h) 1 (inverse_of_positive K h h0) at h * inv h * h)
         = h      by rone_left Ring h))) ;
@@ -440,18 +220,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema difference_and_back (x y : Scalar) : x * x = (x - y + y) * (x - y + y) :=
-  (eq_sym Scalar ((x + (-y) + y) * (x + (-y) + y)) (x * x)
-    (calc (x + (-y) + y) * (x + (-y) + y)
-      = x * (x + (-y) + y)
-          by (calc x + (-y) + y
-            = x + (-y + y)  by gassoc Group x (-y) y
-            = x + 0         by gneg_left Group y
-            = x             by group_zero_right Group x)
-      = x * x
-          by (calc x + (-y) + y
-            = x + (-y + y)  by gassoc Group x (-y) y
-            = x + 0         by gneg_left Group y
-            = x             by group_zero_right Group x))) ;
+  calc x * x = (x - y + y) * (x - y + y) by algebra ;
 
 End ;
 
@@ -471,102 +240,7 @@ Schema bounded_near_one (complete : SupremumLaw K) (X : Large) (L : (Pi (f : Num
               (integral_is_same em K complete X L I w (fn (x : X) => f x * f x) E c
                 (fn (x : X) => ((fn (x : X) => f x - g x) x + g x) * ((fn (x : X) => f x - g x) x + g x))
                 (fn (x : X) => difference_and_back K (f x) (g x))))))
-        (calc e + e + (A + A) + (-E)
-          = A + (A + (-E + (e + e)))
-              by (calc e + e + (A + A) + (-E)
-                = A + (A + (e + e)) + (-E)
-                    by (calc e + e + (A + A)
-                      = e + (e + (A + A))  by gassoc Group e e (A + A)
-                      = e + (A + (A + e))
-                          by (calc e + (A + A)
-                            = A + (e + A)  by group_left_comm Group e A A
-                            = A + (A + e)  by gcomm Group e A)
-                      = A + (e + (A + e))  by group_left_comm Group e A (A + e)
-                      = A + (A + (e + e))  by group_left_comm Group e A e)
-                = A + (A + (e + e) + (-E))  by gassoc Group A (A + (e + e)) (-E)
-                = A + (A + (-E + (e + e)))
-                    by (calc A + (e + e) + (-E)
-                      = A + (e + e + (-E))  by gassoc Group A (e + e) (-E)
-                      = A + (-E + (e + e))
-                          by (calc e + e + (-E)
-                            = e + (e + (-E))  by gassoc Group e e (-E)
-                            = e + (-E + e)    by gcomm Group e (-E)
-                            = -E + (e + e)    by group_left_comm Group e (-E) e)))
-          = e + (e + (d + d + (A + A))) + (-(d + (d + E)))
-              by sym (calc e + (e + (d + d + (A + A))) + (-(d + (d + E)))
-                = A + (A + (d + (d + (e + e)))) + (-E + (-d + (-d)))
-                    by (calc e + (e + (d + d + (A + A))) + (-(d + (d + E)))
-                      = A + (A + (d + (d + (e + e)))) + (-(d + (d + E)))
-                          by (calc e + (e + (d + d + (A + A)))
-                            = e + (A + (A + (d + (d + e))))
-                                by (calc e + (d + d + (A + A))
-                                  = e + (A + (A + (d + d)))
-                                      by (calc d + d + (A + A)
-                                        = d + (d + (A + A))  by gassoc Group d d (A + A)
-                                        = d + (A + (A + d))
-                                            by (calc d + (A + A)
-                                              = A + (d + A)  by group_left_comm Group d A A
-                                              = A + (A + d)  by gcomm Group d A)
-                                        = A + (d + (A + d))  by group_left_comm Group d A (A + d)
-                                        = A + (A + (d + d))  by group_left_comm Group d A d)
-                                  = A + (e + (A + (d + d)))  by group_left_comm Group e A (A + (d + d))
-                                  = A + (A + (d + (d + e)))
-                                      by (calc e + (A + (d + d))
-                                        = A + (e + (d + d))  by group_left_comm Group e A (d + d)
-                                        = A + (d + (d + e))
-                                            by (calc e + (d + d)
-                                              = d + (e + d)  by group_left_comm Group e d d
-                                              = d + (d + e)  by gcomm Group e d)))
-                            = A + (e + (A + (d + (d + e))))  by group_left_comm Group e A (A + (d + (d + e)))
-                            = A + (A + (d + (d + (e + e))))
-                                by (calc e + (A + (d + (d + e)))
-                                  = A + (e + (d + (d + e)))  by group_left_comm Group e A (d + (d + e))
-                                  = A + (d + (d + (e + e)))
-                                      by (calc e + (d + (d + e))
-                                        = d + (e + (d + e))  by group_left_comm Group e d (d + e)
-                                        = d + (d + (e + e))  by group_left_comm Group e d e)))
-                      = A + (A + (d + (d + (e + e)))) + (-E + (-d + (-d)))
-                          by (calc -(d + (d + E))
-                            = -(E + (d + d))
-                                by (calc d + (d + E)
-                                  = d + (E + d)  by gcomm Group d E
-                                  = E + (d + d)  by group_left_comm Group d E d)
-                            = -E + (-(d + d))   by group_neg_add Group E (d + d)
-                            = -E + (-d + (-d))  by group_neg_add Group d d))
-                = A + (A + (d + (d + (e + e))) + (-E + (-d + (-d))))
-                    by gassoc Group A (A + (d + (d + (e + e)))) (-E + (-d + (-d)))
-                = A + (A + (-E + (e + e)))
-                    by (calc A + (d + (d + (e + e))) + (-E + (-d + (-d)))
-                      = A + (d + (d + (e + e)) + (-E + (-d + (-d))))
-                          by gassoc Group A (d + (d + (e + e))) (-E + (-d + (-d)))
-                      = A + (-E + (e + e))
-                          by (calc d + (d + (e + e)) + (-E + (-d + (-d)))
-                            = d + (d + (e + e) + (-E + (-d + (-d))))
-                                by gassoc Group d (d + (e + e)) (-E + (-d + (-d)))
-                            = d + (-E + (-d + (e + e)))
-                                by (calc d + (e + e) + (-E + (-d + (-d)))
-                                  = d + (e + e + (-E + (-d + (-d))))  by gassoc Group d (e + e) (-E + (-d + (-d)))
-                                  = d + (-E + (-d + (-d + (e + e))))
-                                      by (calc e + e + (-E + (-d + (-d)))
-                                        = e + (e + (-E + (-d + (-d))))  by gassoc Group e e (-E + (-d + (-d)))
-                                        = e + (-E + (-d + (-d + e)))
-                                            by (calc e + (-E + (-d + (-d)))
-                                              = -E + (e + (-d + (-d)))  by group_left_comm Group e (-E) (-d + (-d))
-                                              = -E + (-d + (-d + e))
-                                                  by (calc e + (-d + (-d))
-                                                    = -d + (e + (-d))  by group_left_comm Group e (-d) (-d)
-                                                    = -d + (-d + e)    by gcomm Group e (-d)))
-                                        = -E + (e + (-d + (-d + e)))
-                                            by group_left_comm Group e (-E) (-d + (-d + e))
-                                        = -E + (-d + (-d + (e + e)))
-                                            by (calc e + (-d + (-d + e))
-                                              = -d + (e + (-d + e))  by group_left_comm Group e (-d) (-d + e)
-                                              = -d + (-d + (e + e))  by group_left_comm Group e (-d) e))
-                                  = -E + (d + (-d + (-d + (e + e))))
-                                      by group_left_comm Group d (-E) (-d + (-d + (e + e)))
-                                  = -E + (-d + (e + e))               by group_add_neg_cancel Group d (-d + (e + e)))
-                            = -E + (d + (-d + (e + e)))               by group_left_comm Group d (-E) (-d + (e + e))
-                            = -E + (e + e)                            by group_add_neg_cancel Group d (e + e)))))))
+        (calc e + e + (A + A) + (-E) = e + (e + (d + d + (A + A))) + (-(d + (d + E))) by algebra)))
     h) ;
 # a limit of square-integrable functions that are all near to the first of them
 Schema square_integrable_limit (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop))

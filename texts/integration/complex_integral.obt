@@ -272,9 +272,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema opposite_as_multiple (x : Scalar) : (-1) * x = -x :=
-  calc (-1) * x
-    = -(1 * x)  by ring_neg_mul Ring 1 x
-    = -x        by rone_left Ring x ;
+  calc (-1) * x = -x by algebra ;
 
 End ;
 

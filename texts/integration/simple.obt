@@ -28,14 +28,14 @@ Schema simple_zero_value : I (fn (x : X) => 0) = 0 :=
     = 0                        by ring_zero_mul Ring (I (fn (x : X) => 0)) ;
 Schema simple_difference (f : NumFun K X) (h : L f) (g : NumFun K X) (k : L g)
     : Both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) :=
-  ((fn (m : Both (L (fn (x : X) => (-1) * g x)) (I (fn (x : X) => (-1) * g x) = (-1) * I g)) => (fn (s : Both (L (fn (x : X) => f x + (-1) * g x)) (I (fn (x : X) => f x + (-1) * g x) = I f + I (fn (x : X) => (-1) * g x))) => (fn (t : Both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x + (-1) * g x) = I (fn (x : X) => f x - g x))) => both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) (fst t) (calc I (fn (x : X) => f x - g x) = I (fn (x : X) => f x + (-1) * g x) by sym snd t at I (fn (x : X) => f x - g x) = I f + I (fn (x : X) => (-1) * g x) by snd s = I f + (-1) * I g by snd m = I f - I g by eq_map Scalar Scalar (z. I f + z) ((-1) * I g) (-I g) (calc (-1) * I g = -(1 * I g) by ring_neg_mul Ring 1 (I g) = -I g by rone_left Ring (I g)))) (simple_same K X L I w (fn (x : X) => f x + (-1) * g x) (fst s) (fn (x : X) => f x - g x) (fn (x : X) => eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x) (calc (-1) * g x = -(1 * g x) by ring_neg_mul Ring 1 (g x) = -g x by rone_left Ring (g x))))) (simple_sum K X L I w f h (fn (x : X) => (-1) * g x) (fst m)))
+  ((fn (m : Both (L (fn (x : X) => (-1) * g x)) (I (fn (x : X) => (-1) * g x) = (-1) * I g)) => (fn (s : Both (L (fn (x : X) => f x + (-1) * g x)) (I (fn (x : X) => f x + (-1) * g x) = I f + I (fn (x : X) => (-1) * g x))) => (fn (t : Both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x + (-1) * g x) = I (fn (x : X) => f x - g x))) => both (L (fn (x : X) => f x - g x)) (I (fn (x : X) => f x - g x) = I f - I g) (fst t) (calc I (fn (x : X) => f x - g x) = I (fn (x : X) => f x + (-1) * g x) by sym snd t at I (fn (x : X) => f x - g x) = I f + I (fn (x : X) => (-1) * g x) by snd s = I f + (-1) * I g by snd m = I f - I g  by algebra)) (simple_same K X L I w (fn (x : X) => f x + (-1) * g x) (fst s) (fn (x : X) => f x - g x) (fn (x : X) => eq_map Scalar Scalar (z. f x + z) ((-1) * g x) (-g x) (calc (-1) * g x = -g x  by algebra)))) (simple_sum K X L I w f h (fn (x : X) => (-1) * g x) (fst m)))
     (simple_multiple K X L I w (-1) g k)) ;
 Schema simple_below (f : NumFun K X) (h : L f) (g : NumFun K X) (k : L g) (d : (Forall (x : X) -> f x <= g x))
     : I f <= I g :=
   ((fn (s : Both (L (fn (x : X) => g x - f x)) (I (fn (x : X) => g x - f x) = I g - I f)) => fle_of_sub K (I f) (I g) (fle_eq K 0 0 (I (fn (x : X) => g x - f x)) (I g + (-I f)) (refl 0) (snd s) (simple_nonneg K X L I w (fn (x : X) => g x - f x) (fst s) (fn (x : X) => fsub_nonneg K (f x) (g x) (d x)))))
     (simple_difference K X L I w g k f h)) ;
 Schema simple_abs_value (f : NumFun K X) (h : L f) : |I f| <= I (fn (x : X) => |f x|) :=
-  ((fn (m : Both (L (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) = (-1) * I f)) => fabs_le K (I f) (I (fn (x : X) => |f x|)) (simple_below K X L I w f h (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => fle_abs K (f x))) (le_from K (-I f) (I (fn (x : X) => |f x|)) ((-1) * I f + I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|)) (fle_add_both K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => |f x|)) (fle_of_eq K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (eq_sym Scalar (I (fn (x : X) => (-1) * f x)) ((-1) * I f) (snd m))) (simple_below K X L I w (fn (x : X) => (-1) * f x) (fst m) (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => le_from K ((fn (x : X) => (-1) * f x) x) ((fn (x : X) => |f x|) x) (-f x) (|f x|) (fneg_le_abs K (f x)) (calc (fn (x : X) => |f x|) x + (-((-1) * f x)) = f x + (fn (x : X) => |f x|) x by (calc (fn (x : X) => |f x|) x + (-((-1) * f x)) = (fn (x : X) => |f x|) x + f x by (calc -((-1) * f x) = -(-f x) by (calc (-1) * f x = -(1 * f x) by ring_neg_mul Ring 1 (f x) = -f x by rone_left Ring (f x)) = f x by group_neg_neg Group (f x)) = f x + (fn (x : X) => |f x|) x by gcomm Group ((fn (x : X) => |f x|) x) (f x)) = |f x| + (-(-f x)) by sym (calc |f x| + (-(-f x)) = |f x| + f x by group_neg_neg Group (f x) = f x + |f x| by gcomm Group (|f x|) (f x)))))) (calc I (fn (x : X) => |f x|) + (-(-I f)) = I (fn (x : X) => |f x|) + I f by group_neg_neg Group (I f) = I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) + (-((-1) * I f + I (fn (x : X) => (-1) * f x))) by sym (calc I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) + (-((-1) * I f + I (fn (x : X) => (-1) * f x))) = I (fn (x : X) => |f x|) + I (fn (x : X) => (-1) * f x) + (-I (fn (x : X) => (-1) * f x) + I f) by (calc I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) + (-((-1) * I f + I (fn (x : X) => (-1) * f x))) = I (fn (x : X) => |f x|) + I (fn (x : X) => (-1) * f x) + (-((-1) * I f + I (fn (x : X) => (-1) * f x))) by gcomm Group (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => |f x|)) = I (fn (x : X) => |f x|) + I (fn (x : X) => (-1) * f x) + (-I (fn (x : X) => (-1) * f x) + I f) by (calc -((-1) * I f + I (fn (x : X) => (-1) * f x)) = -(I (fn (x : X) => (-1) * f x) + (-I f)) by (calc (-1) * I f + I (fn (x : X) => (-1) * f x) = -I f + I (fn (x : X) => (-1) * f x) by (calc (-1) * I f = -(1 * I f) by ring_neg_mul Ring 1 (I f) = -I f by rone_left Ring (I f)) = I (fn (x : X) => (-1) * f x) + (-I f) by gcomm Group (-I f) (I (fn (x : X) => (-1) * f x))) = -I (fn (x : X) => (-1) * f x) + (-(-I f)) by group_neg_add Group (I (fn (x : X) => (-1) * f x)) (-I f) = -I (fn (x : X) => (-1) * f x) + I f by group_neg_neg Group (I f))) = I (fn (x : X) => |f x|) + (I (fn (x : X) => (-1) * f x) + (-I (fn (x : X) => (-1) * f x) + I f)) by gassoc Group (I (fn (x : X) => |f x|)) (I (fn (x : X) => (-1) * f x)) (-I (fn (x : X) => (-1) * f x) + I f) = I (fn (x : X) => |f x|) + I f by group_add_neg_cancel Group (I (fn (x : X) => (-1) * f x)) (I f)))))
+  ((fn (m : Both (L (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) = (-1) * I f)) => fabs_le K (I f) (I (fn (x : X) => |f x|)) (simple_below K X L I w f h (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => fle_abs K (f x))) (le_from K (-I f) (I (fn (x : X) => |f x|)) ((-1) * I f + I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|)) (fle_add_both K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => (-1) * f x)) (I (fn (x : X) => |f x|)) (fle_of_eq K ((-1) * I f) (I (fn (x : X) => (-1) * f x)) (eq_sym Scalar (I (fn (x : X) => (-1) * f x)) ((-1) * I f) (snd m))) (simple_below K X L I w (fn (x : X) => (-1) * f x) (fst m) (fn (x : X) => |f x|) (simple_abs K X L I w f h) (fn (x : X) => le_from K ((fn (x : X) => (-1) * f x) x) ((fn (x : X) => |f x|) x) (-f x) (|f x|) (fneg_le_abs K (f x)) (calc (fn (x : X) => |f x|) x + (-((-1) * f x)) = f x + (fn (x : X) => |f x|) x  by algebra = |f x| + (-(-f x)) by sym (calc |f x| + (-(-f x)) = f x + |f x|  by algebra))))) (calc I (fn (x : X) => |f x|) + (-(-I f)) = I (fn (x : X) => (-1) * f x) + I (fn (x : X) => |f x|) + (-((-1) * I f + I (fn (x : X) => (-1) * f x)))  by algebra)))
     (simple_multiple K X L I w (-1) f h)) ;
 Schema simple_psum (s : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> L (s n))) (m : Nat)
     : Both (L (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m)) (I (fn (x : X) => psum K (fn (n : Nat) => (s n) x) m) = psum K (fn (n : Nat) => I (s n)) m) :=
@@ -67,106 +67,24 @@ Schema neg_part_nonneg (z : Scalar) : 0 <= negPart K z :=
 Schema neg_part_least (z c : Scalar) (c0 : 0 <= c) (h : -z <= c) : negPart K z <= c :=
   (fle_trans K (negPart K z) (half * (c + c)) c
     (fmul_le K (|z| - z) (c + c) half (fst (fhalf_pos K))
-      ((fn (a : |z| <= z + (c + c)) => le_from K (|z| - z) (c + c) (|z|) (z + (c + c)) a (calc c + c + (-(|z| + (-z))) = -|z| + (c + (c + z)) by (calc c + c + (-(|z| + (-z))) = c + c + (-|z| + z) by (calc -(|z| + (-z)) = -|z| + (-(-z)) by group_neg_add Group (|z|) (-z) = -|z| + z by group_neg_neg Group z) = c + (c + (-|z| + z)) by gassoc Group c c (-|z| + z) = c + (-|z| + (c + z)) by group_left_comm Group c (-|z|) z = -|z| + (c + (c + z)) by group_left_comm Group c (-|z|) (c + z)) = z + (c + c) + (-|z|) by sym (calc z + (c + c) + (-|z|) = c + (c + z) + (-|z|) by (calc z + (c + c) = c + (z + c) by group_left_comm Group z c c = c + (c + z) by gcomm Group z c) = c + (c + z + (-|z|)) by gassoc Group c (c + z) (-|z|) = c + (-|z| + (c + z)) by (calc c + z + (-|z|) = c + (z + (-|z|)) by gassoc Group c z (-|z|) = c + (-|z| + z) by gcomm Group z (-|z|) = -|z| + (c + z) by group_left_comm Group c (-|z|) z) = -|z| + (c + (c + z)) by group_left_comm Group c (-|z|) (c + z))))
+      ((fn (a : |z| <= z + (c + c)) => le_from K (|z| - z) (c + c) (|z|) (z + (c + c)) a (calc c + c + (-(|z| + (-z))) = z + (c + c) + (-|z|)  by algebra))
         (fabs_le K z (z + (c + c))
           (le_from K z (z + (c + c)) (0 + 0) (c + c) (fle_add_both K 0 c 0 c c0 c0)
-            (calc z + (c + c) + (-z)
-              = c + c
-                  by (calc z + (c + c) + (-z)
-                    = c + (c + z) + (-z)
-                        by (calc z + (c + c)
-                          = c + (z + c)  by group_left_comm Group z c c
-                          = c + (c + z)  by gcomm Group z c)
-                    = c + (c + z + (-z))  by gassoc Group c (c + z) (-z)
-                    = c + c
-                        by (calc c + z + (-z)
-                          = c + (z + (-z))  by gassoc Group c z (-z)
-                          = c + 0           by group_neg_right Group z
-                          = c               by group_zero_right Group c))
-              = c + c + (-(0 + 0))
-                  by sym (calc c + c + (-(0 + 0))
-                    = c + c + 0
-                        by (calc -(0 + 0)
-                          = -0  by gzero_left Group 0
-                          = 0   by group_neg_zero Group)
-                    = c + (c + 0)  by gassoc Group c c 0
-                    = c + c        by group_zero_right Group c)))
+            (calc z + (c + c) + (-z) = c + c + (-(0 + 0)) by algebra))
           (le_from K (-z) (z + (c + c)) (-z + (-z)) (c + c) (fle_add_both K (-z) c (-z) c h h)
-            (calc z + (c + c) + (-(-z))
-              = c + (c + (z + z))
-                  by (calc z + (c + c) + (-(-z))
-                    = c + (c + z) + z
-                        by (calc z + (c + c) + (-(-z))
-                          = c + (c + z) + (-(-z))
-                              by (calc z + (c + c)
-                                = c + (z + c)  by group_left_comm Group z c c
-                                = c + (c + z)  by gcomm Group z c)
-                          = c + (c + z) + z        by group_neg_neg Group z)
-                    = c + (c + z + z)    by gassoc Group c (c + z) z
-                    = c + (c + (z + z))  by gassoc Group c z z)
-              = c + c + (-(-z + (-z)))
-                  by sym (calc c + c + (-(-z + (-z)))
-                    = c + c + (z + z)
-                        by (calc -(-z + (-z))
-                          = -(-z) + (-(-z))  by group_neg_add Group (-z) (-z)
-                          = z + (-(-z))      by group_neg_neg Group z
-                          = z + z            by group_neg_neg Group z)
-                    = c + (c + (z + z))  by gassoc Group c c (z + z)))))))
+            (calc z + (c + c) + (-(-z)) = c + c + (-(-z + (-z))) by algebra)))))
     (fle_of_eq K (half * (c + c)) c (fhalf_double K c))) ;
 Schema neg_part_covers (z : Scalar) : -z <= negPart K z :=
   (fle_trans K (-z) (half * (-z + (-z))) (negPart K z)
     (fle_of_eq K (-z) (half * (-z + (-z))) (eq_sym Scalar (half * (-z + (-z))) (-z) (fhalf_double K (-z))))
     (fmul_le K (-z + (-z)) (|z| - z) half (fst (fhalf_pos K))
       (le_from K (-z + (-z)) (|z| - z) (-z) (|z|) (fneg_le_abs K z)
-        (calc |z| + (-z) + (-(-z + (-z)))
-          = |z| + z
-              by (calc |z| + (-z) + (-(-z + (-z)))
-                = |z| + (-z) + (z + z)
-                    by (calc -(-z + (-z))
-                      = -(-z) + (-(-z))  by group_neg_add Group (-z) (-z)
-                      = z + (-(-z))      by group_neg_neg Group z
-                      = z + z            by group_neg_neg Group z)
-                = |z| + (-z + (z + z))  by gassoc Group (|z|) (-z) (z + z)
-                = |z| + z               by group_neg_add_cancel Group z z)
-          = |z| + (-(-z))  by sym eq_map Scalar Scalar (z'. |z| + z') (-(-z)) z (group_neg_neg Group z) at |z| + z)))) ;
+        (calc |z| + (-z) + (-(-z + (-z))) = |z| + (-(-z)) by algebra)))) ;
 Schema neg_part_falls (y z : Scalar) (h : y <= z) : negPart K z <= negPart K y :=
   (neg_part_least K z (negPart K y) (neg_part_nonneg K y)
     (le_from K (-z) (negPart K y) (y + (-y)) (z + negPart K y)
       (fle_add_both K y z (-y) (negPart K y) h (neg_part_covers K y))
-      (calc half * (|y| + (-y)) + (-(-z))
-        = |y| * half + (-(half * y) + z)
-            by (calc half * (|y| + (-y)) + (-(-z))
-              = |y| * half + (-(half * y)) + z
-                  by (calc half * (|y| + (-y)) + (-(-z))
-                    = |y| * half + (-(half * y)) + (-(-z))
-                        by (calc half * (|y| + (-y))
-                          = half * |y| + half * (-y)    by rdistrib Ring half (|y|) (-y)
-                          = |y| * half + half * (-y)    by rmul_comm Ring half (|y|)
-                          = |y| * half + (-(half * y))  by ring_mul_neg Ring half y)
-                    = |y| * half + (-(half * y)) + z        by group_neg_neg Group z)
-              = |y| * half + (-(half * y) + z)  by gassoc Group (|y| * half) (-(half * y)) z)
-        = z + half * (|y| + (-y)) + (-(y + (-y)))
-            by sym (calc z + half * (|y| + (-y)) + (-(y + (-y)))
-              = |y| * half + (-(half * y) + z) + 0
-                  by (calc z + half * (|y| + (-y)) + (-(y + (-y)))
-                    = |y| * half + (-(half * y) + z) + (-(y + (-y)))
-                        by (calc z + half * (|y| + (-y))
-                          = z + (|y| * half + (-(half * y)))
-                              by (calc half * (|y| + (-y))
-                                = half * |y| + half * (-y)    by rdistrib Ring half (|y|) (-y)
-                                = |y| * half + half * (-y)    by rmul_comm Ring half (|y|)
-                                = |y| * half + (-(half * y))  by ring_mul_neg Ring half y)
-                          = |y| * half + (z + (-(half * y)))  by group_left_comm Group z (|y| * half) (-(half * y))
-                          = |y| * half + (-(half * y) + z)    by gcomm Group z (-(half * y)))
-                    = |y| * half + (-(half * y) + z) + 0
-                        by (calc -(y + (-y))
-                          = -0  by group_neg_right Group y
-                          = 0   by group_neg_zero Group))
-              = |y| * half + (-(half * y) + z + 0)  by gassoc Group (|y| * half) (-(half * y) + z) 0
-              = |y| * half + (-(half * y) + z)
-                  by (calc -(half * y) + z + 0
-                    = -(half * y) + (z + 0)  by gassoc Group (-(half * y)) z 0
-                    = -(half * y) + z        by group_zero_right Group z))))) ;
+      (calc half * (|y| + (-y)) + (-(-z)) = z + half * (|y| + (-y)) + (-(y + (-y))) by algebra))) ;
 
 End ;
 

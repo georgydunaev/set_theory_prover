@@ -142,18 +142,14 @@ Schema integral_small (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a
       p
       (integral_constant K c a b))
     (fle_eq K ((-1) * J) (-J) (c * (b - a)) (c * (b - a))
-      (calc (-1) * J
-        = -(1 * J)  by ring_neg_mul Ring 1 J
-        = -J        by rone_left Ring J)
+      (calc (-1) * J = -J by algebra)
       (refl (c * (b - a)))
       (integral_compare em K complete (fn (u : Scalar) => (-1) * f u) (fn (u : Scalar) => c) a b ab
         (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
           (fle_eq K (-f u) ((fn (u : Scalar) => (-1) * f u) u) ((fn (u : Scalar) => c) u)
             ((fn (u : Scalar) => c) u)
             (eq_sym Scalar ((-1) * f u) (-f u)
-              (calc (-1) * f u
-                = -(1 * f u)  by ring_neg_mul Ring 1 (f u)
-                = -f u        by rone_left Ring (f u)))
+              (calc (-1) * f u = -f u by algebra))
             (refl ((fn (u : Scalar) => c) u))
             (fle_trans K (-f u) (|f u|) ((fn (u : Scalar) => c) u) (fneg_le_abs K (f u)) (((l u) i) j))))
         ((-1) * J)
@@ -167,13 +163,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema first_order_numbers (N d : Scalar) : N * d * d = d * d * N :=
-  calc N * d * d
-    = N * (d * d)  by rmul_assoc Ring N d d
-    = d * d * N
-        by sym (calc d * d * N
-          = d * (d * N)  by rmul_assoc Ring d d N
-          = d * (N * d)  by rmul_comm Ring d N
-          = N * (d * d)  by ring_mul_left_comm Ring d N d) ;
+  calc N * d * d = d * d * N by algebra ;
 
 End ;
 
@@ -186,37 +176,7 @@ Schema integral_first_order (complete : SupremumLaw K) (g : NumFun K Scalar) (N 
     (p : IsIntegral K g s t Z) : |Z - (t - s) * g s| <= N * (t - s) * (t - s) :=
   (fle_eq K (|Z - g s * (t - s)|) (|Z - (t - s) * g s|) (N * (t - s) * (t - s)) (N * (t - s) * (t - s))
     (eq_map Scalar Scalar (z. |z|) (Z - g s * (t - s)) (Z - (t - s) * g s)
-      (calc Z + (-(g s * (t + (-s))))
-        = g s * s + (-(g s * t) + Z)
-            by (calc Z + (-(g s * (t + (-s))))
-              = Z + (g s * s + (-(g s * t)))
-                  by (calc -(g s * (t + (-s)))
-                    = -(-(g s * s) + g s * t)
-                        by (calc g s * (t + (-s))
-                          = g s * (-s + t)        by gcomm Group t (-s)
-                          = g s * (-s) + g s * t  by rdistrib Ring (g s) (-s) t
-                          = -(g s * s) + g s * t  by ring_mul_neg Ring (g s) s)
-                    = -(-(g s * s)) + (-(g s * t))  by group_neg_add Group (-(g s * s)) (g s * t)
-                    = g s * s + (-(g s * t))        by group_neg_neg Group (g s * s))
-              = g s * s + (Z + (-(g s * t)))  by group_left_comm Group Z (g s * s) (-(g s * t))
-              = g s * s + (-(g s * t) + Z)    by gcomm Group Z (-(g s * t)))
-        = Z + (-((t + (-s)) * g s))
-            by sym (calc Z + (-((t + (-s)) * g s))
-              = Z + (g s * s + (-(g s * t)))
-                  by (calc -((t + (-s)) * g s)
-                    = -(-(g s * s) + g s * t)
-                        by (calc (t + (-s)) * g s
-                          = (-s + t) * g s        by gcomm Group t (-s)
-                          = (-s) * g s + t * g s  by ring_distrib_right Ring (-s) t (g s)
-                          = -(g s * s) + t * g s
-                              by (calc (-s) * g s
-                                = -(s * g s)  by ring_neg_mul Ring s (g s)
-                                = -(g s * s)  by rmul_comm Ring s (g s))
-                          = -(g s * s) + g s * t  by rmul_comm Ring t (g s))
-                    = -(-(g s * s)) + (-(g s * t))  by group_neg_add Group (-(g s * s)) (g s * t)
-                    = g s * s + (-(g s * t))        by group_neg_neg Group (g s * s))
-              = g s * s + (Z + (-(g s * t)))  by group_left_comm Group Z (g s * s) (-(g s * t))
-              = g s * s + (-(g s * t) + Z)    by gcomm Group Z (-(g s * t)))))
+      (calc Z + (-(g s * (t + (-s)))) = Z + (-((t + (-s)) * g s)) by algebra))
     (refl (N * (t - s) * (t - s)))
     (integral_small em K complete (fn (u : Scalar) => g u - g s) s t st (N * (t - s))
       (fn (u : Scalar) (i : s <= u) (j : u <= t) =>
@@ -239,12 +199,7 @@ Schema integral_step (complete : SupremumLaw K) (g : NumFun K Scalar) (a s t : S
     (A. h. (exists_elim
         (B. l. (transport Scalar (z. IsIntegral K g s t z) B (Z' - Z)
             (calc B
-              = A + B - A
-                  by (eq_sym Scalar (A + B + (-A)) B
-                    (calc A + B + (-A)
-                      = A + (B + (-A))  by gassoc Group A B (-A)
-                      = A + (-A + B)    by gcomm Group B (-A)
-                      = B               by group_add_neg_cancel Group A B))
+              = A + B - A  by algebra
               = Z' - A     by sym snd l
               = Z' - Z     by integral_unique em K complete g a s i A Z (fst (fst l)) p)
             (snd (fst l))))
@@ -378,12 +333,7 @@ Schema column_slope (F : NormedSpace K) (f : NumFun K (XYPairs Scalar (Vec F))) 
     (swapped_slope K (fieldNormed K) F f N s1)
     y) ;
 Schema growth_slope_numbers (N d c : Scalar) : N * d * c = N * c * d :=
-  calc N * d * c
-    = N * (c * d)
-        by (calc N * d * c
-          = N * (d * c)  by rmul_assoc Ring N d c
-          = N * (c * d)  by rmul_comm Ring d c)
-    = N * c * d    by sym rmul_assoc Ring N c d ;
+  calc N * d * c = N * c * d by algebra ;
 
 End ;
 
@@ -479,42 +429,13 @@ open normed_signs K ;
 
 # ---- t -> J(G(t, .)) is a primitive of t -> J(f(t, .)) ----
 Schema primitive_numbers (N d c : Scalar) : N * d * d * c = d * (N * c * d + 0) :=
-  calc N * d * d * c
-    = N * (c * (d * d))
-        by (calc N * d * d * c
-          = N * (d * d) * c    by rmul_assoc Ring N d d
-          = N * (d * d * c)    by rmul_assoc Ring N (d * d) c
-          = N * (c * (d * d))
-              by (calc d * d * c
-                = d * (d * c)  by rmul_assoc Ring d d c
-                = d * (c * d)  by rmul_comm Ring d c
-                = c * (d * d)  by ring_mul_left_comm Ring d c d))
-    = d * (N * c * d + 0)
-        by sym (calc d * (N * c * d + 0)
-          = d * (N * (c * d))
-              by (calc N * c * d + 0
-                = N * (c * d) + 0  by rmul_assoc Ring N c d
-                = N * (c * d)      by group_zero_right Group (N * (c * d)))
-          = N * (d * (c * d))  by ring_mul_left_comm Ring d N (c * d)
-          = N * (c * (d * d))  by ring_mul_left_comm Ring d c d) ;
+  calc N * d * d * c = d * (N * c * d + 0) by algebra ;
 Schema first_order_vanishes (x y z d : Scalar) (x0 : x = 0) (y0 : y = 0) (z0 : z = 0) : |x - y - d * z| = 0 :=
   calc |x - y - d * z|
     = |0 - y - d * z|  by x0
     = |0 - 0 - d * z|  by y0
     = |0 - 0 - d * 0|  by z0 in el Group
-    = |0|
-        by (calc 0 + (-0) + (-(d * 0))
-          = 0 + 0
-              by (calc 0 + (-0) + (-(d * 0))
-                = 0 + (-(d * 0))
-                    by (calc 0 + (-0)
-                      = 0 + 0  by group_neg_zero Group
-                      = 0      by gzero_left Group 0)
-                = 0 + 0
-                    by (calc -(d * 0)
-                      = -0  by ring_mul_zero Ring d
-                      = 0   by group_neg_zero Group))
-          = 0      by gzero_left Group 0)
+    = |0|  by algebra
     = 0                by fabs_zero K ;
 
 End ;
@@ -599,7 +520,7 @@ Schema both_orders_from (complete : SupremumLaw K) (F : NormedSpace K) (f : NumF
     (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J) (I : (Pi (f : NumFun K Scalar) -> Scalar))
     (S : BumpIntegral K (fieldNormed K) I) (all : IntegratesIntervals K I)
     : iterated K Scalar (Vec F) I J f = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) :=
-  ((fn (g0 : J (slice K Scalar (Vec F) G (-R)) = 0) => (fn (gb : J (slice K Scalar (Vec F) G R) = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f)) => (calc iterated K Scalar (Vec F) I J f = J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) by integral_unique em K complete (partialIntegral K Scalar (Vec F) J f) (-R) R (interval_around K R R0) (I (partialIntegral K Scalar (Vec F) J f)) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R))) ((((((all (partialIntegral K Scalar (Vec F) J f)) (partial_bump K (fieldNormed K) F J T f bf)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (partialIntegral K Scalar (Vec F) J f) R (partial_vanishes K (fieldNormed K) F J T f R v) u n)) (exists_intro (F'. Both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) F' (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = F' R - F' (-R))) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) R - (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R)) (total_primitive em K complete F f bf (-R) R G up N N0 s1 R R0 v J T) (refl (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)))))) = J (slice K Scalar (Vec F) G R) - 0 by g0 = J (slice K Scalar (Vec F) G R) by (calc J (slice K Scalar (Vec F) G R) + (-0) = J (slice K Scalar (Vec F) G R) + 0 by group_neg_zero Group = J (slice K Scalar (Vec F) G R) by group_zero_right Group (J (slice K Scalar (Vec F) G R))) = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) by gb)) (snd (simple_same K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G R) (up_to_bump em K complete F f (-R) R G up N N0 s1 R R0 v R (interval_around K R R0) (fle_refl K R)) (partialIntegral K (Vec F) Scalar I (swapped K Scalar (Vec F) f)) (fn (y : Vec F) => integral_unique em K complete (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) (-R) R (interval_around K R R0) ((slice K Scalar (Vec F) G R) y) (I (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (up_to_at K F f (-R) R G up R y (interval_around K R R0) (fle_refl K R)) ((((((all (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (column_is_bump K F f bf y)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) R (slice_vanishes K F (fieldNormed K) (swapped K Scalar (Vec F) f) R (swapped_vanishes K (fieldNormed K) F f R v) y) u n))))))
+  ((fn (g0 : J (slice K Scalar (Vec F) G (-R)) = 0) => (fn (gb : J (slice K Scalar (Vec F) G R) = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f)) => (calc iterated K Scalar (Vec F) I J f = J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) by integral_unique em K complete (partialIntegral K Scalar (Vec F) J f) (-R) R (interval_around K R R0) (I (partialIntegral K Scalar (Vec F) J f)) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R))) ((((((all (partialIntegral K Scalar (Vec F) J f)) (partial_bump K (fieldNormed K) F J T f bf)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (partialIntegral K Scalar (Vec F) J f) R (partial_vanishes K (fieldNormed K) F J T f R v) u n)) (exists_intro (F'. Both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) F' (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = F' R - F' (-R))) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (both (IsPrimitive K (partialIntegral K Scalar (Vec F) J f) (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R) R) (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)) = (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) R - (fn (t : Scalar) => J (slice K Scalar (Vec F) G t)) (-R)) (total_primitive em K complete F f bf (-R) R G up N N0 s1 R R0 v J T) (refl (J (slice K Scalar (Vec F) G R) - J (slice K Scalar (Vec F) G (-R)))))) = J (slice K Scalar (Vec F) G R) - 0 by g0 = J (slice K Scalar (Vec F) G R)  by algebra = iterated K (Vec F) Scalar J I (swapped K Scalar (Vec F) f) by gb)) (snd (simple_same K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T (slice K Scalar (Vec F) G R) (up_to_bump em K complete F f (-R) R G up N N0 s1 R R0 v R (interval_around K R R0) (fle_refl K R)) (partialIntegral K (Vec F) Scalar I (swapped K Scalar (Vec F) f)) (fn (y : Vec F) => integral_unique em K complete (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) (-R) R (interval_around K R R0) ((slice K Scalar (Vec F) G R) y) (I (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (up_to_at K F f (-R) R G up R y (interval_around K R R0) (fle_refl K R)) ((((((all (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y)) (column_is_bump K F f bf y)) (-R)) R) (interval_around K R R0)) (fn (u : Scalar) (n : Not (Both (-R <= u) (u <= R))) => outside_interval K (slice K (Vec F) Scalar (swapped K Scalar (Vec F) f) y) R (slice_vanishes K F (fieldNormed K) (swapped K Scalar (Vec F) f) R (swapped_vanishes K (fieldNormed K) F f R v) y) u n))))))
     (bump_zero_integral K F J T (slice K Scalar (Vec F) G (-R))
       (fn (y : Vec F) =>
         (integral_at_point em K complete

@@ -33,10 +33,7 @@ abbrevFm MetricAbove (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Ve
 abbrevTerm tripleOf (E : NormedSpace K) (x v w : Vec E) : Vec (normedProduct K (normedProduct K E E) E) :=
   vpair K (normedProduct K E E) E (vpair K E E x v) w ;
 Schema minus_zero_norm (E : NormedSpace K) (v : Vec E) : |v -_E 0_E|_E = |v|_E :=
-  (eq_map (Vec E) Scalar (z. |z|_E) (v -_E 0_E) v
-    (calc v +_E (-_E 0_E)
-      =_E v +_E 0_E  by group_neg_zero (vecs E)
-      =_E v          by group_zero_right (vecs E) v)) ;
+  calc |v -_E 0_E|_E = |v|_E by algebra ;
 Schema three_small (d a b c : Scalar) (l : a < half * (half * d)) (m : b < half * (half * d)) (n : c < half * d)
     : a + b + c < d :=
   (flt_eq K (a + b + c) (a + b + c)
@@ -88,11 +85,7 @@ Schema small_value (x y z : Scalar) (e : x = z) (e0 : y = 0) (h : |x - y| < 1) :
   (fle_trans K z (x - y) 1
     (fle_eq K x z x (x - y) e
       (calc x
-        = x - 0
-            by (eq_sym Scalar (x + (-0)) x
-              (calc x + (-0)
-                = x + 0  by group_neg_zero Group
-                = x      by group_zero_right Group x))
+        = x - 0  by algebra
         = x - y  by sym e0)
       (fle_refl K x))
     (fle_trans K (x - y) (|x - y|) 1 (fle_abs K (x - y)) (fst h))) ;
@@ -148,39 +141,10 @@ Schema form_small (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (
       (center_inside K E W p ip))) ;
 Schema inverse_square (l u y : Scalar) (e : u * l = 1) : y = u * u * (l * (l * y)) :=
   calc y
-    = 1 * 1 * y
-        by sym (calc 1 * 1 * y
-          = 1 * y  by rone_left Ring 1
-          = y      by rone_left Ring y)
+    = 1 * 1 * y  by algebra
     = u * l * (u * l) * y
         by eq_map (el Group) (el Group) (z. z * z * y) 1 (u * l) (eq_sym (el Group) (u * l) 1 e) at 1 * 1 * y
-    = l * (l * (u * (u * y)))
-        by (calc u * l * (u * l) * y
-          = l * (l * (u * u)) * y
-              by (calc u * l * (u * l)
-                = l * u * (l * u)
-                    by (calc u * l * (u * l)
-                      = l * u * (u * l)
-                          by eq_map Scalar Scalar (z. z * (u * l)) (u * l) (l * u) (rmul_comm Ring u l) at u * l * (u * l)
-                      = l * u * (l * u)
-                          by eq_map Scalar Scalar (z. l * u * z) (u * l) (l * u) (rmul_comm Ring u l) at l * u * (u * l))
-                = l * (u * (l * u))  by rmul_assoc Ring l u (l * u)
-                = l * (l * (u * u))  by ring_mul_left_comm Ring u l u)
-          = l * (l * (u * u) * y)    by rmul_assoc Ring l (l * (u * u)) y
-          = l * (l * (u * (u * y)))
-              by (calc l * (u * u) * y
-                = l * (u * u * y)    by rmul_assoc Ring l (u * u) y
-                = l * (u * (u * y))  by rmul_assoc Ring u u y))
-    = u * u * (l * (l * y))
-        by sym (calc u * u * (l * (l * y))
-          = u * (u * (l * (l * y)))  by rmul_assoc Ring u u (l * (l * y))
-          = u * (l * (l * (u * y)))
-              by (eq_map Scalar Scalar (z. u * z) (u * (l * (l * y))) (l * (l * (u * y)))
-                (calc u * (l * (l * y))
-                  = l * (u * (l * y))  by ring_mul_left_comm Ring u l (l * y)
-                  = l * (l * (u * y))  by ring_mul_left_comm Ring u l y)) at u * (u * (l * (l * y)))
-          = l * (u * (l * (u * y)))  by ring_mul_left_comm Ring u l (l * (u * y))
-          = l * (l * (u * (u * y)))  by ring_mul_left_comm Ring u l (u * y)) ;
+    = u * u * (l * (l * y))  by algebra ;
 Schema scaled_square (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (m : IsMetric K E W g) (x : Vec E) (i : W x) (l : Scalar) (v : Vec E)
     : ((g x) (l \Scaling_E v)) (l \Scaling_E v) = l * (l * ((g x) v) v) :=
@@ -194,21 +158,7 @@ Schema scaled_square (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Ve
           (((snd (metric_linear_right K E W g m x i v)) l) v)) ;
 Schema cancel_factors (a a1 n n1 : Scalar) (e : a1 * a = 1) (f : n1 * n = 1) : n * a1 * (a * n1) = 1 :=
   calc n * a1 * (a * n1)
-    = a1 * a * (n1 * n)
-        by (calc n * a1 * (a * n1)
-          = a * (a1 * (n * n1))
-              by (calc n * a1 * (a * n1)
-                = a1 * n * (a * n1)    by rmul_comm Ring n a1
-                = a1 * (n * (a * n1))  by rmul_assoc Ring a1 n (a * n1)
-                = a1 * (a * (n * n1))  by ring_mul_left_comm Ring n a n1
-                = a * (a1 * (n * n1))  by ring_mul_left_comm Ring a1 a (n * n1))
-          = a1 * a * (n1 * n)
-              by sym (calc a1 * a * (n1 * n)
-                = a * a1 * (n * n1)
-                    by (calc a1 * a * (n1 * n)
-                      = a * a1 * (n1 * n)  by rmul_comm Ring a1 a
-                      = a * a1 * (n * n1)  by rmul_comm Ring n1 n)
-                = a * (a1 * (n * n1))  by rmul_assoc Ring a a1 (n * n1)))
+    = a1 * a * (n1 * n)  by algebra
     = 1 * 1              by eq_map2 Scalar Scalar Scalar (y. z. y * z) (a1 * a) 1 (n1 * n) 1 e f
     = 1                  by rone_left Ring 1 ;
 Schema pos_not_zero (x : Scalar) (h : 0 < x) : x ≠ 0 := (fn (e : x = 0) => (snd h) (eq_sym Scalar x 0 e)) ;
@@ -220,42 +170,13 @@ Schema scaled_to (E : NormedSpace K) (a : Scalar) (a0 : 0 < a) (v : Vec E) (n0 :
         by (eq_map (el Group) (el Group) (z. z * |v|_E) (|a * inv (|v|_E)|) (a * inv (|v|_E))
           (fabs_of_nonneg K (a * inv (|v|_E)) (fst (fmul_pos K a (inv (|v|_E)) a0 (finv_pos K (|v|_E) n0)))))
         at |a * inv (|v|_E)| * |v|_E
-    = a * (inv (|v|_E) * |v|_E)
-        by (calc a * inv (|v|_E) * |v|_E
-          = inv (|v|_E) * (|v|_E * a)
-              by (calc a * inv (|v|_E) * |v|_E
-                = inv (|v|_E) * a * |v|_E    by rmul_comm Ring a (inv (|v|_E))
-                = inv (|v|_E) * (a * |v|_E)  by rmul_assoc Ring (inv (|v|_E)) a (|v|_E)
-                = inv (|v|_E) * (|v|_E * a)  by rmul_comm Ring a (|v|_E))
-          = a * (inv (|v|_E) * |v|_E)
-              by sym (calc a * (inv (|v|_E) * |v|_E)
-                = inv (|v|_E) * (a * |v|_E)  by ring_mul_left_comm Ring a (inv (|v|_E)) (|v|_E)
-                = inv (|v|_E) * (|v|_E * a)  by rmul_comm Ring a (|v|_E)))
+    = a * (inv (|v|_E) * |v|_E)  by algebra
     = a * 1
         by (eq_map (el Group) (el Group) (z. a * z) (inv (|v|_E) * |v|_E) 1
           (finv_left K (|v|_E) (pos_not_zero K (|v|_E) n0))) at a * (inv (|v|_E) * |v|_E)
     = a                          by ring_one_right Ring a ;
 Schema square_regroup (n a : Scalar) : n * a * (n * a) * 1 = a * a * (n * n) :=
-  calc n * a * (n * a) * 1
-    = a * (a * (n * n))
-        by (calc n * a * (n * a) * 1
-          = a * (a * (n * n)) * 1
-              by (calc n * a * (n * a)
-                = a * n * (a * n)
-                    by (calc n * a * (n * a)
-                      = a * n * (n * a)  by rmul_comm Ring n a
-                      = a * n * (a * n)  by rmul_comm Ring n a)
-                = a * (n * (a * n))  by rmul_assoc Ring a n (a * n)
-                = a * (a * (n * n))  by ring_mul_left_comm Ring n a n)
-          = a * (a * (n * n) * 1)  by rmul_assoc Ring a (a * (n * n)) 1
-          = a * (a * (n * n))
-              by (calc a * (n * n) * 1
-                = a * (n * n * 1)  by rmul_assoc Ring a (n * n) 1
-                = a * (n * n)
-                    by (calc n * n * 1
-                      = n * (n * 1)  by rmul_assoc Ring n n 1
-                      = n * n        by ring_one_right Ring n)))
-    = a * a * (n * n)    by sym rmul_assoc Ring a a (n * n) ;
+  calc n * a * (n * a) * 1 = a * a * (n * n) by algebra ;
 Schema square_from_small (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (m : IsMetric K E W g) (x : Vec E) (i : W x) (a : Scalar) (a0 : 0 < a)
     (h : (Forall (v : Vec E) (n : |v|_E = a) -> ((g x) v) v <= 1)) (v : Vec E) (n0 : 0 < |v|_E)
@@ -335,12 +256,7 @@ open normed_signs K ;
 abbrevTerm lineFrom (E : NormedSpace K) (p w : Vec E) : Path K E := (fn (t : Scalar) => p +_E t \Scaling_E w) ;
 Schema line_step (E : NormedSpace K) (p x y z : Vec E) (e : x -_E y =_E z) : p +_E x -_E (p +_E y) =_E z :=
   calc p +_E x -_E (p +_E y)
-    =_E x -_E y
-        by (calc p +_E x +_E (-_E (p +_E y))
-          =_E p +_E x +_E (-_E p +_E (-_E y))    by group_neg_add (vecs E) p y
-          =_E p +_E (x +_E (-_E p +_E (-_E y)))  by gassoc (vecs E) p x (-_E p +_E (-_E y))
-          =_E p +_E (-_E p +_E (x +_E (-_E y)))  by group_left_comm (vecs E) x (-_E p) (-_E y)
-          =_E x +_E (-_E y)                      by group_add_neg_cancel (vecs E) p (x +_E (-_E y)))
+    =_E x -_E y  by algebra
     =_E z        by e ;
 Schema line_velocity (E : NormedSpace K) (p w : Vec E) (a b : Scalar)
     : HasVelocity K E (lineFrom K E p w) (fn (t : Scalar) => w) a b 0 :=
@@ -363,23 +279,7 @@ Schema line_velocity (E : NormedSpace K) (p w : Vec E) (a b : Scalar)
               at |(lineFrom K E p w) t -_E (lineFrom K E p w) s -_E (t - s) \Scaling_E (fn (t : Scalar) => w) s|_E
           = 0                                                  by norm_sub_itself K E ((t - s) \Scaling_E w)))
       (eq_sym Scalar ((t + (-s)) * (0 * (t + (-s)) + 0)) 0
-        (calc (t + (-s)) * (0 * (t + (-s)) + 0)
-          = (-s + t) * 0
-              by (calc (t + (-s)) * (0 * (t + (-s)) + 0)
-                = (-s + t) * (0 * (t + (-s)) + 0)  by gcomm Group t (-s)
-                = (-s + t) * 0
-                    by (calc 0 * (t + (-s)) + 0
-                      = 0 + 0
-                          by (calc 0 * (t + (-s))
-                            = 0 * (-s + t)  by gcomm Group t (-s)
-                            = 0             by ring_zero_mul Ring (-s + t))
-                      = 0      by gzero_left Group 0))
-          = (-s) * 0 + t * 0  by ring_distrib_right Ring (-s) t 0
-          = 0 + 0
-              by (calc (-s) * 0 + t * 0
-                = 0 + t * 0  by ring_mul_zero Ring (-s)
-                = 0 + 0      by ring_mul_zero Ring t)
-          = 0                 by gzero_left Group 0))
+        (calc (t + (-s)) * (0 * (t + (-s)) + 0) = 0 by algebra))
       (fle_refl K 0))) ;
 Schema line_near_start (E : NormedSpace K) (p w : Vec E) (t : Scalar) (i : 0 <= t) (j : t <= 1)
     : |(lineFrom K E p w) t -_E p|_E <= |w|_E :=
@@ -387,11 +287,7 @@ Schema line_near_start (E : NormedSpace K) (p w : Vec E) (t : Scalar) (i : 0 <= 
     (eq_sym Scalar (|(lineFrom K E p w) t -_E p|_E) (|w|_E * t)
       (calc |(lineFrom K E p w) t -_E p|_E
         = |t \Scaling_E w|_E
-            by (calc p +_E t \Scaling_E w +_E (-_E p)
-              =_E t \Scaling_E w +_E p +_E (-_E p)    by gcomm (vecs E) p (t \Scaling_E w)
-              =_E t \Scaling_E w +_E (p +_E (-_E p))  by gassoc (vecs E) (t \Scaling_E w) p (-_E p)
-              =_E t \Scaling_E w +_E 0_E              by group_neg_right (vecs E) p
-              =_E t \Scaling_E w                      by group_zero_right (vecs E) (t \Scaling_E w))
+            by (calc p +_E t \Scaling_E w +_E (-_E p) =_E t \Scaling_E w by algebra)
             in Vec E
         = |t| * |w|_E         by norm_scaled K E t w
         = t * |w|_E
@@ -505,37 +401,12 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema squares_factor (a b : Scalar) : a * a - b * b = (a + b) * (a - b) :=
-  (eq_sym Scalar ((a + b) * (a + (-b))) (a * a + (-(b * b)))
-    (calc (a + b) * (a + (-b))
-      = a * (a + (-b)) + b * (a + (-b))            by ring_distrib_right Ring a b (a + (-b))
-      = a * a + (-(a * b)) + (a * b + (-(b * b)))
-          by (calc a * (a + (-b)) + b * (a + (-b))
-            = a * a + (-(a * b)) + b * (a + (-b))
-                by (calc a * (a + (-b))
-                  = a * a + a * (-b)    by rdistrib Ring a a (-b)
-                  = a * a + (-(a * b))  by ring_mul_neg Ring a b)
-            = a * a + (-(a * b)) + (a * b + (-(b * b)))
-                by (calc b * (a + (-b))
-                  = b * a + b * (-b)    by rdistrib Ring b a (-b)
-                  = a * b + b * (-b)    by rmul_comm Ring b a
-                  = a * b + (-(b * b))  by ring_mul_neg Ring b b))
-      = a * a + (-(a * b) + (a * b + (-(b * b))))  by gassoc Group (a * a) (-(a * b)) (a * b + (-(b * b)))
-      = a * a + (-(b * b))                         by group_neg_add_cancel Group (a * b) (-(b * b)))) ;
+  calc a * a - b * b = (a + b) * (a - b) by algebra ;
 Schema root_difference (m1 : Scalar) (mp : 0 < m1) (a b : Scalar) (x : m1 <= a) (y : 0 <= b) (N : Scalar)
     (h : |a * a - b * b| <= N) : |a - b| <= inv m1 * N :=
   (fle_eq K (inv m1 * (m1 * |a - b|)) (|a - b|) (inv m1 * N) (inv m1 * N)
     (calc inv m1 * (m1 * |a - b|)
-      = inv m1 * m1 * |a - b|
-          by (calc inv m1 * (m1 * |a - b|)
-            = |a - b| * (inv m1 * m1)
-                by (calc inv m1 * (m1 * |a - b|)
-                  = inv m1 * (|a - b| * m1)  by rmul_comm Ring m1 (|a - b|)
-                  = |a - b| * (inv m1 * m1)  by ring_mul_left_comm Ring (inv m1) (|a - b|) m1)
-            = inv m1 * m1 * |a - b|
-                by sym (calc inv m1 * m1 * |a - b|
-                  = inv m1 * (m1 * |a - b|)  by rmul_assoc Ring (inv m1) m1 (|a - b|)
-                  = inv m1 * (|a - b| * m1)  by rmul_comm Ring m1 (|a - b|)
-                  = |a - b| * (inv m1 * m1)  by ring_mul_left_comm Ring (inv m1) (|a - b|) m1))
+      = inv m1 * m1 * |a - b|  by algebra
       = 1 * |a - b|
           by (eq_map (el Group) (el Group) (z. z * |a - b|) (inv m1 * m1) 1
             (finv_left K m1 (pos_not_zero K m1 mp))) at inv m1 * m1 * |a - b|
@@ -567,25 +438,7 @@ Schema root_speed (h s : Path K (fieldNormed K)) (a b m1 : Scalar) (mp : 0 < m1)
       (inv m1 * (N * (t - u)))
       (inv m1 * N * (t - u))
       (refl (norm (fieldNormed K) (nsub K (fieldNormed K) (s t) (s u))))
-      (calc inv m1 * (N * (t + (-u)))
-        = inv m1 * (N * t) + (-(inv m1 * (N * u)))
-            by (calc inv m1 * (N * (t + (-u)))
-              = inv m1 * (N * t + (-(N * u)))
-                  by (calc N * (t + (-u))
-                    = N * t + N * (-u)    by rdistrib Ring N t (-u)
-                    = N * t + (-(N * u))  by ring_mul_neg Ring N u)
-              = inv m1 * (N * t) + inv m1 * (-(N * u))    by rdistrib Ring (inv m1) (N * t) (-(N * u))
-              = inv m1 * (N * t) + (-(inv m1 * (N * u)))  by ring_mul_neg Ring (inv m1) (N * u))
-        = inv m1 * N * (t + (-u))
-            by sym (calc inv m1 * N * (t + (-u))
-              = inv m1 * N * t + inv m1 * N * (-u)        by rdistrib Ring (inv m1 * N) t (-u)
-              = inv m1 * (N * t) + inv m1 * N * (-u)
-                  by (eq_map Scalar Scalar (z. z + inv m1 * N * (-u)) (inv m1 * N * t) (inv m1 * (N * t))
-                    (rmul_assoc Ring (inv m1) N t)) at inv m1 * N * t + inv m1 * N * (-u)
-              = inv m1 * (N * t) + (-(inv m1 * (N * u)))
-                  by (calc inv m1 * N * (-u)
-                    = -(inv m1 * N * u)    by ring_mul_neg Ring (inv m1 * N) u
-                    = -(inv m1 * (N * u))  by rmul_assoc Ring (inv m1) N u)))
+      (calc inv m1 * (N * (t + (-u))) = inv m1 * N * (t + (-u)) by algebra)
       (root_difference K m1 mp (s t) (s u)
         (fst (((r0 t) (fle_trans K a u t i j)) k))
         (fle_trans K 0 m1 (s u) (fst mp) (fst (((r0 u) i) (fle_trans K u t b j k))))
@@ -720,7 +573,7 @@ Schema line_length (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec
     (abo : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> ((g ((lineFrom K E p w) t)) w) w <= C * (|w|_E * |w|_E)))
     : (Exists (L : Scalar) * Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) :=
   (exists_elim
-    (s. rs. ((fn (cu : IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) => exists_elim (L. l. exists_intro (L. Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) L (both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E) (piece_of K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 p (p +_E w) L (both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1)) (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L)) (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K)) cu) (both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L) (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w)) l))) (fle_trans K L (|L|) ((C + 1) * |w|_E) (fle_abs K L) (fle_eq K (|L|) (|L|) ((C + 1) * |w|_E * (1 - 0)) ((C + 1) * |w|_E) (refl (|L|)) (calc (C + 1) * |w|_E * (1 + (-0)) = |w|_E + |w|_E * C by (calc (C + 1) * |w|_E * (1 + (-0)) = (|w|_E + |w|_E * C) * 1 by (calc (C + 1) * |w|_E * (1 + (-0)) = (|w|_E + |w|_E * C) * (1 + (-0)) by (calc (C + 1) * |w|_E = (1 + C) * |w|_E by gcomm Group C 1 = 1 * |w|_E + C * |w|_E by ring_distrib_right Ring 1 C (|w|_E) = |w|_E + C * |w|_E by rone_left Ring (|w|_E) = |w|_E + |w|_E * C by rmul_comm Ring C (|w|_E)) = (|w|_E + |w|_E * C) * 1 by (calc 1 + (-0) = 1 + 0 by group_neg_zero Group = 1 by group_zero_right Group 1)) = |w|_E * 1 + |w|_E * C * 1 by ring_distrib_right Ring (|w|_E) (|w|_E * C) 1 = |w|_E + |w|_E * C * 1 by ring_one_right Ring (|w|_E) = |w|_E + |w|_E * C by (calc |w|_E * C * 1 = |w|_E * (C * 1) by rmul_assoc Ring (|w|_E) C 1 = |w|_E * C by ring_one_right Ring C)) = (C + 1) * |w|_E by sym (calc (C + 1) * |w|_E = (1 + C) * |w|_E by gcomm Group C 1 = 1 * |w|_E + C * |w|_E by ring_distrib_right Ring 1 C (|w|_E) = |w|_E + C * |w|_E by rone_left Ring (|w|_E) = |w|_E + |w|_E * C by rmul_comm Ring C (|w|_E))) (integral_below_constant em K complete s 0 1 (fst (fzero_lt_one K)) ((C + 1) * |w|_E) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t)) (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j)) L l))))) (length_exists em K complete E W g uc (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 (fst (fzero_lt_one K)) cu))
+    (s. rs. ((fn (cu : IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) => exists_elim (L. l. exists_intro (L. Both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E)) L (both (CurvePiece K E W g p (p +_E w) L) (L <= (C + 1) * |w|_E) (piece_of K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 p (p +_E w) L (both (Both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1)) (Both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L)) (both (0 <= 1) (IsCurve K E W g (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1) (fst (fzero_lt_one K)) cu) (both (Both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w)) (IsLength K s 0 1 L) (both ((lineFrom K E p w) 0 =_E p) ((lineFrom K E p w) 1 =_E p +_E w) (line_leaves K E p w) (line_arrives K E p w)) l))) (fle_trans K L (|L|) ((C + 1) * |w|_E) (fle_abs K L) (fle_eq K (|L|) (|L|) ((C + 1) * |w|_E * (1 - 0)) ((C + 1) * |w|_E) (refl (|L|)) (calc (C + 1) * |w|_E * (1 + (-0)) = (C + 1) * |w|_E  by algebra) (integral_below_constant em K complete s 0 1 (fst (fzero_lt_one K)) ((C + 1) * |w|_E) (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => nonneg_abs_below K (s t) ((C + 1) * |w|_E) (fst (rs t)) (line_root_high em K complete E W g m pos p w n0 ins s rs C C0 abo t i j)) L l))))) (length_exists em K complete E W g uc (lineFrom K E p w) (fn (t : Scalar) => w) s 0 1 (fst (fzero_lt_one K)) cu))
         (line_is_curve em K complete E W g m pos p w n0 ins hE o s rs D Dp dom C C0 abo)))
     (root_function em K complete uk (fn (t : Scalar) => ((g ((lineFrom K E p w) t)) w) w))) ;
 
@@ -757,9 +610,7 @@ Schema line_stays_near (E : NormedSpace K) (p : Vec E) (d : Scalar) (x y : Vec E
       (fle_refl K (|y -_E p|_E + |x -_E p|_E + |x -_E p|_E)))
     (three_small K d (|y -_E p|_E) (|x -_E p|_E) (|x -_E p|_E) m l l2)) ;
 Schema line_reaches (E : NormedSpace K) (x y : Vec E) : x +_E (y -_E x) =_E y :=
-  calc x +_E (y +_E (-_E x))
-    =_E x +_E (-_E x +_E y)  by gcomm (vecs E) y (-_E x)
-    =_E y                    by group_add_neg_cancel (vecs E) x y ;
+  calc x +_E (y -_E x) =_E y by algebra ;
 
 End ;
 
@@ -848,7 +699,7 @@ Schema compared_near (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
         (d1. x. (exists_elim
             (C2. y1. (exists_elim
                 (d2. y. (exists_elim
-                    (d. z. ((fn (Dp : 0 < C1 + 1) => (fn (hp : 0 < half * (half * d)) => (fn (s1 : C1 + 1 <= C1 + 1 + (C2 + 1)) => (fn (s2 : C2 + 1 <= C1 + 1 + (C2 + 1)) => exists_intro (D. (Exists (r : Scalar) * Both (Both (0 < D) (0 < r)) (Both (NearlyJoined K E W g p D r) (DominatesNorm K E W g p D (r + r))))) (C1 + 1 + (C2 + 1)) (exists_intro (r. Both (Both (0 < C1 + 1 + (C2 + 1)) (0 < r)) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) r) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (r + r)))) (half * (half * d)) (both (Both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d))) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)))) (both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d)) (flt_le_trans K 0 (C1 + 1) (C1 + 1 + (C2 + 1)) Dp s1) hp) (both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d))) (larger_constant K E W g p (C2 + 1) (half * (half * d)) (C1 + 1 + (C2 + 1)) s2 (near_line em K complete E W g m pos hE o uc uk p d (fst z) (C1 + 1) Dp (larger_domination K E W g p (C1 + 1) d1 (C1 + 1) d (fle_refl K (C1 + 1)) (fst (snd z)) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))) C2 (fst (fst y)) (fn (x' : Vec E) (n : |x' -_E p|_E < d) => ((snd y) x') (flt_le_trans K (|x' -_E p|_E) d d2 n (snd (snd z)))))) (larger_domination K E W g p (C1 + 1) d1 (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)) s1 (fle_trans K (half * (half * d) + half * (half * d)) d d1 (fle_eq K (half * d) (half * (half * d) + half * (half * d)) d d (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d))) (refl d) (fst (fhalf_less K d (fst z)))) (fst (snd z))) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))))))) (fle_eq K (C2 + 1) (C2 + 1) (C2 + 1 + (C1 + 1)) (C1 + 1 + (C2 + 1)) (refl (C2 + 1)) (calc C2 + 1 + (C1 + 1) = 1 + (1 + (C1 + C2)) by (calc C2 + 1 + (C1 + 1) = 1 + C2 + (1 + C1) by (calc C2 + 1 + (C1 + 1) = 1 + C2 + (C1 + 1) by gcomm Group C2 1 = 1 + C2 + (1 + C1) by gcomm Group C1 1) = 1 + (C2 + (1 + C1)) by gassoc Group 1 C2 (1 + C1) = 1 + (1 + (C1 + C2)) by (calc C2 + (1 + C1) = 1 + (C2 + C1) by group_left_comm Group C2 1 C1 = 1 + (C1 + C2) by gcomm Group C2 C1)) = C1 + 1 + (C2 + 1) by sym (calc C1 + 1 + (C2 + 1) = 1 + C1 + (1 + C2) by (calc C1 + 1 + (C2 + 1) = 1 + C1 + (C2 + 1) by gcomm Group C1 1 = 1 + C1 + (1 + C2) by gcomm Group C2 1) = 1 + (C1 + (1 + C2)) by gassoc Group 1 C1 (1 + C2) = 1 + (1 + (C1 + C2)) by group_left_comm Group C1 1 C2)) (fle_add_nonneg K (C2 + 1) (C1 + 1) (fst Dp)))) (fle_add_nonneg K (C1 + 1) (C2 + 1) (fadd_nonneg K C2 1 (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst z))))
+                    (d. z. ((fn (Dp : 0 < C1 + 1) => (fn (hp : 0 < half * (half * d)) => (fn (s1 : C1 + 1 <= C1 + 1 + (C2 + 1)) => (fn (s2 : C2 + 1 <= C1 + 1 + (C2 + 1)) => exists_intro (D. (Exists (r : Scalar) * Both (Both (0 < D) (0 < r)) (Both (NearlyJoined K E W g p D r) (DominatesNorm K E W g p D (r + r))))) (C1 + 1 + (C2 + 1)) (exists_intro (r. Both (Both (0 < C1 + 1 + (C2 + 1)) (0 < r)) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) r) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (r + r)))) (half * (half * d)) (both (Both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d))) (Both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)))) (both (0 < C1 + 1 + (C2 + 1)) (0 < half * (half * d)) (flt_le_trans K 0 (C1 + 1) (C1 + 1 + (C2 + 1)) Dp s1) hp) (both (NearlyJoined K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d))) (DominatesNorm K E W g p (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d))) (larger_constant K E W g p (C2 + 1) (half * (half * d)) (C1 + 1 + (C2 + 1)) s2 (near_line em K complete E W g m pos hE o uc uk p d (fst z) (C1 + 1) Dp (larger_domination K E W g p (C1 + 1) d1 (C1 + 1) d (fle_refl K (C1 + 1)) (fst (snd z)) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))) C2 (fst (fst y)) (fn (x' : Vec E) (n : |x' -_E p|_E < d) => ((snd y) x') (flt_le_trans K (|x' -_E p|_E) d d2 n (snd (snd z)))))) (larger_domination K E W g p (C1 + 1) d1 (C1 + 1 + (C2 + 1)) (half * (half * d) + half * (half * d)) s1 (fle_trans K (half * (half * d) + half * (half * d)) d d1 (fle_eq K (half * d) (half * (half * d) + half * (half * d)) d d (eq_sym Scalar (half * (half * d) + half * (half * d)) (half * d) (fhalf_sum K (half * d))) (refl d) (fst (fhalf_less K d (fst z)))) (fst (snd z))) (dominates_from_bound K E W g p C1 (fst (fst x)) d1 (snd x))))))) (fle_eq K (C2 + 1) (C2 + 1) (C2 + 1 + (C1 + 1)) (C1 + 1 + (C2 + 1)) (refl (C2 + 1)) (calc C2 + 1 + (C1 + 1) = C1 + 1 + (C2 + 1)  by algebra) (fle_add_nonneg K (C2 + 1) (C1 + 1) (fst Dp)))) (fle_add_nonneg K (C1 + 1) (C2 + 1) (fadd_nonneg K C2 1 (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos K (half * d) (fhalf_of_pos K d (fst z))))
                         (fadd_pos_right K C1 1 (fst (fst x)) (fzero_lt_one K))))
                     (smaller_above K d1 d2 0 (snd (fst x)) (snd (fst y)))))
                 y1))
@@ -875,45 +726,16 @@ Schema undo_scaling (D : Scalar) (Dp : 0 < D) (a c d : Scalar) (c0 : c <= 0) (h 
     : a <= D * d :=
   (fle_trans K a (a - c) (D * d)
     (fle_eq K (a - c + c) a (a - c + 0) (a - c)
-      (calc a + (-c) + c
-        = a + (-c + c)  by gassoc Group a (-c) c
-        = a + 0         by gneg_left Group c
-        = a             by group_zero_right Group a)
-      (calc a + (-c) + 0
-        = a + (-c + 0)  by gassoc Group a (-c) 0
-        = a + (-c)      by group_zero_right Group (-c))
+      (calc a + (-c) + c = a by algebra)
+      (calc a + (-c) + 0 = a + (-c) by algebra)
       (fle_add_both K (a - c) (a - c) c 0 (fle_refl K (a - c)) c0))
     (fle_eq K (D * (inv D * a - inv D * c)) (a - c) (D * d) (D * d)
       (calc D * (inv D * a - inv D * c)
-        = inv D * D * (a - c)
-            by (calc D * (inv D * a + (-(inv D * c)))
-              = inv D * (D * a) + (-(inv D * (D * c)))
-                  by (calc D * (inv D * a + (-(inv D * c)))
-                    = D * (inv D * a) + D * (-(inv D * c))    by rdistrib Ring D (inv D * a) (-(inv D * c))
-                    = inv D * (D * a) + D * (-(inv D * c))    by ring_mul_left_comm Ring D (inv D) a
-                    = inv D * (D * a) + (-(inv D * (D * c)))
-                        by (calc D * (-(inv D * c))
-                          = -(D * (inv D * c))  by ring_mul_neg Ring D (inv D * c)
-                          = -(inv D * (D * c))  by ring_mul_left_comm Ring D (inv D) c))
-              = inv D * D * (a + (-c))
-                  by sym (calc inv D * D * (a + (-c))
-                    = inv D * D * a + inv D * D * (-c)        by rdistrib Ring (inv D * D) a (-c)
-                    = inv D * (D * a) + inv D * D * (-c)      by rmul_assoc Ring (inv D) D a
-                    = inv D * (D * a) + (-(inv D * (D * c)))
-                        by (calc inv D * D * (-c)
-                          = -(inv D * D * c)    by ring_mul_neg Ring (inv D * D) c
-                          = -(inv D * (D * c))  by rmul_assoc Ring (inv D) D c)))
+        = inv D * D * (a - c)  by algebra
         = 1 * (a - c)
             by (eq_map (el Group) (el Group) (z. z * (a - c)) (inv D * D) 1
               (finv_left K D (pos_not_zero K D Dp))) at inv D * D * (a - c)
-        = a - c
-            by (calc 1 * (a + (-c))
-              = 1 * a + 1 * (-c)  by rdistrib Ring 1 a (-c)
-              = a + 1 * (-c)      by rone_left Ring a
-              = a + (-c)
-                  by (calc 1 * (-c)
-                    = -(1 * c)  by ring_mul_neg Ring 1 c
-                    = -c        by rone_left Ring c)))
+        = a - c  by algebra)
       (refl (D * d))
       (fmul_le K (inv D * a - inv D * c) d D (fst Dp) h))) ;
 
@@ -1070,35 +892,11 @@ open normed_signs K ;
 # ---- Corollary 5.1.14 ----
 Schema subtract_both (x a b L : Scalar) (h : x <= a + L + b) : x - (a + b) <= L :=
   (fle_eq K (x - (a + b)) (x - (a + b)) (a + L + b - (a + b)) L (refl (x - (a + b)))
-    (calc a + L + b + (-(a + b))
-      = L + (a + b) + (-a + (-b))
-          by (calc a + L + b + (-(a + b))
-            = L + (a + b) + (-(a + b))
-                by (calc a + L + b
-                  = L + a + b    by gcomm Group a L
-                  = L + (a + b)  by gassoc Group L a b)
-            = L + (a + b) + (-a + (-b))  by group_neg_add Group a b)
-      = L + (a + b + (-a + (-b)))  by gassoc Group L (a + b) (-a + (-b))
-      = L + 0
-          by (calc a + b + (-a + (-b))
-            = a + (b + (-a + (-b)))  by gassoc Group a b (-a + (-b))
-            = a + (-a)
-                by (calc b + (-a + (-b))
-                  = -a + 0
-                      by (calc b + (-a + (-b))
-                        = -a + (b + (-b))  by group_left_comm Group b (-a) (-b)
-                        = -a + 0           by group_neg_right Group b)
-                  = -a      by group_zero_right Group (-a))
-            = 0                      by group_neg_right Group a)
-      = L                          by group_zero_right Group L)
+    (calc a + L + b + (-(a + b)) = L by algebra)
     (fle_add K x (a + L + b) (-(a + b)) h)) ;
 Schema add_again (x s y : Scalar) (h : x - s <= y) : x <= y + s :=
   (fle_eq K (x - s + s) x (y + s) (y + s)
-    (calc x + (-s) + s
-      = -s + x + s    by gcomm Group x (-s)
-      = -s + (x + s)  by gassoc Group (-s) x s
-      = -s + (s + x)  by gcomm Group x s
-      = x             by group_neg_add_cancel Group s x)
+    (calc x + (-s) + s = x by algebra)
     (refl (y + s))
     (fle_add K (x - s) y s h)) ;
 Schema distance_moved (V : type) (Q : (Pi (x y : V) (l : Scalar) -> prop)) (p q p' q' : V) (d : Scalar)
@@ -1117,17 +915,7 @@ Schema short_sum (e a b : Scalar) (la : a < half * e) (lb : b < half * e) (x y :
     : x - y < e :=
   (fle_lt_trans K (x - y) (a + b) e
     (fle_eq K (x - y) (x - y) (y + (a + b) - y) (a + b) (refl (x - y))
-      (calc y + (a + b) + (-y)
-        = a + (b + y) + (-y)
-            by (calc y + (a + b)
-              = a + (y + b)  by group_left_comm Group y a b
-              = a + (b + y)  by gcomm Group y b)
-        = a + (b + y + (-y))  by gassoc Group a (b + y) (-y)
-        = a + b
-            by (calc b + y + (-y)
-              = b + (y + (-y))  by gassoc Group b y (-y)
-              = b + 0           by group_neg_right Group y
-              = b               by group_zero_right Group b))
+      (calc y + (a + b) + (-y) = a + b by algebra)
       (fle_add K x (y + (a + b)) (-y) h))
     (flt_eq K (a + b) (a + b) (half * e + half * e) e (refl (a + b)) (fhalf_sum K e)
       (flt_add_both K a (half * e) b (half * e) la lb))) ;
@@ -1196,10 +984,7 @@ Schema distance_near (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
                                     (fst y1)))
                                 (flt_eq K (d - d') (-(d' - d)) e e
                                   (eq_sym Scalar (-(d' + (-d))) (d + (-d'))
-                                    (calc -(d' + (-d))
-                                      = -(-d + d')     by gcomm Group d' (-d)
-                                      = -(-d) + (-d')  by group_neg_add Group (-d) d'
-                                      = d + (-d')      by group_neg_neg Group d))
+                                    (calc -(d' + (-d)) = d + (-d') by algebra))
                                   (refl e)
                                   (short_sum K e a1 b2 (snd x1) (snd y2) d d'
                                     (distance_moved K (Vec E)

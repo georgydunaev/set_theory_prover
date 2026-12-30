@@ -104,29 +104,12 @@ Schema pulled_composition (X Y Z : Large) (L : (Pi (f : NumFun K X) -> prop)) (I
 
 # ---- translations and the reflection of a normed space ----
 Schema translated_back (E : NormedSpace K) (c x : Vec E) : x +_E c +_E (-_E c) =_E x :=
-  calc x +_E c +_E (-_E c)
-    =_E c +_E x +_E (-_E c)    by gcomm (vecs E) x c
-    =_E c +_E (x +_E (-_E c))  by gassoc (vecs E) c x (-_E c)
-    =_E c +_E (-_E c +_E x)    by gcomm (vecs E) x (-_E c)
-    =_E x                      by group_add_neg_cancel (vecs E) c x ;
+  calc x +_E c +_E (-_E c) =_E x by algebra ;
 Schema back_translated (E : NormedSpace K) (c x : Vec E) : x +_E (-_E c) +_E c =_E x :=
-  calc x +_E (-_E c) +_E c
-    =_E -_E c +_E x +_E c    by gcomm (vecs E) x (-_E c)
-    =_E -_E c +_E (x +_E c)  by gassoc (vecs E) (-_E c) x c
-    =_E -_E c +_E (c +_E x)  by gcomm (vecs E) x c
-    =_E x                    by group_neg_add_cancel (vecs E) c x ;
+  calc x +_E (-_E c) +_E c =_E x by algebra ;
 # two translations, one after the other, are one, and the translation by 0 changes nothing
 Schema translated_twice (E : NormedSpace K) (c d x : Vec E) : x +_E c +_E d =_E x +_E (c +_E d) :=
-  calc x +_E c +_E d
-    =_E c +_E (d +_E x)
-        by (calc x +_E c +_E d
-          =_E c +_E x +_E d    by gcomm (vecs E) x c
-          =_E c +_E (x +_E d)  by gassoc (vecs E) c x d
-          =_E c +_E (d +_E x)  by gcomm (vecs E) x d)
-    =_E x +_E (c +_E d)
-        by sym (calc x +_E (c +_E d)
-          =_E c +_E (x +_E d)  by group_left_comm (vecs E) x c d
-          =_E c +_E (d +_E x)  by gcomm (vecs E) x d) ;
+  calc x +_E c +_E d =_E x +_E (c +_E d) by algebra ;
 Schema translated_by_zero (E : NormedSpace K) (x : Vec E) : x +_E 0_E =_E x := group_zero_right (vecs E) x ;
 Schema turned_twice (E : NormedSpace K) (x : Vec E) : -_E (-_E x) =_E x := group_neg_neg (vecs E) x ;
 

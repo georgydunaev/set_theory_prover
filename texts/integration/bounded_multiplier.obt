@@ -81,20 +81,13 @@ open normed_signs K ;
 
 # ---- squares ----
 Schema square_of_product (v y : Scalar) : v * v * (y * y) = v * y * (v * y) :=
-  calc v * v * (y * y)
-    = v * (v * (y * y))  by rmul_assoc Ring v v (y * y)
-    = v * y * (v * y)
-        by sym (calc v * y * (v * y)
-          = v * (y * (v * y))  by rmul_assoc Ring v y (v * y)
-          = v * (v * (y * y))  by ring_mul_left_comm Ring y v y) ;
+  calc v * v * (y * y) = v * y * (v * y) by algebra ;
 Schema bounded_square (v M : Scalar) (h : |v| <= M) : v * v <= M * M :=
   fle_trans K (v * v) (|v * v|) (M * M) (fle_abs K (v * v)) (product_abs_below K v v M M h h) ;
 Schema multiplied_square_point (v y M : Scalar) (h : |v| <= M) : v * y * (v * y) <= M * M * (y * y) :=
   (fle_trans K (v * y * (v * y)) (y * y * (v * v)) (M * M * (y * y))
     (fle_of_eq K (v * y * (v * y)) (y * y * (v * v))
-      (calc v * y * (v * y)
-        = v * v * (y * y)  by sym square_of_product K v y
-        = y * y * (v * v)  by rmul_comm Ring (v * v) (y * y)))
+      (calc v * y * (v * y) = y * y * (v * v) by algebra))
     (fle_trans K (y * y * (v * v)) (y * y * (M * M)) (M * M * (y * y))
       (fmul_le K (v * v) (M * M) (y * y) (fsquare_nonneg K y) (bounded_square K v M h))
       (fle_of_eq K (y * y * (M * M)) (M * M * (y * y)) (rmul_comm Ring (y * y) (M * M))))) ;
@@ -141,9 +134,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema factor_moved (y v z : Scalar) : y * (v * z) = v * y * z :=
-  calc y * (v * z)
-    = v * (y * z)  by ring_mul_left_comm Ring y v z
-    = v * y * z    by sym rmul_assoc Ring v y z ;
+  calc y * (v * z) = v * y * z by algebra ;
 
 End ;
 
@@ -167,23 +158,7 @@ open normed_signs K ;
 Schema square_times_lower (v y m : Scalar) (h : m <= v) : m * (y * y) <= y * (v * y) :=
   (le_from K (m * (y * y)) (y * (v * y)) 0 ((v - m) * (y * y))
     (fmul_nonneg K (v - m) (y * y) (fsub_nonneg K m v h) (fsquare_nonneg K y))
-    (calc y * (v * y) + (-(m * (y * y)))
-      = -(m * (y * y)) + v * (y * y)
-          by (calc y * (v * y) + (-(m * (y * y)))
-            = v * (y * y) + (-(m * (y * y)))  by ring_mul_left_comm Ring y v y
-            = -(m * (y * y)) + v * (y * y)    by gcomm Group (v * (y * y)) (-(m * (y * y))))
-      = (v + (-m)) * (y * y) + (-0)
-          by sym (calc (v + (-m)) * (y * y) + (-0)
-            = -(m * (y * y)) + v * (y * y) + 0
-                by (calc (v + (-m)) * (y * y) + (-0)
-                  = -(m * (y * y)) + v * (y * y) + (-0)
-                      by (calc (v + (-m)) * (y * y)
-                        = (-m + v) * (y * y)            by gcomm Group v (-m)
-                        = (-m) * (y * y) + v * (y * y)  by ring_distrib_right Ring (-m) v (y * y)
-                        = -(m * (y * y)) + v * (y * y)  by ring_neg_mul Ring m (y * y))
-                  = -(m * (y * y)) + v * (y * y) + 0     by group_neg_zero Group)
-            = -(m * (y * y)) + (v * (y * y) + 0)  by gassoc Group (-(m * (y * y))) (v * (y * y)) 0
-            = -(m * (y * y)) + v * (y * y)        by group_zero_right Group (v * (y * y))))) ;
+    (calc y * (v * y) + (-(m * (y * y))) = (v + (-m)) * (y * y) + (-0) by algebra)) ;
 
 End ;
 
@@ -209,12 +184,7 @@ open normed_signs K ;
 
 Schema bounded_from_below (v M : Scalar) (h : |v| <= M) : -M <= v :=
   (le_from K (-M) v (-v) M (abs_low K v M h)
-    (calc v + (-(-M))
-      = M + v
-          by (calc v + (-(-M))
-            = v + M  by group_neg_neg Group M
-            = M + v  by gcomm Group v M)
-      = M + (-(-v))  by sym eq_map Scalar Scalar (z. M + z) (-(-v)) v (group_neg_neg Group v) at M + v)) ;
+    (calc v + (-(-M)) = M + (-(-v)) by algebra)) ;
 
 End ;
 

@@ -28,25 +28,11 @@ abbrevTerm clip (c y : Scalar) : Scalar := max (-c) (y + c - max y c) ;
 Schema clip_high (c : Scalar) (c0 : 0 <= c) (y : Scalar) (h : c <= y) : clip K c y = c :=
   calc clip K c y
     = max (-c) (y + c - y)  by eq_map Scalar Scalar (z. max (-c) (y + c - z)) (max y c) y (fmax_left K y c h)
-    = max (-c) c
-        by (calc y + c + (-y)
-          = c + y + (-y)    by gcomm Group y c
-          = c + (y + (-y))  by gassoc Group c y (-y)
-          = c + 0           by group_neg_right Group y
-          = c               by group_zero_right Group c)
+    = max (-c) c  by algebra
     = c
         by (fmax_right K (-c) c
           (le_from K (-c) c (0 + 0) (c + c) (fle_add_both K 0 c 0 c c0 c0)
-            (calc c + (-(-c))
-              = c + c               by group_neg_neg Group c
-              = c + c + (-(0 + 0))
-                  by sym (calc c + c + (-(0 + 0))
-                    = c + c + 0
-                        by (calc -(0 + 0)
-                          = -0  by gzero_left Group 0
-                          = 0   by group_neg_zero Group)
-                    = c + (c + 0)  by gassoc Group c c 0
-                    = c + c        by group_zero_right Group c)))) ;
+            (calc c + (-(-c)) = c + c + (-(0 + 0)) by algebra))) ;
 Schema clip_low (c : Scalar) (c0 : 0 <= c) (y : Scalar) (h : y <= -c) : clip K c y = -c :=
   calc clip K c y
     = max (-c) (y + c - c)
@@ -55,39 +41,18 @@ Schema clip_low (c : Scalar) (c0 : 0 <= c) (y : Scalar) (h : y <= -c) : clip K c
             (le_from K y c (y + (0 + 0)) (-c + (c + c))
               (fle_add_both K y (-c) (0 + 0) (c + c) h (fle_add_both K 0 c 0 c c0 c0))
               (eq_sym Scalar (-c + (c + c) + (-(y + (0 + 0)))) (c + (-y))
-                (calc -c + (c + c) + (-(y + (0 + 0)))
-                  = c + (-(y + (0 + 0)))  by group_neg_add_cancel Group c c
-                  = c + (-y)
-                      by (eq_map Scalar Scalar (z. -z) (y + (0 + 0)) y
-                        (calc y + (0 + 0)
-                          = y + 0  by gzero_left Group 0
-                          = y      by group_zero_right Group y)) at -(y + (0 + 0)))))))
-    = max (-c) y
-        by (calc y + c + (-c)
-          = c + y + (-c)    by gcomm Group y c
-          = c + (y + (-c))  by gassoc Group c y (-c)
-          = c + (-c + y)    by gcomm Group y (-c)
-          = y               by group_add_neg_cancel Group c y)
+                (calc -c + (c + c) + (-(y + (0 + 0))) = c + (-y) by algebra)))))
+    = max (-c) y  by algebra
     = -c                    by fmax_left K (-c) y h ;
 Schema clip_between (c y : Scalar) (l : -c <= y) (h : y <= c) : clip K c y = y :=
   calc clip K c y
     = max (-c) (y + c - c)  by eq_map Scalar Scalar (z. max (-c) (y + c - z)) (max y c) c (fmax_right K y c h)
-    = max (-c) y
-        by (calc y + c + (-c)
-          = c + y + (-c)    by gcomm Group y c
-          = c + (y + (-c))  by gassoc Group c y (-c)
-          = c + (-c + y)    by gcomm Group y (-c)
-          = y               by group_add_neg_cancel Group c y)
+    = max (-c) y  by algebra
     = y                     by fmax_right K (-c) y l ;
 Schema clip_inside (c y : Scalar) (h : |y| <= c) : clip K c y = y :=
   (clip_between K c y
     (le_from K (-c) y (-y) c (abs_low K y c h)
-      (calc y + (-(-c))
-        = c + y
-            by (calc y + (-(-c))
-              = y + c  by group_neg_neg Group c
-              = c + y  by gcomm Group y c)
-        = c + (-(-y))  by sym eq_map Scalar Scalar (z. c + z) (-(-y)) y (group_neg_neg Group y) at c + y))
+      (calc y + (-(-c)) = c + (-(-y)) by algebra))
     (abs_high K y c h)) ;
 Schema clip_cases (c : Scalar) (c0 : 0 <= c) (y : Scalar) (P : (Pi (z : Scalar) -> prop))
     (hi : (Forall (h : c <= y) -> P c)) (lo : (Forall (h : y <= -c) -> P (-c)))
@@ -108,47 +73,19 @@ Schema clip_bounded (c : Scalar) (c0 : 0 <= c) (y : Scalar) : |clip K c y| <= c 
     (fn (h : c <= y) =>
       (fabs_le K c c (fle_refl K c)
         (le_from K (-c) c (0 + 0) (c + c) (fle_add_both K 0 c 0 c c0 c0)
-          (calc c + (-(-c))
-            = c + c               by group_neg_neg Group c
-            = c + c + (-(0 + 0))
-                by sym (calc c + c + (-(0 + 0))
-                  = c + c + 0
-                      by (calc -(0 + 0)
-                        = -0  by gzero_left Group 0
-                        = 0   by group_neg_zero Group)
-                  = c + (c + 0)  by gassoc Group c c 0
-                  = c + c        by group_zero_right Group c)))))
+          (calc c + (-(-c)) = c + c + (-(0 + 0)) by algebra))))
     (fn (h : y <= -c) =>
       (fabs_le K (-c) c
         (le_from K (-c) c (0 + 0) (c + c) (fle_add_both K 0 c 0 c c0 c0)
-          (calc c + (-(-c))
-            = c + c               by group_neg_neg Group c
-            = c + c + (-(0 + 0))
-                by sym (calc c + c + (-(0 + 0))
-                  = c + c + 0
-                      by (calc -(0 + 0)
-                        = -0  by gzero_left Group 0
-                        = 0   by group_neg_zero Group)
-                  = c + (c + 0)  by gassoc Group c c 0
-                  = c + c        by group_zero_right Group c)))
+          (calc c + (-(-c)) = c + c + (-(0 + 0)) by algebra))
         (le_from K (-(-c)) c c c (fle_refl K c)
-          (calc c + (-(-(-c)))
-            = 0
-                by (calc c + (-(-(-c)))
-                  = c + (-c)  by eq_map Scalar Scalar (z. -z) (-(-c)) c (group_neg_neg Group c) at -(-(-c))
-                  = 0         by group_neg_right Group c)
-            = c + (-c)  by sym group_neg_right Group c))))
+          (calc c + (-(-(-c))) = c + (-c) by algebra))))
     (fn (l : -c <= y) (h : y <= c) =>
       (fabs_le K y c h
         (le_from K (-y) c (-c) y l
-          (calc c + (-(-y))
-            = c + y        by group_neg_neg Group y
-            = y + (-(-c))
-                by sym (calc y + (-(-c))
-                  = y + c  by group_neg_neg Group c
-                  = c + y  by gcomm Group y c)))))) ;
+          (calc c + (-(-y)) = y + (-(-c)) by algebra))))) ;
 Schema clip_below_abs (c : Scalar) (c0 : 0 <= c) (y : Scalar) : |clip K c y| <= |y| :=
-  ((fn (p : y <= |y|) => (fn (q : -y <= |y|) => clip_cases K c c0 y (fn (z : Scalar) => |z| <= |y|) (fn (h : c <= y) => fabs_le K c (|y|) (le_from K c (|y|) (c + y) (y + |y|) (fle_add_both K c y y (|y|) h p) (eq_sym Scalar (y + |y| + (-(c + y))) (|y| + (-c)) (calc y + |y| + (-(c + y)) = |y| + y + (-c + (-y)) by (calc y + |y| + (-(c + y)) = |y| + y + (-(c + y)) by gcomm Group y (|y|) = |y| + y + (-c + (-y)) by group_neg_add Group c y) = |y| + (y + (-c + (-y))) by gassoc Group (|y|) y (-c + (-y)) = |y| + (-c) by (calc y + (-c + (-y)) = -c + 0 by (calc y + (-c + (-y)) = -c + (y + (-y)) by group_left_comm Group y (-c) (-y) = -c + 0 by group_neg_right Group y) = -c by group_zero_right Group (-c))))) (le_from K (-c) (|y|) (c + (y + (0 + 0))) (y + (|y| + (c + c))) (fle_add_both K c y (y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K y (|y|) (0 + 0) (c + c) p (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = |y| + c by group_neg_neg Group c = y + (|y| + (c + c)) + (-(c + (y + (0 + 0)))) by sym (calc y + (|y| + (c + c)) + (-(c + (y + (0 + 0)))) = |y| + (c + (c + y)) + (-c + (-y)) by (calc y + (|y| + (c + c)) + (-(c + (y + (0 + 0)))) = |y| + (c + (c + y)) + (-(c + (y + (0 + 0)))) by (calc y + (|y| + (c + c)) = |y| + (y + (c + c)) by group_left_comm Group y (|y|) (c + c) = |y| + (c + (c + y)) by (calc y + (c + c) = c + (y + c) by group_left_comm Group y c c = c + (c + y) by gcomm Group y c)) = |y| + (c + (c + y)) + (-c + (-y)) by (calc -(c + (y + (0 + 0))) = -(c + y) by eq_map Scalar Scalar (z. c + z) (y + (0 + 0)) y (calc y + (0 + 0) = y + 0 by gzero_left Group 0 = y by group_zero_right Group y) at c + (y + (0 + 0)) = -c + (-y) by group_neg_add Group c y)) = |y| + (c + (c + y) + (-c + (-y))) by gassoc Group (|y|) (c + (c + y)) (-c + (-y)) = |y| + c by (calc c + (c + y) + (-c + (-y)) = c + (c + y + (-c + (-y))) by gassoc Group c (c + y) (-c + (-y)) = c + 0 by (calc c + y + (-c + (-y)) = c + (y + (-c + (-y))) by gassoc Group c y (-c + (-y)) = c + (-c) by (calc y + (-c + (-y)) = -c + 0 by (calc y + (-c + (-y)) = -c + (y + (-y)) by group_left_comm Group y (-c) (-y) = -c + 0 by group_neg_right Group y) = -c by group_zero_right Group (-c)) = 0 by group_neg_right Group c) = c by group_zero_right Group c))))) (fn (h : y <= -c) => fabs_le K (-c) (|y|) (le_from K (-c) (|y|) (y + (-y + (0 + 0))) (-c + (|y| + (c + c))) (fle_add_both K y (-c) (-y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K (-y) (|y|) (0 + 0) (c + c) q (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = |y| + c by group_neg_neg Group c = -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0)))) by sym (calc -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0)))) = |y| + c + 0 by (calc -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0)))) = |y| + c + (-(y + (-y + (0 + 0)))) by (calc -c + (|y| + (c + c)) = |y| + (-c + (c + c)) by group_left_comm Group (-c) (|y|) (c + c) = |y| + c by group_neg_add_cancel Group c c) = |y| + c + 0 by (calc -(y + (-y + (0 + 0))) = -0 by (calc y + (-y + (0 + 0)) = y + (-y) by (calc -y + (0 + 0) = -y + 0 by gzero_left Group 0 = -y by group_zero_right Group (-y)) = 0 by group_neg_right Group y) = 0 by group_neg_zero Group)) = |y| + (c + 0) by gassoc Group (|y|) c 0 = |y| + c by group_zero_right Group c))) (le_from K (-(-c)) (|y|) (y + (-y)) (-c + |y|) (fle_add_both K y (-c) (-y) (|y|) h q) (calc |y| + (-(-(-c))) = |y| + (-c) by eq_map Scalar Scalar (z. -z) (-(-c)) c (group_neg_neg Group c) at -(-(-c)) = -c + |y| + (-(y + (-y))) by sym (calc -c + |y| + (-(y + (-y))) = |y| + (-c) + 0 by (calc -c + |y| + (-(y + (-y))) = |y| + (-c) + (-(y + (-y))) by gcomm Group (-c) (|y|) = |y| + (-c) + 0 by (calc -(y + (-y)) = -0 by group_neg_right Group y = 0 by group_neg_zero Group)) = |y| + (-c + 0) by gassoc Group (|y|) (-c) 0 = |y| + (-c) by group_zero_right Group (-c))))) (fn (l : -c <= y) (h : y <= c) => fle_refl K (|y|))) (fneg_le_abs K y))
+  ((fn (p : y <= |y|) => (fn (q : -y <= |y|) => clip_cases K c c0 y (fn (z : Scalar) => |z| <= |y|) (fn (h : c <= y) => fabs_le K c (|y|) (le_from K c (|y|) (c + y) (y + |y|) (fle_add_both K c y y (|y|) h p) (eq_sym Scalar (y + |y| + (-(c + y))) (|y| + (-c)) (calc y + |y| + (-(c + y)) = |y| + (-c)  by algebra))) (le_from K (-c) (|y|) (c + (y + (0 + 0))) (y + (|y| + (c + c))) (fle_add_both K c y (y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K y (|y|) (0 + 0) (c + c) p (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = y + (|y| + (c + c)) + (-(c + (y + (0 + 0))))  by algebra))) (fn (h : y <= -c) => fabs_le K (-c) (|y|) (le_from K (-c) (|y|) (y + (-y + (0 + 0))) (-c + (|y| + (c + c))) (fle_add_both K y (-c) (-y + (0 + 0)) (|y| + (c + c)) h (fle_add_both K (-y) (|y|) (0 + 0) (c + c) q (fle_add_both K 0 c 0 c c0 c0))) (calc |y| + (-(-c)) = -c + (|y| + (c + c)) + (-(y + (-y + (0 + 0))))  by algebra)) (le_from K (-(-c)) (|y|) (y + (-y)) (-c + |y|) (fle_add_both K y (-c) (-y) (|y|) h q) (calc |y| + (-(-(-c))) = -c + |y| + (-(y + (-y)))  by algebra))) (fn (l : -c <= y) (h : y <= c) => fle_refl K (|y|))) (fneg_le_abs K y))
     (fle_abs K y)) ;
 Schema clip_zero_bound (c : Scalar) (z : c = 0) (y : Scalar) : clip K c y = 0 :=
   (fabs_definite K (clip K c y)
@@ -158,7 +95,7 @@ Schema clip_zero_bound (c : Scalar) (z : c = 0) (y : Scalar) : clip K c y = 0 :=
         (fle_of_eq K c 0 z))
       (fabs_nonneg K (clip K c y)))) ;
 Schema clip_change (c : Scalar) (c0 : 0 <= c) (y z : Scalar) : clip K c y - clip K c z <= |y - z| :=
-  ((fn (d : y - z <= |y - z|) => (fn (d0 : 0 <= |y - z|) => clip_cases K c c0 y (fn (s : Scalar) => s - clip K c z <= |y - z|) (fn (h : c <= y) => clip_cases K c c0 z (fn (t : Scalar) => c - t <= |y - z|) (fn (k : c <= z) => le_from K (c - c) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(c + (-c))) = |y - z| by (calc |y - z| + (-(c + (-c))) = |y - z| + 0 by (calc -(c + (-c)) = -0 by group_neg_right Group c = 0 by group_neg_zero Group) = |y - z| by group_zero_right Group (|y - z|)) = |y - z| + (-0) by sym (calc |y - z| + (-0) = |y - z| + 0 by group_neg_zero Group = |y - z| by group_zero_right Group (|y - z|)))) (fn (k : z <= -c) => le_from K (c - (-c)) (|y - z|) (c + (z + (y - z))) (y + (-c + |y - z|)) (fle_add_both K c y (z + (y - z)) (-c + |y - z|) h (fle_add_both K z (-c) (y - z) (|y - z|) k d)) (calc |y - z| + (-(c + (-(-c)))) = |y - z| + (-c + (-c)) by (calc -(c + (-(-c))) = -(c + c) by eq_map Scalar Scalar (z. c + z) (-(-c)) c (group_neg_neg Group c) at c + (-(-c)) = -c + (-c) by group_neg_add Group c c) = y + (-c + |y - z|) + (-(c + (z + (y + (-z))))) by sym (calc y + (-c + |y - z|) + (-(c + (z + (y + (-z))))) = |y - z| + (-c + y) + (-c + (-y)) by (calc y + (-c + |y - z|) + (-(c + (z + (y + (-z))))) = |y - z| + (-c + y) + (-(c + (z + (y + (-z))))) by (calc y + (-c + |y - z|) = y + (|y - z| + (-c)) by gcomm Group (-c) (|y - z|) = |y - z| + (y + (-c)) by group_left_comm Group y (|y - z|) (-c) = |y - z| + (-c + y) by gcomm Group y (-c)) = |y - z| + (-c + y) + (-c + (-y)) by (calc -(c + (z + (y + (-z)))) = -(c + y) by eq_map Scalar Scalar (z. c + z) (z + (y + (-z))) y (calc z + (y + (-z)) = y + 0 by (calc z + (y + (-z)) = y + (z + (-z)) by group_left_comm Group z y (-z) = y + 0 by group_neg_right Group z) = y by group_zero_right Group y) at c + (z + (y + (-z))) = -c + (-y) by group_neg_add Group c y)) = |y - z| + (-c + y + (-c + (-y))) by gassoc Group (|y - z|) (-c + y) (-c + (-y)) = |y - z| + (-c + (-c)) by (calc -c + y + (-c + (-y)) = -c + (y + (-c + (-y))) by gassoc Group (-c) y (-c + (-y)) = -c + (-c) by (calc y + (-c + (-y)) = -c + 0 by (calc y + (-c + (-y)) = -c + (y + (-y)) by group_left_comm Group y (-c) (-y) = -c + 0 by group_neg_right Group y) = -c by group_zero_right Group (-c)))))) (fn (l : -c <= z) (k : z <= c) => le_from K (c - z) (|y - z|) (c + (y - z)) (y + |y - z|) (fle_add_both K c y (y - z) (|y - z|) h d) (calc |y - z| + (-(c + (-z))) = |y - z| + (-c + z) by (calc -(c + (-z)) = -c + (-(-z)) by group_neg_add Group c (-z) = -c + z by group_neg_neg Group z) = y + |y - z| + (-(c + (y + (-z)))) by sym (calc y + |y - z| + (-(c + (y + (-z)))) = |y - z| + y + (-c + (-y + z)) by (calc y + |y - z| + (-(c + (y + (-z)))) = |y - z| + y + (-(c + (y + (-z)))) by gcomm Group y (|y - z|) = |y - z| + y + (-c + (-y + z)) by (calc -(c + (y + (-z))) = -c + (-(y + (-z))) by group_neg_add Group c (y + (-z)) = -c + (-y + z) by (calc -(y + (-z)) = -y + (-(-z)) by group_neg_add Group y (-z) = -y + z by group_neg_neg Group z))) = |y - z| + (y + (-c + (-y + z))) by gassoc Group (|y - z|) y (-c + (-y + z)) = |y - z| + (-c + z) by (calc y + (-c + (-y + z)) = -c + (y + (-y + z)) by group_left_comm Group y (-c) (-y + z) = -c + z by group_add_neg_cancel Group y z))))) (fn (h : y <= -c) => clip_cases K c c0 z (fn (t : Scalar) => -c - t <= |y - z|) (fn (k : c <= z) => le_from K (-c - c) (|y - z|) (0 + (0 + 0)) (c + (c + |y - z|)) (fle_add_both K 0 c (0 + 0) (c + |y - z|) c0 (fle_add_both K 0 c 0 (|y - z|) c0 d0)) (calc |y - z| + (-(-c + (-c))) = |y - z| + (c + c) by (calc -(-c + (-c)) = -(-c) + (-(-c)) by group_neg_add Group (-c) (-c) = c + (-(-c)) by group_neg_neg Group c = c + c by group_neg_neg Group c) = c + (c + |y - z|) + (-(0 + (0 + 0))) by sym (calc c + (c + |y - z|) + (-(0 + (0 + 0))) = |y - z| + (c + c) + 0 by (calc c + (c + |y - z|) + (-(0 + (0 + 0))) = |y - z| + (c + c) + (-(0 + (0 + 0))) by (calc c + (c + |y - z|) = c + (|y - z| + c) by gcomm Group c (|y - z|) = |y - z| + (c + c) by group_left_comm Group c (|y - z|) c) = |y - z| + (c + c) + 0 by (calc -(0 + (0 + 0)) = -0 by (calc 0 + (0 + 0) = 0 + 0 by gzero_left Group 0 = 0 by gzero_left Group 0) = 0 by group_neg_zero Group)) = |y - z| + (c + c + 0) by gassoc Group (|y - z|) (c + c) 0 = |y - z| + (c + c) by (calc c + c + 0 = c + (c + 0) by gassoc Group c c 0 = c + c by group_zero_right Group c)))) (fn (k : z <= -c) => le_from K (-c - (-c)) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(-c + (-(-c)))) = |y - z| by (calc |y - z| + (-(-c + (-(-c)))) = |y - z| + 0 by (calc -(-c + (-(-c))) = -0 by (calc -c + (-(-c)) = -c + c by group_neg_neg Group c = 0 by gneg_left Group c) = 0 by group_neg_zero Group) = |y - z| by group_zero_right Group (|y - z|)) = |y - z| + (-0) by sym (calc |y - z| + (-0) = |y - z| + 0 by group_neg_zero Group = |y - z| by group_zero_right Group (|y - z|)))) (fn (l : -c <= z) (k : z <= c) => le_from K (-c - z) (|y - z|) (-c + 0) (z + |y - z|) (fle_add_both K (-c) z 0 (|y - z|) l d0) (calc |y - z| + (-(-c + (-z))) = |y - z| + (c + z) by (calc -(-c + (-z)) = -(-c) + (-(-z)) by group_neg_add Group (-c) (-z) = c + (-(-z)) by group_neg_neg Group c = c + z by group_neg_neg Group z) = z + |y - z| + (-(-c + 0)) by sym (calc z + |y - z| + (-(-c + 0)) = |y - z| + z + c by (calc z + |y - z| + (-(-c + 0)) = |y - z| + z + (-(-c + 0)) by gcomm Group z (|y - z|) = |y - z| + z + c by (calc -(-c + 0) = -(-c) by group_zero_right Group (-c) = c by group_neg_neg Group c)) = |y - z| + (z + c) by gassoc Group (|y - z|) z c = |y - z| + (c + z) by gcomm Group z c)))) (fn (m : -c <= y) (h : y <= c) => clip_cases K c c0 z (fn (t : Scalar) => y - t <= |y - z|) (fn (k : c <= z) => le_from K (y - c) (|y - z|) (y + 0) (c + |y - z|) (fle_add_both K y c 0 (|y - z|) h d0) (calc |y - z| + (-(y + (-c))) = |y - z| + (c + (-y)) by (calc -(y + (-c)) = -(-c + y) by gcomm Group y (-c) = -(-c) + (-y) by group_neg_add Group (-c) y = c + (-y) by group_neg_neg Group c) = c + |y - z| + (-(y + 0)) by sym (calc c + |y - z| + (-(y + 0)) = |y - z| + c + (-y) by (calc c + |y - z| + (-(y + 0)) = |y - z| + c + (-(y + 0)) by gcomm Group c (|y - z|) = |y - z| + c + (-y) by eq_map Scalar Scalar (z. -z) (y + 0) y (group_zero_right Group y) at -(y + 0)) = |y - z| + (c + (-y)) by gassoc Group (|y - z|) c (-y)))) (fn (k : z <= -c) => le_from K (y - (-c)) (|y - z|) (z + (y - z)) (-c + |y - z|) (fle_add_both K z (-c) (y - z) (|y - z|) k d) (calc |y - z| + (-(y + (-(-c)))) = |y - z| + (-c + (-y)) by (calc -(y + (-(-c))) = -(c + y) by (calc y + (-(-c)) = y + c by group_neg_neg Group c = c + y by gcomm Group y c) = -c + (-y) by group_neg_add Group c y) = -c + |y - z| + (-(z + (y + (-z)))) by sym (calc -c + |y - z| + (-(z + (y + (-z)))) = |y - z| + (-c) + (-y) by (calc -c + |y - z| + (-(z + (y + (-z)))) = |y - z| + (-c) + (-(z + (y + (-z)))) by gcomm Group (-c) (|y - z|) = |y - z| + (-c) + (-y) by eq_map Scalar Scalar (z. -z) (z + (y + (-z))) y (calc z + (y + (-z)) = y + 0 by (calc z + (y + (-z)) = y + (z + (-z)) by group_left_comm Group z y (-z) = y + 0 by group_neg_right Group z) = y by group_zero_right Group y) at -(z + (y + (-z)))) = |y - z| + (-c + (-y)) by gassoc Group (|y - z|) (-c) (-y)))) (fn (l : -c <= z) (k : z <= c) => d))) (fabs_nonneg K (y - z)))
+  ((fn (d : y - z <= |y - z|) => (fn (d0 : 0 <= |y - z|) => clip_cases K c c0 y (fn (s : Scalar) => s - clip K c z <= |y - z|) (fn (h : c <= y) => clip_cases K c c0 z (fn (t : Scalar) => c - t <= |y - z|) (fn (k : c <= z) => le_from K (c - c) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(c + (-c))) = |y - z| + (-0)  by algebra)) (fn (k : z <= -c) => le_from K (c - (-c)) (|y - z|) (c + (z + (y - z))) (y + (-c + |y - z|)) (fle_add_both K c y (z + (y - z)) (-c + |y - z|) h (fle_add_both K z (-c) (y - z) (|y - z|) k d)) (calc |y - z| + (-(c + (-(-c)))) = y + (-c + |y - z|) + (-(c + (z + (y + (-z)))))  by algebra)) (fn (l : -c <= z) (k : z <= c) => le_from K (c - z) (|y - z|) (c + (y - z)) (y + |y - z|) (fle_add_both K c y (y - z) (|y - z|) h d) (calc |y - z| + (-(c + (-z))) = y + |y - z| + (-(c + (y + (-z))))  by algebra))) (fn (h : y <= -c) => clip_cases K c c0 z (fn (t : Scalar) => -c - t <= |y - z|) (fn (k : c <= z) => le_from K (-c - c) (|y - z|) (0 + (0 + 0)) (c + (c + |y - z|)) (fle_add_both K 0 c (0 + 0) (c + |y - z|) c0 (fle_add_both K 0 c 0 (|y - z|) c0 d0)) (calc |y - z| + (-(-c + (-c))) = c + (c + |y - z|) + (-(0 + (0 + 0)))  by algebra)) (fn (k : z <= -c) => le_from K (-c - (-c)) (|y - z|) 0 (|y - z|) d0 (calc |y - z| + (-(-c + (-(-c)))) = |y - z| + (-0)  by algebra)) (fn (l : -c <= z) (k : z <= c) => le_from K (-c - z) (|y - z|) (-c + 0) (z + |y - z|) (fle_add_both K (-c) z 0 (|y - z|) l d0) (calc |y - z| + (-(-c + (-z))) = z + |y - z| + (-(-c + 0))  by algebra))) (fn (m : -c <= y) (h : y <= c) => clip_cases K c c0 z (fn (t : Scalar) => y - t <= |y - z|) (fn (k : c <= z) => le_from K (y - c) (|y - z|) (y + 0) (c + |y - z|) (fle_add_both K y c 0 (|y - z|) h d0) (calc |y - z| + (-(y + (-c))) = c + |y - z| + (-(y + 0))  by algebra)) (fn (k : z <= -c) => le_from K (y - (-c)) (|y - z|) (z + (y - z)) (-c + |y - z|) (fle_add_both K z (-c) (y - z) (|y - z|) k d) (calc |y - z| + (-(y + (-(-c)))) = -c + |y - z| + (-(z + (y + (-z))))  by algebra)) (fn (l : -c <= z) (k : z <= c) => d))) (fabs_nonneg K (y - z)))
     (fle_abs K (y - z))) ;
 Schema clip_moves_less (c : Scalar) (c0 : 0 <= c) (y z : Scalar) : |clip K c y - clip K c z| <= |y - z| :=
   (fabs_le K (clip K c y - clip K c z) (|y - z|) (clip_change K c c0 y z)
@@ -167,65 +104,9 @@ Schema clip_moves_less (c : Scalar) (c0 : 0 <= c) (y z : Scalar) : |clip K c y -
       (fle_add_both K (clip K c z - clip K c y) (|z - y|) (|z - y|) (|y - z|) (clip_change K c c0 z y)
         (fle_of_eq K (|z - y|) (|y - z|)
           (calc |z - y|
-            = | -(y - z)|
-                by (abs_same K (z - y) (-(y - z))
-                  (calc z + (-y)
-                    = -y + z       by gcomm Group z (-y)
-                    = -(y + (-z))
-                        by sym (calc -(y + (-z))
-                          = -y + (-(-z))  by group_neg_add Group y (-z)
-                          = -y + z        by group_neg_neg Group z))) at |z - y|
+            = | -(y - z)|  by algebra
             = |y - z|      by fabs_neg K (y - z) at | -(y - z)|)))
-      (calc |y - z| + (-(-(clip K c y + (-clip K c z))))
-        = clip K c y + (-clip K c z + |y - z|)
-            by (calc |y - z| + (-(-(clip K c y + (-clip K c z))))
-              = |y - z| + (clip K c y + (-clip K c z))
-                  by (calc -(-(clip K c y + (-clip K c z)))
-                    = -(-clip K c y + clip K c z)
-                        by (calc -(clip K c y + (-clip K c z))
-                          = -clip K c y + (-(-clip K c z))  by group_neg_add Group (clip K c y) (-clip K c z)
-                          = -clip K c y + clip K c z        by group_neg_neg Group (clip K c z))
-                    = -(-clip K c y) + (-clip K c z)  by group_neg_add Group (-clip K c y) (clip K c z)
-                    = clip K c y + (-clip K c z)      by group_neg_neg Group (clip K c y))
-              = clip K c y + (|y - z| + (-clip K c z))
-                  by group_left_comm Group (|y - z|) (clip K c y) (-clip K c z)
-              = clip K c y + (-clip K c z + |y - z|)    by gcomm Group (|y - z|) (-clip K c z))
-        = |z - y| + |y - z| + (-(clip K c z + (-clip K c y) + |z - y|))
-            by sym (calc |z - y| + |y - z| + (-(clip K c z + (-clip K c y) + |z - y|))
-              = |y - z| + |z - y| + (clip K c y + (-clip K c z + (-|z - y|)))
-                  by (calc |z - y| + |y - z| + (-(clip K c z + (-clip K c y) + |z - y|))
-                    = |y - z| + |z - y| + (-(clip K c z + (-clip K c y) + |z - y|))
-                        by gcomm Group (|z - y|) (|y - z|)
-                    = |y - z| + |z - y| + (clip K c y + (-clip K c z + (-|z - y|)))
-                        by (calc -(clip K c z + (-clip K c y) + |z - y|)
-                          = -(-clip K c y + (clip K c z + |z - y|))
-                              by (calc clip K c z + (-clip K c y) + |z - y|
-                                = -clip K c y + clip K c z + |z - y|    by gcomm Group (clip K c z) (-clip K c y)
-                                = -clip K c y + (clip K c z + |z - y|)
-                                    by gassoc Group (-clip K c y) (clip K c z) (|z - y|))
-                          = -(-clip K c y) + (-(clip K c z + |z - y|))
-                              by group_neg_add Group (-clip K c y) (clip K c z + |z - y|)
-                          = clip K c y + (-(clip K c z + |z - y|))      by group_neg_neg Group (clip K c y)
-                          = clip K c y + (-clip K c z + (-|z - y|))
-                              by group_neg_add Group (clip K c z) (|z - y|)))
-              = |y - z| + (|z - y| + (clip K c y + (-clip K c z + (-|z - y|))))
-                  by gassoc Group (|y - z|) (|z - y|) (clip K c y + (-clip K c z + (-|z - y|)))
-              = |y - z| + (clip K c y + (-clip K c z))
-                  by (calc |z - y| + (clip K c y + (-clip K c z + (-|z - y|)))
-                    = clip K c y + (|z - y| + (-clip K c z + (-|z - y|)))
-                        by group_left_comm Group (|z - y|) (clip K c y) (-clip K c z + (-|z - y|))
-                    = clip K c y + (-clip K c z)
-                        by (calc |z - y| + (-clip K c z + (-|z - y|))
-                          = -clip K c z + 0
-                              by (calc |z - y| + (-clip K c z + (-|z - y|))
-                                = -clip K c z + (|z - y| + (-|z - y|))
-                                    by group_left_comm Group (|z - y|) (-clip K c z) (-|z - y|)
-                                = -clip K c z + 0                       by group_neg_right Group (|z - y|))
-                          = -clip K c z      by group_zero_right Group (-clip K c z)))
-              = clip K c y + (|y - z| + (-clip K c z))
-                  by group_left_comm Group (|y - z|) (clip K c y) (-clip K c z)
-              = clip K c y + (-clip K c z + |y - z|)
-                  by gcomm Group (|y - z|) (-clip K c z))))) ;
+      (calc |y - z| + (-(-(clip K c y + (-clip K c z)))) = |z - y| + |y - z| + (-(clip K c z + (-clip K c y) + |z - y|)) by algebra))) ;
 Schema tends_clip (c : Scalar) (c0 : 0 <= c) (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (h : TendsTo K v a)
     : TendsTo K (fn (n : Nat) => clip K c (v n)) (clip K c a) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
@@ -259,33 +140,7 @@ Schema constant_sums_unbounded (complete : SupremumLaw K) (a : Scalar) (a0 : 0 <
             (fle_add_both K a (half * a) (half * a + half * a) a
               (constant_tail_low K a (half * a) (t zero))
               (fle_of_eq K (half * a + half * a) a (fhalf_sum K a)))
-            (calc 0 + (-(half * a))
-              = -(half * a)                                    by gzero_left Group (-(half * a))
-              = half * a + a + (-(a + (half * a + half * a)))
-                  by sym (calc half * a + a + (-(a + (half * a + half * a)))
-                    = half * a + a + (-(half * a) + (-(half * a) + (-a)))
-                        by (calc -(a + (half * a + half * a))
-                          = -(half * a + (half * a + a))
-                              by (calc a + (half * a + half * a)
-                                = half * a + (a + half * a)  by group_left_comm Group a (half * a) (half * a)
-                                = half * a + (half * a + a)  by gcomm Group a (half * a))
-                          = -(half * a) + (-(half * a + a))     by group_neg_add Group (half * a) (half * a + a)
-                          = -(half * a) + (-(half * a) + (-a))  by group_neg_add Group (half * a) a)
-                    = half * a + (a + (-(half * a) + (-(half * a) + (-a))))
-                        by gassoc Group (half * a) a (-(half * a) + (-(half * a) + (-a)))
-                    = half * a + (-(half * a) + (-(half * a)))
-                        by (calc a + (-(half * a) + (-(half * a) + (-a)))
-                          = -(half * a) + (a + (-(half * a) + (-a)))
-                              by group_left_comm Group a (-(half * a)) (-(half * a) + (-a))
-                          = -(half * a) + (-(half * a))
-                              by (calc a + (-(half * a) + (-a))
-                                = -(half * a) + 0
-                                    by (calc a + (-(half * a) + (-a))
-                                      = -(half * a) + (a + (-a))  by group_left_comm Group a (-(half * a)) (-a)
-                                      = -(half * a) + 0           by group_neg_right Group a)
-                                = -(half * a)      by group_zero_right Group (-(half * a))))
-                    = -(half * a)
-                        by group_add_neg_cancel Group (half * a) (-(half * a)))))))
+            (calc 0 + (-(half * a)) = half * a + a + (-(a + (half * a + half * a))) by algebra))))
       (small_tail em K complete (fn (n : Nat) => a) (fn (n : Nat) => fst a0) b (half * a)
         (fhalf_of_pos K a a0)))) ;
 Schema constant_sums_exceed (complete : SupremumLaw K) (a : Scalar) (a0 : 0 < a) (y : Scalar)
@@ -353,9 +208,7 @@ Schema clip_integrable (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumF
                           (z. max z (f x + g x - max (f x) (g x)))
                           ((-1) * g x)
                           (-g x)
-                          (calc (-1) * g x
-                            = -(1 * g x)  by ring_neg_mul Ring 1 (g x)
-                            = -g x        by rone_left Ring (g x)))))))
+                          (calc (-1) * g x = -g x by algebra))))))
                 (integral_is_max em K complete X L I w (fn (x : X) => (-1) * g x) ((-1) * H)
                   (integral_is_multiple em K complete X L I w (-1) g H k)
                   (fn (x : X) => f x + g x - max (f x) (g x))

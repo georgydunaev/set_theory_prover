@@ -44,9 +44,7 @@ Schema kernel_reduced (R : type) (K(x : Z)(g : E)(h : E) : R)
   (eq_trans R (K x g h) (K x (0 + g) (h - g + g)) (K (T g x) 0 (h - g))
     (eq_sym R (K x (0 + g) (h - g + g)) (K x g h)
       (eq_map2 E E R (r. s. K x r s) (0 + g) g (h - g + g) h (gzero_left G g)
-        (calc h - g + g
-          = g + (h - g)  by gcomm G (h - g) g
-          = h            by group_add_sub G g h)))
+        (calc h - g + g = h by algebra)))
     (K_covariant x 0 (h - g) g)) ;
 
 # k(x, r) = k(T(r, x), -r)

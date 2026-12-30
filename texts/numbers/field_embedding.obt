@@ -134,11 +134,7 @@ Schema embed_as (c d q : Scalar) (n : BothNonneg K c d) (e : q + d = c)
         (eq_map Scalar (numCarrier G) (u. b u) (positivePart K q + d) (c + partNeg K q)
           (calc positivePart K q + d
             = q + partNeg K q + d    by sym parts_difference K q
-            = q + (partNeg K q + d)  by gassoc Group q (partNeg K q) d
-            = q + (d + partNeg K q)  by gcomm Group (partNeg K q) d
-            = d + (q + partNeg K q)  by ring_add_left_comm Ring q d (partNeg K q)
-            = d + q + partNeg K q    by sym gassoc Group d q (partNeg K q)
-            = q + d + partNeg K q    by gcomm Group d q
+            = q + d + partNeg K q  by algebra
             = c + partNeg K q        by e))
         (kept_add K G b w c (partNeg K q) (fst n) (part_neg_nonneg K q))))) ;
 
@@ -167,13 +163,7 @@ Schema embed_add (p q : Scalar)
         (fadd_nonneg K (positivePart K p) (positivePart K q) (part_pos_nonneg K p) (part_pos_nonneg K q))
         (fadd_nonneg K (partNeg K p) (partNeg K q) (part_neg_nonneg K p) (part_neg_nonneg K q)))
       (calc p + q + (partNeg K p + partNeg K q)
-        = p + (q + (partNeg K p + partNeg K q))  by gassoc Group p q (partNeg K p + partNeg K q)
-        = p + (partNeg K p + (q + partNeg K q))  by ring_add_left_comm Ring q (partNeg K p) (partNeg K q)
-        = p + (partNeg K p + (partNeg K q + q))  by gcomm Group q (partNeg K q)
-        = partNeg K p + (p + (partNeg K q + q))  by ring_add_left_comm Ring p (partNeg K p) (partNeg K q + q)
-        = partNeg K p + p + (partNeg K q + q)    by sym gassoc Group (partNeg K p) p (partNeg K q + q)
-        = partNeg K p + p + (q + partNeg K q)    by gcomm Group (partNeg K q) q
-        = p + partNeg K p + (q + partNeg K q)    by gcomm Group (partNeg K p) p
+        = p + partNeg K p + (q + partNeg K q)  by algebra
         = positivePart K p + (q + partNeg K q)   by parts_difference K p
         = positivePart K p + positivePart K q    by parts_difference K q))
     (eq_trans (Difference G)
@@ -233,20 +223,9 @@ Schema parts_product (p q : Scalar)
     : p * q + (positivePart K p * partNeg K q + partNeg K p * positivePart K q) = positivePart K p * positivePart K q + partNeg K p * partNeg K q :=
   calc p * q + (positivePart K p * partNeg K q + partNeg K p * positivePart K q)
     = p * q + ((p + partNeg K p) * partNeg K q + partNeg K p * positivePart K q)  by sym parts_difference K p
-    = p * q + (p * partNeg K q + partNeg K p * partNeg K q + partNeg K p * positivePart K q)
-        by ring_distrib_right Ring p (partNeg K p) (partNeg K q)
-    = p * q + (p * partNeg K q + (partNeg K p * partNeg K q + partNeg K p * positivePart K q))
-        by gassoc Group (p * partNeg K q) (partNeg K p * partNeg K q) (partNeg K p * positivePart K q)
-    = p * q + (p * partNeg K q + (partNeg K p * positivePart K q + partNeg K p * partNeg K q))
-        by gcomm Group (partNeg K p * partNeg K q) (partNeg K p * positivePart K q)
-    = p * q + p * partNeg K q + (partNeg K p * positivePart K q + partNeg K p * partNeg K q)
-        by sym gassoc Group (p * q) (p * partNeg K q) (partNeg K p * positivePart K q + partNeg K p * partNeg K q)
-    = p * (q + partNeg K q) + (partNeg K p * positivePart K q + partNeg K p * partNeg K q)  by sym rdistrib Ring p q (partNeg K q)
+    = p * (q + partNeg K q) + (partNeg K p * positivePart K q + partNeg K p * partNeg K q)  by algebra
     = p * positivePart K q + (partNeg K p * positivePart K q + partNeg K p * partNeg K q)  by parts_difference K q
-    = p * positivePart K q + partNeg K p * positivePart K q + partNeg K p * partNeg K q
-        by sym gassoc Group (p * positivePart K q) (partNeg K p * positivePart K q) (partNeg K p * partNeg K q)
-    = (p + partNeg K p) * positivePart K q + partNeg K p * partNeg K q
-        by sym ring_distrib_right Ring p (partNeg K p) (positivePart K q)
+    = (p + partNeg K p) * positivePart K q + partNeg K p * partNeg K q  by algebra
     = positivePart K p * positivePart K q + partNeg K p * partNeg K q  by parts_difference K p ;
 
 End ;

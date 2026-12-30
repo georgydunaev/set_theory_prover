@@ -94,15 +94,11 @@ Schema sum_numerator_is (a p b q : F) : sumNumerator R a p b q = a * q + b * p :
 # a q = b p and b r = c q give q (a r) = q (c p)
 Schema cross_trans (a p b q c r : F) (h : a * q = b * p) (k : b * r = c * q) : q * (a * r) = q * (c * p) :=
   calc q * (a * r)
-    = a * (q * r)  by ring_mul_left_comm R q a r
-    = a * q * r    by sym rmul_assoc R a q r
+    = a * q * r  by algebra
     = b * p * r    by h
-    = b * (p * r)  by rmul_assoc R b p r
-    = b * (r * p)  by rmul_comm R p r
-    = b * r * p    by sym rmul_assoc R b r p
+    = b * r * p  by algebra
     = c * q * p    by k
-    = q * c * p    by rmul_comm R c q
-    = q * (c * p)  by rmul_assoc R q c p ;
+    = q * (c * p)  by algebra ;
 
 # a q = b p gives (a c) (q r) = (b c) (p r)
 Schema product_congruent (a p b q c r : F) (h : a * q = b * p) : a * c * (q * r) = b * c * (p * r) :=
@@ -116,12 +112,9 @@ Schema sum_congruent (a p b q c r : F) (h : a * q = b * p)
     : sumNumerator R a p c r * (q * r) = sumNumerator R b q c r * (p * r) :=
   calc sumNumerator R a p c r * (q * r)
     = (a * r + c * p) * (q * r)          by sum_numerator_is R a p c r
-    = a * r * (q * r) + c * p * (q * r)  by ring_distrib_right R (a * r) (c * p) (q * r)
-    = a * q * (r * r) + c * p * (q * r)  by ring_mul_medial R a r q r
+    = a * q * (r * r) + c * p * (q * r)  by algebra
     = b * p * (r * r) + c * p * (q * r)  by h
-    = b * r * (p * r) + c * p * (q * r)  by ring_mul_medial R b p r r
-    = b * r * (p * r) + c * q * (p * r)  by ring_mul_medial R c p q r
-    = (b * r + c * q) * (p * r)          by sym ring_distrib_right R (b * r) (c * q) (p * r)
+    = (b * r + c * q) * (p * r)  by algebra
     = sumNumerator R b q c r * (p * r)   by sym sum_numerator_is R b q c r ;
 
 # (a/p + b/q) + c/r and a/p + (b/q + c/r) have the same numerator
@@ -131,15 +124,7 @@ Schema sum_assoc (a p b q c r : F)
     = sumNumerator R a p b q * r + c * (p * q)
         by sum_numerator_is R (sumNumerator R a p b q) (p * q) c r
     = (a * q + b * p) * r + c * (p * q)                    by sum_numerator_is R a p b q
-    = a * q * r + b * p * r + c * (p * q)                  by ring_distrib_right R (a * q) (b * p) r
-    = a * (q * r) + b * p * r + c * (p * q)                by rmul_assoc R a q r
-    = a * (q * r) + b * (p * r) + c * (p * q)              by rmul_assoc R b p r
-    = a * (q * r) + b * (r * p) + c * (p * q)              by rmul_comm R p r
-    = a * (q * r) + b * r * p + c * (p * q)                by sym rmul_assoc R b r p
-    = a * (q * r) + b * r * p + c * (q * p)                by rmul_comm R p q
-    = a * (q * r) + b * r * p + c * q * p                  by sym rmul_assoc R c q p
-    = a * (q * r) + (b * r * p + c * q * p)                by gassoc G (a * (q * r)) (b * r * p) (c * q * p)
-    = a * (q * r) + (b * r + c * q) * p                    by sym ring_distrib_right R (b * r) (c * q) p
+    = a * (q * r) + (b * r + c * q) * p  by algebra
     = a * (q * r) + sumNumerator R b q c r * p             by sym sum_numerator_is R b q c r
     = sumNumerator R a p (sumNumerator R b q c r) (q * r)
         by sym sum_numerator_is R a p (sumNumerator R b q c r) (q * r) ;
@@ -149,40 +134,30 @@ Schema distrib_numerator (a p b q c r : F)
     : sumNumerator R (a * b) (p * q) (a * c) (p * r) = p * (a * sumNumerator R b q c r) :=
   calc sumNumerator R (a * b) (p * q) (a * c) (p * r)
     = a * b * (p * r) + a * c * (p * q)  by sum_numerator_is R (a * b) (p * q) (a * c) (p * r)
-    = a * p * (b * r) + a * c * (p * q)  by ring_mul_medial R a b p r
-    = a * p * (b * r) + a * p * (c * q)  by ring_mul_medial R a c p q
-    = a * p * (b * r + c * q)            by sym rdistrib R (a * p) (b * r) (c * q)
-    = p * a * (b * r + c * q)            by rmul_comm R a p
-    = p * (a * (b * r + c * q))          by rmul_assoc R p a (b * r + c * q)
+    = p * (a * (b * r + c * q))  by algebra
     = p * (a * sumNumerator R b q c r)   by sym sum_numerator_is R b q c r ;
 
 # z = p x gives x (p y) = z y
 Schema scaled_cross (p x y z : F) (h : z = p * x) : x * (p * y) = z * y :=
   calc x * (p * y)
-    = x * p * y  by sym rmul_assoc R x p y
-    = p * x * y  by rmul_comm R x p
+    = p * x * y  by algebra
     = z * y      by sym h ;
 
 # (p q) (p r) = p (p (q r))
 Schema product_square (p q r : F) : p * q * (p * r) = p * (p * (q * r)) :=
-  calc p * q * (p * r)
-    = p * p * (q * r)    by ring_mul_medial R p q p r
-    = p * (p * (q * r))  by rmul_assoc R p p (q * r) ;
+  calc p * q * (p * r) = p * (p * (q * r)) by algebra ;
 
 # the numerator of 0/1 + a/p
 Schema sum_zero_left (a p : F) : sumNumerator R 0 1 a p = a :=
   calc sumNumerator R 0 1 a p
     = 0 * p + a * 1  by sum_numerator_is R 0 1 a p
-    = 0 + a * 1      by ring_zero_mul R p
-    = a * 1          by gzero_left G (a * 1)
-    = a              by ring_one_right R a ;
+    = a  by algebra ;
 
 # the numerator of -a/p + a/p
 Schema sum_neg_left (a p : F) : sumNumerator R (-a) p a p = 0 :=
   calc sumNumerator R (-a) p a p
     = (-a) * p + a * p  by sum_numerator_is R (-a) p a p
-    = (-a + a) * p      by sym ring_distrib_right R (-a) a p
-    = 0                 by ring_zero_factor R (-a + a) p (gneg_left G a) ;
+    = 0  by algebra ;
 
 End ;
 
