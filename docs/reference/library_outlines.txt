@@ -358,6 +358,8 @@ functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, a
 functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
 functional_analysis/function_exists | Functions of a bounded self-adjoint operator: existence
 functional_analysis/continuous_functions | The functional calculus for continuous functions
+functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
+functional_analysis/spectral_mapping | The spectral mapping theorem
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
