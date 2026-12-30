@@ -16,7 +16,7 @@
 #   joined_product_bound  if r > 0 and a geodesic leads from x to y, then -r <= B(x, y)
 #   far_point_not_joined  if B(x, x) = r, B(f, f) = -r and B(x, f) = 0, then y = (3/4) f - (5/4) x lies on the surface, and no geodesic leads from x to y
 #
-# For H^n_k(r), where <x, x> = -r^2, take B = -< , >.
+# For H^n_k(r), where <x, x> = -r^2, take B = -< , >. The points for S^2_1(1) in R^3 are in sum_form.obt.
 # Premises: excluded middle and the supremum law.
 use "hypersurface.obt";
 use "radial_length.obt";
