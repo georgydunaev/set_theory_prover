@@ -1,7 +1,20 @@
 # A critical curve with corners is a geodesic without corners: Bär, Differential Geometry, Corollary after Theorem 5.2.1, with each piece in a chart.
+#
+#   BrokenCurve            a curve in m + 1 smooth pieces that meet at the corners
+#   IsBrokenCritical       the energy has the slope 0 at the curve for each variation in m + 1 pieces with fixed end points; the corners may move
+#
+# Main statements:
+#   slopes_cancel                  for a critical curve and a field psi_i w the first variation, summed over the pieces, is 0
+#   broken_critical_is_geodesic    a critical curve with corners consists of geodesics, and its velocity has no jump at the corners
+#
+# Idea, as in the notes. First take fields that are 0 at the corners: each piece has no acceleration. Then only the terms at the corners are left, and a field
+# whose value at each corner is the jump of the velocity gives a sum of squares that is 0. Both fields are psi_i w with a constant vector w, so the jumps of
+# g(w, c') are used instead of the jump of c'.
+# Premises: excluded middle, the supremum law, and unique choice, for the integrals and for the energy as a function. Finitely many choices need no axiom.
 use "critical_curves.obt";
 use "broken_variation.obt";
 use "finite_span.obt";
+use "distance_topology.obt";
 
 Section (A : type) ;
 
@@ -195,7 +208,7 @@ abbrevFm FieldsMeet (psi : (Pi (i : Nat) -> Path K (fieldNormed K))) (T : (Pi (i
     (Both ((psi zero) (T zero) = 0) ((psi m) (T (succ m)) = 0))) ;
 # The curve in m + 1 pieces is a critical point of the energy: for each variation C of it in m + 1 smooth pieces that meet at the corners, with fixed end
 # points, the sum of the energies En_i of the pieces has the slope 0 at 0. The corners may move.
-# Example: R^2 with the scalar product: a segment, cut into two pieces.
+# Example: R^2 with the scalar product: a segment with constant speed, cut into two pieces.
 # Counterexample: c_0(t) = (t, 0) on [0, 1] and c_1(t) = (1, t - 1) on [1, 2]: the energy falls when the corner moves towards the segment from (0, 0) to (1, 1).
 abbrevFm IsBrokenCritical (H E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (p : (Pi (r u : Scalar) -> Vec H)) (dt : Vec H)
     (c : (Pi (i : Nat) -> Path K E)) (T : (Pi (i : Nat) -> Scalar)) (m : Nat) :=
@@ -475,5 +488,168 @@ Schema pairing_zero (w : Vec E) (i : Nat) (l : IndexBelow i (succ m)) (t : Scala
 Schema piece_acceleration_zero (i : Nat) (l : IndexBelow i (succ m)) (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) : (accelerationOf K E G (c i) (c1 i) (c2 i)) t =_E 0_E :=
   (separated_zero K E W g G lc ((c i) t) (((fst (snd (fst ((fst br) i l)))) t) ((snd (snd ((fst br) i l))) t x y)) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)
     (fn (w : Vec E) => (pairing_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l t x y))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- the corners ----
+
+# The function with the value u at a and v at b whose slope is constant.
+# Example: a = 0, b = 2, u = 1 and v = 5: t -> 1 + 2 t.
+abbrevTerm rampFrom (a b u v : Scalar) : Path K (fieldNormed K) := lineFrom K (fieldNormed K) (u - a * (inv (b - a) * (v - u))) (inv (b - a) * (v - u)) ;
+Schema ramp_start (a b u v : Scalar) : (rampFrom K a b u v) a = u :=
+  (calc u - a * (inv (b - a) * (v - u)) + a * (inv (b - a) * (v - u)) = u by algebra) ;
+Schema ramp_end (a b u v : Scalar) (ab : a < b) : (rampFrom K a b u v) b = v :=
+  (eq_trans Scalar ((rampFrom K a b u v) b) (u + inv (b - a) * (b - a) * (v - u)) v
+    (calc u - a * (inv (b - a) * (v - u)) + b * (inv (b - a) * (v - u)) = u + inv (b - a) * (b - a) * (v - u) by algebra)
+    (eq_trans Scalar (u + inv (b - a) * (b - a) * (v - u)) (u + 1 * (v - u)) v
+      (eq_map Scalar Scalar (z. u + z * (v - u)) (inv (b - a) * (b - a)) 1 (finv_left K (b - a) (fpos_ne_zero K (b - a) (fsub_pos K a b ab))))
+      (calc u + 1 * (v - u) = v by algebra))) ;
+# The jump of g(w, c') at the corner T_(i+1).
+# Example: R^2 with the scalar product and w = (1, 0): for c_0(t) = (t, 0) and c_1(t) = (1, t - 1) it is 1 - 0 at the time 1.
+abbrevTerm cornerJump (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (T : (Pi (i : Nat) -> Scalar)) (w : Vec E) : (Pi (i : Nat) -> Scalar) :=
+  (fn (i : Nat) => ((g ((c i) (T (succ i)))) w) (((c1 i) (T (succ i))) 1) - ((g ((c (succ i)) (T (succ i)))) w) (((c1 (succ i)) (T (succ i))) 1)) ;
+Schema only_corners (R S P : Scalar) (Z : Scalar) (h : R - S - P + Z = 0) (e1 : R = 0) (e2 : S = 0) (e3 : P = 0) : Z = 0 :=
+  (eq_trans Scalar Z (0 - 0 - 0 + Z) 0 (calc Z = 0 - 0 - 0 + Z by algebra)
+    (eq_trans Scalar (0 - 0 - 0 + Z) (R - S - P + Z) 0
+      (eq_sym Scalar (R - S - P + Z) (0 - 0 - 0 + Z)
+        (eq_trans Scalar (R - S - P + Z) (0 - 0 - P + Z) (0 - 0 - 0 + Z) (eq_map2 Scalar Scalar Scalar (a. b. a - b - P + Z) R 0 S 0 e1 e2)
+          (eq_map Scalar Scalar (z. 0 - 0 - z + Z) P 0 e3))) h)) ;
+Schema equal_without_difference (x y : Scalar) (h : x - y = 0) : x = y :=
+  (eq_trans Scalar x (x - y + y) y (calc x = x - y + y by algebra)
+    (eq_trans Scalar (x - y + y) (0 + y) y (eq_map Scalar Scalar (z. z + y) (x - y) 0 h) (calc 0 + y = y by algebra))) ;
+Schema corner_square (x y r u v : Scalar) (e : x = r) (e' : y = r) (h : r = u - v) : x * u - y * v = (u - v) * (u - v) :=
+  (eq_trans Scalar (x * u - y * v) (r * u - r * v) ((u - v) * (u - v)) (eq_map2 Scalar Scalar Scalar (a. b. a * u - b * v) x r y r e e')
+    (eq_trans Scalar (r * u - r * v) (r * (u - v)) ((u - v) * (u - v)) (calc r * u - r * v = r * (u - v) by algebra)
+      (eq_map Scalar Scalar (z. z * (u - v)) r (u - v) h))) ;
+# vectors that have the same product with each vector are equal
+Schema separated_equal (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
+    (x : Vec E) (i : W x) (v u : Vec E) (h : (Forall (w : Vec E) -> ((g x) w) v = ((g x) w) u)) : v =_E u :=
+  ((((((snd (snd (fst lc))) x) i) v) u)
+    (fn (w : Vec E) =>
+      (eq_trans Scalar (((g x) v) w) (((g x) w) v) (((g x) u) w) (((((fst (snd (fst lc))) x) i) v) w)
+        (eq_trans Scalar (((g x) w) v) (((g x) w) u) (((g x) u) w) (h w) (((((fst (snd (fst lc))) x) i) w) u))))) ;
+# a curve without covariant acceleration is a geodesic
+Schema geodesic_without_acceleration (E : NormedSpace K) (S : Sets Scalar) (W : Sets (Vec E)) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
+    (c2 : (Pi (x u : Scalar) -> Fun K (fieldNormed K) E)) (pa0 : IsPatch K (fieldNormed K) E S W c c1 c2) (G : ConnectionMap K E) (a b : Scalar)
+    (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> S t))
+    (z : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> (accelerationOf K E G c c1 c2) t =_E 0_E))
+    : IsGeodesic K E W (acceleration K E G) c (fn (t : Scalar) => (c1 t) 1) a b :=
+  (fn (t : Scalar) (i : a < t) (j : t < b) =>
+    (both (W (c t))
+      (Both (HasSlopeAt K E c t ((c1 t) 1)) (HasSlopeAt K E (fn (t : Scalar) => (c1 t) 1) t ((acceleration K E G) (vpair K E E (c t) ((c1 t) 1)))))
+      (((fst (snd pa0)) t) ((ins t) (fst i) (fst j)))
+      (both (HasSlopeAt K E c t ((c1 t) 1)) (HasSlopeAt K E (fn (t : Scalar) => (c1 t) 1) t ((acceleration K E G) (vpair K E E (c t) ((c1 t) 1))))
+        (patch_slope K (fieldNormed K) E S W c c1 c2 pa0 (fn (t : Scalar) => t) t ((ins t) (fst i) (fst j)) 1 (own_slope K t))
+        (slope_value K E (fn (t : Scalar) => (c1 t) 1) t (((c2 t) 1) 1) ((acceleration K E G) (vpair K E E (c t) ((c1 t) 1)))
+          (patch_field_slope K (fieldNormed K) E S W c c1 c2 pa0 (fn (t : Scalar) => t) t ((ins t) (fst i) (fst j)) 1 (own_slope K t) 1)
+          (group_sum_zero (vecs E) (((c2 t) 1) 1)
+            (((G (fst (vpair K E E (c t) ((c1 t) 1)))) (snd (vpair K E E (c t) ((c1 t) 1)))) (snd (vpair K E E (c t) ((c1 t) 1))))
+            ((z t) (fst i) (fst j))))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : NormedSpace K) (E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
+    (O : (Pi (i : Nat) -> Sets (rel (ring K)))) (W : Sets (el (vecs E))) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (i : Nat) (x u : (rel (ring K))) -> Fun K (fieldNormed K) E))
+    (T : (Pi (i : Nat) -> (rel (ring K)))) (m : Nat)
+    (br : BrokenCurve K E O W c c1 c2 T m)
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt)
+    (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uk : UniqueChoice (rel (ring K)) (rel (ring K)))
+    (cr : IsBrokenCritical K H E W g p dt c T m) ;
+open normed_signs K ;
+
+# ---- the second variation field: psi_i is the function of constant slope whose value at the corner T_(i+1) is the jump of g(w, c') ----
+Schema ramps_meet (w : Vec E) (rr : (Pi (i : Nat) -> Scalar)) (e1 : (Forall (i : Nat) (l : IndexBelow i m) -> rr i = (cornerJump K E g c c1 T w) i)) (e2 : rr m = 0) : FieldsMeet K (fn (i : Nat) => (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i))) T m :=
+  (both (Forall (i : Nat) (l : IndexBelow i m) -> (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) (T (succ i)) = (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) (T (succ i)))
+    (Both ((rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) (T zero) = 0) ((rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) (T (succ m)) = 0))
+    (fn (i : Nat) (l : IndexBelow i m) =>
+      (eq_trans Scalar ((rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) (T (succ i))) (rr i) ((rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) (T (succ i)))
+        (ramp_end K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i) (fst (snd ((fst br) i ((below_wider i) m l)))))
+        (eq_sym Scalar ((rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) (T (succ i))) (rr i) (ramp_start K (T (succ i)) (T (succ (succ i))) (rr i) (rr (succ i))))))
+    (both ((rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) (T zero) = 0) ((rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) (T (succ m)) = 0) (ramp_start K (T zero) (T (succ zero)) 0 (rr zero))
+      (eq_trans Scalar ((rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) (T (succ m))) (rr m) 0 (ramp_end K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m) (fst (snd ((fst br) m (below_last m))))) e2))) ;
+Schema ramp_inside (w : Vec E) (rr : (Pi (i : Nat) -> Scalar)) (e1 : (Forall (i : Nat) (l : IndexBelow i m) -> rr i = (cornerJump K E g c c1 T w) i)) (e2 : rr m = 0) (i : Nat) (l : IndexBelow i (succ m)) : IsIntegral K (insideTerm K E g G (c i) (c1 i) (c2 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w) (T i) (T (succ i)) 0 :=
+  (zero_integral K (insideTerm K E g G (c i) (c1 i) (c2 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w) (T i) (T (succ i))
+    (fn (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) =>
+      (eq_trans Scalar ((insideTerm K E g G (c i) (c1 i) (c2 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w) t) ((rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) t * 0) 0 (eq_map Scalar Scalar (z. (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) t * z) (((g ((c i) t)) w) ((accelerationOf K E G (c i) (c1 i) (c2 i)) t)) 0 (pairing_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l t x y))
+        (ring_mul_zero Ring ((rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) t))))) ;
+Schema ramp_slopes_cancel (w : Vec E) (rr : (Pi (i : Nat) -> Scalar)) (e1 : (Forall (i : Nat) (l : IndexBelow i m) -> rr i = (cornerJump K E g c c1 T w) i)) (e2 : rr m = 0) : sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T i) - 0) = 0 :=
+  (slopes_cancel em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr (fn (i : Nat) => (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i))) w
+    (fn (i : Nat) (l : IndexBelow i (succ m)) => (line_smooth K (fieldNormed K) ((putFirst Scalar 0 rr) i - T i * (inv (T (succ i) - T i) * (rr i - (putFirst Scalar 0 rr) i))) (inv (T (succ i) - T i) * (rr i - (putFirst Scalar 0 rr) i)) (O i)))
+    (ramps_meet em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2) (fn (i : Nat) => 0)
+    (fn (i : Nat) (l : IndexBelow i (succ m)) => (ramp_inside em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2 i l))) ;
+Schema corner_sum (w : Vec E) (rr : (Pi (i : Nat) -> Scalar)) (e1 : (Forall (i : Nat) (l : IndexBelow i m) -> rr i = (cornerJump K E g c c1 T w) i)) (e2 : rr m = 0) : sumOver Group m (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))) = 0 :=
+  (only_corners K (endTerm K E g (c m) (c1 m) (rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) w (T (succ m))) (endTerm K E g (c zero) (c1 zero) (rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) w (T zero)) (sumOver Group (succ m) (fn (i : Nat) => 0)) (sumOver Group m (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))))
+    (eq_trans Scalar (endTerm K E g (c m) (c1 m) (rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) w (T (succ m)) - endTerm K E g (c zero) (c1 zero) (rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) w (T zero) - sumOver Group (succ m) (fn (i : Nat) => 0) + sumOver Group m (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))))
+      (sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T i) - 0)) 0
+      (eq_sym Scalar (sumOver Group (succ m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T i) - 0))
+        (endTerm K E g (c m) (c1 m) (rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) w (T (succ m)) - endTerm K E g (c zero) (c1 zero) (rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) w (T zero) - sumOver Group (succ m) (fn (i : Nat) => 0) + sumOver Group m (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))))
+        ((((telescope_sum K m) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T i))) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)))) (fn (i : Nat) => 0)))
+      (ramp_slopes_cancel em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2))
+    (zero_factor K ((rampFrom K (T m) (T (succ m)) ((putFirst Scalar 0 rr) m) (rr m)) (T (succ m))) (((g ((c m) (T (succ m)))) w) (((c1 m) (T (succ m))) 1)) (snd (snd (ramps_meet em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2))))
+    (zero_factor K ((rampFrom K (T zero) (T (succ zero)) ((putFirst Scalar 0 rr) zero) (rr zero)) (T zero)) (((g ((c zero) (T zero))) w) (((c1 zero) (T zero)) 1)) (fst (snd (ramps_meet em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2))))
+    (zero_sums K (succ m))) ;
+Schema corner_squares (w : Vec E) (rr : (Pi (i : Nat) -> Scalar)) (e1 : (Forall (i : Nat) (l : IndexBelow i m) -> rr i = (cornerJump K E g c c1 T w) i)) (e2 : rr m = 0) : sumOver Group m (fn (i : Nat) => (cornerJump K E g c c1 T w) i * (cornerJump K E g c c1 T w) i) = 0 :=
+  (eq_trans Scalar (sumOver Group m (fn (i : Nat) => (cornerJump K E g c c1 T w) i * (cornerJump K E g c c1 T w) i)) (sumOver Group m (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i)))) 0
+    ((((sums_below Group m) (fn (i : Nat) => (cornerJump K E g c c1 T w) i * (cornerJump K E g c c1 T w) i)) (fn (i : Nat) => endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))))
+      (fn (i : Nat) (l : IndexBelow i m) =>
+        (eq_sym Scalar (endTerm K E g (c i) (c1 i) (rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) w (T (succ i)) - endTerm K E g (c (succ i)) (c1 (succ i)) (rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) w (T (succ i))) ((cornerJump K E g c c1 T w) i * (cornerJump K E g c c1 T w) i)
+          (corner_square K ((rampFrom K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i)) (T (succ i))) ((rampFrom K (T (succ i)) (T (succ (succ i))) ((putFirst Scalar 0 rr) (succ i)) (rr (succ i))) (T (succ i))) (rr i) (((g ((c i) (T (succ i)))) w) (((c1 i) (T (succ i))) 1))
+            (((g ((c (succ i)) (T (succ i)))) w) (((c1 (succ i)) (T (succ i))) 1))
+            (ramp_end K (T i) (T (succ i)) ((putFirst Scalar 0 rr) i) (rr i) (fst (snd ((fst br) i ((below_wider i) m l)))))
+            (ramp_start K (T (succ i)) (T (succ (succ i))) (rr i) (rr (succ i))) ((e1 i) l)))))
+    (corner_sum em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr e1 e2)) ;
+Schema jump_zero (w : Vec E) (i : Nat) (l : IndexBelow i m) : (cornerJump K E g c c1 T w) i = 0 :=
+  (exists_elim (rr. x. (fsquare_zero K ((cornerJump K E g c c1 T w) i)
+        ((((snd (((nonneg_terms K m) (fn (i : Nat) => (cornerJump K E g c c1 T w) i * (cornerJump K E g c c1 T w) i)) (fn (i : Nat) (l : IndexBelow i m) => (fsquare_nonneg K ((cornerJump K E g c c1 T w) i)))))
+          (corner_squares em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w rr (fst x) (snd x))) i) l)))
+    ((stops_at K m) (cornerJump K E g c c1 T w))) ;
+Schema no_corners (i : Nat) (l : IndexBelow i m) : ((c1 i) (T (succ i))) 1 =_E ((c1 (succ i)) (T (succ i))) 1 :=
+  (separated_equal K E W g G lc ((c i) (T (succ i)))
+    (((fst (snd (fst ((fst br) i ((below_wider i) m l))))) (T (succ i)))
+      (((snd (snd ((fst br) i ((below_wider i) m l)))) (T (succ i))) (fst (fst (snd ((fst br) i ((below_wider i) m l))))) (fle_refl K (T (succ i)))))
+    (((c1 i) (T (succ i))) 1) (((c1 (succ i)) (T (succ i))) 1)
+    (fn (w : Vec E) =>
+      (eq_trans Scalar (((g ((c i) (T (succ i)))) w) (((c1 i) (T (succ i))) 1)) (((g ((c (succ i)) (T (succ i)))) w) (((c1 (succ i)) (T (succ i))) 1))
+        (((g ((c i) (T (succ i)))) w) (((c1 (succ i)) (T (succ i))) 1))
+        (equal_without_difference K (((g ((c i) (T (succ i)))) w) (((c1 i) (T (succ i))) 1)) (((g ((c (succ i)) (T (succ i)))) w) (((c1 (succ i)) (T (succ i))) 1))
+          (jump_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr w i l))
+        (eq_map (Vec E) Scalar (z. ((g z) w) (((c1 (succ i)) (T (succ i))) 1)) ((c (succ i)) (T (succ i))) ((c i) (T (succ i)))
+          (eq_sym (Vec E) ((c i) (T (succ i))) ((c (succ i)) (T (succ i))) ((snd br) i l)))))) ;
+Schema broken_geodesic_if_critical : Both (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsGeodesic K E W (acceleration K E G) (c i) (fn (t : Scalar) => ((c1 i) t) 1) (T i) (T (succ i)))
+      (Forall (i : Nat) (l : IndexBelow i m) -> ((c1 i) (T (succ i))) 1 =_E ((c1 (succ i)) (T (succ i))) 1) :=
+  (both (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsGeodesic K E W (acceleration K E G) (c i) (fn (t : Scalar) => ((c1 i) t) 1) (T i) (T (succ i)))
+    (Forall (i : Nat) (l : IndexBelow i m) -> ((c1 i) (T (succ i))) 1 =_E ((c1 (succ i)) (T (succ i))) 1)
+    (fn (i : Nat) (l : IndexBelow i (succ m)) =>
+      (geodesic_without_acceleration K E (O i) W (c i) (c1 i) (c2 i) (fst ((fst br) i l)) G (T i) (T (succ i)) (snd (snd ((fst br) i l)))
+        (fn (t : Scalar) (x : T i <= t) (y : t <= T (succ i)) => (piece_acceleration_zero em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr i l t x y))))
+    (fn (i : Nat) (l : IndexBelow i m) => (no_corners em K complete H E hH hE O W c c1 c2 T m br p ds dt gr sigma tau r g G lc hG uc uk cr i l))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- the theorem, with the pairs (s, t) as points of the variations ----
+# If a curve with corners is a critical point of the energy among the curves with corners, then each piece is a geodesic, and the velocity has no jump at the
+# corners.
+# Example: in R^2 with the scalar product, only the segments with constant speed are critical.
+Schema broken_critical_is_geodesic (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (O : (Pi (i : Nat) -> Sets Scalar)) (W : Sets (Vec E)) (c : (Pi (i : Nat) -> Path K E))
+    (c1 : (Pi (i : Nat) -> MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (i : Nat) (x u : Scalar) -> Fun K (fieldNormed K) E))
+    (T : (Pi (i : Nat) -> Scalar)) (m : Nat)
+    (br : BrokenCurve K E O W c c1 c2 T m) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
+    (hG : IsConnectionMap K E W G) (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uk : UniqueChoice Scalar Scalar)
+    (cr : IsBrokenCritical K (normedProduct K (fieldNormed K) (fieldNormed K)) E W g (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) 0 1) c T m)
+    : Both (Forall (i : Nat) (l : IndexBelow i (succ m)) -> IsGeodesic K E W (acceleration K E G) (c i) (fn (t : Scalar) => ((c1 i) t) 1) (T i) (T (succ i)))
+      (Forall (i : Nat) (l : IndexBelow i m) -> ((c1 i) (T (succ i))) 1 =_E ((c1 (succ i)) (T (succ i))) 1) :=
+  (broken_geodesic_if_critical em K complete (normedProduct K (fieldNormed K) (fieldNormed K)) E (finite_like_product K (fieldNormed K) (fieldNormed K) (finite_like_field K) (finite_like_field K)) hE
+    O W c c1 c2 T m br (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1) (pairs_grid K)
+    (firstMap K (fieldNormed K) (fieldNormed K)) (secondMap K (fieldNormed K) (fieldNormed K)) (pairs_read K) g G lc hG uc uk cr) ;
 
 End ;
