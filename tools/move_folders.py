@@ -53,7 +53,7 @@ TOOLS = {
                "library_outlines.py math_entries.py outline_parts.py outline_pdfs.py outline_standalone.py papers_index.py publish_pages.py "
                "render_inputs.py render_proof_constructors.py site_sections.py snapshot.py",
     "reports": "definition_examples.py evidence_register.py library_uses.py long_proofs.py mktd1_source_sizes.py mktd1_statements.ML mktd2_strict_report.ML mktd3_axiom_footprint.ML "
-               "non_defining_axioms.py program_inventory.py repeated_statements.py repetitions.py theorem_lookup.py theorem_size_median.py write_reports.py",
+               "non_defining_axioms.py program_inventory.py repeated_statements.py repetitions.py theorem_lookup.py theorem_size_median.py unused_names.ML unused_names.py write_reports.py",
     "theories": "generate_obt_examples.py mktd3_library_to_obt.py mktd3_theory_export.sh peg.py proofs_in_l.py proved_category.py set_proofs.py "
                 "theory_algebra.py theory_check.py theory_factory.py theory_files.py theory_notation.py view_obt.py",
     "sml": "gen_codec.py gen_proof_passes.py install_cakeml.sh polyml.py run_ml_safe.py run_ml_safe.sh run_odl.ML run_odl.sh run_odl_bytecode.py "
