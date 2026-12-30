@@ -28,10 +28,10 @@
 \sloppy
 \maketitle
 \begin{abstract}
-The rules of CuAgda, the cubical type theory of Cubical Agda, a mode of the proof assistant Agda. They are written after the paper of Vezzosi,
+This article states the rules of CuAgda, the cubical type theory of Cubical Agda, a mode of the proof assistant Agda. They follow the paper of Vezzosi,
 M\"ortberg and Abel \cite{VezzosiMortbergAbel21}, in the version of
-\href{https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf}{the page of M\"ortberg}; a number in brackets, as [3.2], is a section of it.
-The theory file \sitelink{generated/CuAgda.obt}{\code{program/obt/cuagda.obt}} states the rules with the names given here. It is a part of the theory:
+\href{https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf}{the page of M\"ortberg}; a number in brackets, such as [3.2], is a section of it.
+The theory file \sitelink{generated/CuAgda.obt}{\code{program/obt/cuagda.obt}} states the rules with the names given here. The file covers a part of the theory:
 the last section says what is left out. The project has no pedestal for CuAgda, and the authors have not checked this article.
 \end{abstract}
 
@@ -77,7 +77,7 @@ rule of their own.
 \ab{transp}\,A\,1\,a\equiv a\qquad \ab{hcomp}\,[1\mapsto u]\,a\equiv u(1) .
 \]
 Agda checks the condition on $A$ and writes nothing. In the file it is an element $c$ of the type \code{ConstOn}, \code{(ConstOn r A)}, and the term is \code{(transp A r c a)}. There are two kinds of $c$:
-\code{const\_i0}, for $r=0$, where nothing is to check; and \code{const\_join}, for a line $i\mapsto A(r\vee g(i))$, which is $A(1)$ where $r=1$.
+\code{const\_i0}, for $r=0$, where there is nothing to check; and \code{const\_join}, for a line $i\mapsto A(r\vee g(i))$, which is $A(1)$ where $r=1$.
 
 \code{(transport\_line A a)} is $\ab{transp}\,A\,0\,a$: the file states the rules for $r=0$ with it. \code{(to\_end A r a)} goes from $A(r)$ to $A(1)$ along $i\mapsto A(r\vee i)$, \code{back} from $A(1)$ to $A(r)$, and \code{forth} from $A(0)$ to $A(r)$. Composition in a line of types,
 \code{comp}, moves the base and the sides to the end and composes there. Transport computes at the types as follows; $x_j$ is the point of $x:A(1)$ over $j$, and $a_j$ that of $a:A(0)$.
@@ -91,7 +91,7 @@ Agda checks the condition on $A$ and writes nothing. In the file it is an elemen
 \ab{hcomp}_{\Pi x:A.B(x)}\,[r\mapsto u]\,f & \lambda x.\;\ab{hcomp}_{B(x)}\,[r\mapsto i.\,u(i)(x)]\,f(x)
 \end{array}
 \]
-Along $\mathbb N$ and $S^1$, which have no parameters, it is the identity [3.2.3]. Along one and the same type $A$ it is in general not the identity by computing; \code{transport\_constant} is a path between them.
+Along $\mathbb N$ and $S^1$, which have no parameters, it is the identity [3.2.3]. Along a constant line $A$ it in general does not compute to the identity; \code{transport\_constant} is a path between the two.
 
 \section{Types}
 

@@ -52,7 +52,7 @@ statement & meaning \\
 \code{\$f} & gives a variable its typecode: \code{wff ph} \\
 \code{\$e} & a hypothesis \\
 \code{\$d} & two or more variables are disjoint \\
-\code{\$a} & an axiom, also one about syntax, and a definition \\
+\code{\$a} & an axiom, which may be about syntax, or a definition \\
 \code{\$p} & a theorem with its proof \\
 \bottomrule
 \end{tabular}
@@ -112,7 +112,7 @@ The names are the labels of the syntax axioms of \code{set.mm}. The arguments st
 \code{(wal ph x)}. \code{weq} and \code{wel} are abbreviations: $x=y$ is $A=B$ for the classes $x$ and $y$. In \code{set.mm} they are theorems about syntax.
 
 \begin{remark}
-That a text of \code{set.mm} is the text of at most one term means that the grammar is unambiguous. Carneiro \cite[Section 3.3]{Carneiro16} states this for \code{set.mm} and does not give the proof. The file does not depend on it, because it has no
+The grammar of \code{set.mm} is unambiguous if every text is the text of at most one term. Carneiro \cite[Section 3.3]{Carneiro16} states that it is unambiguous and does not give the proof. The file does not depend on this, because it has no
 texts; the comparison of the file with Metamath does (\sitelink{rules/metamath_rules.pdf}{\emph{Rules of Metamath}}).
 \end{remark}
 

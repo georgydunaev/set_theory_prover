@@ -49,7 +49,7 @@ conjunction and the empty context by $\top$.
 
 \newpage
 \section{Class terms act on predicates}
-To see where the terms go, fix the object-level language with free
+Fix the object-level language with free
 variables of sort $\Class$ and take a finite list $X$ of distinct variables
 as an object. A map $\sigma:X\to Y$, for $Y=(y_1,\ldots,y_n)$,
 is a tuple of object-level class terms $(t_1,\ldots,t_n)$ with free
@@ -94,15 +94,15 @@ The entailment preorder uses just the structural rules. The assignment
 semantics above uses the object-level substitution lemma. A quoted variable
 name can occur as literal syntax even when its value in an assignment
 changes. Extending an inverse-image argument through quotation, evaluation
-and $\mathsf{Holds}$ therefore requires the reference paper's restriction R
-on syntax values and its environment-closure hypotheses. The pedestal can
+and $\mathsf{Holds}$ therefore requires restriction R
+on syntax values and the environment-closure hypotheses of \emph{Models of MKTD1A}. The pedestal can
 also refuse a substitution when capture threatens. The categorical argument
 uses fresh binders in mathematical syntax. See \href{https://obeliskproofassistant.github.io/models/mktd1_model.pdf}{\emph{Models of MKTD1A}},
 especially its restriction-R valuation and soundness sections.
 
 \newpage
 \subsection*{Reindexing admissible reflective assignments}
-Fix the admissible model of the MKTD1A reference paper. Keep a common
+Fix the admissible model of \emph{Models of MKTD1A}. Keep a common
 ambient assignment $\rho$ of the ordinary object variables, so that a
 formula tree containing a free object variable has a value when evaluated.
 For a list $U$ of additional syntax slots, write $E_U$ for the pairs
@@ -115,7 +115,7 @@ Consider maps $E_U\to E_V$ which fix $\rho$. As generators take tuples
 of certified code expressions for the slots of $V$ in the environment
 $(\rho,u)$. A slot lookup or an object-level literal of the required
 sort is certified. Lists, conditionals and guarded lets have the
-certificate rules of the reference paper. Such a tuple gives a total
+certificate rules of \emph{Models of MKTD1A}. Such a tuple gives a total
 function on admissible assignments: for a conditional the selected branch
 has the certificate; for a let the first certificate gives an admissible
 extended assignment and the body certificate then applies. These are the

@@ -50,13 +50,13 @@
 \maketitle
 
 \begin{abstract}
-This document presents the set-theoretic semantics of MKTD3: its two-tier cardinal arrangement
-combining an internal Morse--Kelley universe $(V_\kappa,\mathcal P(V_\kappa))$ (interpreting
-$\Set$, $\Class$ and the small universes $\Small n$) with an external sequence of strongly
-inaccessible cardinals $\lambda_0<\lambda_1<\cdots$ above $\kappa$ (interpreting $\LargeType i$),
-its proof-irrelevant interpretation of $\Prop$ and all dependent type and term formers, semantic
-verification of conversion, registered definitions and postulated axioms, and semantic typing
-soundness. The raw term grammar is defined in
+This document presents the set-theoretic semantics of MKTD3. It uses two layers of cardinals. The
+internal Morse--Kelley universe $(V_\kappa,\mathcal P(V_\kappa))$ interprets $\Set$, $\Class$ and the
+small universes $\Small n$. A sequence of strongly inaccessible cardinals
+$\lambda_0<\lambda_1<\cdots$ above $\kappa$ interprets the universes $\LargeType i$. All proofs of a
+proposition have the same value. The document interprets all type and term formers, verifies
+conversion, the registered definitions and the postulated axioms, and proves that the typing rules
+are sound in this semantics. The raw term grammar is defined in
 \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and the typing and conversion rules
 (with syntactic preservation analysis) in
 \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
@@ -74,10 +74,10 @@ rules of \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}} in Z
 layers of inaccessible cardinals:
 \begin{enumerate}[nosep]
 \item \emph{Internal set-and-class domain:} a strongly inaccessible cardinal $\kappa$ such that the
-      strongly inaccessible cardinals below $\kappa$ form an unbounded sequence
-      $\mu_0 < \mu_1 < \cdots < \kappa$. As in $M_\kappa$ of
+      strongly inaccessible cardinals below $\kappa$ are unbounded in $\kappa$. For $n\in\omega$ let
+      $\mu_n$ be the $n$-th of them, so $\mu_0 < \mu_1 < \cdots < \kappa$. As in $M_\kappa$ of
       \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}, sets are elements of $V_\kappa$ and
-      classes are subsets $\mathcal P(V_\kappa)$, equipped with a choice function $c$ on non-empty
+      classes are elements of $\mathcal P(V_\kappa)$. The structure is equipped with a choice function $c$ on non-empty
       subsets of $V_\kappa$.
 \item \emph{External universe hierarchy:} a strictly increasing sequence of strongly inaccessible
       cardinals $\kappa < \lambda_0 < \lambda_1 < \lambda_2 < \cdots$ above $\kappa$. Because
@@ -96,7 +96,7 @@ $\ast=\emptyset$ for the unique proof witness of a true proposition ($1=\{\ast\}
 \llbracket\Set\rrbracket = V_\kappa,\quad
 \llbracket\Class\rrbracket = \mathcal P(V_\kappa),\quad
 \llbracket\Small n\rrbracket = U_n = V_{\mu_n},\quad
-\llbracket\LargeType i\rrbracket = V_{\lambda_i}.
+\llbracket\LargeType i\rrbracket = V_{\lambda_i}
 \]
 (pedestal constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
 \termctor{SmallUniverse} and \termctor{Universe}, in this order).
