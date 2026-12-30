@@ -313,7 +313,7 @@ struct
   fun lookupHead table s = Option.map #2 (List.find (fn (n, _) => n = s) table);
 
   (* [WHY] Defined class operators (CpSymbol) and predicates (TpSymbol) registered by
-     06_definitions.ML, universe_definitions.ML or a .mktd1 definition declaration (#8480). *)
+     06_definitions.ML, a library or a .mktd1 definition declaration (#8480). *)
   val declaredOperators : (string * bool * int) list ref = ref []
   val declaredPredicates : (string * bool * int) list ref = ref []
   fun declareOperator entry =

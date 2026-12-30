@@ -1,4 +1,7 @@
 theory MKTD1A;
+use "mktd1/library/class_definitions.ML";
+use "mktd1/library/pair_projections.ML";
+use "mktd1/library/proper_classes.ML";
 use "mktd1/theories/unordered_pair_members.mktd1";
 use "mktd1/library/dunaev_pair_laws.ML";
 # Tags and the parts of a Dunaev pair, for TaggedElement and DunaevPair of mktd1/library/ordered_pairs.ML.

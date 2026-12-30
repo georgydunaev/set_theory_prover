@@ -26,6 +26,8 @@
   Bound-variable names matter: the pedestal compares formulas syntactically, not up to renaming.
 **)
 use "mktd1/library/class_injections.ML";
+use "mktd1/library/binary_intersection.ML";
+use "mktd1/library/omega_ordinal.ML";
 use "mktd1/theories/class_maps.mktd1";
 use "mktd1/library/ordered_pairs.ML";
 structure OmegaCardinal =

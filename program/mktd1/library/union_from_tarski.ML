@@ -13,9 +13,6 @@
            ==>  u is transitive, so x c= u and every y in x has y c= u
            ==>  U(x) c= u                                       (def_transitive_class, def_class_universe, def_unary_union)
            ==>  U(x) set                                        (HeredityAx)
-  Loaded before
-  mktd1/library/universe_definitions.ML (which uses it for thm_union and the closure of V under union), so it
-  uses only SeqKitBase.
 **)
 use "mktd1/library/seq_kit_base.ML";
 structure UnionFromTarski =

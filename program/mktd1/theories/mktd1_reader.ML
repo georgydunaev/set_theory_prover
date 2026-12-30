@@ -270,15 +270,6 @@ struct
   val lift = SeqKitBase.lift
   val concl = SeqKitBase.concl
 
-  (* [WHY] Library theorems that are SML values, not named in the pedestal: cited by their proof
-     until the .mktd1 file of universe_definitions.ML names them. *)
-  fun valueTheorems () : (string * Thm) list =
-    all_universe_v_kappa_theorems @
-    [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans),
-     ("v_universe_lemma_2_transitive", v_universe_lemma_2_transitive ()),
-     ("thm_not_in_emptyset", thm_not_in_emptyset), ("thm_emptyset_is_ordinal", thm_emptyset_is_ordinal),
-     ("thm_elem_of_ordinal_is_ordinal", thm_elem_of_ordinal_is_ordinal)]
-
   (* pedestal axioms with class-variable parameters, at fresh variables *)
   fun axiom (w : string) : Thm option =
     let open GlobVar
@@ -345,7 +336,7 @@ struct
             SOME (_, th) => SOME th
           | NONE =>
             if List.exists (fn n => n = w) (Thm.named_theorems ()) then SOME (Thm.check (Prf_id (PThm_prf w)))
-            else case List.find (fn (n, _) => n = w) (valueTheorems ()) of
+            else case List.find (fn (n, _) => n = w) (!DefGen.cited) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w
       (* [WHY] the lemmas of class_injections.ML bind generated names, which a text cannot write: a fact forall x. P that a rule wants

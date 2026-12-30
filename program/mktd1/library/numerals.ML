@@ -8,7 +8,6 @@
   [WHY] The tags of mark and of the Dunaev pair are set0, set1, set2. The
   proofs about pairs work with the spelled-out tags; registering these equations as proof forms
   (EqSubst.register_proof_form) lets DefGen.unfold give them, so those proofs are unchanged.
-  Loaded after mktd1/library/eq_subst.ML, before mktd1/library/universe_definitions.ML.
 **)
 use "mktd1/library/eq_subst.ML";
 local

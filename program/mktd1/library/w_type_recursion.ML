@@ -16,6 +16,7 @@
   set: if B(x) is a proper class, no set f lies in Arrow(B(x), X), and the law holds vacuously.
   [WHY] The parameters are fresh variables inside the proof, as in m_type_corecursion.ML.
 **)
+use "mktd1/library/maps_into.ML";
 use "mktd1/library/set_images.ML";
 structure WTypeRecursion =
 struct

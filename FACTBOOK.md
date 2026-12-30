@@ -158,7 +158,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted proof checker | `program/mktd1/pedestal/` (`structure ThmWithPrf :> THM_PEDESTAL`, `Thm` abstract) | `program/mktd3/pedestal/` (its files: section 13) |
-| Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
+| Theorem library | `program/mktd1/library/` (`foundations.ML` loads its libraries; `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
 
 Names: `MKTD1A-theory` / `MKTD3-theory` (the theories), `MKTD1A-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1A-framework` / `MKTD3-framework` (the logical
@@ -548,7 +548,7 @@ context that declares only `False`, so they rest on no assumption.
 ### Canonical hierarchy graph definitions
 
 `def_von_neumann_stage_graph` and `def_set_rank_graph` (in
-`program/mktd1/library/universe_definitions.ML`) define membership by universal
+`program/mktd1/library/stage_and_rank_graphs.ML`) define membership by universal
 quantification over class functions satisfying the respective laws. They do
 not collect those functions as members of a class; global function graphs
 may be proper classes. These impredicative definitions use MK comprehension.

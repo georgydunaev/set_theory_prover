@@ -8,7 +8,7 @@
   operators F(X) = { w : Class | phi(w, X) }) its membership characterisation
   (z in F(X)) <-> ((z set) /\ phi(z, X)) follow one deterministic derivation.
   Before this module every such lemma was assembled by hand (e.g. thm_in_power_iff in
-  universe_definitions.ML Section 11), together with five local copies of
+  power_and_union_members.ML), together with five local copies of
   close_forall_direct and three of iff_intro_ctx.
 
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing
@@ -248,5 +248,10 @@ struct
         then (checked_lemmas := (label, th) :: !checked_lemmas; Thm.name_theorem label th)
         else raise DefGenError ("verify " ^ label ^ ": checker returned a different statement")
       end
+
+    (* Second names under which a .mktd1 file cites a theorem that is a Standard ML value; each library gives those of its own
+       theorems. [WHY] The reader (mktd1_reader.ML) would otherwise have to name the theorems, and every .mktd1 file with it. *)
+    val cited : (string * Thm) list ref = ref []
+    fun cite_as (name: string) (th: Thm) : unit = cited := (name, th) :: !cited
   end
 end;
