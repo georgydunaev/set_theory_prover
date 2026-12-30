@@ -190,13 +190,13 @@ Schema integrand_of_difference (y z : Vec E) (h : Scalar) : (P h) (V y) +_E (-_E
 # the rest n + 1 is minus the integral with the rest n
 Schema dyson_rest_integral (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) (n : Nat) : IsCurveIntegral K E (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t) x)) :=
   (nat_rec (n. IsCurveIntegral K E (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t) x)))
-    (integral_same em K E (duhamelCurve K E P V T t x) (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T zero) t x) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ zero)) t) x))
+    (curve_integral_same em K E (duhamelCurve K E P V T t x) (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T zero) t x) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ zero)) t) x))
       (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (eq_map (Vec E) (Vec E) (z. (P (t - s)) (V z)) ((T s) x) ((T s) x -_E 0_E) (calc (T s) x =_E (T s) x -_E 0_E by algebra)))
       (transport (Vec E) (z. IsCurveIntegral K E (duhamelCurve K E P V T t x) 0 t z) ((P t) x -_E (T t) x) (-_E ((T t) x -_E (0_E +_E (((A zero) t) x))))
         (transport (Vec E) (z. (P t) x -_E (T t) x =_E -_E ((T t) x -_E (0_E +_E z))) ((P t) x) (((A zero) t) x) (eq_sym (Vec E) (((A zero) t) x) ((P t) x) ((fst a) t x))
           (calc (P t) x -_E (T t) x =_E -_E ((T t) x -_E (0_E +_E (P t) x)) by algebra))
         (d t t0 tb x)))
-    (n. h. (integral_same em K E (fn (s : Scalar) => (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) s +_E (-_E ((duhamelCurve K E P V (A n) t x) s))) (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t x) 0 t
+    (n. h. (curve_integral_same em K E (fn (s : Scalar) => (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) s +_E (-_E ((duhamelCurve K E P V (A n) t x) s))) (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t x) 0 t
         (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ (succ n))) t) x))
       (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) =>
         (eq_trans (Vec E) ((duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) s +_E (-_E ((duhamelCurve K E P V (A n) t x) s))) ((P (t - s)) (V (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) s) x +_E (-_E (((A n) s) x))))) ((duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t x) s)
@@ -205,7 +205,7 @@ Schema dyson_rest_integral (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) 
       (transport (Vec E) (z. IsCurveIntegral K E (fn (s : Scalar) => (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) s +_E (-_E ((duhamelCurve K E P V (A n) t x) s))) 0 t z)
         (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t) x) +_E (-_E (-_E (((A (succ n)) t) x)))) (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ (succ n))) t) x))
         (calc -_E ((T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b b0 A a (succ n) t x) +_E (-_E (-_E (((A (succ n)) t) x))) =_E -_E ((T t) x -_E (dysonSum em K E complete P lP sP cP c V lV M M0 v b b0 A a (succ n) t x +_E (((A (succ n)) t) x))) by algebra)
-        (integral_sum em K E (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) (fn (s : Scalar) => -_E ((duhamelCurve K E P V (A n) t x) s)) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t) x)) (-_E (-_E (((A (succ n)) t) x))) h
+        (curve_integral_sum em K E (duhamelCurve K E P V (dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) t x) (fn (s : Scalar) => -_E ((duhamelCurve K E P V (A n) t x) s)) 0 t (-_E (((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T (succ n)) t) x)) (-_E (-_E (((A (succ n)) t) x))) h
           (integral_through em K E (fn (y : Vec E) => -_E y) (minus_linear em K E) 1 (fst (fzero_lt_one K)) (minus_bounded em K E) (duhamelCurve K E P V (A n) t x) 0 t (-_E (((A (succ n)) t) x)) ((snd ((snd a) n)) t t0 tb x)))))) n) ;
 # |T(t) x - (A(0) + ... + A(n - 1))(t) x| <= B |x| (M t)^n/n!
 Schema dyson_error (x : Vec E) (n : Nat) : TermBound em K E complete P lP sP cP c V lV M M0 v b b0 (B * |x|_E) n (fn (s : Scalar) => ((dysonRest em K E complete P lP sP cP c V lV M M0 v b b0 A a T n) s) x) :=
@@ -258,7 +258,7 @@ Schema dyson_term_additive (x y : Vec E) (n : Nat) : (Forall (t : Scalar) (t0 : 
         (curve_integral_unique em K E complete (duhamelCurve K E P V (A n) t (x +_E y)) (fn (s : Scalar) => (duhamelCurve K E P V (A n) t x) s +_E (duhamelCurve K E P V (A n) t y) s) 0 t t0
           (-_E (((A (succ n)) t) (x +_E y))) (-_E (((A (succ n)) t) x) +_E (-_E (((A (succ n)) t) y)))
           ((snd ((snd a) n)) t t0 tb (x +_E y))
-          (integral_sum em K E (duhamelCurve K E P V (A n) t x) (duhamelCurve K E P V (A n) t y) 0 t (-_E (((A (succ n)) t) x)) (-_E (((A (succ n)) t) y)) ((snd ((snd a) n)) t t0 tb x) ((snd ((snd a) n)) t t0 tb y))
+          (curve_integral_sum em K E (duhamelCurve K E P V (A n) t x) (duhamelCurve K E P V (A n) t y) 0 t (-_E (((A (succ n)) t) x)) (-_E (((A (succ n)) t) y)) ((snd ((snd a) n)) t t0 tb x) ((snd ((snd a) n)) t t0 tb y))
           (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) =>
             (eq_trans (Vec E) ((P (t - s)) (V (((A n) s) (x +_E y)))) ((P (t - s)) (V (((A n) s) x +_E ((A n) s) y))) ((P (t - s)) (V (((A n) s) x)) +_E (P (t - s)) (V (((A n) s) y)))
               (eq_map (Vec E) (Vec E) (z. (P (t - s)) (V z)) (((A n) s) (x +_E y)) (((A n) s) x +_E ((A n) s) y) (h s s0 (fle_trans K s t b st tb)))

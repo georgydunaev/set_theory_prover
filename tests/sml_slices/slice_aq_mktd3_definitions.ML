@@ -1,12 +1,6 @@
 (* Definitions of the .mktd3 files (#8485, decision mktd3/definitions): DependentTypeChecker.define refuses each kind
    of wrong definition, and the reader builds both forms. *)
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
-use "program/mktd3/pedestal/dependent_syntax.ML";
-use "program/mktd3/pedestal/dependent_substitution.ML";
-use "program/mktd3/pedestal/dependent_reduction.ML";
-use "program/mktd3/pedestal/dependent_definitions.ML";
-use "program/mktd3/pedestal/dependent_eval.ML";
-use "program/mktd3/pedestal/dependent_typechecker.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^ "/" ^ file;
 use "program/shared/libs/discouraged_usage.ML"; use "program/shared/libs/display_name.ML";
 use (mktd3Path "library" "library_base.ML");

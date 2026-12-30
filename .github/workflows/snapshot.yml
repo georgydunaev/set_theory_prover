@@ -1,0 +1,35 @@
+# The zip file with everything, once a month: tools/snapshot.py says what is in it and why it is attached to a release.
+name: Monthly snapshot
+on:
+  schedule:
+    - cron: "23 4 1 * *"    # the first of each month, 04:23 UTC
+  workflow_dispatch:        # the button "Run workflow" on GitHub
+  push:                     # a change of the snapshot itself is tried at once
+    branches: [main]
+    paths: [tools/snapshot.py, .github/workflows/snapshot.yml]
+permissions:
+  contents: write           # to make the release
+concurrency:
+  group: snapshot
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 tools/snapshot.py obelisk.zip
+      # A second run on the same day replaces the file. All older snapshots stay.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="snapshot-$(date -u +%F)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" obelisk.zip --clobber
+          else
+            unzip -p obelisk.zip '*/README.txt' > notes.txt
+            { echo '```'; cat notes.txt; echo '```'; } > notes.md
+            gh release create "$tag" obelisk.zip --target "$GITHUB_SHA" --latest \
+              --title "Snapshot of $(date -u +%F)" --notes-file notes.md
+          fi

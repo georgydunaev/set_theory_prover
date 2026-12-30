@@ -39,9 +39,9 @@ What each system is: `FACTBOOK.md`.
 | To | Command |
 |---|---|
 | check one file | `./obelisk check FILE` |
-| check what you changed | `python3 tools/changed_checks.py origin/main` |
+| check what you changed; it chooses the checks and says what it left out | `./obelisk check` (`--list`: only say which) |
 | check single theorems of MKTD1A or MKTD3 | `bash tools/check_selected.sh --mktd1 NAME...` or `--mktd3 NAME...` |
-| check a change of a pedestal or library before its merge | `bash tools/verify_pedestals.sh --changed` |
+| check a change of a pedestal or library before its merge; `./obelisk check` does it too, where the gate has a memory | `bash tools/verify_pedestals.sh --changed` |
 | look at the pages of one system | `bash tools/export_site.sh --only SYSTEM` |
 
 They need Poly/ML (`apt-get install -y polyml libpolyml-dev strace`). Run one large Poly/ML job at a time. All other commands: `docs/reference/COMMANDS.md`.
@@ -63,12 +63,13 @@ They need Poly/ML (`apt-get install -y polyml libpolyml-dev strace`). Run one la
 | signs in LaTeX, Unicode and ASCII | `NOTATION.txt` |
 | how formulas and texts are displayed | `docs/want/PRESENTATION_RULES.md` |
 | words, for readers | `docs/reference/glossary.txt` |
-| decisions with their reasons | `docs/decided/decisions.txt` |
+| decisions with their reasons | `docs/decided/decisions.txt`; on the way of working: `docs/decided/how_we_work.md` |
+| **the state of the work**: who does what, open plans, open points | `docs/want/STATE.md` |
 | aims | `GOALS.txt`, in detail `GOALS_DETAILED.txt` |
 | **a new command or tool** | `docs/reference/COMMANDS.md` |
 | tests, the gate, the site run, the remotes | `docs/reference/CHECKS_AND_RUNS.md` |
 | libraries and their `use` lines | `docs/reference/LIBRARIES.md` |
 | boundaries between folders, names of files | `program/README.md` |
 | how one file works inside | the `.dev.md` file beside it |
-| plans | `docs/want/plans/`; self-hosting: `docs/want/SELF_HOSTING_PLAN.md` |
+| plans | open ones in `docs/want/plans/`, finished ones in its folder `archive/`; self-hosting: `docs/want/SELF_HOSTING_PLAN.md` |
 | the ODL bootstrap | `docs/reference/bootstrap/`: `BOOTSTRAP.md` (walkthrough), `BOOTSTRAP_CORRECTNESS.md` (what the pilot claims), `COMPUTATION_CONTRACT.md` (observable computation and failures) |

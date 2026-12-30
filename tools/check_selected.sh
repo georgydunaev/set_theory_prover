@@ -41,14 +41,8 @@ trap 'rm -f "${LOG}"' EXIT
 
 if [ "${MODE}" = --mktd3 ]; then
   (cd "${REPO}" && OBELISK_CHECK_ONLY="${NAMES}" timeout "${TIMEOUT}" poly -q --maxheap 1500 > "${LOG}" 2>&1 <<'EOF'
-use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "program/shared/libs/check_selection.ML";
-use "program/mktd3/pedestal/dependent_syntax.ML";
-use "program/mktd3/pedestal/dependent_substitution.ML";
-use "program/mktd3/pedestal/dependent_reduction.ML";
-use "program/mktd3/pedestal/dependent_definitions.ML";
-use "program/mktd3/pedestal/dependent_eval.ML";
-use "program/mktd3/pedestal/dependent_typechecker.ML";
 mktd3CheckSelection := SOME CheckSelection.wants;
 use "program/mktd3/library/verified_theorems.ML";
 EOF

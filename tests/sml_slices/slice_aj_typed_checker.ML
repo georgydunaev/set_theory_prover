@@ -4,12 +4,7 @@ val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
-use "program/mktd3/pedestal/dependent_syntax.ML";
-use "program/mktd3/pedestal/dependent_substitution.ML";
-use "program/mktd3/pedestal/dependent_reduction.ML";
-use "program/mktd3/pedestal/dependent_definitions.ML";
-use "program/mktd3/pedestal/dependent_eval.ML";
-use "program/mktd3/pedestal/dependent_typechecker.ML";
+use "program/mktd3/pedestal/mktd3_pedestal.ML";
 use "program/mktd3/odl/dependent_computation.ML";
 use "program/mktd3/odl/dependent_lexer.ML";
 use "program/mktd3/odl/dependent_parser.ML";

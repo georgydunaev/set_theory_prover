@@ -719,18 +719,18 @@ open normed_signs K ;
 
 # The set of the T x for x in the set W.
 # Example: for T x = 2 x on R and W = the numbers between 0 and 1, the numbers between 0 and 2.
-abbrevTerm imageOf (E F : NormedSpace K) (T : Fun K E F) (W : Sets (Vec E)) : Sets (Vec F) :=
+abbrevTerm operatorImage (E F : NormedSpace K) (T : Fun K E F) (W : Sets (Vec E)) : Sets (Vec F) :=
   (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (T x =_F y))) ;
 
 # The image of each open set of E is open in F.
 # Example: T x = 2 x; T(x1, x2) = x1 from R^2 to R.
 # Counterexample: T x = (x, 0) from R to R^2; T x = x^2 on R, which takes the numbers with |x| < 1 to those with 0 <= y < 1.
 abbrevFm MapsOpenSets (E F : NormedSpace K) (T : Fun K E F) :=
-  (Forall (W' : Sets (Vec E)) (o : Open (normSpace K E) W') -> Open (normSpace K F) (imageOf K E F T W')) ;
+  (Forall (W' : Sets (Vec E)) (o : Open (normSpace K E) W') -> Open (normSpace K F) (operatorImage K E F T W')) ;
 Schema image_ball (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (D : Scalar)
     (d : SolvedWithin K E F T D) (W : Sets (Vec E)) (e : Scalar) (e0 : 0 < e) (x : Vec E)
-    (h : Within (Vec E) (normBall K E x e) W) (y : Vec F) (g : T x =_F y) : HasNormBall K F (imageOf K E F T W) y :=
-  ((fn (m0 : 0 < half * e) => exists_intro (e. Both (0 < e) (Within (Vec F) (normBall K F y e) (imageOf K E F T W))) (shareOf K D (half * e)) (both (0 < shareOf K D (half * e)) (Within (Vec F) (normBall K F y (shareOf K D (half * e))) (imageOf K E F T W)) (share_pos K D (half * e) (fst d) m0) (fn (z : Vec F) (i : (normBall K F y (shareOf K D (half * e))) z) => exists_elim (u. j. exists_intro (x. Both (W x) (T x =_F z)) (x +_E u) (both (W (x +_E u)) (T (x +_E u) =_F z) ((h (x +_E u)) (fle_lt_trans K (|x +_E u -_E x|_E) (half * e) e (fle_trans K (|x +_E u -_E x|_E) (|u|_E) (half * e) (fle_of_eq K (|x +_E u -_E x|_E) (|u|_E) (norm_eq K E (x +_E u -_E x) u (calc x +_E u +_E (-_E x) =_E u  by algebra))) (fle_trans K (|u|_E) (D * |z -_F y|_F) (half * e) (snd j) (fle_trans K (D * |z -_F y|_F) (shareOf K D (half * e) * D) (half * e) (fle_eq K (D * |z -_F y|_F) (D * |z -_F y|_F) (D * shareOf K D (half * e)) (shareOf K D (half * e) * D) (refl (D * |z -_F y|_F)) (rmul_comm Ring D (shareOf K D (half * e))) (fmul_le K (|z -_F y|_F) (shareOf K D (half * e)) D (fst d) (fst i))) (share_times K D (half * e) (fst d) m0)))) (flt_eq K (gadd Group (gzero Group) (half * e)) (half * e) (half * e + half * e) e (gzero_left Group (half * e)) (fhalf_sum K e) (flt_add K (gzero Group) (half * e) (half * e) m0)))) (calc T (x +_E u) =_F T x +_F T u by ((fst l) x) u =_F y +_F (z -_F y) by eq_map2 (Vec F) (Vec F) (Vec F) (a. b. a +_F b) (T x) y (T u) (z -_F y) g (fst j) =_F z  by algebra))) ((snd d) (z -_F y)))))
+    (h : Within (Vec E) (normBall K E x e) W) (y : Vec F) (g : T x =_F y) : HasNormBall K F (operatorImage K E F T W) y :=
+  ((fn (m0 : 0 < half * e) => exists_intro (e. Both (0 < e) (Within (Vec F) (normBall K F y e) (operatorImage K E F T W))) (shareOf K D (half * e)) (both (0 < shareOf K D (half * e)) (Within (Vec F) (normBall K F y (shareOf K D (half * e))) (operatorImage K E F T W)) (share_pos K D (half * e) (fst d) m0) (fn (z : Vec F) (i : (normBall K F y (shareOf K D (half * e))) z) => exists_elim (u. j. exists_intro (x. Both (W x) (T x =_F z)) (x +_E u) (both (W (x +_E u)) (T (x +_E u) =_F z) ((h (x +_E u)) (fle_lt_trans K (|x +_E u -_E x|_E) (half * e) e (fle_trans K (|x +_E u -_E x|_E) (|u|_E) (half * e) (fle_of_eq K (|x +_E u -_E x|_E) (|u|_E) (norm_eq K E (x +_E u -_E x) u (calc x +_E u +_E (-_E x) =_E u  by algebra))) (fle_trans K (|u|_E) (D * |z -_F y|_F) (half * e) (snd j) (fle_trans K (D * |z -_F y|_F) (shareOf K D (half * e) * D) (half * e) (fle_eq K (D * |z -_F y|_F) (D * |z -_F y|_F) (D * shareOf K D (half * e)) (shareOf K D (half * e) * D) (refl (D * |z -_F y|_F)) (rmul_comm Ring D (shareOf K D (half * e))) (fmul_le K (|z -_F y|_F) (shareOf K D (half * e)) D (fst d) (fst i))) (share_times K D (half * e) (fst d) m0)))) (flt_eq K (gadd Group (gzero Group) (half * e)) (half * e) (half * e + half * e) e (gzero_left Group (half * e)) (fhalf_sum K e) (flt_add K (gzero Group) (half * e) (half * e) m0)))) (calc T (x +_E u) =_F T x +_F T u by ((fst l) x) u =_F y +_F (z -_F y) by eq_map2 (Vec F) (Vec F) (Vec F) (a. b. a +_F b) (T x) y (T u) (z -_F y) g (fst j) =_F z  by algebra))) ((snd d) (z -_F y)))))
     (fhalf_of_pos K e e0)) ;
 
 End ;
@@ -741,7 +741,7 @@ open normed_signs K ;
 Schema open_mapping (complete : SupremumLaw K) (E : NormedSpace K) (A : IsBanach K E) (F : NormedSpace K)
     (B : IsBanach K F) (dc : DependentChoice (NumberedOf (PointPair K E F))) (T : Fun K E F) (l : IsLinear K E F T)
     (b : Bounded K E F T) (o : (Forall (y : Vec F) -> (Exists (x : Vec E) * T x =_F y))) : MapsOpenSets K E F T :=
-  (fn (W' : Sets (Vec E)) (w : Open (normSpace K E) W') (y : Vec F) (i : (imageOf K E F T W') y) =>
+  (fn (W' : Sets (Vec E)) (w : Open (normSpace K E) W') (y : Vec F) (i : (operatorImage K E F T W') y) =>
     (exists_elim
       (D. d. (exists_elim
           (x. j. exists_elim (e. h. image_ball K E F T l D d W' e (fst h) x (snd h) y (snd j)) ((w x) (fst j)))

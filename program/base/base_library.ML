@@ -182,13 +182,21 @@ struct
     fun new_name g =
       if List.exists (fn (h, _) => h = g) (!BaseHilbert.terms) orelse List.exists (fn (h, _) => h = g) (!BaseHilbert.preds)
       then raise BaseHilbert.HILBERT (g ^ ": the name is already used") else ()
+    (* [WHY] A name of the pedestal is no name for a library: with singleton defined again as the union, the theorem that the
+       union of the empty class is empty was shown as {0} = 0 (GitHub #352). The table below gives the abbreviations of the pedestal
+       their surface syntax, so known_term and known_pred must take them. *)
+    fun library_name g =
+      if List.exists (fn (h, _) => h = g) BaseLanguage.functions
+         orelse List.exists (fn a => #name a = g) BaseLanguage.term_abbreviations
+         orelse List.exists (fn a => #name a = g) BaseLanguage.abbreviations
+      then raise BaseHilbert.HILBERT (g ^ ": the name is already used") else ()
     fun known_term g ps b = (new_name g; BaseHilbert.terms := (g, (words ps, b)) :: !BaseHilbert.terms)
     fun known_pred g ps b = (new_name g; BaseHilbert.preds := (g, (words ps, b)) :: !BaseHilbert.preds)
     fun define_term g ps b =
-      (known_term g ps b;
+      (library_name g; known_term g ps b;
        new_terms := !new_terms @ [BaseLanguage.abbreviate_term g (words ps) (BaseHilbert.term_of b)])
     fun define_pred g ps b =
-      (known_pred g ps b;
+      (library_name g; known_pred g ps b;
        new_preds := !new_preds @ [BaseLanguage.abbreviate g (words ps) (BaseHilbert.form_of b)])
 
     (* the pedestal's abbreviations in surface syntax *)

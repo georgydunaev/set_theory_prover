@@ -2,7 +2,7 @@
 #
 #   angle_sum_positive, angle_sum_zero, angle_sum_negative   the sum is larger than pi, pi, or smaller than pi, as kap > 0, kap = 0 or kap < 0
 #
-# The functions cos and sin and the number pi enter through the laws that the proof uses (AngleFunctions).
+# The functions cos and sin and the number pi enter through the laws that the proof uses (AngleFunctions). angle_functions.obt constructs them.
 # Premises: s(a), s(b), s(c) are positive, and for kap < 0 also c(a) and c(c).
 use "trigonometry.obt";
 

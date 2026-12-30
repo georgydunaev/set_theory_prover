@@ -220,7 +220,7 @@ Schema decay_exists (complete : SupremumLaw K) (uc : UniqueChoice (Sigma (t : Sc
     have b : (Forall (t : Scalar) (t0 : 0 <= t) -> |(T t) 1 - 1| <= t * M) by
       (fn (t : Scalar) (t0 : 0 <= t) =>
         (transport Scalar (r. |(T t) 1 - 1| <= t * r) (|M * 1|) M (line_first K M m)
-          ((limit_start K (fieldNormed K) (x. y. (multipleGraph K M) x y) (lineSteps K M) (line_steps_family K M m) T l) t t0 1 (M * 1)
+          ((step_limit_start K (fieldNormed K) (x. y. (multipleGraph K M) x y) (lineSteps K M) (line_steps_family K M m) T l) t t0 1 (M * 1)
             (refl (M * 1)))))
     have c : (Forall (t : Scalar) (t0 : 0 <= t) -> |(T t) 1 - (1 - t * M)| <= t * (t * (M * M))) by
       (fn (t : Scalar) (t0 : 0 <= t) =>

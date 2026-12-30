@@ -1,6 +1,6 @@
 # program/mktds/mktds_partial_truth.ML, mktds_contentual_proofs.ML, mktds_extension_conclusions.ML, mktds_truth_definitions.ML, mktds_extension_sets.ML, mktds_extension_assignments.ML, mktds_extension_term_values.ML, mktds_extension_matching.ML, mktds_extension_sentences.ML, mktds_extension_truth_clauses.ML, mktds_extension_definable_truth.ML
 
-Partial truth definitions for formulas of PA: item 3 of issue #39, plan `docs/want/plans/PLAN_15_PARTIAL_TRUTH.md`. The method, reasoning inside a complete extension h
+Partial truth definitions for formulas of PA: item 3 of issue #39, plan `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`. The method, reasoning inside a complete extension h
 of PA, and its words (point, reading, atom, numeral): `mktds_complete_extensions.ML.dev.md`.
 
 ## Finite sets

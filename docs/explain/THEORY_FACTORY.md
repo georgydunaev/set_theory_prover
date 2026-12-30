@@ -2,7 +2,7 @@
 
 `tools/theory_factory.py` reads a small category, given by objects, arrows and equations or with proofs of its laws, and writes a theory file (`.obt`) whose
 rules hold in the presheaves on that category. Why this works, and what may come later:
-[the plan](../want/plans/PLAN_13_THEORY_FACTORY.md). Examples: `program/obt/categories/`. Theorems and a computation over them:
+[the plan](../want/plans/archive/PLAN_13_THEORY_FACTORY.md). Examples: `program/obt/categories/`. Theorems and a computation over them:
 `examples/obt/triangle.obt`, `examples/obt/symmetry.obt`. The theory of all simplexes is published as the system SimplexTT (`program/obt/simplextt.obt`).
 
 ```sh

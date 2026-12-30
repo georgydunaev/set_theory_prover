@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
@@ -58,6 +59,8 @@ FILES = {
     "type_clash.obt": 'use "left_type.obt";\nuse "right_type.obt";\nThm a : S := r ;\n',
     "axiom.obt": 'use "nat.obt";\nAxm wrong : (Id Nat 0 1) ;\n',
     "uses_axiom.obt": 'use "axiom.obt";\nThm bad : (Id Nat 0 1) := wrong ;\n',
+    "assumes.obt": 'use "nat.obt";\nConst oops oops : (Id Nat 0 1) ; End ;\nThm bad : (Id Nat 0 1) := oops ;\n',
+    "uses_assumed.obt": 'use "assumes.obt";\nThm worse : (Id Nat 0 1) := bad ;\n',
     "program.obt": 'use "nat.obt";\nConst answer answer : Nat ; Computation answer =COMP= (double 3) : Nat ; End ;\n',
 }
 
@@ -112,8 +115,26 @@ class TestTheoryFiles(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli.check_obt(self.path("uses_axiom.obt")), 0)
-        self.assertIn("1 theorem proved, 0 blocks rejected", out.getvalue())
+        self.assertIn("1 theorem proved, 0 blocks rejected, with 1 assumption: 1 axiom (wrong)", out.getvalue())
         self.assertIn("theory: the rules of nat.obt, axiom.obt (axioms: wrong)", out.getvalue())
+
+    def test_the_verdict_names_the_assumed_constants(self):
+        """GitHub #347: a constant without a computation rule is an assumption, also one of a used file."""
+        for name in ("assumes.obt", "uses_assumed.obt"):
+            out, report = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.check_obt(self.path(name)), 0)
+            self.assertIn("with 1 assumption: 1 constant (oops)", out.getvalue().splitlines()[0])
+            self.assertIn("(assumed constants: oops)", out.getvalue().splitlines()[1])
+            with contextlib.redirect_stdout(report):
+                cli.check_obt(self.path(name), as_json=True)
+            self.assertEqual([(a["name"], a["kind"], os.path.basename(a["file"])) for a in json.loads(report.getvalue())["assumptions"]],
+                             [("oops", "constant", "assumes.obt")])
+        # constants that call each other, a constant that a rule mentions below its first symbol, a comment, a string
+        self.assertEqual(theory_files.assumed_constants(
+            'Const f (n : Nat) |- (f n) : Nat ; and g (n : Nat) |- (g n) : Nat ; and h h : Nat ;\n'
+            '  Computation (n : Nat) |- (f n) =COMP= (h n) : Nat ; (x : S) |- (In x g) =COMP= T : prop ; End ;\n'
+            '# Const no no : Nat ; End ;\nThm t : String := "Const no no : Nat ; End ;" ;\nConst k k : Nat ; End ;'), ["h", "k"])
 
     def test_a_used_file_is_checked_once_until_a_text_changes(self):
         checked = []

@@ -1,6 +1,6 @@
 The outlines of the libraries: theories that are built on MKTD3 in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
 "@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
-beginning of its outline; an address in them becomes a link. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
+beginning of its outline; an address in them becomes a link. Below it the page shows the lines "use" for the files of other libraries, taken from the theory files. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
 a last chapter of its library under its own name, so a new file needs no line here to be on the page.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
@@ -122,6 +122,8 @@ analysis/integral_curve | Integral curves
 analysis/linear_equation | Linear equations
 analysis/linear_transport | The transport map of a linear equation
 analysis/product_velocity | The product rule for a time-dependent bilinear map
+analysis/cosine_laws | The number pi and the signs, from the addition formulas
+analysis/cosine_sine | Cosine, sine and the number pi exist
 analysis/integral | The integral of a Lipschitz function
 analysis/integral_schwarz | The Cauchy-Schwarz inequality for integrals
 analysis/chain_distance | The distance defined by lengths of chains
@@ -193,7 +195,6 @@ analysis/normed_space_model | Normed spaces as records
 
 @ FunctionalAnalysis | Functional analysis | functional_analysis
 A library over MKTD3: normed spaces, Hilbert spaces and their bounded operators, after the lecture notes Functional Analysis 1 of S. Beckus and E. Rosenberger (University of Potsdam, Winter Term 2023/24).
-It continues the library of analysis, whose definitions and theorems are not repeated here; their names lead to its outline: https://obeliskproofassistant.github.io/Analysis/outline.html
 The logic is that of MKTD3: https://obeliskproofassistant.github.io/MKTD3/outline.html
 Which statements of the notes are formalised, and which premises they have: https://obeliskproofassistant.github.io/papers/index.html#textbooks
 # The algebra of operators and inner products
@@ -284,10 +285,18 @@ functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator
+functional_analysis/operator_sign | The vectors on which a symmetric operator is at most 0
+functional_analysis/spectral_parts | Families of projections from two operators that commute
+functional_analysis/graph_bound | A symmetric operator on a part of the space whose values are bounded is bounded
+functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
+functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
+functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
+functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
+functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
 functional_analysis/curve_integral | The integral of a curve
 functional_analysis/curve_integral_exists | Continuous curves have an integral
 functional_analysis/continuous_curve | Continuous curves on an interval
@@ -317,7 +326,6 @@ functional_analysis/space_over_model | Spaces over given scalars as records
 
 @ DifferentialGeometry | Differential geometry | differential_geometry
 A library over MKTD3: manifolds, smooth maps, tangent vectors, vector fields and curvature, after the lecture notes Differential Geometry of C. Bär (University of Potsdam, version of July 6, 2023).
-It continues the library of analysis, whose definitions and theorems are not repeated here; their names lead to its outline: https://obeliskproofassistant.github.io/Analysis/outline.html
 The logic is that of MKTD3: https://obeliskproofassistant.github.io/MKTD3/outline.html
 Which statements of the notes are formalised, and which premises they have: https://obeliskproofassistant.github.io/papers/index.html#textbooks
 The chapters on connections and curvature have the algebra of the proofs only: the manifold, the fields and the connection are premises there.
@@ -404,6 +412,13 @@ differential_geometry/curved_sides | The sides of a triangle in a curved space
 differential_geometry/flat_sides | The sides of a triangle in a flat space
 differential_geometry/trigonometry | Trigonometry in spaces of constant curvature
 differential_geometry/angle_sum | The sum of the angles of a triangle
+differential_geometry/angle_functions | The number pi in the sum of the angles
+differential_geometry/parallel_fields | Parallel fields and frames
+differential_geometry/field_variation | The variation of a curve in the direction of a field
+differential_geometry/cosine_smooth | Cosine and sine are smooth
+differential_geometry/short_variation | Variations of a shortest geodesic
+differential_geometry/index_form | The second variation of a shortest geodesic
+differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
 differential_geometry/gauss_lemma | The Gauss lemma
 differential_geometry/increasing | Functions with a slope that is not negative
 differential_geometry/radial_length | Lengths of curves near a point
