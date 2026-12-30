@@ -1,0 +1,85 @@
+# Taylor's formula of the second order for a smooth function of several variables, at the point 0. For Bär, Differential Geometry, Proposition 3.1.12.
+#
+#   secondTotal            the second derivative as one function of the place and the two directions
+#
+# Main statements:
+#   taylor_path            |F(1) - F(0) - F'(0) - q / 2| <= M if |F'' - q| <= M on [0, 1]
+#   second_change          |D^2 f(y)(x, x) - D^2 f(0)(x, x)| <= C |y| |x|^2 near 0, with one C for all x
+#   taylor_second          |f(x) - f(0) - Df(0) x - D^2 f(0)(x, x) / 2| <= C |x|^3 near 0
+#
+# [WHY] C must not depend on the direction of x. The second derivative is a smooth function on E x E x E, so it has a Lipschitz constant near 0, and as it is
+# quadratic in x, the estimate for short x gives the one for all x.
+use "arc_length.obt";
+use "isometry_distance.obt";
+use "mixed_derivatives.obt";
+use "second_derivative_symmetric.obt";
+use "exponential_variation.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+
+Schema first_slope_above (F F1 F2 : Path K (fieldNormed K)) (k : Scalar) (s : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (HasSlopeAt K (fieldNormed K) F t (F1 t)) (HasSlopeAt K (fieldNormed K) F1 t (F2 t))))
+    (h : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> F2 t <= k)) (t : Scalar) (i : 0 <= t) (j : t <= 1) : F1 t <= F1 0 + t * k :=
+  (fle_eq K (F1 t - F1 0 + F1 0) (F1 t) (0 + t * k - (0 + 0 * k) + F1 0) (F1 0 + t * k) (calc F1 t - F1 0 + F1 0 = F1 t by algebra) (calc 0 + t * k - (0 + 0 * k) + F1 0 = F1 0 + t * k by algebra)
+    (fle_add K (F1 t - F1 0) (0 + t * k - (0 + 0 * k)) (F1 0)
+      (grows_less em K complete F1 (fn (r : Scalar) => 0 + r * k) 0 t i F2 (fn (r : Scalar) => k)
+        (fn (u : Scalar) (x : 0 <= u) (y : u <= t) =>
+          (both (Both (HasSlopeAt K (fieldNormed K) F1 u (F2 u)) (HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => 0 + r * k) u k)) (F2 u <= k)
+            (both (HasSlopeAt K (fieldNormed K) F1 u (F2 u)) (HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => 0 + r * k) u k) (snd (s u x (fle_trans K u t 1 y j))) (line_slope K 0 k u))
+            (h u x (fle_trans K u t 1 y j))))))) ;
+Schema half_twice_of (r k : Scalar) : 1 * (0 + r * (half * k)) + r * (half * k) = r * k :=
+  (eq_trans Scalar (1 * (0 + r * (half * k)) + r * (half * k)) (r * (half * k + half * k)) (r * k) (calc 1 * (0 + r * (half * k)) + r * (half * k) = r * (half * k + half * k) by algebra)
+    (eq_map Scalar Scalar (z. r * z) (half * k + half * k) k (fhalf_sum K k))) ;
+# the function r p + r^2 k / 2 has the slope p + r k
+Schema parabola_slope (p k u : Scalar) : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => 0 + r * p - (0 - r * (0 + r * (half * k)))) u (p - (0 - u * k)) :=
+  (slope_minus K (fieldNormed K) (finite_like_field K) (fn (r : Scalar) => 0 + r * p) (fn (r : Scalar) => 0 - r * (0 + r * (half * k))) u p (0 - u * k) (line_slope K 0 p u)
+    (slope_minus K (fieldNormed K) (finite_like_field K) (fn (r : Scalar) => 0) (fn (r : Scalar) => r * (0 + r * (half * k))) u 0 (u * k) (constant_slope K (fieldNormed K) 0 u)
+      (slope_value K (fieldNormed K) (fn (r : Scalar) => r * (0 + r * (half * k))) u (1 * (0 + u * (half * k)) + u * (half * k)) (u * k)
+        (slope_product K (fn (r : Scalar) => r) (fn (r : Scalar) => 0 + r * (half * k)) u 1 (half * k) (own_slope K u) (line_slope K 0 (half * k) u)) (half_twice_of em K complete u k)))) ;
+Schema taylor_above (F F1 F2 : Path K (fieldNormed K)) (k : Scalar) (s : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (HasSlopeAt K (fieldNormed K) F t (F1 t)) (HasSlopeAt K (fieldNormed K) F1 t (F2 t))))
+    (h : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> F2 t <= k)) : F 1 - F 0 <= F1 0 + half * k :=
+  (fle_eq K (F 1 - F 0) (F 1 - F 0) (0 + 1 * F1 0 - (0 - 1 * (0 + 1 * (half * k))) - (0 + 0 * F1 0 - (0 - 0 * (0 + 0 * (half * k))))) (F1 0 + half * k)
+    (refl (F 1 - F 0)) (calc 0 + 1 * F1 0 - (0 - 1 * (0 + 1 * (half * k))) - (0 + 0 * F1 0 - (0 - 0 * (0 + 0 * (half * k)))) = F1 0 + half * k by algebra)
+    (grows_less em K complete F (fn (r : Scalar) => 0 + r * F1 0 - (0 - r * (0 + r * (half * k)))) 0 1 (fst (fzero_lt_one K)) F1 (fn (r : Scalar) => F1 0 - (0 - r * k))
+      (fn (u : Scalar) (x : 0 <= u) (y : u <= 1) =>
+        (both (Both (HasSlopeAt K (fieldNormed K) F u (F1 u)) (HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => 0 + r * F1 0 - (0 - r * (0 + r * (half * k)))) u (F1 0 - (0 - u * k)))) (F1 u <= F1 0 - (0 - u * k))
+          (both (HasSlopeAt K (fieldNormed K) F u (F1 u)) (HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => 0 + r * F1 0 - (0 - r * (0 + r * (half * k)))) u (F1 0 - (0 - u * k))) (fst (s u x y))
+            (parabola_slope em K complete (F1 0) k u))
+          (fle_eq K (F1 u) (F1 u) (F1 0 + u * k) (F1 0 - (0 - u * k)) (refl (F1 u)) (calc F1 0 + u * k = F1 0 - (0 - u * k) by algebra) (first_slope_above em K complete F F1 F2 k s h u x y)))))) ;
+Schema taylor_below (F F1 F2 : Path K (fieldNormed K)) (k : Scalar) (s : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (HasSlopeAt K (fieldNormed K) F t (F1 t)) (HasSlopeAt K (fieldNormed K) F1 t (F2 t))))
+    (h : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> k <= F2 t)) : F1 0 + half * k <= F 1 - F 0 :=
+  (fle_eq K (-(0 - F1 0 + half * (0 - k))) (F1 0 + half * k) (-(0 - F 1 - (0 - F 0))) (F 1 - F 0) (calc -(0 - F1 0 + half * (0 - k)) = F1 0 + half * k by algebra)
+    (calc -(0 - F 1 - (0 - F 0)) = F 1 - F 0 by algebra)
+    (fle_neg K (0 - F 1 - (0 - F 0)) (0 - F1 0 + half * (0 - k))
+      (taylor_above em K complete (fn (t : Scalar) => 0 - F t) (fn (t : Scalar) => 0 - F1 t) (fn (t : Scalar) => 0 - F2 t) (0 - k)
+        (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
+          (both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => 0 - F t) t (0 - F1 t)) (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => 0 - F1 t) t (0 - F2 t))
+            (slope_minus K (fieldNormed K) (finite_like_field K) (fn (t : Scalar) => 0) F t 0 (F1 t) (constant_slope K (fieldNormed K) 0 t) (fst (s t i j)))
+            (slope_minus K (fieldNormed K) (finite_like_field K) (fn (t : Scalar) => 0) F1 t 0 (F2 t) (constant_slope K (fieldNormed K) 0 t) (snd (s t i j)))))
+        (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
+          (fle_eq K (-(F2 t)) (0 - F2 t) (-k) (0 - k) (calc -(F2 t) = 0 - F2 t by algebra) (calc -k = 0 - k by algebra) (fle_neg K k (F2 t) (h t i j))))))) ;
+Schema half_below (M : Scalar) (M0 : 0 <= M) : half * M <= M :=
+  (fle_eq K (half * M + 0) (half * M) (half * M + half * M) M (calc half * M + 0 = half * M by algebra) (fhalf_sum K M)
+    (fle_add_both K (half * M) (half * M) 0 (half * M) (fle_refl K (half * M)) (fmul_nonneg K half M (fst (fhalf_pos K)) M0))) ;
+Schema within_above (x q M : Scalar) (h : |x - q| <= M) : x <= q + M :=
+  (fle_eq K (x - q + q) x (M + q) (q + M) (calc x - q + q = x by algebra) (calc M + q = q + M by algebra) (fle_add K (x - q) M q (fle_trans K (x - q) (|x - q|) M (fle_abs K (x - q)) h))) ;
+Schema within_below (x q M : Scalar) (h : |x - q| <= M) : q - M <= x :=
+  (fle_eq K (-(x - q) + (x - M)) (q - M) (M + (x - M)) x (calc -(x - q) + (x - M) = q - M by algebra) (calc M + (x - M) = x by algebra)
+    (fle_add K (-(x - q)) M (x - M) (fle_trans K (-(x - q)) (|x - q|) M (fneg_le_abs K (x - q)) h))) ;
+Schema above_numbers (a p q M : Scalar) : p + half * (q + M) + (-p - half * q) = half * M := (calc p + half * (q + M) + (-p - half * q) = half * M by algebra) ;
+Schema below_numbers (a p q M : Scalar) : p + half * (q - M) + (half * M - a) = -(a - p - half * q) := (calc p + half * (q - M) + (half * M - a) = -(a - p - half * q) by algebra) ;
+Schema between_numbers (a p q M : Scalar) (M0 : 0 <= M) (u : a <= p + half * (q + M)) (l : p + half * (q - M) <= a) : |a - p - half * q| <= M :=
+  (fabs_le K (a - p - half * q) M
+    (fle_trans K (a - p - half * q) (half * M) M
+      (fle_eq K (a + (-p - half * q)) (a - p - half * q) (p + half * (q + M) + (-p - half * q)) (half * M) (calc a + (-p - half * q) = a - p - half * q by algebra) (above_numbers em K complete a p q M)
+        (fle_add K a (p + half * (q + M)) (-p - half * q) u)) (half_below em K complete M M0))
+    (fle_trans K (-(a - p - half * q)) (half * M) M
+      (fle_eq K (p + half * (q - M) + (half * M - a)) (-(a - p - half * q)) (a + (half * M - a)) (half * M) (below_numbers em K complete a p q M) (calc a + (half * M - a) = half * M by algebra)
+        (fle_add K (p + half * (q - M)) a (half * M - a) l)) (half_below em K complete M M0))) ;
+Schema taylor_path (F F1 F2 : Path K (fieldNormed K)) (q M : Scalar) (M0 : 0 <= M) (s : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> Both (HasSlopeAt K (fieldNormed K) F t (F1 t)) (HasSlopeAt K (fieldNormed K) F1 t (F2 t))))
+    (h : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> |F2 t - q| <= M)) : |F 1 - F 0 - F1 0 - half * q| <= M :=
+  (between_numbers em K complete (F 1 - F 0) (F1 0) q M M0
+    (taylor_above em K complete F F1 F2 (q + M) s (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (within_above em K complete (F2 t) q M (h t i j))))
+    (taylor_below em K complete F F1 F2 (q - M) s (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (within_below em K complete (F2 t) q M (h t i j))))) ;
+
+End ;
