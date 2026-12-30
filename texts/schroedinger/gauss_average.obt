@@ -1,0 +1,74 @@
+# texts/schroedinger/gauss_average.obt
+# The heat semigroup of a group of isometries, from chapter 2 of the author's thesis on Schroedinger operators (#8468). U(y), for y on the line, is a strongly
+# continuous group of linear isometries of a normed space E with a real inner product g; in the thesis U(y) is the translation by y on L^2(R). P_k is the average
+# of the U(y) with the weight e^(-k y^2) / A, where A is the integral of e^(-k y^2):
+#   g(P_k f, h) = the integral of (e^(-k y^2) / A) g(U(y) f, h) dy.
+#
+#   orbit_continuous, orbit_bounded     y -> g(U(y) f, h) is continuous, and at most |f| |h|
+#   gauss_linear, gauss_contraction     P_k is linear and |P_k f| <= |f|
+#   gauss_symmetric                     g(P_k f, h) = g(f, P_k h)
+#   gauss_law                           P_a P_b = P_m with 1/m = 1/a + 1/b
+#
+# [WHY] With k = 1/(4t) this is e^(t D^2) for the generator D of the group, so e^(t f'') for the translations. The number t enters only by 1/m = 1/a + 1/b.
+# Letters: d, bell, I as in bell_product.obt; premises on choice as in heat_law.obt.
+use "averaged_family.obt";
+use "../integration/heat_law.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# U(y) is linear and keeps the norm, U(0) = 1, U(y + z) = U(y) U(z), and U(y) f -> f for y -> 0.
+# Example: on R^2 the rotations by the angle y; on L^2(R) the translations by y.
+# Counterexample: on R, U(y) f = e^y f, which does not keep the norm.
+abbrevFm IsIsometricGroup (U : TimeFamily K E) :=
+  (Both (FamilyLinear K E U)
+    (Both (Forall (f : Vec E) -> (U 0) f =_E f)
+      (Both (Forall (y z : Scalar) (f : Vec E) -> (U (y + z)) f =_E (U y) ((U z) f))
+        (Both (Forall (y : Scalar) (f : Vec E) -> |(U y) f|_E = |f|_E)
+          (Forall (f : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (y : Scalar) (l : |y| < r) -> |(U y) f -_E f|_E < e))))))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema half_of_double (s : Scalar) : half * (s + s) = s :=
+  (eq_trans Scalar (half * (s + s)) (half * s + half * s) s (calc half * (s + s) = half * s + half * s by algebra) (fhalf_sum K s)) ;
+Schema double_cancel (s t : Scalar) (e : s + s = t + t) : s = t :=
+  (eq_trans Scalar s (half * (s + s)) t (eq_sym Scalar (half * (s + s)) s (half_of_double K s)) (eq_trans Scalar (half * (s + s)) (half * (t + t)) t (eq_map Scalar Scalar (z. half * z) (s + s) (t + t) e) (half_of_double K t))) ;
+Schema kept_by_gap (a b s t : Scalar) (e : a + b - (s + s) = a + b - (t + t)) : s = t :=
+  (double_cancel K s t (eq_trans Scalar (s + s) (a + b - (a + b - (s + s))) (t + t) (calc s + s = a + b - (a + b - (s + s)) by algebra)
+    (eq_trans Scalar (a + b - (a + b - (s + s))) (a + b - (a + b - (t + t))) (t + t) (eq_map Scalar Scalar (z. a + b - z) (a + b - (s + s)) (a + b - (t + t)) e) (calc a + b - (a + b - (t + t)) = t + t by algebra)))) ;
+Section (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+let lin := (fst gr) ;
+let start := (fst (snd gr)) ;
+let adds := (fst (snd (snd gr))) ;
+let keeps := (fst (snd (snd (snd gr)))) ;
+let near := (snd (snd (snd (snd gr)))) ;
+Schema moved_gap (y : Scalar) (f h : Vec E) : (U y) (f -_E h) =_E (U y) f -_E (U y) h :=
+  (group_hom_sub (vecs E) (vecs E) (z. (U y) z) (a. b. ((fst (lin y)) a b)) f h) ;
+Schema moved_form (y : Scalar) (f h : Vec E) : g ((U y) f) ((U y) h) = g f h :=
+  (kept_by_gap K (|f|_E * |f|_E) (|h|_E * |h|_E) (g ((U y) f) ((U y) h)) (g f h)
+    (eq_trans Scalar (|f|_E * |f|_E + |h|_E * |h|_E - (g ((U y) f) ((U y) h) + g ((U y) f) ((U y) h))) (|(U y) f -_E (U y) h|_E * |(U y) f -_E (U y) h|_E) (|f|_E * |f|_E + |h|_E * |h|_E - (g f h + g f h))
+      (eq_trans Scalar (|f|_E * |f|_E + |h|_E * |h|_E - (g ((U y) f) ((U y) h) + g ((U y) f) ((U y) h))) (|(U y) f|_E * |(U y) f|_E + |(U y) h|_E * |(U y) h|_E - (g ((U y) f) ((U y) h) + g ((U y) f) ((U y) h))) (|(U y) f -_E (U y) h|_E * |(U y) f -_E (U y) h|_E)
+        (eq_map2 Scalar Scalar Scalar (a. b. a * a + b * b - (g ((U y) f) ((U y) h) + g ((U y) f) ((U y) h))) (|f|_E) (|(U y) f|_E) (|h|_E) (|(U y) h|_E) (eq_sym Scalar (|(U y) f|_E) (|f|_E) (keeps y f)) (eq_sym Scalar (|(U y) h|_E) (|h|_E) (keeps y h)))
+        (form_gap_norm K E (x. y. g x y) ig ((U y) f) ((U y) h)))
+      (eq_trans Scalar (|(U y) f -_E (U y) h|_E * |(U y) f -_E (U y) h|_E) (|f -_E h|_E * |f -_E h|_E) (|f|_E * |f|_E + |h|_E * |h|_E - (g f h + g f h))
+        (eq_map Scalar Scalar (z. z * z) (|(U y) f -_E (U y) h|_E) (|f -_E h|_E)
+          (eq_trans Scalar (|(U y) f -_E (U y) h|_E) (|(U y) (f -_E h)|_E) (|f -_E h|_E) (norm_eq K E ((U y) f -_E (U y) h) ((U y) (f -_E h)) (eq_sym (Vec E) ((U y) (f -_E h)) ((U y) f -_E (U y) h) (moved_gap K E (x. y. g x y) ig U gr y f h))) (keeps y (f -_E h))))
+        (eq_sym Scalar (|f|_E * |f|_E + |h|_E * |h|_E - (g f h + g f h)) (|f -_E h|_E * |f -_E h|_E) (form_gap_norm K E (x. y. g x y) ig f h))))) ;
+Schema moved_back (y : Scalar) (f : Vec E) : (U y) ((U (-y)) f) =_E f :=
+  (eq_trans (Vec E) ((U y) ((U (-y)) f)) ((U (y + (-y))) f) f (eq_sym (Vec E) ((U (y + (-y))) f) ((U y) ((U (-y)) f)) (adds y (-y) f))
+    (eq_trans (Vec E) ((U (y + (-y))) f) ((U 0) f) f (eq_map Scalar (Vec E) (z. (U z) f) (y + (-y)) 0 (group_neg_right Group y)) (start f))) ;
+Schema moved_adjoint (y : Scalar) (f h : Vec E) : g ((U y) f) h = g f ((U (-y)) h) :=
+  (eq_trans Scalar (g ((U y) f) h) (g ((U y) f) ((U y) ((U (-y)) h))) (g f ((U (-y)) h)) (eq_map (Vec E) Scalar (z. g ((U y) f) z) h ((U y) ((U (-y)) h)) (eq_sym (Vec E) ((U y) ((U (-y)) h)) h (moved_back K E (x. y. g x y) ig U gr y h)))
+    (moved_form K E (x. y. g x y) ig U gr y f ((U (-y)) h))) ;
+Schema orbit_bounded (f h : Vec E) (y : Scalar) : |g ((U y) f) h| <= |f|_E * |h|_E :=
+  (fle_eq K (|g ((U y) f) h|) (|g ((U y) f) h|) (|(U y) f|_E * |h|_E) (|f|_E * |h|_E) (refl (|g ((U y) f) h|)) (eq_map Scalar Scalar (z. z * |h|_E) (|(U y) f|_E) (|f|_E) (keeps y f)) (form_abs_below K E (x. y. g x y) ig ((U y) f) h)) ;
+Schema orbit_step (f : Vec E) (a y : Scalar) : |(U y) f -_E (U a) f|_E = |(U (y - a)) f -_E f|_E :=
+  (eq_trans Scalar (|(U y) f -_E (U a) f|_E) (|(U a) ((U (y - a)) f -_E f)|_E) (|(U (y - a)) f -_E f|_E)
+    (norm_eq K E ((U y) f -_E (U a) f) ((U a) ((U (y - a)) f -_E f))
+      (eq_trans (Vec E) ((U y) f -_E (U a) f) ((U a) ((U (y - a)) f) -_E (U a) f) ((U a) ((U (y - a)) f -_E f))
+        (eq_map (Vec E) (Vec E) (z. z -_E (U a) f) ((U y) f) ((U a) ((U (y - a)) f))
+          (eq_trans (Vec E) ((U y) f) ((U (a + (y - a))) f) ((U a) ((U (y - a)) f)) (eq_map Scalar (Vec E) (z. (U z) f) y (a + (y - a)) (calc y = a + (y - a) by algebra)) (adds a (y - a) f)))
+        (eq_sym (Vec E) ((U a) ((U (y - a)) f -_E f)) ((U a) ((U (y - a)) f) -_E (U a) f) (moved_gap K E (x. y. g x y) ig U gr a ((U (y - a)) f) f))))
+    (keeps a ((U (y - a)) f -_E f))) ;
+End ;
+End ;

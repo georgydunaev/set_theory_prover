@@ -50,6 +50,8 @@ Schema form_gap_self (x y : Vec E) : g (x -_E y) (x -_E y) = |x|_E * |x|_E + |y|
     (eq_trans Scalar (g x x - g x y - (g x y - g y y)) (g x x + g y y - (g x y + g x y)) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (gap_square K (g x x) (g y y) (g x y))
       (group_add_eq Group (g x x + g y y) (|x|_E * |x|_E + |y|_E * |y|_E) (-(g x y + g x y)) (-(g x y + g x y))
         (group_add_eq Group (g x x) (|x|_E * |x|_E) (g y y) (|y|_E * |y|_E) (form_self K E (x. y. g x y) ig x) (form_self K E (x. y. g x y) ig y)) (refl (-(g x y + g x y)))))) ;
+Schema form_gap_norm (x y : Vec E) : |x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y) = |x -_E y|_E * |x -_E y|_E :=
+  (eq_trans Scalar (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (g (x -_E y) (x -_E y)) (|x -_E y|_E * |x -_E y|_E) (eq_sym Scalar (g (x -_E y) (x -_E y)) (|x|_E * |x|_E + |y|_E * |y|_E - (g x y + g x y)) (form_gap_self K E (x. y. g x y) ig x y)) (form_self K E (x. y. g x y) ig (x -_E y))) ;
 # 2 g(x, y) <= |x|^2 + |y|^2
 Schema form_twice_below (x y : Vec E) : g x y + g x y <= |x|_E * |x|_E + |y|_E * |y|_E :=
   (fle_of_sub K (g x y + g x y) (|x|_E * |x|_E + |y|_E * |y|_E)
