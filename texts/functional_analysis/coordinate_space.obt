@@ -488,7 +488,7 @@ Schema space_distance_laws : DistanceLaws Reals Vec (spaceDistance E) :=
     (NotNegative Reals Vec (spaceDistance E))
     (QuarterTriangle Reals Vec (spaceDistance E))
     (fn (x y : Vec) => square_nonneg E (vsub E x y))
-    (fn (x y z : Vec) (e : Real) (a : dsq E x y <=_R quarter E e) (b : dsq E y z <=_R quarter E e) =>
+    (fn (x y z : Vec) (e : Real) (a : dsq E x y <=_R quarterReal E e) (b : dsq E y z <=_R quarterReal E e) =>
       dsq_near_trans E x y z e a b)) ;
 
 # NestedComplete and CompleteFor say the same

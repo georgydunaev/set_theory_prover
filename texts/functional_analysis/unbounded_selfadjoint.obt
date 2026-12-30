@@ -36,7 +36,7 @@ open inner_signs E ;
 # G contains the pair (0, 0), and keeps differences and multiples; no x has to have a value.
 # Example: on l^2, G x z = (z = (x1, 2 x2, 3 x3, ...)), whose domain is not all of l^2.
 # Counterexample: G x z = (z = x + a) with a ≠ 0.
-abbrevFm IsLinearGraph (G : Relation E) := Both (G 0 0) (Both (KeepsDifferences E G) (KeepsMultiples E G)) ;
+abbrevFm IsLinearGraph (G : Relation E) := Both (G 0 0) (Both (KeepsDifferences E G) (GraphKeepsMultiples E G)) ;
 
 # Some x' is near x and has a value z' near z; near means that the squared distance is at most e.
 # Example: on R, G x z = (z = 2 x), x = 1, z = 2 + e, with x' = 1 and z' = 2, if e <= 1.
@@ -111,12 +111,12 @@ Schema one_acts (x y : Vec) : complex 1_R *_C inner x y =_C inner x y :=
 
 Schema adjoint_graph_linear (G : Relation E) : IsLinearGraph E (AdjointGraph E G) :=
   (both ((AdjointGraph E G) 0 0)
-    (Both (KeepsDifferences E (AdjointGraph E G)) (KeepsMultiples E (AdjointGraph E G)))
+    (Both (KeepsDifferences E (AdjointGraph E G)) (GraphKeepsMultiples E (AdjointGraph E G)))
     (fn (x z : Vec) (g : G x z) =>
       (calc inner 0 z
         =_C 0_C        by inner_zero_left E z
         =_C inner 0 x  by sym inner_zero_left E x))
-    (both (KeepsDifferences E (AdjointGraph E G)) (KeepsMultiples E (AdjointGraph E G))
+    (both (KeepsDifferences E (AdjointGraph E G)) (GraphKeepsMultiples E (AdjointGraph E G))
       (fn (w w' v v' : Vec) (a : (AdjointGraph E G) w v) (b : (AdjointGraph E G) w' v') (x z : Vec) (g : G x z) =>
         (calc inner (vsub E w w') z
           =_C inner w z -_C inner w' z  by inner_sub_left E w w' z
@@ -145,20 +145,20 @@ Schema adjoint_defect_small (G : Relation E) (x z : Vec) (g : G x z) (w v : Vec)
     (h : (Forall (e : Real) (p : pos E e) -> PairNear E (AdjointGraph E G) w v e)) (e : Real) (p : pos E e)
     : sqabs (inner w z -_C inner v x) <=_R e :=
   proof
-    obtain d where d0 : pos E d and d1 : d <=_R 1_R and k : d *_R (sqnorm z +_R sqnorm x) <=_R quarter E e
-      by (small_factor Reals (sqnorm z +_R sqnorm x) (quarter E e)
+    obtain d where d0 : pos E d and d1 : d <=_R 1_R and k : d *_R (sqnorm z +_R sqnorm x) <=_R quarterReal E e
+      by (small_factor Reals (sqnorm z +_R sqnorm x) (quarterReal E e)
         (fadd_nonneg Reals (sqnorm z) (sqnorm x) (square_nonneg E z) (square_nonneg E x))
         (fquarter_pos Reals e p))
     obtain w' where h' : (Exists (v' : Vec) * Both ((AdjointGraph E G) w' v') (Both (dsq E w' w <=_R d) (dsq E v' v <=_R d)))
       by h d d0
     obtain v' where a : (AdjointGraph E G) w' v' and m : dsq E w' w <=_R d and n : dsq E v' v <=_R d by h'
-    have kz : d *_R sqnorm z <=_R quarter E e
-      by (fle_trans Reals (d *_R sqnorm z) (d *_R (sqnorm z +_R sqnorm x)) (quarter E e)
+    have kz : d *_R sqnorm z <=_R quarterReal E e
+      by (fle_trans Reals (d *_R sqnorm z) (d *_R (sqnorm z +_R sqnorm x)) (quarterReal E e)
         (fmul_le Reals (sqnorm z) (sqnorm z +_R sqnorm x) d (fst d0)
           (fle_add_nonneg Reals (sqnorm z) (sqnorm x) (square_nonneg E x)))
         k)
-    have kx : d *_R sqnorm x <=_R quarter E e
-      by (fle_trans Reals (d *_R sqnorm x) (d *_R (sqnorm z +_R sqnorm x)) (quarter E e)
+    have kx : d *_R sqnorm x <=_R quarterReal E e
+      by (fle_trans Reals (d *_R sqnorm x) (d *_R (sqnorm z +_R sqnorm x)) (quarterReal E e)
         (fmul_le Reals (sqnorm x) (sqnorm z +_R sqnorm x) d (fst d0)
           (fle_eq Reals (sqnorm x) (sqnorm x) (sqnorm x +_R sqnorm z) (sqnorm z +_R sqnorm x) (refl (sqnorm x))
             (gcomm R (sqnorm x) (sqnorm z))
@@ -176,10 +176,10 @@ Schema adjoint_defect_small (G : Relation E) (x z : Vec) (g : G x z) (w v : Vec)
           (eq_sym Complex (inner w z -_C inner v x) (inner (vsub E w w') z +_C inner (vsub E v' v) x)
             (adjoint_defect E w v w' v' x z (a x z g)))
           (modulus_of_sum_le E (inner (vsub E w w') z) (inner (vsub E v' v) x)))
-        (product_estimate E (vsub E w w') z d (sqnorm z) (quarter E e) (dsq_near_flip E w' w d m)
+        (product_estimate E (vsub E w w') z d (sqnorm z) (quarterReal E e) (dsq_near_flip E w' w d m)
           (fle_refl Reals (sqnorm z))
           kz)
-        (product_estimate E (vsub E v' v) x d (sqnorm x) (quarter E e) n (fle_refl Reals (sqnorm x)) kx))
+        (product_estimate E (vsub E v' v) x d (sqnorm x) (quarterReal E e) n (fle_refl Reals (sqnorm x)) kx))
   qed ;
 
 # |<w, z> - <v, x>|^2 = 0 gives <w, z> = <v, x>
@@ -252,9 +252,9 @@ Schema closed_of_same (G H : Relation E) (i : (Forall (x z : Vec) (g : G x z) ->
             (h e p)))))) ;
 
 Schema selfadjoint_graph_linear (G : Relation E) (t : SelfAdjointGraph E G) : IsLinearGraph E G :=
-  (both (G 0 0) (Both (KeepsDifferences E G) (KeepsMultiples E G))
+  (both (G 0 0) (Both (KeepsDifferences E G) (GraphKeepsMultiples E G))
     ((snd t) 0 0 (fst (adjoint_graph_linear E G)))
-    (both (KeepsDifferences E G) (KeepsMultiples E G)
+    (both (KeepsDifferences E G) (GraphKeepsMultiples E G)
       (fn (x x' z z' : Vec) (a : G x z) (b : G x' z') =>
         ((snd t) (vsub E x x') (vsub E z z')
           ((fst (snd (adjoint_graph_linear E G))) x x' z z' ((fst t) x z a) ((fst t) x' z' b))))
@@ -275,7 +275,7 @@ Schema symmetric_value_real (G : Relation E) (y : SymmetricGraph E G) (x z : Vec
 
 # |Im s| |x| <= |(s - T) x|, squared
 Schema symmetric_shift_bound (G : Relation E) (y : SymmetricGraph E G) (s : Complex) (x z : Vec) (g : G x z)
-    : quarter E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm (vsub E (s x) z) :=
+    : quarterReal E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm (vsub E (s x) z) :=
   vector_shift_bound E s x z (symmetric_value_real E G y x z g) ;
 
 End ;
@@ -296,7 +296,7 @@ Schema shifted_differences (G : Relation E) (l : IsLinearGraph E G) (s : Complex
         = vsub E (s \Scaling vsub E x x') (vsub E w w')  by sym scale_difference_of_vectors E s x x')
       ((fst (snd l)) x x' (vsub E (s x) w) (vsub E (s x') w') a b))) ;
 
-Schema shifted_multiples (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : KeepsMultiples E (ShiftedGraph E G s) :=
+Schema shifted_multiples (G : Relation E) (l : IsLinearGraph E G) (s : Complex) : GraphKeepsMultiples E (ShiftedGraph E G s) :=
   (fn (c : Complex) (x w : Vec) (a : (ShiftedGraph E G s) x w) =>
     (relation_same_value E G (c x) (c \Scaling vsub E (s x) w) (vsub E (s (c x)) (c w))
       (calc c \Scaling vsub E (s x) w
@@ -341,14 +341,14 @@ Schema shifted_values_subspace (G : Relation E) (l : IsLinearGraph E G) (s : Com
 
 # m |x|^2 <= |s x - T x|^2 with m = |s - conj(s)|^2 / 4
 Schema shifted_values_large (G : Relation E) (y : SymmetricGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
-    : ValuesLarge E (ShiftedGraph E G s) (quarter E (imaginarySquare E s)) :=
-  (both (pos E (quarter E (imaginarySquare E s)))
+    : ValuesLarge E (ShiftedGraph E G s) (quarterReal E (imaginarySquare E s)) :=
+  (both (pos E (quarterReal E (imaginarySquare E s)))
     (Forall (x w : Vec) (a : (ShiftedGraph E G s) x w) ->
-      quarter E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm w)
+      quarterReal E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm w)
     (fquarter_pos Reals (imaginarySquare E s)
       (fpos_of_nonneg Reals (imaginarySquare E s) (modulus_nonneg E (s -_C conj s)) n))
     (fn (x w : Vec) (a : (ShiftedGraph E G s) x w) =>
-      (transport Vec (u. quarter E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm u)
+      (transport Vec (u. quarterReal E (imaginarySquare E s) *_R sqnorm x <=_R sqnorm u)
         (vsub E (s x) (vsub E (s x) w))
         w
         (calc s x - (s x - w) = w by algebra)
@@ -391,12 +391,12 @@ Schema pair_near (G : Relation E) (x z : Vec) (e : Real) (x' z' : Vec) (g : G x'
 
 # if x' is near x and w' near y, then s x' - w' is near s x - y
 Schema shifted_pair_from (G : Relation E) (s : Complex) (x y : Vec) (e : Real) (d : Real) (d0 : 0_R <=_R d)
-    (k : d *_R (sqabs s +_R 1_R) <=_R quarter E e) (x' w' : Vec) (m : dsq E x' x <=_R d)
-    (g : (ShiftedGraph E G s) x' w') (n : dsq E w' y <=_R quarter E e) : PairNear E G x (vsub E (s x) y) e :=
+    (k : d *_R (sqabs s +_R 1_R) <=_R quarterReal E e) (x' w' : Vec) (m : dsq E x' x <=_R d)
+    (g : (ShiftedGraph E G s) x' w') (n : dsq E w' y <=_R quarterReal E e) : PairNear E G x (vsub E (s x) y) e :=
   (pair_near E G x (vsub E (s x) y) e x' (vsub E (s x') w') g
     (fle_trans Reals (dsq E x' x) d e m (small_number Reals d (sqabs s) e d0 (modulus_nonneg E s) k))
     (difference_near E (s x) y (s x') w' e
-      (multiple_near E s x x' d (quarter E e) m (small_product Reals d (sqabs s) (quarter E e) d0 k))
+      (multiple_near E s x x' d (quarterReal E e) m (small_product Reals d (sqabs s) (quarterReal E e) d0 k))
       n)) ;
 
 Schema shifted_pair_near (G : Relation E) (s : Complex) (x y : Vec)
@@ -407,8 +407,8 @@ Schema shifted_pair_near (G : Relation E) (s : Complex) (x y : Vec)
         (x'. b. (exists_elim
             (w'. i. shifted_pair_from E G s x y e d (fst (fst a)) (snd (snd a)) x' w' (snd b) (fst i) (snd i))
             (fst b)))
-        (c (quarter E e) (fquarter_pos Reals e p) d (fst a))))
-    (small_factor Reals (sqabs s +_R 1_R) (quarter E e)
+        (c (quarterReal E e) (fquarter_pos Reals e p) d (fst a))))
+    (small_factor Reals (sqabs s +_R 1_R) (quarterReal E e)
       (fadd_nonneg Reals (sqabs s) 1_R (modulus_nonneg E s) (fst (fzero_lt_one Reals)))
       (fquarter_pos Reals e p))) ;
 
@@ -427,7 +427,7 @@ Schema shifted_values_closed (c0 : NestedComplete E) (G : Relation E) (l : IsLin
           (both (Nested E (ValueNear E (ShiftedGraph E G s) v)) (SmallMembers E (ValueNear E (ShiftedGraph E G s) v))
             (value_near_nested E (ShiftedGraph E G s) v)
             (differences_near_small E (ShiftedGraph E G s) (shifted_differences E G l s)
-              (quarter E (imaginarySquare E s))
+              (quarterReal E (imaginarySquare E s))
               (shifted_values_large E G y s n)
               v)))))) ;
 
@@ -493,13 +493,13 @@ abbrevFm IsShiftInverse (G : Relation E) (s : Complex) (d : Real) (S : Operator 
     (Both
       (Forall (w : Vec) -> G (S w) (vsub E (s \Scaling S w) w))
       (Forall (x z : Vec) (g : G x z) -> S (vsub E (s x) z) = x))
-    (Both (IsLinear E S) (OperatorBoundedBy E S d))) ;
+    (Both (IsLinearOperator E S) (OperatorBoundedBy E S d))) ;
 
 # two vectors with the same value of s - T are equal
 Schema shifted_one (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (x x' w : Vec)
     (a : (ShiftedGraph E G s) x w) (b : (ShiftedGraph E G s) x' w) : x = x' :=
-  (differences_injective E (ShiftedGraph E G s) (shifted_differences E G l s) (quarter E (imaginarySquare E s))
+  (differences_injective E (ShiftedGraph E G s) (shifted_differences E G l s) (quarterReal E (imaginarySquare E s))
     (shifted_values_large E G y s n)
     x
     x'
@@ -533,27 +533,27 @@ Schema shift_inverse_scales (G : Relation E) (l : IsLinearGraph E G) (y : Symmet
 
 Schema shift_inverse_bounded (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
-    : OperatorBoundedBy E S (finv Reals (quarter E (imaginarySquare E s))) :=
-  (both (0_R <=_R finv Reals (quarter E (imaginarySquare E s)))
-    (Forall (w : Vec) -> sqnorm (S w) <=_R finv Reals (quarter E (imaginarySquare E s)) *_R sqnorm w)
-    (fst (finv_pos Reals (quarter E (imaginarySquare E s)) (fst (shifted_values_large E G y s n))))
+    : OperatorBoundedBy E S (finv Reals (quarterReal E (imaginarySquare E s))) :=
+  (both (0_R <=_R finv Reals (quarterReal E (imaginarySquare E s)))
+    (Forall (w : Vec) -> sqnorm (S w) <=_R finv Reals (quarterReal E (imaginarySquare E s)) *_R sqnorm w)
+    (fst (finv_pos Reals (quarterReal E (imaginarySquare E s)) (fst (shifted_values_large E G y s n))))
     (fn (w : Vec) =>
-      (divide_bound Reals (quarter E (imaginarySquare E s)) (sqnorm (S w)) (sqnorm w)
+      (divide_bound Reals (quarterReal E (imaginarySquare E s)) (sqnorm (S w)) (sqnorm w)
         (fst (shifted_values_large E G y s n))
         ((snd (shifted_values_large E G y s n)) (S w) w (r w))))) ;
 
 Schema shift_inverse_from_values (G : Relation E) (l : IsLinearGraph E G) (y : SymmetricGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (S : Operator E) (r : (Forall (w : Vec) -> (ShiftedGraph E G s) (S w) w))
-    : IsShiftInverse E G s (finv Reals (quarter E (imaginarySquare E s))) S :=
+    : IsShiftInverse E G s (finv Reals (quarterReal E (imaginarySquare E s))) S :=
   (both
     (Both (Forall (w : Vec) -> G (S w) (vsub E (s \Scaling S w) w))
       (Forall (x z : Vec) (g : G x z) -> S (vsub E (s x) z) = x))
-    (Both (IsLinear E S) (OperatorBoundedBy E S (finv Reals (quarter E (imaginarySquare E s)))))
+    (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals (quarterReal E (imaginarySquare E s)))))
     (both (Forall (w : Vec) -> G (S w) (vsub E (s \Scaling S w) w))
       (Forall (x z : Vec) (g : G x z) -> S (vsub E (s x) z) = x)
       r
       (fn (x z : Vec) (g : G x z) => shift_inverse_left E G l y s n S r x z g))
-    (both (IsLinear E S) (OperatorBoundedBy E S (finv Reals (quarter E (imaginarySquare E s))))
+    (both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals (quarterReal E (imaginarySquare E s))))
       (pair (a. Homogeneous (vectors E) C (scale_of E) S)
         (fn (w w' : Vec) => shift_inverse_adds E G l y s n S r w w')
         (fn (c : Complex) (w : Vec) => shift_inverse_scales E G l y s n S r c w))
@@ -567,10 +567,10 @@ open inner_signs E ;
 # So each s with Im s not 0 is in the resolvent set of a self-adjoint operator, and |(s - T)^(-1)| <= 1/|Im s|.
 Schema selfadjoint_shift_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (G : Relation E)
     (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
-    : (Exists (S : Operator E) * IsShiftInverse E G s (finv Reals (quarter E (imaginarySquare E s))) S) :=
+    : (Exists (S : Operator E) * IsShiftInverse E G s (finv Reals (quarterReal E (imaginarySquare E s))) S) :=
   (exists_elim
     (S. r. (exists_intro
-        (S. IsShiftInverse E G s (finv Reals (quarter E (imaginarySquare E s))) S)
+        (S. IsShiftInverse E G s (finv Reals (quarterReal E (imaginarySquare E s))) S)
         S
         (shift_inverse_from_values E G (selfadjoint_graph_linear E G t) (fst t) s n S r)))
     ((uc (fn (w x : Vec) => (ShiftedGraph E G s) x w))
@@ -585,7 +585,7 @@ Schema selfadjoint_shift_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E
                 (fn (r : Vec) (b : (ShiftedGraph E G s) r w) =>
                   (differences_injective E (ShiftedGraph E G s)
                     (shifted_differences E G (selfadjoint_graph_linear E G t) s)
-                    (quarter E (imaginarySquare E s))
+                    (quarterReal E (imaginarySquare E s))
                     (shifted_values_large E G (fst t) s n)
                     r
                     x

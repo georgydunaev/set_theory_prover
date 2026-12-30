@@ -168,6 +168,16 @@ integration/measurable_products | Products of measurable functions
 integration/square_integrable | Square-integrable functions
 integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
 integration/l2_dense | Simple functions are dense in the square-integrable ones
+integration/bounded_multiplier | Products with a bounded function
+integration/pulled_functions | Square-integrable functions after translations and reflections
+integration/complex_integral | The integral of complex functions
+integration/l2_space | Square-integrable complex functions and their inner product
+integration/l2_limits | The theorem of Riesz and Fischer for complex functions
+integration/l2_classes | The space L^2 of classes
+integration/l2_hilbert | L^2 is a Hilbert space
+integration/l2_multiplier | Multiplication by a bounded function on L^2
+integration/l2_pulled | Unitary operators from maps that keep integrals
+integration/l2_power_space | L^2(K^n) for complex and real functions
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -271,6 +281,11 @@ functional_analysis/class_group | The group of the classes
 functional_analysis/semi_inner_space | Inner products up to an equivalence
 functional_analysis/class_space | The inner product space of the classes
 functional_analysis/class_space_complete | Completeness of the space of the classes
+functional_analysis/space_of_classes | The space of the classes, described by equations
+functional_analysis/hilbert_of_classes | A Hilbert space of classes
+functional_analysis/semi_inner_operator | Operators from maps of the elements
+functional_analysis/class_operator | Operators on the space of the classes
+functional_analysis/vector_map_exists | Such operators exist
 functional_analysis/semi_inner_example | Every inner product space has these laws
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
