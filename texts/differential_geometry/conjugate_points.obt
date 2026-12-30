@@ -9,7 +9,7 @@
 # has Y(a) = 0 by the cross term, so Y = 0. Then every vector is a value J(b), since a linear functional that vanishes where a form does comes from
 # a vector (reaches_power in metric_inverse.obt).
 # The curve c need not be a geodesic here.
-# The exponential map (3.4.12 to 3.4.14) and its link to conjugate points: exponential_jacobi.obt. Not proved: Examples 3.4.17 and 3.4.19.
+# The exponential map (3.4.12 to 3.4.14) and its link to conjugate points: exponential_jacobi.obt. Examples 3.4.17 and 3.4.19: conjugate_curvature.obt.
 # Premises: excluded middle, the supremum law, and for the existence unique choice.
 use "jacobi_fields.obt";
 use "ricci.obt";
