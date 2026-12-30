@@ -1,0 +1,43 @@
+theory MKTD1A;
+use "mktd1/theories/function_types.mktd1";
+# WType(F) is the least class that contains (a, f) for each label a in Dom(F) and each f from F(a) into the class.
+section "W-types";
+
+definition def_w_closed (F X) : WClosed(F, X) <--> (forall r s. r in Dom(F) /\ s in Arrow(F(r), X) --> (r, s) in X);
+definition def_w_type (F) : WType(F) = {w | forall X. WClosed(F, X) --> w in X};
+
+lemma lem_w_induction : forall F P. WClosed(F, P) --> WType(F) c= P
+proof
+  take F P; assume c; parts;
+  part; take w; assume m; show by use (andE2 (fwd (elem def_w_type [F] [w]) m)) [P] c; qed;
+qed;
+
+lemma lem_w_intro : forall F a f. a in Dom(F) /\ f in Arrow(F(a), WType(F)) --> (a, f) in WType(F)
+proof
+  take F a f; assume h;
+  have t : forall X. WClosed(F, X) --> (a, f) in X proof
+    take X; assume c;
+    note i = subE (thm_function_space_monotone [F(a), WType(F), X] (lem_w_induction [F, X] c)) (andE2 h);
+    show by use (fwd (unfold def_w_closed [F, X]) c) [a, f] (andI (andE1 h) i);
+  qed;
+  show by bwd (elem def_w_type [F] [(a, f)]) (andI (lem_dunaev_pair_set [a, f] (andI (in_set (andE1 h)) (in_set (andE2 h)))) t);
+qed;
+
+# The trees of the form (a, f) with f into WType(F) are closed under the formation of trees.
+abbrevTerm Made := {w | exists a f. w = (a, f) /\ (a in Dom(F) /\ f in Arrow(F(a), WType(F)))};
+lemma lem_w_inversion : forall F w. w in WType(F) --> (exists a f. w = (a, f) /\ (a in Dom(F) /\ f in Arrow(F(a), WType(F))))
+proof
+  take F w; assume m;
+  have s : forall z. z in Made --> z in WType(F) proof
+    take z; assume n;
+    obtain a f where q : z = (a, f) /\ (a in Dom(F) /\ f in Arrow(F(a), WType(F))) by andE2 (fwd (compr [Made] [z]) n);
+    show by rewrite [andE1 q] (lem_w_intro [F, a, f] (andE2 q));
+  qed;
+  have t : forall r s. r in Dom(F) /\ s in Arrow(F(r), Made) --> (r, s) in Made proof
+    take r s; assume h;
+    note i = subE (thm_function_space_monotone [F(r), Made, WType(F)] (subI s)) (andE2 h);
+    note p = lem_dunaev_pair_set [r, s] (andI (in_set (andE1 h)) (in_set i));
+    show by bwd (compr [Made] [(r, s)]) (andI p (exI [r] (exI [s] (andI (refl [(r, s)]) (andI (andE1 h) i)))));
+  qed;
+  show by andE2 (fwd (compr [Made] [w]) (subE (lem_w_induction [F, Made] (bwd (unfold def_w_closed [F, Made]) t)) m));
+qed;

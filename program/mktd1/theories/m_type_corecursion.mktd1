@@ -119,23 +119,22 @@ proof
 qed;
 
 # The states Y reached from x and the words K over their letters are sets, by two uses of lem_closed_set.
-abbrevTerm Letters := {w | exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ (w = (v, c) /\ c in F(v)))};
+abbrevTerm Letters := {w | exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ (w = (v, c) /\ c in (F)(v)))};
 abbrevTerm Longer (q) := {w | exists v c. v in Letters /\ (c in {q} /\ w = (v, c))};
-abbrevFm Closed2 (Y K) := forall y b. y in Y --> b in F(a(y)) --> (s(y))(b) in Y /\ (forall q. q in K --> ((a(y), b), q) in K);
-lemma lem_m_words_set : forall F X a s x. F set-valued --> Coalgebra(F, X, a, s) --> x in X --> (exists Y K. (x in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set))))
+abbrevFm Closed2 (Y K) := forall y b. y in Y --> b in (F)((a)(y)) --> ((s)(y))(b) in Y /\ (forall q. q in K --> (((a)(y), b), q) in K);
+rule m_words_set [F X a s x] (v : F set-valued) (h : Coalgebra(F, X, a, s)) (k : x in X) : exists Y K. (x in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set)))
 proof
-  take F X a s x; assume v h k;
-  have f : forall y. y in X --> F(a(y)) set proof
-    take y; assume m; show by use (fwd (unfold def_is_set_valued [F]) v) [a(y)] (andE1 (h [y] m)); qed;
-  have n : forall y. y in X --> (s(y))[F(a(y))] set proof
-    take y; assume m; show by thm_set_image [s(y), F(a(y))] (f [y] m); qed;
-  obtain N where c : N class-function /\ (Dom(N) = X /\ (forall y. y in X --> N(y) = (s(y))[F(a(y))])) by class_function [X, y => (s(y))[F(a(y))]] n;
+  have f : forall y. y in X --> (F)((a)(y)) set proof
+    take y; assume m; show by use (fwd (unfold def_is_set_valued [F]) v) [(a)(y)] (andE1 (h [y] m)); qed;
+  have n : forall y. y in X --> ((s)(y))[(F)((a)(y))] set proof
+    take y; assume m; show by thm_set_image [(s)(y), (F)((a)(y))] (f [y] m); qed;
+  obtain N where c : N class-function /\ (Dom(N) = X /\ (forall y. y in X --> N(y) = ((s)(y))[(F)((a)(y))])) by class_function [X, y => ((s)(y))[(F)((a)(y))]] n;
   have d : forall y. y in X --> N(y) set /\ N(y) c= X proof
     take y; assume m;
     note e = use (andE2 (andE2 c)) [y] m;
     have t : forall z. z in N(y) --> z in X proof
       take z; assume i;
-      obtain b where q : b in F(a(y)) /\ (s(y))(b) = z by andE2 (fwd (elem def_relational_image [s(y), F(a(y))] [z]) (subE (eqSub1 e) i));
+      obtain b where q : b in (F)((a)(y)) /\ ((s)(y))(b) = z by andE2 (fwd (elem def_relational_image [(s)(y), (F)((a)(y))] [z]) (subE (eqSub1 e) i));
       show by rewrite [eqSym (andE2 q)] (use (andE2 (h [y] m)) [b] (andE1 q));
     qed;
     show by andI (rewrite [e] (n [y] m)) (subI t);
@@ -146,16 +145,16 @@ proof
   note us = lem_union_set_from_tarski [F[a[Y]]] (thm_set_image [F, a[Y]] as);
   have lp : forall z. z in Letters --> (exists a1 b1. a1 in a[Y] /\ (b1 in Union(F[a[Y]]) /\ z = (a1, b1))) proof
     take z; assume m;
-    obtain v1 c1 where q : v1 in a[Y] /\ (c1 in Union(F[a[Y]]) /\ (z = (v1, c1) /\ c1 in F(v1))) by andE2 (fwd (compr [Letters] [z]) m);
+    obtain v1 c1 where q : v1 in a[Y] /\ (c1 in Union(F[a[Y]]) /\ (z = (v1, c1) /\ c1 in (F)(v1))) by andE2 (fwd (compr [Letters] [z]) m);
     show by exI [v1] (exI [c1] (andI (andE1 q) (andI (andE1 (andE2 q)) (andE1 (andE2 (andE2 q))))));
   qed;
   note ls = lem_class_of_pairs_is_set [a[Y], Union(F[a[Y]]), Letters] as us lp;
-  have l : forall y b. y in Y --> b in F(a(y)) --> (a(y), b) in Letters proof
+  have l : forall y b. y in Y --> b in (F)((a)(y)) --> ((a)(y), b) in Letters proof
     take y b; assume m i;
     note j = h [y] (subE yx m);
     note a1 = lem_value_in_image [a, Y, y] m (in_set (andE1 j));
-    note a2 = subE (thm_member_subclass_of_union [F[a[Y]], F(a(y))] (lem_value_in_image [F, a[Y], a(y)] a1 (f [y] (subE yx m)))) i;
-    show by bwd (compr [Letters] [(a(y), b)]) (andI (lem_dunaev_pair_set [a(y), b] (andI (in_set a1) (in_set i))) (exI {exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ ((a(y), b) = (v, c) /\ c in F(v)))} [a(y)] (exI {exists c. a(y) in a[Y] /\ (c in Union(F[a[Y]]) /\ ((a(y), b) = (a(y), c) /\ c in F(a(y))))} [b] (andI a1 (andI a2 (andI (refl [(a(y), b)]) i))))));
+    note a2 = subE (thm_member_subclass_of_union [F[a[Y]], (F)((a)(y))] (lem_value_in_image [F, a[Y], (a)(y)] a1 (f [y] (subE yx m)))) i;
+    show by bwd (compr [Letters] [((a)(y), b)]) (andI (lem_dunaev_pair_set [(a)(y), b] (andI (in_set a1) (in_set i))) (exI {exists v c. v in a[Y] /\ (c in Union(F[a[Y]]) /\ (((a)(y), b) = (v, c) /\ c in (F)(v)))} [(a)(y)] (exI {exists c. (a)(y) in a[Y] /\ (c in Union(F[a[Y]]) /\ (((a)(y), b) = ((a)(y), c) /\ c in (F)((a)(y))))} [b] (andI a1 (andI a2 (andI (refl [((a)(y), b)]) i))))));
   qed;
   have w : forall q. q in V --> Longer(q) set proof
     take q; assume m;
@@ -173,14 +172,14 @@ proof
   have r : Closed2(Y, K) proof
     take y b; assume m i;
     note j = subE yx m;
-    note st = lem_value_in_image [s(y), F(a(y)), b] i (in_set (use (andE2 (h [y] j)) [b] i));
+    note st = lem_value_in_image [(s)(y), (F)((a)(y)), b] i (in_set (use (andE2 (h [y] j)) [b] i));
     note p1 = subE (use (andE2 (andE2 (andE2 y))) [y] m) (subE (eqSub2 (use (andE2 (andE2 c)) [y] j)) st);
-    have p2 : forall q. q in K --> ((a(y), b), q) in K proof
+    have p2 : forall q. q in K --> (((a)(y), b), q) in K proof
       take q; assume e;
       note qv = subE (andE1 (andE2 (andE2 o))) e;
       note lt = l [y, b] m i;
       note sq = bwd (elem def_singleton [q] [q]) (andI (in_set e) (refl [q]));
-      note t = bwd (compr [Longer(q)] [((a(y), b), q)]) (andI (lem_dunaev_pair_set [(a(y), b), q] (andI (in_set lt) (in_set e))) (exI {exists v c. v in Letters /\ (c in {q} /\ ((a(y), b), q) = (v, c))} [(a(y), b)] (exI {exists c. (a(y), b) in Letters /\ (c in {q} /\ ((a(y), b), q) = ((a(y), b), c))} [q] (andI lt (andI sq (refl [((a(y), b), q)]))))));
+      note t = bwd (compr [Longer(q)] [(((a)(y), b), q)]) (andI (lem_dunaev_pair_set [((a)(y), b), q] (andI (in_set lt) (in_set e))) (exI {exists v c. v in Letters /\ (c in {q} /\ (((a)(y), b), q) = (v, c))} [((a)(y), b)] (exI {exists c. ((a)(y), b) in Letters /\ (c in {q} /\ (((a)(y), b), q) = (((a)(y), b), c))} [q] (andI lt (andI sq (refl [(((a)(y), b), q)]))))));
       show by subE (use (andE2 (andE2 (andE2 o))) [q] e) (subE (eqSub2 (use (andE2 (andE2 g)) [q] qv)) t);
     qed;
     show by andI p1 p2;
@@ -272,7 +271,7 @@ proof
   qed;
   have ts : forall x0. x0 in X --> Tree(x0) set proof
     take x0; assume m;
-    obtain Y K where y : (x0 in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set))) by lem_m_words_set [F, X, a, s, x0] (andE1 h0) h m;
+    obtain Y K where y : (x0 in Y /\ Y c= X) /\ (Closed2(Y, K) /\ (EmptySet in K /\ (a[Y] set /\ K set))) by m_words_set [F, X, a, s, x0] (andE1 h0) h m;
     note cl = andE1 (andE2 y);
     note ks = andE2 (andE2 y);
     have i1 : forall x. x in X --> (x, (EmptySet, a(x))) in {z | Inside(z)} proof

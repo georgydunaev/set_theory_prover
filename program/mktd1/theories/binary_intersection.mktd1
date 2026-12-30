@@ -17,6 +17,16 @@ proof
   qed;
 qed;
 
+lemma thm_inter_of_equals_left : forall A B. A = B --> A n+ B = A
+proof
+  take A B; assume e; parts;
+  part; take w; assume m; show by andE1 (fwd (lem_member_of_intersection [A, B, w]) m); qed;
+  part; take w; assume m; show by bwd (lem_member_of_intersection [A, B, w]) (andI m (subE (eqSub1 e) m)); qed;
+qed;
+
+lemma thm_inter_of_equals_right : forall A B. A = B --> A n+ B = B
+proof take A B; assume e; show by eqTrans (thm_inter_of_equals_left [A, B] e) e; qed;
+
 lemma lem_intersection_transitive : forall K L. isTransClass(K) /\ isTransClass(L) --> isTransClass(K n+ L)
 proof
   take K L; assume h;

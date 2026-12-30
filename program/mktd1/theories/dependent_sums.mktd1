@@ -1,0 +1,35 @@
+theory MKTD1A;
+use "mktd1/library/ordered_pairs.ML";
+use "mktd1/library/checked_twice.ML";
+# Sigma(F) is the class of the pairs (a, b) with a in Dom(F) and b in F(a).
+section "Dependent sums";
+
+lemma lem_projections_of_pair : forall A B. pr1((A, B)) = A /\ pr2((A, B)) = B
+proof take A B; show by andI (thm_dunaev_first_projection [A, B]) (thm_dunaev_second_projection [A, B]); qed;
+
+definition def_dependent_sum (F) : Sigma(F) = {s | exists a b. s = (a, b) /\ (a in Dom(F) /\ b in F(a))};
+lemma lem_sigma_pair : forall F x y. x in Dom(F) /\ y in F(x) <--> (x, y) in Sigma(F)
+proof
+  take F x y; parts;
+  part;
+    assume h;
+    show by bwd (elem def_dependent_sum [F] [(x, y)]) (andI (lem_dunaev_pair_set [x, y] (andI (in_set (andE1 h)) (in_set (andE2 h)))) (exI [x] (exI [y] (andI (refl [(x, y)]) h))));
+  qed;
+  part;
+    assume m;
+    obtain a b where q : (x, y) = (a, b) /\ (a in Dom(F) /\ b in F(a)) by andE2 (fwd (elem def_dependent_sum [F] [(x, y)]) m);
+    note e = thm_dunaev_opair_injective [x, y, a, b] (andE1 q);
+    show by rewrite [andE1 e, andE2 e] (andE2 q);
+  qed;
+qed;
+
+lemma lem_sigma_proj : forall F p. p in Sigma(F) --> (pr1(p) in Dom(F) /\ pr2(p) in F(pr1(p))) /\ p = (pr1(p), pr2(p))
+proof
+  take F p; assume m;
+  obtain a b where q : p = (a, b) /\ (a in Dom(F) /\ b in F(a)) by andE2 (fwd (elem def_dependent_sum [F] [p]) m);
+  note e = andE1 q;
+  have f : pr1(p) = a by rewrite [e] (thm_dunaev_first_projection [a, b]);
+  have g : pr2(p) = b by rewrite [e] (thm_dunaev_second_projection [a, b]);
+  have r : p = (pr1(p), pr2(p)) by rewrite [f, g] e;
+  show by andI (rewrite [f, g] (andE2 q)) r;
+qed;

@@ -87,7 +87,7 @@ in
         in generalize ve (fn e => suppose gl (In (pr (c',e)) S) (fn m =>
              let val m = rw (at eqC m) (In (pr (c,e)) S) m
              in rw (eqSym (at eqD m)) (Eq d' e) (compare e m) end)) end)
-      val rule = unf TypeFormerModels.def_single_valued_cert [S]
+      val rule = unf (PedestalDefinitions.lookup_cert "def_single_valued") [S]
       val names = ClosureKit.lettersOf (rhsOf rule)
       val (c,d,e) = case map EVar names of [c,d,e] => (c,d,e) | _ => err "isSingleValued"
     in bwd rule (List.foldr (fn (v,t) => allI v t)

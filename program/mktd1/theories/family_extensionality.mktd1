@@ -1,0 +1,79 @@
+theory MKTD1A;
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/library/family_equality.ML";
+use "mktd1/theories/ordinal_unions.mktd1";
+# #8158: two families with the same domain and the same values are equal. A family gives x a set F(x) by the one pair (x, F(x)), and a
+# proper class F(x) by the pairs (x, {t}) with t in F(x).
+section "Families with the same values";
+
+lemma lem_family_value_of_set : forall F x b. F family --> F(x) set --> (x, b) in F --> b = F(x)
+proof
+  take F x b; assume f s m;
+  note e = use (fwd (unfold def_has_concentrated_values [F]) (andE1 (fwd (unfold def_family [F]) f))) [x] (lem_first_component_in_domain [F, x, b] m) s;
+  have u : forall z. (x, z) in F --> z = b proof take z; assume n; show by use (andE2 (uniqueE e)) [z, b] (andI n m); qed;
+  show by eqSym (lem_eval_unique_pair [F, x, b] (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, b]) (in_set m))) u)));
+qed;
+
+lemma lem_singletons_with_common_member : forall a b t. a singleton --> b singleton --> t in a --> t in b --> a = b
+proof
+  take a b t; assume p q m n;
+  note u = andE2 (uniqueE (fwd (unfold def_is_singleton [a]) p));
+  note v = andE2 (uniqueE (fwd (unfold def_is_singleton [b]) q));
+  parts;
+  part; take x; assume k; show by rewrite [u [x, t] (andI k m)] n; qed;
+  part; take x; assume k; show by rewrite [v [x, t] (andI k n)] m; qed;
+qed;
+
+lemma lem_family_pairs_from_values : forall F G a b. F family --> G family --> a in Dom(G) --> F(a) = G(a) --> (a, b) in F --> (a, b) in G
+proof
+  take F G a b; assume f g d e m;
+  note da = lem_first_component_in_domain [F, a, b] m;
+  have s : F(a) set --> (a, b) in G proof
+    assume s;
+    obtain c where n : (a, c) in G by andE2 (fwd (elem def_big_domain [G] [a]) d);
+    have t : G(a) set by rewrite [eqSym e] s;
+    have i : b = c by eqTrans (lem_family_value_of_set [F, a, b] f s m) (eqTrans e (eqSym (lem_family_value_of_set [G, a, c] g t n)));
+    show by rewrite [i] n;
+  qed;
+  have r : ~(F(a) set) --> (a, b) in G proof
+    assume o;
+    note p = bwd (unfold def_is_proper_class [F(a)]) o;
+    have q : G(a) proper by rewrite [eqSym e] p;
+    note sb = use (fwd (unfold def_flat_values [F]) (andE1 (andE2 (fwd (unfold def_family [F]) f)))) [a] da p [b] m;
+    obtain t where o : t in b by andE1 (uniqueE (fwd (unfold def_is_singleton [b]) sb));
+    note mb = bwd (compr [{s | (a, s) in F}] [b]) (andI (andE2 (fwd (lem_dunaev_pair_set_iff [a, b]) (in_set m))) m);
+    note i = subE (eqSub2 (thm_family_evaluation [F, a] da)) (subE (thm_member_subclass_of_union [{s | (a, s) in F}, b] mb) o);
+    note j = subE (eqSub1 (thm_family_evaluation [G, a] d)) (subE (eqSub1 e) i);
+    obtain c where k : c in {s | (a, s) in G} /\ t in c by andE2 (fwd (elem def_unary_union [{s | (a, s) in G}] [t]) j);
+    note n = andE2 (fwd (compr [{s | (a, s) in G}] [c]) (andE1 k));
+    note sc = use (fwd (unfold def_flat_values [G]) (andE1 (andE2 (fwd (unfold def_family [G]) g)))) [a] d q [c] n;
+    show by rewrite [lem_singletons_with_common_member [b, c, t] sb sc o (andE2 k)] n;
+  qed;
+  show by cases s r;
+qed;
+
+lemma lem_family_ext : forall F G. F family --> G family --> FamEq(F, G) --> F = G
+proof
+  take F G; assume f g e;
+  note h = fwd (unfold def_family_equality [F, G]) e;
+  note v = fwd (unfold def_family_equality_over [F, G, Dom(F) n+ Dom(G)]) (andE2 h);
+  have w : forall x. x in Dom(F) --> x in Dom(G) /\ F(x) = G(x) proof
+    take x; assume m;
+    note n = subE (eqSub1 (andE1 h)) m;
+    show by andI n (v [x] (bwd (lem_member_of_intersection [Dom(F), Dom(G), x]) (andI m n)));
+  qed;
+  have s : forall a b. (a, b) in F <--> (a, b) in G proof
+    take a b; parts;
+    part;
+      assume m;
+      note i = w [a] (lem_first_component_in_domain [F, a, b] m);
+      show by lem_family_pairs_from_values [F, G, a, b] f g (andE1 i) (andE2 i) m;
+    qed;
+    part;
+      assume m;
+      note d = subE (eqSub2 (andE1 h)) (lem_first_component_in_domain [G, a, b] m);
+      show by lem_family_pairs_from_values [G, F, a, b] g f d (eqSym (andE2 (w [a] d))) m;
+    qed;
+  qed;
+  show by lem_pure_graph_ext [F, G] (andE2 (andE2 (fwd (unfold def_family [F]) f))) (andE2 (andE2 (fwd (unfold def_family [G]) g))) s;
+qed;

@@ -165,7 +165,7 @@ in
       fun valueOf m =
         let
           val (l,u) = pairParts (subject m)
-          val law = allE thm_eval_unique_pair [P,l,u]
+          val law = allE (Mktd1Reader.theorem "lem_eval_unique_pair") [P,l,u]
           val (z,_) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl law)))))))
           val only = generalize z (fn x => suppose (gl_of m) (In (pr (l,x)) P) (fn n => use (allE pairsUnique [l,x,u]) (both n m)))
           val value = use law (andI m (andI (andE2 (partsAreSets (in_set m))) only))
