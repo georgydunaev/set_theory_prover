@@ -152,8 +152,16 @@ local
     htP ("No axiom is a conjunction: several short axioms are stated in place of a long one. The axiom set_exists " ^
          "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
     htP ("Pedestal: " ^ shown "program/base/base_pedestal.ML" ^ ".")
+  (* where the signs lead (shared/html/sign_links.ML) *)
+  val signs =
+    let val {signs, quantifiers, exists} = SignLinks.class_signs {connective = SignLinks.abbreviated, forall_in = "", forall_sets = "", exists_in = ""}
+    in SignLinks.link
+         {signs = signs, quantifiers = quantifiers, exists = exists,
+          names = fn "V" => SOME "universal_class" | w => SOME w,
+          constants = ["V", "falsum"], brackets = {class = "class_term", pair = "upair", single = "singleton", image = "image"}}
+    end
 in
-  val _ = publish_labelled BaseTheorems.discouraged
+  val _ = publish_labelled signs BaseTheorems.discouraged
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",
      source = "program/base/", source_text = NONE,
      subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,

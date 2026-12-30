@@ -38,5 +38,5 @@ struct
   fun outline_html (labels : labels) link name =
     case comment (reason_html "") link labels name of
         "" => ""
-      | c => htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ c)
+      | c => outline_comment_span c
 end;

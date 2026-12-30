@@ -2418,122 +2418,7 @@ Schema IsCode_same (b : Set) (i : Set) (q : Set) (r : Set) (h : (And (IsConstruc
   (open h_1 (c_20. h_21. (mp n_2 (some (x. (And (isOPair b i x) (isOPair x q r))) c_20 (both (mp (left (isOPair_same
   b i c_20 (both (left h) (both (left (right h)) (left h_21))))) (left (right h_21))) (mp (left (isOPair_same c_20 q
   r (both (left h_21) (both (left (right (right h))) (right (right (right h))))))) (right (right h_21)))))))))))))) ;
-Schema or_same (P : prop) (P' : prop) (Q : prop) (Q' : prop) (h : (Iff P P')) (k : (Iff Q Q'))
-  : (Iff (Or P Q) (Or P' Q'))
-  := (both (assume (Or P Q) (h_1. (classical (Or P' Q') (assume (Not (Or P' Q')) (n_2. (mp (assume Q' (h_10. (mp n_2
-  (inr P' h_10)))) (mp (left k) (cases h_1 (h_19. (classical Q (assume (Not Q) (n_21. (mp (assume P (h_13. (mp
-  (assume P' (h_7. (mp n_2 (inl Q' h_7)))) (mp (left h) h_13)))) h_19))))) (h_20. h_20))))))))) (assume (Or P' Q')
-  (h_24. (classical (Or P Q) (assume (Not (Or P Q)) (n_25. (mp (assume Q (h_33. (mp n_25 (inr P h_33)))) (mp (right
-  k) (cases h_24 (h_42. (classical Q' (assume (Not Q') (n_44. (mp (assume P' (h_36. (mp (assume P (h_30. (mp n_25
-  (inl Q h_30)))) (mp (right h) h_36)))) h_42))))) (h_43. h_43)))))))))) ;
-Schema Op_same_rest (i : Set) (z : Set) (q : Set) (r : Set) (m0 : (Iff (And (IsNum0_in (x. (IsConstructible x)) i)
-  (OpMinus_in (x. (IsConstructible x)) z q r)) (And (IsNum0 i) (OpMinus z q r)))) (m1 : (Iff (And (IsNum1_in (x.
-  (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r)))) (m2 :
-  (Iff (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2 i)
-  (OpMember z q r)))) (n3 : (Iff (Or (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible
-  x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x.
-  (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i)
-  (OpSucc_in (x. (IsConstructible x)) z q r)))))) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z
-  q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))
-  : (Iff (Op_in (x. (IsConstructible x)) i z q r) (Op i z q r))
-  := (mp (assume (Iff (Or (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r))
-  (Or (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in
-  (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible
-  x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q
-  r))))))) (Or (And (IsNum2 i) (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z
-  q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))
-  (n2. (mp (assume (Iff (Or (And (IsNum1_in (x. (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible x)) z q
-  r)) (Or (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x.
-  (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i)
-  (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q
-  r)))))))) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i) (OpMember z q r)) (Or (And (IsNum3 i)
-  (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i)
-  (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (n1. (mp (assume (Iff (Or (And (IsNum0_in (x.
-  (IsConstructible x)) i) (OpMinus_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum1_in (x. (IsConstructible x))
-  i) (OpProduct_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x))
-  z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x.
-  (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i)
-  (OpSucc_in (x. (IsConstructible x)) z q r))))))))) (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i)
-  (OpProduct z q r)) (Or (And (IsNum2 i) (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i)
-  (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q
-  r)))))))))) (n0. n0)) (or_same (And (IsNum0_in (x. (IsConstructible x)) i) (OpMinus_in (x. (IsConstructible x)) z q
-  r)) (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1_in (x. (IsConstructible x)) i) (OpProduct_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x))
-  z q r)) (Or (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x.
-  (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i)
-  (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x.
-  (IsConstructible x)) z q r)))))))) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i) (OpMember z q r)) (Or
-  (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And
-  (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))))) m0 n1)))) (or_same (And (IsNum1_in (x.
-  (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r)) (Or (And
-  (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum3_in (x.
-  (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x))
-  i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z
-  q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r))))))) (Or (And (IsNum2
-  i) (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
-  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))) m1 n2)))) (or_same (And
-  (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2 i) (OpMember z q
-  r)) (Or (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x.
-  (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i)
-  (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x.
-  (IsConstructible x)) z q r)))))) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And
-  (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))) m2 n3)) ;
-Schema Op_same_rest' (i : Set) (z : Set) (q : Set) (r : Set) (m0 : (Iff (And (IsNum0_in (x. (IsConstructible x)) i)
-  (OpMinus_in (x. (IsConstructible x)) z q r)) (And (IsNum0 i) (OpMinus z q r)))) (m1 : (Iff (And (IsNum1_in (x.
-  (IsConstructible x)) i) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r)))) (m2 :
-  (Iff (And (IsNum2_in (x. (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2 i)
-  (OpMember z q r)))) (m3 : (Iff (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z
-  q r)) (And (IsNum3 i) (OpDomain z q r)))) (m4 : (Iff (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum4 i) (OpLift z q r)))) (m5 : (Iff (And (IsNum5_in (x. (IsConstructible x))
-  i) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5 i) (OpLast z q r)))) (m6 : (Iff (And (IsNum6_in (x.
-  (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum6 i) (OpSame z q r)))) (m7 : (Iff
-  (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r)) (And (IsNum7 i) (OpSucc z q
-  r))))
-  : (Iff (Op_in (x. (IsConstructible x)) i z q r) (Op i z q r))
-  := (mp (assume (Iff (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r))
-  (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r))) (Or (And (IsNum6 i)
-  (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))) (n6. (mp (assume (Iff (Or (And (IsNum5_in (x. (IsConstructible
-  x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q
-  r)))) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))
-  (n5. (mp (assume (Iff (Or (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r))
-  (Or (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x.
-  (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i)
-  (OpSucc_in (x. (IsConstructible x)) z q r))))) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q
-  r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))) (n4. (mp (assume (Iff (Or (And
-  (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x.
-  (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i)
-  (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q
-  r)))))) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q
-  r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))) (n3. (Op_same_rest i z q r m0 m1 m2
-  n3))) (or_same (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (And
-  (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z
-  q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
-  (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r))))) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And
-  (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))) m3 n4))))
-  (or_same (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (And (IsNum4 i)
-  (OpLift z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (Or
-  (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
-  (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r)))) (Or (And (IsNum5 i) (OpLast z q r)) (Or (And
-  (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))) m4 n5)))) (or_same (And (IsNum5_in (x.
-  (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5 i) (OpLast z q r)) (Or (And
-  (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
-  (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r))) (Or (And (IsNum6 i) (OpSame z q r)) (And
-  (IsNum7 i) (OpSucc z q r))) m5 n6)))) (or_same (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum6 i) (OpSame z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in
-  (x. (IsConstructible x)) z q r)) (And (IsNum7 i) (OpSucc z q r)) m6 m7)) ;
-Schema Op_same_rest'' (i : Set) (z : Set) (q : Set) (r : Set) (h : (And (IsConstructible i) (And (IsConstructible z)
+Schema Op_same_rest (i : Set) (z : Set) (q : Set) (r : Set) (h : (And (IsConstructible i) (And (IsConstructible z)
   (And (IsConstructible q) (IsConstructible r))))) (m0 : (Iff (And (IsNum0_in (x. (IsConstructible x)) i) (OpMinus_in
   (x. (IsConstructible x)) z q r)) (And (IsNum0 i) (OpMinus z q r)))) (m1 : (Iff (And (IsNum1_in (x. (IsConstructible
   x)) i) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r)))) (m2 : (Iff (And
@@ -2546,26 +2431,35 @@ Schema Op_same_rest'' (i : Set) (z : Set) (q : Set) (r : Set) (h : (And (IsConst
   (IsConstructible x)) z q r)) (And (IsNum5 i) (OpLast z q r))) (m5. (mp (assume (Iff (And (IsNum6_in (x.
   (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum6 i) (OpSame z q r))) (m6. (mp
   (assume (Iff (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r)) (And (IsNum7
-  i) (OpSucc z q r))) (m7. (Op_same_rest' i z q r m0 m1 m2 m3 m4 m5 m6 m7))) (both (assume (And (IsNum7_in (x.
-  (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r)) (h_729. (both (mp (left (IsNum7_same i (left
-  h))) (left h_729)) (mp (left (OpSucc_same z q r (both (left (right h)) (both (left (right (right h))) (right (right
-  (right h))))))) (right h_729))))) (assume (And (IsNum7 i) (OpSucc z q r)) (h_781. (both (mp (right (IsNum7_same i
-  (left h))) (left h_781)) (mp (right (OpSucc_same z q r (both (left (right h)) (both (left (right (right h))) (right
-  (right (right h))))))) (right h_781))))))))) (both (assume (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in
-  (x. (IsConstructible x)) z q r)) (h_625. (both (mp (left (IsNum6_same i (left h))) (left h_625)) (mp (left
-  (OpSame_same z q r (both (left (right h)) (both (left (right (right h))) (right (right (right h))))))) (right
-  h_625))))) (assume (And (IsNum6 i) (OpSame z q r)) (h_677. (both (mp (right (IsNum6_same i (left h))) (left h_677))
-  (mp (right (OpSame_same z q r (both (left (right h)) (both (left (right (right h))) (right (right (right h)))))))
-  (right h_677))))))))) (both (assume (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x))
-  z q r)) (h_521. (both (mp (left (IsNum5_same i (left h))) (left h_521)) (mp (left (OpLast_same z q r (both (left
-  (right h)) (both (left (right (right h))) (right (right (right h))))))) (right h_521))))) (assume (And (IsNum5 i)
-  (OpLast z q r)) (h_573. (both (mp (right (IsNum5_same i (left h))) (left h_573)) (mp (right (OpLast_same z q r
-  (both (left (right h)) (both (left (right (right h))) (right (right (right h))))))) (right h_573))))))))) (both
-  (assume (And (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (h_417. (both (mp
-  (left (IsNum4_same i (left h))) (left h_417)) (mp (left (OpLift_same z q r (both (left (right h)) (both (left
-  (right (right h))) (right (right (right h))))))) (right h_417))))) (assume (And (IsNum4 i) (OpLift z q r)) (h_469.
-  (both (mp (right (IsNum4_same i (left h))) (left h_469)) (mp (right (OpLift_same z q r (both (left (right h)) (both
-  (left (right (right h))) (right (right (right h))))))) (right h_469))))))) ;
+  i) (OpSucc z q r))) (m7. (or8_same (And (IsNum0_in (x. (IsConstructible x)) i) (OpMinus_in (x. (IsConstructible x))
+  z q r)) (And (IsNum0 i) (OpMinus z q r)) (And (IsNum1_in (x. (IsConstructible x)) i) (OpProduct_in (x.
+  (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r)) (And (IsNum2_in (x. (IsConstructible x)) i)
+  (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2 i) (OpMember z q r)) (And (IsNum3_in (x.
+  (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (And (IsNum3 i) (OpDomain z q r)) (And
+  (IsNum4_in (x. (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (And (IsNum4 i) (OpLift z q r))
+  (And (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5 i) (OpLast z q
+  r)) (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum6 i) (OpSame
+  z q r)) (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x. (IsConstructible x)) z q r)) (And (IsNum7 i)
+  (OpSucc z q r)) m0 m1 m2 m3 m4 m5 m6 m7))) (both (assume (And (IsNum7_in (x. (IsConstructible x)) i) (OpSucc_in (x.
+  (IsConstructible x)) z q r)) (h_729. (both (mp (left (IsNum7_same i (left h))) (left h_729)) (mp (left (OpSucc_same
+  z q r (both (left (right h)) (both (left (right (right h))) (right (right (right h))))))) (right h_729))))) (assume
+  (And (IsNum7 i) (OpSucc z q r)) (h_781. (both (mp (right (IsNum7_same i (left h))) (left h_781)) (mp (right
+  (OpSucc_same z q r (both (left (right h)) (both (left (right (right h))) (right (right (right h))))))) (right
+  h_781))))))))) (both (assume (And (IsNum6_in (x. (IsConstructible x)) i) (OpSame_in (x. (IsConstructible x)) z q
+  r)) (h_625. (both (mp (left (IsNum6_same i (left h))) (left h_625)) (mp (left (OpSame_same z q r (both (left (right
+  h)) (both (left (right (right h))) (right (right (right h))))))) (right h_625))))) (assume (And (IsNum6 i) (OpSame
+  z q r)) (h_677. (both (mp (right (IsNum6_same i (left h))) (left h_677)) (mp (right (OpSame_same z q r (both (left
+  (right h)) (both (left (right (right h))) (right (right (right h))))))) (right h_677))))))))) (both (assume (And
+  (IsNum5_in (x. (IsConstructible x)) i) (OpLast_in (x. (IsConstructible x)) z q r)) (h_521. (both (mp (left
+  (IsNum5_same i (left h))) (left h_521)) (mp (left (OpLast_same z q r (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h))))))) (right h_521))))) (assume (And (IsNum5 i) (OpLast z q r)) (h_573. (both
+  (mp (right (IsNum5_same i (left h))) (left h_573)) (mp (right (OpLast_same z q r (both (left (right h)) (both (left
+  (right (right h))) (right (right (right h))))))) (right h_573))))))))) (both (assume (And (IsNum4_in (x.
+  (IsConstructible x)) i) (OpLift_in (x. (IsConstructible x)) z q r)) (h_417. (both (mp (left (IsNum4_same i (left
+  h))) (left h_417)) (mp (left (OpLift_same z q r (both (left (right h)) (both (left (right (right h))) (right (right
+  (right h))))))) (right h_417))))) (assume (And (IsNum4 i) (OpLift z q r)) (h_469. (both (mp (right (IsNum4_same i
+  (left h))) (left h_469)) (mp (right (OpLift_same z q r (both (left (right h)) (both (left (right (right h))) (right
+  (right (right h))))))) (right h_469))))))) ;
 Schema Op_same (i : Set) (z : Set) (q : Set) (r : Set) (h : (And (IsConstructible i) (And (IsConstructible z) (And
   (IsConstructible q) (IsConstructible r)))))
   : (Iff (Op_in (x. (IsConstructible x)) i z q r) (Op i z q r))
@@ -2574,7 +2468,7 @@ Schema Op_same (i : Set) (z : Set) (q : Set) (r : Set) (h : (And (IsConstructibl
   (IsConstructible x)) z q r)) (And (IsNum1 i) (OpProduct z q r))) (m1. (mp (assume (Iff (And (IsNum2_in (x.
   (IsConstructible x)) i) (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2 i) (OpMember z q r))) (m2. (mp
   (assume (Iff (And (IsNum3_in (x. (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (And (IsNum3
-  i) (OpDomain z q r))) (m3. (Op_same_rest'' i z q r h m0 m1 m2 m3))) (both (assume (And (IsNum3_in (x.
+  i) (OpDomain z q r))) (m3. (Op_same_rest i z q r h m0 m1 m2 m3))) (both (assume (And (IsNum3_in (x.
   (IsConstructible x)) i) (OpDomain_in (x. (IsConstructible x)) z q r)) (h_313. (both (mp (left (IsNum3_same i (left
   h))) (left h_313)) (mp (left (OpDomain_same z q r (both (left (right h)) (both (left (right (right h))) (right
   (right (right h))))))) (right h_313))))) (assume (And (IsNum3 i) (OpDomain z q r)) (h_365. (both (mp (right

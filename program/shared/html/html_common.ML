@@ -300,9 +300,10 @@ val mktd2_entries_page = system_file nameMKTD2 "entries.html";
 val schemaWord = "Schema";
 (* [WHY] In the outlines a constant or other symbol is declared with the kind
    "Symb" (formerly "Con") and its type at the metalevel; its notation follows as a separate
-   command "Notation"; explanations are comments, which start with "#". In the HTML outline a
-   comment, "#" included, has the colour exactly halfway between the outline's green (.ol-Thm,
-   #4ade80) and its gray (.ol-num, #9ca3af): .ol-comment, #73c097 = color-mix of the two. *)
+   command "Notation"; explanations are comments, which start with "#". (Morty, 2026-12-30) A comment, this
+   sign included, is green (.ol-comment, the colour halfway between the outline's green and its gray); its links and its
+   formulas (.formula) have the colours that they have elsewhere. js/formula_display.js of the site finds the formulas of a
+   comment in which none is marked. *)
 val symbolWord = "Symb";
 val notationWord = "Notation";
 
@@ -368,8 +369,9 @@ fun notation_form_of (args : string list) (shown : string) : NotationForm =
   end;
 val commentMark = "#";
 fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
-fun outline_comment_html s =
-  if s = "" then "" else htSpanA [htAttr "class" "ol-comment"] (html_escape (outline_comment_text s));
+(* body: html *)
+fun outline_comment_span body = htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ body);
+fun outline_comment_html s = if s = "" then "" else outline_comment_span (html_escape s);
 
 (* [WHY] (operator, 2026-12-19) Every outline begins with a comment: what the theory is, why it is called so, what
    it is good for, and a link to its official source. The texts are docs/reference/outline_intros.txt. An outline
@@ -391,8 +393,7 @@ fun outline_intro_html system =
     fun word w = if String.isPrefix "https://" w
                  then htAA [htAttr "href" w, htAttr "target" "_blank", htAttr "rel" "noopener"] w
                  else html_escape w
-    fun line s = htSpanA [htAttr "class" "ol-comment"]
-      (commentMark ^ " " ^ String.concatWith " " (List.map word (String.fields (fn c => c = #" ") s)))
+    fun line s = outline_comment_span (String.concatWith " " (List.map word (String.fields (fn c => c = #" ") s)))
   in String.concat (List.map (fn s => line s ^ "\n") (outline_intro system)) end;
 
 (* The portal supplies the persistent toolbar. The same document remains
@@ -1718,7 +1719,7 @@ fun outline_rules_html path notes rules =
   htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
     (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in " ^ html_escape path) ^
      htDivA [htAttr "class" "obt"]
-       (String.concat (List.map (fn n => htSpanA [htAttr "class" "comment"] ("# " ^ html_escape n) ^ "\n") notes) ^
+       (String.concat (List.map (fn n => outline_comment_html n ^ "\n") notes) ^
         (if null notes then "" else "\n") ^ rules));
 
 (* The same section in the file that the outline gives for download. *)

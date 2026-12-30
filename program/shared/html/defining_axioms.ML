@@ -130,7 +130,7 @@ struct
                | SOME (_, names) =>
                    (waiting := List.filter (fn (s, _) => s <> #name r) (!waiting);
                    OlItem {name = #name r, kind = #kind r, number = #number r,
-                           html = #html r ^ "  " ^ htSpanA [htAttr "class" "ol-comment"] (commentMark ^ " " ^ comment link names) ^ "\n",
+                           html = #html r ^ "  " ^ outline_comment_span (comment link names) ^ "\n",
                            text = #text r ^ "  " ^ outline_comment_text (comment (fn n => n) names) ^ "\n"}))
         | add (OlSection {title, expanded, mark, children}) =
             OlSection {title = title, expanded = expanded, mark = mark, children = List.map add children}
