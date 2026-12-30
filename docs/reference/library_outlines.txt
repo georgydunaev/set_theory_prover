@@ -322,6 +322,7 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
+functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
 functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
 functional_analysis/constant_projections | Spectral projections that are constant on an interval
 functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
