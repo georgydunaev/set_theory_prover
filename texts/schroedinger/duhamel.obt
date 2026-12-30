@@ -14,6 +14,7 @@
 # so the work done for the Lie-Trotter formula serves here too. No bound of A T(s) x is needed.
 # Premises: em (excluded middle), complete (the law of the supremum), E is complete, cc and uc (choice, for the integral, see curve_integral_exists.obt), and that the
 # semigroups exist with these properties. A self-adjoint A >= 0 on a Hilbert space gives P (../functional_analysis/selfadjoint_semigroup.obt).
+# schroedinger_semigroup.obt proves the premises for a self-adjoint A >= 0 and a bounded symmetric V on a Hilbert space.
 use "lie_trotter.obt";
 use "../functional_analysis/curve_integral_exists.obt";
 

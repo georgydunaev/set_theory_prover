@@ -17,8 +17,8 @@
 # [WHY] The operator W(h) need not map D into D, as the thesis stresses. So P(h) is applied to the estimate of W(h) u - u + h V u, and A is never applied to W(h) u.
 # [WHY] drift_bound replaces the bounds that the thesis takes from the spectral theorem, so E is any normed space over an ordered field.
 # Premises: em (excluded middle), complete (the law of the supremum), and that the three semigroups exist with these properties.
-# NOT formalised: that the Laplacian on L^2 and V give such semigroups. A self-adjoint A >= 0 gives the semigroup P by the theorem of
-# Hille and Yosida (../functional_analysis/hille_yosida.obt); that the Laplacian on L^2 is self-adjoint is not formalised.
+# schroedinger_semigroup.obt proves these premises for a self-adjoint A >= 0 and a bounded symmetric V on a Hilbert space.
+# NOT formalised: that the Laplacian on L^2 is self-adjoint.
 use "product_formula.obt";
 
 # ---- generators ----
