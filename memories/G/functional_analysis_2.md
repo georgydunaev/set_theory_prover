@@ -57,7 +57,7 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.11 to 3.13 | nets | `nets.obt` |
 | 3.15 | continuous functionals | `continuous_below_sum`, `below_sum_continuous` |
 | 3.17 | Hahn-Banach | `extended_functional` |
-| 3.18, 3.20, 3.22 | separating hyperplanes | `separating_hyperplane.obt`, without 3.20 iv) (compact set) |
+| 3.18, 3.20, 3.22 | separating hyperplanes | `separating_hyperplane.obt`; 3.20 iv) in `compact_separation.obt` |
 | 3.19 | open set and its functional | `minkowski_continuous` |
 | 3.21 | functionals separate points | `functional_not_zero` |
 | 3.23, 3.25 | dual pairs | `dual_pairs.obt`; the examples 3.24 are open |

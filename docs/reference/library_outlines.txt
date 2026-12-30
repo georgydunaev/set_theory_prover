@@ -318,6 +318,7 @@ functional_analysis/weak_topology | The weak topology of a normed space
 functional_analysis/minkowski | The Minkowski functional of a convex set
 functional_analysis/vector_topology | Topological vector spaces with a convex base
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
+functional_analysis/compact_separation | A compact and a closed convex set
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
 functional_analysis/nets | Nets and continuity
 functional_analysis/dual_pairs | Dual pairs of vector spaces
