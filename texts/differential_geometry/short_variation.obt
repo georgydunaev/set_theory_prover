@@ -10,6 +10,7 @@
 use "field_variation.obt";
 use "curve_length.obt";
 use "distance_topology.obt";
+use "root_growth.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -166,5 +167,44 @@ Schema least_has_slope (En E1 : Path K (fieldNormed K)) (I : Scalar) (z : E1 0 =
                 (fn (u : Scalar) (n : |u - 0| < m) => ((snd r) u) (flt_le_trans K (|u - 0|) m d3 n (fst (snd (snd q)))))))
             (smaller_of_four K d1 d2 d3 d3 p1 p2 (fst r) (fst r))))
         (((snd h) (half * (-I))) (fst (half_of_negative K I l)))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : NormedSpace K) (hH : FiniteLike K H)
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt) (Q : Sets (el (vecs H)))
+    (o : IsNormOpen K H Q) (sg : SegmentIn K (fn (r u : (rel (ring K))) => Q ((p r) u)) (rzero (ring K)) (rzero (ring K)) (rone (ring K)))
+    (h : Fun K H (fieldNormed K)) (s : IsSmooth K H (fieldNormed K) Q h) ;
+open normed_signs K ;
+
+# ---- a smooth function stays large near the segment s = 0 ----
+
+Schema stays_above (r e : Scalar) (e0 : 0 < e) (l : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> r + e <= h ((p 0) t)))
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (y t : Scalar) (n : |y - 0| < d) (i : 0 <= t) (j : t <= 1) -> Both (Q ((p y) t)) (r <= h ((p y) t)))) :=
+  (exists_elim (Dh. f. (exists_elim (d1. b1. (exists_elim (M. b. (exists_elim (d2. u1. (exists_elim (C. u. (exists_elim (m. q.
+      (exists_intro
+        (d. Both (0 < d) (Forall (y t : Scalar) (n : |y - 0| < d) (i : 0 <= t) (j : t <= 1) -> Both (Q ((p y) t)) (r <= h ((p y) t)))) m
+        (both (0 < m) (Forall (y t : Scalar) (n : |y - 0| < m) (i : 0 <= t) (j : t <= 1) -> Both (Q ((p y) t)) (r <= h ((p y) t))) (fst q)
+          (fn (y t : Scalar) (n : |y - 0| < m) (i : 0 <= t) (j : t <= 1) =>
+            (both (Q ((p y) t)) (r <= h ((p y) t))
+              (fst (((((snd b) y t) (flt_le_trans K (|y - 0|) m d1 n (fst (fst (snd q))))) i) j))
+              (stays_above_number K (h ((p 0) t)) (h ((p y) t)) ((Dh ((p 0) t)) ds) y M C e r (snd (fst u))
+                (fst (flt_le_trans K (|y - 0|) m 1 n (snd (snd (snd q)))))
+                (fle_trans K (|y - 0| * (M + C)) ((e - 0) * inv (M + C + 1) * (M + C)) e
+                  (fle_eq K ((M + C) * |y - 0|) (|y - 0| * (M + C)) ((M + C) * ((e - 0) * inv (M + C + 1))) ((e - 0) * inv (M + C + 1) * (M + C))
+                    (calc (M + C) * |y - 0| = |y - 0| * (M + C) by algebra)
+                    (calc (M + C) * ((e - 0) * inv (M + C + 1)) = (e - 0) * inv (M + C + 1) * (M + C) by algebra)
+                    (fmul_le K (|y - 0|) ((e - 0) * inv (M + C + 1)) (M + C) (fadd_nonneg K M C (snd (fst b)) (snd (fst u)))
+                      (fst (flt_le_trans K (|y - 0|) m ((e - 0) * inv (M + C + 1)) n (fst (snd (snd q)))))))
+                  (fle_eq K (0 + (e - 0) * inv (M + C + 1) * (M + C)) ((e - 0) * inv (M + C + 1) * (M + C)) e e
+                    (gzero_left Group ((e - 0) * inv (M + C + 1) * (M + C))) (refl e)
+                    (fst (snd (small_share K e 0 (M + C) (fadd_nonneg K M C (snd (fst b)) (snd (fst u))) e0)))))
+                (snd (((((snd b) 0 t) (fle_lt_trans K (|0 - 0|) 0 d1 (self_near K 0 0 (fle_refl K 0)) (fst (fst b)))) i) j))
+                (((l t) i) j)
+                (((((snd u) y) (fst (flt_le_trans K (|y - 0|) m d2 n (snd (fst (snd q)))))) t i) j)))))))
+    (smaller_of_four K d1 d2 ((e - 0) * inv (M + C + 1)) 1 (fst (fst b)) (fst (fst u))
+      (fst (small_share K e 0 (M + C) (fadd_nonneg K M C (snd (fst b)) (snd (fst u))) e0)) (fzero_lt_one K))))
+    u1)) (smooth_remainder em K complete H p ds dt gr Q o 0 0 1 (fst (fzero_lt_one K)) sg h Dh f)))
+    b1)) (smooth_box em K complete H p ds dt gr Q o 0 0 1 (fst (fzero_lt_one K)) sg (fn (x : Vec H) => (Dh x) ds) ((snd f) ds))))
+    (first_exists K H (fieldNormed K) Q o h s)) ;
 
 End ;
