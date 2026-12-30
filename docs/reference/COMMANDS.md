@@ -6,6 +6,13 @@ A new command gets a row here, not in `PROJECT.dev.md`.
 All commands run from the root of this repository unless stated otherwise. Its neighbours `foundations` and `obeliskproofassistant.github.io` are expected in the same folder.
 `testing/` is a folder beside them, written by the detached runs (`OBELISK_WS` names the folder that holds all of these; without it, `/botworkspace`). Do not run two large Poly/ML jobs at once (4 GiB container limit).
 
+## Set up a container
+- `apt-get install -y polyml libpolyml-dev strace`; for the articles also
+  `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
+- The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
+  Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. It installs Rocq (`coq`). It installs CakeML too (`tools/install_cakeml.sh`).
+- One large Poly/ML job at a time, with `--maxheap 3300`.
+
 ## Check
 
 | Task | Command |

@@ -95,7 +95,7 @@ class ReportConsistency(unittest.TestCase):
         self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain ON.', source)
 
     def test_sequent_slot_letters_are_quoted(self):
-        # D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
+        # D1 (docs/want/plans/archive/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
         slots = checker.plain_slot_letters
         self.assertEqual(slots('(\U0001d618,[]⊢[\U0001d6d7@Fm])'), ['[\U0001d6d7@Fm]'])
         self.assertEqual(slots('(\U0001d618,[[a@Fm],⟦[b@Fm.Expression]⟧]⊢[c@Fm.Expression])'),
