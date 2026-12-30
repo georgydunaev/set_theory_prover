@@ -15,6 +15,7 @@
    eps instead of writing its graph, so that the same p always gives the same term. *)
 use "mktd1/library/cardinal_powers.ML";
 use "mktd1/library/class_product_steps.ML";
+use "mktd1/library/class_sum_steps.ML";
 local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
   val law3 = CardinalKit.law3
@@ -180,7 +181,7 @@ in
         val g0 = gl_of sets
         val setX = andE1 sets and setY = andE2 sets
         val S = csum (X,Y) and Q = prod (F (X,A),F (Y,A))
-        val setS = use (use (allE thm_class_sum_set [X,Y]) setX) setY
+        val setS = use (use (allE (Mktd1Reader.theorem "thm_class_sum_set") [X,Y]) setX) setY
         val L1 = lambda (X,A) and L2 = lambda (Y,A) and L = lambda (S,A)
         fun t1 f x = app f (pr (x,tag0)) and t2 f y = app f (pr (y,tag1))
         fun one get mf = get (at setX mf) (t1 (subject mf)) (fn mx => valueAt (S,A) mf (inl Y mx))
@@ -197,7 +198,7 @@ in
         fun isLeft z = Eq (CPr2 z) tag0
         fun t p z = iff_ (isLeft z) (app (CPr1 p) (CPr1 z)) (app (CPr2 p) (CPr1 z))
         fun notLeft z tag = negI (tagClash_ (hyp (isLeft z :: gl_of tag) (isLeft z)) tag)
-        and tagClash_ e0 e1 = negE (at tagsDiffer e0) (eqTrans (eqSym e0) (at e1 e0))
+        and tagClash_ e0 e1 = negE (at (Mktd1Reader.theorem "lem_sum_tags_differ") e0) (eqTrans (eqSym e0) (at e1 e0))
         fun join get mp =
           let val h = projections mp and p = subject mp
           in get (at setS mp) (t p) (fn mz =>

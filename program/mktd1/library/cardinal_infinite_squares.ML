@@ -15,9 +15,10 @@
    (4) A set X has the size of the ordinal |X|; a proper class has the size of every proper class. *)
 use "mktd1/library/ordinal_arithmetic_steps.ML";
 use "mktd1/theories/cardinal_successor.mktd1";
-use "mktd1/library/cardinal_sums.ML";
+use "mktd1/theories/cardinal_sums.mktd1";
 use "mktd1/library/cardinal_squares.ML";
 use "mktd1/library/class_product_steps.ML";
+use "mktd1/library/class_sum_steps.ML";
 structure InfiniteSquares = struct
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
@@ -202,7 +203,7 @@ in
                     fun equalsR m = andE2 (fwd (elem def_singleton_cert [r] (subject m)) m)
                     val single = injection gl (sng r) r (fn _ => emp) (fn _ => fn m => into omR (at zeroOm m))
                       (fn _ => fn _ => fn mu => fn mv => fn _ => eqTrans (equalsR mu) (eqSym (equalsR mv)))
-                    val next = leTrans (lift gl (allE thm_union_injects_into_sum [r,sng r]))
+                    val next = leTrans (lift gl (allE (Mktd1Reader.theorem "thm_union_injects_into_sum") [r,sng r]))
                       (leTrans (sumIntoProduct single) (leTrans (productLe (leRefl gl r) (leSub omR)) below))
                   in tooSmall (at rIn omR) (leTrans (at reach omR) (leTrans (productLe next next) below)) end
               in negI (byCases (trichotomy rOn (lift g omOn)) finite
@@ -285,10 +286,10 @@ in
     (leTrans (productLe (leRefl (gl_of yx) (#2 (leParts yx))) (at inf yx)) (squareLe (at inf yx)))
   val thm_infinite_class_sum = law2 "thm_infinite_class_sum" (vX,vY) (fn X => fn Y =>
     suppose [] (infinite X) (fn inf => suppose (gl_of inf) (le Y X) (fn yx =>
-      same (sumLe inf yx) (at (allE thm_class_injects_into_sum [X,Y]) yx))))
+      same (sumLe inf yx) (at (allE (Mktd1Reader.theorem "thm_class_injects_into_sum") [X,Y]) yx))))
   val thm_infinite_class_union = law2 "thm_infinite_class_union" (vX,vY) (fn X => fn Y =>
     suppose [] (infinite X) (fn inf => suppose (gl_of inf) (le Y X) (fn yx =>
       let val zv = DefGen.fresh_var () val g = In (EVar zv) X :: gl_of yx
-      in same (leTrans (at (allE thm_union_injects_into_sum [X,Y]) yx) (sumLe inf yx))
+      in same (leTrans (at (allE (Mktd1Reader.theorem "thm_union_injects_into_sum") [X,Y]) yx) (sumLe inf yx))
               (leSub (subI X (binCup (X,Y)) zv (inLeft Y (hyp g (In (EVar zv) X))))) end)))
 end;

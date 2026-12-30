@@ -35,10 +35,10 @@ local
       val (_,X) = leParts inf
       val a = subject m
       val info = succParts X m
-      val parts = use (use (allE thm_class_sum_monotone [a,sng a,X,X]) (andE2 info))
+      val parts = use (use (allE (Mktd1Reader.theorem "thm_class_sum_monotone") [a,sng a,X,X]) (andE2 info))
                     (leTrans (singletonSmall (andE1 info)) inf)
       val twice = leftOf (use (use (allE thm_infinite_class_sum [X,X]) inf) (leRefl g X))
-      val small = leTrans (lift g (allE thm_union_injects_into_sum [a,sng a])) (leTrans parts twice)
+      val small = leTrans (lift g (allE (Mktd1Reader.theorem "thm_union_injects_into_sum") [a,sng a])) (leTrans parts twice)
     in succIntro X (succOn (andE1 info)) small end
 in
   val thm_functions_into_successor_bounded = law2 "thm_functions_into_successor_bounded" (vX,vY) (fn X => fn Y =>
