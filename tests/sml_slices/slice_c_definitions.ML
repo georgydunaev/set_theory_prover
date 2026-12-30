@@ -97,7 +97,7 @@ fun main () : unit =
     fun newClassBinder s rhs = PedestalDefinitions.new_class_binder_definition
       {name = "def_" ^ s, symbol = s, var = lvx, body_var = GlobVar.vP, aux_bound = [], rhs = rhs}
     val letTerm = ELet (inX, EInject (HLO (VClass (cls "SliceQ"))), lvx) : Truth.Expression
-    val argument = EInject (HP (TpSymbol ("isSet", false, [EInject (HLO (VClass (cls "SliceQ")))]))) : Truth.Expression
+    val argument = EInject (HPSet (cls "SliceQ")) : Truth.Expression
     val cases = [
       ("the first of two circular predicates", undefined "SliceQ" (fn () => newPred "SliceP" (neg (pred "SliceQ")))),
       ("a predicate that uses itself", undefined "SliceP" (fn () => newPred "SliceP" (neg (pred "SliceP")))),

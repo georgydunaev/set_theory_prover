@@ -52,6 +52,56 @@ struct
     end
     handle TypeError msg => NotStrict ("unclassified: " ^ msg)
 
+  (* [WHY] #349: the type of a defined constant does not show what its body quantifies over:
+     Leib x y := Pi (P : Class -> Prop) ... has the type Class -> Class -> Prop. So the body of a definition is judged
+     by the same pass, and so are the constants the body uses.
+     Exception, stated in docs/reference/rules/mktd2_rules.tex: the closed terms of the pedestal's own data types built
+     from W (NatW, NatWS, their relatives and functions) are classified by their types alone. *)
+  fun ownDataTerm d =
+    let fun isIt (DependentEval.DefTerm (c, _, _)) = c = DependentEval.definitionHead d | isIt _ = false
+    in List.exists isIt DependentEval.pedestalDefinitions end
+
+  fun bodyViolations d =
+    let
+      open DependentEval
+      val ps = definitionParams d
+      val types = case d of
+                    DefMemberTyped (_, tys, _) => TClass :: tys
+                  | DefType (_, tys, _) => tys
+                  | _ => List.map (fn _ => TClass) ps
+      val lib = VerifiedTheorems.globalTheoremContext
+    in
+      case d of
+        DefTerm (_, _, b) => #2 (strictSchema lib b)
+      | _ => strictViolations (ListPair.zipEq (ps, types) @ lib) (definitionBody d)
+    end
+    handle TypeError msg => ["unclassified: " ^ msg]
+
+  (* the first reason why a declared constant is outside MKTD2: its type, the body of its definition, or a constant
+     which that body uses. The definitions are not circular, so the recursion ends; each answer is kept. *)
+  val constantFaults : (string * string option) list ref = ref []
+  fun constantFault name : string option =
+    case List.find (fn (n, _) => n = name) (!constantFaults) of
+      SOME (_, r) => r
+    | NONE =>
+        let
+          fun first [] = NONE
+            | first (f :: fs) = (case f () of NONE => first fs | r => r)
+          fun ofType () =
+            case List.find (fn (n, _) => n = name) VerifiedTheorems.globalTheoremContext of
+              SOME (_, ty) => (case classifyConstant ty of NotStrict v => SOME v | _ => NONE)
+            | NONE => NONE
+          fun ofUse c () = if c = name then NONE
+                           else Option.map (fn v => "its definition uses " ^ c ^ ": " ^ v) (constantFault c)
+          fun ofDefinition d () =
+            if ownDataTerm d then NONE
+            else case bodyViolations d of
+                   v :: _ => SOME ("in its definition, " ^ v)
+                 | [] => first (List.map ofUse (DependentEval.constsOf (DependentEval.definitionBody d)))
+          val r = first (ofType :: List.map ofDefinition
+                    (List.filter (fn d => DependentEval.definitionHead d = name) (DependentEval.definitionTable ())))
+        in constantFaults := (name, r) :: !constantFaults; r end
+
   fun dedup [] = [] | dedup (x :: r) = x :: dedup (List.filter (fn y => y <> x) r)
   fun usedNames (th : VerifiedTheorems.TheoremRecord) =
     dedup (DependentEval.constsOf (#statement th) @ DependentEval.constsOf (#proofProgram th))
@@ -66,10 +116,7 @@ struct
         case List.find (fn (n, _) => n = c) t of
           SOME (_, MKTD3Only v) => SOME (c, v)
         | SOME _ => NONE
-        | NONE =>
-            (case List.find (fn (n, _) => n = c) VerifiedTheorems.globalTheoremContext of
-               SOME (_, ty) => (case classifyConstant ty of NotStrict v => SOME (c, v) | _ => NONE)
-             | NONE => NONE)
+        | NONE => Option.map (fn v => (c, v)) (constantFault c)
     in List.mapPartial why (usedNames th) end
 
   (* computed once: the strict pass over every record takes a few seconds *)
@@ -103,14 +150,12 @@ struct
 
   fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
   (* [WHY] #8233: a pedestal declaration without a record (axm_pair_set) is in MKTD2
-     when its declared type is allowed there; MKTD2 then has its own page for it. *)
+     when its declared type and its definition are allowed there; MKTD2 then has its own page for it. *)
   fun declarationInMKTD2 name =
     case membershipOf name of
       SOME m => (case m of MKTD3Only _ => false | _ => true)
     | NONE =>
-        (case List.find (fn (n, _) => n = name) VerifiedTheorems.globalTheoremContext of
-           SOME (_, ty) => (case classifyConstant ty of NotStrict _ => false | _ => true)
-         | NONE => false)
+        List.exists (fn (n, _) => n = name) VerifiedTheorems.globalTheoremContext andalso not (isSome (constantFault name))
   fun isSchema name = membershipOf name = SOME Schema
 
 

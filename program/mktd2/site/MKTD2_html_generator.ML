@@ -40,8 +40,7 @@ val _ =
        sections left empty are dropped. *)
     fun recName (_, _, name, _, _, _) = name
     val recRows2 = List.filter (MKTD2Classification.inMKTD2 o recName) recRows
-    fun strictDecl (_, _, name, ty, _, _) =
-      case MKTD2Classification.classifyConstant ty of MKTD2Classification.NotStrict _ => false | _ => true
+    fun strictDecl (_, _, name, _, _, _) = not (isSome (MKTD2Classification.constantFault name))
     val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf symbolWord)
     val names2 = List.map recName (recRows2 @ declRows2)
     fun keep (OlsEntry e) = List.exists (fn n => n = e) names2
