@@ -3,7 +3,7 @@
 the type checker that reads it.
 
   ./obelisk check                     without a file: the checks that the changes since main need (tools/check_changes.py)
-  ./obelisk check FILE.obt|FILE.mktd3|FILE.odl|FILE.ML [--json]
+  ./obelisk check FILE.mktd1|FILE.mktd3|FILE.obt|FILE.odl|FILE.ML [--json]
   ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
   ./obelisk run FILE.obt              run its main
   ./obelisk extract FILE.obt [NAME] [-o FILE.sml]
@@ -18,6 +18,7 @@ such texts were written by hand and were taken for results of the type checker.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ from typing import Optional
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import theory_files  # noqa: E402
+from tools import error_messages, theory_files  # noqa: E402
 from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 from tools.theory_check import obt_termination, obt_verdicts, obt_warnings  # noqa: E402
@@ -391,6 +392,38 @@ def cmd_obt(source: str, target: str) -> int:
     return 0
 
 
+def sml_text(escaped: str) -> str:
+    """What String.toString wrote in one line, as text."""
+    plain = re.sub(rb"\\(\d{3}|.)", lambda m: bytes([int(m.group(1))]) if m.group(1).isdigit()
+                   else {b"n": b"\n", b"t": b"\t"}.get(m.group(1), m.group(1)), escaped.encode("utf-8"))
+    return plain.decode("utf-8", "replace")
+
+
+def check_mktd1(file_path: str, as_json: bool) -> int:
+    """Check a file in the language of the MKTD1A library, with that library loaded (tools/mktd1_check.sh)."""
+    abs_path = os.path.abspath(file_path)
+    result = subprocess.run(["bash", os.path.join(REPO_DIR, "tools", "mktd1_check.sh"), abs_path], stdout=subprocess.PIPE, text=True)
+    lines = [line[len("[mktd1] "):] for line in result.stdout.splitlines() if line.startswith("[mktd1] ")]
+    theorems = [dict(zip(("name", "formula"), line[len("PASS "):].split(": ", 1))) for line in lines if line.startswith("PASS ")]
+    refused = next((i for i, line in enumerate(lines) if line.startswith("FAIL: ")), None)
+    if result.returncode != 0 or refused is not None:
+        message = "\n".join(lines[refused:])[len("FAIL: "):] if refused is not None else result.stdout.strip() or "the check did not end"
+        with open(abs_path, encoding="utf-8") as f:
+            refusal = error_messages.explain_mktd1(message, abs_path, f.read())
+        if as_json:
+            print(json.dumps({"file": abs_path, "status": "FAIL", "checker": "MKTD1A pedestal", "line": refusal.line, "message": message}, indent=2))
+        else:
+            sys.stderr.write(error_messages.shown(file_path, refusal) + "\n")
+        return 1
+    if as_json:
+        print(json.dumps({"file": abs_path, "status": "PASS", "checker": "MKTD1A pedestal", "count": len(theorems), "theorems": theorems}, indent=2))
+        return 0
+    print(f"[PASS] '{file_path}': the MKTD1A pedestal accepts {count(len(theorems), 'theorem')}")
+    for t in theorems:
+        print(f"  {t['name']}: {t['formula']}")
+    return 0
+
+
 def cmd_compile(
     file_path: str,
     as_json: bool = False,
@@ -417,7 +450,8 @@ def cmd_compile(
         {preamble}
         open ProofExpressions;
         open ProofExpressionReader;
-        val declarations = extractCheckedTheorems {sml_string(abs_path)};
+        val declarations = extractCheckedTheorems {sml_string(abs_path)}
+          handle TypeError m => (print ("SURFACE_REFUSED=" ^ String.toString m ^ "\\n"); OS.Process.exit OS.Process.failure);
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()
           else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
@@ -436,6 +470,11 @@ def cmd_compile(
         rc, out, err = run_polyml(sml_code)
         if rc != 0:
             for line in out.splitlines():
+                if line.startswith("SURFACE_REFUSED="):
+                    with open(abs_path, encoding="utf-8") as f:
+                        refusal = error_messages.explain_mktd3(sml_text(line.split("=", 1)[1]), f.read())
+                    sys.stderr.write(error_messages.shown(file_path, refusal) + "\n")
+                    return 1
                 if line.startswith("SURFACE_CLOSEDNESS_FAILURE="):
                     sys.stderr.write(f"[COMPILE ERROR] {line.split('=', 1)[1]}\n")
                     return 1
@@ -483,6 +522,9 @@ def cmd_compile(
             print(f"  {e['name']:<28} in {e['theory']}: {e['formula']}")
         return 0
 
+    if abs_path.endswith(".mktd1"):
+        return check_mktd1(file_path, as_json)
+
     if abs_path.endswith(".obt"):
         return check_obt(file_path, as_json)
 
@@ -500,7 +542,7 @@ def cmd_compile(
             print(f"[PASS] '{file_path}' ran to its end in Poly/ML; what that shows depends on the file")
         return 0
 
-    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .mktd3, .obt, .odl, or .ML)\n")
+    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .mktd1, .mktd3, .obt, .odl, or .ML)\n")
     return 1
 
 
@@ -512,7 +554,7 @@ def argument_parser() -> argparse.ArgumentParser:
         p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
         p.add_argument("--json", action="store_true", help="print JSON")
 
-    p = sub.add_parser("check", help="check a .obt, .mktd3 or .odl file, or run a .ML file; without a file, check what has changed since main (--list, --base COMMIT)")
+    p = sub.add_parser("check", help="check a .mktd1, .mktd3, .obt or .odl file, or run a .ML file; without a file, check what has changed since main (--list, --base COMMIT)")
     p.add_argument("target")
     check_options(p)
 
