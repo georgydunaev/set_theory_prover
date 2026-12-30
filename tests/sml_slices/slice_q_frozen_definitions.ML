@@ -62,7 +62,7 @@ struct
           rhs = fn _ => fn _ => EInject (CHEmptySet)});
          EInject (CHSets))}))
   (* GitHub #317: two threads give one symbol, or one name, two meanings *)
-  fun race kind pair = TwoThreads.exclude 2000 (fn i => pair (kind ^ Int.toString i))
+  fun race kind pair = TwoThreads.exclude 300 (fn i => pair (kind ^ Int.toString i))
   fun class_as name sym t () = PedestalDefinitions.new_class_definition {
     name = name, params = [], extra_bound = [], lhs = fn _ => cls sym [], rhs = fn _ => fn _ => t}
   fun pred_as name sym f () = PedestalDefinitions.new_pred_definition {

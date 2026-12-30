@@ -1385,7 +1385,7 @@ Snd  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, al, as, j
+  Tests:   slices ac, al, as, j, s
   Library: library_base.ML
 Transport  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1421,7 +1421,7 @@ Let  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, al, ar, e, j, m, p, w, x
+  Tests:   slices ac, ag, al, ar, e, j, m, p, s, w, x
   Library: library_base.ML
 
 Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 19.

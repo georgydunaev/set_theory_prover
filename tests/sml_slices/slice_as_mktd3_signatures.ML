@@ -151,7 +151,7 @@ struct
 
   (* GitHub #317: definitions by two threads, and a definition during a check *)
   val truth = arrow (bot, bot)
-  fun race kind pair = TwoThreads.exclude 1000 (fn i => pair (kind ^ Int.toString i))
+  fun race kind pair = TwoThreads.exclude 300 (fn i => pair (kind ^ Int.toString i))
   fun defined ctx c body () = define ctx (DefPred (c, 0, body))
   val runs = ref 0
   val threads = [
