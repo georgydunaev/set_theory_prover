@@ -168,7 +168,7 @@ Schema range_near_domain (G : Relation E) (o : DenseDomain E G) (D : Op) (d : Sy
 
 # ---- one step ----
 
-Schema step_keeps_graph (G : Relation E) (l : IsGraphSubspace E G) (P : Family) (k : (Forall (r : Real) -> KeepsGraph E G (P r))) (r s : Real)
+Schema projection_step_keeps_graph (G : Relation E) (l : IsGraphSubspace E G) (P : Family) (k : (Forall (r : Real) -> KeepsGraph E G (P r))) (r s : Real)
     : KeepsGraph E G (stepOf E P r s) :=
   (fn (x z : Vec) (g : G x z) => (fst (snd l)) ((P s) x) ((P r) x) ((P s) z) ((P r) z) (k s x z g) (k r x z g)) ;
 
@@ -198,7 +198,7 @@ Schema graph_step_small (G : Relation E) (h : SymmetricGraph E G) (l : IsGraphSu
     have rs : r <=_R s by fle_trans Reals r a s i j
     have d : SymmetricOperator E D by step_symmetric E P f r s
     have t : (Forall (x : Vec) -> D (D x) = D x) by (fn (x : Vec) => step_twice E P f r s rs x)
-    have k : KeepsGraph E G D by step_keeps_graph E G l P (fst (snd p)) r s
+    have k : KeepsGraph E G D by projection_step_keeps_graph E G l P (fst (snd p)) r s
     have y : (LessOnRange E G D a) (D x) w by
       (both (D (D x) = D x) (G (D x) (w + complex a \Scaling D x)) (t x)
         (relation_same_value E G (D x) (D z) (w + complex a \Scaling D x) (less_and_back E (D z) (complex a \Scaling D x)) (k x z g)))

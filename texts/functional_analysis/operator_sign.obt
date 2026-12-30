@@ -7,7 +7,7 @@
 #   IsOperatorModulus X W          W = |X|, the positive root of X^2 (operator_root.obt)
 #   NonpositivePart X      the vectors x with |X| x = -X x
 # Proved, for a bounded symmetric X with the modulus W:
-# - modulus_exists, modulus_unique;
+# - operator_modulus_exists, modulus_unique;
 # - part_value_below: <x, X x> <= 0 for x in the part;
 # - part_perp_value_above: <x, X x> >= 0 for x orthogonal to the part, as X x = |X| x there;
 # - part_subspace, part_closed: the part is a closed subspace;
@@ -182,7 +182,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 
-Schema modulus_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (X : Op) (b : IsBoundedSymmetric E X) : (Exists (W : Op) * IsOperatorModulus E X W) :=
+Schema operator_modulus_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (X : Op) (b : IsBoundedSymmetric E X) : (Exists (W : Op) * IsOperatorModulus E X W) :=
   (exists_elim
     (c. k. (positive_root_exists em E uc h (fn (x : Vec) => X (X x)) (square_positive E X (fst b)) (c *_R c) (fmul_nonneg Reals c c (fst k) (fst k))
         (fn (x : Vec) => square_bounded E X (fst b) c (fst k) (snd k) x)))
