@@ -70,7 +70,7 @@ the library checked as a whole as theory files or rendered. If `--changed` fails
 - Order that avoids conflicts: the MKTD1A library (#21) in one thread at a time; #3 and #4; #17 before #18 and #15.
 
 ### Decisions
-Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed (done on 2026-12-30, after a new decision of the operator).
+Of the operator, 2026-12-27: #61 yes (done), #59 yes (done), #40 postponed (done on 2026-12-30: the operator had all tasks of AgentG, this one among them, carried on).
 Of the operator, 2026-12-28:
 - #64 yes, for new names only: existing names stay, since a name is part of a statement and of its code. Also ≠ and ∉ in every system, the parentheses behind a bounded quantifier, the tags set0 and set1 of ClassSum (done).
 - Complete runs are forbidden, only minimal checks; push first. The scheduled full run is every second Sunday at 02:00 Berlin time in the cloud, first on 3 January 2027 (chosen by the operator on 2026-12-30; AgentM's project starts it). It has never been tried as a whole.

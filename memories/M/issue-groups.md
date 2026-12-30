@@ -13,7 +13,7 @@ Open (8, and the board #291, which stays open):
 - #21: claimed by the other project; the files named on the issue are done (PR 222), the larger SML files are not.
 - #20: ours, claimed 2026-12-30; long (Lean already proves it).
 - #27: built. Close after the first site run that publishes the new data (full run Sunday 3 January); the site's MKTD1A/proofs are still of 27 December.
-- #40: postponed by Morty.
+- #40: done 2026-12-30 (begun by AgentG, finished by us): definitions on codes, decision `mktd1/list-connectives`.
 
 Closed 2026-12-30: #111 (PR 267) and its parent #5. #8 is rightly closed: its premise DerivesLoebSteps is proved for one list since PR 267.
 #206, #207, #124: checked independently, a related gap closed by PR 235.
