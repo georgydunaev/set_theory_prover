@@ -16,17 +16,42 @@ use "finite_span.obt";
 
 # ---- the induction ----
 
+# g(f(i), f(i)) is 1 or -1 for each of the vectors f(0), ..., f(m-1); it is said by the square.
+# Example: The unit vectors of R^2 for g(u, w) = u_1 w_1 - u_2 w_2: 1 and -1.
+# Counterexample: (1, 1) for the same g: 0.
 abbrevFm UnitSigns (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Id (rel (ring K)) (rmul (ring K) ((g (f i)) (f i)) ((g (f i)) (f i))) (rone (ring K))))) ;
+
+# g(f(i), f(j)) = 0 for i different from j, for the vectors f(0), ..., f(m-1).
+# Example: (1, 1) and (1, -1) in R^2 with the scalar product.
+# Counterexample: (1, 0) and (1, 1).
 abbrevFm PairsOrthogonal (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (m : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Forall (i : Nat) -> (Forall (l : (IndexBelow i m)) -> (Forall (j : Nat) -> (Forall (l' : (IndexBelow j m)) -> (Forall (d : (Not (Id Nat i j))) -> (Id (rel (ring K)) ((g (f i)) (f j)) (rzero (ring K)))))))) ;
+
+# x and y have the same products g(x, z) = g(y, z) with each vector z of the span of f(0), ..., f(r-1).
+# Example: g(u, w) = u_1 w_1 on R^2: (1, 0) and (1, 5).
+# Counterexample: The scalar product, with a span that contains (0, 1), for the same vectors.
 abbrevFm SameValues (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (x : (el (vecs E))) (y : (el (vecs E))) :=
   (Forall (z : (el (vecs E))) -> (Forall (p : (InSpan K E r f z)) -> (Id (rel (ring K)) ((g x) z) ((g y) z)))) ;
+
+# For each vector x in the span of f(0), ..., f(r-1), the span of h(0), ..., h(m-1) has a vector with the same products as x (SameValues).
+# Example: g(u, w) = u_1 w_1 on R^2, f the two unit vectors and h(0) = (1, 0) with m = 1.
+# Counterexample: The scalar product with the same f and h: (0, 1) is not reached.
 abbrevFm ReachesSpan (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (m : Nat) (h : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Forall (x : (el (vecs E))) -> (Forall (p : (InSpan K E r f x)) -> (Exists (y : (el (vecs E))) * (Both (InSpan K E m h y) (SameValues K E g r f x y))))) ;
-# h(0), ..., h(m-1) are orthonormal vectors of the span of f(0), ..., f(r-1), and up to vectors orthogonal to this span they generate it
+
+# h(0), ..., h(m-1) are orthonormal vectors of the span of f(0), ..., f(r-1), with g(h(i), h(i)) = 1 or -1, and they give all values of g on this span.
+# So they span it up to vectors that are orthogonal to all of it.
+# Example: g(u, w) = u_1 w_1 on R^2, f the two unit vectors: h(0) = (1, 0) with m = 1.
+# Counterexample: h = the two unit vectors: g((0, 1), (0, 1)) = 0.
 abbrevFm IsOrthonormalFor (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (m : Nat) (h : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Both (AllIn K E m h (fn (x : (el (vecs E))) => (InSpan K E r f x))) (Both (UnitSigns K E g m h) (Both (PairsOrthogonal K E g m h) (ReachesSpan K E g r f m h)))) ;
+
+# For any r vectors f(0), ..., f(r-1) there are orthonormal vectors for their span (IsOrthonormalFor). This is the statement for one r, for the
+# induction.
+# Example: Each symmetric form on R^n.
+# Counterexample: E = Q over the rational numbers with g(u, w) = 2 u w, r = 1 and f(0) = 1: 2 v^2 = 1 has no solution, because there is no square root
+# of 2.
 abbrevFm HasOrthonormal (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (r : Nat) :=
   (Forall (f : (Pi (i : Nat) -> (el (vecs E)))) -> (Exists (m : Nat) * (Exists (h : (Pi (i : Nat) -> (el (vecs E)))) * (IsOrthonormalFor K E g r f m h)))) ;
 Schema form_adds_right (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g)) (x : (el (vecs E))) (y : (el (vecs E))) (z : (el (vecs E))) : (Id (rel (ring K)) ((g x) (gadd (vecs E) y z)) (radd (ring K) ((g x) y) ((g x) z))) :=
@@ -76,6 +101,10 @@ Schema step_reaches (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (
   (fn (x : (el (vecs E))) => (fn (p : (InSpan K E (succ r) f x)) => (exists_elim (y. a. (exists_intro (y. (Both (InSpan K E (succ m) (firstThen (el (vecs E)) v h) y) (SameValues K E g (succ r) f x y))) (gadd (vecs E) y (scaled E (partAlong K E g v x) v)) (both (InSpan K E (succ m) (firstThen (el (vecs E)) v h) (gadd (vecs E) y (scaled E (partAlong K E g v x) v))) (SameValues K E g (succ r) f x (gadd (vecs E) y (scaled E (partAlong K E g v x) v))) (span_step K E m (firstThen (el (vecs E)) v h) y (partAlong K E g v x) (fst a)) (fn (z : (el (vecs E))) => (fn (pz : (InSpan K E (succ r) f z)) => (step_value K E g s r f v q pv h2 d x y (fewer_orthogonal K E g s r f v q pv h2 d y (((((span_inside K E (fn (x : (el (vecs E))) => (InSpan K E r h2 x)) (span_closed K E r h2) m) h) (fst o)) y) (fst a))) (snd a) z pz)))))) (((snd (snd (snd o))) ((restOf K E g v) x)) (fewer_contains K E g s r f v q pv h2 d x p))))) ;
 Schema orthonormal_step (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (v : (el (vecs E))) (q : (Id (rel (ring K)) (rmul (ring K) ((g v) v) ((g v) v)) (rone (ring K)))) (pv : (InSpan K E (succ r) f v)) (em : ExcludedMiddle) (ih : (HasOrthonormal K E g r)) : (Exists (m : Nat) * (Exists (h : (Pi (i : Nat) -> (el (vecs E)))) * (IsOrthonormalFor K E g (succ r) f m h))) :=
   (exists_elim (h2. d. (exists_elim (m. o1. (exists_elim (h. o. (exists_intro (m. (Exists (h : (Pi (i : Nat) -> (el (vecs E)))) * (IsOrthonormalFor K E g (succ r) f m h))) (succ m) (exists_intro (h. (IsOrthonormalFor K E g (succ r) f (succ m) h)) (firstThen (el (vecs E)) v h) (both (AllIn K E (succ m) (firstThen (el (vecs E)) v h) (fn (x : (el (vecs E))) => (InSpan K E (succ r) f x))) (Both (UnitSigns K E g (succ m) (firstThen (el (vecs E)) v h)) (Both (PairsOrthogonal K E g (succ m) (firstThen (el (vecs E)) v h)) (ReachesSpan K E g (succ r) f (succ m) (firstThen (el (vecs E)) v h)))) (step_members K E g s r f v q pv h2 d m h o) (both (UnitSigns K E g (succ m) (firstThen (el (vecs E)) v h)) (Both (PairsOrthogonal K E g (succ m) (firstThen (el (vecs E)) v h)) (ReachesSpan K E g (succ r) f (succ m) (firstThen (el (vecs E)) v h))) (step_signs K E g s r f v q pv h2 d m h o) (both (PairsOrthogonal K E g (succ m) (firstThen (el (vecs E)) v h)) (ReachesSpan K E g (succ r) f (succ m) (firstThen (el (vecs E)) v h)) (step_pairs K E g s r f v q pv h2 d m h o) (step_reaches K E g s r f v q pv h2 d m h o))))))) o1)) (ih h2))) (rest_has_fewer em K E g s r f v q pv)) ;
+
+# The span of f(0), ..., f(r-1) contains a vector v with g(v, v) different from 0.
+# Example: g(u, w) = u_1 w_1 - u_2 w_2 and the vectors (1, 1), (1, -1): their sum is (2, 0) with g = 4.
+# Counterexample: The same g and the vector (1, 1) alone.
 abbrevFm HasVectorNotNull (K : OrderedField) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) :=
   (Exists (v : (el (vecs E))) * (Both (InSpan K E r f v) (Not (Id (rel (ring K)) ((g v) v) (rzero (ring K)))))) ;
 Schema no_such_vector (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (g : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : (SymmetricBilinear K E g)) (r : Nat) (f : (Pi (i : Nat) -> (el (vecs E)))) (n : (Not (HasVectorNotNull K E g r f))) (x : (el (vecs E))) (p : (InSpan K E r f x)) : (Id (rel (ring K)) ((g x) x) (rzero (ring K))) :=
@@ -92,6 +121,8 @@ Schema orthonormal_basis_of_frame (em : ExcludedMiddle) (K : OrderedField) (comp
 
 # ---- the number of vectors ----
 
+# The sum of n ones: the natural number n as an element of the field K.
+# Example: n = 3: 1 + 1 + 1 = 3.
 abbrevTerm ones (K : OrderedField) (n : Nat) : (rel (ring K)) := (sumOver (additive (ring K)) n (fn (i : Nat) => (rone (ring K)))) ;
 Schema ones_nonneg (K : OrderedField) (n : Nat) : (fle K (rzero (ring K)) (ones K n)) :=
   (nat_rec (n. (fle K (rzero (ring K)) (ones K n))) (fle_refl K (rzero (ring K))) (n. r. (fadd_nonneg K (ones K n) (rone (ring K)) r (fst (fzero_lt_one K)))) n) ;

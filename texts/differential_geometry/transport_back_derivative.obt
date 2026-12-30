@@ -161,6 +161,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The path u to u w in E, with the constant velocity w.
+# Example: w = (1, 2) in R^2: (u, 2 u).
 abbrevTerm steadyPath (E : NormedSpace K) (w : Vec E) : Path K E := (fn (u : Scalar) => u w) ;
 Schema steady_step (E : NormedSpace K) (w : Vec E) (u r : Scalar) : 0_E =_E r w -_E u w -_E (r - u) w :=
   calc 0_E
@@ -380,6 +382,9 @@ open normed_signs K ;
 
 # ---- the ends of a solution over a short time ----
 
+# The number L (2 L B) + N B: the constant of the error of second order of a solution of V' = A V, where L bounds the maps A, N their change in time,
+# and B the size of the start vector.
+# Example: L = N = B = 1: 3.
 abbrevTerm rateK (L N B : Scalar) : Scalar := L * (L * (B + B)) + N * B ;
 Schema rate_not_negative (L N : Scalar) (L0 : 0 <= L) (N0 : 0 <= N) (B : Scalar) (B0 : 0 <= B)
     : 0 <= rateK K L N B :=
@@ -1187,8 +1192,15 @@ Schema tame_within (E : NormedSpace K) (A : TimeMaps K E) (a b L N : Scalar) (h 
             ((((snd (snd ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb)))) w)
                (fle_trans K a s w as i'))
               (fle_trans K w t b j' tb))))))) ;
+
+# The equation with the maps A transports q at the time s to x at the time t: forward if s <= t, and backward if t <= s, where x at t is transported to
+# q at s.
+# Example: A = 0: q = x. For E = R and A = the map w to -w: x = q e^(s - t).
 abbrevFm CarriedAt (E : NormedSpace K) (A : TimeMaps K E) (s t : Scalar) (x q : Vec E) :=
   Both (Forall (l : s <= t) -> Transports K E A s t q x) (Forall (l : t <= s) -> Transports K E A t s x q) ;
+
+# For each time t from a to b, Q(t) is the vector X(t), carried by the equation with the maps A from the time t to the fixed time s.
+# Example: A = 0: Q = X. For a parallel field X, Q is the constant X(s).
 abbrevFm CarriedTo (E : NormedSpace K) (A : TimeMaps K E) (a b s : Scalar) (X Q : Path K E) :=
   (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> CarriedAt K E A s t (X t) (Q t)) ;
 Schema carried_same_time (E : NormedSpace K) (A : TimeMaps K E) (s : Scalar) (x q : Vec E)
@@ -1202,8 +1214,15 @@ Schema carried_same_time (E : NormedSpace K) (A : TimeMaps K E) (s : Scalar) (x 
             b))
         a))
     ((fst h) (fle_refl K s))) ;
+
+# The constant of the error of second order for Q(t), put together from rateK: L, N and B as there, and M for the change of X near the time s.
+# Example: L = N = B = M = 1: 16.
 abbrevTerm carryRate (L N B M : Scalar) : Scalar :=
   rateK K L N (B + B) + L * (M + L * (B + B + (B + B))) + (rateK K L N B + (L * M + N * B)) ;
+
+# At the time t, the path X is near its linear approximation at s: |X(t) - X(s) - (t - s) x'| <= e |t - s| and |X(t) - X(s)| <= M |t - s|.
+# Example: X(t) = t^2 on R, s = 0, x' = 0, e = M = 1/2 and t = 1/4.
+# Counterexample: The same with t = 1.
 abbrevFm NearTime (E : NormedSpace K) (X : Path K E) (s : Scalar) (x' : Vec E) (e M t : Scalar) :=
   Both (|X t -_E X s -_E (t - s) x'|_E <= e * |t - s|) (|X t -_E X s|_E <= M * |t - s|) ;
 Schema more_right (L N : Scalar) (L0 : 0 <= L) (N0 : 0 <= N) (B : Scalar) (B0 : 0 <= B) (M : Scalar) (M0 : 0 <= M)
@@ -1930,6 +1949,8 @@ open normed_signs K ;
 
 # ---- Proposition 2.5.8 ----
 
+# The covariant derivative of the field X along the curve c at the time s: x' + G(c(s))(c'(s), X(s)), where x' is the derivative of X at s.
+# Example: G x v w = v w / x on R, c(t) = e^t and X = 1: it is 1.
 abbrevTerm derivativeAlong (E : NormedSpace K) (G : ConnectionMap K E) (c c' X : Path K E) (x' : Vec E) (s : Scalar)
     : Vec E := x' +_E ((G (c s)) (c' s)) (X s) ;
 Schema minus_minus (E : NormedSpace K) (x y : Vec E) : x -_E (-_E y) =_E x +_E y :=

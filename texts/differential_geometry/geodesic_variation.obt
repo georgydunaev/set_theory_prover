@@ -19,6 +19,9 @@ use "mixed_derivatives.obt";
 
 Schema symbol_slope_fixed (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (w : (el (vecs E))) (c : (Path K E)) (X : (Path K E)) (u : (rel (ring K))) (i : (W (c u))) (x : (el (vecs E))) (a : (el (vecs E))) (hc : (HasSlopeAt K E c u x)) (hX : (HasSlopeAt K E X u a)) : (HasSlopeAt K E (fn (t : (rel (ring K))) => (((G (c t)) (X t)) w)) u (gadd (vecs E) ((((GG (c u)) x) (X u)) w) (((G (c u)) a) w))) :=
   (product_slope K E E E (cylinder K E E W) (ofDirection K E G w) (connection_value_class K E hE W o G h 1 w) c X u x a ((((GG (c u)) x) (X u)) w) hc hX (slope_through K E E (symbolValue K E G (X u) w) c u ((symbolField K E GG (X u) w) (c u)) (fst (((((fst d) (X u)) w) (c u)) i)) (snd (((((fst d) (X u)) w) (c u)) i)) x hc) ((((snd (fst h)) w) (c u)) i) i) ;
+
+# The Christoffel symbols as a family over the pairs (x, v): the linear map w to G x v w.
+# Example: G x v w = v w / x on R at the pair (2, 1): w to w/2.
 abbrevTerm overPairs (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) : (MapField K (normedProduct K E E) E E) :=
   (fn (z : (PairOf K E E)) => (fn (w : (el (vecs E))) => (((G (fst z)) (snd z)) w))) ;
 Schema over_pairs_along (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (w : (el (vecs E))) : (Id (Fun K (normedProduct K E E) E) (evaluated K E E E (ofDirection K E G w)) (along K (normedProduct K E E) E E (overPairs K E G) w)) :=
@@ -44,19 +47,38 @@ Schema second_in_direction (K : OrderedField) (H : (NormedSpace K)) (F : (Normed
   (both (IsDerivativeField K H F Q (along K H H F D b) (inDirection K H F DD b)) (Forall (v : (el (vecs H))) -> (IsSmooth K H F Q (along K H H F (inDirection K H F DD b) v))) ((fst (snd (snd t))) b) (fn (a : (el (vecs H))) => (transport (Fun K H F) (z. (IsSmooth K H F Q z)) (secondValue K H F DD a b) (along K H H F (inDirection K H F DD b) a) (direction_value K H F DD a b) (((snd (snd (snd t))) a) b)))) ;
 Schema slope_of_field (K : OrderedField) (E : (NormedSpace K)) (H : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (f : (Fun K H E)) (L : (MapField K H H E)) (l : (IsDerivativeField K H E Q f L)) (Z : (Path K H)) (u : (rel (ring K))) (i : (Q (Z u))) (z : (el (vecs H))) (hz : (HasSlopeAt K H Z u z)) : (HasSlopeAt K E (fn (t : (rel (ring K))) => (f (Z t))) u ((L (Z u)) z)) :=
   (slope_through K H E f Z u (L (Z u)) (fst ((l (Z u)) i)) (snd ((l (Z u)) i)) z hz) ;
-# for H = the pairs (s, t) and dt = (0, 1): each curve t -> C(s, t) is a geodesic, since its acceleration DD p dt dt is -G(C p)(D p dt, D p dt)
+
+# C is a family of geodesics with parameters in the open set Q of the space H, and dt is the direction of the time: the second derivative of C in the
+# direction dt is -G(C)(D dt, D dt). For the pairs (s, t) and dt = (0, 1), each curve t to C(s, t) is a geodesic.
+# Example: The straight lines through 0 in the plane, with G = 0: C(s, t) = (t cos s, t sin s).
+# Counterexample: C(s, t) = (t, s t^2) with G = 0: for s different from 0 the curves are parabolas.
 abbrevFm GeodesicVariation (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (H : (NormedSpace K)) (dt : (el (vecs H))) (Q : (Sets (el (vecs H)))) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) :=
   (Forall (p : (el (vecs H))) -> (Forall (i : (Q p)) -> (Id (el (vecs E)) (((DD p) dt) dt) (gneg (vecs E) (((G (C p)) ((D p) dt)) ((D p) dt)))))) ;
 Schema jacobi_sum_first (B : AbelianGroup) (y : (el B)) (x : (el B)) : (Id (el B) y (gadd B (gadd B y x) (gneg B x))) :=
   (eq_sym (el B) (gadd B (gadd B y x) (gneg B x)) y (eq_trans (el B) (gadd B (gadd B y x) (gneg B x)) (gadd B (gadd B x y) (gneg B x)) y (eq_map (el B) (el B) (z. (gadd B z (gneg B x))) (gadd B y x) (gadd B x y) (gcomm B y x)) (eq_trans (el B) (gadd B (gadd B x y) (gneg B x)) (gadd B x (gadd B y (gneg B x))) y (gassoc B x y (gneg B x)) (eq_trans (el B) (gadd B x (gadd B y (gneg B x))) (gadd B x (gadd B (gneg B x) y)) y (eq_map (el B) (el B) (z. (gadd B x z)) (gadd B y (gneg B x)) (gadd B (gneg B x) y) (gcomm B y (gneg B x))) (group_add_neg_cancel B x y))))) ;
+
+# The derivative of C in the fixed direction a, along the path Z of parameters: r to D(Z(r)) a.
+# Example: C(s, t) = (t cos s, t sin s), Z(t) = (0, t) and a = (1, 0): the field (0, t), which is the Jacobi field of this variation.
 abbrevTerm variedDirection (K : OrderedField) (E : (NormedSpace K)) (H : (NormedSpace K)) (D : (MapField K H H E)) (Z : (Path K H)) (a : (el (vecs H))) : (Path K E) :=
   (fn (r : (rel (ring K))) => ((D (Z r)) a)) ;
+
+# The second derivative of C in the fixed directions a and b, along the path Z of parameters: r to DD(Z(r)) a b.
+# Example: C(s, t) = (t cos s, t sin s), Z(t) = (0, t), a = (1, 0) and b = (0, 1): the constant (0, 1).
 abbrevTerm variedSecond (K : OrderedField) (E : (NormedSpace K)) (H : (NormedSpace K)) (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (Z : (Path K H)) (a : (el (vecs H))) (b : (el (vecs H))) : (Path K E) :=
   (fn (r : (rel (ring K))) => (((DD (Z r)) a) b)) ;
+
+# The path r to G(c(r))(X(r), Y(r)), for a curve c and fields X and Y along it.
+# Example: G x v w = v w / x on R with c(r) = e^r and X = Y = 1: e^(-r).
 abbrevTerm pathSymbol (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (c : (Path K E)) (X : (Path K E)) (Y : (Path K E)) : (Path K E) :=
   (fn (r : (rel (ring K))) => (((G (c r)) (X r)) (Y r))) ;
+
+# The curve r to C(Z(r)): the family C along the path Z of parameters.
+# Example: C(s, t) = (t cos s, t sin s) and Z(t) = (0, t): the straight line (t, 0).
 abbrevTerm variedPoint (K : OrderedField) (E : (NormedSpace K)) (H : (NormedSpace K)) (C : (Fun K H E)) (Z : (Path K H)) : (Path K E) :=
   (fn (r : (rel (ring K))) => (C (Z r))) ;
+
+# The right side of the geodesic equation at the parameter p: -G(C p)(D p dt, D p dt).
+# Example: G x v w = v w / x on R, C(s, t) = e^t and dt = (0, 1): -e^t. With G = 0 it is 0.
 abbrevTerm geodesicForce (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (H : (NormedSpace K)) (dt : (el (vecs H))) (C : (Fun K H E)) (D : (MapField K H H E)) : (Fun K H E) :=
   (fn (p : (el (vecs H))) => (nsub K E (gzero (vecs E)) (((G (C p)) ((D p) dt)) ((D p) dt)))) ;
 Schema force_slope (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (H : (NormedSpace K)) (hH : (FiniteLike K H)) (ds : (el (vecs H))) (dt : (el (vecs H))) (Q : (Sets (el (vecs H)))) (oQ : (IsNormOpen K H Q)) (C : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t : (TwiceOn K H E Q C D DD)) (m : (MapsInto K H E Q W C)) (geo : (GeodesicVariation K E G H dt Q C D DD)) (DD2 : (Pi (p : (el (vecs H))) -> (Pi (a : (el (vecs H))) -> (Fun K H E)))) (t2 : (TwiceOn K H E Q (along K H H E D dt) (inDirection K H E DD dt) DD2)) (Z : (Path K H)) (u : (rel (ring K))) (i : (Q (Z u))) (hz : (HasSlopeAt K H Z u ds)) : (HasSlopeAt K E (fn (r : (rel (ring K))) => (nsub K E (gzero (vecs E)) ((pathSymbol K E G (variedPoint K E H C Z) (variedDirection K E H D Z dt) (variedDirection K E H D Z dt)) r))) u (nsub K E (gzero (vecs E)) (gadd (vecs E) (gadd (vecs E) ((((GG (C (Z u))) ((D (Z u)) ds)) ((D (Z u)) dt)) ((D (Z u)) dt)) (((G (C (Z u))) (((DD (Z u)) ds) dt)) ((D (Z u)) dt))) (((G (C (Z u))) ((D (Z u)) dt)) (((DD (Z u)) ds) dt))))) :=
@@ -92,8 +114,14 @@ Schema moving_time (K : OrderedField) (s : (rel (ring K))) (u : (rel (ring K))) 
   (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (t : (rel (ring K))) => s) (fn (t : (rel (ring K))) => t) u (rzero (ring K)) (rone (ring K)) (constant_slope K (fieldNormed K) s u) (own_slope K u)) ;
 Schema moving_parameter (K : OrderedField) (s : (rel (ring K))) (u : (rel (ring K))) : (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (r : (rel (ring K))) => (vpair K (fieldNormed K) (fieldNormed K) r u)) s (vpair K (fieldNormed K) (fieldNormed K) (rone (ring K)) (rzero (ring K)))) :=
   (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (r : (rel (ring K))) => r) (fn (t : (rel (ring K))) => u) s (rone (ring K)) (rzero (ring K)) (own_slope K s) (constant_slope K (fieldNormed K) u s)) ;
+
+# The line t to (s, t) in the plane of the parameters: the time runs, and the member s of the family is fixed.
+# Example: s = 0: the points (0, t).
 abbrevTerm timeLine (K : OrderedField) (s : (rel (ring K))) : (Path K (normedProduct K (fieldNormed K) (fieldNormed K))) :=
   (fn (t : (rel (ring K))) => (vpair K (fieldNormed K) (fieldNormed K) s t)) ;
+
+# The line r to (r, u) in the plane of the parameters: the member of the family changes, and the time u is fixed.
+# Example: u = 1: the points (r, 1). For C(s, t) = (t cos s, t sin s) the image is the unit circle.
 abbrevTerm parameterLine (K : OrderedField) (u : (rel (ring K))) : (Path K (normedProduct K (fieldNormed K) (fieldNormed K))) :=
   (fn (r : (rel (ring K))) => (vpair K (fieldNormed K) (fieldNormed K) r u)) ;
 Schema lines_cross (K : OrderedField) (s : (rel (ring K))) (u : (rel (ring K))) : (Exists (Y : (Path K (normedProduct K (fieldNormed K) (fieldNormed K)))) * (Exists (r : (rel (ring K))) * (Both (Id (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K)))) (Y r) ((timeLine K s) u)) (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) Y r (vpair K (fieldNormed K) (fieldNormed K) (rone (ring K)) (rzero (ring K))))))) :=

@@ -6,6 +6,10 @@
 # Premises: s(a), s(b), s(c) are positive, and for kap < 0 also c(a) and c(c).
 use "trigonometry.obt";
 
+# Co, Si and pi have the laws of cosine, sine and the number pi that the proof needs: Si > 0 between 0 and pi, Si^2 + Co^2 = 1, Co falls on [0, pi],
+# Co(-x) = Co(x), and Co(pi - (x + y)) = Si(x) Si(y) - Co(x) Co(y).
+# Example: cos, sin and pi over the real numbers.
+# Counterexample: cos, sin and 2 pi in the place of pi: the sine is not positive between pi and 2 pi.
 abbrevFm AngleFunctions (K : OrderedField) (Co : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (pi : (rel (ring K))) :=
   (Both (Forall (x : (rel (ring K))) -> (Forall (a : (flt K (rzero (ring K)) x)) -> (Forall (b : (flt K x pi)) -> (flt K (rzero (ring K)) (Si x))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (Si x) (Si x)) (rmul (ring K) (Co x) (Co x))) (rone (ring K)))) (Both (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Forall (a : (fle K (rzero (ring K)) x)) -> (Forall (l : (flt K x y)) -> (Forall (b : (fle K y pi)) -> (flt K (Co y) (Co x))))))) (Both (Forall (x : (rel (ring K))) -> (Id (rel (ring K)) (Co (rneg (ring K) x)) (Co x))) (Forall (x : (rel (ring K))) -> (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (Co (rsub (ring K) pi (radd (ring K) x y))) (rsub (ring K) (rmul (ring K) (Si x) (Si y)) (rmul (ring K) (Co x) (Co y)))))))))) ;
 Schema cos_falls (em : ExcludedMiddle) (K : OrderedField) (Co : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (pi : (rel (ring K))) (af : (AngleFunctions K Co Si pi)) (x : (rel (ring K))) (y : (rel (ring K))) (x0 : (fle K (rzero (ring K)) x)) (yp : (fle K y pi)) (l : (fle K x y)) : (fle K (Co y) (Co x)) :=
