@@ -7,6 +7,9 @@
 # which no record allows.
 use "abelian_group_laws.obt";
 
+# Defining gadd: gcomm, gassoc
+# Defining gzero: gzero_left
+# Defining gneg: gneg_left
 Type AbelianGroup
   Formation
     AbelianGroup : type ;

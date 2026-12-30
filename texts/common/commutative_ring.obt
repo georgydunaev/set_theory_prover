@@ -6,6 +6,8 @@
 # commutative_ring_model.obt checks them for records. 0 = 1 is not excluded (the ring with one element).
 use "commutative_ring_laws.obt";
 
+# Defining rmul: rmul_comm, rmul_assoc, rdistrib
+# Defining rone: rone_left
 Type CommutativeRing
   Formation
     CommutativeRing : type ;

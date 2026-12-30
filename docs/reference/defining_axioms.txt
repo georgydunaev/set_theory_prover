@@ -1,0 +1,38 @@
+# The axioms that define a symbol, for the comment "# defining axioms:" under the row of the symbol in an outline and
+# for the page of the symbol.
+#
+# The rule: an axiom belongs to the symbol in its statement that the outline declares last, because the axiom could not
+# be written before that symbol. It is linked from this symbol only, so that common symbols do not collect links.
+# Read by program/shared/html/defining_axioms.ML; decision systems/defining-axioms.
+#
+# This file holds what the rule does not get right, one part per system ("@ SYSTEM"). A system without a part has no
+# such comments.
+#   background: SYMBOL ...   symbols that the rule passes over when the axiom has another one
+#   ROW ... : SYMBOL         these axioms (or rules) belong to that symbol; a row may end with * for all that begin so
+#   ROW ... : none           these axioms say something about several older symbols and define none of them
+
+@ MKTD1A
+background: forall-binder quotation antiquotation
+axm_comprehension_intro: class_comprehension
+axm_prop_neg_elim: neg-conn
+axm_global_choice: eps-binder
+axm_sigma axm_sigma_class: explicit-substitution
+axm_zeta axm_zeta_class: let-binder
+rul_modus_ponens: impl-conn
+rul_forall_instantiation rul_forall_abstraction rul_generalisation: forall-binder
+rul_exists_instantiation rul_exists_abstraction: exists-binder
+# the code of an expression, one axiom for each form of expression
+axm_enc_*: enc
+# the metalevel axioms say what is derivable
+axm_meta_*: turnstile-derivability
+# there is a class; a subclass of a set is a set; the axiom of regularity; a class is a set if it is smaller than V
+axm_discourse_non_empty axm_heredity axm_regularity axm_size_limitation_*: none
+
+@ MKTD3
+# the row that declares membership; so is that of every symbol with a Type block
+axm_extensionality: In_formation
+# equality of functions: equal values give equal functions
+pst_funext pst_funext_small: Id_formation
+axm_heredity axm_regularity axm_size_limitation: none
+# the logic is classical
+pst_dneg_elim pst_peirce: none
