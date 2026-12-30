@@ -310,6 +310,11 @@ differential_geometry/radial_length | Lengths of curves near a point
 differential_geometry/curve_length | Length, energy and distance
 differential_geometry/metric_lower_bound | A lower bound for a Riemannian metric
 differential_geometry/riemannian_distance | The Riemannian distance is a metric
+differential_geometry/parameter_integral | Integrals that depend on a parameter
+differential_geometry/energy_variation | The first variation of the energy
+differential_geometry/broken_variation | The first variation with corners
+differential_geometry/second_variation | The second variation of the energy
+differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
