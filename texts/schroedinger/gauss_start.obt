@@ -21,6 +21,20 @@ Schema rest_of_one (s k : Scalar) (e : s * (k + 1) = 1) (h : s <= half) : half <
     (eq_trans Scalar (1 - half) (half * 1 + half * 1 - half) half (eq_map Scalar Scalar (z. z - half) 1 (half * 1 + half * 1) (eq_sym Scalar (half * 1 + half * 1) 1 (fhalf_sum K 1))) (calc half * 1 + half * 1 - half = half by algebra))
     (eq_trans Scalar (1 - s) (s * (k + 1) - s) (s * k) (eq_map Scalar Scalar (z. z - s) 1 (s * (k + 1)) (eq_sym Scalar (s * (k + 1)) 1 e)) (calc s * (k + 1) - s = s * k by algebra))
     (fle_of_sub K (1 - half) (1 - s) (fle_eq K 0 0 (half - s) (1 - s - (1 - half)) (refl 0) (calc half - s = 1 - s - (1 - half) by algebra) (fsub_nonneg K s half h)))) ;
+Schema time_plus_one (t : Scalar) (t0 : 0 < t) : 0 < inv t + 1 := (fadd_pos_right K (inv t) 1 (fst (finv_pos K t t0)) (fzero_lt_one K)) ;
+# 1/(1/t + 1) <= t
+Schema share_below_time (t : Scalar) (t0 : 0 < t) : inv (inv t + 1) <= t :=
+  (positive_cancel K (inv t + 1) (inv (inv t + 1)) t (time_plus_one K t t0)
+    (fle_eq K 1 ((inv t + 1) * inv (inv t + 1)) (1 + t) ((inv t + 1) * t) (eq_sym Scalar ((inv t + 1) * inv (inv t + 1)) 1 (finv_right K (inv t + 1) (fpos_ne_zero K (inv t + 1) (time_plus_one K t t0))))
+      (eq_sym Scalar ((inv t + 1) * t) (1 + t) (eq_trans Scalar ((inv t + 1) * t) (inv t * t + t) (1 + t) (calc (inv t + 1) * t = inv t * t + t by algebra) (eq_map Scalar Scalar (z. z + t) (inv t * t) 1 (finv_left K t (fpos_ne_zero K t t0)))))
+      (fle_add_nonneg K 1 t (fst t0)))) ;
+Schema two_squares (c : Scalar) : c * c + c * c <= (c + c) * (c + c) :=
+  (fle_of_sub K (c * c + c * c) ((c + c) * (c + c)) (fle_eq K 0 0 (c * c + c * c) ((c + c) * (c + c) - (c * c + c * c)) (refl 0) (calc c * c + c * c = (c + c) * (c + c) - (c * c + c * c) by algebra) (fadd_nonneg K (c * c) (c * c) (fsquare_nonneg K c) (fsquare_nonneg K c)))) ;
+Schema positive_below_both (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : (Exists (m : Scalar) * Both (0 < m) (Both (m <= a) (m <= b))) :=
+  (or_elim (a <= b) (b <= a) (Exists (m : Scalar) * Both (0 < m) (Both (m <= a) (m <= b)))
+    (l. (exists_intro (m. Both (0 < m) (Both (m <= a) (m <= b))) a (both (0 < a) (Both (a <= a) (a <= b)) a0 (both (a <= a) (a <= b) (fle_refl K a) l))))
+    (l. (exists_intro (m. Both (0 < m) (Both (m <= a) (m <= b))) b (both (0 < b) (Both (b <= a) (b <= b)) b0 (both (b <= a) (b <= b) l (fle_refl K b)))))
+    (fle_total K a b)) ;
 Schema square_mirror (y : Scalar) : |y| * |y| = y * y := (eq_trans Scalar (|y| * |y|) (|y * y|) (y * y) (eq_sym Scalar (|y * y|) (|y| * |y|) (fabs_mul K y y)) (fabs_of_nonneg K (y * y) (fsquare_nonneg K y))) ;
 End ;
 
@@ -93,5 +107,38 @@ Schema gauss_near (k s A B D M Q : Scalar) (k0 : 0 < k) (s0 : 0 <= s) (e : s * (
     (fle_eq K (C * (1 - inv A * D) + c * c) (c * c + C * (1 - inv A * D)) (C * (inv B * (s * (four * Q))) + c * c) (c * c + C * (inv B * (s * (four * Q)))) (gcomm Group (C * (1 - inv A * D)) (c * c)) (gcomm Group (C * (inv B * (s * (four * Q)))) (c * c))
       (fle_add K (C * (1 - inv A * D)) (C * (inv B * (s * (four * Q)))) (c * c)
         (fmul_le K (1 - inv A * D) (inv B * (s * (four * Q))) C (far_factor_nonneg em K complete d i E U gr f r c r0 near) (mass_ratio em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ))))) ;
+Schema size_nonneg (B Q : Scalar) (jB : IntegralIs K Scalar Bump I (bell K d 1) B) (jQ : IntegralIs K Scalar Bump I (bell K d quarter) Q) : 0 <= C * (inv B * (four * Q)) :=
+  (fmul_nonneg K C (inv B * (four * Q)) (far_factor_nonneg em K complete d i E U gr f r c r0 near) (fmul_nonneg K (inv B) (four * Q) (fst (finv_pos K B (bell_total_positive em K complete d i I v cl un ux 1 B (fzero_lt_one K) jB)))
+    (fmul_nonneg K four Q (four_nonneg em K complete d i) (fst (bell_total_positive em K complete d i I v cl un ux quarter Q (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)) jQ))))) ;
+Schema gauss_early (B Q : Scalar) (jB : IntegralIs K Scalar Bump I (bell K d 1) B) (jQ : IntegralIs K Scalar Bump I (bell K d quarter) Q) (t : Scalar) (t0 : 0 < t) (th : t <= half) (l : t * (C * (inv B * (four * Q))) <= c * c)
+    (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) : |P f -_E f|_E * |P f -_E f|_E <= c * c + c * c :=
+  (exists_elim (A. jA. (exists_elim (D. jD. (exists_elim (M. jM.
+      (fle_trans K (|P f -_E f|_E * |P f -_E f|_E) (c * c + C * (inv B * (inv (inv t + 1) * (four * Q)))) (c * c + c * c)
+        (gauss_near em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near (inv t) (inv (inv t + 1)) A B D M Q (finv_pos K t t0) (fst (finv_pos K (inv t + 1) (time_plus_one K t t0))) (finv_left K (inv t + 1) (fpos_ne_zero K (inv t + 1) (time_plus_one K t t0)))
+          (rest_of_one K (inv (inv t + 1)) (inv t) (finv_left K (inv t + 1) (fpos_ne_zero K (inv t + 1) (time_plus_one K t t0))) (fle_trans K (inv (inv t + 1)) t half (share_below_time K t t0) th)) jA jB jD jM jQ P a)
+        (fle_eq K (C * (inv B * (inv (inv t + 1) * (four * Q))) + c * c) (c * c + C * (inv B * (inv (inv t + 1) * (four * Q)))) (c * c + c * c) (c * c + c * c) (gcomm Group (C * (inv B * (inv (inv t + 1) * (four * Q)))) (c * c)) (refl (c * c + c * c))
+          (fle_add K (C * (inv B * (inv (inv t + 1) * (four * Q)))) (c * c) (c * c)
+            (fle_trans K (C * (inv B * (inv (inv t + 1) * (four * Q)))) (t * (C * (inv B * (four * Q)))) (c * c)
+              (fle_eq K ((C * (inv B * (four * Q))) * inv (inv t + 1)) (C * (inv B * (inv (inv t + 1) * (four * Q)))) ((C * (inv B * (four * Q))) * t) (t * (C * (inv B * (four * Q)))) (eq_sym Scalar (C * (inv B * (inv (inv t + 1) * (four * Q)))) ((C * (inv B * (four * Q))) * inv (inv t + 1)) (bound_reordered K C (inv B) (inv (inv t + 1)) (four * Q))) (rmul_comm (ring K) (C * (inv B * (four * Q))) t)
+                (fmul_le K (inv (inv t + 1)) t (C * (inv B * (four * Q))) (size_nonneg em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near B Q jB jQ) (share_below_time K t t0)))
+              l)))))
+        (bell_integrable em K complete d i I v cl un ux (inv (inv t + 1) * inv t) (fmul_pos K (inv (inv t + 1)) (inv t) (finv_pos K (inv t + 1) (time_plus_one K t t0)) (finv_pos K t t0)))))
+      (bell_integrable em K complete d i I v cl un ux (inv t + 1) (time_plus_one K t t0))))
+    (bell_integrable em K complete d i I v cl un ux (inv t) (finv_pos K t t0))) ;
+Schema time_bound_exists (e : Scalar) (e0 : 0 < e) (cc2 : c + c = e) (f0 : 0 < c) : (Exists (t1 : Scalar) * Both (0 < t1) (Forall (t : Scalar) (t0 : 0 < t) (l : t <= t1) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) -> |P f -_E f|_E <= e)) :=
+  (exists_elim (B. jB. (exists_elim (Q. jQ. (exists_elim (m. b. (exists_intro (t1. Both (0 < t1) (Forall (t : Scalar) (t0 : 0 < t) (l : t <= t1) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) -> |P f -_E f|_E <= e)) m
+        (both (0 < m) (Forall (t : Scalar) (t0 : 0 < t) (l : t <= m) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) -> |P f -_E f|_E <= e) (fst b)
+          (fn (t : Scalar) (t0 : 0 < t) (l : t <= m) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) =>
+            (fle_of_square_le K (|P f -_E f|_E) e (fst e0)
+              (fle_trans K (|P f -_E f|_E * |P f -_E f|_E) (c * c + c * c) (e * e)
+                (gauss_early em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near B Q jB jQ t t0 (fle_trans K t m half l (fst (snd b)))
+                  (fst (small_product_below K t (C * (inv B * (four * Q))) (c * c) (size_nonneg em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near B Q jB jQ) (fst t0) (fle_trans K t m (inv ((C * (inv B * (four * Q))) + 1) * (half * (c * c))) l (snd (snd b))) (fmul_pos K c c f0 f0))) P a)
+                (transport Scalar (z. c * c + c * c <= z * z) (c + c) e cc2 (two_squares K c))))))))
+      (positive_below_both K half (inv ((C * (inv B * (four * Q))) + 1) * (half * (c * c))) (fhalf_pos K)
+        (fmul_pos K (inv ((C * (inv B * (four * Q))) + 1)) (half * (c * c)) (finv_pos K ((C * (inv B * (four * Q))) + 1) (fadd_pos_right K (C * (inv B * (four * Q))) 1 (size_nonneg em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near B Q jB jQ) (fzero_lt_one K))) (fhalf_of_pos K (c * c) (fmul_pos K c c f0 f0)))))) 
+      (bell_integrable em K complete d i I v cl un ux quarter (fmul_pos K half half (fhalf_pos K) (fhalf_pos K))))) (bell_integrable em K complete d i I v cl un ux 1 (fzero_lt_one K))) ;
 End ;
+# P -> 1 for t -> 0, where P is the average with the weight e^(-y^2/t)
+Schema gauss_start (f : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (t1 : Scalar) * Both (0 < t1) (Forall (t : Scalar) (t0 : 0 < t) (l : t <= t1) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) -> |P f -_E f|_E <= e)) :=
+  (exists_elim (r. h. (time_bound_exists em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r (half * e) (fst h) (snd h) e e0 (fhalf_sum K e) (fhalf_of_pos K e e0))) ((snd (snd (snd (snd gr)))) f (half * e) (fhalf_of_pos K e e0))) ;
 End ;
