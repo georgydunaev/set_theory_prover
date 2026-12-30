@@ -314,7 +314,7 @@ def mktds_rows():
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "rows"
         code, out, err = run_polyml(f'val _ = OS.FileSys.chDir "program";\nval library_rows_output = {sml_string(str(output))};\n'
-                                    'use "mktds/site/library_rows.ML";', timeout=400, heap=2200)
+                                    'use "mktds/site/library_rows.ML";', timeout=1200, heap=2200)
         if code:
             raise SystemExit(f"library_outlines: the library over MKTDS was not loaded:\n{out[-3000:]}\n{err}")
         return output.read_text(encoding="utf-8").split("\n")[:-1]

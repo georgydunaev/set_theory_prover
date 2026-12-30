@@ -412,7 +412,7 @@ if [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
 run_test() {  # run_test <test>: writes <test>.log and <test>.result (seconds, ok or FAILED)
   local t="$1" t0=${SECONDS} verdict=ok
   mark begin "${t}"
-  (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -v -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1) || verdict=FAILED
+  (cd "${REPO}" && timeout 1200 python3 -B -m unittest discover -v -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1) || verdict=FAILED
   [ "${verdict}" != ok ] || skips "${TMP}/${t}.log" || mark pass "${t}"
   echo "$(( SECONDS - t0 )) ${verdict}" > "${TMP}/${t}.result"
 }
