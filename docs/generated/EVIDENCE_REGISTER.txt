@@ -823,7 +823,7 @@ ImplR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 NegL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -868,7 +868,7 @@ ForaR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: class_equality.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
+  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
