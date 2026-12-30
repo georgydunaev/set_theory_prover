@@ -931,7 +931,7 @@ HeredityAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
-  Library: dunaev_pair_laws.ML, size_steps.ML, type_former_models.ML, union_from_tightness.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
+  Library: dunaev_pair_laws.ML, size_steps.ML, type_former_models.ML, union_from_tightness.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -967,7 +967,7 @@ EpsChoiceAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
-  Library: epsilon_quantifiers.ML, m_type_unfolded_tree.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
+  Library: epsilon_quantifiers.ML, von_neumann_stages.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1039,7 +1039,7 @@ OmegaSetAx  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices o
-  Library: entry_proofs.ML, m_type_tree_sets.ML
+  Library: entry_proofs.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
