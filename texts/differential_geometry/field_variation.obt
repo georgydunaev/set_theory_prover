@@ -73,10 +73,9 @@ Schema varied_patch (hH : FiniteLike K H) (W : Sets (Vec E)) (oW : IsNormOpen K 
 # ---- at s = 0 ----
 
 Schema varied_start (C : Fun K H E) (p : (Pi (r u : Scalar) -> Vec H)) (c xi : Path K E) (v : VariesBy K H E C p c xi) (t : Scalar) : C ((p 0) t) =_E c t :=
-  calc C ((p 0) t)
-    =_E c t +_E 0 \Scaling_E xi t by (v 0) t
-    =_E c t +_E 0_E by eq_map (Vec E) (Vec E) (z. c t +_E z) (0 \Scaling_E xi t) 0_E (zero_scaled K E (xi t))
-    =_E c t by group_zero_right (vecs E) (c t) ;
+  (eq_trans (Vec E) (C ((p 0) t)) (c t +_E 0 \Scaling_E xi t) (c t) ((v 0) t)
+    (eq_trans (Vec E) (c t +_E 0 \Scaling_E xi t) (c t +_E 0_E) (c t)
+      (eq_map (Vec E) (Vec E) (z. c t +_E z) (0 \Scaling_E xi t) 0_E (zero_scaled K E (xi t))) (group_zero_right (vecs E) (c t)))) ;
 Schema varied_start_inside (C : Fun K H E) (p : (Pi (r u : Scalar) -> Vec H)) (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
     (T : Sets Scalar) (W : Sets (Vec E)) (c xi : Path K E) (w : (Forall (t : Scalar) (i : T t) -> W (c t))) (t : Scalar) (i : T t)
     : (variedSet K H E sigma tau T W c xi) ((p 0) t) :=
@@ -127,7 +126,7 @@ Schema varied_second (z : Vec H) (Y : Path K E) (y : Path K E) (q : (Forall (t :
 Schema varied_covariant_of (G : ConnectionMap K E) (z : Vec H) (Y R : Path K E) (q : (Forall (t : Scalar) (i : T t) -> (D ((p 0) t)) z =_E Y t))
     (h : HasRate K E T (alongCurve K E G c c') Y R) (t : Scalar) (i : T t) : ambientSecond K H E G C D DD ((p 0) t) dt z =_E R t :=
   proof
-    have first : ((DD ((p 0) t)) dt) z =_E R t +_E -_E ((G (c t)) (c' t)) (Y t) by
+    have first : ((DD ((p 0) t)) dt) z =_E R t +_E (-_E ((G (c t)) (c' t)) (Y t)) by
       (varied_second K H E hH hE Q W C D DD pa p ds dt gr T oT c c' xi P v ins hc z Y (fn (t : Scalar) => R t +_E ((alongCurve K E G c c') t) (Y t)) q t i
         ((h t) i))
     have start : C ((p 0) t) =_E c t by varied_start K H E C p c xi v t
@@ -137,10 +136,10 @@ Schema varied_covariant_of (G : ConnectionMap K E) (z : Vec H) (Y R : Path K E) 
         (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. ((G x) y) ((D ((p 0) t)) z)) (C ((p 0) t)) (c t) ((D ((p 0) t)) dt) (c' t) start speed)
         (eq_map (Vec E) (Vec E) (y. ((G (c t)) (c' t)) y) ((D ((p 0) t)) z) (Y t) ((q t) i)))
     show ambientSecond K H E G C D DD ((p 0) t) dt z =_E R t by
-      (eq_trans (Vec E) (ambientSecond K H E G C D DD ((p 0) t) dt z) (R t +_E -_E ((G (c t)) (c' t)) (Y t) +_E ((G (c t)) (c' t)) (Y t)) (R t)
-        (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E y) (((DD ((p 0) t)) dt) z) (R t +_E -_E ((G (c t)) (c' t)) (Y t))
+      (eq_trans (Vec E) (ambientSecond K H E G C D DD ((p 0) t) dt z) (R t +_E (-_E ((G (c t)) (c' t)) (Y t)) +_E ((G (c t)) (c' t)) (Y t)) (R t)
+        (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E y) (((DD ((p 0) t)) dt) z) (R t +_E (-_E ((G (c t)) (c' t)) (Y t)))
           (((G (C ((p 0) t))) ((D ((p 0) t)) dt)) ((D ((p 0) t)) z)) (((G (c t)) (c' t)) (Y t)) first second)
-        (calc R t +_E -_E ((G (c t)) (c' t)) (Y t) +_E ((G (c t)) (c' t)) (Y t) =_E R t by algebra))
+        (calc R t +_E (-_E ((G (c t)) (c' t)) (Y t)) +_E ((G (c t)) (c' t)) (Y t) =_E R t by algebra))
   qed ;
 Schema varied_covariant (G : ConnectionMap K E) (h : HasRate K E T (alongCurve K E G c c') xi P) (t : Scalar) (i : T t)
     : ambientSecond K H E G C D DD ((p 0) t) dt ds =_E P t :=

@@ -7,7 +7,7 @@
 # Main statements:
 #   rate_of_multiple       a carried field times a function f has the rate f' V
 #   follower_smooth         a carried field of a smooth family is smooth
-#   carried_exists         there is a carried field with a given value at a given time
+#   follower_exists         there is a carried field with a given value at a given time
 #   products_constant      the product of two parallel fields is constant
 #   frame_stays_basis      parallel fields that are an orthonormal basis at one time are one at each time
 #
@@ -163,7 +163,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) ;
 open normed_signs K ;
 
-Schema carried_exists (uc : UniqueChoice Scalar (PairOf K E (fieldNormed K))) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T) (A : TimeMaps K E)
+Schema follower_exists (uc : UniqueChoice Scalar (PairOf K E (fieldNormed K))) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T) (A : TimeMaps K E)
     (f : SmoothFamily K E T A) (a s b : Scalar) (i : a < s) (j : s < b) (w : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> T u)) (x : Vec E)
     : (Exists (V : Path K E) * Both (FollowsMaps K E (interval K a b) A V) (V s =_E x)) :=
   (exists_elim (M. m1. (exists_elim (N. m. (exists_elim (L. n1. (exists_elim (R. n. (exists_elim (p. t. (exists_elim (q. t1. (exists_elim (V. t2. (exists_elim (C. t3. (exists_elim (D. t4.
@@ -272,7 +272,7 @@ Schema curve_maps_linear : LinearOn K E (interval K a b) (alongCurve K E G c c')
       (inner_time em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins u i)) ;
 Schema parallel_exists_at (s : Scalar) (i : (interval K a b) s) (x : Vec E)
     : (Exists (V : Path K E) * Both (FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (V s =_E x)) :=
-  (carried_exists em K E complete hE B uc T (snd (fst sm)) (alongCurve K E G c c') (along_curve_family K E hE W T c c' sm G k) a s b (fst i) (snd i)
+  (follower_exists em K E complete hE B uc T (snd (fst sm)) (alongCurve K E G c c') (along_curve_family K E hE W T c c' sm G k) a s b (fst i) (snd i)
     ins x) ;
 # if the e(i) span E at the time s, they span it at the time t: carry a vector x from t to s and write it there as a sum of the e(i)(s)
 Schema frame_spans (m : Nat) (e : (Pi (i : Nat) -> Path K E))
