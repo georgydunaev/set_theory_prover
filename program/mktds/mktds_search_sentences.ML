@@ -33,7 +33,7 @@ struct
     fun proof_is f n t = at_names [F.n_, v1] [n, t] (f proof_there)
     fun least_is n t = at_names [F.n_, v1] [n, t] (CS.code_least_proof (r, v v1))
     fun none_below n m = at_names [F.n_, v1] [n, m] (A.forall F.z_ (oimp (code_less (v F.z_) (v v1)) (oneg (CS.code_proof_at (r, v F.z_)))))
-    fun proof_up_to n b = at_names [F.n_, v1] [n, b] (R.exists F.y_ (sy "code_and" [code_most (v F.y_) (v v1), CS.code_proof_at (r, v F.y_)]))
+    fun proof_up_to n b = at_names [F.n_, v1] [n, b] (R.exists F.a_ (sy "code_and" [code_most (v F.a_) (v v1), CS.code_proof_at (r, v F.a_)]))
     (* "v1 proves a at the term with the number v0" *)
     val statement_term = number "says_proof" [v v1, number "code_for_term" [r, v v0]]
 
