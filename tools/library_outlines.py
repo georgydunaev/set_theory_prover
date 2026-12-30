@@ -33,6 +33,7 @@ CORE_ROWS = {"prop": "Prop"}       # the rows of its outline that have another n
 REST = "Further files"
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
+USE = re.compile(r'^use "([^"]+)"', re.M)
 BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|abbrev\w+)\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
@@ -164,6 +165,11 @@ def comment(text):
     return comment_span(URL.sub(link, html.escape(text[1:].removeprefix(" "))))
 
 
+def use_line(shown, name):
+    """The line with which a theory file uses the file name of texts/, linked to its page."""
+    return f'<span class="ol-comment">use &quot;<a href="../texts/{html.escape(name)}.html">{html.escape(shown)}</a>&quot;;</span>\n'
+
+
 class Outlines:
     def __init__(self, spec, texts, site):
         self.texts, self.site = Path(texts).resolve(), Path(site)
@@ -200,6 +206,13 @@ class Outlines:
         for used in self.files.closure(path):
             found.update(self.symbols.get(used, {}))
         return found
+
+    def uses(self, name):
+        """[(the address as the theory file has it, the name of that file)] for its lines "use" that name a file of a library."""
+        named = {path: other for other, path in self.paths.items()}
+        path = Path(self.paths[name])
+        found = [(shown, named.get(str((path.parent / shown).resolve()))) for shown in USE.findall(path.read_text(encoding="utf-8"))]
+        return [(shown, other) for shown, other in found if other]
 
     def core_row(self, symbol):
         names = [symbol, CORE_ROWS.get(symbol, symbol)] + [f"{symbol}_{s}" for s in ("formation", "introduction", "elimination")]
@@ -253,10 +266,13 @@ class Outlines:
         if unknown:
             print(f"library_outlines: {name}: no row for {', '.join(sorted(unknown))}")
         return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[path])})</summary>' +
-                "".join(comment(n) for n in head) + "".join(out) + "</details>")
+                "".join(comment(n) for n in head) + "".join(use_line(*used) for used in self.uses(name)) + "".join(out) + "</details>")
 
     def page(self, library):
         body, number, width = [comment("# " + line) for line in library.about], 0, 0
+        # [WHY] (operator, 2026-12-30) The files of other libraries stand here as the theory files name them, instead of a sentence that says it.
+        own = set(library.files())
+        body += [use_line(shown, other) for other, shown in sorted({other: shown for name in library.files() for shown, other in self.uses(name) if other not in own}.items())]
         for title, files in library.chapters:
             sections = []
             for name, name_shown in files:
@@ -313,6 +329,9 @@ class MktdsOutline(Outlines):
             library.chapters.append((REST, [(name, name.split("/")[1].replace("_", " ").capitalize()) for name in rest]))
         library.chapters = [(t, [f for f in files if f[0] in self.rows]) for t, files in library.chapters]
         self.paths = {name: name for name in self.rows}
+
+    def uses(self, name):
+        return []       # its files are Standard ML, without lines "use"
 
     def file_of(self, theorem):
         """The file whose program has the proof: that of the structure which the list of theorems names, or the one that declares a value of this name."""
