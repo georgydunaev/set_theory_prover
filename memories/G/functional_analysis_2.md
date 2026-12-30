@@ -15,7 +15,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.14, 1.15 | spectral projections | `spectral_family.obt`; part: for the sets of all numbers up to r, not for all Borel sets |
 | 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |
 | 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
-| 1.20 to 1.31 | support, multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
+| 1.20 | the spectrum is the support of the projections | `resolvent_and_projections.obt`, also for unbounded operators: a real a is in the resolvent set exactly if P(a + e) = P(a - e) for some e > 0 |
+| 1.21 to 1.31 | multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
 | 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |

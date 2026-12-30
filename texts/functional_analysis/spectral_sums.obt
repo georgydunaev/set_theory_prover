@@ -191,9 +191,9 @@ Schema value_on_range (X D : Op) (s : SymmetricOperator E X) (d : SymmetricOpera
       =_C inner x (X (D (D x)))  by sym c (D x) in Vec
       =_C inner x (X (D x))      by i x at D (D x) in Vec)) ;
 
-Schema step_contracts (D : Op) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) (x : Vec) : sqnorm (D x) <=_R sqnorm x :=
-  (fle_eq Reals (sqnorm (D x)) (sqnorm (D x)) (sqnorm (D x) +_R sqnorm (vsub E x (D x))) (sqnorm x) (refl (sqnorm (D x)))
-    (calc sqnorm (D x) +_R sqnorm (vsub E x (D x))
+# |D x|^2 + |x - D x|^2 = |x|^2 for a symmetric projection D
+Schema projection_splits (D : Op) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) (x : Vec) : sqnorm (D x) +_R sqnorm (vsub E x (D x)) =_R sqnorm x :=
+  (calc sqnorm (D x) +_R sqnorm (vsub E x (D x))
       =_R sqnorm (D x + vsub E x (D x))
           by (eq_sym Real (sqnorm (D x + vsub E x (D x))) (sqnorm (D x) +_R sqnorm (vsub E x (D x))) (square_pythagoras E (D x) (vsub E x (D x))
             (calc inner (D x) (vsub E x (D x))
@@ -202,7 +202,11 @@ Schema step_contracts (D : Op) (d : SymmetricOperator E D) (i : (Forall (x : Vec
               =_C inner x (vsub E (D x) (D x))      by i x at D (D x) in Vec
               =_C inner x 0                         by group_neg_right (vectors E) (D x) in Vec
               =_C 0_C                               by group_hom_zero (vectors E) C (v. inner x v) (v. z. ip_add_right E x v z))))
-      =_R sqnorm x  by group_add_sub (vectors E) (D x) x in Vec)
+      =_R sqnorm x  by group_add_sub (vectors E) (D x) x in Vec) ;
+
+Schema step_contracts (D : Op) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) (x : Vec) : sqnorm (D x) <=_R sqnorm x :=
+  (fle_eq Reals (sqnorm (D x)) (sqnorm (D x)) (sqnorm (D x) +_R sqnorm (vsub E x (D x))) (sqnorm x) (refl (sqnorm (D x)))
+    (projection_splits E D d i x)
     (fle_add_nonneg Reals (sqnorm (D x)) (sqnorm (vsub E x (D x))) (square_nonneg E (vsub E x (D x))))) ;
 
 # |<y, X y>| <= e |y|^2 for the vectors y = D x gives |X y| <= e |y| for them, with D and X as in value_on_range

@@ -321,6 +321,7 @@ functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
