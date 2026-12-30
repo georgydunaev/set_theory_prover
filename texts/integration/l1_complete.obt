@@ -172,13 +172,12 @@ Schema fast_limit (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
                              (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
                           (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo
                              K (fn (n : Nat) => (G n) x) (f x)))) f
-                  (both (IsIntegrable K X L I f)
-                     (Both
+                  (proof show (Both (IsIntegrable K X L I f) (Both
                         (IsNull K X L I
                            (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
                         (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
-                           (fn (n : Nat) => (G n) x) (f x)))
-                     (exists_elim
+                           (fn (n : Nat) => (G n) x) (f x))))
+ by (exists_elim
                         (E. s.
                            exists_intro (J. IntegralIs K X L I f J) (E + J zero)
                              (integral_is_same em K complete X L I w (fn (x : X) => f x - (G zero) x + (G zero) x)
@@ -196,14 +195,10 @@ Schema fast_limit (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
                         (levi_sum em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x)
                            (fn (i : Nat) => J (succ i) - J i)
                            (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb))
-                     (both
-                        (IsNull K X L I
-                           (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|))))
-                        (Forall (x : X) (c : SumsBounded K (fn (i : Nat) => |(G (succ i)) x - (G i) x|)) -> TendsTo K
-                           (fn (n : Nat) => (G n) x) (f x))
-                        (levi_null em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x)
+ and (levi_null em K complete X L I w cc (fn (i : Nat) (x : X) => (G (succ i)) x - (G i) x)
                            (fn (i : Nat) => J (succ i) - J i)
-                           (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb) l)))
+                           (fn (i : Nat) => step_integral em K complete X L I w G J j i) H m Hb)
+ and l qed))
              (limit_function em K complete X uc G))
         (bounded_below K H c
           (fn (i : Nat) =>

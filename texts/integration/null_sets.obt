@@ -180,29 +180,23 @@ Schema null_small (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K 
     (s. a. (exists_elim
         (N. t. (exists_intro (P. SmallCover K X L I T e P)
             (fn (i : Nat) (x : X) => |(s (nadd N i)) x|)
-            (both
-              (Both
+            (proof show (Both (Both
                 (Forall (n : Nat) -> L ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n))
-                (Forall (n : Nat) (x : X) -> 0 <= ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x))
-              (Both
+                (Forall (n : Nat) (x : X) -> 0 <= ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x)) (Both
                 (PartialSumsBelow K (fn (n : Nat) => I ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n)) e)
                 (Forall (x : X) (t : T x) ->
-                  Not (SumsBounded K (fn (n : Nat) => ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x))))
-              (both
+                  Not (SumsBounded K (fn (n : Nat) => ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x)))))
+ by (both
                 (Forall (n : Nat) -> L ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n))
                 (Forall (n : Nat) (x : X) -> 0 <= ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x)
                 (fn (i : Nat) => simple_abs K X L I w (s (nadd N i)) ((fst (fst a)) (nadd N i)))
                 (fn (i : Nat) (x : X) => fabs_nonneg K ((s (nadd N i)) x)))
-              (both
-                (PartialSumsBelow K (fn (n : Nat) => I ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n)) e)
-                (Forall (x : X) (t : T x) ->
-                  Not (SumsBounded K (fn (n : Nat) => ((fn (i : Nat) (x : X) => |(s (nadd N i)) x|) n) x)))
-                (t zero)
-                (fn (x : X) (u : T x) =>
+ and (t zero)
+ and (fn (x : X) (u : T x) =>
                   (tail_unbounded K (fn (n : Nat) => |(s n) x|)
                     (fn (n : Nat) => fabs_nonneg K ((s n) x))
                     N
-                    (((snd a) x) u)))))))
+                    (((snd a) x) u))) qed)))
         (small_tail em K complete
           (fn (n : Nat) => I (fn (x : X) => |(s n) x|))
           (fn (n : Nat) =>

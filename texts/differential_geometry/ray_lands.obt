@@ -62,16 +62,22 @@ Schema ray_moves (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach 
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (e : Fun K E E)
     (x : IsExpMap K E W A p e) (sm : IsSmooth K E E (ExpSet K E W A p) e) (D : MapField K E E E)
     (d : IsDerivativeField K E E (ExpSet K E W A p) e D) (y : Vec E) (r : Scalar) (m : (ExpSet K E W A p) (r \Scaling_E y))
-    : Both (W ((rayPath K E e y) r)) (Both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y)) (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y))))) :=
+    : Both (W ((rayPath K E e y) r))
+      (Both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y))
+         (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r
+            (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y))))) :=
   (exists_elim
     (D1. i. (exists_elim
-        (D2. j. (both (W ((rayPath K E e y) r))
-            (Both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y)) (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y)))))
-            (exponential_stays K E W A p e x (r \Scaling_E y) m)
-            (both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y))
-              (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y))))
-              (along_line K E (ExpSet K E W A p) e D d y r m)
-              (transport (Vec E) (z. HasSlopeAt K E (rayPath K E (along K E E E D y) y) r z)
+        (D2. j.
+           (proof
+              show
+                (Both (W ((rayPath K E e y) r))
+                   (Both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y))
+                      (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r
+                         (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y))))))
+ by (exponential_stays K E W A p e x (r \Scaling_E y) m)
+ and (along_line K E (ExpSet K E W A p) e D d y r m)
+ and (transport (Vec E) (z. HasSlopeAt K E (rayPath K E (along K E E E D y) y) r z)
                 ((D1 (r \Scaling_E y)) y)
                 (A (vpair K E E ((rayPath K E e y) r) ((D (r \Scaling_E y)) y)))
                 (ray_path_solves em K E complete hE B uc W o A h s p e x y (rayPath K E (along K E E E D y) y)
@@ -84,7 +90,7 @@ Schema ray_moves (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach 
                       (along_line K E (ExpSet K E W A p) (along K E E E D1 y) D2 (fst j) y r m)))
                   r
                   m)
-                (along_line K E (ExpSet K E W A p) (along K E E E D y) D1 (fst i) y r m)))))
+                (along_line K E (ExpSet K E W A p) (along K E E E D y) D1 (fst i) y r m)) qed))
         ((snd i) y)))
     ((smooth_field K E E (ExpSet K E W A p) (exp_set_open em K E complete hE B uc W o A h p) e sm D d (succ one)) y)) ;
 
@@ -130,16 +136,20 @@ Schema exponential_ray_to (complete : SupremumLaw K) (hE : FiniteLike K E) (B : 
         (fn (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) => exp_set_star K E W A s p v m r r0 r1))
     obtain (b : Scalar) where t2 by t1
     have all : RayTo K E W A p v (e v) (rayPath K E e v) (rayPath K E (along K E E E D v) v) a b by
-      (both (Both (Both (a < 0) (1 < b)) (IsGeodesic K E W A (rayPath K E e v) (rayPath K E (along K E E E D v) v) a b))
-        (Both (Both ((rayPath K E e v) 0 =_E p) ((rayPath K E (along K E E E D v) v) 0 =_E v)) ((rayPath K E e v) 1 =_E e v))
-        (both (Both (a < 0) (1 < b)) (IsGeodesic K E W A (rayPath K E e v) (rayPath K E (along K E E E D v) v) a b) (fst t2)
+      (proof
+         show
+           (Both
+              (Both (Both (a < 0) (1 < b))
+                 (IsGeodesic K E W A (rayPath K E e v) (rayPath K E (along K E E E D v) v) a b))
+              (Both (Both ((rayPath K E e v) 0 =_E p) ((rayPath K E (along K E E E D v) v) 0 =_E v))
+                 ((rayPath K E e v) 1 =_E e v)))
+ by (both (Both (a < 0) (1 < b)) (IsGeodesic K E W A (rayPath K E e v) (rayPath K E (along K E E E D v) v) a b) (fst t2)
           (fn (r : Scalar) (i : a < r) (j : r < b) =>
             ray_moves em K E complete hE B uc W o A h s p e x sm D (fst d) v r ((((snd t2) r) i) j)))
-        (both (Both ((rayPath K E e v) 0 =_E p) ((rayPath K E (along K E E E D v) v) 0 =_E v)) ((rayPath K E e v) 1 =_E e v)
-          (both ((rayPath K E e v) 0 =_E p) ((rayPath K E (along K E E E D v) v) 0 =_E v)
+ and (both ((rayPath K E e v) 0 =_E p) ((rayPath K E (along K E E E D v) v) 0 =_E v)
             (ray_start em K E complete hE W o A h s p ip e x v)
             (starts_with_velocity em K E complete hE B uc W o A h s p ip e x D (fst d) v))
-          (eq_map (Vec E) (Vec E) (z. e z) (1 \Scaling_E v) v (one_scaled K E v))))
+ and (eq_map (Vec E) (Vec E) (z. e z) (1 \Scaling_E v) v (one_scaled K E v)) qed)
     show (Exists (c c' : Path K E) (a b : Scalar) * RayTo K E W A p v (e v) c c' a b) with (rayPath K E e v)
       by
         (exists_intro (c'. (Exists (a b : Scalar) * RayTo K E W A p v (e v) (rayPath K E e v) c' a b)) (rayPath K E (along K E E E D v) v)
@@ -189,7 +199,9 @@ Schema ray_piece (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec
           (snd (fst y))
           (fst (fst (fst y)))
           (snd (fst (fst y))))
-        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => ray_speed em K E complete hE W o G g m n c c' a b (snd (fst y)) (fst (fst (fst y))) (snd (fst (fst y))) p v
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) =>
+           ray_speed em K E complete hE W o G g m n c c' a b (snd (fst y)) (fst (fst (fst y))) (snd (fst (fst y))) p
+             v
           (fst (fst (snd y)))
           (snd (fst (snd y)))
           r

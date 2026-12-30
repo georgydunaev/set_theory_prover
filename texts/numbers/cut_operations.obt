@@ -80,14 +80,17 @@ Schema cut_operation (K : OrderedField) (op(a : (rel (ring K))) (b : (rel (ring 
   (comm : (OpCommutative K op)) (assoc : (OpAssociative K op)) (zero : (OpZero K op)) (mono : (OpMonotone K op))
   (strict : (OpStrict K op)) (splits : (OpSplits K op))
     : (CutOperation K op) :=
-  (both (OpCommutative K op)
-     (Both (OpAssociative K op) (Both (OpZero K op) (Both (OpMonotone K op) (Both (OpStrict K op) (OpSplits K op)))))
-     comm
-     (both (OpAssociative K op) (Both (OpZero K op) (Both (OpMonotone K op) (Both (OpStrict K op) (OpSplits K op))))
-        assoc
-        (both (OpZero K op) (Both (OpMonotone K op) (Both (OpStrict K op) (OpSplits K op))) zero
-           (both (OpMonotone K op) (Both (OpStrict K op) (OpSplits K op)) mono
-              (both (OpStrict K op) (OpSplits K op) strict splits))))) ;
+  proof
+    show
+      (Both (OpCommutative K op)
+         (Both (OpAssociative K op)
+            (Both (OpZero K op) (Both (OpMonotone K op) (Both (OpStrict K op) (OpSplits K op))))))
+ by comm
+ and assoc
+ and zero
+ and mono
+ and strict
+ and splits qed ;
 
 Section (K : OrderedField) (T : prop) (op(a : (rel (ring K)))(b : (rel (ring K))) : (rel (ring K))) ;
 open scalar_signs K ;

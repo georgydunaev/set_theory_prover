@@ -56,9 +56,11 @@ End ;
 Schema cut_laws (K : OrderedField) (S : (Predicate (rel (ring K)))) (nonneg : (CutNonneg K S)) (zero : (S (rzero (ring K))))
     (down : (CutDown K S)) (open : (CutOpen K S)) (bounded : (CutBounded K S))
     : (CutLaws K S) :=
-  (both (Both (CutNonneg K S) (S (rzero (ring K)))) (Both (CutDown K S) (Both (CutOpen K S) (CutBounded K S)))
-    (both (CutNonneg K S) (S (rzero (ring K))) nonneg zero)
-    (both (CutDown K S) (Both (CutOpen K S) (CutBounded K S)) down (both (CutOpen K S) (CutBounded K S) open bounded))) ;
+  proof show (Both (Both (CutNonneg K S) (S (rzero (ring K)))) (Both (CutDown K S) (Both (CutOpen K S) (CutBounded K S))))
+ by (both (CutNonneg K S) (S (rzero (ring K))) nonneg zero)
+ and down
+ and open
+ and bounded qed ;
 
 Section (K : OrderedField) (T : prop) ;
 open scalar_signs K ;

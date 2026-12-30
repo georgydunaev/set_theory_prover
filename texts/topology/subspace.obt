@@ -79,11 +79,10 @@ Schema traces_local : LocalLaw (Points T A) (traces T A) :=
       (s. u. exists_elim (U. m. ((snd (fst m)) s) (snd m)) u))) ;
 
 Schema traces_topology : IsTopology (Points T A) (traces T A) :=
-  (both (WholeLaw (Points T A) (traces T A))
-    (Both (MeetLaw (Points T A) (traces T A)) (LocalLaw (Points T A) (traces T A)))
-    (traces_whole T A)
-    (both (MeetLaw (Points T A) (traces T A)) (LocalLaw (Points T A) (traces T A)) (traces_meet T A)
-      (traces_local T A))) ;
+  proof show (Both (WholeLaw (Points T A) (traces T A)) (Both (MeetLaw (Points T A) (traces T A)) (LocalLaw (Points T A) (traces T A))))
+ by (traces_whole T A)
+ and (traces_meet T A)
+ and (traces_local T A) qed ;
 
 # The subspace of the space T on the set A of its points, with the traces of the open sets of T as its open sets.
 # Example: the circle x^2 + y^2 = 1 as a subspace of R^2.

@@ -211,17 +211,15 @@ Schema elements_between (T : prop) (h : EqualityPremises T) (x y : Cut K T) (q r
     (q. (Exists (r : Scalar) * ElementsBetween K T h x y q r))
     q
     (exists_intro (r. ElementsBetween K T h x y q r) r
-      (both (Both (0 <= q) (q < r))
-        (Both (CutLe K T x (cutBelow K T h q)) (CutLe K T (cutBelow K T h r) y))
-        (both (0 <= q) (q < r) z l)
-        (both (CutLe K T x (cutBelow K T h q)) (CutLe K T (cutBelow K T h r) y)
-          (fn (p : Scalar) (i : Mem K T x p) =>
+      (proof show (Both (Both (0 <= q) (q < r)) (Both (CutLe K T x (cutBelow K T h q)) (CutLe K T (cutBelow K T h r) y)))
+ by (both (0 <= q) (q < r) z l)
+ and (fn (p : Scalar) (i : Mem K T x p) =>
             in_below K T h q p (below_intro K q p (mem_nonneg K T x p i) (below_nonmember K T x p q i z n)))
-          (fn (p : Scalar) (i : Mem K T (cutBelow K T h r) p) =>
+ and (fn (p : Scalar) (i : Mem K T (cutBelow K T h r) p) =>
             (or_elim (p = 0) (p < r) (Mem K T y p)
               (e. mem_eq K T y 0 p (eq_sym Scalar p 0 e) (mem_zero K T y))
               (k. mem_down K T y r p s (mem_nonneg K T (cutBelow K T h r) p i) (fst k))
-              (snd (below_out K T h r p i)))))))) ;
+              (snd (below_out K T h r p i)))) qed))) ;
 
 Schema between_of_member (T : prop) (h : EqualityPremises T) (x y : Cut K T) (q : Scalar) (n : Not (Mem K T x q))
     (s : Mem K T y q) : HasElementsBetween K T h x y :=

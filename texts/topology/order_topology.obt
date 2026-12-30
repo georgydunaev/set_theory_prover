@@ -83,10 +83,10 @@ Schema order_local : LocalLaw Scalar (orderOpens K) :=
       ((h x) w))) ;
 
 Schema order_topology : IsTopology Scalar (orderOpens K) :=
-  (both (WholeLaw Scalar (orderOpens K))
-    (Both (MeetLaw Scalar (orderOpens K)) (LocalLaw Scalar (orderOpens K)))
-    (order_whole K)
-    (both (MeetLaw Scalar (orderOpens K)) (LocalLaw Scalar (orderOpens K)) (order_meet K) (order_local K))) ;
+  proof show (Both (WholeLaw Scalar (orderOpens K)) (Both (MeetLaw Scalar (orderOpens K)) (LocalLaw Scalar (orderOpens K))))
+ by (order_whole K)
+ and (order_meet K)
+ and (order_local K) qed ;
 
 # The ordered field K as a topological space, with the open sets of its order.
 # Example: for the real numbers it is the real line.

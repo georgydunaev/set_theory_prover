@@ -321,25 +321,20 @@ Section (irr : ProofIrrelevance) (G : PositiveNumbers) ;
 
 Schema difference_representatives
     : Representatives (DifferencePair G) (d. e. EqualDifference G d e) (Difference G) (x. fst x) (d. differenceOf G d) :=
-  (both
-    (Both
+  proof show (Both (Both
       (SymmetricRelation (DifferencePair G) (d. e. EqualDifference G d e))
-      (TransitiveRelation (DifferencePair G) (d. e. EqualDifference G d e)))
-    (Both
+      (TransitiveRelation (DifferencePair G) (d. e. EqualDifference G d e))) (Both
       (Forall (d : DifferencePair G) -> EqualDifference G (fst (differenceOf G d)) d)
-      (Forall (x y : Difference G) (h : EqualDifference G (fst x) (fst y)) -> Id (Difference G) x y))
-    (both
+      (Forall (x y : Difference G) (h : EqualDifference G (fst x) (fst y)) -> Id (Difference G) x y)))
+ by (both
       (SymmetricRelation (DifferencePair G) (d. e. EqualDifference G d e))
       (TransitiveRelation (DifferencePair G) (d. e. EqualDifference G d e))
       (fn (d e : DifferencePair G) (h : EqualDifference G d e) =>
         eq_sym (numCarrier G) (numAdd G (fst d) (snd e)) (numAdd G (fst e) (snd d)) h)
       (fn (d e f : DifferencePair G) (h : EqualDifference G d e) (k : EqualDifference G e f) =>
         equal_difference_trans G (fst d) (snd d) (fst e) (snd e) (fst f) (snd f) h k))
-    (both
-      (Forall (d : DifferencePair G) -> EqualDifference G (fst (differenceOf G d)) d)
-      (Forall (x y : Difference G) (h : EqualDifference G (fst x) (fst y)) -> Id (Difference G) x y)
-      (fn (d : DifferencePair G) => snd (difference_exists G d))
-      (fn (x y : Difference G) (h : EqualDifference G (fst x) (fst y)) => difference_injective irr G x y h))) ;
+ and (fn (d : DifferencePair G) => snd (difference_exists G d))
+ and (fn (x y : Difference G) (h : EqualDifference G (fst x) (fst y)) => difference_injective irr G x y h) qed ;
 
 End ;
 

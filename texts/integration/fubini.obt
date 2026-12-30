@@ -117,11 +117,9 @@ Schema major_swapped (X Y : Large) (I : (Pi (f : NumFun K X) -> Scalar)) (J : (P
     (a : MajorSeries K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f W V)
     : MajorSeries K (XYPairs Y X) P' (fn (f : NumFun K (XYPairs Y X)) => iterated K Y X J I f) (swapped K X Y f)
       (fn (n : Nat) => swapped K X Y (W n)) (fn (n : Nat) => swapped K X Y (V n)) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> P' ((fn (n : Nat) => swapped K X Y (W n)) n))
-      (Forall (n : Nat) -> P' ((fn (n : Nat) => swapped K X Y (V n)) n)))
-    (Both
+      (Forall (n : Nat) -> P' ((fn (n : Nat) => swapped K X Y (V n)) n))) (Both
       (SumsBounded K
         (fn (n : Nat) =>
           ((fn (f : NumFun K (XYPairs Y X)) => iterated K Y X J I f)
@@ -130,23 +128,13 @@ Schema major_swapped (X Y : Large) (I : (Pi (f : NumFun K X) -> Scalar)) (J : (P
         (Forall (n : Nat) (x : XYPairs Y X) ->
           |((fn (n : Nat) => swapped K X Y (W n)) n) x| <= ((fn (n : Nat) => swapped K X Y (V n)) n) x)
         (Forall (x : XYPairs Y X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (W n)) n) x) ((swapped K X Y f) x))))
-    (both
+          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (W n)) n) x) ((swapped K X Y f) x)))))
+ by (both
       (Forall (n : Nat) -> P' ((fn (n : Nat) => swapped K X Y (W n)) n))
       (Forall (n : Nat) -> P' ((fn (n : Nat) => swapped K X Y (V n)) n))
       (fn (n : Nat) => fst ((ag (W n)) ((fst (fst a)) n)))
       (fn (n : Nat) => fst ((ag (V n)) ((snd (fst a)) n))))
-    (both
-      (SumsBounded K
-        (fn (n : Nat) =>
-          ((fn (f : NumFun K (XYPairs Y X)) => iterated K Y X J I f)
-            ((fn (n : Nat) => swapped K X Y (V n)) n))))
-      (Both
-        (Forall (n : Nat) (x : XYPairs Y X) ->
-          |((fn (n : Nat) => swapped K X Y (W n)) n) x| <= ((fn (n : Nat) => swapped K X Y (V n)) n) x)
-        (Forall (x : XYPairs Y X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (W n)) n) x) ((swapped K X Y f) x)))
-      (bounded_below K
+ and (bounded_below K
         (fn (n : Nat) =>
           ((fn (f : NumFun K (XYPairs Y X)) => iterated K Y X J I f)
             ((fn (n : Nat) => swapped K X Y (V n)) n)))
@@ -162,14 +150,9 @@ Schema major_swapped (X Y : Large) (I : (Pi (f : NumFun K X) -> Scalar)) (J : (P
                 n)
               (snd ((ag (V n)) ((snd (fst a)) n))))))
         (fst (snd a)))
-      (both
-        (Forall (n : Nat) (x : XYPairs Y X) ->
-          |((fn (n : Nat) => swapped K X Y (W n)) n) x| <= ((fn (n : Nat) => swapped K X Y (V n)) n) x)
-        (Forall (x : XYPairs Y X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (W n)) n) x) ((swapped K X Y f) x))
-        (fn (n : Nat) (p : XYPairs Y X) => ((fst (snd (snd a))) n) (xyPair X Y (snd p) (fst p)))
-        (fn (p : XYPairs Y X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (V n)) n) p)) =>
-          ((snd (snd (snd a))) (xyPair X Y (snd p) (fst p))) b)))) ;
+ and (fn (n : Nat) (p : XYPairs Y X) => ((fst (snd (snd a))) n) (xyPair X Y (snd p) (fst p)))
+ and (fn (p : XYPairs Y X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => swapped K X Y (V n)) n) p)) =>
+          ((snd (snd (snd a))) (xyPair X Y (snd p) (fst p))) b) qed ;
 Schema major_integral_swapped (X Y : Large) (I : (Pi (f : NumFun K X) -> Scalar))
     (J : (Pi (f : NumFun K Y) -> Scalar)) (P : (Pi (f : NumFun K (XYPairs X Y)) -> prop))
     (P' : (Pi (f : NumFun K (XYPairs Y X)) -> prop)) (ag : OrdersAgree K X Y I J P P') (f : NumFun K (XYPairs X Y))

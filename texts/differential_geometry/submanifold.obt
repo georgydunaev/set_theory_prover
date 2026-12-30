@@ -30,7 +30,8 @@ Schema metric_rule (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) 
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (c V U : Path K E)
     (t : Scalar) (i : W (c t)) (x a b : Vec E) (hc : HasSlopeAt K E c t x) (hV : HasSlopeAt K E V t a)
     (hU : HasSlopeAt K E U t b)
-    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => ((g (c r)) (V r)) (U r)) t (((g (c t)) (a +_E ((G (c t)) x) (V t))) (U t) + ((g (c t)) (V t)) (b +_E ((G (c t)) x) (U t))) :=
+    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => ((g (c r)) (V r)) (U r)) t
+      (((g (c t)) (a +_E ((G (c t)) x) (V t))) (U t) + ((g (c t)) (V t)) (b +_E ((G (c t)) x) (U t))) :=
   (slope_value K (fieldNormed K)
     (fn (r : Scalar) => ((g (c r)) (V r)) (U r))
     t
@@ -123,7 +124,9 @@ Schema induced_slope (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLik
     (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H) (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S)
     (c : Path K H) (t : Scalar) (i : Q (c t)) (u : Vec H) (hc : HasSlopeAt K H c t u) (v w : Vec H)
-    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => (((inducedForm K H E f D g) (c r)) v) w) t (((g (f (c t))) (ambientSecond K H E G f D DD (c t) u v)) ((D (c t)) w) + ((g (f (c t))) ((D (c t)) v)) (ambientSecond K H E G f D DD (c t) u w)) :=
+    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => (((inducedForm K H E f D g) (c r)) v) w) t
+      (((g (f (c t))) (ambientSecond K H E G f D DD (c t) u v)) ((D (c t)) w) + ((g (f (c t))) ((D (c t)) v))
+         (ambientSecond K H E G f D DD (c t) u w)) :=
   (metric_rule K E hE W (snd (fst p)) g G lc (fn (r : Scalar) => f (c r)) (fn (r : Scalar) => (D (c r)) v)
     (fn (r : Scalar) => (D (c r)) w)
     t
@@ -158,7 +161,9 @@ Schema induced_change_path (H E : NormedSpace K) (hH : FiniteLike K H) (hE : Fin
     (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H) (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S)
     (c : Path K H) (t : Scalar) (i : Q (c t)) (u : Vec H) (hc : HasSlopeAt K H c t u) (v w : Vec H)
-    : (((inducedForm K H E f D g) (c t)) (((S (c t)) u) v)) w + (((inducedForm K H E f D g) (c t)) v) (((S (c t)) u) w) = ((g (f (c t))) (ambientSecond K H E G f D DD (c t) u v)) ((D (c t)) w) + ((g (f (c t))) ((D (c t)) v)) (ambientSecond K H E G f D DD (c t) u w) :=
+    : (((inducedForm K H E f D g) (c t)) (((S (c t)) u) v)) w + (((inducedForm K H E f D g) (c t)) v)
+      (((S (c t)) u) w) = ((g (f (c t))) (ambientSecond K H E G f D DD (c t) u v)) ((D (c t)) w) +
+      ((g (f (c t))) ((D (c t)) v)) (ambientSecond K H E G f D DD (c t) u w) :=
   (connection_from_slope K H hH Q (fst (fst p)) (inducedForm K H E f D g) S (snd (snd ls)) c t i u hc v w
     (((g (f (c t))) (ambientSecond K H E G f D DD (c t) u v)) ((D (c t)) w) + ((g (f (c t))) ((D (c t)) v)) (ambientSecond K H E G f D DD (c t) u w))
     (induced_slope K H E hH hE Q W f D DD p g G lc S ls c t i u hc v w)) ;
@@ -167,9 +172,14 @@ Schema induced_change (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLi
     (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H) (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S)
     (x : Vec H) (i : Q x) (u v w : Vec H)
-    : (((inducedForm K H E f D g) x) (((S x) u) v)) w + (((inducedForm K H E f D g) x) v) (((S x) u) w) = ((g (f x)) (ambientSecond K H E G f D DD x u v)) ((D x) w) + ((g (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w) :=
+    : (((inducedForm K H E f D g) x) (((S x) u) v)) w + (((inducedForm K H E f D g) x) v) (((S x) u) w) =
+      ((g (f x)) (ambientSecond K H E G f D DD x u v)) ((D x) w) + ((g (f x)) ((D x) v))
+      (ambientSecond K H E G f D DD x u w) :=
   (transport (Vec H)
-    (z. (((inducedForm K H E f D g) z) (((S z) u) v)) w + (((inducedForm K H E f D g) z) v) (((S z) u) w) = ((g (f z)) (ambientSecond K H E G f D DD z u v)) ((D z) w) + ((g (f z)) ((D z) v)) (ambientSecond K H E G f D DD z u w))
+    (z.
+       (((inducedForm K H E f D g) z) (((S z) u) v)) w + (((inducedForm K H E f D g) z) v) (((S z) u) w) =
+         ((g (f z)) (ambientSecond K H E G f D DD z u v)) ((D z) w) + ((g (f z)) ((D z) v))
+         (ambientSecond K H E G f D DD z u w))
     ((lineThrough K H x u) 0)
     x
     (line_start K H x u)
@@ -452,7 +462,16 @@ Schema inner_slope (H : NormedSpace K) (hH : FiniteLike K H) (Q : Sets (Vec H)) 
     (v w z : Vec H) (same : (Forall (y : Vec H) (j : Q y) -> F y = ((q y) (((S y) v) w)) z)) (s : Scalar)
     (e : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => F (c r)) t s)
     : (firstSlotChange K H S SS q (c t) v w z) u = s :=
-  ((fn (d1 : IsDerivative K H (fieldNormed K) (firstSlot K H S q v w z) (c t) (firstSlotChange K H S SS q (c t) v w z)) => slope_unique K (fieldNormed K) (fn (r : Scalar) => F (c r)) t ((firstSlotChange K H S SS q (c t) v w z) u) s (slope_through K H (fieldNormed K) F c t (firstSlotChange K H S SS q (c t) v w z) (derivative_same K H (fieldNormed K) Q o (firstSlot K H S q v w z) F (fn (y : Vec H) (j : Q y) => eq_sym (Vec (fieldNormed K)) (F y) ((firstSlot K H S q v w z) y) ((same y) j)) (c t) i (firstSlotChange K H S SS q (c t) v w z) d1) ((((fst (snd hH)) (fieldNormed K)) (firstSlotChange K H S SS q (c t) v w z)) (fst d1)) u hc) e)
+  ((fn
+      (d1 : IsDerivative K H (fieldNormed K) (firstSlot K H S q v w z) (c t) (firstSlotChange K H S SS q (c t) v w z))
+      =>
+      slope_unique K (fieldNormed K) (fn (r : Scalar) => F (c r)) t ((firstSlotChange K H S SS q (c t) v w z) u) s
+        (slope_through K H (fieldNormed K) F c t (firstSlotChange K H S SS q (c t) v w z)
+           (derivative_same K H (fieldNormed K) Q o (firstSlot K H S q v w z) F
+              (fn (y : Vec H) (j : Q y) =>
+                 eq_sym (Vec (fieldNormed K)) (F y) ((firstSlot K H S q v w z) y) ((same y) j)) (c t) i
+              (firstSlotChange K H S SS q (c t) v w z) d1)
+           ((((fst (snd hH)) (fieldNormed K)) (firstSlotChange K H S SS q (c t) v w z)) (fst d1)) u hc) e)
     (first_slot_derivative K H hH Q o S SS hS dS q ls (c t) i v w z)) ;
 
 # The derivative of x to ambientSecond x v w in the direction u, by the product rule; T is the third derivative of f and GG that of the symbols G.
@@ -471,7 +490,8 @@ Schema ambient_second_slope (H E : NormedSpace K) (hE : FiniteLike K E) (Q : Set
     (fn (r : Scalar) => ((G (f (c r))) ((D (c r)) v)) ((D (c r)) w))
     t
     (((T (c t)) u) v)
-    ((((GG (f (c t))) ((D (c t)) u)) ((D (c t)) v)) ((D (c t)) w) +_E ((G (f (c t))) (((DD (c t)) u) v)) ((D (c t)) w) +_E ((G (f (c t))) ((D (c t)) v)) (((DD (c t)) u) w))
+    ((((GG (f (c t))) ((D (c t)) u)) ((D (c t)) v)) ((D (c t)) w) +_E ((G (f (c t))) (((DD (c t)) u) v)) ((D (c t)) w)
+       +_E ((G (f (c t))) ((D (c t)) v)) (((DD (c t)) u) w))
     (slope_of_field K E H Q
       (along K H H E (inDirection K H E DD w) v)
       (inDirection K H E T v)
@@ -499,7 +519,12 @@ Schema outer_slope (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike 
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG)
     (c : Path K H) (t : Scalar) (i : Q (c t)) (u : Vec H) (hc : HasSlopeAt K H c t u) (v w : Vec H)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD w) T) (z : Vec H)
-    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => ((g (f (c r))) (ambientSecond K H E G f D DD (c r) v w)) ((D (c r)) z)) t (((g (f (c t))) (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u)) (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) + ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z)) :=
+    : HasSlopeAt K (fieldNormed K)
+      (fn (r : Scalar) => ((g (f (c r))) (ambientSecond K H E G f D DD (c r) v w)) ((D (c r)) z)) t
+      (((g (f (c t)))
+          (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u))
+             (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) +
+         ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z)) :=
   (metric_rule K E hE W (snd (fst p)) g G lc (fn (r : Scalar) => f (c r))
     (fn (r : Scalar) => ambientSecond K H E G f D DD (c r) v w)
     (fn (r : Scalar) => (D (c r)) z)
@@ -526,14 +551,21 @@ Schema both_slopes_path (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (c : Path K H) (t : Scalar) (i : Q (c t))
     (u : Vec H) (hc : HasSlopeAt K H c t u) (v w : Vec H) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD w) T) (z : Vec H)
-    : (firstSlotChange K H S SS (inducedForm K H E f D g) (c t) v w z) u = ((g (f (c t))) (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u)) (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) + ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z) :=
+    : (firstSlotChange K H S SS (inducedForm K H E f D g) (c t) v w z) u =
+      ((g (f (c t)))
+         (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u))
+            (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) +
+      ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z) :=
   (inner_slope K H hH Q (fst (fst p)) (inducedForm K H E f D g) S ls SS hS dS c t i u hc
     (fn (y : Vec H) => ((g (f y)) (ambientSecond K H E G f D DD y v w)) ((D y) z))
     v
     w
     z
     (fn (y : Vec H) (j : Q y) => tangent_part em K complete H E hH hE Q W f D DD p g G lc S ls y j v w z)
-    (((g (f (c t))) (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u)) (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) + ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z))
+    (((g (f (c t)))
+        (ambientSecondSlope K H E G GG f D DD T (c t) u v w +_E ((G (f (c t))) ((D (c t)) u))
+           (ambientSecond K H E G f D DD (c t) v w))) ((D (c t)) z) +
+       ((g (f (c t))) (ambientSecond K H E G f D DD (c t) v w)) (ambientSecond K H E G f D DD (c t) u z))
     (outer_slope K H E hH hE Q W f D DD p g G lc S ls GG hG dG c t i u hc v w T t3 z)) ;
 Schema both_slopes (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
     (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
@@ -543,9 +575,18 @@ Schema both_slopes (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Finite
     (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w : Vec H)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD w) T) (z : Vec H)
-    : (firstSlotChange K H S SS (inducedForm K H E f D g) x v w z) u = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z) :=
+    : (firstSlotChange K H S SS (inducedForm K H E f D g) x v w z) u =
+      ((g (f x))
+         (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+            (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (ambientSecond K H E G f D DD x v w))
+      (ambientSecond K H E G f D DD x u z) :=
   (transport (Vec H)
-    (q. (firstSlotChange K H S SS (inducedForm K H E f D g) q v w z) u = ((g (f q)) (ambientSecondSlope K H E G GG f D DD T q u v w +_E ((G (f q)) ((D q) u)) (ambientSecond K H E G f D DD q v w))) ((D q) z) + ((g (f q)) (ambientSecond K H E G f D DD q v w)) (ambientSecond K H E G f D DD q u z))
+    (q.
+       (firstSlotChange K H S SS (inducedForm K H E f D g) q v w z) u =
+         ((g (f q))
+            (ambientSecondSlope K H E G GG f D DD T q u v w +_E ((G (f q)) ((D q) u))
+               (ambientSecond K H E G f D DD q v w))) ((D q) z) + ((g (f q)) (ambientSecond K H E G f D DD q v w))
+         (ambientSecond K H E G f D DD q u z))
     ((lineThrough K H x u) 0)
     x
     (line_start K H x u)
@@ -614,16 +655,20 @@ Schema ambient_product (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Fi
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H)
     (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (x : Vec H) (i : Q x) (u v a b : Vec H)
-    : ((g (f x)) (ambientSecond K H E G f D DD x u v)) (ambientSecond K H E G f D DD x a b) = (((inducedForm K H E f D g) x) (((S x) u) v)) (((S x) a) b) + ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x a b) :=
+    : ((g (f x)) (ambientSecond K H E G f D DD x u v)) (ambientSecond K H E G f D DD x a b) =
+      (((inducedForm K H E f D g) x) (((S x) u) v)) (((S x) a) b) + ((g (f x)) (secondForm K H E G f D DD S x u v))
+      (secondForm K H E G f D DD S x a b) :=
   calc ((g (f x)) (ambientSecond K H E G f D DD x u v)) (ambientSecond K H E G f D DD x a b)
-    = ((g (f x)) ((D x) (((S x) u) v) +_E (ambientSecond K H E G f D DD x u v +_E (-_E (D x) (((S x) u) v))))) ((D x) (((S x) a) b) +_E (ambientSecond K H E G f D DD x a b +_E (-_E (D x) (((S x) a) b))))
+    = ((g (f x)) ((D x) (((S x) u) v) +_E (ambientSecond K H E G f D DD x u v +_E (-_E (D x) (((S x) u) v)))))
+      ((D x) (((S x) a) b) +_E (ambientSecond K H E G f D DD x a b +_E (-_E (D x) (((S x) a) b))))
         by (eq_map2 (Vec E) (Vec E) Scalar (p. q. ((g (f x)) p) q) (ambientSecond K H E G f D DD x u v)
           ((D x) (((S x) u) v) +_E (ambientSecond K H E G f D DD x u v +_E (-_E (D x) (((S x) u) v))))
           (ambientSecond K H E G f D DD x a b)
           ((D x) (((S x) a) b) +_E (ambientSecond K H E G f D DD x a b +_E (-_E (D x) (((S x) a) b))))
           (put_back (vecs E) (ambientSecond K H E G f D DD x u v) ((D x) (((S x) u) v)))
           (put_back (vecs E) (ambientSecond K H E G f D DD x a b) ((D x) (((S x) a) b))))
-    = (((inducedForm K H E f D g) x) (((S x) u) v)) (((S x) a) b) + ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x a b)
+    = (((inducedForm K H E f D g) x) (((S x) u) v)) (((S x) a) b) + ((g (f x)) (secondForm K H E G f D DD S x u v))
+      (secondForm K H E G f D DD S x a b)
         by (square_parts K E W g (fst lc) (f x) (((fst (snd p)) x) i) ((D x) (((S x) u) v))
           ((D x) (((S x) a) b))
           (secondForm K H E G f D DD S x u v)
@@ -655,12 +700,20 @@ Schema half_gauss (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteL
     (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w : Vec H)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD w) T) (z : Vec H)
-    : (((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) :=
+    : (((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z =
+      ((g (f x))
+         (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+            (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+      (secondForm K H E G f D DD S x u z) :=
   calc (((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z
     = (((inducedForm K H E f D g) x) ((((SS x) u) v) w)) z + (((inducedForm K H E f D g) x) (((S x) u) (((S x) v) w))) z
         by (form_of_sum K H Q (inducedForm K H E f D g) (fst ls) x i z ((((SS x) u) v) w)
           (((S x) u) (((S x) v) w)))
-    = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z)
+    =
+      ((g (f x))
+         (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+            (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+      (secondForm K H E G f D DD S x u z)
         by (half_gauss_numbers K
           ((((inducedForm K H E f D g) x) (((S x) u) (((S x) v) w))) z)
           ((((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z))
@@ -669,18 +722,37 @@ Schema half_gauss (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteL
              (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w)))
             ((D x) z))
           (((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
-          (calc (((inducedForm K H E f D g) x) (((S x) u) (((S x) v) w))) z + (((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) + (((inducedForm K H E f D g) x) ((((SS x) u) v) w)) z
-            = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z)
+          (calc (((inducedForm K H E f D g) x) (((S x) u) (((S x) v) w))) z +
+             (((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) +
+             (((inducedForm K H E f D g) x) ((((SS x) u) v) w)) z
+            =
+              ((g (f x))
+                 (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                    (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+              ((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z)
                 by (both_slopes em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v w T
                   t3
                   z)
-            = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
+            =
+              ((g (f x))
+                 (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                    (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+              ((((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) +
+                 ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
                 by (eq_map Scalar Scalar
-                  (q. ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + q)
+                  (q.
+                     ((g (f x))
+                        (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                           (ambientSecond K H E G f D DD x v w))) ((D x) z) + q)
                   (((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z))
-                  ((((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
+                  ((((inducedForm K H E f D g) x) (((S x) v) w)) (((S x) u) z) +
+                     ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
                   (ambient_product em K complete H E hH hE Q W f D DD p g G lc S ls x i v w u z))
-                at ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z))) ;
+                at
+                  ((g (f x))
+                     (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                        (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+                  ((g (f x)) (ambientSecond K H E G f D DD x v w)) (ambientSecond K H E G f D DD x u z))) ;
 
 End ;
 
@@ -705,14 +777,32 @@ Schema slope_difference (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w : Vec H)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD w) T)
     (t2 : TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T)
-    : ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w) -_E (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)) =_E curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w) :=
-  calc ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w) -_E (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
-    =_E ambientSecondSlope K H E G GG f D DD T x u v w +_E (((withDirection K E G ((D x) u)) (f x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (f x)) (((G (f x)) ((D x) v)) ((D x) w))) -_E (((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x)) (((G (f x)) ((D x) u)) ((D x) w))))
+    : ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w)
+      -_E
+      (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
+      =_E curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w) :=
+  calc ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w)
+    -_E
+    (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
+    =_E ambientSecondSlope K H E G GG f D DD T x u v w +_E
+      (((withDirection K E G ((D x) u)) (f x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (f x))
+         (((G (f x)) ((D x) v)) ((D x) w))) -_E
+      (((T x) u) v +_E
+         ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+            ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E
+         (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x))
+            (((G (f x)) ((D x) u)) ((D x) w))))
         by (eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a -_E b)
           (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))
-          (ambientSecondSlope K H E G GG f D DD T x u v w +_E (((withDirection K E G ((D x) u)) (f x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (f x)) (((G (f x)) ((D x) v)) ((D x) w))))
+          (ambientSecondSlope K H E G GG f D DD T x u v w +_E
+             (((withDirection K E G ((D x) u)) (f x)) (((DD x) v) w) +_E ((withDirection K E G ((D x) u)) (f x))
+                (((G (f x)) ((D x) v)) ((D x) w))))
           (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
-          (((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x)) (((G (f x)) ((D x) u)) ((D x) w))))
+          (((T x) u) v +_E
+             ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+                ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E
+             (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x))
+                (((G (f x)) ((D x) u)) ((D x) w))))
           (eq_map (Vec E) (Vec E)
             (q. ambientSecondSlope K H E G GG f D DD T x u v w +_E q)
             (((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))
@@ -720,9 +810,15 @@ Schema slope_difference (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
             (((fst ((((fst (fst hG)) ((D x) u)) (f x)) (((fst (snd p)) x) i))) (((DD x) v) w))
               (((G (f x)) ((D x) v)) ((D x) w))))
           (calc ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)
-            =_E ((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)
+            =_E ((T x) u) v +_E
+              ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+                 ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)
                 by (eq_map2 (Vec E) (Vec E) (Vec E)
-                  (a. b. a +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) b) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
+                  (a. b.
+                     a +_E
+                       ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) b) ((D x) w) +_E
+                          ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v))
+                       (ambientSecond K H E G f D DD x u w))
                   (((T x) v) u)
                   (((T x) u) v)
                   (((DD x) v) u)
@@ -737,14 +833,25 @@ Schema slope_difference (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
                     u)
                   (mixed_derivatives em K complete H E hH hE Q (fst (fst p)) f D DD (snd (snd p)) x i v u))
                 at ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)
-            =_E ((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x)) (((G (f x)) ((D x) u)) ((D x) w)))
+            =_E ((T x) u) v +_E
+              ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+                 ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E
+              (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x))
+                 (((G (f x)) ((D x) u)) ((D x) w)))
                 by (eq_map (Vec E) (Vec E)
-                  (q. ((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E q)
+                  (q.
+                     ((T x) u) v +_E
+                       ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+                          ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E q)
                   (((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
-                  (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x)) (((G (f x)) ((D x) u)) ((D x) w)))
+                  (((withDirection K E G ((D x) v)) (f x)) (((DD x) u) w) +_E ((withDirection K E G ((D x) v)) (f x))
+                     (((G (f x)) ((D x) u)) ((D x) w)))
                   (((fst ((((fst (fst hG)) ((D x) v)) (f x)) (((fst (snd p)) x) i))) (((DD x) u) w))
                     (((G (f x)) ((D x) u)) ((D x) w))))
-                at ((T x) u) v +_E ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)))
+                at ((T x) u) v +_E
+                  ((((GG (f x)) ((D x) v)) ((D x) u)) ((D x) w) +_E ((G (f x)) (((DD x) u) v)) ((D x) w) +_E
+                     ((G (f x)) ((D x) u)) (((DD x) v) w)) +_E ((G (f x)) ((D x) v))
+                  (ambientSecond K H E G f D DD x u w)))
     =_E curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w)
         by (curvature_terms (vecs E) (((T x) u) v)
           ((((GG (f x)) ((D x) u)) ((D x) v)) ((D x) w))
@@ -777,37 +884,86 @@ Schema gauss_from_third (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w : Vec H)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD w) T)
     (t2 : TwiceOn K H E Q (along K H H E D w) (inDirection K H E DD w) T) (z : Vec H)
-    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v w)) z = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) :=
+    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v w)) z =
+      ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) +
+      ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) +
+      (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) :=
   calc (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v w)) z
-    = (((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z + (-(((inducedForm K H E f D g) x) ((((SS x) v) u) w +_H ((S x) v) (((S x) u) w))) z)
+    = (((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z +
+      (-(((inducedForm K H E f D g) x) ((((SS x) v) u) w +_H ((S x) v) (((S x) u) w))) z)
         by (form_of_difference K H Q (inducedForm K H E f D g) (fst ls) x i
           ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))
           ((((SS x) v) u) w +_H ((S x) v) (((S x) u) w))
           z)
-    = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-(((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)))
+    =
+      ((g (f x))
+         (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+            (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+      (secondForm K H E G f D DD S x u z) +
+      (-(((g (f x))
+            (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+               (ambientSecond K H E G f D DD x u w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x u w))
+           (secondForm K H E G f D DD S x v z)))
         by (eq_map2 Scalar Scalar Scalar (p. q. p + (-q))
           ((((inducedForm K H E f D g) x) ((((SS x) u) v) w +_H ((S x) u) (((S x) v) w))) z)
-          (((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z))
+          (((g (f x))
+              (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                 (ambientSecond K H E G f D DD x v w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+             (secondForm K H E G f D DD S x u z))
           ((((inducedForm K H E f D g) x) ((((SS x) v) u) w +_H ((S x) v) (((S x) u) w))) z)
-          (((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z))
+          (((g (f x))
+              (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                 (ambientSecond K H E G f D DD x u w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x u w))
+             (secondForm K H E G f D DD S x v z))
           (half_gauss em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v w T t3 z)
           (half_gauss em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i v u w T t3 z))
-    = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + (-((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z)) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z))
+    =
+      ((g (f x))
+         (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+            (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+      (-((g (f x))
+           (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+              (ambientSecond K H E G f D DD x u w))) ((D x) z)) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+      (secondForm K H E G f D DD S x u z) +
+      (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z))
         by algebra
-    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z))
+    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) +
+      ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) +
+      (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z))
         by (eq_map Scalar Scalar
-          (q. q + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)))
-          (((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + (-((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z)))
+          (q.
+             q + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) +
+               (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)))
+          (((g (f x))
+              (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                 (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+             (-((g (f x))
+                  (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                     (ambientSecond K H E G f D DD x u w))) ((D x) z)))
           (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z))
-          (calc ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + (-((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z))
-            = ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w) -_E (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)))) ((D x) z)
+          (calc
+             ((g (f x))
+                (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                   (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+             (-((g (f x))
+                  (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                     (ambientSecond K H E G f D DD x u w))) ((D x) z))
+            =
+              ((g (f x))
+                 (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                    (ambientSecond K H E G f D DD x v w) -_E
+                    (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                       (ambientSecond K H E G f D DD x u w)))) ((D x) z)
                 by sym (form_of_difference K E W g (fst lc) (f x) (((fst (snd p)) x) i)
                   (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))
                   (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))
                   ((D x) z))
             = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z)
                 by (eq_map (Vec E) Scalar (q. ((g (f x)) q) ((D x) z))
-                  (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w) -_E (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w)))
+                  (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                     (ambientSecond K H E G f D DD x v w) -_E
+                     (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                        (ambientSecond K H E G f D DD x u w)))
                   (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))
                   (slope_difference em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u
                     v
@@ -815,7 +971,15 @@ Schema gauss_from_third (complete : SupremumLaw K) (H E : NormedSpace K) (hH : F
                     T
                     t3
                     t2))))
-        at ((g (f x)) (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u)) (ambientSecond K H E G f D DD x v w))) ((D x) z) + (-((g (f x)) (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v)) (ambientSecond K H E G f D DD x u w))) ((D x) z)) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) ;
+        at
+          ((g (f x))
+             (ambientSecondSlope K H E G GG f D DD T x u v w +_E ((G (f x)) ((D x) u))
+                (ambientSecond K H E G f D DD x v w))) ((D x) z) +
+          (-((g (f x))
+               (ambientSecondSlope K H E G GG f D DD T x v u w +_E ((G (f x)) ((D x) v))
+                  (ambientSecond K H E G f D DD x u w))) ((D x) z)) + ((g (f x)) (secondForm K H E G f D DD S x v w))
+          (secondForm K H E G f D DD S x u z) +
+          (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) ;
 Schema gauss_in_chart (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
     (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar))
@@ -823,8 +987,22 @@ Schema gauss_in_chart (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Fin
     (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (SS : (Pi (x t u v : Vec H) -> Vec H))
     (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v w z : Vec H)
-    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v w)) z = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) + ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) + (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) :=
-  ((fn (f1 : FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) => exists_elim (T. l. gauss_from_third em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v w T l (both (IsSmooth K H E Q (along K H H E D w)) (Both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) (SecondPart K H E Q (inDirection K H E DD w) T)) ((snd (fst (snd (snd (snd p))))) w) (both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) (SecondPart K H E Q (inDirection K H E DD w) T) f1 l)) z) (second_exists K H E hH Q (fst (fst p)) (along K H H E D w) (inDirection K H E DD w) f1))
+    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v w)) z =
+      ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) w))) ((D x) z) +
+      ((g (f x)) (secondForm K H E G f D DD S x v w)) (secondForm K H E G f D DD S x u z) +
+      (-((g (f x)) (secondForm K H E G f D DD S x u w)) (secondForm K H E G f D DD S x v z)) :=
+  ((fn (f1 : FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w)) =>
+      exists_elim
+        (T. l.
+           gauss_from_third em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v w T l
+             (proof
+                show
+                  (Both (IsSmooth K H E Q (along K H H E D w))
+                     (Both (FirstPart K H E Q (along K H H E D w) (inDirection K H E DD w))
+                        (SecondPart K H E Q (inDirection K H E DD w) T)))
+ by ((snd (fst (snd (snd (snd p))))) w)
+ and f1
+ and l qed) z) (second_exists K H E hH Q (fst (fst p)) (along K H H E D w) (inDirection K H E DD w) f1))
     (second_in_direction K H E Q f D DD (snd (snd p)) w)) ;
 
 End ;

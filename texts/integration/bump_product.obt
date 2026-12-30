@@ -235,41 +235,28 @@ Schema partial_bump (E F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> Sca
 # ---- the integral over E x F ----
 Schema bumps_are_a_class (E : NormedSpace K)
     : IsFunctionClass K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) :=
-  (both
-    (Both
+  proof show (Both (Both
       ((fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => 0))
       (Forall (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (e : (Forall (x : Vec E) -> f x = g x)) ->
-        (fn (f : NumFun K (Vec E)) => IsBump K E f) g))
-    (Both
+        (fn (f : NumFun K (Vec E)) => IsBump K E f) g)) (Both
       (Forall (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (k : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) ->
         (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => f x + g x))
       (Both
         (Forall (c : Scalar) (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) ->
           (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => c * f x))
-        (SimpleAbs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f))))
-    (both
+        (SimpleAbs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f)))))
+ by (both
       ((fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => 0))
       (Forall (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (e : (Forall (x : Vec E) -> f x = g x)) ->
         (fn (f : NumFun K (Vec E)) => IsBump K E f) g)
       (bump_zero K E)
       (fn (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (e : (Forall (x : Vec E) -> f x = g x)) =>
         bump_same K E f g h e))
-    (both
-      (Forall (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (k : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) ->
-        (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => f x + g x))
-      (Both
-        (Forall (c : Scalar) (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) ->
-          (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => c * f x))
-        (SimpleAbs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f)))
-      (fn (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (k : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) =>
+ and (fn (f g : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) (k : (fn (f : NumFun K (Vec E)) => IsBump K E f) g) =>
         bump_sum K E f g h k)
-      (both
-        (Forall (c : Scalar) (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) ->
-          (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (x : Vec E) => c * f x))
-        (SimpleAbs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f))
-        (fn (c : Scalar) (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) =>
+ and (fn (c : Scalar) (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) =>
           bump_multiple K E c f h)
-        (fn (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) => bump_abs K E f h)))) ;
+ and (fn (f : NumFun K (Vec E)) (h : (fn (f : NumFun K (Vec E)) => IsBump K E f) f) => bump_abs K E f h) qed ;
 Schema bump_slices (E F : NormedSpace K) (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (T : BumpIntegral K F J)
     : HasSlices K (Vec E) (Vec F) (fn (f : NumFun K (XYPairs (Vec E) (Vec F))) => IsBump K (normedProduct K E F) f)
       (fn (f : NumFun K (Vec E)) => IsBump K E f) (fn (f : NumFun K (Vec F)) => IsBump K F f) J :=

@@ -117,45 +117,33 @@ abbrevFm InvLaws (add(x : M)(y : M) : M) (mul(x : M)(y : M) : M) (sub(x : M)(y :
 
 Schema add_laws_intro (add(x : M)(y : M) : M) (zero : M) (p0 : NAddComm M add) (p1 : NAddAssoc M add)
     (p2 : NZeroLeft M add zero) (p3 : NAddCancel M add) (p4 : NSumZero M add zero) : AddLaws M add zero :=
-  (both (NAddComm M add)
-    (Both (NAddAssoc M add) (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero))))
-    p0
-    (both (NAddAssoc M add)
-      (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero)))
-      p1
-      (both (NZeroLeft M add zero)
-        (Both (NAddCancel M add) (NSumZero M add zero))
-        p2
-        (both (NAddCancel M add) (NSumZero M add zero) p3 p4)))) ;
+  proof show (Both (NAddComm M add) (Both (NAddAssoc M add) (Both (NZeroLeft M add zero) (Both (NAddCancel M add) (NSumZero M add zero)))))
+ by p0
+ and p1
+ and p2
+ and p3
+ and p4 qed ;
 
 Schema mul_laws_intro (add(x : M)(y : M) : M) (mul(x : M)(y : M) : M) (zero one : M) (p0 : NMulComm M mul)
     (p1 : NMulAssoc M mul) (p2 : NOneLeft M mul one) (p3 : NZeroMul M mul zero) (p4 : NDistrib M add mul)
     : MulLaws M add mul zero one :=
-  (both (NMulComm M mul)
-    (Both (NMulAssoc M mul) (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul))))
-    p0
-    (both (NMulAssoc M mul)
-      (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul)))
-      p1
-      (both (NOneLeft M mul one)
-        (Both (NZeroMul M mul zero) (NDistrib M add mul))
-        p2
-        (both (NZeroMul M mul zero) (NDistrib M add mul) p3 p4)))) ;
+  proof show (Both (NMulComm M mul) (Both (NMulAssoc M mul) (Both (NOneLeft M mul one) (Both (NZeroMul M mul zero) (NDistrib M add mul)))))
+ by p0
+ and p1
+ and p2
+ and p3
+ and p4 qed ;
 
 Schema inv_laws_intro (add(x : M)(y : M) : M) (mul(x : M)(y : M) : M) (sub(x : M)(y : M) : M) (inv(x : M) : M)
     (zero one : M) (p0 : NOneNotZero M zero one) (p1 : NZeroOrNot M zero) (p2 : NInvLeft M mul inv zero one)
     (p3 : NInvZero M inv zero) (p4 : NDifferences M add sub zero) : InvLaws M add mul sub inv zero one :=
-  (both (NOneNotZero M zero one)
-    (Both (NZeroOrNot M zero)
-      (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero))))
-    p0
-    (both (NZeroOrNot M zero)
-      (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero)))
-      p1
-      (both (NInvLeft M mul inv zero one)
-        (Both (NInvZero M inv zero) (NDifferences M add sub zero))
-        p2
-        (both (NInvZero M inv zero) (NDifferences M add sub zero) p3 p4)))) ;
+  proof show (Both (NOneNotZero M zero one) (Both (NZeroOrNot M zero)
+      (Both (NInvLeft M mul inv zero one) (Both (NInvZero M inv zero) (NDifferences M add sub zero)))))
+ by p0
+ and p1
+ and p2
+ and p3
+ and p4 qed ;
 
 # ---- the structure ----
 
@@ -281,10 +269,10 @@ Schema data_laws (add(x : M)(y : M) : M) (mul(x : M)(y : M) : M) (sub(x : M)(y :
          (fn (x : M) => inv x)
          zero
          one)))
-    (both (AddLaws M add zero)
-      (Both (MulLaws M add mul zero one) (InvLaws M add mul sub inv zero one))
-      p
-      (both (MulLaws M add mul zero one) (InvLaws M add mul sub inv zero one) q r))) ;
+    (proof show (Both (AddLaws M add zero) (Both (MulLaws M add mul zero one) (InvLaws M add mul sub inv zero one)))
+ by p
+ and q
+ and r qed)) ;
 
 # The structure with the type M, the operations add, mul, sub, inv, zero and one, and the proofs p, q and r of the laws.
 # Example: the cuts of the rational numbers with their operations.

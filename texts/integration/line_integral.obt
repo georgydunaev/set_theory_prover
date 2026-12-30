@@ -55,16 +55,12 @@ Schema bump_tame (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldNormed
                         (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |f u| <= M)
                         (SpeedBelow K (fieldNormed K) f a b N))))
                   N
-                  (both (Both (0 <= M) (0 <= N))
-                    (Both
+                  (proof show (Both (Both (0 <= M) (0 <= N)) (Both
                       (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |f u| <= M)
-                      (SpeedBelow K (fieldNormed K) f a b N))
-                    (both (0 <= M) (0 <= N) (fst z) (fst (fst y)))
-                    (both
-                      (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |f u| <= M)
-                      (SpeedBelow K (fieldNormed K) f a b N)
-                      (fn (u : Scalar) (i : a <= u) (j : u <= b) => (snd z) u)
-                      (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
+                      (SpeedBelow K (fieldNormed K) f a b N)))
+ by (both (0 <= M) (0 <= N) (fst z) (fst (fst y)))
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) => (snd z) u)
+ and (fn (s t : Scalar) (i : a <= s) (j : s <= t) (k : t <= b) =>
                         (fle_eq K
                           (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s)))
                           (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s)))
@@ -73,7 +69,7 @@ Schema bump_tame (f : NumFun K (Vec (fieldNormed K))) (p : IsBump K (fieldNormed
                           (refl (norm (fieldNormed K) (nsub K (fieldNormed K) (f t) (f s))))
                           (eq_map (el Group) (el Group) (w. N * w) (|t - s|) (t - s)
                             (fabs_of_nonneg K (t - s) (fsub_nonneg K s t j)))
-                          (((fst (snd y)) t) s))))))))
+                          (((fst (snd y)) t) s))) qed))))
             (bump_bounded K (fieldNormed K) f p)))
         x))
     p) ;
@@ -655,8 +651,7 @@ Schema line_function_exists (complete : SupremumLaw K)
       (fn (f : NumFun K (Vec (fieldNormed K))) => line_or_zero_exists em K complete uc f))) ;
 Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec (fieldNormed K))) -> Scalar))
     (v : GivesLineValues K I) : BumpIntegral K (fieldNormed K) I :=
-  (both
-    (Both
+  proof show (Both (Both
       (Both
         ((fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
           (fn (x : Vec (fieldNormed K)) => 0))
@@ -669,8 +664,7 @@ Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec
           I)
         (SimpleMultiple K (Vec (fieldNormed K))
           (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)))
-    (Both
+          I))) (Both
       (SimpleAbs K (Vec (fieldNormed K))
         (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f))
       (Both
@@ -679,22 +673,20 @@ Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec
           I)
         (SimpleFalls K (Vec (fieldNormed K))
           (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)))
-    (both
-      (Both
+          I))))
+ by (proof show (Both (Both
         ((fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
           (fn (x : Vec (fieldNormed K)) => 0))
         (SimpleSame K (Vec (fieldNormed K))
           (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I))
-      (Both
+          I)) (Both
         (SimpleSum K (Vec (fieldNormed K))
           (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
           I)
         (SimpleMultiple K (Vec (fieldNormed K))
           (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I))
-      (both
+          I)))
+ by (both
         ((fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
           (fn (x : Vec (fieldNormed K)) => 0))
         (SimpleSame K (Vec (fieldNormed K))
@@ -708,14 +700,7 @@ Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec
               both ((fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) g) (I f = I g) q
                 (line_same em K complete f g p e (I f) (I g) ((v f) p) ((v g) q)))
             (bump_same K (fieldNormed K) f g p e))))
-      (both
-        (SimpleSum K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)
-        (SimpleMultiple K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)
-        (fn (f g : NumFun K (Vec (fieldNormed K)))
+ and (fn (f g : NumFun K (Vec (fieldNormed K)))
            (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f)
            (q : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) g) =>
           ((fn (s : IsBump K (fieldNormed K) (fn (u : Scalar) => f u + g u)) =>
@@ -726,7 +711,7 @@ Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec
                 (line_sum em K complete f g p q (I f) (I g) (I (fn (x : Vec (fieldNormed K)) => f x + g x)) ((v f) p)
                    ((v g) q) ((v (fn (u : Scalar) => f u + g u)) s)))
             (bump_sum K (fieldNormed K) f g p q)))
-        (fn (c : Scalar) (f : NumFun K (Vec (fieldNormed K))) (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f) =>
+ and (fn (c : Scalar) (f : NumFun K (Vec (fieldNormed K))) (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f) =>
           ((fn (s : IsBump K (fieldNormed K) (fn (u : Scalar) => c * f u)) =>
               both
                 ((fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
@@ -734,34 +719,17 @@ Schema line_integral_laws (complete : SupremumLaw K) (I : (Pi (f : NumFun K (Vec
                 s
                 (line_multiple em K complete c f p (I f) (I (fn (x : Vec (fieldNormed K)) => c * f x)) ((v f) p)
                    ((v (fn (u : Scalar) => c * f u)) s)))
-            (bump_multiple K (fieldNormed K) c f p)))))
-    (both
-      (SimpleAbs K (Vec (fieldNormed K))
-        (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f))
-      (Both
-        (SimplePositive K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)
-        (SimpleFalls K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I))
-      (fn (f : NumFun K (Vec (fieldNormed K))) (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f) =>
+            (bump_multiple K (fieldNormed K) c f p))) qed)
+ and (fn (f : NumFun K (Vec (fieldNormed K))) (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f) =>
         bump_abs K (fieldNormed K) f p)
-      (both
-        (SimplePositive K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)
-        (SimpleFalls K (Vec (fieldNormed K))
-          (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f)
-          I)
-        (fn (f : NumFun K (Vec (fieldNormed K)))
+ and (fn (f : NumFun K (Vec (fieldNormed K)))
            (p : (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) f)
            (n : (Forall (x : Vec (fieldNormed K)) -> 0 <= f x)) =>
           line_nonneg em K complete f p n (I f) ((v f) p))
-        (fn (g : (Pi (n : Nat) -> NumFun K (Vec (fieldNormed K))))
+ and (fn (g : (Pi (n : Nat) -> NumFun K (Vec (fieldNormed K))))
            (p : (Forall (n : Nat) -> (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) (g n)))
            (z : FallsToZero K (Vec (fieldNormed K)) g) (e : Scalar) (e0 : 0 < e) =>
-          line_falls em K complete g p z (fn (n : Nat) => I (g n)) (fn (n : Nat) => (v (g n)) (p n)) e e0)))) ;
+          line_falls em K complete g p z (fn (n : Nat) => I (g n)) (fn (n : Nat) => (v (g n)) (p n)) e e0) qed ;
 # there is an integral on the bumps of the line; for each bump f and all a <= b such that f is 0 outside [a, b], it is the integral of f over [a, b]
 Schema line_integral_exists (complete : SupremumLaw K)
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))

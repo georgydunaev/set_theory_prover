@@ -80,11 +80,9 @@ Schema series_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
     (a : MajorSeries K X L I f W P) (g : NumFun K X) (V Q : (Pi (n : Nat) -> NumFun K X))
     (b : MajorSeries K X L I g V Q)
     : MajorSeries K X L I (fn (x : X) => f x + g x) (fn (n : Nat) (x : X) => (W n) x + (V n) x) (fn (n : Nat) (x : X) => (P n) x + (Q n) x) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (W n) x + (V n) x) n))
-      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n)))
-    (Both
+      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n))) (Both
       (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n)))
       (Both
         (Forall (n : Nat) (x : X) ->
@@ -92,30 +90,14 @@ Schema series_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) ->
           (SumsTo K
             (fn (n : Nat) => ((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x)
-            ((fn (x : X) => f x + g x) x)))))
-    (both
+            ((fn (x : X) => f x + g x) x))))))
+ by (both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (W n) x + (V n) x) n))
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n))
       (fn (n : Nat) => fst (simple_sum K X L I w (W n) ((fst (fst a)) n) (V n) ((fst (fst b)) n)))
       (fn (n : Nat) => fst (simple_sum K X L I w (P n) ((snd (fst a)) n) (Q n) ((snd (fst b)) n))))
-    (both
-      (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n)))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x| <= ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) => ((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x)
-            ((fn (x : X) => f x + g x) x))))
-      (bounded_values_sum K X L I w P Q (snd (fst a)) (snd (fst b)) (fst (snd a)) (fst (snd b)))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x| <= ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) => ((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x)
-            ((fn (x : X) => f x + g x) x)))
-        (fn (n : Nat) (x : X) =>
+ and (bounded_values_sum K X L I w P Q (snd (fst a)) (snd (fst b)) (fst (snd a)) (fst (snd b)))
+ and (fn (n : Nat) (x : X) =>
           (fle_trans K
             (|((fn (n : Nat) (x : X) => (W n) x + (V n) x) n) x|)
             (|(W n) x| + |(V n) x|)
@@ -123,7 +105,7 @@ Schema series_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
             (fabs_triangle K ((W n) x) ((V n) x))
             (fle_add_both K (|(W n) x|) ((P n) x) (|(V n) x|) ((Q n) x) (((fst (snd (snd a))) n) x)
               (((fst (snd (snd b))) n) x))))
-        (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) =>
+ and (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (Q n) x) n) x)) =>
           (sums_of_sum K (fn (n : Nat) => (W n) x) (fn (n : Nat) => (V n) x) (f x) (g x)
             (((snd (snd (snd a))) x)
               (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x)
@@ -132,7 +114,7 @@ Schema series_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
             (((snd (snd (snd b))) x)
               (bounded_right K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (Q n) x)
                 (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x)
-                c))))))) ;
+                c)))) qed ;
 Schema abs_room (c : Scalar) : 0 <= |c| + 1 :=
   (le_from K 0 (|c| + 1) (0 + 0) (|c| + 1)
     (fle_add_both K 0 (|c|) 0 1 (fabs_nonneg K c) (fst (fzero_lt_one K)))
@@ -149,30 +131,21 @@ Schema series_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
     (w : IsSimpleIntegral K X L I) (c : Scalar) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P)
     : MajorSeries K X L I (fn (x : X) => c * f x) (fn (n : Nat) (x : X) => c * (W n) x) (fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => c * (W n) x) n))
-      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n)))
-    (Both
+      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n))) (Both
       (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n)))
       (Both
         (Forall (n : Nat) (x : X) ->
           |((fn (n : Nat) (x : X) => c * (W n) x) n) x| <= ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => c * (W n) x) n) x) ((fn (x : X) => c * f x) x))))
-    (both
+          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => c * (W n) x) n) x) ((fn (x : X) => c * f x) x)))))
+ by (both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => c * (W n) x) n))
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n))
       (fn (n : Nat) => fst (simple_multiple K X L I w c (W n) ((fst (fst a)) n)))
       (fn (n : Nat) => fst (simple_multiple K X L I w (|c| + 1) (P n) ((snd (fst a)) n))))
-    (both
-      (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n)))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => c * (W n) x) n) x| <= ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => c * (W n) x) n) x) ((fn (x : X) => c * f x) x)))
-      (bounded_below K
+ and (bounded_below K
         (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n))
         (fn (n : Nat) => (|c| + 1) * I (P n))
         (fn (n : Nat) =>
@@ -181,13 +154,8 @@ Schema series_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
             ((fn (n : Nat) => (|c| + 1) * I (P n)) n)
             (snd (simple_multiple K X L I w (|c| + 1) (P n) ((snd (fst a)) n)))))
         (bounded_multiple K (|c| + 1) (abs_room K c) (fn (n : Nat) => I (P n)) (fst (snd a))))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => c * (W n) x) n) x| <= ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => c * (W n) x) n) x) ((fn (x : X) => c * f x) x))
-        (fn (n : Nat) (x : X) => abs_multiple_room K c ((W n) x) ((P n) x) (((fst (snd (snd a))) n) x))
-        (fn (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)) =>
+ and (fn (n : Nat) (x : X) => abs_multiple_room K c ((W n) x) ((P n) x) (((fst (snd (snd a))) n) x))
+ and (fn (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (|c| + 1) * (P n) x) n) x)) =>
           (sums_of_multiple K c (fn (n : Nat) => (W n) x) (f x)
             (((snd (snd (snd a))) x)
               (bounded_below K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (|c| + 1) * (P n) x)
@@ -205,7 +173,7 @@ Schema series_multiple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
                             = (P n) x * |c|
                                 by group_add_neg_cancel Group ((P n) x) ((P n) x * |c|))
                       = |c| * (P n) x + (-0)  by algebra)))
-                b))))))) ;
+                b)))) qed ;
 Schema values_of_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P) (g : NumFun K X) (V Q : (Pi (n : Nat) -> NumFun K X))
@@ -245,47 +213,31 @@ Schema series_opposite (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P)
     : MajorSeries K X L I (fn (x : X) => (-1) * f x) (fn (n : Nat) (x : X) => (-1) * (W n) x) P :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (-1) * (W n) x) n))
-      (Forall (n : Nat) -> L (P n)))
-    (Both
+      (Forall (n : Nat) -> L (P n))) (Both
       (SumsBounded K (fn (n : Nat) => I (P n)))
       (Both
         (Forall (n : Nat) (x : X) -> |((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x| <= (P n) x)
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
           (SumsTo K
             (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x)
-            ((fn (x : X) => (-1) * f x) x)))))
-    (both
+            ((fn (x : X) => (-1) * f x) x))))))
+ by (both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (-1) * (W n) x) n))
       (Forall (n : Nat) -> L (P n))
       (fn (n : Nat) => fst (simple_multiple K X L I w (-1) (W n) ((fst (fst a)) n)))
       (snd (fst a)))
-    (both
-      (SumsBounded K (fn (n : Nat) => I (P n)))
-      (Both
-        (Forall (n : Nat) (x : X) -> |((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x| <= (P n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x)
-            ((fn (x : X) => (-1) * f x) x))))
-      (fst (snd a))
-      (both
-        (Forall (n : Nat) (x : X) -> |((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x| <= (P n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) => ((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x)
-            ((fn (x : X) => (-1) * f x) x)))
-        (fn (n : Nat) (x : X) =>
+ and (fst (snd a))
+ and (fn (n : Nat) (x : X) =>
           (fle_trans K
             (|((fn (n : Nat) (x : X) => (-1) * (W n) x) n) x|)
             (|(W n) x|)
             ((P n) x)
             (abs_opposite K ((W n) x))
             (((fst (snd (snd a))) n) x)))
-        (fn (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) =>
-          sums_of_multiple K (-1) (fn (n : Nat) => (W n) x) (f x) (((snd (snd (snd a))) x) b))))) ;
+ and (fn (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) =>
+          sums_of_multiple K (-1) (fn (n : Nat) => (W n) x) (f x) (((snd (snd (snd a))) x) b)) qed ;
 
 End ;
 
@@ -366,38 +318,26 @@ Schema series_wider (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f 
     (R0 : (Forall (n : Nat) (x : X) -> 0 <= (R n) x)) (Rb : SumsBounded K (fn (n : Nat) => I (R n)))
     (g : NumFun K X) (e : (Forall (x : X) (c : SumsBounded K (fn (n : Nat) => (R n) x)) -> f x = g x))
     : MajorSeries K X L I g W (fn (n : Nat) (x : X) => (P n) x + (R n) x) :=
-  (both
-    (Both (Forall (n : Nat) -> L (W n))
-      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n)))
-    (Both
+  proof show (Both (Both (Forall (n : Nat) -> L (W n))
+      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n))) (Both
       (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n)))
       (Both
         (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => (W n) x) (g x))))
-    (both (Forall (n : Nat) -> L (W n))
+          SumsTo K (fn (n : Nat) => (W n) x) (g x)))))
+ by (both (Forall (n : Nat) -> L (W n))
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n))
       (fst (fst a))
       (fn (n : Nat) => fst (simple_sum K X L I w (P n) ((snd (fst a)) n) (R n) (Rl n))))
-    (both
-      (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n)))
-      (Both
-        (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => (W n) x) (g x)))
-      (bounded_values_sum K X L I w P R (snd (fst a)) Rl (fst (snd a)) Rb)
-      (both
-        (Forall (n : Nat) (x : X) -> |(W n) x| <= ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) ->
-          SumsTo K (fn (n : Nat) => (W n) x) (g x))
-        (fn (n : Nat) (x : X) =>
+ and (bounded_values_sum K X L I w P R (snd (fst a)) Rl (fst (snd a)) Rb)
+ and (fn (n : Nat) (x : X) =>
           (le_from K (|(W n) x|)
             (((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)
             (|(W n) x| + 0)
             ((P n) x + (R n) x)
             (fle_add_both K (|(W n) x|) ((P n) x) 0 ((R n) x) (((fst (snd (snd a))) n) x) ((R0 n) x))
             (calc (P n) x + (R n) x + (-|(W n) x|) = (P n) x + (R n) x + (-(|(W n) x| + 0)) by algebra)))
-        (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) =>
+ and (fn (x : X) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => (P n) x + (R n) x) n) x)) =>
           (transport Scalar
             (z. SumsTo K (fn (n : Nat) => (W n) x) z)
             (f x)
@@ -408,7 +348,7 @@ Schema series_wider (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f 
                 c))
             (((snd (snd (snd a))) x)
               (bounded_left K (fn (n : Nat) => (P n) x) (fn (n : Nat) => (R n) x) (fn (n : Nat) => (R0 n) x)
-                c))))))) ;
+                c)))) qed ;
 
 # ---- the absolute value ----
 Schema partial_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
@@ -444,14 +384,12 @@ Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
     : MajorSeries K X L I (fn (x : X) => |f x|)
       (fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) P
       :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) ->
         (L
           ((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|)
             n)))
-      (Forall (n : Nat) -> L (P n)))
-    (Both
+      (Forall (n : Nat) -> L (P n))) (Both
       (SumsBounded K (fn (n : Nat) => I (P n)))
       (Both
         (Forall (n : Nat) (x : X) ->
@@ -462,8 +400,8 @@ Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
               (((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|)
                  n)
                 x))
-            ((fn (x : X) => |f x|) x)))))
-    (both
+            ((fn (x : X) => |f x|) x))))))
+ by (both
       (Forall (n : Nat) ->
         (L
           ((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|)
@@ -477,37 +415,15 @@ Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
             (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|)
             (partial_abs K X L I w f W P a n))))
       (snd (fst a)))
-    (both
-      (SumsBounded K (fn (n : Nat) => I (P n)))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) n) x| <= (P n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) =>
-              (((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|)
-                 n)
-                x))
-            ((fn (x : X) => |f x|) x))))
-      (fst (snd a))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) n) x| <= (P n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) =>
-              (((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|)
-                 n)
-                x))
-            ((fn (x : X) => |f x|) x)))
-        (fn (n : Nat) (x : X) =>
+ and (fst (snd a))
+ and (fn (n : Nat) (x : X) =>
           (fle_trans K
             (|((fn (n : Nat) (x : X) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) n) x|)
             (|(W n) x|)
             ((P n) x)
             (partial_abs_step K (psum K (fn (n : Nat) => (W n) x) n) ((W n) x))
             (((fst (snd (snd a))) n) x)))
-        (fn (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) =>
+ and (fn (x : X) (b : SumsBounded K (fn (n : Nat) => (P n) x)) =>
           (tends_near K
             (fn (n : Nat) => |psum K (fn (n : Nat) => (W n) x) n|)
             (fn (m : Nat) =>
@@ -525,7 +441,7 @@ Schema series_abs (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : 
                 ((fn (m : Nat) => psum K (fn (n : Nat) => |psum K (fn (n : Nat) => (W n) x) (succ n)| - |psum K (fn (n : Nat) => (W n) x) n|) m)
                   n)
                 ((fn (n : Nat) => |psum K (fn (n : Nat) => (W n) x) n|) n)
-                (partial_abs_sums K (fn (n : Nat) => (W n) x) n)))))))) ;
+                (partial_abs_sums K (fn (n : Nat) => (W n) x) n))))) qed ;
 
 # ---- a simple function ----
 
@@ -597,30 +513,21 @@ Schema one_term_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi 
 Schema series_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (Lf : L f)
     : MajorSeries K X L I f (fn (n : Nat) (x : X) => oneTerm K (f x) n) (fn (n : Nat) (x : X) => oneTerm K (|f x|) n) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n))
-      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n)))
-    (Both
+      (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n))) (Both
       (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n)))
       (Both
         (Forall (n : Nat) (x : X) ->
           |((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x| <= ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x) (f x))))
-    (both
+          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x) (f x)))))
+ by (both
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n))
       (Forall (n : Nat) -> L ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n))
       (fn (n : Nat) => fst (one_term_simple K X L I w f Lf n))
       (fn (n : Nat) => fst (one_term_simple K X L I w (fn (x : X) => |f x|) (simple_abs K X L I w f Lf) n)))
-    (both
-      (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n)))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x| <= ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x) (f x)))
-      (bounded_below K
+ and (bounded_below K
         (fn (n : Nat) => I ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n))
         (fn (n : Nat) => oneTerm K (I (fn (x : X) => |f x|)) n)
         (fn (n : Nat) =>
@@ -631,14 +538,9 @@ Schema series_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
         (one_term_bounded K (I (fn (x : X) => |f x|))
           (simple_nonneg K X L I w (fn (x : X) => |f x|) (simple_abs K X L I w f Lf)
             (fn (x : X) => fabs_nonneg K (f x)))))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x| <= ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (f x) n) n) x) (f x))
-        (fn (n : Nat) (x : X) => one_term_abs K (f x) n)
-        (fn (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)) =>
-          one_term_sum K (f x))))) ;
+ and (fn (n : Nat) (x : X) => one_term_abs K (f x) n)
+ and (fn (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) (x : X) => oneTerm K (|f x|) n) n) x)) =>
+          one_term_sum K (f x)) qed ;
 Schema values_simple (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (Lf : L f)
     : SumsTo K (fn (n : Nat) => I (fn (x : X) => oneTerm K (f x) n)) (I f) :=

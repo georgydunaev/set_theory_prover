@@ -114,16 +114,12 @@ Schema bump_is_tame (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) (s t 
                         (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |g u| <= B)
                         (SpeedBelow K (fieldNormed K) g s t N))))
                   N
-                  (both (Both (0 <= B) (0 <= N))
-                    (Both
+                  (proof show (Both (Both (0 <= B) (0 <= N)) (Both
                       (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |g u| <= B)
-                      (SpeedBelow K (fieldNormed K) g s t N))
-                    (both (0 <= B) (0 <= N) (fst h) (fst (fst j)))
-                    (both
-                      (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |g u| <= B)
-                      (SpeedBelow K (fieldNormed K) g s t N)
-                      (fn (u : Scalar) (x : s <= u) (y : u <= t) => (snd h) u)
-                      (bump_speed K g N (fst (snd j)) s t))))))
+                      (SpeedBelow K (fieldNormed K) g s t N)))
+ by (both (0 <= B) (0 <= N) (fst h) (fst (fst j)))
+ and (fn (u : Scalar) (x : s <= u) (y : u <= t) => (snd h) u)
+ and (bump_speed K g N (fst (snd j)) s t) qed))))
             i))
         b))
     (bump_bounded K (fieldNormed K) g b)) ;

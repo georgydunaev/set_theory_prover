@@ -41,38 +41,24 @@ open normed_signs K ;
 
 Schema slice_major (x : X) (b : SliceBounded K X Y J V x)
     : MajorSeries K Y M J (slice K X Y f x) (fn (n : Nat) => slice K X Y (W n) x) (fn (n : Nat) => slice K X Y (V n) x) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> M ((fn (n : Nat) => slice K X Y (W n) x) n))
-      (Forall (n : Nat) -> M ((fn (n : Nat) => slice K X Y (V n) x) n)))
-    (Both
+      (Forall (n : Nat) -> M ((fn (n : Nat) => slice K X Y (V n) x) n))) (Both
       (SumsBounded K (fn (n : Nat) => J ((fn (n : Nat) => slice K X Y (V n) x) n)))
       (Both
         (Forall (n : Nat) (x' : Y) ->
           |((fn (n : Nat) => slice K X Y (W n) x) n) x'| <= ((fn (n : Nat) => slice K X Y (V n) x) n) x')
         (Forall (x' : Y) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (V n) x) n) x')) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (W n) x) n) x') ((slice K X Y f x) x'))))
-    (both
+          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (W n) x) n) x') ((slice K X Y f x) x')))))
+ by (both
       (Forall (n : Nat) -> M ((fn (n : Nat) => slice K X Y (W n) x) n))
       (Forall (n : Nat) -> M ((fn (n : Nat) => slice K X Y (V n) x) n))
       (fn (n : Nat) => (fst ((sl (W n)) ((fst (fst a)) n))) x)
       (fn (n : Nat) => (fst ((sl (V n)) ((snd (fst a)) n))) x))
-    (both
-      (SumsBounded K (fn (n : Nat) => J ((fn (n : Nat) => slice K X Y (V n) x) n)))
-      (Both
-        (Forall (n : Nat) (x' : Y) ->
-          |((fn (n : Nat) => slice K X Y (W n) x) n) x'| <= ((fn (n : Nat) => slice K X Y (V n) x) n) x')
-        (Forall (x' : Y) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (V n) x) n) x')) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (W n) x) n) x') ((slice K X Y f x) x')))
-      b
-      (both
-        (Forall (n : Nat) (x' : Y) ->
-          |((fn (n : Nat) => slice K X Y (W n) x) n) x'| <= ((fn (n : Nat) => slice K X Y (V n) x) n) x')
-        (Forall (x' : Y) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (V n) x) n) x')) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (W n) x) n) x') ((slice K X Y f x) x'))
-        (fn (n : Nat) (y : Y) => ((fst (snd (snd a))) n) (xyPair X Y x y))
-        (fn (y : Y) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (V n) x) n) y)) =>
-          ((snd (snd (snd a))) (xyPair X Y x y)) c)))) ;
+ and b
+ and (fn (n : Nat) (y : Y) => ((fst (snd (snd a))) n) (xyPair X Y x y))
+ and (fn (y : Y) (c : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => slice K X Y (V n) x) n) y)) =>
+          ((snd (snd (snd a))) (xyPair X Y x y)) c) qed ;
 Schema partial_value_below (n : Nat) (x : X)
     : |(partialIntegral K X Y J (W n)) x| <= (partialIntegral K X Y J (V n)) x :=
   (fle_trans K (|(partialIntegral K X Y J (W n)) x|)
@@ -136,37 +122,23 @@ Schema slice_bounded_almost : IsNull K X L I (fn (x : X) => Not (SliceBounded K 
 Schema partial_major (g : NumFun K X)
     (gv : (Forall (x : X) (b : SliceBounded K X Y J V x) -> SumsTo K (fn (n : Nat) => (partialIntegral K X Y J (W n)) x) (g x)))
     : MajorSeries K X L I g (fn (n : Nat) => partialIntegral K X Y J (W n)) (fn (n : Nat) => partialIntegral K X Y J (V n)) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) -> L ((fn (n : Nat) => partialIntegral K X Y J (W n)) n))
-      (Forall (n : Nat) -> L ((fn (n : Nat) => partialIntegral K X Y J (V n)) n)))
-    (Both
+      (Forall (n : Nat) -> L ((fn (n : Nat) => partialIntegral K X Y J (V n)) n))) (Both
       (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) => partialIntegral K X Y J (V n)) n)))
       (Both
         (Forall (n : Nat) (x : X) ->
           |((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x| <= ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)
         (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x) (g x))))
-    (both
+          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x) (g x)))))
+ by (both
       (Forall (n : Nat) -> L ((fn (n : Nat) => partialIntegral K X Y J (W n)) n))
       (Forall (n : Nat) -> L ((fn (n : Nat) => partialIntegral K X Y J (V n)) n))
       (fn (n : Nat) => snd ((sl (W n)) ((fst (fst a)) n)))
       (fn (n : Nat) => snd ((sl (V n)) ((snd (fst a)) n))))
-    (both
-      (SumsBounded K (fn (n : Nat) => I ((fn (n : Nat) => partialIntegral K X Y J (V n)) n)))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x| <= ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x) (g x)))
-      (fst (snd a))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x| <= ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)
-        (Forall (x : X) (b : SumsBounded K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (V n)) n) x)) ->
-          SumsTo K (fn (n : Nat) => ((fn (n : Nat) => partialIntegral K X Y J (W n)) n) x) (g x))
-        (fn (n : Nat) (x : X) => partial_value_below K X Y L I M J P S T sl f W V a n x)
-        gv))) ;
+ and (fst (snd a))
+ and (fn (n : Nat) (x : X) => partial_value_below K X Y L I M J P S T sl f W V a n x)
+ and gv qed ;
 
 End ;
 

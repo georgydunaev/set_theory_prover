@@ -199,24 +199,20 @@ Schema iterated_falls (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Foral
     e0) ;
 Schema product_integral (cl : IsFunctionClass K (XYPairs X Y) P)
     : IsSimpleIntegral K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Both (P (fn (x : XYPairs X Y) => 0))
         (SimpleSame K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))
       (Both
         (SimpleSum K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))))
-    (Both (SimpleAbs K (XYPairs X Y) P)
+        (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))) (Both (SimpleAbs K (XYPairs X Y) P)
       (Both
         (SimplePositive K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleFalls K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))))
-    (both
-      (Both (P (fn (x : XYPairs X Y) => 0))
-        (SimpleSame K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))
-      (Both
+        (SimpleFalls K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))))
+ by (proof show (Both (Both (P (fn (x : XYPairs X Y) => 0))
+        (SimpleSame K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))) (Both
         (SimpleSum K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))
-      (both (P (fn (x : XYPairs X Y) => 0))
+        (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))))
+ by (both (P (fn (x : XYPairs X Y) => 0))
         (SimpleSame K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
         (fst (fst cl))
         (fn (f g : NumFun K (XYPairs X Y)) (h : P f) (e : (Forall (x : XYPairs X Y) -> f x = g x)) =>
@@ -224,34 +220,24 @@ Schema product_integral (cl : IsFunctionClass K (XYPairs X Y) P)
             ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f = (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) g)
             (((((snd (fst cl)) f) g) h) e)
             (iterated_same K X Y L I M J P S T sl f g h e))))
-      (both
-        (SimpleSum K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleMultiple K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (fn (f g : NumFun K (XYPairs X Y)) (h : P f) (k : P g) =>
+ and (fn (f g : NumFun K (XYPairs X Y)) (h : P f) (k : P g) =>
           (both (P (fn (x : XYPairs X Y) => f x + g x))
             ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => f x + g x) =
                (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f +
                (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) g)
             (((((fst (snd cl)) f) g) h) k)
             (iterated_sum K X Y L I M J P S T sl f g h k)))
-        (fn (c : Scalar) (f : NumFun K (XYPairs X Y)) (h : P f) =>
+ and (fn (c : Scalar) (f : NumFun K (XYPairs X Y)) (h : P f) =>
           (both (P (fn (x : XYPairs X Y) => c * f x))
             ((fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) (fn (x : XYPairs X Y) => c * f x) = c *
                (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f) f)
             ((((fst (snd (snd cl))) c) f) h)
-            (iterated_multiple K X Y L I M J P S T sl c f h)))))
-    (both (SimpleAbs K (XYPairs X Y) P)
-      (Both
-        (SimplePositive K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleFalls K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f)))
-      (snd (snd (snd cl)))
-      (both
-        (SimplePositive K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (SimpleFalls K (XYPairs X Y) P (fn (f : NumFun K (XYPairs X Y)) => iterated K X Y I J f))
-        (fn (f : NumFun K (XYPairs X Y)) (h : P f) (p : (Forall (x : XYPairs X Y) -> 0 <= f x)) =>
+            (iterated_multiple K X Y L I M J P S T sl c f h))) qed)
+ and (snd (snd (snd cl)))
+ and (fn (f : NumFun K (XYPairs X Y)) (h : P f) (p : (Forall (x : XYPairs X Y) -> 0 <= f x)) =>
           iterated_positive K X Y L I M J P S T sl f h p)
-        (fn (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Forall (n : Nat) -> P (s n)))
+ and (fn (s : (Pi (n : Nat) -> NumFun K (XYPairs X Y))) (h : (Forall (n : Nat) -> P (s n)))
            (z : FallsToZero K (XYPairs X Y) s) (e : Scalar) (e0 : 0 < e) =>
-          iterated_falls K X Y L I M J P S T sl s h z e e0)))) ;
+          iterated_falls K X Y L I M J P S T sl s h z e e0) qed ;
 
 End ;

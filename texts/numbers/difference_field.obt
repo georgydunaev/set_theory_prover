@@ -115,19 +115,21 @@ Schema nonneg_total (G : PositiveNumbers) (x : (Difference G))
 
 Schema difference_cone (irr : ProofIrrelevance) (G : PositiveNumbers)
     : (PositiveCone (differenceRing irr G) (x. (DiffNonneg G x))) :=
-  (both
-     (Both (ConeOfSums (differenceRing irr G) (x. (DiffNonneg G x)))
-        (ConeOfProducts (differenceRing irr G) (x. (DiffNonneg G x))))
-     (Both (ConePointed (differenceRing irr G) (x. (DiffNonneg G x)))
-        (ConeTotal (differenceRing irr G) (x. (DiffNonneg G x))))
-    (both (ConeOfSums (differenceRing irr G) (x. (DiffNonneg G x))) (ConeOfProducts (differenceRing irr G) (x. (DiffNonneg G x)))
+  proof
+    show
+      (Both
+         (Both (ConeOfSums (differenceRing irr G) (x. (DiffNonneg G x)))
+            (ConeOfProducts (differenceRing irr G) (x. (DiffNonneg G x))))
+         (Both (ConePointed (differenceRing irr G) (x. (DiffNonneg G x)))
+            (ConeTotal (differenceRing irr G) (x. (DiffNonneg G x)))))
+ by (both (ConeOfSums (differenceRing irr G) (x. (DiffNonneg G x))) (ConeOfProducts (differenceRing irr G) (x. (DiffNonneg G x)))
       (fn (x : (Difference G)) => (fn (y : (Difference G)) => (fn (h : (DiffNonneg G x)) => (fn (k : (DiffNonneg G y)) => (nonneg_add G x y h k)))))
       (fn (x : (Difference G)) => (fn (y : (Difference G)) => (fn (h : (DiffNonneg G x)) => (fn (k : (DiffNonneg G y)) => (nonneg_mul G x y h k))))))
-    (both (ConePointed (differenceRing irr G) (x. (DiffNonneg G x))) (ConeTotal (differenceRing irr G) (x. (DiffNonneg G x)))
-      (fn (x : (Difference G)) =>
-         (fn (h : (DiffNonneg G x)) =>
-            (fn (k : (DiffNonneg G (diffNeg G x))) => (diff_zero_of_entries irr G x (nonneg_neg_elim G x k) h))))
-      (fn (x : (Difference G)) => (nonneg_total G x)))) ;
+ and
+   (fn (x : (Difference G)) =>
+      (fn (h : (DiffNonneg G x)) =>
+         (fn (k : (DiffNonneg G (diffNeg G x))) => (diff_zero_of_entries irr G x (nonneg_neg_elim G x k) h))))
+ and (fn (x : (Difference G)) => (nonneg_total G x)) qed ;
 
 # x <= y for the differences x and y: y - x is not negative.
 # Example: -3 <= 2.

@@ -22,31 +22,24 @@ Schema below_positive : PositiveKept K (Cut K T) (cutZero K T h) (q. cutBelow K 
 
 Schema below_operations
     : OperationsKept K (Cut K T) (x. y. cutAdd K T h x y) (x. y. cutMul K T h x y) (cutZero K T h) (cutOne K T h) (q. cutBelow K T h q) :=
-  (both
-    (Both
+  proof show (Both (Both
       (SumsKept K (Cut K T) (x. y. cutAdd K T h x y) (q. cutBelow K T h q))
-      (ProductsKept K (Cut K T) (x. y. cutMul K T h x y) (q. cutBelow K T h q)))
-    (Both
+      (ProductsKept K (Cut K T) (x. y. cutMul K T h x y) (q. cutBelow K T h q))) (Both
       (Both
         (Id (Cut K T) (cutBelow K T h 0) (cutZero K T h))
         (Id (Cut K T) (cutBelow K T h 1) (cutOne K T h)))
-      (PositiveKept K (Cut K T) (cutZero K T h) (q. cutBelow K T h q)))
-    (both
+      (PositiveKept K (Cut K T) (cutZero K T h) (q. cutBelow K T h q))))
+ by (both
       (SumsKept K (Cut K T) (x. y. cutAdd K T h x y) (q. cutBelow K T h q))
       (ProductsKept K (Cut K T) (x. y. cutMul K T h x y) (q. cutBelow K T h q))
       (below_sums K T h)
       (below_products K T h))
-    (both
-      (Both
-        (Id (Cut K T) (cutBelow K T h 0) (cutZero K T h))
-        (Id (Cut K T) (cutBelow K T h 1) (cutOne K T h)))
-      (PositiveKept K (Cut K T) (cutZero K T h) (q. cutBelow K T h q))
-      (both
+ and (both
         (Id (Cut K T) (cutBelow K T h 0) (cutZero K T h))
         (Id (Cut K T) (cutBelow K T h 1) (cutOne K T h))
         (refl (cutZero K T h))
         (refl (cutOne K T h)))
-      (below_positive K T h))) ;
+ and (below_positive K T h) qed ;
 
 End ;
 
@@ -81,12 +74,10 @@ Schema below_interpolates : Interpolates K (Cut K T) (x. y. CutBelow K T h x y) 
                 (r. (Both (Both (0 <= q) (q < r))
                     (Both (CutBelow K T h x (cutBelow K T h q)) (CutBelow K T h (cutBelow K T h r) y))))
                 r
-                (both (Both (0 <= q) (q < r))
-                  (Both (CutBelow K T h x (cutBelow K T h q)) (CutBelow K T h (cutBelow K T h r) y))
-                  (fst k)
-                  (both (CutBelow K T h x (cutBelow K T h q)) (CutBelow K T h (cutBelow K T h r) y)
-                    (cut_below_of_le em K T h ar x (cutBelow K T h q) (fst (snd k)))
-                    (cut_below_of_le em K T h ar (cutBelow K T h r) y (snd (snd k))))))))
+                (proof show (Both (Both (0 <= q) (q < r)) (Both (CutBelow K T h x (cutBelow K T h q)) (CutBelow K T h (cutBelow K T h r) y)))
+ by (fst k)
+ and (cut_below_of_le em K T h ar x (cutBelow K T h q) (fst (snd k)))
+ and (cut_below_of_le em K T h ar (cutBelow K T h r) y (snd (snd k))) qed))))
           e))
       (cut_elements_between em K T h x y (fn (l : CutLe K T y x) => n (cut_below_of_le em K T h ar y x l))))) ;
 

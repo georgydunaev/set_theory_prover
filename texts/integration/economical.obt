@@ -229,8 +229,7 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
       (fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
       (fn (n : Nat) (x : X) => headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n)
       :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) ->
         (L
           ((fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
@@ -238,8 +237,7 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
       (Forall (n : Nat) ->
         (L
           ((fn (n : Nat) (x : X) => headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n)
-            n))))
-    (Both
+            n)))) (Both
       (SumsBounded K
         (fn (n : Nat) =>
           (I
@@ -261,8 +259,8 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
               (((fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
                  n)
                 x))
-            (f x)))))
-    (both
+            (f x))))))
+ by (both
       (Forall (n : Nat) ->
         (L
           ((fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
@@ -287,30 +285,7 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
             (fn (i : Nat) => P (nadd N i))
             (fn (i : Nat) => (snd (fst a)) (nadd N i))
             n))))
-    (both
-      (SumsBounded K
-        (fn (n : Nat) =>
-          (I
-            ((fn (n : Nat) (x : X) => headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n)
-              n))))
-      (Both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) =>
-               headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n) n) x| <=
-            ((fn (n : Nat) (x : X) =>
-                headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n) n) x)
-        (Forall (x : X)
-           (b : SumsBounded K
-              (fn (n : Nat) =>
-                 ((fn (n : Nat) (x : X) =>
-                     headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n) n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) =>
-              (((fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
-                 n)
-                x))
-            (f x))))
-      (exists_intro
+ and (exists_intro
         (C. (PartialSumsBelow K
             (fn (n : Nat) =>
               (I
@@ -319,29 +294,12 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
             C))
         (I (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) N|) + e)
         (headed_values_below K X L I w f W P a N e t))
-      (both
-        (Forall (n : Nat) (x : X) ->
-          |((fn (n : Nat) (x : X) =>
-               headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n) n) x| <=
-            ((fn (n : Nat) (x : X) =>
-                headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n) n) x)
-        (Forall (x : X)
-           (b : SumsBounded K
-              (fn (n : Nat) =>
-                 ((fn (n : Nat) (x : X) =>
-                     headed K (|psum K (fn (n : Nat) => (W n) x) N|) (fn (i : Nat) => (P (nadd N i)) x) n) n) x)) ->
-          (SumsTo K
-            (fn (n : Nat) =>
-              (((fn (n : Nat) (x : X) => headed K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x) n)
-                 n)
-                x))
-            (f x)))
-        (fn (n : Nat) (x : X) =>
+ and (fn (n : Nat) (x : X) =>
           (headed_abs K (psum K (fn (n : Nat) => (W n) x) N) (fn (i : Nat) => (W (nadd N i)) x)
             (fn (i : Nat) => (P (nadd N i)) x)
             (fn (i : Nat) => ((fst (snd (snd a))) (nadd N i)) x)
             n))
-        (fn (x : X)
+ and (fn (x : X)
            (b : SumsBounded K
               (fn (n : Nat) =>
                  ((fn (n : Nat) (x : X) =>
@@ -354,7 +312,7 @@ Schema headed_series (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f
                 (fn (n : Nat) => major_part_nonneg K X L I w f W P a n x)
                 N
                 b))
-            N))))) ;
+            N)) qed ;
 Schema headed_values_sum (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar))
     (w : IsSimpleIntegral K X L I) (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X))
     (a : MajorSeries K X L I f W P) (N : Nat) (J : Scalar) (s : SumsTo K (fn (n : Nat) => I (W n)) J)

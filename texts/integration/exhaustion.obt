@@ -284,208 +284,39 @@ open normed_signs K ;
 
 Schema tower_exceeds (complete : SupremumLaw K) (E : NormedSpace K) (x : Vec E) (c : Scalar)
     : (Exists (n : Nat) * c <= (bumpTower K E n) x) :=
-  (exists_elim
-    (N. r. (exists_elim
-        (M. s. (exists_intro (n. c <= (bumpTower K E n) x) (nadd N M)
-            (le_from K c
-              (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M))
-              (c +
-                 (psum K (fn (i : Nat) => 1) M +
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                       (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                       0)))
-              (psum K (fn (i : Nat) => 1) (nadd M zero) +
-                 (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + psum K
-                       (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N)))
-              (fle_add_both K c
-                (psum K (fn (i : Nat) => 1) (nadd M zero))
-                (psum K (fn (i : Nat) => 1) M +
-                   (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                      (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                      0))
-                (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                   (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + psum K
-                      (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N))
-                (s zero)
-                (fle_add_both K (psum K (fn (i : Nat) => 1) M)
-                  (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M)
-                  (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                     (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                     0)
-                  (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + psum K
-                     (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N)
-                  (psum_below K (fn (i : Nat) => 1)
-                    (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x)
-                    (fn (i : Nat) =>
-                      (fle_of_eq K ((fn (i : Nat) => 1) i)
-                        ((fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) i)
-                        (eq_sym Scalar
-                          ((fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) i)
-                          ((fn (i : Nat) => 1) i)
-                          (plateau_one K E (psum K (fn (i : Nat) => 1) (nadd N i)) x (r i)))))
-                    M)
-                  (fle_add_both K
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                       (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M)
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M))
-                    0
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N)
-                    (fle_of_eq K
-                      (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                         (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i))
-                         M)
-                      (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M))
-                      (eq_sym Scalar
-                        (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M))
-                        (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                           (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i))
-                           M)
-                        (psum_split K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N M)))
-                    (tower_nonneg K E N x))))
-              (eq_sym Scalar
-                (psum K (fn (i : Nat) => 1) (nadd M zero) +
-                   (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                      (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + psum K
-                         (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N)) +
-                   (-(c +
-                        (psum K (fn (i : Nat) => 1) M +
-                           (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                              (fn (i : Nat) =>
-                                 (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M + 0)))))
-                (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + (-c))
-                (calc psum K (fn (i : Nat) => 1) (nadd M zero) +
-                   (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                      (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + psum K
-                         (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N)) +
-                   (-(c +
-                        (psum K (fn (i : Nat) => 1) M +
-                           (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                              (fn (i : Nat) =>
-                                 (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M + 0))))
-                  = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                    (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) +
-                       (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                          (fn (i : Nat) => 1) (nadd M zero)) +
-                       (-psum K
-                          (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i))
-                          M +
-                          (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                             (-psum K (fn (i : Nat) => 1) M + (-c)))))
-                      by algebra
-                  = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M +
-                    (-psum K
-                       (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                       (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + (-c)))
-                      by
-                        (calc psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) +
-                           (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                              (fn (i : Nat) => 1) (nadd M zero)) +
-                           (-psum K
-                              (fn (i : Nat) =>
-                                 (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                              (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                 (-psum K (fn (i : Nat) => 1) M + (-c))))
-                        = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) +
-                          (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                             (fn (i : Nat) => 1) (nadd M zero) +
-                             (-psum K
-                                (fn (i : Nat) =>
-                                   (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                                (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                   (-psum K (fn (i : Nat) => 1) M + (-c)))))
-                            by algebra
-                        = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) +
-                          (-psum K
-                             (fn (i : Nat) =>
-                                (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M + (-c))
-                            by
-                              (calc psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + psum K
-                                 (fn (i : Nat) => 1) (nadd M zero) +
-                                 (-psum K
-                                    (fn (i : Nat) =>
-                                       (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                                    (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                       (-psum K (fn (i : Nat) => 1) M + (-c))))
-                              = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                (psum K (fn (i : Nat) => 1) (nadd M zero) +
-                                   (-psum K
-                                      (fn (i : Nat) =>
-                                         (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M
-                                      +
-                                      (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                         (-psum K (fn (i : Nat) => 1) M + (-c)))))
-                                  by algebra
-                              = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                (-psum K
-                                   (fn (i : Nat) =>
-                                      (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M +
-                                   (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + (-c)))
-                                  by
-                                    (calc psum K (fn (i : Nat) => 1) (nadd M zero) +
-                                       (-psum K
-                                          (fn (i : Nat) =>
-                                             (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x)
-                                               (nadd N i)) M +
-                                          (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                             (-psum K (fn (i : Nat) => 1) M + (-c))))
-                                    = -psum K
-                                      (fn (i : Nat) =>
-                                         (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M
-                                      +
-                                      (psum K (fn (i : Nat) => 1) (nadd M zero) +
-                                         (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                            (-psum K (fn (i : Nat) => 1) M + (-c))))
-                                        by algebra
-                                    = -psum K
-                                      (fn (i : Nat) =>
-                                         (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M
-                                      +
-                                      (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                         (-c))
-                                        by
-                                          (calc psum K (fn (i : Nat) => 1) (nadd M zero) +
-                                             (-psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N
-                                                + (-psum K (fn (i : Nat) => 1) M + (-c)))
-                                          = -psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N +
-                                            (psum K (fn (i : Nat) => 1) (nadd M zero) +
-                                               (-psum K (fn (i : Nat) => 1) M + (-c)))
-                                              by algebra
-                                          = -psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) N + (-c)
-                                              by (group_add_neg_cancel Group
-                                                (psum K (fn (i : Nat) => 1) (nadd M zero))
-                                                (-c))))
-                              = -psum K
-                                (fn (i : Nat) =>
-                                   (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i)) M + (-c)
-                                by algebra)
-                        = -psum K
-                          (fn (i : Nat) => (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N i))
-                          M +
-                          (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + (-c))
-                            by algebra)
-                  = psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + (-c)
-                      by (group_add_neg_cancel Group
-                        (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) (nadd N i)) x) M)
-                        (psum K (fn (i : Nat) => plateau K E (psum K (fn (i : Nat) => 1) i) x) (nadd N M) + (-c))))))))
-        (constant_sums_exceed em K complete 1 (fzero_lt_one K) c)))
-    (constant_sums_exceed em K complete 1 (fzero_lt_one K) (|x|_E))) ;
+  proof
+    let ones := (fn (i : Nat) => 1)
+    let tower := (fn (i : Nat) => plateau K E (psum K ones i) x)
+    obtain N where r : (Forall (k : Nat) -> |x|_E <= psum K ones (nadd N k))
+      by constant_sums_exceed em K complete 1 (fzero_lt_one K) (|x|_E)
+    obtain M where s : (Forall (k : Nat) -> c <= psum K ones (nadd M k))
+      by constant_sums_exceed em K complete 1 (fzero_lt_one K) c
+    let later := (fn (i : Nat) => tower (nadd N i))
+    have one : (Forall (i : Nat) -> 1 <= later i)
+      by (fn (i : Nat) =>
+        fle_of_eq K 1 (later i) (eq_sym Scalar (later i) 1 (plateau_one K E (psum K ones (nadd N i)) x (r i))))
+    have high : c <= psum K later M
+      by fle_trans K c (psum K ones M) (psum K later M) (s zero) (psum_below K ones later one M)
+    show (Exists (n : Nat) * c <= (bumpTower K E n) x) with (nadd N M)
+      by (calc c
+        = 0 + c                             by algebra
+        <= psum K tower N + psum K later M  by fle_add_both K 0 (psum K tower N) c (psum K later M) (tower_nonneg K E N x) high
+        = psum K tower (nadd N M)           by sym psum_split K tower N M)
+  qed ;
 Schema bump_exhaustion (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (Vec E)) -> Scalar))
     (S : BumpIntegral K E I)
     : IsExhaustion K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (fn (n : Nat) => bumpTower K E n) :=
-  (both
-    (Both
+  proof show (Both (Both
       (Forall (n : Nat) ->
         (IsIntegrable K (Vec E)
           (fn (f : NumFun K (Vec E)) => IsBump K E f)
           I
           ((fn (n : Nat) => bumpTower K E n) n)))
-      (Forall (n : Nat) (x : Vec E) -> 0 <= ((fn (n : Nat) => bumpTower K E n) n) x))
-    (Both
+      (Forall (n : Nat) (x : Vec E) -> 0 <= ((fn (n : Nat) => bumpTower K E n) n) x)) (Both
       (Forall (n : Nat) (x : Vec E) ->
         ((fn (n : Nat) => bumpTower K E n) n) x <= ((fn (n : Nat) => bumpTower K E n) (succ n)) x)
-      (Forall (x : Vec E) (c : Scalar) -> (Exists (n : Nat) * c <= ((fn (n : Nat) => bumpTower K E n) n) x)))
-    (both
+      (Forall (x : Vec E) (c : Scalar) -> (Exists (n : Nat) * c <= ((fn (n : Nat) => bumpTower K E n) n) x))))
+ by (both
       (Forall (n : Nat) ->
         (IsIntegrable K (Vec E)
           (fn (f : NumFun K (Vec E)) => IsBump K E f)
@@ -514,11 +345,7 @@ Schema bump_exhaustion (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (
                 (fn (i : Nat) => plateau_is_bump K E (psum K (fn (i : Nat) => 1) i) (one_sums_nonneg K i))
                 n)))))
       (fn (n : Nat) (x : Vec E) => tower_nonneg K E n x))
-    (both
-      (Forall (n : Nat) (x : Vec E) ->
-        ((fn (n : Nat) => bumpTower K E n) n) x <= ((fn (n : Nat) => bumpTower K E n) (succ n)) x)
-      (Forall (x : Vec E) (c : Scalar) -> (Exists (n : Nat) * c <= ((fn (n : Nat) => bumpTower K E n) n) x))
-      (fn (n : Nat) (x : Vec E) => tower_grows K E n x)
-      (fn (x : Vec E) (c : Scalar) => tower_exceeds em K complete E x c))) ;
+ and (fn (n : Nat) (x : Vec E) => tower_grows K E n x)
+ and (fn (x : Vec E) (c : Scalar) => tower_exceeds em K complete E x c) qed ;
 
 End ;

@@ -37,9 +37,11 @@ abbrevTerm polar (K : OrderedField) (q(x : el H) : rel (ring K)) (x y : el H) : 
 
 # B(x + x', y) + B(x - x', y) = 2 B(x, y), if q satisfies the parallelogram identity
 Schema polar_sum_difference (K : OrderedField) (q(x : el H) : rel (ring K))
-    (law(x : el H)(y : el H) : Id (rel (ring K)) (radd (ring K) (q (x +_H y)) (q (x -_H y))) (radd (ring K) (radd (ring K) (q x) (q x)) (radd (ring K) (q y) (q y))))
+    (law(x : el H)(y : el H) : Id (rel (ring K)) (radd (ring K) (q (x +_H y)) (q (x -_H y)))
+       (radd (ring K) (radd (ring K) (q x) (q x)) (radd (ring K) (q y) (q y))))
     (x x' y : el H)
-    : Id (rel (ring K)) (radd (ring K) (polar H K (u. q u) (x +_H x') y) (polar H K (u. q u) (x -_H x') y)) (radd (ring K) (polar H K (u. q u) x y) (polar H K (u. q u) x y)) :=
+    : Id (rel (ring K)) (radd (ring K) (polar H K (u. q u) (x +_H x') y) (polar H K (u. q u) (x -_H x') y))
+      (radd (ring K) (polar H K (u. q u) x y) (polar H K (u. q u) x y)) :=
   (eq_trans (rel (ring K))
     (radd (ring K)
       (rsub (ring K) (q (x +_H x' +_H y)) (q (x +_H x' -_H y)))
@@ -160,7 +162,8 @@ Schema polar_symmetric (K : OrderedField) (q(x : el H) : rel (ring K))
 
 # B(x + x', y) = B(x, y) + B(x', y): twice the left side is B(x + x') + B(x - x') + B(x' + x) + B(x' - x)
 Schema polar_additive (K : OrderedField) (q(x : el H) : rel (ring K))
-    (law(x : el H)(y : el H) : Id (rel (ring K)) (radd (ring K) (q (x +_H y)) (q (x -_H y))) (radd (ring K) (radd (ring K) (q x) (q x)) (radd (ring K) (q y) (q y))))
+    (law(x : el H)(y : el H) : Id (rel (ring K)) (radd (ring K) (q (x +_H y)) (q (x -_H y)))
+       (radd (ring K) (radd (ring K) (q x) (q x)) (radd (ring K) (q y) (q y))))
     (even(x : el H) : Id (rel (ring K)) (q (-_H x)) (q x)) (x x' y : el H)
     : Id (rel (ring K)) (polar H K (u. q u) (x +_H x') y) (radd (ring K) (polar H K (u. q u) x y) (polar H K (u. q u) x' y)) :=
   (fdouble_cancel K (polar H K (u. q u) (x +_H x') y)
@@ -683,21 +686,13 @@ Schema norm_form_norm (par : ParallelogramLaw K E) (x : Vec E) : normForm K E x 
 # If the norm satisfies the parallelogram identity, normForm is an inner product, and its norm is the given one.
 Schema inner_product_from_parallelogram (sup : SupremumLaw K) (par : ParallelogramLaw K E)
     : InnerProductOfNorm K E (x. y. normForm K E x y) :=
-  (both
-    (FormSymmetric K E (x. y. normForm K E x y))
-    (Both
+  proof show (Both (FormSymmetric K E (x. y. normForm K E x y)) (Both
       (FormAdditive K E (x. y. normForm K E x y))
-      (Both (FormHomogeneous K E (x. y. normForm K E x y)) (FormOfNorm K E (x. y. normForm K E x y))))
-    (fn (x y : Vec E) => norm_form_symmetric K E x y)
-    (both
-      (FormAdditive K E (x. y. normForm K E x y))
-      (Both (FormHomogeneous K E (x. y. normForm K E x y)) (FormOfNorm K E (x. y. normForm K E x y)))
-      (fn (x x' y : Vec E) => norm_form_additive K E par x x' y)
-      (both
-        (FormHomogeneous K E (x. y. normForm K E x y))
-        (FormOfNorm K E (x. y. normForm K E x y))
-        (fn (c : Scalar) (x y : Vec E) => norm_form_scaled K E sup par c x y)
-        (fn (x : Vec E) => norm_form_norm K E par x)))) ;
+      (Both (FormHomogeneous K E (x. y. normForm K E x y)) (FormOfNorm K E (x. y. normForm K E x y)))))
+ by (fn (x y : Vec E) => norm_form_symmetric K E x y)
+ and (fn (x x' y : Vec E) => norm_form_additive K E par x x' y)
+ and (fn (c : Scalar) (x y : Vec E) => norm_form_scaled K E sup par c x y)
+ and (fn (x : Vec E) => norm_form_norm K E par x) qed ;
 
 # Conversely, a norm that comes from an inner product satisfies the parallelogram identity (inner_product.obt).
 Schema parallelogram_from_inner_product (g(x : Vec E)(y : Vec E) : Scalar) (h : InnerProductOfNorm K E g)

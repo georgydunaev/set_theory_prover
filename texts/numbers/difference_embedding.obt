@@ -134,19 +134,21 @@ Schema diff_image_onto (irr : ProofIrrelevance) (G : PositiveNumbers) (z : (Diff
 # the images are the differences that are not negative
 Schema difference_image (irr : ProofIrrelevance) (G : PositiveNumbers)
     : (OrderImage (Difference G) (diffZero G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. y. (numLe G x y)) (x. (diffOf G x))) :=
-  (both (Forall (x : (numCarrier G)) -> (diffLe irr G (diffZero G) (diffOf G x)))
-     (Both (EmbOnto (Difference G) (diffZero G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. (diffOf G x)))
-        (EmbOrder (Difference G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. y. (numLe G x y)) (x. (diffOf G x))))
-    (fn (x : (numCarrier G)) => (diff_image_nonneg irr G x))
-    (both (EmbOnto (Difference G) (diffZero G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. (diffOf G x)))
-       (EmbOrder (Difference G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. y. (numLe G x y)) (x. (diffOf G x)))
-       (fn (z : (Difference G)) => (fn (h : (diffLe irr G (diffZero G) z)) => (diff_image_onto irr G z h)))
-      (fn (x : (numCarrier G)) =>
-         (fn (y : (numCarrier G)) =>
-            (both (Forall (h : (numLe G x y)) -> (diffLe irr G (diffOf G x) (diffOf G y)))
-               (Forall (h : (diffLe irr G (diffOf G x) (diffOf G y))) -> (numLe G x y))
-               (fn (h : (numLe G x y)) => (diff_of_le_of irr G x y h))
-               (fn (h : (diffLe irr G (diffOf G x) (diffOf G y))) => (le_of_diff_of irr G x y h))))))) ;
+  proof
+    show
+      (Both (Forall (x : (numCarrier G)) -> (diffLe irr G (diffZero G) (diffOf G x)))
+         (Both (EmbOnto (Difference G) (diffZero G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. (diffOf G x)))
+            (EmbOrder (Difference G) (x. y. (diffLe irr G x y)) (numCarrier G) (x. y. (numLe G x y))
+               (x. (diffOf G x)))))
+ by (fn (x : (numCarrier G)) => (diff_image_nonneg irr G x))
+ and (fn (z : (Difference G)) => (fn (h : (diffLe irr G (diffZero G) z)) => (diff_image_onto irr G z h)))
+ and
+   (fn (x : (numCarrier G)) =>
+      (fn (y : (numCarrier G)) =>
+         (both (Forall (h : (numLe G x y)) -> (diffLe irr G (diffOf G x) (diffOf G y)))
+            (Forall (h : (diffLe irr G (diffOf G x) (diffOf G y))) -> (numLe G x y))
+            (fn (h : (numLe G x y)) => (diff_of_le_of irr G x y h))
+            (fn (h : (diffLe irr G (diffOf G x) (diffOf G y))) => (le_of_diff_of irr G x y h))))) qed ;
 
 # [WHY] stated for every field given by its parts: there the type checker compares the two forms at once, for the field of differences only with much work
 Schema nonneg_image_of_parts (R : CommutativeRing) (leA(x : (rel R)) (y : (rel R)) : prop)

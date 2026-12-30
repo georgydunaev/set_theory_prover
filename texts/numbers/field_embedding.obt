@@ -374,25 +374,15 @@ Schema embed_keeps_order : KeepsOrder K (differenceRing irr G) (x. y. diffLe irr
   (fn (p q : Scalar) (l : p < q) => embed_lt irr K G b w p q l) ;
 
 Schema embed_laws : EmbeddingLaws K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q) :=
-  (both
-    (Id (Difference G) (embed K G b 1) (diffOne G))
-    (Both
+  proof show (Both (Id (Difference G) (embed K G b 1) (diffOne G)) (Both
       (KeepsRingSums K (differenceRing irr G) (q. embed K G b q))
       (Both
         (KeepsRingProducts K (differenceRing irr G) (q. embed K G b q))
-        (KeepsOrder K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q))))
-    (embed_one irr K G b w)
-    (both
-      (KeepsRingSums K (differenceRing irr G) (q. embed K G b q))
-      (Both
-        (KeepsRingProducts K (differenceRing irr G) (q. embed K G b q))
-        (KeepsOrder K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q)))
-      (embed_keeps_sums irr K G b w)
-      (both
-        (KeepsRingProducts K (differenceRing irr G) (q. embed K G b q))
-        (KeepsOrder K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q))
-        (embed_keeps_products irr K G b w)
-        (embed_keeps_order irr K G b w)))) ;
+        (KeepsOrder K (differenceRing irr G) (x. y. diffLe irr G x y) (q. embed K G b q)))))
+ by (embed_one irr K G b w)
+ and (embed_keeps_sums irr K G b w)
+ and (embed_keeps_products irr K G b w)
+ and (embed_keeps_order irr K G b w) qed ;
 
 # K among the differences, as fields
 Schema embed_field_embedding : FieldEmbedding K (differenceField irr G) (q. embed K G b q) :=

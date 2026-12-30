@@ -32,16 +32,17 @@ Schema z_nat_injective (m : Nat) (n : Nat) (e : (Id (rel intRing) (zNat m) (zNat
 # the numbers n + 1 as denominators
 Thm z_denominators
     : (Denominators intRing (n. (zDen n)) (m. n. (posMul m n))) :=
-  (both (DenominatorsOfProducts intRing (n. (zDen n)) (m. n. (posMul m n)))
-     (Both (Id (rel intRing) (zDen 0) (rone intRing)) (DenominatorsCancel intRing (n. (zDen n))))
-    (fn (m : Nat) => (fn (n : Nat) => (z_nat_mul (succ m) (succ n))))
-    (both (Id (rel intRing) (zDen 0) (rone intRing)) (DenominatorsCancel intRing (n. (zDen n)))
-      (refl (rone intRing))
-      (fn (n : Nat) =>
+  proof
+    show
+      (Both (DenominatorsOfProducts intRing (n. (zDen n)) (m. n. (posMul m n)))
+         (Both (Id (rel intRing) (zDen 0) (rone intRing)) (DenominatorsCancel intRing (n. (zDen n)))))
+ by (fn (m : Nat) => (fn (n : Nat) => (z_nat_mul (succ m) (succ n))))
+ and (refl (rone intRing))
+ and (fn (n : Nat) =>
          (fn (x : (rel intRing)) =>
             (fn (y : (rel intRing)) =>
                (fn (e : (Id (rel intRing) (rmul intRing (zDen n) x) (rmul intRing (zDen n) y))) =>
-                  (int_pos_cancel n x y e))))))) ;
+                  (int_pos_cancel n x y e))))) qed ;
 
 # ---- the least integer that is not below z/(n + 1) ----
 
@@ -518,13 +519,15 @@ abbrevTerm ratOf (d : (Fraction intRing)) : Rat := (fst (rat_exists d)) ;
 
 Thm rational_representatives
     : (Representatives (Fraction intRing) (d. e. (SameQuotient d e)) Rat (q. (ratFraction q)) (d. (ratOf d))) :=
-  (both (Both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e))) (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e))))
-    (Both (Forall (d : (Fraction intRing)) -> (SameQuotient (ratFraction (ratOf d)) d))
-      (Forall (x : Rat) -> (Forall (y : Rat) -> (Forall (h : (SameQuotient (ratFraction x) (ratFraction y))) -> (Id Rat x y)))))
-    (both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e))) (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e)))
+  proof
+    show
+      (Both
+         (Both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e)))
+            (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e))))
+         (Both (Forall (d : (Fraction intRing)) -> (SameQuotient (ratFraction (ratOf d)) d))
+      (Forall (x : Rat) -> (Forall (y : Rat) -> (Forall (h : (SameQuotient (ratFraction x) (ratFraction y))) -> (Id Rat x y))))))
+ by (both (SymmetricRelation (Fraction intRing) (d. e. (SameQuotient d e))) (TransitiveRelation (Fraction intRing) (d. e. (SameQuotient d e)))
       (same_fraction_symmetric intRing (n. (zDen n)))
       (same_fraction_transitive intRing (n. (zDen n)) (m. n. (posMul m n)) z_denominators))
-    (both (Forall (d : (Fraction intRing)) -> (SameQuotient (ratFraction (ratOf d)) d))
-      (Forall (x : Rat) -> (Forall (y : Rat) -> (Forall (h : (SameQuotient (ratFraction x) (ratFraction y))) -> (Id Rat x y))))
-      (fn (d : (Fraction intRing)) => (snd (rat_exists d)))
-      (fn (x : Rat) => (fn (y : Rat) => (fn (h : (SameQuotient (ratFraction x) (ratFraction y))) => (rat_injective x y h)))))) ;
+ and (fn (d : (Fraction intRing)) => (snd (rat_exists d)))
+ and (fn (x : Rat) => (fn (y : Rat) => (fn (h : (SameQuotient (ratFraction x) (ratFraction y))) => (rat_injective x y h)))) qed ;

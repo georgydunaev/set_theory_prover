@@ -459,11 +459,15 @@ Schema int_pair_injective (x : Int) (y : Int) (h : (SameDifference (intPair x) (
 # (intPair x) is a representative of x
 Thm int_representatives
     : (Representatives NaturalPair (d. e. (SameDifference d e)) Int (x. (intPair x)) (d. (intOf d))) :=
-  (both (Both (SymmetricRelation NaturalPair (d. e. (SameDifference d e))) (TransitiveRelation NaturalPair (d. e. (SameDifference d e))))
-    (Both (Forall (d : NaturalPair) -> (SameDifference (intPair (intOf d)) d))
-       (Forall (x : Int) ->
-          (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y)))))
-    (both (SymmetricRelation NaturalPair (d. e. (SameDifference d e))) (TransitiveRelation NaturalPair (d. e. (SameDifference d e)))
+  proof
+    show
+      (Both
+         (Both (SymmetricRelation NaturalPair (d. e. (SameDifference d e)))
+            (TransitiveRelation NaturalPair (d. e. (SameDifference d e))))
+         (Both (Forall (d : NaturalPair) -> (SameDifference (intPair (intOf d)) d))
+            (Forall (x : Int) ->
+               (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y))))))
+ by (both (SymmetricRelation NaturalPair (d. e. (SameDifference d e))) (TransitiveRelation NaturalPair (d. e. (SameDifference d e)))
       (fn (d : NaturalPair) =>
          (fn (e : NaturalPair) =>
             (fn (h : (SameDifference d e)) => (eq_sym Nat (plus (fst d) (snd e)) (plus (fst e) (snd d)) h))))
@@ -473,11 +477,8 @@ Thm int_representatives
                (fn (h : (SameDifference d e)) =>
                   (fn (k : (SameDifference e f)) =>
                      (same_difference_trans (fst d) (snd d) (fst e) (snd e) (fst f) (snd f) h k)))))))
-    (both (Forall (d : NaturalPair) -> (SameDifference (intPair (intOf d)) d))
-       (Forall (x : Int) ->
-          (Forall (y : Int) -> (Forall (h : (SameDifference (intPair x) (intPair y))) -> (Id Int x y))))
-      (fn (d : NaturalPair) => ((difference_pair (fst d)) (snd d)))
-      (fn (x : Int) => (fn (y : Int) => (fn (h : (SameDifference (intPair x) (intPair y))) => (int_pair_injective x y h)))))) ;
+ and (fn (d : NaturalPair) => ((difference_pair (fst d)) (snd d)))
+ and (fn (x : Int) => (fn (y : Int) => (fn (h : (SameDifference (intPair x) (intPair y))) => (int_pair_injective x y h)))) qed ;
 
 # ---- the ring of the integers ----
 

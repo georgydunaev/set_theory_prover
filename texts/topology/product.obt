@@ -49,10 +49,10 @@ Schema in_box (W : Sets (Pairs T S)) (p : Pairs T S) (U : Sets (pt T)) (V : Sets
     (U. (Exists (V : Sets (pt S)) * BoxAround T S W p U V))
     U
     (exists_intro (V. BoxAround T S W p U V) V
-      (both (Both (Open T U) (Open S V))
-        (Both ((box T S U V) p) (Within (Pairs T S) (box T S U V) W))
-        (both (Open T U) (Open S V) oU oV)
-        (both ((box T S U V) p) (Within (Pairs T S) (box T S U V) W) (both (U (fst p)) (V (snd p)) hU hV) k)))) ;
+      (proof show (Both (Both (Open T U) (Open S V)) (Both ((box T S U V) p) (Within (Pairs T S) (box T S U V) W)))
+ by (both (Open T U) (Open S V) oU oV)
+ and (both (U (fst p)) (V (snd p)) hU hV)
+ and k qed))) ;
 
 # an open box is open
 Schema box_open (U : Sets (pt T)) (V : Sets (pt S)) (oU : Open T U) (oV : Open S V)
@@ -102,15 +102,13 @@ Schema product_local : LocalLaw (Pairs T S) (productOpens T S) :=
       ((h p) w))) ;
 
 Schema product_topology : IsTopology (Pairs T S) (productOpens T S) :=
-  (both
-    (WholeLaw (Pairs T S) (productOpens T S))
-    (Both (MeetLaw (Pairs T S) (productOpens T S)) (LocalLaw (Pairs T S) (productOpens T S)))
-    (product_whole T S)
-    (both
-      (MeetLaw (Pairs T S) (productOpens T S))
-      (LocalLaw (Pairs T S) (productOpens T S))
-      (product_meet T S)
-      (product_local T S))) ;
+  proof
+    show
+      (Both (WholeLaw (Pairs T S) (productOpens T S))
+         (Both (MeetLaw (Pairs T S) (productOpens T S)) (LocalLaw (Pairs T S) (productOpens T S))))
+ by (product_whole T S)
+ and (product_meet T S)
+ and (product_local T S) qed ;
 
 # The product T × S of two topological spaces: the pairs of their points, with the unions of open boxes as open sets.
 # Example: the product of the real line with itself is the plane.
@@ -224,11 +222,10 @@ abbrevTerm OnePoint : (LargeType 0) := (List False) ;
 abbrevTerm allSets (X : (LargeType 0)) : (Sets (Sets X)) := (fn (U : (Sets X)) => (Id (Sets X) U U)) ;
 
 Schema all_sets_topology (X : (LargeType 0)) : (IsTopology X (allSets X)) :=
-  (both (WholeLaw X (allSets X)) (Both (MeetLaw X (allSets X)) (LocalLaw X (allSets X)))
-    (fn (U : (Sets X)) => (fn (h : (Forall (x : X) -> (U x))) => (refl U)))
-    (both (MeetLaw X (allSets X)) (LocalLaw X (allSets X))
-      (fn (U : (Sets X)) => (fn (V : (Sets X)) => (fn (h : ((allSets X) U)) => (fn (k : ((allSets X) V)) => (refl (meet X U V))))))
-      (fn (W : (Sets X)) => (fn (h : (Forall (x : X) -> (Forall (k : (W x)) -> (Inside X (allSets X) W x)))) => (refl W))))) ;
+  proof show (Both (WholeLaw X (allSets X)) (Both (MeetLaw X (allSets X)) (LocalLaw X (allSets X))))
+ by (fn (U : (Sets X)) => (fn (h : (Forall (x : X) -> (U x))) => (refl U)))
+ and (fn (U : (Sets X)) => (fn (V : (Sets X)) => (fn (h : ((allSets X) U)) => (fn (k : ((allSets X) V)) => (refl (meet X U V))))))
+ and (fn (W : (Sets X)) => (fn (h : (Forall (x : X) -> (Forall (k : (W x)) -> (Inside X (allSets X) W x)))) => (refl W))) qed ;
 
 # The discrete space on the type X: every set of points is open.
 # Example: on the integers it is the topology that they have as a subspace of the real line.

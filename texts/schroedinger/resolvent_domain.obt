@@ -30,8 +30,10 @@ abbrevFm IsUnitResolvent (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) :=
 Schema unit_resolvent_parts (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) (c : KeepsCombinations K E (x. y. G x y))
   (o : IsStep K E (x. y. G x y) 1 J)
     (r : BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) : IsUnitResolvent K E (x. y. G x y) J :=
-  (both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1)) c
-    (both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) o r)) ;
+  proof show (Both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1)))
+ by c
+ and o
+ and r qed ;
 
 # w - J w, that is, A J w for J = (1 + A)^(-1).
 # Example: on R with J w = w/3: 2 w/3.
@@ -93,14 +95,13 @@ Schema rest_linear : IsLinear K E E (restOf K E J) :=
 
 # E with its own norm is the domain with the norm of the graph
 Schema graph_norm_from_resolvent : IsGraphNorm K E E J (restOf K E J) :=
-  (both (BoundedBy K E E J 1) (Both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E))
-    (snd (fst (snd u)))
-    (both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E)
-      (snd (snd u))
-      (fn (w : Vec E) =>
+  proof show (Both (BoundedBy K E E J 1) (Both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E)))
+ by (snd (fst (snd u)))
+ and (snd (snd u))
+ and (fn (w : Vec E) =>
         (fle_eq K (|J w +_E (w -_E J w)|_E) (|w|_E) (|J w|_E + |w -_E J w|_E) (|J w|_E + |w -_E J w|_E)
           (norm_eq K E (J w +_E (w -_E J w)) w (calc J w +_E (w -_E J w) =_E w by algebra)) (refl (|J w|_E + |w -_E J w|_E))
-          (norm_triangle K E (J w) (w -_E J w)))))) ;
+          (norm_triangle K E (J w) (w -_E J w)))) qed ;
 
 # a semigroup with the derivative -A on the domain of A has it at each J w
 Schema resolvent_generates (P : TimeFamily K E) (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E P x y)) :

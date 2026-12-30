@@ -327,7 +327,10 @@ Schema half_angle_imaginary (a b r : Scalar) (e : r * r * (1 + a + (1 + a)) = 1)
     = (1 + a + (1 + a)) * b * (r * r)  by half_angle_products Ring (1 + a) b r
     = b                                by root_absorbed Ring (r * r) (1 + a + (1 + a)) b e ;
 Schema half_angle_minus_one (a b : Scalar) (h : UnitParts K a b) (e : a = -1) : HalfAngle K a b 0 1 :=
-  ((fn (b0 : b = 0) => both (UnitParts K 0 1) (Both (0 * 0 - 1 * 1 = a) (0 * 1 + 1 * 0 = b)) (calc 0 * 0 + 1 * 1 = 1 by algebra) (both (0 * 0 - 1 * 1 = a) (0 * 1 + 1 * 0 = b) (calc 0 * 0 - 1 * 1 = -1  by algebra = a by sym e) (calc 0 * 1 + 1 * 0 = 0  by algebra = b by sym b0)))
+  ((fn (b0 : b = 0) =>
+      both (UnitParts K 0 1) (Both (0 * 0 - 1 * 1 = a) (0 * 1 + 1 * 0 = b)) (calc 0 * 0 + 1 * 1 = 1 by algebra)
+        (both (0 * 0 - 1 * 1 = a) (0 * 1 + 1 * 0 = b) (calc 0 * 0 - 1 * 1 = -1  by algebra = a by sym e)
+           (calc 0 * 1 + 1 * 0 = 0  by algebra = b by sym b0)))
     (fsquare_zero K b
       (group_cancel Group (a * a) (b * b) 0
         (eq_trans (el Group) (gadd Group (a * a) (b * b)) 1 (gadd Group (a * a) 0) h
@@ -359,7 +362,23 @@ Schema half_angle (complete : SupremumLaw K) (a b : Scalar) (h : UnitParts K a b
         (c. (Exists (d : Scalar) * HalfAngle K a b c d))
         0
         (exists_intro (d. HalfAngle K a b 0 d) 1 (half_angle_minus_one K a b h e))))
-    (n. ((fn (p : 0 < 1 + a + (1 + a)) => exists_elim (r. i. (fn (e : rmul (ring (field (mkCompleteOrderedField K complete))) (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (1 + a + (1 + a)) = 1) => exists_intro (c. (Exists (d : Scalar) * HalfAngle K a b c d)) ((1 + a) * r) (exists_intro (d. HalfAngle K a b ((1 + a) * r) d) (b * r) (both (UnitParts K ((1 + a) * r) (b * r)) (Both ((1 + a) * r * ((1 + a) * r) - b * r * (b * r) = a) ((1 + a) * r * (b * r) + b * r * ((1 + a) * r) = b)) (half_angle_one K a b r h e) (both ((1 + a) * r * ((1 + a) * r) - b * r * (b * r) = a) ((1 + a) * r * (b * r) + b * r * ((1 + a) * r) = b) (half_angle_real K a b r h e) (half_angle_imaginary K a b r e))))) (calc rmul (ring (field (mkCompleteOrderedField K complete))) (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (1 + a + (1 + a)) = inv (1 + a + (1 + a)) * (1 + a + (1 + a)) by eq_map (el Group) (el Group) (z. z * (1 + a + (1 + a))) (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (inv (1 + a + (1 + a))) (snd i) = 1 by finv_left K (1 + a + (1 + a)) (fpos_ne_zero K (1 + a + (1 + a)) p))) (square_root_exists (mkCompleteOrderedField K complete) (inv (1 + a + (1 + a))) (fst (finv_pos K (1 + a + (1 + a)) p))))
+    (n.
+       ((fn (p : 0 < 1 + a + (1 + a)) =>
+           exists_elim
+             (r. i.
+                (fn
+                   (e : rmul (ring (field (mkCompleteOrderedField K complete)))
+                      (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (1 + a + (1 + a)) = 1) =>
+                   exists_intro (c. (Exists (d : Scalar) * HalfAngle K a b c d)) ((1 + a) * r)
+                     (exists_intro (d. HalfAngle K a b ((1 + a) * r) d) (b * r)
+                        (proof
+                           show
+                             (Both (UnitParts K ((1 + a) * r) (b * r))
+                                (Both ((1 + a) * r * ((1 + a) * r) - b * r * (b * r) = a)
+                                   ((1 + a) * r * (b * r) + b * r * ((1 + a) * r) = b)))
+ by (half_angle_one K a b r h e)
+ and (half_angle_real K a b r h e)
+ and (half_angle_imaginary K a b r e) qed))) (calc rmul (ring (field (mkCompleteOrderedField K complete))) (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (1 + a + (1 + a)) = inv (1 + a + (1 + a)) * (1 + a + (1 + a)) by eq_map (el Group) (el Group) (z. z * (1 + a + (1 + a))) (rmul (ring (field (mkCompleteOrderedField K complete))) r r) (inv (1 + a + (1 + a))) (snd i) = 1 by finv_left K (1 + a + (1 + a)) (fpos_ne_zero K (1 + a + (1 + a)) p))) (square_root_exists (mkCompleteOrderedField K complete) (inv (1 + a + (1 + a))) (fst (finv_pos K (1 + a + (1 + a)) p))))
         (fdouble_pos_here K (1 + a) (one_plus_part K a b h n))))
     (feq_or_ne K a (-1))) ;
 

@@ -114,14 +114,15 @@ Schema int_nonneg_total (x : Int)
 # the laws of PositiveCone as one proposition
 Thm int_cone
     : (PositiveCone intRing (x. (IntNonneg x))) :=
-  (both (Both (ConeOfSums intRing (x. (IntNonneg x))) (ConeOfProducts intRing (x. (IntNonneg x))))
-     (Both (ConePointed intRing (x. (IntNonneg x))) (ConeTotal intRing (x. (IntNonneg x))))
-    (both (ConeOfSums intRing (x. (IntNonneg x))) (ConeOfProducts intRing (x. (IntNonneg x)))
+  proof
+    show
+      (Both (Both (ConeOfSums intRing (x. (IntNonneg x))) (ConeOfProducts intRing (x. (IntNonneg x))))
+         (Both (ConePointed intRing (x. (IntNonneg x))) (ConeTotal intRing (x. (IntNonneg x)))))
+ by (both (ConeOfSums intRing (x. (IntNonneg x))) (ConeOfProducts intRing (x. (IntNonneg x)))
       (fn (x : Int) => (fn (y : Int) => (fn (h : (IntNonneg x)) => (fn (k : (IntNonneg y)) => (int_nonneg_add x y h k)))))
       (fn (x : Int) => (fn (y : Int) => (fn (h : (IntNonneg x)) => (fn (k : (IntNonneg y)) => (int_nonneg_mul x y h k))))))
-    (both (ConePointed intRing (x. (IntNonneg x))) (ConeTotal intRing (x. (IntNonneg x)))
-      (fn (x : Int) => (fn (h : (IntNonneg x)) => (fn (k : (IntNonneg (intNeg x))) => (int_nonneg_pointed x h k))))
-      (fn (x : Int) => (int_nonneg_total x)))) ;
+ and (fn (x : Int) => (fn (h : (IntNonneg x)) => (fn (k : (IntNonneg (intNeg x))) => (int_nonneg_pointed x h k))))
+ and (fn (x : Int) => (int_nonneg_total x)) qed ;
 
 # x <= y for the integers x and y: y - x is not negative.
 # Example: -3 <= 2, as 2 - (-3) = 5.

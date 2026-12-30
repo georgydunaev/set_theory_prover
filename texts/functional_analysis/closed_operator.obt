@@ -242,7 +242,8 @@ Schema shifted_graph_linear (m : ScalingOn Z E) (l : ComplexScaling Z E m) (G(x 
 Schema shifted_graph_closed (complete : SupremumLaw (cf_reals Z)) (m : ScalingOn Z E) (l : ComplexScaling Z E m)
     (G(x : Vec E)(y : Vec E) : prop) (c : KeepsLimits (cf_reals Z) E E (x. y. G x y)) (s : Complex)
     : KeepsLimits (cf_reals Z) E E (x. w. G x ((m s) x -_E w)) :=
-  (fn (u v : NormSequence (cf_reals Z) E) (g : (Forall (n : Nat) -> G (u n) ((m s) (u n) -_E v n))) (x y : Vec E) (h : HasLimit (cf_reals Z) E u x) (k : HasLimit (cf_reals Z) E v y) =>
+  (fn (u v : NormSequence (cf_reals Z) E) (g : (Forall (n : Nat) -> G (u n) ((m s) (u n) -_E v n))) (x y : Vec E)
+     (h : HasLimit (cf_reals Z) E u x) (k : HasLimit (cf_reals Z) E v y) =>
     (c u (fn (n : Nat) => (m s) (u n) -_E v n) g x ((m s) x -_E y) h
       (limit_of_difference (cf_reals Z) E (fn (n : Nat) => (m s) (u n)) v ((m s) x) y
         (limit_of_multiple Z E complete m l s u x h)
@@ -366,14 +367,12 @@ Schema resolvent_factor_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (J :
       (fmul_le (cf_reals Z) (|J z|_E) (C * |z|_E) a (fst i) (b z)))) ;
 
 Schema identity_inverse : IsBoundedInverse (cf_reals Z) E E unmoved unmoved 1 :=
-  (both
-    (InverseMaps (cf_reals Z) E E unmoved unmoved)
-    (Both (0 <= 1) (BoundedBy (cf_reals Z) E E unmoved 1))
-    (both (Forall (w : Vec E) -> w =_E w) (Forall (v : Vec E) -> v =_E v) (fn (w : Vec E) => refl w)
+  proof show (Both (InverseMaps (cf_reals Z) E E unmoved unmoved) (Both (0 <= 1) (BoundedBy (cf_reals Z) E E unmoved 1)))
+ by (both (Forall (w : Vec E) -> w =_E w) (Forall (v : Vec E) -> v =_E v) (fn (w : Vec E) => refl w)
       (fn (v : Vec E) => refl v))
-    (both (0 <= 1) (BoundedBy (cf_reals Z) E E unmoved 1) (fst (fzero_lt_one (cf_reals Z)))
-      (fn (w : Vec E) =>
-        fle_of_eq (cf_reals Z) (|w|_E) (1 * |w|_E) (eq_sym Scalar (1 * |w|_E) (|w|_E) (rone_left Ring (|w|_E)))))) ;
+ and (fst (fzero_lt_one (cf_reals Z)))
+ and (fn (w : Vec E) =>
+        fle_of_eq (cf_reals Z) (|w|_E) (1 * |w|_E) (eq_sym Scalar (1 * |w|_E) (|w|_E) (rone_left Ring (|w|_E)))) qed ;
 
 # If P is the inverse of the factor, then J P is the resolvent at t.
 Schema factored_resolvent (m : ScalingOn Z E) (l : ComplexScaling Z E m) (G(x : Vec E)(y : Vec E) : prop)
@@ -416,17 +415,14 @@ Schema factored_resolvent (m : ScalingOn Z E) (l : ComplexScaling Z E m) (G(x : 
             (calc C * (D * |w|_E) = C * D * |w|_E by algebra)
             (fmul_le (cf_reals Z) (|P w|_E) (D * |w|_E) C (fst (snd q)) ((snd (snd p)) w)))))
     show IsGraphResolvent Z E m (x. y. G x y) t (fn (w : Vec E) => J (P w)) (C * D)
-      by (both
-        (Both (Forall (w : Vec E) -> G (J (P w)) ((m t) (J (P w)) -_E w))
-          (Forall (x y : Vec E) (g : G x y) -> J (P ((m t) x -_E y)) =_E x))
-        (Both (0 <= C * D) (BoundedBy (cf_reals Z) E E (fn (w : Vec E) => J (P w)) (C * D)))
-        (both (Forall (w : Vec E) -> G (J (P w)) ((m t) (J (P w)) -_E w))
+      by (proof show (Both (Both (Forall (w : Vec E) -> G (J (P w)) ((m t) (J (P w)) -_E w))
+          (Forall (x y : Vec E) (g : G x y) -> J (P ((m t) x -_E y)) =_E x)) (Both (0 <= C * D) (BoundedBy (cf_reals Z) E E (fn (w : Vec E) => J (P w)) (C * D))))
+ by (both (Forall (w : Vec E) -> G (J (P w)) ((m t) (J (P w)) -_E w))
           (Forall (x y : Vec E) (g : G x y) -> J (P ((m t) x -_E y)) =_E x)
           r
           r')
-        (both (0 <= C * D) (BoundedBy (cf_reals Z) E E (fn (w : Vec E) => J (P w)) (C * D))
-          (fmul_nonneg (cf_reals Z) C D (fst (snd q)) (fst (snd p)))
-          b))
+ and (fmul_nonneg (cf_reals Z) C D (fst (snd q)) (fst (snd p)))
+ and b qed)
   qed ;
 
 End ;
@@ -537,11 +533,15 @@ Schema graph_resolvent_series (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em
     (G(x : Vec E)(y : Vec E) : prop) (k : IsOperatorGraph Z E m (x. y. G x y)) (s : Complex)
     (J : Fun (cf_reals Z) E E) (C : Scalar) (q : IsGraphResolvent Z E m (x. y. G x y) s J C) (t : Complex)
     (a : Scalar) (i : IsModulus Z (t +_Z (-_Z s)) a) (f : IsFactor (cf_reals Z) (C * a))
-    : (Exists (J' : Fun (cf_reals Z) E E) * Both (IsGraphResolvent Z E m (x. y. G x y) t J' (inv (1 - C * a) * C)) (SeriesConverges Z E m (-_Z (t +_Z (-_Z s))) J J')) :=
+    :
+      (Exists (J' : Fun (cf_reals Z) E E) * Both (IsGraphResolvent Z E m (x. y. G x y) t J' (inv (1 - C * a) * C))
+         (SeriesConverges Z E m (-_Z (t +_Z (-_Z s))) J J')) :=
   proof
     obtain J' where q' : IsGraphResolvent Z E m (x. y. G x y) t J' (inv (1 - C * a) * C)
       by graph_resolvent_near Z E m l em complete B uc (x. y. G x y) k s J C q t a i f
-    show (Exists (J' : Fun (cf_reals Z) E E) * Both (IsGraphResolvent Z E m (x. y. G x y) t J' (inv (1 - C * a) * C)) (SeriesConverges Z E m (-_Z (t +_Z (-_Z s))) J J'))
+    show
+      (Exists (J' : Fun (cf_reals Z) E E) * Both (IsGraphResolvent Z E m (x. y. G x y) t J' (inv (1 - C * a) * C))
+         (SeriesConverges Z E m (-_Z (t +_Z (-_Z s))) J J'))
       with J'
       by q'
       and (solution_series Z E m l em complete s t a i J J'
@@ -560,25 +560,22 @@ Schema graph_resolvent_series (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em
 # For a map T of E into itself, with the graph T x = y, the two notions of a resolvent agree.
 Schema bounded_operator_graph (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (k : IsComplexLinear Z E m E m T)
     : IsOperatorGraph Z E m (x. y. T x =_E y) :=
-  (both (Forall (x y y' : Vec E) (g : T x =_E y) (g' : T x =_E y') -> y =_E y')
-    (Both
+  proof show (Both (Forall (x y y' : Vec E) (g : T x =_E y) (g' : T x =_E y') -> y =_E y') (Both
       (Forall (x x' y y' : Vec E) (g : T x =_E y) (g' : T x' =_E y') -> T (x +_E x') =_E y +_E y')
-      (Forall (c : Complex) (x y : Vec E) (g : T x =_E y) -> T ((m c) x) =_E (m c) y))
-    (fn (x y y' : Vec E) (g : T x =_E y) (g' : T x =_E y') =>
+      (Forall (c : Complex) (x y : Vec E) (g : T x =_E y) -> T ((m c) x) =_E (m c) y)))
+ by (fn (x y y' : Vec E) (g : T x =_E y) (g' : T x =_E y') =>
       (calc y
         =_E T x  by sym g
         =_E y'   by g'))
-    (both (Forall (x x' y y' : Vec E) (g : T x =_E y) (g' : T x' =_E y') -> T (x +_E x') =_E y +_E y')
-      (Forall (c : Complex) (x y : Vec E) (g : T x =_E y) -> T ((m c) x) =_E (m c) y)
-      (fn (x x' y y' : Vec E) (g : T x =_E y) (g' : T x' =_E y') =>
+ and (fn (x x' y y' : Vec E) (g : T x =_E y) (g' : T x' =_E y') =>
         (calc T (x +_E x')
           =_E T x +_E T x'  by (fst k) x x'
           =_E y +_E T x'    by g
           =_E y +_E y'      by g'))
-      (fn (c : Complex) (x y : Vec E) (g : T x =_E y) =>
+ and (fn (c : Complex) (x y : Vec E) (g : T x =_E y) =>
         (calc T ((m c) x)
           =_E (m c) (T x)  by (snd k) c x
-          =_E (m c) y      by g)))) ;
+          =_E (m c) y      by g)) qed ;
 
 Schema graph_of_bounded (m : ScalingOn Z E) (T : Fun (cf_reals Z) E E) (s : Complex) (J : Fun (cf_reals Z) E E)
     (C : Scalar) (q : IsResolventAt Z E m T s J C) : IsGraphResolvent Z E m (x. y. T x =_E y) s J C :=
