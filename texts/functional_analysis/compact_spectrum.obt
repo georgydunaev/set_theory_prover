@@ -38,12 +38,16 @@ Schema multiple_below_share (t q a d : Scalar) (t0 : 0 <= t) (h : a <= d * q) (e
   (fle_eq K (t * a) (t * a) (t * (d * q)) d (refl (t * a)) (calc t * (d * q) = d * (t * q) by algebra = d * 1 by e = d by algebra) (fmul_le K a (d * q) t t0 h)) ;
 End ;
 
-Section (E : InnerProductSpace) (T : Operator E) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 # The vectors have length 1, and each is orthogonal to the later ones.
 # Example: u n = the n-th unit vector of l^2.
 # Counterexample: a sequence with u 3 = u 5.
 abbrevFm IsOrthonormalSequence (u : Sequence E) := Both (Forall (n : Nat) -> sqnorm (u n) =_R 1_R) (Forall (n k : Nat) -> inner (u n) (u (nadd (succ n) k)) =_C 0_C) ;
+End ;
+
+Section (E : InnerProductSpace) (T : Operator E) ;
+open inner_signs E ;
 Schema square_of_eigenvector (r : Real) (x : Vec) (o : sqnorm x =_R 1_R) (e : T x = complex r \Scaling x) : sqnorm (T x) =_R r *_R r :=
   (eq_trans Real (sqnorm (T x)) (sqnorm (complex r \Scaling x)) (r *_R r) (eq_map Vec Real (z. sqnorm z) (T x) (complex r \Scaling x) e)
     (eq_trans Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (r *_R r) (square_real_multiple E r x) (eq_trans Real (r *_R r *_R sqnorm x) (r *_R r *_R 1_R) (r *_R r) (eq_map Real Real (z. r *_R r *_R z) (sqnorm x) 1_R o) (times_one Reals (r *_R r))))) ;
@@ -58,7 +62,7 @@ End ;
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (T : Operator E) ;
 open inner_signs E ;
 # No orthonormal sequence of eigenvectors of a compact operator has eigenvalues that stay away from 0.
-Schema compact_no_large_eigenvalues (sup : SupremumLaw Reals) (c : IsCompactOperator E T) (u : Sequence E) (o : IsOrthonormalSequence E T u) (l : (Pi (n : Nat) -> Real)) (e : (Forall (n : Nat) -> T (u n) = complex (l n) \Scaling u n))
+Schema compact_no_large_eigenvalues (sup : SupremumLaw Reals) (c : IsCompactOperator E T) (u : Sequence E) (o : IsOrthonormalSequence E u) (l : (Pi (n : Nat) -> Real)) (e : (Forall (n : Nat) -> T (u n) = complex (l n) \Scaling u n))
     (r : Real) (r0 : pos E r) (h : (Forall (n : Nat) -> r <=_R l n *_R l n)) : False :=
   proof
     have large : (Forall (n : Nat) -> r <=_R sqnorm (T (u n))) by (fn (n : Nat) => transport Real (z. r <=_R z) (l n *_R l n) (sqnorm (T (u n))) (eq_sym Real (sqnorm (T (u n))) (l n *_R l n) (square_of_eigenvector E T (l n) (u n) ((fst o) n) (e n))) (h n))

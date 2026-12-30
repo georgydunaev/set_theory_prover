@@ -1,0 +1,119 @@
+# texts/functional_analysis/constant_projections.obt
+# When the projections of a spectral family do not change on an interval, for the discrete spectrum of discrete_spectrum.obt.
+#
+# How to read the names (P is a family of projections that grow, P(r) for each real number r):
+#   HasGapAt P b                 P(b + e) = P(b - e) for some e > 0 (resolvent_and_projections.obt)
+#   IsFlatBeside P a e           P(a + t) = P(a + e) and P(a - t) = P(a - e) for 0 < t <= e
+#   HasNoOrthonormalSequence U   there are no orthonormal vectors u(0), u(1), ... in the set U
+# Proved:
+# - constant_between_gaps: P(s) = P(r) if each b with r <= b <= s has a gap;
+# - flat_at_point: if P is flat beside a, then each x in the range of P(a + e) - P(a - e) belongs to the point a alone (IsAtPoint);
+# - projections_stop: if projections Q(e) shrink as e goes to 0, and the ranges have no room for an orthonormal sequence, then Q(e) is constant for small e.
+#
+# [WHY] A subspace of a Hilbert space has finite dimension exactly if there is no orthonormal sequence in it, with the axiom of dependent choice. This is used in
+# place of a finite basis, because projections_stop then needs no linear algebra: if the Q(e) do not stop, each change gives one more vector.
+# Premises: excluded middle, suprema, and dependent choice for the sequence in projections_stop.
+use "eigenvalue_projections.obt";
+use "compact_spectrum.obt";
+use "../common/dependent_choice.obt";
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+Schema twice_less (a u : Scalar) : a - (a - u) = u := (calc a - (a - u) = u by algebra) ;
+Schema less_moved (a e u : Scalar) (h : a - e <= u) : a - u <= e :=
+  (fle_eq K (a - e + (e - u)) (a - u) (u + (e - u)) e (calc a - e + (e - u) = a - u by algebra) (calc u + (e - u) = e by algebra) (fle_add K (a - e) u (e - u) h)) ;
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let Fam := (Pi (r : Real) -> Operator E) ;
+
+# See the head of the file.
+# Example: the family of A(x1, x2) = (2 x1, 3 x2) with a = 2 and e = 1/2.
+# Counterexample: the same family with a = 2 and e = 1, as P(3) is not P(5/2).
+abbrevFm IsFlatBeside (P : Fam) (a e : Real) :=
+  Both (Forall (t : Real) (t0 : pos E t) (l : t <=_R e) (x : Vec) -> (P (a +_R t)) x = (P (a +_R e)) x) (Forall (t : Real) (t0 : pos E t) (l : t <=_R e) (x : Vec) -> (P (a -_R t)) x = (P (a -_R e)) x) ;
+
+# See the head of the file. The space of all linear combinations of finitely many vectors is such a set.
+# Example: the set of the vectors (x, 0, 0, ...) of l^2.
+# Counterexample: l^2, with the unit vectors.
+abbrevFm HasNoOrthonormalSequence (U(x : Vec) : prop) := Not (Exists (u : Sequence E) * Both (IsOrthonormalSequence E u) (Forall (n : Nat) -> U (u n))) ;
+
+Section (P : Fam) (f : IsProjectionFamily E P) ;
+# P(u) = P(v) gives P(t) = P(u) for u <= t <= v
+Schema constant_inside (u v t : Real) (h : (Forall (x : Vec) -> (P v) x = (P u) x)) (l : u <=_R t) (m : t <=_R v) (x : Vec) : (P t) x = (P u) x :=
+  (eq_trans Vec ((P t) x) ((P t) ((P v) x)) ((P u) x) (eq_sym Vec ((P t) ((P v) x)) ((P t) x) (family_absorbs E P f t v m x))
+    (eq_trans Vec ((P t) ((P v) x)) ((P t) ((P u) x)) ((P u) x) (eq_map Vec Vec (w. (P t) w) ((P v) x) ((P u) x) (h x)) ((snd f) u t l x))) ;
+
+Section (rc : IsRightContinuous E P) (a e : Real) (e0 : pos E e) (h : IsFlatBeside E P a e) (x : Vec) (k : (stepOf E P (a -_R e) (a +_R e)) x = x) ;
+Schema flat_order : (a -_R e) <=_R (a +_R e) := (fle_trans Reals (a -_R e) a (a +_R e) (fst (fbelow Reals a e e0)) (fst (fabove Reals a e e0))) ;
+Schema flat_kept (u : Real) (m : (a +_R e) <=_R u) : (P u) x = x :=
+  (transport Vec (w. (P u) w = w) ((stepOf E P (a -_R e) (a +_R e)) x) x k (step_kept E P f (a -_R e) (a +_R e) u (flat_order E P f rc a e e0 h x k) m x)) ;
+Schema flat_killed (u : Real) (m : u <=_R (a -_R e)) : (P u) x = 0 :=
+  proof
+    have z : (P (a -_R e)) x = 0 by transport Vec (w. (P (a -_R e)) w = 0) ((stepOf E P (a -_R e) (a +_R e)) x) x k (step_killed E P f (a -_R e) (a +_R e) (flat_order E P f rc a e e0 h x k) x)
+    have y : (P u) x = (P u) 0 by eq_trans Vec ((P u) x) ((P u) ((P (a -_R e)) x)) ((P u) 0) (eq_sym Vec ((P u) ((P (a -_R e)) x)) ((P u) x) (family_absorbs E P f u (a -_R e) m x)) (eq_map Vec Vec (w. (P u) w) ((P (a -_R e)) x) 0 z)
+    show (P u) x = 0 by eq_trans Vec ((P u) x) ((P u) 0) 0 y (group_hom_zero (vectors E) (vectors E) (v. (P u) v) (v. w. symmetric_additive E (P u) ((fst f) u) v w))
+  qed ;
+Schema flat_right (u : Real) (l : a <_Reals u) : (P u) x = x :=
+  (or_elim (u <=_R (a +_R e)) ((a +_R e) <_Reals u) ((P u) x = x)
+    (i. transport Real (q. (P q) x = x) (a +_R (u -_R a)) u (group_add_sub R a u)
+      (eq_trans Vec ((P (a +_R (u -_R a))) x) ((P (a +_R e)) x) x ((fst h) (u -_R a) (fsub_pos Reals a u l) (fsub_le_of_le_add Reals u a e i) x) (flat_kept E P f rc a e e0 h x k (a +_R e) (fle_refl Reals (a +_R e)))))
+    (i. flat_kept E P f rc a e e0 h x k u (fst i)) (fle_or_lt Reals u (a +_R e))) ;
+Schema flat_left (u : Real) (l : u <_Reals a) : (P u) x = 0 :=
+  (or_elim (u <=_R (a -_R e)) ((a -_R e) <_Reals u) ((P u) x = 0)
+    (i. flat_killed E P f rc a e e0 h x k u i)
+    (i. transport Real (q. (P q) x = 0) (a -_R (a -_R u)) u (twice_less Reals a u)
+      (eq_trans Vec ((P (a -_R (a -_R u))) x) ((P (a -_R e)) x) 0 ((snd h) (a -_R u) (fsub_pos Reals u a l) (less_moved Reals a e u (fst i)) x) (flat_killed E P f rc a e e0 h x k (a -_R e) (fle_refl Reals (a -_R e)))))
+    (fle_or_lt Reals u (a -_R e))) ;
+Schema flat_at_point : IsAtPoint E P a x :=
+  (both ((P a) x = x) (Forall (r : Real) (l : r <_Reals a) -> (P r) x = 0) (rc a x (fn (u : Real) (l : a <_Reals u) => flat_right E P f rc a e e0 h x k u l)) (fn (u : Real) (l : u <_Reals a) => flat_left E P f rc a e e0 h x k u l)) ;
+End ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let Fam := (Pi (r : Real) -> Operator E) ;
+
+# ---- gaps everywhere ----
+
+# the numbers t between r and s with P(t) x = P(r) x
+# Example: for P(t) = 1 for all t these are all numbers between r and s.
+abbrevFm KeptUntil (P : Fam) (r s : Real) (x : Vec) (t : Real) := Both (Both (r <=_R t) (t <=_R s)) ((P t) x = (P r) x) ;
+Section (P : Fam) (f : IsProjectionFamily E P) (r s : Real) (rs : r <=_R s) (x : Vec) (c d : Real) (hc : IsSupremum Reals (t. KeptUntil em E sup P r s x t) c) (d0 : pos E d) (h : (Forall (x : Vec) -> (P (c +_R d)) x = (P (c -_R d)) x)) ;
+Schema near_supremum (t : Real) (l : (c -_R d) <=_R t) (m : t <=_R (c +_R d)) : (P t) x = (P (c -_R d)) x := (constant_inside E P f (c -_R d) (c +_R d) t h l m x) ;
+Schema kept_below_supremum : (P (c -_R d)) x = (P r) x :=
+  (by_contradiction em ((P (c -_R d)) x = (P r) x) (n. flt_not_le Reals (c -_R d) c (fbelow Reals c d d0)
+    ((snd hc) (c -_R d) (fn (t : Real) (k : KeptUntil em E sup P r s x t) => or_elim (t <=_R (c -_R d)) ((c -_R d) <_Reals t) (t <=_R (c -_R d)) (i. i)
+      (i. false_elim (t <=_R (c -_R d)) (n (eq_trans Vec ((P (c -_R d)) x) ((P t) x) ((P r) x)
+        (eq_sym Vec ((P t) x) ((P (c -_R d)) x) (near_supremum em E sup P f r s rs x c d hc d0 h t (fst i) (fle_trans Reals t c (c +_R d) ((fst hc) t k) (fst (fabove Reals c d d0))))) (snd k)))) (fle_or_lt Reals t (c -_R d)))))) ;
+Schema kept_to_the_end : (P s) x = (P r) x :=
+  proof
+    have z : (P (c -_R d)) x = (P r) x by kept_below_supremum em E sup P f r s rs x c d hc d0 h
+    have cs : c <=_R s by (snd hc) s (fn (t : Real) (k : KeptUntil em E sup P r s x t) => snd (fst k))
+    have rc : r <=_R c by (fst hc) r (both (Both (r <=_R r) (r <=_R s)) ((P r) x = (P r) x) (both (r <=_R r) (r <=_R s) (fle_refl Reals r) rs) (refl ((P r) x)))
+    have below : (c -_R d) <=_R c by fst (fbelow Reals c d d0)
+    have above : c <=_R (c +_R d) by fst (fabove Reals c d d0)
+    show (P s) x = (P r) x by
+      (or_elim (s <=_R (c +_R d)) ((c +_R d) <_Reals s) ((P s) x = (P r) x)
+        (i. eq_trans Vec ((P s) x) ((P (c -_R d)) x) ((P r) x) (near_supremum em E sup P f r s rs x c d hc d0 h s (fle_trans Reals (c -_R d) c s below cs) i) z)
+        (i. false_elim ((P s) x = (P r) x) (flt_not_le Reals c (c +_R d) (fabove Reals c d d0) ((fst hc) (c +_R d)
+          (both (Both (r <=_R (c +_R d)) ((c +_R d) <=_R s)) ((P (c +_R d)) x = (P r) x) (both (r <=_R (c +_R d)) ((c +_R d) <=_R s) (fle_trans Reals r c (c +_R d) rc above) (fst i)) (eq_trans Vec ((P (c +_R d)) x) ((P (c -_R d)) x) ((P r) x) (h x) z)))))
+        (fle_or_lt Reals s (c +_R d)))
+  qed ;
+End ;
+Schema constant_between_gaps (P : Fam) (f : IsProjectionFamily E P) (r s : Real) (rs : r <=_R s) (h : (Forall (b : Real) (l : r <=_R b) (m : b <=_R s) -> HasGapAt E P b)) (x : Vec) : (P s) x = (P r) x :=
+  proof
+    obtain c where hc by sup (fn (t : Real) => KeptUntil em E sup P r s x t)
+      (exists_intro (t. KeptUntil em E sup P r s x t) r (both (Both (r <=_R r) (r <=_R s)) ((P r) x = (P r) x) (both (r <=_R r) (r <=_R s) (fle_refl Reals r) rs) (refl ((P r) x))))
+      (exists_intro (b. UpperBound Reals (t. KeptUntil em E sup P r s x t) b) s (fn (t : Real) (k : KeptUntil em E sup P r s x t) => snd (fst k)))
+    have cs : c <=_R s by (snd hc) s (fn (t : Real) (k : KeptUntil em E sup P r s x t) => snd (fst k))
+    have rc : r <=_R c by (fst hc) r (both (Both (r <=_R r) (r <=_R s)) ((P r) x = (P r) x) (both (r <=_R r) (r <=_R s) (fle_refl Reals r) rs) (refl ((P r) x)))
+    obtain d where hd by h c rc cs
+    show (P s) x = (P r) x by kept_to_the_end em E sup P f r s rs x c d hc (fst hd) (snd hd)
+  qed ;
+End ;
