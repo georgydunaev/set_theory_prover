@@ -47,7 +47,9 @@ Schema space_chart_bijection (E : NormedSpace K)
         (point (normSpace K E) (allPoints K E) (fst s) (refl (fst s)))
         s
         (refl (fst s))))) ;
-# the identity as a chart of the space E
+
+# The identity as a chart of the normed space E: its domain and its image are the whole of E.
+# Example: For E = R the chart t of the line; with it, a curve is a map between sets with charts.
 abbrevTerm spaceChart (E : NormedSpace K) : Chart (Vec E) (normSpace K E) :=
   (mkChart (Vec E) (normSpace K E) (allPoints K E) (allPoints K E)
     (fn (s : Part (Vec E) (allPoints K E)) => point (normSpace K E) (allPoints K E) (fst s) (refl (fst s)))
@@ -58,11 +60,18 @@ Schema space_chart_open (E : NormedSpace K) : IsNormOpen K E (codomainOf (spaceC
 
 # ---- curves ----
 
+# The linear map L on K, with values in E, is the derivative of x(gamma) at the time t, for the curve gamma in M and the chart c with the map x. L(1) is
+# the derivative as a vector.
+# Example: gamma(t) = (cos t, sin t) on the circle with the angle as chart: L(r) = r, so the derivative is 1.
 abbrevFm CurveDerivative (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E)) (gamma(t : Scalar) : M)
     (t : Scalar) (L : Fun K (fieldNormed K) E) :=
   (HasDerivativeAt K Scalar (fieldNormed K) (spaceChart irr K (fieldNormed K)) M E c gamma
     (part Scalar (domainOf (spaceChart irr K (fieldNormed K))) t (refl t))
     L) ;
+
+# The curve gamma has a smooth local form at the time t in the chart c: near t it is a smooth map into the coordinates.
+# Example: gamma(t) = (cos t, sin t) on the circle with the angle as chart: the form is r to r.
+# Counterexample: gamma(t) = |t| on R at t = 0.
 abbrevFm CurveForm (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E)) (gamma(t : Scalar) : M)
     (t : Scalar) :=
   (HasLocalForm K Scalar (fieldNormed K)
@@ -74,13 +83,26 @@ abbrevFm CurveForm (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E))
     (reading K M E c)
     gamma
     (part Scalar (domainOf (spaceChart irr K (fieldNormed K))) t (refl t))) ;
+
+# The curve gamma has a smooth local form at the time t in each chart of the atlas around gamma(t).
+# Example: gamma(t) = |t| on R at t = 1.
+# Counterexample: The same curve at t = 0.
 abbrevFm SmoothAtTime (M : Large) (E : NormedSpace K) (A : type) (c(a : A) : Chart M (normSpace K E))
     (gamma(t : Scalar) : M) (t : Scalar) :=
   (Forall (a : A) (k : (domainOf (c a)) (gamma t)) -> CurveForm irr K M E (c a) (t. gamma t) t) ;
+
+# The family w at the point m gives the derivative of the curve gamma at the time t in each chart q around m: L(1) = w(q) for each derivative L of the
+# curve in the chart q.
+# Example: gamma(t) = t on the positive numbers at t = 2, with the charts t and log t: w is 1 and 1/2.
+# Counterexample: w = 1 in both charts.
 abbrevFm HasValues (M : Large) (E : NormedSpace K) (A : type) (c(a : A) : Chart M (normSpace K E)) (m : M)
     (gamma(t : Scalar) : M) (t : Scalar) (w : TangentFamily K M E A c m) :=
   (Forall (q : ChartAt K M E A c m) (L : Fun K (fieldNormed K) E) (l : CurveDerivative irr K M E (c (fst q)) (t. gamma t) t L) ->
     L 1 =_E w q) ;
+
+# w is the velocity of the curve gamma at the time t: gamma(t) = m, and in each chart around m the derivative of gamma at t is w.
+# Example: gamma(t) = (cos t, sin t) on the circle: at every time w is 1 in a chart by the angle.
+# Counterexample: The same w at a point m other than gamma(t).
 abbrevFm IsVelocity (M : Large) (E : NormedSpace K) (A : type) (c(a : A) : Chart M (normSpace K E)) (m : M)
     (gamma(t : Scalar) : M) (t : Scalar) (w : TangentFamily K M E A c m) :=
   Both (Id M (gamma t) m) (HasValues irr K M E A c m (t. gamma t) t w) ;
@@ -292,6 +314,8 @@ open normed_signs K ;
 
 # ---- each tangent vector is a velocity ----
 
+# The linear map t to t u from K to E, for a vector u of E.
+# Example: E = R^2 and u = (1, 2): t to (t, 2 t).
 abbrevTerm lineMap (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E := (fn (t : Scalar) => t u) ;
 Schema line_linear (E : NormedSpace K) (u : Vec E) : IsLinear K (fieldNormed K) E (lineMap K E u) :=
   (both
@@ -305,9 +329,14 @@ Schema line_bounded_linear (E : NormedSpace K) (u : Vec E) : BoundedLinear K (fi
     (Bounded K (fieldNormed K) E (lineMap K E u))
     (line_linear K E u)
     (bounded_on_field K E (lineMap K E u) (line_linear K E u))) ;
-# t |-> b + t u, its derivative and its value at 0
+
+# The map t to b + t u from K to E: the straight line through b with the direction u.
+# Example: E = R^2, b = (1, 0) and u = (0, 1): t to (1, t).
 abbrevTerm straightLine (E : NormedSpace K) (b u : Vec E) : Fun K (fieldNormed K) E :=
   mapSum K (fieldNormed K) E (constantMap K (fieldNormed K) E b) (lineMap K E u) ;
+
+# The derivative of the straight line t to b + t u, as a linear map on K: r to r u. It is written as 0 + r u, as the sum rule gives it.
+# Example: u = (0, 1) in R^2: r to (0, r).
 abbrevTerm straightSlope (E : NormedSpace K) (u : Vec E) : Fun K (fieldNormed K) E :=
   mapSum K (fieldNormed K) E (zeroMap K (fieldNormed K) E) (lineMap K E u) ;
 Schema straight_smooth (E : NormedSpace K) (b u : Vec E) (W : Sets Scalar)
@@ -340,7 +369,9 @@ Schema straight_at_zero (E : NormedSpace K) (b u : Vec E) : (straightLine K E b 
 
 End ;
 
-# y is the point with the coordinates b + t u in the chart c
+# y is the point of M with the coordinates v in the chart c: v lies in the image of c, and y is the value of the inverse at v.
+# Example: The chart of the upper half of the circle by x: the point (0.6, 0.8) has the coordinate 0.6.
+# Counterexample: (0.6, -0.8), which lies outside of the chart domain.
 abbrevFm HasCoordinates (M : (LargeType 0)) (T : TopSpace) (c : (Chart M T)) (v : (pt T)) (y : M) := (Exists (i : ((codomainOf c) v)) * (Id M y (fst ((inverseOf c) (point T (codomainOf c) v i))))) ;
 Schema has_coordinates_once (irr : ProofIrrelevance) (M : (LargeType 0)) (T : TopSpace) (c : (Chart M T)) (v : (pt T)) (i : ((codomainOf c) v)) (y : M) (h : (HasCoordinates M T c v y)) : (Id M y (fst ((inverseOf c) (point T (codomainOf c) v i)))) :=
   (exists_elim (i'. e. (transport ((codomainOf c) v) (r. (Id M y (fst ((inverseOf c) (point T (codomainOf c) v r))))) i' i (((irr ((codomainOf c) v)) i') i) e)) h) ;
@@ -353,7 +384,10 @@ Schema coordinates_of_point (irr : ProofIrrelevance) (M : (LargeType 0)) (T : To
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# the curve in the chart c through the point s, with the direction u; it is given where b + t u lies in the image of the chart
+# The curve f runs in the chart c along the straight line through the coordinates b of the point s with the direction u: for every time t with b + t u
+# in the image of the chart, f(t) is the point with these coordinates. Nothing is said about the other times.
+# Example: The chart of the upper half of the circle by x, s = (0, 1) and u = 1: f(t) = (t, sqrt(1 - t^2)) for t between -1 and 1.
+# Counterexample: f(t) = (sin t, cos t): its coordinate is sin t, not t.
 abbrevFm FollowsLine (M : Large) (E : NormedSpace K) (c : Chart M (normSpace K E)) (s : Part M (domainOf c))
     (u : Vec E) (f : (Pi (t : Scalar) -> M)) :=
   (Forall (t : Scalar) (p : (codomainOf c) ((straightLine K E (fst ((mapOf c) s)) u) t)) ->

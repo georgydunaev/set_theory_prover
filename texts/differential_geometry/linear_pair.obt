@@ -13,8 +13,14 @@ Schema value_along (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K 
   (family_applied K E hE T (snd (fst s)) (curveChange K E B c f) (curve_change_family K E hE W T c f s B h) g sg) ;
 Schema smooth_difference (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (T : (Sets (el (vecs H)))) (o : (IsNormOpen K H T)) (f : (Fun K H E)) (g : (Fun K H E)) (a : (IsSmooth K H E T f)) (b : (IsSmooth K H E T g)) : (IsSmooth K H E T (fn (u : (el (vecs H))) => (nsub K E (f u) (g u)))) :=
   (smooth_same K H E T o (mapSum K H E f (mapAfter K H E E (negativeMap K E) g)) (fn (u : (el (vecs H))) => (nsub K E (f u) (g u))) (fn (x : (el (vecs H))) => (fn (i : (T x)) => (minus_as_sum (vecs E) (f x) (g x)))) (smooth_sum K H E T f (mapAfter K H E E (negativeMap K E) g) a (fn (k : Nat) => (class_linear_after K H E E T k (negativeMap K E) (negative_bounded_linear K E) g (b k))))) ;
+
+# For a fixed vector j, the map x, t, v to GG x t j v. GG x t u v is the derivative of the Christoffel symbols G x u v in the direction t.
+# Example: GG x t u v = -t u v / x^2 on R and j = 2: -2 t v / x^2.
 abbrevTerm middleFixed (K : OrderedField) (E : (NormedSpace K)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (j : (el (vecs E))) : (ConnectionMap K E) :=
   (fn (x : (el (vecs E))) => (fn (t : (el (vecs E))) => (fn (v : (el (vecs E))) => ((((GG x) t) j) v)))) ;
+
+# For a fixed vector j, the map x, u, v to GG x j u v: the derivative of the symbols in the direction j.
+# Example: GG x t u v = -t u v / x^2 on R and j = 2: -2 u v / x^2.
 abbrevTerm firstFixed (K : OrderedField) (E : (NormedSpace K)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (j : (el (vecs E))) : (ConnectionMap K E) :=
   (fn (x : (el (vecs E))) => (fn (u : (el (vecs E))) => (fn (v : (el (vecs E))) => ((((GG x) j) u) v)))) ;
 Schema connection_from_values (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (B : (ConnectionMap K E)) (l : (Forall (a : (el (vecs E))) -> (Forall (x : (el (vecs E))) -> (Forall (i : (W x)) -> (IsLinear K E E (fn (b : (el (vecs E))) => (((B x) a) b))))))) (l' : (Forall (b : (el (vecs E))) -> (Forall (x : (el (vecs E))) -> (Forall (i : (W x)) -> (IsLinear K E E (fn (a : (el (vecs E))) => (((B x) a) b))))))) (s : (Forall (a : (el (vecs E))) -> (Forall (b : (el (vecs E))) -> (IsSmooth K E E W (fn (x : (el (vecs E))) => (((B x) a) b)))))) : (IsConnectionMap K E W B) :=
@@ -30,6 +36,9 @@ Schema first_fixed_map (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (
 
 # ---- the maps w -> R(c', w) c' along a curve ----
 
+# The linear maps of the Jacobi equation along the curve c with the velocity c': at the time u it sends w to R(c', w) c'. The equation says that the
+# second covariant derivative of J is this map at J.
+# Example: A great circle of the unit sphere with speed 1: w to -w for w orthogonal to the circle, so J'' = -J.
 abbrevTerm tidalMaps (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (c : (Path K E)) (c' : (Path K E)) : (TimeMaps K E) :=
   (fn (u : (rel (ring K))) => (fn (w : (el (vecs E))) => (curvatureAt K E G GG (c u) (c' u) w (c' u)))) ;
 Schema with_constant (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (j : (el (vecs E))) : (SmoothIn K E W T c (fn (u : (rel (ring K))) => j)) :=
@@ -52,6 +61,9 @@ Schema tidal_family (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K
 
 # ---- a pair of paths with J' = P + A J, P' = B J + A P ----
 
+# The linear maps of the system J' = P + A J, P' = B J + A P, as one equation for the pair (J, P): at the time u the map (j, p) to (p + A u j, B u j + A
+# u p).
+# Example: E = R, A = 0 and B u j = -j: (j, p) to (p, -j), with the solution (sin u, cos u).
 abbrevTerm systemMaps (K : OrderedField) (E : (NormedSpace K)) (A : (TimeMaps K E)) (B : (TimeMaps K E)) : (TimeMaps K (normedProduct K E E)) :=
   (fn (u : (rel (ring K))) => (fn (z : (PairOf K E E)) => (vpair K E E (gadd (vecs E) (snd z) ((A u) (fst z))) (gadd (vecs E) ((B u) (fst z)) ((A u) (snd z)))))) ;
 Schema after_first_linear (K : OrderedField) (E : (NormedSpace K)) (L : (Fun K E E)) (l : (IsLinear K E E L)) : (IsLinear K (normedProduct K E E) E (fn (z : (PairOf K E E)) => (L (fst z)))) :=
@@ -84,8 +96,16 @@ Schema system_smooth (K : OrderedField) (E : (NormedSpace K)) (T : (Sets (rel (r
   (transport (Path K (normedProduct K E E)) (q. (IsSmooth K (fieldNormed K) (normedProduct K E E) T q)) (fn (u : (rel (ring K))) => (vpair K E E (gadd (vecs E) (snd z) ((A u) (fst z))) (gadd (vecs E) ((B u) (fst z)) ((A u) (snd z))))) (along K (fieldNormed K) (normedProduct K E E) (normedProduct K E E) (systemMaps K E A B) z) (system_path_same K E A B z) (system_rows K E T A B a b z)) ;
 Schema system_family (K : OrderedField) (E : (NormedSpace K)) (T : (Sets (rel (ring K)))) (A : (TimeMaps K E)) (B : (TimeMaps K E)) (a : (SmoothFamily K E T A)) (b : (SmoothFamily K E T B)) : (SmoothFamily K (normedProduct K E E) T (systemMaps K E A B)) :=
   (both (AllLinear K (fieldNormed K) (normedProduct K E E) (normedProduct K E E) T (systemMaps K E A B)) (Forall (v : (el (vecs (normedProduct K E E)))) -> (IsSmooth K (fieldNormed K) (normedProduct K E E) T (along K (fieldNormed K) (normedProduct K E E) (normedProduct K E E) (systemMaps K E A B) v))) (system_linear K E T A B (fst a) (fst b)) (fn (z : (el (vecs (normedProduct K E E)))) => (system_smooth K E T A B a b z))) ;
+
+# The paths J and P solve the system J' = P + A J and P' = B J + A P at each time from a to b.
+# Example: E = R, A = 0 and B u j = -j: J = sin and P = cos.
+# Counterexample: J = cos and P = sin with the same A and B: J' = -sin.
 abbrevFm IsPairSolution (K : OrderedField) (E : (NormedSpace K)) (A : (TimeMaps K E)) (B : (TimeMaps K E)) (J : (Path K E)) (P : (Path K E)) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (Both (HasSlopeAt K E J u (gadd (vecs E) (P u) ((A u) (J u)))) (HasSlopeAt K E P u (gadd (vecs E) ((B u) (J u)) ((A u) (P u)))))))) ;
+
+# All times from a to b lie in the set T.
+# Example: T the numbers above 0, a = 1 and b = 2.
+# Counterexample: The same T with a = 0.
 abbrevFm TimesInside (K : OrderedField) (T : (Sets (rel (ring K)))) (a : (rel (ring K))) (b : (rel (ring K))) :=
   (Forall (u : (rel (ring K))) -> (Forall (i : (fle K a u)) -> (Forall (j : (fle K u b)) -> (T u)))) ;
 Schema later_than (K : OrderedField) (b : (rel (ring K))) (e : (rel (ring K))) (h : (flt K (rzero (ring K)) e)) : (flt K b (radd (ring K) b e)) :=

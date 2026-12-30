@@ -15,14 +15,22 @@ use "geodesics_in_charts.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The point x + s v + r u of E.
+# Example: x = 0, v = (1, 0), u = (0, 1), s = 2 and r = 3 in R^2: the point (2, 3).
 abbrevTerm place (E : NormedSpace K) (x u v : Vec E) (s r : Scalar) : Vec E :=
   (lineThrough K E ((lineThrough K E x v) s) u) r ;
+
+# All points x + s v + r u with s and r between 0 and t lie in W.
+# Example: W the points of R^2 with both coordinates below 2, x = 0, v = (1, 0), u = (0, 1) and t = 1.
+# Counterexample: The same with t = 3.
 abbrevFm InSquare (E : NormedSpace K) (W : Sets (Vec E)) (x u v : Vec E) (t : Scalar) :=
   (Forall (s : Scalar) (s0 : 0 <= s) (s1 : s <= t) (r : Scalar) (r0 : 0 <= r) (r1 : r <= t) ->
     W (place K E x u v s r)) ;
 
 # ---- slopes ----
 
+# The map (v, w) to v - w from E x E to E.
+# Example: (5, 3) goes to 2 for E = R.
 abbrevTerm minusMap (E : NormedSpace K) : Fun K (normedProduct K E E) E :=
   mapDifference K (normedProduct K E E) E (firstMap K E E) (secondMap K E E) ;
 Schema minus_bounded_linear (E : NormedSpace K) (hE : FiniteLike K E)
@@ -93,6 +101,9 @@ Schema small_square (E : NormedSpace K) (x u v : Vec E) (d : Scalar) (d0 : 0 < d
 
 # ---- the mean value theorem, twice ----
 
+# DD y u v differs from DD x u v by less than C/2.
+# Example: E = R, DD x u v = x u v, x = 0, u = v = 1, C = 1 and y = 1/4.
+# Counterexample: The same with y = 1.
 abbrevFm NearValue (E : NormedSpace K) (x u v : Vec E) (DD : ConnectionMap K E) (C : Scalar) (y : Vec E) :=
   |((DD y) u) v -_E ((DD x) u) v|_E < half * C ;
 
@@ -125,10 +136,19 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The path s to f(x + s v + t u) - f(x + s v): the change of f by the step t u, seen along the line in the direction v.
+# Example: f(x) = x^2 on R, x = 0 and u = v = 1: s to 2 s t + t^2.
 abbrevTerm stepPath (E : NormedSpace K) (f : Fun K E E) (x u v : Vec E) (t : Scalar) : Path K E :=
   (fn (s : Scalar) => f (place K E x u v s t) -_E f (place K E x u v s 0)) ;
+
+# The path s to D(x + s v + t u) v - D(x + s v) v. If D = Df, it is the derivative of stepPath.
+# Example: f(x) = x^2 on R with D x v = 2 x v, x = 0 and u = v = 1: it is 2 t for each s.
 abbrevTerm stepSlope (E : NormedSpace K) (D : MapField K E E E) (x u v : Vec E) (t : Scalar) : Path K E :=
   (fn (s : Scalar) => (D (place K E x u v s t)) v -_E (D (place K E x u v s 0)) v) ;
+
+# The mixed difference (f(x + t v + t u) - f(x + t v)) - (f(x + t u) - f(x)). It is about t^2 times the second derivative of f at x in the directions u
+# and v.
+# Example: f(x) = x^2 on R, x = 0 and u = v = 1: it is 2 t^2.
 abbrevTerm mixedStep (E : NormedSpace K) (f : Fun K E E) (x u v : Vec E) (t : Scalar) : Vec E :=
   (stepPath K E f x u v t) t -_E (stepPath K E f x u v t) 0 ;
 Schema step_slope (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (f : Fun K E E)
@@ -157,6 +177,10 @@ Schema step_slope (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (
       (snd ((d1 (place K E x u v s 0)) j))
       v
       (place_slope K E x u v s 0))) ;
+
+# All points x + s v + r u with s and r between 0 and t lie in W, and at them DD differs from DD x u v by less than C/2.
+# Example: E = W = R, DD x u v = x u v, x = 0, u = v = 1, C = 1 and t = 1/5: the points reach up to 2/5.
+# Counterexample: The same with t = 1.
 abbrevFm GoodSquare (E : NormedSpace K) (W : Sets (Vec E)) (DD : ConnectionMap K E) (x u v : Vec E) (C t : Scalar) :=
   InSquare K E (fn (y : Vec E) => Both (W y) (NearValue K E x u v DD C y)) x u v t ;
 Schema time_pos (t : Scalar) (t0 : 0 < t) : 0 < t - 0 :=
@@ -266,8 +290,16 @@ Schema close_values_equal (E : NormedSpace K) (a b : Vec E)
     : a =_E b :=
   ((fn (ca : Or (|a -_E b|_E = 0) (0 < |a -_E b|_E)) => or_elim (|a -_E b|_E = 0) (0 < |a -_E b|_E) (a =_E b) (e. group_sub_zero (vecs E) a b (norm_definite K E (a -_E b) e)) (p. exists_elim (T. t. below_and_above K (T * (T * |a -_E b|_E)) (T * (T * (half * |a -_E b|_E))) (fle_eq K (T * (T * |a -_E b|_E)) (T * (T * |a -_E b|_E)) (half * (half * |a -_E b|_E) * T * T + half * (half * |a -_E b|_E) * T * T) (T * (T * (half * |a -_E b|_E))) (refl (T * (T * |a -_E b|_E))) (quarters K T (|a -_E b|_E)) (snd t)) (fmul_lt_left K (T * (half * |a -_E b|_E)) (T * |a -_E b|_E) T (fst t) (fmul_lt_left K (half * |a -_E b|_E) (|a -_E b|_E) T (fst t) (fhalf_less K (|a -_E b|_E) p))) (a =_E b)) ((h (half * (half * |a -_E b|_E))) (fhalf_of_pos K (half * |a -_E b|_E) (fhalf_of_pos K (|a -_E b|_E) p)))) ca)
     (fzero_or_pos K (|a -_E b|_E) (norm_nonneg K E (a -_E b)))) ;
+
+# For all u and v, the map x to DD x u v is continuous on W.
+# Example: DD x u v = x u v on R.
+# Counterexample: E = R, DD x u v = u v for x > 0 and 0 for the other x, with W = R.
 abbrevFm SecondContinuous (E : NormedSpace K) (W : Sets (Vec E)) (DD : ConnectionMap K E) :=
   (Forall (u v : Vec E) -> ContinuousOn K E E W (fn (y : Vec E) => ((DD y) u) v)) ;
+
+# In the ball around x with the radius d, all points lie in W and DD differs from DD x u v by less than C/2.
+# Example: E = W = R, DD x u v = x u v, x = 0, u = v = 1, C = 1 and d = 1/2.
+# Counterexample: The same with d = 1.
 abbrevFm BallNearValue (E : NormedSpace K) (W : Sets (Vec E)) (DD : ConnectionMap K E) (x u v : Vec E)
     (C d : Scalar) :=
   (Forall (y : Vec E) (n : (normBall K E x d) y) -> Both (W y) (NearValue K E x u v DD C y)) ;

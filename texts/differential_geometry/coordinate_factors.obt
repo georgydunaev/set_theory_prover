@@ -17,9 +17,14 @@ use "segment_field.obt";
 
 # ---- the factors near q ----
 
+# The map x to x - q.
+# Example: q = 1 on R: 3 goes to 2.
 abbrevTerm shiftMap (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) : (Fun K E E) := (fn (x : (el (vecs E))) => (nsub K E x q)) ;
 Schema shift_class (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) (W : (Sets (el (vecs E)))) (k : Nat) : (IsC K E E W k (shiftMap K E q)) :=
   (class_sum K E E W k (identityMap K E) (constantMap K E E (gneg (vecs E) q)) (class_linear K E E W k (identityMap K E) (identity_bounded_linear K E)) (class_constant K E E W k (gneg (vecs E) q))) ;
+
+# The map x to the state ((x - q, q), 0): the segment from q to x, with the sum 0.
+# Example: E = R and q = 1: 3 goes to ((2, 1), 0).
 abbrevTerm startAt (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) : (Fun K E (normedProduct K (normedProduct K E E) E)) :=
   (pairMap K E (normedProduct K E E) E (pairMap K E E E (shiftMap K E q) (constantMap K E E q)) (constantMap K E E (gzero (vecs E)))) ;
 Schema start_value (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) (x : (el (vecs E))) : (Id (el (vecs (normedProduct K (normedProduct K E E) E))) ((startAt K E q) x) (startState K E (nsub K E x q) q)) :=
@@ -28,6 +33,10 @@ Schema start_class (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) 
   (class_pair K E (normedProduct K E E) E W k (pairMap K E E E (shiftMap K E q) (constantMap K E E q)) (constantMap K E E (gzero (vecs E))) (class_pair K E E E W k (shiftMap K E q) (constantMap K E E q) (shift_class K E q W k) (class_constant K E E W k q)) (class_constant K E E W k (gzero (vecs E)))) ;
 Schema start_continuous (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E))) : (IsContinuousMap K E (normedProduct K (normedProduct K E E) E) (startAt K E q)) :=
   (fn (a : (el (vecs E))) => (((class_continuous K E (normedProduct K (normedProduct K E E) E) (fn (x : (el (vecs E))) => (Id (el (vecs E)) x x)) 0 (startAt K E q) (start_class K E q (fn (x : (el (vecs E))) => (Id (el (vecs E)) x x)) 0)) a) (refl a))) ;
+
+# The points x for which the segment from q to x lies in W, said by the run of segmentField.
+# Example: W a disc around q: all of W.
+# Counterexample: W the plane without 0 and q = (1, 0): x = (-1, 0) is not in it.
 abbrevTerm FactorSet (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (G : (Fun K E E)) (q : (el (vecs E))) : (Sets (el (vecs E))) :=
   (fn (x : (el (vecs E))) => ((EndStates K E W G) ((startAt K E q) x))) ;
 Schema factor_set_open (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (Fun K E E)) (sG : (IsSmooth K E E W G)) (uc : (AllUniqueChoice K)) (q : (el (vecs E))) : (IsNormOpen K E (FactorSet K E W G q)) :=
@@ -36,6 +45,9 @@ Schema start_at_center (K : OrderedField) (E : (NormedSpace K)) (q : (el (vecs E
   (eq_trans (el (vecs (normedProduct K (normedProduct K E E) E))) ((startAt K E q) q) (startState K E (nsub K E q q) q) (startState K E (gzero (vecs E)) q) (start_value K E q q) (eq_map (el (vecs E)) (el (vecs (normedProduct K (normedProduct K E E) E))) (z. (startState K E z q)) (nsub K E q q) (gzero (vecs E)) (group_neg_right (vecs E) q))) ;
 Schema center_in_factor_set (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (G : (Fun K E E)) (q : (el (vecs E))) (m : (W q)) : ((FactorSet K E W G q) q) :=
   (transport (el (vecs (normedProduct K (normedProduct K E E) E))) (p. ((EndStates K E W G) p)) (startState K E (gzero (vecs E)) q) ((startAt K E q) q) (eq_sym (el (vecs (normedProduct K (normedProduct K E E) E))) ((startAt K E q) q) (startState K E (gzero (vecs E)) q) (start_at_center K E q)) (exists_intro (r. (SegmentRun K E W G (startState K E (gzero (vecs E)) q) r)) ((centerPath K E G q) (rone (ring K))) (center_runs K E W G q m))) ;
+
+# The map x to the last part of g((x - q, q), 0). If g sends each state to the end of its run, this is the mean of G on the segment from q to x.
+# Example: E = R, G(w) = 2 w and q = 1: x + 1.
 abbrevTerm factorMap (K : OrderedField) (E : (NormedSpace K)) (g : (Fun K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E))) (q : (el (vecs E))) : (Fun K E E) :=
   (mapAfter K E (normedProduct K (normedProduct K E E) E) E (secondMap K (normedProduct K E E) E) (mapAfter K E (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) g (startAt K E q))) ;
 Schema factor_map_smooth (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (Fun K E E)) (sG : (IsSmooth K E E W G)) (uc : (AllUniqueChoice K)) (g : (Fun K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E))) (sg : (IsSmooth K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) (EndStates K E W G) g)) (q : (el (vecs E))) : (IsSmooth K E E (FactorSet K E W G q) (factorMap K E g q)) :=
@@ -49,8 +61,16 @@ Schema factor_value (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K
 
 # ---- Lemma 1.4.9 ----
 
+# For x in U: f(x) = f(q) + sum_i (x_i - q_i) Y_i(x), where the Y_i are the coordinates of the map Y.
+# Example: f(x) = x^2 on R with q = 1: Y(x) = x + 1.
+# Counterexample: The same f with Y = 2, the derivative at q: it holds at x = 1 only.
 abbrevFm FactorsOn (K : OrderedField) (n : Nat) (f : (Fun K (normedPower K n) (fieldNormed K))) (q : (el (vecs (normedPower K n)))) (U : (Sets (el (vecs (normedPower K n))))) (Y : (Fun K (normedPower K n) (normedPower K n))) :=
   (Forall (x : (el (vecs (normedPower K n)))) -> (Forall (m : (U x)) -> (Id (rel (ring K)) (f x) (radd (ring K) (f q) (dotOf K n (nsub K (normedPower K n) x q) (coordinateList K n (Y x))))))) ;
+
+# On an open set around q there is a smooth map Y with f(x) = f(q) + sum_i (x_i - q_i) Y_i(x), and the vector Y(q) gives the linear map D: sum_i z_i
+# Y_i(q) = D z. For smooth f this holds with the derivative D of f at q (Lemma 1.4.9).
+# Example: f(x) = x^2 on R, q = 1 and D z = 2 z, with Y(x) = x + 1.
+# Counterexample: f(x) = |x| on R with q = 0.
 abbrevFm FactorsNear (K : OrderedField) (n : Nat) (f : (Fun K (normedPower K n) (fieldNormed K))) (q : (el (vecs (normedPower K n)))) (D : (Fun K (normedPower K n) (fieldNormed K))) :=
   (Exists (U : (Sets (el (vecs (normedPower K n))))) * (Both (Both (IsNormOpen K (normedPower K n) U) (U q)) (Exists (Y : (Fun K (normedPower K n) (normedPower K n))) * (Both (IsSmooth K (normedPower K n) (normedPower K n) U Y) (Both (FactorsOn K n f q U Y) (Forall (z : (el (vecs (normedPower K n)))) -> (Id (rel (ring K)) (dotOf K n z (coordinateList K n (Y q))) (D z)))))))) ;
 Schema gradient_dots (K : OrderedField) (n : Nat) (W : (Sets (el (vecs (normedPower K n))))) (f : (Fun K (normedPower K n) (fieldNormed K))) (D : (MapField K (normedPower K n) (normedPower K n) (fieldNormed K))) (d : (IsDerivativeField K (normedPower K n) (fieldNormed K) W f D)) (z : (el (vecs (normedPower K n)))) (y : (el (vecs (normedPower K n)))) (i : (W y)) : (Id (rel (ring K)) ((dotWith K n z) ((gradientOf K n D) y)) ((D y) z)) :=

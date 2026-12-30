@@ -26,6 +26,8 @@ open normed_signs K ;
 
 # ---- (x, v) |-> (x, cv) slows the geodesic field down ----
 
+# The map (x, v) to (x, c v): the same place with c times the velocity.
+# Example: E = R and c = 2: (1, 3) goes to (1, 6).
 abbrevTerm slowerVelocity (c : Scalar) : Fun K (normedProduct K E E) (normedProduct K E E) :=
   (pairMap K (normedProduct K E E) E E (firstMap K E E)
     (mapAfter K (normedProduct K E E) E E (homothety K E c) (secondMap K E E))) ;
@@ -122,13 +124,29 @@ Schema spray_slows (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (s : I
 
 # ---- the domain and the map ----
 
+# The geodesic with the start p and the velocity v lasts until the time 1, stays in W, and arrives with the state q, a pair of a place and a velocity.
+# Example: E = R, A(x, v) = -v^2/x on the numbers above 0, p = 1 and v = 3/2: q = (2, 3/4).
+# Counterexample: The same with v = -1: the geodesic sqrt(1 - 2 t) ends at the time 1/2.
 abbrevFm Lands (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p v : Vec E) (q : PairOf K E E) :=
   Runs K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 (vpair K E E p v) q ;
+
+# The pairs (p, v) whose geodesic lasts until the time 1 and stays in W.
+# Example: A(x, v) = -v^2/x on the numbers above 0: the pairs with v > -p/2.
+# Counterexample: (1, -1) for this A.
 abbrevTerm FlowSet (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) : Sets (PairOf K E E) :=
   (fn (z : PairOf K E E) =>
     (Exists (q : PairOf K E E) * Runs K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 1 z q)) ;
+
+# The velocities v at the point p whose geodesic lasts until the time 1: the domain of the exponential map at p.
+# Example: E = W and A = 0: all of E.
+# Counterexample: A(x, v) = -v^2/x on the numbers above 0 and p = 1: only the v > -1/2.
 abbrevTerm ExpSet (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p : Vec E) : Sets (Vec E) :=
   (fn (v : Vec E) => (Exists (q : PairOf K E E) * Lands K E W A p v q)) ;
+
+# e is the exponential map at the point p: for each velocity v whose geodesic lasts until the time 1, e(v) is the point that it reaches then. Nothing is
+# said about the other v.
+# Example: A = 0 on R^n: e(v) = p + v. For A(x, v) = -v^2/x on the numbers above 0 and p = 1: sqrt(1 + 2 v).
+# Counterexample: e(v) = 1 + v for the second A and p = 1.
 abbrevFm IsExpMap (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p : Vec E) (e : Fun K E E) :=
   (Forall (v : Vec E) (m : (ExpSet K E W A p) v) ->
     (Exists (u : Vec E) * Lands K E W A p v (vpair K E E (e v) u))) ;
@@ -214,6 +232,8 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# The map v to the first part of g(p, v), for a map g of pairs. If g sends each state to the one at the time 1, it is the exponential map at p.
+# Example: g(p, v) = (p + v, v) on R: v to p + v.
 abbrevTerm endPlace (g : Fun K (normedProduct K E E) (normedProduct K E E)) (p : Vec E) : Fun K E E :=
   (fn (v : Vec E) => fst (g (vpair K E E p v))) ;
 Schema start_pairs_apply (hE : FiniteLike K E) : AlwaysApplies K (normedProduct K E E) :=
@@ -248,6 +268,9 @@ Schema end_place_lands (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E)
     : IsExpMap K E W A p (endPlace K E g p) :=
   (fn (v : Vec E) (m : (ExpSet K E W A p) v) =>
     lands_somewhere K E W A p v (g (vpair K E E p v)) ((e (vpair K E E p v)) m)) ;
+
+# e is the exponential map at p, and it is smooth on its domain ExpSet.
+# Example: A(x, v) = -v^2/x on the numbers above 0 and p = 1: e(v) = sqrt(1 + 2 v) for v > -1/2.
 abbrevFm IsSmoothExpMap (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p : Vec E) (e : Fun K E E) :=
   Both (IsExpMap K E W A p e) (IsSmooth K E E (ExpSet K E W A p) e) ;
 
@@ -489,6 +512,10 @@ open normed_signs K ;
 
 # ---- normal coordinates ----
 
+# The exponential map e at p has a smooth inverse near the vector 0. Its values are the normal coordinates at p, up to the choice of a basis of the
+# tangent space.
+# Example: A(x, v) = -v^2/x on the numbers above 0, p = 1 and e(v) = sqrt(1 + 2 v): the inverse is x to (x^2 - 1)/2.
+# Counterexample: A constant map e, which is no exponential map unless E = 0.
 abbrevFm HasNormalCoordinates (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (p : Vec E) (e : Fun K E E) :=
   (Exists (D : MapField K E E E) * HasSmoothLocalInverse K E E (ExpSet K E W A p) 0_E e D) ;
 

@@ -6,8 +6,13 @@ use "field_derivative.obt";
 
 # ---- a map f from H to F as the map (x, y) -> (0, f x) of the product to itself ----
 
+# The map (x, y) to (0, f(x)) of H x F to itself, for a map f from H to F. The theorem of Schwarz for maps of a space to itself applies to it.
+# Example: f(x) = x^2 on R: (3, 5) goes to (0, 9).
 abbrevTerm liftedMap (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K H F)) : (Fun K (normedProduct K H F) (normedProduct K H F)) :=
   (fn (z : (PairOf K H F)) => (vpair K H F (gzero (vecs H)) (f (fst z)))) ;
+
+# The derivative of the lifted map: at the place (x, y) the map (u, v) to (0, D x u), where D is the derivative of f.
+# Example: D x u = 2 x u: at (3, 5) the map (u, v) to (0, 6 u).
 abbrevTerm liftedField (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (D : (MapField K H H F)) : (MapField K (normedProduct K H F) (normedProduct K H F) (normedProduct K H F)) :=
   (fn (z : (PairOf K H F)) => (fn (y : (PairOf K H F)) => (vpair K H F (gzero (vecs H)) ((D (fst z)) (fst y))))) ;
 Schema lifted_map_same (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (f : (Fun K H F)) : (Id (Fun K (normedProduct K H F) (normedProduct K H F)) (mapAfter K (normedProduct K H F) F (normedProduct K H F) (onSecondSlot K H F) (mapAfter K (normedProduct K H F) H F f (firstMap K H F))) (liftedMap K H F f)) :=
@@ -28,6 +33,10 @@ Schema lifted_derivative (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSp
   (transport (MapField K (normedProduct K H F) (normedProduct K H F) (normedProduct K H F)) (z. (IsDerivativeField K (normedProduct K H F) (normedProduct K H F) (cylinder K H F W) (liftedMap K H F f) z)) (fn (z : (PairOf K H F)) => (fn (y : (PairOf K H F)) => ((onSecondSlot K H F) ((D (fst z)) (fst y))))) (liftedField K H F D) (lifted_as_slot K H F D) (derivative_between K (normedProduct K H F) H F (normedProduct K H F) (firstMap K H F) (onSecondSlot K H F) (first_bounded_linear K H F) (second_slot_bounded K H F hF) (cylinder K H F W) W (fn (z : (el (vecs (normedProduct K H F)))) => (fn (i : ((cylinder K H F W) z)) => i)) f D d)) ;
 Schema lifted_class (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (hH : (FiniteLike K H)) (hF : (FiniteLike K F)) (W : (Sets (el (vecs H)))) (o : (IsNormOpen K H W)) (k : Nat) (f : (Fun K H F)) (c : (IsC K H F W k f)) : (IsC K (normedProduct K H F) (normedProduct K H F) (cylinder K H F W) k (liftedMap K H F f)) :=
   (class_of_same_map K (normedProduct K H F) (normedProduct K H F) (cylinder K H F W) k (mapAfter K (normedProduct K H F) F (normedProduct K H F) (onSecondSlot K H F) (mapAfter K (normedProduct K H F) H F f (firstMap K H F))) (liftedMap K H F f) (lifted_map_same K H F f) (class_linear_after K (normedProduct K H F) F (normedProduct K H F) (cylinder K H F W) k (onSecondSlot K H F) (second_slot_bounded K H F hF) (mapAfter K (normedProduct K H F) H F f (firstMap K H F)) (class_compose K (normedProduct K H F) H F (cylinder K H F W) W (((((snd (snd hH)) (normedProduct K H F)) F) (cylinder K H F W)) (cylinder_open K H F W o)) k f (firstMap K H F) (fn (z : (el (vecs (normedProduct K H F)))) => (fn (i : ((cylinder K H F W) z)) => i)) c (class_linear K (normedProduct K H F) H (cylinder K H F W) k (firstMap K H F) (first_bounded_linear K H F))))) ;
+
+# The second derivative of the lifted map: at the place (x, y), for the pairs (u, v) and (u', v'), the pair (0, DD x u u'), where DD is the second
+# derivative of f.
+# Example: DD x u u' = 2 u u' (for f = x^2): (0, 2 u u').
 abbrevTerm liftedSecond (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H F)))) : (ConnectionMap K (normedProduct K H F)) :=
   (fn (z : (PairOf K H F)) => (fn (u : (PairOf K H F)) => (fn (y : (PairOf K H F)) => (vpair K H F (gzero (vecs H)) (((DD (fst z)) (fst u)) (fst y)))))) ;
 Schema lifted_along (K : OrderedField) (H : (NormedSpace K)) (F : (NormedSpace K)) (D : (MapField K H H F)) (v : (PairOf K H F)) : (Id (Fun K (normedProduct K H F) (normedProduct K H F)) (liftedMap K H F (along K H H F D (fst v))) (along K (normedProduct K H F) (normedProduct K H F) (normedProduct K H F) (liftedField K H F D) v)) :=

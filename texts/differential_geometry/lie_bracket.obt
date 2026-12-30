@@ -25,6 +25,9 @@ open normed_signs K ;
 
 # ---- the algebra ----
 
+# The Lie bracket [X, Y] of the vector fields X and Y with the derivatives A and B: at x the vector B x (X x) - A x (Y x), the derivative of Y in the
+# direction X minus that of X in the direction Y.
+# Example: X = 1 and Y = x on R: [X, Y] = 1. The coordinate fields (1, 0) and (0, 1) of R^2 have the bracket 0.
 abbrevTerm bracketOf (E : NormedSpace K) (X : Fun K E E) (A : MapField K E E E) (Y : Fun K E E)
     (B : MapField K E E E) : Fun K E E := (fn (x : Vec E) => (B x) (X x) -_E (A x) (Y x)) ;
 
@@ -63,7 +66,9 @@ Schema same_minus (E : NormedSpace K) (a b b' : Vec E) (e : b =_E b') : a -_E b 
   eq_map (Vec E) (Vec E) (z. a -_E z) b b' e ;
 Schema field_linear (E F : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E F) (A : MapField K E E F)
     (a : IsDerivativeField K E F W X A) (x : Vec E) (i : W x) : IsLinear K E F (A x) := fst (fst ((a x) i)) ;
-# the field Y + Z has the derivative B + C
+
+# The derivative of the field Y + Z, if Y has the derivative B and Z has C: at x the map B x + C x.
+# Example: Y = x and Z = x^2 on R: at x the map u to u + 2 x u.
 abbrevTerm derivativeSum (E : NormedSpace K) (B C : MapField K E E E) : MapField K E E E :=
   (fn (x : Vec E) => mapSum K E E (B x) (C x)) ;
 Schema bracket_adds (E : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E E) (A : MapField K E E E)
@@ -76,7 +81,10 @@ Schema bracket_adds (E : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E E) (A : 
           (((fst (field_linear K E E W X A a x i)) (Y x)) (Z x)))
     =_E (bracketOf K E X A Y B) x +_E (bracketOf K E X A Z C) x
         by split_difference (vecs E) ((B x) (X x)) ((C x) (X x)) ((A x) (Y x)) ((A x) (Z x)) ;
-# the field r Y has the derivative u -> (S u) Y + r (B u), if S is the derivative of r (times_derivative)
+
+# The derivative of the field r Y, for a function r with the derivative S and a field Y with the derivative B: at x the map u to (S x u) Y(x) + r(x) (B
+# x u).
+# Example: r = x and Y = x^2 on R: at x the map u to u x^2 + x (2 x u) = 3 x^2 u.
 abbrevTerm derivativeProduct (E : NormedSpace K) (r : Fun K E (fieldNormed K)) (S : MapField K E E (fieldNormed K))
     (Y : Fun K E E) (B : MapField K E E E) : MapField K E E E :=
   (fn (x : Vec E) => timesDerivative K E E r Y x (S x) (B x)) ;
@@ -115,6 +123,9 @@ Schema bracket_product (E : NormedSpace K) (W : Sets (Vec E)) (X : Fun K E E) (A
 
 # ---- connections ----
 
+# The covariant derivative of the field Y with the derivative B in the direction of the field X: at x the vector B x (X x) + G x (X x) (Y x), for the
+# Christoffel symbols G.
+# Example: X = Y = 1 and G x v w = v w / x on the numbers above 0: 1/x, although Y is constant in this chart.
 abbrevTerm covariant (E : NormedSpace K) (G : ConnectionMap K E) (X Y : Fun K E E) (B : MapField K E E E)
     : Fun K E E := (fn (x : Vec E) => (B x) (X x) +_E ((G x) (X x)) (Y x)) ;
 
@@ -185,7 +196,9 @@ Schema bracket_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E
 
 # ---- the action on functions ----
 
-# the derivative of X f, where (X f)(x) = D x (X x)
+# The derivative of the map X f, where (X f)(x) = D x (X x) is the derivative of f in the direction of the field X. D and DD are the first two
+# derivatives of f, and A is that of X. At x it is u to DD x u (X x) + D x (A x u).
+# Example: f = x^2 and X = x on R: X f = 2 x^2, and the derivative is u to 4 x u.
 abbrevTerm actionField (E F : NormedSpace K) (D : MapField K E E F) (DD : (Pi (x u : Vec E) -> Fun K E F))
     (X : Fun K E E) (A : MapField K E E E) : MapField K E E F :=
   (fn (x u : Vec E) => ((DD x) u) (X x) +_F (D x) ((A x) u)) ;
@@ -284,6 +297,8 @@ open normed_signs K ;
 
 # ---- the Jacobi identity ----
 
+# The derivative of the bracket [X, Y]: at x the derivative of B(X) minus that of A(Y). A, B are the first and AA, BB the second derivatives of X and Y.
+# Example: X = 1 and Y = x^2 on R: [X, Y] = 2 x, and the derivative is u to 2 u.
 abbrevTerm bracketField (E : NormedSpace K) (X : Fun K E E) (A : MapField K E E E) (AA : ConnectionMap K E)
     (Y : Fun K E E) (B : MapField K E E E) (BB : ConnectionMap K E) : MapField K E E E :=
   (fn (x : Vec E) => mapDifference K E E ((actionField K E E B BB X A) x) ((actionField K E E A AA Y B) x)) ;
@@ -323,7 +338,9 @@ Schema bracket_derivative (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (V
     (action_derivative K E E hE W o Y B BB tY X A (fst (fst (snd tX))) x i)
     (action_derivative K E E hE W o X A AA tX Y B (fst (fst (snd tY))) x i)
     (action_bounded K E hE W o X A AA tX Y B BB tY x i)) ;
-# [X, [Y, Z]] at x: L is the derivative of [Y, Z]
+
+# The field [X, [Y, Z]], for three fields with their derivatives. It is a term of the Jacobi identity.
+# Example: X = x^2, Y = 1 and Z = x on R: [Y, Z] = 1 and [X, [Y, Z]] = -2 x.
 abbrevTerm doubleBracket (E : NormedSpace K) (X : Fun K E E) (A : MapField K E E E) (Y : Fun K E E)
     (B : MapField K E E E) (BB : ConnectionMap K E) (Z : Fun K E E) (C : MapField K E E E) (CC : ConnectionMap K E)
     : Fun K E E := bracketOf K E X A (bracketOf K E Y B Z C) (bracketField K E Y B BB Z C CC) ;
@@ -431,8 +448,15 @@ open normed_signs K ;
 
 # ---- smooth maps and changes of charts ----
 
+# At the point x, the map h with the derivative D carries the field X to the field X': X'(h(x)) = D x (X x).
+# Example: h(x) = x^2, X = x and X' = 2 y on R: both sides are 2 x^2.
+# Counterexample: The same h with X = 1 and X' = 1: at x = 1 the right side is 2.
 abbrevFm RelatedAt (E F : NormedSpace K) (h : Fun K E F) (D : MapField K E E F) (X : Fun K E E) (X' : Fun K F F)
     (x : Vec E) := X' (h x) =_F (D x) (X x) ;
+
+# The map h carries the field X to the field X' at each point of W.
+# Example: h(x) = x^2, X = x and X' = 2 y on R.
+# Counterexample: h(x) = x^2, X = 1 on W = R: no X' is possible, because the points 1 and -1 would need the values 2 and -2 at y = 1.
 abbrevFm RelatedOn (E F : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E F) (D : MapField K E E F) (X : Fun K E E)
     (X' : Fun K F F) := (Forall (x : Vec E) (i : W x) -> RelatedAt K E F h D X X' x) ;
 Schema related_derivative (E F : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)

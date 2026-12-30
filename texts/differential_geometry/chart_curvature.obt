@@ -25,19 +25,38 @@ open normed_signs K ;
 
 # ---- the derivative of the symbols ----
 
+# The map x to G x u v, for the Christoffel symbols G and fixed vectors u and v.
+# Example: G x u v = u v / x with u = v = 1: 1/x.
 abbrevTerm symbolValue (E : NormedSpace K) (G : ConnectionMap K E) (u v : Vec E) : Fun K E E :=
   (fn (x : Vec E) => ((G x) u) v) ;
+
+# The family x, t to GG x t u v, for fixed u and v: the derivative of the map x to G x u v in the direction t.
+# Example: GG x t u v = -t u v / x^2 with u = v = 1: at x the map t to -t/x^2.
 abbrevTerm symbolField (E : NormedSpace K) (GG : (Pi (x t u v : Vec E) -> Vec E)) (u v : Vec E) : MapField K E E E :=
   (fn (x t : Vec E) => (((GG x) t) u) v) ;
+
+# The map x to GG x t u v, for fixed vectors t, u and v.
+# Example: GG x t u v = -t u v / x^2 with t = u = v = 1: -1/x^2.
 abbrevTerm symbolSecond (E : NormedSpace K) (GG : (Pi (x t u v : Vec E) -> Vec E)) (t u v : Vec E) : Fun K E E :=
   atVector K E E (symbolField K E GG u v) t ;
+
+# GG is the derivative of the Christoffel symbols G on W, and is smooth: for all u and v, GG x t u v is the derivative of x to G x u v in the direction
+# t.
+# Example: G x u v = u v / x and GG x t u v = -t u v / x^2 on the numbers above 0.
+# Counterexample: The same G with GG = 0.
 abbrevFm IsSymbolDerivative (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E)
     (GG : (Pi (x t u v : Vec E) -> Vec E)) :=
   (Both
     (Forall (u v : Vec E) -> IsDerivativeField K E E W (symbolValue K E G u v) (symbolField K E GG u v))
     (Forall (t u v : Vec E) -> IsSmooth K E E W (symbolSecond K E GG t u v))) ;
+
+# For each pair (x, u) the linear map v to G x u v.
+# Example: G x u v = u v / x at the pair (2, 1): v to v/2.
 abbrevTerm symbolsAtPair (E : NormedSpace K) (G : ConnectionMap K E) : MapField K (normedProduct K E E) E E :=
   (fn (p : PairOf K E E) => (G (fst p)) (snd p)) ;
+
+# The Christoffel symbols as one map of three variables: ((x, u), v) to G x u v.
+# Example: G x u v = u v / x on R: (2, 1, 6) goes to 3.
 abbrevTerm totalSymbols (E : NormedSpace K) (G : ConnectionMap K E)
     : Fun K (normedProduct K (normedProduct K E E) E) E :=
   evaluated K (normedProduct K E E) E E (symbolsAtPair K E G) ;
@@ -68,6 +87,9 @@ Schema total_symbols_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets 
       (symbolsAtPair K E G)
       (pair_symbols_linear K E W G h)
       (fn (w : Vec E) => pair_symbols_class K E hE W o G h w k))) ;
+
+# The derivative of the symbols, taken from the derivative M of the map ((x, u), v) to G x u v: M at ((x, u), v) in the direction ((t, 0), 0).
+# Example: G x u v = u v / x: -t u v / x^2.
 abbrevTerm symbolsFrom (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) E)
     : (Pi (x t u v : Vec E) -> Vec E) :=
@@ -78,6 +100,9 @@ abbrevTerm symbolsFrom (E : NormedSpace K)
 Schema symbols_at_place (E : NormedSpace K) (G : ConnectionMap K E) (u v : Vec E)
     : Id (Fun K E E) (mapAfter K E (normedProduct K (normedProduct K E E) E) E (totalSymbols K E G) (formPlace K E u v)) (symbolValue K E G u v) :=
   refl (symbolValue K E G u v) ;
+
+# For fixed u and v, the family of the maps t to M ((x, u), v) ((t, 0), 0), written as a composition of maps.
+# Example: G x u v = u v / x with u = v = 1: at x the map t to -t/x^2.
 abbrevTerm symbolFieldInTotal (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) E)
     (u v : Vec E) : MapField K E E E :=
@@ -126,6 +151,9 @@ Schema symbols_have_field (E : NormedSpace K) (W : Sets (Vec E)) (G : Connection
       (symbol_field_moved K E M u v)
       (symbol_field_same K E M u v))
     (symbol_place_field K E W G M m u v)) ;
+
+# For fixed t, u and v, the map x to M ((x, u), v) ((t, 0), 0), written as a composition of maps. So its smoothness follows from that of M.
+# Example: G x u v = u v / x with t = u = v = 1: -1/x^2.
 abbrevTerm symbolInTotal (E : NormedSpace K)
     (M : MapField K (normedProduct K (normedProduct K E E) E) (normedProduct K (normedProduct K E E) E) E)
     (t u v : Vec E) : Fun K E E :=
@@ -204,6 +232,10 @@ Schema symbols_field_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets 
            m
            k)
           ((placeMoves K E) t))))) ;
+
+# The Christoffel symbols G have a smooth derivative on W.
+# Example: G x u v = u v / x on the numbers above 0.
+# Counterexample: G x u v = |x| u v on W = R.
 abbrevFm SymbolsHaveDerivative (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) :=
   (Exists (GG : (Pi (x t u v : Vec E) -> Vec E)) * IsSymbolDerivative K E W G GG) ;
 Schema symbol_derivative_is (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E)
@@ -319,6 +351,8 @@ Schema symbol_change_linear_last (E : NormedSpace K) (W : Sets (Vec E)) (o : IsN
 
 # ---- the derivative of a covariant derivative ----
 
+# For a field Y the family of the linear maps v to G x (Y x) v, one for each point x.
+# Example: G x u v = u v / x and Y = x on R: at each x the map v to v.
 abbrevTerm symbolsAlong (E : NormedSpace K) (G : ConnectionMap K E) (Y : Fun K E E) : MapField K E E E :=
   (fn (x : Vec E) => (G x) (Y x)) ;
 Schema symbols_along_class (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -365,6 +399,10 @@ Schema symbol_part_derivative (E : NormedSpace K) (hE : FiniteLike K E) (W : Set
       x
       (Z x)
       i)) ;
+
+# The derivative of the covariant derivative of Z in the direction of the field Y. B is the derivative of Y, C and CC are the first two derivatives of
+# Z, and GG is that of the symbols G.
+# Example: G = 0, Y = 1 and Z = x^3 on R: the covariant derivative is 3 x^2, and its derivative is u to 6 x u.
 abbrevTerm covariantField (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (Y : Fun K E E) (B : MapField K E E E) (Z : Fun K E E) (C : MapField K E E E) (CC : ConnectionMap K E)
     : MapField K E E E :=
@@ -387,12 +425,22 @@ Schema covariant_derivative_of (E : NormedSpace K) (hE : FiniteLike K E) (W : Se
 
 # ---- Definition 3.1.1 and Lemma 3.1.2 ----
 
+# The covariant derivative of the field Z at the point x in the direction of the vector u: C x u + G x u (Z x), where C is the derivative of Z.
+# Example: G x u v = u v / x and Z = x on the numbers above 0: 2 u.
 abbrevTerm covariantAt (E : NormedSpace K) (G : ConnectionMap K E) (Z : Fun K E E) (C : MapField K E E E)
     (x u : Vec E) : Vec E := (C x) u +_E ((G x) u) (Z x) ;
+
+# s is the second covariant derivative of the field Z at x in the directions of the vector u and the field Y (Definition 3.1.1): the covariant
+# derivative of the field nabla_Y Z in the direction u, minus that of Z in the direction nabla_u Y.
+# Example: G = 0, Y = x and Z = x^3 on R: nabla_Y Z = 3 x^3, and 9 x^2 u - 3 x^2 u = 6 x^2 u, which is Z''(x) u Y(x).
 abbrevFm SecondCovariantIs (E : NormedSpace K) (G : ConnectionMap K E) (Y : Fun K E E) (B : MapField K E E E)
     (Z : Fun K E E) (C : MapField K E E E) (x u s : Vec E) :=
   (Forall (L : Fun K E E) (l : IsDerivative K E E (covariant K E G Y Z C) x L) ->
     L u +_E ((G x) u) ((covariant K E G Y Z C) x) -_E covariantAt K E G Z C x ((B x) u +_E ((G x) u) (Y x)) =_E s) ;
+
+# The second covariant derivative of Z at x in the directions u and v, written with the vector z = Z x, the derivatives C and CC of Z, the symbols G and
+# their derivative GG. It uses of the field Y only the vector v = Y x.
+# Example: G = 0: it is CC x u v, for Z = x^3 on R the number 6 x u v.
 abbrevTerm secondCovariantValue (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (C : MapField K E E E) (CC : ConnectionMap K E) (x u v z : Vec E) : Vec E :=
   ((CC x) u) v +_E (((GG x) u) v) z +_E (((G x) v) ((C x) u) +_E ((G x) u) ((C x) v +_E ((G x) v) z)) -_E ((C x) (((G x) u) v) +_E ((G x) (((G x) u) v)) z) ;
@@ -447,6 +495,9 @@ Schema second_covariant (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec
 
 # ---- Definition 3.1.5 and Lemma 3.1.4 ----
 
+# The curvature tensor R(u, v) w at the point x in the chart: dG(u)(v, w) + G(u, G(v, w)) - dG(v)(u, w) - G(v, G(u, w)), where G are the Christoffel
+# symbols and GG x t u v is their derivative dG in the direction t.
+# Example: The unit sphere: g(v, w) u - g(u, w) v. For E = R it is 0, because it changes its sign with u and v.
 abbrevTerm curvatureAt (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (x u v w : Vec E) : Vec E :=
   (((GG x) u) v) w +_E ((G x) u) (((G x) v) w) -_E ((((GG x) v) u) w +_E ((G x) v) (((G x) u) w)) ;
@@ -465,6 +516,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The second covariant derivative (secondCovariantValue) with the bracket G(u, C v + G(v, z)) written out as a sum.
+# Example: G = 0: CC x u v.
 abbrevTerm spreadSecond (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (C : MapField K E E E) (CC : ConnectionMap K E) (x u v z : Vec E) : Vec E :=
   ((CC x) u) v +_E (((GG x) u) v) z +_E (((G x) v) ((C x) u) +_E (((G x) u) ((C x) v) +_E ((G x) u) (((G x) v) z))) -_E ((C x) (((G x) u) v) +_E ((G x) (((G x) u) v)) z) ;
@@ -477,6 +530,10 @@ Schema second_spread (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K
     (((G x) u) ((C x) v +_E ((G x) v) z))
     (((G x) u) ((C x) v) +_E ((G x) u) (((G x) v) z))
     (((fst ((((fst (fst h)) u) x) i)) ((C x) v)) (((G x) v) z))) ;
+
+# The second covariant derivative in the directions v and u, with its terms in another order and with the symmetries CC x u v = CC x v u and G x u v = G
+# x v u used. Its difference from spreadSecond is the curvature.
+# Example: G = 0: CC x u v, so the difference is 0.
 abbrevTerm crossedSecond (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (C : MapField K E E E) (CC : ConnectionMap K E) (x u v z : Vec E) : Vec E :=
   ((CC x) u) v +_E (((GG x) v) u) z +_E (((G x) u) ((C x) v) +_E (((G x) v) ((C x) u) +_E ((G x) v) (((G x) u) z))) -_E ((C x) (((G x) u) v) +_E ((G x) (((G x) u) v)) z) ;
@@ -586,6 +643,8 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The map t to a(t) + b(t) - (c(t) + d(t)), for four maps of E.
+# Example: a = t, b = 2 t, c = t and d = t on R: t to t.
 abbrevTerm fourMaps (E : NormedSpace K) (a b c d : Fun K E E) : Fun K E E :=
   (fn (t : Vec E) => a t +_E b t -_E (c t +_E d t)) ;
 Schema same_four (E : NormedSpace K) (a a' b b' c c' d d' : Vec E) (p : a =_E a') (q : b =_E b') (r : c =_E c')
@@ -739,8 +798,14 @@ Schema curvature_bianchi (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen 
 
 # ---- Proposition 3.1.7 (3) and (5) ----
 
+# The function x to g x (G x u w) z, for fixed vectors u, w and z. It is one of the two terms of the metric rule.
+# Example: g x v w = x^2 v w and G x v w = v w / x on R with u = w = z = 1: x.
 abbrevTerm firstSlot (E : NormedSpace K) (G : ConnectionMap K E) (g : (Pi (x u w : Vec E) -> Scalar))
     (u w z : Vec E) : Fun K E (fieldNormed K) := (fn (x : Vec E) => ((g x) (((G x) u) w)) z) ;
+
+# The derivative of the function x to g x (G x u w) z in the direction t, by the metric rule: g(G(t, G(u, w)), z) + g(G(u, w), G(t, z)) + g(dG(t)(u, w),
+# z).
+# Example: g x v w = x^2 v w and G x v w = v w / x on R with u = w = z = 1: t + t - t = t.
 abbrevTerm firstSlotChange (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (g : (Pi (x u w : Vec E) -> Scalar)) (x u w z : Vec E) : Fun K E (fieldNormed K) :=
   (fn (t : Vec E) =>

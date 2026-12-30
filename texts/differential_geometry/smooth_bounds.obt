@@ -17,12 +17,19 @@ use "chart_change_transport.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# c is a smooth curve in W at the times in T: W and T are open, c and c' are smooth on T, and c(u) lies in W for u in T. That c' is the derivative of c
+# is not part of it.
+# Example: c(u) = 1/u and c'(u) = -1/u^2, with W and T the numbers above 0.
+# Counterexample: c(u) = |u| on T = R.
 abbrevFm SmoothIn (E : NormedSpace K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E) :=
   (Both
     (Both (IsNormOpen K E W) (IsNormOpen K (fieldNormed K) T))
     (Both
       (Both (IsSmooth K (fieldNormed K) E T c) (IsSmooth K (fieldNormed K) E T c'))
       (Forall (u : Scalar) (i : T u) -> W (c u)))) ;
+
+# The linear map G(c(u))(c'(u), .) at each time u. For G = DDh it is the derivative of u to Dh(c(u)).
+# Example: E = R, G x v w = v w (the second derivative of x^2/2) and c(u) = e^u: the map w to e^u w.
 abbrevTerm curveChange (E : NormedSpace K) (G : ConnectionMap K E) (c c' : Path K E) : TimeMaps K E :=
   (fn (u : Scalar) => (G (c u)) (c' u)) ;
 Schema connection_value_class (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -93,10 +100,16 @@ Schema along_curve_family (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (V
 
 # ---- a smooth change of charts moves with a bound ----
 
+# M and M' are smooth families of linear maps on the times T, and M' is the derivative of M: for each vector v, u to M u v has the derivative M' u v.
+# Example: E = R, M u v = u^2 v and M' u v = 2 u v on T = R.
+# Counterexample: M u v = |u| v on T = R.
 abbrevFm SmoothChange (E : NormedSpace K) (T : Sets Scalar) (M M' : TimeMaps K E) :=
   (Both
     (Both (SmoothFamily K E T M) (SmoothFamily K E T M'))
     (Forall (u : Scalar) (i : T u) (v : Vec E) -> HasSlopeAt K E (fn (u : Scalar) => (M u) v) u ((M' u) v))) ;
+
+# The linear map M t - M s - (t - s) M' s: the error, if M is replaced by its derivative at s.
+# Example: E = R, M u v = u^2 v and M' u v = 2 u v: the map v to (t - s)^2 v.
 abbrevTerm changeError (E : NormedSpace K) (M M' : TimeMaps K E) (s t : Scalar) : Fun K E E :=
   mapDifference K E E (mapDifference K E E (M t) (M s)) (mapAfter K E E E (homothety K E (t - s)) (M' s)) ;
 Schema multiple_of_linear (E : NormedSpace K) (d : Scalar) (L : Fun K E E) (l : IsLinear K E E L)
@@ -128,6 +141,10 @@ Schema velocity_rate (d Q n : Scalar) : d * (Q * d) * n = d * (Q * n * d + 0) :=
   calc d * (Q * d) * n = d * (Q * n * d + 0) by algebra ;
 Schema unit_rate (d Q : Scalar) : d * (Q * d + 0) = d * (Q * d) * 1 :=
   calc d * (Q * d + 0) = d * (Q * d) * 1 by algebra ;
+
+# At each time u in S and for each vector v, the path u to M u v has the derivative M' u v.
+# Example: M u v = u^2 v and M' u v = 2 u v on R.
+# Counterexample: M' u v = u v with the same M.
 abbrevFm SlopesOn (E : NormedSpace K) (S : Sets Scalar) (M M' : TimeMaps K E) :=
   (Forall (u : Scalar) (i : S u) (v : Vec E) -> HasSlopeAt K E (fn (u : Scalar) => (M u) v) u ((M' u) v)) ;
 Schema unit_speed (E : NormedSpace K) (M' : TimeMaps K E) (a b L N : Scalar) (m : TameBetween K E M' a b L N)
@@ -196,6 +213,10 @@ Schema third_of_three (x y z : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) : z <= x + (y
     (calc 0 + (0 + z) = z by algebra)
     (refl (x + (y + z)))
     (fle_add_both K 0 x (0 + z) (y + z) x0 (fle_add_both K 0 y z z y0 (fle_refl K z)))) ;
+
+# M' is the velocity of the maps M from a to b, and both have some bound P >= 0 there.
+# Example: E = R, M u v = e^u v = M' u v from 0 to 1, with P = e.
+# Counterexample: M u v = v/u and M' u v = -v/u^2 on the times from 0 to 1, with any values at 0.
 abbrevFm MovesBounded (E : NormedSpace K) (M M' : TimeMaps K E) (a b : Scalar) :=
   (Exists (P : Scalar) * Both (0 <= P) (MovesAlong K E M M' a b P)) ;
 
@@ -232,21 +253,48 @@ open normed_signs K ;
 
 # ---- a smooth curve through charts ----
 
+# The times in T at which the curve is in the chart i.
+# Example: The curve (cos u, sin u), T = R and the chart of the circle by the angle: the times that are no multiples of 2 pi.
 abbrevTerm timesIn (T : Sets Scalar) (I : type) (D : (Pi (i : I) (u : Scalar) -> prop)) (i : I) : Sets Scalar :=
   (fn (u : Scalar) => Both (T u) ((D i) u)) ;
+
+# The times in T at which the curve is in the chart i and in the chart j.
+# Example: The curve (cos u, sin u), T = R and the charts by the angle without (1, 0) and without (-1, 0): the times that are no multiples of pi.
 abbrevTerm timesInBoth (T : Sets Scalar) (I : type) (D : (Pi (i : I) (u : Scalar) -> prop)) (i j : I)
     : Sets Scalar := (fn (u : Scalar) => Both ((timesIn K T I D i) u) ((timesIn K T I D j) u)) ;
+
+# At the times in S, M carries the equation V' = A V to W' = A' W: M' u v + M u (A u v) = A' u (M u v) for each v.
+# Example: E = R, M u v = e^(-u) v, M' = -M, A = 0 and A' u w = -w.
+# Counterexample: The same M with A = A' = 0.
 abbrevFm LawOn (E : NormedSpace K) (S : Sets Scalar) (M M' A A' : TimeMaps K E) :=
   (Forall (u : Scalar) (i : S u) (v : Vec E) -> (M' u) v +_E (M u) ((A u) v) =_E (A' u) ((M u) v)) ;
+
+# M is a smooth family of linear maps on S that carries the equation with A to that with A': it has a derivative M' that is smooth too and satisfies
+# LawOn.
+# Example: E = R, M u v = e^(-u) v, A = 0 and A' u w = -w.
+# Counterexample: M u v = |u| v on S = R.
 abbrevFm SmoothlyChanged (E : NormedSpace K) (S : Sets Scalar) (M A A' : TimeMaps K E) :=
   (Exists (M' : TimeMaps K E) * Both (SmoothChange K E S M M') (LawOn K E S M M' A A')) ;
+
+# For each chart i, the times in T at which the curve is in the chart i are an open set, and the maps A i of the equation are smooth there.
+# Example: A smooth curve on a surface in R^3 with the Levi-Civita connection.
+# Counterexample: The curve |u| on R in one chart, with G x v w = v w: c' jumps at 0, and so does A.
 abbrevFm PiecesSmooth (E : NormedSpace K) (I : type) (T : Sets Scalar) (D : (Pi (i : I) (u : Scalar) -> prop))
     (A : (Pi (i : I) -> TimeMaps K E)) :=
   (Forall (i : I) ->
     Both (IsNormOpen K (fieldNormed K) (timesIn K T I D i)) (SmoothFamily K E (timesIn K T I D i) (A i))) ;
+
+# For all charts i and j, the change L i j along the curve is a smooth family at the times at which the curve is in both charts, and carries the
+# equation of i to that of j.
+# Example: The curve e^u in the positive numbers with the charts t and log t: v to e^(-u) v, with the equations V' = 0 and V' = -V.
+# Counterexample: The same changes with the equation V' = 0 in both charts.
 abbrevFm ChangesSmooth (E : NormedSpace K) (I : type) (T : Sets Scalar) (D : (Pi (i : I) (u : Scalar) -> prop))
     (A : (Pi (i : I) -> TimeMaps K E)) (L : (Pi (i j : I) -> TimeMaps K E)) :=
   (Forall (i j : I) -> SmoothlyChanged K E (timesInBoth K T I D i j) ((L i) j) (A i) (A j)) ;
+
+# At each time u in T the curve is in some chart.
+# Example: The curve (cos u, sin u) with the charts of the circle by the angle without (1, 0) and without (-1, 0).
+# Counterexample: The first of these charts alone, with T = R.
 abbrevFm AlwaysInChart (I : type) (T : Sets Scalar) (D : (Pi (i : I) (u : Scalar) -> prop)) :=
   (Forall (u : Scalar) (h : T u) -> (Exists (i : I) * (D i) u)) ;
 Schema charts_near_smooth (E : NormedSpace K) (I : type) (T : Sets Scalar) (D : (Pi (i : I) (u : Scalar) -> prop))

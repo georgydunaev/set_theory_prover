@@ -17,6 +17,9 @@ Schema metric_rules (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vec
   (both (Forall (w : (el (vecs E))) -> (IsLinear K E (fieldNormed K) (fn (u : (el (vecs E))) => (((g x) u) w)))) (Forall (u : (el (vecs E))) -> (Forall (w : (el (vecs E))) -> (Id (rel (ring K)) (((g x) u) w) (((g x) w) u)))) (fn (w : (el (vecs E))) => (metric_linear_left K E W g m x i w)) (fn (u : (el (vecs E))) => (fn (w : (el (vecs E))) => (metric_symmetric K E W g m x i u w)))) ;
 Schema metric_decides (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (x : (el (vecs E))) (i : (W x)) : (FormDecides K E (g x)) :=
   (((snd (snd m)) x) i) ;
+
+# The curvature tensor at the point x of the chart, as a map of three vectors: u, v, w to R(u, v) w.
+# Example: A point of the unit sphere: g(v, w) u - g(u, w) v.
 abbrevTerm tensorAt (K : OrderedField) (E : (NormedSpace K)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (x : (el (vecs E))) : (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (el (vecs E))))) :=
   (fn (u : (el (vecs E))) => (fn (v : (el (vecs E))) => (fn (w : (el (vecs E))) => (curvatureAt K E G GG x u v w)))) ;
 Schema tensor_linear (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (x : (el (vecs E))) (i : (W x)) : (LinearSlots K E (tensorAt K E G GG x)) :=
@@ -30,8 +33,13 @@ Schema tensor_rules (em : ExcludedMiddle) (K : OrderedField) (complete : (Suprem
 
 # ---- Definitions 3.3.1 and 3.3.7 ----
 
+# The Ricci curvature ric(u, v) at the point x of the chart, for the Christoffel symbols G with the derivative GG, computed with the frame e, w.
+# Example: The unit sphere of dimension n: (n - 1) g(u, v). For R^n it is 0.
 abbrevTerm ricciAt (K : OrderedField) (E : (NormedSpace K)) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (x : (el (vecs E))) (u : (el (vecs E))) (v : (el (vecs E))) : (rel (ring K)) :=
   (ricciOf K E m e w (tensorAt K E G GG x) u v) ;
+
+# The scalar curvature at the point x of the chart. T x turns functionals into vectors with the metric at x.
+# Example: n (n - 1) / r^2 for the sphere of dimension n and radius r.
 abbrevTerm scalarAt (K : OrderedField) (E : (NormedSpace K)) (T : (Pi (x : (el (vecs E))) -> (Pi (f : (Fun K E (fieldNormed K))) -> (el (vecs E))))) (m : Nat) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (G : (ConnectionMap K E)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (x : (el (vecs E))) : (rel (ring K)) :=
   (scalarOf K E (T x) m e w (tensorAt K E G GG x)) ;
 Schema raises_turns (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (T : (Pi (x : (el (vecs E))) -> (Pi (f : (Fun K E (fieldNormed K))) -> (el (vecs E))))) (t : (RaisesAt K E W g T)) (x : (el (vecs E))) (i : (W x)) : (TurnsForms K E (g x) (T x)) :=
@@ -85,6 +93,9 @@ Schema ricci_symmetric_on_power (em : ExcludedMiddle) (K : OrderedField) (comple
 
 Schema equal_two_coordinates (K : OrderedField) (E : (NormedSpace K)) (e : (Pi (i : Nat) -> (el (vecs E)))) (w : (Pi (i : Nat) -> (Fun K E (fieldNormed K)))) (f : (IsFrame K E (succ (succ 0)) e w)) (x : (el (vecs E))) (y : (el (vecs E))) (a : (Id (rel (ring K)) ((w (succ 0)) x) ((w (succ 0)) y))) (b : (Id (rel (ring K)) ((w 0) x) ((w 0) y))) : (Id (el (vecs E)) x y) :=
   (eq_trans (el (vecs E)) x (frameSum K E (succ (succ 0)) e w x) y ((snd f) x) (eq_trans (el (vecs E)) (frameSum K E (succ (succ 0)) e w x) (gadd (vecs E) (gadd (vecs E) (gzero (vecs E)) (scaled E ((w (succ 0)) y) (e (succ 0)))) (scaled E ((w 0) y) (e 0))) y (eq_map2 (rel (ring K)) (rel (ring K)) (el (vecs E)) (p. q. (gadd (vecs E) (gadd (vecs E) (gzero (vecs E)) (scaled E p (e (succ 0)))) (scaled E q (e 0)))) ((w (succ 0)) x) ((w (succ 0)) y) ((w 0) x) ((w 0) y) a b) (eq_sym (el (vecs E)) y (gadd (vecs E) (gadd (vecs E) (gzero (vecs E)) (scaled E ((w (succ 0)) y) (e (succ 0)))) (scaled E ((w 0) y) (e 0))) ((snd f) y)))) ;
+
+# The number a d - b c: the determinant of the matrix with the rows (a, b) and (c, d).
+# Example: The rows (1, 2) and (3, 4): -2.
 abbrevTerm crossOf (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (c : (rel (ring K))) (d : (rel (ring K))) : (rel (ring K)) :=
   (rsub (ring K) (rmul (ring K) a d) (rmul (ring K) b c)) ;
 Schema solve_two (K : OrderedField) (a : (rel (ring K))) (b : (rel (ring K))) (c : (rel (ring K))) (d : (rel (ring K))) (p : (rel (ring K))) (q : (rel (ring K))) (n : (Not (Id (rel (ring K)) (crossOf K a b c d) (rzero (ring K))))) : (Id (rel (ring K)) (radd (ring K) (rmul (ring K) (rmul (ring K) (crossOf K p q c d) (finv K (crossOf K a b c d))) a) (rmul (ring K) (rmul (ring K) (crossOf K a b p q) (finv K (crossOf K a b c d))) c)) p) :=

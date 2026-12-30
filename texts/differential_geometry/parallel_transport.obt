@@ -27,6 +27,10 @@ use "geodesic.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# On the set W of points of E, the connection G has bounds with the constant M: G x v w is linear in v and in w, |G x v w| <= M |v| |w|, and |G x v w -
+# G y v w| <= M |x - y| |v| |w|.
+# Example: E = R, W the numbers above 1, G x v w = v w / x and M = 1.
+# Counterexample: The same G on the numbers above 0: 1/x has no bound there.
 abbrevFm ConnectionWithin (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (M : Scalar) :=
   (Both
     (Forall (x : Vec E) (i : W x) ->
@@ -37,11 +41,20 @@ abbrevFm ConnectionWithin (E : NormedSpace K) (W : Sets (Vec E)) (G : Connection
         (Forall (v w : Vec E) -> |((G x) v) w|_E <= M * |v|_E * |w|_E)))
     (Forall (x y : Vec E) (i : W x) (j : W y) (v w : Vec E) ->
       |((G x) v) w -_E ((G y) v) w|_E <= M * |x -_E y|_E * |v|_E * |w|_E)) ;
+
+# On the times from a to b the curve c lies in W and |c'| <= R, and c and c' are Lipschitz with the constants R and P. That c' is the derivative of c is
+# not part of it.
+# Example: c(t) = (cos t, sin t) in the plane, with W = E, R = 1 and P = 1.
+# Counterexample: c(t) = sqrt(t) and c'(t) = 1/(2 sqrt(t)) from 0 to 1: c' has no bound.
 abbrevFm CurveWithin (E : NormedSpace K) (c c' : Path K E) (a b : Scalar) (W : Sets (Vec E)) (R P : Scalar) :=
   (Both
     (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> Both (W (c u)) (|c' u|_E <= R))
     (Forall (s t : Scalar) (i : a <= s) (j : s <= b) (i' : a <= t) (j' : t <= b) ->
       Both (|c t -_E c s|_E <= R * |t - s|) (|c' t -_E c' s|_E <= P * |t - s|))) ;
+
+# The linear maps of the equation of parallel fields: at the time t it sends w to -G(c(t))(c'(t), w). A field V along the curve c is parallel if V'(t)
+# is the value of this map at V(t).
+# Example: E = R, G x v w = v w / x and c(t) = e^t: the map is w to -w, and the parallel fields are V(t) = k e^(-t).
 abbrevTerm alongCurve (E : NormedSpace K) (G : ConnectionMap K E) (c c' : Path K E) : TimeMaps K E :=
   (fn (u : Scalar) (w : Vec E) => -_E ((G (c u)) (c' u)) w) ;
 Schema neg_scaled_vector (E : NormedSpace K) (r : Scalar) (x : Vec E) : -_E (r x) =_E r (-_E x) :=
@@ -204,6 +217,10 @@ Schema step_size (E : NormedSpace K) (V Z : Path K E) (a b C : Scalar) (h : HasV
         (norm_sub_flip K E (V t -_E V s) ((t - s) \Scaling_E Z s))
         (refl ((t - s) * (C * (t - s) + 0)))
         (((((h s) t) i) j) l)))) ;
+
+# The number r + C l. It bounds the rate of change over a time of length l: r is the rate at the start, and C the constant of the error, which is of
+# second order in the time.
+# Example: l = 1, C = 2 and r = 3 give 5.
 abbrevTerm stepRate (l C r : Scalar) : Scalar := r + (C * l + 0) ;
 Schema step_rate (l C : Scalar) (C0 : 0 <= C) (r d : Scalar) (d0 : 0 <= d) (dl : d <= l)
     : d * r + d * (C * d + 0) <= stepRate K l C r * d :=
@@ -213,6 +230,10 @@ Schema step_rate (l C : Scalar) (C0 : 0 <= C) (r d : Scalar) (d0 : 0 <= d) (dl :
     (fmul_le K (r + (C * d + 0)) (r + (C * l + 0)) d d0
       (fle_add_both K r r (C * d + 0) (C * l + 0) (fle_refl K r)
         (fle_add_both K (C * d) (C * l) 0 0 (fmul_le K d l C C0 dl) (fle_refl K 0))))) ;
+
+# The number n + (L n + C l) l: a bound for the size of a solution of a linear equation after a time of length l, where n bounds its size at the start,
+# L the maps of the equation, and C is the constant of the error.
+# Example: l = 1, C = 2, L = 3 and n = 1 give 6.
 abbrevTerm sizeBound (l C L n : Scalar) : Scalar := n + stepRate K l C (L * n) * l ;
 Schema within_more (E : NormedSpace K) (X Z : Path K E) (a b R C : Scalar) (h : PathWithin K E X Z a b R C)
     (R' : Scalar) (r : R <= R') (C' : Scalar) (c : C <= C') : PathWithin K E X Z a b R' C' :=
@@ -254,10 +275,21 @@ Schema transported_within (E : NormedSpace K) (A : TimeMaps K E) (a b : Scalar) 
 
 # ---- the metric along the curve ----
 
+# On the set W, the metric g has the bound D: g x v w is linear in v and in w, and |g x v w| <= D |v| |w|.
+# Example: E = R, g x v w = x^2 v w, W the numbers between 0 and 2, and D = 4.
+# Counterexample: The same g on W = R.
 abbrevFm MetricWithin (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (D : Scalar) :=
   (Forall (x : Vec E) (i : W x) -> Both (IsPairing K E E (g x)) (PairingBelow K E E (g x) D)) ;
+
+# The number g x (G x u v) w + g x v (G x u w). For a metric connection it is the derivative of g x v w in x, in the direction u.
+# Example: E = R, g x v w = x^2 v w and G x v w = v w / x: it is 2 x u v w.
 abbrevTerm metricChange (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (x u v w : Vec E) : Scalar := ((g x) (((G x) u) v)) w + ((g x) v) (((G x) u) w) ;
+
+# The connection G fits the metric g on W: g y v w - g x v w differs from metricChange, in the direction y - x, by at most J |y - x|^2 |v| |w|. So
+# metricChange is the derivative of g, with an error of second order.
+# Example: E = R, g x v w = x^2 v w, G x v w = v w / x and J = 1: the difference is (y - x)^2 v w.
+# Counterexample: The same g with G = 0: the difference is about 2 x (y - x) v w, of first order.
 abbrevFm MetricFits (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) (J : Scalar) :=
   (Forall (x y : Vec E) (i : W x) (j : W y) (v w : Vec E) ->
@@ -345,11 +377,21 @@ Schema change_below (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G 
     : |metricChange K E g G x u v w| <= (D * (M * e) + D * (M * e)) * |v|_E * |w|_E :=
   ((fn (e0 : 0 <= e) => (fn (n : (Pi (z : Vec E) -> |((G x) u) z|_E <= M * e * |z|_E)) => (fn (n0 : (Pi (z : Vec E) -> 0 <= M * e * |z|_E)) => fle_eq K (|metricChange K E g G x u v w|) (|metricChange K E g G x u v w|) (D * (M * e * |v|_E) * |w|_E + D * |v|_E * (M * e * |w|_E)) ((D * (M * e) + D * (M * e)) * |v|_E * |w|_E) (refl (|metricChange K E g G x u v w|)) (change_sum K D M e (|v|_E) (|w|_E)) (abs_sum K (((g x) (((G x) u) v)) w) (((g x) v) (((G x) u) w)) (D * (M * e * |v|_E) * |w|_E) (D * |v|_E * (M * e * |w|_E)) (pairing_near K E E (g x) D D0 (snd ((h x) i)) (((G x) u) v) w (M * e * |v|_E) (n0 v) (|w|_E) (n v) (fle_refl K (|w|_E))) (pairing_near K E E (g x) D D0 (snd ((h x) i)) v (((G x) u) w) (|v|_E) (norm_nonneg K E v) (M * e * |w|_E) (fle_refl K (|v|_E)) (n w)))) (fn (z : Vec E) => fmul_nonneg K (M * e) (|z|_E) (fmul_nonneg K M e M0 e0) (norm_nonneg K E z))) (fn (z : Vec E) => fle_trans K (|((G x) u) z|_E) (M * |u|_E * |z|_E) (M * e * |z|_E) (((snd (((fst k) x) i)) u) z) (fmul_le_right K (M * |u|_E) (M * e) (|z|_E) (norm_nonneg K E z) (fmul_le K (|u|_E) e M M0 f))))
     (fle_trans K 0 (|u|_E) e (norm_nonneg K E u) f)) ;
+
+# The metric g at the points of the curve c, as a form that depends on the time t: g(c(t))(v, w).
+# Example: g x v w = x^2 v w on R and c(t) = e^t: the form e^(2t) v w.
 abbrevTerm metricAlong (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (c : Path K E)
     : (Pi (t : Scalar) (v w : Vec E) -> Scalar) := (fn (t : Scalar) => g (c t)) ;
+
+# The derivative of the metric along the curve c with the velocity c', as the connection G gives it: metricChange at c(t) in the direction c'(t).
+# Example: g x v w = x^2 v w, G x v w = v w / x and c(t) = e^t on R: 2 e^(2t) v w.
 abbrevTerm metricRate (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (c c' : Path K E) : (Pi (t : Scalar) (v w : Vec E) -> Scalar) :=
   (fn (t : Scalar) (v w : Vec E) => metricChange K E g G (c t) (c' t) v w) ;
+
+# The number J R^2 + 2 D M H, the constant of the error of the metric along a curve: J is that of the metric (MetricFits), R bounds the velocity, D the
+# metric, M the connection, and H is the constant of the error of the curve.
+# Example: If all five numbers are 1, it is 3.
 abbrevTerm fitConstant (J R D M H : Scalar) : Scalar := J * (R * R) + (D * (M * H) + D * (M * H)) ;
 Schema fit_error (F a b : Scalar) : F - a + (a - b) = F - b :=
   calc F + (-a) + (a + (-b)) = F + (-b) by algebra ;
