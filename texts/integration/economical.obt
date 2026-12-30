@@ -6,7 +6,14 @@
 #   economical_series    the main statement
 #
 # Idea: put the first N terms together to one term. For large N its absolute value has an integral near to that of |f|, and the later P(n) are small.
+#
+# Letters as in base.obt: K is an ordered field, X a type of points, L the class of the simple functions on X, and I f the integral of f.
+# In the examples K = X = R, L are the Lipschitz functions that are 0 outside of a bounded interval, I is the usual integral, and tent(x) =
+# max(0, 1 - |x|), with the integral 1.
 use "null_sets.obt";
+
+# The term number n of the sequence y, u(0), u(1), ...: the number y, and then the sequence u.
+# Example: y = 5 and u(n) = n: 5, 0, 1, 2, ...
 abbrevTerm headed (K : OrderedField) (y : (rel (ring K))) (u : (Pi (n : Nat) -> (rel (ring K)))) (n : Nat) : (rel (ring K)) :=
   (nat_rec (n. (rel (ring K))) y (n. r. (u n)) n) ;
 Schema headed_abs (K : OrderedField) (y : (rel (ring K))) (u : (Pi (n : Nat) -> (rel (ring K)))) (p : (Pi (n : Nat) -> (rel (ring K)))) (h : (Forall (n : Nat) -> (fle K (fabs K (u n)) (p n)))) (n : Nat) : (fle K (fabs K (headed K y u n)) (headed K (fabs K y) p n)) :=
@@ -46,6 +53,9 @@ Schema abs_values_sum (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumF
 Schema abs_values_tend (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : (IsSimpleIntegral K X L I)) (f : (NumFun K X)) (W : (Pi (n : Nat) -> (NumFun K X))) (P : (Pi (n : Nat) -> (NumFun K X))) (a : (MajorSeries K X L I f W P)) (H : (rel (ring K))) (h : (IntegralIs K X L I (fn (x : X) => (fabs K (f x))) H)) : (TendsTo K (fn (n : Nat) => (I (fn (x : X) => (fabs K (psum K (fn (n : Nat) => ((W n) x)) n))))) H) :=
   ((fn (r : (MajorSeries K X L I (fn (x : X) => (fabs K (f x))) (fn (n : Nat) => (fn (x : X) => (rsub (ring K) (fabs K (psum K (fn (n : Nat) => ((W n) x)) (succ n))) (fabs K (psum K (fn (n : Nat) => ((W n) x)) n))))) P)) => (exists_elim (G. s. (tends_near K (fn (m : Nat) => (psum K (fn (n : Nat) => (I (fn (x : X) => (rsub (ring K) (fabs K (psum K (fn (n : Nat) => ((W n) x)) (succ n))) (fabs K (psum K (fn (n : Nat) => ((W n) x)) n)))))) m)) (fn (n : Nat) => (I (fn (x : X) => (fabs K (psum K (fn (n : Nat) => ((W n) x)) n))))) H (transport (rel (ring K)) (z. (SumsTo K (fn (n : Nat) => (I (fn (x : X) => (rsub (ring K) (fabs K (psum K (fn (n : Nat) => ((W n) x)) (succ n))) (fabs K (psum K (fn (n : Nat) => ((W n) x)) n)))))) z)) G H (integral_determined em K complete X L I w (fn (x : X) => (fabs K (f x))) G H (integral_of_series em K complete X L I w (fn (x : X) => (fabs K (f x))) (fn (n : Nat) => (fn (x : X) => (rsub (ring K) (fabs K (psum K (fn (n : Nat) => ((W n) x)) (succ n))) (fabs K (psum K (fn (n : Nat) => ((W n) x)) n))))) P r G s) h) s) (fn (m : Nat) => (abs_values_sum K X L I w f W P a m)))) (major_exists em K complete X L I w (fn (x : X) => (fabs K (f x))) (fn (n : Nat) => (fn (x : X) => (rsub (ring K) (fabs K (psum K (fn (n : Nat) => ((W n) x)) (succ n))) (fabs K (psum K (fn (n : Nat) => ((W n) x)) n))))) P r))) (series_abs K X L I w f W P a)) ;
 
+# The simple functions W(n) and P(n) belong to f (MajorSeries), J is the sum of the I(W(n)), and all sums of the I(P(n)) are at most C.
+# Example: f(x) = 2 tent(x), W(n)(x) = P(n)(x) = 2^(-n) tent(x), J = 2 and C = 2.
+# Counterexample: the same with C = 1.
 abbrevFm MajorWithin (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (f : (NumFun K X)) (J : (rel (ring K))) (C : (rel (ring K))) (W : (Pi (n : Nat) -> (NumFun K X))) (P : (Pi (n : Nat) -> (NumFun K X))) :=
   (Both (Both (MajorSeries K X L I f W P) (SumsTo K (fn (n : Nat) => (I (W n))) J)) (PartialSumsBelow K (fn (n : Nat) => (I (P n))) C)) ;
 Schema within_half (K : OrderedField) (a : (rel (ring K))) (H : (rel (ring K))) (e : (rel (ring K))) (h : (fle K (fabs K (rsub (ring K) a H)) (rmul (ring K) (fhalf K) e))) : (fle K (radd (ring K) a (rmul (ring K) (fhalf K) e)) (radd (ring K) H e)) :=

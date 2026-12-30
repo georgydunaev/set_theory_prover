@@ -1,0 +1,347 @@
+# Written by tools/set_proofs.py from operations.steps. Change that file, not this one.
+# The one formula Phi(z,a,b) by which a step of the hierarchy of L makes new sets from two sets a and b.
+# If b is not in a, it gives the pair {a,b}. If b is in a, it carries out the operation that b names: b = ⟨i,⟨q,r⟩⟩ with a
+# number i below 8, on q and r.
+use "sets.obt";
+
+# the numbers 0, {0}, {{0}}, ... (Zermelo): pairs are enough to make them
+abbrevFm IsNum0 (i : Set) :=
+  (isEmpty i) ;
+abbrevFm IsNum1 (i : Set) :=
+  (Ex (x. (And (IsNum0 x) (isPair i x x)))) ;
+abbrevFm IsNum2 (i : Set) :=
+  (Ex (x. (And (IsNum1 x) (isPair i x x)))) ;
+abbrevFm IsNum3 (i : Set) :=
+  (Ex (x. (And (IsNum2 x) (isPair i x x)))) ;
+abbrevFm IsNum4 (i : Set) :=
+  (Ex (x. (And (IsNum3 x) (isPair i x x)))) ;
+abbrevFm IsNum5 (i : Set) :=
+  (Ex (x. (And (IsNum4 x) (isPair i x x)))) ;
+abbrevFm IsNum6 (i : Set) :=
+  (Ex (x. (And (IsNum5 x) (isPair i x x)))) ;
+abbrevFm IsNum7 (i : Set) :=
+  (Ex (x. (And (IsNum6 x) (isPair i x x)))) ;
+
+# difference, product
+abbrevFm OpMinus (z : Set) (q : Set) (r : Set) :=
+  (And (In z q) (Not (In z r))) ;
+abbrevFm OpProduct (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (Ex (y. (And (isOPair z x y) (And (In x q) (In y r))))))) ;
+
+# for functions q and r: the z with q(z) ∈ r(z)
+abbrevFm OpMember (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (Ex (y. (And (OPairIn z x q) (And (OPairIn z y r) (In x y))))))) ;
+
+# the domain of q
+abbrevFm OpDomain (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (OPairIn z x q))) ;
+
+# the function ⟨s,y⟩ ↦ q(s), for y in r
+abbrevFm OpLift (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (Ex (y. (Ex (u. (Ex (v. (And (isOPair z x y) (And (isOPair x u v) (And (OPairIn u y q) (In v r)))))))))))) ;
+
+# the function ⟨s,y⟩ ↦ y, for s in q and y in r
+abbrevFm OpLast (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (Ex (y. (Ex (u. (And (isOPair z x u) (And (isOPair x y u) (And (In y q) (In u r)))))))))) ;
+
+# the function s ↦ s, for s in q
+abbrevFm OpSame (z : Set) (q : Set) (r : Set) :=
+  (Ex (x. (And (isOPair z x x) (In x q)))) ;
+
+# the successor of q
+abbrevFm OpSucc (z : Set) (q : Set) (r : Set) :=
+  (Or (In z q) (Eq z q)) ;
+abbrevFm IsCode (b : Set) (i : Set) (q : Set) (r : Set) :=
+  (Ex (x. (And (isOPair b i x) (isOPair x q r)))) ;
+abbrevFm Op (i : Set) (z : Set) (q : Set) (r : Set) :=
+  (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i) (OpMember z q r))
+  (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i) (OpLast z q r)) (Or
+  (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) ;
+abbrevFm Phi (z : Set) (a : Set) (b : Set) :=
+  (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode b x y u) (Op x z
+  y u)))))))))) ;
+
+# ==== each number gives its operation, and no other ====
+Schema num_not_empty (i : Set) (j : Set) (h : (isPair i j j)) (k : (isEmpty i))
+  : False
+  := (mp (at k j) (mp (right (at h j)) (inl (Eq j j) (refl j)))) ;
+Schema num_before (i : Set) (j : Set) (m : Set) (h : (isPair i j j)) (k : (isPair i m m))
+  : (Eq j m)
+  := (classical (Eq j m) (assume (Not (Eq j m)) (n_1. (cases (mp (left (at k j)) (mp (right (at h j)) (inl (Eq j j)
+  (refl j)))) (h_17. (mp n_1 h_17)) (h_18. (mp n_1 h_18)))))) ;
+Schema num01 (i : Set) (h : (IsNum0 i)) (k : (IsNum1 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num02 (i : Set) (h : (IsNum0 i)) (k : (IsNum2 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num12 (i : Set) (h : (IsNum1 i)) (k : (IsNum2 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum0 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num01 c_195 (left h_196) (some
+  (x. (And (IsNum0 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema num03 (i : Set) (h : (IsNum0 i)) (k : (IsNum3 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num13 (i : Set) (h : (IsNum1 i)) (k : (IsNum3 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num02 c_6 (left h_7) (replace (x. (IsNum2 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num23 (i : Set) (h : (IsNum2 i)) (k : (IsNum3 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum1 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num12 c_195 (left h_196) (some
+  (x. (And (IsNum1 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema num04 (i : Set) (h : (IsNum0 i)) (k : (IsNum4 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num14 (i : Set) (h : (IsNum1 i)) (k : (IsNum4 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num03 c_6 (left h_7) (replace (x. (IsNum3 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num24 (i : Set) (h : (IsNum2 i)) (k : (IsNum4 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num13 c_6 (left h_7) (replace (x. (IsNum3 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num34 (i : Set) (h : (IsNum3 i)) (k : (IsNum4 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum2 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num23 c_195 (left h_196) (some
+  (x. (And (IsNum2 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema num05 (i : Set) (h : (IsNum0 i)) (k : (IsNum5 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num15 (i : Set) (h : (IsNum1 i)) (k : (IsNum5 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num04 c_6 (left h_7) (replace (x. (IsNum4 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num25 (i : Set) (h : (IsNum2 i)) (k : (IsNum5 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num14 c_6 (left h_7) (replace (x. (IsNum4 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num35 (i : Set) (h : (IsNum3 i)) (k : (IsNum5 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num24 c_6 (left h_7) (replace (x. (IsNum4 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num45 (i : Set) (h : (IsNum4 i)) (k : (IsNum5 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum3 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num34 c_195 (left h_196) (some
+  (x. (And (IsNum3 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema num06 (i : Set) (h : (IsNum0 i)) (k : (IsNum6 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num16 (i : Set) (h : (IsNum1 i)) (k : (IsNum6 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num05 c_6 (left h_7) (replace (x. (IsNum5 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num26 (i : Set) (h : (IsNum2 i)) (k : (IsNum6 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num15 c_6 (left h_7) (replace (x. (IsNum5 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num36 (i : Set) (h : (IsNum3 i)) (k : (IsNum6 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num25 c_6 (left h_7) (replace (x. (IsNum5 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num46 (i : Set) (h : (IsNum4 i)) (k : (IsNum6 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num35 c_6 (left h_7) (replace (x. (IsNum5 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num56 (i : Set) (h : (IsNum5 i)) (k : (IsNum6 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum4 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num45 c_195 (left h_196) (some
+  (x. (And (IsNum4 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema num07 (i : Set) (h : (IsNum0 i)) (k : (IsNum7 i))
+  : False
+  := (open k (c_5. h_6. (num_not_empty i c_5 (right h_6) h))) ;
+Schema num17 (i : Set) (h : (IsNum1 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num06 c_6 (left h_7) (replace (x. (IsNum6 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num27 (i : Set) (h : (IsNum2 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num16 c_6 (left h_7) (replace (x. (IsNum6 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num37 (i : Set) (h : (IsNum3 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num26 c_6 (left h_7) (replace (x. (IsNum6 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num47 (i : Set) (h : (IsNum4 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num36 c_6 (left h_7) (replace (x. (IsNum6 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num57 (i : Set) (h : (IsNum5 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_6. h_7. (open k (c_9. h_10. (num46 c_6 (left h_7) (replace (x. (IsNum6 x)) (num_before i c_9 c_6
+  (right h_10) (right h_7)) (left h_10))))))) ;
+Schema num67 (i : Set) (h : (IsNum6 i)) (k : (IsNum7 i))
+  : False
+  := (open h (c_195. h_196. (open k (c_198. h_199. (open (replace (x. (Ex (y. (And (IsNum5 y) (isPair x y y)))))
+  (num_before i c_198 c_195 (right h_199) (right h_196)) (left h_199)) (c_254. h_255. (num56 c_195 (left h_196) (some
+  (x. (And (IsNum5 x) (isPair c_195 x x))) c_254 (both (left h_255) (right h_255)))))))))) ;
+Schema op_minus (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum0 i))
+  : (Iff (Op i z q r) (OpMinus z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical
+  (OpMinus z q r) (assume (Not (OpMinus z q r)) (n_2. (cases h_1 (h_62. (mp n_2 (right h_62))) (h_63. (cases h_63
+  (h_64. (mp (assume (IsNum1 i) (h_14. (num01 i h h_14))) (left h_64))) (h_65. (cases h_65 (h_66. (mp (assume (IsNum2
+  i) (h_18. (num02 i h h_18))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3 i) (h_22. (num03 i h
+  h_22))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_26. (num04 i h h_26))) (left h_50)))
+  (h_51. (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_30. (num05 i h h_30))) (left h_52))) (h_53. (cases h_53 (h_54.
+  (mp (assume (IsNum6 i) (h_34. (num06 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num07 i h
+  h_38))) (left h_55))))))))))))))))))))) (assume (OpMinus z q r) (h_70. (inl (Or (And (IsNum1 i) (OpProduct z q r))
+  (Or (And (IsNum2 i) (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or
+  (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))))) (both h
+  h_70))))) ;
+Schema op_product (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum1 i))
+  : (Iff (Op i z q r) (OpProduct z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical
+  (OpProduct z q r) (assume (Not (OpProduct z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num01 i
+  h_14 h))) (left h_62))) (h_63. (cases h_63 (h_64. (mp n_2 (right h_64))) (h_65. (cases h_65 (h_66. (mp (assume
+  (IsNum2 i) (h_18. (num12 i h h_18))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3 i) (h_22. (num13 i
+  h h_22))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_26. (num14 i h h_26))) (left h_50)))
+  (h_51. (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_30. (num15 i h h_30))) (left h_52))) (h_53. (cases h_53 (h_54.
+  (mp (assume (IsNum6 i) (h_34. (num16 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num17 i h
+  h_38))) (left h_55))))))))))))))))))))) (assume (OpProduct z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inl
+  (Or (And (IsNum2 i) (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or
+  (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))) (both h
+  h_70)))))) ;
+Schema op_member (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum2 i))
+  : (Iff (Op i z q r) (OpMember z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical
+  (OpMember z q r) (assume (Not (OpMember z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num02 i h_14
+  h))) (left h_62))) (h_63. (cases h_63 (h_64. (mp (assume (IsNum1 i) (h_18. (num12 i h_18 h))) (left h_64))) (h_65.
+  (cases h_65 (h_66. (mp n_2 (right h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3 i) (h_22. (num23 i h
+  h_22))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_26. (num24 i h h_26))) (left h_50)))
+  (h_51. (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_30. (num25 i h h_30))) (left h_52))) (h_53. (cases h_53 (h_54.
+  (mp (assume (IsNum6 i) (h_34. (num26 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num27 i h
+  h_38))) (left h_55))))))))))))))))))))) (assume (OpMember z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inr
+  (And (IsNum1 i) (OpProduct z q r)) (inl (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r))
+  (Or (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))))) (both h
+  h_70))))))) ;
+Schema op_domain (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum3 i))
+  : (Iff (Op i z q r) (OpDomain z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical
+  (OpDomain z q r) (assume (Not (OpDomain z q r)) (n_2. (cases h_1 (h_60. (mp (assume (IsNum0 i) (h_14. (num03 i h_14
+  h))) (left h_60))) (h_61. (cases h_61 (h_62. (mp (assume (IsNum1 i) (h_18. (num13 i h_18 h))) (left h_62))) (h_63.
+  (cases h_63 (h_64. (mp (assume (IsNum2 i) (h_22. (num23 i h_22 h))) (left h_64))) (h_65. (cases h_65 (h_66. (mp n_2
+  (right h_66))) (h_67. (cases h_67 (h_50. (mp (assume (IsNum4 i) (h_26. (num34 i h h_26))) (left h_50))) (h_51.
+  (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_30. (num35 i h h_30))) (left h_52))) (h_53. (cases h_53 (h_54. (mp
+  (assume (IsNum6 i) (h_34. (num36 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num37 i h h_38)))
+  (left h_55))))))))))))))))))))) (assume (OpDomain z q r) (h_68. (inr (And (IsNum0 i) (OpMinus z q r)) (inr (And
+  (IsNum1 i) (OpProduct z q r)) (inr (And (IsNum2 i) (OpMember z q r)) (inl (Or (And (IsNum4 i) (OpLift z q r)) (Or
+  (And (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))) (both h
+  h_68)))))))) ;
+Schema op_lift (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum4 i))
+  : (Iff (Op i z q r) (OpLift z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical (OpLift
+  z q r) (assume (Not (OpLift z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num04 i h_14 h))) (left
+  h_62))) (h_63. (cases h_63 (h_64. (mp (assume (IsNum1 i) (h_18. (num14 i h_18 h))) (left h_64))) (h_65. (cases h_65
+  (h_66. (mp (assume (IsNum2 i) (h_22. (num24 i h_22 h))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3
+  i) (h_26. (num34 i h_26 h))) (left h_68))) (h_69. (cases h_69 (h_50. (mp n_2 (right h_50))) (h_51. (cases h_51
+  (h_52. (mp (assume (IsNum5 i) (h_30. (num45 i h h_30))) (left h_52))) (h_53. (cases h_53 (h_54. (mp (assume (IsNum6
+  i) (h_34. (num46 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num47 i h h_38))) (left
+  h_55))))))))))))))))))))) (assume (OpLift z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inr (And (IsNum1 i)
+  (OpProduct z q r)) (inr (And (IsNum2 i) (OpMember z q r)) (inr (And (IsNum3 i) (OpDomain z q r)) (inl (Or (And
+  (IsNum5 i) (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r)))) (both h
+  h_70))))))))) ;
+Schema op_last (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum5 i))
+  : (Iff (Op i z q r) (OpLast z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical (OpLast
+  z q r) (assume (Not (OpLast z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num05 i h_14 h))) (left
+  h_62))) (h_63. (cases h_63 (h_64. (mp (assume (IsNum1 i) (h_18. (num15 i h_18 h))) (left h_64))) (h_65. (cases h_65
+  (h_66. (mp (assume (IsNum2 i) (h_22. (num25 i h_22 h))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3
+  i) (h_26. (num35 i h_26 h))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_30. (num45 i h_30
+  h))) (left h_50))) (h_51. (cases h_51 (h_52. (mp n_2 (right h_52))) (h_53. (cases h_53 (h_54. (mp (assume (IsNum6
+  i) (h_34. (num56 i h h_34))) (left h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num57 i h h_38))) (left
+  h_55))))))))))))))))))))) (assume (OpLast z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inr (And (IsNum1 i)
+  (OpProduct z q r)) (inr (And (IsNum2 i) (OpMember z q r)) (inr (And (IsNum3 i) (OpDomain z q r)) (inr (And (IsNum4
+  i) (OpLift z q r)) (inl (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))) (both h h_70))))))))))
+  ;
+Schema op_same (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum6 i))
+  : (Iff (Op i z q r) (OpSame z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical (OpSame
+  z q r) (assume (Not (OpSame z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num06 i h_14 h))) (left
+  h_62))) (h_63. (cases h_63 (h_64. (mp (assume (IsNum1 i) (h_18. (num16 i h_18 h))) (left h_64))) (h_65. (cases h_65
+  (h_66. (mp (assume (IsNum2 i) (h_22. (num26 i h_22 h))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3
+  i) (h_26. (num36 i h_26 h))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_30. (num46 i h_30
+  h))) (left h_50))) (h_51. (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_34. (num56 i h_34 h))) (left h_52))) (h_53.
+  (cases h_53 (h_54. (mp n_2 (right h_54))) (h_55. (mp (assume (IsNum7 i) (h_38. (num67 i h h_38))) (left
+  h_55))))))))))))))))))))) (assume (OpSame z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inr (And (IsNum1 i)
+  (OpProduct z q r)) (inr (And (IsNum2 i) (OpMember z q r)) (inr (And (IsNum3 i) (OpDomain z q r)) (inr (And (IsNum4
+  i) (OpLift z q r)) (inr (And (IsNum5 i) (OpLast z q r)) (inl (And (IsNum7 i) (OpSucc z q r)) (both h
+  h_70))))))))))) ;
+Schema op_succ (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum7 i))
+  : (Iff (Op i z q r) (OpSucc z q r))
+  := (both (assume (Or (And (IsNum0 i) (OpMinus z q r)) (Or (And (IsNum1 i) (OpProduct z q r)) (Or (And (IsNum2 i)
+  (OpMember z q r)) (Or (And (IsNum3 i) (OpDomain z q r)) (Or (And (IsNum4 i) (OpLift z q r)) (Or (And (IsNum5 i)
+  (OpLast z q r)) (Or (And (IsNum6 i) (OpSame z q r)) (And (IsNum7 i) (OpSucc z q r))))))))) (h_1. (classical (OpSucc
+  z q r) (assume (Not (OpSucc z q r)) (n_2. (cases h_1 (h_62. (mp (assume (IsNum0 i) (h_14. (num07 i h_14 h))) (left
+  h_62))) (h_63. (cases h_63 (h_64. (mp (assume (IsNum1 i) (h_18. (num17 i h_18 h))) (left h_64))) (h_65. (cases h_65
+  (h_66. (mp (assume (IsNum2 i) (h_22. (num27 i h_22 h))) (left h_66))) (h_67. (cases h_67 (h_68. (mp (assume (IsNum3
+  i) (h_26. (num37 i h_26 h))) (left h_68))) (h_69. (cases h_69 (h_50. (mp (assume (IsNum4 i) (h_30. (num47 i h_30
+  h))) (left h_50))) (h_51. (cases h_51 (h_52. (mp (assume (IsNum5 i) (h_34. (num57 i h_34 h))) (left h_52))) (h_53.
+  (cases h_53 (h_54. (mp (assume (IsNum6 i) (h_38. (num67 i h_38 h))) (left h_54))) (h_55. (mp n_2 (right
+  h_55))))))))))))))))))))) (assume (OpSucc z q r) (h_70. (inr (And (IsNum0 i) (OpMinus z q r)) (inr (And (IsNum1 i)
+  (OpProduct z q r)) (inr (And (IsNum2 i) (OpMember z q r)) (inr (And (IsNum3 i) (OpDomain z q r)) (inr (And (IsNum4
+  i) (OpLift z q r)) (inr (And (IsNum5 i) (OpLast z q r)) (inr (And (IsNum6 i) (OpSame z q r)) (both h
+  h_70))))))))))) ;
+Schema code_is (i : Set) (q : Set) (r : Set)
+  : (Ex (x. (IsCode x i q r)))
+  := (classical (Ex (x. (Ex (y. (And (isOPair x i y) (isOPair y q r)))))) (assume (Not (Ex (x. (Ex (y. (And (isOPair
+  x i y) (isOPair y q r))))))) (n_1. (open (opair_is q r) (c_1097. h_1098. (open (opair_is i c_1097) (c_1460. h_1461.
+  (mp n_1 (some (x. (Ex (y. (And (isOPair x i y) (isOPair y q r))))) c_1460 (some (x. (And (isOPair c_1460 i x)
+  (isOPair x q r))) c_1097 (both h_1461 h_1098))))))))))) ;
+Schema code_injective (b : Set) (i : Set) (q : Set) (r : Set) (i' : Set) (q' : Set) (r' : Set) (h : (IsCode b i q r))
+  (k : (IsCode b i' q' r'))
+  : (And (Eq i i') (And (Eq q q') (Eq r r')))
+  := (both (classical (Eq i i') (assume (Not (Eq i i')) (n_1. (open h (c_7. h_8. (open k (c_10. h_11. (mp (assume (Eq
+  i' i) (h_6. (mp n_1 (replace (x. (Eq x i')) h_6 (refl i'))))) (left (opair_injective b i' c_10 i c_7 (left h_11)
+  (left h_8))))))))))) (both (classical (Eq q q') (assume (Not (Eq q q')) (n_26. (open h (c_32. h_33. (open k (c_35.
+  h_36. (mp (assume (Eq q' q) (h_101. (mp n_26 (replace (x. (Eq x q')) h_101 (refl q'))))) (left (opair_injective
+  c_32 q' r' q r (replace (x. (isOPair x q' r')) (replace (x. (Eq x c_32)) (right (opair_injective b i c_32 i' c_35
+  (left h_33) (left h_36))) (refl c_32)) (right h_36)) (right h_33))))))))))) (classical (Eq r r') (assume (Not (Eq r
+  r')) (n_107. (open h (c_113. h_114. (open k (c_116. h_117. (mp (assume (Eq r' r) (h_182. (mp n_107 (replace (x. (Eq
+  x r')) h_182 (refl r'))))) (right (opair_injective c_113 q' r' q r (replace (x. (isOPair x q' r')) (replace (x. (Eq
+  x c_113)) (right (opair_injective b i c_113 i' c_116 (left h_114) (left h_117))) (refl c_113)) (right h_117))
+  (right h_114))))))))))))) ;
+Schema phi_pair (z : Set) (a : Set) (b : Set) (h : (Not (In b a)))
+  : (Iff (Phi z a b) (Or (Eq z a) (Eq z b)))
+  := (both (assume (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode
+  b x y u) (Op x z y u)))))))))) (h_1. (classical (Or (Eq z a) (Eq z b)) (assume (Not (Or (Eq z a) (Eq z b))) (n_2.
+  (cases h_1 (h_14. (cases (right h_14) (h_16. (mp (assume (Eq z a) (h_6. (mp n_2 (inl (Eq z b) h_6)))) h_16)) (h_17.
+  (mp (assume (Eq z b) (h_9. (mp n_2 (inr (Eq z a) h_9)))) h_17)))) (h_15. (mp h (left h_15))))))))) (assume (Or (Eq
+  z a) (Eq z b)) (h_18. (classical (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (Ex (y. (Ex
+  (u. (And (IsCode b x y u) (Op x z y u)))))))))) (assume (Not (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And
+  (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode b x y u) (Op x z y u))))))))))) (n_19. (mp (replace (x. (Not (Eq x
+  b))) (cases h_18 (h_33. (classical (Eq z b) (assume (Not (Eq z b)) (n_35. (mp (assume (Eq z a) (h_26. (mp n_19 (inl
+  (And (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode b x y u) (Op x z y u))))))))) (both h (inl (Eq z b) h_26))))))
+  h_33))))) (h_34. h_34)) (assume (Eq z b) (h_29. (mp n_19 (inl (And (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode b
+  x y u) (Op x z y u))))))))) (both h (inr (Eq z a) h_29))))))) (refl b)))))))) ;
+Schema phi_op (z : Set) (a : Set) (b : Set) (i : Set) (q : Set) (r : Set) (h : (In b a)) (k : (IsCode b i q r))
+  : (Iff (Phi z a b) (Op i z q r))
+  := (both (assume (Or (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (And (In b a) (Ex (x. (Ex (y. (Ex (u. (And (IsCode
+  b x y u) (Op x z y u)))))))))) (h_1. (classical (Op i z q r) (assume (Not (Op i z q r)) (n_2. (open (cases h_1
+  (h_114. (classical (Ex (x. (Ex (y. (Ex (u. (And (IsCode b x y u) (Op x z y u)))))))) (assume (Not (Ex (x. (Ex (y.
+  (Ex (u. (And (IsCode b x y u) (Op x z y u))))))))) (n_116. (mp (left h_114) h))))) (h_115. (right h_115))) (c_119.
+  h_120. (open h_120 (c_129. h_130. (open h_130 (c_132. h_133. (mp n_2 (replace (x. (Op i z q x)) (right (right
+  (code_injective b c_119 c_129 c_132 i q r (left h_133) k))) (replace (x. (Op i z x c_132)) (left (right
+  (code_injective b c_119 c_129 c_132 i q r (left h_133) k))) (replace (x. (Op x z c_129 c_132)) (left
+  (code_injective b c_119 c_129 c_132 i q r (left h_133) k)) (right h_133)))))))))))))))) (assume (Op i z q r)
+  (h_219. (inr (And (Not (In b a)) (Or (Eq z a) (Eq z b))) (both h (some (x. (Ex (y. (Ex (u. (And (IsCode b x y u)
+  (Op x z y u))))))) i (some (x. (Ex (y. (And (IsCode b i x y) (Op i z x y))))) q (some (x. (And (IsCode b i q x) (Op
+  i z q x))) r (both k h_219))))))))) ;

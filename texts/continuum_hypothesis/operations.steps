@@ -1,0 +1,166 @@
+# The one formula Phi(z,a,b) by which a step of the hierarchy of L makes new sets from two sets a and b.
+# If b is not in a, it gives the pair {a,b}. If b is in a, it carries out the operation that b names: b = ⟨i,⟨q,r⟩⟩ with a
+# number i below 8, on q and r.
+use sets.steps
+
+# the numbers 0, {0}, {{0}}, ... (Zermelo): pairs are enough to make them
+def IsNum0(i) := isEmpty(i)
+def IsNum1(i) := ∃j. IsNum0(j) ∧ isPair(i, j, j)
+def IsNum2(i) := ∃j. IsNum1(j) ∧ isPair(i, j, j)
+def IsNum3(i) := ∃j. IsNum2(j) ∧ isPair(i, j, j)
+def IsNum4(i) := ∃j. IsNum3(j) ∧ isPair(i, j, j)
+def IsNum5(i) := ∃j. IsNum4(j) ∧ isPair(i, j, j)
+def IsNum6(i) := ∃j. IsNum5(j) ∧ isPair(i, j, j)
+def IsNum7(i) := ∃j. IsNum6(j) ∧ isPair(i, j, j)
+
+# difference, product
+def OpMinus(z, q, r) := z ∈ q ∧ z ∉ r
+def OpProduct(z, q, r) := ∃x y. isOPair(z, x, y) ∧ x ∈ q ∧ y ∈ r
+# for functions q and r: the z with q(z) ∈ r(z)
+def OpMember(z, q, r) := ∃x y. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y
+# the domain of q
+def OpDomain(z, q, r) := ∃y. OPairIn(z, y, q)
+# the function ⟨s,y⟩ ↦ q(s), for y in r
+def OpLift(z, q, r) := ∃t v s y. isOPair(z, t, v) ∧ isOPair(t, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r
+# the function ⟨s,y⟩ ↦ y, for s in q and y in r
+def OpLast(z, q, r) := ∃t s y. isOPair(z, t, y) ∧ isOPair(t, s, y) ∧ s ∈ q ∧ y ∈ r
+# the function s ↦ s, for s in q
+def OpSame(z, q, r) := ∃s. isOPair(z, s, s) ∧ s ∈ q
+# the successor of q
+def OpSucc(z, q, r) := z ∈ q ∨ z = q
+
+def IsCode(b, i, q, r) := ∃s. isOPair(b, i, s) ∧ isOPair(s, q, r)
+
+def Op(i, z, q, r) := (IsNum0(i) ∧ OpMinus(z, q, r)) ∨ (IsNum1(i) ∧ OpProduct(z, q, r)) ∨ (IsNum2(i) ∧ OpMember(z, q, r))
+  ∨ (IsNum3(i) ∧ OpDomain(z, q, r)) ∨ (IsNum4(i) ∧ OpLift(z, q, r)) ∨ (IsNum5(i) ∧ OpLast(z, q, r))
+  ∨ (IsNum6(i) ∧ OpSame(z, q, r)) ∨ (IsNum7(i) ∧ OpSucc(z, q, r))
+
+def Phi(z, a, b) := (b ∉ a ∧ (z = a ∨ z = b)) ∨ (b ∈ a ∧ ∃i q r. IsCode(b, i, q, r) ∧ Op(i, z, q, r))
+
+# ==== each number gives its operation, and no other ====
+
+lemma num_not_empty (i j) h: isPair(i, j, j); k: isEmpty(i) |- ⊥
+  by isPair isEmpty
+
+lemma num_before (i j m) h: isPair(i, j, j); k: isPair(i, m, m) |- j = m
+  by isPair
+
+lemma num01 (i) h: IsNum0(i); k: IsNum1(i) |- ⊥
+  by IsNum0 IsNum1 num_not_empty
+
+lemma num02 (i) h: IsNum0(i); k: IsNum2(i) |- ⊥
+  by IsNum0 IsNum2 num_not_empty
+
+lemma num12 (i) h: IsNum1(i); k: IsNum2(i) |- ⊥
+  by IsNum1 IsNum2 num_before num01
+
+lemma num03 (i) h: IsNum0(i); k: IsNum3(i) |- ⊥
+  by IsNum0 IsNum3 num_not_empty
+
+lemma num13 (i) h: IsNum1(i); k: IsNum3(i) |- ⊥
+  by IsNum1 IsNum3 num_before num02
+
+lemma num23 (i) h: IsNum2(i); k: IsNum3(i) |- ⊥
+  by IsNum2 IsNum3 num_before num12
+
+lemma num04 (i) h: IsNum0(i); k: IsNum4(i) |- ⊥
+  by IsNum0 IsNum4 num_not_empty
+
+lemma num14 (i) h: IsNum1(i); k: IsNum4(i) |- ⊥
+  by IsNum1 IsNum4 num_before num03
+
+lemma num24 (i) h: IsNum2(i); k: IsNum4(i) |- ⊥
+  by IsNum2 IsNum4 num_before num13
+
+lemma num34 (i) h: IsNum3(i); k: IsNum4(i) |- ⊥
+  by IsNum3 IsNum4 num_before num23
+
+lemma num05 (i) h: IsNum0(i); k: IsNum5(i) |- ⊥
+  by IsNum0 IsNum5 num_not_empty
+
+lemma num15 (i) h: IsNum1(i); k: IsNum5(i) |- ⊥
+  by IsNum1 IsNum5 num_before num04
+
+lemma num25 (i) h: IsNum2(i); k: IsNum5(i) |- ⊥
+  by IsNum2 IsNum5 num_before num14
+
+lemma num35 (i) h: IsNum3(i); k: IsNum5(i) |- ⊥
+  by IsNum3 IsNum5 num_before num24
+
+lemma num45 (i) h: IsNum4(i); k: IsNum5(i) |- ⊥
+  by IsNum4 IsNum5 num_before num34
+
+lemma num06 (i) h: IsNum0(i); k: IsNum6(i) |- ⊥
+  by IsNum0 IsNum6 num_not_empty
+
+lemma num16 (i) h: IsNum1(i); k: IsNum6(i) |- ⊥
+  by IsNum1 IsNum6 num_before num05
+
+lemma num26 (i) h: IsNum2(i); k: IsNum6(i) |- ⊥
+  by IsNum2 IsNum6 num_before num15
+
+lemma num36 (i) h: IsNum3(i); k: IsNum6(i) |- ⊥
+  by IsNum3 IsNum6 num_before num25
+
+lemma num46 (i) h: IsNum4(i); k: IsNum6(i) |- ⊥
+  by IsNum4 IsNum6 num_before num35
+
+lemma num56 (i) h: IsNum5(i); k: IsNum6(i) |- ⊥
+  by IsNum5 IsNum6 num_before num45
+
+lemma num07 (i) h: IsNum0(i); k: IsNum7(i) |- ⊥
+  by IsNum0 IsNum7 num_not_empty
+
+lemma num17 (i) h: IsNum1(i); k: IsNum7(i) |- ⊥
+  by IsNum1 IsNum7 num_before num06
+
+lemma num27 (i) h: IsNum2(i); k: IsNum7(i) |- ⊥
+  by IsNum2 IsNum7 num_before num16
+
+lemma num37 (i) h: IsNum3(i); k: IsNum7(i) |- ⊥
+  by IsNum3 IsNum7 num_before num26
+
+lemma num47 (i) h: IsNum4(i); k: IsNum7(i) |- ⊥
+  by IsNum4 IsNum7 num_before num36
+
+lemma num57 (i) h: IsNum5(i); k: IsNum7(i) |- ⊥
+  by IsNum5 IsNum7 num_before num46
+
+lemma num67 (i) h: IsNum6(i); k: IsNum7(i) |- ⊥
+  by IsNum6 IsNum7 num_before num56
+
+lemma op_minus (i z q r) h: IsNum0(i) |- Op(i, z, q, r) ↔ OpMinus(z, q, r)
+  by Op num01 num02 num03 num04 num05 num06 num07
+
+lemma op_product (i z q r) h: IsNum1(i) |- Op(i, z, q, r) ↔ OpProduct(z, q, r)
+  by Op num01 num12 num13 num14 num15 num16 num17
+
+lemma op_member (i z q r) h: IsNum2(i) |- Op(i, z, q, r) ↔ OpMember(z, q, r)
+  by Op num02 num12 num23 num24 num25 num26 num27
+
+lemma op_domain (i z q r) h: IsNum3(i) |- Op(i, z, q, r) ↔ OpDomain(z, q, r)
+  by Op num03 num13 num23 num34 num35 num36 num37
+
+lemma op_lift (i z q r) h: IsNum4(i) |- Op(i, z, q, r) ↔ OpLift(z, q, r)
+  by Op num04 num14 num24 num34 num45 num46 num47
+
+lemma op_last (i z q r) h: IsNum5(i) |- Op(i, z, q, r) ↔ OpLast(z, q, r)
+  by Op num05 num15 num25 num35 num45 num56 num57
+
+lemma op_same (i z q r) h: IsNum6(i) |- Op(i, z, q, r) ↔ OpSame(z, q, r)
+  by Op num06 num16 num26 num36 num46 num56 num67
+
+lemma op_succ (i z q r) h: IsNum7(i) |- Op(i, z, q, r) ↔ OpSucc(z, q, r)
+  by Op num07 num17 num27 num37 num47 num57 num67
+
+lemma code_is (i q r) |- ∃b. IsCode(b, i, q, r)
+  by IsCode opair_is
+
+lemma code_injective (b i q r i' q' r') h: IsCode(b, i, q, r); k: IsCode(b, i', q', r') |- i = i' ∧ q = q' ∧ r = r'
+  by IsCode opair_injective
+
+lemma phi_pair (z a b) h: b ∉ a |- Phi(z, a, b) ↔ z = a ∨ z = b
+  by Phi
+
+lemma phi_op (z a b i q r) h: b ∈ a; k: IsCode(b, i, q, r) |- Phi(z, a, b) ↔ Op(i, z, q, r)
+  by Phi code_injective

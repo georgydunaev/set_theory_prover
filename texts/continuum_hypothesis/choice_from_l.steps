@@ -1,0 +1,21 @@
+# V = L gives the axiom of choice, in the form of program/obt/zfct.obt: a set that meets each member of a set of disjoint nonempty
+# sets in exactly one element.
+use order.steps
+
+lemma choice_from_l (a) vl: ∀x. IsConstructible(x); h: (∀x∈a. ∃z. z ∈ x) ∧ ∀x∈a. ∀y∈a. x ≠ y → ¬ ∃z. z ∈ x ∧ z ∈ y |- ∃c. ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z
+  obtain u hu: isUnion(u, a) by union_is
+  sep c hc: t∈u. ∃x∈a. t ∈ x ∧ ∀y. Less(y, t) → y ∉ x
+  have k: ∀x∈a. ∃z. ∀t. (t ∈ x ∧ t ∈ c) ↔ t = z
+    { take x assume hx
+      obtain y hy: y ∈ x by only h hx
+      obtain z hz: z ∈ x ∧ ∀y. Less(y, z) → y ∉ x by only vl hy less_least[z. z ∈ x]
+      have k1: z ∈ c by only hz hx hu hc isUnion
+      have k2: ∀t. t ∈ x ∧ t ∈ c → t = z
+        { take t assume ht
+          obtain x' h1: x' ∈ a ∧ t ∈ x' ∧ ∀y. Less(y, t) → y ∉ x' by only ht hc
+          have e: x' = x by only h h1 ht hx
+          contra n
+          have l: Less(t, z) ∨ Less(z, t) by only vl n less_total
+          by only l e h1 hz ht }
+      by only k1 k2 hz }
+  by only k

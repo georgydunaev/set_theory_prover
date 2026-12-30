@@ -1,0 +1,301 @@
+# The class L of the constructible sets: the elements of levels. It is transitive and almost universal, and it is closed under
+# the operations of operations.steps. There is a limit level, so L has an inductive set.
+use levels.steps
+
+def IsConstructible(x) := ∃v. IsLevel(v) ∧ x ∈ v
+
+lemma constructible_transitive (x y) hx: IsConstructible(x); hy: y ∈ x |- IsConstructible(y)
+  by IsConstructible level_transitive
+
+lemma step_constructible (v t) hv: IsLevel(v); ht: InStep(t, v) |- IsConstructible(t)
+  by IsConstructible next_level
+
+lemma level_constructible (v) hv: IsLevel(v) |- IsConstructible(v)
+  have k: InStep(v, v) by only InStep
+  by only k hv step_constructible
+
+lemma least_level (P/1; v) hv: IsLevel(v); h: P(v) |- ∃v. IsLevel(v) ∧ P(v) ∧ ∀w∈v. IsLevel(w) → ¬ P(w)
+  cases c: (∃w∈v. IsLevel(w) ∧ P(w)) ∨ ¬ (∃w∈v. IsLevel(w) ∧ P(w)) by
+    { obtain w hw: w ∈ v ∧ IsLevel(w) ∧ P(w) by only c
+      obtain u hu: u ∈ v ∧ (IsLevel(u) ∧ P(u)) ∧ ∀y∈u. y ∈ v → ¬ (IsLevel(y) ∧ P(y)) by only hw minimal[y. IsLevel(y) ∧ P(y)]
+      by only hu hv level_transitive }
+    { by }
+
+# ==== collection: witnesses in L for the elements of a set lie in one level ====
+
+lemma collect (R/2; a) |- ∃v. IsLevel(v) ∧ ∀s∈a. (∃y. IsConstructible(y) ∧ R(s, y)) → ∃y∈v. R(s, y)
+  have u: ∀s v w. (IsLevel(v) ∧ (∃y∈v. R(s, y)) ∧ ∀x∈v. IsLevel(x) → ¬ ∃y∈x. R(s, y)) ∧ (IsLevel(w) ∧ (∃y∈w. R(s, y)) ∧ ∀x∈w. IsLevel(x) → ¬ ∃y∈x. R(s, y)) → v = w
+    by only level_linear Comparable
+  obtain b hb: ∀v. v ∈ b ↔ ∃s∈a. IsLevel(v) ∧ (∃y∈v. R(s, y)) ∧ ∀x∈v. IsLevel(x) → ¬ ∃y∈x. R(s, y)
+    by only u image_is[s v. IsLevel(v) ∧ (∃y∈v. R(s, y)) ∧ ∀x∈v. IsLevel(x) → ¬ ∃y∈x. R(s, y)]
+  obtain v hv: isAcc(v, b) by acc_is
+  have lb: ∀y∈b. IsLevel(y) by only hb
+  have lv: IsLevel(v) by only hv lb acc_level
+  have k: ∀s∈a. (∃y. IsConstructible(y) ∧ R(s, y)) → ∃y∈v. R(s, y)
+    { take s assume hs assume h
+      obtain y hy: IsConstructible(y) ∧ R(s, y) by only h
+      obtain w hw: IsLevel(w) ∧ y ∈ w by only hy IsConstructible
+      have e: ∃y∈w. R(s, y) by only hw hy
+      obtain x hx: IsLevel(x) ∧ (∃y∈x. R(s, y)) ∧ ∀z∈x. IsLevel(z) → ¬ ∃y∈z. R(s, y) by only hw e least_level[w. ∃y∈w. R(s, y)]
+      have m: x ∈ b by only hs hx hb
+      obtain z hz: z ∈ x ∧ R(s, z) by only hx
+      have m2: InStep(z, x) by only hz InStep
+      by only m m2 hz hv isAcc }
+  by only lv k
+
+lemma level_cover (a) h: ∀x∈a. IsConstructible(x) |- ∃v. IsLevel(v) ∧ a ⊆ v
+  obtain v hv: IsLevel(v) ∧ ∀s∈a. (∃y. IsConstructible(y) ∧ y = s) → ∃y∈v. y = s by collect[s y. y = s]
+  by only hv h
+
+lemma common_level (v w) hv: IsLevel(v); hw: IsLevel(w) |- ∃u. IsLevel(u) ∧ v ⊆ u ∧ w ⊆ u
+  by level_linear(v, w) level_transitive Comparable
+
+lemma level_with (x y) hx: IsConstructible(x); hy: IsConstructible(y) |- ∃u. IsLevel(u) ∧ x ∈ u ∧ y ∈ u
+  obtain v hv: IsLevel(v) ∧ x ∈ v by IsConstructible
+  obtain w hw: IsLevel(w) ∧ y ∈ w by IsConstructible
+  by only hv hw common_level
+
+# ==== closure, for L and for the limit levels at once ====
+
+# C is a transitive class, and any two of its elements are in a level the step from which is in C
+def IsRich(C/1) := (∀x y. C(x) ∧ y ∈ x → C(y)) ∧ ∀x y. C(x) ∧ C(y) → ∃v. IsLevel(v) ∧ x ∈ v ∧ y ∈ v ∧ ∀t. InStep(t, v) → C(t)
+
+lemma constructible_rich |- IsRich(IsConstructible)
+  have k: ∀x y. IsConstructible(x) ∧ y ∈ x → IsConstructible(y) by constructible_transitive
+  have m: ∀x y. IsConstructible(x) ∧ IsConstructible(y) → ∃v. IsLevel(v) ∧ x ∈ v ∧ y ∈ v ∧ ∀t. InStep(t, v) → IsConstructible(t) by only level_with step_constructible
+  by only k m IsRich
+
+lemma rich_phi (C/1; v a b t) hv: IsLevel(v); hs: ∀t. InStep(t, v) → C(t); ha: a ∈ v; hb: b ∈ v; tv: t ⊆ v; ht: ∀z∈v. z ∈ t ↔ Phi(z, a, b) |- C(t)
+  have k: Arises(t, v, a, b) { have m: ∀z. z ∈ t ↔ z ∈ v ∧ Phi(z, a, b) by only tv ht by only m Arises }
+  have k2: InStep(t, v) by only k ha hb InStep
+  by only k2 hs
+
+lemma rich_pair (C/1; p x y) hc: IsRich(C); hx: C(x); hy: C(y); hp: isPair(p, x, y) |- C(p)
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ y ∈ v ∧ ∀t. InStep(t, v) → C(t) by only hc hx hy IsRich
+  have pv: p ⊆ v by only hp hv isPair
+  cases c: y ∉ x ∨ x ∉ y by only no_circle
+    { have m: ∀z∈v. z ∈ p ↔ Phi(z, x, y) by only c hp isPair phi_pair
+      by only hv pv m rich_phi[C] }
+    { have m: ∀z∈v. z ∈ p ↔ Phi(z, y, x) by only c hp isPair phi_pair
+      by only hv pv m rich_phi[C] }
+
+lemma rich_opair (C/1; p x y) hc: IsRich(C); hx: C(x); hy: C(y); hp: isOPair(p, x, y) |- C(p)
+  obtain s t h1: isPair(s, x, x) ∧ isPair(t, x, y) ∧ isPair(p, s, t) by isOPair
+  have k: C(s) ∧ C(t) by only h1 hc hx hy rich_pair[C]
+  by only h1 k hc rich_pair[C]
+
+# the set of the z in C that operation i gives from q and r, if it lies in a level of C
+lemma rich_op (C/1; i q r t u) hc: IsRich(C); hi: C(i); hq: C(q); hr: C(r); lu: IsLevel(u); hu: C(u); tu: t ⊆ u; ht: ∀z. C(z) → (z ∈ t ↔ Op(i, z, q, r)) |- C(t)
+  obtain b hb: IsCode(b, i, q, r) by code_is
+  have cb: C(b)
+    { obtain s hs: isOPair(b, i, s) ∧ isOPair(s, q, r) by only hb IsCode
+      have k: C(s) by only hs hc hq hr rich_opair[C]
+      by only hs k hc hi rich_opair[C] }
+  obtain a ha: isPair(a, b, b) by pair_is
+  have ca: C(a) by only ha cb hc rich_pair[C]
+  have ba: b ∈ a by only ha isPair
+  obtain v hv: IsLevel(v) ∧ u ∈ v ∧ a ∈ v ∧ ∀t. InStep(t, v) → C(t) by only hc hu ca IsRich
+  have bv: b ∈ v by only hv ba level_transitive
+  have tv: t ⊆ v by only tu hv level_transitive
+  have cv: ∀z∈v. C(z) { have k: ∀z∈v. InStep(z, v) by only InStep by only k hv }
+  have m: ∀z∈v. z ∈ t ↔ Phi(z, a, b) by only cv ht ba hb phi_op
+  by only hv bv tv m rich_phi[C]
+
+# ==== the numbers of operations.steps are in L, and in each limit level ====
+
+lemma rich_empty (C/1; x e) hc: IsRich(C); hx: C(x); he: isEmpty(e) |- C(e)
+  obtain v hv: IsLevel(v) ∧ x ∈ v ∧ ∀t. InStep(t, v) → C(t) by only hc hx IsRich
+  obtain u hu: u ∈ v ∧ ¬ ∃y. y ∈ u ∧ y ∈ v by only hv foundation
+  have n: ∀y. y ∉ u by only hu hv level_transitive
+  have m: e = u by only n he isEmpty eq_ext(e, u)
+  have k: InStep(u, v) by only hu InStep
+  by only hv k m
+
+lemma rich_num0 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum0(i) ∧ C(i)
+  obtain e he: isEmpty(e) by empty_is
+  by only hc hx he rich_empty[C] IsNum0
+
+lemma rich_num1 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum1(i) ∧ C(i)
+  obtain j hj: IsNum0(j) ∧ C(j) by rich_num0[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum1
+
+lemma rich_num2 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum2(i) ∧ C(i)
+  obtain j hj: IsNum1(j) ∧ C(j) by rich_num1[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum2
+
+lemma rich_num3 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum3(i) ∧ C(i)
+  obtain j hj: IsNum2(j) ∧ C(j) by rich_num2[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum3
+
+lemma rich_num4 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum4(i) ∧ C(i)
+  obtain j hj: IsNum3(j) ∧ C(j) by rich_num3[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum4
+
+lemma rich_num5 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum5(i) ∧ C(i)
+  obtain j hj: IsNum4(j) ∧ C(j) by rich_num4[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum5
+
+lemma rich_num6 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum6(i) ∧ C(i)
+  obtain j hj: IsNum5(j) ∧ C(j) by rich_num5[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum6
+
+lemma rich_num7 (C/1; x) hc: IsRich(C); hx: C(x) |- ∃i. IsNum7(i) ∧ C(i)
+  obtain j hj: IsNum6(j) ∧ C(j) by rich_num6[C]
+  obtain i hi: isPair(i, j, j) by pair_is
+  by only hc hj hi rich_pair[C] IsNum7
+
+# ==== L is closed under the operations ====
+
+lemma constructible_op (i q r t) hi: IsConstructible(i); hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) |- IsConstructible(t)
+  obtain u hu: IsLevel(u) ∧ t ⊆ u by only tc level_cover
+  have cu: IsConstructible(u) by only hu level_constructible
+  by only hi hq hr hu cu ht constructible_rich rich_op[IsConstructible]
+
+lemma constructible_pair (p x y) hx: IsConstructible(x); hy: IsConstructible(y); hp: isPair(p, x, y) |- IsConstructible(p)
+  by constructible_rich rich_pair[IsConstructible]
+
+lemma constructible_opair (p x y) hx: IsConstructible(x); hy: IsConstructible(y); hp: isOPair(p, x, y) |- IsConstructible(p)
+  by constructible_rich rich_opair[IsConstructible]
+
+lemma pair_elements (p x y) h: isPair(p, x, y); k: IsConstructible(p) |- IsConstructible(x) ∧ IsConstructible(y)
+  have m: x ∈ p ∧ y ∈ p by only h isPair
+  by only m k constructible_transitive
+
+lemma opair_elements (p x y) h: isOPair(p, x, y); k: IsConstructible(p) |- IsConstructible(x) ∧ IsConstructible(y)
+  obtain s t h1: isPair(s, x, x) ∧ isPair(t, x, y) ∧ isPair(p, s, t) by isOPair
+  have m: IsConstructible(t) by only h1 k pair_elements
+  by only h1 m pair_elements
+
+lemma opair_in_elements (g x y) h: OPairIn(x, y, g); k: IsConstructible(g) |- IsConstructible(x) ∧ IsConstructible(y)
+  obtain p hp: p ∈ g ∧ isOPair(p, x, y) by OPairIn
+  by only hp k constructible_transitive opair_elements
+
+lemma constructible_minus (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpMinus(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum0(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num0[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_minus
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_product (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpProduct(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum1(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num1[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_product
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_member (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpMember(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum2(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num2[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_member
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_domain (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpDomain(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum3(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num3[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_domain
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_lift (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpLift(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum4(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num4[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_lift
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_last (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpLast(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum5(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num5[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_last
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_same (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpSame(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum6(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num6[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_same
+  by only hi hq hr tc m constructible_op
+
+lemma constructible_succ (q r t) hq: IsConstructible(q); hr: IsConstructible(r); tc: ∀z∈t. IsConstructible(z); ht: ∀z. z ∈ t ↔ OpSucc(z, q, r) |- IsConstructible(t)
+  obtain i hi: IsNum7(i) ∧ IsConstructible(i) by only hq constructible_rich rich_num7[IsConstructible]
+  have m: ∀z. IsConstructible(z) → (z ∈ t ↔ Op(i, z, q, r)) by only hi ht op_succ
+  by only hi hq hr tc m constructible_op
+
+# ==== and the sets that the operations give exist ====
+
+lemma graph_is (R/2; a b) |- ∃g. ∀p. p ∈ g ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ a ∧ y ∈ b ∧ R(x, y)
+  obtain g hg: (∀x y. OPairIn(x, y, g) ↔ x ∈ a ∧ y ∈ b ∧ R(x, y)) ∧ ∀p∈g. ∃x y. isOPair(p, x, y) by relation_is[R]
+  have k1: ∀p. p ∈ g → ∃x y. isOPair(p, x, y) ∧ x ∈ a ∧ y ∈ b ∧ R(x, y) by only hg in_opair
+  have k2: ∀p x y. isOPair(p, x, y) ∧ x ∈ a ∧ y ∈ b ∧ R(x, y) → p ∈ g by only hg opair_in
+  by only k1 k2
+
+lemma domain_is (q) |- ∃d. ∀z. z ∈ d ↔ ∃y. OPairIn(z, y, q)
+  have u: ∀p x z. (∃y. isOPair(p, x, y)) ∧ (∃y. isOPair(p, z, y)) → x = z by only opair_left
+  obtain d hd: ∀z. z ∈ d ↔ ∃p∈q. ∃y. isOPair(p, z, y) by only u image_is[p z. ∃y. isOPair(p, z, y)]
+  by only hd OPairIn
+
+lemma range_is (q) |- ∃d. ∀y. y ∈ d ↔ ∃z. OPairIn(z, y, q)
+  have u: ∀p x z. (∃y. isOPair(p, y, x)) ∧ (∃y. isOPair(p, y, z)) → x = z by only opair_right
+  obtain d hd: ∀z. z ∈ d ↔ ∃p∈q. ∃y. isOPair(p, y, z) by only u image_is[p z. ∃y. isOPair(p, y, z)]
+  by only hd OPairIn
+
+lemma minus_in_l (q r) hq: IsConstructible(q); hr: IsConstructible(r) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ z ∈ q ∧ z ∉ r
+  sep t ht: z∈q. z ∉ r
+  have tc: ∀z∈t. IsConstructible(z) by only ht hq constructible_transitive
+  have m: ∀z. z ∈ t ↔ OpMinus(z, q, r) by only ht OpMinus
+  by only ht tc m hq hr constructible_minus
+
+lemma product_in_l (q r) hq: IsConstructible(q); hr: IsConstructible(r) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃x y. isOPair(z, x, y) ∧ x ∈ q ∧ y ∈ r
+  obtain t ht: ∀p. p ∈ t ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ q ∧ y ∈ r ∧ x = x by graph_is[x y. x = x]
+  have m: ∀z. z ∈ t ↔ OpProduct(z, q, r) by only ht OpProduct
+  have tc: ∀z∈t. IsConstructible(z) by only m OpProduct hq hr constructible_transitive constructible_opair
+  have k: IsConstructible(t) by only tc m hq hr constructible_product
+  by only k m OpProduct
+
+lemma member_in_l (q r) hq: IsConstructible(q); hr: IsConstructible(r) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃x y. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y
+  obtain d hd: ∀z. z ∈ d ↔ ∃y. OPairIn(z, y, q) by domain_is
+  sep t ht: z∈d. ∃x y. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y
+  have m: ∀z. z ∈ t ↔ OpMember(z, q, r) by only ht hd OpMember
+  have tc: ∀z∈t. IsConstructible(z) by only m OpMember hq opair_in_elements
+  have k: IsConstructible(t) by only tc m hq hr constructible_member
+  by only k m OpMember
+
+lemma domain_in_l (q) hq: IsConstructible(q) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃y. OPairIn(z, y, q)
+  obtain t ht: ∀z. z ∈ t ↔ ∃y. OPairIn(z, y, q) by domain_is
+  have m: ∀z. z ∈ t ↔ OpDomain(z, q, q) by only ht OpDomain
+  have tc: ∀z∈t. IsConstructible(z) by only ht hq opair_in_elements
+  have k: IsConstructible(t) by only tc m hq constructible_domain
+  by only k ht
+
+lemma same_in_l (q) hq: IsConstructible(q) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃s. isOPair(z, s, s) ∧ s ∈ q
+  obtain t ht: ∀p. p ∈ t ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ q ∧ y ∈ q ∧ x = y by graph_is[x y. x = y]
+  have m: ∀z. z ∈ t ↔ OpSame(z, q, q) by only ht OpSame
+  have tc: ∀z∈t. IsConstructible(z) by only m OpSame hq constructible_transitive constructible_opair
+  have k: IsConstructible(t) by only tc m hq constructible_same
+  by only k m OpSame
+
+lemma lift_in_l (q r) hq: IsConstructible(q); hr: IsConstructible(r) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃t v s y. isOPair(z, t, v) ∧ isOPair(t, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r
+  obtain d hd: ∀z. z ∈ d ↔ ∃y. OPairIn(z, y, q) by domain_is
+  obtain e he: ∀y. y ∈ e ↔ ∃z. OPairIn(z, y, q) by range_is
+  obtain a ha: ∀p. p ∈ a ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ d ∧ y ∈ r ∧ x = x by graph_is[x y. x = x]
+  obtain t ht: ∀p. p ∈ t ↔ ∃x v. isOPair(p, x, v) ∧ x ∈ a ∧ v ∈ e ∧ ∃s y. isOPair(x, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r by graph_is[x v. ∃s y. isOPair(x, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r]
+  have m: ∀z. z ∈ t ↔ ∃t v s y. isOPair(z, t, v) ∧ isOPair(t, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r by only ht ha hd he
+  have m2: ∀z. z ∈ t ↔ OpLift(z, q, r) by only m OpLift
+  have tc: ∀z∈t. IsConstructible(z)
+    { take z assume hz
+      obtain p v s y h: isOPair(z, p, v) ∧ isOPair(p, s, y) ∧ OPairIn(s, v, q) ∧ y ∈ r by only hz m
+      have c1: IsConstructible(s) ∧ IsConstructible(v) by only h hq opair_in_elements
+      have c2: IsConstructible(y) by only h hr constructible_transitive
+      have c3: IsConstructible(p) by only h c1 c2 constructible_opair
+      by only h c1 c3 constructible_opair }
+  have k: IsConstructible(t) by only tc m2 hq hr constructible_lift
+  by only k m
+
+lemma last_in_l (q r) hq: IsConstructible(q); hr: IsConstructible(r) |- ∃t. IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃t s y. isOPair(z, t, y) ∧ isOPair(t, s, y) ∧ s ∈ q ∧ y ∈ r
+  obtain a ha: ∀p. p ∈ a ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ q ∧ y ∈ r ∧ x = x by graph_is[x y. x = x]
+  obtain t ht: ∀p. p ∈ t ↔ ∃x y. isOPair(p, x, y) ∧ x ∈ a ∧ y ∈ r ∧ ∃s. isOPair(x, s, y) ∧ s ∈ q by graph_is[x y. ∃s. isOPair(x, s, y) ∧ s ∈ q]
+  have m: ∀z. z ∈ t ↔ ∃t s y. isOPair(z, t, y) ∧ isOPair(t, s, y) ∧ s ∈ q ∧ y ∈ r by only ht ha
+  have m2: ∀z. z ∈ t ↔ OpLast(z, q, r) by only m OpLast
+  have tc: ∀z∈t. IsConstructible(z)
+    { take z assume hz
+      obtain p s y h: isOPair(z, p, y) ∧ isOPair(p, s, y) ∧ s ∈ q ∧ y ∈ r by only hz m
+      have c1: IsConstructible(s) ∧ IsConstructible(y) by only h hq hr constructible_transitive
+      have c3: IsConstructible(p) by only h c1 constructible_opair
+      by only h c1 c3 constructible_opair }
+  have k: IsConstructible(t) by only tc m2 hq hr constructible_last
+  by only k m

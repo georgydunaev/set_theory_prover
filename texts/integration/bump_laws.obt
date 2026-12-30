@@ -66,6 +66,10 @@ Schema norm_swap_change (K : OrderedField) (E : (NormedSpace K)) (x : (el (vecs 
   (eq_trans (rel (ring K)) (norm E (nsub K E y x)) (norm E (gneg (vecs E) (nsub K E x y))) (norm E (nsub K E x y)) (norm_eq K E (nsub K E y x) (gneg (vecs E) (nsub K E x y)) (eq_trans (el (vecs E)) (gadd (vecs E) y (gneg (vecs E) x)) (gadd (vecs E) (gneg (vecs E) x) y) (gneg (vecs E) (gadd (vecs E) x (gneg (vecs E) y))) (gcomm (vecs E) y (gneg (vecs E) x)) (eq_sym (el (vecs E)) (gneg (vecs E) (gadd (vecs E) x (gneg (vecs E) y))) (gadd (vecs E) (gneg (vecs E) x) y) (eq_trans (el (vecs E)) (gneg (vecs E) (gadd (vecs E) x (gneg (vecs E) y))) (gadd (vecs E) (gneg (vecs E) x) (gneg (vecs E) (gneg (vecs E) y))) (gadd (vecs E) (gneg (vecs E) x) y) (group_neg_add (vecs E) x (gneg (vecs E) y)) (eq_map (el (vecs E)) (el (vecs E)) (z. (gadd (vecs E) (gneg (vecs E) x) z)) (gneg (vecs E) (gneg (vecs E) y)) y (group_neg_neg (vecs E) y)))))) (norm_neg K E (nsub K E x y))) ;
 Schema norm_moves_less (K : OrderedField) (E : (NormedSpace K)) (x : (el (vecs E))) (y : (el (vecs E))) : (fle K (fabs K (rsub (ring K) (norm E x) (norm E y))) (norm E (nsub K E x y))) :=
   (abs_of_both K (norm E x) (norm E y) (norm E (nsub K E x y)) (norm_below_change K E x y) (fle_eq K (rsub (ring K) (norm E y) (norm E x)) (rsub (ring K) (norm E y) (norm E x)) (norm E (nsub K E y x)) (norm E (nsub K E x y)) (refl (rsub (ring K) (norm E y) (norm E x))) (norm_swap_change K E x y) (norm_below_change K E y x))) ;
+
+# The number max(0, 1 - max(0, |x| - R)). For R >= 0 this function of x is 1 for |x| <= R and 0 for |x| >= R + 1. E is a normed space over K and x a
+# point of it.
+# Example: E = R and R = 1: 1 at x = 1, 0.5 at x = 1.5 and 0 at x = 2.
 abbrevTerm plateau (K : OrderedField) (E : (NormedSpace K)) (R : (rel (ring K))) (x : (el (vecs E))) : (rel (ring K)) :=
   (fmax K (rzero (ring K)) (rsub (ring K) (rone (ring K)) (fmax K (rzero (ring K)) (rsub (ring K) (norm E x) R)))) ;
 Schema minus_moves_same (K : OrderedField) (c : (rel (ring K))) (x : (rel (ring K))) (y : (rel (ring K))) : (Id (rel (ring K)) (fabs K (rsub (ring K) (rsub (ring K) c x) (rsub (ring K) c y))) (fabs K (rsub (ring K) x y))) :=

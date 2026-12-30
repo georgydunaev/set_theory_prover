@@ -1,0 +1,216 @@
+# Separation in L, without reflection: the formulas P for which {s ∈ a : P(s)} is in L are closed under not, and, or, → and
+# ↔ and under "there is y in L". The variables of a formula are read off from s by functions on a that are in L.
+use constructible.steps
+
+def IsSeparable(P/1, a) := ∃b. IsConstructible(b) ∧ ∀s. s ∈ b ↔ s ∈ a ∧ P(s)
+
+# g is a function on a, and in L
+def IsMap(g, a) := IsConstructible(g) ∧ (∀s∈a. ∃y. OPairIn(s, y, g)) ∧ ∀s x y. OPairIn(s, x, g) ∧ OPairIn(s, y, g) → x = y
+
+def isProduct(c, a, b) := ∀z. z ∈ c ↔ ∃x y. isOPair(z, x, y) ∧ x ∈ a ∧ y ∈ b
+
+# ==== connectives ====
+
+lemma separable_same (P/1 Q/1; a) h: IsSeparable(P, a); e: ∀s∈a. P(s) ↔ Q(s) |- IsSeparable(Q, a)
+  by IsSeparable
+
+lemma separable_true (a) h: IsConstructible(a) |- IsSeparable([s. s = s], a)
+  by IsSeparable
+
+lemma separable_not (P/1; a) ha: IsConstructible(a); h: IsSeparable(P, a) |- IsSeparable([s. ¬ P(s)], a)
+  obtain b hb: IsConstructible(b) ∧ ∀s. s ∈ b ↔ s ∈ a ∧ P(s) by IsSeparable
+  obtain c hc: IsConstructible(c) ∧ ∀z. z ∈ c ↔ z ∈ a ∧ z ∉ b by only ha hb minus_in_l
+  by only hb hc IsSeparable
+
+lemma separable_and (P/1 Q/1; a) ha: IsConstructible(a); h: IsSeparable(P, a); k: IsSeparable(Q, a) |- IsSeparable([s. P(s) ∧ Q(s)], a)
+  obtain b hb: IsConstructible(b) ∧ ∀s. s ∈ b ↔ s ∈ a ∧ P(s) by IsSeparable
+  obtain c hc: IsConstructible(c) ∧ ∀s. s ∈ c ↔ s ∈ a ∧ Q(s) by IsSeparable
+  obtain d hd: IsConstructible(d) ∧ ∀z. z ∈ d ↔ z ∈ b ∧ z ∉ c by only hb hc minus_in_l
+  obtain e he: IsConstructible(e) ∧ ∀z. z ∈ e ↔ z ∈ b ∧ z ∉ d by only hb hd minus_in_l
+  have m: ∀s. s ∈ e ↔ s ∈ a ∧ P(s) ∧ Q(s) by only hb hc hd he
+  by only he m IsSeparable
+
+lemma separable_or (P/1 Q/1; a) ha: IsConstructible(a); h: IsSeparable(P, a); k: IsSeparable(Q, a) |- IsSeparable([s. P(s) ∨ Q(s)], a)
+  have h1: IsSeparable([s. ¬ P(s)], a) by separable_not[P]
+  have k1: IsSeparable([s. ¬ Q(s)], a) by separable_not[Q]
+  have m: IsSeparable([s. ¬ P(s) ∧ ¬ Q(s)], a) by only ha h1 k1 separable_and[s. ¬ P(s)][s. ¬ Q(s)]
+  have m1: IsSeparable([s. ¬ (¬ P(s) ∧ ¬ Q(s))], a) by only ha m separable_not[s. ¬ P(s) ∧ ¬ Q(s)]
+  have e: ∀s∈a. ¬ (¬ P(s) ∧ ¬ Q(s)) ↔ P(s) ∨ Q(s) by only
+  by only m1 e separable_same[s. ¬ (¬ P(s) ∧ ¬ Q(s))][s. P(s) ∨ Q(s)]
+
+lemma separable_imp (P/1 Q/1; a) ha: IsConstructible(a); h: IsSeparable(P, a); k: IsSeparable(Q, a) |- IsSeparable([s. P(s) → Q(s)], a)
+  have h1: IsSeparable([s. ¬ P(s)], a) by separable_not[P]
+  have m: IsSeparable([s. ¬ P(s) ∨ Q(s)], a) by only ha h1 k separable_or[s. ¬ P(s)][s. Q(s)]
+  have e: ∀s∈a. ¬ P(s) ∨ Q(s) ↔ (P(s) → Q(s)) by only
+  by only m e separable_same[s. ¬ P(s) ∨ Q(s)][s. P(s) → Q(s)]
+
+lemma separable_iff (P/1 Q/1; a) ha: IsConstructible(a); h: IsSeparable(P, a); k: IsSeparable(Q, a) |- IsSeparable([s. P(s) ↔ Q(s)], a)
+  have h1: IsSeparable([s. P(s) → Q(s)], a) by separable_imp[P][Q]
+  have k1: IsSeparable([s. Q(s) → P(s)], a) by separable_imp[Q][P]
+  have m: IsSeparable([s. (P(s) → Q(s)) ∧ (Q(s) → P(s))], a) by only ha h1 k1 separable_and[s. P(s) → Q(s)][s. Q(s) → P(s)]
+  have e: ∀s∈a. (P(s) → Q(s)) ∧ (Q(s) → P(s)) ↔ (P(s) ↔ Q(s)) by only
+  by only m e separable_same[s. (P(s) → Q(s)) ∧ (Q(s) → P(s))][s. P(s) ↔ Q(s)]
+
+# ==== maps, by which the variables of a formula are read off from s ====
+
+lemma product_map (a b) ha: IsConstructible(a); hb: IsConstructible(b) |- ∃c. IsConstructible(c) ∧ isProduct(c, a, b)
+  by product_in_l isProduct
+
+lemma map_lift (g a b c) hg: IsMap(g, a); hb: IsConstructible(b); hc: isProduct(c, a, b) |- ∃f. IsMap(f, c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f) ↔ OPairIn(s, v, g))
+  have gl: IsConstructible(g) by only hg IsMap
+  obtain f hf: IsConstructible(f) ∧ ∀z. z ∈ f ↔ ∃t v s y. isOPair(z, t, v) ∧ isOPair(t, s, y) ∧ OPairIn(s, v, g) ∧ y ∈ b by only gl hb lift_in_l
+  have k: ∀t v. OPairIn(t, v, f) ↔ ∃s y. isOPair(t, s, y) ∧ OPairIn(s, v, g) ∧ y ∈ b
+    { take t v
+      have k1: OPairIn(t, v, f) → ∃s y. isOPair(t, s, y) ∧ OPairIn(s, v, g) ∧ y ∈ b
+        { assume h
+          obtain z hz: z ∈ f ∧ isOPair(z, t, v) by only h OPairIn
+          obtain t' v' s y m: isOPair(z, t', v') ∧ isOPair(t', s, y) ∧ OPairIn(s, v', g) ∧ y ∈ b by only hz hf
+          have e: t = t' ∧ v = v' by only hz m opair_injective
+          by only e m }
+      have k2: (∃s y. isOPair(t, s, y) ∧ OPairIn(s, v, g) ∧ y ∈ b) → OPairIn(t, v, f)
+        { assume h
+          obtain z hz: isOPair(z, t, v) by opair_is
+          have m: z ∈ f by only hz hf h
+          by only m hz OPairIn }
+      by only k1 k2 }
+  have ab: ∀t s y. isOPair(t, s, y) ∧ t ∈ c → s ∈ a ∧ y ∈ b by only hc isProduct opair_injective
+  have m1: ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f) ↔ OPairIn(s, v, g)) by only ab k opair_injective
+  have m2: ∀t∈c. ∃v. OPairIn(t, v, f)
+    { take t assume ht
+      obtain s y hs: isOPair(t, s, y) ∧ s ∈ a by only ht hc isProduct
+      by only hs ht m1 hg IsMap }
+  have m3: ∀t x y. OPairIn(t, x, f) ∧ OPairIn(t, y, f) → x = y
+    { take t x y assume h
+      obtain s u hs: isOPair(t, s, u) ∧ OPairIn(s, x, g) by only h k
+      obtain s' u' hs': isOPair(t, s', u') ∧ OPairIn(s', y, g) by only h k
+      have e: s = s' by only hs hs' opair_left
+      by only e hs hs' hg IsMap }
+  by only hf m1 m2 m3 IsMap
+
+lemma map_last (a b c) ha: IsConstructible(a); hb: IsConstructible(b); hc: isProduct(c, a, b) |- ∃f. IsMap(f, c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f) ↔ v = y)
+  obtain f hf: IsConstructible(f) ∧ ∀z. z ∈ f ↔ ∃t s y. isOPair(z, t, y) ∧ isOPair(t, s, y) ∧ s ∈ a ∧ y ∈ b by only ha hb last_in_l
+  have k: ∀t v. OPairIn(t, v, f) ↔ ∃s. isOPair(t, s, v) ∧ s ∈ a ∧ v ∈ b
+    { take t v
+      have k1: OPairIn(t, v, f) → ∃s. isOPair(t, s, v) ∧ s ∈ a ∧ v ∈ b
+        { assume h
+          obtain z hz: z ∈ f ∧ isOPair(z, t, v) by only h OPairIn
+          obtain t' s y m: isOPair(z, t', y) ∧ isOPair(t', s, y) ∧ s ∈ a ∧ y ∈ b by only hz hf
+          have e: t = t' ∧ v = y by only hz m opair_injective
+          by only e m }
+      have k2: (∃s. isOPair(t, s, v) ∧ s ∈ a ∧ v ∈ b) → OPairIn(t, v, f)
+        { assume h
+          obtain z hz: isOPair(z, t, v) by opair_is
+          have m: z ∈ f by only hz hf h
+          by only m hz OPairIn }
+      by only k1 k2 }
+  have ab: ∀t s y. isOPair(t, s, y) ∧ t ∈ c → s ∈ a ∧ y ∈ b by only hc isProduct opair_injective
+  have m1: ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f) ↔ v = y) by only ab k opair_injective
+  have m2: ∀t∈c. ∃v. OPairIn(t, v, f) by only m1 hc isProduct
+  have m3: ∀t x y. OPairIn(t, x, f) ∧ OPairIn(t, y, f) → x = y by only k opair_right
+  by only hf m1 m2 m3 IsMap
+
+lemma map_same (a) ha: IsConstructible(a) |- ∃f. IsMap(f, a) ∧ ∀s v. OPairIn(s, v, f) ↔ s ∈ a ∧ v = s
+  obtain f hf: IsConstructible(f) ∧ ∀z. z ∈ f ↔ ∃s. isOPair(z, s, s) ∧ s ∈ a by only ha same_in_l
+  have k1: ∀s v. OPairIn(s, v, f) → s ∈ a ∧ v = s
+    { take s v assume h
+      obtain z hz: z ∈ f ∧ isOPair(z, s, v) by only h OPairIn
+      obtain u hu: isOPair(z, u, u) ∧ u ∈ a by only hz hf
+      have e: s = u ∧ v = u by only hu hz opair_injective
+      by only e hu }
+  have k2: ∀s∈a. OPairIn(s, s, f)
+    { take s assume hs
+      obtain z hz: isOPair(z, s, s) by opair_is
+      by only hz hs hf OPairIn }
+  have k: ∀s v. OPairIn(s, v, f) ↔ s ∈ a ∧ v = s by only k1 k2
+  by only hf k IsMap
+
+lemma map_constant (a p) ha: IsConstructible(a); hp: IsConstructible(p) |- ∃f. IsMap(f, a) ∧ ∀s v. OPairIn(s, v, f) ↔ s ∈ a ∧ v = p
+  obtain b hb: isPair(b, p, p) by pair_is
+  have hb1: ∀v. v ∈ b ↔ v = p by only hb isPair
+  have hb2: IsConstructible(b) by only hb hp constructible_pair
+  obtain f hf: IsConstructible(f) ∧ ∀z. z ∈ f ↔ ∃x y. isOPair(z, x, y) ∧ x ∈ a ∧ y ∈ b by only ha hb2 product_in_l
+  have k1: ∀s v. OPairIn(s, v, f) → s ∈ a ∧ v = p
+    { take s v assume h
+      obtain z hz: z ∈ f ∧ isOPair(z, s, v) by only h OPairIn
+      obtain x y hu: isOPair(z, x, y) ∧ x ∈ a ∧ y ∈ b by only hz hf
+      have e: s = x ∧ v = y by only hu hz opair_injective
+      by only e hu hb1 }
+  have k2: ∀s∈a. OPairIn(s, p, f)
+    { take s assume hs
+      obtain z hz: isOPair(z, s, p) by opair_is
+      by only hz hs hf hb1 OPairIn }
+  have k: ∀s v. OPairIn(s, v, f) ↔ s ∈ a ∧ v = p by only k1 k2
+  by only hf k IsMap
+
+# ==== quantifiers and membership ====
+
+lemma separable_ex (Q/2; a) ha: IsConstructible(a); h: ∀b c. IsConstructible(b) ∧ IsConstructible(c) ∧ isProduct(c, a, b) → IsSeparable([t. ∃s y. isOPair(t, s, y) ∧ Q(s, y)], c)
+    |- IsSeparable([s. ∃y. IsConstructible(y) ∧ Q(s, y)], a)
+  obtain b hb: IsLevel(b) ∧ ∀s∈a. (∃y. IsConstructible(y) ∧ Q(s, y)) → ∃y∈b. Q(s, y) by collect[Q]
+  have lb: IsConstructible(b) by only hb level_constructible
+  obtain c hc: IsConstructible(c) ∧ isProduct(c, a, b) by only ha lb product_map
+  obtain d hd: IsConstructible(d) ∧ ∀t. t ∈ d ↔ t ∈ c ∧ ∃s y. isOPair(t, s, y) ∧ Q(s, y) by only h hc lb IsSeparable
+  obtain e he: IsConstructible(e) ∧ ∀z. z ∈ e ↔ ∃y. OPairIn(z, y, d) by only hd domain_in_l
+  have k1: ∀s∈e. s ∈ a ∧ ∃y. IsConstructible(y) ∧ Q(s, y)
+    { take s assume hs
+      obtain y t hy: t ∈ d ∧ isOPair(t, s, y) by only hs he OPairIn
+      obtain s' y' h1: isOPair(t, s', y') ∧ Q(s', y') by only hy hd
+      obtain s2 y2 h2: isOPair(t, s2, y2) ∧ s2 ∈ a ∧ y2 ∈ b by only hy hd hc isProduct
+      have e1: s = s' ∧ y = y' by only hy h1 opair_injective
+      have e2: s = s2 ∧ y = y2 by only hy h2 opair_injective
+      by only e1 e2 h1 h2 lb constructible_transitive }
+  have k2: ∀s∈a. (∃y. IsConstructible(y) ∧ Q(s, y)) → s ∈ e
+    { take s assume hs assume h1
+      obtain y hy: y ∈ b ∧ Q(s, y) by only hs h1 hb
+      obtain t ht: isOPair(t, s, y) by opair_is
+      have m: t ∈ d by only ht hy hs hc hd isProduct
+      by only m ht he OPairIn }
+  by only he k1 k2 IsSeparable
+
+lemma separable_in (a g f) ha: IsConstructible(a); hg: IsMap(g, a); hf: IsMap(f, a) |- IsSeparable([s. ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ x ∈ y], a)
+  obtain t ht: IsConstructible(t) ∧ ∀z. z ∈ t ↔ ∃x y. OPairIn(z, x, g) ∧ OPairIn(z, y, f) ∧ x ∈ y by only hg hf IsMap member_in_l
+  obtain u hu: IsConstructible(u) ∧ ∀z. z ∈ u ↔ z ∈ a ∧ z ∉ t by only ha ht minus_in_l
+  obtain b hb: IsConstructible(b) ∧ ∀z. z ∈ b ↔ z ∈ a ∧ z ∉ u by only ha hu minus_in_l
+  have k: ∀z. z ∈ b ↔ z ∈ a ∧ ∃x y. OPairIn(z, x, g) ∧ OPairIn(z, y, f) ∧ x ∈ y by only hb hu ht
+  by only hb k IsSeparable
+
+lemma separable_eq (a g f) ha: IsConstructible(a); hg: IsMap(g, a); hf: IsMap(f, a) |- IsSeparable([s. ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ x = y], a)
+  have k: ∀b c. IsConstructible(b) ∧ IsConstructible(c) ∧ isProduct(c, a, b) → IsSeparable([t. ∃s z. isOPair(t, s, z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)], c)
+    { take b c assume h
+      obtain g' h1: IsMap(g', c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, g') ↔ OPairIn(s, v, g)) by only h hg map_lift
+      obtain f' h2: IsMap(f', c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, f') ↔ OPairIn(s, v, f)) by only h hf map_lift
+      obtain l h3: IsMap(l, c) ∧ ∀t s y v. isOPair(t, s, y) ∧ t ∈ c → (OPairIn(t, v, l) ↔ v = y) by only h ha map_last
+      have s1: IsSeparable([s. ∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y], c) by only h h1 h3 separable_in
+      have s2: IsSeparable([s. ∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y], c) by only h h2 h3 separable_in
+      have s3: IsSeparable([s. (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y) ↔ (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y)], c)
+        by only h s1 s2 separable_iff[s. ∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y][s. ∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y]
+      have s4: IsSeparable([s. ¬ ((∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y) ↔ (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y))], c)
+        by only h s3 separable_not[s. (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y) ↔ (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y)]
+      have e: ∀t∈c. ¬ ((∃x y. OPairIn(t, x, l) ∧ OPairIn(t, y, g') ∧ x ∈ y) ↔ (∃x y. OPairIn(t, x, l) ∧ OPairIn(t, y, f') ∧ x ∈ y)) ↔ ∃s z. isOPair(t, s, z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)
+        { take t assume ht
+          obtain s z hs: isOPair(t, s, z) ∧ s ∈ a by only ht h isProduct
+          obtain x hx: OPairIn(s, x, g) ∧ OPairIn(t, x, g') by only hs ht h1 hg IsMap
+          obtain y hy: OPairIn(s, y, f) ∧ OPairIn(t, y, f') by only hs ht h2 hf IsMap
+          have u1: ∀v. OPairIn(t, v, g') → v = x by only hx h1 IsMap
+          have u2: ∀v. OPairIn(t, v, f') → v = y by only hy h2 IsMap
+          have u3: ∀v. OPairIn(t, v, l) ↔ v = z by only hs ht h3
+          have u4: ∀s' z'. isOPair(t, s', z') → s' = s ∧ z' = z by only hs opair_injective
+          have u5: ∀v. OPairIn(s, v, g) → v = x by only hx hg IsMap
+          have u6: ∀v. OPairIn(s, v, f) → v = y by only hy hf IsMap
+          have m1: (∃x y. OPairIn(t, x, l) ∧ OPairIn(t, y, g') ∧ x ∈ y) ↔ z ∈ x by only u1 u3 hx
+          have m2: (∃x y. OPairIn(t, x, l) ∧ OPairIn(t, y, f') ∧ x ∈ y) ↔ z ∈ y by only u2 u3 hy
+          have m3: (∃s z. isOPair(t, s, z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)) ↔ ¬ (z ∈ x ↔ z ∈ y) by only u4 u5 u6 hs hx hy
+          by only m1 m2 m3 }
+      by only s4 e separable_same[s. ¬ ((∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, g') ∧ x ∈ y) ↔ (∃x y. OPairIn(s, x, l) ∧ OPairIn(s, y, f') ∧ x ∈ y))][t. ∃s z. isOPair(t, s, z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)] }
+  have m: IsSeparable([s. ∃z. IsConstructible(z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)], a) by only ha k separable_ex[s z. ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)]
+  have m1: IsSeparable([s. ¬ ∃z. IsConstructible(z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)], a) by only ha m separable_not[s. ∃z. IsConstructible(z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)]
+  have e: ∀s∈a. (¬ ∃z. IsConstructible(z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)) ↔ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ x = y
+    { take s assume hs
+      obtain x hx: OPairIn(s, x, g) by only hs hg IsMap
+      obtain y hy: OPairIn(s, y, f) by only hs hf IsMap
+      have u5: ∀v. OPairIn(s, v, g) → v = x by only hx hg IsMap
+      have u6: ∀v. OPairIn(s, v, f) → v = y by only hy hf IsMap
+      have cx: IsConstructible(x) ∧ IsConstructible(y) by only hx hy hg hf IsMap opair_in_elements
+      have i: (¬ ∃z. IsConstructible(z) ∧ ¬ (z ∈ x ↔ z ∈ y)) → x = y { assume n have n2: ∀z. z ∈ x ↔ z ∈ y by only n cx constructible_transitive by only n2 eq_ext }
+      by only u5 u6 hx hy i }
+  by only m1 e separable_same[s. ¬ ∃z. IsConstructible(z) ∧ ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ ¬ (z ∈ x ↔ z ∈ y)][s. ∃x y. OPairIn(s, x, g) ∧ OPairIn(s, y, f) ∧ x = y]
