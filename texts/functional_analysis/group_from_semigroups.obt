@@ -21,6 +21,10 @@ open normed_signs K ;
 Schema minus_minus (y : Vec E) : -_E (-_E y) =_E y := (calc -_E (-_E y) =_E y by algebra) ;
 Schema halves_give (t e : Scalar) (x y z : Vec E) (a : IsNear K E (half * t * e) x y) (b : IsNear K E (half * t * e) y z) : IsNear K E (t * e) x z :=
   (near_less K E (half * t * e + half * t * e) (t * e) (fle_of_eq K (half * t * e + half * t * e) (t * e) (calc half * t * e + half * t * e = half * (t * e) + half * (t * e) by algebra = t * e by fhalf_sum K (t * e))) x z (near_trans K E (half * t * e) (half * t * e) x y z a b)) ;
+Schema linear_replaced (A B : Fun K E E) (s : (Forall (x : Vec E) -> A x =_E B x)) (l : IsLinear K E E B) : IsLinear K E E A :=
+  (both (Forall (x y : Vec E) -> A (x +_E y) =_E A x +_E A y) (Forall (a : Scalar) (x : Vec E) -> A (a x) =_E a \Scaling_E A x)
+    (fn (x y : Vec E) => (calc A (x +_E y) =_E B (x +_E y) by s (x +_E y) =_E B x +_E B y by (fst l) x y =_E A x +_E B y by sym s x =_E A x +_E A y by sym s y))
+    (fn (a : Scalar) (x : Vec E) => (calc A (a x) =_E B (a x) by s (a x) =_E a \Scaling_E B x by (snd l) a x =_E a \Scaling_E A x by sym s x))) ;
 Schema powered_shifted (t : Scalar) (k : Nat) : powered K half (half * t) k = half * powered K half t k :=
   (nat_rec (k. powered K half (half * t) k = half * powered K half t k) (refl (half * t)) (k. h. eq_map Scalar Scalar (z. half * z) (powered K half (half * t) k) (half * powered K half t k) h) k) ;
 
@@ -182,5 +186,53 @@ Schema joined_adds_back (a t : Scalar) (a0 : 0 <= a) (x : Vec E) : (U (-a + t)) 
 Schema joined_adds (s t : Scalar) (x : Vec E) : (U (s + t)) x =_E (U s) ((U t) x) :=
   (or_elim (0 <= s) (0 <= -s) ((U (s + t)) x =_E (U s) ((U t) x)) (s0. joined_adds_first K E S T aS aT c r U j s t s0 x)
     (s0. transport Scalar (z. (U (z + t)) x =_E (U z) ((U t) x)) (-(-s)) s (calc -(-s) = s by algebra) (joined_adds_back K E S T aS aT c r U j (-s) t s0 x)) (nonneg_or_opposite K E S T s)) ;
+End ;
+
+# ---- each U(t) is an S(a) or a T(a) ----
+
+Schema joined_back (U : TimeFamily K E) (j : IsJoinedFrom K E S T U) (t : Scalar) (t0 : 0 <= -t) (x : Vec E) : (U t) x =_E (T (-t)) x :=
+  (eq_trans (Vec E) ((U t) x) ((U (-(-t))) x) ((T (-t)) x) (family_at K E U t (-(-t)) (calc t = -(-t) by algebra) x) ((snd j) (-t) t0 x)) ;
+
+Section (U : TimeFamily K E) (j : IsJoinedFrom K E S T U) ;
+Schema joined_linear (lS : FamilyLinear K E S) (lT : FamilyLinear K E T) : FamilyLinear K E U :=
+  (fn (t : Scalar) => or_elim (0 <= t) (0 <= -t) (IsLinear K E E (U t)) (t0. linear_replaced K E (U t) (S t) (fn (x : Vec E) => (fst j) t t0 x) (lS t))
+    (t0. linear_replaced K E (U t) (T (-t)) (fn (x : Vec E) => joined_back K E S T U j t t0 x) (lT (-t))) (nonneg_or_opposite K E S T t)) ;
+Schema joined_bounded (bS : IsContraction K E S) (bT : IsContraction K E T) (t : Scalar) : BoundedBy K E E (U t) 1 :=
+  (or_elim (0 <= t) (0 <= -t) (BoundedBy K E E (U t) 1) (t0. (fn (x : Vec E) => transport (Vec E) (z. |z|_E <= 1 * |x|_E) ((S t) x) ((U t) x) (eq_sym (Vec E) ((U t) x) ((S t) x) ((fst j) t t0 x)) ((bS t t0) x)))
+    (t0. (fn (x : Vec E) => transport (Vec E) (z. |z|_E <= 1 * |x|_E) ((T (-t)) x) ((U t) x) (eq_sym (Vec E) ((U t) x) ((T (-t)) x) (joined_back K E S T U j t t0 x)) ((bT (-t) t0) x))) (nonneg_or_opposite K E S T t)) ;
+Schema joined_near (e : Scalar) (h : Scalar) (h0 : 0 <= h) (x y : Vec E) (n : IsNear K E e ((S h) x) y) : IsNear K E e ((U h) x) y := (near_replaced K E e ((S h) x) ((U h) x) y y (eq_sym (Vec E) ((U h) x) ((S h) x) ((fst j) h h0 x)) (refl y) n) ;
+Schema joined_continuous (k : StronglyContinuous K E S) : StronglyContinuous K E U :=
+  (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. a. (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E e ((U h) x) x)) d (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E e ((U h) x) x) (fst a)
+    (fn (h : Scalar) (h0 : 0 <= h) (i : h <= d) => joined_near K E S T U j e h h0 x x ((snd a) h h0 i))))) (k x e e0))) ;
+Schema joined_slope (x y : Vec E) (k : HasSlope0 K E S x y) : HasSlope0 K E U x y :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. a. (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((U h) x) (x -_E h y))) d (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((U h) x) (x -_E h y)) (fst a)
+    (fn (h : Scalar) (h0 : 0 <= h) (i : h <= d) => joined_near K E S T U j (h * e) h h0 x (x -_E h y) ((snd a) h h0 i))))) (k e e0))) ;
+Schema slope_of_joined (x y : Vec E) (k : HasSlope0 K E U x y) : HasSlope0 K E S x y :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. a. (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((S h) x) (x -_E h y))) d (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((S h) x) (x -_E h y)) (fst a)
+    (fn (h : Scalar) (h0 : 0 <= h) (i : h <= d) => near_replaced K E (h * e) ((U h) x) ((S h) x) (x -_E h y) (x -_E h y) ((fst j) h h0 x) (refl (x -_E h y)) ((snd a) h h0 i))))) (k e e0))) ;
+End ;
+End ;
+
+# ---- the theorem ----
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (uc : UniqueChoice (Sigma (t : rel (ring K)) * el (vecs E)) (el (vecs E))) (G(x : el (vecs E))(y : el (vecs E)) : prop) ;
+open normed_signs K ;
+Section (J J' S T : TimeFamily K E) (o : IsOppositePair K E (x. y. G x y) J J') (lS : IsStepLimit K E J S) (lT : IsStepLimit K E J' T) (gS : IsGeneratedBy K E (x. y. G x y) S) (gT : IsGeneratedBy K E (x. y. G x (-_E y)) T) (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) ;
+Schema joined_is_group (U : TimeFamily K E) (j : IsJoinedFrom K E S T U) : IsContractionGroup K E U :=
+  proof
+    have cross : (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (x : Vec E) -> (S s) ((T t) x) =_E (T t) ((S s) x)) by (fn (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (x : Vec E) => limits_cross K E (x. y. G x y) J J' o S T lS lT gS gT s t s0 t0 x)
+    have stays : (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (S t) ((T t) x) =_E x) by (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => round_trip_stays em K E complete (x. y. G x y) S T gS gT cross dense t t0 x)
+    have a : FamilyLinear K E U by joined_linear K E S T U j (fst gS) (fst gT)
+    have b : (Forall (x : Vec E) -> (U 0) x =_E x) by (fn (x : Vec E) => eq_trans (Vec E) ((U 0) x) ((S 0) x) x ((fst j) 0 (fle_refl K 0) x) ((fst (fst (snd gS))) x))
+    have c : (Forall (s t : Scalar) (x : Vec E) -> (U (s + t)) x =_E (U s) ((U t) x)) by (fn (s t : Scalar) (x : Vec E) => joined_adds K E S T (snd (fst (snd gS))) (snd (fst (snd gT))) cross stays U j s t x)
+    have d : (Forall (t : Scalar) -> BoundedBy K E E (U t) 1) by (fn (t : Scalar) => joined_bounded K E S T U j (fst (snd (snd gS))) (fst (snd (snd gT))) t)
+    have e : StronglyContinuous K E U by joined_continuous K E S T U j (fst (snd (snd (snd gS))))
+    show IsContractionGroup K E U by both (FamilyLinear K E U) (Both (Forall (x : Vec E) -> (U 0) x =_E x) (Both (Forall (s t : Scalar) (x : Vec E) -> (U (s + t)) x =_E (U s) ((U t) x)) (Both (Forall (t : Scalar) -> BoundedBy K E E (U t) 1) (StronglyContinuous K E U)))) a
+      (both (Forall (x : Vec E) -> (U 0) x =_E x) (Both (Forall (s t : Scalar) (x : Vec E) -> (U (s + t)) x =_E (U s) ((U t) x)) (Both (Forall (t : Scalar) -> BoundedBy K E E (U t) 1) (StronglyContinuous K E U))) b
+        (both (Forall (s t : Scalar) (x : Vec E) -> (U (s + t)) x =_E (U s) ((U t) x)) (Both (Forall (t : Scalar) -> BoundedBy K E E (U t) 1) (StronglyContinuous K E U)) c (both (Forall (t : Scalar) -> BoundedBy K E E (U t) 1) (StronglyContinuous K E U) d e)))
+  qed ;
+Schema group_from_semigroups : (Exists (U : TimeFamily K E) * Both (IsContractionGroup K E U) (IsJoinedFrom K E S T U)) :=
+  (exists_elim (U. j. (exists_intro (U. Both (IsContractionGroup K E U) (IsJoinedFrom K E S T U)) U (both (IsContractionGroup K E U) (IsJoinedFrom K E S T U) (joined_is_group em K E complete uc (x. y. G x y) J J' S T o lS lT gS gT dense U j) j)))
+    (joined_exists K E S T (fst (fst (snd gS))) (fst (fst (snd gT))) em uc)) ;
 End ;
 End ;
