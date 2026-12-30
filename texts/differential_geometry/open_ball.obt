@@ -111,8 +111,8 @@ Schema ball_joined (x y : Vec E) (i : W x) (j : W y) : (Exists (r : Scalar) * Bo
 # Counterexample: the same with v = (1/2, 0), where the geodesic is at v at the time 1.
 Schema ball_geodesic_ends (o : IsNormOpen K E W) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W (fn (x : (el (vecs E))) => b) G) (v : Vec E) (one' : (b v) v = 1) (q : Vec E) (h : IsLandingAt K E W G 0_E v q) : False :=
   ((fn (e : Both (W q) (q =_E 0_E +_E v)) =>
-      (flt_irrefl K 1 (transport Scalar (z. z < 1) ((b v) v) 1 one'
-        ((outer v) (transport (Vec E) (z. W z) q v (eq_trans (Vec E) q (0_E +_E v) v (snd e) (calc 0_E +_E v = v by algebra)) (fst e))))))
+      (flt_not_le K 1 1 (transport Scalar (z. z < 1) ((b v) v) 1 one'
+        ((outer v) (transport (Vec E) (z. W z) q v (eq_trans (Vec E) q (0_E +_E v) v (snd e) (calc 0_E +_E v = v by algebra)) (fst e)))) (fle_refl K 1)))
     (geodesic_is_straight em K complete E hE W b m pos o G lc 0_E v q h)) ;
 
 End ;
