@@ -76,7 +76,8 @@ Schema inner_norm_laws (n : Map (vectors E) R) (nq : NormOf E n)
         (fn (x : Vec) (e : Id (rel (ring Reals)) (n x) (rzero (ring Reals))) =>
           inner_norm_definite E n nq x e)))) ;
 
-# the space E with the norm n, over the real scalars, and its complex scalars
+# The inner product space E with its norm n, as a normed space over the real scalars. nq is the proof that n is the norm of E.
+# Example: C^2 becomes a real normed space with the norm sqrt(|x1|^2 + |x2|^2).
 abbrevTerm normedFrom (n : Map (vectors E) R) (nq : NormOf E n) : NormedSpace Reals :=
   mkNormedSpace Reals (vectors E) (r. x. complex r * x) (x. n x) (inner_norm_laws E n nq) ;
 Schema inner_complex_scaling (n : Map (vectors E) R) (nq : NormOf E n)

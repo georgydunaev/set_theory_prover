@@ -15,11 +15,22 @@ open normed_signs K ;
 # ---- the definition ----
 
 # c > 0 and |T x| <= c |x| for all x
+# T is a map between the normed spaces E and F over the ordered field K, c a number of K.
+# Example: T x = 3 x on R with c = 3 or c = 5.
+# Counterexample: the same T with c = 2; T = 0 with c = 0, as c must be > 0.
 abbrevFm PositiveBound (T : Fun K E F) (c : Scalar) := Both (0 < c) (BoundedBy K E F T c) ;
+
 # b <= c for all these c
+# b is a number that is at most as large as each positive bound of T.
+# Example: for T x = 3 x on R, b = 3 and b = 1.
+# Counterexample: for the same T, b = 4, as 3 is a bound.
 abbrevFm BelowBounds (T : Fun K E F) (b : Scalar) :=
   (Forall (c : Scalar) (h : PositiveBound K E F T c) -> b <= c) ;
+
 # n is the greatest such b
+# n = |T|: the greatest number that is at most as large as each positive bound of T.
+# Example: n = 3 for T x = 3 x on R; n = 0 for T = 0.
+# Counterexample: n = 5 for T x = 3 x: 5 is a bound, but not the least.
 abbrevFm IsOperatorNorm (T : Fun K E F) (n : Scalar) :=
   Both (BelowBounds K E F T n) (Forall (b : Scalar) (h : BelowBounds K E F T b) -> b <= n) ;
 
@@ -126,6 +137,9 @@ Schema operator_norm_intro (T : Fun K E F) (n : Scalar) (p : 0 <= n) (k : Bounde
 
 # ---- Lemma 3.2.3: the norm is the supremum of the |T x| for |x| <= 1 ----
 
+# r is the norm of T x for some x with |x| <= 1. The norm of T is the supremum of these r.
+# Example: for T x = 3 x on R, each r with 0 <= r <= 3.
+# Counterexample: r = 4 for the same T.
 abbrevFm InUnitImage (T : Fun K E F) (r : Scalar) := (Exists (x : Vec E) * Both (|x|_E <= 1) (r = |T x|_F)) ;
 Schema in_unit_image (T : Fun K E F) (x : Vec E) (h : |x|_E <= 1) : InUnitImage K E F T (|T x|_F) :=
   (exists_intro
@@ -219,7 +233,12 @@ Schema operator_norm_definite (T : Fun K E F) (l : IsLinear K E F T) (h : IsOper
       (norm_nonneg K F (T x)))) ;
 
 # T + S and a T
+# The map x -> T x + S x, for two maps T and S from E to F.
+# Example: for T x = 2 x and S x = 3 x it is x -> 5 x.
 abbrevTerm operatorSum (T S : Fun K E F) : Fun K E F := (fn (x : Vec E) => T x +_F S x) ;
+
+# The map x -> a T x, for a number a.
+# Example: for a = 2 and T x = 3 x it is x -> 6 x.
 abbrevTerm operatorMultiple (a : Scalar) (T : Fun K E F) : Fun K E F := (fn (x : Vec E) => a *_F T x) ;
 
 Schema sum_bound (T S : Fun K E F) (n m : Scalar) (h : BoundedBy K E F T n) (k : BoundedBy K E F S m)
@@ -293,6 +312,8 @@ Schema operator_norm_multiple (a : Scalar) (T : Fun K E F) (l : IsLinear K E F T
 
 # ---- Theorem 3.2.6 (a): |S T| <= |S| |T| ----
 
+# The map x -> S(T x): first T from E to F, then S from F to G.
+# Example: on R^2, T(x1, x2) = (x2, 0) and S(x1, x2) = (0, x1) give (0, x2); T after S gives (x1, 0), so the order matters.
 abbrevTerm operatorProduct (G : NormedSpace K) (S : Fun K F G) (T : Fun K E F) : Fun K E G :=
   (fn (x : Vec E) => S (T x)) ;
 Schema product_bound (G : NormedSpace K) (S : Fun K F G) (T : Fun K E F) (m n : Scalar) (p : 0 <= m)
@@ -303,6 +324,9 @@ Schema product_bound (G : NormedSpace K) (S : Fun K F G) (T : Fun K E F) (m n : 
         (eq_sym Scalar (m * n * |x|_E) (m * (n * |x|_E)) (rmul_assoc Ring m n (|x|_E)))
         (fmul_le K (|T x|_F) (n * |x|_E) m p (k x))))) ;
 
+# q is the norm of the map x -> S(T x).
+# Example: for T x = 2 x and S x = 3 x on R, q = 6. In general q <= |S| |T|, and it may be smaller: for T(x1, x2) = (x2, 0) on R^2 with S = T, |T| = 1,
+# but q = 0.
 abbrevFm IsProductNorm (G : NormedSpace K) (S : Fun K F G) (T : Fun K E F) (q : Scalar) :=
   IsOperatorNorm K E G (operatorProduct K E F G S T) q ;
 Schema operator_norm_product (G : NormedSpace K) (S : Fun K F G) (T : Fun K E F) (lS : IsLinear K F G S)

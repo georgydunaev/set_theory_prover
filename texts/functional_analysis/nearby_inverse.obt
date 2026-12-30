@@ -20,6 +20,9 @@ use "../analysis/nearly_linear.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
+# J is the inverse of L from F back to E, and |J w| <= C |w|.
+# Example: L x = 2 x on R, J x = x/2, C = 1/2.
+# Counterexample: the shift (x1, x2, ...) -> (0, x1, ...) on l^2 has no inverse J, as (1, 0, 0, ...) is no value.
 abbrevFm IsBoundedInverse (L : Fun K E F) (J : Fun K F E) (C : Scalar) :=
   Both (InverseMaps K E F L J) (Both (0 <= C) (BoundedBy K F E J C)) ;
 
@@ -101,6 +104,9 @@ Schema nearby_growth (L : Fun K E F) (kL : IsLinear K E F L) (M : Fun K E F) (kM
             (nearby_middle K E F L kL M kM A b a c h f x)))))) ;
 
 # a linear map L with |x| <= C |L(x)| that is onto has a bounded inverse
+# No vector is made shorter than by the factor 1/C. L is a map from E to F.
+# Example: L x = 2 x on R with C = 1/2; the shift on l^2 with C = 1, though it is not onto.
+# Counterexample: L(x1, x2) = (x1, 0) on R^2, as it takes (0, 1) to 0.
 abbrevFm BoundedBelow (L : Fun K E F) (C : Scalar) := (Forall (x : Vec E) -> |x|_E <= C * |L x|_F) ;
 Schema growth_injective (L : Fun K E F) (k : IsLinear K E F L) (C : Scalar) (g : BoundedBelow K E F L C)
     (x x' : Vec E) (e : L x =_F L x') : x =_E x' :=
