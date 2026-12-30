@@ -538,7 +538,9 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) ( va) ( x) (Ident theor ( Btx))))) th)
+    (* one step of a derivation, as in "instance" of 08_tactics.ML *)
+    | SOME Btx => Thm.alias "all_elim" (fn [a] => impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) va x (Ident theor Btx)))) a
+                                        | _ => raise (excErr "inst: one premise")) [th]
   end)
   | _ => (raise (excErr "inst: alert"))
   )
