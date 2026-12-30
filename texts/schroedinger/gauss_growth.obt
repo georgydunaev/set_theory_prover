@@ -4,7 +4,7 @@
 #
 #   decay_ratio        d(p) <= d(p + s) (1 + s + 4 s^2) for p, p + s >= 0 and 4 s <= 1
 #   value_near_top     v d(p + s) <= u d(p) and u >= 0 give v <= u (1 + s + 4 s^2)
-#   rate_upper         N(h) <= w(h) (c' + h X) near 0 gives c <= c', if N(h) = c w(h) + small
+#   rate_upper         N(h) <= w(h) (c' + h X) for small h > 0 gives c <= c', if N(h) = c w(h) + small
 #
 # [WHY] The growing function e^t does not occur: e^(p - q) is compared with 1 + (p - q) + 4 (p - q)^2 without a division.
 use "strip_maximum.obt";
@@ -80,4 +80,10 @@ Schema rate_upper_step (n v c c' e x : Scalar) (v0 : 0 < v) (l : |n - v * c| <= 
     (fle_eq K (v * c) (v * c) (v * (c' + half * e) + v * (half * e)) (v * (c' + e)) (refl (v * c)) (eq_trans Scalar (v * (c' + half * e) + v * (half * e)) (v * (c' + (half * e + half * e))) (v * (c' + e)) (calc v * (c' + half * e) + v * (half * e) = v * (c' + (half * e + half * e)) by algebra) (eq_map Scalar Scalar (z. v * (c' + z)) (half * e + half * e) e (fhalf_sum K e)))
       (fle_trans K (v * c) (n + v * (half * e)) (v * (c' + half * e) + v * (half * e)) (below_by_gap K (v * c) n (v * (half * e)) (fle_eq K (|n - v * c|) (|v * c - n|) (v * (half * e)) (v * (half * e)) (eq_trans Scalar (|n - v * c|) (| -(n - v * c)|) (|v * c - n|) (eq_sym Scalar (| -(n - v * c)|) (|n - v * c|) (fabs_neg K (n - v * c))) (eq_map Scalar Scalar (z. |z|) (-(n - v * c)) (v * c - n) (calc -(n - v * c) = v * c - n by algebra))) (refl (v * (half * e))) l))
         (fle_add_both K n (v * (c' + half * e)) (v * (half * e)) (v * (half * e)) (fle_trans K n (v * (c' + x)) (v * (c' + half * e)) m (fmul_le K (c' + x) (c' + half * e) v (fst v0) (fle_add_both K c' c' x (half * e) (fle_refl K c') s))) (fle_refl K (v * (half * e))))))) ;
+let Line := (Pi (h : Scalar) -> Scalar) ;
+Schema rate_upper (w N : Line) (c c' X : Scalar) (X0 : 0 <= X) (p : (Forall (h : Scalar) (h0 : 0 < h) -> 0 < w h)) (a : HasRate K w N c) (q : Scalar) (q0 : 0 < q) (m : (Forall (h : Scalar) (h0 : 0 < h) (l : h <= q) -> N h <= w h * (c' + h * X))) : c <= c' :=
+  (fle_with_room K c c' (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. b. (exists_elim (g. f. (exists_elim (o. k. (exists_elim (h. z.
+      (rate_upper_step K (N h) (w h) c c' e (h * X) (p h (fst z)) ((snd b) h (fst z) (fst (snd z))) (m h (fst z) (fle_trans K h o q (snd (snd z)) (fst (snd k))))
+        (fle_trans K (h * X) (g * X) (half * e) (fle_eq K (X * h) (h * X) (X * g) (g * X) (factors_swapped K X h) (factors_swapped K X g) (fmul_le K h g X X0 (fle_trans K h o g (snd (snd z)) (snd (snd k))))) (snd (snd f)))))
+      (positive_below_both K r o (fst b) (fst k)))) (positive_below_both K q g q0 (fst f)))) (small_factor K X (half * e) X0 (fhalf_of_pos K e e0)))) (a (half * e) (fhalf_of_pos K e e0))))) ;
 End ;
