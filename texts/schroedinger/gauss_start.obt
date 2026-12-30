@@ -109,7 +109,7 @@ Schema gauss_near (k s A B D M Q : Scalar) (k0 : 0 < k) (s0 : 0 <= s) (e : s * (
         (fmul_le K (1 - inv A * D) (inv B * (s * (four * Q))) C (far_factor_nonneg em K complete d i E U gr f r c r0 near) (mass_ratio em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ))))) ;
 Schema size_nonneg (B Q : Scalar) (jB : IntegralIs K Scalar Bump I (bell K d 1) B) (jQ : IntegralIs K Scalar Bump I (bell K d quarter) Q) : 0 <= C * (inv B * (four * Q)) :=
   (fmul_nonneg K C (inv B * (four * Q)) (far_factor_nonneg em K complete d i E U gr f r c r0 near) (fmul_nonneg K (inv B) (four * Q) (fst (finv_pos K B (bell_total_positive em K complete d i I v cl un ux 1 B (fzero_lt_one K) jB)))
-    (fmul_nonneg K four Q (four_nonneg em K complete d i) (fst (bell_total_positive em K complete d i I v cl un ux quarter Q (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)) jQ))))) ;
+    (fmul_nonneg K four Q (four_is_nonneg em K complete d i) (fst (bell_total_positive em K complete d i I v cl un ux quarter Q (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)) jQ))))) ;
 Schema gauss_early (B Q : Scalar) (jB : IntegralIs K Scalar Bump I (bell K d 1) B) (jQ : IntegralIs K Scalar Bump I (bell K d quarter) Q) (t : Scalar) (t0 : 0 < t) (th : t <= half) (l : t * (C * (inv B * (four * Q))) <= c * c)
     (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (inv t) P) : |P f -_E f|_E * |P f -_E f|_E <= c * c + c * c :=
   (exists_elim (A. jA. (exists_elim (D. jD. (exists_elim (M. jM.

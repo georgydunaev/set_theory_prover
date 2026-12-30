@@ -31,7 +31,7 @@ Schema one_half_twice : half * (1 + 1) = 1 := (fhalf_double K 1) ;
 Schema four_times_quarter (u : Scalar) : four * (quarter * u) = u :=
   (eq_trans Scalar (four * (quarter * u)) ((half * (1 + 1)) * ((half * (1 + 1)) * u)) u (calc four * (quarter * u) = (half * (1 + 1)) * ((half * (1 + 1)) * u) by algebra)
     (eq_trans Scalar ((half * (1 + 1)) * ((half * (1 + 1)) * u)) (1 * (1 * u)) u (eq_map Scalar Scalar (z. z * (z * u)) (half * (1 + 1)) 1 (one_half_twice em K complete d i)) (calc 1 * (1 * u) = u by algebra))) ;
-Schema four_nonneg : 0 <= four := (fmul_nonneg K (1 + 1) (1 + 1) (fst (ftwo_pos K)) (fst (ftwo_pos K))) ;
+Schema four_is_nonneg : 0 <= four := (fmul_nonneg K (1 + 1) (1 + 1) (fst (ftwo_pos K)) (fst (ftwo_pos K))) ;
 Schema quarter_of_nonneg (u : Scalar) (u0 : 0 <= u) : 0 <= quarter * u := (fmul_nonneg K quarter u (fmul_nonneg K half half (fst (fhalf_pos K)) (fst (fhalf_pos K))) u0) ;
 Schema quarters_join (u : Scalar) (u0 : 0 <= u) : d (quarter * u) * d (quarter * u) = d (half * u) :=
   (eq_trans Scalar (d (quarter * u) * d (quarter * u)) (d (quarter * u + quarter * u)) (d (half * u))
@@ -46,7 +46,7 @@ Schema half_time_as_quarters (u : Scalar) (u0 : 0 <= u) : four * (((quarter * u)
 # u e^(-u/2) <= 4 e^(-u/4)
 Schema decay_half_time (u : Scalar) (u0 : 0 <= u) : u * d (half * u) <= four * d (quarter * u) :=
   (transport Scalar (z. z <= four * d (quarter * u)) (four * (((quarter * u) * d (quarter * u)) * d (quarter * u))) (u * d (half * u)) (half_time_as_quarters em K complete d i u u0)
-    (fmul_le K (((quarter * u) * d (quarter * u)) * d (quarter * u)) (d (quarter * u)) four (four_nonneg em K complete d i) (quarter_time_below em K complete d i u u0))) ;
+    (fmul_le K (((quarter * u) * d (quarter * u)) * d (quarter * u)) (d (quarter * u)) four (four_is_nonneg em K complete d i) (quarter_time_below em K complete d i u u0))) ;
 Section (s m : (rel (ring K))) (s0 : 0 <= s) (sm : s + m = 1) (hm : half <= m) ;
 Schema split_time (u : Scalar) : s * u + m * u = u :=
   (eq_trans Scalar (s * u + m * u) ((s + m) * u) u (calc s * u + m * u = (s + m) * u by algebra) (eq_trans Scalar ((s + m) * u) (1 * u) u (eq_map Scalar Scalar (z. z * u) (s + m) 1 sm) (rone_left (ring K) u))) ;
@@ -127,7 +127,7 @@ Schema mass_ratio : 1 - inv A * D <= inv B * (s * (four * Q)) :=
   (ratio_near_one K (inv A * D) M B (s * (four * Q))
     (ratio_from_masses K A B D M (fpos_ne_zero K A (first_total_positive em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ)) (masses_multiply em K complete d i I v cc un ux uq up k 1 s A B D M k0 (fzero_lt_one K) s0 e jA jB jD jM))
     (ratio_nonneg em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ) (ratio_below_one em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ)
-    (fmul_nonneg K s (four * Q) s0 (fmul_nonneg K four Q (four_nonneg em K complete d i) (fst (bell_total_positive em K complete d i I v cl un ux quarter Q (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)) jQ))))
+    (fmul_nonneg K s (four * Q) s0 (fmul_nonneg K four Q (four_is_nonneg em K complete d i) (fst (bell_total_positive em K complete d i I v cl un ux quarter Q (fmul_pos K half half (fhalf_pos K) (fhalf_pos K)) jQ))))
     (bell_total_positive em K complete d i I v cl un ux 1 B (fzero_lt_one K) jB) (masses_near em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ)) ;
 End ;
 End ;
