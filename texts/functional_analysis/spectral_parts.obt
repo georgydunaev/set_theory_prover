@@ -30,6 +30,10 @@ Schema squeezed_square (r s u v : Scalar) (l : r < s) (u0 : 0 <= u) (h : s * u <
             (calc r * u + (- (r * u)) = 0 by algebra) (fle_add K (s * u) (r * u) (- (r * u)) (fle_trans K (s * u) v (r * u) h k))))))
     (fle_or_lt K u 0)) ;
 
+# a <= b gives a u <= b u for u >= 0
+Schema factor_le (a b u : Scalar) (u0 : 0 <= u) (h : a <= b) : a * u <= b * u :=
+  fle_eq K (u * a) (a * u) (u * b) (b * u) (calc u * a = a * u by algebra) (calc u * b = b * u by algebra) (fmul_le K a b u u0 h) ;
+
 Schema shifted_below (v r u : Scalar) (h : v - r * u <= 0) : v <= r * u :=
   fle_eq K (v - r * u + r * u) v (0 + r * u) (r * u) (calc v - r * u + r * u = v by algebra) (calc 0 + r * u = r * u by algebra) (fle_add K (v - r * u) 0 (r * u) h) ;
 Schema shifted_above (v r u : Scalar) (h : 0 <= v - r * u) : r * u <= v :=
