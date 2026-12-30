@@ -9,6 +9,8 @@
 #   bent_part_normal            B(bentPart x z u, L(x) w) = 0 for tangent vectors z, u and w
 #   isometry_moves_geodesic     phi(c) is a geodesic of the surface with the same speed, for a geodesic c
 #   riemannian_is_geodesic_map  so phi is a geodesic map (IsGeodesicMap in isometry_linear.obt)
+#   riemannian_sphere           an isometry of the sphere onto itself is a linear map that keeps B (Theorem 4.4.23)
+#   riemannian_sheet            the same for the hyperbolic space, one sheet of the surface
 #
 # The step for bent_part_normal: the number t(z, u, w) = B(bentPart x z u, L(x) w) is symmetric in z and u, and skew in u and w, since the products of tangent
 # vectors are kept along each curve of the surface. A form with these two symmetries is 0, as for the Christoffel symbols (Theorem 3.1.5).
@@ -205,5 +207,87 @@ Schema bent_is_multiple (y : Vec E) (g : (B x) y = 0) : (bentPart K E B r L LL x
     (fn (q : Vec E) (h : (B (phi x)) q = 0) =>
       (exists_elim (u. k. (transport (Vec E) (z. (B (bentPart K E B r L LL x y y)) z = 0) ((L x) u) q (snd k) (bent_part_normal em K complete E hE B mt r r0 uc W phi L LL iso x i xx y y u g g (fst k))))
         (((((snd (snd (snd iso))) x) i) xx) q h)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (B : (Pi (v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsMetric K E (allPoints K E) (fn (x : (el (vecs E))) => B)) (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) (uc : AllUniqueChoice K) (W : Sets (el (vecs E))) (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (iso : IsSurfaceIsometry K E B r W phi L LL) ;
+open normed_signs K ;
+
+# ---- the image of a geodesic ----
+Schema normal_factor (m e : Scalar) (h : e + m * r = 0) : m = -(inv r * e) :=
+  (eq_trans Scalar m (inv r * (r * m)) (-(inv r * e)) (eq_sym Scalar (inv r * (r * m)) m (cancel_left K (inv r) r m (finv_left K r (fpos_ne_zero K r r0))))
+    (eq_trans Scalar (inv r * (r * m)) (inv r * (e + m * r - e)) (-(inv r * e)) (calc inv r * (r * m) = inv r * (e + m * r - e) by algebra)
+      (eq_trans Scalar (inv r * (e + m * r - e)) (inv r * (0 - e)) (-(inv r * e)) (eq_map Scalar Scalar (z. inv r * (z - e)) (e + m * r) 0 h) (calc inv r * (0 - e) = -(inv r * e) by algebra)))) ;
+Schema isometry_moves_geodesic (c v : Path K E) (m : Path K (fieldNormed K)) (a b : (rel (ring K))) (z : (interval K a b) (rzero (ring K))) (geo : IsQuadricGeodesic K E B r c v m a b) (ins : (Forall (t : Scalar) (i : (interval K a b) t) -> W (c t))) : IsQuadricGeodesic K E B r (fn (t : Scalar) => phi (c t)) (fn (t : Scalar) => (L (c t)) (v t)) (fn (t : Scalar) => (inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t))))) a b :=
+  (fn (t : Scalar) (i : (interval K a b) t) =>
+    (both ((B (phi (c t))) (phi (c t)) = r) (Both (HasSlopeAt K E (fn (t : Scalar) => phi (c t)) t ((L (c t)) (v t))) (HasSlopeAt K E (fn (t : Scalar) => (L (c t)) (v t)) t ((inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t)))) \Scaling_E phi (c t))))
+      ((((fst (snd iso)) (c t)) ((ins t) i)) (fst ((geo t) i)))
+      (both (HasSlopeAt K E (fn (t : Scalar) => phi (c t)) t ((L (c t)) (v t))) (HasSlopeAt K E (fn (t : Scalar) => (L (c t)) (v t)) t ((inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t)))) \Scaling_E phi (c t)))
+        (patch_slope K E E W (allPoints K E) phi L LL (fst iso) c t ((ins t) i) (v t) (fst (snd ((geo t) i))))
+        (slope_value K E (fn (t : Scalar) => (L (c t)) (v t)) t (((LL (c t)) (v t)) (v t) +_E (L (c t)) (m t \Scaling_E c t)) ((inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t)))) \Scaling_E phi (c t))
+          (tangent_field_slope K E E hE W (allPoints K E) phi L LL (fst iso) c v t ((ins t) i) (v t) (m t \Scaling_E c t) (fst (snd ((geo t) i))) (snd (snd ((geo t) i))))
+          (eq_trans (Vec E) (((LL (c t)) (v t)) (v t) +_E (L (c t)) (m t \Scaling_E c t)) (bentPart K E B r L LL (c t) (v t) (v t)) ((inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t)))) \Scaling_E phi (c t))
+            (eq_map Scalar (Vec E) (z. ((LL (c t)) (v t)) (v t) +_E (L (c t)) (z \Scaling_E c t)) (m t) (-(inv r * ((B (v t)) (v t)))) (normal_factor em K complete E hE B mt r r0 uc W phi L LL iso (m t) ((B (v t)) (v t)) (speed_and_factor em K complete E hE B mt r c v m a b geo t i)))
+            (bent_is_multiple em K complete E hE B mt r r0 uc W phi L LL iso (c t) (((ins t) i)) (fst ((geo t) i)) (v t) (position_orthogonal em K complete E hE B mt r c v m a b geo t i))))))) ;
+Schema riemannian_is_geodesic_map (M : Sets (Vec E)) (sub : (Forall (x : Vec E) (i : M x) -> W x)) (into : (Forall (x : Vec E) (i : M x) -> M (phi x)))
+    (stay : (Forall (c v : Path K E) (m : Path K (fieldNormed K)) (a b : Scalar) (z : (interval K a b) 0) (geo : IsQuadricGeodesic K E B r c v m a b) (i : M (c 0)) (t : Scalar) (j : (interval K a b) t) -> M (c t))) : IsGeodesicMap K E B r M phi :=
+  (both (Forall (x : Vec E) (i : M x) -> M (phi x))
+    (Forall (c v : Path K E) (m : Path K (fieldNormed K)) (a b : Scalar) (z : (interval K a b) 0) (geo : IsQuadricGeodesic K E B r c v m a b) (i : M (c 0)) ->
+      (Exists (v2 : Path K E) * (Exists (m2 : Path K (fieldNormed K)) * Both (IsQuadricGeodesic K E B r (fn (t : Scalar) => phi (c t)) v2 m2 a b) ((B (v2 0)) (v2 0) = (B (v 0)) (v 0)))))
+    into
+    (fn (c v : Path K E) (m : Path K (fieldNormed K)) (a b : Scalar) (z : (interval K a b) 0) (geo : IsQuadricGeodesic K E B r c v m a b) (i : M (c 0)) =>
+      ((fn (ins : (Forall (t : Scalar) (i : (interval K a b) t) -> W (c t))) =>
+          (exists_intro (v2. (Exists (m2 : Path K (fieldNormed K)) * Both (IsQuadricGeodesic K E B r (fn (t : Scalar) => phi (c t)) v2 m2 a b) ((B (v2 0)) (v2 0) = (B (v 0)) (v 0)))) (fn (t : Scalar) => (L (c t)) (v t))
+            (exists_intro (m2. Both (IsQuadricGeodesic K E B r (fn (t : Scalar) => phi (c t)) (fn (t : Scalar) => (L (c t)) (v t)) m2 a b) ((B ((L (c 0)) (v 0))) ((L (c 0)) (v 0)) = (B (v 0)) (v 0))) (fn (t : Scalar) => (inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t)))))
+              (both (IsQuadricGeodesic K E B r (fn (t : Scalar) => phi (c t)) (fn (t : Scalar) => (L (c t)) (v t)) (fn (t : Scalar) => (inv r * ((B (phi (c t))) (bentPart K E B r L LL (c t) (v t) (v t))))) a b) ((B ((L (c 0)) (v 0))) ((L (c 0)) (v 0)) = (B (v 0)) (v 0))
+                (isometry_moves_geodesic em K complete E hE B mt r r0 uc W phi L LL iso c v m a b z geo ins)
+                ((((((((fst (snd (snd iso))) (c 0)) ((ins 0) z)) (fst ((geo 0) z))) (v 0)) (v 0)) (position_orthogonal em K complete E hE B mt r c v m a b geo 0 z)) (position_orthogonal em K complete E hE B mt r c v m a b geo 0 z))))))
+        (fn (t : Scalar) (j : (interval K a b) t) => ((sub (c t)) ((((((((((stay c) v) m) a) b) z) geo) i) t) j)))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (B : (Pi (v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsMetric K E (allPoints K E) (fn (x : (el (vecs E))) => B)) (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) ;
+open normed_signs K ;
+
+# ---- a geodesic stays on its sheet ----
+Schema sheet_never_zero (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0 = r) (y : Vec E) (yy : (B y) y = r) : (B x0) y ≠ 0 :=
+  (fn (e : (B x0) y = 0) => (flt_not_le K 0 r r0 (transport Scalar (z. z <= 0) ((B y) y) r yy (orthogonal_square em K complete E hE B mt r r0 neg x0 x00 y e)))) ;
+Schema time_in (a b : Scalar) (z : (interval K a b) 0) (t : Scalar) (j : (interval K a b) t) (s : Scalar) (k : 0 <= s) (n : s <= t) : (interval K a b) s :=
+  (both (a < s) (s < b) (flt_le_trans K a 0 s (fst z) k) (fle_lt_trans K s t b n (snd j))) ;
+Schema turned_time_in (a b : Scalar) (z : (interval K a b) 0) (t : Scalar) (j : (interval K a b) t) (s : Scalar) (k : 0 <= s) (n : s <= 0 - t) : (interval K a b) (0 - s) :=
+  (both (a < 0 - s) (0 - s < b)
+    (flt_le_trans K a t (0 - s) (fst j) (fle_eq K (s + (t - s)) t (0 - t + (t - s)) (0 - s) (calc s + (t - s) = t by algebra) (calc 0 - t + (t - s) = 0 - s by algebra) (fle_add K s (0 - t) (t - s) n)))
+    (fle_lt_trans K (0 - s) 0 b (fle_eq K (0 + (-s)) (0 - s) (s + (-s)) 0 (calc 0 + (-s) = 0 - s by algebra) (calc s + (-s) = 0 by algebra) (fle_add K 0 s (-s) k)) (snd z))) ;
+Schema time_turned (t : Scalar) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => 0 - t) t (0 - 1) :=
+  (slope_minus K (fieldNormed K) (finite_like_field K) (fn (t : Scalar) => 0) (fn (t : Scalar) => t) t 0 1 (constant_slope K (fieldNormed K) 0 t) (own_slope K t)) ;
+Schema sheet_stays (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0 = r) (c v : Path K E) (m : Path K (fieldNormed K)) (a b : (rel (ring K))) (z : (interval K a b) (rzero (ring K))) (geo : IsQuadricGeodesic K E B r c v m a b) (i : (sheetOf K E B r x0) (c 0)) (t : Scalar) (j : (interval K a b) t) : (sheetOf K E B r x0) (c t) :=
+  (both ((B (c t)) (c t) = r) (0 < (B x0) (c t)) (fst ((geo t) j))
+    (or_elim (0 <= t) (t <= 0) (0 < (B x0) (c t))
+      (l. (positive_if_never_zero em K complete (fn (s : Scalar) => (B x0) (c s)) t l
+          (fn (s : Scalar) (k : 0 <= s) (n : s <= t) => (slope_continuous K (fieldNormed K) (fn (s : Scalar) => (B x0) (c s)) s ((B x0) (v s)) (product_with_point em K complete E hE B mt r c v m a b geo x0 s (time_in em K complete E hE B mt r r0 a b z t j s k n))))
+          (fn (s : Scalar) (k : 0 <= s) (n : s <= t) => (sheet_never_zero em K complete E hE B mt r r0 neg x0 x00 (c s) (fst ((geo s) (time_in em K complete E hE B mt r r0 a b z t j s k n))))) (snd i)))
+      (l. (transport Scalar (z. 0 < (B x0) (c z)) (0 - (0 - t)) t (calc 0 - (0 - t) = t by algebra)
+          (positive_if_never_zero em K complete (fn (s : Scalar) => (B x0) (c (0 - s))) (0 - t) (fsub_nonneg K t 0 l)
+            (fn (s : Scalar) (k : 0 <= s) (n : s <= 0 - t) => (slope_continuous K (fieldNormed K) (fn (s : Scalar) => (B x0) (c (0 - s))) s ((0 - 1) * ((B x0) (v (0 - s))))
+                (slope_through K (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => (B x0) (c s)) (fn (s : Scalar) => 0 - s) s (multiples K (fieldNormed K) ((B x0) (v (0 - s)))) (product_with_point em K complete E hE B mt r c v m a b geo x0 (0 - s) (turned_time_in em K complete E hE B mt r r0 a b z t j s k n)) (snd (multiples_bounded_map K (fieldNormed K) ((B x0) (v (0 - s))))) (0 - 1) (time_turned em K complete E hE B mt r r0 s))))
+            (fn (s : Scalar) (k : 0 <= s) (n : s <= 0 - t) => (sheet_never_zero em K complete E hE B mt r r0 neg x0 x00 (c (0 - s)) (fst ((geo (0 - s)) (turned_time_in em K complete E hE B mt r r0 a b z t j s k n)))))
+            (transport Scalar (z. 0 < (B x0) (c z)) 0 (0 - 0) (calc 0 = 0 - 0 by algebra) (snd i)))))
+      (fle_total K 0 t))) ;
+
+# ---- Theorem 4.4.23 for Riemannian isometries ----
+# phi is smooth near the sphere and on the sphere an isometry onto it: then it is a linear map there.
+Schema riemannian_sphere (uc : AllUniqueChoice K) (pos : IsPositive K E (allPoints K E) (fn (x : Vec E) => B)) (o : (Forall (x : Vec E) (i : (B x) x = r) -> HasOrthogonal K E B x r)) (x0 : Vec E) (x00 : (B x0) x0 = r)
+    (W : Sets (el (vecs E))) (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (iso : IsSurfaceIsometry K E B r W phi L LL) (sub : (Forall (x : Vec E) (i : (B x) x = r) -> W x)) (onto : MapsOnto K E (roundSphere K E B r) phi)
+    : (Exists (A : Fun K E E) * Both (KeepsForm K E B A) (Forall (x : Vec E) (i : (B x) x = r) -> phi x =_E A x)) :=
+  (sphere_isometry_is_linear em K complete E hE B mt r r0 uc pos o x0 x00 phi
+    (riemannian_is_geodesic_map em K complete E hE B mt r r0 uc W phi L LL iso (roundSphere K E B r) sub (fn (x : Vec E) (i : (B x) x = r) => ((((fst (snd iso)) x) ((sub x) i)) i))
+      (fn (c v : Path K E) (m : Path K (fieldNormed K)) (a b : Scalar) (z : (interval K a b) 0) (geo : IsQuadricGeodesic K E B r c v m a b) (i : (roundSphere K E B r) (c 0)) (t : Scalar) (j : (interval K a b) t) => (fst ((geo t) j)))) onto) ;
+# The same for the hyperbolic space, one sheet of the surface.
+Schema riemannian_sheet (uc : AllUniqueChoice K) (neg : HasNegativeRest K E B r) (o : (Forall (x : Vec E) (i : (B x) x = r) -> HasOrthogonal K E B x (-r))) (x0 : Vec E) (x00 : (B x0) x0 = r)
+    (W : Sets (el (vecs E))) (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (iso : IsSurfaceIsometry K E B r W phi L LL) (sub : (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> W x)) (into : (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> (sheetOf K E B r x0) (phi x))) (onto : MapsOnto K E (sheetOf K E B r x0) phi)
+    : (Exists (A : Fun K E E) * Both (KeepsForm K E B A) (Forall (x : Vec E) (i : (sheetOf K E B r x0) x) -> phi x =_E A x)) :=
+  (sheet_isometry_is_linear em K complete E hE B mt r r0 uc neg o x0 x00 phi
+    (riemannian_is_geodesic_map em K complete E hE B mt r r0 uc W phi L LL iso (sheetOf K E B r x0) sub into
+      (fn (c v : Path K E) (m : Path K (fieldNormed K)) (a b : Scalar) (z : (interval K a b) 0) (geo : IsQuadricGeodesic K E B r c v m a b) (i : (sheetOf K E B r x0) (c 0)) (t : Scalar) (j : (interval K a b) t) => (sheet_stays em K complete E hE B mt r r0 neg x0 x00 c v m a b z geo i t j))) onto) ;
 
 End ;
