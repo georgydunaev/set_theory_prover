@@ -318,65 +318,74 @@ proof
   show p = q by eqTrans (use (inst (andE2 m) [p]) i) (eqSym (use (inst (andE2 m) [q]) j));
 qed;
 
-lemma lem_values_of_box : forall K A Y B f c n w b R. ExtensionData(K, A, Y, B, f, c) --> R = E --> BoxIn(UniquelyRelated(FreeKan(K, A), R), FreeAction(A), n, w, b) --> RelatedBox(Y, B, R, n, w, b, Then(b, R))
+# Where R relates each cube b(r) of a box to exactly one member of Y, and moving both keeps them related, these members are
+# the contents of a box of Y.
+lemma lem_values_are_box : forall X D Y B R n w b. n in CubeSizes --> BoxContents(UniquelyRelated(X, R), D, n, w, b) --> ( forall x y. (x, y) in R --> y in Y) --> ( forall x y t. (x, y) in R --> t in M --> (D((x, t)), B((y, t))) in R) --> RelatedBox(Y, B, R, n, w, b, Then(b, R))
 proof
-  take K A Y B f c n w b R; assume h : ExtensionData(K, A, Y, B, f, c); assume e : R = E;
-  have g : BoxIn(U, FreeAction(A), n, w, b) --> RelatedBox(Y, B, E, n, w, b, Then(b, E)) proof
-    assume bo : BoxIn(U, FreeAction(A), n, w, b);
-    note bi = fwd (unfold def_box_in [U, FreeAction(A), n, w, b]) bo;
-    note hn = andE1 bi;
-    note hb = andE3 bi;
-    note bc = fwd (unfold def_box_contents [U, FreeAction(A), n, w, b]) hb;
-    have bu : forall r. r in OpenBox(n, w) --> b(r) in U proof
-      take r; assume m : r in OpenBox(n, w);
-      show b(r) in U by use (use (lem_function_space_value [OpenBox(n, w), U, b, r]) (andE1 bc)) m;
-    qed;
-    have d1 : forall r a. (r, a) in Then(b, E) --> r in OpenBox(n, w) /\ (b(r), a) in E proof
-      take r a; assume m : (r, a) in Then(b, E);
-      obtain v where q : (r, v) in b /\ (v, a) in E by fwd (lem_relation_composition_pair [b, E, r, a]) m;
-      note i = use (use (lem_arrow_pair [OpenBox(n, w), U, b, r, v]) (andE1 bc)) (andE1 q);
-      have g : (b(r), a) in E by rewrite [eqSym (andE3 i)] (andE2 q);
-      show r in OpenBox(n, w) /\ (b(r), a) in E by andI (andE1 i) g;
-    qed;
-    have p : forall z. z in Then(b, E) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) proof
-      take z; assume m : z in Then(b, E);
-      obtain r a where e : z = (r, a) by use (lem_composition_is_pair [b, E, z]) m;
-      have m2 : (r, a) in Then(b, E) by rewrite [e] m;
-      note i = use (inst d1 [r, a]) m2;
-      show exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) by exI { exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(n, w) /\ v in Y)} [a] (andI e (andI (andE1 i) (andE2 (use (use (lem_extension_pair [K, A, Y, B, f, c, b(r), a]) h) (andE2 i))))));
-    qed;
-    have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in Then(b, E) proof
-      take x; assume m : x in OpenBox(n, w);
-      obtain v where q : (b(x), v) in E /\ (forall z. (b(x), z) in E --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [FreeKan(K, A), E] [b(x)]) (use (inst bu [x]) m)));
-      show exists y. (x, y) in Then(b, E) by exI {exists y. (x, y) in Then(b, E)} [v] (use (use (lem_composition_pair [b, E, x, b(x), v]) (use (use (lem_arrow_value_pair [OpenBox(n, w), U, b, x]) (andE1 bc)) m)) (andE1 q));
-    qed;
-    have u : forall x y z. (x, y) in Then(b, E) /\ (x, z) in Then(b, E) --> y = z proof
-      take x y z; assume m : (x, y) in Then(b, E) /\ (x, z) in Then(b, E);
-      note i = use (inst d1 [x, y]) (andE1 m);
-      note j = use (inst d1 [x, z]) (andE2 m);
-      show y = z by use (use (use (lem_values_unique [FreeKan(K, A), E, b(x), y, z]) (use (inst bu [x]) (andE1 i))) (andE2 i)) (andE2 j);
-    qed;
-    have da : Then(b, E) in Arrow(OpenBox(n, w), Y) by use (use (use (use (lem_arrow_from_pairs [OpenBox(n, w), Y, Then(b, E)]) (lem_open_box_set [n, w])) p) t) (bwd (unfold def_single_valued [Then(b, E)]) u);
-    have v : forall r. r in OpenBox(n, w) --> (b(r), (Then(b, E))(r)) in E proof
-      take r; assume m : r in OpenBox(n, w);
-      show (b(r), (Then(b, E))(r)) in E by andE2 (use (inst d1 [r, (Then(b, E))(r)]) (use (use (lem_arrow_value_pair [OpenBox(n, w), Y, Then(b, E), r]) da) m));
-    qed;
-    have mv : forall s t. s in OpenBox(n, w) --> t in M --> (Then(b, E))(Then(s, t)) = B(((Then(b, E))(s), t)) proof
-      take s t; assume m : s in OpenBox(n, w); assume ht : t in M;
-      note st = use (use (thm_open_box_stable [n, w, s, t]) m) ht;
-      note i = use (use (use (lem_extension_moved [K, A, Y, B, f, c, b(s), (Then(b, E))(s), t]) h) (use (inst v [s]) m)) ht;
-      have j : (b(Then(s, t)), B(((Then(b, E))(s), t))) in E by rewrite [eqSym (use (use (inst (andE2 bc) [s, t]) m) ht)] i;
-      show (Then(b, E))(Then(s, t)) = B(((Then(b, E))(s), t)) by use (use (use (lem_values_unique [FreeKan(K, A), E, b(Then(s, t)), (Then(b, E))(Then(s, t)), B(((Then(b, E))(s), t))]) (use (inst bu [Then(s, t)]) st)) (use (inst v [Then(s, t)]) st)) j;
-    qed;
-    have ct : forall s. s in OpenBox(n, w) --> (Then(b, E))(Then(Cut(n), s)) = (Then(b, E))(s) proof
-      take s; assume m : s in OpenBox(n, w);
-      note i = use (inst v [Then(Cut(n), s)]) (use (use (lem_open_box_cut [n, w, s]) hn) m);
-      have j : (b(s), (Then(b, E))(Then(Cut(n), s))) in E by rewrite [use (inst (andE3 bc) [s]) m] i;
-      show (Then(b, E))(Then(Cut(n), s)) = (Then(b, E))(s) by use (use (use (lem_values_unique [FreeKan(K, A), E, b(s), (Then(b, E))(Then(Cut(n), s)), (Then(b, E))(s)]) (use (inst bu [s]) m)) j) (use (inst v [s]) m);
-    qed;
-    show RelatedBox(Y, B, E, n, w, b, Then(b, E)) by bwd (unfold def_related_box [Y, B, E, n, w, b, Then(b, E)]) (andI (use (use (use (lem_box_contents_intro [Y, B, n, w, Then(b, E)]) da) mv) ct) v);
+  take X D Y B R n w b; assume hn : n in CubeSizes; assume hb : BoxContents(UniquelyRelated(X, R), D, n, w, b); assume hy : forall x y. (x, y) in R --> y in Y; assume hm : forall x y t. (x, y) in R --> t in M --> (D((x, t)), B((y, t))) in R;
+  note bc = fwd (unfold def_box_contents [UniquelyRelated(X, R), D, n, w, b]) hb;
+  have bu : forall r. r in OpenBox(n, w) --> b(r) in UniquelyRelated(X, R) proof
+    take r; assume m : r in OpenBox(n, w);
+    show b(r) in UniquelyRelated(X, R) by use (use (lem_function_space_value [OpenBox(n, w), UniquelyRelated(X, R), b, r]) (andE1 bc)) m;
   qed;
-  show BoxIn(UniquelyRelated(FreeKan(K, A), R), FreeAction(A), n, w, b) --> RelatedBox(Y, B, R, n, w, b, Then(b, R)) by rewrite [e] g;
+  have d1 : forall r a. (r, a) in Then(b, R) --> r in OpenBox(n, w) /\ (b(r), a) in R proof
+    take r a; assume m : (r, a) in Then(b, R);
+    obtain v where q : (r, v) in b /\ (v, a) in R by fwd (lem_relation_composition_pair [b, R, r, a]) m;
+    note i = use (use (lem_arrow_pair [OpenBox(n, w), UniquelyRelated(X, R), b, r, v]) (andE1 bc)) (andE1 q);
+    have g : (b(r), a) in R by rewrite [eqSym (andE3 i)] (andE2 q);
+    show r in OpenBox(n, w) /\ (b(r), a) in R by andI (andE1 i) g;
+  qed;
+  have p : forall z. z in Then(b, R) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) proof
+    take z; assume m : z in Then(b, R);
+    obtain r a where e : z = (r, a) by use (lem_composition_is_pair [b, R, z]) m;
+    have m2 : (r, a) in Then(b, R) by rewrite [e] m;
+    note i = use (inst d1 [r, a]) m2;
+    show exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) by exI { exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(n, w) /\ v in Y)} [a] (andI e (andI (andE1 i) (use (inst hy [b(r), a]) (andE2 i)))));
+  qed;
+  have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in Then(b, R) proof
+    take x; assume m : x in OpenBox(n, w);
+    obtain v where q : (b(x), v) in R /\ (forall z. (b(x), z) in R --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [X, R] [b(x)]) (use (inst bu [x]) m)));
+    show exists y. (x, y) in Then(b, R) by exI {exists y. (x, y) in Then(b, R)} [v] (use (use (lem_composition_pair [b, R, x, b(x), v]) (use (use (lem_arrow_value_pair [OpenBox(n, w), UniquelyRelated(X, R), b, x]) (andE1 bc)) m)) (andE1 q));
+  qed;
+  have u : forall x y z. (x, y) in Then(b, R) /\ (x, z) in Then(b, R) --> y = z proof
+    take x y z; assume m : (x, y) in Then(b, R) /\ (x, z) in Then(b, R);
+    note i = use (inst d1 [x, y]) (andE1 m);
+    note j = use (inst d1 [x, z]) (andE2 m);
+    show y = z by use (use (use (lem_values_unique [X, R, b(x), y, z]) (use (inst bu [x]) (andE1 i))) (andE2 i)) (andE2 j);
+  qed;
+  have da : Then(b, R) in Arrow(OpenBox(n, w), Y) by use (use (use (use (lem_arrow_from_pairs [OpenBox(n, w), Y, Then(b, R)]) (lem_open_box_set [n, w])) p) t) (bwd (unfold def_single_valued [Then(b, R)]) u);
+  have v : forall r. r in OpenBox(n, w) --> (b(r), (Then(b, R))(r)) in R proof
+    take r; assume m : r in OpenBox(n, w);
+    show (b(r), (Then(b, R))(r)) in R by andE2 (use (inst d1 [r, (Then(b, R))(r)]) (use (use (lem_arrow_value_pair [OpenBox(n, w), Y, Then(b, R), r]) da) m));
+  qed;
+  have mv : forall s t. s in OpenBox(n, w) --> t in M --> (Then(b, R))(Then(s, t)) = B(((Then(b, R))(s), t)) proof
+    take s t; assume m : s in OpenBox(n, w); assume ht : t in M;
+    note st = use (use (thm_open_box_stable [n, w, s, t]) m) ht;
+    note i = use (use (inst hm [b(s), (Then(b, R))(s), t]) (use (inst v [s]) m)) ht;
+    have j : (b(Then(s, t)), B(((Then(b, R))(s), t))) in R by rewrite [eqSym (use (use (inst (andE2 bc) [s, t]) m) ht)] i;
+    show (Then(b, R))(Then(s, t)) = B(((Then(b, R))(s), t)) by use (use (use (lem_values_unique [X, R, b(Then(s, t)), (Then(b, R))(Then(s, t)), B(((Then(b, R))(s), t))]) (use (inst bu [Then(s, t)]) st)) (use (inst v [Then(s, t)]) st)) j;
+  qed;
+  have ct : forall s. s in OpenBox(n, w) --> (Then(b, R))(Then(Cut(n), s)) = (Then(b, R))(s) proof
+    take s; assume m : s in OpenBox(n, w);
+    note i = use (inst v [Then(Cut(n), s)]) (use (use (lem_open_box_cut [n, w, s]) hn) m);
+    have j : (b(s), (Then(b, R))(Then(Cut(n), s))) in R by rewrite [use (inst (andE3 bc) [s]) m] i;
+    show (Then(b, R))(Then(Cut(n), s)) = (Then(b, R))(s) by use (use (use (lem_values_unique [X, R, b(s), (Then(b, R))(Then(Cut(n), s)), (Then(b, R))(s)]) (use (inst bu [s]) m)) j) (use (inst v [s]) m);
+  qed;
+  show RelatedBox(Y, B, R, n, w, b, Then(b, R)) by bwd (unfold def_related_box [Y, B, R, n, w, b, Then(b, R)]) (andI (use (use (use (lem_box_contents_intro [Y, B, n, w, Then(b, R)]) da) mv) ct) v);
+qed;
+
+lemma lem_values_of_box : forall K A Y B f c n w b. ExtensionData(K, A, Y, B, f, c) --> n in CubeSizes --> BoxContents(U, FreeAction(A), n, w, b) --> RelatedBox(Y, B, E, n, w, b, Then(b, E))
+proof
+  take K A Y B f c n w b; assume h : ExtensionData(K, A, Y, B, f, c); assume hn : n in CubeSizes; assume hb : BoxContents(U, FreeAction(A), n, w, b);
+  have hy : forall x y. (x, y) in E --> y in Y proof
+    take x y; assume m : (x, y) in E;
+    show y in Y by andE2 (use (use (lem_extension_pair [K, A, Y, B, f, c, x, y]) h) m);
+  qed;
+  have hm : forall x y t. (x, y) in E --> t in M --> ((FreeAction(A))((x, t)), B((y, t))) in E proof
+    take x y t; assume m : (x, y) in E; assume ht : t in M;
+    show ((FreeAction(A))((x, t)), B((y, t))) in E by use (use (use (lem_extension_moved [K, A, Y, B, f, c, x, y, t]) h) m) ht;
+  qed;
+  show RelatedBox(Y, B, E, n, w, b, Then(b, E)) by use (use (use (use (lem_values_are_box [FreeKan(K, A), FreeAction(A), Y, B, E, n, w, b]) hn) hb) hy) hm;
 qed;
 
 lemma lem_values_equal : forall X A Y B R n w b d e. BoxContents(UniquelyRelated(X, R), A, n, w, b) --> RelatedBox(Y, B, R, n, w, b, d) --> RelatedBox(Y, B, R, n, w, b, e) --> d = e
@@ -444,7 +453,7 @@ proof
   take K A Y B f c n w b s; assume h : ExtensionData(K, A, Y, B, f, c); assume hn : NewCube(U, A, n, w, b, s);
   note nc = fwd (unfold def_new_cube [U, A, n, w, b, s]) hn;
   note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
-  note vo = use (use (use (lem_values_of_box [K, A, Y, B, f, c, n, w, b, E]) h) (refl [E])) (bwd (unfold def_box_in [U, FreeAction(A), n, w, b]) (andI (andE1 nc) (andE2 nc) (andE3 nc)));
+  note vo = use (use (use (lem_values_of_box [K, A, Y, B, f, c, n, w, b]) h) (andE1 nc)) (andE3 nc);
   have m1 : s in OpenBox(n, w) --> MovedFiller(n, w, b, s) in U proof
     assume o : s in OpenBox(n, w);
     show MovedFiller(n, w, b, s) in U by rewrite [eqSym (use (lem_moved_on_box [n, w, b, s]) o)] (use (use (lem_function_space_value [OpenBox(n, w), U, b, s]) (andE1 (fwd (unfold def_box_contents [U, FreeAction(A), n, w, b]) (andE3 nc)))) o);
