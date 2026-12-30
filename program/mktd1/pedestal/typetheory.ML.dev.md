@@ -7,6 +7,12 @@
   - Semantic classes and sets are too large to be stored as SML values (`type Class = Nonstored.t`). SML stores only syntactic expressions of classes (`Class_Expre`), formulas (`Fm_Expre`), and theories (`Theory_Expre`).
 - **`[WHY:DECIDABLE_SIDE_CONDITIONS_ARE_EXECUTABLE_FUNCTIONS]`**:
   - Side conditions (`Truth.Expression.isFree`, `Truth.Expression.isFreeFor`, `SideCondNFV`, `TpIFV`, `TpCtxIFV`) are executable boolean functions in SML'97 compatible with both Poly/ML and CakeML.
+- **`[WHY:NO_OPEN_REFERENCE_DECIDES]`** (GitHub #334):
+  - `isFree`, `simSubst`, `typeof` and the splice tests are used before they are defined. They sit behind `PedestalLoading.later`
+    (`X.setIsFree`, `X.setSimSubst`, `setTypeof`, `set_fm_code_splice_ok`, `set_class_code_splice_ok`), and the last line of `07_theorems.ML`
+    ends the assignments. As open references, `isFree`, `simSubst` and `typeof` each gave a proof of ⊥ to a program that replaced them.
+  - A new function that a rule needs before its definition goes the same way, never into an open `ref`. `tests/test_open_references.py`
+    lists every reference that a loaded pedestal leaves open, for all provers, and fails for one without a reason.
 
 ## Mandatory Pre-Implementation SML Design Checklist (Anti-Sloppiness Gate)
 Before writing or modifying any SML datatype, function signature, or test in `program/`, verify all 5 invariants below:

@@ -257,7 +257,7 @@ fun
       (ERROR "typeof: EIf (not implemented yet)")
 );
 
-typeof_ref := typeof_fn;
+val _ = setTypeof typeof_fn;
 
 
 fun make_err (dsz:dStr.state)(*(cur:Nat.t) bound*) sy v =

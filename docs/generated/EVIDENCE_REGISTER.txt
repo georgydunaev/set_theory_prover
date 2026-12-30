@@ -550,7 +550,7 @@ SigmaAx  [core]
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, z
   Library: epsilon_quantifiers.ML, eq_subst.ML, let_subst.ML
@@ -568,7 +568,7 @@ ZetaAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
   Library: epsilon_quantifiers.ML, let_subst.ML
@@ -586,7 +586,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, k, u
   Library: def_generators.ML, domain_restriction.ML, dunaev_pair_laws.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, members_are_sets.ML, meta_necessitation.ML, normal_functions.ML, omega_cardinal.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, recursion_approximations.ML, recursion_coherence.ML, reduced_substitution.ML, stage_and_rank_graphs.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -604,7 +604,7 @@ Weak  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.weak
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, h
   Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, unique_members.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
@@ -613,7 +613,7 @@ InCtx  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao
   Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, eq_subst.ML, indexed_unions.ML, intensionality.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_successor.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -649,7 +649,7 @@ A3  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -658,7 +658,7 @@ A4  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -694,7 +694,7 @@ A8  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: seq_kit_base.ML
@@ -703,7 +703,7 @@ A9  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: proper_classes.ML, reduced_substitution.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, von_neumann_step.ML
@@ -721,7 +721,7 @@ A11  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: empty_set.ML, members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -730,7 +730,7 @@ A12  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.em
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
@@ -739,7 +739,7 @@ A13  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
   Library: domain_restriction.ML, entry_proofs.ML, indexed_unions.ML, members_are_sets.ML, meta_necessitation.ML, recursion_coherence.ML, recursion_uniqueness.ML
@@ -748,7 +748,7 @@ MP  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees; tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, aj, h, k, v
   Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, entry_proofs.ML, eq_subst.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -757,7 +757,7 @@ Ident  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
   Library: binary_intersection.ML, class_equality.ML, class_induction.ML, class_injection_bounds.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, empty_set.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_inductive.ML, omega_ordinal.ML, ordinal_arithmetic_definitions.ML, ordinal_successor.ML, ordinals_inductive.ML, power_and_union_members.ML, power_class_congruence.ML, proper_classes.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, stage_and_rank_graphs.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, unique_members.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
@@ -766,7 +766,7 @@ Cut  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.cut
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, v
   Library: syntax_encoding.ML
@@ -775,7 +775,7 @@ ConjL  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.andL (two members only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices ao
   Library: none
@@ -784,7 +784,7 @@ ConjR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.andR (two members only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices ao
   Library: eq_subst.ML, seq_kit_base.ML
@@ -793,7 +793,7 @@ DisjR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.or (two members only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices ao
   Library: eq_subst.ML, seq_kit_base.ML
@@ -802,7 +802,7 @@ DisjL  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.orL (two members only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices ao
   Library: eq_subst.ML, seq_kit_base.ML
@@ -820,7 +820,7 @@ ImplR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.impR
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
   Library: binary_intersection.ML, class_induction.ML, class_of_ordinals.ML, def_generators.ML, domain_restriction.ML, eq_subst.ML, example_derivations.ML, family_evaluation.ML, guarded_definitions.ML, indexed_unions.ML, intensionality.ML, let_subst.ML, members_are_sets.ML, omega_ordinal.ML, ordinal_successor.ML, power_and_union_members.ML, recursion_approximations.ML, recursion_coherence.ML, recursion_uniqueness.ML, reduced_substitution.ML, seq_kit_base.ML, unique_members.ML, universal_class_closure.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, universe_projections.ML, von_neumann_step.ML
@@ -829,7 +829,7 @@ NegL  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.negL
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML
@@ -838,7 +838,7 @@ NegR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.negR
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: empty_set.ML, eq_subst.ML, members_are_sets.ML, proper_classes.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, universe_ordinals.ML
@@ -847,7 +847,7 @@ ForaL  [core]
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allL
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, d, f, g, h, l, n
   Library: entry_proofs.ML, syntax_encoding.ML
@@ -856,7 +856,7 @@ ExisR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.exR
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, i, l
   Library: eq_subst.ML, example_derivations.ML, family_evaluation.ML, indexed_unions.ML, let_subst.ML, members_are_sets.ML, ordinal_successor.ML, recursion_approximations.ML, recursion_coherence.ML, seq_kit_base.ML, universal_class_closure.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -865,16 +865,16 @@ ForaR  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allR
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
+  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML, universal_class_closure.ML, universe_projections.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.exL
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices aa, h, n
   Library: entry_proofs.ML, eq_subst.ML, family_evaluation.ML, indexed_unions.ML, let_subst.ML, ordinal_successor.ML, recursion_coherence.ML, seq_kit_base.ML, universal_class_not_cardinal.ML, universe_is_a_stage.ML, universe_ordinals.ML, von_neumann_step.ML
@@ -883,7 +883,7 @@ ComprElimAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -892,7 +892,7 @@ ComprIntroAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -901,7 +901,7 @@ EpsIndAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, class_induction.ML, omega_cardinal.ML, proper_classes.ML, recursion_coherence.ML, recursion_uniqueness.ML, set_rank.ML, von_neumann_stages.ML
@@ -910,7 +910,7 @@ PowSetAx  [core]
   Model:   not named in the models paper
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, dunaev_pair_laws.ML, entry_proofs.ML, ordinals_inductive.ML, set_images.ML, universal_class_closure.ML
@@ -919,7 +919,7 @@ EqElemAx  [core]
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.eqSubst
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -928,7 +928,7 @@ HeredityAx  [core]
   Model:   not named in the models paper
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
   Library: card_order_choice.ML, cardinal_induction.ML, dunaev_pair_laws.ML, omega_ordinal.ML, ordinals_inductive.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
@@ -937,7 +937,7 @@ SizeLimElimAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -946,7 +946,7 @@ SizeLimIntroAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -955,7 +955,7 @@ PairSetAx  [core]
   Model:   not named in the models paper
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h
   Library: dunaev_pair_laws.ML, ordinal_successor.ML, universal_class_closure.ML, universe_ordinals.ML
@@ -964,7 +964,7 @@ EpsChoiceAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, epsilon_quantifiers.ML, m_type_unfolded_tree.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
@@ -973,7 +973,7 @@ EpsClassAx  [principle: Class epsilon]
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: epsilon_quantifiers.ML
@@ -991,7 +991,7 @@ IffFwd  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -1000,7 +1000,7 @@ IffBwd  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: none
@@ -1009,7 +1009,7 @@ IffIntro  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: def_generators.ML, entry_proofs.ML
@@ -1018,7 +1018,7 @@ BinderDef  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, y
   Library: class_injections.ML, entry_proofs.ML, eq_subst.ML, limit_recursion_approximation.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML
@@ -1027,7 +1027,7 @@ IfDef  [core]
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: not named individually
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, o, z
   Library: conditional_from_comprehension.ML
@@ -1036,7 +1036,7 @@ OmegaSetAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices o
   Library: cardinal_cofinality_laws.ML, entry_proofs.ML, m_type_tree_sets.ML, omega_cardinal.ML, omega_ordinal.ML, ordinals_inductive.ML, universal_class_closure.ML, universal_class_inductive.ML, universal_class_not_cardinal.ML
@@ -1045,7 +1045,7 @@ Thm  [core]
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: checked_twice.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, meta_necessitation.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_substitution.ML, syntax_relation_members.ML, syntax_relations.ML
@@ -1081,12 +1081,12 @@ TarskiAx  [core]
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices k, z
   Library: class_theory_formulas.ML, entry_proofs.ML, union_from_tarski.ML
 
-Rows: 63; with Lean 23, Recheck 3, Self 0, Tests 32, Library 42.
+Rows: 63; with Lean 23, Recheck 47, Self 0, Tests 32, Library 42.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

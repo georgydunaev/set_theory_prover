@@ -132,6 +132,7 @@ analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
 analysis/smooth_family | Bounds for smooth families of linear maps
 analysis/smooth_curve | Integral curves are smooth
 analysis/slower_run | Integral curves at another speed
+analysis/endless_run | Integral curves that last forever
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
@@ -275,6 +276,9 @@ functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
 functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
+functional_analysis/near_identity | Operators near the identity
+functional_analysis/kato_rellich | The theorem of Kato and Rellich
+functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space
@@ -399,6 +403,8 @@ differential_geometry/critical_curves | Critical points of the energy
 differential_geometry/distance_topology | The distance and the open sets
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
+differential_geometry/geodesic_lasts | How long geodesics last
+differential_geometry/complete_geodesics | Geodesics of a complete metric
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments

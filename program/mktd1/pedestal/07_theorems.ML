@@ -1187,4 +1187,5 @@ fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
 
 val Ded = ImplR;
 
-
+(* The pedestal is complete: typetheory.ML, PedestalLoading. *)
+val _ = PedestalLoading.finish ();
