@@ -8,12 +8,15 @@
 use "measurable_products.obt";
 use "l2_complete.obt";
 use "line_translation.obt";
+use "../functional_analysis/real_form.obt";
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema point_shift (x c : Vec E) : x -_E (x +_E c) =_E -_E c := (calc x -_E (x +_E c) =_E -_E c by algebra) ;
 Schema shift_length (x c : Vec E) : |x -_E (x +_E c)|_E = |c|_E :=
   (eq_trans Scalar (|x -_E (x +_E c)|_E) (| -_E c|_E) (|c|_E) (norm_eq K E (x -_E (x +_E c)) (-_E c) (point_shift K E x c)) (norm_neg K E c)) ;
+Schema short_step (a : Vec E) (d : Scalar) (d0 : 0 < d) (y : Scalar) (l : |y| < inv (|a|_E + 1) * (half * d)) : |y \Scaling_E a|_E < d :=
+  (flt_eq K (|y| * |a|_E) (|y \Scaling_E a|_E) d d (eq_sym Scalar (|y \Scaling_E a|_E) (|y| * |a|_E) (norm_scaled K E y a)) (refl d) (small_product_below K (|y|) (|a|_E) d (norm_nonneg K E a) (fabs_nonneg K y) (fst l) d0)) ;
 # |x| >= R + 1 and |c| <= 1 give |x + c| >= R
 Schema shifted_far (R : Scalar) (x c : Vec E) (h : R + 1 <= |x|_E) (l : |c|_E <= 1) : R <= |x +_E c|_E :=
   (fle_eq K (R + 1 - 1) R (|x +_E c|_E + 1 - 1) (|x +_E c|_E) (calc R + 1 - 1 = R by algebra) (calc |x +_E c|_E + 1 - 1 = |x +_E c|_E by algebra)
