@@ -422,3 +422,9 @@ mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
+mktds/mktds_quoted_language | The code of a formula of MKTDS
+quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
+mktds/mktds_coded_mktds | The axioms of MKTDS as a coded theory
+coded_theory(g, d) has the axioms and rules of MKTDS for the language with the signs in g, and the definitions in d.
+mktds/mktds_own_consistency | MKTDS seen from inside
+coded_mktds is MKTDS with the definitions that its axioms use. extended_mktds has besides the definitions that the formula "x is no proof of falsity in coded_mktds" needs. own_consistency_instances has this formula for each tree x.
