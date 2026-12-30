@@ -5,7 +5,7 @@
    the definitions and the steps for the library files written in SML; the theorems are in
    mktd1/theories/ordinal_iteration.mktd1. *)
 use "mktd1/theories/binary_unions.mktd1";
-use "mktd1/library/set_images.ML";
+use "mktd1/theories/set_images.mktd1";
 use "mktd1/library/von_neumann_stages.ML";
 structure OrdinalIterationKit =
 struct

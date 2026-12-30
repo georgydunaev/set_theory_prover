@@ -1,0 +1,118 @@
+theory MKTD1A;
+use "mktd1/theories/dependent_products.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+# The members of Arrow(A, X) are the maps from the set A into the class X, as sets of pairs.
+section "Functions as sets of pairs";
+
+lemma lem_arrow_pair : forall A X f x y. f in Arrow(A, X) --> (x, y) in f --> x in A /\ y in X /\ f(x) = y
+proof
+  take A X f x y; assume h q;
+  note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
+  obtain u v where r : (x, y) = (u, v) /\ (u in A /\ v in X) by use (andE1 p) [(x, y)] q;
+  note e = thm_dunaev_opair_injective [x, y, u, v] (andE1 r);
+  have a : x in A by rewrite [eqSym (andE1 e)] (andE1 (andE2 r));
+  have b : y in X by rewrite [eqSym (andE2 e)] (andE2 (andE2 r));
+  show by andI a b (lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) q);
+qed;
+
+lemma lem_arrow_value_pair : forall A X f x. f in Arrow(A, X) --> x in A --> (x, f(x)) in f
+proof
+  take A X f x; assume h m;
+  note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
+  obtain y where q : (x, y) in f by use (fwd (unfold def_total_on [f, A]) (andE1 (andE2 p))) [x] m;
+  show by rewrite [eqSym (andE3 (lem_arrow_pair [A, X, f, x, y] h q))] q;
+qed;
+
+lemma thm_function_space_value : forall A X f a. f in Arrow(A, X) --> a in A --> (a, f(a)) in f /\ f(a) in X
+proof
+  take A X f a; assume h m;
+  note p = lem_arrow_value_pair [A, X, f, a] h m;
+  show by andI p (andE2 (lem_arrow_pair [A, X, f, a, f(a)] h p));
+qed;
+
+lemma lem_function_space_value : forall A X f x. f in Arrow(A, X) --> x in A --> f(x) in X
+proof take A X f x; assume h m; show by andE2 (thm_function_space_value [A, X, f, x] h m); qed;
+
+lemma thm_function_space_domain_is_set : forall A X f. f in Arrow(A, X) --> A set
+proof
+  take A X f; assume h;
+  have k : forall x. x in A --> x in Dom(f) proof
+    take x; assume m;
+    show by lem_first_component_in_domain [f, x, f(x)] (lem_arrow_value_pair [A, X, f, x] h m);
+  qed;
+  show by HeredityAx [A, Dom(f)] (andI (subI k) (thm_set_domain [f] (in_set h)));
+qed;
+
+# A single-valued relation that is total on a set is a set, also when its values lie in a proper class.
+lemma lem_arrow_from_pairs : forall A X f. A set --> (forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in X)) --> (forall x. x in A --> exists y. (x, y) in f) --> isSingleValued(f) --> f in Arrow(A, X)
+proof
+  take A X f; assume s p t sv;
+  have k : forall z. z in f --> exists a b. a in A /\ (b in f[A] /\ z = (a, b)) proof
+    take z; assume m;
+    obtain c d where r : z = (c, d) /\ (c in A /\ d in X) by p [z] m;
+    have n : (c, d) in f by rewrite [andE1 r] m;
+    have i : d in f[A] by bwd (elem def_relational_image [f, A] [d]) (andI (in_set (andE2 (andE2 r))) (exI [c] (andI (andE1 (andE2 r)) (lem_single_valued_graph_value [f, c, d] sv n))));
+    show by exI [c] (exI [d] (andI (andE1 (andE2 r)) (andI i (andE1 r))));
+  qed;
+  note fs = lem_class_of_pairs_is_set [A, f[A], f] s (thm_set_image [f, A] s) k;
+  show f in Arrow(A, X) by bwd (elem def_function_space [A, X] [f]) (andI fs (andI p (andI (bwd (unfold def_total_on [f, A]) t) sv)));
+qed;
+
+lemma lem_arrow_sub_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> f c= g --> f = g
+proof
+  take A X Y f g; assume h k s;
+  have o : forall z. z in g --> z in f proof
+    take z; assume m;
+    obtain u v where r : z = (u, v) /\ (u in A /\ v in Y) by use (andE1 (andE2 (fwd (elem def_function_space [A, Y] [g]) k))) [z] m;
+    have m2 : (u, v) in g by rewrite [andE1 r] m;
+    note q = lem_arrow_value_pair [A, X, f, u] h (andE1 (andE2 r));
+    have e : f(u) = v by eqTrans (eqSym (andE3 (lem_arrow_pair [A, Y, g, u, f(u)] k (subE s q)))) (andE3 (lem_arrow_pair [A, Y, g, u, v] k m2));
+    have q2 : (u, v) in f by rewrite [e] q;
+    show by rewrite [eqSym (andE1 r)] q2;
+  qed;
+  show by eqI s (subI o);
+qed;
+
+lemma lem_arrow_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> (forall xv. xv in A --> f(xv) = g(xv)) --> f = g
+proof
+  take A X Y f g; assume h k e;
+  have s : forall z. z in f --> z in g proof
+    take z; assume m;
+    obtain u v where r : z = (u, v) /\ (u in A /\ v in X) by use (andE1 (andE2 (fwd (elem def_function_space [A, X] [f]) h))) [z] m;
+    have m2 : (u, v) in f by rewrite [andE1 r] m;
+    have w : g(u) = v by eqTrans (eqSym (e [u] (andE1 (andE2 r)))) (andE3 (lem_arrow_pair [A, X, f, u, v] h m2));
+    have q : (u, v) in g by rewrite [w] (lem_arrow_value_pair [A, Y, g, u] k (andE1 (andE2 r)));
+    show by rewrite [eqSym (andE1 r)] q;
+  qed;
+  show by lem_arrow_sub_equal [A, X, Y, f, g] h k (subI s);
+qed;
+
+# [WHY] xv and not x: A may be a term with x.
+lemma lem_class_function_in_arrow : forall A X F. A set --> F class-function --> Dom(F) = A --> (forall xv. xv in A --> F(xv) in X) --> F in Arrow(A, X)
+proof
+  take A X F; assume s c d v;
+  have p : forall z. z in F --> exists u w. z = (u, w) /\ (u in A /\ w in X) proof
+    take z; assume m;
+    note e = lem_class_function_member_pair [F] c [z] m;
+    have n : (pr1(z), F(pr1(z))) in F by rewrite [e] m;
+    note k = subE (eqSub1 d) (lem_first_component_in_domain [F, pr1(z), F(pr1(z))] n);
+    show by exI [pr1(z)] (exI [F(pr1(z))] (andI e (andI k (v [pr1(z)] k))));
+  qed;
+  have t : forall x. x in A --> exists y. (x, y) in F proof
+    take x; assume m; show by exI [F(x)] (thm_class_function_graph_pair [F, x] c (subE (eqSub2 d) m)); qed;
+  have u : forall x y z. (x, y) in F /\ (x, z) in F --> y = z proof
+    take x y z; assume m;
+    show by eqTrans (thm_class_function_pair_value [F, x, y] c (andE1 m)) (eqSym (thm_class_function_pair_value [F, x, z] c (andE2 m)));
+  qed;
+  show by lem_arrow_from_pairs [A, X, F] s p t (bwd (unfold def_single_valued [F]) u);
+qed;
+
+# The map x |-> T(x) on a set A.
+rule function_space_map [A X T(x)] (s : A set) (r : forall xv. xv in A --> T(xv) in X) : exists kv. kv in Arrow(A, X) /\ (forall xv. xv in A --> kv(xv) = T(xv))
+proof
+  have t : forall xv. xv in A --> T(xv) set proof take xv; assume m; show by in_set (r [xv] m); qed;
+  obtain fv where f : fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv))) by class_function [A, xv => T(xv)] t;
+  have v : forall xv. xv in A --> fv(xv) in X proof
+    take xv; assume m; show by rewrite [use (andE2 (andE2 f)) [xv] m] (r [xv] m); qed;
+  show by exI [fv] (andI (lem_class_function_in_arrow [A, X, fv] s (andE1 f) (andE1 (andE2 f)) v) (andE2 (andE2 f)));
+qed;

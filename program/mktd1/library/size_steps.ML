@@ -1,6 +1,6 @@
-(* Steps for the SML files about sizes of classes: X <~ Y, sets and proper classes, injections given by a term.
+(* Steps for the SML files about sizes of classes: X <~ Y, sets and proper classes.
    The laws themselves are in cardinal_order.mktd1 and size_induction.mktd1. *)
-use "mktd1/library/set_images.ML";
+use "mktd1/theories/set_images.mktd1";
 use "mktd1/theories/size_induction.mktd1";
 structure CardinalKit = struct
 local
@@ -57,21 +57,5 @@ in
     in use (use (allE (Mktd1Reader.theorem "thm_card_less_eq_transitive") [a,b,c]) (lift g ab)) (lift g bc) end
   fun leSub sub = let val (a,b) = dest_sub (concl sub)
     in use (allE (Mktd1Reader.theorem "thm_subclass_implies_card_less_eq") [a,b]) sub end
-end
-end;
-
-structure CardinalMaps = struct
-local
-  open GlobVar ThmWithPrf SeqKit CardinalKit
-in
-  (* Injection of D into C given by a term, from
-       range   : fn u => fn m => ..   with m : u in D          |- term u in C
-       cancel  : fn u => fn v => fn mu => fn mv => fn same => ..       |- u = v *)
-  fun injection base D C term range cancel =
-    let fun name m = #1 (dest_in (concl m))
-    in classInjectionGraph base D C term (fn m => range (name m) m)
-         (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
-  (* setA : A set  ==>  {A} set *)
-  fun singletonSet setA = use (allE (Mktd1Reader.theorem "thm_singleton_is_set") [(valOf (setPart (concl setA)))]) setA
 end
 end;

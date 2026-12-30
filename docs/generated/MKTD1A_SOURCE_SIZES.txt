@@ -16,7 +16,7 @@ cardinal_hausdorff.mktd1                    7446 of   12123 ( 61%)  within budge
 cardinal_induction_cases.mktd1              3644 of    5821 ( 62%)  within budget (SML file deleted)
 cardinal_infinite_squares.mktd1            19283 of   17476 (110%)  within a shared budget (SML file deleted)
 cardinal_order.mktd1                        5475   shared, cited by alephs.mktd1, cardinal_aleph_powers.mktd1, cardinal_cantor.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, cardinal_induction_cases.mktd1, cardinal_infinite_squares.mktd1, cardinal_power_laws.mktd1, cardinal_powers.mktd1, cardinal_products.mktd1, cardinal_regular.mktd1, cardinal_successor.mktd1, cardinal_sums.mktd1, closed_classes.mktd1, inaccessible_cardinals.mktd1, size_induction.mktd1, universe_height.mktd1
-cardinal_power_laws.mktd1                  20504 of   17448 (117%)  within a shared budget (SML file deleted)
+cardinal_power_laws.mktd1                  20499 of   17448 (117%)  within a shared budget (SML file deleted)
 cardinal_powers.mktd1                       4903 of   23149 ( 21%)  within budget (SML file deleted)
 cardinal_products.mktd1                    12005 of   12201 ( 98%)  within budget (SML file deleted)
 cardinal_regular.mktd1                      5053 of    6472 ( 78%)  within budget (SML file deleted)
@@ -24,24 +24,26 @@ cardinal_successor.mktd1                    6898 of   10760 ( 64%)  within budge
 cardinal_sums.mktd1                        17744 of   20298 ( 87%)  within budget (SML file deleted)
 cardinality_of_sets.mktd1                   4305   shared, cited by alephs.mktd1, cardinal_cantor.mktd1, cardinal_cofinality_laws.mktd1, cardinal_infinite_squares.mktd1, cardinal_order.mktd1, cardinal_successor.mktd1, closed_classes.mktd1, sizes_by_global_choice.mktd1, universe_height.mktd1
 choice_along_ordinals.mktd1                 4525   shared, cited by no file
-class_function_graphs.mktd1                 5333   shared, cited by class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, dependent_products.mktd1, empty_recursion_approximation.mktd1, ordinal_iteration.mktd1, program_expressions.mktd1, program_semantics.mktd1, recursion_approximations.mktd1, stage_functions.mktd1, tree_branches.mktd1
-class_function_values.mktd1                 4783   shared, cited by cardinal_cantor.mktd1, cardinal_cofinality.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, choice_along_ordinals.mktd1, class_function_graphs.mktd1, closed_classes.mktd1, dependent_products.mktd1, exhaustion_by_rank.mktd1, function_classes.mktd1, function_restrictions.mktd1, inaccessible_cardinals.mktd1, injections.mktd1, omega_cardinal.mktd1, ordinal_iteration.mktd1, recursion_approximations.mktd1, relation_injections.mktd1, set_rank.mktd1, stage_functions.mktd1
+class_function_graphs.mktd1                 5333   shared, cited by class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1, dependent_products.mktd1, empty_recursion_approximation.mktd1, function_spaces.mktd1, m_type_corecursion.mktd1, ordinal_iteration.mktd1, program_expressions.mktd1, program_semantics.mktd1, recursion_approximations.mktd1, set_images.mktd1, stage_functions.mktd1, tree_branches.mktd1
+class_function_values.mktd1                 4783   shared, cited by cardinal_cantor.mktd1, cardinal_cofinality.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, choice_along_ordinals.mktd1, class_function_graphs.mktd1, closed_classes.mktd1, closed_sets.mktd1, dependent_products.mktd1, exhaustion_by_rank.mktd1, function_classes.mktd1, function_restrictions.mktd1, function_spaces.mktd1, inaccessible_cardinals.mktd1, injections.mktd1, m_type_bisimulation.mktd1, m_type_corecursion.mktd1, omega_cardinal.mktd1, ordinal_iteration.mktd1, recursion_approximations.mktd1, relation_injections.mktd1, set_images.mktd1, set_rank.mktd1, stage_functions.mktd1
 class_induction.mktd1                       1198 of    6902 ( 17%)  within budget (SML file deleted)
 class_injection_bounds.mktd1                2864 of   10126 ( 28%)  within budget (SML file deleted)
-class_maps.mktd1                            2241   shared, cited by cardinal_bounds.mktd1, cardinal_cofinality_laws.mktd1, injections.mktd1, omega_cardinal.mktd1, universal_class_size.mktd1
+class_maps.mktd1                            2241   shared, cited by cardinal_bounds.mktd1, cardinal_cofinality_laws.mktd1, injections.mktd1, omega_cardinal.mktd1, set_images.mktd1, universal_class_size.mktd1
 class_of_ordinals.mktd1                     1878 of    6150 ( 30%)  within budget (SML file deleted)
 class_preuniverses.mktd1                    4094 of    4864 ( 84%)  within budget (SML file deleted)
-closed_classes.mktd1                       14332 of   30057 ( 47%)  within budget (SML file deleted)
+closed_class_stages.mktd1                   7015 of    9128 ( 76%)  within budget (SML file deleted)
+closed_classes.mktd1                       13994 of   30057 ( 46%)  within budget (SML file deleted)
+closed_sets.mktd1                           4609   shared, cited by m_type_corecursion.mktd1
 cubical_chain.mktd1                        44714   shared, cited by no file
-cubical_free.mktd1                         28723   shared, cited by cubical_chain.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1
+cubical_free.mktd1                         28733   shared, cited by cubical_chain.mktd1, cubical_free_maps.mktd1, cubical_spheres.mktd1
 cubical_free_maps.mktd1                    71690   shared, cited by cubical_chain.mktd1, cubical_spheres.mktd1
 cubical_kan.mktd1                          30662   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_tube.mktd1
 cubical_shift.mktd1                        26057   shared, cited by cubical_chain.mktd1, cubical_spheres.mktd1, cubical_tube.mktd1
 cubical_spheres.mktd1                      50677   shared, cited by cubical_chain.mktd1
-cubical_substitutions.mktd1                31685   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_tube.mktd1, program_assignments.mktd1
+cubical_substitutions.mktd1                27448   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_tube.mktd1
 cubical_tube.mktd1                         40712   shared, cited by cubical_chain.mktd1, cubical_spheres.mktd1
-dependent_products.mktd1                   11203 of   19708 ( 56%)  within budget (SML file deleted)
-dunaev_pair_parts.mktd1                    12009   shared, cited by cardinal_power_laws.mktd1, cardinal_powers.mktd1, cardinal_products.mktd1, cardinal_regular.mktd1, cardinal_sums.mktd1, class_function_graphs.mktd1, class_function_values.mktd1, class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, family_models.mktd1, function_classes.mktd1, hoare_triples.mktd1, ordinal_iteration.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, recursion_approximations.mktd1, stage_functions.mktd1, tree_branches.mktd1
+dependent_products.mktd1                   11276 of   19708 ( 57%)  within budget (SML file deleted)
+dunaev_pair_parts.mktd1                    12009   shared, cited by cardinal_power_laws.mktd1, cardinal_powers.mktd1, cardinal_products.mktd1, cardinal_regular.mktd1, cardinal_sums.mktd1, class_function_graphs.mktd1, class_function_values.mktd1, class_preuniverses.mktd1, cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, family_models.mktd1, function_classes.mktd1, function_spaces.mktd1, hoare_triples.mktd1, m_type_bisimulation.mktd1, m_type_corecursion.mktd1, ordinal_iteration.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, recursion_approximations.mktd1, set_images.mktd1, stage_functions.mktd1, tree_branches.mktd1, w_type_recursion.mktd1
 empty_recursion_approximation.mktd1         1651 of    2381 ( 69%)  within budget (SML file deleted)
 empty_set.mktd1                             1164 of    4055 ( 28%)  within budget (SML file deleted)
 exhaustion_by_rank.mktd1                    7137 of   11069 ( 64%)  within budget (SML file deleted)
@@ -50,24 +52,28 @@ family_models.mktd1                         1129 of    5103 ( 22%)  within budge
 formula_lists.mktd1                          476   shared, cited by no file
 function_classes.mktd1                      9159   shared, cited by cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, cardinal_power_laws.mktd1, cardinal_powers.mktd1, closed_classes.mktd1, function_restrictions.mktd1, koenig_inequality.mktd1
 function_restrictions.mktd1                  797   shared, cited by cardinal_cofinality.mktd1, relation_injections.mktd1
+function_spaces.mktd1                       6294   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, cubical_tube.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1, w_type_recursion.mktd1
 hoare_triples.mktd1                         7588   shared, cited by no file
 inaccessible_cardinals.mktd1               13788 of   22388 ( 61%)  within budget (SML file deleted)
-injections.mktd1                            2619   shared, cited by cardinal_cantor.mktd1, cardinal_infinite_squares.mktd1, cardinal_power_laws.mktd1, cardinal_powers.mktd1, cardinal_products.mktd1, cardinal_sums.mktd1, class_injection_bounds.mktd1, koenig_inequality.mktd1, relation_injections.mktd1
+injections.mktd1                            2619   shared, cited by cardinal_cantor.mktd1, cardinal_infinite_squares.mktd1, cardinal_power_laws.mktd1, cardinal_powers.mktd1, cardinal_products.mktd1, cardinal_sums.mktd1, class_injection_bounds.mktd1, koenig_inequality.mktd1, relation_injections.mktd1, set_images.mktd1
 intensionality.mktd1                         384 of    2168 ( 17%)  within budget (SML file deleted)
 koenig_inequality.mktd1                     8483   shared, cited by cardinal_cofinality_laws.mktd1, closed_classes.mktd1
 kuratowski_injectivity.mktd1                2498 of    3235 ( 77%)  within budget (SML file deleted)
+least_classes.mktd1                         1939   shared, cited by no file
+m_type_bisimulation.mktd1                   9622 of   25286 ( 38%)  within budget (SML file deleted)
+m_type_corecursion.mktd1                   26985 of   42905 ( 62%)  within budget (SML file deleted)
 omega_cardinal.mktd1                        7828 of   37458 ( 20%)  within budget (SML file deleted)
 omega_inductive.mktd1                        943 of    3184 ( 29%)  within budget (SML file deleted)
 omega_ordinal.mktd1                         1907 of   10362 ( 18%)  within budget (SML file deleted)
 ordinal_comparison.mktd1                    6178 of    8913 ( 69%)  within budget (SML file deleted)
-ordinal_iteration.mktd1                    15481   shared, cited by alephs.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, stage_functions.mktd1
+ordinal_iteration.mktd1                    15804   shared, cited by alephs.mktd1, closed_sets.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, stage_functions.mktd1
 ordinal_limits.mktd1                        9535 of    6816 (139%)  within a shared budget (SML file deleted)
 ordinal_order.mktd1                         3438   shared, cited by alephs.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, cardinal_infinite_squares.mktd1, choice_along_ordinals.mktd1, inaccessible_cardinals.mktd1, ordinal_limits.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, stage_members.mktd1
 ordinal_powers.mktd1                       19113 of   16698 (114%)  within a shared budget (SML file deleted)
 ordinal_products.mktd1                     25101 of   26571 ( 94%)  within budget (SML file deleted)
 ordinal_successor.mktd1                     2606 of   26776 (  9%)  within budget (SML file deleted)
 ordinal_sums.mktd1                         15568 of   28518 ( 54%)  within budget (SML file deleted)
-ordinal_unions.mktd1                        4166   shared, cited by binary_unions.mktd1, cardinal_aleph_powers.mktd1, cardinal_cantor.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, cardinal_induction_cases.mktd1, cardinal_infinite_squares.mktd1, cardinal_order.mktd1, cardinal_regular.mktd1, cardinal_successor.mktd1, choice_along_ordinals.mktd1, closed_classes.mktd1, dependent_products.mktd1, exhaustion_by_rank.mktd1, inaccessible_cardinals.mktd1, omega_cardinal.mktd1, ordinal_iteration.mktd1, ordinal_limits.mktd1, ordinal_order.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, recursion_approximations.mktd1, set_rank.mktd1, stage_functions.mktd1, universe_height.mktd1
+ordinal_unions.mktd1                        4166   shared, cited by binary_unions.mktd1, cardinal_aleph_powers.mktd1, cardinal_cantor.mktd1, cardinal_cofinality_laws.mktd1, cardinal_hausdorff.mktd1, cardinal_induction_cases.mktd1, cardinal_infinite_squares.mktd1, cardinal_order.mktd1, cardinal_regular.mktd1, cardinal_successor.mktd1, choice_along_ordinals.mktd1, closed_classes.mktd1, closed_sets.mktd1, dependent_products.mktd1, exhaustion_by_rank.mktd1, inaccessible_cardinals.mktd1, m_type_corecursion.mktd1, omega_cardinal.mktd1, ordinal_iteration.mktd1, ordinal_limits.mktd1, ordinal_order.mktd1, ordinal_powers.mktd1, ordinal_products.mktd1, ordinal_sums.mktd1, recursion_approximations.mktd1, set_rank.mktd1, stage_functions.mktd1, universe_height.mktd1
 ordinals_inductive.mktd1                     765 of    2771 ( 27%)  within budget (SML file deleted)
 power_and_union_members.mktd1                653 of    3948 ( 16%)  within budget (SML file deleted)
 program_assignments.mktd1                  27208   shared, cited by hoare_triples.mktd1
@@ -80,13 +86,14 @@ recursion_approximations.mktd1             21253 of   33375 ( 63%)  within budge
 recursion_coherence.mktd1                   6142 of   33379 ( 18%)  within budget (SML file deleted)
 regularity.mktd1                            2760 of    3967 ( 69%)  within budget (SML file deleted)
 relation_injections.mktd1                   2377   shared, cited by cardinal_regular.mktd1
+set_images.mktd1                            5602 of   19460 ( 28%)  within budget (SML file deleted)
 set_rank.mktd1                             13287 of   16844 ( 78%)  within budget (SML file deleted)
 size_induction.mktd1                        3131 of   17171 ( 18%)  within budget (SML file deleted)
 sizes_by_global_choice.mktd1                4728 of   35295 ( 13%)  within budget (SML file deleted)
 stage_equations.mktd1                       6029 of   10764 ( 56%)  within budget (SML file deleted)
 stage_functions.mktd1                      14494 of   17439 ( 83%)  within budget (SML file deleted)
 stage_members.mktd1                         4114   shared, cited by closed_classes.mktd1, inaccessible_cardinals.mktd1, sizes_by_global_choice.mktd1
-tree_branches.mktd1                        14784   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_spheres.mktd1, cubical_substitutions.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1
+tree_branches.mktd1                        14199   shared, cited by cubical_chain.mktd1, cubical_free.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_substitutions.mktd1, program_assignments.mktd1, program_expressions.mktd1, program_semantics.mktd1
 type_conditionals.mktd1                     1262 of    4821 ( 26%)  within budget (SML file deleted)
 union_closure.mktd1                         1617 of   13636 ( 11%)  within budget (SML file deleted)
 union_from_tarski.mktd1                     1132 of    3680 ( 30%)  within budget (SML file deleted)
@@ -102,5 +109,6 @@ universe_ordinals.mktd1                     3710 of   31115 ( 11%)  within budge
 unordered_pair_members.mktd1                 682   shared, cited by binary_unions.mktd1, cardinal_power_laws.mktd1, class_preuniverses.mktd1, closed_classes.mktd1, cubical_free_maps.mktd1, cubical_kan.mktd1, cubical_shift.mktd1, cubical_substitutions.mktd1, dunaev_pair_parts.mktd1, kuratowski_injectivity.mktd1, program_expressions.mktd1, program_semantics.mktd1, projection_sets.mktd1, tree_branches.mktd1
 unordered_set_pair.mktd1                    1131 of    1703 ( 66%)  within budget (SML file deleted)
 von_neumann_hierarchy.mktd1                 3231 of   16382 ( 19%)  within budget (SML file deleted)
+w_type_recursion.mktd1                     10087 of   25407 ( 39%)  within budget (SML file deleted)
 
-total                                     951535 of  793315 (119%)
+total                                    1018929 of  915501 (111%)

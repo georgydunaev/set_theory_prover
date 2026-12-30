@@ -1,0 +1,174 @@
+theory MKTD1A;
+use "mktd1/library/type_former_models.ML";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/set_rank.mktd1";
+# Coinduction on an M-type: a bisimulation relates only equal trees. So a coalgebra has at most one homomorphism into MType(F).
+section "Bisimulations on an M-type";
+
+definition def_m_coalgebra_hom (F X a s H) : MCoalgHom(F, X, a, s, H) <--> (forall x. x in X --> H(x) in MType(F) /\ ((H(x))(EmptySet) = a(x) /\ (forall b. b in F(a(x)) --> (s(x))(b) in X /\ MTail(H(x), (a(x), b)) = H((s(x))(b)))));
+
+abbrevTerm M := MType(F);
+abbrevTerm Tail (t i) := MTail(t, (t(EmptySet), i));
+lemma lem_m_type_tree : forall F t. t in MType(F) --> (t function /\ isPureGraph(t)) /\ (EmptySet in Dom(t) /\ MKeysEnabled(F, t))
+proof
+  take F t; assume h;
+  obtain X where i : t in X /\ MInvariant(F, X) by andE2 (fwd (elem def_m_type [F] [t]) h);
+  note k = andE2 (andE2 (use (fwd (unfold def_m_invariant [F, X]) (andE2 i)) [t] (andE1 i)));
+  show by andI (andI (andE1 k) (andE1 (andE2 k))) (andE2 (andE2 k));
+qed;
+
+# The pairs of a tree t: at the empty word its root, at the word (c, q) the pairs of the branch i, for c = (root, i).
+lemma lem_m_root_pair : forall F t a. t in MType(F) --> ((EmptySet, a) in t <--> a = t(EmptySet))
+proof
+  take F t a; assume h;
+  note k = lem_m_type_tree [F, t] h;
+  note c = andE1 (fwd (unfold def_function [t]) (andE1 (andE1 k)));
+  parts;
+  part by (thm_class_function_pair_value [t, EmptySet, a] c);
+  part; assume e; show by rewrite [e] (thm_class_function_graph_pair [t, EmptySet] c (andE1 (andE2 k))); qed;
+qed;
+
+lemma lem_m_branch_pair : forall F t c r l. t in MType(F) --> ((c, r), l) in t --> (exists i. i in F(t(EmptySet)) /\ (c = (t(EmptySet), i) /\ (r, l) in MTail(t, (t(EmptySet), i))))
+proof
+  take F t c r l; assume h m;
+  note k = andE2 (use (fwd (unfold def_m_keys_enabled [F, t]) (andE2 (andE2 (lem_m_type_tree [F, t] h)))) [(c, r)] (lem_first_component_in_domain [t, (c, r), l] m));
+  cases k;
+  case e by botE (negE (lem_dunaev_pair_not_empty [c, r]) e);
+  case e;
+    obtain i s where j : i in F(t(EmptySet)) /\ (c, r) = ((t(EmptySet), i), s) by e;
+    note p = thm_dunaev_opair_injective [c, r, (t(EmptySet), i), s] (andE2 j);
+    have n : (((t(EmptySet), i), r), l) in t by rewrite [eqSym (andE1 p)] m;
+    note v = fwd (lem_dunaev_pair_set_iff [(c, r), l]) (in_set m);
+    note u = lem_dunaev_pair_set [r, l] (andI (andE2 (fwd (lem_dunaev_pair_set_iff [c, r]) (andE1 v))) (andE2 v));
+    show by exI [i] (andI (andE1 j) (andI (andE1 p) (bwd (elem def_m_tail [t, (t(EmptySet), i)] [(r, l)]) (andI u (exI [r] (exI [l] (andI (refl [(r, l)]) n)))))));
+  qed;
+qed;
+
+lemma lem_m_tail_pair : forall t c r l. (r, l) in MTail(t, c) --> ((c, r), l) in t
+proof
+  take t c r l; assume h;
+  obtain p b where k : (r, l) = (p, b) /\ ((c, p), b) in t by andE2 (fwd (elem def_m_tail [t, c] [(r, l)]) h);
+  note e = thm_dunaev_opair_injective [r, l, p, b] (andE1 k);
+  show by rewrite [andE1 e, andE2 e] (andE2 k);
+qed;
+
+# If R is a bisimulation, the words at which all related trees have the same labels are closed under the steps of MPaths.
+abbrevFm Same (t u k) := forall a. (k, a) in t <--> (k, a) in u;
+abbrevTerm Words := {k | forall t u. (t, u) in R --> Same(t, u, k)};
+abbrevFm Related (t u) := t in M /\ (u in M /\ (t(EmptySet) = u(EmptySet) /\ (forall b. b in F(t(EmptySet)) --> (Tail(t, b), Tail(u, b)) in R)));
+lemma thm_m_bisimulation : forall F R. (forall t u. (t, u) in R --> t in MType(F) /\ (u in MType(F) /\ (t(EmptySet) = u(EmptySet) /\ (forall b. b in F(t(EmptySet)) --> (MTail(t, (t(EmptySet), b)), MTail(u, (u(EmptySet), b))) in R)))) --> (forall t u. (t, u) in R --> t = u)
+proof
+  take F R; assume h;
+  have w : forall k. k in Words --> (forall t u. (t, u) in R --> Same(t, u, k)) proof
+    take k; assume m; show by andE2 (fwd (compr [Words] [k]) m); qed;
+  have y : forall v x k. Same(v, x, k) --> Same(x, v, k) proof
+    take v x k; assume m;
+    show forall a. (k, a) in x <--> (k, a) in v proof
+      take a; parts;
+      part; assume l; show by bwd (inst m [a]) l; qed;
+      part; assume l; show by fwd (inst m [a]) l; qed;
+    qed;
+  qed;
+  have e : forall t u. (t, u) in R --> Same(t, u, EmptySet) proof
+    take t u; assume r;
+    note g = h [t, u] r;
+    note j = andE1 (andE2 (andE2 g));
+    show forall a. (EmptySet, a) in t <--> (EmptySet, a) in u proof
+      take a;
+      note p = lem_m_root_pair [F, t, a] (andE1 g);
+      note q = lem_m_root_pair [F, u, a] (andE1 (andE2 g));
+      parts;
+      part; assume m; show by bwd q (eqTrans (fwd p m) j); qed;
+      part; assume m; show by bwd p (eqTrans (fwd q m) (eqSym j)); qed;
+    qed;
+  qed;
+  have n : forall c q. c set /\ q in Words --> (c, q) in Words proof
+    take c q; assume m;
+    have d : forall x y l. x in M --> x(EmptySet) = y(EmptySet) --> (forall b. b in F(x(EmptySet)) --> Same(Tail(x, b), Tail(y, b), q)) --> ((c, q), l) in x --> ((c, q), l) in y proof
+      take x y l; assume o j r n;
+      obtain i where i : i in F(x(EmptySet)) /\ (c = (x(EmptySet), i) /\ (q, l) in Tail(x, i)) by lem_m_branch_pair [F, x, c, q, l] o n;
+      note z = lem_m_tail_pair [y, (y(EmptySet), i), q, l] (fwd (inst (r [i] (andE1 i)) [l]) (andE2 (andE2 i)));
+      have v : c = (y(EmptySet), i) by rewrite [eqSym j] (andE1 (andE2 i));
+      show by rewrite [v] z;
+    qed;
+    have g : forall t u. (t, u) in R --> Same(t, u, (c, q)) proof
+      take t u; assume r;
+      note g = h [t, u] r;
+      note j = andE1 (andE2 (andE2 g));
+      have s : forall b. b in F(t(EmptySet)) --> Same(Tail(t, b), Tail(u, b), q) proof
+        take b; assume l;
+        show by w [q] (andE2 m) [Tail(t, b), Tail(u, b)] (use (andE2 (andE2 (andE2 g))) [b] l);
+      qed;
+      have v : forall b. b in F(u(EmptySet)) --> Same(Tail(u, b), Tail(t, b), q) proof
+        take b; assume l;
+        have l2 : b in F(t(EmptySet)) by rewrite [j] l;
+        show by y [Tail(t, b), Tail(u, b), q] (s [b] l2);
+      qed;
+      show forall a. ((c, q), a) in t <--> ((c, q), a) in u proof
+        take a; parts;
+        part by (d [t, u, a] (andE1 g) j s);
+        part by (d [u, t, a] (andE1 (andE2 g)) (eqSym j) v);
+      qed;
+    qed;
+    show by bwd (compr [Words] [(c, q)]) (andI (lem_dunaev_pair_set [c, q] (andI (andE1 m) (in_set (andE2 m)))) g);
+  qed;
+  note z = bwd (compr [Words] [EmptySet]) (andI lem_empty_set_is_set e);
+  have a : forall v x y. v in M --> (forall k. k in Words --> Same(v, x, k)) --> y in v --> y in x proof
+    take v x y; assume m s i;
+    note k = lem_m_type_tree [F, v] m;
+    obtain p l where j : p set /\ (l set /\ y = (p, l)) by use (fwd (unfold def_pure_graph [v]) (andE2 (andE1 k))) [y] i;
+    note e = andE2 (andE2 j);
+    have i2 : (p, l) in v by rewrite [e] i;
+    note q = andE1 (use (fwd (unfold def_m_keys_enabled [F, v]) (andE2 (andE2 k))) [p] (lem_first_component_in_domain [v, p, l] i2));
+    note w2 = use (andE2 (fwd (elem def_m_paths [] [p]) q)) [Words] (andI z n);
+    show by rewrite [eqSym e] (fwd (inst (s [p] w2) [l]) i2);
+  qed;
+  show forall t u. (t, u) in R --> t = u proof
+    take t u; assume r;
+    note g = h [t, u] r;
+    have s : forall k. k in Words --> Same(t, u, k) proof take k; assume m; show by w [k] m [t, u] r; qed;
+    have v : forall k. k in Words --> Same(u, t, k) proof
+      take k; assume m;
+      show by y [t, u, k] (s [k] m);
+    qed;
+    have x : forall x. x in t --> x in u proof take x; assume m; show by a [t, u, x] (andE1 g) s m; qed;
+    have z : forall x. x in u --> x in t proof take x; assume m; show by a [u, t, x] (andE1 (andE2 g)) v m; qed;
+    show by eqI (subI x) (subI z);
+  qed;
+qed;
+
+# The pairs (H(x), G(x)) form a bisimulation.
+abbrevTerm Pairs := {p | exists v. v in X /\ p = (H(v), G(v))};
+lemma thm_m_corecursion_unique : forall F X a s H G. MCoalgHom(F, X, a, s, H) /\ MCoalgHom(F, X, a, s, G) --> FamEqOver(H, G, X)
+proof
+  take F X a s H G; assume h;
+  note p = fwd (unfold def_m_coalgebra_hom [F, X, a, s, H]) (andE1 h);
+  note q = fwd (unfold def_m_coalgebra_hom [F, X, a, s, G]) (andE2 h);
+  have i : forall x. x in X --> (H(x), G(x)) in Pairs proof
+    take x; assume m;
+    note z = lem_dunaev_pair_set [H(x), G(x)] (andI (in_set (andE1 (p [x] m))) (in_set (andE1 (q [x] m))));
+    show by bwd (compr [Pairs] [(H(x), G(x))]) (andI z (exI {exists v. v in X /\ (H(x), G(x)) = (H(v), G(v))} [x] (andI m (refl [(H(x), G(x))]))));
+  qed;
+  have b : forall t u. (t, u) in Pairs --> t in M /\ (u in M /\ (t(EmptySet) = u(EmptySet) /\ (forall b. b in F(t(EmptySet)) --> (Tail(t, b), Tail(u, b)) in Pairs))) proof
+    take t u; assume m;
+    obtain x where x : x in X /\ (t, u) = (H(x), G(x)) by andE2 (fwd (compr [Pairs] [(t, u)]) m);
+    note e = thm_dunaev_opair_injective [t, u, H(x), G(x)] (andE2 x);
+    note c = p [x] (andE1 x);
+    note d = q [x] (andE1 x);
+    have rt : t(EmptySet) = a(x) by rewrite [andE1 e] (andE1 (andE2 c));
+    have ru : u(EmptySet) = a(x) by rewrite [andE2 e] (andE1 (andE2 d));
+    have r : forall b. b in F(t(EmptySet)) --> (Tail(t, b), Tail(u, b)) in Pairs proof
+      take b; assume n;
+      have n2 : b in F(a(x)) by rewrite [eqSym rt] n;
+      note y = use (andE2 (andE2 c)) [b] n2;
+      have j : (MTail(H(x), (a(x), b)), MTail(G(x), (a(x), b))) in Pairs by rewrite [andE2 y, andE2 (use (andE2 (andE2 d)) [b] n2)] (i [(s(x))(b)] (andE1 y));
+      show by rewrite [rt, ru, andE1 e, andE2 e] j;
+    qed;
+    have mt : t in M by rewrite [andE1 e] (andE1 c);
+    have mu : u in M by rewrite [andE2 e] (andE1 d);
+    show by andI mt (andI mu (andI (eqTrans rt (eqSym ru)) r));
+  qed;
+  have e : forall x. x in X --> H(x) = G(x) proof
+    take x; assume m; show by thm_m_bisimulation [F, Pairs] b [H(x), G(x)] (i [x] m); qed;
+  show by bwd (unfold def_family_equality_over [H, G, X]) e;
+qed;

@@ -1246,8 +1246,8 @@ struct
     (g_not_sign, "~")
   ]
 
-  (* [WHY] The name bound by one of these words follows it directly in the Unicode form, and would become a part of the word. *)
-  val wordsBeforeName = ["exists!", "forall", "exists", "iota", "tau", "eps", "kappa"]
+  (* [WHY] The name after one of these words (a bound name or an argument) follows it directly in the Unicode form, and would become a part of the word. *)
+  val wordsBeforeName = ["exists!", "forall", "exists", "iota", "tau", "eps", "kappa", "Union", "Inter"]
   val ansiiReplacements =
     List.map (fn (sign, ascii) => (sign, if List.exists (fn w => w = ascii) wordsBeforeName then ascii ^ " " else ascii)) signsInAscii
 
