@@ -40,17 +40,19 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
 open normed_signs K ;
+# 1 - e^(-y^2) is at least a positive number for |y| >= r
+Schema bell_rest_away (r y : Scalar) (r0 : 0 < r) (l : r <= |y|) : (r * r) * d (r * r) <= 1 - (bell K d 1) y :=
+  (fle_trans K ((r * r) * d (r * r)) (1 - d (r * r)) (1 - (bell K d 1) y) (decay_drop em K complete d i (r * r) (fsquare_nonneg K r))
+    (fle_of_sub K (1 - d (r * r)) (1 - (bell K d 1) y) (fle_eq K 0 0 (d (r * r) - (bell K d 1) y) (1 - (bell K d 1) y - (1 - d (r * r))) (refl 0) (calc d (r * r) - (bell K d 1) y = 1 - (bell K d 1) y - (1 - d (r * r)) by algebra)
+      (fsub_nonneg K ((bell K d 1) y) (d (r * r)) (decay_falls K d i (r * r) (1 * (y * y)) (fsquare_nonneg K r)
+        (fle_eq K (r * r) (r * r) (|y| * |y|) (1 * (y * y)) (refl (r * r)) (eq_trans Scalar (|y| * |y|) (y * y) (1 * (y * y)) (square_mirror K y) (eq_sym Scalar (1 * (y * y)) (y * y) (rone_left (ring K) (y * y)))) (fsquare_le K r (|y|) (fst r0) l))))))) ;
 Section (E : NormedSpace K) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) (f : (el (vecs E))) (r c : (rel (ring K))) (r0 : 0 < r) (near : (Forall (y : (rel (ring K))) (l : |y| < r) -> |(U y) f -_E f|_E < c)) ;
 let drop := ((r * r) * d (r * r)) ;
 let F := ((|f|_E + |f|_E) * (|f|_E + |f|_E)) ;
 Schema drop_positive : 0 < drop := (fmul_pos K (r * r) (d (r * r)) (fmul_pos K r r r0 r0) (fst ((fst (snd i)) (r * r) (fsquare_nonneg K r)))) ;
 Schema far_factor_nonneg : 0 <= inv drop * F := (fmul_nonneg K (inv drop) F (fst (finv_pos K drop (drop_positive em K complete d i E U gr f r c r0 near))) (fsquare_nonneg K (|f|_E + |f|_E))) ;
 Schema bell_rest_nonneg (y : Scalar) : 0 <= 1 - (bell K d 1) y := (fsub_nonneg K ((bell K d 1) y) 1 (bell_le_one K d i 1 y (fst (fzero_lt_one K)))) ;
-Schema bell_rest_far (y : Scalar) (l : r <= |y|) : drop <= 1 - (bell K d 1) y :=
-  (fle_trans K drop (1 - d (r * r)) (1 - (bell K d 1) y) (decay_drop em K complete d i (r * r) (fsquare_nonneg K r))
-    (fle_of_sub K (1 - d (r * r)) (1 - (bell K d 1) y) (fle_eq K 0 0 (d (r * r) - (bell K d 1) y) (1 - (bell K d 1) y - (1 - d (r * r))) (refl 0) (calc d (r * r) - (bell K d 1) y = 1 - (bell K d 1) y - (1 - d (r * r)) by algebra)
-      (fsub_nonneg K ((bell K d 1) y) (d (r * r)) (decay_falls K d i (r * r) (1 * (y * y)) (fsquare_nonneg K r)
-        (fle_eq K (r * r) (r * r) (|y| * |y|) (1 * (y * y)) (refl (r * r)) (eq_trans Scalar (|y| * |y|) (y * y) (1 * (y * y)) (square_mirror K y) (eq_sym Scalar (1 * (y * y)) (y * y) (rone_left (ring K) (y * y)))) (fsquare_le K r (|y|) (fst r0) l))))))) ;
+Schema bell_rest_far (y : Scalar) (l : r <= |y|) : drop <= 1 - (bell K d 1) y := (bell_rest_away em K complete d i r y r0 l) ;
 Schema orbit_gap_below (y : Scalar) : |(U y) f -_E f|_E <= |f|_E + |f|_E :=
   (fle_eq K (|(U y) f -_E f|_E) (|(U y) f -_E f|_E) (|(U y) f|_E + | -_E f|_E) (|f|_E + |f|_E) (refl (|(U y) f -_E f|_E)) (group_add_eq Group (|(U y) f|_E) (|f|_E) (| -_E f|_E) (|f|_E) ((fst (snd (snd (snd gr)))) y f) (norm_neg K E f)) (norm_triangle K E ((U y) f) (-_E f))) ;
 Schema orbit_far (y : Scalar) (l : r <= |y|) : |(U y) f -_E f|_E * |(U y) f -_E f|_E <= (inv drop * F) * (1 - (bell K d 1) y) :=
