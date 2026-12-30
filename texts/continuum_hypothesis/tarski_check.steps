@@ -38,7 +38,14 @@ lemma isUniverse_everywhere (M/1; u) every: ∀x. M(x) |- isUniverse_in(M, u) �
   have k2: isUniverse(u) → isUniverse_in(M, u) by only every isUniverse isUniverse_in isTransitive_everywhere[M] isHereditary_everywhere[M] isPowerful_everywhere[M] isPairful_everywhere[M] isTight_everywhere[M] hasOmega_everywhere[M]
   by only k1 k2
 
-lemma Tarski_everywhere (M/1; ) every: ∀x. M(x) |- Tarski_in(M) ↔ Tarski
-  have k1: Tarski_in(M) → Tarski by only every Tarski Tarski_in isUniverse_everywhere[M]
-  have k2: Tarski → Tarski_in(M) by only every Tarski Tarski_in isUniverse_everywhere[M]
+lemma Tarski_everywhere (M/1) every: ∀x. M(x) |- Tarski_in(M) ↔ Tarski
+  have e: ∀u. isUniverse_in(M, u) ↔ isUniverse(u) by only every isUniverse_everywhere[M]
+  have k1: Tarski_in(M) → Tarski
+    { assume h
+      have k: ∀x. ∃u. x ∈ u ∧ isUniverse(u)
+        { take x
+          obtain u hu: M(u) ∧ x ∈ u ∧ isUniverse_in(M, u) by only every h Tarski_in
+          by only hu e }
+      by only k Tarski }
+  have k2: Tarski → Tarski_in(M) by only every e Tarski Tarski_in
   by only k1 k2

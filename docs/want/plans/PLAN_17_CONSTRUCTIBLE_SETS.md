@@ -41,6 +41,6 @@ Three things of the paper are avoided: satisfaction of coded formulas, ordinals 
 | 7 | HF, the least limit level, injects into ω | done: `injections`, `countable` (`first_limit_countable`) |
 | 8 | Hull, collapse, each real is in a countable level; CH from V = L | done: `hull`, `collapse`, `continuum` (`continuum_from_l`) |
 | 9 | The program for point 7: CH and choice in L | done: `axioms_in_l`, `tools/proofs_in_l.py`, `model` (`choice_holds_in_l`, `continuum_holds_in_l`), check of the generated formulas in `relative_check` |
-| 10 | Tarski's axiom in L | open |
+| 10 | Tarski's axiom in L | done: `universe`, `condensation`, `tarski_in_l`, `model_with_tarski` (`tarski_holds_in_l`), check in `tarski_check` |
 
 Neither `choice` nor `tarski` may be used in steps 1 to 9, so that the result starts from ZF.

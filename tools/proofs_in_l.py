@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Carries proofs from V = L over into L (plan 17, step 9; Lemma 2.1 of docs/explain/papers/zfct/ch_consistent.tex, carried out for these proofs).
+"""Carries proofs from V = L over into L (plan 17, steps 9 and 10; Lemma 2.1 of docs/explain/papers/zfct/ch_consistent.tex, carried out for these proofs).
 
     python3 tools/proofs_in_l.py
 
