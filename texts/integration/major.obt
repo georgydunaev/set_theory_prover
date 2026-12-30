@@ -3,7 +3,7 @@
 # sum of the W(n)(x) wherever the sum of the P(n)(x) is bounded.
 #
 #   MajorSeries f W P    these conditions on f, W and P
-#   MajorIntegral f J    for some such W and P the sum of the I(W(n)) is J. major_integral.obt: this is IntegralIs f J (base.obt)
+#   MajorIntegral f J    for some such W and P the sum of the I(W(n)) is J. integral_unique.obt: this is IntegralIs f J (base.obt)
 #
 # Main statements:
 #   major_positive       if the sum of the W(n)(x) is >= 0 wherever that of the P(n)(x) is bounded, then the sum of the I(W(n)) is >= 0
@@ -17,9 +17,22 @@
 # Idea of major_positive: up to a small error the integral is that of W(0) + ... + W(N - 1). The negative part of
 # W(0) + ... + W(N - 1) + P(N) + ... + P(N + k - 1) falls to 0 as k grows, at every point, so its integral does, and the integrals of the P(N + i) are small.
 # Premises: excluded middle and the supremum law.
+#
+# Letters as in base.obt: K is an ordered field, X a type of points, L the class of the simple functions on X, and I f the integral of f.
+# In the examples K = X = R, L are the Lipschitz functions that are 0 outside of a bounded interval, I is the usual integral, and tent(x) =
+# max(0, 1 - |x|), with the integral 1.
 use "simple.obt";
+
+# The simple functions W(n) and P(n) belong to f: |W(n)| <= P(n), the sums of the integrals I(P(n)) are bounded, and f(x) is the sum of the W(n)(x) at
+# each x where the sums of the P(n)(x) are bounded.
+# Example: f(x) = 2 tent(x) and W(n)(x) = P(n)(x) = 2^(-n) tent(x).
+# Counterexample: W(n)(x) = P(n)(x) = tent(x - n), with f(x) the sum of the W(n)(x): the integrals of the P(n) are all 1.
 abbrevFm MajorSeries (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (f : (NumFun K X)) (W : (Pi (n : Nat) -> (NumFun K X))) (P : (Pi (n : Nat) -> (NumFun K X))) :=
   (Both (Both (Forall (n : Nat) -> (L (W n))) (Forall (n : Nat) -> (L (P n)))) (Both (SumsBounded K (fn (n : Nat) => (I (P n)))) (Both (Forall (n : Nat) -> (Forall (x : X) -> (fle K (fabs K ((W n) x)) ((P n) x)))) (Forall (x : X) -> (Forall (b : (SumsBounded K (fn (n : Nat) => ((P n) x)))) -> (SumsTo K (fn (n : Nat) => ((W n) x)) (f x))))))) ;
+
+# The function f on X has the integral J by two sequences: some W and P belong to f (MajorSeries), and J is the sum of the I(W(n)).
+# Example: f(x) = 2 tent(x) and J = 2.
+# Counterexample: f(x) = 1 for all x, with any J.
 abbrevFm MajorIntegral (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (f : (NumFun K X)) (J : (rel (ring K))) :=
   (Exists (W' : (Pi (n : Nat) -> (NumFun K X))) * (Exists (P : (Pi (n : Nat) -> (NumFun K X))) * (Both (MajorSeries K X L I f W' P) (SumsTo K (fn (n : Nat) => (I (W' n))) J)))) ;
 
