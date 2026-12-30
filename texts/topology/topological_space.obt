@@ -30,6 +30,7 @@ abbrevFm LocalLaw (X : (LargeType 0)) (O : (Sets (Sets X))) :=
 abbrevFm IsTopology (X : (LargeType 0)) (O : (Sets (Sets X))) :=
   (Both (WholeLaw X O) (Both (MeetLaw X O) (LocalLaw X O))) ;
 
+# Defining opens: open_whole, open_meet, open_local
 Type TopSpace
   Formation
     TopSpace : type ;

@@ -10,6 +10,9 @@
 # Completeness, square roots and the Archimedean property are not treated here.
 use "ordered_field_laws.obt";
 
+# Defining fle: fle_antisym, fle_trans, fle_or_lt, fle_add, fmul_nonneg
+# Defining fmax: fmax_left, fmax_right
+# Defining finv: finv_left
 Type OrderedField
   Formation
     OrderedField : type ;

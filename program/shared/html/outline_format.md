@@ -41,6 +41,9 @@ Layout:
   shown in the colour halfway between the outline's green and gray. In MKTD1A a comment may have links, to rows of the
   outline too (`LinkedComment` in `mktd1_entry_rows.ML`; `docs/want/PRESENTATION_RULES.md`, "Comments"); the text file
   shows their labels;
+- under a symbol a comment leads to the axioms that define it (`defining_axioms.ML`; the corrections of the rule are in
+  `docs/reference/defining_axioms.txt`; decision `systems/defining-axioms`). MKTD1A and MKTD3 have these comments, and the
+  libraries have them from the lines `# Defining SYMBOL: LAW, LAW` of their theory files (`tools/library_outlines.py`);
 - the numbers stand in a column at the left edge (`.ol-num` in the site's `css/obelisk_pages.css`), one character wider
   than the longest number of the page (`outline_number_width` in `html_common.ML`); a nested section has no indent: its
   title, its notes and its rows start where those of the section around it start;

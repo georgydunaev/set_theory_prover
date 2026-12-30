@@ -8,6 +8,8 @@
 use "normed_space_laws.obt";
 use "../common/complete_ordered_field.obt";
 
+# Defining scaled: scaled_add, add_scaled, mul_scaled, one_scaled
+# Defining norm: norm_triangle, norm_scaled, norm_definite
 Type NormedSpace (K : OrderedField)
   Formation
     (NormedSpace K) : type ;
