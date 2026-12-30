@@ -300,6 +300,8 @@ functional_analysis/hille_yosida_converse | The converse of the theorem of Hille
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/isometric_flow | Groups of contractions
 functional_analysis/stone | The theorem of Stone
+functional_analysis/group_from_semigroups | A group from two semigroups
+functional_analysis/stone_converse | The unitary group of a self-adjoint operator
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
@@ -486,6 +488,7 @@ differential_geometry/sum_form | The sum of two metrics, and a pseudosphere
 differential_geometry/joined_spaces | Geodesics between any two points of a sphere
 differential_geometry/isometry_linear | Isometries of a quadric are linear
 differential_geometry/sphere_isometries | The isometries of spheres and hyperbolic spaces
+differential_geometry/riemannian_isometry | A Riemannian isometry keeps the geodesics
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

@@ -7,11 +7,12 @@
 # Main statements:
 #   turn_law               Cs^2 + kap Sn^2 = 1
 #   circle_is_turn         cosine and sine, kap = 1
-#   hyperbola_exists       hyperbolic cosine and sine, kap = -1, on each interval around 0
+#   turn_exists            for each number kap there is such a pair on each interval around 0
+#   hyperbola_exists       hyperbolic cosine and sine, kap = -1
 #   cosine_takes           the cosine takes each value p with p^2 <= 1
 #   hyperbola_takes        the hyperbolic cosine takes each value p >= 1, on an interval that is long enough
 #
-# Premises: excluded middle, the supremum law, and unique choice for hyperbola_exists.
+# Premises: excluded middle, the supremum law, and unique choice for turn_exists.
 use "cosine_smooth.obt";
 use "../analysis/cosine_laws.obt";
 use "intermediate_value.obt";
@@ -58,22 +59,22 @@ Schema equal_if_difference_zero (u p : Scalar) (e : u - p = 0) : u = p := (eq_tr
 Schema shifted_slope (f : Path K (fieldNormed K)) (p t m : Scalar) (h : HasSlopeAt K (fieldNormed K) f t m) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => f t - p) t (m - 0) :=
   (slope_minus K (fieldNormed K) (finite_like_field K) f (fn (t : Scalar) => p) t m 0 h (constant_slope K (fieldNormed K) p t)) ;
 
-# ---- the hyperbola as a linear equation in the plane ----
+# ---- the turn as a linear equation in the plane ----
 
-# The pair (y, x) for the pair p = (x, y).
-# Example: (1, 0) goes to (0, 1).
-abbrevTerm swappedPair : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) := pairMap K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (secondMap K (fieldNormed K) (fieldNormed K)) (firstMap K (fieldNormed K) (fieldNormed K)) ;
-Schema swapped_linear : IsLinear K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) (swappedPair K) :=
-  (pair_linear K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (secondMap K (fieldNormed K) (fieldNormed K)) (firstMap K (fieldNormed K) (fieldNormed K)) (second_linear K (fieldNormed K) (fieldNormed K)) (first_linear K (fieldNormed K) (fieldNormed K))) ;
-Schema swapped_smooth (T : Sets Scalar) : SmoothFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) T (fn (t : Scalar) => swappedPair K) :=
-  (both (AllLinear K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) T (fn (t : Scalar) => swappedPair K)) (Forall (v : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> (IsSmooth K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) T (along K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (t : Scalar) => swappedPair K) v)))
-    (fn (t : Vec (fieldNormed K)) (i : T t) => swapped_linear K)
-    (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) => (smooth_constant K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) T ((swappedPair K) p)))) ;
-Schema swapped_slopes (V : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (t : Scalar) (h : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) V t ((swappedPair K) (V t)))
-    : Both (HasSlopeAt K (fieldNormed K) (firstTrack K (fieldNormed K) V) t ((-(-1)) * (secondTrack K (fieldNormed K) V) t)) (HasSlopeAt K (fieldNormed K) (secondTrack K (fieldNormed K) V) t ((firstTrack K (fieldNormed K) V) t)) :=
-  (both (HasSlopeAt K (fieldNormed K) (firstTrack K (fieldNormed K) V) t ((-(-1)) * (secondTrack K (fieldNormed K) V) t)) (HasSlopeAt K (fieldNormed K) (secondTrack K (fieldNormed K) V) t ((firstTrack K (fieldNormed K) V) t))
-    (slope_value K (fieldNormed K) (firstTrack K (fieldNormed K) V) t (snd (V t)) ((-(-1)) * snd (V t)) (first_slope K (fieldNormed K) V t (snd (V t)) (fst (V t)) h) (calc snd (V t) = (-(-1)) * snd (V t) by algebra))
-    (second_slope K (fieldNormed K) V t (snd (V t)) (fst (V t)) h)) ;
+# The pair (-kap y, x) for the pair p = (x, y).
+# Example: kap = 1: a quarter turn. kap = -1: (1, 0) goes to (0, 1) and (0, 1) to (1, 0).
+abbrevTerm turnedPair (kap : Scalar) : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) := pairMap K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) => (multiplyBy K (fieldNormed K) (-kap)) ((secondMap K (fieldNormed K) (fieldNormed K)) p)) (firstMap K (fieldNormed K) (fieldNormed K)) ;
+Schema turned_linear (kap : Scalar) : IsLinear K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) (turnedPair K kap) :=
+  (pair_linear K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) => (multiplyBy K (fieldNormed K) (-kap)) ((secondMap K (fieldNormed K) (fieldNormed K)) p)) (firstMap K (fieldNormed K) (fieldNormed K))
+    (linear_compose K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) (-kap)) (secondMap K (fieldNormed K) (fieldNormed K)) (homothety_linear K (fieldNormed K) (-kap)) (second_linear K (fieldNormed K) (fieldNormed K))) (first_linear K (fieldNormed K) (fieldNormed K))) ;
+Schema turned_smooth (kap : Scalar) (T : Sets Scalar) : SmoothFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) T (fn (t : Scalar) => turnedPair K kap) :=
+  (both (AllLinear K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) T (fn (t : Scalar) => turnedPair K kap)) (Forall (v : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> (IsSmooth K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) T (along K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (t : Scalar) => turnedPair K kap) v)))
+    (fn (t : Vec (fieldNormed K)) (i : T t) => turned_linear K kap)
+    (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) => (smooth_constant K (fieldNormed K) (normedProduct K (fieldNormed K) (fieldNormed K)) T ((turnedPair K kap) p)))) ;
+Schema turned_slopes (kap : Scalar) (V : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (t : Scalar) (h : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) V t ((turnedPair K kap) (V t)))
+    : Both (HasSlopeAt K (fieldNormed K) (firstTrack K (fieldNormed K) V) t ((-kap) * (secondTrack K (fieldNormed K) V) t)) (HasSlopeAt K (fieldNormed K) (secondTrack K (fieldNormed K) V) t ((firstTrack K (fieldNormed K) V) t)) :=
+  (both (HasSlopeAt K (fieldNormed K) (firstTrack K (fieldNormed K) V) t ((-kap) * (secondTrack K (fieldNormed K) V) t)) (HasSlopeAt K (fieldNormed K) (secondTrack K (fieldNormed K) V) t ((firstTrack K (fieldNormed K) V) t))
+    (first_slope K (fieldNormed K) V t ((-kap) * snd (V t)) (fst (V t)) h) (second_slope K (fieldNormed K) V t ((-kap) * snd (V t)) (fst (V t)) h)) ;
 
 End ;
 
@@ -104,18 +105,19 @@ Schema cosine_takes (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K C
     (quarter_turn_exists em K complete Co Si cs)) ;
 
 # ---- the hyperbola ----
-Schema hyperbola_exists (uc : AllUniqueChoice K) (a b : Scalar) (z : (interval K a b) 0) : (Exists (Cs Sn : Path K (fieldNormed K)) * IsTurnPair K (-1) Cs Sn a b) :=
+Schema turn_exists (uc : AllUniqueChoice K) (kap : Scalar) (a b : Scalar) (z : (interval K a b) 0) : (Exists (Cs Sn : Path K (fieldNormed K)) * IsTurnPair K kap Cs Sn a b) :=
   (exists_elim (V. h.
-      (exists_intro (Cs. (Exists (Sn : Path K (fieldNormed K)) * IsTurnPair K (-1) Cs Sn a b)) (firstTrack K (fieldNormed K) V)
-        (exists_intro (Sn. IsTurnPair K (-1) (firstTrack K (fieldNormed K) V) Sn a b) (secondTrack K (fieldNormed K) V)
-          (both (TurnSlopes K (-1) (firstTrack K (fieldNormed K) V) (secondTrack K (fieldNormed K) V) a b) (Both ((firstTrack K (fieldNormed K) V) 0 = 1) ((secondTrack K (fieldNormed K) V) 0 = 0))
-            (fn (t : Scalar) (i : (interval K a b) t) => (swapped_slopes K V t (((fst h) t) i)))
+      (exists_intro (Cs. (Exists (Sn : Path K (fieldNormed K)) * IsTurnPair K kap Cs Sn a b)) (firstTrack K (fieldNormed K) V)
+        (exists_intro (Sn. IsTurnPair K kap (firstTrack K (fieldNormed K) V) Sn a b) (secondTrack K (fieldNormed K) V)
+          (both (TurnSlopes K kap (firstTrack K (fieldNormed K) V) (secondTrack K (fieldNormed K) V) a b) (Both ((firstTrack K (fieldNormed K) V) 0 = 1) ((secondTrack K (fieldNormed K) V) 0 = 0))
+            (fn (t : Scalar) (i : (interval K a b) t) => (turned_slopes K kap V t (((fst h) t) i)))
             (both ((firstTrack K (fieldNormed K) V) 0 = 1) ((secondTrack K (fieldNormed K) V) 0 = 0)
               (eq_map (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) Scalar (z. fst z) (V 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (snd h)) (eq_map (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) Scalar (z. snd z) (V 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (snd h)))))))
     (follower_exists em K (normedProduct K (fieldNormed K) (fieldNormed K)) complete (finite_like_product K (fieldNormed K) (fieldNormed K) (finite_like_field K) (finite_like_field K))
       (product_banach K (fieldNormed K) (fieldNormed K) (field_banach K complete) (field_banach K complete)) ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
-      (allPoints K (fieldNormed K)) (whole_space_is_open K (fieldNormed K)) (fn (t : Scalar) => swappedPair K) (swapped_smooth K (allPoints K (fieldNormed K))) a 0 b (fst z) (snd z)
+      (allPoints K (fieldNormed K)) (whole_space_is_open K (fieldNormed K)) (fn (t : Scalar) => turnedPair K kap) (turned_smooth K kap (allPoints K (fieldNormed K))) a 0 b (fst z) (snd z)
       (fn (u : Scalar) (i : a <= u) (j : u <= b) => (refl u)) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) ;
+Schema hyperbola_exists (uc : AllUniqueChoice K) (a b : Scalar) (z : (interval K a b) 0) : (Exists (Cs Sn : Path K (fieldNormed K)) * IsTurnPair K (-1) Cs Sn a b) := (turn_exists em K complete uc (-1) a b z) ;
 Schema inside_until (a b : Scalar) (z : (interval K a b) 0) (T : Scalar) (Tb : T < b) (s : Scalar) (i : 0 <= s) (j : s <= T) : (interval K a b) s :=
   (both (a < s) (s < b) (flt_le_trans K a 0 s (fst z) i) (fle_lt_trans K s T b j Tb)) ;
 Schema one_and_square (c s : Scalar) (e : c * c + (-1) * (s * s) = 1) : c * c = 1 + s * s :=
