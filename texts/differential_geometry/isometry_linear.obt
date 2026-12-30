@@ -234,7 +234,7 @@ open normed_signs K ;
 
 Schema image_map_part (c : Scalar) (u v : Vec E) : A (u -_E c \Scaling_E v) =_E A u -_E c \Scaling_E A v :=
   (product_image_unique em K complete E hE B mt M phi keep onto span (u -_E c \Scaling_E v) (A (u -_E c \Scaling_E v)) (A u -_E c \Scaling_E A v) (im (u -_E c \Scaling_E v)) (image_of_part em K complete E hE B mt M phi keep onto span u v (A u) (A v) c (im u) (im v))) ;
-Schema image_map_linear : IsLinear K E E A := (linear_if_parts K E A (image_map_part em K complete E hE B mt M phi keep onto span A im)) ;
+Schema image_map_linear : IsLinear K E E A := (linear_if_parts K E A (fn (c : Scalar) (u v : Vec E) => (image_map_part em K complete E hE B mt M phi keep onto span A im c u v))) ;
 Schema image_map_on_points (x : Vec E) (i : M x) : A x =_E phi x := (product_image_unique em K complete E hE B mt M phi keep onto span x (A x) (phi x) (im x) (fn (y : Vec E) (j : M y) => ((((keep x) y) i) j))) ;
 Schema image_map_keeps (v w : Vec E) : (B (A v)) (A w) = (B v) w :=
   ((((span (fn (w : Vec E) => (B (A v)) (A w) = (B v) w))
