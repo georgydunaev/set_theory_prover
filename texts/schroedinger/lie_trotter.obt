@@ -18,7 +18,7 @@
 # [WHY] drift_bound replaces the bounds that the thesis takes from the spectral theorem, so E is any normed space over an ordered field.
 # Premises: em (excluded middle), complete (the law of the supremum), and that the three semigroups exist with these properties.
 # schroedinger_semigroup.obt proves these premises for a self-adjoint A >= 0 and a bounded symmetric V on a Hilbert space.
-# NOT formalised: that the Laplacian on L^2 is self-adjoint.
+# For the Laplacian on L^2 see laplace_schroedinger.obt.
 use "product_formula.obt";
 
 Section (K : OrderedField) ;

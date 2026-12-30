@@ -12,7 +12,8 @@
 # [WHY] So no sequence is needed, and the theorem holds for nets of unitary operators too.
 # Proof: if s - S has a bounded inverse, then m |x|^2 <= |(s - S) x|^2 for some m > 0. This passes to U S W, and with m/2 to the limit T. A self-adjoint T with
 # such a bound has a bounded inverse of s - T (lower_bound_inverse in selfadjoint_spectrum.obt).
-# NOT formalised: that the translations of V_x converge to V_y as operators on L^2, the step from the spectrum of the semigroup to that of its generator, and part (2) on ergodic measures.
+# For the translations of V_x on L^2 see l2_orbit_spectrum.obt and, with the Laplacian, laplace_schroedinger.obt.
+# NOT formalised: the step from the spectrum of the semigroup to that of its generator, and part (2) on ergodic measures.
 # Premises: em (excluded middle), uc (unique choice, to make the inverse a function).
 use "strong_potentials.obt";
 use "../functional_analysis/selfadjoint_spectrum.obt";

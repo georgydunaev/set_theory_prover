@@ -15,7 +15,7 @@
 #   SumWith G V, GraphOf V       the graphs of A + V and of V (../functional_analysis/bounded_sum.obt)
 #
 # Premises: em (excluded middle), h (E is a Hilbert space), uc (unique choice, for the resolvents as functions), and for the integrals cc and uv (choice of
-# countably many curves, and of one vector for each number). NOT formalised: that the Laplacian on L^2 is self-adjoint.
+# countably many curves, and of one vector for each number). For the Laplacian on L^2 see laplace_schroedinger.obt.
 use "resolvent_domain.obt";
 use "dyson.obt";
 use "../functional_analysis/bounded_sum.obt";

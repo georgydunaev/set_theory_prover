@@ -7,7 +7,7 @@
 # Proof: Duhamel's formula bounds the difference by an integral of |(V' - V_n) T'(s) x| over 0 <= s <= t. This goes to 0 uniformly in s (small_up_to): the
 # interval has finitely many pieces on which T'(s) x moves little, and at the ends of the pieces the premise is used.
 # [WHY] In the thesis the integral goes to 0 by dominated convergence. The uniform limit needs only flat_bound for curve integrals (curve_integral.obt).
-# NOT formalised: the localized operator norm and the kernels; that potentials with V_n(u) -> V(u) for each point u give such operators on L^2.
+# NOT formalised: the localized operator norm and the kernels. That potentials with V_n(u) -> V(u) for each point u give such operators on L^2: l2_potentials_converge.obt.
 # Letters and premises: as in semigroup_compare.obt.
 use "semigroup_compare.obt";
 
