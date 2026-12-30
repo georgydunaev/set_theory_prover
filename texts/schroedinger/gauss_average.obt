@@ -4,7 +4,7 @@
 # of the U(y) with the weight e^(-k y^2) / A, where A is the integral of e^(-k y^2):
 #   g(P_k f, h) = the integral of (e^(-k y^2) / A) g(U(y) f, h) dy.
 #
-#   orbit_continuous, orbit_bounded     y -> g(U(y) f, h) is continuous, and at most |f| |h|
+#   group_orbit_continuous, orbit_bounded     y -> g(U(y) f, h) is continuous, and at most |f| |h|
 #   gauss_linear, gauss_contraction     P_k is linear and |P_k f| <= |f|
 #   gauss_symmetric                     g(P_k f, h) = g(f, P_k h)
 #   gauss_law                           P_a P_b = P_m with 1/m = 1/a + 1/b
@@ -72,7 +72,7 @@ Schema moved_back (y : Scalar) (f : Vec E) : (U y) ((U (-y)) f) =_E f :=
 Schema moved_adjoint (y : Scalar) (f h : Vec E) : g ((U y) f) h = g f ((U (-y)) h) :=
   (eq_trans Scalar (g ((U y) f) h) (g ((U y) f) ((U y) ((U (-y)) h))) (g f ((U (-y)) h)) (eq_map (Vec E) Scalar (z. g ((U y) f) z) h ((U y) ((U (-y)) h)) (eq_sym (Vec E) ((U y) ((U (-y)) h)) h (moved_back K E (x. y. g x y) ig U gr y h)))
     (moved_form K E (x. y. g x y) ig U gr y f ((U (-y)) h))) ;
-Schema moved_twice (f h : Vec E) (w y : Scalar) : g ((U (w - y)) f) ((U (-y)) h) = g ((U w) f) h :=
+Schema moved_twice_by_group (f h : Vec E) (w y : Scalar) : g ((U (w - y)) f) ((U (-y)) h) = g ((U w) f) h :=
   (eq_trans Scalar (g ((U (w - y)) f) ((U (-y)) h)) (g ((U y) ((U (w - y)) f)) h) (g ((U w) f) h) (eq_sym Scalar (g ((U y) ((U (w - y)) f)) h) (g ((U (w - y)) f) ((U (-y)) h)) (moved_adjoint K E (x. y. g x y) ig U gr y ((U (w - y)) f) h))
     (eq_map (Vec E) Scalar (z. g z h) ((U y) ((U (w - y)) f)) ((U w) f) (eq_trans (Vec E) ((U y) ((U (w - y)) f)) ((U (y + (w - y))) f) ((U w) f) (eq_sym (Vec E) ((U (y + (w - y))) f) ((U y) ((U (w - y)) f)) (adds y (w - y) f)) (eq_map Scalar (Vec E) (z. (U z) f) (y + (w - y)) w (calc y + (w - y) = w by algebra))))) ;
 Schema orbit_bounded (f h : Vec E) (y : Scalar) : |g ((U y) f) h| <= |f|_E * |h|_E :=
@@ -85,7 +85,7 @@ Schema orbit_step (f : Vec E) (a y : Scalar) : |(U y) f -_E (U a) f|_E = |(U (y 
           (eq_trans (Vec E) ((U y) f) ((U (a + (y - a))) f) ((U a) ((U (y - a)) f)) (eq_map Scalar (Vec E) (z. (U z) f) y (a + (y - a)) (calc y = a + (y - a) by algebra)) (adds a (y - a) f)))
         (eq_sym (Vec E) ((U a) ((U (y - a)) f -_E f)) ((U a) ((U (y - a)) f) -_E (U a) f) (moved_gap K E (x. y. g x y) ig U gr a ((U (y - a)) f) f))))
     (keeps a ((U (y - a)) f -_E f))) ;
-Schema orbit_continuous (f h : Vec E) : IsContinuousMap K (fieldNormed K) (fieldNormed K) (fn (y : Scalar) => g ((U y) f) h) :=
+Schema group_orbit_continuous (f h : Vec E) : IsContinuousMap K (fieldNormed K) (fieldNormed K) (fn (y : Scalar) => g ((U y) f) h) :=
   (fn (a e : Scalar) (e0 : 0 < e) => (exists_elim (r. q. (exists_intro (r. (Both (0 < r) (NormWithin K (fieldNormed K) (fieldNormed K) (fn (y : Scalar) => g ((U y) f) h) a e r))) r
       (both (0 < r) (NormWithin K (fieldNormed K) (fieldNormed K) (fn (y : Scalar) => g ((U y) f) h) a e r) (fst q)
         (fn (y : Scalar) (l : |y - a| < r) => (fle_lt_trans K (|g ((U y) f) h - g ((U a) f) h|) (|(U (y - a)) f -_E f|_E * |h|_E) e
@@ -151,13 +151,13 @@ Schema gauss_moved (f h : Vec E) (y : Scalar) : IntegralIs K Scalar Bump I (fn (
     (integral_is_same em K complete Scalar Bump I w1 (fn (w : Scalar) => (bell K d k) (w + (-y)) * g ((U (w + (-y))) f) ((U (-y)) h)) (A * g (P f) ((U (-y)) h))
       (line_moves em K complete I v (fn (w : Scalar) => (bell K d k) w * g ((U w) f) ((U (-y)) h)) (A * g (P f) ((U (-y)) h)) (-y) (gauss_undivided em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 j P a f ((U (-y)) h)))
       (fn (w : Scalar) => (bell K d k) (w - y) * g ((U w) f) h)
-      (fn (w : Scalar) => (eq_map Scalar Scalar (z. (bell K d k) (w - y) * z) (g ((U (w + (-y))) f) ((U (-y)) h)) (g ((U w) f) h) (moved_twice K E (x. y. g x y) ig U gr f h w y))))) ;
+      (fn (w : Scalar) => (eq_map Scalar Scalar (z. (bell K d k) (w - y) * z) (g ((U (w + (-y))) f) ((U (-y)) h)) (g ((U w) f) h) (moved_twice_by_group K E (x. y. g x y) ig U gr f h w y))))) ;
 End ;
 # P_a P_b = P_m, if m = s a with s (a + b) = b, so 1/m = 1/a + 1/b
 Section (a b s : (rel (ring K))) (a0 : 0 < a) (b0 : 0 < b) (s0 : 0 < s) (e : s * (a + b) = b) (Pa Pb Pm : Fun K E E) (ha : IsGaussAverage K E (x. y. g x y) d I U a Pa) (hb : IsGaussAverage K E (x. y. g x y) d I U b Pb) (hm : IsGaussAverage K E (x. y. g x y) d I U (s * a) Pm) ;
 Schema gauss_law_value (A B D M : Scalar) (jA : IntegralIs K Scalar Bump I (bell K d a) A) (jB : IntegralIs K Scalar Bump I (bell K d b) B) (jD : IntegralIs K Scalar Bump I (bell K d (a + b)) D) (jM : IntegralIs K Scalar Bump I (bell K d (s * a)) M) (f h : Vec E) :
     IntegralIs K Scalar Bump I (fn (y : Scalar) => (inv A * (bell K d a) y) * (inv B * (B * g ((U y) (Pb f)) h))) (inv M * (M * g (Pm f) h)) :=
-  (heat_law em K complete d i I v cc un ux uq up a b s A B D M a0 b0 (fst s0) e jA jB jD jM (fn (w : Scalar) => g ((U w) f) h) (|f|_E * |h|_E) (orbit_continuous K E (x. y. g x y) ig U gr f h) (fn (w : Scalar) => (orbit_bounded K E (x. y. g x y) ig U gr f h w))
+  (heat_law em K complete d i I v cc un ux uq up a b s A B D M a0 b0 (fst s0) e jA jB jD jM (fn (w : Scalar) => g ((U w) f) h) (|f|_E * |h|_E) (group_orbit_continuous K E (x. y. g x y) ig U gr f h) (fn (w : Scalar) => (orbit_bounded K E (x. y. g x y) ig U gr f h w))
     (fn (y : Scalar) => B * g ((U y) (Pb f)) h) (fn (y : Scalar) => (gauss_moved em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr b B b0 jB Pb hb f h y)) (M * g (Pm f) h) (gauss_undivided em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (s * a) M (fmul_pos K s a s0 a0) jM Pm hm f h)
     (bell_total_nonzero em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr a A a0 jA) (bell_total_nonzero em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr b B b0 jB) (bell_total_nonzero em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (s * a) M (fmul_pos K s a s0 a0) jM)) ;
 Schema gauss_law_with (A B D M : Scalar) (jA : IntegralIs K Scalar Bump I (bell K d a) A) (jB : IntegralIs K Scalar Bump I (bell K d b) B) (jD : IntegralIs K Scalar Bump I (bell K d (a + b)) D) (jM : IntegralIs K Scalar Bump I (bell K d (s * a)) M) (f h : Vec E) :
