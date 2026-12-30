@@ -173,3 +173,108 @@ Schema length_small (l : Path K (fieldNormed K)) (a b M : Scalar) (M0 : 0 <= M) 
     (flt_eq K (half * R0 + 0) (half * R0) (half * R0 + half * R0) R0 (group_zero_right Group (half * R0)) (fhalf_sum K R0) (flt_add_left K 0 (half * R0) (half * R0) (fhalf_of_pos K R0 r0)))) ;
 
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (m : IsMetric K E W g) ;
+open normed_signs K ;
+
+Schema part_joined (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b) : JoinedByCurve K E W g (c s) (c t) (l t - l s) :=
+  (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (c s) (c t) (l t - l s) (curve_part K E W g c c' r l a b h f s t i st j)) ;
+Schema part_joined_back (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b) : JoinedByCurve K E W g (c t) (c s) (l t - l s) :=
+  (chain_reversed K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (pieces_are_fair em K complete E W g m) (c s) (c t) (l t - l s) (part_joined em K complete E W g m c c' r l a b h f s t i st j)) ;
+Schema step_on_small (s t d : Scalar) (n : |t - s| < d) : t - s < d := (fle_lt_trans K (t - s) (|t - s|) d (fle_abs K (t - s)) n) ;
+Schema step_back_small (s t d : Scalar) (n : |t - s| < d) : s - t < d :=
+  (flt_eq K (-(t - s)) (s - t) d d (calc -(t - s) = s - t by algebra) (refl d) (fle_lt_trans K (-(t - s)) (|t - s|) d (fneg_le_abs K (t - s)) n)) ;
+Schema even_part_on_side (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (M : Scalar) (M0 : 0 <= M) (sp : SpeedBelow K (fieldNormed K) l a b M) (s t R0 : Scalar) (w : EvenWithin em K E W g m (c s) R0) (n : t - s < (inv (M + 1) * (half * R0))) (o : s <= t) : EvenPart em K E W g m c l a b s t :=
+  (both (s <= t) (Forall (i' : a <= s) (j' : t <= b) -> EvenBelow K E W g (c s) (c t) (l t - l s)) o
+    (fn (i' : a <= s) (j' : t <= b) =>
+      (fst ((((snd w) (c t)) (l t - l s)) (length_small em K E W g m l a b M M0 sp R0 (fst w) s t i' o j' n) (part_joined em K complete E W g m c c' r l a b h f s t i' o j'))))) ;
+Schema even_part_back_side (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (M : Scalar) (M0 : 0 <= M) (sp : SpeedBelow K (fieldNormed K) l a b M) (s t R0 : Scalar) (w : EvenWithin em K E W g m (c s) R0) (n : s - t < (inv (M + 1) * (half * R0))) (o : t <= s) : EvenPart em K E W g m c l a b t s :=
+  (both (t <= s) (Forall (i' : a <= t) (j' : s <= b) -> EvenBelow K E W g (c t) (c s) (l s - l t)) o
+    (fn (i' : a <= t) (j' : s <= b) =>
+      (snd ((((snd w) (c t)) (l s - l t)) (length_small em K E W g m l a b M M0 sp R0 (fst w) t s i' o j' n) (part_joined_back em K complete E W g m c c' r l a b h f t s i' o j'))))) ;
+Schema even_part_near (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (M : Scalar) (M0 : 0 <= M) (sp : SpeedBelow K (fieldNormed K) l a b M) (s R0 : Scalar) (w : EvenWithin em K E W g m (c s) R0) : LocallyRelated K (s. t. EvenPart em K E W g m c l a b s t) s :=
+  (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. EvenPart em K E W g m c l a b s t) s d)) (inv (M + 1) * (half * R0))
+    (both (0 < (inv (M + 1) * (half * R0))) (RelatedWithin K (s. t. EvenPart em K E W g m c l a b s t) s (inv (M + 1) * (half * R0)))
+      (fmul_pos K (inv (M + 1)) (half * R0) (finv_pos K (M + 1) (fadd_pos_right K M 1 M0 (fzero_lt_one K))) (fhalf_of_pos K R0 (fst w)))
+      (fn (t : Scalar) (n : |t - s| < (inv (M + 1) * (half * R0))) =>
+        (both (Forall (o : s <= t) -> EvenPart em K E W g m c l a b s t) (Forall (o : t <= s) -> EvenPart em K E W g m c l a b t s)
+          (fn (o : s <= t) => (even_part_on_side em K complete E W g m c c' r l a b h f M M0 sp s t R0 w (step_on_small em K complete E W g m s t (inv (M + 1) * (half * R0)) n) o))
+          (fn (o : t <= s) => (even_part_back_side em K complete E W g m c c' r l a b h f M M0 sp s t R0 w (step_back_small em K complete E W g m s t (inv (M + 1) * (half * R0)) n) o)))))) ;
+Schema even_along (near : (Forall (p : Vec E) (i : W p) -> (Exists (R : Scalar) * EvenWithin em K E W g m p R))) (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (ab : a <= b) : EvenBelow K E W g (c a) (c b) (l b - l a) :=
+  (exists_elim (M. x.
+      (((snd (interval_chain em K complete (s. t. EvenPart em K E W g m c l a b s t) a b ab
+          (fn (q s t : Scalar) (h : EvenPart em K E W g m c l a b q s) (k : EvenPart em K E W g m c l a b s t) => even_part_on em K E W g m c l a b q s t h k)
+          (fn (s : Scalar) (i : a <= s) (j : s <= b) =>
+            (exists_elim (R0. w. (even_part_near em K complete E W g m c c' r l a b h f M (fst x) (snd x) s R0 w)) ((near (c s)) (((fst (fst h)) s) i j))))))
+        (fle_refl K a)) (fle_refl K b)))
+    (primitive_lipschitz em K E r l a b ab (fst (snd h)) f)) ;
+Schema even_piece (near : (Forall (p : Vec E) (i : W p) -> (Exists (R : Scalar) * EvenWithin em K E W g m p R))) (x y : Vec E) (L : Scalar) (c c' : Path K E) (r : Path K (fieldNormed K)) (a b : Scalar)
+    (q : Both (Both (a <= b) (IsCurve K E W g c c' r a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsLength K r a b L))) : EvenBelow K E W g x y L :=
+  (exists_elim (l. z.
+      (transport (Vec E) (z. EvenBelow K E W g z y L) (c a) x (fst (fst (snd q)))
+        (transport (Vec E) (z. EvenBelow K E W g (c a) z L) (c b) y (snd (fst (snd q)))
+          (transport Scalar (z. EvenBelow K E W g (c a) (c b) z) (l b - l a) L (eq_sym Scalar L (l b - l a) (snd z))
+            (even_along em K complete E W g m near c c' r l a b (snd (fst q)) (fst z) (fst (fst q)))))))
+    (snd (snd q))) ;
+# each curve with corners from p to q can be replaced by an evenly run one that is not longer
+Schema even_chain (near : (Forall (p : Vec E) (i : W p) -> (Exists (R : Scalar) * EvenWithin em K E W g m p R))) (p q : Vec E) (D : Scalar) (j : JoinedByCurve K E W g p q D) : EvenBelow K E W g p q D :=
+  (((j (fn (x y : Vec E) (l : Scalar) => EvenBelow K E W g x y l)) (fn (x : Vec E) => below_of_reach em K E W g m x x 0 0 (fle_refl K 0) (even_zero K E W g x)))
+    (fn (x y z : Vec E) (l n : Scalar) (u : (((fn (x y : Vec E) (l : Scalar) => EvenBelow K E W g x y l) x) y) l) (v : (((fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) y) z) n) =>
+      (below_joined K E W g x y z l n u
+        (exists_elim (c. v1. (exists_elim (c'. v2. (exists_elim (r. v3. (exists_elim (a. v4. (exists_elim (b. v5. (even_piece em K complete E W g m near y z n c c' r a b v5)) v4)) v3)) v2)) v1)) v)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- the time and the energy of an even run ----
+Schema time_of_run (l d : Scalar) (l0 : 0 < l) (d0 : 0 < d) : inv (l * inv d) * l = d :=
+  (eq_trans Scalar (inv (l * inv d) * l) (inv (l * inv d) * (l * (inv d * d))) d
+    (eq_trans Scalar (inv (l * inv d) * l) (inv (l * inv d) * (l * 1)) (inv (l * inv d) * (l * (inv d * d))) (calc inv (l * inv d) * l = inv (l * inv d) * (l * 1) by algebra)
+      (eq_map Scalar Scalar (z. inv (l * inv d) * (l * z)) 1 (inv d * d) (eq_sym Scalar (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0)))))
+    (eq_trans Scalar (inv (l * inv d) * (l * (inv d * d))) (inv (l * inv d) * (l * inv d) * d) d (calc inv (l * inv d) * (l * (inv d * d)) = inv (l * inv d) * (l * inv d) * d by algebra)
+      (eq_trans Scalar (inv (l * inv d) * (l * inv d) * d) (1 * d) d
+        (eq_map Scalar Scalar (z. z * d) (inv (l * inv d) * (l * inv d)) 1 (finv_left K (l * inv d) (fpos_ne_zero K (l * inv d) (fmul_pos K l (inv d) l0 (finv_pos K d d0))))) (calc 1 * d = d by algebra)))) ;
+Schema energy_of_run (l d : Scalar) (d0 : 0 < d) : d * (half * (l * inv d * l) + half * (l * inv d * l)) = l * l :=
+  (eq_trans Scalar (d * (half * (l * inv d * l) + half * (l * inv d * l))) (d * (l * inv d * l)) (l * l) (eq_map Scalar Scalar (z. d * z) (half * (l * inv d * l) + half * (l * inv d * l)) (l * inv d * l) (fhalf_sum K (l * inv d * l)))
+    (eq_trans Scalar (d * (l * inv d * l)) (inv d * d * (l * l)) (l * l) (calc d * (l * inv d * l) = inv d * d * (l * l) by algebra)
+      (eq_trans Scalar (inv d * d * (l * l)) (1 * (l * l)) (l * l) (eq_map Scalar Scalar (z. z * (l * l)) (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))) (calc 1 * (l * l) = l * l by algebra)))) ;
+Schema run_over_interval (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (x y : Vec E) (i : W x) (l : Scalar) (h : EvenReach K E W g x y l) (a b : Scalar) (ab : a < b) : JoinedWithEnergy K E W g x a y b (half * (l * inv (b - a) * l)) :=
+  (or_elim (l = 0) (0 < l) (JoinedWithEnergy K E W g x a y b (half * (l * inv (b - a) * l)))
+    (e. (transport (Vec E) (z. JoinedWithEnergy K E W g x a z b (half * (l * inv (b - a) * l))) x y ((snd (fst h)) e)
+      (transport Scalar (z. JoinedWithEnergy K E W g x a x b z) 0 (half * (l * inv (b - a) * l))
+        (eq_trans Scalar 0 (half * (0 * inv (b - a) * 0)) (half * (l * inv (b - a) * l)) (calc 0 = half * (0 * inv (b - a) * 0) by algebra) (eq_map Scalar Scalar (z. half * (z * inv (b - a) * z)) 0 l (eq_sym Scalar l 0 e)))
+        (standing_energy K E W g m x i a b (fst ab)))))
+    (l0. (transport Scalar (z. JoinedWithEnergy K E W g x a y z (half * (l * inv (b - a) * l))) (a + inv (l * inv (b - a)) * l) b
+      (eq_trans Scalar (a + inv (l * inv (b - a)) * l) (a + (b - a)) b (eq_map Scalar Scalar (z. a + z) (inv (l * inv (b - a)) * l) (b - a) (time_of_run em K l (b - a) l0 (fsub_pos K a b ab))) (calc a + (b - a) = b by algebra))
+      ((((snd h) (l * inv (b - a))) a) (fmul_pos K l (inv (b - a)) l0 (finv_pos K (b - a) (fsub_pos K a b ab))))))
+    (fzero_or_pos K l (fst (fst h)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (m : IsMetric K E W g) ;
+open normed_signs K ;
+
+# ---- a curve of least energy ----
+Schema doubled_order (d x y : Scalar) (d0 : 0 <= d) (h : x <= y) : d * (x + x) <= d * (y + y) := (fmul_le K (x + x) (y + y) d d0 (fle_add_both K x y x y h h)) ;
+Schema energy_below_run (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : LeastWithCorners K E W g c a b En) (n : Scalar) (r : EvenReach K E W g (c a) (c b) n) : (b - a) * (En + En) <= n * n :=
+  (fle_eq K ((b - a) * (En + En)) ((b - a) * (En + En)) ((b - a) * (half * (n * inv (b - a) * n) + half * (n * inv (b - a) * n))) (n * n) (refl ((b - a) * (En + En))) (energy_of_run em K n (b - a) (fsub_pos K a b ab))
+    (doubled_order em K complete E W g m (b - a) En (half * (n * inv (b - a) * n)) (fsub_nonneg K a b (fst ab))
+      ((least (half * (n * inv (b - a) * n))) (run_over_interval em K E W g m (c a) (c b) ((((fst (fst h)) a) (fle_refl K a)) (fst ab)) n r a b ab)))) ;
+Schema length_below_run (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : LeastWithCorners K E W g c a b En) (n : Scalar) (r : EvenReach K E W g (c a) (c b) n) : L <= n :=
+  (fle_of_square_le K L n (fst (fst r)) (fle_trans K (L * L) ((b - a) * (En + En)) (n * n) (length_and_energy em K complete E W g c c' s a b ab h L l En e) (energy_below_run em K complete E W g m c c' s a b ab h L l En e least n r))) ;
+Schema distance_of_reached (x y : Vec E) (L : Scalar) (j : JoinedByCurve K E W g x y L) (low : (Forall (D : Scalar) (k : JoinedByCurve K E W g x y D) -> L <= D)) : RiemannianDistance K E W g x y L :=
+  (both (LowerBound K (z. JoinedByCurve K E W g x y z) L) (Forall (e : Scalar) (p : Positive K e) -> ElementBelow K (z. JoinedByCurve K E W g x y z) (L + e)) low
+    (fn (e : Scalar) (p : Positive K e) => (exists_intro (z. Both (JoinedByCurve K E W g x y z) (z <= L + e)) L (both (JoinedByCurve K E W g x y L) (L <= L + e) j (fle_add_nonneg K L e (fst p)))))) ;
+Schema corners_least_shortest (near : (Forall (p : Vec E) (i : W p) -> (Exists (R : Scalar) * EvenWithin em K E W g m p R))) (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : LeastWithCorners K E W g c a b En) : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
+  (both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))
+    (distance_of_reached em K complete E W g m (c a) (c b) L (joined_by_curve_of K E W g c c' s a b (fst ab) h L l)
+      (fn (D : Scalar) (k : JoinedByCurve K E W g (c a) (c b) D) =>
+        (exists_elim (n. x. (fle_trans K L n D (length_below_run em K complete E W g m c c' s a b ab h L l En e least n (snd x)) (fst x))) (even_chain em K complete E W g m near (c a) (c b) D k))))
+    (energy_equality em K complete E W g c c' s a b ab h L l En e
+      (exists_elim (n. x. (fle_antisym K (L * L) ((b - a) * (En + En)) (length_and_energy em K complete E W g c c' s a b ab h L l En e)
+          (transport Scalar (z. (b - a) * (En + En) <= z * z) n L (fle_antisym K n L (fst x) (length_below_run em K complete E W g m c c' s a b ab h L l En e least n (snd x))) (energy_below_run em K complete E W g m c c' s a b ab h L l En e least n (snd x)))))
+        (even_chain em K complete E W g m near (c a) (c b) L (joined_by_curve_of K E W g c c' s a b (fst ab) h L l))))) ;
+
+End ;
