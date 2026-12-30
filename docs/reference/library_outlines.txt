@@ -277,6 +277,7 @@ differential_geometry/chart_sectional | Sectional curvature in a chart
 differential_geometry/trace | The trace of a linear map
 differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
 differential_geometry/ricci | The Ricci and scalar curvature in a chart
+differential_geometry/orthonormal_basis | Orthonormal bases
 differential_geometry/flat_metric | Flat metrics
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
 differential_geometry/mixed_derivatives | Mixed derivatives
