@@ -17,6 +17,7 @@
 use "mktd1/theories/cardinal_cofinality.mktd1";
 use "mktd1/library/cardinal_power_laws.ML";
 use "mktd1/library/aleph_sequence.ML";
+use "mktd1/theories/alephs.mktd1";
 use "mktd1/library/inaccessible_stages.ML";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit OrdinalArithmeticKit
@@ -281,7 +282,7 @@ in
         val e = hyp (same :: gl_of seq) same
         val g = gl_of e
         val seq = lift g seq
-        fun alephFacts onB = use (use (allE thm_aleph_is_cardinal [A,subject onB]) (at seq onB)) onB
+        fun alephFacts onB = use (use (allE (Mktd1Reader.theorem "thm_aleph_is_cardinal") [A,subject onB]) (at seq onB)) onB
         fun alephOn onB = andE1 (andE1 (alephFacts onB))
         val onOm = lift g omOn
         val L = app A om
@@ -293,7 +294,7 @@ in
         val z = EVar zv and x = EVar xv
         val sub = subI S L zv (choose (unpack S (hyp (In z S :: g) (In z S))) (fn n => fn h =>
           rw (andE2 h) (In z L)
-            (use (use (use (allE thm_aleph_strictly_increasing [A,om,n]) (at seq h)) (at onOm h)) (andE1 h))))
+            (use (use (use (allE (Mktd1Reader.theorem "thm_aleph_strictly_increasing") [A,om,n]) (at seq h)) (at onOm h)) (andE1 h))))
         val reached = Ex vy (And (In (EVar vy) S) (Sub x (EVar vy)))
         fun reach mn small =                                                       (* n in omega,  x c= A(n) *)
           exI reached (app A (subject mn)) (andI (TermRangeKit.valueInRange S (in_set (alephOn (omToOn mn))) mn) small)

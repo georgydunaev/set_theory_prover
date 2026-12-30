@@ -1,0 +1,187 @@
+theory MKTD1A;
+use "mktd1/library/aleph_sequence.ML";
+use "mktd1/theories/ordinal_iteration.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+# The alephs: F(b) has the members of omega and of the successor cardinals of the earlier values F(c). Any two such sequences
+# agree on ON, so the values are those of an iteration from omega. The values are the infinite cardinals of ON.
+section "The alephs";
+
+abbrevTerm Next := {p | exists x. x in ON /\ p = (x, SuccCard(x))};
+abbrevTerm Alephs := OrdIteration(Next, omega);
+lemma lem_successor_cardinal_map_value : forall x. x in ON --> (Next)(x) = SuccCard(x)
+proof
+  have t : forall x. x in ON --> SuccCard(x) set proof
+    take x; assume o;
+    show by in_set (thm_successor_cardinal_in_on [x] (in_set o));
+  qed;
+  show by values_of_pairs [Next, SuccCard(x)] (refl [Next]) t;
+qed;
+
+lemma lem_iterated_successor_cardinals : isAlephSequence(Alephs) /\ (forall b. b in ON --> (Alephs)(b) in ON)
+proof
+  have k : forall x. x in ON --> (Next)(x) in ON proof
+    take x; assume o;
+    show by rewrite [lem_successor_cardinal_map_value [x] o] (thm_successor_cardinal_in_on [x] (in_set o));
+  qed;
+  note j = thm_ordinal_iteration_in_on [Next, omega] thm_omega_in_ordinals k;
+  have s : forall b. b in ON --> (forall z. z in (Alephs)(b) <--> z in omega \/ (exists c. c in b /\ z in SuccCard((Alephs)(c)))) proof
+    take b; assume o;
+    have v : forall c. c in b --> (Next)((Alephs)(c)) = SuccCard((Alephs)(c)) proof
+      take c; assume m;
+      show by lem_successor_cardinal_map_value [(Alephs)(c)] (j [c] (lem_ordinal_below [b, c] o m));
+    qed;
+    show by iteration_members [Next, omega, b, SuccCard((Alephs)(c))] v (thm_ordinal_iteration_members [Next, omega] thm_omega_in_ordinals k [b] o);
+  qed;
+  show by andI (bwd (unfold def_aleph_sequence [Alephs]) s) j;
+qed;
+
+lemma thm_aleph_sequence_exists : exists F. isAlephSequence(F)
+proof
+  show by exI [Alephs] (andE1 lem_iterated_successor_cardinals);
+qed;
+
+lemma lem_aleph_member : forall F b z. isAlephSequence(F) --> b in ON --> (z in F(b) <--> z in omega \/ (exists c. c in b /\ z in SuccCard(F(c))))
+proof
+  take F b z; assume h o;
+  show by use (fwd (unfold def_aleph_sequence [F]) h) [b] o [z];
+qed;
+
+lemma lem_aleph_contains_omega : forall F b. isAlephSequence(F) --> b in ON --> omega c= F(b)
+proof
+  take F b; assume h o;
+  parts;
+  part;
+    take z; assume m;
+    show by bwd (lem_aleph_member [F, b, z] h o) (orI1 m);
+  qed;
+qed;
+
+lemma lem_aleph_contains_step : forall F b d. isAlephSequence(F) --> b in ON --> d in b --> SuccCard(F(d)) c= F(b)
+proof
+  take F b d; assume h o m;
+  parts;
+  part;
+    take z; assume n;
+    show by bwd (lem_aleph_member [F, b, z] h o) (orI2 (exI [d] (andI m n)));
+  qed;
+qed;
+
+abbrevTerm Same (F) := {t | F(t) = (Alephs)(t)};
+lemma lem_aleph_in_on : forall F b. isAlephSequence(F) --> b in ON --> F(b) in ON
+proof
+  take F b; assume h o;
+  have e : forall P Q k. isAlephSequence(P) --> isAlephSequence(Q) --> k in ON --> (forall z. z in k --> P(z) = Q(z)) --> P(k) c= Q(k) proof
+    take P Q k; assume f g o i;
+    parts;
+    part;
+      take z; assume n;
+      cases fwd (lem_aleph_member [P, k, z] f o) n;
+      case j by bwd (lem_aleph_member [Q, k, z] g o) (orI1 j);
+      case j;
+        obtain c where q : c in k /\ z in SuccCard(P(c)) by j;
+        have t : z in SuccCard(Q(c)) by rewrite [eqSym (i [c] (andE1 q))] (andE2 q);
+        show by subE (lem_aleph_contains_step [Q, k, c] g o (andE1 q)) t;
+      qed;
+    qed;
+  qed;
+  note g = andE1 lem_iterated_successor_cardinals;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Same(F)) --> k in Same(F) proof
+    take k; assume m i;
+    have u : forall z. z in k --> F(z) = (Alephs)(z) proof
+      take z; assume n;
+      show by andE2 (fwd (compr [Same(F)] [z]) (i [z] n));
+    qed;
+    have v : forall z. z in k --> (Alephs)(z) = F(z) proof
+      take z; assume n;
+      show by eqSym (u [z] n);
+    qed;
+    show by bwd (compr [Same(F)] [k]) (andI (in_set m) (eqI (e [F, Alephs, k] h g m u) (e [Alephs, F, k] g h m v)));
+  qed;
+  show by rewrite [andE2 (fwd (compr [Same(F)] [b]) (subE (lem_ordinal_induction [Same(F)] s) o))] (use (andE2 lem_iterated_successor_cardinals) [b] o);
+qed;
+
+lemma thm_aleph_strictly_increasing : forall F b c. isAlephSequence(F) --> b in ON --> c in b --> F(c) in F(b)
+proof
+  take F b c; assume h o m;
+  show by subE (lem_aleph_contains_step [F, b, c] h o m) (thm_in_own_successor_cardinal [F(c)] (lem_aleph_in_on [F, c] h (lem_ordinal_below [b, c] o m)));
+qed;
+
+lemma lem_cardinal_not_below_member : forall K x. isCard(K) --> x in K --> x in ON --> ~(K <= x)
+proof
+  take K x; assume k m o;
+  have n : K <= x --> Bot proof
+    assume l;
+    have s : K c= |x| by rewrite [eqSym (fwd (thm_cardinal_iff_own_cardinality [K]) k)] (fwd (thm_class_le_iff_cardinality_sub [K, x]) l);
+    show by negE (thm_not_in_self [x]) (subE (lem_ordinal_cardinality_sub [x] o) (subE s m));
+  qed;
+  show by negI n;
+qed;
+
+lemma thm_aleph_is_cardinal : forall F b. isAlephSequence(F) --> b in ON --> (F(b) in ON /\ isCard(F(b))) /\ omega c= F(b)
+proof
+  take F b; assume h o;
+  note l = lem_aleph_in_on [F, b] h o;
+  note w = lem_aleph_contains_omega [F, b] h o;
+  note c = thm_set_cardinality_in_on [F(b)] (in_set l);
+  note i = lem_class_injects_into_cardinality [F(b)];
+  have e : |F(b)| = F(b) proof
+    cases thm_ordinal_subclass_cases [|F(b)|, F(b)] (andI c l) (lem_ordinal_cardinality_sub [F(b)] l);
+    case m;
+      cases fwd (lem_aleph_member [F, b, |F(b)|] h o) m;
+      case j by botE (negE (lem_cardinal_not_below_member [omega, |F(b)|] thm_omega_cardinal j c) (thm_card_less_eq_transitive [omega, F(b), |F(b)|] (thm_subclass_implies_card_less_eq [omega, F(b)] w) i));
+      case j;
+        obtain d where q : d in b /\ |F(b)| in SuccCard(F(d)) by j;
+        note x = lem_aleph_in_on [F, d] h (lem_ordinal_below [b, d] o (andE1 q));
+        note y = andE2 (fwd (lem_successor_cardinal_member [F(d), |F(b)|]) (andE2 q));
+        note u = thm_subclass_implies_card_less_eq [SuccCard(F(d)), F(b)] (lem_aleph_contains_step [F, b, d] h o (andE1 q));
+        note v = thm_card_less_eq_transitive [SuccCard(F(d)), F(b), F(d)] u (thm_card_less_eq_transitive [F(b), |F(b)|, F(d)] i y);
+        show by botE (negE (lem_cardinal_not_below_member [SuccCard(F(d)), F(d)] (thm_successor_cardinal_is_cardinal [F(d)]) (thm_in_own_successor_cardinal [F(d)] x) x) v);
+      qed;
+    qed;
+    case m by m;
+  qed;
+  show by andI (andI l (bwd (thm_cardinal_iff_own_cardinality [F(b)]) e)) w;
+qed;
+
+abbrevTerm Under (F) := {t | t c= F(t)};
+lemma lem_ordinal_sub_aleph : forall F a. isAlephSequence(F) --> a in ON --> a c= F(a)
+proof
+  take F a; assume h o;
+  have s : forall k. k in ON --> (forall z. z in k --> z in Under(F)) --> k in Under(F) proof
+    take k; assume m i;
+    have r : forall z. z in k --> z in F(k) proof
+      take z; assume n;
+      show by lem_ordinal_under_member [z, F(z), F(k)] (andI (lem_ordinal_below [k, z] m n) (lem_aleph_in_on [F, k] h m)) (andE2 (fwd (compr [Under(F)] [z]) (i [z] n))) (thm_aleph_strictly_increasing [F, k, z] h m n);
+    qed;
+    show by bwd (compr [Under(F)] [k]) (andI (in_set m) (subI r));
+  qed;
+  show by andE2 (fwd (compr [Under(F)] [a]) (subE (lem_ordinal_induction [Under(F)] s) o));
+qed;
+
+abbrevFm Found (F K) := exists b. b in ON /\ K = F(b);
+abbrevTerm Searched (F K) := {t | K in F(t) --> Found(F, K)};
+lemma thm_infinite_cardinal_is_aleph : forall F K. isAlephSequence(F) --> (K in ON /\ isCard(K)) /\ omega c= K --> (exists b. b in ON /\ K = F(b))
+proof
+  take F K; assume h k;
+  note o = andE1 (andE1 k);
+  have s : forall t. t in ON --> (forall z. z in t --> z in Searched(F, K)) --> t in Searched(F, K) proof
+    take t; assume m i;
+    have r : K in F(t) --> Found(F, K) proof
+      assume n;
+      cases fwd (lem_aleph_member [F, t, K] h m) n;
+      case j by botE (negE (thm_not_in_self [K]) (subE (andE2 k) j));
+      case j;
+        obtain c where q : c in t /\ K in SuccCard(F(c)) by j;
+        note x = lem_ordinal_below [t, c] m (andE1 q);
+        note y = thm_aleph_is_cardinal [F, c] h x;
+        have u : K c= F(c) by rewrite [eqSym (fwd (thm_cardinal_iff_own_cardinality [K]) (andE2 (andE1 k))), eqSym (fwd (thm_cardinal_iff_own_cardinality [F(c)]) (andE2 (andE1 y)))] (fwd (thm_class_le_iff_cardinality_sub [K, F(c)]) (andE2 (fwd (lem_successor_cardinal_member [F(c), K]) (andE2 q))));
+        cases thm_ordinal_subclass_cases [K, F(c)] (andI o (andE1 (andE1 y))) u;
+        case v by use (andE2 (fwd (compr [Searched(F, K)] [c]) (i [c] (andE1 q)))) v;
+        case v by exI [c] (andI x v);
+      qed;
+    qed;
+    show by bwd (compr [Searched(F, K)] [t]) (andI (in_set m) r);
+  qed;
+  note p = lem_ordinal_successor [K] o;
+  show by use (andE2 (fwd (compr [Searched(F, K)] [K u+ {K}]) (subE (lem_ordinal_induction [Searched(F, K)] s) p))) (subE (lem_ordinal_sub_aleph [F, K u+ {K}] h p) (thm_in_own_successor [K] (in_set o)));
+qed;

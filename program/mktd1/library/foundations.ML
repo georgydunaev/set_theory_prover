@@ -144,6 +144,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_induction_cas
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_aleph_powers.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/aleph_sequence.ML";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/alephs.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/grothendieck_universe.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/universe_height.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/inaccessible_stages.ML";
