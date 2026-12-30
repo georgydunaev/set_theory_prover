@@ -288,6 +288,7 @@ functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adj
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
+functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
 functional_analysis/curve_integral | The integral of a curve
 functional_analysis/curve_integral_exists | Continuous curves have an integral
 functional_analysis/continuous_curve | Continuous curves on an interval
