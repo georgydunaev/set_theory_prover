@@ -36,7 +36,8 @@ No issue is open in foundations, theory_chain or the site repository.
   `EEval`, `CF` and `CondFm` too (PR 222).
 
 ## The scheduled full run
-- Every second Monday between 3 and 5 in the morning, Berlin time, first on 2027-01-04. It was tried in parts (PR 161),
+- Every second Sunday at 02:00 Berlin time, first on 2027-01-03, started by AgentM's project. The operator chose this on
+  2026-12-30 instead of Monday. It was tried in parts (PR 161),
   never as a whole, and no complete gate has run on the merges since 2026-12-28. Watch the first one.
 - That run has to export MKTD1A, MKTD2, MKTD3, NBGT and BASE together, because addresses of moved rows change.
 - Look at afterwards: the link checkers, `check_notation_links.py`, the step for the library outlines in the PDF lane, and
