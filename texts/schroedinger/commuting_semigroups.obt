@@ -5,6 +5,7 @@
 #
 #   IsHeatLike T          T(t) is linear, T(0) = 1, T(s + t) = T(s) T(t), |T(t) x| <= |x|, T(t) x -> x for t -> 0, and each T(t) with t >= 0 is symmetric
 #   product_heat_like     S(t) T(t) is such a family, if S and T are and commute
+#   heat_like_generated   such a family is e^(-tA) for a self-adjoint A >= 0 with a dense domain (IsHeatSemigroup)
 #   product_slope         the statement on the operators
 #   product_commutes      an operator C(t) that commutes with S(s) and T(s) commutes with S(s) T(s)
 use "semigroup_generator.obt";
@@ -88,6 +89,18 @@ Schema heat_like_intro (T : Motion) (l : FamilyLinear Reals H T) (g : IsSemigrou
     (both (IsSemigroup Reals H T) (Both (IsContraction Reals H T) (Both (StronglyContinuous Reals H T) (Forall (t : Real) (t0 : 0_R <=_R t) -> SymmetricOperator E (T t)))) g
       (both (IsContraction Reals H T) (Both (StronglyContinuous Reals H T) (Forall (t : Real) (t0 : 0_R <=_R t) -> SymmetricOperator E (T t))) c
         (both (StronglyContinuous Reals H T) (Forall (t : Real) (t0 : 0_R <=_R t) -> SymmetricOperator E (T t)) q y)))) ;
+Schema heat_like_from_semigroup (G : Relation E) (T : Motion) (g : IsSymmetricSemigroup E n nq G T) : IsHeatLike E n nq T :=
+  (heat_like_intro E n nq T (fst (fst g)) (fst (snd (fst g))) (fst (snd (snd (fst g)))) (fst (snd (snd (snd (fst g))))) (snd g)) ;
+# T(t) = e^(-tA) for a self-adjoint A >= 0 with a dense domain; A is slopeGraph T.
+# Example: T(t) x = e^(-t) x, with A = 1.
+# Counterexample: the translations of L^2(R).
+abbrevFm IsHeatSemigroup (T : (Pi (t : Real) -> Operator E)) :=
+  (Both (IsSymmetricSemigroup E n nq (slopeGraph E n nq T) T) (Both (SelfAdjointGraph E (slopeGraph E n nq T)) (Both (PositiveGraph E (slopeGraph E n nq T)) (DenseDomain E (slopeGraph E n nq T))))) ;
+Schema heat_like_generated (T : Motion) (em : ExcludedMiddle) (hs : HilbertSpace E) (cc : CountableChoice (Path Reals H)) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (h : IsHeatLike E n nq T) : IsHeatSemigroup E n nq T :=
+  (both (IsSymmetricSemigroup E n nq (slopeGraph E n nq T) T) (Both (SelfAdjointGraph E (slopeGraph E n nq T)) (Both (PositiveGraph E (slopeGraph E n nq T)) (DenseDomain E (slopeGraph E n nq T))))
+    (slope_generates E n nq T em hs (fst h) (fst (snd h)) (fst (snd (snd h))) (fst (snd (snd (snd h)))) (snd (snd (snd (snd h)))))
+    (both (SelfAdjointGraph E (slopeGraph E n nq T)) (Both (PositiveGraph E (slopeGraph E n nq T)) (DenseDomain E (slopeGraph E n nq T))) (slope_selfadjoint E n nq T em hs (fst h) (fst (snd h)) (fst (snd (snd h))) (fst (snd (snd (snd h)))) (snd (snd (snd (snd h)))) cc uc)
+      (both (PositiveGraph E (slopeGraph E n nq T)) (DenseDomain E (slopeGraph E n nq T)) (slope_positive E n nq T (fst (snd (snd h))) (snd (snd (snd (snd h))))) (slope_domain_dense E n nq T em hs (fst h) (fst (snd h)) (fst (snd (snd h))) (fst (snd (snd (snd h)))) (snd (snd (snd (snd h)))) cc uc)))) ;
 # S(s) T(t) = T(t) S(s) for all s, t >= 0
 # Example: S = T.
 # Counterexample: on R^2, S(t) = e^(-tA) and T(t) = e^(-tB) for symmetric matrices A and B with A B ≠ B A.
