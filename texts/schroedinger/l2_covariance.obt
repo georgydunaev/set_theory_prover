@@ -49,7 +49,7 @@ Schema l2_covariant (t : Real) (t0 : (fle K (rzero (ring K)) t)) (x : (el G)) : 
     (l2_potential_bounded em Z complete X L I w rpart ipart join p V T null cc un uc pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' M0 n nq) d i W' S S' gS gS' U U'
     (pulled_operator_unitary em Z complete X L I w rpart ipart join p chi psi bc bp e l G m B Q R s q U jU e')
     (pulled_operator_inverse em Z complete X L I w rpart ipart join p chi psi bc bp e l G m B Q R s q U jU e' U' jU') k
-    (l2_moved_potential em Z complete X L I w rpart ipart join p V T null cc un uc pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU') t t0 x) ;
+    (fn (v : (el G)) => (l2_moved_potential em Z complete X L I w rpart ipart join p V T null cc un uc pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' v)) t t0 x) ;
 End ;
 End ;
 End ;
