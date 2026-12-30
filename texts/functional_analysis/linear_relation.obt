@@ -25,7 +25,7 @@ abbrevFm KeepsDifferences (G : Relation E) :=
 # If z is a value of x, then c z is one of c x.
 # Example: G x z = (z = 2 x).
 # Counterexample: G x z = (z = x + a) with a ≠ 0.
-abbrevFm KeepsMultiples (G : Relation E) :=
+abbrevFm GraphKeepsMultiples (G : Relation E) :=
   (Forall (c : Complex) (x z : Vec) (a : (G x) z) -> (G (c x)) (c z)) ;
 
 # Each x has a value.
@@ -37,7 +37,7 @@ abbrevFm HasValues (G : Relation E) := (Forall (x : Vec) -> (Exists (z : Vec) * 
 # Example: G x z = (z = T x) for a linear T.
 # Counterexample: G x z = (z = x + a) with a ≠ 0.
 abbrevFm IsLinearRelation (G : Relation E) :=
-  Both (KeepsDifferences E G) (Both (KeepsMultiples E G) (HasValues E G)) ;
+  Both (KeepsDifferences E G) (Both (GraphKeepsMultiples E G) (HasValues E G)) ;
 
 # |z|^2 <= c |x|^2 if G x z, with c >= 0.
 # Example: G x z = (z = 2 x) with c = 4.
@@ -133,11 +133,11 @@ Schema value_near_small (G : Relation E) (l : IsLinearRelation E G) (m : Real) (
   (fn (e : Real) (p : pos E e) =>
     (exists_intro
       (d. Both (pos E d) (SmallSet E ((ValueNear E G y) d) e))
-      (quarter E (m *_R e))
-      (both (pos E (quarter E (m *_R e)))
-        (SmallSet E ((ValueNear E G y) (quarter E (m *_R e))) e)
+      (quarterReal E (m *_R e))
+      (both (pos E (quarterReal E (m *_R e)))
+        (SmallSet E ((ValueNear E G y) (quarterReal E (m *_R e))) e)
         (fquarter_pos Reals (m *_R e) (fmul_pos Reals m e (fst m0) p))
-        (fn (x x' : Vec) (a : ((ValueNear E G y) (quarter E (m *_R e))) x) (b : ((ValueNear E G y) (quarter E (m *_R e))) x') =>
+        (fn (x x' : Vec) (a : ((ValueNear E G y) (quarterReal E (m *_R e))) x) (b : ((ValueNear E G y) (quarterReal E (m *_R e))) x') =>
           (exists_elim
             (z. u. (exists_elim
                 (z'. v. (fcancel_le Reals m (dsq E x x') e (fst m0)
@@ -145,7 +145,7 @@ Schema value_near_small (G : Relation E) (l : IsLinearRelation E G) (m : Real) (
                       ((((snd m0) (vsub E x x')) (vsub E z z'))
                         (((((((fst l) x) x') z) z') (fst u)) (fst v)))
                       (dsq_near_trans E z y z' (m *_R e) (snd u)
-                        (dsq_near_flip E z' y (quarter E (m *_R e)) (snd v))))))
+                        (dsq_near_flip E z' y (quarterReal E (m *_R e)) (snd v))))))
                 b))
             a))))) ;
 
@@ -167,13 +167,13 @@ Schema value_at_common_point (G : Relation E) (l : IsLinearRelation E G) (c : Re
           (d. s. (exists_elim
               (x'. j. (exists_elim
                   (z'. v. (near_common E z z' y e
-                      (fle_trans Reals (dsq E z' z) (d *_R c) (quarter E e)
+                      (fle_trans Reals (dsq E z' z) (d *_R c) (quarterReal E e)
                         (value_continuous E G l c b x x' z z' u (fst v) d (snd j))
                         (snd (snd s)))
                       (snd v)))
                   (fst j)))
-              ((((a (quarter E e)) (fquarter_pos Reals e p)) d) (fst s))))
-          (small_factor Reals c (quarter E e) (fst b) (fquarter_pos Reals e p)))))) ;
+              ((((a (quarterReal E e)) (fquarter_pos Reals e p)) d) (fst s))))
+          (small_factor Reals c (quarterReal E e) (fst b) (fquarter_pos Reals e p)))))) ;
 
 # The set of the values is closed.
 Schema values_closed (n : NestedComplete E) (G : Relation E) (l : IsLinearRelation E G) (c m : Real)

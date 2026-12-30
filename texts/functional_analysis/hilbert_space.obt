@@ -154,14 +154,14 @@ abbrevTerm TailValues (u : Sequence E) : SubsetFamily E :=
   (fn (e : Real) (x : Vec) => (Exists (N : Nat) * ValueAt E u e x N)) ;
 
 # any two values for e/4 have a squared distance <= e: go through u (N + M)
-Schema tail_values_near (u : Sequence E) (x y : Vec) (e : Real) (h : ((TailValues E u) (quarter E e)) x)
-    (k : ((TailValues E u) (quarter E e)) y) : dsq E x y <=_R e :=
+Schema tail_values_near (u : Sequence E) (x y : Vec) (e : Real) (h : ((TailValues E u) (quarterReal E e)) x)
+    (k : ((TailValues E u) (quarterReal E e)) y) : dsq E x y <=_R e :=
   (exists_elim
     (N. a. (exists_elim
         (M. b. (transport Vec (z. dsq E z y <=_R e) (u N) x (eq_sym Vec x (u N) (fst a))
             (transport Vec (z. dsq E (u N) z <=_R e) (u M) y (eq_sym Vec y (u M) (fst b))
               (dsq_near_trans E (u N) (u (nadd N M)) (u M) e (((snd a) zero) M)
-                (transport Nat (n. dsq E (u n) (u M) <=_R quarter E e) (nadd M N) (nadd N M) (nadd_comm M N)
+                (transport Nat (n. dsq E (u n) (u M) <=_R quarterReal E e) (nadd M N) (nadd N M) (nadd_comm M N)
                   (((snd b) N) zero))))))
         k))
     h) ;
@@ -186,11 +186,11 @@ Schema tail_values_cauchy (u : Sequence E) (c : IsCauchy E u) : CauchyFamily E (
       (fn (e : Real) (p : pos E e) =>
         (exists_intro
           (d. Both (pos E d) (SmallSet E ((TailValues E u) d) e))
-          (quarter E e)
-          (both (pos E (quarter E e))
-            (SmallSet E ((TailValues E u) (quarter E e)) e)
+          (quarterReal E e)
+          (both (pos E (quarterReal E e))
+            (SmallSet E ((TailValues E u) (quarterReal E e)) e)
             (fquarter_pos Reals e p)
-            (fn (x y : Vec) (a : ((TailValues E u) (quarter E e)) x) (b : ((TailValues E u) (quarter E e)) y) =>
+            (fn (x y : Vec) (a : ((TailValues E u) (quarterReal E e)) x) (b : ((TailValues E u) (quarterReal E e)) y) =>
               tail_values_near E u x y e a b)))))) ;
 
 # In a complete space every Cauchy sequence has a limit.
@@ -204,9 +204,9 @@ Schema complete_for_sequences (h : NestedComplete E) : SequentiallyComplete E :=
                   (N. b. (exists_intro (N. TailNear E u x e N) N
                       (fn (k : Nat) =>
                         (dsq_near_trans E (u (nadd N k)) (u N) x e (((snd b) k) zero)
-                          (transport Vec (z. dsq E z x <=_R quarter E e) y (u N) (fst b) (snd a))))))
+                          (transport Vec (z. dsq E z x <=_R quarterReal E e) y (u N) (fst b) (snd a))))))
                   (fst a)))
-              ((((m (quarter E e)) (fquarter_pos Reals e p)) (quarter E e)) (fquarter_pos Reals e p))))))
+              ((((m (quarterReal E e)) (fquarter_pos Reals e p)) (quarterReal E e)) (fquarter_pos Reals e p))))))
       ((h (TailValues E u)) (tail_values_cauchy E u c)))) ;
 
 # ---- limits of sequences give nested sets, with countable choice ----

@@ -1,0 +1,61 @@
+# texts/integration/l2_hilbert.obt
+# The space L^2 of the classes of square-integrable functions with values in a ComplexField Z is a Hilbert space.
+#
+#   l2_complete_up_to     sequences of functions in L^2 that come arbitrarily near to each other have a limit in L^2 (l2_limits.obt), in the words of
+#                         class_space_complete.obt
+#   l2_space_hilbert      each space L^2 (IsL2Space, l2_classes.obt) is a HilbertSpace
+#   l2_hilbert_exists     there is such a Hilbert space
+#
+# For X = K^n: l2_power_space.obt. Letters and premises: as in l2_space.obt and l2_classes.obt; also cd, countable choice for the functions, and in
+# l2_space_hilbert cv, countable choice for the vectors.
+use "l2_classes.obt";
+use "l2_limits.obt";
+use "../functional_analysis/hilbert_of_classes.obt";
+
+# names for the parts of L^2 in the premises of the theorems on classes
+Notation l2_signs (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) ;
+let Number := (rel (cf_ring Z)) ;
+let Real := (rel (ring (cf_reals Z))) ;
+let Fun := (ComplexFun Z X) ;
+let InL2 := (IsL2 Z X L I rpart ipart) ;
+let Same := (SameOutside Z X L I) ;
+let Inner := (InnerIntegral Z X L I rpart ipart) ;
+let Sum := (funSum Z X) ;
+let Zero := (funZero Z X) ;
+let Neg := (funNeg Z X) ;
+let Scale := (funScale Z X) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) ;
+open l2_signs Z X L I rpart ipart ;
+let NearBy f g e := (IsNearBy Z Fun Sum Neg Inner f g e) ;
+let NearParts f g e := (PartsNear Z X L I rpart ipart f g e) ;
+
+Schema l2_complete_up_to (cn : (CountableChoice Nat)) : (IsCompleteUpTo Z Fun InL2 Sum Neg Inner) :=
+  proof
+    take (u : (Pi (n : Nat) -> Fun)) (a : (Forall (n : Nat) -> (InL2 (u n))))
+    assume h : (Forall (e : Real) (e0 : (Positive (cf_reals Z) e)) -> (Exists (N : Nat) * (Forall (k l : Nat) -> (NearBy (u (nadd N k)) (u (nadd N l)) e))))
+    have h' : (Forall (e : Real) (e0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) e)) -> (Exists (N : Nat) * (Forall (k l : Nat) -> (NearParts (u (nadd N k)) (u (nadd N l)) e)))) by
+      (fn (e : Real) (e0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) e)) =>
+        (exists_elim (N. m. (exists_intro (N. (Forall (k l : Nat) -> (NearParts (u (nadd N k)) (u (nadd N l)) e))) N
+          (fn (k l : Nat) => (near_is_parts_near em Z complete X L I w rpart ipart join p cc un uc pr (u (nadd N k)) (a (nadd N k)) (u (nadd N l)) (a (nadd N l)) e ((m k) l))))) ((h e) e0)))
+    obtain (f : Fun) where i : (InL2 f) and t by (l2_limit_exists em Z complete X L I w rpart ipart join p cc un uc pr cn u a h')
+    show (Exists (f : Fun) * (Both (InL2 f) (Forall (e : Real) (e0 : (Positive (cf_reals Z) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (NearBy (u (nadd N k)) f e)))))) with f by i and
+      (fn (e : Real) (e0 : (Positive (cf_reals Z) e)) =>
+        (exists_elim (N. m. (exists_intro (N. (Forall (k : Nat) -> (NearBy (u (nadd N k)) f e))) N
+          (fn (k : Nat) => (parts_near_is_near em Z complete X L I w rpart ipart join p (u (nadd N k)) f e (m k))))) ((t e) e0)))
+  qed ;
+
+let IsSpace G m B Q R := (IsL2Space Z X L I rpart ipart G m B Q R) ;
+Schema l2_space_hilbert (l : (L2Laws Z X L I rpart ipart)) (cn : (CountableChoice Nat)) (cd : (CountableChoice Fun)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsSpace G m B Q R)) (q : (SpaceLaws Z G m B Q)) (cv : (CountableChoice (el G))) : (HilbertSpace (mkInnerProductSpace Z G m B Q q)) :=
+  (space_for_hilbert em Z Fun InL2 Same Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) G m B Q R s q cd cv complete
+    (l2_complete_up_to em Z complete X L I w rpart ipart join p cc un uc pr cn)) ;
+
+Section (T : prop) (h : (EqualityPremises T)) ;
+let Classes := (ClassesOf T Fun InL2 Same) ;
+# There is a space L^2, and it is a Hilbert space. u1 and u2 choose the values of the inner product and of the square of the norm.
+Schema l2_hilbert_exists (l : (L2Laws Z X L I rpart ipart)) (cn : (CountableChoice Nat)) (cd : (CountableChoice Fun)) (u1 : (UniqueChoice (Sigma (p : Classes) * Classes) Number)) (u2 : (UniqueChoice Classes Real)) : (Exists (G : AbelianGroup) * (Exists (m : (Scaling (additive (cf_ring Z)) G)) * (Exists (B : (Form G (additive (cf_ring Z)))) * (Exists (Q : (Map G (additive (ring (cf_reals Z))))) * (Exists (R : (Pi (f : Fun) (v : (el G)) -> prop)) * (Both (IsSpace G m B Q R) (Exists (q : (SpaceLaws Z G m B Q)) * (HilbertSpace (mkInnerProductSpace Z G m B Q q))))))))) :=
+  (hilbert_for_exists em T h Z Fun InL2 Same (fst l) Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) cd complete
+    (l2_complete_up_to em Z complete X L I w rpart ipart join p cc un uc pr cn) u1 u2) ;
+End ;
+End ;
