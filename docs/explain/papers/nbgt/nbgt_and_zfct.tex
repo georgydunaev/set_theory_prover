@@ -119,7 +119,7 @@ prove $\psi^S$ for every axiom $\psi$ of \ZFCT. Recall that every element of a c
 \emph{Extensionality, foundation}: \code{extensionality} and \code{regularity} are, up to the remark after
 the definition of $^S$, these axioms relativised. \emph{Pairing}: $\{x,y\}$ is a set by \code{pairing}
 and contains $x$ and $y$ by \code{upair\_members}. \emph{Union} and \emph{power set}: $\bigcup a$ and
-$\Pow a$ are sets by \code{union} and \code{power\_set}, with the members given by \code{union\_members}
+$\Pow a$ are sets by \code{union\_set} and \code{power\_set}, with the members given by \code{union\_members}
 and \code{power\_members}. \emph{Infinity}: $\omega$ is a set and inductive
 (\code{omega\_inductive}); $\emptyset=E\cap\complement E$ has no element, and for a set $x$ the set
 $\mathrm{successor}(x)=\bigcup\{x,\{x\}\}$ has the elements of $x$ and $x$, so $\omega$ is inductive in the
@@ -186,7 +186,7 @@ $V_\kappa^M$ for the strongly inaccessible cardinals $\kappa$ of $M$
 about sets and uses choice, so it is a proof in ZFC); the least such $\kappa$ with $x\in V_\kappa^M$ gives
 the least universe, since the stages increase. For a proper class $a$, $U(a)$ is $\emptyset^M$.
 
-\emph{The axioms.} The axioms of the symbols hold by construction. \code{pairing}, \code{union},
+\emph{The axioms.} The axioms of the symbols hold by construction. \code{pairing}, \code{union\_set},
 \code{power\_set}, \code{infinity}, \code{regularity} hold because they hold in $M$.
 \code{replacement}: a definable single-valued class maps a set onto a definable class, a set by the
 replacement schema of $M$. \code{omega\_least}: for a definable inductive class $a$, $a\cap\omega^M$ is a

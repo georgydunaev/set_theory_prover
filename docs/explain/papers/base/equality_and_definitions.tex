@@ -78,7 +78,7 @@ reason in natural language inside such a calculus.
 For a formula or term $e$ of \BASE{} let $e^\circ$ be $e$ with each $s=t$ replaced by
 $s^\circ\doteq t^\circ$, also inside class terms. $\BASE_0$ is the following theory in the language of \BASE{} without $=$. Its logic is that
 of \BASE{} without \code{refl} and \code{leibniz}. Its axioms of class theory are $\alpha^\circ$ for
-\code{comprehension\_elim}, \code{comprehension\_intro} (together called \code{comprehension} below), \code{set\_exists}, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and \code{tarski}, and instead
+\code{comprehension\_elim}, \code{comprehension\_intro} (together called \code{comprehension} below), \code{set\_exists}, \code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} and \code{tarski}, and instead
 of \code{extensionality} the two axioms
 \begin{align*}
 (\mathrm E)&\quad \forall a\,\forall b\,\big(a\doteq b\to\forall w\,(a\in w\to b\in w)\big),\\
@@ -181,7 +181,7 @@ The rules of $\BASE_0$ preserve truth under all assignments, by the substitution
 use what the domain is. In $D$, $(m,i)\doteq(n,j)$ holds iff $m=n$. Hence a formula without $\varepsilon$ and without metavariables
 holds in $D$ at $(m_1,i_1),\dots$ iff it holds at $m_1,\dots$ in $M$, where $\doteq$ is identity: by induction, with class terms
 having values with the corresponding first component, and quantifiers because each $m\in M$ is
-a first component. So (E), \code{set\_exists}, \code{replacement}$^\circ$, \code{union}$^\circ$,
+a first component. So (E), \code{set\_exists}, \code{replacement}$^\circ$, \code{union\_set}$^\circ$,
 \code{regularity}$^\circ$ and \code{tarski}$^\circ$ hold in $D$, as they hold in $M$.
 In $D$, $\ab{isSet}(m,i)$ holds iff $m\in V_\kappa$, and then $i=0$. So \code{comprehension} holds for every
 relation $F$ on $D$: $(m,i)$ is in $\{y\mid F(y)\}$ iff $m\in V_\kappa$ and $F$ holds at $(m,0)=(m,i)$. \code{global\_choice} speaks only about sets

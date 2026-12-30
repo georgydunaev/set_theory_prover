@@ -118,7 +118,7 @@ def proof_lines(text):
 
 
 def rows_of(paths, files):
-    """path -> [(kind, name, symbol, html)] for theory files, each of which stands after those it uses."""
+    """path -> [(kind, name, block, symbol, html)] for theory files, each of which stands after those it uses."""
     number = {path: i for i, path in enumerate(paths)}
     with tempfile.TemporaryDirectory() as tmp:
         jobs = []
@@ -139,6 +139,13 @@ def rows_of(paths, files):
     return found
 
 
+def separate_names(place, statements, symbols):
+    """No rule, axiom or theorem has the name of a symbol: decision systems/rule-and-symbol-names."""
+    shared = sorted(set(statements) & set(symbols))
+    if shared:
+        raise SystemExit(f"library_outlines: {place}: a rule, axiom or theorem has the name of a symbol: {', '.join(shared)}")
+
+
 def comment(text):
     link = lambda m: f'<a href="{m[0]}" target="_blank" rel="noopener">{m[0]}</a>'
     return f'<span class="ol-comment">{URL.sub(link, html.escape(text))}</span>\n'
@@ -154,27 +161,36 @@ class Outlines:
         self.rows = rows_of(order, self.files)
         core = outline_parts.published(self.site, "MKTD3") if (self.site / "MKTD3/MKTD3_outline.html").exists() else ""
         self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
-        self.ids = {}       # path -> {symbol: (folder of the library, id of its row)}
+        self.ids = {}       # path -> {name of a row: (folder of the library, id of its row)}
+        self.symbols = {}   # path -> {symbol: the same of the row that gives it a type}
+        # [WHY] A file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs: those are the symbols, no other theorems.
+        separate_names("the libraries over MKTD3",
+                       {row for path in self.paths.values() if not path.endswith("_model.obt") for kind, row, *_ in self.rows[path] if kind != "Def"},
+                       {symbol for path in self.paths.values() for kind, _, _, symbol, _ in self.rows[path] if kind in ("Def", "Rul") and symbol})
         for library in self.libraries:
             taken = set()
             for name in library.files():
                 here = self.ids[self.paths[name]] = {}
-                for _, row, _, _ in self.rows[self.paths[name]]:
+                symbols = self.symbols[self.paths[name]] = {}
+                for _, row, _, symbol, _ in self.rows[self.paths[name]]:
                     free = row if row not in taken else f"{name.split('/')[1]}-{row}"
                     if free in taken:
                         raise SystemExit(f"library_outlines: two rows have the name {free}")
                     taken.add(free)
                     here[row] = (library.folder, free)
+                    if symbol:
+                        symbols.setdefault(symbol, here[row])
 
     def scope(self, path):
         """symbol -> (folder, id), for the names that the file may use."""
         found = {}
         for used in self.files.closure(path):
-            found.update(self.ids.get(used, {}))
+            found.update(self.symbols.get(used, {}))
         return found
 
     def core_row(self, symbol):
-        row = symbol if symbol in self.core else CORE_ROWS.get(symbol, symbol)
+        names = [symbol, CORE_ROWS.get(symbol, symbol)] + [f"{symbol}_{s}" for s in ("formation", "introduction", "elimination")]
+        row = next((name for name in names if name in self.core), symbol)
         # [WHY] The outline of MKTD3 has no row for some of its rules; all of them stand at its beginning.
         return "../MKTD3/outline.html" + (f"#{html.escape(row)}" if row in self.core else "")
 
@@ -199,10 +215,10 @@ class Outlines:
                 return m[3]
             return f'<a href="{address}"{m[2]}>{m[3]}</a>'
         out, said, unknown = [], set(), set()
-        for i, (kind, row, symbol, statement) in enumerate(self.rows[path], 1):
-            line = lines.get(row) or lines.get(re.sub(r"(_computation|_uniqueness)?(_\d+)?$", "", row)) or lines[symbol]
-            notes, examples = explained([] if symbol in said else above.get(symbol, []))
-            said.add(symbol)
+        for i, (kind, row, block, symbol, statement) in enumerate(self.rows[path], 1):
+            line = lines.get(symbol) or lines.get(re.sub(r"(_computation|_uniqueness)(_\d+)?$", "", row)) or lines[block]
+            notes, examples = explained([] if block in said else above.get(block, []))
+            said.add(block)
             out.append(f'<span id="{html.escape(self.ids[path][row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{kind} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>\n' +
                        "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n" +

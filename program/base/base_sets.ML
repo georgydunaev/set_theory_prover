@@ -23,7 +23,7 @@ struct
     (* axioms in surface syntax *)
     val _ = axiom "extensionality" (all "a b" (all "x" (x IN a <=> x IN b) ==> a == b))
     val _ = axiom "replacement" (all "f" (pr "isSingleValued" [f] ==> set "a" (is_set (image f a))))
-    val _ = axiom "union" (set "a" (is_set (union a)))
+    val _ = axiom "union_set" (set "a" (is_set (union a)))
     val _ = axiom "regularity"
       (all "a" (ex "u" (u IN a) ==> ex_in "u" a (non (ex "x" (x IN u AND x IN a)))))
     val _ = axiom "global_choice" (set "x" (ex "y" (y IN x) ==> tm "choice" [x] IN x))

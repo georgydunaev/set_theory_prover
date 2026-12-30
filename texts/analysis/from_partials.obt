@@ -387,11 +387,11 @@ Schema split_value (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNor
       ((splitDerivative K E G L c) (nsub K (normedProduct K E (fieldNormed K)) p a))
       (L (fst p -_E fst a) +_G (snd p - snd a) *_G c)
       (split_at_difference K E G L c a p))) ;
-Schema second_part (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
+Schema second_part_remainder (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (c : Vec G) (p : PairOf K E (fieldNormed K))
     : remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p) =_G f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c :=
   refl (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c) ;
-Schema first_part (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
+Schema first_part_remainder (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNormed K)) G)
     (a : PairOf K E (fieldNormed K)) (L : Fun K E G) (p : PairOf K E (fieldNormed K))
     : remainder K E G (withSecond K E G f (snd a)) (fst a) L (fst p) =_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a) :=
   refl (f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a)) ;
@@ -403,8 +403,8 @@ Schema split_parts (E G : NormedSpace K) (f : Fun K (normedProduct K E (fieldNor
     (f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G f a -_G L (fst p -_E fst a))
     (remainder K (fieldNormed K) G (withFirst K E G f (fst p)) (snd a) (multiples K G c) (snd p))
     (f p -_G f (vpair K E (fieldNormed K) (fst p) (snd a)) -_G (snd p - snd a) *_G c)
-    (first_part K E G f a L p)
-    (second_part K E G f a c p)) ;
+    (first_part_remainder K E G f a L p)
+    (second_part_remainder K E G f a c p)) ;
 
 End ;
 

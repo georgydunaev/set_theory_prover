@@ -22,7 +22,7 @@ Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \c
 $s=t$ with $\to$ and $\forall$. $\ab{isSet}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
 $\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
 \code{comprehension\_intro} $\forall_Sx\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, \code{set\_exists} $\exists x.\,\ab{isSet}(x)$,
-\code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and
+\code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} and
 \[
 \code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{isClassUniverse}(u)).
 \]
@@ -161,7 +161,7 @@ The converse cannot be proved without an assumption about \MKT: if \MKT{} were c
 Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded. If $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$, then $\MKT\proves\varphi$.
 \end{proposition}
 \begin{proof}
-$V_{\kappa+1}$, with its elements as the classes and those of $V_\kappa$ as the sets, is a model of \MKT: $\kappa$ is regular and a strong limit, which gives \code{replacement}, \code{union} and the existence of $\omega$, and \code{tarski} holds because each $V_\lambda$ with $\lambda<\kappa$ inaccessible is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
+$V_{\kappa+1}$, with its elements as the classes and those of $V_\kappa$ as the sets, is a model of \MKT: $\kappa$ is regular and a strong limit, which gives \code{replacement}, \code{union\_set} and the existence of $\omega$, and \code{tarski} holds because each $V_\lambda$ with $\lambda<\kappa$ inaccessible is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
 formulas derivable in $\MKT$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
 \end{proof}
 
@@ -260,7 +260,7 @@ Also $\Pow x$, by hereditary.
 \item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also \code{set\_exists}.
 \item subclasses of sets, unordered pairs and power sets: hereditary, pairful, powerful.
 \item \code{replacement}: let $f\in M$ be single-valued in $M$ and $a\in u$. If $\pair xy\in f$, then $\pair xy\in u$, so $x,y\in u$ by transitivity. So $f$ is a function from its domain, and $f[a]\in u$ by Lemma~\ref{lem:repl}.
-\item \code{union}: Lemma~\ref{lem:union}.
+\item \code{union\_set}: Lemma~\ref{lem:union}.
 \item \code{regularity}: let $a\in M$ be non-empty. By \code{regularity} some $x\in a$ has no element in $a$; $x\in u\subseteq M$.
 \item \code{global\_choice}: if $x\in u$ is non-empty, the value of $\varepsilon(x)$ is $\varepsilon(x)\in x$.\qedhere
 \end{itemize}
