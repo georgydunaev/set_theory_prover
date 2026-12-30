@@ -12,7 +12,8 @@
 #   tonelli_nonneg          for f >= 0: f has the integral R
 #   tonelli_limit           the same as tonelli for a limit f, outside of a null set, of integrable functions
 #   tonelli_bumps           tonelli for the integrals that start with the bumps on normed spaces E and F
-#   tonelli_line            on K x F: if one iterated integral of |f| is finite, then f has an integral R, and both iterated integrals of f are R
+#   tonelli_line            on K x F: if the iterated integral of |f| with the inner integral over F is finite, then f has an integral R, and both
+#                           iterated integrals of f are R
 #
 # At the points x of the null set nothing is assumed: u(x, .) need not be integrable there, and g(x) may be any number. That the integral over Y is infinite for all
 # x of a set which is not null is excluded.
