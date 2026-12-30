@@ -265,7 +265,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   The equivalences `thm_class_comprehension`, `thm_size_limitation`, `thm_left_in_sound` and
   `thm_right_in_sound` are derived (`mktd1/tactics/08_tactics.ML`; decision `small-axioms`).
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
-  transitivity of universes and `HeredityAx` (`mktd1/library/union_from_tarski.ML`). It needs
+  transitivity of universes and `HeredityAx` (`mktd1/theories/union_from_tarski.mktd1`). It needs
   Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = ON` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
   `docs/explain/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
