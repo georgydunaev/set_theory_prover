@@ -1,0 +1,168 @@
+# Short geodesics are the shortest curves: Bär, Differential Geometry, Corollary 5.1.7 with its best constant, and 5.1.10 to 5.1.12, in a chart.
+#
+#   RisesSlowly g Q S x        at x the function Q has a derivative J, and J(w) <= 2 S(x) |w| for each vector w, with |w| its length in the metric g
+#   IsCappedRadius W g R V Q S F   on V the function F is the capped root S of Q, and Q rises slowly; at the points outside of V it is constant nearby
+#
+# Main statements:
+#   capped_radius_grows    such a function F grows along a curve at most by the length of the curve
+#
+# [WHY] The radius |log x| is not smooth at p. So the proof takes the root of g_p(log x, log x) + e^2 for a small e > 0, which is smooth, and lets e go to 0 at
+# the end. The notes cut the curve at the last time at p instead. This needs a last time and a first time on the sphere, so more of the supremum law.
+# Premises: excluded middle, the supremum law, unique choice, and that E is complete and like a space of finite dimension.
+use "ray_lands.obt";
+use "root_growth.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# ---- a function that grows at most by the length ----
+
+# Q has a derivative J at the point x, and J(w) <= 2 S(x) sg for each vector w of the length sg in the metric g.
+# Example: R^n with the scalar product, Q(x) = |x|^2 + 1 and S(x) = sqrt(Q(x)): J(w) = 2 (x, w) <= 2 |x| |w|.
+# Counterexample: The same Q with S = 0: J(w) > 0 for w = x, if x is not 0.
+abbrevFm RisesSlowly (g : (Pi (x v w : Vec E) -> Scalar)) (Q S : Fun K E (fieldNormed K)) (x : Vec E) :=
+  (Exists (J : Fun K E (fieldNormed K)) *
+    Both (Both (IsDerivative K E (fieldNormed K) Q x J) (Bounded K E (fieldNormed K) J))
+      (Forall (w : Vec E) (sg : Scalar) (s0 : 0 <= sg) (e : sg * sg = ((g x) w) w) -> J w <= S x * sg + S x * sg)) ;
+
+# The function F has the same value as the function H at all points near x.
+# Example: F(x) = |x| and H(x) = x on R at x = 1.
+# Counterexample: The same functions at x = 0.
+abbrevFm AgreesNear (F H : Fun K E (fieldNormed K)) (x : Vec E) :=
+  (Exists (d : Scalar) * Both (0 < d) (Forall (y : Vec E) (n : |y -_E x|_E < d) -> F y = H y)) ;
+
+# S > 0 is the root of Q. Near a point of V the function F is S, but at most R, and Q rises slowly there. Near each other point F is constant.
+# Example: R^n with the scalar product, V all of R^n, Q(x) = |x|^2 + 1 and F(x) = min(S(x), R).
+# Counterexample: The same with F(x) = 2 S(x).
+abbrevFm IsCappedRadius (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar) (V : Sets (Vec E)) (Q S F : Fun K E (fieldNormed K)) :=
+  (Both (Forall (x : Vec E) -> Both (0 < S x) (S x * S x = Q x))
+    (Both (Forall (x : Vec E) (v : V x) -> Both (AgreesNear K E F (fn (y : Vec E) => cappedAt K R (S y)) x) (RisesSlowly K E g Q S x))
+      (Forall (x : Vec E) (v : Not (V x)) -> AgreesNear K E F (fn (y : Vec E) => F x) x))) ;
+
+# a path that is continuous at s: F agrees with H along the path near s
+Schema agrees_along (F H : Fun K E (fieldNormed K)) (X : Path K E) (s : Scalar) (y : Vec E) (h : HasSlopeAt K E X s y)
+    (a : AgreesNear K E F H (X s)) : (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = H (X t))) :=
+  (exists_elim
+    (e. p. (exists_elim
+        (d. q. (exists_intro (d. Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = H (X t))) d
+            (both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = H (X t)) (fst q)
+              (fn (t : Scalar) (n : |t - s| < d) => ((snd p) (X t)) (((snd q) t) n)))))
+        (((slope_continuous K E X s y h) e) (fst p))))
+    a) ;
+Schema slope_rises (g : (Pi (x v w : Vec E) -> Scalar)) (Q S : Fun K E (fieldNormed K)) (X : Path K E) (s : Scalar) (y : Vec E)
+    (h : HasSlopeAt K E X s y) (sg : Scalar) (s0 : 0 <= sg) (e : sg * sg = ((g (X s)) y) y) (r : RisesSlowly K E g Q S (X s))
+    : (Exists (r : Scalar) * Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg)) :=
+  (exists_elim
+    (J. j. (exists_intro
+        (r. Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg)) (J y)
+        (both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s (J y)) (J y <= S (X s) * sg + S (X s) * sg)
+          (slope_through K E (fieldNormed K) Q X s J (fst (fst j)) (snd (fst j)) y h)
+          ((((snd j) y) sg) s0 e))))
+    r) ;
+Schema radius_on_path (em : ExcludedMiddle) (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar) (V : Sets (Vec E))
+    (Q S F : Fun K E (fieldNormed K)) (r : IsCappedRadius K E g R V Q S F) (X : Path K E) (s : Scalar) (y : Vec E)
+    (h : HasSlopeAt K E X s y) (sg : Scalar) (s0 : 0 <= sg) (e : sg * sg = ((g (X s)) y) y)
+    : Or (StandsAt K (fn (t : Scalar) => F (X t)) s)
+      (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s) :=
+  (or_elim (V (X s)) (Not (V (X s)))
+    (Or (StandsAt K (fn (t : Scalar) => F (X t)) s)
+      (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s))
+    (v. (or_right (StandsAt K (fn (t : Scalar) => F (X t)) s)
+        (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s)
+        (both (0 < S (X s))
+          (Both (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = cappedAt K R (S (X t))))
+            (Exists (r : Scalar) *
+              Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg)))
+          (fst ((fst r) (X s)))
+          (both (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = cappedAt K R (S (X t))))
+            (Exists (r : Scalar) *
+              Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg))
+            (agrees_along K E F (fn (y : Vec E) => cappedAt K R (S y)) X s y h (fst (((fst (snd r)) (X s)) v)))
+            (slope_rises K E g Q S X s y h sg s0 e (snd (((fst (snd r)) (X s)) v)))))))
+    (v. (or_left (StandsAt K (fn (t : Scalar) => F (X t)) s)
+        (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s)
+        (agrees_along K E F (fn (y : Vec E) => F (X s)) X s y h (((snd (snd r)) (X s)) v))))
+    (em (V (X s)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# along one curve c with the velocity c' and the speed s, and a primitive l of s
+Schema radius_continued (complete : SupremumLaw K) (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar) (V : Sets (Vec E))
+    (Q S F : Fun K E (fieldNormed K)) (r : IsCappedRadius K E g R V Q S F) (c c' X : Path K E)
+    (s l L : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b)
+    (xc : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (X t =_E c t) (HasSlopeAt K E X t (c' t))))
+    (lc : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (L t = l t) (HasSlopeAt K (fieldNormed K) L t (s t))))
+    (sp : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (0 <= s t) (s t * s t = ((g (c t)) (c' t)) (c' t))))
+    : F (X b) <= F (X a) + (L b - L a) :=
+  (growth_along em K complete R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) L s a b
+    ab
+    (fn (t : Scalar) =>
+      (both (0 <= S (X t)) (S (X t) * S (X t) = Q (X t)) (fst (fst ((fst r) (X t)))) (snd ((fst r) (X t)))))
+    (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+      (both (0 <= s t) (HasSlopeAt K (fieldNormed K) L t (s t)) (fst (((sp t) i) j)) (snd (((lc t) i) j))))
+    (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+      (radius_on_path K E em g R V Q S F r X t (c' t) (snd (((xc t) i) j)) (s t) (fst (((sp t) i) j))
+        (eq_trans Scalar (s t * s t) (((g (c t)) (c' t)) (c' t)) (((g (X t)) (c' t)) (c' t)) (snd (((sp t) i) j))
+          (eq_map (Vec E) Scalar (x. ((g x) (c' t)) (c' t)) (c t) (X t) (eq_sym (Vec E) (X t) (c t) (fst (((xc t) i) j)))))))) ;
+Schema continued_both (F : NormedSpace K) (c c' : Path K F) (a b : Scalar) (ab : a <= b) (C N : Scalar) (C0 : 0 <= C) (N0 : 0 <= N)
+    (h : HasVelocity K F c c' a b C) (sp : SpeedBelow K F c' a b N)
+    : (Forall (t : Scalar) (i : a <= t) (j : t <= b) ->
+        Both ((continuedPath K F c c' a b) t =_F c t) (HasSlopeAt K F (continuedPath K F c c' a b) t (c' t))) :=
+  (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
+    (both ((continuedPath K F c c' a b) t =_F c t) (HasSlopeAt K F (continuedPath K F c c' a b) t (c' t))
+      (continued_at K F c c' a b t i j)
+      (path_continued K F c c' a b ab C C0 h N N0 sp t i j))) ;
+Schema radius_along_curve (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar)
+    (V : Sets (Vec E)) (Q S F : Fun K E (fieldNormed K)) (r : IsCappedRadius K E g R V Q S F) (c c' : Path K E)
+    (s l : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (cu : IsCurve K E W g c c' s a b) (pl : IsPrimitive K s l a b)
+    : F (c b) <= F (c a) + (l b - l a) :=
+  proof
+    obtain (C : Scalar) where x1 by snd (fst cu)
+    obtain (N : Scalar) where x by x1
+    obtain (M : Scalar) where y1 by fst (snd cu)
+    obtain (T : Scalar) where y by y1
+    obtain (D : Scalar) where z by pl
+    let X := continuedPath K E c c' a b
+    let L := continuedPath K (fieldNormed K) l s a b
+    have xc : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (X t =_E c t) (HasSlopeAt K E X t (c' t))) by
+      continued_both em K E E c c' a b ab C N (fst (fst x)) (snd (fst x)) (fst (snd x)) (snd (snd x))
+    have lc : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (L t = l t) (HasSlopeAt K (fieldNormed K) L t (s t))) by
+      continued_both em K E (fieldNormed K) l s a b ab D T (fst z) (snd (fst y)) (snd z) (snd (snd y))
+    show F (c b) <= F (c a) + (l b - l a) by
+      (fle_eq K (F (X b)) (F (c b)) (F (X a) + (L b - L a)) (F (c a) + (l b - l a))
+        (eq_map (Vec E) Scalar (z. F z) (X b) (c b) (fst (((xc b) ab) (fle_refl K b))))
+        (eq_map2 Scalar Scalar Scalar (u. v. u + v) (F (X a)) (F (c a)) (L b - L a) (l b - l a)
+          (eq_map (Vec E) Scalar (z. F z) (X a) (c a) (fst (((xc a) (fle_refl K a)) ab)))
+          (eq_map2 Scalar Scalar Scalar (u. v. u - v) (L b) (l b) (L a) (l a) (fst (((lc b) ab) (fle_refl K b)))
+            (fst (((lc a) (fle_refl K a)) ab))))
+        (radius_continued em K E complete g R V Q S F r c c' X s l L a b ab xc lc (snd (snd cu))))
+  qed ;
+
+# a capped radius grows along each curve at most by the length of the curve
+Schema capped_radius_grows (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar)
+    (V : Sets (Vec E)) (Q S F : Fun K E (fieldNormed K)) (r : IsCappedRadius K E g R V Q S F)
+    : GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F :=
+  (fn (x y : Vec E) (d : Scalar) (h : CurvePiece K E W g x y d) =>
+    (exists_elim
+      (c. h1. (exists_elim
+          (c'. h2. (exists_elim
+              (s. h3. (exists_elim
+                  (a. h4. (exists_elim
+                      (b. q. (exists_elim
+                          (l. f. (fle_eq K (F (c b)) (F y) (F (c a) + (l b - l a)) (F x + d)
+                              (eq_map (Vec E) Scalar (z. F z) (c b) y (snd (fst (snd q))))
+                              (eq_map2 Scalar Scalar Scalar (u. v. u + v) (F (c a)) (F x) (l b - l a) d
+                                (eq_map (Vec E) Scalar (z. F z) (c a) x (fst (fst (snd q))))
+                                (eq_sym Scalar d (l b - l a) (snd f)))
+                              (radius_along_curve em K E complete W g R V Q S F r c c' s l a b (fst (fst q)) (snd (fst q)) (fst f))))
+                          (snd (snd q))))
+                      h4))
+                  h3))
+              h2))
+          h1))
+      h)) ;
+
+End ;
