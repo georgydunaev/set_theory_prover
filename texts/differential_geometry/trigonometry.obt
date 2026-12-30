@@ -100,9 +100,11 @@ Schema side_square (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : 
     (qc : CosineSine K kap cc sc) (u u' w w' r r' : PairOf K (fieldNormed K) F)
     (sAB : IsSide K F q kap cc sc A B u u') (sAC : IsSide K F q kap cb sb' A C w w')
     (sBC : IsSide K F q kap ca sa B C r r')
-    : sa * sa = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) + sb' * sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w) :=
+    : sa * sa = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) +
+      sb' * sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w) :=
   (or_elim (kap = 0) (kap ≠ 0)
-    (sa * sa = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) + sb' * sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w))
+    (sa * sa = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) +
+       sb' * sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w))
     (z. (calc sa * sa
         = sc * sc + sb' * sb' - (sc * sb' * tangentForm K F q kap u w + sc * sb' * tangentForm K F q kap u w)
             by (flat_square K F q sb kap z A B C u w r (snd (fst sAB)) (snd (fst sAC)) (snd (fst sBC)) sc sb'
@@ -110,7 +112,8 @@ Schema side_square (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : 
               (with_one K F q cc sc A u kap B ((snd qc) z) (fst (snd sAB)))
               (with_one K F q cb sb' A w kap C ((snd qb) z) (fst (snd sAC)))
               (with_one K F q ca sa B r kap C ((snd qa) z) (fst (snd sBC))))
-        = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) + sb' * sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w)
+        = (sc * cb - cc * sb' * tangentForm K F q kap u w) * (sc * cb - cc * sb' * tangentForm K F q kap u w) + sb' *
+          sb' * (1 - tangentForm K F q kap u w * tangentForm K F q kap u w)
             by flat_numbers K cc cb sc sb' (tangentForm K F q kap u w) ((snd qc) z) ((snd qb) z)))
     (n. (curved_square K kap ca sa cb sb' cc sc (tangentForm K F q kap u w) (fst qa) (fst qb) (fst qc)
         (cosines_from K F q sb kap A B C mA mB ca sa cb sb' cc sc qa qb qc u u' w w' r r' sAB sAC sBC)
@@ -183,30 +186,21 @@ Schema triangle_turned (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (k
     (A B C : PairOf K (fieldNormed K) F) (ca sa cb sb' cc sc : Scalar) (u u' r r' w' w : PairOf K (fieldNormed K) F)
     (h : IsTriangle K F q kap A B C ca sa cb sb' cc sc u u' r r' w' w)
     : IsTriangle K F q kap B C A cb sb' cc sc ca sa r r' w' w u u' :=
-  (both
-    (Both (OnModel K F q kap B) (Both (OnModel K F q kap C) (OnModel K F q kap A)))
-    (Both
+  proof show (Both (Both (OnModel K F q kap B) (Both (OnModel K F q kap C) (OnModel K F q kap A))) (Both
       (Both (CosineSine K kap cb sb') (Both (CosineSine K kap cc sc) (CosineSine K kap ca sa)))
       (Both (IsSide K F q kap ca sa B C r r')
-        (Both (IsSide K F q kap cb sb' C A w' w) (IsSide K F q kap cc sc A B u u'))))
-    (both (OnModel K F q kap B)
+        (Both (IsSide K F q kap cb sb' C A w' w) (IsSide K F q kap cc sc A B u u')))))
+ by (both (OnModel K F q kap B)
       (Both (OnModel K F q kap C) (OnModel K F q kap A))
       (fst (snd (fst h)))
       (both (OnModel K F q kap C) (OnModel K F q kap A) (snd (snd (fst h))) (fst (fst h))))
-    (both
-      (Both (CosineSine K kap cb sb') (Both (CosineSine K kap cc sc) (CosineSine K kap ca sa)))
-      (Both (IsSide K F q kap ca sa B C r r')
-        (Both (IsSide K F q kap cb sb' C A w' w) (IsSide K F q kap cc sc A B u u')))
-      (both (CosineSine K kap cb sb')
-        (Both (CosineSine K kap cc sc) (CosineSine K kap ca sa))
-        (fst (snd (fst (snd h))))
-        (both (CosineSine K kap cc sc) (CosineSine K kap ca sa) (snd (snd (fst (snd h))))
-          (fst (fst (snd h)))))
-      (both (IsSide K F q kap ca sa B C r r')
-        (Both (IsSide K F q kap cb sb' C A w' w) (IsSide K F q kap cc sc A B u u'))
-        (fst (snd (snd (snd h))))
-        (both (IsSide K F q kap cb sb' C A w' w) (IsSide K F q kap cc sc A B u u') (snd (snd (snd (snd h))))
-          (fst (snd (snd h))))))) ;
+ and (proof show (Both (CosineSine K kap cb sb') (Both (CosineSine K kap cc sc) (CosineSine K kap ca sa)))
+ by (fst (snd (fst (snd h))))
+ and (snd (snd (fst (snd h))))
+ and (fst (fst (snd h))) qed)
+ and (fst (snd (snd (snd h))))
+ and (snd (snd (snd (snd h))))
+ and (fst (snd (snd h))) qed ;
 Schema law_of_cosines (F : NormedSpace K) (q : (Pi (a b : Vec F) -> Scalar)) (sb : SymmetricBilinear K F q)
     (kap : Scalar) (A B C : PairOf K (fieldNormed K) F) (ca sa cb sb' cc sc : Scalar)
     (u u' r r' w' w : PairOf K (fieldNormed K) F) (h : IsTriangle K F q kap A B C ca sa cb sb' cc sc u u' r r' w' w)

@@ -133,7 +133,10 @@ Schema test_end (E : NormedSpace K) (g : (Pi (x v w : Vec E) -> Scalar)) (G : Co
 # Counterexample: c(t) = (t, t^2) on [0, 1]: the variation (t, t^2 + s t (1 - t)) has the slope -1/3 at 0.
 abbrevFm IsCritical (H E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (p : (Pi (r u : Scalar) -> Vec H)) (dt : Vec H) (c : Path K E) (a b : Scalar) :=
-  (Forall (Q : Sets (Vec H)) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 a b) (st : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> C ((p 0) t) =_E c t)) (fx : EndsStay K H E C p 0 a b) (En : Path K (fieldNormed K)) (e : EnergiesOf K H E C D g p dt 0 a b En) ->
+  (Forall (Q : Sets (Vec H)) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E))
+     (pa : IsPatch K H E Q W C D DD) (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 a b)
+     (st : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> C ((p 0) t) =_E c t)) (fx : EndsStay K H E C p 0 a b)
+     (En : Path K (fieldNormed K)) (e : EnergiesOf K H E C D g p dt 0 a b En) ->
     HasSlopeAt K (fieldNormed K) En 0 0) ;
 
 # The relation R between y and e where N(y) holds, and e = 0 where N(y) does not hold. So a function that is given only for y in N becomes a function of
@@ -232,7 +235,14 @@ Schema energy_function (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Fi
           (fn (y e : Scalar) =>
             IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e)
           (snd x)
-          (fn (y e e' : Scalar) (q : ((fn (y e : Scalar) => IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y) e) (q' : ((fn (y e : Scalar) => IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y) e') =>
+          (fn (y e e' : Scalar)
+             (q :
+                ((fn (y e : Scalar) =>
+                    IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y) e)
+             (q' :
+                ((fn (y e : Scalar) =>
+                    IsEnergy K E g (fn (t : Scalar) => C ((p y) t)) (fn (t : Scalar) => (D ((p y) t)) dt) a b e) y)
+                e') =>
             (fdouble_cancel K e' e
               (integral_unique em K complete
                 (fn (t : Scalar) => ((g (C ((p y) t))) ((D ((p y) t)) dt)) ((D ((p y) t)) dt))
@@ -260,8 +270,11 @@ Schema pushed_pairing (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLi
     (pa : IsPatch K H E (pushedSet K H E sigma tau T W c psi w) W (pushedCurve K H E sigma tau c psi w) D DD)
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (t : Scalar)
     (i : T t)
-    : ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt) = psi t * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t) :=
-  calc ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt)
+    : ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds))
+      (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt) = psi t * ((g (c t)) w)
+      ((accelerationOf K E G c c1 c2) t) :=
+  calc ((g ((pushedCurve K H E sigma tau c psi w) ((p 0) t))) ((D ((p 0) t)) ds))
+    (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt)
     = ((g (c t)) (psi t \Scaling_E w)) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt)
         by (eq_map2 (Vec E) (Vec E) Scalar
           (x. y. ((g x) y) (ambientSecond K H E G (pushedCurve K H E sigma tau c psi w) D DD ((p 0) t) dt dt))
@@ -295,7 +308,22 @@ Schema neg_zero_is (x : Scalar) (h : -x = 0) : x = 0 :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (T : (Sets (rel (ring K)))) (W : (Sets (el (vecs E)))) (c : (Path K E)) (c1 : (MapField K (fieldNormed K) (fieldNormed K) E)) (c2 : (Pi (x : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (Fun K (fieldNormed K) E)))) (pa0 : (IsPatch K (fieldNormed K) E T W c c1 c2)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (hG : (IsConnectionMap K E W G)) (H : (NormedSpace K)) (hH : (FiniteLike K H)) (p : (Pi (r : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (el (vecs H))))) (ds : (el (vecs H))) (dt : (el (vecs H))) (gr : (IsGrid K H p ds dt)) (sigma : (Fun K H (fieldNormed K))) (tau : (Fun K H (fieldNormed K))) (r : (ReadsGrid K H p sigma tau)) (w : (el (vecs E))) (a : (rel (ring K))) (b : (rel (ring K))) (ins : (Forall (t : (rel (ring K))) -> (Forall (i : (fle K a t)) -> (Forall (j : (fle K t b)) -> (T t))))) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (pa : (IsPatch K H E (pushedSet K H E sigma tau T W c (testFunction K E g G c c1 c2 w a b) w) W (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (E : (NormedSpace K))
+  (hE : (FiniteLike K E)) (T : (Sets (rel (ring K)))) (W : (Sets (el (vecs E)))) (c : (Path K E))
+  (c1 : (MapField K (fieldNormed K) (fieldNormed K) E))
+  (c2 : (Pi (x : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (Fun K (fieldNormed K) E))))
+  (pa0 : (IsPatch K (fieldNormed K) E T W c c1 c2))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) (hG : (IsConnectionMap K E W G)) (H : (NormedSpace K))
+  (hH : (FiniteLike K H)) (p : (Pi (r : (rel (ring K))) -> (Pi (u : (rel (ring K))) -> (el (vecs H)))))
+  (ds : (el (vecs H))) (dt : (el (vecs H))) (gr : (IsGrid K H p ds dt)) (sigma : (Fun K H (fieldNormed K)))
+  (tau : (Fun K H (fieldNormed K))) (r : (ReadsGrid K H p sigma tau)) (w : (el (vecs E))) (a : (rel (ring K)))
+  (b : (rel (ring K)))
+  (ins : (Forall (t : (rel (ring K))) -> (Forall (i : (fle K a t)) -> (Forall (j : (fle K t b)) -> (T t)))))
+  (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E))))
+  (pa :
+     (IsPatch K H E (pushedSet K H E sigma tau T W c (testFunction K E g G c c1 c2 w a b) w) W
+        (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD)) ;
 open normed_signs K ;
 
 Schema pushed_segment
@@ -315,19 +343,25 @@ Schema pushed_stays
     (d. (Both (0 < d)
         (Forall (y : Scalar) (n : |y - 0| < d) ->
           (Both
-            ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
-            ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))))))
+            ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E
+               (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
+            ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E
+               (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))))))
     1
     (both (0 < 1)
       (Forall (y : Scalar) (n : |y - 0| < 1) ->
         (Both
-          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
-          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))))
+          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E
+             (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
+          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E
+             (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))))
       (fzero_lt_one K)
       (fn (y : Scalar) (n : |y - 0| < 1) =>
         (both
-          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
-          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))
+          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a) =_E
+             (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) a))
+          ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) b) =_E
+             (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) b))
           (calc (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p y) a)
             =_E c a
                 by (pushed_at_zero K H E p sigma tau r c (testFunction K E g G c c1 c2 w a b) w y a
@@ -369,8 +403,17 @@ Schema pushed_fixed (ab : a <= b) : FixedAtEnds K H E D p ds 0 a b :=
       =_E 0 \Scaling_E w                                       by test_end K E g G c c1 c2 w a b in Scalar
       =_E 0_E                                                  by zero_scaled K E w)) ;
 Schema pushed_square (t : Scalar) (i : T t)
-    : (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) t = (bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)) :=
-  calc (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) t
+    :
+      (fn (t : Scalar) =>
+         ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds))
+           (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD
+              ((p 0) t) dt dt)) t = (bump K a b) t *
+      (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)) :=
+  calc
+    (fn (t : Scalar) =>
+       ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds))
+         (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t)
+            dt dt)) t
     = (testFunction K E g G c c1 c2 w a b) t * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)
         by (pushed_pairing em K H E hH hE T W c c1 c2 pa0 p ds dt gr sigma tau r
           (testFunction K E g G c c1 c2 w a b)
@@ -386,7 +429,11 @@ Schema pushed_square (t : Scalar) (i : T t)
     = (bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
         by square_form K ((bump K a b) t) (((g (c t)) w) ((accelerationOf K E G c c1 c2) t)) ;
 Schema pushed_tame (ab : a <= b)
-    : IsTameFunction K (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) a b :=
+    : IsTameFunction K
+      (fn (t : Scalar) =>
+         ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds))
+           (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD
+              ((p 0) t) dt dt)) a b :=
   (smooth_tame_at em K complete H p ds dt gr
     (pushedSet K H E sigma tau T W c (testFunction K E g G c c1 c2 w a b) w)
     (fst (fst pa))
@@ -438,7 +485,13 @@ Schema pushed_tame (ab : a <= b)
 Schema tested_zero
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (ab : a < b) (cr : IsCritical K H E W g p dt c a b)
-    : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) t = 0) :=
+    :
+      (Forall (t : Scalar) (i : a <= t) (j : t <= b) ->
+         (fn (t : Scalar) =>
+            ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t)))
+               ((D ((p 0) t)) ds))
+              (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD
+                 ((p 0) t) dt dt)) t = 0) :=
   (exists_elim
     (En. e. (exists_elim
         (I. q. (integral_zero em K complete
@@ -463,11 +516,19 @@ Schema tested_zero
             (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
               (fle_eq K 0 0
                 ((bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)))
-                ((fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt))
+                ((fn (t : Scalar) =>
+                    ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t)))
+                       ((D ((p 0) t)) ds))
+                      (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D
+                         DD ((p 0) t) dt dt))
                   t)
                 (refl 0)
                 (eq_sym Scalar
-                  ((fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt))
+                  ((fn (t : Scalar) =>
+                      ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t)))
+                         ((D ((p 0) t)) ds))
+                        (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w)
+                           D DD ((p 0) t) dt dt))
                     t)
                   ((bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t)))
                   (pushed_square em K complete E hE T W c c1 c2 pa0 g G lc hG H hH p ds dt gr sigma tau r w
@@ -638,7 +699,12 @@ Schema tested_direction (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fin
               (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
               (fpos_ne_zero K ((bump K a b) t) (bump_pos K a b t i j))
               (calc (bump K a b) t * (((g (c t)) w) ((accelerationOf K E G c c1 c2) t) * ((g (c t)) w) ((accelerationOf K E G c c1 c2) t))
-                = (fn (t : Scalar) => ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t))) ((D ((p 0) t)) ds)) (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D DD ((p 0) t) dt dt)) t
+                =
+                  (fn (t : Scalar) =>
+                     ((g ((pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) ((p 0) t)))
+                        ((D ((p 0) t)) ds))
+                       (ambientSecond K H E G (pushedCurve K H E sigma tau c (testFunction K E g G c c1 c2 w a b) w) D
+                          DD ((p 0) t) dt dt)) t
                     by sym (pushed_square em K complete E hE T W c c1 c2 pa0 g G lc hG H hH p ds dt gr sigma tau r
                       w
                       a
@@ -681,7 +747,15 @@ Schema no_acceleration (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fini
     (uk : UniqueChoice Scalar Scalar) (a b : Scalar) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t))
     (ab : a < b) (cr : IsCritical K H E W g p dt c a b) (t : Scalar) (i : a < t) (j : t < b)
     : (accelerationOf K E G c c1 c2) t =_E 0_E :=
-  ((fn (m : W (c t)) => (((((snd (snd (fst lc))) (c t)) m) ((accelerationOf K E G c c1 c2) t)) 0_E) (fn (w : Vec E) => (calc ((g (c t)) ((accelerationOf K E G c c1 c2) t)) w = ((g (c t)) w) ((accelerationOf K E G c c1 c2) t) by ((((fst (snd (fst lc))) (c t)) m) ((accelerationOf K E G c c1 c2) t)) w = 0 by tested_direction em K complete E hE T W c c1 c2 pa0 g G lc hG H hH p ds dt gr sigma tau r uc uk a b ins ab cr w t i j = ((g (c t)) 0_E) w by sym product_zero_left K E W g G lc (c t) m 0_E w (refl 0_E))))
+  ((fn (m : W (c t)) =>
+      (((((snd (snd (fst lc))) (c t)) m) ((accelerationOf K E G c c1 c2) t)) 0_E)
+        (fn (w : Vec E) =>
+           (calc ((g (c t)) ((accelerationOf K E G c c1 c2) t)) w
+              = ((g (c t)) w) ((accelerationOf K E G c c1 c2) t) by
+                ((((fst (snd (fst lc))) (c t)) m) ((accelerationOf K E G c c1 c2) t)) w
+              = 0 by tested_direction em K complete E hE T W c c1 c2 pa0 g G lc hG H hH p ds dt gr sigma tau r uc uk a
+                b ins ab cr w t i j
+              = ((g (c t)) 0_E) w by sym product_zero_left K E W g G lc (c t) m 0_E w (refl 0_E))))
     (((fst (snd pa0)) t) (((ins t) (fst i)) (fst j)))) ;
 
 End ;
@@ -700,21 +774,16 @@ Schema geodesic_if_critical (complete : SupremumLaw K) (E : NormedSpace K) (hE :
     (ab : a < b) (cr : IsCritical K H E W g p dt c a b)
     : IsGeodesic K E W (acceleration K E G) c (fn (t : Scalar) => (c1 t) 1) a b :=
   (fn (t : Scalar) (i : a < t) (j : t < b) =>
-    (both (W (c t))
-      (Both
+    (proof show (Both (W (c t)) (Both
         (HasSlopeAt K E c t ((fn (t : Scalar) => (c1 t) 1) t))
         (HasSlopeAt K E (fn (t : Scalar) => (c1 t) 1) t
-          ((acceleration K E G) (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t)))))
-      (((fst (snd pa0)) t) (((ins t) (fst i)) (fst j)))
-      (both
-        (HasSlopeAt K E c t ((fn (t : Scalar) => (c1 t) 1) t))
-        (HasSlopeAt K E (fn (t : Scalar) => (c1 t) 1) t
-          ((acceleration K E G) (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t))))
-        (patch_slope K (fieldNormed K) E T W c c1 c2 pa0 (fn (t : Scalar) => t) t
+          ((acceleration K E G) (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t))))))
+ by (((fst (snd pa0)) t) (((ins t) (fst i)) (fst j)))
+ and (patch_slope K (fieldNormed K) E T W c c1 c2 pa0 (fn (t : Scalar) => t) t
           (((ins t) (fst i)) (fst j))
           1
           (own_slope K t))
-        (slope_value K E (fn (t : Scalar) => (c1 t) 1) t (((c2 t) 1) 1)
+ and (slope_value K E (fn (t : Scalar) => (c1 t) 1) t (((c2 t) 1) 1)
           ((acceleration K E G) (vpair K E E (c t) ((fn (t : Scalar) => (c1 t) 1) t)))
           (patch_field_slope K (fieldNormed K) E T W c c1 c2 pa0 (fn (t : Scalar) => t) t
             (((ins t) (fst i)) (fst j))
@@ -733,7 +802,7 @@ Schema geodesic_if_critical (complete : SupremumLaw K) (E : NormedSpace K) (hE :
               cr
               t
               i
-              j)))))) ;
+              j))) qed)) ;
 
 End ;
 
@@ -742,7 +811,9 @@ open normed_signs K ;
 
 # ---- the pairs (s, t) ----
 Schema pairs_read
-    : ReadsGrid K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (firstMap K (fieldNormed K) (fieldNormed K)) (secondMap K (fieldNormed K) (fieldNormed K)) :=
+    : ReadsGrid K (normedProduct K (fieldNormed K) (fieldNormed K))
+      (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (firstMap K (fieldNormed K) (fieldNormed K))
+      (secondMap K (fieldNormed K) (fieldNormed K)) :=
   (both
     (Both
       (BoundedLinear K
@@ -788,7 +859,9 @@ Schema critical_is_geodesic (complete : SupremumLaw K) (E : NormedSpace K) (hE :
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (a b : Scalar) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t))
     (ab : a < b)
-    (cr : IsCritical K (normedProduct K (fieldNormed K) (fieldNormed K)) E W g (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) 0 1) c a b)
+    (cr : IsCritical K (normedProduct K (fieldNormed K) (fieldNormed K)) E W g
+       (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u)
+       (vpair K (fieldNormed K) (fieldNormed K) 0 1) c a b)
     : IsGeodesic K E W (acceleration K E G) c (fn (t : Scalar) => (c1 t) 1) a b :=
   (geodesic_if_critical em K complete E hE T W c c1 c2 pa0 g G lc hG
     (normedProduct K (fieldNormed K) (fieldNormed K))

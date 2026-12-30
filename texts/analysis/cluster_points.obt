@@ -67,7 +67,9 @@ Schema member_below (S : (Pi (e : Scalar) (x : Scalar) -> prop)) (x : Scalar) (h
             (exists_intro (e. Both (0 < e) (Forall (y : Scalar) (h : (S e) y) -> x + d <= y)) e
               (both (0 < e) (Forall (y : Scalar) (h : (S e) y) -> x + d <= y) e0
                 (fn (y : Scalar) (k : (S e) y) =>
-                  (fle_of_not_lt K (x + d) y (fn (l : y < x + d) => (n (exists_intro (y. Both ((S e) y) (y < x + d)) y (both ((S e) y) (y < x + d) k l)))))))))))) 
+                  (fle_of_not_lt K (x + d) y
+                     (fn (l : y < x + d) =>
+                        (n (exists_intro (y. Both ((S e) y) (y < x + d)) y (both ((S e) y) (y < x + d) k l))))))))))))
     (em (Exists (y : Scalar) * Both ((S e) y) (y < x + d)))) ;
 Schema between_ends (x y t d : Scalar) (l : x - d < t) (m : t <= y) (n : y < x + d) : |y - x| < d :=
   (fabs_lt K (y - x) d
@@ -119,34 +121,40 @@ abbrevTerm secondPlaces (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : PairOf 
   (fn (e : Scalar) (y : Vec F) => (Exists (z : PairOf K E F) * Both (Both ((S e) z) (|fst z -_E x|_E < e)) (snd z =_F y))) ;
 Schema first_places_bounded (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : PairOf K E F) -> prop)) (r : Scalar)
     (b : IsBoundedFamily K (normedProduct K E F) S r) : IsBoundedFamily K E (firstPlaces em K E F S) r :=
-  (both (Forall (e d : Scalar) (l : e <= d) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) -> ((firstPlaces em K E F S) d) x)
-    (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vec E) * ((firstPlaces em K E F S) e) x))
-      (Forall (e : Scalar) (e0 : 0 < e) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) -> |x|_E <= r))
-    (fn (e d : Scalar) (l : e <= d) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) =>
+  proof
+    show
+      (Both
+         (Forall (e d : Scalar) (l : e <= d) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) ->
+            ((firstPlaces em K E F S) d) x)
+         (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vec E) * ((firstPlaces em K E F S) e) x))
+      (Forall (e : Scalar) (e0 : 0 < e) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) -> |x|_E <= r)))
+ by (fn (e d : Scalar) (l : e <= d) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) =>
       (exists_elim
         (z. k. (exists_intro (z. Both ((S d) z) (fst z =_E x)) z
             (both ((S d) z) (fst z =_E x) (((((fst b) e) d) l) z (fst k)) (snd k))))
         h))
-    (both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vec E) * ((firstPlaces em K E F S) e) x))
-      (Forall (e : Scalar) (e0 : 0 < e) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) -> |x|_E <= r)
-      (fn (e : Scalar) (e0 : 0 < e) =>
+ and (fn (e : Scalar) (e0 : 0 < e) =>
         (exists_elim
           (z. k. (exists_intro (x. ((firstPlaces em K E F S) e) x) (fst z)
               (exists_intro (w. Both ((S e) w) (fst w =_E fst z)) z (both ((S e) z) (fst z =_E fst z) k (refl (fst z))))))
           (((fst (snd b)) e) e0)))
-      (fn (e : Scalar) (e0 : 0 < e) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) =>
+ and (fn (e : Scalar) (e0 : 0 < e) (x : Vec E) (h : ((firstPlaces em K E F S) e) x) =>
         (exists_elim
           (z. k. (transport (Vec E) (x. |x|_E <= r) (fst z) x (snd k)
               (fle_trans K (|fst z|_E) (|fst z|_E + |snd z|_F) r (fle_add_nonneg K (|fst z|_E) (|snd z|_F) (norm_nonneg K F (snd z)))
                 ((((snd (snd b)) e) e0) z (fst k)))))
-          h)))) ;
+          h)) qed ;
 Schema second_places_bounded (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : PairOf K E F) -> prop)) (r : Scalar)
     (b : IsBoundedFamily K (normedProduct K E F) S r) (x : Vec E) (c : ClustersAt K E (firstPlaces em K E F S) x)
     : IsBoundedFamily K F (secondPlaces em K E F S x) r :=
-  (both (Forall (e d : Scalar) (l : e <= d) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) -> ((secondPlaces em K E F S x) d) y)
-    (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec F) * ((secondPlaces em K E F S x) e) y))
-      (Forall (e : Scalar) (e0 : 0 < e) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) -> |y|_F <= r))
-    (fn (e d : Scalar) (l : e <= d) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) =>
+  proof
+    show
+      (Both
+         (Forall (e d : Scalar) (l : e <= d) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) ->
+            ((secondPlaces em K E F S x) d) y)
+         (Both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec F) * ((secondPlaces em K E F S x) e) y))
+      (Forall (e : Scalar) (e0 : 0 < e) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) -> |y|_F <= r)))
+ by (fn (e d : Scalar) (l : e <= d) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) =>
       (exists_elim
         (z. k. (exists_intro (z. Both (Both ((S d) z) (|fst z -_E x|_E < d)) (snd z =_F y)) z
             (both (Both ((S d) z) (|fst z -_E x|_E < d)) (snd z =_F y)
@@ -154,9 +162,7 @@ Schema second_places_bounded (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : Pa
                 (flt_le_trans K (|fst z -_E x|_E) e d (snd (fst k)) l))
               (snd k))))
         h))
-    (both (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec F) * ((secondPlaces em K E F S x) e) y))
-      (Forall (e : Scalar) (e0 : 0 < e) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) -> |y|_F <= r)
-      (fn (e : Scalar) (e0 : 0 < e) =>
+ and (fn (e : Scalar) (e0 : 0 < e) =>
         (exists_elim
           (t. u. (exists_elim
               (z. k. (exists_intro (y. ((secondPlaces em K E F S x) e) y) (snd z)
@@ -167,14 +173,14 @@ Schema second_places_bounded (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : Pa
                       (refl (snd z))))))
               (fst u)))
           ((((c e) e0) e) e0)))
-      (fn (e : Scalar) (e0 : 0 < e) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) =>
+ and (fn (e : Scalar) (e0 : 0 < e) (y : Vec F) (h : ((secondPlaces em K E F S x) e) y) =>
         (exists_elim
           (z. k. (transport (Vec F) (y. |y|_F <= r) (snd z) y (snd k)
               (fle_trans K (|snd z|_F) (|fst z|_E + |snd z|_F) r
                 (fle_eq K (|snd z|_F) (|snd z|_F) (|snd z|_F + |fst z|_E) (|fst z|_E + |snd z|_F) (refl (|snd z|_F))
                   (gcomm Group (|snd z|_F) (|fst z|_E)) (fle_add_nonneg K (|snd z|_F) (|fst z|_E) (norm_nonneg K E (fst z))))
                 ((((snd (snd b)) e) e0) z (fst (fst k))))))
-          h)))) ;
+          h)) qed ;
 Schema places_cluster (E F : NormedSpace K) (S : (Pi (e : Scalar) (z : PairOf K E F) -> prop)) (r : Scalar)
     (b : IsBoundedFamily K (normedProduct K E F) S r) (x : Vec E) (y : Vec F) (c : ClustersAt K F (secondPlaces em K E F S x) y)
     : ClustersAt K (normedProduct K E F) S (vpair K E F x y) :=

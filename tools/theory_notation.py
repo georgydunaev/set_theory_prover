@@ -299,7 +299,10 @@ def in_steps(steps, scope):
     (word, *step), rest = steps[0], steps[1:]
     if word == "show":
         a = expand(step[0], scope)
-        return stated("this", a, reason(a, *step[1], scope), ("atom", "this"))
+        shown_by = reason(a, *step[1], scope)
+        # [WHY] both names the two parts that it proves, so the statement is not written again: comparing it a second time can take
+        # all steps that the type checker allows for a theorem.
+        return shown_by if shown_by[1][0] == ("atom", "both") and len(step[1][1]) > 1 else stated("this", a, shown_by, ("atom", "this"))
     if word == "take":
         x, a = step[0], expand(step[1], scope)
         return ("bind", "fn", x, a, "=>", in_steps(rest, scope.binding(x, of=a)))

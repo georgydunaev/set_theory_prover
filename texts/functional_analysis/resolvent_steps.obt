@@ -290,7 +290,8 @@ Schema steps_split (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : Is
     have small : |(J (h + k)) (P z)|_E <= |z|_E by
       calc |(J (h + k)) (P z)|_E
         <= |(J k) z|_E
-            by bound_through K E (J (h + k)) (J h) (steps_bounded K E (x. y. G x y) J s (h + k) r0) (steps_bounded K E (x. y. G x y) J s h h0) ((J k) z)
+            by bound_through K E (J (h + k)) (J h) (steps_bounded K E (x. y. G x y) J s (h + k) r0)
+              (steps_bounded K E (x. y. G x y) J s h h0) ((J k) z)
         <= 1 * |z|_E    by (steps_bounded K E (x. y. G x y) J s k k0) z
         = |z|_E         by rone_left Ring (|z|_E)
     show |(J (h + k)) x -_E P x|_E <= h * k * (1 * |z|_E) by
@@ -327,19 +328,14 @@ Schema half_time (t : Scalar) (t0 : 0 <= t) : 0 <= half * t := fmul_nonneg K hal
 
 Schema steps_good (G(x : Vec E)(y : Vec E) : prop) (J : TimeFamily K E) (s : IsStepFamily K E (x. y. G x y) J)
     : IsGoodFamily K E (x. y. G x y) J :=
-  (both
-    (Forall (t : Scalar) (t0 : 0 <= t) -> Both (IsLinear K E E (J t)) (BoundedBy K E E (J t) 1))
-    (Both
+  proof show (Both (Forall (t : Scalar) (t0 : 0 <= t) -> Both (IsLinear K E E (J t)) (BoundedBy K E E (J t) 1)) (Both
       (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) -> (J s) ((J t) w) =_E (J t) ((J s) w))
-      (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((J t) x) ((J t) y)))
-    (fn (t : Scalar) (t0 : 0 <= t) =>
+      (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((J t) x) ((J t) y))))
+ by (fn (t : Scalar) (t0 : 0 <= t) =>
       both (IsLinear K E E (J t)) (BoundedBy K E E (J t) 1) (steps_linear K E (x. y. G x y) J s t t0)
         (steps_bounded K E (x. y. G x y) J s t t0))
-    (both
-      (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) -> (J s) ((J t) w) =_E (J t) ((J s) w))
-      (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((J t) x) ((J t) y))
-      (fn (r t : Scalar) (r0 : 0 <= r) (t0 : 0 <= t) (w : Vec E) => steps_commute K E (x. y. G x y) J s r t r0 t0 w)
-      (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) => step_keeps_graph K E (x. y. G x y) J s t t0 x y g))) ;
+ and (fn (r t : Scalar) (r0 : 0 <= r) (t0 : 0 <= t) (w : Vec E) => steps_commute K E (x. y. G x y) J s r t r0 t0 w)
+ and (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) => step_keeps_graph K E (x. y. G x y) J s t t0 x y g) qed ;
 
 Schema bounded_twice (L M : Fun K E E) (b : BoundedBy K E E L 1) (b' : BoundedBy K E E M 1)
     : BoundedBy K E E (fn (x : Vec E) => L (M x)) 1 :=
@@ -357,31 +353,24 @@ Schema pairs_commute (A B : Fun K E E) (c : (Forall (w : Vec E) -> A (B w) =_E B
 
 Schema doubled_good (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : IsGoodFamily K E (x. y. G x y) S)
     : IsGoodFamily K E (x. y. G x y) (doubled K E S) :=
-  (both
-    (Forall (t : Scalar) (t0 : 0 <= t) ->
-      Both (IsLinear K E E ((doubled K E S) t)) (BoundedBy K E E ((doubled K E S) t) 1))
-    (Both
+  proof show (Both (Forall (t : Scalar) (t0 : 0 <= t) ->
+      Both (IsLinear K E E ((doubled K E S) t)) (BoundedBy K E E ((doubled K E S) t) 1)) (Both
       (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) ->
         ((doubled K E S) s) (((doubled K E S) t) w) =_E ((doubled K E S) t) (((doubled K E S) s) w))
       (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) ->
-        G (((doubled K E S) t) x) (((doubled K E S) t) y)))
-    (fn (t : Scalar) (t0 : 0 <= t) =>
+        G (((doubled K E S) t) x) (((doubled K E S) t) y))))
+ by (fn (t : Scalar) (t0 : 0 <= t) =>
       ((fn (k : Both (IsLinear K E E (S (half * t))) (BoundedBy K E E (S (half * t)) 1)) =>
         both (IsLinear K E E ((doubled K E S) t)) (BoundedBy K E E ((doubled K E S) t) 1)
           (linear_compose K E E E (S (half * t)) (S (half * t)) (fst k) (fst k))
           (bounded_twice K E (S (half * t)) (S (half * t)) (snd k) (snd k)))
         (((fst g) (half * t)) (half_time K E t t0))))
-    (both
-      (Forall (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) ->
-        ((doubled K E S) s) (((doubled K E S) t) w) =_E ((doubled K E S) t) (((doubled K E S) s) w))
-      (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) ->
-        G (((doubled K E S) t) x) (((doubled K E S) t) y))
-      (fn (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) =>
+ and (fn (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (w : Vec E) =>
         pairs_commute K E (S (half * s)) (S (half * t))
           ((fst (snd g)) (half * s) (half * t) (half_time K E s s0) (half_time K E t t0)) w)
-      (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (i : G x y) =>
+ and (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (i : G x y) =>
         (snd (snd g)) (half * t) (half_time K E t t0) ((S (half * t)) x) ((S (half * t)) y)
-          ((snd (snd g)) (half * t) (half_time K E t t0) x y i)))) ;
+          ((snd (snd g)) (half * t) (half_time K E t t0) x y i)) qed ;
 
 Schema split_numbers (s t c : Scalar)
     : 1 * (half * s * (half * t) * c) + half * s * (half * t) * c = half * (s * t * c) :=
@@ -441,7 +430,10 @@ Schema doubled_split (G(x : Vec E)(y : Vec E) : prop) (S : TimeFamily K E) (g : 
         = half * (s * t * (e * |z|_E))   by split_numbers K E s t (e * |z|_E)
         = s * t * (half * e * |z|_E)     by algebra
     show IsNear K E (s * t * (half * e * |z|_E)) (((doubled K E S) (s + t)) x) (((doubled K E S) s) (((doubled K E S) t) x)) by
-      transport Scalar (r. IsNear K E (s * t * (half * e * |z|_E)) ((S r) ((S r) x)) ((S (half * s)) ((S (half * s)) ((S (half * t)) ((S (half * t)) x)))))
+      transport Scalar
+        (r.
+           IsNear K E (s * t * (half * e * |z|_E)) ((S r) ((S r) x))
+             ((S (half * s)) ((S (half * s)) ((S (half * t)) ((S (half * t)) x)))))
         (half * s + half * t) (half * (s + t)) (calc half * s + half * t = half * (s + t) by algebra)
         (transport Scalar (r. IsNear K E r ((S (half * s + half * t)) ((S (half * s + half * t)) x))
             ((S (half * s)) ((S (half * s)) ((S (half * t)) ((S (half * t)) x)))))

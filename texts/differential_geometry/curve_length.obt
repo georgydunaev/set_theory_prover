@@ -233,35 +233,26 @@ Schema moves_backwards (E : NormedSpace K) (W : Sets (Vec E)) (c c' : Path K E) 
                       (HasVelocity K E (reversed K E c) (backwards K E c') (-b) (-a) (C + N))
                       (SpeedBelow K E (backwards K E c') (-b) (-a) N'))))
                 N
-                (both (Both (0 <= C + N) (0 <= N))
-                  (Both
+                (proof show (Both (Both (0 <= C + N) (0 <= N)) (Both
                     (HasVelocity K E (reversed K E c) (backwards K E c') (-b) (-a) (C + N))
-                    (SpeedBelow K E (backwards K E c') (-b) (-a) N))
-                  (both (0 <= C + N) (0 <= N) (fadd_nonneg K C N (fst (fst x)) (snd (fst x))) (snd (fst x)))
-                  (both
-                    (HasVelocity K E (reversed K E c) (backwards K E c') (-b) (-a) (C + N))
-                    (SpeedBelow K E (backwards K E c') (-b) (-a) N)
-                    (backwards_velocity K E c c' a b C N (fst (snd x)) (snd (snd x)) (-b) (-a)
+                    (SpeedBelow K E (backwards K E c') (-b) (-a) N)))
+ by (both (0 <= C + N) (0 <= N) (fadd_nonneg K C N (fst (fst x)) (snd (fst x))) (snd (fst x)))
+ and (backwards_velocity K E c c' a b C N (fst (snd x)) (snd (snd x)) (-b) (-a)
                       (double_negative K a)
                       (double_negative K b))
-                    (backwards_speed K E c' a b N (snd (snd x)) (-b) (-a) (double_negative K a) (double_negative K b)))))))
+ and (backwards_speed K E c' a b N (snd (snd x)) (-b) (-a) (double_negative K a) (double_negative K b)) qed))))
           x1))
       (snd h))) ;
 Schema curve_backwards (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (m : IsMetric K E W g) (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar)
     (h : IsCurve K E W g c c' s a b)
     : IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a) :=
-  (both
-    (CurveMoves K E W (reversed K E c) (backwards K E c') (-b) (-a))
-    (Both
+  proof show (Both (CurveMoves K E W (reversed K E c) (backwards K E c') (-b) (-a)) (Both
       (IsTameFunction K (fn (u : Scalar) => s (-u)) (-b) (-a))
-      (IsSpeed K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a)))
-    (moves_backwards K E W c c' a b (fst h))
-    (both
-      (IsTameFunction K (fn (u : Scalar) => s (-u)) (-b) (-a))
-      (IsSpeed K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a))
-      (tame_backwards K s a b (fst (snd h)))
-      (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
+      (IsSpeed K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a))))
+ by (moves_backwards K E W c c' a b (fst h))
+ and (tame_backwards K s a b (fst (snd h)))
+ and (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
         (both (0 <= (fn (u : Scalar) => s (-u)) u)
           ((fn (u : Scalar) => s (-u)) u * (fn (u : Scalar) => s (-u)) u = ((g ((reversed K E c) u)) ((backwards K E c') u)) ((backwards K E c') u))
           (fst
@@ -276,7 +267,7 @@ Schema curve_backwards (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
                 by (metric_of_negative K E W g m (c (-u))
                   ((((fst (fst h)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
                     (flip_last K b (-b) (double_negative K b) u i))
-                  (c' (-u)))))))) ;
+                  (c' (-u)))))) qed ;
 
 # ---- the distance ----
 # Some curve in W leads from x to y and has the length l.
@@ -327,29 +318,24 @@ Schema piece_reversed (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : V
     (h : Both (Both (a <= b) (IsCurve K E W g c c' s a b)) (Both (Both (c a =_E x) (c b =_E y)) (IsLength K s a b l)))
     : CurvePiece K E W g y x l :=
   (piece_of K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a) y x l
-    (both
-      (Both (-b <= -a)
-        (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a)))
-      (Both
+    (proof show (Both (Both (-b <= -a)
+        (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a))) (Both
         (Both ((reversed K E c) (-b) =_E y) ((reversed K E c) (-a) =_E x))
-        (IsLength K (fn (u : Scalar) => s (-u)) (-b) (-a) l))
-      (both (-b <= -a)
+        (IsLength K (fn (u : Scalar) => s (-u)) (-b) (-a) l)))
+ by (both (-b <= -a)
         (IsCurve K E W g (reversed K E c) (backwards K E c') (fn (u : Scalar) => s (-u)) (-b) (-a))
         (fle_neg K a b (fst (fst h)))
         (curve_backwards K E W g m c c' s a b (snd (fst h))))
-      (both
-        (Both ((reversed K E c) (-b) =_E y) ((reversed K E c) (-a) =_E x))
-        (IsLength K (fn (u : Scalar) => s (-u)) (-b) (-a) l)
-        (both ((reversed K E c) (-b) =_E y) ((reversed K E c) (-a) =_E x)
+ and (both ((reversed K E c) (-b) =_E y) ((reversed K E c) (-a) =_E x)
           (calc (reversed K E c) (-b)
             =_E c b  by eq_map Scalar (Vec E) (z. c z) (-(-b)) b (double_negative K b)
             =_E y    by snd (fst (snd h)))
           (calc (reversed K E c) (-a)
             =_E c a  by eq_map Scalar (Vec E) (z. c z) (-(-a)) a (double_negative K a)
             =_E x    by fst (fst (snd h))))
-        (exists_elim
+ and (exists_elim
           (M. x1. exists_elim (N. x. integral_backwards K s a b N (snd (fst x)) (snd (snd x)) l (snd (snd h))) x1)
-          (fst (snd (snd (fst h)))))))) ;
+          (fst (snd (snd (fst h))))) qed)) ;
 
 End ;
 

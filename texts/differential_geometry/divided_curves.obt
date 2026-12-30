@@ -67,7 +67,12 @@ Schema value_between (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a 
     (sp : SpeedBelow K (fieldNormed K) f a b M) (y : Scalar) (l : f a <= y) (m : y <= f b)
     : (Exists (t : Scalar) * Both (Both (a <= t) (t <= b)) (f t = y)) :=
   (exists_elim
-    (x. h. ((fn (ax : a <= x) (xb : x <= b) => exists_intro (t. Both (Both (a <= t) (t <= b)) (f t = y)) x (both (Both (a <= x) (x <= b)) (f x = y) (both (a <= x) (x <= b) ax xb) (fle_antisym K (f x) y (supremum_low em K f a b M M0 sp y x h xb) (supremum_high em K f a b M M0 sp y x h ax xb m))))
+    (x. h.
+       ((fn (ax : a <= x) (xb : x <= b) =>
+           exists_intro (t. Both (Both (a <= t) (t <= b)) (f t = y)) x
+             (both (Both (a <= x) (x <= b)) (f x = y) (both (a <= x) (x <= b) ax xb)
+                (fle_antisym K (f x) y (supremum_low em K f a b M M0 sp y x h xb)
+                   (supremum_high em K f a b M M0 sp y x h ax xb m))))
         (((fst h) a) (both (Both (a <= a) (a <= b)) (f a <= y) (both (a <= a) (a <= b) (fle_refl K a) ab) l))
         (((snd h) b) (fn (t : Scalar) (k : BelowValue em K f a b y t) => snd (fst k)))))
     (((complete (fn (t : Scalar) => BelowValue em K f a b y t))
@@ -121,11 +126,21 @@ Schema chain_divided (d : IsDivisible K V Q Q) : IsDivisible K V Q (fn (x y : V)
              (Forall (c : Scalar) (c0 : 0 <= c) (cl : c <= 0) -> CutAt K V Q (fn (x y : V) (l : Scalar) => ChainLength K V Q x y l) x x 0 c)
              (chain_empty K V Q x)
              (fn (c : Scalar) (c0 : 0 <= c) (cl : c <= 0) =>
-               ((fn (e : c = 0) => exists_intro (z. Both (ChainLength K V Q x z c) (ChainLength K V Q z x (0 - c))) x (both (ChainLength K V Q x x c) (ChainLength K V Q x x (0 - c)) (chain_same K V Q x x 0 c (eq_sym Scalar c 0 e) (chain_empty K V Q x)) (chain_same K V Q x x 0 (0 - c) (eq_trans Scalar 0 (0 - 0) (0 - c) (calc 0 = 0 - 0 by algebra) (eq_map Scalar Scalar (z. 0 - z) 0 c (eq_sym Scalar c 0 e))) (chain_empty K V Q x))))
+               ((fn (e : c = 0) =>
+                   exists_intro (z. Both (ChainLength K V Q x z c) (ChainLength K V Q z x (0 - c))) x
+                     (both (ChainLength K V Q x x c) (ChainLength K V Q x x (0 - c))
+                        (chain_same K V Q x x 0 c (eq_sym Scalar c 0 e) (chain_empty K V Q x))
+                        (chain_same K V Q x x 0 (0 - c)
+                           (eq_trans Scalar 0 (0 - 0) (0 - c) (calc 0 = 0 - 0 by algebra)
+                              (eq_map Scalar Scalar (z. 0 - z) 0 c (eq_sym Scalar c 0 e))) (chain_empty K V Q x))))
                  (fle_antisym K c 0 cl c0))))))
-        (fn (x' y' z' : V) (l m : Scalar) (h : Both (ChainLength K V Q x' y' l) (Forall (c : Scalar) (c0 : 0 <= c) (cl : c <= l) -> CutAt K V Q (fn (x y : V) (l : Scalar) => ChainLength K V Q x y l) x' y' l c)) (k : ((Q y') z') m) =>
+        (fn (x' y' z' : V) (l m : Scalar)
+           (h : Both (ChainLength K V Q x' y' l)
+              (Forall (c : Scalar) (c0 : 0 <= c) (cl : c <= l) -> CutAt K V Q
+                 (fn (x y : V) (l : Scalar) => ChainLength K V Q x y l) x' y' l c)) (k : ((Q y') z') m) =>
           (both (ChainLength K V Q x' z' (l + m))
-            (Forall (c : Scalar) (c0 : 0 <= c) (cl : c <= l + m) -> CutAt K V Q (fn (x y : V) (l : Scalar) => ChainLength K V Q x y l) x' z' (l + m) c)
+            (Forall (c : Scalar) (c0 : 0 <= c) (cl : c <= l + m) -> CutAt K V Q
+               (fn (x y : V) (l : Scalar) => ChainLength K V Q x y l) x' z' (l + m) c)
             (chain_longer K V Q x' y' z' l m (fst h) k)
             (fn (c : Scalar) (c0 : 0 <= c) (cl : c <= l + m) => chain_divided_next K V Q d x' y' z' l m (fst h) (snd h) k c c0 cl)))))) ;
 
@@ -145,11 +160,16 @@ Schema moves_part (W : Sets (Vec E)) (c c' : Path K E) (a b : Scalar) (h : Curve
     (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((fst h) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j))
     (exists_elim
       (C. x1. (exists_elim
-          (N. x. (exists_intro (C. (Exists (N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N)))) C
+          (N. x.
+             (exists_intro
+                (C.
+                   (Exists (N : Scalar) * Both (Both (0 <= C) (0 <= N))
+                      (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N)))) C
               (exists_intro (N. Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N))) N
-                (both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N)) (fst x)
-                  (both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N) (velocity_part K E c c' a b C (fst (snd x)) s t i j)
-                    (speed_part K E c' a b N (snd (snd x)) s t i j))))))
+                (proof show (Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N)))
+ by (fst x)
+ and (velocity_part K E c c' a b C (fst (snd x)) s t i j)
+ and (speed_part K E c' a b N (snd (snd x)) s t i j) qed))))
           x1))
       (snd h))) ;
 Schema tame_part (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFunction K f a b) (s t : Scalar) (i : a <= s) (j : t <= b)
@@ -157,13 +177,24 @@ Schema tame_part (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFunction
   (exists_elim
     (M. x1. (exists_elim
         (N. x. (exists_intro
-            (M. (Exists (N : Scalar) * Both (Both (0 <= M) (0 <= N)) (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M) (SpeedBelow K (fieldNormed K) f s t N))))
+            (M.
+               (Exists (N : Scalar) * Both (Both (0 <= M) (0 <= N))
+                  (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M)
+                     (SpeedBelow K (fieldNormed K) f s t N))))
             M
-            (exists_intro (N. Both (Both (0 <= M) (0 <= N)) (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M) (SpeedBelow K (fieldNormed K) f s t N))) N
-              (both (Both (0 <= M) (0 <= N)) (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M) (SpeedBelow K (fieldNormed K) f s t N)) (fst x)
-                (both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M) (SpeedBelow K (fieldNormed K) f s t N)
-                  (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((fst (snd x)) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j))
-                  (speed_part K (fieldNormed K) f a b N (snd (snd x)) s t i j))))))
+            (exists_intro
+               (N.
+                  Both (Both (0 <= M) (0 <= N))
+                    (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M)
+                       (SpeedBelow K (fieldNormed K) f s t N))) N
+              (proof
+                 show
+                   (Both (Both (0 <= M) (0 <= N))
+                      (Both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> |f u| <= M)
+                         (SpeedBelow K (fieldNormed K) f s t N)))
+ by (fst x)
+ and (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((fst (snd x)) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j))
+ and (speed_part K (fieldNormed K) f a b N (snd (snd x)) s t i j) qed))))
         x1))
     h) ;
 # the part of a curve from the time s to the time t, with the length l(t) - l(s) for a primitive l of the speed
@@ -171,15 +202,15 @@ Schema curve_part (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' 
     (h : IsCurve K E W g c c' r a b) (p : IsPrimitive K r l a b) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b)
     : CurvePiece K E W g (c s) (c t) (l t - l s) :=
   (piece_of K E W g c c' r s t (c s) (c t) (l t - l s)
-    (both (Both (s <= t) (IsCurve K E W g c c' r s t)) (Both (Both (c s =_E c s) (c t =_E c t)) (IsLength K r s t (l t - l s)))
-      (both (s <= t) (IsCurve K E W g c c' r s t) st
-        (both (CurveMoves K E W c c' s t) (Both (IsTameFunction K r s t) (IsSpeed K E W g c c' r s t))
-          (moves_part K E W c c' a b (fst h) s t i j)
-          (both (IsTameFunction K r s t) (IsSpeed K E W g c c' r s t) (tame_part K E r a b (fst (snd h)) s t i j)
-            (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((snd (snd h)) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j)))))
-      (both (Both (c s =_E c s) (c t =_E c t)) (IsLength K r s t (l t - l s)) (both (c s =_E c s) (c t =_E c t) (refl (c s)) (refl (c t)))
-        (exists_intro (F. Both (IsPrimitive K r F s t) (l t - l s = F t - F s)) l
-          (both (IsPrimitive K r l s t) (l t - l s = l t - l s) (primitive_part K r l a b s t i j p) (refl (l t - l s))))))) ;
+    (proof show (Both (Both (s <= t) (IsCurve K E W g c c' r s t)) (Both (Both (c s =_E c s) (c t =_E c t)) (IsLength K r s t (l t - l s))))
+ by (both (s <= t) (IsCurve K E W g c c' r s t) st
+        (proof show (Both (CurveMoves K E W c c' s t) (Both (IsTameFunction K r s t) (IsSpeed K E W g c c' r s t)))
+ by (moves_part K E W c c' a b (fst h) s t i j)
+ and (tame_part K E r a b (fst (snd h)) s t i j)
+ and (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((snd (snd h)) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j)) qed))
+ and (both (c s =_E c s) (c t =_E c t) (refl (c s)) (refl (c t)))
+ and (exists_intro (F. Both (IsPrimitive K r F s t) (l t - l s = F t - F s)) l
+          (both (IsPrimitive K r l s t) (l t - l s = l t - l s) (primitive_part K r l a b s t i j p) (refl (l t - l s)))) qed)) ;
 
 End ;
 
@@ -201,14 +232,16 @@ Schema primitive_lipschitz (r l : Path K (fieldNormed K)) (a b : Scalar) (ab : a
         x1))
     h) ;
 Schema curve_cut (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (c c' : Path K E)
-    (r l : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' r a b) (p : IsPrimitive K r l a b) (m : Scalar) (m0 : 0 <= m)
+    (r l : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' r a b)
+      (p : IsPrimitive K r l a b) (m : Scalar) (m0 : 0 <= m)
     (ml : m <= l b - l a) : (Exists (z : Vec E) * Both (CurvePiece K E W g (c a) z m) (CurvePiece K E W g z (c b) (l b - l a - m))) :=
   (exists_elim
     (M. s. (exists_elim
         (t. u. (exists_intro (z. Both (CurvePiece K E W g (c a) z m) (CurvePiece K E W g z (c b) (l b - l a - m))) (c t)
             (both (CurvePiece K E W g (c a) (c t) m) (CurvePiece K E W g (c t) (c b) (l b - l a - m))
               (transport Scalar (z. CurvePiece K E W g (c a) (c t) z) (l t - l a) m
-                (eq_trans Scalar (l t - l a) (l a + m - l a) m (eq_map Scalar Scalar (z. z - l a) (l t) (l a + m) (snd u)) (calc l a + m + (-l a) = m by algebra))
+                (eq_trans Scalar (l t - l a) (l a + m - l a) m
+                   (eq_map Scalar Scalar (z. z - l a) (l t) (l a + m) (snd u)) (calc l a + m + (-l a) = m by algebra))
                 (curve_part K E W g c c' r l a b h p a t (fle_refl K a) (fst (fst u)) (snd (fst u))))
               (transport Scalar (z. CurvePiece K E W g (c t) (c b) z) (l b - l t) (l b - l a - m)
                 (eq_trans Scalar (l b - l t) (l b - (l a + m)) (l b - l a - m) (eq_map Scalar Scalar (z. l b - z) (l t) (l a + m) (snd u))
@@ -242,7 +275,8 @@ Schema curves_divisible (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (
           h1))
       h)) ;
 Schema joined_divisible (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
-    : IsDivisible K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fn (x y : Vec E) (l : Scalar) => JoinedByCurve K E W g x y l) :=
+    : IsDivisible K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
+      (fn (x y : Vec E) (l : Scalar) => JoinedByCurve K E W g x y l) :=
   (chain_divided K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (curves_divisible em K E complete W g)) ;
 
 End ;

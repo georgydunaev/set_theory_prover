@@ -32,14 +32,12 @@ Schema whole_space_is_open (E : NormedSpace K) : IsNormOpen K E (allPoints K E) 
         (fn (y : Vec E) (j : (normBall K E x 1) y) => refl y)))) ;
 Schema metric_at_point (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (m : IsMetric K E W g) (p : Vec E) (i : W p) : IsMetric K E (allPoints K E) (fn (x : Vec E) => g p) :=
-  (both
-    (Both
+  proof show (Both (Both
       (FormLinear K E (allPoints K E) (fn (x : Vec E) => g p))
-      (FormSmooth K E (allPoints K E) (fn (x : Vec E) => g p)))
-    (Both
+      (FormSmooth K E (allPoints K E) (fn (x : Vec E) => g p))) (Both
       (FormSymmetric K E (allPoints K E) (fn (x : Vec E) => g p))
-      (FormSeparates K E (allPoints K E) (fn (x : Vec E) => g p)))
-    (both
+      (FormSeparates K E (allPoints K E) (fn (x : Vec E) => g p))))
+ by (both
       (FormLinear K E (allPoints K E) (fn (x : Vec E) => g p))
       (FormSmooth K E (allPoints K E) (fn (x : Vec E) => g p))
       (fn (x : Vec E) (j : (allPoints K E) x) =>
@@ -51,17 +49,18 @@ Schema metric_at_point (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : 
           (fn (w : Vec E) => metric_linear_left K E W g m p i w)
           (fn (v : Vec E) => metric_linear_right K E W g m p i v)))
       (fn (v w : Vec E) => smooth_constant K E (fieldNormed K) (allPoints K E) (((g p) v) w)))
-    (both
-      (FormSymmetric K E (allPoints K E) (fn (x : Vec E) => g p))
-      (FormSeparates K E (allPoints K E) (fn (x : Vec E) => g p))
-      (fn (x : Vec E) (j : (allPoints K E) x) (v w : Vec E) => metric_symmetric K E W g m p i v w)
-      (fn (x : Vec E) (j : (allPoints K E) x) (a b : Vec E) (h : (Forall (w : Vec E) -> (((fn (x : Vec E) => g p) x) a) w = (((fn (x : Vec E) => g p) x) b) w)) =>
-        (((((snd (snd m)) p) i) a) b) h))) ;
+ and (fn (x : Vec E) (j : (allPoints K E) x) (v w : Vec E) => metric_symmetric K E W g m p i v w)
+ and
+   (fn (x : Vec E) (j : (allPoints K E) x) (a b : Vec E)
+      (h : (Forall (w : Vec E) -> (((fn (x : Vec E) => g p) x) a) w = (((fn (x : Vec E) => g p) x) b) w)) =>
+        (((((snd (snd m)) p) i) a) b) h) qed ;
 Schema square_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Vec E) -> Scalar))
     (m : IsMetric K E (allPoints K E) (fn (x : Vec E) => b)) (C : Path K E) (t : Scalar) (u : Vec E)
     (h : HasSlopeAt K E C t u)
     : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => (b (C r)) (C r)) t ((b u) (C t) + (b (C t)) u) :=
-  ((fn (q : IsDerivativeField K E (fieldNormed K) (allPoints K E) (squareOf K E b) (squareRate K E b)) => slope_through K E (fieldNormed K) (squareOf K E b) C t ((squareRate K E b) (C t)) (fst ((q (C t)) (refl (C t)))) (snd ((q (C t)) (refl (C t)))) u h)
+  ((fn (q : IsDerivativeField K E (fieldNormed K) (allPoints K E) (squareOf K E b) (squareRate K E b)) =>
+      slope_through K E (fieldNormed K) (squareOf K E b) C t ((squareRate K E b) (C t)) (fst ((q (C t)) (refl (C t))))
+        (snd ((q (C t)) (refl (C t)))) u h)
     (square_field K E hE (allPoints K E) b m (whole_space_is_open K E))) ;
 Schema product_linear : FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
   (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) =>
@@ -81,26 +80,25 @@ Schema product_separates (a b : Scalar) (h : (Forall (w : Scalar) -> a * w = b *
     = b      by ring_one_right Ring b ;
 Schema product_is_metric
     : IsMetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b) :=
-  (both
-    (Both
+  proof show (Both (Both
       (FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSmooth K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
-    (Both
+      (FormSmooth K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))) (Both
       (FormSymmetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSeparates K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b)))
-    (both
+      (FormSeparates K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))))
+ by (both
       (FormLinear K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
       (FormSmooth K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
       (product_linear K)
       (fn (v w : Vec (fieldNormed K)) =>
         smooth_constant K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) (v * w)))
-    (both
-      (FormSymmetric K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (FormSeparates K (fieldNormed K) (allPoints K (fieldNormed K)) (fn (x a b : Scalar) => a * b))
-      (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (v w : Vec (fieldNormed K)) =>
+ and (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (v w : Vec (fieldNormed K)) =>
         eq_sym Scalar (w * v) (v * w) (rmul_comm Ring w v))
-      (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (a b : Vec (fieldNormed K)) (h : (Forall (w : Vec (fieldNormed K)) -> (((fn (x a b : Scalar) => a * b) x) a) w = (((fn (x a b : Scalar) => a * b) x) b) w)) =>
-        product_separates K a b h))) ;
+ and
+   (fn (x : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) x) (a b : Vec (fieldNormed K))
+      (h :
+         (Forall (w : Vec (fieldNormed K)) -> (((fn (x a b : Scalar) => a * b) x) a) w =
+            (((fn (x a b : Scalar) => a * b) x) b) w)) =>
+        product_separates K a b h) qed ;
 Schema radius_slope (E : NormedSpace K) (hE : FiniteLike K E) (b : (Pi (v w : Vec E) -> Scalar))
     (m : IsMetric K E (allPoints K E) (fn (x : Vec E) => b)) (T : Sets Scalar) (o : IsNormOpen K (fieldNormed K) T)
     (C : Path K E) (r : Path K (fieldNormed K)) (e : (Forall (t : Scalar) (i : T t) -> r t * r t = (b (C t)) (C t)))
@@ -149,8 +147,32 @@ Schema schwarz_numbers (aa bb ab c2 : Scalar) (i : bb * c2 = 1) : bb * (aa - ab 
         at aa * bb - 1 * (ab * ab) ;
 Schema rest_square (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
     (m : IsMetric K E W g) (y : Vec E) (i : W y) (A B : Vec E) (b0 : 0 < ((g y) B) B)
-    : ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B :=
-  ((fn (z0 : ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) B = 0) => (calc ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) - ((g y) A) B * inv (((g y) B) B) * ((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) by minus_multiple K E W g m y i B A (((g y) A) B * inv (((g y) B) B)) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B - ((g y) A) B * inv (((g y) B) B) * 0 by eq_map2 Scalar Scalar Scalar (a. b. a - ((g y) A) B * inv (((g y) B) B) * b) (((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) (((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B) (((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) 0 (calc ((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) A by metric_symmetric K E W g m y i A (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) B) A by minus_multiple K E W g m y i B A (((g y) A) B * inv (((g y) B) B)) A = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B by metric_symmetric K E W g m y i B A in el Group) (calc ((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) B by metric_symmetric K E W g m y i B (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = 0 by z0) = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B  by algebra))
+    : ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B))
+      (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A)
+      B :=
+  ((fn (z0 : ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) B = 0) =>
+      (calc ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B))
+         (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+         = ((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) - ((g y) A) B * inv (((g y) B) B) *
+           ((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B) by minus_multiple K E W g m y i B A
+           (((g y) A) B * inv (((g y) B) B)) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+         = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B - ((g y) A) B * inv (((g y) B) B) * 0 by
+           eq_map2 Scalar Scalar Scalar (a. b. a - ((g y) A) B * inv (((g y) B) B) * b)
+           (((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B))
+           (((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B)
+           (((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) 0
+           (calc ((g y) A) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+              = ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) A by metric_symmetric K E W g m y i A
+                (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+              = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) B) A by minus_multiple K E W g m y i B A
+                (((g y) A) B * inv (((g y) B) B)) A
+              = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B by metric_symmetric K E W g m y i B A in
+                el Group)
+           (calc ((g y) B) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+              = ((g y) (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)) B by metric_symmetric K E W g m y i B
+                (A -_E ((g y) A) B * inv (((g y) B) B) \Scaling_E B)
+              = 0 by z0)
+         = ((g y) A) A - ((g y) A) B * inv (((g y) B) B) * ((g y) A) B by algebra))
     (multiple_rest_orthogonal K E W g m y i B (inv (((g y) B) B))
       (finv_right K (((g y) B) B) (fpos_ne_zero K (((g y) B) B) b0))
       A)) ;
@@ -207,7 +229,28 @@ Schema bound_at_geodesic (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
     (a b : Scalar) (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) (a0 : a < 0) (b1 : 1 < b) (L : Fun K E E)
     (dL : IsDerivative K E E (fromPoint K E xp (c 0)) (c' 0) L) (pos : 0 < ((g (c 0)) (c' 0)) (c' 0))
     : RadialBound K E g (c 0) (c' 0) (c 1) L :=
-  ((fn (d1 : IsDerivative K E E (fromPoint K E xp (c 0)) (1 \Scaling_E c' 0) L) => (fn (pr : (Forall (w : Vec E) -> ((g (c 1)) (L w)) (c' 1) = ((g (c 0)) w) (c' 0))) => (fn (sq : ((g (c 1)) (c' 1)) (c' 1) = ((g (c 0)) (c' 0)) (c' 0)) (w : Vec E) => fle_eq K (((g (c 1)) (L w)) (c' 1) * ((g (c 1)) (L w)) (c' 1)) (((g (c 0)) w) (c' 0) * ((g (c 0)) w) (c' 0)) (((g (c 1)) (L w)) (L w) * ((g (c 1)) (c' 1)) (c' 1)) (((g (c 1)) (L w)) (L w) * ((g (c 0)) (c' 0)) (c' 0)) (eq_map (el Group) (el Group) (z. z * z) (((g (c 1)) (L w)) (c' 1)) (((g (c 0)) w) (c' 0)) (pr w)) (eq_map (el Group) (el Group) (z. ((g (c 1)) (L w)) (L w) * z) (((g (c 1)) (c' 1)) (c' 1)) (((g (c 0)) (c' 0)) (c' 0)) sq) (form_schwarz K E W g (fst lc) n (c 1) (fst (((g0 1) (flt_le_trans K a 0 1 a0 (fst (fzero_lt_one K)))) b1)) (L w) (c' 1) (flt_eq K 0 0 (((g (c 0)) (c' 0)) (c' 0)) (((g (c 1)) (c' 1)) (c' 1)) (refl 0) (eq_sym Scalar (((g (c 1)) (c' 1)) (c' 1)) (((g (c 0)) (c' 0)) (c' 0)) sq) pos))) (calc ((g (c 1)) (c' 1)) (c' 1) = ((g (c 1)) (L (c' 0))) (c' 1) by eq_map (Vec E) Scalar (z. ((g (c 1)) z) (c' 1)) (c' 1) (L (c' 0)) (eq_sym (Vec E) (L (c' 0)) (c' 1) (gauss_along em K E complete hE B uc W o G h GG d tf c c' a b g0 a0 b1 xp ie sx 1 (fzero_lt_one K) (fle_refl K 1) L d1)) = ((g (c 0)) (c' 0)) (c' 0) by pr (c' 0))) (fn (w : Vec E) => gauss_product em K E complete hE B uc W o G h GG d tf c c' a b g0 a0 b1 xp ie sx 1 (fzero_lt_one K) (fle_refl K 1) L d1 g lc w))
+  ((fn (d1 : IsDerivative K E E (fromPoint K E xp (c 0)) (1 \Scaling_E c' 0) L) =>
+      (fn (pr : (Forall (w : Vec E) -> ((g (c 1)) (L w)) (c' 1) = ((g (c 0)) w) (c' 0))) =>
+         (fn (sq : ((g (c 1)) (c' 1)) (c' 1) = ((g (c 0)) (c' 0)) (c' 0)) (w : Vec E) =>
+            fle_eq K (((g (c 1)) (L w)) (c' 1) * ((g (c 1)) (L w)) (c' 1))
+              (((g (c 0)) w) (c' 0) * ((g (c 0)) w) (c' 0)) (((g (c 1)) (L w)) (L w) * ((g (c 1)) (c' 1)) (c' 1))
+              (((g (c 1)) (L w)) (L w) * ((g (c 0)) (c' 0)) (c' 0))
+              (eq_map (el Group) (el Group) (z. z * z) (((g (c 1)) (L w)) (c' 1)) (((g (c 0)) w) (c' 0)) (pr w))
+              (eq_map (el Group) (el Group) (z. ((g (c 1)) (L w)) (L w) * z) (((g (c 1)) (c' 1)) (c' 1))
+                 (((g (c 0)) (c' 0)) (c' 0)) sq)
+              (form_schwarz K E W g (fst lc) n (c 1)
+                 (fst (((g0 1) (flt_le_trans K a 0 1 a0 (fst (fzero_lt_one K)))) b1)) (L w) (c' 1)
+                 (flt_eq K 0 0 (((g (c 0)) (c' 0)) (c' 0)) (((g (c 1)) (c' 1)) (c' 1)) (refl 0)
+                    (eq_sym Scalar (((g (c 1)) (c' 1)) (c' 1)) (((g (c 0)) (c' 0)) (c' 0)) sq) pos)))
+           (calc ((g (c 1)) (c' 1)) (c' 1)
+              = ((g (c 1)) (L (c' 0))) (c' 1) by eq_map (Vec E) Scalar (z. ((g (c 1)) z) (c' 1)) (c' 1) (L (c' 0))
+                (eq_sym (Vec E) (L (c' 0)) (c' 1)
+                   (gauss_along em K E complete hE B uc W o G h GG d tf c c' a b g0 a0 b1 xp ie sx 1 (fzero_lt_one K)
+                      (fle_refl K 1) L d1))
+              = ((g (c 0)) (c' 0)) (c' 0) by pr (c' 0)))
+        (fn (w : Vec E) =>
+           gauss_product em K E complete hE B uc W o G h GG d tf c c' a b g0 a0 b1 xp ie sx 1 (fzero_lt_one K)
+             (fle_refl K 1) L d1 g lc w))
     (transport (Vec E)
       (z. IsDerivative K E E (fromPoint K E xp (c 0)) z L)
       (c' 0)
@@ -305,7 +348,23 @@ abbrevFm RadialPoint (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E)) (ie : (IsExponential K E W (acceleration K E G) xp)) (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E)) (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K))) (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K)))) (oT : (IsNormOpen K (fieldNormed K) T)) (e : (Forall (t : (rel (ring K))) -> (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
+  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
+  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E))
+  (ie : (IsExponential K E W (acceleration K E G) xp))
+  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E))
+  (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K)))
+  (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K))))
+  (oT : (IsNormOpen K (fieldNormed K) T))
+  (e :
+     (Forall (t : (rel (ring K))) ->
+        (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
 open normed_signs K ;
 
 Schema radius_positive (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t)
@@ -346,7 +405,23 @@ Schema rate_from_bound (r r1 s m n q : Scalar) (r0 : 0 < r) (s0 : 0 <= s) (em : 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E))))))) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E)) (ie : (IsExponential K E W (acceleration K E G) xp)) (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E)) (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K))) (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K)))) (oT : (IsNormOpen K (fieldNormed K) T)) (e : (Forall (t : (rel (ring K))) -> (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
+  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
+  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
+  (GG :
+     (Pi (x : (el (vecs E))) ->
+        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E))
+  (ie : (IsExponential K E W (acceleration K E G) xp))
+  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E))
+  (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K)))
+  (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K))))
+  (oT : (IsNormOpen K (fieldNormed K) T))
+  (e :
+     (Forall (t : (rel (ring K))) ->
+        (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
 open normed_signs K ;
 
 Schema radius_rate (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t)
@@ -364,7 +439,9 @@ Schema radius_rate (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t
     (radius_bound em K E complete hE B uc W o G h GG d tf xp ie sx g lc n p ip C C1 r r1 l s L T oT e t i sl
       pt)) ;
 Schema radius_grows_less (a b : Scalar) (ab : a <= b)
-    (y : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (T t) (Both (RadialSlopes K E C C1 r r1 l s t) (RadialPoint K E W G xp g p C C1 r s L t))))
+    (y :
+       (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (T t)
+          (Both (RadialSlopes K E C C1 r r1 l s t) (RadialPoint K E W G xp g p C C1 r s L t))))
     : r b - r a <= l b - l a :=
   (grows_less em K complete r l a b ab r1 s
     (fn (t : Scalar) (i : a <= t) (j : t <= b) =>

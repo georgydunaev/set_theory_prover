@@ -89,13 +89,10 @@ Schema geodesic_from_parts (E : NormedSpace K) (V : Sets (Vec E)) (A : Fun K (no
     (h3 : (Forall (t : Scalar) (l : a < t) (l' : t < b) -> HasSlopeAt K E Y t (A (vpair K E E (X t) (Y t)))))
     : IsGeodesic K E V A X Y a b :=
   (fn (t : Scalar) (l : a < t) (l' : t < b) =>
-    (both (V (X t))
-      (Both (HasSlopeAt K E X t (Y t)) (HasSlopeAt K E Y t (A (vpair K E E (X t) (Y t)))))
-      (((h1 t) l) l')
-      (both (HasSlopeAt K E X t (Y t))
-        (HasSlopeAt K E Y t (A (vpair K E E (X t) (Y t))))
-        (((h2 t) l) l')
-        (((h3 t) l) l')))) ;
+    (proof show (Both (V (X t)) (Both (HasSlopeAt K E X t (Y t)) (HasSlopeAt K E Y t (A (vpair K E E (X t) (Y t))))))
+ by (((h1 t) l) l')
+ and (((h2 t) l) l')
+ and (((h3 t) l) l') qed)) ;
 Schema geodesic_second (E : NormedSpace K) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (c c' : Path K E)
     (a b : Scalar) (geo : IsGeodesic K E W A c c' a b) (t : Scalar) (l : a < t) (l' : t < b)
     : HasSlopeAt K E c' t (A (vpair K E E (c t) (c' t))) := snd (snd (((geo t) l) l')) ;
@@ -211,18 +208,13 @@ Schema line_no_acceleration (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOp
     (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (x v : Vec E) (a b : Scalar)
     : IsGeodesic K E W (acceleration K E G) (lineThrough K E x v) (fn (t : Scalar) => v) a b :=
   (fn (t : Scalar) (l : a < t) (l' : t < b) =>
-    (both (W ((lineThrough K E x v) t))
-      (Both
+    (proof show (Both (W ((lineThrough K E x v) t)) (Both
         (HasSlopeAt K E (lineThrough K E x v) t ((fn (t : Scalar) => v) t))
         (HasSlopeAt K E (fn (t : Scalar) => v) t
-          ((acceleration K E G) (vpair K E E ((lineThrough K E x v) t) ((fn (t : Scalar) => v) t)))))
-      (all ((lineThrough K E x v) t))
-      (both
-        (HasSlopeAt K E (lineThrough K E x v) t ((fn (t : Scalar) => v) t))
-        (HasSlopeAt K E (fn (t : Scalar) => v) t
-          ((acceleration K E G) (vpair K E E ((lineThrough K E x v) t) ((fn (t : Scalar) => v) t))))
-        (line_derivative K E x v t)
-        (slope_value K E (fn (r : Scalar) => v) t 0_E
+          ((acceleration K E G) (vpair K E E ((lineThrough K E x v) t) ((fn (t : Scalar) => v) t))))))
+ by (all ((lineThrough K E x v) t))
+ and (line_derivative K E x v t)
+ and (slope_value K E (fn (r : Scalar) => v) t 0_E
           ((acceleration K E G) (vpair K E E ((lineThrough K E x v) t) ((fn (t : Scalar) => v) t)))
           (constant_slope K E v t)
           (eq_sym (Vec E)
@@ -235,7 +227,7 @@ Schema line_no_acceleration (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOp
                     (all ((lineThrough K E x v) t))
                     v
                     v)
-              =_E 0_E                                      by group_neg_zero (vecs E))))))) ;
+              =_E 0_E                                      by group_neg_zero (vecs E)))) qed)) ;
 Schema line_at_one (E : NormedSpace K) (x v : Vec E) : (lineThrough K E x v) 1 =_E x +_E v :=
   eq_map (Vec E) (Vec E) (z. x +_E z) (1 \Scaling_E v) v (one_scaled K E v) ;
 Schema line_from_zero (E : NormedSpace K) (x : Vec E) : (lineThrough K E 0_E x) 1 =_E x :=
@@ -318,7 +310,20 @@ Schema tangent_normal_zero (complete : SupremumLaw K) (H E : NormedSpace K) (hH 
     (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (S : ConnectionMap K H)
     (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (x : Vec H) (i : Q x) (u v y : Vec H)
     (e : secondForm K H E G f D DD S x u v =_E (D x) y) : secondForm K H E G f D DD S x u v =_E 0_E :=
-  ((fn (y0 : -_H y =_H 0_H) => (calc secondForm K H E G f D DD S x u v =_E 0_E +_E secondForm K H E G f D DD S x u v by sym gzero_left (vecs E) (secondForm K H E G f D DD S x u v) =_E (D x) (-_H y) +_E secondForm K H E G f D DD S x u v by eq_map (Vec E) (Vec E) (z. z +_E secondForm K H E G f D DD S x u v) 0_E ((D x) (-_H y)) (eq_sym (Vec E) ((D x) (-_H y)) 0_E (calc (D x) (-_H y) =_E (D x) 0_H by y0 in Vec H =_E 0_E by linear_zero K H E (D x) (patch_linear K H E Q W f D DD p x i))) at 0_E +_E secondForm K H E G f D DD S x u v =_E -_E (D x) y +_E (D x) y by eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a +_E b) ((D x) (-_H y)) (-_E (D x) y) (secondForm K H E G f D DD S x u v) ((D x) y) (linear_negative K H E (D x) (patch_linear K H E Q W f D DD p x i) y) e =_E 0_E by gneg_left (vecs E) ((D x) y)))
+  ((fn (y0 : -_H y =_H 0_H) =>
+      (calc secondForm K H E G f D DD S x u v
+         =_E 0_E +_E secondForm K H E G f D DD S x u v by sym gzero_left (vecs E) (secondForm K H E G f D DD S x u v)
+         =_E (D x) (-_H y) +_E secondForm K H E G f D DD S x u v by eq_map (Vec E) (Vec E)
+           (z. z +_E secondForm K H E G f D DD S x u v) 0_E ((D x) (-_H y))
+           (eq_sym (Vec E) ((D x) (-_H y)) 0_E
+              (calc (D x) (-_H y)
+                 =_E (D x) 0_H by y0 in Vec H
+                 =_E 0_E by linear_zero K H E (D x) (patch_linear K H E Q W f D DD p x i))) at 0_E +_E secondForm K H
+           E G f D DD S x u v
+         =_E -_E (D x) y +_E (D x) y by eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a +_E b) ((D x) (-_H y)) (-_E (D x) y)
+           (secondForm K H E G f D DD S x u v) ((D x) y)
+           (linear_negative K H E (D x) (patch_linear K H E Q W f D DD p x i) y) e
+         =_E 0_E by gneg_left (vecs E) ((D x) y)))
     (fst
       (tangent_plus_zero em K complete H E hH hE Q W f D DD p g G lc S ls x i (-_H y) u v
         (calc (D x) (-_H y) +_E secondForm K H E G f D DD S x u v

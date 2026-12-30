@@ -28,20 +28,24 @@ Schema width_times (r s e u : Scalar) (u0 : 0 <= u) (m : s - r <= e) : u * (s - 
   fle_eq K (u * (s - r)) (u * (s - r)) (u * e) (e * u) (refl (u * (s - r))) (calc u * e = e * u by algebra) (fmul_le K (s - r) e u u0 m) ;
 
 # r u <= v <= s u and r <= a <= s with s - r <= e give |v - a u| <= e u
-Schema value_near_tag (r s a e u v : Scalar) (u0 : 0 <= u) (h : r * u <= v) (k : v <= s * u) (i : r <= a) (j : a <= s) (m : s - r <= e) : |v - a * u| <= e * u :=
+Schema value_near_tag (r s a e u v : Scalar) (u0 : 0 <= u) (h : r * u <= v) (k : v <= s * u) (i : r <= a) (j : a <= s)
+  (m : s - r <= e) : |v - a * u| <= e * u :=
   (fabs_le K (v - a * u) (e * u)
     (fle_trans K (v - a * u) (u * (s - r)) (e * u)
-      (fle_eq K (v + u * (- a)) (v - a * u) (s * u + u * (- r)) (u * (s - r)) (calc v + u * (- a) = v - a * u by algebra) (calc s * u + u * (- r) = u * (s - r) by algebra)
+      (fle_eq K (v + u * (- a)) (v - a * u) (s * u + u * (- r)) (u * (s - r))
+         (calc v + u * (- a) = v - a * u by algebra) (calc s * u + u * (- r) = u * (s - r) by algebra)
         (fle_add_both K v (s * u) (u * (- a)) (u * (- r)) k (fmul_le K (- a) (- r) u u0 (fle_neg K r a i))))
       (width_times K r s e u u0 m))
     (fle_trans K (- (v - a * u)) (u * (s - r)) (e * u)
-      (fle_eq K (- v + u * a) (- (v - a * u)) (- (r * u) + u * s) (u * (s - r)) (calc - v + u * a = - (v - a * u) by algebra) (calc - (r * u) + u * s = u * (s - r) by algebra)
+      (fle_eq K (- v + u * a) (- (v - a * u)) (- (r * u) + u * s) (u * (s - r))
+         (calc - v + u * a = - (v - a * u) by algebra) (calc - (r * u) + u * s = u * (s - r) by algebra)
         (fle_add_both K (- v) (- (r * u)) (u * a) (u * s) (fle_neg K (r * u) v h) (fmul_le K a s u u0 j)))
       (width_times K r s e u u0 m))) ;
 
 # m <= f p and n <= f q give m + n <= f (p + q)
 Schema errors_add (m n f p q : Scalar) (h : m <= f * p) (k : n <= f * q) : m + n <= f * (p + q) :=
-  fle_eq K (m + n) (m + n) (f * p + f * q) (f * (p + q)) (refl (m + n)) (calc f * p + f * q = f * (p + q) by algebra) (fle_add_both K m (f * p) n (f * q) h k) ;
+  fle_eq K (m + n) (m + n) (f * p + f * q) (f * (p + q)) (refl (m + n)) (calc f * p + f * q = f * (p + q) by algebra)
+    (fle_add_both K m (f * p) n (f * q) h k) ;
 
 # ---- partitions ----
 
@@ -77,13 +81,15 @@ Schema even_steps_below (s e : Scalar) (e0 : 0 <= e) : StepsBelow K (evenSteps K
       (fle_eq K (0 + (s + fnat K n * e)) (s + fnat K n * e) (e + (s + fnat K n * e)) (s + (fnat K n + 1) * e)
         (calc 0 + (s + fnat K n * e) = s + fnat K n * e by algebra) (calc e + (s + fnat K n * e) = s + (fnat K n + 1) * e by algebra)
         (fle_add K 0 e (s + fnat K n * e) e0))
-      (fle_eq K e (s + (fnat K n + 1) * e - (s + fnat K n * e)) e e (calc e = s + (fnat K n + 1) * e - (s + fnat K n * e) by algebra) (refl e) (fle_refl K e)))) ;
+      (fle_eq K e (s + (fnat K n + 1) * e - (s + fnat K n * e)) e e
+         (calc e = s + (fnat K n + 1) * e - (s + fnat K n * e) by algebra) (refl e) (fle_refl K e)))) ;
 
 Schema below_next (c : Scalar) : c < c + 1 :=
   flt_eq K (0 + c) c (1 + c) (c + 1) (calc 0 + c = c by algebra) (calc 1 + c = c + 1 by algebra) (flt_add K 0 1 c (fzero_lt_one K)) ;
 
 Schema even_steps_start (c e : Scalar) : (evenSteps K (- (c + 1)) e) zero < - c :=
-  (flt_eq K (- (c + 1)) (- (c + 1) + 0 * e) (- (c + 1) + 1) (- c) (calc - (c + 1) = - (c + 1) + 0 * e by algebra) (calc - (c + 1) + 1 = - c by algebra)
+  (flt_eq K (- (c + 1)) (- (c + 1) + 0 * e) (- (c + 1) + 1) (- c) (calc - (c + 1) = - (c + 1) + 0 * e by algebra)
+     (calc - (c + 1) + 1 = - c by algebra)
     (below_next K (- (c + 1)))) ;
 
 # (2 c + 2)/e < n gives c < -(c + 1) + n e
@@ -108,8 +114,10 @@ Schema steps_exist (complete : SupremumLaw K) (c e : Scalar) (e0 : 0 < e)
     : (Exists (t : (Pi (n : Nat) -> Scalar)) * Both (Both (StepsBelow K t e) (t zero < - c)) (Exists (N : Nat) * c < t N)) :=
   (exists_elim
     (n. i. (exists_intro (t. Both (Both (StepsBelow K t e) (t zero < - c)) (Exists (N : Nat) * c < t N)) (evenSteps K (- (c + 1)) e)
-        (both (Both (StepsBelow K (evenSteps K (- (c + 1)) e) e) ((evenSteps K (- (c + 1)) e) zero < - c)) (Exists (N : Nat) * c < (evenSteps K (- (c + 1)) e) N)
-          (both (StepsBelow K (evenSteps K (- (c + 1)) e) e) ((evenSteps K (- (c + 1)) e) zero < - c) (even_steps_below K (- (c + 1)) e (fst e0)) (even_steps_start K c e))
+        (both (Both (StepsBelow K (evenSteps K (- (c + 1)) e) e) ((evenSteps K (- (c + 1)) e) zero < - c))
+           (Exists (N : Nat) * c < (evenSteps K (- (c + 1)) e) N)
+          (both (StepsBelow K (evenSteps K (- (c + 1)) e) e) ((evenSteps K (- (c + 1)) e) zero < - c)
+             (even_steps_below K (- (c + 1)) e (fst e0)) (even_steps_start K c e))
           (exists_intro (N. c < (evenSteps K (- (c + 1)) e) N) n (even_steps_end K c e e0 n i)))))
     (archimedean em (mkCompleteOrderedField K complete) ((c + 1 + (c + 1)) * inv e))) ;
 
@@ -168,11 +176,13 @@ Schema step_commutes (T : Op) (t : SymmetricOperator E T) (P : Family) (c : (For
       = vsub E ((P s) (T x)) ((P r) (T x))    by (c r) x)) ;
 
 # T - a commutes with an operator that commutes with T
-Schema less_commutes_with (T S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) T S) (a : Real) : Commute (vectors E) (lessMultiple E T a) S :=
+Schema less_commutes_with (T S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) T S) (a : Real) : Commute
+  (vectors E) (lessMultiple E T a) S :=
   commutes_back E S (lessMultiple E T a) (less_commutes E T S s (commutes_back E T S c) a) ;
 
 # <x, X(D x)> = <D x, X(D x)>, for a symmetric D with D^2 = D that commutes with X
-Schema value_on_range (X D : Op) (s : SymmetricOperator E X) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) (c : Commute (vectors E) X D) (x : Vec)
+Schema value_on_range (X D : Op) (s : SymmetricOperator E X) (d : SymmetricOperator E D)
+  (i : (Forall (x : Vec) -> D (D x) = D x)) (c : Commute (vectors E) X D) (x : Vec)
     : formValue E (fn (x : Vec) => X (D x)) x =_R formValue E X (D x) :=
   (form_value_unique E (fn (x : Vec) => X (D x)) (symmetric_product E X D s d c) x (formValue E X (D x))
     (calc complex (formValue E X (D x))
@@ -196,7 +206,8 @@ Schema step_contracts (D : Op) (d : SymmetricOperator E D) (i : (Forall (x : Vec
     (fle_add_nonneg Reals (sqnorm (D x)) (sqnorm (vsub E x (D x))) (square_nonneg E (vsub E x (D x))))) ;
 
 # |<y, X y>| <= e |y|^2 for the vectors y = D x gives |X y| <= e |y| for them, with D and X as in value_on_range
-Schema small_on_range (X D : Op) (s : SymmetricOperator E X) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) (c : Commute (vectors E) X D)
+Schema small_on_range (X D : Op) (s : SymmetricOperator E X) (d : SymmetricOperator E D)
+  (i : (Forall (x : Vec) -> D (D x) = D x)) (c : Commute (vectors E) X D)
     (e : Real) (e0 : 0_R <=_R e) (h : (Forall (x : Vec) -> fabs Reals (formValue E X (D x)) <=_R e *_R sqnorm (D x))) (x : Vec)
     : sqnorm (X (D x)) <=_R e *_R e *_R sqnorm (D x) :=
   proof
@@ -261,10 +272,13 @@ Schema step_splits (P : Family) (r s u : Real) (x : Vec) : (stepOf E P r u) x = 
 Schema error_next (P : Family) (t a : (Pi (n : Nat) -> Real)) (x z : Vec) (N : Nat)
     : sumError E P t a x z (succ N) = sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z :=
   calc vsub E ((stepOf E P (t zero) (t (succ N))) z) ((spectralSum E P t a N) x + complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x)
-    = vsub E ((stepOf E P (t zero) (t N)) z + (stepOf E P (t N) (t (succ N))) z) ((spectralSum E P t a N) x + complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x)
+    = vsub E ((stepOf E P (t zero) (t N)) z + (stepOf E P (t N) (t (succ N))) z)
+      ((spectralSum E P t a N) x + complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x)
         by step_splits E P (t zero) (t N) (t (succ N)) z
-    = vsub E ((stepOf E P (t zero) (t N)) z) ((spectralSum E P t a N) x) + vsub E ((stepOf E P (t N) (t (succ N))) z) (complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x)
-        by differences_split E ((stepOf E P (t zero) (t N)) z) ((stepOf E P (t N) (t (succ N))) z) ((spectralSum E P t a N) x) (complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x) ;
+    = vsub E ((stepOf E P (t zero) (t N)) z) ((spectralSum E P t a N) x) + vsub E ((stepOf E P (t N) (t (succ N))) z)
+      (complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x)
+        by differences_split E ((stepOf E P (t zero) (t N)) z) ((stepOf E P (t N) (t (succ N))) z)
+          ((spectralSum E P t a N) x) (complex (a N) \Scaling (stepOf E P (t N) (t (succ N))) x) ;
 
 # P(u) of the error of a step is the error with P(u) applied to both parts
 Schema projected_error (P : Family) (f : IsProjectionFamily E P) (r s a u : Real) (x z : Vec)
@@ -275,7 +289,8 @@ Schema projected_error (P : Family) (f : IsProjectionFamily E P) (r s a u : Real
     = vsub E ((P u) ((stepOf E P r s) z)) (complex a \Scaling (P u) ((stepOf E P r s) x))
         by symmetric_multiples E (P u) ((fst f) u) (complex a) ((stepOf E P r s) x) ;
 
-Schema step_error_kept (P : Family) (f : IsProjectionFamily E P) (r s a : Real) (l : r <=_R s) (x z : Vec) : (P s) (stepError E P r s a x z) = stepError E P r s a x z :=
+Schema step_error_kept (P : Family) (f : IsProjectionFamily E P) (r s a : Real) (l : r <=_R s) (x z : Vec) : (P s)
+  (stepError E P r s a x z) = stepError E P r s a x z :=
   calc (P s) (stepError E P r s a x z)
     = vsub E ((P s) ((stepOf E P r s) z)) (complex a \Scaling (P s) ((stepOf E P r s) x))  by projected_error E P f r s a s x z
     = vsub E ((stepOf E P r s) z) (complex a \Scaling (P s) ((stepOf E P r s) x))
@@ -327,28 +342,36 @@ Schema orthogonal_errors (v w p q : Vec) (f : Real) (h : inner v w =_C 0_C) (k :
     (j : sqnorm w <=_R f *_R sqnorm q) : sqnorm (v + w) <=_R f *_R sqnorm (p + q) :=
   (fle_eq Reals (sqnorm v +_R sqnorm w) (sqnorm (v + w)) (f *_R (sqnorm p +_R sqnorm q)) (f *_R sqnorm (p + q))
     (eq_sym Real (sqnorm (v + w)) (sqnorm v +_R sqnorm w) (square_pythagoras E v w h))
-    (eq_map Real Real (z. f *_R z) (sqnorm p +_R sqnorm q) (sqnorm (p + q)) (eq_sym Real (sqnorm (p + q)) (sqnorm p +_R sqnorm q) (square_pythagoras E p q k)))
+    (eq_map Real Real (z. f *_R z) (sqnorm p +_R sqnorm q) (sqnorm (p + q))
+       (eq_sym Real (sqnorm (p + q)) (sqnorm p +_R sqnorm q) (square_pythagoras E p q k)))
     (errors_add Reals (sqnorm v) (sqnorm w) f (sqnorm p) (sqnorm q) i j)) ;
 
 Schema error_moved (P : Family) (t a : (Pi (n : Nat) -> Real)) (e : Real) (x z : Vec) (N : Nat)
-    (k : (P (t (succ N))) (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z) = sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z)
+    (k : (P (t (succ N))) (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z) = sumError E P t a x z
+       N + stepError E P (t N) (t (succ N)) (a N) x z)
     (s : sqnorm (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z)
         <=_R e *_R e *_R sqnorm ((stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x)) : ErrorSmall E P t a e x z (succ N) :=
   proof
     let v := (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z)
-    have m : v = sumError E P t a x z (succ N) by eq_sym Vec (sumError E P t a x z (succ N)) (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z) (error_next E P t a x z N)
+    have m : v = sumError E P t a x z (succ N) by eq_sym Vec (sumError E P t a x z (succ N))
+      (sumError E P t a x z N + stepError E P (t N) (t (succ N)) (a N) x z) (error_next E P t a x z N)
     have d : (stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x = (stepOf E P (t zero) (t (succ N))) x by
-      eq_sym Vec ((stepOf E P (t zero) (t (succ N))) x) ((stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x) (step_splits E P (t zero) (t N) (t (succ N)) x)
+      eq_sym Vec ((stepOf E P (t zero) (t (succ N))) x)
+        ((stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x)
+        (step_splits E P (t zero) (t N) (t (succ N)) x)
     show ErrorSmall E P t a e x z (succ N) by
       (both ((P (t (succ N))) (sumError E P t a x z (succ N)) = sumError E P t a x z (succ N))
         (sqnorm (sumError E P t a x z (succ N)) <=_R e *_R e *_R sqnorm ((stepOf E P (t zero) (t (succ N))) x))
         (transport Vec (v. (P (t (succ N))) v = v) v (sumError E P t a x z (succ N)) m k)
         (transport Vec (v. sqnorm v <=_R e *_R e *_R sqnorm ((stepOf E P (t zero) (t (succ N))) x)) v (sumError E P t a x z (succ N)) m
-          (transport Vec (q. sqnorm v <=_R e *_R e *_R sqnorm q) ((stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x) ((stepOf E P (t zero) (t (succ N))) x) d s)))
+          (transport Vec (q. sqnorm v <=_R e *_R e *_R sqnorm q)
+             ((stepOf E P (t zero) (t N)) x + (stepOf E P (t N) (t (succ N))) x)
+             ((stepOf E P (t zero) (t (succ N))) x) d s)))
   qed ;
 
 # v is kept by P(r) and w by P(s), so P(s) keeps v + w
-Schema sum_kept (P : Family) (f : IsProjectionFamily E P) (r s : Real) (l : r <=_R s) (v w : Vec) (h : (P r) v = v) (k : (P s) w = w) : (P s) (v + w) = v + w :=
+Schema sum_kept (P : Family) (f : IsProjectionFamily E P) (r s : Real) (l : r <=_R s) (v w : Vec) (h : (P r) v = v)
+  (k : (P s) w = w) : (P s) (v + w) = v + w :=
   proof
     have m : (P s) v = v by (calc (P s) v = (P s) ((P r) v) by sym h = (P r) v by (snd f) r s l v = v by h)
     show (P s) (v + w) = v + w by
@@ -361,14 +384,16 @@ Schema sum_kept (P : Family) (f : IsProjectionFamily E P) (r s : Real) (l : r <=
 # the steps from t(0) to t(N) and from t(N) to t(N + 1) are orthogonal
 Schema steps_orthogonal (P : Family) (f : IsProjectionFamily E P) (q r s : Real) (l : q <=_R r) (m : r <=_R s) (x : Vec)
     : inner ((stepOf E P q r) x) ((stepOf E P r s) x) =_C 0_C :=
-  (kept_perp_killed E (P r) ((fst f) r) ((stepOf E P q r) x) ((stepOf E P r s) x) (step_kept E P f q r r l (fle_refl Reals r) x) (step_killed E P f r s m x)) ;
+  (kept_perp_killed E (P r) ((fst f) r) ((stepOf E P q r) x) ((stepOf E P r s) x)
+     (step_kept E P f q r r l (fle_refl Reals r) x) (step_killed E P f r s m x)) ;
 
 Schema error_step (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Nat) -> Real)) (e : Real) (b : StepsBelow Reals t e) (x z : Vec)
     (j : StepErrorsSmall E P t a e x z) (N : Nat) (i : ErrorSmall E P t a e x z N) : ErrorSmall E P t a e x z (succ N) :=
   (error_moved E P t a e x z N
     (sum_kept E P f (t N) (t (succ N)) (fst (b N)) (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z) (fst i)
       (step_error_kept E P f (t N) (t (succ N)) (a N) (fst (b N)) x z))
-    (orthogonal_errors E (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z) ((stepOf E P (t zero) (t N)) x) ((stepOf E P (t N) (t (succ N))) x) (e *_R e)
+    (orthogonal_errors E (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z)
+       ((stepOf E P (t zero) (t N)) x) ((stepOf E P (t N) (t (succ N))) x) (e *_R e)
       (kept_perp_killed E (P (t N)) ((fst f) (t N)) (sumError E P t a x z N) (stepError E P (t N) (t (succ N)) (a N) x z) (fst i)
         (step_error_killed E P f (t N) (t (succ N)) (a N) (fst (b N)) x z))
       (steps_orthogonal E P f (t zero) (t N) (t (succ N)) (first_is_least Reals t e b N) (fst (b N)) x) (snd i) (j N))) ;
@@ -382,7 +407,10 @@ Schema errors_small (P : Family) (f : IsProjectionFamily E P) (t a : (Pi (n : Na
 Schema operator_step_errors (T : Op) (h : SymmetricOperator E T) (P : Family) (p : IsSpectralFamily E T P) (t a : (Pi (n : Nat) -> Real)) (e : Real)
     (b : StepsBelow Reals t e) (g : TagsBetween Reals t a) (x : Vec) : StepErrorsSmall E P t a e x (T x) :=
   (fn (n : Nat) =>
-    (transport Vec (v. sqnorm (vsub E v (complex (a n) \Scaling (stepOf E P (t n) (t (succ n))) x)) <=_R e *_R e *_R sqnorm ((stepOf E P (t n) (t (succ n))) x))
+    (transport Vec
+       (v.
+          sqnorm (vsub E v (complex (a n) \Scaling (stepOf E P (t n) (t (succ n))) x)) <=_R e *_R e *_R sqnorm
+            ((stepOf E P (t n) (t (succ n))) x))
       (T ((stepOf E P (t n) (t (succ n))) x)) ((stepOf E P (t n) (t (succ n))) (T x)) ((step_commutes E T h P (fst (snd p)) (t n) (t (succ n))) x)
       (step_small E T h P p (t n) (t (succ n)) (a n) e (fst (g n)) (snd (g n)) (snd (b n)) (width_nonneg Reals t e b) x))) ;
 
@@ -400,7 +428,8 @@ Schema spectral_sum_near (T : Op) (h : SymmetricOperator E T) (P : Family) (p : 
 # Example: T(x1, x2) = (2 x1, 3 x2) with its family and c = 3.
 # Counterexample: the same family and T = 0, as the sums are near (2 x1, 3 x2).
 abbrevFm IsSpectralIntegral (T : Op) (P : Family) (c : Real) :=
-  (Forall (t a : (Pi (n : Nat) -> Real)) (e : Real) (b : StepsBelow Reals t e) (g : TagsBetween Reals t a) (N : Nat) (l : t zero <_Reals gneg R c) (m : c <_Reals t N)
+  (Forall (t a : (Pi (n : Nat) -> Real)) (e : Real) (b : StepsBelow Reals t e) (g : TagsBetween Reals t a) (N : Nat)
+     (l : t zero <_Reals gneg R c) (m : c <_Reals t N)
       (x : Vec) -> dsq E (T x) ((spectralSum E P t a N) x) <=_R e *_R e *_R sqnorm x) ;
 
 Schema bounded_spectral_integral (T : Op) (h : SymmetricOperator E T) (P : Family) (p : IsSpectralFamily E T P) (c : Real) (k : FormWithin E T c)
@@ -433,14 +462,11 @@ Schema spectral_theorem (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : Hi
     : (Exists (P : Family) * IsSpectralResolution E T P) :=
   (exists_elim
     (P. p. (exists_intro (P. IsSpectralResolution E T P) P
-        (both (IsSpectralFamily E T P)
-          (Both (Forall (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) -> (Q r) x = (P r) x)
-            (Forall (c : Real) (k : FormWithin E T c) -> IsSpectralIntegral E T P c))
-          (fst p)
-          (both (Forall (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) -> (Q r) x = (P r) x)
-            (Forall (c : Real) (k : FormWithin E T c) -> IsSpectralIntegral E T P c)
-            (fn (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) => spectral_family_unique E T P Q (fst p) (snd p) q r x)
-            (fn (c : Real) (k : FormWithin E T c) => bounded_spectral_integral E T (fst b) P (fst p) c k)))))
+        (proof show (Both (IsSpectralFamily E T P) (Both (Forall (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) -> (Q r) x = (P r) x)
+            (Forall (c : Real) (k : FormWithin E T c) -> IsSpectralIntegral E T P c)))
+ by (fst p)
+ and (fn (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) => spectral_family_unique E T P Q (fst p) (snd p) q r x)
+ and (fn (c : Real) (k : FormWithin E T c) => bounded_spectral_integral E T (fst b) P (fst p) c k) qed)))
     (spectral_family_exists em E uc h T b)) ;
 
 End ;

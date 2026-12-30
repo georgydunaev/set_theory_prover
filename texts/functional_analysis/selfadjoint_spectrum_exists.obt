@@ -201,17 +201,14 @@ Schema bounded_has_norm (sup : SupremumLaw Reals) (T : Operator E) (c : Real) (b
   (exists_elim
     (d. i. (exists_elim
         (m. r. (exists_intro (m. HasOperatorNorm E T m) m
-            (both (0_R <=_R m)
-              (Both (OperatorBoundedBy E T (m *_R m))
-                (Forall (d : Real) (b : OperatorBoundedBy E T d) -> m *_R m <=_R d))
-              (fst r)
-              (both (OperatorBoundedBy E T (m *_R m))
-                (Forall (d : Real) (b : OperatorBoundedBy E T d) -> m *_R m <=_R d)
-                (transport Real (u. OperatorBoundedBy E T u) d (m *_R m) (eq_sym Real (m *_R m) d (snd r))
+            (proof show (Both (0_R <=_R m) (Both (OperatorBoundedBy E T (m *_R m))
+                (Forall (d : Real) (b : OperatorBoundedBy E T d) -> m *_R m <=_R d)))
+ by (fst r)
+ and (transport Real (u. OperatorBoundedBy E T u) d (m *_R m) (eq_sym Real (m *_R m) d (snd r))
                   (infimum_is_bound E T d i))
-                (fn (d' : Real) (b' : OperatorBoundedBy E T d') =>
+ and (fn (d' : Real) (b' : OperatorBoundedBy E T d') =>
                   (fle_eq Reals d (m *_R m) d' d' (eq_sym Real (m *_R m) d (snd r)) (refl d')
-                    (((fst i) d') b')))))))
+                    (((fst i) d') b'))) qed)))
         (square_root_exists (mkCompleteOrderedField Reals sup) d (fst (infimum_is_bound E T d i)))))
     (infimum_exists em Reals sup (d. OperatorBoundedBy E T d)
       (exists_intro (d. OperatorBoundedBy E T d) c b)
@@ -319,11 +316,13 @@ Schema spectral_gap (T : Operator E) (l : IsLinearOperator E T) (t : SelfAdjoint
   (gap_estimate Reals (m *_R m) (sqnorm x) (sqnorm (T x)) (sqnorm (T (T x))) (b *_R a *_R sqnorm x)
     (fle_eq Reals (b *_R a *_R sqnorm x) (b *_R a *_R sqnorm x)
       (sqnorm ((shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x)))
-      (sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x)))
+      (sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R
+         ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x)))
       (refl (b *_R a *_R sqnorm x))
       (calc sqnorm ((shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x))
         =_R sqnorm (T (T x) + complex (-_R (m *_R m)) \Scaling x)                by two_shifts E T l m x in Vec
-        =_R sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x))
+        =_R sqnorm (T (T x)) +_R (-_R (m *_R m)) *_R (-_R (m *_R m)) *_R sqnorm x +_R
+          ((-_R (m *_R m)) *_R sqnorm (T x) +_R (-_R (m *_R m)) *_R sqnorm (T x))
             by (square_plus_multiple E (T (T x)) x (-_R (m *_R m)) (sqnorm (T x))
               (calc inner (T (T x)) x
                 =_C inner (T x) (T x)       by (t (T x)) x

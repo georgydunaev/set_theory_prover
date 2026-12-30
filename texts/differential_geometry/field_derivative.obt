@@ -189,13 +189,15 @@ abbrevTerm valueInTotal (M : MapField K (normedProduct K E E) (normedProduct K E
     (along K (normedProduct K E E) (normedProduct K E E) F M ((onFirstSlot K E E) u))
     (withSecondPoint K E E v)) ;
 Schema second_field_same (M : MapField K (normedProduct K E E) (normedProduct K E E) F) (v : Vec E)
-    : Id (MapField K E E F) (fieldThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E)) (inDirection K E F (secondFrom K E F M) v) :=
+    : Id (MapField K E E F) (fieldThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E))
+      (inDirection K E F (secondFrom K E F M) v) :=
   refl (fieldThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E)) ;
 Schema second_value_moved (M : MapField K (normedProduct K E E) (normedProduct K E E) F) (u v : Vec E)
     : Id (Fun K E F) (valueInTotal K E F M u v) (valueThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E) u) :=
   value_through K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E) u ;
 Schema second_value_same (M : MapField K (normedProduct K E E) (normedProduct K E E) F) (u v : Vec E)
-    : Id (Fun K E F) (valueThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E) u) (secondValue K E F (secondFrom K E F M) u v) :=
+    : Id (Fun K E F) (valueThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E) u)
+      (secondValue K E F (secondFrom K E F M) u v) :=
   (eq_map (MapField K E E F) (Fun K E F) (D. atVector K E F D u)
     (fieldThrough K E F (normedProduct K E E) M (withSecondPoint K E E v) (onFirstSlot K E E))
     (inDirection K E F (secondFrom K E F M) v)
@@ -309,10 +311,10 @@ Schema twice_exists (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E
             (D. (Exists (DD : (Pi (x u : Vec E) -> Fun K E F)) * TwiceOn K E F W f D DD))
             D
             (exists_intro (DD. TwiceOn K E F W f D DD) DD
-              (both (IsSmooth K E F W f)
-                (Both (FirstPart K E F W f D) (SecondPart K E F W D DD))
-                s
-                (both (FirstPart K E F W f D) (SecondPart K E F W D DD) h l)))))
+              (proof show (Both (IsSmooth K E F W f) (Both (FirstPart K E F W f D) (SecondPart K E F W D DD)))
+ by s
+ and h
+ and l qed))))
         (second_exists K E F hE W o f D h)))
     (first_exists K E F W o f s)) ;
 
@@ -461,7 +463,13 @@ open normed_signs K ;
 Schema equal_from_vectors (E : NormedSpace K) (a b : Scalar) (u v : Vec E) (hu : a u =_E b u)
     (hv : a v =_E b v) (h : (Forall (e : u =_E v) -> a = b)) : a = b :=
   (by_contradiction em (a = b)
-    (n. ((fn (m : a - b ≠ 0) => n (h (calc u =_E 0_E by killed_by_number K E (a - b) m u (difference_kills K E a b u hu) =_E v by sym killed_by_number K E (a - b) m v (difference_kills K E a b v hv))))
+    (n.
+       ((fn (m : a - b ≠ 0) =>
+           n
+             (h
+                (calc u
+                   =_E 0_E by killed_by_number K E (a - b) m u (difference_kills K E a b u hu)
+                   =_E v by sym killed_by_number K E (a - b) m v (difference_kills K E a b v hv))))
         (fn (z : a - b = 0) => n (group_sub_zero Group a b z))))) ;
 Schema second_symmetric_scalar (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E)
     (W : Sets (Vec E)) (o : IsNormOpen K E W) (f : Fun K E (fieldNormed K)) (D : MapField K E E (fieldNormed K))

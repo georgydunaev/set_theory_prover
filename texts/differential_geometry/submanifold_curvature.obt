@@ -58,7 +58,8 @@ Schema product_along_smooth (H E : NormedSpace K) (hH : FiniteLike K H) (hE : Fi
     sU) ;
 Schema induced_as_product (H E : NormedSpace K) (f : Fun K H E) (D : MapField K H H E)
     (g : (Pi (x v w : Vec E) -> Scalar)) (v w : Vec H)
-    : Id (Fun K H (fieldNormed K)) (fn (x : Vec H) => ((g (f x)) ((along K H H E D v) x)) ((along K H H E D w) x)) (fn (x : Vec H) => (((inducedForm K H E f D g) x) v) w) :=
+    : Id (Fun K H (fieldNormed K)) (fn (x : Vec H) => ((g (f x)) ((along K H H E D v) x)) ((along K H H E D w) x))
+      (fn (x : Vec H) => (((inducedForm K H E f D g) x) v) w) :=
   refl (fn (x : Vec H) => ((g (f x)) ((along K H H E D v) x)) ((along K H H E D w) x)) ;
 Schema induced_smooth (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E) (Q : Sets (Vec H))
     (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E))
@@ -99,19 +100,17 @@ Schema induced_is_metric (H E : NormedSpace K) (hH : FiniteLike K H) (hE : Finit
     (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E))
     (p : IsPatch K H E Q W f D DD) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (s : FormSeparates K H Q (inducedForm K H E f D g)) : IsMetric K H Q (inducedForm K H E f D g) :=
-  (both
-    (Both (FormLinear K H Q (inducedForm K H E f D g)) (FormSmooth K H Q (inducedForm K H E f D g)))
-    (Both (FormSymmetric K H Q (inducedForm K H E f D g)) (FormSeparates K H Q (inducedForm K H E f D g)))
-    (both
+  proof
+    show
+      (Both (Both (FormLinear K H Q (inducedForm K H E f D g)) (FormSmooth K H Q (inducedForm K H E f D g)))
+         (Both (FormSymmetric K H Q (inducedForm K H E f D g)) (FormSeparates K H Q (inducedForm K H E f D g))))
+ by (both
       (FormLinear K H Q (inducedForm K H E f D g))
       (FormSmooth K H Q (inducedForm K H E f D g))
       (induced_linear K H E Q W f D DD p g m)
       (fn (v w : Vec H) => induced_smooth K H E hH hE Q W f D DD p g m v w))
-    (both
-      (FormSymmetric K H Q (inducedForm K H E f D g))
-      (FormSeparates K H Q (inducedForm K H E f D g))
-      (induced_symmetric K H E Q W f D DD p g m)
-      s)) ;
+ and (induced_symmetric K H E Q W f D DD p g m)
+ and s qed ;
 
 # The derivative D x of the map f is one-to-one for each x of Q, so f is an immersion.
 # Example: f(x) = (cos x, sin x) from R to R^2.
@@ -134,7 +133,8 @@ Schema difference_zero (H : NormedSpace K) (Q : Sets (Vec H)) (q : (Pi (x v w : 
     (l : FormLinear K H Q q) (x : Vec H) (i : Q x) (a b : Vec H)
     (e : (Forall (w : Vec H) -> ((q x) a) w = ((q x) b) w)) (w : Vec H) : ((q x) (gsub (vecs H) a b)) w = 0 :=
   calc ((q x) (gsub (vecs H) a b)) w
-    = gadd (vecs (fieldNormed K)) ((fn (v : Vec H) => ((q x) v) w) a) ((fn (v : Vec H) => ((q x) v) w) (-_H b))  by ((fst ((fst ((l x) i)) w)) a) (-_H b)
+    = gadd (vecs (fieldNormed K)) ((fn (v : Vec H) => ((q x) v) w) a) ((fn (v : Vec H) => ((q x) v) w) (-_H b)) by
+      ((fst ((fst ((l x) i)) w)) a) (-_H b)
     = ((q x) a) w + gneg (vecs (fieldNormed K)) ((fn (v : Vec H) => ((q x) v) w) b)
         by (eq_map Scalar Scalar (z. ((q x) a) w + z)
           ((fn (v : Vec H) => ((q x) v) w) (-_H b))
@@ -261,16 +261,28 @@ Schema submanifold_factor (complete : SupremumLaw K) (H E : NormedSpace K) (hH :
     (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v : Vec H)
     (r : Scalar)
-    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * r = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * r + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * r :=
+    : (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * r =
+      ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * r +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * r :=
   calc (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * r
-    = (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) + ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) + (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v))) * r
+    =
+      (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) +
+         ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) +
+         (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v))) * r
         by (eq_map (el Group) (el Group) (z. z * r)
           ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) + ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) + (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
+          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) +
+             ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) +
+             (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
           (eq_trans (el Group)
             ((((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u)
-            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) + ((g (f x)) (secondForm K H E G f D DD S x v v)) (secondForm K H E G f D DD S x u u) + (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x v u)))
-            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) + ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) + (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
+            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) +
+               ((g (f x)) (secondForm K H E G f D DD S x v v)) (secondForm K H E G f D DD S x u u) +
+               (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x v u)))
+            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) +
+               ((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) +
+               (-((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)))
             (gauss_in_chart em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v v u)
             (eq_map2 Scalar Scalar Scalar
               (a. b. ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) + a + (-b))
@@ -287,7 +299,9 @@ Schema submanifold_factor (complete : SupremumLaw K) (H E : NormedSpace K) (hH :
                 (secondForm K H E G f D DD S x u v)
                 (second_form_is_symmetric em K complete H E hH hE Q W f D DD p g G lc S ls x i v u)))))
         at (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * r
-    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * r + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * r
+    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * r +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * r
         by algebra ;
 
 End ;
@@ -328,7 +342,10 @@ Schema submanifold_sectional (complete : SupremumLaw K) (H E : NormedSpace K) (h
     (ls : LeviCivitaIn K H Q (inducedForm K H E f D g) S) (SS : (Pi (x t u v : Vec H) -> Vec H))
     (hS : IsConnectionMap K H Q S) (dS : IsSymbolDerivative K H Q S SS) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (x : Vec H) (i : Q x) (u v : Vec H)
-    : sectionalAt K H S SS (inducedForm K H E f D g) x u v = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) :=
+    : sectionalAt K H S SS (inducedForm K H E f D g) x u v = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) :=
   calc sectionalAt K H S SS (inducedForm K H E f D g) x u v
     = (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * inv (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
         by sectional_value K H S SS (inducedForm K H E f D g) x u v
@@ -341,20 +358,38 @@ Schema submanifold_sectional (complete : SupremumLaw K) (H E : NormedSpace K) (h
             (fn (a b : Vec H) => induced_value K H E f D g x a b)
             u
             v))
-        at (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * inv (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
-    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+        at (((inducedForm K H E f D g) x) (curvatureAt K H S SS x u v v)) u * inv
+          (areaForm Ring (vecs H) (a. b. (((inducedForm K H E f D g) x) a) b) u v)
+    = ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
         by (submanifold_factor em K complete H E hH hE Q W f D DD p g G lc S ls SS hS dS GG hG dG x i u v
           (inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))))
-    = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
+    = sectionalAt K E G GG g (f x) ((D x) u) ((D x) v) +
+      (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+         ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+      (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v))
         by (eq_map Scalar Scalar
-          (z. z + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
-          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (z.
+             z +
+               (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+                  ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+               (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+          (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+             (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
           (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
           (eq_sym Scalar
             (sectionalAt K E G GG g (f x) ((D x) u) ((D x) v))
-            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
+            (((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+               (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)))
             (sectional_value K E G GG g (f x) ((D x) u) ((D x) v))))
-        at ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) + (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) - ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) ;
+        at ((g (f x)) (curvatureAt K E G GG (f x) ((D x) u) ((D x) v) ((D x) v))) ((D x) u) * inv
+          (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) +
+          (((g (f x)) (secondForm K H E G f D DD S x u u)) (secondForm K H E G f D DD S x v v) -
+             ((g (f x)) (secondForm K H E G f D DD S x u v)) (secondForm K H E G f D DD S x u v)) * inv
+          (areaForm Ring (vecs E) (a. b. ((g (f x)) a) b) ((D x) u) ((D x) v)) ;
 
 End ;
 
@@ -375,7 +410,13 @@ Schema slope_moved (H E : NormedSpace K) (Q : Sets (Vec H)) (o : IsNormOpen K H 
 
 End ;
 
-Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E)) (q : (IsPatch K E E W V phi L LL)) (f2 : (Fun K H E)) (D2 : (MapField K H H E)) (DD2 : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p2 : (IsPatch K H E Q V f2 D2 DD2)) (same : (Forall (y : (el (vecs H))) -> (Forall (j : (Q y)) -> (Id (el (vecs E)) (f2 y) (phi (f y)))))) ;
+Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD))
+  (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E))
+  (q : (IsPatch K E E W V phi L LL)) (f2 : (Fun K H E)) (D2 : (MapField K H H E))
+  (DD2 : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p2 : (IsPatch K H E Q V f2 D2 DD2))
+  (same : (Forall (y : (el (vecs H))) -> (Forall (j : (Q y)) -> (Id (el (vecs E)) (f2 y) (phi (f y)))))) ;
 open normed_signs K ;
 
 Schema composed_first_path (c : Path K H) (t : Scalar) (i : Q (c t)) (u : Vec H) (hc : HasSlopeAt K H c t u)
@@ -448,7 +489,13 @@ Schema law_order (a b c : E) : a + b + c = b + (a + c) :=
 
 End ;
 
-Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E)) (q : (IsPatch K E E W V phi L LL)) (f2 : (Fun K H E)) (D2 : (MapField K H H E)) (DD2 : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p2 : (IsPatch K H E Q V f2 D2 DD2)) (same : (Forall (y : (el (vecs H))) -> (Forall (j : (Q y)) -> (Id (el (vecs E)) (f2 y) (phi (f y)))))) ;
+Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD))
+  (V : (Sets (el (vecs E)))) (phi : (Fun K E E)) (L : (MapField K E E E)) (LL : (ConnectionMap K E))
+  (q : (IsPatch K E E W V phi L LL)) (f2 : (Fun K H E)) (D2 : (MapField K H H E))
+  (DD2 : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p2 : (IsPatch K H E Q V f2 D2 DD2))
+  (same : (Forall (y : (el (vecs H))) -> (Forall (j : (Q y)) -> (Id (el (vecs E)) (f2 y) (phi (f y)))))) ;
 open normed_signs K ;
 
 Schema ambient_moved (hE : FiniteLike K E) (G G2 : ConnectionMap K E) (law : ChristoffelLaw K E W phi L LL G G2)
@@ -590,25 +637,19 @@ Schema second_form_moved (complete : SupremumLaw K) (H E : NormedSpace K) (hH : 
 Schema patch_is_change (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets (Vec E))
     (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL)
     (r : ReachesAll K E W L) : IsSmoothChange K E W V phi L LL :=
-  (both
-    (Both (Both (IsNormOpen K E W) (IsNormOpen K E V)) (Forall (x : Vec E) (i : W x) -> V (phi x)))
-    (Both
+  proof show (Both (Both (Both (IsNormOpen K E W) (IsNormOpen K E V)) (Forall (x : Vec E) (i : W x) -> V (phi x))) (Both
       (Both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL))
-      (Both (SecondSymmetric K E W LL) (ReachesAll K E W L)))
-    (both
+      (Both (SecondSymmetric K E W LL) (ReachesAll K E W L))))
+ by (both
       (Both (IsNormOpen K E W) (IsNormOpen K E V))
       (Forall (x : Vec E) (i : W x) -> V (phi x))
       (fst q)
       (fst (snd q)))
-    (both
-      (Both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL))
-      (Both (SecondSymmetric K E W LL) (ReachesAll K E W L))
-      (both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL) (fst (fst (snd (snd (snd q)))))
+ and (both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL) (fst (fst (snd (snd (snd q)))))
         (fst (snd (snd (snd (snd q))))))
-      (both (SecondSymmetric K E W LL) (ReachesAll K E W L)
-        (fn (x : Vec E) (i : W x) (u v : Vec E) =>
+ and (fn (x : Vec E) (i : W x) (u v : Vec E) =>
           mixed_derivatives em K complete E E hE hE W (fst (fst q)) phi L LL (snd (snd q)) x i u v)
-        r))) ;
+ and r qed ;
 Schema isometry_second_form (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
     (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (V : Sets (Vec E)) (phi : Fun K E E)
