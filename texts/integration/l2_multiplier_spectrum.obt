@@ -61,6 +61,13 @@ Schema small_enough_factor (d : Scalar) (d0 : 0 <= d) : d * (smallEnough K d * s
     show d * (e * e) < 1 by fle_lt_trans K (d * (e * e)) (d * e) 1 i j
   qed ;
 
+# e <= |v| gives e e <= v v for e >= 0
+Schema square_above (e v : Scalar) (e0 : 0 <= e) (h : e <= |v|) : e * e <= v * v :=
+  (fle_eq K (e * e) (e * e) (|v| * |v|) (v * v) (refl (e * e)) (fabs_square K v) (fsquare_le K e (|v|) e0 h)) ;
+# t - (t - v) = v
+Schema shift_back (t v u : Scalar) (e : u = t - v) : v = t - u :=
+  (eq_trans Scalar v (t - (t - v)) (t - u) (calc v = t - (t - v) by algebra) (eq_map Scalar Scalar (y. t - y) (t - v) u (eq_sym Scalar u (t - v) e))) ;
+
 # q <= d r, r <= c q and d c < 1 give q = 0, for q >= 0 and d >= 0
 Schema squeezed_zero (d c q r : Scalar) (d0 : 0 <= d) (q0 : 0 <= q) (h : q <= d * r) (k : r <= c * q) (b : d * c < 1) : q = 0 :=
   (zero_of_multiple K (1 - d * c) q (fsub_pos K (d * c) 1 b) q0
@@ -123,6 +130,40 @@ Schema multiplier_shift (x z : Vec) (a : ((Graph V) x z)) : ((Graph W) x (gadd G
           ((snd (snd (snd (snd (snd (snd (fst s))))))) f (fst (fst i)) (complex t) x (fst (snd i)))
           ((fst (snd (snd (snd (snd (snd (fst s))))))) ((Mul V) f) (snd (fst i)) z (snd (snd i))))))
     a) ;
+End ;
+
+# ---- squares of norms ----
+Schema class_square_integral (f : Fun) (a : (InL2 f)) (x : Vec) (i : ((R f) x)) : (IntegralIs K X L I (fn (x : X) => (sqabs (f x))) (Q x)) :=
+  (l2_square_integral em Z complete X L I w rpart ipart join p f (Q x) (snd ((snd (snd s)) f a x i))) ;
+Section (f h : (ComplexFun Z X)) (a : ((IsL2 Z X L I rpart ipart) f)) (b : ((IsL2 Z X L I rpart ipart) h)) (x z : (el G)) (i : ((R f) x)) (j : ((R h) z)) (T : (Pi (x : X) -> prop)) (null : (IsNull (cf_reals Z) X L I T)) (c : (rel (ring (cf_reals Z)))) ;
+Schema square_below_pointwise (k : (Forall (x : X) (n : (Not (T x))) -> (sqabs (h x)) <= c * (sqabs (f x)))) : (Q z) <= c * (Q x) :=
+  (integral_is_monotone_outside em K complete X L I w T null
+    (fn (x : X) => (sqabs (h x))) (Q z) (class_square_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s h b z j)
+    (fn (x : X) => (c * (sqabs (f x)))) (c * (Q x)) (integral_is_multiple em K complete X L I w c (fn (x : X) => (sqabs (f x))) (Q x) (class_square_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s f a x i)) k) ;
+Schema square_above_pointwise (k : (Forall (x : X) (n : (Not (T x))) -> c * (sqabs (f x)) <= (sqabs (h x)))) : c * (Q x) <= (Q z) :=
+  (integral_is_monotone_outside em K complete X L I w T null
+    (fn (x : X) => (c * (sqabs (f x)))) (c * (Q x)) (integral_is_multiple em K complete X L I w c (fn (x : X) => (sqabs (f x))) (Q x) (class_square_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s f a x i))
+    (fn (x : X) => (sqabs (h x))) (Q z) (class_square_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s h b z j) k) ;
+End ;
+
+# ---- t outside of the essential range ----
+Section (q : (SpaceLaws Z G m B Q)) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+# |W| >= e outside of a null set gives e e |x|^2 <= |z|^2
+Schema multiplier_large (W : (NumFun K X)) (e : Scalar) (e0 : 0 < e) (null : (IsNull K X L I (fn (x : X) => (|W x| < e)))) : (ValuesLarge Space (Graph W) (e * e)) :=
+  (both (pos Space (e * e)) (Forall (x z : Vec) (a : ((Graph W) x z)) -> (e * e) * (Q x) <= (Q z)) (fmul_pos K e e e0 e0)
+    (fn (x z : Vec) (a : ((Graph W) x z)) =>
+      (exists_elim (f. i.
+          (square_above_pointwise em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s f ((Mul W) f) (fst (fst i)) (snd (fst i)) x z (fst (snd i)) (snd (snd i)) (fn (x : X) => (|W x| < e)) null (e * e)
+            (fn (x : X) (n : (Not (|W x| < e))) =>
+              (fle_eq K ((sqabs (f x)) * (e * e)) ((e * e) * (sqabs (f x))) ((sqabs (f x)) * ((W x) * (W x))) (sqabs (((Mul W) f) x))
+                (rmul_comm (ring K) (sqabs (f x)) (e * e))
+                (eq_trans Scalar ((sqabs (f x)) * ((W x) * (W x))) ((W x) * (W x) * (sqabs (f x))) (sqabs (((Mul W) f) x))
+                  (rmul_comm (ring K) (sqabs (f x)) ((W x) * (W x)))
+                  (eq_sym Scalar (sqabs (((Mul W) f) x)) ((W x) * (W x) * (sqabs (f x))) (real_times_square Z rpart ipart join p (W x) (f x))))
+                (fmul_le K (e * e) ((W x) * (W x)) (sqabs (f x)) (square_nonneg_parts Z rpart ipart join p (f x))
+                  (square_above K e (W x) (fst e0) (fle_of_not_lt K e (|W x|) n)))))))
+        a))) ;
 End ;
 End ;
 End ;
