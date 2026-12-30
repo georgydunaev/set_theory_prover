@@ -11,7 +11,7 @@
 # Idea. For a curve on [a, b] with the length L and the energy En, L^2 <= 2 (b - a) En, with equality only for constant speed (energy_equality). The shortest
 # geodesic between the end points, run over [a, b] with constant speed, has 2 (b - a) En = d^2. So a curve of least energy has L^2 <= d^2.
 # Compared with the notes: they need no completeness, as they run each curve with constant speed. Here a curve whose speed has zeros cannot be run so, and the
-# shortest geodesic is compared instead.
+# shortest geodesic is compared instead. Without completeness: least_with_corners.obt.
 # Premises: excluded middle, the supremum law, unique choice, and that E is like a space of finite dimension.
 use "shortest_geodesic.obt";
 
