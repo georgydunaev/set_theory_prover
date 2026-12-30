@@ -29,7 +29,7 @@ class DefiningAxioms(unittest.TestCase):
                     rows, symbol = line.split("|")[0].split(":")
                     self.assertEqual(len(symbol.split()), 1, line)
                     for row in rows.split():
-                        name = re.escape(row.removesuffix("_typing").rstrip("*")) + ("" if row.endswith("*") else r"\b")
+                        name = re.escape(row.removesuffix(".typing").rstrip("*")) + ("" if row.endswith("*") else r"\b")
                         self.assertRegex(text, r"\b" + name, f"{system}: {row}")
 
     def test_the_lists_of_axioms_without_a_symbol_are_current(self):

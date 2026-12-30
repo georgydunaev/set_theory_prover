@@ -294,7 +294,7 @@ def fragments(text, directory):
     """Thm_NAME.html: the proof of a theorem (Thm or Schema) as written, with the symbols of SYMBOLS. The pages of the systems with
     a theory file show it; the rules are entries of their own (program/obt/site/type_declarations.ML)."""
     os.makedirs(directory, exist_ok=True)
-    coloured = lines_of(text, False)
+    source, coloured = text.split("\n"), lines_of(text, False)
     symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else shown_name(t) if role == "bound" else t
     for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)

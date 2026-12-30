@@ -437,10 +437,7 @@ in
       val sections = if headings then sections_by_headings (lines_of whole) else sections_by_kind ()
       val levels = Vector.fromList (List.map #1 sections)
       fun json_texts names = "[" ^ commas (List.map (fn n => "\"" ^ json_escape n ^ "\"") names) ^ "]"
-      fun json_rule (RulePart (name, rule)) = SOME ("{\"name\": \"" ^ json_escape name ^ "\", \"statement\": \"" ^ json_escape (M.plain rule) ^ "\"}")
-        | json_rule _ = NONE
       fun json ({ name, ... } : record) =
-        (case List.mapPartial json_rule (parts_of name) of [] => [] | rules => [("rules", "[" ^ commas rules ^ "]")]) @
         (case below name of [] => [] | lines => [("where", json_texts (List.map MarkedSigns.plain lines))]) @
         (case origins_of name of
             [] => []
