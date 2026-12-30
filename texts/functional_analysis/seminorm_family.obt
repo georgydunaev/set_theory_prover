@@ -127,9 +127,11 @@ open scalar_signs K ;
 open groups_signs ;
 let x - y := (rsub Ring x y) ;
 
-# The function 0, and the sum of two functions.
-# Example: |x1| + |x2| is the sum of |x1| and |x2| on R^2.
+# The function with the value 0 at each vector.
+# Example: on R^2 it is a seminorm, but not a norm.
 abbrevTerm zeroSize : SizeOn K V m := (fn (x : el V) => 0) ;
+# The function q x + r x.
+# Example: |x1| + |x2| for q x = |x1| and r x = |x2| on R^2.
 abbrevTerm sumSize (q r : SizeOn K V m) : SizeOn K V m := (fn (x : el V) => q x + r x) ;
 
 Schema zero_seminorm : IsSeminorm K V m (zeroSize K V m) :=
@@ -171,10 +173,13 @@ Schema finite_sum_add (q q' : SizeOn K V m) (g : IsFiniteSum K V m I p q) (g' : 
 # Counterexample: p i x = xi on R^2.
 abbrevFm IsSeminormFamily := (Forall (i : I) -> IsSeminorm K V m (p i)) ;
 
-# The open sets of the family: around each c in W there is a ball of a finite sum of the family that is a subset of W.
-# Example: p i x = |xi| on R^2 for i = 1, 2: the usual open sets of the plane.
+# For some finite sum q of the family and some e > 0 the ball of the x with q (x - c) < e is a subset of W.
+# Example: p i x = |xi| on R^2 for i = 1, 2, W the square 0 < x1, x2 < 1, c its center, with q x = |x1| + |x2| and e = 1/2.
+# Counterexample: the same with c a corner of the square; also the family with the one member |x1|, as its balls are strips.
 abbrevFm HasSeminormBall (W : Sets (el V)) (c : el V) :=
   (Exists (q : SizeOn K V m) * Both (IsFiniteSum K V m I p q) (Exists (e : Scalar) * Both (0 < e) (Within (el V) (seminormBall K V m q c e) W))) ;
+# The open sets of the family: the sets W with such a ball around each of their points.
+# Example: p i x = |xi| on R^2 for i = 1, 2: the usual open sets of the plane.
 abbrevTerm familyOpens : Sets (Sets (el V)) := (fn (W : Sets (el V)) => (Forall (c : el V) (w : W c) -> HasSeminormBall K V m I p W c)) ;
 
 Schema has_seminorm_ball (W : Sets (el V)) (c : el V) (q : SizeOn K V m) (g : IsFiniteSum K V m I p q) (e : Scalar) (e0 : 0 < e)
