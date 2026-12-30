@@ -32,6 +32,7 @@ common/ordered_field_estimates | Estimates in an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
+common/later_numbers | The order of the natural numbers
 common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
@@ -297,6 +298,9 @@ functional_analysis/hille_yosida | The theorem of Hille and Yosida
 functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
 functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
+functional_analysis/compact_operator | Compact operators
+functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
+functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
