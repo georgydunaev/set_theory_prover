@@ -183,7 +183,7 @@ local
   val gA = [In a on]
   val g = closedS :: gA
   val onA = hyp g (In a on)
-  val core = solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set onA))
+  val core = solutionFacts (use (allE (Mktd1Reader.theorem "thm_ordinal_iteration_solution") [S,a]) (in_set onA))
   fun sOn m = use (allE (lift (gl_of m) (hyp g closedS)) [subject m]) m
   val tv = DefGen.fresh_var ()
   fun step onB earlier =
@@ -198,7 +198,7 @@ local
           rw (eqSym (andE2 info)) (In k on) (sOn (earlier (andE1 info)))))
         val setK = famSet K (S,J) b (in_set onB)
         val unionOn = use (allE (Mktd1Reader.theorem "lem_union_of_ordinal_set_in_on") [K]) (andI setK inOnK)
-        val total = use (allE lem_ordinal_binary_union [a,cup K]) (both onA unionOn)
+        val total = use (allE (Mktd1Reader.theorem "lem_ordinal_binary_union") [a,cup K]) (both onA unionOn)
     in rw (eqSym eq) (In (app J b) on) total end
   val closed = ordinalInduction g tv (fn t => In (app J t) on) step
 in
@@ -227,7 +227,7 @@ local
 
   fun recursion ma mb =   (* a + b = a U U{OrdSuccessorMap(J(c)) | c in b} *)
     let val a = subject ma and b = subject mb
-        val core = solutionFacts (use (allE thm_ordinal_iteration_solution [S,a]) (in_set ma))
+        val core = solutionFacts (use (allE (Mktd1Reader.theorem "thm_ordinal_iteration_solution") [S,a]) (in_set ma))
     in equationAt core mb end
   (* z in J(b) --> z in a \/ exists c. c in b /\ z = a + c *)
   fun claim a b z cv = Or (In z a) (Ex cv (And (In (EVar cv) b) (Eq z (ordSum (a,EVar cv)))))

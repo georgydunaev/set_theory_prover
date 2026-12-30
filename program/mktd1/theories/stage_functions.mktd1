@@ -1,114 +1,60 @@
 theory MKTD1A;
 use "mktd1/library/set_images.ML";
 use "mktd1/library/stage_and_rank_graphs.ML";
-use "mktd1/library/limit_recursion_approximation.ML";
+use "mktd1/theories/ordinal_iteration.mktd1";
+use "mktd1/theories/binary_unions.mktd1";
 use "mktd1/library/power_and_union_members.ML";
 use "mktd1/theories/class_function_values.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
 use "mktd1/theories/proper_universe.mktd1";
 use "mktd1/theories/stage_equations.mktd1";
 use "mktd1/theories/von_neumann_hierarchy.mktd1";
-# Transfinite recursion gives a class function H on ON with H(A) = U {P(H(b)) | b in A}. Every set is a subclass of some
-# H(a), so the equation holds also at the proper class ON. H agrees with every class function that satisfies the laws of
-# the stages, hence H is VStageGraph.
+# Transfinite iteration of the power class from 0 gives a class function H on ON with H(A) = U {P(H(b)) | b in A}. Every
+# set is a subclass of some H(a), so the equation holds also at the proper class ON. H agrees with every class function
+# that satisfies the laws of the stages, hence H is VStageGraph.
 section "The function of the stages";
 abbrevTerm Powers (H A) := {y | exists b. b in A /\ y = Power((H)(b))};
 abbrevFm Stages (H) := (H class-function /\ Dom(H) = ON) /\ (forall A. A in ON --> (H)(A) = Union(Powers(H, A)));
 
-lemma lem_set_from_power_set : forall x. Power(x) set --> x set
+abbrevTerm PowerFn := {p | exists f. f set /\ p = (f, Power(f))};
+lemma lem_power_function_value : forall x. x set --> (PowerFn)(x) = Power(x)
 proof
-  take x; assume p : Power(x) set;
-  have s : forall z. z in x --> z in Union(Power(x)) proof
-    take z; assume m : z in x;
-    have i : forall w. w in {z} --> w in x proof
-      take w; assume n : w in {z};
-      show w in x by rewrite [andE2 (fwd (elem def_singleton [z] [w]) n)] m;
-    qed;
-    note k = bwd (elem def_power_class [x] [{z}]) (andI (use (thm_singleton_is_set [z]) (in_set m)) (subI i));
-    show z in Union(Power(x)) by subE (use (thm_member_subclass_of_union [Power(x), {z}]) k) (bwd (elem def_singleton [z] [z]) (andI (in_set m) (refl [z])));
+  take x; assume s : x set;
+  note t = use (PowSetAx [x]) s;
+  note m = bwd (compr [PowerFn] [(x, Power(x))]) (andI (use (lem_dunaev_pair_set [x, Power(x)]) (andI s t)) (exI {exists f. f set /\ (x, Power(x)) = (f, Power(f))} [x] (andI s (refl [(x, Power(x))]))));
+  have u : forall z. (x, z) in PowerFn --> z = Power(x) proof
+    take z; assume n : (x, z) in PowerFn;
+    obtain f where q : f set /\ (x, z) = (f, Power(f)) by andE2 (fwd (compr [PowerFn] [(x, z)]) n);
+    note e = use (thm_dunaev_opair_injective [x, z, f, Power(f)]) (andE2 q);
+    show z = Power(x) by rewrite [andE1 e] (andE2 e);
   qed;
-  show x set by use (HeredityAx [x, Union(Power(x))]) (andI (subI s) (use (lem_union_set_from_tarski [Power(x)]) p));
+  show (PowerFn)(x) = Power(x) by use (lem_eval_unique_pair [PowerFn, x, Power(x)]) (andI m (andI t u));
 qed;
 
-abbrevTerm U (F) := Union(F[Dom(F)]);
-# The family {P(F(b)) | b in Dom F} is a part of P(P(U F[Dom F])).
-lemma lem_von_neumann_step_set : forall F. F set --> VonNeumannStepG(F) set
-proof
-  take F; assume f : F set;
-  note i = use (lem_union_set_from_tarski [F[Dom(F)]]) (use (thm_set_image [F, Dom(F)]) (use (thm_set_domain [F]) f));
-  have s : forall y. y in (Powers(F, Dom(F))) --> y in Power(Power(U(F))) proof
-    take y; assume m : y in (Powers(F, Dom(F)));
-    obtain b where q : b in Dom(F) /\ y = Power((F)(b)) by andE2 (fwd (compr [Powers(F, Dom(F))] [y]) m);
-    have p : Power((F)(b)) set by rewrite [eqSym (andE2 q)] (in_set m);
-    note v = bwd (elem def_relational_image [F, Dom(F)] [(F)(b)]) (andI (use (lem_set_from_power_set [(F)(b)]) p) (exI {exists a. a in Dom(F) /\ (F)(a) = (F)(b)} [b] (andI (andE1 q) (refl [(F)(b)]))));
-    have t : forall z. z in y --> z in Power(U(F)) proof
-      take z; assume n : z in y;
-      have w : z in Power((F)(b)) by rewrite [eqSym (andE2 q)] n;
-      note c = andE2 (fwd (elem def_power_class [(F)(b)] [z]) w);
-      have e : forall x. x in z --> x in U(F) proof
-        take x; assume k : x in z;
-        show x in U(F) by subE (use (thm_member_subclass_of_union [F[Dom(F)], (F)(b)]) v) (subE c k);
-      qed;
-      show z in Power(U(F)) by bwd (elem def_power_class [U(F)] [z]) (andI (in_set n) (subI e));
-    qed;
-    show y in Power(Power(U(F))) by bwd (elem def_power_class [Power(U(F))] [y]) (andI (in_set m) (subI t));
-  qed;
-  note p = use (lem_power_set_from_tarski [Power(U(F))]) (use (lem_power_set_from_tarski [U(F)]) i);
-  show VonNeumannStepG(F) set by rewrite [unfold def_von_neumann_step_generator [F]] (use (lem_union_set_from_tarski [Powers(F, Dom(F))]) (use (HeredityAx [Powers(F, Dom(F)), Power(Power(U(F)))]) (andI (subI s) p)));
-qed;
-
-abbrevTerm Steps := {p | exists f. f set /\ p = (f, VonNeumannStepG(f))};
-lemma lem_von_neumann_step_function : (Steps class-function /\ Dom(Steps) = V) /\ (forall g. g set --> (Steps)(g) = VonNeumannStepG(g))
-proof
-  have m : forall g. g set --> (g, VonNeumannStepG(g)) in Steps proof
-    take g; assume s : g set;
-    show (g, VonNeumannStepG(g)) in Steps by bwd (compr [Steps] [(g, VonNeumannStepG(g))]) (andI (use (lem_dunaev_pair_set [g, VonNeumannStepG(g)]) (andI s (use (lem_von_neumann_step_set [g]) s))) (exI {exists f. f set /\ (g, VonNeumannStepG(g)) = (f, VonNeumannStepG(f))} [g] (andI s (refl [(g, VonNeumannStepG(g))]))));
-  qed;
-  have v : forall x y. (x, y) in Steps --> y = VonNeumannStepG(x) proof
-    take x y; assume h : (x, y) in Steps;
-    obtain f where q : f set /\ (x, y) = (f, VonNeumannStepG(f)) by andE2 (fwd (compr [Steps] [(x, y)]) h);
-    note e = use (thm_dunaev_opair_injective [x, y, f, VonNeumannStepG(f)]) (andE2 q);
-    show y = VonNeumannStepG(x) by rewrite [andE1 e] (andE2 e);
-  qed;
-  have p : forall z. z in Steps --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
-    take z; assume h : z in Steps;
-    obtain f where q : f set /\ z = (f, VonNeumannStepG(f)) by andE2 (fwd (compr [Steps] [z]) h);
-    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [f] (exI {exists b. f set /\ (b set /\ z = (f, b))} [VonNeumannStepG(f)] (andI (andE1 q) (andI (use (lem_von_neumann_step_set [f]) (andE1 q)) (andE2 q))));
-  qed;
-  have u : forall x y z. (x, y) in Steps /\ (x, z) in Steps --> y = z proof
-    take x y z; assume h : (x, y) in Steps /\ (x, z) in Steps;
-    show y = z by eqTrans (use (inst v [x, y]) (andE1 h)) (eqSym (use (inst v [x, z]) (andE2 h)));
-  qed;
-  note s = bwd (unfold def_single_valued [Steps]) u;
-  have l : forall x. x in Dom(Steps) --> x in V proof
-    take x; assume h : x in Dom(Steps);
-    show x in V by use (thm_set_in_universal_class [x]) (in_set h);
-  qed;
-  have r : forall x. x in V --> x in Dom(Steps) proof
-    take x; assume h : x in V;
-    show x in Dom(Steps) by use (lem_first_component_in_domain [Steps, x, VonNeumannStepG(x)]) (use (inst m [x]) (in_set h));
-  qed;
-  have e : forall g. g set --> (Steps)(g) = VonNeumannStepG(g) proof
-    take g; assume h : g set;
-    show (Steps)(g) = VonNeumannStepG(g) by use (use (lem_single_valued_graph_value [Steps, g, VonNeumannStepG(g)]) s) (use (inst m [g]) h);
-  qed;
-  show (Steps class-function /\ Dom(Steps) = V) /\ (forall g. g set --> (Steps)(g) = VonNeumannStepG(g)) by andI (andI (use (use (lem_class_function_from_graph [Steps]) (bwd (unfold def_pure_graph [Steps]) p)) s) (eqI (subI l) (subI r))) e;
-qed;
-
+abbrevTerm Iterates (H A) := {y | exists c. c in A /\ y = (PowerFn)((H)(c))};
 lemma lem_von_neumann_stage_function_exists : exists H. Stages(H)
 proof
-  obtain F where f : RecSolution(Steps, F) by andE1 (uniqueE (use (thm_transfinite_recursion [Steps]) (andE1 lem_von_neumann_step_function)));
-  note d = fwd (unfold def_recursion_solution [Steps, F]) f;
+  obtain F where f : OrdIterationSolution(PowerFn, 0, F) by use (lem_ordinal_iteration_solution_exists [PowerFn, 0]) (in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)));
+  note d = fwd (unfold def_ordinal_iteration_solution [PowerFn, 0, F]) f;
   have s : forall A. A in ON --> (F)(A) = Union(Powers(F, A)) proof
     take A; assume m : A in ON;
-    note r = use (use (thm_set_restriction [F, A]) (andE1 (andE1 d))) (in_set m);
-    have k : A c= Dom(F) by rewrite [andE2 (andE1 d)] (use (thm_on_member_subclass [A]) m);
-    have v : forall b. b in A --> Restrict(F, A)(b) = F(b) proof
-      take b; assume n : b in A;
-      show Restrict(F, A)(b) = F(b) by use (lem_restriction_value [F, A, b]) (andI (andE1 (andE1 d)) (andI n (subE k n)));
+    have v : forall c. c in A --> (PowerFn)((F)(c)) = Power((F)(c)) proof
+      take c; assume n : c in A;
+      show (PowerFn)((F)(c)) = Power((F)(c)) by use (lem_power_function_value [(F)(c)]) (use (use (thm_class_function_value_is_set [F, c]) (andE1 (andE1 d))) (subE (eqSub2 (andE2 (andE1 d))) (subE (use (thm_on_member_subclass [A]) m) n)));
     qed;
-    note g = use (inst (fwd (unfold def_recursion_law [F, Steps, ON]) (andE2 d)) [A, Restrict(F, A)]) (andI m (refl [Restrict(F, A)]));
-    show (F)(A) = Union(Powers(F, A)) by eqTrans (eqTrans g (use (inst (andE2 lem_von_neumann_step_function) [Restrict(F, A)]) r)) (use (lem_von_neumann_step_on_stage [Restrict(F, A), F, A]) (andI (use (lem_restriction_domain [F, A]) (andI (andE1 (andE1 d)) k)) v));
+    have l : forall y. y in Iterates(F, A) --> y in Powers(F, A) proof
+      take y; assume n : y in Iterates(F, A);
+      obtain c where q : c in A /\ y = (PowerFn)((F)(c)) by andE2 (fwd (compr [Iterates(F, A)] [y]) n);
+      show y in Powers(F, A) by bwd (compr [Powers(F, A)] [y]) (andI (in_set n) (exI {exists b. b in A /\ y = Power((F)(b))} [c] (andI (andE1 q) (eqTrans (andE2 q) (use (inst v [c]) (andE1 q))))));
+    qed;
+    have r : forall y. y in Powers(F, A) --> y in Iterates(F, A) proof
+      take y; assume n : y in Powers(F, A);
+      obtain b where q : b in A /\ y = Power((F)(b)) by andE2 (fwd (compr [Powers(F, A)] [y]) n);
+      show y in Iterates(F, A) by bwd (compr [Iterates(F, A)] [y]) (andI (in_set n) (exI {exists c. c in A /\ y = (PowerFn)((F)(c))} [b] (andI (andE1 q) (eqTrans (andE2 q) (eqSym (use (inst v [b]) (andE1 q)))))));
+    qed;
+    have e : (F)(A) = 0 u+ Union(Powers(F, A)) by rewrite [eqI (subI l) (subI r)] (use (inst (andE2 d) [A]) m);
+    note z = use (use (lem_binary_union_least [0, Union(Powers(F, A)), Union(Powers(F, A))]) (thm_empty_set_is_subclass [Union(Powers(F, A))])) (eqSub1 (refl [Union(Powers(F, A))]));
+    show (F)(A) = Union(Powers(F, A)) by eqTrans e (eqI z (thm_right_subclass_of_binary_union [0, Union(Powers(F, A))]));
   qed;
   show exists H. Stages(H) by exI {exists H. Stages(H)} [F] (andI (andE1 d) s);
 qed;

@@ -77,7 +77,7 @@ local
       val dv = DefGen.fresh_var ()
       fun inclusion A B move = subI A B dv (move (hyp (In (EVar dv) A :: b0) (In (EVar dv) A)))
       val domEq = eqI (inclusion (dom graph) eSets fromDomain) (inclusion eSets (dom graph) inDomain)
-      val recursion = use (allE thm_transfinite_recursion [graph]) (andI cf domEq)
+      val recursion = use (allE (Mktd1Reader.theorem "thm_transfinite_recursion") [graph]) (andI cf domEq)
       val (existsF,_) = TypeFormerModels.eu_parts recursion
       val fv = DefGen.fresh_var ()
       val built = exE_as fv existsF (fn h =>

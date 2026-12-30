@@ -50,7 +50,8 @@ DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal
                "stage_functions": 17439,
                "set_rank": 16844,
                "dependent_products": 19708,
-               "omega_cardinal": 37458}
+               "omega_cardinal": 37458,
+               "recursion_approximations": 11202 + 22173}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

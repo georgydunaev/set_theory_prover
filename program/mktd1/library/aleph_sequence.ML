@@ -99,7 +99,7 @@ local
             val inOnK = subI K on kv (choose (TermRangeKit.unpack K mk) (fn c => fn info =>
               rw (andE2 info) (In (EVar kv) on) (nextOn (andE1 info))))
             val unionOn = use (allE (Mktd1Reader.theorem "lem_union_of_ordinal_set_in_on") [K]) (andI setK inOnK)
-            val total = use (allE lem_ordinal_binary_union [om,cup K]) (both (lift g omOn) unionOn)
+            val total = use (allE (Mktd1Reader.theorem "lem_ordinal_binary_union") [om,cup K]) (both (lift g omOn) unionOn)
             fun there m = elim A seq onB m (inLeft (cup K)) (fn _ => fn cIn => fn zIn =>
               inRight om (unionIntro (TermRangeKit.valueInRange K (in_set (nextOn cIn)) cIn) zIn))
             fun back m = binCases (om,cup K) m (fromOmega A seq onB) (fn r =>
@@ -187,7 +187,7 @@ in
       val (hMap,_) = dest_impl r
       val (mv,_) = dest_fora hMap
       val onJ = use (use closed omOn) (allI mv (allE mapOn [EVar mv]))
-      val core = OrdinalIterationLaws.solutionFacts (use (allE thm_ordinal_iteration_solution [graph,om]) (in_set omOn))
+      val core = OrdinalIterationLaws.solutionFacts (use (allE (Mktd1Reader.theorem "thm_ordinal_iteration_solution") [graph,om]) (in_set omOn))
       val goal = unf def_aleph_sequence_cert [J]
       val (bv,_) = dest_fora (rhsOf goal)
       val all = generalize bv (fn b => suppose [] (In b on) (fn onB =>

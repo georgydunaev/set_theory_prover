@@ -110,7 +110,7 @@ in
       fun rank z = binCup (CPr1 z,CPr2 z)
       fun rankOn onA m =
         let val p = projections m
-        in use (allE lem_ordinal_binary_union [CPr1 (subject m),CPr2 (subject m)])
+        in use (allE (Mktd1Reader.theorem "lem_ordinal_binary_union") [CPr1 (subject m),CPr2 (subject m)])
              (andI (inOn (#first p) (at onA m)) (inOn (#second p) (at onA m))) end
     in suppose [] (In a on) (fn onA => suppose (gl_of onA) (Sub om a) (fn omA =>
        suppose (gl_of omA) (isCard a) (fn cardA => suppose (gl_of cardA) earlier (fn smaller =>
