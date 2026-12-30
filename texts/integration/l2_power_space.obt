@@ -57,7 +57,7 @@ Schema power_l2_translation (c : Points) : (Exists (U : (Map G G)) * (IsUnitaryF
 Schema power_l2_reflection : (Exists (U : (Map G G)) * (IsUnitaryFor (fn (x : Points) => (-_P x)) U)) :=
   (power_l2_unitary em Z complete rpart ipart join p I v n cc un uc G m B Q R s q uv (fn (x : Points) => (-_P x)) (fn (x : Points) => (-_P x))
     (power_reflected em K complete I v n) (power_reflected em K complete I v n)
-    (fn (x : Points) => (turned_twice K (normedPower K n) x)) (fn (x : Points) => (turned_twice K (normedPower K n) x))) ;
+    (fn (x : Points) => (reflected_twice K (normedPower K n) x)) (fn (x : Points) => (reflected_twice K (normedPower K n) x))) ;
 End ;
 End ;
 End ;
