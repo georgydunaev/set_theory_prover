@@ -1,0 +1,95 @@
+# texts/schroedinger/gauss_generator.obt
+# The generator of the heat semigroup on vectors with a second derivative, from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+#
+# U(y) is a strongly continuous group of isometries, and T(t) the average of the U(y) with the weight e^(-y^2/t) divided by its integral (heat_semigroup.obt).
+#
+#   HasSecondDerivative U f f2    U(y) f + U(-y) f - 2 f = y^2 f2 + o(y^2), so f2 is the second derivative of y -> U(y) f at 0
+#   heat_has_slope                then T(t) f = f + (t/4) f2 + o(t); so the generator A with T(t) = e^(-tA) has A f = -f2/4
+#
+# Proof: the integral of q(y) (U(y) f + U(-y) f - 2 f) is 2 (T(t) f - f), because q is even, and the integral of q(y) y^2 is t/2. The rest is at most
+# y^2 (c + C (1 - e^(-y^2))) for each c > 0 with some C, and the integral of this with the weight q is at most (t/2) (c + C N t) (gauss_spread.obt).
+# [WHY] Only the sum for y and -y is used, so that no first derivative is needed.
+# Letters and premises: as in gauss_average.obt.
+use "gauss_spread.obt";
+use "heat_semigroup.obt";
+use "../functional_analysis/adjoint_between_spaces.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) (U : TimeFamily K E) ;
+open normed_signs K ;
+# U(y) f + U(-y) f - 2 f - y^2 f2
+abbrevTerm secondGap (f f2 : Vec E) (y : Scalar) : Vec E := (((U y) f +_E (U (-y)) f) -_E (f +_E f)) -_E (y * y) \Scaling_E f2 ;
+# f2 is the second derivative of y -> U(y) f at 0, taken from the points y, 0 and -y.
+# Example: U(y) the translation by y of functions on R and f = e^(-x^2): f2 is the second derivative of f.
+# Counterexample: the same U and f with f2 = 0.
+abbrevFm HasSecondDerivative (f f2 : Vec E) :=
+  (Forall (c : Scalar) (c0 : 0 < c) -> (Exists (r : Scalar) * Both (0 < r) (Forall (y : Scalar) (l : |y| < r) -> |secondGap K E U f f2 y|_E <= c * (y * y)))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema weak_gap (q a b c e y : Scalar) : ((q * a + q * b) + (-(c)) * q) + (-(e)) * (q * (y * y)) = q * (((a + b) - c) - (y * y) * e) := (calc ((q * a + q * b) + (-(c)) * q) + (-(e)) * (q * (y * y)) = q * (((a + b) - c) - (y * y) * e) by algebra) ;
+Schema weak_gap_total (p c e u : Scalar) : ((p + p) + (-(c)) * 1) + (-(e)) * u = ((p + p) - c) - u * e := (calc ((p + p) + (-(c)) * 1) + (-(e)) * u = ((p + p) - c) - u * e by algebra) ;
+Schema size_from_square (a v : Scalar) (v0 : 0 <= v) (h : a * a <= v * a) : a <= v :=
+  (fle_eq K a a (1 * v) v (refl a) (rone_left (ring K) v) (cancel_square K a 1 v (fle_eq K 0 0 v (1 * v) (refl 0) (eq_sym Scalar (1 * v) v (rone_left (ring K) v)) v0) (fle_eq K (a * a) (a * a) (v * a) (1 * a * v) (refl (a * a)) (calc v * a = 1 * a * v by algebra) h))) ;
+Schema halved_gap (h t p f e : Scalar) : h * (((p + p) - (f + f)) - (h * t) * e) = (h * p + h * p) - ((h * f + h * f) - t * ((-(h * h)) * e)) := (calc h * (((p + p) - (f + f)) - (h * t) * e) = (h * p + h * p) - ((h * f + h * f) - t * ((-(h * h)) * e)) by algebra) ;
+Schema half_gap (t p f e : Scalar) : half * (((p + p) - (f + f)) - (half * t) * e) = p - (f - t * ((-(half * half)) * e)) :=
+  (eq_trans Scalar (half * (((p + p) - (f + f)) - (half * t) * e)) ((half * p + half * p) - ((half * f + half * f) - t * ((-(half * half)) * e))) (p - (f - t * ((-(half * half)) * e))) (halved_gap K half t p f e)
+    (eq_map2 Scalar Scalar Scalar (a. b. a - (b - t * ((-(half * half)) * e))) (half * p + half * p) p (half * f + half * f) f (fhalf_sum K p) (fhalf_sum K f))) ;
+# 1/(1/t + 1/t) = t/2
+Schema doubled_inverse (t : Scalar) (t0 : 0 < t) : inv (inv t + inv t) = half * t :=
+  (eq_trans Scalar (inv (inv t + inv t)) (inv (inv t + inv t) * ((inv t + inv t) * (half * t))) (half * t)
+    (eq_trans Scalar (inv (inv t + inv t)) (inv (inv t + inv t) * 1) (inv (inv t + inv t) * ((inv t + inv t) * (half * t))) (eq_sym Scalar (inv (inv t + inv t) * 1) (inv (inv t + inv t)) (ring_one_right (ring K) (inv (inv t + inv t))))
+      (eq_map Scalar Scalar (z. inv (inv t + inv t) * z) 1 ((inv t + inv t) * (half * t))
+        (eq_sym Scalar ((inv t + inv t) * (half * t)) 1 (eq_trans Scalar ((inv t + inv t) * (half * t)) (half * (inv t * t) + half * (inv t * t)) 1 (calc (inv t + inv t) * (half * t) = half * (inv t * t) + half * (inv t * t) by algebra)
+          (eq_trans Scalar (half * (inv t * t) + half * (inv t * t)) (inv t * t) 1 (fhalf_sum K (inv t * t)) (finv_left K t (fpos_ne_zero K t t0)))))))
+    (undone_factor K (inv t + inv t) (half * t) (fpos_ne_zero K (inv t + inv t) (fadd_pos_right K (inv t) (inv t) (fst (finv_pos K t t0)) (finv_pos K t t0))))) ;
+Schema factor_restored (a x z : Scalar) (a0 : 0 < a) (x0 : 0 <= x) (l : a <= z) : x <= (inv a * x) * z :=
+  (fle_eq K ((inv a * x) * a) x ((inv a * x) * z) ((inv a * x) * z) (eq_trans Scalar ((inv a * x) * a) (inv a * (a * x)) x (calc (inv a * x) * a = inv a * (a * x) by algebra) (undone_factor K a x (fpos_ne_zero K a a0))) (refl ((inv a * x) * z))
+    (fmul_le K a z (inv a * x) (fmul_nonneg K (inv a) x (fst (finv_pos K a a0)) x0) l)) ;
+Schema far_sum (y F G q : Scalar) (e : (y * y) * q = F) : F + (y * y) * G = (y * y) * (q + G) :=
+  (transport Scalar (z. z + (y * y) * G = (y * y) * (q + G)) ((y * y) * q) F e (calc (y * y) * q + (y * y) * G = (y * y) * (q + G) by algebra)) ;
+End ;
+
+# ---- |U(y) f + U(-y) f - 2 f - y^2 f2| <= y^2 (c + C (1 - e^(-y^2))) for all y ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+open normed_signs K ;
+Section (f f2 : (el (vecs E))) (c r : (rel (ring K))) (c0 : 0 <= c) (r0 : 0 < r) (near : (Forall (y : (rel (ring K))) (l : |y| < r) -> |secondGap K E U f f2 y|_E <= c * (y * y))) ;
+let four := ((|f|_E + |f|_E) + (|f|_E + |f|_E)) ;
+let far := (inv (r * r) * four + |f2|_E) ;
+let drop := ((r * r) * d (r * r)) ;
+let C := inv drop * far ;
+Schema gap_size (y : Scalar) : |secondGap K E U f f2 y|_E <= four + (y * y) * |f2|_E :=
+  (norm_difference_below K E (((U y) f +_E (U (-y)) f) -_E (f +_E f)) ((y * y) \Scaling_E f2) four ((y * y) * |f2|_E)
+    (norm_difference_below K E ((U y) f +_E (U (-y)) f) (f +_E f) (|f|_E + |f|_E) (|f|_E + |f|_E)
+      (norm_sum_below K E ((U y) f) ((U (-y)) f) (|f|_E) (|f|_E) (fle_eq K (|f|_E) (|(U y) f|_E) (|f|_E) (|f|_E) (eq_sym Scalar (|(U y) f|_E) (|f|_E) ((fst (snd (snd (snd gr)))) y f)) (refl (|f|_E)) (fle_refl K (|f|_E)))
+        (fle_eq K (|f|_E) (|(U (-y)) f|_E) (|f|_E) (|f|_E) (eq_sym Scalar (|(U (-y)) f|_E) (|f|_E) ((fst (snd (snd (snd gr)))) (-y) f)) (refl (|f|_E)) (fle_refl K (|f|_E))))
+      (norm_triangle K E f f))
+    (fle_eq K ((y * y) * |f2|_E) (|(y * y) \Scaling_E f2|_E) ((y * y) * |f2|_E) ((y * y) * |f2|_E) (eq_sym Scalar (|(y * y) \Scaling_E f2|_E) ((y * y) * |f2|_E) (size_of_multiple K E (x. y. g x y) ig (y * y) f2 (fsquare_nonneg K y))) (refl ((y * y) * |f2|_E)) (fle_refl K ((y * y) * |f2|_E)))) ;
+Schema four_nonneg : 0 <= four := (fadd_nonneg K (|f|_E + |f|_E) (|f|_E + |f|_E) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f)) (fadd_nonneg K (|f|_E) (|f|_E) (norm_nonneg K E f) (norm_nonneg K E f))) ;
+Schema far_nonneg : 0 <= far := (fadd_nonneg K (inv (r * r) * four) (|f2|_E) (fmul_nonneg K (inv (r * r)) four (fst (finv_pos K (r * r) (fmul_pos K r r r0 r0))) (four_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near)) (norm_nonneg K E f2)) ;
+Schema fall_positive : 0 < drop := (fmul_pos K (r * r) (d (r * r)) (fmul_pos K r r r0 r0) (fst ((fst (snd i)) (r * r) (fsquare_nonneg K r)))) ;
+Schema gap_factor_nonneg : 0 <= C := (fmul_nonneg K (inv drop) far (fst (finv_pos K drop (fall_positive em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near))) (far_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near)) ;
+Schema gap_rest_nonneg (y : Scalar) : 0 <= C * (1 - (bell K d 1) y) := (fmul_nonneg K C (1 - (bell K d 1) y) (gap_factor_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (fsub_nonneg K ((bell K d 1) y) 1 (bell_le_one K d i 1 y (fst (fzero_lt_one K))))) ;
+Schema squares_ordered (y : Scalar) (l : r <= |y|) : r * r <= y * y := (fle_eq K (r * r) (r * r) (|y| * |y|) (y * y) (refl (r * r)) (square_mirror K y) (fsquare_le K r (|y|) (fst r0) l)) ;
+Schema four_below_square (y : Scalar) (l : r <= |y|) : four <= (y * y) * (inv (r * r) * four) :=
+  (transport Scalar (z. four <= z) ((inv (r * r) * four) * (y * y)) ((y * y) * (inv (r * r) * four)) (rmul_comm (ring K) (inv (r * r) * four) (y * y))
+    (factor_restored K (r * r) four (y * y) (fmul_pos K r r r0 r0) (four_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (squares_ordered em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l))) ;
+Schema far_below_rest (y : Scalar) (l : r <= |y|) : far <= C * (1 - (bell K d 1) y) :=
+  (factor_restored K drop far (1 - (bell K d 1) y) (fall_positive em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (far_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near) (bell_rest_away em K complete d i r y r0 l)) ;
+Schema gap_far (y : Scalar) (l : r <= |y|) : |secondGap K E U f f2 y|_E <= (y * y) * (C * (1 - (bell K d 1) y)) :=
+  (fle_trans K (|secondGap K E U f f2 y|_E) (four + (y * y) * |f2|_E) ((y * y) * (C * (1 - (bell K d 1) y))) (gap_size em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y)
+    (fle_trans K (four + (y * y) * |f2|_E) ((y * y) * far) ((y * y) * (C * (1 - (bell K d 1) y)))
+      (fle_eq K (four + (y * y) * |f2|_E) (four + (y * y) * |f2|_E) ((y * y) * (inv (r * r) * four) + (y * y) * |f2|_E) ((y * y) * far) (refl (four + (y * y) * |f2|_E)) (far_sum K y ((y * y) * (inv (r * r) * four)) (|f2|_E) (inv (r * r) * four) (refl ((y * y) * (inv (r * r) * four))))
+        (fle_add K four ((y * y) * (inv (r * r) * four)) ((y * y) * |f2|_E) (four_below_square em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l)))
+      (fmul_le K far (C * (1 - (bell K d 1) y)) (y * y) (fsquare_nonneg K y) (far_below_rest em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l)))) ;
+Schema gap_everywhere (y : Scalar) : |secondGap K E U f f2 y|_E <= (y * y) * (c + C * (1 - (bell K d 1) y)) :=
+  (or_elim (r <= |y|) (|y| < r) (|secondGap K E U f f2 y|_E <= (y * y) * (c + C * (1 - (bell K d 1) y)))
+    (l. (fle_trans K (|secondGap K E U f f2 y|_E) ((y * y) * (C * (1 - (bell K d 1) y))) ((y * y) * (c + C * (1 - (bell K d 1) y))) (gap_far em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y l)
+      (fmul_le K (C * (1 - (bell K d 1) y)) (c + C * (1 - (bell K d 1) y)) (y * y) (fsquare_nonneg K y) (fle_eq K (0 + C * (1 - (bell K d 1) y)) (C * (1 - (bell K d 1) y)) (c + C * (1 - (bell K d 1) y)) (c + C * (1 - (bell K d 1) y)) (gzero_left Group (C * (1 - (bell K d 1) y))) (refl (c + C * (1 - (bell K d 1) y))) (fle_add K 0 c (C * (1 - (bell K d 1) y)) c0)))))
+    (l. (fle_trans K (|secondGap K E U f f2 y|_E) (c * (y * y)) ((y * y) * (c + C * (1 - (bell K d 1) y))) (near y l)
+      (fle_eq K ((y * y) * c) (c * (y * y)) ((y * y) * (c + C * (1 - (bell K d 1) y))) ((y * y) * (c + C * (1 - (bell K d 1) y))) (rmul_comm (ring K) (y * y) c) (refl ((y * y) * (c + C * (1 - (bell K d 1) y))))
+        (fmul_le K c (c + C * (1 - (bell K d 1) y)) (y * y) (fsquare_nonneg K y) (fle_add_nonneg K c (C * (1 - (bell K d 1) y)) (gap_rest_nonneg em K complete d i E (x. y. g x y) ig U gr f f2 c r c0 r0 near y))))))
+    (fle_or_lt K r (|y|))) ;
+End ;
+End ;
