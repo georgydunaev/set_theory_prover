@@ -149,7 +149,7 @@ local
     | "extensionality" => "classes with the same elements are equal"
     | "set_exists" => "some set exists; with tarski it gives the empty set and an infinite set"
     | "replacement" => "the image of a set under a single-valued class is a set"
-    | "union" => "the union of a set is a set"
+    | "union_set" => "the union of a set is a set"
     | "regularity" => "a nonempty class has an element disjoint from it"
     | "global_choice" => "the choice term picks an element of every nonempty set"
     | "tarski" => "every set is an element of a set that is a universe"

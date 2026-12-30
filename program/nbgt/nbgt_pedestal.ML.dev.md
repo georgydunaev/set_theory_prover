@@ -80,7 +80,7 @@ Choices:
   something ({x,y} keeps only the arguments that are sets); where they say nothing (choice of a
   proper class, U of a proper class), the value is arbitrary.
 - `image` and `union` give classes for every argument, and `power` the class of subsets; in NBG
-  these are theorems of class existence. The sethood axioms `replacement`, `union`, `power_set` are
+  these are theorems of class existence. The sethood axioms `replacement`, `union_set`, `power_set` are
   the article's.
 - The choice term `choice` is global choice as a term; it is conservative over the class form
   ("a single-valued class picking an element of every nonempty set").
