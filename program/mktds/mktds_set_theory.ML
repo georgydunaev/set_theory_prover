@@ -3,6 +3,7 @@
 
    Two signs are new: membership, and a quantifier for sets. The quantifier of PA is for numbers. A free variable of a theorem stands for a number. *)
 use "mktds/mktds_added_axioms.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
 structure MKTDSSetTheory =
 struct
   local
