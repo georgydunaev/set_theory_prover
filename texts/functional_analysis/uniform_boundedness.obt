@@ -77,22 +77,6 @@ Schema pick_cases (E : NormedSpace K) (a b : Scalar) (y z : Vec E)
 
 # ---- one step ----
 
-Schema halve_both (a b : Scalar) (h : a + a <= b + b) : a <= b :=
-  (fle_eq K (half * (a + a)) a (half * (b + b)) b (fhalf_double K a) (fhalf_double K b)
-    (fmul_le K (a + a) (b + b) half (fst (fhalf_pos K)) h)) ;
-Schema doubled_vector_norm (E : NormedSpace K) (d : Vec E) : |d +_E d|_E = |d|_E + |d|_E :=
-  calc |d +_E d|_E
-    = |(1 + 1) d|_E
-        by (norm_eq K E (d +_E d) ((1 + 1) d)
-          (calc d +_E d
-            =_E 1 d +_E 1 d
-                by (eq_map2 (Vec E) (Vec E) (Vec E) (y. z. y +_E z) d (1 d) d (1 d)
-                  (eq_sym (Vec E) (1 d) d (one_scaled K E d))
-                  (eq_sym (Vec E) (1 d) d (one_scaled K E d)))
-            =_E (1 + 1) d        by sym add_scaled K E 1 1 d)) at |d +_E d|_E
-    = (1 + 1) * |d|_E    by norm_scaled_nonneg K E (1 + 1) d (fst (ftwo_pos K))
-    = |d|_E + |d|_E      by ring_double Ring (|d|_E) ;
-
 # x + h or x - h, the one at which |T| is larger; T maps E to F.
 # Example: for T x = x on R, x = 2 and h = 1 it is 3; for h = -1 too.
 abbrevTerm stepTo (E F : NormedSpace K) (T : Fun K E F) (h x : Vec E) : Vec E :=
@@ -131,7 +115,7 @@ Schema two_sides (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h
               =_F T (x +_E h -_E (x -_E h))  by sym linear_sub K E F T l (x +_E h) (x -_E h)
               =_F T (h +_E h)  by algebra
               =_F T h +_F T h                by ((fst l) h) h)) at |T (x +_E h) -_F T (x -_E h)|_F
-      = |T h|_F + |T h|_F  by doubled_vector_norm K F (T h))
+      = |T h|_F + |T h|_F  by norm_of_double K F (T h))
     (refl (|T (x +_E h)|_F + |T (x -_E h)|_F))
     (norm_sub_le K F (T (x +_E h)) (T (x -_E h)))) ;
 Schema step_far (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h x : Vec E)
@@ -146,7 +130,7 @@ Schema step_far (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h 
         (norm_eq K F (T (x +_E h)) (T (stepTo K E F T h x))
           (eq_map (Vec E) (Vec F) (z. T z) (x +_E h) (stepTo K E F T h x)
             (eq_sym (Vec E) (stepTo K E F T h x) (x +_E h) (snd c))))
-        (halve_both K (|T h|_F) (|T (x +_E h)|_F)
+        (fdouble_le_cancel K (|T h|_F) (|T (x +_E h)|_F)
           (fle_trans K (|T h|_F + |T h|_F) (|T (x +_E h)|_F + |T (x -_E h)|_F)
             (|T (x +_E h)|_F + |T (x +_E h)|_F)
             (two_sides K E F T l h x)
@@ -157,7 +141,7 @@ Schema step_far (E F : NormedSpace K) (T : Fun K E F) (l : IsLinear K E F T) (h 
         (norm_eq K F (T (x -_E h)) (T (stepTo K E F T h x))
           (eq_map (Vec E) (Vec F) (z. T z) (x -_E h) (stepTo K E F T h x)
             (eq_sym (Vec E) (stepTo K E F T h x) (x -_E h) (snd c))))
-        (halve_both K (|T h|_F) (|T (x -_E h)|_F)
+        (fdouble_le_cancel K (|T h|_F) (|T (x -_E h)|_F)
           (fle_trans K (|T h|_F + |T h|_F) (|T (x +_E h)|_F + |T (x -_E h)|_F)
             (|T (x -_E h)|_F + |T (x -_E h)|_F)
             (two_sides K E F T l h x)
@@ -174,7 +158,7 @@ abbrevFm IsPeak (E F : NormedSpace K) (T : Fun K E F) (v : Vec E) (r : Scalar) :
   Both (|v|_E <= 1) (Both (BoundedBy K E F T (|T v|_F + |T v|_F)) (1 <= r * r * |T v|_F)) ;
 Schema peak_number (r : Scalar) (r0 : 0 < r) (m q : Scalar) (h : inv (r * r) + inv (r * r) <= m) (k : m <= q + q)
     : 1 <= r * r * q :=
-  ((fn (p : 0 < r * r) => fle_eq K (r * r * inv (r * r)) 1 (r * r * q) (r * r * q) (finv_right K (r * r) (fpos_ne_zero K (r * r) p)) (refl (r * r * q)) (fmul_le K (inv (r * r)) q (r * r) (fst p) (halve_both K (inv (r * r)) q (fle_trans K (inv (r * r) + inv (r * r)) m (q + q) h k))))
+  ((fn (p : 0 < r * r) => fle_eq K (r * r * inv (r * r)) 1 (r * r * q) (r * r * q) (finv_right K (r * r) (fpos_ne_zero K (r * r) p)) (refl (r * r * q)) (fmul_le K (inv (r * r)) q (r * r) (fst p) (fdouble_le_cancel K (inv (r * r)) q (fle_trans K (inv (r * r) + inv (r * r)) m (q + q) h k))))
     (fmul_pos K r r r0 r0)) ;
 Schema below_half_sum (m q : Scalar) (h : half * m < q) : m <= q + q :=
   (fle_eq K (half * m + half * m) m (q + q) (q + q) (fhalf_sum K m) (refl (q + q))

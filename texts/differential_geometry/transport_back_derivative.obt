@@ -754,10 +754,6 @@ Schema rate_total (L N : Scalar) (L0 : 0 <= L) (N0 : 0 <= N) (B : Scalar) (B0 : 
     (fadd_nonneg K (rateK K L N B) (L * M + N * B) (rate_not_negative K L N L0 N0 B B0)
       (fadd_nonneg K (L * M) (N * B) (fmul_nonneg K L M L0 M0) (fmul_nonneg K N B N0 B0)))
     (snd (more_right K L N L0 N0 B B0 M M0))) ;
-Schema short_enough (C : Scalar) (C0 : 0 <= C) (e : Scalar) (e0 : 0 < e)
-    : (Exists (t : Scalar) * Both (0 < t) (C * t <= e)) :=
-  ((fn (c0 : 0 < 1 + C) => (fn (q0 : 0 < inv (1 + C) * e) => exists_intro (t. Both (0 < t) (C * t <= e)) (inv (1 + C) * e) (both (0 < inv (1 + C) * e) (C * (inv (1 + C) * e) <= e) q0 (fle_trans K (C * (inv (1 + C) * e)) ((1 + C) * (inv (1 + C) * e)) e (fmul_le_right K C (1 + C) (inv (1 + C) * e) (fst q0) (fle_eq K (gadd Group (gzero Group) C) C (1 + C) (1 + C) (gzero_left Group C) (refl (1 + C)) (fle_add K (gzero Group) 1 C (fst (fzero_lt_one K))))) (fle_of_eq K ((1 + C) * (inv (1 + C) * e)) e (calc (1 + C) * (inv (1 + C) * e) = (1 + C) * inv (1 + C) * e by sym rmul_assoc Ring (1 + C) (inv (1 + C)) e = 1 * e by eq_map (el Group) (el Group) (z. z * e) ((1 + C) * inv (1 + C)) 1 (finv_right K (1 + C) (fpos_ne_zero K (1 + C) c0)) at (1 + C) * inv (1 + C) * e = e by rone_left Ring e))))) (fmul_pos K (inv (1 + C)) e (finv_pos K (1 + C) c0) e0))
-    (flt_le_trans K 0 1 (1 + C) (fzero_lt_one K) (fle_add_nonneg K 1 C C0))) ;
 Schema below_four (a b c d : Scalar) (a0 : 0 < a) (b0 : 0 < b) (c0 : 0 < c) (d0 : 0 < d)
     : (Exists (r : Scalar) * Both (0 < r) (Both (Both (r <= a) (r <= b)) (Both (r <= c) (r <= d)))) :=
   (exists_elim

@@ -157,6 +157,7 @@ Schema two_scaled (F : NormedSpace K) (a c d : Scalar) (x u : Vec F)
           (a * d \Scaling_F u)
           (eq_sym (Vec F) (a * c \Scaling_F x) (a \Scaling_F (c \Scaling_F x)) (mul_scaled K F a c x))
           (eq_sym (Vec F) (a * d \Scaling_F u) (a \Scaling_F (d \Scaling_F u)) (mul_scaled K F a d u))) ;
+# the derivatives of the geodesic: its velocity, and - kap times the position
 Schema multiple_of_slope (E : NormedSpace K) (f : Path K (fieldNormed K)) (t a : Scalar)
     (h : HasSlopeAt K (fieldNormed K) f t a) (y : Vec E)
     : HasSlopeAt K E (fn (r : Scalar) => f r \Scaling_E y) t (a \Scaling_E y) :=
