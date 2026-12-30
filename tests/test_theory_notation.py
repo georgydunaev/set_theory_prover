@@ -11,6 +11,7 @@ from tools import theory_files, theory_notation, view_obt  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
 FIELD = os.path.join(REPO, "texts", "common", "ordered_field.obt")
+SPACE = os.path.join(REPO, "texts", "analysis", "normed_space.obt")
 SIGNS = """Notation signs (M : Mon) ;
 let F := (el M) ;
 let 1 := (one M) ;
@@ -234,6 +235,30 @@ class TestTheoryNotation(unittest.TestCase):
                     f.write(head + good.replace(old, new, 1))
                 problems = [b["problem"] for b in obt_verdicts(path)]
                 (self.assertEqual if not old else self.assertNotEqual)(problems, [None])
+
+    def test_by_algebra(self):
+        """What the laws of a ring or a group give is proved; anything else is refused before the check."""
+        head = f'use "{SPACE}";\nSection (K : OrderedField) (E : NormedSpace K) ;\nopen normed_signs K ;\nSchema new (a b c : Scalar) (x y z : Vec E) : '
+        right = ["(a - b) * (a + b) + b * b = a * a", "(a + b) * (a + b + c) = a * a + (b * a + a * b) + b * b + c * (b + a)", "a - (a - b) - b = 0", "- (a * 0) = 0 * b",
+                 "1 * a + (-1) * a = 0", "(-a) * (-b) * 1 = b * a", "-(-a) - 0 = a", "|b * a + 0| = |a * b|", "0 * a = 0 * b", "(1 + 1) * (a + b) = a + b + b + a",
+                 "x +_E y -_E (z +_E x) =_E y -_E z", "|x +_E (y -_E x)|_E = |y|_E", "a \\Scaling_E x +_E y =_E y +_E a \\Scaling_E x", "(rsquare Ring (a - b)) = (b - a) * (b - a)"]
+        wrong = ["a + b = a", "a * b = a * c", "a * a = a", "x +_E y =_E x", "|a| = a", "a + a = 0"]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "t.obt")
+            for statement in right:
+                for proof in (f"calc {statement} by algebra", f"proof have h : {statement} by algebra show {statement} by h qed"):
+                    with self.subTest(statement=statement), open(path, "w", encoding="utf-8") as f:
+                        f.write(f"{head}{statement} := {proof} ;\nEnd ;\n")
+                    self.assertEqual([b["problem"] for b in obt_verdicts(path)], [None])
+            for statement in wrong:
+                with self.subTest(statement=statement), open(path, "w", encoding="utf-8") as f:
+                    f.write(f"{head}{statement} := calc {statement} by algebra ;\nEnd ;\n")
+                self.assertIn("by algebra: ", obt_verdicts(path)[0]["problem"])
+
+    def test_algebra_is_a_name_elsewhere(self):
+        self.gives("Section (algebra : (P a)) ; Thm a : (Q algebra) := algebra ; End ;", "Schema a (algebra : (P a)) : (Q algebra) := algebra ;")
+        self.refuses(SIGNS + "Section (M : Mon) ; open signs M ; Schema a (x : F) : x = 1 := calc x = 1 by sym algebra ; End ;", "without sym")
+        self.refuses(SIGNS + "Section (M : Mon) ; open signs M ; Schema a (x : F) : x = 1 := calc x = 1 by algebra ; End ;", "is a sum, a difference or a product")
 
     def test_errors_name_the_place(self):
         self.refuses("Section (A : type) ;\nThm a : A := ;\nEnd ;", "t.obt, line 2: expected a term")

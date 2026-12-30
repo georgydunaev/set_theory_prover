@@ -353,7 +353,8 @@ def reason(a, elements, proofs, scope):
     if proofs == [ALGEBRA] and "algebra" not in scope.bound:
         if a[0] != "app" or a[1][0] != ("atom", "Id") or len(a[1]) != 4:
             raise NotationError(f"by algebra: {shown(a)} is no equality")
-        return algebra(*a[1][2:])[1]
+        kind, left, right = a[1][1:]
+        return inside(kind, left, right, *algebra_at(left, right, difference(left, right) or ()))
     p = expand(proofs[0], scope)
     if len(proofs) == 1:
         return p
@@ -452,15 +453,20 @@ def chain(first, steps, scope, subscript):
         a, b = part(left, path), part(right, path)
         if back:
             proof = eq("eq_sym", of or kind, b, a, proof)
-        if path:
-            u = new_name("u", free(left) | free(right))
-            proof = eq("eq_map", of or kind, kind, ("abs", [u], replaced(left, path, ("atom", u))), a, b, proof)
-        proofs.append((left, right, proof))
+        proofs.append((left, right, inside(kind, left, right, path, of or kind, proof)))
         left = right
     result = proofs[-1][2]
     for a, b, proof in reversed(proofs[:-1]):
         result = eq("eq_trans", kind, a, b, left, proof, result)
     return result
+
+
+def inside(kind, left, right, path, of, proof):
+    """left = right in the type kind, from the proof that their parts at the path, of the type `of`, are equal"""
+    if not path:
+        return proof
+    u = new_name("u", free(left) | free(right))
+    return ("app", [("atom", "eq_map"), of, kind, ("abs", [u], replaced(left, path, ("atom", u))), part(left, path), part(right, path), proof])
 
 
 def difference(t, u):
