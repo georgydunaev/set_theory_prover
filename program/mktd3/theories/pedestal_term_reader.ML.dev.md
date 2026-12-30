@@ -43,6 +43,9 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_pedestals.sh` c
   label by itself and returns it as the entry `Discouraged`; no check of a theorem depends on it.
   `tests/discouraged_usage_mktd3.ML` checks that the names exist and compares the label with
   `VerifiedTheorems.citations`. `subsetSource` leaves the labels out, so `MKTD2.mktd2` has none.
+- `type NAME;` says where the declaration of a type stands (decision `systems/type-declarations`). It has no meaning for the
+  pedestal, whose types are built in: `readEntries` skips it, and `library_to_obt.ML` copies the block of `mktd3_types.obt` to that
+  place of `MKTD3.obt`, refusing an unknown name and a second place. `subsetSource` leaves it out.
 - An abbreviation is replaced by its body, with its arguments for its parameters, before the pedestal
   sees a term; a use gives at least as many arguments as it has parameters, and further ones are
   applied to the result. A body is expanded when it is defined, so it may use earlier
