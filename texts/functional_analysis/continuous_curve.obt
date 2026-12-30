@@ -1,12 +1,24 @@
 # texts/functional_analysis/continuous_curve.obt
+# A continuous curve on [a, b] is bounded (continuous_curve_bounded) and evenly continuous: one d serves for all points (evenly_continuous).
+# Then rules for the integral of such curves (curve_integral.obt): integral_mirrored for u(t - s), integral_stretched for t u(t s) on [0, 1], integral_sum,
+# integral_through and integral_same. unit_integral_exists: there is a function J that gives each curve its integral over [0, 1], if it has one.
+#
+# [WHY] The proofs use real induction (interval_chain) and not that [a, b] is compact, because a relation between two times is all that is needed.
+# Premises: em (excluded middle), complete (the law of the supremum); for J also unique choice for functions from curves to vectors.
 use "curve_integral_exists.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (u : (Path K E)) (a b : (rel (ring K))) (ab : (fle K a b)) (c : (CurveContinuous K E u a b)) ;
 open normed_signs K ;
 
 # ---- u is uniformly continuous on [a, b] ----
+# |u(q) - u(p)| <= e for all p in [s, t] and all q in [a, b] with |q - p| < d.
+# Example: u(t) = 2 t with e = 1 and d = 1/2.
+# Counterexample: the same with d = 1.
 abbrevFm EvenlyNear (e s t d : Scalar) :=
   (Forall (p q : Scalar) (sp : s <= p) (pt : p <= t) (ap : a <= p) (pb : p <= b) (aq : a <= q) (qb : q <= b) (h : |q - p| < d) -> IsNear K E e (u q) (u p)) ;
+# There is such a d for [s, t].
+# Example: u continuous on [a, b] and e > 0, for s = a and t = b.
+# Counterexample: u(t) = 1 for t > 0 and u(0) = 0, with e < 1, a = s = 0 and b = t = 1.
 abbrevFm EvenlyContinuous (e s t : Scalar) := Both (s <= t) (Exists (d : Scalar) * Both (0 < d) (EvenlyNear em K E complete u a b ab c e s t d)) ;
 Schema evenly_transitive (e : Scalar) : TransitiveRelation K (s. t. EvenlyContinuous em K E complete u a b ab c e s t) :=
   (fn (r s t : Scalar) (h : EvenlyContinuous em K E complete u a b ab c e r s) (k : EvenlyContinuous em K E complete u a b ab c e s t) =>
@@ -64,6 +76,9 @@ Schema evenly_continuous (e : Scalar) (e0 : 0 < e)
     (snd (interval_chain em K complete (s. t. EvenlyContinuous em K E complete u a b ab c e s t) a b ab (evenly_transitive em K E complete u a b ab c e) (evenly_near em K E complete u a b ab c e e0)))) ;
 
 # ---- u is bounded on [a, b] ----
+# u is bounded on [s, t].
+# Example: u(t) = t^2 on [0, 2], with the bound 4.
+# Counterexample: u(t) = 1/t for t > 0 and u(0) = 0, on [0, 1].
 abbrevFm BoundedBetween (s t : Scalar) := Both (s <= t) (Exists (G : Scalar) * (Forall (p : Scalar) (sp : s <= p) (pt : p <= t) (ap : a <= p) (pb : p <= b) -> |u p|_E <= G)) ;
 Schema bounded_transitive : TransitiveRelation K (s. t. BoundedBetween em K E complete u a b ab c s t) :=
   (fn (r s t : Scalar) (h : BoundedBetween em K E complete u a b ab c r s) (k : BoundedBetween em K E complete u a b ab c s t) =>
@@ -173,7 +188,12 @@ Schema integral_through (L : Fun K E E) (l : IsLinear K E E L) (C : Scalar) (C0 
     h) ;
 
 # ---- a function J that gives each curve with an integral over [0, 1] this integral ----
+# Example: J(u) = the integral of u over [0, 1] for continuous u, and 0 for the others.
+# Counterexample: J(u) = u(0).
 abbrevFm IsUnitIntegral (J : (Pi (u : Path K E) -> Vec E)) := (Forall (u : Path K E) (w : Vec E) (h : IsCurveIntegral K E u 0 1 w) -> J u =_E w) ;
+# x is the integral of u over [0, 1], or 0 if there is none. So there is exactly one x for each u.
+# Example: u(t) = 2 t and x = 1.
+# Counterexample: u(t) = 2 t and x = 0.
 abbrevFm UnitValue (u : Path K E) (x : Vec E) :=
   Both (Forall (w : Vec E) (h : IsCurveIntegral K E u 0 1 w) -> x =_E w) (Forall (o : Not (Exists (w : Vec E) * IsCurveIntegral K E u 0 1 w)) -> x =_E 0_E) ;
 Schema unit_value_exists (complete : SupremumLaw K) (u : Path K E) : (Exists (x : Vec E) * Both (UnitValue em K E u x) (Forall (y : Vec E) (j : UnitValue em K E u y) -> y =_E x)) :=

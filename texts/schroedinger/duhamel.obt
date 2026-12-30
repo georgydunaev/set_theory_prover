@@ -1,15 +1,33 @@
 # texts/schroedinger/duhamel.obt
+# From chapter 3 of the author's thesis on Schroedinger operators (#8468), Duhamel's formula for a bounded perturbation:
+#   T(t) x = P(t) x - (the integral of P(t - s) V T(s) x over 0 <= s <= t), for every x and 0 <= t <= b     (duhamel)
+# where P and T are the semigroups of -A and -(A + V), P a contraction, and V is linear with |V x| <= M |x|. In the thesis A is the nonnegative Laplacian on L^2.
+#
+# How to read the names:
+#   duhamelCurve P V S t x      s -> P(t - s) V S(s) x
+#   meetingCurve P S t x        s -> P(t - s) S(s) x, which goes from P(t) x to S(t) x
+#   firstStep V                 h -> 1 - h V
+#   D, J, A, KeepsDomain        as in lie_trotter.obt; B bounds |T(s)| for 0 <= s <= b
+#
+# Idea, as in the thesis: on the domain the curve s -> P(t - s) T(s) x has the slope -P(t - s) V T(s) x (duhamel_primitive), and a dense domain gives the rest.
+# [WHY] The slope is not taken from a product rule. P(h) (1 - h V) and T(h) agree up to o(h) along the path T(s) x; this is agrees_along_path of product_formula.obt,
+# so the work done for the Lie-Trotter formula serves here too. No bound of A T(s) x is needed.
+# Premises: em (excluded middle), complete (the law of the supremum), E is complete, cc and uc (choice, for the integral, see curve_integral_exists.obt), and that the
+# semigroups exist with these properties. A self-adjoint A >= 0 on a Hilbert space gives P (../functional_analysis/selfadjoint_semigroup.obt).
 use "lie_trotter.obt";
 use "../functional_analysis/curve_integral_exists.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-# P(t - s) V S(s) x, as a function of s
+# P(t - s) V S(s) x, as a function of s: the integrand of Duhamel's formula for S = T.
+# Example: on R with P(t) = 1, V x = 2 x and S(s) x = s x: the curve s -> 2 s x.
 abbrevTerm duhamelCurve (P : TimeFamily K E) (V : Fun K E E) (S : TimeFamily K E) (t : Scalar) (x : Vec E) : Path K E := (fn (s : Scalar) => (P (t - s)) (V ((S s) x))) ;
-# P(t - s) S(s) x, as a function of s: P(t) x for s = 0 and S(t) x for s = t
+# P(t - s) S(s) x, as a function of s: P(t) x for s = 0 and S(t) x for s = t, if P(0) = S(0) = 1.
+# Example: on R with P(t) = 1 and S(s) x = e^(-s) x: the curve s -> e^(-s) x.
 abbrevTerm meetingCurve (P S : TimeFamily K E) (t : Scalar) (x : Vec E) : Path K E := (fn (s : Scalar) => (P (t - s)) ((S s) x)) ;
-# x - h V x
+# x - h V x, the first two terms of e^(-h V) x.
+# Example: on R with V x = 2 x: (1 - 2 h) x.
 abbrevTerm firstStep (V : Fun K E E) : TimeFamily K E := (fn (h : Scalar) (x : Vec E) => x -_E h \Scaling_E (V x)) ;
 
 # ---- continuous curves ----
@@ -158,6 +176,8 @@ End ;
 End ;
 End ;
 
+# The number M + 1 + B (1 + M): |P(h) (1 - h V) x - T(h) x| <= h (M + 1 + B (1 + M)) |x|_D on the domain.
+# Example: 5 for M = 1 and B = 3/2.
 abbrevTerm firstRate (K : OrderedField) (M : (rel (ring K))) (B : (rel (ring K))) : (rel (ring K)) := (radd (ring K) (radd (ring K) M (rone (ring K))) (rmul (ring K) B (radd (ring K) (rone (ring K)) M))) ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) ;
@@ -210,6 +230,9 @@ Schema first_steps_agree (u : Vec D) : AgreesAlong K E (splitStep K E P (firstSt
     (fn (s : Scalar) (s0 : 0 <= s) (j : s <= b) => (fst (kd s s0 u)))) ;
 
 # ---- Duhamel's formula ----
+# P(t) x - T(t) x is the integral of P(t - s) V T(s) x over 0 <= s <= t.
+# Example: on R, A = 0, V x = x, P(t) = 1 and T(t) x = e^(-t) x: 1 - e^(-t) is the integral of e^(-s).
+# Counterexample: the same with T(t) x = x: 0 is not the integral of 1 over [0, t] for t > 0.
 abbrevFm DuhamelFormula (t : Scalar) (x : Vec E) := IsCurveIntegral K E (duhamelCurve K E P V T t x) 0 t ((P t) x -_E (T t) x) ;
 Schema meeting_ends (t : Scalar) (x : Vec E) : (P t) x -_E (T t) x =_E -_E ((meetingCurve K E P T t x) t) -_E (-_E ((meetingCurve K E P T t x) 0)) :=
   proof

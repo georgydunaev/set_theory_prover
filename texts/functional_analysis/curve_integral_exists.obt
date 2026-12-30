@@ -1,4 +1,15 @@
 # texts/functional_analysis/curve_integral_exists.obt
+# A continuous curve u from [a, b] into a Banach space has a primitive (curve_primitive_exists), and so an integral (curve_integral_exists).
+#
+# How to read the names:
+#   HasMeans u F a b e      where u is within k of a vector w on [p, q], F(q) - F(p) is within (q - p) (k + e) of (q - p) w
+#   gluedCurve F G m        F up to the time m and G after it, with the values fitted together
+#   reach n                 1/8^n (geometric_tails.obt)
+#
+# Idea: near a point r the curve t -> t u(r) has these means with an error e. Two such curves glue to one, with the same error, so a real induction gives one on all of
+# [a, b] (means_exist). For the errors 1/8^n these curves converge, and the limit is a primitive.
+# [WHY] HasMeans speaks of all vectors w and not of u(p), so gluing makes no new error, and no division of [a, b] into small parts is needed.
+# Premises: em (excluded middle), complete (the law of the supremum), cc (countable choice, for the sequence of curves) and uc (unique choice, for the limit as a function).
 use "curve_integral.obt";
 use "geometric_tails.obt";
 use "closed_operator.obt";
@@ -6,6 +17,8 @@ use "closed_operator.obt";
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# Example: u(t) = t and F(t) = t^2/2 with e = 0.
+# Counterexample: u(t) = 1 and F(t) = 2 t with e < 1.
 abbrevFm HasMeans (u F : Path K E) (a b e : Scalar) :=
   (Forall (w : Vec E) (k p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (h : (Forall (r : Scalar) (l : p <= r) (m : r <= q) -> IsNear K E k (u r) w)) ->
     IsNear K E ((q - p) * (k + e)) (F q -_E F p) ((q - p) \Scaling_E w)) ;
@@ -26,6 +39,8 @@ Schema means_of_step (u : Path K E) (v : Vec E) (a b e : Scalar) (h : (Forall (r
           (near_trans K E e k v (u p) w (near_flip K E e (u p) v (h p ap (fle_trans K p q b pq qb))) (i p (fle_refl K p) pq)))))) ;
 
 # ---- two pieces ----
+# F(t) + G(m) for t <= m and F(m) + G(t) for t >= m.
+# Example: F(t) = 0, G(t) = t and m = 1: the curve max(t, 1).
 abbrevTerm gluedCurve (F G : Path K E) (m : Scalar) : Path K E := (fn (t : Scalar) => F (t + m - max t m) +_E G (max t m)) ;
 Schema glued_low (F G : Path K E) (m t : Scalar) (l : t <= m) : (gluedCurve em K E F G m) t =_E F t +_E G m :=
   (transport Scalar (z. F (t + m - z) +_E G z =_E F t +_E G m) m (max t m) (eq_sym Scalar (max t m) m (fmax_right K t m l))
@@ -86,6 +101,9 @@ Schema near_before (r s t d : Scalar) (ts : t <= s) (sr : s <= r) (h : |t - r| <
       (fle_trans K (-(s - r)) (-(t - r)) (|t - r|) (fle_eq K (r - s) (-(s - r)) (r - t) (-(t - r)) (calc r - s = -(s - r) by algebra) (calc r - t = -(t - r) by algebra) (sub_falls K E r t s ts)) (fneg_le_abs K (t - r))))
     h) ;
 
+# s <= t, and there is an F with these means on [s, t], if s and t are in [a, b].
+# Example: u continuous on [a, b], s = a, t = b and e > 0.
+# Counterexample: s > t.
 abbrevFm MeansBetween (u : Path K E) (a b e s t : Scalar) := Both (s <= t) (Forall (i : a <= s) (j : t <= b) -> (Exists (F : Path K E) * HasMeans em K E u F s t e)) ;
 Schema means_transitive (u : Path K E) (a b e : Scalar) : TransitiveRelation K (s. t. MeansBetween em K E u a b e s t) :=
   (fn (r s t : Scalar) (h : MeansBetween em K E u a b e r s) (k : MeansBetween em K E u a b e s t) =>
@@ -119,6 +137,8 @@ Schema means_exist (complete : SupremumLaw K) (u : Path K E) (a b : Scalar) (ab 
     (fle_refl K a) (fle_refl K b)) ;
 
 # ---- two of them are close to each other ----
+# 4 e.
+# Example: 4 for e = 1.
 abbrevTerm fourTimes (e : Scalar) : Scalar := e + e + (e + e) ;
 Schema apart_near (u F G : Path K E) (a b e r p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (f : HasMeans em K E u F a b e) (g : HasMeans em K E u G a b e)
     (h : (Forall (s : Scalar) (l : p <= s) (m : s <= q) -> IsNear K E e (u s) (u r)))
@@ -184,7 +204,13 @@ Schema means_sequence_limit (B : IsBanach K E) (p q : Scalar) (ap : a <= p) (pq 
         (means_sequence_near em K E complete u a b c S h n (succ zero) p q ap pq qb))))) ;
 
 # F is the limit of S(n)(t) - S(n)(a)
+# F(t) is the limit of S(n)(t) - S(n)(a), for each t in [a, b].
+# Example: S(n)(t) = t + n and F(t) = t - a.
+# Counterexample: the same S with F(t) = t, if a is not 0.
 abbrevFm IsMeansLimit (F : Path K E) := (Forall (t : Scalar) (ta : a <= t) (tb : t <= b) -> HasLimit K E (fn (n : Nat) => S n t -_E S n a) (F t)) ;
+# x is this limit for t in [a, b], and 0 for the other t: so there is exactly one x for each t.
+# Example: S(n)(t) = t, a = 0, b = 1, t = 2 and x = 0.
+# Counterexample: the same with x = 2.
 abbrevFm LimitValue (t : Scalar) (x : Vec E) :=
   Both (Forall (ta : a <= t) (tb : t <= b) -> HasLimit K E (fn (n : Nat) => S n t -_E S n a) x) (Forall (o : Not (Both (a <= t) (t <= b))) -> x =_E 0_E) ;
 Schema limit_value_unique (t : Scalar) (x y : Vec E) (i : LimitValue em K E complete u a b c S h t x) (j : LimitValue em K E complete u a b c S h t y) : y =_E x :=
@@ -231,6 +257,8 @@ Schema limit_step_near (n : Nat) (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb 
           (calc S (nadd n j) q -_E S (nadd n j) p =_E S (nadd n j) q -_E S (nadd n j) a -_E (S (nadd n j) p -_E S (nadd n j) a) by algebra)
           (calc S n q -_E S n p =_E S n q -_E S n a -_E (S n p -_E S n a) by algebra)
           (means_sequence_near em K E complete u a b c S h n j p q ap pq qb))))) ;
+# The number 6.
+# Example: 6 = 4 + 2.
 abbrevTerm sixTimes : Scalar := fourTimes em K E 1 + (1 + 1) ;
 Schema limit_slope_step (n : Nat) (r e d p q : Scalar) (l : reachFrom K (sixTimes em K E complete u a b c S h F f) n <= e) (m : CurveNear K E u a b r (reach K n) d)
     (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) : IsNear K E ((q - p) * e) (F q -_E F p) ((q - p) \Scaling_E (u r)) :=

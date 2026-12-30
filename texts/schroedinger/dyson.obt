@@ -1,4 +1,19 @@
 # texts/schroedinger/dyson.obt
+# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the Dyson series T(t) = A(0)(t) + A(1)(t) + ... of the perturbed semigroup (duhamel.obt), with
+#   A(0) = P   and   A(n + 1)(t) x = -(the integral of P(t - s) V A(n)(s) x over 0 <= s <= t).
+#
+# Proved, for 0 <= t <= b:
+# - dyson_terms_exist: there are such A(n), and t -> A(n)(t) x is continuous; dyson_term_linear: each A(n)(t) is linear;
+# - dyson_term_bound: |A(n)(t) x| <= (M t)^n/n! |x|;
+# - dyson_series_bound: |T(t) x - (A(0) + ... + A(n - 1))(t) x| <= B |x| (M t)^n/n!, where |T(s)| <= B for s <= b;
+# - dyson_series: so the series converges to T(t) in the operator norm, with one n for all t in [0, b].
+#
+# Idea: the rest R(n) = T - (A(0) + ... + A(n - 1)) satisfies the same equation as the terms, -R(n + 1)(t) x = int P(t - s) V R(n)(s) x (dyson_rest_integral), so one
+# lemma bounds both (integral_term_bound). The thesis first shows that the series solves the equation and then that the solution is unique; here one induction does both.
+# [WHY] That A(n)(t) x is continuous in t is proved with the integral of P(s) V A(n)(t - s) x (moved_integral_continuous): in this form only the interval and the
+# continuous curve depend on t, and not the operators P(s).
+# NOT formalised: that the semigroups extend to complex times t with a positive real part.
+# Premises: as in duhamel.obt; for dyson_terms_exist also a function J that gives each curve its integral over [0, 1] (unit_integral_exists).
 use "duhamel.obt";
 use "../functional_analysis/continuous_curve.obt";
 use "../functional_analysis/exponential_terms.obt";
@@ -8,6 +23,8 @@ open normed_signs K ;
 Section (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (c : IsContraction K E P) ;
 
 # ---- t -> (the integral of P(t - s) g(s) over 0 <= s <= t) is continuous ----
+# s -> P(t - s) g(s).
+# Example: on R with P(t) = 1: g itself.
 abbrevTerm movedCurve (g : Path K E) (t : Scalar) : Path K E := (fn (s : Scalar) => (P (t - s)) (g s)) ;
 Section (g : Path K E) (b G f d : Scalar) (m : (Forall (s : Scalar) (s0 : 0 <= s) (sb : s <= b) -> |g s|_E <= G))
     (n : (Forall (p q : Scalar) (ap : 0 <= p) (pb : p <= b) (aq : 0 <= q) (qb : q <= b) (h : |q - p| < d) -> IsNear K E f (g q) (g p))) ;
@@ -51,6 +68,9 @@ Schema swapped_distance (t r d : Scalar) (h : |t - r| < d) : |r - t| < d :=
   (flt_eq K (|t - r|) (|r - t|) d d
     (eq_trans Scalar (|t - r|) (| -(t - r)|) (|r - t|) (eq_sym Scalar (| -(t - r)|) (|t - r|) (fabs_neg K (t - r))) (eq_map Scalar Scalar (z. |z|) (-(t - r)) (r - t) (calc -(t - r) = r - t by algebra)))
     (refl d) h) ;
+# W(t) is the integral of P(t - s) g(s) over 0 <= s <= t, for each t in [0, b].
+# Example: on R with P(t) = 1, g(s) = 2 s and W(t) = t^2.
+# Counterexample: the same with W(t) = t^2 + 1.
 abbrevFm MovedIntegral (g : Path K E) (b : Scalar) (W : Path K E) :=
   (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> IsCurveIntegral K E (fn (s : Scalar) => (P (t - s)) (g s)) 0 t (W t)) ;
 Schema small_sum_near (t r b G f d e : Scalar) (r0 : 0 <= r) (rb : r <= b) (rt : r <= t) (G0 : 0 <= G) (f0 : 0 <= f) (h : t - r <= d) (k : G * d <= half * e) (l : b * f <= half * e)
@@ -89,13 +109,18 @@ Schema moved_integral_continuous (g : Path K E) (b : Scalar) (b0 : 0 <= b) (k : 
       (continuous_curve_bounded em K E complete g 0 b b0 k))) ;
 
 Section (V : Fun K E E) (lV : IsLinear K E E V) (M : Scalar) (M0 : 0 <= M) (v : BoundedBy K E E V M) (b : Scalar) (b0 : 0 <= b) ;
-# each s -> S(s) x is continuous on [0, b]
+# Each curve s -> S(s) x is continuous on [0, b].
+# Example: a strongly continuous semigroup.
+# Counterexample: S(0) x = x and S(s) x = 0 for s > 0.
 abbrevFm ContinuousFamily (S : TimeFamily K E) := (Forall (x : Vec E) -> CurveContinuous K E (fn (s : Scalar) => (S s) x) 0 b) ;
 Schema integrand_continuous (S : TimeFamily K E) (k : ContinuousFamily em K E complete P lP sP cP c V lV M M0 v b b0 S) (t : Scalar) (tb : t <= b) (x : Vec E) : CurveContinuous K E (duhamelCurve K E P V S t x) 0 t :=
   (continuous_moved K E P lP sP cP c (fn (s : Scalar) => V ((S s) x)) t
     (continuous_through K E V lV M M0 v (fn (s : Scalar) => (S s) x) 0 t (continuous_within em K E (fn (s : Scalar) => (S s) x) 0 b 0 t (fle_refl K 0) tb (k x)))) ;
 
 # ---- one more factor: |S(s) x| <= C (M s)^n/n! gives C (M t)^(n+1)/(n+1)! for the integral of P(t - s) V S(s) x ----
+# |w(t)| <= C (M t)^n/n! for 0 <= t <= b.
+# Example: w(t) = t^2 on R with C = 2, M = 1 and n = 2.
+# Counterexample: w(t) = 1 with n = 1, at t = 0.
 abbrevFm TermBound (C : Scalar) (n : Nat) (w : Path K E) := (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> |w t|_E <= C * expTerm K (M * t) n) ;
 Schema integrand_below (S : TimeFamily K E) (x : Vec E) (C : Scalar) (n : Nat) (h : TermBound em K E complete P lP sP cP c V lV M M0 v b b0 C n (fn (s : Scalar) => (S s) x)) (t s : Scalar) (s0 : 0 <= s) (st : s <= t) (tb : t <= b)
     : |(duhamelCurve K E P V S t x) s|_E <= M * (C * expTerm K (M * s) n) :=
@@ -124,7 +149,9 @@ Schema integral_term_bound (S : TimeFamily K E) (k : ContinuousFamily em K E com
     i) ;
 
 # ---- the terms A(n) of the Dyson series ----
-# A(0) = P, and A(n + 1)(t) x = -(the integral of P(t - s) V A(n)(s) x over 0 <= s <= t)
+# A(0) = P, and A(n + 1)(t) x = -(the integral of P(t - s) V A(n)(s) x over 0 <= s <= t).
+# Example: on R with P(t) = 1 and V x = x: A(n)(t) x = (-t)^n/n! x, the terms of e^(-t) x.
+# Counterexample: the same with A(n)(t) x = t^n/n! x.
 abbrevFm IsDysonFamily (A : (Pi (n : Nat) -> TimeFamily K E)) :=
   (Both (Forall (t : Scalar) (x : Vec E) -> (((A zero) t) x) =_E (P t) x)
     (Forall (n : Nat) -> (Both (ContinuousFamily em K E complete P lP sP cP c V lV M M0 v b b0 (A n))
@@ -139,9 +166,12 @@ Schema dyson_term_bound (x : Vec E) (n : Nat) : TermBound em K E complete P lP s
       (fle_eq K (| -_E (((A (succ n)) t) x)|_E) (|((A (succ n)) t) x|_E) (|x|_E * expTerm K (M * t) (succ n)) (|x|_E * expTerm K (M * t) (succ n)) (norm_neg K E (((A (succ n)) t) x)) (refl (|x|_E * expTerm K (M * t) (succ n)))
         (integral_term_bound em K E complete P lP sP cP c V lV M M0 v b b0 (A n) (fst ((snd a) n)) x (|x|_E) (norm_nonneg K E x) n h t t0 tb (-_E (((A (succ n)) t) x)) ((snd ((snd a) n)) t t0 tb x))))) n) ;
 
-# the sum of the first n terms, and what is left
+# A(0)(t) x + ... + A(n - 1)(t) x, the sum of the first n terms.
+# Example: 0 for n = 0.
 abbrevTerm dysonSum (n : Nat) (t : Scalar) (x : Vec E) : Vec E := (nat_rec (k. Vec E) 0_E (k. y. y +_E (((A k) t) x)) n) ;
 Section (T : TimeFamily K E) ;
+# T(t) x less the first n terms.
+# Example: T(t) x itself for n = 0.
 abbrevTerm dysonRest (n : Nat) : TimeFamily K E := (fn (t : Scalar) (x : Vec E) => (T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b b0 A a n t x) ;
 Section (B : Scalar) (B0 : 0 <= B) (tB : BoundedUpTo K E T b B) (kT : ContinuousFamily em K E complete P lP sP cP c V lV M M0 v b b0 T)
     (d : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> IsCurveIntegral K E (duhamelCurve K E P V T t x) 0 t ((P t) x -_E (T t) x))) ;
@@ -258,6 +288,7 @@ End ;
 # ---- such terms exist ----
 Section (J : (Pi (u : Path K E) -> Vec E)) (j : IsUnitIntegral em K E J) ;
 # A(n + 1)(t) x = -J(s -> t P(t - t s) V A(n)(t s) x), where J is the integral over [0, 1]: this is the substitution of the thesis
+# Example: n = 0: P.
 abbrevTerm dysonTerm (n : Nat) : TimeFamily K E :=
   (nat_rec (k. TimeFamily K E) P (k. S. (fn (t : Scalar) (x : Vec E) => -_E (J (fn (s : Scalar) => t \Scaling_E ((duhamelCurve K E P V S t x) (t * s)))))) n) ;
 Section (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice Scalar (Vec E)) ;
@@ -296,5 +327,26 @@ Schema dyson_terms_exist : IsDysonFamily em K E complete P lP sP cP c V lV M M0 
 End ;
 End ;
 End ;
+End ;
+End ;
+
+# ---- the theorem of the thesis ----
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) ;
+open normed_signs K ;
+Section (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (c : IsContraction K E P)
+    (V : Fun K E E) (lV : IsLinear K E E V) (M : Scalar) (M0 : 0 <= M) (v : BoundedBy K E E V M)
+    (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (b B : Scalar) (b0 : 0 < b) (B0 : 0 <= B) (p : BoundedUpTo K E T b B)
+    (D : NormedSpace K) (J A : Fun K D E) (lJ : IsLinear K D E J) (lA : IsLinear K D E A) (g : IsGraphNorm K E D J A) (gP : GeneratesOn K E D J P A)
+    (gT : GeneratesOn K E D J T (perturbed K E D J A V)) (S : TimeFamily K D) (kd : KeepsDomain K E D J (perturbed K E D J A V) T S)
+    (dense : MeetsEachBall K E (ImageOf K E D J)) (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice Scalar (Vec E)) ;
+# N is any family of the terms: then their sum is T
+Schema dyson_series_bound (N : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV M M0 v b (fst b0) N) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) (n : Nat)
+    : |(T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a n t x|_E <= B * |x|_E * expTerm K (M * t) n :=
+  ((dyson_error em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a T B B0 p (fn (y : Vec E) => (values_curve K E T lT sT cT b B B0 p y b (fle_refl K b)))
+    (fn (s : Scalar) (s0 : 0 <= s) (sb : s <= b) (y : Vec E) => (duhamel em K E complete P lP sP cP c V lV M M0 v T lT sT cT b B b0 B0 p D J A lJ lA g gP gT S kd ban cc uc dense s s0 sb y)) x n) t t0 tb) ;
+Schema dyson_series (N : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV M M0 v b (fst b0) N) (e : Scalar) (e0 : 0 < e)
+    : Eventually (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E dysonSum em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a n t x|_E <= e * |x|_E)) :=
+  (dyson_converges em K E complete P lP sP cP c V lV M M0 v b (fst b0) N a T B B0 p (fn (y : Vec E) => (values_curve K E T lT sT cT b B B0 p y b (fle_refl K b)))
+    (fn (s : Scalar) (s0 : 0 <= s) (sb : s <= b) (y : Vec E) => (duhamel em K E complete P lP sP cP c V lV M M0 v T lT sT cT b B b0 B0 p D J A lJ lA g gP gT S kd ban cc uc dense s s0 sb y)) e e0) ;
 End ;
 End ;

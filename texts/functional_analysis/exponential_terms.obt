@@ -1,4 +1,7 @@
 # texts/functional_analysis/exponential_terms.obt
+# The numbers expTerm z n = z^n/n!, the terms of the exponential series, for z >= 0.
+#   exp_growth         (q - p) p^n/n! <= q^(n+1)/(n+1)! - p^(n+1)/(n+1)! for 0 <= p <= q: this replaces that the integral of s^n/n! is t^(n+1)/(n+1)!
+#   exp_terms_small    z^n/n! -> 0
 use "hilbert_space.obt";
 use "../analysis/contraction.obt";
 use "spectral_radius_theorem.obt";
@@ -6,6 +9,8 @@ use "spectral_radius_theorem.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# expTerm z 0 = 1 and expTerm z (n + 1) = z expTerm z n / (n + 1).
+# Example: expTerm 2 3 = 8/6.
 abbrevTerm expTerm (z : Scalar) (n : Nat) : Scalar := (nat_rec (k. Scalar) 1 (k. x. inv (fnat K (succ k)) * (z * x)) n) ;
 Schema exp_term_nonneg (z : Scalar) (z0 : 0 <= z) (n : Nat) : 0 <= expTerm K z n :=
   (nat_rec (n. 0 <= expTerm K z n) (fst (fzero_lt_one K))
@@ -25,6 +30,8 @@ Schema divide_bound (N x y : Scalar) (N0 : 0 < N) (h : N * x <= y) : x <= inv N 
     (eq_trans Scalar (inv N * (N * x)) (inv N * N * x) x (calc inv N * (N * x) = inv N * N * x by algebra)
       (eq_trans Scalar (inv N * N * x) (1 * x) x (eq_map Scalar Scalar (z. z * x) (inv N * N) 1 (finv_left K N (fpos_ne_zero K N N0))) (calc 1 * x = x by algebra)))
     (refl (inv N * y)) (fmul_le K (N * x) y (inv N) (fst (finv_pos K N N0)) h)) ;
+# Example: n = 1: (q - p) p <= (q^2 - p^2)/2.
+# Counterexample: n = 2, p = -1 and q = 0: 1/2 is not at most 1/6. So the theorem asks for p >= 0.
 abbrevFm ExpGrowth (p q : Scalar) (n : Nat) := (q - p) * expTerm K p n <= expTerm K q (succ n) - expTerm K p (succ n) ;
 Schema exp_growth_from (p q : Scalar) (n : Nat) (h : fnat K (succ n) * ((q - p) * expTerm K p n) <= q * expTerm K q n - p * expTerm K p n) : ExpGrowth K p q n :=
   (fle_eq K ((q - p) * expTerm K p n) ((q - p) * expTerm K p n) (inv (fnat K (succ n)) * (q * expTerm K q n - p * expTerm K p n)) (expTerm K q (succ n) - expTerm K p (succ n))

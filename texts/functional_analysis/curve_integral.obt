@@ -1,4 +1,20 @@
 # texts/functional_analysis/curve_integral.obt
+# The integral of a curve u from [a, b] into a normed space E, as the growth F(b) - F(a) of a primitive F.
+#
+# How to read the names:
+#   CurveContinuous u a b       u is continuous at each point of [a, b]
+#   IsCurvePrimitive u F a b    at each r in [a, b]: |F(q) - F(p) - (q - p) u(r)| <= (q - p) e for all p <= q near r
+#   IsCurveIntegral u a b w     w = F(b) - F(a) for some primitive F of u
+#
+# Proved:
+# - curve_growth: if |G(q) - G(p)| <= H(q) - H(p) holds for p <= q near each point, then it holds for a and b;
+# - curve_integral_unique: there is one integral at most;
+# - primitive_bound: if (q - p) |u(p)| <= H(q) - H(p), then the integral has a norm of at most H(b) - H(a). This stands for |int u| <= int |u|;
+# - primitive_sum, primitive_through, primitive_within, primitive_mirrored, primitive_stretched: sums, bounded linear maps, smaller intervals, u(c - t) and c u(c t).
+# That a continuous curve in a Banach space has an integral is in curve_integral_exists.obt.
+#
+# [WHY] A primitive with |F(q) - F(p) - (q - p) u(p)| <= C (q - p)^2, as in ../analysis/integral.obt, exists only for Lipschitz curves. The curves s -> T(s) x of a
+# semigroup are continuous only. The thesis takes limits of Riemann sums; the primitive gives the rules without any sum.
 use "time_family.obt";
 use "../analysis/approximate_solution.obt";
 use "../analysis/mean_value.obt";
@@ -9,26 +25,50 @@ use "banach_steinhaus.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
+# |u(s) - u(r)| <= e for all s in [a, b] with |s - r| < d.
+# Example: u(s) = 2 s on R with e = 1 and d = 1/2.
+# Counterexample: the same with d = 1.
 abbrevFm CurveNear (u : Path K E) (a b r e d : Scalar) :=
   (Forall (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < d) -> IsNear K E e (u s) (u r)) ;
+# u is continuous at each point r of [a, b], where only the points of [a, b] count.
+# Example: s -> T(s) x for a strongly continuous semigroup T.
+# Counterexample: u(s) = 1 for s > 0 and u(0) = 0, on [0, 1].
 abbrevFm CurveContinuous (u : Path K E) (a b : Scalar) :=
   (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (CurveNear K E u a b r e d))) ;
 
+# F(q) - F(p) is (q - p) w up to (q - p) e, for all p <= q in [a, b] that are closer to r than d.
+# Example: F(t) = t^2, w = 2 r and e = 2 d.
+# Counterexample: F(t) = |t| at r = 0 with e < 1, for each w, if 0 lies inside of [a, b].
 abbrevFm SlopeNear (F : Path K E) (a b : Scalar) (w : Vec E) (e r d : Scalar) :=
   (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) ->
     IsNear K E ((q - p) * e) (F q -_E F p) ((q - p) \Scaling_E w)) ;
+# F has the slope u(r) at each r in [a, b]. Both ends p and q move here, so u is continuous.
+# Example: u(t) = 2 t and F(t) = t^2.
+# Counterexample: u(t) = 2 t and F(t) = t^2 + t.
 abbrevFm IsCurvePrimitive (u F : Path K E) (a b : Scalar) :=
   (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) ->
     (Exists (d : Scalar) * Both (0 < d) (SlopeNear K E F a b (u r) e r d))) ;
+# w is the integral of u over [a, b].
+# Example: u(t) = 2 t, a = 0, b = 3 and w = 9.
+# Counterexample: the same with w = 6.
 abbrevFm IsCurveIntegral (u : Path K E) (a b : Scalar) (w : Vec E) :=
   (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F a b) (w =_E F b -_E F a)) ;
 
 # ---- growth ----
+# |G(q) - G(p)| <= H(q) - H(p).
+# Example: G(t) = sin t and H(t) = t, for p <= q.
+# Counterexample: the same for p > q, where H(q) - H(p) < 0.
 abbrevFm GrowsBelow (G : Path K E) (H(t : Scalar) : Scalar) (p q : Scalar) := |G q -_E G p|_E <= H q - H p ;
+# This holds for all p <= q near each point r of [a, b].
+# Example: G(t) = t^2 and H(t) = 3 t on [0, 1]: near r it says p + q <= 3.
+# Counterexample: the same on [0, 2], as it fails near r = 2.
 abbrevFm GrowsLocally (G : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) :=
   (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) ->
     (Exists (d : Scalar) * Both (0 < d)
       (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E G H p q))) ;
+# s <= t, and G grows below H from s to t, if s and t are in [a, b]. This is the relation for the real induction (interval_chain).
+# Example: G(t) = t^2, H(t) = 3 t, a = 0, b = 1, s = 0 and t = 1.
+# Counterexample: s = 1 and t = 0.
 abbrevFm GrowsWithin (G : Path K E) (H(t : Scalar) : Scalar) (a b s t : Scalar) :=
   Both (s <= t) (Forall (i : a <= s) (j : t <= b) -> GrowsBelow K E G H s t) ;
 
@@ -300,6 +340,9 @@ Schema small_step_bound (u F : Path K E) (H(t : Scalar) : Scalar) (e p q r : Sca
             (fle_add K ((q - p) * |u p|_E) (H q - H p) ((q - p) * (e + e)) g))))
   qed ;
 
+# (q - p) |u(p)| <= H(q) - H(p) for all p <= q in [a, b].
+# Example: u(t) = t and H(t) = t^2/2 for a = 0: p (q - p) <= (q^2 - p^2)/2.
+# Counterexample: u(t) = t and H(t) = t/2 on [0, 1], with p = 3/4 and q = 1.
 abbrevFm GrowsLike (u : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) :=
   (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) -> (q - p) * |u p|_E <= H q - H p) ;
 
