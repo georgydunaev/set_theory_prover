@@ -895,22 +895,19 @@ Schema num7_kept_in_l (f : Set) (n : Set) (m : Set) (x : Set) (x' : Set) (l_f : 
   (IsConstructible x)) a_1 a_2 f) (h_3. (both (assume (IsNum6_in (x. (IsConstructible x)) a_1) (h_4. (mp (left
   (num6_kept_in_l f n m a_1 a_2 l_f l_n l_m l_a_1 l_a_2 i a c h_3)) h_4))) (assume (IsNum6_in (x. (IsConstructible
   x)) a_2) (h_18. (mp (right (num6_kept_in_l f n m a_1 a_2 l_f l_n l_m l_a_1 l_a_2 i a c h_3)) h_18))))))))))))))) ;
-Schema op_goes_rest_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (x : Set)
-  (y : Set) (x' : Set) (y' : Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_z : (IsConstructible z))
+Schema op_carried_rest_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' :
+  Set) (r' : Set) (x : Set) (y : Set) (x' : Set) (y' : Set) (l_n : (IsConstructible n)) (l_z : (IsConstructible z))
   (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q'))
   (l_r' : (IsConstructible r')) (l_x : (IsConstructible x)) (l_y : (IsConstructible y)) (l_x' : (IsConstructible x'))
-  (l_y' : (IsConstructible y')) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hr : (OPairIn_in (x.
-  (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
-  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v.
-  (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z u)))))))))))))))) (in'
-  : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
-  (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w)
-  (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And
-  (OPairIn_in (s. (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s.
-  (IsConstructible s)) v w u))))))))))))))))))))) (h1 : (And (In x n) (And (In y n) (And (OPairIn_in (u.
-  (IsConstructible u)) z x q) (And (OPairIn_in (u. (IsConstructible u)) z y r) (In x y)))))) (hx : (OPairIn_in (y.
-  (IsConstructible y)) x x' f)) (hy : (OPairIn_in (x. (IsConstructible x)) y y' f)) (r1 : (OPairIn_in (x.
-  (IsConstructible x)) z' x' q'))
+  (l_y' : (IsConstructible y')) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
+  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In
+  x y) (In z u)))))))))))))))) (in' : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
+  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v)
+  (All (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w) (OPairIn_in (s.
+  (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w u))))))))))))))))))))) (hz : (E z z')) (hr
+  : (E r r')) (h1 : (And (In x n) (And (In y n) (And (OPairIn_in (u. (IsConstructible u)) z x q) (And (OPairIn_in (u.
+  (IsConstructible u)) z y r) (In x y)))))) (hx : (E x x')) (hy : (E y y')) (r1 : (OPairIn_in (x. (IsConstructible
+  x)) z' x' q'))
   : (OpMember_in (x. (IsConstructible x)) z' q' r')
   := (mp (assume (OPairIn_in (x. (IsConstructible x)) z' y' r') (r2. (mp (assume (In x' y') (r3. (some (x. (And
   (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (OPairIn_in (z. (IsConstructible z)) z' x q') (And
@@ -927,71 +924,63 @@ abbrevFm HasValues_in (M(x : Set) : prop) (n : Set) :=
   (Implies (Ex (u. (And (M u) (Ex (v. (And (M v) (And (OPairIn_in (w. (M w)) x u y) (And (OPairIn_in (w. (M w)) x v
   z) (In u v))))))))) (Ex (u. (And (M u) (And (In u n) (Ex (v. (And (M v) (And (In v n) (And (OPairIn_in (w. (M w)) x
   u y) (And (OPairIn_in (w. (M w)) x v z) (In u v))))))))))))))))))))))) ;
-Schema op_goes_k2_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (l_f :
-  (IsConstructible f)) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r :
-  (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (v :
-  (HasValues_in (x. (IsConstructible x)) n)) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in
-  (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies
+Schema op_carried_k2_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set)
+  (r' : Set) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r :
+  (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (mem
+  : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
+  (All (u. (Implies (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (to :
+  (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y) (E x y))))))))) (dom :
+  (And (In z n) (And (In q n) (In r n)))) (v : (HasValues_in (x. (IsConstructible x)) n)) (in' : (All (x. (Implies
   (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v))
-  y u f)) (Iff (In x y) (In z u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y.
-  (And (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) x y f))))))))) (dom : (And (In z n) (And (In q n) (In
-  r n)))) (in' : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies
-  (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible
-  s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) y z x))))
-  (OPairIn_in (s. (IsConstructible s)) v w u)))))))))))))))))))))
+  (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (E x
+  u) (And (E y v) (And (E z w) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v
+  w u))))))))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r'))
   : (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x. (IsConstructible x)) z' q' r'))
   := (assume (OpMember_in (x. (IsConstructible x)) z q r) (h. (open (classical (Ex (x. (And (IsConstructible x) (Ex
   (y. (And (IsConstructible y) (And (In x n) (And (In y n) (And (OPairIn_in (u. (IsConstructible u)) z x q) (And
   (OPairIn_in (u. (IsConstructible u)) z y r) (In x y))))))))))) (assume (Not (Ex (x. (And (IsConstructible x) (Ex
   (y. (And (IsConstructible y) (And (In x n) (And (In y n) (And (OPairIn_in (u. (IsConstructible u)) z x q) (And
-  (OPairIn_in (u. (IsConstructible u)) z y r) (In x y)))))))))))) (n_4958. (open h (c_5954. h_5955. (open (right
-  h_5955) (c_5971. h_5972. (open (mp (mp (mp (at (mp (at (mp (at (right v) z) l_z) q) l_q) r) l_r) (both (left dom)
+  (OPairIn_in (u. (IsConstructible u)) z y r) (In x y)))))))))))) (n_4535. (open h (c_5531. h_5532. (open (right
+  h_5532) (c_5548. h_5549. (open (mp (mp (mp (at (mp (at (mp (at (right v) z) l_z) q) l_q) r) l_r) (both (left dom)
   (both (left (right dom)) (right (right dom))))) (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y)
   (And (OPairIn_in (u. (IsConstructible u)) z x q) (And (OPairIn_in (u. (IsConstructible u)) z y r) (In x y))))))))
-  c_5954 (both (left h_5955) (some (x. (And (IsConstructible x) (And (OPairIn_in (y. (IsConstructible y)) z c_5954 q)
-  (And (OPairIn_in (y. (IsConstructible y)) z x r) (In c_5954 x))))) c_5971 (both (left h_5972) (both (left (right
-  h_5972)) (both (left (right (right h_5972))) (right (right (right h_5972)))))))))) (c_6005. h_6006. (open (right
-  (right h_6006)) (c_6012. h_6013. (mp n_4958 (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y)
+  c_5531 (both (left h_5532) (some (x. (And (IsConstructible x) (And (OPairIn_in (y. (IsConstructible y)) z c_5531 q)
+  (And (OPairIn_in (y. (IsConstructible y)) z x r) (In c_5531 x))))) c_5548 (both (left h_5549) (both (left (right
+  h_5549)) (both (left (right (right h_5549))) (right (right (right h_5549)))))))))) (c_5582. h_5583. (open (right
+  (right h_5583)) (c_5589. h_5590. (mp n_4535 (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y)
   (And (In x n) (And (In y n) (And (OPairIn_in (u. (IsConstructible u)) z x q) (And (OPairIn_in (u. (IsConstructible
-  u)) z y r) (In x y)))))))))) c_6005 (both (left h_6006) (some (x. (And (IsConstructible x) (And (In c_6005 n) (And
-  (In x n) (And (OPairIn_in (y. (IsConstructible y)) z c_6005 q) (And (OPairIn_in (y. (IsConstructible y)) z x r) (In
-  c_6005 x))))))) c_6012 (both (left h_6013) (both (left (right h_6006)) (both (left (right h_6013)) (both (left
-  (right (right h_6013))) (both (left (right (right (right h_6013)))) (right (right (right (right
-  h_6013)))))))))))))))))))))))) (x. h_6165. (open (right h_6165) (y. h1. (open (classical (Ex (y. (And
-  (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) x y f)))) (assume (Not (Ex (y. (And (IsConstructible y)
-  (OPairIn_in (z. (IsConstructible z)) x y f))))) (n_6036. (mp (assume (In x n) (h_6042. (mp n_6036 (mp (mp (at to x)
-  (left h_6165)) h_6042)))) (left (right h1)))))) (x'. hx. (open (classical (Ex (x. (And (IsConstructible x)
-  (OPairIn_in (z. (IsConstructible z)) y x f)))) (assume (Not (Ex (x. (And (IsConstructible x) (OPairIn_in (z.
-  (IsConstructible z)) y x f))))) (n_6049. (mp (assume (In y n) (h_6055. (mp n_6049 (mp (mp (at to y) (left h1))
-  h_6055)))) (left (right (right h1))))))) (y'. hy. (mp (assume (OPairIn_in (x. (IsConstructible x)) z' x' q') (r1.
-  (op_goes_rest_in_l f n z q r z' q' r' x y x' y' l_f l_n l_z l_q l_r l_z' l_q' l_r' (left h_6165) (left h1) (left
-  hx) (left hy) hz hr mem in' (right h1) (right hx) (right hy) r1))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp
-  (at in' q) l_q) z) l_z) x) (left h_6165)) q') l_q') z') l_z') x') (left hx)) (both hq (both hz (both (right hx)
-  (left (right (right (right h1))))))))))))))))))) ;
-Schema op_goes_rest'_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set) (w :
-  Set) (s : Set) (y : Set) (t' : Set) (w' : Set) (s' : Set) (y' : Set) (l_f : (IsConstructible f)) (l_z :
-  (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
-  (IsConstructible q')) (l_r' : (IsConstructible r')) (l_t : (IsConstructible t)) (l_w : (IsConstructible w)) (l_s :
-  (IsConstructible s)) (l_y : (IsConstructible y)) (l_t' : (IsConstructible t')) (l_w' : (IsConstructible w')) (l_s'
-  : (IsConstructible s')) (l_y' : (IsConstructible y')) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr :
-  (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And
-  (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z
-  u)))))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
-  (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w.
-  (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s.
-  (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) x
-  y z)))) (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible
-  x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible
-  u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w
-  u))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t w) (And (isOPair_in (x. (IsConstructible
-  x)) t s y) (And (OPairIn_in (x. (IsConstructible x)) s w q) (In y r))))) (ht : (OPairIn_in (x. (IsConstructible x))
-  t t' f)) (hw : (OPairIn_in (x. (IsConstructible x)) w w' f)) (hs : (OPairIn_in (x. (IsConstructible x)) s s' f))
-  (hy : (OPairIn_in (x. (IsConstructible x)) y y' f)) (r1 : (isOPair_in (x. (IsConstructible x)) z' t' w'))
+  u)) z y r) (In x y)))))))))) c_5582 (both (left h_5583) (some (x. (And (IsConstructible x) (And (In c_5582 n) (And
+  (In x n) (And (OPairIn_in (y. (IsConstructible y)) z c_5582 q) (And (OPairIn_in (y. (IsConstructible y)) z x r) (In
+  c_5582 x))))))) c_5589 (both (left h_5590) (both (left (right h_5583)) (both (left (right h_5590)) (both (left
+  (right (right h_5590))) (both (left (right (right (right h_5590)))) (right (right (right (right
+  h_5590)))))))))))))))))))))))) (x. h_5739. (open (right h_5739) (y. h1. (open (classical (Ex (y. (And
+  (IsConstructible y) (E x y)))) (assume (Not (Ex (y. (And (IsConstructible y) (E x y))))) (n_5613. (mp (assume (In x
+  n) (h_5619. (mp n_5613 (mp (mp (at to x) (left h_5739)) h_5619)))) (left (right h1)))))) (x'. hx. (open (classical
+  (Ex (x. (And (IsConstructible x) (E y x)))) (assume (Not (Ex (x. (And (IsConstructible x) (E y x))))) (n_5626. (mp
+  (assume (In y n) (h_5632. (mp n_5626 (mp (mp (at to y) (left h1)) h_5632)))) (left (right (right h1))))))) (y'. hy.
+  (mp (assume (OPairIn_in (x. (IsConstructible x)) z' x' q') (r1. (op_carried_rest_in_l (x. y. (E x y)) n z q r z' q'
+  r' x y x' y' l_n l_z l_q l_r l_z' l_q' l_r' (left h_5739) (left h1) (left hx) (left hy) mem in' hz hr (right h1)
+  (right hx) (right hy) r1))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) z) l_z) x) (left
+  h_5739)) q') l_q') z') l_z') x') (left hx)) (both hq (both hz (both (right hx) (left (right (right (right
+  h1))))))))))))))))))) ;
+Schema op_carried_rest'_in_l (E(x : Set)(y : Set) : prop) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
+  Set) (t : Set) (w : Set) (s : Set) (y : Set) (t' : Set) (w' : Set) (s' : Set) (y' : Set) (l_z : (IsConstructible
+  z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible
+  q')) (l_r' : (IsConstructible r')) (l_t : (IsConstructible t)) (l_w : (IsConstructible w)) (l_s : (IsConstructible
+  s)) (l_y : (IsConstructible y)) (l_t' : (IsConstructible t')) (l_w' : (IsConstructible w')) (l_s' :
+  (IsConstructible s')) (l_y' : (IsConstructible y')) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
+  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (E x
+  z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies
+  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies
+  (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w)
+  (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (in'
+  : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
+  (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w)
+  (Implies (And (E x u) (And (E y v) (And (E z w) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s.
+  (IsConstructible s)) v w u))))))))))))))))))))) (hq : (E q q')) (hr : (E r r')) (h1 : (And (isOPair_in (x.
+  (IsConstructible x)) z t w) (And (isOPair_in (x. (IsConstructible x)) t s y) (And (OPairIn_in (x. (IsConstructible
+  x)) s w q) (In y r))))) (ht : (E t t')) (hw : (E w w')) (hs : (E s s')) (hy : (E y y')) (r1 : (isOPair_in (x.
+  (IsConstructible x)) z' t' w'))
   : (OpLift_in (x. (IsConstructible x)) z' q' r')
   := (mp (assume (isOPair_in (x. (IsConstructible x)) t' s' y') (r2. (mp (assume (OPairIn_in (x. (IsConstructible x))
   s' w' q') (r3. (mp (assume (In y' r') (r4. (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex
@@ -1009,47 +998,41 @@ Schema op_goes_rest'_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q'
   (mp (at in' q) l_q) s) l_s) w) l_w) q') l_q') s') l_s') w') l_w') (both hq (both hs (both hw (left (right (right
   h1)))))))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op t) l_t) s) l_s) y) l_y) t') l_t') s') l_s') y')
   l_y') (both ht (both hs (both hy (left (right h1))))))) ;
-Schema op_goes_rest''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t :
-  Set) (w : Set) (s : Set) (y : Set) (t' : Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_z :
+Schema op_carried_rest''_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' :
+  Set) (r' : Set) (t : Set) (w : Set) (s : Set) (y : Set) (t' : Set) (l_n : (IsConstructible n)) (l_z :
   (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
   (IsConstructible q')) (l_r' : (IsConstructible r')) (l_t : (IsConstructible t)) (l_w : (IsConstructible w)) (l_s :
-  (IsConstructible s)) (l_y : (IsConstructible y)) (l_t' : (IsConstructible t')) (hz : (OPairIn_in (x.
-  (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x.
-  (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
-  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v.
-  (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z u)))))))))))))))) (to
-  : (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y) (OPairIn_in (z.
-  (IsConstructible z)) x y f))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible
-  y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible
-  v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in
-  (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible
-  s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (in' : (All (x. (Implies
+  (IsConstructible s)) (l_y : (IsConstructible y)) (l_t' : (IsConstructible t')) (mem : (All (x. (Implies
   (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And
-  (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s.
-  (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w
-  u))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t w) (And (isOPair_in (x. (IsConstructible
-  x)) t s y) (And (OPairIn_in (x. (IsConstructible x)) s w q) (In y r))))) (h2 : (And (In t n) (In w n))) (h3 : (And
-  (In s n) (In y n))) (ht : (OPairIn_in (x. (IsConstructible x)) t t' f))
+  (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (to : (All (x. (Implies
+  (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y) (E x y))))))))) (op : (All (x. (Implies
+  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
+  (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (E x
+  u) (And (E y v) (And (E z w) (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u
+  v w))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All
+  (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All
+  (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w) (OPairIn_in (s. (IsConstructible
+  s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w u))))))))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr :
+  (E r r')) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t w) (And (isOPair_in (x. (IsConstructible x)) t s y)
+  (And (OPairIn_in (x. (IsConstructible x)) s w q) (In y r))))) (h2 : (And (In t n) (In w n))) (h3 : (And (In s n)
+  (In y n))) (ht : (E t t'))
   : (OpLift_in (x. (IsConstructible x)) z' q' r')
   := (open (mp (mp (at to w) l_w) (right h2)) (w'. hw. (open (mp (mp (at to s) l_s) (left h3)) (s'. hs. (open (mp (mp
   (at to y) l_y) (right h3)) (y'. hy. (mp (assume (isOPair_in (x. (IsConstructible x)) z' t' w') (r1.
-  (op_goes_rest'_in_l f z q r z' q' r' t w s y t' w' s' y' l_f l_z l_q l_r l_z' l_q' l_r' l_t l_w l_s l_y l_t' (left
-  hw) (left hs) (left hy) hq hr mem op in' h1 ht (right hw) (right hs) (right hy) r1))) (mp (mp (at (mp (at (mp (at
-  (mp (at (mp (at (mp (at op z) l_z) t) l_t) w) l_w) z') l_z') t') l_t') w') (left hw)) (both hz (both ht (both
-  (right hw) (left h1)))))))))))) ;
-Schema op_goes_rest'''_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t : Set) (s :
-  Set) (y : Set) (t' : Set) (s' : Set) (y' : Set) (l_f : (IsConstructible f)) (l_z : (IsConstructible z)) (l_q :
+  (op_carried_rest'_in_l (x. y. (E x y)) z q r z' q' r' t w s y t' w' s' y' l_z l_q l_r l_z' l_q' l_r' l_t l_w l_s
+  l_y l_t' (left hw) (left hs) (left hy) mem op in' hq hr h1 ht (right hw) (right hs) (right hy) r1))) (mp (mp (at
+  (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) t) l_t) w) l_w) z') l_z') t') l_t') w') (left hw)) (both hz
+  (both ht (both (right hw) (left h1)))))))))))) ;
+Schema op_carried_rest'''_in_l (E(x : Set)(y : Set) : prop) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
+  Set) (t : Set) (s : Set) (y : Set) (t' : Set) (s' : Set) (y' : Set) (l_z : (IsConstructible z)) (l_q :
   (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r'
   : (IsConstructible r')) (l_t : (IsConstructible t)) (l_s : (IsConstructible s)) (l_y : (IsConstructible y)) (l_t' :
-  (IsConstructible t')) (l_s' : (IsConstructible s')) (l_y' : (IsConstructible y')) (hq : (OPairIn_in (x.
-  (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies
+  (IsConstructible t')) (l_s' : (IsConstructible s')) (l_y' : (IsConstructible y')) (mem : (All (x. (Implies
   (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v))
-  y u f)) (Iff (In x y) (In z u)))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t y) (And
-  (isOPair_in (x. (IsConstructible x)) t s y) (And (In s q) (In y r))))) (hs : (OPairIn_in (x. (IsConstructible x)) s
-  s' f)) (hy : (OPairIn_in (x. (IsConstructible x)) y y' f)) (r1 : (isOPair_in (x. (IsConstructible x)) z' t' y'))
-  (r2 : (isOPair_in (x. (IsConstructible x)) t' s' y'))
+  (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (hq : (E q q')) (hr : (E r
+  r')) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t y) (And (isOPair_in (x. (IsConstructible x)) t s y) (And
+  (In s q) (In y r))))) (hs : (E s s')) (hy : (E y y')) (r1 : (isOPair_in (x. (IsConstructible x)) z' t' y')) (r2 :
+  (isOPair_in (x. (IsConstructible x)) t' s' y'))
   : (OpLast_in (x. (IsConstructible x)) z' q' r')
   := (mp (assume (In s' q') (r3. (mp (assume (In y' r') (r4. (some (x. (And (IsConstructible x) (Ex (y. (And
   (IsConstructible y) (Ex (z. (And (IsConstructible z) (And (isOPair_in (u. (IsConstructible u)) z' x z) (And
@@ -1061,54 +1044,50 @@ Schema op_goes_rest'''_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (
   (mp (at (mp (at (mp (at mem y) l_y) r) l_r) y') l_y') r') l_r') (both hy hr))) (right (right (right h1))))))) (mp
   (left (mp (mp (at (mp (at (mp (at (mp (at mem s) l_s) q) l_q) s') l_s') q') l_q') (both hs hq))) (left (right
   (right h1))))) ;
-Schema op_goes_rest''''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t :
-  Set) (s : Set) (y : Set) (t' : Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_z : (IsConstructible
-  z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible
-  q')) (l_r' : (IsConstructible r')) (l_t : (IsConstructible t)) (l_s : (IsConstructible s)) (l_y : (IsConstructible
-  y)) (l_t' : (IsConstructible t')) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x.
-  (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v))
-  y u f)) (Iff (In x y) (In z u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y.
-  (And (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) x y f))))))))) (op : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And
-  (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s.
-  (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v
-  w))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t y) (And (isOPair_in (x. (IsConstructible
-  x)) t s y) (And (In s q) (In y r))))) (h2 : (And (In t n) (In y n))) (h3 : (In s n)) (ht : (OPairIn_in (x.
-  (IsConstructible x)) t t' f))
+Schema op_carried_rest''''_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' :
+  Set) (r' : Set) (t : Set) (s : Set) (y : Set) (t' : Set) (l_n : (IsConstructible n)) (l_z : (IsConstructible z))
+  (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q'))
+  (l_r' : (IsConstructible r')) (l_t : (IsConstructible t)) (l_s : (IsConstructible s)) (l_y : (IsConstructible y))
+  (l_t' : (IsConstructible t')) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
+  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In
+  x y) (In z u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And
+  (IsConstructible y) (E x y))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible
+  y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible
+  v) (All (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair_in (s.
+  (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (hz : (E z z')) (hq
+  : (E q q')) (hr : (E r r')) (h1 : (And (isOPair_in (x. (IsConstructible x)) z t y) (And (isOPair_in (x.
+  (IsConstructible x)) t s y) (And (In s q) (In y r))))) (h2 : (And (In t n) (In y n))) (h3 : (In s n)) (ht : (E t
+  t'))
   : (OpLast_in (x. (IsConstructible x)) z' q' r')
   := (open (mp (mp (at to s) l_s) h3) (s'. hs. (open (mp (mp (at to y) l_y) (right h2)) (y'. hy. (mp (assume
   (isOPair_in (x. (IsConstructible x)) z' t' y') (r1. (mp (assume (isOPair_in (x. (IsConstructible x)) t' s' y') (r2.
-  (op_goes_rest'''_in_l f z q r z' q' r' t s y t' s' y' l_f l_z l_q l_r l_z' l_q' l_r' l_t l_s l_y l_t' (left hs)
-  (left hy) hq hr mem h1 (right hs) (right hy) r1 r2))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op t)
-  l_t) s) l_s) y) l_y) t') l_t') s') (left hs)) y') (left hy)) (both ht (both (right hs) (both (right hy) (left
+  (op_carried_rest'''_in_l (x. y. (E x y)) z q r z' q' r' t s y t' s' y' l_z l_q l_r l_z' l_q' l_r' l_t l_s l_y l_t'
+  (left hs) (left hy) mem hq hr h1 (right hs) (right hy) r1 r2))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at
+  op t) l_t) s) l_s) y) l_y) t') l_t') s') (left hs)) y') (left hy)) (both ht (both (right hs) (both (right hy) (left
   (right h1))))))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) t) l_t) y) l_y) z') l_z') t')
   l_t') y') (left hy)) (both hz (both ht (both (right hy) (left h1)))))))))) ;
-Schema op_goes_rest'''''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (l_f
-  : (IsConstructible f)) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r :
-  (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (hz
-  : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr :
-  (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And
-  (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z
-  u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y)
-  (OPairIn_in (z. (IsConstructible z)) x y f))))))))) (fn : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) x y f)
-  (OPairIn_in (u. (IsConstructible u)) x z f)) (Eq y z)))))))))))) (dom : (And (In z n) (And (In q n) (In r n))))
-  (parts : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (Implies (And (In x n) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y n) (In z
-  n))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies
-  (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible
-  s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) x y z))))
-  (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (k0 : (Implies (OpMinus_in (x. (IsConstructible x))
-  z q r) (OpMinus_in (x. (IsConstructible x)) z' q' r'))) (k1 : (Implies (OpProduct_in (x. (IsConstructible x)) z q
-  r) (OpProduct_in (x. (IsConstructible x)) z' q' r'))) (k2 : (Implies (OpMember_in (x. (IsConstructible x)) z q r)
-  (OpMember_in (x. (IsConstructible x)) z' q' r'))) (k3 : (Implies (OpDomain_in (x. (IsConstructible x)) z q r)
-  (OpDomain_in (x. (IsConstructible x)) z' q' r'))) (k4 : (Implies (OpLift_in (x. (IsConstructible x)) z q r)
-  (OpLift_in (x. (IsConstructible x)) z' q' r')))
+Schema op_carried_rest'''''_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q'
+  : Set) (r' : Set) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r :
+  (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (mem
+  : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
+  (All (u. (Implies (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (to :
+  (All (x. (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y) (E x y))))))))) (fn : (All
+  (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
+  (Implies (And (E x y) (E x z)) (Eq y z)))))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x.
+  (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies
+  (And (In x n) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y n) (In z n))))))))))))) (op : (All (x.
+  (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u.
+  (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies
+  (And (E x u) (And (E y v) (And (E z w) (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s.
+  (IsConstructible s)) u v w))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible x) (All (y. (Implies
+  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies
+  (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w)
+  (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w u))))))))))))))))))))) (hz
+  : (E z z')) (hq : (E q q')) (hr : (E r r')) (k0 : (Implies (OpMinus_in (x. (IsConstructible x)) z q r) (OpMinus_in
+  (x. (IsConstructible x)) z' q' r'))) (k1 : (Implies (OpProduct_in (x. (IsConstructible x)) z q r) (OpProduct_in (x.
+  (IsConstructible x)) z' q' r'))) (k2 : (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x.
+  (IsConstructible x)) z' q' r'))) (k3 : (Implies (OpDomain_in (x. (IsConstructible x)) z q r) (OpDomain_in (x.
+  (IsConstructible x)) z' q' r')))
   : (And (Implies (OpMinus_in (x. (IsConstructible x)) z q r) (OpMinus_in (x. (IsConstructible x)) z' q' r')) (And
   (Implies (OpProduct_in (x. (IsConstructible x)) z q r) (OpProduct_in (x. (IsConstructible x)) z' q' r')) (And
   (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x. (IsConstructible x)) z' q' r')) (And
@@ -1117,58 +1096,62 @@ Schema op_goes_rest'''''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) 
   (OpLast_in (x. (IsConstructible x)) z q r) (OpLast_in (x. (IsConstructible x)) z' q' r')) (And (Implies (OpSame_in
   (x. (IsConstructible x)) z q r) (OpSame_in (x. (IsConstructible x)) z' q' r')) (Implies (OpSucc_in (x.
   (IsConstructible x)) z q r) (OpSucc_in (x. (IsConstructible x)) z' q' r')))))))))
-  := (mp (assume (Implies (OpLast_in (x. (IsConstructible x)) z q r) (OpLast_in (x. (IsConstructible x)) z' q' r'))
+  := (mp (assume (Implies (OpLift_in (x. (IsConstructible x)) z q r) (OpLift_in (x. (IsConstructible x)) z' q' r'))
+  (k4. (mp (assume (Implies (OpLast_in (x. (IsConstructible x)) z q r) (OpLast_in (x. (IsConstructible x)) z' q' r'))
   (k5. (mp (assume (Implies (OpSame_in (x. (IsConstructible x)) z q r) (OpSame_in (x. (IsConstructible x)) z' q' r'))
   (k6. (mp (assume (Implies (OpSucc_in (x. (IsConstructible x)) z q r) (OpSucc_in (x. (IsConstructible x)) z' q' r'))
   (k7. (both k0 (both k1 (both k2 (both k3 (both k4 (both k5 (both k6 k7))))))))) (assume (Or (In z q) (Eq z q))
-  (h_9567. (classical (Or (In z' q') (Eq z' q')) (assume (Not (Or (In z' q') (Eq z' q'))) (n_9568. (mp (replace (x.
-  (Not (OPairIn_in (y. (IsConstructible y)) x q' f))) (cases h_9567 (h_9604. (classical (Eq z q) (assume (Not (Eq z
-  q)) (n_9606. (mp (assume (In z q) (h_9601. (mp (assume (In z' q') (h_9575. (mp n_9568 (inl (Eq z' q') h_9575))))
-  (mp (left (mp (mp (at (mp (at (mp (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both hz hq))) h_9601))))
-  h_9604))))) (h_9605. h_9605)) (assume (OPairIn_in (x. (IsConstructible x)) z q' f) (h_9585. (mp (assume (Eq z' q')
-  (h_9578. (mp n_9568 (inr (In z' q') h_9578)))) (mp (mp (at (mp (at (mp (at fn z) l_z) z') l_z') q') l_q') (both hz
-  h_9585)))))) hq))))))))) (assume (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z x x)
-  (In x q))))) (h_7660. (classical (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z' x x)
-  (In x q'))))) (assume (Not (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z' x x) (In x
-  q')))))) (n_7661. (open h_7660 (c_9510. h_9511. (open (mp (mp (at to c_9510) (left h_9511)) (left (mp (mp (at (mp
-  (at (mp (at parts z) l_z) c_9510) (left h_9511)) c_9510) (left h_9511)) (both (left dom) (left (right h_9511))))))
-  (c_9555. h_9556. (mp n_7661 (some (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z' x x)
-  (In x q')))) c_9555 (both (left h_9556) (both (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z)
-  c_9510) (left h_9511)) c_9510) (left h_9511)) z') l_z') c_9555) (left h_9556)) c_9555) (left h_9556)) (both hz
-  (both (right h_9556) (both (right h_9556) (left (right h_9511)))))) (mp (left (mp (mp (at (mp (at (mp (at (mp (at
-  mem c_9510) (left h_9511)) q) l_q) c_9555) (left h_9556)) q') l_q') (both (right h_9556) hq))) (right (right
-  h_9511))))))))))))))))))) (assume (OpLast_in (x. (IsConstructible x)) z q r) (h. (open h (t. h_7659. (open (right
-  h_7659) (s. h_7658. (open (right h_7658) (y. h1. (mp (assume (And (In t n) (In y n)) (h2. (mp (assume (In s n) (h3.
-  (open (mp (mp (at to t) (left h_7659)) (left h2)) (t'. ht. (op_goes_rest''''_in_l f n z q r z' q' r' t s y t' l_f
-  l_n l_z l_q l_r l_z' l_q' l_r' (left h_7659) (left h_7658) (left h1) (left ht) hz hq hr mem to op (right h1) h2 h3
-  (right ht)))))) (left (mp (mp (at (mp (at (mp (at parts t) (left h_7659)) s) (left h_7658)) y) (left h1)) (both
-  (left h2) (left (right (right h1))))))))) (both (left (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_7659))
-  y) (left h1)) (both (left dom) (left (right h1))))) (right (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left
-  h_7659)) y) (left h1)) (both (left dom) (left (right h1)))))))))))))))) ;
-Schema op_goes_rest''''''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
-  (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q))
-  (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible
-  r')) (v : (HasValues_in (x. (IsConstructible x)) n)) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq :
-  (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x.
+  (h_8899. (classical (Or (In z' q') (Eq z' q')) (assume (Not (Or (In z' q') (Eq z' q'))) (n_8900. (mp (replace (x.
+  (Not (E x q'))) (cases h_8899 (h_8936. (classical (Eq z q) (assume (Not (Eq z q)) (n_8938. (mp (assume (In z q)
+  (h_8933. (mp (assume (In z' q') (h_8907. (mp n_8900 (inl (Eq z' q') h_8907)))) (mp (left (mp (mp (at (mp (at (mp
+  (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both hz hq))) h_8933)))) h_8936))))) (h_8937. h_8937)) (assume
+  (E z q') (h_8917. (mp (assume (Eq z' q') (h_8910. (mp n_8900 (inr (In z' q') h_8910)))) (mp (mp (at (mp (at (mp (at
+  fn z) l_z) z') l_z') q') l_q') (both hz h_8917)))))) hq))))))))) (assume (Ex (x. (And (IsConstructible x) (And
+  (isOPair_in (y. (IsConstructible y)) z x x) (In x q))))) (h_6992. (classical (Ex (x. (And (IsConstructible x) (And
+  (isOPair_in (y. (IsConstructible y)) z' x x) (In x q'))))) (assume (Not (Ex (x. (And (IsConstructible x) (And
+  (isOPair_in (y. (IsConstructible y)) z' x x) (In x q')))))) (n_6993. (open h_6992 (c_8842. h_8843. (open (mp (mp
+  (at to c_8842) (left h_8843)) (left (mp (mp (at (mp (at (mp (at parts z) l_z) c_8842) (left h_8843)) c_8842) (left
+  h_8843)) (both (left dom) (left (right h_8843)))))) (c_8887. h_8888. (mp n_6993 (some (x. (And (IsConstructible x)
+  (And (isOPair_in (y. (IsConstructible y)) z' x x) (In x q')))) c_8887 (both (left h_8888) (both (mp (mp (at (mp (at
+  (mp (at (mp (at (mp (at (mp (at op z) l_z) c_8842) (left h_8843)) c_8842) (left h_8843)) z') l_z') c_8887) (left
+  h_8888)) c_8887) (left h_8888)) (both hz (both (right h_8888) (both (right h_8888) (left (right h_8843)))))) (mp
+  (left (mp (mp (at (mp (at (mp (at (mp (at mem c_8842) (left h_8843)) q) l_q) c_8887) (left h_8888)) q') l_q') (both
+  (right h_8888) hq))) (right (right h_8843))))))))))))))))))) (assume (OpLast_in (x. (IsConstructible x)) z q r) (h.
+  (open h (t. h_6991. (open (right h_6991) (s. h_6990. (open (right h_6990) (y. h1. (mp (assume (And (In t n) (In y
+  n)) (h2. (mp (assume (In s n) (h3. (open (mp (mp (at to t) (left h_6991)) (left h2)) (t'. ht.
+  (op_carried_rest''''_in_l (x. y. (E x y)) n z q r z' q' r' t s y t' l_n l_z l_q l_r l_z' l_q' l_r' (left h_6991)
+  (left h_6990) (left h1) (left ht) mem to op hz hq hr (right h1) h2 h3 (right ht)))))) (left (mp (mp (at (mp (at (mp
+  (at parts t) (left h_6991)) s) (left h_6990)) y) (left h1)) (both (left h2) (left (right (right h1))))))))) (both
+  (left (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_6991)) y) (left h1)) (both (left dom) (left (right
+  h1))))) (right (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_6991)) y) (left h1)) (both (left dom) (left
+  (right h1)))))))))))))))))) (assume (OpLift_in (x. (IsConstructible x)) z q r) (h. (open h (t. h_6778. (open (right
+  h_6778) (w. h_6777. (open (right h_6777) (s. h_6776. (open (right h_6776) (y. h1. (mp (assume (And (In t n) (In w
+  n)) (h2. (mp (assume (And (In s n) (In y n)) (h3. (open (mp (mp (at to t) (left h_6778)) (left h2)) (t'. ht.
+  (op_carried_rest''_in_l (x. y. (E x y)) n z q r z' q' r' t w s y t' l_n l_z l_q l_r l_z' l_q' l_r' (left h_6778)
+  (left h_6777) (left h_6776) (left h1) (left ht) mem to op in' hz hq hr (right h1) h2 h3 (right ht)))))) (both (left
+  (mp (mp (at (mp (at (mp (at parts t) (left h_6778)) s) (left h_6776)) y) (left h1)) (both (left h2) (left (right
+  (right h1)))))) (right (mp (mp (at (mp (at (mp (at parts t) (left h_6778)) s) (left h_6776)) y) (left h1)) (both
+  (left h2) (left (right (right h1)))))))))) (both (left (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_6778))
+  w) (left h_6777)) (both (left dom) (left (right h1))))) (right (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left
+  h_6778)) w) (left h_6777)) (both (left dom) (left (right h1)))))))))))))))))) ;
+Schema op_carried_in_l (E(x : Set)(y : Set) : prop) (n : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r'
+  : Set) (l_n : (IsConstructible n)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible
+  r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (mem : (All (x.
   (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u.
-  (Implies (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v.
-  (IsConstructible v)) y u f)) (Iff (In x y) (In z u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x)
-  (Implies (In x n) (Ex (y. (And (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) x y f))))))))) (fn : (All
-  (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z)
-  (Implies (And (OPairIn_in (u. (IsConstructible u)) x y f) (OPairIn_in (u. (IsConstructible u)) x z f)) (Eq y
-  z)))))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x. (Implies (IsConstructible x) (All
-  (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (In x n) (isOPair_in (u.
-  (IsConstructible u)) x y z)) (And (In y n) (In z n))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All
-  (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All
-  (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v
-  w))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
+  (Implies (IsConstructible u) (Implies (And (E x z) (E y u)) (Iff (In x y) (In z u)))))))))))))))) (to : (All (x.
+  (Implies (IsConstructible x) (Implies (In x n) (Ex (y. (And (IsConstructible y) (E x y))))))))) (fn : (All (x.
+  (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies
+  (And (E x y) (E x z)) (Eq y z)))))))))))) (dom : (And (In z n) (And (In q n) (In r n)))) (parts : (All (x. (Implies
+  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (In x
+  n) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y n) (In z n))))))))))))) (v : (HasValues_in (x.
+  (IsConstructible x)) n)) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
   (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w.
-  (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s.
-  (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) y
-  z x)))) (OPairIn_in (s. (IsConstructible s)) v w u))))))))))))))))))))) (k0 : (Implies (OpMinus_in (x.
-  (IsConstructible x)) z q r) (OpMinus_in (x. (IsConstructible x)) z' q' r')))
+  (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v) (And (E z w) (isOPair_in (s. (IsConstructible s)) x
+  y z)))) (isOPair_in (s. (IsConstructible s)) u v w))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible
+  x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible
+  u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (E x u) (And (E y v)
+  (And (E z w) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w
+  u))))))))))))))))))))) (hz : (E z z')) (hq : (E q q')) (hr : (E r r'))
   : (And (Implies (OpMinus_in (x. (IsConstructible x)) z q r) (OpMinus_in (x. (IsConstructible x)) z' q' r')) (And
   (Implies (OpProduct_in (x. (IsConstructible x)) z q r) (OpProduct_in (x. (IsConstructible x)) z' q' r')) (And
   (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x. (IsConstructible x)) z' q' r')) (And
@@ -1177,52 +1160,46 @@ Schema op_goes_rest''''''_in_l (f : Set) (n : Set) (z : Set) (q : Set) (r : Set)
   (OpLast_in (x. (IsConstructible x)) z q r) (OpLast_in (x. (IsConstructible x)) z' q' r')) (And (Implies (OpSame_in
   (x. (IsConstructible x)) z q r) (OpSame_in (x. (IsConstructible x)) z' q' r')) (Implies (OpSucc_in (x.
   (IsConstructible x)) z q r) (OpSucc_in (x. (IsConstructible x)) z' q' r')))))))))
-  := (mp (assume (Implies (OpProduct_in (x. (IsConstructible x)) z q r) (OpProduct_in (x. (IsConstructible x)) z' q'
-  r')) (k1. (mp (assume (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x. (IsConstructible x))
-  z' q' r')) (k2. (mp (assume (Implies (OpDomain_in (x. (IsConstructible x)) z q r) (OpDomain_in (x. (IsConstructible
-  x)) z' q' r')) (k3. (mp (assume (Implies (OpLift_in (x. (IsConstructible x)) z q r) (OpLift_in (x. (IsConstructible
-  x)) z' q' r')) (k4. (op_goes_rest'''''_in_l f n z q r z' q' r' l_f l_n l_z l_q l_r l_z' l_q' l_r' hz hq hr mem to
-  fn dom parts op k0 k1 k2 k3 k4))) (assume (OpLift_in (x. (IsConstructible x)) z q r) (h. (open h (t. h_7446. (open
-  (right h_7446) (w. h_7445. (open (right h_7445) (s. h_7444. (open (right h_7444) (y. h1. (mp (assume (And (In t n)
-  (In w n)) (h2. (mp (assume (And (In s n) (In y n)) (h3. (open (mp (mp (at to t) (left h_7446)) (left h2)) (t'. ht.
-  (op_goes_rest''_in_l f n z q r z' q' r' t w s y t' l_f l_n l_z l_q l_r l_z' l_q' l_r' (left h_7446) (left h_7445)
-  (left h_7444) (left h1) (left ht) hz hq hr mem to op in' (right h1) h2 h3 (right ht)))))) (both (left (mp (mp (at
-  (mp (at (mp (at parts t) (left h_7446)) s) (left h_7444)) y) (left h1)) (both (left h2) (left (right (right
-  h1)))))) (right (mp (mp (at (mp (at (mp (at parts t) (left h_7446)) s) (left h_7444)) y) (left h1)) (both (left h2)
-  (left (right (right h1)))))))))) (both (left (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_7446)) w) (left
-  h_7445)) (both (left dom) (left (right h1))))) (right (mp (mp (at (mp (at (mp (at parts z) l_z) t) (left h_7446))
-  w) (left h_7445)) (both (left dom) (left (right h1)))))))))))))))))))) (assume (Ex (x. (And (IsConstructible x)
-  (OPairIn_in (y. (IsConstructible y)) z x q)))) (h_6166. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y.
+  := (mp (assume (Implies (OpMinus_in (x. (IsConstructible x)) z q r) (OpMinus_in (x. (IsConstructible x)) z' q' r'))
+  (k0. (mp (assume (Implies (OpProduct_in (x. (IsConstructible x)) z q r) (OpProduct_in (x. (IsConstructible x)) z'
+  q' r')) (k1. (mp (assume (Implies (OpMember_in (x. (IsConstructible x)) z q r) (OpMember_in (x. (IsConstructible
+  x)) z' q' r')) (k2. (mp (assume (Implies (OpDomain_in (x. (IsConstructible x)) z q r) (OpDomain_in (x.
+  (IsConstructible x)) z' q' r')) (k3. (op_carried_rest'''''_in_l (x. y. (E x y)) n z q r z' q' r' l_n l_z l_q l_r
+  l_z' l_q' l_r' mem to fn dom parts op in' hz hq hr k0 k1 k2 k3))) (assume (Ex (x. (And (IsConstructible x)
+  (OPairIn_in (y. (IsConstructible y)) z x q)))) (h_5740. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y.
   (IsConstructible y)) z' x q')))) (assume (Not (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y))
-  z' x q'))))) (n_6167. (open h_6166 (c_7133. h_7134. (open (mp (mp (mp (at (mp (at (left v) z) l_z) q) l_q) (both
+  z' x q'))))) (n_5741. (open h_5740 (c_6465. h_6466. (open (mp (mp (mp (at (mp (at (left v) z) l_z) q) l_q) (both
   (left dom) (left (right dom)))) (some (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) z x q)))
-  c_7133 (both (left h_7134) (right h_7134)))) (c_7175. h_7176. (open (mp (mp (at to c_7175) (left h_7176)) (left
-  (right h_7176))) (c_7184. h_7185. (mp n_6167 (some (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible
-  y)) z' x q'))) c_7184 (both (left h_7185) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) z) l_z)
-  c_7175) (left h_7176)) q') l_q') z') l_z') c_7184) (left h_7185)) (both hq (both hz (both (right h_7185) (right
-  (right h_7176))))))))))))))))))))))) (op_goes_k2_in_l f n z q r z' q' r' l_f l_n l_z l_q l_r l_z' l_q' l_r' v hz hq
-  hr mem to dom in')))) (assume (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in
-  (u. (IsConstructible u)) z x y) (And (In x q) (In y r))))))))) (h_459. (classical (Ex (x. (And (IsConstructible x)
-  (Ex (y. (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) z' x y) (And (In x q') (In y r')))))))))
-  (assume (Not (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z.
-  (IsConstructible z)) z' x y) (And (In x q') (In y r')))))))))) (n_460. (open h_459 (c_4906. h_4907. (open (right
-  h_4907) (c_4924. h_4925. (open (mp (mp (at to c_4906) (left h_4907)) (left (mp (mp (at (mp (at (mp (at parts z)
-  l_z) c_4906) (left h_4907)) c_4924) (left h_4925)) (both (left dom) (left (right h_4925)))))) (c_4937. h_4938.
-  (open (mp (mp (at to c_4924) (left h_4925)) (right (mp (mp (at (mp (at (mp (at parts z) l_z) c_4906) (left h_4907))
-  c_4924) (left h_4925)) (both (left dom) (left (right h_4925)))))) (c_4942. h_4943. (mp n_460 (some (x. (And
+  c_6465 (both (left h_6466) (right h_6466)))) (c_6507. h_6508. (open (mp (mp (at to c_6507) (left h_6508)) (left
+  (right h_6508))) (c_6516. h_6517. (mp n_5741 (some (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible
+  y)) z' x q'))) c_6516 (both (left h_6517) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) z) l_z)
+  c_6507) (left h_6508)) q') l_q') z') l_z') c_6516) (left h_6517)) (both hq (both hz (both (right h_6517) (right
+  (right h_6508))))))))))))))))))))))) (op_carried_k2_in_l (x. y. (E x y)) n z q r z' q' r' l_n l_z l_q l_r l_z' l_q'
+  l_r' mem to dom v in' hz hq hr)))) (assume (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And
+  (isOPair_in (u. (IsConstructible u)) z x y) (And (In x q) (In y r))))))))) (h_36. (classical (Ex (x. (And
   (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) z' x y) (And (In x
-  q') (In y r')))))))) c_4937 (both (left h_4938) (some (x. (And (IsConstructible x) (And (isOPair_in (y.
-  (IsConstructible y)) z' c_4937 x) (And (In c_4937 q') (In x r'))))) c_4942 (both (left h_4943) (both (mp (mp (at
-  (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) c_4906) (left h_4907)) c_4924) (left h_4925)) z') l_z') c_4937)
-  (left h_4938)) c_4942) (left h_4943)) (both hz (both (right h_4938) (both (right h_4943) (left (right h_4925))))))
-  (both (mp (left (mp (mp (at (mp (at (mp (at (mp (at mem c_4906) (left h_4907)) q) l_q) c_4937) (left h_4938)) q')
-  l_q') (both (right h_4938) hq))) (left (right (right h_4925)))) (mp (left (mp (mp (at (mp (at (mp (at (mp (at mem
-  c_4924) (left h_4925)) r) l_r) c_4942) (left h_4943)) r') l_r') (both (right h_4943) hr))) (right (right (right
-  h_4925))))))))))))))))))))))))) ;
-Schema op_goes_rest'''''''_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r'
-  : Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_m : (IsConstructible m)) (l_z : (IsConstructible
-  z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible
-  q')) (l_r' : (IsConstructible r')) (i : (IsIso_in (x. (IsConstructible x)) f n m)) (c : (HasPairs_in (x.
+  q') (In y r'))))))))) (assume (Not (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And
+  (isOPair_in (z. (IsConstructible z)) z' x y) (And (In x q') (In y r')))))))))) (n_37. (open h_36 (c_4483. h_4484.
+  (open (right h_4484) (c_4501. h_4502. (open (mp (mp (at to c_4483) (left h_4484)) (left (mp (mp (at (mp (at (mp (at
+  parts z) l_z) c_4483) (left h_4484)) c_4501) (left h_4502)) (both (left dom) (left (right h_4502)))))) (c_4514.
+  h_4515. (open (mp (mp (at to c_4501) (left h_4502)) (right (mp (mp (at (mp (at (mp (at parts z) l_z) c_4483) (left
+  h_4484)) c_4501) (left h_4502)) (both (left dom) (left (right h_4502)))))) (c_4519. h_4520. (mp n_37 (some (x. (And
+  (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) z' x y) (And (In x
+  q') (In y r')))))))) c_4514 (both (left h_4515) (some (x. (And (IsConstructible x) (And (isOPair_in (y.
+  (IsConstructible y)) z' c_4514 x) (And (In c_4514 q') (In x r'))))) c_4519 (both (left h_4520) (both (mp (mp (at
+  (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) c_4483) (left h_4484)) c_4501) (left h_4502)) z') l_z') c_4514)
+  (left h_4515)) c_4519) (left h_4520)) (both hz (both (right h_4515) (both (right h_4520) (left (right h_4502))))))
+  (both (mp (left (mp (mp (at (mp (at (mp (at (mp (at mem c_4483) (left h_4484)) q) l_q) c_4514) (left h_4515)) q')
+  l_q') (both (right h_4515) hq))) (left (right (right h_4502)))) (mp (left (mp (mp (at (mp (at (mp (at (mp (at mem
+  c_4501) (left h_4502)) r) l_r) c_4519) (left h_4520)) r') l_r') (both (right h_4520) hr))) (right (right (right
+  h_4502))))))))))))))))))))))))))) (assume (And (In z q) (Not (In z r))) (h_1. (both (mp (left (mp (mp (at (mp (at
+  (mp (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both hz hq))) (left h_1)) (classical (Not (In z' r'))
+  (assume (Not (Not (In z' r'))) (n_17. (mp (right h_1) (mp (right (mp (mp (at (mp (at (mp (at (mp (at mem z) l_z) r)
+  l_r) z') l_z') r') l_r') (both hz hr))) (classical (In z' r') n_17)))))))))) ;
+Schema op_goes_rest_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
+  (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_m : (IsConstructible m)) (l_z : (IsConstructible z))
+  (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q'))
+  (l_r' : (IsConstructible r')) (i : (IsIso_in (x. (IsConstructible x)) f n m)) (c : (HasPairs_in (x.
   (IsConstructible x)) n)) (v : (HasValues_in (x. (IsConstructible x)) n)) (hz : (OPairIn_in (x. (IsConstructible x))
   z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f))
   (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
@@ -1251,19 +1228,15 @@ Schema op_goes_rest'''''''_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set
   (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And
   (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s.
   (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w
-  u)))))))))))))))))))) (in'. (mp (assume (Implies (OpMinus_in (x. (IsConstructible x)) z q r) (OpMinus_in (x.
-  (IsConstructible x)) z' q' r')) (k0. (op_goes_rest''''''_in_l f n z q r z' q' r' l_f l_n l_z l_q l_r l_z' l_q' l_r'
-  v hz hq hr mem to fn dom parts op in' k0))) (assume (And (In z q) (Not (In z r))) (h_424. (both (mp (left (mp (mp
-  (at (mp (at (mp (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both hz hq))) (left h_424)) (classical (Not
-  (In z' r')) (assume (Not (Not (In z' r'))) (n_440. (mp (right h_424) (mp (right (mp (mp (at (mp (at (mp (at (mp (at
-  mem z) l_z) r) l_r) z') l_z') r') l_r') (both hz hr))) (classical (In z' r') n_440)))))))))))) (all (a_390. (assume
-  (IsConstructible a_390) (l_a_390. (all (a_391. (assume (IsConstructible a_391) (l_a_391. (all (a_392. (assume
-  (IsConstructible a_392) (l_a_392. (all (a_393. (assume (IsConstructible a_393) (l_a_393. (all (a_394. (assume
-  (IsConstructible a_394) (l_a_394. (all (a_395. (assume (IsConstructible a_395) (l_a_395. (assume (And (OPairIn_in
-  (x. (IsConstructible x)) a_390 a_393 f) (And (OPairIn_in (x. (IsConstructible x)) a_391 a_394 f) (And (OPairIn_in
-  (x. (IsConstructible x)) a_392 a_395 f) (OPairIn_in (x. (IsConstructible x)) a_391 a_392 a_390)))) (h_396. (mp
-  (left (in_kept_in_l f n m a_390 a_391 a_392 a_393 a_394 a_395 l_f l_n l_m l_a_390 l_a_391 l_a_392 l_a_393 l_a_394
-  l_a_395 i c (left h_396) (left (right h_396)) (left (right (right h_396))))) (right (right (right
+  u)))))))))))))))))))) (in'. (op_carried_in_l (x. y. (OPairIn_in (z. (IsConstructible z)) x y f)) n z q r z' q' r'
+  l_n l_z l_q l_r l_z' l_q' l_r' mem to fn dom parts v op in' hz hq hr))) (all (a_390. (assume (IsConstructible
+  a_390) (l_a_390. (all (a_391. (assume (IsConstructible a_391) (l_a_391. (all (a_392. (assume (IsConstructible
+  a_392) (l_a_392. (all (a_393. (assume (IsConstructible a_393) (l_a_393. (all (a_394. (assume (IsConstructible
+  a_394) (l_a_394. (all (a_395. (assume (IsConstructible a_395) (l_a_395. (assume (And (OPairIn_in (x.
+  (IsConstructible x)) a_390 a_393 f) (And (OPairIn_in (x. (IsConstructible x)) a_391 a_394 f) (And (OPairIn_in (x.
+  (IsConstructible x)) a_392 a_395 f) (OPairIn_in (x. (IsConstructible x)) a_391 a_392 a_390)))) (h_396. (mp (left
+  (in_kept_in_l f n m a_390 a_391 a_392 a_393 a_394 a_395 l_f l_n l_m l_a_390 l_a_391 l_a_392 l_a_393 l_a_394 l_a_395
+  i c (left h_396) (left (right h_396)) (left (right (right h_396))))) (right (right (right
   h_396))))))))))))))))))))))))))))))))) (all (a_356. (assume (IsConstructible a_356) (l_a_356. (all (a_357. (assume
   (IsConstructible a_357) (l_a_357. (all (a_358. (assume (IsConstructible a_358) (l_a_358. (all (a_359. (assume
   (IsConstructible a_359) (l_a_359. (all (a_360. (assume (IsConstructible a_360) (l_a_360. (all (a_361. (assume
@@ -1298,17 +1271,17 @@ Schema op_goes_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) 
   z)) x y f)))))))) (to. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All
   (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) x y f) (OPairIn_in (u.
   (IsConstructible u)) x z f)) (Eq y z))))))))))) (fn. (mp (assume (And (In z n) (And (In q n) (In r n))) (dom.
-  (op_goes_rest'''''''_in_l f n m z q r z' q' r' l_f l_n l_m l_z l_q l_r l_z' l_q' l_r' i c v hz hq hr mem to fn
-  dom))) (both (left (mp (mp (at (mp (at (left (right (right (right (right i))))) z) l_z) z') l_z') hz)) (both (left
-  (mp (mp (at (mp (at (left (right (right (right (right i))))) q) l_q) q') l_q') hq)) (left (mp (mp (at (mp (at (left
-  (right (right (right (right i))))) r) l_r) r') l_r') hr))))))) (all (a_196. (assume (IsConstructible a_196)
-  (l_a_196. (all (a_197. (assume (IsConstructible a_197) (l_a_197. (all (a_198. (assume (IsConstructible a_198)
-  (l_a_198. (assume (And (OPairIn_in (x. (IsConstructible x)) a_196 a_197 f) (OPairIn_in (x. (IsConstructible x))
-  a_196 a_198 f)) (h_199. (mp (mp (at (mp (at (mp (at (left i) a_196) l_a_196) a_197) l_a_197) a_198) l_a_198) (both
-  (left h_199) (right h_199)))))))))))))))))))) (all (a_138. (assume (IsConstructible a_138) (l_a_138. (assume (In
-  a_138 n) (h_139. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) a_138 x f))))
-  (assume (Not (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) a_138 x f))))) (n_140. (open (mp
-  (mp (at (left (right (right i))) a_138) l_a_138) h_139) (c_166. h_167. (mp n_140 (some (x. (And (IsConstructible x)
+  (op_goes_rest_in_l f n m z q r z' q' r' l_f l_n l_m l_z l_q l_r l_z' l_q' l_r' i c v hz hq hr mem to fn dom)))
+  (both (left (mp (mp (at (mp (at (left (right (right (right (right i))))) z) l_z) z') l_z') hz)) (both (left (mp (mp
+  (at (mp (at (left (right (right (right (right i))))) q) l_q) q') l_q') hq)) (left (mp (mp (at (mp (at (left (right
+  (right (right (right i))))) r) l_r) r') l_r') hr))))))) (all (a_196. (assume (IsConstructible a_196) (l_a_196. (all
+  (a_197. (assume (IsConstructible a_197) (l_a_197. (all (a_198. (assume (IsConstructible a_198) (l_a_198. (assume
+  (And (OPairIn_in (x. (IsConstructible x)) a_196 a_197 f) (OPairIn_in (x. (IsConstructible x)) a_196 a_198 f))
+  (h_199. (mp (mp (at (mp (at (mp (at (left i) a_196) l_a_196) a_197) l_a_197) a_198) l_a_198) (both (left h_199)
+  (right h_199)))))))))))))))))))) (all (a_138. (assume (IsConstructible a_138) (l_a_138. (assume (In a_138 n)
+  (h_139. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) a_138 x f)))) (assume (Not
+  (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) a_138 x f))))) (n_140. (open (mp (mp (at
+  (left (right (right i))) a_138) l_a_138) h_139) (c_166. h_167. (mp n_140 (some (x. (And (IsConstructible x)
   (OPairIn_in (y. (IsConstructible y)) a_138 x f))) c_166 (both (left h_167) (right (right h_167)))))))))))))))))))
   (all (a_1. (assume (IsConstructible a_1) (l_a_1. (all (a_2. (assume (IsConstructible a_2) (l_a_2. (all (a_3.
   (assume (IsConstructible a_3) (l_a_3. (all (a_4. (assume (IsConstructible a_4) (l_a_4. (assume (And (OPairIn_in (x.
@@ -1317,312 +1290,19 @@ Schema op_goes_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) 
   a_2) l_a_2) a_3) l_a_3) a_4) l_a_4) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (right
   (mp (mp (at (mp (at (mp (at (mp (at (left (right (right (right (right (right i)))))) a_1) l_a_1) a_2) l_a_2) a_3)
   l_a_3) a_4) l_a_4) (both (left h_5) (right h_5)))) h_72))))))))))))))))))))))) ;
-Schema op_comes_rest_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (x' : Set) (y' :
-  Set) (x : Set) (y : Set) (l_f : (IsConstructible f)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r :
-  (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r'))
-  (l_x' : (IsConstructible x')) (l_y' : (IsConstructible y')) (l_x : (IsConstructible x)) (l_y : (IsConstructible y))
-  (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All
-  (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All
-  (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v.
-  (IsConstructible v)) y u f)) (Iff (In x y) (In z u)))))))))))))))) (in' : (All (x. (Implies (IsConstructible x)
-  (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u)
-  (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x))))))))))))))))))))) (h1 : (And (OPairIn_in (x. (IsConstructible x)) z' x' q') (And (OPairIn_in (x.
-  (IsConstructible x)) z' y' r') (In x' y')))) (hx : (OPairIn_in (y. (IsConstructible y)) x x' f)) (hy : (OPairIn_in
-  (x. (IsConstructible x)) y y' f)) (r1 : (OPairIn_in (y. (IsConstructible y)) z x q))
-  : (OpMember_in (x. (IsConstructible x)) z q r)
-  := (mp (assume (OPairIn_in (x. (IsConstructible x)) z y r) (r2. (mp (assume (In x y) (r3. (some (x. (And
-  (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (OPairIn_in (u. (IsConstructible u)) z x q) (And
-  (OPairIn_in (u. (IsConstructible u)) z y r) (In x y)))))))) x (both l_x (some (y. (And (IsConstructible y) (And
-  (OPairIn_in (u. (IsConstructible u)) z x q) (And (OPairIn_in (u. (IsConstructible u)) z y r) (In x y))))) y (both
-  l_y (both r1 (both r2 r3)))))))) (mp (right (mp (mp (at (mp (at (mp (at (mp (at mem x) l_x) y) l_y) x') l_x') y')
-  l_y') (both hx hy))) (right (right h1)))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' r) l_r) z) l_z)
-  y) l_y) r') l_r') z') l_z') y') l_y') (both hr (both hz (both hy (left (right h1))))))) ;
-Schema op_comes_rest'_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' : Set) (w' :
-  Set) (s' : Set) (y' : Set) (t : Set) (w : Set) (s : Set) (y : Set) (l_f : (IsConstructible f)) (l_z :
-  (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
-  (IsConstructible q')) (l_r' : (IsConstructible r')) (l_t' : (IsConstructible t')) (l_w' : (IsConstructible w'))
-  (l_s' : (IsConstructible s')) (l_y' : (IsConstructible y')) (l_t : (IsConstructible t)) (l_w : (IsConstructible w))
-  (l_s : (IsConstructible s)) (l_y : (IsConstructible y)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr :
-  (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And
-  (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z
-  u)))))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
-  (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w.
-  (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s.
-  (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) u
-  v w)))) (isOPair_in (s. (IsConstructible s)) x y z))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible
-  x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible
-  u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z' t' w') (And (isOPair_in (x.
-  (IsConstructible x)) t' s' y') (And (OPairIn_in (x. (IsConstructible x)) s' w' q') (In y' r'))))) (ht : (OPairIn_in
-  (x. (IsConstructible x)) t t' f)) (hw : (OPairIn_in (x. (IsConstructible x)) w w' f)) (hs : (OPairIn_in (x.
-  (IsConstructible x)) s s' f)) (hy : (OPairIn_in (x. (IsConstructible x)) y y' f)) (r1 : (isOPair_in (x.
-  (IsConstructible x)) z t w))
-  : (OpLift_in (x. (IsConstructible x)) z q r)
-  := (mp (assume (isOPair_in (x. (IsConstructible x)) t s y) (r2. (mp (assume (OPairIn_in (x. (IsConstructible x)) s
-  w q) (r3. (mp (assume (In y r) (r4. (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u.
-  (And (IsConstructible u) (Ex (v. (And (IsConstructible v) (And (isOPair_in (w. (IsConstructible w)) z x y) (And
-  (isOPair_in (w. (IsConstructible w)) x u v) (And (OPairIn_in (w. (IsConstructible w)) u y q) (In v r)))))))))))))))
-  t (both l_t (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (Ex (u. (And (IsConstructible u)
-  (And (isOPair_in (v. (IsConstructible v)) z t x) (And (isOPair_in (v. (IsConstructible v)) t y u) (And (OPairIn_in
-  (v. (IsConstructible v)) y x q) (In u r)))))))))))) w (both l_w (some (x. (And (IsConstructible x) (Ex (y. (And
-  (IsConstructible y) (And (isOPair_in (u. (IsConstructible u)) z t w) (And (isOPair_in (u. (IsConstructible u)) t x
-  y) (And (OPairIn_in (u. (IsConstructible u)) x w q) (In y r))))))))) s (both l_s (some (x. (And (IsConstructible x)
-  (And (isOPair_in (y. (IsConstructible y)) z t w) (And (isOPair_in (y. (IsConstructible y)) t s x) (And (OPairIn_in
-  (y. (IsConstructible y)) s w q) (In x r)))))) y (both l_y (both r1 (both r2 (both r3 r4))))))))))))) (mp (right (mp
-  (mp (at (mp (at (mp (at (mp (at mem y) l_y) r) l_r) y') l_y') r') l_r') (both hy hr))) (right (right (right
-  h1))))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) s) l_s) w) l_w) q') l_q') s') l_s') w')
-  l_w') (both hq (both hs (both hw (left (right (right h1)))))))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp
-  (at op t) l_t) s) l_s) y) l_y) t') l_t') s') l_s') y') l_y') (both ht (both hs (both hy (left (right h1))))))) ;
-Schema op_comes_rest''_in_l (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' :
-  Set) (w' : Set) (s' : Set) (y' : Set) (t : Set) (l_f : (IsConstructible f)) (l_m : (IsConstructible m)) (l_z :
-  (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
-  (IsConstructible q')) (l_r' : (IsConstructible r')) (l_t' : (IsConstructible t')) (l_w' : (IsConstructible w'))
-  (l_s' : (IsConstructible s')) (l_y' : (IsConstructible y')) (l_t : (IsConstructible t)) (hz : (OPairIn_in (x.
-  (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x.
-  (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
-  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v.
-  (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z u))))))))))))))))
-  (from : (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y) (OPairIn_in (z.
-  (IsConstructible z)) y x f))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible
-  y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible
-  v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in
-  (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible
-  s)) u v w)))) (isOPair_in (s. (IsConstructible s)) x y z))))))))))))))))))))) (in' : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And
-  (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s.
-  (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z' t' w') (And (isOPair_in (x.
-  (IsConstructible x)) t' s' y') (And (OPairIn_in (x. (IsConstructible x)) s' w' q') (In y' r'))))) (h2 : (And (In t'
-  m) (In w' m))) (h3 : (And (In s' m) (In y' m))) (ht : (OPairIn_in (x. (IsConstructible x)) t t' f))
-  : (OpLift_in (x. (IsConstructible x)) z q r)
-  := (open (mp (mp (at from w') l_w') (right h2)) (w. hw. (open (mp (mp (at from s') l_s') (left h3)) (s. hs. (open
-  (mp (mp (at from y') l_y') (right h3)) (y. hy. (mp (assume (isOPair_in (x. (IsConstructible x)) z t w) (r1.
-  (op_comes_rest'_in_l f z q r z' q' r' t' w' s' y' t w s y l_f l_z l_q l_r l_z' l_q' l_r' l_t' l_w' l_s' l_y' l_t
-  (left hw) (left hs) (left hy) hq hr mem op in' h1 ht (right hw) (right hs) (right hy) r1))) (mp (mp (at (mp (at (mp
-  (at (mp (at (mp (at (mp (at op z) l_z) t) l_t) w) (left hw)) z') l_z') t') l_t') w') l_w') (both hz (both ht (both
-  (right hw) (left h1)))))))))))) ;
-Schema op_comes_rest'''_in_l (f : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t' : Set) (s'
-  : Set) (y' : Set) (t : Set) (s : Set) (y : Set) (l_f : (IsConstructible f)) (l_z : (IsConstructible z)) (l_q :
-  (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r'
-  : (IsConstructible r')) (l_t' : (IsConstructible t')) (l_s' : (IsConstructible s')) (l_y' : (IsConstructible y'))
-  (l_t : (IsConstructible t)) (l_s : (IsConstructible s)) (l_y : (IsConstructible y)) (hq : (OPairIn_in (x.
-  (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v))
-  y u f)) (Iff (In x y) (In z u)))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z' t' y') (And
-  (isOPair_in (x. (IsConstructible x)) t' s' y') (And (In s' q') (In y' r'))))) (hs : (OPairIn_in (x.
-  (IsConstructible x)) s s' f)) (hy : (OPairIn_in (x. (IsConstructible x)) y y' f)) (r1 : (isOPair_in (x.
-  (IsConstructible x)) z t y)) (r2 : (isOPair_in (x. (IsConstructible x)) t s y))
-  : (OpLast_in (x. (IsConstructible x)) z q r)
-  := (mp (assume (In s q) (r3. (mp (assume (In y r) (r4. (some (x. (And (IsConstructible x) (Ex (y. (And
-  (IsConstructible y) (Ex (u. (And (IsConstructible u) (And (isOPair_in (v. (IsConstructible v)) z x u) (And
-  (isOPair_in (v. (IsConstructible v)) x y u) (And (In y q) (In u r)))))))))))) t (both l_t (some (x. (And
-  (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (u. (IsConstructible u)) z t y) (And
-  (isOPair_in (u. (IsConstructible u)) t x y) (And (In x q) (In y r))))))))) s (both l_s (some (x. (And
-  (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z t x) (And (isOPair_in (y. (IsConstructible y)) t s
-  x) (And (In s q) (In x r)))))) y (both l_y (both r1 (both r2 (both r3 r4))))))))))) (mp (right (mp (mp (at (mp (at
-  (mp (at (mp (at mem y) l_y) r) l_r) y') l_y') r') l_r') (both hy hr))) (right (right (right h1))))))) (mp (right
-  (mp (mp (at (mp (at (mp (at (mp (at mem s) l_s) q) l_q) s') l_s') q') l_q') (both hs hq))) (left (right (right
-  h1))))) ;
-Schema op_comes_rest''''_in_l (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set) (t'
-  : Set) (s' : Set) (y' : Set) (t : Set) (l_f : (IsConstructible f)) (l_m : (IsConstructible m)) (l_z :
-  (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
-  (IsConstructible q')) (l_r' : (IsConstructible r')) (l_t' : (IsConstructible t')) (l_s' : (IsConstructible s'))
-  (l_y' : (IsConstructible y')) (l_t : (IsConstructible t)) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq :
-  (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x.
-  (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u.
-  (Implies (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v.
-  (IsConstructible v)) y u f)) (Iff (In x y) (In z u)))))))))))))))) (from : (All (x. (Implies (IsConstructible x)
-  (Implies (In x m) (Ex (y. (And (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (op : (All
-  (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All
-  (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w)
-  (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And
-  (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) u v w)))) (isOPair_in (s.
-  (IsConstructible s)) x y z))))))))))))))))))))) (h1 : (And (isOPair_in (x. (IsConstructible x)) z' t' y') (And
-  (isOPair_in (x. (IsConstructible x)) t' s' y') (And (In s' q') (In y' r'))))) (h2 : (And (In t' m) (In y' m))) (h3
-  : (In s' m)) (ht : (OPairIn_in (x. (IsConstructible x)) t t' f))
-  : (OpLast_in (x. (IsConstructible x)) z q r)
-  := (open (mp (mp (at from s') l_s') h3) (s. hs. (open (mp (mp (at from y') l_y') (right h2)) (y. hy. (mp (assume
-  (isOPair_in (x. (IsConstructible x)) z t y) (r1. (mp (assume (isOPair_in (x. (IsConstructible x)) t s y) (r2.
-  (op_comes_rest'''_in_l f z q r z' q' r' t' s' y' t s y l_f l_z l_q l_r l_z' l_q' l_r' l_t' l_s' l_y' l_t (left hs)
-  (left hy) hq hr mem h1 (right hs) (right hy) r1 r2))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op t)
-  l_t) s) (left hs)) y) (left hy)) t') l_t') s') l_s') y') l_y') (both ht (both (right hs) (both (right hy) (left
-  (right h1))))))))) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) t) l_t) y) (left hy)) z') l_z')
-  t') l_t') y') l_y') (both hz (both ht (both (right hy) (left h1)))))))))) ;
-Schema op_comes_rest'''''_in_l (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
-  (l_f : (IsConstructible f)) (l_m : (IsConstructible m)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q))
-  (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible
-  r')) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr :
-  (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And
-  (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z
-  u)))))))))))))))) (from : (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y)
-  (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (inj : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) x z f)
-  (OPairIn_in (u. (IsConstructible u)) y z f)) (Eq x y)))))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m))))
-  (parts : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (Implies (And (In x m) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y m) (In z
-  m))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies
-  (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible
-  s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) u v w))))
-  (isOPair_in (s. (IsConstructible s)) x y z))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible x) (All
-  (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All
-  (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x))))))))))))))))))))) (k0 : (Implies (OpMinus_in (x. (IsConstructible x)) z' q' r') (OpMinus_in (x.
-  (IsConstructible x)) z q r))) (k1 : (Implies (OpProduct_in (x. (IsConstructible x)) z' q' r') (OpProduct_in (x.
-  (IsConstructible x)) z q r))) (k2 : (Implies (OpMember_in (x. (IsConstructible x)) z' q' r') (OpMember_in (x.
-  (IsConstructible x)) z q r))) (k3 : (Implies (OpDomain_in (x. (IsConstructible x)) z' q' r') (OpDomain_in (x.
-  (IsConstructible x)) z q r)))
-  : (And (Implies (OpMinus_in (x. (IsConstructible x)) z' q' r') (OpMinus_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpProduct_in (x. (IsConstructible x)) z' q' r') (OpProduct_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpMember_in (x. (IsConstructible x)) z' q' r') (OpMember_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpDomain_in (x. (IsConstructible x)) z' q' r') (OpDomain_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpLift_in (x. (IsConstructible x)) z' q' r') (OpLift_in (x. (IsConstructible x)) z q r)) (And (Implies
-  (OpLast_in (x. (IsConstructible x)) z' q' r') (OpLast_in (x. (IsConstructible x)) z q r)) (And (Implies (OpSame_in
-  (x. (IsConstructible x)) z' q' r') (OpSame_in (x. (IsConstructible x)) z q r)) (Implies (OpSucc_in (x.
-  (IsConstructible x)) z' q' r') (OpSucc_in (x. (IsConstructible x)) z q r)))))))))
-  := (mp (assume (Implies (OpLift_in (x. (IsConstructible x)) z' q' r') (OpLift_in (x. (IsConstructible x)) z q r))
-  (k4. (mp (assume (Implies (OpLast_in (x. (IsConstructible x)) z' q' r') (OpLast_in (x. (IsConstructible x)) z q r))
-  (k5. (mp (assume (Implies (OpSame_in (x. (IsConstructible x)) z' q' r') (OpSame_in (x. (IsConstructible x)) z q r))
-  (k6. (mp (assume (Implies (OpSucc_in (x. (IsConstructible x)) z' q' r') (OpSucc_in (x. (IsConstructible x)) z q r))
-  (k7. (both k0 (both k1 (both k2 (both k3 (both k4 (both k5 (both k6 k7))))))))) (assume (Or (In z' q') (Eq z' q'))
-  (h_8158. (classical (Or (In z q) (Eq z q)) (assume (Not (Or (In z q) (Eq z q))) (n_8159. (mp (replace (x. (Not
-  (OPairIn_in (y. (IsConstructible y)) q x f))) (cases h_8158 (h_8195. (classical (Eq z' q') (assume (Not (Eq z' q'))
-  (n_8197. (mp (assume (In z' q') (h_8192. (mp (assume (In z q) (h_8166. (mp n_8159 (inl (Eq z q) h_8166)))) (mp
-  (right (mp (mp (at (mp (at (mp (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both hz hq))) h_8192))))
-  h_8195))))) (h_8196. h_8196)) (assume (OPairIn_in (x. (IsConstructible x)) q z' f) (h_8176. (mp (assume (Eq z q)
-  (h_8169. (mp n_8159 (inr (In z q) h_8169)))) (mp (mp (at (mp (at (mp (at inj z) l_z) q) l_q) z') l_z') (both hz
-  h_8176)))))) hq))))))))) (assume (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z' x x)
-  (In x q'))))) (h_6251. (classical (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z x x)
-  (In x q))))) (assume (Not (Ex (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z x x) (In x
-  q)))))) (n_6252. (open h_6251 (c_8101. h_8102. (open (mp (mp (at from c_8101) (left h_8102)) (left (mp (mp (at (mp
-  (at (mp (at parts z') l_z') c_8101) (left h_8102)) c_8101) (left h_8102)) (both (left dom) (left (right
-  h_8102)))))) (c_8146. h_8147. (mp n_6252 (some (x. (And (IsConstructible x) (And (isOPair_in (y. (IsConstructible
-  y)) z x x) (In x q)))) c_8146 (both (left h_8147) (both (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op z)
-  l_z) c_8146) (left h_8147)) c_8146) (left h_8147)) z') l_z') c_8101) (left h_8102)) c_8101) (left h_8102)) (both hz
-  (both (right h_8147) (both (right h_8147) (left (right h_8102)))))) (mp (right (mp (mp (at (mp (at (mp (at (mp (at
-  mem c_8146) (left h_8147)) q) l_q) c_8101) (left h_8102)) q') l_q') (both (right h_8147) hq))) (right (right
-  h_8102))))))))))))))))))) (assume (OpLast_in (x. (IsConstructible x)) z' q' r') (h. (open h (t'. h_6250. (open
-  (right h_6250) (s'. h_6249. (open (right h_6249) (y'. h1. (mp (assume (And (In t' m) (In y' m)) (h2. (mp (assume
-  (In s' m) (h3. (open (mp (mp (at from t') (left h_6250)) (left h2)) (t. ht. (op_comes_rest''''_in_l f m z q r z' q'
-  r' t' s' y' t l_f l_m l_z l_q l_r l_z' l_q' l_r' (left h_6250) (left h_6249) (left h1) (left ht) hz hq hr mem from
-  op (right h1) h2 h3 (right ht)))))) (left (mp (mp (at (mp (at (mp (at parts t') (left h_6250)) s') (left h_6249))
-  y') (left h1)) (both (left h2) (left (right (right h1))))))))) (both (left (mp (mp (at (mp (at (mp (at parts z')
-  l_z') t') (left h_6250)) y') (left h1)) (both (left dom) (left (right h1))))) (right (mp (mp (at (mp (at (mp (at
-  parts z') l_z') t') (left h_6250)) y') (left h1)) (both (left dom) (left (right h1)))))))))))))))))) (assume
-  (OpLift_in (x. (IsConstructible x)) z' q' r') (h. (open h (t'. h_6037. (open (right h_6037) (w'. h_6036. (open
-  (right h_6036) (s'. h_6035. (open (right h_6035) (y'. h1. (mp (assume (And (In t' m) (In w' m)) (h2. (mp (assume
-  (And (In s' m) (In y' m)) (h3. (open (mp (mp (at from t') (left h_6037)) (left h2)) (t. ht. (op_comes_rest''_in_l f
-  m z q r z' q' r' t' w' s' y' t l_f l_m l_z l_q l_r l_z' l_q' l_r' (left h_6037) (left h_6036) (left h_6035) (left
-  h1) (left ht) hz hq hr mem from op in' (right h1) h2 h3 (right ht)))))) (both (left (mp (mp (at (mp (at (mp (at
-  parts t') (left h_6037)) s') (left h_6035)) y') (left h1)) (both (left h2) (left (right (right h1)))))) (right (mp
-  (mp (at (mp (at (mp (at parts t') (left h_6037)) s') (left h_6035)) y') (left h1)) (both (left h2) (left (right
-  (right h1)))))))))) (both (left (mp (mp (at (mp (at (mp (at parts z') l_z') t') (left h_6037)) w') (left h_6036))
-  (both (left dom) (left (right h1))))) (right (mp (mp (at (mp (at (mp (at parts z') l_z') t') (left h_6037)) w')
-  (left h_6036)) (both (left dom) (left (right h1)))))))))))))))))) ;
-Schema op_comes_rest''''''_in_l (f : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' : Set)
-  (l_f : (IsConstructible f)) (l_m : (IsConstructible m)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q))
-  (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible
-  r')) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible x)) q q' f)) (hr :
-  (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And
-  (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z
-  u)))))))))))))))) (from : (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y)
-  (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (inj : (All (x. (Implies (IsConstructible x) (All (y. (Implies
-  (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) x z f)
-  (OPairIn_in (u. (IsConstructible u)) y z f)) (Eq x y)))))))))))) (dom : (And (In z' m) (And (In q' m) (In r' m))))
-  (parts : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (Implies (And (In x m) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y m) (In z
-  m))))))))))))) (parts2 : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
-  (Implies (IsConstructible z) (Implies (And (In x m) (OPairIn_in (u. (IsConstructible u)) y z x)) (And (In y m) (In
-  z m))))))))))))) (op : (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z.
-  (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w.
-  (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s.
-  (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible s)) u
-  v w)))) (isOPair_in (s. (IsConstructible s)) x y z))))))))))))))))))))) (in' : (All (x. (Implies (IsConstructible
-  x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible
-  u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s.
-  (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible
-  s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x)))))))))))))))))))))
-  : (And (Implies (OpMinus_in (x. (IsConstructible x)) z' q' r') (OpMinus_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpProduct_in (x. (IsConstructible x)) z' q' r') (OpProduct_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpMember_in (x. (IsConstructible x)) z' q' r') (OpMember_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpDomain_in (x. (IsConstructible x)) z' q' r') (OpDomain_in (x. (IsConstructible x)) z q r)) (And
-  (Implies (OpLift_in (x. (IsConstructible x)) z' q' r') (OpLift_in (x. (IsConstructible x)) z q r)) (And (Implies
-  (OpLast_in (x. (IsConstructible x)) z' q' r') (OpLast_in (x. (IsConstructible x)) z q r)) (And (Implies (OpSame_in
-  (x. (IsConstructible x)) z' q' r') (OpSame_in (x. (IsConstructible x)) z q r)) (Implies (OpSucc_in (x.
-  (IsConstructible x)) z' q' r') (OpSucc_in (x. (IsConstructible x)) z q r)))))))))
-  := (mp (assume (Implies (OpMinus_in (x. (IsConstructible x)) z' q' r') (OpMinus_in (x. (IsConstructible x)) z q r))
-  (k0. (mp (assume (Implies (OpProduct_in (x. (IsConstructible x)) z' q' r') (OpProduct_in (x. (IsConstructible x)) z
-  q r)) (k1. (mp (assume (Implies (OpMember_in (x. (IsConstructible x)) z' q' r') (OpMember_in (x. (IsConstructible
-  x)) z q r)) (k2. (mp (assume (Implies (OpDomain_in (x. (IsConstructible x)) z' q' r') (OpDomain_in (x.
-  (IsConstructible x)) z q r)) (k3. (op_comes_rest'''''_in_l f m z q r z' q' r' l_f l_m l_z l_q l_r l_z' l_q' l_r' hz
-  hq hr mem from inj dom parts op in' k0 k1 k2 k3))) (assume (Ex (x. (And (IsConstructible x) (OPairIn_in (y.
-  (IsConstructible y)) z' x q')))) (h_5182. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y.
-  (IsConstructible y)) z x q)))) (assume (Not (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) z
-  x q))))) (n_5183. (open h_5182 (c_5740. h_5741. (open (mp (mp (at from c_5740) (left h_5741)) (right (mp (mp (at
-  (mp (at (mp (at parts2 q') l_q') z') l_z') c_5740) (left h_5741)) (both (left (right dom)) (right h_5741)))))
-  (c_5775. h_5776. (mp n_5183 (some (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) z x q))) c_5775
-  (both (left h_5776) (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) z) l_z) c_5775) (left h_5776))
-  q') l_q') z') l_z') c_5740) (left h_5741)) (both hq (both hz (both (right h_5776) (right h_5741))))))))))))))))))))
-  (assume (OpMember_in (x. (IsConstructible x)) z' q' r') (h. (open h (x'. h_5181. (open (right h_5181) (y'. h1.
-  (open (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x x' f)))) (assume (Not (Ex
-  (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x x' f))))) (n_5024. (mp (assume (In x' m)
-  (h_5032. (mp n_5024 (mp (mp (at from x') (left h_5181)) h_5032)))) (right (mp (mp (at (mp (at (mp (at parts2 q')
-  l_q') z') l_z') x') (left h_5181)) (both (left (right dom)) (left (right h1))))))))) (x. hx. (open (classical (Ex
-  (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x y' f)))) (assume (Not (Ex (x. (And
-  (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x y' f))))) (n_5069. (mp (assume (In y' m) (h_5077. (mp
-  n_5069 (mp (mp (at from y') (left h1)) h_5077)))) (right (mp (mp (at (mp (at (mp (at parts2 r') l_r') z') l_z') y')
-  (left h1)) (both (right (right dom)) (left (right (right h1)))))))))) (y. hy. (mp (assume (OPairIn_in (y.
-  (IsConstructible y)) z x q) (r1. (op_comes_rest_in_l f z q r z' q' r' x' y' x y l_f l_z l_q l_r l_z' l_q' l_r'
-  (left h_5181) (left h1) (left hx) (left hy) hz hr mem in' (right h1) (right hx) (right hy) r1))) (mp (mp (at (mp
-  (at (mp (at (mp (at (mp (at (mp (at in' q) l_q) z) l_z) x) (left hx)) q') l_q') z') l_z') x') (left h_5181)) (both
-  hq (both hz (both (right hx) (left (right h1)))))))))))))))))))) (assume (Ex (x. (And (IsConstructible x) (Ex (y.
-  (And (IsConstructible y) (And (isOPair_in (z. (IsConstructible z)) z' x y) (And (In x q') (In y r'))))))))) (h_525.
-  (classical (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (u. (IsConstructible
-  u)) z x y) (And (In x q) (In y r))))))))) (assume (Not (Ex (x. (And (IsConstructible x) (Ex (y. (And
-  (IsConstructible y) (And (isOPair_in (u. (IsConstructible u)) z x y) (And (In x q) (In y r)))))))))) (n_526. (open
-  h_525 (c_4972. h_4973. (open (right h_4973) (c_4990. h_4991. (open (mp (mp (at from c_4972) (left h_4973)) (left
-  (mp (mp (at (mp (at (mp (at parts z') l_z') c_4972) (left h_4973)) c_4990) (left h_4991)) (both (left dom) (left
-  (right h_4991)))))) (c_5003. h_5004. (open (mp (mp (at from c_4990) (left h_4991)) (right (mp (mp (at (mp (at (mp
-  (at parts z') l_z') c_4972) (left h_4973)) c_4990) (left h_4991)) (both (left dom) (left (right h_4991))))))
-  (c_5008. h_5009. (mp n_526 (some (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (isOPair_in (u.
-  (IsConstructible u)) z x y) (And (In x q) (In y r)))))))) c_5003 (both (left h_5004) (some (x. (And
-  (IsConstructible x) (And (isOPair_in (y. (IsConstructible y)) z c_5003 x) (And (In c_5003 q) (In x r))))) c_5008
-  (both (left h_5009) (both (mp (mp (at (mp (at (mp (at (mp (at (mp (at (mp (at op z) l_z) c_5003) (left h_5004))
-  c_5008) (left h_5009)) z') l_z') c_4972) (left h_4973)) c_4990) (left h_4991)) (both hz (both (right h_5004) (both
-  (right h_5009) (left (right h_4991)))))) (both (mp (right (mp (mp (at (mp (at (mp (at (mp (at mem c_5003) (left
-  h_5004)) q) l_q) c_4972) (left h_4973)) q') l_q') (both (right h_5004) hq))) (left (right (right h_4991)))) (mp
-  (right (mp (mp (at (mp (at (mp (at (mp (at mem c_5008) (left h_5009)) r) l_r) c_4990) (left h_4991)) r') l_r')
-  (both (right h_5009) hr))) (right (right (right h_4991))))))))))))))))))))))))))) (assume (And (In z' q') (Not (In
-  z' r'))) (h_489. (both (mp (right (mp (mp (at (mp (at (mp (at (mp (at mem z) l_z) q) l_q) z') l_z') q') l_q') (both
-  hz hq))) (left h_489)) (classical (Not (In z r)) (assume (Not (Not (In z r))) (n_508. (mp (right h_489) (mp (left
-  (mp (mp (at (mp (at (mp (at (mp (at mem z) l_z) r) l_r) z') l_z') r') l_r') (both hz hr))) (classical (In z r)
-  n_508)))))))))) ;
-Schema op_comes_rest'''''''_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set)
-  (r' : Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_m : (IsConstructible m)) (l_z :
-  (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' :
-  (IsConstructible q')) (l_r' : (IsConstructible r')) (i : (IsIso_in (x. (IsConstructible x)) f n m)) (c :
-  (HasPairs_in (x. (IsConstructible x)) n)) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x.
-  (IsConstructible x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
-  (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f) (OPairIn_in (v. (IsConstructible v))
-  y u f)) (Iff (In x y) (In z u)))))))))))))))) (from : (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex
-  (y. (And (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (inj : (All (x. (Implies
-  (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And
-  (OPairIn_in (u. (IsConstructible u)) x z f) (OPairIn_in (u. (IsConstructible u)) y z f)) (Eq x y)))))))))))) (dom :
-  (And (In z' m) (And (In q' m) (In r' m))))
+Schema op_comes_rest_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set) (z' : Set) (q' : Set) (r' :
+  Set) (l_f : (IsConstructible f)) (l_n : (IsConstructible n)) (l_m : (IsConstructible m)) (l_z : (IsConstructible
+  z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible
+  q')) (l_r' : (IsConstructible r')) (i : (IsIso_in (x. (IsConstructible x)) f n m)) (c : (HasPairs_in (x.
+  (IsConstructible x)) n)) (hz : (OPairIn_in (x. (IsConstructible x)) z z' f)) (hq : (OPairIn_in (x. (IsConstructible
+  x)) q q' f)) (hr : (OPairIn_in (x. (IsConstructible x)) r r' f)) (mem : (All (x. (Implies (IsConstructible x) (All
+  (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u)
+  (Implies (And (OPairIn_in (v. (IsConstructible v)) z x f) (OPairIn_in (v. (IsConstructible v)) u y f)) (Iff (In x
+  y) (In z u)))))))))))))))) (to : (All (x. (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And
+  (IsConstructible y) (OPairIn_in (z. (IsConstructible z)) y x f))))))))) (fn : (All (x. (Implies (IsConstructible x)
+  (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u.
+  (IsConstructible u)) y x f) (OPairIn_in (u. (IsConstructible u)) z x f)) (Eq y z)))))))))))) (dom : (And (In z' m)
+  (And (In q' m) (In r' m))))
   : (And (Implies (OpMinus_in (x. (IsConstructible x)) z' q' r') (OpMinus_in (x. (IsConstructible x)) z q r)) (And
   (Implies (OpProduct_in (x. (IsConstructible x)) z' q' r') (OpProduct_in (x. (IsConstructible x)) z q r)) (And
   (Implies (OpMember_in (x. (IsConstructible x)) z' q' r') (OpMember_in (x. (IsConstructible x)) z q r)) (And
@@ -1633,38 +1313,57 @@ Schema op_comes_rest'''''''_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Se
   (IsConstructible x)) z' q' r') (OpSucc_in (x. (IsConstructible x)) z q r)))))))))
   := (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
   (IsConstructible z) (Implies (And (In x m) (isOPair_in (u. (IsConstructible u)) x y z)) (And (In y m) (In z
-  m)))))))))))) (parts. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All
-  (z. (Implies (IsConstructible z) (Implies (And (In x m) (OPairIn_in (u. (IsConstructible u)) y z x)) (And (In y m)
-  (In z m)))))))))))) (parts2. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible
-  y) (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible
-  v) (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in
-  (s. (IsConstructible s)) y v f) (And (OPairIn_in (s. (IsConstructible s)) z w f) (isOPair_in (s. (IsConstructible
-  s)) u v w)))) (isOPair_in (s. (IsConstructible s)) x y z)))))))))))))))))))) (op. (mp (assume (All (x. (Implies
+  m)))))))))))) (parts. (mp (assume (HasValues_in (x. (IsConstructible x)) m) (v. (mp (assume (All (x. (Implies
   (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies (IsConstructible z) (All (u. (Implies
   (IsConstructible u) (All (v. (Implies (IsConstructible v) (All (w. (Implies (IsConstructible w) (Implies (And
-  (OPairIn_in (s. (IsConstructible s)) x u f) (And (OPairIn_in (s. (IsConstructible s)) y v f) (And (OPairIn_in (s.
-  (IsConstructible s)) z w f) (OPairIn_in (s. (IsConstructible s)) v w u)))) (OPairIn_in (s. (IsConstructible s)) y z
-  x)))))))))))))))))))) (in'. (op_comes_rest''''''_in_l f m z q r z' q' r' l_f l_m l_z l_q l_r l_z' l_q' l_r' hz hq
-  hr mem from inj dom parts parts2 op in'))) (all (a_455. (assume (IsConstructible a_455) (l_a_455. (all (a_456.
-  (assume (IsConstructible a_456) (l_a_456. (all (a_457. (assume (IsConstructible a_457) (l_a_457. (all (a_458.
-  (assume (IsConstructible a_458) (l_a_458. (all (a_459. (assume (IsConstructible a_459) (l_a_459. (all (a_460.
-  (assume (IsConstructible a_460) (l_a_460. (assume (And (OPairIn_in (x. (IsConstructible x)) a_455 a_458 f) (And
-  (OPairIn_in (x. (IsConstructible x)) a_456 a_459 f) (And (OPairIn_in (x. (IsConstructible x)) a_457 a_460 f)
-  (OPairIn_in (x. (IsConstructible x)) a_459 a_460 a_458)))) (h_461. (mp (right (in_kept_in_l f n m a_455 a_456 a_457
-  a_458 a_459 a_460 l_f l_n l_m l_a_455 l_a_456 l_a_457 l_a_458 l_a_459 l_a_460 i c (left h_461) (left (right h_461))
-  (left (right (right h_461))))) (right (right (right h_461))))))))))))))))))))))))))))))))) (all (a_421. (assume
-  (IsConstructible a_421) (l_a_421. (all (a_422. (assume (IsConstructible a_422) (l_a_422. (all (a_423. (assume
-  (IsConstructible a_423) (l_a_423. (all (a_424. (assume (IsConstructible a_424) (l_a_424. (all (a_425. (assume
-  (IsConstructible a_425) (l_a_425. (all (a_426. (assume (IsConstructible a_426) (l_a_426. (assume (And (OPairIn_in
-  (x. (IsConstructible x)) a_421 a_424 f) (And (OPairIn_in (x. (IsConstructible x)) a_422 a_425 f) (And (OPairIn_in
-  (x. (IsConstructible x)) a_423 a_426 f) (isOPair_in (x. (IsConstructible x)) a_424 a_425 a_426)))) (h_427. (mp
-  (right (opair_kept_in_l f n m a_421 a_422 a_423 a_424 a_425 a_426 l_f l_n l_m l_a_421 l_a_422 l_a_423 l_a_424
-  l_a_425 l_a_426 i c (left h_427) (left (right h_427)) (left (right (right h_427))))) (right (right (right
-  h_427))))))))))))))))))))))))))))))))) (all (a_385. (assume (IsConstructible a_385) (l_a_385. (all (a_386. (assume
-  (IsConstructible a_386) (l_a_386. (all (a_387. (assume (IsConstructible a_387) (l_a_387. (assume (And (In a_385 m)
-  (OPairIn_in (x. (IsConstructible x)) a_386 a_387 a_385)) (h_388. (both (left (value_in_image_in_l f n m a_385 a_386
-  a_387 l_f l_n l_m l_a_385 l_a_386 l_a_387 i (left h_388) (right h_388))) (right (value_in_image_in_l f n m a_385
-  a_386 a_387 l_f l_n l_m l_a_385 l_a_386 l_a_387 i (left h_388) (right h_388))))))))))))))))))))) (all (a_349.
+  (OPairIn_in (s. (IsConstructible s)) u x f) (And (OPairIn_in (s. (IsConstructible s)) v y f) (And (OPairIn_in (s.
+  (IsConstructible s)) w z f) (isOPair_in (s. (IsConstructible s)) x y z)))) (isOPair_in (s. (IsConstructible s)) u v
+  w)))))))))))))))))))) (op. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
+  (All (z. (Implies (IsConstructible z) (All (u. (Implies (IsConstructible u) (All (v. (Implies (IsConstructible v)
+  (All (w. (Implies (IsConstructible w) (Implies (And (OPairIn_in (s. (IsConstructible s)) u x f) (And (OPairIn_in
+  (s. (IsConstructible s)) v y f) (And (OPairIn_in (s. (IsConstructible s)) w z f) (OPairIn_in (s. (IsConstructible
+  s)) y z x)))) (OPairIn_in (s. (IsConstructible s)) v w u)))))))))))))))))))) (in'. (op_carried_in_l (x. y.
+  (OPairIn_in (z. (IsConstructible z)) y x f)) m z' q' r' z q r l_m l_z' l_q' l_r' l_z l_q l_r mem to fn dom parts v
+  op in' hz hq hr))) (all (a_950. (assume (IsConstructible a_950) (l_a_950. (all (a_951. (assume (IsConstructible
+  a_951) (l_a_951. (all (a_952. (assume (IsConstructible a_952) (l_a_952. (all (a_953. (assume (IsConstructible
+  a_953) (l_a_953. (all (a_954. (assume (IsConstructible a_954) (l_a_954. (all (a_955. (assume (IsConstructible
+  a_955) (l_a_955. (assume (And (OPairIn_in (x. (IsConstructible x)) a_953 a_950 f) (And (OPairIn_in (x.
+  (IsConstructible x)) a_954 a_951 f) (And (OPairIn_in (x. (IsConstructible x)) a_955 a_952 f) (OPairIn_in (x.
+  (IsConstructible x)) a_951 a_952 a_950)))) (h_956. (mp (right (in_kept_in_l f n m a_953 a_954 a_955 a_950 a_951
+  a_952 l_f l_n l_m l_a_953 l_a_954 l_a_955 l_a_950 l_a_951 l_a_952 i c (left h_956) (left (right h_956)) (left
+  (right (right h_956))))) (right (right (right h_956))))))))))))))))))))))))))))))))) (all (a_916. (assume
+  (IsConstructible a_916) (l_a_916. (all (a_917. (assume (IsConstructible a_917) (l_a_917. (all (a_918. (assume
+  (IsConstructible a_918) (l_a_918. (all (a_919. (assume (IsConstructible a_919) (l_a_919. (all (a_920. (assume
+  (IsConstructible a_920) (l_a_920. (all (a_921. (assume (IsConstructible a_921) (l_a_921. (assume (And (OPairIn_in
+  (x. (IsConstructible x)) a_919 a_916 f) (And (OPairIn_in (x. (IsConstructible x)) a_920 a_917 f) (And (OPairIn_in
+  (x. (IsConstructible x)) a_921 a_918 f) (isOPair_in (x. (IsConstructible x)) a_916 a_917 a_918)))) (h_922. (mp
+  (right (opair_kept_in_l f n m a_919 a_920 a_921 a_916 a_917 a_918 l_f l_n l_m l_a_919 l_a_920 l_a_921 l_a_916
+  l_a_917 l_a_918 i c (left h_922) (left (right h_922)) (left (right (right h_922))))) (right (right (right
+  h_922))))))))))))))))))))))))))))))))) (both (all (a_385. (assume (IsConstructible a_385) (l_a_385. (all (a_386.
+  (assume (IsConstructible a_386) (l_a_386. (assume (And (In a_385 m) (In a_386 m)) (h_387. (assume (Ex (x. (And
+  (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) a_385 x a_386)))) (h_388. (classical (Ex (x. (And
+  (IsConstructible x) (And (In x m) (OPairIn_in (y. (IsConstructible y)) a_385 x a_386))))) (assume (Not (Ex (x. (And
+  (IsConstructible x) (And (In x m) (OPairIn_in (y. (IsConstructible y)) a_385 x a_386)))))) (n_389. (open h_388
+  (c_395. h_396. (mp n_389 (some (x. (And (IsConstructible x) (And (In x m) (OPairIn_in (y. (IsConstructible y))
+  a_385 x a_386)))) c_395 (both (left h_396) (both (right (value_in_image_in_l f n m a_386 a_385 c_395 l_f l_n l_m
+  l_a_386 l_a_385 (left h_396) i (right h_387) (right h_396))) (right h_396)))))))))))))))))))))) (all (a_420.
+  (assume (IsConstructible a_420) (l_a_420. (all (a_421. (assume (IsConstructible a_421) (l_a_421. (all (a_422.
+  (assume (IsConstructible a_422) (l_a_422. (assume (And (In a_420 m) (And (In a_421 m) (In a_422 m))) (h_423.
+  (assume (Ex (x. (And (IsConstructible x) (Ex (y. (And (IsConstructible y) (And (OPairIn_in (z. (IsConstructible z))
+  a_420 x a_421) (And (OPairIn_in (z. (IsConstructible z)) a_420 y a_422) (In x y))))))))) (h_424. (classical (Ex (x.
+  (And (IsConstructible x) (And (In x m) (Ex (y. (And (IsConstructible y) (And (In y m) (And (OPairIn_in (z.
+  (IsConstructible z)) a_420 x a_421) (And (OPairIn_in (z. (IsConstructible z)) a_420 y a_422) (In x y)))))))))))
+  (assume (Not (Ex (x. (And (IsConstructible x) (And (In x m) (Ex (y. (And (IsConstructible y) (And (In y m) (And
+  (OPairIn_in (z. (IsConstructible z)) a_420 x a_421) (And (OPairIn_in (z. (IsConstructible z)) a_420 y a_422) (In x
+  y)))))))))))) (n_425. (open h_424 (c_887. h_888. (open (right h_888) (c_898. h_899. (mp n_425 (some (x. (And
+  (IsConstructible x) (And (In x m) (Ex (y. (And (IsConstructible y) (And (In y m) (And (OPairIn_in (z.
+  (IsConstructible z)) a_420 x a_421) (And (OPairIn_in (z. (IsConstructible z)) a_420 y a_422) (In x y))))))))))
+  c_887 (both (left h_888) (both (right (value_in_image_in_l f n m a_421 a_420 c_887 l_f l_n l_m l_a_421 l_a_420
+  (left h_888) i (left (right h_423)) (left (right h_899)))) (some (x. (And (IsConstructible x) (And (In x m) (And
+  (OPairIn_in (y. (IsConstructible y)) a_420 c_887 a_421) (And (OPairIn_in (y. (IsConstructible y)) a_420 x a_422)
+  (In c_887 x)))))) c_898 (both (left h_899) (both (right (value_in_image_in_l f n m a_422 a_420 c_898 l_f l_n l_m
+  l_a_422 l_a_420 (left h_899) i (right (right h_423)) (left (right (right h_899))))) (both (left (right h_899))
+  (both (left (right (right h_899))) (right (right (right h_899))))))))))))))))))))))))))))))))))))))) (all (a_349.
   (assume (IsConstructible a_349) (l_a_349. (all (a_350. (assume (IsConstructible a_350) (l_a_350. (all (a_351.
   (assume (IsConstructible a_351) (l_a_351. (assume (And (In a_349 m) (isOPair_in (x. (IsConstructible x)) a_349
   a_350 a_351)) (h_352. (both (left (parts_in_image_in_l f n m a_349 a_350 a_351 l_f l_n l_m l_a_349 l_a_350 l_a_351
@@ -1685,208 +1384,31 @@ Schema op_comes_in_l (f : Set) (n : Set) (m : Set) (z : Set) (q : Set) (r : Set)
   (x. (IsConstructible x)) z' q' r') (OpSame_in (x. (IsConstructible x)) z q r)) (Implies (OpSucc_in (x.
   (IsConstructible x)) z' q' r') (OpSucc_in (x. (IsConstructible x)) z q r)))))))))
   := (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All (z. (Implies
-  (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) x z f)
-  (OPairIn_in (v. (IsConstructible v)) y u f)) (Iff (In x y) (In z u))))))))))))))) (mem. (mp (assume (All (x.
+  (IsConstructible z) (All (u. (Implies (IsConstructible u) (Implies (And (OPairIn_in (v. (IsConstructible v)) z x f)
+  (OPairIn_in (v. (IsConstructible v)) u y f)) (Iff (In x y) (In z u))))))))))))))) (mem. (mp (assume (All (x.
   (Implies (IsConstructible x) (Implies (In x m) (Ex (y. (And (IsConstructible y) (OPairIn_in (z. (IsConstructible
-  z)) y x f)))))))) (from. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y)
-  (All (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) x z f) (OPairIn_in (u.
-  (IsConstructible u)) y z f)) (Eq x y))))))))))) (inj. (mp (assume (And (In z' m) (And (In q' m) (In r' m))) (dom.
-  (op_comes_rest'''''''_in_l f n m z q r z' q' r' l_f l_n l_m l_z l_q l_r l_z' l_q' l_r' i c hz hq hr mem from inj
-  dom))) (both (right (mp (mp (at (mp (at (left (right (right (right (right i))))) z) l_z) z') l_z') hz)) (both
-  (right (mp (mp (at (mp (at (left (right (right (right (right i))))) q) l_q) q') l_q') hq)) (right (mp (mp (at (mp
-  (at (left (right (right (right (right i))))) r) l_r) r') l_r') hr))))))) (all (a_196. (assume (IsConstructible
-  a_196) (l_a_196. (all (a_197. (assume (IsConstructible a_197) (l_a_197. (all (a_198. (assume (IsConstructible
-  a_198) (l_a_198. (assume (And (OPairIn_in (x. (IsConstructible x)) a_196 a_198 f) (OPairIn_in (x. (IsConstructible
-  x)) a_197 a_198 f)) (h_199. (mp (mp (at (mp (at (mp (at (left (right i)) a_196) l_a_196) a_197) l_a_197) a_198)
-  l_a_198) (both (left h_199) (right h_199)))))))))))))))))))) (all (a_138. (assume (IsConstructible a_138) (l_a_138.
-  (assume (In a_138 m) (h_139. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x
-  a_138 f)))) (assume (Not (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x a_138 f)))))
-  (n_140. (open (mp (mp (at (left (right (right (right i)))) a_138) l_a_138) h_139) (c_171. h_172. (mp n_140 (some
-  (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x a_138 f))) c_171 (both (left h_172) (right
-  (right h_172))))))))))))))))))) (all (a_1. (assume (IsConstructible a_1) (l_a_1. (all (a_2. (assume
-  (IsConstructible a_2) (l_a_2. (all (a_3. (assume (IsConstructible a_3) (l_a_3. (all (a_4. (assume (IsConstructible
-  a_4) (l_a_4. (assume (And (OPairIn_in (x. (IsConstructible x)) a_1 a_3 f) (OPairIn_in (x. (IsConstructible x)) a_2
-  a_4 f)) (h_5. (both (assume (In a_1 a_2) (h_6. (mp (left (mp (mp (at (mp (at (mp (at (mp (at (left (right (right
-  (right (right (right i)))))) a_1) l_a_1) a_2) l_a_2) a_3) l_a_3) a_4) l_a_4) (both (left h_5) (right h_5)))) h_6)))
-  (assume (In a_3 a_4) (h_72. (mp (right (mp (mp (at (mp (at (mp (at (mp (at (left (right (right (right (right (right
-  i)))))) a_1) l_a_1) a_2) l_a_2) a_3) l_a_3) a_4) l_a_4) (both (left h_5) (right h_5)))) h_72)))))))))))))))))))))))
-  ;
-Schema op_kept_k1_in_l (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (l_j :
-  (IsConstructible j)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_j' :
-  (IsConstructible j')) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (o0
-  : (Iff (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (And (IsNum0_in (x.
-  (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')))) (o1 : (Iff (And (IsNum1_in (x.
-  (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1_in (x. (IsConstructible x)) j')
-  (OpProduct_in (x. (IsConstructible x)) z' q' r')))) (o2 : (Iff (And (IsNum2_in (x. (IsConstructible x)) j)
-  (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x.
-  (IsConstructible x)) z' q' r')))) (o3 : (Iff (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x. (IsConstructible x)) z'
-  q' r')))) (o4 : (Iff (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q r)) (And
-  (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')))) (o5 : (Iff (And (IsNum5_in
-  (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5_in (x. (IsConstructible x))
-  j') (OpLast_in (x. (IsConstructible x)) z' q' r')))) (o6 : (Iff (And (IsNum6_in (x. (IsConstructible x)) j)
-  (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x.
-  (IsConstructible x)) z' q' r')))) (o7 : (Iff (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q'
-  r'))))
-  : (Implies (Op_in (x. (IsConstructible x)) j z q r) (Op_in (x. (IsConstructible x)) j' z' q' r'))
-  := (assume (Op_in (x. (IsConstructible x)) j z q r) (h. (cases h (w. (mp (assume (And (IsNum0_in (x.
-  (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')) (e. (inl (Or (And (IsNum1_in (x.
-  (IsConstructible x)) j') (OpProduct_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum2_in (x. (IsConstructible
-  x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum3_in (x. (IsConstructible x)) j')
-  (OpDomain_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x.
-  (IsConstructible x)) z' q' r')) (Or (And (IsNum5_in (x. (IsConstructible x)) j') (OpLast_in (x. (IsConstructible
-  x)) z' q' r')) (Or (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q' r')) (And
-  (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r')))))))) (both (left e) (right
-  e))))) (both (left (mp (left o0) (both (left w) (right w)))) (right (mp (left o0) (both (left w) (right w)))))))
-  (w. (cases w (w'. (mp (assume (And (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x. (IsConstructible x))
-  z' q' r')) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r'))
-  (inl (Or (And (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (Or (And
-  (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum4_in (x.
-  (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum5_in (x. (IsConstructible
-  x)) j') (OpLast_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in
-  (x. (IsConstructible x)) z' q' r')) (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible
-  x)) z' q' r'))))))) (both (left e) (right e)))))) (both (left (mp (left o1) (both (left w') (right w')))) (right
-  (mp (left o1) (both (left w') (right w'))))))) (w'. (cases w' (w''. (mp (assume (And (IsNum2_in (x.
-  (IsConstructible x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (e. (inr (And (IsNum0_in (x.
-  (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum1_in (x. (IsConstructible
-  x)) j') (OpProduct_in (x. (IsConstructible x)) z' q' r')) (inl (Or (And (IsNum3_in (x. (IsConstructible x)) j')
-  (OpDomain_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x.
-  (IsConstructible x)) z' q' r')) (Or (And (IsNum5_in (x. (IsConstructible x)) j') (OpLast_in (x. (IsConstructible
-  x)) z' q' r')) (Or (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q' r')) (And
-  (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r')))))) (both (left e) (right
-  e))))))) (both (left (mp (left o2) (both (left w'') (right w'')))) (right (mp (left o2) (both (left w'') (right
-  w''))))))) (w''. (cases w'' (w'''. (mp (assume (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x.
-  (IsConstructible x)) z' q' r')) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j') (OpMinus_in (x.
-  (IsConstructible x)) z' q' r')) (inr (And (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x.
-  (IsConstructible x)) z' q' r')) (inr (And (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x. (IsConstructible
-  x)) z' q' r')) (inl (Or (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r'))
-  (Or (And (IsNum5_in (x. (IsConstructible x)) j') (OpLast_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum6_in
-  (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q' r')) (And (IsNum7_in (x. (IsConstructible
-  x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r'))))) (both (left e) (right e)))))))) (both (left (mp (left o3)
-  (both (left w''') (right w''')))) (right (mp (left o3) (both (left w''') (right w'''))))))) (w'''. (cases w'''
-  (w''''. (mp (assume (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')) (e.
-  (inr (And (IsNum0_in (x. (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')) (inr (And
-  (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum2_in (x.
-  (IsConstructible x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum3_in (x. (IsConstructible
-  x)) j') (OpDomain_in (x. (IsConstructible x)) z' q' r')) (inl (Or (And (IsNum5_in (x. (IsConstructible x)) j')
-  (OpLast_in (x. (IsConstructible x)) z' q' r')) (Or (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x.
-  (IsConstructible x)) z' q' r')) (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z'
-  q' r')))) (both (left e) (right e))))))))) (both (left (mp (left o4) (both (left w'''') (right w'''')))) (right (mp
-  (left o4) (both (left w'''') (right w''''))))))) (w''''. (cases w'''' (w'''''. (mp (assume (And (IsNum5_in (x.
-  (IsConstructible x)) j') (OpLast_in (x. (IsConstructible x)) z' q' r')) (e. (inr (And (IsNum0_in (x.
-  (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum1_in (x. (IsConstructible
-  x)) j') (OpProduct_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum2_in (x. (IsConstructible x)) j')
-  (OpMember_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x.
-  (IsConstructible x)) z' q' r')) (inr (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible
-  x)) z' q' r')) (inl (Or (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q' r'))
-  (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r'))) (both (left e) (right
-  e)))))))))) (both (left (mp (left o5) (both (left w''''') (right w''''')))) (right (mp (left o5) (both (left
-  w''''') (right w'''''))))))) (w'''''. (cases w''''' (w''''''. (mp (assume (And (IsNum6_in (x. (IsConstructible x))
-  j') (OpSame_in (x. (IsConstructible x)) z' q' r')) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j')
-  (OpMinus_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x.
-  (IsConstructible x)) z' q' r')) (inr (And (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x. (IsConstructible
-  x)) z' q' r')) (inr (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x. (IsConstructible x)) z' q' r'))
-  (inr (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')) (inr (And
-  (IsNum5_in (x. (IsConstructible x)) j') (OpLast_in (x. (IsConstructible x)) z' q' r')) (inl (And (IsNum7_in (x.
-  (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r')) (both (left e) (right e))))))))))) (both
-  (left (mp (left o6) (both (left w'''''') (right w'''''')))) (right (mp (left o6) (both (left w'''''') (right
-  w''''''))))))) (w''''''. (mp (assume (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible
-  x)) z' q' r')) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q'
-  r')) (inr (And (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x. (IsConstructible x)) z' q' r')) (inr (And
-  (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum3_in (x.
-  (IsConstructible x)) j') (OpDomain_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum4_in (x. (IsConstructible
-  x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum5_in (x. (IsConstructible x)) j') (OpLast_in
-  (x. (IsConstructible x)) z' q' r')) (inr (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x.
-  (IsConstructible x)) z' q' r')) (both (left e) (right e))))))))))) (both (left (mp (left o7) (both (left w'''''')
-  (right w'''''')))) (right (mp (left o7) (both (left w'''''') (right w'''''')))))))))))))))))))))) ;
-Schema op_kept_k2_in_l (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (l_j :
-  (IsConstructible j)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_j' :
-  (IsConstructible j')) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (o0
-  : (Iff (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (And (IsNum0_in (x.
-  (IsConstructible x)) j') (OpMinus_in (x. (IsConstructible x)) z' q' r')))) (o1 : (Iff (And (IsNum1_in (x.
-  (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (And (IsNum1_in (x. (IsConstructible x)) j')
-  (OpProduct_in (x. (IsConstructible x)) z' q' r')))) (o2 : (Iff (And (IsNum2_in (x. (IsConstructible x)) j)
-  (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2_in (x. (IsConstructible x)) j') (OpMember_in (x.
-  (IsConstructible x)) z' q' r')))) (o3 : (Iff (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x. (IsConstructible x)) z'
-  q' r')))) (o4 : (Iff (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q r)) (And
-  (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')))) (o5 : (Iff (And (IsNum5_in
-  (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5_in (x. (IsConstructible x))
-  j') (OpLast_in (x. (IsConstructible x)) z' q' r')))) (o6 : (Iff (And (IsNum6_in (x. (IsConstructible x)) j)
-  (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x.
-  (IsConstructible x)) z' q' r')))) (o7 : (Iff (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q'
-  r'))))
-  : (Implies (Op_in (x. (IsConstructible x)) j' z' q' r') (Op_in (x. (IsConstructible x)) j z q r))
-  := (assume (Op_in (x. (IsConstructible x)) j' z' q' r') (h. (cases h (w. (mp (assume (And (IsNum0_in (x.
-  (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (e. (inl (Or (And (IsNum1_in (x.
-  (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum2_in (x. (IsConstructible x))
-  j) (OpMember_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z
-  q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And
-  (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
-  (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)))))))) (both (left e) (right e))))) (both (left
-  (mp (right o0) (both (left w) (right w)))) (right (mp (right o0) (both (left w) (right w))))))) (w. (cases w (w'.
-  (mp (assume (And (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (e. (inr
-  (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inl (Or (And (IsNum2_in
-  (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum3_in (x. (IsConstructible
-  x)) j) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z
-  q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in
-  (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r))))))) (both (left e) (right e)))))) (both
-  (left (mp (right o1) (both (left w') (right w')))) (right (mp (right o1) (both (left w') (right w'))))))) (w'.
-  (cases w' (w''. (mp (assume (And (IsNum2_in (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible x)) z q
-  r)) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inr (And
-  (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (inl (Or (And (IsNum3_in (x.
-  (IsConstructible x)) j) (OpDomain_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum4_in (x. (IsConstructible x))
-  j) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x.
-  (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z
-  q r)) (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)))))) (both (left e)
-  (right e))))))) (both (left (mp (right o2) (both (left w'') (right w'')))) (right (mp (right o2) (both (left w'')
-  (right w''))))))) (w''. (cases w'' (w'''. (mp (assume (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x.
-  (IsConstructible x)) z q r)) (e. (inr (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible
-  x)) z q r)) (inr (And (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (inr
-  (And (IsNum2_in (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible x)) z q r)) (inl (Or (And (IsNum4_in
-  (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum5_in (x. (IsConstructible
-  x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q
-  r))))) (both (left e) (right e)))))))) (both (left (mp (right o3) (both (left w''') (right w''')))) (right (mp
-  (right o3) (both (left w''') (right w'''))))))) (w'''. (cases w''' (w''''. (mp (assume (And (IsNum4_in (x.
-  (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q r)) (e. (inr (And (IsNum0_in (x. (IsConstructible
-  x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in
-  (x. (IsConstructible x)) z q r)) (inr (And (IsNum2_in (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible
-  x)) z q r)) (inr (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x. (IsConstructible x)) z q r)) (inl (Or
-  (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (Or (And (IsNum6_in (x.
-  (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) j)
-  (OpSucc_in (x. (IsConstructible x)) z q r)))) (both (left e) (right e))))))))) (both (left (mp (right o4) (both
-  (left w'''') (right w'''')))) (right (mp (right o4) (both (left w'''') (right w''''))))))) (w''''. (cases w''''
-  (w'''''. (mp (assume (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (e.
-  (inr (And (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum1_in
-  (x. (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum2_in (x.
-  (IsConstructible x)) j) (OpMember_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum3_in (x. (IsConstructible x))
-  j) (OpDomain_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x.
-  (IsConstructible x)) z q r)) (inl (Or (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible
-  x)) z q r)) (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r))) (both (left e)
-  (right e)))))))))) (both (left (mp (right o5) (both (left w''''') (right w''''')))) (right (mp (right o5) (both
-  (left w''''') (right w'''''))))))) (w'''''. (cases w''''' (w''''''. (mp (assume (And (IsNum6_in (x.
-  (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (e. (inr (And (IsNum0_in (x. (IsConstructible
-  x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in
-  (x. (IsConstructible x)) z q r)) (inr (And (IsNum2_in (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible
-  x)) z q r)) (inr (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in (x. (IsConstructible x)) z q r)) (inr
-  (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum5_in (x.
-  (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (inl (And (IsNum7_in (x. (IsConstructible x))
-  j) (OpSucc_in (x. (IsConstructible x)) z q r)) (both (left e) (right e))))))))))) (both (left (mp (right o6) (both
-  (left w'''''') (right w'''''')))) (right (mp (right o6) (both (left w'''''') (right w''''''))))))) (w''''''. (mp
-  (assume (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)) (e. (inr (And
-  (IsNum0_in (x. (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum1_in (x.
-  (IsConstructible x)) j) (OpProduct_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum2_in (x. (IsConstructible
-  x)) j) (OpMember_in (x. (IsConstructible x)) z q r)) (inr (And (IsNum3_in (x. (IsConstructible x)) j) (OpDomain_in
-  (x. (IsConstructible x)) z q r)) (inr (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible
-  x)) z q r)) (inr (And (IsNum5_in (x. (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (inr (And
-  (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (both (left e) (right
-  e))))))))))) (both (left (mp (right o7) (both (left w'''''') (right w'''''')))) (right (mp (right o7) (both (left
-  w'''''') (right w'''''')))))))))))))))))))))) ;
+  z)) y x f)))))))) (to. (mp (assume (All (x. (Implies (IsConstructible x) (All (y. (Implies (IsConstructible y) (All
+  (z. (Implies (IsConstructible z) (Implies (And (OPairIn_in (u. (IsConstructible u)) y x f) (OPairIn_in (u.
+  (IsConstructible u)) z x f)) (Eq y z))))))))))) (fn. (mp (assume (And (In z' m) (And (In q' m) (In r' m))) (dom.
+  (op_comes_rest_in_l f n m z q r z' q' r' l_f l_n l_m l_z l_q l_r l_z' l_q' l_r' i c hz hq hr mem to fn dom))) (both
+  (right (mp (mp (at (mp (at (left (right (right (right (right i))))) z) l_z) z') l_z') hz)) (both (right (mp (mp (at
+  (mp (at (left (right (right (right (right i))))) q) l_q) q') l_q') hq)) (right (mp (mp (at (mp (at (left (right
+  (right (right (right i))))) r) l_r) r') l_r') hr))))))) (all (a_196. (assume (IsConstructible a_196) (l_a_196. (all
+  (a_197. (assume (IsConstructible a_197) (l_a_197. (all (a_198. (assume (IsConstructible a_198) (l_a_198. (assume
+  (And (OPairIn_in (x. (IsConstructible x)) a_197 a_196 f) (OPairIn_in (x. (IsConstructible x)) a_198 a_196 f))
+  (h_199. (mp (mp (at (mp (at (mp (at (left (right i)) a_197) l_a_197) a_198) l_a_198) a_196) l_a_196) (both (left
+  h_199) (right h_199)))))))))))))))))))) (all (a_138. (assume (IsConstructible a_138) (l_a_138. (assume (In a_138 m)
+  (h_139. (classical (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x a_138 f)))) (assume (Not
+  (Ex (x. (And (IsConstructible x) (OPairIn_in (y. (IsConstructible y)) x a_138 f))))) (n_140. (open (mp (mp (at
+  (left (right (right (right i)))) a_138) l_a_138) h_139) (c_171. h_172. (mp n_140 (some (x. (And (IsConstructible x)
+  (OPairIn_in (y. (IsConstructible y)) x a_138 f))) c_171 (both (left h_172) (right (right h_172)))))))))))))))))))
+  (all (a_1. (assume (IsConstructible a_1) (l_a_1. (all (a_2. (assume (IsConstructible a_2) (l_a_2. (all (a_3.
+  (assume (IsConstructible a_3) (l_a_3. (all (a_4. (assume (IsConstructible a_4) (l_a_4. (assume (And (OPairIn_in (x.
+  (IsConstructible x)) a_3 a_1 f) (OPairIn_in (x. (IsConstructible x)) a_4 a_2 f)) (h_5. (both (assume (In a_1 a_2)
+  (h_6. (mp (right (mp (mp (at (mp (at (mp (at (mp (at (left (right (right (right (right (right i)))))) a_3) l_a_3)
+  a_4) l_a_4) a_1) l_a_1) a_2) l_a_2) (both (left h_5) (right h_5)))) h_6))) (assume (In a_3 a_4) (h_72. (mp (left
+  (mp (mp (at (mp (at (mp (at (mp (at (left (right (right (right (right (right i)))))) a_3) l_a_3) a_4) l_a_4) a_1)
+  l_a_1) a_2) l_a_2) (both (left h_5) (right h_5)))) h_72))))))))))))))))))))))) ;
 Schema op_kept_rest_in_l (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' : Set) (q' : Set) (r' : Set) (l_j :
   (IsConstructible j)) (l_z : (IsConstructible z)) (l_q : (IsConstructible q)) (l_r : (IsConstructible r)) (l_j' :
   (IsConstructible j')) (l_z' : (IsConstructible z')) (l_q' : (IsConstructible q')) (l_r' : (IsConstructible r')) (g
@@ -1922,20 +1444,29 @@ Schema op_kept_rest_in_l (j : Set) (z : Set) (q : Set) (r : Set) (j' : Set) (z' 
   := (mp (assume (Iff (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x. (IsConstructible x)) z q r)) (And
   (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q' r'))) (o6. (mp (assume (Iff (And
   (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
-  (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r'))) (o7. (mp (assume (Implies (Op_in (x.
-  (IsConstructible x)) j z q r) (Op_in (x. (IsConstructible x)) j' z' q' r')) (k1. (mp (assume (Implies (Op_in (x.
-  (IsConstructible x)) j' z' q' r') (Op_in (x. (IsConstructible x)) j z q r)) (k2. (both k1 k2))) (op_kept_k2_in_l j
-  z q r j' z' q' r' l_j l_z l_q l_r l_j' l_z' l_q' l_r' o0 o1 o2 o3 o4 o5 o6 o7)))) (op_kept_k1_in_l j z q r j' z' q'
-  r' l_j l_z l_q l_r l_j' l_z' l_q' l_r' o0 o1 o2 o3 o4 o5 o6 o7)))) (both (assume (And (IsNum7_in (x.
-  (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)) (h_1345. (both (classical (IsNum7_in (x.
-  (IsConstructible x)) j') (assume (Not (IsNum7_in (x. (IsConstructible x)) j')) (n_1346. (mp (assume (IsNum7_in (x.
-  (IsConstructible x)) j) (h_1352. (mp n_1346 (mp (left n7) h_1352)))) (left h_1345))))) (mp (right (right (right
-  (right (right (right (right g))))))) (right h_1345))))) (assume (And (IsNum7_in (x. (IsConstructible x)) j')
-  (OpSucc_in (x. (IsConstructible x)) z' q' r')) (h_1399. (both (classical (IsNum7_in (x. (IsConstructible x)) j)
-  (assume (Not (IsNum7_in (x. (IsConstructible x)) j)) (n_1400. (mp (assume (IsNum7_in (x. (IsConstructible x)) j')
-  (h_1406. (mp n_1400 (mp (right n7) h_1406)))) (left h_1399))))) (mp (right (right (right (right (right (right
-  (right b))))))) (right h_1399))))))))) (both (assume (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x.
-  (IsConstructible x)) z q r)) (h_1209. (both (classical (IsNum6_in (x. (IsConstructible x)) j') (assume (Not
+  (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r'))) (o7. (or8_same_in_l (And (IsNum0_in (x.
+  (IsConstructible x)) j) (OpMinus_in (x. (IsConstructible x)) z q r)) (And (IsNum0_in (x. (IsConstructible x)) j')
+  (OpMinus_in (x. (IsConstructible x)) z' q' r')) (And (IsNum1_in (x. (IsConstructible x)) j) (OpProduct_in (x.
+  (IsConstructible x)) z q r)) (And (IsNum1_in (x. (IsConstructible x)) j') (OpProduct_in (x. (IsConstructible x)) z'
+  q' r')) (And (IsNum2_in (x. (IsConstructible x)) j) (OpMember_in (x. (IsConstructible x)) z q r)) (And (IsNum2_in
+  (x. (IsConstructible x)) j') (OpMember_in (x. (IsConstructible x)) z' q' r')) (And (IsNum3_in (x. (IsConstructible
+  x)) j) (OpDomain_in (x. (IsConstructible x)) z q r)) (And (IsNum3_in (x. (IsConstructible x)) j') (OpDomain_in (x.
+  (IsConstructible x)) z' q' r')) (And (IsNum4_in (x. (IsConstructible x)) j) (OpLift_in (x. (IsConstructible x)) z q
+  r)) (And (IsNum4_in (x. (IsConstructible x)) j') (OpLift_in (x. (IsConstructible x)) z' q' r')) (And (IsNum5_in (x.
+  (IsConstructible x)) j) (OpLast_in (x. (IsConstructible x)) z q r)) (And (IsNum5_in (x. (IsConstructible x)) j')
+  (OpLast_in (x. (IsConstructible x)) z' q' r')) (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in (x.
+  (IsConstructible x)) z q r)) (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q'
+  r')) (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)) (And (IsNum7_in (x.
+  (IsConstructible x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r')) o0 o1 o2 o3 o4 o5 o6 o7))) (both (assume
+  (And (IsNum7_in (x. (IsConstructible x)) j) (OpSucc_in (x. (IsConstructible x)) z q r)) (h_1345. (both (classical
+  (IsNum7_in (x. (IsConstructible x)) j') (assume (Not (IsNum7_in (x. (IsConstructible x)) j')) (n_1346. (mp (assume
+  (IsNum7_in (x. (IsConstructible x)) j) (h_1352. (mp n_1346 (mp (left n7) h_1352)))) (left h_1345))))) (mp (right
+  (right (right (right (right (right (right g))))))) (right h_1345))))) (assume (And (IsNum7_in (x. (IsConstructible
+  x)) j') (OpSucc_in (x. (IsConstructible x)) z' q' r')) (h_1399. (both (classical (IsNum7_in (x. (IsConstructible
+  x)) j) (assume (Not (IsNum7_in (x. (IsConstructible x)) j)) (n_1400. (mp (assume (IsNum7_in (x. (IsConstructible
+  x)) j') (h_1406. (mp n_1400 (mp (right n7) h_1406)))) (left h_1399))))) (mp (right (right (right (right (right
+  (right (right b))))))) (right h_1399))))))))) (both (assume (And (IsNum6_in (x. (IsConstructible x)) j) (OpSame_in
+  (x. (IsConstructible x)) z q r)) (h_1209. (both (classical (IsNum6_in (x. (IsConstructible x)) j') (assume (Not
   (IsNum6_in (x. (IsConstructible x)) j')) (n_1210. (mp (assume (IsNum6_in (x. (IsConstructible x)) j) (h_1216. (mp
   n_1210 (mp (left n6) h_1216)))) (left h_1209))))) (mp (left (right (right (right (right (right (right g)))))))
   (right h_1209))))) (assume (And (IsNum6_in (x. (IsConstructible x)) j') (OpSame_in (x. (IsConstructible x)) z' q'
