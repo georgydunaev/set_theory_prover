@@ -257,7 +257,7 @@ Schema least_energy_with (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : S
   (exists_elim
     (c2. y1. (exists_elim
         (c2'. y. (least_energy_compared em K complete E W g c c' s a b ab h L l En e least
-            ((uc (normedProduct K (fieldNormed K) (fieldNormed K))) (fieldNormed K)) d d0 di c2 c2' (fst y) (fst (snd y)) (snd (snd y))))
+            ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) d d0 di c2 c2' (fst y) (fst (snd y)) (snd (snd y))))
         y1))
     (geodesic_over em K E complete hE B uc W o G k g lc pos xp ie sx all cm bb cl (c a) ia (c b) v d d0 dd y a b (inv (b - a)) (fst (finv_pos K (b - a) (fsub_pos K a b ab)))
       (finv_left K (b - a) (fpos_ne_zero K (b - a) (fsub_pos K a b ab))))) ;
@@ -307,7 +307,7 @@ Schema power_least_energy (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueCh
           power_metric_bound em K n ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) W (fst (fst (fst S))) g (fst lc) (fst (snd S)) p ip)
         (clusters_power em K complete n) c c' s a b ab h L l En e least))
     (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
-      (shortest_least_energy em K complete (normedPower K n) W g (fst lc) ((uc (normedProduct K (fieldNormed K) (fieldNormed K))) (fieldNormed K))
+      (shortest_least_energy em K complete (normedPower K n) W g (fst lc) ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
         c c' s a b ab h L l En e (meanValue K L (b - a)) (snd x) (fst x)))) ;
 
 End ;
