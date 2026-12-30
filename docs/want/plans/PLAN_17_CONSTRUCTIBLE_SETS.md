@@ -25,16 +25,16 @@ Three things of the paper are avoided: satisfaction of coded formulas, ordinals 
 
 | Step | Content | State |
 |---|---|---|
-| 0 | `tools/set_proofs.py`: writes a theory file from proofs in steps, and finds the small steps itself. Not trusted: the type checker checks what it writes | |
-| 1 | Pairs, ordered pairs, unions, images, functions | |
-| 2 | Step, histories, levels; L is transitive and almost universal; a limit level, so infinity in L | |
-| 3 | L is closed under the operations; separation in L: ∈, not, and, ∃ | |
-| 4 | V = L in L | |
-| 5 | Recursion on a well-founded relation, one schema for all five uses | |
-| 6 | The order of L; choice from V = L | |
-| 7 | HF, the least limit level, injects into ω | |
-| 8 | Hull, collapse, each real is in a countable level; CH from V = L | |
-| 9 | The program for point 7: CH and choice in L | |
-| 10 | Tarski's axiom in L | |
+| 0 | `tools/set_proofs.py`: writes a theory file from proofs in steps, and finds the small steps itself. Not trusted: the type checker checks what it writes | done |
+| 1 | Pairs, ordered pairs, unions, images, functions | done: `sets`, `operations` |
+| 2 | Step, histories, levels; L is transitive and almost universal; a limit level, so infinity in L | done: `levels`, `constructible`, `limit` |
+| 3 | L is closed under the operations; separation in L: ∈, not, and, ∃ | done: `separation`, `definability` |
+| 4 | V = L in L | done: `relative` (`constructible_in_l`) |
+| 5 | Recursion on a well-founded relation, one schema for all five uses | done: `recursion` |
+| 6 | The order of L; choice from V = L | done: `order`, `choice_from_l` |
+| 7 | HF, the least limit level, injects into ω | done: `injections`, `countable` (`first_limit_countable`) |
+| 8 | Hull, collapse, each real is in a countable level; CH from V = L | next |
+| 9 | The program for point 7: CH and choice in L | open |
+| 10 | Tarski's axiom in L | open |
 
 Neither `choice` nor `tarski` may be used in steps 1 to 9, so that the result starts from ZF.

@@ -7,7 +7,7 @@ use "separation.obt";
 abbrevFm Definable1 (P(x : Set) : prop) :=
   (All (x. (All (y. (Implies (And (IsConstructible x) (IsMap y x)) (IsSeparable (z. (Ex (u. (And (OPairIn z u y) (P
   u))))) x)))))) ;
-Schema values1 (a : Set) (s : Set) (g1 : Set) (hs : (In s a)) (h : (IsMap g1 a))
+Schema has_values1 (a : Set) (s : Set) (g1 : Set) (hs : (In s a)) (h : (IsMap g1 a))
   : (Ex (x. (OPairIn s x g1)))
   := (mp (at (left (right h)) s) hs) ;
 Schema read1 (P(x : Set) : prop) (a : Set) (s : Set) (g1 : Set) (v1 : Set) (h : (IsMap g1 a)) (hr : (OPairIn s v1 g1))
@@ -37,7 +37,7 @@ Schema definable_not1 (P(x : Set) : prop) (hp : (Definable1 (x. (P x))))
   (OPairIn x y g1) (P y))))) a) (h1. (mp (assume (IsSeparable (x. (Not (Ex (y. (And (OPairIn x y g1) (P y)))))) a)
   (h2. (mp (assume (AllIn a (x. (Iff (Not (Ex (y. (And (OPairIn x y g1) (P y))))) (Ex (y. (And (OPairIn x y g1) (Not
   (P y)))))))) (e. (separable_same (x. (Not (Ex (y. (And (OPairIn x y g1) (P y)))))) (x. (Ex (y. (And (OPairIn x y
-  g1) (Not (P y)))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (values1 a s g1 hs (right h)) (v1. hv. (mp
+  g1) (Not (P y)))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (has_values1 a s g1 hs (right h)) (v1. hv. (mp
   (assume (Iff (Ex (x. (And (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1)
   (Not (P x))))) (Not (P v1))) (r1. (both (assume (Not (Ex (x. (And (OPairIn s x g1) (P x))))) (h_35. (mp (right r1)
   (assume (P v1) (h_41. (mp h_35 (mp (right r0) h_41))))))) (assume (Ex (x. (And (OPairIn s x g1) (Not (P x)))))
@@ -55,7 +55,7 @@ Schema definable_and1 (P(x : Set) : prop) (Q(x : Set) : prop) (hp : (Definable1 
   (h2. (mp (assume (AllIn a (x. (Iff (And (Ex (y. (And (OPairIn x y g1) (P y)))) (Ex (y. (And (OPairIn x y g1) (Q
   y))))) (Ex (y. (And (OPairIn x y g1) (And (P y) (Q y)))))))) (e. (separable_same (x. (And (Ex (y. (And (OPairIn x y
   g1) (P y)))) (Ex (y. (And (OPairIn x y g1) (Q y)))))) (x. (Ex (y. (And (OPairIn x y g1) (And (P y) (Q y)))))) a h2
-  e))) (all (s. (assume (In s a) (hs. (open (values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
+  e))) (all (s. (assume (In s a) (hs. (open (has_values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
   (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Q x)))) (Q v1)) (r1. (mp
   (assume (Iff (Ex (x. (And (OPairIn s x g1) (And (P x) (Q x))))) (And (P v1) (Q v1))) (r2. (both (assume (And (Ex
   (x. (And (OPairIn s x g1) (P x)))) (Ex (x. (And (OPairIn s x g1) (Q x))))) (h_44. (mp (right r2) (both (mp (left
@@ -71,7 +71,7 @@ Schema definable_or1_e (P(x : Set) : prop) (Q(x : Set) : prop) (a : Set) (g1 : S
   (IsMap g1 a)))
   : (AllIn a (x. (Iff (Or (Ex (y. (And (OPairIn x y g1) (P y)))) (Ex (y. (And (OPairIn x y g1) (Q y))))) (Ex (y. (And
   (OPairIn x y g1) (Or (P y) (Q y))))))))
-  := (all (s. (assume (In s a) (hs. (open (values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
+  := (all (s. (assume (In s a) (hs. (open (has_values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
   (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Q x)))) (Q v1)) (r1. (mp
   (assume (Iff (Ex (x. (And (OPairIn s x g1) (Or (P x) (Q x))))) (Or (P v1) (Q v1))) (r2. (both (assume (Or (Ex (x.
   (And (OPairIn s x g1) (P x)))) (Ex (x. (And (OPairIn s x g1) (Q x))))) (h_44. (classical (Ex (x. (And (OPairIn s x
@@ -108,24 +108,24 @@ Schema definable_imp1 (P(x : Set) : prop) (Q(x : Set) : prop) (hp : (Definable1 
   a) (h2. (mp (assume (AllIn a (x. (Iff (Implies (Ex (y. (And (OPairIn x y g1) (P y)))) (Ex (y. (And (OPairIn x y g1)
   (Q y))))) (Ex (y. (And (OPairIn x y g1) (Implies (P y) (Q y)))))))) (e. (separable_same (x. (Implies (Ex (y. (And
   (OPairIn x y g1) (P y)))) (Ex (y. (And (OPairIn x y g1) (Q y)))))) (x. (Ex (y. (And (OPairIn x y g1) (Implies (P y)
-  (Q y)))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff
-  (Ex (x. (And (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Q x)))) (Q v1))
-  (r1. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q x))))) (Implies (P v1) (Q v1))) (r2. (both
-  (assume (Implies (Ex (x. (And (OPairIn s x g1) (P x)))) (Ex (x. (And (OPairIn s x g1) (Q x))))) (h_44. (classical
-  (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q x))))) (assume (Not (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q
-  x)))))) (n_45. (mp (assume (Implies (P v1) (Q v1)) (h_51. (mp n_45 (mp (right r2) h_51)))) (assume (P v1) (h_54.
-  (mp (left r1) (mp h_44 (mp (right r0) h_54))))))))))) (assume (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q
-  x))))) (h_64. (assume (Ex (x. (And (OPairIn s x g1) (P x)))) (h_65. (classical (Ex (x. (And (OPairIn s x g1) (Q
-  x)))) (assume (Not (Ex (x. (And (OPairIn s x g1) (Q x))))) (n_66. (mp (assume (Q v1) (h_75. (mp n_66 (mp (right r1)
-  h_75)))) (mp (mp (left r2) h_64) (mp (left r0) h_65))))))))))))) (read1 (x. (Implies (P x) (Q x))) a s g1 v1 (right
-  h) hv)))) (read1 (x. (Q x)) a s g1 v1 (right h) hv)))) (read1 (x. (P x)) a s g1 v1 (right h) hv)))))))))))
-  (separable_imp (x. (Ex (y. (And (OPairIn x y g1) (P y))))) (x. (Ex (y. (And (OPairIn x y g1) (Q y))))) a (left h)
-  h1 k1)))) (mp (at (at hq a) g1) h)))) (mp (at (at hp a) g1) h)))))))) ;
+  (Q y)))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (has_values1 a s g1 hs (right h)) (v1. hv. (mp (assume
+  (Iff (Ex (x. (And (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Q x)))) (Q
+  v1)) (r1. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q x))))) (Implies (P v1) (Q v1))) (r2.
+  (both (assume (Implies (Ex (x. (And (OPairIn s x g1) (P x)))) (Ex (x. (And (OPairIn s x g1) (Q x))))) (h_44.
+  (classical (Ex (x. (And (OPairIn s x g1) (Implies (P x) (Q x))))) (assume (Not (Ex (x. (And (OPairIn s x g1)
+  (Implies (P x) (Q x)))))) (n_45. (mp (assume (Implies (P v1) (Q v1)) (h_51. (mp n_45 (mp (right r2) h_51))))
+  (assume (P v1) (h_54. (mp (left r1) (mp h_44 (mp (right r0) h_54))))))))))) (assume (Ex (x. (And (OPairIn s x g1)
+  (Implies (P x) (Q x))))) (h_64. (assume (Ex (x. (And (OPairIn s x g1) (P x)))) (h_65. (classical (Ex (x. (And
+  (OPairIn s x g1) (Q x)))) (assume (Not (Ex (x. (And (OPairIn s x g1) (Q x))))) (n_66. (mp (assume (Q v1) (h_75. (mp
+  n_66 (mp (right r1) h_75)))) (mp (mp (left r2) h_64) (mp (left r0) h_65))))))))))))) (read1 (x. (Implies (P x) (Q
+  x))) a s g1 v1 (right h) hv)))) (read1 (x. (Q x)) a s g1 v1 (right h) hv)))) (read1 (x. (P x)) a s g1 v1 (right h)
+  hv))))))))))) (separable_imp (x. (Ex (y. (And (OPairIn x y g1) (P y))))) (x. (Ex (y. (And (OPairIn x y g1) (Q
+  y))))) a (left h) h1 k1)))) (mp (at (at hq a) g1) h)))) (mp (at (at hp a) g1) h)))))))) ;
 Schema definable_iff1_e (P(x : Set) : prop) (Q(x : Set) : prop) (a : Set) (g1 : Set) (h : (And (IsConstructible a)
   (IsMap g1 a)))
   : (AllIn a (x. (Iff (Iff (Ex (y. (And (OPairIn x y g1) (P y)))) (Ex (y. (And (OPairIn x y g1) (Q y))))) (Ex (y.
   (And (OPairIn x y g1) (Iff (P y) (Q y))))))))
-  := (all (s. (assume (In s a) (hs. (open (values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
+  := (all (s. (assume (In s a) (hs. (open (has_values1 a s g1 hs (right h)) (v1. hv. (mp (assume (Iff (Ex (x. (And
   (OPairIn s x g1) (P x)))) (P v1)) (r0. (mp (assume (Iff (Ex (x. (And (OPairIn s x g1) (Q x)))) (Q v1)) (r1. (mp
   (assume (Iff (Ex (x. (And (OPairIn s x g1) (Iff (P x) (Q x))))) (Iff (P v1) (Q v1))) (r2. (both (assume (Iff (Ex
   (x. (And (OPairIn s x g1) (P x)))) (Ex (x. (And (OPairIn s x g1) (Q x))))) (h_44. (classical (Ex (x. (And (OPairIn
@@ -168,7 +168,7 @@ Schema separate1 (P(x : Set) : prop) (a : Set) (hp : (Definable1 (x. (P x)))) (h
 abbrevFm Definable2 (P(x : Set)(y : Set) : prop) :=
   (All (x. (All (y. (All (z. (Implies (And (IsConstructible x) (And (IsMap y x) (IsMap z x))) (IsSeparable (u. (Ex
   (v. (Ex (w. (And (OPairIn u v y) (And (OPairIn u w z) (P v w)))))))) x)))))))) ;
-Schema values2 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (hs : (In s a)) (h : (And (IsMap g1 a) (IsMap g2 a)))
+Schema has_values2 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (hs : (In s a)) (h : (And (IsMap g1 a) (IsMap g2 a)))
   : (Ex (x. (Ex (y. (And (OPairIn s x g1) (OPairIn s y g2))))))
   := (classical (Ex (x. (Ex (y. (And (OPairIn s x g1) (OPairIn s y g2)))))) (assume (Not (Ex (x. (Ex (y. (And
   (OPairIn s x g1) (OPairIn s y g2))))))) (n_1. (open (mp (at (left (right (left h))) s) hs) (c_22. h_23. (open (mp
@@ -218,8 +218,8 @@ Schema definable_not2 (P(x : Set)(y : Set) : prop) (hp : (Definable2 (x. y. (P x
   (assume (AllIn a (x. (Iff (Not (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z)))))))) (Ex (y.
   (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (Not (P y z))))))))))) (e. (separable_same (x. (Not (Ex (y. (Ex
   (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z))))))))) (x. (Ex (y. (Ex (z. (And (OPairIn x y g1) (And
-  (OPairIn x z g2) (Not (P y z))))))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (values2 a s g1 g2 hs (both
-  (left (right h)) (right (right h)))) (v1. h_122. (open h_122 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And
+  (OPairIn x z g2) (Not (P y z))))))))) a h2 e))) (all (s. (assume (In s a) (hs. (open (has_values2 a s g1 g2 hs
+  (both (left (right h)) (right (right h)))) (v1. h_122. (open h_122 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (P x y))))))) (P v1 v2)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn
   s x g1) (And (OPairIn s y g2) (Not (P x y)))))))) (Not (P v1 v2))) (r1. (both (assume (Not (Ex (x. (Ex (y. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (P x y)))))))) (h_103. (mp (right r1) (assume (P v1 v2) (h_109. (mp h_103
@@ -236,7 +236,7 @@ Schema definable_and2_e (P(x : Set)(y : Set) : prop) (Q(x : Set)(y : Set) : prop
   : (AllIn a (x. (Iff (And (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z))))))) (Ex (y. (Ex (z.
   (And (OPairIn x y g1) (And (OPairIn x z g2) (Q y z)))))))) (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z
   g2) (And (P y z) (Q y z)))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
+  := (all (s. (assume (In s a) (hs. (open (has_values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
   h_172. (open h_172 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (P x
   y))))))) (P v1 v2)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Q x y)))))))
   (Q v1 v2)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (P x y) (Q x
@@ -273,7 +273,7 @@ Schema definable_or2_e (P(x : Set)(y : Set) : prop) (Q(x : Set)(y : Set) : prop)
   : (AllIn a (x. (Iff (Or (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z))))))) (Ex (y. (Ex (z.
   (And (OPairIn x y g1) (And (OPairIn x z g2) (Q y z)))))))) (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z
   g2) (Or (P y z) (Q y z)))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
+  := (all (s. (assume (In s a) (hs. (open (has_values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
   h_181. (open h_181 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (P x
   y))))))) (P v1 v2)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Q x y)))))))
   (Q v1 v2)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Or (P x y) (Q x
@@ -318,7 +318,7 @@ Schema definable_imp2_e (P(x : Set)(y : Set) : prop) (Q(x : Set)(y : Set) : prop
   : (AllIn a (x. (Iff (Implies (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z))))))) (Ex (y. (Ex
   (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (Q y z)))))))) (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn
   x z g2) (Implies (P y z) (Q y z)))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
+  := (all (s. (assume (In s a) (hs. (open (has_values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
   h_170. (open h_170 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (P x
   y))))))) (P v1 v2)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Q x y)))))))
   (Q v1 v2)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Implies (P x y) (Q x
@@ -356,7 +356,7 @@ Schema definable_iff2_e (P(x : Set)(y : Set) : prop) (Q(x : Set)(y : Set) : prop
   : (AllIn a (x. (Iff (Iff (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z g2) (P y z))))))) (Ex (y. (Ex (z.
   (And (OPairIn x y g1) (And (OPairIn x z g2) (Q y z)))))))) (Ex (y. (Ex (z. (And (OPairIn x y g1) (And (OPairIn x z
   g2) (Iff (P y z) (Q y z)))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
+  := (all (s. (assume (In s a) (hs. (open (has_values2 a s g1 g2 hs (both (left (right h)) (right (right h)))) (v1.
   h_303. (open h_303 (v2. hv. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (P x
   y))))))) (P v1 v2)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Q x y)))))))
   (Q v1 v2)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (And (OPairIn s x g1) (And (OPairIn s y g2) (Iff (P x y) (Q x
@@ -418,7 +418,7 @@ abbrevFm Definable3 (P(x : Set)(y : Set)(z : Set) : prop) :=
   (All (x. (All (y. (All (z. (All (u. (Implies (And (IsConstructible x) (And (IsMap y x) (And (IsMap z x) (IsMap u
   x)))) (IsSeparable (v. (Ex (w. (Ex (s. (Ex (t. (And (OPairIn v w y) (And (OPairIn v s z) (And (OPairIn v t u) (P w
   s t))))))))))) x)))))))))) ;
-Schema values3 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (hs : (In s a)) (h : (And (IsMap g1 a) (And
+Schema has_values3 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (hs : (In s a)) (h : (And (IsMap g1 a) (And
   (IsMap g2 a) (IsMap g3 a))))
   : (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (OPairIn s z g3)))))))))
   := (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (OPairIn s z g3))))))))) (assume
@@ -497,20 +497,20 @@ Schema definable_not3_e (P(x : Set)(y : Set)(z : Set) : prop) (a : Set) (g1 : Se
   : (AllIn a (x. (Iff (Not (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3)
   (P y z u))))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Not
   (P y z u))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h)))))) (v1. h_219. (open h_219 (v2. h_218. (open h_218 (v3. hv. (mp (assume (Iff (Ex (x.
-  (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1 v2 v3))
-  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
-  (Not (P x y z))))))))))) (Not (P v1 v2 v3))) (r1. (both (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1)
-  (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))) (h_199. (mp (right r1) (assume (P v1 v2 v3) (h_205.
-  (mp h_199 (mp (right r0) h_205))))))) (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (Not (P x y z))))))))))) (h_208. (classical (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x
-  g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))) (assume (Not (Not (Ex (x. (Ex (y. (Ex (z. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))))) (n_209. (mp (mp (left r1) h_208)
-  (mp (left r0) (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
-  (P x y z)))))))))) n_209))))))))))) (read3 (x. y. z. (Not (P x y z))) a s g1 g2 g3 v1 v2 v3 (both (left (right h))
-  (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (P x y z)) a s g1 g2 g3 v1 v2 v3
-  (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))))))))))) ;
+  := (all (s. (assume (In s a) (hs. (open (has_values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h)))))) (v1. h_219. (open h_219 (v2. h_218. (open h_218 (v3. hv. (mp (assume (Iff
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1
+  v2 v3)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (Not (P x y z))))))))))) (Not (P v1 v2 v3))) (r1. (both (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x
+  g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))) (h_199. (mp (right r1) (assume (P v1 v2 v3)
+  (h_205. (mp h_199 (mp (right r0) h_205))))))) (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (Not (P x y z))))))))))) (h_208. (classical (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn
+  s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))) (assume (Not (Not (Ex (x. (Ex (y. (Ex (z.
+  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))))) (n_209. (mp (mp (left r1)
+  h_208) (mp (left r0) (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
+  z g3) (P x y z)))))))))) n_209))))))))))) (read3 (x. y. z. (Not (P x y z))) a s g1 g2 g3 v1 v2 v3 (both (left
+  (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (P x y z)) a s g1 g2
+  g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))))))))))) ;
 Schema definable_not3 (P(x : Set)(y : Set)(z : Set) : prop) (hp : (Definable3 (x. y. z. (P x y z))))
   : (Definable3 (x. y. z. (Not (P x y z))))
   := (all (a. (all (g1. (all (g2. (all (g3. (assume (And (IsConstructible a) (And (IsMap g1 a) (And (IsMap g2 a)
@@ -530,27 +530,27 @@ Schema definable_and3_e (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Se
   (P y z u)))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Q y z
   u))))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (P y z
   u) (Q y z u))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h)))))) (v1. h_305. (open h_305 (v2. h_304. (open h_304 (v3. hv. (mp (assume (Iff (Ex (x.
-  (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1 v2 v3))
-  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q
-  x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (And (P x y z) (Q x y z))))))))))) (And (P v1 v2 v3) (Q v1 v2 v3))) (r2. (both (assume
-  (And (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))
-  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))))
-  (h_268. (mp (right r2) (both (mp (left r0) (left h_268)) (mp (left r1) (right h_268)))))) (assume (Ex (x. (Ex (y.
-  (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (P x y z) (Q x y z)))))))))))
-  (h_283. (both (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
-  (P x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
-  z g3) (P x y z))))))))))) (n_284. (mp (assume (P v1 v2 v3) (h_290. (mp n_284 (mp (right r0) h_290)))) (left (mp
-  (left r2) h_283)))))) (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
-  s z g3) (Q x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (Q x y z))))))))))) (n_293. (mp (assume (Q v1 v2 v3) (h_299. (mp n_293 (mp (right r1) h_299))))
-  (right (mp (left r2) h_283)))))))))))) (read3 (x. y. z. (And (P x y z) (Q x y z))) a s g1 g2 g3 v1 v2 v3 (both
-  (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (Q x y z)) a s
-  g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))) (read3
-  (x. y. z. (P x y z)) a s g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right
-  (right h))))) hv)))))))))))) ;
+  := (all (s. (assume (In s a) (hs. (open (has_values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h)))))) (v1. h_305. (open h_305 (v2. h_304. (open h_304 (v3. hv. (mp (assume (Iff
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1
+  v2 v3)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (Q x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (P x y z) (Q x y z))))))))))) (And (P v1 v2 v3) (Q v1 v2 v3))) (r2.
+  (both (assume (And (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y
+  z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y
+  z))))))))))) (h_268. (mp (right r2) (both (mp (left r0) (left h_268)) (mp (left r1) (right h_268)))))) (assume (Ex
+  (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (P x y z) (Q x y
+  z))))))))))) (h_283. (both (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (P x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (P x y z))))))))))) (n_284. (mp (assume (P v1 v2 v3) (h_290. (mp n_284 (mp (right r0)
+  h_290)))) (left (mp (left r2) h_283)))))) (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (Q x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (n_293. (mp (assume (Q v1 v2 v3) (h_299. (mp n_293 (mp
+  (right r1) h_299)))) (right (mp (left r2) h_283)))))))))))) (read3 (x. y. z. (And (P x y z) (Q x y z))) a s g1 g2
+  g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y.
+  z. (Q x y z)) a s g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right (right
+  h))))) hv)))) (read3 (x. y. z. (P x y z)) a s g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right
+  h))) (right (right (right h))))) hv)))))))))))) ;
 Schema definable_and3 (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Set)(z : Set) : prop) (hp : (Definable3
   (x. y. z. (P x y z)))) (hq : (Definable3 (x. y. z. (Q x y z))))
   : (Definable3 (x. y. z. (And (P x y z) (Q x y z))))
@@ -577,38 +577,38 @@ Schema definable_or3_e (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Set
   (P y z u)))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Q y z
   u))))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Or (P y z
   u) (Q y z u))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h)))))) (v1. h_314. (open h_314 (v2. h_313. (open h_313 (v3. hv. (mp (assume (Iff (Ex (x.
-  (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1 v2 v3))
-  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q
-  x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (Or (P x y z) (Q x y z))))))))))) (Or (P v1 v2 v3) (Q v1 v2 v3))) (r2. (both (assume (Or
-  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (Ex
-  (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (h_268.
-  (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Or (P x y z)
-  (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
-  s z g3) (Or (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Q v1 v2 v3) (h_278. (mp n_269 (mp (right r2) (inr
-  (P v1 v2 v3) h_278))))) (mp (left r1) (cases h_268 (h_287. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1)
-  (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s
-  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (n_289. (mp (assume (Ex (x. (Ex (y. (Ex (z.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (h_281. (mp (assume (P v1 v2
-  v3) (h_275. (mp n_269 (mp (right r2) (inl (Q v1 v2 v3) h_275))))) (mp (left r0) h_281)))) h_287))))) (h_288.
-  h_288))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
-  (Or (P x y z) (Q x y z))))))))))) (h_292. (classical (Or (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (assume (Not (Or (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s
-  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1)
-  (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))))) (n_293. (cases (mp (left r2) h_292) (h_311. (mp
-  (assume (P v1 v2 v3) (h_305. (mp (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (P x y z)))))))))) (h_299. (mp n_293 (inl (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) h_299)))) (mp (right r0) h_305)))) h_311)) (h_312. (mp
-  (assume (Q v1 v2 v3) (h_308. (mp (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (Q x y z)))))))))) (h_302. (mp n_293 (inr (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) h_302)))) (mp (right r1) h_308)))) h_312)))))))))))
-  (read3 (x. y. z. (Or (P x y z) (Q x y z))) a s g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (Q x y z)) a s g1 g2 g3 v1 v2 v3 (both (left (right h))
-  (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (P x y z)) a s g1 g2 g3 v1 v2 v3
-  (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))))))))))) ;
+  := (all (s. (assume (In s a) (hs. (open (has_values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h)))))) (v1. h_314. (open h_314 (v2. h_313. (open h_313 (v3. hv. (mp (assume (Iff
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1
+  v2 v3)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (Q x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (Or (P x y z) (Q x y z))))))))))) (Or (P v1 v2 v3) (Q v1 v2 v3))) (r2. (both
+  (assume (Or (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y
+  z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y
+  z))))))))))) (h_268. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
+  z g3) (Or (P x y z) (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (Or (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Q v1 v2 v3) (h_278. (mp n_269
+  (mp (right r2) (inr (P v1 v2 v3) h_278))))) (mp (left r1) (cases h_268 (h_287. (classical (Ex (x. (Ex (y. (Ex (z.
+  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) (assume (Not (Ex (x. (Ex (y.
+  (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (n_289. (mp (assume
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))
+  (h_281. (mp (assume (P v1 v2 v3) (h_275. (mp n_269 (mp (right r2) (inl (Q v1 v2 v3) h_275))))) (mp (left r0)
+  h_281)))) h_287))))) (h_288. h_288))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (Or (P x y z) (Q x y z))))))))))) (h_292. (classical (Or (Ex (x. (Ex (y. (Ex (z. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (assume (Not (Or (Ex (x. (Ex (y.
+  (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (Ex (x. (Ex (y. (Ex
+  (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))))) (n_293. (cases (mp (left
+  r2) h_292) (h_311. (mp (assume (P v1 v2 v3) (h_305. (mp (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (h_299. (mp n_293 (inl (Ex (x. (Ex (y. (Ex (z. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) h_299)))) (mp (right r0) h_305))))
+  h_311)) (h_312. (mp (assume (Q v1 v2 v3) (h_308. (mp (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) (h_302. (mp n_293 (inr (Ex (x. (Ex (y. (Ex (z. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) h_302)))) (mp (right r1) h_308))))
+  h_312))))))))))) (read3 (x. y. z. (Or (P x y z) (Q x y z))) a s g1 g2 g3 v1 v2 v3 (both (left (right h)) (both
+  (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (Q x y z)) a s g1 g2 g3 v1 v2 v3 (both
+  (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))) (read3 (x. y. z. (P x y z)) a s
+  g1 g2 g3 v1 v2 v3 (both (left (right h)) (both (left (right (right h))) (right (right (right h))))) hv)))))))))))) ;
 Schema definable_or3 (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Set)(z : Set) : prop) (hp : (Definable3
   (x. y. z. (P x y z)))) (hq : (Definable3 (x. y. z. (Q x y z))))
   : (Definable3 (x. y. z. (Or (P x y z) (Q x y z))))
@@ -635,18 +635,18 @@ Schema definable_imp3_e (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Se
   g3) (P y z u)))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Q
   y z u))))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Implies
   (P y z u) (Q y z u))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h)))))) (v1. h_303. (open h_303 (v2. h_302. (open h_302 (v3. hv. (mp (assume (Iff (Ex (x.
-  (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1 v2 v3))
-  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q
-  x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (Implies (P x y z) (Q x y z))))))))))) (Implies (P v1 v2 v3) (Q v1 v2 v3))) (r2. (both
-  (assume (Implies (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y
-  z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y
-  z))))))))))) (h_268. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
-  z g3) (Implies (P x y z) (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (Implies (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Implies (P v1
-  v2 v3) (Q v1 v2 v3)) (h_275. (mp n_269 (mp (right r2) h_275)))) (assume (P v1 v2 v3) (h_278. (mp (left r1) (mp
+  := (all (s. (assume (In s a) (hs. (open (has_values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h)))))) (v1. h_303. (open h_303 (v2. h_302. (open h_302 (v3. hv. (mp (assume (Iff
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1
+  v2 v3)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (Q x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (Implies (P x y z) (Q x y z))))))))))) (Implies (P v1 v2 v3) (Q v1 v2 v3)))
+  (r2. (both (assume (Implies (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (P x y z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q
+  x y z))))))))))) (h_268. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (Implies (P x y z) (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (Implies (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Implies (P
+  v1 v2 v3) (Q v1 v2 v3)) (h_275. (mp n_269 (mp (right r2) h_275)))) (assume (P v1 v2 v3) (h_278. (mp (left r1) (mp
   h_268 (mp (right r0) h_278))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2)
   (And (OPairIn s z g3) (Implies (P x y z) (Q x y z))))))))))) (h_288. (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn
   s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (h_289. (classical (Ex (x. (Ex (y. (Ex (z.
@@ -683,21 +683,21 @@ Schema definable_iff3_e (P(x : Set)(y : Set)(z : Set) : prop) (Q(x : Set)(y : Se
   (P y z u)))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Q y z
   u))))))))))) (Ex (y. (Ex (z. (Ex (u. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (Iff (P y z
   u) (Q y z u))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right (right
-  h))) (right (right (right h)))))) (v1. h_436. (open h_436 (v2. h_435. (open h_435 (v3. hv. (mp (assume (Iff (Ex (x.
-  (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1 v2 v3))
-  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q
-  x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (Iff (P x y z) (Q x y z))))))))))) (Iff (P v1 v2 v3) (Q v1 v2 v3))) (r2. (both (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z))))))))))
-  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z)))))))))))
-  (h_268. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Iff
-  (P x y z) (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (Iff (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Iff (P v1 v2 v3) (Q v1 v2 v3)) (h_275.
-  (mp n_269 (mp (right r2) h_275)))) (both (assume (P v1 v2 v3) (h_388. (mp (left r1) (mp (left h_268) (mp (right r0)
-  h_388))))) (assume (Q v1 v2 v3) (h_398. (mp (left r0) (mp (right h_268) (mp (right r1) h_398)))))))))))) (assume
-  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Iff (P x y z) (Q x y
-  z))))))))))) (h_408. (both (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  := (all (s. (assume (In s a) (hs. (open (has_values3 a s g1 g2 g3 hs (both (left (right h)) (both (left (right
+  (right h))) (right (right (right h)))))) (v1. h_436. (open h_436 (v2. h_435. (open h_435 (v3. hv. (mp (assume (Iff
+  (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y z)))))))))) (P v1
+  v2 v3)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (Q x y z)))))))))) (Q v1 v2 v3)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (Iff (P x y z) (Q x y z))))))))))) (Iff (P v1 v2 v3) (Q v1 v2 v3))) (r2.
+  (both (assume (Iff (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (P x y
+  z)))))))))) (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Q x y
+  z))))))))))) (h_268. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
+  z g3) (Iff (P x y z) (Q x y z))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (Iff (P x y z) (Q x y z)))))))))))) (n_269. (mp (assume (Iff (P v1 v2 v3) (Q v1 v2 v3))
+  (h_275. (mp n_269 (mp (right r2) h_275)))) (both (assume (P v1 v2 v3) (h_388. (mp (left r1) (mp (left h_268) (mp
+  (right r0) h_388))))) (assume (Q v1 v2 v3) (h_398. (mp (left r0) (mp (right h_268) (mp (right r1) h_398))))))))))))
+  (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (Iff (P x y z) (Q
+  x y z))))))))))) (h_408. (both (assume (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
   (OPairIn s z g3) (P x y z)))))))))) (h_409. (classical (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And (OPairIn
   s y g2) (And (OPairIn s z g3) (Q x y z)))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (And (OPairIn s x g1) (And
   (OPairIn s y g2) (And (OPairIn s z g3) (Q x y z))))))))))) (n_410. (mp (assume (Q v1 v2 v3) (h_419. (mp n_410 (mp
@@ -776,8 +776,8 @@ abbrevFm Definable4 (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) :=
   (All (x. (All (y. (All (z. (All (u. (All (v. (Implies (And (IsConstructible x) (And (IsMap y x) (And (IsMap z x)
   (And (IsMap u x) (IsMap v x))))) (IsSeparable (w. (Ex (s. (Ex (t. (Ex (p. (Ex (q. (And (OPairIn w s y) (And
   (OPairIn w t z) (And (OPairIn w p u) (And (OPairIn w q v) (P s t p q)))))))))))))) x)))))))))))) ;
-Schema values4 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (hs : (In s a)) (h : (And (IsMap g1 a)
-  (And (IsMap g2 a) (And (IsMap g3 a) (IsMap g4 a)))))
+Schema has_values4 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (hs : (In s a)) (h : (And (IsMap
+  g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (IsMap g4 a)))))
   : (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (OPairIn s u
   g4))))))))))))
   := (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
@@ -890,7 +890,7 @@ Schema definable_not4_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (a : Set)
   : (AllIn a (x. (Iff (Not (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn
   x u g3) (And (OPairIn x v g4) (P y z u v)))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn x y g1) (And
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Not (P y z u v)))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
+  := (all (s. (assume (In s a) (hs. (open (has_values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
   (right h))) (both (left (right (right (right h)))) (right (right (right (right h)))))))) (v1. h_344. (open h_344
   (v2. h_343. (open h_343 (v3. h_342. (open h_342 (v4. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (P x y z u))))))))))))) (P v1 v2
@@ -932,7 +932,7 @@ Schema definable_and4_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (Q(x : Se
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Q y z u v)))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex
   (v. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (P y z u v) (Q y z
   u v)))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
+  := (all (s. (assume (In s a) (hs. (open (has_values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
   (right h))) (both (left (right (right (right h)))) (right (right (right (right h)))))))) (v1. h_478. (open h_478
   (v2. h_477. (open h_477 (v3. h_476. (open h_476 (v4. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (P x y z u))))))))))))) (P v1 v2
@@ -991,7 +991,7 @@ Schema definable_or4_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (Q(x : Set
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Q y z u v)))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex
   (v. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Or (P y z u v) (Q y z
   u v)))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
+  := (all (s. (assume (In s a) (hs. (open (has_values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
   (right h))) (both (left (right (right (right h)))) (right (right (right (right h)))))))) (v1. h_487. (open h_487
   (v2. h_486. (open h_486 (v3. h_485. (open h_485 (v4. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (P x y z u))))))))))))) (P v1 v2
@@ -1064,7 +1064,7 @@ Schema definable_imp4_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (Q(x : Se
   g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Q y z u v)))))))))))))) (Ex (y. (Ex (z. (Ex
   (u. (Ex (v. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Implies (P y z
   u v) (Q y z u v)))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
+  := (all (s. (assume (In s a) (hs. (open (has_values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
   (right h))) (both (left (right (right (right h)))) (right (right (right (right h)))))))) (v1. h_476. (open h_476
   (v2. h_475. (open h_475 (v3. h_474. (open h_474 (v4. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (P x y z u))))))))))))) (P v1 v2
@@ -1126,7 +1126,7 @@ Schema definable_iff4_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (Q(x : Se
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Q y z u v)))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex
   (v. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (Iff (P y z u v) (Q y z
   u v)))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
+  := (all (s. (assume (In s a) (hs. (open (has_values4 a s g1 g2 g3 g4 hs (both (left (right h)) (both (left (right
   (right h))) (both (left (right (right (right h)))) (right (right (right (right h)))))))) (v1. h_609. (open h_609
   (v2. h_608. (open h_608 (v3. h_607. (open h_607 (v4. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (P x y z u))))))))))))) (P v1 v2
@@ -1247,8 +1247,8 @@ abbrevFm Definable5 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) :=
   (IsMap z x) (And (IsMap u x) (And (IsMap v x) (IsMap w x)))))) (IsSeparable (s. (Ex (t. (Ex (p. (Ex (q. (Ex (r. (Ex
   (x1. (And (OPairIn s t y) (And (OPairIn s p z) (And (OPairIn s q u) (And (OPairIn s r v) (And (OPairIn s x1 w) (P t
   p q r x1))))))))))))))))) x)))))))))))))) ;
-Schema values5 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (hs : (In s a)) (h : (And
-  (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (IsMap g5 a))))))
+Schema has_values5 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (hs : (In s a)) (h :
+  (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (IsMap g5 a))))))
   : (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
   (OPairIn s u g4) (OPairIn s v g5)))))))))))))))
   := (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
@@ -1426,21 +1426,21 @@ Schema definable_not5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) 
   (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (P y z u v w))))))))))))))))) (Ex (y. (Ex (z. (Ex (u.
   (Ex (v. (Ex (w. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And
   (OPairIn x w g5) (Not (P y z u v w))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
-  (right (right (right h)))))))))) (v1. h_497. (open h_497 (v2. h_496. (open h_496 (v3. h_495. (open h_495 (v4.
-  h_494. (open h_494 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (P
-  v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Not (P x y z u v))))))))))))))))) (Not
-  (P v1 v2 v3 v4 v5))) (r1. (both (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))))
-  (h_475. (mp (right r1) (assume (P v1 v2 v3 v4 v5) (h_481. (mp h_475 (mp (right r0) h_481))))))) (assume (Ex (x. (Ex
-  (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (Not (P x y z u v))))))))))))))))) (h_484. (classical (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u.
-  (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (P x y z u v))))))))))))))))) (assume (Not (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
+  := (all (s. (assume (In s a) (hs. (open (has_values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
+  (right (right (right (right h)))))))))) (v1. h_497. (open h_497 (v2. h_496. (open h_496 (v3. h_495. (open h_495
+  (v4. h_494. (open h_494 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
   (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (P v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Not (P x y z u
+  v))))))))))))))))) (Not (P v1 v2 v3 v4 v5))) (r1. (both (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v))))))))))))))))) (h_475. (mp (right r1) (assume (P v1 v2 v3 v4 v5) (h_481. (mp h_475 (mp (right r0) h_481)))))))
+  (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
+  (And (OPairIn s u g4) (And (OPairIn s v g5) (Not (P x y z u v))))))))))))))))) (h_484. (classical (Not (Ex (x. (Ex
+  (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
+  (And (OPairIn s v g5) (P x y z u v))))))))))))))))) (assume (Not (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
   v)))))))))))))))))) (n_485. (mp (mp (left r1) h_484) (mp (left r0) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex
   (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5)
   (P x y z u v)))))))))))))))) n_485))))))))))) (read5 (x. y. z. u. v. (Not (P x y z u v))) a s g1 g2 g3 g4 g5 v1 v2
@@ -1478,38 +1478,38 @@ Schema definable_and5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) 
   (OPairIn x w g5) (Q y z u v w))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn x y g1) (And
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (P y z u v w) (Q y z u v
   w))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
-  (right (right (right h)))))))))) (v1. h_691. (open h_691 (v2. h_690. (open h_690 (v3. h_689. (open h_689 (v4.
-  h_688. (open h_688 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (P
-  v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (Q v1 v2 v3
-  v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (P x y z u v) (Q x y z u v)))))))))))))))))
-  (And (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (And (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
-  v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
-  s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (h_652. (mp (right r2) (both (mp
-  (left r0) (left h_652)) (mp (left r1) (right h_652)))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (P x
-  y z u v) (Q x y z u v))))))))))))))))) (h_667. (both (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
-  v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v))))))))))))))))) (n_668. (mp (assume
-  (P v1 v2 v3 v4 v5) (h_674. (mp n_668 (mp (right r0) h_674)))) (left (mp (left r2) h_667)))))) (classical (Ex (x.
-  (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
-  g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
-  v))))))))))))))))) (n_677. (mp (assume (Q v1 v2 v3 v4 v5) (h_683. (mp n_677 (mp (right r1) h_683)))) (right (mp
-  (left r2) h_667)))))))))))) (read5 (x. y. z. u. v. (And (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3
-  v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left
-  (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x
-  y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
+  (right (right (right (right h)))))))))) (v1. h_691. (open h_691 (v2. h_690. (open h_690 (v3. h_689. (open h_689
+  (v4. h_688. (open h_688 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (P v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
+  v)))))))))))))))) (Q v1 v2 v3 v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (P x y z u v) (Q
+  x y z u v))))))))))))))))) (And (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (And (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))))
+  (h_652. (mp (right r2) (both (mp (left r0) (left h_652)) (mp (left r1) (right h_652)))))) (assume (Ex (x. (Ex (y.
+  (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
+  (And (OPairIn s v g5) (And (P x y z u v) (Q x y z u v))))))))))))))))) (h_667. (both (classical (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (P x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v))))))))))))))))) (n_668. (mp (assume (P v1 v2 v3 v4 v5) (h_674. (mp n_668 (mp (right r0) h_674)))) (left (mp
+  (left r2) h_667)))))) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex
+  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
+  s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (n_677. (mp (assume (Q v1 v2 v3 v4 v5) (h_683. (mp
+  n_677 (mp (right r1) h_683)))) (right (mp (left r2) h_667)))))))))))) (read5 (x. y. z. u. v. (And (P x y z u v) (Q
+  x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left
   (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right (right (right (right
-  h))))))))) hv)))) (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h))
+  h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h))
   (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right
-  h))))) (right (right (right (right (right h))))))))) hv)))))))))))))))) ;
+  h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4
+  g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h))))
+  (both (left (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))))))))))))))) ;
 Schema definable_and5 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (Q(x : Set)(y : Set)(z : Set)(u :
   Set)(v : Set) : prop) (hp : (Definable5 (x. y. z. u. v. (P x y z u v)))) (hq : (Definable5 (x. y. z. u. v. (Q x y z
   u v))))
@@ -1549,55 +1549,56 @@ Schema definable_or5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (
   (OPairIn x w g5) (Q y z u v w))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn x y g1) (And
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (Or (P y z u v w) (Q y z u v
   w))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
-  (right (right (right h)))))))))) (v1. h_700. (open h_700 (v2. h_699. (open h_699 (v3. h_698. (open h_698 (v4.
-  h_697. (open h_697 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (P
-  v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (Q v1 v2 v3
-  v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Or (P x y z u v) (Q x y z u v)))))))))))))))))
-  (Or (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
-  v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
-  s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (h_652. (classical (Ex (x. (Ex
-  (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (Or (P x y z u v) (Q x y z u v))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u.
-  (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (Or (P x y z u v) (Q x y z u v)))))))))))))))))) (n_653. (mp (assume (Q v1 v2 v3 v4 v5) (h_662. (mp n_653 (mp
-  (right r2) (inr (P v1 v2 v3 v4 v5) h_662))))) (mp (left r1) (cases h_652 (h_671. (classical (Ex (x. (Ex (y. (Ex (z.
-  (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
-  (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  := (all (s. (assume (In s a) (hs. (open (has_values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
+  (right (right (right (right h)))))))))) (v1. h_700. (open h_700 (v2. h_699. (open h_699 (v3. h_698. (open h_698
+  (v4. h_697. (open h_697 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (P v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
   x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
-  v))))))))))))))))) (n_673. (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (h_665. (mp
-  (assume (P v1 v2 v3 v4 v5) (h_659. (mp n_653 (mp (right r2) (inl (Q v1 v2 v3 v4 v5) h_659))))) (mp (left r0)
-  h_665)))) h_671))))) (h_672. h_672))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
-  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Or (P x y z u v) (Q x y z
-  u v))))))))))))))))) (h_676. (classical (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex
-  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
-  s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (assume (Not (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex
-  (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5)
-  (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))))) (n_677. (cases (mp
-  (left r2) h_676) (h_695. (mp (assume (P v1 v2 v3 v4 v5) (h_689. (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x
-  y z u v)))))))))))))))) (h_683. (mp n_677 (inl (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))
-  h_683)))) (mp (right r0) h_689)))) h_695)) (h_696. (mp (assume (Q v1 v2 v3 v4 v5) (h_692. (mp (assume (Ex (x. (Ex
+  v)))))))))))))))) (Q v1 v2 v3 v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Or (P x y z u v) (Q
+  x y z u v))))))))))))))))) (Or (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Or (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))))
+  (h_652. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Or (P x y z u v) (Q x y z u v)))))))))))))))))
+  (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Or (P x y z u v) (Q x y z u v)))))))))))))))))) (n_653. (mp
+  (assume (Q v1 v2 v3 v4 v5) (h_662. (mp n_653 (mp (right r2) (inr (P v1 v2 v3 v4 v5) h_662))))) (mp (left r1) (cases
+  h_652 (h_671. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex
   (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (h_686. (mp n_677 (inr (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
+  (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (n_673. (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x
-  y z u v)))))))))))))))) h_686)))) (mp (right r1) h_692)))) h_696))))))))))) (read5 (x. y. z. u. v. (Or (P x y z u
-  v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both
-  (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right (right (right (right
-  h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h))
-  (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right
-  h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4
-  g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h))))
-  (both (left (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))))))))))))))) ;
+  y z u v)))))))))))))))) (h_665. (mp (assume (P v1 v2 v3 v4 v5) (h_659. (mp n_653 (mp (right r2) (inl (Q v1 v2 v3 v4
+  v5) h_659))))) (mp (left r0) h_665)))) h_671))))) (h_672. h_672))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
+  g5) (Or (P x y z u v) (Q x y z u v))))))))))))))))) (h_676. (classical (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
+  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x
+  y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (assume (Not (Or (Ex (x.
+  (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
+  g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x
+  g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
+  v)))))))))))))))))) (n_677. (cases (mp (left r2) h_676) (h_695. (mp (assume (P v1 v2 v3 v4 v5) (h_689. (mp (assume
+  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (h_683. (mp n_677 (inl (Ex (x. (Ex (y. (Ex (z.
+  (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (Q x y z u v)))))))))))))))) h_683)))) (mp (right r0) h_689)))) h_695)) (h_696. (mp (assume (Q v1
+  v2 v3 v4 v5) (h_692. (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (h_686. (mp
+  n_677 (inr (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) h_686)))) (mp (right r1) h_692))))
+  h_696))))))))))) (read5 (x. y. z. u. v. (Or (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both
+  (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right
+  (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u v)) a s
+  g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right
+  (right h)))) (both (left (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv))))
+  (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right
+  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
+  (right (right (right h))))))))) hv)))))))))))))))) ;
 Schema definable_or5 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (Q(x : Set)(y : Set)(z : Set)(u : Set)(v
   : Set) : prop) (hp : (Definable5 (x. y. z. u. v. (P x y z u v)))) (hq : (Definable5 (x. y. z. u. v. (Q x y z u v))))
   : (Definable5 (x. y. z. u. v. (Or (P x y z u v) (Q x y z u v))))
@@ -1636,41 +1637,41 @@ Schema definable_imp5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) 
   (OPairIn x w g5) (Q y z u v w))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn x y g1) (And
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (Implies (P y z u v w) (Q y z u
   v w))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
-  (right (right (right h)))))))))) (v1. h_689. (open h_689 (v2. h_688. (open h_688 (v3. h_687. (open h_687 (v4.
-  h_686. (open h_686 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (P
-  v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (Q v1 v2 v3
-  v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
+  := (all (s. (assume (In s a) (hs. (open (has_values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
+  (right (right (right (right h)))))))))) (v1. h_689. (open h_689 (v2. h_688. (open h_688 (v3. h_687. (open h_687
+  (v4. h_686. (open h_686 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (P v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
+  v)))))))))))))))) (Q v1 v2 v3 v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u
+  v) (Q x y z u v))))))))))))))))) (Implies (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Implies (Ex
+  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
+  s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
+  v))))))))))))))))) (h_652. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u v) (Q x y z u
+  v))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
   (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u v) (Q x y z u
-  v))))))))))))))))) (Implies (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Implies (Ex (x. (Ex (y. (Ex
-  (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
-  (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
+  v)))))))))))))))))) (n_653. (mp (assume (Implies (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5)) (h_659. (mp n_653 (mp
+  (right r2) h_659)))) (assume (P v1 v2 v3 v4 v5) (h_662. (mp (left r1) (mp h_652 (mp (right r0) h_662)))))))))))
+  (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
+  (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u v) (Q x y z u v))))))))))))))))) (h_672. (assume
+  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (h_673. (classical (Ex (x. (Ex (y. (Ex (z. (Ex
+  (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s
+  v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
   (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))))
-  (h_652. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u v) (Q x y z u v)))))))))))))))))
-  (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
-  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Implies (P x y z u v) (Q x y z u v)))))))))))))))))) (n_653. (mp
-  (assume (Implies (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5)) (h_659. (mp n_653 (mp (right r2) h_659)))) (assume (P v1 v2
-  v3 v4 v5) (h_662. (mp (left r1) (mp h_652 (mp (right r0) h_662))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u.
-  (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (Implies (P x y z u v) (Q x y z u v))))))))))))))))) (h_672. (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x
-  y z u v)))))))))))))))) (h_673. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))
-  (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
-  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (n_674. (mp (assume (Q v1 v2 v3 v4
-  v5) (h_683. (mp n_674 (mp (right r1) h_683)))) (mp (mp (left r2) h_672) (mp (left r0) h_673))))))))))))) (read5 (x.
-  y. z. u. v. (Implies (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both
-  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
-  (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u v)) a s g1 g2 g3 g4 g5 v1 v2
+  (n_674. (mp (assume (Q v1 v2 v3 v4 v5) (h_683. (mp n_674 (mp (right r1) h_683)))) (mp (mp (left r2) h_672) (mp
+  (left r0) h_673))))))))))))) (read5 (x. y. z. u. v. (Implies (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2
   v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left
-  (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (P x
+  (right (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x
   y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left
   (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right (right (right (right
-  h))))))))) hv)))))))))))))))) ;
+  h))))))))) hv)))) (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h))
+  (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right
+  h))))) (right (right (right (right (right h))))))))) hv)))))))))))))))) ;
 Schema definable_imp5 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (Q(x : Set)(y : Set)(z : Set)(u :
   Set)(v : Set) : prop) (hp : (Definable5 (x. y. z. u. v. (P x y z u v)))) (hq : (Definable5 (x. y. z. u. v. (Q x y z
   u v))))
@@ -1710,48 +1711,48 @@ Schema definable_iff5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) 
   (OPairIn x w g5) (Q y z u v w))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn x y g1) (And
   (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (Iff (P y z u v w) (Q y z u v
   w))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right (right
-  (right (right (right h)))))))))) (v1. h_822. (open h_822 (v2. h_821. (open h_821 (v3. h_820. (open h_820 (v4.
-  h_819. (open h_819 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
-  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (P
-  v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn
-  s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (Q v1 v2 v3
-  v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff (P x y z u v) (Q x y z u v)))))))))))))))))
-  (Iff (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
-  v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
-  s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (h_652. (classical (Ex (x. (Ex
-  (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (Iff (P x y z u v) (Q x y z u v))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u.
-  (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (Iff (P x y z u v) (Q x y z u v)))))))))))))))))) (n_653. (mp (assume (Iff (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4
-  v5)) (h_659. (mp n_653 (mp (right r2) h_659)))) (both (assume (P v1 v2 v3 v4 v5) (h_772. (mp (left r1) (mp (left
-  h_652) (mp (right r0) h_772))))) (assume (Q v1 v2 v3 v4 v5) (h_782. (mp (left r0) (mp (right h_652) (mp (right r1)
-  h_782)))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff (P x y z u v) (Q x y z u v)))))))))))))))))
-  (h_792. (both (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (h_793. (classical (Ex
-  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
-  s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x
-  y z u v))))))))))))))))) (n_794. (mp (assume (Q v1 v2 v3 v4 v5) (h_803. (mp n_794 (mp (right r1) h_803)))) (mp
-  (left (mp (left r2) h_792)) (mp (left r0) h_793)))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
-  v)))))))))))))))) (h_806. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v)))))))))))))))) (assume (Not
-  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
-  (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v))))))))))))))))) (n_807. (mp (assume (P v1 v2 v3 v4 v5) (h_814.
-  (mp n_807 (mp (right r0) h_814)))) (mp (right (mp (left r2) h_792)) (mp (left r1) h_806)))))))))))))) (read5 (x. y.
-  z. u. v. (Iff (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values5 a s g1 g2 g3 g4 g5 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
-  (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4
-  v5 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right
-  (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (P x y z u
+  (right (right (right (right h)))))))))) (v1. h_822. (open h_822 (v2. h_821. (open h_821 (v3. h_820. (open h_820
+  (v4. h_819. (open h_819 (v5. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (P v1 v2 v3 v4 v5)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u
+  v)))))))))))))))) (Q v1 v2 v3 v4 v5)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s
+  x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff (P x y z u v) (Q
+  x y z u v))))))))))))))))) (Iff (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5))) (r2. (both (assume (Iff (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (P x y z u v)))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))))
+  (h_652. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
+  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff (P x y z u v) (Q x y z u v)))))))))))))))))
+  (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff (P x y z u v) (Q x y z u v)))))))))))))))))) (n_653. (mp
+  (assume (Iff (P v1 v2 v3 v4 v5) (Q v1 v2 v3 v4 v5)) (h_659. (mp n_653 (mp (right r2) h_659)))) (both (assume (P v1
+  v2 v3 v4 v5) (h_772. (mp (left r1) (mp (left h_652) (mp (right r0) h_772))))) (assume (Q v1 v2 v3 v4 v5) (h_782.
+  (mp (left r0) (mp (right h_652) (mp (right r1) h_782)))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
+  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Iff
+  (P x y z u v) (Q x y z u v))))))))))))))))) (h_792. (both (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (h_793. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s
+  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (assume (Not
+  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (Q x y z u v))))))))))))))))) (n_794. (mp (assume (Q v1 v2 v3 v4 v5) (h_803.
+  (mp n_794 (mp (right r1) h_803)))) (mp (left (mp (left r2) h_792)) (mp (left r0) h_793)))))))) (assume (Ex (x. (Ex
+  (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
+  (And (OPairIn s v g5) (Q x y z u v)))))))))))))))) (h_806. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u
+  v)))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn s x g1) (And (OPairIn s y g2)
+  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (P x y z u v))))))))))))))))) (n_807. (mp (assume
+  (P v1 v2 v3 v4 v5) (h_814. (mp n_807 (mp (right r0) h_814)))) (mp (right (mp (left r2) h_792)) (mp (left r1)
+  h_806)))))))))))))) (read5 (x. y. z. u. v. (Iff (P x y z u v) (Q x y z u v))) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5
+  (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right
+  (right (right (right h))))) (right (right (right (right (right h))))))))) hv)))) (read5 (x. y. z. u. v. (Q x y z u
   v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left (right (right h))) (both (left (right
   (right (right h)))) (both (left (right (right (right (right h))))) (right (right (right (right (right h)))))))))
-  hv)))))))))))))))) ;
+  hv)))) (read5 (x. y. z. u. v. (P x y z u v)) a s g1 g2 g3 g4 g5 v1 v2 v3 v4 v5 (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (right
+  (right (right (right (right h))))))))) hv)))))))))))))))) ;
 Schema definable_iff5 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (Q(x : Set)(y : Set)(z : Set)(u :
   Set)(v : Set) : prop) (hp : (Definable5 (x. y. z. u. v. (P x y z u v)))) (hq : (Definable5 (x. y. z. u. v. (Q x y z
   u v))))
@@ -1862,8 +1863,9 @@ abbrevFm Definable6 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set) : p
   (And (IsMap z x) (And (IsMap u x) (And (IsMap v x) (And (IsMap w x) (IsMap s x))))))) (IsSeparable (t. (Ex (p. (Ex
   (q. (Ex (r. (Ex (x1. (Ex (x2. (Ex (x3. (And (OPairIn t p y) (And (OPairIn t q z) (And (OPairIn t r u) (And (OPairIn
   t x1 v) (And (OPairIn t x2 w) (And (OPairIn t x3 s) (P p q r x1 x2 x3)))))))))))))))))))) x)))))))))))))))) ;
-Schema values6 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (hs : (In s a))
-  (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap g5 a) (IsMap g6 a)))))))
+Schema has_values6 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (hs : (In s
+  a)) (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap g5 a) (IsMap g6
+  a)))))))
   : (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3)
   (And (OPairIn s u g4) (And (OPairIn s v g5) (OPairIn s w g6))))))))))))))))))
   := (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
@@ -2141,12 +2143,12 @@ Schema definable_not6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   s)))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn x y g1) (And (OPairIn x z g2)
   (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (Not (P y z u v w
   s)))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
-  (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1. h_678.
-  (open h_678 (v2. h_677. (open h_677 (v3. h_676. (open h_676 (v4. h_675. (open h_675 (v5. h_674. (open h_674 (v6.
-  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
+  := (all (s. (assume (In s a) (hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
+  (left (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1.
+  h_678. (open h_678 (v2. h_677. (open h_677 (v3. h_676. (open h_676 (v4. h_675. (open h_675 (v5. h_674. (open h_674
+  (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
   w))))))))))))))))))) (P v1 v2 v3 v4 v5 v6)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (Not (P x y z u v w)))))))))))))))))))) (Not (P v1 v2 v3 v4 v5 v6))) (r1. (both (assume (Not (Ex
@@ -2201,12 +2203,12 @@ Schema definable_and6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   s)))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn x y g1) (And (OPairIn x z g2)
   (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And (P y z u v w s) (Q y z
   u v w s)))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
-  (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1. h_944.
-  (open h_944 (v2. h_943. (open h_943 (v3. h_942. (open h_942 (v4. h_941. (open h_941 (v5. h_940. (open h_940 (v6.
-  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
+  := (all (s. (assume (In s a) (hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
+  (left (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1.
+  h_944. (open h_944 (v2. h_943. (open h_943 (v3. h_942. (open h_942 (v4. h_941. (open h_941 (v5. h_940. (open h_940
+  (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
   w))))))))))))))))))) (P v1 v2 v3 v4 v5 v6)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (Q x y z u v w))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex
@@ -2284,12 +2286,12 @@ Schema definable_or6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set) 
   s)))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn x y g1) (And (OPairIn x z g2)
   (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (Or (P y z u v w s) (Q y z
   u v w s)))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
-  (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1. h_953.
-  (open h_953 (v2. h_952. (open h_952 (v3. h_951. (open h_951 (v4. h_950. (open h_950 (v5. h_949. (open h_949 (v6.
-  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
+  := (all (s. (assume (In s a) (hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
+  (left (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1.
+  h_953. (open h_953 (v2. h_952. (open h_952 (v3. h_951. (open h_951 (v4. h_950. (open h_950 (v5. h_949. (open h_949
+  (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
   w))))))))))))))))))) (P v1 v2 v3 v4 v5 v6)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (Q x y z u v w))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex
@@ -2389,12 +2391,12 @@ Schema definable_imp6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   s)))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn x y g1) (And (OPairIn x z g2)
   (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (Implies (P y z u v w s) (Q
   y z u v w s)))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
-  (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1. h_942.
-  (open h_942 (v2. h_941. (open h_941 (v3. h_940. (open h_940 (v4. h_939. (open h_939 (v5. h_938. (open h_938 (v6.
-  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
+  := (all (s. (assume (In s a) (hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
+  (left (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1.
+  h_942. (open h_942 (v2. h_941. (open h_941 (v3. h_940. (open h_940 (v4. h_939. (open h_939 (v5. h_938. (open h_938
+  (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And (OPairIn s y
+  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u v
   w))))))))))))))))))) (P v1 v2 v3 v4 v5 v6)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (Q x y z u v w))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6)) (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex
@@ -2475,11 +2477,11 @@ Schema definable_iff6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   s)))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn x y g1) (And (OPairIn x z g2)
   (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (Iff (P y z u v w s) (Q y z
   u v w s)))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left (right
-  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
-  (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1. h_1075.
-  (open h_1075 (v2. h_1074. (open h_1074 (v3. h_1073. (open h_1073 (v4. h_1072. (open h_1072 (v5. h_1071. (open
-  h_1071 (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And
+  := (all (s. (assume (In s a) (hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 hs (both (left (right h)) (both (left
+  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
+  (left (right (right (right (right (right h)))))) (right (right (right (right (right (right h)))))))))))) (v1.
+  h_1075. (open h_1075 (v2. h_1074. (open h_1074 (v3. h_1073. (open h_1073 (v4. h_1072. (open h_1072 (v5. h_1071.
+  (open h_1071 (v6. hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (And (OPairIn s x g1) (And
   (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (P x y z u
   v w))))))))))))))))))) (P v1 v2 v3 v4 v5 v6)) (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
@@ -2664,8 +2666,8 @@ abbrevFm Definable7 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(s :
   (IsSeparable (p. (Ex (q. (Ex (r. (Ex (x1. (Ex (x2. (Ex (x3. (Ex (x4. (Ex (x5. (And (OPairIn p q y) (And (OPairIn p
   r z) (And (OPairIn p x1 u) (And (OPairIn p x2 v) (And (OPairIn p x3 w) (And (OPairIn p x4 s) (And (OPairIn p x5 t)
   (P q r x1 x2 x3 x4 x5))))))))))))))))))))))) x)))))))))))))))))) ;
-Schema values7 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (g7 : Set) (hs :
-  (In s a)) (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap g5 a) (And
+Schema has_values7 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (g7 : Set)
+  (hs : (In s a)) (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap g5 a) (And
   (IsMap g6 a) (IsMap g7 a))))))))
   : (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn
   s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (OPairIn s t g7)))))))))))))))))))))
@@ -3148,7 +3150,7 @@ Schema definable_not7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   (OPairIn x t g7) (P y z u v w s t))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (t.
   (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And
   (OPairIn x s g6) (And (OPairIn x t g7) (Not (P y z u v w s t))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
   (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
   (right (right (right (right (right (right (right h)))))))))))))) (v1. h_887. (open h_887 (v2. h_886. (open h_886
@@ -3217,7 +3219,7 @@ Schema definable_and7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   (w. (Ex (s. (Ex (t. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And
   (OPairIn x w g5) (And (OPairIn x s g6) (And (OPairIn x t g7) (And (P y z u v w s t) (Q y z u v w s
   t))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
   (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
   (right (right (right (right (right (right (right h)))))))))))))) (v1. h_1237. (open h_1237 (v2. h_1236. (open
@@ -3311,7 +3313,7 @@ Schema definable_or7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(
   (And (OPairIn x t g7) (Q y z u v w s t))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex
   (t. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5)
   (And (OPairIn x s g6) (And (OPairIn x t g7) (Or (P y z u v w s t) (Q y z u v w s t))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
   (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
   (right (right (right (right (right (right (right h)))))))))))))) (v1. h_1246. (open h_1246 (v2. h_1245. (open
@@ -3429,7 +3431,7 @@ Schema definable_imp7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   (w. (Ex (s. (Ex (t. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And
   (OPairIn x w g5) (And (OPairIn x s g6) (And (OPairIn x t g7) (Implies (P y z u v w s t) (Q y z u v w s
   t))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
   (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
   (right (right (right (right (right (right (right h)))))))))))))) (v1. h_1235. (open h_1235 (v2. h_1234. (open
@@ -3527,7 +3529,7 @@ Schema definable_iff7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   (w. (Ex (s. (Ex (t. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And
   (OPairIn x w g5) (And (OPairIn x s g6) (And (OPairIn x t g7) (Iff (P y z u v w s t) (Q y z u v w s
   t))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
+  := (all (s. (assume (In s a) (hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 hs (both (left (right h)) (both (left
   (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
   (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
   (right (right (right (right (right (right (right h)))))))))))))) (v1. h_1368. (open h_1368 (v2. h_1367. (open
@@ -3772,9 +3774,9 @@ abbrevFm Definable8 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(s :
   (OPairIn q r y) (And (OPairIn q x1 z) (And (OPairIn q x2 u) (And (OPairIn q x3 v) (And (OPairIn q x4 w) (And
   (OPairIn q x5 s) (And (OPairIn q x6 t) (And (OPairIn q x7 p) (P r x1 x2 x3 x4 x5 x6 x7))))))))))))))))))))))))))
   x)))))))))))))))))))) ;
-Schema values8 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (g7 : Set) (g8 :
-  Set) (hs : (In s a)) (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap g5 a)
-  (And (IsMap g6 a) (And (IsMap g7 a) (IsMap g8 a)))))))))
+Schema has_values8 (a : Set) (s : Set) (g1 : Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (g7 : Set)
+  (g8 : Set) (hs : (In s a)) (h : (And (IsMap g1 a) (And (IsMap g2 a) (And (IsMap g3 a) (And (IsMap g4 a) (And (IsMap
+  g5 a) (And (IsMap g6 a) (And (IsMap g7 a) (IsMap g8 a)))))))))
   : (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
   (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (OPairIn s
   p g8))))))))))))))))))))))))
@@ -4662,43 +4664,43 @@ Schema definable_not8_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   (Ex (w. (Ex (s. (Ex (t. (Ex (p. (And (OPairIn x y g1) (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v
   g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And (OPairIn x t g7) (And (OPairIn x p g8) (Not (P y z u v w s t
   p)))))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both (left
-  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
-  (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
-  (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right
-  (right (right h)))))))))))))))) (v1. h_1124. (open h_1124 (v2. h_1123. (open h_1123 (v3. h_1122. (open h_1122 (v4.
-  h_1121. (open h_1121 (v5. h_1120. (open h_1120 (v6. h_1119. (open h_1119 (v7. h_1118. (open h_1118 (v8. hv. (mp
-  (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8)) (r0. (mp (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Not (P x y z u v w t p)))))))))))))))))))))))))) (Not (P v1 v2 v3 v4 v5 v6 v7 v8))) (r1. (both
-  (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))) (h_1099. (mp (right r1) (assume (P v1 v2 v3 v4
-  v5 v6 v7 v8) (h_1105. (mp h_1099 (mp (right r0) h_1105))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex
-  (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
-  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Not (P x y z u v w t
-  p)))))))))))))))))))))))))) (h_1108. (classical (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex
-  (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5)
-  (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))))
-  (assume (Not (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  := (all (s. (assume (In s a) (hs. (open (has_values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both
+  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
+  (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right
+  h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right
+  (right (right (right h)))))))))))))))) (v1. h_1124. (open h_1124 (v2. h_1123. (open h_1123 (v3. h_1122. (open
+  h_1122 (v4. h_1121. (open h_1121 (v5. h_1120. (open h_1120 (v6. h_1119. (open h_1119 (v7. h_1118. (open h_1118 (v8.
+  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
   (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
-  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))))) (n_1109. (mp (mp (left r1)
-  h_1108) (mp (left r0) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8))
+  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Not (P x y z u v w t p)))))))))))))))))))))))))) (Not (P v1 v2 v3 v4 v5 v6
+  v7 v8))) (r1. (both (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x
   g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6)
-  (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) n_1109))))))))))) (read8
-  (x. y. z. u. v. w. s. t. (Not (P x y z u v w s t))) a s g1 g2 g3 g4 g5 g6 g7 g8 v1 v2 v3 v4 v5 v6 v7 v8 (both (left
-  (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right
-  (right h))))) (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right
-  (right h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right
-  (right (right (right (right h))))))))))))))) hv)))) (read8 (x. y. z. u. v. w. s. t. (P x y z u v w s t)) a s g1 g2
-  g3 g4 g5 g6 g7 g8 v1 v2 v3 v4 v5 v6 v7 v8 (both (left (right h)) (both (left (right (right h))) (both (left (right
-  (right (right h)))) (both (left (right (right (right (right h))))) (both (left (right (right (right (right (right
-  h)))))) (both (left (right (right (right (right (right (right h))))))) (both (left (right (right (right (right
-  (right (right (right h)))))))) (right (right (right (right (right (right (right (right h)))))))))))))))
-  hv)))))))))))))))))))))) ;
+  (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))) (h_1099. (mp (right r1)
+  (assume (P v1 v2 v3 v4 v5 v6 v7 v8) (h_1105. (mp h_1099 (mp (right r0) h_1105))))))) (assume (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Not (P x
+  y z u v w t p)))))))))))))))))))))))))) (h_1108. (classical (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
+  (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
+  p)))))))))))))))))))))))))) (assume (Not (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And
+  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
+  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))))) (n_1109.
+  (mp (mp (left r1) h_1108) (mp (left r0) (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p.
+  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
+  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
+  n_1109))))))))))) (read8 (x. y. z. u. v. w. s. t. (Not (P x y z u v w s t))) a s g1 g2 g3 g4 g5 g6 g7 g8 v1 v2 v3
+  v4 v5 v6 v7 v8 (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both
+  (left (right (right (right (right h))))) (both (left (right (right (right (right (right h)))))) (both (left (right
+  (right (right (right (right (right h))))))) (both (left (right (right (right (right (right (right (right h))))))))
+  (right (right (right (right (right (right (right (right h))))))))))))))) hv)))) (read8 (x. y. z. u. v. w. s. t. (P
+  x y z u v w s t)) a s g1 g2 g3 g4 g5 g6 g7 g8 v1 v2 v3 v4 v5 v6 v7 v8 (both (left (right h)) (both (left (right
+  (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both (left
+  (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h))))))) (both
+  (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right (right
+  (right h))))))))))))))) hv)))))))))))))))))))))) ;
 Schema definable_not8 (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(s : Set)(t : Set) : prop) (hp :
   (Definable8 (x. y. z. u. v. w. s. t. (P x y z u v w s t))))
   : (Definable8 (x. y. z. u. v. w. s. t. (Not (P x y z u v w s t))))
@@ -4739,33 +4741,33 @@ Schema definable_and8_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   p)))))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (t. (Ex (p. (And (OPairIn x y g1)
   (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And
   (OPairIn x t g7) (And (OPairIn x p g8) (And (P y z u v w s t p) (Q y z u v w s t p)))))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both (left
-  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
-  (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
-  (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right
-  (right (right h)))))))))))))))) (v1. h_1570. (open h_1570 (v2. h_1569. (open h_1569 (v3. h_1568. (open h_1568 (v4.
-  h_1567. (open h_1567 (v5. h_1566. (open h_1566 (v6. h_1565. (open h_1565 (v7. h_1564. (open h_1564 (v8. hv. (mp
-  (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8)) (r0. (mp (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8)) (r1. (mp (assume (Iff (Ex
-  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (And (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (And (P v1 v2 v3 v4 v5 v6 v7
-  v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (And (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t.
-  (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
-  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (mp (right r2) (both (mp (left r0) (left
-  h_1528)) (mp (left r1) (right h_1528)))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
-  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (And (P x y z u v w t p) (Q x y z u v w t
-  p)))))))))))))))))))))))))) (h_1543. (both (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex
-  (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5)
-  (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
+  := (all (s. (assume (In s a) (hs. (open (has_values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both
+  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
+  (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right
+  h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right
+  (right (right (right h)))))))))))))))) (v1. h_1570. (open h_1570 (v2. h_1569. (open h_1569 (v3. h_1568. (open
+  h_1568 (v4. h_1567. (open h_1567 (v5. h_1566. (open h_1566 (v6. h_1565. (open h_1565 (v7. h_1564. (open h_1564 (v8.
+  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8))
+  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8))
+  (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (And (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (And
+  (P v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (And (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
+  g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
+  p))))))))))))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (mp (right r2) (both
+  (mp (left r0) (left h_1528)) (mp (left r1) (right h_1528)))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex
+  (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (And (P x y z u v w t p) (Q x y
+  z u v w t p)))))))))))))))))))))))))) (h_1543. (both (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex
+  (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s
+  v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
   (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
   y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
   (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))) (n_1544. (mp (assume (P v1 v2 v3 v4 v5 v6 v7 v8)
@@ -4847,46 +4849,46 @@ Schema definable_or8_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(
   p)))))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (t. (Ex (p. (And (OPairIn x y g1)
   (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And
   (OPairIn x t g7) (And (OPairIn x p g8) (Or (P y z u v w s t p) (Q y z u v w s t p)))))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both (left
-  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
-  (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
-  (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right
-  (right (right h)))))))))))))))) (v1. h_1579. (open h_1579 (v2. h_1578. (open h_1578 (v3. h_1577. (open h_1577 (v4.
-  h_1576. (open h_1576 (v5. h_1575. (open h_1575 (v6. h_1574. (open h_1574 (v7. h_1573. (open h_1573 (v8. hv. (mp
-  (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8)) (r0. (mp (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8)) (r1. (mp (assume (Iff (Ex
-  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Or (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (Or (P v1 v2 v3 v4 v5 v6 v7
-  v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t.
-  (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
-  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  := (all (s. (assume (In s a) (hs. (open (has_values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both
+  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
+  (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right
+  h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right
+  (right (right (right h)))))))))))))))) (v1. h_1579. (open h_1579 (v2. h_1578. (open h_1578 (v3. h_1577. (open
+  h_1577 (v4. h_1576. (open h_1576 (v5. h_1575. (open h_1575 (v6. h_1574. (open h_1574 (v7. h_1573. (open h_1573 (v8.
+  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8))
+  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8))
+  (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Or (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (Or (P
+  v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex
+  (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
+  (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
+  p))))))))))))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex (x. (Ex
+  (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8)
+  (Or (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u.
   (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
   g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Or (P x y z u v w t p)
-  (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t.
+  (Q x y z u v w t p))))))))))))))))))))))))))) (n_1529. (mp (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1538. (mp n_1529
+  (mp (right r2) (inr (P v1 v2 v3 v4 v5 v6 v7 v8) h_1538))))) (mp (left r1) (cases h_1528 (h_1547. (classical (Ex (x.
+  (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s
+  z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8)
+  (Q x y z u v w t p))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t.
   (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Or (P x y z u v w t p) (Q x y z u v w t
-  p))))))))))))))))))))))))))) (n_1529. (mp (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1538. (mp n_1529 (mp (right r2)
-  (inr (P v1 v2 v3 v4 v5 v6 v7 v8) h_1538))))) (mp (left r1) (cases h_1528 (h_1547. (classical (Ex (x. (Ex (y. (Ex
-  (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
-  (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u
-  v w t p))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
-  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (n_1549.
-  (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (h_1541. (mp (assume (P v1 v2 v3 v4 v5 v6 v7 v8)
-  (h_1535. (mp n_1529 (mp (right r2) (inl (Q v1 v2 v3 v4 v5 v6 v7 v8) h_1535))))) (mp (left r0) h_1541))))
-  h_1547))))) (h_1548. h_1548))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And
-  (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
-  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Or (P x y z u v w t p) (Q x y z u v w t
+  g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))))
+  (n_1549. (mp (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (h_1541. (mp (assume (P v1 v2 v3
+  v4 v5 v6 v7 v8) (h_1535. (mp n_1529 (mp (right r2) (inl (Q v1 v2 v3 v4 v5 v6 v7 v8) h_1535))))) (mp (left r0)
+  h_1541)))) h_1547))))) (h_1548. h_1548))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex
+  (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5)
+  (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Or (P x y z u v w t p) (Q x y z u v w t
   p)))))))))))))))))))))))))) (h_1552. (classical (Or (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p.
   (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (Ex (x.
@@ -4981,40 +4983,40 @@ Schema definable_imp8_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   p)))))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (t. (Ex (p. (And (OPairIn x y g1)
   (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And
   (OPairIn x t g7) (And (OPairIn x p g8) (Implies (P y z u v w s t p) (Q y z u v w s t p)))))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both (left
-  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
-  (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
-  (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right
-  (right (right h)))))))))))))))) (v1. h_1568. (open h_1568 (v2. h_1567. (open h_1567 (v3. h_1566. (open h_1566 (v4.
-  h_1565. (open h_1565 (v5. h_1564. (open h_1564 (v6. h_1563. (open h_1563 (v7. h_1562. (open h_1562 (v8. hv. (mp
-  (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8)) (r0. (mp (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8)) (r1. (mp (assume (Iff (Ex
+  := (all (s. (assume (In s a) (hs. (open (has_values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both
+  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
+  (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right
+  h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right
+  (right (right (right h)))))))))))))))) (v1. h_1568. (open h_1568 (v2. h_1567. (open h_1567 (v3. h_1566. (open
+  h_1566 (v4. h_1565. (open h_1565 (v5. h_1564. (open h_1564 (v6. h_1563. (open h_1563 (v7. h_1562. (open h_1562 (v8.
+  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8))
+  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8))
+  (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Implies (P x y z u v w t p) (Q x y z u v w t p))))))))))))))))))))))))))
+  (Implies (P v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Implies (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u
+  v w t p))))))))))))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x
+  g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6)
+  (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex
   (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
   (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Implies (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (Implies (P v1 v2 v3 v4
-  v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Implies (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex
-  (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
-  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
-  p))))))))))))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1)
-  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
-  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex (x. (Ex
+  (OPairIn s p g8) (Implies (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex
   (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
   g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8)
-  (Implies (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex
-  (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
-  s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Implies (P x y z u
-  v w t p) (Q x y z u v w t p))))))))))))))))))))))))))) (n_1529. (mp (assume (Implies (P v1 v2 v3 v4 v5 v6 v7 v8) (Q
-  v1 v2 v3 v4 v5 v6 v7 v8)) (h_1535. (mp n_1529 (mp (right r2) h_1535)))) (assume (P v1 v2 v3 v4 v5 v6 v7 v8)
-  (h_1538. (mp (left r1) (mp h_1528 (mp (right r0) h_1538))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v.
-  (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Implies (P x y z u v w t
-  p) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1548. (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
-  (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
-  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
+  (Implies (P x y z u v w t p) (Q x y z u v w t p))))))))))))))))))))))))))) (n_1529. (mp (assume (Implies (P v1 v2
+  v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8)) (h_1535. (mp n_1529 (mp (right r2) h_1535)))) (assume (P v1 v2 v3
+  v4 v5 v6 v7 v8) (h_1538. (mp (left r1) (mp h_1528 (mp (right r0) h_1538))))))))))) (assume (Ex (x. (Ex (y. (Ex (z.
+  (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Implies
+  (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1548. (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
+  g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
   p))))))))))))))))))))))))) (h_1549. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (assume
@@ -5092,50 +5094,50 @@ Schema definable_iff8_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)
   p)))))))))))))))))))))))))) (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (t. (Ex (p. (And (OPairIn x y g1)
   (And (OPairIn x z g2) (And (OPairIn x u g3) (And (OPairIn x v g4) (And (OPairIn x w g5) (And (OPairIn x s g6) (And
   (OPairIn x t g7) (And (OPairIn x p g8) (Iff (P y z u v w s t p) (Q y z u v w s t p)))))))))))))))))))))))))))))
-  := (all (s. (assume (In s a) (hs. (open (values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both (left
-  (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h))))) (both
-  (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right h)))))))
-  (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right (right
-  (right (right h)))))))))))))))) (v1. h_1701. (open h_1701 (v2. h_1700. (open h_1700 (v3. h_1699. (open h_1699 (v4.
-  h_1698. (open h_1698 (v5. h_1697. (open h_1697 (v6. h_1696. (open h_1696 (v7. h_1695. (open h_1695 (v8. hv. (mp
-  (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s
-  y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8)) (r0. (mp (assume
-  (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2)
-  (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8)) (r1. (mp (assume (Iff (Ex
-  (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Iff (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (Iff (P v1 v2 v3 v4 v5 v6 v7
-  v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t.
-  (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v
-  g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
-  (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And
-  (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And
-  (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  := (all (s. (assume (In s a) (hs. (open (has_values8 a s g1 g2 g3 g4 g5 g6 g7 g8 hs (both (left (right h)) (both
+  (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right (right h)))))
+  (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right (right (right
+  h))))))) (both (left (right (right (right (right (right (right (right h)))))))) (right (right (right (right (right
+  (right (right (right h)))))))))))))))) (v1. h_1701. (open h_1701 (v2. h_1700. (open h_1700 (v3. h_1699. (open
+  h_1699 (v4. h_1698. (open h_1698 (v5. h_1697. (open h_1697 (v6. h_1696. (open h_1696 (v7. h_1695. (open h_1695 (v8.
+  hv. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 v7 v8))
+  (r0. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (Q v1 v2 v3 v4 v5 v6 v7 v8))
+  (r1. (mp (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Iff (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (Iff
+  (P v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))) (r2. (both (assume (Iff (Ex (x. (Ex (y. (Ex (z. (Ex (u.
+  (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
+  g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t
+  p))))))))))))))))))))))))) (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1)
+  (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p)))))))))))))))))))))))))) (h_1528. (classical (Ex (x. (Ex
+  (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z
+  g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8)
+  (Iff (P x y z u v w t p) (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u.
   (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
   g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Iff (P x y z u v w t
-  p) (Q x y z u v w t p)))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex
+  p) (Q x y z u v w t p))))))))))))))))))))))))))) (n_1529. (mp (assume (Iff (P v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3
+  v4 v5 v6 v7 v8)) (h_1535. (mp n_1529 (mp (right r2) h_1535)))) (both (assume (P v1 v2 v3 v4 v5 v6 v7 v8) (h_1648.
+  (mp (left r1) (mp (left h_1528) (mp (right r0) h_1648))))) (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1658. (mp (left
+  r0) (mp (right h_1528) (mp (right r1) h_1658)))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w.
+  (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And
+  (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Iff (P x y z u v w t p) (Q x y
+  z u v w t p)))))))))))))))))))))))))) (h_1668. (both (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex
   (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s
-  v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Iff (P x y z u v w t p) (Q x y z u v w t
-  p))))))))))))))))))))))))))) (n_1529. (mp (assume (Iff (P v1 v2 v3 v4 v5 v6 v7 v8) (Q v1 v2 v3 v4 v5 v6 v7 v8))
-  (h_1535. (mp n_1529 (mp (right r2) h_1535)))) (both (assume (P v1 v2 v3 v4 v5 v6 v7 v8) (h_1648. (mp (left r1) (mp
-  (left h_1528) (mp (right r0) h_1648))))) (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1658. (mp (left r0) (mp (right
-  h_1528) (mp (right r1) h_1658)))))))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
-  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Iff (P x y z u v w t p) (Q x y z u v w t
-  p)))))))))))))))))))))))))) (h_1668. (both (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p.
-  (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
-  (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (h_1669.
-  (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y
-  g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7)
-  (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex
-  (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4)
-  (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t
-  p)))))))))))))))))))))))))) (n_1670. (mp (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1679. (mp n_1670 (mp (right r1)
-  h_1679)))) (mp (left (mp (left r2) h_1668)) (mp (left r0) h_1669)))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex (u.
-  (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u
-  g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t
+  v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p)))))))))))))))))))))))))
+  (h_1669. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And
+  (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And
+  (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t p))))))))))))))))))))))))) (assume (Not (Ex (x. (Ex (y. (Ex
+  (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And
+  (OPairIn s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u
+  v w t p)))))))))))))))))))))))))) (n_1670. (mp (assume (Q v1 v2 v3 v4 v5 v6 v7 v8) (h_1679. (mp n_1670 (mp (right
+  r1) h_1679)))) (mp (left (mp (left r2) h_1668)) (mp (left r0) h_1669)))))))) (assume (Ex (x. (Ex (y. (Ex (z. (Ex
+  (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn
+  s u g4) (And (OPairIn s v g5) (And (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (Q x y z u v w t
   p))))))))))))))))))))))))) (h_1682. (classical (Ex (x. (Ex (y. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (t. (Ex (p. (And
   (OPairIn s x g1) (And (OPairIn s y g2) (And (OPairIn s z g3) (And (OPairIn s u g4) (And (OPairIn s v g5) (And
   (OPairIn s w g6) (And (OPairIn s t g7) (And (OPairIn s p g8) (P x y z u v w t p))))))))))))))))))))))))) (assume
@@ -5419,12 +5421,12 @@ Schema definable_ex1_m (P(x : Set)(y : Set) : prop) (a : Set) (g1 : Set) (hp : (
   (open (mp (left (at (right (right hb)) t)) ht) (c_177. h_178. (open h_178 (c_180. h_181. (mp (assume (In c_177 a)
   (h_187. (mp n_95 (some (x. (Ex (y. (And (isOPair t x y) (In x a))))) c_177 (some (x. (And (isOPair t c_177 x) (In
   c_177 a))) c_180 (both (left h_181) h_187)))))) (left (right h_181)))))))))) (s. h_497. (open h_497 (y. hs. (open
-  (values1 a s g1 (right hs) (right h)) (v1. hv. (mp (assume (And (OPairIn t v1 f1) (OPairIn t y l)) (w. (mp (assume
-  (Iff (Ex (x. (Ex (z. (And (OPairIn t x f1) (And (OPairIn t z l) (P x z))))))) (P v1 y)) (r1. (definable_ex1_rest
-  (x. y. (P x y)) a g1 f1 l t s y v1 h hs hv r1))) (read2 (x. y. (P x y)) c t f1 l v1 y (both (left n1) (left n))
-  w)))) (both (mp (right (mp (at (at (at (at (right n1) t) s) y) v1) (both (left hs) ht))) hv) (mp (right (mp (at (at
-  (at (at (right n) t) s) y) y) (both (left hs) ht))) (refl y))))))))))))))))) (mp (at (at (at hp c) f1) l) (both
-  (left (right hb)) (both (left n1) (left n))))))))))))))) ;
+  (has_values1 a s g1 (right hs) (right h)) (v1. hv. (mp (assume (And (OPairIn t v1 f1) (OPairIn t y l)) (w. (mp
+  (assume (Iff (Ex (x. (Ex (z. (And (OPairIn t x f1) (And (OPairIn t z l) (P x z))))))) (P v1 y)) (r1.
+  (definable_ex1_rest (x. y. (P x y)) a g1 f1 l t s y v1 h hs hv r1))) (read2 (x. y. (P x y)) c t f1 l v1 y (both
+  (left n1) (left n)) w)))) (both (mp (right (mp (at (at (at (at (right n1) t) s) y) v1) (both (left hs) ht))) hv)
+  (mp (right (mp (at (at (at (at (right n) t) s) y) y) (both (left hs) ht))) (refl y))))))))))))))))) (mp (at (at (at
+  hp c) f1) l) (both (left (right hb)) (both (left n1) (left n))))))))))))))) ;
 Schema definable_ex1 (P(x : Set)(y : Set) : prop) (hp : (Definable2 (x. y. (P x y))))
   : (Definable1 (x. (Ex (y. (And (IsConstructible y) (P x y))))))
   := (all (a. (all (g1. (assume (And (IsConstructible a) (IsMap g1 a)) (h. (mp (assume (All (x. (All (y. (Implies
@@ -5521,7 +5523,7 @@ Schema definable_ex2_rest' (P(x : Set)(y : Set)(z : Set) : prop) (a : Set) (g1 :
   x a))))))) (n_162. (open (mp (left (at (right (right hb)) t)) ht) (c_244. h_245. (open h_245 (c_247. h_248. (mp
   (assume (In c_244 a) (h_254. (mp n_162 (some (x. (Ex (y. (And (isOPair t x y) (In x a))))) c_244 (some (x. (And
   (isOPair t c_244 x) (In c_244 a))) c_247 (both (left h_248) h_254)))))) (left (right h_248)))))))))) (s. h_773.
-  (open h_773 (y. hs. (open (values2 a s g1 g2 (right hs) (both (left (right h)) (right (right h)))) (v1. h_772.
+  (open h_773 (y. hs. (open (has_values2 a s g1 g2 (right hs) (both (left (right h)) (right (right h)))) (v1. h_772.
   (open h_772 (v2. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (OPairIn t y l))) (w. (mp (assume
   (Iff (Ex (x. (Ex (z. (Ex (u. (And (OPairIn t x f1) (And (OPairIn t z f2) (And (OPairIn t u l) (P x z u)))))))))) (P
   v1 v2 y)) (r1. (definable_ex2_rest (x. y. z. (P x y z)) a g1 g2 f1 f2 l t s y v1 v2 h hs hv r1))) (read3 (x. y. z.
@@ -5652,12 +5654,12 @@ Schema definable_ex3_e (P(x : Set)(y : Set)(z : Set)(u : Set) : prop) (a : Set) 
   (Ex (x. (Ex (y. (And (isOPair t x y) (In x a))))))) (n_247. (open (mp (left (at (right (right hb)) t)) ht) (c_329.
   h_330. (open h_330 (c_332. h_333. (mp (assume (In c_329 a) (h_339. (mp n_247 (some (x. (Ex (y. (And (isOPair t x y)
   (In x a))))) c_329 (some (x. (And (isOPair t c_329 x) (In c_329 a))) c_332 (both (left h_333) h_339)))))) (left
-  (right h_333)))))))))) (s. h_1113. (open h_1113 (y. hs. (open (values3 a s g1 g2 g3 (right hs) (both (left (right
-  h)) (both (left (right (right h))) (right (right (right h)))))) (v1. h_1112. (open h_1112 (v2. h_1111. (open h_1111
-  (v3. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And (OPairIn t v3 f3) (OPairIn t y l)))) (w.
-  (mp (assume (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn t x f1) (And (OPairIn t z f2) (And (OPairIn t u f3)
-  (And (OPairIn t v l) (P x z u v))))))))))))) (P v1 v2 v3 y)) (r1. (definable_ex3_rest (x. y. z. u. (P x y z u)) a
-  g1 g2 g3 f1 f2 f3 l t s y v1 v2 v3 h hs hv r1))) (read4 (x. y. z. u. (P x y z u)) c t f1 f2 f3 l v1 v2 v3 y (both
+  (right h_333)))))))))) (s. h_1113. (open h_1113 (y. hs. (open (has_values3 a s g1 g2 g3 (right hs) (both (left
+  (right h)) (both (left (right (right h))) (right (right (right h)))))) (v1. h_1112. (open h_1112 (v2. h_1111. (open
+  h_1111 (v3. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And (OPairIn t v3 f3) (OPairIn t y l))))
+  (w. (mp (assume (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (And (OPairIn t x f1) (And (OPairIn t z f2) (And (OPairIn t u
+  f3) (And (OPairIn t v l) (P x z u v))))))))))))) (P v1 v2 v3 y)) (r1. (definable_ex3_rest (x. y. z. u. (P x y z u))
+  a g1 g2 g3 f1 f2 f3 l t s y v1 v2 v3 h hs hv r1))) (read4 (x. y. z. u. (P x y z u)) c t f1 f2 f3 l v1 v2 v3 y (both
   (left n1) (both (left n2) (both (left n3) (left n)))) w)))) (both (mp (right (mp (at (at (at (at (right n1) t) s)
   y) v1) (both (left hs) ht))) (left hv)) (both (mp (right (mp (at (at (at (at (right n2) t) s) y) v2) (both (left
   hs) ht))) (left (right hv))) (both (mp (right (mp (at (at (at (at (right n3) t) s) y) v3) (both (left hs) ht)))
@@ -5835,7 +5837,7 @@ Schema definable_ex4_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set) : prop) (
   (Ex (x. (Ex (y. (And (isOPair t x y) (In x a))))))) (n_350. (open (mp (left (at (right (right hb)) t)) ht) (c_432.
   h_433. (open h_433 (c_435. h_436. (mp (assume (In c_432 a) (h_442. (mp n_350 (some (x. (Ex (y. (And (isOPair t x y)
   (In x a))))) c_432 (some (x. (And (isOPair t c_432 x) (In c_432 a))) c_435 (both (left h_436) h_442)))))) (left
-  (right h_436)))))))))) (s. h_1510. (open h_1510 (y. hs. (open (values4 a s g1 g2 g3 g4 (right hs) (both (left
+  (right h_436)))))))))) (s. h_1510. (open h_1510 (y. hs. (open (has_values4 a s g1 g2 g3 g4 (right hs) (both (left
   (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (right (right (right (right
   h)))))))) (v1. h_1509. (open h_1509 (v2. h_1508. (open h_1508 (v3. h_1507. (open h_1507 (v4. hv. (mp (assume (And
   (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And (OPairIn t v3 f3) (And (OPairIn t v4 f4) (OPairIn t y l))))) (w. (mp
@@ -6056,22 +6058,22 @@ Schema definable_ex5_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set) 
   (Ex (x. (Ex (y. (And (isOPair t x y) (In x a))))))) (n_471. (open (mp (left (at (right (right hb)) t)) ht) (c_553.
   h_554. (open h_554 (c_556. h_557. (mp (assume (In c_553 a) (h_563. (mp n_471 (some (x. (Ex (y. (And (isOPair t x y)
   (In x a))))) c_553 (some (x. (And (isOPair t c_553 x) (In c_553 a))) c_556 (both (left h_557) h_563)))))) (left
-  (right h_557)))))))))) (s. h_1955. (open h_1955 (y. hs. (open (values5 a s g1 g2 g3 g4 g5 (right hs) (both (left
-  (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right
-  (right h))))) (right (right (right (right (right h)))))))))) (v1. h_1954. (open h_1954 (v2. h_1953. (open h_1953
-  (v3. h_1952. (open h_1952 (v4. h_1951. (open h_1951 (v5. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2
-  f2) (And (OPairIn t v3 f3) (And (OPairIn t v4 f4) (And (OPairIn t v5 f5) (OPairIn t y l)))))) (w. (mp (assume (Iff
-  (Ex (x. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn t x f1) (And (OPairIn t z f2) (And (OPairIn t u f3)
-  (And (OPairIn t v f4) (And (OPairIn t w f5) (And (OPairIn t s l) (P x z u v w s))))))))))))))))))) (P v1 v2 v3 v4
-  v5 y)) (r1. (definable_ex5_rest (x. y. z. u. v. w. (P x y z u v w)) a g1 g2 g3 g4 g5 f1 f2 f3 f4 f5 l t s y v1 v2
-  v3 v4 v5 h hs hv r1))) (read6 (x. y. z. u. v. w. (P x y z u v w)) c t f1 f2 f3 f4 f5 l v1 v2 v3 v4 v5 y (both (left
-  n1) (both (left n2) (both (left n3) (both (left n4) (both (left n5) (left n)))))) w)))) (both (mp (right (mp (at
-  (at (at (at (right n1) t) s) y) v1) (both (left hs) ht))) (left hv)) (both (mp (right (mp (at (at (at (at (right
-  n2) t) s) y) v2) (both (left hs) ht))) (left (right hv))) (both (mp (right (mp (at (at (at (at (right n3) t) s) y)
-  v3) (both (left hs) ht))) (left (right (right hv)))) (both (mp (right (mp (at (at (at (at (right n4) t) s) y) v4)
-  (both (left hs) ht))) (left (right (right (right hv))))) (both (mp (right (mp (at (at (at (at (right n5) t) s) y)
-  v5) (both (left hs) ht))) (right (right (right (right hv))))) (mp (right (mp (at (at (at (at (right n) t) s) y) y)
-  (both (left hs) ht))) (refl y)))))))))))))))))))))))))) ;
+  (right h_557)))))))))) (s. h_1955. (open h_1955 (y. hs. (open (has_values5 a s g1 g2 g3 g4 g5 (right hs) (both
+  (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right
+  (right (right h))))) (right (right (right (right (right h)))))))))) (v1. h_1954. (open h_1954 (v2. h_1953. (open
+  h_1953 (v3. h_1952. (open h_1952 (v4. h_1951. (open h_1951 (v5. hv. (mp (assume (And (OPairIn t v1 f1) (And
+  (OPairIn t v2 f2) (And (OPairIn t v3 f3) (And (OPairIn t v4 f4) (And (OPairIn t v5 f5) (OPairIn t y l)))))) (w. (mp
+  (assume (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (And (OPairIn t x f1) (And (OPairIn t z f2) (And
+  (OPairIn t u f3) (And (OPairIn t v f4) (And (OPairIn t w f5) (And (OPairIn t s l) (P x z u v w s)))))))))))))))))))
+  (P v1 v2 v3 v4 v5 y)) (r1. (definable_ex5_rest (x. y. z. u. v. w. (P x y z u v w)) a g1 g2 g3 g4 g5 f1 f2 f3 f4 f5
+  l t s y v1 v2 v3 v4 v5 h hs hv r1))) (read6 (x. y. z. u. v. w. (P x y z u v w)) c t f1 f2 f3 f4 f5 l v1 v2 v3 v4 v5
+  y (both (left n1) (both (left n2) (both (left n3) (both (left n4) (both (left n5) (left n)))))) w)))) (both (mp
+  (right (mp (at (at (at (at (right n1) t) s) y) v1) (both (left hs) ht))) (left hv)) (both (mp (right (mp (at (at
+  (at (at (right n2) t) s) y) v2) (both (left hs) ht))) (left (right hv))) (both (mp (right (mp (at (at (at (at
+  (right n3) t) s) y) v3) (both (left hs) ht))) (left (right (right hv)))) (both (mp (right (mp (at (at (at (at
+  (right n4) t) s) y) v4) (both (left hs) ht))) (left (right (right (right hv))))) (both (mp (right (mp (at (at (at
+  (at (right n5) t) s) y) v5) (both (left hs) ht))) (right (right (right (right hv))))) (mp (right (mp (at (at (at
+  (at (right n) t) s) y) y) (both (left hs) ht))) (refl y)))))))))))))))))))))))))) ;
 Schema definable_ex5_rest' (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set) : prop) (a : Set) (g1 : Set) (g2
   : Set) (g3 : Set) (g4 : Set) (g5 : Set) (b : Set) (c : Set) (f1 : Set) (f2 : Set) (f3 : Set) (f4 : Set) (hp :
   (Definable6 (x. y. z. u. v. w. (P x y z u v w)))) (h : (And (IsConstructible a) (And (IsMap g1 a) (And (IsMap g2 a)
@@ -6313,25 +6315,25 @@ Schema definable_ex6_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(
   (Ex (x. (Ex (y. (And (isOPair t x y) (In x a))))))) (n_610. (open (mp (left (at (right (right hb)) t)) ht) (c_692.
   h_693. (open h_693 (c_695. h_696. (mp (assume (In c_692 a) (h_702. (mp n_610 (some (x. (Ex (y. (And (isOPair t x y)
   (In x a))))) c_692 (some (x. (And (isOPair t c_692 x) (In c_692 a))) c_695 (both (left h_696) h_702)))))) (left
-  (right h_696)))))))))) (s. h_2337. (open h_2337 (y. hs. (open (values6 a s g1 g2 g3 g4 g5 g6 (right hs) (both (left
-  (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right (right
-  (right h))))) (both (left (right (right (right (right (right h)))))) (right (right (right (right (right (right
-  h)))))))))))) (v1. h_2336. (open h_2336 (v2. h_2335. (open h_2335 (v3. h_2334. (open h_2334 (v4. h_2333. (open
-  h_2333 (v5. h_2332. (open h_2332 (v6. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And (OPairIn t
-  v3 f3) (And (OPairIn t v4 f4) (And (OPairIn t v5 f5) (And (OPairIn t v6 f6) (OPairIn t y l))))))) (w. (mp (assume
-  (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (p. (And (OPairIn t x f1) (And (OPairIn t z f2) (And
-  (OPairIn t u f3) (And (OPairIn t v f4) (And (OPairIn t w f5) (And (OPairIn t s f6) (And (OPairIn t p l) (P x z u v
-  w s p)))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 y)) (r1. (definable_ex6_rest (x. y. z. u. v. w. s. (P x y z u v w
-  s)) a g1 g2 g3 g4 g5 g6 f1 f2 f3 f4 f5 f6 l t s y v1 v2 v3 v4 v5 v6 h hs hv r1))) (read7 (x. y. z. u. v. w. s. (P x
-  y z u v w s)) c t f1 f2 f3 f4 f5 f6 l v1 v2 v3 v4 v5 v6 y (both (left n1) (both (left n2) (both (left n3) (both
-  (left n4) (both (left n5) (both (left n6) (left n))))))) w)))) (both (mp (right (mp (at (at (at (at (right n1) t)
-  s) y) v1) (both (left hs) ht))) (left hv)) (both (mp (right (mp (at (at (at (at (right n2) t) s) y) v2) (both (left
-  hs) ht))) (left (right hv))) (both (mp (right (mp (at (at (at (at (right n3) t) s) y) v3) (both (left hs) ht)))
-  (left (right (right hv)))) (both (mp (right (mp (at (at (at (at (right n4) t) s) y) v4) (both (left hs) ht))) (left
-  (right (right (right hv))))) (both (mp (right (mp (at (at (at (at (right n5) t) s) y) v5) (both (left hs) ht)))
-  (left (right (right (right (right hv)))))) (both (mp (right (mp (at (at (at (at (right n6) t) s) y) v6) (both (left
-  hs) ht))) (right (right (right (right (right hv)))))) (mp (right (mp (at (at (at (at (right n) t) s) y) y) (both
-  (left hs) ht))) (refl y))))))))))))))))))))))))))))) ;
+  (right h_696)))))))))) (s. h_2337. (open h_2337 (y. hs. (open (has_values6 a s g1 g2 g3 g4 g5 g6 (right hs) (both
+  (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right
+  (right (right h))))) (both (left (right (right (right (right (right h)))))) (right (right (right (right (right
+  (right h)))))))))))) (v1. h_2336. (open h_2336 (v2. h_2335. (open h_2335 (v3. h_2334. (open h_2334 (v4. h_2333.
+  (open h_2333 (v5. h_2332. (open h_2332 (v6. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And
+  (OPairIn t v3 f3) (And (OPairIn t v4 f4) (And (OPairIn t v5 f5) (And (OPairIn t v6 f6) (OPairIn t y l))))))) (w.
+  (mp (assume (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (p. (And (OPairIn t x f1) (And (OPairIn t z
+  f2) (And (OPairIn t u f3) (And (OPairIn t v f4) (And (OPairIn t w f5) (And (OPairIn t s f6) (And (OPairIn t p l) (P
+  x z u v w s p)))))))))))))))))))))) (P v1 v2 v3 v4 v5 v6 y)) (r1. (definable_ex6_rest (x. y. z. u. v. w. s. (P x y
+  z u v w s)) a g1 g2 g3 g4 g5 g6 f1 f2 f3 f4 f5 f6 l t s y v1 v2 v3 v4 v5 v6 h hs hv r1))) (read7 (x. y. z. u. v. w.
+  s. (P x y z u v w s)) c t f1 f2 f3 f4 f5 f6 l v1 v2 v3 v4 v5 v6 y (both (left n1) (both (left n2) (both (left n3)
+  (both (left n4) (both (left n5) (both (left n6) (left n))))))) w)))) (both (mp (right (mp (at (at (at (at (right
+  n1) t) s) y) v1) (both (left hs) ht))) (left hv)) (both (mp (right (mp (at (at (at (at (right n2) t) s) y) v2)
+  (both (left hs) ht))) (left (right hv))) (both (mp (right (mp (at (at (at (at (right n3) t) s) y) v3) (both (left
+  hs) ht))) (left (right (right hv)))) (both (mp (right (mp (at (at (at (at (right n4) t) s) y) v4) (both (left hs)
+  ht))) (left (right (right (right hv))))) (both (mp (right (mp (at (at (at (at (right n5) t) s) y) v5) (both (left
+  hs) ht))) (left (right (right (right (right hv)))))) (both (mp (right (mp (at (at (at (at (right n6) t) s) y) v6)
+  (both (left hs) ht))) (right (right (right (right (right hv)))))) (mp (right (mp (at (at (at (at (right n) t) s) y)
+  y) (both (left hs) ht))) (refl y))))))))))))))))))))))))))))) ;
 Schema definable_ex6_rest' (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(s : Set) : prop) (a : Set) (g1 :
   Set) (g2 : Set) (g3 : Set) (g4 : Set) (g5 : Set) (g6 : Set) (b : Set) (c : Set) (f1 : Set) (f2 : Set) (f3 : Set)
   (f4 : Set) (f5 : Set) (f6 : Set) (l : Set) (h : (And (IsConstructible a) (And (IsMap g1 a) (And (IsMap g2 a) (And
@@ -6666,11 +6668,11 @@ Schema definable_ex7_e (P(x : Set)(y : Set)(z : Set)(u : Set)(v : Set)(w : Set)(
   (Ex (x. (Ex (y. (And (isOPair t x y) (In x a))))))) (n_767. (open (mp (left (at (right (right hb)) t)) ht) (c_849.
   h_850. (open h_850 (c_852. h_853. (mp (assume (In c_849 a) (h_859. (mp n_767 (some (x. (Ex (y. (And (isOPair t x y)
   (In x a))))) c_849 (some (x. (And (isOPair t c_849 x) (In c_849 a))) c_852 (both (left h_853) h_859)))))) (left
-  (right h_853)))))))))) (s. h_3032. (open h_3032 (y. hs. (open (values7 a s g1 g2 g3 g4 g5 g6 g7 (right hs) (both
-  (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right (right
-  (right (right h))))) (both (left (right (right (right (right (right h)))))) (both (left (right (right (right (right
-  (right (right h))))))) (right (right (right (right (right (right (right h)))))))))))))) (v1. h_3031. (open h_3031
-  (v2. h_3030. (open h_3030 (v3. h_3029. (open h_3029 (v4. h_3028. (open h_3028 (v5. h_3027. (open h_3027 (v6.
+  (right h_853)))))))))) (s. h_3032. (open h_3032 (y. hs. (open (has_values7 a s g1 g2 g3 g4 g5 g6 g7 (right hs)
+  (both (left (right h)) (both (left (right (right h))) (both (left (right (right (right h)))) (both (left (right
+  (right (right (right h))))) (both (left (right (right (right (right (right h)))))) (both (left (right (right (right
+  (right (right (right h))))))) (right (right (right (right (right (right (right h)))))))))))))) (v1. h_3031. (open
+  h_3031 (v2. h_3030. (open h_3030 (v3. h_3029. (open h_3029 (v4. h_3028. (open h_3028 (v5. h_3027. (open h_3027 (v6.
   h_3026. (open h_3026 (v7. hv. (mp (assume (And (OPairIn t v1 f1) (And (OPairIn t v2 f2) (And (OPairIn t v3 f3) (And
   (OPairIn t v4 f4) (And (OPairIn t v5 f5) (And (OPairIn t v6 f6) (And (OPairIn t v7 f7) (OPairIn t y l)))))))) (w.
   (mp (assume (Iff (Ex (x. (Ex (z. (Ex (u. (Ex (v. (Ex (w. (Ex (s. (Ex (p. (Ex (q. (And (OPairIn t x f1) (And

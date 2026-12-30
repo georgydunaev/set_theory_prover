@@ -1373,12 +1373,12 @@ def definability_text(n):
         out.append(f"\n# ==== {k} variable{'s' if k > 1 else ''} ====\n\ndef Definable{k}(P/{k}) := ∀a {gs}. IsConstructible(a) ∧ {maps} →"
                    f" IsSeparable([s. {env(px)}], a)\n")
         read = " ∧ ".join(f"OPairIn(s, {b}, {a})" for a, b in zip(g, v))
-        lemma(f"values{k}", [], ["a", "s"] + g, ["hs: s ∈ a", f"h: {maps}"], f"∃{vs}. {read}", "by IsMap")
+        lemma(f"has_values{k}", [], ["a", "s"] + g, ["hs: s ∈ a", f"h: {maps}"], f"∃{vs}. {read}", "by IsMap")
         same = " ∧ ".join(f"(∀x. OPairIn(s, x, {a}) → x = {b})" for a, b in zip(g, v))
         lemma(f"read{k}", [f"P/{k}"], ["a", "s"] + g + v, [f"h: {maps}", f"hr: {read}"], f"({env(px)}) ↔ P({', '.join(v)})",
               f"have u: {same} by only h hr IsMap\n  by only u hr")
         start = f"take a {gs} assume h"
-        at = f"take s assume hs obtain {vs} hv: {read} by use values{k}(a, s, {", ".join(g)}) only hs h"
+        at = f"take s assume hs obtain {vs} hv: {read} by use has_values{k}(a, s, {", ".join(g)}) only hs h"
 
         def convert(old, new, reads):
             facts = " ".join(f"have r{i}: ({env(b)}) ↔ {at_v} by use read{k}[{xs}. {b}](a, s, {", ".join(g + v)}) only h hv" for i, (b, at_v) in enumerate(reads))
@@ -1434,7 +1434,7 @@ def definability_text(n):
                  f"      have h1: IsSeparable([t. {outer}], c) by use hp(c, {', '.join(f + ['l'])}) only hb {ns} n\n"
                  f"      have e: ∀t∈c. ({outer}) ↔ ({middle})\n"
                  f"        {{ take t assume ht\n          obtain s y hs: isOPair(t, s, y) ∧ s ∈ a by only ht hb isProduct\n"
-                 f"          obtain {vs} hv: {read} by use values{k}(a, s, {', '.join(g)}) only hs h\n"
+                 f"          obtain {vs} hv: {read} by use has_values{k}(a, s, {', '.join(g)}) only hs h\n"
                  f"          have w: {' ∧ '.join(f'OPairIn(t, {b}, {a})' for a, b in zip(f + ['l'], v + ['y']))} by only hv hs ht {ns} n\n"
                  f"          have r1: ({outer}) ↔ {at_v} by use read{k + 1}[P](c, t, {', '.join(f + ['l'] + v + ['y'])}) only w {ns} n\n"
                  f"          have r2: ({inner.replace(y, 'y')}) ↔ {at_v} by use read{k}[{xs}. {qx.replace(y, 'y')}](a, s, {', '.join(g + v)}) only h hv\n"
@@ -1533,7 +1533,7 @@ class Definability:
             at = f"P({', '.join(vs[i - 1] for i in places)})"
             text = (f"lemma {name} (P/{j}) hp: Definable{j}(P) |- Definable{k}([{' '.join(xs)}. {chosen}])\n"
                     f"  take a {' '.join(gs)} assume h\n  have h1: IsSeparable([s. {small}], a) by use hp(a, {', '.join(gs[i - 1] for i in places)}) only h\n"
-                    f"  have e: ∀s∈a. ({small}) ↔ ({large})\n    {{ take s assume hs obtain {' '.join(vs)} hv: {read} by use values{k}(a, s, {', '.join(gs)}) only hs h\n"
+                    f"  have e: ∀s∈a. ({small}) ↔ ({large})\n    {{ take s assume hs obtain {' '.join(vs)} hv: {read} by use has_values{k}(a, s, {', '.join(gs)}) only hs h\n"
                     f"      have r1: ({small}) ↔ {at} by use read{j}[P](a, s, {', '.join([gs[i - 1] for i in places] + [vs[i - 1] for i in places])}) only h hv\n"
                     f"      have r2: ({large}) ↔ {at} by use read{k}[{' '.join(xs)}. {chosen}](a, s, {', '.join(gs + vs)}) only h hv\n      by prop only r1 r2 }}\n"
                     f"  by only h1 e separable_same[s. {small}][s. {large}]\n")

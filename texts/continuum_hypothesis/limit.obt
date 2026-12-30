@@ -162,8 +162,8 @@ Schema limit_inductive_rest (u : Set) (x : Set) (e : Set) (r : (IsRich (x. (In x
   : (isInductive u)
   := (mp (assume (AllIn u (x. (ExIn u (y. (isSucc y x))))) (k2. (both (some (x. (And (In x u) (isEmpty x))) e (both
   k1 he)) k2))) (all (a_27. (assume (In a_27 u) (h_28. (classical (ExIn u (x. (isSucc x a_27))) (assume (Not (ExIn u
-  (x. (isSucc x a_27)))) (n_29. (open (succ_is a_27) (c_40. h_41. (mp n_29 (some (x. (And (In x u) (isSucc x a_27)))
-  c_40 (both (rich_succ (x. (In x u)) a_27 c_40 r h_28 h_41) h_41))))))))))))) ;
+  (x. (isSucc x a_27)))) (n_29. (open (succ_is a_27) (c_43. h_44. (mp n_29 (some (x. (And (In x u) (isSucc x a_27)))
+  c_43 (both (rich_succ (x. (In x u)) a_27 c_43 r h_28 h_44) h_44))))))))))))) ;
 Schema limit_inductive (u : Set) (hu : (IsLimit u))
   : (isInductive u)
   := (mp (assume (IsRich (x. (In x u))) (r. (open (left (right hu)) (x. hx. (open empty_is (e. he. (mp (assume (In e
