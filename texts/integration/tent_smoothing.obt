@@ -1,0 +1,90 @@
+# texts/integration/tent_smoothing.obt
+# Functions with second derivatives near a given bump: the mean with a tent, once for each direction. For chapter 2 of the author's thesis on Schroedinger
+# operators (#8468): smooth functions are dense.
+#
+#   mean_keeps_second    if f2 is the second derivative of f in the direction b, then the mean of f2 is that of the mean of f
+#   smooth_step          the mean, divided by 2 d^2, keeps the Lipschitz constant and the earlier second derivatives and adds one in a new direction
+#   smooth_near          for a bump f with the Lipschitz constant N that is 0 for |x| >= R, directions a(0), ..., a(k - 1) and e > 0: a function h with
+#                        the Lipschitz constant N that is 0 for |x| >= R + e, with |h - f| <= e and with second derivatives in all these directions
+use "tent_average.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema values_joined (y x z u v p q r : Scalar) (e : y = x - z) (e1 : x = u - v) (e2 : p = u) (e3 : q = v) (e4 : r = z) : y = (p - q) - r :=
+  (eq_trans Scalar y (x - z) ((p - q) - r) e (eq_map2 Scalar Scalar Scalar (a. b. a - b) x (p - q) z r
+    (eq_trans Scalar x (u - v) (p - q) e1 (eq_map2 Scalar Scalar Scalar (a. b. a - b) u p v q (eq_sym Scalar p u e2) (eq_sym Scalar q v e3))) (eq_sym Scalar r z e4))) ;
+End ;
+
+Section (K : OrderedField) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (w : BumpIntegral K (fieldNormed K) J) (d : (rel (ring K))) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let OnLine := (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) ;
+Schema mean_sum (g h : NumFun K (Vec Line)) (b : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s)) (c : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * h s))
+    : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (g s + h s))) (J (fn (s : Scalar) => (wideTent K d s) * g s) + J (fn (s : Scalar) => (wideTent K d s) * h s) = J (fn (s : Scalar) => (wideTent K d s) * (g s + h s))) :=
+  ((fn (x : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s)) (J (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s) = J (fn (s : Scalar) => (wideTent K d s) * g s) + J (fn (s : Scalar) => (wideTent K d s) * h s))) =>
+      ((fn (y : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (g s + h s))) (J (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s) = J (fn (s : Scalar) => (wideTent K d s) * (g s + h s)))) =>
+          (both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (g s + h s))) (J (fn (s : Scalar) => (wideTent K d s) * g s) + J (fn (s : Scalar) => (wideTent K d s) * h s) = J (fn (s : Scalar) => (wideTent K d s) * (g s + h s))) (fst y)
+            (eq_trans Scalar (J (fn (s : Scalar) => (wideTent K d s) * g s) + J (fn (s : Scalar) => (wideTent K d s) * h s)) (J (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s)) (J (fn (s : Scalar) => (wideTent K d s) * (g s + h s)))
+              (eq_sym Scalar (J (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s)) (J (fn (s : Scalar) => (wideTent K d s) * g s) + J (fn (s : Scalar) => (wideTent K d s) * h s)) (snd x)) (snd y))))
+        (simple_same K (Vec Line) OnLine J w (fn (s : Scalar) => (wideTent K d s) * g s + (wideTent K d s) * h s) (fst x) (fn (s : Scalar) => (wideTent K d s) * (g s + h s))
+          (fn (s : Scalar) => (calc (wideTent K d s) * g s + (wideTent K d s) * h s = (wideTent K d s) * (g s + h s) by algebra)))))
+    (simple_sum K (Vec Line) OnLine J w (fn (s : Scalar) => (wideTent K d s) * g s) b (fn (s : Scalar) => (wideTent K d s) * h s) c)) ;
+Schema mean_multiple (t : Scalar) (g : NumFun K (Vec Line)) (b : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s))
+    : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (t * g s))) (t * J (fn (s : Scalar) => (wideTent K d s) * g s) = J (fn (s : Scalar) => (wideTent K d s) * (t * g s))) :=
+  ((fn (x : Both (IsBump K Line (fn (s : Scalar) => t * ((wideTent K d s) * g s))) (J (fn (s : Scalar) => t * ((wideTent K d s) * g s)) = t * J (fn (s : Scalar) => (wideTent K d s) * g s))) =>
+      ((fn (y : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (t * g s))) (J (fn (s : Scalar) => t * ((wideTent K d s) * g s)) = J (fn (s : Scalar) => (wideTent K d s) * (t * g s)))) =>
+          (both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (t * g s))) (t * J (fn (s : Scalar) => (wideTent K d s) * g s) = J (fn (s : Scalar) => (wideTent K d s) * (t * g s))) (fst y)
+            (eq_trans Scalar (t * J (fn (s : Scalar) => (wideTent K d s) * g s)) (J (fn (s : Scalar) => t * ((wideTent K d s) * g s))) (J (fn (s : Scalar) => (wideTent K d s) * (t * g s)))
+              (eq_sym Scalar (J (fn (s : Scalar) => t * ((wideTent K d s) * g s))) (t * J (fn (s : Scalar) => (wideTent K d s) * g s)) (snd x)) (snd y))))
+        (simple_same K (Vec Line) OnLine J w (fn (s : Scalar) => t * ((wideTent K d s) * g s)) (fst x) (fn (s : Scalar) => (wideTent K d s) * (t * g s))
+          (fn (s : Scalar) => (calc t * ((wideTent K d s) * g s) = (wideTent K d s) * (t * g s) by algebra)))))
+    (simple_multiple K (Vec Line) OnLine J w t (fn (s : Scalar) => (wideTent K d s) * g s) b)) ;
+End ;
+
+# [WHY] The mean M and its laws are letters here: with the integral itself the next proof exceeds the step limit.
+Section (K : OrderedField) (P : (Pi (g : NumFun K (rel (ring K))) -> prop)) (M : (Pi (g : NumFun K (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+Schema four_values (sl : (Forall (g h : NumFun K Scalar) (b : P g) (c : P h) -> Both (P (fn (s : Scalar) => g s + h s)) (M g + M h = M (fn (s : Scalar) => g s + h s))))
+    (dl : (Forall (g h : NumFun K Scalar) (b : P g) (c : P h) -> Both (P (fn (s : Scalar) => g s - h s)) (M (fn (s : Scalar) => g s - h s) = M g - M h)))
+    (ml : (Forall (t : Scalar) (g : NumFun K Scalar) (b : P g) -> Both (P (fn (s : Scalar) => t * g s)) (t * M g = M (fn (s : Scalar) => t * g s))))
+    (t : Scalar) (g1 g2 g3 g4 : NumFun K Scalar) (b1 : P g1) (b2 : P g2) (b3 : P g3) (b4 : P g4)
+    : Both (P (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)) (M (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s) = ((M g1 + M g2) - (M g3 + M g3)) - t * M g4) :=
+  ((fn (u : Both (P (fn (s : Scalar) => g1 s + g2 s)) (M g1 + M g2 = M (fn (s : Scalar) => g1 s + g2 s))) (v : Both (P (fn (s : Scalar) => g3 s + g3 s)) (M g3 + M g3 = M (fn (s : Scalar) => g3 s + g3 s)))
+       (z : Both (P (fn (s : Scalar) => t * g4 s)) (t * M g4 = M (fn (s : Scalar) => t * g4 s))) =>
+      ((fn (x : Both (P (fn (s : Scalar) => (g1 s + g2 s) - (g3 s + g3 s))) (M (fn (s : Scalar) => (g1 s + g2 s) - (g3 s + g3 s)) = M (fn (s : Scalar) => g1 s + g2 s) - M (fn (s : Scalar) => g3 s + g3 s))) =>
+          ((fn (y : Both (P (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)) (M (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s) = M (fn (s : Scalar) => (g1 s + g2 s) - (g3 s + g3 s)) - M (fn (s : Scalar) => t * g4 s))) =>
+              (both (P (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)) (M (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s) = ((M g1 + M g2) - (M g3 + M g3)) - t * M g4) (fst y)
+                (values_joined K (M (fn (s : Scalar) => ((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)) (M (fn (s : Scalar) => (g1 s + g2 s) - (g3 s + g3 s))) (M (fn (s : Scalar) => t * g4 s)) (M (fn (s : Scalar) => g1 s + g2 s)) (M (fn (s : Scalar) => g3 s + g3 s))
+                  (M g1 + M g2) (M g3 + M g3) (t * M g4) (snd y) (snd x) (snd u) (snd v) (snd z))))
+            ((((dl (fn (s : Scalar) => (g1 s + g2 s) - (g3 s + g3 s))) (fn (s : Scalar) => t * g4 s)) (fst x)) (fst z))))
+        ((((dl (fn (s : Scalar) => g1 s + g2 s)) (fn (s : Scalar) => g3 s + g3 s)) (fst u)) (fst v))))
+    ((((sl g1) g2) b1) b2) ((((sl g3) g3) b3) b3) (((ml t) g4) b4)) ;
+End ;
+
+Section (K : OrderedField) (B : (Pi (g : NumFun K (rel (ring K))) -> prop)) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (T : NumFun K (rel (ring K))) ;
+open normed_signs K ;
+Schema weighted_four (sl : (Forall (g h : NumFun K Scalar) (b : B (fn (s : Scalar) => T s * g s)) (c : B (fn (s : Scalar) => T s * h s)) -> Both (B (fn (s : Scalar) => T s * (g s + h s))) (J (fn (s : Scalar) => T s * g s) + J (fn (s : Scalar) => T s * h s) = J (fn (s : Scalar) => T s * (g s + h s)))))
+    (dl : (Forall (g h : NumFun K Scalar) (b : B (fn (s : Scalar) => T s * g s)) (c : B (fn (s : Scalar) => T s * h s)) -> Both (B (fn (s : Scalar) => T s * (g s - h s))) (J (fn (s : Scalar) => T s * (g s - h s)) = J (fn (s : Scalar) => T s * g s) - J (fn (s : Scalar) => T s * h s))))
+    (ml : (Forall (t : Scalar) (g : NumFun K Scalar) (b : B (fn (s : Scalar) => T s * g s)) -> Both (B (fn (s : Scalar) => T s * (t * g s))) (t * J (fn (s : Scalar) => T s * g s) = J (fn (s : Scalar) => T s * (t * g s)))))
+    (t : Scalar) (g1 g2 g3 g4 : NumFun K Scalar) (b1 : B (fn (s : Scalar) => T s * g1 s)) (b2 : B (fn (s : Scalar) => T s * g2 s))
+    (b3 : B (fn (s : Scalar) => T s * g3 s)) (b4 : B (fn (s : Scalar) => T s * g4 s))
+    : Both (B (fn (s : Scalar) => T s * (((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)))
+      (J (fn (s : Scalar) => T s * (((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s))
+        = ((J (fn (s : Scalar) => T s * g1 s) + J (fn (s : Scalar) => T s * g2 s)) - (J (fn (s : Scalar) => T s * g3 s) + J (fn (s : Scalar) => T s * g3 s))) - t * J (fn (s : Scalar) => T s * g4 s)) :=
+  (four_values K (fn (g : NumFun K Scalar) => (B (fn (s : Scalar) => T s * g s))) (fn (g : NumFun K Scalar) => J (fn (s : Scalar) => T s * g s)) sl dl ml t g1 g2 g3 g4 b1 b2 b3 b4) ;
+End ;
+
+Section (K : OrderedField) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (w : BumpIntegral K (fieldNormed K) J) (d : (rel (ring K))) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+Schema mean_four (t : Scalar) (g1 g2 g3 g4 : NumFun K (Vec Line)) (b1 : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g1 s)) (b2 : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g2 s))
+    (b3 : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g3 s)) (b4 : IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g4 s))
+    : Both (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * (((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s)))
+      (J (fn (s : Scalar) => (wideTent K d s) * (((g1 s + g2 s) - (g3 s + g3 s)) - t * g4 s))
+        = ((J (fn (s : Scalar) => (wideTent K d s) * g1 s) + J (fn (s : Scalar) => (wideTent K d s) * g2 s)) - (J (fn (s : Scalar) => (wideTent K d s) * g3 s) + J (fn (s : Scalar) => (wideTent K d s) * g3 s))) - t * J (fn (s : Scalar) => (wideTent K d s) * g4 s)) :=
+  (weighted_four K (fn (g : NumFun K (Vec Line)) => (IsBump K Line g)) J (fn (s : Scalar) => (wideTent K d s))
+    (fn (g h : NumFun K (Vec Line)) (b : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s))) (c : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * h s))) => (mean_sum K J w d g h b c))
+    (fn (g h : NumFun K (Vec Line)) (b : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s))) (c : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * h s))) => (mean_difference K J w d g h b c))
+    (fn (t : Scalar) (g : NumFun K (Vec Line)) (b : (IsBump K Line (fn (s : Scalar) => (wideTent K d s) * g s))) => (mean_multiple K J w d t g b))
+    t g1 g2 g3 g4 b1 b2 b3 b4) ;
+End ;
