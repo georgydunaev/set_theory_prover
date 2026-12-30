@@ -7,6 +7,7 @@ use "program/mktd3/pedestal/dependent_reduction.ML";
 use "program/mktd3/pedestal/dependent_definitions.ML";
 use "program/mktd3/pedestal/dependent_eval.ML";
 use "program/mktd3/pedestal/dependent_typechecker.ML";
+use "tests/two_threads.ML";
 structure SliceAS =
 struct
   open DependentSyntax DependentDefinitions DependentEval DependentTypeChecker
@@ -148,7 +149,22 @@ struct
     ("a type", grows (TypeDecl ("TestSame", [("x", ta)], Id (ta, x, x))))
   ]
 
-  val checks = omegaBefore @ omegaAfter @ signatures @ oneType @ levels @ pairs @ values @ names @ order
+  (* GitHub #317: definitions by two threads, and a definition during a check *)
+  val truth = arrow (bot, bot)
+  fun race kind pair = TwoThreads.exclude 1000 (fn i => pair (kind ^ Int.toString i))
+  fun defined ctx c body () = define ctx (DefPred (c, 0, body))
+  val runs = ref 0
+  val threads = [
+    ("two threads: a proposition as true and as false", race "RaceP" (fn c => (defined [] c truth, defined [] c bot))),
+    ("two threads: declared and defined", race "RaceD" (fn c => (fn () => assume [] (c, TProp), defined [] c bot))),
+    ("two threads: two definitions that use each other", race "RaceC" (fn c =>
+      let val (p, q) = (c ^ "p", c ^ "q")
+      in (defined [(q, TProp)] p (arrow (Const q, bot)), defined [(p, TProp)] q (Const p)) end)),
+    ("a check during which a definition is added is done again",
+      withOneTable (fn () => (runs := !runs + 1; if !runs = 1 then ignore (defined [] "Meanwhile" truth ()) else (); !runs)) = 2)
+  ]
+
+  val checks = threads @ omegaBefore @ omegaAfter @ signatures @ oneType @ levels @ pairs @ values @ names @ order
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_as FAILED: " ^ n ^ "\n")) checks
   val _ = print ("slice_as: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length checks) ^ " passed\n")

@@ -33,6 +33,24 @@ class TestMktdsPedestal(unittest.TestCase):
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
 
+    def test_two_threads(self):
+        # GitHub #317: one name, defined by two threads as true and as false. The long body takes time to check.
+        code, out = poly(["mktds/mktds_pedestal.ML", "../tests/two_threads.ML"], """
+          local
+            open MKTDSLanguage
+            val truth = imp (bot ()) (bot ())
+            val long = Node ("And", [], List.tabulate (3000, fn _ => truth))
+            fun define name body () = MKTDSPedestal.define {name = name, args = [], body = body, result = Form}
+            fun pair i = let val name = "Race" ^ Int.toString i in (define name long, define name (bot ())) end
+          in
+            val () = print (if TwoThreads.exclude 300 pair then "@@excluded" else "@@TWO DEFINITIONS")
+            val names = List.map #name (MKTDSPedestal.definitions ())
+            val () = print (if length (List.filter (String.isPrefix "Race") names) = 300 then "@@each once" else "@@NOT ONCE")
+          end;""")
+        self.assertEqual(code, 0, out[-3000:])
+        self.assertIn("@@excluded", out)
+        self.assertIn("@@each once", out)
+
     def test_thm_is_abstract(self):
         # The message is checked too, so that a misspelt attempt does not count as a refusal.
         for attempt, message in (
