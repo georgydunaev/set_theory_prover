@@ -1,0 +1,75 @@
+# texts/integration/gaussian_mass.obt
+# How much of the weight e^(-k y^2) / A lies far from 0, where A is the integral of e^(-k y^2): a bound for the continuity of the heat semigroup at t = 0, from
+# chapter 2 of the author's thesis on Schroedinger operators (#8468).
+#
+#   decay_times           t e^(-t) <= 1
+#   mass_ratio            1 - D / A <= s N with s = 1/(k + 1), where D is the integral of e^(-(k + 1) y^2) and N = 4 Q / B does not depend on k
+#
+# So the average of 1 - e^(-y^2) with this weight is at most N / (k + 1), and it goes to 0 for large k.
+# [WHY] The usual proof puts y = z / k^(1/2) into the integral. Here the law of the masses A B = D M (heat_law.obt) replaces this step: D / A = B / M, where M is the
+# integral of e^(-m y^2) with m = k/(k + 1) = 1 - s near 1, and M - B is at most 4 s Q, where B and Q are the integrals of e^(-y^2) and e^(-y^2/4).
+# Letters: d, bell, I as in bell_product.obt; premises on choice as in heat_law.obt.
+use "heat_law.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema factors_grouped (f q x : Scalar) : f * ((q * x) * x) = (f * q) * (x * x) := (calc f * ((q * x) * x) = (f * q) * (x * x) by algebra) ;
+Schema share_moved (a b c : Scalar) : c - (a - b) = b + c - a := (calc c - (a - b) = b + c - a by algebra) ;
+Schema share_order (s u x : Scalar) : s * (u * x) = x * (s * u) := (calc s * (u * x) = x * (s * u) by algebra) ;
+Schema larger_from_gap (a b c : Scalar) (h : a - b <= c) : a <= b + c := (fle_of_sub K a (b + c) (fle_eq K 0 0 (c - (a - b)) (b + c - a) (refl 0) (share_moved K a b c) (fsub_nonneg K (a - b) c h))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+open normed_signs K ;
+let four := (1 + 1) * (1 + 1) ;
+let quarter := half * half ;
+Schema decay_times (t : Scalar) (t0 : 0 <= t) : t * d t <= 1 :=
+  (decay_half_right em K complete d i (fn (u : Scalar) => d t) t (t * d t) t0 (fn (u : Scalar) (a : 0 <= u) (b : u <= t) => (decay_falls K d i u t a b))
+    (transport Scalar (z. IsIntegral K (fn (u : Scalar) => d t) 0 t z) (d t * (t - 0)) (t * d t) (calc d t * (t - 0) = t * d t by algebra) (integral_constant K (d t) 0 t))) ;
+Schema one_half_twice : half * (1 + 1) = 1 := (fhalf_double K 1) ;
+Schema four_times_quarter (u : Scalar) : four * (quarter * u) = u :=
+  (eq_trans Scalar (four * (quarter * u)) ((half * (1 + 1)) * ((half * (1 + 1)) * u)) u (calc four * (quarter * u) = (half * (1 + 1)) * ((half * (1 + 1)) * u) by algebra)
+    (eq_trans Scalar ((half * (1 + 1)) * ((half * (1 + 1)) * u)) (1 * (1 * u)) u (eq_map Scalar Scalar (z. z * (z * u)) (half * (1 + 1)) 1 (one_half_twice em K complete d i)) (calc 1 * (1 * u) = u by algebra))) ;
+Schema four_nonneg : 0 <= four := (fmul_nonneg K (1 + 1) (1 + 1) (fst (ftwo_pos K)) (fst (ftwo_pos K))) ;
+Schema quarter_of_nonneg (u : Scalar) (u0 : 0 <= u) : 0 <= quarter * u := (fmul_nonneg K quarter u (fmul_nonneg K half half (fst (fhalf_pos K)) (fst (fhalf_pos K))) u0) ;
+Schema quarters_join (u : Scalar) (u0 : 0 <= u) : d (quarter * u) * d (quarter * u) = d (half * u) :=
+  (eq_trans Scalar (d (quarter * u) * d (quarter * u)) (d (quarter * u + quarter * u)) (d (half * u))
+    (eq_sym Scalar (d (quarter * u + quarter * u)) (d (quarter * u) * d (quarter * u)) ((snd (fst i)) (quarter * u) (quarter * u) (quarter_of_nonneg em K complete d i u u0) (quarter_of_nonneg em K complete d i u u0)))
+    (eq_map Scalar Scalar (z. d z) (quarter * u + quarter * u) (half * u) (eq_trans Scalar (quarter * u + quarter * u) (half * (half * u) + half * (half * u)) (half * u) (calc quarter * u + quarter * u = half * (half * u) + half * (half * u) by algebra) (fhalf_sum K (half * u))))) ;
+Schema quarter_time_below (u : Scalar) (u0 : 0 <= u) : ((quarter * u) * d (quarter * u)) * d (quarter * u) <= d (quarter * u) :=
+  (fle_eq K (d (quarter * u) * ((quarter * u) * d (quarter * u))) (((quarter * u) * d (quarter * u)) * d (quarter * u)) (d (quarter * u) * 1) (d (quarter * u)) (rmul_comm (ring K) (d (quarter * u)) ((quarter * u) * d (quarter * u))) (ring_one_right (ring K) (d (quarter * u)))
+    (fmul_le K ((quarter * u) * d (quarter * u)) 1 (d (quarter * u)) (decay_nonneg K d i (quarter * u) (quarter_of_nonneg em K complete d i u u0)) (decay_times em K complete d i (quarter * u) (quarter_of_nonneg em K complete d i u u0)))) ;
+Schema half_time_as_quarters (u : Scalar) (u0 : 0 <= u) : four * (((quarter * u) * d (quarter * u)) * d (quarter * u)) = u * d (half * u) :=
+  (eq_trans Scalar (four * (((quarter * u) * d (quarter * u)) * d (quarter * u))) ((four * (quarter * u)) * (d (quarter * u) * d (quarter * u))) (u * d (half * u)) (factors_grouped K four (quarter * u) (d (quarter * u)))
+    (eq_map2 Scalar Scalar Scalar (a. b. a * b) (four * (quarter * u)) u (d (quarter * u) * d (quarter * u)) (d (half * u)) (four_times_quarter em K complete d i u) (quarters_join em K complete d i u u0))) ;
+# u e^(-u/2) <= 4 e^(-u/4)
+Schema decay_half_time (u : Scalar) (u0 : 0 <= u) : u * d (half * u) <= four * d (quarter * u) :=
+  (transport Scalar (z. z <= four * d (quarter * u)) (four * (((quarter * u) * d (quarter * u)) * d (quarter * u))) (u * d (half * u)) (half_time_as_quarters em K complete d i u u0)
+    (fmul_le K (((quarter * u) * d (quarter * u)) * d (quarter * u)) (d (quarter * u)) four (four_nonneg em K complete d i) (quarter_time_below em K complete d i u u0))) ;
+Section (s m : (rel (ring K))) (s0 : 0 <= s) (sm : s + m = 1) (hm : half <= m) ;
+Schema split_time (u : Scalar) : s * u + m * u = u :=
+  (eq_trans Scalar (s * u + m * u) ((s + m) * u) u (calc s * u + m * u = (s + m) * u by algebra) (eq_trans Scalar ((s + m) * u) (1 * u) u (eq_map Scalar Scalar (z. z * u) (s + m) 1 sm) (rone_left (ring K) u))) ;
+Schema m_nonneg : 0 <= m := (fle_trans K 0 half m (fst (fhalf_pos K)) hm) ;
+# e^(-m u) - e^(-u) = e^(-m u) (1 - e^(-s u)) <= s u e^(-m u)
+Schema decay_split (u : Scalar) (u0 : 0 <= u) : d (m * u) - d u <= d (m * u) * (s * u) :=
+  (fle_eq K (d (m * u) * (1 - d (s * u))) (d (m * u) - d u) (d (m * u) * (s * u)) (d (m * u) * (s * u))
+    (eq_trans Scalar (d (m * u) * (1 - d (s * u))) (d (m * u) - d (s * u) * d (m * u)) (d (m * u) - d u) (calc d (m * u) * (1 - d (s * u)) = d (m * u) - d (s * u) * d (m * u) by algebra)
+      (eq_map Scalar Scalar (z. d (m * u) - z) (d (s * u) * d (m * u)) (d u)
+        (eq_trans Scalar (d (s * u) * d (m * u)) (d (s * u + m * u)) (d u) (eq_sym Scalar (d (s * u + m * u)) (d (s * u) * d (m * u)) ((snd (fst i)) (s * u) (m * u) (fmul_nonneg K s u s0 u0) (fmul_nonneg K m u (m_nonneg em K complete d i s m s0 sm hm) u0)))
+          (eq_map Scalar Scalar (z. d z) (s * u + m * u) u (split_time em K complete d i s m s0 sm hm u)))))
+    (refl (d (m * u) * (s * u)))
+    (fmul_le K (1 - d (s * u)) (s * u) (d (m * u)) (decay_nonneg K d i (m * u) (fmul_nonneg K m u (m_nonneg em K complete d i s m s0 sm hm) u0))
+      (fle_eq K (-(d (s * u) - 1)) (1 - d (s * u)) (s * u * 1) (s * u) (calc -(d (s * u) - 1) = 1 - d (s * u) by algebra) (ring_one_right (ring K) (s * u))
+        (fle_trans K (-(d (s * u) - 1)) (|d (s * u) - 1|) (s * u * 1) (fneg_le_abs K (d (s * u) - 1)) ((fst (snd (snd i))) (s * u) (fmul_nonneg K s u s0 u0)))))) ;
+Schema time_factor_below (u : Scalar) (u0 : 0 <= u) : half * u <= m * u := (fle_eq K (u * half) (half * u) (u * m) (m * u) (rmul_comm (ring K) u half) (rmul_comm (ring K) u m) (fmul_le K half m u u0 hm)) ;
+Schema decay_time_below (u : Scalar) (u0 : 0 <= u) : u * d (m * u) <= four * d (quarter * u) :=
+  (fle_trans K (u * d (m * u)) (u * d (half * u)) (four * d (quarter * u))
+    (fmul_le K (d (m * u)) (d (half * u)) u u0 (decay_falls K d i (half * u) (m * u) (fmul_nonneg K half u (fst (fhalf_pos K)) u0) (time_factor_below em K complete d i s m s0 sm hm u u0)))
+    (decay_half_time em K complete d i u u0)) ;
+Schema decay_split_below (u : Scalar) (u0 : 0 <= u) : d (m * u) <= d u + s * (four * d (quarter * u)) :=
+  (larger_from_gap K (d (m * u)) (d u) (s * (four * d (quarter * u)))
+    (fle_trans K (d (m * u) - d u) (d (m * u) * (s * u)) (s * (four * d (quarter * u))) (decay_split em K complete d i s m s0 sm hm u u0)
+      (transport Scalar (z. z <= s * (four * d (quarter * u))) (s * (u * d (m * u))) (d (m * u) * (s * u)) (share_order K s u (d (m * u)))
+        (fmul_le K (u * d (m * u)) (four * d (quarter * u)) s s0 (decay_time_below em K complete d i s m s0 sm hm u u0))))) ;
+End ;
+End ;
