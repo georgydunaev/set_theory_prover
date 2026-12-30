@@ -280,10 +280,17 @@ functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adj
 functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
+functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
+functional_analysis/operator_cone | Sums and products of powers of a positive operator
+functional_analysis/operator_root | The positive square root of a positive operator
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
+functional_analysis/curve_integral | The integral of a curve
+functional_analysis/curve_integral_exists | Continuous curves have an integral
+functional_analysis/continuous_curve | Continuous curves on an interval
+functional_analysis/exponential_terms | The terms of the exponential series
 functional_analysis/near_identity | Operators near the identity
 functional_analysis/kato_rellich | The theorem of Kato and Rellich
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers

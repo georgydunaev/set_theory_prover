@@ -41,7 +41,7 @@ local
   fun maps (f,k,u) th m = use (allE (at (fwd (unf def_maps_into_cert [f,k,u]) th) m) [name m]) m
 
   (* m : a in ON  ==>  V(a) = U {P(V(b)) | b in a} *)
-  fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
+  fun stageLaw m = lawAt V (at (Mktd1Reader.theorem "thm_von_neumann_stage_graph_laws") m) (ordOf m)
 
   fun closedParts u th =
     let val pairful = andE1 (andE2 th) and powerful = andE1 (andE2 (andE2 th))
@@ -136,7 +136,7 @@ in
           val goal = le U k
           val weak = andI (#trans ff) (andI (#powerful ff) (#closed ff))
           val ordinal = use (allE (Mktd1Reader.theorem "lem_transitive_inter_ordinals_is_ordinal") [U]) (#trans ff)
-          val either = use (allE lem_ordinal_class_cases [k]) ordinal
+          val either = use (allE (Mktd1Reader.theorem "lem_ordinal_class_cases") [k]) ordinal
           val (small,large) = dest_or (concl either)
           val whenLarge =
             let
@@ -151,10 +151,10 @@ in
               val gk = small :: g
               val kOn = hyp gk small
               val ranks = use (allE lem_closed_class_contains_ranks [R,V,U])
-                              (andI (lift gk thm_set_rank_graph_laws) (lift gk weak))
+                              (andI (lift gk (Mktd1Reader.theorem "thm_set_rank_graph_laws")) (lift gk weak))
               val stages = use (allE lem_closed_class_contains_stages [V,U])
-                              (andI (lift gk thm_von_neumann_stage_graph_laws) (lift gk weak))
-              fun least m = andE1 (use (at (allE thm_set_rank_is_least_stage [name m]) m) (in_set m))
+                              (andI (lift gk (Mktd1Reader.theorem "thm_von_neumann_stage_graph_laws")) (lift gk weak))
+              fun least m = andE1 (use (at (allE (Mktd1Reader.theorem "thm_set_rank_is_least_stage") [name m]) m) (in_set m))
               val ex = allE thm_exhaustion_by_rank [k,U,R]
               val step = use ex kOn
               val (ranked,rest) = dest_impl (concl step)
@@ -239,7 +239,7 @@ in
                       val chain = leTrans (leTrans (lift gi intoK) (leSub kSub))
                                           (lift gi (allE thm_cardinality_injects [B]))
                   in botE (negE (lift gi none) chain) goal end
-                val either = use (at (allE lem_ordinal_class_cases [k]) h) (lift gh ordinal)
+                val either = use (at (allE (Mktd1Reader.theorem "lem_ordinal_class_cases") [k]) h) (lift gh ordinal)
                 val (inOnH,eqOn) = dest_or (concl either)
                 val gl = inOnH :: gh and gr = eqOn :: gh
                 val kIn = hyp gl inOnH

@@ -5,7 +5,7 @@ local
   val choice = ["axm_global_choice", "axm_class_epsilon"]
   fun choiceIn name = List.filter (fn a => List.exists (fn c => c = a) choice) (Thm.axioms_used (Thm.prf (Thm.named_theorem name)))
   val named = ["thm_set_image", "thm_set_restriction", "thm_set_domain", "thm_dependent_type_sizes",
-               "lem_union_of_approximations", "lem_recursion_approximation_glue", "lem_ordinal_recursion_approximation",
+               "lem_recursion_approximation_glue", "lem_ordinal_recursion_approximation",
                "thm_successor_recursion_approximation", "thm_limit_recursion_approximation",
                "thm_ordinal_recursion_approximation", "thm_transfinite_recursion"]
   val arithmetic = List.filter

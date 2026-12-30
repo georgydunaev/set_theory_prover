@@ -7,8 +7,8 @@
 \maketitle
 
 \begin{abstract}
-\NBGT{} takes equality and the constant $\omega$ as primitive. We show what this costs. Equality can be eliminated, if one keeps that classes with the same members are members of the same classes and that four function symbols do not distinguish them.
-The constant $\omega$ can be replaced by the statement that such a class exists. The proofs are on paper.
+\NBGT{} takes equality and the constant $\omega$ as primitive. We show what this costs. Equality can be eliminated if two things are kept as axioms: classes with the same members are members of the same classes, and four function symbols do not distinguish such classes.
+The constant $\omega$ can be replaced by the statement that a class with its properties exists. The proofs are on paper.
 \end{abstract}
 
 \section{Equality}
@@ -28,7 +28,7 @@ $\NBGT_0\proves\varphi^\circ$. So for formulas without $=$ the two theories prov
 \end{theorem}
 \begin{proof}
 First, every function symbol $f$ respects $\doteq$ in each argument, provably in $\NBGT_0$. For $\ab{circ}$, $\ab{transp}$, $\varepsilon$ and $U$ this
-is an axiom, for the constants $E$ and $\omega$ there is nothing to show. For the others the translated axiom determines \emph{all} members, recall that every member is a set, by a formula in which the
+is an axiom. For the constants $E$ and $\omega$ there is nothing to show. For the others the translated axiom determines \emph{all} members (every member is a set) by a formula in which the
 argument occurs only on the right of $\in$ or in $\doteq$:
 \begin{align*}
 z\in\{a,b\}&\leftrightarrow\ab{isSet}(z)\wedge(z\doteq a\vee z\doteq b), &
@@ -65,7 +65,7 @@ $\exists w\,A(w)$, the theory $(N)_\omega+A(\omega)$. Apply the theorem on exten
 \end{proof}
 
 Here the constant is also unique: \code{omega\_least} and \code{omega\_inductive} for $\omega$ and $\omega'$ give $\ab{Subclass}(\omega,\omega')$ and
-$\ab{Subclass}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. That theorem does not need this. Uniqueness is what makes a
+$\ab{Subclass}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. The theorem on extension by a constant does not need uniqueness. Uniqueness is what makes a
 constant a \emph{definition}, which can be eliminated from every formula and not only from derivations, see \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
 
 
