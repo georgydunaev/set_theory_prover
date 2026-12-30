@@ -18,44 +18,33 @@ use "complex_numbers.obt";
 # Example: C = the complex numbers with join s t = s + t i. Also C = the real numbers with rpart(a) = a, ipart(a) = 0 and join s t = s.
 # Counterexample: C = the complex numbers with rpart(z) = Re z, ipart(z) = -Im z and join s t = s + t i: here join s 1 has the part -1. With join s t = s - t i
 # all equations hold, since this only exchanges i and -i.
-abbrevFm PartLaws (F : OrderedField) (C : CommutativeRing) (conj : (Map (additive C) (additive C)))
-  (real : (Map (additive (ring F)) (additive C))) (rpart : (Pi (z : (rel C)) -> (rel (ring F))))
-  (ipart : (Pi (z : (rel C)) -> (rel (ring F))))
-  (join : (Pi (s : (rel (ring F))) -> (Pi (t : (rel (ring F))) -> (rel C)))) :=
+Section (F : OrderedField) ;
+open scalar_signs F ;
+let x - y := (rsub Ring x y) ;
+
+abbrevFm PartLaws (C : CommutativeRing) (conj : Map (additive C) (additive C)) (real : Map Group (additive C))
+    (rpart ipart : (Pi (z : rel C) -> Scalar)) (join : (Pi (s t : Scalar) -> rel C)) :=
   (Both
-     (Forall (z : (rel C)) ->
-        (Forall (w : (rel C)) ->
-           (Forall (a : (Id (rel (ring F)) (rpart z) (rpart w))) ->
-              (Forall (b : (Id (rel (ring F)) (ipart z) (ipart w))) -> (Id (rel C) z w)))))
-     (Both
+    (Forall (z w : rel C) (a : rpart z = rpart w) (b : ipart z = ipart w) -> Id (rel C) z w)
+    (Both
+      (Both
+        (Forall (z w : rel C) -> rpart (radd C z w) = rpart z + rpart w)
+        (Forall (z w : rel C) -> ipart (radd C z w) = ipart z + ipart w))
+      (Both
         (Both
-           (Forall (z : (rel C)) ->
-              (Forall (w : (rel C)) -> (Id (rel (ring F)) (rpart (radd C z w)) (radd (ring F) (rpart z) (rpart w)))))
-           (Forall (z : (rel C)) ->
-              (Forall (w : (rel C)) -> (Id (rel (ring F)) (ipart (radd C z w)) (radd (ring F) (ipart z) (ipart w))))))
+          (Forall (z w : rel C) -> rpart (rmul C z w) = rpart z * rpart w - ipart z * ipart w)
+          (Forall (z w : rel C) -> ipart (rmul C z w) = rpart z * ipart w + ipart z * rpart w))
         (Both
-           (Both
-              (Forall (z : (rel C)) ->
-                 (Forall (w : (rel C)) ->
-                    (Id (rel (ring F)) (rpart (rmul C z w))
-                       (rsub (ring F) (rmul (ring F) (rpart z) (rpart w)) (rmul (ring F) (ipart z) (ipart w))))))
-              (Forall (z : (rel C)) ->
-                 (Forall (w : (rel C)) ->
-                    (Id (rel (ring F)) (ipart (rmul C z w))
-                       (radd (ring F) (rmul (ring F) (rpart z) (ipart w)) (rmul (ring F) (ipart z) (rpart w)))))))
-           (Both
-              (Both (Forall (z : (rel C)) -> (Id (rel (ring F)) (rpart (conj z)) (rpart z)))
-                 (Forall (z : (rel C)) -> (Id (rel (ring F)) (ipart (conj z)) (rneg (ring F) (ipart z)))))
-              (Both
-                 (Both (Forall (s : (rel (ring F))) -> (Id (rel (ring F)) (rpart (real s)) s))
-                    (Forall (s : (rel (ring F))) -> (Id (rel (ring F)) (ipart (real s)) (rzero (ring F)))))
-                 (Both
-                    (Forall (s : (rel (ring F))) ->
-                       (Forall (t : (rel (ring F))) -> (Id (rel (ring F)) (rpart ((join s) t)) s)))
-                    (Or
-                       (Forall (s : (rel (ring F))) ->
-                          (Forall (t : (rel (ring F))) -> (Id (rel (ring F)) (ipart ((join s) t)) t)))
-                       (Forall (z : (rel C)) -> (Id (rel (ring F)) (ipart z) (rzero (ring F))))))))))) ;
+          (Both
+            (Forall (z : rel C) -> rpart (conj z) = rpart z)
+            (Forall (z : rel C) -> ipart (conj z) = -ipart z))
+          (Both
+            (Both (Forall (s : Scalar) -> rpart (real s) = s) (Forall (s : Scalar) -> ipart (real s) = 0))
+            (Both
+              (Forall (s t : Scalar) -> rpart ((join s) t) = s)
+              (Or (Forall (s t : Scalar) -> ipart ((join s) t) = t) (Forall (z : rel C) -> ipart z = 0)))))))) ;
+
+End ;
 
 # The same for the numbers of the ComplexField Z.
 # Example: complex_has_parts below, and real_has_parts in real_parts.obt.
@@ -238,15 +227,26 @@ Schema complex_join_im (K : OrderedField) :
      (Forall (s : (rel (ring K))) -> (Forall (t : (rel (ring K))) -> (Id (rel (ring K)) (im K (cpair K s t)) t)))
      (Forall (z : (rel (ComplexRing K))) -> (Id (rel (ring K)) (im K z) (rzero (ring K))))
      (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (refl t)))) ;
-Schema complex_part_laws (K : OrderedField) :
-  (PartLaws K (ComplexRing K) (conjMap K) (realMap K) (fn (z : (rel (ComplexRing K))) => (re K z))
-     (fn (z : (rel (ComplexRing K))) => (im K z))
-     (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (cpair K s t)))) :=
-  (part_laws_intro K (ComplexRing K) (z. (cconj K z)) (s. (cof K s)) (z. (re K z)) (z. (im K z)) (s. t. (cpair K s t))
-     (z. w. u. v. (complex_equal_parts K z w u v)) (z. w. (complex_sum_re K z w)) (z. w. (complex_sum_im K z w))
-     (z. w. (complex_product_re K z w)) (z. w. (complex_product_im K z w)) (z. (complex_conj_re K z))
-     (z. (complex_conj_im K z)) (s. (complex_real_re K s)) (s. (complex_real_im K s)) (s. t. (complex_join_re K s t))
-     (complex_join_im K)) ;
+Section (K : OrderedField) ;
+open scalar_signs K ;
+
+Schema complex_part_laws
+    : PartLaws K (ComplexRing K) (conjMap K) (realMap K) (fn (z : rel (ComplexRing K)) => re K z)
+      (fn (z : rel (ComplexRing K)) => im K z) (fn (s t : Scalar) => cpair K s t) :=
+  (part_laws_intro K (ComplexRing K) (z. cconj K z) (s. cof K s) (z. re K z) (z. im K z) (s. t. cpair K s t)
+    (z. w. u. v. complex_equal_parts K z w u v)
+    (z. w. complex_sum_re K z w)
+    (z. w. complex_sum_im K z w)
+    (z. w. complex_product_re K z w)
+    (z. w. complex_product_im K z w)
+    (z. complex_conj_re K z)
+    (z. complex_conj_im K z)
+    (s. complex_real_re K s)
+    (s. complex_real_im K s)
+    (s. t. complex_join_re K s t)
+    (complex_join_im K)) ;
+
+End ;
 Schema complex_has_parts (K : OrderedField) :
   (HasRealParts (ComplexNumbers K) (fn (z : (ComplexPairs K)) => (re K z)) (fn (z : (ComplexPairs K)) => (im K z))
      (fn (s : (rel (ring K))) => (fn (t : (rel (ring K))) => (cpair K s t)))) :=
@@ -344,564 +344,168 @@ Schema join_imag_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) ->
   (snd (snd (snd (snd (snd (snd p)))))) ;
 
 # ---- what follows ----
-Schema zero_from_double (K : OrderedField) (x : (rel (ring K))) (h : (Id (rel (ring K)) x (radd (ring K) x x))) :
-  (Id (rel (ring K)) x (rzero (ring K))) :=
-  (eq_trans (rel (ring K)) x (rsub (ring K) (radd (ring K) x x) x) (rzero (ring K))
-     (eq_sym (rel (ring K)) (radd (ring K) (radd (ring K) x x) (rneg (ring K) x)) x
-        (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) x x) (rneg (ring K) x))
-           (radd (ring K) x (radd (ring K) x (rneg (ring K) x))) x (gassoc (additive (ring K)) x x (rneg (ring K) x))
-           (eq_trans (rel (ring K)) (radd (ring K) x (radd (ring K) x (rneg (ring K) x)))
-              (radd (ring K) x (rzero (ring K))) x
-              (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) x z)) (radd (ring K) x (rneg (ring K) x))
-                 (rzero (ring K)) (group_neg_right (additive (ring K)) x)) (group_zero_right (additive (ring K)) x))))
-     (eq_trans (rel (ring K)) (rsub (ring K) (radd (ring K) x x) x) (rsub (ring K) x x) (rzero (ring K))
-        (eq_map (rel (ring K)) (rel (ring K)) (z. (rsub (ring K) z x)) (radd (ring K) x x) x
-           (eq_sym (rel (ring K)) x (radd (ring K) x x) h)) (group_neg_right (additive (ring K)) x))) ;
-Schema opposite_from_sum (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K)))
-  (h : (Id (rel (ring K)) (radd (ring K) y x) (rzero (ring K)))) : (Id (rel (ring K)) y (rneg (ring K) x)) :=
-  (eq_trans (rel (ring K)) y (rsub (ring K) (radd (ring K) y x) x) (rneg (ring K) x)
-     (eq_sym (rel (ring K)) (radd (ring K) (radd (ring K) y x) (rneg (ring K) x)) y
-        (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) y x) (rneg (ring K) x))
-           (radd (ring K) (radd (ring K) x y) (rneg (ring K) x)) y
-           (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) z (rneg (ring K) x))) (radd (ring K) y x)
-              (radd (ring K) x y) (gcomm (additive (ring K)) y x))
-           (eq_trans (rel (ring K)) (radd (ring K) (radd (ring K) x y) (rneg (ring K) x))
-              (radd (ring K) x (radd (ring K) y (rneg (ring K) x))) y
-              (gassoc (additive (ring K)) x y (rneg (ring K) x))
-              (eq_trans (rel (ring K)) (radd (ring K) x (radd (ring K) y (rneg (ring K) x)))
-                 (radd (ring K) x (radd (ring K) (rneg (ring K) x) y)) y
-                 (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) x z)) (radd (ring K) y (rneg (ring K) x))
-                    (radd (ring K) (rneg (ring K) x) y) (gcomm (additive (ring K)) y (rneg (ring K) x)))
-                 (group_add_neg_cancel (additive (ring K)) x y)))))
-     (eq_trans (rel (ring K)) (rsub (ring K) (radd (ring K) y x) x) (rsub (ring K) (rzero (ring K)) x)
-        (rneg (ring K) x)
-        (eq_map (rel (ring K)) (rel (ring K)) (z. (rsub (ring K) z x)) (radd (ring K) y x) (rzero (ring K)) h)
-        (gzero_left (additive (ring K)) (rneg (ring K) x)))) ;
-Schema zero_real_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) :
-  (Id (rel (ring (cf_reals Z))) (rpart (rzero (cf_ring Z))) (rzero (ring (cf_reals Z)))) :=
-  (zero_from_double (cf_reals Z) (rpart (rzero (cf_ring Z)))
-     (eq_trans (rel (ring (cf_reals Z))) (rpart (rzero (cf_ring Z)))
-        (rpart (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z))))
-        (radd (ring (cf_reals Z)) (rpart (rzero (cf_ring Z))) (rpart (rzero (cf_ring Z))))
-        (eq_map (rel (cf_ring Z)) (rel (ring (cf_reals Z))) (z. (rpart z)) (rzero (cf_ring Z))
-           (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z)))
-           (eq_sym (rel (cf_ring Z)) (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z))) (rzero (cf_ring Z))
-              (gzero_left (additive (cf_ring Z)) (rzero (cf_ring Z)))))
-        (sum_real_part Z rpart ipart join p (rzero (cf_ring Z)) (rzero (cf_ring Z))))) ;
-Schema zero_imag_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) :
-  (Id (rel (ring (cf_reals Z))) (ipart (rzero (cf_ring Z))) (rzero (ring (cf_reals Z)))) :=
-  (zero_from_double (cf_reals Z) (ipart (rzero (cf_ring Z)))
-     (eq_trans (rel (ring (cf_reals Z))) (ipart (rzero (cf_ring Z)))
-        (ipart (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z))))
-        (radd (ring (cf_reals Z)) (ipart (rzero (cf_ring Z))) (ipart (rzero (cf_ring Z))))
-        (eq_map (rel (cf_ring Z)) (rel (ring (cf_reals Z))) (z. (ipart z)) (rzero (cf_ring Z))
-           (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z)))
-           (eq_sym (rel (cf_ring Z)) (radd (cf_ring Z) (rzero (cf_ring Z)) (rzero (cf_ring Z))) (rzero (cf_ring Z))
-              (gzero_left (additive (cf_ring Z)) (rzero (cf_ring Z)))))
-        (sum_imag_part Z rpart ipart join p (rzero (cf_ring Z)) (rzero (cf_ring Z))))) ;
-Schema neg_real_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) :
-  (Id (rel (ring (cf_reals Z))) (rpart (rneg (cf_ring Z) z)) (rneg (ring (cf_reals Z)) (rpart z))) :=
-  (opposite_from_sum (cf_reals Z) (rpart z) (rpart (rneg (cf_ring Z) z))
-     (eq_trans (rel (ring (cf_reals Z))) (radd (ring (cf_reals Z)) (rpart (rneg (cf_ring Z) z)) (rpart z))
-        (rpart (radd (cf_ring Z) (rneg (cf_ring Z) z) z)) (rzero (ring (cf_reals Z)))
-        (eq_sym (rel (ring (cf_reals Z))) (rpart (radd (cf_ring Z) (rneg (cf_ring Z) z) z))
-           (radd (ring (cf_reals Z)) (rpart (rneg (cf_ring Z) z)) (rpart z))
-           (sum_real_part Z rpart ipart join p (rneg (cf_ring Z) z) z))
-        (eq_trans (rel (ring (cf_reals Z))) (rpart (radd (cf_ring Z) (rneg (cf_ring Z) z) z))
-           (rpart (rzero (cf_ring Z))) (rzero (ring (cf_reals Z)))
-           (eq_map (rel (cf_ring Z)) (rel (ring (cf_reals Z))) (z. (rpart z))
-              (radd (cf_ring Z) (rneg (cf_ring Z) z) z) (rzero (cf_ring Z)) (gneg_left (additive (cf_ring Z)) z))
-           (zero_real_part Z rpart ipart join p)))) ;
-Schema neg_imag_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) :
-  (Id (rel (ring (cf_reals Z))) (ipart (rneg (cf_ring Z) z)) (rneg (ring (cf_reals Z)) (ipart z))) :=
-  (opposite_from_sum (cf_reals Z) (ipart z) (ipart (rneg (cf_ring Z) z))
-     (eq_trans (rel (ring (cf_reals Z))) (radd (ring (cf_reals Z)) (ipart (rneg (cf_ring Z) z)) (ipart z))
-        (ipart (radd (cf_ring Z) (rneg (cf_ring Z) z) z)) (rzero (ring (cf_reals Z)))
-        (eq_sym (rel (ring (cf_reals Z))) (ipart (radd (cf_ring Z) (rneg (cf_ring Z) z) z))
-           (radd (ring (cf_reals Z)) (ipart (rneg (cf_ring Z) z)) (ipart z))
-           (sum_imag_part Z rpart ipart join p (rneg (cf_ring Z) z) z))
-        (eq_trans (rel (ring (cf_reals Z))) (ipart (radd (cf_ring Z) (rneg (cf_ring Z) z) z))
-           (ipart (rzero (cf_ring Z))) (rzero (ring (cf_reals Z)))
-           (eq_map (rel (cf_ring Z)) (rel (ring (cf_reals Z))) (z. (ipart z))
-              (radd (cf_ring Z) (rneg (cf_ring Z) z) z) (rzero (cf_ring Z)) (gneg_left (additive (cf_ring Z)) z))
-           (zero_imag_part Z rpart ipart join p)))) ;
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+
+Schema zero_from_double (x : Scalar) (h : x = x + x) : x = 0 :=
+  calc x
+    = x + x - x  by algebra
+    = x - x      by sym h
+    = 0          by group_neg_right Group x ;
+
+End ;
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+
+Schema opposite_from_sum (x y : Scalar) (h : y + x = 0) : y = -x :=
+  calc y
+    = y + x - x  by algebra
+    = 0 - x      by h
+    = -x         by gzero_left Group (-x) ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema zero_real_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) : rpart 0_Z = 0 :=
+  (zero_from_double (cf_reals Z) (rpart 0_Z)
+    (calc rpart 0_Z
+      = rpart (0_Z +_Z 0_Z)    by sym gzero_left (additive (cf_ring Z)) 0_Z in Complex
+      = rpart 0_Z + rpart 0_Z  by sum_real_part Z rpart ipart join p 0_Z 0_Z)) ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema zero_imag_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) : ipart 0_Z = 0 :=
+  (zero_from_double (cf_reals Z) (ipart 0_Z)
+    (calc ipart 0_Z
+      = ipart (0_Z +_Z 0_Z)    by sym gzero_left (additive (cf_ring Z)) 0_Z in Complex
+      = ipart 0_Z + ipart 0_Z  by sum_imag_part Z rpart ipart join p 0_Z 0_Z)) ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema neg_real_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z : Complex) : rpart (-_Z z) = -rpart z :=
+  (opposite_from_sum (cf_reals Z) (rpart z) (rpart (-_Z z))
+    (calc rpart (-_Z z) + rpart z
+      = rpart (-_Z z +_Z z)  by sym sum_real_part Z rpart ipart join p (-_Z z) z
+      = rpart 0_Z            by gneg_left (additive (cf_ring Z)) z in Complex
+      = 0                    by zero_real_part Z rpart ipart join p)) ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema neg_imag_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z : Complex) : ipart (-_Z z) = -ipart z :=
+  (opposite_from_sum (cf_reals Z) (ipart z) (ipart (-_Z z))
+    (calc ipart (-_Z z) + ipart z
+      = ipart (-_Z z +_Z z)  by sym sum_imag_part Z rpart ipart join p (-_Z z) z
+      = ipart 0_Z            by gneg_left (additive (cf_ring Z)) z in Complex
+      = 0                    by zero_imag_part Z rpart ipart join p)) ;
+
+End ;
 # the parts of conj(z) w
-Schema product_real_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) (w : (rel (cf_ring Z))) :
-  (Id (rel (ring (cf_reals Z))) (rpart (rmul (cf_ring Z) ((cf_conj Z) z) w))
-     (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-        (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))) :=
-  (eq_trans (rel (ring (cf_reals Z))) (rpart (rmul (cf_ring Z) ((cf_conj Z) z) w))
-     (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart ((cf_conj Z) z)) (rpart w))
-        (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (ipart w)))
-     (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-        (rmul (ring (cf_reals Z)) (ipart z) (ipart w))) (times_real_part Z rpart ipart join p ((cf_conj Z) z) w)
-     (eq_trans (rel (ring (cf_reals Z)))
-        (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart ((cf_conj Z) z)) (rpart w))
-           (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (ipart w)))
-        (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-           (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (ipart w)))
-        (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-           (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-        (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-           (s.
-              (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) s (rpart w))
-                 (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (ipart w)))) (rpart ((cf_conj Z) z)) (rpart z)
-           (conj_real_part Z rpart ipart join p z))
-        (eq_trans (rel (ring (cf_reals Z)))
-           (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-              (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (ipart w)))
-           (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-              (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w)))
-           (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-              (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-           (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-              (s.
-                 (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rmul (ring (cf_reals Z)) s (ipart w)))) (ipart ((cf_conj Z) z))
-              (rneg (ring (cf_reals Z)) (ipart z)) (conj_imag_part Z rpart ipart join p z))
-           (eq_trans (rel (ring (cf_reals Z)))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                 (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                 (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                 (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rneg (ring (cf_reals Z))
-                       (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                    (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                    (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                       (rneg (ring (cf_reals Z))
-                          (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rneg (ring (cf_reals Z))
-                          (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                    (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                       (z'.
-                          (radd (ring (cf_reals Z)) z'
-                             (rneg (ring (cf_reals Z))
-                                (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w)))))
-                       (rmul (ring (cf_reals Z)) (rpart z) (rpart w)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rmul_comm (ring (cf_reals Z)) (rpart z) (rpart w)))
-                    (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                       (z'. (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z)) z'))
-                       (rneg (ring (cf_reals Z))
-                          (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w)))
-                       (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                       (eq_trans (rel (ring (cf_reals Z)))
-                          (rneg (ring (cf_reals Z))
-                             (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w)))
-                          (rneg (ring (cf_reals Z))
-                             (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-                          (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                          (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                             (z. (rneg (ring (cf_reals Z)) z))
-                             (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))
-                             (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                             (eq_trans (rel (ring (cf_reals Z)))
-                                (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (ipart w))
-                                (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                                (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                                (ring_neg_mul (ring (cf_reals Z)) (ipart z) (ipart w))
-                                (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                                   (z. (rneg (ring (cf_reals Z)) z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))
-                                   (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                                   (rmul_comm (ring (cf_reals Z)) (ipart z) (ipart w)))))
-                          (group_neg_neg (additive (ring (cf_reals Z)))
-                             (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))))
-                 (gcomm (additive (ring (cf_reals Z))) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                    (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-              (eq_sym (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                    (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                       (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                       (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                    (eq_trans (rel (ring (cf_reals Z)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                          (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                       (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                          (z'. (radd (ring (cf_reals Z)) z' (rmul (ring (cf_reals Z)) (ipart z) (ipart w))))
-                          (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                          (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rmul_comm (ring (cf_reals Z)) (rpart z) (rpart w)))
-                       (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                          (z'. (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z)) z'))
-                          (rmul (ring (cf_reals Z)) (ipart z) (ipart w))
-                          (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                          (rmul_comm (ring (cf_reals Z)) (ipart z) (ipart w))))
-                    (gcomm (additive (ring (cf_reals Z))) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))))))) ;
-Schema product_imag_part (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) (w : (rel (cf_ring Z))) :
-  (Id (rel (ring (cf_reals Z))) (ipart (rmul (cf_ring Z) ((cf_conj Z) z) w))
-     (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-        (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))) :=
-  (eq_trans (rel (ring (cf_reals Z))) (ipart (rmul (cf_ring Z) ((cf_conj Z) z) w))
-     (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart ((cf_conj Z) z)) (ipart w))
-        (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (rpart w)))
-     (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-        (rmul (ring (cf_reals Z)) (ipart z) (rpart w))) (times_imag_part Z rpart ipart join p ((cf_conj Z) z) w)
-     (eq_trans (rel (ring (cf_reals Z)))
-        (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart ((cf_conj Z) z)) (ipart w))
-           (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (rpart w)))
-        (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-           (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (rpart w)))
-        (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-           (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-        (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-           (s.
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) s (ipart w))
-                 (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (rpart w)))) (rpart ((cf_conj Z) z)) (rpart z)
-           (conj_real_part Z rpart ipart join p z))
-        (eq_trans (rel (ring (cf_reals Z)))
-           (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-              (rmul (ring (cf_reals Z)) (ipart ((cf_conj Z) z)) (rpart w)))
-           (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-              (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w)))
-           (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-              (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-           (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-              (s.
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                    (rmul (ring (cf_reals Z)) s (rpart w)))) (ipart ((cf_conj Z) z))
-              (rneg (ring (cf_reals Z)) (ipart z)) (conj_imag_part Z rpart ipart join p z))
-           (eq_trans (rel (ring (cf_reals Z)))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                 (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w)))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                 (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                 (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                    (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                    (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                    (z'.
-                       (radd (ring (cf_reals Z)) z'
-                          (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w))))
-                    (rmul (ring (cf_reals Z)) (rpart z) (ipart w)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                    (rmul_comm (ring (cf_reals Z)) (rpart z) (ipart w)))
-                 (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                    (z'. (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)) z'))
-                    (rmul (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z)) (rpart w))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                    (ring_neg_mul (ring (cf_reals Z)) (ipart z) (rpart w))))
-              (eq_sym (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                    (z'.
-                       (radd (ring (cf_reals Z)) z'
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))))
-                    (rmul (ring (cf_reals Z)) (rpart z) (ipart w)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                    (rmul_comm (ring (cf_reals Z)) (rpart z) (ipart w)))))))) ;
-Schema conj_of_conj (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) :
-  (Id (rel (cf_ring Z)) ((cf_conj Z) ((cf_conj Z) z)) z) :=
-  (parts_equal Z rpart ipart join p ((cf_conj Z) ((cf_conj Z) z)) z
-     (eq_trans (rel (ring (cf_reals Z))) (rpart ((cf_conj Z) ((cf_conj Z) z))) (rpart ((cf_conj Z) z)) (rpart z)
-        (conj_real_part Z rpart ipart join p ((cf_conj Z) z)) (conj_real_part Z rpart ipart join p z))
-     (eq_trans (rel (ring (cf_reals Z))) (ipart ((cf_conj Z) ((cf_conj Z) z)))
-        (rneg (ring (cf_reals Z)) (ipart ((cf_conj Z) z))) (ipart z)
-        (conj_imag_part Z rpart ipart join p ((cf_conj Z) z))
-        (eq_trans (rel (ring (cf_reals Z))) (rneg (ring (cf_reals Z)) (ipart ((cf_conj Z) z)))
-           (rneg (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (ipart z))) (ipart z)
-           (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))) (s. (rneg (ring (cf_reals Z)) s))
-              (ipart ((cf_conj Z) z)) (rneg (ring (cf_reals Z)) (ipart z)) (conj_imag_part Z rpart ipart join p z))
-           (group_neg_neg (additive (ring (cf_reals Z))) (ipart z))))) ;
-Schema conj_of_product (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) (w : (rel (cf_ring Z))) :
-  (Id (rel (cf_ring Z)) ((cf_conj Z) (rmul (cf_ring Z) z w)) (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w))) :=
-  (parts_equal Z rpart ipart join p ((cf_conj Z) (rmul (cf_ring Z) z w))
-     (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w))
-     (eq_trans (rel (ring (cf_reals Z))) (rpart ((cf_conj Z) (rmul (cf_ring Z) z w))) (rpart (rmul (cf_ring Z) z w))
-        (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-        (conj_real_part Z rpart ipart join p (rmul (cf_ring Z) z w))
-        (eq_trans (rel (ring (cf_reals Z))) (rpart (rmul (cf_ring Z) z w))
-           (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-              (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-           (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w))) (times_real_part Z rpart ipart join p z w)
-           (eq_trans (rel (ring (cf_reals Z)))
-              (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                 (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                 (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-              (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))))
-                 (radd (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                    (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-                    (radd (ring (cf_reals Z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                       (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                    (eq_trans (rel (ring (cf_reals Z)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-                       (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                          (z'.
-                             (radd (ring (cf_reals Z)) z'
-                                (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))))
-                          (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                          (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rmul_comm (ring (cf_reals Z)) (rpart z) (rpart w)))
-                       (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                          (z'. (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z)) z'))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                          (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                             (z. (rneg (ring (cf_reals Z)) z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))
-                             (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                             (rmul_comm (ring (cf_reals Z)) (ipart z) (ipart w)))))
-                    (gcomm (additive (ring (cf_reals Z))) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))))
-                 (eq_sym (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                    (radd (ring (cf_reals Z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                       (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                    (eq_trans (rel (ring (cf_reals Z)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-                       (radd (ring (cf_reals Z))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                          (rmul (ring (cf_reals Z)) (rpart w) (rpart z)))
-                       (eq_trans (rel (ring (cf_reals Z)))
-                          (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                             (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                          (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                             (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                          (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                             (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z))))
-                          (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                             (z'.
-                                (radd (ring (cf_reals Z)) z'
-                                   (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w)))))
-                             (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                             (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                             (rmul_comm (ring (cf_reals Z)) (rpart z) (rpart w)))
-                          (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                             (z'. (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart w) (rpart z)) z'))
-                             (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                             (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                             (eq_trans (rel (ring (cf_reals Z)))
-                                (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                                (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w)))
-                                (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))
-                                (ring_mul_neg (ring (cf_reals Z)) (ipart z) (ipart w))
-                                (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                                   (z. (rneg (ring (cf_reals Z)) z)) (rmul (ring (cf_reals Z)) (ipart z) (ipart w))
-                                   (rmul (ring (cf_reals Z)) (ipart w) (ipart z))
-                                   (rmul_comm (ring (cf_reals Z)) (ipart z) (ipart w))))))
-                       (gcomm (additive (ring (cf_reals Z))) (rmul (ring (cf_reals Z)) (rpart w) (rpart z))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (ipart z)))))))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart w))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart ((cf_conj Z) w)))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                 (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                 (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-                    (s.
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) s)
-                          (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))) (rpart w)
-                    (rpart ((cf_conj Z) w))
-                    (eq_sym (el (additive (ring (cf_reals Z)))) (rpart ((cf_conj Z) w)) (rpart w)
-                       (conj_real_part Z rpart ipart join p w)))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart ((cf_conj Z) w)))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rneg (ring (cf_reals Z)) (ipart w))))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart ((cf_conj Z) w)))
-                       (rmul (ring (cf_reals Z)) (ipart z) (ipart ((cf_conj Z) w))))
-                    (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                    (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-                       (s.
-                          (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart ((cf_conj Z) w)))
-                             (rmul (ring (cf_reals Z)) (ipart z) s))) (rneg (ring (cf_reals Z)) (ipart w))
-                       (ipart ((cf_conj Z) w))
-                       (eq_sym (el (additive (ring (cf_reals Z)))) (ipart ((cf_conj Z) w))
-                          (rneg (ring (cf_reals Z)) (ipart w)) (conj_imag_part Z rpart ipart join p w)))
-                    (eq_sym (rel (ring (cf_reals Z))) (rpart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart ((cf_conj Z) w)))
-                          (rmul (ring (cf_reals Z)) (ipart z) (ipart ((cf_conj Z) w))))
-                       (product_real_part Z rpart ipart join p z ((cf_conj Z) w))))))))
-     (eq_trans (rel (ring (cf_reals Z))) (ipart ((cf_conj Z) (rmul (cf_ring Z) z w)))
-        (rneg (ring (cf_reals Z)) (ipart (rmul (cf_ring Z) z w)))
-        (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-        (conj_imag_part Z rpart ipart join p (rmul (cf_ring Z) z w))
-        (eq_trans (rel (ring (cf_reals Z))) (rneg (ring (cf_reals Z)) (ipart (rmul (cf_ring Z) z w)))
-           (rneg (ring (cf_reals Z))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                 (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-           (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-           (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))) (s. (rneg (ring (cf_reals Z)) s))
-              (ipart (rmul (cf_ring Z) z w))
-              (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                 (rmul (ring (cf_reals Z)) (ipart z) (rpart w))) (times_imag_part Z rpart ipart join p z w))
-           (eq_trans (rel (ring (cf_reals Z)))
-              (rneg (ring (cf_reals Z))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-              (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                 (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-              (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (rneg (ring (cf_reals Z))
-                    (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (radd (ring (cf_reals Z)) (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                    (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (rneg (ring (cf_reals Z))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                    (rneg (ring (cf_reals Z))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                    (radd (ring (cf_reals Z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                    (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))) (z. (rneg (ring (cf_reals Z)) z))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                       (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                       (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                          (z'. (radd (ring (cf_reals Z)) z' (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                          (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                          (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                          (rmul_comm (ring (cf_reals Z)) (rpart z) (ipart w))))
-                    (group_neg_add (additive (ring (cf_reals Z))) (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                 (eq_sym (rel (ring (cf_reals Z)))
-                    (radd (ring (cf_reals Z))
-                       (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                    (radd (ring (cf_reals Z))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w))))
-                    (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                       (z'.
-                          (radd (ring (cf_reals Z)) z'
-                             (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))))
-                       (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                       (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)))
-                       (eq_trans (rel (ring (cf_reals Z)))
-                          (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w)))
-                          (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (ipart w) (rpart z)))
-                          (ring_mul_neg (ring (cf_reals Z)) (rpart z) (ipart w))
-                          (eq_map (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))
-                             (z. (rneg (ring (cf_reals Z)) z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart w))
-                             (rmul (ring (cf_reals Z)) (ipart w) (rpart z))
-                             (rmul_comm (ring (cf_reals Z)) (rpart z) (ipart w)))))))
-              (eq_trans (rel (ring (cf_reals Z)))
-                 (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rneg (ring (cf_reals Z)) (ipart w)))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                 (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart ((cf_conj Z) w)))
-                    (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                 (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                 (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-                    (s.
-                       (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) s)
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))) (rneg (ring (cf_reals Z)) (ipart w))
-                    (ipart ((cf_conj Z) w))
-                    (eq_sym (el (additive (ring (cf_reals Z)))) (ipart ((cf_conj Z) w))
-                       (rneg (ring (cf_reals Z)) (ipart w)) (conj_imag_part Z rpart ipart join p w)))
-                 (eq_trans (rel (ring (cf_reals Z)))
-                    (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart ((cf_conj Z) w)))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rpart w)))
-                    (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart ((cf_conj Z) w)))
-                       (rmul (ring (cf_reals Z)) (ipart z) (rpart ((cf_conj Z) w))))
-                    (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                    (eq_map (el (additive (ring (cf_reals Z)))) (rel (ring (cf_reals Z)))
-                       (s.
-                          (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart ((cf_conj Z) w)))
-                             (rmul (ring (cf_reals Z)) (ipart z) s))) (rpart w) (rpart ((cf_conj Z) w))
-                       (eq_sym (el (additive (ring (cf_reals Z)))) (rpart ((cf_conj Z) w)) (rpart w)
-                          (conj_real_part Z rpart ipart join p w)))
-                    (eq_sym (rel (ring (cf_reals Z))) (ipart (rmul (cf_ring Z) ((cf_conj Z) z) ((cf_conj Z) w)))
-                       (rsub (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (ipart ((cf_conj Z) w)))
-                          (rmul (ring (cf_reals Z)) (ipart z) (rpart ((cf_conj Z) w))))
-                       (product_imag_part Z rpart ipart join p z ((cf_conj Z) w))))))))) ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+let x - y := (rsub Ring x y) ;
+open complex_signs Z ;
+
+Schema product_real_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z w : Complex)
+    : rpart (conj z *_Z w) = rpart z * rpart w + ipart z * ipart w :=
+  calc rpart (conj z *_Z w)
+    = rpart (conj z) * rpart w - ipart (conj z) * ipart w  by times_real_part Z rpart ipart join p (conj z) w
+    = rpart z * rpart w - ipart (conj z) * ipart w
+        by conj_real_part Z rpart ipart join p z at rpart (conj z) in el Group
+    = rpart z * rpart w - (-ipart z) * ipart w             by conj_imag_part Z rpart ipart join p z in el Group
+    = rpart z * rpart w + ipart z * ipart w  by algebra ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+let x - y := (rsub Ring x y) ;
+open complex_signs Z ;
+
+Schema product_imag_part (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z w : Complex)
+    : ipart (conj z *_Z w) = rpart z * ipart w - ipart z * rpart w :=
+  calc ipart (conj z *_Z w)
+    = rpart (conj z) * ipart w + ipart (conj z) * rpart w  by times_imag_part Z rpart ipart join p (conj z) w
+    = rpart z * ipart w + ipart (conj z) * rpart w
+        by conj_real_part Z rpart ipart join p z at rpart (conj z) in el Group
+    = rpart z * ipart w + (-ipart z) * rpart w             by conj_imag_part Z rpart ipart join p z in el Group
+    = rpart z * ipart w - ipart z * rpart w  by algebra ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema conj_of_conj (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z : Complex) : conj (conj z) =_Z z :=
+  (parts_equal Z rpart ipart join p (conj (conj z)) z
+    (calc rpart (conj (conj z))
+      = rpart (conj z)  by conj_real_part Z rpart ipart join p (conj z) at rpart (conj (conj z))
+      = rpart z         by conj_real_part Z rpart ipart join p z at rpart (conj z))
+    (calc ipart (conj (conj z))
+      = -ipart (conj z)  by conj_imag_part Z rpart ipart join p (conj z)
+      = -(-ipart z)      by conj_imag_part Z rpart ipart join p z
+      = ipart z          by group_neg_neg Group (ipart z))) ;
+
+End ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+let x - y := (rsub Ring x y) ;
+open complex_signs Z ;
+
+Schema conj_of_product (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z w : Complex) : conj (z *_Z w) =_Z conj z *_Z conj w :=
+  (parts_equal Z rpart ipart join p (conj (z *_Z w)) (conj z *_Z conj w)
+    (calc rpart (conj (z *_Z w))
+      = rpart (z *_Z w)
+          by conj_real_part Z rpart ipart join p (z *_Z w) at rpart (conj (z *_Z w))
+      = rpart z * rpart w - ipart z * ipart w                by times_real_part Z rpart ipart join p z w
+      = rpart z * rpart w + ipart z * (-ipart w)  by algebra
+      = rpart z * rpart (conj w) + ipart z * (-ipart w)
+          by sym conj_real_part Z rpart ipart join p w at rpart w in el Group
+      = rpart z * rpart (conj w) + ipart z * ipart (conj w)
+          by sym conj_imag_part Z rpart ipart join p w in el Group
+      = rpart (conj z *_Z conj w)
+          by sym product_real_part Z rpart ipart join p z (conj w))
+    (calc ipart (conj (z *_Z w))
+      = -ipart (z *_Z w)                                     by conj_imag_part Z rpart ipart join p (z *_Z w)
+      = -(rpart z * ipart w + ipart z * rpart w)             by times_imag_part Z rpart ipart join p z w
+      = rpart z * (-ipart w) - ipart z * rpart w  by algebra
+      = rpart z * ipart (conj w) - ipart z * rpart w
+          by sym conj_imag_part Z rpart ipart join p w in el Group
+      = rpart z * ipart (conj w) - ipart z * rpart (conj w)
+          by sym conj_real_part Z rpart ipart join p w at rpart w in el Group
+      = ipart (conj z *_Z conj w)
+          by sym product_imag_part Z rpart ipart join p z (conj w))) ;
+
+End ;
 # |z|^2 = rpart(z)^2 + ipart(z)^2
-Schema square_by_parts (Z : ComplexField) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s : (rel (ring (cf_reals Z)))) -> (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))))
-  (p : (HasRealParts Z rpart ipart join)) (z : (rel (cf_ring Z))) :
-  (Id (rel (ring (cf_reals Z))) ((cf_square Z) z)
-     (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart z))
-        (rmul (ring (cf_reals Z)) (ipart z) (ipart z)))) :=
-  (eq_trans (rel (ring (cf_reals Z))) ((cf_square Z) z) (rpart ((cf_real Z) ((cf_square Z) z)))
-     (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart z))
-        (rmul (ring (cf_reals Z)) (ipart z) (ipart z)))
-     (eq_sym (rel (ring (cf_reals Z))) (rpart ((cf_real Z) ((cf_square Z) z))) ((cf_square Z) z)
-        (real_real_part Z rpart ipart join p ((cf_square Z) z)))
-     (eq_trans (rel (ring (cf_reals Z))) (rpart ((cf_real Z) ((cf_square Z) z)))
-        (rpart (rmul (cf_ring Z) ((cf_conj Z) z) z))
-        (radd (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) (rpart z) (rpart z))
-           (rmul (ring (cf_reals Z)) (ipart z) (ipart z)))
-        (eq_map (rel (cf_ring Z)) (rel (ring (cf_reals Z))) (z. (rpart z)) ((cf_real Z) ((cf_square Z) z))
-           (rmul (cf_ring Z) ((cf_conj Z) z) z) (fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) z)))
-        (product_real_part Z rpart ipart join p z z))) ;
+Section (Z : ComplexField) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+
+Schema square_by_parts (rpart ipart : (Pi (z : Complex) -> Scalar)) (join : (Pi (s t : Scalar) -> Complex))
+    (p : HasRealParts Z rpart ipart join) (z : Complex) : sqabs z = rpart z * rpart z + ipart z * ipart z :=
+  calc sqabs z
+    = rpart (complex (sqabs z))              by sym real_real_part Z rpart ipart join p (sqabs z)
+    = rpart (conj z *_Z z)                   by fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) z) in Complex
+    = rpart z * rpart z + ipart z * ipart z  by product_real_part Z rpart ipart join p z z ;
+
+End ;

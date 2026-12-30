@@ -1,0 +1,63 @@
+# Functional Analysis 2 (E. Rosenberger, Summer Term 2020): what is proved
+
+Compared with the lecture notes on 2026-12-30. The numbers are those of the notes; the address of the PDF is in `docs/reference/textbooks.tsv`. All files are in
+`texts/functional_analysis/` unless another folder is named. "Part" means that something of the statement is missing; it is said what.
+
+## Chapters 1 and 2: spectral theorem, operators with a domain, semigroups
+
+| Number | Subject | Where, and what is missing |
+|---|---|---|
+| 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
+| 1.2, 1.11 | functional calculus | open; only positive roots (`operator_root.obt`) and the family below |
+| 1.3 to 1.5 | compact operators | open |
+| 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
+| 1.14, 1.15 | spectral projections | `spectral_family.obt`; part: for the sets of all numbers up to r, not for all Borel sets |
+| 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |
+| 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
+| 1.20 to 1.31 | support, multiplication form, essential spectrum | open; multiplication operators are in `texts/integration` |
+| 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure of an operator is not treated |
+| 2.11 | adjoint of an operator | part: i) (`adjoint_graph_closed`) |
+| 2.12, 2.14 | symmetric extensions | part: 2.14 iii) (`selfadjoint_is_maximal`) |
+| 2.15, 2.16 | resolvent of a closed operator | `closed_operator.obt`; the resolvent formula is in `resolvent.obt` |
+| 2.21 | criterion for self-adjointness | part: i) <=> iii) (`selfadjoint_shift_onto`, `selfadjoint_from_shifts`) |
+| 2.20, 2.22 to 2.24, 2.29 to 2.32 | essential self-adjointness, deficiency indices, extension of Friedrichs | open |
+| 2.41 | spectrum of a self-adjoint operator | part: it is real (`selfadjoint_resolvent_not_real`); that it is not empty is proved for bounded operators only |
+| 2.42 to 2.46 | normal operators, functional calculus | open |
+| 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18; no functions g(A) |
+| 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
+| 2.51, 2.54, 2.55 | first properties | part: for contraction semigroups (`hille_yosida.obt`, `generator_resolvents.obt`, `hille_yosida_converse.obt`) |
+| 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |
+| 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
+| 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
+| 2.64 to 2.71 | dissipative operators, Lumer-Phillips | open |
+| 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
+| 2.74 to 2.81 | theorem of Stone | open |
+| 2.88 to 2.96 | commuting operators, Weyl relation | open |
+| 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
+
+## Chapter 3: locally convex spaces
+
+The scalars are an ordered field, so the real case; the notes allow complex scalars. A finite sum of seminorms takes the place of the maximum of finitely many.
+
+| Number | Subject | Where, and what is missing |
+|---|---|---|
+| 3.1, 3.3 | seminorms, their topology | `seminorm_family.obt` |
+| 3.2 | sums and multiples are continuous | `family_sum_continuous`, `family_multiple_continuous` |
+| 3.4 | examples | vii) and viii) in `weak_topology.obt` |
+| 3.5 | Hausdorff property | i) <=> ii) (`family_hausdorff`, `family_separating`) |
+| 3.6 | Minkowski functional | `minkowski.obt` |
+| 3.7 | convex base and seminorms | `vector_topology.obt` |
+| 3.8 to 3.10, 3.14 | continuous seminorms, linear maps | `continuous_seminorms.obt` |
+| 3.11 to 3.13 | nets | `nets.obt` |
+| 3.15 | continuous functionals | `continuous_below_sum`, `below_sum_continuous` |
+| 3.17 | Hahn-Banach | `extended_functional` |
+| 3.18, 3.20, 3.22 | separating hyperplanes | `separating_hyperplane.obt`, without 3.20 iv) (compact set) |
+| 3.19 | open set and its functional | `minkowski_continuous` |
+| 3.21 | functionals separate points | `functional_not_zero` |
+| 3.23, 3.25 | dual pairs | `dual_pairs.obt`; the examples 3.24 are open |
+| 3.26 | a functional in the span | i) <=> ii), for sums, as part of `functional_span.obt` |
+| 3.27 | dual space of the weak topology | `functional_from_pair`, `functional_of_pair` in `dual_pairs.obt` |
+| 3.28, 3.29 | metrizable spaces | `countable_seminorms.obt`, `metrizable_space.obt` (a supremum for the series (3.15)) |
+| 3.30, 3.31 | Fréchet spaces, uniform boundedness | `frechet_space.obt` |
+| 3.32, 3.33 | open mapping theorem, examples | open |
+| 3.36 to 3.47 | distributions, Fourier transform | open |

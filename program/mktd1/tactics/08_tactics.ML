@@ -43,12 +43,18 @@ local
   fun renamed ty n ax =
     let val letters = List.tabulate (n, fn k => letter (k + 1))
     in Option.map (close ty letters) (at_terms (List.map (variable ty) letters) ax) end
-  fun instance ty ts ax : Thm =
-    case at_terms ts ax of
-      SOME th => th
-    | NONE => (case Option.mapPartial (at_terms ts) (renamed ty (List.length ts) ax) of
-                 SOME th => th
-               | NONE => raise (excErr "instance of an axiom: a variable would be captured, or a formula is not in Fm_0+"))
+  (* [WHY] One step of a derivation, the alias all_elim of seq_kit_base.ML: written out, each variable takes three steps,
+     and most steps of many proofs were these. *)
+  fun all_elim (rule : Thm -> Thm) (ax : Thm) : Thm =
+    Thm.alias "all_elim" (fn [a] => rule a | _ => raise (excErr "all_elim: one premise")) [ax]
+  fun instance _ [] ax : Thm = ax
+    | instance ty ts ax =
+        all_elim (fn a =>
+          case at_terms ts a of
+            SOME th => th
+          | NONE => (case Option.mapPartial (at_terms ts) (renamed ty (List.length ts) a) of
+                       SOME th => th
+                     | NONE => raise (excErr "instance of an axiom: a variable would be captured, or a formula is not in Fm_0+"))) ax
   fun axiom_at (fs : Truth.Expression list) (ax : Thm) (c : Ctx.Expression) : Thm =
     let val th = instance TTruth_Expression (List.map formula fs) ax
     in if c = c0 then th else Weak c th end
@@ -95,9 +101,9 @@ fun ZetaAx f t x =
     val free = x :: PedestalDefinitions.free_vars_fm f
     val names = List.tabulate (List.length free + 1, fn k => letter (k + 1))
     val v = valOf (List.find (fn v => not (List.exists (fn w => w = v) free)) names)
-  in case at_terms [formula f, class t] (ZetaAx_closed x v) of
+  in all_elim (fn a => case at_terms [formula f, class t] a of
        SOME th => th
-     | NONE => raise (excErr "ZetaAx: x is free in t, or a variable would be captured")
+     | NONE => raise (excErr "ZetaAx: x is free in t, or a variable would be captured")) (ZetaAx_closed x v)
   end
 fun EpsIndAx K = instance TClass [class K] EpsIndAx_closed
 fun PowSetAx A = instance TClass [class A] PowSetAx_closed

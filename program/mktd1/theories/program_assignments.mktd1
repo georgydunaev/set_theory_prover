@@ -8,137 +8,151 @@ section "States";
 
 lemma lem_states_arrow : forall N s. s in States(N) --> s in Arrow(N, omega)
 proof
-  take N s; assume h;
-  show by rewrite [unfold def_states [N]] h;
+  take N s; assume h : s in States(N);
+  show s in Arrow(N, omega) by rewrite [unfold def_states [N]] h;
 qed;
 
 lemma thm_states_set : forall N. N set --> States(N) set
 proof
-  take N; assume h;
-  have c : ClassProduct(N, omega) set by thm_class_product_set [N, omega] h (in_set thm_omega_in_ordinals);
-  have p : Power(ClassProduct(N, omega)) set by lem_power_set_from_tarski [ClassProduct(N, omega)] c;
+  take N; assume h : N set;
+  have c : ClassProduct(N, omega) set by use (use (thm_class_product_set [N, omega]) h) (in_set thm_omega_in_ordinals);
+  have p : Power(ClassProduct(N, omega)) set by use (lem_power_set_from_tarski [ClassProduct(N, omega)]) c;
   have m : forall s. s in States(N) --> s in Power(ClassProduct(N, omega)) proof
-    take s; assume k;
-    note f = fwd (elem def_function_space [N, omega] [s]) (lem_states_arrow [N, s] k);
+    take s; assume k : s in States(N);
+    note f = fwd (elem def_function_space [N, omega] [s]) (use (lem_states_arrow [N, s]) k);
     have i : forall z. z in s --> z in ClassProduct(N, omega) proof
-      take z; assume j;
-      obtain u v where r : z = (u, v) /\ (u in N /\ v in omega) by use (andE1 (andE2 f)) [z] j;
-      show by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [N, omega, u, v]) (andE2 r));
+      take z; assume j : z in s;
+      obtain u v where r : z = (u, v) /\ (u in N /\ v in omega) by use (inst (andE1 (andE2 f)) [z]) j;
+      show z in ClassProduct(N, omega) by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [N, omega, u, v]) (andE2 r));
     qed;
-    show by bwd (elem def_power_class [ClassProduct(N, omega)] [s]) (andI (in_set k) (subI i));
+    show s in Power(ClassProduct(N, omega)) by bwd (elem def_power_class [ClassProduct(N, omega)] [s]) (andI (in_set k) (subI i));
   qed;
-  show States(N) set by HeredityAx [States(N), Power(ClassProduct(N, omega))] (andI (subI m) p);
+  show States(N) set by use (HeredityAx [States(N), Power(ClassProduct(N, omega))]) (andI (subI m) p);
 qed;
 
 definition def_updated (s x n) : Updated(s, x, n) = {p | exists a b. p = (a, b) /\ ((a = x /\ b = n) \/ (~(a = x) /\ (a, b) in s))};
 
 lemma lem_updated_cases : forall s x n u v. (u, v) in Updated(s, x, n) --> (u = x /\ v = n) \/ (~(u = x) /\ (u, v) in s)
 proof
-  take s x n u v; assume h;
+  take s x n u v; assume h : (u, v) in Updated(s, x, n);
   obtain y z where k : (u, v) = (y, z) /\ ((y = x /\ z = n) \/ (~(y = x) /\ (y, z) in s)) by andE2 (fwd (elem def_updated [s, x, n] [(u, v)]) h);
-  note e = thm_dunaev_opair_injective [u, v, y, z] (andE1 k);
-  show by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 k);
+  note e = use (thm_dunaev_opair_injective [u, v, y, z]) (andE1 k);
+  show (u = x /\ v = n) \/ (~(u = x) /\ (u, v) in s) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 k);
 qed;
 
 lemma lem_updated_from_cases : forall s x n u v. (u, v) set --> (u = x /\ v = n) \/ (~(u = x) /\ (u, v) in s) --> (u, v) in Updated(s, x, n)
 proof
-  take s x n u v; assume h k;
-  show by bwd (elem def_updated [s, x, n] [(u, v)]) (andI h (exI [u] (exI [v] (andI (refl [(u, v)]) k))));
+  take s x n u v; assume h : (u, v) set; assume k : (u = x /\ v = n) \/ (~(u = x) /\ (u, v) in s);
+  show (u, v) in Updated(s, x, n) by bwd (elem def_updated [s, x, n] [(u, v)]) (andI h (exI {exists a b. (u, v) = (a, b) /\ ((a = x /\ b = n) \/ (~(a = x) /\ (a, b) in s))} [u] (exI {exists b. (u, v) = (u, b) /\ ((u = x /\ b = n) \/ (~(u = x) /\ (u, b) in s))} [v] (andI (refl [(u, v)]) k))));
 qed;
 
 lemma lem_updated_at_variable : forall s x n. x set --> n set --> (x, n) in Updated(s, x, n)
 proof
-  take s x n; assume h k;
-  show by lem_updated_from_cases [s, x, n, x, n] (lem_dunaev_pair_set [x, n] (andI h k)) (orI1 {~(x = x) /\ (x, n) in s} (andI (refl [x]) (refl [n])));
+  take s x n; assume h : x set; assume k : n set;
+  show (x, n) in Updated(s, x, n) by use (use (lem_updated_from_cases [s, x, n, x, n]) (use (lem_dunaev_pair_set [x, n]) (andI h k))) (orI1 {~(x = x) /\ (x, n) in s} (andI (refl [x]) (refl [n])));
 qed;
 
 lemma lem_updated_elsewhere : forall N s x n y. s in States(N) --> y in N --> ~(y = x) --> (y, s(y)) in Updated(s, x, n)
 proof
-  take N s x n y; assume h i d;
-  note m = lem_arrow_value_pair [N, omega, s, y] (lem_states_arrow [N, s] h) i;
-  show by lem_updated_from_cases [s, x, n, y, s(y)] (in_set m) (orI2 {y = x /\ s(y) = n} (andI d m));
+  take N s x n y; assume h : s in States(N); assume i : y in N; assume d : ~(y = x);
+  note m = use (use (lem_arrow_value_pair [N, omega, s, y]) (use (lem_states_arrow [N, s]) h)) i;
+  show (y, s(y)) in Updated(s, x, n) by use (use (lem_updated_from_cases [s, x, n, y, s(y)]) (in_set m)) (orI2 {y = x /\ s(y) = n} (andI d m));
 qed;
 
 # [WHY] The variable is c: the definitions unfolded below bind x.
 lemma lem_updated_state : forall N s c n. N set --> s in States(N) --> c in N --> n in omega --> Updated(s, c, n) in States(N)
 proof
-  take N s c n; assume g h i j;
-  note a = lem_states_arrow [N, s] h;
+  take N s c n; assume g : N set; assume h : s in States(N); assume i : c in N; assume j : n in omega;
+  note a = use (lem_states_arrow [N, s]) h;
   have p : forall z. z in Updated(s, c, n) --> exists u v. z = (u, v) /\ (u in N /\ v in omega) proof
-    take z; assume m;
+    take z; assume m : z in Updated(s, c, n);
     obtain y w where k : z = (y, w) /\ ((y = c /\ w = n) \/ (~(y = c) /\ (y, w) in s)) by andE2 (fwd (elem def_updated [s, c, n] [z]) m);
     have l : y = c /\ w = n --> y in N /\ w in omega proof
-      assume e;
+      assume e : y = c /\ w = n;
       have e1 : y in N by rewrite [eqSym (andE1 e)] i;
       have e2 : w in omega by rewrite [eqSym (andE2 e)] j;
-      show by andI e1 e2;
+      show y in N /\ w in omega by andI e1 e2;
     qed;
     have r : ~(y = c) /\ (y, w) in s --> y in N /\ w in omega proof
-      assume e;
-      note q = lem_arrow_pair [N, omega, s, y, w] a (andE2 e);
-      show by andI (andE1 q) (andE2 q);
+      assume e : ~(y = c) /\ (y, w) in s;
+      note q = use (use (lem_arrow_pair [N, omega, s, y, w]) a) (andE2 e);
+      show y in N /\ w in omega by andI (andE1 q) (andE2 q);
     qed;
-    show by exI [y] (exI [w] (andI (andE1 k) (orE (andE2 k) l r)));
+    show exists u v. z = (u, v) /\ (u in N /\ v in omega) by exI {exists u v. z = (u, v) /\ (u in N /\ v in omega)} [y] (exI {exists v. z = (y, v) /\ (y in N /\ v in omega)} [w] (andI (andE1 k) (orE (andE2 k) l r)));
   qed;
   have t : forall x. x in N --> exists y. (x, y) in Updated(s, c, n) proof
-    take x; assume m;
+    take x; assume m : x in N;
     have l : x = c --> exists y. (x, y) in Updated(s, c, n) proof
-      assume e;
-      have k : (x, n) in Updated(s, c, n) by rewrite [eqSym e] (lem_updated_at_variable [s, c, n] (in_set i) (in_set j));
-      show by exI [n] k;
+      assume e : x = c;
+      have k : (x, n) in Updated(s, c, n) by rewrite [eqSym e] (use (use (lem_updated_at_variable [s, c, n]) (in_set i)) (in_set j));
+      show exists y. (x, y) in Updated(s, c, n) by exI {exists y. (x, y) in Updated(s, c, n)} [n] k;
     qed;
     have r : ~(x = c) --> exists y. (x, y) in Updated(s, c, n) proof
-      assume e;
-      show by exI [s(x)] (lem_updated_elsewhere [N, s, c, n, x] h m e);
+      assume e : ~(x = c);
+      show exists y. (x, y) in Updated(s, c, n) by exI {exists y. (x, y) in Updated(s, c, n)} [s(x)] (use (use (use (lem_updated_elsewhere [N, s, c, n, x]) h) m) e);
     qed;
-    show by cases l r;
+    show exists y. (x, y) in Updated(s, c, n) by cases l r;
   qed;
   have v : forall x y z. (x, y) in Updated(s, c, n) /\ (x, z) in Updated(s, c, n) --> y = z proof
-    take x y z; assume m;
-    note q1 = lem_updated_cases [s, c, n, x, y] (andE1 m);
-    note d = lem_updated_cases [s, c, n, x, z] (andE2 m);
-    cases q1;
-    case e;
-      cases d;
-      case f by eqTrans (andE2 e) (eqSym (andE2 f));
-      case f by botE (negE (andE1 f) (andE1 e));
+    take x y z; assume m : (x, y) in Updated(s, c, n) /\ (x, z) in Updated(s, c, n);
+    note q1 = use (lem_updated_cases [s, c, n, x, y]) (andE1 m);
+    note d = use (lem_updated_cases [s, c, n, x, z]) (andE2 m);
+    have l : x = c /\ y = n --> y = z proof
+      assume e : x = c /\ y = n;
+      have l1 : x = c /\ z = n --> y = z proof
+        assume f : x = c /\ z = n;
+        show y = z by eqTrans (andE2 e) (eqSym (andE2 f));
+      qed;
+      have l2 : ~(x = c) /\ (x, z) in s --> y = z proof
+        assume f : ~(x = c) /\ (x, z) in s;
+        show y = z by botE (negE (andE1 f) (andE1 e));
+      qed;
+      show y = z by orE d l1 l2;
     qed;
-    case e;
-      cases d;
-      case f by botE (negE (andE1 e) (andE1 f));
-      case f by eqTrans (eqSym (andE3 (lem_arrow_pair [N, omega, s, x, y] a (andE2 e)))) (andE3 (lem_arrow_pair [N, omega, s, x, z] a (andE2 f)));
+    have r : ~(x = c) /\ (x, y) in s --> y = z proof
+      assume e : ~(x = c) /\ (x, y) in s;
+      have r1 : x = c /\ z = n --> y = z proof
+        assume f : x = c /\ z = n;
+        show y = z by botE (negE (andE1 e) (andE1 f));
+      qed;
+      have r2 : ~(x = c) /\ (x, z) in s --> y = z proof
+        assume f : ~(x = c) /\ (x, z) in s;
+        show y = z by eqTrans (eqSym (andE3 (use (use (lem_arrow_pair [N, omega, s, x, y]) a) (andE2 e)))) (andE3 (use (use (lem_arrow_pair [N, omega, s, x, z]) a) (andE2 f)));
+      qed;
+      show y = z by orE d r1 r2;
     qed;
+    show y = z by orE q1 l r;
   qed;
-  note w = lem_arrow_from_pairs [N, omega, Updated(s, c, n)] g p t (bwd (unfold def_single_valued [Updated(s, c, n)]) v);
+  note w = use (use (use (use (lem_arrow_from_pairs [N, omega, Updated(s, c, n)]) g) p) t) (bwd (unfold def_single_valued [Updated(s, c, n)]) v);
   show Updated(s, c, n) in States(N) by rewrite [eqSym (unfold def_states [N])] w;
 qed;
 
 lemma thm_updated_state : forall N s x n. N set --> s in States(N) --> x in N --> n in omega --> Updated(s, x, n) in States(N)
 proof
-  take N s x n; assume g h i j;
-  show by lem_updated_state [N, s, x, n] g h i j;
+  take N s x n; assume g : N set; assume h : s in States(N); assume i : x in N; assume j : n in omega;
+  show Updated(s, x, n) in States(N) by use (use (use (use (lem_updated_state [N, s, x, n]) g) h) i) j;
 qed;
 
 lemma lem_state_value_from_pair : forall N t y v. t in States(N) --> (y, v) in t --> t(y) = v
 proof
-  take N t y v; assume h k;
-  show by andE3 (lem_arrow_pair [N, omega, t, y, v] (lem_states_arrow [N, t] h) k);
+  take N t y v; assume h : t in States(N); assume k : (y, v) in t;
+  show t(y) = v by andE3 (use (use (lem_arrow_pair [N, omega, t, y, v]) (use (lem_states_arrow [N, t]) h)) k);
 qed;
 
 # The changed variable has the new value.
 lemma thm_updated_variable : forall N s x n. N set --> s in States(N) --> x in N --> n in omega --> (Updated(s, x, n))(x) = n
 proof
-  take N s x n; assume g h i j;
-  note u = thm_updated_state [N, s, x, n] g h i j;
-  show by lem_state_value_from_pair [N, Updated(s, x, n), x, n] u (lem_updated_at_variable [s, x, n] (in_set i) (in_set j));
+  take N s x n; assume g : N set; assume h : s in States(N); assume i : x in N; assume j : n in omega;
+  note u = use (use (use (use (thm_updated_state [N, s, x, n]) g) h) i) j;
+  show (Updated(s, x, n))(x) = n by use (use (lem_state_value_from_pair [N, Updated(s, x, n), x, n]) u) (use (use (lem_updated_at_variable [s, x, n]) (in_set i)) (in_set j));
 qed;
 
 # The other variables keep their values.
 lemma thm_other_variables_kept : forall N s x n y. N set --> s in States(N) --> x in N --> n in omega --> y in N --> ~(y = x) --> (Updated(s, x, n))(y) = s(y)
 proof
-  take N s x n y; assume g h i j m d;
-  note u = thm_updated_state [N, s, x, n] g h i j;
-  show by lem_state_value_from_pair [N, Updated(s, x, n), y, s(y)] u (lem_updated_elsewhere [N, s, x, n, y] h m d);
+  take N s x n y; assume g : N set; assume h : s in States(N); assume i : x in N; assume j : n in omega; assume m : y in N; assume d : ~(y = x);
+  note u = use (use (use (use (thm_updated_state [N, s, x, n]) g) h) i) j;
+  show (Updated(s, x, n))(y) = s(y) by use (use (lem_state_value_from_pair [N, Updated(s, x, n), y, s(y)]) u) (use (use (use (lem_updated_elsewhere [N, s, x, n, y]) h) m) d);
 qed;
 
 section "Assignments";
@@ -150,65 +164,65 @@ abbrevTerm EndState (N s x e) := Updated(s, x, (ExpressionValue(N, s))(e));
 
 lemma lem_assignment_end_state : forall N x e s. N set --> x in N --> e in Expressions(N) --> s in States(N) --> EndState(N, s, x, e) in States(N)
 proof
-  take N x e s; assume g i j h;
-  show by thm_updated_state [N, s, x, (ExpressionValue(N, s))(e)] g h i (thm_expression_value_in_omega [N, s, e] h j);
+  take N x e s; assume g : N set; assume i : x in N; assume j : e in Expressions(N); assume h : s in States(N);
+  show EndState(N, s, x, e) in States(N) by use (use (use (use (thm_updated_state [N, s, x, (ExpressionValue(N, s))(e)]) g) h) i) (use (use (thm_expression_value_in_omega [N, s, e]) h) j);
 qed;
 
 lemma lem_assignment_pair : forall N x e s t. N set --> x in N --> e in Expressions(N) --> ((s, t) in AssignmentRelation(N, x, e) <--> s in States(N) /\ t = EndState(N, s, x, e))
 proof
-  take N x e s t; assume g i j;
-  parts;
-  part;
-    assume h;
+  take N x e s t; assume g : N set; assume i : x in N; assume j : e in Expressions(N);
+  have a : (s, t) in AssignmentRelation(N, x, e) --> s in States(N) /\ t = EndState(N, s, x, e) proof
+    assume h : (s, t) in AssignmentRelation(N, x, e);
     obtain u where k : u in States(N) /\ (s, t) = (u, EndState(N, u, x, e)) by andE2 (fwd (elem def_assignment_relation [N, x, e] [(s, t)]) h);
-    note c = thm_dunaev_opair_injective [s, t, u, EndState(N, u, x, e)] (andE2 k);
-    show by rewrite [eqSym (andE1 c)] (andI (andE1 k) (andE2 c));
+    note c = use (thm_dunaev_opair_injective [s, t, u, EndState(N, u, x, e)]) (andE2 k);
+    show s in States(N) /\ t = EndState(N, s, x, e) by rewrite [eqSym (andE1 c)] (andI (andE1 k) (andE2 c));
   qed;
-  part;
-    assume h;
-    note w = lem_assignment_end_state [N, x, e, s] g i j (andE1 h);
-    have p : (s, EndState(N, s, x, e)) set by lem_dunaev_pair_set [s, EndState(N, s, x, e)] (andI (in_set (andE1 h)) (in_set w));
-    have m : (s, EndState(N, s, x, e)) in AssignmentRelation(N, x, e) by bwd (elem def_assignment_relation [N, x, e] [(s, EndState(N, s, x, e))]) (andI p (exI [s] (andI (andE1 h) (refl [(s, EndState(N, s, x, e))]))));
-    show by rewrite [eqSym (andE2 h)] m;
+  have b : s in States(N) /\ t = EndState(N, s, x, e) --> (s, t) in AssignmentRelation(N, x, e) proof
+    assume h : s in States(N) /\ t = EndState(N, s, x, e);
+    note w = use (use (use (use (lem_assignment_end_state [N, x, e, s]) g) i) j) (andE1 h);
+    have p : (s, EndState(N, s, x, e)) set by use (lem_dunaev_pair_set [s, EndState(N, s, x, e)]) (andI (in_set (andE1 h)) (in_set w));
+    have m : (s, EndState(N, s, x, e)) in AssignmentRelation(N, x, e) by bwd (elem def_assignment_relation [N, x, e] [(s, EndState(N, s, x, e))]) (andI p (exI {exists u. u in States(N) /\ (s, EndState(N, s, x, e)) = (u, EndState(N, u, x, e))} [s] (andI (andE1 h) (refl [(s, EndState(N, s, x, e))]))));
+    show (s, t) in AssignmentRelation(N, x, e) by rewrite [eqSym (andE2 h)] m;
   qed;
+  show (s, t) in AssignmentRelation(N, x, e) <--> s in States(N) /\ t = EndState(N, s, x, e) by iff a b;
 qed;
 
 lemma lem_assignment_relation : forall N x e. N set --> x in N --> e in Expressions(N) --> AssignmentRelation(N, x, e) in StateRelations(States(N))
 proof
-  take N x e; assume g i j;
+  take N x e; assume g : N set; assume i : x in N; assume j : e in Expressions(N);
   have p : forall z. z in AssignmentRelation(N, x, e) --> exists s t. z = (s, t) /\ (s in States(N) /\ t in States(N)) proof
-    take z; assume h;
+    take z; assume h : z in AssignmentRelation(N, x, e);
     obtain u where k : u in States(N) /\ z = (u, EndState(N, u, x, e)) by andE2 (fwd (elem def_assignment_relation [N, x, e] [z]) h);
-    note w = lem_assignment_end_state [N, x, e, u] g i j (andE1 k);
-    show by exI [u] (exI [EndState(N, u, x, e)] (andI (andE2 k) (andI (andE1 k) w)));
+    note w = use (use (use (use (lem_assignment_end_state [N, x, e, u]) g) i) j) (andE1 k);
+    show exists s t. z = (s, t) /\ (s in States(N) /\ t in States(N)) by exI {exists s t. z = (s, t) /\ (s in States(N) /\ t in States(N))} [u] (exI {exists t. z = (u, t) /\ (u in States(N) /\ t in States(N))} [EndState(N, u, x, e)] (andI (andE2 k) (andI (andE1 k) w)));
   qed;
-  show by lem_state_relation_by_pairs [States(N), AssignmentRelation(N, x, e)] (thm_states_set [N] g) p;
+  show AssignmentRelation(N, x, e) in StateRelations(States(N)) by use (use (lem_state_relation_by_pairs [States(N), AssignmentRelation(N, x, e)]) (use (thm_states_set [N]) g)) p;
 qed;
 
 lemma thm_assignment_program : forall N x e. N set --> x in N --> e in Expressions(N) --> AssignmentProgram(N, x, e) in Programs(States(N))
 proof
-  take N x e; assume g i j;
-  show by rewrite [eqSym (unfold def_assignment_program [N, x, e])] (thm_step_program [States(N), AssignmentRelation(N, x, e)] (lem_assignment_relation [N, x, e] g i j));
+  take N x e; assume g : N set; assume i : x in N; assume j : e in Expressions(N);
+  show AssignmentProgram(N, x, e) in Programs(States(N)) by rewrite [eqSym (unfold def_assignment_program [N, x, e])] (use (thm_step_program [States(N), AssignmentRelation(N, x, e)]) (use (use (use (lem_assignment_relation [N, x, e]) g) i) j));
 qed;
 
 lemma thm_meaning_of_assignment : forall N x e s t. N set --> x in N --> e in Expressions(N) --> ((s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e)) <--> s in States(N) /\ t = Updated(s, x, (ExpressionValue(N, s))(e)))
 proof
-  take N x e s t; assume g i j;
-  have m : (Sem(States(N)))(AssignmentProgram(N, x, e)) = AssignmentRelation(N, x, e) by rewrite [eqSym (unfold def_assignment_program [N, x, e])] (thm_meaning_of_step [States(N), AssignmentRelation(N, x, e)] (thm_states_set [N] g) (lem_assignment_relation [N, x, e] g i j));
-  show by rewrite [eqSym m] (lem_assignment_pair [N, x, e, s, t] g i j);
+  take N x e s t; assume g : N set; assume i : x in N; assume j : e in Expressions(N);
+  have m : (Sem(States(N)))(AssignmentProgram(N, x, e)) = AssignmentRelation(N, x, e) by rewrite [eqSym (unfold def_assignment_program [N, x, e])] (use (use (thm_meaning_of_step [States(N), AssignmentRelation(N, x, e)]) (use (thm_states_set [N]) g)) (use (use (use (lem_assignment_relation [N, x, e]) g) i) j));
+  show (s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e)) <--> s in States(N) /\ t = Updated(s, x, (ExpressionValue(N, s))(e)) by rewrite [eqSym m] (use (use (use (lem_assignment_pair [N, x, e, s, t]) g) i) j);
 qed;
 
 lemma thm_assignment_result : forall N x e s t. N set --> x in N --> e in Expressions(N) --> (s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e)) --> t(x) = (ExpressionValue(N, s))(e) /\ (forall y. y in N --> ~(y = x) --> t(y) = s(y))
 proof
-  take N x e s t; assume g i j h;
-  note k = fwd (thm_meaning_of_assignment [N, x, e, s, t] g i j) h;
-  note v = thm_expression_value_in_omega [N, s, e] (andE1 k) j;
-  have a : t(x) = (ExpressionValue(N, s))(e) by rewrite [eqSym (andE2 k)] (thm_updated_variable [N, s, x, (ExpressionValue(N, s))(e)] g (andE1 k) i v);
+  take N x e s t; assume g : N set; assume i : x in N; assume j : e in Expressions(N); assume h : (s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e));
+  note k = fwd (use (use (use (thm_meaning_of_assignment [N, x, e, s, t]) g) i) j) h;
+  note v = use (use (thm_expression_value_in_omega [N, s, e]) (andE1 k)) j;
+  have a : t(x) = (ExpressionValue(N, s))(e) by rewrite [eqSym (andE2 k)] (use (use (use (use (thm_updated_variable [N, s, x, (ExpressionValue(N, s))(e)]) g) (andE1 k)) i) v);
   have b : forall y. y in N --> ~(y = x) --> t(y) = s(y) proof
-    take y; assume m d;
-    show by rewrite [eqSym (andE2 k)] (thm_other_variables_kept [N, s, x, (ExpressionValue(N, s))(e), y] g (andE1 k) i v m d);
+    take y; assume m : y in N; assume d : ~(y = x);
+    show t(y) = s(y) by rewrite [eqSym (andE2 k)] (use (use (use (use (use (use (thm_other_variables_kept [N, s, x, (ExpressionValue(N, s))(e), y]) g) (andE1 k)) i) v) m) d);
   qed;
-  show by andI a b;
+  show t(x) = (ExpressionValue(N, s))(e) /\ (forall y. y in N --> ~(y = x) --> t(y) = s(y)) by andI a b;
 qed;
 
 section "The states in which a condition is true";
@@ -218,67 +232,67 @@ definition def_true_states (N b) : TrueStates(N, b) = {s | s in States(N) /\ (Co
 lemma lem_true_states_pair : forall N b s. s in TrueStates(N, b) <--> s in States(N) /\ (ConditionValue(N, s))(b) = set1
 proof
   take N b s;
-  parts;
-  part;
-    assume h;
-    show by andE2 (fwd (elem def_true_states [N, b] [s]) h);
+  have a : s in TrueStates(N, b) --> s in States(N) /\ (ConditionValue(N, s))(b) = set1 proof
+    assume h : s in TrueStates(N, b);
+    show s in States(N) /\ (ConditionValue(N, s))(b) = set1 by andE2 (fwd (elem def_true_states [N, b] [s]) h);
   qed;
-  part;
-    assume h;
-    show by bwd (elem def_true_states [N, b] [s]) (andI (in_set (andE1 h)) h);
+  have c : s in States(N) /\ (ConditionValue(N, s))(b) = set1 --> s in TrueStates(N, b) proof
+    assume h : s in States(N) /\ (ConditionValue(N, s))(b) = set1;
+    show s in TrueStates(N, b) by bwd (elem def_true_states [N, b] [s]) (andI (in_set (andE1 h)) h);
   qed;
+  show s in TrueStates(N, b) <--> s in States(N) /\ (ConditionValue(N, s))(b) = set1 by iff a c;
 qed;
 
 lemma thm_true_states_power : forall N b. N set --> TrueStates(N, b) in Power(States(N))
 proof
-  take N b; assume g;
+  take N b; assume g : N set;
   have m : forall s. s in TrueStates(N, b) --> s in States(N) proof
-    take s; assume h;
-    show by andE1 (fwd (lem_true_states_pair [N, b, s]) h);
+    take s; assume h : s in TrueStates(N, b);
+    show s in States(N) by andE1 (fwd (lem_true_states_pair [N, b, s]) h);
   qed;
-  have t : TrueStates(N, b) set by HeredityAx [TrueStates(N, b), States(N)] (andI (subI m) (thm_states_set [N] g));
-  show by bwd (elem def_power_class [States(N)] [TrueStates(N, b)]) (andI t (subI m));
+  have t : TrueStates(N, b) set by use (HeredityAx [TrueStates(N, b), States(N)]) (andI (subI m) (use (thm_states_set [N]) g));
+  show TrueStates(N, b) in Power(States(N)) by bwd (elem def_power_class [States(N)] [TrueStates(N, b)]) (andI t (subI m));
 qed;
 
 lemma thm_true_states_of_equality : forall N e f s. e in Expressions(N) --> f in Expressions(N) --> (s in TrueStates(N, EqualityCondition(e, f)) <--> s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f))
 proof
-  take N e f s; assume h k;
-  note v = thm_value_of_equality [N, s, e, f] h k;
+  take N e f s; assume h : e in Expressions(N); assume k : f in Expressions(N);
+  note v = use (use (thm_value_of_equality [N, s, e, f]) h) k;
   note p = lem_true_states_pair [N, EqualityCondition(e, f), s];
-  parts;
-  part;
-    assume m;
-    show by andI (andE1 (fwd p m)) (fwd v (andE2 (fwd p m)));
+  have a : s in TrueStates(N, EqualityCondition(e, f)) --> s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) proof
+    assume m : s in TrueStates(N, EqualityCondition(e, f));
+    show s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) by andI (andE1 (fwd p m)) (fwd v (andE2 (fwd p m)));
   qed;
-  part;
-    assume m;
-    show by bwd p (andI (andE1 m) (bwd v (andE2 m)));
+  have b : s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) --> s in TrueStates(N, EqualityCondition(e, f)) proof
+    assume m : s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f);
+    show s in TrueStates(N, EqualityCondition(e, f)) by bwd p (andI (andE1 m) (bwd v (andE2 m)));
   qed;
+  show s in TrueStates(N, EqualityCondition(e, f)) <--> s in States(N) /\ (ExpressionValue(N, s))(e) = (ExpressionValue(N, s))(f) by iff a b;
 qed;
 
 lemma thm_true_states_of_negation : forall N b s. b in Conditions(N) --> (s in TrueStates(N, NegatedCondition(b)) <--> s in States(N) /\ ~(s in TrueStates(N, b)))
 proof
-  take N b s; assume h;
-  note v = thm_value_of_negation [N, s, b] h;
+  take N b s; assume h : b in Conditions(N);
+  note v = use (thm_value_of_negation [N, s, b]) h;
   note p = lem_true_states_pair [N, NegatedCondition(b), s];
   note q = lem_true_states_pair [N, b, s];
-  parts;
-  part;
-    assume m;
+  have a : s in TrueStates(N, NegatedCondition(b)) --> s in States(N) /\ ~(s in TrueStates(N, b)) proof
+    assume m : s in TrueStates(N, NegatedCondition(b));
     have n : s in TrueStates(N, b) --> Bot proof
-      assume k;
-      show by negE (fwd v (andE2 (fwd p m))) (andE2 (fwd q k));
+      assume k : s in TrueStates(N, b);
+      show Bot by negE (fwd v (andE2 (fwd p m))) (andE2 (fwd q k));
     qed;
-    show by andI (andE1 (fwd p m)) (negI n);
+    show s in States(N) /\ ~(s in TrueStates(N, b)) by andI (andE1 (fwd p m)) (negI n);
   qed;
-  part;
-    assume m;
+  have c : s in States(N) /\ ~(s in TrueStates(N, b)) --> s in TrueStates(N, NegatedCondition(b)) proof
+    assume m : s in States(N) /\ ~(s in TrueStates(N, b));
     have n : (ConditionValue(N, s))(b) = set1 --> Bot proof
-      assume k;
-      show by negE (andE2 m) (bwd q (andI (andE1 m) k));
+      assume k : (ConditionValue(N, s))(b) = set1;
+      show Bot by negE (andE2 m) (bwd q (andI (andE1 m) k));
     qed;
-    show by bwd p (andI (andE1 m) (bwd v (negI n)));
+    show s in TrueStates(N, NegatedCondition(b)) by bwd p (andI (andE1 m) (bwd v (negI n)));
   qed;
+  show s in TrueStates(N, NegatedCondition(b)) <--> s in States(N) /\ ~(s in TrueStates(N, b)) by iff a c;
 qed;
 
 section "Example: if x = 0 then y := 1 else y := 2";
@@ -287,19 +301,19 @@ definition def_if_zero_program (N x y) : IfZeroProgram(N, x, y) = IfProgram(True
 
 lemma lem_numeral_assignment : forall N y n s t. N set --> y in N --> n in omega --> s in States(N) --> ((s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) <--> t = Updated(s, y, n))
 proof
-  take N y n s t; assume g i j h;
-  note m = thm_meaning_of_assignment [N, y, NumeralExpression(n), s, t] g i (thm_numeral_expression [N, n] j);
-  note v = thm_value_of_numeral [N, s, n] h j;
-  parts;
-  part;
-    assume k;
-    show by rewrite [v] (andE2 (fwd m k));
+  take N y n s t; assume g : N set; assume i : y in N; assume j : n in omega; assume h : s in States(N);
+  note m = use (use (use (thm_meaning_of_assignment [N, y, NumeralExpression(n), s, t]) g) i) (use (thm_numeral_expression [N, n]) j);
+  note v = use (use (thm_value_of_numeral [N, s, n]) h) j;
+  have a : (s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) --> t = Updated(s, y, n) proof
+    assume k : (s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n)));
+    show t = Updated(s, y, n) by rewrite [v] (andE2 (fwd m k));
   qed;
-  part;
-    assume k;
+  have b : t = Updated(s, y, n) --> (s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) proof
+    assume k : t = Updated(s, y, n);
     have k2 : t = Updated(s, y, (ExpressionValue(N, s))(NumeralExpression(n))) by rewrite [eqSym v] k;
-    show by bwd m (andI h k2);
+    show (s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) by bwd m (andI h k2);
   qed;
+  show (s, t) in (Sem(States(N)))(AssignmentProgram(N, y, NumeralExpression(n))) <--> t = Updated(s, y, n) by iff a b;
 qed;
 
 abbrevTerm IsZero (N x) := TrueStates(N, EqualityCondition(VariableExpression(x), NumeralExpression(set0)));
@@ -308,69 +322,69 @@ abbrevTerm NewValue (s x) := (CIF s(x) = set0 THEN set1 ELSE set2 FI);
 
 lemma lem_is_zero : forall N x s. x in N --> s in States(N) --> (s in IsZero(N, x) <--> s(x) = set0)
 proof
-  take N x s; assume i h;
+  take N x s; assume i : x in N; assume h : s in States(N);
   note z = andE1 lem_numerals_in_omega;
-  note p = thm_true_states_of_equality [N, VariableExpression(x), NumeralExpression(set0), s] (thm_variable_expression [N, x] i) (thm_numeral_expression [N, set0] z);
-  note v = thm_value_of_variable [N, s, x] h i;
-  note w = thm_value_of_numeral [N, s, set0] h z;
-  parts;
-  part;
-    assume m;
-    show by eqTrans (eqSym v) (eqTrans (andE2 (fwd p m)) w);
+  note p = use (use (thm_true_states_of_equality [N, VariableExpression(x), NumeralExpression(set0), s]) (use (thm_variable_expression [N, x]) i)) (use (thm_numeral_expression [N, set0]) z);
+  note v = use (use (thm_value_of_variable [N, s, x]) h) i;
+  note w = use (use (thm_value_of_numeral [N, s, set0]) h) z;
+  have a : s in IsZero(N, x) --> s(x) = set0 proof
+    assume m : s in IsZero(N, x);
+    show s(x) = set0 by eqTrans (eqSym v) (eqTrans (andE2 (fwd p m)) w);
   qed;
-  part;
-    assume m;
-    show by bwd p (andI h (eqTrans v (eqTrans m (eqSym w))));
+  have b : s(x) = set0 --> s in IsZero(N, x) proof
+    assume m : s(x) = set0;
+    show s in IsZero(N, x) by bwd p (andI h (eqTrans v (eqTrans m (eqSym w))));
   qed;
+  show s in IsZero(N, x) <--> s(x) = set0 by iff a b;
 qed;
+
+abbrevTerm Result (N y n) := (Sem(States(N)))(SetTo(N, y, n));
+abbrevTerm Choice (N x y) := RelationChoice(IsZero(N, x), Result(N, y, set1), Result(N, y, set2));
 
 # From every start state s the program ends in exactly one state.
 lemma thm_if_zero_example : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)))
 proof
-  take N x y s t; assume g i j h;
+  take N x y s t; assume g : N set; assume i : x in N; assume j : y in N; assume h : s in States(N);
   note n = lem_numerals_in_omega;
-  note o = thm_states_set [N] g;
-  note b = thm_true_states_power [N, EqualityCondition(VariableExpression(x), NumeralExpression(set0))] g;
-  note c1 = thm_assignment_program [N, y, NumeralExpression(set1)] g j (thm_numeral_expression [N, set1] (andE2 n));
-  note c2 = thm_assignment_program [N, y, NumeralExpression(set2)] g j (thm_numeral_expression [N, set2] (andE3 n));
-  have m : (Sem(States(N)))(IfZeroProgram(N, x, y)) = RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) by rewrite [eqSym (unfold def_if_zero_program [N, x, y])] (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)] o b c1 c2);
-  note a1 = lem_numeral_assignment [N, y, set1, s, t] g j (andE2 n) h;
-  note a2 = lem_numeral_assignment [N, y, set2, s, t] g j (andE3 n) h;
-  note z = lem_is_zero [N, x, s] i h;
-  note r = lem_relation_choice_pair [IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2)), s, t];
+  note o = use (thm_states_set [N]) g;
+  note b = use (thm_true_states_power [N, EqualityCondition(VariableExpression(x), NumeralExpression(set0))]) g;
+  note c1 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set1)]) g) j) (use (thm_numeral_expression [N, set1]) (andE2 n));
+  note c2 = use (use (use (thm_assignment_program [N, y, NumeralExpression(set2)]) g) j) (use (thm_numeral_expression [N, set2]) (andE3 n));
+  have m : (Sem(States(N)))(IfZeroProgram(N, x, y)) = Choice(N, x, y) by rewrite [eqSym (unfold def_if_zero_program [N, x, y])] (use (use (use (use (thm_meaning_of_if [States(N), IsZero(N, x), SetTo(N, y, set1), SetTo(N, y, set2)]) o) b) c1) c2);
+  note a1 = use (use (use (use (lem_numeral_assignment [N, y, set1, s, t]) g) j) (andE2 n)) h;
+  note a2 = use (use (use (use (lem_numeral_assignment [N, y, set2, s, t]) g) j) (andE3 n)) h;
+  note z = use (use (lem_is_zero [N, x, s]) i) h;
   have yes : s(x) = set0 --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
-    assume e;
-    note q = use (if_true {s(x) = set0} [set1, set2]) e;
-    have k : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) --> t = Updated(s, y, set1) proof
-      assume u;
-      cases fwd r u;
-      case v by fwd a1 (andE2 v);
-      case v by botE (negE (andE1 v) (bwd z e));
+    assume e : s(x) = set0;
+    note d = bwd z e;
+    note c = use (lem_choice_where_true [IsZero(N, x), Result(N, y, set1), Result(N, y, set2), s, t]) d;
+    have k : (s, t) in Choice(N, x, y) --> t = Updated(s, y, set1) proof
+      assume u : (s, t) in Choice(N, x, y);
+      show t = Updated(s, y, set1) by fwd a1 (fwd c u);
     qed;
-    have l : t = Updated(s, y, set1) --> (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) proof
-      assume u;
-      show by bwd r (orI1 (andI (bwd z e) (bwd a1 u)));
+    have l : t = Updated(s, y, set1) --> (s, t) in Choice(N, x, y) proof
+      assume u : t = Updated(s, y, set1);
+      show (s, t) in Choice(N, x, y) by bwd c (bwd a1 u);
     qed;
-    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym (use (if_true {s(x) = set0} [set1, set2]) e)] (iff k l);
   qed;
   have no : ~(s(x) = set0) --> ((s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x))) proof
-    assume e;
-    note q = use (if_false {s(x) = set0} [set1, set2]) e;
+    assume e : ~(s(x) = set0);
     have f : s in IsZero(N, x) --> Bot proof
-      assume v;
-      show by negE e (fwd z v);
+      assume v : s in IsZero(N, x);
+      show Bot by negE e (fwd z v);
     qed;
-    have k : (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) --> t = Updated(s, y, set2) proof
-      assume u;
-      cases fwd r u;
-      case v by botE (f (andE1 v));
-      case v by fwd a2 (andE2 v);
+    note d = negI f;
+    note c = use (lem_choice_where_false [IsZero(N, x), Result(N, y, set1), Result(N, y, set2), s, t]) d;
+    have k : (s, t) in Choice(N, x, y) --> t = Updated(s, y, set2) proof
+      assume u : (s, t) in Choice(N, x, y);
+      show t = Updated(s, y, set2) by fwd a2 (fwd c u);
     qed;
-    have l : t = Updated(s, y, set2) --> (s, t) in RelationChoice(IsZero(N, x), (Sem(States(N)))(SetTo(N, y, set1)), (Sem(States(N)))(SetTo(N, y, set2))) proof
-      assume u;
-      show by bwd r (orI2 (andI (negI f) (bwd a2 u)));
+    have l : t = Updated(s, y, set2) --> (s, t) in Choice(N, x, y) proof
+      assume u : t = Updated(s, y, set2);
+      show (s, t) in Choice(N, x, y) by bwd c (bwd a2 u);
     qed;
-    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym q] (iff k l);
+    show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by rewrite [eqSym m, eqSym (use (if_false {s(x) = set0} [set1, set2]) e)] (iff k l);
   qed;
   show (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) <--> t = Updated(s, y, NewValue(s, x)) by cases yes no;
 qed;
@@ -380,25 +394,25 @@ proof
   take s x;
   note n = lem_numerals_in_omega;
   have a : s(x) = set0 --> NewValue(s, x) in omega proof
-    assume e;
-    show by rewrite [eqSym (use (if_true {s(x) = set0} [set1, set2]) e)] (andE2 n);
+    assume e : s(x) = set0;
+    show NewValue(s, x) in omega by rewrite [eqSym (use (if_true {s(x) = set0} [set1, set2]) e)] (andE2 n);
   qed;
   have b : ~(s(x) = set0) --> NewValue(s, x) in omega proof
-    assume e;
-    show by rewrite [eqSym (use (if_false {s(x) = set0} [set1, set2]) e)] (andE3 n);
+    assume e : ~(s(x) = set0);
+    show NewValue(s, x) in omega by rewrite [eqSym (use (if_false {s(x) = set0} [set1, set2]) e)] (andE3 n);
   qed;
-  show by cases a b;
+  show NewValue(s, x) in omega by cases a b;
 qed;
 
 lemma thm_if_zero_example_values : forall N x y s t. N set --> x in N --> y in N --> s in States(N) --> (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y)) --> t(y) = NewValue(s, x) /\ (forall z. z in N --> ~(z = y) --> t(z) = s(z))
 proof
-  take N x y s t; assume g i j h m;
-  note e = fwd (thm_if_zero_example [N, x, y, s, t] g i j h) m;
+  take N x y s t; assume g : N set; assume i : x in N; assume j : y in N; assume h : s in States(N); assume m : (s, t) in (Sem(States(N)))(IfZeroProgram(N, x, y));
+  note e = fwd (use (use (use (use (thm_if_zero_example [N, x, y, s, t]) g) i) j) h) m;
   note v = lem_new_value_in_omega [s, x];
-  have a : t(y) = NewValue(s, x) by rewrite [eqSym e] (thm_updated_variable [N, s, y, NewValue(s, x)] g h j v);
+  have a : t(y) = NewValue(s, x) by rewrite [eqSym e] (use (use (use (use (thm_updated_variable [N, s, y, NewValue(s, x)]) g) h) j) v);
   have b : forall z. z in N --> ~(z = y) --> t(z) = s(z) proof
-    take z; assume k d;
-    show by rewrite [eqSym e] (thm_other_variables_kept [N, s, y, NewValue(s, x), z] g h j v k d);
+    take z; assume k : z in N; assume d : ~(z = y);
+    show t(z) = s(z) by rewrite [eqSym e] (use (use (use (use (use (use (thm_other_variables_kept [N, s, y, NewValue(s, x), z]) g) h) j) v) k) d);
   qed;
   show t(y) = NewValue(s, x) /\ (forall z. z in N --> ~(z = y) --> t(z) = s(z)) by andI a b;
 qed;

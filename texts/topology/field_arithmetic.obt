@@ -62,33 +62,29 @@ Schema near_bounded (x u : Scalar) (h : distance K x u < 1) : |u| <= larger K x 
 End ;
 
 # |u - x| < 1, |u - x| < radius y and |v - y| < radius x give |u v - x y| < e
-Schema distance_product (K : OrderedField) (x : (rel (ring K))) (y : (rel (ring K))) (u : (rel (ring K))) (v : (rel (ring K))) (e : (rel (ring K)))
-    (one : (flt K (distance K x u) (rone (ring K)))) (h : (flt K (distance K x u) (radius K y e)))
-    (k : (flt K (distance K y v) (radius K x e))) : ((ball K (rmul (ring K) x y) e) (rmul (ring K) u v)) :=
-  (fle_lt_trans K (distance K (rmul (ring K) x y) (rmul (ring K) u v))
-     (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))) e
-    (fle_eq K (fabs K (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))))
-       (distance K (rmul (ring K) x y) (rmul (ring K) u v))
-       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
-       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
-      (eq_map (rel (ring K)) (rel (ring K)) (w. (fabs K w))
-         (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x)))
-         (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y))
-        (eq_sym (rel (ring K)) (rsub (ring K) (rmul (ring K) u v) (rmul (ring K) x y))
-           (radd (ring K) (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x)))
-           (product_difference K x y u v)))
-      (refl (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x)))))
-      (fabs_triangle K (rmul (ring K) u (rsub (ring K) v y)) (rmul (ring K) y (rsub (ring K) u x))))
-    (flt_eq K
-       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
-       (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))
-       (radd (ring K) (rmul (ring K) (fhalf K) e) (rmul (ring K) (fhalf K) e)) e
-      (refl (radd (ring K) (fabs K (rmul (ring K) u (rsub (ring K) v y))) (fabs K (rmul (ring K) y (rsub (ring K) u x))))) (fhalf_sum K e)
-      (flt_add_both K (fabs K (rmul (ring K) u (rsub (ring K) v y))) (rmul (ring K) (fhalf K) e)
-         (fabs K (rmul (ring K) y (rsub (ring K) u x))) (rmul (ring K) (fhalf K) e)
-        (product_small K u (rsub (ring K) v y) (larger K x) (rmul (ring K) (fhalf K) e) (larger_pos K x) (near_bounded K x u one) k)
-        (product_small K y (rsub (ring K) u x) (larger K y) (rmul (ring K) (fhalf K) e) (larger_pos K y)
-          (fst (fabove K (fabs K y) (rone (ring K)) (fzero_lt_one K))) h)))) ;
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+
+Schema distance_product (x y u v e : Scalar) (one : distance K x u < 1) (h : distance K x u < radius K y e)
+    (k : distance K y v < radius K x e) : (ball K (x * y) e) (u * v) :=
+  (fle_lt_trans K (distance K (x * y) (u * v)) (|u * (v - y)| + |y * (u - x)|) e
+    (fle_eq K (|u * (v - y) + y * (u - x)|) (distance K (x * y) (u * v)) (|u * (v - y)| + |y * (u - x)|)
+      (|u * (v - y)| + |y * (u - x)|)
+      (eq_map Scalar Scalar (w. |w|) (u * (v - y) + y * (u - x)) (u * v - x * y)
+        (eq_sym Scalar (u * v - x * y) (u * (v - y) + y * (u - x)) (product_difference K x y u v)))
+      (refl (|u * (v - y)| + |y * (u - x)|))
+      (fabs_triangle K (u * (v - y)) (y * (u - x))))
+    (flt_eq K (|u * (v - y)| + |y * (u - x)|) (|u * (v - y)| + |y * (u - x)|) (half * e + half * e) e
+      (refl (|u * (v - y)| + |y * (u - x)|))
+      (fhalf_sum K e)
+      (flt_add_both K (|u * (v - y)|) (half * e) (|y * (u - x)|) (half * e)
+        (product_small K u (v - y) (larger K x) (half * e) (larger_pos K x) (near_bounded K x u one) k)
+        (product_small K y (u - x) (larger K y) (half * e) (larger_pos K y)
+          (fst (fabove K (|y|) 1 (fzero_lt_one K)))
+          h)))) ;
+
+End ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;

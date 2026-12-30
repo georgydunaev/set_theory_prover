@@ -126,9 +126,10 @@ class System:
         if not (self.program / file).is_file():
             raise Wrong(f"{path[-1]} uses {file}, which does not exist")
         used = [u for u in re.findall(self.USE, self.code(file), re.M) if u not in self.after]
-        # [WHY] The reader decides what the text of a .mktd1 file means, so a changed reader checks each of them again.
+        # [WHY] A .mktd1 file needs its reader and does not say so. Without this line a changed reader was loaded after the
+        # .mktd1 files that had passed before.
         if file.endswith(".mktd1") and "reader" in self.settings:
-            used = [u for u in used if u != self.settings["reader"]] + [self.settings["reader"]]
+            used = [self.settings["reader"], *used]
         for u in used:
             self.visit(u, [*path, file])
         self.uses[file] = used

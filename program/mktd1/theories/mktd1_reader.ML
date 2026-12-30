@@ -313,6 +313,9 @@ struct
           in bwd (sub_iff x y v) th end
       | _ => fail where_ "subI: expected forall v. v in X --> v in Y"
 
+  (* J may be proved in fewer hypotheses than the block has: a cited theorem has none, a fact has those of the place where it
+     was made. [WHY] The rules below lift such a proof themselves, inside their one step; only where two proofs must have the
+     same hypotheses is a step made of it (p in word, justified in block). *)
   fun proof where_ (env : Env) (s : string) : Thm =
     case argTexts where_ s of
         [] => fail where_ "an empty justification"
@@ -323,15 +326,15 @@ struct
       | ["rewrite", hs, j] =>
           if String.isPrefix "[" hs then
             let
-              val eqs = List.map (fn h => lift (#gl env) (proof where_ env h)) (items hs)
+              val eqs = List.map (proof where_ env) (items hs)
               val th = lift (#gl env) (proof where_ env j)
-            in SeqKitBase.bwd (EqSubst.eq_subst_fm eqs (#goal env) (concl th)) th end
+            in SeqKit.rewrite eqs (#goal env) th end
           else fail where_ "rewrite [facts] J"
       (* unfold DEF [t1, ..., tn] and elem DEF [t1, ..., tn] [z]: a definition is a name, not a proof *)
-      | ["unfold", d, ts] => lift (#gl env) (SeqKitBase.unf (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)))
+      | ["unfold", d, ts] => SeqKitBase.unf (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts))
       | ["elem", d, ts, z] =>
           (case List.map (class (#abbrevs env) where_) (items z) of
-               [zz] => lift (#gl env) (SeqKitBase.elem (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)) zz)
+               [zz] => SeqKitBase.elem (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)) zz
              | _ => fail where_ "elem DEF [t1, ..., tn] [z]")
       (* [WHY] exI, orI1 and orI2 without their formula, and the arguments of andI, bwd and these: the formula to show says
          what each part must prove, so exI, orI, botE and rewrite may stand inside them. A goal that does not fit is
@@ -379,7 +382,8 @@ struct
     let
       open SeqKit
       val gl = #gl env
-      fun p (AProof th) = lift gl th | p _ = fail where_ (w ^ ": expected a proof argument")
+      fun raw (AProof th) = th | raw _ = fail where_ (w ^ ": expected a proof argument")
+      fun p a = lift gl (raw a)
       fun cs (AClasses ts) = ts | cs _ = fail where_ (w ^ ": expected [classes]")
       fun f (AFormula phi) = phi | f _ = fail where_ (w ^ ": expected {formula}")
       (* "andE3" -> SOME 3 *)
@@ -430,9 +434,9 @@ struct
           ("top", []) => A13 (cx gl)
         | ("not_bot", []) => negI (hyp [Bot] Bot)
         (* use J A1 ... An: the same for a theorem that is not a name *)
-        | ("use", a :: more) => apply (p a) more
-        | ("fwd", [a, b]) => applied fwd (p a) (p b)
-        | ("bwd", [a, b]) => applied bwd (p a) (p b)
+        | ("use", a :: more) => apply (raw a) more
+        | ("fwd", [a, b]) => applied fwd (raw a) (p b)
+        | ("bwd", [a, b]) => applied bwd (raw a) (p b)
         (* andI J1 ... Jn: the conjunction of the list; andE<k> J: its member number k, from 1 on *)
         | ("andI", _) => if null args then lift gl (conjI []) else conjI (List.map p args)
         | ("orI1", [b, a]) => orI1 (f b) (p a)
@@ -443,41 +447,41 @@ struct
                  EInject (HP (TpDisj members)) => disjIn members (p a)
                | _ => fail where_ "orI {A1 \\/ ... \\/ An} J")
         (* orE J F1 ... Fn: J proves A1 \/ ... \/ An and Fi proves Ai --> C; with no members C is Bot *)
-        | ("orE", d :: cases) => disjE (p d) (List.map (fn a => under gl (p a)) cases)
+        | ("orE", d :: cases) => disjE (p d) (List.map (fn a => under gl (raw a)) cases)
         (* cases f g: f proves A --> C and g proves ~A --> C *)
         | ("cases", [a, b]) =>
-            let val (x, _) = dest_impl (concl (p a))
-            in cases gl x (under gl (p a)) (under gl (p b)) end
+            let val (x, _) = dest_impl (concl (raw a))
+            in cases gl x (under gl (raw a)) (under gl (raw b)) end
         (* classical f: f proves ~C --> C *)
         | ("classical", [a]) =>
-            let val (_, c) = dest_impl (concl (p a))
-            in cases gl c (hyp (c :: gl) c) (under gl (p a)) end
-        | ("inst", [a, ts]) => allE (p a) (cs ts)
+            let val (_, c) = dest_impl (concl (raw a))
+            in cases gl c (hyp (c :: gl) c) (under gl (raw a)) end
+        | ("inst", [a, ts]) => allE (raw a) (cs ts)
         | ("id", [a]) => impI (hyp (f a :: gl) (f a))
         (* negI f: f proves A --> Bot *)
-        | ("negI", [a]) => negI (under gl (p a))
+        | ("negI", [a]) => negI (under gl (raw a))
         | ("negE", [a, b]) => negE (p a) (p b)
         | ("botE", [a]) => botE (p a) (#goal env)
         | ("botE", [a, c]) => botE (p a) (f c)
-        | ("eqSym", [a]) => eqSym (p a)
+        | ("eqSym", [a]) => eqSym (raw a)
         | ("eqTrans", [a, b]) => eqTrans (p a) (p b)
         | ("eqI", [a, b]) => eqI (p a) (p b)
         | ("refl", [t]) => (case cs t of [x] => eqRefl gl x | _ => fail where_ "refl [t]")
-        | ("in_set", [a]) => in_set (p a)
+        | ("in_set", [a]) => in_set (raw a)
         | ("iff", [a, b]) => DefGen.iff_intro (p a) (p b)
         | ("subE", [a, b]) => subE (p a) (p b)
         (* eqSub1 e, eqSub2 e: from e : X = Y, X c= Y and Y c= X *)
-        | ("eqSub1", [a]) => eq_sub1 (p a)
-        | ("eqSub2", [a]) => eq_sub2 (p a)
+        | ("eqSub1", [a]) => eq_sub1 (raw a)
+        | ("eqSub2", [a]) => eq_sub2 (raw a)
         (* compr [{y | phi}] [t]: t in {y | phi} <--> (t set /\ phi[t/y]) *)
         | ("compr", [k, t]) =>
             (case (cs k, cs t) of
-                 ([kk], [tt]) => lift gl (kappa_iff kk tt)
+                 ([kk], [tt]) => kappa_iff kk tt
                | _ => fail where_ "compr [{y | phi}] [t]")
         (* choice [{x | phi}]: (exists x. x set /\ phi) --> (eps x. phi) in {x | phi}, the axiom of global choice *)
         | ("choice", [k]) =>
             (case cs k of
-                 [EInject (HC (CpKappa b))] => lift gl (EpsChoiceAx b)
+                 [EInject (HC (CpKappa b))] => EpsChoiceAx b
                | _ => fail where_ "choice [{x | phi}]")
         (* subI f: f proves forall v. v in X --> v in Y *)
         | ("subI", [a]) => inclusion where_ (p a)
@@ -493,18 +497,18 @@ struct
         | ("uniqueI", [fm, a, b]) =>
             (case (f fm, DefGen.strip_fora (concl (p b))) of
                  (EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (y, _), phi))))), ([_, w], _)) =>
-                   bwd (lift gl (Thm.BinderDef "def_exists_unique_binder" y phi []))
-                       (andI (p a) (bwd (lift gl (Thm.BinderDef "def_at_most_one_binder" y phi [w])) (p b)))
+                   bwd (Thm.BinderDef "def_exists_unique_binder" y phi [])
+                       (andI (p a) (bwd (Thm.BinderDef "def_at_most_one_binder" y phi [w]) (p b)))
                | _ => fail where_ "uniqueI {exists! y. phi} J1 J2, with J2 : forall y w. phi /\\ phi[w/y] --> y = w")
-        | ("if_true", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_true (f phi) a b) | _ => fail where_ "if_true {phi} [A, B]")
-        | ("if_false", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_false (f phi) a b) | _ => fail where_ "if_false {phi} [A, B]")
+        | ("if_true", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_true (f phi) a b | _ => fail where_ "if_true {phi} [A, B]")
+        | ("if_false", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_false (f phi) a b | _ => fail where_ "if_false {phi} [A, B]")
         | _ =>
-          (case (memberNumber w, args) of (SOME k, [a]) => conjE k (p a) | _ =>
+          (case (memberNumber w, args) of (SOME k, [a]) => conjE k (raw a) | _ =>
            case List.find (fn (r : RuleDef) => #name r = w) (!rules) of
                SOME r => applyRule where_ gl r args
              | NONE =>
                  (case named () of
-                      SOME th => apply (lift gl th) args
+                      SOME th => apply th args
                     | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)")))
     end
 
@@ -526,10 +530,11 @@ struct
         if sameFormula (concl th, fm) then th
         else fail where_ (what ^ ": the justification proves another formula, " ^ AnsiiParser.printAnsiiTruth (concl th))
       (* the proof by J; an error of the pedestal or of a procedure is reported with the step and J *)
-      fun justified gl facts goal what j =
-        lift gl (proof where_ (env gl facts goal) j)
+      fun proved gl facts goal what j =
+        proof where_ (env gl facts goal) j
         handle Mktd1Error m => raise Mktd1Error m
              | e => fail where_ (what ^ " by " ^ trim j ^ ": " ^ exnMessage e)
+      fun justified gl facts goal what j = lift gl (proved gl facts goal what j)
       (* [WHY] what is left to show after the takes and assumes: "assume h;" and "show by J;" read their formula from it, so
          that a formula stated one line above is not written again. NONE if the statement has another form. *)
       val target : Truth.Expression option ref = ref (SOME head)
@@ -575,7 +580,7 @@ struct
                        fun hypothesis (h, fm) (gl, facts) =
                          let val gl' = fm :: gl
                          in passTo (#2 o SeqKitBase.dest_impl);
-                            (gl', (h, SeqKitBase.hyp gl' fm) :: List.map (fn (n, th) => (n, lift gl' th)) facts) end
+                            (gl', (h, SeqKitBase.hyp gl' fm) :: facts) end
                        (* assume h k: the next premises *)
                        fun premises [] state = state
                          | premises (h :: hs) state =
@@ -597,7 +602,7 @@ struct
                           SOME (i, _) =>
                             let val h = trim (String.substring (more, 0, i))
                                 val j = trim (String.extract (more, i + 1, NONE))
-                            in go rest vars gl ((h, justified gl facts Bot ("note " ^ h) j) :: facts) NONE end
+                            in go rest vars gl ((h, proved gl facts Bot ("note " ^ h) j) :: facts) NONE end
                         | NONE => fail where_ ("note h = J, got " ^ s))
                  (* obtain v1 ... vn where h : FORMULA by J: J proves exists v1 ... vn. psi, and the
                     rest of the block runs with the hypothesis psi at the new variables v1 ... vn *)
@@ -674,7 +679,7 @@ struct
           fun open_ [] gl' th =
                 if (case stated of SOME fm => sameFormula (concl th, fm) | NONE => true) then
                   let val (vars', gl'', result, rest') =
-                        go rest vars gl' ((h, th) :: List.map (fn (n, t) => (n, lift gl' t)) facts) NONE
+                        go rest vars gl' ((h, th) :: facts) NONE
                   in if vars' = vars andalso gl'' = gl' then (after := rest'; result)
                      else fail where_ "take or assume after obtain"
                   end

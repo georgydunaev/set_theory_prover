@@ -11,67 +11,71 @@ definition def_cubical_map (K A Y B f) : CubicalMap(K, A, Y, B, f) <--> (forall 
 section "Images of boxes";
 definition def_image_of_box (n u b g) : ImageOfBox(n, u, b, g) = {p | exists s. s in OpenBox(n, u) /\ p = (s, g(b(s)))};
 
+lemma lem_image_in_arrow : forall X Y n u b g. b in Arrow(OpenBox(n, u), X) --> (forall x. x in X --> g(x) in Y) --> ImageOfBox(n, u, b, g) in Arrow(OpenBox(n, u), Y) /\ (forall r. r in OpenBox(n, u) --> (ImageOfBox(n, u, b, g))(r) = g(b(r)))
+proof
+  take X Y n q0 b0 k0; assume hb : b0 in Arrow(OpenBox(n, q0), X); assume hk : forall x. x in X --> k0(x) in Y;
+  have vm : forall r. r in OpenBox(n, q0) --> k0(b0(r)) in Y proof
+    take r; assume m : r in OpenBox(n, q0);
+    show k0(b0(r)) in Y by use (inst hk [b0(r)]) (use (use (lem_function_space_value [OpenBox(n, q0), X, b0, r]) hb) m);
+  qed;
+  have i : forall r. r in OpenBox(n, q0) --> (r, k0(b0(r))) in ImageOfBox(n, q0, b0, k0) proof
+    take r; assume m : r in OpenBox(n, q0);
+    have t : (r, k0(b0(r))) set by use (lem_dunaev_pair_set [r, k0(b0(r))]) (andI (in_set m) (in_set (use (inst vm [r]) m)));
+    show (r, k0(b0(r))) in ImageOfBox(n, q0, b0, k0) by bwd (elem def_image_of_box [n, q0, b0, k0] [(r, k0(b0(r)))]) (andI t (exI {exists s. s in OpenBox(n, q0) /\ (r, k0(b0(r))) = (s, k0(b0(s)))} [r] (andI m (refl [(r, k0(b0(r)))]))));
+  qed;
+  have pp : forall r z1. (r, z1) in ImageOfBox(n, q0, b0, k0) --> z1 = k0(b0(r)) proof
+    take r z1; assume m : (r, z1) in ImageOfBox(n, q0, b0, k0);
+    obtain a1 where e : a1 in OpenBox(n, q0) /\ (r, z1) = (a1, k0(b0(a1))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [(r, z1)]) m);
+    note j = use (thm_dunaev_opair_injective [r, z1, a1, k0(b0(a1))]) (andE2 e);
+    have f : k0(b0(a1)) = k0(b0(r)) by rewrite [eqSym (andE1 j)] (refl [k0(b0(r))]);
+    show z1 = k0(b0(r)) by eqTrans (andE2 j) f;
+  qed;
+  have p : forall z. z in ImageOfBox(n, q0, b0, k0) --> exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y) proof
+    take z; assume m : z in ImageOfBox(n, q0, b0, k0);
+    obtain r where e : r in OpenBox(n, q0) /\ z = (r, k0(b0(r))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [z]) m);
+    show exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y) by exI { exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(n, q0) /\ v in Y)} [k0(b0(r))] (andI (andE2 e) (andI (andE1 e) (use (inst vm [r]) (andE1 e)))));
+  qed;
+  have t : forall x. x in OpenBox(n, q0) --> exists y. (x, y) in ImageOfBox(n, q0, b0, k0) proof
+    take x; assume m : x in OpenBox(n, q0);
+    show exists y. (x, y) in ImageOfBox(n, q0, b0, k0) by exI {exists y. (x, y) in ImageOfBox(n, q0, b0, k0)} [k0(b0(x))] (use (inst i [x]) m);
+  qed;
+  have w : forall x y z. (x, y) in ImageOfBox(n, q0, b0, k0) /\ (x, z) in ImageOfBox(n, q0, b0, k0) --> y = z proof
+    take x y z; assume m : (x, y) in ImageOfBox(n, q0, b0, k0) /\ (x, z) in ImageOfBox(n, q0, b0, k0);
+    show y = z by eqTrans (use (inst pp [x, y]) (andE1 m)) (eqSym (use (inst pp [x, z]) (andE2 m)));
+  qed;
+  have f : ImageOfBox(n, q0, b0, k0) in Arrow(OpenBox(n, q0), Y) by use (use (use (use (lem_arrow_from_pairs [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0)]) (lem_open_box_set [n, q0])) p) t) (bwd (unfold def_single_valued [ImageOfBox(n, q0, b0, k0)]) w);
+  have g : forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r)) proof
+    take r; assume m : r in OpenBox(n, q0);
+    show (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r)) by andE3 (use (use (lem_arrow_pair [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0), r, k0(b0(r))]) f) (use (inst i [r]) m));
+  qed;
+  show ImageOfBox(n, q0, b0, k0) in Arrow(OpenBox(n, q0), Y) /\ (forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r))) by andI f g;
+qed;
+
 lemma thm_image_of_box : forall X A Y B n u b g. n in CubeSizes --> BoxContents(X, A, n, u, b) --> CubicalMap(X, A, Y, B, g) --> BoxContents(Y, B, n, u, ImageOfBox(n, u, b, g)) /\ (forall r. r in OpenBox(n, u) --> (ImageOfBox(n, u, b, g))(r) = g(b(r)))
 proof
   take X A Y B n q0 b0 k0; assume hn : n in CubeSizes; assume h : BoxContents(X, A, n, q0, b0); assume cm : CubicalMap(X, A, Y, B, k0);
   note k = fwd (unfold def_box_contents [X, A, n, q0, b0]) h;
   note c = fwd (unfold def_cubical_map [X, A, Y, B, k0]) cm;
   have bm : forall r. r in OpenBox(n, q0) --> b0(r) in X proof
-    take r; assume m;
-    show by lem_function_space_value [OpenBox(n, q0), X, b0, r] (andE1 k) m;
+    take r; assume m : r in OpenBox(n, q0);
+    show b0(r) in X by use (use (lem_function_space_value [OpenBox(n, q0), X, b0, r]) (andE1 k)) m;
   qed;
-  have vm : forall r. r in OpenBox(n, q0) --> k0(b0(r)) in Y proof
-    take r; assume m;
-    show by use (andE1 c) [b0(r)] (bm [r] m);
-  qed;
-  have i : forall r. r in OpenBox(n, q0) --> (r, k0(b0(r))) in ImageOfBox(n, q0, b0, k0) proof
-    take r; assume m;
-    have t : (r, k0(b0(r))) set by lem_dunaev_pair_set [r, k0(b0(r))] (andI (in_set m) (in_set (vm [r] m)));
-    show by bwd (elem def_image_of_box [n, q0, b0, k0] [(r, k0(b0(r)))]) (andI t (exI [r] (andI m (refl [(r, k0(b0(r)))]))));
-  qed;
-  have pp : forall r z1. (r, z1) in ImageOfBox(n, q0, b0, k0) --> z1 = k0(b0(r)) proof
-    take r z1; assume m;
-    obtain a1 where e : a1 in OpenBox(n, q0) /\ (r, z1) = (a1, k0(b0(a1))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [(r, z1)]) m);
-    note j = thm_dunaev_opair_injective [r, z1, a1, k0(b0(a1))] (andE2 e);
-    have f : k0(b0(a1)) = k0(b0(r)) by rewrite [eqSym (andE1 j)] (refl [k0(b0(r))]);
-    show by eqTrans (andE2 j) f;
-  qed;
-  have p : forall z. z in ImageOfBox(n, q0, b0, k0) --> exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y) proof
-    take z; assume m;
-    obtain r where e : r in OpenBox(n, q0) /\ z = (r, k0(b0(r))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [z]) m);
-    show by exI [r] (exI [k0(b0(r))] (andI (andE2 e) (andI (andE1 e) (vm [r] (andE1 e)))));
-  qed;
-  have t : forall x. x in OpenBox(n, q0) --> exists y. (x, y) in ImageOfBox(n, q0, b0, k0) proof
-    take x; assume m;
-    show by exI [k0(b0(x))] (i [x] m);
-  qed;
-  have w : forall x y z. (x, y) in ImageOfBox(n, q0, b0, k0) /\ (x, z) in ImageOfBox(n, q0, b0, k0) --> y = z proof
-    take x y z; assume m;
-    show by eqTrans (pp [x, y] (andE1 m)) (eqSym (pp [x, z] (andE2 m)));
-  qed;
-  have f : ImageOfBox(n, q0, b0, k0) in Arrow(OpenBox(n, q0), Y) by lem_arrow_from_pairs [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0)] (lem_open_box_set [n, q0]) p t (bwd (unfold def_single_valued [ImageOfBox(n, q0, b0, k0)]) w);
-  have g : forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r)) proof
-    take r; assume m;
-    show by andE3 (lem_arrow_pair [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0), r, k0(b0(r))] f (i [r] m));
-  qed;
-  have g5 : forall g0 h0. g0 in OpenBox(n, q0) --> h0 in M --> (ImageOfBox(n, q0, b0, k0))(Then(g0, h0)) = B(((ImageOfBox(n, q0, b0, k0))(g0), h0)) proof
-    take g0 h0; assume m q;
-    note e1 = g [Then(g0, h0)] (thm_open_box_stable [n, q0, g0, h0] m q);
-    have e2 : k0(b0(Then(g0, h0))) = k0(A((b0(g0), h0))) by rewrite [use (andE2 k) [g0, h0] m q] (refl [k0(A((b0(g0), h0)))]);
-    note e3 = use (andE2 c) [b0(g0), h0] (bm [g0] m) q;
-    show by rewrite [g [g0] m] (eqTrans e1 (eqTrans e2 e3));
-  qed;
+  note ig = use (use (lem_image_in_arrow [X, Y, n, q0, b0, k0]) (andE1 k)) (andE1 c);
+  note g = andE2 ig;
   have g1 : forall s t. s in OpenBox(n, q0) --> t in M --> (ImageOfBox(n, q0, b0, k0))(Then(s, t)) = B(((ImageOfBox(n, q0, b0, k0))(s), t)) proof
-    take s t; assume m q;
-    show by g5 [s, t] m q;
+    take s t; assume m : s in OpenBox(n, q0); assume q : t in M;
+    note e1 = use (inst g [Then(s, t)]) (use (use (thm_open_box_stable [n, q0, s, t]) m) q);
+    have e2 : k0(b0(Then(s, t))) = k0(A((b0(s), t))) by rewrite [use (use (inst (andE2 k) [s, t]) m) q] (refl [k0(A((b0(s), t)))]);
+    note e3 = use (use (inst (andE2 c) [b0(s), t]) (use (inst bm [s]) m)) q;
+    show (ImageOfBox(n, q0, b0, k0))(Then(s, t)) = B(((ImageOfBox(n, q0, b0, k0))(s), t)) by rewrite [use (inst g [s]) m] (eqTrans e1 (eqTrans e2 e3));
   qed;
   have g2 : forall s. s in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(Then(Cut(n), s)) = (ImageOfBox(n, q0, b0, k0))(s) proof
-    take s; assume m;
-    note e1 = g [Then(Cut(n), s)] (lem_open_box_cut [n, q0, s] hn m);
-    have e2 : k0(b0(Then(Cut(n), s))) = k0(b0(s)) by rewrite [use (andE3 k) [s] m] (refl [k0(b0(s))]);
-    show by eqTrans e1 (eqTrans e2 (eqSym (g [s] m)));
+    take s; assume m : s in OpenBox(n, q0);
+    note e1 = use (inst g [Then(Cut(n), s)]) (use (use (lem_open_box_cut [n, q0, s]) hn) m);
+    have e2 : k0(b0(Then(Cut(n), s))) = k0(b0(s)) by rewrite [use (inst (andE3 k) [s]) m] (refl [k0(b0(s))]);
+    show (ImageOfBox(n, q0, b0, k0))(Then(Cut(n), s)) = (ImageOfBox(n, q0, b0, k0))(s) by eqTrans e1 (eqTrans e2 (eqSym (use (inst g [s]) m)));
   qed;
-  show BoxContents(Y, B, n, q0, ImageOfBox(n, q0, b0, k0)) /\ (forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r))) by andI (lem_box_contents_intro [Y, B, n, q0, ImageOfBox(n, q0, b0, k0)] f g1 g2) g;
+  show BoxContents(Y, B, n, q0, ImageOfBox(n, q0, b0, k0)) /\ (forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r))) by andI (use (use (use (lem_box_contents_intro [Y, B, n, q0, ImageOfBox(n, q0, b0, k0)]) (andE1 ig)) g1) g2) g;
 qed;
 
 section "Fillers and maps";
@@ -84,6 +88,17 @@ definition def_free_extension (K A Y B f c g) : FreeExtension(K, A, Y, B, f, c, 
 section "The extension as a least class of pairs";
 # A box b of the free Kan complex and a box d of Y whose cubes are related by R, and a substitution s off the box.
 definition def_related_box (Y B R n w b d) : RelatedBox(Y, B, R, n, w, b, d) <--> BoxContents(Y, B, n, w, d) /\ (forall r. r in OpenBox(n, w) --> (b(r), d(r)) in R);
+lemma lem_image_is_related : forall X D Y B R n w b g. n in CubeSizes --> BoxContents(X, D, n, w, b) --> CubicalMap(X, D, Y, B, g) --> (forall r. r in OpenBox(n, w) --> (b(r), g(b(r))) in R) --> RelatedBox(Y, B, R, n, w, b, ImageOfBox(n, w, b, g))
+proof
+  take X D Y B R n w b g; assume hn : n in CubeSizes; assume hb : BoxContents(X, D, n, w, b); assume hg : CubicalMap(X, D, Y, B, g); assume h : forall r. r in OpenBox(n, w) --> (b(r), g(b(r))) in R;
+  note im = use (use (use (thm_image_of_box [X, D, Y, B, n, w, b, g]) hn) hb) hg;
+  have v : forall r. r in OpenBox(n, w) --> (b(r), ImageOfBox(n, w, b, g)(r)) in R proof
+    take r; assume m : r in OpenBox(n, w);
+    show (b(r), ImageOfBox(n, w, b, g)(r)) in R by rewrite [use (inst (andE2 im) [r]) m] (use (inst h [r]) m);
+  qed;
+  show RelatedBox(Y, B, R, n, w, b, ImageOfBox(n, w, b, g)) by bwd (unfold def_related_box [Y, B, R, n, w, b, ImageOfBox(n, w, b, g)]) (andI (andE1 im) v);
+qed;
+
 definition def_lifted_box (K A Y B R n w b d s) : LiftedBox(K, A, Y, B, R, n, w, b, d, s) <--> NewCube(FreeKan(K, A), A, n, w, b, s) /\ ~(s in OpenBox(n, w)) /\ RelatedBox(Y, B, R, n, w, b, d);
 # The two kinds of pairs p that the extension has: a given cube with its image, and a moved filler with its image.
 definition def_given_value (K f p) : GivenValue(K, f, p) <--> (exists k0. k0 in K /\ p = (GivenCube(k0), f(k0)));
@@ -95,525 +110,547 @@ definition def_extension_data (K A Y B f c) : ExtensionData(K, A, Y, B, f, c) <-
 
 lemma lem_lifted_box_larger : forall K A Y B P Q n w b d s. P c= Q --> LiftedBox(K, A, Y, B, P, n, w, b, d, s) --> LiftedBox(K, A, Y, B, Q, n, w, b, d, s)
 proof
-  take K A Y B P Q n w b d s; assume i h;
+  take K A Y B P Q n w b d s; assume i : P c= Q; assume h : LiftedBox(K, A, Y, B, P, n, w, b, d, s);
   note p = fwd (unfold def_lifted_box [K, A, Y, B, P, n, w, b, d, s]) h;
   note pr = fwd (unfold def_related_box [Y, B, P, n, w, b, d]) (andE3 p);
   have m : forall r. r in OpenBox(n, w) --> (b(r), d(r)) in Q proof
-    take r; assume q;
-    show by subE i (use (andE2 pr) [r] q);
+    take r; assume q : r in OpenBox(n, w);
+    show (b(r), d(r)) in Q by subE i (use (inst (andE2 pr) [r]) q);
   qed;
-  show by bwd (unfold def_lifted_box [K, A, Y, B, Q, n, w, b, d, s]) (andI (andE1 p) (andE2 p) (bwd (unfold def_related_box [Y, B, Q, n, w, b, d]) (andI (andE1 pr) m)));
+  show LiftedBox(K, A, Y, B, Q, n, w, b, d, s) by bwd (unfold def_lifted_box [K, A, Y, B, Q, n, w, b, d, s]) (andI (andE1 p) (andE2 p) (bwd (unfold def_related_box [Y, B, Q, n, w, b, d]) (andI (andE1 pr) m)));
 qed;
 
 lemma lem_chosen_filler : forall Y B c n w b s d K A R. FillerChoice(Y, B, c) --> LiftedBox(K, A, Y, B, R, n, w, b, d, s) --> Filler(Y, B, n, w, d, c(((n, w), d)))
 proof
-  take Y B c n w b s d K A R; assume h l;
+  take Y B c n w b s d K A R; assume h : FillerChoice(Y, B, c); assume l : LiftedBox(K, A, Y, B, R, n, w, b, d, s);
   note p = fwd (unfold def_lifted_box [K, A, Y, B, R, n, w, b, d, s]) l;
   note pr = fwd (unfold def_related_box [Y, B, R, n, w, b, d]) (andE3 p);
   note q = fwd (unfold def_new_cube [FreeKan(K, A), A, n, w, b, s]) (andE1 p);
-  show by use (fwd (unfold def_filler_choice [Y, B, c]) h) [n, w, d] (andE1 q) (andE2 q) (andE1 pr);
+  show Filler(Y, B, n, w, d, c(((n, w), d))) by use (use (use (inst (fwd (unfold def_filler_choice [Y, B, c]) h) [n, w, d]) (andE1 q)) (andE2 q)) (andE1 pr);
 qed;
 
 lemma lem_lifted_value : forall Y B c n w b s d K A R. CubicalSet(Y, B) --> FillerChoice(Y, B, c) --> LiftedBox(K, A, Y, B, R, n, w, b, d, s) --> B((c(((n, w), d)), s)) in Y
 proof
-  take Y B c n w b s d K A R; assume cy h l;
-  note fi = lem_filler_parts [Y, B, n, w, d, c(((n, w), d))] (lem_chosen_filler [Y, B, c, n, w, b, s, d, K, A, R] h l);
+  take Y B c n w b s d K A R; assume cy : CubicalSet(Y, B); assume h : FillerChoice(Y, B, c); assume l : LiftedBox(K, A, Y, B, R, n, w, b, d, s);
+  note fi = use (lem_filler_parts [Y, B, n, w, d, c(((n, w), d))]) (use (use (lem_chosen_filler [Y, B, c, n, w, b, s, d, K, A, R]) h) l);
   note q = fwd (unfold def_new_cube [FreeKan(K, A), A, n, w, b, s]) (andE1 (fwd (unfold def_lifted_box [K, A, Y, B, R, n, w, b, d, s]) l));
-  show by use (andE1 (fwd (unfold def_substitution_action [Y, B]) (lem_cubical_action [Y, B] cy))) [c(((n, w), d)), s] (andE1 fi) (andE4 q);
+  show B((c(((n, w), d)), s)) in Y by use (use (inst (andE1 (fwd (unfold def_substitution_action [Y, B]) (use (lem_cubical_action [Y, B]) cy))) [c(((n, w), d)), s]) (andE1 fi)) (andE4 q);
 qed;
 
 lemma lem_lifted_cube : forall K A Y B R n w b d s. LiftedBox(K, A, Y, B, R, n, w, b, d, s) --> FillCube(n, w, b, s) = MovedFiller(n, w, b, s) /\ FillCube(n, w, b, s) in FreeKan(K, A)
 proof
-  take K A Y B R n w b d s; assume l;
+  take K A Y B R n w b d s; assume l : LiftedBox(K, A, Y, B, R, n, w, b, d, s);
   note p = fwd (unfold def_lifted_box [K, A, Y, B, R, n, w, b, d, s]) l;
-  note e = eqSym (lem_moved_off_box [n, w, b, s] (andE2 p));
-  have m : FillCube(n, w, b, s) in FreeKan(K, A) by rewrite [eqSym e] (lem_free_moved_member [K, A, n, w, b, s] (andE1 p));
-  show by andI e m;
+  note e = eqSym (use (lem_moved_off_box [n, w, b, s]) (andE2 p));
+  have m : FillCube(n, w, b, s) in FreeKan(K, A) by rewrite [eqSym e] (use (lem_free_moved_member [K, A, n, w, b, s]) (andE1 p));
+  show FillCube(n, w, b, s) = MovedFiller(n, w, b, s) /\ FillCube(n, w, b, s) in FreeKan(K, A) by andI e m;
 qed;
 
-lemma lem_extension_sub_closed : forall K A Y B f c P. ExtensionClosed(K, A, Y, B, f, c, P) --> Extension(K, A, Y, B, f, c) c= P
+# K, A, Y, B, f, c are the data of the extension in this section and the next two.
+abbrevTerm E := Extension(K, A, Y, B, f, c);
+lemma lem_extension_sub_closed : forall K A Y B f c P. ExtensionClosed(K, A, Y, B, f, c, P) --> E c= P
 proof
-  take K A Y B f c P; assume h;
-  parts;
-  part;
-    take z; assume k;
-    show by use (andE2 (fwd (elem def_extension [K, A, Y, B, f, c] [z]) k)) [P] h;
+  take K A Y B f c P; assume h : ExtensionClosed(K, A, Y, B, f, c, P);
+  have m : forall z. z in E --> z in P proof
+    take z; assume k : z in E;
+    show z in P by use (inst (andE2 (fwd (elem def_extension [K, A, Y, B, f, c] [z]) k)) [P]) h;
   qed;
+  show E c= P by subI m;
 qed;
 
 lemma lem_filled_value_larger : forall K A Y B c P Q z. P c= Q --> FilledValue(K, A, Y, B, c, P, z) --> FilledValue(K, A, Y, B, c, Q, z)
 proof
-  take K A Y B c P Q z; assume i h;
+  take K A Y B c P Q z; assume i : P c= Q; assume h : FilledValue(K, A, Y, B, c, P, z);
   obtain n w b d s where q : LiftedBox(K, A, Y, B, P, n, w, b, d, s) /\ z = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by fwd (unfold def_filled_value [K, A, Y, B, c, P, z]) h;
-  note l = lem_lifted_box_larger [K, A, Y, B, P, Q, n, w, b, d, s] i (andE1 q);
-  show by bwd (unfold def_filled_value [K, A, Y, B, c, Q, z]) (exI [n] (exI [w] (exI [b] (exI [d] (exI [s] (andI l (andE2 q)))))));
+  note l = use (use (lem_lifted_box_larger [K, A, Y, B, P, Q, n, w, b, d, s]) i) (andE1 q);
+  show FilledValue(K, A, Y, B, c, Q, z) by bwd (unfold def_filled_value [K, A, Y, B, c, Q, z]) (exI { exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, Q, n0, w0, b0, d0, s0) /\ z = (FillCube(n0, w0, b0, s0), B((c(((n0, w0), d0)), s0)))} [n] (exI { exists w0 b0 d0 s0. LiftedBox(K, A, Y, B, Q, n, w0, b0, d0, s0) /\ z = (FillCube(n, w0, b0, s0), B((c(((n, w0), d0)), s0)))} [w] (exI { exists b0 d0 s0. LiftedBox(K, A, Y, B, Q, n, w, b0, d0, s0) /\ z = (FillCube(n, w, b0, s0), B((c(((n, w), d0)), s0)))} [b] (exI { exists d0 s0. LiftedBox(K, A, Y, B, Q, n, w, b, d0, s0) /\ z = (FillCube(n, w, b, s0), B((c(((n, w), d0)), s0)))} [d] (exI { exists s0. LiftedBox(K, A, Y, B, Q, n, w, b, d, s0) /\ z = (FillCube(n, w, b, s0), B((c(((n, w), d)), s0)))} [s] (andI l (andE2 q)))))));
 qed;
 
 lemma lem_closed_given : forall K A Y B f c R k. ExtensionClosed(K, A, Y, B, f, c, R) --> k in K --> (GivenCube(k), f(k)) in R
 proof
-  take K A Y B f c R k; assume h i;
-  have g : GivenValue(K, f, (GivenCube(k), f(k))) by bwd (unfold def_given_value [K, f, (GivenCube(k), f(k))]) (exI [k] (andI i (refl [(GivenCube(k), f(k))])));
-  show by use (andE1 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) h)) [(GivenCube(k), f(k))] g;
+  take K A Y B f c R k; assume h : ExtensionClosed(K, A, Y, B, f, c, R); assume i : k in K;
+  have g : GivenValue(K, f, (GivenCube(k), f(k))) by bwd (unfold def_given_value [K, f, (GivenCube(k), f(k))]) (exI {exists k0. k0 in K /\ (GivenCube(k), f(k)) = (GivenCube(k0), f(k0))} [k] (andI i (refl [(GivenCube(k), f(k))])));
+  show (GivenCube(k), f(k)) in R by use (inst (andE1 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) h)) [(GivenCube(k), f(k))]) g;
 qed;
 
 lemma lem_closed_filled : forall K A Y B f c R n w b d s. ExtensionClosed(K, A, Y, B, f, c, R) --> LiftedBox(K, A, Y, B, R, n, w, b, d, s) --> (FillCube(n, w, b, s), B((c(((n, w), d)), s))) in R
 proof
-  take K A Y B f c R n w b d s; assume h l;
-  have g : FilledValue(K, A, Y, B, c, R, (FillCube(n, w, b, s), B((c(((n, w), d)), s)))) by bwd (unfold def_filled_value [K, A, Y, B, c, R, (FillCube(n, w, b, s), B((c(((n, w), d)), s)))]) (exI [n] (exI [w] (exI [b] (exI [d] (exI [s] (andI l (refl [(FillCube(n, w, b, s), B((c(((n, w), d)), s)))])))))));
-  show by use (andE2 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) h)) [(FillCube(n, w, b, s), B((c(((n, w), d)), s)))] g;
+  take K A Y B f c R n w b d s; assume h : ExtensionClosed(K, A, Y, B, f, c, R); assume l : LiftedBox(K, A, Y, B, R, n, w, b, d, s);
+  have g : FilledValue(K, A, Y, B, c, R, (FillCube(n, w, b, s), B((c(((n, w), d)), s)))) by bwd (unfold def_filled_value [K, A, Y, B, c, R, (FillCube(n, w, b, s), B((c(((n, w), d)), s)))]) (exI { exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, R, n0, w0, b0, d0, s0) /\ (FillCube(n, w, b, s), B((c(((n, w), d)), s))) = (FillCube(n0, w0, b0, s0), B((c(((n0, w0), d0)), s0)))} [n] (exI { exists w0 b0 d0 s0. LiftedBox(K, A, Y, B, R, n, w0, b0, d0, s0) /\ (FillCube(n, w, b, s), B((c(((n, w), d)), s))) = (FillCube(n, w0, b0, s0), B((c(((n, w0), d0)), s0)))} [w] (exI { exists b0 d0 s0. LiftedBox(K, A, Y, B, R, n, w, b0, d0, s0) /\ (FillCube(n, w, b, s), B((c(((n, w), d)), s))) = (FillCube(n, w, b0, s0), B((c(((n, w), d0)), s0)))} [b] (exI { exists d0 s0. LiftedBox(K, A, Y, B, R, n, w, b, d0, s0) /\ (FillCube(n, w, b, s), B((c(((n, w), d)), s))) = (FillCube(n, w, b, s0), B((c(((n, w), d0)), s0)))} [d] (exI { exists s0. LiftedBox(K, A, Y, B, R, n, w, b, d, s0) /\ (FillCube(n, w, b, s), B((c(((n, w), d)), s))) = (FillCube(n, w, b, s0), B((c(((n, w), d)), s0)))} [s] (andI l (refl [(FillCube(n, w, b, s), B((c(((n, w), d)), s)))])))))));
+  show (FillCube(n, w, b, s), B((c(((n, w), d)), s))) in R by use (inst (andE2 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) h)) [(FillCube(n, w, b, s), B((c(((n, w), d)), s)))]) g;
 qed;
 
-lemma lem_extension_closed : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> ExtensionClosed(K, A, Y, B, f, c, Extension(K, A, Y, B, f, c))
+lemma lem_extension_closed : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> ExtensionClosed(K, A, Y, B, f, c, E)
 proof
-  take K A Y B f c; assume h;
+  take K A Y B f c; assume h : ExtensionData(K, A, Y, B, f, c);
   note hd = fwd (unfold def_extension_data [K, A, Y, B, f, c]) h;
-  have a : forall p. GivenValue(K, f, p) --> p in Extension(K, A, Y, B, f, c) proof
+  have a : forall p. GivenValue(K, f, p) --> p in E proof
     take z; assume g : GivenValue(K, f, z);
     obtain k where q : k in K /\ z = (GivenCube(k), f(k)) by fwd (unfold def_given_value [K, f, z]) g;
-    note v = use (andE1 (fwd (unfold def_cubical_map [K, A, Y, B, f]) (andE3 hd))) [k] (andE1 q);
-    have t : z set by rewrite [andE2 q] (lem_dunaev_pair_set [GivenCube(k), f(k)] (andI (lem_given_cube_set [k] (in_set (andE1 q))) (in_set v)));
+    note v = use (inst (andE1 (fwd (unfold def_cubical_map [K, A, Y, B, f]) (andE3 hd))) [k]) (andE1 q);
+    have t : z set by rewrite [andE2 q] (use (lem_dunaev_pair_set [GivenCube(k), f(k)]) (andI (use (lem_given_cube_set [k]) (in_set (andE1 q))) (in_set v)));
     have m : forall R. ExtensionClosed(K, A, Y, B, f, c, R) --> z in R proof
-      take R; assume x;
-      show by use (andE1 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) x)) [z] g;
+      take R; assume x : ExtensionClosed(K, A, Y, B, f, c, R);
+      show z in R by use (inst (andE1 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) x)) [z]) g;
     qed;
-    show z in Extension(K, A, Y, B, f, c) by bwd (elem def_extension [K, A, Y, B, f, c] [z]) (andI t m);
+    show z in E by bwd (elem def_extension [K, A, Y, B, f, c] [z]) (andI t m);
   qed;
-  have b : forall p. FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), p) --> p in Extension(K, A, Y, B, f, c) proof
-    take z; assume g : FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), z);
-    obtain n w b d s where q : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s) /\ z = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by fwd (unfold def_filled_value [K, A, Y, B, c, Extension(K, A, Y, B, f, c), z]) g;
-    have t : z set by rewrite [andE2 q] (lem_dunaev_pair_set [FillCube(n, w, b, s), B((c(((n, w), d)), s))] (andI (in_set (andE2 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s] (andE1 q)))) (in_set (lem_lifted_value [Y, B, c, n, w, b, s, d, K, A, Extension(K, A, Y, B, f, c)] (andE2 hd) (andE4 hd) (andE1 q)))));
+  have b : forall p. FilledValue(K, A, Y, B, c, E, p) --> p in E proof
+    take z; assume g : FilledValue(K, A, Y, B, c, E, z);
+    obtain n w b d s where q : LiftedBox(K, A, Y, B, E, n, w, b, d, s) /\ z = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by fwd (unfold def_filled_value [K, A, Y, B, c, E, z]) g;
+    have t : z set by rewrite [andE2 q] (use (lem_dunaev_pair_set [FillCube(n, w, b, s), B((c(((n, w), d)), s))]) (andI (in_set (andE2 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, d, s]) (andE1 q)))) (in_set (use (use (use (lem_lifted_value [Y, B, c, n, w, b, s, d, K, A, E]) (andE2 hd)) (andE4 hd)) (andE1 q)))));
     have m : forall R. ExtensionClosed(K, A, Y, B, f, c, R) --> z in R proof
-      take R; assume x;
-      note g2 = lem_filled_value_larger [K, A, Y, B, c, Extension(K, A, Y, B, f, c), R, z] (lem_extension_sub_closed [K, A, Y, B, f, c, R] x) g;
-      show by use (andE2 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) x)) [z] g2;
+      take R; assume x : ExtensionClosed(K, A, Y, B, f, c, R);
+      note g2 = use (use (lem_filled_value_larger [K, A, Y, B, c, E, R, z]) (use (lem_extension_sub_closed [K, A, Y, B, f, c, R]) x)) g;
+      show z in R by use (inst (andE2 (fwd (unfold def_extension_closed [K, A, Y, B, f, c, R]) x)) [z]) g2;
     qed;
-    show z in Extension(K, A, Y, B, f, c) by bwd (elem def_extension [K, A, Y, B, f, c] [z]) (andI t m);
+    show z in E by bwd (elem def_extension [K, A, Y, B, f, c] [z]) (andI t m);
   qed;
-  show ExtensionClosed(K, A, Y, B, f, c, Extension(K, A, Y, B, f, c)) by bwd (unfold def_extension_closed [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c)]) (andI a b);
+  show ExtensionClosed(K, A, Y, B, f, c, E) by bwd (unfold def_extension_closed [K, A, Y, B, f, c, E]) (andI a b);
 qed;
 
-lemma lem_extension_cases : forall K A Y B f c z. ExtensionData(K, A, Y, B, f, c) --> z in Extension(K, A, Y, B, f, c) --> GivenValue(K, f, z) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), z)
+abbrevTerm P := {q | q in E /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, E, q))};
+lemma lem_extension_cases : forall K A Y B f c z. ExtensionData(K, A, Y, B, f, c) --> z in E --> GivenValue(K, f, z) \/ FilledValue(K, A, Y, B, c, E, z)
 proof
-  take K A Y B f c z0; assume h : ExtensionData(K, A, Y, B, f, c); assume hp : z0 in Extension(K, A, Y, B, f, c);
-  note cl = fwd (unfold def_extension_closed [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c)]) (lem_extension_closed [K, A, Y, B, f, c] h);
-  have a : forall p. GivenValue(K, f, p) --> p in {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))} proof
+  take K A Y B f c z0; assume h : ExtensionData(K, A, Y, B, f, c); assume hp : z0 in E;
+  note cl = fwd (unfold def_extension_closed [K, A, Y, B, f, c, E]) (use (lem_extension_closed [K, A, Y, B, f, c]) h);
+  have a : forall p. GivenValue(K, f, p) --> p in P proof
     take z; assume g : GivenValue(K, f, z);
-    note i = use (andE1 cl) [z] g;
-    show z in {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))} by bwd (compr [{q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}] [z]) (andI (in_set i) (andI i (orI1 g)));
+    note i = use (inst (andE1 cl) [z]) g;
+    show z in P by bwd (compr [P] [z]) (andI (in_set i) (andI i (orI1 {FilledValue(K, A, Y, B, c, E, z)} g)));
   qed;
-  have i : forall z. z in {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))} --> z in Extension(K, A, Y, B, f, c) proof
-    take z; assume q;
-    show by andE1 (andE2 (fwd (compr [{q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}] [z]) q));
+  have i : forall z. z in P --> z in E proof
+    take z; assume q : z in P;
+    show z in E by andE1 (andE2 (fwd (compr [P] [z]) q));
   qed;
-  have b : forall p. FilledValue(K, A, Y, B, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}, p) --> p in {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))} proof
-    take z; assume g : FilledValue(K, A, Y, B, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}, z);
-    note g2 = lem_filled_value_larger [K, A, Y, B, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}, Extension(K, A, Y, B, f, c), z] (subI i) g;
-    note j = use (andE2 cl) [z] g2;
-    show z in {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))} by bwd (compr [{q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}] [z]) (andI (in_set j) (andI j (orI2 g2)));
+  have b : forall p. FilledValue(K, A, Y, B, c, P, p) --> p in P proof
+    take z; assume g : FilledValue(K, A, Y, B, c, P, z);
+    note g2 = use (use (lem_filled_value_larger [K, A, Y, B, c, P, E, z]) (subI i)) g;
+    note j = use (inst (andE2 cl) [z]) g2;
+    show z in P by bwd (compr [P] [z]) (andI (in_set j) (andI j (orI2 {GivenValue(K, f, z)} g2)));
   qed;
-  have k : ExtensionClosed(K, A, Y, B, f, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}) by bwd (unfold def_extension_closed [K, A, Y, B, f, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}]) (andI a b);
-  show GivenValue(K, f, z0) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), z0) by andE2 (andE2 (fwd (compr [{q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}] [z0]) (subE (lem_extension_sub_closed [K, A, Y, B, f, c, {q | q in Extension(K, A, Y, B, f, c) /\ (GivenValue(K, f, q) \/ FilledValue(K, A, Y, B, c, Extension(K, A, Y, B, f, c), q))}] k) hp)));
+  have k : ExtensionClosed(K, A, Y, B, f, c, P) by bwd (unfold def_extension_closed [K, A, Y, B, f, c, P]) (andI a b);
+  show GivenValue(K, f, z0) \/ FilledValue(K, A, Y, B, c, E, z0) by andE2 (andE2 (fwd (compr [P] [z0]) (subE (use (lem_extension_sub_closed [K, A, Y, B, f, c, P]) k) hp)));
+qed;
+
+# The two forms of the pairs of the extension.
+lemma lem_extension_pair_cases : forall K A Y B f c x y. ExtensionData(K, A, Y, B, f, c) --> (x, y) in E --> (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0)))
+proof
+  take K A Y B f c x y; assume h : ExtensionData(K, A, Y, B, f, c); assume hp : (x, y) in E;
+  have h1 : GivenValue(K, f, (x, y)) --> (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) proof
+    assume e : GivenValue(K, f, (x, y));
+    obtain k where q : k in K /\ (x, y) = (GivenCube(k), f(k)) by fwd (unfold def_given_value [K, f, (x, y)]) e;
+    note j = use (thm_dunaev_opair_injective [x, y, GivenCube(k), f(k)]) (andE2 q);
+    show (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) by exI {exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)} [k] (andI (andE1 q) (andE1 j) (andE2 j));
+  qed;
+  have h2 : FilledValue(K, A, Y, B, c, E, (x, y)) --> ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) proof
+    assume e : FilledValue(K, A, Y, B, c, E, (x, y));
+    obtain n w b d s where q : LiftedBox(K, A, Y, B, E, n, w, b, d, s) /\ (x, y) = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by fwd (unfold def_filled_value [K, A, Y, B, c, E, (x, y)]) e;
+    note j = use (thm_dunaev_opair_injective [x, y, FillCube(n, w, b, s), B((c(((n, w), d)), s))]) (andE2 q);
+    show ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) by exI { exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))} [n] (exI { exists w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n, w0, b0, d0, s0) /\ x = FillCube(n, w0, b0, s0) /\ y = B((c(((n, w0), d0)), s0))} [w] (exI { exists b0 d0 s0. LiftedBox(K, A, Y, B, E, n, w, b0, d0, s0) /\ x = FillCube(n, w, b0, s0) /\ y = B((c(((n, w), d0)), s0))} [b] (exI { exists d0 s0. LiftedBox(K, A, Y, B, E, n, w, b, d0, s0) /\ x = FillCube(n, w, b, s0) /\ y = B((c(((n, w), d0)), s0))} [d] (exI { exists s0. LiftedBox(K, A, Y, B, E, n, w, b, d, s0) /\ x = FillCube(n, w, b, s0) /\ y = B((c(((n, w), d)), s0))} [s] (andI (andE1 q) (andE1 j) (andE2 j))))));
+  qed;
+  have g1 : GivenValue(K, f, (x, y)) --> (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) proof
+    assume e : GivenValue(K, f, (x, y));
+    show (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) by orI1 {( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0)))} (use h1 e);
+  qed;
+  have g2 : FilledValue(K, A, Y, B, c, E, (x, y)) --> (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) proof
+    assume e : FilledValue(K, A, Y, B, c, E, (x, y));
+    show (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) by orI2 {(exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0))} (use h2 e);
+  qed;
+  show (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) \/ ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) by orE (use (use (lem_extension_cases [K, A, Y, B, f, c, (x, y)]) h) hp) g1 g2;
 qed;
 
 # The extension relates cubes of the free Kan complex to cubes of Y, and moving both keeps them related.
-lemma lem_extension_pair : forall K A Y B f c x y. ExtensionData(K, A, Y, B, f, c) --> (x, y) in Extension(K, A, Y, B, f, c) --> x in FreeKan(K, A) /\ y in Y
+lemma lem_extension_pair : forall K A Y B f c x y. ExtensionData(K, A, Y, B, f, c) --> (x, y) in E --> x in FreeKan(K, A) /\ y in Y
 proof
-  take K A Y B f c x y; assume h hp;
+  take K A Y B f c x y; assume h : ExtensionData(K, A, Y, B, f, c); assume hp : (x, y) in E;
   note hd = fwd (unfold def_extension_data [K, A, Y, B, f, c]) h;
-  cases lem_extension_cases [K, A, Y, B, f, c, (x, y)] h hp;
-  case e0;
-    note e = fwd (unfold def_given_value [K, f, (x, y)]) e0;
-    obtain k where q : k in K /\ (x, y) = (GivenCube(k), f(k)) by e;
-    note j = thm_dunaev_opair_injective [x, y, GivenCube(k), f(k)] (andE2 q);
-    have a : x in FreeKan(K, A) by rewrite [eqSym (andE1 j)] (lem_free_given_member [K, A, k] (andE1 q));
-    have b : y in Y by rewrite [eqSym (andE2 j)] (use (andE1 (fwd (unfold def_cubical_map [K, A, Y, B, f]) (andE3 hd))) [k] (andE1 q));
-    show by andI a b;
+  have h1 : (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) --> x in FreeKan(K, A) /\ y in Y proof
+    assume e0 : (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0));
+    obtain k where q : k in K /\ x = GivenCube(k) /\ y = f(k) by e0;
+    have a : x in FreeKan(K, A) by rewrite [eqSym (andE2 q)] (use (lem_free_given_member [K, A, k]) (andE1 q));
+    have b : y in Y by rewrite [eqSym (andE3 q)] (use (inst (andE1 (fwd (unfold def_cubical_map [K, A, Y, B, f]) (andE3 hd))) [k]) (andE1 q));
+    show x in FreeKan(K, A) /\ y in Y by andI a b;
   qed;
-  case e0;
-    note e = fwd (unfold def_filled_value [K, A, Y, B, c, Extension(K, A, Y, B, f, c), (x, y)]) e0;
-    obtain n w b d s where q : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s) /\ (x, y) = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by e;
-    note j = thm_dunaev_opair_injective [x, y, FillCube(n, w, b, s), B((c(((n, w), d)), s))] (andE2 q);
-    have a : x in FreeKan(K, A) by rewrite [eqSym (andE1 j)] (andE2 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s] (andE1 q)));
-    have g : y in Y by rewrite [eqSym (andE2 j)] (lem_lifted_value [Y, B, c, n, w, b, s, d, K, A, Extension(K, A, Y, B, f, c)] (andE2 hd) (andE4 hd) (andE1 q));
-    show by andI a g;
+  have h2 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) --> x in FreeKan(K, A) /\ y in Y proof
+    assume e0 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0)));
+    obtain n w b d s where q : LiftedBox(K, A, Y, B, E, n, w, b, d, s) /\ x = FillCube(n, w, b, s) /\ y = B((c(((n, w), d)), s)) by e0;
+    have a : x in FreeKan(K, A) by rewrite [eqSym (andE2 q)] (andE2 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, d, s]) (andE1 q)));
+    have g : y in Y by rewrite [eqSym (andE3 q)] (use (use (use (lem_lifted_value [Y, B, c, n, w, b, s, d, K, A, E]) (andE2 hd)) (andE4 hd)) (andE1 q));
+    show x in FreeKan(K, A) /\ y in Y by andI a g;
   qed;
+  show x in FreeKan(K, A) /\ y in Y by orE (use (use (lem_extension_pair_cases [K, A, Y, B, f, c, x, y]) h) hp) h1 h2;
 qed;
 
-lemma lem_extension_moved : forall K A Y B f c x y t. ExtensionData(K, A, Y, B, f, c) --> (x, y) in Extension(K, A, Y, B, f, c) --> t in M --> ((FreeAction(A))((x, t)), B((y, t))) in Extension(K, A, Y, B, f, c)
+lemma lem_extension_moved : forall K A Y B f c x y t. ExtensionData(K, A, Y, B, f, c) --> (x, y) in E --> t in M --> ((FreeAction(A))((x, t)), B((y, t))) in E
 proof
-  take K A Y B f c x y t; assume h hp ht;
+  take K A Y B f c x y t; assume h : ExtensionData(K, A, Y, B, f, c); assume hp : (x, y) in E; assume ht : t in M;
   note hd = fwd (unfold def_extension_data [K, A, Y, B, f, c]) h;
-  note cl = lem_extension_closed [K, A, Y, B, f, c] h;
+  note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
   note cm = fwd (unfold def_cubical_map [K, A, Y, B, f]) (andE3 hd);
-  cases lem_extension_cases [K, A, Y, B, f, c, (x, y)] h hp;
-  case e0;
-    note e = fwd (unfold def_given_value [K, f, (x, y)]) e0;
-    obtain k where q : k in K /\ (x, y) = (GivenCube(k), f(k)) by e;
-    note j = thm_dunaev_opair_injective [x, y, GivenCube(k), f(k)] (andE2 q);
-    note m = lem_closed_given [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), A((k, t))] cl (use (andE1 (fwd (unfold def_substitution_action [K, A]) (lem_cubical_action [K, A] (andE1 hd)))) [k, t] (andE1 q) ht);
-    note e1 = thm_free_given_action [K, A, k, t] (andE1 hd) (andE1 q) ht;
-    note e2 = use (andE2 cm) [k, t] (andE1 q) ht;
-    have g : ((FreeAction(A))((GivenCube(k), t)), B((f(k), t))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym e1, e2] m;
-    show by rewrite [eqSym (andE1 j), eqSym (andE2 j)] g;
+  have h1 : (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0)) --> ((FreeAction(A))((x, t)), B((y, t))) in E proof
+    assume e0 : (exists k0. k0 in K /\ x = GivenCube(k0) /\ y = f(k0));
+    obtain k where q : k in K /\ x = GivenCube(k) /\ y = f(k) by e0;
+    note m = use (use (lem_closed_given [K, A, Y, B, f, c, E, A((k, t))]) cl) (use (use (inst (andE1 (fwd (unfold def_substitution_action [K, A]) (use (lem_cubical_action [K, A]) (andE1 hd)))) [k, t]) (andE1 q)) ht);
+    note e1 = use (use (use (thm_free_given_action [K, A, k, t]) (andE1 hd)) (andE1 q)) ht;
+    note e2 = use (use (inst (andE2 cm) [k, t]) (andE1 q)) ht;
+    have g : ((FreeAction(A))((GivenCube(k), t)), B((f(k), t))) in E by rewrite [eqSym e1, e2] m;
+    show ((FreeAction(A))((x, t)), B((y, t))) in E by rewrite [eqSym (andE2 q), eqSym (andE3 q)] g;
   qed;
-  case e0;
-    note e = fwd (unfold def_filled_value [K, A, Y, B, c, Extension(K, A, Y, B, f, c), (x, y)]) e0;
-    obtain n w b d s where q : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s) /\ (x, y) = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by e;
-    note j = thm_dunaev_opair_injective [x, y, FillCube(n, w, b, s), B((c(((n, w), d)), s))] (andE2 q);
-    note p = fwd (unfold def_lifted_box [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s]) (andE1 q);
-    note pr = fwd (unfold def_related_box [Y, B, Extension(K, A, Y, B, f, c), n, w, b, d]) (andE3 p);
+  have h2 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0))) --> ((FreeAction(A))((x, t)), B((y, t))) in E proof
+    assume e0 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ x = FillCube(n0, w0, b0, s0) /\ y = B((c(((n0, w0), d0)), s0)));
+    obtain n w b d s where q : LiftedBox(K, A, Y, B, E, n, w, b, d, s) /\ x = FillCube(n, w, b, s) /\ y = B((c(((n, w), d)), s)) by e0;
+    note p = fwd (unfold def_lifted_box [K, A, Y, B, E, n, w, b, d, s]) (andE1 q);
+    note pr = fwd (unfold def_related_box [Y, B, E, n, w, b, d]) (andE3 p);
     note nc = fwd (unfold def_new_cube [FreeKan(K, A), A, n, w, b, s]) (andE1 p);
-    note fi = lem_filler_parts [Y, B, n, w, d, c(((n, w), d))] (lem_chosen_filler [Y, B, c, n, w, b, s, d, K, A, Extension(K, A, Y, B, f, c)] (andE4 hd) (andE1 q));
-    note e1 = thm_moved_filler_action [FreeKan(K, A), A, n, w, b, s, t] (andE1 p) ht;
-    note e2 = use (fwd (unfold def_moves_compose [Y, B]) (andE3 (fwd (unfold def_substitution_action [Y, B]) (lem_cubical_action [Y, B] (andE2 hd))))) [c(((n, w), d)), s, t] (andE1 fi) (andE4 nc) ht;
-    have m : (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in Extension(K, A, Y, B, f, c) proof
-      have m1 : Then(s, t) in OpenBox(n, w) --> (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in Extension(K, A, Y, B, f, c) proof
-        assume o;
-        show by rewrite [eqSym (lem_moved_on_box [n, w, b, Then(s, t)] o), eqSym (use (andE3 fi) [Then(s, t)] o)] (use (andE2 pr) [Then(s, t)] o);
+    note fi = use (lem_filler_parts [Y, B, n, w, d, c(((n, w), d))]) (use (use (lem_chosen_filler [Y, B, c, n, w, b, s, d, K, A, E]) (andE4 hd)) (andE1 q));
+    note e1 = use (use (thm_moved_filler_action [FreeKan(K, A), A, n, w, b, s, t]) (andE1 p)) ht;
+    note e2 = use (use (use (inst (fwd (unfold def_moves_compose [Y, B]) (andE3 (fwd (unfold def_substitution_action [Y, B]) (use (lem_cubical_action [Y, B]) (andE2 hd))))) [c(((n, w), d)), s, t]) (andE1 fi)) (andE4 nc)) ht;
+    have m : (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E proof
+      have m1 : Then(s, t) in OpenBox(n, w) --> (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E proof
+        assume o : Then(s, t) in OpenBox(n, w);
+        show (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E by rewrite [eqSym (use (lem_moved_on_box [n, w, b, Then(s, t)]) o), eqSym (use (inst (andE3 fi) [Then(s, t)]) o)] (use (inst (andE2 pr) [Then(s, t)]) o);
       qed;
-      have m2 : ~(Then(s, t) in OpenBox(n, w)) --> (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in Extension(K, A, Y, B, f, c) proof
-        assume o;
-        have l : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, Then(s, t)) by bwd (unfold def_lifted_box [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, Then(s, t)]) (andI (lem_new_cube_moved [FreeKan(K, A), A, n, w, b, s, t] (andE1 p) ht) o (andE3 p));
-        show by rewrite [eqSym (lem_moved_off_box [n, w, b, Then(s, t)] o)] (lem_closed_filled [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), n, w, b, d, Then(s, t)] cl l);
+      have m2 : ~(Then(s, t) in OpenBox(n, w)) --> (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E proof
+        assume o : ~(Then(s, t) in OpenBox(n, w));
+        have l : LiftedBox(K, A, Y, B, E, n, w, b, d, Then(s, t)) by bwd (unfold def_lifted_box [K, A, Y, B, E, n, w, b, d, Then(s, t)]) (andI (use (use (lem_new_cube_moved [FreeKan(K, A), A, n, w, b, s, t]) (andE1 p)) ht) o (andE3 p));
+        show (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E by rewrite [eqSym (use (lem_moved_off_box [n, w, b, Then(s, t)]) o)] (use (use (lem_closed_filled [K, A, Y, B, f, c, E, n, w, b, d, Then(s, t)]) cl) l);
       qed;
-      show by cases m1 m2;
+      show (MovedFiller(n, w, b, Then(s, t)), B((c(((n, w), d)), Then(s, t)))) in E by cases m1 m2;
     qed;
-    have g : ((FreeAction(A))((MovedFiller(n, w, b, s), t)), B((B((c(((n, w), d)), s)), t))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym e1, eqSym e2] m;
-    have xm : x = MovedFiller(n, w, b, s) by eqTrans (andE1 j) (andE1 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s] (andE1 q)));
-    show ((FreeAction(A))((x, t)), B((y, t))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym xm, eqSym (andE2 j)] g;
+    have g : ((FreeAction(A))((MovedFiller(n, w, b, s), t)), B((B((c(((n, w), d)), s)), t))) in E by rewrite [eqSym e1, eqSym e2] m;
+    have xm : x = MovedFiller(n, w, b, s) by eqTrans (andE2 q) (andE1 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, d, s]) (andE1 q)));
+    show ((FreeAction(A))((x, t)), B((y, t))) in E by rewrite [eqSym xm, eqSym (andE3 q)] g;
   qed;
+  show ((FreeAction(A))((x, t)), B((y, t))) in E by orE (use (use (lem_extension_pair_cases [K, A, Y, B, f, c, x, y]) h) hp) h1 h2;
 qed;
 
 section "Every cube has one value";
 # The members of X that R relates to exactly one z. If the contents b of a box lie in U, their values are the contents of a box of Y.
 definition def_uniquely_related (X R) : UniquelyRelated(X, R) = {x | x in X /\ (exists y. (x, y) in R /\ (forall z1. (x, z1) in R --> z1 = y))};
-abbrevTerm U (K A Y B f c) := UniquelyRelated(FreeKan(K, A), Extension(K, A, Y, B, f, c));
-abbrevFm ValuesOf (K A Y B f c n w b d) := RelatedBox(Y, B, Extension(K, A, Y, B, f, c), n, w, b, d);
+abbrevTerm U := UniquelyRelated(FreeKan(K, A), E);
 
 lemma lem_values_unique : forall X R a p q. a in UniquelyRelated(X, R) --> (a, p) in R --> (a, q) in R --> p = q
 proof
-  take X R a p q; assume h i j;
+  take X R a p q; assume h : a in UniquelyRelated(X, R); assume i : (a, p) in R; assume j : (a, q) in R;
   obtain v where m : (a, v) in R /\ (forall z. (a, z) in R --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [X, R] [a]) h));
-  show by eqTrans (use (andE2 m) [p] i) (eqSym (use (andE2 m) [q] j));
+  show p = q by eqTrans (use (inst (andE2 m) [p]) i) (eqSym (use (inst (andE2 m) [q]) j));
 qed;
 
-lemma lem_values_of_box : forall K A Y B f c n w b R. ExtensionData(K, A, Y, B, f, c) --> R = Extension(K, A, Y, B, f, c) --> BoxIn(UniquelyRelated(FreeKan(K, A), R), FreeAction(A), n, w, b) --> RelatedBox(Y, B, R, n, w, b, Then(b, R))
+# Where R relates each cube b(r) of a box to exactly one member of Y, and moving both keeps them related, these members are
+# the contents of a box of Y.
+lemma lem_values_are_box : forall X D Y B R n w b. n in CubeSizes --> BoxContents(UniquelyRelated(X, R), D, n, w, b) --> ( forall x y. (x, y) in R --> y in Y) --> ( forall x y t. (x, y) in R --> t in M --> (D((x, t)), B((y, t))) in R) --> RelatedBox(Y, B, R, n, w, b, Then(b, R))
 proof
-  take K A Y B f c n w b R; assume h e;
-  have g : BoxIn(U(K, A, Y, B, f, c), FreeAction(A), n, w, b) --> RelatedBox(Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c))) proof
-    assume bo;
-    note bi = fwd (unfold def_box_in [U(K, A, Y, B, f, c), FreeAction(A), n, w, b]) bo;
-    note hn = andE1 bi;
-    note hb = andE3 bi;
-    note bc = fwd (unfold def_box_contents [U(K, A, Y, B, f, c), FreeAction(A), n, w, b]) hb;
-    have bu : forall r. r in OpenBox(n, w) --> b(r) in U(K, A, Y, B, f, c) proof
-      take r; assume m;
-      show by lem_function_space_value [OpenBox(n, w), U(K, A, Y, B, f, c), b, r] (andE1 bc) m;
-    qed;
-    have d1 : forall r a. (r, a) in Then(b, Extension(K, A, Y, B, f, c)) --> r in OpenBox(n, w) /\ (b(r), a) in Extension(K, A, Y, B, f, c) proof
-      take r a; assume m;
-      obtain v where q : (r, v) in b /\ (v, a) in Extension(K, A, Y, B, f, c) by fwd (lem_relation_composition_pair [b, Extension(K, A, Y, B, f, c), r, a]) m;
-      note i = lem_arrow_pair [OpenBox(n, w), U(K, A, Y, B, f, c), b, r, v] (andE1 bc) (andE1 q);
-      have g : (b(r), a) in Extension(K, A, Y, B, f, c) by rewrite [eqSym (andE3 i)] (andE2 q);
-      show by andI (andE1 i) g;
-    qed;
-    have p : forall z. z in Then(b, Extension(K, A, Y, B, f, c)) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) proof
-      take z; assume m;
-      obtain r a where e : z = (r, a) by lem_composition_is_pair [b, Extension(K, A, Y, B, f, c), z] m;
-      have m2 : (r, a) in Then(b, Extension(K, A, Y, B, f, c)) by rewrite [e] m;
-      note i = d1 [r, a] m2;
-      show by exI [r] (exI [a] (andI e (andI (andE1 i) (andE2 (lem_extension_pair [K, A, Y, B, f, c, b(r), a] h (andE2 i))))));
-    qed;
-    have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in Then(b, Extension(K, A, Y, B, f, c)) proof
-      take x; assume m;
-      obtain v where q : (b(x), v) in Extension(K, A, Y, B, f, c) /\ (forall z. (b(x), z) in Extension(K, A, Y, B, f, c) --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [FreeKan(K, A), Extension(K, A, Y, B, f, c)] [b(x)]) (bu [x] m)));
-      show by exI [v] (lem_composition_pair [b, Extension(K, A, Y, B, f, c), x, b(x), v] (lem_arrow_value_pair [OpenBox(n, w), U(K, A, Y, B, f, c), b, x] (andE1 bc) m) (andE1 q));
-    qed;
-    have u : forall x y z. (x, y) in Then(b, Extension(K, A, Y, B, f, c)) /\ (x, z) in Then(b, Extension(K, A, Y, B, f, c)) --> y = z proof
-      take x y z; assume m;
-      note i = d1 [x, y] (andE1 m);
-      note j = d1 [x, z] (andE2 m);
-      show by lem_values_unique [FreeKan(K, A), Extension(K, A, Y, B, f, c), b(x), y, z] (bu [x] (andE1 i)) (andE2 i) (andE2 j);
-    qed;
-    have da : Then(b, Extension(K, A, Y, B, f, c)) in Arrow(OpenBox(n, w), Y) by lem_arrow_from_pairs [OpenBox(n, w), Y, Then(b, Extension(K, A, Y, B, f, c))] (lem_open_box_set [n, w]) p t (bwd (unfold def_single_valued [Then(b, Extension(K, A, Y, B, f, c))]) u);
-    have v : forall r. r in OpenBox(n, w) --> (b(r), (Then(b, Extension(K, A, Y, B, f, c)))(r)) in Extension(K, A, Y, B, f, c) proof
-      take r; assume m;
-      show by andE2 (d1 [r, (Then(b, Extension(K, A, Y, B, f, c)))(r)] (lem_arrow_value_pair [OpenBox(n, w), Y, Then(b, Extension(K, A, Y, B, f, c)), r] da m));
-    qed;
-    have mv : forall s t. s in OpenBox(n, w) --> t in M --> (Then(b, Extension(K, A, Y, B, f, c)))(Then(s, t)) = B(((Then(b, Extension(K, A, Y, B, f, c)))(s), t)) proof
-      take s t; assume m ht;
-      note st = thm_open_box_stable [n, w, s, t] m ht;
-      note i = lem_extension_moved [K, A, Y, B, f, c, b(s), (Then(b, Extension(K, A, Y, B, f, c)))(s), t] h (v [s] m) ht;
-      have j : (b(Then(s, t)), B(((Then(b, Extension(K, A, Y, B, f, c)))(s), t))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym (use (andE2 bc) [s, t] m ht)] i;
-      show by lem_values_unique [FreeKan(K, A), Extension(K, A, Y, B, f, c), b(Then(s, t)), (Then(b, Extension(K, A, Y, B, f, c)))(Then(s, t)), B(((Then(b, Extension(K, A, Y, B, f, c)))(s), t))] (bu [Then(s, t)] st) (v [Then(s, t)] st) j;
-    qed;
-    have ct : forall s. s in OpenBox(n, w) --> (Then(b, Extension(K, A, Y, B, f, c)))(Then(Cut(n), s)) = (Then(b, Extension(K, A, Y, B, f, c)))(s) proof
-      take s; assume m;
-      note i = v [Then(Cut(n), s)] (lem_open_box_cut [n, w, s] hn m);
-      have j : (b(s), (Then(b, Extension(K, A, Y, B, f, c)))(Then(Cut(n), s))) in Extension(K, A, Y, B, f, c) by rewrite [use (andE3 bc) [s] m] i;
-      show by lem_values_unique [FreeKan(K, A), Extension(K, A, Y, B, f, c), b(s), (Then(b, Extension(K, A, Y, B, f, c)))(Then(Cut(n), s)), (Then(b, Extension(K, A, Y, B, f, c)))(s)] (bu [s] m) j (v [s] m);
-    qed;
-    show RelatedBox(Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c))) by bwd (unfold def_related_box [Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c))]) (andI (lem_box_contents_intro [Y, B, n, w, Then(b, Extension(K, A, Y, B, f, c))] da mv ct) v);
+  take X D Y B R n w b; assume hn : n in CubeSizes; assume hb : BoxContents(UniquelyRelated(X, R), D, n, w, b); assume hy : forall x y. (x, y) in R --> y in Y; assume hm : forall x y t. (x, y) in R --> t in M --> (D((x, t)), B((y, t))) in R;
+  note bc = fwd (unfold def_box_contents [UniquelyRelated(X, R), D, n, w, b]) hb;
+  have bu : forall r. r in OpenBox(n, w) --> b(r) in UniquelyRelated(X, R) proof
+    take r; assume m : r in OpenBox(n, w);
+    show b(r) in UniquelyRelated(X, R) by use (use (lem_function_space_value [OpenBox(n, w), UniquelyRelated(X, R), b, r]) (andE1 bc)) m;
   qed;
-  show BoxIn(UniquelyRelated(FreeKan(K, A), R), FreeAction(A), n, w, b) --> RelatedBox(Y, B, R, n, w, b, Then(b, R)) by rewrite [e] g;
+  have d1 : forall r a. (r, a) in Then(b, R) --> r in OpenBox(n, w) /\ (b(r), a) in R proof
+    take r a; assume m : (r, a) in Then(b, R);
+    obtain v where q : (r, v) in b /\ (v, a) in R by fwd (lem_relation_composition_pair [b, R, r, a]) m;
+    note i = use (use (lem_arrow_pair [OpenBox(n, w), UniquelyRelated(X, R), b, r, v]) (andE1 bc)) (andE1 q);
+    have g : (b(r), a) in R by rewrite [eqSym (andE3 i)] (andE2 q);
+    show r in OpenBox(n, w) /\ (b(r), a) in R by andI (andE1 i) g;
+  qed;
+  have p : forall z. z in Then(b, R) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) proof
+    take z; assume m : z in Then(b, R);
+    obtain r a where e : z = (r, a) by use (lem_composition_is_pair [b, R, z]) m;
+    have m2 : (r, a) in Then(b, R) by rewrite [e] m;
+    note i = use (inst d1 [r, a]) m2;
+    show exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y) by exI { exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in Y)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(n, w) /\ v in Y)} [a] (andI e (andI (andE1 i) (use (inst hy [b(r), a]) (andE2 i)))));
+  qed;
+  have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in Then(b, R) proof
+    take x; assume m : x in OpenBox(n, w);
+    obtain v where q : (b(x), v) in R /\ (forall z. (b(x), z) in R --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [X, R] [b(x)]) (use (inst bu [x]) m)));
+    show exists y. (x, y) in Then(b, R) by exI {exists y. (x, y) in Then(b, R)} [v] (use (use (lem_composition_pair [b, R, x, b(x), v]) (use (use (lem_arrow_value_pair [OpenBox(n, w), UniquelyRelated(X, R), b, x]) (andE1 bc)) m)) (andE1 q));
+  qed;
+  have u : forall x y z. (x, y) in Then(b, R) /\ (x, z) in Then(b, R) --> y = z proof
+    take x y z; assume m : (x, y) in Then(b, R) /\ (x, z) in Then(b, R);
+    note i = use (inst d1 [x, y]) (andE1 m);
+    note j = use (inst d1 [x, z]) (andE2 m);
+    show y = z by use (use (use (lem_values_unique [X, R, b(x), y, z]) (use (inst bu [x]) (andE1 i))) (andE2 i)) (andE2 j);
+  qed;
+  have da : Then(b, R) in Arrow(OpenBox(n, w), Y) by use (use (use (use (lem_arrow_from_pairs [OpenBox(n, w), Y, Then(b, R)]) (lem_open_box_set [n, w])) p) t) (bwd (unfold def_single_valued [Then(b, R)]) u);
+  have v : forall r. r in OpenBox(n, w) --> (b(r), (Then(b, R))(r)) in R proof
+    take r; assume m : r in OpenBox(n, w);
+    show (b(r), (Then(b, R))(r)) in R by andE2 (use (inst d1 [r, (Then(b, R))(r)]) (use (use (lem_arrow_value_pair [OpenBox(n, w), Y, Then(b, R), r]) da) m));
+  qed;
+  have mv : forall s t. s in OpenBox(n, w) --> t in M --> (Then(b, R))(Then(s, t)) = B(((Then(b, R))(s), t)) proof
+    take s t; assume m : s in OpenBox(n, w); assume ht : t in M;
+    note st = use (use (thm_open_box_stable [n, w, s, t]) m) ht;
+    note i = use (use (inst hm [b(s), (Then(b, R))(s), t]) (use (inst v [s]) m)) ht;
+    have j : (b(Then(s, t)), B(((Then(b, R))(s), t))) in R by rewrite [eqSym (use (use (inst (andE2 bc) [s, t]) m) ht)] i;
+    show (Then(b, R))(Then(s, t)) = B(((Then(b, R))(s), t)) by use (use (use (lem_values_unique [X, R, b(Then(s, t)), (Then(b, R))(Then(s, t)), B(((Then(b, R))(s), t))]) (use (inst bu [Then(s, t)]) st)) (use (inst v [Then(s, t)]) st)) j;
+  qed;
+  have ct : forall s. s in OpenBox(n, w) --> (Then(b, R))(Then(Cut(n), s)) = (Then(b, R))(s) proof
+    take s; assume m : s in OpenBox(n, w);
+    note i = use (inst v [Then(Cut(n), s)]) (use (use (lem_open_box_cut [n, w, s]) hn) m);
+    have j : (b(s), (Then(b, R))(Then(Cut(n), s))) in R by rewrite [use (inst (andE3 bc) [s]) m] i;
+    show (Then(b, R))(Then(Cut(n), s)) = (Then(b, R))(s) by use (use (use (lem_values_unique [X, R, b(s), (Then(b, R))(Then(Cut(n), s)), (Then(b, R))(s)]) (use (inst bu [s]) m)) j) (use (inst v [s]) m);
+  qed;
+  show RelatedBox(Y, B, R, n, w, b, Then(b, R)) by bwd (unfold def_related_box [Y, B, R, n, w, b, Then(b, R)]) (andI (use (use (use (lem_box_contents_intro [Y, B, n, w, Then(b, R)]) da) mv) ct) v);
+qed;
+
+lemma lem_values_of_box : forall K A Y B f c n w b. ExtensionData(K, A, Y, B, f, c) --> n in CubeSizes --> BoxContents(U, FreeAction(A), n, w, b) --> RelatedBox(Y, B, E, n, w, b, Then(b, E))
+proof
+  take K A Y B f c n w b; assume h : ExtensionData(K, A, Y, B, f, c); assume hn : n in CubeSizes; assume hb : BoxContents(U, FreeAction(A), n, w, b);
+  have hy : forall x y. (x, y) in E --> y in Y proof
+    take x y; assume m : (x, y) in E;
+    show y in Y by andE2 (use (use (lem_extension_pair [K, A, Y, B, f, c, x, y]) h) m);
+  qed;
+  have hm : forall x y t. (x, y) in E --> t in M --> ((FreeAction(A))((x, t)), B((y, t))) in E proof
+    take x y t; assume m : (x, y) in E; assume ht : t in M;
+    show ((FreeAction(A))((x, t)), B((y, t))) in E by use (use (use (lem_extension_moved [K, A, Y, B, f, c, x, y, t]) h) m) ht;
+  qed;
+  show RelatedBox(Y, B, E, n, w, b, Then(b, E)) by use (use (use (use (lem_values_are_box [FreeKan(K, A), FreeAction(A), Y, B, E, n, w, b]) hn) hb) hy) hm;
 qed;
 
 lemma lem_values_equal : forall X A Y B R n w b d e. BoxContents(UniquelyRelated(X, R), A, n, w, b) --> RelatedBox(Y, B, R, n, w, b, d) --> RelatedBox(Y, B, R, n, w, b, e) --> d = e
 proof
-  take X A Y B R n w b d e; assume hb i j;
+  take X A Y B R n w b d e; assume hb : BoxContents(UniquelyRelated(X, R), A, n, w, b); assume i : RelatedBox(Y, B, R, n, w, b, d); assume j : RelatedBox(Y, B, R, n, w, b, e);
   note id = fwd (unfold def_related_box [Y, B, R, n, w, b, d]) i;
   note jd = fwd (unfold def_related_box [Y, B, R, n, w, b, e]) j;
   note bc = fwd (unfold def_box_contents [UniquelyRelated(X, R), A, n, w, b]) hb;
   have m : forall x. x in OpenBox(n, w) --> d(x) = e(x) proof
-    take x; assume q;
-    show by lem_values_unique [X, R, b(x), d(x), e(x)] (lem_function_space_value [OpenBox(n, w), UniquelyRelated(X, R), b, x] (andE1 bc) q) (use (andE2 id) [x] q) (use (andE2 jd) [x] q);
+    take x; assume q : x in OpenBox(n, w);
+    show d(x) = e(x) by use (use (use (lem_values_unique [X, R, b(x), d(x), e(x)]) (use (use (lem_function_space_value [OpenBox(n, w), UniquelyRelated(X, R), b, x]) (andE1 bc)) q)) (use (inst (andE2 id) [x]) q)) (use (inst (andE2 jd) [x]) q);
   qed;
-  show by lem_arrow_equal [OpenBox(n, w), Y, Y, d, e] (andE1 (fwd (unfold def_box_contents [Y, B, n, w, d]) (andE1 id))) (andE1 (fwd (unfold def_box_contents [Y, B, n, w, e]) (andE1 jd))) m;
+  show d = e by use (use (use (lem_arrow_equal [OpenBox(n, w), Y, Y, d, e]) (andE1 (fwd (unfold def_box_contents [Y, B, n, w, d]) (andE1 id)))) (andE1 (fwd (unfold def_box_contents [Y, B, n, w, e]) (andE1 jd)))) m;
 qed;
 
 lemma lem_member_of_values : forall X R a p. a in X --> (a, p) in R --> (forall z1. (a, z1) in R --> z1 = p) --> a in UniquelyRelated(X, R)
 proof
-  take X R a p; assume h i j;
-  show by bwd (elem def_uniquely_related [X, R] [a]) (andI (in_set h) (andI h (exI [p] (andI i j))));
+  take X R a p; assume h : a in X; assume i : (a, p) in R; assume j : forall z1. (a, z1) in R --> z1 = p;
+  show a in UniquelyRelated(X, R) by bwd (elem def_uniquely_related [X, R] [a]) (andI (in_set h) (andI h (exI {exists y. (a, y) in R /\ (forall z1. (a, z1) in R --> z1 = y)} [p] (andI i j))));
 qed;
 
 lemma lem_values_sub_free : forall X R. UniquelyRelated(X, R) c= X
 proof
   take X R;
-  parts;
-  part;
-    take z; assume h;
-    show by andE1 (andE2 (fwd (elem def_uniquely_related [X, R] [z]) h));
+  have m : forall z. z in UniquelyRelated(X, R) --> z in X proof
+    take z; assume h : z in UniquelyRelated(X, R);
+    show z in X by andE1 (andE2 (fwd (elem def_uniquely_related [X, R] [z]) h));
   qed;
+  show UniquelyRelated(X, R) c= X by subI m;
 qed;
 
-lemma lem_given_value : forall K A Y B f c k. ExtensionData(K, A, Y, B, f, c) --> k in K --> GivenCube(k) in U(K, A, Y, B, f, c)
+lemma lem_given_value : forall K A Y B f c k. ExtensionData(K, A, Y, B, f, c) --> k in K --> GivenCube(k) in U
 proof
-  take K A Y B f c k; assume h hk;
-  note cl = lem_extension_closed [K, A, Y, B, f, c] h;
-  have j : forall z1. (GivenCube(k), z1) in Extension(K, A, Y, B, f, c) --> z1 = f(k) proof
-    take z1; assume m;
-    cases lem_extension_cases [K, A, Y, B, f, c, (GivenCube(k), z1)] h m;
-    case e0;
-      note e = fwd (unfold def_given_value [K, f, (GivenCube(k), z1)]) e0;
-      obtain l where q : l in K /\ (GivenCube(k), z1) = (GivenCube(l), f(l)) by e;
-      note i = thm_dunaev_opair_injective [GivenCube(k), z1, GivenCube(l), f(l)] (andE2 q);
-      show by rewrite [eqSym (lem_given_cube_injective [k, l] (andE1 i))] (andE2 i);
+  take K A Y B f c k; assume h : ExtensionData(K, A, Y, B, f, c); assume hk : k in K;
+  note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
+  have j : forall z1. (GivenCube(k), z1) in E --> z1 = f(k) proof
+    take z1; assume m : (GivenCube(k), z1) in E;
+    have h1 : (exists k0. k0 in K /\ GivenCube(k) = GivenCube(k0) /\ z1 = f(k0)) --> z1 = f(k) proof
+      assume e0 : (exists k0. k0 in K /\ GivenCube(k) = GivenCube(k0) /\ z1 = f(k0));
+      obtain l where q : l in K /\ GivenCube(k) = GivenCube(l) /\ z1 = f(l) by e0;
+      show z1 = f(k) by rewrite [eqSym (use (lem_given_cube_injective [k, l]) (andE2 q))] (andE3 q);
     qed;
-    case e0;
-      note e = fwd (unfold def_filled_value [K, A, Y, B, c, Extension(K, A, Y, B, f, c), (GivenCube(k), z1)]) e0;
-      obtain n w b d s where q : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d, s) /\ (GivenCube(k), z1) = (FillCube(n, w, b, s), B((c(((n, w), d)), s))) by e;
-      show by botE (negE (thm_given_cube_not_filler [k, n, w, b, s]) (andE1 (thm_dunaev_opair_injective [GivenCube(k), z1, FillCube(n, w, b, s), B((c(((n, w), d)), s))] (andE2 q))));
+    have h2 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ GivenCube(k) = FillCube(n0, w0, b0, s0) /\ z1 = B((c(((n0, w0), d0)), s0))) --> z1 = f(k) proof
+      assume e0 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ GivenCube(k) = FillCube(n0, w0, b0, s0) /\ z1 = B((c(((n0, w0), d0)), s0)));
+      obtain n w b d s where q : LiftedBox(K, A, Y, B, E, n, w, b, d, s) /\ GivenCube(k) = FillCube(n, w, b, s) /\ z1 = B((c(((n, w), d)), s)) by e0;
+      show z1 = f(k) by botE (negE (thm_given_cube_not_filler [k, n, w, b, s]) (andE2 q));
     qed;
+    show z1 = f(k) by orE (use (use (lem_extension_pair_cases [K, A, Y, B, f, c, GivenCube(k), z1]) h) m) h1 h2;
   qed;
-  show GivenCube(k) in U(K, A, Y, B, f, c) by lem_member_of_values [FreeKan(K, A), Extension(K, A, Y, B, f, c), GivenCube(k), f(k)] (lem_free_given_member [K, A, k] hk) (lem_closed_given [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), k] cl hk) j;
+  show GivenCube(k) in U by use (use (use (lem_member_of_values [FreeKan(K, A), E, GivenCube(k), f(k)]) (use (lem_free_given_member [K, A, k]) hk)) (use (use (lem_closed_given [K, A, Y, B, f, c, E, k]) cl) hk)) j;
 qed;
 
 lemma lem_lifted_from_values : forall K A Y B R n w b d s. NewCube(UniquelyRelated(FreeKan(K, A), R), A, n, w, b, s) --> ~(s in OpenBox(n, w)) --> RelatedBox(Y, B, R, n, w, b, d) --> LiftedBox(K, A, Y, B, R, n, w, b, d, s)
 proof
-  take K A Y B R n w b d s; assume h o v;
-  note q = lem_new_cube_larger [UniquelyRelated(FreeKan(K, A), R), FreeKan(K, A), A, n, w, b, s] (lem_values_sub_free [FreeKan(K, A), R]) h;
-  show by bwd (unfold def_lifted_box [K, A, Y, B, R, n, w, b, d, s]) (andI q o v);
+  take K A Y B R n w b d s; assume h : NewCube(UniquelyRelated(FreeKan(K, A), R), A, n, w, b, s); assume o : ~(s in OpenBox(n, w)); assume v : RelatedBox(Y, B, R, n, w, b, d);
+  note q = use (use (lem_new_cube_larger [UniquelyRelated(FreeKan(K, A), R), FreeKan(K, A), A, n, w, b, s]) (lem_values_sub_free [FreeKan(K, A), R])) h;
+  show LiftedBox(K, A, Y, B, R, n, w, b, d, s) by bwd (unfold def_lifted_box [K, A, Y, B, R, n, w, b, d, s]) (andI q o v);
 qed;
 
-lemma lem_filler_value : forall K A Y B f c n w b s. ExtensionData(K, A, Y, B, f, c) --> NewCube(U(K, A, Y, B, f, c), A, n, w, b, s) --> MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c)
+lemma lem_filler_value : forall K A Y B f c n w b s. ExtensionData(K, A, Y, B, f, c) --> NewCube(U, A, n, w, b, s) --> MovedFiller(n, w, b, s) in U
 proof
-  take K A Y B f c n w b s; assume h hn;
-  note nc = fwd (unfold def_new_cube [U(K, A, Y, B, f, c), A, n, w, b, s]) hn;
-  note cl = lem_extension_closed [K, A, Y, B, f, c] h;
-  note vo = lem_values_of_box [K, A, Y, B, f, c, n, w, b, Extension(K, A, Y, B, f, c)] h (refl [Extension(K, A, Y, B, f, c)]) (bwd (unfold def_box_in [U(K, A, Y, B, f, c), FreeAction(A), n, w, b]) (andI (andE1 nc) (andE2 nc) (andE3 nc)));
-  have m1 : s in OpenBox(n, w) --> MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c) proof
-    assume o;
-    show by rewrite [eqSym (lem_moved_on_box [n, w, b, s] o)] (lem_function_space_value [OpenBox(n, w), U(K, A, Y, B, f, c), b, s] (andE1 (fwd (unfold def_box_contents [U(K, A, Y, B, f, c), FreeAction(A), n, w, b]) (andE3 nc))) o);
+  take K A Y B f c n w b s; assume h : ExtensionData(K, A, Y, B, f, c); assume hn : NewCube(U, A, n, w, b, s);
+  note nc = fwd (unfold def_new_cube [U, A, n, w, b, s]) hn;
+  note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
+  note vo = use (use (use (lem_values_of_box [K, A, Y, B, f, c, n, w, b]) h) (andE1 nc)) (andE3 nc);
+  have m1 : s in OpenBox(n, w) --> MovedFiller(n, w, b, s) in U proof
+    assume o : s in OpenBox(n, w);
+    show MovedFiller(n, w, b, s) in U by rewrite [eqSym (use (lem_moved_on_box [n, w, b, s]) o)] (use (use (lem_function_space_value [OpenBox(n, w), U, b, s]) (andE1 (fwd (unfold def_box_contents [U, FreeAction(A), n, w, b]) (andE3 nc)))) o);
   qed;
-  have m2 : ~(s in OpenBox(n, w)) --> MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c) proof
-    assume o;
-    note l = lem_lifted_from_values [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] hn o vo;
-    have j : forall z1. (FillCube(n, w, b, s), z1) in Extension(K, A, Y, B, f, c) --> z1 = B((c(((n, w), Then(b, Extension(K, A, Y, B, f, c)))), s)) proof
-      take z1; assume m;
-      cases lem_extension_cases [K, A, Y, B, f, c, (FillCube(n, w, b, s), z1)] h m;
-      case e0;
-        note e = fwd (unfold def_given_value [K, f, (FillCube(n, w, b, s), z1)]) e0;
-        obtain k where q : k in K /\ (FillCube(n, w, b, s), z1) = (GivenCube(k), f(k)) by e;
-        show by botE (negE (thm_given_cube_not_filler [k, n, w, b, s]) (eqSym (andE1 (thm_dunaev_opair_injective [FillCube(n, w, b, s), z1, GivenCube(k), f(k)] (andE2 q)))));
+  have m2 : ~(s in OpenBox(n, w)) --> MovedFiller(n, w, b, s) in U proof
+    assume o : ~(s in OpenBox(n, w));
+    note l = use (use (use (lem_lifted_from_values [K, A, Y, B, E, n, w, b, Then(b, E), s]) hn) o) vo;
+    have j : forall z1. (FillCube(n, w, b, s), z1) in E --> z1 = B((c(((n, w), Then(b, E))), s)) proof
+      take z1; assume m : (FillCube(n, w, b, s), z1) in E;
+      have h1 : (exists k0. k0 in K /\ FillCube(n, w, b, s) = GivenCube(k0) /\ z1 = f(k0)) --> z1 = B((c(((n, w), Then(b, E))), s)) proof
+        assume e0 : (exists k0. k0 in K /\ FillCube(n, w, b, s) = GivenCube(k0) /\ z1 = f(k0));
+        obtain k where q : k in K /\ FillCube(n, w, b, s) = GivenCube(k) /\ z1 = f(k) by e0;
+        show z1 = B((c(((n, w), Then(b, E))), s)) by botE (negE (thm_given_cube_not_filler [k, n, w, b, s]) (eqSym (andE2 q)));
       qed;
-      case e0;
-        note e = fwd (unfold def_filled_value [K, A, Y, B, c, Extension(K, A, Y, B, f, c), (FillCube(n, w, b, s), z1)]) e0;
-        obtain n1 w1 b1 d1 s1 where q : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n1, w1, b1, d1, s1) /\ (FillCube(n, w, b, s), z1) = (FillCube(n1, w1, b1, s1), B((c(((n1, w1), d1)), s1))) by e;
-        note i = thm_dunaev_opair_injective [FillCube(n, w, b, s), z1, FillCube(n1, w1, b1, s1), B((c(((n1, w1), d1)), s1))] (andE2 q);
-        note g = lem_fill_cube_injective [n, w, b, s, n1, w1, b1, s1] (andE1 i);
-        have l1 : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d1, s) by rewrite [eqSym (andE1 g), eqSym (andE2 g), eqSym (andE3 g), eqSym (andE4 g)] (andE1 q);
-        note p1 = fwd (unfold def_lifted_box [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, d1, s]) l1;
-        have ed : d1 = Then(b, Extension(K, A, Y, B, f, c)) by lem_values_equal [FreeKan(K, A), FreeAction(A), Y, B, Extension(K, A, Y, B, f, c), n, w, b, d1, Then(b, Extension(K, A, Y, B, f, c))] (andE3 nc) (andE3 p1) vo;
-        show by rewrite [eqSym (andE1 g), eqSym (andE2 g), eqSym (andE4 g), ed] (andE2 i);
+      have h2 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ FillCube(n, w, b, s) = FillCube(n0, w0, b0, s0) /\ z1 = B((c(((n0, w0), d0)), s0))) --> z1 = B((c(((n, w), Then(b, E))), s)) proof
+        assume e0 : ( exists n0 w0 b0 d0 s0. LiftedBox(K, A, Y, B, E, n0, w0, b0, d0, s0) /\ FillCube(n, w, b, s) = FillCube(n0, w0, b0, s0) /\ z1 = B((c(((n0, w0), d0)), s0)));
+        obtain n1 w1 b1 d1 s1 where q : LiftedBox(K, A, Y, B, E, n1, w1, b1, d1, s1) /\ FillCube(n, w, b, s) = FillCube(n1, w1, b1, s1) /\ z1 = B((c(((n1, w1), d1)), s1)) by e0;
+        note g = use (lem_fill_cube_injective [n, w, b, s, n1, w1, b1, s1]) (andE2 q);
+        have l1 : LiftedBox(K, A, Y, B, E, n, w, b, d1, s) by rewrite [eqSym (andE1 g), eqSym (andE2 g), eqSym (andE3 g), eqSym (andE4 g)] (andE1 q);
+        note p1 = fwd (unfold def_lifted_box [K, A, Y, B, E, n, w, b, d1, s]) l1;
+        have ed : d1 = Then(b, E) by use (use (use (lem_values_equal [FreeKan(K, A), FreeAction(A), Y, B, E, n, w, b, d1, Then(b, E)]) (andE3 nc)) (andE3 p1)) vo;
+        show z1 = B((c(((n, w), Then(b, E))), s)) by rewrite [eqSym (andE1 g), eqSym (andE2 g), eqSym (andE4 g), ed] (andE3 q);
       qed;
+      show z1 = B((c(((n, w), Then(b, E))), s)) by orE (use (use (lem_extension_pair_cases [K, A, Y, B, f, c, FillCube(n, w, b, s), z1]) h) m) h1 h2;
     qed;
-    show MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c) by rewrite [eqSym (lem_moved_off_box [n, w, b, s] o)] (lem_member_of_values [FreeKan(K, A), Extension(K, A, Y, B, f, c), FillCube(n, w, b, s), B((c(((n, w), Then(b, Extension(K, A, Y, B, f, c)))), s))] (andE2 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] l)) (lem_closed_filled [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] cl l) j);
+    show MovedFiller(n, w, b, s) in U by rewrite [eqSym (use (lem_moved_off_box [n, w, b, s]) o)] (use (use (use (lem_member_of_values [FreeKan(K, A), E, FillCube(n, w, b, s), B((c(((n, w), Then(b, E))), s))]) (andE2 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, Then(b, E), s]) l))) (use (use (lem_closed_filled [K, A, Y, B, f, c, E, n, w, b, Then(b, E), s]) cl) l)) j);
   qed;
-  show MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c) by cases m1 m2;
+  show MovedFiller(n, w, b, s) in U by cases m1 m2;
 qed;
 
 lemma lem_free_closed_intro : forall K A X. (forall k. k in K --> GivenCube(k) in X) --> ( forall n w b s. NewCube(X, A, n, w, b, s) --> MovedFiller(n, w, b, s) in X) --> FreeKan(K, A) c= X
 proof
-  take K A X; assume a b;
-  show by lem_free_sub_closed [K, A, X] (bwd (unfold def_free_closed [K, A, X]) (andI a b));
+  take K A X; assume a : forall k. k in K --> GivenCube(k) in X; assume b : forall n w b s. NewCube(X, A, n, w, b, s) --> MovedFiller(n, w, b, s) in X;
+  show FreeKan(K, A) c= X by use (lem_free_sub_closed [K, A, X]) (bwd (unfold def_free_closed [K, A, X]) (andI a b));
 qed;
 
-lemma lem_free_has_values : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> FreeKan(K, A) c= U(K, A, Y, B, f, c)
+lemma lem_free_has_values : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> FreeKan(K, A) c= U
 proof
-  take K A Y B f c; assume h;
-  have a : forall k. k in K --> GivenCube(k) in U(K, A, Y, B, f, c) proof
-    take k; assume m;
-    show by lem_given_value [K, A, Y, B, f, c, k] h m;
+  take K A Y B f c; assume h : ExtensionData(K, A, Y, B, f, c);
+  have a : forall k. k in K --> GivenCube(k) in U proof
+    take k; assume m : k in K;
+    show GivenCube(k) in U by use (use (lem_given_value [K, A, Y, B, f, c, k]) h) m;
   qed;
-  have b : forall n w b s. NewCube(U(K, A, Y, B, f, c), A, n, w, b, s) --> MovedFiller(n, w, b, s) in U(K, A, Y, B, f, c) proof
-    take n w b s; assume m;
-    show by lem_filler_value [K, A, Y, B, f, c, n, w, b, s] h m;
+  have b : forall n w b s. NewCube(U, A, n, w, b, s) --> MovedFiller(n, w, b, s) in U proof
+    take n w b s; assume m : NewCube(U, A, n, w, b, s);
+    show MovedFiller(n, w, b, s) in U by use (use (lem_filler_value [K, A, Y, B, f, c, n, w, b, s]) h) m;
   qed;
-  show by lem_free_closed_intro [K, A, U(K, A, Y, B, f, c)] a b;
+  show FreeKan(K, A) c= U by use (use (lem_free_closed_intro [K, A, U]) a) b;
 qed;
 
 # The value of the extension at a cube is the cube related to it.
-lemma lem_extension_value : forall K A Y B f c a p. ExtensionData(K, A, Y, B, f, c) --> (a, p) in Extension(K, A, Y, B, f, c) --> (Extension(K, A, Y, B, f, c))(a) = p
+lemma lem_extension_value : forall K A Y B f c a p. ExtensionData(K, A, Y, B, f, c) --> (a, p) in E --> (E)(a) = p
 proof
-  take K A Y B f c a p; assume h m;
-  have u : forall x y z. (x, y) in Extension(K, A, Y, B, f, c) /\ (x, z) in Extension(K, A, Y, B, f, c) --> y = z proof
-    take x y z; assume q;
-    show by lem_values_unique [FreeKan(K, A), Extension(K, A, Y, B, f, c), x, y, z] (subE (lem_free_has_values [K, A, Y, B, f, c] h) (andE1 (lem_extension_pair [K, A, Y, B, f, c, x, y] h (andE1 q)))) (andE1 q) (andE2 q);
+  take K A Y B f c a p; assume h : ExtensionData(K, A, Y, B, f, c); assume m : (a, p) in E;
+  have u : forall x y z. (x, y) in E /\ (x, z) in E --> y = z proof
+    take x y z; assume q : (x, y) in E /\ (x, z) in E;
+    show y = z by use (use (use (lem_values_unique [FreeKan(K, A), E, x, y, z]) (subE (use (lem_free_has_values [K, A, Y, B, f, c]) h) (andE1 (use (use (lem_extension_pair [K, A, Y, B, f, c, x, y]) h) (andE1 q))))) (andE1 q)) (andE2 q);
   qed;
-  show by lem_single_valued_graph_value [Extension(K, A, Y, B, f, c), a, p] (bwd (unfold def_single_valued [Extension(K, A, Y, B, f, c)]) u) m;
+  show (E)(a) = p by use (use (lem_single_valued_graph_value [E, a, p]) (bwd (unfold def_single_valued [E]) u)) m;
 qed;
 
-lemma lem_extension_value_pair : forall K A Y B f c x. ExtensionData(K, A, Y, B, f, c) --> x in FreeKan(K, A) --> (x, (Extension(K, A, Y, B, f, c))(x)) in Extension(K, A, Y, B, f, c)
+lemma lem_extension_value_pair : forall K A Y B f c x. ExtensionData(K, A, Y, B, f, c) --> x in FreeKan(K, A) --> (x, (E)(x)) in E
 proof
-  take K A Y B f c x; assume h m;
-  obtain v where q : (x, v) in Extension(K, A, Y, B, f, c) /\ (forall z. (x, z) in Extension(K, A, Y, B, f, c) --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [FreeKan(K, A), Extension(K, A, Y, B, f, c)] [x]) (subE (lem_free_has_values [K, A, Y, B, f, c] h) m)));
-  show by rewrite [eqSym (lem_extension_value [K, A, Y, B, f, c, x, v] h (andE1 q))] (andE1 q);
+  take K A Y B f c x; assume h : ExtensionData(K, A, Y, B, f, c); assume m : x in FreeKan(K, A);
+  obtain v where q : (x, v) in E /\ (forall z. (x, z) in E --> z = v) by andE2 (andE2 (fwd (elem def_uniquely_related [FreeKan(K, A), E] [x]) (subE (use (lem_free_has_values [K, A, Y, B, f, c]) h) m)));
+  show (x, (E)(x)) in E by rewrite [eqSym (use (use (lem_extension_value [K, A, Y, B, f, c, x, v]) h) (andE1 q))] (andE1 q);
 qed;
 
 section "Freeness";
 lemma lem_cubical_map_intro : forall X D Y B f. (forall x. x in X --> f(x) in Y) --> ( forall x s. x in X --> s in M --> f(D((x, s))) = B((f(x), s))) --> CubicalMap(X, D, Y, B, f)
 proof
-  take X D Y B f; assume a b;
-  show by bwd (unfold def_cubical_map [X, D, Y, B, f]) (andI a b);
+  take X D Y B f; assume a : forall x. x in X --> f(x) in Y; assume b : forall x s. x in X --> s in M --> f(D((x, s))) = B((f(x), s));
+  show CubicalMap(X, D, Y, B, f) by bwd (unfold def_cubical_map [X, D, Y, B, f]) (andI a b);
 qed;
 
 lemma lem_free_extension_intro : forall K A Y B f c g. CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, g) --> (forall k. k in K --> g(GivenCube(k)) = f(k)) --> PreservesFillers(K, A, Y, B, c, g) --> FreeExtension(K, A, Y, B, f, c, g)
 proof
-  take K A Y B f c g; assume m d e;
-  show by bwd (unfold def_free_extension [K, A, Y, B, f, c, g]) (andI m d e);
+  take K A Y B f c g; assume m : CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, g); assume d : forall k. k in K --> g(GivenCube(k)) = f(k); assume e : PreservesFillers(K, A, Y, B, c, g);
+  show FreeExtension(K, A, Y, B, f, c, g) by bwd (unfold def_free_extension [K, A, Y, B, f, c, g]) (andI m d e);
 qed;
 
-lemma lem_free_extension_exists : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> FreeExtension(K, A, Y, B, f, c, Extension(K, A, Y, B, f, c))
+lemma lem_free_extension_exists : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> FreeExtension(K, A, Y, B, f, c, E)
 proof
-  take K A Y B f c; assume h;
+  take K A Y B f c; assume h : ExtensionData(K, A, Y, B, f, c);
   note hd = fwd (unfold def_extension_data [K, A, Y, B, f, c]) h;
-  note cl = lem_extension_closed [K, A, Y, B, f, c] h;
-  have a : forall x. x in FreeKan(K, A) --> (Extension(K, A, Y, B, f, c))(x) in Y proof
-    take x; assume m;
-    show by andE2 (lem_extension_pair [K, A, Y, B, f, c, x, (Extension(K, A, Y, B, f, c))(x)] h (lem_extension_value_pair [K, A, Y, B, f, c, x] h m));
+  note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
+  have a : forall x. x in FreeKan(K, A) --> (E)(x) in Y proof
+    take x; assume m : x in FreeKan(K, A);
+    show (E)(x) in Y by andE2 (use (use (lem_extension_pair [K, A, Y, B, f, c, x, (E)(x)]) h) (use (use (lem_extension_value_pair [K, A, Y, B, f, c, x]) h) m));
   qed;
-  have b : forall x s. x in FreeKan(K, A) --> s in M --> (Extension(K, A, Y, B, f, c))((FreeAction(A))((x, s))) = B(((Extension(K, A, Y, B, f, c))(x), s)) proof
-    take x s; assume m hs;
-    show by lem_extension_value [K, A, Y, B, f, c, (FreeAction(A))((x, s)), B(((Extension(K, A, Y, B, f, c))(x), s))] h (lem_extension_moved [K, A, Y, B, f, c, x, (Extension(K, A, Y, B, f, c))(x), s] h (lem_extension_value_pair [K, A, Y, B, f, c, x] h m) hs);
+  have b : forall x s. x in FreeKan(K, A) --> s in M --> (E)((FreeAction(A))((x, s))) = B(((E)(x), s)) proof
+    take x s; assume m : x in FreeKan(K, A); assume hs : s in M;
+    show (E)((FreeAction(A))((x, s))) = B(((E)(x), s)) by use (use (lem_extension_value [K, A, Y, B, f, c, (FreeAction(A))((x, s)), B(((E)(x), s))]) h) (use (use (use (lem_extension_moved [K, A, Y, B, f, c, x, (E)(x), s]) h) (use (use (lem_extension_value_pair [K, A, Y, B, f, c, x]) h) m)) hs);
   qed;
-  have g : forall k. k in K --> (Extension(K, A, Y, B, f, c))(GivenCube(k)) = f(k) proof
-    take k; assume m;
-    show by lem_extension_value [K, A, Y, B, f, c, GivenCube(k), f(k)] h (lem_closed_given [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), k] cl m);
+  have g : forall k. k in K --> (E)(GivenCube(k)) = f(k) proof
+    take k; assume m : k in K;
+    show (E)(GivenCube(k)) = f(k) by use (use (lem_extension_value [K, A, Y, B, f, c, GivenCube(k), f(k)]) h) (use (use (lem_closed_given [K, A, Y, B, f, c, E, k]) cl) m);
   qed;
-  have cm : CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, Extension(K, A, Y, B, f, c)) by lem_cubical_map_intro [FreeKan(K, A), FreeAction(A), Y, B, Extension(K, A, Y, B, f, c)] a b;
-  have p : forall n w b. BoxIn(FreeKan(K, A), FreeAction(A), n, w, b) --> (Extension(K, A, Y, B, f, c))(MovedFiller(n, w, b, Cut(n))) = c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)))) proof
-    take n w b; assume bo;
+  have cm : CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, E) by use (use (lem_cubical_map_intro [FreeKan(K, A), FreeAction(A), Y, B, E]) a) b;
+  have p : forall n w b. BoxIn(FreeKan(K, A), FreeAction(A), n, w, b) --> (E)(MovedFiller(n, w, b, Cut(n))) = c(((n, w), ImageOfBox(n, w, b, E))) proof
+    take n w b; assume bo : BoxIn(FreeKan(K, A), FreeAction(A), n, w, b);
     note bi = fwd (unfold def_box_in [FreeKan(K, A), FreeAction(A), n, w, b]) bo;
     note hn = andE1 bi;
     note hw = andE2 bi;
     note hb = andE3 bi;
-    note im = thm_image_of_box [FreeKan(K, A), FreeAction(A), Y, B, n, w, b, Extension(K, A, Y, B, f, c)] hn hb cm;
     note ba = andE1 (fwd (unfold def_box_contents [FreeKan(K, A), FreeAction(A), n, w, b]) hb);
-    note nc = lem_filler_is_new_cube [FreeKan(K, A), A, n, w, b] hn hw hb;
-    have v : forall r. r in OpenBox(n, w) --> (b(r), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))(r)) in Extension(K, A, Y, B, f, c) proof
-      take r; assume m;
-      show by rewrite [eqSym (use (andE2 im) [r] m)] (lem_extension_value_pair [K, A, Y, B, f, c, b(r)] h (lem_function_space_value [OpenBox(n, w), FreeKan(K, A), b, r] ba m));
+    note nc = use (use (use (lem_filler_is_new_cube [FreeKan(K, A), A, n, w, b]) hn) hw) hb;
+    have v : forall r. r in OpenBox(n, w) --> (b(r), (E)(b(r))) in E proof
+      take r; assume m : r in OpenBox(n, w);
+      show (b(r), (E)(b(r))) in E by use (use (lem_extension_value_pair [K, A, Y, B, f, c, b(r)]) h) (use (use (lem_function_space_value [OpenBox(n, w), FreeKan(K, A), b, r]) ba) m);
     qed;
-    have l : LiftedBox(K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), Cut(n)) by bwd (unfold def_lifted_box [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), Cut(n)]) (andI nc (lem_cut_not_in_box [n, w]) (bwd (unfold def_related_box [Y, B, Extension(K, A, Y, B, f, c), n, w, b, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))]) (andI (andE1 im) v)));
-    note fi = lem_filler_parts [Y, B, n, w, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))))] (lem_chosen_filler [Y, B, c, n, w, b, Cut(n), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), K, A, Extension(K, A, Y, B, f, c)] (andE4 hd) l);
-    note z = andE2 (fwd (unfold def_has_size [B, n, c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))))]) (andE2 fi));
-    have q : (MovedFiller(n, w, b, Cut(n)), c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))))) in Extension(K, A, Y, B, f, c) by rewrite [z, andE1 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), Cut(n)] l)] (lem_closed_filled [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), n, w, b, ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)), Cut(n)] cl l);
-    show (Extension(K, A, Y, B, f, c))(MovedFiller(n, w, b, Cut(n))) = c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c)))) by lem_extension_value [K, A, Y, B, f, c, MovedFiller(n, w, b, Cut(n)), c(((n, w), ImageOfBox(n, w, b, Extension(K, A, Y, B, f, c))))] h q;
+    note l = bwd (unfold def_lifted_box [K, A, Y, B, E, n, w, b, ImageOfBox(n, w, b, E), Cut(n)]) (andI nc (lem_cut_not_in_box [n, w]) (use (use (use (use (lem_image_is_related [FreeKan(K, A), FreeAction(A), Y, B, E, n, w, b, E]) hn) hb) cm) v));
+    note fi = use (lem_filler_parts [Y, B, n, w, ImageOfBox(n, w, b, E), c(((n, w), ImageOfBox(n, w, b, E)))]) (use (use (lem_chosen_filler [Y, B, c, n, w, b, Cut(n), ImageOfBox(n, w, b, E), K, A, E]) (andE4 hd)) l);
+    note z = andE2 (fwd (unfold def_has_size [B, n, c(((n, w), ImageOfBox(n, w, b, E)))]) (andE2 fi));
+    have q : (MovedFiller(n, w, b, Cut(n)), c(((n, w), ImageOfBox(n, w, b, E)))) in E by rewrite [z, andE1 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, ImageOfBox(n, w, b, E), Cut(n)]) l)] (use (use (lem_closed_filled [K, A, Y, B, f, c, E, n, w, b, ImageOfBox(n, w, b, E), Cut(n)]) cl) l);
+    show (E)(MovedFiller(n, w, b, Cut(n))) = c(((n, w), ImageOfBox(n, w, b, E))) by use (use (lem_extension_value [K, A, Y, B, f, c, MovedFiller(n, w, b, Cut(n)), c(((n, w), ImageOfBox(n, w, b, E)))]) h) q;
   qed;
-  show FreeExtension(K, A, Y, B, f, c, Extension(K, A, Y, B, f, c)) by lem_free_extension_intro [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c)] cm g (bwd (unfold def_preserves_fillers [K, A, Y, B, c, Extension(K, A, Y, B, f, c)]) p);
+  show FreeExtension(K, A, Y, B, f, c, E) by use (use (use (lem_free_extension_intro [K, A, Y, B, f, c, E]) cm) g) (bwd (unfold def_preserves_fillers [K, A, Y, B, c, E]) p);
 qed;
 
-lemma lem_free_extension_unique : forall K A Y B f c g x. ExtensionData(K, A, Y, B, f, c) --> FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> (x, g(x)) in Extension(K, A, Y, B, f, c)
+# The class of the cubes at which g agrees with the extension is closed under both forms of cubes, so it is the free Kan complex.
+# For a box of such cubes, its image under g is a box of Y related to it.
+abbrevTerm W := {x | x in FreeKan(K, A) /\ (x, g(x)) in E};
+lemma lem_free_extension_unique : forall K A Y B f c g x. ExtensionData(K, A, Y, B, f, c) --> FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> (x, g(x)) in E
 proof
   take K A Y B f c g x0; assume h : ExtensionData(K, A, Y, B, f, c); assume hg : FreeExtension(K, A, Y, B, f, c, g); assume hx : x0 in FreeKan(K, A);
-  note cl = lem_extension_closed [K, A, Y, B, f, c] h;
+  note cl = use (lem_extension_closed [K, A, Y, B, f, c]) h;
   note ge = fwd (unfold def_free_extension [K, A, Y, B, f, c, g]) hg;
   note gm = fwd (unfold def_cubical_map [FreeKan(K, A), FreeAction(A), Y, B, g]) (andE1 ge);
-  have a : forall k. k in K --> GivenCube(k) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} proof
-    take k; assume m;
-    note i = lem_free_given_member [K, A, k] m;
-    have j : (GivenCube(k), g(GivenCube(k))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym (use (andE2 ge) [k] m)] (lem_closed_given [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), k] cl m);
-    show by bwd (compr [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] [GivenCube(k)]) (andI (in_set i) (andI i j));
+  have a : forall k. k in K --> GivenCube(k) in W proof
+    take k; assume m : k in K;
+    note i = use (lem_free_given_member [K, A, k]) m;
+    have j : (GivenCube(k), g(GivenCube(k))) in E by rewrite [eqSym (use (inst (andE2 ge) [k]) m)] (use (use (lem_closed_given [K, A, Y, B, f, c, E, k]) cl) m);
+    show GivenCube(k) in W by bwd (compr [W] [GivenCube(k)]) (andI (in_set i) (andI i j));
   qed;
-  have wf : forall z. z in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} --> z in FreeKan(K, A) proof
-    take z; assume m;
-    show by andE1 (andE2 (fwd (compr [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] [z]) m));
+  have wf : forall z. z in W --> z in FreeKan(K, A) proof
+    take z; assume m : z in W;
+    show z in FreeKan(K, A) by andE1 (andE2 (fwd (compr [W] [z]) m));
   qed;
-  have b : forall n w b s. NewCube({x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, A, n, w, b, s) --> MovedFiller(n, w, b, s) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} proof
-    take n w b s; assume m;
-    note nw = fwd (unfold def_new_cube [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, A, n, w, b, s]) m;
-    note ba = andE1 (fwd (unfold def_box_contents [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, FreeAction(A), n, w, b]) (andE3 nw));
-    note mf = lem_new_cube_larger [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, FreeKan(K, A), A, n, w, b, s] (subI wf) m;
+  have b : forall n w b s. NewCube(W, A, n, w, b, s) --> MovedFiller(n, w, b, s) in W proof
+    take n w b s; assume m : NewCube(W, A, n, w, b, s);
+    note nw = fwd (unfold def_new_cube [W, A, n, w, b, s]) m;
+    note ba = andE1 (fwd (unfold def_box_contents [W, FreeAction(A), n, w, b]) (andE3 nw));
+    note mf = use (use (lem_new_cube_larger [W, FreeKan(K, A), A, n, w, b, s]) (subI wf)) m;
     note nf = fwd (unfold def_new_cube [FreeKan(K, A), A, n, w, b, s]) mf;
-    note mu = lem_new_cube_larger [FreeKan(K, A), U(K, A, Y, B, f, c), A, n, w, b, s] (lem_free_has_values [K, A, Y, B, f, c] h) mf;
-    note nu = fwd (unfold def_new_cube [U(K, A, Y, B, f, c), A, n, w, b, s]) mu;
-    have m1 : s in OpenBox(n, w) --> MovedFiller(n, w, b, s) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} proof
-      assume o;
-      show by rewrite [eqSym (lem_moved_on_box [n, w, b, s] o)] (lem_function_space_value [OpenBox(n, w), {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, b, s] ba o);
+    have m1 : s in OpenBox(n, w) --> MovedFiller(n, w, b, s) in W proof
+      assume o : s in OpenBox(n, w);
+      show MovedFiller(n, w, b, s) in W by rewrite [eqSym (use (lem_moved_on_box [n, w, b, s]) o)] (use (use (lem_function_space_value [OpenBox(n, w), W, b, s]) ba) o);
     qed;
-    have m2 : ~(s in OpenBox(n, w)) --> MovedFiller(n, w, b, s) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} proof
-      assume o;
-      note vo = lem_values_of_box [K, A, Y, B, f, c, n, w, b, Extension(K, A, Y, B, f, c)] h (refl [Extension(K, A, Y, B, f, c)]) (bwd (unfold def_box_in [U(K, A, Y, B, f, c), FreeAction(A), n, w, b]) (andI (andE1 nu) (andE2 nu) (andE3 nu)));
-      note vd = fwd (unfold def_related_box [Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c))]) vo;
-      note l = lem_lifted_from_values [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] mu o vo;
-      have e : forall r. r in OpenBox(n, w) --> (Then(b, Extension(K, A, Y, B, f, c)))(r) = g(b(r)) proof
-        take r; assume q;
-        note br = andE2 (andE2 (fwd (compr [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] [b(r)]) (lem_function_space_value [OpenBox(n, w), {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}, b, r] ba q)));
-        show by eqTrans (eqSym (lem_extension_value [K, A, Y, B, f, c, b(r), (Then(b, Extension(K, A, Y, B, f, c)))(r)] h (use (andE2 vd) [r] q))) (lem_extension_value [K, A, Y, B, f, c, b(r), g(b(r))] h br);
+    have m2 : ~(s in OpenBox(n, w)) --> MovedFiller(n, w, b, s) in W proof
+      assume o : ~(s in OpenBox(n, w));
+      have v : forall r. r in OpenBox(n, w) --> (b(r), g(b(r))) in E proof
+        take r; assume q : r in OpenBox(n, w);
+        show (b(r), g(b(r))) in E by andE2 (andE2 (fwd (compr [W] [b(r)]) (use (use (lem_function_space_value [OpenBox(n, w), W, b, r]) ba) q)));
       qed;
-      note bo = bwd (unfold def_box_in [FreeKan(K, A), FreeAction(A), n, w, b]) (andI (andE1 nf) (andE2 nf) (andE3 nf));
-      note im = thm_image_of_box [FreeKan(K, A), FreeAction(A), Y, B, n, w, b, g] (andE1 nf) (andE3 nf) (andE1 ge);
-      have ie : forall x. x in OpenBox(n, w) --> (Then(b, Extension(K, A, Y, B, f, c)))(x) = (ImageOfBox(n, w, b, g))(x) proof
-        take x; assume q;
-        show by eqTrans (e [x] q) (eqSym (use (andE2 im) [x] q));
-      qed;
-      note eb = lem_arrow_equal [OpenBox(n, w), Y, Y, Then(b, Extension(K, A, Y, B, f, c)), ImageOfBox(n, w, b, g)] (andE1 (fwd (unfold def_box_contents [Y, B, n, w, Then(b, Extension(K, A, Y, B, f, c))]) (andE1 vd))) (andE1 (fwd (unfold def_box_contents [Y, B, n, w, ImageOfBox(n, w, b, g)]) (andE1 im))) ie;
-      have gc : g(MovedFiller(n, w, b, Cut(n))) = c(((n, w), Then(b, Extension(K, A, Y, B, f, c)))) by rewrite [eb] (use (fwd (unfold def_preserves_fillers [K, A, Y, B, c, g]) (andE3 ge)) [n, w, b] bo);
-      note nc = lem_filler_is_new_cube [FreeKan(K, A), A, n, w, b] (andE1 nf) (andE2 nf) (andE3 nf);
-      note a1 = thm_moved_filler_action [FreeKan(K, A), A, n, w, b, Cut(n), s] nc (andE4 nf);
+      note l = bwd (unfold def_lifted_box [K, A, Y, B, E, n, w, b, ImageOfBox(n, w, b, g), s]) (andI mf o (use (use (use (use (lem_image_is_related [FreeKan(K, A), FreeAction(A), Y, B, E, n, w, b, g]) (andE1 nf)) (andE3 nf)) (andE1 ge)) v));
+      note gc = use (inst (fwd (unfold def_preserves_fillers [K, A, Y, B, c, g]) (andE3 ge)) [n, w, b]) (bwd (unfold def_box_in [FreeKan(K, A), FreeAction(A), n, w, b]) (andI (andE1 nf) (andE2 nf) (andE3 nf)));
+      note nc = use (use (use (lem_filler_is_new_cube [FreeKan(K, A), A, n, w, b]) (andE1 nf)) (andE2 nf)) (andE3 nf);
+      note a1 = use (use (thm_moved_filler_action [FreeKan(K, A), A, n, w, b, Cut(n), s]) nc) (andE4 nf);
       have a2 : (FreeAction(A))((MovedFiller(n, w, b, Cut(n)), s)) = MovedFiller(n, w, b, s) by rewrite [andE5 nf] a1;
-      note a3 = use (andE2 gm) [MovedFiller(n, w, b, Cut(n)), s] (lem_free_moved_member [K, A, n, w, b, Cut(n)] nc) (andE4 nf);
-      have a4 : g(MovedFiller(n, w, b, s)) = B((c(((n, w), Then(b, Extension(K, A, Y, B, f, c)))), s)) by rewrite [a2, gc] a3;
-      have p : (MovedFiller(n, w, b, s), g(MovedFiller(n, w, b, s))) in Extension(K, A, Y, B, f, c) by rewrite [eqSym a4, andE1 (lem_lifted_cube [K, A, Y, B, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] l)] (lem_closed_filled [K, A, Y, B, f, c, Extension(K, A, Y, B, f, c), n, w, b, Then(b, Extension(K, A, Y, B, f, c)), s] cl l);
-      note i = lem_free_moved_member [K, A, n, w, b, s] mf;
-      show MovedFiller(n, w, b, s) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} by bwd (compr [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] [MovedFiller(n, w, b, s)]) (andI (in_set i) (andI i p));
+      note a3 = use (use (inst (andE2 gm) [MovedFiller(n, w, b, Cut(n)), s]) (use (lem_free_moved_member [K, A, n, w, b, Cut(n)]) nc)) (andE4 nf);
+      have a4 : g(MovedFiller(n, w, b, s)) = B((c(((n, w), ImageOfBox(n, w, b, g))), s)) by rewrite [a2, gc] a3;
+      have p : (MovedFiller(n, w, b, s), g(MovedFiller(n, w, b, s))) in E by rewrite [eqSym a4, andE1 (use (lem_lifted_cube [K, A, Y, B, E, n, w, b, ImageOfBox(n, w, b, g), s]) l)] (use (use (lem_closed_filled [K, A, Y, B, f, c, E, n, w, b, ImageOfBox(n, w, b, g), s]) cl) l);
+      note i = use (lem_free_moved_member [K, A, n, w, b, s]) mf;
+      show MovedFiller(n, w, b, s) in W by bwd (compr [W] [MovedFiller(n, w, b, s)]) (andI (in_set i) (andI i p));
     qed;
-    show MovedFiller(n, w, b, s) in {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)} by cases m1 m2;
+    show MovedFiller(n, w, b, s) in W by cases m1 m2;
   qed;
-  show (x0, g(x0)) in Extension(K, A, Y, B, f, c) by andE2 (andE2 (fwd (compr [{x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] [x0]) (subE (lem_free_closed_intro [K, A, {x | x in FreeKan(K, A) /\ (x, g(x)) in Extension(K, A, Y, B, f, c)}] a b) hx)));
+  show (x0, g(x0)) in E by andE2 (andE2 (fwd (compr [W] [x0]) (subE (use (use (lem_free_closed_intro [K, A, W]) a) b) hx)));
 qed;
 
 # Freeness: a cubical map from K to a Kan complex with chosen fillers has exactly one extension to the free Kan complex that
 # sends chosen fillers to chosen fillers.
 lemma thm_free_universal : forall K A Y B f c. ExtensionData(K, A, Y, B, f, c) --> (exists h. FreeExtension(K, A, Y, B, f, c, h) /\ ( forall g x. FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> g(x) = h(x)))
 proof
-  take K A Y B f c; assume s;
-  have u : forall g x. FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> g(x) = (Extension(K, A, Y, B, f, c))(x) proof
-    take g x; assume hg hx;
-    show by eqSym (lem_extension_value [K, A, Y, B, f, c, x, g(x)] s (lem_free_extension_unique [K, A, Y, B, f, c, g, x] s hg hx));
+  take K A Y B f c; assume s : ExtensionData(K, A, Y, B, f, c);
+  have u : forall g x. FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> g(x) = (E)(x) proof
+    take g x; assume hg : FreeExtension(K, A, Y, B, f, c, g); assume hx : x in FreeKan(K, A);
+    show g(x) = (E)(x) by eqSym (use (use (lem_extension_value [K, A, Y, B, f, c, x, g(x)]) s) (use (use (use (lem_free_extension_unique [K, A, Y, B, f, c, g, x]) s) hg) hx));
   qed;
-  show by exI [Extension(K, A, Y, B, f, c)] (andI (lem_free_extension_exists [K, A, Y, B, f, c] s) u);
+  show exists h. FreeExtension(K, A, Y, B, f, c, h) /\ ( forall g x. FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> g(x) = h(x)) by exI {exists h. FreeExtension(K, A, Y, B, f, c, h) /\ ( forall g x. FreeExtension(K, A, Y, B, f, c, g) --> x in FreeKan(K, A) --> g(x) = h(x))} [E] (andI (use (lem_free_extension_exists [K, A, Y, B, f, c]) s) u);
 qed;
 
 section "Every map to a Kan complex extends";
@@ -623,36 +660,36 @@ definition def_chosen_fillers (Y B) : ChosenFillers(Y, B) = {p | exists a. p = (
 
 lemma lem_equal_member : forall d e X. d = e --> d in X --> e in X
 proof
-  take d e X; assume h k;
-  show by rewrite [h] k;
+  take d e X; assume h : d = e; assume k : d in X;
+  show e in X by rewrite [h] k;
 qed;
 
 lemma lem_chosen_fillers_single_valued : forall Y B. isSingleValued(ChosenFillers(Y, B))
 proof
   take Y B;
   have u : forall x y z. (x, y) in ChosenFillers(Y, B) /\ (x, z) in ChosenFillers(Y, B) --> y = z proof
-    take x y z; assume h;
+    take x y z; assume h : (x, y) in ChosenFillers(Y, B) /\ (x, z) in ChosenFillers(Y, B);
     obtain d where i : (x, y) = (d, ChosenFiller(Y, B, d)) by andE2 (fwd (elem def_chosen_fillers [Y, B] [(x, y)]) (andE1 h));
     obtain e where j : (x, z) = (e, ChosenFiller(Y, B, e)) by andE2 (fwd (elem def_chosen_fillers [Y, B] [(x, z)]) (andE2 h));
-    note p = thm_dunaev_opair_injective [x, y, d, ChosenFiller(Y, B, d)] i;
-    note q = thm_dunaev_opair_injective [x, z, e, ChosenFiller(Y, B, e)] j;
+    note p = use (thm_dunaev_opair_injective [x, y, d, ChosenFiller(Y, B, d)]) i;
+    note q = use (thm_dunaev_opair_injective [x, z, e, ChosenFiller(Y, B, e)]) j;
     have xs : x set by andE1 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set (andE1 h)));
     have ds : d set by rewrite [andE1 p] xs;
     have k : d in {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)} by bwd (compr [{v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] [d]) (andI ds (refl [ChosenFiller(Y, B, d)]));
-    have l : e in {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)} by lem_equal_member [d, e, {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] (eqTrans (eqSym (andE1 p)) (andE1 q)) k;
-    show by eqTrans (andE2 p) (eqTrans (andE2 (fwd (compr [{v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] [e]) l)) (eqSym (andE2 q)));
+    have l : e in {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)} by use (use (lem_equal_member [d, e, {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}]) (eqTrans (eqSym (andE1 p)) (andE1 q))) k;
+    show y = z by eqTrans (andE2 p) (eqTrans (andE2 (fwd (compr [{v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] [e]) l)) (eqSym (andE2 q)));
   qed;
-  show by bwd (unfold def_single_valued [ChosenFillers(Y, B)]) u;
+  show isSingleValued(ChosenFillers(Y, B)) by bwd (unfold def_single_valued [ChosenFillers(Y, B)]) u;
 qed;
 
 lemma thm_kan_filler_choice : forall Y B. KanComplex(Y, B) --> FillerChoice(Y, B, ChosenFillers(Y, B))
 proof
-  take Y B; assume h;
+  take Y B; assume h : KanComplex(Y, B);
   note kan = fwd (unfold def_kan_complex [Y, B]) h;
   have m : forall n w b. n in CubeSizes --> w in Walls(n) --> BoxContents(Y, B, n, w, b) --> Filler(Y, B, n, w, b, (ChosenFillers(Y, B))(((n, w), b))) proof
-    take n w b; assume hn hw hb;
-    obtain v where f : Filler(Y, B, n, w, b, v) by use (andE2 kan) [n, w, b] hn hw hb;
-    note vs = in_set (andE1 (lem_filler_parts [Y, B, n, w, b, v] f));
+    take n w b; assume hn : n in CubeSizes; assume hw : w in Walls(n); assume hb : BoxContents(Y, B, n, w, b);
+    obtain v where f : Filler(Y, B, n, w, b, v) by use (use (use (inst (andE2 kan) [n, w, b]) hn) hw) hb;
+    note vs = in_set (andE1 (use (lem_filler_parts [Y, B, n, w, b, v]) f));
     note e0 = thm_dunaev_first_projection [(n, w), b];
     have e1 : pr1(pr1(((n, w), b))) = n by rewrite [eqSym e0] (thm_dunaev_first_projection [n, w]);
     have e2 : pr2(pr1(((n, w), b))) = w by rewrite [eqSym e0] (thm_dunaev_second_projection [n, w]);
@@ -663,9 +700,9 @@ proof
     note c = fwd (compr [{g | Filler(Y, B, pr1(pr1(((n, w), b))), pr2(pr1(((n, w), b))), pr2(((n, w), b)), g)}] [ChosenFiller(Y, B, ((n, w), b))]) i2;
     have c2 : Filler(Y, B, n, w, b, ChosenFiller(Y, B, ((n, w), b))) by rewrite [e1, e2, e3] (andE2 c);
     note bs = in_set (andE1 (fwd (unfold def_box_contents [Y, B, n, w, b]) hb));
-    have t : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) set by lem_dunaev_pair_set [((n, w), b), ChosenFiller(Y, B, ((n, w), b))] (andI (lem_dunaev_pair_set [(n, w), b] (andI (lem_dunaev_pair_set [n, w] (andI (in_set hn) (in_set hw))) bs)) (andE1 c));
-    have i : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) in ChosenFillers(Y, B) by bwd (elem def_chosen_fillers [Y, B] [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))]) (andI t (exI [((n, w), b)] (refl [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))])));
-    note q = lem_single_valued_graph_value [ChosenFillers(Y, B), ((n, w), b), ChosenFiller(Y, B, ((n, w), b))] (lem_chosen_fillers_single_valued [Y, B]) i;
+    have t : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) set by use (lem_dunaev_pair_set [((n, w), b), ChosenFiller(Y, B, ((n, w), b))]) (andI (use (lem_dunaev_pair_set [(n, w), b]) (andI (use (lem_dunaev_pair_set [n, w]) (andI (in_set hn) (in_set hw))) bs)) (andE1 c));
+    have i : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) in ChosenFillers(Y, B) by bwd (elem def_chosen_fillers [Y, B] [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))]) (andI t (exI {exists a. (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) = (a, ChosenFiller(Y, B, a))} [((n, w), b)] (refl [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))])));
+    note q = use (use (lem_single_valued_graph_value [ChosenFillers(Y, B), ((n, w), b), ChosenFiller(Y, B, ((n, w), b))]) (lem_chosen_fillers_single_valued [Y, B])) i;
     show Filler(Y, B, n, w, b, (ChosenFillers(Y, B))(((n, w), b))) by rewrite [eqSym q] c2;
   qed;
   show FillerChoice(Y, B, ChosenFillers(Y, B)) by bwd (unfold def_filler_choice [Y, B, ChosenFillers(Y, B)]) m;
@@ -673,10 +710,10 @@ qed;
 
 lemma thm_free_extends_to_kan : forall K A Y B f. CubicalSet(K, A) --> KanComplex(Y, B) --> CubicalMap(K, A, Y, B, f) --> (exists h. CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, h) /\ (forall k. k in K --> h(GivenCube(k)) = f(k)))
 proof
-  take K A Y B f; assume a b m;
-  note e = lem_free_extension_exists [K, A, Y, B, f, ChosenFillers(Y, B)] (bwd (unfold def_extension_data [K, A, Y, B, f, ChosenFillers(Y, B)]) (andI a (andE1 (fwd (unfold def_kan_complex [Y, B]) b)) m (thm_kan_filler_choice [Y, B] b)));
+  take K A Y B f; assume a : CubicalSet(K, A); assume b : KanComplex(Y, B); assume m : CubicalMap(K, A, Y, B, f);
+  note e = use (lem_free_extension_exists [K, A, Y, B, f, ChosenFillers(Y, B)]) (bwd (unfold def_extension_data [K, A, Y, B, f, ChosenFillers(Y, B)]) (andI a (andE1 (fwd (unfold def_kan_complex [Y, B]) b)) m (use (thm_kan_filler_choice [Y, B]) b)));
   note p = fwd (unfold def_free_extension [K, A, Y, B, f, ChosenFillers(Y, B), Extension(K, A, Y, B, f, ChosenFillers(Y, B))]) e;
-  show by exI [Extension(K, A, Y, B, f, ChosenFillers(Y, B))] (andI (andE1 p) (andE2 p));
+  show exists h. CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, h) /\ (forall k. k in K --> h(GivenCube(k)) = f(k)) by exI {exists h. CubicalMap(FreeKan(K, A), FreeAction(A), Y, B, h) /\ (forall k. k in K --> h(GivenCube(k)) = f(k))} [Extension(K, A, Y, B, f, ChosenFillers(Y, B))] (andI (andE1 p) (andE2 p));
 qed;
 
 section "Example: the free Kan complex on a point";
@@ -684,58 +721,58 @@ definition def_point_action : PointAction = {p | exists s. s in Substitutions /\
 
 lemma lem_point_action_value : forall t. t in M --> (PointAction)((set0, t)) = set0
 proof
-  take t; assume h;
+  take t; assume h : t in M;
   note o = in_set (andE1 lem_numerals_in_omega);
   have u : forall x y z. (x, y) in PointAction /\ (x, z) in PointAction --> y = z proof
-    take x y z; assume q;
+    take x y z; assume q : (x, y) in PointAction /\ (x, z) in PointAction;
     obtain a where i : a in M /\ (x, y) = ((set0, a), set0) by andE2 (fwd (elem def_point_action [] [(x, y)]) (andE1 q));
     obtain b where j : b in M /\ (x, z) = ((set0, b), set0) by andE2 (fwd (elem def_point_action [] [(x, z)]) (andE2 q));
-    show by eqTrans (andE2 (thm_dunaev_opair_injective [x, y, (set0, a), set0] (andE2 i))) (eqSym (andE2 (thm_dunaev_opair_injective [x, z, (set0, b), set0] (andE2 j))));
+    show y = z by eqTrans (andE2 (use (thm_dunaev_opair_injective [x, y, (set0, a), set0]) (andE2 i))) (eqSym (andE2 (use (thm_dunaev_opair_injective [x, z, (set0, b), set0]) (andE2 j))));
   qed;
-  have t1 : ((set0, t), set0) set by lem_dunaev_pair_set [(set0, t), set0] (andI (lem_dunaev_pair_set [set0, t] (andI o (in_set h))) o);
-  have i : ((set0, t), set0) in PointAction by bwd (elem def_point_action [] [((set0, t), set0)]) (andI t1 (exI [t] (andI h (refl [((set0, t), set0)]))));
-  show by lem_single_valued_graph_value [PointAction, (set0, t), set0] (bwd (unfold def_single_valued [PointAction]) u) i;
+  have t1 : ((set0, t), set0) set by use (lem_dunaev_pair_set [(set0, t), set0]) (andI (use (lem_dunaev_pair_set [set0, t]) (andI o (in_set h))) o);
+  have i : ((set0, t), set0) in PointAction by bwd (elem def_point_action [] [((set0, t), set0)]) (andI t1 (exI {exists s. s in M /\ ((set0, t), set0) = ((set0, s), set0)} [t] (andI h (refl [((set0, t), set0)]))));
+  show (PointAction)((set0, t)) = set0 by use (use (lem_single_valued_graph_value [PointAction, (set0, t), set0]) (bwd (unfold def_single_valued [PointAction]) u)) i;
 qed;
 
 lemma lem_point_member : set0 in {set0} /\ (forall x. x in {set0} --> x = set0)
 proof
   have a : forall x. x in {set0} --> x = set0 proof
-    take x; assume h;
-    show by andE2 (fwd (elem def_singleton [set0] [x]) h);
+    take x; assume h : x in {set0};
+    show x = set0 by andE2 (fwd (elem def_singleton [set0] [x]) h);
   qed;
-  show by andI (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0]))) a;
+  show set0 in {set0} /\ (forall x. x in {set0} --> x = set0) by andI (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0]))) a;
 qed;
 
 lemma lem_point_size : forall n. n in CubeSizes --> HasSize(PointAction, n, set0)
 proof
-  take n; assume h;
-  show by bwd (unfold def_has_size [PointAction, n, set0]) (andI h (lem_point_action_value [Cut(n)] (lem_cut_in_substitutions [n] h)));
+  take n; assume h : n in CubeSizes;
+  show HasSize(PointAction, n, set0) by bwd (unfold def_has_size [PointAction, n, set0]) (andI h (use (lem_point_action_value [Cut(n)]) (use (lem_cut_in_substitutions [n]) h)));
 qed;
 
 lemma thm_point_cubical_set : CubicalSet({set0}, PointAction)
 proof
   note p = lem_point_member;
   have a : forall x s. x in {set0} --> s in M --> (PointAction)((x, s)) in {set0} proof
-    take x s; assume h hs;
-    have g : (PointAction)((set0, s)) in {set0} by rewrite [eqSym (lem_point_action_value [s] hs)] (andE1 p);
-    show by rewrite [eqSym (use (andE2 p) [x] h)] g;
+    take x s; assume h : x in {set0}; assume hs : s in M;
+    have g : (PointAction)((set0, s)) in {set0} by rewrite [eqSym (use (lem_point_action_value [s]) hs)] (andE1 p);
+    show (PointAction)((x, s)) in {set0} by rewrite [eqSym (use (inst (andE2 p) [x]) h)] g;
   qed;
   have b : forall x. x in {set0} --> (PointAction)((x, IdentityRelation(omega))) = x proof
-    take x; assume h;
-    show by rewrite [eqSym (use (andE2 p) [x] h)] (lem_point_action_value [IdentityRelation(omega)] lem_identity_in_substitutions);
+    take x; assume h : x in {set0};
+    show (PointAction)((x, IdentityRelation(omega))) = x by rewrite [eqSym (use (inst (andE2 p) [x]) h)] (use (lem_point_action_value [IdentityRelation(omega)]) lem_identity_in_substitutions);
   qed;
   have c : forall x s t. x in {set0} --> s in M --> t in M --> (PointAction)(((PointAction)((x, s)), t)) = (PointAction)((x, Then(s, t))) proof
-    take x s t; assume h hs ht;
-    have g : (PointAction)(((PointAction)((set0, s)), t)) = set0 by rewrite [eqSym (lem_point_action_value [s] hs)] (lem_point_action_value [t] ht);
-    have g2 : (PointAction)(((PointAction)((set0, s)), t)) = (PointAction)((set0, Then(s, t))) by eqTrans g (eqSym (lem_point_action_value [Then(s, t)] (thm_substitution_composition [s, t] hs ht)));
-    show by rewrite [eqSym (use (andE2 p) [x] h)] g2;
+    take x s t; assume h : x in {set0}; assume hs : s in M; assume ht : t in M;
+    have g : (PointAction)(((PointAction)((set0, s)), t)) = set0 by rewrite [eqSym (use (lem_point_action_value [s]) hs)] (use (lem_point_action_value [t]) ht);
+    have g2 : (PointAction)(((PointAction)((set0, s)), t)) = (PointAction)((set0, Then(s, t))) by eqTrans g (eqSym (use (lem_point_action_value [Then(s, t)]) (use (use (thm_substitution_composition [s, t]) hs) ht)));
+    show (PointAction)(((PointAction)((x, s)), t)) = (PointAction)((x, Then(s, t))) by rewrite [eqSym (use (inst (andE2 p) [x]) h)] g2;
   qed;
   have d : forall x. x in {set0} --> (exists n. HasSize(PointAction, n, x)) proof
-    take x; assume h;
-    have g : HasSize(PointAction, set2, x) by rewrite [eqSym (use (andE2 p) [x] h)] (lem_point_size [set2] lem_set2_size);
-    show by exI [set2] g;
+    take x; assume h : x in {set0};
+    have g : HasSize(PointAction, set2, x) by rewrite [eqSym (use (inst (andE2 p) [x]) h)] (use (lem_point_size [set2]) lem_set2_size);
+    show exists n. HasSize(PointAction, n, x) by exI {exists n. HasSize(PointAction, n, x)} [set2] g;
   qed;
-  show CubicalSet({set0}, PointAction) by lem_cubical_set_intro [{set0}, PointAction] (lem_substitution_action_intro [{set0}, PointAction] a b (lem_moves_compose_intro [{set0}, PointAction] c)) d;
+  show CubicalSet({set0}, PointAction) by use (use (lem_cubical_set_intro [{set0}, PointAction]) (use (use (use (lem_substitution_action_intro [{set0}, PointAction]) a) b) (use (lem_moves_compose_intro [{set0}, PointAction]) c))) d;
 qed;
 
 # The free Kan complex on a point is not the point: it has a cube that is not given.
@@ -743,25 +780,25 @@ lemma thm_free_point_has_new_cube : exists x. x in FreeKan({set0}, PointAction) 
 proof
   note nm = lem_numerals_in_omega;
   note pc = thm_point_cubical_set;
-  have z3 : set3 in CubeSizes by rewrite [eqSym (unfold def_set3 [])] (lem_successor_size [set2] lem_set2_size);
-  have m23 : set2 in set3 by rewrite [eqSym (unfold def_set3 [])] (lem_member_of_successor [set2] (in_set (andE3 nm)));
-  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 nm)));
-  note w = lem_wall_from_parts [set3, set2, set0] m23 (thm_not_in_self [set2]) i0;
-  note gm = lem_free_given_member [{set0}, PointAction, set0] (andE1 lem_point_member);
-  note fc = thm_free_cubical_set [{set0}, PointAction] pc;
-  note cs = lem_cut_in_substitutions [set3] z3;
-  have gz : (FreeAction(PointAction))((GivenCube(set0), Cut(set3))) = GivenCube(set0) by rewrite [lem_point_action_value [Cut(set3)] cs] (thm_free_given_action [{set0}, PointAction, set0, Cut(set3)] pc (andE1 lem_point_member) cs);
+  have z3 : set3 in CubeSizes by rewrite [eqSym (unfold def_set3 [])] (use (lem_successor_size [set2]) lem_set2_size);
+  have m23 : set2 in set3 by rewrite [eqSym (unfold def_set3 [])] (use (lem_member_of_successor [set2]) (in_set (andE3 nm)));
+  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_left [set0, set1]) (in_set (andE1 nm)));
+  note w = use (use (use (lem_wall_from_parts [set3, set2, set0]) m23) (thm_not_in_self [set2])) i0;
+  note gm = use (lem_free_given_member [{set0}, PointAction, set0]) (andE1 lem_point_member);
+  note fc = use (thm_free_cubical_set [{set0}, PointAction]) pc;
+  note cs = use (lem_cut_in_substitutions [set3]) z3;
+  have gz : (FreeAction(PointAction))((GivenCube(set0), Cut(set3))) = GivenCube(set0) by rewrite [use (lem_point_action_value [Cut(set3)]) cs] (use (use (use (thm_free_given_action [{set0}, PointAction, set0, Cut(set3)]) pc) (andE1 lem_point_member)) cs);
   have hz : HasSize(FreeAction(PointAction), set3, GivenCube(set0)) by bwd (unfold def_has_size [FreeAction(PointAction), set3, GivenCube(set0)]) (andI z3 gz);
-  note bc = andE1 (thm_cube_fills_its_walls [FreeKan({set0}, PointAction), FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)] fc gm hz);
-  note fi = lem_filler_parts [FreeKan({set0}, PointAction), FreeAction(PointAction), set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3))] (thm_free_filler [{set0}, PointAction, set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0))] z3 w bc);
-  note mo = lem_moved_off_box [set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)] (lem_cut_not_in_box [set3, (set2, set0)]);
+  note bc = andE1 (use (use (use (thm_cube_fills_its_walls [FreeKan({set0}, PointAction), FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)]) fc) gm) hz);
+  note fi = use (lem_filler_parts [FreeKan({set0}, PointAction), FreeAction(PointAction), set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3))]) (use (use (use (thm_free_filler [{set0}, PointAction, set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0))]) z3) w) bc);
+  note mo = use (lem_moved_off_box [set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)]) (lem_cut_not_in_box [set3, (set2, set0)]);
   have no : forall k. ~(MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)) = GivenCube(k)) proof
     take k;
     have a : MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)) = GivenCube(k) --> Bot proof
-      assume e;
-      show by negE (thm_given_cube_not_filler [k, set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)]) (eqTrans (eqSym e) mo);
+      assume e : MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)) = GivenCube(k);
+      show Bot by negE (thm_given_cube_not_filler [k, set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)]) (eqTrans (eqSym e) mo);
     qed;
-    show by negI a;
+    show ~(MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3)) = GivenCube(k)) by negI a;
   qed;
-  show exists x. x in FreeKan({set0}, PointAction) /\ (forall k. ~(x = GivenCube(k))) by exI [MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3))] (andI (andE1 fi) no);
+  show exists x. x in FreeKan({set0}, PointAction) /\ (forall k. ~(x = GivenCube(k))) by exI {exists x. x in FreeKan({set0}, PointAction) /\ (forall k. ~(x = GivenCube(k)))} [MovedFiller(set3, (set2, set0), CubeOnBox(FreeAction(PointAction), set3, (set2, set0), GivenCube(set0)), Cut(set3))] (andI (andE1 fi) no);
 qed;

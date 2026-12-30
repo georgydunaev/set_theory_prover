@@ -29,10 +29,27 @@ Schema minus_multiple (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : V
 
 End ;
 
-Schema cancel_multiple (K : OrderedField) (a : (rel (ring K))) (c : (rel (ring K))) (c2 : (rel (ring K))) (inv : (Id (rel (ring K)) (rmul (ring K) c c2) (rone (ring K)))) : (Id (rel (ring K)) (rsub (ring K) a (rmul (ring K) (rmul (ring K) a c2) c)) (rzero (ring K))) :=
-  (eq_trans (rel (ring K)) (rsub (ring K) a (rmul (ring K) (rmul (ring K) a c2) c)) (rsub (ring K) a (rmul (ring K) a (rmul (ring K) c c2))) (rzero (ring K)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) a z)) (rneg (ring K) (rmul (ring K) (rmul (ring K) a c2) c)) (rneg (ring K) (rmul (ring K) a (rmul (ring K) c c2))) (eq_map (rel (ring K)) (rel (ring K)) (z. (rneg (ring K) z)) (rmul (ring K) (rmul (ring K) a c2) c) (rmul (ring K) a (rmul (ring K) c c2)) (eq_trans (rel (ring K)) (rmul (ring K) (rmul (ring K) a c2) c) (rmul (ring K) a (rmul (ring K) c2 c)) (rmul (ring K) a (rmul (ring K) c c2)) (rmul_assoc (ring K) a c2 c) (eq_map (rel (ring K)) (rel (ring K)) (z. (rmul (ring K) a z)) (rmul (ring K) c2 c) (rmul (ring K) c c2) (rmul_comm (ring K) c2 c))))) (eq_trans (rel (ring K)) (rsub (ring K) a (rmul (ring K) a (rmul (ring K) c c2))) (rsub (ring K) a (rmul (ring K) a (rone (ring K)))) (rzero (ring K)) (eq_map (el (additive (ring K))) (rel (ring K)) (z. (rsub (ring K) a (rmul (ring K) a z))) (rmul (ring K) c c2) (rone (ring K)) inv) (eq_trans (rel (ring K)) (radd (ring K) a (rneg (ring K) (rmul (ring K) a (rone (ring K))))) (radd (ring K) a (rneg (ring K) a)) (rzero (ring K)) (eq_map (rel (ring K)) (rel (ring K)) (z. (radd (ring K) a z)) (rneg (ring K) (rmul (ring K) a (rone (ring K)))) (rneg (ring K) a) (eq_map (rel (ring K)) (rel (ring K)) (z. (rneg (ring K) z)) (rmul (ring K) a (rone (ring K))) a (ring_one_right (ring K) a))) (group_neg_right (additive (ring K)) a)))) ;
-Schema multiple_rest_orthogonal (K : OrderedField) (E : (NormedSpace K)) (W : (Sets (el (vecs E)))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (y : (el (vecs E))) (i : (W y)) (r : (el (vecs E))) (c2 : (rel (ring K))) (inv : (Id (rel (ring K)) (rmul (ring K) (((g y) r) r) c2) (rone (ring K)))) (w : (el (vecs E))) : (Id (rel (ring K)) (((g y) (nsub K E w (scaled E (rmul (ring K) (((g y) w) r) c2) r))) r) (rzero (ring K))) :=
-  (eq_trans (rel (ring K)) (((g y) (nsub K E w (scaled E (rmul (ring K) (((g y) w) r) c2) r))) r) (rsub (ring K) (((g y) w) r) (rmul (ring K) (rmul (ring K) (((g y) w) r) c2) (((g y) r) r))) (rzero (ring K)) (minus_multiple K E W g m y i r w (rmul (ring K) (((g y) w) r) c2) r) (cancel_multiple K (((g y) w) r) (((g y) r) r) c2 inv)) ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema cancel_multiple (a c c2 : Scalar) (inv : c * c2 = 1) : a - a * c2 * c = 0 :=
+  calc a - a * c2 * c
+    = a - a * (c * c2)  by algebra
+    = a - a * 1         by inv in el Group
+    = 0  by algebra ;
+
+End ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema multiple_rest_orthogonal (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar))
+    (m : IsMetric K E W g) (y : Vec E) (i : W y) (r : Vec E) (c2 : Scalar) (inv : ((g y) r) r * c2 = 1) (w : Vec E)
+    : ((g y) (w -_E ((g y) w) r * c2 \Scaling_E r)) r = 0 :=
+  calc ((g y) (w -_E ((g y) w) r * c2 \Scaling_E r)) r
+    = ((g y) w) r - ((g y) w) r * c2 * ((g y) r) r  by minus_multiple K E W g m y i r w (((g y) w) r * c2) r
+    = 0                                             by cancel_multiple K (((g y) w) r) (((g y) r) r) c2 inv ;
+
+End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -65,7 +82,12 @@ abbrevFm NotNull (H E : NormedSpace K) (Q : Sets (Vec H)) (f : Fun K H E) (g : (
 
 End ;
 
-Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H)))) (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E)) (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD)) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : (IsMetric K E W g)) (N : (Fun K H E)) (nor : (IsNormalField K H E Q f D g N)) (ker : (KernelTangent K H E Q f D g N)) (nz : (NotNull K H E Q f g N)) ;
+Section (K : OrderedField) (H : (NormedSpace K)) (E : (NormedSpace K)) (Q : (Sets (el (vecs H))))
+  (W : (Sets (el (vecs E)))) (f : (Fun K H E)) (D : (MapField K H H E))
+  (DD : (Pi (x : (el (vecs H))) -> (Pi (u : (el (vecs H))) -> (Fun K H E)))) (p : (IsPatch K H E Q W f D DD))
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
+  (m : (IsMetric K E W g)) (N : (Fun K H E)) (nor : (IsNormalField K H E Q f D g N))
+  (ker : (KernelTangent K H E Q f D g N)) (nz : (NotNull K H E Q f g N)) ;
 open normed_signs K ;
 
 Schema rest_is_tangent (x : Vec H) (i : Q x) (w : Vec E)
@@ -174,7 +196,17 @@ Schema level_hypersurface (H E : NormedSpace K) (hH : FiniteLike K H) (hE : Fini
     (grad : (Forall (x : Vec H) (i : Q x) (y : Vec E) -> ((g (f x)) (N x)) y = (P (f x)) y))
     (nz : NotNull K H E Q f g N)
     : Both (IsNormalField K H E Q f D g N) (Both (IsMetric K H Q (inducedForm K H E f D g)) (OneNormal K H E Q f D g N)) :=
-  ((fn (nor : IsNormalField K H E Q f D g N) => (fn (ker : KernelTangent K H E Q f D g N) => both (IsNormalField K H E Q f D g N) (Both (IsMetric K H Q (inducedForm K H E f D g)) (OneNormal K H E Q f D g N)) nor (both (IsMetric K H Q (inducedForm K H E f D g)) (OneNormal K H E Q f D g N) (normal_induced K H E Q W f D DD (fst lp) g m N nor ker nz hH hE (fst (snd (snd lp)))) (normal_spans K H E Q W f D DD (fst lp) g m N nor ker nz))) (fn (x : Vec H) (i : Q x) (z : Vec E) (l : ((g (f x)) (N x)) z = 0) => ((((snd (snd (snd lp))) x) i) z) (eq_trans (Vec (fieldNormed K)) ((P (f x)) z) (((g (f x)) (N x)) z) (gzero (vecs (fieldNormed K))) (eq_sym (Vec (fieldNormed K)) (((g (f x)) (N x)) z) ((P (f x)) z) (((grad x) i) z)) l)))
+  ((fn (nor : IsNormalField K H E Q f D g N) =>
+      (fn (ker : KernelTangent K H E Q f D g N) =>
+         both (IsNormalField K H E Q f D g N)
+           (Both (IsMetric K H Q (inducedForm K H E f D g)) (OneNormal K H E Q f D g N)) nor
+           (both (IsMetric K H Q (inducedForm K H E f D g)) (OneNormal K H E Q f D g N)
+              (normal_induced K H E Q W f D DD (fst lp) g m N nor ker nz hH hE (fst (snd (snd lp))))
+              (normal_spans K H E Q W f D DD (fst lp) g m N nor ker nz)))
+        (fn (x : Vec H) (i : Q x) (z : Vec E) (l : ((g (f x)) (N x)) z = 0) =>
+           ((((snd (snd (snd lp))) x) i) z)
+             (eq_trans (Vec (fieldNormed K)) ((P (f x)) z) (((g (f x)) (N x)) z) (gzero (vecs (fieldNormed K)))
+                (eq_sym (Vec (fieldNormed K)) (((g (f x)) (N x)) z) ((P (f x)) z) (((grad x) i) z)) l)))
     (fn (x : Vec H) (i : Q x) =>
       (gradient_is_normal K H E hH Q W f D DD (fst lp) g F P dd q
         (fn (y : Vec H) (j : Q y) => snd (((fst (fst (snd lp))) y) j))
@@ -197,7 +229,10 @@ abbrevTerm squareRate (E : NormedSpace K) (b : (Pi (v w : Vec E) -> Scalar)) : M
 Schema left_bounded (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (b : (Pi (v w : Vec E) -> Scalar))
     (m : IsMetric K E W (fn (x : Vec E) => b)) (x : Vec E) (i : W x) (v : Vec E)
     : BoundedLinear K E (fieldNormed K) (fn (y : Vec E) => (b y) v) :=
-  ((fn (l : IsLinear K E (fieldNormed K) (fn (y : Vec E) => (b y) v)) => both (IsLinear K E (fieldNormed K) (fn (y : Vec E) => (b y) v)) (Bounded K E (fieldNormed K) (fn (y : Vec E) => (b y) v)) l ((((fst (snd hE)) (fieldNormed K)) (fn (y : Vec E) => (b y) v)) l))
+  ((fn (l : IsLinear K E (fieldNormed K) (fn (y : Vec E) => (b y) v)) =>
+      both (IsLinear K E (fieldNormed K) (fn (y : Vec E) => (b y) v))
+        (Bounded K E (fieldNormed K) (fn (y : Vec E) => (b y) v)) l
+        ((((fst (snd hE)) (fieldNormed K)) (fn (y : Vec E) => (b y) v)) l))
     (metric_linear_left K E W (fn (x : Vec E) => b) m x i v)) ;
 Schema square_smooth (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (b : (Pi (v w : Vec E) -> Scalar))
     (m : IsMetric K E W (fn (x : Vec E) => b)) (o : IsNormOpen K E W) (x : Vec E) (i : W x)
@@ -305,8 +340,24 @@ Schema square_hypersurface (H E : NormedSpace K) (hH : FiniteLike K H) (hE : Fin
     (b : (Pi (v w : Vec E) -> Scalar)) (q : Scalar)
     (lp : IsLevelPatch K H E (fieldNormed K) Q W U f D DD (squareOf K E b) (squareRate K E b) q)
     (m : IsMetric K E W (fn (x : Vec E) => b)) (n : q ≠ 0)
-    : Both (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q) (Both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b))) (OneNormal K H E Q f D (fn (x : Vec E) => b) f)) :=
-  ((fn (len : (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q)) => (fn (nor : IsNormalField K H E Q f D (fn (x : Vec E) => b) f) => (fn (nz : NotNull K H E Q f (fn (x : Vec E) => b) f) => both (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q) (Both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b))) (OneNormal K H E Q f D (fn (x : Vec E) => b) f)) len (both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b))) (OneNormal K H E Q f D (fn (x : Vec E) => b) f) (normal_induced K H E Q W f D DD (fst lp) (fn (x : Vec E) => b) m f nor (square_kernel K H E Q W U f D DD b q lp m) nz hH hE (fst (snd (snd lp)))) (normal_spans K H E Q W f D DD (fst lp) (fn (x : Vec E) => b) m f nor (square_kernel K H E Q W U f D DD b q lp m) nz))) (fn (x : Vec H) (i : Q x) (z : (((fn (x : Vec E) => b) (f x)) (f x)) (f x) = 0) => n (calc q = (b (f x)) (f x) by sym (len x) i = 0 by z))) (fn (x : Vec H) (i : Q x) => square_normal K H E hH hE Q W U f D DD b q lp m x i))
+    : Both (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q)
+      (Both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b)))
+         (OneNormal K H E Q f D (fn (x : Vec E) => b) f)) :=
+  ((fn (len : (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q)) =>
+      (fn (nor : IsNormalField K H E Q f D (fn (x : Vec E) => b) f) =>
+         (fn (nz : NotNull K H E Q f (fn (x : Vec E) => b) f) =>
+            both (Forall (x : Vec H) (i : Q x) -> (b (f x)) (f x) = q)
+              (Both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b)))
+                 (OneNormal K H E Q f D (fn (x : Vec E) => b) f)) len
+              (both (IsMetric K H Q (inducedForm K H E f D (fn (x : Vec E) => b)))
+                 (OneNormal K H E Q f D (fn (x : Vec E) => b) f)
+                 (normal_induced K H E Q W f D DD (fst lp) (fn (x : Vec E) => b) m f nor
+                    (square_kernel K H E Q W U f D DD b q lp m) nz hH hE (fst (snd (snd lp))))
+                 (normal_spans K H E Q W f D DD (fst lp) (fn (x : Vec E) => b) m f nor
+                    (square_kernel K H E Q W U f D DD b q lp m) nz)))
+           (fn (x : Vec H) (i : Q x) (z : (((fn (x : Vec E) => b) (f x)) (f x)) (f x) = 0) =>
+              n (calc q = (b (f x)) (f x) by sym (len x) i = 0 by z)))
+        (fn (x : Vec H) (i : Q x) => square_normal K H E hH hE Q W U f D DD b q lp m x i))
     (fn (x : Vec H) (i : Q x) => snd (((fst (fst (snd lp))) x) i))) ;
 Schema rate_not_zero (E : NormedSpace K) (W : Sets (Vec E)) (b : (Pi (v w : Vec E) -> Scalar))
     (m : IsMetric K E W (fn (x : Vec E) => b)) (p : Vec E) (i : W p) (c : Scalar) (e : (b p) p = c) (n : c ≠ 0)
@@ -325,12 +376,15 @@ open normed_signs K ;
 
 Schema quadric_level (complete : SupremumLaw K) (n : Nat)
     (uc : UniqueChoice (PairOf K (normedPower K n) (fieldNormed K)) (Vec (normedPower K (succ n))))
-    (uc2 : UniqueChoice (PairOf K (normedProduct K (normedPower K n) (fieldNormed K)) (normedProduct K (normedPower K n) (fieldNormed K))) (Vec (normedPower K (succ n))))
+    (uc2 : UniqueChoice
+       (PairOf K (normedProduct K (normedPower K n) (fieldNormed K))
+          (normedProduct K (normedPower K n) (fieldNormed K))) (Vec (normedPower K (succ n))))
     (W : Sets (Vec (normedPower K (succ n)))) (b : (Pi (v w : Vec (normedPower K (succ n))) -> Scalar))
     (m : IsMetric K (normedPower K (succ n)) W (fn (x : Vec (normedPower K (succ n))) => b))
     (o : IsNormOpen K (normedPower K (succ n)) W) (p : Vec (normedPower K (succ n))) (i : W p) (c : Scalar)
     (e : (b p) p = c) (nz : c ≠ 0)
-    : LevelHasPatch K (normedPower K n) (normedPower K (succ n)) (fieldNormed K) W (squareOf K (normedPower K (succ n)) b) (squareRate K (normedPower K (succ n)) b) p c :=
+    : LevelHasPatch K (normedPower K n) (normedPower K (succ n)) (fieldNormed K) W
+      (squareOf K (normedPower K (succ n)) b) (squareRate K (normedPower K (succ n)) b) p c :=
   (level_patch em K complete (normedPower K n) (normedPower K (succ n)) (fieldNormed K)
     (power_banach K complete (succ n))
     (finite_like_power K n)
@@ -473,7 +527,9 @@ open normed_signs K ;
 
 Schema quadric_exists (complete : SupremumLaw K) (n : Nat)
     (uc : UniqueChoice (PairOf K (normedPower K n) (fieldNormed K)) (Vec (normedPower K (succ n))))
-    (uc2 : UniqueChoice (PairOf K (normedProduct K (normedPower K n) (fieldNormed K)) (normedProduct K (normedPower K n) (fieldNormed K))) (Vec (normedPower K (succ n))))
+    (uc2 : UniqueChoice
+       (PairOf K (normedProduct K (normedPower K n) (fieldNormed K))
+          (normedProduct K (normedPower K n) (fieldNormed K))) (Vec (normedPower K (succ n))))
     (W : Sets (Vec (normedPower K (succ n)))) (b : (Pi (v w : Vec (normedPower K (succ n))) -> Scalar))
     (m : IsMetric K (normedPower K (succ n)) W (fn (x : Vec (normedPower K (succ n))) => b))
     (o : IsNormOpen K (normedPower K (succ n)) W) (p : Vec (normedPower K (succ n))) (i : W p) (c : Scalar)
