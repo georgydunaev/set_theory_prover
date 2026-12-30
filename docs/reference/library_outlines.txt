@@ -303,7 +303,14 @@ differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/level_sets | Level sets as submanifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
+differential_geometry/model_space_forms | Spaces of constant curvature
+differential_geometry/model_space_numbers | Numbers for the geodesics of a space of constant curvature
+differential_geometry/model_space_geodesics | Geodesics of a space of constant curvature
+differential_geometry/triangle_sides | The sides of a triangle
+differential_geometry/curved_sides | The sides of a triangle in a curved space
+differential_geometry/flat_sides | The sides of a triangle in a flat space
 differential_geometry/trigonometry | Trigonometry in spaces of constant curvature
+differential_geometry/angle_sum | The sum of the angles of a triangle
 differential_geometry/gauss_lemma | The Gauss lemma
 differential_geometry/increasing | Functions with a slope that is not negative
 differential_geometry/radial_length | Lengths of curves near a point

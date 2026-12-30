@@ -10,7 +10,8 @@
    [WHY] q is "for all x, if <b,x> is in DiagonalPairs(y), then p", at the code term b of this formula itself with the name y for b. The name y
    is one given name, the letter y: it is also the bound variable of the third closed formula, and so nothing is captured there.
    [WHY] The equality of two results is used inside D in the form "a class with one has the other": then no axiom of equality is needed. *)
-use "mktd1/library/syntax_code_relations.ML";
+use "mktd1/library/derives_substitution_pairs.ML";
+use "mktd1/library/syntax_premise_proofs.ML";
 use "mktd1/library/syntax_substitution_unique.ML";
 structure SyntaxDiagonalKit =
 struct

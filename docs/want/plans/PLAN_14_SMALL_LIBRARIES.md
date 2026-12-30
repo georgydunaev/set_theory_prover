@@ -31,12 +31,14 @@ order, and how a cut is checked.
 
 ## Steps, each merged on its own
 
-1. MKTD1A, `universe_definitions.ML`: into parts by subject. The reader finds theorems by name instead of by a list.
-2. MKTD1A, the declarations at the beginning of `foundations.ML`, and the slowest libraries: `syntax_code_axioms.ML` (19 s), `syntax_code_relations.ML` (18 s),
-   `syntax_substitution_unique.ML` (16 s), `m_type_corecursion.ML` (11 s).
+1. Done: MKTD1A, `universe_definitions.ML` is 43 libraries by subject. The reader finds theorems by the name under which their library cites them,
+   not by a list.
+2. Done: MKTD1A, the declarations at the beginning of `foundations.ML` were formulas for the index; they are five libraries that no proof uses
+   (`propositional_formulas.ML` to `example_derivations.ML`), so a change there checks nothing else again. The slowest libraries `syntax_code_axioms.ML`,
+   `syntax_code_relations.ML`, `syntax_substitution_unique.ML` and `m_type_corecursion.ML` are 17. The largest that is left takes 13 s.
 3. MKTDS, the slowest libraries first: `mktds_truth_tables.ML` (34 s), `mktds_layer_programs.ML` (24 s), `mktds_extension_conditions.ML` (19 s),
    then those near 10 to 15 s that many others use: `mktds_arithmetic_sets.ML`, `mktds_side_conditions.ML`.
-4. The theory files in `texts/`, largest first: `texts/differential_geometry/trigonometry.obt` (883 KB).
+4. The theory files in `texts/`, slowest first. Done: `texts/differential_geometry/trigonometry.obt` (883 KB) is eight files.
 
 ## How a cut is checked
 

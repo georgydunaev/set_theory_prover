@@ -1,4 +1,4 @@
-(* T derives the true facts of LogicalAxiom(z), GitLab #8558 (plan 10, step 4.8).
+(* The codes of the closed formulas about LogicalAxiom(z), GitLab #8558 (plan 10, step 4.8).
 
    ImplicationCodeTerm(a,b), ...   the code of the class term (tag,(s,t)), for the codes a, b of s, t: ImplicationCode(s,t) written with
                                 pairs, as the code terms are; one for each symbol of a code in the axioms. When the code has the name of a symbol
@@ -12,7 +12,7 @@
    [WHY] The formulas and their proofs come from the tables of the axioms (syntax_derivations.ML, syntax_axioms.ML), by one program: a form
    added to a table needs no proof by hand.
    [WHY] The names of the five symbols are parameters: written out, a name with 14 letters is a term of 112 pairs. *)
-use "mktd1/library/syntax_code_relations.ML";
+use "mktd1/library/syntax_relation_codes.ML";
 structure SyntaxAxiomStepKit =
 struct
 local
@@ -89,7 +89,7 @@ in
       val fours = if n < 4 then [] else [Substituted (0,1,2,3),FreshAt (0,1,2,3)]
       val all = map NotFreeIn pairs @ map Unequal pairs @ fours
     in map (fn f => case List.find (fn c => stated ts c = f) all of
-              SOME c => c | NONE => err "syntax_code_axioms.ML: a condition that is not known") (conditions ts) end
+              SOME c => c | NONE => err "syntax_axiom_steps.ML: a condition that is not known") (conditions ts) end
   (* the conditions, with those in FreshForTerms(y,s,t) *)
   fun allConditions (axiom as {fresh,...} : axiom) =
     conditionsOf axiom @ (case fresh of NONE => [] | SOME (y,s,t) => [NotFreeIn (s,y),NotFreeIn (t,y)])
@@ -225,207 +225,3 @@ end
 end;
 val def_logical_axiom_code_cert = SyntaxAxiomStepKit.axiomCodeDef;
 val def_derives_axiom_cert = SyntaxAxiomStepKit.derivesAxiomDef;
-
-(* ---- T derives the logical axioms ---- *)
-local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
-       SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit
-       SyntaxInstanceKit SyntaxMemberKit SyntaxStepShapeKit SyntaxRelationCodeKit SyntaxRelationStepKit SyntaxRelationMemberKit SyntaxAxiomStepKit
-  val vz = vari "z"
-  val substitutionPremises = 1 + length substitutionGroupDefs and notFreePremises = 2 + length notFreeGroupDefs
-  (* the five names have code terms.  [WHY] Named (#29): the proof for each axiom cites them. *)
-  val nameFacts = map (fn (name,isName) => DefGen.verify name
-      (andE2 (fwd (elem def_big_domain_cert [codeTermPairs] (subject isName)) (subE thm_name_codes_have_code_terms isName))))
-    [("lem_sethood_name_has_code_term",lem_sethood_name_is_name),("lem_equality_name_has_code_term",lem_equality_name_is_name),
-     ("lem_at_most_one_name_has_code_term",lem_at_most_one_name_is_name),
-     ("lem_exists_unique_name_has_code_term",lem_exists_unique_name_is_name),
-     ("lem_description_name_has_code_term",lem_description_name_is_name)]
-  fun withNameTerms gl k =
-    let fun go (gl,[],ms) = k (map (lift gl) (List.rev ms))
-          | go (gl,f :: fs,ms) = choose (lift gl f) (fn _ => fn m => go (gl_of m,fs,m :: ms))
-    in go (gl,nameFacts,[]) end
-  fun pairTerm first second =
-    ruleAt pairPlace [setOfCodeTerm first,setOfCodeTerm second,codeTermOf first,codeTermOf second] [first,second]
-  fun cases [k] th = k th
-    | cases (k :: rest) th = let val (a,b) = dest_or (concl th) and g = gl_of th in orE th (k (hyp (a :: g) a)) (cases rest (hyp (b :: g) b)) end
-    | cases [] _ = err "no case"
-  fun chooseAll 0 k th = k th
-    | chooseAll n k th = choose th (fn _ => chooseAll (n - 1) k)
-  val rules = map (fn st as {names,used,...} : axiomStep =>
-      (#symbol st,stepRule (length names,length used) (axiomStepCode st) (fn ns => fn ts =>
-         let val {premises,result,...} = axiomRule atTerms (termsOfAxioms (byPlace names ns)) st (byPlace used ts)
-         in {premises = premises,result = result} end))) (connectiveSteps @ schemaSteps)
-  fun ruleFor symbol = #2 (valOf (List.find (fn (s,_) => s = symbol) rules))
-  (* the facts "letter i in its sort" and the conditions of the axiom, from its instance *)
-  fun factsOf (axiom as {letters,fresh,...} : axiom) sorted conditions =
-    let
-      val plain = plainLetters axiom
-      val facts = ClosureKit.splitAnd (length plain + (if isSome fresh then 1 else 0)) sorted
-      val ofFresh = case fresh of NONE => []
-        | SOME (y,s,t) =>
-            let val last = List.last facts
-                val args = case concl last of EInject (HP (TpSymbol (_,_,vals))) => map (fn EInject (HLO (VClass t)) => t | _ => err "FreshForTerms") vals
-                                            | _ => err "FreshForTerms"
-            in ListPair.zip ([(SOME y,NONE),(SOME s,NONE),(SOME t,NONE),(NONE,SOME (NotFreeIn (s,y))),(NONE,SOME (NotFreeIn (t,y)))],
-                             ClosureKit.splitAnd 5 (fwd (unf def_fresh_for_terms_cert args) last)) end
-      val sorts = ListPair.zip (plain,facts) @ List.mapPartial (fn ((SOME i,_),f) => SOME (i,f) | _ => NONE) ofFresh
-      val stated = conditionsOf axiom
-      val all = ClosureKit.splitAnd (length stated + 1) conditions
-      val conditionFacts = ListPair.zip (stated,all) @ List.mapPartial (fn ((_,SOME c),f) => SOME (c,f) | _ => NONE) ofFresh
-    in (List.tabulate (length letters,fn i => #2 (valOf (List.find (fn (j,_) => i = j) sorts))),conditionFacts,List.last all) end
-  (* DerivesAxiom(D,z) from  e : z = the form of this step,  sorts, conditions: the facts about its letters,
-     steps : DerivesSubstitutionSteps(D),  whole : Provable(D,the closed formula of the step),  names : the code terms of the five names *)
-  fun byAxiomStep (D,z) (st as {axiom,form,used,names,symbol,...} : axiomStep) (sorts,conditions) steps names5 whole e =
-    let
-      val ts = map subject sorts
-      val same = eqTrans e (lift (gl_of e) (writtenForm false ts form))
-      val iff = unf def_derives_axiom_cert [D,z]
-    in bwd iff (generalize (vari "t") (fn t => suppose (gl_of e) (isCodeTerm (z,t)) (fn m =>
-      parts (gl_of m) (map (fn (i,m) => (firstName + i,m)) (indexed names5))
-        (shapeOfForm form,rw (at same m) (isCodeTerm (#2 (dest_eq (concl same)),t)) m) (fn (gl,found,eq) =>
-        let
-          fun term i = case List.find (fn (j,_) => i = j) found of SOME (_,m) => lift gl m | NONE => err "a letter that is not in the form"
-          val steps = lift gl steps
-          fun sort i = lift gl (List.nth (sorts,i))
-          val notFreeSteps = hd (ClosureKit.splitAnd substitutionPremises (fwd (unf substitutionStepsDef [D]) steps))
-          val (syntax,pairs) = case List.take (ClosureKit.splitAnd notFreePremises (fwd (unf notFreeStepsDef [D]) notFreeSteps),2) of
-              [a,b] => (a,b) | _ => err "DerivesNotFreeSteps"
-          fun sorted i = memberAt (sortMember D syntax (#2 (List.nth (#letters axiom,i)),sort i)) (term i)
-          fun notFree y m cT = memberAt (use (use (use (allE thm_derives_not_free_codes [D,subject (sort y),codeTermOf (term y),subject m])
-                                                   notFreeSteps) (both (sort y) (term y))) m) cT
-          fun substituted x sT m pT qT =
-            pairAt (use (use (use (allE thm_derives_substitution_pairs
-                                     [D,subject (sort x),setOfCodeTerm sT,codeTermOf (term x),codeTermOf sT,subject m]) steps)
-                             (ClosureKit.joinAnd [sort x,term x,sT])) m) pT qT
-          fun condition (c,f) =
-            let val f = lift gl f in case c of
-              NotFreeIn (i,y) => [notFree y f (term i)]
-            | Unequal (x,y) =>
-                [unequalAt (use (use (allE thm_derives_names_unequal [D,subject (sort x),subject (sort y)]) pairs)
-                              (ClosureKit.joinAnd [sort x,sort y,f])) (term x) (term y)]
-            | Substituted (x,s,p,q) => [substituted x (term s) f (term p) (term q)]
-            | FreshAt (x,y,p,q) =>
-                let
-                  val args = map (subject o sort) [x,y,p,q]
-                  val [_,instance,free] = ClosureKit.splitAnd 3 (fwd (unf def_fresh_instance_cert args) f)
-                  val [x',y',p',q'] = args
-                  val pair = List.last (ClosureKit.splitAnd 5 (fwd (unf def_term_instance_cert [x',variableCode y',p',q']) instance))
-                  fun bound i = pairTerm (lift gl (tagTerm (tagOf "variable"))) (term i)
-                  val all = unf def_universal_code_cert [x',p']
-                in [substituted x (bound y) pair (term p) (term q),
-                    notFree y (rw (lift gl all) (In (#2 (dest_eq (concl all))) (notFreeCodes y')) free)
-                      (pairTerm (lift gl (tagTerm (tagOf "forall"))) (pairTerm (bound x) (term p)))] end end
-          val facts = map sorted used @ List.concat (map condition conditions)
-          val ns = map (fn i => term (firstName + i)) names and ls = map term used
-          val th = ruleFor symbol (D,map codeTermOf ns,map codeTermOf ls) (map closedByTerm (ns @ ls)) (lift gl whole) facts
-        in rw (eqSym eq) (provable (D,axiomCode t)) th end)))) end
-  (* the lemma for one axiom of a table *)
-  fun derivesSchema (axiom as {symbol,letters,...} : axiom) =
-    law2 ("lem_derives" ^ snake symbol) (vD,vz) (fn D => fn z =>
-      suppose [] (derivesAxiomSteps D) (fn steps => suppose (gl_of steps) (axiomSymbol symbol z) (fn h =>
-        withNameTerms (gl_of h) (fn names5 =>
-          let
-            val gl = gl_of (hd names5)
-            val all = ClosureKit.splitAnd 4 (fwd (unf axiomStepsDef [D]) (lift gl steps))
-            val (substitution,schemas) = (hd all,List.last all)
-            val ns = map codeTermOf names5
-            (* the steps of a group, each with "its formula is provable from D" *)
-            fun members (sts : axiomStep list,th) = ListPair.zipEq (sts,ClosureKit.splitAnd (length sts) th)
-            val group = if List.exists (fn a => #symbol a = symbol) axiomTable
-              then ListPair.map (fn ((sts,_,places,cert),th) => members (sts,fwd (unf cert (D :: atPlaces places ns)) th))
-                     (schemaGroups,ClosureKit.splitAnd 2 (use (allE schemas ns) (ClosureKit.joinAnd names5)))
-              else ListPair.map (fn ((sts,_,cert),th) => members (sts,fwd (unf cert [D]) th)) (connectiveGroups,List.take (tl all,2))
-            val mine = List.filter (fn (st : axiomStep,_) => #symbol (#axiom st) = symbol) (List.concat group)
-          in chooseAll (length letters) (fn fact =>
-               let val (sorts,conditions,forms) = factsOf axiom (andE1 fact) (andE2 fact)
-               in cases (map (fn (st,whole) => fn e => byAxiomStep (D,z) st (map (fn f => at f e) sorts,map (fn (c,f) => (c,at f e)) conditions)
-                                (at substitution e) (map (fn m => at m e) names5) (at whole e) e) mine) forms end)
-               (fwd (unf (certOf symbol) [z]) (lift gl h)) end))))
-in
-  val connectiveLemmas = map derivesSchema connectiveAxioms
-  val schemaLemmas = map derivesSchema axiomTable
-  val thm_derives_logical_axioms = law2 "thm_derives_logical_axioms" (vD,vz) (fn D => fn z =>
-    suppose [] (derivesAxiomSteps D) (fn steps => suppose (gl_of steps) (axiomSymbol "LogicalAxiom" z) (fn h =>
-      let fun by lemma h = use (use (allE lemma [D,z]) (at steps h)) h
-      in cases ((fn h => cases (map by connectiveLemmas) (fwd (unf def_propositional_axiom_cert [z]) h)) :: map by schemaLemmas)
-           (fwd (unf def_logical_axiom_cert [z]) h) end)))
-end;
-
-val _ = ThmWithPrf.InT thm_derives_logical_axioms;
-
-(* [WHY] As in syntax_code_relations.ML: each closed formula of DerivesAxiomSteps(D) is proved in T, and its code is the code in the premise,
-   where the parameters are the code terms of the names. *)
-local
-  open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit
-       SyntaxQuantifierKit SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxImageKit SyntaxSortKit SyntaxStepShapeKit
-       SyntaxRelationCodeKit SyntaxPremiseKit SyntaxAxiomStepKit
-  fun subject m = #1 (dest_in (concl m))
-  val nameSets = map (fn name => #2 (dest_eq (concl (writtenForm true [name] (L 0))))) symbolNames
-  (* the code term of a name that is written with pairs *)
-  fun termOfSet t = if t = emp then emptySetCode else if t = num 1 then tagCode 1 else let val (a,b) = pairParts t in pairCode (termOfSet a,termOfSet b) end
-  val nameTerms = map termOfSet nameSets
-  val formulas : (Class.Expression,Truth.Expression) axiomWriting =
-    {classes = fn Name => nameCodes | sort => sortClass leastClasses sort, axiom = axiomSymbol "LogicalAxiom",
-     code = fn (symbol,ts) =>
-       let fun go shape = case shape of Part i => if i >= firstName then List.nth (nameSets,i - firstName) else List.nth (ts,i)
-                 | Tag k => if k = 0 then emp else num k | Empty => emp | Pair (a,b) => pr (go a,go b)
-       in go (shapeOf (symbol,length ts)) end}
-  (* the disjunction of fs, from a proof of the member number i *)
-  fun inject fs i th =
-    let fun go ([_],_) = th
-          | go (f :: rest,0) = orI1 (disjAll rest) th
-          | go (f :: rest,i) = orI2 f (go (rest,i - 1))
-          | go _ = err "inject"
-    in go (fs,i) end
-  fun variableTerm yName =
-    let val y = #1 (dest_in (concl yName))
-    in rw (unf def_variable_code_cert [y]) (In (variableCode y) termCodes) (use (allE thm_variable_code_is_term [y]) yName) end
-  fun numberOf symbol table = valOf (Option.map #1 (List.find (fn (_,a : axiom) => #symbol a = symbol) (indexed table)))
-  fun stepTheorem (st as {axiom,form,used,place,...} : axiomStep) =
-    let val {symbol,letters,fresh,forms,conditions} = axiom
-        val conditionList = allConditions axiom
-    in theorem (map (letterOf axiom) used) (fn w =>
-         let val {premises,result,...} = axiomRule w formulas st (#var w o letterOf axiom) in {premises = premises,result = result} end)
-       (fn value => fn facts =>
-         let
-           val anyFormula = case facts of [] => thm_truth_code_is_formula | f :: _ => f
-           val gl = gl_of anyFormula
-           val sorts = ListPair.zip (used,facts)
-           (* a letter that is not in the form: any formula will do *)
-           fun sort i = case List.find (fn (j,_) => i = j) sorts of SOME (_,f) => f | NONE => anyFormula
-           val ts = map (subject o sort) (List.tabulate (length letters,fn i => i))
-           fun t i = List.nth (ts,i)
-           fun go ([],[]) = []
-             | go (FreshAt (x,y,p,q) :: cs,pair :: free :: rest) =
-                 let val all = unf def_universal_code_cert [t x,t p]
-                     val instance = bwd (unf def_term_instance_cert [t x,variableCode (t y),t p,t q])
-                       (ClosureKit.joinAnd [sort x,variableTerm (sort y),sort p,sort q,pair])
-                     val free = rw (lift gl (eqSym all)) (In (universalCode (t x,t p)) (notFreeCodes (t y))) free
-                 in (FreshAt (x,y,p,q),bwd (unf def_fresh_instance_cert [t x,t y,t p,t q]) (ClosureKit.joinAnd [sort y,instance,free])) :: go (cs,rest) end
-             | go (c :: cs,f :: rest) = (c,f) :: go (cs,rest)
-             | go _ = err "the premises of an axiom"
-           val conditionFacts = go (conditionList,List.drop (facts,length used))
-           fun fact c = #2 (valOf (List.find (fn (d,_) => c = d) conditionFacts))
-           val sorted = map sort (plainLetters axiom) @
-             (case fresh of NONE => []
-              | SOME (y,s,u) => [bwd (unf def_fresh_for_terms_cert [t y,t s,t u])
-                                   (ClosureKit.joinAnd [sort y,sort s,sort u,fact (NotFreeIn (s,y)),fact (NotFreeIn (u,y))])])
-           val same = lift gl (writtenForm true ts form)                                             (* the form = the same, with pairs *)
-           val (code,z) = dest_eq (concl same)
-           val body = andI (ClosureKit.joinAnd sorted)
-             (ClosureKit.joinAnd (map fact (conditionsOf axiom) @ [inject (map (fn f => Eq z (exprCode ts f)) forms) place (eqSym same)]))
-           fun exists i th = if i < 0 then th else
-             let val vs = map #1 (List.drop (letters,i))
-                 val f = List.foldr (fn (v,f) => Ex v f) (conditionsAt axiom z (List.take (ts,i) @ map EVar vs)) vs
-             in exists (i - 1) (exI f (t i) th) end
-           val schema = bwd (unf (certOf symbol) [z]) (exists (length letters - 1) body)
-           val groups = "PropositionalAxiom" :: map #symbol axiomTable
-           val logical = map (fn s => axiomSymbol s z) groups
-         in bwd (unf def_logical_axiom_cert [z])
-              (if List.exists (fn a => #symbol a = symbol) axiomTable then inject logical (1 + numberOf symbol axiomTable) schema
-               else inject logical 0 (bwd (unf def_propositional_axiom_cert [z])
-                      (inject (map (fn a => axiomSymbol (#symbol a) z) connectiveAxioms) (numberOf symbol connectiveAxioms) schema))) end) end
-in
-  val _ = List.app (fn st as {names,...} : axiomStep =>
-    check (axiomStepCode st (map (fn i => List.nth (nameTerms,i)) names)) (stepTheorem st)) (connectiveSteps @ schemaSteps)
-end;

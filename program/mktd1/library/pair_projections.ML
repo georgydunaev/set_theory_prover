@@ -1,5 +1,4 @@
 (* Projections of a tagged pair. *)
-use "mktd1/library/numerals.ML";
 
 (* Selecting all payloads marked with s works for any input class L. *)
 local

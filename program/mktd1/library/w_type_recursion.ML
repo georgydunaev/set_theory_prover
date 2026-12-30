@@ -14,7 +14,7 @@
   [WHY] The computation law quantifies over k instead of writing the composition of H and f: the
   composite is the unique such k, and no new symbol is needed. No hypothesis says that B(x) is a
   set: if B(x) is a proper class, no set f lies in Arrow(B(x), X), and the law holds vacuously.
-  [WHY] The parameters are fresh variables inside the proof, as in m_type_corecursion.ML.
+  [WHY] The parameters are fresh variables inside the proof, as in m_type_reachability.ML.
 **)
 use "mktd1/library/maps_into.ML";
 use "mktd1/library/set_images.ML";

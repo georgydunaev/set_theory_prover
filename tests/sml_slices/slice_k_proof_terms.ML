@@ -36,7 +36,7 @@ structure SliceK_ProofTerms =
 struct
   open GlobVar
   val c0 = Ctx_EQuote (XCtx [])
-  (* the formula metavariables 𝛂, 𝛃, 𝛄 of the propositional axiom entries (mktd1/library/foundations.ML) *)
+  (* the formula metavariables 𝛂, 𝛃, 𝛄 of the propositional axiom entries (mktd1/library/propositional_formulas.ML) *)
   val A = EAnti (EVar valpha)
   val B = EAnti (EVar vbeta)
   val C = EAnti (EVar vgamma)
