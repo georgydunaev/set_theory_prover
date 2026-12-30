@@ -201,7 +201,7 @@ local
   val assumptions = [total,generator]
   fun existsAt a = Ex j (atStage a f)
   val stages = CKappa (ClassBound i (existsAt x))
-  val induction = allE thm_3_71_transitive_class_induction [on,stages]
+  val induction = allE (Mktd1Reader.theorem "thm_transitive_class_induction") [on,stages]
   val (inter,_) = dest_sub (#2 (dest_and (#1 (dest_impl (concl induction)))))
   val power = EInject (CHPower stages)
   val gl = In L inter :: assumptions

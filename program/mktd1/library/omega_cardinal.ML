@@ -380,7 +380,7 @@ local
           val (tt, _) = dest_in (concl thT)
           val th_tt = rw th_eq (In tt tt) thRT
         in
-          botE (negE (allE (lift g thm_not_in_self) [tt]) th_tt) c
+          botE (negE (allE (lift g (Mktd1Reader.theorem "thm_not_in_self")) [tt]) th_tt) c
         end
       val c_ne = Ex vu (In u X')
       val th_d_ne =

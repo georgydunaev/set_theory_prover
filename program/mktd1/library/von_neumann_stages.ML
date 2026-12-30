@@ -89,7 +89,7 @@ in
     let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
     in use (allE (use (allE (Mktd1Reader.theorem "lem_ordinal_trichotomy") [a]) ma) [b]) mb end
   (* m : a in a  ==>  Bot *)
-  fun absurdSelf m = negE (lift (gl_of m) (allE thm_not_in_self [#1 (dest_in (concl m))])) m
+  fun absurdSelf m = negE (lift (gl_of m) (allE (Mktd1Reader.theorem "thm_not_in_self") [#1 (dest_in (concl m))])) m
   (* a in b \/ (a = b \/ b in a) *)
   fun byCases th left equal right =
     let val g = gl_of th
@@ -504,7 +504,7 @@ local
   (* At the proper class ON both sides of the stage equation are V. *)
   val laws =
     let
-      val value = use (allE (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) thm_burali_forti_on_proper
+      val value = use (allE (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) (Mktd1Reader.theorem "thm_burali_forti_on_proper")
       val U = cup (family H on)
       val tv = DefGen.fresh_var ()
       val t = EVar tv

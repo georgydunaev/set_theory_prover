@@ -3,7 +3,7 @@
    mktd1/library/grothendieck_universe.ML derives tightness from them. *)
 use "mktd1/library/indexed_unions.ML";
 use "mktd1/library/stage_laws.ML";
-use "mktd1/library/universe_is_a_stage.ML";
+use "mktd1/theories/universe_is_a_stage.mktd1";
 use "mktd1/library/set_images.ML";
 local
   open GlobVar ThmWithPrf SeqKit SeqKit.Steps
@@ -78,7 +78,7 @@ local
         in andE2 (fwd (kappa_iff pred t) (subE (lift (gl_of member) contained) member)) end
       val stepBound = step x xk smaller
       val closed = subI carrier pred xi (bwd (kappa_iff pred x) (andI (in_set xk) stepBound))
-      val all = use (allE thm_3_71_transitive_class_induction [k,pred])
+      val all = use (allE (Mktd1Reader.theorem "thm_transitive_class_induction") [k,pred])
                     (andI trans closed)
       val mapDef = unf def_maps_into_cert [f,k,u]
       val (v,body) = dest_fora (rhsOf mapDef)
@@ -95,7 +95,7 @@ local
     val laws = fwd (unf def_v_stage_laws_cert [f]) (andE1 args)
     val powerful = andE1 (andE2 (andE2 args))
     val closed = andE2 (andE2 (andE2 args))
-    val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [u]) (andE1 (andE2 args))
+    val ordinal = use (allE (Mktd1Reader.theorem "lem_transitive_inter_ordinals_is_ordinal") [u]) (andE1 (andE2 args))
     val trans = andE1 (fwd (unf def_ordinal_class_cert [k]) ordinal)
     (* V(x) = U {P(V(b)) | b in x}: each P(V(b)) is in u, and u is closed under indexed unions *)
     fun step x member smaller = let
@@ -144,7 +144,7 @@ local
     val weak = andI (universe_elim_transitive u un) (andI (universe_elim_powerful u un) (andE2 cls))
     val stages = use (allE stageBound [f,u]) (andI stage weak)
     val ranks = use (allE rankBound [r,f,u]) (andI rank weak)
-    val direct = EqSubst.fold_with fold_maps_into thm_universe_eq_v_inter_on
+    val direct = Mktd1Reader.theorem "lem_universe_eq_stage"
     val result = use (allE direct [f,r,u])
                      (andI stage (andI rank (andI (andE1 cls) (andI stages ranks))))
   in allI vF (allI vR (allI vU (impI result))) end

@@ -146,7 +146,7 @@ local
   val xInV = use (allE thm_set_in_universal_class [x]) (hyp ctx (Set x))
   val small = fwd (allE (SizeLimIff (DefGen.fresh_lvar ())) [x]) xInV
   val forbidden = fwd (unf def_card_less_cert [card,CCard eSets]) small
-  val cardV = use (allE (allI vX equality) [eSets]) thm_v_is_proper_class
+  val cardV = use (allE (allI vX equality) [eSets]) (Mktd1Reader.theorem "thm_v_is_proper_class")
   val self = use (allE thm_subclass_implies_card_less_eq [on,on]) (subI on on vz (Ident Fau (In z on)))
   val ontoCard = rw (eqSym (hyp ctx same)) (EInject (HPLessEq (on,card))) (lift ctx self)
   val fromCardV = rw (eqSym (lift ctx cardV)) (EInject (HPLessEq (CCard eSets,card))) ontoCard

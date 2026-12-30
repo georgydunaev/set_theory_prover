@@ -1,0 +1,77 @@
+theory MKTD1A;
+use "mktd1/library/empty_set.ML";
+use "mktd1/library/class_of_ordinals.ML";
+use "mktd1/library/binary_intersection.ML";
+use "mktd1/library/ordinal_successor.ML";
+use "mktd1/library/limit_ordinals.ML";
+# U n ON is a nonempty limit ordinal for each class-universe U.
+section "Ordinals of a universe";
+
+lemma lem_transitive_inter_ordinals_is_ordinal : forall U. isTransClass(U) --> isOrdClass(U n+ ON)
+proof
+  take U; assume t : isTransClass(U);
+  have s : forall B. B in (U n+ ON) --> B c= (U n+ ON) proof
+    take B; assume m : B in (U n+ ON);
+    note p = fwd (lem_member_of_intersection [U, ON, B]) m;
+    note a = use (inst (fwd (unfold def_transitive_class [U]) t) [B]) (andE1 p);
+    note b = use (inst (fwd (unfold def_transitive_class [ON]) lem_ordinals_transitive) [B]) (andE2 p);
+    have i : forall z. z in B --> z in (U n+ ON) proof
+      take z; assume q : z in B;
+      show z in (U n+ ON) by bwd (lem_member_of_intersection [U, ON, z]) (andI (subE a q) (subE b q));
+    qed;
+    show B c= (U n+ ON) by subI i;
+  qed;
+  have o : forall B. B in (U n+ ON) --> isTransClass(B) proof
+    take B; assume m : B in (U n+ ON);
+    note p = use (lem_member_of_ordinals_is_ordinal [B]) (andE2 (fwd (lem_member_of_intersection [U, ON, B]) m));
+    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) p);
+  qed;
+  show isOrdClass(U n+ ON) by bwd (unfold def_ordinal_class [U n+ ON]) (andI (bwd (unfold def_transitive_class [U n+ ON]) s) o);
+qed;
+
+lemma lem_universe_contains_subclasses : forall U B X. U class-universe --> B in U --> X c= B --> X in U
+proof
+  take U B X; assume u : U class-universe; assume m : B in U;
+  note h = andE2 (andE1 (andE1 (fwd (unfold def_class_preuniverse [U]) (andE2 (fwd (unfold def_class_universe [U]) u)))));
+  show X c= B --> X in U by inst (use (inst (fwd (unfold def_hereditary_class [U]) h) [B]) m) [X];
+qed;
+
+lemma lem_universe_contains_empty_set : forall U. U class-universe --> EmptySet in U
+proof
+  take U; assume u : U class-universe;
+  show EmptySet in U by use (use (use (lem_universe_contains_subclasses [U, omega, EmptySet]) u) (andE1 (fwd (unfold def_class_universe [U]) u))) (thm_empty_set_is_subclass [omega]);
+qed;
+
+# a u {a} is a subclass of P(a) for an ordinal a.
+lemma lem_universe_contains_ordinal_successor : forall U a. U class-universe --> a in U --> isOrdClass(a) --> a u+ {a} in U
+proof
+  take U a; assume u : U class-universe; assume m : a in U; assume o : isOrdClass(a);
+  note p = andE1 (andE2 (andE1 (fwd (unfold def_class_preuniverse [U]) (andE2 (fwd (unfold def_class_universe [U]) u)))));
+  note q = use (inst (fwd (unfold def_powerful_class [U]) p) [a]) m;
+  show a u+ {a} in U by use (use (use (lem_universe_contains_subclasses [U, Power(a), a u+ {a}]) u) q) (use (thm_transitive_successor_sub_power [a]) (andE1 (fwd (unfold def_ordinal_class [a]) o)));
+qed;
+
+lemma thm_universe_inter_on_is_ordinal : forall U. U class-universe --> isOrdClass(U n+ ON)
+proof
+  take U; assume u : U class-universe;
+  show isOrdClass(U n+ ON) by use (lem_transitive_inter_ordinals_is_ordinal [U]) (andE1 (andE1 (andE1 (fwd (unfold def_class_preuniverse [U]) (andE2 (fwd (unfold def_class_universe [U]) u))))));
+qed;
+
+lemma thm_universe_inter_on_is_limit_ordinal : forall U. U class-universe --> isNonemptyLimitOrd(U n+ ON)
+proof
+  take U; assume u : U class-universe;
+  have s : forall B. B in (U n+ ON) --> B u+ {B} in (U n+ ON) proof
+    take B; assume m : B in (U n+ ON);
+    note p = fwd (lem_member_of_intersection [U, ON, B]) m;
+    note o = use (lem_member_of_ordinals_is_ordinal [B]) (andE2 p);
+    note q = use (use (use (lem_universe_contains_ordinal_successor [U, B]) u) (andE1 p)) o;
+    show B u+ {B} in (U n+ ON) by bwd (lem_member_of_intersection [U, ON, B u+ {B}]) (andI q (use (lem_set_ordinal_in_ordinals [B u+ {B}]) (andI (in_set q) (use (lem_successor_of_ordinal_is_ordinal [B]) o))));
+  qed;
+  have n : U n+ ON = EmptySet --> Bot proof
+    assume e : U n+ ON = EmptySet;
+    note z = use (lem_universe_contains_empty_set [U]) u;
+    note m = bwd (lem_member_of_intersection [U, ON, EmptySet]) (andI z (use (lem_set_ordinal_in_ordinals [EmptySet]) (andI (in_set z) lem_empty_set_is_ordinal)));
+    show Bot by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub1 e) m);
+  qed;
+  show isNonemptyLimitOrd(U n+ ON) by bwd (unfold def_nonempty_limit_ordinal_class [U n+ ON]) (andI (bwd (lem_limit_ordinal_expanded [U n+ ON]) (andI (use (thm_universe_inter_on_is_ordinal [U]) u) s)) (negI n));
+qed;

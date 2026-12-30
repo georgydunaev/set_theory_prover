@@ -278,6 +278,7 @@ struct
            "PairSetAx" => SOME (PairSetAx (f ()) (f ()))
          | "HeredityAx" => SOME (HeredityAx (f ()) (f ()))
          | "SizeLimIff" => SOME (SizeLimIff (f ()))
+         | "OmegaSetAx" => SOME (OmegaSetAx ())
          | "EpsIndAx" => SOME Thm.EpsIndAx_closed
          | "TarskiAx" => SOME (Thm.TarskiAx ())
          | _ => NONE

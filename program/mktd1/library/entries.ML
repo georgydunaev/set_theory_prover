@@ -3251,7 +3251,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof thm_3_58_v_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (axm_omega_is_set, axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with def_inductive_class."),
+  field_opt_comment = SOME ("Pedestal proof thm_universal_class_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (axm_omega_is_set, axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with def_inductive_class."),
   field_cmd         = Unit_id
 };
 
@@ -3360,7 +3360,7 @@ fun v_not_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_not_card_thm_entry_fm),
-  field_opt_comment = SOME "Pedestal proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in ON, whereas |K| c= ON for every class K.",
+  field_opt_comment = SOME "Pedestal proof term (thm_universal_class_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in ON, whereas |K| c= ON for every class K.",
   field_cmd         = Unit_id
 };
 
@@ -3771,8 +3771,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_empty_set",                  empty_set_def_entry),
   ("def_universal_class",            universal_class_def_entry),
   ("thm_set_in_universal_class", checked_class_law "Every set is a member of V" thm_set_in_universal_class),
-  ("thm_not_in_self", checked_class_law "No class is a member of itself" thm_not_in_self),
-  ("thm_v_is_proper_class", checked_class_law "V is a proper class" thm_v_is_proper_class),
+  ("thm_not_in_self", checked_class_law "No class is a member of itself" (Mktd1Reader.theorem "thm_not_in_self")),
+  ("thm_v_is_proper_class", checked_class_law "V is a proper class" (Mktd1Reader.theorem "thm_v_is_proper_class")),
   ("def_subclass",                  subclass_def_entry),
   ("thm_empty_set_is_subclass",        emptyset_is_subclass_thm_entry),
   ("thm_left_in_sound",               left_in_sound_thm_entry),
@@ -3788,7 +3788,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_class_of_ordinals",           on_def_entry),
   ("thm_ordinals_is_ordinal",         on_ord_thm_entry),
   ("thm_on_member_subclass", checked_class_law "A member of ON is a subclass of ON" thm_on_member_subclass),
-  ("thm_burali_forti_on_proper", checked_class_law "ON is a proper class (Burali-Forti)" thm_burali_forti_on_proper),
+  ("thm_burali_forti_on_proper", checked_class_law "ON is a proper class (Burali-Forti)" (Mktd1Reader.theorem "thm_burali_forti_on_proper")),
   ("def_unary_union",                unary_union_def_entry),
   ("def_unary_intersection",         unary_intersection_def_entry),
   ("def_big_domain",                 big_domain_def_entry),
