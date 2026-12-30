@@ -54,6 +54,16 @@ struct
     fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
       ForaR (Fm_EQuote (concl th_body)) v v TClass th_body
 
+    (* The names that a proof written with the pedestal rules themselves opens; proofs in natural deduction use SeqKit. *)
+    structure SequentSteps =
+    struct
+      val (lo_class, ctx1, close_forall_direct) = (lo_class, ctx1, close_forall_direct)
+      (* [phi] |- psi   ==>   |- forall v. phi --> psi *)
+      fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm = close_forall_direct v (ImplR th_in_ctx)
+      (* the inference  G |- A  ==>  G |- B  of a theorem  G |- A <-> B *)
+      fun def_to_elim (th_iff: Thm) : Thm -> Thm = impl_to_infer (iff_elim_right_I th_iff)
+    end
+
     fun close_foralls (vs: Variable list) (th: Thm) : Thm =
       List.foldr (fn (v, acc) => close_forall_direct v acc) th vs
 

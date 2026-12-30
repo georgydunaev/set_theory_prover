@@ -113,6 +113,7 @@ struct
        fn hs => tree [name_tree (#1 (hd hs))] (sy "code_const" [A.element (#1 (hd hs))]),
        K.binary (fn (h1, p1) => fn (h2, p2) => tree [p1, p2] (code_app (A.element h1) (A.element h2))),
        K.binder (fn h => fn (ha, p) => tree [name_tree h, p] (code_bind (A.element h) (A.element ha)))]
+    fun code_tree hc = allInE codes_are_trees hc                 (* |- c is a tree, from |- c is a code *)
     (* a proof of a coded formula, if its axioms are trees *)
     val proofs_are_trees =
       let val [hu, hv, ha] = List.map (fn v => assume (mem v trees)) [vu, vv, va]

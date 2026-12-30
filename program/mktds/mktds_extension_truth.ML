@@ -6,7 +6,7 @@ use "mktds/mktds_extension_points.ML";
 structure MKTDSExtensionTruth =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure K = MKTDSArithmeticBounds
     structure S = MKTDSArithmeticSearch
@@ -22,14 +22,8 @@ struct
     val (names, codes, terms, element, pa) = (A.names, V'.codes, A.terms, A.element, A.pa)
     val (variable, sub_, forall, equal, succ, plus, times) = (A.variable, A.substitution, A.forall, A.equal, A.succ, A.plus, A.times)
     val parameters = Fr.parameters
-    fun not_free x c = sy "NotFreeIn" [x, c]
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun cong f e = case concl e of Node (_, _, [s, _]) => move (fn u => eq (f s) (f u)) e (refl (f s)) | _ => raise MKTDS "cong"
-    val set_ = assume o set
     val set_of = A.member_set
     val (row, update, with_values) = (Model.row, Model.update, W.with_values)
-    fun members (th, k) = obtain th (fn (_, h) => k (andE1 h, andE2 h))
-    fun two_cases p yes no = orE2 (by [] (disj p (neg p))) (yes (assume p)) (no (assume (neg p)))
     fun turned no x y = notI (eq x y) (notE no (sym (assume (eq x y))))        (* from |- not y = x *)
     val opened_names = ["code_neg", "code_and", "code_or", F.bounded_all, F.bounded_ex] @ A.language
     val points = P.points
@@ -65,8 +59,8 @@ struct
       | is_name_code (Node ("empty_class", _, _)) = true | is_name_code _ = false
     val closed_over_plain = ref Fr.codes_over_are_codes             (* the theorem closed_are_plain, which needs over for its proof *)
     val over_lemmas = ref [] : (expr * thm) list ref
-    (* The variables r and r' stand for closed terms of PA, in formulas about the numbers of given trees. *)
-    val closed_variables = List.map (fn x => assume (mem (Var (V x)) MKTDSArithmeticEquations.closed_terms)) ["r", "r'"]
+    (* These variables stand for closed terms of PA, in formulas about the numbers of given trees. *)
+    val closed_variables = List.map (fn x => assume (mem (Var (V x)) MKTDSArithmeticEquations.closed_terms)) ["r", "r'", "r''"]
     val closed_variable = hd closed_variables
     fun closed_variable_for u = List.find (fn h => element h = u) closed_variables
     fun over hs u =

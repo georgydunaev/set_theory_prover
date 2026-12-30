@@ -19,8 +19,29 @@ local
   val operatorTag = num (tagOf "operator")
   val emptySetString = case emp of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the empty set"
   val pairString = case pr (emp,emp) of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of the pair"
-  fun operatorCode name ts = pr (operatorTag,pr (name,listOf ts))
 in
+  (* Definitions of codes: what the files on codes need to state them. *)
+  structure CodeDefinitions =
+  struct
+    fun operatorCode name ts = pr (operatorTag,pr (name,listOf ts))
+    fun symbolString t = case t of EInject (HC (CpSymbol (s,_,_))) => s | _ => err "the symbol of a class"
+    (* DerivesSteps -> _derives_steps *)
+    fun snake symbol = String.translate (fn c => if Char.isUpper c then "_" ^ str (Char.toLower c) else str c) symbol
+    fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
+    fun condition name symbol params bound body = PedestalDefinitions.new_pred_definition {
+      name = name, params = params, extra_bound = bound, lhs = relation symbol, rhs = body }
+    fun defineClass name symbol vs body = PedestalDefinitions.new_class_definition {
+      name = name, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
+    (* The definitions of one file: define takes the name from the symbol, defineAs a given one, and defined () is the list of
+       them for defineCodes (syntax_code_images.ML), the newest first. *)
+    fun table () =
+      let
+        val certs = ref ([] : (string * PedestalDefinitions.def_cert) list)
+        fun defineAs name symbol vs body =
+          let val cert = defineClass name symbol vs body in certs := (symbol,cert) :: !certs; cert end
+      in {defineAs = defineAs, define = fn symbol => defineAs ("def" ^ snake symbol) symbol, defined = fn () => !certs} end
+  end
+  val operatorCode = CodeDefinitions.operatorCode
   val emptySetCode = codeSymbol "EmptySetCode" []
   fun numeralCode n = codeSymbol "NumeralCode" [n]
   fun pairCode (s,t) = codeSymbol "PairCode" [s,t]
@@ -34,8 +55,7 @@ in
       EInject (HC (CpSymbol (s,_,_))) => if s = numeralString ^ Int.toString k then () else err ("the symbol of the numeral is " ^ s)
     | _ => err "the symbol of a numeral") (List.tabulate (lastTag + 1,fn k => k))
   local
-    fun define name symbol vs body = PedestalDefinitions.new_class_definition {
-      name = name, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
+    val define = CodeDefinitions.defineClass
   in
     val emptySetDef = define "def_empty_set_code" "EmptySetCode" [] (fn _ => operatorCode (nameTerm emptySetString) [])
     val numeralDef = define "def_numeral_code" "NumeralCode" [vn]
@@ -263,7 +283,7 @@ in
     fun inDomain m =
       let val (c,F) = dest_in (concl m) val (x,y) = pairParts c
           val rule = elem def_big_domain_cert [F] x
-      in bwd rule (andI (andE1 (partSets m)) (exI (#2 (conj (rhsOf rule))) y m)) end
+      in bwd rule (andI (andE1 (partSets m)) (exI (#2 (dest_and (rhsOf rule))) y m)) end
     val lem_single_valued_one_more = law3 "lem_single_valued_one_more" (vF,vari "k",vari "p") (fn F => fn k => fn p =>
       suppose [] (Set k) (fn setK => suppose (gl_of setK) (table F k) (fn h =>
         let
@@ -389,7 +409,7 @@ in
     fun hasTerm m =
       let val (c,t) = pairParts (subject m)
           val rule = elem def_big_domain_cert [codeTermPairs] c
-      in bwd rule (andI (andE1 (partSets m)) (exI (#2 (conj (rhsOf rule))) t m)) end
+      in bwd rule (andI (andE1 (partSets m)) (exI (#2 (dest_and (rhsOf rule))) t m)) end
     fun termOf m k = choose (andE2 (fwd (elem def_big_domain_cert [codeTermPairs] (subject m)) m)) k
     fun ruleAt i ts facts = apply codeTermClosure thm_code_term_pairs_closed codeTermPairs i ts facts
     val zero = Thm.PedestalDef (hd numeral_certs) []

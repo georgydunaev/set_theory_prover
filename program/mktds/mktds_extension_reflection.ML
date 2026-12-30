@@ -7,7 +7,7 @@ use "mktds/mktds_extension_substitution.ML";
 structure MKTDSExtensionReflection =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure Cert = MKTDSCertificates
     structure C = MKTDSTreeCodes
@@ -20,18 +20,12 @@ struct
     structure TP = MKTDSTreeProofs
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations
          MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionSubstitution
-    val element = A.element
-    val points = P.points
     val variable = A.variable
-    fun point_of v = assume (mem v points)
-    fun move f e th = let val z = fresh () in impE (replace z (f (Var z)) e) th end
-    fun members (th, k) = obtain th (fn (_, h) => cut (andE1 h) (k (andE1 h, andE2 h)))
-    fun right_side th = case concl th of Node (_, _, [_, q]) => q | _ => raise MKTDS "right_side"
-    fun not_free x c = sy "NotFreeIn" [x, c]
     val [n, q] = List.map V ["n", "q"]
     val vq = Var q
-    fun code_tree hc = allInE M.codes_are_trees hc
   in
+    (* |- c is a tree, from |- c is a code over the plain names *)
+    fun plain_tree hc = M.code_tree (R.plain_is_code hc)
     (* ---- given formulas and names ---- *)
     val [absent_const, absent_app, absent_own, absent_bind] =
       let val vs as [vx, vy, va, vb] = List.map (Var o V) ["x", "y", "a", "b"]
@@ -59,16 +53,17 @@ struct
     (* the variables of the formulas of the rules: names that code_step does not have free *)
     val rule_names = [F.x_, F.y_, F.z_, F.u_, F.w_, F.t_]
     val bound_name = F.n_
+    val seventh_name = F.q_                  (* one more variable, for formulas with n next to the six variables of a rule *)
     val T = code_truth (variable bound_name)
     val step_facts = List.map (fn x => Cert.step_absent x) rule_names
     val T_plain = R.over [] T
-    val T_tree = code_tree (R.plain_is_code T_plain)
+    val T_tree = plain_tree T_plain
     val T_point = tree_point T
     (* |- the judgement (s, us) is true in h, from the trees ts, |- us are trees and the fact *)
     fun truth ts (s, us) facts =
       move is_true (point_of_tree_term ts (J.says (s, us))) (allInE truths_are_true (J.state (s, us) (List.map (M.tree ts) us @ facts)))
     fun name_point x = right_side (point_of_tree_term [] x)
-    val names_ = rule_names @ [bound_name]
+    val names_ = rule_names @ [seventh_name, bound_name]
     val name_facts = List.concat (List.map (fn x => truth [] ("says_name", [x]) [F.name_of x] :: truth [] ("says_tree", [x]) [] ::
           List.mapPartial (fn y => if x = y then NONE else SOME (truth [] ("says_different", [x, y]) [F.apart x y])) names_) names_)
     val T_facts = truth [T_tree] ("says_tree", [T]) [] :: List.map (fn x => truth [T_tree] ("says_absent", [x, T]) [absent_in step_facts x T]) rule_names
@@ -92,7 +87,7 @@ struct
     (* ---- provable formulas ---- *)
     val theorem_is_provable =          (* all c in trees. if PA proves c, the point of c is provable in h *)
       let val hc = assume (mem vc M.trees) val h = assume (proves A.pa vc)
-          val th = members (impE (allInE TP.trees_have_tree_proofs hc) h, fn (hu, proof_) =>
+          val th = cut_members (impE (allInE TP.trees_have_tree_proofs hc) h, fn (hu, proof_) =>
                 let val u = element hu val j = ("says_proof", [u, vc])
                     val th = truth [hu, hc] j [proof_]
                 in provable_by (tree_point_in hu) th end)

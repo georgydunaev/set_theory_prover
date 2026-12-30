@@ -583,7 +583,7 @@ in
       let
         val z = pr (g,c)
         val rule = elem def_sequent_codes_cert [] z
-        val ex = #2 (conj (rhsOf rule))
+        val ex = #2 (dest_and (rhsOf rule))
         val (p,inner) = dest_ex ex
         val fact = andI h (eqRefl (gl_of h) z)
         val atG = case Truth_Expression_subst (lo g) Nat.zero p inner of SOME f => f | NONE => err "lem_sequent_code"

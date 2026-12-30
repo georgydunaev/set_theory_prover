@@ -126,7 +126,7 @@ in
       val gz = In z c :: g
       val mz = hyp gz (In z c)
       val sub = subI c U zv (bwd rule (andI (in_set mz)
-        (exI (#2 (conj (rhsOf rule))) c (andI (lift gz inC) mz))))
+        (exI (#2 (dest_and (rhsOf rule))) c (andI (lift gz inC) mz))))
       val small = leTrans (lift g (allE lem_class_injects_into_cardinality [P])) (leSub sub)
       val absurd = negE (use (allE thm_cantor_no_injection [U]) setU) small
     in bwd (properIff C) (negI absurd) end)

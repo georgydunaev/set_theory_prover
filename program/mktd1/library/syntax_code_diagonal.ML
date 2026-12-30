@@ -18,11 +18,7 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit SyntaxRelationKit SyntaxDerivationKit SyntaxRuleKit SyntaxQuantifierKit
        SyntaxAxiomKit SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxImageKit SyntaxSortKit SyntaxStepShapeKit
        SyntaxRelationCodeKit
-  val registered = ref ([] : (string * PedestalDefinitions.def_cert) list)
-  fun define symbol vs body =
-    let val cert = PedestalDefinitions.new_class_definition {
-          name = "def" ^ snake symbol, params = vs, extra_bound = [], lhs = codeSymbol symbol, rhs = fn ts => fn _ => body ts }
-    in registered := (symbol,cert) :: !registered; cert end
+  val {define, defined, ...} = CodeDefinitions.table ()
   val vy = vari "y"
 in
   fun diagonalPairs y = codeSymbol "DiagonalPairs" [y]
@@ -67,7 +63,7 @@ in
   val diagonalSteps = map (fn (step,symbol) => (step,(codeSymbol symbol [],define symbol [] (fn _ =>
       closed codes (diagonalLetters step) (diagonalRule codes codesOfDiagonals step (map letterCode (diagonalLetters step)))))))
     [(DiagonalStep,"DiagonalStepCode"),(SecondPartStep,"SecondPartStepCode"),(SameSecondPartStep,"SameSecondPartStepCode")]
-  val () = defineCodes (("SethoodCode",def_sethood_code_cert) :: ("SethoodName",def_sethood_name_cert) :: !registered)
+  val () = defineCodes (("SethoodCode",def_sethood_code_cert) :: ("SethoodName",def_sethood_name_cert) :: defined ())
   val () = uniform [("DiagonalPairsCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Term)),("SethoodCode",([SyntaxCodeKit.Term],SyntaxCodeKit.Formula))]
 
   (* ---- the premises ---- *)
@@ -111,8 +107,8 @@ in
         let
           val z = pr (c,d) val rule = elem def_diagonal_pairs_cert [y] z
           fun at' t f = let val (v,g) = dest_ex f in case Truth_Expression_subst (lo t) Nat.zero v g of SOME g => g | NONE => err "thm_diagonal_pair" end
-          val all = #2 (conj (rhsOf rule)) val inC = at' c all val inD = at' d inC
-          val (_,exT) = conj inD
+          val all = #2 (dest_and (rhsOf rule)) val inC = at' c all val inD = at' d inC
+          val (_,exT) = dest_and inD
         in bwd rule (andI (in_set (andE2 h)) (exI all c (exI inC d (andI (eqRefl (gl_of h) z) (exI exT t h))))) end)
     | _ => err "thm_diagonal_pair")
   (* k (t is a code term of c, d is the result with t), from  m : (c,d) in DiagonalPairs(y) *)
@@ -420,7 +416,7 @@ in
                   val iff = unf def_fresh_instance_cert [x,x,body,body]
                   val here = termInstanceOf xN vxT (imaged (x,var x) vX body)
                   val free = binderNotFree ("forall",def_universal_code_cert) x xN (sort body) (orI1 (In body (notFreeCodes x)) (eqRefl gl x))
-                  val parts = #2 (conj (rhsOf iff)) val (wanted,_) = conj parts
+                  val parts = #2 (dest_and (rhsOf iff)) val (wanted,_) = dest_and parts
                   val here = if concl here = wanted then here else rw (up (unf def_variable_code_cert [x])) wanted here
                 in bwd iff (joinAnd [xN,here,free]) end
               (* x is not free in A: its other parts are closed, and the variable of its quantifier is y *)

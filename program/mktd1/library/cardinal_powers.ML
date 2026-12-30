@@ -123,7 +123,7 @@ in
               val member = rw eq (In (pr (a,b)) f) (at m info)
               val domRule = elem def_big_domain_cert [f] a
               val inX = rw (at (andE1 (andE2 h)) info) (In a X)
-                (bwd domRule (andI (andE1 info) (exI (#2 (conj (rhsOf domRule))) b member)))
+                (bwd domRule (andI (andE1 info) (exI (#2 (dest_and (rhsOf domRule))) b member)))
               val first = firstFrom eq
               val values = rw (eqSym first) (Eq (app f (CPr1 p)) (app g (CPr1 p))) (atMember same inX)
             in fwd (use (allE (at agreement info) [p]) values) (at m info) end))

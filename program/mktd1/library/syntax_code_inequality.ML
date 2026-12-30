@@ -15,9 +15,7 @@ local
   open GlobVar ThmWithPrf SeqKit DunaevPairRules CardinalKit SyntaxCodeKit LeastClassKit SyntaxRelationKit SyntaxRuleKit SyntaxQuantifierKit SyntaxAxiomKit
        SyntaxNameKit SyntaxSchemaKit SyntaxCodeTermKit SyntaxProvabilityKit SyntaxSortKit
   val (vc,vd,vs,vt,vR) = (vari "c",vari "d",vari "s",vari "t",vari "R")
-  fun relation name args = EInject (HP (TpSymbol (name,false,map lo args)))
-  fun condition name symbol params bound body = PedestalDefinitions.new_pred_definition {
-    name = name, params = params, extra_bound = bound, lhs = relation symbol, rhs = body }
+  open CodeDefinitions
 in
   val bitLists = classConstant "BitLists"
   val bitListRules : rule list =

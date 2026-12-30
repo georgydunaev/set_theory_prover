@@ -12,7 +12,6 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs
     fun names n = List.take (F.places, n)
     fun v i = A.variable (List.nth (F.places, i))
-    fun number f us = sy ("number_" ^ f) us
     val w' = V "w'"
   in
     fun quotes_ q n = judgement ("says_quotation", [q, n])

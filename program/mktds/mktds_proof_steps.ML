@@ -26,8 +26,9 @@ struct
       fun inr u = mem u vr
       (* the members of p1 and (p2 and ... pn) *)
       fun conjuncts p = case p of Node ("And", _, [p, q]) => p :: conjuncts q | _ => [p]
-      (* t of s = t, also q of p --> q and of p <-> q *)
+      (* t and s of s = t, also q and p of p --> q and of p <-> q *)
       fun right_side th = case concl th of Node (_, _, [_, t]) => t | _ => raise MKTDS "right_side"
+      fun left_side th = case concl th of Node (_, _, [s, _]) => s | _ => raise MKTDS "left_side"
       fun set_name th = case concl th of Node (_, _, [u]) => u | _ => raise MKTDS "set_name"         (* u of |- isSet u *)
     end
 

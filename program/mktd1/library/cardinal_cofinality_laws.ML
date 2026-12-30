@@ -102,7 +102,7 @@ in
                in eqTrans (value (iIn my)) (eqTrans (ifYes yes (back z) (j z)) (iCancel (andE1 f) my (andE2 f))) end
              val K = candidates a
              val rule = kappa_iff K c
-             val wanted = #2 (conj (#2 (conj (rhsOf rule))))
+             val wanted = #2 (dest_and (#2 (dest_and (rhsOf rule))))
              val x = EVar (DefGen.fresh_var ())
              val xv = case x of EVar v => v | _ => badLaw ()
              val mx = hyp (In x a :: g2) (In x a)

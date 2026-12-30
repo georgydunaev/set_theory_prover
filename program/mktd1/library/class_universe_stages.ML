@@ -45,7 +45,7 @@ local
           fun valueIn m =
             let val (i,_) = dest_in (concl m)
                 val rule = elem def_relational_image_cert [f,d] (app f i)
-                val ex = #2 (conj (rhsOf rule))
+                val ex = #2 (dest_and (rhsOf rule))
                 val image = bwd rule (andI (valueIsSet f cf (into domSub m))
                               (exI ex i (andI m (eqRefl (gl_of m) (app f i)))))
             in into imageSub image end
@@ -162,7 +162,7 @@ local
                     val fact = newAt jd
                     val setT = in_set (andE1 fact)
                     val rule = kappa_iff T (element j)
-                    val ex = #2 (conj (rhsOf rule))
+                    val ex = #2 (dest_and (rhsOf rule))
                     val member = bwd rule (andI (in_set (elementIn jd))
                                    (exI ex j (andI jd (eqRefl gj (element j)))))
                     val only = generalize wv (fn x =>
@@ -180,7 +180,7 @@ local
                           in eqSym (transport (fn k => Eq (t k) x) (andE1 parts) setI (andE2 parts)) end)
                       in impI (impI eq) end)
                     val valueRule = kappa_iff (values j) (t j)
-                    val exValue = #2 (conj (rhsOf valueRule))
+                    val exValue = #2 (dest_and (rhsOf valueRule))
                     val old = bwd valueRule (andI setT (exI exValue T
                                 (andI (lift gj graphIn) (andI inValue (andI member only)))))
                   in negE (andE2 fact) old end))

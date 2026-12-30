@@ -207,6 +207,8 @@ use "mktds/mktds_proof_codes.ML";
   a structure of a library that is not used.
 - A new library also gets a line in the file that loads all of them (`mktds_all.ML`, `mktd1/library/foundations.ML`), after those that it uses; one of MKTDS also a row in `ROLES` of
   `tools/program_inventory.py`.
+- A proof step that a second library needs is moved to a shared structure, not copied. MKTDS: `MKTDSSteps`, `MKTDSArithmeticEquations.Numbers`, `MKTDSExtensionTuples.Words`.
+  MKTD1A: `SeqKit.Steps` (its first part in `SeqKitBase`), `DefGen.SequentSteps`, `CodeDefinitions` in `syntax_code_terms.ML`.
 - Split a library that takes more than about ten seconds, or that others use only in part: each change then reaches less.
 - A `.mktd1` file names its libraries after `theory MKTD1A;`. The files that use it are checked again only if one of its
   statements or definitions has changed, not for a new proof.

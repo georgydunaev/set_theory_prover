@@ -23,18 +23,13 @@ local
   open GlobVar
   open ThmWithPrf
   open SeqKit
+  open SeqKit.Steps
   open TypeFormerModels
   open DunaevPairRules
   exception MTypeCoinductionError of string
   fun err s = raise MTypeCoinductionError s
   fun kap v body = EInject (HC (CpKappa (ClassBound v body)))
   fun app (f, x) = EInject (CHValOf (f, x))
-  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
-  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "dest_and"
-  fun substv w v phi =
-    case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
-        SOME h => h
-      | NONE => err "substv"
   fun fresh () = DefGen.fresh_var ()
   fun root t = app (t, emp)
   fun mType B = mSymbol "MType" [B]

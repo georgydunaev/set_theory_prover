@@ -17,8 +17,6 @@ local
   fun sng t = EInject (CHSingleton t)
   fun up (a, b) = EInject (CHUPair (a, b))
   fun bu (a, b) = EInject (CHBinUnion (a, b))
-  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "numerals: dest_iff"
-  fun dest_and f = case f of EInject (HP (TpConj [a, b])) => (a, b) | _ => err "numerals: dest_and"
   fun eqTrans th1 th2 =
     let val (a, b) = dest_eq (concl th1) val (_, c) = dest_eq (concl th2)
     in use (allE thm_eq_trans [a, b, c]) (andI th1 th2) end
