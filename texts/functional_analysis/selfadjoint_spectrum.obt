@@ -367,7 +367,7 @@ Schema shift_no_perp (T : Operator E) (t : SelfAdjoint E T) (s : Complex) (n : i
 # The relation "z is the value of A at x".
 # Example: for A x = 2 x, GraphOf relates x = 3 to z = 6.
 abbrevTerm GraphOf (A : Operator E) : Relation E := (fn (x z : Vec) => A x = z) ;
-Schema graph_linear (A : Operator E) (l : IsLinearOperator E A) : IsLinearRelation E (GraphOf E A) :=
+Schema operator_graph_linear (A : Operator E) (l : IsLinearOperator E A) : IsLinearRelation E (GraphOf E A) :=
   (both (KeepsDifferences E (GraphOf E A))
     (Both (GraphKeepsMultiples E (GraphOf E A)) (HasValues E (GraphOf E A)))
     (fn (x x' z z' : Vec) (a : ((GraphOf E A) x) z) (b : ((GraphOf E A) x') z') =>
@@ -415,14 +415,14 @@ Schema graph_inverse (A : Operator E) (l : IsLinearOperator E A) (m : Real) (k :
     (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m)))
     (both (Forall (y : Vec) -> A (S y) = y) (Forall (x : Vec) -> S (A x) = x) r
       (fn (x : Vec) =>
-        (value_injective E (GraphOf E A) (graph_linear E A l) m (graph_large E A m k) (S (A x)) x (A x)
+        (value_injective E (GraphOf E A) (operator_graph_linear E A l) m (graph_large E A m k) (S (A x)) x (A x)
           (r (A x))
           (refl (A x)))))
     (both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m))
       (inverse_operator_linear E A l S
         (both (Forall (y : Vec) -> A (S y) = y) (Forall (x : Vec) -> S (A x) = x) r
           (fn (x : Vec) =>
-            (value_injective E (GraphOf E A) (graph_linear E A l) m (graph_large E A m k) (S (A x)) x (A x)
+            (value_injective E (GraphOf E A) (operator_graph_linear E A l) m (graph_large E A m k) (S (A x)) x (A x)
               (r (A x))
               (refl (A x))))))
       (right_inverse_bounded E A m k S r))) ;
@@ -440,7 +440,7 @@ Schema lower_bound_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A :
     (S. r. exists_intro (S. LinearInverse E A (finv Reals m) S) S (graph_inverse E A l m k S r))
     ((uc (fn (y x : Vec) => A x = y))
       (fn (y : Vec) =>
-        (relation_solution em E h (GraphOf E A) (graph_linear E A l) c m (graph_bounded E A c b)
+        (relation_solution em E h (GraphOf E A) (operator_graph_linear E A l) c m (graph_bounded E A c b)
           (graph_large E A m k)
           (graph_no_perp E A o)
           y)))) ;

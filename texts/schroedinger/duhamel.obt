@@ -137,7 +137,7 @@ Schema duhamel_primitive (x : Vec E) (a : AgreesAlong K E (splitStep K E P (firs
                     (meeting_growth K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' (meetingCurve K E P T t x) (q - p) ((q - p) * (half * e)) p q ((q - p) \Scaling_E ((duhamelCurve K E P V T t x) p))
                       (meeting_step K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' t p q (half * e) p0 pq qt x
                         ((snd i) (q - p) (fsub_nonneg K p q pq) (steps_small K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' r p q d d1 (fst (snd m)) k l) p p0 (fle_trans K p t b (fle_trans K p q t pq qt) tb))))
-                    (near_times K E (q - p) (fsub_nonneg K p q pq) (half * e) ((duhamelCurve K E P V T t x) p) ((duhamelCurve K E P V T t x) r)
+                    (near_scaled_number K E (q - p) (fsub_nonneg K p q pq) (half * e) ((duhamelCurve K E P V T t x) p) ((duhamelCurve K E P V T t x) r)
                       ((snd j) p p0 (fle_trans K p q t pq qt) (flt_le_trans K (|p - r|) d d2 k (snd (snd m)))))))))))
           (smaller_above K (half * d1) d2 0 (fmul_pos K half d1 (fhalf_pos K) (fst i)) (fst j))))
         ((duhamel_curve_continuous K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' x t tb) r r0 rt (half * e) (fmul_pos K half e (fhalf_pos K) e0))))
