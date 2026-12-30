@@ -6,8 +6,6 @@ use "naturals.obt";
 
 # r divided by k + 1 gives the quotient a and the remainder u: r = u + a (k + 1), and u + j = k says that u is at most k. The divisor is written k + 1,
 # so it is not 0.
-# Example: 7 divided by 3: r = 7, k = 2, a = 2, u = 1 and j = 1.
-# Counterexample: r = 7, k = 2, a = 1 and u = 4, as no j has 4 + j = 2.
 abbrevFm Division (r : Nat) (k : Nat) (a : Nat) (u : Nat) (j : Nat) :=
   (Both (Id Nat r (plus u (times a (succ k)))) (Id Nat (plus u j) k)) ;
 
@@ -16,7 +14,6 @@ abbrevFm Division (r : Nat) (k : Nat) (a : Nat) (u : Nat) (j : Nat) :=
 abbrevType Divided (r : Nat) (k : Nat) := (Sigma (a : Nat) * (Sigma (u : Nat) * (Sigma (j : Nat) * (Division r k a u j)))) ;
 
 # The quotient a, the remainder u and the number j with the proof d that they are right, as one element of Divided(r, k).
-# Example: r = 7, k = 2, a = 2, u = 1 and j = 1.
 abbrevTerm divided (r : Nat) (k : Nat) (a : Nat) (u : Nat) (j : Nat) (d : (Division r k a u j)) : (Divided r k) :=
   (pair (a. (Sigma (u : Nat) * (Sigma (j : Nat) * (Division r k a u j)))) a
     (pair (u. (Sigma (j : Nat) * (Division r k a u j))) u (pair (j. (Division r k a u j)) j d))) ;

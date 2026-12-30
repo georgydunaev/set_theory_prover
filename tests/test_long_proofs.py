@@ -10,7 +10,7 @@ sys.path.insert(0, REPO)
 from tools import long_proofs  # noqa: E402
 
 TEXTS = {
-    "obt": "# a comment\nSchema one (x : A) : (B x) :=\n  (f x) ;\nabbrevFm C := D ;\nThm two : B := g ;\n",
+    "obt": "# a comment\nSchema one (x : A) : (B x) :=\n  (f x) ;\nabbrevFm C := D ;\nExample two of C : B := g ;\n",
     "mktd3": "term theorem one : A\n  := (f x);\nabbrevTerm c := d;\nterm theorem two : B := g;\n",
     "qed": "lemma one : A\nproof\n  f x (\nqed;\ndefinition d : B;\ntheorem two : B\nproof\n  g\nqed;\n",
     "steps": "lemma one (x) |- A\n  by f\ndef D(x) := x\nlemma two |- B\n  g\n",

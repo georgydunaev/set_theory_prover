@@ -272,7 +272,6 @@ abbrevFm Separates (x y : pt T) (U V : Sets (pt T)) :=
 
 # The points x and y of the space T have disjoint open sets around them.
 # Example: any two different real numbers.
-# Counterexample: a point x is not separated from itself.
 abbrevFm Separated (x y : pt T) := (Exists (U V : Sets (pt T)) * Separates T x y U V) ;
 
 # Any two different points of the space T have disjoint open sets around them.

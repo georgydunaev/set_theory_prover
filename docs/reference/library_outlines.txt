@@ -15,6 +15,7 @@ common/logic | Negation, conjunction, disjunction
 common/equality | Equality
 common/classical | Principles beyond the core, as premises
 common/choice_on_set | Unique choice on a set
+common/logic_examples | Examples for negation, conjunction and disjunction
 # Algebra
 common/abelian_group_laws | Laws of an abelian group
 common/abelian_group | Abelian groups
@@ -23,6 +24,7 @@ common/commutative_ring | Commutative rings
 common/ring_abbreviations | Differences and squares in a ring
 common/ordered_field_laws | Laws of an ordered field
 common/ordered_field | Ordered fields
+common/order_examples | Examples for the laws of an order
 common/positive_cone | An order from the elements that are not negative
 common/complete_ordered_field_laws | Suprema and the law of completeness
 common/complete_ordered_field | Complete ordered fields
@@ -31,15 +33,18 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/natural_successor | The successor of a natural number
+common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
 numbers/integers | The ring of the integers
+numbers/integer_examples | Examples for sums, products and differences
 numbers/integer_order | The order of the integers
 numbers/fractions | Fractions over a ring
 numbers/fraction_codes | A list of natural numbers for each fraction below one
+numbers/division_examples | Examples for division with remainder and for the codes of fractions
 numbers/rational_codes | One element for each rational number
 numbers/rationals | The ring of the rational numbers
 numbers/rational_field | The ordered field of the rational numbers
@@ -54,6 +59,7 @@ numbers/cut_inverse | The inverse of a cut
 numbers/cuts_of_elements | The cuts of the elements of the field
 numbers/positive_numbers | Numbers that are not negative, as a structure
 numbers/differences | The ring of the differences of positive numbers
+numbers/number_law_examples | Examples for the laws of relations and of positive numbers
 numbers/difference_field | The ordered field of the differences
 numbers/nonneg_suprema | Completeness from the suprema of positive elements
 numbers/difference_embedding | The positive numbers among their differences
@@ -69,9 +75,11 @@ topology/subspace | Subspaces
 topology/product | Products and powers
 topology/countable | Countable sets and countable bases
 topology/limit | Limits
+topology/set_examples | Examples for sets, spaces and maps
 topology/order_topology | The topology of an ordered field
 topology/field_arithmetic | Continuity of sums and products
 topology/countable_basis | Countable bases of products and subspaces
+topology/walk_examples | Examples for the walk through all pairs
 topology/dense_basis | A countable basis from a dense set
 numbers/countable_numbers | The rational numbers are countable
 numbers/real_basis | A countable basis of the real numbers
@@ -206,6 +214,7 @@ functional_analysis/resolvent | The algebra of resolvents
 functional_analysis/normal | Unitary and normal operators
 functional_analysis/polarisation | The polarisation identity
 functional_analysis/complement | Orthogonal complements and sums
+functional_analysis/subset_and_map_examples | Examples for subsets and maps
 functional_analysis/projection | The algebra of orthogonal projections
 functional_analysis/riesz | The algebra of the representation theorem
 # Real and complex scalars
@@ -271,8 +280,10 @@ functional_analysis/uniform_boundedness | The principle of uniform boundedness
 functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
 functional_analysis/dense_convergence | Convergence from a dense set
 functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
+functional_analysis/operator_examples | Examples for operators
 functional_analysis/geometric_tails | Sequences with small steps
 functional_analysis/baire | The category theorem of Baire
+functional_analysis/metric_examples | Examples for sequences and distances
 functional_analysis/g_delta | Countable intersections of open sets in a complete metric space
 functional_analysis/resolvent_series | The resolvent as a power series
 functional_analysis/open_mapping | The open mapping theorem
@@ -295,6 +306,12 @@ functional_analysis/minkowski | The Minkowski functional of a convex set
 functional_analysis/vector_topology | Topological vector spaces with a convex base
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
+functional_analysis/nets | Nets and continuity
+functional_analysis/dual_pairs | Dual pairs of vector spaces
+functional_analysis/countable_seminorms | The distance of countably many seminorms
+functional_analysis/metrizable_space | Metrizable locally convex spaces
+functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
+functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator
@@ -452,6 +469,8 @@ differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
 differential_geometry/arc_length | The arc length as a parameter
 differential_geometry/even_time | A time in which the speed is constant
 differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
+differential_geometry/taylor_second | Taylor's formula of the second order
+differential_geometry/normal_metric | The metric in normal coordinates
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

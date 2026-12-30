@@ -4,8 +4,6 @@
 use "../../program/mktd3/theories/mktd3_types.obt";
 
 # Not(A) says that the proposition A is false: from a proof of A follows a proof of False, the proposition without a proof.
-# Example: Not(1 = 0) for natural numbers.
-# Counterexample: Not(1 = 1), as 1 = 1 has a proof.
 abbrevFm Not (A : prop) := (Forall (h : A) -> False) ;
 
 Section (A : prop) (B : prop) ;
@@ -29,7 +27,6 @@ abbrevPrf both_right (p : Both A B) : B := snd p ;
 
 # Or(A, B) says that at least one of the propositions A and B is true: whatever follows from A and also from B is true.
 # Example: x <= y or y <= x, for real numbers; both hold if x = y.
-# Counterexample: 1 = 0 or 2 = 0, as both are false.
 abbrevFm Or := (Forall (C : prop) (l : (Forall (a : A) -> C)) (r : (Forall (b : B) -> C)) -> C) ;
 
 # The proof of "A or B" from a proof a of A.

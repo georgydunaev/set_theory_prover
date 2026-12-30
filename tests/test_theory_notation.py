@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Local notation in theory files: tools/theory_notation.py writes it out, and the type checker reads the result."""
 import os
+import pathlib
 import sys
 import tempfile
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-from tools import theory_files, theory_notation, view_obt  # noqa: E402
+from tools import definition_examples, theory_files, theory_notation, view_obt  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
 FIELD = os.path.join(REPO, "texts", "common", "ordered_field.obt")
@@ -144,6 +145,44 @@ class TestTheoryNotation(unittest.TestCase):
         self.gives("Type Nat Formation Nat : type ; Introduction 1 : Nat ; End ;\n" + SIGNS +
                    "Section (M : Mon) ; open signs M ; Thm a : (P 1) := t ; End ;",
                    "Type Nat Formation Nat : type ; Introduction 1 : Nat ; End ;\nSchema a (M : Mon) : (P (one M)) := t ;")
+
+    def test_examples(self):
+        """Example and Counterexample are theorems about one definition: decision mktd3/examples."""
+        head = "abbrevFm D (x : A) := (P x) ;\n"
+        self.gives(head + "Example e of D : (D 0) := p ;", head + "Thm e : (D 0) := p ;")
+        self.gives(head + "Example e of D (x : A) : (D x) := y where y := (p x) ;", head + "Schema e (x : A) : (D x) := (p x) ;")
+        self.gives(head + "Section (K : type) ; let F := (D 0) ; Counterexample e of D : (All (h : F) -> False) := p ; End ;",
+                   head + "Schema e (K : type) : (All (h : (D 0)) -> False) := p ;")
+        for denied in ("(Not (D 0))", "(Implies (D 0) False)", "(Ex (x : A) -> (Both B (Not (D x))))"):
+            self.gives(head + f"Counterexample e of D : {denied} := p ;", head + f"Thm e : {denied} := p ;")
+        for denied in ("(D 0)", "(Both (D 0) (Not B))", "(All (h : B) -> (D h))", "(All (h : (D 0)) -> B)"):
+            self.refuses(head + f"Counterexample e of D : {denied} := p ;", "does not say")
+        self.refuses(head + "Example e of D : (P 0) := p ;", "does not mention D")
+        self.refuses(head + "Example e of D (D : A) : (P D) := p ;", "D is a parameter here")
+        self.refuses(head + "Example e of C : (C 0) := p ;", "declares this name")
+        self.refuses(head + "Example e : (D 0) := p ;", "expected of")
+        self.refuses(head + "Example e of D := p ;", "expected :")
+        self.assertIn("e", theory_notation.declared_symbols("Example e of D : (D 0) := p ;"))
+        kept = "Schema a (Example : A) : (B Example) := (f Example) ;\n"
+        self.assertEqual(written(kept), kept)
+
+    def test_every_example_is_of_a_definition(self):
+        everything = [str(p) for p in sorted(pathlib.Path(REPO, "texts").rglob("*.obt"))]
+        found, wrong = definition_examples.survey(everything, everything)
+        self.assertEqual(wrong, [])
+        rows = {name: (checked, prose) for name, _, checked, prose in found[os.path.join(REPO, "texts", "common", "nat_addition.obt")]}
+        self.assertEqual(rows["nadd"], ([("Example", "two_and_three")], False))
+
+    def test_an_example_of_a_theorem_is_found(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(os.path.realpath(folder), "t.obt")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("# Example: one\nabbrevTerm d : A := b ;\nabbrevTerm c : A := d ;\nThm t : A := b ;\n"
+                        "Example e of c : (P c) := p ;\nExample g of t : (P t) := p ;\n")
+            found, wrong = definition_examples.survey([path], [path])
+        self.assertEqual(found[path], [("d", 2, [], True), ("c", 3, [("Example", "e")], False)])
+        self.assertEqual(len(wrong), 1)
+        self.assertIn("g of t", wrong[0])
 
     def test_declared_symbols(self):
         self.assertEqual(theory_notation.declared_symbols(
