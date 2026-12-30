@@ -97,6 +97,15 @@ RECHECK.update({("BASE", n): "tools/check_base_in_rocq.py: there an instance is 
 # The library uses every term former but the sort of sets.
 RECHECK_MKTD3 = "tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library"
 
+# MKTD1A: a checker written as a theory file checks the library again, all theorems but the three about codes of formulas
+# (program/obt/checkers/mktd1a_checker.obt.dev.md). The rules that its proofs use; the checker has other rules, and the proofs are translated.
+for n in ("MP A3 A4 A8 A9 A11 A12 A13 BinderDef ComprElimAx ComprIntroAx ConjL ConjR Cut DisjL DisjR EpsChoiceAx EpsClassAx EpsIndAx EqElemAx ExisL ExisR "
+          "ForaL ForaR HeredityAx Ident IfDef IffBwd IffFwd IffIntro ImplR InCtx NegL NegR OmegaSetAx PairSetAx PedestalDef PowSetAx SigmaAx "
+          "SizeLimElimAx SizeLimIntroAx TarskiAx Thm Weak ZetaAx").split():
+    before = RECHECK.get(("MKTD1A", n))
+    RECHECK["MKTD1A", n] = (before + "; " if before else "") + \
+        "tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library"
+
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
     ("MKTD3", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
