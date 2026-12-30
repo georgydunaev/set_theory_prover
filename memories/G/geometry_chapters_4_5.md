@@ -18,6 +18,7 @@ here may stand in a file beside the one given.
 | Examples 4.3.4, 4.3.5 (2) and (3) | `geodesic_submanifolds.obt` |
 | 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
 | 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |
+| Examples 4.4.21, 4.5.7 | `model_isometries.obt`, with 3 x 3 matrices as linear maps (`matrixMap`) |
 | 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
 | 5.1.1, 5.1.3, 5.1.16 | `curve_length.obt` |
 | 5.1.6 | `gauss_lemma.obt` |
