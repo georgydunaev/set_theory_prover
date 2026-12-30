@@ -92,6 +92,14 @@ struct
           cut_members (some_, fn (hy, both) => notE (impE (allInE none hy) (with_most (andE1 both) (fn (hk, e) =>
             most_intro (X.next (element hy), X.next (element ht)) hk (X.combine [hy, hk, ht] [(X.one_, e)] (X.sum (X.next (element hy)) (element hk), X.next (element ht)))))) (andE2 both))) | _ => wrong)
 
+    val least_is_unique = by_values 3 (oimp (least_is xw xt) (oimp (least_is xw xu) (equal xt xu))) (fn ([_, ht, hu], [h, h']) => (fn q =>
+          let val (t, u) = (element ht, element hu) val goal = eq t u
+              (* for k < m: k is a proof, and nothing below m is one *)
+              fun smaller (hk, h) other k_less =
+                let val no = impE (allInE (andE2 other) hk) k_less
+                in raa goal (notE no (renamed_to (case concl no of Node (_, _, [p]) => p | _ => wrong ()) (andE1 h))) end
+          in renamed_to q (by_three (ht, hu) (smaller (ht, h) h') (fn e => e) (smaller (hu, h') h)) end) | _ => wrong)
+
     (* ---- the bound ---- *)
     val [_, r', s] = List.map element R.closed_variables
     val [_, r'_term, s_term] = R.closed_variables
