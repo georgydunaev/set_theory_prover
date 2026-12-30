@@ -1,7 +1,7 @@
 # mktd1_reader.ML: the .mktd1 files (PLAN 12)
 
 The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-20, #8480,
-`docs/want/plans/PLAN_12_MKTD1A_SOURCE.md`). The files are listed with their sizes in
+`docs/want/plans/archive/PLAN_12_MKTD1A_SOURCE.md`). The files are listed with their sizes in
 `docs/generated/MKTD1A_SOURCE_SIZES.txt` (`tools/mktd1_source_sizes.py`).
 
 ## Invariants
