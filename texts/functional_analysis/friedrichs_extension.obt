@@ -195,7 +195,6 @@ Schema raised_at_least (G : Relation E) (m r c : Real) (e : m +_R r =_R c) (b : 
   (fn (x w : Vec) (g : (RaisedBy E G r) x w) => bound_raised Reals m r c (sqnorm x +_R sqnorm x) (Cross E x w) e (transport Real (z. m *_R (sqnorm x +_R sqnorm x) <=_R z) (Cross E x (w - complex r \Scaling x)) (Cross E x w -_R r *_R (sqnorm x +_R sqnorm x))
     (eq_trans Real (Cross E x (w - complex r \Scaling x)) (Cross E x w -_R Cross E x (complex r \Scaling x)) (Cross E x w -_R r *_R (sqnorm x +_R sqnorm x)) (cross_right_difference E x w (complex r \Scaling x)) (eq_map Real Real (z. Cross E x w -_R z) (Cross E x (complex r \Scaling x)) (r *_R (sqnorm x +_R sqnorm x)) (cross_with_real_multiple E r x)))
     (b x (w - complex r \Scaling x) g))) ;
-Schema multiples_swapped (c a : Complex) (x : Vec) : c \Scaling (a \Scaling x) = a \Scaling (c \Scaling x) := (eq_trans Vec (c \Scaling (a \Scaling x)) ((c *_C a) \Scaling x) (a \Scaling (c \Scaling x)) (scale_product E c a x) (eq_trans Vec ((c *_C a) \Scaling x) ((a *_C c) \Scaling x) (a \Scaling (c \Scaling x)) (eq_map Complex Vec (z. z \Scaling x) (c *_C a) (a *_C c) (rmul_comm (cf_ring (field_of E)) c a)) (eq_sym Vec (a \Scaling (c \Scaling x)) ((a *_C c) \Scaling x) (scale_product E a c x)))) ;
 Schema raised_subspace (G : Relation E) (l : IsGraphSubspace E G) (r : Real) : IsGraphSubspace E (RaisedBy E G r) :=
   proof
     let m := (complex r)
