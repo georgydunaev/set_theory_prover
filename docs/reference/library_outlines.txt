@@ -287,6 +287,7 @@ functional_analysis/operator_root | The positive square root of a positive opera
 functional_analysis/operator_sign | The vectors on which a symmetric operator is at most 0
 functional_analysis/spectral_parts | Families of projections from two operators that commute
 functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
+functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator

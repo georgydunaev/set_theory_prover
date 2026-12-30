@@ -135,6 +135,15 @@ Schema adjoint_moves_back (S S' : Op) (h : (Forall (x y : Vec) -> inner (S x) y 
     (eq_trans Complex (conj (inner (S y) x)) (conj (inner y (S' x))) (inner (S' x) y)
       (eq_map Complex Complex (r. conj r) (inner (S y) x) (inner y (S' x)) (h y x)) (eq_sym Complex (inner (S' x) y) (conj (inner y (S' x))) (ip_hermitian E (S' x) y)))) ;
 
+# S' is linear too
+Schema second_moves (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (x y : Vec) : inner (S' x) y =_C inner x (S y) :=
+  eq_sym Complex (inner x (S y)) (inner (S' x) y) (adjoint_moves_back E S S' (fn (x y : Vec) => resolvents_adjoint E G h s S S' p x y) x y) ;
+Schema second_scales (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (c : Complex) (x : Vec)
+    : S' (c \Scaling x) = c \Scaling S' x := adjoint_pair_scales E S' S (fn (x y : Vec) => second_moves E G h s S S' p x y) c x ;
+Schema second_subtracts (G : Relation E) (h : SymmetricGraph E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (x y : Vec)
+    : S' (vsub E x y) = vsub E (S' x) (S' y) :=
+  group_hom_sub (vectors E) (vectors E) (x. S' x) (x. y. adjoint_pair_adds E S' S (fn (x y : Vec) => second_moves E G h s S S' p x y) x y) x y ;
+
 # ---- S and S' commute ----
 
 # S x = (conj(s) - s) S p + p for p = S' x, as x = (conj(s) - s) p + (s p - A p)
