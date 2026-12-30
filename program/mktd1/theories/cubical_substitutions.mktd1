@@ -7,33 +7,33 @@ section "Functions as sets of pairs";
 
 lemma lem_arrow_pair : forall A X f x y. f in Arrow(A, X) --> (x, y) in f --> x in A /\ y in X /\ f(x) = y
 proof
-  take A X f x y; assume h : f in Arrow(A, X); assume q : (x, y) in f;
+  take A X f x y; assume h q;
   note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
   obtain u v where r : (x, y) = (u, v) /\ (u in A /\ v in X) by use (andE1 p) [(x, y)] q;
   note e = thm_dunaev_opair_injective [x, y, u, v] (andE1 r);
   have a : x in A by rewrite [eqSym (andE1 e)] (andE1 (andE2 r));
   have b : y in X by rewrite [eqSym (andE2 e)] (andE2 (andE2 r));
-  show x in A /\ y in X /\ f(x) = y by andI a b (lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) q);
+  show by andI a b (lem_single_valued_graph_value [f, x, y] (andE2 (andE2 p)) q);
 qed;
 
 lemma lem_arrow_value_pair : forall A X f x. f in Arrow(A, X) --> x in A --> (x, f(x)) in f
 proof
-  take A X f x; assume h : f in Arrow(A, X); assume m : x in A;
+  take A X f x; assume h m;
   note p = andE2 (fwd (elem def_function_space [A, X] [f]) h);
   obtain y where q : (x, y) in f by use (fwd (unfold def_total_on [f, A]) (andE1 (andE2 p))) [x] m;
-  show (x, f(x)) in f by rewrite [eqSym (andE3 (lem_arrow_pair [A, X, f, x, y] h q))] q;
+  show by rewrite [eqSym (andE3 (lem_arrow_pair [A, X, f, x, y] h q))] q;
 qed;
 
 # A single-valued relation that is total on a set is a set, also when its values lie in a proper class.
 lemma lem_arrow_from_pairs : forall A X f. A set --> (forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in X)) --> (forall x. x in A --> exists y. (x, y) in f) --> isSingleValued(f) --> f in Arrow(A, X)
 proof
-  take A X f; assume s : A set; assume p : forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in X); assume t : forall x. x in A --> exists y. (x, y) in f; assume sv : isSingleValued(f);
+  take A X f; assume s p t sv;
   have k : forall z. z in f --> z in ClassProduct(A, f[A]) proof
-    take z; assume m : z in f;
+    take z; assume m;
     obtain c d where r : z = (c, d) /\ (c in A /\ d in X) by p [z] m;
     have m2 : (c, d) in f by rewrite [andE1 r] m;
     have i : d in f[A] by bwd (elem def_relational_image [f, A] [d]) (andI (in_set (andE2 (andE2 r))) (exI [c] (andI (andE1 (andE2 r)) (lem_single_valued_graph_value [f, c, d] sv m2))));
-    show z in ClassProduct(A, f[A]) by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [A, f[A], c, d]) (andI (andE1 (andE2 r)) i));
+    show by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [A, f[A], c, d]) (andI (andE1 (andE2 r)) i));
   qed;
   have c : ClassProduct(A, f[A]) set by thm_class_product_set [A, f[A]] s (thm_set_image [f, A] s);
   have fs : f set by HeredityAx [f, ClassProduct(A, f[A])] (andI (subI k) c);
@@ -42,43 +42,43 @@ qed;
 
 lemma lem_arrow_sub_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> f c= g --> f = g
 proof
-  take A X Y f g; assume h : f in Arrow(A, X); assume k : g in Arrow(A, Y); assume s : f c= g;
+  take A X Y f g; assume h k s;
   have o : forall z. z in g --> z in f proof
-    take z; assume m : z in g;
+    take z; assume m;
     obtain u v where r : z = (u, v) /\ (u in A /\ v in Y) by use (andE1 (andE2 (fwd (elem def_function_space [A, Y] [g]) k))) [z] m;
     have m2 : (u, v) in g by rewrite [andE1 r] m;
     note q = lem_arrow_value_pair [A, X, f, u] h (andE1 (andE2 r));
     have e : f(u) = v by eqTrans (eqSym (andE3 (lem_arrow_pair [A, Y, g, u, f(u)] k (subE s q)))) (andE3 (lem_arrow_pair [A, Y, g, u, v] k m2));
     have q2 : (u, v) in f by rewrite [e] q;
-    show z in f by rewrite [eqSym (andE1 r)] q2;
+    show by rewrite [eqSym (andE1 r)] q2;
   qed;
-  show f = g by eqI s (subI o);
+  show by eqI s (subI o);
 qed;
 
 lemma lem_arrow_equal : forall A X Y f g. f in Arrow(A, X) --> g in Arrow(A, Y) --> (forall x. x in A --> f(x) = g(x)) --> f = g
 proof
-  take A X Y f g; assume h : f in Arrow(A, X); assume k : g in Arrow(A, Y); assume e : forall x. x in A --> f(x) = g(x);
+  take A X Y f g; assume h k e;
   have s : forall z. z in f --> z in g proof
-    take z; assume m : z in f;
+    take z; assume m;
     obtain u v where r : z = (u, v) /\ (u in A /\ v in X) by use (andE1 (andE2 (fwd (elem def_function_space [A, X] [f]) h))) [z] m;
     have m2 : (u, v) in f by rewrite [andE1 r] m;
     have w : g(u) = v by eqTrans (eqSym (e [u] (andE1 (andE2 r)))) (andE3 (lem_arrow_pair [A, X, f, u, v] h m2));
     have q : (u, v) in g by rewrite [w] (lem_arrow_value_pair [A, Y, g, u] k (andE1 (andE2 r)));
-    show z in g by rewrite [eqSym (andE1 r)] q;
+    show by rewrite [eqSym (andE1 r)] q;
   qed;
-  show f = g by lem_arrow_sub_equal [A, X, Y, f, g] h k (subI s);
+  show by lem_arrow_sub_equal [A, X, Y, f, g] h k (subI s);
 qed;
 
 lemma lem_arrow_into_larger : forall A X Y f. f in Arrow(A, X) --> X c= Y --> f in Arrow(A, Y)
 proof
-  take A X Y f; assume h : f in Arrow(A, X); assume s : X c= Y;
+  take A X Y f; assume h s;
   note p = fwd (elem def_function_space [A, X] [f]) h;
   have q : forall z. z in f --> exists u v. z = (u, v) /\ (u in A /\ v in Y) proof
-    take z; assume m : z in f;
+    take z; assume m;
     obtain u v where r : z = (u, v) /\ (u in A /\ v in X) by use (andE1 (andE2 p)) [z] m;
-    show exists u v. z = (u, v) /\ (u in A /\ v in Y) by exI [u] (exI [v] (andI (andE1 r) (andI (andE1 (andE2 r)) (subE s (andE2 (andE2 r))))));
+    show by exI [u] (exI [v] (andI (andE1 r) (andI (andE1 (andE2 r)) (subE s (andE2 (andE2 r))))));
   qed;
-  show f in Arrow(A, Y) by bwd (elem def_function_space [A, Y] [f]) (andI (andE1 p) (andI q (andE2 (andE2 p))));
+  show by bwd (elem def_function_space [A, Y] [f]) (andI (andE1 p) (andI q (andE2 (andE2 p))));
 qed;
 
 section "Composition";
@@ -86,64 +86,64 @@ abbrevTerm Then (s t) := RelationComposition(s, t);
 
 lemma lem_composition_is_pair : forall p q z. z in Then(p, q) --> exists x y. z = (x, y)
 proof
-  take p q z; assume h : z in Then(p, q);
+  take p q z; assume h;
   obtain x y v where k : z = (x, y) /\ ((x, v) in p /\ (v, y) in q) by andE2 (fwd (elem def_relation_composition [p, q] [z]) h);
-  show exists x y. z = (x, y) by exI [x] (exI [y] (andE1 k));
+  show by exI [x] (exI [y] (andE1 k));
 qed;
 
 lemma lem_composition_pair : forall p q x y z. (x, y) in p --> (y, z) in q --> (x, z) in Then(p, q)
 proof
-  take p q x y z; assume h : (x, y) in p; assume k : (y, z) in q;
-  show (x, z) in Then(p, q) by bwd (lem_relation_composition_pair [p, q, x, z]) (exI [y] (andI h k));
+  take p q x y z; assume h k;
+  show by bwd (lem_relation_composition_pair [p, q, x, z]) (exI [y] (andI h k));
 qed;
 
 lemma thm_composition_associative : forall p q r. Then(Then(p, q), r) = Then(p, Then(q, r))
 proof
   take p q r;
-  have a : forall z. z in Then(Then(p, q), r) --> z in Then(p, Then(q, r)) proof
-    take z; assume h : z in Then(Then(p, q), r);
+  parts;
+  part;
+    take z; assume h;
     obtain x y where e : z = (x, y) by lem_composition_is_pair [Then(p, q), r, z] h;
     have h2 : (x, y) in Then(Then(p, q), r) by rewrite [e] h;
     obtain c where k : (x, c) in Then(p, q) /\ (c, y) in r by fwd (lem_relation_composition_pair [Then(p, q), r, x, y]) h2;
     obtain d where l : (x, d) in p /\ (d, c) in q by fwd (lem_relation_composition_pair [p, q, x, c]) (andE1 k);
     have m : (d, y) in Then(q, r) by lem_composition_pair [q, r, d, c, y] (andE2 l) (andE2 k);
-    show z in Then(p, Then(q, r)) by rewrite [eqSym e] (lem_composition_pair [p, Then(q, r), x, d, y] (andE1 l) m);
+    show by rewrite [eqSym e] (lem_composition_pair [p, Then(q, r), x, d, y] (andE1 l) m);
   qed;
-  have b : forall z. z in Then(p, Then(q, r)) --> z in Then(Then(p, q), r) proof
-    take z; assume h : z in Then(p, Then(q, r));
+  part;
+    take z; assume h;
     obtain x y where e : z = (x, y) by lem_composition_is_pair [p, Then(q, r), z] h;
     have h2 : (x, y) in Then(p, Then(q, r)) by rewrite [e] h;
     obtain d where k : (x, d) in p /\ (d, y) in Then(q, r) by fwd (lem_relation_composition_pair [p, Then(q, r), x, y]) h2;
     obtain c where l : (d, c) in q /\ (c, y) in r by fwd (lem_relation_composition_pair [q, r, d, y]) (andE2 k);
     have m : (x, c) in Then(p, q) by lem_composition_pair [p, q, x, d, c] (andE1 k) (andE1 l);
-    show z in Then(Then(p, q), r) by rewrite [eqSym e] (lem_composition_pair [Then(p, q), r, x, c, y] m (andE2 l));
+    show by rewrite [eqSym e] (lem_composition_pair [Then(p, q), r, x, c, y] m (andE2 l));
   qed;
-  show Then(Then(p, q), r) = Then(p, Then(q, r)) by eqI (subI a) (subI b);
 qed;
 
 lemma lem_composition_in_arrow : forall A B C s t. A set --> s in Arrow(A, B) --> t in Arrow(B, C) --> Then(s, t) in Arrow(A, C)
 proof
-  take A B C s t; assume a : A set; assume h : s in Arrow(A, B); assume k : t in Arrow(B, C);
+  take A B C s t; assume a h k;
   have p : forall z. z in Then(s, t) --> exists u v. z = (u, v) /\ (u in A /\ v in C) proof
-    take z; assume m : z in Then(s, t);
+    take z; assume m;
     obtain x y c where r : z = (x, y) /\ ((x, c) in s /\ (c, y) in t) by andE2 (fwd (elem def_relation_composition [s, t] [z]) m);
     note i = lem_arrow_pair [A, B, s, x, c] h (andE1 (andE2 r));
     note j = lem_arrow_pair [B, C, t, c, y] k (andE2 (andE2 r));
-    show exists u v. z = (u, v) /\ (u in A /\ v in C) by exI [x] (exI [y] (andI (andE1 r) (andI (andE1 i) (andE2 j))));
+    show by exI [x] (exI [y] (andI (andE1 r) (andI (andE1 i) (andE2 j))));
   qed;
   have q : forall x. x in A --> exists y. (x, y) in Then(s, t) proof
-    take x; assume m : x in A;
+    take x; assume m;
     note i = lem_arrow_value_pair [A, B, s, x] h m;
     note j = lem_arrow_value_pair [B, C, t, s(x)] k (lem_function_space_value [A, B, s, x] h m);
-    show exists y. (x, y) in Then(s, t) by exI [t(s(x))] (lem_composition_pair [s, t, x, s(x), t(s(x))] i j);
+    show by exI [t(s(x))] (lem_composition_pair [s, t, x, s(x), t(s(x))] i j);
   qed;
   have u : forall x y z. (x, y) in Then(s, t) /\ (x, z) in Then(s, t) --> y = z proof
-    take x y z; assume m : (x, y) in Then(s, t) /\ (x, z) in Then(s, t);
+    take x y z; assume m;
     obtain v where i : (x, v) in s /\ (v, y) in t by fwd (lem_relation_composition_pair [s, t, x, y]) (andE1 m);
     obtain w where j : (x, w) in s /\ (w, z) in t by fwd (lem_relation_composition_pair [s, t, x, z]) (andE2 m);
     have e : v = w by eqTrans (eqSym (andE3 (lem_arrow_pair [A, B, s, x, v] h (andE1 i)))) (andE3 (lem_arrow_pair [A, B, s, x, w] h (andE1 j)));
     have i2 : (w, y) in t by rewrite [e] (andE2 i);
-    show y = z by eqTrans (eqSym (andE3 (lem_arrow_pair [B, C, t, w, y] k i2))) (andE3 (lem_arrow_pair [B, C, t, w, z] k (andE2 j)));
+    show by eqTrans (eqSym (andE3 (lem_arrow_pair [B, C, t, w, y] k i2))) (andE3 (lem_arrow_pair [B, C, t, w, z] k (andE2 j)));
   qed;
   show Then(s, t) in Arrow(A, C) by lem_arrow_from_pairs [A, C, Then(s, t)] a p q (bwd (unfold def_single_valued [Then(s, t)]) u);
 qed;
@@ -156,95 +156,89 @@ abbrevTerm Id := IdentityRelation(omega);
 
 lemma lem_substitution_parts : forall s. s in M --> s in Arrow(omega, omega) /\ (set0, set0) in s /\ (set1, set1) in s
 proof
-  take s; assume h : s in M;
-  show s in Arrow(omega, omega) /\ (set0, set0) in s /\ (set1, set1) in s by andE2 (fwd (elem def_substitutions [] [s]) h);
+  take s; assume h;
+  show by andE2 (fwd (elem def_substitutions [] [s]) h);
 qed;
 
 lemma lem_substitution_from_parts : forall s. s in Arrow(omega, omega) --> (set0, set0) in s --> (set1, set1) in s --> s in M
 proof
-  take s; assume h : s in Arrow(omega, omega); assume a : (set0, set0) in s; assume b : (set1, set1) in s;
-  show s in M by bwd (elem def_substitutions [] [s]) (andI (in_set h) (andI h a b));
+  take s; assume h a b;
+  show by bwd (elem def_substitutions [] [s]) (andI (in_set h) (andI h a b));
 qed;
 
 lemma lem_ends_fixed : forall s c. s in M --> c in set2 --> (c, c) in s
 proof
-  take s c; assume h : s in M; assume m : c in set2;
+  take s c; assume h m;
   note p = lem_substitution_parts [s] h;
   note q = andE2 (fwd (elem def_unordered_pair [set0, set1] [c]) (subE (eqSub1 thm_set2_pair) m));
-  have a : c = set0 --> (c, c) in s proof
-    assume e : c = set0;
-    show (c, c) in s by rewrite [eqSym e] (andE2 p);
-  qed;
-  have b : c = set1 --> (c, c) in s proof
-    assume e : c = set1;
-    show (c, c) in s by rewrite [eqSym e] (andE3 p);
-  qed;
-  show (c, c) in s by orE q a b;
+  cases q;
+  case e by rewrite [eqSym e] (andE2 p);
+  case e by rewrite [eqSym e] (andE3 p);
 qed;
 
 lemma thm_substitution_composition : forall s t. s in M --> t in M --> Then(s, t) in M
 proof
-  take s t; assume h : s in M; assume k : t in M;
+  take s t; assume h k;
   note p = lem_substitution_parts [s] h;
   note q = lem_substitution_parts [t] k;
   have a : Then(s, t) in Arrow(omega, omega) by lem_composition_in_arrow [omega, omega, omega, s, t] (in_set thm_omega_in_ordinals) (andE1 p) (andE1 q);
   have b : (set0, set0) in Then(s, t) by lem_composition_pair [s, t, set0, set0, set0] (andE2 p) (andE2 q);
   have c : (set1, set1) in Then(s, t) by lem_composition_pair [s, t, set1, set1, set1] (andE3 p) (andE3 q);
-  show Then(s, t) in M by lem_substitution_from_parts [Then(s, t)] a b c;
+  show by lem_substitution_from_parts [Then(s, t)] a b c;
 qed;
 
 lemma lem_substitution_values : forall s j k l. s in M --> (j, k) in s --> (j, l) in s --> k = l
 proof
-  take s j k l; assume h : s in M; assume a : (j, k) in s; assume b : (j, l) in s;
+  take s j k l; assume h a b;
   note f = andE1 (lem_substitution_parts [s] h);
-  show k = l by eqTrans (eqSym (andE3 (lem_arrow_pair [omega, omega, s, j, k] f a))) (andE3 (lem_arrow_pair [omega, omega, s, j, l] f b));
+  show by eqTrans (eqSym (andE3 (lem_arrow_pair [omega, omega, s, j, k] f a))) (andE3 (lem_arrow_pair [omega, omega, s, j, l] f b));
 qed;
 
 lemma lem_identity_pair : forall j. j in omega --> (j, j) in Id
 proof
-  take j; assume h : j in omega;
+  take j; assume h;
   have s : (j, j) set by lem_dunaev_pair_set [j, j] (andI (in_set h) (in_set h));
-  show (j, j) in Id by bwd (elem def_identity_relation [omega] [(j, j)]) (andI s (exI [j] (andI h (refl [(j, j)]))));
+  show by bwd (elem def_identity_relation [omega] [(j, j)]) (andI s (exI [j] (andI h (refl [(j, j)]))));
 qed;
 
 lemma lem_identity_pair_equal : forall j k. (j, k) in Id --> j in omega /\ j = k
 proof
-  take j k; assume h : (j, k) in Id;
+  take j k; assume h;
   obtain a where q : a in omega /\ (j, k) = (a, a) by andE2 (fwd (elem def_identity_relation [omega] [(j, k)]) h);
   note e = thm_dunaev_opair_injective [j, k, a, a] (andE2 q);
   have m : j in omega by rewrite [eqSym (andE1 e)] (andE1 q);
-  show j in omega /\ j = k by andI m (eqTrans (andE1 e) (eqSym (andE2 e)));
+  show by andI m (eqTrans (andE1 e) (eqSym (andE2 e)));
 qed;
 
 # For substitutions an inclusion is an equality: only one half of each equation has to be proved.
 lemma lem_substitution_sub_equal : forall s t. s in M --> t in M --> ( forall x y. (x, y) in s --> (x, y) in t) --> s = t
 proof
-  take s t; assume h : s in M; assume k : t in M; assume i : forall x y. (x, y) in s --> (x, y) in t;
+  take s t; assume h k i;
   note f = andE1 (lem_substitution_parts [s] h);
   note g = andE1 (lem_substitution_parts [t] k);
   have m : forall z. z in s --> z in t proof
-    take z; assume q : z in s;
+    take z; assume q;
     obtain u v where r : z = (u, v) /\ (u in omega /\ v in omega) by use (andE1 (andE2 (fwd (elem def_function_space [omega, omega] [s]) f))) [z] q;
     have q2 : (u, v) in s by rewrite [andE1 r] q;
-    show z in t by rewrite [eqSym (andE1 r)] (i [u, v] q2);
+    show by rewrite [eqSym (andE1 r)] (i [u, v] q2);
   qed;
-  show s = t by lem_arrow_sub_equal [omega, omega, omega, s, t] f g (subI m);
+  show by lem_arrow_sub_equal [omega, omega, omega, s, t] f g (subI m);
 qed;
 
 lemma lem_identity_in_substitutions : Id in M
 proof
   have p : forall z. z in Id --> exists u v. z = (u, v) /\ (u in omega /\ v in omega) proof
-    take z; assume h : z in Id;
+    take z; assume h;
     obtain a where q : a in omega /\ z = (a, a) by andE2 (fwd (elem def_identity_relation [omega] [z]) h);
-    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI [a] (exI [a] (andI (andE2 q) (andI (andE1 q) (andE1 q))));
+    show by exI [a] (exI [a] (andI (andE2 q) (andI (andE1 q) (andE1 q))));
   qed;
   have t : forall x. x in omega --> exists y. (x, y) in Id proof
-    take x; assume h : x in omega;
-    show exists y. (x, y) in Id by exI [x] (lem_identity_pair [x] h);
+    take x; assume h;
+    show by exI [x] (lem_identity_pair [x] h);
   qed;
   have u : forall x y z. (x, y) in Id /\ (x, z) in Id --> y = z proof
-    take x y z; assume h : (x, y) in Id /\ (x, z) in Id;
-    show y = z by eqTrans (eqSym (andE2 (lem_identity_pair_equal [x, y] (andE1 h)))) (andE2 (lem_identity_pair_equal [x, z] (andE2 h)));
+    take x y z; assume h;
+    show by eqTrans (eqSym (andE2 (lem_identity_pair_equal [x, y] (andE1 h)))) (andE2 (lem_identity_pair_equal [x, z] (andE2 h)));
   qed;
   have a : Id in Arrow(omega, omega) by lem_arrow_from_pairs [omega, omega, Id] (in_set thm_omega_in_ordinals) p t (bwd (unfold def_single_valued [Id]) u);
   note n = lem_numerals_in_omega;
@@ -253,18 +247,18 @@ qed;
 
 lemma thm_substitution_identity : forall s. s in M --> Then(s, Id) = s /\ Then(Id, s) = s
 proof
-  take s; assume h : s in M;
+  take s; assume h;
   note f = andE1 (lem_substitution_parts [s] h);
   note i = lem_identity_in_substitutions;
   have a : forall x y. (x, y) in s --> (x, y) in Then(s, Id) proof
-    take x y; assume q : (x, y) in s;
+    take x y; assume q;
     note y1 = andE2 (lem_arrow_pair [omega, omega, s, x, y] f q);
-    show (x, y) in Then(s, Id) by lem_composition_pair [s, Id, x, y, y] q (lem_identity_pair [y] y1);
+    show by lem_composition_pair [s, Id, x, y, y] q (lem_identity_pair [y] y1);
   qed;
   have b : forall x y. (x, y) in s --> (x, y) in Then(Id, s) proof
-    take x y; assume q : (x, y) in s;
+    take x y; assume q;
     note x1 = andE1 (lem_arrow_pair [omega, omega, s, x, y] f q);
-    show (x, y) in Then(Id, s) by lem_composition_pair [Id, s, x, x, y] (lem_identity_pair [x] x1) q;
+    show by lem_composition_pair [Id, s, x, x, y] (lem_identity_pair [x] x1) q;
   qed;
   note c = lem_substitution_sub_equal [s, Then(s, Id)] h (thm_substitution_composition [s, Id] h i) a;
   note d = lem_substitution_sub_equal [s, Then(Id, s)] h (thm_substitution_composition [Id, s] i h) b;
@@ -277,69 +271,63 @@ definition def_cube_sizes : CubeSizes = {n | n in omega /\ set1 in n};
 
 lemma lem_successor_cases : forall x a. x in Succ(a) --> x in a \/ x = a
 proof
-  take x a; assume h : x in Succ(a);
+  take x a; assume h;
   have m : x in a u+ {a} by rewrite [unfold def_successor [a]] h;
   note q = andE2 (fwd (elem def_binary_union [a, {a}] [x]) m);
-  have b : x in {a} --> x in a \/ x = a proof
-    assume k : x in {a};
-    show x in a \/ x = a by orI2 (andE2 (fwd (elem def_singleton [a] [x]) k));
-  qed;
-  have c : x in a --> x in a \/ x = a proof
-    assume k : x in a;
-    show x in a \/ x = a by orI1 k;
-  qed;
-  show x in a \/ x = a by orE q c b;
+  cases q;
+  case k by orI1 k;
+  case k by orI2 (andE2 (fwd (elem def_singleton [a] [x]) k));
 qed;
 
 lemma lem_successor_in_omega : forall n. n in omega --> Succ(n) in omega
 proof
-  take n; assume h : n in omega;
-  show Succ(n) in omega by rewrite [eqSym (unfold def_successor [n])] (use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [n] h);
+  take n; assume h;
+  show by rewrite [eqSym (unfold def_successor [n])] (use (andE2 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)) [n] h);
 qed;
 
 lemma lem_omega_member : forall m n. n in omega --> m in n --> m in omega
 proof
-  take m n; assume h : n in omega; assume k : m in n;
-  show m in omega by subE (use (fwd (unfold def_transitive_class [omega]) thm_omega_transitive) [n] h) k;
+  take m n; assume h k;
+  show by subE (use (fwd (unfold def_transitive_class [omega]) thm_omega_transitive) [n] h) k;
 qed;
 
 lemma lem_omega_member_transitive : forall k m n. n in omega --> m in n --> k in m --> k in n
 proof
-  take k m n; assume h : n in omega; assume a : m in n; assume b : k in m;
+  take k m n; assume h a b;
   note t = use (andE2 (fwd (unfold def_ordinal_class [omega]) thm_omega_ordinal)) [n] h;
-  show k in n by subE (use (fwd (unfold def_transitive_class [n]) t) [m] a) b;
+  show by subE (use (fwd (unfold def_transitive_class [n]) t) [m] a) b;
 qed;
 
 lemma lem_omega_induction : forall Q. set0 in Q --> (forall n. n in Q --> Succ(n) in Q) --> omega c= Q
 proof
-  take Q; assume z : set0 in Q; assume s : forall n. n in Q --> Succ(n) in Q;
+  take Q; assume z s;
   have z2 : EmptySet in Q by rewrite [unfold def_set0 []] z;
   have s2 : forall a. a in Q --> a u+ {a} in Q proof
-    take a; assume h : a in Q;
-    show a u+ {a} in Q by rewrite [unfold def_successor [a]] (s [a] h);
+    take a; assume h;
+    show by rewrite [unfold def_successor [a]] (s [a] h);
   qed;
   have i : isIndClass(Q) by bwd (unfold def_inductive_class [Q]) (andI z2 s2);
-  have m : forall x. x in omega --> x in Q proof
-    take x; assume h : x in omega;
-    show x in Q by use (fwd (unfold def_omega [x]) h) [Q] i;
+  parts;
+  part;
+    take x; assume h;
+    show by use (fwd (unfold def_omega [x]) h) [Q] i;
   qed;
-  show omega c= Q by subI m;
 qed;
 
 lemma lem_size_parts : forall n. n in CubeSizes --> n in omega /\ set0 in n /\ set1 in n
 proof
-  take n; assume h : n in CubeSizes;
+  take n; assume h;
   note p = andE2 (fwd (elem def_cube_sizes [] [n]) h);
   have o : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0])));
-  show n in omega /\ set0 in n /\ set1 in n by andI (andE1 p) (lem_omega_member_transitive [set0, set1, n] (andE1 p) (andE2 p) o) (andE2 p);
+  show by andI (andE1 p) (lem_omega_member_transitive [set0, set1, n] (andE1 p) (andE2 p) o) (andE2 p);
 qed;
 
 lemma lem_successor_size : forall n. n in CubeSizes --> Succ(n) in CubeSizes
 proof
-  take n; assume h : n in CubeSizes;
+  take n; assume h;
   note p = lem_size_parts [n] h;
   have o : Succ(n) in omega by lem_successor_in_omega [n] (andE1 p);
-  show Succ(n) in CubeSizes by bwd (elem def_cube_sizes [] [Succ(n)]) (andI (in_set o) (andI o (lem_member_in_successor [set1, n] (andE3 p))));
+  show by bwd (elem def_cube_sizes [] [Succ(n)]) (andI (in_set o) (andI o (lem_member_in_successor [set1, n] (andE3 p))));
 qed;
 
 section "Cuts";
@@ -348,90 +336,76 @@ definition def_cut (n) : Cut(n) = {p | exists j k. p = (j, k) /\ (j in omega /\ 
 
 lemma lem_cut_cases : forall n i l. (i, l) in Cut(n) --> i in omega /\ ((i in n /\ l = i) \/ (~(i in n) /\ l = set0))
 proof
-  take n i l; assume h : (i, l) in Cut(n);
+  take n i l; assume h;
   obtain a b where q : (i, l) = (a, b) /\ (a in omega /\ ((a in n /\ b = a) \/ (~(a in n) /\ b = set0))) by andE2 (fwd (elem def_cut [n] [(i, l)]) h);
   note e = thm_dunaev_opair_injective [i, l, a, b] (andE1 q);
-  show i in omega /\ ((i in n /\ l = i) \/ (~(i in n) /\ l = set0)) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
+  show by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
 qed;
 
 lemma lem_cut_pair : forall n i l. i in omega --> l set --> (i in n /\ l = i) \/ (~(i in n) /\ l = set0) --> (i, l) in Cut(n)
 proof
-  take n i l; assume h : i in omega; assume s : l set; assume c : (i in n /\ l = i) \/ (~(i in n) /\ l = set0);
+  take n i l; assume h s c;
   have t : (i, l) set by lem_dunaev_pair_set [i, l] (andI (in_set h) s);
-  show (i, l) in Cut(n) by bwd (elem def_cut [n] [(i, l)]) (andI t (exI [i] (exI [l] (andI (refl [(i, l)]) (andI h c)))));
+  show by bwd (elem def_cut [n] [(i, l)]) (andI t (exI [i] (exI [l] (andI (refl [(i, l)]) (andI h c)))));
 qed;
 
 lemma lem_cut_below : forall n i. i in omega --> i in n --> (i, i) in Cut(n)
 proof
-  take n i; assume h : i in omega; assume m : i in n;
-  show (i, i) in Cut(n) by lem_cut_pair [n, i, i] h (in_set h) (orI1 {~(i in n) /\ i = set0} (andI m (refl [i])));
+  take n i; assume h m;
+  show by lem_cut_pair [n, i, i] h (in_set h) (orI1 {~(i in n) /\ i = set0} (andI m (refl [i])));
 qed;
 
 lemma lem_cut_above : forall n i. i in omega --> ~(i in n) --> (i, set0) in Cut(n)
 proof
-  take n i; assume h : i in omega; assume m : ~(i in n);
-  show (i, set0) in Cut(n) by lem_cut_pair [n, i, set0] h (in_set (andE1 lem_numerals_in_omega)) (orI2 {i in n /\ set0 = i} (andI m (refl [set0])));
+  take n i; assume h m;
+  show by lem_cut_pair [n, i, set0] h (in_set (andE1 lem_numerals_in_omega)) (orI2 {i in n /\ set0 = i} (andI m (refl [set0])));
 qed;
 
 lemma lem_cut_in_substitutions : forall n. n in CubeSizes --> Cut(n) in M
 proof
-  take n; assume h : n in CubeSizes;
+  take n; assume h;
   note z = lem_numerals_in_omega;
   note q = lem_size_parts [n] h;
   have p : forall z. z in Cut(n) --> exists u v. z = (u, v) /\ (u in omega /\ v in omega) proof
-    take z; assume m : z in Cut(n);
+    take z; assume m;
     obtain a b where r : z = (a, b) /\ (a in omega /\ ((a in n /\ b = a) \/ (~(a in n) /\ b = set0))) by andE2 (fwd (elem def_cut [n] [z]) m);
     have c1 : a in n /\ b = a --> b in omega proof
-      assume k : a in n /\ b = a;
-      show b in omega by rewrite [andE2 k] (andE1 (andE2 r));
+      assume k;
+      show by rewrite [andE2 k] (andE1 (andE2 r));
     qed;
     have c2 : ~(a in n) /\ b = set0 --> b in omega proof
-      assume k : ~(a in n) /\ b = set0;
-      show b in omega by rewrite [andE2 k] (andE1 lem_numerals_in_omega);
+      assume k;
+      show by rewrite [andE2 k] (andE1 lem_numerals_in_omega);
     qed;
-    show exists u v. z = (u, v) /\ (u in omega /\ v in omega) by exI [a] (exI [b] (andI (andE1 r) (andI (andE1 (andE2 r)) (orE (andE2 (andE2 r)) c1 c2))));
+    show by exI [a] (exI [b] (andI (andE1 r) (andI (andE1 (andE2 r)) (orE (andE2 (andE2 r)) c1 c2))));
   qed;
   have t : forall x. x in omega --> exists y. (x, y) in Cut(n) proof
-    take x; assume m : x in omega;
+    take x; assume m;
     have c1 : x in n --> exists y. (x, y) in Cut(n) proof
-      assume k : x in n;
-      show exists y. (x, y) in Cut(n) by exI [x] (lem_cut_below [n, x] m k);
+      assume k;
+      show by exI [x] (lem_cut_below [n, x] m k);
     qed;
     have c2 : ~(x in n) --> exists y. (x, y) in Cut(n) proof
-      assume k : ~(x in n);
-      show exists y. (x, y) in Cut(n) by exI [set0] (lem_cut_above [n, x] m k);
+      assume k;
+      show by exI [set0] (lem_cut_above [n, x] m k);
     qed;
-    show exists y. (x, y) in Cut(n) by cases c1 c2;
+    show by cases c1 c2;
   qed;
   have u : forall x y z. (x, y) in Cut(n) /\ (x, z) in Cut(n) --> y = z proof
-    take x y z; assume m : (x, y) in Cut(n) /\ (x, z) in Cut(n);
+    take x y z; assume m;
     note a = andE2 (lem_cut_cases [n, x, y] (andE1 m));
     note b = andE2 (lem_cut_cases [n, x, z] (andE2 m));
-    have c1 : x in n /\ y = x --> y = z proof
-      assume k : x in n /\ y = x;
-      have d1 : x in n /\ z = x --> y = z proof
-        assume l : x in n /\ z = x;
-        show y = z by eqTrans (andE2 k) (eqSym (andE2 l));
-      qed;
-      have d2 : ~(x in n) /\ z = set0 --> y = z proof
-        assume l : ~(x in n) /\ z = set0;
-        show y = z by botE (negE (andE1 l) (andE1 k));
-      qed;
-      show y = z by orE b d1 d2;
+    cases a;
+    case k;
+      cases b;
+      case l by eqTrans (andE2 k) (eqSym (andE2 l));
+      case l by botE (negE (andE1 l) (andE1 k));
     qed;
-    have c2 : ~(x in n) /\ y = set0 --> y = z proof
-      assume k : ~(x in n) /\ y = set0;
-      have d1 : x in n /\ z = x --> y = z proof
-        assume l : x in n /\ z = x;
-        show y = z by botE (negE (andE1 k) (andE1 l));
-      qed;
-      have d2 : ~(x in n) /\ z = set0 --> y = z proof
-        assume l : ~(x in n) /\ z = set0;
-        show y = z by eqTrans (andE2 k) (eqSym (andE2 l));
-      qed;
-      show y = z by orE b d1 d2;
+    case k;
+      cases b;
+      case l by botE (negE (andE1 k) (andE1 l));
+      case l by eqTrans (andE2 k) (eqSym (andE2 l));
     qed;
-    show y = z by orE a c1 c2;
   qed;
   have a : Cut(n) in Arrow(omega, omega) by lem_arrow_from_pairs [omega, omega, Cut(n)] (in_set thm_omega_in_ordinals) p t (bwd (unfold def_single_valued [Cut(n)]) u);
   show Cut(n) in M by lem_substitution_from_parts [Cut(n)] a (lem_cut_below [n, set0] (andE1 z) (andE2 q)) (lem_cut_below [n, set1] (andE2 z) (andE3 q));
@@ -440,46 +414,40 @@ qed;
 # Below n the substitution "first Cut(n), then s" is s.
 lemma lem_cut_then_cases : forall n s i l. s in M --> (i, l) in Then(Cut(n), s) --> (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0)
 proof
-  take n s i l; assume h : s in M; assume m : (i, l) in Then(Cut(n), s);
+  take n s i l; assume h m;
   obtain a where q : (i, a) in Cut(n) /\ (a, l) in s by fwd (lem_relation_composition_pair [Cut(n), s, i, l]) m;
-  have c1 : i in n /\ a = i --> (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0) proof
-    assume k : i in n /\ a = i;
+  cases andE2 (lem_cut_cases [n, i, a] (andE1 q));
+  case k;
     have r : (i, l) in s by rewrite [eqSym (andE2 k)] (andE2 q);
-    show (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0) by orI1 (andI (andE1 k) r);
+    show by orI1 (andI (andE1 k) r);
   qed;
-  have c2 : ~(i in n) /\ a = set0 --> (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0) proof
-    assume k : ~(i in n) /\ a = set0;
+  case k;
     have r : (set0, l) in s by rewrite [eqSym (andE2 k)] (andE2 q);
     have e : l = set0 by lem_substitution_values [s, set0, l, set0] h r (andE2 (lem_substitution_parts [s] h));
-    show (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0) by orI2 (andI (andE1 k) e);
+    show by orI2 (andI (andE1 k) e);
   qed;
-  show (i in n /\ (i, l) in s) \/ (~(i in n) /\ l = set0) by orE (andE2 (lem_cut_cases [n, i, a] (andE1 q))) c1 c2;
 qed;
 
 lemma lem_cut_then_below : forall n s i l. s in M --> i in n --> (i, l) in s --> (i, l) in Then(Cut(n), s)
 proof
-  take n s i l; assume h : s in M; assume m : i in n; assume q : (i, l) in s;
+  take n s i l; assume h m q;
   note o = andE1 (lem_arrow_pair [omega, omega, s, i, l] (andE1 (lem_substitution_parts [s] h)) q);
-  show (i, l) in Then(Cut(n), s) by lem_composition_pair [Cut(n), s, i, i, l] (lem_cut_below [n, i] o m) q;
+  show by lem_composition_pair [Cut(n), s, i, i, l] (lem_cut_below [n, i] o m) q;
 qed;
 
 lemma lem_cut_idempotent : forall n. n in CubeSizes --> Then(Cut(n), Cut(n)) = Cut(n)
 proof
-  take n; assume h : n in CubeSizes;
+  take n; assume h;
   note c = lem_cut_in_substitutions [n] h;
   have a : forall x y. (x, y) in Cut(n) --> (x, y) in Then(Cut(n), Cut(n)) proof
-    take x y; assume m : (x, y) in Cut(n);
+    take x y; assume m;
     note q = lem_cut_cases [n, x, y] m;
-    have d1 : x in n /\ y = x --> (x, y) in Then(Cut(n), Cut(n)) proof
-      assume k : x in n /\ y = x;
-      show (x, y) in Then(Cut(n), Cut(n)) by lem_cut_then_below [n, Cut(n), x, y] c (andE1 k) m;
-    qed;
-    have d2 : ~(x in n) /\ y = set0 --> (x, y) in Then(Cut(n), Cut(n)) proof
-      assume k : ~(x in n) /\ y = set0;
+    cases andE2 q;
+    case k by lem_cut_then_below [n, Cut(n), x, y] c (andE1 k) m;
+    case k;
       have r : (y, y) in Cut(n) by rewrite [andE2 k] (andE2 (lem_substitution_parts [Cut(n)] c));
-      show (x, y) in Then(Cut(n), Cut(n)) by lem_composition_pair [Cut(n), Cut(n), x, y, y] m r;
+      show by lem_composition_pair [Cut(n), Cut(n), x, y, y] m r;
     qed;
-    show (x, y) in Then(Cut(n), Cut(n)) by orE (andE2 q) d1 d2;
   qed;
   show Then(Cut(n), Cut(n)) = Cut(n) by eqSym (lem_substitution_sub_equal [Cut(n), Then(Cut(n), Cut(n))] c (thm_substitution_composition [Cut(n), Cut(n)] c c) a);
 qed;
@@ -490,13 +458,13 @@ abbrevTerm Bounded (s) := {n | n in omega /\ (exists m. Bounds(s, n, m))};
 
 lemma lem_ordinal_from_omega : forall n. n in omega --> n in ON
 proof
-  take n; assume h : n in omega;
-  show n in ON by bwd (elem def_class_of_ordinals [] [n]) (andI (in_set h) (lem_member_of_ordinal_is_ordinal [omega, n] (andI thm_omega_ordinal h)));
+  take n; assume h;
+  show by bwd (elem def_class_of_ordinals [] [n]) (andI (in_set h) (lem_member_of_ordinal_is_ordinal [omega, n] (andI thm_omega_ordinal h)));
 qed;
 
 lemma lem_bounded_step : forall s n. s in M --> n in Bounded(s) --> Succ(n) in Bounded(s)
 proof
-  take s n; assume h : s in M; assume a : n in Bounded(s);
+  take s n; assume h a;
   note p = andE2 (fwd (compr [Bounded(s)] [n]) a);
   note f = andE1 (lem_substitution_parts [s] h);
   note o = lem_successor_in_omega [n] (andE1 p);
@@ -505,45 +473,33 @@ proof
   obtain m where b : Bounds(s, n, m) by andE2 p;
   note mp = lem_size_parts [m] (andE1 b);
   have last : forall i l. i = n --> (i, l) in s --> l = s(n) proof
-    take i l; assume e : i = n; assume r : (i, l) in s;
+    take i l; assume e r;
     have r2 : (n, l) in s by rewrite [eqSym e] r;
-    show l = s(n) by lem_substitution_values [s, n, l, s(n)] h r2 q;
+    show by lem_substitution_values [s, n, l, s(n)] h r2 q;
   qed;
   have c1 : s(n) in m --> (exists m. Bounds(s, Succ(n), m)) proof
-    assume k : s(n) in m;
+    assume k;
     have w : forall i l. i in Succ(n) --> (i, l) in s --> l in m proof
-      take i l; assume r : i in Succ(n); assume t : (i, l) in s;
-      have d1 : i in n --> l in m proof
-        assume u : i in n;
-        show l in m by use (andE2 b) [i, l] u t;
-      qed;
-      have d2 : i = n --> l in m proof
-        assume u : i = n;
-        show l in m by rewrite [last [i, l] u t] k;
-      qed;
-      show l in m by orE (lem_successor_cases [i, n] r) d1 d2;
+      take i l; assume r t;
+      cases lem_successor_cases [i, n] r;
+      case u by use (andE2 b) [i, l] u t;
+      case u by rewrite [last [i, l] u t] k;
     qed;
-    show exists m. Bounds(s, Succ(n), m) by exI [m] (andI (andE1 b) w);
+    show by exI [m] (andI (andE1 b) w);
   qed;
   have c2 : m c= s(n) --> (exists m. Bounds(s, Succ(n), m)) proof
-    assume k : m c= s(n);
+    assume k;
     have g : forall l. l in m --> l in Succ(s(n)) proof
-      take l; assume r : l in m;
-      show l in Succ(s(n)) by lem_member_in_successor [l, s(n)] (subE k r);
+      take l; assume r;
+      show by lem_member_in_successor [l, s(n)] (subE k r);
     qed;
     have vo : Succ(s(n)) in omega by lem_successor_in_omega [s(n)] v;
     have z : Succ(s(n)) in CubeSizes by bwd (elem def_cube_sizes [] [Succ(s(n))]) (andI (in_set vo) (andI vo (g [set1] (andE3 mp))));
     have w : forall i l. i in Succ(n) --> (i, l) in s --> l in Succ(s(n)) proof
-      take i l; assume r : i in Succ(n); assume t : (i, l) in s;
-      have d1 : i in n --> l in Succ(s(n)) proof
-        assume u : i in n;
-        show l in Succ(s(n)) by g [l] (use (andE2 b) [i, l] u t);
-      qed;
-      have d2 : i = n --> l in Succ(s(n)) proof
-        assume u : i = n;
-        show l in Succ(s(n)) by rewrite [last [i, l] u t] (lem_member_of_successor [s(n)] (in_set v));
-      qed;
-      show l in Succ(s(n)) by orE (lem_successor_cases [i, n] r) d1 d2;
+      take i l; assume r t;
+      cases lem_successor_cases [i, n] r;
+      case u by g [l] (use (andE2 b) [i, l] u t);
+      case u by rewrite [last [i, l] u t] (lem_member_of_successor [s(n)] (in_set v));
     qed;
     show exists m. Bounds(s, Succ(n), m) by exI [Succ(s(n))] (andI z w);
   qed;
@@ -555,22 +511,22 @@ lemma lem_set2_size : set2 in CubeSizes
 proof
   note z = lem_numerals_in_omega;
   have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 z)));
-  show set2 in CubeSizes by bwd (elem def_cube_sizes [] [set2]) (andI (in_set (andE3 z)) (andI (andE3 z) b));
+  show by bwd (elem def_cube_sizes [] [set2]) (andI (in_set (andE3 z)) (andI (andE3 z) b));
 qed;
 
 lemma lem_substitution_bound : forall s k. s in M --> k in omega --> (exists m. Bounds(s, k, m))
 proof
-  take s k; assume h : s in M; assume hk : k in omega;
+  take s k; assume h hk;
   note z = lem_numerals_in_omega;
   have w : forall i l. i in set0 --> (i, l) in s --> l in set2 proof
-    take i l; assume r : i in set0; assume t : (i, l) in s;
+    take i l; assume r t;
     have r2 : i in EmptySet by rewrite [unfold def_set0 []] r;
-    show l in set2 by botE (negE (lem_empty_set_has_no_member [i]) r2);
+    show by botE (negE (lem_empty_set_has_no_member [i]) r2);
   qed;
   have a : set0 in Bounded(s) by bwd (compr [Bounded(s)] [set0]) (andI (in_set (andE1 z)) (andI (andE1 z) (exI [set2] (andI lem_set2_size w))));
   have b : forall n. n in Bounded(s) --> Succ(n) in Bounded(s) proof
-    take n; assume m : n in Bounded(s);
-    show Succ(n) in Bounded(s) by lem_bounded_step [s, n] h m;
+    take n; assume m;
+    show by lem_bounded_step [s, n] h m;
   qed;
   note i = lem_omega_induction [Bounded(s)] a b;
   show exists m. Bounds(s, k, m) by andE2 (andE2 (fwd (compr [Bounded(s)] [k]) (subE i hk)));
@@ -579,23 +535,23 @@ qed;
 # Every substitution that uses the coordinates below n only has values below some size m.
 lemma thm_substitution_has_size : forall s n. s in M --> n in CubeSizes --> Then(Cut(n), s) = s --> (exists m. m in CubeSizes /\ Then(s, Cut(m)) = s)
 proof
-  take s n; assume h : s in M; assume hn : n in CubeSizes; assume c : Then(Cut(n), s) = s;
+  take s n; assume h hn c;
   obtain m where b : Bounds(s, n, m) by lem_substitution_bound [s, n] h (andE1 (lem_size_parts [n] hn));
   note k = lem_cut_in_substitutions [m] (andE1 b);
   note f = andE1 (lem_substitution_parts [s] h);
   have a : forall x y. (x, y) in s --> (x, y) in Then(s, Cut(m)) proof
-    take x y; assume q : (x, y) in s;
+    take x y; assume q;
     note o = andE2 (lem_arrow_pair [omega, omega, s, x, y] f q);
     have q2 : (x, y) in Then(Cut(n), s) by rewrite [c] q;
     have d1 : x in n /\ (x, y) in s --> (y, y) in Cut(m) proof
-      assume u : x in n /\ (x, y) in s;
-      show (y, y) in Cut(m) by lem_cut_below [m, y] o (use (andE2 b) [x, y] (andE1 u) q);
+      assume u;
+      show by lem_cut_below [m, y] o (use (andE2 b) [x, y] (andE1 u) q);
     qed;
     have d2 : ~(x in n) /\ y = set0 --> (y, y) in Cut(m) proof
-      assume u : ~(x in n) /\ y = set0;
-      show (y, y) in Cut(m) by rewrite [andE2 u] (andE2 (lem_substitution_parts [Cut(m)] k));
+      assume u;
+      show by rewrite [andE2 u] (andE2 (lem_substitution_parts [Cut(m)] k));
     qed;
-    show (x, y) in Then(s, Cut(m)) by lem_composition_pair [s, Cut(m), x, y, y] q (orE (lem_cut_then_cases [n, s, x, y] h q2) d1 d2);
+    show by lem_composition_pair [s, Cut(m), x, y, y] q (orE (lem_cut_then_cases [n, s, x, y] h q2) d1 d2);
   qed;
   have e : Then(s, Cut(m)) = s by eqSym (lem_substitution_sub_equal [s, Then(s, Cut(m))] h (thm_substitution_composition [s, Cut(m)] h k) a);
   show exists m. m in CubeSizes /\ Then(s, Cut(m)) = s by exI [m] (andI (andE1 b) e);
@@ -609,27 +565,27 @@ definition def_open_box (n w) : OpenBox(n, w) = {s | s in Substitutions /\ (exis
 
 lemma lem_wall_parts : forall n v. v in Walls(n) --> ( exists j c. v = (j, c) /\ (j in n /\ ~(j in set2) /\ c in set2))
 proof
-  take n v; assume h : v in Walls(n);
-  show exists j c. v = (j, c) /\ (j in n /\ ~(j in set2) /\ c in set2) by andE2 (fwd (elem def_walls [n] [v]) h);
+  take n v; assume h;
+  show by andE2 (fwd (elem def_walls [n] [v]) h);
 qed;
 
 lemma lem_wall_from_parts : forall n i l. i in n --> ~(i in set2) --> l in set2 --> (i, l) in Walls(n)
 proof
-  take n i l; assume a : i in n; assume b : ~(i in set2); assume c : l in set2;
+  take n i l; assume a b c;
   have s : (i, l) set by lem_dunaev_pair_set [i, l] (andI (in_set a) (in_set c));
-  show (i, l) in Walls(n) by bwd (elem def_walls [n] [(i, l)]) (andI s (exI [i] (exI [l] (andI (refl [(i, l)]) (andI a b c)))));
+  show by bwd (elem def_walls [n] [(i, l)]) (andI s (exI [i] (exI [l] (andI (refl [(i, l)]) (andI a b c)))));
 qed;
 
 lemma lem_box_from_wall : forall n w s v. s in M --> v in Walls(n) --> ~(v = w) --> v in s --> s in OpenBox(n, w)
 proof
-  take n w s v; assume h : s in M; assume a : v in Walls(n); assume b : ~(v = w); assume c : v in s;
-  show s in OpenBox(n, w) by bwd (elem def_open_box [n, w] [s]) (andI (in_set h) (andI h (exI [v] (andI a b c))));
+  take n w s v; assume h a b c;
+  show by bwd (elem def_open_box [n, w] [s]) (andI (in_set h) (andI h (exI [v] (andI a b c))));
 qed;
 
 lemma lem_box_parts : forall n w s. s in OpenBox(n, w) --> s in M /\ (exists v. v in Walls(n) /\ ~(v = w) /\ v in s)
 proof
-  take n w s; assume h : s in OpenBox(n, w);
-  show s in M /\ (exists v. v in Walls(n) /\ ~(v = w) /\ v in s) by andE2 (fwd (elem def_open_box [n, w] [s]) h);
+  take n w s; assume h;
+  show by andE2 (fwd (elem def_open_box [n, w] [s]) h);
 qed;
 
 lemma lem_open_box_set : forall n w. OpenBox(n, w) set
@@ -639,14 +595,14 @@ proof
   have c : ClassProduct(omega, omega) set by thm_class_product_set [omega, omega] o o;
   have p : Power(ClassProduct(omega, omega)) set by lem_power_set_from_tarski [ClassProduct(omega, omega)] c;
   have m : forall s. s in OpenBox(n, w) --> s in Power(ClassProduct(omega, omega)) proof
-    take s; assume h : s in OpenBox(n, w);
+    take s; assume h;
     note f = andE1 (lem_substitution_parts [s] (andE1 (lem_box_parts [n, w, s] h)));
     have i : forall z. z in s --> z in ClassProduct(omega, omega) proof
-      take z; assume k : z in s;
+      take z; assume k;
       obtain u v where r : z = (u, v) /\ (u in omega /\ v in omega) by use (andE1 (andE2 (fwd (elem def_function_space [omega, omega] [s]) f))) [z] k;
-      show z in ClassProduct(omega, omega) by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [omega, omega, u, v]) (andE2 r));
+      show by rewrite [eqSym (andE1 r)] (bwd (thm_pair_in_class_product [omega, omega, u, v]) (andE2 r));
     qed;
-    show s in Power(ClassProduct(omega, omega)) by bwd (elem def_power_class [ClassProduct(omega, omega)] [s]) (andI (in_set h) (subI i));
+    show by bwd (elem def_power_class [ClassProduct(omega, omega)] [s]) (andI (in_set h) (subI i));
   qed;
   show OpenBox(n, w) set by HeredityAx [OpenBox(n, w), Power(ClassProduct(omega, omega))] (andI (subI m) p);
 qed;
@@ -654,24 +610,24 @@ qed;
 # A box is closed under every further substitution, because 0 and 1 stay fixed.
 lemma thm_open_box_stable : forall n w s t. s in OpenBox(n, w) --> t in M --> Then(s, t) in OpenBox(n, w)
 proof
-  take n w s t; assume h : s in OpenBox(n, w); assume k : t in M;
+  take n w s t; assume h k;
   note p = lem_box_parts [n, w, s] h;
   obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in s by andE2 p;
   obtain a b where r : v = (a, b) /\ (a in n /\ ~(a in set2) /\ b in set2) by lem_wall_parts [n, v] (andE1 q);
   have g : (a, b) in s by rewrite [andE1 r] (andE3 q);
   have g2 : v in Then(s, t) by rewrite [eqSym (andE1 r)] (lem_composition_pair [s, t, a, b, b] g (lem_ends_fixed [t, b] k (andE3 (andE2 r))));
-  show Then(s, t) in OpenBox(n, w) by lem_box_from_wall [n, w, Then(s, t), v] (thm_substitution_composition [s, t] (andE1 p) k) (andE1 q) (andE2 q) g2;
+  show by lem_box_from_wall [n, w, Then(s, t), v] (thm_substitution_composition [s, t] (andE1 p) k) (andE1 q) (andE2 q) g2;
 qed;
 
 lemma lem_open_box_cut : forall n w s. n in CubeSizes --> s in OpenBox(n, w) --> Then(Cut(n), s) in OpenBox(n, w)
 proof
-  take n w s; assume hn : n in CubeSizes; assume h : s in OpenBox(n, w);
+  take n w s; assume hn h;
   note p = lem_box_parts [n, w, s] h;
   obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in s by andE2 p;
   obtain a b where r : v = (a, b) /\ (a in n /\ ~(a in set2) /\ b in set2) by lem_wall_parts [n, v] (andE1 q);
   have g : (a, b) in s by rewrite [andE1 r] (andE3 q);
   have g2 : v in Then(Cut(n), s) by rewrite [eqSym (andE1 r)] (lem_cut_then_below [n, s, a, b] (andE1 p) (andE1 (andE2 r)) g);
-  show Then(Cut(n), s) in OpenBox(n, w) by lem_box_from_wall [n, w, Then(Cut(n), s), v] (thm_substitution_composition [Cut(n), s] (lem_cut_in_substitutions [n] hn) (andE1 p)) (andE1 q) (andE2 q) g2;
+  show by lem_box_from_wall [n, w, Then(Cut(n), s), v] (thm_substitution_composition [Cut(n), s] (lem_cut_in_substitutions [n] hn) (andE1 p)) (andE1 q) (andE2 q) g2;
 qed;
 
 # The inside of the cube is not on the box: Cut(n) moves no direction below n to an end.
@@ -679,20 +635,16 @@ lemma lem_cut_not_in_box : forall n w. ~(Cut(n) in OpenBox(n, w))
 proof
   take n w;
   have a : Cut(n) in OpenBox(n, w) --> Bot proof
-    assume h : Cut(n) in OpenBox(n, w);
+    assume h;
     obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in Cut(n) by andE2 (lem_box_parts [n, w, Cut(n)] h);
     obtain a b where r : v = (a, b) /\ (a in n /\ ~(a in set2) /\ b in set2) by lem_wall_parts [n, v] (andE1 q);
     have g : (a, b) in Cut(n) by rewrite [andE1 r] (andE3 q);
-    have d1 : a in n /\ b = a --> Bot proof
-      assume k : a in n /\ b = a;
+    cases andE2 (lem_cut_cases [n, a, b] g);
+    case k;
       have e : a in set2 by rewrite [eqSym (andE2 k)] (andE3 (andE2 r));
-      show Bot by negE (andE2 (andE2 r)) e;
+      show by negE (andE2 (andE2 r)) e;
     qed;
-    have d2 : ~(a in n) /\ b = set0 --> Bot proof
-      assume k : ~(a in n) /\ b = set0;
-      show Bot by negE (andE1 k) (andE1 (andE2 r));
-    qed;
-    show Bot by orE (andE2 (lem_cut_cases [n, a, b] g)) d1 d2;
+    case k by negE (andE1 k) (andE1 (andE2 r));
   qed;
   show ~(Cut(n) in OpenBox(n, w)) by negI a;
 qed;

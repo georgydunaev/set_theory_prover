@@ -16,33 +16,33 @@ abbrevFm WallAboveLaw (n u v) := ( forall j c. (j, c) in Walls(n) --> ((j, c) = 
 
 lemma lem_wall_pair_parts : forall n k l. (k, l) in Walls(n) --> k in n /\ ~(k in set2) /\ l in set2
 proof
-  take n k l; assume h : (k, l) in Walls(n);
+  take n k l; assume h;
   obtain a b where e : (k, l) = (a, b) /\ (a in n /\ ~(a in set2) /\ b in set2) by lem_wall_parts [n, (k, l)] h;
   note i = thm_dunaev_opair_injective [k, l, a, b] (andE1 e);
-  show k in n /\ ~(k in set2) /\ l in set2 by rewrite [andE1 i, andE2 i] (andE2 e);
+  show by rewrite [andE1 i, andE2 i] (andE2 e);
 qed;
 
 lemma lem_two_not_in_two : ~(set2 in set2)
 proof
-  show ~(set2 in set2) by thm_not_in_self [set2];
+  show by thm_not_in_self [set2];
 qed;
 
 lemma lem_successor_not_two : forall j. j in omega --> ~(j in set2) --> Succ(j) = set2 --> Bot
 proof
-  take j; assume o : j in omega; assume h : ~(j in set2); assume e : Succ(j) = set2;
+  take j; assume o h e;
   have m : j in set2 by rewrite [eqSym e] (lem_successor_member [j] (in_set o));
-  show Bot by negE h m;
+  show by negE h m;
 qed;
 
 lemma lem_rest_in_substitutions : forall s. s in M --> Rest(s) in M
 proof
-  take s; assume h : s in M;
-  show Rest(s) in M by thm_substitution_composition [ShiftMap, s] lem_shift_in_substitutions h;
+  take s; assume h;
+  show by thm_substitution_composition [ShiftMap, s] lem_shift_in_substitutions h;
 qed;
 
 lemma lem_box_from_rest : forall n u q0 s. n in CubeSizes --> WallAbove(n, u, q0) --> s in M --> Rest(s) in OpenBox(n, u) --> s in OpenBox(Succ(n), q0)
 proof
-  take n u q0 s; assume hn : n in CubeSizes; assume hv : WallAbove(n, u, q0); assume hs : s in M; assume h : Rest(s) in OpenBox(n, u);
+  take n u q0 s; assume hn hv hs h;
   obtain a where q : a in Walls(n) /\ ~(a = u) /\ a in Rest(s) by andE2 (lem_box_parts [n, u, Rest(s)] h);
   obtain j c where r : a = (j, c) /\ (j in n /\ ~(j in set2) /\ c in set2) by lem_wall_parts [n, a] (andE1 q);
   have w1 : (j, c) in Walls(n) by rewrite [eqSym (andE1 r)] (andE1 q);
@@ -54,13 +54,13 @@ proof
   have m2 : (Succ(j), c) in s by rewrite [eqSym e] (andE2 t);
   note b = use (andE1 (lem_successor_monotone [j, n] o)) (andE1 (andE2 r));
   have ntq : Succ(j) in set2 --> Bot proof
-    assume x : Succ(j) in set2;
-    show Bot by negE (andE2 (andE2 r)) (lem_omega_member_transitive [j, Succ(j), set2] (andE3 lem_two_members) x (lem_successor_member [j] (in_set jo)));
+    assume x;
+    show by negE (andE2 (andE2 r)) (lem_omega_member_transitive [j, Succ(j), set2] (andE3 lem_two_members) x (lem_successor_member [j] (in_set jo)));
   qed;
   note nt = negI ntq;
   have nwq : (Succ(j), c) = q0 --> Bot proof
-    assume x : (Succ(j), c) = q0;
-    show Bot by negE (andE2 q) (eqTrans (andE1 r) (use (andE2 (use (fwd (unfold def_wall_above [n, u, q0]) hv) [j, c] w1)) x));
+    assume x;
+    show by negE (andE2 q) (eqTrans (andE1 r) (use (andE2 (use (fwd (unfold def_wall_above [n, u, q0]) hv) [j, c] w1)) x));
   qed;
   note nw = negI nwq;
   show s in OpenBox(Succ(n), q0) by lem_box_from_wall [Succ(n), q0, s, (Succ(j), c)] hs (lem_wall_from_parts [Succ(n), Succ(j), c] b nt (andE3 (andE2 r))) nw m2;
@@ -68,87 +68,81 @@ qed;
 
 lemma lem_box_around_cases : forall n u q0 s. n in CubeSizes --> WallAbove(n, u, q0) --> s in OpenBox(Succ(n), q0) --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)
 proof
-  take n u q0 s; assume hn : n in CubeSizes; assume hv : WallAbove(n, u, q0); assume h : s in OpenBox(Succ(n), q0);
+  take n u q0 s; assume hn hv h;
   note bp = lem_box_parts [Succ(n), q0, s] h;
   obtain a where q : a in Walls(Succ(n)) /\ ~(a = q0) /\ a in s by andE2 bp;
   obtain k c where r : a = (k, c) /\ (k in Succ(n) /\ ~(k in set2) /\ c in set2) by lem_wall_parts [Succ(n), a] (andE1 q);
   have m1 : (k, c) in s by rewrite [eqSym (andE1 r)] (andE3 q);
   note o = andE1 (lem_size_parts [Succ(n)] (lem_successor_size [n] hn));
   note ko = lem_omega_member [k, Succ(n)] o (andE1 (andE2 r));
-  have c1 : k = set2 --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-    assume e : k = set2;
+  cases lem_shift_covers [k] ko;
+  case e;
     have m2 : (set2, c) in s by rewrite [eqSym e] m1;
-    have d1 : c = set0 --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-      assume f : c = set0;
+    cases lem_below_two [c] (andE3 (andE2 r));
+    case f;
       have m4 : (set2, set0) in s by rewrite [eqSym f] m2;
       have g1 : (k, c) = (set2, set0) by rewrite [e, f] (refl [(set2, set0)]);
       have nqq : (set2, set0) = q0 --> Bot proof
-        assume z : (set2, set0) = q0;
-        show Bot by negE (andE2 q) (eqTrans (andE1 r) (eqTrans g1 z));
+        assume z;
+        show by negE (andE2 q) (eqTrans (andE1 r) (eqTrans g1 z));
       qed;
       note m3 = andI m4 (negI nqq);
-      show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} m3;
+      show by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} m3;
     qed;
-    have d2 : c = set1 --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-      assume f : c = set1;
+    case f;
       have m3 : (set2, set1) in s by rewrite [eqSym f] m2;
-      show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} m3;
+      show by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} m3;
     qed;
-    show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orE (lem_below_two [c] (andE3 (andE2 r))) d1 d2;
   qed;
-  have c2 : (exists i. (i, k) in ShiftMap) --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-    assume x : exists i. (i, k) in ShiftMap;
+  case x;
     obtain j where t : (j, k) in ShiftMap by x;
     note sc = lem_shift_cases [j, k] t;
-    have d1 : j in set2 /\ k = j --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-      assume y : j in set2 /\ k = j;
+    cases andE2 sc;
+    case y;
       have z : k in set2 by rewrite [andE2 y] (andE1 y);
-      show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by botE (negE (andE2 (andE2 r)) z);
+      show by botE (negE (andE2 (andE2 r)) z);
     qed;
-    have d2 : ~(j in set2) /\ k = Succ(j) --> ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) proof
-      assume y : ~(j in set2) /\ k = Succ(j);
+    case y;
       note jn = use (andE2 (lem_shift_below [n, j, k] hn t)) (andE1 (andE2 r));
       note w1 = lem_wall_from_parts [n, j, c] jn (andE1 y) (andE3 (andE2 r));
       have nwq : (j, c) = u --> Bot proof
-        assume z : (j, c) = u;
+        assume z;
         note z2 = use (andE1 (use (fwd (unfold def_wall_above [n, u, q0]) hv) [j, c] w1)) z;
         have z4 : (k, c) = (Succ(j), c) by rewrite [andE2 y] (refl [(Succ(j), c)]);
         note z3 = eqTrans (andE1 r) (eqTrans z4 z2);
-        show Bot by negE (andE2 q) z3;
+        show by negE (andE2 q) z3;
       qed;
       note nw = negI nwq;
       note m4 = lem_composition_pair [ShiftMap, s, j, k, c] t m1;
       note g = lem_box_from_wall [n, u, Rest(s), (j, c)] (lem_rest_in_substitutions [s] (andE1 bp)) w1 nw m4;
-      show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} g;
+      show by orI {((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u)} g;
     qed;
-    show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orE (andE2 sc) d1 d2;
   qed;
-  show ((set2, set0) in s /\ ~((set2, set0) = q0)) \/ (set2, set1) in s \/ Rest(s) in OpenBox(n, u) by orE (lem_shift_covers [k] ko) c1 c2;
 qed;
 
 # The ends of the direction of the path are walls.
 lemma lem_box_from_end : forall n q0 s c. n in CubeSizes --> s in M --> c in set2 --> (set2, c) in s --> ~((set2, c) = q0) --> s in OpenBox(Succ(n), q0)
 proof
-  take n q0 s c; assume hn : n in CubeSizes; assume hs : s in M; assume hc : c in set2; assume m : (set2, c) in s; assume e : ~((set2, c) = q0);
-  show s in OpenBox(Succ(n), q0) by lem_box_from_wall [Succ(n), q0, s, (set2, c)] hs (lem_wall_from_parts [Succ(n), set2, c] (lem_two_below [n] hn) lem_two_not_in_two hc) e m;
+  take n q0 s c; assume hn hs hc m e;
+  show by lem_box_from_wall [Succ(n), q0, s, (set2, c)] hs (lem_wall_from_parts [Succ(n), set2, c] (lem_two_below [n] hn) lem_two_not_in_two hc) e m;
 qed;
 
 lemma lem_lifted_wall_pair : forall j c. LiftedWall((j, c)) = (Succ(j), c)
 proof
   take j c;
-  show LiftedWall((j, c)) = (Succ(j), c) by rewrite [unfold def_lifted_wall [(j, c)], eqSym (thm_dunaev_first_projection [j, c]), eqSym (thm_dunaev_second_projection [j, c])] (refl [(Succ(j), c)]);
+  show by rewrite [unfold def_lifted_wall [(j, c)], eqSym (thm_dunaev_first_projection [j, c]), eqSym (thm_dunaev_second_projection [j, c])] (refl [(Succ(j), c)]);
 qed;
 
 lemma lem_lifted_wall : forall n w. n in CubeSizes --> w in Walls(n) --> LiftedWall(w) in Walls(Succ(n)) /\ WallAbove(n, w, LiftedWall(w)) /\ (forall l. ~((set2, l) = LiftedWall(w)))
 proof
-  take n w; assume hn : n in CubeSizes; assume hw : w in Walls(n);
+  take n w; assume hn hw;
   obtain a b where r : w = (a, b) /\ (a in n /\ ~(a in set2) /\ b in set2) by lem_wall_parts [n, w] hw;
   note o = andE1 (lem_size_parts [n] hn);
   note ao = lem_omega_member [a, n] o (andE1 (andE2 r));
   have e : LiftedWall(w) = (Succ(a), b) by rewrite [andE1 r] (lem_lifted_wall_pair [a, b]);
   have ntq : Succ(a) in set2 --> Bot proof
-    assume x : Succ(a) in set2;
-    show Bot by negE (andE2 (andE2 r)) (lem_omega_member_transitive [a, Succ(a), set2] (andE3 lem_two_members) x (lem_successor_member [a] (in_set ao)));
+    assume x;
+    show by negE (andE2 (andE2 r)) (lem_omega_member_transitive [a, Succ(a), set2] (andE3 lem_two_members) x (lem_successor_member [a] (in_set ao)));
   qed;
   note nt = negI ntq;
   have p1 : LiftedWall(w) in Walls(Succ(n)) by rewrite [e] (lem_wall_from_parts [Succ(n), Succ(a), b] (use (andE1 (lem_successor_monotone [a, n] o)) (andE1 (andE2 r))) nt (andE3 (andE2 r)));
@@ -156,26 +150,26 @@ proof
     take j c; assume m : (j, c) in Walls(n);
     note jo = lem_omega_member [j, n] o (andE1 (lem_wall_pair_parts [n, j, c] m));
     have q1 : (j, c) = w --> (Succ(j), c) = LiftedWall(w) proof
-      assume x : (j, c) = w;
-      show (Succ(j), c) = LiftedWall(w) by rewrite [eqSym x] (eqSym (lem_lifted_wall_pair [j, c]));
+      assume x;
+      show by rewrite [eqSym x] (eqSym (lem_lifted_wall_pair [j, c]));
     qed;
     have q2 : (Succ(j), c) = LiftedWall(w) --> (j, c) = w proof
-      assume x : (Succ(j), c) = LiftedWall(w);
+      assume x;
       note i = thm_dunaev_opair_injective [Succ(j), c, Succ(a), b] (eqTrans x e);
       note f = lem_successor_injective [j, a] jo ao (andE1 i);
       have g : (j, c) = (a, b) by rewrite [f, andE2 i] (refl [(a, b)]);
-      show (j, c) = w by eqTrans g (eqSym (andE1 r));
+      show by eqTrans g (eqSym (andE1 r));
     qed;
     show ((j, c) = w --> (Succ(j), c) = LiftedWall(w)) /\ ((Succ(j), c) = LiftedWall(w) --> (j, c) = w) by andI q1 q2;
   qed;
   have p3 : forall l. ~((set2, l) = LiftedWall(w)) proof
     take l;
     have g : (set2, l) = LiftedWall(w) --> Bot proof
-      assume x : (set2, l) = LiftedWall(w);
+      assume x;
       note i = thm_dunaev_opair_injective [set2, l, Succ(a), b] (eqTrans x e);
-      show Bot by lem_successor_not_two [a] ao (andE2 (andE2 r)) (eqSym (andE1 i));
+      show by lem_successor_not_two [a] ao (andE2 (andE2 r)) (eqSym (andE1 i));
     qed;
-    show ~((set2, l) = LiftedWall(w)) by negI g;
+    show by negI g;
   qed;
   have p2 : WallAbove(n, w, LiftedWall(w)) by bwd (unfold def_wall_above [n, w, LiftedWall(w)]) p0;
   show LiftedWall(w) in Walls(Succ(n)) /\ WallAbove(n, w, LiftedWall(w)) /\ (forall l. ~((set2, l) = LiftedWall(w))) by andI p1 p2 p3;
@@ -183,7 +177,7 @@ qed;
 
 lemma lem_no_wall : forall n. n in CubeSizes --> (set2, set0) in Walls(Succ(n)) /\ WallAbove(n, NoWall, (set2, set0))
 proof
-  take n; assume hn : n in CubeSizes;
+  take n; assume hn;
   note o = andE1 (lem_size_parts [n] hn);
   note p1 = lem_wall_from_parts [Succ(n), set2, set0] (lem_two_below [n] hn) lem_two_not_in_two (andE1 lem_two_members);
   have p0 : WallAboveLaw(n, NoWall, (set2, set0)) proof
@@ -191,15 +185,15 @@ proof
     note wp = lem_wall_pair_parts [n, j, c] m;
     note jo = lem_omega_member [j, n] o (andE1 wp);
     have q1 : (j, c) = NoWall --> (Succ(j), c) = (set2, set0) proof
-      assume x : (j, c) = NoWall;
+      assume x;
       note i = thm_dunaev_opair_injective [j, c, set0, set0] (eqTrans x (unfold def_no_wall []));
       have g : j in set2 by rewrite [andE1 i] (andE1 lem_two_members);
-      show (Succ(j), c) = (set2, set0) by botE (negE (andE2 wp) g);
+      show by botE (negE (andE2 wp) g);
     qed;
     have q2 : (Succ(j), c) = (set2, set0) --> (j, c) = NoWall proof
-      assume x : (Succ(j), c) = (set2, set0);
+      assume x;
       note i = thm_dunaev_opair_injective [Succ(j), c, set2, set0] x;
-      show (j, c) = NoWall by botE (lem_successor_not_two [j] jo (andE2 wp) (andE1 i));
+      show by botE (lem_successor_not_two [j] jo (andE2 wp) (andE1 i));
     qed;
     show ((j, c) = NoWall --> (Succ(j), c) = (set2, set0)) /\ ((Succ(j), c) = (set2, set0) --> (j, c) = NoWall) by andI q1 q2;
   qed;
@@ -219,63 +213,63 @@ definition def_fits_end (X A n u d e x) : FitsEnd(X, A, n, u, d, e, x) <--> x in
 
 lemma lem_fits_end_intro : forall X A n u d e x. x in X --> HasSize(A, n, x) --> (forall r. r in OpenBox(n, u) --> A((x, r)) = A((d(r), AtEnd(e)))) --> FitsEnd(X, A, n, u, d, e, x)
 proof
-  take X A n u d e x; assume a : x in X; assume b : HasSize(A, n, x); assume c : forall r. r in OpenBox(n, u) --> A((x, r)) = A((d(r), AtEnd(e)));
-  show FitsEnd(X, A, n, u, d, e, x) by bwd (unfold def_fits_end [X, A, n, u, d, e, x]) (andI a b c);
+  take X A n u d e x; assume a b c;
+  show by bwd (unfold def_fits_end [X, A, n, u, d, e, x]) (andI a b c);
 qed;
 
 
 lemma lem_tube_side : forall A n u d x y s. Rest(s) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((d(Rest(s)), AtEnd(s(set2))))
 proof
-  take A n u d x y s; assume h : Rest(s) in OpenBox(n, u);
-  show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((d(Rest(s)), AtEnd(s(set2)))) by eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_true {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) h);
+  take A n u d x y s; assume h;
+  show by eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_true {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) h);
 qed;
 
 lemma lem_value_at : forall s j k. s in M --> (j, k) in s --> s(j) = k /\ k in omega
 proof
-  take s j k; assume h : s in M; assume m : (j, k) in s;
+  take s j k; assume h m;
   note p = lem_arrow_pair [omega, omega, s, j, k] (andE1 (lem_substitution_parts [s] h)) m;
-  show s(j) = k /\ k in omega by andI (andE3 p) (andE2 p);
+  show by andI (andE3 p) (andE2 p);
 qed;
 
 lemma lem_tube_start : forall X A n u d x y s. s in M --> (set2, set0) in s --> FitsEnd(X, A, n, u, d, set0, x) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s)))
 proof
-  take X A n u d x y s; assume hs : s in M; assume h : (set2, set0) in s; assume f : FitsEnd(X, A, n, u, d, set0, x);
+  take X A n u d x y s; assume hs h f;
   note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
   have a : Rest(s) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s))) proof
-    assume m : Rest(s) in OpenBox(n, u);
+    assume m;
     have e : A((d(Rest(s)), AtEnd(s(set2)))) = A((d(Rest(s)), AtEnd(set0))) by rewrite [andE1 (lem_value_at [s, set2, set0] hs h)] (refl [A((d(Rest(s)), AtEnd(set0)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s))) by eqTrans (eqTrans (lem_tube_side [A, n, u, d, x, y, s] m) e) (eqSym (use (andE3 fo) [Rest(s)] m));
+    show by eqTrans (eqTrans (lem_tube_side [A, n, u, d, x, y, s] m) e) (eqSym (use (andE3 fo) [Rest(s)] m));
   qed;
   have b : ~(Rest(s) in OpenBox(n, u)) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s))) proof
-    assume m : ~(Rest(s) in OpenBox(n, u));
-    show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_true {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) h);
+    assume m;
+    show by eqTrans (eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_true {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) h);
   qed;
-  show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((x, Rest(s))) by cases a b;
+  show by cases a b;
 qed;
 
 lemma lem_ends_apart : forall s j. s in M --> (j, set0) in s --> (j, set1) in s --> Bot
 proof
-  take s j; assume h : s in M; assume a : (j, set0) in s; assume b : (j, set1) in s;
-  show Bot by negE (andE1 thm_numeral_tags_distinct) (lem_substitution_values [s, j, set0, set1] h a b);
+  take s j; assume h a b;
+  show by negE (andE1 thm_numeral_tags_distinct) (lem_substitution_values [s, j, set0, set1] h a b);
 qed;
 
 lemma lem_tube_end : forall X A n u d x y s. s in M --> (set2, set1) in s --> FitsEnd(X, A, n, u, d, set1, y) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s)))
 proof
-  take X A n u d x y s; assume hs : s in M; assume h : (set2, set1) in s; assume f : FitsEnd(X, A, n, u, d, set1, y);
+  take X A n u d x y s; assume hs h f;
   note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) f;
   have a : Rest(s) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s))) proof
-    assume m : Rest(s) in OpenBox(n, u);
+    assume m;
     have e : A((d(Rest(s)), AtEnd(s(set2)))) = A((d(Rest(s)), AtEnd(set1))) by rewrite [andE1 (lem_value_at [s, set2, set1] hs h)] (refl [A((d(Rest(s)), AtEnd(set1)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s))) by eqTrans (eqTrans (lem_tube_side [A, n, u, d, x, y, s] m) e) (eqSym (use (andE3 fo) [Rest(s)] m));
+    show by eqTrans (eqTrans (lem_tube_side [A, n, u, d, x, y, s] m) e) (eqSym (use (andE3 fo) [Rest(s)] m));
   qed;
   have b : ~(Rest(s) in OpenBox(n, u)) --> TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s))) proof
-    assume m : ~(Rest(s) in OpenBox(n, u));
+    assume m;
     have gq : (set2, set0) in s --> Bot proof
-      assume z : (set2, set0) in s;
-      show Bot by lem_ends_apart [s, set2] hs z h;
+      assume z;
+      show by lem_ends_apart [s, set2] hs z h;
     qed;
     note g = negI gq;
-    show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s))) by eqTrans (eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_false {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) g);
+    show by eqTrans (eqTrans (unfold def_tube_value [A, OpenBox(n, u), d, x, y, s]) (use (if_false {Rest(s) in OpenBox(n, u)} [A((d(Rest(s)), AtEnd(s(set2)))), (CIF (set2, set0) in s THEN A((x, Rest(s))) ELSE A((y, Rest(s))) FI)]) m)) (use (if_false {(set2, set0) in s} [A((x, Rest(s))), A((y, Rest(s)))]) g);
   qed;
   show TubeValue(A, OpenBox(n, u), d, x, y, s) = A((y, Rest(s))) by cases a b;
 qed;
@@ -288,41 +282,34 @@ definition def_fills_tube (X A n v u d x y z) : FillsTube(X, A, n, v, u, d, x, y
 
 lemma lem_two_value : forall s. s in M --> (set2, s(set2)) in s /\ s(set2) in omega /\ AtEnd(s(set2)) in M
 proof
-  take s; assume h : s in M;
+  take s; assume h;
   note m = lem_arrow_value_pair [omega, omega, s, set2] (andE1 (lem_substitution_parts [s] h)) (andE3 lem_two_members);
   note o = andE2 (lem_value_at [s, set2, s(set2)] h m);
-  show (set2, s(set2)) in s /\ s(set2) in omega /\ AtEnd(s(set2)) in M by andI m o (lem_end_in_substitutions [s(set2)] o);
+  show by andI m o (lem_end_in_substitutions [s(set2)] o);
 qed;
 
 lemma lem_tube_value_in : forall X A n q0 u d x y g0. TubeData(X, A, n, q0, u, d, x, y) --> g0 in OpenBox(Succ(n), q0) --> TubeValue(A, OpenBox(n, u), d, x, y, g0) in X
 proof
-  take X A n q0 u d x y g0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume m : g0 in OpenBox(Succ(n), q0);
+  take X A n q0 u d x y g0; assume h m;
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note hf = fwd (unfold def_path_family [X, A, n, u, d]) (andE4 hd);
   note hg = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) (andE6 hd);
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
   note sm = andE1 (lem_box_parts [Succ(n), q0, g0] m);
   note rm = lem_rest_in_substitutions [g0] sm;
-  have c0 : (set2, set0) in g0 /\ ~((set2, set0) = q0) --> TubeValue(A, OpenBox(n, u), d, x, y, g0) in X proof
-    assume q : (set2, set0) in g0 /\ ~((set2, set0) = q0);
+  cases lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m;
+  case q;
     note f = use (andE5 hd) (andE2 q);
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
-    show TubeValue(A, OpenBox(n, u), d, x, y, g0) in X by rewrite [lem_tube_start [X, A, n, u, d, x, y, g0] sm (andE1 q) f] (use (andE1 l) [x, Rest(g0)] (andE1 fo) rm);
+    show by rewrite [lem_tube_start [X, A, n, u, d, x, y, g0] sm (andE1 q) f] (use (andE1 l) [x, Rest(g0)] (andE1 fo) rm);
   qed;
-  have c1 : (set2, set1) in g0 --> TubeValue(A, OpenBox(n, u), d, x, y, g0) in X proof
-    assume q : (set2, set1) in g0;
-    show TubeValue(A, OpenBox(n, u), d, x, y, g0) in X by rewrite [lem_tube_end [X, A, n, u, d, x, y, g0] sm q (andE6 hd)] (use (andE1 l) [y, Rest(g0)] (andE1 hg) rm);
-  qed;
-  have c2 : Rest(g0) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, g0) in X proof
-    assume q : Rest(g0) in OpenBox(n, u);
-    show TubeValue(A, OpenBox(n, u), d, x, y, g0) in X by rewrite [lem_tube_side [A, n, u, d, x, y, g0] q] (use (andE1 l) [d(Rest(g0)), AtEnd(g0(set2))] (andE1 (use (andE1 hf) [Rest(g0)] q)) (andE3 (lem_two_value [g0] sm)));
-  qed;
-  show TubeValue(A, OpenBox(n, u), d, x, y, g0) in X by orE (lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m) c0 c1 c2;
+  case q by rewrite [lem_tube_end [X, A, n, u, d, x, y, g0] sm q (andE6 hd)] (use (andE1 l) [y, Rest(g0)] (andE1 hg) rm);
+  case q by rewrite [lem_tube_side [A, n, u, d, x, y, g0] q] (use (andE1 l) [d(Rest(g0)), AtEnd(g0(set2))] (andE1 (use (andE1 hf) [Rest(g0)] q)) (andE3 (lem_two_value [g0] sm)));
 qed;
 
 lemma lem_tube_value_moved : forall X A n q0 u d x y g0 h0. TubeData(X, A, n, q0, u, d, x, y) --> g0 in OpenBox(Succ(n), q0) --> h0 in M --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0))
 proof
-  take X A n q0 u d x y g0 h0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume m : g0 in OpenBox(Succ(n), q0); assume k : h0 in M;
+  take X A n q0 u d x y g0 h0; assume h m k;
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note hf = fwd (unfold def_path_family [X, A, n, u, d]) (andE4 hd);
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
@@ -331,28 +318,26 @@ proof
   note tm = thm_substitution_composition [g0, h0] sm k;
   note tp = lem_substitution_parts [h0] k;
   note as = eqSym (thm_composition_associative [ShiftMap, g0, h0]);
-  have c0 : (set2, set0) in g0 /\ ~((set2, set0) = q0) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
-    assume q : (set2, set0) in g0 /\ ~((set2, set0) = q0);
+  cases lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m;
+  case q;
     note f = use (andE5 hd) (andE2 q);
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
     note e1 = lem_tube_start [X, A, n, u, d, x, y, g0] sm (andE1 q) f;
     note e2 = lem_tube_start [X, A, n, u, d, x, y, Then(g0, h0)] tm (lem_composition_pair [g0, h0, set2, set0, set0] (andE1 q) (andE2 tp)) f;
     note e3 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, Rest(g0), h0] (andE1 fo) rm k;
     have e4 : A((x, Rest(Then(g0, h0)))) = A((x, Then(Rest(g0), h0))) by rewrite [as] (refl [A((x, Then(Rest(g0), h0)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
+    show by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
   qed;
-  have c1 : (set2, set1) in g0 --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
-    assume q : (set2, set1) in g0;
+  case q;
     note f = andE6 hd;
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) f;
     note e1 = lem_tube_end [X, A, n, u, d, x, y, g0] sm q f;
     note e2 = lem_tube_end [X, A, n, u, d, x, y, Then(g0, h0)] tm (lem_composition_pair [g0, h0, set2, set1, set1] q (andE3 tp)) f;
     note e3 = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [y, Rest(g0), h0] (andE1 fo) rm k;
     have e4 : A((y, Rest(Then(g0, h0)))) = A((y, Then(Rest(g0), h0))) by rewrite [as] (refl [A((y, Then(Rest(g0), h0)))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
+    show by rewrite [e1] (eqTrans e2 (eqTrans e4 (eqSym e3)));
   qed;
-  have c2 : Rest(g0) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) proof
-    assume q : Rest(g0) in OpenBox(n, u);
+  case q;
     note w = lem_two_value [g0] sm;
     note wt = lem_arrow_value_pair [omega, omega, h0, g0(set2)] (andE1 tp) (andE2 w);
     note dm = andE1 (use (andE1 hf) [Rest(g0)] q);
@@ -371,12 +356,11 @@ proof
     have e8 : A((d(Rest(g0)), Then(LiftedMap(h0), AtEnd(h0(g0(set2)))))) = A((d(Rest(g0)), Then(AtEnd(g0(set2)), h0))) by rewrite [eqTrans g1 (eqSym g2)] (refl [A((d(Rest(g0)), Then(AtEnd(g0(set2)), h0)))]);
     show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by rewrite [e1] (eqTrans e2 (eqTrans e3 (eqTrans e5 (eqTrans e6 (eqTrans e8 (eqSym e7))))));
   qed;
-  show TubeValue(A, OpenBox(n, u), d, x, y, Then(g0, h0)) = A((TubeValue(A, OpenBox(n, u), d, x, y, g0), h0)) by orE (lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m) c0 c1 c2;
 qed;
 
 lemma lem_tube_value_cut : forall X A n q0 u d x y g0. TubeData(X, A, n, q0, u, d, x, y) --> g0 in OpenBox(Succ(n), q0) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0)
 proof
-  take X A n q0 u d x y g0; assume h : TubeData(X, A, n, q0, u, d, x, y); assume m : g0 in OpenBox(Succ(n), q0);
+  take X A n q0 u d x y g0; assume h m;
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   note hf = fwd (unfold def_path_family [X, A, n, u, d]) (andE4 hd);
   note sm = andE1 (lem_box_parts [Succ(n), q0, g0] m);
@@ -386,28 +370,26 @@ proof
   note tb = lem_two_below [n] (andE2 hd);
   have as1 : Then(Then(ShiftMap, Cut(Succ(n))), g0) = Then(Then(Cut(n), ShiftMap), g0) by rewrite [thm_shift_cut [n] (andE2 hd)] (refl [Then(Then(Cut(n), ShiftMap), g0)]);
   note as = eqTrans (eqSym (thm_composition_associative [ShiftMap, Cut(Succ(n)), g0])) (eqTrans as1 (thm_composition_associative [Cut(n), ShiftMap, g0]));
-  have c0 : (set2, set0) in g0 /\ ~((set2, set0) = q0) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
-    assume q : (set2, set0) in g0 /\ ~((set2, set0) = q0);
+  cases lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m;
+  case q;
     note f = use (andE5 hd) (andE2 q);
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set0, x]) f;
     note e1 = lem_tube_start [X, A, n, u, d, x, y, g0] sm (andE1 q) f;
     note e2 = lem_tube_start [X, A, n, u, d, x, y, Then(Cut(Succ(n)), g0)] tm (lem_cut_then_below [Succ(n), g0, set2, set0] sm tb (andE1 q)) f;
     note e3 = lem_size_action [X, A, n, x, Rest(g0)] (andE1 hd) (andE1 fo) (andE2 fo) rm;
     have e4 : A((x, Rest(Then(Cut(Succ(n)), g0)))) = A((x, Then(Cut(n), Rest(g0)))) by rewrite [as] (refl [A((x, Then(Cut(n), Rest(g0))))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
+    show by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
   qed;
-  have c1 : (set2, set1) in g0 --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
-    assume q : (set2, set1) in g0;
+  case q;
     note f = andE6 hd;
     note fo = fwd (unfold def_fits_end [X, A, n, u, d, set1, y]) f;
     note e1 = lem_tube_end [X, A, n, u, d, x, y, g0] sm q f;
     note e2 = lem_tube_end [X, A, n, u, d, x, y, Then(Cut(Succ(n)), g0)] tm (lem_cut_then_below [Succ(n), g0, set2, set1] sm tb q) f;
     note e3 = lem_size_action [X, A, n, y, Rest(g0)] (andE1 hd) (andE1 fo) (andE2 fo) rm;
     have e4 : A((y, Rest(Then(Cut(Succ(n)), g0)))) = A((y, Then(Cut(n), Rest(g0)))) by rewrite [as] (refl [A((y, Then(Cut(n), Rest(g0))))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
+    show by eqTrans e2 (eqTrans e4 (eqTrans e3 (eqSym e1)));
   qed;
-  have c2 : Rest(g0) in OpenBox(n, u) --> TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) proof
-    assume q : Rest(g0) in OpenBox(n, u);
+  case q;
     note w = lem_two_value [g0] sm;
     have q2 : Rest(Then(Cut(Succ(n)), g0)) in OpenBox(n, u) by rewrite [as] (lem_open_box_cut [n, u, Rest(g0)] (andE2 hd) q);
     note e1 = lem_tube_side [A, n, u, d, x, y, g0] q;
@@ -415,69 +397,68 @@ proof
     note v2 = andE1 (lem_value_at [Then(Cut(Succ(n)), g0), set2, g0(set2)] tm (lem_cut_then_below [Succ(n), g0, set2, g0(set2)] sm tb (andE1 w)));
     have e3 : A((d(Rest(Then(Cut(Succ(n)), g0))), AtEnd((Then(Cut(Succ(n)), g0))(set2)))) = A((d(Then(Cut(n), Rest(g0))), AtEnd(g0(set2)))) by rewrite [as, v2] (refl [A((d(Then(Cut(n), Rest(g0))), AtEnd(g0(set2))))]);
     have e4 : A((d(Then(Cut(n), Rest(g0))), AtEnd(g0(set2)))) = A((d(Rest(g0)), AtEnd(g0(set2)))) by rewrite [andE2 (use (andE1 hf) [Rest(g0)] q)] (refl [A((d(Rest(g0)), AtEnd(g0(set2))))]);
-    show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by eqTrans e2 (eqTrans e3 (eqTrans e4 (eqSym e1)));
+    show by eqTrans e2 (eqTrans e3 (eqTrans e4 (eqSym e1)));
   qed;
-  show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by orE (lem_box_around_cases [n, u, q0, g0] (andE2 hd) (andE3 hd) m) c0 c1 c2;
 qed;
 
 lemma lem_tube_pair : forall A n q0 u d x y r c. (r, c) in Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y) --> r in OpenBox(Succ(n), q0) /\ c = TubeValue(A, OpenBox(n, u), d, x, y, r)
 proof
-  take A n q0 u d x y r c; assume h : (r, c) in Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y);
+  take A n q0 u d x y r c; assume h;
   obtain a where e : a in OpenBox(Succ(n), q0) /\ (r, c) = (a, TubeValue(A, OpenBox(n, u), d, x, y, a)) by andE2 (fwd (elem def_tube [A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y] [(r, c)]) h);
   note i = thm_dunaev_opair_injective [r, c, a, TubeValue(A, OpenBox(n, u), d, x, y, a)] (andE2 e);
   have m : r in OpenBox(Succ(n), q0) by rewrite [andE1 i] (andE1 e);
   have k : TubeValue(A, OpenBox(n, u), d, x, y, a) = TubeValue(A, OpenBox(n, u), d, x, y, r) by rewrite [eqSym (andE1 i)] (refl [TubeValue(A, OpenBox(n, u), d, x, y, r)]);
-  show r in OpenBox(Succ(n), q0) /\ c = TubeValue(A, OpenBox(n, u), d, x, y, r) by andI m (eqTrans (andE2 i) k);
+  show by andI m (eqTrans (andE2 i) k);
 qed;
 
 lemma lem_tube_pair_intro : forall X A n q u d k l r. TubeData(X, A, n, q, u, d, k, l) --> r in OpenBox(Succ(n), q) --> (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)
 proof
-  take X A n q u d k l r; assume h : TubeData(X, A, n, q, u, d, k, l);
-  assume m : r in OpenBox(Succ(n), q);
+  take X A n q u d k l r; assume h;
+  assume m;
   have t : (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) set by lem_dunaev_pair_set [r, TubeValue(A, OpenBox(n, u), d, k, l, r)] (andI (in_set m) (in_set (lem_tube_value_in [X, A, n, q, u, d, k, l, r] h m)));
-  show (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) by bwd (elem def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l] [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]) (andI t (exI [r] (andI m (refl [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]))));
+  show by bwd (elem def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l] [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]) (andI t (exI [r] (andI m (refl [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]))));
 qed;
 
 lemma lem_tube_in_arrow : forall X A n q u d k l. TubeData(X, A, n, q, u, d, k, l) --> Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) in Arrow(OpenBox(Succ(n), q), X)
 proof
-  take X A n q u d k l; assume h : TubeData(X, A, n, q, u, d, k, l);
+  take X A n q u d k l; assume h;
   have p : forall z. z in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) --> exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), q) /\ v in X) proof
-    take z; assume m : z in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l);
+    take z; assume m;
     obtain r where e : r in OpenBox(Succ(n), q) /\ z = (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) by andE2 (fwd (elem def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l] [z]) m);
-    show exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), q) /\ v in X) by exI [r] (exI [TubeValue(A, OpenBox(n, u), d, k, l, r)] (andI (andE2 e) (andI (andE1 e) (lem_tube_value_in [X, A, n, q, u, d, k, l, r] h (andE1 e)))));
+    show by exI [r] (exI [TubeValue(A, OpenBox(n, u), d, k, l, r)] (andI (andE2 e) (andI (andE1 e) (lem_tube_value_in [X, A, n, q, u, d, k, l, r] h (andE1 e)))));
   qed;
   have t : forall x. x in OpenBox(Succ(n), q) --> exists y. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) proof
-    take x; assume m : x in OpenBox(Succ(n), q);
-    show exists y. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) by exI [TubeValue(A, OpenBox(n, u), d, k, l, x)] (lem_tube_pair_intro [X, A, n, q, u, d, k, l, x] h m);
+    take x; assume m;
+    show by exI [TubeValue(A, OpenBox(n, u), d, k, l, x)] (lem_tube_pair_intro [X, A, n, q, u, d, k, l, x] h m);
   qed;
   have w : forall x y z. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) /\ (x, z) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) --> y = z proof
-    take x y z; assume m : (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) /\ (x, z) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l);
-    show y = z by eqTrans (andE2 (lem_tube_pair [A, n, q, u, d, k, l, x, y] (andE1 m))) (eqSym (andE2 (lem_tube_pair [A, n, q, u, d, k, l, x, z] (andE2 m))));
+    take x y z; assume m;
+    show by eqTrans (andE2 (lem_tube_pair [A, n, q, u, d, k, l, x, y] (andE1 m))) (eqSym (andE2 (lem_tube_pair [A, n, q, u, d, k, l, x, z] (andE2 m))));
   qed;
   show Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) in Arrow(OpenBox(Succ(n), q), X) by lem_arrow_from_pairs [OpenBox(Succ(n), q), X, Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)] (lem_open_box_set [Succ(n), q]) p t (bwd (unfold def_single_valued [Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)]) w);
 qed;
 
 lemma lem_tube_at : forall X A n q u d k l r. TubeData(X, A, n, q, u, d, k, l) --> r in OpenBox(Succ(n), q) --> (Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l))(r) = TubeValue(A, OpenBox(n, u), d, k, l, r)
 proof
-  take X A n q u d k l r; assume h : TubeData(X, A, n, q, u, d, k, l); assume m : r in OpenBox(Succ(n), q);
-  show (Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l))(r) = TubeValue(A, OpenBox(n, u), d, k, l, r) by andE3 (lem_arrow_pair [OpenBox(Succ(n), q), X, Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l), r, TubeValue(A, OpenBox(n, u), d, k, l, r)] (lem_tube_in_arrow [X, A, n, q, u, d, k, l] h) (lem_tube_pair_intro [X, A, n, q, u, d, k, l, r] h m));
+  take X A n q u d k l r; assume h m;
+  show by andE3 (lem_arrow_pair [OpenBox(Succ(n), q), X, Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l), r, TubeValue(A, OpenBox(n, u), d, k, l, r)] (lem_tube_in_arrow [X, A, n, q, u, d, k, l] h) (lem_tube_pair_intro [X, A, n, q, u, d, k, l, r] h m));
 qed;
 
 lemma lem_tube_contents : forall X A n q0 u d x y. TubeData(X, A, n, q0, u, d, x, y) --> BoxContents(X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))
 proof
-  take X A n q0 u d x y; assume h : TubeData(X, A, n, q0, u, d, x, y);
+  take X A n q0 u d x y; assume h;
   note hd = fwd (unfold def_tube_data [X, A, n, q0, u, d, x, y]) h;
   have a : forall s t. s in OpenBox(Succ(n), q0) --> t in M --> (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(Then(s, t)) = A(((Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(s), t)) proof
-    take s t; assume m : s in OpenBox(Succ(n), q0); assume k : t in M;
+    take s t; assume m k;
     note e1 = lem_tube_at [X, A, n, q0, u, d, x, y, s] h m;
     note e2 = lem_tube_at [X, A, n, q0, u, d, x, y, Then(s, t)] h (thm_open_box_stable [Succ(n), q0, s, t] m k);
-    show (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(Then(s, t)) = A(((Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(s), t)) by rewrite [e1] (eqTrans e2 (lem_tube_value_moved [X, A, n, q0, u, d, x, y, s, t] h m k));
+    show by rewrite [e1] (eqTrans e2 (lem_tube_value_moved [X, A, n, q0, u, d, x, y, s, t] h m k));
   qed;
   have b : forall s. s in OpenBox(Succ(n), q0) --> (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(Then(Cut(Succ(n)), s)) = (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(s) proof
-    take s; assume m : s in OpenBox(Succ(n), q0);
+    take s; assume m;
     note e1 = lem_tube_at [X, A, n, q0, u, d, x, y, s] h m;
     note e2 = lem_tube_at [X, A, n, q0, u, d, x, y, Then(Cut(Succ(n)), s)] h (lem_open_box_cut [Succ(n), q0, s] (lem_successor_size [n] (andE2 hd)) m);
-    show (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(Then(Cut(Succ(n)), s)) = (Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))(s) by eqTrans e2 (eqTrans (lem_tube_value_cut [X, A, n, q0, u, d, x, y, s] h m) (eqSym e1));
+    show by eqTrans e2 (eqTrans (lem_tube_value_cut [X, A, n, q0, u, d, x, y, s] h m) (eqSym e1));
   qed;
   show BoxContents(X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y)) by lem_box_contents_intro [X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y)] (lem_tube_in_arrow [X, A, n, q0, u, d, x, y] h) a b;
 qed;

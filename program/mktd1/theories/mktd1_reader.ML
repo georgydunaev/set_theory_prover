@@ -21,6 +21,11 @@
       note h = J;               a fact, the formula that J proves
       obtain v1 ... vn where h : FORMULA by J;   opens an existential (no take/assume after)
       show FORMULA by J;        the last step (or show FORMULA proof ... qed)
+      cases J;                  instead of show: J proves A1 \/ ... \/ An, and for each Ai follows a branch
+        case h; STEP; ... qed;  or  case h by J;    with the hypothesis h : Ai
+      parts;                    instead of show: a branch "part; STEP; ... qed;" or "part by J;" for each part of
+                                A <--> B, X = Y, X c= Y (the inclusions as forall z. z in X --> z in Y) or A1 /\ ... /\ An
+      assume h k;   show by J;  the same without the formulas: the next premises, and what is left to show
   and a justification J is a word with its arguments: a fact or hypothesis h, a named theorem
   with its arguments (NAME [t1, t2] J1 J2: instance, then premises), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
   a procedure of the table in word (use J [t1] J1, andI J1 J2, orE J F G, rewrite [h1, h2] J,
@@ -293,6 +298,16 @@ struct
     let val (a, _) = SeqKitBase.dest_impl (concl f)
     in SeqKitBase.use f (SeqKitBase.hyp (a :: gl) a) end
 
+  (* X c= Y from forall v. v in X --> v in Y *)
+  fun inclusion where_ th =
+    case DefGen.strip_fora (concl th) of
+        ([v], body) =>
+          let open SeqKitBase
+              val (vx, vy) = dest_impl body
+              val (_, x) = dest_in vx val (_, y) = dest_in vy
+          in bwd (sub_iff x y v) th end
+      | _ => fail where_ "subI: expected forall v. v in X --> v in Y"
+
   fun proof where_ (env : Env) (s : string) : Thm =
     case argTexts where_ s of
         [] => fail where_ "an empty justification"
@@ -436,13 +451,7 @@ struct
                  [EInject (HC (CpKappa b))] => lift gl (EpsChoiceAx b)
                | _ => fail where_ "choice [{x | phi}]")
         (* subI f: f proves forall v. v in X --> v in Y *)
-        | ("subI", [a]) =>
-            (case DefGen.strip_fora (concl (p a)) of
-                 ([v], body) =>
-                   let val (vx, y) = dest_impl body
-                       val (_, x) = dest_in vx val (_, yy) = dest_in y
-                   in bwd (sub_iff x yy v) (p a) end
-               | _ => fail where_ "subI: expected forall v. v in X --> v in Y")
+        | ("subI", [a]) => inclusion where_ (p a)
         | ("exI", [fm, t, a]) => (case cs t of [x] => exI (f fm) x (p a) | _ => fail where_ "exI {phi} [t] J")
         (* uniqueE J: J proves exists! y. phi; gives the two parts from which uniqueI makes it *)
         | ("uniqueE", [a]) =>
@@ -492,8 +501,26 @@ struct
         lift gl (proof where_ (env gl facts goal) j)
         handle Mktd1Error m => raise Mktd1Error m
              | e => fail where_ (what ^ " by " ^ trim j ^ ": " ^ exnMessage e)
-      (* a have or show: by J, or a block of its own *)
+      (* [WHY] what is left to show after the takes and assumes: "assume h;" and "show by J;" read their formula from it, so
+         that a formula stated one line above is not written again. NONE if the statement has another form. *)
+      val target : Truth.Expression option ref = ref (SOME head)
+      fun passTo step = target := (case !target of NONE => NONE | SOME fm => (SOME (step fm) handle _ => NONE))
+      fun left_ what = case !target of SOME fm => fm | NONE => fail where_ (what ^ " without a formula: the statement does not give it")
+      fun taken v fm =
+        let val (u, body) = SeqKitBase.dest_fora fm
+        in if u = variable where_ v then body
+           else valOf (Truth_Expression_subst (SeqKitBase.lo (EVar (variable where_ v))) Nat.zero u body) end
+      (* a have or show: by J, or a block of its own; without a formula, what is left to show *)
       fun claim gl facts what text rest =
+        if String.isPrefix "by " text then
+          let val fm = left_ what
+          in (fm, checked what fm (justified gl facts fm what (String.extract (text, 3, NONE))), rest) end
+        else if text = "proof" orelse String.isPrefix "proof " text then
+          let val fm = left_ what
+              val first = trim (String.extract (text, 5, NONE))
+              val (th, after) = block file (where_ ^ ", " ^ what) abbrevs gl facts fm (if first = "" then rest else first :: rest)
+          in (fm, th, after) end
+        else
         case splitProof text of
             SOME (phi, first) =>
               let val fm = formula abbrevs where_ phi
@@ -511,12 +538,26 @@ struct
                    ("qed", SOME th) => (vars, gl, th, rest)
                  | ("qed", NONE) => fail where_ "no show step"
                  | (_, SOME _) => fail where_ ("a step after show: " ^ s)
-                 | ("take", _) => go rest (vars @ String.tokens Char.isSpace more) gl facts NONE
+                 | ("take", _) =>
+                     let val vs = String.tokens Char.isSpace more
+                     in List.app (fn v => passTo (taken v)) vs; go rest (vars @ vs) gl facts NONE end
                  | ("assume", _) =>
-                     let val (h, phi) = splitColon where_ more
-                         val fm = formula abbrevs where_ phi
-                         val gl' = fm :: gl
-                     in go rest vars gl' ((h, SeqKitBase.hyp gl' fm) :: List.map (fn (n, th) => (n, lift gl' th)) facts) NONE end
+                     let
+                       fun hypothesis (h, fm) (gl, facts) =
+                         let val gl' = fm :: gl
+                         in passTo (#2 o SeqKitBase.dest_impl);
+                            (gl', (h, SeqKitBase.hyp gl' fm) :: List.map (fn (n, th) => (n, lift gl' th)) facts) end
+                       (* assume h k: the next premises *)
+                       fun premises [] state = state
+                         | premises (h :: hs) state =
+                             premises hs (hypothesis (h, #1 (SeqKitBase.dest_impl (left_ ("assume " ^ h)))
+                                                         handle Mktd1Error m => raise Mktd1Error m
+                                                              | _ => fail where_ ("assume " ^ h ^ ": no premise is left")) state)
+                       val (gl', facts') =
+                         if CharVector.exists (fn c => c = #":") more
+                         then let val (h, phi) = splitColon where_ more in hypothesis (h, formula abbrevs where_ phi) (gl, facts) end
+                         else premises (String.tokens Char.isSpace more) (gl, facts)
+                     in go rest vars gl' facts' NONE end
                  | ("have", _) =>
                      let val (h, text) = splitColon where_ more
                          val (_, th, after) = claim gl facts ("have " ^ h) text rest
@@ -535,8 +576,55 @@ struct
                  | ("show", _) =>
                      let val (_, th, after) = claim gl facts "show" more rest
                      in go after vars gl facts (SOME th) end
+                 (* cases J: J proves A1 \/ ... \/ An; a branch "case h" for each Ai shows what is left to show from h : Ai *)
+                 | ("cases", _) =>
+                     let val th = justified gl facts Bot "cases" more
+                         val members = case concl th of
+                                           EInject (HP (TpDisj ms)) => ms
+                                         | f => fail where_ ("cases: no disjunction, " ^ AnsiiParser.printAnsiiTruth f)
+                         val goal = left_ "cases"
+                         val (proofs, after) =
+                           branches "case" gl facts (List.map (fn m => EInject (HP (TpImpl (m, goal)))) members) rest
+                     in go after vars gl facts (SOME (SeqKitBase.disjE th (List.map (under gl) proofs))) end
+                 (* parts: a branch "part" for each part of what is left to show *)
+                 | ("parts", _) =>
+                     let val (heads, join) = partsOf (left_ "parts")
+                         val (proofs, after) = branches "part" gl facts heads rest
+                     in go after vars gl facts (SOME (join proofs)) end
                  | _ => fail where_ ("unknown step " ^ w)
             end
+      (* a branch: "case h; STEPS; qed", "part; STEPS; qed" or, with one step, "case h by J" and "part by J" *)
+      and branches _ _ _ [] rest = ([], rest)
+        | branches kw _ _ _ [] = fail where_ ("too few branches: " ^ kw ^ " expected")
+        | branches kw gl facts (fm :: fms) (s :: rest) =
+            let
+              val (w, more) = firstWord s
+              val _ = if w = kw then () else fail where_ ("expected the branch " ^ kw ^ ", got " ^ s)
+              val (h, own) =
+                if String.isPrefix "by " more then ("", ["show " ^ more, "qed"])
+                else let val (h, r) = firstWord more in (h, if r = "" then [] else ["show " ^ r, "qed"]) end
+              val first = if kw = "case" then if h = "" then fail where_ "case h" else ["assume " ^ h] else []
+              val (th, after) = block file (where_ ^ ", " ^ s) abbrevs gl facts fm (first @ own @ rest)
+              val (ths, last) = branches kw gl facts fms after
+            in (th :: ths, last) end
+      (* A <--> B: the two implications; X c= Y: forall v. v in X --> v in Y; X = Y: the two inclusions, each in this form;
+         A1 /\ ... /\ An: the members *)
+      and partsOf fm =
+        let
+          fun impl (a, b) = EInject (HP (TpImpl (a, b)))
+          fun inside_ (x, y) =
+            let val v = DefGen.fresh_var ()
+            in EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, TClass),
+                 impl (EInject (HP (TpIn (EVar v, x))), EInject (HP (TpIn (EVar v, y))))))))) end
+          fun one f = (SOME (f fm)) handle _ => NONE
+        in case (one SeqKitBase.dest_iff, one SeqKitBase.dest_eq, one SeqKitBase.dest_sub, fm) of
+               (SOME (a, b), _, _, _) => ([impl (a, b), impl (b, a)], fn [x, y] => DefGen.iff_intro x y | _ => fail where_ "parts")
+             | (_, SOME (x, y), _, _) => ([inside_ (x, y), inside_ (y, x)], fn [a, b] => SeqKitBase.eqI (inclusion where_ a) (inclusion where_ b)
+                                                                           | _ => fail where_ "parts")
+             | (_, _, SOME xy, _) => ([inside_ xy], fn [a] => inclusion where_ a | _ => fail where_ "parts")
+             | (_, _, _, EInject (HP (TpConj ms))) => (ms, SeqKitBase.conjI)
+             | _ => fail where_ ("parts: no parts of " ^ AnsiiParser.printAnsiiTruth fm)
+        end
       (* [WHY] exE_as discharges the witness hypothesis of the rest of the block, so no take or
          assume may follow: the hypotheses after the rest are those before obtain *)
       and obtain rest vars gl facts more =
@@ -546,14 +634,16 @@ struct
                                | NONE => fail where_ ("obtain v where h : FORMULA by J, got obtain " ^ more)
           val ws = String.tokens Char.isSpace head
           val _ = if null ws then fail where_ ("obtain needs at least one variable: obtain " ^ more) else ()
-          val (h, claimText) = splitColon where_ text
-          val (phi, j) = splitBy where_ claimText
-          val stated = formula abbrevs where_ phi
+          val (h, claimText) = splitBy where_ text
+          val (h, stated, j) =
+            if CharVector.exists (fn c => c = #":") h
+            then let val (h, phi) = splitColon where_ h in (h, SOME (formula abbrevs where_ phi), claimText) end
+            else (h, NONE, claimText)      (* "obtain v where h by J": the formula that J gives *)
           val ex = justified gl facts Bot ("obtain " ^ h) j
           val after = ref ([] : string list)
           (* opens the variables one by one; the last witness is the hypothesis h *)
           fun open_ [] gl' th =
-                if sameFormula (concl th, stated) then
+                if (case stated of SOME fm => sameFormula (concl th, fm) | NONE => true) then
                   let val (vars', gl'', result, rest') =
                         go rest vars gl' ((h, th) :: List.map (fn (n, t) => (n, lift gl' t)) facts) NONE
                   in if vars' = vars andalso gl'' = gl' then (after := rest'; result)

@@ -10,16 +10,16 @@ abbrevTerm Fits := {n | n in omega /\ EmptySet in F(n) /\ omega <= F(n) /\ F(n) 
 #   Functions(Y, K) ~ Functions(Y, X) x K (thm_hausdorff_formula) ~ (P x X) x K ~ P x (X x K) ~ P x K.
 lemma thm_aleph_power : forall F Y. F(EmptySet) = omega /\ (forall x. x in omega --> F(x u+ {x}) = SuccCard(F(x))) --> omega <= Y /\ Y set --> (forall x. x in omega --> |Functions(Y, F(x))| = |ClassProduct(P, F(x))|)
 proof
-  take F Y; assume v : F(EmptySet) = omega /\ (forall x. x in omega --> F(x u+ {x}) = SuccCard(F(x))); assume h : omega <= Y /\ Y set;
+  take F Y; assume v h;
   note ind = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
   note z = andE1 ind;
   note one = use (andE2 ind) [EmptySet] z;
   have start : EmptySet in Fits proof
     note i = thm_card_less_eq_transitive [omega, Y, P] (andE1 h) (thm_class_injects_into_power_class [Y]);
     have d : EmptySet = EmptySet u+ {EmptySet} --> Bot proof
-      assume e : EmptySet = EmptySet u+ {EmptySet};
+      assume e;
       have m : EmptySet in EmptySet by rewrite [e] (thm_in_own_successor [EmptySet] (in_set z));
-      show Bot by negE (lem_empty_set_has_no_member [EmptySet]) m;
+      show by negE (lem_empty_set_has_no_member [EmptySet]) m;
     qed;
     note f = thm_infinite_functions_cardinality [Y, omega, EmptySet, EmptySet u+ {EmptySet}] h (andI (andI z one) (negI d)) i;
     note g = thm_infinite_class_product [P, omega] i i (exI {exists y. y in omega} [EmptySet] z);
@@ -27,15 +27,15 @@ proof
     have l : omega <= F(EmptySet) by rewrite [andE1 v] (thm_subclass_implies_card_less_eq [omega, omega] (eqSub1 (refl [omega])));
     have s : F(EmptySet) set by rewrite [andE1 v] (in_set thm_omega_in_ordinals);
     have c : |Functions(Y, F(EmptySet))| = |ClassProduct(P, F(EmptySet))| by rewrite [andE1 v] (eqTrans f (eqSym g));
-    show EmptySet in Fits by bwd (compr [Fits] [EmptySet]) (andI (in_set z) (andI z m l s c));
+    show by bwd (compr [Fits] [EmptySet]) (andI (in_set z) (andI z m l s c));
   qed;
   have next : forall a. a in Fits --> a u+ {a} in Fits proof
-    take a; assume q0 : a in Fits;
+    take a; assume q0;
     note q = andE2 (fwd (compr [Fits] [a]) q0);
     note e = use (andE2 v) [a] (andE1 q);
     have back : SuccCard(F(a)) <= F(a) --> F(a) <= SuccCard(F(a)) proof
-      assume r : SuccCard(F(a)) <= F(a);
-      show F(a) <= SuccCard(F(a)) by botE (negE (fwd (unfold def_card_less [F(a), SuccCard(F(a))]) (thm_set_less_than_successor_cardinal [F(a)] (andE4 q))) r);
+      assume r;
+      show by botE (negE (fwd (unfold def_card_less [F(a), SuccCard(F(a))]) (thm_set_less_than_successor_cardinal [F(a)] (andE4 q))) r);
     qed;
     note up = orE (thm_class_size_comparable [F(a), SuccCard(F(a))]) (id {F(a) <= SuccCard(F(a))}) back;
     note i = thm_card_less_eq_transitive [omega, F(a), SuccCard(F(a))] (andE3 q) up;
@@ -55,8 +55,8 @@ proof
   qed;
   note closed = bwd (unfold def_inductive_class [Fits]) (andI start next);
   have all : forall x. x in omega --> |Functions(Y, F(x))| = |ClassProduct(P, F(x))| proof
-    take x; assume m : x in omega;
-    show |Functions(Y, F(x))| = |ClassProduct(P, F(x))| by andE5 (andE2 (fwd (compr [Fits] [x]) (use (fwd (unfold def_omega [x]) m) [Fits] closed)));
+    take x; assume m;
+    show by andE5 (andE2 (fwd (compr [Fits] [x]) (use (fwd (unfold def_omega [x]) m) [Fits] closed)));
   qed;
   show forall x. x in omega --> |Functions(Y, F(x))| = |ClassProduct(P, F(x))| by all;
 qed;

@@ -9,104 +9,90 @@ section "Ordinals, successors and unions";
 
 lemma thm_on_member_subclass : forall B. B in ON --> B c= ON
 proof
-  show forall B. B in ON --> B c= ON by fwd (unfold def_transitive_class [ON]) lem_ordinals_transitive;
+  show by fwd (unfold def_transitive_class [ON]) lem_ordinals_transitive;
 qed;
 
 lemma thm_member_subclass_of_union : forall K x. x in K --> x c= Union(K)
 proof
-  take K x; assume m : x in K;
-  have s : forall z. z in x --> z in Union(K) proof
-    take z; assume n : z in x;
-    show z in Union(K) by bwd (elem def_unary_union [K] [z]) (andI (in_set n) (exI [x] (andI m n)));
+  take K x; assume m;
+  parts;
+  part;
+    take z; assume n;
+    show by bwd (elem def_unary_union [K] [z]) (andI (in_set n) (exI [x] (andI m n)));
   qed;
-  show x c= Union(K) by subI s;
 qed;
 
 lemma thm_ordinal_member_or_includes : forall a b. a in ON --> b in ON --> a in b \/ b c= a
 proof
-  take a b; assume p : a in ON; assume q : b in ON;
-  have l : a in b --> a in b \/ b c= a proof
-    assume h : a in b;
-    show a in b \/ b c= a by orI1 h;
-  qed;
+  take a b; assume p q;
   have e : a = b --> a in b \/ b c= a proof
-    assume h : a = b;
-    show a in b \/ b c= a by orI2 (eqSub2 h);
+    assume h;
+    show by orI2 (eqSub2 h);
   qed;
   have r : b in a --> a in b \/ b c= a proof
-    assume h : b in a;
-    show a in b \/ b c= a by orI2 (lem_ordinal_member_is_subclass [a, b] p h);
+    assume h;
+    show by orI2 (lem_ordinal_member_is_subclass [a, b] p h);
   qed;
-  have s : a = b \/ b in a --> a in b \/ b c= a proof
-    assume h : a = b \/ b in a;
-    show a in b \/ b c= a by orE h e r;
-  qed;
-  show a in b \/ b c= a by orE (lem_ordinal_trichotomy [a] p [b] q) l s;
+  cases lem_ordinal_trichotomy [a] p [b] q;
+  case h by orI1 h;
+  case h by orE h e r;
 qed;
 
 lemma thm_subclass_of_successor : forall a. a c= (a u+ {a})
 proof
   take a;
-  have s : forall x. x in a --> x in (a u+ {a}) proof
-    take x; assume m : x in a;
-    show x in (a u+ {a}) by bwd (elem def_binary_union [a, {a}] [x]) (andI (in_set m) (orI1 m));
+  parts;
+  part;
+    take x; assume m;
+    show by bwd (elem def_binary_union [a, {a}] [x]) (andI (in_set m) (orI1 m));
   qed;
-  show a c= (a u+ {a}) by subI s;
 qed;
 
 lemma thm_successor_member_cases : forall a x. x in (a u+ {a}) --> x in a \/ x = a
 proof
-  take a x; assume m : x in (a u+ {a});
-  have l : x in a --> x in a \/ x = a proof
-    assume h : x in a;
-    show x in a \/ x = a by orI1 h;
-  qed;
-  have r : x in {a} --> x in a \/ x = a proof
-    assume h : x in {a};
-    show x in a \/ x = a by orI2 (andE2 (fwd (elem def_singleton [a] [x]) h));
-  qed;
-  show x in a \/ x = a by orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) m)) l r;
+  take a x; assume m;
+  cases andE2 (fwd (elem def_binary_union [a, {a}] [x]) m);
+  case h by orI1 h;
+  case h by orI2 (andE2 (fwd (elem def_singleton [a] [x]) h));
 qed;
 
 lemma thm_limit_ordinal_successor : forall b c. isLimitOrd(b) --> c in b --> (c u+ {c}) in b
 proof
-  take b c; assume h : isLimitOrd(b); assume m : c in b;
-  show (c u+ {c}) in b by use (andE2 (fwd (lem_limit_ordinal_expanded [b]) h)) [c] m;
+  take b c; assume h m;
+  show by use (andE2 (fwd (lem_limit_ordinal_expanded [b]) h)) [c] m;
 qed;
 
 lemma lem_ordinal_class_cases : forall A. isOrdClass(A) --> A in ON \/ A = ON
 proof
-  take A; assume o : isOrdClass(A);
+  take A; assume o;
   have s : A set --> A in ON \/ A = ON proof
-    assume h : A set;
-    show A in ON \/ A = ON by orI1 (lem_set_ordinal_in_ordinals [A] (andI h o));
+    assume h;
+    show by orI1 (lem_set_ordinal_in_ordinals [A] (andI h o));
   qed;
   have p : ~(A set) --> A in ON \/ A = ON proof
-    assume h : ~(A set);
+    assume h;
     have l : forall x. x in A --> x in ON proof
-      take x; assume m : x in A;
-      show x in ON by lem_set_ordinal_in_ordinals [x] (andI (in_set m) (lem_member_of_ordinal_is_ordinal [A, x] (andI o m)));
+      take x; assume m;
+      show by lem_set_ordinal_in_ordinals [x] (andI (in_set m) (lem_member_of_ordinal_is_ordinal [A, x] (andI o m)));
     qed;
     have r : forall x. x in ON --> x in A proof
-      take x; assume m : x in ON;
+      take x; assume m;
       have n : ~(x in A) --> x in A proof
-        assume a : ~(x in A);
+        assume a;
         have i : forall z. z in A --> z in x proof
-          take z; assume k : z in A;
+          take z; assume k;
           have e : z = x --> z in x proof
-            assume q : z = x;
+            assume q;
             have w : x in A by rewrite [q] k;
-            show z in x by botE (negE a w);
+            show by botE (negE a w);
           qed;
           have g : x in z --> z in x proof
-            assume q : x in z;
-            show z in x by botE (negE a (subE (use (fwd (unfold def_transitive_class [A]) (andE1 (fwd (unfold def_ordinal_class [A]) o))) [z] k) q));
+            assume q;
+            show by botE (negE a (subE (use (fwd (unfold def_transitive_class [A]) (andE1 (fwd (unfold def_ordinal_class [A]) o))) [z] k) q));
           qed;
-          have f : z = x \/ x in z --> z in x proof
-            assume q : z = x \/ x in z;
-            show z in x by orE q e g;
-          qed;
-          show z in x by orE (lem_ordinal_trichotomy [z] (l [z] k) [x] m) (id {z in x}) f;
+          cases lem_ordinal_trichotomy [z] (l [z] k) [x] m;
+          case h by h;
+          case q by orE q e g;
         qed;
         show x in A by botE (negE h (HeredityAx [A, x] (andI (subI i) (in_set m))));
       qed;
@@ -119,20 +105,20 @@ qed;
 
 lemma lem_union_of_ordinal_set_in_on : forall A. A set /\ A c= ON --> Union(A) in ON
 proof
-  take A; assume h : A set /\ A c= ON;
+  take A; assume h;
   have t : forall B. B in Union(A) --> B c= Union(A) proof
-    take B; assume m : B in Union(A);
+    take B; assume m;
     obtain y where q : y in A /\ B in y by andE2 (fwd (elem def_unary_union [A] [B]) m);
-    have s : forall z. z in B --> z in Union(A) proof
-      take z; assume n : z in B;
-      show z in Union(A) by subE (thm_member_subclass_of_union [A, y] (andE1 q)) (subE (lem_ordinal_member_is_subclass [y, B] (subE (andE2 h) (andE1 q)) (andE2 q)) n);
+    parts;
+    part;
+      take z; assume n;
+      show by subE (thm_member_subclass_of_union [A, y] (andE1 q)) (subE (lem_ordinal_member_is_subclass [y, B] (subE (andE2 h) (andE1 q)) (andE2 q)) n);
     qed;
-    show B c= Union(A) by subI s;
   qed;
   have e : forall B. B in Union(A) --> isTransClass(B) proof
-    take B; assume m : B in Union(A);
+    take B; assume m;
     obtain y where q : y in A /\ B in y by andE2 (fwd (elem def_unary_union [A] [B]) m);
-    show isTransClass(B) by use (andE2 (fwd (unfold def_ordinal_class [y]) (lem_member_of_ordinals_is_ordinal [y] (subE (andE2 h) (andE1 q))))) [B] (andE2 q);
+    show by use (andE2 (fwd (unfold def_ordinal_class [y]) (lem_member_of_ordinals_is_ordinal [y] (subE (andE2 h) (andE1 q))))) [B] (andE2 q);
   qed;
   show Union(A) in ON by lem_set_ordinal_in_ordinals [Union(A)] (andI (lem_union_set_from_tarski [A] (andE1 h)) (bwd (unfold def_ordinal_class [Union(A)]) (andI (bwd (unfold def_transitive_class [Union(A)]) t) e)));
 qed;

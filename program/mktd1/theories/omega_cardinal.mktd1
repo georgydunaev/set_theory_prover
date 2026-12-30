@@ -17,28 +17,28 @@ abbrevTerm Small := {n | forall f X. X c= ON --> (exists u. u in X) --> Endless(
 # At most one member of X has the value n; without it X is still endless.
 lemma lem_endless_class_without_value : forall f X n. X c= ON --> Endless(X) --> OneToOne(f, X) --> (forall u. u in X --> (exists w. w in Rest(f, X, n) /\ u in w))
 proof
-  take f X n; assume o : X c= ON; assume e : Endless(X); assume i : OneToOne(f, X);
+  take f X n; assume o e i;
   have r : forall w. w in X --> ~(f(w) = n) --> w in Rest(f, X, n) proof
-    take w; assume m : w in X; assume h : ~(f(w) = n);
-    show w in Rest(f, X, n) by bwd (compr [Rest(f, X, n)] [w]) (andI (in_set m) (andI m h));
+    take w; assume m h;
+    show by bwd (compr [Rest(f, X, n)] [w]) (andI (in_set m) (andI m h));
   qed;
   show forall u. u in X --> (exists w. w in Rest(f, X, n) /\ u in w) proof
-    take u; assume m : u in X;
+    take u; assume m;
     obtain s where p : s in X /\ u in s by e [u] m;
     obtain t where q : t in X /\ s in t by e [s] (andE1 p);
     have a : f(s) = n --> (exists w. w in Rest(f, X, n) /\ u in w) proof
-      assume h : f(s) = n;
+      assume h;
       have k : f(t) = n --> Bot proof
-        assume g : f(t) = n;
+        assume g;
         have l : s in s by rewrite [eqSym (i [s, t] (andE1 p) (andE1 q) (eqTrans h (eqSym g)))] (andE2 q);
-        show Bot by negE (thm_not_in_self [s]) l;
+        show by negE (thm_not_in_self [s]) l;
       qed;
       note l = subE (lem_ordinal_member_is_subclass [t, s] (subE o (andE1 q)) (andE2 q)) (andE2 p);
-      show exists w. w in Rest(f, X, n) /\ u in w by exI [t] (andI (r [t] (andE1 q) (negI k)) l);
+      show by exI [t] (andI (r [t] (andE1 q) (negI k)) l);
     qed;
     have b : ~(f(s) = n) --> (exists w. w in Rest(f, X, n) /\ u in w) proof
-      assume h : ~(f(s) = n);
-      show exists w. w in Rest(f, X, n) /\ u in w by exI [s] (andI (r [s] (andE1 p) h) (andE2 p));
+      assume h;
+      show by exI [s] (andI (r [s] (andE1 p) h) (andE2 p));
     qed;
     show exists w. w in Rest(f, X, n) /\ u in w by cases a b;
   qed;
@@ -48,34 +48,34 @@ lemma lem_no_endless_class_in_number : omega c= Small
 proof
   have z : EmptySet in Small proof
     have s : forall f X. X c= ON --> (exists u. u in X) --> Endless(X) --> OneToOne(f, X) --> ~(forall u. u in X --> f(u) in EmptySet) proof
-      take f X; assume o : X c= ON; assume n : exists u. u in X; assume e : Endless(X); assume i : OneToOne(f, X);
+      take f X; assume o n e i;
       have b : (forall u. u in X --> f(u) in EmptySet) --> Bot proof
-        assume h : forall u. u in X --> f(u) in EmptySet;
+        assume h;
         obtain u where m : u in X by n;
-        show Bot by negE (lem_empty_set_has_no_member [f(u)]) (h [u] m);
+        show by negE (lem_empty_set_has_no_member [f(u)]) (h [u] m);
       qed;
-      show ~(forall u. u in X --> f(u) in EmptySet) by negI b;
+      show by negI b;
     qed;
-    show EmptySet in Small by bwd (compr [Small] [EmptySet]) (andI (in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive))) s);
+    show by bwd (compr [Small] [EmptySet]) (andI (in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive))) s);
   qed;
   have s : forall a. a in Small --> (a u+ {a}) in Small proof
-    take a; assume h : a in Small;
+    take a; assume h;
     note k = andE2 (fwd (compr [Small] [a]) h);
     have s : forall f X. X c= ON --> (exists u. u in X) --> Endless(X) --> OneToOne(f, X) --> ~(forall u. u in X --> f(u) in (a u+ {a})) proof
-      take f X; assume o : X c= ON; assume v : exists u. u in X; assume e : Endless(X); assume i : OneToOne(f, X);
+      take f X; assume o v e i;
       have r : forall x. x in Rest(f, X, a) --> x in X /\ ~(f(x) = a) proof
-        take x; assume m : x in Rest(f, X, a);
-        show x in X /\ ~(f(x) = a) by andE2 (fwd (compr [Rest(f, X, a)] [x]) m);
+        take x; assume m;
+        show by andE2 (fwd (compr [Rest(f, X, a)] [x]) m);
       qed;
       have a : forall x. x in Rest(f, X, a) --> x in ON proof
-        take x; assume m : x in Rest(f, X, a);
-        show x in ON by subE o (andE1 (r [x] m));
+        take x; assume m;
+        show by subE o (andE1 (r [x] m));
       qed;
       note l = lem_endless_class_without_value [f, X, a] o e i;
       have b : exists u. u in Rest(f, X, a) proof
         obtain u where m : u in X by v;
         obtain w where q : w in Rest(f, X, a) /\ u in w by l [u] m;
-        show exists u. u in Rest(f, X, a) by exI [w] (andE1 q);
+        show by exI [w] (andE1 q);
       qed;
       have c : Endless(Rest(f, X, a)) proof
         take u; assume m : u in Rest(f, X, a);
@@ -86,17 +86,15 @@ proof
         show f(u) = f(v) --> u = v by i [u, v] (andE1 (r [u] m)) (andE1 (r [v] q));
       qed;
       have g : (forall u. u in X --> f(u) in (a u+ {a})) --> Bot proof
-        assume j : forall u. u in X --> f(u) in (a u+ {a});
+        assume j;
         have t : forall u. u in Rest(f, X, a) --> f(u) in a proof
-          take u; assume m : u in Rest(f, X, a);
+          take u; assume m;
           note p = r [u] m;
-          have y : f(u) = a --> f(u) in a proof
-            assume q : f(u) = a;
-            show f(u) in a by botE (negE (andE2 p) q);
-          qed;
-          show f(u) in a by orE (thm_successor_member_cases [a, f(u)] (j [u] (andE1 p))) (id {f(u) in a}) y;
+          cases thm_successor_member_cases [a, f(u)] (j [u] (andE1 p));
+          case h by h;
+          case q by botE (negE (andE2 p) q);
         qed;
-        show Bot by negE (k [f, Rest(f, X, a)] (subI a) b c d) t;
+        show by negE (k [f, Rest(f, X, a)] (subI a) b c d) t;
       qed;
       show ~(forall u. u in X --> f(u) in (a u+ {a})) by negI g;
     qed;
@@ -107,24 +105,24 @@ qed;
 
 lemma lem_on_omega_compare : forall a. a in ON --> (forall n. n in omega --> n in a \/ a c= n)
 proof
-  take a; assume o : a in ON;
-  show forall n. n in omega --> n in a \/ a c= n proof
-    take n; assume m : n in omega;
-    show n in a \/ a c= n by thm_ordinal_member_or_includes [n, a] (subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) m) o;
+  take a; assume o;
+  show proof
+    take n; assume m;
+    show by thm_ordinal_member_or_includes [n, a] (subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) m) o;
   qed;
 qed;
 
 lemma lem_omega_pigeonhole : forall n. n in omega --> ~(omega <= n)
 proof
-  take n; assume m : n in omega;
+  take n; assume m;
   have b : omega <= n --> Bot proof
-    assume h : omega <= n;
+    assume h;
     obtain f where q : f:(omega) -> n /\ f injective by fwd (unfold def_card_less_eq [omega, n]) h;
     note p = fwd (thm_class_map_by_image [f, omega, n]) (andE1 q);
     note d = eqSub2 (andE2 (andE1 p));
     have o : forall x. x in omega --> x in ON proof
-      take x; assume k : x in omega;
-      show x in ON by subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) k;
+      take x; assume k;
+      show by subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) k;
     qed;
     note z = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
     have e : Endless(omega) proof
@@ -136,8 +134,8 @@ proof
       show u = v by lem_injective_values [f] (andE2 q) [u, v] (andI (andI (subE d k) (subE d l)) g);
     qed;
     have v : forall u. u in omega --> f(u) in n proof
-      take u; assume k : u in omega;
-      show f(u) in n by subE (andE2 p) (lem_value_in_image [f, omega, u] k (thm_class_function_value_is_set [f, u] (andE1 (andE1 p)) (subE d k)));
+      take u; assume k;
+      show by subE (andE2 p) (lem_value_in_image [f, omega, u] k (thm_class_function_value_is_set [f, u] (andE1 (andE1 p)) (subE d k)));
     qed;
     show Bot by negE (use (andE2 (fwd (compr [Small] [n]) (subE lem_no_endless_class_in_number m))) [f, omega] (subI o) (exI {exists u. u in omega} [EmptySet] (andE1 z)) e i) v;
   qed;
@@ -149,29 +147,27 @@ lemma lem_omega_card_eq : |omega| = omega
 proof
   note d = unfold def_cardinality [omega];
   note s = thm_subclass_implies_card_less_eq [omega, omega] (eqSub1 (refl [omega]));
-  have l : forall z. z in |omega| --> z in omega proof
-    take z; assume m : z in |omega|;
+  parts;
+  part;
+    take z; assume m;
     note i = andE2 (andE2 (fwd (elem def_binary_intersection [ON, Inter(Above)] [z]) (subE (eqSub1 d) m)));
-    show z in omega by use (andE2 (fwd (elem def_unary_intersection [Above] [z]) i)) [omega] (bwd (compr [Above] [omega]) (andI (in_set thm_omega_in_ordinals) (andI thm_omega_in_ordinals s)));
+    show by use (andE2 (fwd (elem def_unary_intersection [Above] [z]) i)) [omega] (bwd (compr [Above] [omega]) (andI (in_set thm_omega_in_ordinals) (andI thm_omega_in_ordinals s)));
   qed;
-  have r : forall z. z in omega --> z in |omega| proof
-    take z; assume m : z in omega;
+  part;
+    take z; assume m;
     note o = subE (thm_on_member_subclass [omega] thm_omega_in_ordinals) m;
     have a : forall y. y in Above --> z in y proof
-      take y; assume n : y in Above;
+      take y; assume n;
       note p = andE2 (fwd (compr [Above] [y]) n);
-      have b : y c= z --> z in y proof
-        assume k : y c= z;
-        show z in y by botE (negE (lem_omega_pigeonhole [z] m) (thm_card_less_eq_transitive [omega, y, z] (andE2 p) (thm_subclass_implies_card_less_eq [y, z] k)));
-      qed;
-      show z in y by orE (thm_ordinal_member_or_includes [z, y] o (andE1 p)) (id {z in y}) b;
+      cases thm_ordinal_member_or_includes [z, y] o (andE1 p);
+      case h by h;
+      case k by botE (negE (lem_omega_pigeonhole [z] m) (thm_card_less_eq_transitive [omega, y, z] (andE2 p) (thm_subclass_implies_card_less_eq [y, z] k)));
     qed;
-    show z in |omega| by subE (eqSub2 d) (bwd (elem def_binary_intersection [ON, Inter(Above)] [z]) (andI (in_set m) (andI o (bwd (elem def_unary_intersection [Above] [z]) (andI (in_set m) a)))));
+    show by subE (eqSub2 d) (bwd (elem def_binary_intersection [ON, Inter(Above)] [z]) (andI (in_set m) (andI o (bwd (elem def_unary_intersection [Above] [z]) (andI (in_set m) a)))));
   qed;
-  show |omega| = omega by eqI (subI l) (subI r);
 qed;
 
 lemma thm_omega_cardinal : isCard(omega)
 proof
-  show isCard(omega) by bwd (unfold def_is_cardinal [omega]) (exI [omega] lem_omega_card_eq);
+  show by bwd (unfold def_is_cardinal [omega]) (exI [omega] lem_omega_card_eq);
 qed;

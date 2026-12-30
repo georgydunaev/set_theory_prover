@@ -8,79 +8,73 @@ definition def_hoare_triple (S P c Q) : HoareTriple(S, P, c, Q) <--> forall s t.
 
 lemma lem_triple_intro : forall S P c Q. (forall s. forall t. s in P --> (s, t) in (Sem(S))(c) --> t in Q) --> HoareTriple(S, P, c, Q)
 proof
-  take S P c Q; assume h : forall s. forall t. s in P --> (s, t) in (Sem(S))(c) --> t in Q;
-  show HoareTriple(S, P, c, Q) by bwd (unfold def_hoare_triple [S, P, c, Q]) h;
+  take S P c Q; assume h;
+  show by bwd (unfold def_hoare_triple [S, P, c, Q]) h;
 qed;
 
 lemma lem_triple_use : forall S P c Q s t. HoareTriple(S, P, c, Q) --> s in P --> (s, t) in (Sem(S))(c) --> t in Q
 proof
-  take S P c Q s t; assume h : HoareTriple(S, P, c, Q); assume i : s in P; assume j : (s, t) in (Sem(S))(c);
-  show t in Q by use (fwd (unfold def_hoare_triple [S, P, c, Q]) h) [s, t] i j;
+  take S P c Q s t; assume h i j;
+  show by use (fwd (unfold def_hoare_triple [S, P, c, Q]) h) [s, t] i j;
 qed;
 
 lemma thm_hoare_step : forall S r P Q. S set --> r in StateRelations(S) --> (forall s. forall t. s in P --> (s, t) in r --> t in Q) --> HoareTriple(S, P, StepProgram(r), Q)
 proof
-  take S r P Q; assume g : S set; assume i : r in StateRelations(S); assume h : forall s t. s in P --> (s, t) in r --> t in Q;
+  take S r P Q; assume g i; assume h : forall s t. s in P --> (s, t) in r --> t in Q;
   have a : forall s t. s in P --> (s, t) in (Sem(S))(StepProgram(r)) --> t in Q proof
-    take s t; assume m : s in P; assume n : (s, t) in (Sem(S))(StepProgram(r));
+    take s t; assume m n;
     have n2 : (s, t) in r by rewrite [thm_meaning_of_step [S, r] g i] n;
-    show t in Q by h [s, t] m n2;
+    show by h [s, t] m n2;
   qed;
-  show HoareTriple(S, P, StepProgram(r), Q) by lem_triple_intro [S, P, StepProgram(r), Q] a;
+  show by lem_triple_intro [S, P, StepProgram(r), Q] a;
 qed;
 
 lemma thm_hoare_assignment : forall N x e Q. N set --> x in N --> e in Expressions(N) --> HoareTriple(States(N), {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}, AssignmentProgram(N, x, e), Q)
 proof
-  take N x e Q; assume g : N set; assume i : x in N; assume j : e in Expressions(N);
+  take N x e Q; assume g i j;
   have a : forall s t. s in {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q} --> (s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e)) --> t in Q proof
-    take s t; assume m : s in {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}; assume n : (s, t) in (Sem(States(N)))(AssignmentProgram(N, x, e));
+    take s t; assume m n;
     note k = fwd (thm_meaning_of_assignment [N, x, e, s, t] g i j) n;
-    show t in Q by rewrite [eqSym (andE2 k)] (andE2 (fwd (compr [{u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}] [s]) m));
+    show by rewrite [eqSym (andE2 k)] (andE2 (fwd (compr [{u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}] [s]) m));
   qed;
-  show HoareTriple(States(N), {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}, AssignmentProgram(N, x, e), Q) by lem_triple_intro [States(N), {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}, AssignmentProgram(N, x, e), Q] a;
+  show by lem_triple_intro [States(N), {u | Updated(u, x, (ExpressionValue(N, u))(e)) in Q}, AssignmentProgram(N, x, e), Q] a;
 qed;
 
 lemma thm_hoare_sequence : forall S c d P Q R. S set --> c in Programs(S) --> d in Programs(S) --> HoareTriple(S, P, c, R) --> HoareTriple(S, R, d, Q) --> HoareTriple(S, P, SequenceProgram(c, d), Q)
 proof
-  take S c d P Q R; assume g : S set; assume i : c in Programs(S); assume j : d in Programs(S); assume h : HoareTriple(S, P, c, R); assume k : HoareTriple(S, R, d, Q);
+  take S c d P Q R; assume g i j h k;
   have a : forall s t. s in P --> (s, t) in (Sem(S))(SequenceProgram(c, d)) --> t in Q proof
-    take s t; assume m : s in P; assume n : (s, t) in (Sem(S))(SequenceProgram(c, d));
+    take s t; assume m n;
     have n2 : (s, t) in RelationComposition((Sem(S))(c), (Sem(S))(d)) by rewrite [thm_meaning_of_sequence [S, c, d] g i j] n;
     obtain u where v : (s, u) in (Sem(S))(c) /\ (u, t) in (Sem(S))(d) by fwd (lem_relation_composition_pair [(Sem(S))(c), (Sem(S))(d), s, t]) n2;
-    show t in Q by lem_triple_use [S, R, d, Q, u, t] k (lem_triple_use [S, P, c, R, s, u] h m (andE1 v)) (andE2 v);
+    show by lem_triple_use [S, R, d, Q, u, t] k (lem_triple_use [S, P, c, R, s, u] h m (andE1 v)) (andE2 v);
   qed;
-  show HoareTriple(S, P, SequenceProgram(c, d), Q) by lem_triple_intro [S, P, SequenceProgram(c, d), Q] a;
+  show by lem_triple_intro [S, P, SequenceProgram(c, d), Q] a;
 qed;
 
 abbrevTerm Without (P b) := {u | u in P /\ ~(u in b)};
 
 lemma lem_without : forall P b s. s in P --> ~(s in b) --> s in Without(P, b)
 proof
-  take P b s; assume h : s in P; assume k : ~(s in b);
-  show s in Without(P, b) by bwd (compr [Without(P, b)] [s]) (andI (in_set h) (andI h k));
+  take P b s; assume h k;
+  show by bwd (compr [Without(P, b)] [s]) (andI (in_set h) (andI h k));
 qed;
 
 lemma lem_in_both : forall P b s. s in P --> s in b --> s in (P n+ b)
 proof
-  take P b s; assume h : s in P; assume k : s in b;
-  show s in (P n+ b) by bwd (elem def_binary_intersection [P, b] [s]) (andI (in_set h) (andI h k));
+  take P b s; assume h k;
+  show by bwd (elem def_binary_intersection [P, b] [s]) (andI (in_set h) (andI h k));
 qed;
 
 lemma thm_hoare_if : forall S b c d P Q. S set --> b in Power(S) --> c in Programs(S) --> d in Programs(S) --> HoareTriple(S, (P n+ b), c, Q) --> HoareTriple(S, Without(P, b), d, Q) --> HoareTriple(S, P, IfProgram(b, c, d), Q)
 proof
-  take S b c d P Q; assume g : S set; assume f : b in Power(S); assume i : c in Programs(S); assume j : d in Programs(S); assume h : HoareTriple(S, (P n+ b), c, Q); assume k : HoareTriple(S, Without(P, b), d, Q);
+  take S b c d P Q; assume g f i j h k;
   have a : forall s t. s in P --> (s, t) in (Sem(S))(IfProgram(b, c, d)) --> t in Q proof
-    take s t; assume m : s in P; assume n : (s, t) in (Sem(S))(IfProgram(b, c, d));
+    take s t; assume m n;
     have n2 : (s, t) in RelationChoice(b, (Sem(S))(c), (Sem(S))(d)) by rewrite [thm_meaning_of_if [S, b, c, d] g f i j] n;
-    have l : s in b /\ (s, t) in (Sem(S))(c) --> t in Q proof
-      assume v : s in b /\ (s, t) in (Sem(S))(c);
-      show t in Q by lem_triple_use [S, (P n+ b), c, Q, s, t] h (lem_in_both [P, b, s] m (andE1 v)) (andE2 v);
-    qed;
-    have r : ~(s in b) /\ (s, t) in (Sem(S))(d) --> t in Q proof
-      assume v : ~(s in b) /\ (s, t) in (Sem(S))(d);
-      show t in Q by lem_triple_use [S, Without(P, b), d, Q, s, t] k (lem_without [P, b, s] m (andE1 v)) (andE2 v);
-    qed;
-    show t in Q by orE (fwd (lem_relation_choice_pair [b, (Sem(S))(c), (Sem(S))(d), s, t]) n2) l r;
+    cases fwd (lem_relation_choice_pair [b, (Sem(S))(c), (Sem(S))(d), s, t]) n2;
+    case v by lem_triple_use [S, (P n+ b), c, Q, s, t] h (lem_in_both [P, b, s] m (andE1 v)) (andE2 v);
+    case v by lem_triple_use [S, Without(P, b), d, Q, s, t] k (lem_without [P, b, s] m (andE1 v)) (andE2 v);
   qed;
   show HoareTriple(S, P, IfProgram(b, c, d), Q) by lem_triple_intro [S, P, IfProgram(b, c, d), Q] a;
 qed;
@@ -90,42 +84,42 @@ abbrevTerm Keeps (P b) := {z | exists p. exists q. z = (p, q) /\ (p in P --> q i
 
 lemma lem_keeps : forall P b s t. (s, t) set --> ((s, t) in Keeps(P, b) <--> (s in P --> t in P /\ ~(t in b)))
 proof
-  take P b s t; assume h : (s, t) set;
-  have a : (s, t) in Keeps(P, b) --> s in P --> t in P /\ ~(t in b) proof
-    assume m : (s, t) in Keeps(P, b); assume n : s in P;
+  take P b s t; assume h;
+  parts;
+  part;
+    assume m n;
     obtain p q where k : (s, t) = (p, q) /\ (p in P --> q in P /\ ~(q in b)) by andE2 (fwd (compr [Keeps(P, b)] [(s, t)]) m);
     note e = thm_dunaev_opair_injective [s, t, p, q] (andE1 k);
     have n2 : p in P by rewrite [andE1 e] n;
-    show t in P /\ ~(t in b) by rewrite [eqSym (andE2 e)] (use (andE2 k) n2);
+    show by rewrite [eqSym (andE2 e)] (use (andE2 k) n2);
   qed;
-  have c : (s in P --> t in P /\ ~(t in b)) --> (s, t) in Keeps(P, b) proof
-    assume m : s in P --> t in P /\ ~(t in b);
-    show (s, t) in Keeps(P, b) by bwd (compr [Keeps(P, b)] [(s, t)]) (andI h (exI [s] (exI [t] (andI (refl [(s, t)]) m))));
+  part;
+    assume m;
+    show by bwd (compr [Keeps(P, b)] [(s, t)]) (andI h (exI [s] (exI [t] (andI (refl [(s, t)]) m))));
   qed;
-  show (s, t) in Keeps(P, b) <--> (s in P --> t in P /\ ~(t in b)) by iff a c;
 qed;
 
 lemma lem_loop_keeps : forall S b c P. HoareTriple(S, (P n+ b), c, P) --> LoopRelation(S, b, (Sem(S))(c)) c= Keeps(P, b)
 proof
-  take S b c P; assume h : HoareTriple(S, (P n+ b), c, P);
+  take S b c P; assume h;
   have a : forall s. s in S --> ~(s in b) --> (s, s) in Keeps(P, b) proof
-    take s; assume m : s in S; assume n : ~(s in b);
+    take s; assume m n;
     have k : s in P --> s in P /\ ~(s in b) proof
-      assume q : s in P;
-      show s in P /\ ~(s in b) by andI q n;
+      assume q;
+      show by andI q n;
     qed;
-    show (s, s) in Keeps(P, b) by bwd (lem_keeps [P, b, s, s] (lem_dunaev_pair_set [s, s] (andI (in_set m) (in_set m)))) k;
+    show by bwd (lem_keeps [P, b, s, s] (lem_dunaev_pair_set [s, s] (andI (in_set m) (in_set m)))) k;
   qed;
   have d : forall s t u. s in b /\ ((s, u) in (Sem(S))(c) /\ (u, t) in Keeps(P, b)) --> (s, t) in Keeps(P, b) proof
-    take s t u; assume m : s in b /\ ((s, u) in (Sem(S))(c) /\ (u, t) in Keeps(P, b));
+    take s t u; assume m;
     note ut = in_set (andE2 (andE2 m));
     have st : (s, t) set by lem_dunaev_pair_set [s, t] (andI (in_set (andE1 m)) (andE2 (fwd (lem_dunaev_pair_set_iff [u, t]) ut)));
     have k : s in P --> t in P /\ ~(t in b) proof
-      assume q : s in P;
+      assume q;
       note v = lem_triple_use [S, (P n+ b), c, P, s, u] h (lem_in_both [P, b, s] q (andE1 m)) (andE1 (andE2 m));
-      show t in P /\ ~(t in b) by use (fwd (lem_keeps [P, b, u, t] ut) (andE2 (andE2 m))) v;
+      show by use (fwd (lem_keeps [P, b, u, t] ut) (andE2 (andE2 m))) v;
     qed;
-    show (s, t) in Keeps(P, b) by bwd (lem_keeps [P, b, s, t] st) k;
+    show by bwd (lem_keeps [P, b, s, t] st) k;
   qed;
   show LoopRelation(S, b, (Sem(S))(c)) c= Keeps(P, b) by lem_loop_relation_least [S, b, (Sem(S))(c), Keeps(P, b)] (bwd (unfold def_loop_closed [S, b, (Sem(S))(c), Keeps(P, b)]) (andI a d));
 qed;
@@ -133,22 +127,22 @@ qed;
 # P is the invariant of the loop.
 lemma thm_hoare_while : forall S b c P. S set --> b in Power(S) --> c in Programs(S) --> HoareTriple(S, (P n+ b), c, P) --> HoareTriple(S, P, WhileProgram(b, c), Without(P, b))
 proof
-  take S b c P; assume g : S set; assume f : b in Power(S); assume i : c in Programs(S); assume h : HoareTriple(S, (P n+ b), c, P);
+  take S b c P; assume g f i h;
   have a : forall s t. s in P --> (s, t) in (Sem(S))(WhileProgram(b, c)) --> t in Without(P, b) proof
-    take s t; assume m : s in P; assume n : (s, t) in (Sem(S))(WhileProgram(b, c));
+    take s t; assume m n;
     have n2 : (s, t) in LoopRelation(S, b, (Sem(S))(c)) by rewrite [thm_meaning_of_while [S, b, c] g f i] n;
     note k = use (fwd (lem_keeps [P, b, s, t] (in_set n)) (subE (lem_loop_keeps [S, b, c, P] h) n2)) m;
-    show t in Without(P, b) by lem_without [P, b, t] (andE1 k) (andE2 k);
+    show by lem_without [P, b, t] (andE1 k) (andE2 k);
   qed;
-  show HoareTriple(S, P, WhileProgram(b, c), Without(P, b)) by lem_triple_intro [S, P, WhileProgram(b, c), Without(P, b)] a;
+  show by lem_triple_intro [S, P, WhileProgram(b, c), Without(P, b)] a;
 qed;
 
 lemma thm_hoare_consequence : forall S c P Q A B. A c= P --> Q c= B --> HoareTriple(S, P, c, Q) --> HoareTriple(S, A, c, B)
 proof
-  take S c P Q A B; assume i : A c= P; assume j : Q c= B; assume h : HoareTriple(S, P, c, Q);
+  take S c P Q A B; assume i j h;
   have a : forall s t. s in A --> (s, t) in (Sem(S))(c) --> t in B proof
-    take s t; assume m : s in A; assume n : (s, t) in (Sem(S))(c);
-    show t in B by subE j (lem_triple_use [S, P, c, Q, s, t] h (subE i m) n);
+    take s t; assume m n;
+    show by subE j (lem_triple_use [S, P, c, Q, s, t] h (subE i m) n);
   qed;
-  show HoareTriple(S, A, c, B) by lem_triple_intro [S, A, c, B] a;
+  show by lem_triple_intro [S, A, c, B] a;
 qed;

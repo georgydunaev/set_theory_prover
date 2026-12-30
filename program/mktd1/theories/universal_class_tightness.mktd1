@@ -7,41 +7,42 @@ section "Tightness of the universal class";
 lemma thm_universal_tightness_iff_proper_class_injections : isTight(V) <--> (forall B. B proper --> V <= B)
 proof
   have s : forall B x. x in B --> x in V proof
-    take B x; assume m : x in B; show x in V by thm_set_in_universal_class [x] (in_set m); qed;
-  have n : isTight(V) --> (forall B. B proper --> V <= B) proof
-    assume t : isTight(V);
-    show forall B. B proper --> V <= B proof
-      take B; assume p : B proper;
+    take B x; assume m; show by thm_set_in_universal_class [x] (in_set m); qed;
+  parts;
+  part;
+    assume t;
+    show proof
+      take B; assume p;
       have c : ~ (V <= B) --> V <= B proof
-        assume q : ~ (V <= B);
+        assume q;
         have m : B in V by fwd (use (fwd (unfold def_tight_class [V]) t) [B] (subI (s [B]))) (bwd (unfold def_card_less [B, V]) q);
-        show V <= B by botE (negE (fwd (unfold def_is_proper_class [B]) p) (in_set m)) {V <= B};
+        show by botE (negE (fwd (unfold def_is_proper_class [B]) p) (in_set m)) {V <= B};
       qed;
-      show V <= B by classical c;
+      show by classical c;
     qed;
   qed;
-  have u : (forall B. B proper --> V <= B) --> isTight(V) proof
-    assume g : forall B. B proper --> V <= B;
+  part;
+    assume g;
     have w : forall B. B c= V --> (B < V <--> B in V) proof
-      take B; assume b : B c= V;
-      have i : B < V --> B in V proof
-        assume l : B < V;
+      take B; assume b;
+      parts;
+      part;
+        assume l;
         have y : B set --> B in V by thm_set_in_universal_class [B];
         have z : ~ (B set) --> B in V proof
-          assume k : ~ (B set);
-          show B in V by botE (negE (fwd (unfold def_card_less [B, V]) l) (g [B] (bwd (unfold def_is_proper_class [B]) k))) {B in V};
+          assume k;
+          show by botE (negE (fwd (unfold def_card_less [B, V]) l) (g [B] (bwd (unfold def_is_proper_class [B]) k))) {B in V};
         qed;
-        show B in V by cases y z;
+        show by cases y z;
       qed;
-      show B < V <--> B in V by iff i (thm_set_less_than_universal_class [B]);
+      part by (thm_set_less_than_universal_class [B]);
     qed;
-    show isTight(V) by bwd (unfold def_tight_class [V]) w;
+    show by bwd (unfold def_tight_class [V]) w;
   qed;
-  show isTight(V) <--> (forall B. B proper --> V <= B) by iff n u;
 qed;
 
 lemma thm_universal_tightness_implies_ordinal_injection : isTight(V) --> V <= ON
 proof
-  assume t : isTight(V);
-  show V <= ON by use (fwd thm_universal_tightness_iff_proper_class_injections t) [ON] thm_burali_forti_on_proper;
+  assume t;
+  show by use (fwd thm_universal_tightness_iff_proper_class_injections t) [ON] thm_burali_forti_on_proper;
 qed;

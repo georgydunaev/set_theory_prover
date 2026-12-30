@@ -24,67 +24,67 @@ definition def_kan_complex (X A) : KanComplex(X, A) <--> CubicalSet(X, A) /\ ( f
 # Introduction rules: a set of cubes with the laws is a cubical set, and so on.
 lemma lem_moves_compose_intro : forall Y B. ( forall x s t. x in Y --> s in M --> t in M --> B((B((x, s)), t)) = B((x, Then(s, t)))) --> MovesCompose(Y, B)
 proof
-  take Y B; assume c : forall x s t. x in Y --> s in M --> t in M --> B((B((x, s)), t)) = B((x, Then(s, t)));
-  show MovesCompose(Y, B) by bwd (unfold def_moves_compose [Y, B]) c;
+  take Y B; assume c;
+  show by bwd (unfold def_moves_compose [Y, B]) c;
 qed;
 
 lemma lem_substitution_action_intro : forall Y B. ( forall x s. x in Y --> s in M --> B((x, s)) in Y) --> (forall x. x in Y --> B((x, Id)) = x) --> MovesCompose(Y, B) --> SubstitutionAction(Y, B)
 proof
-  take Y B; assume a : forall x s. x in Y --> s in M --> B((x, s)) in Y; assume b : forall x. x in Y --> B((x, Id)) = x; assume c : MovesCompose(Y, B);
-  show SubstitutionAction(Y, B) by bwd (unfold def_substitution_action [Y, B]) (andI a b c);
+  take Y B; assume a b c;
+  show by bwd (unfold def_substitution_action [Y, B]) (andI a b c);
 qed;
 
 lemma lem_cubical_set_intro : forall Y B. SubstitutionAction(Y, B) --> (forall x. x in Y --> (exists n. HasSize(B, n, x))) --> CubicalSet(Y, B)
 proof
-  take Y B; assume a : SubstitutionAction(Y, B); assume d : forall x. x in Y --> (exists n. HasSize(B, n, x));
-  show CubicalSet(Y, B) by bwd (unfold def_cubical_set [Y, B]) (andI a d);
+  take Y B; assume a d;
+  show by bwd (unfold def_cubical_set [Y, B]) (andI a d);
 qed;
 
 lemma lem_cubical_action : forall X A. CubicalSet(X, A) --> SubstitutionAction(X, A)
 proof
-  take X A; assume h : CubicalSet(X, A);
-  show SubstitutionAction(X, A) by andE1 (fwd (unfold def_cubical_set [X, A]) h);
+  take X A; assume h;
+  show by andE1 (fwd (unfold def_cubical_set [X, A]) h);
 qed;
 
 lemma lem_cube_has_size : forall X A z. CubicalSet(X, A) --> z in X --> (exists n. HasSize(A, n, z))
 proof
-  take X A z; assume h : CubicalSet(X, A); assume m : z in X;
-  show exists n. HasSize(A, n, z) by use (andE2 (fwd (unfold def_cubical_set [X, A]) h)) [z] m;
+  take X A z; assume h m;
+  show by use (andE2 (fwd (unfold def_cubical_set [X, A]) h)) [z] m;
 qed;
 
 lemma lem_kan_complex_intro : forall Y B. CubicalSet(Y, B) --> ( forall n w b. n in CubeSizes --> w in Walls(n) --> BoxContents(Y, B, n, w, b) --> (exists g. Filler(Y, B, n, w, b, g))) --> KanComplex(Y, B)
 proof
-  take Y B; assume a : CubicalSet(Y, B); assume c : forall n w b. n in CubeSizes --> w in Walls(n) --> BoxContents(Y, B, n, w, b) --> (exists g. Filler(Y, B, n, w, b, g));
-  show KanComplex(Y, B) by bwd (unfold def_kan_complex [Y, B]) (andI a c);
+  take Y B; assume a c;
+  show by bwd (unfold def_kan_complex [Y, B]) (andI a c);
 qed;
 
 lemma lem_filler_intro : forall Y B n w b x. x in Y --> HasSize(B, n, x) --> (forall s. s in OpenBox(n, w) --> B((x, s)) = b(s)) --> Filler(Y, B, n, w, b, x)
 proof
-  take Y B n w b x; assume a : x in Y; assume c : HasSize(B, n, x); assume d : forall s. s in OpenBox(n, w) --> B((x, s)) = b(s);
-  show Filler(Y, B, n, w, b, x) by bwd (unfold def_filler [Y, B, n, w, b, x]) (andI a c (bwd (unfold def_has_walls [B, n, w, b, x]) d));
+  take Y B n w b x; assume a c d;
+  show by bwd (unfold def_filler [Y, B, n, w, b, x]) (andI a c (bwd (unfold def_has_walls [B, n, w, b, x]) d));
 qed;
 
 lemma lem_filler_parts : forall Y B n w b x. Filler(Y, B, n, w, b, x) --> x in Y /\ HasSize(B, n, x) /\ (forall s. s in OpenBox(n, w) --> B((x, s)) = b(s))
 proof
-  take Y B n w b x; assume h : Filler(Y, B, n, w, b, x);
+  take Y B n w b x; assume h;
   note p = fwd (unfold def_filler [Y, B, n, w, b, x]) h;
-  show x in Y /\ HasSize(B, n, x) /\ (forall s. s in OpenBox(n, w) --> B((x, s)) = b(s)) by andI (andE1 p) (andE2 p) (fwd (unfold def_has_walls [B, n, w, b, x]) (andE3 p));
+  show by andI (andE1 p) (andE2 p) (fwd (unfold def_has_walls [B, n, w, b, x]) (andE3 p));
 qed;
 
 lemma lem_box_contents_intro : forall Y B n w b. b in Arrow(OpenBox(n, w), Y) --> ( forall s t. s in OpenBox(n, w) --> t in M --> b(Then(s, t)) = B((b(s), t))) --> (forall s. s in OpenBox(n, w) --> b(Then(Cut(n), s)) = b(s)) --> BoxContents(Y, B, n, w, b)
 proof
-  take Y B n w b; assume a : b in Arrow(OpenBox(n, w), Y); assume c : forall s t. s in OpenBox(n, w) --> t in M --> b(Then(s, t)) = B((b(s), t)); assume d : forall s. s in OpenBox(n, w) --> b(Then(Cut(n), s)) = b(s);
-  show BoxContents(Y, B, n, w, b) by bwd (unfold def_box_contents [Y, B, n, w, b]) (andI a c d);
+  take Y B n w b; assume a c d;
+  show by bwd (unfold def_box_contents [Y, B, n, w, b]) (andI a c d);
 qed;
 
 lemma lem_size_action : forall X A n x s. CubicalSet(X, A) --> x in X --> HasSize(A, n, x) --> s in M --> A((x, Then(Cut(n), s))) = A((x, s))
 proof
-  take X A n x s; assume c : CubicalSet(X, A); assume m : x in X; assume h : HasSize(A, n, x); assume k : s in M;
+  take X A n x s; assume c m h k;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   note p = fwd (unfold def_has_size [A, n, x]) h;
   note e = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, Cut(n), s] m (lem_cut_in_substitutions [n] (andE1 p)) k;
   have e2 : A((x, s)) = A((x, Then(Cut(n), s))) by rewrite [andE2 p] e;
-  show A((x, Then(Cut(n), s))) = A((x, s)) by eqSym e2;
+  show by eqSym e2;
 qed;
 
 # The walls of a cube x on a box. The cube fills them.
@@ -92,69 +92,69 @@ definition def_cube_on_box (A n w x) : CubeOnBox(A, n, w, x) = {p | exists s. s 
 
 lemma lem_cube_on_box_pair : forall A n w x r c. (r, c) in CubeOnBox(A, n, w, x) --> r in OpenBox(n, w) /\ c = A((x, r))
 proof
-  take A n w x r c; assume h : (r, c) in CubeOnBox(A, n, w, x);
+  take A n w x r c; assume h;
   obtain t where q : t in OpenBox(n, w) /\ (r, c) = (t, A((x, t))) by andE2 (fwd (elem def_cube_on_box [A, n, w, x] [(r, c)]) h);
   note e = thm_dunaev_opair_injective [r, c, t, A((x, t))] (andE2 q);
   have a : r in OpenBox(n, w) by rewrite [eqSym (andE1 e)] (andE1 q);
   have b : c = A((x, r)) by rewrite [eqSym (andE1 e)] (andE2 e);
-  show r in OpenBox(n, w) /\ c = A((x, r)) by andI a b;
+  show by andI a b;
 qed;
 
 lemma lem_cube_on_box : forall X A n w a. CubicalSet(X, A) --> a in X --> CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) /\ (forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r)))
 proof
-  take X A n w a; assume c : CubicalSet(X, A); assume m : a in X;
+  take X A n w a; assume c m;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   have v : forall r. r in OpenBox(n, w) --> A((a, r)) in X proof
-    take r; assume q : r in OpenBox(n, w);
-    show A((a, r)) in X by use (andE1 l) [a, r] m (andE1 (lem_box_parts [n, w, r] q));
+    take r; assume q;
+    show by use (andE1 l) [a, r] m (andE1 (lem_box_parts [n, w, r] q));
   qed;
   have i : forall r. r in OpenBox(n, w) --> (r, A((a, r))) in CubeOnBox(A, n, w, a) proof
-    take r; assume q : r in OpenBox(n, w);
+    take r; assume q;
     have t : (r, A((a, r))) set by lem_dunaev_pair_set [r, A((a, r))] (andI (in_set q) (in_set (v [r] q)));
-    show (r, A((a, r))) in CubeOnBox(A, n, w, a) by bwd (elem def_cube_on_box [A, n, w, a] [(r, A((a, r)))]) (andI t (exI [r] (andI q (refl [(r, A((a, r)))]))));
+    show by bwd (elem def_cube_on_box [A, n, w, a] [(r, A((a, r)))]) (andI t (exI [r] (andI q (refl [(r, A((a, r)))]))));
   qed;
   have p : forall z. z in CubeOnBox(A, n, w, a) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in X) proof
-    take z; assume q : z in CubeOnBox(A, n, w, a);
+    take z; assume q;
     obtain r where e : r in OpenBox(n, w) /\ z = (r, A((a, r))) by andE2 (fwd (elem def_cube_on_box [A, n, w, a] [z]) q);
-    show exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in X) by exI [r] (exI [A((a, r))] (andI (andE2 e) (andI (andE1 e) (v [r] (andE1 e)))));
+    show by exI [r] (exI [A((a, r))] (andI (andE2 e) (andI (andE1 e) (v [r] (andE1 e)))));
   qed;
   have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in CubeOnBox(A, n, w, a) proof
-    take x; assume q : x in OpenBox(n, w);
-    show exists y. (x, y) in CubeOnBox(A, n, w, a) by exI [A((a, x))] (i [x] q);
+    take x; assume q;
+    show by exI [A((a, x))] (i [x] q);
   qed;
   have u : forall x y z. (x, y) in CubeOnBox(A, n, w, a) /\ (x, z) in CubeOnBox(A, n, w, a) --> y = z proof
-    take x y z; assume q : (x, y) in CubeOnBox(A, n, w, a) /\ (x, z) in CubeOnBox(A, n, w, a);
-    show y = z by eqTrans (andE2 (lem_cube_on_box_pair [A, n, w, a, x, y] (andE1 q))) (eqSym (andE2 (lem_cube_on_box_pair [A, n, w, a, x, z] (andE2 q))));
+    take x y z; assume q;
+    show by eqTrans (andE2 (lem_cube_on_box_pair [A, n, w, a, x, y] (andE1 q))) (eqSym (andE2 (lem_cube_on_box_pair [A, n, w, a, x, z] (andE2 q))));
   qed;
   have f : CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) by lem_arrow_from_pairs [OpenBox(n, w), X, CubeOnBox(A, n, w, a)] (lem_open_box_set [n, w]) p t (bwd (unfold def_single_valued [CubeOnBox(A, n, w, a)]) u);
   have g : forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r)) proof
-    take r; assume q : r in OpenBox(n, w);
-    show (CubeOnBox(A, n, w, a))(r) = A((a, r)) by andE3 (lem_arrow_pair [OpenBox(n, w), X, CubeOnBox(A, n, w, a), r, A((a, r))] f (i [r] q));
+    take r; assume q;
+    show by andE3 (lem_arrow_pair [OpenBox(n, w), X, CubeOnBox(A, n, w, a), r, A((a, r))] f (i [r] q));
   qed;
   show CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) /\ (forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r))) by andI f g;
 qed;
 
 lemma thm_cube_fills_its_walls : forall X A n w a. CubicalSet(X, A) --> a in X --> HasSize(A, n, a) --> BoxContents(X, A, n, w, CubeOnBox(A, n, w, a)) /\ Filler(X, A, n, w, CubeOnBox(A, n, w, a), a)
 proof
-  take X A n w a; assume c : CubicalSet(X, A); assume m : a in X; assume z : HasSize(A, n, a);
+  take X A n w a; assume c m z;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   note hn = andE1 (fwd (unfold def_has_size [A, n, a]) z);
   note p = lem_cube_on_box [X, A, n, w, a] c m;
   have mv : forall s t. s in OpenBox(n, w) --> t in M --> (CubeOnBox(A, n, w, a))(Then(s, t)) = A(((CubeOnBox(A, n, w, a))(s), t)) proof
-    take s t; assume q : s in OpenBox(n, w); assume ht : t in M;
+    take s t; assume q ht;
     note e = use (andE2 p) [Then(s, t)] (thm_open_box_stable [n, w, s, t] q ht);
     note g = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [a, s, t] m (andE1 (lem_box_parts [n, w, s] q)) ht;
-    show (CubeOnBox(A, n, w, a))(Then(s, t)) = A(((CubeOnBox(A, n, w, a))(s), t)) by rewrite [eqSym (use (andE2 p) [s] q)] (eqTrans e (eqSym g));
+    show by rewrite [eqSym (use (andE2 p) [s] q)] (eqTrans e (eqSym g));
   qed;
   have ct : forall s. s in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(Then(Cut(n), s)) = (CubeOnBox(A, n, w, a))(s) proof
-    take s; assume q : s in OpenBox(n, w);
+    take s; assume q;
     note e = use (andE2 p) [Then(Cut(n), s)] (lem_open_box_cut [n, w, s] hn q);
     note g = lem_size_action [X, A, n, a, s] c m z (andE1 (lem_box_parts [n, w, s] q));
-    show (CubeOnBox(A, n, w, a))(Then(Cut(n), s)) = (CubeOnBox(A, n, w, a))(s) by eqTrans (eqTrans e g) (eqSym (use (andE2 p) [s] q));
+    show by eqTrans (eqTrans e g) (eqSym (use (andE2 p) [s] q));
   qed;
   have v : forall s. s in OpenBox(n, w) --> A((a, s)) = (CubeOnBox(A, n, w, a))(s) proof
-    take s; assume q : s in OpenBox(n, w);
-    show A((a, s)) = (CubeOnBox(A, n, w, a))(s) by eqSym (use (andE2 p) [s] q);
+    take s; assume q;
+    show by eqSym (use (andE2 p) [s] q);
   qed;
   show BoxContents(X, A, n, w, CubeOnBox(A, n, w, a)) /\ Filler(X, A, n, w, CubeOnBox(A, n, w, a), a) by andI (lem_box_contents_intro [X, A, n, w, CubeOnBox(A, n, w, a)] (andE1 p) mv ct) (lem_filler_intro [X, A, n, w, CubeOnBox(A, n, w, a), a] m z v);
 qed;
@@ -171,51 +171,49 @@ definition def_join (A n w b x y) : Join(A, n, w, b, x, y) = {p | exists s g. p 
 
 lemma lem_below_successor : forall i n. i in n --> i in Succ(n)
 proof
-  take i n; assume h : i in n;
-  show i in Succ(n) by lem_member_in_successor [i, n] h;
+  take i n; assume h;
+  show by lem_member_in_successor [i, n] h;
 qed;
 
 lemma lem_wall_successor : forall n v. v in Walls(n) --> v in Walls(Succ(n))
 proof
-  take n v; assume h : v in Walls(n);
+  take n v; assume h;
   obtain a c where r : v = (a, c) /\ (a in n /\ ~(a in set2) /\ c in set2) by lem_wall_parts [n, v] h;
-  show v in Walls(Succ(n)) by rewrite [eqSym (andE1 r)] (lem_wall_from_parts [Succ(n), a, c] (lem_below_successor [a, n] (andE1 (andE2 r))) (andE2 (andE2 r)) (andE3 (andE2 r)));
+  show by rewrite [eqSym (andE1 r)] (lem_wall_from_parts [Succ(n), a, c] (lem_below_successor [a, n] (andE1 (andE2 r))) (andE2 (andE2 r)) (andE3 (andE2 r)));
 qed;
 
 lemma lem_box_successor : forall n w s. s in OpenBox(n, w) --> s in OpenBox(Succ(n), w)
 proof
-  take n w s; assume h : s in OpenBox(n, w);
+  take n w s; assume h;
   note p = lem_box_parts [n, w, s] h;
   obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in s by andE2 p;
-  show s in OpenBox(Succ(n), w) by lem_box_from_wall [Succ(n), w, s, v] (andE1 p) (lem_wall_successor [n, v] (andE1 q)) (andE2 q) (andE3 q);
+  show by lem_box_from_wall [Succ(n), w, s, v] (andE1 p) (lem_wall_successor [n, v] (andE1 q)) (andE2 q) (andE3 q);
 qed;
 
 # The two walls in the new direction n differ from every wall w in an old direction.
 lemma lem_new_wall : forall n w c. n in CubeSizes --> w in Walls(n) --> c in set2 --> (n, c) in Walls(Succ(n)) /\ ~((n, c) = w)
 proof
-  take n w c; assume hn : n in CubeSizes; assume hw : w in Walls(n); assume hc : c in set2;
+  take n w c; assume hn hw hc;
   note p = lem_size_parts [n] hn;
   have a : n in set2 --> Bot proof
-    assume m : n in set2;
+    assume m;
     note q = andE2 (fwd (elem def_unordered_pair [set0, set1] [n]) (subE (eqSub1 thm_set2_pair) m));
-    have e0 : n = set0 --> Bot proof
-      assume e : n = set0;
+    cases q;
+    case e;
       have k : set0 in set0 by rewrite [e] (andE2 p);
-      show Bot by negE (thm_not_in_self [set0]) k;
+      show by negE (thm_not_in_self [set0]) k;
     qed;
-    have e1 : n = set1 --> Bot proof
-      assume e : n = set1;
+    case e;
       have k : set1 in set1 by rewrite [e] (andE3 p);
-      show Bot by negE (thm_not_in_self [set1]) k;
+      show by negE (thm_not_in_self [set1]) k;
     qed;
-    show Bot by orE q e0 e1;
   qed;
   have b : (n, c) = w --> Bot proof
-    assume e : (n, c) = w;
+    assume e;
     obtain i l where r : w = (i, l) /\ (i in n /\ ~(i in set2) /\ l in set2) by lem_wall_parts [n, w] hw;
     note j = thm_dunaev_opair_injective [n, c, i, l] (eqTrans e (andE1 r));
     have k : n in n by rewrite [andE1 j] (andE1 (andE2 r));
-    show Bot by negE (thm_not_in_self [n]) k;
+    show by negE (thm_not_in_self [n]) k;
   qed;
   have m : n in Succ(n) by lem_member_of_successor [n] (in_set (andE1 p));
   show (n, c) in Walls(Succ(n)) /\ ~((n, c) = w) by andI (lem_wall_from_parts [Succ(n), n, c] m (negI a) hc) (negI b);
@@ -223,107 +221,103 @@ qed;
 
 lemma lem_on_new_wall : forall n w c s. n in CubeSizes --> w in Walls(n) --> c in set2 --> s in M --> (n, c) in s --> s in OpenBox(Succ(n), w)
 proof
-  take n w c s; assume hn : n in CubeSizes; assume hw : w in Walls(n); assume hc : c in set2; assume hs : s in M; assume h : (n, c) in s;
+  take n w c s; assume hn hw hc hs h;
   note p = lem_new_wall [n, w, c] hn hw hc;
-  show s in OpenBox(Succ(n), w) by lem_box_from_wall [Succ(n), w, s, (n, c)] hs (andE1 p) (andE2 p) h;
+  show by lem_box_from_wall [Succ(n), w, s, (n, c)] hs (andE1 p) (andE2 p) h;
 qed;
 
 lemma lem_box_successor_cases : forall n w s. s in OpenBox(Succ(n), w) --> (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)
 proof
-  take n w s; assume h : s in OpenBox(Succ(n), w);
+  take n w s; assume h;
   note p = lem_box_parts [Succ(n), w, s] h;
   obtain v where q : v in Walls(Succ(n)) /\ ~(v = w) /\ v in s by andE2 p;
   obtain a c where r : v = (a, c) /\ (a in Succ(n) /\ ~(a in set2) /\ c in set2) by lem_wall_parts [Succ(n), v] (andE1 q);
   have g : (a, c) in s by rewrite [andE1 r] (andE3 q);
-  have d1 : a in n --> (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) proof
-    assume k : a in n;
+  cases lem_successor_cases [a, n] (andE1 (andE2 r));
+  case k;
     have vn : v in Walls(n) by rewrite [eqSym (andE1 r)] (lem_wall_from_parts [n, a, c] k (andE2 (andE2 r)) (andE3 (andE2 r)));
-    show (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} (lem_box_from_wall [n, w, s, v] (andE1 p) vn (andE2 q) (andE3 q));
+    show by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} (lem_box_from_wall [n, w, s, v] (andE1 p) vn (andE2 q) (andE3 q));
   qed;
-  have d2 : a = n --> (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) proof
-    assume k : a = n;
+  case k;
     note t = andE2 (fwd (elem def_unordered_pair [set0, set1] [c]) (subE (eqSub1 thm_set2_pair) (andE3 (andE2 r))));
-    have e0 : c = set0 --> (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) proof
-      assume e : c = set0;
+    cases t;
+    case e;
       have g2 : (n, set0) in s by rewrite [k, e] g;
-      show (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} g2;
+      show by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} g2;
     qed;
-    have e1 : c = set1 --> (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) proof
-      assume e : c = set1;
+    case e;
       have g2 : (n, set1) in s by rewrite [k, e] g;
-      show (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} g2;
+      show by orI {(n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w)} g2;
     qed;
-    show (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) by orE t e0 e1;
   qed;
-  show (n, set0) in s \/ (n, set1) in s \/ s in OpenBox(n, w) by orE (lem_successor_cases [a, n] (andE1 (andE2 r))) d1 d2;
 qed;
 
 lemma lem_cut_successor : forall n. n in CubeSizes --> Then(Cut(n), Cut(Succ(n))) = Cut(n)
 proof
-  take n; assume h : n in CubeSizes;
+  take n; assume h;
   note c = lem_cut_in_substitutions [n] h;
   note d = lem_cut_in_substitutions [Succ(n)] (lem_successor_size [n] h);
   have a : forall x y. (x, y) in Cut(n) --> (x, y) in Then(Cut(n), Cut(Succ(n))) proof
-    take x y; assume m : (x, y) in Cut(n);
+    take x y; assume m;
     note q = lem_cut_cases [n, x, y] m;
     have d1 : x in n /\ y = x --> (y, y) in Cut(Succ(n)) proof
-      assume k : x in n /\ y = x;
-      show (y, y) in Cut(Succ(n)) by rewrite [andE2 k] (lem_cut_below [Succ(n), x] (andE1 q) (lem_below_successor [x, n] (andE1 k)));
+      assume k;
+      show by rewrite [andE2 k] (lem_cut_below [Succ(n), x] (andE1 q) (lem_below_successor [x, n] (andE1 k)));
     qed;
     have d2 : ~(x in n) /\ y = set0 --> (y, y) in Cut(Succ(n)) proof
-      assume k : ~(x in n) /\ y = set0;
-      show (y, y) in Cut(Succ(n)) by rewrite [andE2 k] (andE2 (lem_substitution_parts [Cut(Succ(n))] d));
+      assume k;
+      show by rewrite [andE2 k] (andE2 (lem_substitution_parts [Cut(Succ(n))] d));
     qed;
-    show (x, y) in Then(Cut(n), Cut(Succ(n))) by lem_composition_pair [Cut(n), Cut(Succ(n)), x, y, y] m (orE (andE2 q) d1 d2);
+    show by lem_composition_pair [Cut(n), Cut(Succ(n)), x, y, y] m (orE (andE2 q) d1 d2);
   qed;
   show Then(Cut(n), Cut(Succ(n))) = Cut(n) by eqSym (lem_substitution_sub_equal [Cut(n), Then(Cut(n), Cut(Succ(n)))] c (thm_substitution_composition [Cut(n), Cut(Succ(n))] c d) a);
 qed;
 
 lemma lem_box_cut_successor : forall n w s. n in CubeSizes --> s in OpenBox(n, w) --> Then(Cut(Succ(n)), s) in OpenBox(n, w)
 proof
-  take n w s; assume hn : n in CubeSizes; assume h : s in OpenBox(n, w);
+  take n w s; assume hn h;
   note p = lem_box_parts [n, w, s] h;
   note d = lem_cut_in_substitutions [Succ(n)] (lem_successor_size [n] hn);
   obtain v where q : v in Walls(n) /\ ~(v = w) /\ v in s by andE2 p;
   obtain a c where r : v = (a, c) /\ (a in n /\ ~(a in set2) /\ c in set2) by lem_wall_parts [n, v] (andE1 q);
   have g : (a, c) in s by rewrite [andE1 r] (andE3 q);
   have g2 : v in Then(Cut(Succ(n)), s) by rewrite [eqSym (andE1 r)] (lem_cut_then_below [Succ(n), s, a, c] (andE1 p) (lem_below_successor [a, n] (andE1 (andE2 r))) g);
-  show Then(Cut(Succ(n)), s) in OpenBox(n, w) by lem_box_from_wall [n, w, Then(Cut(Succ(n)), s), v] (thm_substitution_composition [Cut(Succ(n)), s] d (andE1 p)) (andE1 q) (andE2 q) g2;
+  show by lem_box_from_wall [n, w, Then(Cut(Succ(n)), s), v] (thm_substitution_composition [Cut(Succ(n)), s] d (andE1 p)) (andE1 q) (andE2 q) g2;
 qed;
 
 # A cube of size n has size n + 1 too.
 lemma lem_size_successor : forall X A n x. CubicalSet(X, A) --> x in X --> HasSize(A, n, x) --> HasSize(A, Succ(n), x)
 proof
-  take X A n x; assume c : CubicalSet(X, A); assume m : x in X; assume h : HasSize(A, n, x);
+  take X A n x; assume c m h;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
   note p = fwd (unfold def_has_size [A, n, x]) h;
   note k = lem_successor_size [n] (andE1 p);
   note e = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, Cut(n), Cut(Succ(n))] m (lem_cut_in_substitutions [n] (andE1 p)) (lem_cut_in_substitutions [Succ(n)] k);
   have e2 : A((x, Cut(Succ(n)))) = A((x, Cut(n))) by rewrite [andE2 p, lem_cut_successor [n] (andE1 p)] e;
-  show HasSize(A, Succ(n), x) by bwd (unfold def_has_size [A, Succ(n), x]) (andI k (eqTrans e2 (andE2 p)));
+  show by bwd (unfold def_has_size [A, Succ(n), x]) (andI k (eqTrans e2 (andE2 p)));
 qed;
 
 
 lemma lem_join_pair : forall A n w b x y r c. (r, c) in Join(A, n, w, b, x, y) --> r in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, r, c)
 proof
-  take A n w b x y r c; assume h : (r, c) in Join(A, n, w, b, x, y);
+  take A n w b x y r c; assume h;
   obtain s z where q : (r, c) = (s, z) /\ (s in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, s, z)) by andE2 (fwd (elem def_join [A, n, w, b, x, y] [(r, c)]) h);
   note e = thm_dunaev_opair_injective [r, c, s, z] (andE1 q);
   have k : r in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, r, c) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andE2 q);
-  show r in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, x, y, r, c) by k;
+  show by k;
 qed;
 
 lemma lem_join_from_law : forall A n w b x y r c. c set --> r in OpenBox(Succ(n), w) --> JoinLaw(A, n, w, b, x, y, r, c) --> (r, c) in Join(A, n, w, b, x, y)
 proof
-  take A n w b x y r c; assume hc : c set; assume hr : r in OpenBox(Succ(n), w); assume l : JoinLaw(A, n, w, b, x, y, r, c);
+  take A n w b x y r c; assume hc hr l;
   have t : (r, c) set by lem_dunaev_pair_set [r, c] (andI (in_set hr) hc);
-  show (r, c) in Join(A, n, w, b, x, y) by bwd (elem def_join [A, n, w, b, x, y] [(r, c)]) (andI t (exI [r] (exI [c] (andI (refl [(r, c)]) (andI hr l)))));
+  show by bwd (elem def_join [A, n, w, b, x, y] [(r, c)]) (andI t (exI [r] (exI [c] (andI (refl [(r, c)]) (andI hr l)))));
 qed;
 
 # Where walls of the box between x and y meet, x, y and b agree, so there is one value.
 lemma lem_join_total : forall X A n w b x y r. TwoFillers(X, A, n, w, b, x, y) --> r in OpenBox(Succ(n), w) --> (exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y))
 proof
-  take X A n w b x y r; assume h : TwoFillers(X, A, n, w, b, x, y); assume hr : r in OpenBox(Succ(n), w);
+  take X A n w b x y r; assume h hr;
   note hd = fwd (unfold def_two_fillers [X, A, n, w, b, x, y]) h;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
   note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE3 hd);
@@ -331,77 +325,65 @@ proof
   note fy = lem_filler_parts [X, A, n, w, b, y] (andE5 hd);
   note m = andE1 (lem_box_parts [Succ(n), w, r] hr);
   have no : (n, set0) in r --> (n, set1) in r --> Bot proof
-    assume a : (n, set0) in r; assume c : (n, set1) in r;
-    show Bot by negE (andE1 thm_numeral_tags_distinct) (lem_substitution_values [r, n, set0, set1] m a c);
+    assume a c;
+    show by negE (andE1 thm_numeral_tags_distinct) (lem_substitution_values [r, n, set0, set1] m a c);
   qed;
-  have d1 : (n, set0) in r --> (exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y)) proof
-    assume a : (n, set0) in r;
+  cases lem_box_successor_cases [n, w, r] hr;
+  case a;
     have v : A((x, r)) in X by use (andE1 l) [x, r] (andE1 fx) m;
     have l1 : (n, set0) in r --> A((x, r)) = A((x, r)) proof
-      assume q : (n, set0) in r;
-      show A((x, r)) = A((x, r)) by refl [A((x, r))];
+      assume q;
+      show by refl [A((x, r))];
     qed;
     have l2 : (n, set1) in r --> A((x, r)) = A((y, r)) proof
-      assume q : (n, set1) in r;
-      show A((x, r)) = A((y, r)) by botE (no a q);
+      assume q;
+      show by botE (no a q);
     qed;
-    show exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y) by exI [A((x, r))] (andI v (lem_join_from_law [A, n, w, b, x, y, r, A((x, r))] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, A((x, r))]) (andI l1 l2 (use (andE3 fx) [r])))));
+    show by exI [A((x, r))] (andI v (lem_join_from_law [A, n, w, b, x, y, r, A((x, r))] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, A((x, r))]) (andI l1 l2 (use (andE3 fx) [r])))));
   qed;
-  have d2 : (n, set1) in r --> (exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y)) proof
-    assume a : (n, set1) in r;
+  case a;
     have v : A((y, r)) in X by use (andE1 l) [y, r] (andE1 fy) m;
     have l1 : (n, set0) in r --> A((y, r)) = A((x, r)) proof
-      assume q : (n, set0) in r;
-      show A((y, r)) = A((x, r)) by botE (no q a);
+      assume q;
+      show by botE (no q a);
     qed;
     have l2 : (n, set1) in r --> A((y, r)) = A((y, r)) proof
-      assume q : (n, set1) in r;
-      show A((y, r)) = A((y, r)) by refl [A((y, r))];
+      assume q;
+      show by refl [A((y, r))];
     qed;
-    show exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y) by exI [A((y, r))] (andI v (lem_join_from_law [A, n, w, b, x, y, r, A((y, r))] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, A((y, r))]) (andI l1 l2 (use (andE3 fy) [r])))));
+    show by exI [A((y, r))] (andI v (lem_join_from_law [A, n, w, b, x, y, r, A((y, r))] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, A((y, r))]) (andI l1 l2 (use (andE3 fy) [r])))));
   qed;
-  have d3 : r in OpenBox(n, w) --> (exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y)) proof
-    assume a : r in OpenBox(n, w);
+  case a;
     have v : b(r) in X by lem_function_space_value [OpenBox(n, w), X, b, r] (andE1 k) a;
     have l1 : (n, set0) in r --> b(r) = A((x, r)) proof
-      assume q : (n, set0) in r;
-      show b(r) = A((x, r)) by eqSym (use (andE3 fx) [r] a);
+      assume q;
+      show by eqSym (use (andE3 fx) [r] a);
     qed;
     have l2 : (n, set1) in r --> b(r) = A((y, r)) proof
-      assume q : (n, set1) in r;
-      show b(r) = A((y, r)) by eqSym (use (andE3 fy) [r] a);
+      assume q;
+      show by eqSym (use (andE3 fy) [r] a);
     qed;
     have l3 : r in OpenBox(n, w) --> b(r) = b(r) proof
-      assume q : r in OpenBox(n, w);
-      show b(r) = b(r) by refl [b(r)];
+      assume q;
+      show by refl [b(r)];
     qed;
-    show exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y) by exI [b(r)] (andI v (lem_join_from_law [A, n, w, b, x, y, r, b(r)] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, b(r)]) (andI l1 l2 l3))));
+    show by exI [b(r)] (andI v (lem_join_from_law [A, n, w, b, x, y, r, b(r)] (in_set v) hr (bwd (unfold def_join_law [A, n, w, b, x, y, r, b(r)]) (andI l1 l2 l3))));
   qed;
-  show exists c. c in X /\ (r, c) in Join(A, n, w, b, x, y) by orE (lem_box_successor_cases [n, w, r] hr) d1 d2 d3;
 qed;
 
 lemma lem_join_single_valued : forall A n w b x y. isSingleValued(Join(A, n, w, b, x, y))
 proof
   take A n w b k l;
   have u : forall x y z. (x, y) in Join(A, n, w, b, k, l) /\ (x, z) in Join(A, n, w, b, k, l) --> y = z proof
-    take x y z; assume h : (x, y) in Join(A, n, w, b, k, l) /\ (x, z) in Join(A, n, w, b, k, l);
+    take x y z; assume h;
     note p = lem_join_pair [A, n, w, b, k, l, x, y] (andE1 h);
     note pl = fwd (unfold def_join_law [A, n, w, b, k, l, x, y]) (andE2 p);
     note q = lem_join_pair [A, n, w, b, k, l, x, z] (andE2 h);
     note ql = fwd (unfold def_join_law [A, n, w, b, k, l, x, z]) (andE2 q);
-    have d1 : (n, set0) in x --> y = z proof
-      assume a : (n, set0) in x;
-      show y = z by eqTrans (use (andE1 pl) a) (eqSym (use (andE1 ql) a));
-    qed;
-    have d2 : (n, set1) in x --> y = z proof
-      assume a : (n, set1) in x;
-      show y = z by eqTrans (use (andE2 pl) a) (eqSym (use (andE2 ql) a));
-    qed;
-    have d3 : x in OpenBox(n, w) --> y = z proof
-      assume a : x in OpenBox(n, w);
-      show y = z by eqTrans (use (andE3 pl) a) (eqSym (use (andE3 ql) a));
-    qed;
-    show y = z by orE (lem_box_successor_cases [n, w, x] (andE1 p)) d1 d2 d3;
+    cases lem_box_successor_cases [n, w, x] (andE1 p);
+    case a by eqTrans (use (andE1 pl) a) (eqSym (use (andE1 ql) a));
+    case a by eqTrans (use (andE2 pl) a) (eqSym (use (andE2 ql) a));
+    case a by eqTrans (use (andE3 pl) a) (eqSym (use (andE3 ql) a));
   qed;
   show isSingleValued(Join(A, n, w, b, k, l)) by bwd (unfold def_single_valued [Join(A, n, w, b, k, l)]) u;
 qed;
@@ -410,33 +392,33 @@ lemma lem_join_in_arrow : forall X A n w b x y. TwoFillers(X, A, n, w, b, x, y) 
 proof
   take X A n w b k l; assume h : TwoFillers(X, A, n, w, b, k, l);
   have p : forall z. z in Join(A, n, w, b, k, l) --> exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), w) /\ v in X) proof
-    take z; assume m : z in Join(A, n, w, b, k, l);
+    take z; assume m;
     obtain r c where q : z = (r, c) /\ (r in OpenBox(Succ(n), w) /\ JoinLaw(A, n, w, b, k, l, r, c)) by andE2 (fwd (elem def_join [A, n, w, b, k, l] [z]) m);
     have m2 : (r, c) in Join(A, n, w, b, k, l) by rewrite [andE1 q] m;
     obtain d where t : d in X /\ (r, d) in Join(A, n, w, b, k, l) by lem_join_total [X, A, n, w, b, k, l, r] h (andE1 (andE2 q));
     note e = use (fwd (unfold def_single_valued [Join(A, n, w, b, k, l)]) (lem_join_single_valued [A, n, w, b, k, l])) [r, c, d] (andI m2 (andE2 t));
     have cx : c in X by rewrite [e] (andE1 t);
-    show exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), w) /\ v in X) by exI [r] (exI [c] (andI (andE1 q) (andI (andE1 (andE2 q)) cx)));
+    show by exI [r] (exI [c] (andI (andE1 q) (andI (andE1 (andE2 q)) cx)));
   qed;
   have t : forall x. x in OpenBox(Succ(n), w) --> exists y. (x, y) in Join(A, n, w, b, k, l) proof
-    take x; assume m : x in OpenBox(Succ(n), w);
+    take x; assume m;
     obtain d where q : d in X /\ (x, d) in Join(A, n, w, b, k, l) by lem_join_total [X, A, n, w, b, k, l, x] h m;
-    show exists y. (x, y) in Join(A, n, w, b, k, l) by exI [d] (andE2 q);
+    show by exI [d] (andE2 q);
   qed;
   show Join(A, n, w, b, k, l) in Arrow(OpenBox(Succ(n), w), X) by lem_arrow_from_pairs [OpenBox(Succ(n), w), X, Join(A, n, w, b, k, l)] (lem_open_box_set [Succ(n), w]) p t (lem_join_single_valued [A, n, w, b, k, l]);
 qed;
 
 lemma lem_join_value : forall X A n w b x y r. TwoFillers(X, A, n, w, b, x, y) --> r in OpenBox(Succ(n), w) --> JoinLaw(A, n, w, b, x, y, r, (Join(A, n, w, b, x, y))(r))
 proof
-  take X A n w b x y r; assume h : TwoFillers(X, A, n, w, b, x, y); assume m : r in OpenBox(Succ(n), w);
+  take X A n w b x y r; assume h m;
   note q = lem_arrow_value_pair [OpenBox(Succ(n), w), X, Join(A, n, w, b, x, y), r] (lem_join_in_arrow [X, A, n, w, b, x, y] h) m;
-  show JoinLaw(A, n, w, b, x, y, r, (Join(A, n, w, b, x, y))(r)) by andE2 (lem_join_pair [A, n, w, b, x, y, r, (Join(A, n, w, b, x, y))(r)] q);
+  show by andE2 (lem_join_pair [A, n, w, b, x, y, r, (Join(A, n, w, b, x, y))(r)] q);
 qed;
 
 # Two fillers of one box are the ends of a box with one more direction and the same missing wall.
 lemma thm_join_contents : forall X A n w b x y. TwoFillers(X, A, n, w, b, x, y) --> BoxContents(X, A, Succ(n), w, Join(A, n, w, b, x, y))
 proof
-  take X A n w b x y; assume h : TwoFillers(X, A, n, w, b, x, y);
+  take X A n w b x y; assume h;
   note hd = fwd (unfold def_two_fillers [X, A, n, w, b, x, y]) h;
   note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] (andE1 hd));
   note k = fwd (unfold def_box_contents [X, A, n, w, b]) (andE3 hd);
@@ -446,59 +428,53 @@ proof
   note cn = lem_cut_in_substitutions [n] (andE2 hd);
   note cs = lem_cut_in_substitutions [Succ(n)] (lem_successor_size [n] (andE2 hd));
   have mv : forall s t. s in OpenBox(Succ(n), w) --> t in M --> (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) proof
-    take s t; assume hs : s in OpenBox(Succ(n), w); assume ht : t in M;
+    take s t; assume hs ht;
     note sm = andE1 (lem_box_parts [Succ(n), w, s] hs);
     note v = fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h hs);
     note u = fwd (unfold def_join_law [A, n, w, b, x, y, Then(s, t), (Join(A, n, w, b, x, y))(Then(s, t))]) (lem_join_value [X, A, n, w, b, x, y, Then(s, t)] h (thm_open_box_stable [Succ(n), w, s, t] hs ht));
     note tp = lem_substitution_parts [t] ht;
-    have d1 : (n, set0) in s --> (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) proof
-      assume a : (n, set0) in s;
+    cases lem_box_successor_cases [n, w, s] hs;
+    case a;
       note e = use (andE1 u) (lem_composition_pair [s, t, n, set0, set0] a (andE2 tp));
       note f = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [x, s, t] (andE1 fx) sm ht;
-      show (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) by rewrite [use (andE1 v) a] (eqTrans e (eqSym f));
+      show by rewrite [use (andE1 v) a] (eqTrans e (eqSym f));
     qed;
-    have d2 : (n, set1) in s --> (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) proof
-      assume a : (n, set1) in s;
+    case a;
       note e = use (andE2 u) (lem_composition_pair [s, t, n, set1, set1] a (andE3 tp));
       note f = use (fwd (unfold def_moves_compose [X, A]) (andE3 l)) [y, s, t] (andE1 fy) sm ht;
-      show (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) by rewrite [use (andE2 v) a] (eqTrans e (eqSym f));
+      show by rewrite [use (andE2 v) a] (eqTrans e (eqSym f));
     qed;
-    have d3 : s in OpenBox(n, w) --> (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) proof
-      assume a : s in OpenBox(n, w);
+    case a;
       note e = use (andE3 u) (thm_open_box_stable [n, w, s, t] a ht);
       note f = use (andE2 k) [s, t] a ht;
-      show (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) by rewrite [use (andE3 v) a] (eqTrans e f);
+      show by rewrite [use (andE3 v) a] (eqTrans e f);
     qed;
-    show (Join(A, n, w, b, x, y))(Then(s, t)) = A(((Join(A, n, w, b, x, y))(s), t)) by orE (lem_box_successor_cases [n, w, s] hs) d1 d2 d3;
   qed;
   have ct : forall s. s in OpenBox(Succ(n), w) --> (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) proof
-    take s; assume hs : s in OpenBox(Succ(n), w);
+    take s; assume hs;
     note sm = andE1 (lem_box_parts [Succ(n), w, s] hs);
     note v = fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h hs);
     note u = fwd (unfold def_join_law [A, n, w, b, x, y, Then(Cut(Succ(n)), s), (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s))]) (lem_join_value [X, A, n, w, b, x, y, Then(Cut(Succ(n)), s)] h (lem_open_box_cut [Succ(n), w, s] (lem_successor_size [n] (andE2 hd)) hs));
     note nn = lem_member_of_successor [n] (in_set (andE2 hd));
-    have d1 : (n, set0) in s --> (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) proof
-      assume a : (n, set0) in s;
+    cases lem_box_successor_cases [n, w, s] hs;
+    case a;
       note e = use (andE1 u) (lem_cut_then_below [Succ(n), s, n, set0] sm nn a);
       note f = lem_size_action [X, A, Succ(n), x, s] (andE1 hd) (andE1 fx) (lem_size_successor [X, A, n, x] (andE1 hd) (andE1 fx) (andE2 fx)) sm;
-      show (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) by eqTrans (eqTrans e f) (eqSym (use (andE1 v) a));
+      show by eqTrans (eqTrans e f) (eqSym (use (andE1 v) a));
     qed;
-    have d2 : (n, set1) in s --> (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) proof
-      assume a : (n, set1) in s;
+    case a;
       note e = use (andE2 u) (lem_cut_then_below [Succ(n), s, n, set1] sm nn a);
       note f = lem_size_action [X, A, Succ(n), y, s] (andE1 hd) (andE1 fy) (lem_size_successor [X, A, n, y] (andE1 hd) (andE1 fy) (andE2 fy)) sm;
-      show (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) by eqTrans (eqTrans e f) (eqSym (use (andE2 v) a));
+      show by eqTrans (eqTrans e f) (eqSym (use (andE2 v) a));
     qed;
-    have d3 : s in OpenBox(n, w) --> (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) proof
-      assume a : s in OpenBox(n, w);
+    case a;
       note i = lem_box_cut_successor [n, w, s] (andE2 hd) a;
       note e = use (andE3 u) i;
       note f = use (andE3 k) [Then(Cut(Succ(n)), s)] i;
       have g : Then(Cut(n), Then(Cut(Succ(n)), s)) = Then(Cut(n), s) by rewrite [lem_cut_successor [n] (andE2 hd)] (eqSym (thm_composition_associative [Cut(n), Cut(Succ(n)), s]));
       have f2 : b(Then(Cut(n), s)) = b(Then(Cut(Succ(n)), s)) by rewrite [g] f;
-      show (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) by eqTrans (eqTrans e (eqSym f2)) (eqTrans (use (andE3 k) [s] a) (eqSym (use (andE3 v) a)));
+      show by eqTrans (eqTrans e (eqSym f2)) (eqTrans (use (andE3 k) [s] a) (eqSym (use (andE3 v) a)));
     qed;
-    show (Join(A, n, w, b, x, y))(Then(Cut(Succ(n)), s)) = (Join(A, n, w, b, x, y))(s) by orE (lem_box_successor_cases [n, w, s] hs) d1 d2 d3;
   qed;
   show BoxContents(X, A, Succ(n), w, Join(A, n, w, b, x, y)) by bwd (unfold def_box_contents [X, A, Succ(n), w, Join(A, n, w, b, x, y)]) (andI (lem_join_in_arrow [X, A, n, w, b, x, y] h) mv ct);
 qed;
@@ -507,7 +483,7 @@ qed;
 # a box itself (Join), so the theorem applies to two such paths again, and so on in every dimension.
 lemma thm_kan_coherence : forall X A n w b x y. KanComplex(X, A) --> w in Walls(n) --> TwoFillers(X, A, n, w, b, x, y) --> (exists z. PathOfCubes(X, A, n, x, y, z) /\ Filler(X, A, Succ(n), w, Join(A, n, w, b, x, y), z) /\ HasWalls(A, n, w, b, z))
 proof
-  take X A n w b x y; assume hk : KanComplex(X, A); assume hw : w in Walls(n); assume h : TwoFillers(X, A, n, w, b, x, y);
+  take X A n w b x y; assume hk hw h;
   note hd = fwd (unfold def_two_fillers [X, A, n, w, b, x, y]) h;
   note kan = fwd (unfold def_kan_complex [X, A]) hk;
   note j = thm_join_contents [X, A, n, w, b, x, y] h;
@@ -517,19 +493,19 @@ proof
   have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 q)));
   have i1 : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 q)));
   have e0 : forall s. s in M --> (n, set0) in s --> A((z, s)) = A((x, s)) proof
-    take s; assume hs : s in M; assume a : (n, set0) in s;
+    take s; assume hs a;
     note o = lem_on_new_wall [n, w, set0, s] (andE2 hd) hw i0 hs a;
-    show A((z, s)) = A((x, s)) by eqTrans (use (andE3 p) [s] o) (use (andE1 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
+    show by eqTrans (use (andE3 p) [s] o) (use (andE1 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
   qed;
   have e1 : forall s. s in M --> (n, set1) in s --> A((z, s)) = A((y, s)) proof
-    take s; assume hs : s in M; assume a : (n, set1) in s;
+    take s; assume hs a;
     note o = lem_on_new_wall [n, w, set1, s] (andE2 hd) hw i1 hs a;
-    show A((z, s)) = A((y, s)) by eqTrans (use (andE3 p) [s] o) (use (andE2 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
+    show by eqTrans (use (andE3 p) [s] o) (use (andE2 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
   qed;
   have e2 : forall s. s in OpenBox(n, w) --> A((z, s)) = b(s) proof
-    take s; assume a : s in OpenBox(n, w);
+    take s; assume a;
     note o = lem_box_successor [n, w, s] a;
-    show A((z, s)) = b(s) by eqTrans (use (andE3 p) [s] o) (use (andE3 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
+    show by eqTrans (use (andE3 p) [s] o) (use (andE3 (fwd (unfold def_join_law [A, n, w, b, x, y, s, (Join(A, n, w, b, x, y))(s)]) (lem_join_value [X, A, n, w, b, x, y, s] h o))) a);
   qed;
   have r : PathOfCubes(X, A, n, x, y, z) by bwd (unfold def_path_of_cubes [X, A, n, x, y, z]) (andI (andE1 p) (andE2 p) e0 e1);
   show exists z. PathOfCubes(X, A, n, x, y, z) /\ Filler(X, A, Succ(n), w, Join(A, n, w, b, x, y), z) /\ HasWalls(A, n, w, b, z) by exI [z] (andI r f (bwd (unfold def_has_walls [A, n, w, b, z]) e2));

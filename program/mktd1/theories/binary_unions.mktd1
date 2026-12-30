@@ -9,61 +9,57 @@ section "Unions of two classes";
 lemma thm_left_subclass_of_binary_union : forall a b. a c= a u+ b
 proof
   take a b;
-  have s : forall x. x in a --> x in a u+ b proof
-    take x; assume m : x in a;
-    show x in a u+ b by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI1 m));
+  parts;
+  part;
+    take x; assume m;
+    show by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI1 m));
   qed;
-  show a c= a u+ b by subI s;
 qed;
 
 lemma thm_right_subclass_of_binary_union : forall a b. b c= a u+ b
 proof
   take a b;
-  have s : forall x. x in b --> x in a u+ b proof
-    take x; assume m : x in b;
-    show x in a u+ b by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI2 m));
+  parts;
+  part;
+    take x; assume m;
+    show by bwd (elem def_binary_union [a, b] [x]) (andI (in_set m) (orI2 m));
   qed;
-  show b c= a u+ b by subI s;
 qed;
 
 lemma thm_binary_union_member_cases : forall a b x. x in a u+ b --> x in a \/ x in b
 proof
-  take a b x; assume m : x in a u+ b;
-  show x in a \/ x in b by andE2 (fwd (elem def_binary_union [a, b] [x]) m);
+  take a b x; assume m;
+  show by andE2 (fwd (elem def_binary_union [a, b] [x]) m);
 qed;
 
 lemma lem_binary_union_least : forall a b c. a c= c --> b c= c --> a u+ b c= c
 proof
-  take a b c; assume h : a c= c; assume k : b c= c;
-  have s : forall x. x in a u+ b --> x in c proof
-    take x; assume m : x in a u+ b;
-    have l : x in a --> x in c proof assume n : x in a; show x in c by subE h n; qed;
-    have r : x in b --> x in c proof assume n : x in b; show x in c by subE k n; qed;
-    show x in c by orE (thm_binary_union_member_cases [a, b, x] m) l r;
+  take a b c; assume h k;
+  parts;
+  part;
+    take x; assume m;
+    cases thm_binary_union_member_cases [a, b, x] m;
+    case n by subE h n;
+    case n by subE k n;
   qed;
-  show a u+ b c= c by subI s;
 qed;
 
 lemma lem_binary_union_set : forall a b. a set /\ b set --> a u+ b set
 proof
-  take a b; assume h : a set /\ b set;
+  take a b; assume h;
   note l = thm_member_subclass_of_union [{a, b}, a] (lem_upair_member_left [a, b] (andE1 h));
   note r = thm_member_subclass_of_union [{a, b}, b] (lem_upair_member_right [a, b] (andE2 h));
   note s = lem_union_set_from_tarski [{a, b}] (andE1 (thm_unordered_set_pair [a, b] h));
-  show a u+ b set by HeredityAx [a u+ b, Union({a, b})] (andI (lem_binary_union_least [a, b, Union({a, b})] l r) s);
+  show by HeredityAx [a u+ b, Union({a, b})] (andI (lem_binary_union_least [a, b, Union({a, b})] l r) s);
 qed;
 
 lemma lem_ordinal_binary_union : forall a b. a in ON /\ b in ON --> a u+ b in ON
 proof
-  take a b; assume h : a in ON /\ b in ON;
-  have l : a in b --> a u+ b in ON proof
-    assume m : a in b;
+  take a b; assume h;
+  cases thm_ordinal_member_or_includes [a, b] (andE1 h) (andE2 h);
+  case m;
     note s = lem_binary_union_least [a, b, b] (lem_ordinal_member_is_subclass [b, a] (andE2 h) m) (eqSub1 (refl [b]));
-    show a u+ b in ON by rewrite [eqI s (thm_right_subclass_of_binary_union [a, b])] (andE2 h);
+    show by rewrite [eqI s (thm_right_subclass_of_binary_union [a, b])] (andE2 h);
   qed;
-  have r : b c= a --> a u+ b in ON proof
-    assume m : b c= a;
-    show a u+ b in ON by rewrite [eqI (lem_binary_union_least [a, b, a] (eqSub1 (refl [a])) m) (thm_left_subclass_of_binary_union [a, b])] (andE1 h);
-  qed;
-  show a u+ b in ON by orE (thm_ordinal_member_or_includes [a, b] (andE1 h) (andE2 h)) l r;
+  case m by rewrite [eqI (lem_binary_union_least [a, b, a] (eqSub1 (refl [a])) m) (thm_left_subclass_of_binary_union [a, b])] (andE1 h);
 qed;

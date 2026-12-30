@@ -6,61 +6,59 @@ section "Ordinal successor";
 # This also applies to a proper class a: then {a} is empty.
 lemma thm_transitive_successor_sub_power : forall a. isTransClass(a) --> (a u+ {a}) c= Power(a)
 proof
-  take a; assume t : isTransClass(a);
-  have s : forall x. x in (a u+ {a}) --> x in Power(a) proof
-    take x; assume m : x in (a u+ {a});
+  take a; assume t;
+  parts;
+  part;
+    take x; assume m;
     have l : x in a --> x c= a by use (fwd (unfold def_transitive_class [a]) t) [x];
     have r : x in {a} --> x c= a proof
-      assume k : x in {a};
-      show x c= a by eqSub1 (andE2 (fwd (elem def_singleton [a] [x]) k));
+      assume k;
+      show by eqSub1 (andE2 (fwd (elem def_singleton [a] [x]) k));
     qed;
-    show x in Power(a) by bwd (elem def_power_class [a] [x]) (andI (in_set m) (orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) m)) l r));
+    show by bwd (elem def_power_class [a] [x]) (andI (in_set m) (orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) m)) l r));
   qed;
-  show (a u+ {a}) c= Power(a) by subI s;
 qed;
 
 lemma lem_pair_of_equals_is_singleton : forall a. {a, a} = {a}
 proof
   take a;
-  have l : forall x. x in {a, a} --> x in {a} proof
-    take x; assume m : x in {a, a};
-    show x in {a} by bwd (elem def_singleton [a] [x]) (andI (in_set m) (orE (andE2 (fwd (elem def_unordered_pair [a, a] [x]) m)) (id {x = a}) (id {x = a})));
+  parts;
+  part;
+    take x; assume m;
+    show by bwd (elem def_singleton [a] [x]) (andI (in_set m) (orE (andE2 (fwd (elem def_unordered_pair [a, a] [x]) m)) (id {x = a}) (id {x = a})));
   qed;
-  have r : forall x. x in {a} --> x in {a, a} proof
-    take x; assume m : x in {a};
-    show x in {a, a} by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 (andE2 (fwd (elem def_singleton [a] [x]) m))));
+  part;
+    take x; assume m;
+    show by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 (andE2 (fwd (elem def_singleton [a] [x]) m))));
   qed;
-  show {a, a} = {a} by eqI (subI l) (subI r);
 qed;
 
 lemma lem_successor_of_ordinal_is_ordinal : forall B. isOrdClass(B) --> isOrdClass(B u+ {B})
 proof
   take B;
   have p : forall b. isOrdClass(b) --> isOrdClass(b u+ {b}) proof
-    take b; assume h : isOrdClass(b);
+    take b; assume h;
     note o = fwd (unfold def_ordinal_class [b]) h;
     note p = thm_transitive_successor_sub_power [b] (andE1 o);
     have i : forall z. z in b --> z in (b u+ {b}) proof
-      take z; assume m : z in b;
-      show z in (b u+ {b}) by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 m));
+      take z; assume m;
+      show by bwd (elem def_binary_union [b, {b}] [z]) (andI (in_set m) (orI1 m));
     qed;
     have t : forall B. B in (b u+ {b}) --> B c= (b u+ {b}) proof
-      take B; assume m : B in (b u+ {b});
+      take B; assume m;
       note c = andE2 (fwd (elem def_power_class [b] [B]) (subE p m));
-      have s : forall z. z in B --> z in (b u+ {b}) proof
-        take z; assume k : z in B;
-        show z in (b u+ {b}) by i [z] (subE c k);
+      parts;
+      part;
+        take z; assume k;
+        show by i [z] (subE c k);
       qed;
-      show B c= (b u+ {b}) by subI s;
     qed;
     have e : forall B. B in (b u+ {b}) --> isTransClass(B) proof
-      take B; assume m : B in (b u+ {b});
+      take B; assume m;
       have l : B in b --> isTransClass(B) by use (andE2 o) [B];
-      have r : B in {b} --> isTransClass(B) proof
-        assume k : B in {b};
-        show isTransClass(B) by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
-      qed;
-      show isTransClass(B) by orE (andE2 (fwd (elem def_binary_union [b, {b}] [B]) m)) l r;
+      cases andE2 (fwd (elem def_binary_union [b, {b}] [B]) m);
+      case h by l h;
+      case k by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
     qed;
     show isOrdClass(b u+ {b}) by bwd (unfold def_ordinal_class [b u+ {b}]) (andI (bwd (unfold def_transitive_class [b u+ {b}]) t) e);
   qed;
@@ -69,6 +67,6 @@ qed;
 
 lemma thm_in_own_successor : forall a. a set --> a in (a u+ {a})
 proof
-  take a; assume s : a set;
-  show a in (a u+ {a}) by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
+  take a; assume s;
+  show by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
 qed;

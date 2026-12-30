@@ -9,76 +9,72 @@ section "Products of ordinals";
 
 lemma lem_ordinal_product_map_value : forall a. a in ON --> (forall x. x in ON --> (OrdProductMap(a))(x) = OrdSum(x, a))
 proof
-  take a; assume h : a in ON;
+  take a; assume h;
   have s : forall b. b in ON --> (OrdProductMap(a))(b) = OrdSum(b, a) proof
-    take b; assume o : b in ON;
+    take b; assume o;
     note t = in_set (thm_ordinal_sum_in_on [b, a] (andI o h));
     note m = bwd (elem def_ordinal_product_map [a] [(b, OrdSum(b, a))]) (andI (lem_dunaev_pair_set [b, OrdSum(b, a)] (andI (in_set o) t)) (exI {exists x. x in ON /\ (b, OrdSum(b, a)) = (x, OrdSum(x, a))} [b] (andI o (refl [(b, OrdSum(b, a))]))));
     have u : forall z. (b, z) in OrdProductMap(a) --> z = OrdSum(b, a) proof
-      take z; assume n : (b, z) in OrdProductMap(a);
+      take z; assume n;
       obtain y where q : y in ON /\ (b, z) = (y, OrdSum(y, a)) by andE2 (fwd (elem def_ordinal_product_map [a] [(b, z)]) n);
       note e = thm_dunaev_opair_injective [b, z, y, OrdSum(y, a)] (andE2 q);
-      show z = OrdSum(b, a) by rewrite [andE1 e] (andE2 e);
+      show by rewrite [andE1 e] (andE2 e);
     qed;
-    show (OrdProductMap(a))(b) = OrdSum(b, a) by lem_eval_unique_pair [OrdProductMap(a), b, OrdSum(b, a)] (andI m (andI t u));
+    show by lem_eval_unique_pair [OrdProductMap(a), b, OrdSum(b, a)] (andI m (andI t u));
   qed;
   show forall x. x in ON --> (OrdProductMap(a))(x) = OrdSum(x, a) by s;
 qed;
 
 lemma lem_ordinal_product_map_closed : forall a. a in ON --> (forall x. x in ON --> (OrdProductMap(a))(x) in ON)
 proof
-  take a; assume h : a in ON;
-  show forall x. x in ON --> (OrdProductMap(a))(x) in ON proof
-    take x; assume o : x in ON;
-    show (OrdProductMap(a))(x) in ON by rewrite [lem_ordinal_product_map_value [a] h [x] o] (thm_ordinal_sum_in_on [x, a] (andI o h));
+  take a; assume h;
+  show proof
+    take x; assume o;
+    show by rewrite [lem_ordinal_product_map_value [a] h [x] o] (thm_ordinal_sum_in_on [x, a] (andI o h));
   qed;
 qed;
 
 lemma thm_ordinal_product_in_on : forall a b. a in ON /\ b in ON --> OrdProd(a, b) in ON
 proof
-  take a b; assume h : a in ON /\ b in ON;
-  show OrdProd(a, b) in ON by rewrite [unfold def_ordinal_product [a, b]] (thm_ordinal_iteration_in_on [OrdProductMap(a), 0] lem_zero_ordinal (lem_ordinal_product_map_closed [a] (andE1 h)) [b] (andE2 h));
+  take a b; assume h;
+  show by rewrite [unfold def_ordinal_product [a, b]] (thm_ordinal_iteration_in_on [OrdProductMap(a), 0] lem_zero_ordinal (lem_ordinal_product_map_closed [a] (andE1 h)) [b] (andE2 h));
 qed;
 
 abbrevFm Step (a b z) := z in 0 \/ (exists c. c in b /\ z in OrdSum(OrdProd(a, c), a));
 abbrevFm Raw (a b z) := z in 0 \/ (exists c. c in b /\ z in (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(c)));
 lemma thm_ordinal_product_one_step : forall a b. a in ON /\ b in ON --> (forall z. z in OrdProd(a, b) <--> Step(a, b, z))
 proof
-  take a b; assume h : a in ON /\ b in ON;
+  take a b; assume h;
   note r = thm_ordinal_iteration_members [OrdProductMap(a), 0] lem_zero_ordinal (lem_ordinal_product_map_closed [a] (andE1 h)) [b] (andE2 h);
   have v : forall c. c in b --> (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(c)) = OrdSum(OrdProd(a, c), a) proof
-    take c; assume m : c in b;
-    show (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(c)) = OrdSum(OrdProd(a, c), a) by rewrite [eqSym (unfold def_ordinal_product [a, c])] (lem_ordinal_product_map_value [a] (andE1 h) [OrdProd(a, c)] (thm_ordinal_product_in_on [a, c] (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) m))));
+    take c; assume m;
+    show by rewrite [eqSym (unfold def_ordinal_product [a, c])] (lem_ordinal_product_map_value [a] (andE1 h) [OrdProd(a, c)] (thm_ordinal_product_in_on [a, c] (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) m))));
   qed;
   show forall z. z in OrdProd(a, b) <--> Step(a, b, z) proof
     take z;
-    have l : z in OrdProd(a, b) --> Step(a, b, z) proof
-      assume n : z in OrdProd(a, b);
-      have e : (exists c. c in b /\ z in (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(c))) --> Step(a, b, z) proof
-        assume i : exists c. c in b /\ z in (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(c));
+    parts;
+    part;
+      assume n;
+      cases fwd (r [z]) (subE (eqSub1 (unfold def_ordinal_product [a, b])) n);
+      case i by orI1 i;
+      case i;
         obtain d where q : d in b /\ z in (OrdProductMap(a))((OrdIteration(OrdProductMap(a), 0))(d)) by i;
-        show Step(a, b, z) by orI2 (exI [d] (andI (andE1 q) (subE (eqSub1 (v [d] (andE1 q))) (andE2 q))));
+        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub1 (v [d] (andE1 q))) (andE2 q))));
       qed;
-      have f : z in 0 --> Step(a, b, z) proof
-        assume i : z in 0;
-        show Step(a, b, z) by orI1 i;
-      qed;
-      show Step(a, b, z) by orE (fwd (r [z]) (subE (eqSub1 (unfold def_ordinal_product [a, b])) n)) f e;
     qed;
-    have s : Step(a, b, z) --> z in OrdProd(a, b) proof
-      assume n : Step(a, b, z);
+    part;
+      assume n;
       have e : (exists c. c in b /\ z in OrdSum(OrdProd(a, c), a)) --> Raw(a, b, z) proof
-        assume i : exists c. c in b /\ z in OrdSum(OrdProd(a, c), a);
+        assume i;
         obtain d where q : d in b /\ z in OrdSum(OrdProd(a, d), a) by i;
-        show Raw(a, b, z) by orI2 (exI [d] (andI (andE1 q) (subE (eqSub2 (v [d] (andE1 q))) (andE2 q))));
+        show by orI2 (exI [d] (andI (andE1 q) (subE (eqSub2 (v [d] (andE1 q))) (andE2 q))));
       qed;
       have f : z in 0 --> Raw(a, b, z) proof
-        assume i : z in 0;
-        show Raw(a, b, z) by orI1 i;
+        assume i;
+        show by orI1 i;
       qed;
-      show z in OrdProd(a, b) by subE (eqSub2 (unfold def_ordinal_product [a, b])) (bwd (r [z]) (orE n f e));
+      show by subE (eqSub2 (unfold def_ordinal_product [a, b])) (bwd (r [z]) (orE n f e));
     qed;
-    show z in OrdProd(a, b) <--> Step(a, b, z) by iff l s;
   qed;
 qed;
 
@@ -86,47 +82,42 @@ abbrevFm Places (a b z) := exists c. c in b /\ (exists r. r in a /\ z = OrdSum(O
 abbrevTerm Placed (a) := {t | forall z. z in OrdProd(a, t) --> Places(a, t, z)};
 lemma thm_ordinal_product_members : forall a b. a in ON /\ b in ON --> (forall z. z in OrdProd(a, b) <--> Places(a, b, z))
 proof
-  take a b; assume h : a in ON /\ b in ON;
+  take a b; assume h;
   have s : forall k. k in ON --> (forall z. z in k --> z in Placed(a)) --> k in Placed(a) proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Placed(a);
+    take k; assume m i;
     have g : forall z. z in OrdProd(a, k) --> Places(a, k, z) proof
-      take z; assume n : z in OrdProd(a, k);
-      have f : z in 0 --> Places(a, k, z) proof
-        assume j : z in 0;
-        show Places(a, k, z) by botE (negE (lem_empty_set_has_no_member [z]) j);
-      qed;
-      have e : (exists c. c in k /\ z in OrdSum(OrdProd(a, c), a)) --> Places(a, k, z) proof
-        assume j : exists c. c in k /\ z in OrdSum(OrdProd(a, c), a);
+      take z; assume n;
+      cases fwd (thm_ordinal_product_one_step [a, k] (andI (andE1 h) m) [z]) n;
+      case j by botE (negE (lem_empty_set_has_no_member [z]) j);
+      case j;
         obtain d where q : d in k /\ z in OrdSum(OrdProd(a, d), a) by j;
         note p = thm_ordinal_product_in_on [a, d] (andI (andE1 h) (lem_ordinal_below [k, d] m (andE1 q)));
-        have w : (exists c. c in a /\ z = OrdSum(OrdProd(a, d), c)) --> Places(a, k, z) proof
-          assume x : exists c. c in a /\ z = OrdSum(OrdProd(a, d), c);
-          obtain u where o : u in a /\ z = OrdSum(OrdProd(a, d), u) by x;
-          show Places(a, k, z) by exI [d] (andI (andE1 q) (exI [u] o));
-        qed;
-        have y : z in OrdProd(a, d) --> Places(a, k, z) proof
-          assume x : z in OrdProd(a, d);
+        cases fwd (thm_ordinal_sum_members [OrdProd(a, d), a] (andI p (andE1 h)) [z]) (andE2 q);
+        case x;
           obtain u where o : u in d /\ (exists r. r in a /\ z = OrdSum(OrdProd(a, u), r)) by use (andE2 (fwd (compr [Placed(a)] [d]) (i [d] (andE1 q)))) [z] x;
-          show Places(a, k, z) by exI [u] (andI (subE (lem_ordinal_member_is_subclass [k, d] m (andE1 q)) (andE1 o)) (andE2 o));
+          show by exI [u] (andI (subE (lem_ordinal_member_is_subclass [k, d] m (andE1 q)) (andE1 o)) (andE2 o));
         qed;
-        show Places(a, k, z) by orE (fwd (thm_ordinal_sum_members [OrdProd(a, d), a] (andI p (andE1 h)) [z]) (andE2 q)) y w;
+        case x;
+          obtain u where o : u in a /\ z = OrdSum(OrdProd(a, d), u) by x;
+          show by exI [d] (andI (andE1 q) (exI [u] o));
+        qed;
       qed;
-      show Places(a, k, z) by orE (fwd (thm_ordinal_product_one_step [a, k] (andI (andE1 h) m) [z]) n) f e;
     qed;
     show k in Placed(a) by bwd (compr [Placed(a)] [k]) (andI (in_set m) g);
   qed;
   note t = andE2 (fwd (compr [Placed(a)] [b]) (subE (lem_ordinal_induction [Placed(a)] s) (andE2 h)));
   show forall z. z in OrdProd(a, b) <--> Places(a, b, z) proof
     take z;
-    have v : Places(a, b, z) --> z in OrdProd(a, b) proof
-      assume n : Places(a, b, z);
+    parts;
+    part by (t [z]);
+    part;
+      assume n;
       obtain d where q : d in b /\ (exists r. r in a /\ z = OrdSum(OrdProd(a, d), r)) by n;
       obtain u where o : u in a /\ z = OrdSum(OrdProd(a, d), u) by andE2 q;
       note p = thm_ordinal_product_in_on [a, d] (andI (andE1 h) (lem_ordinal_below [b, d] (andE2 h) (andE1 q)));
       have w : z in OrdSum(OrdProd(a, d), a) by rewrite [andE2 o] (lem_ordinal_sum_member_right [OrdProd(a, d), a, u] (andI p (andE1 h)) (andE1 o));
-      show z in OrdProd(a, b) by bwd (thm_ordinal_product_one_step [a, b] h [z]) (orI2 (exI [d] (andI (andE1 q) w)));
+      show by bwd (thm_ordinal_product_one_step [a, b] h [z]) (orI2 (exI [d] (andI (andE1 q) w)));
     qed;
-    show z in OrdProd(a, b) <--> Places(a, b, z) by iff (t [z]) v;
   qed;
 qed;
 
@@ -138,83 +129,77 @@ qed;
 
 lemma thm_ordinal_product_member : forall a b c d. ((a in ON /\ b in ON) /\ c in ON) /\ d in ON --> c in b --> d in a --> OrdSum(OrdProd(a, c), d) in OrdProd(a, b)
 proof
-  take a b c d; assume h : ((a in ON /\ b in ON) /\ c in ON) /\ d in ON;
-  show c in b --> d in a --> OrdSum(OrdProd(a, c), d) in OrdProd(a, b) by lem_ordinal_product_place [a, b, c, d] (andE1 (andE1 h));
+  take a b c d; assume h;
+  show by lem_ordinal_product_place [a, b, c, d] (andE1 (andE1 h));
 qed;
 
 # To show that a * b is a subclass of X it is enough to look at the ordinals (a * c) + r.
 lemma lem_ordinal_product_least : forall a b X. a in ON /\ b in ON --> (forall d. d in b --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in X)) --> OrdProd(a, b) c= X
 proof
-  take a b X; assume h : a in ON /\ b in ON; assume t : forall d. d in b --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in X);
-  have r : forall z. z in OrdProd(a, b) --> z in X proof
-    take z; assume m : z in OrdProd(a, b);
+  take a b X; assume h t;
+  parts;
+  part;
+    take z; assume m;
     obtain u where q : u in b /\ (exists r. r in a /\ z = OrdSum(OrdProd(a, u), r)) by fwd (thm_ordinal_product_members [a, b] h [z]) m;
     obtain v where o : v in a /\ z = OrdSum(OrdProd(a, u), v) by andE2 q;
-    show z in X by rewrite [andE2 o] (t [u] (andE1 q) [v] (andE1 o));
+    show by rewrite [andE2 o] (t [u] (andE1 q) [v] (andE1 o));
   qed;
-  show OrdProd(a, b) c= X by subI r;
 qed;
 
 lemma thm_ordinal_product_zero : forall a. a in ON --> OrdProd(a, 0) = 0
 proof
-  take a; assume h : a in ON;
+  take a; assume h;
   have t : forall d. d in 0 --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in 0) proof
-    take d; assume m : d in 0;
-    show forall r. r in a --> OrdSum(OrdProd(a, d), r) in 0 by botE (negE (lem_empty_set_has_no_member [d]) m);
+    take d; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [d]) m);
   qed;
-  show OrdProd(a, 0) = 0 by eqI (lem_ordinal_product_least [a, 0, 0] (andI h lem_zero_ordinal) t) (thm_empty_set_is_subclass [OrdProd(a, 0)]);
+  show by eqI (lem_ordinal_product_least [a, 0, 0] (andI h lem_zero_ordinal) t) (thm_empty_set_is_subclass [OrdProd(a, 0)]);
 qed;
 
 lemma thm_ordinal_zero_product : forall a. a in ON --> OrdProd(0, a) = 0
 proof
-  take a; assume h : a in ON;
+  take a; assume h;
   have t : forall d. d in a --> (forall r. r in 0 --> OrdSum(OrdProd(0, d), r) in 0) proof
-    take d; assume m : d in a;
-    show forall r. r in 0 --> OrdSum(OrdProd(0, d), r) in 0 proof
-      take r; assume n : r in 0;
-      show OrdSum(OrdProd(0, d), r) in 0 by botE (negE (lem_empty_set_has_no_member [r]) n);
+    take d; assume m;
+    show proof
+      take r; assume n;
+      show by botE (negE (lem_empty_set_has_no_member [r]) n);
     qed;
   qed;
-  show OrdProd(0, a) = 0 by eqI (lem_ordinal_product_least [0, a, 0] (andI lem_zero_ordinal h) t) (thm_empty_set_is_subclass [OrdProd(0, a)]);
+  show by eqI (lem_ordinal_product_least [0, a, 0] (andI lem_zero_ordinal h) t) (thm_empty_set_is_subclass [OrdProd(0, a)]);
 qed;
 
 lemma thm_ordinal_product_right_weakly_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> b c= c --> OrdProd(a, b) c= OrdProd(a, c)
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume s : b c= c;
+  take a b c; assume h s;
   have t : forall d. d in b --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(a, c)) proof
-    take d; assume m : d in b;
-    show forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(a, c) proof
+    take d; assume m;
+    show proof
       take r;
-      show r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(a, c) by lem_ordinal_product_place [a, c, d, r] (andI (andE1 (andE1 h)) (andE2 h)) (subE s m);
+      show by lem_ordinal_product_place [a, c, d, r] (andI (andE1 (andE1 h)) (andE2 h)) (subE s m);
     qed;
   qed;
-  show OrdProd(a, b) c= OrdProd(a, c) by lem_ordinal_product_least [a, b, OrdProd(a, c)] (andE1 h) t;
+  show by lem_ordinal_product_least [a, b, OrdProd(a, c)] (andE1 h) t;
 qed;
 
 lemma thm_ordinal_product_successor : forall a b. a in ON /\ b in ON --> OrdProd(a, b u+ {b}) = OrdSum(OrdProd(a, b), a)
 proof
-  take a b; assume h : a in ON /\ b in ON;
+  take a b; assume h;
   note o = thm_ordinal_product_in_on [a, b] h;
   note p = andI o (andE1 h);
   note k = andI (andE1 h) (lem_ordinal_successor [b] (andE2 h));
   have t : forall d. d in b u+ {b} --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a)) proof
-    take d; assume m : d in b u+ {b};
-    show forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) proof
-      take r; assume n : r in a;
-      have l : d in b --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) proof
-        assume q : d in b;
-        show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) by subE (thm_ordinal_sum_contains_left [OrdProd(a, b), a] p) (lem_ordinal_product_place [a, b, d, r] h q n);
-      qed;
-      have e : d = b --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) proof
-        assume q : d = b;
-        show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) by rewrite [q] (lem_ordinal_sum_member_right [OrdProd(a, b), a, r] p n);
-      qed;
-      show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), a) by orE (thm_successor_member_cases [b, d] m) l e;
+    take d; assume m;
+    show proof
+      take r; assume n;
+      cases thm_successor_member_cases [b, d] m;
+      case q by subE (thm_ordinal_sum_contains_left [OrdProd(a, b), a] p) (lem_ordinal_product_place [a, b, d, r] h q n);
+      case q by rewrite [q] (lem_ordinal_sum_member_right [OrdProd(a, b), a, r] p n);
     qed;
   qed;
   have u : forall d. d in a --> OrdSum(OrdProd(a, b), d) in OrdProd(a, b u+ {b}) proof
     take d;
-    show d in a --> OrdSum(OrdProd(a, b), d) in OrdProd(a, b u+ {b}) by lem_ordinal_product_place [a, b u+ {b}, b, d] k (thm_in_own_successor [b] (in_set (andE2 h)));
+    show by lem_ordinal_product_place [a, b u+ {b}, b, d] k (thm_in_own_successor [b] (in_set (andE2 h)));
   qed;
   note w = thm_ordinal_product_right_weakly_monotone [a, b, b u+ {b}] (andI h (andE2 k)) (thm_subclass_of_successor [b]);
   show OrdProd(a, b u+ {b}) = OrdSum(OrdProd(a, b), a) by eqI (lem_ordinal_product_least [a, b u+ {b}, OrdSum(OrdProd(a, b), a)] k t) (lem_ordinal_sum_least [OrdProd(a, b), a, OrdProd(a, b u+ {b})] p w u);
@@ -222,106 +207,104 @@ qed;
 
 lemma thm_ordinal_product_one : forall a. a in ON --> OrdProd(a, 0 u+ {0}) = a
 proof
-  take a; assume h : a in ON;
+  take a; assume h;
   have e : OrdSum(OrdProd(a, 0), a) = a by rewrite [thm_ordinal_product_zero [a] h] (thm_ordinal_zero_sum [a] h);
-  show OrdProd(a, 0 u+ {0}) = a by eqTrans (thm_ordinal_product_successor [a, 0] (andI h lem_zero_ordinal)) e;
+  show by eqTrans (thm_ordinal_product_successor [a, 0] (andI h lem_zero_ordinal)) e;
 qed;
 
 lemma lem_ordinal_product_start : forall a b c. a in ON /\ b in ON --> 0 in a --> c in b --> OrdProd(a, c) in OrdProd(a, b)
 proof
-  take a b c; assume h : a in ON /\ b in ON; assume z : 0 in a; assume m : c in b;
+  take a b c; assume h z m;
   note o = thm_ordinal_product_in_on [a, c] (andI (andE1 h) (lem_ordinal_below [b, c] (andE2 h) m));
-  show OrdProd(a, c) in OrdProd(a, b) by rewrite [eqSym (thm_ordinal_sum_zero [OrdProd(a, c)] o)] (lem_ordinal_product_place [a, b, c, 0] h m z);
+  show by rewrite [eqSym (thm_ordinal_sum_zero [OrdProd(a, c)] o)] (lem_ordinal_product_place [a, b, c, 0] h m z);
 qed;
 
 lemma thm_ordinal_product_right_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> 0 in a --> b in c --> OrdProd(a, b) in OrdProd(a, c)
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
-  show 0 in a --> b in c --> OrdProd(a, b) in OrdProd(a, c) by lem_ordinal_product_start [a, c, b] (andI (andE1 (andE1 h)) (andE2 h));
+  take a b c; assume h;
+  show by lem_ordinal_product_start [a, c, b] (andI (andE1 (andE1 h)) (andE2 h));
 qed;
 
 lemma lem_one_ordinal : 0 u+ {0} in ON
 proof
-  show 0 u+ {0} in ON by lem_ordinal_successor [0] lem_zero_ordinal;
+  show by lem_ordinal_successor [0] lem_zero_ordinal;
 qed;
 
 lemma lem_zero_in_one : 0 in 0 u+ {0}
 proof
-  show 0 in 0 u+ {0} by thm_in_own_successor [0] (in_set lem_zero_ordinal);
+  show by thm_in_own_successor [0] (in_set lem_zero_ordinal);
 qed;
 
 lemma lem_member_of_one : forall x. x in 0 u+ {0} --> x = 0
 proof
-  take x; assume m : x in 0 u+ {0};
-  have l : x in 0 --> x = 0 proof
-    assume n : x in 0;
-    show x = 0 by botE (negE (lem_empty_set_has_no_member [x]) n);
-  qed;
-  show x = 0 by orE (thm_successor_member_cases [0, x] m) l (id {x = 0});
+  take x; assume m;
+  cases thm_successor_member_cases [0, x] m;
+  case n by botE (negE (lem_empty_set_has_no_member [x]) n);
+  case h by h;
 qed;
 
 abbrevTerm Same := {t | OrdProd(0 u+ {0}, t) = t};
 lemma thm_ordinal_one_product : forall b. b in ON --> OrdProd(0 u+ {0}, b) = b
 proof
   have s : forall k. k in ON --> (forall z. z in k --> z in Same) --> k in Same proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Same;
+    take k; assume m i;
     note p = andI lem_one_ordinal m;
     have v : forall d. d in k --> OrdProd(0 u+ {0}, d) = d proof
-      take d; assume n : d in k;
-      show OrdProd(0 u+ {0}, d) = d by andE2 (fwd (compr [Same] [d]) (i [d] n));
+      take d; assume n;
+      show by andE2 (fwd (compr [Same] [d]) (i [d] n));
     qed;
     have t : forall d. d in k --> (forall r. r in 0 u+ {0} --> OrdSum(OrdProd(0 u+ {0}, d), r) in k) proof
-      take d; assume n : d in k;
-      show forall r. r in 0 u+ {0} --> OrdSum(OrdProd(0 u+ {0}, d), r) in k proof
-        take r; assume j : r in 0 u+ {0};
+      take d; assume n;
+      show proof
+        take r; assume j;
         have e : OrdSum(d, 0) in k by rewrite [thm_ordinal_sum_zero [d] (lem_ordinal_below [k, d] m n)] n;
-        show OrdSum(OrdProd(0 u+ {0}, d), r) in k by rewrite [v [d] n, lem_member_of_one [r] j] e;
+        show by rewrite [v [d] n, lem_member_of_one [r] j] e;
       qed;
     qed;
     have r : forall d. d in k --> d in OrdProd(0 u+ {0}, k) proof
-      take d; assume n : d in k;
+      take d; assume n;
       have e : OrdProd(0 u+ {0}, d) in OrdProd(0 u+ {0}, k) by lem_ordinal_product_start [0 u+ {0}, k, d] p lem_zero_in_one n;
-      show d in OrdProd(0 u+ {0}, k) by rewrite [v [d] n] e;
+      show by rewrite [v [d] n] e;
     qed;
     show k in Same by bwd (compr [Same] [k]) (andI (in_set m) (eqI (lem_ordinal_product_least [0 u+ {0}, k, k] p t) (subI r)));
   qed;
   show forall b. b in ON --> OrdProd(0 u+ {0}, b) = b proof
-    take b; assume m : b in ON;
-    show OrdProd(0 u+ {0}, b) = b by andE2 (fwd (compr [Same] [b]) (subE (lem_ordinal_induction [Same] s) m));
+    take b; assume m;
+    show by andE2 (fwd (compr [Same] [b]) (subE (lem_ordinal_induction [Same] s) m));
   qed;
 qed;
 
 lemma thm_ordinal_product_left_cancellation : forall a b c. (a in ON /\ b in ON) /\ c in ON --> 0 in a --> OrdProd(a, b) = OrdProd(a, c) --> b = c
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume z : 0 in a; assume e : OrdProd(a, b) = OrdProd(a, c);
+  take a b c; assume h z e;
   have l : b in c --> Bot proof
-    assume m : b in c;
-    show Bot by negE (lem_not_in_subclass [OrdProd(a, c), OrdProd(a, b)] (lem_ordinal_product_start [a, c, b] (andI (andE1 (andE1 h)) (andE2 h)) z m)) (eqSub2 e);
+    assume m;
+    show by negE (lem_not_in_subclass [OrdProd(a, c), OrdProd(a, b)] (lem_ordinal_product_start [a, c, b] (andI (andE1 (andE1 h)) (andE2 h)) z m)) (eqSub2 e);
   qed;
   have r : c in b --> Bot proof
-    assume m : c in b;
-    show Bot by negE (lem_not_in_subclass [OrdProd(a, b), OrdProd(a, c)] (lem_ordinal_product_start [a, b, c] (andE1 h) z m)) (eqSub1 e);
+    assume m;
+    show by negE (lem_not_in_subclass [OrdProd(a, b), OrdProd(a, c)] (lem_ordinal_product_start [a, b, c] (andE1 h) z m)) (eqSub1 e);
   qed;
-  show b = c by lem_equal_if_not_less [b, c] (andI (andE2 (andE1 h)) (andE2 h)) (negI l) (negI r);
+  show by lem_equal_if_not_less [b, c] (andI (andE2 (andE1 h)) (andE2 h)) (negI l) (negI r);
 qed;
 
 abbrevTerm Mono (a b) := {t | OrdProd(a, t) c= OrdProd(b, t)};
 lemma thm_ordinal_product_left_monotone : forall a b c. (a in ON /\ b in ON) /\ c in ON --> a c= b --> OrdProd(a, c) c= OrdProd(b, c)
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON; assume l : a c= b;
+  take a b c; assume h l;
   have s : forall k. k in ON --> (forall z. z in k --> z in Mono(a, b)) --> k in Mono(a, b) proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Mono(a, b);
+    take k; assume m i;
     note q = andI (andE2 (andE1 h)) m;
     have t : forall d. d in k --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(b, k)) proof
-      take d; assume n : d in k;
+      take d; assume n;
       note o = lem_ordinal_below [k, d] m n;
       note pa = thm_ordinal_product_in_on [a, d] (andI (andE1 (andE1 h)) o);
       note pb = thm_ordinal_product_in_on [b, d] (andI (andE1 q) o);
-      show forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(b, k) proof
-        take r; assume j : r in a;
+      show proof
+        take r; assume j;
         note u = lem_ordinal_below [a, r] (andE1 (andE1 h)) j;
         note w = thm_ordinal_sum_left_monotone [OrdProd(a, d), OrdProd(b, d), r] (andI (andI pa pb) u) (andE2 (fwd (compr [Mono(a, b)] [d]) (i [d] n)));
-        show OrdSum(OrdProd(a, d), r) in OrdProd(b, k) by lem_ordinal_under_member [OrdSum(OrdProd(a, d), r), OrdSum(OrdProd(b, d), r), OrdProd(b, k)] (andI (thm_ordinal_sum_in_on [OrdProd(a, d), r] (andI pa u)) (thm_ordinal_product_in_on [b, k] q)) w (lem_ordinal_product_place [b, k, d, r] q n (subE l j));
+        show by lem_ordinal_under_member [OrdSum(OrdProd(a, d), r), OrdSum(OrdProd(b, d), r), OrdProd(b, k)] (andI (thm_ordinal_sum_in_on [OrdProd(a, d), r] (andI pa u)) (thm_ordinal_product_in_on [b, k] q)) w (lem_ordinal_product_place [b, k, d, r] q n (subE l j));
       qed;
     qed;
     show k in Mono(a, b) by bwd (compr [Mono(a, b)] [k]) (andI (in_set m) (lem_ordinal_product_least [a, k, OrdProd(b, k)] (andI (andE1 (andE1 h)) m) t));
@@ -332,65 +315,61 @@ qed;
 abbrevTerm Below (a) := {t | t c= OrdProd(a, t)};
 lemma thm_ordinal_product_contains_right : forall a b. a in ON /\ b in ON --> 0 in a --> b c= OrdProd(a, b)
 proof
-  take a b; assume h : a in ON /\ b in ON; assume z : 0 in a;
+  take a b; assume h z;
   have s : forall k. k in ON --> (forall z. z in k --> z in Below(a)) --> k in Below(a) proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Below(a);
+    take k; assume m i;
     note p = andI (andE1 h) m;
     have r : forall d. d in k --> d in OrdProd(a, k) proof
-      take d; assume n : d in k;
-      show d in OrdProd(a, k) by lem_ordinal_under_member [d, OrdProd(a, d), OrdProd(a, k)] (andI (lem_ordinal_below [k, d] m n) (thm_ordinal_product_in_on [a, k] p)) (andE2 (fwd (compr [Below(a)] [d]) (i [d] n))) (lem_ordinal_product_start [a, k, d] p z n);
+      take d; assume n;
+      show by lem_ordinal_under_member [d, OrdProd(a, d), OrdProd(a, k)] (andI (lem_ordinal_below [k, d] m n) (thm_ordinal_product_in_on [a, k] p)) (andE2 (fwd (compr [Below(a)] [d]) (i [d] n))) (lem_ordinal_product_start [a, k, d] p z n);
     qed;
-    show k in Below(a) by bwd (compr [Below(a)] [k]) (andI (in_set m) (subI r));
+    show by bwd (compr [Below(a)] [k]) (andI (in_set m) (subI r));
   qed;
-  show b c= OrdProd(a, b) by andE2 (fwd (compr [Below(a)] [b]) (subE (lem_ordinal_induction [Below(a)] s) (andE2 h)));
+  show by andE2 (fwd (compr [Below(a)] [b]) (subE (lem_ordinal_induction [Below(a)] s) (andE2 h)));
 qed;
 
 abbrevTerm Distr (a b) := {t | OrdProd(a, OrdSum(b, t)) = OrdSum(OrdProd(a, b), OrdProd(a, t))};
 lemma thm_ordinal_product_distributive : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdProd(a, OrdSum(b, c)) = OrdSum(OrdProd(a, b), OrdProd(a, c))
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  take a b c; assume h;
   note ha = andE1 (andE1 h);
   note ab = thm_ordinal_product_in_on [a, b] (andE1 h);
   have s : forall k. k in ON --> (forall z. z in k --> z in Distr(a, b)) --> k in Distr(a, b) proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Distr(a, b);
+    take k; assume m i;
     note bk = andI (andE2 (andE1 h)) m;
     note ak = andI ha m;
     note p = andI ha (thm_ordinal_sum_in_on [b, k] bk);
     note q = andI ab (thm_ordinal_product_in_on [a, k] ak);
     # a (b + e) + r = a b + (a e + r)
     have g : forall e. e in k --> (forall r. r in a --> OrdSum(OrdProd(a, OrdSum(b, e)), r) = OrdSum(OrdProd(a, b), OrdSum(OrdProd(a, e), r))) proof
-      take e; assume n : e in k;
-      show forall r. r in a --> OrdSum(OrdProd(a, OrdSum(b, e)), r) = OrdSum(OrdProd(a, b), OrdSum(OrdProd(a, e), r)) proof
-        take r; assume j : r in a;
+      take e; assume n;
+      show proof
+        take r; assume j;
         note o = thm_ordinal_product_in_on [a, e] (andI ha (lem_ordinal_below [k, e] m n));
-        show OrdSum(OrdProd(a, OrdSum(b, e)), r) = OrdSum(OrdProd(a, b), OrdSum(OrdProd(a, e), r)) by rewrite [andE2 (fwd (compr [Distr(a, b)] [e]) (i [e] n))] (thm_ordinal_sum_associative [OrdProd(a, b), OrdProd(a, e), r] (andI (andI ab o) (lem_ordinal_below [a, r] ha j)));
+        show by rewrite [andE2 (fwd (compr [Distr(a, b)] [e]) (i [e] n))] (thm_ordinal_sum_associative [OrdProd(a, b), OrdProd(a, e), r] (andI (andI ab o) (lem_ordinal_below [a, r] ha j)));
       qed;
     qed;
     have t : forall d. d in OrdSum(b, k) --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k))) proof
-      take d; assume n : d in OrdSum(b, k);
+      take d; assume n;
       show forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) proof
-        take r; assume j : r in a;
-        have f : d in b --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) proof
-          assume x : d in b;
-          show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) by subE (thm_ordinal_sum_contains_left [OrdProd(a, b), OrdProd(a, k)] q) (lem_ordinal_product_place [a, b, d, r] (andE1 h) x j);
-        qed;
-        have y : (exists c. c in k /\ d = OrdSum(b, c)) --> OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) proof
-          assume x : exists c. c in k /\ d = OrdSum(b, c);
+        take r; assume j;
+        cases fwd (thm_ordinal_sum_members [b, k] bk [d]) n;
+        case x by subE (thm_ordinal_sum_contains_left [OrdProd(a, b), OrdProd(a, k)] q) (lem_ordinal_product_place [a, b, d, r] (andE1 h) x j);
+        case x;
           obtain e where u : e in k /\ d = OrdSum(b, e) by x;
           note w = lem_ordinal_sum_member_right [OrdProd(a, b), OrdProd(a, k), OrdSum(OrdProd(a, e), r)] q (lem_ordinal_product_place [a, k, e, r] ak (andE1 u) j);
           have v : OrdSum(OrdProd(a, OrdSum(b, e)), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) by rewrite [g [e] (andE1 u) [r] j] w;
-          show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) by rewrite [andE2 u] v;
+          show by rewrite [andE2 u] v;
         qed;
-        show OrdSum(OrdProd(a, d), r) in OrdSum(OrdProd(a, b), OrdProd(a, k)) by orE (fwd (thm_ordinal_sum_members [b, k] bk [d]) n) f y;
       qed;
     qed;
     have w : forall d. d in OrdProd(a, k) --> OrdSum(OrdProd(a, b), d) in OrdProd(a, OrdSum(b, k)) proof
-      take d; assume n : d in OrdProd(a, k);
+      take d; assume n;
       obtain e where u : e in k /\ (exists r. r in a /\ d = OrdSum(OrdProd(a, e), r)) by fwd (thm_ordinal_product_members [a, k] ak [d]) n;
       obtain r where v : r in a /\ d = OrdSum(OrdProd(a, e), r) by andE2 u;
       note x = lem_ordinal_product_place [a, OrdSum(b, k), OrdSum(b, e), r] p (lem_ordinal_sum_member_right [b, k, e] bk (andE1 u)) (andE1 v);
       have y : OrdSum(OrdProd(a, b), OrdSum(OrdProd(a, e), r)) in OrdProd(a, OrdSum(b, k)) by rewrite [eqSym (g [e] (andE1 u) [r] (andE1 v))] x;
-      show OrdSum(OrdProd(a, b), d) in OrdProd(a, OrdSum(b, k)) by rewrite [andE2 v] y;
+      show by rewrite [andE2 v] y;
     qed;
     note x = thm_ordinal_product_right_weakly_monotone [a, b, OrdSum(b, k)] (andI (andE1 h) (andE2 p)) (thm_ordinal_sum_contains_left [b, k] bk);
     show k in Distr(a, b) by bwd (compr [Distr(a, b)] [k]) (andI (in_set m) (eqI (lem_ordinal_product_least [a, OrdSum(b, k), OrdSum(OrdProd(a, b), OrdProd(a, k))] p t) (lem_ordinal_sum_least [OrdProd(a, b), OrdProd(a, k), OrdProd(a, OrdSum(b, k))] q x w)));
@@ -400,60 +379,60 @@ qed;
 
 lemma lem_ordinal_product_split : forall a b z. a in ON /\ b in ON --> z in OrdProd(a, b) --> (exists u. u in b /\ (exists v. v in a /\ z = OrdSum(OrdProd(a, u), v)))
 proof
-  take a b z; assume h : a in ON /\ b in ON; assume m : z in OrdProd(a, b);
+  take a b z; assume h m;
   obtain c where q : c in b /\ (exists r. r in a /\ z = OrdSum(OrdProd(a, c), r)) by fwd (thm_ordinal_product_members [a, b] h [z]) m;
   obtain r where o : r in a /\ z = OrdSum(OrdProd(a, c), r) by andE2 q;
-  show exists u. u in b /\ (exists v. v in a /\ z = OrdSum(OrdProd(a, u), v)) by exI [c] (andI (andE1 q) (exI [r] o));
+  show by exI [c] (andI (andE1 q) (exI [r] o));
 qed;
 
 abbrevTerm Assoc (a b) := {t | OrdProd(OrdProd(a, b), t) = OrdProd(a, OrdProd(b, t))};
 lemma thm_ordinal_product_associative : forall a b c. (a in ON /\ b in ON) /\ c in ON --> OrdProd(OrdProd(a, b), c) = OrdProd(a, OrdProd(b, c))
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  take a b c; assume h;
   note ha = andE1 (andE1 h);
   note hb = andE2 (andE1 h);
   note ab = thm_ordinal_product_in_on [a, b] (andE1 h);
   have s : forall k. k in ON --> (forall z. z in k --> z in Assoc(a, b)) --> k in Assoc(a, b) proof
-    take k; assume m : k in ON; assume i : forall z. z in k --> z in Assoc(a, b);
+    take k; assume m i;
     note p = andI ab m;
     note bk = andI hb m;
     note q = andI ha (thm_ordinal_product_in_on [b, k] bk);
     # (a b) e + (a f + r) = a (b e + f) + r
     have g : forall e. e in k --> (forall f. f in b --> (forall r. r in a --> OrdSum(OrdProd(OrdProd(a, b), e), OrdSum(OrdProd(a, f), r)) = OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r))) proof
-      take e; assume n : e in k;
-      show forall f. f in b --> (forall r. r in a --> OrdSum(OrdProd(OrdProd(a, b), e), OrdSum(OrdProd(a, f), r)) = OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r)) proof
-        take f; assume j : f in b;
-        show forall r. r in a --> OrdSum(OrdProd(OrdProd(a, b), e), OrdSum(OrdProd(a, f), r)) = OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r) proof
-          take r; assume l : r in a;
+      take e; assume n;
+      show proof
+        take f; assume j;
+        show proof
+          take r; assume l;
           note be = thm_ordinal_product_in_on [b, e] (andI hb (lem_ordinal_below [k, e] m n));
           note fo = lem_ordinal_below [b, f] hb j;
           note af = thm_ordinal_product_in_on [a, f] (andI ha fo);
           note as = thm_ordinal_sum_associative [OrdProd(a, OrdProd(b, e)), OrdProd(a, f), r] (andI (andI (thm_ordinal_product_in_on [a, OrdProd(b, e)] (andI ha be)) af) (lem_ordinal_below [a, r] ha l));
           have u : OrdSum(OrdProd(a, OrdProd(b, e)), OrdSum(OrdProd(a, f), r)) = OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r) by rewrite [thm_ordinal_product_distributive [a, OrdProd(b, e), f] (andI (andI ha be) fo)] (eqSym as);
-          show OrdSum(OrdProd(OrdProd(a, b), e), OrdSum(OrdProd(a, f), r)) = OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r) by rewrite [andE2 (fwd (compr [Assoc(a, b)] [e]) (i [e] n))] u;
+          show by rewrite [andE2 (fwd (compr [Assoc(a, b)] [e]) (i [e] n))] u;
         qed;
       qed;
     qed;
     have t : forall d. d in k --> (forall r. r in OrdProd(a, b) --> OrdSum(OrdProd(OrdProd(a, b), d), r) in OrdProd(a, OrdProd(b, k))) proof
-      take d; assume n : d in k;
-      show forall r. r in OrdProd(a, b) --> OrdSum(OrdProd(OrdProd(a, b), d), r) in OrdProd(a, OrdProd(b, k)) proof
-        take r; assume j : r in OrdProd(a, b);
+      take d; assume n;
+      show proof
+        take r; assume j;
         obtain f where u : f in b /\ (exists v. v in a /\ r = OrdSum(OrdProd(a, f), v)) by lem_ordinal_product_split [a, b, r] (andE1 h) j;
         obtain v where w : v in a /\ r = OrdSum(OrdProd(a, f), v) by andE2 u;
         note x = lem_ordinal_product_place [a, OrdProd(b, k), OrdSum(OrdProd(b, d), f), v] q (lem_ordinal_product_place [b, k, d, f] bk n (andE1 u)) (andE1 w);
         have y : OrdSum(OrdProd(OrdProd(a, b), d), OrdSum(OrdProd(a, f), v)) in OrdProd(a, OrdProd(b, k)) by rewrite [g [d] n [f] (andE1 u) [v] (andE1 w)] x;
-        show OrdSum(OrdProd(OrdProd(a, b), d), r) in OrdProd(a, OrdProd(b, k)) by rewrite [andE2 w] y;
+        show by rewrite [andE2 w] y;
       qed;
     qed;
     have l : forall d. d in OrdProd(b, k) --> (forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(OrdProd(a, b), k)) proof
-      take d; assume n : d in OrdProd(b, k);
-      show forall r. r in a --> OrdSum(OrdProd(a, d), r) in OrdProd(OrdProd(a, b), k) proof
-        take r; assume j : r in a;
+      take d; assume n;
+      show proof
+        take r; assume j;
         obtain e where u : e in k /\ (exists r. r in b /\ d = OrdSum(OrdProd(b, e), r)) by fwd (thm_ordinal_product_members [b, k] bk [d]) n;
         obtain f where w : f in b /\ d = OrdSum(OrdProd(b, e), f) by andE2 u;
         note x = lem_ordinal_product_place [OrdProd(a, b), k, e, OrdSum(OrdProd(a, f), r)] p (andE1 u) (lem_ordinal_product_place [a, b, f, r] (andE1 h) (andE1 w) j);
         have y : OrdSum(OrdProd(a, OrdSum(OrdProd(b, e), f)), r) in OrdProd(OrdProd(a, b), k) by rewrite [eqSym (g [e] (andE1 u) [f] (andE1 w) [r] j)] x;
-        show OrdSum(OrdProd(a, d), r) in OrdProd(OrdProd(a, b), k) by rewrite [andE2 w] y;
+        show by rewrite [andE2 w] y;
       qed;
     qed;
     show k in Assoc(a, b) by bwd (compr [Assoc(a, b)] [k]) (andI (in_set m) (eqI (lem_ordinal_product_least [OrdProd(a, b), k, OrdProd(a, OrdProd(b, k))] p t) (lem_ordinal_product_least [a, OrdProd(b, k), OrdProd(OrdProd(a, b), k)] q l)));
@@ -463,51 +442,51 @@ qed;
 
 lemma thm_ordinal_division : forall a b. a in ON /\ b in ON --> 0 in a --> (exists q. q in ON /\ (exists r. r in a /\ b = OrdSum(OrdProd(a, q), r)))
 proof
-  take a b; assume h : a in ON /\ b in ON; assume z : 0 in a;
+  take a b; assume h z;
   note k = andI (andE1 h) (lem_ordinal_successor [b] (andE2 h));
   note m = lem_ordinal_product_start [a, b u+ {b}, b] k z (thm_in_own_successor [b] (in_set (andE2 h)));
   note n = lem_ordinal_under_member [b, OrdProd(a, b), OrdProd(a, b u+ {b})] (andI (andE2 h) (thm_ordinal_product_in_on [a, b u+ {b}] k)) (thm_ordinal_product_contains_right [a, b] h z) m;
   obtain q where u : q in b u+ {b} /\ (exists r. r in a /\ b = OrdSum(OrdProd(a, q), r)) by fwd (thm_ordinal_product_members [a, b u+ {b}] k [b]) n;
-  show exists q. q in ON /\ (exists r. r in a /\ b = OrdSum(OrdProd(a, q), r)) by exI [q] (andI (lem_ordinal_below [b u+ {b}, q] (andE2 k) (andE1 u)) (andE2 u));
+  show by exI [q] (andI (lem_ordinal_below [b u+ {b}, q] (andE2 k) (andE1 u)) (andE2 u));
 qed;
 
 lemma lem_ordinal_quotients_equal_order : forall a b c r s. a in ON /\ c in ON --> r in a /\ s in a --> OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, c), s) --> ~(b in c)
 proof
-  take a b c r s; assume h : a in ON /\ c in ON; assume k : r in a /\ s in a; assume e : OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, c), s);
+  take a b c r s; assume h k e;
   have n : b in c --> Bot proof
-    assume m : b in c;
+    assume m;
     note p = thm_ordinal_sum_contains_left [OrdProd(a, c), s] (andI (thm_ordinal_product_in_on [a, c] h) (lem_ordinal_below [a, s] (andE1 h) (andE2 k)));
     note q = subE (eqSub2 e) (subE p (lem_ordinal_product_place [a, c, b, r] h m (andE1 k)));
-    show Bot by negE (thm_not_in_self [OrdSum(OrdProd(a, b), r)]) q;
+    show by negE (thm_not_in_self [OrdSum(OrdProd(a, b), r)]) q;
   qed;
-  show ~(b in c) by negI n;
+  show by negI n;
 qed;
 
 lemma thm_ordinal_division_unique : forall a b c. (a in ON /\ b in ON) /\ c in ON --> (forall r. forall s. (r in a /\ s in a) /\ OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, c), s) --> b = c /\ r = s)
 proof
-  take a b c; assume h : (a in ON /\ b in ON) /\ c in ON;
+  take a b c; assume h;
   show forall r s. (r in a /\ s in a) /\ OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, c), s) --> b = c /\ r = s proof
-    take r s; assume k : (r in a /\ s in a) /\ OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, c), s);
+    take r s; assume k;
     note ha = andE1 (andE1 h);
     note l = lem_ordinal_quotients_equal_order [a, b, c, r, s] (andI ha (andE2 h)) (andE1 k) (andE2 k);
     note m = lem_ordinal_quotients_equal_order [a, c, b, s, r] (andE1 h) (andI (andE2 (andE1 k)) (andE1 (andE1 k))) (eqSym (andE2 k));
     note e = lem_equal_if_not_less [b, c] (andI (andE2 (andE1 h)) (andE2 h)) l m;
     have f : OrdSum(OrdProd(a, b), r) = OrdSum(OrdProd(a, b), s) by rewrite [e] (andE2 k);
-    show b = c /\ r = s by andI e (thm_ordinal_sum_left_cancellation [OrdProd(a, b), r, s] (andI (andI (thm_ordinal_product_in_on [a, b] (andE1 h)) (lem_ordinal_below [a, r] ha (andE1 (andE1 k)))) (lem_ordinal_below [a, s] ha (andE2 (andE1 k)))) f);
+    show by andI e (thm_ordinal_sum_left_cancellation [OrdProd(a, b), r, s] (andI (andI (thm_ordinal_product_in_on [a, b] (andE1 h)) (lem_ordinal_below [a, r] ha (andE1 (andE1 k)))) (lem_ordinal_below [a, s] ha (andE2 (andE1 k)))) f);
   qed;
 qed;
 
 lemma thm_ordinal_product_positive : forall a b. a in ON /\ b in ON --> 0 in a --> 0 in b --> 0 in OrdProd(a, b)
 proof
-  take a b; assume h : a in ON /\ b in ON; assume p : 0 in a; assume q : 0 in b;
+  take a b; assume h p q;
   have m : OrdProd(a, 0) in OrdProd(a, b) by lem_ordinal_product_start [a, b, 0] h p q;
-  show 0 in OrdProd(a, b) by rewrite [thm_ordinal_product_zero [a] (andE1 h)] m;
+  show by rewrite [thm_ordinal_product_zero [a] (andE1 h)] m;
 qed;
 
 lemma thm_ordinal_product_contains_left : forall a b. a in ON /\ b in ON --> 0 in b --> a c= OrdProd(a, b)
 proof
-  take a b; assume h : a in ON /\ b in ON; assume p : 0 in b;
+  take a b; assume h p;
   note s = thm_ordinal_successor_subclass [0, b] (andI lem_zero_ordinal (andE2 h)) p;
   note m = thm_ordinal_product_right_weakly_monotone [a, 0 u+ {0}, b] (andI (andI (andE1 h) lem_one_ordinal) (andE2 h)) s;
-  show a c= OrdProd(a, b) by rewrite [thm_ordinal_product_one [a] (andE1 h)] m;
+  show by rewrite [thm_ordinal_product_one [a] (andE1 h)] m;
 qed;

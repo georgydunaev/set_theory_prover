@@ -7,19 +7,19 @@ abbrevTerm Sum (F) := {s | exists a b. s = (a, b) /\ a in Dom(F) /\ b in F(a)};
 
 lemma lem_sigma_model : forall F x y. F family --> (x in Dom(F) /\ y in F(x) <--> (x, y) in Sum(F))
 proof
-  take F x y; assume h : F family;
-  have f : x in Dom(F) /\ y in F(x) --> (x, y) in Sum(F) proof
-    assume m : x in Dom(F) /\ y in F(x);
+  take F x y; assume h;
+  parts;
+  part;
+    assume m;
     have s : (x, y) set by lem_dunaev_pair_set [x, y] (andI (in_set (andE1 m)) (in_set (andE2 m)));
     have e : exists b. (x, y) = (x, b) /\ x in Dom(F) /\ b in F(x) by exI [y] (andI (refl [(x, y)]) (andE1 m) (andE2 m));
-    show (x, y) in Sum(F) by bwd (compr [Sum(F)] [(x, y)]) (andI s (exI [x] e));
+    show by bwd (compr [Sum(F)] [(x, y)]) (andI s (exI [x] e));
   qed;
-  have g : (x, y) in Sum(F) --> x in Dom(F) /\ y in F(x) proof
-    assume m : (x, y) in Sum(F);
+  part;
+    assume m;
     obtain a where p : exists b. (x, y) = (a, b) /\ a in Dom(F) /\ b in F(a) by andE2 (fwd (compr [Sum(F)] [(x, y)]) m);
     obtain b where q : (x, y) = (a, b) /\ a in Dom(F) /\ b in F(a) by p;
     note e = thm_dunaev_opair_injective [x, y, a, b] (andE1 q);
-    show x in Dom(F) /\ y in F(x) by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andI (andE2 q) (andE3 q));
+    show by rewrite [eqSym (andE1 e), eqSym (andE2 e)] (andI (andE2 q) (andE3 q));
   qed;
-  show x in Dom(F) /\ y in F(x) <--> (x, y) in Sum(F) by iff f g;
 qed;

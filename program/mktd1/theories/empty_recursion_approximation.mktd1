@@ -12,29 +12,29 @@ section "Empty recursion approximation";
 lemma thm_empty_recursion_approximation : forall G. ApproxOn(G, 0, 0)
 proof
   have nd : forall x. x in Dom(0) --> Bot proof
-    take x; assume d : x in Dom(0);
+    take x; assume d;
     obtain y where m : (x, y) in 0 by andE2 (fwd (elem def_big_domain [0] [x]) d);
-    show Bot by negE (lem_empty_set_has_no_member [(x, y)]) m;
+    show by negE (lem_empty_set_has_no_member [(x, y)]) m;
   qed;
   have c1 : forall x y z. (x, y) in 0 /\ (x, z) in 0 --> y = z proof
-    take x y z; assume m : (x, y) in 0 /\ (x, z) in 0;
-    show y = z by botE (negE (lem_empty_set_has_no_member [(x, y)]) (andE1 m));
+    take x y z; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [(x, y)]) (andE1 m));
   qed;
   have c3 : forall z. z in 0 --> exists a b. a set /\ (b set /\ z = (a, b)) proof
-    take z; assume m : z in 0;
-    show exists a b. a set /\ (b set /\ z = (a, b)) by botE (negE (lem_empty_set_has_no_member [z]) m);
+    take z; assume m;
+    show by botE (negE (lem_empty_set_has_no_member [z]) m);
   qed;
   note es = in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive));
   note fn0 = bwd (unfold def_set_function [0]) (andI (lem_class_function_from_graph [0] (bwd (unfold def_pure_graph [0]) c3) (bwd (unfold def_single_valued [0]) c1)) es);
   have s : forall x. x in Dom(0) --> x in 0 proof
-    take x; assume d : x in Dom(0); show x in 0 by botE (nd [x] d);
+    take x; assume d; show by botE (nd [x] d);
   qed;
   note de = lem_subclass_of_empty_set_is_empty [Dom(0)] (subI s);
   have dOn : Dom(0) in ON by rewrite [eqSym de] (lem_set_ordinal_in_ordinals [0] (andI es lem_empty_set_is_ordinal));
   take G;
   have law : forall B X. B in Dom(0) /\ X = Restrict(0, B) --> 0(B) = G(X) proof
-    take B X; assume h : B in Dom(0) /\ X = Restrict(0, B);
-    show 0(B) = G(X) by botE (nd [B] (andE1 h));
+    take B X; assume h;
+    show by botE (nd [B] (andE1 h));
   qed;
   show ApproxOn(G, 0, 0) by bwd (unfold def_approximation_on [G, 0, 0]) (andI (bwd (unfold def_transfinite_approximation [G, 0]) (andI fn0 (andI dOn law))) de);
 qed;

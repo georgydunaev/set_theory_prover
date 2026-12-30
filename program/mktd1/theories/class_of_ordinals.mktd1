@@ -5,56 +5,56 @@ section "The class of ordinals";
 
 lemma lem_member_of_ordinals_is_set : forall x. x in ON --> x set
 proof
-  take x; assume m : x in ON;
-  show x set by in_set m;
+  take x; assume m;
+  show by in_set m;
 qed;
 
 lemma lem_member_of_ordinals_is_ordinal : forall x. x in ON --> isOrdClass(x)
 proof
-  take x; assume m : x in ON;
-  show isOrdClass(x) by andE2 (fwd (elem def_class_of_ordinals [] [x]) m);
+  take x; assume m;
+  show by andE2 (fwd (elem def_class_of_ordinals [] [x]) m);
 qed;
 
 lemma lem_set_ordinal_in_ordinals : forall x. x set /\ isOrdClass(x) --> x in ON
 proof
-  take x; assume h : x set /\ isOrdClass(x);
-  show x in ON by bwd (elem def_class_of_ordinals [] [x]) h;
+  take x; assume h;
+  show by bwd (elem def_class_of_ordinals [] [x]) h;
 qed;
 
 lemma lem_member_of_ordinal_is_ordinal : forall B a. isOrdClass(B) /\ a in B --> isOrdClass(a)
 proof
   take B a;
   have p : forall b a. isOrdClass(b) /\ a in b --> isOrdClass(a) proof
-    take b a; assume h : isOrdClass(b) /\ a in b;
+    take b a; assume h;
     note o = fwd (unfold def_ordinal_class [b]) (andE1 h);
     note s = use (fwd (unfold def_transitive_class [b]) (andE1 o)) [a] (andE2 h);
     have e : forall B. B in a --> isTransClass(B) proof
-      take B; assume m : B in a;
-      show isTransClass(B) by use (andE2 o) [B] (subE s m);
+      take B; assume m;
+      show by use (andE2 o) [B] (subE s m);
     qed;
-    show isOrdClass(a) by bwd (unfold def_ordinal_class [a]) (andI (use (andE2 o) [a] (andE2 h)) e);
+    show by bwd (unfold def_ordinal_class [a]) (andI (use (andE2 o) [a] (andE2 h)) e);
   qed;
-  show isOrdClass(B) /\ a in B --> isOrdClass(a) by p [B, a];
+  show by p [B, a];
 qed;
 
 lemma lem_ordinals_transitive : isTransClass(ON)
 proof
   have t : forall B. B in ON --> B c= ON proof
-    take B; assume m : B in ON;
-    have s : forall a. a in B --> a in ON proof
-      take a; assume n : a in B;
-      show a in ON by lem_set_ordinal_in_ordinals [a] (andI (in_set n) (lem_member_of_ordinal_is_ordinal [B, a] (andI (lem_member_of_ordinals_is_ordinal [B] m) n)));
+    take B; assume m;
+    parts;
+    part;
+      take a; assume n;
+      show by lem_set_ordinal_in_ordinals [a] (andI (in_set n) (lem_member_of_ordinal_is_ordinal [B, a] (andI (lem_member_of_ordinals_is_ordinal [B] m) n)));
     qed;
-    show B c= ON by subI s;
   qed;
-  show isTransClass(ON) by bwd (unfold def_transitive_class [ON]) t;
+  show by bwd (unfold def_transitive_class [ON]) t;
 qed;
 
 lemma thm_ordinals_is_ordinal : isOrdClass(ON)
 proof
   have e : forall B. B in ON --> isTransClass(B) proof
-    take B; assume m : B in ON;
-    show isTransClass(B) by andE1 (fwd (unfold def_ordinal_class [B]) (lem_member_of_ordinals_is_ordinal [B] m));
+    take B; assume m;
+    show by andE1 (fwd (unfold def_ordinal_class [B]) (lem_member_of_ordinals_is_ordinal [B] m));
   qed;
-  show isOrdClass(ON) by bwd (unfold def_ordinal_class [ON]) (andI lem_ordinals_transitive e);
+  show by bwd (unfold def_ordinal_class [ON]) (andI lem_ordinals_transitive e);
 qed;

@@ -7,21 +7,15 @@ section "V is inductive";
 lemma thm_universal_class_inductive : isIndClass(V)
 proof
   have s : forall a. a in V --> a u+ {a} in V proof
-    take a; assume m : a in V;
+    take a; assume m;
     note i = lem_singleton_of_set_is_set [a] (in_set m);
     note u = lem_union_set_from_tarski [{a, {a}}] (PairSetAx [a, {a}] (andI (in_set m) i));
     have c : forall z. z in (a u+ {a}) --> z in Union({a, {a}}) proof
-      take z; assume p : z in (a u+ {a});
+      take z; assume p;
       note q = fwd (elem def_binary_union [a, {a}] [z]) p;
-      have l : z in a --> z in Union({a, {a}}) proof
-        assume k : z in a;
-        show z in Union({a, {a}}) by bwd (elem def_unary_union [{a, {a}}] [z]) (andI (in_set p) (exI [a] (andI (bwd (elem def_unordered_pair [a, {a}] [a]) (andI (in_set m) (orI1 (refl [a])))) k)));
-      qed;
-      have r : z in {a} --> z in Union({a, {a}}) proof
-        assume k : z in {a};
-        show z in Union({a, {a}}) by bwd (elem def_unary_union [{a, {a}}] [z]) (andI (in_set p) (exI [{a}] (andI (bwd (elem def_unordered_pair [a, {a}] [{a}]) (andI i (orI2 (refl [{a}])))) k)));
-      qed;
-      show z in Union({a, {a}}) by orE (andE2 q) l r;
+      cases andE2 q;
+      case k by bwd (elem def_unary_union [{a, {a}}] [z]) (andI (in_set p) (exI [a] (andI (bwd (elem def_unordered_pair [a, {a}] [a]) (andI (in_set m) (orI1 (refl [a])))) k)));
+      case k by bwd (elem def_unary_union [{a, {a}}] [z]) (andI (in_set p) (exI [{a}] (andI (bwd (elem def_unordered_pair [a, {a}] [{a}]) (andI i (orI2 (refl [{a}])))) k)));
     qed;
     have w : a u+ {a} set by HeredityAx [a u+ {a}, Union({a, {a}})] (andI (subI c) u);
     show a u+ {a} in V by thm_set_in_universal_class [a u+ {a}] w;

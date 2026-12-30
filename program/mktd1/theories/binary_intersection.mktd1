@@ -6,30 +6,30 @@ section "Intersection of two classes";
 lemma lem_member_of_intersection : forall A B w. w in (A n+ B) <--> (w in A /\ w in B)
 proof
   take A B w;
-  have l : w in (A n+ B) --> w in A /\ w in B proof
-    assume m : w in (A n+ B);
-    show w in A /\ w in B by andE2 (fwd (elem def_binary_intersection [A, B] [w]) m);
+  parts;
+  part;
+    assume m;
+    show by andE2 (fwd (elem def_binary_intersection [A, B] [w]) m);
   qed;
-  have r : w in A /\ w in B --> w in (A n+ B) proof
-    assume h : w in A /\ w in B;
-    show w in (A n+ B) by bwd (elem def_binary_intersection [A, B] [w]) (andI (in_set (andE1 h)) h);
+  part;
+    assume h;
+    show by bwd (elem def_binary_intersection [A, B] [w]) (andI (in_set (andE1 h)) h);
   qed;
-  show w in (A n+ B) <--> (w in A /\ w in B) by iff l r;
 qed;
 
 lemma lem_intersection_transitive : forall K L. isTransClass(K) /\ isTransClass(L) --> isTransClass(K n+ L)
 proof
-  take K L; assume h : isTransClass(K) /\ isTransClass(L);
+  take K L; assume h;
   have t : forall B. B in (K n+ L) --> B c= (K n+ L) proof
-    take B; assume m : B in (K n+ L);
+    take B; assume m;
     note p = fwd (lem_member_of_intersection [K, L, B]) m;
     note a = use (fwd (unfold def_transitive_class [K]) (andE1 h)) [B] (andE1 p);
     note b = use (fwd (unfold def_transitive_class [L]) (andE2 h)) [B] (andE2 p);
-    have s : forall z. z in B --> z in (K n+ L) proof
-      take z; assume q : z in B;
-      show z in (K n+ L) by bwd (lem_member_of_intersection [K, L, z]) (andI (subE a q) (subE b q));
+    parts;
+    part;
+      take z; assume q;
+      show by bwd (lem_member_of_intersection [K, L, z]) (andI (subE a q) (subE b q));
     qed;
-    show B c= (K n+ L) by subI s;
   qed;
-  show isTransClass(K n+ L) by bwd (unfold def_transitive_class [K n+ L]) t;
+  show by bwd (unfold def_transitive_class [K n+ L]) t;
 qed;

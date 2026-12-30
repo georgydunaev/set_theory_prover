@@ -10,94 +10,94 @@ section "Tags and the parts of a pair";
 
 lemma lem_tagged_projection_of_mark : forall A n. n set --> pr(n)(mark(A, n)) = A
 proof
-  take A n; assume sn : n set;
+  take A n; assume sn;
   have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (HeredityAx [EmptySet, n] (andI (thm_empty_set_is_subclass [n]) sn));
   have ss : forall t. t set --> t in {t} proof
-    take t; assume st : t set;
-    show t in {t} by bwd (elem def_singleton [t] [t]) (andI st (refl [t]));
+    take t; assume st;
+    show by bwd (elem def_singleton [t] [t]) (andI st (refl [t]));
   qed;
   have one : forall s t. s in {t} --> s = t proof
-    take s t; assume m : s in {t};
-    show s = t by andE2 (fwd (elem def_singleton [t] [s]) m);
+    take s t; assume m;
+    show by andE2 (fwd (elem def_singleton [t] [s]) m);
   qed;
   have tripled : forall x. x set --> {{{x}}} set proof
-    take x; assume h : x set;
-    show {{{x}}} set by thm_singleton_is_set [{{x}}] (thm_singleton_is_set [{x}] (thm_singleton_is_set [x] h));
+    take x; assume h;
+    show by thm_singleton_is_set [{{x}}] (thm_singleton_is_set [{x}] (thm_singleton_is_set [x] h));
   qed;
   # the payload {{{x}}} determines x
   have payload : forall x a. x set --> {{{x}}} = {{{a}}} --> x = a proof
-    take x a; assume h : x set; assume e : {{{x}}} = {{{a}}};
+    take x a; assume h e;
     note s1 = thm_singleton_is_set [x] h;
     note s2 = thm_singleton_is_set [{x}] s1;
     have m2 : {{x}} in {{{a}}} by rewrite [e] (ss [{{x}}] s2);
     have m1 : {x} in {{a}} by rewrite [one [{{x}}, {{a}}] m2] (ss [{x}] s1);
     have m0 : x in {a} by rewrite [one [{x}, {a}] m1] (ss [x] h);
-    show x = a by one [x, a] m0;
+    show by one [x, a] m0;
   qed;
   # {{{x}}} has a member, so it is not set0
   have filled : forall x. x set --> {{{x}}} = set0 --> Bot proof
-    take x; assume h : x set; assume e : {{{x}}} = set0;
+    take x; assume h e;
     note s2 = thm_singleton_is_set [{x}] (thm_singleton_is_set [x] h);
     have m : {{x}} in EmptySet by rewrite [eqTrans e (unfold def_set0 [])] (ss [{{x}}] s2);
-    show Bot by negE (lem_empty_set_has_no_member [{{x}}]) m;
+    show by negE (lem_empty_set_has_no_member [{{x}}]) m;
   qed;
   # an equation TaggedElement(b, n) = {p, n} puts {{{b}}} into {p, n}
   have inside : forall b p. b set --> TaggedElement(b, n) = {p, n} --> {{{b}}} = p \/ {{{b}}} = n proof
-    take b p; assume h : b set; assume e : TaggedElement(b, n) = {p, n};
+    take b p; assume h e;
     have m : {{{b}}} in {p, n} by rewrite [eqTrans (eqSym (unfold def_tagged_element [b, n])) e] (lem_upair_member_left [{{{b}}}, n] (tripled [b] h));
-    show {{{b}}} = p \/ {{{b}}} = n by lem_upair_member_cases [p, n, {{{b}}}] m;
+    show by lem_upair_member_cases [p, n, {{{b}}}] m;
   qed;
   have header : forall b. b set --> TaggedElement(b, n) in {{set0, n}} --> b in A proof
-    take b; assume h : b set; assume m : TaggedElement(b, n) in {{set0, n}};
+    take b; assume h m;
     note e = one [TaggedElement(b, n), {set0, n}] m;
     have k : {{{b}}} = n --> Bot proof
-      assume i : {{{b}}} = n;
+      assume i;
       have z : set0 in {{{{b}}}, n} by rewrite [eqTrans (eqSym e) (unfold def_tagged_element [b, n])] (lem_upair_member_left [set0, n] s0);
-      have c : set0 = n --> set0 = {{{b}}} proof assume j : set0 = n; show set0 = {{{b}}} by eqTrans j (eqSym i); qed;
-      show Bot by filled [b] h (eqSym (orE (lem_upair_member_cases [{{{b}}}, n, set0] z) (id {set0 = {{{b}}}}) c));
+      have c : set0 = n --> set0 = {{{b}}} proof assume j; show by eqTrans j (eqSym i); qed;
+      show by filled [b] h (eqSym (orE (lem_upair_member_cases [{{{b}}}, n, set0] z) (id {set0 = {{{b}}}}) c));
     qed;
-    show b in A by botE (orE (inside [b, set0] h e) (filled [b] h) k);
+    show by botE (orE (inside [b, set0] h e) (filled [b] h) k);
   qed;
   have body : forall b a. b set --> a in A --> TaggedElement(b, n) = TaggedElement(a, n) --> b in A proof
-    take b a; assume h : b set; assume ma : a in A; assume e : TaggedElement(b, n) = TaggedElement(a, n);
+    take b a; assume h ma e;
     note sa = in_set ma;
     have k : {{{b}}} = n --> {{{b}}} = {{{a}}} proof
-      assume i : {{{b}}} = n;
-      have s : {{{a}}} = {{{b}}} --> {{{b}}} = {{{a}}} proof assume j : {{{a}}} = {{{b}}}; show {{{b}}} = {{{a}}} by eqSym j; qed;
-      have c : {{{a}}} = n --> {{{b}}} = {{{a}}} proof assume j : {{{a}}} = n; show {{{b}}} = {{{a}}} by eqTrans i (eqSym j); qed;
-      show {{{b}}} = {{{a}}} by orE (inside [a, {{{b}}}] sa (eqTrans (eqSym e) (unfold def_tagged_element [b, n]))) s c;
+      assume i;
+      cases inside [a, {{{b}}}] sa (eqTrans (eqSym e) (unfold def_tagged_element [b, n]));
+      case j by eqSym j;
+      case j by eqTrans i (eqSym j);
     qed;
     note q = orE (inside [b, {{{a}}}] h (eqTrans e (unfold def_tagged_element [a, n]))) (id {{{{b}}} = {{{a}}}}) k;
     show b in A by rewrite [eqSym (payload [b, a] h q)] ma;
   qed;
-  have f : forall b. b in pr(n)(mark(A, n)) --> b in A proof
-    take b; assume mb : b in pr(n)(mark(A, n));
+  parts;
+  part;
+    take b; assume mb;
     note p = fwd (elem def_tagged_projection [n, mark(A, n)] [b]) mb;
     have t : TaggedElement(b, n) in {{set0, n}} u+ {x | exists a. a in A /\ x = TaggedElement(a, n)} by rewrite [unfold def_mark [A, n]] (andE2 p);
     note c = andE2 (fwd (elem def_binary_union [{{set0, n}}, {x | exists a. a in A /\ x = TaggedElement(a, n)}] [TaggedElement(b, n)]) t);
-    have g : TaggedElement(b, n) in {x | exists a. a in A /\ x = TaggedElement(a, n)} --> b in A proof
-      assume m : TaggedElement(b, n) in {x | exists a. a in A /\ x = TaggedElement(a, n)};
+    cases c;
+    case h by header [b] (andE1 p) h;
+    case m;
       obtain a where w : a in A /\ TaggedElement(b, n) = TaggedElement(a, n) by andE2 (fwd (compr [{x | exists a. a in A /\ x = TaggedElement(a, n)}] [TaggedElement(b, n)]) m);
-      show b in A by body [b, a] (andE1 p) (andE1 w) (andE2 w);
+      show by body [b, a] (andE1 p) (andE1 w) (andE2 w);
     qed;
-    show b in A by orE c (header [b] (andE1 p)) g;
   qed;
-  have g : forall b. b in A --> b in pr(n)(mark(A, n)) proof
-    take b; assume mb : b in A;
+  part;
+    take b; assume mb;
     note h = in_set mb;
     have u : TaggedElement(b, n) set by rewrite [eqSym (unfold def_tagged_element [b, n])] (andE1 (thm_unordered_set_pair [{{{b}}}, n] (andI (tripled [b] h) sn)));
     have m : TaggedElement(b, n) in {x | exists a. a in A /\ x = TaggedElement(a, n)} by bwd (compr [{x | exists a. a in A /\ x = TaggedElement(a, n)}] [TaggedElement(b, n)]) (andI u (exI [b] (andI mb (refl [TaggedElement(b, n)]))));
     have t : TaggedElement(b, n) in mark(A, n) by rewrite [eqSym (unfold def_mark [A, n])] (bwd (elem def_binary_union [{{set0, n}}, {x | exists a. a in A /\ x = TaggedElement(a, n)}] [TaggedElement(b, n)]) (andI u (orI2 {TaggedElement(b, n) in {{set0, n}}} m)));
-    show b in pr(n)(mark(A, n)) by bwd (elem def_tagged_projection [n, mark(A, n)] [b]) (andI h t);
+    show by bwd (elem def_tagged_projection [n, mark(A, n)] [b]) (andI h t);
   qed;
-  show pr(n)(mark(A, n)) = A by eqI (subI f) (subI g);
 qed;
 
 lemma lem_tag_members : (set0 set /\ set1 set) /\ (set2 set /\ (set0 in set1 /\ (set0 in set2 /\ set1 in set2)))
 proof
   have ss : forall t. t set --> t in {t} proof
-    take t; assume st : t set;
-    show t in {t} by bwd (elem def_singleton [t] [t]) (andI st (refl [t]));
+    take t; assume st;
+    show by bwd (elem def_singleton [t] [t]) (andI st (refl [t]));
   qed;
   have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)));
   have s1 : set1 set by rewrite [eqSym thm_set1_singleton] (thm_singleton_is_set [set0] s0);
@@ -105,53 +105,52 @@ proof
   have m1 : set0 in set1 by rewrite [eqSym thm_set1_singleton] (ss [set0] s0);
   have m2 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] s0);
   have m3 : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] s1);
-  show (set0 set /\ set1 set) /\ (set2 set /\ (set0 in set1 /\ (set0 in set2 /\ set1 in set2))) by andI (andI s0 s1) (andI s2 (andI m1 (andI m2 m3)));
+  show by andI (andI s0 s1) (andI s2 (andI m1 (andI m2 m3)));
 qed;
 
 lemma thm_numeral_tags_distinct : ~(set0 = set1) /\ (~(set0 = set2) /\ ~(set1 = set2))
 proof
   have d : forall x y. x in y --> ~(x = y) proof
-    take x y; assume m : x in y;
+    take x y; assume m;
     have k : x = y --> Bot proof
-      assume e : x = y;
+      assume e;
       have n : y in y by rewrite [e] m;
-      show Bot by negE (thm_not_in_self [y]) n;
+      show by negE (thm_not_in_self [y]) n;
     qed;
-    show ~(x = y) by negI k;
+    show by negI k;
   qed;
   note m = andE2 (andE2 lem_tag_members);
-  show ~(set0 = set1) /\ (~(set0 = set2) /\ ~(set1 = set2)) by andI (d [set0, set1] (andE1 m)) (andI (d [set0, set2] (andE1 (andE2 m))) (d [set1, set2] (andE2 (andE2 m))));
+  show by andI (d [set0, set1] (andE1 m)) (andI (d [set0, set2] (andE1 (andE2 m))) (d [set1, set2] (andE2 (andE2 m))));
 qed;
 
 # An element with the tag n is in no mark with another tag, when n has the member set0, as set1 and set2 have.
 lemma lem_tagged_element_outside_mark : forall A m n b. n set /\ set0 in n --> ~(n = m) --> ~(TaggedElement(b, n) in mark(A, m))
 proof
-  take A m n b; assume h : n set /\ set0 in n; assume d : ~(n = m);
+  take A m n b; assume h d;
   have k : TaggedElement(b, n) in mark(A, m) --> Bot proof
-    assume t : TaggedElement(b, n) in mark(A, m);
+    assume t;
     have i : n in TaggedElement(b, n) by rewrite [eqSym (unfold def_tagged_element [b, n])] (lem_upair_member_right [{{{b}}}, n] (andE1 h));
     have p : forall q. TaggedElement(b, n) = {q, m} --> n = q proof
-      take q; assume e : TaggedElement(b, n) = {q, m};
+      take q; assume e;
       have u : n in {q, m} by rewrite [e] i;
-      have r : n = m --> n = q proof assume j : n = m; show n = q by botE (negE d j); qed;
-      show n = q by orE (lem_upair_member_cases [q, m, n] u) (id {n = q}) r;
+      cases lem_upair_member_cases [q, m, n] u;
+      case h by h;
+      case j by botE (negE d j);
     qed;
-    have l : TaggedElement(b, n) in {{set0, m}} --> Bot proof
-      assume j : TaggedElement(b, n) in {{set0, m}};
+    have t2 : TaggedElement(b, n) in {{set0, m}} u+ {x | exists a. a in A /\ x = TaggedElement(a, m)} by rewrite [unfold def_mark [A, m]] t;
+    cases andE2 (fwd (elem def_binary_union [{{set0, m}}, {x | exists a. a in A /\ x = TaggedElement(a, m)}] [TaggedElement(b, n)]) t2);
+    case j;
       note e = andE2 (fwd (elem def_singleton [{set0, m}] [TaggedElement(b, n)]) j);
       have z : set0 in set0 by rewrite [p [set0] e] (andE2 h);
-      show Bot by negE (thm_not_in_self [set0]) z;
+      show by negE (thm_not_in_self [set0]) z;
     qed;
-    have r : TaggedElement(b, n) in {x | exists a. a in A /\ x = TaggedElement(a, m)} --> Bot proof
-      assume j : TaggedElement(b, n) in {x | exists a. a in A /\ x = TaggedElement(a, m)};
+    case j;
       obtain a where w : a in A /\ TaggedElement(b, n) = TaggedElement(a, m) by andE2 (fwd (compr [{x | exists a. a in A /\ x = TaggedElement(a, m)}] [TaggedElement(b, n)]) j);
       have v : set0 in {{{a}}} by rewrite [p [{{{a}}}] (eqTrans (andE2 w) (unfold def_tagged_element [a, m]))] (andE2 h);
       note e = andE2 (fwd (elem def_singleton [{{a}}] [set0]) v);
       have y : {a} in EmptySet by rewrite [eqTrans (eqSym e) (unfold def_set0 [])] (bwd (elem def_singleton [{a}] [{a}]) (andI (thm_singleton_is_set [a] (in_set (andE1 w))) (refl [{a}])));
-      show Bot by negE (lem_empty_set_has_no_member [{a}]) y;
+      show by negE (lem_empty_set_has_no_member [{a}]) y;
     qed;
-    have t2 : TaggedElement(b, n) in {{set0, m}} u+ {x | exists a. a in A /\ x = TaggedElement(a, m)} by rewrite [unfold def_mark [A, m]] t;
-    show Bot by orE (andE2 (fwd (elem def_binary_union [{{set0, m}}, {x | exists a. a in A /\ x = TaggedElement(a, m)}] [TaggedElement(b, n)]) t2)) l r;
   qed;
   show ~(TaggedElement(b, n) in mark(A, m)) by negI k;
 qed;
@@ -159,28 +158,28 @@ qed;
 # The projection to n takes no notice of a part N in which nothing has the tag n.
 lemma lem_tagged_projection_of_part : forall n K M N. M c= K --> (forall t. t in K --> t in M \/ t in N) --> (forall b. ~(TaggedElement(b, n) in N)) --> pr(n)(K) = pr(n)(M)
 proof
-  take n K M N; assume s : M c= K; assume c : forall t. t in K --> t in M \/ t in N; assume o : forall b. ~(TaggedElement(b, n) in N);
-  have f : forall b. b in pr(n)(K) --> b in pr(n)(M) proof
-    take b; assume h : b in pr(n)(K);
+  take n K M N; assume s c o;
+  parts;
+  part;
+    take b; assume h;
     note p = fwd (elem def_tagged_projection [n, K] [b]) h;
     have r : TaggedElement(b, n) in N --> TaggedElement(b, n) in M proof
-      assume j : TaggedElement(b, n) in N; show TaggedElement(b, n) in M by botE (negE (o [b]) j);
+      assume j; show by botE (negE (o [b]) j);
     qed;
     note q = orE (c [TaggedElement(b, n)] (andE2 p)) (id {TaggedElement(b, n) in M}) r;
-    show b in pr(n)(M) by bwd (elem def_tagged_projection [n, M] [b]) (andI (andE1 p) q);
+    show by bwd (elem def_tagged_projection [n, M] [b]) (andI (andE1 p) q);
   qed;
-  have g : forall b. b in pr(n)(M) --> b in pr(n)(K) proof
-    take b; assume h : b in pr(n)(M);
+  part;
+    take b; assume h;
     note p = fwd (elem def_tagged_projection [n, M] [b]) h;
-    show b in pr(n)(K) by bwd (elem def_tagged_projection [n, K] [b]) (andI (andE1 p) (subE s (andE2 p)));
+    show by bwd (elem def_tagged_projection [n, K] [b]) (andI (andE1 p) (subE s (andE2 p)));
   qed;
-  show pr(n)(K) = pr(n)(M) by eqI (subI f) (subI g);
 qed;
 
 lemma lem_dunaev_pair_members : forall A B t. t in (A, B) <--> t set /\ (t in mark(A, set1) \/ t in mark(B, set2))
 proof
   take A B t;
-  show t in (A, B) <--> t set /\ (t in mark(A, set1) \/ t in mark(B, set2)) by rewrite [eqSym (lem_dunaev_pair_marks [A, B])] (elem def_binary_union [mark(A, set1), mark(B, set2)] [t]);
+  show by rewrite [eqSym (lem_dunaev_pair_marks [A, B])] (elem def_binary_union [mark(A, set1), mark(B, set2)] [t]);
 qed;
 
 lemma thm_dunaev_first_projection : forall A B. pr1((A, B)) = A
@@ -188,16 +187,16 @@ proof
   take A B;
   note g = lem_tag_members;
   have s : forall t. t in mark(A, set1) --> t in (A, B) proof
-    take t; assume h : t in mark(A, set1);
-    show t in (A, B) by bwd (lem_dunaev_pair_members [A, B, t]) (andI (in_set h) (orI1 h));
+    take t; assume h;
+    show by bwd (lem_dunaev_pair_members [A, B, t]) (andI (in_set h) (orI1 h));
   qed;
   have c : forall t. t in (A, B) --> t in mark(A, set1) \/ t in mark(B, set2) proof
-    take t; assume h : t in (A, B);
-    show t in mark(A, set1) \/ t in mark(B, set2) by andE2 (fwd (lem_dunaev_pair_members [A, B, t]) h);
+    take t; assume h;
+    show by andE2 (fwd (lem_dunaev_pair_members [A, B, t]) h);
   qed;
   note d = andE2 (andE2 thm_numeral_tags_distinct);
   have o : forall b. ~(TaggedElement(b, set1) in mark(B, set2)) proof
-    take b; show ~(TaggedElement(b, set1) in mark(B, set2)) by lem_tagged_element_outside_mark [B, set2, set1, b] (andI (andE2 (andE1 g)) (andE1 (andE2 (andE2 g)))) d;
+    take b; show by lem_tagged_element_outside_mark [B, set2, set1, b] (andI (andE2 (andE1 g)) (andE1 (andE2 (andE2 g)))) d;
   qed;
   note e = lem_tagged_projection_of_part [set1, (A, B), mark(A, set1), mark(B, set2)] (subI s) c o;
   show pr1((A, B)) = A by eqTrans (unfold def_first_projection [(A, B)]) (eqTrans e (lem_tagged_projection_of_mark [A, set1] (andE2 (andE1 g))));
@@ -208,19 +207,19 @@ proof
   take A B;
   note g = lem_tag_members;
   have s : forall t. t in mark(B, set2) --> t in (A, B) proof
-    take t; assume h : t in mark(B, set2);
-    show t in (A, B) by bwd (lem_dunaev_pair_members [A, B, t]) (andI (in_set h) (orI2 h));
+    take t; assume h;
+    show by bwd (lem_dunaev_pair_members [A, B, t]) (andI (in_set h) (orI2 h));
   qed;
   have c : forall t. t in (A, B) --> t in mark(B, set2) \/ t in mark(A, set1) proof
-    take t; assume h : t in (A, B);
-    have l : t in mark(A, set1) --> t in mark(B, set2) \/ t in mark(A, set1) proof assume j : t in mark(A, set1); show t in mark(B, set2) \/ t in mark(A, set1) by orI2 j; qed;
-    have r : t in mark(B, set2) --> t in mark(B, set2) \/ t in mark(A, set1) proof assume j : t in mark(B, set2); show t in mark(B, set2) \/ t in mark(A, set1) by orI1 j; qed;
-    show t in mark(B, set2) \/ t in mark(A, set1) by orE (andE2 (fwd (lem_dunaev_pair_members [A, B, t]) h)) l r;
+    take t; assume h;
+    cases andE2 (fwd (lem_dunaev_pair_members [A, B, t]) h);
+    case j by orI2 j;
+    case j by orI1 j;
   qed;
-  have k : set2 = set1 --> Bot proof assume e : set2 = set1; show Bot by negE (andE2 (andE2 thm_numeral_tags_distinct)) (eqSym e); qed;
+  have k : set2 = set1 --> Bot proof assume e; show by negE (andE2 (andE2 thm_numeral_tags_distinct)) (eqSym e); qed;
   have d : ~(set2 = set1) by negI k;
   have o : forall b. ~(TaggedElement(b, set2) in mark(A, set1)) proof
-    take b; show ~(TaggedElement(b, set2) in mark(A, set1)) by lem_tagged_element_outside_mark [A, set1, set2, b] (andI (andE1 (andE2 g)) (andE1 (andE2 (andE2 (andE2 g))))) d;
+    take b; show by lem_tagged_element_outside_mark [A, set1, set2, b] (andI (andE1 (andE2 g)) (andE1 (andE2 (andE2 (andE2 g))))) d;
   qed;
   note e = lem_tagged_projection_of_part [set2, (A, B), mark(B, set2), mark(A, set1)] (subI s) c o;
   show pr2((A, B)) = B by eqTrans (unfold def_second_projection [(A, B)]) (eqTrans e (lem_tagged_projection_of_mark [B, set2] (andE1 (andE2 g))));
@@ -228,8 +227,8 @@ qed;
 
 lemma thm_dunaev_opair_injective : forall A B C D. (A, B) = (C, D) --> A = C /\ B = D
 proof
-  take A B C D; assume e : (A, B) = (C, D);
+  take A B C D; assume e;
   have p : pr1((A, B)) = C by rewrite [eqSym e] (thm_dunaev_first_projection [C, D]);
   have q : pr2((A, B)) = D by rewrite [eqSym e] (thm_dunaev_second_projection [C, D]);
-  show A = C /\ B = D by andI (eqTrans (eqSym (thm_dunaev_first_projection [A, B])) p) (eqTrans (eqSym (thm_dunaev_second_projection [A, B])) q);
+  show by andI (eqTrans (eqSym (thm_dunaev_first_projection [A, B])) p) (eqTrans (eqSym (thm_dunaev_second_projection [A, B])) q);
 qed;

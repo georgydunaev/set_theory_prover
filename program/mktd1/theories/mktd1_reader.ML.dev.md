@@ -12,7 +12,9 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
 - A lemma is checked as written, and so is a `have` or `show` with its own `proof ... qed` (a
   block): `take` closes with `allI`, `assume` is discharged with `impI` in reverse order, the last
   step is `show`; a block discharges only its own hypotheses, in the context of the enclosing one.
-  `take` comes before `assume` in a block. A fact made before an `assume` is lifted into the new
+  `assume h k;` and `show by J;` take their formulas from the statement of the block; write `show FORMULA by J;` where the
+  statement is too far above to be remembered. `obtain v where h by J;` keeps the formula that J gives. A block ends with
+  `show`, or with `cases J;` or `parts;` and their branches. `take` comes before `assume` in a block. A fact made before an `assume` is lifted into the new
   context; the facts of a block are local to it. `note h = J` keeps the formula that J proves.
   `obtain v1 ... vn where h : FORMULA by J` opens an existential (`exE_as`) at `v1 ... vn` and runs
   the rest of the block with `h` as a hypothesis; no `take` or `assume` may follow it.
