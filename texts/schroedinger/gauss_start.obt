@@ -57,3 +57,41 @@ Schema orbit_near (y : Scalar) : |(U y) f -_E f|_E * |(U y) f -_E f|_E <= c * c 
     (fle_or_lt K r (|y|))) ;
 End ;
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K)))))
+    (cl : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (rel (ring K)) (rel (ring K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K)))
+    (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
+let w1 := (line_integral_laws em K complete I v) ;
+let four := (1 + 1) * (1 + 1) ;
+let quarter := half * half ;
+Section (f : (el (vecs E))) (r c : (rel (ring K))) (r0 : 0 < r) (near : (Forall (y : (rel (ring K))) (l : |y| < r) -> |(U y) f -_E f|_E < c)) ;
+let C := (inv ((r * r) * d (r * r)) * ((|f|_E + |f|_E) * (|f|_E + |f|_E))) ;
+Schema bell_joined (k y : Scalar) (k0 : 0 < k) : (bell K d (k + 1)) y = (bell K d k) y * (bell K d 1) y :=
+  (eq_trans Scalar (d ((k + 1) * (y * y))) (d (k * (y * y) + 1 * (y * y))) (d (k * (y * y)) * d (1 * (y * y))) (eq_map Scalar Scalar (z. d z) ((k + 1) * (y * y)) (k * (y * y) + 1 * (y * y)) (calc (k + 1) * (y * y) = k * (y * y) + 1 * (y * y) by algebra))
+    ((snd (fst i)) (k * (y * y)) (1 * (y * y)) (bell_argument_nonneg K d i k y (fst k0)) (bell_argument_nonneg K d i 1 y (fst (fzero_lt_one K))))) ;
+Schema rest_average (k A D : Scalar) (k0 : 0 < k) (jA : IntegralIs K Scalar Bump I (bell K d k) A) (jD : IntegralIs K Scalar Bump I (bell K d (k + 1)) D)
+    : IntegralIs K Scalar Bump I (fn (y : Scalar) => (inv A * (bell K d k) y) * (c * c + C * (1 - (bell K d 1) y))) (c * c + C * (1 - inv A * D)) :=
+  (transport Scalar (z. IntegralIs K Scalar Bump I (fn (y : Scalar) => (inv A * (bell K d k) y) * (c * c + C * (1 - (bell K d 1) y))) z) ((c * c + C) * 1 + (-(C)) * (inv A * D)) (c * c + C * (1 - inv A * D)) (weight_split_total K (c * c) C (inv A * D))
+    (integral_is_same em K complete Scalar Bump I w1 (fn (y : Scalar) => (c * c + C) * (inv A * (bell K d k) y) + (-(C)) * (inv A * (bell K d (k + 1)) y)) ((c * c + C) * 1 + (-(C)) * (inv A * D))
+      (integral_is_sum em K complete Scalar Bump I w1 (fn (y : Scalar) => (c * c + C) * (inv A * (bell K d k) y)) ((c * c + C) * 1) (integral_is_multiple em K complete Scalar Bump I w1 (c * c + C) (fn (y : Scalar) => inv A * (bell K d k) y) 1 (weight_total em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 jA))
+        (fn (y : Scalar) => (-(C)) * (inv A * (bell K d (k + 1)) y)) ((-(C)) * (inv A * D)) (integral_is_multiple em K complete Scalar Bump I w1 (-(C)) (fn (y : Scalar) => inv A * (bell K d (k + 1)) y) (inv A * D) (integral_is_multiple em K complete Scalar Bump I w1 (inv A) (bell K d (k + 1)) D jD)))
+      (fn (y : Scalar) => (inv A * (bell K d k) y) * (c * c + C * (1 - (bell K d 1) y)))
+      (fn (y : Scalar) => (eq_trans Scalar ((c * c + C) * (inv A * (bell K d k) y) + (-(C)) * (inv A * (bell K d (k + 1)) y)) ((c * c + C) * (inv A * (bell K d k) y) + (-(C)) * ((inv A * (bell K d k) y) * (bell K d 1) y)) ((inv A * (bell K d k) y) * (c * c + C * (1 - (bell K d 1) y)))
+        (eq_map Scalar Scalar (z. (c * c + C) * (inv A * (bell K d k) y) + (-(C)) * z) (inv A * (bell K d (k + 1)) y) ((inv A * (bell K d k) y) * (bell K d 1) y)
+          (eq_trans Scalar (inv A * (bell K d (k + 1)) y) (inv A * ((bell K d k) y * (bell K d 1) y)) ((inv A * (bell K d k) y) * (bell K d 1) y) (eq_map Scalar Scalar (z. inv A * z) ((bell K d (k + 1)) y) ((bell K d k) y * (bell K d 1) y) (bell_joined em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near k y k0)) (three_factors K (inv A) ((bell K d k) y) ((bell K d 1) y))))
+        (weight_split K (c * c) C (inv A * (bell K d k) y) ((bell K d 1) y)))))) ;
+Schema gauss_near (k s A B D M Q : Scalar) (k0 : 0 < k) (s0 : 0 <= s) (e : s * (k + 1) = 1) (hm : half <= s * k)
+    (jA : IntegralIs K Scalar Bump I (bell K d k) A) (jB : IntegralIs K Scalar Bump I (bell K d 1) B) (jD : IntegralIs K Scalar Bump I (bell K d (k + 1)) D) (jM : IntegralIs K Scalar Bump I (bell K d (s * k)) M) (jQ : IntegralIs K Scalar Bump I (bell K d quarter) Q)
+    (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U k P) : |P f -_E f|_E * |P f -_E f|_E <= c * c + C * (inv B * (s * (four * Q))) :=
+  (fle_trans K (|P f -_E f|_E * |P f -_E f|_E) (c * c + C * (1 - inv A * D)) (c * c + C * (inv B * (s * (four * Q))))
+    (average_near em K complete E (x. y. g x y) ig Scalar Bump I w1 (fn (y : Scalar) => inv A * (bell K d k) y) U P (a A jA) (fn (y : Scalar) => (weight_nonneg em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 jA y)) (weight_total em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 jA) f
+      (fn (y : Scalar) => c * c + C * (1 - (bell K d 1) y)) (c * c + C * (1 - inv A * D)) (rest_average em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr f r c r0 near k A D k0 jA jD) (fn (y : Scalar) => (orbit_near em K complete d i E U gr f r c r0 near y)))
+    (fle_eq K (C * (1 - inv A * D) + c * c) (c * c + C * (1 - inv A * D)) (C * (inv B * (s * (four * Q))) + c * c) (c * c + C * (inv B * (s * (four * Q)))) (gcomm Group (C * (1 - inv A * D)) (c * c)) (gcomm Group (C * (inv B * (s * (four * Q)))) (c * c))
+      (fle_add K (C * (1 - inv A * D)) (C * (inv B * (s * (four * Q)))) (c * c)
+        (fmul_le K (1 - inv A * D) (inv B * (s * (four * Q))) C (far_factor_nonneg em K complete d i E U gr f r c r0 near) (mass_ratio em K complete d i I v cc cl un ux uq up k s A B D M Q k0 s0 e hm jA jB jD jM jQ))))) ;
+End ;
+End ;
