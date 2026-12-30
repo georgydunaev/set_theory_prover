@@ -2,6 +2,11 @@
    a given number. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_decision_programs.ML.dev.md.
 
    [WHY] The programs give numbers and flags only. That PA proves something of them is a fact about the result, so its proofs are not calculated. *)
+use "mktds/mktds_truth_sentences.ML";
+use "mktds/mktds_truth_tables.ML";
+use "mktds/mktds_truth_programs.ML";
+use "mktds/mktds_function_programs.ML";
+use "mktds/mktds_search_sentences.ML";
 use "mktds/mktds_proof_bounds.ML";
 structure MKTDSSearchPrograms =
 struct

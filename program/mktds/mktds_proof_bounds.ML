@@ -1,6 +1,9 @@
 (* program/mktds/mktds_proof_bounds.ML: PA has a proof of a at the numeral of n that is at most b, for proofs that are known as trees.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_decision_programs.ML.dev.md. *)
+use "mktds/mktds_open_provability.ML";
+use "mktds/mktds_truth_sentences.ML";
 use "mktds/mktds_closed_instances.ML";
+use "mktds/mktds_search_sentences.ML";
 structure MKTDSProofBounds =
 struct
   local

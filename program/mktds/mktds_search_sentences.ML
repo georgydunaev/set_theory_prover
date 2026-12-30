@@ -2,6 +2,10 @@
    MKTDSPedestal.thm. Choices: mktds_decision_programs.ML.dev.md.
 
    r is a closed term, the number of a formula a. "t is a proof at n" says that t is the number of a proof of the formula "a at the numeral of n". *)
+use "mktds/mktds_extension_refutation.ML";
+use "mktds/mktds_extension_open_formulas.ML";
+use "mktds/mktds_open_provability.ML";
+use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_function_programs.ML";
 structure MKTDSSearchSentences =
 struct
