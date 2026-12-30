@@ -15,6 +15,7 @@ G did not answer at once; G can change it.
 | [prover_tips.md](prover_tips.md) | work on the prover or its site: containers, quick checks, caches |
 | [site_and_outlines.md](site_and_outlines.md) | changing pages, outlines, their order, parts or libraries |
 | [theory_texts.md](theory_texts.md) | work on `texts/`: what is proved, tricks of the checker |
+| [functional_analysis_2.md](functional_analysis_2.md) | Functional Analysis 2: which numbered statement is proved where, and what is open (#18) |
 | [geometry_chapters_4_5.md](geometry_chapters_4_5.md) | submanifolds, distance and variation of the energy (#15) |
 | [audit_findings.md](audit_findings.md) | raising a bug or a contradiction: what is known or was rejected |
 | [simplification_and_waste.md](simplification_and_waste.md) | simplifying proofs or saving time: what was done, tried, dropped |

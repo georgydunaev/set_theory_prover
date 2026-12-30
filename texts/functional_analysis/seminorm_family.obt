@@ -15,7 +15,8 @@
 #
 # [WHY] Finite sums replace finite intersections of balls: the ball of q + r is a subset of those of q and of r with the same radius. A sum is described
 # by what each class of functions with 0, all p i and all sums has, so no lists of indices are needed.
-# The statements are not compared with the lecture notes yet.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definitions 3.1 and 3.3, Lemma
+# 3.2 and Lemma 3.5 (i) <=> (ii). The notes allow complex scalars, and their balls belong to the maximum of finitely many seminorms.
 use "../topology/topological_space.obt";
 use "hahn_banach.obt";
 use "../analysis/normed_limits.obt";
