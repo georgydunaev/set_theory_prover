@@ -102,7 +102,9 @@ Schema box_bound_on (Q : (Pi (r u : Scalar) -> prop)) (h : (Pi (r u : Scalar) ->
         x1))
     x) ;
 Schema near_pair (r u s0 s e : Scalar) (n : |r - s0| < half * e) (m : |u - s| < half * e)
-    : norm (normedProduct K (fieldNormed K) (fieldNormed K)) (nsub K (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) s0 s)) < e :=
+    : norm (normedProduct K (fieldNormed K) (fieldNormed K))
+      (nsub K (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) r u)
+         (vpair K (fieldNormed K) (fieldNormed K) s0 s)) < e :=
   (flt_eq K (|r - s0| + |u - s|)
     (norm
       (normedProduct K (fieldNormed K) (fieldNormed K))
@@ -347,7 +349,15 @@ Schema remainder_in_box (complete : SupremumLaw K) (Q : (Pi (r u : Scalar) -> pr
     (s0 a b d M : Scalar) (d0 : 0 < d) (M0 : 0 <= M) (x : BoxBound K Q f2 s0 a b d M) (e : Scalar) (e0 : 0 <= e)
     (ed : e < d) : RemainderBelow K f f1 s0 a b e (twoTwice K M) :=
   (fn (y : Scalar) (n : |y - s0| <= e) (t : Scalar) (i : a <= t) (j : t <= b) =>
-    ((fn (g : (Forall (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) -> Both ((Q r) t) (|(f2 r) t| <= M))) => remainder_of_twice em K complete (fn (r : Scalar) => (f r) t) (fn (r : Scalar) => (f1 r) t) (fn (r : Scalar) => (f2 r) t) (s0 - e) (s0 + e) M M0 (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => ((p r) t) (fst (((g r) i') j'))) (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => ((q r) t) (fst (((g r) i') j'))) (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => snd (((g r) i') j')) s0 y (fst (between_from_abs K s0 s0 e (self_near K s0 e e0))) (snd (between_from_abs K s0 s0 e (self_near K s0 e e0))) (fst (between_from_abs K s0 y e n)) (snd (between_from_abs K s0 y e n)))
+    ((fn (g : (Forall (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) -> Both ((Q r) t) (|(f2 r) t| <= M))) =>
+        remainder_of_twice em K complete (fn (r : Scalar) => (f r) t) (fn (r : Scalar) => (f1 r) t)
+          (fn (r : Scalar) => (f2 r) t) (s0 - e) (s0 + e) M M0
+          (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => ((p r) t) (fst (((g r) i') j')))
+          (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => ((q r) t) (fst (((g r) i') j')))
+          (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) => snd (((g r) i') j')) s0 y
+          (fst (between_from_abs K s0 s0 e (self_near K s0 e e0)))
+          (snd (between_from_abs K s0 s0 e (self_near K s0 e e0))) (fst (between_from_abs K s0 y e n))
+          (snd (between_from_abs K s0 y e n)))
       (fn (r : Scalar) (i' : s0 - e <= r) (j' : r <= s0 + e) =>
         ((((x r) t) (fle_lt_trans K (|r - s0|) e d (abs_from_between K s0 r e i' j') ed)) i) j))) ;
 Schema uniform_remainder (complete : SupremumLaw K) (Q : (Pi (r u : Scalar) -> prop))
@@ -561,16 +571,12 @@ Schema tame_from_boxes (complete : SupremumLaw K) (Q : (Pi (r u : Scalar) -> pro
             (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |(h y) u| <= M)
             (SpeedBelow K (fieldNormed K) (h y) a b N))))
       (aboveTwice K N)
-      (both (Both (0 <= M) (0 <= aboveTwice K N))
-        (Both
+      (proof show (Both (Both (0 <= M) (0 <= aboveTwice K N)) (Both
           (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |(h y) u| <= M)
-          (SpeedBelow K (fieldNormed K) (h y) a b (aboveTwice K N)))
-        (both (0 <= M) (0 <= aboveTwice K N) M0 (above_twice_nonneg K N N0))
-        (both
-          (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |(h y) u| <= M)
-          (SpeedBelow K (fieldNormed K) (h y) a b (aboveTwice K N))
-          m
-          (speed_from_slope em K (fieldNormed K) complete (h y) (h1 y) a b sl N N0 n))))) ;
+          (SpeedBelow K (fieldNormed K) (h y) a b (aboveTwice K N))))
+ by (both (0 <= M) (0 <= aboveTwice K N) M0 (above_twice_nonneg K N N0))
+ and m
+ and (speed_from_slope em K (fieldNormed K) complete (h y) (h1 y) a b sl N N0 n) qed))) ;
 Schema smooth_tame (complete : SupremumLaw K) (H : NormedSpace K) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H)
     (gr : IsGrid K H p ds dt) (Q : Sets (Vec H)) (o : IsNormOpen K H Q) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (h : Fun K H (fieldNormed K))
@@ -676,12 +682,12 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema pairs_grid
-    : IsGrid K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
-  (both
-    (PairsAreNear K
+    : IsGrid K (normedProduct K (fieldNormed K) (fieldNormed K))
+      (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (vpair K (fieldNormed K) (fieldNormed K) 1 0)
+      (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
+  proof show (Both (PairsAreNear K
       (normedProduct K (fieldNormed K) (fieldNormed K))
-      (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u))
-    (Both
+      (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u)) (Both
       (Forall (r u : Scalar) ->
         (HasSlopeAt K
           (normedProduct K (fieldNormed K) (fieldNormed K))
@@ -693,22 +699,9 @@ Schema pairs_grid
           (normedProduct K (fieldNormed K) (fieldNormed K))
           ((fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) r)
           u
-          (vpair K (fieldNormed K) (fieldNormed K) 0 1))))
-    (pairs_are_near K)
-    (both
-      (Forall (r u : Scalar) ->
-        (HasSlopeAt K
-          (normedProduct K (fieldNormed K) (fieldNormed K))
-          (fn (y : Scalar) => ((fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) y) u)
-          r
-          (vpair K (fieldNormed K) (fieldNormed K) 1 0)))
-      (Forall (r u : Scalar) ->
-        (HasSlopeAt K
-          (normedProduct K (fieldNormed K) (fieldNormed K))
-          ((fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) r)
-          u
-          (vpair K (fieldNormed K) (fieldNormed K) 0 1)))
-      (fn (r u : Scalar) => moving_parameter K r u)
-      (fn (r u : Scalar) => moving_time K r u))) ;
+          (vpair K (fieldNormed K) (fieldNormed K) 0 1)))))
+ by (pairs_are_near K)
+ and (fn (r u : Scalar) => moving_parameter K r u)
+ and (fn (r u : Scalar) => moving_time K r u) qed ;
 
 End ;

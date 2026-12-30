@@ -40,14 +40,11 @@ Schema constant_tame (r a b : Scalar) (r0 : 0 <= r) : IsTameFunction K (fn (u : 
               (Both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |r| <= r)
                 (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => r) a b N))))
           0
-          (both (Both (0 <= r) (0 <= 0))
-            (Both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |r| <= r)
-              (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => r) a b 0))
-            (both (0 <= r) (0 <= 0) r0 (fle_refl K 0))
-            (both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |r| <= r)
-              (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => r) a b 0)
-              (fn (u : Scalar) (i : a <= u) (j : u <= b) => fle_of_eq K (|r|) r (fabs_of_nonneg K r r0))
-              small)))
+          (proof show (Both (Both (0 <= r) (0 <= 0)) (Both (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> |r| <= r)
+              (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => r) a b 0)))
+ by (both (0 <= r) (0 <= 0) r0 (fle_refl K 0))
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) => fle_of_eq K (|r|) r (fabs_of_nonneg K r r0))
+ and small qed))
   qed ;
 
 Schema second_speed_below (Z : Path K (normedProduct K E E)) (a b M : Scalar)
@@ -74,9 +71,10 @@ Schema curve_moves_by (W : Sets (Vec E)) (c c' : Path K E) (a b C M : Scalar)
       (exists_intro
         (N. Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' a b C) (SpeedBelow K E c' a b N)))
         M
-        (both (Both (0 <= C) (0 <= M)) (Both (HasVelocity K E c c' a b C) (SpeedBelow K E c' a b M))
-          (both (0 <= C) (0 <= M) C0 M0)
-          (both (HasVelocity K E c c' a b C) (SpeedBelow K E c' a b M) v m))))) ;
+        (proof show (Both (Both (0 <= C) (0 <= M)) (Both (HasVelocity K E c c' a b C) (SpeedBelow K E c' a b M)))
+ by (both (0 <= C) (0 <= M) C0 M0)
+ and v
+ and m qed)))) ;
 Schema track_velocity (A : Fun K (normedProduct K E E) E) (Z : Path K (normedProduct K E E)) (a b C : Scalar)
     (h : HasVelocity K (normedProduct K E E) Z (alongPath K (normedProduct K E E) (sprayField K E A) Z) a b C)
     : HasVelocity K E (firstTrack K E Z) (secondTrack K E Z) a b C :=
@@ -118,19 +116,22 @@ Schema constant_speed_piece (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scala
     (k : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> r * r = (speedSquare K E g c c') u))
     : CurvePiece K E W g (c a) (c b) (r * (b - a)) :=
   (piece_of K E W g c c' (fn (u : Scalar) => r) a b (c a) (c b) (r * (b - a))
-    (both (Both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b))
-      (Both (Both (c a =_E c a) (c b =_E c b)) (IsLength K (fn (u : Scalar) => r) a b (r * (b - a))))
-      (both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b) ab
-        (both (CurveMoves K E W c c' a b)
-          (Both (IsTameFunction K (fn (u : Scalar) => r) a b) (IsSpeed K E W g c c' (fn (u : Scalar) => r) a b))
-          h
-          (both (IsTameFunction K (fn (u : Scalar) => r) a b) (IsSpeed K E W g c c' (fn (u : Scalar) => r) a b)
-            (constant_tame K E r a b r0)
-            (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-              both (0 <= r) (r * r = ((g (c u)) (c' u)) (c' u)) r0 (((k u) i) j)))))
-      (both (Both (c a =_E c a) (c b =_E c b)) (IsLength K (fn (u : Scalar) => r) a b (r * (b - a)))
-        (both (c a =_E c a) (c b =_E c b) (refl (c a)) (refl (c b)))
-        (integral_constant K r a b)))) ;
+    (proof
+       show
+         (Both (Both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b))
+            (Both (Both (c a =_E c a) (c b =_E c b)) (IsLength K (fn (u : Scalar) => r) a b (r * (b - a)))))
+ by (both (a <= b) (IsCurve K E W g c c' (fn (u : Scalar) => r) a b) ab
+        (proof
+           show
+             (Both (CurveMoves K E W c c' a b)
+                (Both (IsTameFunction K (fn (u : Scalar) => r) a b)
+                   (IsSpeed K E W g c c' (fn (u : Scalar) => r) a b)))
+ by h
+ and (constant_tame K E r a b r0)
+ and (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
+              both (0 <= r) (r * r = ((g (c u)) (c' u)) (c' u)) r0 (((k u) i) j)) qed))
+ and (both (c a =_E c a) (c b =_E c b) (refl (c a)) (refl (c b)))
+ and (integral_constant K r a b) qed)) ;
 
 End ;
 
@@ -162,7 +163,8 @@ Schema less_by_nonneg (x y H : Scalar) (x0 : 0 <= x) (h : y <= H) : y - x <= H :
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type)
+  (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) ;
 open normed_signs K ;
 
 Schema within_piece (x y : V) (l e : Scalar) (p : ((Q x) y) l) (n : l < e) : IsWithin K V Q x y e :=
@@ -188,7 +190,8 @@ abbrevFm JoinedAtSpeed (c : (Pi (t : Scalar) -> V)) (r T : Scalar) :=
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V : type)
+  (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) ;
 open normed_signs K ;
 
 Schema times_within (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (h : JoinedAtSpeed K V Q c r T)
@@ -264,11 +267,10 @@ Schema late_and_near (c : (Pi (t : Scalar) -> V)) (T : Scalar) (T0 : 0 < T) (q :
         (flt_add_left K (halved K (half * T) n) e (timeNear K T n) less))
     show (Exists (t : Scalar) * Both (Both (0 < t) (t < T)) (Both (T < t + e) (IsWithin K V Q q (c t) d))) with (timeNear K T n)
       by
-        (both (Both (0 < timeNear K T n) (timeNear K T n < T))
-          (Both (T < timeNear K T n + e) (IsWithin K V Q q (c (timeNear K T n)) d))
-          (both (0 < timeNear K T n) (timeNear K T n < T) (time_near_above K T T0 n) (time_near_below K T T0 n))
-          (both (T < timeNear K T n + e) (IsWithin K V Q q (c (timeNear K T n)) d) late
-            (within_flip em K complete V Q f (c (timeNear K T n)) q d (near M))))
+        (proof show (Both (Both (0 < timeNear K T n) (timeNear K T n < T)) (Both (T < timeNear K T n + e) (IsWithin K V Q q (c (timeNear K T n)) d)))
+ by (both (0 < timeNear K T n) (timeNear K T n < T) (time_near_above K T T0 n) (time_near_below K T T0 n))
+ and late
+ and (within_flip em K complete V Q f (c (timeNear K T n)) q d (near M)) qed)
   qed ;
 
 End ;
@@ -318,7 +320,10 @@ Schema near_in_norm (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v 
 Schema geodesic_pieces (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (n : IsMetricConnection K E W g G) (z : Vec (normedProduct K E E)) (T : Scalar) (Z : Path K (normedProduct K E E))
-    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
+    (h :
+       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W)
+             (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
     (geo : IsGeodesic K E W (acceleration K E G) (firstTrack K E Z) (secondTrack K E Z) 0 T)
     (s : Scalar) (s0 : 0 < s) (sT : s < T) (r : Scalar) (r0 : 0 <= r)
     (e : r * r = (speedSquare K E g (firstTrack K E Z) (secondTrack K E Z)) s)
@@ -372,7 +377,8 @@ Schema late_start (complete : SupremumLaw K) (W : Sets (Vec E)) (g : (Pi (x v w 
     : (Exists (t : Scalar) * Both (Both (0 < t) (t < T)) (Both (T < t + e) ((L (c t)) (c' t)))) :=
   proof
     obtain (m1 : Scalar) where m0 : 0 < m1 and mm : Both (m1 <= d) (m1 <= b) by smaller_above K d b 0 d0 b0
-    obtain (t : Scalar) where tt : Both (0 < t) (t < T) and t1 : Both (T < t + e) (IsWithin K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) q (c t) (inv D * m1))
+    obtain (t : Scalar) where tt : Both (0 < t) (t < T) and t1 : Both (T < t + e)
+      (IsWithin K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) q (c t) (inv D * m1))
       by
         (late_and_near em K complete (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
           (pieces_are_fair em K complete E W g m)
@@ -409,7 +415,10 @@ open normed_signs K ;
 
 Schema run_beyond (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (z : Vec (normedProduct K E E))
     (T : Scalar) (Z : Path K (normedProduct K E E))
-    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C N)))
+    (h :
+       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C
+             N)))
     (e : Scalar) (e0 : 0 < e) (t : Scalar) (t0 : 0 < t) (i : t < T) (l : T < t + e)
     (k : GeodesicLasts K E W A ((firstTrack K E Z) t) ((secondTrack K E Z) t) e)
     : (Exists (u : Scalar) * Both (T < u) (LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) z u)) :=
@@ -436,7 +445,10 @@ Schema beyond_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBana
     (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A)
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (cm : ComparedOn K E W g)
     (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
-    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C N)))
+    (h :
+       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C
+             N)))
     (r : Scalar) (r0 : 0 <= r)
     (sp : (Forall (t : Scalar) (t0 : 0 < t) (i : t < T) -> r * r = (speedSquare K E g (firstTrack K E Z) (secondTrack K E Z)) t))
     (q : Vec E) (iq : W q)
@@ -471,10 +483,16 @@ Schema geodesic_has_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (W : 
     (o : IsNormOpen K E W) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (n : IsMetricConnection K E W g G) (cs : IsCompleteMetric K E W g) (z : Vec (normedProduct K E E))
     (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
-    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
+    (h :
+       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W)
+             (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
     (geo : IsGeodesic K E W (acceleration K E G) (firstTrack K E Z) (secondTrack K E Z) 0 T)
     (r : Scalar) (r0 : 0 <= r) (e : r * r = (speedSquare K E g (firstTrack K E Z) (secondTrack K E Z)) (half * T))
-    : (Exists (q : Vec E) * Both (W q) (TendsIn K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fn (n : Nat) => (firstTrack K E Z) (timeNear K T n)) q)) :=
+    :
+      (Exists (q : Vec E) * Both (W q)
+         (TendsIn K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
+            (fn (n : Nat) => (firstTrack K E Z) (timeNear K T n)) q)) :=
   (((cs (fn (n : Nat) => (firstTrack K E Z) (timeNear K T n)))
     (fn (n : Nat) => fst (((geo (timeNear K T n)) (time_near_above K T T0 n)) (time_near_below K T T0 n))))
     (times_cauchy em K complete (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l)
@@ -510,7 +528,10 @@ Schema speed_exists (complete : SupremumLaw K) (W : Sets (Vec E)) (A : Fun K (no
 Schema path_goes_on (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
     (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
     (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
-    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
+    (h :
+       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W)
+             (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
     (geo : IsGeodesic K E W (acceleration K E G) (firstTrack K E Z) (secondTrack K E Z) 0 T)
     : (Exists (u : Scalar) * Both (T < u) (LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) z u)) :=
   (exists_elim
@@ -555,7 +576,11 @@ Schema spray_path (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : AllUniq
     (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (z : Vec (normedProduct K E E)) (T : Scalar)
     (h : (Forall (t : Scalar) (i : t < T) -> LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) z t))
-    : (Exists (Z : Path K (normedProduct K E E)) * (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C N))) :=
+    :
+      (Exists (Z : Path K (normedProduct K E E)) *
+         (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
+            (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z
+               C N))) :=
   (lasting_path em K (normedProduct K E E) complete ((uc (fieldNormed K)) (normedProduct K E E)) (cylinder K E E W)
     (sprayField K E A)
     (spray_tame em K E complete hE W o A sm)
@@ -632,21 +657,20 @@ Schema power_complete_chart (complete : SupremumLaw K) (n : Nat) (uk : UniqueCho
     (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (l : LeviCivitaIn K (normedPower K n) W g G)
     (pos : IsPositive K (normedPower K n) W g) (cs : IsCompleteMetric K (normedPower K n) W g)
     : CompleteChart K (normedPower K n) W G g :=
-  (both
-    (Both (Both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G))
-      (Both (IsMetric K (normedPower K n) W g) (IsMetricConnection K (normedPower K n) W g G)))
-    (Both (IsPositive K (normedPower K n) W g)
-      (Both (ComparedOn K (normedPower K n) W g) (IsCompleteMetric K (normedPower K n) W g)))
-    (both (Both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G))
-      (Both (IsMetric K (normedPower K n) W g) (IsMetricConnection K (normedPower K n) W g G))
-      (both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G) o k)
-      (both (IsMetric K (normedPower K n) W g) (IsMetricConnection K (normedPower K n) W g G) (fst l) (snd (snd l))))
-    (both (IsPositive K (normedPower K n) W g)
-      (Both (ComparedOn K (normedPower K n) W g) (IsCompleteMetric K (normedPower K n) W g))
-      pos
-      (both (ComparedOn K (normedPower K n) W g) (IsCompleteMetric K (normedPower K n) W g)
-        (power_compared em K complete n un ui uk W o g (fst l) pos)
-        cs))) ;
+  proof show (Both (Both (Both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G))
+      (Both (IsMetric K (normedPower K n) W g) (IsMetricConnection K (normedPower K n) W g G))) (Both (IsPositive K (normedPower K n) W g)
+      (Both (ComparedOn K (normedPower K n) W g) (IsCompleteMetric K (normedPower K n) W g))))
+ by
+   (proof
+      show
+        (Both (Both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G))
+           (Both (IsMetric K (normedPower K n) W g) (IsMetricConnection K (normedPower K n) W g G)))
+ by (both (IsNormOpen K (normedPower K n) W) (IsConnectionMap K (normedPower K n) W G) o k)
+ and (fst l)
+ and (snd (snd l)) qed)
+ and pos
+ and (power_compared em K complete n un ui uk W o g (fst l) pos)
+ and cs qed ;
 Schema power_complete_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueChoice K) (W : Sets (Vec (normedPower K n)))
     (G : ConnectionMap K (normedPower K n)) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar))
     (S : CompleteChart K (normedPower K n) W G g) (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n))

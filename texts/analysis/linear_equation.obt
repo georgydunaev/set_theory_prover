@@ -50,14 +50,12 @@ Schema transports_by (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) (V : Path K
 Schema is_transport (A : TimeMaps K E) (s t : Scalar) (p q : Vec E) (V : Path K E) (C N : Scalar) (i : V s =_E p)
     (j : V t =_E q) (C0 : 0 <= C) (N0 : 0 <= N) (v : HasVelocity K E V (appliedTo K E A V) s t C)
     (sp : SpeedBelow K E (appliedTo K E A V) s t N) : IsTransport K E A s t p q V C N :=
-  (both (Both (V s =_E p) (V t =_E q))
-    (Both (Both (0 <= C) (0 <= N))
-      (Both (HasVelocity K E V (appliedTo K E A V) s t C) (SpeedBelow K E (appliedTo K E A V) s t N)))
-    (both (V s =_E p) (V t =_E q) i j)
-    (both (Both (0 <= C) (0 <= N))
-      (Both (HasVelocity K E V (appliedTo K E A V) s t C) (SpeedBelow K E (appliedTo K E A V) s t N))
-      (both (0 <= C) (0 <= N) C0 N0)
-      (both (HasVelocity K E V (appliedTo K E A V) s t C) (SpeedBelow K E (appliedTo K E A V) s t N) v sp))) ;
+  proof show (Both (Both (V s =_E p) (V t =_E q)) (Both (Both (0 <= C) (0 <= N))
+      (Both (HasVelocity K E V (appliedTo K E A V) s t C) (SpeedBelow K E (appliedTo K E A V) s t N))))
+ by (both (V s =_E p) (V t =_E q) i j)
+ and (both (0 <= C) (0 <= N) C0 N0)
+ and v
+ and sp qed ;
 
 # ---- joining ----
 
@@ -324,7 +322,8 @@ abbrevTerm clockField (A : TimeMaps K E) : Fun K (TimesSpace K E) (TimesSpace K 
 
 End ;
 
-Schema one_norm (K : OrderedField) : (Id (rel (ring K)) (fabs K (rone (ring K))) (rone (ring K))) := (fabs_of_nonneg K (rone (ring K)) (fst (fzero_lt_one K))) ;
+Schema one_norm (K : OrderedField) : (Id (rel (ring K)) (fabs K (rone (ring K))) (rone (ring K))) :=
+  (fabs_of_nonneg K (rone (ring K)) (fst (fzero_lt_one K))) ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -447,11 +446,13 @@ Schema pair_distance (z w : PairOf K E (fieldNormed K))
     = |fst z -_E fst w|_E + norm (fieldNormed K) (nsub K (fieldNormed K) (snd z) (snd w))  by product_distance K E (fieldNormed K) w z
     = |fst z -_E fst w|_E + |snd z - snd w|                           by field_distance K (snd z) (snd w) ;
 Schema clock_distance (A : TimeMaps K E) (z w : PairOf K E (fieldNormed K))
-    : norm (TimesSpace K E) (nsub K (TimesSpace K E) ((clockField K E A) z) ((clockField K E A) w)) = |(A (snd z)) (fst z) -_E (A (snd w)) (fst w)|_E + |1 - 1| :=
+    : norm (TimesSpace K E) (nsub K (TimesSpace K E) ((clockField K E A) z) ((clockField K E A) w)) = |(A (snd z))
+      (fst z) -_E (A (snd w)) (fst w)|_E + |1 - 1| :=
   pair_distance K E ((clockField K E A) z) ((clockField K E A) w) ;
 Schema clock_field_apart (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E A L N)
     (z w : PairOf K E (fieldNormed K)) (h : |fst w|_E <= 1 + 1)
-    : norm (TimesSpace K E) (nsub K (TimesSpace K E) ((clockField K E A) z) ((clockField K E A) w)) <= clockRate K L N * norm (TimesSpace K E) (nsub K (TimesSpace K E) z w) :=
+    : norm (TimesSpace K E) (nsub K (TimesSpace K E) ((clockField K E A) z) ((clockField K E A) w)) <= clockRate K L N
+      * norm (TimesSpace K E) (nsub K (TimesSpace K E) z w) :=
   (fle_eq K
     (|(A (snd z)) (fst z) -_E (A (snd w)) (fst w)|_E + |1 - 1|)
     (norm (TimesSpace K E) (nsub K (TimesSpace K E) ((clockField K E A) z) ((clockField K E A) w)))
@@ -482,7 +483,8 @@ Schema clock_tame (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E A L N) 
       (clockRate K L N))
     (fn (x : PairOf K E (fieldNormed K)) (i : (closedBall K (TimesSpace K E) (clockStart K E p) 1) x) =>
       clock_field_below K E A L N tm x (clock_center_below K E p n x i))
-    (fn (x : PairOf K E (fieldNormed K)) (i : (closedBall K (TimesSpace K E) (clockStart K E p) 1) x) (y : PairOf K E (fieldNormed K)) (j : (closedBall K (TimesSpace K E) (clockStart K E p) 1) y) =>
+    (fn (x : PairOf K E (fieldNormed K)) (i : (closedBall K (TimesSpace K E) (clockStart K E p) 1) x)
+       (y : PairOf K E (fieldNormed K)) (j : (closedBall K (TimesSpace K E) (clockStart K E p) 1) y) =>
       clock_field_apart K E A L N tm x y (clock_center_below K E p n y j))) ;
 
 End ;
@@ -877,30 +879,21 @@ open normed_signs K ;
 abbrevTerm laterMaps (s : Scalar) (A : TimeMaps K E) : TimeMaps K E := (fn (u : Scalar) => A (s + u)) ;
 Schema later_tame (s : Scalar) (A : TimeMaps K E) (L N : Scalar) (tm : TameFamily K E A L N)
     : TameFamily K E (laterMaps K E s A) L N :=
-  (both (Both (0 <= L) (0 <= N))
-    (Both
+  proof show (Both (Both (0 <= L) (0 <= N)) (Both
       (Forall (t : Scalar) -> IsLinear K E E (A (s + t)))
       (Both
         (Forall (t : Scalar) -> BoundedBy K E E (A (s + t)) L)
-        (Forall (u t : Scalar) (v : Vec E) -> |(A (s + t)) v -_E (A (s + u)) v|_E <= N * |v|_E * |t - u|)))
-    (fst tm)
-    (both
-      (Forall (t : Scalar) -> IsLinear K E E (A (s + t)))
-      (Both
-        (Forall (t : Scalar) -> BoundedBy K E E (A (s + t)) L)
-        (Forall (u t : Scalar) (v : Vec E) -> |(A (s + t)) v -_E (A (s + u)) v|_E <= N * |v|_E * |t - u|))
-      (fn (t : Scalar) => (fst (snd tm)) (s + t))
-      (both
-        (Forall (t : Scalar) -> BoundedBy K E E (A (s + t)) L)
-        (Forall (u t : Scalar) (v : Vec E) -> |(A (s + t)) v -_E (A (s + u)) v|_E <= N * |v|_E * |t - u|)
-        (fn (t : Scalar) => (fst (snd (snd tm))) (s + t))
-        (fn (u t : Scalar) (v : Vec E) =>
+        (Forall (u t : Scalar) (v : Vec E) -> |(A (s + t)) v -_E (A (s + u)) v|_E <= N * |v|_E * |t - u|))))
+ by (fst tm)
+ and (fn (t : Scalar) => (fst (snd tm)) (s + t))
+ and (fn (t : Scalar) => (fst (snd (snd tm))) (s + t))
+ and (fn (u t : Scalar) (v : Vec E) =>
           (transport Scalar
             (z. |(A (s + t)) v -_E (A (s + u)) v|_E <= N * |v|_E * |z|)
             (s + t - (s + u))
             (t - u)
             (calc s + t + (-(s + u)) = t + (-u) by algebra)
-            ((((snd (snd (snd tm))) (s + u)) (s + t)) v)))))) ;
+            ((((snd (snd (snd tm))) (s + u)) (s + t)) v))) qed ;
 Schema shifted_velocity (X B : Path K E) (s t C : Scalar) (h : HasVelocity K E X B 0 (t - s) C)
     : HasVelocity K E (laterPath K E X s) (laterPath K E B s) s t C :=
   (transport Scalar

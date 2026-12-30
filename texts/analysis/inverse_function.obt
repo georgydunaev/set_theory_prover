@@ -423,18 +423,13 @@ Schema inverse_in_ball (E F : NormedSpace K) (complete : SupremumLaw K) (B : IsB
         (V. HasInverseOn K E F (normBall K E a (fquarter K r)) V f D)
         (imageOf K E F (normBall K E a (fquarter K r)) f)
         (inverse_where_nearly_linear em K E F (normBall K E a (fquarter K r)) f (D a) A b (partOf K b half)
-          (both (IsLinear K E F (D a))
-            (Both (InverseMaps K E F (D a) A)
-              (Both (0 < b) (Both (BoundedBy K F E A b) (b * partOf K b half <= half))))
-            (fst (fst ((d a) w)))
-            (both (InverseMaps K E F (D a) A)
-              (Both (0 < b) (Both (BoundedBy K F E A b) (b * partOf K b half <= half)))
-              i
-              (both (0 < b)
-                (Both (BoundedBy K F E A b) (b * partOf K b half <= half))
-                p
-                (both (BoundedBy K F E A b) (b * partOf K b half <= half) j
-                  (part_below K b half (partOf K b half) p (fle_refl K (partOf K b half)))))))
+          (proof show (Both (IsLinear K E F (D a)) (Both (InverseMaps K E F (D a) A)
+              (Both (0 < b) (Both (BoundedBy K F E A b) (b * partOf K b half <= half)))))
+ by (fst (fst ((d a) w)))
+ and i
+ and p
+ and j
+ and (part_below K b half (partOf K b half) p (fle_refl K (partOf K b half))) qed)
           (nearly_linear_in_ball em K E F complete W f D d a w (partOf K b half)
             (fquotient_pos K b half p (fhalf_pos K))
             r

@@ -32,10 +32,10 @@ Schema large_values_closed (c0 : NestedComplete E) (G : Relation E) (l : IsGraph
     (exists_elim
       (x. a. (exists_intro (x. G x v) x (c x v (fn (e : Real) (p : pos E e) => common_pair_near E G x v a e p))))
       (c0 (ValueNear E G v)
-        (both (Inhabited E (ValueNear E G v)) (Both (Nested E (ValueNear E G v)) (SmallMembers E (ValueNear E G v)))
-          (value_near_inhabited E G v h)
-          (both (Nested E (ValueNear E G v)) (SmallMembers E (ValueNear E G v)) (value_near_nested E G v)
-            (differences_near_small E G (fst (snd l)) m k v)))))) ;
+        (proof show (Both (Inhabited E (ValueNear E G v)) (Both (Nested E (ValueNear E G v)) (SmallMembers E (ValueNear E G v))))
+ by (value_near_inhabited E G v h)
+ and (value_near_nested E G v)
+ and (differences_near_small E G (fst (snd l)) m k v) qed)))) ;
 
 Schema graph_values_subspace (G : Relation E) (l : IsGraphSubspace E G) : SubspaceOf E (ValuesOf E G) :=
   (pair
@@ -107,13 +107,17 @@ Schema graph_inverse_bounded : OperatorBoundedBy E S (finv Reals m) :=
   (both (0_R <=_R finv Reals m) (Forall (w : Vec) -> sqnorm (S w) <=_R finv Reals m *_R sqnorm w) (fst (finv_pos Reals m (fst k)))
     (fn (w : Vec) => (divide_bound Reals m (sqnorm (S w)) (sqnorm w) (fst k) ((snd k) (S w) w (r w))))) ;
 Schema graph_inverse_from_values : IsGraphInverse E G (finv Reals m) S :=
-  (both (Both (Forall (w : Vec) -> G (S w) w) (Forall (x z : Vec) (g : G x z) -> S z = x)) (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m)))
-    (both (Forall (w : Vec) -> G (S w) w) (Forall (x z : Vec) (g : G x z) -> S z = x) r (fn (x z : Vec) (g : G x z) => graph_inverse_left E G l m k S r x z g))
-    (both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m))
-      (pair (a. Homogeneous (vectors E) C (scale_of E) S)
+  proof
+    show
+      (Both (Both (Forall (w : Vec) -> G (S w) w) (Forall (x z : Vec) (g : G x z) -> S z = x))
+         (Both (IsLinearOperator E S) (OperatorBoundedBy E S (finv Reals m))))
+ by
+   (both (Forall (w : Vec) -> G (S w) w) (Forall (x z : Vec) (g : G x z) -> S z = x) r
+      (fn (x z : Vec) (g : G x z) => graph_inverse_left E G l m k S r x z g))
+ and (pair (a. Homogeneous (vectors E) C (scale_of E) S)
         (fn (w w' : Vec) => graph_inverse_adds E G l m k S r w w')
         (fn (c : Complex) (w : Vec) => graph_inverse_scales E G l m k S r c w))
-      (graph_inverse_bounded E G l m k S r))) ;
+ and (graph_inverse_bounded E G l m k S r) qed ;
 End ;
 
 # if T has one x for each value, unique choice gives the inverse

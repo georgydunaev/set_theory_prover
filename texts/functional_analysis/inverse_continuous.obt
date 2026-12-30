@@ -76,14 +76,67 @@ Schema inverse_near (E F : NormedSpace K) (complete : SupremumLaw K) (B : IsBana
     (a : IsBoundedInverse K E F M A b) (e : Scalar) (e0 : 0 < e) (c : Scalar) (c0 : 0 <= c)
     (p : c <= shareOf K (b + 1) half) (q : c <= shareOf K ((b + 1 + (b + 1)) * (b + 1)) e) (L : Fun K E F)
     (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) c) : InverseNear K E F A e L :=
-  ((fn (b1 : 0 < b + 1) => (fn (i : BoundedBy K F E A (b + 1)) => (fn (d0 : 0 <= b + 1 + (b + 1)) => (fn (D0 : 0 <= (b + 1 + (b + 1)) * (b + 1)) => both (BoundedlyInvertible K E F L) (Forall (J : Fun K F E) (j : InverseMaps K E F L J) -> BoundedBy K F E (mapDifference K F E J A) e) (exists_elim (J. r. exists_intro (J. (Exists (C : Scalar) * IsBoundedInverse K E F L J C)) J (exists_intro (C. IsBoundedInverse K E F L J C) (inv (1 - (b + 1) * c) * (b + 1)) r)) (nearby_inverse em K E F complete B uc L kL M kM A (b + 1) (both (InverseMaps K E F M A) (Both (0 <= b + 1) (BoundedBy K F E A (b + 1))) (fst a) (both (0 <= b + 1) (BoundedBy K F E A (b + 1)) (fst b1) i)) c n (small_shift K (b + 1) (fst b1) c c0 p))) (fn (J : Fun K F E) (j : InverseMaps K E F L J) => larger_bound K F E (mapDifference K F E J A) ((b + 1 + (b + 1)) * (c * (b + 1))) e (fle_eq K ((b + 1 + (b + 1)) * (b + 1) * c) ((b + 1 + (b + 1)) * (c * (b + 1))) e e (calc (b + 1 + (b + 1)) * (b + 1) * c = (b + 1 + (b + 1)) * (c * (b + 1))  by algebra) (refl e) (share_below K ((b + 1 + (b + 1)) * (b + 1)) D0 e e0 c q)) (inverses_near K E F L kL J j (b + 1 + (b + 1)) d0 (growth_bounds_inverse K E F L (b + 1 + (b + 1)) (fn (v : Vec E) => nearby_map_growth K E F L M A (b + 1) c (both (IsLinear K E F M) (Both (InverseMaps K E F M A) (Both (0 < b + 1) (Both (BoundedBy K F E A (b + 1)) ((b + 1) * c <= half)))) kM (both (InverseMaps K E F M A) (Both (0 < b + 1) (Both (BoundedBy K F E A (b + 1)) ((b + 1) * c <= half))) (fst a) (both (0 < b + 1) (Both (BoundedBy K F E A (b + 1)) ((b + 1) * c <= half)) b1 (both (BoundedBy K F E A (b + 1)) ((b + 1) * c <= half) i (share_below K (b + 1) (fst b1) half (fhalf_pos K) c p))))) n v) J j) M A (fst a) (b + 1) i c c0 n))) (fmul_nonneg K (b + 1 + (b + 1)) (b + 1) d0 (fst b1))) (fadd_nonneg K (b + 1) (b + 1) (fst b1) (fst b1))) (larger_bound K F E A b (b + 1) (fle_add_nonneg K b 1 (fst (fzero_lt_one K))) (snd (snd a))))
+  ((fn (b1 : 0 < b + 1) =>
+      (fn (i : BoundedBy K F E A (b + 1)) =>
+         (fn (d0 : 0 <= b + 1 + (b + 1)) =>
+            (fn (D0 : 0 <= (b + 1 + (b + 1)) * (b + 1)) =>
+               both (BoundedlyInvertible K E F L)
+                 (Forall (J : Fun K F E) (j : InverseMaps K E F L J) -> BoundedBy K F E (mapDifference K F E J A) e)
+                 (exists_elim
+                    (J. r.
+                       exists_intro (J. (Exists (C : Scalar) * IsBoundedInverse K E F L J C)) J
+                         (exists_intro (C. IsBoundedInverse K E F L J C) (inv (1 - (b + 1) * c) * (b + 1)) r))
+                    (nearby_inverse em K E F complete B uc L kL M kM A (b + 1)
+                       (both (InverseMaps K E F M A) (Both (0 <= b + 1) (BoundedBy K F E A (b + 1))) (fst a)
+                          (both (0 <= b + 1) (BoundedBy K F E A (b + 1)) (fst b1) i)) c n
+                       (small_shift K (b + 1) (fst b1) c c0 p)))
+                 (fn (J : Fun K F E) (j : InverseMaps K E F L J) =>
+                    larger_bound K F E (mapDifference K F E J A) ((b + 1 + (b + 1)) * (c * (b + 1))) e
+                      (fle_eq K ((b + 1 + (b + 1)) * (b + 1) * c) ((b + 1 + (b + 1)) * (c * (b + 1))) e e
+                         (calc (b + 1 + (b + 1)) * (b + 1) * c = (b + 1 + (b + 1)) * (c * (b + 1))  by algebra)
+                         (refl e) (share_below K ((b + 1 + (b + 1)) * (b + 1)) D0 e e0 c q))
+                      (inverses_near K E F L kL J j (b + 1 + (b + 1)) d0
+                         (growth_bounds_inverse K E F L (b + 1 + (b + 1))
+                            (fn (v : Vec E) =>
+                               nearby_map_growth K E F L M A (b + 1) c
+                                 (proof
+                                    show
+                                      (Both (IsLinear K E F M)
+                                         (Both (InverseMaps K E F M A)
+                                            (Both (0 < b + 1)
+                                               (Both (BoundedBy K F E A (b + 1)) ((b + 1) * c <= half)))))
+ by kM
+ and (fst a)
+ and b1
+ and i
+ and (share_below K (b + 1) (fst b1) half (fhalf_pos K) c p) qed) n v) J j) M A (fst a) (b + 1) i c c0 n))) (fmul_nonneg K (b + 1 + (b + 1)) (b + 1) d0 (fst b1))) (fadd_nonneg K (b + 1) (b + 1) (fst b1) (fst b1))) (larger_bound K F E A b (b + 1) (fle_add_nonneg K b 1 (fst (fzero_lt_one K))) (snd (snd a))))
     (fsuccessor_pos K b (fst (snd a)))) ;
 # for each e > 0 there is a d > 0 such that |L - M| <= d gives a bounded inverse of L within e of the inverse A of M
 Schema inverse_continuous (E F : NormedSpace K) (complete : SupremumLaw K) (B : IsBanach K E)
     (uc : UniqueChoice (Vec F) (Vec E)) (M : Fun K E F) (kM : IsLinear K E F M) (A : Fun K F E) (b : Scalar)
     (a : IsBoundedInverse K E F M A b) (e : Scalar) (e0 : 0 < e)
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) -> InverseNear K E F A e L)) :=
-  ((fn (b1 : 0 < b + 1) => (fn (D0 : 0 <= (b + 1 + (b + 1)) * (b + 1)) => exists_elim (d. h. exists_intro (d. Both (0 < d) (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) -> InverseNear K E F A e L)) d (both (0 < d) (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) -> InverseNear K E F A e L) (fst h) (fn (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) => inverse_near em K E F complete B uc M kM A b a e e0 d (fst (fst h)) (fst (snd h)) (snd (snd h)) L kL n))) (smaller_above K (shareOf K (b + 1) half) (shareOf K ((b + 1 + (b + 1)) * (b + 1)) e) 0 (share_pos K (b + 1) half (fst b1) (fhalf_pos K)) (share_pos K ((b + 1 + (b + 1)) * (b + 1)) e D0 e0))) (fmul_nonneg K (b + 1 + (b + 1)) (b + 1) (fadd_nonneg K (b + 1) (b + 1) (fst b1) (fst b1)) (fst b1)))
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) ->
+            InverseNear K E F A e L)) :=
+  ((fn (b1 : 0 < b + 1) =>
+      (fn (D0 : 0 <= (b + 1 + (b + 1)) * (b + 1)) =>
+         exists_elim
+           (d. h.
+              exists_intro
+                (d.
+                   Both (0 < d)
+                     (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d)
+                        -> InverseNear K E F A e L)) d
+                (both (0 < d)
+                   (Forall (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d)
+                      -> InverseNear K E F A e L) (fst h)
+                   (fn (L : Fun K E F) (kL : IsLinear K E F L) (n : BoundedBy K E F (mapDifference K E F L M) d) =>
+                      inverse_near em K E F complete B uc M kM A b a e e0 d (fst (fst h)) (fst (snd h)) (snd (snd h))
+                        L kL n)))
+           (smaller_above K (shareOf K (b + 1) half) (shareOf K ((b + 1 + (b + 1)) * (b + 1)) e) 0
+              (share_pos K (b + 1) half (fst b1) (fhalf_pos K)) (share_pos K ((b + 1 + (b + 1)) * (b + 1)) e D0 e0)))
+        (fmul_nonneg K (b + 1 + (b + 1)) (b + 1) (fadd_nonneg K (b + 1) (b + 1) (fst b1) (fst b1)) (fst b1)))
     (fsuccessor_pos K b (fst (snd a)))) ;
 
 End ;
@@ -103,7 +156,10 @@ Schema resolvent_continuous (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (
     (em : ExcludedMiddle) (complete : SupremumLaw (cf_reals Z)) (B : IsBanach (cf_reals Z) E)
     (uc : UniqueChoice (Vec E) (Vec E)) (T : Fun (cf_reals Z) E E) (k : IsComplexLinear Z E m E m T) (s : Complex)
     (J : Fun (cf_reals Z) E E) (C : Scalar) (r : IsResolventAt Z E m T s J C) (e : Scalar) (e0 : 0 < e)
-    : (Exists (d : Scalar) * Both (0 < d) (Forall (t : Complex) (a : Scalar) (i : IsModulus Z (t +_Z (-_Z s)) a) (h : a <= d) -> ResolventNear Z E m T J e t)) :=
+    :
+      (Exists (d : Scalar) * Both (0 < d)
+         (Forall (t : Complex) (a : Scalar) (i : IsModulus Z (t +_Z (-_Z s)) a) (h : a <= d) -> ResolventNear Z E m T
+            J e t)) :=
   (exists_elim
     (d. h. (exists_intro
         (d. (Both (0 < d)

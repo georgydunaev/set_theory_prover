@@ -90,16 +90,14 @@ Schema fsum_pos (p e : Scalar) (p0 : 0 <= p) (e0 : Positive K e) : Positive K (e
 # In the proof: (e v) p <= (e v) (e + p) = e
 Schema small_factor (p e : Scalar) (p0 : 0 <= p) (e0 : Positive K e) : (Exists (d : Scalar) * SmallFactor K p e d) :=
   (exists_intro (d. SmallFactor K p e d) (e * inv (e + p))
-    (both (Positive K (e * inv (e + p)))
-      (Both (e * inv (e + p) <= 1) (e * inv (e + p) * p <= e))
-      (fmul_pos K e (inv (e + p)) e0 (finv_pos K (e + p) (fsum_pos K p e p0 e0)))
-      (both (e * inv (e + p) <= 1) (e * inv (e + p) * p <= e)
-        (fle_eq K (e * inv (e + p)) (e * inv (e + p)) ((e + p) * inv (e + p)) 1 (refl (e * inv (e + p)))
+    (proof show (Both (Positive K (e * inv (e + p))) (Both (e * inv (e + p) <= 1) (e * inv (e + p) * p <= e)))
+ by (fmul_pos K e (inv (e + p)) e0 (finv_pos K (e + p) (fsum_pos K p e p0 e0)))
+ and (fle_eq K (e * inv (e + p)) (e * inv (e + p)) ((e + p) * inv (e + p)) 1 (refl (e * inv (e + p)))
           (finv_right K (e + p) (fpos_ne_zero K (e + p) (fsum_pos K p e p0 e0)))
           (fmul_le_both K e (e + p) (inv (e + p)) (inv (e + p)) (fst e0) (fle_add_nonneg K e p p0)
             (fst (finv_pos K (e + p) (fsum_pos K p e p0 e0)))
             (fle_refl K (inv (e + p)))))
-        (fle_eq K (e * inv (e + p) * p) (e * inv (e + p) * p) (e * inv (e + p) * (e + p)) e
+ and (fle_eq K (e * inv (e + p) * p) (e * inv (e + p) * p) (e * inv (e + p) * (e + p)) e
           (refl (e * inv (e + p) * p))
           (calc e * inv (e + p) * (e + p)
             = e * (inv (e + p) * (e + p))  by rmul_assoc Ring e (inv (e + p)) (e + p)
@@ -107,7 +105,7 @@ Schema small_factor (p e : Scalar) (p0 : 0 <= p) (e0 : Positive K e) : (Exists (
             = e                            by ring_one_right Ring e)
           (fmul_le K p (e + p) (e * inv (e + p))
             (fst (fmul_pos K e (inv (e + p)) e0 (finv_pos K (e + p) (fsum_pos K p e p0 e0))))
-            (fle_eq K p p (p + e) (e + p) (refl p) (gcomm Group p e) (fle_add_nonneg K p e (fst e0)))))))) ;
+            (fle_eq K p p (p + e) (e + p) (refl p) (gcomm Group p e) (fle_add_nonneg K p e (fst e0))))) qed)) ;
 
 # a <= t p for all t with 0 < t <= 1 gives a <= 0
 Schema fnonpos_of_multiples (a p : Scalar) (p0 : 0 <= p)

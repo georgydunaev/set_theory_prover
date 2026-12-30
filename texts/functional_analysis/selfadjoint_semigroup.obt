@@ -324,18 +324,15 @@ Schema time_steps_are_steps (n : Map (vectors E) R) (nq : NormOf E n) (G : Relat
 Schema time_steps_family (n : Map (vectors E) R) (nq : NormOf E n) (G : Relation E) (l : IsGraphSubspace E G)
     (p : PositiveGraph E G) (J : (Pi (t : Real) -> Operator E)) (s : HasTimeSteps E G J)
     : IsStepFamily Reals (normedFrom E n nq) (x. y. G x y) J :=
-  (both (KeepsCombinations Reals (normedFrom E n nq) (x. y. G x y))
-    (Both (Forall (w : Vec) -> (J 0_R) w = w)
-      (Forall (h : Real) (h0 : pos E h) -> IsStep Reals (normedFrom E n nq) (x. y. G x y) h (J h)))
-    (both
+  proof show (Both (KeepsCombinations Reals (normedFrom E n nq) (x. y. G x y)) (Both (Forall (w : Vec) -> (J 0_R) w = w)
+      (Forall (h : Real) (h0 : pos E h) -> IsStep Reals (normedFrom E n nq) (x. y. G x y) h (J h))))
+ by (both
       (Forall (x x' y y' : Vec) (g : G x y) (g' : G x' y') -> G (x + x') (y + y'))
       (Forall (c : Real) (x y : Vec) (g : G x y) -> G (complex c \Scaling x) (complex c \Scaling y))
       (fn (x x' y y' : Vec) (g : G x y) (g' : G x' y') => graph_keeps_sums E G l x x' y y' g g')
       (fn (c : Real) (x y : Vec) (g : G x y) => (snd (snd l)) (complex c) x y g))
-    (both (Forall (w : Vec) -> (J 0_R) w = w)
-      (Forall (h : Real) (h0 : pos E h) -> IsStep Reals (normedFrom E n nq) (x. y. G x y) h (J h))
-      (fn (w : Vec) => (fst (s 0_R w)) (fn (q : pos E 0_R) => (snd q) (refl 0_R)))
-      (fn (h : Real) (h0 : pos E h) => time_steps_are_steps E n nq G l p J s h h0))) ;
+ and (fn (w : Vec) => (fst (s 0_R w)) (fn (q : pos E 0_R) => (snd q) (refl 0_R)))
+ and (fn (h : Real) (h0 : pos E h) => time_steps_are_steps E n nq G l p J s h h0) qed ;
 
 # a dense domain meets each ball of the norm
 Schema dense_domain_in_norm (n : Map (vectors E) R) (nq : NormOf E n) (G : Relation E) (d : DenseDomain E G)

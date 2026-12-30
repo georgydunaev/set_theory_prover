@@ -47,7 +47,20 @@ abbrevFm IsTameFunction (f : Path K (fieldNormed K)) (a b : Scalar) :=
 # ---- small numbers ----
 Schema small_share (x y w : Scalar) (w0 : 0 <= w) (l : y < x)
     : Both (0 < (x - y) * inv (w + 1)) (y + (x - y) * inv (w + 1) * w < x) :=
-  ((fn (W0 : 0 < w + 1) => (fn (q0 : 0 < (x - y) * inv (w + 1)) => both (0 < (x - y) * inv (w + 1)) (y + (x - y) * inv (w + 1) * w < x) q0 (flt_eq K (y + (x - y) * inv (w + 1) * w) (y + (x - y) * inv (w + 1) * w) (y + (x - y) * inv (w + 1) * (w + 1)) x (refl (y + (x - y) * inv (w + 1) * w)) (calc y + (x - y) * inv (w + 1) * (w + 1) = y + (x - y) * ((w + 1) * inv (w + 1))  by algebra = y + (x - y) * 1 by finv_right K (w + 1) (fpos_ne_zero K (w + 1) W0) in el Group = x  by algebra) (flt_add_left K ((x - y) * inv (w + 1) * w) ((x - y) * inv (w + 1) * (w + 1)) y (fmul_lt_left K w (w + 1) ((x - y) * inv (w + 1)) q0 (flt_eq K (w + 0) w (w + 1) (w + 1) (group_zero_right Group w) (refl (w + 1)) (flt_add_left K 0 1 w (fzero_lt_one K))))))) (fmul_pos K (x - y) (inv (w + 1)) (fsub_pos K y x l) (finv_pos K (w + 1) W0)))
+  ((fn (W0 : 0 < w + 1) =>
+      (fn (q0 : 0 < (x - y) * inv (w + 1)) =>
+         both (0 < (x - y) * inv (w + 1)) (y + (x - y) * inv (w + 1) * w < x) q0
+           (flt_eq K (y + (x - y) * inv (w + 1) * w) (y + (x - y) * inv (w + 1) * w)
+              (y + (x - y) * inv (w + 1) * (w + 1)) x (refl (y + (x - y) * inv (w + 1) * w))
+              (calc y + (x - y) * inv (w + 1) * (w + 1)
+                 = y + (x - y) * ((w + 1) * inv (w + 1)) by algebra
+                 = y + (x - y) * 1 by finv_right K (w + 1) (fpos_ne_zero K (w + 1) W0) in el Group
+                 = x by algebra)
+              (flt_add_left K ((x - y) * inv (w + 1) * w) ((x - y) * inv (w + 1) * (w + 1)) y
+                 (fmul_lt_left K w (w + 1) ((x - y) * inv (w + 1)) q0
+                    (flt_eq K (w + 0) w (w + 1) (w + 1) (group_zero_right Group w) (refl (w + 1))
+                       (flt_add_left K 0 1 w (fzero_lt_one K)))))))
+        (fmul_pos K (x - y) (inv (w + 1)) (fsub_pos K y x l) (finv_pos K (w + 1) W0)))
     (fadd_pos_right K w 1 w0 (fzero_lt_one K))) ;
 Schema below_by_small (x y w : Scalar) (w0 : 0 <= w) (h : (Forall (e : Scalar) (p : 0 < e) -> x <= y + e * w))
     : x <= y :=
@@ -471,22 +484,16 @@ Schema rate_tame (E : NormedSpace K) (L : Fun K E E) (l : IsLinear K E E L) (n :
             |((rateFamily K E f L) t) v -_E ((rateFamily K E f L) s) v|_E <= N * |v|_E * |t - s|))))
     (both (0 <= M) (0 <= N) M0 N0)
     (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
-      (both
-        (IsLinear K E E ((rateFamily K E f L) t))
-        (Both
+      (proof show (Both (IsLinear K E E ((rateFamily K E f L) t)) (Both
           (BoundedBy K E E ((rateFamily K E f L) t) M)
           (Forall (s : Scalar) (i' : a <= s) (j' : s <= b) (v : Vec E) ->
-            |((rateFamily K E f L) t) v -_E ((rateFamily K E f L) s) v|_E <= N * |v|_E * |t - s|))
-        (multiple_map_linear K E L l (f t))
-        (both
-          (BoundedBy K E E ((rateFamily K E f L) t) M)
-          (Forall (s : Scalar) (i' : a <= s) (j' : s <= b) (v : Vec E) ->
-            |((rateFamily K E f L) t) v -_E ((rateFamily K E f L) s) v|_E <= N * |v|_E * |t - s|)
-          (fn (x : Vec E) => shortened_bound K E L l n (f t) M M0 (((m t) i) j) x)
-          (fn (s : Scalar) (i' : a <= s) (j' : s <= b) (x : Vec E) =>
+            |((rateFamily K E f L) t) v -_E ((rateFamily K E f L) s) v|_E <= N * |v|_E * |t - s|)))
+ by (multiple_map_linear K E L l (f t))
+ and (fn (x : Vec E) => shortened_bound K E L l n (f t) M M0 (((m t) i) j) x)
+ and (fn (s : Scalar) (i' : a <= s) (j' : s <= b) (x : Vec E) =>
             (shortened_change K E L l n (f t) (f s) (|t - s|) (fabs_nonneg K (t - s)) N N0
               (speed_any_order K f a b N sp s t i' j' i j)
-              x)))))) ;
+              x)) qed))) ;
 
 # the map (x, c) |-> (c, 0)
 # Example: (3, 5) -> (5, 0).
@@ -574,7 +581,9 @@ open normed_signs K ;
 Schema second_constant (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b e : Scalar)
     (q : Vec (normedProduct K (fieldNormed K) (fieldNormed K)))
     (V : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (C N : Scalar)
-    (h : IsTransport K (normedProduct K (fieldNormed K) (fieldNormed K)) (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b (vpair K (fieldNormed K) (fieldNormed K) 0 e) q V C N)
+    (h : IsTransport K (normedProduct K (fieldNormed K) (fieldNormed K))
+       (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b
+       (vpair K (fieldNormed K) (fieldNormed K) 0 e) q V C N)
     : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> snd (V u) = e) :=
   (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
     (calc snd (V u)
@@ -612,7 +621,9 @@ open normed_signs K ;
 Schema first_is_primitive (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b : Scalar)
     (q : Vec (normedProduct K (fieldNormed K) (fieldNormed K)))
     (V : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (C N : Scalar)
-    (h : IsTransport K (normedProduct K (fieldNormed K) (fieldNormed K)) (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b (vpair K (fieldNormed K) (fieldNormed K) 0 1) q V C N)
+    (h : IsTransport K (normedProduct K (fieldNormed K) (fieldNormed K))
+       (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b
+       (vpair K (fieldNormed K) (fieldNormed K) 0 1) q V C N)
     : IsPrimitive K f (fn (u : Scalar) => fst (V u)) a b :=
   (exists_intro
     (C. Both (0 <= C) (HasVelocity K (fieldNormed K) (fn (u : Scalar) => fst (V u)) f a b C))
@@ -631,7 +642,9 @@ Schema first_is_primitive (complete : SupremumLaw K) (f : Path K (fieldNormed K)
         (first_velocity K (fieldNormed K) f a b 1 q V C N h)))) ;
 Schema primitive_from (complete : SupremumLaw K) (f : Path K (fieldNormed K)) (a b : Scalar)
     (q : Vec (normedProduct K (fieldNormed K) (fieldNormed K)))
-    (h : Transports K (normedProduct K (fieldNormed K) (fieldNormed K)) (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b (vpair K (fieldNormed K) (fieldNormed K) 0 1) q)
+    (h : Transports K (normedProduct K (fieldNormed K) (fieldNormed K))
+       (rateFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) f (intoFirst K (fieldNormed K))) a b
+       (vpair K (fieldNormed K) (fieldNormed K) 0 1) q)
     : (Exists (F : Path K (fieldNormed K)) * IsPrimitive K f F a b) :=
   (exists_elim
     (V. z1. (exists_elim
@@ -785,18 +798,14 @@ Schema tame_backwards (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFun
                       |(fn (u : Scalar) => f (-u)) u| <= M)
                     (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f (-u)) (-b) (-a) N))))
               N
-              (both (Both (0 <= M) (0 <= N))
-                (Both
+              (proof show (Both (Both (0 <= M) (0 <= N)) (Both
                   (Forall (u : Scalar) (i : -b <= u) (j : u <= -a) -> |(fn (u : Scalar) => f (-u)) u| <= M)
-                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f (-u)) (-b) (-a) N))
-                (fst x)
-                (both
-                  (Forall (u : Scalar) (i : -b <= u) (j : u <= -a) -> |(fn (u : Scalar) => f (-u)) u| <= M)
-                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f (-u)) (-b) (-a) N)
-                  (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
+                  (SpeedBelow K (fieldNormed K) (fn (u : Scalar) => f (-u)) (-b) (-a) N)))
+ by (fst x)
+ and (fn (u : Scalar) (i : -b <= u) (j : u <= -a) =>
                     ((((fst (snd x)) (-u)) (flip_first K a (-a) (double_negative K a) u j))
                       (flip_last K b (-b) (double_negative K b) u i)))
-                  (fn (s t : Scalar) (i : -b <= s) (j : s <= t) (k : t <= -a) =>
+ and (fn (s t : Scalar) (i : -b <= s) (j : s <= t) (k : t <= -a) =>
                     (fle_eq K (|f (-s) - f (-t)|)
                       (norm (fieldNormed K)
                         (nsub K (fieldNormed K) ((fn (u : Scalar) => f (-u)) t)
@@ -807,7 +816,7 @@ Schema tame_backwards (f : Path K (fieldNormed K)) (a b : Scalar) (h : IsTameFun
                       (eq_map (el Group) (el Group) (z. N * z) (-s - (-t)) (t - s) (back_duration K s t))
                       ((((((snd (snd x)) (-t)) (-s)) (flip_first K a (-a) (double_negative K a) t k))
                          (fle_neg K s t j))
-                        (flip_last K b (-b) (double_negative K b) s i)))))))))
+                        (flip_last K b (-b) (double_negative K b) s i)))) qed))))
         x1))
     h) ;
 

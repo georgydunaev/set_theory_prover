@@ -27,10 +27,13 @@ open normed_signs K ;
 abbrevFm IsUnitResolvent (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) :=
   (Both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1))) ;
 
-Schema unit_resolvent_parts (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) (c : KeepsCombinations K E (x. y. G x y)) (o : IsStep K E (x. y. G x y) 1 J)
+Schema unit_resolvent_parts (G(x : Vec E)(y : Vec E) : prop) (J : Fun K E E) (c : KeepsCombinations K E (x. y. G x y))
+  (o : IsStep K E (x. y. G x y) 1 J)
     (r : BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) : IsUnitResolvent K E (x. y. G x y) J :=
-  (both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1)) c
-    (both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1) o r)) ;
+  proof show (Both (KeepsCombinations K E (x. y. G x y)) (Both (IsStep K E (x. y. G x y) 1 J) (BoundedBy K E E (fn (w : Vec E) => w -_E J w) 1)))
+ by c
+ and o
+ and r qed ;
 
 # w - J w, that is, A J w for J = (1 + A)^(-1).
 # Example: on R with J w = w/3: 2 w/3.
@@ -68,7 +71,8 @@ Schema resolvent_back (x y : Vec E) (g : G x y) : J (x +_E y) =_E x :=
 Schema unit_resolvent_linear : IsLinear K E E J :=
   (both (Forall (x y : Vec E) -> J (x +_E y) =_E J x +_E J y) (Forall (c : Scalar) (x : Vec E) -> J (c x) =_E c \Scaling_E J x)
     (fn (w w' : Vec E) => (inverse_additive K E (x. y. G x y) (fst u) 1 J (snd (fst (fst (snd u)))) (J w) (J w') (w -_E J w) (w' -_E J w') w w'
-        (resolvent_pair K E (x. y. G x y) J u w) (resolvent_pair K E (x. y. G x y) J u w') (resolvent_whole K E (x. y. G x y) J u w) (resolvent_whole K E (x. y. G x y) J u w')))
+        (resolvent_pair K E (x. y. G x y) J u w) (resolvent_pair K E (x. y. G x y) J u w')
+          (resolvent_whole K E (x. y. G x y) J u w) (resolvent_whole K E (x. y. G x y) J u w')))
     (fn (c : Scalar) (w : Vec E) => (inverse_homogeneous K E (x. y. G x y) (fst u) 1 J (snd (fst (fst (snd u)))) c (J w) (w -_E J w) w
         (resolvent_pair K E (x. y. G x y) J u w) (resolvent_whole K E (x. y. G x y) J u w)))) ;
 
@@ -76,7 +80,9 @@ Schema rest_linear : IsLinear K E E (restOf K E J) :=
   proof
     have l : IsLinear K E E J by unit_resolvent_linear K E (x. y. G x y) J u
     show IsLinear K E E (restOf K E J)
-      by (both (Forall (x y : Vec E) -> x +_E y -_E J (x +_E y) =_E x -_E J x +_E (y -_E J y)) (Forall (c : Scalar) (x : Vec E) -> c x -_E J (c x) =_E c \Scaling_E (x -_E J x))
+      by
+        (both (Forall (x y : Vec E) -> x +_E y -_E J (x +_E y) =_E x -_E J x +_E (y -_E J y))
+           (Forall (c : Scalar) (x : Vec E) -> c x -_E J (c x) =_E c \Scaling_E (x -_E J x))
         (fn (x y : Vec E) =>
           (calc x +_E y -_E J (x +_E y)
             =_E x +_E y -_E (J x +_E J y)    by (fst l) x y
@@ -89,23 +95,24 @@ Schema rest_linear : IsLinear K E E (restOf K E J) :=
 
 # E with its own norm is the domain with the norm of the graph
 Schema graph_norm_from_resolvent : IsGraphNorm K E E J (restOf K E J) :=
-  (both (BoundedBy K E E J 1) (Both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E))
-    (snd (fst (snd u)))
-    (both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E)
-      (snd (snd u))
-      (fn (w : Vec E) =>
+  proof show (Both (BoundedBy K E E J 1) (Both (BoundedBy K E E (restOf K E J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |w -_E J w|_E)))
+ by (snd (fst (snd u)))
+ and (snd (snd u))
+ and (fn (w : Vec E) =>
         (fle_eq K (|J w +_E (w -_E J w)|_E) (|w|_E) (|J w|_E + |w -_E J w|_E) (|J w|_E + |w -_E J w|_E)
           (norm_eq K E (J w +_E (w -_E J w)) w (calc J w +_E (w -_E J w) =_E w by algebra)) (refl (|J w|_E + |w -_E J w|_E))
-          (norm_triangle K E (J w) (w -_E J w)))))) ;
+          (norm_triangle K E (J w) (w -_E J w)))) qed ;
 
 # a semigroup with the derivative -A on the domain of A has it at each J w
-Schema resolvent_generates (P : TimeFamily K E) (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E P x y)) : GeneratesOn K E E J P (restOf K E J) :=
+Schema resolvent_generates (P : TimeFamily K E) (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E P x y)) :
+  GeneratesOn K E E J P (restOf K E J) :=
   (fn (w : Vec E) => i (J w) (w -_E J w) (resolvent_pair K E (x. y. G x y) J u w)) ;
 
 Schema sum_pair (V : Fun K E E) (x y : Vec E) (g : G x y) : (sumGraph K E (x. y. G x y) V) x (y +_E V x) :=
   transport (Vec E) (z. G x z) y (y +_E V x -_E V x) (calc y =_E y +_E V x -_E V x by algebra) g ;
 
-Schema resolvent_generates_sum (V : Fun K E E) (T : TimeFamily K E) (i : (Forall (x y : Vec E) (g : (sumGraph K E (x. y. G x y) V) x y) -> HasSlope0 K E T x y))
+Schema resolvent_generates_sum (V : Fun K E E) (T : TimeFamily K E)
+  (i : (Forall (x y : Vec E) (g : (sumGraph K E (x. y. G x y) V) x y) -> HasSlope0 K E T x y))
     : GeneratesOn K E E J T (perturbed K E E J (restOf K E J) V) :=
   (fn (w : Vec E) => i (J w) (w -_E J w +_E V (J w)) (sum_pair K E (x. y. G x y) J u V (J w) (w -_E J w) (resolvent_pair K E (x. y. G x y) J u w))) ;
 
@@ -171,20 +178,19 @@ Schema growth_below (b s : Scalar) (s0 : 0 <= s) (sb : s <= b) : inv (d s) <= in
     <= inv (d s) * inv (d (b - s))
         by fmul_le K 1 (inv (d (b - s))) (inv (d s)) (fst (growth_positive K M d i s s0)) (growth_at_least_one K M d i (b - s) (fsub_nonneg K s b sb))
     = inv (d (s + (b - s)))        by sym (inverse_decay_products K (fieldNormed K) M d i) s (b - s) s0 (fsub_nonneg K s b sb)
-    = inv (d b)                    by (calc s + (b - s) = b by algebra) in Scalar ;
+    = inv (d b)  by algebra ;
 
 # (e^(Mh))^n = e^(M n h)
 Schema growth_powers (h : Scalar) (h0 : 0 <= h) (n : Nat) : powered K (inv (d h)) 1 n = inv (d (fnat K n * h)) :=
   (nat_rec (n. powered K (inv (d h)) 1 n = inv (d (fnat K n * h)))
     (calc 1
       = inv (d 0)        by sym inverse_decay_start K (fieldNormed K) M d i
-      = inv (d (0 * h))  by (calc 0 = 0 * h by algebra) in Scalar)
+      = inv (d (0 * h))  by algebra)
     (n. e. (calc inv (d h) * powered K (inv (d h)) 1 n
         = inv (d h) * inv (d (fnat K n * h))  by e
         = inv (d (h + fnat K n * h))
             by sym (inverse_decay_products K (fieldNormed K) M d i) h (fnat K n * h) h0 (count_nonneg K n h h0)
-        = inv (d ((fnat K n + 1) * h))
-            by (calc h + fnat K n * h = (fnat K n + 1) * h by algebra) in Scalar))
+        = inv (d ((fnat K n + 1) * h))  by algebra))
     n) ;
 
 Schema growth_rate_below (b : Scalar) : RateBelow K (growthOf K M d i) b (inv (d b)) :=

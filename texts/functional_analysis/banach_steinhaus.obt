@@ -86,14 +86,10 @@ Schema banach_steinhaus (complete : SupremumLaw K) (E : NormedSpace K) (B : IsBa
       (C. c. (exists_intro
           (C. Both (0 <= C) (Both (Forall (n : Nat) -> BoundedBy K E F (T n) C) (BoundedBy K E F S C)))
           C
-          (both (0 <= C)
-            (Both (Forall (n : Nat) -> BoundedBy K E F (T n) C) (BoundedBy K E F S C))
-            (fst c)
-            (both
-              (Forall (n : Nat) -> BoundedBy K E F (T n) C)
-              (BoundedBy K E F S C)
-              (snd c)
-              (limit_operator_bound K E F T S h C (snd c))))))
+          (proof show (Both (0 <= C) (Both (Forall (n : Nat) -> BoundedBy K E F (T n) C) (BoundedBy K E F S C)))
+ by (fst c)
+ and (snd c)
+ and (limit_operator_bound K E F T S h C (snd c)) qed)))
       (uniform_boundedness em K complete E B F Nat (n. T n) cc (n. l n) (n. b n)
         (fn (x : Vec E) => limit_values_bounded K F (valuesAt K E F T x) (S x) (h x))))) ;
 

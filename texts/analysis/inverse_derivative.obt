@@ -209,18 +209,18 @@ Schema regular_inverse (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F) (g 
     (I : MapField K F F E) (o : IsNormOpen K E W) (o' : IsNormOpen K F V) (i : InverseOn K E F W V f g)
     (c : ContinuousOn K F E V g) (d : IsDerivativeField K E F W f D) (j : InverseFields K E F V g D I)
     : RegularInverse K E F W V f g D I :=
-  (both
-    (Both (Both (IsNormOpen K E W) (IsNormOpen K F V)) (InverseOn K E F W V f g))
-    (Both (ContinuousOn K F E V g) (Both (IsDerivativeField K E F W f D) (InverseFields K E F V g D I)))
-    (both
+  proof
+    show
+      (Both (Both (Both (IsNormOpen K E W) (IsNormOpen K F V)) (InverseOn K E F W V f g))
+         (Both (ContinuousOn K F E V g) (Both (IsDerivativeField K E F W f D) (InverseFields K E F V g D I))))
+ by (both
       (Both (IsNormOpen K E W) (IsNormOpen K F V))
       (InverseOn K E F W V f g)
       (both (IsNormOpen K E W) (IsNormOpen K F V) o o')
       i)
-    (both (ContinuousOn K F E V g)
-      (Both (IsDerivativeField K E F W f D) (InverseFields K E F V g D I))
-      c
-      (both (IsDerivativeField K E F W f D) (InverseFields K E F V g D I) d j))) ;
+ and c
+ and d
+ and j qed ;
 Schema regular_domain (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F) (g : Fun K F E) (D : MapField K E E F)
     (I : MapField K F F E) (r : RegularInverse K E F W V f g D I) : IsNormOpen K E W := fst (fst (fst r)) ;
 Schema regular_image (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K E F) (g : Fun K F E) (D : MapField K E E F)
@@ -390,7 +390,10 @@ Schema inverse_along_continuous (W : Sets (Vec E)) (V : Sets (Vec F)) (f : Fun K
                           (smaller_above K m d'' 0 (fst m') (fst t))))
                       (smaller_above K d d' 0 (fst s) (fst s'))))
                   (((regular_image K E F W V f g D I r) a) v)))
-              ((((fn (x : Vec E) => continuous_after K F E F (along K E E F D x) g a (((c x) (g a)) (fst (((fst (regular_maps K E F W V f g D I r)) a) v))) (((regular_continuous K E F W V f g D I r) a) v))
+              ((((fn (x : Vec E) =>
+                    continuous_after K F E F (along K E E F D x) g a
+                      (((c x) (g a)) (fst (((fst (regular_maps K E F W V f g D I r)) a) v)))
+                      (((regular_continuous K E F W V f g D I r) a) v))
                   ((I a) w))
                  (partOf K (b + b) e))
                 (fquotient_pos K (b + b) e (fdouble_pos K b (fst j)) p))))

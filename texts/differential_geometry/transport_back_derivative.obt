@@ -160,7 +160,8 @@ open normed_signs K ;
 Schema velocity_drift (E : NormedSpace K) (complete : SupremumLaw K) (A : TimeMaps K E) (s t : Scalar) (l0 : s <= t)
     (L N : Scalar) (h : TameBetween K E A s t L N) (V : Path K E) (C : Scalar) (C0 : 0 <= C)
     (y : HasVelocity K E V (appliedTo K E A V) s t C) (l : L * (t - s) <= half)
-    : PathBelow K E (pathDifference K E (appliedTo K E A V) (fn (u : Scalar) => (A s) (V s))) s t ((L * (L * (|V s|_E + |V s|_E)) + N * |V s|_E) * (t - s)) :=
+    : PathBelow K E (pathDifference K E (appliedTo K E A V) (fn (u : Scalar) => (A s) (V s))) s t
+      ((L * (L * (|V s|_E + |V s|_E)) + N * |V s|_E) * (t - s)) :=
   (fn (u : Scalar) (i : s <= u) (j : u <= t) =>
     (norm_same_below K E
       ((A u) (V u -_E V s) +_E ((A u) (V s) -_E (A s) (V s)))
@@ -440,7 +441,45 @@ Schema right_error (E : NormedSpace K) (complete : SupremumLaw K) (A : TimeMaps 
     (r : Transports K E A s t p q) (x x' : Vec E) (B M e : Scalar)
     (n : |q -_E x -_E (t - s) x'|_E <= e * (t - s)) (m : |q -_E x|_E <= M * (t - s)) (b : |q|_E <= B)
     : |p -_E x -_E (t - s) (x' -_E (A s) x)|_E <= e * (t - s) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))) * (t - s) * (t - s) :=
-  ((fn (g : |p|_E <= B + B) => norm_same_below K E (q -_E x -_E (t - s) x' -_E (q -_E p -_E (t - s) \Scaling_E (A s) p) -_E (t - s) \Scaling_E ((A s) p -_E (A s) x)) (p -_E x -_E (t - s) (x' -_E (A s) x)) (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s) + (t - s) * (L * ((M + L * (B + B + (B + B))) * (t - s)))) (e * (t - s) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))) * (t - s) * (t - s)) (right_parts K E p q x x' ((A s) p) ((A s) x) (t - s)) (norm_difference_below K E (q -_E x -_E (t - s) x' -_E (q -_E p -_E (t - s) \Scaling_E (A s) p)) ((t - s) \Scaling_E ((A s) p -_E (A s) x)) (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s)) ((t - s) * (L * ((M + L * (B + B + (B + B))) * (t - s)))) (norm_difference_below K E (q -_E x -_E (t - s) x') (q -_E p -_E (t - s) \Scaling_E (A s) p) (e * (t - s)) (rateK K L N (B + B) * (t - s) * (t - s)) n (transports_error em K E complete A s t l0 L N h (quarter_half K (L * (t - s)) l) p q r (B + B) g)) (multiple_below K E (t - s) (fsub_nonneg K s t l0) ((A s) p -_E (A s) x) (L * ((M + L * (B + B + (B + B))) * (t - s))) (fle_eq K (|(A s) (p -_E x)|_E) (|(A s) p -_E (A s) x|_E) (L * ((M + L * (B + B + (B + B))) * (t - s))) (L * ((M + L * (B + B + (B + B))) * (t - s))) (eq_map (Vec E) Scalar (z. |z|_E) ((A s) (p -_E x)) ((A s) p -_E (A s) x) (linear_sub K E E (A s) (fst ((((snd h) s) (fle_refl K s)) l0)) p x)) (refl (L * ((M + L * (B + B + (B + B))) * (t - s)))) (fle_trans K (|(A s) (p -_E x)|_E) (L * |p -_E x|_E) (L * ((M + L * (B + B + (B + B))) * (t - s))) ((fst (snd ((((snd h) s) (fle_refl K s)) l0))) (p -_E x)) (fmul_le K (|p -_E x|_E) ((M + L * (B + B + (B + B))) * (t - s)) L (fst (fst h)) (norm_same_below K E (q -_E x -_E (q -_E p)) (p -_E x) (M * (t - s) + L * (B + B + (B + B)) * (t - s)) ((M + L * (B + B + (B + B))) * (t - s)) (step_from_x K E p q x) (norm_difference_below K E (q -_E x) (q -_E p) (M * (t - s)) (L * (B + B + (B + B)) * (t - s)) m (transports_step em K E complete A s t l0 L N h (quarter_half K (L * (t - s)) l) p q r (B + B) g)) (fle_of_eq K (M * (t - s) + L * (B + B + (B + B)) * (t - s)) ((M + L * (B + B + (B + B))) * (t - s)) (sum_steps K M (L * (B + B + (B + B))) (t - s))))))))) (fle_of_eq K (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s) + (t - s) * (L * ((M + L * (B + B + (B + B))) * (t - s)))) (e * (t - s) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))) * (t - s) * (t - s)) (right_numbers K e (t - s) (rateK K L N (B + B)) L (M + L * (B + B + (B + B))))))
+  ((fn (g : |p|_E <= B + B) =>
+      norm_same_below K E
+        (q -_E x -_E (t - s) x' -_E (q -_E p -_E (t - s) \Scaling_E (A s) p) -_E (t - s) \Scaling_E
+           ((A s) p -_E (A s) x)) (p -_E x -_E (t - s) (x' -_E (A s) x))
+        (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s) + (t - s) *
+           (L * ((M + L * (B + B + (B + B))) * (t - s))))
+        (e * (t - s) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))) * (t - s) * (t - s))
+        (right_parts K E p q x x' ((A s) p) ((A s) x) (t - s))
+        (norm_difference_below K E (q -_E x -_E (t - s) x' -_E (q -_E p -_E (t - s) \Scaling_E (A s) p))
+           ((t - s) \Scaling_E ((A s) p -_E (A s) x)) (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s))
+           ((t - s) * (L * ((M + L * (B + B + (B + B))) * (t - s))))
+           (norm_difference_below K E (q -_E x -_E (t - s) x') (q -_E p -_E (t - s) \Scaling_E (A s) p) (e * (t - s))
+              (rateK K L N (B + B) * (t - s) * (t - s)) n
+              (transports_error em K E complete A s t l0 L N h (quarter_half K (L * (t - s)) l) p q r (B + B) g))
+           (multiple_below K E (t - s) (fsub_nonneg K s t l0) ((A s) p -_E (A s) x)
+              (L * ((M + L * (B + B + (B + B))) * (t - s)))
+              (fle_eq K (|(A s) (p -_E x)|_E) (|(A s) p -_E (A s) x|_E) (L * ((M + L * (B + B + (B + B))) * (t - s)))
+                 (L * ((M + L * (B + B + (B + B))) * (t - s)))
+                 (eq_map (Vec E) Scalar (z. |z|_E) ((A s) (p -_E x)) ((A s) p -_E (A s) x)
+                    (linear_sub K E E (A s) (fst ((((snd h) s) (fle_refl K s)) l0)) p x))
+                 (refl (L * ((M + L * (B + B + (B + B))) * (t - s))))
+                 (fle_trans K (|(A s) (p -_E x)|_E) (L * |p -_E x|_E) (L * ((M + L * (B + B + (B + B))) * (t - s)))
+                    ((fst (snd ((((snd h) s) (fle_refl K s)) l0))) (p -_E x))
+                    (fmul_le K (|p -_E x|_E) ((M + L * (B + B + (B + B))) * (t - s)) L (fst (fst h))
+                       (norm_same_below K E (q -_E x -_E (q -_E p)) (p -_E x)
+                          (M * (t - s) + L * (B + B + (B + B)) * (t - s)) ((M + L * (B + B + (B + B))) * (t - s))
+                          (step_from_x K E p q x)
+                          (norm_difference_below K E (q -_E x) (q -_E p) (M * (t - s))
+                             (L * (B + B + (B + B)) * (t - s)) m
+                             (transports_step em K E complete A s t l0 L N h (quarter_half K (L * (t - s)) l) p q r
+                                (B + B) g))
+                          (fle_of_eq K (M * (t - s) + L * (B + B + (B + B)) * (t - s))
+                             ((M + L * (B + B + (B + B))) * (t - s))
+                             (sum_steps K M (L * (B + B + (B + B))) (t - s)))))))))
+        (fle_of_eq K
+           (e * (t - s) + rateK K L N (B + B) * (t - s) * (t - s) + (t - s) *
+              (L * ((M + L * (B + B + (B + B))) * (t - s))))
+           (e * (t - s) + (rateK K L N (B + B) + L * (M + L * (B + B + (B + B)))) * (t - s) * (t - s))
+           (right_numbers K e (t - s) (rateK K L N (B + B)) L (M + L * (B + B + (B + B))))))
     (transports_start_below em K E complete A s t l0 L N h l p q r B b)) ;
 
 End ;
@@ -546,19 +585,15 @@ Schema tame_within (E : NormedSpace K) (A : TimeMaps K E) (a b L N : Scalar) (h 
             |(A t') v -_E (A s') v|_E <= N * |v|_E * |t' - s'|))))
     (fst h)
     (fn (u : Scalar) (i : s <= u) (j : u <= t) =>
-      (both (IsLinear K E E (A u))
-        (Both (BoundedBy K E E (A u) L)
+      (proof show (Both (IsLinear K E E (A u)) (Both (BoundedBy K E E (A u) L)
           (Forall (s' : Scalar) (i' : s <= s') (j' : s' <= t) (v : Vec E) ->
-            |(A u) v -_E (A s') v|_E <= N * |v|_E * |u - s'|))
-        (fst ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb)))
-        (both (BoundedBy K E E (A u) L)
-          (Forall (s' : Scalar) (i' : s <= s') (j' : s' <= t) (v : Vec E) ->
-            |(A u) v -_E (A s') v|_E <= N * |v|_E * |u - s'|)
-          (fst (snd ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb))))
-          (fn (w : Scalar) (i' : s <= w) (j' : w <= t) =>
+            |(A u) v -_E (A s') v|_E <= N * |v|_E * |u - s'|)))
+ by (fst ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb)))
+ and (fst (snd ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb))))
+ and (fn (w : Scalar) (i' : s <= w) (j' : w <= t) =>
             ((((snd (snd ((((snd h) u) (fle_trans K a s u as i)) (fle_trans K u t b j tb)))) w)
                (fle_trans K a s w as i'))
-              (fle_trans K w t b j' tb))))))) ;
+              (fle_trans K w t b j' tb))) qed))) ;
 
 # The equation with the maps A transports q at the time s to x at the time t: forward if s <= t, and backward if t <= s, where x at t is transported to
 # q at s.
@@ -762,16 +797,13 @@ Schema below_four (a b c d : Scalar) (a0 : 0 < a) (b0 : 0 < b) (c0 : 0 < c) (d0 
             (r. l. (exists_intro
                 (r. Both (0 < r) (Both (Both (r <= a) (r <= b)) (Both (r <= c) (r <= d))))
                 r
-                (both (0 < r)
-                  (Both (Both (r <= a) (r <= b)) (Both (r <= c) (r <= d)))
-                  (fst l)
-                  (both (Both (r <= a) (r <= b)) (Both (r <= c) (r <= d))
-                    (both (r <= a) (r <= b)
+                (proof show (Both (0 < r) (Both (Both (r <= a) (r <= b)) (Both (r <= c) (r <= d))))
+ by (fst l)
+ and (both (r <= a) (r <= b)
                       (fle_trans K r p a (fst (snd l)) (fst (snd i)))
                       (fle_trans K r p b (fst (snd l)) (snd (snd i))))
-                    (both (r <= c) (r <= d)
-                      (fle_trans K r q c (snd (snd l)) (fst (snd j)))
-                      (fle_trans K r q d (snd (snd l)) (snd (snd j))))))))
+ and (fle_trans K r q c (snd (snd l)) (fst (snd j)))
+ and (fle_trans K r q d (snd (snd l)) (snd (snd j))) qed)))
             (smaller_above K p q 0 (fst i) (fst j))))
         (smaller_above K c d 0 c0 d0)))
     (smaller_above K a b 0 a0 b0)) ;
@@ -896,7 +928,45 @@ Schema carried_small (E : NormedSpace K) (complete : SupremumLaw K) (A : TimeMap
                                   r)
                                 (fst hr)
                                 (fn (t : Vec (fieldNormed K)) (n : norm (fieldNormed K) (nsub K (fieldNormed K) t s) < r) =>
-                                  ((fn (le1 : |t - s| <= u) => (fn (ti : Both (a <= t) (t <= b)) => fle_eq K (|Q t -_E X s -_E (t - s) \Scaling_E (x' -_E (A s) (X s))|_E) (|remainder K (fieldNormed K) E Q s (multiples K E (x' -_E (A s) (X s))) t|_E) (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s)) (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s)) (eq_map (Vec E) Scalar (z. |Q t -_E z -_E (t - s) \Scaling_E (x' -_E (A s) (X s))|_E) (X s) (Q s) (eq_sym (Vec E) (Q s) (X s) (carried_same_time K E A s (X s) (Q s) (((c s) (fst as)) (fst sb))))) (refl (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s))) (time_limit em K E complete A a b L N h s (fst as) (fst sb) X Q c x' e t (fst ti) (snd ti) (((snd h1) t) (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) u c1 (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) r u n (snd (snd (snd hr)))) (fst (fst (snd hu))))) (((snd h2) t) (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) u c2 (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) r u n (snd (snd (snd hr)))) (snd (fst (snd hu))))) (fle_trans K (|t - s|) r 1 (fst n) (fst (snd (snd hr)))) (scaled_radius K L (fst (fst h)) (|t - s|) c3 (half * half) (fle_trans K (|t - s|) u c3 le1 (fst (snd (snd hu)))) (snd h3)) (scaled_radius K (carryRate K L N (|X s|_E + (1 + |x'|_E)) (1 + |x'|_E)) (rate_total K L N (fst (fst h)) (snd (fst h)) (|X s|_E + (1 + |x'|_E)) (fadd_nonneg K (|X s|_E) (1 + |x'|_E) (norm_nonneg K E (X s)) (one_more_nonneg K E x')) (1 + |x'|_E) (one_more_nonneg K E x')) (|t - s|) c4 (half * e) (fle_trans K (|t - s|) u c4 le1 (snd (snd (snd hu)))) (snd h4)))) (time_in_interval K a b s t (fle_trans K (|t - s|) r (s - a) (fst n) (fst (fst (snd hr)))) (fle_trans K (|t - s|) r (b - s) (fst n) (snd (fst (snd hr))))))
+                                  ((fn (le1 : |t - s| <= u) =>
+                                      (fn (ti : Both (a <= t) (t <= b)) =>
+                                         fle_eq K (|Q t -_E X s -_E (t - s) \Scaling_E (x' -_E (A s) (X s))|_E)
+                                           (|remainder K (fieldNormed K) E Q s (multiples K E (x' -_E (A s) (X s)))
+                                              t|_E) (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s))
+                                           (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s))
+                                           (eq_map (Vec E) Scalar
+                                              (z. |Q t -_E z -_E (t - s) \Scaling_E (x' -_E (A s) (X s))|_E) (X s)
+                                              (Q s)
+                                              (eq_sym (Vec E) (Q s) (X s)
+                                                 (carried_same_time K E A s (X s) (Q s) (((c s) (fst as)) (fst sb)))))
+                                           (refl (e * norm (fieldNormed K) (nsub K (fieldNormed K) t s)))
+                                           (time_limit em K E complete A a b L N h s (fst as) (fst sb) X Q c x' e t
+                                              (fst ti) (snd ti)
+                                              (((snd h1) t)
+                                                 (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) u
+                                                    c1
+                                                    (flt_le_trans K
+                                                       (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) r u n
+                                                       (snd (snd (snd hr)))) (fst (fst (snd hu)))))
+                                              (((snd h2) t)
+                                                 (flt_le_trans K (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) u
+                                                    c2
+                                                    (flt_le_trans K
+                                                       (norm (fieldNormed K) (nsub K (fieldNormed K) t s)) r u n
+                                                       (snd (snd (snd hr)))) (snd (fst (snd hu)))))
+                                              (fle_trans K (|t - s|) r 1 (fst n) (fst (snd (snd hr))))
+                                              (scaled_radius K L (fst (fst h)) (|t - s|) c3 (half * half)
+                                                 (fle_trans K (|t - s|) u c3 le1 (fst (snd (snd hu)))) (snd h3))
+                                              (scaled_radius K (carryRate K L N (|X s|_E + (1 + |x'|_E)) (1 + |x'|_E))
+                                                 (rate_total K L N (fst (fst h)) (snd (fst h))
+                                                    (|X s|_E + (1 + |x'|_E))
+                                                    (fadd_nonneg K (|X s|_E) (1 + |x'|_E) (norm_nonneg K E (X s))
+                                                       (one_more_nonneg K E x')) (1 + |x'|_E)
+                                                    (one_more_nonneg K E x')) (|t - s|) c4 (half * e)
+                                                 (fle_trans K (|t - s|) u c4 le1 (snd (snd (snd hu)))) (snd h4))))
+                                        (time_in_interval K a b s t
+                                           (fle_trans K (|t - s|) r (s - a) (fst n) (fst (fst (snd hr))))
+                                           (fle_trans K (|t - s|) r (b - s) (fst n) (snd (fst (snd hr))))))
                                     (fle_trans K (|t - s|) r u (fst n) (snd (snd (snd hr)))))))))
                           (below_four K (s - a) (b - s) 1 u (fsub_pos K a s as) (fsub_pos K s b sb)
                             (fzero_lt_one K)
@@ -932,7 +1002,9 @@ open normed_signs K ;
 
 Schema loop_back (E : NormedSpace K) (A : TimeMaps K E) (s : Scalar) (x y : Vec E) (r : Transports K E A s s y x)
     : Transports K E A s s x y :=
-  ((fn (e : y =_E x) => transport (Vec E) (z. Transports K E A s s x z) x y (eq_sym (Vec E) y x e) (transport (Vec E) (z. Transports K E A s s z x) y x e r))
+  ((fn (e : y =_E x) =>
+      transport (Vec E) (z. Transports K E A s s x z) x y (eq_sym (Vec E) y x e)
+        (transport (Vec E) (z. Transports K E A s s z x) y x e r))
     (exists_elim
       (V. a. (exists_elim
           (C. b. (exists_elim

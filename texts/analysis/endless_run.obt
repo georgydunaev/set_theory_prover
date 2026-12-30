@@ -205,7 +205,9 @@ Schema rescaled_speed (F L : Fun K E E) (l : IsLinear K E E L) (B : Scalar) (B0 
       ((((h (c * s)) (c * t)) (fmul_nonneg K c s c0 i) (fmul_le K s t c c0 j)) (rescaled_early K E c c0 b cb t k)))) ;
 Schema rescaled_rate (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (c0 : 0 <= c)
     (S : ChangesSpeed K E W F L c B) (b : Scalar) (cb : c * b = 1) (V : Path K E) (st : StaysBetween K E W V 0 1)
-    : (Forall (u : Scalar) (i : 0 <= u) (k : u <= b) -> Both (W ((slowed K E L V c) u)) ((rescaledRate K E F L V c) u =_E (alongPath K E F (slowed K E L V c)) u)) :=
+    :
+      (Forall (u : Scalar) (i : 0 <= u) (k : u <= b) -> Both (W ((slowed K E L V c) u))
+         ((rescaledRate K E F L V c) u =_E (alongPath K E F (slowed K E L V c)) u)) :=
   proof
     take (u : Scalar) (i : 0 <= u) (k : u <= b)
     have v : Both (W (L (V (c * u)))) (F (L (V (c * u))) =_E c \Scaling_E L (F (V (c * u)))) by
@@ -284,8 +286,10 @@ Schema changes_speed (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (l : Is
   (both
     (Both (IsLinear K E E L) (Both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)))
     (Forall (z : Vec E) (w : W z) -> Both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)))
-    (both (IsLinear K E E L) (Both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)) l
-      (both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E) B0 n))
+    (proof show (Both (IsLinear K E E L) (Both (0 <= B) (Forall (z : Vec E) -> |L z|_E <= B * |z|_E)))
+ by l
+ and B0
+ and n qed)
     (fn (z : Vec E) (w : W z) => both (W (L z)) (F (L z) =_E c \Scaling_E L (F z)) ((i z) w) ((e z) w))) ;
 Schema lasts_rescaled (W : Sets (Vec E)) (F L : Fun K E E) (c B : Scalar) (c0 : 0 <= c)
     (S : ChangesSpeed K E W F L c B) (b : Scalar) (cb : c * b = 1) (p : Vec E) (h : LastsUntil K E W F p 1)

@@ -73,16 +73,17 @@ Schema radius_on_path (em : ExcludedMiddle) (g : (Pi (x v w : Vec E) -> Scalar))
       (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s))
     (v. (or_right (StandsAt K (fn (t : Scalar) => F (X t)) s)
         (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s)
-        (both (0 < S (X s))
-          (Both (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = cappedAt K R (S (X t))))
+        (proof
+           show
+             (Both (0 < S (X s))
+                (Both
+                   (Exists (d : Scalar) * Both (0 < d)
+                      (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = cappedAt K R (S (X t))))
             (Exists (r : Scalar) *
-              Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg)))
-          (fst ((fst r) (X s)))
-          (both (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) -> F (X t) = cappedAt K R (S (X t))))
-            (Exists (r : Scalar) *
-              Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg))
-            (agrees_along K E F (fn (y : Vec E) => cappedAt K R (S y)) X s y h (fst (((fst (snd r)) (X s)) v)))
-            (slope_rises K E g Q S X s y h sg s0 e (snd (((fst (snd r)) (X s)) v)))))))
+              Both (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Q (X t)) s r) (r <= S (X s) * sg + S (X s) * sg))))
+ by (fst ((fst r) (X s)))
+ and (agrees_along K E F (fn (y : Vec E) => cappedAt K R (S y)) X s y h (fst (((fst (snd r)) (X s)) v)))
+ and (slope_rises K E g Q S X s y h sg s0 e (snd (((fst (snd r)) (X s)) v))) qed)))
     (v. (or_left (StandsAt K (fn (t : Scalar) => F (X t)) s)
         (RootedAt K R (fn (t : Scalar) => F (X t)) (fn (t : Scalar) => S (X t)) (fn (t : Scalar) => Q (X t)) sg s)
         (agrees_along K E F (fn (y : Vec E) => F (X s)) X s y h (((snd (snd r)) (X s)) v))))
@@ -264,7 +265,8 @@ Schema raised_rises (em : ExcludedMiddle) (hE : FiniteLike K E) (g : (Pi (x v w 
         (Bounded K E (fieldNormed K)
           (mapSum K E (fieldNormed K) (mapAfter K E E (fieldNormed K) ((squareRate K E (g p)) (log x)) J) (zeroMap K E (fieldNormed K)))))
       (Forall (w : Vec E) (sg : Scalar) (s0 : 0 <= sg) (e : sg * sg = ((g x) w) w) ->
-        (mapSum K E (fieldNormed K) (mapAfter K E E (fieldNormed K) ((squareRate K E (g p)) (log x)) J) (zeroMap K E (fieldNormed K))) w <= S x * sg + S x * sg)
+        (mapSum K E (fieldNormed K) (mapAfter K E E (fieldNormed K) ((squareRate K E (g p)) (log x)) J)
+           (zeroMap K E (fieldNormed K))) w <= S x * sg + S x * sg)
       (both
         (IsDerivative K E (fieldNormed K) (raisedSquare K E (g p) log e) x
           (mapSum K E (fieldNormed K) (mapAfter K E E (fieldNormed K) ((squareRate K E (g p)) (log x)) J) (zeroMap K E (fieldNormed K))))
@@ -354,17 +356,19 @@ Schema caps_radius (g : (Pi (x v w : Vec E) -> Scalar)) (R : Scalar) (V : Sets (
     (rs : (Forall (x : Vec E) (v : V x) -> RisesSlowly K E g Q S x)) (c : CapsRoot em K E R V S F) (p : Vec E) (r : Scalar)
     (r0 : 0 < r) (near : (Forall (x : Vec E) (v : V x) (l : S x < R) -> |x -_E p|_E < r))
     (ball : (Forall (x : Vec E) (n : |x -_E p|_E < r + r) -> V x)) : IsCappedRadius K E g R V Q S F :=
-  (both (Forall (x : Vec E) -> Both (0 < S x) (S x * S x = Q x))
-    (Both (Forall (x : Vec E) (v : V x) -> Both (AgreesNear K E F (fn (y : Vec E) => cappedAt K R (S y)) x) (RisesSlowly K E g Q S x))
-      (Forall (x : Vec E) (v : Not (V x)) -> AgreesNear K E F (fn (y : Vec E) => F x) x))
-    rt
-    (both (Forall (x : Vec E) (v : V x) -> Both (AgreesNear K E F (fn (y : Vec E) => cappedAt K R (S y)) x) (RisesSlowly K E g Q S x))
-      (Forall (x : Vec E) (v : Not (V x)) -> AgreesNear K E F (fn (y : Vec E) => F x) x)
-      (fn (x : Vec E) (v : V x) =>
+  proof
+    show
+      (Both (Forall (x : Vec E) -> Both (0 < S x) (S x * S x = Q x))
+         (Both
+            (Forall (x : Vec E) (v : V x) -> Both (AgreesNear K E F (fn (y : Vec E) => cappedAt K R (S y)) x)
+               (RisesSlowly K E g Q S x))
+      (Forall (x : Vec E) (v : Not (V x)) -> AgreesNear K E F (fn (y : Vec E) => F x) x)))
+ by rt
+ and (fn (x : Vec E) (v : V x) =>
         (both (AgreesNear K E F (fn (y : Vec E) => cappedAt K R (S y)) x) (RisesSlowly K E g Q S x)
           (caps_near em K E R V o S F c x v)
           ((rs x) v)))
-      (fn (x : Vec E) (v : Not (V x)) => caps_still em K E R V S F c p r r0 near ball x v))) ;
+ and (fn (x : Vec E) (v : Not (V x)) => caps_still em K E R V S F c p r r0 near ball x v) qed ;
 
 End ;
 
@@ -476,8 +480,17 @@ Schema measure_inside (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (log : Fu
     (x : Vec E) (l : F x < R) : Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x)) :=
   (or_elim (V x) (Not (V x)) (Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x)))
     (v. (both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x)) v
-        ((fn (k : S x <= F x) => both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x) (fle_trans K 0 (S x) (F x) (fst (fst (rt x))) k) (fle_trans K (((g p) (log x)) (log x)) (S x * S x) (F x * F x) (fle_eq K (((g p) (log x)) (log x)) (((g p) (log x)) (log x)) ((raisedSquare K E (g p) log e) x) (S x * S x) (refl (((g p) (log x)) (log x))) (eq_sym Scalar (S x * S x) ((raisedSquare K E (g p) log e) x) (snd (rt x))) (raised_above K E (g p) log e x)) (fmul_le_both K (S x) (F x) (S x) (F x) (fst (fst (rt x))) k (fst (fst (rt x))) k)))
-          (uncapped K R (S x) (F x) (fle_of_eq K (cappedAt K R (S x)) (F x) (eq_sym Scalar (F x) (cappedAt K R (S x)) (caps_inside em K E R V S F c x v)))
+        ((fn (k : S x <= F x) =>
+            both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x) (fle_trans K 0 (S x) (F x) (fst (fst (rt x))) k)
+              (fle_trans K (((g p) (log x)) (log x)) (S x * S x) (F x * F x)
+                 (fle_eq K (((g p) (log x)) (log x)) (((g p) (log x)) (log x)) ((raisedSquare K E (g p) log e) x)
+                    (S x * S x) (refl (((g p) (log x)) (log x)))
+                    (eq_sym Scalar (S x * S x) ((raisedSquare K E (g p) log e) x) (snd (rt x)))
+                    (raised_above K E (g p) log e x))
+                 (fmul_le_both K (S x) (F x) (S x) (F x) (fst (fst (rt x))) k (fst (fst (rt x))) k)))
+          (uncapped K R (S x) (F x)
+             (fle_of_eq K (cappedAt K R (S x)) (F x)
+                (eq_sym Scalar (F x) (cappedAt K R (S x)) (caps_inside em K E R V S F c x v)))
             l))))
     (v. (false_elim (Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x))) ((snd l) (caps_outside em K E R V S F c x v))))
     (em (V x))) ;
@@ -486,7 +499,10 @@ Schema radius_function (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : Al
     (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (m : IsMetric K E (allPoints K E) (fn (x : Vec E) => g p))
     (n : (Forall (v : Vec E) -> 0 <= ((g p) v) v)) (f log : Fun K E E) (D I : MapField K E E E) (U V : Sets (Vec E)) (R r : Scalar)
     (h : IsRadialChart K E g p f log D I U V R r) (e : Scalar) (e0 : 0 < e)
-    : (Exists (F : Fun K E (fieldNormed K)) * Both (GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F) (MeasuresRadius K E (g p) p f log U V R e F)) :=
+    :
+      (Exists (F : Fun K E (fieldNormed K)) * Both
+         (GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F)
+         (MeasuresRadius K E (g p) p f log U V R e F)) :=
   proof
     obtain (rt : Path K (fieldNormed K)) where t by root_function em K complete ((uc (fieldNormed K)) (fieldNormed K)) (fn (t : Scalar) => t)
     let Q := raisedSquare K E (g p) log e
@@ -504,18 +520,23 @@ Schema radius_function (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : Al
         (fn (x : Vec E) (v : V x) (l : S x < R) => chart_near em K E g p f log D I U V R r h e S x (fst (rS x)) (snd (rS x)) v l)
         (fst (snd (snd h))))
     have me : MeasuresRadius K E (g p) p f log U V R e F by
-      (both (F p <= e)
-        (Both (Forall (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (l : s <= R) (q : s * s = ((g p) v) v) -> s <= F (f v))
-          (Forall (x : Vec E) (l : F x < R) -> Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x))))
-        (measure_start em K E g p m f log D I U V R r h e e0 S F (snd (rS p)) c)
-        (both (Forall (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (l : s <= R) (q : s * s = ((g p) v) v) -> s <= F (f v))
-          (Forall (x : Vec E) (l : F x < R) -> Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x)))
-          (fn (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (l : s <= R) (q : s * s = ((g p) v) v) =>
+      (proof
+         show
+           (Both (F p <= e)
+              (Both
+                 (Forall (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (l : s <= R) (q : s * s = ((g p) v) v) -> s
+                    <= F (f v))
+          (Forall (x : Vec E) (l : F x < R) -> Both (V x) (Both (0 <= F x) (((g p) (log x)) (log x) <= F x * F x)))))
+ by (measure_start em K E g p m f log D I U V R r h e e0 S F (snd (rS p)) c)
+ and (fn (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (l : s <= R) (q : s * s = ((g p) v) v) =>
             measure_low em K E g p f log D I U V R r h e S F rS c v
               (((snd (regular_maps K E E U V f log D I (fst (fst h)))) v) u)
               s s0 l q)
-          (fn (x : Vec E) (l : F x < R) => measure_inside em K E g p log V R e S F rS c x l)))
-    show (Exists (F : Fun K E (fieldNormed K)) * Both (GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F) (MeasuresRadius K E (g p) p f log U V R e F)) with F
+ and (fn (x : Vec E) (l : F x < R) => measure_inside em K E g p log V R e S F rS c x l) qed)
+    show
+      (Exists (F : Fun K E (fieldNormed K)) * Both
+         (GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F)
+         (MeasuresRadius K E (g p) p f log U V R e F)) with F
       by
         (both (GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F) (MeasuresRadius K E (g p) p f log U V R e F)
           (capped_radius_grows em K E complete W g R V Q S F cr)
