@@ -29,6 +29,9 @@ A statement that is accepted without proof. An axiom schema is a rule that gives
 @ math/inference-rule | Inference rule
 A rule that makes a proof of one formula from proofs of others. For example, modus ponens makes a proof of 𝛙 from a proof of ‹⟦𝛗⟧ → ⟦𝛙⟧› and a proof of 𝛗.
 
+@ math/judgement | Judgement
+What a rule of a type theory has as premises and as conclusion. There are four forms: A : type says that A is a type, a : A that a has the type A, a ≡ b : A that a and b are equal by definition, two elements of A, and Γ ⊢ J that the judgement J holds under the premises Γ, which stand before the sign ⊢ and are separated by commas.
+
 @ math/derivation | Derivation
 A tree of applications of [[inference-rule|inference rules]] whose root is the statement proved and whose leaves are axioms or hypotheses.
 

@@ -103,9 +103,12 @@ struct
       fun entry_for name =
         if isSome (HashArray.sub (pages, name)) then SOME name
         else Option.mapPartial (fn n => Option.map (fn _ => n) (HashArray.sub (pages, n))) (entry_of name)
-      fun address root name = Option.map (fn n => root ^ valOf (HashArray.sub (pages, n))) (entry_for name)
+      fun address root name =
+        case MarkedSigns.site_page (root ^ "../") name of
+            SOME page => SOME page | NONE => Option.map (fn n => root ^ valOf (HashArray.sub (pages, n))) (entry_for name)
       (* in the outline a sign leads to a row *)
-      fun row_address name = Option.map (fn n => "#" ^ n) (entry_for name)
+      fun row_address name =
+        case MarkedSigns.site_page "../" name of SOME page => SOME page | NONE => Option.map (fn n => "#" ^ n) (entry_for name)
       val with_signs = List.exists (fn rc => MarkedSigns.is_marked (#text rc)) all_records
 
       (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula

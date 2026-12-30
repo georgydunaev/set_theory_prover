@@ -218,6 +218,8 @@ class Outlines:
 
         def link(m):
             symbol = html.unescape(m[1])
+            if symbol.startswith("site:"):      # a sign of the judgements: MarkedSigns.page_prefix
+                return f'<a href="../{html.escape(symbol[5:])}"{m[2]}>{m[3]}</a>'
             if symbol in scope:
                 folder, row = scope[symbol]
                 address = f"#{html.escape(row)}" if folder == library.folder else f"../{folder}/outline.html#{html.escape(row)}"
