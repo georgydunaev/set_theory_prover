@@ -9,7 +9,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 |---|---|---|
 | 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
 | 1.2, 1.11 | functional calculus | open; only positive roots (`operator_root.obt`) and the family below |
-| 1.3 to 1.5 | compact operators | open |
+| 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; finite multiplicity is stated with orthonormal sequences |
+| 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`; part: the operator is 0 off its eigenvectors; the orthonormal system and the sum (1.10) are open |
 | 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
 | 1.14, 1.15 | spectral projections | `spectral_family.obt`; part: for the sets of all numbers up to r, not for all Borel sets |
 | 1.18 | spectral theorem with projections | `spectral_sums.obt`; part: with the family P(r) and limits of sums, and only from the operator to the family |

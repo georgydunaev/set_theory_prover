@@ -121,7 +121,8 @@ End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (T : Operator E) (t : SymmetricOperator E T) ;
 open inner_signs E ;
-# the whole space as a subset
+# The whole space as a subset: x is in it, as x = x.
+# Example: each vector of R^2, if E is R^2.
 abbrevTerm allVectors : Subset (vectors E) := (fn (x : Vec) => x = x) ;
 Schema all_vectors_subspace : SubspaceOf E (allVectors em E T t) :=
   (pair (h. (And (d : ClosedSub (vectors E) (allVectors em E T t)) * (Forall (c : Complex) (x : Vec) (p : (allVectors em E T t) x) -> (allVectors em E T t) (c x)))) (refl 0)
