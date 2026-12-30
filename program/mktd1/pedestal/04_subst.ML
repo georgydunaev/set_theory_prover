@@ -144,12 +144,12 @@ fun Stmt_Expre_isFree (ifz:isFree.state)
     )
 ;
 
-Stmt.Expre.isFree_ref := Stmt_Expre_isFree;
+val _ = Stmt.Expre.setIsFree Stmt_Expre_isFree;
 
 fun Stmt_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Stmt.Expre.isFree) ifz es;
 
-Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
+val _ = Stmt.Expression.setIsFree Stmt_Expression_isFree;
 
 (* Free-variable analysis for proof certificates.  A proof is treated as
    containing the typed variable whenever one of its embedded formulas,
@@ -228,13 +228,13 @@ in
 end
 ;
 
-Small.Obj.Expre.isFree_ref := Small_Obj_Expre_isFree;
+val _ = Small.Obj.Expre.setIsFree Small_Obj_Expre_isFree;
 
 
 fun Small_Obj_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Small.Obj.Expre.isFree) ifz es;
 
-Small.Obj.Expression.isFree_ref := Small_Obj_Expression_isFree;
+val _ = Small.Obj.Expression.setIsFree Small_Obj_Expression_isFree;
 
 
 fun Large_Obj_Expre_isFree (ifz:isFree.state) (HLO va:Large.Obj.Expre) : bool =
@@ -258,12 +258,12 @@ in
 end
 ;
 
-Large.Obj.Expre.isFree_ref := Large_Obj_Expre_isFree;
+val _ = Large.Obj.Expre.setIsFree Large_Obj_Expre_isFree;
 
 fun Large_Obj_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Large.Obj.Expre.isFree) ifz es;
 
-Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
+val _ = Large.Obj.Expression.setIsFree Large_Obj_Expression_isFree;
 
 fun Constructors_isFree
 (Col_isFree) (Huge_Col_isFree)
@@ -313,12 +313,12 @@ fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col
 ;
 
 
-Small.Col.Expre.isFree_ref := Small_Col_Expre_isFree;
+val _ = Small.Col.Expre.setIsFree Small_Col_Expre_isFree;
 
 fun Small_Col_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Small.Col.Expre.isFree) ifz es;
 
-Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
+val _ = Small.Col.Expression.setIsFree Small_Col_Expression_isFree;
 
 
 fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
@@ -333,12 +333,12 @@ fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
   | OpLOST => false
 ;
 
-Huge.Col.Expre.isFree_ref := Huge_Col_Expre_isFree;
+val _ = Huge.Col.Expre.setIsFree Huge_Col_Expre_isFree;
 
 fun Huge_Col_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Huge.Col.Expre.isFree) ifz es;
 
-Huge.Col.Expression.isFree_ref := Huge_Col_Expression_isFree;
+val _ = Huge.Col.Expression.setIsFree Huge_Col_Expression_isFree;
 
 fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
   case pth of
@@ -346,7 +346,7 @@ fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
   | IpFau => false
 ;
 
-Theory.Expre.isFree_ref := Theory_Expre_isFree;
+val _ = Theory.Expre.setIsFree Theory_Expre_isFree;
 
 fun Theory_Expression_isFree
   (ifz:isFree.state)
@@ -354,7 +354,7 @@ fun Theory_Expression_isFree
   : bool =
   (sion_isFree Theory.Expre.isFree) ifz es;
 
-Theory.Expression.isFree_ref := Theory_Expression_isFree;
+val _ = Theory.Expression.setIsFree Theory_Expression_isFree;
 
 
 (* The names in a code: every variable, binder and [[v]] of a quoted tree, with true for a code variable
@@ -493,14 +493,14 @@ fun Class_Expression_isFree
   end
 ;
 
-Class.Expression.isFree_ref := Class_Expression_isFree;
+val _ = Class.Expression.setIsFree Class_Expression_isFree;
 
-Theory.Expre.isFree_ref := Theory_Expre_isFree;
+val _ = Theory.Expre.setIsFree Theory_Expre_isFree;
 
 fun Theory_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Theory.Expre.isFree) ifz es;
 
-Theory.Expression.isFree_ref := Theory_Expression_isFree;
+val _ = Theory.Expression.setIsFree Theory_Expression_isFree;
 
 fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   case A of
@@ -549,12 +549,12 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
 *)
 ;
 
-Truth.Expre.isFree_ref := Truth_Expre_isFree;
+val _ = Truth.Expre.setIsFree Truth_Expre_isFree;
 
 fun Truth_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Truth.Expre.isFree) ifz es;
 
-Truth.Expression.isFree_ref := Truth_Expression_isFree;
+val _ = Truth.Expression.setIsFree Truth_Expression_isFree;
 
 (* Wire the expression-of-expression level used by statements and by the
    propositional rules in proof certificates.  Without this assignment the
@@ -564,8 +564,7 @@ fun Truth_Expression_Expression_isFree
       (ifz:isFree.state) (e:Truth.Expression.Expression) : bool =
   Expression_isFree Truth.Expression.isFree ifz e;
 
-Truth.Expression.Expression.isFree_ref :=
-  Truth_Expression_Expression_isFree;
+val _ = Truth.Expression.Expression.setIsFree Truth_Expression_Expression_isFree;
 
 (* [WHY] SOUNDNESS (#8239): a formula of a sequent is stored as its code, and the code of [[phi]] is
    the variable phi itself. As a code phi depends on no object variable, but the formula [[phi]]
@@ -588,7 +587,7 @@ fun Large_Term_Expression_isFree (ifz:isFree.state) (e:Large.Term.Expression) : 
     | _ => true
   end;
 
-Large.Term.Expression.isFree_ref := Large_Term_Expression_isFree;
+val _ = Large.Term.Expression.setIsFree Large_Term_Expression_isFree;
 
 (* A literal variable name is a constant: it contains no variable occurrence. *)
 fun Variable_Expression_isFree (ifz:isFree.state) (e:Variable.Expression) : bool =
@@ -599,7 +598,7 @@ fun Variable_Expression_isFree (ifz:isFree.state) (e:Variable.Expression) : bool
     | _ => true
   end;
 
-Variable.Expression.isFree_ref := Variable_Expression_isFree;
+val _ = Variable.Expression.setIsFree Variable_Expression_isFree;
 
 
 
@@ -617,12 +616,12 @@ in
 end
 ;
 
-Ctx.isFree_ref := Ctx_isFree;
+val _ = Ctx.setIsFree Ctx_isFree;
 
 fun Ctx_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Ctx.Expre.isFree) ifz es;
 
-Ctx.Expression.isFree_ref := Ctx_Expression_isFree;
+val _ = Ctx.Expression.setIsFree Ctx_Expression_isFree;
 
 (* [WHY] A second, identical definition of Truth_Expression_Expression_isFree stood here and
    shadowed the wired one above (#8095); it was removed. *)
@@ -960,7 +959,7 @@ fun Small_Col_Expression_simSubst
 
 (* [WHY] An earlier stub of Huge_Col_Expression_simSubst (returning SOME ty unconditionally)
    stood here; nothing referenced it before the real definition below shadowed it, so it was
-   removed (2026-11-24).  Dispatch goes through Huge.Col.Expression.simSubst_ref. *)
+   removed (2026-11-24).  Dispatch goes through Huge.Col.Expression.simSubst. *)
 
 (* A theory or context slot can itself be an expression. Retaining a bare
    variable is exact when every substitution names a different concrete
@@ -988,9 +987,10 @@ fun Fm_TyBound_simSubst (ssz:simSubst.state)
 (* [WHY] PLAN_9 step 3 (#8236): which quoted formulas and class terms may be spliced for a code
    variable (06_definitions.ML sets the tests; until then nothing is). A formula may
    contain [[v]] for the code variables v that the first argument admits (Fm_0+, #8239). *)
-val fm_code_splice_ok_ref : ((Variable -> bool) -> Truth.Expression -> bool) ref =
-  ref (fn _ => fn _ => false);
-val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => false);
+val (fm_code_splice_ok : unit -> (Variable -> bool) -> Truth.Expression -> bool, set_fm_code_splice_ok) =
+  PedestalLoading.later "fm_code_splice_ok" (fn _ => fn _ => false);
+val (class_code_splice_ok : unit -> Class.Expression -> bool, set_class_code_splice_ok) =
+  PedestalLoading.later "class_code_splice_ok" (fn _ => false);
 
 (* [WHY] SOUNDNESS (#8206): bound_state has already removed the substitution for a variable bound
    with the same name and sort. If the variable of an active substitution is bound here, the binder
@@ -1003,7 +1003,7 @@ fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
    spliced formula are captured on purpose, but its code variables denote their outer values, so
    the splice is refused where a binder of that name, of any sort, stands around it. *)
 fun fm_code_enters (ssz:simSubst.state) (f:Truth.Expression) : bool =
-  (!fm_code_splice_ok_ref) (fn v => not (bound_here ssz v)) f;
+  (fm_code_splice_ok ()) (fn v => not (bound_here ssz v)) f;
 
 (* The object that replaces the variable v here, if any. *)
 fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
@@ -1043,7 +1043,7 @@ fun coded_simSubst (ssz:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Ex
       | EInject (HLO (VClass_Expression (EVar k))) =>
           (case active_subst ssz' k of
              SOME (EInject (HLO (VClass_Expression c))) =>
-               if code_enters (!class_code_splice_ok_ref) ssz' c then SOME (EInject (HLO (VClass_Expression c))) else NONE
+               if code_enters (class_code_splice_ok ()) ssz' c then SOME (EInject (HLO (VClass_Expression c))) else NONE
            | _ => NONE)
       | EInject (HLO (VTruth_Expression (EInject (HQuote f)))) =>
           Option.map (fn g => EInject (HLO (VTruth_Expression (mk_quote g)))) (Truth.Expression.simSubst ssz' f)
@@ -1092,7 +1092,7 @@ in
            else if bound_here ssz k then NONE
            else
              (case c of
-                EInject (HQuote t) => if (!class_code_splice_ok_ref) t then SOME t else NONE
+                EInject (HQuote t) => if (class_code_splice_ok ()) t then SOME t else NONE
               | EVar k' => if bound_here ssz k' then NONE else SOME (EAnti (EVar k'))
               | _ => NONE)
        | _ => if class_may_occur u then NONE else SOME u)
@@ -1411,7 +1411,7 @@ fun Large_Term_Expression_simSubst
     | EInject (HLT (VClass (EVar v))) =>
         (case active_subst ssz v of
            SOME (EInject (HLO (VClass_Expression c))) =>
-             if code_enters (!class_code_splice_ok_ref) ssz c then SOME (EInject (HLT (VClass c))) else NONE
+             if code_enters (class_code_splice_ok ()) ssz c then SOME (EInject (HLT (VClass c))) else NONE
          | _ => other ())
     | _ => other ()
   end;
@@ -1434,19 +1434,18 @@ fun Variable_Expression_simSubst
     identity function, which made the ForaL/ExisR/ForaR/ExisL rules accept
     only formulae that needed no instantiation.  See TKT-002, TKT-003,
     TKT-005 and TKT-006. **)
-val _ =    Class.Expression.simSubst_ref :=    Class_Expression_simSubst;
-val _ =    Truth.Expression.simSubst_ref :=    Truth_Expression_simSubst;
-val _ = Truth.Expression.Expression.simSubst_ref :=
-          Truth_Expression_Expression_simSubst;
-val _ =        Ctx.Expression.simSubst_ref :=        Ctx_Expression_simSubst;
-val _ =      Theory.Expression.simSubst_ref :=      Theory_Expression_simSubst;
-val _ =       Stmt.Expression.simSubst_ref :=       Stmt_Expression_simSubst;
-val _ =  Large.Obj.Expression.simSubst_ref :=  Large_Obj_Expression_simSubst;
-val _ =  Small.Obj.Expression.simSubst_ref :=  Small_Obj_Expression_simSubst;
-val _ =  Small.Col.Expression.simSubst_ref :=  Small_Col_Expression_simSubst;
-val _ =  Huge.Col.Expression.simSubst_ref  :=  Huge_Col_Expression_simSubst;
-val _ =      Restr.Expression.simSubst_ref :=      Restr_Expression_simSubst;
-val _ = Large.Term.Expression.simSubst_ref := Large_Term_Expression_simSubst;
-val _ =   Variable.Expression.simSubst_ref :=   Variable_Expression_simSubst;
+val _ =    Class.Expression.setSimSubst Class_Expression_simSubst;
+val _ =    Truth.Expression.setSimSubst Truth_Expression_simSubst;
+val _ = Truth.Expression.Expression.setSimSubst Truth_Expression_Expression_simSubst;
+val _ =        Ctx.Expression.setSimSubst Ctx_Expression_simSubst;
+val _ =      Theory.Expression.setSimSubst Theory_Expression_simSubst;
+val _ =       Stmt.Expression.setSimSubst Stmt_Expression_simSubst;
+val _ =  Large.Obj.Expression.setSimSubst Large_Obj_Expression_simSubst;
+val _ =  Small.Obj.Expression.setSimSubst Small_Obj_Expression_simSubst;
+val _ =  Small.Col.Expression.setSimSubst Small_Col_Expression_simSubst;
+val _ =  Huge.Col.Expression.setSimSubst Huge_Col_Expression_simSubst;
+val _ =      Restr.Expression.setSimSubst Restr_Expression_simSubst;
+val _ = Large.Term.Expression.setSimSubst Large_Term_Expression_simSubst;
+val _ =   Variable.Expression.setSimSubst Variable_Expression_simSubst;
 
 

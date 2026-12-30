@@ -666,13 +666,11 @@ TyVariable.Expre.dStr_ref := TyVariable_Expre_dStr;
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
 
-val smalltypeof_ref = ref (fn (va:Small.Obj.Expression) => ((ERROR "smalltypeof: It is too early to call this function!"): Small.Col.Expression));
+(* defined in 03_printers.ML *)
+val (theTypeof : unit -> Large.Obj.Expression -> Huge.Col.Expression, setTypeof) =
+  PedestalLoading.later "typeof" (fn _ => ERROR "typeof: It is too early to call this function!");
 
-fun smalltypeof va = ((!smalltypeof_ref) va);
-
-val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: It is too early to call this function!"): Huge.Col.Expression));
-
-fun typeof va = ((!typeof_ref) va);
+fun typeof va = theTypeof () va;
 
 
 

@@ -1,0 +1,97 @@
+# mktd1a_checker.obt: the proof checker of MKTD1A as a theory file
+
+`python3 tools/check_mktd1a_in_obt.py [DIR]` compiles the checker, writes the definitions, axioms and theorems of the MKTD1A library for it,
+and compares what it prints with the same entries written from the records: under three minutes, after the library is loaded.
+Test: `tests/test_mktd1a_checker.py`. How a checker reads a proof, and why it does so with stacks and numbers: `base_checker.obt.dev.md`.
+
+The checker prints a line for each entry: `definePred`, `defineClass`, `defineMember`, `axiom` and `theorem` with the name and the
+formula, `primitive` with the operator. After the last entry it prints `end`. At the first step that breaks a rule it prints `error: ...` and
+stops.
+
+## What is checked
+
+1,983 of the 1,986 named theorems, from ten axioms: regularity, exponent, equal elements, heredity, the two halves of limitation of size,
+pair set, omega is a set, Tarski's universes, and the definition of omega (why it is an axiom here: next section).
+
+- **Left out**: `thm_code_of_variable_x`, `thm_code_of_no_self_member`, `thm_code_of_no_self_member_is_formula_code`. They speak of the codes of
+  formulas; the checker has no quotation and none of the rules about it. Nor has it theories other than F, contexts in a statement, and
+  sorts of variables other than classes.
+- **Theorems about all formulas** (`thm_forall_at_class`, `thm_class_comprehension_at_class`, `thm_exists_via_epsilon`, `thm_forall_via_epsilon`) are
+  proved for a `letter`, a symbol about which nothing is known, applied to the variables bound around it. Where the library uses such a
+  theorem, its proof is repeated for the formula in question.
+- No unchecked definition of the pedestal (`def_class_conditional`, `axm_meta_conecessitation`) is used: the text has none, and all is accepted.
+
+## What has to be trusted
+
+- this file: the language, the rules, the guard of definitions, `show`;
+- that the program computes what the rules of the file say, as for BASE;
+- `assembled` in the tool, which puts the outputs of the 16 parts together. [WHY] The library is checked in parts, because that takes half
+  the time. One run over the whole text gives the same: the checker accepted it on 2026-12-30, in three minutes.
+
+Not the SML of MKTD1A and not `mktd1a_proof_words.ML`: it only finds the proofs, and the tool compares the statements as text. The axioms are entries
+like any other: the checker prints them, and whoever reads the output decides about them.
+
+## Rules
+
+Natural deduction, where the pedestal has a sequent calculus with Hilbert axioms and names. [WHY] A sequent carries all its hypotheses through every
+step; here a hypothesis is written once. How a proof is translated: `mktd1a_proof_words.ML`.
+
+- **Variables are numbers**: `bound n` the number of binders in between, `param n` a class about which nothing is known. What the user of
+  `allI` or `someE` has to observe is that the parameter is not in the hypotheses that are left, and for `someE` not in the formulas either.
+- **Hypotheses have numbers**, which the checker gives. The same formula assumed twice makes two hypotheses.
+- **`isSet` and `Eq`**: `classI` and `epsI` ask for `isSet`, and what `let`, `atMostOne`, `the` and `if` mean is said with `Eq`. So their definitions, and that of
+  `Subclass`, are text in the checker, read before the entries (`firstDefinitions`). No entry can take their names.
+- **Definitions** are formulas: a predicate and an operator by an equivalence or an equation, `defineMember` by `z in c x1 ... xn <-> p`. There one member of
+  the conjunction p has to be `isSet z`, or c could be Russell's class. The pedestal has no such guard for omega, whose definition says `x is in every inductive class`:
+  that implies that x is a set only if there is such a class. So omega is `primitive` and its definition an `axiom`.
+
+## Text of a proof
+
+Words as in `base_checker.obt.dev.md`. There is one stack, of formulas, classes and proofs, and it is empty after each entry.
+
+| Instruction | Takes | Gives |
+|---|---|---|
+| `n bound`, `n param` | | a variable, a parameter |
+| `in`; `n 'c pred`, `n 'c letter`, `n 'c op` | two classes; n classes | a formula; for `op` a class |
+| `bot`, `top`, `not`, `implies`, `iff`; `n and`, `n or` | formulas | a formula |
+| `all`, `some`, `atMostOne`, `exactlyOne` | a formula below one binder | a formula |
+| `class`, `eps`, `epsClass`, `the` | a formula below one binder | a class |
+| `let`, `subst` | a class, a formula below one binder | a formula |
+| `if` | a formula, two classes | a class |
+| `assume` | a formula p | p from p |
+| `impI`, `notI` | a proof of q, or of `bot`; the hypothesis p | p --> q, not p |
+| `impE`, `notE` | a proof of p --> q, or of not p; a proof of p | q, `bot` |
+| `botE` | a proof of `bot`, a formula p | p |
+| `n allI`; `allE` | a proof of p; a proof of all z. p and a class t | all z. p, with z for `param n`; p at t |
+| `someI` | a proof of p at t, p, t | some z. p |
+| `n someE` | a proof of q, the hypothesis p at `param n`, a proof of some z. p | q |
+| `n andI`; `i andE` | n proofs; a proof of a conjunction | the conjunction; its member i, from 0 |
+| `i orI` | a proof of the member i, the disjunction | the disjunction |
+| `orE` | for each member a proof of q and the hypothesis, then the disjunction | q; if there is no member, one formula stands for the proofs |
+| `iffI`; `iffE1`, `iffE2` | two proofs; one | the equivalence; one direction |
+| `topI`; `excludedMiddle` | nothing; a formula p | `top`; p or not p |
+| `classE`; `classI` | t in {z \| p}; t is a set, p at t, p | p at t; t in {z \| p} |
+| `epsI`, `epsClassI` | some z. z is a set and p; some z. p | eps z. p in {z \| p}; p(\|epsClass z. p / z\|) |
+| `letDef`, `substDef` | a formula below one binder, a class | what `let` or `subst` of them is equivalent to |
+| `atMostOneDef`, `exactlyOneDef`, `theDef`; `ifDef` | the parts | what it is equivalent, or equal, to |
+| `'c cite` | | the theorem, axiom or definition c |
+| `n keep`, `n ref`; `forget` | | as in BASE; forgets all that was kept |
+| `'c theorem`, `'c axiom` | a proof without hypotheses; a formula | the entry c |
+| `'c 's n definePred`, `defineClass`, `defineMember` | the right side, below n binders (`defineMember`: n + 1) | the symbol s and its definition c |
+| `'s primitive` | | the operator s |
+
+A hypothesis is discharged by its own proof, `p from p`.
+
+## Choices
+
+- `sameTm` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices". The other warnings, that a
+  rule and the last one of a function both fit, are expected too: the last rule is the one for errors, and the first one that fits is used.
+- A hypothesis has a `limit`, which is higher than the numbers of its parameters: `isNewFor` then rarely has to look into it.
+- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_checker.obt`.
+
+## Evidence
+
+The library, as above. The test has a proof for each rule, and a text for each condition that has to be refused. Of about 500 random and randomly changed
+proofs, what the checker accepts is looked up in a small model (`tests/mktd1a_model.py`): two sets, four classes, where all rules and definitions
+hold. Four wrong checkers were tried, each without one condition of `allI`, `someE` or `classI`: the model showed a false theorem of each. A comparison with the
+verdicts of the pedestal, as for BASE and MKTD3, is not made, because its proofs have another form. Nothing is proved about the checker in the theory file yet.
