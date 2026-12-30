@@ -1,0 +1,40 @@
+# Plan 17: the constructible sets in theory files, Con(ZFC + CH)
+
+Issue #20. The proof on paper is `docs/explain/papers/zfct/ch_consistent.tex`. This plan proves the same theorem by a shorter way, chosen because
+`program/obt/zfct.obt` has formulas only: no terms for sets, no classes, no functions, and no recursion.
+
+## The way
+
+Three things of the paper are avoided: satisfaction of coded formulas, ordinals with recursion on them, and reflection.
+
+1. **One step.** `Step(u)` has the elements of u, u itself, and the sets {z ∈ u : Φ(z,a,b)} for a, b ∈ u, where Φ is one fixed formula. If b ∉ a, it says z = a ∨ z = b. If b ∈ a, it applies
+   one of eight operations, which b names: difference, product, domain, successor, and four that handle functions and tuples. This replaces Def(u).
+2. **Levels without ordinals** (the method of Scott, Montague and Derrick; short proofs: T. Button, *Level theory*). A set h is a *history* if each x ∈ h is the union of Step(y) for y ∈ h ∩ x. A *level* is the
+   union of Step(y) for y in a history. The levels are well-ordered by ∈. L is the class of the elements of levels.
+3. **Separation in L without reflection.** L is transitive, almost universal and closed under the eight operations. So {s ∈ a : P(s)} ∈ L holds for ∈, and it is kept by not, and, ∃: for ∃ a
+   bound for the witnesses comes from replacement, and the domain of a relation is taken. Each formula gets its instance by putting these lemmas together.
+4. **V = L in L.** "h is a history" is absolute, and the history of a level is in L by point 3.
+5. **Order, from V = L.** The first level and the least (a,b) that give a set order all sets. This gives choice.
+6. **CH, from V = L.** Let x ⊆ ω. The hull N of ω ∪ {x} under ten functions is countable, its collapse is a level, and x is in it. So in the order of point 5 each real
+   has countably many before it. Let S be a set of reals. Map each real to the least element of S that is not yet a value: either this is an injection of all reals into S, or it stops, and then S is countable.
+   No ordinal and no ω₁ is used.
+7. **CH in L.** The proofs of points 5 and 6, with each quantifier restricted to L. A program writes them from the proofs (Lemma 2.1 of the paper, carried out for these proofs), and
+   the type checker checks the result.
+
+## Steps
+
+| Step | Content | State |
+|---|---|---|
+| 0 | `tools/set_proofs.py`: writes a theory file from proofs in steps, and finds the small steps itself. Not trusted: the type checker checks what it writes | |
+| 1 | Pairs, ordered pairs, unions, images, functions | |
+| 2 | Step, histories, levels; L is transitive and almost universal; a limit level, so infinity in L | |
+| 3 | L is closed under the operations; separation in L: ∈, not, and, ∃ | |
+| 4 | V = L in L | |
+| 5 | Recursion on a well-founded relation, one schema for all five uses | |
+| 6 | The order of L; choice from V = L | |
+| 7 | HF, the least limit level, injects into ω | |
+| 8 | Hull, collapse, each real is in a countable level; CH from V = L | |
+| 9 | The program for point 7: CH and choice in L | |
+| 10 | Tarski's axiom in L | |
+
+Neither `choice` nor `tarski` may be used in steps 1 to 9, so that the result starts from ZF.
