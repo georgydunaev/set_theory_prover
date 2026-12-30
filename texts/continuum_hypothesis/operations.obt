@@ -303,9 +303,9 @@ Schema op_succ (i : Set) (z : Set) (q : Set) (r : Set) (h : (IsNum7 i))
 Schema code_is (i : Set) (q : Set) (r : Set)
   : (Ex (x. (IsCode x i q r)))
   := (classical (Ex (x. (Ex (y. (And (isOPair x i y) (isOPair y q r)))))) (assume (Not (Ex (x. (Ex (y. (And (isOPair
-  x i y) (isOPair y q r))))))) (n_1. (open (opair_is q r) (c_1097. h_1098. (open (opair_is i c_1097) (c_1460. h_1461.
-  (mp n_1 (some (x. (Ex (y. (And (isOPair x i y) (isOPair y q r))))) c_1460 (some (x. (And (isOPair c_1460 i x)
-  (isOPair x q r))) c_1097 (both h_1461 h_1098))))))))))) ;
+  x i y) (isOPair y q r))))))) (n_1. (open (opair_is q r) (c_1103. h_1104. (open (opair_is i c_1103) (c_1526. h_1527.
+  (mp n_1 (some (x. (Ex (y. (And (isOPair x i y) (isOPair y q r))))) c_1526 (some (x. (And (isOPair c_1526 i x)
+  (isOPair x q r))) c_1103 (both h_1527 h_1104))))))))))) ;
 Schema code_injective (b : Set) (i : Set) (q : Set) (r : Set) (i' : Set) (q' : Set) (r' : Set) (h : (IsCode b i q r))
   (k : (IsCode b i' q' r'))
   : (And (Eq i i') (And (Eq q q') (Eq r r')))

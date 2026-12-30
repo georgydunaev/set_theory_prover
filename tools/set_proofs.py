@@ -18,7 +18,7 @@ A file has these parts (# begins a comment; what stands before the first part an
 
 Formulas: ∀x y∈a. ∃z. ¬ ∧ ∨ → ↔ ⊥ ∈ ∉ = ≠ ⊆ and NAME(x, y, [z. FORMULA]); names of formulas begin with a capital (or are those of zfct.obt).
 Steps: take x y; assume h; have h: F by HINTS; have h: F { STEPS }; obtain x y h: F by HINTS; sep b h: x∈a. F;
-cases h: F ∨ G by HINTS { STEPS } { STEPS }; contra h; and at the end `by HINTS`.
+cases h: F ∨ G by HINTS { STEPS } { STEPS }, with more blocks for more parts; contra h; and at the end `by HINTS`.
 Hints: a lemma, LEMMA(a,b) for these sets as the first ones, LEMMA[x y. F] with its formulas, NAME of a definition to unfold,
 and `only h k` to use these local facts and no others. `by use LEMMA(a,b) HINTS` cites a lemma, or a
 local fact (∀x y. A → B), that gives the goal as it stands, and
@@ -234,6 +234,17 @@ class Reader:
     def next(self):
         self.i += 1
         return self.t[self.i - 1] if self.i <= len(self.t) else ""
+
+    def after_block(self):
+        """The word after the block { ... } that begins here."""
+        i = self.i
+        depth = 0
+        while i < len(self.t):
+            depth += {"{": 1, "}": -1}.get(self.t[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        return self.t[i] if i < len(self.t) else ""
 
     def want(self, s):
         if self.next() != s:
@@ -1453,10 +1464,32 @@ def definability_text(n):
               f"  have h3: Definable{k}([{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]) by only h2 definable_not{k}[{xs}. ∃{y}. IsConstructible({y}) ∧ ¬ {qx}]\n"
               f"  have e: ∀{xs}. (¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}) ↔ {every} by only\n"
               f"  by only h3 e definable_same{k}[{xs}. ¬ ∃{y}. IsConstructible({y}) ∧ ¬ {qx}][{xs}. {every}]")
+        # a variable of P gets a fixed value
+        five = " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x + [y], g + ["l"]))
+        whole = f"∃{xs} {y}. {five} ∧ {qx}"
+        fixed = f"P({', '.join(x + ['c'])})"
+        after = f"∃{xs}. " + " ∧ ".join(f"OPairIn(s, {a}, {b})" for a, b in zip(x, g)) + f" ∧ {fixed}"
+        value = f"P({', '.join(v + ['c'])})"
+        lemma(f"definable_fix{k}", [f"P/{k + 1}"], ["c"], ["hc: IsConstructible(c)", f"hp: Definable{k + 1}(P)"], f"Definable{k}([{xs}. {fixed}])",
+              f"take a {gs} assume h\n  obtain l n: IsMap(l, a) ∧ ∀s v. OPairIn(s, v, l) ↔ s ∈ a ∧ v = c by only h hc map_constant\n"
+              f"  have h1: IsSeparable([s. {whole}], a) by use hp(a, {', '.join(g + ['l'])}) only h n\n"
+              f"  have e: ∀s∈a. ({whole}) ↔ ({after})\n"
+              f"    {{ take s assume hs obtain {vs} hv: {read} by use has_values{k}(a, s, {', '.join(g)}) only hs h\n"
+              f"      have w: OPairIn(s, c, l) by only n hs\n"
+              f"      have r1: ({whole}) ↔ {value} by use read{k + 1}[P](a, s, {', '.join(g + ['l'] + v + ['c'])}) only w h hv n\n"
+              f"      have r2: ({after}) ↔ {value} by use read{k}[{xs}. {fixed}](a, s, {', '.join(g + v)}) only h hv\n      by prop only r1 r2 }}\n"
+              f"  by only h1 e separable_same[s. {whole}][s. {after}]")
     return "".join(out) + """
 lemma definable_in |- Definable2([x y. x ∈ y])
   take a g f assume h
   by only h separable_in
+
+lemma definable_false |- Definable1([x. ⊥])
+  take a g assume h
+  have h1: IsSeparable([s. s = s], a) by only h separable_true
+  have h2: IsSeparable([s. ¬ s = s], a) by only h h1 separable_not[s. s = s]
+  have e: ∀s∈a. ¬ s = s ↔ ∃x. OPairIn(s, x, g) ∧ ⊥ by only
+  by only h2 e separable_same[s. ¬ s = s][s. ∃x. OPairIn(s, x, g) ∧ ⊥]
 
 lemma definable_eq |- Definable2([x y. x = y])
   take a g f assume h
@@ -1491,6 +1524,8 @@ class Definability:
             if body[0] != ("imp" if o == "all" else "and") or body[1] != ("p", L, (0,)):
                 raise Problem(f"a quantifier is not restricted to L: {Printer().abstraction(f, k)}")
             return self.cite(f"definable_{o}{k}", [lam(body[2], k + 1)], self.prove(k + 1, body[2]))
+        if o == "false":
+            return self.pick(k, [k - 1], FALSE, self.cite("definable_false", []))
         if o in ("in", "eq"):
             return self.pick(k, f[1:], (o, 1, 0), self.cite("definable_" + o, []))
         if o == "p":
@@ -1499,9 +1534,11 @@ class Definability:
             slots = iter(range(n - 1, -1, -1))
             general = (o, f[1], tuple(a if isinstance(a, tuple) else next(slots) for a in f[2]))
             if any(t >= a[1] for a in f[2] if isinstance(a, tuple) for t in loose(a[2])):
-                raise Problem(f"{f[1]} is applied to a formula with a parameter; give it a definition of its own")
+                return self.prove(k, self.w.unfolded(f[1], f[2]))
             if f[1] in self.w.definitions:
                 name = re.sub("_in$", "", f[1]) + "_definable"
+                if name not in self.w.lemmas and self.w.derive:
+                    self.w.derive(name[:-10])
                 if name not in self.w.lemmas:
                     raise Problem(f"write `definable {name[:-10]}` first")
                 given = [a for a in f[2] if isinstance(a, tuple) and a[2] != ("p", L, (0,))]
@@ -1515,8 +1552,29 @@ class Definability:
         raise Problem(f"no rule for {f}")
 
     def pick(self, k, args, general, q):
-        """From the proof q that `general` is definable, for its variables, the same for the variables args out of k."""
+        """From the proof q that `general` is definable, for its variables, the same for the variables args out of k. An argument may
+        also be the name of a set in L."""
         j = len(args)
+        names = [a for a in args if isinstance(a, str)]
+        if names:
+            # the variables first, or one variable that does not occur, and then the names, which are fixed from the last on
+            variables = [a for a in args if not isinstance(a, str)] or [k - 1]
+            n = len(variables) + len(names)
+            real = len(args) - len(names)
+            slots = {i: n - 1 - at for at, i in enumerate([i for i, a in enumerate(args) if not isinstance(a, str)] if real else [None])}
+            slots.update({i: len(names) - 1 - at for at, i in enumerate(i for i, a in enumerate(args) if isinstance(a, str))})
+            order = [slots[i] for i in range(j)]
+            q = self.pick(n, order, general, q)
+            general = inst(general, order[::-1])
+            for x in reversed(names):
+                l = next((h for h, g in self.ctx.items() if g == ("p", L, (x,))), None)
+                if l is None:
+                    raise Problem(f"nothing says that {x} is in L")
+                n -= 1
+                fix = ("at", ("lemma", self.w.lemmas[f"definable_fix{n}"], (("lam", n + 1, general),)), x)
+                q = ("mp", ("mp", fix, ("h", l)), q)
+                general = inst(general, [x])
+            return self.pick(k, variables, general, q)
         places = [k - a for a in args]          # 1..k
         if places == list(range(1, k + 1)):
             return q
@@ -1560,6 +1618,8 @@ STEP_WORDS = ("take", "assume", "have", "obtain", "sep", "cases", "contra", "by"
 class World:
     def __init__(self):
         self.definitions, self.lemmas, self.files = {}, {}, set()
+        self.proofs = {}         # name -> (lemma, proof), for the lemmas proved here, in the order of the text
+        self.derive = None       # a function that writes X_definable when it is missing (tools/proofs_in_l.py)
 
     def unfolder(self, names):
         names = set(names) | {n for n, d in self.definitions.items() if d.always}
@@ -1754,6 +1814,15 @@ class Proof:
         # [WHY] The type checker's work doubles with each step inside a step, so what follows many steps is a lemma of its own.
         return self.own_lemma("rest", goal, ctx, p, 0) if cut else p
 
+    def cases(self, goal, ctx, h, f, q):
+        """The blocks for the parts of the disjunction f, which q proves; the last block has the rest."""
+        self.r.want("{")
+        p1 = self.steps(goal, {**ctx, h: f[1]}, True)
+        if f[2][0] == "or" and self.r.after_block() == "{":
+            return ("cases", q, h, p1, h, self.cases(goal, ctx, h, f[2], ("h", h)))
+        self.r.want("{")
+        return ("cases", q, h, p1, h, self.steps(goal, {**ctx, h: f[2]}, True))
+
     def step(self, goal, ctx, closing):
         r, w = self.r, self.w
         word = r.next()
@@ -1849,13 +1918,10 @@ class Proof:
                 raise Problem("cases needs a disjunction")
             r.want("by")
             q = self.auto(f, ctx, h)
-            r.want("{")
-            p1 = self.steps(goal, {**ctx, h: f[1]}, True)
-            r.want("{")
-            p2 = self.steps(goal, {**ctx, h: f[2]}, True)
+            p = self.cases(goal, ctx, h, f, q)
             if closing:
                 r.want("}")
-            return ("cases", q, h, p1, h, p2)
+            return p
         if word == "contra":
             h = r.name()
             p = self.steps(FALSE, {**ctx, h: ("not", goal)}, closing)
@@ -2011,11 +2077,15 @@ def read_parts(text, path, world, out, only, seconds, log):
                 raise Problem("the name is taken")
             if kind == "lemma" and out is not None and (only is None or name in only):
                 start = time.time()
-                p = Proof(r, world, seconds, log, pending, name, sets, lambda l, q: out.append(printed(l, q))).steps(goal, dict(premises), False)
+
+                def lifted(l, q):
+                    world.proofs[l.name] = l, q
+                    out.append(printed(l, q))
+                p = Proof(r, world, seconds, log, pending, name, sets, lifted).steps(goal, dict(premises), False)
                 if r.peek():
                     raise Problem(f"text after the proof: {r.peek()!r}")
                 log(f"  {name}: {time.time() - start:.1f} s, {len(Printer().term(p))} characters")
-                out.append(printed(lemma, p))
+                lifted(lemma, p)
             world.lemmas[name] = lemma
         except Problem as e:
             log(f"{os.path.basename(path)}: {name}: {e}")
@@ -2058,7 +2128,15 @@ def binder(x, k):
     return "(" + x + "".join(f"({v} : Set)" for v in Printer.POOL[:k]) + " : prop)"
 
 
+def with_fixed_order():
+    """[WHY] The search goes through Python sets, whose order changes from run to run. With a fixed order the same proofs are found
+    each time, and a file changes only when its source or a tool does."""
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        os.execve(sys.executable, [sys.executable] + sys.argv, {**os.environ, "PYTHONHASHSEED": "0"})
+
+
 def main():
+    with_fixed_order()
     args, only, seconds = sys.argv[1:], None, 20
     if args[:1] == ["--seconds"]:
         seconds, args = float(args[1]), args[2:]

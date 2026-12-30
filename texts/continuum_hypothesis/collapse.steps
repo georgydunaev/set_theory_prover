@@ -1,0 +1,516 @@
+# The collapse of a set n: the function f with f(t) = {f(s) : s ∈ t, s ∈ n}. For a set n that is closed under a few functions, f keeps
+# pairs, the operations and the formula Phi of the hierarchy, so the image m of n is a level.
+use recursion.steps
+use order.steps
+use limit.steps
+
+def IsCollapse(f, n, m) := IsFunctional(f) ∧ (∀t∈n. ∃y. OPairIn(t, y, f)) ∧ (∀t y. OPairIn(t, y, f) → t ∈ n ∧ ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)) ∧ ∀y. y ∈ m ↔ ∃t. OPairIn(t, y, f)
+
+lemma collapse_is (n) |- ∃f m. IsCollapse(f, n, m)
+  have wf: IsWellFounded([x y. x ∈ y], n) by in_well_founded
+  have ex: ∀t∈n. ∀f. ∃y. ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)
+    { take t assume ht take f
+      obtain r hr: ∀v. v ∈ r ↔ ∃s. OPairIn(s, v, f) by range_is
+      sep y hy: v∈r. ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)
+      by only hr hy }
+  have un: ∀t f y z. (∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)) ∧ (∀v. v ∈ z ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)) → y = z by eq_ext
+  have loc: ∀t f g y. AgreeBelow([x y. x ∈ y], n, t, f, g) ∧ (∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)) → ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, g) by AgreeBelow
+  obtain f hf: IsRecursive([t f y. ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)], n, f) by use recursion[t f y. ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f)][x y. x ∈ y](n) only wf ex un loc
+  obtain m hm: ∀y. y ∈ m ↔ ∃t. OPairIn(t, y, f) by range_is
+  by only hf hm IsRecursive IsCollapse
+
+# ==== what a closed set contains ====
+
+def TellsApart(n) := ∀a b. a ∈ n ∧ b ∈ n → (∃z. z ∈ a ∧ z ∉ b) → ∃z∈n. z ∈ a ∧ z ∉ b
+def HasPairs(n) := (∃e∈n. isEmpty(e)) ∧ (∀a b p. a ∈ n ∧ b ∈ n ∧ isPair(p, a, b) → p ∈ n) ∧ ∀a b p. p ∈ n ∧ isPair(p, a, b) → a ∈ n ∧ b ∈ n
+def HasValues(n) := (∀z q. z ∈ n ∧ q ∈ n → (∃y. OPairIn(z, y, q)) → ∃y∈n. OPairIn(z, y, q))
+  ∧ ∀z q r. z ∈ n ∧ q ∈ n ∧ r ∈ n → (∃x y. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y) → ∃x∈n. ∃y∈n. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y
+def HasSteps(n) := (∀t∈n. ∃w∈n. IsBirth(w, t)) ∧ (∀t w. t ∈ n ∧ w ∈ n → (∃a b. a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b)) → ∃a∈n. ∃b∈n. a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b))
+  ∧ ∀t w a b. w ∈ n ∧ a ∈ n ∧ b ∈ n ∧ Arises(t, w, a, b) → t ∈ n
+def IsClosed(n) := TellsApart(n) ∧ HasPairs(n) ∧ HasValues(n) ∧ HasSteps(n)
+
+lemma closed_opair (n p a b) c: HasPairs(n); h: isOPair(p, a, b) |- p ∈ n ↔ a ∈ n ∧ b ∈ n
+  by HasPairs isOPair
+
+# ==== the collapse is an isomorphism ====
+
+# f is an isomorphism of n with the transitive set m
+def IsIso(f, n, m) := (∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z) ∧ (∀x y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) → x = y) ∧ (∀x∈n. ∃y∈m. OPairIn(x, y, f)) ∧ (∀y∈m. ∃x∈n. OPairIn(x, y, f))
+  ∧ (∀x y. OPairIn(x, y, f) → x ∈ n ∧ y ∈ m) ∧ (∀x y x' y'. OPairIn(x, x', f) ∧ OPairIn(y, y', f) → (x ∈ y ↔ x' ∈ y')) ∧ ∀x y. y ∈ m ∧ x ∈ y → x ∈ m
+
+lemma collapse_iso (f n m) hf: IsCollapse(f, n, m); c: TellsApart(n) |- IsIso(f, n, m)
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only hf IsCollapse IsFunctional
+  have val: ∀t y. OPairIn(t, y, f) → t ∈ n ∧ ∀v. v ∈ y ↔ ∃s∈n. s ∈ t ∧ OPairIn(s, v, f) by only hf IsCollapse
+  have tot: ∀t∈n. ∃y. OPairIn(t, y, f) by only hf IsCollapse
+  have hm: ∀y. y ∈ m ↔ ∃t. OPairIn(t, y, f) by only hf IsCollapse
+  have inj: ∀x y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) → x = y
+    { contra no
+      obtain x0 h0: ∃y z. OPairIn(x0, z, f) ∧ OPairIn(y, z, f) ∧ x0 ≠ y by only no
+      have n0: x0 ∈ n by only h0 val
+      obtain x hx: x ∈ n ∧ (∃y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) ∧ x ≠ y) ∧ ∀v∈x. v ∈ n → ¬ ∃y z. OPairIn(v, z, f) ∧ OPairIn(y, z, f) ∧ v ≠ y by only h0 n0 minimal[x. ∃y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) ∧ x ≠ y]
+      obtain y z hy: OPairIn(x, z, f) ∧ OPairIn(y, z, f) ∧ x ≠ y by only hx
+      have ny: y ∈ n by only hy val
+      have k1: ∀s∈n. s ∈ x → s ∈ y
+        { take s assume hs hsx
+          obtain v hv: OPairIn(s, v, f) by only hs tot
+          have q: v ∈ z by only hv hs hsx hy val
+          obtain t ht: t ∈ n ∧ t ∈ y ∧ OPairIn(t, v, f) by only q hy val
+          have e: s = t by only hx hs hsx hv ht
+          by only e ht }
+      have k2: ∀s∈n. s ∈ y → s ∈ x
+        { take s assume hs hsy
+          obtain v hv: OPairIn(s, v, f) by only hs tot
+          have q: v ∈ z by only hv hs hsy hy val
+          obtain t ht: t ∈ n ∧ t ∈ x ∧ OPairIn(t, v, f) by only q hy val
+          have e: t = s by only hx hv ht
+          by only e ht }
+      have k3: ∀s. s ∈ x ↔ s ∈ y by only k1 k2 c hx ny TellsApart
+      by only k3 hy eq_ext(x, y) }
+  have mem: ∀x y x' y'. OPairIn(x, x', f) ∧ OPairIn(y, y', f) → (x ∈ y ↔ x' ∈ y') by only val inj
+  have tr: ∀x y. y ∈ m ∧ x ∈ y → x ∈ m by only hm val
+  have t1: ∀x∈n. ∃y∈m. OPairIn(x, y, f) by only tot hm
+  have t2: ∀y∈m. ∃x∈n. OPairIn(x, y, f) by only hm val
+  have t3: ∀x y. OPairIn(x, y, f) → x ∈ n ∧ y ∈ m by only hm val
+  by only fn inj t1 t2 t3 mem tr IsIso
+
+lemma empty_kept (f n m e e') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); h: OPairIn(e, e', f) |- isEmpty(e) ↔ isEmpty(e')
+  have k1: isEmpty(e) → isEmpty(e') by only i h IsIso isEmpty
+  have k2: isEmpty(e') → isEmpty(e)
+    { assume he
+      obtain o ho: o ∈ n ∧ isEmpty(o) by only c HasPairs
+      contra no
+      have q: ∃z∈n. z ∈ e ∧ z ∉ o by only no ho i h a IsIso TellsApart isEmpty
+      by only q he i h IsIso isEmpty }
+  by only k1 k2
+
+lemma pair_goes (f n m p a b p' a' b') i: IsIso(f, n, m); hp: OPairIn(p, p', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f); h: isPair(p, a, b) |- isPair(p', a', b')
+  have k1: a' ∈ p' ∧ b' ∈ p' by only i hp ha hb h IsIso isPair
+  have k2: ∀z. z ∈ p' → z = a' ∨ z = b'
+    { take z assume hz
+      obtain s hs: OPairIn(s, z, f) ∧ s ∈ p by only hz hp i IsIso
+      have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only i IsIso
+      have c: s = a ∨ s = b by only hs h isPair
+      by only c hs ha hb fn }
+  by only k1 k2 isPair
+
+lemma pair_kept (f n m p a b p' a' b') i: IsIso(f, n, m); c: HasPairs(n); hp: OPairIn(p, p', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f) |- isPair(p, a, b) ↔ isPair(p', a', b')
+  have k1: isPair(p, a, b) → isPair(p', a', b') by only i hp ha hb pair_goes
+  have k2: isPair(p', a', b') → isPair(p, a, b)
+    { assume h
+      obtain q hq: isPair(q, a, b) by pair_is
+      have qn: q ∈ n by only c hq ha hb i IsIso HasPairs
+      obtain q' h': OPairIn(q, q', f) by only qn i IsIso
+      have k: isPair(q', a', b') by only i h' ha hb hq pair_goes
+      have e: q' = p' by only k h pair_same
+      have e2: q = p by only e h' hp i IsIso
+      by only e2 hq }
+  by only k1 k2
+
+lemma opair_goes (f n m p a b p' a' b') i: IsIso(f, n, m); c: HasPairs(n); hp: OPairIn(p, p', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f); h: isOPair(p, a, b) |- isOPair(p', a', b')
+  obtain s t h1: isPair(s, a, a) ∧ isPair(t, a, b) ∧ isPair(p, s, t) by only h isOPair
+  have hn: s ∈ n ∧ t ∈ n by only c h1 hp i IsIso HasPairs
+  obtain s' hs: OPairIn(s, s', f) by only hn i IsIso
+  obtain t' ht: OPairIn(t, t', f) by only hn i IsIso
+  have k: isPair(s', a', a') ∧ isPair(t', a', b') ∧ isPair(p', s', t') by only i h1 hs ht ha hb hp pair_goes
+  by only k isOPair
+
+lemma opair_kept (f n m p a b p' a' b') i: IsIso(f, n, m); c: HasPairs(n); hp: OPairIn(p, p', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f) |- isOPair(p, a, b) ↔ isOPair(p', a', b')
+  have k1: isOPair(p, a, b) → isOPair(p', a', b') by only i c hp ha hb opair_goes
+  have k2: isOPair(p', a', b') → isOPair(p, a, b)
+    { assume h
+      obtain q hq: isOPair(q, a, b) by opair_is
+      have an: a ∈ n ∧ b ∈ n by only ha hb i IsIso
+      have qn: q ∈ n by only c hq an closed_opair
+      obtain q' h': OPairIn(q, q', f) by only qn i IsIso
+      have k: isOPair(q', a', b') by only i c h' ha hb hq opair_goes
+      have e: q' = p' by only k h opair_same
+      have e2: q = p by only e h' hp i IsIso
+      by only e2 hq }
+  by only k1 k2
+
+# the parts of a pair in m are in m
+lemma parts_in_image (f n m p a b) i: IsIso(f, n, m); hp: p ∈ m; h: isOPair(p, a, b) |- a ∈ m ∧ b ∈ m
+  obtain s t h1: isPair(s, a, a) ∧ isPair(t, a, b) ∧ isPair(p, s, t) by only h isOPair
+  have k: t ∈ m by only h1 hp i isPair IsIso
+  by only k h1 i isPair IsIso
+
+lemma in_kept (f n m g a b g' a' b') i: IsIso(f, n, m); c: HasPairs(n); hg: OPairIn(g, g', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f) |- OPairIn(a, b, g) ↔ OPairIn(a', b', g')
+  have k1: OPairIn(a, b, g) → OPairIn(a', b', g')
+    { assume h
+      obtain p hp: p ∈ g ∧ isOPair(p, a, b) by only h OPairIn
+      have an: a ∈ n ∧ b ∈ n by only ha hb i IsIso
+      have pn: p ∈ n by only c hp an closed_opair
+      obtain p' h': OPairIn(p, p', f) by only pn i IsIso
+      have k: isOPair(p', a', b') by only i c h' ha hb hp opair_goes
+      have k2: p' ∈ g' by only i h' hg hp IsIso
+      by only k k2 OPairIn }
+  have k2: OPairIn(a', b', g') → OPairIn(a, b, g)
+    { assume h
+      obtain p' hp: p' ∈ g' ∧ isOPair(p', a', b') by only h OPairIn
+      have pm: p' ∈ m by only i hg hp IsIso
+      obtain p h': OPairIn(p, p', f) by only pm i IsIso
+      have k: isOPair(p, a, b) by only i c h' ha hb hp opair_kept
+      have k2: p ∈ g by only i h' hg hp IsIso
+      by only k k2 OPairIn }
+  by only k1 k2
+
+# the parts of the pairs in an element of m are in m
+lemma value_in_image (f n m g a b) i: IsIso(f, n, m); hg: g ∈ m; h: OPairIn(a, b, g) |- a ∈ m ∧ b ∈ m
+  obtain p hp: p ∈ g ∧ isOPair(p, a, b) by only h OPairIn
+  have k: p ∈ m by only hg hp i IsIso
+  by only i k hp parts_in_image
+
+# ==== the numbers and the operations ====
+
+lemma num_kept (N/1 M/1; f n m x x') i: IsIso(f, n, m); c: HasPairs(n); hx: OPairIn(x, x', f); hn: ∀j j'. OPairIn(j, j', f) → (N(j) ↔ N(j')); d: ∀x. M(x) ↔ ∃j. N(j) ∧ isPair(x, j, j) |- M(x) ↔ M(x')
+  have k1: M(x) → M(x')
+    { assume h
+      obtain j hj: N(j) ∧ isPair(x, j, j) by only h d
+      have jn: j ∈ n by only c hx hj i IsIso HasPairs
+      obtain j' h': OPairIn(j, j', f) by only jn i IsIso
+      have k: isPair(x', j', j') by only i hx h' hj pair_goes
+      by only k hn h' hj d }
+  have k2: M(x') → M(x)
+    { assume h
+      obtain j' hj: N(j') ∧ isPair(x', j', j') by only h d
+      have jm: j' ∈ m by only hx hj i IsIso isPair
+      obtain j h': OPairIn(j, j', f) by only jm i IsIso
+      have k: isPair(x, j, j) by only i c hx h' hj pair_kept
+      by only k hn h' hj d }
+  by only k1 k2
+
+lemma num0_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum0(x) ↔ IsNum0(x')
+  by empty_kept IsNum0
+
+lemma num1_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum1(x) ↔ IsNum1(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum0(j) ↔ IsNum0(j')) by only i a c num0_kept
+  have d: ∀x. IsNum1(x) ↔ ∃j. IsNum0(j) ∧ isPair(x, j, j) by only IsNum1
+  by use num_kept[IsNum0][IsNum1](f, n, m, x, x') only i c hx hn d
+
+lemma num2_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum2(x) ↔ IsNum2(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum1(j) ↔ IsNum1(j')) by only i a c num1_kept
+  have d: ∀x. IsNum2(x) ↔ ∃j. IsNum1(j) ∧ isPair(x, j, j) by only IsNum2
+  by use num_kept[IsNum1][IsNum2](f, n, m, x, x') only i c hx hn d
+
+lemma num3_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum3(x) ↔ IsNum3(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum2(j) ↔ IsNum2(j')) by only i a c num2_kept
+  have d: ∀x. IsNum3(x) ↔ ∃j. IsNum2(j) ∧ isPair(x, j, j) by only IsNum3
+  by use num_kept[IsNum2][IsNum3](f, n, m, x, x') only i c hx hn d
+
+lemma num4_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum4(x) ↔ IsNum4(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum3(j) ↔ IsNum3(j')) by only i a c num3_kept
+  have d: ∀x. IsNum4(x) ↔ ∃j. IsNum3(j) ∧ isPair(x, j, j) by only IsNum4
+  by use num_kept[IsNum3][IsNum4](f, n, m, x, x') only i c hx hn d
+
+lemma num5_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum5(x) ↔ IsNum5(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum4(j) ↔ IsNum4(j')) by only i a c num4_kept
+  have d: ∀x. IsNum5(x) ↔ ∃j. IsNum4(j) ∧ isPair(x, j, j) by only IsNum5
+  by use num_kept[IsNum4][IsNum5](f, n, m, x, x') only i c hx hn d
+
+lemma num6_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum6(x) ↔ IsNum6(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum5(j) ↔ IsNum5(j')) by only i a c num5_kept
+  have d: ∀x. IsNum6(x) ↔ ∃j. IsNum5(j) ∧ isPair(x, j, j) by only IsNum6
+  by use num_kept[IsNum5][IsNum6](f, n, m, x, x') only i c hx hn d
+
+lemma num7_kept (f n m x x') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); hx: OPairIn(x, x', f) |- IsNum7(x) ↔ IsNum7(x')
+  have hn: ∀j j'. OPairIn(j, j', f) → (IsNum6(j) ↔ IsNum6(j')) by only i a c num6_kept
+  have d: ∀x. IsNum7(x) ↔ ∃j. IsNum6(j) ∧ isPair(x, j, j) by only IsNum7
+  by use num_kept[IsNum6][IsNum7](f, n, m, x, x') only i c hx hn d
+
+lemma op_goes (f n m z q r z' q' r') i: IsIso(f, n, m); c: HasPairs(n); v: HasValues(n); hz: OPairIn(z, z', f); hq: OPairIn(q, q', f); hr: OPairIn(r, r', f) |- (OpMinus(z, q, r) → OpMinus(z', q', r')) ∧ (OpProduct(z, q, r) → OpProduct(z', q', r'))
+    ∧ (OpMember(z, q, r) → OpMember(z', q', r')) ∧ (OpDomain(z, q, r) → OpDomain(z', q', r')) ∧ (OpLift(z, q, r) → OpLift(z', q', r')) ∧ (OpLast(z, q, r) → OpLast(z', q', r')) ∧ (OpSame(z, q, r) → OpSame(z', q', r')) ∧ (OpSucc(z, q, r) → OpSucc(z', q', r'))
+  have mem: ∀x y x' y'. OPairIn(x, x', f) ∧ OPairIn(y, y', f) → (x ∈ y ↔ x' ∈ y') by only i IsIso
+  have to: ∀x. x ∈ n → ∃y. OPairIn(x, y, f) by only i IsIso
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only i IsIso
+  have dom: z ∈ n ∧ q ∈ n ∧ r ∈ n by only i hz hq hr IsIso
+  have parts: ∀p a b. p ∈ n ∧ isOPair(p, a, b) → a ∈ n ∧ b ∈ n by only c closed_opair
+  have op: ∀p a b p' a' b'. OPairIn(p, p', f) ∧ OPairIn(a, a', f) ∧ OPairIn(b, b', f) ∧ isOPair(p, a, b) → isOPair(p', a', b') by only i c opair_goes
+  have in': ∀g a b g' a' b'. OPairIn(g, g', f) ∧ OPairIn(a, a', f) ∧ OPairIn(b, b', f) ∧ OPairIn(a, b, g) → OPairIn(a', b', g') by only i c in_kept
+  have k0: OpMinus(z, q, r) → OpMinus(z', q', r') by only mem hz hq hr OpMinus
+  have k1: OpProduct(z, q, r) → OpProduct(z', q', r') by only mem to dom parts op hz hq hr OpProduct
+  have k2: OpMember(z, q, r) → OpMember(z', q', r')
+    { assume h
+      obtain x y h1: x ∈ n ∧ y ∈ n ∧ OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y by only h v dom OpMember HasValues
+      obtain x' hx: OPairIn(x, x', f) by only h1 to
+      obtain y' hy: OPairIn(y, y', f) by only h1 to
+      have r1: OPairIn(z', x', q') by only in' hz hx hq h1
+      have r2: OPairIn(z', y', r') by only in' hz hy hr h1
+      have r3: x' ∈ y' by only mem hx hy h1
+      by only r1 r2 r3 OpMember }
+  have k3: OpDomain(z, q, r) → OpDomain(z', q', r') by only v to dom in' hz hq OpDomain HasValues
+  have k4: OpLift(z, q, r) → OpLift(z', q', r')
+    { assume h
+      obtain t w s y h1: isOPair(z, t, w) ∧ isOPair(t, s, y) ∧ OPairIn(s, w, q) ∧ y ∈ r by only h OpLift
+      have h2: t ∈ n ∧ w ∈ n by only h1 dom parts
+      have h3: s ∈ n ∧ y ∈ n by only h1 h2 parts
+      obtain t' ht: OPairIn(t, t', f) by only h2 to
+      obtain w' hw: OPairIn(w, w', f) by only h2 to
+      obtain s' hs: OPairIn(s, s', f) by only h3 to
+      obtain y' hy: OPairIn(y, y', f) by only h3 to
+      have r1: isOPair(z', t', w') by only op hz ht hw h1
+      have r2: isOPair(t', s', y') by only op ht hs hy h1
+      have r3: OPairIn(s', w', q') by only in' hs hw hq h1
+      have r4: y' ∈ r' by only mem hy hr h1
+      by only r1 r2 r3 r4 OpLift }
+  have k5: OpLast(z, q, r) → OpLast(z', q', r')
+    { assume h
+      obtain t s y h1: isOPair(z, t, y) ∧ isOPair(t, s, y) ∧ s ∈ q ∧ y ∈ r by only h OpLast
+      have h2: t ∈ n ∧ y ∈ n by only h1 dom parts
+      have h3: s ∈ n by only h1 h2 parts
+      obtain t' ht: OPairIn(t, t', f) by only h2 to
+      obtain s' hs: OPairIn(s, s', f) by only h3 to
+      obtain y' hy: OPairIn(y, y', f) by only h2 to
+      have r1: isOPair(z', t', y') by only op hz ht hy h1
+      have r2: isOPair(t', s', y') by only op ht hs hy h1
+      have r3: s' ∈ q' by only mem hs hq h1
+      have r4: y' ∈ r' by only mem hy hr h1
+      by only r1 r2 r3 r4 OpLast }
+  have k6: OpSame(z, q, r) → OpSame(z', q', r') by only mem to dom parts op hz hq OpSame
+  have k7: OpSucc(z, q, r) → OpSucc(z', q', r') by only mem fn hz hq OpSucc
+  by only k0 k1 k2 k3 k4 k5 k6 k7
+
+lemma op_comes (f n m z q r z' q' r') i: IsIso(f, n, m); c: HasPairs(n); hz: OPairIn(z, z', f); hq: OPairIn(q, q', f); hr: OPairIn(r, r', f) |- (OpMinus(z', q', r') → OpMinus(z, q, r)) ∧ (OpProduct(z', q', r') → OpProduct(z, q, r))
+    ∧ (OpMember(z', q', r') → OpMember(z, q, r)) ∧ (OpDomain(z', q', r') → OpDomain(z, q, r)) ∧ (OpLift(z', q', r') → OpLift(z, q, r)) ∧ (OpLast(z', q', r') → OpLast(z, q, r)) ∧ (OpSame(z', q', r') → OpSame(z, q, r)) ∧ (OpSucc(z', q', r') → OpSucc(z, q, r))
+  have mem: ∀x y x' y'. OPairIn(x, x', f) ∧ OPairIn(y, y', f) → (x ∈ y ↔ x' ∈ y') by only i IsIso
+  have from: ∀y. y ∈ m → ∃x. OPairIn(x, y, f) by only i IsIso
+  have inj: ∀x y z. OPairIn(x, z, f) ∧ OPairIn(y, z, f) → x = y by only i IsIso
+  have dom: z' ∈ m ∧ q' ∈ m ∧ r' ∈ m by only i hz hq hr IsIso
+  have parts: ∀p a b. p ∈ m ∧ isOPair(p, a, b) → a ∈ m ∧ b ∈ m by only i parts_in_image
+  have parts2: ∀p a b. p ∈ m ∧ OPairIn(a, b, p) → a ∈ m ∧ b ∈ m by only i value_in_image
+  have op: ∀p a b p' a' b'. OPairIn(p, p', f) ∧ OPairIn(a, a', f) ∧ OPairIn(b, b', f) ∧ isOPair(p', a', b') → isOPair(p, a, b) by only i c opair_kept
+  have in': ∀g a b g' a' b'. OPairIn(g, g', f) ∧ OPairIn(a, a', f) ∧ OPairIn(b, b', f) ∧ OPairIn(a', b', g') → OPairIn(a, b, g) by only i c in_kept
+  have k0: OpMinus(z', q', r') → OpMinus(z, q, r) by only mem hz hq hr OpMinus
+  have k1: OpProduct(z', q', r') → OpProduct(z, q, r) by only mem from dom parts op hz hq hr OpProduct
+  have k2: OpMember(z', q', r') → OpMember(z, q, r)
+    { assume h
+      obtain x' y' h1: OPairIn(z', x', q') ∧ OPairIn(z', y', r') ∧ x' ∈ y' by only h OpMember
+      obtain x hx: OPairIn(x, x', f) by only h1 dom parts2 from
+      obtain y hy: OPairIn(y, y', f) by only h1 dom parts2 from
+      have r1: OPairIn(z, x, q) by only in' hz hx hq h1
+      have r2: OPairIn(z, y, r) by only in' hz hy hr h1
+      have r3: x ∈ y by only mem hx hy h1
+      by only r1 r2 r3 OpMember }
+  have k3: OpDomain(z', q', r') → OpDomain(z, q, r) by only from dom parts2 in' hz hq OpDomain
+  have k4: OpLift(z', q', r') → OpLift(z, q, r)
+    { assume h
+      obtain t' w' s' y' h1: isOPair(z', t', w') ∧ isOPair(t', s', y') ∧ OPairIn(s', w', q') ∧ y' ∈ r' by only h OpLift
+      have h2: t' ∈ m ∧ w' ∈ m by only h1 dom parts
+      have h3: s' ∈ m ∧ y' ∈ m by only h1 h2 parts
+      obtain t ht: OPairIn(t, t', f) by only h2 from
+      obtain w hw: OPairIn(w, w', f) by only h2 from
+      obtain s hs: OPairIn(s, s', f) by only h3 from
+      obtain y hy: OPairIn(y, y', f) by only h3 from
+      have r1: isOPair(z, t, w) by only op hz ht hw h1
+      have r2: isOPair(t, s, y) by only op ht hs hy h1
+      have r3: OPairIn(s, w, q) by only in' hs hw hq h1
+      have r4: y ∈ r by only mem hy hr h1
+      by only r1 r2 r3 r4 OpLift }
+  have k5: OpLast(z', q', r') → OpLast(z, q, r)
+    { assume h
+      obtain t' s' y' h1: isOPair(z', t', y') ∧ isOPair(t', s', y') ∧ s' ∈ q' ∧ y' ∈ r' by only h OpLast
+      have h2: t' ∈ m ∧ y' ∈ m by only h1 dom parts
+      have h3: s' ∈ m by only h1 h2 parts
+      obtain t ht: OPairIn(t, t', f) by only h2 from
+      obtain s hs: OPairIn(s, s', f) by only h3 from
+      obtain y hy: OPairIn(y, y', f) by only h2 from
+      have r1: isOPair(z, t, y) by only op hz ht hy h1
+      have r2: isOPair(t, s, y) by only op ht hs hy h1
+      have r3: s ∈ q by only mem hs hq h1
+      have r4: y ∈ r by only mem hy hr h1
+      by only r1 r2 r3 r4 OpLast }
+  have k6: OpSame(z', q', r') → OpSame(z, q, r) by only mem from dom parts op hz hq OpSame
+  have k7: OpSucc(z', q', r') → OpSucc(z, q, r) by only mem inj hz hq OpSucc
+  by only k0 k1 k2 k3 k4 k5 k6 k7
+
+lemma op_kept (f n m j z q r j' z' q' r') i: IsIso(f, n, m); a: TellsApart(n); c: HasPairs(n); v: HasValues(n); hj: OPairIn(j, j', f); hz: OPairIn(z, z', f); hq: OPairIn(q, q', f); hr: OPairIn(r, r', f) |- Op(j, z, q, r) ↔ Op(j', z', q', r')
+  have g: (OpMinus(z, q, r) → OpMinus(z', q', r')) ∧ (OpProduct(z, q, r) → OpProduct(z', q', r'))
+    ∧ (OpMember(z, q, r) → OpMember(z', q', r')) ∧ (OpDomain(z, q, r) → OpDomain(z', q', r')) ∧ (OpLift(z, q, r) → OpLift(z', q', r')) ∧ (OpLast(z, q, r) → OpLast(z', q', r')) ∧ (OpSame(z, q, r) → OpSame(z', q', r')) ∧ (OpSucc(z, q, r) → OpSucc(z', q', r')) by only i c v hz hq hr op_goes
+  have b: (OpMinus(z', q', r') → OpMinus(z, q, r)) ∧ (OpProduct(z', q', r') → OpProduct(z, q, r))
+    ∧ (OpMember(z', q', r') → OpMember(z, q, r)) ∧ (OpDomain(z', q', r') → OpDomain(z, q, r)) ∧ (OpLift(z', q', r') → OpLift(z, q, r)) ∧ (OpLast(z', q', r') → OpLast(z, q, r)) ∧ (OpSame(z', q', r') → OpSame(z, q, r)) ∧ (OpSucc(z', q', r') → OpSucc(z, q, r)) by only i c hz hq hr op_comes
+  have n0: IsNum0(j) ↔ IsNum0(j') by only i a c hj num0_kept
+  have n1: IsNum1(j) ↔ IsNum1(j') by only i a c hj num1_kept
+  have n2: IsNum2(j) ↔ IsNum2(j') by only i a c hj num2_kept
+  have n3: IsNum3(j) ↔ IsNum3(j') by only i a c hj num3_kept
+  have n4: IsNum4(j) ↔ IsNum4(j') by only i a c hj num4_kept
+  have n5: IsNum5(j) ↔ IsNum5(j') by only i a c hj num5_kept
+  have n6: IsNum6(j) ↔ IsNum6(j') by only i a c hj num6_kept
+  have n7: IsNum7(j) ↔ IsNum7(j') by only i a c hj num7_kept
+  have o0: (IsNum0(j) ∧ OpMinus(z, q, r)) ↔ (IsNum0(j') ∧ OpMinus(z', q', r')) by prop only g b n0
+  have o1: (IsNum1(j) ∧ OpProduct(z, q, r)) ↔ (IsNum1(j') ∧ OpProduct(z', q', r')) by prop only g b n1
+  have o2: (IsNum2(j) ∧ OpMember(z, q, r)) ↔ (IsNum2(j') ∧ OpMember(z', q', r')) by prop only g b n2
+  have o3: (IsNum3(j) ∧ OpDomain(z, q, r)) ↔ (IsNum3(j') ∧ OpDomain(z', q', r')) by prop only g b n3
+  have o4: (IsNum4(j) ∧ OpLift(z, q, r)) ↔ (IsNum4(j') ∧ OpLift(z', q', r')) by prop only g b n4
+  have o5: (IsNum5(j) ∧ OpLast(z, q, r)) ↔ (IsNum5(j') ∧ OpLast(z', q', r')) by prop only g b n5
+  have o6: (IsNum6(j) ∧ OpSame(z, q, r)) ↔ (IsNum6(j') ∧ OpSame(z', q', r')) by prop only g b n6
+  have o7: (IsNum7(j) ∧ OpSucc(z, q, r)) ↔ (IsNum7(j') ∧ OpSucc(z', q', r')) by prop only g b n7
+  have k1: Op(j, z, q, r) → Op(j', z', q', r')
+    { assume h
+      cases w: (IsNum0(j) ∧ OpMinus(z, q, r)) ∨ (IsNum1(j) ∧ OpProduct(z, q, r)) ∨ (IsNum2(j) ∧ OpMember(z, q, r)) ∨ (IsNum3(j) ∧ OpDomain(z, q, r)) ∨ (IsNum4(j) ∧ OpLift(z, q, r)) ∨ (IsNum5(j) ∧ OpLast(z, q, r)) ∨ (IsNum6(j) ∧ OpSame(z, q, r)) ∨ (IsNum7(j) ∧ OpSucc(z, q, r)) by only h Op
+        { have e: IsNum0(j') ∧ OpMinus(z', q', r') by prop only w o0 by only e Op }
+        { have e: IsNum1(j') ∧ OpProduct(z', q', r') by prop only w o1 by only e Op }
+        { have e: IsNum2(j') ∧ OpMember(z', q', r') by prop only w o2 by only e Op }
+        { have e: IsNum3(j') ∧ OpDomain(z', q', r') by prop only w o3 by only e Op }
+        { have e: IsNum4(j') ∧ OpLift(z', q', r') by prop only w o4 by only e Op }
+        { have e: IsNum5(j') ∧ OpLast(z', q', r') by prop only w o5 by only e Op }
+        { have e: IsNum6(j') ∧ OpSame(z', q', r') by prop only w o6 by only e Op }
+        { have e: IsNum7(j') ∧ OpSucc(z', q', r') by prop only w o7 by only e Op }
+    }
+  have k2: Op(j', z', q', r') → Op(j, z, q, r)
+    { assume h
+      cases w: (IsNum0(j') ∧ OpMinus(z', q', r')) ∨ (IsNum1(j') ∧ OpProduct(z', q', r')) ∨ (IsNum2(j') ∧ OpMember(z', q', r')) ∨ (IsNum3(j') ∧ OpDomain(z', q', r')) ∨ (IsNum4(j') ∧ OpLift(z', q', r')) ∨ (IsNum5(j') ∧ OpLast(z', q', r')) ∨ (IsNum6(j') ∧ OpSame(z', q', r')) ∨ (IsNum7(j') ∧ OpSucc(z', q', r')) by only h Op
+        { have e: IsNum0(j) ∧ OpMinus(z, q, r) by prop only w o0 by only e Op }
+        { have e: IsNum1(j) ∧ OpProduct(z, q, r) by prop only w o1 by only e Op }
+        { have e: IsNum2(j) ∧ OpMember(z, q, r) by prop only w o2 by only e Op }
+        { have e: IsNum3(j) ∧ OpDomain(z, q, r) by prop only w o3 by only e Op }
+        { have e: IsNum4(j) ∧ OpLift(z, q, r) by prop only w o4 by only e Op }
+        { have e: IsNum5(j) ∧ OpLast(z, q, r) by prop only w o5 by only e Op }
+        { have e: IsNum6(j) ∧ OpSame(z, q, r) by prop only w o6 by only e Op }
+        { have e: IsNum7(j) ∧ OpSucc(z, q, r) by prop only w o7 by only e Op }
+    }
+  by only k1 k2
+
+lemma phi_kept (f n m z a b z' a' b') i: IsIso(f, n, m); t: TellsApart(n); c: HasPairs(n); v: HasValues(n); hz: OPairIn(z, z', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f) |- Phi(z, a, b) ↔ Phi(z', a', b')
+  have mem: b ∈ a ↔ b' ∈ a' by only i ha hb IsIso
+  have e1: z = a ↔ z' = a' by only i hz ha IsIso
+  have e2: z = b ↔ z' = b' by only i hz hb IsIso
+  have dom: b ∈ n ∧ b' ∈ m by only i hb IsIso
+  have k1: (∃j q r. IsCode(b, j, q, r) ∧ Op(j, z, q, r)) → ∃j q r. IsCode(b', j, q, r) ∧ Op(j, z', q, r)
+    { assume h
+      obtain j q r h1: IsCode(b, j, q, r) ∧ Op(j, z, q, r) by only h
+      obtain s h2: isOPair(b, j, s) ∧ isOPair(s, q, r) by only h1 IsCode
+      have h3: j ∈ n ∧ s ∈ n by only h2 dom c closed_opair
+      have h4: q ∈ n ∧ r ∈ n by only h2 h3 c closed_opair
+      obtain j' hj: OPairIn(j, j', f) by only h3 i IsIso
+      obtain s' hs: OPairIn(s, s', f) by only h3 i IsIso
+      obtain q' hq: OPairIn(q, q', f) by only h4 i IsIso
+      obtain r' hr: OPairIn(r, r', f) by only h4 i IsIso
+      have r1: isOPair(b', j', s') by only i c hb hj hs h2 opair_goes
+      have r2: isOPair(s', q', r') by only i c hs hq hr h2 opair_goes
+      have r3: Op(j', z', q', r') by only i t c v hj hz hq hr h1 op_kept
+      by only r1 r2 r3 IsCode }
+  have k2: (∃j q r. IsCode(b', j, q, r) ∧ Op(j, z', q, r)) → ∃j q r. IsCode(b, j, q, r) ∧ Op(j, z, q, r)
+    { assume h
+      obtain j' q' r' h1: IsCode(b', j', q', r') ∧ Op(j', z', q', r') by only h
+      obtain s' h2: isOPair(b', j', s') ∧ isOPair(s', q', r') by only h1 IsCode
+      have h3: j' ∈ m ∧ s' ∈ m by only h2 dom i parts_in_image
+      have h4: q' ∈ m ∧ r' ∈ m by only h2 h3 i parts_in_image
+      obtain j hj: OPairIn(j, j', f) by only h3 i IsIso
+      obtain s hs: OPairIn(s, s', f) by only h3 i IsIso
+      obtain q hq: OPairIn(q, q', f) by only h4 i IsIso
+      obtain r hr: OPairIn(r, r', f) by only h4 i IsIso
+      have r1: isOPair(b, j, s) by only i c hb hj hs h2 opair_kept
+      have r2: isOPair(s, q, r) by only i c hs hq hr h2 opair_kept
+      have r3: Op(j, z, q, r) by only i t c v hj hz hq hr h1 op_kept
+      by only r1 r2 r3 IsCode }
+  have g1: Phi(z, a, b) → Phi(z', a', b') by only mem e1 e2 k1 Phi
+  have g2: Phi(z', a', b') → Phi(z, a, b) by only mem e1 e2 k2 Phi
+  by only g1 g2
+
+# ==== levels go to levels ====
+
+lemma arises_goes (f n m t w a b t' w' a' b') i: IsIso(f, n, m); d: TellsApart(n); c: HasPairs(n); v: HasValues(n); ht: OPairIn(t, t', f); hw: OPairIn(w, w', f); ha: OPairIn(a, a', f); hb: OPairIn(b, b', f); h: Arises(t, w, a, b) |- Arises(t', w', a', b')
+  have k: ∀z'. z' ∈ t' ↔ z' ∈ w' ∧ Phi(z', a', b')
+    { take z'
+      cases c1: z' ∈ m ∨ z' ∉ m by only
+        { obtain z hz: OPairIn(z, z', f) by only c1 i IsIso
+          have p: Phi(z, a, b) ↔ Phi(z', a', b') by only i d c v hz ha hb phi_kept
+          have q1: z ∈ t ↔ z' ∈ t' by only i hz ht IsIso
+          have q2: z ∈ w ↔ z' ∈ w' by only i hz hw IsIso
+          by only p q1 q2 h Arises }
+        { by only c1 ht hw i IsIso } }
+  by only k Arises
+
+lemma step_goes (f n m t w t' w') i: IsIso(f, n, m); c: IsClosed(n); ht: OPairIn(t, t', f); hw: OPairIn(w, w', f); h: InStep(t, w) |- InStep(t', w')
+  cases k: t ∈ w ∨ t = w ∨ ∃a b. a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b) by only h InStep
+    { have q: t' ∈ w' by only k i ht hw IsIso by only q InStep }
+    { have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only i IsIso
+      have q: t' = w' by only k fn ht hw by only q InStep }
+    { have dom: t ∈ n ∧ w ∈ n by only i ht hw IsIso
+      obtain a b hab: a ∈ n ∧ b ∈ n ∧ a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b) by only c dom k IsClosed HasSteps
+      obtain a' ha: OPairIn(a, a', f) by only hab i IsIso
+      obtain b' hb: OPairIn(b, b', f) by only hab i IsIso
+      have q: a' ∈ w' ∧ b' ∈ w' by only i ha hb hw hab IsIso
+      have r: Arises(t', w', a', b') by only i c ht hw ha hb hab IsClosed arises_goes
+      by only q r InStep }
+
+lemma step_comes (f n m w t' w') i: IsIso(f, n, m); c: IsClosed(n); hw: OPairIn(w, w', f); h: InStep(t', w') |- ∃t. OPairIn(t, t', f) ∧ InStep(t, w)
+  cases k: t' ∈ w' ∨ t' = w' ∨ ∃a b. a ∈ w' ∧ b ∈ w' ∧ Arises(t', w', a, b) by only h InStep
+    { have q: ∃t. OPairIn(t, t', f) ∧ t ∈ w by only k i hw IsIso by only q InStep }
+    { have q: OPairIn(w, t', f) by only k hw
+      have q2: InStep(w, w) by only InStep
+      by only q q2 }
+    { obtain a' b' hab: a' ∈ w' ∧ b' ∈ w' ∧ Arises(t', w', a', b') by only k
+      obtain a ha: OPairIn(a, a', f) ∧ a ∈ w by only hab i hw IsIso
+      obtain b hb: OPairIn(b, b', f) ∧ b ∈ w by only hab i hw IsIso
+      obtain t ht: ∀z. z ∈ t ↔ z ∈ w ∧ Phi(z, a, b) by separation[z. Phi(z, a, b)]
+      have ar: Arises(t, w, a, b) by only ht Arises
+      have dom: w ∈ n ∧ a ∈ n ∧ b ∈ n by only i hw ha hb IsIso
+      have tn: t ∈ n by only c dom ar IsClosed HasSteps
+      obtain t2 h2: OPairIn(t, t2, f) by only tn i IsIso
+      have r: Arises(t2, w', a', b') by only i c h2 hw ha hb ar IsClosed arises_goes
+      have e: t2 = t' by only r hab arises_unique
+      by only e h2 ar ha hb InStep }
+
+# a set of elements of n that contains the births of its elements, and what comes in n by a step from a level in it, goes to a level
+lemma level_goes_if (f n m w w') i: IsIso(f, n, m); c: IsClosed(n); hw: OPairIn(w, w', f); lw: IsLevel(w); ih: ∀v v'. v ∈ w ∧ IsLevel(v) ∧ OPairIn(v, v', f) → IsLevel(v') |- IsLevel(w')
+  sep h hh: v'∈w'. ∃v∈w. IsLevel(v) ∧ OPairIn(v, v', f)
+  have k1: ∀v'∈h. IsLevel(v') by only hh ih
+  have k2: ∀t'. t' ∈ w' → ∃v'∈h. InStep(t', v')
+    { take t' assume h1
+      obtain t ht: OPairIn(t, t', f) ∧ t ∈ w by only h1 i hw IsIso
+      obtain v hv: v ∈ n ∧ IsBirth(v, t) by only c ht i IsIso IsClosed HasSteps
+      have vw: v ∈ w by only lw ht hv birth_below
+      obtain v' h2: OPairIn(v, v', f) by only hv i IsIso
+      have q: v' ∈ w' by only i h2 hw vw IsIso
+      have r: InStep(t', v') by only i c ht h2 hv IsBirth step_goes
+      by only q r h2 vw hv hh IsBirth }
+  have k3: ∀t'. (∃v'∈h. InStep(t', v')) → t' ∈ w'
+    { take t' assume h1
+      obtain v' h2: v' ∈ h ∧ InStep(t', v') by only h1
+      obtain v h3: v ∈ w ∧ IsLevel(v) ∧ OPairIn(v, v', f) by only h2 hh
+      obtain t ht: OPairIn(t, t', f) ∧ InStep(t, v) by only i c h3 h2 step_comes
+      have q: t ∈ w by only lw h3 ht level_step
+      by only q ht hw i IsIso }
+  have k4: isAcc(w', h) by only k2 k3 isAcc
+  by only k1 k4 acc_level
+
+lemma level_goes (f n m w w') i: IsIso(f, n, m); c: IsClosed(n); hw: OPairIn(w, w', f); lw: IsLevel(w) |- IsLevel(w')
+  have k: ∀w. IsLevel(w) → (∀v∈w. IsLevel(v) → ∀v'. OPairIn(v, v', f) → IsLevel(v')) → ∀w'. OPairIn(w, w', f) → IsLevel(w')
+    { take w assume l ih take w' assume h
+      have ih2: ∀v v'. v ∈ w ∧ IsLevel(v) ∧ OPairIn(v, v', f) → IsLevel(v') by only ih
+      by use level_goes_if(f, n, m, w, w') only i c h l ih2 }
+  by only k hw lw level_induction[w. ∀w'. OPairIn(w, w', f) → IsLevel(w')]
+
+lemma image_level (f n m) i: IsIso(f, n, m); c: IsClosed(n) |- IsLevel(m)
+  sep h hh: v'∈m. ∃v. IsLevel(v) ∧ OPairIn(v, v', f)
+  have k1: ∀v'∈h. IsLevel(v') by only hh i c level_goes
+  have k2: ∀t'. t' ∈ m → ∃v'∈h. InStep(t', v')
+    { take t' assume h1
+      obtain t ht: OPairIn(t, t', f) ∧ t ∈ n by only h1 i IsIso
+      obtain v hv: v ∈ n ∧ IsBirth(v, t) by only c ht IsClosed HasSteps
+      obtain v' h2: OPairIn(v, v', f) ∧ v' ∈ m by only hv i IsIso
+      have r: InStep(t', v') by only i c ht h2 hv IsBirth step_goes
+      by only r h2 hv hh IsBirth }
+  have k3: ∀t'. (∃v'∈h. InStep(t', v')) → t' ∈ m
+    { take t' assume h1
+      obtain v' h2: v' ∈ h ∧ InStep(t', v') by only h1
+      obtain v h3: IsLevel(v) ∧ OPairIn(v, v', f) by only h2 hh
+      obtain t ht: OPairIn(t, t', f) ∧ InStep(t, v) by only i c h3 h2 step_comes
+      by only ht i IsIso }
+  have k4: isAcc(m, h) by only k2 k3 isAcc
+  by only k1 k4 acc_level
+
+# what is with all its elements, and their elements, in n is not moved
+lemma not_moved (f n m w x) i: IsIso(f, n, m); hw: ∀y∈w. y ∈ n ∧ ∀z∈y. z ∈ w; hx: x ⊆ w; xn: x ∈ n |- OPairIn(x, x, f)
+  have k: ∀y∈w. OPairIn(y, y, f)
+    { contra no
+      obtain y0 h0: y0 ∈ w ∧ ¬ OPairIn(y0, y0, f) by only no
+      obtain y hy: y ∈ w ∧ ¬ OPairIn(y, y, f) ∧ ∀z∈y. z ∈ w → ¬ ¬ OPairIn(z, z, f) by only h0 minimal[y. ¬ OPairIn(y, y, f)]
+      obtain y' h': OPairIn(y, y', f) by only hy hw i IsIso
+      have e: ∀z. z ∈ y ↔ z ∈ y' by only hy hw h' i IsIso
+      have e2: y = y' by only e eq_ext
+      by only e2 hy h' }
+  obtain x' h': OPairIn(x, x', f) by only xn i IsIso
+  have e: ∀z. z ∈ x ↔ z ∈ x' by only k hx h' i IsIso
+  have e2: x = x' by only e eq_ext
+  by only e2 h'
