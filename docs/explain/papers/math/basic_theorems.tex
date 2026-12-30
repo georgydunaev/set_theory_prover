@@ -19,8 +19,8 @@ Every object is a class, and a \emph{set} is a class that is an element of some
 class. \emph{Comprehension} says that for a formula $\varphi$ there is the class $\classof{x}{\varphi}$ of all sets $x$ with $\varphi(x)$.
 In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$. In Morse--Kelley
 class theory \MK{} \cite{Kelley,Morse65} $\varphi$ is any formula; in von Neumann--Bernays--G\"odel class theory \NBG{} \cite{Neumann25,Bernays37,Godel40} it has no quantifiers over classes.
-We also use extensionality, pairs of sets, replacement or the axiom that a subclass of a set is a set, and regularity: every nonempty class $b$ has an element that has no
-element in common with $b$. The theorems are proved in \NBG{}, so they hold in \MK{} too.
+We also use extensionality, pairs of sets, replacement or the axiom that a subclass of a set is a set, and regularity:
+$b\ne\emptyset\to\exists u\in b\;(u\cap b=\emptyset)$ for every class $b$. The theorems are proved in \NBG{}, so they hold in \MK{} too.
 
 The theorems are classical: the class of Russell is in \cite{Russell03}, the diagonal argument in \cite{Cantor91}, and the argument about all ordinals goes back to \cite{BuraliForti97}.
 
@@ -30,7 +30,7 @@ The theorems are classical: the class of Russell is in \cite{Russell03}, the dia
 $R=\classof{x}{x\notin x}$ is not a set.
 \end{theorem}
 \begin{proof}
-Comprehension says: $x\in R$ iff $x$ is a set and $x\notin x$. Let $R$ be a set. If $R\in R$, then
+Comprehension says: $x\in R$ iff $x$ is a set and $x\notin x$. Suppose that $R$ is a set. If $R\in R$, then
 $R\notin R$. So $R\notin R$; and then $R$ is a set with $R\notin R$, so $R\in R$. This is a contradiction.
 \end{proof}
 
@@ -40,8 +40,8 @@ The proof uses comprehension only, and neither regularity nor the rule $\neg\neg
 No class is an element of itself, and $V$ is not a set.
 \end{theorem}
 \begin{proof}
-Let $x\in x$. Then $x$ is a set, and so is $s=\set{x,x}$ by pairing. It is not empty, so by regularity some
-$u\in s$ has no element in common with $s$. But $u=x$, and $x$ is an element of $x$ and of $s$. This is a
+Let $x\in x$. Then $x$ is a set, and so is $s=\set{x,x}$ by pairing. It is not empty, so by regularity
+$u\cap s=\emptyset$ for some $u\in s$. But $u=x$ and $x\in x\cap s$. This is a
 contradiction. If $V$ were a set, it would be an element of itself, since every set is an element of $V$.
 \end{proof}
 
@@ -62,8 +62,8 @@ $G:\Pow(a)\to a$ would give the class function $F$ with $F(G(z))=z$ for $z\subse
 for other $x$, which maps $a$ onto $\Pow(a)$.
 \end{proof}
 
-The classes used here exist in \NBG{}, because their definitions quantify over sets only. The diagonal step alone holds for a class $A$ too: if $x\in D$ iff
-$x\in A$ and $x\notin F(x)$, then no $y\in A$ has $F(y)=D$. It does not need that $D$ is a set.
+The classes used here exist in \NBG{}, because their definitions quantify over sets only. The diagonal step alone holds for a class $A$ too: if
+$\forall x\,(x\in D\leftrightarrow x\in A\wedge x\notin F(x))$, then $F(y)\ne D$ for all $y\in A$. It does not need that $D$ is a set.
 
 \section{The class of all ordinals}
 
@@ -81,7 +81,7 @@ $\On\in\On$, which contradicts regularity (Theorem~\ref{thm:vproper}).
 
 \section{Induction on omega}
 
-A class is \emph{inductive} if it contains $\emptyset$ and with $x$ also $x\cup\set x$; $\omega$ is the least inductive class.
+A class $K$ is \emph{inductive} if $\emptyset\in K$ and $\forall x\,(x\in K\to x\cup\set x\in K)$; $\omega$ is the least inductive class.
 
 \begin{theorem}[Induction]\label{thm:omega}
 If $K$ is a class, $\emptyset\in K$, and $x\cup\set x\in K$ for every $x\in K\cap\omega$, then

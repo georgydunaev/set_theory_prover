@@ -26,8 +26,8 @@ $\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionalit
 \[
 \code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{isClassUniverse}(u)).
 \]
-Here $\ab{isClassUniverse}(u)$ is the conjunction of: $\omega\in u$; members of members of $u$ are in $u$ (\emph{transitive}); subclasses of members of $u$
-are in $u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\in u\to\{x,y\}\in u$ (\emph{pairful}); and
+Here $\ab{isClassUniverse}(u)$ is the conjunction of: $\omega\in u$; $x\in y\in u\to x\in u$ (\emph{transitive});
+$x\subseteq y\in u\to x\in u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\in u\to\{x,y\}\in u$ (\emph{pairful}); and
 \[
 \text{(\emph{tight})}\qquad\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big),
 \]
@@ -38,7 +38,7 @@ The axiom \code{set\_exists} does not follow from the others, see
 
 \paragraph{Elementary facts.} We use freely that \MKT{} proves: a subclass of a set is a set; $\Pow x$, $\{x,y\}$, $\pair xy$ are
 sets for sets $x,y$; pairs of sets are injective; $x\notin x$; $x\cup\{x\}$ is a set for a set $x$; $\emptyset$ and $\omega$ are sets. We add: \emph{$x\times y$ is a set for sets $x$, $y$}. Proof: let $u$ be a class universe with $\{x,y\}\in u$. By transitivity
-$x,y\in u$ and $x,y\subseteq u$; by pairful $x\times y\subseteq u$. So $x\times y$ is a set. Hence also the class $y^x$ of functions from $x$ to $y$, a subclass of $\Pow(x\times y)$, is a set.
+$x,y\in u$ and $x,y\subseteq u$; since $u$ is pairful, $x\times y\subseteq u$. So $x\times y$ is a set. Hence also the class $y^x$ of functions from $x$ to $y$, a subclass of $\Pow(x\times y)$, is a set.
 
 On $\omega=\{n\mid n\text{ is in every inductive class}\}$ there is induction for every formula. Write $0=\emptyset$ and $n+1=n\cup\{n\}$. Then $0\ne n+1$, and $n+1=m+1$ implies $n=m$: otherwise $n\in m$ and
 $m\in n$, against \code{regularity} for $\{n,m\}$. By induction every $n\in\omega$ is a transitive subset of $\omega$, and $i\in n+1$ iff $i\in n$ or $i=n$.
@@ -67,7 +67,7 @@ with the numerals $0,\dots,8$, and let $\ab{Exp}$ be the least class that contai
 $\ab{Exp}$ is a set. The nine operations are injective on sets and have disjoint ranges.
 \end{lemma}
 \begin{proof}
-Let $u$ be a set with $\ab{isClassUniverse}(u)$. As $\omega\in u$ and $u$ is transitive, $\omega\subseteq u$. By pairful $u$ is closed under pairs, so under the nine operations with $n\in\omega$. By induction $\ab{Exp}\subseteq u$.
+Let $u$ be a set with $\ab{isClassUniverse}(u)$. As $\omega\in u$ and $u$ is transitive, $\omega\subseteq u$. Since $u$ is pairful, it is closed under pairs, so under the nine operations with $n\in\omega$. By induction $\ab{Exp}\subseteq u$.
 The second claim follows from the injectivity of pairs and the fact that $0,\dots,8$ are different.
 \end{proof}
 
@@ -81,7 +81,7 @@ with $\pair ev\in F$. Existence is clear. Uniqueness: let $e=c_k(\vec a)$ and $\
 $\vec b=\vec a$. By the induction hypothesis $w_i$ is the unique value at $a_i$. So $v=H_k(\vec a,\vec w)$ is determined. Uniqueness of the function $F$ is another induction.
 \end{proof}
 
-\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$, (read: $e$ is the code of a term ($k=0$) or of a formula ($k=1$) below $d$ binders), that is closed under, for $n,d\in\omega$:
+\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$ (read: $e$ is the code of a term ($k=0$) or of a formula ($k=1$) below $d$ binders), that is closed under, for $n,d\in\omega$:
 \begin{itemize}[nosep]
 \item $\langle0,d,\dot x_n\rangle$; $\langle0,d,\dot\#_i\rangle$ if $i\in d$; $\langle1,d,\dot\bot\rangle$;
 \item from $\langle1,d+1,a\rangle$: $\langle0,d,\dot\{a\dot\}\rangle$ and $\langle1,d,\dot\forall a\rangle$; from $\langle0,d,a\rangle$: $\langle0,d,\dot\varepsilon a\rangle$;
@@ -91,7 +91,7 @@ $\ab{Tm}_d$ and $\ab{Fm}_d$ are the classes of $e$ with $\langle0,d,e\rangle\in\
 
 \paragraph{Substitution.} For $t\in\ab{Exp}$ and $n\in\omega$ define by Lemma~\ref{lem:rec} functions $\ab{op}_t(e),\ab{ab}_n(e):\omega\to\ab{Exp}$ (these are sets, because $\omega\times\ab{Exp}$ is). Both leave $\dot\bot$ fixed, commute with $\dot\varepsilon,\dot\in,\dot=,\dot\to$, raise $d$ at binders,
 \[
-\ab{op}_t(\dot\forall a)(d)=\dot\forall\,\ab{op}_t(a)(d+1),\qquad\ab{op}_t(\dot\{a\dot\})(d)=\dot\{\ab{op}_t(a)(d+1)\dot\}\qquad\text{(and so for $\ab{ab}_n$)},
+\ab{op}_t(\dot\forall a)(d)=\dot\forall\,\ab{op}_t(a)(d+1),\qquad\ab{op}_t(\dot\{a\dot\})(d)=\dot\{\ab{op}_t(a)(d+1)\dot\}\qquad\text{(and in the same way for $\ab{ab}_n$)},
 \]
 and on variables
 \[
@@ -150,18 +150,18 @@ Fix an enumeration $x_0,x_1,\dots$ of the names. To each expression $e$ of \MKT{
 Let $\varphi$ be a formula. If $\MKT\proves\varphi$, then $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$.
 \end{theorem}
 \begin{proof}
-Let $e$ be an expression with indices below $d$ only. By (outer) induction on $e$, \MKT{} proves $\ulcorner e\urcorner\in\ab{Fm}_d$ or $\in\ab{Tm}_d$. For the result $e'$ of replacing index $d$ by $t$ in $e$ it proves $\ab{op}_{\ulcorner t\urcorner}(\ulcorner e\urcorner)(d)=\ulcorner e'\urcorner$, and similarly for
+Let $e$ be an expression with indices below $d$ only. By (outer) induction on $e$, \MKT{} proves $\ulcorner e\urcorner\in\ab{Fm}_d$ or $\ulcorner e\urcorner\in\ab{Tm}_d$. For the result $e'$ of replacing index $d$ by $t$ in $e$ it proves $\ab{op}_{\ulcorner t\urcorner}(\ulcorner e\urcorner)(d)=\ulcorner e'\urcorner$, and similarly for
 $\ab{ab}_n$. Each step is one recursion equation; for the variables, equality and inequality of concrete numerals is provable. So \MKT{} proves that the code of each instance of an axiom is in $\ab{Ax}$. Now use induction on a derivation of $\varphi$ in $\MKT$: \textsc{mp} and
 \textsc{gen} are matched by the closure conditions of $\ab{Prov}$.
 \end{proof}
 
-The converse cannot be proved without an assumption about \MKT: if \MKT{} were consistent and nevertheless proved $\neg\ab{Con}$, it would fail for $\varphi=\bot$. With an assumption it is easy:
+The converse cannot be proved without an assumption about \MKT: if \MKT{} were consistent and nevertheless proved $\neg\ab{Con}$, the converse would fail for $\varphi=\bot$. With an assumption it is easy:
 
 \begin{proposition}
 Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded. If $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$, then $\MKT\proves\varphi$.
 \end{proposition}
 \begin{proof}
-$V_{\kappa+1}$, with its elements as the classes and those of $V_\kappa$ as the sets, is a model of \MKT: $\kappa$ is regular and a strong limit, which gives \code{replacement}, \code{union\_set} and the existence of $\omega$, and \code{tarski} holds because each $V_\lambda$ with $\lambda<\kappa$ inaccessible is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
+$V_{\kappa+1}$, with its elements as the classes and those of $V_\kappa$ as the sets, is a model of \MKT: $\kappa$ is regular and a strong limit, which gives \code{replacement}, \code{union\_set} and the existence of $\omega$, and \code{tarski} holds because each $V_\lambda$ with $\lambda<\kappa$ inaccessible is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is really the least one. Hence the value of $\ab{Prov}$ is the set of codes of
 formulas derivable in $\MKT$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
 \end{proof}
 
@@ -188,7 +188,7 @@ $\dot\forall x_n.\,b\in Q$. By induction $\ab{Prov}(G\cup\{a\})\subseteq Q$.
 
 \section{Truth in a set universe}
 
-A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
+A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} there is one, since they form a set. Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $M=\Pow u$, also a set. Since $u$ is transitive, $u\subseteq M$. The elements of $M$ play the role of classes and those of $u$ the role of sets.
 
 For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
 \begin{gather*}
@@ -231,7 +231,7 @@ Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $a\in u$. Then $\bigcup a\in
 $\bigcup a\subseteq u$ by transitivity. Suppose $\bigcup a\notin u$, and let $j:u\to\bigcup a$ be injective. For $x\in a$ let $A_x=\{w\in u\mid j(w)\in x\}$. Then $A_x\in u$: otherwise $u$ injects into $A_x$, and by $j$ into $x$, but $x\in u$. By Lemma~\ref{lem:repl} $B=\{A_x\mid x\in a\}\in u$. Since each $j(w)$ is in some $x\in a$,
 $\bigcup B=u$.
 
-We diagonalise, as in the theorem of K\"onig. For $x\in B$ let $D_x$ be the class of all $f(x)$ with $f\in x$ and $f$ a function from $B$ to $u$. By hereditary and Lemma~\ref{lem:repl}, applied to $x\in u$, $D_x\in u$. As $u\notin u$, $D_x\ne u$, so $u\setminus D_x$ is a non-empty set. Let $h(x)=\varepsilon(u\setminus D_x)$. Then $h$ is a function from $B$ to $u$. It is the class of
+We diagonalise, as in the theorem of K\"onig. For $x\in B$ let $D_x$ be the class of all $f(x)$ with $f\in x$ and $f$ a function from $B$ to $u$. Since $u$ is hereditary, Lemma~\ref{lem:repl}, applied to $x\in u$, gives $D_x\in u$. As $u\notin u$, $D_x\ne u$, so $u\setminus D_x$ is a non-empty set. Let $h(x)=\varepsilon(u\setminus D_x)$. Then $h$ is a function from $B$ to $u$. It is the class of
 the pairs $\pair x{h(x)}\in u$, $x\in B$, so $h\in u$ by Lemma~\ref{lem:repl}. As $u=\bigcup B$, $h\in x$ for some $x\in B$. Then $h(x)\in D_x$, a contradiction.
 \end{proof}
 
@@ -254,7 +254,7 @@ Let $Q$ be the class of $a\in\ab{Fm}$ with $M\models_{s,b}a$ for all $s,b$. By i
 $\ab{Val}_a(s,m{::}b)=1$, as required.
 
 \emph{The closed axioms.} Each is a concrete formula $\alpha$, and by finitely many recursion equations $M\models\ulcorner\alpha\urcorner$ is equivalent to the statement $\alpha^M$ in which the quantifiers range over $M$ and class terms are restricted to $u$. For $x,y\in u$ the unordered pair, the ordered pair, $x\cup\{x\}$ and $\bigcup x$ have the same value in $M$ as outside, because all their members are in $u$.
-Also $\Pow x$, by hereditary.
+The same holds for $\Pow x$, since $u$ is hereditary.
 \begin{itemize}[nosep]
 \item \code{extensionality}: elements of $a,b\in M$ are elements of $u\subseteq M$. If $a$ and $b$ have the same elements in $M$, then $a=b$.
 \item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also \code{set\_exists}.
@@ -291,7 +291,7 @@ After Theorem~\ref{thm:sound} it remains to show that \code{tarski} holds in $M=
 So $\ab{Injects}(v,c)$ has the same truth value in $M$, and \emph{tight} holds.
 \end{proof}
 
-So the existence of one more universe, which is a limit of universes, proves the consistency of \MKT. By the second incompleteness theorem \MKT{}, if consistent, does not prove $\ab{Con}$, and hence not the existence of such a $u$. To prove this theorem \emph{here} one needs, besides Theorem~\ref{thm:d1} and Theorem~\ref{thm:ded}(1), the third derivability condition (the conditions in this form are from \cite{Lob55})
+So the existence of one more universe, which is a limit of universes, proves the consistency of \MKT. By the second incompleteness theorem \MKT{}, if consistent, does not prove $\ab{Con}$, and hence not the existence of such a $u$. To prove the second incompleteness theorem for \MKT{} \emph{here} one needs, besides Theorem~\ref{thm:d1} and Theorem~\ref{thm:ded}(1), the third derivability condition (the conditions in this form are from \cite{Lob55})
 \[
 \MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}\to\ulcorner\,\ulcorner\varphi\urcorner\in\ab{Prov}\,\urcorner\in\ab{Prov},
 \]
