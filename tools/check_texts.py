@@ -2,6 +2,7 @@
 """The formalised texts (texts/<TEXT>/*.obt): checked here, by neither the pedestal gate nor the site generation.
 
   python3 tools/check_texts.py [TEXT ...]        # the files that changed, or that use a changed file
+  python3 tools/check_texts.py FILE.obt ...      # these files, with those they use
   python3 tools/check_texts.py --all             # every file, whatever was checked before
   python3 tools/check_texts.py --detach [--if-older DAYS]
       # --all on the committed state, in the background; with DAYS only if the last complete
@@ -46,6 +47,9 @@ def text_files(texts):
     root = os.path.join(REPO, "texts")
     names = texts or sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
     for name in names:
+        if name.endswith(".obt"):
+            yield os.path.join(REPO, name)
+            continue
         folder = os.path.join(root, name)
         if not os.path.isdir(folder):
             sys.exit(f"check_texts: no such text: {name}")

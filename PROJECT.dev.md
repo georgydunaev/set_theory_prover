@@ -14,6 +14,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Debug the site generators without reloading the MKTD1A pedestal and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per pedestal/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
 | Check before the merge of pedestal or library changes: only the steps that read a changed file ("What runs again" below) | `bash tools/verify_pedestals.sh --changed` |
 | Every step of the standard gate | `bash tools/verify_pedestals.sh` |
+| The smallest checks that fit the files changed since a commit, without the gate's memory; GitHub runs them for every pull request ("What runs again" below) | `python3 tools/changed_checks.py origin/main [--list]` |
 | Every step, also the slow tests: the scheduled full run does this; by hand it needs a reason, which is kept with the times of the run | `bash tools/verify_pedestals.sh --full --because "REASON"` |
 | Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
@@ -31,7 +32,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | List the repeated patterns of the MKTD3 library and of its theory file (`docs/generated/MKTD3_REPETITIONS.txt`, `MKTD3_THEORIES_OBT_REPETITIONS.txt`); of another theory file | `python3 tools/repetitions.py`; `python3 tools/repetitions.py --obt FILE.obt` |
 | List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1A named theorems (`docs/generated/MKTD1A_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached; the first 300 rows of each list, `--every-row` writes all to `build/`) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
 | List the proof expressions stated in SML with the `.mktd3` theorems that state the same (#8449, `docs/generated/MKTD3_FACT_SOURCES.txt`) | `python3 tools/repetitions.py --sources` |
-| Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file, in one Poly process where that ends. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [--all] [--detach]` |
+| Check the formalised texts (`texts/<TEXT>/*.obt`), the changed files only; `--all` every file, in one Poly process where that ends. The gate and the site generation do not check them: `tools/regen_site_detached.sh` starts a complete check, detached, when the last one began more than 6 days ago (result: `testing/texts/status.txt`, `report.txt`) | `python3 tools/check_texts.py [TEXT...] [FILE.obt...] [--all] [--detach]` |
 | Print a theory file as the type checker reads it, with its sections, local notation, `where`, `calc` and `proof ... qed` written out (decision `mktd3/local-notation`) | `python3 tools/theory_notation.py FILE.obt` |
 | Write the theory file of a file of proof steps over ZFCT (`texts/continuum_hypothesis/*.steps`; the language and the search are described at the head of the tool). The `.obt` file is generated: change the `.steps` file | `python3 tools/set_proofs.py [--only LEMMA] FILE.steps` |
 | Carry the proofs from V = L over into L: writes `texts/continuum_hypothesis/*_in_l.obt` (all but `axioms_in_l` and `tarski_in_l`) from the `.steps` files; run it after a change of one of these | `python3 tools/proofs_in_l.py` |
@@ -74,6 +75,9 @@ last line (`tools/skipped_tests.py`).
   own text in the gate, so a new step needs no list of files: write `step "ID. title" &&` before its `if`.
   `--changed` writes no `build/PEDESTAL_PASS.json`, because it did not run every step.
 - *Libraries.* Inside a step, `tools/libraries.py` loads only the libraries that a change can affect ("Libraries" below).
+- *Pull requests.* GitHub runs `tools/changed_checks.py` for each one (`.github/workflows/changed.yml`): quick checks of the
+  source text, the changed theory files, and the tests of the changed tools. It names what it leaves to `--changed`, above
+  all the pedestals and libraries of MKTD1A, MKTD3 and MKTDS. A merge need not wait for it.
 - *Everything.* The gate without an option and `--full` skip nothing. `tools/regen_site_detached.sh --full` does
   every page, PDF and check, and the page of the costs. The site's `generated/PEDESTAL_PASS.json` names the last
   commit that passed it. The other site runs use `--changed` and leave the PDFs of the outlines to the full run.
