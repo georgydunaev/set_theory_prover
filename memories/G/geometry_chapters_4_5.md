@@ -1,0 +1,33 @@
+# Chapters 4 and 5 of Bär's notes, and 2.6.5 to 2.6.10
+
+All files are in `texts/differential_geometry/` unless said otherwise. PR 283 split several large ones, so a theorem named
+here may stand in a file beside the one given.
+
+| Numbers | File |
+|---|---|
+| 4.1.3, 4.1.9, 4.1.18, 4.4.4 | `level_sets.obt`, `level_normal.obt` (`quadric_exists` gives the premises of the `quadric_*` theorems) |
+| 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
+| 4.2.2, 4.2.4, 4.2.5, 4.2.15, 4.2.16 | `submanifold_curvature.obt` |
+| 4.3.2, 4.3.3 | `submanifold_geodesics.obt` |
+| 4.4.4 to 4.4.9 | `hypersurface.obt`: curvature 1/c and geodesics of the surface g(x, x) = c |
+| 4.3.7, 4.4.16, 4.4.18 | `isometry_rigidity.obt` |
+| 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
+| 5.1.1, 5.1.3, 5.1.16 | `curve_length.obt` |
+| 5.1.6 | `gauss_lemma.obt` |
+| the estimate inside 5.1.7 | `increasing.obt`, `radial_length.obt` |
+| 5.1.8, in a chart in K^n | `metric_lower_bound.obt`, `riemannian_distance.obt`, without the exponential map |
+| 2.6.5 to 2.6.10 | `energy_variation.obt`, `critical_curves.obt` |
+| 5.2.1 (formula only), 5.2.2 | `broken_variation.obt`, `second_variation.obt` |
+
+- `gauss_formula.obt` and `second_fundamental_form.obt` have only the algebra.
+- Setting: `IsPatch`, a smooth parametrisation f : Q -> W of a piece of the submanifold (H the coordinate space of M, E of
+  the surrounding manifold), with the induced metric `inducedForm f D g`. No submanifold charts are needed.
+- Integrals: `texts/analysis/integral.obt` (Lipschitz functions only), `integral_schwarz.obt`, and `chain_distance.obt`
+  (distance from lengths of chains, for any relation "piece").
+- Derivative under the integral: `parameter_integral.obt`. `IsGrid p ds dt`, a map from pairs (s, t) into a space H, avoids
+  slow conversions of pairs.
+- Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
+  about level sets 4 to 5, mostly loading.
+
+Open: 4.4.22, 4.4.23, 5.1.7 with its best constant, 5.1.10 to 5.1.15, 5.1.17, 5.1.19, in 5.2.1 "critical implies geodesic"
+for curves with corners, section 5.3 on, and the examples.
