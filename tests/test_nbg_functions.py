@@ -5,25 +5,16 @@ Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-627).
 """
 
 import os
-import subprocess
 import sys
 import unittest
 
-REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, REPO_DIR)
-PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nbg_library  # noqa: E402
 
 
 class TestNBGFunctions(unittest.TestCase):
     def test_nbg_functions_in_polyml(self):
-        sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_functions.ML')}";
-        open ProofExpressions;
-        open ProofExpressionTactics;
+        nbg_library.run(self, ["mktd3/library/nbg_functions.ML"], """
         open NBGFunctions;
 
         val _ = typeCheck [] proofSharedRightEndpointEq;
@@ -47,18 +38,7 @@ class TestNBGFunctions(unittest.TestCase):
         val prodAB = cartesianProd (FVar "A", FVar "B");
         val invR = relationalInverse (FVar "R");
         val domR = relDomain (FVar "R");
-        val _ = print "NBG_FUNCTIONS_VERIFIED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
-        """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100,
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_FUNCTIONS_VERIFIED_OK", res.stdout)
+        """)
 
 
 if __name__ == "__main__":

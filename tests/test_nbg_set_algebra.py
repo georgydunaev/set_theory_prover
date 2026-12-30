@@ -5,25 +5,16 @@ Implements Ticket TKT-025.
 """
 
 import os
-import subprocess
 import sys
 import unittest
 
-REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, REPO_DIR)
-PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nbg_library  # noqa: E402
 
 
 class TestNBGSetAlgebra(unittest.TestCase):
     def test_nbg_set_algebra_lemmas_in_polyml(self):
-        sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/library/nbg_set_algebra.ML')}";
-        open ProofExpressions;
-        open ProofExpressionTactics;
+        out = nbg_library.run(self, ["mktd3/library/nbg_set_algebra.ML"], r"""
         open NBGSetAlgebra;
 
         val ty1 = typeCheck [] proofInterIdemp;
@@ -45,40 +36,29 @@ class TestNBGSetAlgebra(unittest.TestCase):
         val ty17 = typeCheck [] proofInterUnionAbsorb;
         val ty18 = typeCheck [] proofUnionInterAbsorb;
 
-        val _ = print ("INTER_IDEMP=" ^ typeToString ty1 ^ "\\n");
-        val _ = print ("UNION_IDEMP=" ^ typeToString ty2 ^ "\\n");
-        val _ = print ("INTER_SUB_LEFT=" ^ typeToString ty3 ^ "\\n");
-        val _ = print ("INTER_SUB_RIGHT=" ^ typeToString ty4 ^ "\\n");
-        val _ = print ("UNION_SUB_LEFT=" ^ typeToString ty5 ^ "\\n");
-        val _ = print ("UNION_SUB_RIGHT=" ^ typeToString ty6 ^ "\\n");
-        val _ = print ("INTER_COMM=" ^ typeToString ty9 ^ "\\n");
-        val _ = print ("UNION_COMM=" ^ typeToString ty10 ^ "\\n");
-        val _ = print ("SUB_REFL=" ^ typeToString ty13 ^ "\\n");
-        val _ = print ("SUB_TRANS=" ^ typeToString ty14 ^ "\\n");
-        val _ = print ("INTER_UNION_ABSORB=" ^ typeToString ty17 ^ "\\n");
-        val _ = print ("UNION_INTER_ABSORB=" ^ typeToString ty18 ^ "\\n");
-        val _ = print "NBG_SET_ALGEBRA_VERIFIED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
-        """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100,
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_SET_ALGEBRA_VERIFIED_OK", res.stdout)
-        self.assertIn("INTER_IDEMP=", res.stdout)
-        self.assertIn("UNION_IDEMP=", res.stdout)
-        self.assertIn("INTER_SUB_LEFT=", res.stdout)
-        self.assertIn("UNION_SUB_LEFT=", res.stdout)
-        self.assertIn("INTER_COMM=", res.stdout)
-        self.assertIn("UNION_COMM=", res.stdout)
-        self.assertIn("SUB_REFL=", res.stdout)
-        self.assertIn("SUB_TRANS=", res.stdout)
-        self.assertIn("INTER_UNION_ABSORB=", res.stdout)
-        self.assertIn("UNION_INTER_ABSORB=", res.stdout)
+        val _ = print ("INTER_IDEMP=" ^ typeToString ty1 ^ "\n");
+        val _ = print ("UNION_IDEMP=" ^ typeToString ty2 ^ "\n");
+        val _ = print ("INTER_SUB_LEFT=" ^ typeToString ty3 ^ "\n");
+        val _ = print ("INTER_SUB_RIGHT=" ^ typeToString ty4 ^ "\n");
+        val _ = print ("UNION_SUB_LEFT=" ^ typeToString ty5 ^ "\n");
+        val _ = print ("UNION_SUB_RIGHT=" ^ typeToString ty6 ^ "\n");
+        val _ = print ("INTER_COMM=" ^ typeToString ty9 ^ "\n");
+        val _ = print ("UNION_COMM=" ^ typeToString ty10 ^ "\n");
+        val _ = print ("SUB_REFL=" ^ typeToString ty13 ^ "\n");
+        val _ = print ("SUB_TRANS=" ^ typeToString ty14 ^ "\n");
+        val _ = print ("INTER_UNION_ABSORB=" ^ typeToString ty17 ^ "\n");
+        val _ = print ("UNION_INTER_ABSORB=" ^ typeToString ty18 ^ "\n");
+        """)
+        self.assertIn("INTER_IDEMP=", out)
+        self.assertIn("UNION_IDEMP=", out)
+        self.assertIn("INTER_SUB_LEFT=", out)
+        self.assertIn("UNION_SUB_LEFT=", out)
+        self.assertIn("INTER_COMM=", out)
+        self.assertIn("UNION_COMM=", out)
+        self.assertIn("SUB_REFL=", out)
+        self.assertIn("SUB_TRANS=", out)
+        self.assertIn("INTER_UNION_ABSORB=", out)
+        self.assertIn("UNION_INTER_ABSORB=", out)
 
 
 if __name__ == "__main__":
