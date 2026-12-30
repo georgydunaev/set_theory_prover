@@ -3,7 +3,7 @@
 # one likes. Here T need not be defined on all of E and need not be known to be bounded; for operators on all of E this is in symmetric_norm.obt.
 #
 # How to read the names (H is the graph of T, see unbounded_selfadjoint.obt):
-#   KeepsSums H            H x z and H x' z' give H (x + x') (z + z')
+#   GraphKeepsSums H       H x z and H x' z' give H (x + x') (z + z')
 #   ValuesWithinOne H      -|x|^2 <= <x, T x> <= |x|^2 on the domain, written with 2 Re <x, T x>
 #   DomainNear H w         vectors of the domain are as near to w as one likes
 # Proved: value_not_longer: |T y| <= |y| for a value T y with DomainNear H (T y).
@@ -20,23 +20,23 @@ let x - y := (rsub Ring x y) ;
 Schema cross_from_polar (a b c d p q m n : Scalar) (e : b = c) (s : n + m = p + p + (q + q)) (h : a + b + (c + d) <= m + m) (k : - (a - b - (c - d)) <= n + n) : c <= p + q :=
   (fdouble_le_cancel K c (p + q)
     (fdouble_le_cancel K (c + c) (p + q + (p + q))
-      (fle_eq K (a + b + (c + d) + - (a - b - (c - d))) (c + c + (c + c)) (m + m + (n + n)) (p + q + (p + q) + (p + q + (p + q)))
-        (calc a + b + (c + d) + - (a - b - (c - d)) = b + b + (c + c) by algebra = c + c + (c + c) by e)
-        (calc m + m + (n + n)
-          = n + m + (n + m)                      by algebra
-          = p + p + (q + q) + (p + p + (q + q))  by s
-          = p + q + (p + q) + (p + q + (p + q))  by algebra)
+      (fle_eq K (a + b + (c + d) + (- (a - b - (c - d)))) (c + c + (c + c)) (m + m + (n + n)) (p + q + (p + q) + (p + q + (p + q)))
+        (eq_trans Scalar (a + b + (c + d) + (- (a - b - (c - d)))) (b + b + (c + c)) (c + c + (c + c))
+          (calc a + b + (c + d) + (- (a - b - (c - d))) = b + b + (c + c) by algebra) (eq_map Scalar Scalar (r. r + r + (c + c)) b c e))
+        (eq_trans Scalar (m + m + (n + n)) (n + m + (n + m)) (p + q + (p + q) + (p + q + (p + q))) (calc m + m + (n + n) = n + m + (n + m) by algebra)
+          (eq_trans Scalar (n + m + (n + m)) (p + p + (q + q) + (p + p + (q + q))) (p + q + (p + q) + (p + q + (p + q)))
+            (eq_map Scalar Scalar (r. r + r) (n + m) (p + p + (q + q)) s) (calc p + p + (q + q) + (p + p + (q + q)) = p + q + (p + q) + (p + q + (p + q)) by algebra)))
         (fle_add_both K (a + b + (c + d)) (m + m) (- (a - b - (c - d))) (n + n) h k)))) ;
 
 # t = |v + w|^2, d = |v - w|^2, p = |v|^2, q = |w|^2, y = |y|^2
 Schema square_from_near (t d p q y e : Scalar) (s : d + t = p + p + (q + q)) (h : t - (p + q) <= y + p) (k : d <= e) : q <= y + e :=
-  (fle_eq K (t - (p + q) + (d + - p)) q (y + p + (e + - p)) (y + e)
-    (calc t - (p + q) + (d + - p)
-      = d + t + (- (p + q) + - p)              by algebra
-      = p + p + (q + q) + (- (p + q) + - p)    by s
+  (fle_eq K (t - (p + q) + (d + (- p))) q (y + p + (e + (- p))) (y + e)
+    (calc t - (p + q) + (d + (- p))
+      = d + t + (- (p + q) + (- p))              by algebra
+      = p + p + (q + q) + (- (p + q) + (- p))    by s
       = q                                      by algebra)
-    (calc y + p + (e + - p) = y + e by algebra)
-    (fle_add_both K (t - (p + q)) (y + p) (d + - p) (e + - p) h (fle_add K d e (- p) k))) ;
+    (calc y + p + (e + (- p)) = y + e by algebra)
+    (fle_add_both K (t - (p + q)) (y + p) (d + (- p)) (e + (- p)) h (fle_add K d e (- p) k))) ;
 
 # a <= b + e for all e > 0 gives a <= b
 Schema below_all_small (a b : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> a <= b + e)) : a <= b :=
@@ -52,7 +52,7 @@ open inner_signs E ;
 
 # Example: H x z = (z = 2 x).
 # Counterexample: H x z = (z = x + a) with a ≠ 0.
-abbrevFm KeepsSums (H : Relation E) := (Forall (x x' z z' : Vec) (a : H x z) (b : H x' z') -> H (x + x') (z + z')) ;
+abbrevFm GraphKeepsSums (H : Relation E) := (Forall (x x' z z' : Vec) (a : H x z) (b : H x' z') -> H (x + x') (z + z')) ;
 
 # |2 Re <x, z>| <= 2 |x|^2 if H x z.
 # Example: H x z = (z = -x).
@@ -96,7 +96,7 @@ Schema symmetric_cross (H : Relation E) (h : SymmetricGraph E H) (y w v u : Vec)
       =_C complex (Cross E v w)    by sym cross_real E v w)) ;
 
 # 2 Re <v, T y> <= |y|^2 + |v|^2
-Schema cross_between (H : Relation E) (h : SymmetricGraph E H) (m : KeepsSums E H) (n : KeepsDifferences E H) (b : ValuesWithinOne E H) (y w v u : Vec)
+Schema cross_between (H : Relation E) (h : SymmetricGraph E H) (m : GraphKeepsSums E H) (n : KeepsDifferences E H) (b : ValuesWithinOne E H) (y w v u : Vec)
     (g : H y w) (k : H v u) : Cross E v w <=_R sqnorm y +_R sqnorm v :=
   (cross_from_polar Reals (Cross E y w) (Cross E y u) (Cross E v w) (Cross E v u) (sqnorm y) (sqnorm v) (sqnorm (y + v)) (sqnorm (y - v))
     (symmetric_cross E H h y w v u g k) (square_parallelogram E y v)
@@ -106,10 +106,10 @@ Schema cross_between (H : Relation E) (h : SymmetricGraph E H) (m : KeepsSums E 
         (b (y + v) (w + u) (m y v w u g k))))
     (transport Real (r. -_R r <=_R sqnorm (y - v) +_R sqnorm (y - v)) (Cross E (y - v) (w - u)) (Cross E y w -_R Cross E y u -_R (Cross E v w -_R Cross E v u))
       (cross_minus E y v w u)
-      (fle_trans Reals (-_R Cross E (y - v) (w - u)) (fabs Reals (Cross E (y - v) (w - u))) (sqnorm (y - v) +_R sqnorm (y - v)) (fle_neg_abs Reals (Cross E (y - v) (w - u)))
+      (fle_trans Reals (-_R Cross E (y - v) (w - u)) (fabs Reals (Cross E (y - v) (w - u))) (sqnorm (y - v) +_R sqnorm (y - v)) (fneg_le_abs Reals (Cross E (y - v) (w - u)))
         (b (y - v) (w - u) (n y v w u g k))))) ;
 
-Schema value_not_longer (H : Relation E) (h : SymmetricGraph E H) (m : KeepsSums E H) (n : KeepsDifferences E H) (b : ValuesWithinOne E H) (y w : Vec)
+Schema value_not_longer (H : Relation E) (h : SymmetricGraph E H) (m : GraphKeepsSums E H) (n : KeepsDifferences E H) (b : ValuesWithinOne E H) (y w : Vec)
     (g : H y w) (d : DomainNear E H w) : sqnorm w <=_R sqnorm y :=
   (below_all_small Reals (sqnorm w) (sqnorm y)
     (fn (e : Real) (e0 : 0_R <_Reals e) =>
