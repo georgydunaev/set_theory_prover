@@ -14,6 +14,8 @@
 # Proof of the second: U^(-1) e^(-t(A + V')) U is a semigroup of A + V too, and there is only one.
 # How to read the names and premises: as in schroedinger_semigroup.obt.
 use "schroedinger_semigroup.obt";
+use "../functional_analysis/semi_inner_operator.obt";
+use "../functional_analysis/adjoint_operator.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -250,6 +252,97 @@ Schema schroedinger_lipschitz (t : Real) (t0 : 0_R <=_R t) (x : Vec) : n (vsub E
         J u (dense_domain_in_norm E n nq Raised dR) c c0 w (hilbert_is_banach E n nq h) cc uv t t0 x))
     (unit_resolvent_exists em E h n nq uc Raised sR dR pR V sV M M0 v d i)) ;
 End ;
+End ;
+End ;
+End ;
+
+# ---- a unitary operator that commutes with A ----
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Section (U W : Operator E) (l : IsUnitaryOperator E U) (a : IsAdjoint E U W) ;
+# W is the inverse of U
+Schema unitary_back (x : Vec) : W (U x) = x :=
+  (inner_product_separates (vectors E) C (form_of E) (fst (fst (space_laws E))) (snd (snd (snd (snd (snd (fst (space_laws E))))))) (W (U x)) x
+    (y. calc inner (W (U x)) y =_C inner (U x) (U y) by (a (U x)) y =_C inner x y by (fst l) x y)) ;
+Schema unitary_forth (y : Vec) : U (W y) = y :=
+  (exists_elim
+    (x. e. (calc U (W y) = U (W (U x)) by sym e in Vec = U x by unitary_back E U W l a x in Vec = y by e))
+    ((snd l) y)) ;
+Schema unitary_adjoint_back : IsAdjoint E W U :=
+  (fn (x y : Vec) =>
+    (calc inner (U x) y
+      =_C conj (inner y (U x))  by ip_hermitian E (U x) y
+      =_C conj (inner (W y) x)  by sym (a y) x
+      =_C inner x (W y)         by sym ip_hermitian E x (W y))) ;
+Schema unitary_square (x : Vec) : sqnorm (U x) =_R sqnorm x :=
+  (creal_injective E (sqnorm (U x)) (sqnorm x)
+    (calc complex (sqnorm (U x)) =_C inner (U x) (U x) by square_real E (U x) =_C inner x x by (fst l) x x =_C complex (sqnorm x) by sym square_real E x)) ;
+Schema unitary_square_back (x : Vec) : sqnorm (W x) =_R sqnorm x :=
+  calc sqnorm (W x) =_R sqnorm (U (W x)) by sym unitary_square E U W l a (W x) =_R sqnorm x by eq_map Vec Real (z. sqnorm z) (U (W x)) x (unitary_forth E U W l a x) ;
+
+# if A U = U A on the domain of a self-adjoint A, then x is in the domain if U x is
+Schema commuting_graph_back (G : Relation E) (s : SelfAdjointGraph E G) (k : (Forall (x z : Vec) (g : G x z) -> G (U x) (U z))) (x z : Vec) (g : G (U x) (U z)) : G x z :=
+  (snd s) x z
+    (fn (x' z' : Vec) (g' : G x' z') =>
+      (calc inner x z'
+        =_C inner (U x) (U z')  by sym (fst l) x z'
+        =_C inner (U z) (U x')  by (fst s) (U x) (U z) g (U x') (U z') (k x' z' g')
+        =_C inner z x'          by (fst l) z x')) ;
+End ;
+
+Schema operator_linear_in_norm (n : Map (vectors E) R) (nq : NormOf E n) (L : Operator E) (l : IsLinearOperator E L)
+    : IsLinear Reals (normedFrom E n nq) (normedFrom E n nq) L :=
+  (both (Forall (x y : Vec) -> L (x + y) = L x + L y) (Forall (c : Real) (x : Vec) -> L (complex c \Scaling x) = complex c \Scaling L x)
+    (fn (x y : Vec) => (fst l) x y) (fn (c : Real) (x : Vec) => (snd l) (complex c) x)) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) ;
+open inner_signs E ;
+Section (n : Map (vectors E) R) (nq : NormOf E n) ;
+let N := (normedFrom E n nq) ;
+Section (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (G : Relation E) (s : SelfAdjointGraph E G) (dense : DenseDomain E G) (p : PositiveGraph E G)
+    (V : Operator E) (sV : SymmetricOperator E V) (M : Real) (M0 : 0_R <=_R M) (v : BoundedBy Reals N N V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d)
+    (V' : Operator E) (T T' : (Pi (t : Real) -> Operator E))
+    (gT : IsSymmetricGrowing E n nq (SumWith E G V) d T) (gT' : IsSymmetricGrowing E n nq (SumWith E G V') d T')
+    (U W : Operator E) (l : IsUnitaryOperator E U) (a : IsAdjoint E U W) (k : (Forall (x z : Vec) (g : G x z) -> G (U x) (U z)))
+    (m : (Forall (x : Vec) -> V' (U x) = U (V x))) ;
+let lU := (operator_linear_in_norm E n nq U (adjoint_linear E W U (unitary_adjoint_back E U W l a))) ;
+let lW := (operator_linear_in_norm E n nq W (adjoint_linear E U W a)) ;
+let bU := (fn (x : Vec) => (norm_from_squares E n nq (U x) x (fle_of_eq Reals (sqnorm (U x)) (sqnorm x) (unitary_square E U W l a x)))) ;
+let bW := (fn (x : Vec) => (norm_from_squares E n nq (W x) x (fle_of_eq Reals (sqnorm (W x)) (sqnorm x) (unitary_square_back E U W l a x)))) ;
+let back := (fn (x : Vec) => (unitary_back E U W l a x)) ;
+let forth := (fn (x : Vec) => (unitary_forth E U W l a x)) ;
+
+# (A + V') U = U (A + V)
+Schema moved_value (x y : Vec) : vsub E (U y) (V' (U x)) = U (vsub E y (V x)) :=
+  calc vsub E (U y) (V' (U x))
+    = vsub E (U y) (U (V x))  by m x
+    = U (vsub E y (V x))      by sym linear_sub Reals N N U lU y (V x) ;
+Schema moved_sum_to (x y : Vec) (g : (SumWith E G V') (U x) (U y)) : (SumWith E G V) x y :=
+  (commuting_graph_back E U W l a G s k x (vsub E y (V x))
+    (relation_same_value E G (U x) (vsub E (U y) (V' (U x))) (U (vsub E y (V x))) (moved_value em E h n nq uc G s dense p V sV M M0 v d i V' T T' gT gT' U W l a k m x y) g)) ;
+Schema moved_sum_from (x y : Vec) (g : (SumWith E G V) x y) : (SumWith E G V') (U x) (U y) :=
+  (relation_same_value E G (U x) (U (vsub E y (V x))) (vsub E (U y) (V' (U x)))
+    (eq_sym Vec (vsub E (U y) (V' (U x))) (U (vsub E y (V x))) (moved_value em E h n nq uc G s dense p V sV M M0 v d i V' T T' gT gT' U W l a k m x y))
+    (k x (vsub E y (V x)) g)) ;
+
+# W T'(t) U is the semigroup of A + V
+Schema moved_back_growing : IsGrowingSemigroup Reals N (x. y. (SumWith E G V) x y) d (fn (t : Real) (x : Vec) => W ((T' t) (U x))) :=
+  (growing_same Reals N (x. y. (SumWith E G V') (U x) (U y)) (x. y. (SumWith E G V) x y)
+    (fn (x y : Vec) (g : (SumWith E G V') (U x) (U y)) => moved_sum_to em E h n nq uc G s dense p V sV M M0 v d i V' T T' gT gT' U W l a k m x y g)
+    (fn (x y : Vec) (g : (SumWith E G V) x y) => moved_sum_from em E h n nq uc G s dense p V sV M M0 v d i V' T T' gT gT' U W l a k m x y g)
+    d (fn (t : Real) (x : Vec) => W ((T' t) (U x)))
+    (moved_growing Reals N U W lU lW bU bW back forth (x. y. (SumWith E G V') x y) d (fn (t : Real) (t0 : 0_R <=_R t) => fst (growth_positive Reals M d i t t0)) T' (fst gT'))) ;
+
+# e^(-t(A + V')) U = U e^(-t(A + V))
+Schema schroedinger_covariant (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (T' t) (U x) = U ((T t) x) :=
+  calc (T' t) (U x)
+    = U (W ((T' t) (U x)))  by sym unitary_forth E U W l a ((T' t) (U x))
+    = U ((T t) x)
+        by (bounded_below_unique em E h uc n nq (SumWith E G V) (sum_selfadjoint E G s V sV) (sum_dense E G dense V) M M0
+          (sum_bounded_below E G p V sV M (potential_form_above em E h n nq uc G s dense p V sV M M0 v d i)) d i (fn (t : Real) (x : Vec) => W ((T' t) (U x))) T
+          (moved_back_growing em E h n nq uc G s dense p V sV M M0 v d i V' T T' gT gT' U W l a k m) (fst gT) t t0 x) in Vec ;
 End ;
 End ;
 End ;
