@@ -44,6 +44,7 @@ numbers/integer_examples | Examples for sums, products and differences
 numbers/integer_order | The order of the integers
 numbers/fractions | Fractions over a ring
 numbers/fraction_codes | A list of natural numbers for each fraction below one
+numbers/division_examples | Examples for division with remainder and for the codes of fractions
 numbers/rational_codes | One element for each rational number
 numbers/rationals | The ring of the rational numbers
 numbers/rational_field | The ordered field of the rational numbers
@@ -58,6 +59,7 @@ numbers/cut_inverse | The inverse of a cut
 numbers/cuts_of_elements | The cuts of the elements of the field
 numbers/positive_numbers | Numbers that are not negative, as a structure
 numbers/differences | The ring of the differences of positive numbers
+numbers/number_law_examples | Examples for the laws of relations and of positive numbers
 numbers/difference_field | The ordered field of the differences
 numbers/nonneg_suprema | Completeness from the suprema of positive elements
 numbers/difference_embedding | The positive numbers among their differences
@@ -73,9 +75,11 @@ topology/subspace | Subspaces
 topology/product | Products and powers
 topology/countable | Countable sets and countable bases
 topology/limit | Limits
+topology/set_examples | Examples for sets, spaces and maps
 topology/order_topology | The topology of an ordered field
 topology/field_arithmetic | Continuity of sums and products
 topology/countable_basis | Countable bases of products and subspaces
+topology/walk_examples | Examples for the walk through all pairs
 topology/dense_basis | A countable basis from a dense set
 numbers/countable_numbers | The rational numbers are countable
 numbers/real_basis | A countable basis of the real numbers
