@@ -62,13 +62,10 @@ Schema between_up (u k s : Scalar) (i : u <= k) (j : k <= s) : Both (|k - s| <= 
           (eq_sym Scalar (|u - s|) (s - u) d))
         (fle_add_nonneg K (k - u) (s - k) (fsub_nonneg K k s j)))
   qed ;
-Schema abs_swapped (x y : Scalar) : |x - y| = |y - x| :=
-  (eq_trans Scalar (|x - y|) (| -(x - y)|) (|y - x|) (eq_sym Scalar (| -(x - y)|) (|x - y|) (fabs_neg K (x - y)))
-    (eq_map Scalar Scalar (z. |z|) (-(x - y)) (y - x) (calc -(x - y) = y - x by algebra))) ;
 Schema between_down (u k s : Scalar) (i : s <= k) (j : k <= u) : Both (|k - s| <= |u - s|) (|u - k| <= |u - s|) :=
   (both (|k - s| <= |u - s|) (|u - k| <= |u - s|)
-    (fle_eq K (|s - k|) (|k - s|) (|s - u|) (|u - s|) (abs_swapped K s k) (abs_swapped K s u) (snd (between_up K s k u i j)))
-    (fle_eq K (|k - u|) (|u - k|) (|s - u|) (|u - s|) (abs_swapped K k u) (abs_swapped K s u) (fst (between_up K s k u i j)))) ;
+    (fle_eq K (|s - k|) (|k - s|) (|s - u|) (|u - s|) (abs_swap K s k) (abs_swap K s u) (snd (between_up K s k u i j)))
+    (fle_eq K (|k - u|) (|u - k|) (|s - u|) (|u - s|) (abs_swap K k u) (abs_swap K s u) (fst (between_up K s k u i j)))) ;
 Schema held_near (a b : Scalar) (ab : a <= b) (s : Scalar) (i : a <= s) (j : s <= b) (u : Scalar)
     : Both (|heldTime K a b u - s| <= |u - s|) (|u - heldTime K a b u| <= |u - s|) :=
   (or_elim (u <= s) (s <= u) (Both (|heldTime K a b u - s| <= |u - s|) (|u - heldTime K a b u| <= |u - s|))
@@ -164,7 +161,7 @@ Schema speed_between_times (A : Path K E) (a b N : Scalar) (h : SpeedBelow K E A
         (eq_map Scalar Scalar (z. N * z) (s - k) (|k - s|)
           (eq_trans Scalar (s - k) (|s - k|) (|k - s|)
             (eq_sym Scalar (|s - k|) (s - k) (fabs_of_nonneg K (s - k) (fsub_nonneg K k s l)))
-            (abs_swapped K s k)))
+            (abs_swap K s k)))
         ((((h k) s) i') l j)))
     (fle_total K s k)) ;
 Schema error_of_slope (c c' : Path K E) (a b C : Scalar) (C0 : 0 <= C)
@@ -460,7 +457,7 @@ Schema rooted_step (R : Scalar) (f w q l : Path K (fieldNormed K)) (sg : Scalar)
         (slope_turned K (q s) (q t) r (w s * d) (t - s) (s - t) (calc s - t = -(t - s) by algebra) qt)
         (slope_turned K (l s) (l t) sg d (t - s) (s - t) (calc s - t = -(t - s) by algebra) lt)
         (transport Scalar (z. (sg + d) * (sg + d) * z <= w s * d) (|t - s|) (s - t)
-          (eq_trans Scalar (|t - s|) (|s - t|) (s - t) (abs_swapped K t s) (fabs_of_nonneg K (s - t) (fsub_nonneg K t s j)))
+          (eq_trans Scalar (|t - s|) (|s - t|) (s - t) (abs_swap K t s) (fabs_of_nonneg K (s - t) (fsub_nonneg K t s j)))
           n)))) ;
 Schema smaller_of_four (a b c d : Scalar) (a0 : 0 < a) (b0 : 0 < b) (c0 : 0 < c) (d0 : 0 < d)
     : (Exists (m : Scalar) * Both (0 < m) (Both (Both (m <= a) (m <= b)) (Both (m <= c) (m <= d)))) :=
