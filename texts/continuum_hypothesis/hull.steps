@@ -1,0 +1,96 @@
+# For a formula T(k,z,a,b) and a set x there is a countable set n with x ∈ n that contains, for each k in the first limit level and all
+# a and b in n, a z with T(k,z,a,b), if there is one. An element of n is the value of a name; the names are in the first limit level.
+use injections.steps
+use limit.steps
+
+# z is a possible value of the name p = ⟨k,⟨s,t⟩⟩, where f gives the values of s and t
+def Fits(T/4, p, f, z) := ∃k s t a b. IsCode(p, k, s, t) ∧ OPairIn(s, a, f) ∧ OPairIn(t, b, f) ∧ T(k, z, a, b)
+# the value of p is the least such z, or x if there is none
+def IsValue(T/4, x, p, f, y) := (Fits(T, p, f, y) ∧ ∀z. Less(z, y) → ¬ Fits(T, p, f, z)) ∨ (y = x ∧ ¬ ∃z. Fits(T, p, f, z))
+def IsHull(T/4, u, x, n) := x ∈ n ∧ ∀k a b. k ∈ u ∧ a ∈ n ∧ b ∈ n → (∃z. T(k, z, a, b)) → ∃z∈n. T(k, z, a, b)
+
+lemma less_in_birth (w s p) hw: IsBirth(w, p); hs: s ∈ w |- Less(s, p)
+  obtain v hv: v ∈ w ∧ IsBirth(v, s) by only hw hs IsBirth birth_is
+  by only hv hw Less
+
+lemma parts_before (p k s t) vl: ∀x. IsConstructible(x); h: IsCode(p, k, s, t) |- Less(s, p) ∧ Less(t, p)
+  obtain v hv: IsLevel(v) ∧ p ∈ v by only vl IsConstructible
+  obtain w hw: IsBirth(w, p) by only hv birth_is
+  have sub: ∀y∈p. y ∈ w by only hw IsBirth InStep Arises level_transitive
+  have tr: ∀y z. y ∈ w ∧ z ∈ y → z ∈ w by only hw IsBirth level_transitive
+  obtain q hq: isOPair(p, k, q) ∧ isOPair(q, s, t) by only h IsCode
+  obtain c d hc: isPair(c, k, k) ∧ isPair(d, k, q) ∧ isPair(p, c, d) by only hq isOPair
+  have m: q ∈ w by only hc isPair sub tr
+  obtain c' d' hd: isPair(c', s, s) ∧ isPair(d', s, t) ∧ isPair(q, c', d') by only hq isOPair
+  have m2: s ∈ w ∧ t ∈ w by only hd isPair m tr
+  by only m2 hw less_in_birth
+
+lemma value_is (T/4; x p f) vl: ∀x. IsConstructible(x) |- ∃y. IsValue(T, x, p, f, y)
+  cases c: (∃z. Fits(T, p, f, z)) ∨ ¬ ∃z. Fits(T, p, f, z) by only
+    { obtain z hz: Fits(T, p, f, z) by only c
+      by only vl hz IsValue less_least[z. Fits(T, p, f, z)] }
+    { by only c IsValue }
+
+lemma value_unique (T/4; x p f y z) vl: ∀x. IsConstructible(x); h: IsValue(T, x, p, f, y); k: IsValue(T, x, p, f, z) |- y = z
+  by IsValue less_total
+
+lemma fits_agree (T/4; u p f g y) vl: ∀x. IsConstructible(x); pu: p ∈ u; hu: IsLevel(u); h: AgreeBelow(Less, u, p, f, g); k: Fits(T, p, f, y) |- Fits(T, p, g, y)
+  obtain k' s t a b h1: IsCode(p, k', s, t) ∧ OPairIn(s, a, f) ∧ OPairIn(t, b, f) ∧ T(k', y, a, b) by only k Fits
+  have l: Less(s, p) ∧ Less(t, p) by only vl h1 parts_before
+  have m: s ∈ u ∧ t ∈ u by only l pu hu less_below
+  have q: OPairIn(s, a, g) ∧ OPairIn(t, b, g) by only h h1 l m AgreeBelow
+  by only q h1 Fits
+
+lemma value_agree (T/4; u x p f g y) vl: ∀x. IsConstructible(x); pu: p ∈ u; hu: IsLevel(u); h: AgreeBelow(Less, u, p, f, g); k: IsValue(T, x, p, f, y) |- IsValue(T, x, p, g, y)
+  have t: AgreeBelow(Less, u, p, g, f) by only h AgreeBelow
+  have m: ∀z. Fits(T, p, f, z) ↔ Fits(T, p, g, z) by only vl pu hu h t fits_agree[T]
+  by only m k IsValue
+
+# an image of a set of constructible sets has an injection into the set: to the least element of which it is the image
+lemma image_injects (u f n) vl: ∀x. IsConstructible(x); fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z; hn: ∀y∈n. ∃p∈u. OPairIn(p, y, f) |- Injects(n, u)
+  have t: ∀y∈n. ∃p∈u. p ∈ u ∧ OPairIn(p, y, f) ∧ ∀q. Less(q, p) → ¬ (q ∈ u ∧ OPairIn(q, y, f))
+    { take y assume hy
+      obtain p hp: p ∈ u ∧ OPairIn(p, y, f) by only hn hy
+      by only vl hp less_least[p. p ∈ u ∧ OPairIn(p, y, f)] }
+  have un: ∀y∈n. ∀p q. (p ∈ u ∧ OPairIn(p, y, f) ∧ ∀q. Less(q, p) → ¬ (q ∈ u ∧ OPairIn(q, y, f))) ∧ (q ∈ u ∧ OPairIn(q, y, f) ∧ ∀p. Less(p, q) → ¬ (p ∈ u ∧ OPairIn(p, y, f))) → p = q by only vl less_total
+  have i: ∀y∈n. ∀z∈n. ∀p. (p ∈ u ∧ OPairIn(p, y, f) ∧ ∀q. Less(q, p) → ¬ (q ∈ u ∧ OPairIn(q, y, f))) ∧ (p ∈ u ∧ OPairIn(p, z, f) ∧ ∀q. Less(q, p) → ¬ (q ∈ u ∧ OPairIn(q, z, f))) → y = z by only fn
+  by use injection_from[y p. p ∈ u ∧ OPairIn(p, y, f) ∧ ∀q. Less(q, p) → ¬ (q ∈ u ∧ OPairIn(q, y, f))](n, u) only t un i
+
+lemma hull (T/4; u x) vl: ∀x. IsConstructible(x); hu: IsLimit(u) |- ∃n. IsHull(T, u, x, n) ∧ Injects(n, u)
+  have lu: IsLevel(u) by only hu IsLimit
+  have wf: IsWellFounded(Less, u) by less_well_founded
+  have ex: ∀p∈u. ∀f. ∃y. IsValue(T, x, p, f, y) by only vl value_is[T]
+  have un: ∀p f y z. IsValue(T, x, p, f, y) ∧ IsValue(T, x, p, f, z) → y = z by only vl value_unique[T]
+  have loc: ∀p f g y. AgreeBelow(Less, u, p, f, g) ∧ p ∈ u ∧ IsValue(T, x, p, f, y) → p ∈ u ∧ IsValue(T, x, p, g, y) by only vl lu value_agree[T]
+  obtain f hf0: IsRecursive([p f y. p ∈ u ∧ IsValue(T, x, p, f, y)], u, f) by use recursion[p f y. p ∈ u ∧ IsValue(T, x, p, f, y)][Less](u) only wf ex un loc
+  have hf: IsFunctional(f) ∧ (∀p∈u. ∃y. OPairIn(p, y, f)) ∧ ∀p y. OPairIn(p, y, f) → p ∈ u ∧ IsValue(T, x, p, f, y) by only hf0 IsRecursive
+  have fn: ∀x y z. OPairIn(x, y, f) ∧ OPairIn(x, z, f) → y = z by only hf IsFunctional
+  obtain n hn: ∀y. y ∈ n ↔ ∃p. OPairIn(p, y, f) by range_is
+  have rich: IsRich([x. x ∈ u]) by only hu limit_rich
+  have xn: x ∈ n
+    { obtain e he: isEmpty(e) by empty_is
+      obtain y hy: y ∈ u by only hu IsLimit
+      have eu: e ∈ u by only rich he hy rich_empty[x. x ∈ u]
+      have no: ¬ ∃z. Fits(T, e, f, z) by only he isEmpty Fits IsCode isOPair isPair
+      obtain y hy: OPairIn(e, y, f) by only hf eu
+      by only hy hf no hn IsValue }
+  have cl: ∀k a b. k ∈ u ∧ a ∈ n ∧ b ∈ n → (∃z. T(k, z, a, b)) → ∃z∈n. T(k, z, a, b)
+    { take k a b assume h h2
+      obtain s hs: OPairIn(s, a, f) by only h hn
+      obtain t ht: OPairIn(t, b, f) by only h hn
+      obtain p hp: IsCode(p, k, s, t) by code_is
+      have pu: p ∈ u
+        { obtain q hq: isOPair(p, k, q) ∧ isOPair(q, s, t) by only hp IsCode
+          have m: q ∈ u by only rich hq hs ht hf rich_opair[x. x ∈ u]
+          by only rich hq m h rich_opair[x. x ∈ u] }
+      obtain y hy: OPairIn(p, y, f) by only pu hf
+      have v: IsValue(T, x, p, f, y) by only hy hf
+      have fits: ∃z. Fits(T, p, f, z) by only hs ht hp h2 Fits
+      have m: Fits(T, p, f, y) by only v fits IsValue
+      obtain k' s' t' a' b' hm: IsCode(p, k', s', t') ∧ OPairIn(s', a', f) ∧ OPairIn(t', b', f) ∧ T(k', y, a', b') by only m Fits
+      have e: k = k' ∧ s = s' ∧ t = t' by only hp hm code_injective
+      have e2: a = a' ∧ b = b' by only e hs ht hm fn
+      have r: T(k, y, a, b) by only e e2 hm
+      by only r hy hn }
+  have i: Injects(n, u) { have m: ∀y∈n. ∃p∈u. OPairIn(p, y, f) by only hn hf by only vl fn m image_injects }
+  by only xn cl i IsHull

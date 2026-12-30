@@ -18,7 +18,7 @@ A file has these parts (# begins a comment; what stands before the first part an
 
 Formulas: ∀x y∈a. ∃z. ¬ ∧ ∨ → ↔ ⊥ ∈ ∉ = ≠ ⊆ and NAME(x, y, [z. FORMULA]); names of formulas begin with a capital (or are those of zfct.obt).
 Steps: take x y; assume h; have h: F by HINTS; have h: F { STEPS }; obtain x y h: F by HINTS; sep b h: x∈a. F;
-cases h: F ∨ G by HINTS { STEPS } { STEPS }; contra h; and at the end `by HINTS`.
+cases h: F ∨ G by HINTS { STEPS } { STEPS }, with more blocks for more parts; contra h; and at the end `by HINTS`.
 Hints: a lemma, LEMMA(a,b) for these sets as the first ones, LEMMA[x y. F] with its formulas, NAME of a definition to unfold,
 and `only h k` to use these local facts and no others. `by use LEMMA(a,b) HINTS` cites a lemma, or a
 local fact (∀x y. A → B), that gives the goal as it stands, and
@@ -234,6 +234,17 @@ class Reader:
     def next(self):
         self.i += 1
         return self.t[self.i - 1] if self.i <= len(self.t) else ""
+
+    def after_block(self):
+        """The word after the block { ... } that begins here."""
+        i = self.i
+        depth = 0
+        while i < len(self.t):
+            depth += {"{": 1, "}": -1}.get(self.t[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        return self.t[i] if i < len(self.t) else ""
 
     def want(self, s):
         if self.next() != s:
@@ -1754,6 +1765,15 @@ class Proof:
         # [WHY] The type checker's work doubles with each step inside a step, so what follows many steps is a lemma of its own.
         return self.own_lemma("rest", goal, ctx, p, 0) if cut else p
 
+    def cases(self, goal, ctx, h, f, q):
+        """The blocks for the parts of the disjunction f, which q proves; the last block has the rest."""
+        self.r.want("{")
+        p1 = self.steps(goal, {**ctx, h: f[1]}, True)
+        if f[2][0] == "or" and self.r.after_block() == "{":
+            return ("cases", q, h, p1, h, self.cases(goal, ctx, h, f[2], ("h", h)))
+        self.r.want("{")
+        return ("cases", q, h, p1, h, self.steps(goal, {**ctx, h: f[2]}, True))
+
     def step(self, goal, ctx, closing):
         r, w = self.r, self.w
         word = r.next()
@@ -1849,13 +1869,10 @@ class Proof:
                 raise Problem("cases needs a disjunction")
             r.want("by")
             q = self.auto(f, ctx, h)
-            r.want("{")
-            p1 = self.steps(goal, {**ctx, h: f[1]}, True)
-            r.want("{")
-            p2 = self.steps(goal, {**ctx, h: f[2]}, True)
+            p = self.cases(goal, ctx, h, f, q)
             if closing:
                 r.want("}")
-            return ("cases", q, h, p1, h, p2)
+            return p
         if word == "contra":
             h = r.name()
             p = self.steps(FALSE, {**ctx, h: ("not", goal)}, closing)
