@@ -16,7 +16,7 @@ use "constant_projections.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema turned_sum (a b : Scalar) : a + b = b + a := (calc a + b = b + a by algebra) ;
+Schema swapped_sum (a b : Scalar) : a + b = b + a := (calc a + b = b + a by algebra) ;
 Schema half_each_side (a d : Scalar) : (a + half * d) - (a - half * d) = d := (calc (a + half * d) - (a - half * d) = half * d + half * d by algebra = d by fhalf_sum K d) ;
 Schema bound_without_square (b q m : Scalar) (q0 : 0 < q) (m0 : 0 <= m) (h : b * b * q <= m * m * q) : |b| <= m :=
   (fabs_le_of_square K b m m0 (fle_cancel_left_factor K q (b * b) (m * m) (fst q0) (fn (n : q = 0) => (snd q0) (eq_sym Scalar q 0 n))
@@ -86,6 +86,14 @@ Schema spectral_point_within (a : Real) (s : IsSpectralPoint em E sup P p c w a)
       qed)))
     (within_or_outside E P p c w a)) ;
 
+# without a spectral point between r and s the step from r to s is 0
+Schema no_point_no_step (r s : Real) (l : r <=_R s) (q : Not (Exists (a : Real) * Both (Both (r <=_R a) (a <=_R s)) (IsSpectralPoint em E sup P p c w a))) (y : Vec) : (stepOf E P r s) y = 0 :=
+  proof
+    have g : (Forall (a : Real) (i : r <=_R a) (j : a <=_R s) -> HasGapAt E P a) by (fn (a : Real) (i : r <=_R a) (j : a <=_R s) => by_contradiction em (HasGapAt E P a) (z. q
+      (exists_intro (a. Both (Both (r <=_R a) (a <=_R s)) (IsSpectralPoint em E sup P p c w a)) a (both (Both (r <=_R a) (a <=_R s)) (IsSpectralPoint em E sup P p c w a) (both (r <=_R a) (a <=_R s) i j) z))))
+    show (stepOf E P r s) y = 0 by eq_trans Vec (vsub E ((P s) y) ((P r) y)) (vsub E ((P r) y) ((P r) y)) 0 (eq_map Vec Vec (v. vsub E v ((P r) y)) ((P s) y) ((P r) y) (constant_between_gaps em E sup P p r s l g y)) (group_neg_right (vectors E) ((P r) y))
+  qed ;
+
 Section (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (T : Operator E) (h : IsFunctionOf E P f c T) ;
 
 # ---- the norm ----
@@ -101,9 +109,7 @@ Schema step_by_spectrum (m : Real) (m0 : 0_R <=_R m) (k : (Forall (a : Real) (s 
         show G by step_within em E sup P p c w f m m0 T (fst (fst h)) (snd (fst h)) d e e0 n r s a (fst (fst ha)) (snd (fst ha)) j (spectral_point_within em E sup P p c w a (snd ha)) (k a (snd ha)) x
       qed)
       (q. proof
-        have g : (Forall (a : Real) (i : r <=_R a) (j : a <=_R s) -> HasGapAt E P a) by (fn (a : Real) (i : r <=_R a) (j : a <=_R s) => by_contradiction em (HasGapAt E P a) (z. q
-          (exists_intro (a. Both (Both (r <=_R a) (a <=_R s)) (IsSpectralPoint em E sup P p c w a)) a (both (Both (r <=_R a) (a <=_R s)) (IsSpectralPoint em E sup P p c w a) (both (r <=_R a) (a <=_R s) i j) z))))
-        have o : (Forall (y : Vec) -> (stepOf E P r s) y = 0) by (fn (y : Vec) => eq_trans Vec (vsub E ((P s) y) ((P r) y)) (vsub E ((P r) y) ((P r) y)) 0 (eq_map Vec Vec (v. vsub E v ((P r) y)) ((P s) y) ((P r) y) (constant_between_gaps em E sup P p r s l g y)) (group_neg_right (vectors E) ((P r) y)))
+        have o : (Forall (y : Vec) -> (stepOf E P r s) y = 0) by (fn (y : Vec) => no_point_no_step em E sup P p c w r s l q y)
         show G by zero_error_small E P p c w r s 0_R (e +_R m) x (T x) (o (T x)) (o x)
       qed)
       (em Q)
@@ -144,7 +150,7 @@ Schema bound_from_operator (m : Real) (m0 : 0_R <=_R m) (k : (Forall (x : Vec) -
   (fle_of_all_above Reals (fabs Reals (f a)) m (e. e0.
     proof
       obtain (y : Vec) where hy by almost_eigenvector em E sup P p c w f T h a s e e0
-      show fabs Reals (f a) <=_R m +_R e by transport Real (z. fabs Reals (f a) <=_R z) (e +_R m) (m +_R e) (turned_sum Reals e m) (number_from_multiple E (T y) y (f a) m e m0 (fst e0) (fst hy) (k y) (snd hy))
+      show fabs Reals (f a) <=_R m +_R e by transport Real (z. fabs Reals (f a) <=_R z) (e +_R m) (m +_R e) (swapped_sum Reals e m) (number_from_multiple E (T y) y (f a) m e m0 (fst e0) (fst hy) (k y) (snd hy))
     qed)) ;
 
 # ---- positivity ----
