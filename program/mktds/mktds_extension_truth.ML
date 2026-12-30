@@ -87,6 +87,7 @@ struct
                       val th = List.foldr (fn (v, th) => allInI (name v) plain_codes th) (move (fn w => mem w plain_codes) (sym e) h) inner
                     in (if null (hyps th) then over_lemmas := (key, th) :: !over_lemmas else (); th) end
             in List.foldl (fn (u, th) => allInE th (over hs u)) (MKTDSArithmeticLaws.renamed th) (List.filter is_code us) end
+        | Var _ => assume (mem u plain_codes)       (* [WHY] a hypothesis, as is_point has it: a formula may have a variable for a formula *)
         | _ => raise MKTDS "over: no code")
 
     val closed_are_plain =

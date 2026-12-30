@@ -1,0 +1,218 @@
+# V = L gives the continuum hypothesis, in the form of program/obt/zfct.obt: a set x of numbers is in a countable level, so only
+# countably many sets are before x in the order of L.
+use hull.steps
+use collapse.steps
+use countable.steps
+
+# ==== a countable closed set ====
+
+# what a set n must contain, together with a and b, to be closed; k tells which of the eight requirements is meant
+def Want0(z, a, b) := (z ∈ a ∧ z ∉ b) ∨ (a = b ∧ isSucc(z, a))
+def Want1(z, a, b) := isPair(z, a, b)
+def Want2(z, a, b) := isPair(a, b, z) ∨ ((¬ ∃d. isPair(a, b, d)) ∧ ∃d. isPair(a, z, d))
+def Want3(z, a, b) := OPairIn(a, z, b)
+def Want4(z, a, b) := ∃q r x y. isOPair(b, q, r) ∧ isOPair(z, x, y) ∧ OPairIn(a, x, q) ∧ OPairIn(a, y, r) ∧ x ∈ y
+def Want5(z, a, b) := (a = b ∧ IsBirth(z, a)) ∨ (a ≠ b ∧ isEmpty(z))
+def Want6(z, a, b) := ∃c d. isOPair(z, c, d) ∧ c ∈ b ∧ d ∈ b ∧ Arises(a, b, c, d)
+def Want7(z, a, b) := ∃c d. isOPair(b, c, d) ∧ Arises(z, a, c, d)
+def Want(k, z, a, b) := (IsNum0(k) ∧ Want0(z, a, b)) ∨ (IsNum1(k) ∧ Want1(z, a, b)) ∨ (IsNum2(k) ∧ Want2(z, a, b)) ∨ (IsNum3(k) ∧ Want3(z, a, b))
+  ∨ (IsNum4(k) ∧ Want4(z, a, b)) ∨ (IsNum5(k) ∧ Want5(z, a, b)) ∨ (IsNum6(k) ∧ Want6(z, a, b)) ∨ (IsNum7(k) ∧ Want7(z, a, b))
+
+lemma want0_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want0(z, a, b)) → ∃z∈n. Want0(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum0(k) ∧ k ∈ u by only r ho rich_num0[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want0(z, a, b) by only hk Want num01 num02 num03 num04 num05 num06 num07
+  by only e h hk IsHull
+
+lemma want1_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want1(z, a, b)) → ∃z∈n. Want1(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum1(k) ∧ k ∈ u by only r ho rich_num1[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want1(z, a, b) by only hk Want num01 num12 num13 num14 num15 num16 num17
+  by only e h hk IsHull
+
+lemma want2_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want2(z, a, b)) → ∃z∈n. Want2(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum2(k) ∧ k ∈ u by only r ho rich_num2[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want2(z, a, b) by only hk Want num02 num12 num23 num24 num25 num26 num27
+  by only e h hk IsHull
+
+lemma want3_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want3(z, a, b)) → ∃z∈n. Want3(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum3(k) ∧ k ∈ u by only r ho rich_num3[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want3(z, a, b) by only hk Want num03 num13 num23 num34 num35 num36 num37
+  by only e h hk IsHull
+
+lemma want4_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want4(z, a, b)) → ∃z∈n. Want4(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum4(k) ∧ k ∈ u by only r ho rich_num4[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want4(z, a, b) by only hk Want num04 num14 num24 num34 num45 num46 num47
+  by only e h hk IsHull
+
+lemma want5_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want5(z, a, b)) → ∃z∈n. Want5(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum5(k) ∧ k ∈ u by only r ho rich_num5[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want5(z, a, b) by only hk Want num05 num15 num25 num35 num45 num56 num57
+  by only e h hk IsHull
+
+lemma want6_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want6(z, a, b)) → ∃z∈n. Want6(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum6(k) ∧ k ∈ u by only r ho rich_num6[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want6(z, a, b) by only hk Want num06 num16 num26 num36 num46 num56 num67
+  by only e h hk IsHull
+
+lemma want7_met (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- ∀a b. a ∈ n ∧ b ∈ n → (∃z. Want7(z, a, b)) → ∃z∈n. Want7(z, a, b)
+  have r: IsRich([x. x ∈ u]) by only hu limit_rich
+  obtain o ho: o ∈ u by only hu IsLimit
+  obtain k hk: IsNum7(k) ∧ k ∈ u by only r ho rich_num7[x. x ∈ u]
+  have e: ∀z a b. Want(k, z, a, b) ↔ Want7(z, a, b) by only hk Want num07 num17 num27 num37 num47 num57 num67
+  by only e h hk IsHull
+
+# ==== it is closed ====
+
+lemma hull_pairs (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- HasPairs(n)
+  have xn: x ∈ n by only h IsHull
+  have k1: ∀a b p. a ∈ n ∧ b ∈ n ∧ isPair(p, a, b) → p ∈ n
+    { take a b p assume m
+      obtain q hq: q ∈ n ∧ Want1(q, a, b) by only m hu h want1_met Want1
+      have e: q = p by only hq m Want1 pair_same
+      by only e hq }
+  have k2: ∀a b p. p ∈ n ∧ isPair(p, a, b) → a ∈ n ∧ b ∈ n
+    { take a b p assume m
+      have self: ¬ ∃d. isPair(p, p, d) by only isPair not_in_itself
+      have ex: ∃z. Want2(z, p, p) by only self m Want2
+      obtain c hc: c ∈ n ∧ Want2(c, p, p) by only ex m hu h want2_met
+      obtain d hd: isPair(p, c, d) by only hc self Want2
+      obtain d' h': d' ∈ n ∧ Want2(d', p, c) by only m hc hd hu h want2_met Want2
+      have h2: isPair(p, c, d') by only h' hd Want2
+      by only m h2 h' hc isPair }
+  have k3: ∃e∈n. isEmpty(e)
+    { obtain y hy: isPair(y, x, x) by pair_is
+      have yn: y ∈ n by only k1 xn hy
+      have ne: x ≠ y by only hy isPair not_in_itself
+      obtain e he: isEmpty(e) by empty_is
+      have ex: ∃z. Want5(z, x, y) by only ne he Want5
+      obtain o ho: o ∈ n ∧ Want5(o, x, y) by only ex xn yn hu h want5_met
+      by only ho ne Want5 }
+  by only k1 k2 k3 HasPairs
+
+lemma hull_opair (n a b) c: HasPairs(n); ha: a ∈ n; hb: b ∈ n |- ∃p∈n. isOPair(p, a, b)
+  by opair_is closed_opair
+
+lemma hull_apart (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n) |- TellsApart(n)
+  have k: ∀a b. a ∈ n ∧ b ∈ n → (∃z. z ∈ a ∧ z ∉ b) → ∃z∈n. z ∈ a ∧ z ∉ b
+    { take a b assume m ex
+      have ne: a ≠ b by only ex
+      obtain z hz: z ∈ n ∧ Want0(z, a, b) by only m ex hu h want0_met Want0
+      by only hz ne Want0 }
+  by only k TellsApart
+
+lemma hull_values (u x n) hu: IsLimit(u); h: IsHull(Want, u, x, n); c: HasPairs(n) |- HasValues(n)
+  have k1: ∀z q. z ∈ n ∧ q ∈ n → (∃y. OPairIn(z, y, q)) → ∃y∈n. OPairIn(z, y, q) by only hu h want3_met Want3
+  have k2: ∀z q r. z ∈ n ∧ q ∈ n ∧ r ∈ n → (∃x y. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y) → ∃x∈n. ∃y∈n. OPairIn(z, x, q) ∧ OPairIn(z, y, r) ∧ x ∈ y
+    { take z q r assume m ex
+      obtain s t h1: OPairIn(z, s, q) ∧ OPairIn(z, t, r) ∧ s ∈ t by only ex
+      obtain p hp: p ∈ n ∧ isOPair(p, q, r) by only c m hull_opair
+      obtain o ho: isOPair(o, s, t) by opair_is
+      have ex2: ∃o. Want4(o, z, p) by only h1 hp ho Want4
+      obtain w hw: w ∈ n ∧ Want4(w, z, p) by only ex2 m hp hu h want4_met
+      obtain q' r' s' t' h2: isOPair(p, q', r') ∧ isOPair(w, s', t') ∧ OPairIn(z, s', q') ∧ OPairIn(z, t', r') ∧ s' ∈ t' by only hw Want4
+      have e: q = q' ∧ r = r' by only h2 hp opair_injective
+      have d: s' ∈ n ∧ t' ∈ n by only c hw h2 closed_opair
+      by only e d h2 }
+  by only k1 k2 HasValues
+
+lemma hull_steps (u x n) vl: ∀x. IsConstructible(x); hu: IsLimit(u); h: IsHull(Want, u, x, n); c: HasPairs(n) |- HasSteps(n)
+  have k1: ∀t∈n. ∃w∈n. IsBirth(w, t)
+    { take t assume ht
+      obtain v hv: IsLevel(v) ∧ t ∈ v by only vl IsConstructible
+      obtain w hw: IsBirth(w, t) by only hv birth_is
+      have ex: ∃z. Want5(z, t, t) by only hw Want5
+      obtain y hy: y ∈ n ∧ Want5(y, t, t) by only ex ht hu h want5_met
+      by only hy Want5 }
+  have k2: ∀t w. t ∈ n ∧ w ∈ n → (∃a b. a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b)) → ∃a∈n. ∃b∈n. a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b)
+    { take t w assume m ex
+      obtain a b h1: a ∈ w ∧ b ∈ w ∧ Arises(t, w, a, b) by only ex
+      obtain o ho: isOPair(o, a, b) by opair_is
+      have ex2: ∃o. Want6(o, t, w) by only h1 ho Want6
+      obtain p hp: p ∈ n ∧ Want6(p, t, w) by only ex2 m hu h want6_met
+      obtain a' b' h2: isOPair(p, a', b') ∧ a' ∈ w ∧ b' ∈ w ∧ Arises(t, w, a', b') by only hp Want6
+      have d: a' ∈ n ∧ b' ∈ n by only c hp h2 closed_opair
+      by only d h2 }
+  have k3: ∀t w a b. w ∈ n ∧ a ∈ n ∧ b ∈ n ∧ Arises(t, w, a, b) → t ∈ n
+    { take t w a b assume m
+      obtain p hp: p ∈ n ∧ isOPair(p, a, b) by only c m hull_opair
+      have ex: ∃z. Want7(z, w, p) by only hp m Want7
+      obtain y hy: y ∈ n ∧ Want7(y, w, p) by only ex hp m hu h want7_met
+      obtain a' b' h2: isOPair(p, a', b') ∧ Arises(y, w, a', b') by only hy Want7
+      have e: a = a' ∧ b = b' by only h2 hp opair_injective
+      have e2: y = t by only e h2 m arises_unique
+      by only e2 hy }
+  by only k1 k2 k3 HasSteps
+
+lemma hull_omega (u x n w) hu: IsLimit(u); h: IsHull(Want, u, x, n); c: HasPairs(n); hw: isOmega(w) |- w ⊆ n
+  obtain o ho: o ∈ n ∧ isEmpty(o) by only c HasPairs
+  have k0: ∀e. isEmpty(e) → e ∈ n
+    { take e assume he
+      have q: e = o by only he ho isEmpty eq_ext(e, o)
+      by only q ho }
+  have k1: ∀m s. m ∈ w ∧ m ∈ n ∧ isSucc(s, m) → s ∈ n
+    { take m s assume a
+      obtain z hz: z ∈ n ∧ Want0(z, m, m) by only a hu h want0_met Want0
+      have q: isSucc(z, m) by only hz Want0
+      have e: z = s by only q a succ_same
+      by only e hz }
+  have k: ∀m∈w. m ∈ n by only hw k0 k1 omega_induction[m. m ∈ n]
+  by only k
+
+lemma omega_transitive (w) hw: isOmega(w) |- ∀m∈w. ∀z∈m. z ∈ w
+  have k0: ∀e. isEmpty(e) → ∀z∈e. z ∈ w by isEmpty
+  have k1: ∀m s. m ∈ w ∧ (∀z∈m. z ∈ w) ∧ isSucc(s, m) → ∀z∈s. z ∈ w by isSucc
+  by only hw k0 k1 omega_induction[m. ∀z∈m. z ∈ w]
+
+# ==== a set of numbers is in a countable level ====
+
+lemma in_countable_level (w x) vl: ∀x. IsConstructible(x); hw: isOmega(w); hx: x ⊆ w |- ∃v. IsLevel(v) ∧ x ∈ v ∧ Injects(v, w)
+  obtain u hu: IsFirstLimit(u) by first_limit_is
+  have lu: IsLimit(u) by only hu IsFirstLimit
+  obtain n hn: IsHull(Want, u, x, n) ∧ Injects(n, u) by only vl lu hull[Want]
+  have c1: HasPairs(n) by only lu hn hull_pairs
+  have c2: TellsApart(n) by only lu hn hull_apart
+  have c3: HasValues(n) by only lu hn c1 hull_values
+  have c4: HasSteps(n) by only vl lu hn c1 hull_steps
+  have cl: IsClosed(n) by only c1 c2 c3 c4 IsClosed
+  obtain f m hf: IsCollapse(f, n, m) by collapse_is
+  have i: IsIso(f, n, m) by only hf c2 collapse_iso
+  have lm: IsLevel(m) by only i cl image_level
+  have xn: x ∈ n by only hn IsHull
+  have wn: ∀y∈w. y ∈ n ∧ ∀z∈y. z ∈ w by only hw lu hn c1 hull_omega omega_transitive
+  have fx: OPairIn(x, x, f) by only i wn hx xn not_moved
+  have xm: x ∈ m by only fx i IsIso
+  have back: Injects(m, n)
+    { have t: ∀y∈m. ∃z∈n. OPairIn(z, y, f) by only i IsIso
+      have fn: ∀y∈m. ∀z z'. OPairIn(z, y, f) ∧ OPairIn(z', y, f) → z = z' by only i IsIso
+      have inj: ∀y∈m. ∀y'∈m. ∀z. OPairIn(z, y, f) ∧ OPairIn(z, y', f) → y = y' by only i IsIso
+      by use injection_from[y z. OPairIn(z, y, f)](m, n) only t fn inj }
+  have j: Injects(u, w) by only vl hu hw first_limit_countable
+  have j2: Injects(m, w) by only back hn j injects_transitive
+  by only lm xm j2
+
+lemma continuum_in_words (w p s) vl: ∀x. IsConstructible(x); hw: isOmega(w); hp: isPower(p, w); hs: s ⊆ p |- Injects(s, w) ∨ Injects(p, s)
+  cases c: Injects(p, s) ∨ ∃x∈p. ∃i. (∀y. y ∈ i ↔ y ∈ p ∧ Less(y, x)) ∧ Injects(s, i) by only vl greedy
+    { by only c }
+    { obtain x i hx: x ∈ p ∧ (∀y. y ∈ i ↔ y ∈ p ∧ Less(y, x)) ∧ Injects(s, i) by only c
+      have sub: x ⊆ w by only hx hp isPower
+      obtain v hv: IsLevel(v) ∧ x ∈ v ∧ Injects(v, w) by only vl hw sub in_countable_level
+      have iv: i ⊆ v by only hx hv less_below
+      have j: Injects(i, w) by only iv hv injects_subset injects_transitive
+      by only hx j injects_transitive }
+
+lemma continuum_from_l () vl: ∀x. IsConstructible(x) |- CH
+  have k: ∀w p. isOmega(w) ∧ isPower(p, w) → ∀s. s ⊆ p → Injects(s, w) ∨ Injects(p, s) by only vl continuum_in_words
+  by only k CH

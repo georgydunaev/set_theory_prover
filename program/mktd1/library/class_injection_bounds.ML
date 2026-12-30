@@ -162,7 +162,7 @@ in
     val exists = cases [Set x] targetExists (hyp [targetExists,Set x] targetExists) (botE absurd targetExists)
     val zz = In z eligible
     val subset = subI eligible on vz (andE1 (andE2 (fwd (kappa_iff eligible z) (Ident Fau zz))))
-    val atInter = allE lem_nonempty_ordinal_subclass_contains_intersection [eligible]
+    val atInter = allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_contains_intersection") [eligible]
     val (v,_) = dest_ex (#1 (dest_impl (#2 (dest_impl (concl atInter)))))
     val ex = Ex v (In (EVar v) eligible)
     val renamed = exE_as binder exists (fn h => exI ex y (hyp (h :: [Set x]) h))

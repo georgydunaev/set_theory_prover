@@ -475,6 +475,16 @@ mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotatio
 mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+mktds/mktds_iteration | An operation repeated n times
+mktds/mktds_extension_assignments | A number that gives values to variables
+mktds/mktds_extension_term_values | The value of a term
+mktds/mktds_truth_definitions | Truth definitions for the levels of formulas
+truth_definition(n) is a formula of Peano arithmetic: "the formula of level n with the number f is true at the assignment e". The level is a bound for the depth of a formula.
+mktds/mktds_extension_truth_clauses | Tarski's conditions
+mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions are right
+For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
+mktds/mktds_contentual_proofs | A given proof proves only what is true
+For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom
