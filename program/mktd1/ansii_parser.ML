@@ -58,6 +58,7 @@ sig
     | TOK_IDENT of string
 
   val stripAnsi : string -> string
+  val signsInAscii : (string * string) list
   val unicodeToAnsii : string -> string
   val tokenize : string -> token list
   val tokenToString : token -> string
@@ -1136,7 +1137,10 @@ struct
       collapseDoubleSpaces (strReplace "  " " " s)
     else s
 
-  val ansiiReplacements : (string * string) list = [
+  (* The ASCII form of each sign, for this parser and for the pages (mktd1/site/mktd1_linked_text.ML).
+     [WHY] The order counts, because unicodeToAnsii replaces one sign after the other: a sign that contains another one
+     stands before it. An ASCII form with a blank on both sides is written between its arguments. *)
+  val signsInAscii : (string * string) list = [
     (s_if_dep, "if_dep"),
     (s_te, "T_e"),
     (st1, "t_1"),
@@ -1153,8 +1157,11 @@ struct
     (* [WHY] The alternative display of AtMostOne (s_at_most_one_counting, shared/libs/notation.ML)
        is still read; its ASCII form is the "!" binder. *)
     (s_at_most_one_counting, "!"),
-    ((g_there_exists ^ "! "), "exists! "),
-    ((g_there_exists ^ "!"), "exists! "),
+    ((g_there_exists ^ "!"), "exists!"),
+    (g_proportion, " :: "),
+    (g_long_rightwards_double_arrow_from_bar, " ==> "),
+    (g_rightwards_arrow_from_bar, " |-> "),
+    (g_ring_operator, " o "),
     ((g_em_dash ^ g_rightwards_arrow), " --> "),
     (("-" ^ g_rightwards_arrow), " --> "),
     (g_long_rightwards_arrow, " --> "),
@@ -1170,8 +1177,8 @@ struct
     (g_rightwards_arrow, " -> "),
     (g_leftwards_arrow_from_bar, " <- "),
     (g_rightwards_arrow_with_hook, "Emb"),
-    (g_math_double_struck_digit_one, "Unit"),
-    (g_math_double_struck_digit_zero, "Void"),
+    (g_math_double_struck_digit_one, "True"),
+    (g_math_double_struck_digit_zero, "False"),
     (g_math_sans_serif_italic_cap_t, "Tau"),
     (g_math_sans_serif_italic_small_j, "Tau"),
     (g_math_script_cap_t, "Tau"),
@@ -1207,17 +1214,9 @@ struct
     (g_logical_or, " \\/ "),
     (g_up_tack, "F"),
     (g_down_tack, "T"),
-    ((g_for_all ^ " "), "forall "),
-    (g_for_all, "forall "),
-    ((g_there_exists ^ " "), "exists "),
-    (g_there_exists, "exists "),
-    ((" " ^ g_element_of ^ " "), " in "),
-    ((" " ^ g_element_of), " in "),
-    ((g_element_of ^ " "), " in "),
+    (g_for_all, "forall"),
+    (g_there_exists, "exists"),
     (g_element_of, " in "),
-    ((" " ^ g_not_an_element_of ^ " "), " notin "),
-    ((" " ^ g_not_an_element_of), " notin "),
-    ((g_not_an_element_of ^ " "), " notin "),
     (g_not_an_element_of, " notin "),
     (g_subset_of_or_equal_to, " c= "),
     (g_empty_set, "EmptySet"),
@@ -1227,34 +1226,30 @@ struct
     (g_intersection, " n+ "),
     (g_right_tack, "|-"),
     (g_assertion, "|-"),
+    ((g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal), "---"),
     (g_precedes_above_single_line_equals_sign, " =<= "),
     (g_precedes_or_equal_to, " <= "),
     (g_precedes, " < "),
     (g_identical_to, " === "),
     (g_not_equal_to, " != "),
     (g_greek_cap_gamma, "Gamma"),
-    ((g_greek_cap_sigma ^ " "), "Sigma"),
     (g_greek_cap_sigma, "Sigma"),
-    ((g_greek_cap_pi ^ " "), "Pi"),
     (g_greek_cap_pi, "Pi"),
-    ((g_greek_small_lamda ^ " "), "fn"),
     (g_greek_small_lamda, "fn"),
-    ((g_greek_small_iota ^ " "), "iota "),
-    (g_greek_small_iota, "iota "),
-    ((g_greek_small_tau ^ " "), "tau "),
-    (g_greek_small_tau, "tau "),
-    ((g_greek_small_epsilon ^ " "), "eps "),
-    (g_greek_small_epsilon, "eps "),
-    ((g_latin_small_open_e ^ " "), "eps "),
-    (g_latin_small_open_e, "eps "),
-    ((g_greek_small_epsilon ^ " "), "eps "),
-    (g_greek_small_epsilon, "eps "),
-    ((g_greek_small_kappa ^ " "), "kappa "),
-    (g_greek_small_kappa, "kappa "),
+    (g_greek_small_iota, "iota"),
+    (g_greek_small_tau, "tau"),
+    (g_greek_small_epsilon, "eps"),
+    (g_latin_small_open_e, "eps"),
+    (g_greek_small_kappa, "kappa"),
     (g_greek_small_omega, "omega"),
     (g_greek_small_rho, "rho"),
     (g_not_sign, "~")
   ]
+
+  (* [WHY] The name bound by one of these words follows it directly in the Unicode form, and would become a part of the word. *)
+  val wordsBeforeName = ["exists!", "forall", "exists", "iota", "tau", "eps", "kappa"]
+  val ansiiReplacements =
+    List.map (fn (sign, ascii) => (sign, if List.exists (fn w => w = ascii) wordsBeforeName then ascii ^ " " else ascii)) signsInAscii
 
   fun unicodeToAnsii (s: string) : string =
     let
