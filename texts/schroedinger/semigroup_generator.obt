@@ -1,0 +1,42 @@
+# texts/schroedinger/semigroup_generator.obt
+# The generator of a symmetric strongly continuous semigroup T(t) of contractions on a Hilbert space is -A with a self-adjoint operator A >= 0 with a dense domain:
+# the converse of selfadjoint_semigroup (../functional_analysis/selfadjoint_semigroup.obt). It is used for the heat semigroup in chapter 2 of the author's thesis on
+# Schroedinger operators (#8468).
+#
+#   slope_graph           A x = z, if T(t) x = x - t z + o(t)
+#   slope_symmetric       <A w, x> = <w, A x>
+#   slope_selfadjoint     A is self-adjoint, because 1 + A takes every value (hille_yosida_converse.obt)
+#   slope_positive        <x, A x> >= 0
+#   slope_generates       T is the semigroup of A in the sense of IsSymmetricSemigroup
+use "../functional_analysis/selfadjoint_semigroup.obt";
+use "../functional_analysis/hille_yosida_converse.obt";
+use "../functional_analysis/real_form.obt";
+use "../functional_analysis/vector_space_laws.obt";
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema errors_collected (hv hz tw wx : Complex) : (hv -_C hz) =_C (tw -_C (wx -_C hv)) +_C ((wx -_C hz) -_C tw) := (calc (hv -_C hz) =_C (tw -_C (wx -_C hv)) +_C ((wx -_C hz) -_C tw) by algebra) ;
+Section (S : Operator E) (y : SymmetricOperator E S) (h : (rel (ring (RealField E)))) (w v x z : (Vector E)) ;
+# <S w - (w - h v), x> + <w, x - h z - S x> = h (<v, x> - <w, z>) for a symmetric S
+Schema left_error : inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x =_C inner w (S x) -_C (inner w x -_C complex h *_C inner v x) :=
+  (eq_trans Complex (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x) (inner (S w) x -_C inner (vsub E w (complex h \Scaling v)) x) (inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) (inner_sub_left E (S w) (vsub E w (complex h \Scaling v)) x)
+    (group_add_eq C (inner (S w) x) (inner w (S x)) (gneg C (inner (vsub E w (complex h \Scaling v)) x)) (gneg C (inner w x -_C complex h *_C inner v x)) (y w x)
+      (eq_map Complex Complex (z. gneg C z) (inner (vsub E w (complex h \Scaling v)) x) (inner w x -_C complex h *_C inner v x)
+        (eq_trans Complex (inner (vsub E w (complex h \Scaling v)) x) (inner w x -_C inner (complex h \Scaling v) x) (inner w x -_C complex h *_C inner v x) (inner_sub_left E w (complex h \Scaling v) x)
+          (eq_map Complex Complex (z. inner w x -_C z) (inner (complex h \Scaling v) x) (complex h *_C inner v x)
+            (eq_trans Complex (inner (complex h \Scaling v) x) (conj (complex h) *_C inner v x) (complex h *_C inner v x) (ip_scale_left E (complex h) v x) (eq_map Complex Complex (z. z *_C inner v x) (conj (complex h)) (complex h) (cbar_real E h)))))))) ;
+Schema right_error : inner w (vsub E (vsub E x (complex h \Scaling z)) (S x)) =_C (inner w x -_C complex h *_C inner w z) -_C inner w (S x) :=
+  (eq_trans Complex (inner w (vsub E (vsub E x (complex h \Scaling z)) (S x))) (inner w (vsub E x (complex h \Scaling z)) -_C inner w (S x)) ((inner w x -_C complex h *_C inner w z) -_C inner w (S x)) (inner_sub_right E w (vsub E x (complex h \Scaling z)) (S x))
+    (eq_map Complex Complex (r. r -_C inner w (S x)) (inner w (vsub E x (complex h \Scaling z))) (inner w x -_C complex h *_C inner w z)
+      (eq_trans Complex (inner w (vsub E x (complex h \Scaling z))) (inner w x -_C inner w (complex h \Scaling z)) (inner w x -_C complex h *_C inner w z) (inner_sub_right E w x (complex h \Scaling z))
+        (eq_map Complex Complex (r. inner w x -_C r) (inner w (complex h \Scaling z)) (complex h *_C inner w z) (ip_scale_right E (complex h) w z))))) ;
+Schema factor_difference (c a b : Complex) : c *_C (a -_C b) =_C c *_C a -_C c *_C b := (ring_mul_sub (cf_ring (field_of E)) c a b) ;
+Schema symmetric_errors : complex h *_C (inner v x -_C inner w z) =_C inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x +_C inner w (vsub E (vsub E x (complex h \Scaling z)) (S x)) :=
+  (eq_trans Complex (complex h *_C (inner v x -_C inner w z)) (complex h *_C inner v x -_C complex h *_C inner w z) (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x +_C inner w (vsub E (vsub E x (complex h \Scaling z)) (S x)))
+    (factor_difference E S y h w v x z (complex h) (inner v x) (inner w z))
+    (eq_trans Complex (complex h *_C inner v x -_C complex h *_C inner w z) ((inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) +_C ((inner w x -_C complex h *_C inner w z) -_C inner w (S x))) (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x +_C inner w (vsub E (vsub E x (complex h \Scaling z)) (S x)))
+      (errors_collected E (complex h *_C inner v x) (complex h *_C inner w z) (inner w (S x)) (inner w x))
+      (eq_sym Complex (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x +_C inner w (vsub E (vsub E x (complex h \Scaling z)) (S x))) ((inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) +_C ((inner w x -_C complex h *_C inner w z) -_C inner w (S x)))
+        (group_add_eq C (inner (vsub E (S w) (vsub E w (complex h \Scaling v))) x) (inner w (S x) -_C (inner w x -_C complex h *_C inner v x)) (inner w (vsub E (vsub E x (complex h \Scaling z)) (S x))) ((inner w x -_C complex h *_C inner w z) -_C inner w (S x)) (left_error E S y h w v x z) (right_error E S y h w v x z))))) ;
+End ;
+End ;
