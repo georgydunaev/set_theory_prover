@@ -10,11 +10,28 @@ ticket #8523.
 |---|---|
 | `obt_runtime_shared.ML`, `obt_typed_runtime_shared.ML` | the two runtimes, one source that both compilers accept |
 | `obt_platform_sml.ML`, `obt_platform_cakeml.cml` | the same names for each compiler: declarations of constructors, the terminal, the basis library |
-| `cakeml_program.py` | extracts and compiles; holds the changes that the extractors need, made in copies |
+| `cakeml_program.py` | extracts and compiles; holds the changes that the typed extractor needs, made in a copy |
+| `cakeml_bootstrap.py` | the type checker and the extractor, compiled by CakeML and applied to themselves (next section) |
 
-`tests/test_obt_cakeml.py` compares the values and verdicts of the two compilers. The compiler is the prebuilt one of the
-CakeML project, outside the repository (`/botworkspace/installed/cakeml`, origin and checksum in `ORIGIN.txt` there; another
-place: `CAKEML_DIR`).
+`obt/obt_extract.ML` and the extractor in `obt/obt_type_checker.obt` write a text that both compilers accept without changes.
+
+`tests/test_obt_cakeml.py` compares the values and verdicts of the two compilers. The compiler is the prebuilt release v3757 of the
+CakeML project, outside the repository. `bash tools/install_cakeml.sh` downloads it, compares its checksum and installs it
+(to `/botworkspace/installed/cakeml`, or to `CAKEML_DIR`, which the tests read too). It needs `gcc`. Without the compiler these
+tests are skipped.
+
+## The checker compiled by CakeML checks and builds itself
+
+    python3 program/experiments/cakeml/cakeml_bootstrap.py -o DIRECTORY
+
+1. Stage 0: the extractor in Poly/ML writes the programs `check` and `compile` (`obt/programs/`), CakeML compiles them.
+2. The compiled `check` accepts the files of both programs, which contain the type checker and the extractor.
+3. The compiled `compile` writes both programs again, character by character as stage 0 wrote them. This is the fixpoint: CakeML
+   would compile equal texts to equal programs.
+
+`tests/test_obt_cakeml_bootstrap.py` runs this and compares the verdicts of `check` with those of `obt_type_checker.ML` on every
+theory file of `program/obt`, its library and `examples/obt`, and on a file with errors. Measured on 2026-12-30 on a machine with 4
+processors: the steps take 107 s, and `check` on `obt_type_checker.obt` takes 16 s, with Poly/ML 22 s.
 
 ## The words that both compilers accept
 
@@ -40,11 +57,15 @@ place: `CAKEML_DIR`).
 With CakeML the step from the program text to machine code has a proof, in HOL4, for the compiler that was bootstrapped there.
 Not proved, and still trusted:
 
-- that the program text means what the theory file says (`obt_extract.ML`, the runtime): only tests. The type checker and the
-  extractor that write the text run in Poly/ML;
+- that the program text means what the theory file says: the method of the extractor, and the runtime
+  (`obt_runtime_shared.ML`, `obt_platform_cakeml.cml`), which is written by hand. Only tests;
+- that the rules in `obt_type_checker.obt` are the right rules of the language: also only read and tested;
+- Python, which joins a file with the files that it uses to one text, and joins the runtime with the program;
 - the assembler and the linker (`gcc`), for the program and for `cake`; the C code `basis_ffi.c` (start, reading, writing);
 - the assumptions of the theorem of CakeML: its model of the processor, the operating system, HOL4 itself; and that the
   prebuilt `cake.S` is the one that was proved, for which there is only the checksum of the release;
+- not Poly/ML as a compiler: it is needed to write the first text, and the programs that CakeML compiled write the same text. An error of
+  Poly/ML could remain only if it changed that text and the changed program, compiled by CakeML, made the same change again;
 - a CakeML program may stop because its heap or stack is full (`CML_HEAP_SIZE`, `CML_STACK_SIZE`, in MiB, both fixed at the
   start); the theorem allows this. It ends with an exit code that is not 0;
   what it printed before stays printed.
