@@ -1,6 +1,7 @@
 (* Membership induction on ON for proofs in SML, by lem_ordinal_induction at the class {k | property k}. *)
 use "mktd1/library/seq_kit.ML";
 use "mktd1/theories/ordinal_comparison.mktd1";
+use "mktd1/theories/mktd1_reader.ML";
 local
   open GlobVar ThmWithPrf SeqKit
 in
