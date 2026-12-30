@@ -34,10 +34,14 @@ struct
                    | _ => bad "eq_trans") [th1, th2]
   val eqRefl_alias = alias_rule "eq_refl" "gl |- t = t"
   fun eqRefl gl t = eqRefl_alias (fn [] => lift gl (allE thm_eq_refl [t]) | _ => bad "eq_refl") []
-  (* gl |- a = b,  gl |- p  ==>  gl |- q   (q is p with some occurrences of a replaced by b) *)
-  val rw_alias = alias_rule "rewrite" "gl |- a = b,  gl |- p  ==>  gl |- q   (q: p with some a replaced by b)"
-  fun rw thEq q th =
-    rw_alias (fn [e, a] => fwd (EqSubst.eq_subst_fm [e] (concl a) q) a | _ => bad "rewrite") [thEq, th]
+  (* gl |- a = b,  gl |- p  ==>  gl |- q   (q is p with some occurrences of a replaced by b); rewrite: with several equations,
+     each used in both directions *)
+  val rw_alias = alias_rule "rewrite" "gl |- a1 = b1, ..., gl |- an = bn,  gl |- p  ==>  gl |- q   (q: p with some ai and bi exchanged)"
+  fun rewrite thEqs q th =
+    rw_alias (fn ths =>
+        let val (es, a) = (List.take (ths, length ths - 1), List.last ths)
+        in fwd (EqSubst.eq_subst_fm es (concl a) q) a end) (thEqs @ [th])
+  fun rw thEq q th = rewrite [thEq] q th
 
   val in_set_alias = alias_rule "in_set" "gl |- t in X  ==>  gl |- t set"
   fun in_set thIn =

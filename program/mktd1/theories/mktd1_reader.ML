@@ -305,7 +305,7 @@ struct
             let
               val eqs = List.map (fn h => lift (#gl env) (proof where_ env h)) (items hs)
               val th = lift (#gl env) (proof where_ env j)
-            in SeqKitBase.bwd (EqSubst.eq_subst_fm eqs (#goal env) (concl th)) th end
+            in SeqKit.rewrite eqs (#goal env) th end
           else fail where_ "rewrite [facts] J"
       (* unfold DEF [t1, ..., tn] and elem DEF [t1, ..., tn] [z]: a definition is a name, not a proof *)
       | ["unfold", d, ts] => lift (#gl env) (SeqKitBase.unf (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)))
