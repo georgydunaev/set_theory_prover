@@ -6,7 +6,7 @@
    then contradicts the choice of t(j). *)
 use "mktd1/library/class_injection_bounds.ML";
 use "mktd1/library/universe_hierarchy_closure.ML";
-use "mktd1/library/set_rank.ML";
+use "mktd1/theories/set_rank.mktd1";
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
   fun le a b = EInject (HPLessEq (a,b))
@@ -201,8 +201,8 @@ local
       val un = hyp g (universe u)
       val closed = use (allE lem_closed [u]) un
       val both = use (allE lem_indexed_union_closed_universe_eq_stage [stageGraph,eSetRankGraph,u])
-        (andI (lift g thm_von_neumann_stage_graph_laws)
-              (andI (lift g thm_set_rank_graph_laws) (andI un closed)))
+        (andI (lift g (Mktd1Reader.theorem "thm_von_neumann_stage_graph_laws"))
+              (andI (lift g (Mktd1Reader.theorem "thm_set_rank_graph_laws")) (andI un closed)))
     in renamed [vU] (allI uv (impI (andE2 both))) end
 
   (* No ordinal a belongs to VStageGraph(a): otherwise a c= VStageGraph(b) for some b in a,
@@ -213,7 +213,7 @@ local
         val (a,_) = dest_in (concl onA)
         val inside = In a (app stageGraph a)
         val g = inside :: gl_of onA
-        val law = lawAt stageGraph thm_von_neumann_stage_graph_laws (ordOf onA)
+        val law = lawAt stageGraph (Mktd1Reader.theorem "thm_von_neumann_stage_graph_laws") (ordOf onA)
       in negI (stageElim law (hyp g inside) (fn _ => fn bIn => fn aP => fn _ =>
            negE (earlier bIn) (into (powSub aP) bIn))) end)
   val lem_outside = DefGen.verify "lem_ordinal_not_in_its_stage" ordinalOutside
@@ -222,7 +222,7 @@ local
     let
       val hf = app stageGraph om
       val g = [universe hf]
-      val absent = use (allE lem_outside [om]) thm_3_63_omega_in_on
+      val absent = use (allE lem_outside [om]) (Mktd1Reader.theorem "thm_omega_in_ordinals")
     in negI (negE (lift g absent) (universe_elim_omega_in hf (hyp g (universe hf)))) end
 in
   val thm_class_universe_indexed_union_closed = lem_closed

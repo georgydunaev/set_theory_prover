@@ -1,0 +1,327 @@
+theory MKTD1A;
+use "mktd1/library/set_images.ML";
+use "mktd1/library/stage_and_rank_graphs.ML";
+use "mktd1/library/limit_recursion_approximation.ML";
+use "mktd1/library/power_and_union_members.ML";
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/theories/ordinal_unions.mktd1";
+use "mktd1/theories/proper_universe.mktd1";
+use "mktd1/theories/stage_equations.mktd1";
+use "mktd1/theories/von_neumann_hierarchy.mktd1";
+# Transfinite recursion gives a class function H on ON with H(A) = U {P(H(b)) | b in A}. Every set is a subclass of some
+# H(a), so the equation holds also at the proper class ON. H agrees with every class function that satisfies the laws of
+# the stages, hence H is VStageGraph.
+section "The function of the stages";
+abbrevTerm Powers (H A) := {y | exists b. b in A /\ y = Power((H)(b))};
+abbrevFm Stages (H) := (H class-function /\ Dom(H) = ON) /\ (forall A. A in ON --> (H)(A) = Union(Powers(H, A)));
+
+lemma lem_set_from_power_set : forall x. Power(x) set --> x set
+proof
+  take x; assume p : Power(x) set;
+  have s : forall z. z in x --> z in Union(Power(x)) proof
+    take z; assume m : z in x;
+    have i : forall w. w in {z} --> w in x proof
+      take w; assume n : w in {z};
+      show w in x by rewrite [andE2 (fwd (elem def_singleton [z] [w]) n)] m;
+    qed;
+    note k = bwd (elem def_power_class [x] [{z}]) (andI (use (thm_singleton_is_set [z]) (in_set m)) (subI i));
+    show z in Union(Power(x)) by subE (use (thm_member_subclass_of_union [Power(x), {z}]) k) (bwd (elem def_singleton [z] [z]) (andI (in_set m) (refl [z])));
+  qed;
+  show x set by use (HeredityAx [x, Union(Power(x))]) (andI (subI s) (use (lem_union_set_from_tarski [Power(x)]) p));
+qed;
+
+abbrevTerm U (F) := Union(F[Dom(F)]);
+# The family {P(F(b)) | b in Dom F} is a part of P(P(U F[Dom F])).
+lemma lem_von_neumann_step_set : forall F. F set --> VonNeumannStepG(F) set
+proof
+  take F; assume f : F set;
+  note i = use (lem_union_set_from_tarski [F[Dom(F)]]) (use (thm_set_image [F, Dom(F)]) (use (thm_set_domain [F]) f));
+  have s : forall y. y in (Powers(F, Dom(F))) --> y in Power(Power(U(F))) proof
+    take y; assume m : y in (Powers(F, Dom(F)));
+    obtain b where q : b in Dom(F) /\ y = Power((F)(b)) by andE2 (fwd (compr [Powers(F, Dom(F))] [y]) m);
+    have p : Power((F)(b)) set by rewrite [eqSym (andE2 q)] (in_set m);
+    note v = bwd (elem def_relational_image [F, Dom(F)] [(F)(b)]) (andI (use (lem_set_from_power_set [(F)(b)]) p) (exI {exists a. a in Dom(F) /\ (F)(a) = (F)(b)} [b] (andI (andE1 q) (refl [(F)(b)]))));
+    have t : forall z. z in y --> z in Power(U(F)) proof
+      take z; assume n : z in y;
+      have w : z in Power((F)(b)) by rewrite [eqSym (andE2 q)] n;
+      note c = andE2 (fwd (elem def_power_class [(F)(b)] [z]) w);
+      have e : forall x. x in z --> x in U(F) proof
+        take x; assume k : x in z;
+        show x in U(F) by subE (use (thm_member_subclass_of_union [F[Dom(F)], (F)(b)]) v) (subE c k);
+      qed;
+      show z in Power(U(F)) by bwd (elem def_power_class [U(F)] [z]) (andI (in_set n) (subI e));
+    qed;
+    show y in Power(Power(U(F))) by bwd (elem def_power_class [Power(U(F))] [y]) (andI (in_set m) (subI t));
+  qed;
+  note p = use (lem_power_set_from_tarski [Power(U(F))]) (use (lem_power_set_from_tarski [U(F)]) i);
+  show VonNeumannStepG(F) set by rewrite [unfold def_von_neumann_step_generator [F]] (use (lem_union_set_from_tarski [Powers(F, Dom(F))]) (use (HeredityAx [Powers(F, Dom(F)), Power(Power(U(F)))]) (andI (subI s) p)));
+qed;
+
+abbrevTerm Steps := {p | exists f. f set /\ p = (f, VonNeumannStepG(f))};
+lemma lem_von_neumann_step_function : (Steps class-function /\ Dom(Steps) = V) /\ (forall g. g set --> (Steps)(g) = VonNeumannStepG(g))
+proof
+  have m : forall g. g set --> (g, VonNeumannStepG(g)) in Steps proof
+    take g; assume s : g set;
+    show (g, VonNeumannStepG(g)) in Steps by bwd (compr [Steps] [(g, VonNeumannStepG(g))]) (andI (use (lem_dunaev_pair_set [g, VonNeumannStepG(g)]) (andI s (use (lem_von_neumann_step_set [g]) s))) (exI {exists f. f set /\ (g, VonNeumannStepG(g)) = (f, VonNeumannStepG(f))} [g] (andI s (refl [(g, VonNeumannStepG(g))]))));
+  qed;
+  have v : forall x y. (x, y) in Steps --> y = VonNeumannStepG(x) proof
+    take x y; assume h : (x, y) in Steps;
+    obtain f where q : f set /\ (x, y) = (f, VonNeumannStepG(f)) by andE2 (fwd (compr [Steps] [(x, y)]) h);
+    note e = use (thm_dunaev_opair_injective [x, y, f, VonNeumannStepG(f)]) (andE2 q);
+    show y = VonNeumannStepG(x) by rewrite [andE1 e] (andE2 e);
+  qed;
+  have p : forall z. z in Steps --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume h : z in Steps;
+    obtain f where q : f set /\ z = (f, VonNeumannStepG(f)) by andE2 (fwd (compr [Steps] [z]) h);
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [f] (exI {exists b. f set /\ (b set /\ z = (f, b))} [VonNeumannStepG(f)] (andI (andE1 q) (andI (use (lem_von_neumann_step_set [f]) (andE1 q)) (andE2 q))));
+  qed;
+  have u : forall x y z. (x, y) in Steps /\ (x, z) in Steps --> y = z proof
+    take x y z; assume h : (x, y) in Steps /\ (x, z) in Steps;
+    show y = z by eqTrans (use (inst v [x, y]) (andE1 h)) (eqSym (use (inst v [x, z]) (andE2 h)));
+  qed;
+  note s = bwd (unfold def_single_valued [Steps]) u;
+  have l : forall x. x in Dom(Steps) --> x in V proof
+    take x; assume h : x in Dom(Steps);
+    show x in V by use (thm_set_in_universal_class [x]) (in_set h);
+  qed;
+  have r : forall x. x in V --> x in Dom(Steps) proof
+    take x; assume h : x in V;
+    show x in Dom(Steps) by use (lem_first_component_in_domain [Steps, x, VonNeumannStepG(x)]) (use (inst m [x]) (in_set h));
+  qed;
+  have e : forall g. g set --> (Steps)(g) = VonNeumannStepG(g) proof
+    take g; assume h : g set;
+    show (Steps)(g) = VonNeumannStepG(g) by use (use (lem_single_valued_graph_value [Steps, g, VonNeumannStepG(g)]) s) (use (inst m [g]) h);
+  qed;
+  show (Steps class-function /\ Dom(Steps) = V) /\ (forall g. g set --> (Steps)(g) = VonNeumannStepG(g)) by andI (andI (use (use (lem_class_function_from_graph [Steps]) (bwd (unfold def_pure_graph [Steps]) p)) s) (eqI (subI l) (subI r))) e;
+qed;
+
+lemma lem_von_neumann_stage_function_exists : exists H. Stages(H)
+proof
+  obtain F where f : RecSolution(Steps, F) by andE1 (uniqueE (use (thm_transfinite_recursion [Steps]) (andE1 lem_von_neumann_step_function)));
+  note d = fwd (unfold def_recursion_solution [Steps, F]) f;
+  have s : forall A. A in ON --> (F)(A) = Union(Powers(F, A)) proof
+    take A; assume m : A in ON;
+    note r = use (use (thm_set_restriction [F, A]) (andE1 (andE1 d))) (in_set m);
+    have k : A c= Dom(F) by rewrite [andE2 (andE1 d)] (use (thm_on_member_subclass [A]) m);
+    have v : forall b. b in A --> Restrict(F, A)(b) = F(b) proof
+      take b; assume n : b in A;
+      show Restrict(F, A)(b) = F(b) by use (lem_restriction_value [F, A, b]) (andI (andE1 (andE1 d)) (andI n (subE k n)));
+    qed;
+    note g = use (inst (fwd (unfold def_recursion_law [F, Steps, ON]) (andE2 d)) [A, Restrict(F, A)]) (andI m (refl [Restrict(F, A)]));
+    show (F)(A) = Union(Powers(F, A)) by eqTrans (eqTrans g (use (inst (andE2 lem_von_neumann_step_function) [Restrict(F, A)]) r)) (use (lem_von_neumann_step_on_stage [Restrict(F, A), F, A]) (andI (use (lem_restriction_domain [F, A]) (andI (andE1 (andE1 d)) k)) v));
+  qed;
+  show exists H. Stages(H) by exI {exists H. Stages(H)} [F] (andI (andE1 d) s);
+qed;
+
+abbrevTerm On (H y) := {a | a in ON /\ y c= (H)(a)};
+abbrevTerm Least (H y) := Inter(On(H, y));
+lemma lem_least_stage : forall H x. (exists a. a in ON /\ x c= (H)(a)) --> (Least(H, x) in ON /\ x c= (H)(Least(H, x))) /\ (forall b. b in ON /\ x c= (H)(b) --> Least(H, x) c= b)
+proof
+  take H x; assume h : exists a. a in ON /\ x c= (H)(a);
+  have s : forall a. a in On(H, x) --> a in ON proof
+    take a; assume m : a in On(H, x);
+    show a in ON by andE1 (andE2 (fwd (compr [On(H, x)] [a]) m));
+  qed;
+  have i : forall b. b in ON /\ x c= (H)(b) --> b in On(H, x) proof
+    take b; assume q : b in ON /\ x c= (H)(b);
+    show b in On(H, x) by bwd (compr [On(H, x)] [b]) (andI (in_set (andE1 q)) q);
+  qed;
+  have e : exists z. z in On(H, x) proof
+    obtain a where q : a in ON /\ x c= (H)(a) by h;
+    show exists z. z in On(H, x) by exI {exists z. z in On(H, x)} [a] (use (inst i [a]) q);
+  qed;
+  have l : forall b. b in ON /\ x c= (H)(b) --> Least(H, x) c= b proof
+    take b; assume q : b in ON /\ x c= (H)(b);
+    have t : forall z. z in Least(H, x) --> z in b proof
+      take z; assume m : z in Least(H, x);
+      show z in b by use (inst (andE2 (fwd (elem def_unary_intersection [On(H, x)] [z]) m)) [b]) (use (inst i [b]) q);
+    qed;
+    show Least(H, x) c= b by subI t;
+  qed;
+  show (Least(H, x) in ON /\ x c= (H)(Least(H, x))) /\ (forall b. b in ON /\ x c= (H)(b) --> Least(H, x) c= b) by andI (andE2 (fwd (compr [On(H, x)] [Least(H, x)]) (use (use (lem_nonempty_ordinal_subclass_contains_intersection [On(H, x)]) (subI s)) e))) l;
+qed;
+
+abbrevTerm Rank (H) := {p | exists y. (exists a. a in ON /\ y c= (H)(a)) /\ p = (y, Least(H, y))};
+lemma lem_least_stage_function : forall H. Rank(H) class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x))
+proof
+  take H;
+  have o : forall x. (exists a. a in ON /\ x c= (H)(a)) --> Least(H, x) set proof
+    take x; assume h : exists a. a in ON /\ x c= (H)(a);
+    show Least(H, x) set by in_set (andE1 (andE1 (use (lem_least_stage [H, x]) h)));
+  qed;
+  have v : forall s t. (s, t) in Rank(H) --> t = Least(H, s) proof
+    take s t; assume h : (s, t) in Rank(H);
+    obtain z where q : (exists a. a in ON /\ z c= (H)(a)) /\ (s, t) = (z, Least(H, z)) by andE2 (fwd (compr [Rank(H)] [(s, t)]) h);
+    note e = use (thm_dunaev_opair_injective [s, t, z, Least(H, z)]) (andE2 q);
+    show t = Least(H, s) by rewrite [andE1 e] (andE2 e);
+  qed;
+  have p : forall z. z in Rank(H) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
+    take z; assume h : z in Rank(H);
+    obtain y where q : (exists a. a in ON /\ y c= (H)(a)) /\ z = (y, Least(H, y)) by andE2 (fwd (compr [Rank(H)] [z]) h);
+    have s : (y, Least(H, y)) set by rewrite [eqSym (andE2 q)] (in_set h);
+    note t = fwd (lem_dunaev_pair_set_iff [y, Least(H, y)]) s;
+    show exists a. exists b. a set /\ (b set /\ z = (a, b)) by exI {exists a. exists b. a set /\ (b set /\ z = (a, b))} [y] (exI {exists b. y set /\ (b set /\ z = (y, b))} [Least(H, y)] (andI (andE1 t) (andI (andE2 t) (andE2 q))));
+  qed;
+  have u : forall x y z. (x, y) in Rank(H) /\ (x, z) in Rank(H) --> y = z proof
+    take x y z; assume h : (x, y) in Rank(H) /\ (x, z) in Rank(H);
+    show y = z by eqTrans (use (inst v [x, y]) (andE1 h)) (eqSym (use (inst v [x, z]) (andE2 h)));
+  qed;
+  note s = bwd (unfold def_single_valued [Rank(H)]) u;
+  have r : forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x) proof
+    take x; assume k : x set; assume h : exists a. a in ON /\ x c= (H)(a);
+    note m = bwd (compr [Rank(H)] [(x, Least(H, x))]) (andI (use (lem_dunaev_pair_set [x, Least(H, x)]) (andI k (use (inst o [x]) h))) (exI {exists y. (exists a. a in ON /\ y c= (H)(a)) /\ (x, Least(H, x)) = (y, Least(H, y))} [x] (andI h (refl [(x, Least(H, x))]))));
+    show x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x) by andI (use (lem_first_component_in_domain [Rank(H), x, Least(H, x)]) m) (use (use (lem_single_valued_graph_value [Rank(H), x, Least(H, x)]) s) m);
+  qed;
+  show Rank(H) class-function /\ (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) --> x in Dom(Rank(H)) /\ (Rank(H))(x) = Least(H, x)) by andI (use (use (lem_class_function_from_graph [Rank(H)]) (bwd (unfold def_pure_graph [Rank(H)]) p)) s) r;
+qed;
+
+lemma lem_member_of_stage_function : forall H a b x. Stages(H) --> a in ON --> b in a --> x set --> x c= (H)(b) --> x in (H)(a)
+proof
+  take H a b x; assume h : Stages(H); assume m : a in ON; assume n : b in a; assume k : x set; assume s : x c= (H)(b);
+  have d : b in Dom(H) by rewrite [andE2 (andE1 h)] (subE (use (thm_on_member_subclass [a]) m) n);
+  show x in (H)(a) by subE (eqSub2 (use (inst (andE2 h) [a]) m)) (use (use (use (lem_member_of_stage_family [H, a, b, x]) n) (bwd (elem def_power_class [(H)(b)] [x]) (andI k s))) (use (lem_power_set_from_tarski [(H)(b)]) (use (use (thm_class_function_value_is_set [H, b]) (andE1 (andE1 h))) d)));
+qed;
+
+lemma lem_stage_function_monotone : forall H b c. Stages(H) --> b in ON --> c in ON --> b c= c --> (H)(b) c= (H)(c)
+proof
+  take H B C; assume h : Stages(H); assume m : B in ON; assume n : C in ON; assume s : B c= C;
+  have i : forall x. x in (H)(B) --> x in (H)(C) proof
+    take x; assume k : x in (H)(B);
+    obtain y where p : y in (Powers(H, B)) /\ x in y by andE2 (fwd (elem def_unary_union [Powers(H, B)] [x]) (subE (eqSub1 (use (inst (andE2 h) [B]) m)) k));
+    obtain b where q : b in B /\ y = Power((H)(b)) by andE2 (fwd (compr [Powers(H, B)] [y]) (andE1 p));
+    note c = andE2 (fwd (elem def_power_class [(H)(b)] [x]) (subE (eqSub1 (andE2 q)) (andE2 p)));
+    show x in (H)(C) by use (use (use (use (use (lem_member_of_stage_function [H, C, b, x]) h) n) (subE s (andE1 q))) (in_set k)) c;
+  qed;
+  show (H)(B) c= (H)(C) by subI i;
+qed;
+
+# Epsilon-induction. For a set x of sets y in stages, the union of the least a(y) is an ordinal S, and x c= H(S u+ {S}).
+abbrevTerm Covered (H) := {x | exists a. a in ON /\ x c= (H)(a)};
+abbrevTerm Ranks (H x) := (Rank(H))[x];
+abbrevTerm S (H x) := Union(Ranks(H, x));
+lemma lem_stage_function_covers : forall H. Stages(H) --> (forall x. x set --> (exists a. a in ON /\ x c= (H)(a)))
+proof
+  take H; assume h : Stages(H);
+  have s : forall x. x in Power(Covered(H)) --> x in Covered(H) proof
+    take x; assume m : x in Power(Covered(H));
+    note p = fwd (elem def_power_class [Covered(H)] [x]) m;
+    note f = andE2 (lem_least_stage_function [H]);
+    have c : forall y. y in x --> (exists a. a in ON /\ y c= (H)(a)) proof
+      take y; assume n : y in x;
+      show exists a. a in ON /\ y c= (H)(a) by andE2 (fwd (compr [Covered(H)] [y]) (subE (andE2 p) n));
+    qed;
+    have t : forall z. z in Ranks(H, x) --> z in ON proof
+      take z; assume n : z in Ranks(H, x);
+      obtain y where q : y in x /\ (Rank(H))(y) = z by andE2 (fwd (elem def_relational_image [Rank(H), x] [z]) n);
+      note e = use (inst c [y]) (andE1 q);
+      show z in ON by rewrite [eqTrans (eqSym (andE2 q)) (andE2 (use (use (inst f [y]) (in_set (andE1 q))) e))] (andE1 (andE1 (use (lem_least_stage [H, y]) e)));
+    qed;
+    note o = use (lem_union_of_ordinal_set_in_on [Ranks(H, x)]) (andI (use (thm_set_image [Rank(H), x]) (andE1 p)) (subI t));
+    note S = use (inst (andE2 (fwd (unfold def_inductive_class [ON]) thm_ordinals_inductive)) [S(H, x)]) o;
+    have i : forall y. y in x --> y in (H)(S(H, x) u+ {S(H, x)}) proof
+      take y; assume n : y in x;
+      note e = use (inst c [y]) n;
+      note l = andE1 (use (lem_least_stage [H, y]) e);
+      note r = bwd (elem def_relational_image [Rank(H), x] [Least(H, y)]) (andI (in_set (andE1 l)) (exI {exists a. a in x /\ (Rank(H))(a) = Least(H, y)} [y] (andI n (andE2 (use (use (inst f [y]) (in_set n)) e)))));
+      note g = use (use (use (use (lem_stage_function_monotone [H, Least(H, y), S(H, x)]) h) (andE1 l)) o) (use (thm_member_subclass_of_union [Ranks(H, x), Least(H, y)]) r);
+      have k : forall z. z in y --> z in (H)(S(H, x)) proof
+        take z; assume w : z in y;
+        show z in (H)(S(H, x)) by subE g (subE (andE2 l) w);
+      qed;
+      show y in (H)(S(H, x) u+ {S(H, x)}) by use (use (use (use (use (lem_member_of_stage_function [H, S(H, x) u+ {S(H, x)}, S(H, x), y]) h) S) (use (thm_in_own_successor [S(H, x)]) (in_set o))) (in_set n)) (subI k);
+    qed;
+    show x in Covered(H) by bwd (compr [Covered(H)] [x]) (andI (andE1 p) (exI {exists a. a in ON /\ x c= (H)(a)} [S(H, x) u+ {S(H, x)}] (andI S (subI i))));
+  qed;
+  show forall x. x set --> (exists a. a in ON /\ x c= (H)(a)) proof
+    take x; assume m : x set;
+    show exists a. a in ON /\ x c= (H)(a) by andE2 (fwd (compr [Covered(H)] [x]) (subE (use (inst EpsIndAx [Covered(H)]) (subI s)) (use (thm_set_in_universal_class [x]) m)));
+  qed;
+qed;
+
+lemma lem_stage_function_laws : forall H. Stages(H) --> isVStageSequence(H)
+proof
+  take H; assume h : Stages(H);
+  have l : forall x. x in V --> x in Union(Powers(H, ON)) proof
+    take x; assume m : x in V;
+    obtain a where q : a in ON /\ x c= (H)(a) by use (inst (use (lem_stage_function_covers [H]) h) [x]) (in_set m);
+    have d : a in Dom(H) by rewrite [andE2 (andE1 h)] (andE1 q);
+    show x in Union(Powers(H, ON)) by use (use (use (lem_member_of_stage_family [H, ON, a, x]) (andE1 q)) (bwd (elem def_power_class [(H)(a)] [x]) (andI (in_set m) (andE2 q)))) (use (lem_power_set_from_tarski [(H)(a)]) (use (use (thm_class_function_value_is_set [H, a]) (andE1 (andE1 h))) d));
+  qed;
+  have r : forall x. x in Union(Powers(H, ON)) --> x in V proof
+    take x; assume m : x in Union(Powers(H, ON));
+    show x in V by use (thm_set_in_universal_class [x]) (in_set m);
+  qed;
+  note o = eqTrans (use (lem_value_at_proper_class [H, ON]) thm_burali_forti_on_proper) (eqI (subI l) (subI r));
+  have s : forall A. isOrdClass(A) --> (H)(A) = Union(Powers(H, A)) proof
+    take A; assume a : isOrdClass(A);
+    have e : A = ON --> (H)(A) = Union(Powers(H, A)) proof
+      assume q : A = ON;
+      show (H)(A) = Union(Powers(H, A)) by rewrite [q] o;
+    qed;
+    show (H)(A) = Union(Powers(H, A)) by orE (use (lem_ordinal_class_cases [A]) a) (inst (andE2 h) [A]) e;
+  qed;
+  show isVStageSequence(H) by bwd (unfold def_von_neumann_stage_laws [H]) s;
+qed;
+
+lemma lem_stage_function_unique : forall H. Stages(H) --> (forall F. F class-function /\ isVStageSequence(F) --> H c= F)
+proof
+  take H; assume h : Stages(H);
+  show forall F. F class-function /\ isVStageSequence(F) --> H c= F proof
+    take F; assume f : F class-function /\ isVStageSequence(F);
+    have s : forall k. k in ON --> (forall z. z in k --> z in {a | (H)(a) = (F)(a)}) --> k in {a | (H)(a) = (F)(a)} proof
+      take k; assume m : k in ON; assume i : forall z. z in k --> z in {a | (H)(a) = (F)(a)};
+      have v : forall b. b in k --> (H)(b) = (F)(b) proof
+        take b; assume n : b in k;
+        show (H)(b) = (F)(b) by andE2 (fwd (compr [{a | (H)(a) = (F)(a)}] [b]) (use (inst i [b]) n));
+      qed;
+      note l = use (inst (fwd (unfold def_von_neumann_stage_laws [F]) (andE2 f)) [k]) (use (lem_member_of_ordinals_is_ordinal [k]) m);
+      note e = eqTrans (use (inst (andE2 h) [k]) m) (eqTrans (use (lem_equal_stage_families [H, F, k]) v) (eqSym l));
+      show k in {a | (H)(a) = (F)(a)} by bwd (compr [{a | (H)(a) = (F)(a)}] [k]) (andI (in_set m) e);
+    qed;
+    have e : forall u. u in ON --> (H)(u) = (F)(u) proof
+      take u; assume m : u in ON;
+      show (H)(u) = (F)(u) by andE2 (fwd (compr [{a | (H)(a) = (F)(a)}] [u]) (subE (use (lem_ordinal_induction [{a | (H)(a) = (F)(a)}]) s) m));
+    qed;
+    show H c= F by use (use (use (use (lem_class_function_sub [H, F, ON]) (andE1 (andE1 h))) (andE1 f)) (andE2 (andE1 h))) e;
+  qed;
+qed;
+
+lemma lem_von_neumann_stage_graph_function : Stages(VStageGraph)
+proof
+  obtain H where h : Stages(H) by lem_von_neumann_stage_function_exists;
+  have l : forall z. z in VStageGraph --> z in H proof
+    take z; assume m : z in VStageGraph;
+    show z in H by use (inst (andE2 (fwd (elem def_von_neumann_stage_graph [] [z]) m)) [H]) (andI (andE1 (andE1 h)) (use (lem_stage_function_laws [H]) h));
+  qed;
+  have r : forall z. z in H --> z in VStageGraph proof
+    take z; assume m : z in H;
+    have s : forall V. [|V|] class-function /\ isVStageSequence([|V|]) --> z in [|V|] proof
+      take V; assume v : [|V|] class-function /\ isVStageSequence([|V|]);
+      show z in [|V|] by subE (use (inst (use (lem_stage_function_unique [H]) h) [[|V|]]) v) m;
+    qed;
+    show z in VStageGraph by bwd (elem def_von_neumann_stage_graph [] [z]) (andI (in_set m) s);
+  qed;
+  show Stages(VStageGraph) by rewrite [eqI (subI l) (subI r)] h;
+qed;
+
+lemma thm_von_neumann_stage_graph_is_class_function : VStageGraph class-function /\ Dom(VStageGraph) = ON
+proof
+  show VStageGraph class-function /\ Dom(VStageGraph) = ON by andE1 lem_von_neumann_stage_graph_function;
+qed;
+
+lemma thm_von_neumann_stage_graph_laws : isVStageSequence(VStageGraph)
+proof
+  show isVStageSequence(VStageGraph) by use (lem_stage_function_laws [VStageGraph]) lem_von_neumann_stage_graph_function;
+qed;
+
+lemma lem_von_neumann_stage_set : forall a. a in ON --> (VStageGraph)(a) set
+proof
+  take a; assume m : a in ON;
+  have d : a in Dom(VStageGraph) by rewrite [andE2 thm_von_neumann_stage_graph_is_class_function] m;
+  show (VStageGraph)(a) set by use (use (thm_class_function_value_is_set [VStageGraph, a]) (andE1 thm_von_neumann_stage_graph_is_class_function)) d;
+qed;
+
+lemma thm_every_set_in_von_neumann_stage : forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a))
+proof
+  show forall x. x set --> (exists a. a in ON /\ x c= (VStageGraph)(a)) by use (lem_stage_function_covers [VStageGraph]) lem_von_neumann_stage_graph_function;
+qed;

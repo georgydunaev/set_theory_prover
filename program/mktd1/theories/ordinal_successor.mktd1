@@ -66,3 +66,9 @@ proof
   qed;
   show isOrdClass(B) --> isOrdClass(B u+ {B}) by inst p [B];
 qed;
+
+lemma thm_in_own_successor : forall a. a set --> a in (a u+ {a})
+proof
+  take a; assume s : a set;
+  show a in (a u+ {a}) by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 {a in a} (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
+qed;

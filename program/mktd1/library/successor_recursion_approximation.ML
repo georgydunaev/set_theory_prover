@@ -111,7 +111,7 @@ local
   val gm = In p g :: context
   val member = hyp gm (In p g)
   val k = CPr1 p
-  val pairEq = use (allE (use (allE classFunctionMemberPair [g]) oldCF) [p]) member
+  val pairEq = use (allE (use (allE (Mktd1Reader.theorem "lem_class_function_member_pair") [g]) oldCF) [p]) member
   val pair = rw pairEq (In (pr (k,value g k)) g) member
   val pure = andE2 (andE2 (fwd (unf def_family_cert [g])
                       (andE1 (fwd (unf def_class_function_cert [g]) oldCF))))

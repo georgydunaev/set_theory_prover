@@ -3,6 +3,7 @@
      F(b) = a U U{S(F(c)) | c in b}      for every ordinal b,
    for any set a and any S.  Existence comes from thm_transfinite_recursion;
    the canonical graph is the intersection of all solutions, as for VStageGraph. *)
+use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/library/von_neumann_stages.ML";
 structure OrdinalIterationKit =
 struct
@@ -248,15 +249,15 @@ local
           val mq = hyp gq (In q on)
           val Rq = eRestrict (F,q)
           val step1 = use (allE (lift gq law) [q,Rq]) (andI mq (eqRefl gq Rq))
-          val Rset = use (use (allE thm_set_restriction [F,q]) (lift gq Fcf)) (in_set mq)
+          val Rset = use (use (allE (Mktd1Reader.theorem "thm_set_restriction") [F,q]) (lift gq Fcf)) (in_set mq)
           val step2 = value (setInV Rset)
           val qDom = rw (eqSym Fdom) (Sub q (dom F)) (onSub mq)
-          val domR = use (allE lem_restriction_domain [F,q]) (both Fcf qDom)
+          val domR = use (allE (Mktd1Reader.theorem "lem_restriction_domain") [F,q]) (both Fcf qDom)
           val lawR = lift gq (stepLaw Rq)
           val Kr = familyOf lawR
           val Kq = familyWith (vy,vc) (S,F,q)
           val step3 = stepCong a (Kr,S,Rq) (Kq,F) domR (fn m =>
-            use (allE lem_restriction_value [F,q,#1 (dest_in (concl m))])
+            use (allE (Mktd1Reader.theorem "lem_restriction_value") [F,q,#1 (dest_in (concl m))])
                 (both Fcf (andI m (into qDom m))))
         in impI (eqTrans step1 (eqTrans step2 (eqTrans lawR step3))) end)
     in exI target F (bwd goal (andI (andI Fcf Fdom) equation)) end)

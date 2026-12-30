@@ -98,7 +98,7 @@ local
             val mk = hyp (In (EVar kv) K :: g) (In (EVar kv) K)
             val inOnK = subI K on kv (choose (TermRangeKit.unpack K mk) (fn c => fn info =>
               rw (andE2 info) (In (EVar kv) on) (nextOn (andE1 info))))
-            val unionOn = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
+            val unionOn = use (allE (Mktd1Reader.theorem "lem_union_of_ordinal_set_in_on") [K]) (andI setK inOnK)
             val total = use (allE lem_ordinal_binary_union [om,cup K]) (both (lift g omOn) unionOn)
             fun there m = elim A seq onB m (inLeft (cup K)) (fn _ => fn cIn => fn zIn =>
               inRight om (unionIntro (TermRangeKit.valueInRange K (in_set (nextOn cIn)) cIn) zIn))
@@ -128,7 +128,7 @@ in
         val omL = omegaSub A seq onB
         val same = subCases onC onL (cardSub onL)
           (fn less => elim A seq onB less
-            (fn inOm => botE (noSmaller om thm_3_65_omega_cardinal inOm (omToOn inOm)
+            (fn inOm => botE (noSmaller om (Mktd1Reader.theorem "thm_omega_cardinal") inOm (omToOn inOm)
                                (leTrans (leSub (at omL inOm)) (at large inOm))) goal)
             (fn c => fn cIn => fn m =>
               let

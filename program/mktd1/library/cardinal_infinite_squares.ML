@@ -227,7 +227,7 @@ in
             in subCases onC onB (use (allE (Mktd1Reader.theorem "lem_ordinal_cardinality_sub") [b]) onB)
                  (fn cIn =>
                    let
-                     val omC = rw (at thm_omega_card_eq cIn) (Sub om c)
+                     val omC = rw (at (Mktd1Reader.theorem "lem_omega_card_eq") cIn) (Sub om c)
                        (fwd (allE thm_class_le_iff_cardinality_sub [om,b]) (leSub (at omB cIn)))
                      val toC = at toC cIn
                    in leTrans (productLe toC toC) (leTrans (use (earlier cIn) omC) (at back cIn)) end)
@@ -254,7 +254,7 @@ in
             val inf = at inf setX
             val c = CCard X
             val onC = use (allE thm_set_cardinality_in_on [X]) setX
-            val omC = rw (at thm_omega_card_eq setX) (Sub om c)
+            val omC = rw (at (Mktd1Reader.theorem "lem_omega_card_eq") setX) (Sub om c)
               (fwd (allE thm_class_le_iff_cardinality_sub [om,X]) inf)
             val toC = at (allE lem_class_injects_into_cardinality [X]) setX
             val back = at (allE thm_cardinality_injects [X]) setX

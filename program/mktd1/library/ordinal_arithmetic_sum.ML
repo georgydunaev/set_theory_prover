@@ -119,7 +119,7 @@ in
   val omInductive = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
   val zeroOm = andE1 omInductive
   fun succOm m = use (allE (andE2 omInductive) [subject m]) m
-  val omOn = thm_3_63_omega_in_on
+  val omOn = (Mktd1Reader.theorem "thm_omega_in_ordinals")
   fun omToOn m = inOn m (lift (gl_of m) omOn)
   fun omIn m n = into (inside (lift (gl_of m) n) (lift (gl_of m) omOn)) m  (* m : c in n, n : n in omega *)
   val thm_ordinal_successor_subclass = DefGen.verify "thm_ordinal_successor_subclass"
@@ -197,7 +197,7 @@ local
         val inOnK = subI K on kv (choose (andE2 (fwd (kappa_iff K k) mk)) (fn c => fn info =>
           rw (eqSym (andE2 info)) (In k on) (sOn (earlier (andE1 info)))))
         val setK = famSet K (S,J) b (in_set onB)
-        val unionOn = use (allE lem_union_of_ordinal_set_in_on [K]) (andI setK inOnK)
+        val unionOn = use (allE (Mktd1Reader.theorem "lem_union_of_ordinal_set_in_on") [K]) (andI setK inOnK)
         val total = use (allE lem_ordinal_binary_union [a,cup K]) (both onA unionOn)
     in rw (eqSym eq) (In (app J b) on) total end
   val closed = ordinalInduction g tv (fn t => In (app J t) on) step

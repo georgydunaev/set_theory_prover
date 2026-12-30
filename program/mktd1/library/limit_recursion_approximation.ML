@@ -4,7 +4,7 @@
    [WHY] #8603: both gluing proofs below took eps f. ApproxOn(G, f, succ(b)) here, which needs
    axm_global_choice; the union needs comprehension only. *)
 use "mktd1/library/limit_ordinals.ML";
-use "mktd1/library/omega_ordinal.ML";
+use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/library/successor_recursion_approximation.ML";
 fun approximationsOn (G,b) =
   let open GlobVar SeqKit in CKappa (ClassBound vf (fmApproxOn (G,EVar vf,b))) end
@@ -161,7 +161,7 @@ local
   val member = hyp (In p f :: gl) (In p f)
   val k = CPr1 p
   val cf = andE1 (func f apF)
-  val pairEq = use (allE (use (allE classFunctionMemberPair [f]) cf) [p]) member
+  val pairEq = use (allE (use (allE (Mktd1Reader.theorem "lem_class_function_member_pair") [f]) cf) [p]) member
   val pair = rw pairEq (In (pr (k,value f k)) f) member
   val pure = andE2 (andE2 (fwd (unf def_family_cert [f])
                  (andE1 (fwd (unf def_class_function_cert [f]) cf))))
@@ -384,9 +384,9 @@ local
   val sz = EVar vB
   val closed = allI vB (impI (use (allE (andE2 inductive) [sz]) (hyp [In sz om] (In sz om))))
   val limit = bwd (unf def_limit_ord_cert [om])
-    (andI thm_3_62_omega_ordinal closed)
+    (andI (Mktd1Reader.theorem "thm_omega_ordinal") closed)
   val instance = use (use (allE thm_limit_recursion_approximation [EVar vG,om])
-                           thm_3_63_omega_in_on) limit
+                           (Mktd1Reader.theorem "thm_omega_in_ordinals")) limit
   val (premise, result) = dest_impl (concl instance)
   val (v, implication) = dest_fora premise
   val _ = case result of EInject (HP (TpBinder ("ExistsUnique", _))) => () | _ => err "expected ExistsUnique"
@@ -402,7 +402,7 @@ local
   val total = Eq (EInject (CHDom G)) eSets
   val gl = [total,cf]
   val every = use (use (allE thm_ordinal_recursion_approximation [G]) (hyp gl cf)) (hyp gl total)
-  val omega = use (allE every [om]) (lift gl thm_3_63_omega_in_on)
+  val omega = use (allE every [om]) (lift gl (Mktd1Reader.theorem "thm_omega_in_ordinals"))
   val expected = EInject (HPExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vf, TClass), fmApproxOn (G, EVar vf, om)))))
 in
   val _ = if concl omega = expected then () else err "unexpected ordinal induction instance"
