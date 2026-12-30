@@ -17,16 +17,21 @@ The construction is primitive recursive, and PA verifies it: PA ⊢ ∀x [s(x) i
 
 The displayed statement has a proof here already, with another selector: `consistency_selector_is_total` says it in PA for the least proof, and
 `selector_is_primitive_recursive` says that this function is primitive recursive. So no new theorem about consistency comes from this plan. New are the method, which the paper calls
-contentual, and three results of independent interest: the formulas Tr_n, their Tarski conditions in PA, and that PA proves the consistency of each of its finite parts (reflexivity).
+contentual, the formulas Tr_n, and their Tarski conditions in PA (Proposition 1 of the paper). The last step adds nothing in a formal sense: "x is a proof of ⊥" is decided by PA for each
+numeral x, with or without Tr_n. That PA proves the consistency of each of its finite parts (reflexivity) does not follow from this plan: a proof in a finite part can
+have formulas of each level, so this needs cut elimination in PA besides.
 
 ## Stage A: the proof itself, verified in MKTDS
 
 1. The value of a closed term as a formula of PA. `[WHY]` "PA proves s = t" can not replace it: that a provable equation is true is not provable in PA. It needs a new kind of
    judgement "the term s has the value k", with its rules, so either a second system of rules beside `mktds_judgements.ML`, or new rules in it. A second one is better: the first
    is also the proof predicate.
-2. Tr_0 for equations by these values; Tr_(n+1) by the cases ⊥, implication and "for all", with the formula for substitution that the 50 rules give. Tr_n is
-   defined by recursion on n in MKTDS, as `mktds_iterated_consistency.ML` does it for other formulas.
-3. PA proves Tr_n(φ, y) ⟷ φ(y) for each φ of level n: induction on φ in MKTDS, each step inside a complete extension of PA (`mktds_complete_extensions.ML.dev.md`).
+   The value is the code of a numeral, so that rules on trees can say it: S, sum and product of numerals have two rules each.
+2. Tr_0 for equations by these values; Tr_(n+1) by the cases ⊥, implication and "for all", with the formula for substitution that the 50 rules give. The level is
+   the depth of the formula, not its place in the classes Σ_n: then no normal form is needed, and a numeral put for a variable keeps the level. So Tr_n needs no y: the
+   parameters are put into φ as numerals. Tr_n is defined by recursion on n in MKTDS, as `mktds_iterated_consistency.ML` does it for other formulas.
+3. PA proves Tr_n("φ with the numerals of x put in") ⟷ φ(x) for each φ of level n: induction on φ in MKTDS, each step inside a complete extension of PA
+   (`mktds_complete_extensions.ML.dev.md`). The numbers x of such an extension need not be standard, so the induction is about φ with a finite list of such numbers.
 4. The level of a proof, the conjunction E, and the selector as a function on proofs that are trees. The proof of `least_consistency_proof_is_unique` is not used.
 
 ## Stage B: the verification in PA
