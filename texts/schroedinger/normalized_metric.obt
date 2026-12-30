@@ -5,7 +5,7 @@
 # D is a distance on X (normalized_is_metric) with d <= D <= C d (normalized_above, normalized_below), a function that is Lipschitz for d is so for D with the
 # same constant (normalized_lipschitz), and D(T(h, x), T(h, y)) <= (1 + |h|) D(x, y) (normalized_grows): the constant C is 1 for D. D exists: normalized_exists.
 # Of Proposition "Hull of a bounded uniformly continuous potential", the distance: for functions that are moved, and d(f, f') = |f(0) - f'(0)|, D is the
-# supremum over h of |f(h) - f'(h)| / (1 + |h|) (hull_distance). So its growth under translations is normalized_grows. That the hull is compact is NOT formalised.
+# supremum over h of |f(h) - f'(h)| / (1 + |h|) (hull_distance). So its growth under translations is normalized_grows. That the hull is compact: potential_hull.obt.
 #
 # How to read the names: weight g is 1 + |g|; IsNormalized d T D says that D(x, y) is the least number c with d(T(g, x), T(g, y)) <= c (1 + |g|) for all g.
 # [WHY] The least such c is the supremum of the quotients. Said in this way, the proofs need no division; only the proof of existence divides.
@@ -25,7 +25,7 @@ abbrevTerm weight (g : Vec E) : Scalar := 1 + |g|_E ;
 
 Schema weight_above_one (g : Vec E) : 1 <= weight K E g := fle_add_nonneg K 1 (|g|_E) (norm_nonneg K E g) ;
 Schema weight_positive (g : Vec E) : 0 < weight K E g := flt_le_trans K 0 1 (weight K E g) (fzero_lt_one K) (weight_above_one K E g) ;
-Schema weight_nonneg (g : Vec E) : 0 <= weight K E g := fst (weight_positive K E g) ;
+Schema weight_from_zero (g : Vec E) : 0 <= weight K E g := fst (weight_positive K E g) ;
 Schema weight_zero : weight K E 0_E = 1 :=
   calc weight K E 0_E = 1 + 0 by eq_map Scalar Scalar (z. 1 + z) (|0_E|_E) 0 (norm_zero K E) = 1 by algebra ;
 # 1 + |g + h| <= (1 + |h|) (1 + |g|)
@@ -63,7 +63,7 @@ Schema stretch_from_bound (x y : X) (c : Scalar) (h : UpperBound K (q. IsStretch
     calc (d ((T g) x)) ((T g) y)
       = fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) * weight K E g by eq_sym Scalar (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) * weight K E g) ((d ((T g) x)) ((T g) y)) (fquot_mul K ((d ((T g) x)) ((T g) y)) (weight K E g) (weight_positive K E g))
       = weight K E g * fquot K ((d ((T g) x)) ((T g) y)) (weight K E g) by algebra
-      <= weight K E g * c by fmul_le K (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) c (weight K E g) (weight_nonneg K E g)
+      <= weight K E g * c by fmul_le K (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) c (weight K E g) (weight_from_zero K E g)
         ((h (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g))) (exists_intro (g'. fquot K ((d ((T g') x)) ((T g') y)) (weight K E g') = fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)) g (refl (fquot K ((d ((T g) x)) ((T g) y)) (weight K E g)))))
       = c * weight K E g by algebra) ;
 Schema bound_from_stretch (x y : X) (c : Scalar) (h : StretchBelow K E X d T x y c) : UpperBound K (q. IsStretch K E X d T x y q) c :=

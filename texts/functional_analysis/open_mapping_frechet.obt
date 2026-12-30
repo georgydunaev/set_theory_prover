@@ -110,7 +110,7 @@ Schema smaller_ball (a x : el V) (t : Scalar) (t0 : 0 < t) (h : g (a -_V x) <= h
         have b : g (a -_V z) <= t by
           calc g (a -_V z)
             <= g (a -_V x) + g (x -_V z)  by (((snd (snd mx)) a) x) z
-            <= half * t + half * t        by fle_add_both K (g (a -_V x)) (half * t) (g (x -_V z)) (half * t) h (fle_trans K (g (x -_V z)) (eighthOf K * t) (half * t) n (eighth_below_half K t (fst t0)))
+            <= half * t + half * t        by fle_add_both K (g (a -_V x)) (half * t) (g (x -_V z)) (half * t) h (fle_trans K (g (x -_V z)) (eighthOf K * t) (half * t) n (eighth_multiple_below_half K t (fst t0)))
             = t                           by fhalf_sum K t
         show Both (U z) (g (a -_V z) <= t) by all z and b
       qed
