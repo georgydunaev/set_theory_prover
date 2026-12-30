@@ -14,6 +14,10 @@
 #
 # Idea of the law for falling sequences: if s(n) falls to 0 on X x Y, then so does each slice on Y. So the partial integrals fall to 0 on X.
 # No compactness is used for the product: that is in the two factors.
+#
+# Letters: K is an ordered field, X and Y are types of points, f is a function on X x Y, I an integral for functions on X and J one for functions on
+# Y.
+# In the examples K = X = Y = R, I and J are the usual integral, and tent(x) = max(0, 1 - |x|), with the integral 1.
 use "simple.obt";
 
 # ---- the law for falling sequences (the other laws one by one: simple.obt) ----
@@ -21,16 +25,41 @@ Schema simple_falls (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun
   ((((((snd (snd (snd S))) s) h) z) e) e0) ;
 
 # ---- slices ----
+
+# The type X x Y of the pairs (x, y) of a point x of X and a point y of Y.
+# Example: the plane R^2.
 abbrevTerm XYPairs (X : (LargeType 0)) (Y : (LargeType 0)) : (LargeType 0) := (Sigma (x : X) * Y) ;
+
+# The pair (x, y) of x in X and y in Y.
+# Example: x = 2 and y = 5: the point (2, 5) of the plane.
 abbrevTerm xyPair (X : (LargeType 0)) (Y : (LargeType 0)) (x : X) (y : Y) : (XYPairs X Y) := (pair (x. Y) x y) ;
+
+# The function y -> f(x, y) on Y, for a fixed point x of X.
+# Example: f(x, y) = x + y^2 and x = 3: y -> 3 + y^2.
 abbrevTerm slice (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (f : (NumFun K (XYPairs X Y))) (x : X) : (NumFun K Y) :=
   (fn (y : Y) => (f (xyPair X Y x y))) ;
+
+# The function x -> J(y -> f(x, y)) on X: f is integrated over Y only.
+# Example: f(x, y) = x tent(y): x -> x.
 abbrevTerm partialIntegral (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (f : (NumFun K (XYPairs X Y))) : (NumFun K X) :=
   (fn (x : X) => (J (slice K X Y f x))) ;
+
+# The number I(x -> J(y -> f(x, y))): f is integrated over Y, and then over X.
+# Example: f(x, y) = tent(x) tent(y): 1.
 abbrevTerm iterated (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) (f : (NumFun K (XYPairs X Y))) : (rel (ring K)) :=
   (I (partialIntegral K X Y J f)) ;
+
+# The class P of functions on X has 0, and with f and g also f + g, each multiple c f, |f|, and each function with the same values as f.
+# Example: the continuous functions on R.
+# Counterexample: the polynomials: x is one, and |x| is not.
 abbrevFm IsFunctionClass (K : OrderedField) (X : (LargeType 0)) (P : (Pi (f : (NumFun K X)) -> prop)) :=
   (Both (Both (P (fn (x : X) => (rzero (ring K)))) (Forall (f : (NumFun K X)) -> (Forall (g : (NumFun K X)) -> (Forall (h : (P f)) -> (Forall (e : (Forall (x : X) -> (Id (rel (ring K)) (f x) (g x)))) -> (P g)))))) (Both (Forall (f : (NumFun K X)) -> (Forall (g : (NumFun K X)) -> (Forall (h : (P f)) -> (Forall (k : (P g)) -> (P (fn (x : X) => (radd (ring K) (f x) (g x)))))))) (Both (Forall (c : (rel (ring K))) -> (Forall (f : (NumFun K X)) -> (Forall (h : (P f)) -> (P (fn (x : X) => (rmul (ring K) c (f x))))))) (SimpleAbs K X P)))) ;
+
+# For each f in the class P of functions on X x Y, each slice y -> f(x, y) is in the class M of functions on Y, and the partial integral x -> J(y ->
+# f(x, y)) is in the class L of functions on X.
+# Example: P the Lipschitz functions on R^2 that are 0 outside of a disk, and L = M those on R that are 0 outside of a bounded interval.
+# Counterexample: P the integrable functions on R^2, and L = M those on R: the f with f(0, y) = 1 for all y, and 0 elsewhere, is in P, but its slice
+# at x = 0 is not in M.
 abbrevFm HasSlices (K : OrderedField) (X : (LargeType 0)) (Y : (LargeType 0)) (P : (Pi (f : (NumFun K (XYPairs X Y))) -> prop)) (L : (Pi (f : (NumFun K X)) -> prop)) (M : (Pi (f : (NumFun K Y)) -> prop)) (J : (Pi (f : (NumFun K Y)) -> (rel (ring K)))) :=
   (Forall (f : (NumFun K (XYPairs X Y))) -> (Forall (h : (P f)) -> (Both (Forall (x : X) -> (M (slice K X Y f x))) (L (partialIntegral K X Y J f))))) ;
 

@@ -391,7 +391,7 @@ local
             val alphaInL = bwd (kappa_iff L alpha) (andI (in_set m) (andI m alphaNew))
             val lm = hyp (In (EVar lv) L :: gl) (In (EVar lv) L)
             val LsubOn = subI L on lv (andE1 (andE2 (fwd (kappa_iff L (EVar lv)) lm)))
-            val leastL = use (allE lem_nonempty_ordinal_subclass_has_least_element [L]) LsubOn
+            val leastL = use (allE (Mktd1Reader.theorem "lem_nonempty_ordinal_subclass_has_least_element") [L]) LsubOn
             val least = use leastL (exI (#1 (dest_impl (concl leastL))) alpha alphaInL)
           in choose least (fn beta => fn info =>
             let

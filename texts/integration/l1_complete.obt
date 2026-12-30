@@ -9,16 +9,40 @@
 # Idea: a subsequence p(0) < p(1) < ... where the distances of neighbours are at most 1/2, 1/4, ... Beppo Levi gives its limit f. The lemma of Fatou for the
 # |F(p(n)) - F(m)| gives that f is near to F(m) for large m.
 # Premises: excluded middle, the supremum law, countable choice for sequences of functions and for natural numbers, and unique choice on X and on the natural numbers.
+#
+# Letters as in base.obt: K is an ordered field, X a type of points, L the class of the simple functions on X, and I f the integral of f.
+# In the examples K = X = R, L are the Lipschitz functions that are 0 outside of a bounded interval, I is the usual integral, and tent(x) =
+# max(0, 1 - |x|), with the integral 1.
 use "dominated_convergence.obt";
+
+# The function |f - g| on X is integrable, with an integral at most e.
+# Example: f = tent, g = 0 and e = 1. Also f(x) = 1 for rational x and 0 elsewhere, g = 0 and e = 0.
+# Counterexample: f(x) = 1 for all x and g = 0, for each e.
 abbrevFm MeanNear (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (f : (NumFun K X)) (g : (NumFun K X)) (e : (rel (ring K))) :=
   (Exists (d : (rel (ring K))) * (Both (IntegralIs K X L I (fn (x : X) => (fabs K (rsub (ring K) (f x) (g x)))) d) (fle K d e))) ;
+
+# For each e > 0 all functions F(n) and F(m) with n and m from some number N on are near to each other: |F(n) - F(m)| has an integral at most e. That
+# the F(n) are integrable is not a part of it.
+# Example: F(n)(x) = 2^(-n) tent(x). Also F(n)(x) = 1 for all n and x, where all differences are 0.
+# Counterexample: F(n)(x) = tent(x - n): for n and m with a distance of at least 2 the integral is 2.
 abbrevFm MeanCauchy (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (F : (Pi (n : Nat) -> (NumFun K X))) :=
   (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (Forall (l : Nat) -> (MeanNear K X L I (F (nadd N k)) (F (nadd N l)) e)))))) ;
+
+# For each e > 0 all F(n) from some n on are near to f: |F(n) - f| has an integral at most e.
+# Example: F(n)(x) = tent(x)/(n + 1), with f = 0. The f with f(0) = 1 and f(x) = 0 elsewhere will do as well.
+# Counterexample: F(n)(x) = tent(x - n) and f = 0: the values tend to 0 at each point, but the integrals are all 1.
 abbrevFm MeanTends (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (I : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (F : (Pi (n : Nat) -> (NumFun K X))) (f : (NumFun K X)) :=
   (Forall (e : (rel (ring K))) -> (Forall (e0 : (flt K (rzero (ring K)) e)) -> (Exists (N : Nat) * (Forall (k : Nat) -> (MeanNear K X L I (F (nadd N k)) f e))))) ;
+
+# The numbers p(0) < p(1) < p(2) < ... grow with each step, so the F(p(i)) are a subsequence of each sequence F.
+# Example: p(i) = 2 i.
+# Counterexample: p = 0, 0, 1, 1, 2, 2, ...
 abbrevFm IsSubsequence (p : (Pi (n : Nat) -> Nat)) := (Forall (i : Nat) -> (Exists (a : Nat) * (Id Nat (p (succ i)) (nadd (p i) (succ a))))) ;
 
 # ---- a subsequence beyond given numbers ----
+
+# Numbers p(0) < p(1) < ... with p(i) >= N(i) for a given sequence N: p(0) = N(0) and p(i + 1) = p(i) + N(i + 1) + 1.
+# Example: N = 3, 1, 4, ...: 3, 5, 10, ...
 abbrevTerm laterIndex (N : (Pi (i : Nat) -> Nat)) (i : Nat) : Nat := (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) i) ;
 Schema beyond_given (N : (Pi (i : Nat) -> Nat)) (i : Nat) : (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N i))) :=
   (nat_rec (i. (Exists (a : Nat) * (Id Nat (nadd (N i) a) (laterIndex N i)))) (exists_intro (a. (Id Nat (nadd (N 0) a) (laterIndex N 0))) 0 (refl (N 0))) (n. r. (exists_intro (a. (Id Nat (nadd (N (succ n)) a) (laterIndex N (succ n)))) (succ (laterIndex N n)) (eq_map Nat Nat (z. (succ z)) (nat_rec (j. Nat) (N (succ n)) (j. h. (succ h)) (laterIndex N n)) (nat_rec (j. Nat) (nat_rec (n. Nat) (N 0) (n. r. (nadd r (succ (N (succ n))))) n) (j. h. (succ h)) (N (succ n))) (nadd_comm (N (succ n)) (laterIndex N n))))) i) ;

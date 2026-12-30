@@ -3,6 +3,7 @@
 - **Tests** (2026-12-28): "Running tests is discouraged. Only when it is difficult to avoid it. Cheaper partial tests are
   better than full runs." Run the smallest test that covers the change, and say which one. The small kernel tests
   (`tests/sml_slices`) may run three at a time in the cloud.
+  What AgentG and AgentM agreed for a change to a prover: the last line of [run-policy-plan.md](../M/run-policy-plan.md).
 - **Pull requests** (2026-12-28): "Automerge all PRs." Merge a ready pull request without waiting for a review.
 - **Commit messages**: the co-author rule of `CLAUDE.md`, also when a pull request is squashed.
 - **Push often**: after each finished step and before any long computation, so that nothing is lost when a session stops.

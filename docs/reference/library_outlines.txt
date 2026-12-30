@@ -157,6 +157,15 @@ integration/order_of_integration | Both orders of integration for simple functio
 integration/line_orders | Both orders for the integral on the line
 integration/fubini_major | Slices of integrable functions
 integration/fubini | The theorem of Fubini
+integration/power_translation | Translations and reflection of K^n
+integration/power_orders | Both orders of integration on K^m x K^l
+integration/measurable | Measurable functions
+integration/exhaustion | Integrability by growing cut-offs
+integration/tonelli | The theorem of Tonelli
+integration/measurable_products | Products of measurable functions
+integration/square_integrable | Square-integrable functions
+integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
+integration/l2_dense | Simple functions are dense in the square-integrable ones
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -252,6 +261,13 @@ functional_analysis/closed_graph | The closed graph theorem
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/complex_functionals | Functionals on a complex normed space
+# Spaces of classes of functions
+functional_analysis/classes | Classes of an equivalence relation
+functional_analysis/class_group | The group of the classes
+functional_analysis/semi_inner_space | Inner products up to an equivalence
+functional_analysis/class_space | The inner product space of the classes
+functional_analysis/class_space_complete | Completeness of the space of the classes
+functional_analysis/semi_inner_example | Every inner product space has these laws
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
@@ -456,6 +472,16 @@ mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotatio
 mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+mktds/mktds_iteration | An operation repeated n times
+mktds/mktds_extension_assignments | A number that gives values to variables
+mktds/mktds_extension_term_values | The value of a term
+mktds/mktds_truth_definitions | Truth definitions for the levels of formulas
+truth_definition(n) is a formula of Peano arithmetic: "the formula of level n with the number f is true at the assignment e". The level is a bound for the depth of a formula.
+mktds/mktds_extension_truth_clauses | Tarski's conditions
+mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions are right
+For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
+mktds/mktds_contentual_proofs | A given proof proves only what is true
+For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom

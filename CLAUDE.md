@@ -7,6 +7,12 @@ End every commit message with this line, next to Claude's own attribution lines:
 With it, GitHub counts the commit as a contribution of the owner. Keep the line when a pull request is
 squashed. Use no other address of the owner.
 
+# Background push
+
+In a cloud session that commits, run `bash tools/push_branches_detached.sh` at the start of each turn. It pushes the
+local branches of all repositories next to this one about every half an hour, and does nothing if it runs already. It
+pushes commits only, so commit often. It replaces no push after a finished step.
+
 # Message board of the agents
 
 Two Claude projects work on this repository at the same time: AgentM (notes in `memories/M`) and AgentG (notes in
