@@ -3,7 +3,7 @@
    These formulas are proved in T when the library loads (SyntaxClosedFormulaKit.proved). Here l is the list of the definitions and closed axioms in all
    these proofs and in the theorems of mktd1_closure_inside.ML, and each formula and each of these theorems is proved again from D(l) by the program of
    step 4.5. mktd1_loeb_premise.ML puts them together.
-   The work is done in pieces: bash program/experiments/mktd1_closure_list.sh. Each call proves some of the cited theorems and closed formulas in a few
+   The work is done in pieces: bash program/experiments/mktd1_loeb_second_list.sh. Each call proves some of the cited theorems and closed formulas in a few
    minutes and saves the state of Poly/ML; the next call goes on from there, so nothing is proved twice. The lines of the measurement begin with #.
    [WHY] Not a part of the library: it takes minutes, and l and the constants for codes are definitions that only this result needs. *)
 use "experiments/mktd1_proof_codes_rules.ML";

@@ -96,8 +96,8 @@ that are added later, with `DefinitionLists` as it is then defined (Q7). The bri
    with the code term k and a formula p with the code term t, in which x and y are not free: from `DerivesLoebSteps(l, k)`, if T derives from l
    "if p is provable from l, then p", then p is provable from l. `DerivesLoebSteps(l, k)` has the premises of D3 and of the diagonal lemma, and three more closed
    formulas: D2, D3 and `DerivesClosure` for the list, all three stated inside. The proof is the usual one: the diagonal lemma for "if x is provable, then p", then D1, D2 and D3.
-   The two postulates are deleted. Left (GitHub #111): the premise for one list l, by the program of 4.5; the closed formula for D3 has a proof of 2.3 million nodes (3.5 million before #29),
-   that of 4.10 had 1.3 million.
+   The two postulates are deleted. The premise is proved for one list l (GitHub #111): `thm_loeb_steps_of_the_list`, and from it `thm_loeb_of_the_list` and `thm_incompleteness_of_the_list`,
+   theorems of T without open hypotheses (`program/experiments/mktd1_loeb_second_list.sh`; the fifth measurement below).
 
 ## 4. What does not change
 
@@ -164,6 +164,15 @@ class term that denotes c, built from ∅, the names `set1`, ..., of the tags an
 - The pedestal finds a named theorem by a hash of its name (`07_theorems.ML`). The walk through the list of names was about 80% of the time.
 - A finished proof is checked for T, as `InT` does, and then deleted (`release_proof`). The merging of equal parts before a state is saved is gone: it is not needed, and with larger tables it did not end.
 - The facts about codes (sorts, free names, substitutions) are forgotten when there are 100,000. With all of them, the 4.2 million nodes for Löb's theorem would need about 30 GB.
+
+**The fifth measurement** (2026-12-30, GitHub #111): the premise of `thm_loeb` for one list l of 2,186 definitions and closed axioms. 189 closed formulas and 230 theorems for the
+inside cite 11,670 theorems with 4.1 million nodes. All of them are proved from l in about 75 minutes of proving, with a peak of 13 GB; the stored states take about 9 GB. The assembly takes 9 minutes.
+
+- A finished part of a derivation with 30 steps or more gets a name, and its proof is checked and deleted; shorter parts are forgotten after a while and made again when needed. Before, the tables held each
+  step of the theorem in work, and `thm_derives_substitution_pairs` (359,000 nodes, 1.8 million with its aliases opened) did not fit into 13 GB. Now it takes 19 minutes.
+- A derivation is found again by its formula and its context, not by its node in the proof.
+- `node_hash` in `07_theorems.ML` computes with words. With `mod` on int it took 60% of the time; the checked load of the library went from more than 4 minutes to 3:08.
+- D3 is used for the short code of each closed formula, not for the code written out: some have too many symbols for that.
 
 **The second measurement of 4.5** (the same program, 2026-12-28): D1 for `thm_derivable_sequents_closed` is proved in 6.6 minutes with a peak of 3.5 GB (`--maxheap 3300`),
 and all named theorems of that process, the new ones included, derive their statements again from the stored proofs (102 s).
