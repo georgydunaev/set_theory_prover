@@ -443,7 +443,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   Instances of comprehension and of quantifiers over an object-level formula may also contain
   `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
   (`docs/reference/models/mktd1_model.tex`, "Schematic formulas").
-- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1A
+- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/archive/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1A
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a

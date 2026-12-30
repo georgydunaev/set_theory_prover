@@ -177,7 +177,7 @@ use "../examples/guarded_definitions.ML";
 | `program/` | the SML sources, one folder per system (`nbgt/`, `mktds/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | programs that check, generate and publish: `docs/reference/COMMANDS.md` |
-| `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
+| `docs/` | design documents (see below); `docs/want/STATE.md` the state of the work, `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
 ## Documentation
