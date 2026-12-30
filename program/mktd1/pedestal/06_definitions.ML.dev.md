@@ -11,12 +11,9 @@
 
 - Predicate-head identity includes `TpSymbol "Eq"` independently of its parameter names. Equality's
   existing definition must not be replaced by a second definition with renamed parameters.
-- Definition certificates retain `unchecked_assumption : string option` inside the opaque
-  store. Ordinary certificates have `NONE`; GeneralDef certificates have their original name.
-  Aliases copy the origin, and `Thm.unchecked_assumptions` reports canonical, deduplicated
-  origins while `Thm.defs_used` retains the aliases used in the proof.
-- `tests/sml_slices/slice_o_definition_identity.ML` exercises redefinition, direct and nested
-  aliases, proof composition, and checked aliases through the public API.
+- An alias shares the definition; `Thm.defs_used` reports it by its first name.
+- `tests/sml_slices/slice_o_definition_identity.ML` exercises redefinition and direct and nested
+  aliases through the public API.
 
 ## Immutable ordinary definitions
 
@@ -26,8 +23,8 @@
 - Instantiation applies an injective simultaneous renaming to occurrences and binders. It
   rejects collision with unlisted internal names. Noncanonical renaming supports the admitted
   object-level syntax with Class-sorted quantifiers and fails closed for unsupported syntax.
-- This does not prove conservativity of arbitrary membership definitions or change the
-  allowlisted reflective GeneralDef postulates. Those semantic obligations remain distinct.
+- This does not prove conservativity of arbitrary membership definitions; the argument
+  is in `docs/reference/rules/mktd1_rules.tex`.
 - `tests/sml_slices/slice_q_frozen_definitions.ML` covers mutable and name-sensitive callbacks,
   aliases, parameter permutations, comprehension binders, capture, and reentrant registration.
 

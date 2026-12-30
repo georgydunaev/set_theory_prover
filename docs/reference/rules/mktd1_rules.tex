@@ -499,7 +499,7 @@ Calling \code{Thm.name\_theorem nm th} records an already checked theorem \code{
 table under \code{nm} (re-entry is permitted only for the identical statement) and returns the
 citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered
 earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
-axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
+axiom, definition, extension and $\proofctor{InT}$ footprints equal those of
 the stored proof (\#8220). \code{release\_proof nm} checks the stored proof as $\proofctor{InT}$ does and then deletes it: the citation
 stays valid, but its proof and its footprints can no longer be read. Only the programs in \code{program/experiments} call it.
 
@@ -526,7 +526,7 @@ is not bound by an alias inside it (\#8206), and the plainness test of $\proofct
 axiom, definition and extension footprints visit the nodes of the premises and of the body.
 Neither constructor belongs to an extension (\code{rule\_principle} gives none).
 
-\section{Reflection, theory transfer, and unchecked postulates}\label{sec:reflection}
+\section{Reflection and theory transfer}\label{sec:reflection}
 
 Three rules relate theories and internalize derivability via $\Holds$:
 \begin{mathpar}
@@ -539,8 +539,8 @@ Three rules relate theories and internalize derivability via $\Holds$:
 Here $\mathcal D$ is the premise of $\proofctor{InT}$, a derivation (\indexentry{rul_in_t}), and
 $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
 \sourcefile{program/mktd1/pedestal/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
-occurrence of $\proofctor{Omnis}$, of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}) or of $\proofctor{EncAx}$,
-and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
+occurrence of $\proofctor{Omnis}$, of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}) or of $\proofctor{EncAx}$
+(transitively across any $\proofctor{Thm}$ citations).
 
 \paragraph{Open premises (\code{free\_codes\_stmt}, \#8239).}
 $\mathsf{codes}(S)$ is the set of free variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and
@@ -563,13 +563,11 @@ and belongs to $\T$, relabelling $\F$ to $\T$ throughout a plain derivation in $
 derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is already a derivation in
 $\F$. No non-logical axiom is stated in a theory variable.
 
-\paragraph{Allow-listed unchecked postulates.}
-\code{PedestalDefinitions.new\_general\_definition} emits a closed statement without a conservativity
-check and is restricted by \code{general\_definition\_allowlist}
-(\sourcefile{program/mktd1/pedestal/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
-the reflective conditional schema \indexentry{def_class_conditional} and the reflective principle
-\indexentry{axm_meta_conecessitation}. Every proof
-depending on an allow-listed entry carries that dependency in \code{Thm.unchecked\_assumptions}.
+\paragraph{No unchecked postulates.}
+Every premise-free rule of the pedestal is an axiom of Section~\ref{sec:axioms}, a logical axiom, a checked definition or a definition schema of
+Section~\ref{sec:conservativity}. The definition of the conditional, \indexentry{def_class_conditional}, is the instance of $\proofctor{IfDef}$ for a Boolean
+variable $p$ and class variables $A$, $B$, closed by $\proofctor{ForaR}$. Co-necessitation, \indexentry{stm_meta_conecessitation}, is a true statement about $\F$ (models paper) that
+no rule gives.
 
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.
 

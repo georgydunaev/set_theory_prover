@@ -112,7 +112,7 @@ the base theory $\T$:
       \begin{itemize}[nosep]
       \item For $T=\T$, $\Holds(\T,C\vdash u)=1$ iff there exists a plain derivation of
             $(\T,[\q{\gamma_1},\dots,\q{\gamma_n}]\vdash\q{\varphi})$ in the calculus of $\T$
-            (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked postulates; the calculus is
+            (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or $\proofctor{EncAx}$; the calculus is
             fixed precisely before Lemma~\ref{lem:instances}).
       \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
             $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
@@ -198,24 +198,13 @@ well-defined by transfinite recursion on $\omega^2$:
 Without restriction~R, assigning a syntax variable $\psi$ the tree $L=\neg\Holds(\F,[\,]\vdash\psi)$
 makes $V(L,\rho)$ depend on itself with no decreasing measure.
 
-\paragraph{Truth of the postulated schemata under R.}
-\indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} are not postulates: they are theorems of $\T$ about codes of formulas.
-Under R-assignments:
-\begin{itemize}[nosep]
-\item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$
-      clause: the outer $C$ and $\varphi$ contribute their denoted trees inside the antecedent's
-      quotation.
-\item \indexentry{def_class_conditional} holds: its premise says that the variable $v$ is free neither in
-      $\psi$ nor in the class terms $A$ and $B$. This is the condition of $\proofctor{IfDef}$, which derives the quoted
-      instances for R-assigned object-level parameters in $\T$. The condition on $A$ and $B$ is necessary: for
-      $\psi=\top$ and $v=A$ the equation says $A=\{A\mid A\in A\}$. By regularity this class is empty, so the equation is false for every nonempty $A$.
-\item The Enc equations \indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings (rule
-      $\proofctor{EncAx}$, \#8262) hold when $\mathsf{Enc}$ is interpreted by the coding function
-      $\mathrm{cod}$ defined below. They are statements of $\F$: $\mathsf{Enc}$ is reflective and never
-      occurs in a statement of $\T$.
-\end{itemize}
+\paragraph{Truth of the Enc equations under R.}
+The Enc equations \indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings (rule
+$\proofctor{EncAx}$, \#8262) hold when $\mathsf{Enc}$ is interpreted by the coding function
+$\mathrm{cod}$ defined below. They are statements of $\F$: $\mathsf{Enc}$ is reflective and never
+occurs in a statement of $\T$. The other statements about codes, \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}, are theorems of $\T$.
 
-\paragraph{Three statements about $\F$.}
+\paragraph{Statements about $\F$.}
 No rule of the pedestal gives these statements; they are read off the clause for $\Holds(\F,\cdot)$. Let
 $\varphi\in\Fm_0$ be the value of the formula variable.
 \begin{itemize}[nosep]
@@ -226,8 +215,11 @@ $\varphi\in\Fm_0$ be the value of the formula variable.
       $\varphi$ is then the same under every assignment, so if $\varphi$ is true under one, it is true under all.
 \item \indexentry{stm_negation_completeness_of_full_theory}, stated for $\varphi$ without free variables, evaluates to $1$: if $\neg\varphi$ is
       not true under all assignments, $\varphi$ is true under one, hence under all.
+\item \indexentry{stm_meta_conecessitation}, $\Holds(\F,[\,]\vdash\q{\Holds(\F,C\vdash\varphi)})\to\Holds(\F,C\vdash\varphi)$, evaluates to $1$ for every context
+      $C$ and every $\varphi$. Let $\rho$ give them the values $c$ and $t$. The premise says that the tree $\Holds(\F,c\vdash\q{t})$, with these values
+      inserted, is true under every assignment, in particular under $\rho$. This is the conclusion.
 \end{itemize}
-The last two need the condition. Let $\varphi$ be $x=\emptyset$. Under $\rho(x)=\emptyset$ it is true, but it is not true under all
+The second and the third need the condition. Let $\varphi$ be $x=\emptyset$. Under $\rho(x)=\emptyset$ it is true, but it is not true under all
 assignments, so without the condition the second statement would evaluate to $0$ at this $\rho$. Neither $x=\emptyset$ nor
 $\neg(x=\emptyset)$ is true under all assignments, so the third would evaluate to $0$ at every $\rho$.
 
@@ -352,8 +344,7 @@ quantifier rules substitute an instance admitted by \code{quant\_inst\_guard}, a
 acts inside a quotation only on syntax variables, which receive certified codes; for
 \proofctor{SigmaAx}, \proofctor{SigmaClassAx} and \proofctor{ZetaClassAx} the pedestal checks the
 substitution or let that the axiom builds. By induction on derivations, every derived statement
-lies in $\mathcal L_R$, except for the statements of the unchecked general definitions, which are
-assumptions of their own.
+lies in $\mathcal L_R$.
 
 \section{The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$}{(V\_kappa, P(V\_kappa))}}\label{sec:set-model}
 
@@ -508,8 +499,25 @@ defines $V(e,\cdot)$.
 \end{itemize}
 \end{proof}
 
-A variable instance $\psi$ of $\varphi$ is the case $f=\aq{\psi}$, up to the identification of
-$\q{\aq{\psi}}$ with $\psi$. Without the hypothesis of~(b) the lemma fails: replacing $\varphi$ by
+\begin{lemma}[Normal form of quotations]\label{lem:normal-form}
+The rewriting steps $\aq{\q{e}}\mapsto e$ and $\q{\aq{u}}\mapsto u$, applied anywhere in an expression, terminate, and the normal form is
+unique. For an expression of $\mathcal L_R$ a step changes no value: $V$ stays the same, and a syntax-valued expression denotes the same
+tree. \upshape(The pedestal keeps expressions in this form: \code{mk\_anti} and \code{mk\_quote} in \code{01\_core\_ast.ML}.)
+\end{lemma}
+
+\begin{proof}
+Each step removes two nodes, so rewriting terminates. Two steps overlap only in $\aq{\q{\aq{u}}}$ and in $\q{\aq{\q{e}}}$. In the first both
+give $\aq{u}$, in the second both give $\q{e}$. So the normal form is unique, by Newman's lemma.
+
+The tree that $\q{\aq{u}}$ denotes is the tree that $u$ denotes, by the clause for $\aq{\cdot}$ inside a quotation. Inside a quotation,
+$\aq{\q{e}}$ inserts the tree that $\q{e}$ denotes, which is what the template $e$ in its place contributes. Outside every quotation,
+$\q{e}$ in $\aq{\q{e}}$ is a code of an object-level tree, because the expression belongs to $\mathcal L_R$; so $e\in\Fmp$ or $e\in\Classp$. If $t$ is the tree that
+$\q{e}$ denotes under $\rho$, then $V(\aq{\q{e}},\rho)=V(t,\rho)=V(e,\rho)$ by Lemma~\ref{lem:splice}(a). The value of an expression depends
+only on the values and trees of its parts, so a step inside it changes nothing either.
+\end{proof}
+
+A variable instance $\psi$ of $\varphi$ is the case $f=\aq{\psi}$, since
+$\q{\aq{\psi}}$ and $\psi$ have the same normal form. Without the hypothesis of~(b) the lemma fails: replacing $\varphi$ by
 $\q{\aq{\psi}}$ in $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\varphi})$ gives the valid formula
 $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\psi})$, but the original at $\rho(\varphi)=\bot$ is false.
 
@@ -638,8 +646,7 @@ values of its letters, so the statement is valid. $\proofctor{A13}$ is $\top$, v
 $V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since the domain
 $\sem{\Class}$ of an admissible structure is non-empty.
 
-First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{EncAx}$ or unchecked
-postulates) establishes validity of every plain derivation. The structural rules
+First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or $\proofctor{EncAx}$) establishes validity of every plain derivation. The structural rules
 $\proofctor{Ident}$, $\proofctor{InCtx}$, $\proofctor{Weak}$, $\proofctor{Weakening}$ and
 $\proofctor{Cut}$ shrink or preserve the set of satisfying R-assignments. The propositional rules
 $\proofctor{NegL}$, $\proofctor{NegR}$, $\proofctor{ImplL}$, $\proofctor{ImplR}$, $\proofctor{MP}$,
@@ -663,7 +670,7 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
       independent of the outer theory label.
 \item The second claim: a statement whose theory is not the constant $\F$ is concluded only by
       $\proofctor{Ident}$, by $\proofctor{InT}$, by $\proofctor{Credo}$, or by a rule whose premises have
-      the same theory, since axioms, definitions and postulates are stated in $\F$ and
+      the same theory, since axioms and definitions are stated in $\F$ and
       $\proofctor{Omnis}$ concludes in $\F$. $\proofctor{Credo}$ is treated below. A rule whose premises
       have plain derivations gives a plain derivation.
 \item $\proofctor{Omnis}$ from a proof of $S=(W,C\vdash u)$: let $\rho$ be an R-assignment and let $\sigma$ be its
@@ -680,7 +687,7 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
       is the denoted statement itself, and it has a plain derivation, which is valid by the first
       induction. Without this guard $\Holds(S)$ would give a derivation of each instance of $S$, but
       not of $S$, and the second claim would fail.
-\item $\proofctor{EncAx}$ and the allow-listed postulated schemata: valid under R by Section~2.
+\item $\proofctor{EncAx}$: valid under R by Section~2.
 \end{itemize}
 \end{proof}
 

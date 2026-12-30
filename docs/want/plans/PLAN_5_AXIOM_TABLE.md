@@ -32,8 +32,8 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
    `new_axiom {...}` and gets a certificate. *Not recommended.* A definition can be checked to be
    conservative; an axiom cannot. Whoever can call `new_axiom` can make the theory inconsistent,
    so the trusted base would no longer be visible in the pedestal sources. The general definitions
-   already show the problem: they needed an allowlist inside the pedestal
-   (`general_definition_allowlist`), and they are the unchecked postulates of the index.
+   showed the problem: they needed an allowlist inside the pedestal, and were its unchecked
+   postulates until they were removed on 2026-12-31.
 
 2. **A closed table inside the pedestal** (recommended): one constructor
    `PAxiom_prf of string * 'VALUE list` (axiom name and the instantiating classes / formulas /

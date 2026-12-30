@@ -35,10 +35,9 @@ for every entry with a pedestal proof. MKTD3 assumes a different set of postulat
 Next steps. The cardinal order is derived from global choice (thm_card_less_order, 2026-12-12,
 #8243). The principles beyond the core are listed in docs/reference/extensions.txt; the field
 principles_used shows which verified theorems use one. That checked definitions, defined binders and
-the class conditional are conservative is proved on paper, for formulas without quotation, epsilon and
-explicit substitution (docs/reference/rules/mktd1_rules.tex, section "Definitions, conditionals,
-citations, and conservativity"). Open: the same for explicit substitution and let, and a second
-reader (#8335).
+the class conditional are conservative, and explicit substitution and let too, is proved on paper
+(docs/reference/rules/mktd1_rules.tex, section "Definitions, conditionals, citations, and
+conservativity"; the theorems name their conditions). Open: a second reader (#8335).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
@@ -100,8 +99,8 @@ model is one admissible structure, fixed but arbitrary, in which the reflective 
 literally. The article lists what remains open: that this reading is well-defined (formula
 metavariables are schematic), that the
 postulates about Holds hold under it, which axioms about Holds belong to 𝘛 (D7), and the
-existence of an admissible structure from a large cardinal, checked axiom by axiom. Unchecked
-postulates are the names in general_definition_allowlist (program/mktd1/pedestal/06_definitions.ML).
+existence of an admissible structure from a large cardinal, checked axiom by axiom. The
+pedestal has no unchecked postulates since 2026-12-31.
 
 How to tell it is achieved.
   - FACTBOOK section 2 and the model articles state results only in the relative forms (a) to

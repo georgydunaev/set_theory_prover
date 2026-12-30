@@ -140,7 +140,7 @@ Credo	Recover a reflected statement	(ℱ, [] ⊢ ‹Holds(⟦S⟧)›) ⇒ S
 InT	Transfer a derivation to the base theory	(ℱ, Γ ⊢ φ) ⇒ (𝒯, Γ ⊢ φ)
 	`Γ : Ctx;  φ : Fm`
 	The proof of the premise must contain neither Omnis nor Credo.
-	It must contain no axiom about `Enc` and no unchecked postulate.
+	It must contain no axiom about `Enc`.
 	These are conditions on the proof, not on the statement that it proves.
 	Example: `(ℱ, [φ] ⊢ φ) ⇒ (𝒯, [φ] ⊢ φ)`, if the premise is proved by Ident
 # = Definitions, explicit substitution and let
@@ -153,8 +153,6 @@ PedestalDef	Instantiate a registered definition	(ℱ, [] ⊢ ‹∀⦃v₁⦄ �
 	The list `v` gives the names of all variables of the statement.
 	They are `v₁, …, vₖ`, then `z` in the third form, then the variables that are bound inside `φ` or `A`.
 	These names are pairwise distinct.
-	The name `n` can also belong to an unchecked postulate.
-	Then the statement is `(ℱ, [] ⊢ 𝛉)` for the registered formula `𝛉`, which need not have one of the three forms.
 BinderDef	Instantiate a binder definition	(ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) ↔ ⟦δ[φ/P]⟧›) or (ℱ, [] ⊢ ‹(ℬ⦃x⦄.⟦φ⟧) = ⟦δ[φ/P]⟧›)
 	`x : Variable;  φ : Fm₀;  δ : Fm` in the first form, `δ : Class.Expression` in the second form
 	`BinderDef(n, x, φ, v)` uses the binder `ℬ` that is registered in the pedestal under the name `n`.
