@@ -35,7 +35,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Print a theory file as the type checker reads it, with its sections, local notation, `where`, `calc` and `proof ... qed` written out (decision `mktd3/local-notation`) | `python3 tools/theory_notation.py FILE.obt` |
 | Write the theory file of a file of proof steps over ZFCT (`texts/continuum_hypothesis/*.steps`; the language and the search are described at the head of the tool). The `.obt` file is generated: change the `.steps` file | `python3 tools/set_proofs.py [--only LEMMA] FILE.steps` |
 | Carry the proofs from V = L over into L: writes `texts/continuum_hypothesis/*_in_l.obt` (all but `axioms_in_l` and `tarski_in_l`) from the `.steps` files; run it after a change of one of these | `python3 tools/proofs_in_l.py` |
-| Write all reports of `docs/generated/`: `tools/regen_site_detached.sh` starts it once a week, detached, and it pushes the changed reports | `python3 tools/write_reports.py --detach`; result: `testing/reports/status.txt` |
+| Write all reports of `docs/generated/`: `tools/regen_site_detached.sh` starts it when the last one began more than 6 days ago, detached, and it pushes the changed reports | `python3 tools/write_reports.py --detach`; result: `testing/reports/status.txt` |
 | Make the outlines of the libraries, the theories of `texts/` over MKTD3 and the selector proofs of `program/mktds/` over MKTDS (chapters and titles: `docs/reference/library_outlines.txt`; decisions `mktd3/libraries`, `mktds/library`; the PDF lane runs it when they changed) | `python3 tools/library_outlines.py SITE [FOLDER...]`, after `papers_index.py` has published the texts |
 | Split the published outlines into parts again, after a change of the size of a part (`tools/publish_pages.py` does it for each new page; decision `mktd1/outline-parts`) | `python3 tools/outline_parts.py SITE [SYSTEM...]` |
 | Typeset the outlines of the site as PDFs (`<SYSTEM>/<SYSTEM>_outline.html` -> `outlines/<SYSTEM>.pdf`, coloured, with links inside the PDF, except to the sources named at its beginning; the comment at the beginning of an outline is written in `docs/reference/outline_intros.txt`; the PDF lane runs it in the full run) | `python3 tools/outline_pdfs.py SITE [SYSTEM...]` |
@@ -155,7 +155,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | `mktd3/pedestal/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`); proof expressions written in SML (`nbg_*.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
 | `obt/` | the type checker of theory files, and the theory files without a pedestal |
-| `zfct/`, `rocq/`, `lean/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
+| `zfct/`, `rocq/`, `lean3/`, `lean4/`, `hott/`, `dihott/`, `antt/`, `hiobtt/`, `cuagda/`, `simplextt/`, `isabelle/`, `metamath/` | the pages of the theories in `obt/` |
 | `mktd3/surface/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
 | `mktd2/` | the MKTD2 classification of MKTD3 records (no pedestal of its own) and its pages |
 | `bridge/` | the MKTD3 session, its proof programs and the translator of their statements to the notation of MKTD1A |

@@ -2,7 +2,7 @@
 # set_theory_prover/tools/verify_pedestals.sh -- one-command pedestal verification (GitLab #8082).
 #
 # The local GitLab server has no CI runners, so this script is the gate to run before
-# committing pedestal changes or regenerating obeliskproofassistant.github.io/generated/.
+# merging pedestal changes (--changed) or regenerating obeliskproofassistant.github.io/generated/.
 #
 #   bash tools/verify_pedestals.sh --changed   # before a merge: only the steps that read a changed file
 #   bash tools/verify_pedestals.sh             # every step of the standard gate

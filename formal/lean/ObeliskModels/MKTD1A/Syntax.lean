@@ -50,7 +50,7 @@ inductive Expr : Srt → Type where
   | var {s : Srt} : Nat → Expr s
   /-- quotation `⟨e⟩` (`HQuote`): raises the metalevel by one -/
   | quote {s : Srt} : Expr s → Expr (.expr s)
-  /-- antiquotation / evaluation `⟦u⟧` (`EAnti`, `EEval`): lowers it by one -/
+  /-- antiquotation `⟦u⟧` (`EAnti`): lowers it by one -/
   | anti {s : Srt} : Expr (.expr s) → Expr s
   /-- the one conditional, at every sort (`EIf`) -/
   | ite {s : Srt} : Expr Frm → Expr s → Expr s → Expr s
