@@ -1,0 +1,116 @@
+theory MKTD1A;
+use "mktd1/theories/universal_class_tightness.mktd1";
+use "mktd1/theories/injections.mktd1";
+use "mktd1/theories/kuratowski_injectivity.mktd1";
+use "mktd1/theories/projection_sets.mktd1";
+# Tightness of V gives the union axiom: thm_tightness_implies_union. V is tight when every proper class admits an injection from V
+# (thm_universal_tightness_iff_proper_class_injections); this is limitation of size in von Neumann's form. The proof uses neither
+# Tarski's axiom nor the power set or choice.
+# [WHY] The pedestal's axiom thm_size_limitation is about the cardinalities |X| and |V|, and |V| = ON when V injects into no ordinal.
+# In that form it does not give the union axiom without axm_tarski_universes (docs/explain/papers/math/union_and_size.tex); the
+# tightness of V does.
+section "The union axiom from tightness";
+
+abbrevFm Into (f B) := f class-function /\ (V c= Dom(f) /\ ((forall xi. xi in V --> (f)(xi) in B) /\ (forall xi yi. xi in V --> yi in V --> (f)(xi) = (f)(yi) --> xi = yi)));
+lemma lem_set_unless_wide : forall B. isTight(V) --> (forall f. ~(Into(f, B))) --> B set
+proof
+  take B; assume t n;
+  have c : ~(B set) --> B set proof
+    assume p;
+    obtain f where h : Into(f, B) by lem_injection_values [V, B] (use (fwd thm_universal_tightness_iff_proper_class_injections t) [B] (bwd (unfold def_is_proper_class [B]) p));
+    have g : Into(f, B) by h;
+    show by botE (negE (n [f]) g) {B set};
+  qed;
+  show by classical c;
+qed;
+
+# Replacement: the values that a set S takes form a set; T(u) holds the value at u, or nothing. For an injection f of V into the class
+# of the values let D = {u in S | some v has f(v) in T(u) and u is not in v}. Then f(D) is the value of some u in S, and u is in D
+# exactly when it is not. [WHY] K is described and not written {b | ...}, so that a term T(u) may bind any name.
+abbrevTerm Diag := {dv | dv in S /\ (exists v. v in V /\ ((f)(v) in T(dv) /\ ~(dv in v)))};
+rule replacement [S K T(x)] (t : isTight(V)) (s : S set) (k : forall kv. kv in K <--> kv set /\ (exists uv. uv in S /\ kv in T(uv)))
+    (q : forall uv bv cv. uv in S --> bv in T(uv) --> cv in T(uv) --> bv = cv) : K set
+proof
+  have n : forall f. ~(Into(f, K)) proof
+    take f;
+    have a : Into(f, K) --> Bot proof
+      assume h;
+      have sub : forall z. z in Diag --> z in S proof
+        take z; assume m; show by andE1 (andE2 (fwd (compr [Diag] [z]) m)); qed;
+      note d = thm_set_in_universal_class [Diag] (HeredityAx [Diag, S] (andI (subI sub) s));
+      obtain u where i : u in S /\ f(Diag) in T(u) by andE2 (fwd (k [f(Diag)]) (use (andE1 (andE2 (andE2 h))) [Diag] d));
+      have no : u in Diag --> Bot proof
+        assume m;
+        obtain v where j : v in V /\ (f(v) in T(u) /\ ~(u in v)) by andE2 (andE2 (fwd (compr [Diag] [u]) m));
+        have g : v = Diag by use (andE2 (andE2 (andE2 h))) [v, Diag] (andE1 j) d (q [u, f(v), f(Diag)] (andE1 i) (andE1 (andE2 j)) (andE2 i));
+        have b : u in v by rewrite [g] m;
+        show by negE (andE2 (andE2 j)) b;
+      qed;
+      have yes : u in Diag by bwd (compr [Diag] [u]) (andI (in_set (andE1 i)) (andI (andE1 i) (exI [Diag] (andI d (andI (andE2 i) (negI no))))));
+      show by no yes;
+    qed;
+    show by negI a;
+  qed;
+  show by lem_set_unless_wide [K] t n;
+qed;
+
+# Let i be an injection of V into the union of x. A(y) holds the values at y of the sets v with i(v) in y; it is a set by replacement,
+# so R(y) = {a in A(y) | a is not in a} is a set outside A(y) (Russell). By replacement again d = {<y, R(y)> | y in x} is a set. Now
+# i(d) lies in some y in x, and the value of d at y is R(y), so R(y) is in A(y).
+abbrevFm At (v y a) := opairK(y, a) in v /\ (forall b. b set --> opairK(y, b) in v --> b = a);
+abbrevTerm W (y u) := {a | exists v. v in V /\ ((i)(v) = u /\ At(v, y, a))};
+abbrevTerm A (y) := {aw | exists uw. uw in y /\ aw in W(y, uw)};
+abbrevTerm R (y) := {r | r in A(y) /\ ~(r in r)};
+abbrevTerm Code := {pw | exists yw. yw in x /\ pw in {opairK(yw, R(yw))}};
+lemma thm_tightness_implies_union : isTight(V) --> (forall x. x set --> Union(x) set)
+proof
+  assume t;
+  show proof
+    take x; assume s;
+    have n : forall i. ~(Into(i, Union(x))) proof
+      take i;
+      have no : Into(i, Union(x)) --> Bot proof
+        assume h;
+        have rs : forall y. y in x --> R(y) set proof
+          take y; assume m;
+          have q : forall uv bv cv. uv in y --> bv in W(y, uv) --> cv in W(y, uv) --> bv = cv proof
+            take uv bv cv; assume l b c;
+            obtain v1 where p1 : v1 in V /\ (i(v1) = uv /\ At(v1, y, bv)) by andE2 (fwd (compr [W(y, uv)] [bv]) b);
+            obtain v2 where p2 : v2 in V /\ (i(v2) = uv /\ At(v2, y, cv)) by andE2 (fwd (compr [W(y, uv)] [cv]) c);
+            note e = use (andE2 (andE2 (andE2 h))) [v1, v2] (andE1 p1) (andE1 p2) (eqTrans (andE1 (andE2 p1)) (eqSym (andE1 (andE2 p2))));
+            have k : opairK(y, bv) in v2 by rewrite [eqSym e] (andE1 (andE2 (andE2 p1)));
+            show by use (andE2 (andE2 (andE2 p2))) [bv] (in_set b) k;
+          qed;
+          have sub : forall z. z in R(y) --> z in A(y) proof
+            take z; assume j; show by andE1 (andE2 (fwd (compr [R(y)] [z]) j)); qed;
+          have k : forall kv. kv in A(y) <--> kv set /\ (exists uv. uv in y /\ kv in W(y, uv)) proof take kv; show by compr [A(y)] [kv]; qed;
+          show by HeredityAx [R(y), A(y)] (andI (subI sub) (replacement [y, A(y), u => W(y, u)] t (in_set m) k q));
+        qed;
+        have one : forall uv bv cv. uv in x --> bv in {opairK(uv, R(uv))} --> cv in {opairK(uv, R(uv))} --> bv = cv proof
+          take uv bv cv; assume m b c;
+          show by eqTrans (andE2 (fwd (elem def_singleton_set [opairK(uv, R(uv))] [bv]) b)) (eqSym (andE2 (fwd (elem def_singleton_set [opairK(uv, R(uv))] [cv]) c)));
+        qed;
+        have k : forall kv. kv in Code <--> kv set /\ (exists uv. uv in x /\ kv in {opairK(uv, R(uv))}) proof take kv; show by compr [Code] [kv]; qed;
+        note d = thm_set_in_universal_class [Code] (replacement [x, Code, u => {opairK(u, R(u))}] t s k one);
+        obtain y where j : y in x /\ i(Code) in y by andE2 (fwd (elem def_unary_union [x] [i(Code)]) (use (andE1 (andE2 (andE2 h))) [Code] d));
+        note ys = in_set (andE1 j);
+        note r = rs [y] (andE1 j);
+        note ps = lem_kuratowski_pair_set [y, R(y)] (andI ys r);
+        have code : opairK(y, R(y)) in Code by bwd (compr [Code] [opairK(y, R(y))]) (andI ps (exI [y] (andI (andE1 j) (bwd (elem def_singleton_set [opairK(y, R(y))] [opairK(y, R(y))]) (andI ps (refl [opairK(y, R(y))]))))));
+        have only : forall b. b set --> opairK(y, b) in Code --> b = R(y) proof
+          take b; assume bs m;
+          obtain z where kk : z in x /\ opairK(y, b) in {opairK(z, R(z))} by andE2 (fwd (compr [Code] [opairK(y, b)]) m);
+          note e = lem_kuratowski_pair_injective [y, b, z, R(z)] (andI (andI ys bs) (andI (in_set (andE1 kk)) (rs [z] (andE1 kk)))) (andE2 (fwd (elem def_singleton_set [opairK(z, R(z))] [opairK(y, b)]) (andE2 kk)));
+          show by rewrite [andE1 e] (andE2 e);
+        qed;
+        have w : R(y) in W(y, i(Code)) by bwd (compr [W(y, i(Code))] [R(y)]) (andI r (exI [Code] (andI d (andI (refl [i(Code)]) (andI code only)))));
+        have a : R(y) in A(y) by bwd (compr [A(y)] [R(y)]) (andI r (exI [i(Code)] (andI (andE2 j) w)));
+        have f : R(y) in R(y) --> Bot proof
+          assume m; show by negE (andE2 (andE2 (fwd (compr [R(y)] [R(y)]) m))) m; qed;
+        show by f (bwd (compr [R(y)] [R(y)]) (andI r (andI a (negI f))));
+      qed;
+      show by negI no;
+    qed;
+    show by lem_set_unless_wide [Union(x)] t n;
+  qed;
+qed;

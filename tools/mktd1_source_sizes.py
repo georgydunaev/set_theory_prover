@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, "docs", "generated", "MKTD1A_SOURCE_SIZES.txt")
 
 # bytes of the SML library files when they were deleted (each deletion approved by the operator),
 # or of the SML proof block moved out of a larger file (MOVED_FROM below)
-DELETED_SML = {"w_type_recursion": 25407, "m_type_bisimulation": 25286, "m_type_corecursion": 42905, "function_types": 67743, "pure_graphs": 0, "single_valued_graphs": 0,
+DELETED_SML = {"w_type_recursion": 25407, "m_type_bisimulation": 25286, "m_type_corecursion": 42905, "function_types": 67743, "union_from_tightness": 10328, "pure_graphs": 0, "single_valued_graphs": 0,
                "dependent_sums": 0, "w_types": 0, "m_types": 0, "recursion_uniqueness": 0, "family_extensionality": 0,
                "set_images": 19460, "closed_class_stages": 9128,
                "type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
