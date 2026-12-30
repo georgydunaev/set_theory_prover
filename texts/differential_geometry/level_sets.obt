@@ -1,4 +1,4 @@
-# Level sets as submanifolds: Bär, Differential Geometry, section 4.1, in a chart, and Lemma 4.4.4.
+# Level sets as submanifolds: Bär, Differential Geometry, section 4.1, in a chart. Lemma 4.4.4 is in level_normal.obt.
 #
 #   HasComplement P n      the linear map P : E -> Y is one coordinate of an isomorphism: z -> (pi z, P z) from E to H x Y has an inverse. In finite dimension this
 #                          says that P has maximal rank; for a functional on K^(n+1) that is not 0 it is proved here, with H = K^n (functional_has_complement)
@@ -8,7 +8,6 @@
 # Main statements:
 #   straightened               the step of Theorem 4.1.3, (iii) to (i): z -> (pi z, F z) is a submanifold chart near a point where dF has maximal rank
 #   level_patch                Corollary 4.1.9: near such a point the level set has a patch, and its tangent space is the kernel of dF (as in Example 4.1.18)
-#   normal_splits              Lemma 4.4.4: if nu is orthogonal to the kernel of dF and g(nu, nu) is not 0, the induced form is a metric and nu spans the normal vectors
 #
 # Compared with the notes: they shrink the chart until the set is the graph of a function; here the inverse function theorem gives the chart at once.
 # Premises: excluded middle, the supremum law, unique choice (for the inverse function), and that E is complete and like a space of finite dimension.
