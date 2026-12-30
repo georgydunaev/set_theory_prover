@@ -36,15 +36,6 @@ def declarations():
     return result
 
 
-def descriptions():
-    result = {}
-    for row in (ROOT / "docs/reference/proof_constructors.tsv").read_text().splitlines():
-        if row and not row.startswith("#"):
-            stem, title, schema, reading, *sample = row.split("\t")
-            result[f"P{stem}_prf"] = title, schema, reading, sample
-    return result
-
-
 class LinkText(HTMLParser):
     """Edit only visible text, retaining the original HTML and entity spelling."""
 
@@ -161,7 +152,7 @@ def render(directory):
         path.stem.removeprefix("mktd1-"): path.name
         for path in (directory / "symbols").glob("mktd1-*.html")
     }
-    rules, notes = declarations(), descriptions()
+    rules, notes = declarations(), {f"P{stem}_prf": rule for stem, rule in notation.RULE.items()}
     if rules.keys() != notes.keys():
         raise ValueError(f"Constructor descriptions and Prf_p disagree: {rules.keys() ^ notes.keys()}")
     for role, (title, reading, sample) in notation.NOTES.items():
@@ -172,23 +163,26 @@ def render(directory):
     examples, statements = library_examples(directory)
     links = []
     for name, (line, arity, args) in rules.items():
-        title, schema, reading, sample = notes[name]
+        rule = notes[name]
+        title = rule.title
         page = filename(name)
         links.append(f'<li><a href="{page}"><code>{name}</code> · {escape(title)}</a></li>')
         if name == "PInCtx_prf":
             continue  # Its two worked examples come directly from write_outline.
         stem = name[1:-4]
         body = f'<p><code>{name}</code> · <a href="{INDEX}">All proof constructors</a></p>'
-        schema_html = escape(schema) if stem in {"PedestalDef", "BinderDef", "Thm", "Alias", "Slot", "ReflDec"} else notation.formula(schema, stem)
-        body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
+        schema_html = "\n".join(notation.formula(line, stem) for line in notation.schema_lines(rule.schema))
+        linked = set()
+        comment = "<br>\n".join(notation.inline(line, stem, linked=linked) for line in rule.comment)
+        body += f"<p>{comment}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]
             if arity is not None and len(example.premises) != arity:
                 raise ValueError(f"{name}: published example disagrees with pedestal premise count")
             body += library_html(example, statements)
         # the shortest example of a rule with a list of premises has none: show the worked instance too
-        if sample and (name not in examples or arity is None):
-            body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
+        if rule.examples and (name not in examples or arity is None):
+            body += "<h2>Worked instance</h2><p>" + "<br>\n".join(notation.inline(e[0].upper() + e[1:], stem, linked=linked) for e in rule.examples) + "</p>"
         count = ("any number of proof premises" if arity is None else
                  "1 proof premise" if arity == 1 else f"{arity} proof premises")
         body += (f'<h2>Pedestal declaration</h2><p>{count} · '

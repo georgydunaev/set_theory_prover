@@ -13,9 +13,9 @@
 \section*{What you get}
 \textbf{NBGT} checks proofs in von Neumann--Bernays--G\"odel class theory (finitely many axioms,
 global choice) with Tarski's axiom of universes. It is one of the two minimal Obelisk systems
-and shares no code with the pedestals of the others:
+(the other is BASE) and shares no code with the pedestals of the others:
 \begin{itemize}[nosep]
-\item the trusted pedestal is one file, \texttt{program/nbgt/nbgt\_pedestal.ML}, in Hilbert style:
+\item the \emph{pedestal}, the trusted part of the program, is one file, \texttt{program/nbgt/nbgt\_pedestal.ML}, in Hilbert style:
 seven axiom schemas of logic (\texttt{weakening}, \texttt{frege}, \texttt{double\_negation},
 \texttt{instantiation}, \texttt{quantified\_implication}, \texttt{refl}, \texttt{leibniz}), the
 twenty-four axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (modus ponens) and
@@ -38,7 +38,6 @@ The precise definitions are in \emph{Syntax of NBGT} and \emph{Derivation Rules 
 \section{Install}
 You need \texttt{git} and Poly/ML~5.7.1 or later. NBGT loads in a few seconds and needs little
 memory.
-The repository is not public yet; \texttt{git clone} needs access to it.
 \begin{lstlisting}[style=shell]
 sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
 git clone https://github.com/georgydunaev/set_theory_prover.git
@@ -47,7 +46,7 @@ cd set_theory_prover/program
 
 \section{A first session}
 \texttt{examples/tutorial/nbgt\_first\_steps.ML} loads the pedestal, the theorem library and the
-printer. First a proof in the pedestal itself, $\vdash p \to p$ for $p$ the formula $a \in b$:
+printer. The first proof uses the pedestal alone. It proves $\vdash p \to p$, where $p$ is the formula $a \in b$:
 \begin{lstlisting}[style=sml]
 val (a, b, c) = (v "a", v "b", v "c")   (* variables are terms *)
 val p = mem a b
@@ -55,7 +54,7 @@ val id = K.mp (K.mp (K.frege p (Imp (p, p)) p)   (* (p->((p->p)->p)) -> ((p->(p-
                     (K.weakening p (Imp (p, p))))  (* p -> ((p->p) -> p) *)
               (K.weakening p p)                    (* p -> (p -> p) *)
 \end{lstlisting}
-Then, in natural deduction, that equality is transitive:
+The second proof is in natural deduction. It proves that equality is transitive:
 \begin{lstlisting}[style=sml]
 val ab = assume (eq a b)             (* a = b |- a = b *)
 val bc = assume (eq b c)             (* b = c |- b = c *)
@@ -76,7 +75,7 @@ poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
 \input{out_nbgt_session}
 The first line is the theorem $\vdash p\to p$ that the pedestal has built. The second line still has its two hypotheses;
 the third has none, so it is a theorem of NBGT.
-The refusal is the side condition of \texttt{allI}: without it, $a = b \vdash
+The refusal comes from the side condition of \texttt{allI}: without it, $a = b \vdash
 \forall a.\, a = b$ would follow. In the pedestal the same condition belongs to
 \texttt{quantified\_implication}, which \texttt{allI} needs to move $\forall a$ past the
 hypothesis $a = b$.

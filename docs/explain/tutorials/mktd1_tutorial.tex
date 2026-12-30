@@ -12,8 +12,9 @@
 
 \section*{What you get}
 Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
-foundation of mathematics). \textbf{MKTD1A} is its classical sequent calculus. You write a
-proof as a short Standard ML program that calls the \emph{pedestal}:
+foundation of mathematics). \textbf{MKTD1A} is the classical sequent calculus of Obelisk. You write a
+proof as a short Standard ML program that calls the \emph{pedestal}, the small part of
+the program that decides whether a proof is correct:
 \begin{itemize}[nosep]
 \item a theorem is a value of the abstract type \texttt{Thm}, a sequent
 $(\mathcal W,C \vdash \varphi)$ (theory $\mathcal W$, hypotheses $C$, conclusion $\varphi$);
@@ -30,7 +31,6 @@ functions from theorems to theorems.
 \section{Install}
 You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later. The pedestal needs
 up to 3.3\,GB of memory.
-The repository is not public yet; \texttt{git clone} needs access to it.
 \begin{lstlisting}[style=shell]
 sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
 poly -v                        # Poly/ML 5.7.1 Release ... (or later)
@@ -38,8 +38,8 @@ git clone https://github.com/georgydunaev/set_theory_prover.git
 cd set_theory_prover
 \end{lstlisting}
 The first check loads the pedestal and its whole library, checks every library proof, and saves
-the result as a Poly/ML heap (once per change of \texttt{program/}). Later
-checks start from the heap and take seconds.
+the result as a Poly/ML heap, a file from which Poly/ML can start with everything loaded. Later
+checks start from the heap and take seconds. A new heap is saved only after a change of \texttt{program/}.
 
 \section{Your first proofs}
 \texttt{examples/tutorial/mktd1\_first\_steps.ML} begins like this:
@@ -59,7 +59,8 @@ val t_and_swap =
   end
 end;
 \end{lstlisting}
-Read the proof from the inside out: \texttt{hyp [h] h} is $\mathcal F,[h] \vdash h$;
+Read the proof from the inside out: \texttt{hyp [h] h} is $\mathcal F,[h] \vdash h$, where
+$\mathcal F$ is the theory of all sentences true in the intended model;
 \texttt{andE2}/\texttt{andE1} give $\mathcal F,[h] \vdash z \in B$ and $\mathcal F,[h] \vdash z \in A$;
 \texttt{andI} joins them; \texttt{impI} moves $h$ from the hypotheses into an implication;
 each \texttt{allI} generalises a variable. Check the file:
@@ -67,7 +68,7 @@ each \texttt{allI} generalises a variable. Check the file:
 bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
 \end{lstlisting}
 \input{out_mktd1_pass}
-One \texttt{PASS} line per theorem; exit code 0 means all were accepted.
+Each accepted theorem has one \texttt{PASS} line; exit code 0 means that all were accepted.
 
 \section{When a proof is wrong}
 \texttt{examples/tutorial/mktd1\_wrong\_proof.ML} applies \texttt{andE1} (``take the left
@@ -138,7 +139,7 @@ val t_russell =
 
 \section{Writing a proof: a working method}
 \begin{enumerate}[nosep]
-\item Write the conclusion of the statement as an SML formula and decide the hypotheses list \texttt{g}.
+\item Write the conclusion of the statement as an SML formula and choose the list \texttt{g} of hypotheses.
 \item Build small sequents bottom-up with \texttt{hyp}, the definitions
 (\texttt{kappa\_iff}, \texttt{elem}, \texttt{unf}) and earlier theorems (\texttt{allE},
 \texttt{use}).
@@ -146,8 +147,8 @@ val t_russell =
 introduced first.
 \item Give each finished theorem to \texttt{DefGen.verify}; a statement mismatch or a
 malformed derivation fails there.
-\item Use fresh names (\texttt{DefGen.fresh\_var ()}) for eigenvariables inside a proof, so
-they cannot clash with bound variables of definitions.
+\item Use fresh names (\texttt{DefGen.fresh\_var ()}) for the eigenvariables of a proof (the
+variables that \texttt{allI} generalises and \texttt{exE\_as} introduces), so that they cannot clash with bound variables of definitions.
 \end{enumerate}
 
 \section{Commands you will use}

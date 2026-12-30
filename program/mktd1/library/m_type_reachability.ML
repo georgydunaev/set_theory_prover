@@ -43,7 +43,7 @@ in
   fun conj n th = if n = 0 then andE1 th else conj (n - 1) (andE2 th)
   fun last n th = if n = 0 then th else last (n - 1) (andE2 th)
 
-  val omegaInductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
+  val omegaInductive = fwd (unf def_inductive_class_cert [om]) (Mktd1Reader.theorem "thm_omega_inductive")
   val setEmp0 = in_set (andE1 omegaInductive)
   fun setEmp gl = lift gl setEmp0
 

@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/theories/mktd1_reader.ML";
+use "mktd1/theories/ordinal_successor.mktd1";
 # Sethood and the membership law of the unordered pair of two sets; the singleton {a} is {a,a}.
 section "Unordered pairs";
 
@@ -25,5 +26,5 @@ qed;
 lemma thm_singleton_is_set : forall a. a set --> {a} set
 proof
   take a; assume h : a set;
-  show {a} set by rewrite [eqSym (thm_upair_diag_eq_singleton [a])] (andE1 (use (thm_unordered_set_pair [a, a]) (andI h h)));
+  show {a} set by rewrite [eqSym (lem_pair_of_equals_is_singleton [a])] (andE1 (use (thm_unordered_set_pair [a, a]) (andI h h)));
 qed;

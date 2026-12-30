@@ -223,7 +223,7 @@ fun setOfRange setI D operation representatives =
         val oneToOne = injective_values j (andE2 contract)
         val sets = fwd (unf def_set_valued_cert [j])
                        (andE2 (fwd (unf def_class_function_cert [j]) cf))
-        val inON = use (allE (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive) [C])
+        val inON = use (allE (fwd (unf def_transitive_class_cert [on]) (Mktd1Reader.theorem "lem_ordinals_transitive")) [C])
                        (hyp context isOrdinal)
         val uv = DefGen.fresh_var () and vv = DefGen.fresh_var ()
         val u = EVar uv

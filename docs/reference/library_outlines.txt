@@ -280,6 +280,10 @@ functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adj
 functional_analysis/time_family | Families of operators and semigroups
 functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
 functional_analysis/hille_yosida | The theorem of Hille and Yosida
+functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
+functional_analysis/scalar_decay | The numbers e^(-Mt)
+functional_analysis/growing_semigroup | Semigroups that may grow
+functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/near_identity | Operators near the identity
 functional_analysis/kato_rellich | The theorem of Kato and Rellich
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
@@ -409,6 +413,10 @@ differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
 differential_geometry/complete_geodesics | Geodesics of a complete metric
+differential_geometry/ray_lands | The rays of the exponential map
+differential_geometry/root_growth | How fast a square root grows along a path
+differential_geometry/smoothed_radius | A smoothed radius around a point
+differential_geometry/short_geodesics | Short geodesics are shortest curves
 differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 # Curvature
 differential_geometry/curvature_symmetry | The exchange of the pairs of arguments

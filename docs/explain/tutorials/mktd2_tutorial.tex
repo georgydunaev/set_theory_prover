@@ -19,8 +19,8 @@ can be read in MKTD1A, the sequent calculus of Obelisk. If you know the MKTD3 tu
 same files, the same checker and the same library. It only adds a \emph{strict check}.
 
 \section{Checking a file in MKTD2}
-Install Obelisk as in the MKTD3 tutorial. Then check the MKTD3 tutorial's file also against
-the strict rules:
+Install Obelisk as in the MKTD3 tutorial. Then check the example file of that tutorial against
+the strict rules too:
 \begin{lstlisting}[style=shell]
 ./obelisk compile --strict examples/tutorial/mktd3_first_steps.mktd3
 \end{lstlisting}
@@ -39,7 +39,7 @@ sets: \texttt{SetSort}, \texttt{Nat}, \texttt{Prop}, a small type, or pairs, sum
 these. \texttt{Pi (x : A). P} into a proposition \texttt{P} is a proposition and is always allowed,
 also over \texttt{Class}.
 \item[R3] Pairs, sums, lists and trees are allowed over classes.
-\item[R4] The children of a node of a W-type are indexed by a set.
+\item[R4] The children of a node of a W-type (a type of trees) are indexed by a set.
 \item[R5] \texttt{LargeType} never occurs in a term; a theorem may start with type
 parameters, and is then a schema.
 \item[R7] A constant such as \texttt{Set : Class -> Prop} is a \emph{symbol}: it is used

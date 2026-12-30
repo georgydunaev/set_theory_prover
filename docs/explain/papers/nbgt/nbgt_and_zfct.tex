@@ -12,8 +12,8 @@
 \NBGT{} is a finitely axiomatised class theory in the style of G\"odel and Bernays, with a global
 choice symbol and Tarski's axiom of universes. \ZFCT{} is Zermelo--Fraenkel set theory with choice and
 Tarski's axiom, a first-order theory of sets only. We show the classical connection, known for NBG and
-ZFC: a formula about sets is a theorem of \ZFCT{} if and only if its reading in \NBGT{}, with every
-quantifier restricted to sets, is a theorem of \NBGT{}. Hence the two theories are equiconsistent. One
+ZFC: for every sentence $\varphi$ about sets, $\ZFCT\proves\varphi$ iff $\NBGT\proves\varphi^S$, where $\varphi^S$ is $\varphi$ with every
+quantifier restricted to sets. Hence the two theories are equiconsistent. One
 step, the axiom of choice for sets, is taken from Tarski's work and not proved here. The global choice
 symbol of \NBGT{} makes the conservativity easier than for NBG with a global choice class, and we show
 why: \NBGT{} does not prove that the graph of its choice symbol is a class. The proofs are on paper.
@@ -28,12 +28,12 @@ the subsets and the power set of each of its elements and the pair of any two of
 \emph{tight}: a subset $b$ of $u$ is an element of $u$ iff there is no injection of $u$ into $b$.
 
 \paragraph{\NBGT} is the theory of
-\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}: every object is a class, a \emph{set}
-is a class that is an element of some class, $\ab{isSet}(x)\iffdef\exists y.\,x\in y$. It has function
+\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}: every object is a class, and $x$ is a \emph{set}
+if $\ab{isSet}(x)$, where $\ab{isSet}(x)\iffdef\exists y.\,x\in y$. It has function
 symbols for the unordered pair $\{a,b\}$ (of those of $a$, $b$ that are sets), the membership relation $E$,
 intersection, complement, domain, product with $V$, two permutations of triples ($\mathrm{circ}$ and
 $\mathrm{transp}$), image, union, power class, $\omega$, a choice symbol $\varepsilon$ and $U$, the least
-universe containing a set, and twenty-four axioms, none of them a schema. The universe condition
+universe containing a set. It has twenty-four axioms, none of them a schema. The universe condition
 $\ab{isClassUniverse}$ of \NBGT{} is the condition $\ab{isUniverse}$ of \ZFCT{}, clause for clause; the
 only differences are that $\omega$, power classes and pairs are function symbols in \NBGT{}, and that the
 injection in $\ab{Injects}$ is a class. Both theories use Kuratowski's pairs, and triples
@@ -63,7 +63,7 @@ $T\proves\psi^S$ for every axiom $\psi$ of \ZFCT. Then $T\proves\varphi^S$ for e
 with $\ZFCT\proves\varphi$.
 \end{lemma}
 \begin{proof}
-The standard lemma on relativisation to a nonempty predicate: by induction on a derivation of $\varphi$,
+By induction on a derivation of $\varphi$,
 every formula $\chi$ in it with free variables $x_1,\dots,x_n$ gives
 $T\proves\ab{isSet}(x_1)\wedge\dots\wedge\ab{isSet}(x_n)\to\chi^S$. Nonemptiness is used where a rule of
 logic removes a variable that does not occur in the conclusion.
@@ -122,7 +122,7 @@ and contains $x$ and $y$ by \code{upair\_members}. \emph{Union} and \emph{power 
 $\Pow a$ are sets by \code{union\_set} and \code{power\_set}, with the members given by \code{union\_members}
 and \code{power\_members}. \emph{Infinity}: $\omega$ is a set and inductive
 (\code{omega\_inductive}); $\emptyset=E\cap\complement E$ has no element, and for a set $x$ the set
-$\mathrm{successor}(x)=\bigcup\{x,\{x\}\}$ has the elements of $x$ and $x$, so $\omega$ is inductive in the
+$\mathrm{successor}(x)=\bigcup\{x,\{x\}\}$ satisfies $z\in\mathrm{successor}(x)\leftrightarrow z\in x\vee z=x$, so $\omega$ is inductive in the
 sense of \ZFCT.
 
 \emph{Separation}: for a set $a$ and sets $\vec p$, Theorem~\ref{thm:gcet} gives a class $c$ of the sets
@@ -170,7 +170,7 @@ $N\entails\varphi^S$ iff $M\entails\varphi$, by induction on $\varphi$. So $\var
 \emph{The classes.} A \emph{definable class} is a subset of $M$ of the form
 $\{z\in M: M\entails\psi[z,\vec p]\}$ for a formula $\psi$ of $\{\in\}$ and parameters $\vec p$ in $M$. An
 element $m$ of $M$ is identified with the definable class of its elements in $M$. The domain of $N$ is
-$M$ together with the definable classes that are not of this form (the proper classes); $x\in^N y$ iff
+$M$ together with the definable classes that are not identified with an element of $M$ (the proper classes); $x\in^N y$ iff
 $x\in M$ and $x$ is an element of $y$ (in the sense of $M$ if $y\in M$). An element of $M$ is an element
 of its singleton, so it is a set of $N$; a proper class is an element of nothing. Extensionality holds
 by the identification.

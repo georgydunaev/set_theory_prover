@@ -9,14 +9,14 @@
 \maketitle
 
 \begin{abstract}
-In \NBGT{} only finitely many operations on classes are given, and quantifiers over classes define nothing. We say how the basic theorems of class theory and the arithmetic of ordinals look under this restriction, and which of them the library contains.
+In \NBGT{} only finitely many operations on classes are given, and a formula defines a class only if all its quantifiers range over sets. We say how the basic theorems of class theory and the arithmetic of ordinals look under this restriction, and which of them the library contains.
 \end{abstract}
 
 \section{Which classes exist}
 
 That finitely many operations suffice is due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}.
 
-\NBGT{} has no class term for a formula. A class is built from the basic operations, and only formulas that quantify over sets define one. So the theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold, and their proofs stay valid, since the classes used there are defined by such formulas.
+\NBGT{} has no class term for a formula. A class is built from the basic operations, and a formula defines one only if all its quantifiers range over sets. So the theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold, and their proofs stay valid, since the classes used there are defined by such formulas.
 
 \paragraph{A proper class.} The library proves that the universal class is not a set, by regularity: \libthm{NBGT}{universal_class_is_proper}. Here this is shorter than Russell's argument. Russell's class does exist in
 \NBGT{}: it is the complement of the domain of $\classof{\pair xy}{x\in y}\cap\classof{\pair xy}{x=y}$. But
@@ -24,14 +24,14 @@ one must first build the second class from the basic operations. That the empty 
 
 \paragraph{Cantor and Burali-Forti} are not in the library. This does not say that \NBGT{} cannot prove them. A subclass of a set is a set by replacement.
 
-\paragraph{Induction on $\omega$.} That $\omega$ is included in every inductive class is the axiom
+\paragraph{Induction on $\omega$.} That $\omega\subseteq K$ for every inductive class $K$ is the axiom
 \sitelink{NBGT/axioms/omega_least.html}{\raw{omega_least}}. In the theorem on induction $K$ is a class, so it must be defined by a formula without
 quantifiers over classes.
 
 \section{Ordinal arithmetic}
 
 Comprehension is predicative: $\classof{x}{\varphi}$ is available only if $\varphi$
-quantifies over sets. The proofs of \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} stay valid for $G$ given by a class: an approximation is a
+quantifies over sets only. The proofs of \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} stay valid for $G$ given by a class: an approximation is a
 \emph{set}, so $F=\classof{z}{\exists g\,(g\text{ is an approximation and }z\in g)}$ quantifies over sets
 only. For each $\alpha$, the $G$ used for the sum is given by a formula with the
 parameter $\alpha$ that quantifies over sets only, hence so are the product and the power. The induction
@@ -40,6 +40,6 @@ formulas. Nothing of this has been formalised in \NBGT{}.
 
 \section{Morse--Kelley theory}
 
-\NBGT{} formalises \NBG{} with global choice and Tarski's axiom \cite{Tarski38}; Morse--Kelley theory is in \cite{Kelley,Morse65}. \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates this theory into Morse--Kelley theory and explains why there is no translation back.
+\NBGT{} formalises \NBG{} with global choice and Tarski's axiom \cite{Tarski38}; Morse--Kelley theory is in \cite{Kelley,Morse65}. \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates \NBG{} with global choice and Tarski's axiom into Morse--Kelley theory and explains why there is no translation back.
 \bibliography{references}
 \end{document}

@@ -47,11 +47,12 @@ may contain metavariables for variables, class terms and formulas, and substitut
   are primitive and have introduction and elimination rules. ∧ and ∨ take any finite list of formulas, also an empty one. One sentence defines a constant, function symbol or predicate symbol
   (`MKTDSPedestal.definition`). There are no definition schemes.
 - There are three side conditions: x and y are different; x is not free in e; t is free for x in e.
-- In a step by a rule, an axiom or a definition of a proof without metavariables the pedestal decides the side condition. The use of
+- In a proof without metavariables, the pedestal decides the side condition of each step by a rule, an axiom or a definition. The use of
   a theorem scheme leaves the side conditions of the instance open. Each is removed by a theorem of MKTDS, its **metalemma**: the
   condition as a formula about codes, which are sets (`MKTDSPedestal.statement`, `discharge`).
 - Bound variables have names, as in MKTD1A. The axioms are those of BASE: with all definitions unfolded they are the same formulas
   (`tests/mktds_pedestal.ML`). They are not the axiom list of MKTD1A, and no equivalence with MKTD1A is claimed.
+
 Choices: `program/mktds/mktds_pedestal.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
@@ -70,8 +71,8 @@ logic with equality: every variable stands for a set, and there are no classes, 
 symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and by the theory file
 `program/obt/zfct.obt`, which states them with the rules of logic. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
-The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. If ZFCT is consistent, then so is ZFCT
-with it, and ZFCT with its negation: `docs/explain/papers/zfct/` (on paper). For the first, `texts/continuum_hypothesis/` proves the axioms
+The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. With Con(T) for "T is consistent":
+Con(ZFCT) ⟶ Con(ZFCT + CH) ∧ Con(ZFCT + ¬CH), `docs/explain/papers/zfct/` (on paper). For Con(ZFCT + CH), `texts/continuum_hypothesis/` proves the axioms
 of ZFCT and CH in the constructible sets; two inductions, on derivations and on formulas, stay on paper. That ZFC + CH is consistent is proved in Lean, by forcing: `consistent_ZFC_CH` in
 `formal/lean/ContinuumHypothesis/Main.lean`.
 
@@ -143,7 +144,7 @@ once, in `program/mktd2/mktd2_classification.ML`; a record with metavariables fo
 MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
 under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/generated/MKTD2_STRICT_REPORT.txt` lists
 the classification). The system names are
-written once, `program/shared/libs/system_names.ML`.
+written once, in `program/shared/libs/system_names.ML`.
 
 **MKTD1A and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 global choice and Tarski's axiom of universes. The core includes its definition mechanisms, so also
@@ -155,7 +156,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | | MKTD1A | MKTD3 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
-| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
+| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; it has W-types; the context also postulates `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted proof checker | `program/mktd1/pedestal/` (`structure ThmWithPrf :> THM_PEDESTAL`, `Thm` abstract) | `program/mktd3/pedestal/` (its files: section 13) |
 | Theorem library | `program/mktd1/library/` (`foundations.ML` loads its libraries; `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
@@ -189,9 +190,9 @@ axiom of the type inference that MKTD3 does not postulate stands for its proof i
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
-- MKTD3 membership in `UPair` and `Inter` includes an `isSet` guard on the
-  candidate member. Pair introduction requires sethood of the introduced component;
-  proper classes are never admitted merely by reflexivity or a vacuous condition.
+- In MKTD3, `z ∈ UPair a b ⟺ isSet z ∧ (z = a ∨ z = b)` and
+  `z ∈ Inter A ⟺ isSet z ∧ ∀y (y ∈ A ⟶ z ∈ y)`. Because of `isSet z`, neither reflexivity (`a = a`)
+  nor a vacuous condition (`A = ∅`) makes a proper class a member.
 - MKTD3 formulas live in `Prop`. The existential is the impredicative
   `∃x:A. B := Π C:Prop. (Π x:A. B → C) → C` (`DependentEval.existsP`, like `Or`); `Σ` is for
   data and for the conjunction of two propositions (#8096).
@@ -219,12 +220,12 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
   limits) says that every derivable statement holds in all of them.
 - *Assumed, not proved* (the **foundational assumption**): an admissible structure exists.
   The article argues on paper: if κ is an inaccessible cardinal that is a limit of
-  inaccessible cardinals, the sets V_κ with the subsets of V_κ as classes form one. Then the
+  inaccessible cardinals, the elements of V_κ as sets and the subsets of V_κ as classes form one. Then the
   assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
 - *Proved on paper, not yet reviewed by a second reader:* soundness for every admissible structure, for derivations in
   the fragment L_R (#8334), and the existence claim above (`mktd1_model.tex`). Together they give relative consistency:
   if ZFC with such a cardinal is consistent, no derivation in L_R derives `(ℱ, [] ⊢ ⊥)`.
-- *Limits of the claim:* Gödel II concerns self-consistency for a sufficiently strong,
+- *Limits of the claim:* Gödel's second incompleteness theorem (Gödel II) concerns self-consistency for a sufficiently strong,
   consistent, effectively axiomatised theory with an appropriate arithmetised provability
   predicate and derivability conditions. It does not forbid external consistency proofs or
   proving that a program implements a specification. No complete implementation-correctness
@@ -242,7 +243,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   and Type (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation").
 - `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`. If `S` is not in ℱ, it has no free variable of a
   syntax sort.
-- `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
+- `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` or unchecked general
   definitions, infer `(𝒯, Γ ⊢ φ)`. The pedestal states the axioms in ℱ and checks the whole proof
   of the premise; so every axiom and definition is available in 𝒯 as well.
 
@@ -252,14 +253,14 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `ConjR`, `DisjL`, `DisjR` (conjunction and disjunction of a finite list of formulas; `φ ∧ ψ` is `⋀[φ, ψ]`), `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprElimAx` and `ComprIntroAx` (class comprehension, one axiom per direction),
-  `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx` (equal classes are members of the same classes),
-  `PairSetAx`, `SizeLimElimAx` and `SizeLimIntroAx` (limitation of size, one axiom per direction),
+  `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx` (`X = Y ⟶ (X ∈ W ⟶ Y ∈ W)`),
+  `PairSetAx`, `SizeLimElimAx` and `SizeLimIntroAx` (limitation of size, `X ∈ V ⟺ |X| ≺ |V|`, one axiom per direction),
   `OmegaSetAx`, `TarskiAx`
-  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe that contains ω; the "universes" of MKTD1A,
-  which `thm_class_universe_iff_grothendieck` identifies with the textbook notion),
+  (`axm_tarski_universes`: `∀x (x set ⟶ ∃u (u universe ∧ x ∈ u))`; a "universe" of MKTD1A is a set-sized Grothendieck universe that
+  contains ω, by `thm_class_universe_iff_grothendieck`),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (`axm_global_choice`, global choice:
-  `∀(𝛗 : Fm). (∃x. x set ∧ ⟦𝛗⟧) ⟶ εx.⟦𝛗⟧ ∈ {x | ⟦𝛗⟧}`, so ε chooses a set satisfying φ when there is one),
+  `∀(𝛗 : Fm). (∃x. x set ∧ ⟦𝛗⟧) ⟶ εx.⟦𝛗⟧ ∈ {x | ⟦𝛗⟧}`, so ε chooses a set satisfying φ when there is one).
   The equivalences `thm_class_comprehension`, `thm_size_limitation`, `thm_left_in_sound` and
   `thm_right_in_sound` are derived (`mktd1/tactics/08_tactics.ML`; decision `small-axioms`).
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
@@ -292,7 +293,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`PedestalDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (by `docs/decided/decisions.txt`, mktd1/core). Every other rule is a principle beyond the core (`docs/reference/extensions.txt`).
   The MKTD3 counterpart of each pedestal axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a pedestal axiom without a row.
-- The cardinal order `|A| ≺ |B|` iff `A ≺ B` is a theorem (`thm_card_less_order`), derived with
+- The cardinal order `|A| ≺ |B| ⟺ A ≺ B` is a theorem (`thm_card_less_order`), derived with
   global choice (`EpsChoiceAx`): ε-recursion on the ordinals enumerates V
   (`thm_universe_injects_into_ordinals`), which also gives the tightness of V
   (`thm_universal_class_is_tight`).
@@ -303,8 +304,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   "Postulated (Unchecked Pedestal Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
-- Pedestal formula equality uses structural comparison. Mutable syntax-module
-  equality hooks do not control MP, Cut, DisjL, or quantifier-rule comparisons;
+- The pedestal compares formulas by their structure. The mutable equality hooks of the syntax
+  modules do not control the comparisons in MP, Cut, DisjL and the quantifier rules;
   proof reconstruction uses the same immutable checks.
 - **Conditional and partial class definitions.** `GuardedDefinitions`
   (`program/mktd1/library/guarded_definitions.ML`) is a derived MKTD1A library API.
@@ -481,7 +482,7 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1A `Huge_Col_Expression` |
 
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
-(`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
+(`Class → Class`). No separate sort marks this difference. `Set`, whose carrier `V_κ` is not a set of
 M, is large, not small. MKTD3 has the small sorts as `SmallUniverse n` (#8228,
 `program/mktd3/pedestal/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
 `Prop`, propositions and Π, Σ, Sum, List, Tree, W of small parts are small (defined types unfolded
@@ -509,7 +510,7 @@ reads them and the printers write them.
   and `DunaevPair` give the theorems. SML proofs use the laws as rules (`DunaevPairRules`). The laws are proved in
   `mktd1/theories/dunaev_pair_parts.mktd1` and `mktd1/library/dunaev_pair_laws.ML`.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
-  classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
+  classes. The membership-profile characterisation `A = B ⟺ ∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
 
 ## 8. Arrows
 
@@ -550,9 +551,11 @@ context that declares only `False`, so they rest on no assumption.
 ### Canonical hierarchy graph definitions
 
 `def_von_neumann_stage_graph` and `def_set_rank_graph` (in
-`program/mktd1/library/stage_and_rank_graphs.ML`) define membership by universal
-quantification over class functions satisfying the respective laws. They do
-not collect those functions as members of a class; global function graphs
+`program/mktd1/library/stage_and_rank_graphs.ML`) quantify over class functions G that satisfy laws:
+- `VStageGraph = {z | ∀G ((G class-function) ∧ isVStageSequence(G) ⟶ z ∈ G)}`;
+- `SetRankGraph = {z | ∀G ((G class-function) ∧ SetRankLaws(G, VStageGraph) ⟶ z ∈ G)}`.
+
+They do not collect these functions as members of a class, because global function graphs
 may be proper classes. These impredicative definitions use MK comprehension.
 Their defining certificates alone do not supply existence, functionality,
 or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
@@ -567,14 +570,13 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   constructors of its own term grammar. `TSet`, written `SetSort`, and the library predicate
   `Const "isSet"`, written `isSet`, are distinct.
   Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
-- The marker-tagged pair and guarded family value are the current library
-  conventions. Recursive pairs and empty-default evaluation retained in the
-  foundations book are explicitly local alternatives, not definitions of the
-  active proof checker. Canonical graph witnesses range over classes, not members
-  of a class of set graphs.
+- The library uses the marker-tagged pair (section 7) and the guarded family value (`ValOf`, below).
+  The foundations book retains recursive pairs and an evaluation with the default value ∅. These are
+  explicitly local alternatives, not definitions of the active proof checker. The witnesses for the
+  canonical graphs (section 10) range over classes, not over the members of a class of set graphs.
 - The two model articles describe intended interpretations and explicit
-  departures. Their carrier assignments, passing pedestal checks and finite
-  tests are not a completed soundness or relative-consistency proof.
+  departures. Neither their carrier assignments nor passing pedestal checks nor finite
+  tests are a completed proof of soundness or relative consistency.
   For MKTD1A the proof on paper covers only derivations in the fragment L_R, to which the pedestal
   restricts the parameters of rules (#8161, #8260). For MKTD3 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
@@ -584,15 +586,16 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   source and target meanings requires its own argument; no proof transfer
   between MKTD1A and MKTD3 is inferred merely from matching names or formulas.
 
-- Shared mathematical names do not override defining formulas: MKTD3 `isFunc`
-  asserts single-valuedness of represented pairs, not sethood or graph purity.
-  The product of a family is `PiGraph`, the same notion as MKTD1A `def_dependent_product` / `Pi`: its members are
-  the set functions f with `FamIn f F` (`thm_pigraph_characterization`).
+- Shared mathematical names do not override defining formulas: MKTD3 `isFunc F`
+  says `∀x ∀y ∀z ((x, y) ∈ F ∧ (x, z) ∈ F ⟶ y = z)`. It does not say that F is a set or that every member of F is a pair.
+  The product of a family is `PiGraph`, the same notion as MKTD1A `def_dependent_product` / `Pi`:
+  `f ∈ PiGraph F ⟺ isSet f ∧ isClassFunction f ∧ FamIn f F` (`thm_pigraph_characterization`).
 
-- MKTD3 defines `Dom` by represented tagged pairs and `ValOf` by the
-  guarded fibre union with off-domain value V. The membership conditions
-  retain sethood. These definitions are checked in the definition table.
-  A missing fibre and a represented empty value are distinct cases.
+- MKTD3 defines `Dom` and `ValOf` with the Dunaev pair (section 7):
+  `z ∈ Dom F ⟺ isSet z ∧ ∃y ((z, y) ∈ F)` and
+  `z ∈ ValOf F x ⟺ isSet z ∧ (∃s ((x, s) ∈ F ∧ z ∈ s) ∨ ¬∃s ((x, s) ∈ F))`.
+  So `ValOf F x = V` when F has no pair (x, s), and `ValOf F x = ∅` when (x, ∅) is its only one.
+  These definitions are checked in the definition table.
 
 
 ## 11a. W-types in MKTD3 (#8226)
@@ -609,7 +612,7 @@ type, declared in the context, unfolded by conversion): `Unit` := Sum True False
 `Empty` := W Unit (λ_. Unit) with `EmptyElim`, `Bool` := Sum Unit Unit, and `NatW` := W Bool
 NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/pedestal/dependent_definitions.ML`,
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
-postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
+postulate), `thm_unit_eta` (uses proof irrelevance) and `thm_natw_induction` (uses proof irrelevance and funext: the
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
 ListArity with `NilW`, `ConsW`, `isNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_not_nil` and the two
 cons injectivity records use no postulate; `thm_listw_induction` uses funext and proof
@@ -685,5 +688,5 @@ checker takes it when it is loaded. The pedestal has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. A name is either declared (`assume`, `checkDecl`)
 or defined (`define`), in all signatures together, because conversion unfolds a definition in every signature (GitHub
-#207). A context written by hand is not recorded; for it only names that a definition mentions are refused. A name
+#207). A context written by hand is not recorded; in it, only the names that a definition mentions are refused. A name
 that a definition uses keeps, in every context, the type it had when the definition was checked. Not excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.

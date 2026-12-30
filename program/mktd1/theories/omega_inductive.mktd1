@@ -1,0 +1,31 @@
+theory MKTD1A;
+use "mktd1/library/seq_kit.ML";
+# omega is the least inductive class.
+section "omega is inductive";
+
+lemma thm_omega_inductive : isIndClass(omega)
+proof
+  have z : forall Q. isIndClass(Q) --> EmptySet in Q proof
+    take Q; assume i : isIndClass(Q);
+    show EmptySet in Q by andE1 (fwd (unfold def_inductive_class [Q]) i);
+  qed;
+  have s : forall a. a in omega --> a u+ {a} in omega proof
+    take a; assume m : a in omega;
+    have q : forall Q. isIndClass(Q) --> a u+ {a} in Q proof
+      take Q; assume i : isIndClass(Q);
+      show a u+ {a} in Q by use (inst (andE2 (fwd (unfold def_inductive_class [Q]) i)) [a]) (use (inst (fwd (unfold def_omega [a]) m) [Q]) i);
+    qed;
+    show a u+ {a} in omega by bwd (unfold def_omega [a u+ {a}]) q;
+  qed;
+  show isIndClass(omega) by bwd (unfold def_inductive_class [omega]) (andI (bwd (unfold def_omega [EmptySet]) z) s);
+qed;
+
+lemma lem_omega_in_inductive_class : forall Q. isIndClass(Q) --> omega c= Q
+proof
+  take Q; assume i : isIndClass(Q);
+  have s : forall x. x in omega --> x in Q proof
+    take x; assume m : x in omega;
+    show x in Q by use (inst (fwd (unfold def_omega [x]) m) [Q]) i;
+  qed;
+  show omega c= Q by subI s;
+qed;

@@ -1,7 +1,7 @@
 theory MKTD1A;
 use "mktd1/library/class_definitions.ML";
 use "mktd1/library/pair_projections.ML";
-use "mktd1/library/proper_classes.ML";
+use "mktd1/theories/proper_classes.mktd1";
 use "mktd1/theories/unordered_pair_members.mktd1";
 use "mktd1/library/dunaev_pair_laws.ML";
 # Tags and the parts of a Dunaev pair, for TaggedElement and DunaevPair of mktd1/library/ordered_pairs.ML.
@@ -39,7 +39,7 @@ proof
     take x; assume h : x set; assume e : {{{x}}} = set0;
     note s2 = use (thm_singleton_is_set [{x}]) (use (thm_singleton_is_set [x]) h);
     have m : {{x}} in EmptySet by rewrite [eqTrans e (unfold def_set0 [])] (use (inst ss [{{x}}]) s2);
-    show Bot by negE (thm_not_in_emptyset [{{x}}]) m;
+    show Bot by negE (lem_empty_set_has_no_member [{{x}}]) m;
   qed;
   # an equation TaggedElement(b, n) = {p, n} puts {{{b}}} into {p, n}
   have inside : forall b p. b set --> TaggedElement(b, n) = {p, n} --> {{{b}}} = p \/ {{{b}}} = n proof
@@ -148,7 +148,7 @@ proof
       have v : set0 in {{{a}}} by rewrite [use (inst p [{{{a}}}]) (eqTrans (andE2 w) (unfold def_tagged_element [a, m]))] (andE2 h);
       note e = andE2 (fwd (elem def_singleton [{{a}}] [set0]) v);
       have y : {a} in EmptySet by rewrite [eqTrans (eqSym e) (unfold def_set0 [])] (bwd (elem def_singleton [{a}] [{a}]) (andI (use (thm_singleton_is_set [a]) (in_set (andE1 w))) (refl [{a}])));
-      show Bot by negE (thm_not_in_emptyset [{a}]) y;
+      show Bot by negE (lem_empty_set_has_no_member [{a}]) y;
     qed;
     have t2 : TaggedElement(b, n) in {{set0, m}} u+ {x | exists a. a in A /\ x = TaggedElement(a, m)} by rewrite [unfold def_mark [A, m]] t;
     show Bot by orE (andE2 (fwd (elem def_binary_union [{{set0, m}}, {x | exists a. a in A /\ x = TaggedElement(a, m)}] [TaggedElement(b, n)]) t2)) l r;

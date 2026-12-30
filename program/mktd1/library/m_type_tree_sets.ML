@@ -53,7 +53,7 @@ in
     (fn [m] => (fn [s] =>
         let val e = Eq (succ m) emp
             val g = e :: gl_of s
-        in negI (negE (lift g (allE thm_not_in_emptyset [m])) (rw (hyp g e) (In m emp) (V.selfInSucc (lift g s)))) end
+        in negI (negE (lift g (allE (Mktd1Reader.theorem "lem_empty_set_has_no_member") [m])) (rw (hyp g e) (In m emp) (V.selfInSucc (lift g s)))) end
       | _ => err "successor") | _ => err "successor")
   fun succNotEmp thM thEq =
     negE (lift (gl_of thM) (citeLaw lem_successor_not_empty [#1 (dest_in (concl thM))] [in_set thM])) thEq
