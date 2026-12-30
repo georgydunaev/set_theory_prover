@@ -4,7 +4,7 @@ description: State and working method of the GitHub issue work; read before cont
 ---
 - Branch claude/project-thread-il82xh. The handover file is docs/want/plans/CLOUD_HANDOVER.md, the plan is PLAN_10_ARITHMETISED_PROVABILITY.md.
 - Done, merged and closed: #34 to #37, #7; #38, #33, #6 (PR 108); #8, #28 (PR 183, merged 2026-12-29).
-- Open: #111 (premise of Loeb's theorem for one list), worked on since 2026-12-29; #5 is the parent ticket and stays open until then. Files: program/experiments/mktd1_loeb_list_steps.ML, mktd1_loeb_list.ML; to run: `CLOSURE_LIST=loeb bash program/experiments/mktd1_closure_list.sh` in pieces, needs swap space (swapon works in the container).
+- #111 done by the other project (PR 267, 2026-12-30): the premise of Löb's theorem is proved for one list of 2,186 definitions and closed axioms. #5 (parent) was checked and closed the same day, so all of plan 10 is closed. The proofs are an experiment outside the library and take about two hours; they were not repeated by us, nor run since the library files were cut. To run them: program/experiments/mktd1_loeb_second_list.sh.
 - Coordinator's decision (not Morty's), 2026-12-28: the two postulates about Loeb's theorem are replaced by theorems of T, with no bridge axiom; recorded as mktd1/no-bridge.
 - After every `gen` run `python3 tools/check_statement_sizes.py build/heap/generated | grep MKTD1A` only when the log says it finished: a check on half-written output says nothing (PR 72 went out with six definitions over the limit for this reason).
 - Fast loop: save a Poly/ML state with OBELISK_CHECK_UPTO=<last finished file>, then load only the new file on it (seconds instead of minutes).

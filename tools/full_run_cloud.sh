@@ -7,10 +7,10 @@
 #
 # The run is tools/regen_site_detached.sh --full: it renders and checks everything and pushes the generated files to the
 # main branches. This script prepares for it what the operator's container has: the programs, and a remote "gitlab" in the
-# three repositories, which here is GitHub. The schedule itself is a scheduled task of the cloud project, on Mondays.
+# three repositories, which here is GitHub. The schedule itself is a scheduled task of the cloud project, on Sundays.
 #
-# [WHY] (operator, 2026-12-28) Every two weeks. A schedule cannot say that, so the task starts every Monday and this
-# script stops in the other weeks. A run that failed leaves no DONE, so the next Monday repeats it.
+# [WHY] (operator, 2026-12-28) Every two weeks. A schedule cannot say that, so the task starts every Sunday and this
+# script stops in the other weeks. A run that failed leaves no DONE, so the next Sunday repeats it.
 # [WHY] --wait returns after 9 minutes because a command in a cloud session may run for 10. The machine stops soon after
 # the session has ended its turn, so the session waits until the run has finished.
 set -u

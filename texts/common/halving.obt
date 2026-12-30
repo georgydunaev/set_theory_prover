@@ -3,8 +3,14 @@
 # by 3. An ordered field satisfies both.
 use "ordered_field_estimates.obt";
 
+# If r + r = s + s, then r = s, in the commutative ring K: an element is determined by its double.
+# Example: the integers, and each ordered field.
+# Counterexample: the integers modulo 2, where 1 + 1 = 0 + 0.
 abbrevFm Halving (K : CommutativeRing) := (Forall (r : (rel K)) -> (Forall (s : (rel K)) -> (Forall (e : (Id (rel K) (radd K r r) (radd K s s))) -> (Id (rel K) r s)))) ;
 
+# If r + r + r = s + s + s, then r = s, in the commutative ring K: an element is determined by its triple.
+# Example: the integers, and each ordered field.
+# Counterexample: the integers modulo 3, where 1 + 1 + 1 = 0.
 abbrevFm Thirding (K : CommutativeRing) := (Forall (r : (rel K)) -> (Forall (s : (rel K)) -> (Forall (e : (Id (rel K) (radd K (radd K r r) r) (radd K (radd K s s) s))) -> (Id (rel K) r s)))) ;
 
 Section (K : OrderedField) ;

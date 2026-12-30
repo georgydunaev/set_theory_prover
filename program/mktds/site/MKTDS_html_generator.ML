@@ -6,6 +6,10 @@
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
+(* [WHY] loaded as libraries, so that mktds_all.ML does not load the pedestal again without the record *)
+val use = Libraries.load;
+use "mktds/mktds_pedestal.ML";
+use "mktds/mktds_axioms_used.ML";
 use "mktds/mktds_all.ML";
 
 local
@@ -165,10 +169,11 @@ local
   (* the declaration in the source file, with its proof in steps; else the proof is in Standard ML *)
   fun proof (SOME source) = ("Proof", htPreA [htAttr "class" "obt"] (html_escape source))
     | proof NONE = ("Proof", shown "program/mktds/")
+  fun used_axioms th = axioms_used (MKTDSPedestal.axioms_used th)
   val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem, source} : MKTDSTheorems.scheme => fn num =>
     {kind = "ThmSch", folder = "theorem_schemes", badge = ("badge-theorem", "Theorem scheme"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.scope (MKTDSPedestal.concl theorem)))] @
-              conditions (MKTDSPedestal.conds theorem) @ [checked, proof source],
+              conditions (MKTDSPedestal.conds theorem) @ [checked, used_axioms theorem, proof source],
      text = P.theorem theorem}) MKTDSTheorems.schemes)
   fun used (name, cs) =
     htP (htAA [htAttr "href" ("../theorem_schemes/" ^ name ^ ".html")] (shown name) ^
@@ -177,7 +182,7 @@ local
   val theorem_records = records_of 8 (List.map (fn {name, meaning, uses, theorem, source} : MKTDSTheorems.entry => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.theorem theorem))] @
-              (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, proof source],
+              (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, used_axioms theorem, proof source],
      text = P.theorem theorem}) MKTDSTheorems.system_entries)
 
   (* [WHY] A label must name an entry of the pages; the examples of the library are not on them (decision mktds/library). *)

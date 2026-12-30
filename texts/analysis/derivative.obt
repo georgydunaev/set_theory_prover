@@ -10,13 +10,23 @@ use "limit_in_field.obt";
 
 # ---- the definition ----
 
+# The type of all functions from the ordered field K to K.
+# Example: x -> x^2.
 abbrevTerm FieldMap (K : OrderedField) : (LargeType 0) := (SpaceMap (orderSpace K) (orderSpace K)) ;
 
 Section (K : OrderedField) ;
 open field_signs K ;
 let x - y := (rsub R x y) ;
 
+# f(y) - f(a) = q(y) (y - a) for all y: q(y) is the slope of the line through the points of f at a and y.
+# Example: f(y) = y^2, a = 1 and q(y) = y + 1.
+# Counterexample: f(y) = y^2, a = 1 and q(y) = 2, for y = 2: 3 is not 2.
 abbrevFm IsSlope (f : FieldMap K) (a : F) (q : FieldMap K) := (Forall (y : F) -> f y - f a = q y * (y - a)) ;
+
+# The function f on K has the derivative c at a: some slope function q of f at a is continuous at a and has q(a) = c. This is the same as the limit of
+# the difference quotient.
+# Example: f(y) = y^2, a = 1 and c = 2, with q(y) = y + 1.
+# Counterexample: f(y) = |y| and a = 0, for each c: the slope is 1 for y > 0 and -1 for y < 0.
 abbrevFm HasDerivative (f : FieldMap K) (a c : F) :=
   (Exists (q : FieldMap K) *
     Both (IsSlope K f a q) (Both (ContinuousAt (orderSpace K) (orderSpace K) q a) (q a = c))) ;
@@ -33,7 +43,8 @@ Schema has_derivative (f : FieldMap K) (a : F) (q : FieldMap K) (s : IsSlope K f
 
 # ---- the limit of the difference quotient ----
 
-# (f(y) - f(a)) / (y - a). For y = a it is 0, as (f(a) - f(a)) times anything is 0.
+# (f(y) - f(a)) / (y - a) as a function of y. For y = a it is 0, as (f(a) - f(a)) times anything is 0.
+# Example: f(y) = y^2 and a = 1: y + 1 for y ≠ 1, and 0 for y = 1.
 abbrevTerm differenceQuotient (f : FieldMap K) (a : F) : FieldMap K :=
   (fn (y : F) => (f y - f a) * inv (y - a)) ;
 
@@ -66,9 +77,12 @@ Schema derivative_limit (f : FieldMap K) (a c : F) (h : HasDerivative K f a c)
           (continuous_at_limit (orderSpace K) (orderSpace K) q a (fst (snd i))))))
     h) ;
 
-# Conversely: the difference quotient, with the value c put in at y = a. The term added is c for y = a and 0 for y ≠ a, so no
-# function has to be defined by cases.
+# c for y = a and 0 for y ≠ a. It is added to the difference quotient to give it the value c at a; so no function has to be defined by cases.
+# Example: a = 1 and c = 2: 2 for y = 1, and 0 for y = 5, as 1 - 4 * 1/4 = 0.
 abbrevTerm onlyAt (a c y : F) : F := c * (1 - (y - a) * inv (y - a)) ;
+
+# The difference quotient of f at a with the value c put in at y = a. If c is the derivative, this function is continuous at a.
+# Example: f(y) = y^2, a = 1 and c = 2: y + 1 for all y.
 abbrevTerm slopeWith (f : FieldMap K) (a c : F) : FieldMap K :=
   (fn (y : F) => (differenceQuotient K f a) y + onlyAt K a c y) ;
 

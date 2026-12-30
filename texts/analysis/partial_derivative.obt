@@ -19,44 +19,77 @@ open normed_signs K ;
 
 # ---- coordinates and unit vectors ----
 
-# [WHY] The steps of the recursions have names and are stated for every space E in place of K^n: the type checker gives up if it
-# has to unfold K^n and the recursion together.
-# numbered functions E -> K, numbered vectors of E, and the next ones, on E x K
+# The type of the numbered functions from E to K: for each number i a function that reads a number off a vector. [WHY] The steps of the recursions have
+# names and are stated for every space E in place of K^n: the type checker gives up if it has to unfold K^n and the recursion together.
+# Example: E = R^2: number 0 reads y off (x, y), and number 1 reads x.
 abbrevTerm Reader (E : NormedSpace K) : Large := (Pi (i : Nat) (x : Vec E) -> Scalar) ;
+
+# The type of the numbered vectors of E: a vector for each natural number i.
+# Example: E = R^2: (0, 1) for i = 0, (1, 0) for i = 1, and 0 for the others.
 abbrevTerm Family (E : NormedSpace K) : Large := (Pi (i : Nat) -> Vec E) ;
+
+# The i-th coordinate of the vector x = (y, t) of E × K: t for i = 0, and the coordinate i - 1 of y for i > 0. r reads the coordinates in E.
+# Example: E = R, r reads 0 for i > 0, and x = (3, 5): 5 for i = 0 and 3 for i = 1.
 abbrevTerm nextCoordinate (E : NormedSpace K) (r : Reader K E) (i : Nat) (x : PairOf K E (fieldNormed K)) : Scalar :=
   nat_rec (j. Scalar) (snd x) (j. h. (r j) (fst x)) i ;
+
+# The functions nextCoordinate for all i: they read the coordinates in E × K, where r reads them in E.
+# Example: E = R: the coordinates of the plane, with the last one as number 0.
 abbrevTerm nextReader (E : NormedSpace K) (r : Reader K E) : Reader K (normedProduct K E (fieldNormed K)) :=
   (fn (i : Nat) (x : PairOf K E (fieldNormed K)) => nextCoordinate K E r i x) ;
+
+# The i-th unit vector of E × K: (0, 1) for i = 0, and (u(i - 1), 0) for i > 0. u gives the unit vectors of E.
+# Example: E = R and u(0) = 1: (0, 1) for i = 0 and (1, 0) for i = 1.
 abbrevTerm nextAxis (E : NormedSpace K) (u : Family K E) (i : Nat) : PairOf K E (fieldNormed K) :=
   (nat_rec (j. PairOf K E (fieldNormed K)) (vpair K E (fieldNormed K) 0_E 1)
     (j. h. vpair K E (fieldNormed K) (u j) 0)
     i) ;
+
+# The vectors nextAxis for all i: the unit vectors of E × K, where u gives those of E.
+# Example: E = R: the unit vectors (0, 1) and (1, 0) of the plane.
 abbrevTerm nextFamily (E : NormedSpace K) (u : Family K E) : Family K (normedProduct K E (fieldNormed K)) :=
   (fn (i : Nat) => nextAxis K E u i) ;
 
+# The functions that read the coordinates of a vector of K^n. The last coordinate has the number 0.
+# Example: n = 3 and x = (1, 2, 5): 5 for i = 0, 2 for i = 1, 1 for i = 2, and 0 for i >= 3.
 abbrevTerm coordinates (n : Nat) : Reader K (normedPower K n) :=
   (nat_rec (k. Reader K (normedPower K k))
     (fn (i : Nat) (x : Coordinates K zero) => 0)
     (k. r. nextReader K (normedPower K k) r)
     n) ;
+
+# The unit vectors of K^n, numbered from the last coordinate.
+# Example: n = 3: (0, 0, 1) for i = 0, (0, 1, 0) for i = 1 and (1, 0, 0) for i = 2.
 abbrevTerm axes (n : Nat) : Family K (normedPower K n) :=
   (nat_rec (k. Family K (normedPower K k)) (fn (i : Nat) => nil False)
     (k. u. nextFamily K (normedPower K k) u)
     n) ;
+
+# The coordinate of the vector x of K^n with the number i, counted from the last one. It is 0 for i >= n.
+# Example: n = 3, i = 0 and x = (1, 2, 5): 5.
 abbrevTerm coordinate (n i : Nat) (x : Coordinates K n) : Scalar := ((coordinates K n) i) x ;
+
+# The unit vector e_i of K^n, whose coordinate with the number i is 1, the others 0. It is 0 for i >= n.
+# Example: n = 3 and i = 0: (0, 0, 1).
 abbrevTerm axis (n i : Nat) : Coordinates K n := (axes K n) i ;
+
+# The function x -> x_i from K^n to K that reads the coordinate with the number i. It is linear.
+# Example: n = 2 and i = 0: (3, 5) goes to 5.
 abbrevTerm coordinateMap (n i : Nat) : Fun K (normedPower K n) (fieldNormed K) :=
   (fn (x : Coordinates K n) => coordinate K n i x) ;
 
 End ;
 
-# the i-th coordinate of e_i is 1, in K^(i + k + 1)
+# The number i + k + 1, by recursion on i. So i is a number of a coordinate of K^beyond(i, k).
+# Example: beyond(2, 0) = 3.
 abbrevTerm beyond (i : Nat) (k : Nat) : Nat := (nat_rec (j. Nat) (succ k) (j. h. (succ h)) i) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+# The coordinate of e_i with the number i is 1, in K^n.
+# Example: n = 3 and i = 0.
+# Counterexample: n = 3 and i = 3, as e_3 = 0 there.
 abbrevFm OwnCoordinate (n i : Nat) := coordinate K n i (axis K n i) = 1 ;
 Schema own_coordinate_last (k : Nat) : OwnCoordinate K (succ k) zero := refl 1 ;
 Schema own_coordinate_next (n i : Nat) (h : OwnCoordinate K n i) : OwnCoordinate K (succ n) (succ i) := h ;
@@ -80,7 +113,12 @@ Schema linear_of_first (E : NormedSpace K) (L : Fun K E (fieldNormed K)) (h : Is
     (fn (p q : PairOf K E (fieldNormed K)) => ((fst h) (fst p)) (fst q))
     (fn (c : Scalar) (p : PairOf K E (fieldNormed K)) => ((snd h) c) (fst p))) ;
 
+# The function x -> x_i on K^n is linear. It is proved for all n and i.
+# Example: n = 2: the coordinate of a sum is the sum of the coordinates.
 abbrevFm CoordinateLinear (n i : Nat) := IsLinear K (normedPower K n) (fieldNormed K) (coordinateMap K n i) ;
+
+# All functions x -> x_i on K^n are linear.
+# Example: n = 2: (x, y) -> y, (x, y) -> x, and 0 for the other numbers.
 abbrevFm CoordinatesLinear (n : Nat) := (Forall (i : Nat) -> CoordinateLinear K n i) ;
 Schema coordinates_linear_zero : CoordinatesLinear K zero :=
   (fn (i : Nat) => zero_linear K (normedPower K zero) (fieldNormed K)) ;
@@ -100,7 +138,8 @@ End ;
 
 # ---- a linear map on K^n is given by its values at the unit vectors ----
 
-# c(n-1) + ... + c(1) + c(0)
+# The sum c(n - 1) + ... + c(1) + c(0) in the abelian group G. For n = 0 it is 0.
+# Example: G the integers, c(i) = i + 1 and n = 3: 3 + 2 + 1 = 6.
 abbrevTerm sumOver (G : AbelianGroup) (n : Nat) (c : (Pi (i : Nat) -> (el G))) : (el G) :=
   ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el G))) -> (el G))) (fn (c : (Pi (i : Nat) -> (el G))) => (gzero G))
     (k. r. (fn (c : (Pi (i : Nat) -> (el G))) => (gadd G (r (fn (i : Nat) => (c (succ i)))) (c 0)))) n) c) ;
@@ -115,13 +154,24 @@ Schema linear_at_one (G : NormedSpace K) (L : Fun K (fieldNormed K) G) (h : IsLi
     =_G L (t * 1)  by sym ring_one_right Ring t in Scalar
     =_G t \Scaling_G L 1  by ((snd h) t) 1 ;
 
-# the sum of the x_i L(e_i); r gives the coordinates and u the unit vectors
+# The sum of x_i L(e_i) for i < n, where r reads the coordinates x_i of the vector x and u gives the unit vectors e_i.
+# Example: E = R^2, L(x, y) = 2 x + 3 y and the vector (4, 5): 4 * 2 + 5 * 3 = 23.
 abbrevTerm expansionBy (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E) (L : Fun K E G) (x : Vec E)
     : Vec G := sumOver (vecs G) n (fn (i : Nat) => (r i) x \Scaling_G L (u i)) ;
+
+# The sum of x_i L(e_i) for i < n, for a map L on K^n and a vector x of it.
+# Example: n = 2, L(x, y) = 2 x + 3 y and the vector (4, 5): 23.
 abbrevTerm expansion (n : Nat) (G : NormedSpace K) (L : Fun K (normedPower K n) G) (x : Coordinates K n) : Vec G :=
   expansionBy K (normedPower K n) G n (coordinates K n) (axes K n) L x ;
+
+# Each linear map L from E to G has L(x) = the sum of x_i L(e_i) for i < n, with the coordinates of r and the unit vectors of u.
+# Example: E = R^2 with its two coordinates and unit vectors, and n = 2.
+# Counterexample: E = R^2 and n = 1, as one unit vector does not give all of the plane.
 abbrevFm ExpandsBy (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E) :=
   (Forall (L : Fun K E G) (h : IsLinear K E G L) (x : Vec E) -> L x =_G expansionBy K E G n r u L x) ;
+
+# Each linear map L from K^n to G is given by its values at the unit vectors: L(x) is the sum of x_i L(e_i). It is proved for each n.
+# Example: n = 2 and G = R: L(x, y) = x L(1, 0) + y L(0, 1).
 abbrevFm Expands (G : NormedSpace K) (n : Nat) :=
   ExpandsBy K (normedPower K n) G n (coordinates K n) (axes K n) ;
 
@@ -130,8 +180,14 @@ Schema expands_zero (G : NormedSpace K) : Expands K G zero :=
     (calc L x
       =_G L (nil False)  by one_point_eq x (nil False) in OnePoint
       =_G 0_G            by linear_zero K (normedPower K zero) G L h)) ;
+
+# The map y -> L(y, 0) from E to G, for a map L on E × K.
+# Example: E = G = R and L(x, t) = 2 x + 3 t: x -> 2 x.
 abbrevTerm onFirst (E G : NormedSpace K) (L : PairFun K E (fieldNormed K) G) : Fun K E G :=
   (fn (y : Vec E) => L (vpair K E (fieldNormed K) y 0)) ;
+
+# The map t -> L(0, t) from K to G, for a map L on E × K.
+# Example: E = G = R and L(x, t) = 2 x + 3 t: t -> 3 t.
 abbrevTerm onLast (E G : NormedSpace K) (L : PairFun K E (fieldNormed K) G) : Fun K (fieldNormed K) G :=
   (fn (t : Scalar) => L (vpair K E (fieldNormed K) 0_E t)) ;
 Schema expansion_step (E G : NormedSpace K) (n : Nat) (r : Reader K E) (u : Family K E)
@@ -173,9 +229,13 @@ Schema linear_expansion (n : Nat) (G : NormedSpace K) (L : Fun K (normedPower K 
 
 # ---- the derivative along a line ----
 
-# t |-> t v   and   t |-> a + t v
+# The linear map t -> t v from K to E, for a vector v of E.
+# Example: E = R^2 and v = (1, 2): 3 goes to (3, 6).
 abbrevTerm multiples (E : NormedSpace K) (v : Vec E) : Fun K (fieldNormed K) E :=
   (fn (t : Scalar) => t v) ;
+
+# The map t -> a + t v from K to E: the line through a in the direction v.
+# Example: E = R^2, a = (1, 0) and v = (0, 1): the points (1, t).
 abbrevTerm lineThrough (E : NormedSpace K) (a v : Vec E) : Fun K (fieldNormed K) E :=
   (fn (t : Scalar) => a +_E t v) ;
 
@@ -269,16 +329,26 @@ Schema derivative_along (E : NormedSpace K) (g : Fun K E (fieldNormed K)) (a : V
 
 # ---- partial derivatives ----
 
-# x |-> f_j(x)
+# The function x -> f_j(x), the coordinate of f(x) with the number j, for a map f from K^n to K^m.
+# Example: f(x) = (x, x^2) from R to R^2 and j = 0: x -> x^2.
 abbrevTerm component (n m : Nat) (f : CoordinateMap K n m) (j : Nat) : Fun K (normedPower K n) (fieldNormed K) :=
   mapAfter K (normedPower K n) (normedPower K m) (fieldNormed K) (coordinateMap K m j) f ;
-# t |-> f_j(a + t e_i)
+
+# The function t -> f_j(a + t e_i): the coordinate j of f along the line through a in the direction e_i.
+# Example: f(x, y) = x y from R^2 to R, a = (1, 2), i = 0 and j = 0: t -> 2 + t.
 abbrevTerm alongAxis (n m : Nat) (f : CoordinateMap K n m) (a : Coordinates K n) (i j : Nat) : FieldMap K :=
   (mapAfter K (fieldNormed K) (normedPower K n) (fieldNormed K) (component K n m f j)
     (lineThrough K (normedPower K n) a (axis K n i))) ;
+
+# c is the partial derivative of the coordinate f_j of f by x_i at a: the derivative of t -> f_j(a + t e_i) at t = 0.
+# Example: f(x, y) = x y from R^2 to R, a = (1, 2), i = 0, which is y, and j = 0: c = 1.
+# Counterexample: the same with c = 2, which is the derivative by x.
 abbrevFm PartialDerivative (n m : Nat) (f : CoordinateMap K n m) (a : Coordinates K n) (i j : Nat) (c : Scalar) :=
   HasDerivative K (alongAxis K n m f a i j) 0 c ;
-# row j, column i of the matrix of L
+
+# The entry in row j and column i of the matrix of the linear map L from K^n to K^m: the coordinate j of L(e_i). Rows and columns are numbered from the
+# last one.
+# Example: L(x, y) = 2 x + 3 y from R^2 to R, j = 0 and i = 0: 3.
 abbrevTerm jacobianEntry (n m : Nat) (L : CoordinateMap K n m) (j i : Nat) : Scalar :=
   coordinate K m j (L (axis K n i)) ;
 
@@ -316,7 +386,8 @@ Schema partial_is_entry (n m : Nat) (f : CoordinateMap K n m) (a : Coordinates K
 
 # ---- the Jacobian matrix ----
 
-# the sum over i < n of x_i (entry j i)
+# Row j of the matrix of L times the vector x: the sum of x_i times the entry in row j and column i. For a linear L it is the coordinate j of L(x).
+# Example: L(x, y) = 2 x + 3 y from R^2 to R and the vector (4, 5): 5 * 3 + 4 * 2 = 23.
 abbrevTerm rowTimes (n m : Nat) (L : CoordinateMap K n m) (j : Nat) (x : Coordinates K n) : Scalar :=
   sumOver Group n (fn (i : Nat) => coordinate K n i x * jacobianEntry K n m L j i) ;
 
@@ -330,7 +401,8 @@ Schema derivative_from_entries (n m : Nat) (L : CoordinateMap K n m)
       h)
     x) ;
 
-# the sum over j < m of (entry j i of L) (entry k j of M)
+# The entry in row k and column i of the product of the matrices of M and L: the sum over j < m of (row j, column i of L) times (row k, column j of M).
+# Example: L(x) = (x, 2 x) from R to R^2 and M(y, z) = 3 y + 4 z from R^2 to R: 2 * 4 + 1 * 3 = 11.
 abbrevTerm productEntry (n m p : Nat) (M : CoordinateMap K m p) (L : CoordinateMap K n m) (k i : Nat) : Scalar :=
   sumOver Group m (fn (j : Nat) => jacobianEntry K n m L j i * jacobianEntry K m p M k j) ;
 
