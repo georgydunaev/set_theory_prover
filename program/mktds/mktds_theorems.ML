@@ -5,9 +5,16 @@ use "mktds/mktds_reader.ML";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
 use "mktds/mktds_provability_conditions.ML";
+use "mktds/mktds_open_provability.ML";
 use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
-use "mktds/mktds_open_provability.ML";
+use "mktds/mktds_added_axiom.ML";
+use "mktds/mktds_operator_with_axiom.ML";
+use "mktds/mktds_arithmetic_extensions.ML";
+use "mktds/mktds_proof_number_pairs.ML";
+use "mktds/mktds_true_provability.ML";
+use "mktds/mktds_iterated_consistency.ML";
+use "mktds/mktds_consistency_tower.ML";
 structure MKTDSTheorems =
 struct
   local
@@ -229,6 +236,38 @@ struct
             MKTDSRecursiveSelector.selector_gives_least_proofs),
            ("selector_is_primitive_recursive", "the selector of the consistency scheme of PA is primitive recursive",
             MKTDSRecursiveSelector.selector_is_primitive_recursive),
+           ("deduction_theorem", "a theory with the axiom a proves c exactly if the theory proves a --> c",
+            MKTDSAddedAxiom.deduction_theorem),
+           ("operator_with_axiom", "a provability operator of d gives one of d with one more axiom",
+            MKTDSOperatorWithAxiom.operator_with_axiom),
+           ("fixed_points_with_axiom", "if the operator has fixed points, so has the one with the axiom",
+            MKTDSOperatorWithAxiom.fixed_points_with_axiom),
+           ("own_consistency_scheme", "if d recognises the proofs of a --> Bot, it proves the consistency scheme of d with a",
+            MKTDSOperatorWithAxiom.own_consistency_scheme),
+           ("consistency_scheme_of_extension", "PA proves the consistency scheme of PA with the axiom a: for each n, 'n is no proof of Bot from a' is provable from a",
+            MKTDSArithmeticExtensions.consistency_scheme_of_extension),
+           ("extension_does_not_prove_consistency", "if PA with the axiom a is consistent, it does not prove that it is",
+            MKTDSArithmeticExtensions.extension_does_not_prove_consistency),
+           ("pairs_are_decided", "PA decides its proof predicate at the number of each pair of numerals",
+            MKTDSProofPairPredicate.pairs_are_decided),
+           ("true_provability_is_proved", "if 'a is provable' is true in the standard model, PA proves a",
+            MKTDSTrueProvability.true_provability_is_proved),
+           ("iteration_begins", "the first of the iterated consistency statements is a theorem of logic",
+            MKTDSIteratedConsistency.iteration_begins),
+           ("iteration_goes_on", "the next one says the one before, and that PA with this axiom is consistent",
+            MKTDSIteratedConsistency.iteration_goes_on),
+           ("iteration_is_true", "the iterated consistency statements are true in the standard model",
+            MKTDSIteratedConsistency.iteration_is_true),
+           ("stage_is_extension", "the theory n of the consistency tower proves what PA proves from the statement n",
+            MKTDSConsistencyTower.stage_is_extension),
+           ("stage_is_consistent", "each theory of the consistency tower is consistent",
+            MKTDSConsistencyTower.stage_is_consistent),
+           ("stage_proves_consistency_before", "each theory of the tower proves the consistency of the one before, which this one does not prove",
+            MKTDSConsistencyTower.stage_proves_consistency_before),
+           ("union_is_consistent", "the union of PA, PA + Con(PA), ... is consistent",
+            MKTDSConsistencyTower.union_is_consistent),
+           ("proof_from_union", "a proof from this union is a proof from one of its theories",
+            MKTDSConsistencyTower.proof_from_union),
            ("meaning_of_substitution", "in the standard model, a term put for a variable gives the number of the term to the variable", MKTDSArithmeticModel.meaning_of_substitution),
            ("term_value_is_natural", "in the standard model, the value of a term is a natural number", MKTDSArithmeticModel.term_value_is_natural),
            ("arithmetic_axioms_are_true", "every axiom of PA is true in the standard model", MKTDSArithmeticModel.arithmetic_axioms_are_true),
